@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Verify the original installed 211, its published APK and the selected repair ancestry."""
+from case_catalog import contract_inventory
 import argparse
 import hashlib
 import json
@@ -84,7 +85,7 @@ def verify(plan_tree, base_tree, source, apk, report_manifest, aapt, apksigner):
             "observedInstallation": installed, "sourceManifestSha256": sha(report_manifest),
             "originalApk": {"sha256": APK, "bytes": apk.stat().st_size, "certificateSha256": CERT,
                             "versionCode": VERSION, "package": PACKAGE, "memberCrcVerified": True},
-            "productionJavaFilesVerified": len(java), "inheritedFiles": deltas}
+            "historicalInventories":contract_inventory(plan), "productionJavaFilesVerified": len(java), "inheritedFiles": deltas}
 
 
 def main():

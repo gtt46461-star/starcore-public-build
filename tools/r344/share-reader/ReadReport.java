@@ -18,8 +18,14 @@ public final class ReadReport extends Activity {
         final Intent intent = getIntent();
         new Thread(() -> {
             try {
-                Uri uri = intent.getParcelableExtra(Intent.EXTRA_STREAM);
-                if (!Intent.ACTION_SEND.equals(intent.getAction()) || uri == null
+                Uri uri = null;
+                if (Intent.ACTION_SEND_MULTIPLE.equals(intent.getAction())) {
+                    java.util.ArrayList<Uri> streams = intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
+                    if (streams != null && streams.size() == 1) uri = streams.get(0);
+                } else if (Intent.ACTION_SEND.equals(intent.getAction())) {
+                    uri = intent.getParcelableExtra(Intent.EXTRA_STREAM);
+                }
+                if (uri == null
                         || !"com.starcore.research.r13.diagnostic.reports".equals(uri.getAuthority())) {
                     throw new IllegalArgumentException("Expected STARCORE shared report");
                 }
@@ -36,7 +42,7 @@ public final class ReadReport extends Activity {
                 StringBuilder hex = new StringBuilder();
                 for (byte b : hash.digest()) hex.append(String.format(java.util.Locale.ROOT, "%02x", b));
                 JSONObject result = new JSONObject().put("uri", uri.toString()).put("bytes", size)
-                        .put("sha256", hex.toString()).put("uid", android.os.Process.myUid());
+                        .put("action", intent.getAction()).put("sha256", hex.toString()).put("uid", android.os.Process.myUid());
                 AtomicFile file = new AtomicFile(new File(getFilesDir(),"readback.json"));
                 FileOutputStream out = file.startWrite();
                 try {
