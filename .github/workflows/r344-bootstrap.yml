@@ -1,0 +1,55 @@
+name: R34.4 pinned 211 bootstrap
+on:
+  push:
+    branches: [verification/r344-211-bootstrap-20261128]
+    paths: [.github/workflows/r344-bootstrap.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      EXPECTED_PLAN_COMMIT: c7fd5e8d08e3d8cc361a6b4d6c8fd978fb8fe93f
+      EXPECTED_MANIFEST: 26988ad3e5539b6464f9cf771bb1d46622ecd4e6975ee1a28d51a625e5bc45f2
+      PLAN_REL: construction/plans/STARCORE_R34_4_REPAIR_20261128_COMPLETE
+      INHERITED_SOURCE: ce2791cddd7edaa3b995dd767ce33089e540dc4d
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: c7fd5e8d08e3d8cc361a6b4d6c8fd978fb8fe93f
+          persist-credentials: false
+          sparse-checkout: |
+            construction/plans/STARCORE_R34_4_REPAIR_20261128_COMPLETE
+            construction/packages/STARCORE_R34_4_211_20261128
+      - name: Execute the exact section 3 with its external pin
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/r344-receipts"
+          dest="$RUNNER_TEMP/r344-receipts"
+          printf '%s  %s\n' "$EXPECTED_MANIFEST" "$PLAN_REL/MANIFEST.json" | sha256sum -c -
+          git show "$EXPECTED_PLAN_COMMIT:$PLAN_REL/CODEX_EXECUTE.md" | awk '/^## 3\./{section=1; next} section && /^\x60\x60\x60bash$/{block=1; next} block && /^\x60\x60\x60$/{exit} block{print}' > "$dest/section3.sh"
+          test "$(head -1 "$dest/section3.sh")" = 'set -euo pipefail'
+          # Make the exact baseline object available before the pinned script creates its worktree.
+          git fetch --no-tags --depth=1 origin 5c7f1b36eaee6036df280e85835bb0fb4ce0b40d
+          bash "$dest/section3.sh" 2>&1 | tee "$dest/bootstrap.log"
+          proofs="$(sed -n 's/^验证原件：//p' "$dest/bootstrap.log")"
+          base="$(sed -n 's/^只读211基线：//p' "$dest/bootstrap.log")"
+          test -s "$proofs/baseline-check.json"
+          cp "$proofs/"{plan-check,baseline-check,candidate-check}.json "$dest/"
+          python3 -B "$PLAN_REL/tools/test_plan_tools.py" --candidate-source-root "$base" --output "$dest/plan-tool-regression.json"
+          git fetch --no-tags --depth=500 origin "$INHERITED_SOURCE"
+          git merge-base --is-ancestor 5c7f1b36eaee6036df280e85835bb0fb4ce0b40d "$INHERITED_SOURCE"
+          git worktree add --detach "$RUNNER_TEMP/r344-inherited" "$INHERITED_SOURCE"
+          git -C "$RUNNER_TEMP/r344-inherited" sparse-checkout disable
+          git -C "$RUNNER_TEMP/r344-inherited" diff --exit-code HEAD
+          git diff --raw --no-abbrev 5c7f1b36eaee6036df280e85835bb0fb4ce0b40d "$INHERITED_SOURCE" > "$dest/inherited-files.gitraw"
+          git log --oneline 5c7f1b36eaee6036df280e85835bb0fb4ce0b40d.."$INHERITED_SOURCE" > "$dest/inherited-commits.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r344-bootstrap-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/r344-receipts/
+          if-no-files-found: error
