@@ -63,11 +63,15 @@ public final class ReportNativeCP4 {
   loaded=true;
  }
  public static synchronized void backup(File source, File dest, long nativeBudget, Control control) throws IOException {
+  backup(source,dest,nativeBudget,control,null);
+ }
+ static synchronized void backup(File source,File dest,long nativeBudget,Control control,long[] pin) throws IOException {
+  if(pin!=null && pin.length!=2) throw new IllegalArgumentException("REPORT_PIN_BRACKET_SHAPE");
   if(!loaded||rowReaderActive||source==null||dest==null||control==null)throw new IOException("REPORT_NATIVE_STATE");
   if(source.getCanonicalPath().equals(dest.getCanonicalPath())) throw new IOException("REPORT_SOURCE_EQUALS_DEST");
   if(!SQLITE_OWNER_R31.compareAndSet(false,true))throw new IOException("DEPENDENCY:REPORT_NATIVE_WAL_OWNER_ACTIVE");
   try{try(SourceReadLeaseR82 lease=SourceReadLeaseR82.acquire(source,()->control.shouldContinue(),2500L)) {
-   int code=backup0(source.getCanonicalPath(),dest.getCanonicalPath(),nativeBudget,0,sourceControlR31(control,lease));
+   int code=backup0(source.getCanonicalPath(),dest.getCanonicalPath(),nativeBudget,0,sourceControlR31(control,lease),pin);
    if(code!=0)throw new Failure("BACKUP",code);
   }}finally{SQLITE_OWNER_R31.set(false);}
  }
@@ -108,7 +112,7 @@ public final class ReportNativeCP4 {
  }
  private static native int decompress0(InputStream input,OutputStream output,long rawBytes,long memory,long budgetMs,Control control);
  private static native int verifyArchiveDirectory0(String directory,int parts,Control control);
- private static native int backup0(String source,String destination,long memory,long budgetMs,Control control);
+ private static native int backup0(String source,String destination,long memory,long budgetMs,Control control,long[] pin);
  private static native int retentionPage0(String source,String destination,String table,long[] rows,long memory,long maxBytes,Control control);
  private static native int compress0(String source,long memory,long budgetMs,OutputStream output,Control control);
 

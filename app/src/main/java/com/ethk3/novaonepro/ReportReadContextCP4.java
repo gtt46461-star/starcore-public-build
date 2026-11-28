@@ -9,7 +9,16 @@ import org.json.*;
 /** Read-only diagnostic DTO assembly. Legacy read math is preserved; no DbStore/DbHelper instance is created. */
 public final class ReportReadContextCP4 implements java.io.Closeable,ReportTextCP12.Context {
  private final java.util.Set<ReportTextCP12> renderers=new java.util.HashSet<>();
- private final java.util.Map<String,Object> memo=new java.util.HashMap<>();
+ // This context owns exactly one job, source manifest, immutable snapshot and reader attempt.
+ private final Map<String,DependencyResult> memo = new HashMap<>();
+ private static final class DependencyResult {
+  final Object value;
+  final String errorRef;
+  DependencyResult(Object value, String errorRef) {
+   this.value = value;
+   this.errorRef = errorRef;
+  }
+ }
  private final Map<String,Map<String,Object>> sourceReadFailuresR341=new LinkedHashMap<>();
  private int omittedFailuresR341;
  public void recordSourceFailureR341(String id,String reason){
@@ -156,6 +165,14 @@ public final class ReportReadContextCP4 implements java.io.Closeable,ReportTextC
  public SQLiteDatabase readable(){checkpoint();return snapshot;}public SQLiteDatabase snapshotReadOnly(){return readable();}
  public CancellationSignal cancellationSignal(){return cancellation;}
  public String snapshotSha256(){return snapshotSha;}
+ String checkSliceIdentity() {
+  return V51ChecksumEngine.sha256("R344_CHECK_SLICE_1|"+snapshotId+"|"+snapshotSha+"|"+snapshotAt+"|"
+    +BuildConfig.SOURCE_COMMIT_R26+"|"+V51ChecksumEngine.sha256(source.json)+"|"+V51ChecksumEngine.sha256(runtime.json));
+ }
+ void restoreOmittedFailures(int prior) {
+  if (prior<0) throw new ReportReadFailureCP4("REPORT_SOURCE_OVERFLOW_COUNT");
+  omittedFailuresR341=Math.max(omittedFailuresR341,prior);
+ }
  public long nowMs(){return snapshotAt;}public RuntimeObservationCP4 observation(){return runtime;}public SourceManifestCP4 sourceManifest(){return source;}
  public String getState(String key,String fallback){return state(key,fallback);}
  public String state(String key,String fallback){checkpoint();if(key==null||key.isEmpty())return fallback;
@@ -167,7 +184,41 @@ public final class ReportReadContextCP4 implements java.io.Closeable,ReportTextC
  public long scalarLong(String sql,String[] args){try(Cursor c=select(sql,args)){if(!c.moveToFirst()||c.getColumnCount()!=1||c.isNull(0)||c.getType(0)!=Cursor.FIELD_TYPE_INTEGER)throw new ReportReadFailureCP4("REPORT_SCALAR_UNKNOWN");long v=c.getLong(0);if(c.moveToNext())throw new ReportReadFailureCP4("REPORT_SCALAR_MULTIPLE_ROWS");return v;}catch(RuntimeException failure){if(!(failure instanceof android.os.OperationCanceledException))recordSourceFailureR341("SQL_INTEGER:"+V51ChecksumEngine.sha256(sql==null?"":sql),failure.getMessage());throw failure;}}
  public Double scalarDouble(String sql,String[] args){try(Cursor c=select(sql,args)){if(!c.moveToFirst())return null;if(c.getColumnCount()!=1)throw new ReportReadFailureCP4("REPORT_SCALAR_SHAPE");int type=c.getType(0);if(type!=Cursor.FIELD_TYPE_NULL&&type!=Cursor.FIELD_TYPE_FLOAT&&type!=Cursor.FIELD_TYPE_INTEGER)throw new ReportReadFailureCP4("REPORT_SCALAR_UNKNOWN");Double v=c.isNull(0)?null:c.getDouble(0);if(v!=null&&!Double.isFinite(v))throw new ReportReadFailureCP4("REPORT_NON_FINITE");if(c.moveToNext())throw new ReportReadFailureCP4("REPORT_SCALAR_MULTIPLE_ROWS");return v;}catch(RuntimeException failure){if(!(failure instanceof android.os.OperationCanceledException))recordSourceFailureR341("SQL_REAL:"+V51ChecksumEngine.sha256(sql==null?"":sql),failure.getMessage());throw failure;}}
  public interface Factory<T>{T create();}
- public <T> T memo(String key,Factory<T> factory){checkpoint();Object value=memo.get(key);if(value==null){if(memo.size()>=32)throw new ReportReadFailureCP4("REPORT_MEMO_LIMIT");value=java.util.Objects.requireNonNull(factory.create());memo.put(key,value);}return (T)value;}
+ @SuppressWarnings("unchecked")
+ public <T> T memo(String key, Factory<T> factory) {
+  checkpoint();
+  DependencyResult prior = memo.get(key);
+  if (prior != null) {
+   if (prior.errorRef != null) throw new ReportReadFailureCP4(prior.errorRef);
+   return (T) prior.value;
+  }
+  if (memo.size() >= 32) throw new ReportReadFailureCP4("REPORT_MEMO_LIMIT");
+  long started = android.os.SystemClock.elapsedRealtime();
+  try {
+   T value = Objects.requireNonNull(factory.create());
+   checkpoint();
+   memo.put(key, new DependencyResult(value, null));
+   return value;
+  } catch (RuntimeException failure) {
+   if (closed || cancellation.isCanceled() || Thread.currentThread().isInterrupted()) throw failure;
+   String errorId = "DEPENDENCY:"+key;
+   String cause = failure.getClass().getSimpleName()+"|"+String.valueOf(failure.getMessage());
+   String ref = "REPORT_DEPENDENCY_UNAVAILABLE|"+key+"|errorRef="
+       +V51ChecksumEngine.sha256(snapshotSha+"|"+snapshotId+"|"+source.json+"|"+errorId+"|"+cause);
+   memo.put(key, new DependencyResult(null, ref));
+   recordSourceFailureR341(errorId,ref+"|attemptMs="+(android.os.SystemClock.elapsedRealtime()-started)+"|"+cause);
+   throw new ReportReadFailureCP4(ref, failure);
+  }
+ }
+ static String dependencyFailure(Throwable failure) {
+  for (int depth=0; failure!=null && depth<32; depth++,failure=failure.getCause()) {
+   if (failure instanceof ReportReadFailureCP4) {
+    String code=((ReportReadFailureCP4)failure).code;
+    if (code.startsWith("REPORT_DEPENDENCY_UNAVAILABLE|")) return code;
+   }
+  }
+  return null;
+ }
  /** Normalize the already opened read-only snapshot's owner, including Android's
   * /data/data alias. Child artifact names and symlinks still use the strict verifier. */
  static java.io.File openedSnapshotDirectoryR31(String path){try{java.io.File parent=new java.io.File(path).getCanonicalFile().getParentFile();if(parent==null)throw new java.io.IOException("SNAPSHOT_PARENT_MISSING");return parent;}catch(java.io.IOException failure){throw new ReportReadFailureCP4("REPORT_SNAPSHOT_PATH",failure);}}

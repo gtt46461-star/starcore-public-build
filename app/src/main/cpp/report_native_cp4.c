@@ -47,7 +47,7 @@ static int configure_backup(sqlite3 *db){
  return sqlite3_exec(db,"PRAGMA mmap_size=0; PRAGMA cache_spill=ON; PRAGMA temp_store=FILE;",0,0,0);
 }
 /* dest is private/exclusively created; source is opened READONLY, never CREATE/immutable. */
-static int cp4_backup_impl(const char *source,const char *dest,int64_t memory,int64_t budget,check_fn check,void *opaque,backup_progress_fn progress,backup_admit_fn admit){
+static int cp4_backup_impl(const char *source,const char *dest,int64_t memory,int64_t budget,check_fn check,void *opaque,backup_progress_fn progress,backup_admit_fn admit,int64_t *pin){
  if(memory<2*1024*1024 || budget<0) return CP4_MEMORY;
  /* Admit destination/header metadata before even the exclusive create. */
  if(admit&&!admit(opaque,8192))return CP4_CANCEL;
@@ -60,9 +60,16 @@ static int cp4_backup_impl(const char *source,const char *dest,int64_t memory,in
  /* Pin one real read snapshot. Without this transaction every live writer can restart
   * sqlite3_backup_step from page one indefinitely. WAL writers continue normally;
   * the retained WAL is released when this connection closes, including cancellation. */
+ struct timespec pin_before,pin_after;
+ int have_before=pin && clock_gettime(CLOCK_BOOTTIME,&pin_before)==0;
  if((rc=sqlite3_exec(src,"PRAGMA query_only=ON;BEGIN;PRAGMA schema_version;",0,0,0))!=SQLITE_OK)goto cleanup;
  read_tx=1;
  if(sqlite3_txn_state(src,"main")!=SQLITE_TXN_READ){rc=CP4_VERIFY;goto cleanup;}
+ if(have_before && clock_gettime(CLOCK_BOOTTIME,&pin_after)==0){
+  pin[0]=(int64_t)pin_before.tv_sec*1000+pin_before.tv_nsec/1000000;
+  /* Round the upper edge outward so the entire read pin is covered. */
+  pin[1]=(int64_t)pin_after.tv_sec*1000+(pin_after.tv_nsec+999999)/1000000;
+ }
  if((rc=sqlite3_open_v2(dest,&dst,SQLITE_OPEN_READWRITE|SQLITE_OPEN_FULLMUTEX,0))!=SQLITE_OK)goto cleanup;
  if((rc=configure_backup(dst))!=SQLITE_OK)goto cleanup;
  if((rc=sqlite3_exec(dst,"PRAGMA journal_mode=DELETE; PRAGMA synchronous=FULL;",0,0,0))!=SQLITE_OK)goto cleanup;
@@ -131,7 +138,7 @@ cleanup:
  if(rc!=SQLITE_OK){unlink(dest);char *j=malloc(strlen(dest)+9);if(j){sprintf(j,"%s-journal",dest);unlink(j);free(j);}}
  return rc;
 }
-int cp4_backup(const char *source,const char *dest,int64_t memory,int64_t budget,check_fn check,void *opaque){return cp4_backup_impl(source,dest,memory,budget,check,opaque,0,0);}
+int cp4_backup(const char *source,const char *dest,int64_t memory,int64_t budget,check_fn check,void *opaque){return cp4_backup_impl(source,dest,memory,budget,check,opaque,0,0,0);}
 /* R76 retention pages copy only requested rows, not every page of a multi-GB DB.
  * origin is a URI mode=ro attachment. One read transaction pins schema, cells and
  * generations together; no live table, trigger, journal mode or revision is changed. */
@@ -405,10 +412,14 @@ JNIEXPORT jlong JNICALL Java_com_ethk3_novaonepro_ReportNativeCP4_trainingCasByt
  if(rc){jclass ex=(*env)->FindClass(env,"java/lang/IllegalStateException");if(ex){char detail[64];snprintf(detail,sizeof(detail),"CAS_DIRECTORY_INVALID|native=%d",rc);(*env)->ThrowNew(env,ex,detail);(*env)->DeleteLocalRef(env,ex);}return 0;}return (jlong)total;
 }
 
-JNIEXPORT jint JNICALL Java_com_ethk3_novaonepro_ReportNativeCP4_backup0(JNIEnv *e,jclass c,jstring source,jstring dest,jlong memory,jlong millis,jobject control){
+JNIEXPORT jint JNICALL Java_com_ethk3_novaonepro_ReportNativeCP4_backup0(JNIEnv *e,jclass c,jstring source,jstring dest,jlong memory,jlong millis,jobject control,jlongArray pin){
  (void)c;const char *s=(*e)->GetStringUTFChars(e,source,0);if(!s)return CP4_MEMORY;const char *d=(*e)->GetStringUTFChars(e,dest,0);if(!d){(*e)->ReleaseStringUTFChars(e,source,s);return CP4_MEMORY;}
  jclass cc=(*e)->GetObjectClass(e,control);jmethodID mid=(*e)->GetMethodID(e,cc,"shouldContinue","()Z");int rc=CP4_CANCEL;
- if(mid){jmethodID progress=(*e)->GetMethodID(e,cc,"onBackupProgress","(JJI)V"),admit=(*e)->GetMethodID(e,cc,"beforeBackupChunk","(J)V");if(progress&&admit){jcontrol_t jc={e,control,mid,progress,admit};rc=cp4_backup_impl(s,d,memory,millis,jcheck,&jc,jbackup_progress,jbackup_admit);}}
+ if(mid){jmethodID progress=(*e)->GetMethodID(e,cc,"onBackupProgress","(JJI)V"),admit=(*e)->GetMethodID(e,cc,"beforeBackupChunk","(J)V");if(progress&&admit){jcontrol_t jc={e,control,mid,progress,admit};int64_t bounds[2]={-1,-1};
+  rc=cp4_backup_impl(s,d,memory,millis,jcheck,&jc,jbackup_progress,jbackup_admit,pin?bounds:0);
+  if(rc==SQLITE_OK && pin && (*e)->GetArrayLength(e,pin)==2){
+   jlong times[2]={(jlong)bounds[0],(jlong)bounds[1]};(*e)->SetLongArrayRegion(e,pin,0,2,times);
+  }}}
  (*e)->DeleteLocalRef(e,cc);(*e)->ReleaseStringUTFChars(e,source,s);(*e)->ReleaseStringUTFChars(e,dest,d);return rc;
 }
 JNIEXPORT jint JNICALL Java_com_ethk3_novaonepro_ReportNativeCP4_retentionPage0(JNIEnv *e,jclass c,jstring source,jstring dest,jstring table,jlongArray ids,jlong memory,jlong maxbytes,jobject control){

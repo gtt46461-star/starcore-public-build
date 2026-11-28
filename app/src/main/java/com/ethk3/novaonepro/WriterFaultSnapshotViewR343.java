@@ -13,12 +13,15 @@ final class WriterFaultSnapshotViewR343 {
 
     /** Optional independently captured report/native pin bracket. Never construct
      * this from the writer sample itself or from export-time wall-clock guesses.
-     * The current exporter has no such receipt and passes null, intentionally. */
+     * Legacy captures without an independently observed producer retain their historical scope. */
     static final class Anchor {
         final String snapshot, release, source, boot, database;
         final long earliestPinMono, latestPinMono;
+        final int producerPid;
+        final String producerEpoch;
         Anchor(String snapshot, String release, String source, String boot, String database,
-                long earliestPinMono, long latestPinMono) {
+                long earliestPinMono, long latestPinMono,int producerPid,String producerEpoch) {
+            this.producerPid=producerPid; this.producerEpoch=producerEpoch;
             this.snapshot=snapshot; this.release=release; this.source=source;
             this.boot=boot; this.database=database;
             this.earliestPinMono=earliestPinMono; this.latestPinMono=latestPinMono;
@@ -61,6 +64,10 @@ final class WriterFaultSnapshotViewR343 {
             long expires=((Number)sample.get("validUntilElapsedMs")).longValue();
             int producer=((Number)sample.get("producerPid")).intValue();
             Object epoch=sample.get("processEpoch");
+            if (producer!=anchor.producerPid || !Objects.equals(epoch,anchor.producerEpoch)) {
+                out.put("reason","SNAPSHOT_PIN_MAIN_OWNER_CHANGED");
+                return out;
+            }
             if (sampled<=0 || sampled>Long.MAX_VALUE-TTL_MS || expires!=sampled+TTL_MS
                     || producer<=0 || !(epoch instanceof String) || ((String)epoch).isEmpty()) {
                 out.put("reason","SNAPSHOT_WRITER_SAMPLE_INVALID");

@@ -1,0 +1,176 @@
+package com.ethk3.novaonepro;
+
+import android.os.SystemClock;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
+import java.util.UUID;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+/** Private, snapshot-bound prefix of completed checks. Only the normal publication owner emits a report. */
+final class ReportCheckSliceR344 implements Closeable {
+    static final long CHECK_MS = 20_000L;
+    static final long SLICE_MS = 180_000L;
+    static final String YIELD = "REPORT_CHECK_SLICE_SAVED";
+    private final ReportReadContextCP4 context;
+    private final java.util.function.LongSupplier clock;
+    private final File directory, head, spool;
+    private final String identity, nonce;
+    private final FileOutputStream fd;
+    private final Writer writer;
+    private ReportArchiveVerifierCP12.LineReader previous;
+    private int remaining, completed, executed;
+    private long started;
+    private boolean sealed;
+    private String restoredGeneration;
+
+    ReportCheckSliceR344(ReportReadContextCP4 context) throws IOException {
+        this(context,SystemClock::elapsedRealtime);
+    }
+    ReportCheckSliceR344(ReportReadContextCP4 context, java.util.function.LongSupplier clock) throws IOException {
+        this.context = context;
+        this.clock = clock;
+        directory = context.jobDirectory();
+        identity = context.checkSliceIdentity();
+        head = ReportArchiveVerifierCP12.inside(directory, "check-slice.json");
+        nonce = UUID.randomUUID().toString();
+        spool = member(nonce, ".rows");
+        if (!spool.createNewFile()) throw new IOException("REPORT_SLICE_EXCLUSIVE");
+        fd = new FileOutputStream(spool);
+        writer = new BufferedWriter(new OutputStreamWriter(ReportIoR31.protect(spool, fd, null), StandardCharsets.UTF_8));
+        try {
+            File provisional = ReportArchiveVerifierCP12.inside(directory,"render-artifacts.jsonl");
+            if (provisional.exists() && !provisional.delete()) throw new IOException("REPORT_SLICE_PROVISIONAL_MANIFEST");
+            if (head.exists()) restore(new JSONObject(ReportJobJournalCP12.readAtomic(head, 8192)));
+        } catch (IOException | RuntimeException | JSONException failure) {
+            try { close(); } catch (IOException close) { failure.addSuppressed(close); }
+            throw new IOException("REPORT_CHECK_SLICE_OPEN",failure);
+        }
+    }
+
+    private File member(String generation, String suffix) throws IOException {
+        if (!generation.matches("[0-9a-f-]{36}")) throw new IOException("REPORT_SLICE_GENERATION");
+        return ReportArchiveVerifierCP12.inside(directory, "check-slice-"+generation+suffix);
+    }
+    private String hash(File file) throws IOException {
+        try { return ReportArchiveCP4.hash(file, () -> { context.checkpoint(); return true; }); }
+        catch (RuntimeException | IOException failure) { throw failure; }
+        catch (Exception failure) { throw new IOException("REPORT_SLICE_HASH", failure); }
+    }
+
+    private void restore(JSONObject receipt) throws IOException, JSONException {
+        if (!identity.equals(receipt.getString("identity"))) return;
+        String gen = receipt.getString("generation");
+        File rows = member(gen, ".rows");
+        remaining = receipt.getInt("completed");
+        if (remaining < 1 || remaining >= 96 || !hash(rows).equals(receipt.getString("rowsSha256")))
+            throw new IOException("REPORT_SLICE_PREFIX_IDENTITY");
+        if (receipt.has("renderSha256")) {
+            File refs = member(gen, ".renders");
+            if (!hash(refs).equals(receipt.getString("renderSha256"))) throw new IOException("REPORT_SLICE_RENDER_MANIFEST");
+            java.util.Set<String> verified = new java.util.HashSet<>();
+            try (ReportArchiveVerifierCP12.LineReader reader = lines(refs)) {
+                byte[] raw;
+                while ((raw=reader.next()) != null) {
+                    JSONObject ref=json(raw);
+                    String name=ref.getString("name"), digest=ref.getString("sha256");
+                    if (!digest.matches("[0-9a-f]{64}") || !name.equals("report-text-"+digest+".txt") || !name.equals(ref.getString("path")))
+                        throw new IOException("REPORT_SLICE_RENDER_REF");
+                    File artifact=ReportArchiveVerifierCP12.inside(directory,name);
+                    boolean newBody = !verified.contains(digest);
+                    if (!artifact.isFile() || artifact.length()!=ref.getLong("bytes") || newBody && !digest.equals(hash(artifact)))
+                        throw new IOException("REPORT_SLICE_RENDER_IDENTITY");
+                    if (newBody) {
+                        context.recordTextArtifact(artifact,digest,artifact.length());
+                        verified.add(digest);
+                    }
+                }
+            }
+        }
+        previous=lines(rows);
+        restoredGeneration=gen;
+    }
+
+    private static ReportArchiveVerifierCP12.LineReader lines(File file) throws IOException {
+        return new ReportArchiveVerifierCP12.LineReader(new FileInputStream(file),131072);
+    }
+    private static JSONObject json(byte[] bytes) throws JSONException {
+        return new JSONObject(new String(bytes, StandardCharsets.UTF_8));
+    }
+
+    JSONObject next(String checkId) throws IOException {
+        context.checkpoint();
+        try {
+            if (remaining > 0) {
+                byte[] raw=previous.next();
+                if (raw==null) throw new IOException("REPORT_SLICE_SHORT_PREFIX");
+                JSONObject row=json(raw);
+                if (!"check_result".equals(row.getString("kind")) || !checkId.equals(row.getString("id")))
+                    throw new IOException("REPORT_SLICE_CHECK_SEQUENCE");
+                remaining--;
+                return row;
+            }
+            if (previous!=null) {
+                byte[] raw;
+                while ((raw=previous.next())!=null) {
+                    JSONObject source=json(raw);
+                    if (source.has("omitted")) context.restoreOmittedFailures(source.getInt("omitted"));
+                    else context.recordSourceFailureR341(source.getString("sourceId"),source.getString("reason"));
+                }
+                previous.close();
+                previous=null;
+            }
+            long now=clock.getAsLong();
+            if (executed>0 && now-started>=SLICE_MS) {
+                seal();
+                throw new IOException(YIELD);
+            }
+            if (executed==0) started=now;
+            executed++;
+            return null;
+        } catch (JSONException error) { throw new IOException("REPORT_SLICE_FORMAT",error); }
+    }
+
+    void append(String line) throws IOException {
+        writer.write(line);
+        writer.write('\n');
+        completed++;
+    }
+    private void seal() throws IOException, JSONException {
+        for (Map<String,Object> source : context.sourceFailuresR341()) {
+            JSONObject row = new JSONObject();
+            if ("TRUNCATED".equals(source.get("sourceQueryStatus")))
+                row.put("omitted", Integer.parseInt(String.valueOf(source.get("reason"))));
+            else row.put("sourceId",source.get("sourceId")).put("reason",source.get("reason"));
+            writer.write(row.toString());
+            writer.write('\n');
+        }
+        writer.flush();
+        fd.getFD().sync();
+        JSONObject receipt=new JSONObject().put("identity",identity).put("generation",nonce)
+            .put("completed",completed).put("rowsSha256",hash(spool));
+        context.finishArtifacts();
+        File refs=ReportArchiveVerifierCP12.inside(directory,"render-artifacts.jsonl");
+        if (refs.isFile()) {
+            File saved=member(nonce,".renders");
+            if (!refs.renameTo(saved)) throw new IOException("REPORT_SLICE_RENDER_SEAL");
+            receipt.put("renderSha256",hash(saved));
+        }
+        context.checkpoint();
+        ReportJobJournalCP12.writeAtomic(head,receipt.toString());
+        sealed=true;
+        if (restoredGeneration!=null) {
+            member(restoredGeneration,".rows").delete();
+            member(restoredGeneration,".renders").delete();
+        }
+    }
+
+    public void close() throws IOException {
+        try { writer.close(); }
+        finally {
+            try { if (previous!=null) previous.close(); }
+            finally { if (!sealed) spool.delete(); }
+        }
+    }
+}

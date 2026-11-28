@@ -31,6 +31,37 @@ public final class ReportAttachmentClosureCP12 {
         if(!(value instanceof JSONObject))throw new IOException("REPORT_REQUEST_OBSERVATION_TYPE");
         return new JSONObject(value.toString());
     }
+    private static WriterFaultSnapshotViewR343.Anchor snapshotAnchor(Context app,SQLiteDatabase copy,
+            String jobId,String snapshot,long bytes,android.os.Bundle before,android.os.Bundle after,
+            long[] interval,JSONObject manifest)throws org.json.JSONException {
+        if (interval == null || interval.length != 2 || interval[0] < 0 || interval[1] < interval[0]
+                || before == null || after == null) return null;
+        String observerEpoch = ProcessBootIdentityR906.id();
+        String boot = MainWriterFaultProjectionR342.bootIdentity(app,observerEpoch);
+        String epoch = before.getString("epoch");
+        int pid = before.getInt("pid",-1), observer = android.os.Process.myPid();
+        long first = before.getLong("elapsed",-1), last = after.getLong("elapsed",-1);
+        if (boot == null || !(boot.startsWith("KERNEL_BOOT:") || boot.startsWith("ANDROID_BOOT_COUNT:"))
+                || !boot.equals(before.getString("boot")) || !boot.equals(after.getString("boot"))
+                || epoch == null || epoch.isEmpty() || !epoch.equals(after.getString("epoch"))
+                || pid <= 0 || pid == observer || pid != after.getInt("pid",-1)
+                || first < 0 || first > interval[0] || last < interval[1]-1) return null;
+        String db = RuntimeObservationScopeR341.databaseIdentity(copy);
+        if (db == null || db.isEmpty() || db.equals("UNRESOLVED")) return null;
+        String release = ReleaseManifestR926.MANIFEST_SHA256, commit = BuildConfig.SOURCE_COMMIT_R26;
+        JSONObject original = new JSONObject().put("format","R344_SNAPSHOT_PIN_V1")
+                .put("captureId",UUID.randomUUID().toString()).put("jobId",jobId)
+                .put("snapshotSha256",snapshot).put("snapshotBytes",bytes)
+                .put("releaseId",release).put("sourceCommit",commit).put("databaseIdentity",db)
+                .put("bootId",boot).put("observerPid",observer).put("observerEpoch",observerEpoch)
+                .put("producerPid",pid).put("producerEpoch",epoch).put("mainBeforeMonoMs",first)
+                .put("mainAfterMonoMs",last).put("pinBeforeMonoMs",interval[0]).put("pinAfterMonoMs",interval[1]);
+        String body = original.toString();
+        manifest.put("snapshotPinR344",new JSONObject().put("original",body)
+                .put("sha256",com.ethk3.novaonepro.strategyv2.StatsR27.sha256(body)));
+        return new WriterFaultSnapshotViewR343.Anchor(snapshot,release,commit,boot,db,interval[0],interval[1],pid,epoch);
+    }
+
     public static void capture(Context context,SQLiteDatabase copy,File job,JSONObject request,
                                ReportNativeCP4.Control control,Writer members)throws Exception {
         capture(context,copy,job,request,control,members,ReportArchiveCP4.hash(new File(copy.getPath()),control),new File(copy.getPath()).length());
@@ -38,6 +69,12 @@ public final class ReportAttachmentClosureCP12 {
     /** Caller supplies the hash of its closed immutable backup, already verified on resume. */
     public static void capture(Context context,SQLiteDatabase copy,File job,JSONObject request,
                                ReportNativeCP4.Control control,Writer members,String snapshotHash,long snapshotBytes)throws Exception {
+        capture(context,copy,job,request,control,members,snapshotHash,snapshotBytes,null,null,null);
+    }
+
+    static void capture(Context context,SQLiteDatabase copy,File job,JSONObject request,
+                        ReportNativeCP4.Control control,Writer members,String snapshotHash,long snapshotBytes,
+                        android.os.Bundle ownerBefore,android.os.Bundle ownerAfter,long[] pinInterval)throws Exception {
         requireHash(snapshotHash);
         if(new File(copy.getPath()).length()!=snapshotBytes)throw new IOException("REPORT_SNAPSHOT_BYTES_CHANGED");
         if(!copy.isReadOnly())throw new IOException("REPORT_ATTACHMENT_READONLY_REQUIRED");Context app=context.getApplicationContext();
@@ -70,7 +107,9 @@ public final class ReportAttachmentClosureCP12 {
                 .put("sourceCommit",BuildConfig.SOURCE_COMMIT_R26).put("snapshotSha256",snapshotHash)
                 .put("metadataMember",compact?"DIAGNOSTIC_SCOPE.json":"attachments.jsonl")
                 .put("state",compact?"ORIGINAL_BYTES_NOT_INCLUDED":"VERIFY_MEMBER_HASHES_ON_READBACK"));
-        source.put("mainWriterFaultsR342", new JSONObject(MainWriterFaultProjectionR342.fromSnapshot(app, copy, snapshotHash)));
+        WriterFaultSnapshotViewR343.Anchor anchor = snapshotAnchor(app,copy,job.getName(),snapshotHash,
+                snapshotBytes,ownerBefore,ownerAfter,pinInterval,source);
+        source.put("mainWriterFaultsR342", new JSONObject(MainWriterFaultProjectionR342.fromSnapshot(app,copy,snapshotHash,anchor)));
         String sourcePreparation = request.optString("reportSourcePreparation");
         if (!sourcePreparation.isEmpty()) source.put("reportSourcePreparation", sourcePreparation);
         source.put("omittedPayloads", compact ? "installed APK; raw SQLite; model/training/retention binaries; historical duplicate ledgers" : "NONE");

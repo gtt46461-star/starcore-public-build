@@ -56,6 +56,11 @@ final class MainWriterFaultProjectionR342 {
     }
 
     static Map<String, Object> fromSnapshot(Context context, SQLiteDatabase db, String snapshotHash) {
+        return fromSnapshot(context,db,snapshotHash,null);
+    }
+
+    static Map<String,Object> fromSnapshot(Context context,SQLiteDatabase db,String snapshotHash,
+            WriterFaultSnapshotViewR343.Anchor anchor) {
         int observer=android.os.Process.myPid();
         try (Cursor row=db.rawQuery("SELECT state_value FROM " + DbHelper.TABLE_APP_STATE
                 + " WHERE state_key=? AND length(CAST(state_value AS BLOB))<=24576",new String[]{KEY})) {
@@ -65,7 +70,7 @@ final class MainWriterFaultProjectionR342 {
             // never validate a frozen row against current export elapsed time.
             return WriterFaultSnapshotViewR343.project(row.getString(0),observer,snapshotHash,
                     ReleaseManifestR926.MANIFEST_SHA256,BuildConfig.SOURCE_COMMIT_R26,
-                    RuntimeObservationScopeR341.databaseIdentity(db),null);
+                    RuntimeObservationScopeR341.databaseIdentity(db),anchor);
         } catch (android.os.OperationCanceledException cancelled) {
             throw cancelled;
         } catch (RuntimeException unavailable) {
@@ -122,7 +127,7 @@ final class MainWriterFaultProjectionR342 {
         return out;
     }
 
-    private static String bootIdentity(Context context, String ownerEpoch) {
+    static String bootIdentity(Context context, String ownerEpoch) {
         String boot = IssueTimelineWriterR30.bootId();
         if (boot.startsWith("KERNEL_BOOT:")) return boot;
         try {

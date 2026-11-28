@@ -386,7 +386,7 @@ public final class ReportExportServiceCP4 extends Service {
                         JSONObject frozenRequest=new JSONObject(request.toString());
                         frozenRequest.put("observation",ReportAttachmentClosureCP12.requestObservationR31(latest));
                         if(!job.reportSourcePreparation.isEmpty())frozenRequest.put("reportSourcePreparation",job.reportSourcePreparation);
-                        ReportAttachmentClosureCP12.capture(this,copy,directory,frozenRequest,active,members,job.snapshotSha,job.snapshotBytes);
+                        ReportAttachmentClosureCP12.capture(this,copy,directory,frozenRequest,active,members,job.snapshotSha,job.snapshotBytes,active.pinBefore,active.pinAfter,active.pinInterval);
                     }
                     android.os.CancellationSignal cancellation=new android.os.CancellationSignal();
                     java.util.List<java.util.Map<String,Object>> catalogSourceFailures;
@@ -552,6 +552,16 @@ public final class ReportExportServiceCP4 extends Service {
                 Throwable original=active.stopCauseR31==null?error:active.stopCauseR31;
                 final long rejectedRevisionR335=job.revision;
                 if(original!=error&&original.getSuppressed().length<8)original.addSuppressed(error);
+                if (ReportCheckSliceR344.YIELD.equals(reason)) {
+                    // A sealed check prefix is ordinary progress, independent of transient failure counters.
+                    job.resumeStage="INDEXING";
+                    journal.transition(job,ReportJobJournalCP12.Stage.PAUSED,System.currentTimeMillis());
+                    journal.acknowledge(job.requestId,job);
+                    resourceRetryJob=job;
+                    resourceRetryDelay=1000L;
+                    retryAlarmScheduledB01=true;
+                    return;
+                }
                 ReportJobJournalCP12.rememberFailureR32(job,active.progressStageR31,original);
                 if(reason.equals("REPORT_USER_CANCEL")){
                     job.resourceWaitR335=ReportResourceWaitR335.State.empty();
@@ -976,11 +986,16 @@ public final class ReportExportServiceCP4 extends Service {
             backupChargeR31=0;
         }
         private boolean copyingPinnedSnapshot, pageCopyGrant;
+        private android.os.Bundle pinBefore, pinAfter;
+        private final long[] pinInterval = {-1, -1};
+
         private void copyPinnedSnapshot(File source,File target)throws IOException {
             backupTargetR31=target;
             copyingPinnedSnapshot=true;
             try {
-                ReportNativeCP4.backup(source,target,SQLITE_BACKUP_BUDGET,this);
+                pinBefore = ReportSchemaSourceProviderR335.pinOwner(ReportExportServiceCP4.this,this::checkpoint);
+                ReportNativeCP4.backup(source,target,SQLITE_BACKUP_BUDGET,this,pinInterval);
+                pinAfter = ReportSchemaSourceProviderR335.pinOwner(ReportExportServiceCP4.this,this::checkpoint);
                 // Native has closed, normalized and synced the exclusive destination.
                 settleBackupChunkR31();
             } finally {

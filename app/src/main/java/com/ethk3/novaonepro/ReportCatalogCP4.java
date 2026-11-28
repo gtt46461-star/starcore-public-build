@@ -323,7 +323,7 @@ public final class ReportCatalogCP4 {
                 out.line(obj("kind","catalog_error","reason",boundedFailure(failure),"error_detail",fullFailure(context,failure)));
             }
             // No derived rate is manufactured from a schema count. Checks retain original semantics in their registered adapters.
-            long checkPhaseStart=android.os.SystemClock.elapsedRealtime();
+            try (ReportCheckSliceR344 slice=new ReportCheckSliceR344(context)) {
             SnapshotQuery input=new SnapshotQuery(snapshot); Set<String> ids=new HashSet<String>();
             for(CheckSpec check:checks) {
                 if(check==null || !ids.add(check.id))throw new IOException("CHECK_ID_NULL_OR_DUPLICATE");
@@ -333,17 +333,25 @@ public final class ReportCatalogCP4 {
                         "source_method",check.sourceMethod,"query_contract",check.queryContract,"evidence_member",context.compactDiagnosticR64()?"DIAGNOSTIC_SCOPE.json":check.evidenceMember,
                         "required",check.required,"check_kind",check.kind.name()));
                 if(check.runner==null)throw new IOException("REPORT_UNBOUND_CANONICAL_HANDLER");
-                try {
-                    // Share three minutes across the expensive checks. Always attempt every
-                    // remaining handler with at least a second of its own.
-                    long spent=android.os.SystemClock.elapsedRealtime()-checkPhaseStart;
-                    long budgetMs=Math.max(1000L,Math.min(20000L,180000L-spent));
-                    CheckResult result=context.runCheck(check.id,check.runner,input,budgetMs);
+                String resultLine;
+                JSONObject prior=slice.next(check.id);
+                if (prior!=null) {
+                    boolean complete=prior.optBoolean("completes_contract",false);
+                    if (prior.has("error_detail")) errors++;
+                    if (check.required) {
+                        if (!complete) checksOK=false;
+                        if (!complete || !isHealthy(check, new CheckResult(prior.optString("execution_state"),
+                                prior.optString("domain_outcome"),prior.optString("health"),
+                                prior.optString("reason"),prior.optString("evidence")))) allPassed=false;
+                    }
+                    resultLine=prior.toString();
+                } else try {
+                    CheckResult result=context.runCheck(check.id,check.runner,input,ReportCheckSliceR344.CHECK_MS);
                     if(result==null)throw new IllegalStateException("NULL_CHECK_RESULT");
                     boolean complete=hasCompleteResult(check,result);
                     if(ReportCheckRegistryCP12.sourceReadFailedR341(result))context.recordSourceFailureR341("CHECK:"+check.id,result.domainOutcome+"|"+result.reason);
                     if(check.required){if(!complete)checksOK=false;if(!isHealthy(check,result))allPassed=false;}
-                    out.line(obj("kind","check_result","id",check.id,"execution_state",result.executionState,"domain_outcome",result.domainOutcome,"health",result.health,"state",result.state,"reason",result.reason,"evidence",result.evidence,"completes_contract",complete));
+                    resultLine=obj("kind","check_result","id",check.id,"execution_state",result.executionState,"domain_outcome",result.domainOutcome,"health",result.health,"state",result.state,"reason",result.reason,"evidence",result.evidence,"completes_contract",complete);
                 } catch(InterruptedException stop) {
                     Thread.currentThread().interrupt();throw new InterruptedIOException("REPORT_CHECK_INTERRUPTED");
                 } catch(IOException stop) { throw stop;
@@ -351,8 +359,13 @@ public final class ReportCatalogCP4 {
                     if(Thread.currentThread().isInterrupted()||(ACTIVE_CANCEL.get()!=null&&ACTIVE_CANCEL.get().isCanceled()))throw new InterruptedIOException("REPORT_CHECK_CANCELLED");
                     errors++;if(check.required){checksOK=false;allPassed=false;}
                     context.recordSourceFailureR341("CHECK:"+check.id,boundedFailure(failure));
-                    out.line(obj("kind","check_result","id",check.id,"execution_state","READ_ERROR","domain_outcome","READ_ERROR","health","UNKNOWN","state","READ_ERROR","reason",boundedFailure(failure),"error_detail",fullFailure(context,failure),"evidence_member",context.evidenceMemberR64(),"completes_contract",false));
+                    String dependency=ReportReadContextCP4.dependencyFailure(failure);
+                    String outcome=dependency==null?"READ_ERROR":"SOURCE_UNAVAILABLE";
+                    resultLine=obj("kind","check_result","id",check.id,"execution_state","READ_ERROR","domain_outcome",outcome,"health","UNKNOWN","state",outcome,"reason",dependency==null?boundedFailure(failure):dependency,"error_detail",fullFailure(context,failure),"evidence_member",context.evidenceMemberR64(),"completes_contract",false);
                 }
+                out.line(resultLine);
+                slice.append(resultLine);
+            }
             }
             progress.checkpoint("CATALOG_END",checkCount);
             if(checkCount!=96)throw new IOException("REPORT_CANONICAL_HANDLER_COUNT");

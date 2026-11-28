@@ -25,6 +25,7 @@ import java.util.concurrent.TimeoutException;
 
 /** Coordinates a cold report with the registered business-process migration owner before native backup. */
 public final class ReportSchemaSourceProviderR335 extends ContentProvider {
+    private static final String PIN_OWNER="report_pin_owner";
     private static final String STEP = "advance_registered_report_sources";
     private static final String AVAILABLE = "REGISTERED_REPORT_SOURCES_AVAILABLE";
     private static final String PENDING = "RESEARCH_SCHEMA_PREPARING";
@@ -41,10 +42,19 @@ public final class ReportSchemaSourceProviderR335 extends ContentProvider {
     /** Runs on a Binder thread in the main process. The snapshot process never opens a writable handle. */
     @Override public Bundle call(String method, String argument, Bundle extras) {
         if (Binder.getCallingUid() != Process.myUid()) throw new SecurityException("REPORT_SCHEMA_CALLER");
-        if (!STEP.equals(method) || !ReleaseManifestR926.MANIFEST_SHA256.equals(argument))
+        if ((!STEP.equals(method) && !PIN_OWNER.equals(method)) || !ReleaseManifestR926.MANIFEST_SHA256.equals(argument))
             throw new IllegalArgumentException("REPORT_SCHEMA_REQUEST");
         if (Looper.myLooper() == Looper.getMainLooper()) throw new IllegalStateException("REPORT_SCHEMA_MAIN_THREAD");
         Context app = getContext();
+        if (PIN_OWNER.equals(method)) {
+            Bundle identity=new Bundle();
+            String epoch=ProcessBootIdentityR906.id();
+            identity.putInt("pid",Process.myPid());
+            identity.putString("epoch",epoch);
+            identity.putString("boot",MainWriterFaultProjectionR342.bootIdentity(app,epoch));
+            identity.putLong("elapsed",SystemClock.elapsedRealtime());
+            return identity;
+        }
         DatabaseCoordinator owner = DatabaseCoordinator.get(app);
         // A restored request can be the first use of the main process after an upgrade.
         if (!owner.isCriticalSchemaReady()) new DbStore(app).close();
@@ -142,6 +152,16 @@ public final class ReportSchemaSourceProviderR335 extends ContentProvider {
             throw failure;
         } finally {
             if (!call.isDone()) call.cancel(true);
+        }
+    }
+
+    static Bundle pinOwner(Context context,Checkpoint cancellation) throws IOException {
+        Uri uri=new Uri.Builder().scheme("content").authority(context.getPackageName()+".report.schema").build();
+        try {
+            return awaitOwnerCall(OWNER_CALLS,()->context.getContentResolver().call(uri,PIN_OWNER,
+                    ReleaseManifestR926.MANIFEST_SHA256,null),cancellation,1000L);
+        } catch (ExecutionException | TimeoutException | RejectedExecutionException unavailable) {
+            return null;
         }
     }
 

@@ -43,5 +43,34 @@ public final class ReportTextCP12 implements Appendable,CharSequence {
 
     public Writer writer(){return new Writer(){public void write(char[] b,int off,int len)throws IOException{ReportTextCP12.this.append(new String(b,off,len));}public void flush(){}public void close(){ReportTextCP12.this.toString();}};}
     public void abort(){try{if(writer!=null)writer.close();}catch(IOException ignored){}if(spool!=null&&spool.getName().endsWith(".partial"))spool.delete();finished=true;context.releaseRenderer(this);}
-    public static String sha256(Context context,String value){ReportTextCP12 full=new ReportTextCP12(context);full.append(value);String result=full.toString();if(result.startsWith(REF_BEGIN)&&result.endsWith(REF_END)){String[] fields=result.substring(REF_BEGIN.length(),result.length()-REF_END.length()).split("\\|",-1);return fields[1];}return V51ChecksumEngine.sha256(result);}
+    public static String sha256(Context context, String value) {
+        // A single completed text member is already the exact UTF-8 input. Verify it
+        // directly so hashing a reference does not render and fsync a duplicate member.
+        if (value != null && value.startsWith(REF_BEGIN)
+                && value.indexOf(REF_END, REF_BEGIN.length()) == value.length()-REF_END.length()) {
+            String[] fields = value.substring(REF_BEGIN.length(),value.length()-REF_END.length()).split("[|]",-1);
+            if (fields.length==3 && fields[1].matches("[0-9a-f]{64}")
+                    && fields[0].equals("report-text-"+fields[1]+".txt")) {
+                try {
+                    context.checkpoint();
+                    File member=ReportArchiveVerifierCP12.inside(context.jobDirectory(),fields[0]);
+                    long bytes=Long.parseLong(fields[2]);
+                    if (!member.isFile() || member.length()!=bytes
+                            || !fields[1].equals(ReportArchiveCP4.hash(member,()->{context.checkpoint();return true;})))
+                        throw new IOException("REPORT_RENDER_REFERENCE_HASH");
+                    context.recordTextArtifact(member,fields[1],bytes);
+                    return fields[1];
+                } catch(Exception failure) {
+                    throw new ReportReadContextCP4.ReportReadFailureCP4("REPORT_RENDER_FAILED",failure);
+                }
+            }
+        }
+        ReportTextCP12 full=new ReportTextCP12(context);
+        full.append(value);
+        String result=full.toString();
+        if (result.startsWith(REF_BEGIN) && result.endsWith(REF_END)) {
+            return result.substring(REF_BEGIN.length(),result.length()-REF_END.length()).split("[|]",-1)[1];
+        }
+        return V51ChecksumEngine.sha256(result);
+    }
 }

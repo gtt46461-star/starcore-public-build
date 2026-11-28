@@ -53,12 +53,17 @@ public final class Field173WriterFaultSnapshotScopeTest {
         String original = JsonR27.write(sample());
         String raw = envelope(original, StatsR27.sha256(original));
         WriterFaultSnapshotViewR343.Anchor bracket = new WriterFaultSnapshotViewR343.Anchor(
-                SNAPSHOT, "release", "source", "boot", "db", 2_000L, 10_000L);
+                SNAPSHOT, "release", "source", "boot", "db", 2_000L, 10_000L,44,"epoch");
         Map<String, Object> output = WriterFaultSnapshotViewR343.project(
                 raw, 99, SNAPSHOT, "release", "source", "db", bracket);
         assertEquals("OBSERVED_AS_OF_SNAPSHOT_INTERVAL", output.get("observationState"));
         assertEquals("SQL_SNAPSHOT_AS_OF_INDEPENDENT_PIN_INTERVAL; NOT_LIVE_FRESH", output.get("evidenceScope"));
         assertEquals(4L, output.get("pending"));
+        for (WriterFaultSnapshotViewR343.Anchor changed : new WriterFaultSnapshotViewR343.Anchor[]{
+                new WriterFaultSnapshotViewR343.Anchor(SNAPSHOT,"release","source","boot","db",2000,10000,45,"epoch"),
+                new WriterFaultSnapshotViewR343.Anchor(SNAPSHOT,"release","source","boot","db",2000,10000,44,"other")}) {
+            assertEquals("UNKNOWN", WriterFaultSnapshotViewR343.project(raw,99,SNAPSHOT,"release","source","db",changed).get("observationState"));
+        }
         assertEquals(original, output.get("historicalOriginalJson"));
     }
 

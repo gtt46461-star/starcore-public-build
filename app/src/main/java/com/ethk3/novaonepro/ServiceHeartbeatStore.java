@@ -498,7 +498,8 @@ public final class ServiceHeartbeatStore {
             this.teacher = safe(teacher);
             this.learning = safe(learning);
             this.updatedAt = updatedAt;
-            this.observationScope = safe(observationScope);
+            // Structured identity is consumed by the report and must not use the 300-character UI label cap.
+            this.observationScope = observationScope == null ? "" : observationScope.trim();
         }
     }
 
