@@ -105,6 +105,26 @@ def signed_report_campaign(serial, originals, apk_sha, baseline_apk_sha=BASELINE
                     with archive.open('installed-app.apk') as body:
                         require(hashlib.file_digest(body,'sha256').hexdigest() == expected_apk,
                                 'REPORT_ARCHIVED_APK_DIGEST_MISMATCH')
+            if (ROOT/'release/field211_plan_binding.json').exists():
+                saf_dir = '/data/user/0/' + PACKAGE + '/files/r981_reports/saf'
+                deadline = time.monotonic() + 60
+                while True:
+                    journals = adb(serial, 'shell', 'ls', '-t', saf_dir).splitlines()
+                    for leaf in journals:
+                        if not re.fullmatch(r'[0-9a-f]{64}\.json',leaf):
+                            continue
+                        state = json.loads(adb(serial, 'shell', 'cat', saf_dir + '/' + leaf))
+                        if state.get('jobId') == record['jobId'] and state.get('state') == 'VERIFIED_READBACK':
+                            require(state['actualSha256'] == record['sha256'] and state['actualBytes'] == record['bytes']
+                                    and state['destination'].startswith('content://')
+                                    and state.get('localReceiptDurable') is True, 'FIELD211_PROVIDER_ORIGINAL')
+                            record['providerReadbackSha256'] = state['actualSha256']
+                            record['providerUri'] = state['destination']
+                            break
+                    if 'providerReadbackSha256' in record:
+                        break
+                    require(time.monotonic() < deadline, 'FIELD211_PROVIDER_READBACK_MISSING')
+                    time.sleep(1)
             record['installedApkSha256'] = expected_apk
             encrypted = originals / f'signed-report-{name}.zip.cms'
             subprocess.run(['openssl','cms','-encrypt','-binary','-aes-256-gcm','-outform','DER',
@@ -281,9 +301,14 @@ def main():
     require(adb(serial, 'shell', 'getprop', 'ro.build.version.sdk') == '34', 'ANDROID_API_LEVEL_MISMATCH')
     field = field_contract.bound_field(ROOT, build=build)
     baseline_identity = field_contract.baseline(field) if field else None
+    current211 = None
+    if (ROOT/'release/field211_plan_binding.json').exists():
+        owner211 = field_contract.binding.release_owner(ROOT, 'r344')
+        current211 = owner211.bound(ROOT, build=build)
+        baseline_identity = owner211.baseline()
     baseline_name = baseline_identity['file'] if baseline_identity else 'baseline152.apk'
     baseline_sha = baseline_identity['sha256'] if baseline_identity else BASELINE_APK
-    campaign = signed_report_campaign(serial,originals,sha(apk),baseline_sha) if stage == 'B12' else None
+    campaign = signed_report_campaign(serial,originals,sha(apk),baseline_sha) if current211 or stage == 'B12' else None
     cover_install(serial, temp / baseline_name, apk, release, originals, campaign, baseline_identity)
 
     old_plan = Path(os.environ['STARCORE_R341_PLAN_ROOT'])
@@ -315,6 +340,8 @@ def main():
             ROOT, field, field_receipt, field_contract.directory_reader(originals),
             apk_sha=sha(apk), run_id=os.environ['GITHUB_RUN_ID'])
         field_evidence['sha256'] = sha(originals/field_contract.RECEIPT)
+    if current211:
+        owner211.record_cases(current211, originals, sha(apk), os.environ['GITHUB_RUN_ID'])
     receipt = {
         'schema': 'STARCORE_R342_BATCH_ENGINEERING_1', 'status': 'ENGINEERING_CHECKS_PASSED',
         'buildRun': os.environ['GITHUB_RUN_ID'], 'sourceCommit': source, 'batch': stage,
@@ -329,6 +356,10 @@ def main():
     if field:
         receipt.update(fieldRepair173=field, fieldEngineeringEvidence=field_evidence,
                        sourceTree=field['sourceTree'])
+    if current211:
+        receipt['fieldRepair211'] = current211
+        owner211.signed_originals(current211, receipt, lambda name:(originals/name).read_bytes(),
+                                  sha(apk), os.environ['GITHUB_RUN_ID'])
     write_json(originals / 'batch-receipt.json', receipt)
 
 

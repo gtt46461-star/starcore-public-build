@@ -1,0 +1,144 @@
+"""Active 211 field-repair identity. The underlying APK uses the R34.2 transport."""
+import hashlib
+import json
+import os
+import re
+from pathlib import Path
+
+from verify_plan_binding import git, read, require, safe, sha
+
+PLAN = "c7fd5e8d08e3d8cc361a6b4d6c8fd978fb8fe93f"
+PLAN_PATH = "construction/plans/STARCORE_R34_4_REPAIR_20261128_COMPLETE"
+PLAN_SHA = "26988ad3e5539b6464f9cf771bb1d46622ecd4e6975ee1a28d51a625e5bc45f2"
+BASE = "5c7f1b36eaee6036df280e85835bb0fb4ce0b40d"
+APK = "47b6de4984ad9235faf8feda723804d0765eec539805e94b29f80bc5a2ad784a"
+REPORT = "e0e3ffdb5a58a33175d6ee305d788bfaea3bd6186495c1828a0e1edddb6112b0"
+BINDING = "release/field211_plan_binding.json"
+BATCHES = tuple(f"B{i:02d}" for i in range(12))
+
+
+def transport(batch):
+    require(batch in BATCHES, "FIELD211_UNKNOWN_REPAIR_BATCH")
+    return f"B{BATCHES.index(batch) + 1:02d}"
+
+
+def mapping(batch):
+    return {"planCommit": PLAN, "planSha256": PLAN_SHA, "sourceBaseline": BASE,
+            "reportSha256": REPORT, "repairBatch": batch, "transportStage": transport(batch)}
+
+
+def verify_plan(root):
+    root = Path(root).resolve()
+    manifest = safe(root, "MANIFEST.json")
+    require(sha(manifest) == PLAN_SHA, "FIELD211_PLAN_SEAL")
+    for row in read(manifest)["files"]:
+        path = safe(root, row["path"])
+        require(path.stat().st_size == row["bytes"] and sha(path) == row["sha256"],
+                "FIELD211_PLAN_MEMBER:" + row["path"])
+    require(sha(safe(root, "evidence/ORIGINAL_DIAGNOSTIC_211.zip")) == REPORT,
+            "FIELD211_ORIGINAL_REPORT")
+    return root
+
+
+def identity(repo, head, tree, version, plan_root=None):
+    repo = Path(repo).resolve()
+    pin = read(safe(repo, BINDING))
+    batch = pin["repairBatch"]
+    require(pin == mapping(batch), "FIELD211_BATCH_PIN_MISMATCH")
+    git(repo, "merge-base", "--is-ancestor", BASE, head)
+    require(tree == git(repo, "rev-parse", head + "^{tree}").decode().strip(), "FIELD211_SOURCE_TREE")
+    raw = git(repo, "show", PLAN + ":" + PLAN_PATH + "/MANIFEST.json")
+    require(hashlib.sha256(raw).hexdigest() == PLAN_SHA, "FIELD211_GIT_PLAN_SEAL")
+    root = plan_root or os.environ.get("STARCORE_FIELD211_PLAN_ROOT")
+    require(root, "STARCORE_FIELD211_PLAN_ROOT_REQUIRED")
+    root = verify_plan(root)
+    for name in ("r33", "r34", "r341", "r342", "field173"):
+        path = "release/" + name + "_plan_binding.json"
+        require(safe(repo, path).read_bytes() == git(repo, "show", BASE + ":" + path),
+                "FIELD211_HISTORICAL_BINDING_CHANGED:" + name)
+    code = version["versionCode"]
+    require(type(code) is int and 577311211 < code <= 2100000000
+            and version["applicationId"] == "com.starcore.research.r13"
+            and re.fullmatch(r"R34\.2-" + transport(batch) + r"-\d{4}-\d{2}-\d{2}-" + str(code),
+                             version["versionName"]), "FIELD211_VERSION_OR_BATCH")
+    return {**pin, "schema": "STARCORE_FIELD211_BUILD_IDENTITY_1", "sourceCommit": head,
+            "sourceTree": tree, "versionName": version["versionName"], "versionCode": code,
+            "applicationId": version["applicationId"], "apkSeries": "R34.2",
+            "sourceApkEvidenceRef": {"versionCode":577311211, "sha256": APK},
+            "acceptanceMatrixSha256": sha(root / "ACCEPTANCE_MATRIX.json"),
+            "originalCaseRunnerSha256": sha(safe(repo, "tools/r344/verify_211.py"))}
+
+
+def bound(repo, *, identity_record=None, build=None):
+    repo = Path(repo)
+    if not (repo / BINDING).exists():
+        require(not any(r and "fieldRepair211" in r for r in (identity_record, build)),
+                "FIELD211_UNBOUND_BUILD")
+        return None
+    source = git(repo, "rev-parse", "HEAD").decode().strip()
+    tree = git(repo, "rev-parse", "HEAD^{tree}").decode().strip()
+    current = identity(repo, source, tree, read(repo / "release/release_manifest.json"))
+    for record in (identity_record, build):
+        if record is not None:
+            require(record.get("fieldRepair211") == current and "fieldRepair173" not in record,
+                    "FIELD211_ACTIVE_IDENTITY_CONFLICT")
+    return current
+
+
+def baseline():
+    return {"sourceCommit":BASE, "versionCode":577311211, "sha256":APK, "file":"baseline211.apk"}
+
+
+def signed_originals(current, batch, get_bytes, apk_sha, run):
+    """Check the current case evidence again at packaging and publication."""
+    require(batch.get("fieldRepair211") == current and batch.get("sourceCommit") == current["sourceCommit"]
+            and batch.get("buildRun") == run and batch.get("apkSha256") == apk_sha, "FIELD211_BATCH_CONTEXT")
+    receipt = json.loads(get_bytes("field211-cases.json"))
+    require(receipt["sourceTree"] == current["sourceTree"] and receipt["buildRun"] == run and
+            receipt["apkSha256"] == apk_sha and receipt["repairBatch"] == current["repairBatch"] and
+            receipt["planCommit"] == PLAN, "FIELD211_EXECUTION_CONTEXT")
+    require(current["repairBatch"] == "B00" and set(receipt["cases"]) == {"R344-001","R344-002"},
+            "FIELD211_IMPLEMENTED_RUNNERS_REQUIRED")
+    host = json.loads(get_bytes("field211-original-installation.json"))
+    require(host["planCommit"] == PLAN and host["sourceCommit"] == current["sourceCommit"]
+            and host["originalApk"]["sha256"] == APK and host["productionJavaFilesVerified"] == 1407
+            and len(host["inheritedFiles"]) == 64, "FIELD211_ORIGINAL_HOST_INPUTS")
+    cover = json.loads(get_bytes("cover-install.json"))
+    require(cover["before"]["apkSha256"] == APK and cover["after"]["apkSha256"] == apk_sha
+            and cover["after"]["uid"] == cover["before"]["uid"], "FIELD211_UPGRADE_UID")
+    outputs = json.loads(get_bytes("signed-report-readbacks.json"))
+    records = outputs["reports"]
+    require(outputs["apkSha256"] == apk_sha and outputs["sourceCommit"] == current["sourceCommit"]
+            and len(records) == 4 and len({r["jobId"] for r in records}) == 4, "FIELD211_REPORT_JOB_SET")
+    for i, row in enumerate(records):
+        digest = APK if i == 0 else apk_sha
+        require(row["sourceCommit"] == (BASE if i == 0 else current["sourceCommit"])
+                and row["installedApkSha256"] == digest and row["status"] == "VERIFIED_ANDROID_SAF_ZIP"
+                and row["checks"] == 96 and row["metrics"] == 44 and row["chapters"] == 12
+                and row["profile"] == ("FULL_RAW" if i == 2 else "COMPACT_DIAGNOSTIC")
+                and row["providerReadbackSha256"] == row["sha256"] and row["bytes"] > 0
+                and len(row["snapshotSha256"]) == 64 and row["encryptedOriginal"] ==
+                "signed-report-" + ("baseline" if i == 0 else "candidate-" + str(i)) + ".zip.cms",
+                "FIELD211_REPORT_ORIGINAL_SCOPE")
+        require(hashlib.sha256(get_bytes(row["encryptedOriginal"])).hexdigest() == row["encryptedSha256"],
+                "FIELD211_REPORT_CIPHERTEXT_CHANGED")
+    for case, refs in receipt["cases"].items():
+        expected = ({"field211-original-installation.json","cover-install.json","signed-report-readbacks.json"}
+                    if case == "R344-001" else {"field211-original-installation.json","baseline-check.json"})
+        require(set(refs) == expected and all(hashlib.sha256(get_bytes(name)).hexdigest() == value
+                                              for name,value in refs.items()), "FIELD211_CASE_ORIGINAL_CHANGED")
+    require(json.loads(get_bytes("baseline-check.json"))["source_verification"] == "PASS",
+            "FIELD211_BASELINE_CHECK_REQUIRED")
+    return {"repairBatch":current["repairBatch"], "receiptSha256":hashlib.sha256(get_bytes("field211-cases.json")).hexdigest(),
+            "scope":"SIGNED_ENGINEERING_ORIGINALS_ONLY", "reportJobs":[r["jobId"] for r in records]}
+
+
+def record_cases(current, originals, apk_sha, run):
+    require(current["repairBatch"] == "B00", "FIELD211_CURRENT_BATCH_CASE_RUNNER_REQUIRED")
+    refs = {"R344-001":["field211-original-installation.json","cover-install.json","signed-report-readbacks.json"],
+            "R344-002":["field211-original-installation.json","baseline-check.json"]}
+    data = {"planCommit":PLAN, "repairBatch":current["repairBatch"], "sourceTree":current["sourceTree"],
+            "apkSha256":apk_sha, "buildRun":run,
+            "cases":{k:{name:sha(originals/name) for name in names} for k,names in refs.items()}}
+    with (originals/"field211-cases.json").open("x") as stream:
+        json.dump(data, stream, indent=2)

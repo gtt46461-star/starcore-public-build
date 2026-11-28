@@ -60,12 +60,12 @@
     },
     {
       "after_role": "BUILD_CONTRACT",
-      "after_sha256": "4a0919b59e2ddb898a41e40a0406db601a41957973bb9fedd7ae0c537c9ddcc1",
+      "after_sha256": "b95557d3e151334b035ebb4561346c44a1b2f900b167989fef1e32a3951d7076",
       "before_role": "BUILD_CONTRACT",
       "before_sha256": "c1f0b65efae4e53898733e53f77e7cce52e3ff33380105d97be2dde4e99c9838",
       "path": "app/src/main/cpp/report_native_cp4.c",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "Keep the full field report moving through indexed coverage and independent evidence. Retain the existing dependency role and invalidate prior numerical qualification.",
+      "reviewer": "STARCORE R34.4 exact 211 source review"
     },
     {
       "after_role": "BUILD_CONTRACT",
@@ -339,12 +339,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "ea2167b4a996d4fdca247e7e490cdb98ac4b85788ee5eedb7d3c6a710515c7be",
+      "after_sha256": "e1977bb4f91c92bb4296d7fa94a62087ff1fc0d4d32bf2ccab842b412a0f0c70",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ChartsRepositoryR27.java",
-      "rationale": "Share the verified snapshot and R83 context within the page while allowing the production UI to read each registry entry independently. Old batch callers retain their ordered result.",
-      "reviewer": "R34 B12-117"
+      "rationale": "Reserve existing R26 and R27 continuation capacity and retain legitimate chart history. Retain the existing dependency role and invalidate prior numerical qualification.",
+      "reviewer": "STARCORE R34.4 exact 211 source review"
     },
     {
       "after_role": "PRESENTATION",
@@ -510,12 +510,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d617d07f47356af89a8af28db371007a13785de0da8f745c159451ec689c7e59",
+      "after_sha256": "fe6aae460c2496aef7e84e054d80a6a19b23afa37e5b71f2bbe8634afe79f20e",
       "before_role": "NUMERIC",
       "before_sha256": "b56c1430a119b8bfc8b6fb53a8a1163b10d10984dce322e941d1a821813ddc65",
       "path": "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceSnapshotR36.java",
-      "rationale": "Avoid temporary split arrays while preserving exactly the persisted comma-separated numeric parse semantics and allowing fatal errors to propagate.",
-      "reviewer": "STARCORE R34.2 B05 source review"
+      "rationale": "Reuse identical point-in-time evidence and numeric snapshot text in the predraw owner. Retain the existing dependency role and invalidate prior numerical qualification.",
+      "reviewer": "STARCORE R34.4 exact 211 source review"
     },
     {
       "after_role": "NUMERIC",
@@ -780,6 +780,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "caf7e7b579c0026fd4cbffdd5aed86bb88676a5767300db653cfbc1effee1f93",
+      "before_role": "NUMERIC",
+      "before_sha256": "25925852af63bed57b010e30051fbacee9d150c98c6b11de2ea7fb2e5295ec85",
+      "path": "app/src/main/java/com/ethk3/novaonepro/K3ActionSpaceEngine.java",
+      "rationale": "Keep the full action universe exact while removing repeated validation payload hashing. Retain the existing dependency role and invalidate prior numerical qualification.",
+      "reviewer": "STARCORE R34.4 exact 211 source review"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "3d4ec5ba5322dcbcba850690b14cabb702b0add021561149927ae1ea158efab4",
       "before_role": "NUMERIC",
       "before_sha256": "7cee3e38b76e021e54d783cdbe64f96e2b643608aeb00fdc33b7bb77ada203c5",
@@ -906,12 +915,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1e095ee5ac4ba6eac3555197cfe8260a54765a8905359276f0d6d876052fa41a",
+      "after_sha256": "aebbcab4134022d70f64ec064ba1402d60ad1eb0743a1c6c87cc675389f54cf0",
       "before_role": "NUMERIC",
       "before_sha256": "f85144b3d09ec938b7497ba6c10001b83bdc360540648a901e44624ff7da8ff9",
       "path": "app/src/main/java/com/ethk3/novaonepro/LiveResearchDiagnosisOrchestrator.java",
-      "rationale": "Report current-release observed coverage and settlement obligation lag as separate metrics in both live diagnostics and frozen report snapshots.",
-      "reviewer": "STARCORE R34.2 B04 source review"
+      "rationale": "Keep the full field report moving through indexed coverage and independent evidence. Retain the existing dependency role and invalidate prior numerical qualification.",
+      "reviewer": "STARCORE R34.4 exact 211 source review"
     },
     {
       "after_role": "NUMERIC",
@@ -975,6 +984,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/ModelBundleParametersR932.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "c941d8cd802c42149a790e65b42bca83fd634a6ba0235c737e8187e69659f295",
+      "before_role": "NUMERIC",
+      "before_sha256": "bb8f5f44dd72503946b5f93bf84fc1b0af8f091d78ce38e20eda7f758f8a7abd",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ModelEffectivenessAnalyzerR35.java",
+      "rationale": "Keep the full field report moving through indexed coverage and independent evidence. Retain the existing dependency role and invalidate prior numerical qualification.",
+      "reviewer": "STARCORE R34.4 exact 211 source review"
     },
     {
       "after_role": "NUMERIC",
@@ -1239,12 +1257,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f4d70acb15b7a40156dbe94c49447be6eed5781bdd59699aeccec7bc44b232b1",
+      "after_sha256": "b02682a6a2e77f1f073fcb9bc7ca6b8dcd3d64b4a8f63838e9b167d228b0e1f0",
       "before_role": "NUMERIC",
       "before_sha256": "db380466ffa8b042269e4b543218c914692867445658fac824824de0a6893859",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
-      "rationale": "Limit R26 preview cursor work before materialization, retain exact totals, stream the existing R26 JSON and R27 markdown, and propagate cancellation and per-section progress while generating the same report members.",
-      "reviewer": "STARCORE B12 report generation correction"
+      "rationale": "Keep the full field report moving through indexed coverage and independent evidence. Retain the existing dependency role and invalidate prior numerical qualification.",
+      "reviewer": "STARCORE R34.4 exact 211 source review"
     },
     {
       "after_role": "NUMERIC",
@@ -1374,12 +1392,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1927cd08dc1141993bb1535e0d0207d3a9268b43577f42f78b3d6bf1724e4189",
+      "after_sha256": "4a468eea80979e1f481bd46f7926b99fe8aaf1da164a8a3c7a068dcb757ce322",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportSchemaSourceProviderR335.java",
-      "rationale": "The signed 200 APK report job remained CLAIMED at PREPARE_REGISTERED_REPORT_SOURCES through the 240-second trace, before it acquired a database snapshot. Bound each synchronous provider request and the whole optional preparation window, check cancellation while waiting, permit at most one outstanding provider operation, and record the actual failure reason before continuing from an intact database with the original report checks.",
-      "reviewer": "STARCORE R34.3-173 construction correction R343-044"
+      "rationale": "Wait for the original schema owner after a cold report binder timeout. Retain the existing dependency role and invalidate prior numerical qualification.",
+      "reviewer": "STARCORE R34.4 exact 211 source review"
     },
     {
       "after_role": "PRESENTATION",
@@ -1436,6 +1454,15 @@
       "reviewer": "STARCORE R34.3-173 construction correction R343-017"
     },
     {
+      "after_role": "PRESENTATION",
+      "after_sha256": "eeee61e33b5a49e172c6303414de4091aa511a85213fbce43cea03daae49577a",
+      "before_role": "PRESENTATION",
+      "before_sha256": "c6bbbdffc4fe4161dd1cd5c9fe36dcc71c825b820a427bf99f0cb1a0ce653843",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchDashboardR924.java",
+      "rationale": "Render the R923 overview to its final report output, avoiding intermediate copies, and reuse immutable R924 dashboard sections in both checks. Preserve check contents, source queries and saved ZIP verification.",
+      "reviewer": "STARCORE B12 RSEC-010 report correction"
+    },
+    {
       "after_role": "NUMERIC",
       "after_sha256": "4855ca104ecdbd53139188589400d17643a4cc64d8ef56c08baa69140d261081",
       "before_role": "NUMERIC",
@@ -1473,12 +1500,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "392375fa57a1fdc9a4a56d640584f60f3af64f6e8f92c389fa75359218844ecc",
+      "after_sha256": "6d0cc7f240d611f7e47fd4c7c618ed21c73b13c74fd475d4efbc8f5e085705d5",
       "before_role": "NUMERIC",
       "before_sha256": "a5798f5119e48eae96eec9f690857eaabbb74f1b7ef413f086a2e68c85505692",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchLearningContinuityR912.java",
-      "rationale": "Reopen the same fenced CP12 capture lane when the canonical write makes a still-legal snapshot durably available, and keep the original bounded priority for other research work.",
-      "reviewer": "STARCORE R34.3-173 construction correction R343-017"
+      "rationale": "Keep the existing Director running while rolling training or freeze is queued. Retain the existing dependency role and invalidate prior numerical qualification.",
+      "reviewer": "STARCORE R34.4 exact 211 source review"
     },
     {
       "after_role": "NUMERIC",
@@ -1644,6 +1671,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "dcb45958134dbb12f92f170b598caa9560a895ad85c2c536e66fdad9738c6b7d",
+      "before_role": "NUMERIC",
+      "before_sha256": "94e4ad05edfdf784003a59212d29d5f71c68e1e3216a40927bf9cec02f5628db",
+      "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeAttemptObservabilityR926.java",
+      "rationale": "Keep software acceptance on the game index before ranking the latest distinct attempts. Retain the existing dependency role and invalidate prior numerical qualification.",
+      "reviewer": "STARCORE R34.4 exact 211 source review"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "0a6f7f6d03d9c88755ff61c29aa17dabd4f517691ad6311a7065ea8097ebd6f7",
       "before_role": "NUMERIC",
       "before_sha256": "80f44f57d23d3363c9c1c78ad829bc152efad4cbce4727d63b288f81c5b55b63",
@@ -1707,12 +1743,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "db34f51731ac20d3a610246031906e5d9c378706718dc9adbd5bb7c8732b51be",
+      "after_sha256": "6bdf054117eb076e679507122f3e6270b8387bbba99a0500b1b06e0619072046",
       "before_role": "NUMERIC",
       "before_sha256": "ecbd68d1b389f773bdae6c71a2029226b7b4c455dc77ed905030ec169a79123a",
       "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeHealthLedgerR36.java",
-      "rationale": "Read-only coverage diagnostics join settlement evidence in the correct hash domain; retain the original numeric role and production freeze semantics.",
-      "reviewer": "STARCORE R34.3-173 exact PATCHSET review"
+      "rationale": "Keep the release scope lookup short for both long-lived and freshly upgraded installations. Retain the existing dependency role and invalidate prior numerical qualification.",
+      "reviewer": "STARCORE R34.4 exact 211 source review"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "d4953f290b87011e20cda25fc9a10b199ca4c63a0a2b054b2004a0022376e46c",
+      "before_role": "NUMERIC",
+      "before_sha256": "bbc400ea111661032f03aa076204b5099983adfaaaa92b5481913b56cab6bd1d",
+      "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeObservabilityR925.java",
+      "rationale": "Shorten post-canonical writer occupancy and read back the training-to-freeze and runtime registration evidence. Retain the existing dependency role and invalidate prior numerical qualification.",
+      "reviewer": "STARCORE R34.4 exact 211 source review"
     },
     {
       "after_role": "PRESENTATION",
@@ -1752,12 +1797,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "69e32cb0dc5666bc860e8f4d21fff75d2221698125e308d482527b99c8071845",
+      "after_sha256": "1344f449de33c3ab07406a439d623558baf8655e155ebbef18e84f47f67d695b",
       "before_role": "NUMERIC",
       "before_sha256": "0ff99a844ed2e2015180360b235b21f1bc8b9f09b48fbee568113386937b0b16",
       "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeTruthSnapshotR906.java",
-      "rationale": "Project persisted source-gap examples and bootstrap readback evidence through the immutable snapshot report pipeline.",
-      "reviewer": "STARCORE R34.2 B04 source review"
+      "rationale": "Keep the full field report moving through indexed coverage and independent evidence. Retain the existing dependency role and invalidate prior numerical qualification.",
+      "reviewer": "STARCORE R34.4 exact 211 source review"
     },
     {
       "after_role": "NUMERIC",
@@ -1914,6 +1959,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "6385290e7af2d5168ad272437c860a1eb1c6cf760b08fed3d70cf0d104f251c7",
+      "before_role": "NUMERIC",
+      "before_sha256": "f3c48ca4efdf011c19a867196e4544f0037472c89631452bbde81c0bee899b1c",
+      "path": "app/src/main/java/com/ethk3/novaonepro/StarcoreEvidenceKernel.java",
+      "rationale": "Keep the full action universe exact while removing repeated validation payload hashing. Retain the existing dependency role and invalidate prior numerical qualification.",
+      "reviewer": "STARCORE R34.4 exact 211 source review"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "114ee449a4cadfc7a70bcfbc18ade01430289bbe46eb842b7ae067b462973aa7",
       "before_role": "",
       "before_sha256": "",
@@ -2067,6 +2121,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "85d7fb94211be16c7a39e5b5f5a1587d5292cd74d07ef43dc97e0ee86f1ce110",
+      "before_role": "NUMERIC",
+      "before_sha256": "4dc8ddd96e71fd2fa86e187d658c1260d27d75715215ae3c97df2ec2f4540dbf",
+      "path": "app/src/main/java/com/ethk3/novaonepro/TransitionRelationEngine.java",
+      "rationale": "Reuse identical point-in-time evidence and numeric snapshot text in the predraw owner. Retain the existing dependency role and invalidate prior numerical qualification.",
+      "reviewer": "STARCORE R34.4 exact 211 source review"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "d8df77be1b214d8f6d3af9d5615bd82a6a44f228a8f3cd3806a1619eeb7da75d",
       "before_role": "NUMERIC",
       "before_sha256": "8e5c2d3284e96a166218c26fbd50710ccf0d09a545dbde41e414024eb3977fc8",
@@ -2076,12 +2139,30 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "6ca1e67a75956e20f8ab19860f43db343b98cde1c45f588d84a1f40734a26155",
+      "before_role": "NUMERIC",
+      "before_sha256": "f10dad5fbc99a9ac64bc6f70958de2773cc7da480ace984d0911105cd87b807e",
+      "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedSoftwareStatusR923.java",
+      "rationale": "Render the R923 overview to its final report output, avoiding intermediate copies, and reuse immutable R924 dashboard sections in both checks. Preserve check contents, source queries and saved ZIP verification.",
+      "reviewer": "STARCORE B12 RSEC-010 report correction"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "3accf52b5cc45f8f3814702ad130ce34316eee16d9f3cf4b546513059f8379f9",
       "before_role": "NUMERIC",
       "before_sha256": "0ab0fe6a7097ff20862193323fd28291925ae8c82cc8453964d4b8e8183b7f55",
       "path": "app/src/main/java/com/ethk3/novaonepro/V51AutoFetchBridge.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "7eab28db8d9f9b2cb7ecd8c8e4c33e05da76ad619e769e1894b0c2af6123284d",
+      "before_role": "NUMERIC",
+      "before_sha256": "ee0d6955c7262a68e94cf080520d93c3d5df1efbc77707899d6a18dc507e2b26",
+      "path": "app/src/main/java/com/ethk3/novaonepro/V51ChecksumEngine.java",
+      "rationale": "Reuse identical point-in-time evidence and numeric snapshot text in the predraw owner. Retain the existing dependency role and invalidate prior numerical qualification.",
+      "reviewer": "STARCORE R34.4 exact 211 source review"
     },
     {
       "after_role": "NUMERIC",
@@ -2175,12 +2256,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e60809018d4dd2d8b592e4b8c25c1fc74f8f8fe61d7722c2e62342eec81e7a67",
+      "after_sha256": "e2a217ab079590efa0105fcd2dd85712d5f4cfabc53897bcfd7f80a33e00c5ba",
       "before_role": "NUMERIC",
       "before_sha256": "105bc06fdda0f5a7c203fe4a51604ae83fb342976f8f0ad92496965fd445ae79",
       "path": "app/src/main/java/com/ethk3/novaonepro/V51RuntimeOrchestrator.java",
-      "rationale": "Original main-chain orchestrator emits canonical preparation stage observations and retains the existing unique prediction and settlement owner.",
-      "reviewer": "STARCORE R34.3-173 exact PATCHSET review"
+      "rationale": "Shorten post-canonical writer occupancy and read back the training-to-freeze and runtime registration evidence. Retain the existing dependency role and invalidate prior numerical qualification.",
+      "reviewer": "STARCORE R34.4 exact 211 source review"
     },
     {
       "after_role": "NUMERIC",
@@ -2208,6 +2289,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/V51SinkhornEngine.java",
       "rationale": "R335 B02 精确源码复核：V51SinkhornEngine.java。C04完整prepared结果恢复构造与冻结DTO精确字段序列化；保留正常canonical事务快路、精确读回、失败重试与原K3数值契约，拒绝不完整字段和未知状态。 保留旧证据与DEV原件；本次采用原R82失效机制，新规则不继承任何旧资格、证书或自然成绩。",
       "reviewer": "R335 collaborative source audit (AI-assisted; not a device or qualification sign-off)"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "9977902a1e1be9192cf1e6986a148d3e1136a811b6163a6e542b77efb588ecb0",
+      "before_role": "NUMERIC",
+      "before_sha256": "9e342b49dee555f0bc4bcd44600f4b18c4aaa288b2f92cf040c1d88558cbe04b",
+      "path": "app/src/main/java/com/ethk3/novaonepro/V51TianshuEvidenceBridge.java",
+      "rationale": "Reuse identical point-in-time evidence and numeric snapshot text in the predraw owner. Retain the existing dependency role and invalidate prior numerical qualification.",
+      "reviewer": "STARCORE R34.4 exact 211 source review"
     },
     {
       "after_role": "NUMERIC",
@@ -2445,12 +2535,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9853d5a9247f5c32fed8410b8d1eab2c4d736d3a49205f53412e1e89a994c303",
+      "after_sha256": "e30ccd718219c953ef24536060ad113da8b3c90b84153ceba8ee079fd998ea8b",
       "before_role": "NUMERIC",
       "before_sha256": "06728a0fe86772ce81d561cfa326186be9a89e6dfd67ddc353c277af57ff7c2c",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java",
-      "rationale": "Original director routes typed rolling-training successors and frozen publications while retaining a single research task authority.",
-      "reviewer": "STARCORE R34.3-173 exact PATCHSET review"
+      "rationale": "Give ready rolling work the same reservation and verify durable family training from its original factory. Retain the existing dependency role and invalidate prior numerical qualification.",
+      "reviewer": "STARCORE R34.4 exact 211 source review"
     },
     {
       "after_role": "NUMERIC",
@@ -2481,12 +2571,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f15b80492a437d030972ef774de48fda7d1b9c40c01b48e780d483882763d202",
+      "after_sha256": "87977da33c2d61ca3edaa85b9fba24e064595555be8e5d850a6f8f5ced6e2651",
       "before_role": "NUMERIC",
       "before_sha256": "2c96882963d15d6c8c171977d4b8ac2aee7329a7dafa801043e0e7e961840323",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java",
-      "rationale": "Original training hooks connect typed recovery and immutable rolling model publication to original task and receipt owners.",
-      "reviewer": "STARCORE R34.3-173 exact PATCHSET review"
+      "rationale": "Schedule historical verification separately from ready training and bind the confirmed RULE task. Retain the existing dependency role and invalidate prior numerical qualification.",
+      "reviewer": "STARCORE R34.4 exact 211 source review"
     },
     {
       "after_role": "PRESENTATION",
@@ -2508,12 +2598,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "24bab7a500fd340bced51508157da8f5bdc601e748a95c3ac7b5e121f3649bbe",
+      "after_sha256": "7f1303315c673d3c04b2abad88c2114e777a98b8e71f521a7dc3df75651a7737",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java",
-      "rationale": "Reclaim raw inputs of a verified retired-parent unpublished offer with an immutable zero-future rejection. Keep queued or actually published windows, their original qualification boundaries, and indexed bounded scanning.",
-      "reviewer": "STARCORE R34.3-173 construction correction R343-026"
+      "rationale": "Preserve an old rolling checkpoint across a numerical rule mismatch. Retain the existing dependency role and invalidate prior numerical qualification.",
+      "reviewer": "STARCORE R34.4 exact 211 source review"
     },
     {
       "after_role": "NUMERIC",
@@ -2535,12 +2625,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b503c155642c13672d7b134fd246bc59a20fc60be7bff2cfd5ea60116e638f20",
+      "after_sha256": "b3d418bebf37e091b9f0bb4004abd69f881e382bc53c1643064c5039ed02aded",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingRecoveryR343.java",
-      "rationale": "The existing schema stamp predates training recovery. Require the actual recovery table at startup and record a typed wait when an original allowlisted task exists but original input evidence is absent. Preserve terminal source rows and qualification.",
-      "reviewer": "STARCORE R34.3-173 construction correction R343-022"
+      "rationale": "Schedule historical verification separately from ready training and bind the confirmed RULE task. Retain the existing dependency role and invalidate prior numerical qualification.",
+      "reviewer": "STARCORE R34.4 exact 211 source review"
     },
     {
       "after_role": "NUMERIC",
@@ -2976,12 +3066,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bb40a5e51ba19ecf21ef470037869a302a87f90f67e84e323ac13f0e1e00a148",
+      "after_sha256": "b4150152f45c9346ad2b07c0c1df8f1cb3c40ed4b5c655093f5dde9fe15698cb",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ChartCacheR27.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "Reserve existing R26 and R27 continuation capacity and retain legitimate chart history. Retain the existing dependency role and invalidate prior numerical qualification.",
+      "reviewer": "STARCORE R34.4 exact 211 source review"
     },
     {
       "after_role": "POLICY",
@@ -5460,12 +5550,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "cdfcc23bf0674a845eabd7e1b85d213fb31b58583fb6dae739631ecf3c84f33a",
+      "after_sha256": "a9d5dc37eab26e26423dfaa115c375616270e9207ca9a3151b0125deb2872936",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
-      "rationale": "Generate the complete compressed diagnostic from one pinned snapshot. Reuse exact unfiltered counts and captured strategy chapters across formats, reduce duplicate storage and section queries, and expose actual post-snapshot work before verified phone delivery.",
-      "reviewer": "STARCORE B12 report delivery correction"
+      "rationale": "Shorten post-canonical writer occupancy and read back the training-to-freeze and runtime registration evidence. Retain the existing dependency role and invalidate prior numerical qualification.",
+      "reviewer": "STARCORE R34.4 exact 211 source review"
     },
     {
       "after_role": "NUMERIC",
@@ -5685,12 +5775,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "59977547d03b1526ffd535b07dd8984561fae3ff734098873cee95b0122ed957",
+      "after_sha256": "a59aa581c392fa9ba82963ef38885565fb954d5479d7abe4a04c8119db0a9125",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchPoolR27.java",
-      "rationale": "Repeat only a rolled-back, contended R27 registration before starting any worker or allocating its read handles.",
-      "reviewer": "R34 B12"
+      "rationale": "Apply the shared permit rule in the scheduler readiness probe as well as acquisition. Retain the existing dependency role and invalidate prior numerical qualification.",
+      "reviewer": "STARCORE R34.4 exact 211 source review"
     },
     {
       "after_role": "NUMERIC",
@@ -6762,24 +6852,6 @@
       "path": "training/r932/export_bundle.py",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
-    },
-    {
-      "after_role": "PRESENTATION",
-      "after_sha256": "eeee61e33b5a49e172c6303414de4091aa511a85213fbce43cea03daae49577a",
-      "before_role": "PRESENTATION",
-      "before_sha256": "c6bbbdffc4fe4161dd1cd5c9fe36dcc71c825b820a427bf99f0cb1a0ce653843",
-      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchDashboardR924.java",
-      "rationale": "Render the R923 overview to its final report output, avoiding intermediate copies, and reuse immutable R924 dashboard sections in both checks. Preserve check contents, source queries and saved ZIP verification.",
-      "reviewer": "STARCORE B12 RSEC-010 report correction"
-    },
-    {
-      "after_role": "NUMERIC",
-      "after_sha256": "6ca1e67a75956e20f8ab19860f43db343b98cde1c45f588d84a1f40734a26155",
-      "before_role": "NUMERIC",
-      "before_sha256": "f10dad5fbc99a9ac64bc6f70958de2773cc7da480ace984d0911105cd87b807e",
-      "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedSoftwareStatusR923.java",
-      "rationale": "Render the R923 overview to its final report output, avoiding intermediate copies, and reuse immutable R924 dashboard sections in both checks. Preserve check contents, source queries and saved ZIP verification.",
-      "reviewer": "STARCORE B12 RSEC-010 report correction"
     }
   ],
   "current_controlled_roles_sha256": "9ebfb877a4e86e5c4d924d6aeff3e8a84ccced4cffb71ed0856aaf21b5006c63",
@@ -10280,7 +10352,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "67991b6ac50ad0ecfc3ebf1d31eb5ab07b56930e25f2c72d9e715c1703b48e9a",
+  "reviewed_input_provenance_sha256": "f7c5a87dfc2da7d48e1b7dcc84e5d40e64d607cfcea4dc0e67eb798e452f2761",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

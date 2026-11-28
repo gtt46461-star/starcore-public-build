@@ -33,6 +33,12 @@ def inspect_candidate(candidate, source, stage, run_id, sdk):
     identity = read(candidate / 'build-identity-r334.json')
     field = identity['r342']
     field173 = field_contract.bound_field(ROOT, identity=identity, build=build)
+    current211 = identity.get('fieldRepair211')
+    if current211:
+        owner211 = field_contract.binding.release_owner(ROOT, 'r344')
+        owner211.bound(ROOT, identity_record=identity, build=build)
+        require(report.get('fieldRepair211') == current211 and
+                report.get('currentInstalledBaseline',{}).get('sha256') == owner211.APK, 'FIELD211_DELIVERY_BASELINE')
     if field173:
         require(report.get('fieldRepair173') == field173
                 and report.get('currentInstalledBaseline',{}).get('versionCode') == field_contract.BASELINE_CODE
@@ -75,6 +81,9 @@ def inspect_candidate(candidate, source, stage, run_id, sdk):
         require(originals and set(archive.namelist()) == {*originals, 'batch-receipt.json'}
                 and all(archive_member_sha(archive, name) == digest for name, digest in originals.items()),
                 'R342_PUBLICATION_ENGINEERING_ORIGINALS_INVALID')
+        if current211:
+            field_evidence = owner211.signed_originals(current211, evidence, archive.read, exact['sha256'], run_id)
+            require(report.get('fieldEngineeringEvidence') == field_evidence, 'FIELD211_PUBLICATION_EVIDENCE')
         if field173:
             field_evidence = field_contract.verify_archive(
                 ROOT, field173, evidence, archive, apk_sha=exact['sha256'], run_id=run_id)
@@ -93,7 +102,7 @@ def inspect_candidate(candidate, source, stage, run_id, sdk):
                 'CI_BUILD_RECEIPT.json', 'build-identity-r334.json', 'gradle-build.log'}
     archive_only = {'badging.txt', 'public-certificate.txt', 'baseline033-badging.txt',
                     'baseline033-certificate.txt'}
-    label = 'baseline173' if field173 else 'baseline152'
+    label = 'baseline211' if current211 else 'baseline173' if field173 else 'baseline152'
     archive_only.update({label+'-badging.txt',label+'-certificate.txt'})
     with zipfile.ZipFile(total) as archive:
         require(required | archive_only == sums.keys()
@@ -120,6 +129,10 @@ def inspect_candidate(candidate, source, stage, run_id, sdk):
     if field173:
         result.update(fieldRepair173=field173,fieldEngineeringEvidence=field_evidence,
                       legacyR342Plan={'planCommit':PLAN_COMMIT,'planSha256':SEAL})
+    if current211:
+        result.update(fieldRepair211=current211, fieldEngineeringEvidence=field_evidence,
+                      planCommit=current211['planCommit'], planSha256=current211['planSha256'],
+                      repairBatch=current211['repairBatch'], transportStage=stage)
     return result
 
 

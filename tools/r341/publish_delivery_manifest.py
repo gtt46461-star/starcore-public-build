@@ -56,6 +56,17 @@ def collect(candidate,output,series='R34.1'):
     result = {"status":"DOWNLOAD_BYTES_VERIFIED","sourceCommit":candidate["sourceCommit"],"artifacts":artifacts}
     if series == 'R34.2':
         result.update({key:candidate[key] for key in ('series','batch','planCommit','planSha256','buildRun')})
+        if field211 := candidate.get('fieldRepair211'):
+            batch = candidate.get('repairBatch', '')
+            if (not re.fullmatch('B(?:0[0-9]|1[01])', batch) or
+                    field211.get('repairBatch') != batch or field211.get('sourceCommit') != candidate['sourceCommit']
+                    or field211.get('planCommit') != candidate['planCommit']
+                    or field211.get('planSha256') != candidate['planSha256']
+                    or field211.get('transportStage') != candidate['batch']
+                    or candidate['batch'] != f'B{int(batch[1:])+1:02d}'
+                    or candidate.get('fieldEngineeringEvidence', {}).get('scope') != 'SIGNED_ENGINEERING_ORIGINALS_ONLY'):
+                raise ValueError('FIELD211_DOWNLOAD_READBACK_BINDING')
+            result.update({key:candidate[key] for key in ('fieldRepair211','repairBatch','transportStage','fieldEngineeringEvidence')})
         if field := candidate.get('fieldRepair173'):
             if (field.get('sourceCommit') != candidate['sourceCommit']
                     or field.get('planCommit') != candidate['planCommit']

@@ -365,7 +365,17 @@ jobs:
           if ! git -C app-source merge-base --is-ancestor "$source" FETCH_HEAD; then
             # A fixed additional construction ref; arbitrary dispatch refs cannot use the signer.
             git -C app-source fetch -q --no-tags "https://github.com/${GITHUB_REPOSITORY}.git" construction/r343-repair-20261126
-            git -C app-source merge-base --is-ancestor "$source" FETCH_HEAD
+            if ! git -C app-source merge-base --is-ancestor "$source" FETCH_HEAD; then
+              git -C app-source fetch -q --no-tags "https://github.com/${GITHUB_REPOSITORY}.git" construction/r344-repair-20261128
+              git -C app-source merge-base --is-ancestor "$source" FETCH_HEAD
+              git -C app-source merge-base --is-ancestor 5c7f1b36eaee6036df280e85835bb0fb4ce0b40d "$source"
+              git -C app-source show "$source:release/field211_plan_binding.json" | jq -e --arg stage "$stage" '
+                .sourceBaseline == "5c7f1b36eaee6036df280e85835bb0fb4ce0b40d" and
+                .planCommit == "c7fd5e8d08e3d8cc361a6b4d6c8fd978fb8fe93f" and
+                .planSha256 == "26988ad3e5539b6464f9cf771bb1d46622ecd4e6975ee1a28d51a625e5bc45f2" and
+                .transportStage == $stage and (.repairBatch | test("^B(0[0-9]|1[01])$")) and
+                ((.repairBatch[1:] | tonumber) + 1 == ($stage[1:] | tonumber))'
+            fi
             git -C app-source merge-base --is-ancestor 4d1de9d83692635b5c5ce39144fece1c8a31c8ac "$source"
           fi
           git -C app-source merge-base --is-ancestor eb8f82a8bda8db22f1f122095217132f07053bcb "$source"
@@ -390,6 +400,11 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1'
           python3 -m pip install numpy==2.3.5 'cryptography>=41,<51'
           python3 -B "$RUNNER_TEMP/material/current-review/source/preflight_delivery.py" --repo app-source --android-sdk "$ANDROID_HOME" --baseline-apk "$RUNNER_TEMP/formal-033.apk" > "$RUNNER_TEMP/engineering/preflight.json"
+      - name: Verify original 211 installation and inherited source
+        if: env.STARCORE_FIELD211_PLAN_ROOT != ''
+        working-directory: app-source
+        run: |
+          python3 -B tools/r344/verify_211.py --plan-tree "$GITHUB_WORKSPACE/field211-plan" --base-tree "$FIELD211_BASE_TREE" --source "$PWD" --apk "$RUNNER_TEMP/baseline211.apk" --report-manifest "$FIELD211_ORIGINAL_REPORT/source-manifest.json" --aapt "$ANDROID_HOME/build-tools/36.0.0/aapt" --apksigner "$ANDROID_HOME/build-tools/36.0.0/apksigner" --output "$RUNNER_TEMP/engineering/field211-original-installation.json"
       - name: Restore the existing authorized signer
         uses: actions/cache/restore@v4
         with:
@@ -443,6 +458,9 @@ jobs:
           if [[ -f release/field173_plan_binding.json ]]; then
             cover_baseline="$RUNNER_TEMP/baseline173.apk"
           fi
+          if [[ -f release/field211_plan_binding.json ]]; then
+            cover_baseline="$RUNNER_TEMP/baseline211.apk"
+          fi
           python3 -B tools/r33/package_ci_candidate.py --repo "$PWD" --r342-plan "$STARCORE_R342_PLAN_ROOT" --out "$RUNNER_TEMP/candidate" --baseline-apk "$RUNNER_TEMP/formal-033.apk" --current-installed-apk "$cover_baseline" --aapt "$ANDROID_HOME/build-tools/36.0.0/aapt" --apksigner "$ANDROID_HOME/build-tools/36.0.0/apksigner" --build-log "$RUNNER_TEMP/build/gradle-build.log" --build-receipt "$RUNNER_TEMP/build/CI_BUILD_RECEIPT.json" --engineering-evidence "$RUNNER_TEMP/engineering-originals.zip"
       - uses: actions/upload-artifact@v4
         with:
@@ -482,6 +500,7 @@ jobs:
             tools/r341
             tools/r342
             tools/r343
+            tools/r344
             release
             construction/plans/STARCORE_R34_3_REPAIR_20261126
       - uses: actions/setup-java@v4
@@ -507,6 +526,15 @@ jobs:
             [[ "$field_plan_commit" =~ ^[a-f0-9]{40}$ ]]
             git fetch -q --no-tags --depth=1 "https://github.com/${GITHUB_REPOSITORY}.git" "$field_plan_commit"
             export STARCORE_FIELD173_PLAN_ROOT="$PWD/construction/plans/STARCORE_R34_3_REPAIR_20261126"
+          fi
+          if [[ -f release/field211_plan_binding.json ]]; then
+            pin=c7fd5e8d08e3d8cc361a6b4d6c8fd978fb8fe93f
+            plan=construction/plans/STARCORE_R34_4_REPAIR_20261128_COMPLETE
+            git fetch -q --no-tags "https://github.com/${GITHUB_REPOSITORY}.git" "$pin"
+            git worktree add --detach "$RUNNER_TEMP/field211-publish" "$pin"
+            git -C "$RUNNER_TEMP/field211-publish" sparse-checkout set "$plan" construction/packages/STARCORE_R34_4_211_20261128
+            export STARCORE_FIELD211_PLAN_ROOT="$RUNNER_TEMP/field211-publish/$plan"
+            python3 -B "$STARCORE_FIELD211_PLAN_ROOT/tools/prepare_evidence.py" --repo-root "$RUNNER_TEMP/field211-publish"
           fi
           (cd "$candidate" && sha256sum -c SHA256SUMS.txt)
           python3 -B tools/r342/release_delivery.py --candidate "$candidate" --sdk-tools "$ANDROID_HOME/build-tools/36.0.0" --source "$SOURCE" --stage "$STAGE" --index "$RUNNER_TEMP/r342-index.json"

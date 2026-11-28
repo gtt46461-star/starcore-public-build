@@ -58,3 +58,24 @@ if [[ -f "$repo/release/field173_plan_binding.json" ]]; then
     printf 'STARCORE_FIELD173_PLAN_ROOT=%s\n' "$PWD/field173-plan/$field_plan" >> "$GITHUB_ENV"
     public_file "$release/r34.2-B12-4d1de9d83692/STARCORE-R342-577311173-4d1de9d83692-release.apk" "$RUNNER_TEMP/baseline173.apk" 9304472262455c12b4600708fb23480d698acf9f3ba710ddee86cda214ae8750
 fi
+
+if [[ -f "$repo/release/field211_plan_binding.json" ]]; then
+    plan211=construction/plans/STARCORE_R34_4_REPAIR_20261128_COMPLETE
+    package211=construction/packages/STARCORE_R34_4_211_20261128
+    expected=c7fd5e8d08e3d8cc361a6b4d6c8fd978fb8fe93f
+    sealed_checkout field211-plan "$expected" "$plan211" "$package211"
+    git -C "$repo" fetch -q --no-tags "$url" "$expected"
+    export EXPECTED_PLAN_COMMIT="$expected"
+    section="$RUNNER_TEMP/field211-bootstrap.sh"
+    git -C field211-plan show "$expected:$plan211/CODEX_EXECUTE.md" | python3 -c 'import re,sys; print(re.search(r"\x60{3}bash\n(.*?)\x60{3}",sys.stdin.read().split("## 3.",1)[1],re.S)[1],end="")' > "$section"
+    (cd field211-plan && bash "$section") | tee "$RUNNER_TEMP/engineering/field211-bootstrap.log"
+    baseline="$(sed -n 's/^只读211基线：//p' "$RUNNER_TEMP/engineering/field211-bootstrap.log")"
+    evidence="$(sed -n 's/^验证原件：//p' "$RUNNER_TEMP/engineering/field211-bootstrap.log")"
+    cp "$evidence/baseline-check.json" "$RUNNER_TEMP/engineering/baseline-check.json"
+    public_file "$release/r34.2-B12-5c7f1b36eaee/STARCORE-R342-577311211-5c7f1b36eaee-release.apk" "$RUNNER_TEMP/baseline211.apk" 47b6de4984ad9235faf8feda723804d0765eec539805e94b29f80bc5a2ad784a
+    {
+        printf 'STARCORE_FIELD211_PLAN_ROOT=%s\n' "$PWD/field211-plan/$plan211"
+        printf 'FIELD211_BASE_TREE=%s\n' "$baseline"
+        printf 'FIELD211_ORIGINAL_REPORT=%s\n' "$evidence/original-report"
+    } >> "$GITHUB_ENV"
+fi

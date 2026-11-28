@@ -32,6 +32,9 @@ def canonical(value):
 
 def bound_field(repo, *, identity=None, build=None):
     repo = Path(repo).resolve()
+    if (repo/'release/field211_plan_binding.json').exists():
+        binding.release_owner(repo, 'r344').bound(repo, identity_record=identity, build=build)
+        return None
     release = binding.read(repo/'release/release_manifest.json')
     advertised = (identity or {}).get('fieldRepair173') or (build or {}).get('fieldRepair173')
     active = (repo/'release/field173_plan_binding.json').exists() or release.get('versionCode', 0) > BASELINE_CODE

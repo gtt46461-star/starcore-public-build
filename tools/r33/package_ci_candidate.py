@@ -270,7 +270,11 @@ def main():
     field_series = next((series for series in ('r342', 'r341') if series in identity), None)
     expected_installed = (binding.read(repo / f'release/{field_series}_plan_binding.json')['sourceApkEvidenceRef']
                           if field_series else None)
-    if field173:
+    current211 = identity.get('fieldRepair211')
+    if current211:
+        expected_installed = current211['sourceApkEvidenceRef']
+        require(args.current_installed_apk and args.engineering_evidence, 'FIELD211_BASELINE_AND_ORIGINALS_REQUIRED')
+    elif field173:
         expected_installed = field173['sourceApkEvidenceRef']
         require(args.current_installed_apk is not None, 'EXACT_173_BASELINE_REQUIRED')
         require(args.engineering_evidence is not None, 'FIELD173_ENGINEERING_ORIGINALS_REQUIRED')
@@ -315,7 +319,12 @@ def main():
                     and engineering.get('buildRun') == build.get('ciRun')
                     and engineering.get('status') == 'ENGINEERING_CHECKS_PASSED',
                     'ENGINEERING_EVIDENCE_BINDING_MISMATCH')
-            if field173:
+            if current211:
+                current_owner = binding.release_owner(repo,'r344')
+                current_owner.bound(repo, identity_record=identity, build=build)
+                field_evidence = current_owner.signed_originals(current211,engineering,originals.read,
+                                                                new['sha256'],build['ciRun'])
+            elif field173:
                 field_evidence = field_contract.verify_archive(
                     repo, field173, engineering, originals, apk_sha=new['sha256'], run_id=build['ciRun'])
     out.mkdir(parents=True,exist_ok=False)
@@ -326,7 +335,7 @@ def main():
     (out/'public-certificate.txt').write_text(signature);(out/'badging.txt').write_text(badging)
     (out/'baseline033-certificate.txt').write_text(old_signature);(out/'baseline033-badging.txt').write_text(old_badging)
     if installed:
-        baseline_label = 'baseline173' if field173 else 'baseline152' if field_series == 'r342' else 'baseline122'
+        baseline_label = 'baseline211' if current211 else 'baseline173' if field173 else 'baseline152' if field_series == 'r342' else 'baseline122'
         (out/f'{baseline_label}-certificate.txt').write_text(installed[1])
         (out/f'{baseline_label}-badging.txt').write_text(installed[2])
     shutil.copy2(args.build_log,out/'gradle-build.log')
@@ -364,6 +373,9 @@ def main():
         receipt['fieldRepair173'] = field173
         receipt['fieldEngineeringEvidence'] = field_evidence
         receipt['engineeringAcceptance'] = 'FIELD173_CURRENT_BATCH_ENGINEERING_PASSED_DEVICE_NATURAL_NOT_INFERRED'
+    if current211:
+        receipt.update(fieldRepair211=current211, fieldEngineeringEvidence=field_evidence,
+                       engineeringAcceptance='CURRENT_BATCH_SIGNED_ENGINEERING_ONLY')
     if engineering:
         raw = out/'engineering-originals.zip'
         shutil.copy2(args.engineering_evidence, raw)
