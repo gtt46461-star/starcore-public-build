@@ -20,6 +20,18 @@ public final class ReportCheckSliceR344Test {
         return new ReportReadContextCP4(db,job,hash,12345L,new ReportReadContextCP4.RuntimeObservationCP4("{}"),
                 new ReportReadContextCP4.SourceManifestCP4("{}"),signal,4L<<20);
     }
+    @Test public void deliveryShowsExecutedCountAndOriginalScopeIndependently() throws Exception {
+        JSONObject index=new JSONObject().put("evidenceComplete",true).put("allChecksPassed",false)
+                .put("performedChecksR344",new JSONObject().put("executed",56).put("registered",96))
+                .put("rawPayloadCoverageR341",new JSONObject().put("mode","DIAGNOSTIC"));
+        String text=CompleteReportFileR927.deliverySummary(index);
+        assertTrue(text.contains("已核验") && text.contains("56/96") && text.contains("通过=false")
+                && text.contains("诊断包"));
+        index.put("rawPayloadCoverageR341",new JSONObject().put("mode","FULL_RAW").put("allRequestedRawPayload",false));
+        assertTrue(CompleteReportFileR927.deliverySummary(index).contains("请求的原件未齐"));
+        assertTrue(CompleteReportFileR927.deliverySummary(new JSONObject()).contains("范围见清单"));
+    }
+
     @Test public void sealedPrefixKeepsErrorsAndTextAfterClosingReader() throws Exception {
         File dir=new File(InstrumentationRegistry.getInstrumentation().getTargetContext().getCacheDir(),"slice-"+UUID.randomUUID());
         assertTrue(dir.mkdir());

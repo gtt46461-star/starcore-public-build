@@ -76,6 +76,11 @@ public final class ReportPublicationCP12 {
    JSONObject semantics=new JSONObject(ReportJobJournalCP12.readAtomic(semanticsFile,128*1024));
    JSONObject coverage=semantics.optJSONObject("rawPayloadCoverageR341");
    if(coverage!=null)index.put("rawPayloadCoverageR341",coverage);
+   JSONObject assessment=semantics.optJSONObject("checkAssessmentR342");
+   if (assessment!=null && assessment.optJSONObject("execution")!=null)
+    index.put("performedChecksR344",new JSONObject()
+            .put("executed",assessment.getJSONObject("execution").optInt("EXECUTED",0))
+            .put("registered",assessment.getInt("registeredCheckDenominator")));
   }
   if(size<=ZIP_LIMIT_R30){index.put("expectedVolumes",1).put("exportedVolumes",1).put("omittedVolumes",0);ReportJobJournalCP12.writeAtomic(indexFile,index.toString());return size+indexFile.length();}
   JSONArray rows=new JSONArray();java.security.MessageDigest all=java.security.MessageDigest.getInstance("SHA-256");long copied=0;

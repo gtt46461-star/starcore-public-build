@@ -65,13 +65,16 @@ public final class ReportNativeCP4 {
  public static synchronized void backup(File source, File dest, long nativeBudget, Control control) throws IOException {
   backup(source,dest,nativeBudget,control,null);
  }
- static synchronized void backup(File source,File dest,long nativeBudget,Control control,long[] pin) throws IOException {
-  if(pin!=null && pin.length!=2) throw new IllegalArgumentException("REPORT_PIN_BRACKET_SHAPE");
+ static final class SnapshotPin {
+  final String captureId = java.util.UUID.randomUUID().toString();
+  final long[] interval = {-1,-1};
+ }
+ static synchronized void backup(File source,File dest,long nativeBudget,Control control,SnapshotPin pin) throws IOException {
   if(!loaded||rowReaderActive||source==null||dest==null||control==null)throw new IOException("REPORT_NATIVE_STATE");
   if(source.getCanonicalPath().equals(dest.getCanonicalPath())) throw new IOException("REPORT_SOURCE_EQUALS_DEST");
   if(!SQLITE_OWNER_R31.compareAndSet(false,true))throw new IOException("DEPENDENCY:REPORT_NATIVE_WAL_OWNER_ACTIVE");
   try{try(SourceReadLeaseR82 lease=SourceReadLeaseR82.acquire(source,()->control.shouldContinue(),2500L)) {
-   int code=backup0(source.getCanonicalPath(),dest.getCanonicalPath(),nativeBudget,0,sourceControlR31(control,lease),pin);
+   int code=backup0(source.getCanonicalPath(),dest.getCanonicalPath(),nativeBudget,0,sourceControlR31(control,lease),pin==null?null:pin.interval);
    if(code!=0)throw new Failure("BACKUP",code);
   }}finally{SQLITE_OWNER_R31.set(false);}
  }

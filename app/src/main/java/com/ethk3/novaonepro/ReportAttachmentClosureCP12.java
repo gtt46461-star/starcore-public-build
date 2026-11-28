@@ -32,8 +32,9 @@ public final class ReportAttachmentClosureCP12 {
         return new JSONObject(value.toString());
     }
     private static WriterFaultSnapshotViewR343.Anchor snapshotAnchor(Context app,SQLiteDatabase copy,
-            String jobId,String snapshot,long bytes,android.os.Bundle before,android.os.Bundle after,
-            long[] interval,JSONObject manifest)throws org.json.JSONException {
+            File job,String snapshot,long bytes,android.os.Bundle before,android.os.Bundle after,
+            ReportNativeCP4.SnapshotPin pin,JSONObject manifest)throws org.json.JSONException {
+        long[] interval = pin==null ? null : pin.interval;
         if (interval == null || interval.length != 2 || interval[0] < 0 || interval[1] < interval[0]
                 || before == null || after == null) return null;
         String observerEpoch = ProcessBootIdentityR906.id();
@@ -50,15 +51,30 @@ public final class ReportAttachmentClosureCP12 {
         if (db == null || db.isEmpty() || db.equals("UNRESOLVED")) return null;
         String release = ReleaseManifestR926.MANIFEST_SHA256, commit = BuildConfig.SOURCE_COMMIT_R26;
         JSONObject original = new JSONObject().put("format","R344_SNAPSHOT_PIN_V1")
-                .put("captureId",UUID.randomUUID().toString()).put("jobId",jobId)
+                .put("captureId",pin.captureId).put("jobId",job.getName())
                 .put("snapshotSha256",snapshot).put("snapshotBytes",bytes)
                 .put("releaseId",release).put("sourceCommit",commit).put("databaseIdentity",db)
                 .put("bootId",boot).put("observerPid",observer).put("observerEpoch",observerEpoch)
                 .put("producerPid",pid).put("producerEpoch",epoch).put("mainBeforeMonoMs",first)
                 .put("mainAfterMonoMs",last).put("pinBeforeMonoMs",interval[0]).put("pinAfterMonoMs",interval[1]);
         String body = original.toString();
-        manifest.put("snapshotPinR344",new JSONObject().put("original",body)
-                .put("sha256",com.ethk3.novaonepro.strategyv2.StatsR27.sha256(body)));
+        String digest=com.ethk3.novaonepro.strategyv2.StatsR27.sha256(body);
+        try {
+            File file=ReportArchiveVerifierCP12.inside(job,"snapshot-pin-r344.json");
+            String envelope=new JSONObject().put("original",body).put("sha256",digest).toString();
+            ReportJobJournalCP12.writeAtomic(file,envelope);
+            JSONObject readback=new JSONObject(ReportJobJournalCP12.readAtomic(file,8192));
+            String reopened=readback.getString("original");
+            if (!body.equals(reopened) || !digest.equals(readback.getString("sha256"))
+                    || !digest.equals(com.ethk3.novaonepro.strategyv2.StatsR27.sha256(reopened)))
+                throw new IOException("REPORT_PIN_RECEIPT_HASH");
+            manifest.put("snapshotPinR344",new JSONObject().put("member",file.getName())
+                    .put("sha256",com.ethk3.novaonepro.strategyv2.StatsR27.sha256(envelope))
+                    .put("originalSha256",digest).put("captureId",pin.captureId));
+        } catch (IOException | org.json.JSONException unavailable) {
+            manifest.put("snapshotPinStateR344","UNKNOWN_SIDECAR_READBACK");
+            return null;
+        }
         return new WriterFaultSnapshotViewR343.Anchor(snapshot,release,commit,boot,db,interval[0],interval[1],pid,epoch);
     }
 
@@ -74,7 +90,7 @@ public final class ReportAttachmentClosureCP12 {
 
     static void capture(Context context,SQLiteDatabase copy,File job,JSONObject request,
                         ReportNativeCP4.Control control,Writer members,String snapshotHash,long snapshotBytes,
-                        android.os.Bundle ownerBefore,android.os.Bundle ownerAfter,long[] pinInterval)throws Exception {
+                        android.os.Bundle ownerBefore,android.os.Bundle ownerAfter,ReportNativeCP4.SnapshotPin capturePin)throws Exception {
         requireHash(snapshotHash);
         if(new File(copy.getPath()).length()!=snapshotBytes)throw new IOException("REPORT_SNAPSHOT_BYTES_CHANGED");
         if(!copy.isReadOnly())throw new IOException("REPORT_ATTACHMENT_READONLY_REQUIRED");Context app=context.getApplicationContext();
@@ -107,8 +123,11 @@ public final class ReportAttachmentClosureCP12 {
                 .put("sourceCommit",BuildConfig.SOURCE_COMMIT_R26).put("snapshotSha256",snapshotHash)
                 .put("metadataMember",compact?"DIAGNOSTIC_SCOPE.json":"attachments.jsonl")
                 .put("state",compact?"ORIGINAL_BYTES_NOT_INCLUDED":"VERIFY_MEMBER_HASHES_ON_READBACK"));
-        WriterFaultSnapshotViewR343.Anchor anchor = snapshotAnchor(app,copy,job.getName(),snapshotHash,
-                snapshotBytes,ownerBefore,ownerAfter,pinInterval,source);
+        WriterFaultSnapshotViewR343.Anchor anchor = snapshotAnchor(app,copy,job,snapshotHash,
+                snapshotBytes,ownerBefore,ownerAfter,capturePin,source);
+        if (anchor == null && !source.has("snapshotPinStateR344"))
+            source.put("snapshotPinStateR344","UNKNOWN_INDEPENDENT_OWNER_OR_PIN");
+        if (anchor != null) appendPin(job,members,source.getJSONObject("snapshotPinR344").getString("sha256"),control);
         source.put("mainWriterFaultsR342", new JSONObject(MainWriterFaultProjectionR342.fromSnapshot(app,copy,snapshotHash,anchor)));
         String sourcePreparation = request.optString("reportSourcePreparation");
         if (!sourcePreparation.isEmpty()) source.put("reportSourcePreparation", sourcePreparation);
@@ -288,7 +307,7 @@ public final class ReportAttachmentClosureCP12 {
         File sourceManifest=new File(job,"source-manifest.json");ReportJobJournalCP12.writeAtomic(sourceManifest,source.toString());
         ReportMemberPlanCP12.append(members,"source-manifest.json",sourceManifest.getName(),ReportArchiveCP4.hash(sourceManifest,control),sourceManifest.length());
         ReportMemberPlanCP12.append(members,"attachments.jsonl",manifest.getName(),ReportArchiveCP4.hash(manifest,control),manifest.length());
-        JSONObject complete=new JSONObject();complete.put("format","CP12_FIXED_INPUT_CLOSURE_V1");complete.put("snapshotSha256",snapshotHash);complete.put("attachmentsSha256",ReportArchiveCP4.hash(manifest,control));complete.put("sourceSha256",ReportArchiveCP4.hash(sourceManifest,control));complete.put("observationSha256",ReportArchiveCP4.hash(observation,control));
+        JSONObject complete=new JSONObject();complete.put("format","CP12_FIXED_INPUT_CLOSURE_V1");complete.put("snapshotSha256",snapshotHash);complete.put("attachmentsSha256",ReportArchiveCP4.hash(manifest,control));complete.put("sourceSha256",ReportArchiveCP4.hash(sourceManifest,control));if(source.has("snapshotPinR344"))complete.put("snapshotPinSha256",source.getJSONObject("snapshotPinR344").getString("sha256"));complete.put("observationSha256",ReportArchiveCP4.hash(observation,control));
         ReportJobJournalCP12.writeAtomic(new File(job,"inputs-complete.json"),complete.toString());
     }
 
@@ -556,15 +575,29 @@ public final class ReportAttachmentClosureCP12 {
         String hash=ReportArchiveCP4.hex(digest.digest()),member=prefix+hash+suffix;descriptor(out,member,hash,bytes,"ASSET",asset,"");JSONObject ref=new JSONObject();ref.put("member",member);ref.put("sha256",hash);ref.put("bytes",bytes);assets.put(asset,ref);
     }
     /** Recovery can reuse an immutable snapshot only if every fixed external member is durably bound and present. */
+    private static boolean validPin(File job,String expected,ReportNativeCP4.Control control)throws Exception {
+        File pin=ReportArchiveVerifierCP12.inside(job,"snapshot-pin-r344.json");
+        return pin.isFile() && pin.length()<=8192 && expected.equals(ReportArchiveCP4.hash(pin,control));
+    }
+
+    private static void appendPin(File job,Writer members,String expected,ReportNativeCP4.Control control)throws Exception {
+        if (!validPin(job,expected,control)) throw new IOException("REPORT_SNAPSHOT_PIN_CHANGED");
+        File pin=ReportArchiveVerifierCP12.inside(job,"snapshot-pin-r344.json");
+        ReportMemberPlanCP12.append(members,pin.getName(),pin.getName(),expected,pin.length());
+    }
+
     public static boolean isComplete(File job,String snapshotSha,ReportNativeCP4.Control control)throws Exception {
         File marker=new File(job,"inputs-complete.json");if(!marker.isFile())return false;JSONObject complete=new JSONObject(ReportJobJournalCP12.readAtomic(marker,4096));
         if(!complete.getString("format").equals("CP12_FIXED_INPUT_CLOSURE_V1")||!complete.getString("snapshotSha256").equals(snapshotSha))return false;
+        if(complete.has("snapshotPinSha256") && !validPin(job,complete.getString("snapshotPinSha256"),control))return false;
         for(String[] pair:new String[][]{{"attachments.jsonl","attachmentsSha256"},{"source-manifest.json","sourceSha256"},{"runtime-observation.json","observationSha256"}}){File file=ReportArchiveVerifierCP12.inside(job,pair[0]);if(!file.isFile()||!complete.getString(pair[1]).equals(ReportArchiveCP4.hash(file,control)))return false;}
         try(ReportArchiveVerifierCP12.LineReader rows=new ReportArchiveVerifierCP12.LineReader(new FileInputStream(new File(job,"attachments.jsonl")),8192)){byte[] line;while((line=rows.next())!=null){checkpoint(control);JSONObject ref=new JSONObject(new String(line,StandardCharsets.UTF_8));String hash=ref.getString("sha256");requireHash(hash);File file=ReportArchiveVerifierCP12.inside(job,fixedPath(hash));if(!file.isFile()||file.length()!=ref.getLong("bytes")||!hash.equals(ReportArchiveCP4.hash(file,control)))return false;}}
         return true;
     }
     /** Reuses verified fixed members, without reopening a live CAS file after a crash. */
     public static void appendComplete(File job,Writer members,ReportNativeCP4.Control control)throws Exception {
+        JSONObject closure=new JSONObject(ReportJobJournalCP12.readAtomic(new File(job,"inputs-complete.json"),4096));
+        if (closure.has("snapshotPinSha256")) appendPin(job,members,closure.getString("snapshotPinSha256"),control);
         try(ReportArchiveVerifierCP12.LineReader rows=new ReportArchiveVerifierCP12.LineReader(new FileInputStream(new File(job,"attachments.jsonl")),8192)){byte[] line;while((line=rows.next())!=null){JSONObject ref=new JSONObject(new String(line,StandardCharsets.UTF_8));String hash=ref.getString("sha256");ReportMemberPlanCP12.append(members,ref.getString("logicalName"),fixedPath(hash),hash,ref.getLong("bytes"));}}
         for(String file:new String[]{"attachments.jsonl","source-manifest.json","runtime-observation.json"}){File fixed=ReportArchiveVerifierCP12.inside(job,file);ReportMemberPlanCP12.append(members,file,file,ReportArchiveCP4.hash(fixed,control),fixed.length());}
     }

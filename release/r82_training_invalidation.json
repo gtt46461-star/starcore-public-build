@@ -375,12 +375,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "35eac301b64a89dfa8e85fa99748d4f9ce23b3d188cb52df87d3c34f4ba3aa62",
+      "after_sha256": "5464b366eeef96559189715ed310d6477b7dfd0aa11708c2250299516ca2c4b6",
       "before_role": "PRESENTATION",
       "before_sha256": "4f83011a94c578a78479ba9362c64813a3d746f8e30a6b68e16b762ec98075e5",
       "path": "app/src/main/java/com/ethk3/novaonepro/CompleteReportFileR927.java",
-      "rationale": "Render the R923 overview to its final report output, avoiding intermediate copies, and reuse immutable R924 dashboard sections in both checks. Preserve check contents, source queries and saved ZIP verification.",
-      "reviewer": "STARCORE B12 RSEC-010 report correction"
+      "rationale": "Display archive, executed checks, business health and requested raw coverage independently on the original delivery screen.",
+      "reviewer": "STARCORE R34.4 B01 report owner review"
     },
     {
       "after_role": "NUMERIC",
@@ -1185,7 +1185,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fecbaa0c2c6cfd0ab665d03b5314a6a93c4753a08377f8779909e4dfecf83d46",
+      "after_sha256": "a22f236d1ae77f896ea46b6d964c2a754decc4b4456f758ccc7237fe5d5d0ddb",
       "before_role": "NUMERIC",
       "before_sha256": "1eae3bc0597be6dfd60274b8b8f30b20ab85c412ba0d6f32ef138c8476d07a8c",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java",
@@ -1266,7 +1266,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8a518395ac49153c935473833898a0b7274a07263b1e327e808aac4e3dbc93ee",
+      "after_sha256": "d63fc78f0e0f0d75f5e4bc2df0b94dec6b75c25964e19ba6956c7140f1b56ee5",
       "before_role": "NUMERIC",
       "before_sha256": "db380466ffa8b042269e4b543218c914692867445658fac824824de0a6893859",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
@@ -1329,7 +1329,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "988e9a96c40008ec885ac9fee03dc2e077cc9463704a45a492f208c06435f41a",
+      "after_sha256": "fe53be1a34276ffbe992ba6df8198014d80350270fbbc049601addfb7eb53c5b",
       "before_role": "NUMERIC",
       "before_sha256": "aba22123d0dd6938f43d807ddeb1f662f9f449c1f9d9f28bdd3571d0d0dba22e",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportNativeCP4.java",
@@ -1347,12 +1347,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b22211438eb03ed372cf22f8233f948409d269e291c70dbbc8a6e86503e1fe0f",
+      "after_sha256": "f4d0e220d7e2fc5d14d47a529aeed9f0ee74c1eb15cfb2014521dc654017d835",
       "before_role": "NUMERIC",
       "before_sha256": "89361bf6c0e1ace0627bf596a4f5c3ca824886afd5fc538184f63cd2980eecda",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java",
-      "rationale": "Bind ZIP delivery to checked raw-byte coverage and preserve the exact attachment list for later cleanup re-verification.",
-      "reviewer": "R34.1 B11 observed scope and compressed delivery round-trip review"
+      "rationale": "Copy verified check-execution counts and their original denominator into the durable report-delivery index.",
+      "reviewer": "STARCORE R34.4 B01 report owner review"
     },
     {
       "after_role": "NUMERIC",
@@ -10367,7 +10367,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "9c28677e2c477524db2fb824e69d513a3f0aed97094f2218161d9128db1b00dc",
+  "reviewed_input_provenance_sha256": "a02d8a22f02d06c9c2b2c329a19b3bfd025a4e13f47218be77137302d517e661",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

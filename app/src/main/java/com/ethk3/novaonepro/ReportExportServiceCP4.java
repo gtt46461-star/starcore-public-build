@@ -386,7 +386,7 @@ public final class ReportExportServiceCP4 extends Service {
                         JSONObject frozenRequest=new JSONObject(request.toString());
                         frozenRequest.put("observation",ReportAttachmentClosureCP12.requestObservationR31(latest));
                         if(!job.reportSourcePreparation.isEmpty())frozenRequest.put("reportSourcePreparation",job.reportSourcePreparation);
-                        ReportAttachmentClosureCP12.capture(this,copy,directory,frozenRequest,active,members,job.snapshotSha,job.snapshotBytes,active.pinBefore,active.pinAfter,active.pinInterval);
+                        ReportAttachmentClosureCP12.capture(this,copy,directory,frozenRequest,active,members,job.snapshotSha,job.snapshotBytes,active.pinBefore,active.pinAfter,active.capturePin);
                     }
                     android.os.CancellationSignal cancellation=new android.os.CancellationSignal();
                     java.util.List<java.util.Map<String,Object>> catalogSourceFailures;
@@ -987,14 +987,14 @@ public final class ReportExportServiceCP4 extends Service {
         }
         private boolean copyingPinnedSnapshot, pageCopyGrant;
         private android.os.Bundle pinBefore, pinAfter;
-        private final long[] pinInterval = {-1, -1};
+        private final ReportNativeCP4.SnapshotPin capturePin = new ReportNativeCP4.SnapshotPin();
 
         private void copyPinnedSnapshot(File source,File target)throws IOException {
             backupTargetR31=target;
             copyingPinnedSnapshot=true;
             try {
                 pinBefore = ReportSchemaSourceProviderR335.pinOwner(ReportExportServiceCP4.this,this::checkpoint);
-                ReportNativeCP4.backup(source,target,SQLITE_BACKUP_BUDGET,this,pinInterval);
+                ReportNativeCP4.backup(source,target,SQLITE_BACKUP_BUDGET,this,capturePin);
                 pinAfter = ReportSchemaSourceProviderR335.pinOwner(ReportExportServiceCP4.this,this::checkpoint);
                 // Native has closed, normalized and synced the exclusive destination.
                 settleBackupChunkR31();
