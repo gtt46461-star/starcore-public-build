@@ -2125,6 +2125,11 @@
       "role": "NUMERIC"
     },
     {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportCheckSliceR344.java",
+      "rationale": "Resume a private report-only immutable input prefix and validate rendered members before passing them to the original report owner.",
+      "role": "PRESENTATION"
+    },
+    {
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportCleanupR31.java",
       "rationale": "SU1 explicit source review; independent research identity, no inheritance of historical qualification.",
       "role": "NUMERIC"
@@ -2175,7 +2180,7 @@
       "role": "PRESENTATION"
     },
     {
-      "dynamic_review_sha256": "c3dc52fa015659357e67caa9ee921adfca32080656e75274406a61f79ac7d927",
+      "dynamic_review_sha256": "988e9a96c40008ec885ac9fee03dc2e077cc9463704a45a492f208c06435f41a",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportNativeCP4.java",
       "role": "NUMERIC"
     },

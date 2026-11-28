@@ -60,12 +60,12 @@
     },
     {
       "after_role": "BUILD_CONTRACT",
-      "after_sha256": "b95557d3e151334b035ebb4561346c44a1b2f900b167989fef1e32a3951d7076",
+      "after_sha256": "b671cefb49beb2ac38a77ede735769b1124562b727dca2e551b01201b8160c64",
       "before_role": "BUILD_CONTRACT",
       "before_sha256": "c1f0b65efae4e53898733e53f77e7cce52e3ff33380105d97be2dde4e99c9838",
       "path": "app/src/main/cpp/report_native_cp4.c",
-      "rationale": "Keep the full field report moving through indexed coverage and independent evidence. Retain the existing dependency role and invalidate prior numerical qualification.",
-      "reviewer": "STARCORE R34.4 exact 211 source review"
+      "rationale": "Capture the source read transaction edges on CLOCK_BOOTTIME and return them only for a fully durable successful copy.",
+      "reviewer": "STARCORE R34.4 B01 report owner review"
     },
     {
       "after_role": "BUILD_CONTRACT",
@@ -951,12 +951,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "5f45e3968b134a501c92bf380b0e264a1460f4a5ce85b4e1b5775e7d4b6fc9dc",
+      "after_sha256": "cebbc9eddd7a963e7116185588e3cd1fcbf858f5143e44793d922be604b95f23",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/MainWriterFaultProjectionR342.java",
-      "rationale": "Historical writer projection delegates read-only snapshot display while preserving frozen evidence and marking missing independent time anchors UNKNOWN.",
-      "reviewer": "STARCORE R34.3-173 exact PATCHSET review"
+      "rationale": "Apply the independent immutable snapshot bracket only to the matching producer while retaining verified historical data.",
+      "reviewer": "STARCORE R34.4 B01 report owner review"
     },
     {
       "after_role": "PRESENTATION",
@@ -1185,12 +1185,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5bdc993fcf00b4326f486667b88290b903eff75a6bc13288bd90d2ce497cc2cf",
+      "after_sha256": "fecbaa0c2c6cfd0ab665d03b5314a6a93c4753a08377f8779909e4dfecf83d46",
       "before_role": "NUMERIC",
       "before_sha256": "1eae3bc0597be6dfd60274b8b8f30b20ab85c412ba0d6f32ef138c8476d07a8c",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java",
-      "rationale": "Installed 202 request d6d99788 remained in INDEXING with only a hash byte counter. Page schema, rowid metadata and fault locators on the immutable snapshot, preserve exact ordered evidence, receipts and body verification, and expose measured section progress through the UI and quick diagnosis. Historical field evidence contains 4510 schema objects and 11396 fault locators. Current handset substage remains unknown.",
-      "reviewer": "STARCORE R34.3-173 construction correction R343-044"
+      "rationale": "Record the two same-UID owner observations and native SQL pin with snapshot, capture and job identity in the hashed manifest.",
+      "reviewer": "STARCORE R34.4 B01 report owner review"
     },
     {
       "after_role": "PRESENTATION",
@@ -1203,12 +1203,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "057b9dbc66564c983e021255235f5726aadbc6be2c4f38e73281942e14867b87",
+      "after_sha256": "7cd2b62895e6d9eac1d09147a22749baf51e0a2e8e21af1acb580158d738b509",
       "before_role": "NUMERIC",
       "before_sha256": "a1050003b7a2238cdc1d276c69242d27395b3ecd5837194c63b75ea815e4b957",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportCatalogCP4.java",
-      "rationale": "The requested export is the compact compressed diagnostic ZIP. Use the user-selected document as a durable destination for the compact profile. Reuse complete table definitions and counts from the same immutable catalog, skip empty groups, and preserve the original 96 checks, grouped states and sampled metadata. The 173 field ZIP is the independent comparison input.",
-      "reviewer": "STARCORE B12 report delivery correction"
+      "rationale": "Restore exact completed checks and evidence on a retry, retain local failure semantics and give each subsequent check its own budget.",
+      "reviewer": "STARCORE R34.4 B01 report owner review"
     },
     {
       "after_role": "NUMERIC",
@@ -1218,6 +1218,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportCheckRegistryCP12.java",
       "rationale": "Render the R923 overview to its final report output, avoiding intermediate copies, and reuse immutable R924 dashboard sections in both checks. Preserve check contents, source queries and saved ZIP verification.",
       "reviewer": "STARCORE B12 RSEC-010 report correction"
+    },
+    {
+      "after_role": "PRESENTATION",
+      "after_sha256": "d478ddb205f541399637e18ce2a5a5f95a625cc9116ad6e03bfbfe83038c46ed",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportCheckSliceR344.java",
+      "rationale": "Resume a private report-only immutable input prefix and validate rendered members before passing them to the original report owner.",
+      "reviewer": "STARCORE R34.4 B01 report owner review"
     },
     {
       "after_role": "NUMERIC",
@@ -1257,12 +1266,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b02682a6a2e77f1f073fcb9bc7ca6b8dcd3d64b4a8f63838e9b167d228b0e1f0",
+      "after_sha256": "8a518395ac49153c935473833898a0b7274a07263b1e327e808aac4e3dbc93ee",
       "before_role": "NUMERIC",
       "before_sha256": "db380466ffa8b042269e4b543218c914692867445658fac824824de0a6893859",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
-      "rationale": "Keep the full field report moving through indexed coverage and independent evidence. Retain the existing dependency role and invalidate prior numerical qualification.",
-      "reviewer": "STARCORE R34.4 exact 211 source review"
+      "rationale": "Hand private slice yields to the existing durable report service and obtain owner samples independently of the copied SQL row.",
+      "reviewer": "STARCORE R34.4 B01 report owner review"
     },
     {
       "after_role": "NUMERIC",
@@ -1320,12 +1329,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c3dc52fa015659357e67caa9ee921adfca32080656e75274406a61f79ac7d927",
+      "after_sha256": "988e9a96c40008ec885ac9fee03dc2e077cc9463704a45a492f208c06435f41a",
       "before_role": "NUMERIC",
       "before_sha256": "aba22123d0dd6938f43d807ddeb1f662f9f449c1f9d9f28bdd3571d0d0dba22e",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportNativeCP4.java",
-      "rationale": "Installed 202 request d6d99788 remained in INDEXING with only a hash byte counter. Page schema, rowid metadata and fault locators on the immutable snapshot, preserve exact ordered evidence, receipts and body verification, and expose measured section progress through the UI and quick diagnosis. Historical field evidence contains 4510 schema objects and 11396 fault locators. Current handset substage remains unknown.",
-      "reviewer": "STARCORE R34.3-173 construction correction R343-044"
+      "rationale": "Return narrow native pin information without altering the existing public SQLite backup API and memory admission.",
+      "reviewer": "STARCORE R34.4 B01 report owner review"
     },
     {
       "after_role": "NUMERIC",
@@ -1347,12 +1356,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7db3e08dd0b5ac3bb50d29cce73df3434d1da7c6072e998591535ce9cb7cc340",
+      "after_sha256": "b847dad361017ac2c3d5090081c9fdba3b1a1007ae565a6b961f044e5f70c89b",
       "before_role": "NUMERIC",
       "before_sha256": "da949f97eff255e2df26c77aac47ec924063b870c63deacf32862561d06c8372",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportReadContextCP4.java",
-      "rationale": "Render the R923 overview to its final report output, avoiding intermediate copies, and reuse immutable R924 dashboard sections in both checks. Preserve check contents, source queries and saved ZIP verification.",
-      "reviewer": "STARCORE B12 RSEC-010 report correction"
+      "rationale": "Scope shared dependency reads to an immutable reader and preserve typed source failures separately from global job cancellation.",
+      "reviewer": "STARCORE R34.4 B01 report owner review"
     },
     {
       "after_role": "NUMERIC",
@@ -1392,12 +1401,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4a468eea80979e1f481bd46f7926b99fe8aaf1da164a8a3c7a068dcb757ce322",
+      "after_sha256": "1c4bb3ad86c0f9a30d547e81ebb9a8e8473bace8d459765307cfbfe075d45f20",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportSchemaSourceProviderR335.java",
-      "rationale": "Wait for the original schema owner after a cold report binder timeout. Retain the existing dependency role and invalidate prior numerical qualification.",
-      "reviewer": "STARCORE R34.4 exact 211 source review"
+      "rationale": "Supply bounded same-UID producer identity observations around snapshot pinning without opening the writable runtime database.",
+      "reviewer": "STARCORE R34.4 B01 report owner review"
     },
     {
       "after_role": "PRESENTATION",
@@ -1428,12 +1437,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3b3e5e4512a85336ea6510ed9e77a74b726639962c6b2bc1c70f5857e2cddadb",
+      "after_sha256": "99dda3e9c7a3ca3f5c28492613554bee6d7ea5c46a0764897cbf8735cd828d5b",
       "before_role": "NUMERIC",
       "before_sha256": "0287d509326446a8942182744e329e92d0ba17b9c4177c290d83811022dbb4a6",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportTextCP12.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "Reopen the original content-addressed rendered member before reusing its bytes and hash in the original report.",
+      "reviewer": "STARCORE R34.4 B01 report owner review"
     },
     {
       "after_role": "NUMERIC",
@@ -1842,12 +1851,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4408e678b5e7a409ac776146eb0e470fd090fe5724439a3dd20ac87200172f72",
+      "after_sha256": "160f8b8e4ce09e5c040c0db9a6c6564dbb4943d38e3100d8130ff898f80edc7e",
       "before_role": "NUMERIC",
       "before_sha256": "5df02033dc65ea99cca42e45a59cbdc3840dc3326bc9246fbda309b46778655f",
       "path": "app/src/main/java/com/ethk3/novaonepro/ServiceHeartbeatStore.java",
-      "rationale": "Site diagnostics use the observed current owner startup phase without advancing the durable learning clock from a scheduler attempt.",
-      "reviewer": "STARCORE R34.2 B03 source review"
+      "rationale": "Preserve structured business truth scope with its original field values across durable heartbeat serialization.",
+      "reviewer": "STARCORE R34.4 B01 report owner review"
     },
     {
       "after_role": "POLICY",
@@ -2310,12 +2319,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "7a24a2ee212a15ef0f951989c5d1ea3594661a57e336f9d9181ab849d4b8303b",
+      "after_sha256": "a3e271e04f3f00e658d849c0f8c123c9576697598aac6d4c817523da794ea808",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/WriterFaultSnapshotViewR343.java",
-      "rationale": "Verify report history format, source, release and database before promoting matching raw hash to historical evidence. Preserve UNKNOWN and no live claim when an independent snapshot freeze clock is absent.",
-      "reviewer": "STARCORE R34.3-173 construction correction R343-041"
+      "rationale": "Require matching independent writer process and epoch for historical observations scoped to a snapshot pin interval.",
+      "reviewer": "STARCORE R34.4 B01 report owner review"
     },
     {
       "after_role": "NUMERIC",
@@ -6854,7 +6863,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "9ebfb877a4e86e5c4d924d6aeff3e8a84ccced4cffb71ed0856aaf21b5006c63",
+  "current_controlled_roles_sha256": "f2a078b244c1f835a316860cbdf1159ee087c33bd3df41113f00a643b3098995",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -7179,6 +7188,12 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportBudgetSU2.java",
       "rationale": "Explicitly classified production source/build input for SU1. Presentation and provenance carry no prediction-quality authority.",
       "reviewer": "Codex SU1 source integration",
+      "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportCheckSliceR344.java",
+      "rationale": "Resume a private report-only immutable input prefix and validate rendered members before passing them to the original report owner.",
+      "reviewer": "STARCORE R34.4 B01 report owner review",
       "role": "PRESENTATION"
     },
     {
@@ -10352,7 +10367,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "f7c5a87dfc2da7d48e1b7dcc84e5d40e64d607cfcea4dc0e67eb798e452f2761",
+  "reviewed_input_provenance_sha256": "9c28677e2c477524db2fb824e69d513a3f0aed97094f2218161d9128db1b00dc",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
