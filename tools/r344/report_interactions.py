@@ -39,7 +39,9 @@ def cancel_fresh(driver):
 
 
 def receive(driver):
-    driver.report_entry("取回已生成的 ZIP")
+    _, current = driver.ui()
+    if not driver.button(current, driver.SHARE):
+        driver.report_entry("取回上次报告或继续生成")
     tree = driver.wait_for_report("share-readback")
     if not driver.tap(tree, "分享完整ZIP"):
         raise RuntimeError("Single-ZIP share action missing")

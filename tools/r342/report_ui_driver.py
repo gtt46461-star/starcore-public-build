@@ -94,7 +94,17 @@ def report_entry(action=CREATE):
                 continue
         if any(n.get('package')=='com.android.documentsui' for n in nodes):
             raise RuntimeError('REPORT_ENTRY_PREVIOUS_PICKER')
-        if not menu:
+        if menu:
+            listing=next((n for n in nodes if n.get('scrollable')=='true'),None)
+            if listing is not None:
+                left,top,right,bottom=map(int,re.findall('[0-9]+',listing.get('bounds')))
+                x=(left+right)//2
+                adb('shell','input','swipe',str(x),str(bottom-16),str(x),str(top+16),'250')
+        elif button(tree,SHARE):
+            if action in ('取回已生成的 ZIP','取回上次报告或继续生成'):
+                return
+            adb('shell','input','keyevent','KEYCODE_BACK')
+        else:
             adb('shell','for n in 1 2 3; do input swipe 230 730 230 110 180; done')
         time.sleep(1)
     raise RuntimeError('REPORT_ENTRY_NOT_FOUND')
