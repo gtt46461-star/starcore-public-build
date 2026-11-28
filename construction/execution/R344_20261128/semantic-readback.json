@@ -1,0 +1,13 @@
+{
+  "files": {
+    "release/r82_training_invalidation.json": {
+      "after": "9a542b0ee4a4e2577419bd1219298ce732b39a61cc4d91723932dc912151568f",
+      "before": "de8a38b8a1da4d0ce7025e5942ed7eef14569c4b79efd81dbb4c6ba4b1b504d1"
+    },
+    "release/research_dependencies_r967.json": {
+      "after": "00c89bccefef083ef487a2a64d533b1b746f024cd993ffdb7213977a82e99490",
+      "before": "00c89bccefef083ef487a2a64d533b1b746f024cd993ffdb7213977a82e99490"
+    }
+  },
+  "rule": "a17f1faa5dab4efacf49652be4be206f7e3b8bed484dcffe65c57e26e2877d76"
+}
