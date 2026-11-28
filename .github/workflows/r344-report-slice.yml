@@ -1,0 +1,51 @@
+name: R34.4 report slice Android original
+on:
+  push:
+    branches: ['verification/r344-b01-slice-20261128']
+permissions:
+  contents: read
+jobs:
+  original:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: app-source
+          ref: 9d4bbd9a7eab9afd02cace30c38048a01238b8c4
+          fetch-depth: 1
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Verify exact source and pinned plan inputs
+        run: |
+          set -euo pipefail
+          git -C app-source fetch --no-tags --unshallow --filter=blob:none origin 9d4bbd9a7eab9afd02cace30c38048a01238b8c4
+          test "$(git -C app-source rev-parse HEAD)" = 9d4bbd9a7eab9afd02cace30c38048a01238b8c4
+          bash app-source/tools/r342/ci_plan_inputs.sh
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1'
+      - name: Enable the isolated emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: default
+          ram-size: 4096M
+          disable-animations: true
+          script: >-
+            cd app-source && ./gradlew --no-daemon --max-workers=4 :app:connectedDebugAndroidTest
+            -Pr30Instrumentation=true
+            -Pandroid.testInstrumentationRunnerArguments.class=com.ethk3.novaonepro.ReportCheckSliceR344Test
+            -Pandroid.testInstrumentationRunnerArguments.r30Sandbox=R344_57731121157731121157731121120101
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: report-slice-android-original
+          path: app-source/app/build/outputs/androidTest-results/connected
+          if-no-files-found: warn
