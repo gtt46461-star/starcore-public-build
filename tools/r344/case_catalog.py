@@ -1,0 +1,71 @@
+"""Resolve sealed R34.4 acceptance contracts to their runtime owners and executable case scope."""
+import csv
+import hashlib
+import json
+from pathlib import Path
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def contract_inventory(plan):
+    inventories = {}
+    for name, key, count in (("CARDS_CURRENT_INVENTORY", "card_id", 299),
+                             ("REQUIREMENTS_CURRENT_INVENTORY", "requirement_id", 1832)):
+        path = plan / "inheritance" / (name+".csv")
+        with path.open(encoding="utf-8-sig", newline="") as stream:
+            ids = [row[key] for row in csv.DictReader(stream)]
+        if len(ids) != count or len(set(ids)) != count or not all(ids):
+            raise ValueError("FIELD211_HISTORICAL_INVENTORY:"+name)
+        inventories[name] = {"distinct": len(set(ids)), "sha256": digest(path.read_bytes())}
+    return inventories
+
+
+def catalog(plan, repo):
+    plan, repo = Path(plan), Path(repo)
+    issues = json.loads((plan/"ISSUES.json").read_bytes())["issues"]
+    matrix = json.loads((plan/"ACCEPTANCE_MATRIX.json").read_bytes())["issues"]
+    batches = json.loads((plan/"BATCHES.json").read_bytes())["batches"]
+    rows = {r["issue_id"]:r for r in matrix}
+    groups = {r["batch"]:r["issue_ids"] for r in json.loads((plan/"EXECUTION_LEDGER_TEMPLATE.json").read_bytes())["batches"]}
+    if len(batches)!=12 or set(groups)!={r["id"] for r in batches}:
+        raise ValueError("FIELD211_BATCH_SET")
+    ids = [r["id"] for r in issues]
+    if (len(rows)!=46 or len(matrix)!=46 or set(ids)!=set(rows)
+            or sorted(i for group in groups.values() for i in group)!=sorted(ids)):
+        raise ValueError("FIELD211_CASE_SET")
+    host = "tools/r344/verify_211.py"
+    android = "tools/r342/ci_candidate_tests.py"
+    runner_files = [host, android, "tools/r342/report_ui_driver.py", "tools/r344/report_interactions.py",
+                    "tools/r344/upgrade_readback.py","tools/r344/share-reader/build.sh", "tools/r344/case_catalog.py", "tools/r344/build_identity.py"]
+    runner_files += [p.relative_to(repo).as_posix() for p in sorted((repo/"tools/r344/share-reader").rglob('*'))
+                     if p.is_file() and p.suffix in (".java",".xml")]
+    checks = []
+    for issue in issues:
+        card, batch = issue["id"],issue["batch"]
+        row=rows[card]
+        if row["batch"]!=batch or card not in groups[batch] or not row["acceptance"]:
+            raise ValueError("FIELD211_CASE_BATCH:"+card)
+        checks.append({"caseId":card,"issueId":card,"batch":batch,"requirements":row["acceptance"],
+                       "sourceFiles":issue["source_files"],"host":host if batch=="B00" else None,
+                       "signedAndroid":android if card=="R344-001" else None,
+                       "runnerStatus":"REGISTERED" if batch=="B00" else "PENDING_IMPLEMENTATION",
+                       "field":"SEPARATE_DEVICE_EVIDENCE","natural":"SEPARATE_NATURAL_EVIDENCE"})
+    return {"schema":"R344_CASE_CATALOG_1","cases":checks,
+            "runners":{
+                host:{"layer":"HOST_ORIGINAL_READBACK","timeoutSeconds":600,
+                      "argv":["python3","-B",host,"--plan-tree","{planTree}","--base-tree","{baseTree}",
+                              "--source","{sourceTree}","--apk","{original211}","--report-manifest","{sourceManifest}",
+                              "--aapt","{sdkAapt}","--apksigner","{sdkSigner}","--output","{freshReceipt}"],
+                      "outputs":["field211-original-installation.json"],"inputIdentity":"verifiedInstallationR341"},
+                android:{"layer":"DISPOSABLE_API34_SIGNED_RELEASE","timeoutSeconds":6000,
+                         "argv":["python3","-B",android],"outputs":["cover-install.json","signed-report-readbacks.json",
+                                                                   "field211-cancel.json","field211-share.json"],
+                         "owners":["ReportExportServiceCP4.drain","CompleteReportFileR927.openExportMenu"]}},
+            "runnerSourceSha256":{p:digest((repo/p).read_bytes()) for p in runner_files},
+            "originalInventories":contract_inventory(plan)}
+
+
+def seal(value):
+    return digest(json.dumps(value,sort_keys=True,ensure_ascii=False,separators=(",",":")).encode())

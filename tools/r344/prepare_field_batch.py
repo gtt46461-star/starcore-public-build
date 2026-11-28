@@ -14,7 +14,7 @@ from verify_plan_binding import git, read, require, safe
 import build_identity as field
 
 
-def apply(repo, plan, journal, batch, installed, published, day, resume):
+def apply(repo, plan, journal, batch, installed, published, day, resume, rebuild_of=None):
     repo = repo.resolve()
     journal = journal.absolute()
     require(installed >= 577311211 and published >= 577311211, "FIELD211_OBSERVED_VERSION_FLOOR")
@@ -29,13 +29,17 @@ def apply(repo, plan, journal, batch, installed, published, day, resume):
     require(original.read_bytes() == git(repo,"show",field.BASE + ":release/field173_plan_binding.json"),
             "FIELD211_HISTORICAL_BINDING_CHANGED")
     binding = safe(repo, field.BINDING)
+    if rebuild_of is not None:
+        require(re.fullmatch(r"[a-f0-9]{40}",rebuild_of) and git(repo,"rev-parse","HEAD").decode().strip()==rebuild_of
+                and json.loads(git(repo,"show",rebuild_of+":"+field.BINDING))==pin,
+                "FIELD211_REBUILD_SOURCE_OR_BATCH")
     with advance.repo_version_lock(repo):
         if not resume:
             previous = read(binding) if binding.exists() else None
             if previous:
                 prior_batch = previous["repairBatch"]
                 require(previous == field.mapping(prior_batch) and
-                        field.BATCHES.index(batch) == field.BATCHES.index(prior_batch) + 1,
+                        (prior_batch==batch if rebuild_of else field.BATCHES.index(batch)==field.BATCHES.index(prior_batch)+1),
                         "FIELD211_BATCH_SEQUENCE")
             else:
                 require(batch == "B00", "FIELD211_FIRST_BATCH_REQUIRED")
@@ -63,13 +67,16 @@ def apply(repo, plan, journal, batch, installed, published, day, resume):
                          advance.regular(journal, "before/" + name).read_bytes() for name in advance.FILES)
         record = journal / "FIELD211_PLAN.json"
         prior = field.mapping(field.BATCHES[field.BATCHES.index(batch)-1]) if batch != "B00" else None
+        if rebuild_of:
+            prior=pin
+        journal_pin={**pin,"rebuildOf":rebuild_of} if rebuild_of else pin
         observed = read(binding) if binding.exists() else None
         if record.exists():
-            require(read(advance.regular(journal, record.name)) == pin, "FIELD211_JOURNAL_PLAN_MISMATCH")
+            require(read(advance.regular(journal, record.name)) == journal_pin, "FIELD211_JOURNAL_PLAN_MISMATCH")
         else:
             require(all_before and observed == prior and not (journal / "APPLIED.json").exists(),
                     "FIELD211_INCOMPLETE_PREPARE_CONFLICT")
-            advance.atomic(record, (json.dumps(pin, indent=2) + "\n").encode())
+            advance.atomic(record, (json.dumps(journal_pin, indent=2) + "\n").encode())
         require(observed == prior or observed == pin, "FIELD211_EXISTING_BINDING_CONFLICT")
         result = advance.apply_locked(repo, journal)
         if observed != pin:
@@ -85,11 +92,12 @@ def main():
     parser.add_argument("--batch", choices=field.BATCHES, required=True)
     parser.add_argument("--installed-version", type=int, required=True)
     parser.add_argument("--highest-known-version-code", type=int, required=True)
+    parser.add_argument("--rebuild-of",help="Exact source HEAD of a same-batch candidate requiring a new version")
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
     day = datetime.datetime.now(ZoneInfo("Asia/Shanghai")).date().isoformat()
     print(json.dumps(apply(args.repo, args.plan, args.journal, args.batch, args.installed_version,
-                           args.highest_known_version_code, day, args.resume), indent=2))
+                           args.highest_known_version_code, day, args.resume, args.rebuild_of), indent=2))
 
 
 if __name__ == "__main__":

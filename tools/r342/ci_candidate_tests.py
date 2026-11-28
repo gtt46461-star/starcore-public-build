@@ -47,6 +47,14 @@ def cover_install(serial, baseline, apk, release, originals, signed_reports=None
     if signed_reports:
         signed_reports('baseline', 'COMPACT_DIAGNOSTIC', baseline_source)
         adb(serial, 'shell', 'am', 'force-stop', PACKAGE)
+    original_db=None
+    if (ROOT/'release/field211_plan_binding.json').exists():
+        import tempfile
+        sys.path.insert(0,str(ROOT/'tools/r344'))
+        import upgrade_readback
+        # Keep both stopped database images outside the public engineering artifact.
+        scratch=Path(tempfile.mkdtemp(prefix="private-cover-db-",dir=os.environ['RUNNER_TEMP']))
+        original_db=upgrade_readback.capture(adb,serial,scratch/"before",PACKAGE,release["databaseName"])
     require('Success' in adb(serial, 'install', '-r', apk), 'COVER_UPGRADE_INSTALL_FAILED')
     after = installed(serial, originals / 'candidate-installed.txt')
     require(after == {'uid': before['uid'], 'versionCode': release['versionCode'], 'apkSha256': sha(apk)},
@@ -60,6 +68,15 @@ def cover_install(serial, baseline, apk, release, originals, signed_reports=None
         for name, profile in [('candidate-1','COMPACT_DIAGNOSTIC'),('candidate-2','FULL_RAW'),
                               ('candidate-3','COMPACT_DIAGNOSTIC')]:
             signed_reports(name, profile, os.environ['SOURCE'])
+    if original_db is not None:
+        try:
+            after_db=upgrade_readback.capture(adb,serial,scratch/"after",PACKAGE,release["databaseName"])
+            preservation=upgrade_readback.verify(original_db,after_db)
+            preservation.update(sourceBefore=baseline_source, sourceAfter=os.environ["SOURCE"],
+                                beforeApk=baseline_sha, afterApk=sha(apk))
+            write_json(originals/"field211-upgrade-rows.json",preservation)
+        finally:
+            shutil.rmtree(scratch)
     require('Success' in adb(serial, 'uninstall', PACKAGE), 'DISPOSABLE_BASELINE_UNINSTALL_FAILED')
 
 
