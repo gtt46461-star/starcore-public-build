@@ -87,6 +87,13 @@ def signed_report_campaign(serial, originals, apk_sha, baseline_apk_sha=BASELINE
     certificate = Path(__file__).with_name('report-originals-recipient.crt.txt')
 
     def capture(name, profile, source):
+        active211 = (ROOT/'release/field211_plan_binding.json').is_file()
+        if active211 and name == 'candidate-1':
+            sys.path.insert(0,str(ROOT/'tools/r344'))
+            import report_interactions
+            reader = subprocess.check_output(['bash', str(ROOT/'tools/r344/share-reader/build.sh')],text=True).splitlines()[-1]
+            require('Success' in adb(serial, 'install', reader), 'FIELD211_SHARE_TEST_RECEIVER_INSTALL')
+            write_json(originals/'field211-cancel.json', report_interactions.cancel_fresh(driver))
         print('Signed report campaign',name,profile,flush=True)
         adb(serial, 'shell', 'pm', 'grant', PACKAGE, 'android.permission.POST_NOTIFICATIONS')
         driver.commit = source
@@ -125,6 +132,12 @@ def signed_report_campaign(serial, originals, apk_sha, baseline_apk_sha=BASELINE
                         break
                     require(time.monotonic() < deadline, 'FIELD211_PROVIDER_READBACK_MISSING')
                     time.sleep(1)
+            if active211 and name == 'candidate-1':
+                import report_interactions
+                shared = report_interactions.receive(driver)
+                require(shared['sha256'] == record['sha256'] and shared['bytes'] == record['bytes']
+                        and record['jobId'] in shared['uri'], 'FIELD211_SHARED_URI_CHANGED')
+                write_json(originals/'field211-share.json',shared)
             record['installedApkSha256'] = expected_apk
             encrypted = originals / f'signed-report-{name}.zip.cms'
             subprocess.run(['openssl','cms','-encrypt','-binary','-aes-256-gcm','-outform','DER',

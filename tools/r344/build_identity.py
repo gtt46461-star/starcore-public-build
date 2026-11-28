@@ -122,6 +122,12 @@ def signed_originals(current, batch, get_bytes, apk_sha, run):
                 "FIELD211_REPORT_ORIGINAL_SCOPE")
         require(hashlib.sha256(get_bytes(row["encryptedOriginal"])).hexdigest() == row["encryptedSha256"],
                 "FIELD211_REPORT_CIPHERTEXT_CHANGED")
+    cancel = json.loads(get_bytes("field211-cancel.json"))
+    share = json.loads(get_bytes("field211-share.json"))
+    require(cancel.get("terminal") == "CANCELLED" and cancel.get("published") is False and
+            cancel["jobId"] not in {r["jobId"] for r in records}, "FIELD211_CANCEL_TERMINAL")
+    require(share["sha256"] == records[1]["sha256"] and share["bytes"] == records[1]["bytes"]
+            and records[1]["jobId"] in share["uri"], "FIELD211_SHARED_URI")
     for case, refs in receipt["cases"].items():
         expected = ({"field211-original-installation.json","cover-install.json","signed-report-readbacks.json"}
                     if case == "R344-001" else {"field211-original-installation.json","baseline-check.json"})

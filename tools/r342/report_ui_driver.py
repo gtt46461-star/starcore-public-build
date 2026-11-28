@@ -68,7 +68,7 @@ def tap(tree,text):
 
 
 def report_entry(action=CREATE):
-    valid_actions={CREATE,'另存完整原始备份（体积大）','取回上次报告或继续生成'}
+    valid_actions={CREATE,'取消未完成的完整报告','取回已生成的 ZIP','另存完整原始备份（体积大）','取回上次报告或继续生成'}
     assert action in valid_actions
     adb('shell','am','start','-W','--activity-clear-top','-n',ACTIVITY,timeout=100)
     for attempt in range(45):
