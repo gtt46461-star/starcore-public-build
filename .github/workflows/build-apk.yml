@@ -412,7 +412,7 @@ jobs:
           if-no-files-found: warn
 
   r342-candidate-build:
-    if: ${{ github.repository == 'gtt46461-star/starcore-public-build' && github.ref == 'refs/heads/construction/r27-20261028' && !contains(github.event.head_commit.message, '[B01 report navigation]') && (github.event_name == 'push' || inputs.r342_batch != '') }}
+    if: ${{ github.repository == 'gtt46461-star/starcore-public-build' && github.ref == 'refs/heads/construction/r27-20261028' && !contains(github.event.head_commit.message, '[B01 report navigation]') && !contains(github.event.head_commit.message, '[B01 resume signed candidate]') && (github.event_name == 'push' || inputs.r342_batch != '') }}
     runs-on: ubuntu-latest
     timeout-minutes: 100
     permissions:
@@ -713,21 +713,74 @@ jobs:
           compression-level: 0
           if-no-files-found: ignore
 
-  r342-publish:
-    needs: r342-candidate-build
-    if: ${{ needs.r342-candidate-build.result == 'success' }}
+  b01-recover-request:
+    if: ${{ github.repository == 'gtt46461-star/starcore-public-build' && github.ref == 'refs/heads/construction/r27-20261028' && github.event_name == 'push' && contains(github.event.head_commit.message, '[B01 resume signed candidate]') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      source: ${{ steps.pin.outputs.source }}
+      stage: ${{ steps.pin.outputs.stage }}
+      ledger: ${{ steps.pin.outputs.ledger }}
+      build: ${{ steps.pin.outputs.build }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout: .github/r342-release-request.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - id: pin
+        name: Authorize the same original candidate after a real stale dispatch refusal
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          req=.github/r342-release-request.json
+          build=$(jq -er .recoveryBuild "$req"); ledger=$(jq -er .ledgerCommit "$req"); source=$(jq -er .source "$req")
+          [[ "$build" =~ ^[0-9]+$ && "$ledger" =~ ^[0-9a-f]{40}$ && "$source" =~ ^[0-9a-f]{40}$ ]]
+          jq -e '.batch=="B02" and .repairBatch=="B01"' "$req"
+          state=construction/execution/R344_REV4
+          url="https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags "$url" "$ledger"
+          git show "$ledger:$state/B01/runs/$build/hosted-recovery-request.json" > "$RUNNER_TEMP/recovery.json"
+          old=$(jq -er .originalLedgerCommit "$RUNNER_TEMP/recovery.json")
+          dispatch=$(jq -er .buildDispatchCommit "$RUNNER_TEMP/recovery.json")
+          [[ "$old" =~ ^[0-9a-f]{40}$ && "$dispatch" =~ ^[0-9a-f]{40}$ ]]
+          git fetch --no-tags "$url" "$old" "$dispatch"
+          git merge-base --is-ancestor "$old" "$ledger"
+          jq -e --arg source "$source" --arg build "$build" '.sourceCommit==$source and .originalBuildRun==$build' "$RUNNER_TEMP/recovery.json"
+          for f in EXECUTION_LEDGER.json B01/authorized-source.json; do
+            [[ "$(git rev-parse "$old:$state/$f")" == "$(git rev-parse "$ledger:$state/$f")" ]]
+          done
+          git show "$ledger:$state/EXECUTION_LEDGER.json" | sha256sum | cut -d' ' -f1 | grep -Fx "$(jq -r .originalLedgerSha256 "$RUNNER_TEMP/recovery.json")"
+          git show "$ledger:$state/B01/probes/hosted_recovery.py" | sha256sum | cut -d' ' -f1 | grep -Fx "$(jq -r .probeSha256 "$RUNNER_TEMP/recovery.json")"
+          git show "$dispatch:.github/r342-release-request.json" | jq -e --arg old "$old" --arg s "$source" '.ledgerCommit==$old and .source==$s and .repairBatch=="B01"'
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$build" > "$RUNNER_TEMP/original-build.json"
+          jq -e --arg sha "$dispatch" '.head_sha==$sha and .head_branch=="construction/r27-20261028" and .path==".github/workflows/build-apk.yml" and .event=="push" and .status=="completed"' "$RUNNER_TEMP/original-build.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$build/jobs?per_page=100" > "$RUNNER_TEMP/original-jobs.json"
+          jq -e 'any(.jobs[]; .name=="r342-candidate-build" and .conclusion=="success") and any(.jobs[]; .name=="r342-publish" and .conclusion=="failure")' "$RUNNER_TEMP/original-jobs.json"
+          printf 'source=%s\nstage=B02\nledger=%s\nbuild=%s\n' "$source" "$ledger" "$build" >> "$GITHUB_OUTPUT"
+
+  r342-publish:
+    needs: [r342-candidate-build, b01-recover-request]
+    if: ${{ always() && !cancelled() && (needs.r342-candidate-build.result == 'success' || needs.b01-recover-request.result == 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
     permissions:
       actions: read
       contents: write
     env:
-      SOURCE: ${{ needs.r342-candidate-build.outputs.source }}
-      STAGE: ${{ needs.r342-candidate-build.outputs.stage }}
+      R344_ORIGINAL_BUILD_RUN: ${{ needs.b01-recover-request.outputs.build || github.run_id }}
+      R344_LIVE_RECOVERY: ${{ needs.b01-recover-request.result == 'success' }}
+      SOURCE: ${{ (needs.r342-candidate-build.outputs.source || needs.b01-recover-request.outputs.source) }}
+      STAGE: ${{ (needs.r342-candidate-build.outputs.stage || needs.b01-recover-request.outputs.stage) }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ needs.r342-candidate-build.outputs.source }}
+          ref: ${{ (needs.r342-candidate-build.outputs.source || needs.b01-recover-request.outputs.source) }}
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-java@v4
@@ -739,17 +792,20 @@ jobs:
           python-version: '3.12'
       - uses: actions/download-artifact@v4
         with:
-          name: r342-candidate-${{ needs.r342-candidate-build.outputs.stage }}-${{ needs.r342-candidate-build.outputs.source }}
+          name: r342-candidate-${{ (needs.r342-candidate-build.outputs.stage || needs.b01-recover-request.outputs.stage) }}-${{ (needs.r342-candidate-build.outputs.source || needs.b01-recover-request.outputs.source) }}
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ needs.b01-recover-request.outputs.build || github.run_id }}
           path: ${{ runner.temp }}/candidate
       - uses: actions/checkout@v4
-        if: ${{ needs.r342-candidate-build.outputs.ledger != '' }}
+        if: ${{ (needs.r342-candidate-build.outputs.ledger || needs.b01-recover-request.outputs.ledger) != '' }}
         with:
           ref: verification/r344-rev4-state
           fetch-depth: 2
           path: .rev4-state-external
           sparse-checkout: construction/execution/R344_REV4
       - name: Move the ledger outside the candidate checkout
-        if: ${{ needs.r342-candidate-build.outputs.ledger != '' }}
+        if: ${{ (needs.r342-candidate-build.outputs.ledger || needs.b01-recover-request.outputs.ledger) != '' }}
         run: mv .rev4-state-external "$RUNNER_TEMP/rev4-state"
       - name: Validate same-run package and publish original bytes
         env:
@@ -774,7 +830,7 @@ jobs:
             python3 -B "$STARCORE_FIELD211_PLAN_ROOT/tools/prepare_evidence.py" --repo-root "$RUNNER_TEMP/field211-publish"
           fi
           if [[ -f release/field211_execution_policy.json ]]; then
-            expected='${{ needs.r342-candidate-build.outputs.ledger }}'
+            expected='${{ (needs.r342-candidate-build.outputs.ledger || needs.b01-recover-request.outputs.ledger) }}'
             [[ "$expected" =~ ^[0-9a-f]{40}$ ]]
             state_ref=verification/r344-rev4-state
             state_repo="$RUNNER_TEMP/rev4-state"
@@ -786,7 +842,7 @@ jobs:
             mkdir -p "$RUNNER_TEMP/rev4"
             git archive "$policy" "$relative" | tar -x -C "$RUNNER_TEMP/rev4"
             export R344_PLAN="$RUNNER_TEMP/rev4/$relative" R344_LEDGER="$state_repo/$d/EXECUTION_LEDGER.json"
-            checkpoint="$d/B01/runs/$GITHUB_RUN_ID"
+            checkpoint="$d/B01/runs/$R344_ORIGINAL_BUILD_RUN"
             if [[ "$recorded" != "$expected" ]]; then
               [[ "$(git -C "$state_repo" rev-parse HEAD^)" == "$expected" ]]
               [[ "$(cat "$state_repo/$checkpoint/checked-source")" == "$SOURCE" ]]
@@ -817,19 +873,36 @@ jobs:
               cp "$RUNNER_TEMP/guard-check.json" "$state_repo/$checkpoint/check.json"
               echo "$SOURCE" > "$state_repo/$checkpoint/checked-source"
             fi
-            persist "CHECK B01 $SOURCE in run $GITHUB_RUN_ID"
+            persist "CHECK B01 $SOURCE in build $R344_ORIGINAL_BUILD_RUN, publication $GITHUB_RUN_ID"
+            if [[ "$R344_LIVE_RECOVERY" == true ]]; then
+              hosted="$state_repo/$d/B01/probes/hosted_recovery.py"
+              python3 -B "$hosted" negative "$candidate"
+              gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq '{id,head_sha,head_branch,created_at,run_started_at}' > "$state_repo/$checkpoint/hosted/recovery-dispatch.json"
+              gh api "repos/$GITHUB_REPOSITORY/actions/runs/$R344_ORIGINAL_BUILD_RUN/jobs?per_page=100" --jq '[.jobs[]|select(.name=="r342-candidate-build" or .name=="r342-publish")|{id,name,conclusion,started_at,completed_at}]' > "$state_repo/$checkpoint/hosted/original-dispatch-jobs.json"
+            fi
           fi
           (cd "$candidate" && sha256sum -c SHA256SUMS.txt)
-          python3 -B tools/r342/release_delivery.py --candidate "$candidate" --sdk-tools "$ANDROID_HOME/build-tools/36.0.0" --source "$SOURCE" --stage "$STAGE" --index "$RUNNER_TEMP/r342-index.json"
+          GITHUB_RUN_ID="${R344_ORIGINAL_BUILD_RUN:-$GITHUB_RUN_ID}" python3 -B tools/r342/release_delivery.py --candidate "$candidate" --sdk-tools "$ANDROID_HOME/build-tools/36.0.0" --source "$SOURCE" --stage "$STAGE" --index "$RUNNER_TEMP/r342-index.json"
           tag="r34.2-${STAGE}-${SOURCE:0:12}"
           version=$(jq -er .versionCode "$RUNNER_TEMP/r342-index.json")
           if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$SOURCE" --title "STARCORE R34.2 $STAGE · $version" --notes "Source $SOURCE and build $GITHUB_RUN_ID. See the attached engineering originals for the observed scope." --latest=false --draft
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$SOURCE" --title "STARCORE R34.2 $STAGE · $version" --notes "Source $SOURCE and build ${R344_ORIGINAL_BUILD_RUN:-$GITHUB_RUN_ID}. See the attached engineering originals for the observed scope." --latest=false --draft
           fi
           release=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,targetCommitish)
           [[ $(jq -r '.targetCommitish' <<< "$release") == "$SOURCE" ]]
           if [[ $(jq -r '.isDraft' <<< "$release") == true ]]; then
             mapfile -t assets < <(jq -er '.artifacts[].filename' "$RUNNER_TEMP/r342-index.json")
+            if [[ "${R344_LIVE_RECOVERY:-false}" == true ]]; then
+              hosted_out="$state_repo/$checkpoint/hosted"
+              if [[ "$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets|length')" == 0 ]]; then
+                first="${assets[0]}"; rc=0
+                bash -ce 'gh release upload "$1" "$2" --repo "$3"; exit 75' uploader "$tag" "$candidate/$first" "$GITHUB_REPOSITORY" || rc=$?
+                [[ "$rc" == 75 ]]
+                gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets,isDraft,targetCommitish > "$hosted_out/after-first-upload.json"
+                jq -e --arg f "$first" --arg s "$SOURCE" '.isDraft and .targetCommitish==$s and [.assets[].name]==[$f]' "$hosted_out/after-first-upload.json"
+                echo "$rc" > "$hosted_out/interrupted-uploader-exit-code"
+              fi
+            fi
             published_assets=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets)
             for file in "${assets[@]}"; do
               if jq -e --arg file "$file" '.assets[]|select(.name==$file)' <<< "$published_assets" >/dev/null; then
@@ -844,18 +917,29 @@ jobs:
             printf '%s\n' "${assets[@]}" | sort | diff - "$RUNNER_TEMP/actual-assets"
             gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest=false
           fi
-          python3 -B tools/r342/release_delivery.py --candidate "$candidate" --sdk-tools "$ANDROID_HOME/build-tools/36.0.0" --source "$SOURCE" --stage "$STAGE" --index "$RUNNER_TEMP/r342-index.json" --received "$RUNNER_TEMP/received"
+          if [[ "${R344_LIVE_RECOVERY:-false}" == true ]]; then
+            rc=0
+            python3 -B "$hosted" disconnect "$RUNNER_TEMP/r342-index.json" || rc=$?
+            [[ "$rc" == 75 ]]
+          fi
+          GITHUB_RUN_ID="${R344_ORIGINAL_BUILD_RUN:-$GITHUB_RUN_ID}" python3 -B tools/r342/release_delivery.py --candidate "$candidate" --sdk-tools "$ANDROID_HOME/build-tools/36.0.0" --source "$SOURCE" --stage "$STAGE" --index "$RUNNER_TEMP/r342-index.json" --received "$RUNNER_TEMP/received"
           cat "$RUNNER_TEMP/received/DELIVERY_R342.json"
           if [[ -f release/field211_execution_policy.json ]]; then
             python3 -B "$R344_PLAN/tools/batch_guard.py" accept "${guard[@]}" > "$state_repo/$checkpoint/accept.json"
-            persist "ACCEPT B01 $SOURCE after release download in run $GITHUB_RUN_ID"
+            if [[ "$R344_LIVE_RECOVERY" == true ]]; then
+              cp "$RUNNER_TEMP/received/DELIVERY_R342.json" "$state_repo/$checkpoint/hosted/"
+              python3 -B "$hosted" race "$recorded" "refs/heads/$state_ref"
+            else
+              persist "ACCEPT B01 $SOURCE after release download in run $GITHUB_RUN_ID"
+            fi
             python3 -B "$R344_PLAN/tools/batch_guard.py" status --plan "$R344_PLAN" --ledger "$R344_LEDGER" | jq -e '.states.B01=="SIGNED_ENGINEERING_ACCEPTED"'
           fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: r342-received-${{ needs.r342-candidate-build.outputs.stage }}-${{ needs.r342-candidate-build.outputs.source }}
+          name: r342-received-${{ (needs.r342-candidate-build.outputs.stage || needs.b01-recover-request.outputs.stage) }}-${{ (needs.r342-candidate-build.outputs.source || needs.b01-recover-request.outputs.source) }}
           path: |
             ${{ runner.temp }}/r342-index.json
             ${{ runner.temp }}/received/DELIVERY_R342.json
+            ${{ runner.temp }}/rev4-state/construction/execution/R344_REV4/B01/runs/*/hosted/
           if-no-files-found: warn
