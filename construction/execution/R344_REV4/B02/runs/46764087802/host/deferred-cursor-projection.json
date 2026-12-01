@@ -1,0 +1,16 @@
+{
+  "scope": "Host SQLite predicate projection on disposable records. Android execution and real producer/consumer required separately.",
+  "applicationCommit": "2af4068ddf6a73d18f0a67d0c366f398fa604bfb",
+  "sqlite": "3.53.1",
+  "compiledPredicateSha256": "b7bccf40edd0db83daa0cbcfaeaa4f174a96d65493a8fecc3df802b0dc0b4d9b",
+  "ownerDdlSha256": "81ded0e5a1fdcdce08b56a0f5a7fa081400eff8bf11b842fffab52da3a37d983",
+  "readbacks": {
+    "absentOwner": "no such table: research_slow_state_r932",
+    "lagging": 0,
+    "advanced": 1,
+    "activeOutbox": 0,
+    "completedOutbox": 1,
+    "incompleteProducer": 0,
+    "reopen": 0
+  }
+}
