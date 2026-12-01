@@ -1,96 +1,140 @@
-name: R34.4 native CAL and rolling settlement originals
+name: R34.4 original-signed 221 recovery and receipt readback
 on:
   push:
     branches: ['verification/r344-report-recovery-20261201']
 permissions:
+  actions: read
   contents: read
 jobs:
-  collect-native-training-readback:
+  prior-signed-originals:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 12
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: r342-run-46578461523-originals
+          run-id: 46578461523
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: original
+      - name: Reopen the original 221 readback and all five compact receipts
+        run: |
+          python3 - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          root = Path("original")
+          source = "574914c452988325054865a96830c68f93858c4b"
+          def locate(name):
+              path, = root.rglob(name)
+              return path
+          def record(name):
+              return json.loads(locate(name).read_bytes())
+          host = record("CI_BUILD_RECEIPT.json")
+          assert host["sourceCommit"] == source and str(host["ciRun"]) == "46578461523"
+          apk = host["apkSha256"]
+          proofs = record("signed-report-readbacks.json")
+          assert proofs["sourceCommit"] == source and proofs["apkSha256"] == apk
+          assert len(proofs["reports"]) == 7 and len({r["jobId"] for r in proofs["reports"]}) == 7
+          names = ["baseline", *("candidate-" + str(i) for i in range(1, 7))]
+          for name, row in zip(names, proofs["reports"]):
+              with locate("signed-report-" + name + ".zip.cms").open("rb") as body:
+                  assert hashlib.file_digest(body, "sha256").hexdigest() == row["encryptedSha256"]
+              assert (row["checks"], row["metrics"], row["chapters"]) == (96, 44, 12)
+              assert row["providerReadbackSha256"] == row["sha256"]
+              assert row["profile"] == ("FULL_RAW" if name == "candidate-2" else "COMPACT_DIAGNOSTIC")
+          prior = record("field211-predecessor-upgrade.json")
+          cover = record("field211-upgrade-rows.json")
+          assert prior["afterApk"] == cover["afterApk"] == apk
+          for proof in (prior,cover):
+              assert proof["sourceAfter"] == source
+              assert proof["tables"]["r341_observation_database"]["originalRows"] == 1
+              assert all(row.get("missingRows",row.get("missingOrRegressed")) == 0 for row in proof["tables"].values())
+          cancel = record("field211-cancel.json")
+          assert cancel["terminal"] == "CANCELLED" and cancel["published"] is False
+          share = record("field211-share.json")
+          assert share["apkSha256"] == apk and share["sha256"] == share["archive"]["sha256"]
+          assert share["archive"]["status"] == "VERIFIED_ANDROID_SHARED_ZIP"
+          with locate("signed-report-candidate-share.zip.cms").open("rb") as body:
+              assert hashlib.file_digest(body, "sha256").hexdigest() == share["encryptedSha256"]
+          proof = {"sourceCommit":source,"originalRun":host["ciRun"],"apkSha256":apk,
+                   "scope":"ORIGINAL_SIGNED_DISPOSABLE_API34_RECEIPTS_ONLY",
+                   "reports":[{k:r[k] for k in ("jobId","profile","sha256","bytes","snapshotSha256","uiReadyMs",
+                                                "uiAndSafReadbackMs","checks","metrics","chapters")} for r in proofs["reports"]],
+                   "upgradeFrom211":cover,"upgradeFrom220":prior,"cancel":cancel,
+                   "share":{k:share[k] for k in ("sha256","bytes","uri","uid","action")}}
+          Path("signed-221-receipts.json").write_text(json.dumps(proof, indent=2) + "\n")
+          print("R344_SAME_SIGNED_221_RECEIPTS",json.dumps(proof,sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r344-original-221-readback
+          path: signed-221-receipts.json
+          if-no-files-found: error
+  resume-same-signed-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - source: 83c91d90dc30fec2b8c0864fe4ca321386cf63c8
-            label: first-raw-cal
-            test: com.ethk3.novaonepro.r952.R343TrainingNativeTest#freshlyFrozenFamilyStartsRawCalibrationWithoutAFormalWindow
-            expected: evaluationFreeze,developmentReceipt,rawStudy,rawPredraw,rawTarget,frozenArtifact,numericUpdates
-          - source: 179edecd9f8cda5ebbcb1dd534ab493fb4bfdf4d
-            label: rolling-after-settlement
-            test: com.ethk3.novaonepro.r952.R343TrainingNativeTest#learnedFamilyRollsAfterAnOwnedPredictAndSettleCycle
-            expected: rollingVersion,rollingProtocol,rollingInput,rollingModel,rollingReceipt,rollingOptimizerSteps,settledEvent
+        scenario: [budget, interrupted-zip, low-space]
     env:
-      ENGINEERING_SOURCE: ${{ matrix.source }}
-      CASES: ${{ matrix.test }}
-      EXPECTED_READBACK: ${{ matrix.expected }}
+      SOURCE: 574914c452988325054865a96830c68f93858c4b
+      BUILD_RUN: 46578461523
+      VERSION_CODE: 577311221
+      HARNESS_SOURCE: b5310fde7e5c1e4e32f2c1633bd9aac09648c5aa
+      SCENARIO: ${{ matrix.scenario }}
     steps:
       - uses: actions/checkout@v4
         with:
-          path: app-source
-          ref: ${{ matrix.source }}
+          path: recovery-harness
+          ref: b5310fde7e5c1e4e32f2c1633bd9aac09648c5aa
           fetch-depth: 1
-      - uses: actions/setup-java@v4
+      - uses: actions/download-artifact@v4
         with:
-          distribution: temurin
-          java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
-      - name: Restore sealed build inputs
+          name: r343-signed-build-original-B02-574914c452988325054865a96830c68f93858c4b
+          run-id: 46578461523
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: original-signed
+      - name: Verify the harness and prepare an isolated emulator
         run: |
           set -euo pipefail
-          test "$(git -C app-source rev-parse HEAD)" = "$ENGINEERING_SOURCE"
-          git -C app-source fetch --no-tags --unshallow --filter=blob:none origin "$ENGINEERING_SOURCE"
-          bash app-source/tools/r342/ci_plan_inputs.sh
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1'
+          test "$(git -C recovery-harness rev-parse HEAD)" = "$HARNESS_SOURCE"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0'
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Capture native instrumentation statuses
-        run: |
-          cat > "$RUNNER_TEMP/read-native.py" <<'PY'
-          import base64, json, os, re, subprocess
-          from pathlib import Path
-
-          output = Path(os.environ["RUNNER_TEMP"])
-          source = os.environ["ENGINEERING_SOURCE"]
-          arguments = base64.urlsafe_b64encode(json.dumps({"sourceCommit":source}).encode()).decode()
-          for destination in ("app/build/outputs/apk/debug","app/build/outputs/apk/androidTest/debug"):
-              apk, = Path(destination).glob("*.apk")
-              subprocess.run(["adb","install","-r","-t",str(apk)],check=True,timeout=90)
-          command = ["adb","shell","am","instrument","-w","-r",
-                     "-e","class",os.environ["CASES"],
-                     "-e","r30Sandbox","R344_57731121157731121157731121120602",
-                     "-e","field173Context",arguments,
-                     "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"]
-          result = subprocess.run(command,capture_output=True,text=True,timeout=600)
-          (output/"native-original.log").write_text(result.stdout+result.stderr)
-          result.check_returncode()
-          print(result.stdout[-18000:], flush=True)
-          assert re.search(r"OK \(1 test\)",result.stdout)
-          records = [json.loads(raw) for raw in re.findall(r"INSTRUMENTATION_STATUS: field173Readback=(\{[^\n]+\})",result.stdout)]
-          record, = records
-          assert record["sourceCommit"] == source
-          assert record["dataScope"]["role"] == "ENGINEERING_SYNTHETIC"
-          assert set(os.environ["EXPECTED_READBACK"].split(",")) <= set(record["readback"])
-          numerical = "rollingOptimizerSteps" if "rollingOptimizerSteps" in record["readback"] else "numericUpdates"
-          assert record["readback"][numerical] > 0
-          print("R344_NATIVE_NUMERICAL_ORIGINAL",json.dumps(record,sort_keys=True))
-          (output/"native-readback.json").write_text(json.dumps(record,indent=2)+"\n")
-          PY
+          cat > "$RUNNER_TEMP/verify-same-apk.sh" <<'BASH'
+          set -euo pipefail
+          mapfile -t apks < <(find original-signed -type f -name '*.apk')
+          mapfile -t receipts < <(find original-signed -type f -name 'CI_BUILD_RECEIPT.json')
+          test "${#apks[@]}" -eq 1 && test "${#receipts[@]}" -eq 1
+          python3 -B recovery-harness/tools/r344/verify_signed_report_recovery.py \
+            --apk "${apks[0]}" --build-receipt "${receipts[0]}" \
+            --output "$RUNNER_TEMP/signed-apk-recovery" --scenario "$SCENARIO"
+          BASH
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
           arch: x86_64
+          target: default
+          disk-size: 8G
           ram-size: 4096M
           disable-animations: true
-          script: >-
-            cd app-source && ./gradlew --no-daemon --max-workers=4 :app:assembleDebug :app:assembleDebugAndroidTest
-            -Pr30Instrumentation=true && python3 "$RUNNER_TEMP/read-native.py"
+          script: bash "$RUNNER_TEMP/verify-same-apk.sh"
+      - name: Preserve old and new report evidence
+        if: always()
+        run: |
+          set -euo pipefail
+          if test -d "$RUNNER_TEMP/test-documents"; then
+            (cd "$RUNNER_TEMP/test-documents" && find . -maxdepth 1 -type f \( -name '*-progress.json' -o -name '*-last.xml' -o -name '*-menu.xml' \) -print0 | tar --null -T - -czf "$RUNNER_TEMP/signed-apk-ui-progress.tar.gz")
+            openssl cms -encrypt -binary -aes-256-gcm -outform DER \
+              -in "$RUNNER_TEMP/signed-apk-ui-progress.tar.gz" -out "$RUNNER_TEMP/signed-apk-ui-progress.cms" \
+              recovery-harness/tools/r342/report-originals-recipient.crt.txt
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: r344-native-original-${{ matrix.label }}
+          name: r344-signed-221-${{ matrix.scenario }}
           path: |
-            ${{ runner.temp }}/native-original.log
-            ${{ runner.temp }}/native-readback.json
+            ${{ runner.temp }}/signed-apk-recovery/
+            ${{ runner.temp }}/signed-apk-ui-progress.cms
           if-no-files-found: warn
