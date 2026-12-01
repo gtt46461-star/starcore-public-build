@@ -1,4 +1,4 @@
-name: R34.4 verify signed 221 recovery originals from all three Android runs
+name: R34.4 five READY cleanup recoveries on the same signed APK
 on:
   push:
     branches: ['verification/r344-report-recovery-20261201']
@@ -6,97 +6,111 @@ permissions:
   actions: read
   contents: read
 jobs:
-  verify-signed-android-originals:
+  resume-same-signed-apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [five-ready-cleanup]
+    env:
+      SOURCE: 574914c452988325054865a96830c68f93858c4b
+      BUILD_RUN: 46578461523
+      VERSION_CODE: 577311221
+      HARNESS_SOURCE: 171987819876297525e1251a3d19176e442319f3
+      SCENARIO: ${{ matrix.scenario }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          path: recovery-harness
+          ref: 171987819876297525e1251a3d19176e442319f3
+          fetch-depth: 1
       - uses: actions/download-artifact@v4
         with:
-          name: r344-signed-221-budget
-          run-id: 46584332402
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          path: proof/budget
-      - uses: actions/download-artifact@v4
-        with:
-          name: r344-signed-221-low-space
-          run-id: 46584332402
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          path: proof/low
-      - uses: actions/download-artifact@v4
-        with:
-          name: r344-signed-221-interrupted-zip
-          run-id: 46582404158
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          path: proof/torn
-      - uses: actions/download-artifact@v4
-        with:
-          name: r342-run-46578461523-originals
+          name: r343-signed-build-original-B02-574914c452988325054865a96830c68f93858c4b
           run-id: 46578461523
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          path: proof/cover
-      - name: Read exact snapshot, URI, cleanup and retained jobs
+          path: original-signed
+      - name: Verify the harness and prepare an isolated emulator
         run: |
-          python3 - <<'PY'
+          set -euo pipefail
+          test "$(git -C recovery-harness rev-parse HEAD)" = "$HARNESS_SOURCE"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0'
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          cat > "$RUNNER_TEMP/verify-same-apk.sh" <<'BASH'
+          set -euo pipefail
+          python3 -B - <<'PY'
+          import os, re, subprocess, sys
           from pathlib import Path
-          import hashlib, json
-          root=Path("proof")
-          source="574914c452988325054865a96830c68f93858c4b"
-          apk="bb0bf7d0196704de560878ac3f30cbdc95a8e38d42c564279cf91866f3cac8cc"
-          def get(scope, filename):
-              file, = (root/scope).rglob(filename)
-              return file
-          def read(scope, filename):
-              return json.loads(get(scope,filename).read_bytes())
-          for scope in ("budget","low","torn"):
-              identity=read(scope,"same-apk.json")
-              assert str(identity["originalRun"])=="46578461523" and identity["sourceCommit"]==source
-              assert (identity["installed"]["versionCode"],identity["installed"]["apkSha256"])==(577311221,apk)
-              assert identity["signer"]=="d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7"
-          b=read("budget","budget-readback.json")
-          t=read("torn","signed-report-resume-readback.json")
-          l=read("low","field211-b01-low-space.json")
-          l0=read("low","field211-b01-low-space-before.json")
-          c=read("low","field211-b01-prior-ready-cleanup.json")
-          for scope,row,filename in (("budget",b,"signed-report-resumed.zip.cms"),("torn",t,"signed-report-resume-raw.zip.cms")):
-              assert row["status"]=="PASS" and row["sourceCommit"]==source and row["apkSha256"]==apk
-              with get(scope,filename).open("rb") as em:
-                  assert hashlib.file_digest(em,"sha256").hexdigest()==row["encryptedOriginalSha256" if scope=="budget" else "encryptedSha256"]
-          b0=b["before"]
-          assert 0<b0["durableCheckPrefix"]["completed"]<96 and b["afterAttempt"]>b0["beforeAttempt"]
-          assert b["saf"]["jobId"]==b0["jobId"] and b["saf"]["snapshotSha256"]==b0["snapshotSha256"]
-          assert b["deliveryIndex"]["jobId"]==b0["jobId"]
-          t0=t["before"]
-          assert t0["partialPublicationAbsent"] and t0["interruptedZipBytes"]>0
-          assert t["attemptAfter"]>t0["attemptAtStop"] and t["reopened"]["jobId"]==t0["jobId"]
-          assert t["reopened"]["snapshotSha256"]==t0["snapshotSha256"] and t["reopened"]["snapshotQuickCheck"]=="ok"
-          assert l["sourceCommit"]==source and l["apkSha256"]==apk
-          assert l0["stage"]=="PAUSED" and l0["reason"]=="REPORT_RESOURCE_WAIT|FREE_SPACE_RESERVE"
-          assert l0["jobId"]==l["resumedJobId"]==l["saf"]["jobId"] and l["saf"]["jobId"]!=l0["originalJob"]
-          assert c["jobId"]==l0["originalJob"] and c["state"]=="CLEANUP_COMPLETE" and c["resourcesClosed"] is True
-          for each in (b["saf"],t["reopened"],l["saf"]):
-              assert (each["checks"],each["metrics"],each["chapters"])==(96,44,12)
-              assert each["sha256"]==each["providerReadbackSha256"]
-              assert each["providerUri"].startswith("content://")
-          raw=read("cover","signed-report-readbacks.json")["reports"][2]
-          assert raw["profile"]=="FULL_RAW" and raw["snapshotQuickCheck"]=="ok" and raw["installedApkSha256"]==apk
-          common={"jobId":raw["jobId"],"bytes":raw["bytes"],"sha256":raw["sha256"],"deliveryIndex":raw["deliveryIndex"]}
-          full={"versionCode":577311221,"sourceCommit":source,"apkSha256":apk,
-                "scope":"VERIFIED_SIGNED_RELEASE_ON_DISPOSABLE_ANDROID_14",
-                "authorization":"ENGINEERING_ONLY_NOT_PUBLISHED",
-                "budget":{"sealedChecks":b0["durableCheckPrefix"]["completed"],"activeCheck":b0["activeCheckAtStop"],
-                          "snapshotSha256":b0["snapshotSha256"],"jobId":b0["jobId"],
-                          "beforeAttempt":b0["beforeAttempt"],"afterAttempt":b["afterAttempt"],"sha256":b["saf"]["sha256"]},
-                "interruptedZip":{"partialBytes":t0["interruptedZipBytes"],"snapshotSha256":t0["snapshotSha256"],
-                                  "jobId":t0["jobId"],"sha256":t["reopened"]["sha256"]},
-                "lowSpace":{"reason":l0["reason"],"spaceKiB":l0["pressureKiB"],"restoredKiB":l["restoredKiB"],
-                            "jobId":l0["jobId"],"priorReadySha256":l["previousReadySha256"],
-                            "priorReclaimedRegularFileBytes":c["reclaimedRegularFileBytes"],"sha256":l["saf"]["sha256"]},
-                "fullRaw":common}
-          Path("signed-recovery-readback.json").write_text(json.dumps(full,indent=2)+"\n")
-          print("R344_221_VERIFIED_RECOVERY_ORIGINALS",json.dumps(full,sort_keys=True))
+
+          app=Path("recovery-harness").resolve()
+          sys.path[:0]=[str(app/"tools/r344"),str(app/"tools/r342")]
+          from ci_candidate_tests import PACKAGE, adb, installed, read, require, sha, signed_report_campaign, write_json
+          from report_interactions import delivery_index, verified_ready_cleanup, verify_published_zip
+          from run_report_check_budget_probe import ORIGINAL_CERTIFICATE, REPORT_ROOT
+          import report_ui_driver as ui
+
+          apk, = Path("original-signed").rglob("*.apk")
+          info, = Path("original-signed").rglob("CI_BUILD_RECEIPT.json")
+          identity=read(info)
+          assert identity["sourceCommit"]==os.environ["SOURCE"] and str(identity["ciRun"])=="46578461523"
+          assert identity["gradleRelease"]=="PASS" and identity["apkSha256"]==sha(apk)
+          bt=Path(os.environ["ANDROID_HOME"])/"build-tools/36.0.0"
+          certificate=subprocess.check_output([str(bt/"apksigner"),"verify","--print-certs",str(apk)],text=True)
+          assert "certificate SHA-256 digest: "+ORIGINAL_CERTIFICATE in certificate
+          out=Path(os.environ["RUNNER_TEMP"])/"signed-apk-recovery"
+          out.mkdir(exist_ok=False)
+          serial=ui.DEVICE
+          run=signed_report_campaign(serial,out,identity["apkSha256"])
+          assert "Success" in adb(serial,"install",apk)
+          install=installed(serial,out/"installed.txt")
+          assert (install["apkSha256"],install["versionCode"])==(identity["apkSha256"],577311221)
+          reports=[]
+          for n in range(1,6):
+              tag=f"candidate-{n}"
+              run(tag,"COMPACT_DIAGNOSTIC",identity["sourceCommit"],fresh_activity=n==1)
+              latest=read(out/"signed-report-readbacks.json")["reports"][-1]
+              cleanup=verified_ready_cleanup(ui,latest["jobId"])
+              reports.append({"job":latest,"cleanup":cleanup})
+              write_json(out/"cleanup-observed.json",reports)
+          assert len({pair["job"]["jobId"] for pair in reports})==5
+          for pair in reports:
+              report=pair["job"]
+              assert report["deliveryIndex"]==delivery_index(ui,report["jobId"])
+              verify_published_zip(report["deliveryIndex"],report)
+              member, = report["deliveryIndex"]["files"]
+              original=adb(serial,"shell","sha256sum",f"{REPORT_ROOT}/jobs/{report['jobId']}/{member['path']}").split()[0]
+              assert original==report["providerReadbackSha256"]==report["sha256"]
+          assert installed(serial,out/"installed-after.txt")==install
+          print("R344_FIVE_SIGNED_READY_CLEANUPS",[(x["job"]["jobId"],x["cleanup"]["reclaimedRegularFileBytes"]) for x in reports])
           PY
-      - uses: actions/upload-artifact@v4
+          BASH
+      - uses: reactivecircus/android-emulator-runner@v2
         with:
-          name: r344-221-budget-torn-zip-low-space-original-readback
-          path: signed-recovery-readback.json
-          if-no-files-found: error
+          api-level: 34
+          arch: x86_64
+          target: default
+          disk-size: 8G
+          ram-size: 4096M
+          disable-animations: true
+          script: bash "$RUNNER_TEMP/verify-same-apk.sh"
+      - name: Preserve old and new report evidence
+        if: always()
+        run: |
+          set -euo pipefail
+          if test -d "$RUNNER_TEMP/test-documents"; then
+            (cd "$RUNNER_TEMP/test-documents" && find . -maxdepth 1 -type f \( -name '*-progress.json' -o -name '*-last.xml' -o -name '*-menu.xml' \) -print0 | tar --null -T - -czf "$RUNNER_TEMP/signed-apk-ui-progress.tar.gz")
+            openssl cms -encrypt -binary -aes-256-gcm -outform DER \
+              -in "$RUNNER_TEMP/signed-apk-ui-progress.tar.gz" -out "$RUNNER_TEMP/signed-apk-ui-progress.cms" \
+              recovery-harness/tools/r342/report-originals-recipient.crt.txt
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r344-signed-221-${{ matrix.scenario }}
+          path: |
+            ${{ runner.temp }}/signed-apk-recovery/
+            ${{ runner.temp }}/signed-apk-ui-progress.cms
+          if-no-files-found: warn
