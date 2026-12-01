@@ -1,4 +1,4 @@
-name: R34.4 SQLite cancellation during metadata and exact resumed snapshot readback
+name: R34.4 CONFIRM numeric projection, retained matrices, and diagnostic SQL cancellation
 on:
   push:
     branches: ['verification/r344-report-recovery-20261201']
@@ -14,10 +14,13 @@ jobs:
         include:
           - name: diagnostic-sql-cancellation
             source: 158592fde4de77e5680672c2c3b93120c4c36774
-            classes: com.ethk3.novaonepro.ReportMetadataExportDeviceTest
-          - name: standalone-snapshot-journal
-            source: f07fa6c3114a63e2df2b5f52b69fba53236e8baa
-            classes: com.ethk3.novaonepro.ReportSnapshotRecoveryR344Test
+            classes: com.ethk3.novaonepro.strategyv2.ReportMetadataExportDeviceTest
+          - name: confirmation-projection
+            source: 36bb65a000c5e916f2cab042747b9c29985eedb6
+            classes: com.ethk3.novaonepro.strategyv2.R344ConfirmationProjectionTest
+          - name: retained-matrices
+            source: 36bb65a000c5e916f2cab042747b9c29985eedb6
+            classes: com.ethk3.novaonepro.strategyv2.R343MatrixRetainedInstrumentedTest
     env:
       ENGINEERING_SOURCE: ${{ matrix.source }}
       CASES: ${{ matrix.classes }}
