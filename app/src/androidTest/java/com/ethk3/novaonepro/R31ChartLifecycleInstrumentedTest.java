@@ -1,11 +1,13 @@
 package com.ethk3.novaonepro;
 
+import android.content.Context;
 import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
 import android.os.SystemClock;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.TextView;
 import androidx.lifecycle.Lifecycle;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -37,19 +39,30 @@ public final class R31ChartLifecycleInstrumentedTest {
         return null;
     }
     private static void ready(ActivityScenario<ResearchWorkbenchActivityR30R1> scenario,int group,int orientation){
-        AtomicBoolean ready=new AtomicBoolean();long until=SystemClock.elapsedRealtime()+10000;
+        AtomicBoolean ready=new AtomicBoolean();
+        AtomicReference<String> observed=new AtomicReference<>("");
+        long until=SystemClock.elapsedRealtime()+10000;
         do{
             scenario.onActivity(activity->{
                 ViewGroup content=(ViewGroup)field(activity,"content");
+                TextView status=(TextView)field(activity,"status");
+                observed.set("panels="+content.getChildCount()+"|group="+field(activity,"group")
+                        +"|orientation="+activity.getResources().getConfiguration().orientation+"|status="+status.getText());
                 ready.set(content.getChildCount()==6&&Integer.valueOf(group).equals(field(activity,"group"))
                         &&String.format(java.util.Locale.ROOT,"R%02d",group*6+1).equals(content.getChildAt(0).getTag())
                         &&(orientation==0||activity.getResources().getConfiguration().orientation==orientation));
             });
             if(ready.get())return;SystemClock.sleep(40);
         }while(SystemClock.elapsedRealtime()<until);
-        fail("ACTUAL_CHART_LIFECYCLE_FRAME_NOT_READY");
+        fail("ACTUAL_CHART_LIFECYCLE_FRAME_NOT_READY|expectedGroup="+group+"|expectedOrientation="+orientation+"|"+observed.get());
     }
     @Test(timeout=900000) public void hundredRealTabBackgroundRotationCyclesCloseTheirActualOwners()throws Exception{
+        // A direct test launch skips MainActivity's database startup. Open the
+        // native schema with the existing owner without inserting research data.
+        Context app=InstrumentationRegistry.getInstrumentation().getTargetContext().getApplicationContext();
+        DbStore store=new DbStore(app);
+        try {Field173NativeEvidence.prepareResearchSchema(store);}
+        finally {store.close();}
         String[] tabs={"结构与归因","创造与融合","质量与应用"};
         List<ExecutorService> retired=new ArrayList<>();int rotations=0,backgrounds=0,tabClicks=0;
         AtomicReference<ExecutorService> finalWorker=new AtomicReference<>();
