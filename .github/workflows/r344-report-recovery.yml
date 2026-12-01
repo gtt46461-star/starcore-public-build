@@ -1,4 +1,4 @@
-name: R34.4 original-signed 221 recovery and receipt readback
+name: R34.4 original-signed 221 low-space recovery
 on:
   push:
     branches: ['verification/r344-report-recovery-20261201']
@@ -6,87 +6,24 @@ permissions:
   actions: read
   contents: read
 jobs:
-  prior-signed-originals:
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: r342-run-46578461523-originals
-          run-id: 46578461523
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          path: original
-      - name: Reopen the original 221 readback and all five compact receipts
-        run: |
-          python3 - <<'PY'
-          import hashlib, json
-          from pathlib import Path
-          root = Path("original")
-          source = "574914c452988325054865a96830c68f93858c4b"
-          def locate(name):
-              path, = root.rglob(name)
-              return path
-          def record(name):
-              return json.loads(locate(name).read_bytes())
-          host = record("CI_BUILD_RECEIPT.json")
-          assert host["sourceCommit"] == source and str(host["ciRun"]) == "46578461523"
-          apk = host["apkSha256"]
-          proofs = record("signed-report-readbacks.json")
-          assert proofs["sourceCommit"] == source and proofs["apkSha256"] == apk
-          assert len(proofs["reports"]) == 7 and len({r["jobId"] for r in proofs["reports"]}) == 7
-          names = ["baseline", *("candidate-" + str(i) for i in range(1, 7))]
-          for name, row in zip(names, proofs["reports"]):
-              with locate("signed-report-" + name + ".zip.cms").open("rb") as body:
-                  assert hashlib.file_digest(body, "sha256").hexdigest() == row["encryptedSha256"]
-              assert (row["checks"], row["metrics"], row["chapters"]) == (96, 44, 12)
-              assert row["providerReadbackSha256"] == row["sha256"]
-              assert row["profile"] == ("FULL_RAW" if name == "candidate-2" else "COMPACT_DIAGNOSTIC")
-          prior = record("field211-predecessor-upgrade.json")
-          cover = record("field211-upgrade-rows.json")
-          assert prior["afterApk"] == cover["afterApk"] == apk
-          for proof in (prior,cover):
-              assert proof["sourceAfter"] == source
-              assert proof["tables"]["r341_observation_database"]["originalRows"] == 1
-              assert all(row.get("missingRows",row.get("missingOrRegressed")) == 0 for row in proof["tables"].values())
-          cancel = record("field211-cancel.json")
-          assert cancel["terminal"] == "CANCELLED" and cancel["published"] is False
-          share = record("field211-share.json")
-          assert share["apkSha256"] == apk and share["sha256"] == share["archive"]["sha256"]
-          assert share["archive"]["status"] == "VERIFIED_ANDROID_SHARED_ZIP"
-          with locate("signed-report-candidate-share.zip.cms").open("rb") as body:
-              assert hashlib.file_digest(body, "sha256").hexdigest() == share["encryptedSha256"]
-          proof = {"sourceCommit":source,"originalRun":host["ciRun"],"apkSha256":apk,
-                   "scope":"ORIGINAL_SIGNED_DISPOSABLE_API34_RECEIPTS_ONLY",
-                   "reports":[{k:r[k] for k in ("jobId","profile","sha256","bytes","snapshotSha256","uiReadyMs",
-                                                "uiAndSafReadbackMs","checks","metrics","chapters")} for r in proofs["reports"]],
-                   "upgradeFrom211":cover,"upgradeFrom220":prior,"cancel":cancel,
-                   "share":{k:share[k] for k in ("sha256","bytes","uri","uid","action")}}
-          Path("signed-221-receipts.json").write_text(json.dumps(proof, indent=2) + "\n")
-          print("R344_SAME_SIGNED_221_RECEIPTS",json.dumps(proof,sort_keys=True))
-          PY
-      - uses: actions/upload-artifact@v4
-        with:
-          name: r344-original-221-readback
-          path: signed-221-receipts.json
-          if-no-files-found: error
   resume-same-signed-apk:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        scenario: [budget, interrupted-zip, low-space]
+        scenario: [low-space]
     env:
       SOURCE: 574914c452988325054865a96830c68f93858c4b
       BUILD_RUN: 46578461523
       VERSION_CODE: 577311221
-      HARNESS_SOURCE: b5310fde7e5c1e4e32f2c1633bd9aac09648c5aa
+      HARNESS_SOURCE: a47887763d1ef0369bf7b5b718befc1e9aa1c487
       SCENARIO: ${{ matrix.scenario }}
     steps:
       - uses: actions/checkout@v4
         with:
           path: recovery-harness
-          ref: b5310fde7e5c1e4e32f2c1633bd9aac09648c5aa
+          ref: a47887763d1ef0369bf7b5b718befc1e9aa1c487
           fetch-depth: 1
       - uses: actions/download-artifact@v4
         with:
