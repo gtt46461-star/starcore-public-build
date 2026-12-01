@@ -15,6 +15,36 @@ import static org.junit.Assert.*;
 
 @RunWith(AndroidJUnit4.class)
 public final class R344SignedReportPressureTest {
+    @Test public void initializeLegacy211AlphaPreservationFixture() throws Exception {
+        Context app=InstrumentationRegistry.getInstrumentation().getTargetContext().getApplicationContext();
+        String family=InstrumentationRegistry.getArguments().getString("r30Sandbox","");
+        assertTrue(family.matches("R344-legacy211-[a-f0-9]{20}"));
+        assertEquals("true",InstrumentationRegistry.getArguments().getString("r31qRealService"));
+        assertEquals(577311211,app.getPackageManager().getPackageInfo(app.getPackageName(),0).getLongVersionCode());
+        File file=app.getDatabasePath(ReleaseManifestR926.DATABASE_NAME);
+        assertTrue(file.isFile());
+        String table=Batch34SchemaR930.TABLE_ALPHA_LEDGER;
+        try (android.database.sqlite.SQLiteDatabase db=android.database.sqlite.SQLiteDatabase.openDatabase(
+                file.toString(),null,android.database.sqlite.SQLiteDatabase.OPEN_READWRITE)) {
+            db.beginTransaction();
+            try {
+                // Use the historical APK's schema owner for its lazy domain.
+                Batch34SchemaR930.ensure(db);
+                Batch34SchemaR930.verify(db);
+                db.execSQL("INSERT INTO "+table+"(family,initial_alpha,available_alpha,global_index,updated_at) VALUES(?,0.05,0.04,1,1)",
+                        new Object[]{family});
+                db.setTransactionSuccessful();
+            } finally { db.endTransaction(); }
+        }
+        try (android.database.sqlite.SQLiteDatabase db=android.database.sqlite.SQLiteDatabase.openDatabase(
+                file.toString(),null,android.database.sqlite.SQLiteDatabase.OPEN_READONLY);
+             android.database.Cursor cursor=db.rawQuery("SELECT global_index FROM "+table+" WHERE family=?",new String[]{family})) {
+            assertTrue(cursor.moveToFirst());
+            assertEquals(1,cursor.getInt(0));
+            assertFalse(cursor.moveToNext());
+        }
+    }
+
     @Test public void seedPredecessorPreservationRows() throws Exception {
         Context app=InstrumentationRegistry.getInstrumentation().getTargetContext().getApplicationContext();
         String scope=InstrumentationRegistry.getArguments().getString("r30Sandbox","");

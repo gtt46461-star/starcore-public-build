@@ -48,6 +48,21 @@ def capture_report_failure(serial, destination, source):
                ('jobId','requestId','stage','resumeStage','lastReason','attempt','revision','snapshotBytes')}))
 
 
+def populate_legacy211_alpha(serial, originals):
+    import uuid
+    from b01_report_cases import instrument_command, verify_native_log
+    require(re.fullmatch(r'emulator-[0-9]+',serial) and adb(serial,'shell','getprop','ro.kernel.qemu')=='1',
+            'B01_LEGACY211_DISPOSABLE_REQUIRED')
+    tests, = (ROOT/'app/build/outputs/apk/androidTest/debug').glob('*.apk')
+    require('Success' in adb(serial,'install','-r','-t',tests),'B01_LEGACY211_INSTRUMENTATION')
+    family='R344-legacy211-'+uuid.uuid4().hex[:20]
+    argv=instrument_command(serial,'R344SignedReportPressureTest#initializeLegacy211AlphaPreservationFixture',family,real=True)
+    result=subprocess.run(argv,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=240)
+    (originals/'legacy211-alpha-fixture.log').write_bytes(result.stdout)
+    require(result.returncode==0,'B01_LEGACY211_ALPHA_FIXTURE_EXIT')
+    verify_native_log(result.stdout)
+
+
 def cover_install(serial, baseline, apk, release, originals, signed_reports=None, baseline_identity=None,
                   extra_report_cases=None):
     baseline_code = baseline_identity['versionCode'] if baseline_identity else BASELINE_CODE
@@ -88,6 +103,8 @@ def cover_install(serial, baseline, apk, release, originals, signed_reports=None
         import upgrade_readback
         # Keep both stopped database images outside the public engineering artifact.
         scratch=Path(tempfile.mkdtemp(prefix="private-cover-db-",dir=os.environ['RUNNER_TEMP']))
+        if extra_report_cases and baseline_code==577311211:
+            populate_legacy211_alpha(serial,originals)
         original_db=upgrade_readback.capture(adb,serial,scratch/"before",PACKAGE,release["databaseName"])
     require('Success' in adb(serial, 'install', '-r', apk), 'COVER_UPGRADE_INSTALL_FAILED')
     after = installed(serial, originals / 'candidate-installed.txt')
@@ -106,7 +123,16 @@ def cover_install(serial, baseline, apk, release, originals, signed_reports=None
             preservation=upgrade_readback.verify(original_db,after_db)
             preservation.update(sourceBefore=baseline_source, sourceAfter=os.environ["SOURCE"],
                                 beforeApk=baseline_sha, afterApk=sha(apk))
+            if extra_report_cases:
+                require(preservation['tables']['v57_batch34_alpha_ledger_r930']['originalRows']>0,
+                        'B01_LEGACY211_NONEMPTY_ALPHA_REQUIRED')
             write_json(originals/"field211-upgrade-rows.json",preservation)
+        except Exception as error:
+            if not extra_report_cases:
+                raise
+            baseline_failure = (baseline_failure+' | ' if baseline_failure else '')+str(error)
+            write_json(originals/'legacy211-preservation-failure.json',{'error':str(error),'beforeApk':baseline_sha,
+                       'afterApk':sha(apk),'sourceCommit':os.environ['SOURCE']})
         finally:
             shutil.rmtree(scratch)
         if signed_reports:
