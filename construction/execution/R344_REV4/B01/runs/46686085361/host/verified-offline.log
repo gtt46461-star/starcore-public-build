@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "scope": "OFFLINE_PLAN_HOST_AND_REPORTS",
+  "planMembers": 157,
+  "legacyManifestMembers": 188,
+  "hostTestPrograms": [
+    "test_b01_report_semantics.py",
+    "test_batch_guard.py",
+    "test_registry_candidate.py",
+    "test_report_comparison.py"
+  ],
+  "restored211Sha256": "e0e3ffdb5a58a33175d6ee305d788bfaea3bd6186495c1828a0e1edddb6112b0",
+  "restored220Sha256": "adbeffd5ebae9305cfbd2057589d882448bbf04a94e11e984eecf71bd3ca30bf",
+  "verified220Payloads": 56,
+  "reproducedFamilies": 7,
+  "selfComparison": "SAME_REPORT",
+  "androidExecuted": false
+}

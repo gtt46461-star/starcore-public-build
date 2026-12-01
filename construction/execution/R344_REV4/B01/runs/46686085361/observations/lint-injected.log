@@ -1,0 +1,130 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.6/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Task :app:generateR27BuildIdentity
+R27_BUILD_IDENTITY_WRITTEN d11cba623a1e72a936a883cf915f7defeeaa6339 4063e7ed715b32e7c70d2e508e8a482ab76166ee
+
+> Task :app:verifyR31Baseline
+> Task :app:generateR31BuildIdentity
+> Task :app:generateR334PlanIdentity
+
+> Task :app:generateR997ConstructionAssets
+R997_CONSTRUCTION_ASSETS_GENERATED requirements=1832 statuses_preserved=TRUE
+
+> Task :app:verifyCatalogAssetsCP12
+CATALOG_IDENTITY_PASS|atoms=25350|seeds=4200|stream_line_cap=65536
+
+> Task :app:verifyPlan1025Schema
+SU2 production DDL: reproducible and executable
+
+> Task :app:generateR967Semantics
+R967_SEMANTIC_IDENTITY_GENERATED|0059ab8a41ed3cd98197e5bbf69a94700390b9a8a91024b71767ae11e491bdd0
+
+> Task :app:verifyR967Semantics
+R967_SEMANTIC_IDENTITY_VERIFIED|0059ab8a41ed3cd98197e5bbf69a94700390b9a8a91024b71767ae11e491bdd0
+
+> Task :app:generateR815Provenance
+R817_PROVENANCE=PASS|MODE=GENERATE|SOURCE=0a97b79fc7d68048fc427796987fdd300d1b4a011546820b7231ef0faebba23b|RESOURCE=cd23f9117a4f5b2547d33d8786795ea80d75b19239361c21995004b848a904c3|TOOLCHAIN=4c464d06c8298468683dafe816f40467519b84300a19442ff1631e82abf7fc2c|INPUTS=a2b2bd53356ebe796847f6963b7d4756e2a0fabf78908e381b21ff3fc4d36360|GENERATED_AT=2026-12-01T16:12:35Z
+
+> Task :app:verifyR815Provenance
+R817_PROVENANCE=PASS|MODE=CHECK|SOURCE=0a97b79fc7d68048fc427796987fdd300d1b4a011546820b7231ef0faebba23b|RESOURCE=cd23f9117a4f5b2547d33d8786795ea80d75b19239361c21995004b848a904c3|TOOLCHAIN=4c464d06c8298468683dafe816f40467519b84300a19442ff1631e82abf7fc2c|INPUTS=a2b2bd53356ebe796847f6963b7d4756e2a0fabf78908e381b21ff3fc4d36360|GENERATED_AT=2026-12-01T16:12:35Z
+
+> Task :app:preBuild
+> Task :app:preDebugBuild
+> Task :app:generateDebugBuildConfig
+> Task :app:javaPreCompileDebug FROM-CACHE
+> Task :app:checkDebugAarMetadata
+> Task :app:generateDebugResValues FROM-CACHE
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugResources
+> Task :app:mergeDebugResources
+> Task :app:packageDebugResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug FROM-CACHE
+> Task :app:processDebugMainManifest FROM-CACHE
+> Task :app:processDebugManifest FROM-CACHE
+> Task :app:processDebugManifestForPackage FROM-CACHE
+> Task :app:preDebugAndroidTestBuild SKIPPED
+> Task :app:generateDebugAndroidTestResValues FROM-CACHE
+> Task :app:prepareRawUpstreamAndroidTestHarness
+> Task :app:parseDebugLocalResources
+> Task :app:extractProguardFiles
+> Task :app:preDebugUnitTestBuild
+> Task :app:processDebugResources
+
+> Task :app:compileDebugJavaWithJavac
+/tmp/tmp0uqvgr6w/app/app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentTrainerCP9.java:14: warning: [strictfp] as of release 17, all floating-point expressions are evaluated strictly and 'strictfp' is not required
+public strictfp final class DevelopmentTrainerCP9 {
+                      ^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+1 warning
+
+> Task :app:generateDebugLintReportModel
+> Task :app:bundleDebugClassesToCompileJar
+
+> Task :app:verifyFinalR967Semantics
+R967_SEMANTIC_IDENTITY_VERIFIED|0059ab8a41ed3cd98197e5bbf69a94700390b9a8a91024b71767ae11e491bdd0
+
+> Task :app:verifyFinalR815Provenance
+R817_PROVENANCE=PASS|MODE=CHECK|SOURCE=0a97b79fc7d68048fc427796987fdd300d1b4a011546820b7231ef0faebba23b|RESOURCE=cd23f9117a4f5b2547d33d8786795ea80d75b19239361c21995004b848a904c3|TOOLCHAIN=4c464d06c8298468683dafe816f40467519b84300a19442ff1631e82abf7fc2c|INPUTS=a2b2bd53356ebe796847f6963b7d4756e2a0fabf78908e381b21ff3fc4d36360|GENERATED_AT=2026-12-01T16:12:35Z
+
+> Task :app:generateDebugAndroidTestLintModel
+> Task :app:generateDebugUnitTestLintModel
+> Task :app:lintAnalyzeDebugUnitTest
+> Task :app:lintAnalyzeDebugAndroidTest
+> Task :app:lintAnalyzeDebug
+
+> Task :app:lintReportDebug
+Wrote HTML report to file:///tmp/tmp0uqvgr6w/app/app/build/reports/lint-results-debug.html
+Lint found 2 errors (and 50 errors filtered by baseline lint-baseline.xml)
+
+8 errors/warnings were listed in the baseline file (/tmp/tmp0uqvgr6w/app/app/lint-baseline.xml) but not found in the project; perhaps they have been fixed?
+Lint found 2 errors. First failure:
+/tmp/tmp0uqvgr6w/app/app/src/debug/res/layout/r344_lint_rejection_probe.xml:2: Error: The resource R.layout.r344_lint_rejection_probe appears to be unused [UnusedResources]
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+^
+
+
+> Task :app:lintDebug FAILED
+Lint found 2 errors (and 50 errors filtered by baseline lint-baseline.xml). First failure:
+
+/tmp/tmp0uqvgr6w/app/app/src/debug/res/layout/r344_lint_rejection_probe.xml:2: Error: The resource R.layout.r344_lint_rejection_probe appears to be unused [UnusedResources]
+
+The full lint text report is located at:
+  /tmp/tmp0uqvgr6w/app/app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
+
+[Incubating] Problems report is available at: file:///tmp/tmp0uqvgr6w/app/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:lintDebug'.
+> Lint found errors in the project; aborting build.
+  
+  Fix the issues identified by lint, or add the issues to the lint baseline via `gradlew updateLintBaseline`.
+  For more details, see https://developer.android.com/studio/write/lint#snapshot
+  
+  Lint found 2 errors (and 50 errors filtered by baseline lint-baseline.xml). First failure:
+  
+  /tmp/tmp0uqvgr6w/app/app/src/debug/res/layout/r344_lint_rejection_probe.xml:2: Error: The resource R.layout.r344_lint_rejection_probe appears to be unused [UnusedResources]
+  
+  The full lint text report is located at:
+    /tmp/tmp0uqvgr6w/app/app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14.6/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 1m 28s
+41 actionable tasks: 34 executed, 7 from cache

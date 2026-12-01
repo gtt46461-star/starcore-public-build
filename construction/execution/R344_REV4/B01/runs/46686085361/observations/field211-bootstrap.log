@@ -1,0 +1,14 @@
+计划/分片Git blob逐文件核验: 221
+MANIFEST.json: OK
+{
+  "status": "MATERIALIZED_AND_VERIFIED",
+  "path": "/home/runner/work/starcore-public-build/starcore-public-build/field211-plan/construction/plans/STARCORE_R34_4_REPAIR_20261128_COMPLETE/evidence/ORIGINAL_DIAGNOSTIC_211.zip",
+  "bytes": 19471817,
+  "sha256": "e0e3ffdb5a58a33175d6ee305d788bfaea3bd6186495c1828a0e1edddb6112b0",
+  "source": "construction/packages/STARCORE_R34_4_211_20261128"
+}
+{"verified": true, "payloads_verified": 56, "output": "/tmp/starcore-r344-evidence-Fihykf/original-report", "raw_database_included": false, "installed_apk_included": false, "model_training_originals_included": false}
+HEAD is now at 5c7f1b36 Stream the R26 and R27 report attachments with bounded snapshot reads
+计划commit：c7fd5e8d08e3d8cc361a6b4d6c8fd978fb8fe93f
+只读211基线：/tmp/starcore-r344-work-4AwIP8/baseline-211
+验证原件：/tmp/starcore-r344-evidence-Fihykf
