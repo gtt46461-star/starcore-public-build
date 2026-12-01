@@ -628,7 +628,8 @@
         "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46578461523",
         "原签名221在写ZIP时停止后从原快照与原作业恢复，半成品无发布索引，完成实际SAF读回。检查预算封存原件在另一工程运行获得，随后UI重入失败。",
         "同签名221在约267MiB可用空间保留控制写入后拒绝快照准入，状态为PAUSED与FREE_SPACE_RESERVE，已有READY的相同ZIP字节继续可读。释放夹具后同作业交付并经SAF实际读回。",
-        "签名221进入真实检查期间命中预算，封存77项及校验和，同一快照同一作业attempt 1→2，自动续跑后96检查/44指标/12章节经SAF读回。"
+        "签名221进入真实检查期间命中预算，封存77项及校验和，同一快照同一作业attempt 1→2，自动续跑后96检查/44指标/12章节经SAF读回。",
+        "另一次同签名验证逐一观察连续5个正常工作空间实物释放，每份原ZIP读回SHA保持相同。Android分享接收方在保存原Intent后等待生产应用进程真实退出，再用原授予URI读回3,522,078字节。"
       ],
       "negative_evidence": [],
       "output_artifacts": [
@@ -636,7 +637,9 @@
         "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46580351366/artifacts/15455456355",
         "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46582404158/artifacts/15455921366",
         "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46584332402/artifacts/15456133845",
-        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46585516760/artifacts/15455684357"
+        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46585516760/artifacts/15455684357",
+        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46586104610/artifacts/15456779769",
+        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46587425213/artifacts/15457578300"
       ],
       "verification": {
         "implementation": "PARTIAL",
@@ -648,7 +651,7 @@
         "device": "NOT_RUN"
       },
       "blockers": [
-        "原5GB/V2353A尚未运行。故障满队列、分享生产方退出后和批次签收模板尚未完成。"
+        "B01签名APK故障队列满的降级与保全未测。原5GB和vivo场景尚无可用原件。"
       ],
       "next_action": "核本批签名APK对应专项、前一批覆盖安装和现场数据。",
       "original_source_files": [
@@ -2598,18 +2601,21 @@
       "implementation_commit": null,
       "implementation_or_preservation_reason": null,
       "commands": [],
-      "positive_evidence": [],
+      "positive_evidence": [
+        "新鲜空库经原schema owner启动，现有研究页真实Android UI完成100次切页、退后台恢复和旋转序列，检查退役执行器及窗口退出；真实研究数据生产另验。"
+      ],
       "negative_evidence": [
         "首次直接启动研究页面，旧测试在frame准备失败。验证入口改为通过原schema owner打开空库并增加失败现场状态，生产图表源码保留。"
       ],
       "output_artifacts": [
         "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46585842917/artifacts/15457930064",
-        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46585842917/artifacts/15457139390"
+        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46585842917/artifacts/15457139390",
+        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46587023582/artifacts/15457807718"
       ],
       "verification": {
         "implementation": "NOT_RUN",
         "host": "NOT_RUN",
-        "android_migration": "THREE_LEGACY_CHART_AND_HISTORY_CASES_PASS_DIRECT_LIFECYCLE_FIXTURE_RETEST_RUNNING",
+        "android_migration": "LEGACY_CHART_HISTORY_READBACK_AND_100_REAL_UI_CYCLES_PASSED_REMAINING_CHARTS_FIELD_NOT_RUN",
         "field_runtime": "NOT_RUN",
         "natural_quality": "NOT_PROVEN_WHERE_APPLICABLE",
         "signed_apk": "NOT_RUN",
@@ -3225,7 +3231,9 @@
         "lowSpaceAndReadyPreserved": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46584332402/artifacts/15456133845",
         "actualReportRecoveryReadback": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46585516760/artifacts/15455684357",
         "budgetSameJobAutomaticContinuation": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46584332402/artifacts/15457236432",
-        "hostSourceCoverageAndPreservationNegatives": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46586242044/artifacts/15456648420"
+        "hostSourceCoverageAndPreservationNegatives": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46586242044/artifacts/15456648420",
+        "fiveActualReadyCleanups": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46586104610/artifacts/15456779769",
+        "crossUidOpenAfterProducerExit": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46587425213/artifacts/15457578300"
       },
       "upgrade_data_preservation": {
         "from211": {
@@ -3393,9 +3401,9 @@
       "download_readback": null,
       "status": "SAME_SIGNED_221_REPORT_RECOVERY_ENGINEERING_VERIFIED_UNPUBLISHED",
       "blockers": [
-        "原签名221已通过相同APK正常、两卷、取消、租约恢复、低盘及分享基础路径。待完成饱和故障队列、分享生产进程退出后和正式批次签收。vivo原5GB另属现场。"
+        "同签名221的饱和故障队列验收未完成，B01正式runner登记与批次发布尚缺。现场原5GB、vivo和用户数据升级另有原件依赖。"
       ],
-      "next_action": "完成同签名故障队列满、分享后生产进程退出、完整批次正式验收入口，随后通过原版本事务和签名门交付。现场5GB与vivo另有原件依赖。",
+      "next_action": "补同签名故障队列饱和回归，实际接通B01正式签收入口并沿原版本事务签名。",
       "dependencies": [
         "B00"
       ]
@@ -3627,7 +3635,7 @@
       "git_bundle": null,
       "delivery_url": null,
       "download_readback": null,
-      "status": "R11_AND_R18_PROJECTIONS_AND_TWO_MATRIX_READBACKS_ANDROID_PARTIAL",
+      "status": "NUMERIC_PROJECTIONS_TWO_MATRICES_AND_ORIGINAL_ANDROID_CHART_LIFECYCLE_PARTIAL_ENGINEERING",
       "blockers": [
         "原图所有生产和消费对象仍待独立验证。"
       ],
@@ -3904,6 +3912,24 @@
         "sourceCommit": "574914c452988325054865a96830c68f93858c4b",
         "versionCode": 577311221
       }
+    },
+    "b01_five_cleanup": {
+      "status": "PASS_SAME_SIGNED_RELEASE_DISPOSABLE_API34",
+      "artifact": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46586104610/artifacts/15456779769",
+      "reclaimedRegularBytes": [
+        40049264,
+        43418175,
+        46256265,
+        47369062,
+        48202802
+      ]
+    },
+    "b01_share_after_process_exit": {
+      "status": "PASS_SAME_SIGNED_RELEASE_DISPOSABLE_API34",
+      "artifact": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46587425213/artifacts/15457578300",
+      "originalProcessExitBeforeOpen": true,
+      "bytes": 3522078,
+      "sha256": "f3ff7d7185f0eec15c82f96606952f301fdce5e95c978474ed06341d5e6dd86a"
     }
   },
   "creation_E01_E10": {
@@ -3918,7 +3944,7 @@
     "E09": "NOT_RUN_ON_CURRENT_SIGNED_APK",
     "E10": "NOT_RUN_ON_CURRENT_SIGNED_APK"
   },
-  "statusAsOfUtc": "2026-12-01T06:00:28.524Z",
+  "statusAsOfUtc": "2026-12-01T06:09:05.560Z",
   "verifiedPublicReleaseVersionCode": 577311220,
   "bootstrapRerun": {
     "raw_log": "20261201/bootstrap.log",
@@ -3999,7 +4025,13 @@
     "originalLargeDb": "Pinned 211 report does not contain the raw SQLite file or archived training roots",
     "credentialScope": "Original signer stays in the restricted repository workflow",
     "naturalEvidence": "No current natural window, CAL241 receipt, formal certificate or sole REAL consumer receipt verified",
-    "previousBatchUpgrade": "Update from the actual preceding released batch is pending its release"
+    "previousBatchUpgrade": "Update from the actual preceding released batch is pending its release",
+    "workspace": {
+      "state": "NO_USABLE_EXECUTION_ENVIRONMENT_SELECTED",
+      "toolObserved": true,
+      "continuation": "GitHub CI validated already pushed sources and original signed artifacts",
+      "device": "VIVO_V2353A_NOT_CONNECTED"
+    }
   },
   "newVerificationRuns": [
     {
