@@ -411,7 +411,11 @@ public final class ReportExportServiceCP4 extends Service {
                     if(request.optBoolean("includeRawEvidence", false)) {
                         ReportMemberPlanCP12.append(members,"snapshot.db","snapshot.db",job.snapshotSha,job.snapshotBytes);
                     } else {
-                        File scope = ReportDiagnosticEvidenceR64.write(copy, directory, job.snapshotSha, active, catalog);
+                        final android.os.CancellationSignal diagnosticCancellation=new android.os.CancellationSignal();
+                        active.readCancellationR30=diagnosticCancellation;
+                        File scope;
+                        try { scope=ReportDiagnosticEvidenceR64.write(copy,directory,job.snapshotSha,active,catalog); }
+                        finally { active.readCancellationR30=null; }
                         ReportMemberPlanCP12.append(members,scope.getName(),scope.getName(),ReportArchiveCP4.hash(scope,active),scope.length());
                     }
                     active.onIndexSection("应用文件清单");
@@ -876,6 +880,7 @@ public final class ReportExportServiceCP4 extends Service {
             }
         }
         volatile android.os.CancellationSignal readCancellationR30;
+        @Override public android.os.CancellationSignal diagnosticQueryCancellation(){return readCancellationR30;}
         volatile boolean validatedDeliveryR31;volatile StorageBudgetR31.Reservation storageReservationR31;private File backupTargetR31;private long backupChargeR31,backupBeforeR31;
         private com.ethk3.novaonepro.strategyv2.MemoryBudgetR31.Lease phaseMemoryR31;
         boolean recoveryCancelledR31(){return cancel.get()||destroyed.get()||Thread.currentThread().isInterrupted();}

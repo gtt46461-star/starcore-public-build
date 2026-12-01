@@ -95,7 +95,7 @@ public final class ReportMetadataStreamR81 {
                 statement=base+predicate+tail+" LIMIT "+pageSize;
             }
             int pageRows=0;
-            try(Cursor rows=db.rawQuery(statement,args)) {
+            try(Cursor rows=db.rawQuery(statement,args,control.diagnosticQueryCancellation())) {
                 while(rows.moveToNext()) {
                     check(control);
                     long key=rows.getLong(0);
@@ -126,7 +126,8 @@ public final class ReportMetadataStreamR81 {
         check(control);Charset encoding=encoding(db);String id=ident(table),c=ident(column);
         String representative="MIN("+c+" COLLATE BINARY)",group=" FROM "+id+" GROUP BY "+c+" ORDER BY "+c;
         long groups=0;
-        try(Cursor rows=db.rawQuery("SELECT "+descriptor(representative)+",COUNT(*)"+group,null)) {
+        try(Cursor rows=db.rawQuery("SELECT "+descriptor(representative)+",COUNT(*)"+group,null,
+                control.diagnosticQueryCancellation())) {
             while(rows.moveToNext()) {
                 check(control);long count=rows.getLong(1);
                 if(precedingGroups||groups>0)out.write(',');
@@ -255,7 +256,7 @@ public final class ReportMetadataStreamR81 {
             if(read==length)return false;check(control);
             int wanted=(int)Math.min(CHUNK_BYTES,length-read);
             String[] args=new String[cellArguments.length+2];args[0]=Long.toString(read+1);args[1]=Integer.toString(wanted);System.arraycopy(cellArguments,0,args,2,cellArguments.length);
-            try(Cursor c=db.rawQuery(sql,args)) {
+            try(Cursor c=db.rawQuery(sql,args,control.diagnosticQueryCancellation())) {
                 if(!c.moveToFirst()||c.isNull(0))throw new IOException("REPORT_METADATA_CELL_CHANGED");
                 chunk=c.getBlob(0);if(chunk==null||chunk.length!=wanted||c.moveToNext())throw new IOException("REPORT_METADATA_CELL_CHANGED");
             }

@@ -49,6 +49,14 @@ public final class ReportMetadataExportDeviceTest {
         StringWriter tail=new StringWriter();tail.write('[');assertEquals(5000,ReportMetadataStreamR81.writeLastRows(db,"r952_candidate",Arrays.asList("id","status"),tail,()->true,5000));tail.write(']');JSONArray last=new JSONArray(tail.toString());assertEquals("k015005",last.getJSONObject(0).getString("id"));assertEquals("k020004",last.getJSONObject(4999).getString("id"));
         File evidence=ReportDiagnosticEvidenceR64.write(db,output,"SYNTHETIC_SNAPSHOT_NOT_USER_DATA",()->true);JSONObject report=new JSONObject(new String(Files.readAllBytes(evidence.toPath()),StandardCharsets.UTF_8));boolean found=false;JSONArray recent=report.getJSONArray("recentEvidence");for(int i=0;i<recent.length();i++){JSONObject entry=recent.getJSONObject(i);if(entry.getString("table").equals("r952_candidate")){assertEquals(20005,entry.getLong("totalRows"));assertEquals(5000,entry.getLong("exportedRows"));assertFalse(entry.getBoolean("complete"));assertEquals("PRIMARY_KEY_ASCENDING",entry.getString("rowOrder"));assertEquals("LAST_5000_IN_STABLE_TABLE_ORDER",entry.getString("scope"));found=true;}}assertTrue(found);assertTrue(evidence.length()>0);
         try{ReportMetadataStreamR81.writeRows(db,"composite_export",Arrays.asList("payload"),new StringWriter(),()->false);fail("Uncancellable export");}catch(InterruptedIOException expected){}
+        android.os.CancellationSignal cancelledQuery=new android.os.CancellationSignal();
+        cancelledQuery.cancel();
+        ReportNativeCP4.Control controls=new ReportNativeCP4.Control(){
+            public boolean shouldContinue(){return true;}
+            @Override public android.os.CancellationSignal diagnosticQueryCancellation(){return cancelledQuery;}
+        };
+        assertThrows(android.os.OperationCanceledException.class,()->ReportMetadataStreamR81.writeGroups(
+                db,"r952_candidate","status",new StringWriter(),controls,false));
     }
     @Test public void fullDiagnosticEvidenceExportsWithoutRowidAndLargeTextFromReadOnlySnapshot()throws Exception{
         File root=new File(InstrumentationRegistry.getInstrumentation().getTargetContext().getCacheDir(),"report-without-rowid-"+UUID.randomUUID());assertTrue(root.mkdirs());File database=new File(root,"snapshot.db");

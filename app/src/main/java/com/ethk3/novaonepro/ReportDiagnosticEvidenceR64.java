@@ -58,7 +58,8 @@ public final class ReportDiagnosticEvidenceR64 {
                     JSONObject row = new JSONObject().put("table", table);
                     Long count = catalog == null ? null : catalog.tableCount(snapshot,table);
                     if (count == null) {
-                        try (Cursor n = snapshot.rawQuery("SELECT COUNT(*) FROM " + ident(table), null)) {
+                        try (Cursor n = snapshot.rawQuery("SELECT COUNT(*) FROM " + ident(table), null,
+                                control.diagnosticQueryCancellation())) {
                             if (!n.moveToFirst()) throw new IOException("R64_REPORT_COUNT_MISSING");
                             count = n.getLong(0);
                         }

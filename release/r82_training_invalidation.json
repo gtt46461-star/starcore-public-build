@@ -1248,12 +1248,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "951c2076a8838ac8e161c26c6c277a4065670ddcc13456cf470ec7f0879c8e52",
+      "after_sha256": "1443c94ae9a3e637e420cbb3ce586b549c0df19836a089c8f3637b6112485e6c",
       "before_role": "NUMERIC",
       "before_sha256": "817da0d9e2dddd0926982079046644cd3fd6d8f6dbd3d8d29cd4aa47fa69a1bf",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportDiagnosticEvidenceR64.java",
-      "rationale": "Generate the complete compressed diagnostic from one pinned snapshot. Reuse exact unfiltered counts and captured strategy chapters across formats, reduce duplicate storage and section queries, and expose actual post-snapshot work before verified phone delivery.",
-      "reviewer": "STARCORE B12 report delivery correction"
+      "rationale": "Make fallback full counts cancel with the same immutable report snapshot. The exact table counts and metadata definitions are unchanged.",
+      "reviewer": "CODEX_R344_006"
     },
     {
       "after_role": "PRESENTATION",
@@ -1266,12 +1266,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d63fc78f0e0f0d75f5e4bc2df0b94dec6b75c25964e19ba6956c7140f1b56ee5",
+      "after_sha256": "4c4c1055068ffdcd646ccbe34c9501147b1be313c3fd2f2a0f7dd97cdb1964b4",
       "before_role": "NUMERIC",
       "before_sha256": "db380466ffa8b042269e4b543218c914692867445658fac824824de0a6893859",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
-      "rationale": "Hand private slice yields to the existing durable report service and obtain owner samples independently of the copied SQL row.",
-      "reviewer": "STARCORE R34.4 B01 report owner review"
+      "rationale": "Bind the original report cancellation owner during diagnostic metadata generation. The existing worker and external report lifecycle still own the final disposition.",
+      "reviewer": "CODEX_R344_005"
     },
     {
       "after_role": "NUMERIC",
@@ -1320,21 +1320,21 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "6bb1c98d34fc488233ed6097d82c93bdc69b77c89cdbdb6d695730d21741627d",
+      "after_sha256": "893bbc45012a82ac066a945985cdaac9c14924cd2a94aabe05b10bd06688b304",
       "before_role": "PRESENTATION",
       "before_sha256": "85871c72291ee9acaee2a9e597e48d96c366969d0660d245991e87452fe2375b",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportMetadataStreamR81.java",
-      "rationale": "The requested export is the compact compressed diagnostic ZIP. Use the user-selected document as a durable destination for the compact profile. Reuse complete table definitions and counts from the same immutable catalog, skip empty groups, and preserve the original 96 checks, grouped states and sampled metadata. The 173 field ZIP is the independent comparison input.",
-      "reviewer": "STARCORE B12 report delivery correction"
+      "rationale": "Route cancellation into the real table-group query, row batches and long-value chunks that can block before a Java checkpoint. Leave the row and JSON formats intact.",
+      "reviewer": "CODEX_R344_006"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fe53be1a34276ffbe992ba6df8198014d80350270fbbc049601addfb7eb53c5b",
+      "after_sha256": "26eb2803cbc95db6e7fb638e81e101c7a490fa55f0268ca9895696f4eef71bba",
       "before_role": "NUMERIC",
       "before_sha256": "aba22123d0dd6938f43d807ddeb1f662f9f449c1f9d9f28bdd3571d0d0dba22e",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportNativeCP4.java",
-      "rationale": "Return narrow native pin information without altering the existing public SQLite backup API and memory admission.",
-      "reviewer": "STARCORE R34.4 B01 report owner review"
+      "rationale": "Expose the worker's existing optional diagnostic SQLite cancellation signal without changing backup or compression calls.",
+      "reviewer": "CODEX_R344_005"
     },
     {
       "after_role": "NUMERIC",
@@ -10367,7 +10367,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "eeff256eca1e9e595868fed65de3b9a7f90979522d77e9d5316a30a03cf4127a",
+  "reviewed_input_provenance_sha256": "6f6e01d0de969fe8af51440b7f65579c67a14a738f6e13be3dc5876862e5a5cc",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
