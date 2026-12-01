@@ -404,7 +404,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          policy=451bba4b787c538b928247bc13d29fdd9777b622
+          policy=8b003d850a5525b2f0c0b3d17e8e4c94af1f36f2
           relative=construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4
           state=construction/execution/R344_REV4
           url="https://github.com/${GITHUB_REPOSITORY}.git"
@@ -473,6 +473,26 @@ jobs:
         working-directory: app-source
         run: |
           python3 -B tools/r342/test_b01_contracts.py --repo "$PWD" --plan "$STARCORE_R342_PLAN_ROOT" --legacy-plan "$STARCORE_R33_PLAN_ROOT" --sdk-tools "$ANDROID_HOME/build-tools/36.0.0" --baseline-apk "$RUNNER_TEMP/baseline152.apk" --out "$RUNNER_TEMP/engineering/b01-host-contracts.json"
+      - name: Read back the immediately preceding B01 failure originals
+        if: ${{ steps.rev4.outputs.ledger != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 46675533236
+          name: r342-run-46675533236-originals
+          path: ${{ runner.temp }}/b01-prior-run
+      - name: Preserve 224 Android observations separately from this candidate
+        if: ${{ steps.rev4.outputs.ledger != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: b01-224-run-46675533236-observations
+          path: |
+            ${{ runner.temp }}/b01-prior-run/engineering/*.json
+            ${{ runner.temp }}/b01-prior-run/engineering/*.jsonl
+            ${{ runner.temp }}/b01-prior-run/engineering/independent-native/*.log
+            ${{ runner.temp }}/b01-prior-run/engineering/independent-native/*.json
+          if-no-files-found: error
       - name: Build the original-signed APK from the exact clean source
         working-directory: app-source
         run: |
@@ -582,6 +602,20 @@ jobs:
             ${{ runner.temp }}/engineering-preflight/
             ${{ runner.temp }}/engineering-report-resume/
           if-no-files-found: warn
+      - name: Preserve current Android receipts and lint readbacks for independent reopening
+        if: ${{ always() && steps.rev4.outputs.ledger != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: b01-current-observations-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/engineering/*.json
+            ${{ runner.temp }}/engineering/*.jsonl
+            ${{ runner.temp }}/engineering/*.xml
+            ${{ runner.temp }}/engineering/*.log
+            ${{ runner.temp }}/engineering/independent-native/*.log
+            ${{ runner.temp }}/engineering/independent-native/*.json
+            ${{ runner.temp }}/test-documents/budget-pause-observed.json
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: ${{ always() && steps.request.outputs.source != '' }}
         with:
@@ -661,7 +695,7 @@ jobs:
             state_repo="$RUNNER_TEMP/rev4-state"
             d=construction/execution/R344_REV4
             recorded=$(git -C "$state_repo" rev-parse HEAD)
-            policy=451bba4b787c538b928247bc13d29fdd9777b622
+            policy=8b003d850a5525b2f0c0b3d17e8e4c94af1f36f2
             relative=construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4
             git fetch -q --no-tags "https://github.com/${GITHUB_REPOSITORY}.git" "$policy"
             mkdir -p "$RUNNER_TEMP/rev4"
