@@ -1,4 +1,4 @@
-name: R34.4 independent numerical optimization and original TRAIN readback
+name: R34.4 SQLite cancellation during metadata and exact resumed snapshot readback
 on:
   push:
     branches: ['verification/r344-report-recovery-20261201']
@@ -12,9 +12,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: learned-lineage
-            source: 805de31118d99dfac37a5ba9d90bb83dd8f6ad05
-            classes: com.ethk3.novaonepro.r952.R343TrainingNativeTest#learnedFamilyCommitsNumericalStepsWithoutTeacherOrSettledPredictions
+          - name: diagnostic-sql-cancellation
+            source: 158592fde4de77e5680672c2c3b93120c4c36774
+            classes: com.ethk3.novaonepro.ReportMetadataExportDeviceTest
+          - name: standalone-snapshot-journal
+            source: f07fa6c3114a63e2df2b5f52b69fba53236e8baa
+            classes: com.ethk3.novaonepro.ReportSnapshotRecoveryR344Test
     env:
       ENGINEERING_SOURCE: ${{ matrix.source }}
       CASES: ${{ matrix.classes }}
