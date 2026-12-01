@@ -134,8 +134,11 @@ def signed_report_campaign(serial, originals, apk_sha, baseline_apk_sha=BASELINE
                 write_json(originals/'field211-cancel.json', report_interactions.cancel_fresh(driver))
                 return
             started = time.monotonic()
-            driver.report_entry('另存完整原始备份（体积大）' if profile == 'FULL_RAW' else driver.CREATE,
-                                launch=fresh_activity)
+            action = '另存完整原始备份（体积大）' if profile == 'FULL_RAW' else driver.CREATE
+            if b01:
+                report_interactions.open_report(driver,action,launch=fresh_activity)
+            else:
+                driver.report_entry(action,launch=fresh_activity)
             ready = driver.wait_for_report(name)
             ready_ms = int((time.monotonic() - started) * 1000)
             shared = report_interactions.receive(driver, ready) if name == 'candidate-share' else None
@@ -282,7 +285,8 @@ def observe_isolated_b01_cases(serial, apk, build, originals):
 def predecessor_report(driver, serial, originals, tag):
     adb(serial, 'shell', 'pm', 'grant', PACKAGE, 'android.permission.POST_NOTIFICATIONS')
     try:
-        driver.report_entry()
+        from report_interactions import open_report
+        open_report(driver)
         driver.wait_for_report(tag)
     except Exception:
         # Record navigation state without exporting potentially sensitive screen text.

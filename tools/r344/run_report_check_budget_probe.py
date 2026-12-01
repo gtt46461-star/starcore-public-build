@@ -16,7 +16,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools/r342'))
 from ci_candidate_tests import PACKAGE, adb, installed, read, require, sha, write_json
-from report_interactions import delivery_index, provider_readback, verify_published_zip
+from report_interactions import open_report, delivery_index, provider_readback, verify_published_zip
 
 ORIGINAL_CERTIFICATE = 'd8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7'
 REPORT_ROOT = f'/data/user/0/{PACKAGE}/files/r981_reports'
@@ -79,7 +79,7 @@ def verify_low_disk_resume(ui, build, retained, originals):
         measured = available_data_kib(ui)
         require(260 * 1024 <= measured <= 272 * 1024, 'R344_B01_LOW_SPACE_FIXTURE_NOT_ESTABLISHED')
         print(f'R344_B01_DISK_PRESSURE availableKiB={measured}', flush=True)
-        ui.report_entry()
+        open_report(ui)
 
         def paused():
             pointer = document(ui, REPORT_ROOT + '/current-job.json')
@@ -217,12 +217,12 @@ def run(args):
     pointer = document(ui, REPORT_ROOT + '/current-job.json')
     ui.commit = build['sourceCommit']
     ui.out = {'reportReadbacks': [], 'activeProfile': 'COMPACT_DIAGNOSTIC'}
-    ui.report_entry()
+    open_report(ui)
     interrupted = budget_pause(ui,pointer['jobId'] if pointer else None)
     write_json(args.output/'budget-before.json',interrupted)
     # The Activity still polls this request. The diagnostics owner schedules its
     # own resume after sealing the check prefix, so no second request is issued.
-    ui.report_entry('取回上次报告或继续生成')
+    open_report(ui,'取回上次报告或继续生成')
     ready = ui.wait_for_report('r344-budget-resumed')
     saved = ui.save_report(ready,'r344-budget-resumed')
     folder = REPORT_ROOT+'/jobs/'+interrupted['jobId']

@@ -153,7 +153,7 @@ def run_isolated_cases(serial, originals):
 
 def run_native(serial, ui, build, originals, retained):
     from ci_candidate_tests import PACKAGE, adb, installed
-    from report_interactions import await_json, delivery_index, provider_readback, verify_published_zip
+    from report_interactions import open_report, await_json, delivery_index, provider_readback, verify_published_zip
 
     tests, = (ROOT / 'app/build/outputs/apk/androidTest/debug').glob('*.apk')
     require('Success' in adb(serial, 'install', '-r', '-t', tests), 'B01_SAME_SIGNATURE_TEST_INSTALL')
@@ -192,7 +192,7 @@ def run_native(serial, ui, build, originals, retained):
                     and ready['deferredCategory'] == 'RESOURCE_QUEUE', 'B01_FULL_QUEUE_ABSENT')
             ui.commit = build['sourceCommit']
             ui.out = {'reportReadbacks': [], 'activeProfile': 'COMPACT_DIAGNOSTIC'}
-            ui.report_entry()
+            open_report(ui)
             saved = ui.save_report(ui.wait_for_report('r344-fault-pressure'), 'r344-fault-pressure')
             index = delivery_index(ui, saved['jobId'])
             verify_published_zip(index, saved)

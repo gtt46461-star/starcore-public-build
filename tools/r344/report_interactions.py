@@ -10,6 +10,75 @@ ACTIVE_REPORT = {"CLAIMED", "BACKUP", "SNAPSHOT_DURABLE", "INDEXING", "INDEX_DUR
                  "COMPRESSING", "VERIFYING", "PAUSED"}
 
 
+def open_report(driver, action=None, *, launch=True):
+    """Open the ordinary report menu and press its visible Android action."""
+    import subprocess
+    import xml.etree.ElementTree as ET
+
+    action = action or driver.CREATE
+    allowed = {driver.CREATE, "取消未完成的完整报告", "取回已生成的 ZIP",
+               "另存完整原始备份（体积大）", "取回上次报告或继续生成"}
+    if action not in allowed:
+        raise ValueError("UNKNOWN_REPORT_MENU_ACTION")
+    if launch:
+        driver.adb("shell","am","start","-W","--activity-clear-top","-n",driver.ACTIVITY,timeout=100)
+    direction=1
+    previous=None
+    stalled=0
+    trace=[]
+    for attempt in range(110):
+        try:
+            xml, tree = driver.ui()
+        except (RuntimeError,subprocess.TimeoutExpired,ET.ParseError):
+            continue
+        nodes=list(tree.iter("node"))
+        (driver.OUT/("entry-"+str(len(driver.out["reportReadbacks"])+1)+"-last.xml")).write_text(xml)
+        menu=any(n.get("text")=="完整检测报告" for n in nodes)
+        if menu and driver.tap(tree,action):
+            return
+        if any(n.get("package")=="com.android.documentsui" for n in nodes):
+            raise RuntimeError("REPORT_ENTRY_PREVIOUS_PICKER")
+        if driver.button(tree,driver.SHARE):
+            if action in {"取回已生成的 ZIP","取回上次报告或继续生成"}:
+                return
+            driver.adb("shell","input","keyevent","KEYCODE_BACK")
+            continue
+        if any("启动保护模式" in n.get("text","") for n in nodes):
+            raise RuntimeError("REPORT_ENTRY_LAUNCH_SAFE_MODE")
+        button=next((n for n in nodes if n.get("class")=="android.widget.Button" and
+                     n.get("text","").startswith(driver.REPORT) and n.get("enabled")=="true"),None)
+        if button is not None and not menu:
+            l,t,r,b=map(int,re.findall(r"-?\d+",button.get("bounds","")))
+            if b-t>=24:
+                driver.adb("shell","input","tap",str((l+r)//2),str((t+b)//2))
+                time.sleep(.4)
+                continue
+        scrolls=[n for n in nodes if n.get("scrollable")=="true" and (not menu or n.get("class")!="android.widget.ScrollView")]
+        if not scrolls:
+            time.sleep(.4)
+            continue
+        l,t,r,b=map(int,re.findall(r"-?\d+",scrolls[0].get("bounds","")))
+        if b-t<40:
+            continue
+        # One overlapping viewport at a time. Three full flings can skip the
+        # report button and leave the historical scanner stuck at the bottom.
+        fingerprint=tuple((n.get("resource-id"),n.get("class"),n.get("bounds"),
+                           n.get("text","")[:6]) for n in nodes if n.get("clickable")=="true")
+        stalled=stalled+1 if fingerprint==previous else 0
+        previous=fingerprint
+        if stalled>=2:
+            direction=-direction
+            stalled=0
+        trace.append(dict(attempt=attempt,menu=menu,buttons=len(fingerprint),direction=direction))
+        (driver.OUT/"report-navigation-steps.json").write_text(json.dumps(trace))
+        x=(l+r)//2
+        low=t+(b-t)*3//4
+        high=t+(b-t)//4
+        start,end=(low,high) if direction==1 else (high,low)
+        driver.adb("shell","input","swipe",str(x),str(start),str(x),str(end),"490")
+    raise RuntimeError("REPORT_ENTRY_NOT_FOUND_AFTER_VISIBLE_SCROLL")
+
+
 def await_json(driver, path, match, seconds):
     deadline = time.monotonic() + seconds
     while time.monotonic() < deadline:
@@ -43,7 +112,7 @@ def cancel_fresh(driver):
                 and driver.adb("shell", "pidof", "com.starcore.research.r13:diagnostics", check=False).strip())
 
     for attempt in range(2):
-        driver.report_entry(launch=attempt == 0)
+        open_report(driver,launch=attempt == 0)
         try:
             current=await_json(driver,ROOT+"/current-job.json",full_report,90)
             break
@@ -62,7 +131,7 @@ def cancel_fresh(driver):
         state=json.loads(driver.adb("shell","cat",ROOT+"/jobs/"+job+"/job.json"))
         if state.get("stage") not in ACTIVE_REPORT:
             raise RuntimeError("Cancellation did not catch a live report: "+state.get("stage",""))
-        driver.report_entry("取消未完成的完整报告",launch=False)
+        open_report(driver,"取消未完成的完整报告",launch=False)
         marker=await_json(driver,ROOT+"/control-r69/cancel-"+job+".json",
                           lambda row:row.get("requestId")==job,30)
     finally:
