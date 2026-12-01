@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- The Gradle wrapper is pinned by version and download digest. -->
+    <issue id="AndroidGradlePluginVersion">
+        <ignore regexp="(^|.*/)gradle/wrapper/gradle-wrapper[.]properties$" />
+    </issue>
+</lint>

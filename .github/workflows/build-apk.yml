@@ -534,6 +534,21 @@ jobs:
             set -e
             python3 -B app-source/tools/r342/ci_candidate_tests.py
             if [ "$STAGE" = B12 ] && [ -f app-source/release/field173_plan_binding.json ]; then python3 -B dispatch/.github/scripts/r343-integration-probes.py; fi
+      - name: Check release lint on the application commit used for the signed APK
+        if: ${{ !cancelled() && steps.rev4.outputs.ledger != '' }}
+        working-directory: app-source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          mkdir -p "$RUNNER_TEMP/engineering"
+          rc=0
+          ./gradlew --no-daemon --max-workers=4 :app:lintRelease > "$RUNNER_TEMP/engineering/lint-release.log" 2>&1 || rc=$?
+          cp app/build/reports/lint-results-release.xml "$RUNNER_TEMP/engineering/lint-results-release.xml"
+          jq -n --arg source "$SOURCE" --arg dispatch "$GITHUB_SHA" --arg command ':app:lintRelease' \
+            --argjson exitCode "$rc" --arg xmlSha256 "$(sha256sum app/build/reports/lint-results-release.xml | cut -d' ' -f1)" \
+            '{sourceCommit:$source,dispatchCommit:$dispatch,command:$command,exitCode:$exitCode,xmlSha256:$xmlSha256}' \
+            > "$RUNNER_TEMP/engineering/lint-release-receipt.json"
+          exit "$rc"
       - name: Build exact source, restorable history and test evidence packages
         working-directory: app-source
         run: |
