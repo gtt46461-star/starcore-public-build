@@ -1,4 +1,4 @@
-name: R34.4 startup custody, prepared writer and development kernels on Android
+name: R34.4 executable graph mutation and fair replay writer on Android
 on:
   push:
     branches: ['verification/r344-report-recovery-20261201']
@@ -12,12 +12,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: startup-evidence
-            source: 0521e11195ed3a6b4b9a2aaa58379b72b405dbb2
-            classes: com.ethk3.novaonepro.R343RuntimeRepairInstrumentedTest,com.ethk3.novaonepro.ReportCheckSliceR344Test,com.ethk3.novaonepro.ReportSnapshotRecoveryR344Test
-          - name: replay-and-training
-            source: 07cba0ba190de6a9a6bcb9271a179ed124667da7
-            classes: com.ethk3.novaonepro.strategyv2.R344PreparedDatasetTest,com.ethk3.novaonepro.strategyv2.R335PreparedWriterRetryTest,com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest,com.ethk3.novaonepro.r952.R344NumericalRecoveryTest,com.ethk3.novaonepro.r952.R343TrainingNativeTest#createdFamilyMakesProgressThroughTheExistingTrainingOwner
+          - name: evolution-replay-and-training
+            source: b7eb732dbec4185e55ecb92c4f97076ef35193c6
+            classes: com.ethk3.novaonepro.r952.R344EvolutionNativeTest,com.ethk3.novaonepro.strategyv2.R344PreparedDatasetTest,com.ethk3.novaonepro.strategyv2.R335PreparedWriterRetryTest,com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest,com.ethk3.novaonepro.r952.R344NumericalRecoveryTest,com.ethk3.novaonepro.r952.R343TrainingNativeTest#createdFamilyMakesProgressThroughTheExistingTrainingOwner
     env:
       ENGINEERING_SOURCE: ${{ matrix.source }}
       CASES: ${{ matrix.classes }}
