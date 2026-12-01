@@ -48,9 +48,10 @@ def disposable_storage(ui):
 
 
 def available_data_kib(ui):
-    row = ui.adb('shell', 'df', '-k', '/data').strip().splitlines()[-1].split()
-    require(len(row) == 6 and row[-1] == '/data' and row[3].isdigit(), 'R344_DATA_PARTITION_MEASUREMENT')
-    return int(row[3])
+    value = ui.adb('shell', 'stat', '-f', '-c', '%a,%S', '/data').strip()
+    require(re.fullmatch(r'[0-9]+,[1-9][0-9]*', value), 'R344_DATA_PARTITION_MEASUREMENT:' + value)
+    blocks, block_bytes = map(int, value.split(','))
+    return blocks * block_bytes // 1024
 
 
 def verify_low_disk_resume(ui, build, retained, originals):
