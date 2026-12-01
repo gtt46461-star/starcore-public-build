@@ -88,7 +88,7 @@ REFS={
 }
 
 
-def verify(current,get_bytes,apk,run):
+def verify(current,get_bytes,apk,run,verify_native_log):
     report=json.loads(get_bytes("b02-storage-suite.json"))
     if (report["sourceCommit"]!=current["sourceCommit"] or report["sourceTree"]!=current["sourceTree"]
             or report["run"]!=str(run) or report["apkSha256"]!=apk or report["failures"]
@@ -98,7 +98,6 @@ def verify(current,get_bytes,apk,run):
         raw=get_bytes("b02-"+case+".log")
         if entry["exitCode"]!=0 or digest(raw)!=entry["sha256"] or DEVICE_METHODS[case] not in " ".join(entry["argv"]):
             raise ValueError("B02_NATIVE_ORIGINAL:"+case)
-    from b01_report_cases import verify_native_log
     def reopen(document, filename, field, key="readback", nested=None):
         original=get_bytes(filename)
         if digest(original)!=document["rawSha256"] or document["exitCode"]!=0:

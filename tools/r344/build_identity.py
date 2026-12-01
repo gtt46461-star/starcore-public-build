@@ -244,7 +244,7 @@ def signed_originals(current, batch, get_bytes, apk_sha, run):
     require(json.loads(get_bytes("baseline-check.json"))["source_verification"] == "PASS",
             "FIELD211_BASELINE_CHECK_REQUIRED")
     if current["repairBatch"] == "B02":
-        case_owner("b02_storage_cases").verify(current,get_bytes,apk_sha,run)
+        case_owner("b02_storage_cases").verify(current,get_bytes,apk_sha,run,case_owner("b01_report_cases").verify_native_log)
     if current["repairBatch"] in ("B01","B02"):
         case_owner("b01_report_cases").verify(current, get_bytes, apk_sha, run, records)
     return {"repairBatch":current["repairBatch"], "receiptSha256":hashlib.sha256(get_bytes("field211-cases.json")).hexdigest(),
