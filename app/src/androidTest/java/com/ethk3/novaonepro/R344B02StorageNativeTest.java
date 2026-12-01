@@ -191,7 +191,6 @@ public final class R344B02StorageNativeTest {
         DbStore store=new DbStore(app);
         try{
             Field173NativeEvidence.prepareResearchSchema(store);
-            V51Repository.ensure(store);
             DatabaseCoordinator coordinator=store.coordinatorForResearchR952();
             DatabaseCoordinator.WriteContext work=DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.MIGRATION,"R344_DEFERRED_REPLAY");
             DeferredEvidenceSnapshotR36.Snapshot snapshot=replayFixture();
@@ -202,6 +201,7 @@ public final class R344B02StorageNativeTest {
                     android.database.sqlite.SQLiteDatabase.class,DeferredEvidenceSnapshotR36.Header.class,byte[].class,String.class,long.class);
             enqueue.setAccessible(true);
             coordinator.runAtomicWriteOrThrowF01(work,db->{
+                V51Repository.ensure(db);
                 Batch34SchemaR930.ensure(db);
                 try{enqueue.invoke(null,db,snapshot.header(),bytes,hash,System.currentTimeMillis());}
                 catch(ReflectiveOperationException e){throw new IllegalStateException(e);}
