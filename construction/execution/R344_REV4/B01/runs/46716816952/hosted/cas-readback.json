@@ -1,0 +1,20 @@
+{
+  "checked": "74b3b138d027295ec0e6a44708f78cb23e83daa1",
+  "accepted": "4f55e6f9f8291f90573decf30e7c14604dc37ba7",
+  "buildRun": "46716816952",
+  "publicationRun": "46718626222",
+  "contenders": [
+    {
+      "writer": "one",
+      "commit": "19181e0d0ebf9f643f1103b91ce9105f13ed1915",
+      "exitCode": 1,
+      "log": "\nTo https://github.com/gtt46461-star/starcore-public-build\n ! [remote rejected] 19181e0d0ebf9f643f1103b91ce9105f13ed1915 -> verification/r344-rev4-state (cannot lock ref 'refs/heads/verification/r344-rev4-state': is at 4f55e6f9f8291f90573decf30e7c14604dc37ba7 but expected 74b3b138d027295ec0e6a44708f78cb23e83daa1)\nerror: failed to push some refs to 'https://github.com/gtt46461-star/starcore-public-build'\n"
+    },
+    {
+      "writer": "two",
+      "commit": "4f55e6f9f8291f90573decf30e7c14604dc37ba7",
+      "exitCode": 0,
+      "log": "\nTo https://github.com/gtt46461-star/starcore-public-build\n   74b3b13..4f55e6f  4f55e6f9f8291f90573decf30e7c14604dc37ba7 -> verification/r344-rev4-state\n"
+    }
+  ]
+}
