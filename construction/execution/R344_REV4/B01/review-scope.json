@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "d11cba623a1e72a936a883cf915f7defeeaa6339",
+  "sourceCommit": "8c6b83aa4bd35337ac0538d6f16c3dbb349aafde",
   "issues": {
     "R344-003": {
       "productionMethods": [
@@ -218,7 +218,7 @@
         "R344-008"
       ],
       "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
-      "blob": "e359ce494a9593fbcd71dc2054ecd44ff637a510"
+      "blob": "f38dcf72e0df1f45dc704358b1bbc1f2c086d321"
     },
     "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java": {
       "issueIds": [
@@ -502,7 +502,7 @@
         "R344-008"
       ],
       "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
-      "blob": "9bbf517985025ba69ba65f9f423377b5fa84de20"
+      "blob": "c0e9dc97502270283b198ab416248dcd7053d8e7"
     },
     "release/release_manifest.json": {
       "issueIds": [
@@ -514,7 +514,7 @@
         "R344-008"
       ],
       "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
-      "blob": "c79ec00ec3512d2ea87f04a51cc12396a3007ead"
+      "blob": "af1fa9b677045595dff10c6eb838fa02cbf857f6"
     },
     "release/research_dependencies_r967.json": {
       "issueIds": [
@@ -574,7 +574,7 @@
         "R344-008"
       ],
       "reason": "固定候选、实际升级前像、正常与压力导出以及独立 Android native 测试。",
-      "blob": "60964aceaabcbec1d06cb8a2c66ecb49cb6b3296"
+      "blob": "b8e848abc96b8b5abc8b513e3cfa251a951c2751"
     },
     "tools/r342/release_delivery.py": {
       "issueIds": [
@@ -593,7 +593,7 @@
         "R344-005"
       ],
       "reason": "将 018 的段输出与快照及原件散列绑定，按稳定前缀恢复。用原状态机导出，保留取消与低盘状态。",
-      "blob": "cf25c6e25a36d07263e3d598104f1e2b3eb543b5"
+      "blob": "bf6301da557630919494f79265eb2b9e1a5c67d5"
     },
     "tools/r344/b01_report_cases.py": {
       "issueIds": [
@@ -649,7 +649,7 @@
         "R344-007"
       ],
       "reason": "核验同一作业的发布索引、真实 SAF/跨 UID 读回及取消。",
-      "blob": "c14046b1e5730217043dee689aece7370ed4f219"
+      "blob": "e9cab91599edca362a6dcbc3acbed7adf108aced"
     },
     "tools/r344/run_report_check_budget_probe.py": {
       "issueIds": [
@@ -690,7 +690,7 @@
         "R344-008"
       ],
       "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
-      "blob": "242b9c44c3ace5368b71b08c4586d0c242ed95d6"
+      "blob": "4dd411742566b9789ec7a09288ff3ede874862c0"
     }
   }
 }
