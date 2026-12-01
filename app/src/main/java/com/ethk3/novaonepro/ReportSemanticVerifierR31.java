@@ -100,7 +100,8 @@ public final class ReportSemanticVerifierR31 {
         receipt.put("sourceCommit",map(document.get("snapshotWatermark")).get("sourceCommit"));receipt.put("reportSha256",ReportArchiveCP4.hash(new File(directory,"R30_REPORT.json"),control));
         receipt.put("chapters",12);receipt.put("metrics",44);receipt.put("checks",checks);receipt.put("catalogPages",pages);receipt.put("catalogHashXor",ReportArchiveCP4.hex(catalogDigest));receipt.put("rawEvidence",raw);
         List<Map<String,Object>> sections=new ArrayList<>();
-        for (int section=0;section<14;section++) {
+        boolean auditExecuted="EXECUTED".equals(map(checks.get("RSEC-018")).get("execution_state"));
+        for (int section=0;auditExecuted && section<14;section++) {
             File cursor=new File(directory,"audit-018-"+section+".json");
             if (!cursor.isFile()) break;
             JSONObject part=new JSONObject(ReportJobJournalCP12.readAtomic(cursor,1024*1024));
