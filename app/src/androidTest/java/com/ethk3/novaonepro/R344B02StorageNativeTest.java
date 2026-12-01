@@ -574,9 +574,12 @@ public final class R344B02StorageNativeTest {
             catch(java.io.IOException mismatch){assertEquals("REPORT_CLEANUP_PROFILE_OR_SNAPSHOT_MISMATCH",mismatch.getMessage());}
             assertTrue(image.isFile());
             envelope.put("includeRawEvidence",true);ReportJobJournalCP12.writeAtomic(originalRequest,envelope.toString());
+            try{ReportPublicationCP12.verifyPublishedZip(target,()->true);fail("Shared an unrecovered FAILED publication");}
+            catch(java.io.IOException refused){assertEquals("REPORT_ZIP_NOT_PUBLISHED",refused.getMessage());}
             ReportPublicationCP12.pruneTerminal(journal,"");
             ReportJobJournalCP12.Job recovered=ReportJobJournalCP12.Job.parse(ReportJobJournalCP12.readAtomic(new File(target,"job.json"),65536));
-            assertEquals("READY_TO_SHARE",recovered.stage);
+            File deferredReason=new File(target,"custody-retry-r344.json");
+            assertEquals(deferredReason.isFile()?ReportJobJournalCP12.readAtomic(deferredReason,4096):"Failed custody recovery","READY_TO_SHARE",recovered.stage);
             assertTrue(new File(target,"training-requests-r344.jsonl").isFile());
             try(ReportPublicationCP12.Lease open=ReportPublicationCP12.shared(target)){
                 try{ReportPublicationCP12.cleanRaw(target,state.publishedDir);fail("Removed input while share was held");}

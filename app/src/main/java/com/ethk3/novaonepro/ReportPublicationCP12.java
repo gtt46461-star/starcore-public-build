@@ -40,6 +40,11 @@ public final class ReportPublicationCP12 {
        profile="FULL_REPORT".equals(job.mode)?(requestRow.optBoolean("includeRawEvidence")?"FULL_RAW":"DIAGNOSTIC"):job.mode;
      }catch(IOException|JSONException unavailable){row.put("requestReadError",unavailable.getClass().getSimpleName());}
      row.put("profile",profile);
+     File retry=ReportArchiveVerifierCP12.inside(dir,"custody-retry-r344.json");
+     if(retry.isFile()){
+      JSONObject last=new JSONObject(readCustodyMetadata(dir,retry.getName(),4096));
+      if(job.jobId.equals(last.optString("jobId")))row.put("lastRecoveryReason",last.optString("reason"));
+     }
      row.put("publishedRecordPresent",ReportArchiveVerifierCP12.inside(dir,"published.json").isFile());
      row.put("deliveryIndexPresent",ReportArchiveVerifierCP12.inside(dir,"delivery/index.json").isFile());
      File cleanup=ReportArchiveVerifierCP12.inside(dir,"cleanup-r31.json");
@@ -303,6 +308,13 @@ public final class ReportPublicationCP12 {
   JSONObject index=delivery(job);boolean split=ZIP_PART_FORMAT_R30.equals(index.optString("format"));if(!split&&!"SCREPORT_SINGLE_ZIP_R992".equals(index.optString("format")))return false;
   ReportJobJournalCP12.Job state=ReportJobJournalCP12.Job.parse(ReportJobJournalCP12.readAtomic(new File(job,"job.json"),65536));
   if(!"READY_TO_SHARE".equals(state.stage))throw new IOException("REPORT_ZIP_NOT_PUBLISHED");
+  return verifySealedZipBytesR344(job,state,index,control);
+ }
+ private static boolean verifySealedZipBytesR344(File job,ReportJobJournalCP12.Job state,JSONObject index,ReportNativeCP4.Control control)throws Exception{
+  if(!state.jobId.equals(index.getString("jobId"))||!state.manifestSha.equals(index.getString("manifestSha256")))
+   throw new IOException("REPORT_SEALED_ZIP_JOB_IDENTITY");
+  boolean split=ZIP_PART_FORMAT_R30.equals(index.optString("format"));
+  if(!split&&!"SCREPORT_SINGLE_ZIP_R992".equals(index.optString("format")))return false;
   if(split){verifyPartsR30(job,index,control);File manifest=ReportArchiveVerifierCP12.inside(job,state.publishedDir+"/manifest.jsonl");if(!state.manifestSha.equals(ReportArchiveCP4.hash(manifest,control)))throw new IOException("REPORT_PUBLISH_HASH");return true;}
   JSONArray files=index.getJSONArray("files");if(files.length()!=1)throw new IOException("REPORT_SINGLE_ZIP_COUNT");
   JSONObject row=files.getJSONObject(0);if(!"SINGLE_ZIP".equals(row.getString("kind"))||!"delivery/STARCORE_FULL_REPORT.zip".equals(row.getString("path")))throw new IOException("REPORT_SINGLE_ZIP_IDENTITY");
@@ -350,8 +362,10 @@ public final class ReportPublicationCP12 {
     if(expected<0)throw new IOException("REPORT_INVENTORY_MEMBER_SIZE");
    }
   }
-  if(expected<0||!verifyPublishedZip(job,control))throw new IOException("REPORT_INVENTORY_DELIVERY_UNVERIFIED");
-  JSONArray files=delivery(job).getJSONArray("files");
+  JSONObject index=delivery(job);
+  ReportJobJournalCP12.Job state=ReportJobJournalCP12.Job.parse(readCustodyMetadata(job,"job.json",65536));
+  if(expected<0||!verifySealedZipBytesR344(job,state,index,control))throw new IOException("REPORT_INVENTORY_DELIVERY_UNVERIFIED");
+  JSONArray files=index.getJSONArray("files");
   java.util.Vector<InputStream> opened=new java.util.Vector<>();
   File temp=File.createTempFile("training-recovery-",".part",job);
   try{
@@ -477,7 +491,13 @@ public final class ReportPublicationCP12 {
     if(journal.recoverSealedPublicationR344(state,()->!Thread.currentThread().isInterrupted()
             &&android.os.SystemClock.elapsedRealtime()<deadline))ReportCleanupR31.enrollReadyDirectoryR31(directory,state);
    }catch(InterruptedIOException stop){throw stop;}
-   catch(Exception protectedInput){android.util.Log.w("ReportPublicationCP12","Failed publication retained: "+directory.getName(),protectedInput);}
+   catch(Exception protectedInput){
+    String detail=String.valueOf(protectedInput.getMessage());
+    String reason=detail.matches("[A-Z][A-Z0-9_:.]{1,150}")?detail:protectedInput.getClass().getSimpleName();
+    ReportJobJournalCP12.writeAtomic(new File(directory,"custody-retry-r344.json"),new JSONObject()
+            .put("jobId",directory.getName()).put("reason",reason).put("at",System.currentTimeMillis()).toString());
+    android.util.Log.w("ReportPublicationCP12","Failed publication retained: "+directory.getName(),protectedInput);
+   }
    ReportJobJournalCP12.writeAtomic(cursor,new JSONObject().put("jobId",directory.getName()).toString());
    break;
   }

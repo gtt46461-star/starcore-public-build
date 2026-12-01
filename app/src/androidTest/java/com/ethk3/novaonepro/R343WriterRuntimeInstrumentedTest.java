@@ -378,16 +378,10 @@ public final class R343WriterRuntimeInstrumentedTest {
                 Models.Draw one=fixtureDraw("202611250100",System.currentTimeMillis()-120000);
                 Models.Draw two=fixtureDraw("202611250101",System.currentTimeMillis()-60000);
                 checks.equal(2,store.saveDraws(List.of(one,two)),"Fixture inputs committed via ingress");
-                java.util.List<ReplayDatasetR27.Row> rows=new java.util.ArrayList<>();
-                try(Cursor c=store.readable().rawQuery("SELECT issue,n1,n2,n3,n4,n5,n6,n7,n8,n9,n10 FROM draws"
-                        +" WHERE issue IN (?,?) AND dirty=0 ORDER BY issue",new String[]{one.issue,two.issue})){
-                    while(c.moveToNext()){
-                        int[] digits=new int[10];for(int n=0;n<digits.length;n++)digits[n]=c.getInt(n+1);
-                        rows.add(new ReplayDatasetR27.Row(c.getString(0),ReplayDatasetR27.ordinalOf(c.getString(0)),digits));
-                    }
-                }
-                checks.equal(2,rows.size(),"Both replay rows reopened");
-                ReplayDatasetR27 data=ReplayDatasetR27.of(rows);
+                ReplayDatasetR27 data=com.ethk3.novaonepro.strategyv2.StoreR27.loadDataset(store.readable(),2);
+                checks.equal(2,data.size(),"Both replay rows reopened through the production calendar reader");
+                checks.equal(one.issue,data.issues[0],"First original issue");
+                checks.equal(two.issue,data.issues[1],"Second original issue");
                 long revision=ResearchInputPinR30R1.revision(store.readable(),data.datasetHash),at=System.currentTimeMillis();
                 checks.require(ResearchInputPinR30R1.load(store.readable(),data.datasetHash)==null,"Dataset original is new");
                 ResearchWriteQueueR27.Batch publication=new ResearchWriteQueueR27.Batch();
