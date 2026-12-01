@@ -76,7 +76,10 @@ def cover_install(serial, baseline, apk, release, originals, signed_reports=None
                 for failure in originals.glob('baseline-*-failure.cms'):
                     shutil.copyfile(failure,originals / (f'previous211-attempt-{ordinal}-' + failure.name))
                 capture_report_failure(serial, originals/f'previous211-attempt-{ordinal}.json', baseline_source)
-                adb(serial,'shell','am','force-stop',PACKAGE)
+                # 211 can emit a real FAILED snapshot before its initial schema
+                # commits. Leave the process running so initialization can finish.
+                import time
+                time.sleep(5)
         adb(serial, 'shell', 'am', 'force-stop', PACKAGE)
     original_db=None
     if (ROOT/'release/field211_plan_binding.json').exists():
