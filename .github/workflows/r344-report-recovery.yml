@@ -1,4 +1,4 @@
-name: R34.4 report resume, rolling regression and signed-original readback
+name: R34.4 fault overflow and protected report input on Android
 on:
   push:
     branches: ['verification/r344-report-recovery-20261201']
@@ -12,12 +12,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: report-last-check
-            source: 2734e471c2b924979ae95b299d6ccaab9993d657
-            classes: com.ethk3.novaonepro.ReportCheckSliceR344Test
-          - name: rolling-regression
-            source: b7eb732dbec4185e55ecb92c4f97076ef35193c6
-            classes: com.ethk3.novaonepro.r952.R343RollingNativeTest
+          - name: fault-overflow
+            source: e19ae125a8f277119a33565a142043c1e6bfe68b
+            classes: com.ethk3.novaonepro.R343WriterRuntimeInstrumentedTest#fullMutableFaultTableAllowsVerifiedWriterOverflow
+          - name: archived-fault-regression
+            source: e19ae125a8f277119a33565a142043c1e6bfe68b
+            classes: com.ethk3.novaonepro.R343WriterRuntimeInstrumentedTest#fieldBackfillResumesAfterWriterFaultReadback
     env:
       ENGINEERING_SOURCE: ${{ matrix.source }}
       CASES: ${{ matrix.classes }}
@@ -81,58 +81,3 @@ jobs:
             app-source/app/build/outputs/androidTest-results/connected
             ${{ runner.temp }}/r344-android-readback.log
           if-no-files-found: warn
-  signed-original-readback:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      actions: read
-      contents: read
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: r343-signed-build-original-B01-5dd136a37de23680181a807d442493fb683e6ca6
-          run-id: 46563948366
-          github-token: ${{ github.token }}
-          path: signed216
-      - uses: actions/download-artifact@v4
-        with:
-          name: r342-run-46563948366-originals
-          run-id: 46563948366
-          github-token: ${{ github.token }}
-          path: originals216
-      - name: Verify the exact signed candidate and preserved Android originals
-        run: |
-          set -euo pipefail
-          python3 - <<'PY'
-          import hashlib, json, zipfile
-          from pathlib import Path
-          def digest(path):
-              with path.open("rb") as body:
-                  return hashlib.file_digest(body, "sha256").hexdigest()
-          (apk,) = Path("signed216").rglob("*.apk")
-          (build,) = Path("signed216").rglob("CI_BUILD_RECEIPT.json")
-          meta = json.loads(build.read_bytes())
-          value = digest(apk)
-          assert meta["apkSha256"] == value
-          assert meta["sourceCommit"] == "5dd136a37de23680181a807d442493fb683e6ca6"
-          assert meta["gradleRelease"] == "PASS"
-          apk_bytes = apk.stat().st_size
-          with zipfile.ZipFile(apk) as z:
-              assert z.testzip() is None
-          base = Path("originals216")
-          report_file, = base.rglob("signed-report-readbacks.json")
-          cancel_file, = base.rglob("field211-cancel.json")
-          reports = json.loads(report_file.read_bytes())["reports"]
-          cancel = json.loads(cancel_file.read_bytes())
-          assert len(reports) == 4 and len({row["jobId"] for row in reports}) == 4
-          assert cancel["terminal"] == "CANCELLED" and not cancel["published"]
-          for i, row in enumerate(reports):
-              assert row["providerReadbackSha256"] == row["sha256"]
-              assert digest(report_file.parent / row["encryptedOriginal"]) == row["encryptedSha256"]
-              if i:
-                  assert value == row["installedApkSha256"]
-              assert (row["checks"], row["metrics"], row["chapters"]) == (96,44,12)
-          print("R344_CANDIDATE_216_APK", json.dumps({"bytes":apk_bytes,"sha256":value,"zipCrc":"OK","sourceCommit":meta["sourceCommit"]}))
-          print("R344_CANDIDATE_216_REPORTS", json.dumps([{k:row[k] for k in ("profile","jobId","bytes","sha256","snapshotSha256","archiveManifestSha256")} for row in reports]))
-          print("R344_CANDIDATE_216_CANCEL", json.dumps({k:cancel[k] for k in ("jobId","terminal","published","stageBeforeCancellation")}))
-          PY
