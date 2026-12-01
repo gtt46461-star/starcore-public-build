@@ -7,6 +7,7 @@ import android.database.sqlite.SQLiteDatabase;
 import android.os.SystemClock;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.platform.app.InstrumentationRegistry;
 
 import com.ethk3.novaonepro.DatabaseCoordinator;
 import com.ethk3.novaonepro.DbHelper;
@@ -25,7 +26,9 @@ import com.ethk3.novaonepro.V51ChecksumEngine;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.json.JSONObject;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -249,85 +252,215 @@ public final class R343TrainingNativeTest {
         proveLearnedFamily(true);
     }
 
+    @Test
+    public void prepareNumericalRestart() throws Exception {
+        Field173NativeEvidence.run((app, checks) -> {
+            DbStore store = open(app);
+            try {
+                String learner = provisionIndependentLinear(store, checks);
+                SQLiteDatabase db = store.readable();
+                JSONObject checkpoint = null;
+                String status = "";
+                long end = SystemClock.elapsedRealtime() + 300_000L;
+                while (SystemClock.elapsedRealtime() < end) {
+                    ResearchWorkBudgetR927.Scope scope = ResearchWorkBudgetR927.enter(850);
+                    try { ResearchTrainingHookRegistryR952.drainTrainingSlotCP11(store, System.nanoTime() + 850_000_000L); }
+                    finally { ResearchWorkBudgetR927.leave(scope); }
+                    checkpoint = runningCheckpoint(db, learner);
+                    if (checkpoint != null && "TRAIN".equals(checkpoint.getString("phase"))) break;
+                    try (Cursor row = db.rawQuery("SELECT status,cursor,last_error FROM " + ResearchTaskQueueR967.TABLE
+                            + " WHERE kind='TRAIN_CANDIDATE' AND candidate_id=?", new String[]{learner})) {
+                        if (row.moveToFirst()) {
+                            status = row.getString(0) + "|" + row.getString(1) + "|" + row.getString(2);
+                            if (ResearchTaskQueueR967.terminal(row.getString(0))) break;
+                        }
+                    }
+                    SystemClock.sleep(220L);
+                }
+                checks.require(checkpoint != null && "TRAIN".equals(checkpoint.getString("phase")),
+                        "Real TRAIN checkpoint must be durable before restart: " + status);
+                ResearchTaskQueueR967.Lease before = claimLinear(store, learner);
+                checks.require(before != null, "Original TRAIN owner must acquire the durable task");
+                JSONObject committed = runningCheckpoint(db, learner);
+                checks.equal(checkpoint.getString("checkpoint"), committed.getString("checkpoint"), "Claim preserves checkpoint");
+                ResearchTrainingHookRegistryR952.DevelopmentBatchCP11 prepared =
+                        ResearchTrainingHookRegistryR952.prepareCandidateBatchCP11(store, before, System.nanoTime() + 2_000_000_000L);
+                checks.require(prepared != null && !prepared.newCheckpointHash.equals(prepared.oldCheckpointHash),
+                        "Numeric preparation advances before the writer is called");
+                checks.equal(committed.getString("checkpoint"), prepared.oldCheckpointHash, "Prepared batch uses the persisted checkpoint");
+                checks.equal(committed.toString(), runningCheckpoint(db, learner).toString(), "Prepared result never crossed the writer");
+                committed.put("uncommitted", prepared.newCheckpointHash).put("pid", android.os.Process.myPid())
+                        .put("databaseIdentity", RuntimeObservationScopeR341.databaseIdentity(db));
+                checks.record("beforeRestart", committed);
+                database(checks, db, store.getLatestDrawIssue());
+            } finally { store.close(); }
+        });
+    }
+
+    @Test
+    public void reclaimNumericalRestart() throws Exception {
+        Field173NativeEvidence.run((app, checks) -> {
+            String encoded = InstrumentationRegistry.getArguments().getString("r344RestartOriginal");
+            checks.require(encoded != null, "Restart requires a captured first-process original");
+            JSONObject original = new JSONObject(new String(android.util.Base64.decode(encoded, android.util.Base64.URL_SAFE),
+                    StandardCharsets.UTF_8));
+            DbStore store = open(app);
+            try {
+                SQLiteDatabase db = store.readable();
+                String learner = original.getString("learner");
+                checks.require(original.getInt("pid") != android.os.Process.myPid(), "A new Android process reopens training");
+                checks.equal(original.getString("databaseIdentity"), RuntimeObservationScopeR341.databaseIdentity(db),
+                        "The exact prior database remains open after restart");
+                JSONObject reopened = runningCheckpoint(db, learner);
+                for (String identity : new String[]{"taskId", "protocol", "input", "cursor", "checkpoint", "owner"}) {
+                    checks.equal(original.getString(identity), reopened.getString(identity), "Saved identity " + identity);
+                }
+                checks.equal(original.getLong("taskGeneration"), reopened.getLong("taskGeneration"), "Unchanged durable task fence before claim");
+                checks.equal(original.getLong("checkpointGeneration"), reopened.getLong("checkpointGeneration"), "Checkpoint generation remains separately unchanged");
+                checks.equal("RUNNING", reopened.getString("status"), "A crash has left the original task active");
+                ResearchTaskQueueR967.Lease lease = claimLinear(store, learner);
+                checks.require(lease != null, "New process must reclaim the original task through the queue owner");
+                checks.equal(reopened.getString("taskId"), lease.id, "Exact task identity survives restart");
+                checks.equal(reopened.getString("cursor"), lease.cursor, "Resume starts at the saved numerical cursor");
+                checks.require(!lease.owner.equals(reopened.getString("owner")), "A restarted process receives a new owner");
+                checks.equal(reopened.getLong("taskGeneration") + 1, lease.generation, "The new lease has a strictly newer fence");
+                ResearchTrainingHookRegistryR952.DevelopmentBatchCP11 resumed =
+                        ResearchTrainingHookRegistryR952.prepareCandidateBatchCP11(store, lease, System.nanoTime() + 2_000_000_000L);
+                checks.require(resumed != null, "The original numerical adapter must decode and resume");
+                checks.equal(reopened.getString("checkpoint"), resumed.oldCheckpointHash, "Uncommitted old process work was not loaded");
+                checks.equal(reopened.getLong("checkpointGeneration"), resumed.oldCheckpointGeneration, "Apply against the original checkpoint fence");
+                String status = store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("CP12_TRAIN_COMMIT",
+                        tx -> ResearchDirectorR952.commitCandidateBatchCP11(tx, lease, resumed));
+                checks.require(status.equals("YIELDED") || status.matches("[0-9a-f]{64}"), "The successor writes through the original owner");
+                boolean replayRejected = store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R344_VERIFY_STALE_TRAIN_LEASE", tx -> {
+                    try { ResearchDirectorR952.commitCandidateBatchCP11(tx, lease, resumed); }
+                    catch (IllegalStateException stale) { return "TRAIN_COMMIT_IDENTITY_OR_LEASE".equals(stale.getMessage()); }
+                    throw new AssertionError("Reusing a committed lease changed training twice");
+                });
+                checks.equal(true, replayRejected, "Replay of a consumed lease is rejected by the real commit");
+                checks.record("afterRestart", new JSONObject().put("pid", android.os.Process.myPid())
+                        .put("owner", lease.owner).put("taskId", lease.id).put("taskGeneration", lease.generation)
+                        .put("checkpointGeneration", resumed.oldCheckpointGeneration).put("checkpoint", resumed.oldCheckpointHash));
+                finishIndependentLinear(store, checks, learner);
+                database(checks, db, store.getLatestDrawIssue());
+            } finally { store.close(); }
+        });
+    }
+
+    private static ResearchTaskQueueR967.Lease claimLinear(DbStore store, String learner) {
+        long end = SystemClock.elapsedRealtime() + 5_000L;
+        do {
+            ResearchTaskQueueR967.Lease lease = store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("CP12_CLAIM_TRAIN_CANDIDATE",
+                    tx -> ResearchTaskQueueR967.claimFor(tx, "TRAIN_CANDIDATE", learner, System.currentTimeMillis()));
+            if (lease != null) return lease;
+            SystemClock.sleep(100L);
+        } while (SystemClock.elapsedRealtime() < end);
+        return null;
+    }
+
+    private static JSONObject runningCheckpoint(SQLiteDatabase db, String learner) throws Exception {
+        try (Cursor row = db.rawQuery("SELECT t.task_id,t.stream_seq,t.input_hash,t.cursor,t.status,t.lease_owner,t.generation,"
+                + "c.phase,c.payload_hash,c.lease_generation FROM " + ResearchTaskQueueR967.TABLE
+                + " t JOIN research_task_checkpoint_v2 c ON c.task_id=t.task_id"
+                + " WHERE t.kind='TRAIN_CANDIDATE' AND t.candidate_id=?", new String[]{learner})) {
+            if (!row.moveToFirst()) return null;
+            return new JSONObject().put("learner", learner).put("taskId", row.getString(0)).put("protocol", row.getString(1))
+                    .put("input", row.getString(2)).put("cursor", row.getString(3)).put("status", row.getString(4))
+                    .put("owner", row.getString(5)).put("taskGeneration", row.getLong(6)).put("phase", row.getString(7))
+                    .put("checkpoint", row.getString(8)).put("checkpointGeneration", row.getLong(9));
+        }
+    }
+
     private void proveLearnedFamily(boolean verifyRolling) throws Exception {
         Field173NativeEvidence.run((app, checks) -> {
             DbStore store = open(app);
             try {
                 SQLiteDatabase db = store.readable();
-                long catalogEnd = SystemClock.elapsedRealtime()+240_000L;
-                while (ModernSeedFactoryCP12.verifiedMaterializedCountR343(db) == 0
-                        || R343RollingNativeTest.scalar(db,"SELECT count(*) FROM research_molecule_seed_v2"
-                            + " WHERE state='VALIDATED' AND position=1",null)==0L) {
-                    checks.require(SystemClock.elapsedRealtime()<catalogEnd,"Verified catalog must materialize a real seed");
-                    ModernSeedFactoryCP12.maintain(store,System.nanoTime()+850_000_000L);
-                }
-                checks.equal(1050,store.saveDraws(R342DevelopmentTestCases.history(1050)),"Continuous legal history");
-                for (int page=0;page<3;page++) SettlementTaskStoreR36.terminalizeAuditedNoPredrawBacklog(store,500);
-                checks.equal(0L,R343RollingNativeTest.scalar(db,"SELECT count(*) FROM "+DbHelper.TABLE_R36_SETTLEMENT_TASK
-                        + " WHERE status<>'NO_PREDRAW_CANONICAL_TERMINAL'",null),"No fixture predicted draw counted as settled");
-                checks.equal(0L,R343RollingNativeTest.scalar(db,"SELECT count(*) FROM "+ResearchEvaluationRunR967.EVAL,null),
-                        "No frozen teacher is available before this candidate trains");
-                checks.equal(0L,R343RollingNativeTest.scalar(db,"SELECT count(*) FROM "+ResearchPlatformStoreR929.TABLE_CERTIFICATE,null),
-                        "Calibration and certificates are unnecessary for independent DEV");
+                String learner = provisionIndependentLinear(store, checks);
 
-                // Select the LINEAR slot in this isolated test. The original owner still selects,
-                // verifies and compiles the stored seed and commits the only native training task.
-                store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R344_TEST_LINEAR_SLOT", w -> {
-                    w.execSQL("UPDATE "+ModernFamilyFactoryCP12.WHEEL+" SET next_family=? WHERE singleton=1",
-                            new Object[]{CandidateAstR952.Family.LINEAR.ordinal()});
-                    return null;
-                });
-                SystemClock.sleep(5_100L); // The original family wait receipt uses its normal retry delay.
-                String registration=ModernFamilyFactoryCP12.maintain(store,System.nanoTime()+12_000_000_000L);
-                checks.require(registration.matches("[a-f0-9]{64}"),"The linear family must register: "+registration);
-                String learner;
-                try (Cursor created=db.rawQuery("SELECT candidate_id FROM "+ModernFamilyFactoryCP12.CREATION
-                        + " WHERE family='LINEAR' AND state='REGISTERED'",null)) {
-                    checks.require(created.moveToFirst(),"Actual registered linear learner");
-                    learner=created.getString(0);
-                }
-
-                long runEnd=SystemClock.elapsedRealtime()+300_000L;
-                String taskState="";
-                while (SystemClock.elapsedRealtime()<runEnd) {
-                    ResearchWorkBudgetR927.Scope scope=ResearchWorkBudgetR927.enter(850);
-                    try { ResearchTrainingHookRegistryR952.drainTrainingSlotCP11(store,System.nanoTime()+850_000_000L); }
-                    finally { ResearchWorkBudgetR927.leave(scope); }
-                    try (Cursor task=db.rawQuery("SELECT status,cursor,last_error FROM "+ResearchTaskQueueR967.TABLE
-                            + " WHERE candidate_id=? AND kind='TRAIN_CANDIDATE'",new String[]{learner})) {
-                        checks.require(task.moveToFirst(),"The same TRAIN task remains readable");
-                        taskState=task.getString(0)+"|"+task.getString(1)+"|"+task.getString(2);
-                        if ("COMPLETED".equals(task.getString(0))||"FAILED_TERMINAL".equals(task.getString(0)))break;
-                    }
-                    SystemClock.sleep(220L);
-                }
-                checks.require(taskState.startsWith("COMPLETED|"),"Original LINEAR task must commit: "+taskState);
-                try (Cursor row=db.rawQuery("SELECT a.artifact_hash,a.payload_hash,a.validation_sample_n,d.receipt_hash,"
-                        + "d.validation_hash,d.receipt_json,c.future_n,c.may_create_real FROM r952_artifact a"
-                        + " JOIN research_development_receipt_v2 d ON d.artifact_hash=a.artifact_hash"
-                        + " JOIN r952_candidate c ON c.candidate_id=a.candidate_id"
-                        + " WHERE a.candidate_id=? AND a.training_kind='DEVELOPMENT_AST3'",new String[]{learner})) {
-                    checks.require(row.moveToFirst(),"The original trainer emits a model and a receipt");
-                    org.json.JSONObject receipt=new org.json.JSONObject(row.getString(5));
-                    checks.require(receipt.getLong("optimizerSteps")>0L,"A real learned result commits optimizer steps");
-                    checks.equal(120,row.getInt(2),"Keep the original validation split");
-                    checks.equal(0,row.getInt(6),"DEV does not create independent Future samples");
-                    checks.equal(0,row.getInt(7),"DEV cannot confer REAL eligibility");
-                    checks.record("artifactHash",row.getString(0));
-                    checks.record("modelHash",row.getString(1));
-                    checks.record("developmentReceipt",row.getString(3));
-                    checks.record("validationHash",row.getString(4));
-                    checks.record("optimizerSteps",receipt.getLong("optimizerSteps"));
-                    checks.record("learner",learner);
-                }
-                checks.equal(0L,R343RollingNativeTest.scalar(db,"SELECT count(*) FROM "+DbHelper.TABLE_REAL_TRADE_LEDGER,null),
-                        "No real trades are granted by the fixture");
+                finishIndependentLinear(store, checks, learner);
                 if (verifyRolling) verifyRollingAfterOwnedSettlement(store, learner, checks);
                 database(checks,db,store.getLatestDrawIssue());
             } finally {
                 store.close();
             }
         });
+    }
+
+    private static String provisionIndependentLinear(DbStore store, Field173NativeEvidence.Checks checks) throws Exception {
+        SQLiteDatabase db = store.readable();
+        long catalogEnd = SystemClock.elapsedRealtime()+240_000L;
+        while (ModernSeedFactoryCP12.verifiedMaterializedCountR343(db) == 0
+                || R343RollingNativeTest.scalar(db,"SELECT count(*) FROM research_molecule_seed_v2"
+                    + " WHERE state='VALIDATED' AND position=1",null)==0L) {
+            checks.require(SystemClock.elapsedRealtime()<catalogEnd,"Verified catalog must materialize a real seed");
+            ModernSeedFactoryCP12.maintain(store,System.nanoTime()+850_000_000L);
+        }
+        checks.equal(1050,store.saveDraws(R342DevelopmentTestCases.history(1050)),"Continuous legal history");
+        for (int page=0;page<3;page++) SettlementTaskStoreR36.terminalizeAuditedNoPredrawBacklog(store,500);
+        checks.equal(0L,R343RollingNativeTest.scalar(db,"SELECT count(*) FROM "+DbHelper.TABLE_R36_SETTLEMENT_TASK
+                + " WHERE status<>'NO_PREDRAW_CANONICAL_TERMINAL'",null),"No fixture predicted draw counted as settled");
+        checks.equal(0L,R343RollingNativeTest.scalar(db,"SELECT count(*) FROM "+ResearchEvaluationRunR967.EVAL,null),
+                "No frozen teacher is available before this candidate trains");
+        checks.equal(0L,R343RollingNativeTest.scalar(db,"SELECT count(*) FROM "+ResearchPlatformStoreR929.TABLE_CERTIFICATE,null),
+                "Calibration and certificates are unnecessary for independent DEV");
+
+        // Select the LINEAR slot in this isolated test. The original owner still selects,
+        // verifies and compiles the stored seed and commits the only native training task.
+        store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R344_TEST_LINEAR_SLOT", w -> {
+            w.execSQL("UPDATE "+ModernFamilyFactoryCP12.WHEEL+" SET next_family=? WHERE singleton=1",
+                    new Object[]{CandidateAstR952.Family.LINEAR.ordinal()});
+            return null;
+        });
+        SystemClock.sleep(5_100L); // The original family wait receipt uses its normal retry delay.
+        String registration=ModernFamilyFactoryCP12.maintain(store,System.nanoTime()+12_000_000_000L);
+        checks.require(registration.matches("[a-f0-9]{64}"),"The linear family must register: "+registration);
+        String learner;
+        try (Cursor created=db.rawQuery("SELECT candidate_id FROM "+ModernFamilyFactoryCP12.CREATION
+                + " WHERE family='LINEAR' AND state='REGISTERED'",null)) {
+            checks.require(created.moveToFirst(),"Actual registered linear learner");
+            learner=created.getString(0);
+        }
+        return learner;
+    }
+
+    private static void finishIndependentLinear(DbStore store, Field173NativeEvidence.Checks checks, String learner) throws Exception {
+        SQLiteDatabase db = store.readable();
+        long runEnd=SystemClock.elapsedRealtime()+300_000L;
+        String taskState="";
+        while (SystemClock.elapsedRealtime()<runEnd) {
+            ResearchWorkBudgetR927.Scope scope=ResearchWorkBudgetR927.enter(850);
+            try { ResearchTrainingHookRegistryR952.drainTrainingSlotCP11(store,System.nanoTime()+850_000_000L); }
+            finally { ResearchWorkBudgetR927.leave(scope); }
+            try (Cursor task=db.rawQuery("SELECT status,cursor,last_error FROM "+ResearchTaskQueueR967.TABLE
+                    + " WHERE candidate_id=? AND kind='TRAIN_CANDIDATE'",new String[]{learner})) {
+                checks.require(task.moveToFirst(),"The same TRAIN task remains readable");
+                taskState=task.getString(0)+"|"+task.getString(1)+"|"+task.getString(2);
+                if ("COMPLETED".equals(task.getString(0))||"FAILED_TERMINAL".equals(task.getString(0)))break;
+            }
+            SystemClock.sleep(220L);
+        }
+        checks.require(taskState.startsWith("COMPLETED|"),"Original LINEAR task must commit: "+taskState);
+        try (Cursor row=db.rawQuery("SELECT a.artifact_hash,a.payload_hash,a.validation_sample_n,d.receipt_hash,"
+                + "d.validation_hash,d.receipt_json,c.future_n,c.may_create_real FROM r952_artifact a"
+                + " JOIN research_development_receipt_v2 d ON d.artifact_hash=a.artifact_hash"
+                + " JOIN r952_candidate c ON c.candidate_id=a.candidate_id"
+                + " WHERE a.candidate_id=? AND a.training_kind='DEVELOPMENT_AST3'",new String[]{learner})) {
+            checks.require(row.moveToFirst(),"The original trainer emits a model and a receipt");
+            org.json.JSONObject receipt=new org.json.JSONObject(row.getString(5));
+            checks.require(receipt.getLong("optimizerSteps")>0L,"A real learned result commits optimizer steps");
+            checks.equal(120,row.getInt(2),"Keep the original validation split");
+            checks.equal(0,row.getInt(6),"DEV does not create independent Future samples");
+            checks.equal(0,row.getInt(7),"DEV cannot confer REAL eligibility");
+            checks.record("artifactHash",row.getString(0));
+            checks.record("modelHash",row.getString(1));
+            checks.record("developmentReceipt",row.getString(3));
+            checks.record("validationHash",row.getString(4));
+            checks.record("optimizerSteps",receipt.getLong("optimizerSteps"));
+            checks.record("learner",learner);
+        }
+        checks.equal(0L,R343RollingNativeTest.scalar(db,"SELECT count(*) FROM "+DbHelper.TABLE_REAL_TRADE_LEDGER,null),
+                "No real trades are granted by the fixture");
     }
 
     private static void verifyRollingAfterOwnedSettlement(DbStore store, String learner,
