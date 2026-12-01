@@ -9,6 +9,8 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicReference;
 import org.json.*;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -62,6 +64,67 @@ public final class ReportMetadataExportDeviceTest {
         File root=new File(InstrumentationRegistry.getInstrumentation().getTargetContext().getCacheDir(),"report-without-rowid-"+UUID.randomUUID());assertTrue(root.mkdirs());File database=new File(root,"snapshot.db");
         try{try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(database,null)){fixture(db);}try(SQLiteDatabase snapshot=SQLiteDatabase.openDatabase(database.getAbsolutePath(),null,SQLiteDatabase.OPEN_READONLY)){verify(snapshot,root);}}
         finally{File[] files=root.listFiles();if(files!=null)for(File f:files)assertTrue(f.delete());assertTrue(root.delete());}
+    }
+    @Test public void cancellationReleasesAnAlreadyExecutingNativeGroupingQuery() throws Exception {
+        File cache=InstrumentationRegistry.getInstrumentation().getTargetContext().getCacheDir();
+        File file=File.createTempFile("r344-group-query-", ".sqlite", cache);
+        android.os.CancellationSignal query=new android.os.CancellationSignal();
+        AtomicReference<Thread> worker=new AtomicReference<>();
+        CountDownLatch groupDispatched=new CountDownLatch(1);
+        ExecutorService executor=Executors.newSingleThreadExecutor(runnable->{
+            Thread thread=new Thread(runnable,"r344-bounded-test-query");
+            worker.set(thread);
+            return thread;
+        });
+        try {
+            try(SQLiteDatabase setup=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                setup.execSQL("CREATE TABLE fixture_numbers(i INTEGER PRIMARY KEY)");
+                setup.execSQL("WITH RECURSIVE n(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM n WHERE i<15000)"
+                        +" INSERT INTO fixture_numbers SELECT i FROM n");
+                setup.execSQL("CREATE VIEW expensive_status AS SELECT CAST((a.i+b.i)%20 AS TEXT) status"
+                        +" FROM fixture_numbers a CROSS JOIN fixture_numbers b");
+            }
+            Future<Boolean> run=executor.submit(()->{
+                try(SQLiteDatabase read=SQLiteDatabase.openDatabase(file.getPath(),null,SQLiteDatabase.OPEN_READONLY)){
+                    ReportNativeCP4.Control active=new ReportNativeCP4.Control(){
+                        @Override public boolean shouldContinue(){return true;}
+                        @Override public android.os.CancellationSignal diagnosticQueryCancellation(){
+                            groupDispatched.countDown();
+                            return query;
+                        }
+                    };
+                    try {
+                        ReportMetadataStreamR81.writeGroups(read,"expensive_status","status",new StringWriter(),active,false);
+                        return false;
+                    }catch(android.os.OperationCanceledException stopped){
+                        return true;
+                    }
+                }
+            });
+            assertTrue("The grouping query reached its own cancellation attachment",
+                    groupDispatched.await(4,TimeUnit.SECONDS));
+            long deadline=android.os.SystemClock.elapsedRealtime()+4000L;
+            boolean executing=false;
+            while(!run.isDone()&&android.os.SystemClock.elapsedRealtime()<deadline){
+                for(StackTraceElement frame:worker.get().getStackTrace()){
+                    if("android.database.sqlite.SQLiteConnection".equals(frame.getClassName())
+                            &&"nativeExecuteForCursorWindow".equals(frame.getMethodName())) {
+                        executing=true;
+                        break;
+                    }
+                }
+                if(executing)break;
+                android.os.SystemClock.sleep(5L);
+            }
+            assertTrue("SQLite was already executing the GROUP BY before cancelling",executing);
+            query.cancel();
+            assertTrue("The native statement really exited and its read handle closed",run.get(4,TimeUnit.SECONDS));
+        }finally{
+            query.cancel();
+            executor.shutdownNow();
+            assertTrue(executor.awaitTermination(4,TimeUnit.SECONDS));
+            assertTrue(SQLiteDatabase.deleteDatabase(file));
+        }
     }
     public static void verifyDirectoryAliases(File directory)throws Exception{
         java.nio.file.Path root=directory.toPath(),data=root.resolve("data");Files.createDirectories(data.resolve("app/files"));Files.createSymbolicLink(root.resolve("user0"),data);
