@@ -149,29 +149,30 @@ public final class ResearchRetentionStoreR30 {
         db.execSQL(INDEX_DDL);db.execSQL(RUN_DDL);db.execSQL(FILE_DDL);
     }
     static void installProtectionUnitR34(SQLiteDatabase db,String source) {
-        if(!db.inTransaction() || !ResearchRetentionR30.PROTECTED_TABLES.contains(source))
+        if(!db.inTransaction() || !ResearchRetentionR30.PROTECTED_TABLES.contains(source)) {
             throw new IllegalStateException("R34_RETENTION_UNIT_OWNER");
-            if(!exists(db,source))return;List<String[]> columns=columns(db,source);if(columns.isEmpty())throw new IllegalStateException("R30_RETENTION_SOURCE_COLUMNS:"+source);
-            String target="r30_keep_"+source;List<List<String>> metadata=new ArrayList<>();for(String[] c:columns)metadata.add(Arrays.asList(c));String encoded=JsonR27.write(metadata);String hash=StatsR27.sha256(encoded);
-            LinkedHashMap<String,String> guards=GapReferenceR31.expectedGuards(db,source,KeepArchiveRetirementR31.expectedGuards(db,source,KeepMismatchReferenceR31.expectedGuards(db,source,guardsR31(source,columns,hash))));
-            String[][] definitions=new String[guards.size()][];int guardIndex=0;for(Map.Entry<String,String> guard:guards.entrySet())definitions[guardIndex++]=new String[]{guard.getKey(),guard.getValue()};
-            boolean complete=requireGuardDefinitionsR31(db,definitions,false);
-            if(exists(db,target))requireArchiveDefinitionR31(db,target);
-            boolean same=false;try(Cursor c=db.rawQuery("SELECT 1 FROM r30_retention_archive_index WHERE source_table=? AND schema_hash=? AND archive_table=?",new String[]{source,KeepMismatchReferenceR31.effectiveSchemaHash(db,source,hash),target})){same=c.moveToFirst();}
-            if(same&&exists(db,target)){
-                Set<String> archived=new HashSet<>();for(String[] column:columns(db,target))archived.add(column[0]);
-                for(String[] column:columns)if(!archived.contains(column[0]))throw new DatabaseCoordinator.SchemaPendingR31("R31_RETENTION","ARCHIVE_DECLARED_COLUMN_MISSING:"+target+":"+column[0]);
-                if(complete)return;
-            }
-            StringBuilder ddl=new StringBuilder("CREATE TABLE IF NOT EXISTS ").append(q(target)).append("(__r30_id INTEGER PRIMARY KEY AUTOINCREMENT,__r30_at INTEGER NOT NULL,__r30_reason TEXT NOT NULL");
-            for(String[] column:columns){if(column[0].startsWith("__r30_"))throw new IllegalStateException("R30_RETENTION_RESERVED_COLUMN:"+source);ddl.append(',').append(q(column[0]));}ddl.append(')');db.execSQL(ddl.toString());
-            Set<String> archivedColumns=new HashSet<>();for(String[] column:columns(db,target))archivedColumns.add(column[0]);
-            for(String[] column:columns)if(!archivedColumns.contains(column[0]))db.execSQL("ALTER TABLE "+q(target)+" ADD COLUMN "+q(column[0]));
-            db.execSQL("INSERT OR IGNORE INTO r30_retention_archive_index(source_table,archive_table,schema_hash,columns_json,retained_rows,updated_at) VALUES(?,?,?,?,0,?)",new Object[]{source,target,KeepMismatchReferenceR31.effectiveSchemaHash(db,source,hash),encoded,System.currentTimeMillis()});
-            db.execSQL("UPDATE r30_retention_archive_index SET schema_hash=?,columns_json=?,updated_at=?,archive_table=? WHERE source_table=? AND (schema_hash<>? OR archive_table<>?)",new Object[]{KeepMismatchReferenceR31.effectiveSchemaHash(db,source,hash),encoded,System.currentTimeMillis(),target,source,KeepMismatchReferenceR31.effectiveSchemaHash(db,source,hash),target});
-            requireArchiveDefinitionR31(db,target);
-            for(String sql:guards.values())db.execSQL(sql);
-            requireGuardDefinitionsR31(db,definitions,true);
+        }
+        if(!exists(db,source))return;List<String[]> columns=columns(db,source);if(columns.isEmpty())throw new IllegalStateException("R30_RETENTION_SOURCE_COLUMNS:"+source);
+        String target="r30_keep_"+source;List<List<String>> metadata=new ArrayList<>();for(String[] c:columns)metadata.add(Arrays.asList(c));String encoded=JsonR27.write(metadata);String hash=StatsR27.sha256(encoded);
+        LinkedHashMap<String,String> guards=GapReferenceR31.expectedGuards(db,source,KeepArchiveRetirementR31.expectedGuards(db,source,KeepMismatchReferenceR31.expectedGuards(db,source,guardsR31(source,columns,hash))));
+        String[][] definitions=new String[guards.size()][];int guardIndex=0;for(Map.Entry<String,String> guard:guards.entrySet())definitions[guardIndex++]=new String[]{guard.getKey(),guard.getValue()};
+        boolean complete=requireGuardDefinitionsR31(db,definitions,false);
+        if(exists(db,target))requireArchiveDefinitionR31(db,target);
+        boolean same=false;try(Cursor c=db.rawQuery("SELECT 1 FROM r30_retention_archive_index WHERE source_table=? AND schema_hash=? AND archive_table=?",new String[]{source,KeepMismatchReferenceR31.effectiveSchemaHash(db,source,hash),target})){same=c.moveToFirst();}
+        if(same&&exists(db,target)){
+            Set<String> archived=new HashSet<>();for(String[] column:columns(db,target))archived.add(column[0]);
+            for(String[] column:columns)if(!archived.contains(column[0]))throw new DatabaseCoordinator.SchemaPendingR31("R31_RETENTION","ARCHIVE_DECLARED_COLUMN_MISSING:"+target+":"+column[0]);
+            if(complete)return;
+        }
+        StringBuilder ddl=new StringBuilder("CREATE TABLE IF NOT EXISTS ").append(q(target)).append("(__r30_id INTEGER PRIMARY KEY AUTOINCREMENT,__r30_at INTEGER NOT NULL,__r30_reason TEXT NOT NULL");
+        for(String[] column:columns){if(column[0].startsWith("__r30_"))throw new IllegalStateException("R30_RETENTION_RESERVED_COLUMN:"+source);ddl.append(',').append(q(column[0]));}ddl.append(')');db.execSQL(ddl.toString());
+        Set<String> archivedColumns=new HashSet<>();for(String[] column:columns(db,target))archivedColumns.add(column[0]);
+        for(String[] column:columns)if(!archivedColumns.contains(column[0]))db.execSQL("ALTER TABLE "+q(target)+" ADD COLUMN "+q(column[0]));
+        db.execSQL("INSERT OR IGNORE INTO r30_retention_archive_index(source_table,archive_table,schema_hash,columns_json,retained_rows,updated_at) VALUES(?,?,?,?,0,?)",new Object[]{source,target,KeepMismatchReferenceR31.effectiveSchemaHash(db,source,hash),encoded,System.currentTimeMillis()});
+        db.execSQL("UPDATE r30_retention_archive_index SET schema_hash=?,columns_json=?,updated_at=?,archive_table=? WHERE source_table=? AND (schema_hash<>? OR archive_table<>?)",new Object[]{KeepMismatchReferenceR31.effectiveSchemaHash(db,source,hash),encoded,System.currentTimeMillis(),target,source,KeepMismatchReferenceR31.effectiveSchemaHash(db,source,hash),target});
+        requireArchiveDefinitionR31(db,target);
+        for(String sql:guards.values())db.execSQL(sql);
+        requireGuardDefinitionsR31(db,definitions,true);
     }
     static String protectionDefinitionR34(SQLiteDatabase db,String source) {
         if(!exists(db,source))return StatsR27.sha256("R34_ABSENT:"+source);

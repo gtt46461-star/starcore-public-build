@@ -1922,7 +1922,7 @@ public final class SchemaDomainCoordinatorR926 {
         try{
             java.security.MessageDigest digest=java.security.MessageDigest.getInstance("SHA-256");
             digest.update(("R34_PROTECTED_ROWS_V1|"+source+"|"+String.join(",",columns)).getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            java.nio.ByteBuffer length=java.nio.ByteBuffer.allocate(Long.BYTES);
+            java.nio.ByteBuffer length=java.nio.ByteBuffer.allocate(Long.SIZE / Byte.SIZE);
             try(Cursor c=db.rawQuery("SELECT "+String.join(",",columns)+" FROM main."+source+" ORDER BY "+order,null)){
                 while(c.moveToNext()){
                     for(int i=0;i<columns.size();i++){

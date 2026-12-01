@@ -164,7 +164,7 @@ public final class AtomNetR27 {
         try{
             MessageDigest digest=MessageDigest.getInstance("SHA-256");
             digest.update("R342_ATOMNET_PARAMETERS_1".getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            ByteBuffer bytes=ByteBuffer.allocate(Long.BYTES);
+            ByteBuffer bytes=ByteBuffer.allocate(Long.SIZE / Byte.SIZE);
             for(double[] layer:layers){
                 bytes.putLong(0,layer.length);
                 digest.update(bytes.array());

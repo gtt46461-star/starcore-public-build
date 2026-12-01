@@ -3077,7 +3077,7 @@
       "role": "NUMERIC"
     },
     {
-      "dynamic_review_sha256": "08f38e8427c5aea536d2a5afbcbd5636a6235626f53314362866d9dbbee97ece",
+      "dynamic_review_sha256": "5d90aee1f0531f9186e0473fcb368d15b7b4ad3bb0908a236de68faa40aad41f",
       "path": "app/src/main/java/com/ethk3/novaonepro/StorageMaintenanceFileR82.java",
       "rationale": "R335 B01 精确源码复核：StorageMaintenanceFileR82.java。复用033原closed-offline维护owner、source lease、native完整typed/rowid复制、独立Android probe、原DbStore/模型/引用/待结算业务消费者及Binder PID实际死亡认证。补原manifest严格读回/源SHA/历史列验证、一次显式选择原备份的预算准入克隆、UI实际入口、原manifest/request/result全文持久receipt；原件保留，不改r82清理权限。退出VERIFIED_BUT_RETAINED，physicalFreeBytesReleased=0，cleanupAuthority=NONE。 保留旧证据与DEV原件；本次采用原R82失效机制，新规则不继承任何旧资格、证书或自然成绩。 动态入口仍仅固定 System.loadLibrary(\"starcore_report_cp4\")，相对033未增加载入目标；更新整文件已审字节pin。",
       "role": "NUMERIC"

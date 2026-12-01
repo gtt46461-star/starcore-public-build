@@ -357,12 +357,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3b3a52efb1247f63892503f30479501613bdf5d521cece8f0872241235d5b5fa",
+      "after_sha256": "f62d16172ef9b5733c297565f7b3843c7c798f47679ab6f0a86d7b545c317c1c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/CheckpointAuditContinuationR343.java",
-      "rationale": "A real 8 MiB bounded audit always restarted at the same root on repeated compact exports, leaving the same hashes unread. Continue by exact source/database and root set with prior page observations distinctly historical. Bad source bytes remain corrupt, missing bytes remain missing, and prior audits never grant model or GC authority.",
-      "reviewer": "STARCORE R34.3-173 construction correction R343-017"
+      "rationale": "B01-CTRL-02: Retains the two four-byte cursor-header fields on supported API levels.",
+      "reviewer": "STARCORE B01 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -1221,7 +1221,7 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "71669488fa60ea81fc5b25b9a23f4ac754ceedb22a25b1b9e6efc87dd0d17a2e",
+      "after_sha256": "e8062e92aa6ba280b1d6d61a5670c87c515f7ee6ddba692a6ef8471ca4b9560c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportCheckSliceR344.java",
@@ -1815,12 +1815,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3ecb4e94631799dff38fc40f6a4e2e396b6a259b40c671909ec1805b975ffce7",
+      "after_sha256": "820ee532c943f50a350d813a9bd42ba9d444707d4686fed35889b474b7caa86e",
       "before_role": "NUMERIC",
       "before_sha256": "1fe1ae6ad5ec799cea0900ebb828b1dc36cfbcf1c4b12761d753ec91dfcc237c",
       "path": "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java",
-      "rationale": "Installed 203 job a0847d23523f remained in INDEXING at last sampled check count 9 for 698395 ms. Isolate each canonical check deadline and preserve read failure evidence before subsequent checks, reuse the frozen research funnel and compute the schema fingerprint without spooling the digest input. Record the actual check identity. Independent field schema equivalence probe; current active SQL on handset was not captured.",
-      "reviewer": "STARCORE R34.3-173 construction correction R343-044"
+      "rationale": "B01-CTRL-02: Preserves the eight-byte row hash input width.",
+      "reviewer": "STARCORE B01 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -1995,12 +1995,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "95059d1a2d4476e4bb0bcf09c512b53fdad0c47ef9f83ce4b00186ea89b743d7",
+      "after_sha256": "47f24bb597617acacc7ff5f5b919d9613c4a69e426d584c64c79b1529a6c3a37",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/StorageBudgetR31.java",
-      "rationale": "Account for persistent control records and progress in distinct, bounded, precharged allowances. Progress reads only job samples. Protect file limits, free-space floor, OS lock and full evidence across publication.",
-      "reviewer": "STARCORE B12 report delivery correction"
+      "rationale": "B01-CTRL-02: Executes the existing stream API capability check before ScopeEntry traversal.",
+      "reviewer": "STARCORE B01 REV4"
     },
     {
       "after_role": "PRESENTATION",
@@ -2058,12 +2058,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "08f38e8427c5aea536d2a5afbcbd5636a6235626f53314362866d9dbbee97ece",
+      "after_sha256": "5d90aee1f0531f9186e0473fcb368d15b7b4ad3bb0908a236de68faa40aad41f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/StorageMaintenanceFileR82.java",
-      "rationale": "Charge the conservative closed database copy before rebuilding and verify measured growth prior to any swap.",
-      "reviewer": "R34.1 B10 disk admission, custody and actual chronology review"
+      "rationale": "B01-CTRL-02: Measures immediately available filesystem blocks through the existing StatFs owner.",
+      "reviewer": "STARCORE B01 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -2733,12 +2733,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b2dcc5c4db7eefde76019ee3047e460a574271e4e0c489cdc7113fd281379ccc",
+      "after_sha256": "1aecc01d46c60203edabb5dc67917458c08a3b1b2be657f5b100c3333256dffb",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetR27.java",
-      "rationale": "Digest actual parameter bytes before and after an optimizer step without changing gradient, moments, training labels or model outputs.",
-      "reviewer": "STARCORE R34.2 B08 source review"
+      "rationale": "B01-CTRL-02: Preserves eight-byte hash length coding on older Android.",
+      "reviewer": "STARCORE B01 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -5820,21 +5820,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6d19b9772012f618e9ed0f7b82b7c25c24a511f6abeda84a45fd097080502ca6",
+      "after_sha256": "a7bb1ebd9c54fafd96bd93e504fe99ef9f7feae6144cd059d99c571d387eae10",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchRetentionR30.java",
-      "rationale": "Distinguish unlinked logical bytes from observed filesystem free-space movement, retaining an explicit uncertainty field.",
-      "reviewer": "STARCORE R34.2 B10 source review"
+      "rationale": "B01-CTRL-02: Measures actual filesystem availability in Android and the host, preserving deletion and archive eligibility rules.",
+      "reviewer": "STARCORE B01 REV4"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3b4377e5c5a654fbe723cc0a47d54247c2a536b423ef0705f45f7a5383288557",
+      "after_sha256": "0c4325e81960ad07519e0e4753b68e0fa4e577cd98cad085ac3b5cd4ba0158f3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchRetentionStoreR30.java",
-      "rationale": "Reconcile interrupted unlink journals only for matching admitted canonical files and preserve unknown or still-present files for normal policy evaluation.",
-      "reviewer": "STARCORE R34.2 B10 source review"
+      "rationale": "B01-CTRL-02: Braces the existing writer/owner check and preserves the exact retention DDL and guard flow.",
+      "reviewer": "STARCORE B01 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -10376,7 +10376,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "6e68ecaa25c9f9219724c15e30603bc41184a2baf5d6dad64b378d77aa1c0270",
+  "reviewed_input_provenance_sha256": "c1e768ad0c130d66b55b6c921f1f4f947472a58614213ed0a480507f9812d687",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

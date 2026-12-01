@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /** Offline transport for the production factory runner and its registered six arms. */
+@androidx.annotation.RequiresApi(26)
 public final class QualityExperimentR341 {
     private static final String SCOPE="ENGINEERING_ONLY_SYNTHETIC_FULL_FACTORY";
     private QualityExperimentR341() {}

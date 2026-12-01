@@ -89,7 +89,19 @@ public final class ResearchRetentionR30 {
     }
     public static Result clean(File dataRoot,long budget,Audit audit)throws Exception{
         Census before=measure(dataRoot);Result result=new Result(before,budget);
-        result.usableBefore=dataRoot.getUsableSpace();
+        // Report immediately usable blocks. Counting reclaimable caches would overstate this observation.
+        com.ethk3.novaonepro.StorageBudgetR31.Space physical = directory -> {
+            if (!directory.isDirectory()) return 0;
+            if ("Dalvik".equals(System.getProperty("java.vm.name"))) {
+                try { return new android.os.StatFs(directory.getPath()).getAvailableBytes(); }
+                catch (IllegalArgumentException unavailable) { return 0; }
+            }
+            // The standalone JDK runner measures the same filesystem quantity.
+            if (!com.ethk3.novaonepro.DirectoryCursorR31.supportsDirectoryStreamR31()) return 0;
+            try { return java.nio.file.Files.getFileStore(directory.toPath()).getUsableSpace(); }
+            catch (IOException unavailable) { return 0; }
+        };
+        result.usableBefore=physical.available(dataRoot);
         if(budget<=0){result.state="UNKNOWN_INVALID_BUDGET";return result;}
         if(!before.complete){result.state="UNKNOWN_INCOMPLETE_CENSUS";return result;}
         if(before.bytes<=budget){result.state="WITHIN_BUDGET";return result;}
@@ -104,7 +116,7 @@ public final class ResearchRetentionR30 {
             audit.afterDelete(candidate,reference,deleted);
             if(deleted){result.filesDeleted++;result.deletedBytes+=candidate.bytes;remaining-=candidate.bytes;}
         }
-        result.after=measure(root);result.usableAfter=root.getUsableSpace();boolean eligibleRemaining=false;
+        result.after=measure(root);result.usableAfter=physical.available(root);boolean eligibleRemaining=false;
         for(Candidate candidate:result.after.candidates)if(candidate.kind.equals("RECOMPUTABLE_CACHE")||audit.retiredCopyReference(candidate)!=null){eligibleRemaining=true;break;}
         result.state=!result.after.complete?"UNKNOWN_INCOMPLETE_CENSUS":result.after.bytes<=budget?"WITHIN_BUDGET":result.filesDeleted>0&&eligibleRemaining?"MORE_RECOMPUTABLE_WORK":"BLOCKED_PROTECTED_DATA_BUDGET";
         return result;

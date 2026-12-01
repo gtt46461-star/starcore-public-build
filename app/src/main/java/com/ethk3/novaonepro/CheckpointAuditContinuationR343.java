@@ -29,7 +29,7 @@ final class CheckpointAuditContinuationR343 {
     static final int MAX_NODES = 16384;
     private static final int MAGIC = 0x52333433;
     private static final int HASH = 32, SOURCE = 40, DATABASE = 36;
-    private static final int HEADER = Integer.BYTES + SOURCE + DATABASE + 2 * HASH + 1 + Integer.BYTES;
+    private static final int HEADER = (Integer.SIZE / Byte.SIZE) + SOURCE + DATABASE + 2 * HASH + 1 + (Integer.SIZE / Byte.SIZE);
     private static final int ROW = 2 * HASH + 1;
     private static final int MAX_BYTES = HEADER + MAX_NODES * ROW + HASH;
     private static final byte[] EMPTY_HASH = new byte[HASH];

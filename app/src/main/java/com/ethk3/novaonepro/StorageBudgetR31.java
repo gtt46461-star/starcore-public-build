@@ -399,6 +399,7 @@ public final class StorageBudgetR31 {
         if(!file.exists())return new long[]{0,0};if(!file.getAbsoluteFile().equals(file.getCanonicalFile()))throw new Rejected("SCOPE_SYMLINK");
         long allocated=StorageCensusSU2.allocatedBytes(file);boolean known=allocated>=0;
         if(file.isFile())return new long[]{file.length(),allocated};
+        if (!DirectoryCursorR31.supportsDirectoryStreamR31()) throw new IOException("DIRECTORY_STREAM_UNSUPPORTED");
         final class Frame {final DirectoryCursorR31 cursor;final int depth;Frame(File directory,int depth)throws IOException{cursor=DirectoryCursorR31.open(directory);this.depth=depth;}}
         long bytes=0;int entries=0;Deque<Frame> stack=new ArrayDeque<>();
         try{stack.push(new Frame(file,0));while(!stack.isEmpty()){

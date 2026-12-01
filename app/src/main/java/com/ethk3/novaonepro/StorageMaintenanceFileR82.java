@@ -88,7 +88,6 @@ public final class StorageMaintenanceFileR82 {
     }
     // Physical free bytes on the exact database filesystem are a conservative preflight.
     // Quotas/other writers can still reject I/O; verified-copy failures preserve the original.
-    @android.annotation.SuppressLint("UsableSpace")
     public static Receipt rebuildAndSwap(File database)throws IOException {
         return rebuildAndSwap(database,null);
     }
@@ -100,7 +99,7 @@ public final class StorageMaintenanceFileR82 {
         if(!db.isFile())throw new IOException("original database missing");
         if(old.exists()||receipt(db).exists())throw new IOException("retained backup must be handled before another rebuild");
         if(out.exists())throw new IOException("unowned rebuilt file exists; preserved");clearClosedSidecars(db);
-        long before=db.length();long free=db.getParentFile().getUsableSpace();
+        long before=db.length();long free=availableRestoreBytesR31(db.getParentFile());
         if(free<=0)throw new IOException("filesystem free-byte measurement unavailable or empty; source preserved");
         long required=copyGrowthR341(before);
         if(free<required)throw new IOException("insufficient free space for verified offline copy: required="+required+" available="+free);

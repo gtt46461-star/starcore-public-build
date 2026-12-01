@@ -33,6 +33,7 @@ final class ReportCheckSliceR344 implements Closeable {
     static String auditSection(ReportReadContextCP4 ctx, int section, ReportReadContextCP4.Factory<String> read) {
         ctx.checkpoint();
         ctx.currentAuditSection = section;
+        ctx.checkStep("RSEC-018_AUDIT_" + section);
         String key = ctx.checkSliceIdentity()+"|RSEC-018|AUDIT_14_V1|"+section;
         try {
             File member = ReportArchiveVerifierCP12.inside(ctx.jobDirectory(), "audit-018-"+section+".json");

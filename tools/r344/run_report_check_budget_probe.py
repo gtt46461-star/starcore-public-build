@@ -140,36 +140,31 @@ def verify_low_disk_resume(ui, build, retained, originals):
 
 
 def budget_pause(ui, previous):
-    def active_check():
+    def new_request():
         pointer = document(ui, REPORT_ROOT + '/current-job.json')
         if not pointer or pointer.get('jobId') == previous:
             return None
         job = pointer['jobId']
         require(re.fullmatch(r'[a-f0-9]{64}', job) and job == pointer['requestId'], 'R344_CHECK_JOB_IDENTITY')
-        folder = f'{REPORT_ROOT}/jobs/{job}'
-        state = document(ui, folder + '/job.json')
-        progress = document(ui, folder + '/stage-progress.json')
-        if (state and progress and state['mode'] == 'FULL_REPORT' and state['stage'] == 'INDEXING'
-                and state['snapshotBytes'] > 0 and re.fullmatch(r'[a-f0-9]{64}', state['snapshotSha'])
-                and re.fullmatch(r'RSEC-[0-9]{3}', progress.get('activeCheck', ''))):
-            return folder, state, progress
-        return None
+        return f'{REPORT_ROOT}/jobs/{job}'
 
-    folder, state, progress = observe(active_check, 'R344_REPORT_NEVER_ENTERED_A_REAL_CHECK', 300)
-    pid = ui.adb('shell', 'pidof', PACKAGE + ':diagnostics').strip()
+    # Arm while the new request is still acquiring its snapshot. A sampled UI
+    # progress row from an earlier check can lag the actual section transition.
+    folder = observe(new_request, 'R344_REPORT_REQUEST_NOT_CREATED', 300)
+    watch = (f"i=0; while [ ! -s '{folder}/audit-018-0.json' ]; do "
+             "i=$((i+1)); [ $i -lt 20000 ] || exit 2; sleep 0.01; done; "
+             f'pid=$(pidof {PACKAGE}:diagnostics); [ -n "$pid" ] || exit 3; '
+             'kill -STOP "$pid" && echo "$pid"')
+    pid = ui.adb('shell', watch, timeout=300).strip()
     require(re.fullmatch(r'[1-9][0-9]*', pid), 'R344_DIAGNOSTICS_OWNER_IDENTITY')
-    # Watch inside the emulator so that ADB polling cannot skip the short section boundary.
-    # Stop this job's already identified diagnostics PID only after the first section is durable.
-    watch=(f"i=0; while [ ! -f '{folder}/audit-018-0.json' ]; do "
-           f"[ \"$(pidof {PACKAGE}:diagnostics)\" = '{pid}' ] || exit 1; "
-           "i=$((i+1)); [ $i -lt 15000 ] || exit 2; sleep 0.01; done; "
-           f"kill -STOP {pid}")
-    ui.adb('shell',watch,timeout=220)
     try:
         current = document(ui, folder + '/job.json')
         state=current
         progress=document(ui,folder+'/stage-progress.json')
         part=document(ui,folder+'/audit-018-0.json')
+        write_json(ui.OUT/'budget-pause-observed.json', {'pid':pid, 'stage':state['stage'],
+                   'activeCheck':progress.get('activeCheck'), 'checkStep':progress.get('checkStep'),
+                   'section0Sha256':part.get('sha256') if isinstance(part,dict) else None})
         require(progress['activeCheck']=='RSEC-018' and isinstance(part,dict)
                 and hashlib.sha256((part['key']+'|'+part['body']).encode()).hexdigest()==part['sha256'],
                 'R344_AUDIT_SECTION_PAUSE_MISSED')
