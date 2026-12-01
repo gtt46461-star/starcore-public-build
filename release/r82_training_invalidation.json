@@ -1266,12 +1266,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d63fc78f0e0f0d75f5e4bc2df0b94dec6b75c25964e19ba6956c7140f1b56ee5",
+      "after_sha256": "a22a05ccc0d1c8b044fa33e9c51f50d650f9c9ea5d60ca426b3ce02f745b877e",
       "before_role": "NUMERIC",
       "before_sha256": "db380466ffa8b042269e4b543218c914692867445658fac824824de0a6893859",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
-      "rationale": "Hand private slice yields to the existing durable report service and obtain owner samples independently of the copied SQL row.",
-      "reviewer": "STARCORE R34.4 B01 report owner review"
+      "rationale": "Separate immutable snapshot identity from attachment closure, refuse replacement of any bound damaged bytes, and resume verified publication inputs without another full database reservation.",
+      "reviewer": "STARCORE R34.4 R344-009"
     },
     {
       "after_role": "NUMERIC",
@@ -10367,7 +10367,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "a02d8a22f02d06c9c2b2c329a19b3bfd025a4e13f47218be77137302d517e661",
+  "reviewed_input_provenance_sha256": "20f0494be128be114bf820c1cd7c757f26e53e324c5e56caf0cd18304c357f07",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
