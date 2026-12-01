@@ -2382,12 +2382,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "30aec42498ffe8c5a5c71b75a5eeb01643b5d5c8b7c677210e8384a15b2c68aa",
+      "after_sha256": "cd1a18e9d87582018a726e51e50695b263ec706df20bce230899818c141dfbcb",
       "before_role": "NUMERIC",
       "before_sha256": "582615ddc093a226a55057c4a14a3a1f80143b24e3f8f38fc94c835c0536c5a7",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java",
-      "rationale": "Original evolution child transaction records typed structural change kind and retained lineage while preserving existing executable child admission.",
-      "reviewer": "STARCORE R34.3-173 exact PATCHSET review"
+      "rationale": "Read the original registered atoms by exact ID for graph-only mutations and sealed proposals. Keep the original eligibility, immutable proposal/fence, candidate compiler and Director TRAIN transaction without requiring unrelated registry rows.",
+      "reviewer": "CODEX_R344_032"
     },
     {
       "after_role": "NUMERIC",
@@ -10367,7 +10367,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "0a69d8e9ad23a5c26aa6681ea79d32e6e4972aa8106c4667f6c6c1b25a043458",
+  "reviewed_input_provenance_sha256": "1a719c1964ea6de20b994600e6e2cae8a3118cb38abbe735beb179109d393678",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

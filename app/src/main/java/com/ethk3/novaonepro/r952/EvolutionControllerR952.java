@@ -9,6 +9,16 @@ import java.util.*;
 /** Evolution computes proposals; Director alone publishes a child and its TRAIN task. */
 public final class EvolutionControllerR952 {
     private EvolutionControllerR952() {}
+    private static final Set<String> GRAPH_ONLY_OPERATORS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
+            "WEIGHT_MUTATION", "THRESHOLD_MUTATION", "MODEL_STRUCTURE_MUTATION",
+            "REGIME_GATE_MUTATION", "CROSSOVER_SAME_TYPE", "FIXED_TWO_EXPERT_MIX",
+            "FEATURE_ADD", "FEATURE_DROP", "OPERATOR_MUTATION", "SUBTREE_MUTATION")));
+    private static final String ELIGIBLE_ATOMS = "SELECT a.atom_id,a.spec_hash,a.params_json,a.output_type,a.min_history,a.missing_policy,a.state"
+            + " FROM research_atom_spec_v2 a WHERE a.position=?"
+            + " AND a.state IN('DISCOVERED','OBSERVING','VALIDATED','ACTIVE','DOWNWEIGHTED')"
+            + " AND (a.spec_version<>'LONG_R80' OR EXISTS(SELECT 1 FROM "+LongCandidateLifecycleR81.SPEC+" p"
+            + " JOIN "+LongScaleSummaryR80.HEAD+" h ON h.epoch_hash=p.epoch_hash AND h.singleton=1 AND h.status='ACTIVE'"
+            + " WHERE p.atom_id=a.atom_id AND p.spec_hash=a.spec_hash))";
     public static String evolveOne(DbStore store,String issue){return drainActionCP12(store,System.nanoTime()+100000000L)?"ACTION_DRAINED":"NO_READY_ACTION";}
     /** Retired transaction-bound legacy child path: callers must use drainActionCP12. */
     public static String evolveInTransaction(SQLiteDatabase db,String issue){throw new IllegalStateException("LEGACY_CHILD_WRITER_RETIRED_USE_DIRECTOR_ACTION");}
@@ -33,10 +43,17 @@ public final class EvolutionControllerR952 {
             }
             if(action.type.equals("HOLD"))return terminal(store,lease,action,"WAIT_FUTURE",null,action.reason);
             CandidateAstR952 parent=readParent(store.readable(),action.parent,action.parentHash),secondary=action.secondary.isEmpty()?null:readParent(store.readable(),action.secondary,action.secondaryHash);
-            List<AtomSpecCP4> registry=registry(store.readable(),parent.position,deadlineNs,temporary.bytes);
+            MutationGraphCP12.Proposal stored=readProposal(store.readable(),action);
+            List<AtomSpecCP4> registry;
+            if (stored != null || parent.formatVersion == 3 && GRAPH_ONLY_OPERATORS.contains(action.operator)) {
+                registry = exactRegistry(store.readable(), parent.position, deadlineNs, temporary.bytes,
+                        parent, secondary, stored == null ? null : stored.ast);
+            } else {
+                registry = registry(store.readable(), parent.position, deadlineNs, temporary.bytes);
+            }
             CandidateAstR952.Family requested=action.family.isEmpty()?null:CandidateAstR952.Family.valueOf(action.family);
             final EvolutionTeachersCP12.Binding teacherBinding=action.operator.equals("NEW_FAMILY")&&Arrays.asList(CandidateAstR952.Family.BANDIT,CandidateAstR952.Family.EXPERT,CandidateAstR952.Family.ENSEMBLE).contains(requested)?EvolutionTeachersCP12.prepareCP12(store,action.id,action.issue,action.evidence,requested,parent.position,deadlineNs):null;
-            MutationGraphCP12.Proposal stored=readProposal(store.readable(),action);final MutationGraphCP12.Proposal proposal;
+            final MutationGraphCP12.Proposal proposal;
             if(stored==null){
                 // Indexed existence lookup is bounded to <=32 graph attempts; no unbounded
                 // allocation of all historical candidate hashes.
@@ -107,7 +124,47 @@ public final class EvolutionControllerR952 {
             fingerprint=V51ChecksumEngine.sha256(id+'|'+evidence+'|'+json+'|'+c.getString(6));}
     }
     private static CandidateAstR952 readParent(SQLiteDatabase db,String id,String expected){try(Cursor c=db.rawQuery("SELECT ast,structural_hash,state FROM r952_candidate WHERE candidate_id=?",new String[]{id})){if(!c.moveToFirst()||!expected.equals(c.getString(1))||Arrays.asList("QUARANTINED","QUALITY_PRUNED","RESOURCE_RETIRED").contains(c.getString(2)))throw new IllegalStateException("EVOLUTION_PARENT_CHANGED");CandidateAstR952 a=CandidateAstR952.parse(c.getString(0));if(!a.structuralHash.equals(expected))throw new IllegalStateException("EVOLUTION_PARENT_HASH");return a;}}
-    private static List<AtomSpecCP4> registry(SQLiteDatabase db,int position,long deadline,long byteLimit){List<AtomSpecCP4> out=new ArrayList<>();long bytes=0;try(Cursor c=db.rawQuery("SELECT a.atom_id,a.spec_hash,a.params_json,a.output_type,a.min_history,a.missing_policy,a.state FROM research_atom_spec_v2 a WHERE a.position=? AND a.state IN('DISCOVERED','OBSERVING','VALIDATED','ACTIVE','DOWNWEIGHTED') AND (a.spec_version<>'LONG_R80' OR EXISTS(SELECT 1 FROM "+LongCandidateLifecycleR81.SPEC+" p JOIN "+LongScaleSummaryR80.HEAD+" h ON h.epoch_hash=p.epoch_hash AND h.singleton=1 AND h.status='ACTIVE' WHERE p.atom_id=a.atom_id AND p.spec_hash=a.spec_hash)) ORDER BY a.atom_id LIMIT 4097",new String[]{String.valueOf(position)})){while(c.moveToNext()){check(deadline);bytes+=c.getString(2).length()*2L+512;if(out.size()>=4096||bytes>byteLimit)throw new DevelopmentProductionCP12.Wait("ATOM_REGISTRY_CAPACITY");out.add(AtomSpecCP4.fromRegistry(c.getString(0),c.getString(1),c.getString(2),c.getString(3),c.getInt(4),c.getString(5),c.getString(6)));}}return out;}
+    private static List<AtomSpecCP4> registry(SQLiteDatabase db, int position, long deadline, long byteLimit) {
+        List<AtomSpecCP4> result = new ArrayList<>();
+        long bytes = 0;
+        try (Cursor rows = db.rawQuery(ELIGIBLE_ATOMS + " ORDER BY a.atom_id LIMIT 4097",
+                new String[]{String.valueOf(position)})) {
+            while (rows.moveToNext()) {
+                check(deadline);
+                bytes += rows.getString(2).length() * 2L + 512;
+                if (result.size() >= 4096 || bytes > byteLimit)
+                    throw new DevelopmentProductionCP12.Wait("ATOM_REGISTRY_CAPACITY");
+                result.add(atomSpec(rows));
+            }
+        }
+        return result;
+    }
+    private static List<AtomSpecCP4> exactRegistry(SQLiteDatabase db, int position, long deadline, long byteLimit,
+            CandidateAstR952... graphs) {
+        Set<String> ids = new TreeSet<>();
+        for (CandidateAstR952 graph : graphs) {
+            if (graph == null || graph.formatVersion != 3) continue;
+            for (TypedAtomMoleculeGraphR930.NodeSpec node : graph.graphSpec.nodes)
+                if (node.kind == TypedAtomMoleculeGraphR930.NodeKind.ATOM) ids.add(node.source);
+        }
+        List<AtomSpecCP4> result = new ArrayList<>(ids.size());
+        long bytes = 0;
+        for (String id : ids) {
+            check(deadline);
+            try (Cursor row = db.rawQuery(ELIGIBLE_ATOMS + " AND a.atom_id=?",
+                    new String[]{Integer.toString(position), id})) {
+                if (!row.moveToFirst()) continue;
+                bytes += row.getString(2).length() * 2L + 512;
+                if (bytes > byteLimit) throw new DevelopmentProductionCP12.Wait("ATOM_REGISTRY_CAPACITY");
+                result.add(atomSpec(row));
+            }
+        }
+        return result;
+    }
+    private static AtomSpecCP4 atomSpec(Cursor row) {
+        return AtomSpecCP4.fromRegistry(row.getString(0), row.getString(1), row.getString(2),
+                row.getString(3), row.getInt(4), row.getString(5), row.getString(6));
+    }
     private static void check(long deadline){ResearchWorkBudgetR927.checkpoint();if(System.nanoTime()>=deadline)throw new DevelopmentProductionCP12.Wait("TIME_BUDGET_EXCEEDED");}
     private static String str(Map<String,Object> p,String key){Object v=p.get(key);if(!(v instanceof String))throw new IllegalArgumentException("ACTION_FIELD:"+key);return (String)v;}
     private static int changed(SQLiteDatabase db){try(Cursor c=db.rawQuery("SELECT changes()",null)){return c.moveToFirst()?c.getInt(0):0;}}
