@@ -1,4 +1,4 @@
-name: R34.4 source-isolated structural and rolling engineering cases
+name: R34.4 settlement source gaps and retained signed originals
 on:
   push:
     branches: ['verification/r344-report-recovery-20261201']
@@ -12,15 +12,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: structural-mutation
-            source: 7e3675f829a9b06cb6adb330066631c40de7804e
-            classes: com.ethk3.novaonepro.r952.R344EvolutionNativeTest
-          - name: rolling-retention
-            source: 7e3675f829a9b06cb6adb330066631c40de7804e
-            classes: com.ethk3.novaonepro.r952.R343RollingNativeTest#cleanupContinuesPastPinnedPageWithoutErasingHeadOrActiveInput
-          - name: rolling-incompatible-original
-            source: 7e3675f829a9b06cb6adb330066631c40de7804e
-            classes: com.ethk3.novaonepro.r952.R343RollingNativeTest#oldRollingCheckpointWaitsForNewSettlementWithoutRelabellingTraining
+          - name: unresolved-live-retry
+            source: d048f1d7a042edb44cdd1b005a85fe687523e9c7
+            classes: com.ethk3.novaonepro.DrawDependencyAndroidCP12Test#confirmedLiveRetriesRetainTheirExactObligationsWhenOriginalsAreMissing
     env:
       ENGINEERING_SOURCE: ${{ matrix.source }}
       CASES: ${{ matrix.classes }}
@@ -84,3 +78,66 @@ jobs:
             app-source/app/build/outputs/androidTest-results/connected
             ${{ runner.temp }}/r344-android-readback.log
           if-no-files-found: warn
+  reopen-218-originals:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: r343-signed-build-original-B01-c7a19f0fe37ce3a50353a7b0a4628893810cb05b
+          path: signed-original
+          run-id: 46569397679
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: r342-run-46569397679-originals
+          path: engineering-original
+          run-id: 46569397679
+          github-token: ${{ github.token }}
+      - name: Reopen the exact candidate APK, stop-state comparison, and SAF originals
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, zipfile
+          from pathlib import Path
+
+          def load(leaf, parent):
+              path, = Path(parent).rglob(leaf)
+              return json.loads(path.read_bytes())
+
+          apk, = Path("signed-original").rglob("*.apk")
+          with zipfile.ZipFile(apk) as archive:
+              assert archive.testzip() is None
+          with apk.open('rb') as stream:
+              digest = hashlib.file_digest(stream,"sha256").hexdigest()
+          cover = load("cover-install.json","engineering-original")
+          upgrade = load("field211-upgrade-rows.json","engineering-original")
+          outputs = load("signed-report-readbacks.json","engineering-original")
+          assert cover["after"]["apkSha256"] == upgrade["afterApk"] == outputs["apkSha256"] == digest
+          assert cover["after"]["uid"] == cover["before"]["uid"]
+          assert cover["after"]["versionCode"] == 577311218
+          assert cover["before"]["versionCode"] == 577311211
+          assert upgrade["sourceAfter"] == outputs["sourceCommit"] == "c7a19f0fe37ce3a50353a7b0a4628893810cb05b"
+          assert upgrade["tables"]["r341_observation_database"]["originalRows"] == 1
+          assert all(row.get("missingRows",row.get("missingOrRegressed")) == 0 for row in upgrade["tables"].values())
+          saved = []
+          for report in outputs["reports"]:
+              assert report["status"] == "VERIFIED_ANDROID_SAF_ZIP"
+              assert report["providerReadbackSha256"] == report["sha256"]
+              assert (report["checks"], report["metrics"], report["chapters"]) == (96,44,12)
+              ciphertext, = Path("engineering-original").rglob(report["encryptedOriginal"])
+              with ciphertext.open('rb') as stream:
+                  assert hashlib.file_digest(stream,"sha256").hexdigest() == report["encryptedSha256"]
+              saved.append({key:report[key] for key in ("jobId","sourceCommit","snapshotSha256","bytes","sha256","archiveManifestSha256")})
+          readback = {"apkBytes":apk.stat().st_size,"apkSha256":digest,"apkCrc":"OK",
+                      "upgradeVersion":[cover["before"]["versionCode"],cover["after"]["versionCode"]],
+                      "sameUid":True,"upgradeTables":upgrade["tables"],"reports":saved,"scope":outputs["scope"]}
+          print("R344_218_READBACK",json.dumps(readback,sort_keys=True))
+          Path("readback-218.json").write_text(json.dumps(readback,indent=2)+"\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r344-candidate-218-verified-readbacks
+          path: readback-218.json
+          if-no-files-found: error
