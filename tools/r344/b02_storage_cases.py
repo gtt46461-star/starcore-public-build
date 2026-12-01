@@ -131,7 +131,9 @@ def verify(current,get_bytes,apk,run,verify_native_log):
     raw=get_bytes("b02-compaction-logcat.txt")
     if (compact["argv"]!=report["cases"]["compaction"]["argv"] or compact["apkSha256"]!=apk
             or compact["sourceCommit"]!=current["sourceCommit"] or str(compact["run"])!=str(run)
-            or compact["rawSha256"]!=digest(raw) or compact["rows"]!=compaction_rows(raw,compact["scope"])):
+            or compact["rawSha256"]!=digest(raw) or compact["rows"]!=compaction_rows(raw,compact["scope"])
+            or compact["recovered"]!=recovered_compaction_files(get_bytes("b02-compaction.log"),compact["rows"])
+            or compact["recovered"]["source"]!=current["sourceCommit"]):
         raise ValueError("B02_OFFLINE_COMPACTION_ORIGINAL")
     startup=json.loads(get_bytes("b02-startup-attachment.json"))
     seed=reopen(startup["source"],"b02-startup-seed.log","r344Storage")
@@ -318,6 +320,21 @@ DEVICE_METHODS = {
 }
 
 
+def recovered_compaction_files(raw, rows):
+    line,=re.findall(rb"^INSTRUMENTATION_STATUS: r344Storage=(.+)$",raw,re.MULTILINE)
+    observed=json.loads(line)
+    files=observed["files"]
+    if observed["phase"]!="OFFLINE_RECOVERY_FILES" or len(files)!=2 or {f["installed"] for f in files}!={True,False}:
+        raise ValueError("B02_OFFLINE_RECOVERY_FILES")
+    for f in files:
+        row,=[r for r in rows if r["installed"]==f["installed"]]
+        expected=row["rebuilt"] if f["installed"] else row["original"]
+        size=row["activeBytes"] if f["installed"] else row["originalBytes"]
+        if (f["sha256"],f["bytes"],f["rows"],f["protected"])!=(expected,size,row["rows"],row["protected"]):
+            raise ValueError("B02_OFFLINE_RECOVERY_READBACK")
+    return observed
+
+
 def compaction_rows(raw,scope):
     pattern=(rb"R341_STORAGE_RECOVERY scope="+re.escape(scope.encode())+
              rb" candidateInstalled=(true|false) rows=(\d+) protectedOriginals=(\d+) activeBytes=(\d+) originalBytes=(\d+)"
@@ -360,7 +377,8 @@ def run_device(serial, build, output):
                 selected=b"".join(line for line in log.splitlines(keepends=True) if scope.encode() in line and b"R341_STORAGE_RECOVERY" in line)
                 (output/"b02-compaction-logcat.txt").write_bytes(selected)
                 write(output/"b02-compaction-readback.json",dict(context,scope=scope,argv=argv,exitCode=proc.returncode,
-                      logCommand=command,rawSha256=digest(selected),rows=compaction_rows(selected,scope)))
+                      logCommand=command,rawSha256=digest(selected),rows=compaction_rows(selected,scope),
+                      recovered=recovered_compaction_files(proc.stdout,compaction_rows(selected,scope))))
             if case=="deferred":
                 line,=re.findall(rb"^INSTRUMENTATION_STATUS: r344Storage=(.+)$",proc.stdout,re.MULTILINE)
                 value=json.loads(line)

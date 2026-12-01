@@ -56,7 +56,26 @@ public final class R344B02StorageNativeTest {
     }
 
     @Test public void recoverOfflineCompactionWithProtectedOriginal() throws Exception {
-        R341StorageTestCases.offlineSwapRecoveryR341(sandbox());
+        Context app=sandbox();
+        File cache=app.getCacheDir();
+        java.util.Set<String> previous=new java.util.HashSet<>(java.util.Arrays.asList(cache.list()));
+        R341StorageTestCases.offlineSwapRecoveryR341(app);
+        JSONArray recovered=new JSONArray();
+        for(File run:cache.listFiles()){
+            if(previous.contains(run.getName())||!run.getName().startsWith("r341-b10-"))continue;
+            File directory=new File(new File(run,ReleaseManifestR926.APPLICATION_ID),"databases");
+            File active=new File(directory,AppConfig.DB_NAME);
+            boolean installed=new File(directory,AppConfig.DB_NAME+".r82-backup-receipt").isFile();
+            assertEquals(installed,new File(directory,AppConfig.DB_NAME+".r82-original-backup").isFile());
+            try(android.database.sqlite.SQLiteDatabase db=android.database.sqlite.SQLiteDatabase.openDatabase(active.getPath(),null,android.database.sqlite.SQLiteDatabase.OPEN_READONLY)){
+                recovered.put(new JSONObject().put("installed",installed).put("bytes",active.length())
+                        .put("sha256",StorageMaintenanceFileR82.sha256(active))
+                        .put("rows",integer(db,"SELECT count(*) FROM draws"))
+                        .put("protected",integer(db,"SELECT count(*) FROM protected_original WHERE identity='original' AND hex(payload)='00017F80FEFF'")));
+            }
+        }
+        assertEquals(2,recovered.length());
+        emit("OFFLINE_RECOVERY_FILES",new JSONObject().put("files",recovered));
     }
 
     @Test public void preservesPinnedInputWhileAdvancingPastFiveThousand() throws Exception {
