@@ -1,5 +1,7 @@
 """Exercise cancellation and Android's actual cross-UID share grant in the disposable API34 campaign."""
 import json
+import hashlib
+from urllib.parse import urlparse
 import re
 import time
 
@@ -38,20 +40,66 @@ def cancel_fresh(driver):
     return {"jobId":job,"terminal":ack["stage"],"published":False}
 
 
-def receive(driver):
-    _, current = driver.ui()
-    if not driver.button(current, driver.SHARE):
-        driver.report_entry("取回上次报告或继续生成")
-    tree = driver.wait_for_report("share-readback")
-    if not driver.tap(tree, "分享完整ZIP"):
+def delivery_index(driver, job):
+    if not re.fullmatch('[a-f0-9]{64}', job):
+        raise ValueError('FIELD211_DELIVERY_JOB_ID')
+    base = ROOT + "/jobs/" + job
+    state = json.loads(driver.adb("shell", "cat", base + "/job.json"))
+    pointer = json.loads(driver.adb("shell", "cat", base + "/published.json"))
+    raw = driver.adb("shell", "cat", base + "/delivery/index.json").encode('utf-8')
+    index = json.loads(raw)
+    if (state['stage'] != 'READY_TO_SHARE' or state['jobId'] != job or index['jobId'] != job
+            or pointer['jobId'] != job or index['manifestSha256'] != pointer['manifestSha256']
+            or pointer['deliveryIndexSha256'] != hashlib.sha256(raw).hexdigest()
+            or not index['evidenceComplete']):
+        raise RuntimeError('FIELD211_DELIVERY_INDEX_IDENTITY')
+    return index
+
+
+def verify_published_zip(index, archive):
+    if index['format'] == 'SCREPORT_SINGLE_ZIP_R992' and len(index['files']) == 1:
+        item = index['files'][0]
+        length, digest = item['bytes'], item['sha256']
+    elif index['format'] == 'SCREPORT_ZIP_PARTS_R30_1' and index['omittedVolumes'] == 0:
+        length, digest = index['zipBytes'], index['zipSha256']
+    else:
+        raise ValueError('FIELD211_UNKNOWN_ZIP_DELIVERY')
+    if (length, digest, index['manifestSha256']) != (archive['bytes'], archive['sha256'],
+                                                    archive['archiveManifestSha256']):
+        raise ValueError('FIELD211_ARCHIVE_DIFFERS_FROM_INDEX')
+
+
+def receive(driver, ready):
+    job = json.loads(driver.adb("shell","cat",ROOT+"/current-job.json"))['jobId']
+    index = delivery_index(driver, job)
+    if index['format'] != 'SCREPORT_SINGLE_ZIP_R992' or len(index['files']) != 1:
+        raise RuntimeError('FIELD211_SHARE_FIXTURE_MUST_USE_SINGLE_ZIP')
+    item = index['files'][0]
+    if item['name'] != 'STARCORE_FULL_REPORT.zip' or item['path'] != 'delivery/STARCORE_FULL_REPORT.zip':
+        raise RuntimeError('FIELD211_SHARE_MEMBER_PATH')
+    if not driver.tap(ready, "分享完整ZIP"):
         raise RuntimeError("Single-ZIP share action missing")
     deadline = time.monotonic() + 40
     while time.monotonic() < deadline:
-        _, picker = driver.ui()
+        xml, picker = driver.ui()
+        (driver.OUT/"cross-uid-share-chooser.xml").write_text(xml)
         if driver.tap(picker,"STARCORE ZIP readback"):
             break
         time.sleep(0.4)
     else:
         raise RuntimeError("Test receiver absent from the Android chooser")
-    return await_json(driver, "/data/user/0/org.starcore.testreader/files/readback.json",
-                      lambda row:row.get("bytes",0) > 0 and re.fullmatch("[a-f0-9]{64}",row.get("sha256","")),90)
+    shared = await_json(driver, "/data/user/0/org.starcore.testreader/files/readback.json",
+                       lambda row: row.get("bytes",0) > 0 and re.fullmatch("[a-f0-9]{64}",row.get("sha256","")),90)
+    uri = urlparse(shared['uri'])
+    if (uri.scheme != 'content' or uri.netloc != 'com.starcore.research.r13.diagnostic.reports'
+            or uri.path != '/r981/'+job+'/'+item['name']
+            or shared['sha256'] != item['sha256'] or shared['bytes'] != item['bytes']):
+        raise RuntimeError('FIELD211_SHARED_URI_CHANGED')
+    # Validate archive semantics on an exact digest match of the stream consumed by the separate UID.
+    copy = driver.OUT / 'cross-uid-share.zip'
+    driver.adb("pull", ROOT+'/jobs/'+job+'/'+item['path'], str(copy), timeout=90)
+    archive = driver.verify_report(copy, 'VERIFIED_ANDROID_SHARED_ZIP')
+    if (archive['jobId'],archive['sha256'],archive['bytes']) != (job,shared['sha256'],shared['bytes']):
+        raise RuntimeError('FIELD211_SHARED_ZIP_IDENTITY')
+    verify_published_zip(index, archive)
+    return dict(shared, archive=archive, index=index)
