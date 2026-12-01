@@ -21,7 +21,7 @@ NATIVE = {
     'memo-budget': 'ReportCheckSliceR344Test#localBudgetRetriesStableSqlErrorIsSharedAndGlobalCancelStops',
     'scope-history': 'ReportCheckSliceR344Test#businessScopeRoundTripsEscapesAndRejectsDamagedHistory',
     'scope': 'ReportCheckSliceR344Test#businessScopeKeepsTheCompleteIdentityEnvelope',
-    'group-cancel': 'strategyv2.ReportMetadataExportDeviceTest#cancellationReleasesAnAlreadyExecutingNativeGroupingQuery',
+    'group-cancel': 'ReportMetadataExportDeviceTest#cancellationReleasesAnAlreadyExecutingNativeGroupingQuery',
     'closure': 'ReportCheckSliceR344Test#deliveryShowsExecutedCountAndOriginalScopeIndependently',
 }
 REFS = {
