@@ -1,0 +1,119 @@
+name: Publish the verified STARCORE 577311220 candidate
+on:
+  push:
+    branches: ['construction/r27-20261028']
+    paths: ['.github/workflows/r344-publish-verified-220.yml']
+permissions:
+  contents: read
+jobs:
+  publish-exact-candidate:
+    if: ${{ github.repository == 'gtt46461-star/starcore-public-build' && github.ref == 'refs/heads/construction/r27-20261028' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      actions: read
+      contents: write
+    env:
+      SOURCE: fca1560f941925e306a2a621e71edab0c353e1ea
+      STAGE: B01
+      ORIGINAL_RUN: '46573828511'
+      ORIGINAL_BUILD_JOB: '142391231332'
+      ORIGINAL_DISPATCH: d45f9d6286f1a4ebc82847d47632b3a7482a6083
+      CANDIDATE_ARTIFACT: '15451724163'
+      CANDIDATE_DIGEST: sha256:8eab9af2537cb812cd7e3210db762321ee960d791c653d039bb0639c54f40a44
+      EXPECTED_PLAN_COMMIT: c7fd5e8d08e3d8cc361a6b4d6c8fd978fb8fe93f
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SOURCE }}
+          fetch-depth: 0
+          persist-credentials: false
+          sparse-checkout: |
+            tools/r33
+            tools/r341
+            tools/r342
+            tools/r343
+            tools/r344
+            app/build/generated/r967
+            release
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Authorize only the already-tested build and immutable artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          git fetch -q --no-tags origin construction/r344-repair-20261128
+          git merge-base --is-ancestor "$SOURCE" FETCH_HEAD
+          git merge-base --is-ancestor 5c7f1b36eaee6036df280e85835bb0fb4ce0b40d "$SOURCE"
+          git merge-base --is-ancestor 4d1de9d83692635b5c5ce39144fece1c8a31c8ac "$SOURCE"
+          git merge-base --is-ancestor eb8f82a8bda8db22f1f122095217132f07053bcb "$SOURCE"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$ORIGINAL_RUN" |
+            jq -e --arg dispatch "$ORIGINAL_DISPATCH" '.head_sha == $dispatch and .head_branch == "construction/r27-20261028" and .path == ".github/workflows/build-apk.yml" and .event == "push" and .status == "completed"'
+          gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$ORIGINAL_BUILD_JOB" |
+            jq -e --arg run "$ORIGINAL_RUN" --arg dispatch "$ORIGINAL_DISPATCH" '(.run_id | tostring) == $run and .head_sha == $dispatch and .name == "r342-candidate-build" and .conclusion == "success" and any(.steps[]; .name == "Verify cover upgrade, Android cases, and report exports on the same APK" and .conclusion == "success")'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$CANDIDATE_ARTIFACT" |
+            jq -e --arg run "$ORIGINAL_RUN" --arg digest "$CANDIDATE_DIGEST" --arg name "r342-candidate-$STAGE-$SOURCE" '(.workflow_run.id | tostring) == $run and .name == $name and .digest == $digest and .expired == false'
+      - uses: actions/download-artifact@v4
+        with:
+          name: r342-candidate-${{ env.STAGE }}-${{ env.SOURCE }}
+          run-id: ${{ env.ORIGINAL_RUN }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/candidate
+      - name: Restore the official plan and verify the exact signed candidate
+        run: |
+          set -euo pipefail
+          plan=construction/plans/STARCORE_R34_4_REPAIR_20261128_COMPLETE
+          materials="$RUNNER_TEMP/field211-publish"
+          git fetch -q --no-tags origin "$EXPECTED_PLAN_COMMIT"
+          git worktree add --detach "$materials" "$EXPECTED_PLAN_COMMIT"
+          git -C "$materials" sparse-checkout set "$plan" construction/packages/STARCORE_R34_4_211_20261128
+          chapter="$RUNNER_TEMP/r344-frozen-section3.sh"
+          git show "$EXPECTED_PLAN_COMMIT:$plan/CODEX_EXECUTE.md" |
+            awk '/^## 3\./ { section=1 } section && /^[`][`][`]bash$/ { script=1; next } script && /^[`][`][`]$/ { exit } script { print }' > "$chapter"
+          test "$(head -n1 "$chapter")" = 'set -euo pipefail'
+          (cd "$materials" && bash "$chapter") > "$RUNNER_TEMP/r344-publish-plan-check.log"
+          printf 'STARCORE_FIELD211_PLAN_ROOT=%s/%s\n' "$materials" "$plan" >> "$GITHUB_ENV"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0'
+          (cd "$RUNNER_TEMP/candidate" && sha256sum -c SHA256SUMS.txt)
+      - name: Validate and publish the original bytes, then download every asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          candidate="$RUNNER_TEMP/candidate"
+          index="$RUNNER_TEMP/r342-index.json"
+          verify=(python3 -B tools/r342/release_delivery.py --candidate "$candidate" --sdk-tools "$ANDROID_HOME/build-tools/36.0.0" --source "$SOURCE" --stage "$STAGE" --index "$index")
+          GITHUB_RUN_ID="$ORIGINAL_RUN" "${verify[@]}"
+          jq -e '.versionCode == 577311220 and .repairBatch == "B00" and all(.artifacts[]; .bytes > 0 and .bytes < 2147483648)' "$index"
+          tag="r34.2-${STAGE}-${SOURCE:0:12}"
+          if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$SOURCE" --title "STARCORE R34.4 B00 · 577311220" --notes "Exact signed build $ORIGINAL_RUN, source $SOURCE. Android 14 emulator upgrade, compact and raw report export, SAF and cross-app share readback are recorded in the engineering originals. B01 and physical-device validation are still pending." --latest=false --draft
+          fi
+          release=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,targetCommitish,assets)
+          test "$(jq -r .targetCommitish <<< "$release")" = "$SOURCE"
+          if [[ $(jq -r .isDraft <<< "$release") == true ]]; then
+            test "$(jq '.assets | length' <<< "$release")" = 0
+            mapfile -t assets < <(jq -er '.artifacts[].filename' "$index")
+            for file in "${assets[@]}"; do
+              gh release upload "$tag" "$candidate/$file" --repo "$GITHUB_REPOSITORY"
+            done
+            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest=false
+          fi
+          GITHUB_RUN_ID="$ORIGINAL_RUN" "${verify[@]}" --received "$RUNNER_TEMP/received"
+          jq '{sourceCommit,versionCode,buildRun,readback}' "$RUNNER_TEMP/received/DELIVERY_R342.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r344-220-publication-receipts
+          path: |
+            ${{ runner.temp }}/r344-publish-plan-check.log
+            ${{ runner.temp }}/r342-index.json
+            ${{ runner.temp }}/received/DELIVERY_R342.json
+          if-no-files-found: warn
