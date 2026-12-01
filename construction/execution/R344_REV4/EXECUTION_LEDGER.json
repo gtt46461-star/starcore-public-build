@@ -100,6 +100,7 @@
         ],
         "reason": "R344-008/B01-CTRL-01 inherited R341-B02-01-T02 expects old RESOURCE_WAIT on oversized migration. Actual signed build 229 refused it at admission as RESOURCE_QUEUE. Eight inherited selectors require isolated replay; repair the exact assertion contract before the next candidate."
       },
+      "checkedCandidateSha256": "8d780dff0a67feb534b6aa46769b691031850e6fd592572ef365f61ef35943e5",
       "openedAt": "2026-12-01T14:21:24.773221+00:00",
       "previousAcceptanceSha256": "7a350abec2c511bc8bdb53dbe72c4bc14e5f4d3ef6ea5af4dceba1181cfac65f",
       "sourceAtBegin": "0913044f00ad8696862f0e2a0cbe3caa1529b29e",
@@ -222,6 +223,12 @@
       "at": "2026-12-01T18:36:44.242633+00:00",
       "batch": "B01",
       "operation": "RESUME"
+    },
+    {
+      "at": "2026-12-01T19:26:11.483660+00:00",
+      "batch": "B01",
+      "candidateSha256": "8d780dff0a67feb534b6aa46769b691031850e6fd592572ef365f61ef35943e5",
+      "operation": "CHECK"
     }
   ],
   "naturalQuality": "NOT_PROVEN",
