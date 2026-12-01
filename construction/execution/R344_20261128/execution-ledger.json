@@ -626,14 +626,16 @@
         "tools/r344/run_report_check_budget_probe.py",
         "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46578461523",
         "原签名221在写ZIP时停止后从原快照与原作业恢复，半成品无发布索引，完成实际SAF读回。检查预算封存原件在另一工程运行获得，随后UI重入失败。",
-        "同签名221在约267MiB可用空间保留控制写入后拒绝快照准入，状态为PAUSED与FREE_SPACE_RESERVE，已有READY的相同ZIP字节继续可读。释放夹具后同作业交付并经SAF实际读回。"
+        "同签名221在约267MiB可用空间保留控制写入后拒绝快照准入，状态为PAUSED与FREE_SPACE_RESERVE，已有READY的相同ZIP字节继续可读。释放夹具后同作业交付并经SAF实际读回。",
+        "签名221进入真实检查期间命中预算，封存77项及校验和，同一快照同一作业attempt 1→2，自动续跑后96检查/44指标/12章节经SAF读回。"
       ],
       "negative_evidence": [],
       "output_artifacts": [
         "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46582404158/artifacts/15454554847",
         "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46580351366/artifacts/15455456355",
         "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46582404158/artifacts/15455921366",
-        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46584332402/artifacts/15456133845"
+        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46584332402/artifacts/15456133845",
+        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46585516760/artifacts/15455684357"
       ],
       "verification": {
         "implementation": "PARTIAL",
@@ -641,7 +643,7 @@
         "android_migration": "THREE_API34_DEBUG_CHECKPOINT_CASES_PASSED",
         "field_runtime": "NOT_RUN",
         "natural_quality": "NOT_PROVEN_WHERE_APPLICABLE",
-        "signed_apk": "577311221_SAME_APK_COMPACT_RAW_SAF_AND_SHARE_VERIFIED_ENGINEERING_SUBSET",
+        "signed_apk": "221_FIVE_COMPACT_LOW_SPACE_BUDGET_PARTIAL_ZIP_AND_DUPLICATE_CLEANUP_ENGINEERING_SUBSET_VERIFIED",
         "device": "NOT_RUN"
       },
       "blockers": [
@@ -741,11 +743,13 @@
       "commands": [],
       "positive_evidence": [
         "CI:46561991451/artifact:15446312208",
-        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46578461523"
+        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46578461523",
+        "签名221的原件模式输出27,197,217字节两卷，按索引还原，实际回读ZIP/SQLite quick_check/原APK摘要。"
       ],
       "negative_evidence": [],
       "output_artifacts": [
-        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46582404158/artifacts/15454554847"
+        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46582404158/artifacts/15454554847",
+        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46585516760/artifacts/15455684357"
       ],
       "verification": {
         "implementation": "PARTIAL",
@@ -909,16 +913,18 @@
         "20261201-followup/b02-snapshot-check-source-review.json",
         "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46575598378/job/142397166116",
         "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46575598378/artifacts/15453415071",
-        "custody source c7a2a23 只读记录每个工作快照的申请模式、摘要声明、大小、发布及清理线索。原快照跨进程锁状态标未观测。"
+        "custody source c7a2a23 只读记录每个工作快照的申请模式、摘要声明、大小、发布及清理线索。原快照跨进程锁状态标未观测。",
+        "五份不同hash失败快照的逐作业清单测试通过。读回原请求模式、活动本进程读者和异常job元数据保护，五份原件字节均仍可读，未作为清理授权。"
       ],
       "negative_evidence": [],
       "output_artifacts": [
-        "20261201-followup/b02-snapshot-custody-source-review.json"
+        "20261201-followup/b02-snapshot-custody-source-review.json",
+        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46584740732/artifacts/15456134971"
       ],
       "verification": {
         "implementation": "PARTIAL",
         "host": "EXACT_SNAPSHOT_IDENTITY_CUSTODY_PRODUCTION_COMPILED_AND_HOST_SUBSET_PASSED",
-        "android_migration": "SAME_SNAPSHOT_WITH_MISSING_ATTACHMENTS_AND_EMPTY_SIDECAR_VERIFIED_API34_DEBUG",
+        "android_migration": "DURABLE_SNAPSHOT_AND_FIVE_DISTINCT_ORIGINAL_CUSTODY_FIXTURE_NATIVE_PASSED",
         "field_runtime": "NOT_RUN",
         "natural_quality": "NOT_PROVEN_WHERE_APPLICABLE",
         "signed_apk": "NOT_RUN",
@@ -3202,7 +3208,9 @@
         "interruptedZipSameSnapshot": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46582404158/artifacts/15455921366",
         "nativeRunningSqlCancellation": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46580351366/artifacts/15455456355",
         "budgetPrefixPersistedButScreenReentryFailed": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46582404158/artifacts/15455821697",
-        "lowSpaceAndReadyPreserved": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46584332402/artifacts/15456133845"
+        "lowSpaceAndReadyPreserved": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46584332402/artifacts/15456133845",
+        "actualReportRecoveryReadback": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46585516760/artifacts/15455684357",
+        "budgetSameJobAutomaticContinuation": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46584332402/artifacts/15457236432"
       },
       "upgrade_data_preservation": {
         "from211": {
@@ -3368,11 +3376,11 @@
       "git_bundle": null,
       "delivery_url": null,
       "download_readback": null,
-      "status": "SIGNED_221_ENGINEERING_SUBSET_VERIFIED_NOT_PUBLIC",
+      "status": "SAME_SIGNED_221_REPORT_RECOVERY_ENGINEERING_VERIFIED_UNPUBLISHED",
       "blockers": [
         "B01签名验收原件尚未回。低盘/故障压力和原5GB仍有独立未测项目。"
       ],
-      "next_action": "完成预算续跑自动交付、低空间PAUSED和恢复，保留故障队列满及真机原5GB分别的未测。",
+      "next_action": "完成同签名故障队列满、分享后生产进程退出、完整批次正式验收入口，随后通过原版本事务和签名门交付。现场5GB与vivo另有原件依赖。",
       "dependencies": [
         "B00"
       ]
@@ -3386,8 +3394,8 @@
         "R344-012",
         "R344-013"
       ],
-      "source_commit": "f07fa6c3114a63e2df2b5f52b69fba53236e8baa",
-      "source_tree": "5e455d0ef0f2290e0c27b4dd7ed5ea132c112aea",
+      "source_commit": "c7a2a23a979be4ae55aff2c25a1ebf316fa25d53",
+      "source_tree": "abd30813f56408b79ad5d2f5a871829570cad0f3",
       "predecessor_apk": null,
       "apk_sha256": null,
       "package": null,
@@ -3401,7 +3409,7 @@
       "git_bundle": null,
       "delivery_url": null,
       "download_readback": null,
-      "status": "EXACT_WORKSPACE_REUSE_FAULT_DRAIN_AND_STARTUP_ENGINEERING_PARTIAL",
+      "status": "EXACT_WORKSPACE_REUSE_CUSTODY_FAULT_DRAIN_AND_STARTUP_NATIVE_ENGINEERING_PARTIAL",
       "blockers": [
         "总磁盘及READY保留回收组合路径仍待验。",
         "缺精确原库和B02签名验收。"
@@ -3789,6 +3797,94 @@
       "original": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46584332402/artifacts/15456133845",
       "spaceDuringFixtureKiB": 273628,
       "scope": "DISPOSABLE_ANDROID_14"
+    },
+    "signed_221_recovery": {
+      "artifact": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46585516760/artifacts/15455684357",
+      "readback": {
+        "apkSha256": "bb0bf7d0196704de560878ac3f30cbdc95a8e38d42c564279cf91866f3cac8cc",
+        "authorization": "ENGINEERING_ONLY_NOT_PUBLISHED",
+        "budget": {
+          "activeCheck": "RSEC-011",
+          "afterAttempt": 2,
+          "beforeAttempt": 1,
+          "jobId": "cda0a2a42397056951e01d1814c568aecde65edddeee13a7d64da3a22e07d1a6",
+          "sealedChecks": 77,
+          "sha256": "6468e4cfb5c088d66bb58941d42617e471cfe7d05479efc41cab4101b9f1aa9b",
+          "snapshotSha256": "dc4c7cee6e3db077241b0d021aea6d428dea27be412a5352ecfc61a207512ecc"
+        },
+        "fullRaw": {
+          "bytes": 27197217,
+          "deliveryIndex": {
+            "allChecksPassed": false,
+            "checksComplete": true,
+            "defaultZipLimitBytes": 20971520,
+            "evidenceComplete": true,
+            "expectedVolumes": 2,
+            "exportedVolumes": 2,
+            "files": [
+              {
+                "bytes": 20971520,
+                "kind": "ZIP_PART",
+                "name": "STARCORE_FULL_REPORT.zip.part01",
+                "offset": 0,
+                "partNumber": 1,
+                "path": "delivery/STARCORE_FULL_REPORT.zip.part01",
+                "sha256": "8d6efc28942056b3769e49108907bcf653bcafa7d4c8ab1a01b312b9075764ce"
+              },
+              {
+                "bytes": 6225697,
+                "kind": "ZIP_PART",
+                "name": "STARCORE_FULL_REPORT.zip.part02",
+                "offset": 20971520,
+                "partNumber": 2,
+                "path": "delivery/STARCORE_FULL_REPORT.zip.part02",
+                "sha256": "88e047a10aaca6fbb9c106280d895dddf54504e8ddfe12f2896f767a949dab93"
+              }
+            ],
+            "format": "SCREPORT_ZIP_PARTS_R30_1",
+            "jobId": "07a099e0b4a852e255cee7c3cad39753ec3920aaa64693e1c9fc7bf528ab0191",
+            "manifestSha256": "1335dbae711b163852f3bcee2b7a741d2fca7d100d2fa48bac27e5adc57df8a8",
+            "omittedVolumes": 0,
+            "partBytes": 20971520,
+            "performedChecksR344": {
+              "executed": 96,
+              "registered": 96
+            },
+            "rawPayloadCoverageR341": {
+              "allRequestedRawPayload": true,
+              "attachmentDescriptorSha256": "a4621cdd4c65c2cbb01aa10b81c31704fbda7349dcd8af1cb9603f94145ee2bf",
+              "excludedKinds": [],
+              "mode": "FULL_RAW",
+              "snapshotCapturedAt": 1796101929771,
+              "snapshotSha256": "b84e0494fb348ef7f96edc2080facaef33d903d43394c72a0ca49f126731d0d1"
+            },
+            "reassembly": "\\u6309 files \\u6570\\u7ec4\\u987a\\u5e8f\\u9010\\u5b57\\u8282\\u5408\\u5e76\\u5168\\u90e8 part01..N \\u4e3a STARCORE_FULL_REPORT.zip\\uff1b\\u957f\\u5ea6\\u5e94\\u4e3a zipBytes\\uff0cSHA-256 \\u5e94\\u4e3a zipSha256\\u3002\\u5206\\u5377\\u4e0d\\u80fd\\u5355\\u72ec\\u4f5c\\u4e3aZIP\\u6253\\u5f00\\u3002index.json \\u5fc5\\u987b\\u4e0e\\u5168\\u90e8\\u5206\\u5377\\u4e00\\u8d77\\u4fdd\\u7559\\u3002",
+            "totalVolumeBytes": 27197217,
+            "zipBytes": 27197217,
+            "zipSha256": "58fc43d7b1d8eb770f0ca1a58fea999291d51d1ca2a3bd898579ab7731a03b1c"
+          },
+          "jobId": "07a099e0b4a852e255cee7c3cad39753ec3920aaa64693e1c9fc7bf528ab0191",
+          "sha256": "58fc43d7b1d8eb770f0ca1a58fea999291d51d1ca2a3bd898579ab7731a03b1c"
+        },
+        "interruptedZip": {
+          "jobId": "4735f05d2447abe003b81ed62efd640241b6917679279023f92dafe3835ba048",
+          "partialBytes": 524038,
+          "sha256": "8f54a30052dbf7b4e3ca882351151d3919f1ab0db598c3fd86c44d9150bf0d30",
+          "snapshotSha256": "ed9aa9eba2a2666b21facd979dd36b24fc3f8e5ac7890a90c86f0f10a5726c92"
+        },
+        "lowSpace": {
+          "jobId": "3475535618e0ed7fa3f165836df3908986ca3762c663d9771c026dc48eca4868",
+          "priorReadySha256": "e2545d3455a7567f2615b35f5299cfcdf554102de3672c895bdbafaa890e1780",
+          "priorReclaimedRegularFileBytes": 39672015,
+          "reason": "REPORT_RESOURCE_WAIT|FREE_SPACE_RESERVE",
+          "restoredKiB": 7659524,
+          "sha256": "8cee2e4a15c31cea4bb1e3e7e8fbafe128f5c6396bd91c07eff3b84ca83be988",
+          "spaceKiB": 273628
+        },
+        "scope": "VERIFIED_SIGNED_RELEASE_ON_DISPOSABLE_ANDROID_14",
+        "sourceCommit": "574914c452988325054865a96830c68f93858c4b",
+        "versionCode": 577311221
+      }
     }
   },
   "creation_E01_E10": {
@@ -3803,7 +3899,7 @@
     "E09": "NOT_RUN_ON_CURRENT_SIGNED_APK",
     "E10": "NOT_RUN_ON_CURRENT_SIGNED_APK"
   },
-  "statusAsOfUtc": "2026-12-01T05:44:00.964Z",
+  "statusAsOfUtc": "2026-12-01T05:50:27.827Z",
   "verifiedPublicReleaseVersionCode": 577311220,
   "bootstrapRerun": {
     "raw_log": "20261201/bootstrap.log",
