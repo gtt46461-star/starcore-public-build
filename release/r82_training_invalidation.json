@@ -411,7 +411,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f08462360fb1e1bae2db54836b6677716b4c614cf53b5a0429a0f4666172b500",
+      "after_sha256": "85c08cba5d1b76eea1d149bef042918f92310a78027399eb9b91ed0c636cb4d9",
       "before_role": "NUMERIC",
       "before_sha256": "b535ee57f6c9db464a0eaa0c115eb69f50a90ffd291e3fe6fb01c01a1995d4a6",
       "path": "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java",
@@ -528,7 +528,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "12e20c66e077d4f21b4dbf38bd182537663d39cc206ca5b1a86abc7dbfdae34e",
+      "after_sha256": "ab2136132b503d7669c6d5e6cf444eec9dafd10d59eb0e1a639cea2c186fbb26",
       "before_role": "NUMERIC",
       "before_sha256": "c1177009f6aca1fffb3deb93027884cca67468c636b6bc974171f7308de3e46e",
       "path": "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceWriterR36.java",
@@ -1653,7 +1653,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "44c20c226d91f564070837d3d3ee2b430f25da2fd6c42889aa2c8452a8f1f3cd",
+      "after_sha256": "5d1c92b14240f750190fd426d47ba94d932028c72353a3a88a9e316739e9027e",
       "before_role": "NUMERIC",
       "before_sha256": "7e82eaeffedc610edf21ced4b1d1ae5ba6c0a1988a0af7f199011c4ba6d2b722",
       "path": "app/src/main/java/com/ethk3/novaonepro/RetentionArchiveProtocolCP12.java",
@@ -1680,7 +1680,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "656878d6c2bd3932e703d0d3eb70ae7fa2eb700f949a6820fbf8cd1f2c6ae5df",
+      "after_sha256": "2d4175af60ebcdb61bb1dc4a653064d6a38df25fb1e65d43acdcbec673eb081e",
       "before_role": "NUMERIC",
       "before_sha256": "c475c34bb944bc26af9e5b6ec2f433302fd5acadc7803a0884c93871519be215",
       "path": "app/src/main/java/com/ethk3/novaonepro/RetentionTableRegistryCP12.java",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "6843475630473631f22e79957100f5f905156a3b4efbf6662863c0558e16b3f3",
+  "reviewed_input_provenance_sha256": "246955357e20406d894bb9ca1c7dc75ae9358a6383209d3a5b0033abf03c2f38",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

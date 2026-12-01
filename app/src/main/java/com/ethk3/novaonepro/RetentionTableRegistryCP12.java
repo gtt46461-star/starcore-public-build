@@ -459,6 +459,14 @@ public final class RetentionTableRegistryCP12 {
  for(int i=0;i<r.size();i++){Rule x=r.get(i);if(x.table.equals("research_fixed_champion_r932"))r.set(i,new Rule(x.table,x.policy,x.issueColumn,x.timeColumn,x.eligibleSql+" AND NOT ("+ChampionProbabilityEvidenceR82.activeCalibrationPin(x.table+".target_issue")+") AND NOT EXISTS(SELECT 1 FROM "+ChampionProbabilityEvidenceR82.TABLE+" p WHERE p.target_issue=research_fixed_champion_r932.target_issue AND p.bundle_hash=research_fixed_champion_r932.bundle_hash)"));}
  for(int i=0;i<r.size();i++){
   Rule rule=r.get(i);
+  if(V51Repository.ACTION_SPACE.equals(rule.table)){
+   String target=rule.table+".target_issue";
+   String proven=" AND NOT EXISTS(SELECT 1 FROM "+DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB+" j WHERE j.target_issue="+target+")"
+       +" AND EXISTS(SELECT 1 FROM research_evidence_archive_v2 a WHERE a.source_table='"+DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB
+       +"' AND a.state IN('PRUNED','REFERENCED') AND a.last_issue="+target+" AND a.first_issue="+target+" AND a.row_count=1)";
+   r.set(i,new Rule(rule.table,rule.policy,rule.issueColumn,rule.timeColumn,rule.eligibleSql+proven));
+   continue;
+  }
   if(!DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB.equals(rule.table))continue;
   String j=rule.table;
   String guards=" AND "+j+".status='COMPLETED' AND "+j+".cursor_version=1 AND "+j+".core_materialized=1"
@@ -472,7 +480,7 @@ public final class RetentionTableRegistryCP12 {
  }
  ALL_INSTALLED=Collections.unmodifiableList(r);Map<String,Rule> b=new HashMap<>();for(Rule x:r){if(b.put(x.table,x)!=null)throw new ExceptionInInitializerError("RETENTION_DUPLICATE");}BY_TABLE=Collections.unmodifiableMap(b);}
  /** Original 405 predicates retain their pinned page identity across this additive extension. */
- public static String hashForTable(String table){Rule rule=require(table);if(DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB.equals(table))return V51ChecksumEngine.sha256("R344_DEFERRED_PRODUCER_ACK_V1|"+rule.eligibleSql);if(table.equals(ChampionProbabilityEvidenceR82.TABLE)||table.equals("research_fixed_champion_r932"))return V51ChecksumEngine.sha256("R82_ORIGINAL_CHAMPION_CAL_PIN_ARCHIVE_V1|"+table+"|ORIGINAL_PROBABILITY|ACTIVE_CAL_PIN|GENERATION_LOCATOR");if(table.startsWith("research_long_"))return V51ChecksumEngine.sha256("R81_LONG_SOURCE_CAS_ARCHIVE_V1|"+table+"|ORIGINAL_5000_TAIL|GENERATION_LOCATOR|HEAD_RETAINED");if(table.equals(MultiHorizonProbeR80.DIAGNOSTIC_REF))return V51ChecksumEngine.sha256("R80_PROBE_DIAGNOSTIC_REF_V1|INPUT_OWNER_CASCADE_RELEASE|LABEL_INDEX");if(table.equals("research_bound_source_r80")||table.equals("research_bound_input_r80"))return V51ChecksumEngine.sha256("R80_BOUND_CAS_ARCHIVE_V2|"+table+"|SETTLED_OR_REJECTED_AUTHORITY|FIXED_PREFIX_RELEASE|AUDIT_LOCATOR");if(table.startsWith("r80_probe_"))return V51ChecksumEngine.sha256("R80_PROBE_CAS_ARCHIVE_V1|"+table+"|RELEASED_DEPENDENCIES|AUDIT_LOCATOR");if(table.equals("research_legacy_asset_head_snapshot_r80"))return V51ChecksumEngine.sha256("R80_LEGACY_HEAD_SNAPSHOT_V1|AUDIT_OWNER_GENERATION_RELEASE|BOUNDED_PAGES");if(R80_ORIGINAL_TABLES.contains(table))return V51ChecksumEngine.sha256("R80_ORIGINAL_PROTECTED_V1|"+table+"|IMMUTABLE|NO_IMPLICIT_TIME_PRUNE");if(rule.table.equals(DrawDependencyInputCP12.TABLE))return V51ChecksumEngine.sha256("CP12_DRAW_DEPENDENCY_INPUT_V1|IMMUTABLE|ALL_CONSUMERS_RELEASE|RAW_JSON_EXCLUDED");if(rule.table.equals("research_exact_probability_f05")||rule.table.equals("v57_settlement_repair_audit_f02")||rule.table.equals("trades")||rule.table.equals("r974_exact_real_receipt")||rule.table.equals("research_candidate_cal_observation_r932")||rule.table.equals("research_candidate_cal_study_r932")||rule.table.equals("research_fixed_window_r932")||rule.table.equals("research_fixed_pair_r932"))return "9cd1d4dc5fbb3eab86f67b13382267f2447b58d69ff308e908b1bb0774bdafeb";return ORIGINAL_TABLES.contains(rule.table)?BASE_HASH:INSTALLED_HASH;}
+ public static String hashForTable(String table){Rule rule=require(table);if(V51Repository.ACTION_SPACE.equals(table))return V51ChecksumEngine.sha256("R344_VERIFIED_ISSUE_DICTIONARY_V1|"+rule.eligibleSql);if(DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB.equals(table))return V51ChecksumEngine.sha256("R344_DEFERRED_PRODUCER_ACK_V1|"+rule.eligibleSql);if(table.equals(ChampionProbabilityEvidenceR82.TABLE)||table.equals("research_fixed_champion_r932"))return V51ChecksumEngine.sha256("R82_ORIGINAL_CHAMPION_CAL_PIN_ARCHIVE_V1|"+table+"|ORIGINAL_PROBABILITY|ACTIVE_CAL_PIN|GENERATION_LOCATOR");if(table.startsWith("research_long_"))return V51ChecksumEngine.sha256("R81_LONG_SOURCE_CAS_ARCHIVE_V1|"+table+"|ORIGINAL_5000_TAIL|GENERATION_LOCATOR|HEAD_RETAINED");if(table.equals(MultiHorizonProbeR80.DIAGNOSTIC_REF))return V51ChecksumEngine.sha256("R80_PROBE_DIAGNOSTIC_REF_V1|INPUT_OWNER_CASCADE_RELEASE|LABEL_INDEX");if(table.equals("research_bound_source_r80")||table.equals("research_bound_input_r80"))return V51ChecksumEngine.sha256("R80_BOUND_CAS_ARCHIVE_V2|"+table+"|SETTLED_OR_REJECTED_AUTHORITY|FIXED_PREFIX_RELEASE|AUDIT_LOCATOR");if(table.startsWith("r80_probe_"))return V51ChecksumEngine.sha256("R80_PROBE_CAS_ARCHIVE_V1|"+table+"|RELEASED_DEPENDENCIES|AUDIT_LOCATOR");if(table.equals("research_legacy_asset_head_snapshot_r80"))return V51ChecksumEngine.sha256("R80_LEGACY_HEAD_SNAPSHOT_V1|AUDIT_OWNER_GENERATION_RELEASE|BOUNDED_PAGES");if(R80_ORIGINAL_TABLES.contains(table))return V51ChecksumEngine.sha256("R80_ORIGINAL_PROTECTED_V1|"+table+"|IMMUTABLE|NO_IMPLICIT_TIME_PRUNE");if(rule.table.equals(DrawDependencyInputCP12.TABLE))return V51ChecksumEngine.sha256("CP12_DRAW_DEPENDENCY_INPUT_V1|IMMUTABLE|ALL_CONSUMERS_RELEASE|RAW_JSON_EXCLUDED");if(rule.table.equals("research_exact_probability_f05")||rule.table.equals("v57_settlement_repair_audit_f02")||rule.table.equals("trades")||rule.table.equals("r974_exact_real_receipt")||rule.table.equals("research_candidate_cal_observation_r932")||rule.table.equals("research_candidate_cal_study_r932")||rule.table.equals("research_fixed_window_r932")||rule.table.equals("research_fixed_pair_r932"))return "9cd1d4dc5fbb3eab86f67b13382267f2447b58d69ff308e908b1bb0774bdafeb";return ORIGINAL_TABLES.contains(rule.table)?BASE_HASH:INSTALLED_HASH;}
  // Field 220 retained at least one full draw tail in these tables. Include the named
  // deferred, fault, and timeline owners even when their own recent field row count is lower.
  static final List<String> GROWTH_TABLES=Collections.unmodifiableList(Arrays.asList(
@@ -485,10 +493,15 @@ public final class RetentionTableRegistryCP12 {
      "v57_batch34_policy_outcome_r930","v57_critical_error_r815","v57_deferred_evidence_job","v57_draw_canonical_r811",
      "v57_draw_provenance_r811","v57_fetch_ledger_r925","v57_issue_projection_r926","v57_k3_action_space_1200",
      "v57_research_action_label_r811","v57_research_expert_outcome_r811","v57_research_task_r967","v57_runtime_event_outbox_r926",
-     "v57_runtime_event_r926","v57_runtime_health_r35","v57_settlement_task_r36"));
+     "v57_runtime_event_r926","v57_runtime_health_r35","v57_settlement_task_r36",
+     "r341_analysis_input","research_atom_context_r932","v57_research_artifact_r811","v57_research_expert_predraw_r811"));
  static Rule growthRule(String table){return BY_TABLE.get(table);}
  static String growthOwner(String table){
   switch(table){
+   case "r341_analysis_input": return "AnalysisInputEnvelopeR341";
+   case "research_atom_context_r932": return "AtomCaptureR932";
+   case "v57_research_artifact_r811": return "ResearchAdaptiveLearnerStoreR811";
+   case "v57_research_expert_predraw_r811": return "ResearchExpertPredrawSnapshotR811";
    case "r30_issue_timeline": return "IssueTimelineWriterR30";
    case "r30_writer_hold": return "HoldLedgerFlushR30";
    case "r31_commit_receipt": return "DatabaseCoordinator";

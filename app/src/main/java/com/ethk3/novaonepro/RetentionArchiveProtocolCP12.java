@@ -13,11 +13,12 @@ public final class RetentionArchiveProtocolCP12 {
     private RetentionArchiveProtocolCP12() {}
     public static final class RowVersion {
         public final long rowId,generation;
-        public final String actionSpaceHash;
+        /** Deferred jobs bind the verified action space. Action rows bind their immutable source archive. */
+        public final String replaySha256;
         public RowVersion(long rowId,long generation){this(rowId,generation,null);}
-        RowVersion(long rowId,long generation,String actionSpaceHash){
-            if(actionSpaceHash!=null)hash(actionSpaceHash);
-            this.actionSpaceHash=actionSpaceHash;
+        RowVersion(long rowId,long generation,String replaySha256){
+            if(replaySha256!=null)hash(replaySha256);
+            this.replaySha256=replaySha256;
             if(generation<0)throw new IllegalArgumentException("RETENTION_GENERATION");this.rowId=rowId;this.generation=generation;}
     }
     public static final class Page {
@@ -31,7 +32,7 @@ public final class RetentionArchiveProtocolCP12 {
             for(RowVersion row:rows){if(row==null||(!first&&row.rowId<=prior))throw new IllegalArgumentException("RETENTION_PAGE_ORDER");first=false;prior=row.rowId;copy.add(row);}
             this.table=table;this.cutoffIssue=cutoffIssue;this.cutoffOpenTime=cutoffOpenTime;this.schemaHash=schemaHash;this.releaseHash=releaseHash;this.registryHash=registryHash;this.rows=Collections.unmodifiableList(copy);
             Map<String,Object> root=new TreeMap<>();root.put("revision","RETENTION_PAGE_CP12_1");root.put("mode","RETENTION_PAGE");root.put("table",table);root.put("cutoffIssue",cutoffIssue);root.put("cutoffOpenTime",cutoffOpenTime);root.put("schemaHash",schemaHash);root.put("releaseHash",releaseHash);root.put("registryHash",registryHash);
-            List<Object> ordered=new ArrayList<>();for(RowVersion row:copy)ordered.add(row.actionSpaceHash==null?Arrays.asList(row.rowId,row.generation):Arrays.asList(row.rowId,row.generation,row.actionSpaceHash));root.put("rows",ordered);
+            List<Object> ordered=new ArrayList<>();for(RowVersion row:copy)ordered.add(row.replaySha256==null?Arrays.asList(row.rowId,row.generation):Arrays.asList(row.rowId,row.generation,row.replaySha256));root.put("rows",ordered);
             requestJson=StrictCanonicalJson.write(root);if(requestJson.getBytes(StandardCharsets.UTF_8).length>MAX_REQUEST)throw new IllegalArgumentException("RETENTION_REQUEST_BOUND");requestId=sha(requestJson.getBytes(StandardCharsets.UTF_8));
         }
         public static Page parse(String json){

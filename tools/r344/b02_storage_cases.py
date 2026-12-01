@@ -36,7 +36,20 @@ def field_inventory(original, expected):
             rows[table] = row.get("rows")
         if rows.get("draws") != 5000 or rows.get("r30_writer_hold") != 100626:
             raise ValueError("B02_FIELD_TABLE_ORIGINAL_MISMATCH")
-        return {"originalSha256": expected, "archiveSha256": digest(archive),
+        census=report.read("STORAGE_CENSUS.txt")
+        storage=json.loads(census.splitlines()[1])
+        owners=storage["measuredBytesByOwnerTable"]
+        summed={}
+        for obj in storage["dbstatObjects"]:
+            owner,amount=obj["ownerTable"],obj["btreePageBytes"]
+            if type(amount) is not int or amount<0:raise ValueError("B02_FIELD_OWNER_PAGE_BYTES")
+            summed[owner]=summed.get(owner,0)+amount
+        if summed!=owners or not storage["dbstatObjectCoverageComplete"]:
+            raise ValueError("B02_FIELD_PHYSICAL_BYTES_INCOMPLETE")
+        return {"storageMember":"STORAGE_CENSUS.txt","storageMemberSha256":digest(census),
+                "physicalBytesByTable":owners,"freePageBytes":storage["freePageBytes"],
+                "logicalPageBytes":storage["logicalPageBytes"],"storageScope":storage["scope"],
+                "originalSha256": expected, "archiveSha256": digest(archive),
                 "member": "DIAGNOSTIC_SCOPE.json", "memberSha256": digest(data),
                 "snapshotSha256": source["snapshotSha256"], "source": source["sourceCommit"],
                 "measurement": "RETAINED_SNAPSHOT_ROWS", "rows": rows}
@@ -148,6 +161,8 @@ def verify(current,get_bytes,apk,run,verify_native_log):
     o=facts["overflow"]
     f=facts["full-raw-replacement"]
     if (d["actions"]!=1200 or d["numbers"]!=100 or d["slices"]<2 or not re.fullmatch("[a-f0-9]{64}",d["actionSpaceSha256"])
+            or d["readableCombinations"]!=1200 or d["retiredActionRows"]<1 or d["afterPruneActionRows"]+d["retiredActionRows"]!=1200
+            or not d["corruptColdRejected"] or d["actionArchiveBytes"]<=0 or d["deferredArchiveBytes"]<=0
             or set(d["rejections"])!={"changed-score","partial-cursor","missing-ack","changed-blob"}
             or g["insertEvents"]!=5016 or g["deleteEvents"]!=16 or g["pinnedCopies"]!=1 or g["retained"]!=5000
             or g["afterRollback"]!=5000 or g["dbBytes"]<=0 or m["sealedEvent"]==m["nextEvent"] or not m["corruptOriginalRejected"]
@@ -205,6 +220,9 @@ DEVICE_METHODS = {
 def run_device(serial, build, output):
     from b01_report_cases import instrument_command, verify_native_log
     import base64
+    if not re.fullmatch(r"emulator-\d+",serial) or subprocess.check_output(
+            ["adb","-s",serial,"shell","getprop","ro.kernel.qemu"]).strip()!=b"1":
+        raise ValueError("B02_DISPOSABLE_DEVICE_REQUIRED")
     source=build["sourceCommit"]
     context={"sourceCommit":source,"sourceTree":build["sourceTree"],"apkSha256":build["apkSha256"],
              "run":str(build["ciRun"]),"batch":"B02"}
@@ -212,7 +230,7 @@ def run_device(serial, build, output):
     failures={}
     for case, method in DEVICE_METHODS.items():
         scope="R344-b02-"+uuid.uuid4().hex
-        argv=instrument_command(serial,method,scope)
+        argv=instrument_command(serial,method,scope,real=case=="deferred")
         identity=base64.urlsafe_b64encode(json.dumps(dict(context,case=case)).encode()).decode()
         argv[-1:-1]=["-e","field173Context",identity]
         proc=subprocess.run(argv,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=480)

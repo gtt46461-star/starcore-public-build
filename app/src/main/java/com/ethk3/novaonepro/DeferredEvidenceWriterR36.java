@@ -896,6 +896,81 @@ public final class DeferredEvidenceWriterR36 {
         return compared==1200;
     }
 
+    /** A settled issue reuses its original SCROW archive and the fixed K3 dictionary.
+     * Per-issue rank, boundary number, scores and metadata are read from the verified original. */
+    static final class ColdActionsR344 {
+        final String issue,archiveSha;
+        final DeferredEvidenceSnapshotR36.ActionRow[] combinations=new DeferredEvidenceSnapshotR36.ActionRow[1200];
+        final DeferredEvidenceSnapshotR36.Snapshot original;
+        ColdActionsR344(String sha,DeferredEvidenceSnapshotR36.Snapshot snapshot) {
+            issue=snapshot.targetIssue;archiveSha=sha;original=snapshot;
+            for(DeferredEvidenceSnapshotR36.ActionRow a:snapshot.actions){
+                int ref=combinationOrdinal(a.position,a.n1,a.n2,a.n3);
+                if(ref<0||combinations[ref]!=null)throw new IllegalStateException("R344_REPLAY_DICTIONARY");
+                combinations[ref]=a;
+            }
+        }
+
+        boolean covers(SQLiteDatabase db,long rowid){
+            try(Cursor c=db.rawQuery("SELECT "+ACTION_VALUES+",position,n1,n2,n3 FROM "+V51Repository.ACTION_SPACE
+                    +" WHERE rowid=? AND target_issue=?",new String[]{Long.toString(rowid),issue})){
+                if(!c.moveToFirst())return false;
+                int ref=combinationOrdinal(c.getInt(12),c.getInt(13),c.getInt(14),c.getInt(15));
+                return ref>=0&&combinations[ref]!=null&&replayValuesMatch(c,original,combinations[ref]);
+            }
+        }
+    }
+
+    static ColdActionsR344 reopenColdActionsR344(SQLiteDatabase db,java.io.File files,String issue) throws java.io.IOException {
+        if(db.inTransaction())throw new IllegalStateException("R344_REPLAY_ARCHIVE_READER");
+        String hash,metadata,metadataHash;
+        try(Cursor c=db.rawQuery("SELECT archive_hash,summary_json,summary_hash FROM research_evidence_archive_v2"
+                +" WHERE source_table=? AND first_issue=? AND last_issue=? AND row_count=1"
+                +" AND state IN('PRUNED','REFERENCED') ORDER BY verified_at DESC LIMIT 1",
+                new String[]{DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB,issue,issue})){
+            if(!c.moveToFirst())return null;
+            hash=c.getString(0);metadata=c.getString(1);metadataHash=c.getString(2);
+        }
+        if(!V51ChecksumEngine.sha256(metadata).equals(metadataHash))throw new java.io.IOException("R344_REPLAY_RECEIPT_CHANGED");
+        try {
+            org.json.JSONObject receipt=new org.json.JSONObject(metadata);
+            if(!"K3_DICTIONARY_10X120_V1".equals(receipt.optString("dictionary"))||!issue.equals(receipt.optString("issue")))return null;
+            java.io.File file=RetentionArchiveProtocolCP12.casFile(files,hash);
+            if(!file.isFile()||file.length()>AppConfig.R36_SNAPSHOT_MAX_BYTES+1024L*1024L)return null;
+            final java.io.ByteArrayOutputStream blob=new java.io.ByteArrayOutputStream();
+            try(java.io.InputStream input=new java.io.BufferedInputStream(new java.io.FileInputStream(file))){
+                RetentionRowCodecCP5.ArchiveDigest read=RetentionRowCodecCP5.readVerify(input,new RetentionRowCodecCP5.RowConsumer(){
+                    int column=-1;
+                    public void beginTable(RetentionRowCodecCP5.TableShape s)throws java.io.IOException{
+                        column=s.orderedColumns.indexOf("snapshot_blob");
+                        if(column<0||!DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB.equals(s.tableName))throw new java.io.IOException("R344_REPLAY_TABLE");
+                    }
+                    public void beginRow(long index,byte[] key)throws java.io.IOException{
+                        if(index!=0)throw new java.io.IOException("R344_REPLAY_ROW_COUNT");
+                    }
+                    public void cellHeader(int col,int type,long length)throws java.io.IOException{
+                        if(col==column&&(type!=RetentionRowCodecCP5.BLOB||length<=0||length>AppConfig.R36_SNAPSHOT_MAX_BYTES))
+                            throw new java.io.IOException("R344_REPLAY_BLOB_BOUND");
+                    }
+                    public void cellBytes(int col,byte[] bytes,int at,int count){if(col==column)blob.write(bytes,at,count);}
+                    public void endRow(String sha){}
+                    public void endTable(RetentionRowCodecCP5.ArchiveDigest d){}
+                },()->{if(Thread.currentThread().isInterrupted()||RealtimePressureGateR811.hasActiveCriticalWork())
+                           throw new java.io.InterruptedIOException("R344_REPLAY_YIELD");});
+                if(read.rowCount!=1||!read.rawSha256.equals(hash))throw new java.io.IOException("R344_REPLAY_ARCHIVE_HASH");
+            }
+            byte[] bytes=blob.toByteArray();
+            if(!DeferredEvidenceSnapshotR36.sha256(bytes).equals(receipt.getString("snapshotSha256")))
+                throw new java.io.IOException("R344_REPLAY_SNAPSHOT_HASH");
+            DeferredEvidenceSnapshotR36.Snapshot snapshot=DeferredEvidenceSnapshotR36.decode(bytes);
+            if(!issue.equals(snapshot.targetIssue)||!snapshot.actionSpaceHash.equals(receipt.getString("actionSpaceSha256")))
+                throw new java.io.IOException("R344_REPLAY_ISSUE_IDENTITY");
+            return new ColdActionsR344(hash,snapshot);
+        }catch(org.json.JSONException|IllegalArgumentException|IllegalStateException malformed){
+            throw new java.io.IOException("R344_REPLAY_ORIGINAL_INVALID",malformed);
+        }
+    }
+
     /** Validate original bytes against both the producer identity and downstream research evidence.
      * Called outside the writer when selecting a closed deferred job. The prune owner separately
      * rechecks its generation and all live consumer pins in the deletion transaction. */

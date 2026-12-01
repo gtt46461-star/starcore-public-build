@@ -138,8 +138,51 @@ public final class R344B02StorageNativeTest {
                 0,0,1,true,false,"[]",numbers,actions,java.util.Collections.emptyList(),java.util.Collections.emptyList());
     }
 
+    private static void fillLaterDrawTail(DbStore store,DatabaseCoordinator.WriteContext work) {
+        String[] position={"202602010001"};
+        for(int batch=0;batch<50;batch++){
+            store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(work,db->{
+                for(int i=0;i<100;i++){
+                    db.execSQL("INSERT INTO draws(issue,open_time,fetch_time,dirty,n1,n2,n3,n4,n5,n6,n7,n8,n9,n10)"
+                            +" VALUES(?,1000,1100,0,1,2,3,4,5,6,7,8,9,10)",new Object[]{position[0]});
+                    position[0]=TargetIssueResolver.next(position[0]).targetIssue;
+                }
+                return null;
+            });
+        }
+    }
+
+    private static RetentionArchiveProtocolCP12.Receipt publishTestPage(Context app,DbStore store,String table) throws Exception {
+        RetentionArchiveProtocolCP12.Page page=DataRetentionGovernorR900.prepareArchivePageCP12(store.readable(),table,app.getFilesDir());
+        assertNotNull("No eligible "+table+" page",page);
+        assertTrue(store.getState("retention_cp12_inflight_request","").isEmpty());
+        java.lang.reflect.Method persist=DataRetentionGovernorR900.class.getDeclaredMethod("persistRequestCP12",
+                File.class,RetentionArchiveProtocolCP12.Page.class);
+        persist.setAccessible(true);
+        File request=(File)persist.invoke(null,app.getFilesDir(),page);
+        store.setState("retention_cp12_inflight_request",page.requestId);
+        String delivered=ReportExportServiceCP4.requestRetentionPage(app,request);
+        assertEquals(page.requestId,delivered);
+        File reply=new File(app.getFilesDir(),"retention-replies-cp12/"+page.requestId+".receipt");
+        long until=SystemClock.elapsedRealtime()+180000;
+        while(!reply.isFile()&&SystemClock.elapsedRealtime()<until)SystemClock.sleep(250);
+        assertTrue("Diagnostics failed to publish "+page.requestId,reply.isFile());
+        RetentionArchiveProtocolCP12.Receipt receipt=RetentionArchiveIoCP12.readReceipt(reply);
+        String status="";
+        while(!store.getState("retention_cp12_inflight_request","").isEmpty()&&SystemClock.elapsedRealtime()<until){
+            status=DataRetentionGovernorR900.trim(store,100);
+            SystemClock.sleep(30);
+        }
+        assertTrue(status,store.getState("retention_cp12_inflight_request","").isEmpty());
+        assertTrue(RetentionArchiveProtocolCP12.casFile(app.getFilesDir(),receipt.archiveHash).isFile());
+        if(!store.getState("retention_cp12_cleanup_request","").isEmpty())DataRetentionGovernorR900.trim(store,100);
+        return receipt;
+    }
+
     @Test public void reopenDeferredActionsAndRejectAlteredProofs() throws Exception {
-        DbStore store=new DbStore(sandbox());
+        assertEquals("true",InstrumentationRegistry.getArguments().getString("r31qRealService"));
+        Context app=InstrumentationRegistry.getInstrumentation().getTargetContext().getApplicationContext();
+        DbStore store=new DbStore(app);
         try{
             Field173NativeEvidence.prepareResearchSchema(store);
             V51Repository.ensure(store);
@@ -191,8 +234,38 @@ public final class R344B02StorageNativeTest {
             coordinator.runAtomicWriteOrThrowF01(work,db->{db.execSQL("UPDATE "+jobs+" SET snapshot_blob=? WHERE rowid=?",new Object[]{bytes,row});return null;});
             String reopened=DeferredEvidenceWriterR36.archivedActionSpaceR344(store.readable(),row);
             assertEquals(snapshot.actionSpaceHash,reopened);
-            emit("DEFERRED_REPLAY",new JSONObject().put("issue",issue).put("snapshotSha256",hash).put("actionSpaceSha256",reopened)
-                    .put("actions",integer(store.readable(),"SELECT count(*) FROM "+table+" WHERE target_issue=?",issue))
+            long actionCount=integer(store.readable(),"SELECT count(*) FROM "+table+" WHERE target_issue=?",issue);
+            fillLaterDrawTail(store,work);
+            assertNull(DataRetentionGovernorR900.prepareArchivePageCP12(store.readable(),table,app.getFilesDir()));
+            RetentionArchiveProtocolCP12.Receipt jobReceipt=publishTestPage(app,store,jobs);
+            assertEquals(0,integer(store.readable(),"SELECT count(*) FROM "+jobs+" WHERE rowid=?",Long.toString(row)));
+            DeferredEvidenceWriterR36.ColdActionsR344 cold=DeferredEvidenceWriterR36.reopenColdActionsR344(store.readable(),app.getFilesDir(),issue);
+            assertNotNull(cold);
+            assertEquals(jobReceipt.archiveHash,cold.archiveSha);
+            int covered=0;
+            try(Cursor live=store.readable().rawQuery("SELECT rowid FROM "+table+" WHERE target_issue=?",new String[]{issue})){
+                while(live.moveToNext()){assertTrue(cold.covers(store.readable(),live.getLong(0)));covered++;}
+            }
+            assertEquals(1200,covered);
+            File archive=RetentionArchiveProtocolCP12.casFile(app.getFilesDir(),jobReceipt.archiveHash);
+            try(java.io.RandomAccessFile io=new java.io.RandomAccessFile(archive,"rw")){
+                int first=io.read();io.seek(0);io.write(first^1);io.getFD().sync();
+                try{DeferredEvidenceWriterR36.reopenColdActionsR344(store.readable(),app.getFilesDir(),issue);fail("Corrupt dictionary replay");}
+                catch(java.io.IOException rejected){assertFalse(rejected.getMessage().isEmpty());}
+                finally{io.seek(0);io.write(first);io.getFD().sync();}
+            }
+            assertEquals(jobReceipt.archiveHash,ReportArchiveCP4.hash(archive));
+            RetentionArchiveProtocolCP12.Receipt actionReceipt=publishTestPage(app,store,table);
+            long rowsLeft=integer(store.readable(),"SELECT count(*) FROM "+table+" WHERE target_issue=?",issue);
+            long retired=actionCount-rowsLeft;
+            assertTrue(retired>0);
+            assertEquals(actionReceipt.members.size(),retired);
+            assertNotNull(DeferredEvidenceWriterR36.reopenColdActionsR344(store.readable(),app.getFilesDir(),issue));
+            emit("DEFERRED_REPLAY",new JSONObject().put("readableCombinations",covered).put("retiredActionRows",retired)
+                    .put("afterPruneActionRows",rowsLeft).put("deferredArchiveSha256",jobReceipt.archiveHash)
+                    .put("actionArchiveSha256",actionReceipt.archiveHash).put("deferredArchiveBytes",jobReceipt.byteCount)
+                    .put("actionArchiveBytes",actionReceipt.byteCount).put("corruptColdRejected",true).put("issue",issue).put("snapshotSha256",hash).put("actionSpaceSha256",reopened)
+                    .put("actions",actionCount)
                     .put("numbers",integer(store.readable(),"SELECT count(*) FROM "+V51Repository.NUMBER+" WHERE target_issue=?",issue))
                     .put("slices",slices).put("rejections",new JSONArray(java.util.Arrays.asList("changed-score","partial-cursor","missing-ack","changed-blob"))));
         }finally{store.close();}
