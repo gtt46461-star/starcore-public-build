@@ -13,7 +13,12 @@ public final class RetentionArchiveProtocolCP12 {
     private RetentionArchiveProtocolCP12() {}
     public static final class RowVersion {
         public final long rowId,generation;
-        public RowVersion(long rowId,long generation){if(generation<0)throw new IllegalArgumentException("RETENTION_GENERATION");this.rowId=rowId;this.generation=generation;}
+        public final String actionSpaceHash;
+        public RowVersion(long rowId,long generation){this(rowId,generation,null);}
+        RowVersion(long rowId,long generation,String actionSpaceHash){
+            if(actionSpaceHash!=null)hash(actionSpaceHash);
+            this.actionSpaceHash=actionSpaceHash;
+            if(generation<0)throw new IllegalArgumentException("RETENTION_GENERATION");this.rowId=rowId;this.generation=generation;}
     }
     public static final class Page {
         public final String table,cutoffIssue,schemaHash,releaseHash,registryHash,requestJson,requestId;
@@ -26,7 +31,7 @@ public final class RetentionArchiveProtocolCP12 {
             for(RowVersion row:rows){if(row==null||(!first&&row.rowId<=prior))throw new IllegalArgumentException("RETENTION_PAGE_ORDER");first=false;prior=row.rowId;copy.add(row);}
             this.table=table;this.cutoffIssue=cutoffIssue;this.cutoffOpenTime=cutoffOpenTime;this.schemaHash=schemaHash;this.releaseHash=releaseHash;this.registryHash=registryHash;this.rows=Collections.unmodifiableList(copy);
             Map<String,Object> root=new TreeMap<>();root.put("revision","RETENTION_PAGE_CP12_1");root.put("mode","RETENTION_PAGE");root.put("table",table);root.put("cutoffIssue",cutoffIssue);root.put("cutoffOpenTime",cutoffOpenTime);root.put("schemaHash",schemaHash);root.put("releaseHash",releaseHash);root.put("registryHash",registryHash);
-            List<Object> ordered=new ArrayList<>();for(RowVersion row:copy)ordered.add(Arrays.asList(row.rowId,row.generation));root.put("rows",ordered);
+            List<Object> ordered=new ArrayList<>();for(RowVersion row:copy)ordered.add(row.actionSpaceHash==null?Arrays.asList(row.rowId,row.generation):Arrays.asList(row.rowId,row.generation,row.actionSpaceHash));root.put("rows",ordered);
             requestJson=StrictCanonicalJson.write(root);if(requestJson.getBytes(StandardCharsets.UTF_8).length>MAX_REQUEST)throw new IllegalArgumentException("RETENTION_REQUEST_BOUND");requestId=sha(requestJson.getBytes(StandardCharsets.UTF_8));
         }
         public static Page parse(String json){
@@ -34,7 +39,7 @@ public final class RetentionArchiveProtocolCP12 {
             Map<String,Object> root=StrictCanonicalJson.readObject(json);
             if(!root.keySet().equals(new HashSet<>(Arrays.asList("revision","mode","table","cutoffIssue","cutoffOpenTime","schemaHash","releaseHash","registryHash","rows")))||!"RETENTION_PAGE_CP12_1".equals(root.get("revision"))||!"RETENTION_PAGE".equals(root.get("mode")))throw new IllegalArgumentException("RETENTION_REQUEST_KEYS");
             Object ordered=root.get("rows");if(!(ordered instanceof List))throw new IllegalArgumentException("RETENTION_REQUEST_ROWS");
-            ArrayList<RowVersion> rows=new ArrayList<>();for(Object entry:(List<?>)ordered){if(!(entry instanceof List)||((List<?>)entry).size()!=2)throw new IllegalArgumentException("RETENTION_REQUEST_ROW");List<?> tuple=(List<?>)entry;rows.add(new RowVersion(integer(tuple.get(0)),integer(tuple.get(1))));}
+            ArrayList<RowVersion> rows=new ArrayList<>();for(Object entry:(List<?>)ordered){if(!(entry instanceof List)||(((List<?>)entry).size()!=2&&((List<?>)entry).size()!=3))throw new IllegalArgumentException("RETENTION_REQUEST_ROW");List<?> tuple=(List<?>)entry;rows.add(new RowVersion(integer(tuple.get(0)),integer(tuple.get(1)),tuple.size()==2?null:(String)tuple.get(2)));}
             Page page=new Page(string(root,"table"),string(root,"cutoffIssue"),integer(root.get("cutoffOpenTime")),string(root,"schemaHash"),string(root,"releaseHash"),string(root,"registryHash"),rows);
             if(!page.requestJson.equals(json))throw new IllegalArgumentException("RETENTION_REQUEST_CANONICAL");return page;
         }

@@ -108,6 +108,18 @@ def verify(current,get_bytes,apk,run):
                 or str(original["run"])!=str(run)):
             raise ValueError("B02_STORAGE_READBACK_IDENTITY:"+name)
 
+def startup_upgrade_phase(serial, scope, owner, output, method):
+    from b01_report_cases import instrument_command, verify_native_log
+    argv=instrument_command(serial,"R344B02StorageNativeTest#"+method,scope,real=True)
+    argv[-1:-1]=["-e","b02Owner",owner]
+    proc=subprocess.run(argv,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=420)
+    (output/(method+".log")).write_bytes(proc.stdout)
+    proc.check_returncode()
+    verify_native_log(proc.stdout)
+    line,=re.findall(rb"^INSTRUMENTATION_STATUS: r344StartupUpgrade=(.+)$",proc.stdout,re.MULTILINE)
+    return dict(argv=argv,exitCode=proc.returncode,rawSha256=digest(proc.stdout),readback=json.loads(line))
+
+
 def verify_failed_publication(serial,source,apk,job,output):
     import os
     from b01_report_cases import instrument_command, verify_native_log
@@ -130,6 +142,7 @@ def verify_failed_publication(serial,source,apk,job,output):
 
 
 DEVICE_METHODS = {
+    "deferred": "R344B02StorageNativeTest#reopenDeferredActionsAndRejectAlteredProofs",
     "mutable": "R344B02StorageNativeTest#sealedTaskFaultOpensNewRevisionAndProtectsOpenMinute",
     "retention": "R344B02StorageNativeTest#preservesPinnedInputWhileAdvancingPastFiveThousand",
     "custody": "ReportSnapshotRecoveryR344Test#listsDistinctFailedSnapshotsWithoutRetiringAnyOriginal",
@@ -157,6 +170,14 @@ def run_device(serial, build, output):
         try:
             proc.check_returncode()
             verify_native_log(proc.stdout)
+            if case=="deferred":
+                line,=re.findall(rb"^INSTRUMENTATION_STATUS: r344Storage=(.+)$",proc.stdout,re.MULTILINE)
+                value=json.loads(line)
+                if (value["source"]!=source or value["phase"]!="DEFERRED_REPLAY" or value["actions"]!=1200
+                        or value["numbers"]!=100 or value["slices"]<2 or len(value["rejections"])!=4):
+                    raise ValueError("B02_DEFERRED_REPLAY_READBACK")
+                write(output/"b02-deferred-replay.json",dict(context,argv=argv,exitCode=proc.returncode,
+                      rawSha256=digest(proc.stdout),readback=value))
             if case=="retention":
                 line,=re.findall(rb"^INSTRUMENTATION_STATUS: r344Storage=(.+)$",proc.stdout,re.MULTILINE)
                 value=json.loads(line)

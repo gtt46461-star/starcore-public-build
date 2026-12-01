@@ -435,12 +435,26 @@ def verify_previous_field211_upgrade(serial, apk, release, build, originals, pre
         (originals/"upgrade-fixture.log").write_bytes(seed.stdout)
         require(seed.returncode==0,"B01_UPGRADE_FIXTURE_FAILED")
         verify_native_log(seed.stdout)
+        if previous_acceptance is not None:
+            from b02_storage_cases import startup_upgrade_phase
+            journal_owner = "upgrade-"+uuid.uuid4().hex[:16]
+            startup_before = startup_upgrade_phase(serial,fixture,journal_owner,originals,"seedPreviousStartupOriginals")
+            require(startup_before["readback"]["installedVersion"]==old_code,"B02_STARTUP_SEED_VERSION")
         original_db = upgrade_readback.capture(adb, serial, work/'before', PACKAGE, release['databaseName'])
 
         require('Success' in adb(serial, 'install', '-r', apk), 'FIELD211_PREVIOUS_COVER_INSTALL')
         new = installed(serial, originals / 'field211-predecessor-cover-installed.txt')
         require(new == {'versionCode': release['versionCode'], 'uid': old['uid'], 'apkSha256': build['apkSha256']},
                 'FIELD211_PREVIOUS_COVER_IDENTITY')
+        if previous_acceptance is not None:
+            startup_after=startup_upgrade_phase(serial,fixture,journal_owner,originals,"reopenPreviousStartupAfterCover")
+            before,after=startup_before["readback"],startup_after["readback"]
+            require(before["owner"]==after["owner"]==journal_owner and before["open"]==after["open"]
+                    and before["originalFrames"]==after["originalFrames"] and len(set(after["originalFrames"]))==17
+                    and after["installedVersion"]==new["versionCode"] and after["interrupted"]==1
+                    and after["allFrames"]==898 and after["sealed"],"B02_STARTUP_UPGRADE_READBACK")
+            write_json(originals/"startup-upgrade.json",dict(sourceCommit=build["sourceCommit"],apkSha256=new["apkSha256"],
+                       run=str(build["ciRun"]),beforeInstall=old,afterInstall=new,before=startup_before,after=startup_after))
         driver.commit = build['sourceCommit']
         driver.out = {'reportReadbacks': [], 'activeProfile': 'COMPACT_DIAGNOSTIC'}
         predecessor_report(driver, serial, originals, 'field211-predecessor-cover')

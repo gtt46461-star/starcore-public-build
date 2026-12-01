@@ -863,44 +863,60 @@ public final class DeferredEvidenceWriterR36 {
     /** Validate original bytes against both the producer identity and downstream research evidence.
      * Called outside the writer when selecting a closed deferred job. The prune owner separately
      * rechecks its generation and all live consumer pins in the deletion transaction. */
-    static boolean archivedInputMatchesR344(SQLiteDatabase db,long rowid){
+    static String archivedActionSpaceR344(SQLiteDatabase db,long rowid){
         if(db.inTransaction())throw new IllegalStateException("DEFERRED_ARCHIVE_READER_REQUIRED");
         String job=DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB;
         String[] id={Long.toString(rowid)};
         String issue,hash;
         int length;
         try(Cursor c=db.rawQuery("SELECT target_issue,snapshot_hash,length(snapshot_blob) FROM "+job+" WHERE rowid=?",id)){
-            if(!c.moveToFirst()||c.isNull(2))return false;
+            if(!c.moveToFirst()||c.isNull(2))return null;
             issue=c.getString(0);hash=c.getString(1);length=c.getInt(2);
         }
-        if(length<1||length>AppConfig.R36_SNAPSHOT_MAX_BYTES)return false;
+        if(length<1||length>AppConfig.R36_SNAPSHOT_MAX_BYTES)return null;
         byte[] body=new byte[length];
         for(int at=0;at<length;){
-            if(Thread.currentThread().isInterrupted()||RealtimePressureGateR811.hasActiveCriticalWork())return false;
+            if(Thread.currentThread().isInterrupted()||RealtimePressureGateR811.hasActiveCriticalWork())return null;
             int size=Math.min(32768,length-at);
             try(Cursor c=db.rawQuery("SELECT substr(snapshot_blob,?,?) FROM "+job+" WHERE rowid=? AND snapshot_hash=?",
                     new String[]{Integer.toString(at+1),Integer.toString(size),id[0],hash})){
-                if(!c.moveToFirst()||c.isNull(0))return false;
+                if(!c.moveToFirst()||c.isNull(0))return null;
                 byte[] part=c.getBlob(0);
-                if(part.length!=size)return false;
+                if(part.length!=size)return null;
                 System.arraycopy(part,0,body,at,size);
             }
             at+=size;
         }
-        if(!DeferredEvidenceSnapshotR36.sha256(body).equals(hash))return false;
+        if(!DeferredEvidenceSnapshotR36.sha256(body).equals(hash))return null;
         try{
             DeferredEvidenceSnapshotR36.Snapshot snapshot=DeferredEvidenceSnapshotR36.decode(body);
-            if(!issue.equals(snapshot.targetIssue)||snapshot.numbers.size()!=100||snapshot.actions.size()!=1200)return false;
-            String detail="snapshot_hash="+hash+"|action_space_hash="+snapshot.actionSpaceHash;
-            String payload=V51ChecksumEngine.sha256("R930_FULL|"+issue+"|"+hash+"|"+snapshot.actionSpaceHash);
-            String evidence=V51ChecksumEngine.sha256("R930_EVIDENCE|"+ReleaseManifestR926.GAME_CODE+"|"+issue
-                    +"|FULL_1200_ACTION_EVIDENCE|"+payload);
-            try(Cursor c=db.rawQuery("SELECT 1 FROM "+Batch34SchemaR930.TABLE_EVIDENCE_LINK
-                    +" WHERE evidence_id=? AND target_issue=? AND evidence_type='FULL_1200_ACTION_EVIDENCE'"
-                    +" AND payload_hash=? AND detail=?",new String[]{evidence,issue,payload,detail})){
-                return c.moveToFirst();
+            if(!issue.equals(snapshot.targetIssue)||snapshot.numbers.size()!=100||snapshot.actions.size()!=1200)return null;
+            for(int i=0;i<snapshot.actions.size();i++){
+                if((i%16)==0 && (Thread.currentThread().isInterrupted()||RealtimePressureGateR811.hasActiveCriticalWork()))return null;
+                if(!actionMatches(db,snapshot,snapshot.actions.get(i)))return null;
             }
-        }catch(Exception damaged){return false;}
+            return confirmedActionReceiptR344(db,rowid,snapshot.actionSpaceHash)?snapshot.actionSpaceHash:null;
+        }catch(IllegalArgumentException|IllegalStateException damaged){return null;}
+    }
+
+    static boolean confirmedActionReceiptR344(SQLiteDatabase db,long rowid,String actionSpaceHash){
+        if(actionSpaceHash==null||!actionSpaceHash.matches("[a-f0-9]{64}"))return false;
+        String issue,hash;
+        try(Cursor job=db.rawQuery("SELECT target_issue,snapshot_hash FROM "+DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB
+                +" WHERE rowid=? AND status='COMPLETED' AND next_action_ordinal=1200 AND cursor_version=1"
+                +" AND core_materialized=1 AND number_rows=100 AND action_rows=1200",new String[]{Long.toString(rowid)})){
+            if(!job.moveToFirst())return false;
+            issue=job.getString(0);hash=job.getString(1);
+        }
+        String detail="snapshot_hash="+hash+"|action_space_hash="+actionSpaceHash;
+        String payload=V51ChecksumEngine.sha256("R930_FULL|"+issue+"|"+hash+"|"+actionSpaceHash);
+        String evidence=V51ChecksumEngine.sha256("R930_EVIDENCE|"+ReleaseManifestR926.GAME_CODE+"|"+issue
+                +"|FULL_1200_ACTION_EVIDENCE|"+payload);
+        try(Cursor c=db.rawQuery("SELECT 1 FROM "+Batch34SchemaR930.TABLE_EVIDENCE_LINK
+                +" WHERE evidence_id=? AND target_issue=? AND evidence_type='FULL_1200_ACTION_EVIDENCE'"
+                +" AND payload_hash=? AND detail=?",new String[]{evidence,issue,payload,detail})){
+            return c.moveToFirst();
+        }
     }
 
     private static boolean simpleHashMatches(

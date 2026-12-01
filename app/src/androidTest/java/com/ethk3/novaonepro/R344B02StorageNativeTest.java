@@ -113,6 +113,169 @@ public final class R344B02StorageNativeTest {
         }
     }
 
+    /** The inputs belong to a disposable engineering replay. Nothing is written to training or settlement. */
+    private static DeferredEvidenceSnapshotR36.Snapshot replayFixture() {
+        String base="202601010001",target=TargetIssueResolver.next(base).targetIssue;
+        String hash=V51ChecksumEngine.sha256("b02-engineering-input");
+        java.util.List<DeferredEvidenceSnapshotR36.NumberRow> numbers=new java.util.ArrayList<>();
+        java.util.List<DeferredEvidenceSnapshotR36.ActionRow> actions=new java.util.ArrayList<>();
+        StringBuilder payload=new StringBuilder();
+        for(int p=1;p<=10;p++){
+            for(int n=1;n<=10;n++)numbers.add(new DeferredEvidenceSnapshotR36.NumberRow(p,n,0.1,0.1,n,"fixture","b02",hash));
+            for(int a=1;a<=8;a++)for(int b=a+1;b<=9;b++)for(int c=b+1;c<=10;c++){
+                int boundary=1;
+                while(boundary==a||boundary==b||boundary==c)boundary++;
+                int rank=actions.size()+1;
+                double score=rank/1201d;
+                String record=V51ChecksumEngine.sha256("engineering-combination-"+rank);
+                actions.add(new DeferredEvidenceSnapshotR36.ActionRow(p,a,b,c,boundary,0.1,score,-1,rank,hash,"[]",record,record));
+                payload.append(K3ActionSpaceEngine.canonicalPayloadRow(p,a,b,c,boundary,0.1,score,rank,hash,record));
+            }
+        }
+        String space=K3ActionSpaceEngine.actionSpaceHashFromPayloadBody(payload.toString(),actions.size());
+        String record=V51ChecksumEngine.sha256("R36_SNAPSHOT|"+target+"|"+hash+"|"+hash+"|"+hash+"|"+space);
+        return new DeferredEvidenceSnapshotR36.Snapshot(target,base,hash,hash,hash,space,record,"[]",hash,
+                0,0,1,true,false,"[]",numbers,actions,java.util.Collections.emptyList(),java.util.Collections.emptyList());
+    }
+
+    @Test public void reopenDeferredActionsAndRejectAlteredProofs() throws Exception {
+        DbStore store=new DbStore(sandbox());
+        try{
+            Field173NativeEvidence.prepareResearchSchema(store);
+            V51Repository.ensure(store);
+            DatabaseCoordinator coordinator=store.coordinatorForResearchR952();
+            DatabaseCoordinator.WriteContext work=DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.MIGRATION,"R344_DEFERRED_REPLAY");
+            DeferredEvidenceSnapshotR36.Snapshot snapshot=replayFixture();
+            byte[] bytes=DeferredEvidenceSnapshotR36.encode(snapshot);
+            String hash=DeferredEvidenceSnapshotR36.sha256(bytes);
+            String issue=snapshot.targetIssue;
+            java.lang.reflect.Method enqueue=V51Repository.class.getDeclaredMethod("insertDeferredJobR36",
+                    android.database.sqlite.SQLiteDatabase.class,DeferredEvidenceSnapshotR36.Header.class,byte[].class,String.class,long.class);
+            enqueue.setAccessible(true);
+            coordinator.runAtomicWriteOrThrowF01(work,db->{
+                Batch34SchemaR930.ensure(db);
+                try{enqueue.invoke(null,db,snapshot.header(),bytes,hash,System.currentTimeMillis());}
+                catch(ReflectiveOperationException e){throw new IllegalStateException(e);}
+                return null;
+            });
+            String jobs=DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB;
+            long row=integer(store.readable(),"SELECT rowid FROM "+jobs+" WHERE target_issue=?",issue);
+            assertNull(DeferredEvidenceWriterR36.archivedActionSpaceR344(store.readable(),row));
+            int slices=0;
+            long end=SystemClock.elapsedRealtime()+120000L;
+            while(!"COMPLETED".equals(DeferredEvidenceWriterR36.statusForTarget(store,issue))){
+                DeferredEvidenceWriterR36.WriteResult result=DeferredEvidenceWriterR36.writeOne(store,issue,"B02_EVIDENCE");
+                assertTrue(result.status,result.success);
+                assertTrue("live deferred cursor deadline",SystemClock.elapsedRealtime()<end);
+                slices++;
+            }
+            assertEquals(snapshot.actionSpaceHash,DeferredEvidenceWriterR36.archivedActionSpaceR344(store.readable(),row));
+            assertTrue(DeferredEvidenceWriterR36.confirmedActionReceiptR344(store.readable(),row,snapshot.actionSpaceHash));
+            String table=V51Repository.ACTION_SPACE;
+            coordinator.runAtomicWriteOrThrowF01(work,db->{db.execSQL("UPDATE "+table+
+                    " SET rank_score=rank_score+1 WHERE target_issue=? AND rank_no=1",new Object[]{issue});return null;});
+            assertNull(DeferredEvidenceWriterR36.archivedActionSpaceR344(store.readable(),row));
+            coordinator.runAtomicWriteOrThrowF01(work,db->{
+                db.execSQL("UPDATE "+table+" SET rank_score=? WHERE target_issue=? AND rank_no=1",
+                        new Object[]{snapshot.actions.get(0).rankScore,issue});
+                db.execSQL("UPDATE "+jobs+" SET next_action_ordinal=1199 WHERE rowid=?",new Object[]{row});return null;});
+            assertFalse(DeferredEvidenceWriterR36.confirmedActionReceiptR344(store.readable(),row,snapshot.actionSpaceHash));
+            coordinator.runAtomicWriteOrThrowF01(work,db->{db.execSQL("UPDATE "+jobs+" SET next_action_ordinal=1200 WHERE rowid=?",
+                    new Object[]{row});db.execSQL("DELETE FROM "+Batch34SchemaR930.TABLE_EVIDENCE_LINK+
+                    " WHERE target_issue=? AND evidence_type='FULL_1200_ACTION_EVIDENCE'",new Object[]{issue});return null;});
+            assertFalse(DeferredEvidenceWriterR36.confirmedActionReceiptR344(store.readable(),row,snapshot.actionSpaceHash));
+            coordinator.runAtomicWriteOrThrowF01(work,db->{Batch34RuntimeRepositoryR930.recordFullWithinTransaction(db,issue,hash,snapshot.actionSpaceHash);
+                byte[] changed=bytes.clone();changed[changed.length/2]^=1;
+                db.execSQL("UPDATE "+jobs+" SET snapshot_blob=? WHERE rowid=?",new Object[]{changed,row});return null;});
+            assertNull(DeferredEvidenceWriterR36.archivedActionSpaceR344(store.readable(),row));
+            coordinator.runAtomicWriteOrThrowF01(work,db->{db.execSQL("UPDATE "+jobs+" SET snapshot_blob=? WHERE rowid=?",new Object[]{bytes,row});return null;});
+            String reopened=DeferredEvidenceWriterR36.archivedActionSpaceR344(store.readable(),row);
+            assertEquals(snapshot.actionSpaceHash,reopened);
+            emit("DEFERRED_REPLAY",new JSONObject().put("issue",issue).put("snapshotSha256",hash).put("actionSpaceSha256",reopened)
+                    .put("actions",integer(store.readable(),"SELECT count(*) FROM "+table+" WHERE target_issue=?",issue))
+                    .put("numbers",integer(store.readable(),"SELECT count(*) FROM "+V51Repository.NUMBER+" WHERE target_issue=?",issue))
+                    .put("slices",slices).put("rejections",new JSONArray(java.util.Arrays.asList("changed-score","partial-cursor","missing-ack","changed-blob"))));
+        }finally{store.close();}
+    }
+
+    private static String upgradeOwner() {
+        String name=InstrumentationRegistry.getArguments().getString("b02Owner");
+        assertNotNull(name);
+        assertTrue(name.matches("upgrade-[a-f0-9]{16}"));
+        return name;
+    }
+
+    private static String frameDigest(Object row) {
+        return V51ChecksumEngine.sha256(com.ethk3.novaonepro.strategyv2.JsonR27.write(row));
+    }
+
+    private static void upgradeFacts(Context app, JSONObject facts) throws Exception {
+        facts.put("installedVersion",app.getPackageManager().getPackageInfo(app.getPackageName(),0).versionCode);
+        Bundle wire=new Bundle();
+        wire.putString("r344StartupUpgrade",facts.toString());
+        InstrumentationRegistry.getInstrumentation().sendStatus(2,wire);
+    }
+
+    @Test public void seedPreviousStartupOriginals() throws Exception {
+        Context app=InstrumentationRegistry.getInstrumentation().getTargetContext();
+        String owner=upgradeOwner();
+        StartupStageJournalR341 j=StartupStageJournalR341.open(app,owner);
+        assertTrue(((java.util.List<?>)j.snapshot().get("frames")).isEmpty());
+        for(int i=0;i<8;i++){
+            StartupStageJournalR341.Token token=j.begin(owner,"previous",StartupStageJournalR341.Stage.RUNTIME_BASE,null);
+            assertTrue(token.beginReceipt.durable);
+            assertTrue(j.end(token,StartupStageJournalR341.Outcome.VERIFIED,"complete-"+i,0).durable);
+        }
+        assertTrue(j.begin(owner,"open-before-upgrade",StartupStageJournalR341.Stage.OWNER_BEGIN,null).beginReceipt.durable);
+        Map<String,Object> state=j.snapshot();
+        java.util.List<?> open=(java.util.List<?>)state.get("openTokens");
+        assertEquals(1,open.size());
+        JSONArray hashes=new JSONArray();
+        for(Object row:(java.util.List<?>)state.get("frames"))hashes.put(frameDigest(row));
+        assertEquals(17,hashes.length());
+        upgradeFacts(app,new JSONObject().put("owner",owner).put("originalFrames",hashes).put("open",open.get(0)));
+    }
+
+    @Test public void reopenPreviousStartupAfterCover() throws Exception {
+        Context app=InstrumentationRegistry.getInstrumentation().getTargetContext();
+        String owner=upgradeOwner();
+        StartupStageJournalR341 j=StartupStageJournalR341.open(app,owner);
+        Map<String,Object> initial=j.snapshot();
+        java.util.List<?> open=(java.util.List<?>)initial.get("openTokens");
+        assertEquals(1,open.size());
+        JSONArray original=new JSONArray();
+        for(Object row:(java.util.List<?>)initial.get("frames"))original.put(frameDigest(row));
+        assertEquals(17,original.length());
+        assertEquals(1,j.recoverOpenAttempts("upgrade-"+owner,java.util.UUID.randomUUID().toString()));
+        for(int i=0;i<440;i++){
+            StartupStageJournalR341.Token token=j.begin(owner,"after-cover",StartupStageJournalR341.Stage.RUNTIME_BASE,null);
+            assertTrue(token.beginReceipt.durable);
+            assertTrue(j.end(token,StartupStageJournalR341.Outcome.VERIFIED,"candidate-"+i,0).durable);
+        }
+        Map<String,Object> current=StartupStageJournalR341.open(app,owner).snapshot();
+        assertTrue(((java.util.List<?>)current.get("openTokens")).isEmpty());
+        java.util.List<Object> frames=new java.util.ArrayList<>((java.util.List<?>)current.get("frames"));
+        JSONArray sealed=new JSONArray();
+        for(File f:StartupStageJournalR341.archivedFrames(new File(app.getNoBackupFilesDir(),"r341-startup"),owner)){
+            frames.addAll(StartupStageJournalR341.readArchive(f));
+            assertEquals(StartupStageJournalR341.archiveHash(f),ReportArchiveCP4.hash(f));
+            sealed.put(new JSONObject().put("sha256",ReportArchiveCP4.hash(f)).put("bytes",f.length()));
+        }
+        java.util.Set<String> unique=new java.util.HashSet<>();
+        int interrupted=0;
+        for(Object frame:frames){
+            assertTrue(unique.add(frameDigest(frame)));
+            Map<?,?> row=(Map<?,?>)frame;
+            if(open.get(0).equals(row.get("token")) && "INTERRUPTED".equals(row.get("outcome")))interrupted++;
+        }
+        for(int i=0;i<original.length();i++)assertTrue(unique.contains(original.getString(i)));
+        assertEquals(1,interrupted);
+        assertEquals(898,unique.size());
+        assertTrue(sealed.length()>0);
+        upgradeFacts(app,new JSONObject().put("owner",owner).put("open",open.get(0)).put("originalFrames",original)
+                .put("allFrames",unique.size()).put("interrupted",interrupted).put("sealed",sealed));
+    }
+
     private static void copyMember(File from,File to,String relative) throws Exception {
         File target=ReportArchiveVerifierCP12.inside(to,relative);
         if(!target.getParentFile().isDirectory())assertTrue(target.getParentFile().mkdirs());

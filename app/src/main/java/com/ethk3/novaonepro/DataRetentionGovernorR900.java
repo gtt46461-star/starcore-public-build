@@ -151,6 +151,7 @@ public final class DataRetentionGovernorR900 {
     public static RetentionArchiveProtocolCP12.Page prepareArchivePageCP12(SQLiteDatabase db,String table){
         if(db==null||db.inTransaction()||Looper.myLooper()==Looper.getMainLooper())throw new IllegalStateException("RETENTION_PREPARE_THREAD");
         RetentionTableRegistryCP12.Rule rule=RetentionTableRegistryCP12.require(table);if(!rule.archiveAndPrune())return null;
+        if(DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB.equals(table)&&!deferredConsumersInstalled(db))return null;
         if(StalePageR31.waitingForStableRows(table)){StalePageR31.cooldown(table);return null;} // only this changing table waits
         Cutoff cutoff;String unarchived="";
         if(table.equals(DbHelper.TABLE_DRAWS)){
@@ -171,13 +172,21 @@ public final class DataRetentionGovernorR900 {
         String sql="SELECT \""+table+"\".rowid,COALESCE((SELECT r.generation FROM research_row_revision_v2 r WHERE r.source_table=? AND r.source_rowid=\""+table+"\".rowid),0) FROM \""+table+"\" WHERE "+rule.eligibleSql+unarchived+" ORDER BY \""+table+"\".rowid LIMIT 128";
         String[] predicate=rule.args(cutoff.issue,cutoff.openTime),args=new String[predicate.length+1];args[0]=table;System.arraycopy(predicate,0,args,1,predicate.length);
         try(Cursor c=db.rawQuery(sql,args)){while(c.moveToNext()){
+            String actionSpaceHash=null;
             if(DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB.equals(table)){
                 if(!rows.isEmpty()||RealtimePressureGateR811.hasActiveCriticalWork())break;
-                if(!DeferredEvidenceWriterR36.archivedInputMatchesR344(db,c.getLong(0)))continue;
+                actionSpaceHash=DeferredEvidenceWriterR36.archivedActionSpaceR344(db,c.getLong(0));
+                if(actionSpaceHash==null)continue;
             }
-            int bytes=canonicalLiveKeyCP12(db,keyShape,c.getLong(0),"0000000000000000000000000000000000000000000000000000000000000000").length;if(keyBytes>RetentionArchiveProtocolCP12.MAX_KEY_TOTAL-bytes)break;keyBytes+=bytes;if(rows.size()>=StalePageR31.cap(table))break;rows.add(new RetentionArchiveProtocolCP12.RowVersion(c.getLong(0),c.getLong(1)));if(ResearchWorkBudgetR927.remainingMs()<20)break;}}
+            int bytes=canonicalLiveKeyCP12(db,keyShape,c.getLong(0),"0000000000000000000000000000000000000000000000000000000000000000").length;if(keyBytes>RetentionArchiveProtocolCP12.MAX_KEY_TOTAL-bytes)break;keyBytes+=bytes;if(rows.size()>=StalePageR31.cap(table))break;rows.add(new RetentionArchiveProtocolCP12.RowVersion(c.getLong(0),c.getLong(1),actionSpaceHash));if(ResearchWorkBudgetR927.remainingMs()<20)break;}}
         if(rows.isEmpty())return null;
         return new RetentionArchiveProtocolCP12.Page(table,cutoff.issue,cutoff.openTime,schemaHashCP12(db,table),ReleaseManifestR926.MANIFEST_SHA256,RetentionTableRegistryCP12.hashForTable(table),rows);
+    }
+    private static boolean deferredConsumersInstalled(SQLiteDatabase db){
+        try(Cursor c=db.rawQuery("SELECT count(*) FROM sqlite_master WHERE type='table' AND name IN(?,?,?)",
+                new String[]{"research_slow_state_r932",Batch34SchemaR930.TABLE_EVIDENCE_LINK,V51Repository.ACTION_SPACE})){
+            return c.moveToFirst() && c.getInt(0)==3;
+        }
     }
     private static Cutoff retentionCutoffR341(SQLiteDatabase db,String table){
         if(!FetchLedgerR925.R341_TIMING_TABLE.equals(table))return readCutoff(db,AppConfig.MAX_LOCAL_HISTORY_SAVE-1);
@@ -243,6 +252,9 @@ public final class DataRetentionGovernorR900 {
         for(;pruneCursor<receipt.members.size();pruneCursor++){
             RetentionArchiveProtocolCP12.Member m=receipt.members.get(pruneCursor);
             if(deadline<=0||RealtimePressureGateR811.hasActiveCriticalWork()||(pruneCursor>pruneStart&&TimeSourceR811.monoNowMs()>=deadline))break;
+            if(DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB.equals(rule.table)
+                    && (!deferredConsumersInstalled(db)||!DeferredEvidenceWriterR36.confirmedActionReceiptR344(
+                        db,m.rowId,receipt.page.rows.get(pruneCursor).actionSpaceHash)))continue;
             if(!eligibleVersionCP12(db,rule,m.rowId,m.generation,cutoff))continue;
             if(!Arrays.equals(m.key(),canonicalLiveKeyCP12(db,keyShape,m.rowId,receipt.snapshotHash)))throw new IllegalStateException("RETENTION_MEMBER_LIVE_KEY_MISMATCH");
             db.execSQL("INSERT INTO research_retention_permit_v2(source_table,source_rowid,archive_id,row_hash,process_session,created_at,source_generation) VALUES(?,?,?,?,?,?,?)",new Object[]{rule.table,m.rowId,receipt.archiveId,m.rowHash,session,System.currentTimeMillis(),m.generation});

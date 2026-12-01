@@ -411,7 +411,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d66fe79584a72311ba2609bd0572f181be9abfec3d90a1add994e192f06dec8b",
+      "after_sha256": "525e91ff9f105f25768043a9878f23d3730383bbd5c38fe7a21ef4d245fbf239",
       "before_role": "NUMERIC",
       "before_sha256": "b535ee57f6c9db464a0eaa0c115eb69f50a90ffd291e3fe6fb01c01a1995d4a6",
       "path": "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java",
@@ -528,7 +528,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f7b00f5d7b7b4eac935cb02e1e53bbc42dd9e79648a0cc1df898ad1b5ab6b32f",
+      "after_sha256": "3754c7302f4ecb0216114053502c0b5a8499820555538af00bdfaf98cb4e5a06",
       "before_role": "NUMERIC",
       "before_sha256": "c1177009f6aca1fffb3deb93027884cca67468c636b6bc974171f7308de3e46e",
       "path": "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceWriterR36.java",
@@ -1650,6 +1650,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchRepositoryR30R1.java",
       "rationale": "Pin the six immutable frame identities without loading payloads. Query the best committed frame once per requested view, then authenticate each selected body with its true source and existing R06 and digest checks.",
       "reviewer": "R34 B12-117"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "44c20c226d91f564070837d3d3ee2b430f25da2fd6c42889aa2c8452a8f1f3cd",
+      "before_role": "NUMERIC",
+      "before_sha256": "7e82eaeffedc610edf21ced4b1d1ae5ba6c0a1988a0af7f199011c4ba6d2b722",
+      "path": "app/src/main/java/com/ethk3/novaonepro/RetentionArchiveProtocolCP12.java",
+      "rationale": "R344-010 includes the actual consumer action-space hash in the request identity and preserves all older archive receipts.",
+      "reviewer": "STARCORE B02 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -10376,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "3a86dac44d7155de155de3b2183f4c0281d286b64811aed29741e80f979d9521",
+  "reviewed_input_provenance_sha256": "a2b661d77db352071c1e8d0fdff787d5eb944fe42fe635062796166ebf8252e8",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
