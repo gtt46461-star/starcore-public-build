@@ -65,11 +65,7 @@ def cover_install(serial, baseline, apk, release, originals, signed_reports=None
         cover['baselineSourceCommit'] = baseline_source
     write_json(originals / 'cover-install.json', cover)
     if signed_reports:
-        for name, profile in [('candidate-1','COMPACT_DIAGNOSTIC'),('candidate-2','FULL_RAW'),
-                              ('candidate-3','COMPACT_DIAGNOSTIC')]:
-            signed_reports(name, profile, os.environ['SOURCE'])
-        if original_db is not None:
-            signed_reports('candidate-share', 'COMPACT_DIAGNOSTIC', os.environ['SOURCE'])
+        signed_reports('candidate-1', 'COMPACT_DIAGNOSTIC', os.environ['SOURCE'])
     if original_db is not None:
         try:
             after_db=upgrade_readback.capture(adb,serial,scratch/"after",PACKAGE,release["databaseName"])
@@ -79,6 +75,12 @@ def cover_install(serial, baseline, apk, release, originals, signed_reports=None
             write_json(originals/"field211-upgrade-rows.json",preservation)
         finally:
             shutil.rmtree(scratch)
+        if signed_reports:
+            signed_reports('candidate-share', 'COMPACT_DIAGNOSTIC', os.environ['SOURCE'])
+            signed_reports('candidate-cancel', 'COMPACT_DIAGNOSTIC', os.environ['SOURCE'])
+    if signed_reports:
+        signed_reports('candidate-2', 'FULL_RAW', os.environ['SOURCE'])
+        signed_reports('candidate-3', 'COMPACT_DIAGNOSTIC', os.environ['SOURCE'])
     require('Success' in adb(serial, 'uninstall', PACKAGE), 'DISPOSABLE_BASELINE_UNINSTALL_FAILED')
 
 
@@ -119,11 +121,12 @@ def signed_report_campaign(serial, originals, apk_sha, baseline_apk_sha=BASELINE
         driver.commit = source
         driver.out = {'reportReadbacks': records, 'activeProfile': profile}
         try:
-            if active211 and name == 'candidate-1':
+            if active211 and name == 'candidate-share':
                 reader = subprocess.check_output(['bash', str(ROOT/'tools/r344/share-reader/build.sh')],text=True).splitlines()[-1]
                 require('Success' in adb(serial, 'install', reader), 'FIELD211_SHARE_TEST_RECEIVER_INSTALL')
+            if active211 and name == 'candidate-cancel':
                 write_json(originals/'field211-cancel.json', report_interactions.cancel_fresh(driver))
-                adb(serial, 'shell', 'am', 'force-stop', PACKAGE)
+                return
             driver.report_entry('另存完整原始备份（体积大）' if profile == 'FULL_RAW' else driver.CREATE)
             ready = driver.wait_for_report(name)
             shared = report_interactions.receive(driver, ready) if name == 'candidate-share' else None

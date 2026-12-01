@@ -6,6 +6,8 @@ import re
 import time
 
 ROOT = "/data/user/0/com.starcore.research.r13/files/r981_reports"
+ACTIVE_REPORT = {"CLAIMED", "BACKUP", "SNAPSHOT_DURABLE", "INDEXING", "INDEX_DURABLE",
+                 "COMPRESSING", "VERIFYING", "PAUSED"}
 
 
 def await_json(driver, path, match, seconds):
@@ -29,17 +31,26 @@ def cancel_fresh(driver):
         prior=json.loads(previous)["jobId"]
     except (ValueError,KeyError):
         prior=None
-    driver.report_entry()
-
+    observed = {}
     def full_report(pointer):
         job=pointer.get("jobId","")
         if job==prior or job!=pointer.get("requestId") or not re.fullmatch("[a-f0-9]{64}",job):
             return False
         state=json.loads(driver.adb("shell","cat",ROOT+"/jobs/"+job+"/job.json"))
+        observed[job] = {key: state.get(key) for key in ("mode", "stage", "lastReason")}
         return (state.get("mode")=="FULL_REPORT" and state.get("jobId")==job
-                and state.get("stage") in ("BACKUP","SNAPSHOT_DURABLE","INDEXING"))
+                and state.get("stage") in ACTIVE_REPORT
+                and driver.adb("shell", "pidof", "com.starcore.research.r13:diagnostics", check=False).strip())
 
-    current=await_json(driver,ROOT+"/current-job.json",full_report,120)
+    for attempt in range(2):
+        driver.report_entry(launch=attempt == 0)
+        try:
+            current=await_json(driver,ROOT+"/current-job.json",full_report,90)
+            break
+        except RuntimeError as missing:
+            if attempt == 1:
+                raise RuntimeError("No new cancellable report after UI submission. Job states: "
+                                   + repr(observed)) from missing
     job=current["jobId"]
     pid=driver.adb("shell","pidof","com.starcore.research.r13:diagnostics").strip()
     if not re.fullmatch("[1-9][0-9]*",pid):
@@ -49,7 +60,7 @@ def cancel_fresh(driver):
     driver.adb("shell","kill","-STOP",pid)
     try:
         state=json.loads(driver.adb("shell","cat",ROOT+"/jobs/"+job+"/job.json"))
-        if state.get("stage") not in ("BACKUP","SNAPSHOT_DURABLE","INDEXING","INDEX_DURABLE","COMPRESSING"):
+        if state.get("stage") not in ACTIVE_REPORT:
             raise RuntimeError("Cancellation did not catch a live report: "+state.get("stage",""))
         driver.report_entry("取消未完成的完整报告",launch=False)
         marker=await_json(driver,ROOT+"/control-r69/cancel-"+job+".json",
