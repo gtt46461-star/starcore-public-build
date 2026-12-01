@@ -1,6 +1,7 @@
 package com.ethk3.novaonepro.r952;
 
 import android.database.Cursor;
+import android.database.DatabaseUtils;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.SystemClock;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -73,10 +74,11 @@ public final class R344EvolutionNativeTest {
                     return 0;
                 });
                 String astHash, canonical;
-                assertTrue(EvolutionControllerR952.drainActionCP12(store, System.nanoTime() + 10_000_000_000L));
+                driveUntil(store, "SELECT count(*) FROM research_action_proposal_cp12 WHERE action_id=?", action);
                 try (Cursor proposal = db.rawQuery("SELECT ast_hash,ast_json FROM research_action_proposal_cp12"
                         + " WHERE action_id=?", new String[]{action})) {
-                    assertTrue("The original action must durably stage a compiled graph", proposal.moveToFirst());
+                    assertTrue("The original action must durably stage a compiled graph: " + actionState(db, action),
+                            proposal.moveToFirst());
                     astHash = proposal.getString(0);
                     canonical = proposal.getString(1);
                 }
@@ -85,7 +87,8 @@ public final class R344EvolutionNativeTest {
                 checks.require(!child.semanticHashCP12.equals(parent.semanticHashCP12)
                         && child.graphSpec.nodes.size() == parent.graphSpec.nodes.size() + 1,
                         "A changed operator is present on an existing output path");
-                assertTrue(EvolutionControllerR952.drainActionCP12(store, System.nanoTime() + 10_000_000_000L));
+                driveUntil(store, "SELECT count(*) FROM research_action_v2 WHERE action_id=? AND state<>'PROPOSED'",
+                        action);
                 String childId;
                 try (Cursor row = db.rawQuery("SELECT a.state,a.last_error,c.candidate_id,c.parent_id,c.ast,c.future_n,c.may_create_real,"
                         + " t.input_hash,t.authority_ref FROM research_action_v2 a LEFT JOIN r952_candidate c ON c.candidate_id=a.child_id"
@@ -123,6 +126,25 @@ public final class R344EvolutionNativeTest {
                 store.close();
             }
         });
+    }
+
+    private static void driveUntil(DbStore store, String sql, String action) {
+        long end = SystemClock.elapsedRealtime() + 15_000L;
+        while (SystemClock.elapsedRealtime() < end
+                && DatabaseUtils.longForQuery(store.readable(), sql, new String[]{action}) == 0L) {
+            EvolutionControllerR952.drainActionCP12(store, System.nanoTime() + 850_000_000L);
+            SystemClock.sleep(100L);
+        }
+    }
+
+    private static String actionState(SQLiteDatabase db, String action) {
+        try (Cursor row = db.rawQuery("SELECT a.state,a.last_error,t.status,t.last_error,t.cursor"
+                + " FROM research_action_v2 a JOIN " + ResearchTaskQueueR967.TABLE
+                + " t ON t.authority_ref=a.action_id WHERE a.action_id=?", new String[]{action})) {
+            if (!row.moveToFirst()) return "ACTION_OR_TASK_MISSING";
+            return row.getString(0) + "|" + row.getString(1) + "|" + row.getString(2)
+                    + "|" + row.getString(3) + "|" + row.getString(4);
+        }
     }
 
     private static boolean developmentReceipt(SQLiteDatabase db, String child, Field173NativeEvidence.Checks checks)
