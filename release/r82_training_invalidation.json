@@ -1266,11 +1266,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4d1b9c43188eab40e01e8fe1202cf3b13eb6db62215a3c175051ffd49f05ced3",
+      "after_sha256": "0ed58672e409570c36ea5198f8627d1b746899a2113cbc3ad27ee73530a3dc86",
       "before_role": "NUMERIC",
       "before_sha256": "db380466ffa8b042269e4b543218c914692867445658fac824824de0a6893859",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
-      "rationale": "Avoid a repeated SQLite quick check only after the original full SHA and size have been reread and the durable receipt names that exact standalone snapshot. Preserve the first actual check, cancellation, sidecar checks and changed-file rejection.",
+      "rationale": "An empty Android SQLite sidecar carries no journal bytes. Any nonempty sidecar or non-file still forces the original SQL check before a snapshot can be reused.",
       "reviewer": "CODEX_R344_009"
     },
     {
@@ -10367,7 +10367,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "ccf119a3c63f6fa738b3f5daf58e3463f9a2c2ff7cf61cb4cd88e1a252e8931b",
+  "reviewed_input_provenance_sha256": "4ecd2127a1973426d76709af3e6b3d2cf72f787d591f2ea68502f451829468cd",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
