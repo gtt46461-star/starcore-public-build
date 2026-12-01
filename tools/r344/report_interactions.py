@@ -103,17 +103,38 @@ def receive(driver, ready):
     item = index['files'][0]
     if item['name'] != 'STARCORE_FULL_REPORT.zip' or item['path'] != 'delivery/STARCORE_FULL_REPORT.zip':
         raise RuntimeError('FIELD211_SHARE_MEMBER_PATH')
+    matches = driver.adb(
+        "shell", "cmd", "package", "query-activities", "--brief", "--components", "--user", "0",
+        "-a", "android.intent.action.SEND_MULTIPLE", "-t", "application/zip",
+        "-c", "android.intent.category.DEFAULT",
+    )
+    if "org.starcore.testreader/.ReadReport" not in matches and "org.starcore.testreader/org.starcore.testreader.ReadReport" not in matches:
+        raise RuntimeError("Android could not resolve the installed share test receiver: " + matches.strip())
     if not driver.tap(ready, "分享完整ZIP"):
         raise RuntimeError("Single-ZIP share action missing")
-    deadline = time.monotonic() + 40
+    deadline = time.monotonic() + 65
+    resolved_nodes = set()
     while time.monotonic() < deadline:
         xml, picker = driver.ui()
         (driver.OUT/"cross-uid-share-chooser.xml").write_text(xml)
-        if driver.tap(picker,"STARCORE ZIP readback"):
+        if driver.tap(picker, "ZIP Readback"):
             break
+        # The platform chooser may be clipped to its preview at first. Expand
+        # the chooser itself, then let Android dispatch to the unrelated UID.
+        nodes = list(picker.iter("node"))
+        resolved_nodes.update((n.get("package", ""), n.get("resource-id", "")) for n in nodes)
+        chooser = next((n for n in nodes if n.get("resource-id", "").endswith(
+            (":id/chooser_view", ":id/chooser_list", ":id/resolver_list", ":id/contentPanel"))), None)
+        if chooser is not None:
+            rect = list(map(int, re.findall("[0-9]+", chooser.get("bounds", ""))))
+            if len(rect) == 4 and rect[3] - rect[1] > 80:
+                x = (rect[0] + rect[2]) // 2
+                driver.adb("shell", "input", "swipe", str(x), str(rect[3] - 24),
+                           str(x), str(rect[1] + 12), "300")
         time.sleep(0.4)
     else:
-        raise RuntimeError("Test receiver absent from the Android chooser")
+        raise RuntimeError("Test receiver absent from the Android chooser. Accessibility components: "
+                           + repr(sorted(resolved_nodes)[:30]) + " Resolver: " + matches.strip())
     shared = await_json(driver, "/data/user/0/org.starcore.testreader/files/readback.json",
                        lambda row: row.get("bytes",0) > 0 and re.fullmatch("[a-f0-9]{64}",row.get("sha256","")),90)
     uri = urlparse(shared['uri'])
