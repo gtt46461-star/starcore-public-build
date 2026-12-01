@@ -45,13 +45,15 @@ def click_report(items,tag):
     view(tag+'-tap')
     return '生成当前完整报告' in (out/(tag+'-tap.xml')).read_text()
 time.sleep(6)
-for phase in ['startup','move-end','bottom-fling','upwards','focus']:
+for phase in ['startup','move-end','bottom-fling','continue-forward','upwards','focus']:
     if phase=='move-end':
         adb('shell','input','keyevent','KEYCODE_MOVE_END')
     if phase=='bottom-fling':
         adb('shell','for i in $(seq 1 24); do input swipe 230 750 230 90 70; done')
-    for i in range(17 if phase in {'upwards','focus'} else 1):
-        if phase=='upwards':
+    for i in range(17 if phase in {'upwards','focus','continue-forward'} else 1):
+        if phase=='continue-forward':
+            adb('shell','input','swipe','230','620','230','210','540')
+        elif phase=='upwards':
             adb('shell','input','swipe','230','210','230','620','540')
         elif phase=='focus':
             adb('shell','input','keyevent','KEYCODE_TAB')
