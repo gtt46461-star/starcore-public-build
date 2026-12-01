@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/workspace/r344-app/tools/r344/b02_storage_cases.py", line 379, in <module>
+    write(args.output, field_inventory(args.report,args.sha256))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/r344-app/tools/r344/b02_storage_cases.py", line 24, in field_inventory
+    raise ValueError("B02_FIELD_REPORT_OUTER_SHA256")
+ValueError: B02_FIELD_REPORT_OUTER_SHA256

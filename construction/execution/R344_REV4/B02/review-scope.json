@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "29aa3b82a89a61bb9f2ceec6aca31f7c06cdf637",
+  "sourceCommit": "14a0e7471da3dfa7d26ac72ecdf1c50a556eacab",
   "issues": {
     "R344-009": {
       "originIds": [
@@ -9,7 +9,14 @@
       "productionMethods": [
         "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java::verifySnapshotBytesR344",
         "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java::requireRawCoverageR31",
-        "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java::recoverOrCreateR31"
+        "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java::recoverOrCreateR31",
+        "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java::snapshotCustodyR344",
+        "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java::pruneTerminal",
+        "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java::pruneRequestMetadata",
+        "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java::cleanRawOwned",
+        "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java::prepareAndPinReportInputs",
+        "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java::validSnapshot",
+        "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java::recoverSealedPublicationR344"
       ]
     },
     "R344-010": {
@@ -22,7 +29,13 @@
         "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceWriterR36.java::archivedActionSpaceR344",
         "app/src/main/java/com/ethk3/novaonepro/RetentionTableRegistryCP12.java::hashForTable",
         "app/src/main/java/com/ethk3/novaonepro/RetentionRevisionSchemaCP12.java::installGrowthMeter",
-        "app/src/main/java/com/ethk3/novaonepro/RetentionArchiveProtocolCP12.java::parse"
+        "app/src/main/java/com/ethk3/novaonepro/RetentionArchiveProtocolCP12.java::parse",
+        "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java::prepareArchivePageCP12",
+        "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java::archiveMeasuresR344",
+        "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java::reserveTailSlotWithinWriteCP12",
+        "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceWriterR36.java::reopenColdActionsR344",
+        "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceWriterR36.java::confirmedActionReceiptR344",
+        "app/src/main/java/com/ethk3/novaonepro/RetentionTableRegistryCP12.java::growthRowBudget"
       ]
     },
     "R344-011": {
@@ -78,7 +91,7 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "6424d7dd3885feac127a0a472d952463c6831f8d"
+      "blob": "958ae6820c8447f5e77cc6ad6411edbc8ffb3a36"
     },
     "app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java": {
       "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
@@ -89,7 +102,7 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "07883a475c3f428e7fcf850f5a9267167b85e9f0"
+      "blob": "85ecea2b2359614bf5c31d432498915c1bf3cb8d"
     },
     "app/src/androidTest/java/com/ethk3/novaonepro/R343RuntimeRepairInstrumentedTest.java": {
       "reason": "封存已闭合帧并保留未闭合 token；重开 archive 校验哈希后进入报告附件。",
@@ -103,7 +116,7 @@
       "issueIds": [
         "R344-011"
       ],
-      "blob": "f0dca717afb5e65063c227daee185803edb29b56"
+      "blob": "c24d6dfab3ac3bfea736d98c98315cfc478224c0"
     },
     "app/src/androidTest/java/com/ethk3/novaonepro/R344B02StorageNativeTest.java": {
       "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
@@ -114,21 +127,21 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "fe5c3d9d0a46f983f8f39eeb954fa7fe91437c5e"
+      "blob": "9c14d7424dbbbf92abca4e4f1cdfc49072834de6"
     },
     "app/src/androidTest/java/com/ethk3/novaonepro/ReportSnapshotRecoveryR344Test.java": {
       "reason": "原 job 和快照读取原生校验及 profile；归还持有者前核同请求和当前字节。",
       "issueIds": [
         "R344-009"
       ],
-      "blob": "f44ed99199fe8774c4953cc6ee910cd2f15e7318"
+      "blob": "1d90ad992c114f1c8d7c927a85f90bd11453e078"
     },
     "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java": {
       "reason": "写入后逐组合核分数、哈希、键及排名；归档按生成代和消费收据保护，提交时记账。",
       "issueIds": [
         "R344-010"
       ],
-      "blob": "91b4e99e98b8bd78dd5479257449d917b2e3aed7"
+      "blob": "d9c7c5106f1deb3681347b14651196b739e7a414"
     },
     "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java": {
       "reason": "独立读回 writer 冷原件；旧 mutable 源按已提交原件哈希进入下一版本。",
@@ -142,7 +155,7 @@
       "issueIds": [
         "R344-010"
       ],
-      "blob": "aa9696e80cd58cfa1682cc7254e208d407ef7c7a"
+      "blob": "069ff8a9019de2bc80529978df8ea79e87e22d80"
     },
     "app/src/main/java/com/ethk3/novaonepro/ReleaseManifestR926.java": {
       "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
@@ -153,21 +166,21 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "a33b989924afc76b3aa25a04c30b644c78dd54fd"
+      "blob": "6c9ba8f1e552f1e960e039ae7d8c49fda9030ca1"
     },
     "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java": {
       "reason": "封存已闭合帧并保留未闭合 token；重开 archive 校验哈希后进入报告附件。",
       "issueIds": [
         "R344-013"
       ],
-      "blob": "06376067073ae93fad72a51b88e1364a09297ad6"
+      "blob": "0f2c2fac37a20dacb3d525ea94dbc8b10be0479f"
     },
     "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java": {
       "reason": "原 job 和快照读取原生校验及 profile；归还持有者前核同请求和当前字节。",
       "issueIds": [
         "R344-009"
       ],
-      "blob": "a708894dbebcf27cee00a4a980a352422e10b463"
+      "blob": "6e19acc577440f8e780ea94a536ecec82e351f04"
     },
     "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java": {
       "reason": "原 job 和快照读取原生校验及 profile；归还持有者前核同请求和当前字节。 / 封存已闭合帧并保留未闭合 token；重开 archive 校验哈希后进入报告附件。",
@@ -175,35 +188,35 @@
         "R344-009",
         "R344-013"
       ],
-      "blob": "0417602a9bd4dd075e07031a99d7b03ab55a88b3"
+      "blob": "78a0e3f20b711b304b26db186a7ada333bc2358e"
     },
     "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java": {
       "reason": "原 job 和快照读取原生校验及 profile；归还持有者前核同请求和当前字节。",
       "issueIds": [
         "R344-009"
       ],
-      "blob": "99856b29eb7d622d725e321c7cd094c5756e06fe"
+      "blob": "afc33353c219374acfe1e71fbcd5183e9c9d3a76"
     },
     "app/src/main/java/com/ethk3/novaonepro/RetentionArchiveProtocolCP12.java": {
       "reason": "写入后逐组合核分数、哈希、键及排名；归档按生成代和消费收据保护，提交时记账。",
       "issueIds": [
         "R344-010"
       ],
-      "blob": "ad81e5b20ef1d4cb2fe26ec7654c0e1974c71cb7"
+      "blob": "512b05e78acd0bd4995270137055e47bbf9e061a"
     },
     "app/src/main/java/com/ethk3/novaonepro/RetentionRevisionSchemaCP12.java": {
       "reason": "写入后逐组合核分数、哈希、键及排名；归档按生成代和消费收据保护，提交时记账。",
       "issueIds": [
         "R344-010"
       ],
-      "blob": "9ddefbfc2b5969a64807a8fab15784bb635af7b7"
+      "blob": "7f1178fcfeaeb803690a4edd04b61880d8f00ad2"
     },
     "app/src/main/java/com/ethk3/novaonepro/RetentionTableRegistryCP12.java": {
       "reason": "写入后逐组合核分数、哈希、键及排名；归档按生成代和消费收据保护，提交时记账。",
       "issueIds": [
         "R344-010"
       ],
-      "blob": "331cda97a80447906fa4b52dc24373d6894c4a68"
+      "blob": "fee0c57a79aa796f0ae2277ff03b6bd02017925f"
     },
     "app/src/main/java/com/ethk3/novaonepro/RuntimeFaultOriginalStoreR335.java": {
       "reason": "独立读回 writer 冷原件；旧 mutable 源按已提交原件哈希进入下一版本。 / 业务 writer 解锁后先提交有界文件并读回，写入失败独立保存丢失范围。",
@@ -233,7 +246,7 @@
         "R344-011",
         "R344-012"
       ],
-      "blob": "48e6130081d7ee7af16e542f3c799b82d33a8b8e"
+      "blob": "98d01073866aa2f5178fe8d1c30099969a96944f"
     },
     "app/src/test/java/com/ethk3/novaonepro/R344B02StorageContractTest.java": {
       "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
@@ -244,7 +257,7 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "2a13ae71be1249e4383cf3662c0308c73bfa70c6"
+      "blob": "f1fb55eeee7205a30e0f71ebae822c4a0aeee5f3"
     },
     "release/field211_execution_policy.json": {
       "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
@@ -277,7 +290,7 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "d9df7e9564b855d4fc76d28efd04a8482cde1e21"
+      "blob": "4b4025a33adca5135026657ca8e4c5b2dfc7abf0"
     },
     "release/release_identity.properties": {
       "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
@@ -288,7 +301,7 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "b59cb97591a4095a7b13176247d0d23eb0adf523"
+      "blob": "f5d15aec3351393b2c8abf18c6926e8299af8df5"
     },
     "release/release_manifest.json": {
       "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
@@ -299,7 +312,7 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "a1cdd717fff8ae24b0fd2abd880acb4f4db23783"
+      "blob": "24ddd269b17c8348ed3dbf6a637aa7edcbcbaed5"
     },
     "release/research_dependencies_r967.json": {
       "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
@@ -321,7 +334,7 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "30dbc3c00cc5df03b6c5e14309acccfa0ba304cf"
+      "blob": "f54cfcf8fa5765fc29ee8c8a095f6b632893986e"
     },
     "tools/r344/b02_storage_cases.py": {
       "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
@@ -332,7 +345,7 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "5fbf4ae6d2ce8adfae43cc7081c42c6b11523a67"
+      "blob": "767005503ad07b6813eec1e92592ad2735321620"
     },
     "tools/r344/build_identity.py": {
       "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
@@ -343,7 +356,7 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "7ae89bcb115f3cace4392d7e4e3944157a8a3708"
+      "blob": "a60dbed56aa10c316d569b77ac45f8fd138201f4"
     },
     "tools/r344/case_catalog.py": {
       "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
@@ -365,7 +378,7 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "f82daa975622ab2eb211e2f1d0abe6f9c0d38524"
+      "blob": "6ec584098dcc960c265d62dcf8321e4a347adddf"
     }
   }
 }

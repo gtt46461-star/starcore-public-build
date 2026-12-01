@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python",
+    "-B",
+    "tools/r344/b02_storage_cases.py",
+    "inventory",
+    "--report",
+    "/workspace/r344-state/construction/execution/R344_REV4/inputs/report220.zip",
+    "--sha256",
+    "0dbeffd5ebae9305cfbd2057589d882448bbf04a94e11e984eecf71bd3ca30bf",
+    "--output",
+    "/tmp/r344-b02-rejected-inventory.json"
+  ],
+  "exitCode": 1,
+  "reason": "B02_FIELD_REPORT_OUTER_SHA256",
+  "actualReportSha256": "adbeffd5ebae9305cfbd2057589d882448bbf04a94e11e984eecf71bd3ca30bf",
+  "provided": "0dbeffd5ebae9305cfbd2057589d882448bbf04a94e11e984eecf71bd3ca30bf",
+  "rawSha256": "cf6bffd2544a932b7a903b96830208bdc05625a68bbd5903b05ce2147c79350e"
+}

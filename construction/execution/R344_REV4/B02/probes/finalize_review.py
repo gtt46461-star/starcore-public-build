@@ -37,7 +37,7 @@ case_refs={
  '010':(['b02-retention.log','b02-table-growth.json','b02-compaction-readback.json','b02-deferred-replay.json'],['b02-compaction-logcat.txt','b02-deferred.log']),
  '011':(['b02-overflow.log','b02-research-after-drain.json'],['b02-mutable-revision.json']),
  '012':(['recoverAfterProcessDeathAndDrainOriginal.log'],['persistBeforeProcessDeathAndRecordIndependentLoss.log']),
- '013':(['b02-startup-upgrade.json','b02-startup-attachment.json','b02-startup-member.bin'],['b02-startup.log','b02-startup-missing.log'])}
+ '013':(['b02-startup-upgrade.json','b02-startup-attachment.json','b02-startup-member.bin','b02-startup-closed.frames'],['b02-startup.log','b02-startup-missing.log'])}
 control_refs={
  'CTRL-01':['rev4-dispatch.json','guard-regressions.json'],
  'CTRL-02':['field211-case-catalog.json','guard-regressions.json'],
