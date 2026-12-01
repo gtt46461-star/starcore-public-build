@@ -1,4 +1,4 @@
-name: R34.4 durable structural proposal to numerical development
+name: R34.4 exact R18 chart receipt projection
 on:
   push:
     branches: ['verification/r344-report-recovery-20261201']
@@ -12,9 +12,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: structural-mutation
-            source: a6e43349cd930ad1f3c6bad8efc4095559c1de39
-            classes: com.ethk3.novaonepro.r952.R344EvolutionNativeTest
+          - name: settlement-projection
+            source: d80bac2982ea8dcbae4a90cbb57b480f5463d4b5
+            classes: com.ethk3.novaonepro.strategyv2.R344SettlementProjectionTest
     env:
       ENGINEERING_SOURCE: ${{ matrix.source }}
       CASES: ${{ matrix.classes }}
