@@ -1,0 +1,54 @@
+{
+  "errors": [
+    {
+      "test": "__main__.GuardFaultInjection.test_cli_accept_requires_publication_and_keeps_ledger_on_rejection",
+      "traceback": "Traceback (most recent call last):\n  File \"/workspace/scratch/efc7a92d7dfc/plan_revision3_work/authoring/test_batch_guard.py\", line 397, in test_cli_accept_requires_publication_and_keeps_ledger_on_rejection\n    rc, _, err = self.f.cli(\"accept\")\n                 ^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/efc7a92d7dfc/plan_revision3_work/authoring/test_batch_guard.py\", line 236, in cli\n    code = guard.main()\n           ^^^^^^^^^^^^\n  File \"/workspace/scratch/efc7a92d7dfc/plan_revision3_repo/construction/plans/STARCORE_R34_4_REPAIR_20261201_REV3/tools/batch_guard.py\", line 418, in main\n    acceptance = validate_evidence(args.plan, ledger, args.batch, args.repo, args.evidence,\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/efc7a92d7dfc/plan_revision3_repo/construction/plans/STARCORE_R34_4_REPAIR_20261201_REV3/tools/batch_guard.py\", line 331, in validate_evidence\n    need(verified.get(\"publicationReadback\", {}).get(\"status\") ==\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'NoneType' object has no attribute 'get'\n"
+    },
+    {
+      "test": "__main__.GuardFaultInjection.test_published_acceptance_requires_readback",
+      "traceback": "Traceback (most recent call last):\n  File \"/workspace/scratch/efc7a92d7dfc/plan_revision3_work/authoring/test_batch_guard.py\", line 384, in test_published_acceptance_requires_readback\n    self.reject(\"PUBLISHED_READBACK_REQUIRED\", published=True, delivery_result=fixture_result)\n  File \"/workspace/scratch/efc7a92d7dfc/plan_revision3_work/authoring/test_batch_guard.py\", line 248, in reject\n    self.f.check(**kwargs)\n  File \"/workspace/scratch/efc7a92d7dfc/plan_revision3_work/authoring/test_batch_guard.py\", line 227, in check\n    return guard.validate_evidence(self.plan, self.ledger(), \"B01\", self.repo, self.evidence,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/efc7a92d7dfc/plan_revision3_repo/construction/plans/STARCORE_R34_4_REPAIR_20261201_REV3/tools/batch_guard.py\", line 331, in validate_evidence\n    need(verified.get(\"publicationReadback\", {}).get(\"status\") ==\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'NoneType' object has no attribute 'get'\n"
+    }
+  ],
+  "failures": [],
+  "guardPath": "/workspace/scratch/efc7a92d7dfc/plan_revision3_repo/construction/plans/STARCORE_R34_4_REPAIR_20261201_REV3/tools/batch_guard.py",
+  "guardSha256": "41fbe3e971accbbcc7e85eb4ea986e2204de0f47bbb93a2bcdae114e26fb4075",
+  "guardUnchangedDuringTests": true,
+  "mockedBoundaries": [
+    "Android APK validation except explicit failure subprocess test",
+    "existing full publication verifier except explicit failure subprocess test"
+  ],
+  "networkUsed": false,
+  "passed": [
+    "__main__.GuardFaultInjection.test_actual_android_tool_child_failure_rejected",
+    "__main__.GuardFaultInjection.test_actual_child_process_failure_rejected_inside_full_validation",
+    "__main__.GuardFaultInjection.test_apk_bytes_tamper_rejected",
+    "__main__.GuardFaultInjection.test_begin_cannot_skip_to_B02",
+    "__main__.GuardFaultInjection.test_check_does_not_require_publication",
+    "__main__.GuardFaultInjection.test_cli_accept_with_boundary_mocks_advances_only_after_acceptance",
+    "__main__.GuardFaultInjection.test_content_verifier_failure_cannot_be_overridden_by_manual_pass",
+    "__main__.GuardFaultInjection.test_corrupt_case_original_rejected",
+    "__main__.GuardFaultInjection.test_deleted_preserved_file_rejected_even_if_reviewed",
+    "__main__.GuardFaultInjection.test_missing_current_card_rejected",
+    "__main__.GuardFaultInjection.test_missing_negative_rejected",
+    "__main__.GuardFaultInjection.test_missing_positive_rejected",
+    "__main__.GuardFaultInjection.test_missing_runner_entry_rejected",
+    "__main__.GuardFaultInjection.test_out_of_batch_file_rejected_even_if_reviewed",
+    "__main__.GuardFaultInjection.test_pending_phone_and_natural_quality_allow_engineering_check",
+    "__main__.GuardFaultInjection.test_predecessor_acceptance_chain_break_rejected",
+    "__main__.GuardFaultInjection.test_same_batch_block_resume_persists_and_cannot_skip",
+    "__main__.GuardFaultInjection.test_schema_37_to_36_rejected_even_above_baseline_floor",
+    "__main__.GuardFaultInjection.test_two_active_batches_rejected",
+    "__main__.GuardFaultInjection.test_unbound_positive_reference_rejected",
+    "__main__.GuardFaultInjection.test_unregistered_runner_rejected",
+    "__main__.GuardFaultInjection.test_version_not_greater_than_prior_rejected",
+    "__main__.GuardFaultInjection.test_wrong_build_apk_binding_rejected",
+    "__main__.GuardFaultInjection.test_wrong_source_commit_rejected",
+    "__main__.GuardFaultInjection.test_wrong_source_tree_rejected",
+    "__main__.GuardFaultInjection.test_wrong_transport_batch_rejected"
+  ],
+  "productAcceptance": false,
+  "scope": "FIXTURE_ONLY_HOST_GUARD_REGRESSION_NOT_ANDROID_OR_PRODUCT_ACCEPTANCE",
+  "successful": false,
+  "testedAtUtc": "2026-12-01T08:21:51.269730+00:00",
+  "testsRun": 28
+}

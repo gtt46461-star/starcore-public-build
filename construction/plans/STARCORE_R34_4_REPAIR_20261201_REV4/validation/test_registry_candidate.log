@@ -1,0 +1,12 @@
+FIXTURE_ONLY_CANDIDATE_FUNCTION_HOST_REGRESSION_NOT_ANDROID_ACCEPTANCE
+test_continuous_fake_001_to_096_rejected (__main__.ActualCandidateRegression.test_continuous_fake_001_to_096_rejected) ... ok
+test_extra_id_rejected (__main__.ActualCandidateRegression.test_extra_id_rejected) ... ok
+test_missing_id_rejected (__main__.ActualCandidateRegression.test_missing_id_rejected) ... ok
+test_original_function_reproduces_frozen_registry_false_rejection (__main__.ActualCandidateRegression.test_original_function_reproduces_frozen_registry_false_rejection) ... ok
+test_real_frozen_96_ids_and_report_pass_candidate (__main__.ActualCandidateRegression.test_real_frozen_96_ids_and_report_pass_candidate) ... ok
+test_registry_tamper_rejected_even_when_json_is_valid (__main__.ActualCandidateRegression.test_registry_tamper_rejected_even_when_json_is_valid) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.036s
+
+OK

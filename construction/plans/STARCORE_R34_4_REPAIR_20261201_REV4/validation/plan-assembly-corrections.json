@@ -1,0 +1,10 @@
+{
+  "scope": "PLAN_ASSEMBLY_NOT_APPLICATION",
+  "corrections": [
+    {
+      "finding": "New material verifier initially assumed M01..M44; actual frozen metric IDs are M01..M36 and Q01..Q08",
+      "fix": "Use exact METRIC_RESPONSIBILITY set; map evidenceRef by actual array index, including Q metrics",
+      "applicationChanged": false
+    }
+  ]
+}

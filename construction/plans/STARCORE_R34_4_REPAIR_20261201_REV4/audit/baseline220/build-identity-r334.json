@@ -1,0 +1,87 @@
+{
+  "checkoutBytes": {
+    "headBytesVerified": true,
+    "trackedBytes": 1177745148,
+    "trackedFiles": 27652,
+    "trackedSymlinks": 0,
+    "untrackedProductInputs": 0
+  },
+  "deviceAcceptance": "NOT_INFERRED",
+  "engineeringAcceptance": "NOT_INFERRED",
+  "fieldRepair211": {
+    "acceptanceMatrixSha256": "83e88e7db6819c47aeb9a703897fbf1d04d92f8fc23d69554030948fe03ca513",
+    "apkSeries": "R34.2",
+    "applicationId": "com.starcore.research.r13",
+    "caseCatalogSha256": "0a65d5ac08c51637705100823e60c8a43f49e947241f8a6326908a946e14a718",
+    "originalCaseRunnerSha256": "a11bf577b55e6e3acca0313c38a7d1b0b9c5f76a363ea15fffc08c3c7ca3335b",
+    "planCommit": "c7fd5e8d08e3d8cc361a6b4d6c8fd978fb8fe93f",
+    "planSha256": "26988ad3e5539b6464f9cf771bb1d46622ecd4e6975ee1a28d51a625e5bc45f2",
+    "repairBatch": "B00",
+    "reportSha256": "e0e3ffdb5a58a33175d6ee305d788bfaea3bd6186495c1828a0e1edddb6112b0",
+    "runnerManifestSha256": "369b45b655c7eb4999aa54bc596e08d6f7286d8ea2ea5e6102d7920055ae1668",
+    "schema": "STARCORE_FIELD211_BUILD_IDENTITY_1",
+    "sourceApkEvidenceRef": {
+      "sha256": "47b6de4984ad9235faf8feda723804d0765eec539805e94b29f80bc5a2ad784a",
+      "versionCode": 577311211
+    },
+    "sourceBaseline": "5c7f1b36eaee6036df280e85835bb0fb4ce0b40d",
+    "sourceCommit": "fca1560f941925e306a2a621e71edab0c353e1ea",
+    "sourceTree": "7023323a476ec239b9d12195fe5bae7c73423521",
+    "trainingRuleSha256": "6ddf64b185e05afed33b48d3c99bb41620b740ff0ad881d799694422f5946ed7",
+    "transportStage": "B01",
+    "versionCode": 577311220,
+    "versionName": "R34.2-B01-2026-12-01-577311220"
+  },
+  "gate_registry_sha256": "37cd13d1e8e80bed606b6a6d40e28269e8983a9b99a218442ccba2ce6dad29da",
+  "legacyField173Seal": {
+    "planCommit": "b5bf9de3c9a000f4f2f920f6f2c4b849ba22ee59",
+    "planSha256": "fd4cf5ad72fcef5548597ba9627166464dce29c726e4d111972e09a07558988e",
+    "reportSha256": "3fb241b3181dccd4d149cf91471d86532919f77d943847ff8ce348cce5ec4d86",
+    "sourceBaseline": "4d1de9d83692635b5c5ce39144fece1c8a31c8ac"
+  },
+  "naturalQuality": "NOT_INFERRED",
+  "planRevision": "R33.5",
+  "plan_binding_sha256": "5eb15ef2ef50af666ae3fa07c7cf2dee3bd30b5ec605d1db7c4ae4a72e6223c8",
+  "plan_manifest_sha256": "eefe7128ed2a13065c95c31c2f424a42d3c5c3bc780fbc18ab0db1fcd6e0a43c",
+  "plan_member_count": 6217,
+  "r342": {
+    "baselineVersionCode": 577311152,
+    "batch": "B01",
+    "legacyPlanSeals": {
+      "r33_5": {
+        "planRevision": "R33.5",
+        "planSha256": "eefe7128ed2a13065c95c31c2f424a42d3c5c3bc780fbc18ab0db1fcd6e0a43c"
+      },
+      "r34": {
+        "planCommit": "4e1606e9c20c5f01a82cf495b8d39b2630c766f0",
+        "planRevision": "R34-20261123",
+        "planSha256": "6b8156c404fdcf13f9699ca888b1c44626d91c7c439130ec8de6137718e9ff05",
+        "sourceBaseline": "273641e838e0b8dd842b42a67a674e184942a30a"
+      },
+      "r341": {
+        "planCommit": "2b0177b77fa5f6079da27c915201b95b8bdcef20",
+        "planDocumentRevision": 6,
+        "planRevision": "R34.1",
+        "planSha256": "30facecd7919242b976606ce74fd4fb961bc6969e4b5e7a7b4d2d9415cf64540",
+        "sourceBaseline": "5562f9b19aa09f9f7d9e69ca085db56c537967fc"
+      }
+    },
+    "planCommit": "e95b72c6a6a963d7f1a1db3596bb2f05b501240f",
+    "planDocumentRevision": 1,
+    "planRevision": "R34.2",
+    "planSha256": "096df19913f10f84cf89b0bdca22e30337860efef31ff59662fb2a9b2c30eb45",
+    "schema": "STARCORE_R342_BUILD_IDENTITY_1",
+    "schemaRevision": 36,
+    "sourceBaseline": "eb8f82a8bda8db22f1f122095217132f07053bcb",
+    "sourceCommit": "fca1560f941925e306a2a621e71edab0c353e1ea",
+    "sourceTree": "7023323a476ec239b9d12195fe5bae7c73423521",
+    "versionCode": 577311220,
+    "versionName": "R34.2-B01-2026-12-01-577311220"
+  },
+  "scenario_registry_sha256": "018e2cb8541de672f7c1e99e97a39dab8db699ce4bf0577d637b4c8b10c35535",
+  "schema": "STARCORE_R33_4_BUILD_IDENTITY_1",
+  "source_baseline": "bb7b49bbcc9266bad548ec37e71403256fc06a4d",
+  "source_commit": "fca1560f941925e306a2a621e71edab0c353e1ea",
+  "source_dirty": false,
+  "source_tree": "7023323a476ec239b9d12195fe5bae7c73423521"
+}

@@ -1,0 +1,59 @@
+{
+  "schema": "R344_REPORT220_ORIGINAL_PARTS_1",
+  "originalFilename": "STARCORE-33704fa64b1fe64462d81b6700f7b0e3b94e85d4265.zip",
+  "bytes": 19650830,
+  "sha256": "adbeffd5ebae9305cfbd2057589d882448bbf04a94e11e984eecf71bd3ca30bf",
+  "parts": [
+    {
+      "path": "report220.part001",
+      "bytes": 2097152,
+      "sha256": "1d4a89fe76512a095eb9796f021102fea329845a95912036a849c0927c4cd9cb"
+    },
+    {
+      "path": "report220.part002",
+      "bytes": 2097152,
+      "sha256": "0757d5ac835fd2ea51cdaf5b606d13253312103229eaf513cfc0f936bafa66c5"
+    },
+    {
+      "path": "report220.part003",
+      "bytes": 2097152,
+      "sha256": "35fc170143f186c1b468a75cf040179a3015c69b56869f0cbcbe5b430d31b317"
+    },
+    {
+      "path": "report220.part004",
+      "bytes": 2097152,
+      "sha256": "b58a233eaee10e607e118e3a28ebc1326ac549f9265f768edfd5b82b68112471"
+    },
+    {
+      "path": "report220.part005",
+      "bytes": 2097152,
+      "sha256": "077c7f6b4ae28d9d5a6328d670073f674e02b5803d2e137156141f9834b4b392"
+    },
+    {
+      "path": "report220.part006",
+      "bytes": 2097152,
+      "sha256": "2ca0f4ee68d60245a5dba65ffccd9781504558b6716a3fcc4862a0cb60b67cd2"
+    },
+    {
+      "path": "report220.part007",
+      "bytes": 2097152,
+      "sha256": "0f0af52a5cdf5008eb6f61d3a55e05a7c732c6826f68d2e85bac124178823f1d"
+    },
+    {
+      "path": "report220.part008",
+      "bytes": 2097152,
+      "sha256": "670762969aa89dbf935faf935a8d18e3bfb51727252d32e3debd6e94bf41850f"
+    },
+    {
+      "path": "report220.part009",
+      "bytes": 2097152,
+      "sha256": "51daadff13d478169ee565a0a67b49ecc0eabd97cdc4204d5ea1ac0ce835ef24"
+    },
+    {
+      "path": "report220.part010",
+      "bytes": 776462,
+      "sha256": "e293bbb50436b484f204466ec0013c29967374950d0c885aea69dce1fcf84fe9"
+    }
+  ],
+  "scope": "EXACT_USER_UPLOADED_OUTER_ARCHIVE; DIAGNOSTIC_MODE_EXCLUDES_DATABASE_APK_MODEL_ORIGINALS"
+}

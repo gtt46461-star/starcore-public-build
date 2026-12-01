@@ -1,0 +1,13 @@
+{
+  "scope": "CANDIDATE_ONLY_NOT_APPLIED_TO_APPLICATION",
+  "sourceCommit": "0913044f00ad8696862f0e2a0cbe3caa1529b29e",
+  "batch": "B01",
+  "controlId": "B01-CTRL-01",
+  "file": "tools/r344/b01_report_cases.py",
+  "beforeSha256": "bd384e7314042a25efff4a123176ed4dac8c70be5c61a3ce5b7f2e5291582daf",
+  "afterSha256": "1a89d055f360f1deb18fa88e5b844ecbd547247ea4d50289126cffb910aff2c4",
+  "registrySha256": "e2e3cdafdf3adc9194f156912234628402f796c8c49bc52ced21c86682d4331e",
+  "patchSha256": "b7323af347e0f6d85e6f28a3ebf4c606325b760884b5c93a67fbec180466f189",
+  "preservesAppRegistry": true,
+  "admission": "Exact before hash then git apply --check; otherwise three-way review at same method. No force, no app renumbering."
+}

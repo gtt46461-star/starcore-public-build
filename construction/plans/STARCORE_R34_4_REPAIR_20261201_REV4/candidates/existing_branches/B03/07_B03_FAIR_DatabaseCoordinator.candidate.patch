@@ -1,0 +1,152 @@
+diff --git a/app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java b/app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java
+index e257d8083cfd1647bda46543fb72717b4804c315..6ae39db6f4048d25921e37baf3a4e674803b7483 100644
+--- a/app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java
++++ b/app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java
+@@ -37,12 +37,13 @@ public static final class WriteContext {
+         final long bindBytes;
+         final boolean boundedSlice;
+         final String readyDataset;
++        final ReplayDatasetTurnR344 readyReplay;
+         private WriteContext(WriteClass kind,String operation,long deadline,boolean registered) {
+-            this(kind, operation, deadline, registered, -1, -1, -1, -1, false, "");
++            this(kind, operation, deadline, registered, -1, -1, -1, -1, false, "", null);
+         }
+         private WriteContext(WriteClass kind, String operation, long deadline, boolean registered,
+                              int rows, long bindBytes, int statements, int ddlCount, boolean boundedSlice,
+-                             String readyDataset) {
++                             String readyDataset, ReplayDatasetTurnR344 readyReplay) {
+             if(kind==null||safe(operation).isEmpty())throw new IllegalArgumentException("R31_WRITE_CONTEXT_REQUIRED");
+             this.writeClass=kind;this.operation=safe(operation);deadlineMonoMs=deadline;this.registered=registered;
+             this.rows = rows;
+@@ -51,26 +52,34 @@ private WriteContext(WriteClass kind, String operation, long deadline, boolean r
+             this.ddlCount = ddlCount;
+             this.boundedSlice = boundedSlice;
+             this.readyDataset = readyDataset;
++            this.readyReplay = readyReplay;
+         }
+         public static WriteContext of(WriteClass kind,String operation) {
+             return new WriteContext(kind,operation,0,true);
+         }
+         public WriteContext withDeadlineMonoMs(long deadline) {
+             if(deadline<=0)throw new IllegalArgumentException("R31_WRITE_DEADLINE_REQUIRED");
+             return new WriteContext(writeClass, operation, deadlineMonoMs==0?deadline:Math.min(deadlineMonoMs,deadline),
+-                    registered, rows, bindBytes, statements, ddlCount, boundedSlice, readyDataset);
++                    registered, rows, bindBytes, statements, ddlCount, boundedSlice, readyDataset, readyReplay);
+         }
+         public WriteContext withWorkload(int rows, long bytes, int statements, int ddl, boolean bounded) {
+             if (rows < 0 || bytes < 0 || statements < 0 || ddl < 0 || ddl > statements)
+                 throw new IllegalArgumentException("WRITE_WORKLOAD_INVALID");
+             return new WriteContext(writeClass, operation, deadlineMonoMs, registered,
+-                    rows, bytes, statements, ddl, bounded, readyDataset);
++                    rows, bytes, statements, ddl, bounded, readyDataset, readyReplay);
+         }
+         public WriteContext withReadyDataset(String input) {
+             if (writeClass != WriteClass.RESEARCH_DATA || !"R27_REPLAY_DATASET".equals(operation) || safe(input).isEmpty())
+                 throw new IllegalArgumentException("DATASET_SERVICE_IDENTITY_REQUIRED");
+             return new WriteContext(writeClass, operation, deadlineMonoMs, registered,
+-                    rows, bindBytes, statements, ddlCount, boundedSlice, input);
++                    rows, bindBytes, statements, ddlCount, boundedSlice, input, null);
++        }
++        public WriteContext withPreparedReplayR344(ReplayDatasetTurnR344 turn) {
++            if (turn==null || writeClass!=WriteClass.RESEARCH_DATA
++                    || !operation.equals("R27_"+turn.phase.operation))
++                throw new IllegalArgumentException("DATASET_SERVICE_PREPARED_PHASE_MISMATCH");
++            return new WriteContext(writeClass,operation,deadlineMonoMs,registered,
++                    rows,bindBytes,statements,ddlCount,boundedSlice,turn.key,turn);
+         }
+         static WriteContext legacy(String operation) {
+             String op=safe(operation).toUpperCase(Locale.ROOT);
+@@ -188,6 +197,50 @@ private static final class AttemptR31 {
+     private static final AtomicLong LAST_RESEARCH_CONTROL_R335=new AtomicLong();
+     private static final WriteBudgetR341.DatasetService DATASET_SERVICE_R341 = new WriteBudgetR341.DatasetService();
+ 
++    public enum ReplayDatasetPhaseR344 {
++        PAGE("REPLAY_DATASET_STAGE_PAGE"),
++        SOURCE_RESET("REPLAY_DATASET_STAGE_RESET"),
++        RECOVERY("REPLAY_KNOWLEDGE_RECOVERY"),
++        REUSED_PIN_RETIREMENT("REPLAY_DATASET_ALREADY_PUBLISHED"),
++        SHORT_INPUT_RETIREMENT("REPLAY_DATASET_INSUFFICIENT_REFRESH"),
++        PUBLICATION("REPLAY_DATASET");
++
++        public final String operation;
++        ReplayDatasetPhaseR344(String operation) { this.operation=operation; }
++    }
++    /** Registers the same immutable write that the coordinator will validate and execute. */
++    public static final class ReplayDatasetTurnR344 implements AutoCloseable {
++        final ReplayDatasetPhaseR344 phase;
++        final CommitIdentityR31 identity;
++        final String key;
++
++        private ReplayDatasetTurnR344(ReplayDatasetPhaseR344 phase,CommitIdentityR31 identity) {
++            if (phase==null || identity==null || !identity.taskId.equals("r27-replay-dataset")
++                    || identity.ownerEpoch==null || identity.ownerEpoch.isEmpty() || identity.fence<=0
++                    || !identity.inputSnapshot.matches("[0-9a-f]{64}")
++                    || !identity.payloadHash.matches("[0-9a-f]{64}") || !identity.commitKey.matches("[0-9a-f]{64}"))
++                throw new IllegalArgumentException("DATASET_SERVICE_PREPARED_IDENTITY_REQUIRED");
++            this.phase=phase;
++            this.identity=identity;
++            key=com.ethk3.novaonepro.strategyv2.HashingSU1.fields(phase.name(),identity.taskId,
++                    identity.ownerEpoch,Long.toString(identity.fence),identity.inputSnapshot,identity.payloadHash,
++                    identity.commitKey,java.util.UUID.randomUUID().toString());
++            DATASET_SERVICE_R341.prepared(identity.inputSnapshot,key,TimeSourceR811.monoNowMs());
++        }
++
++        public boolean due() {
++            return FREEZE_WAITERS_R31.get()==0 && !SettlementExecutionGateR819.isActive()
++                    && DATASET_SERVICE_R341.isTurn(key,TimeSourceR811.monoNowMs());
++        }
++
++        @Override public void close() { DATASET_SERVICE_R341.release(key); }
++    }
++
++    public static ReplayDatasetTurnR344 prepareReplayDatasetR344(ReplayDatasetPhaseR344 phase,
++            CommitIdentityR31 identity) {
++        return new ReplayDatasetTurnR344(phase,identity);
++    }
++
+     public static boolean researchDataDueR335() {
+         return FREEZE_WAITERS_R31.get()==0
+                 && TimeSourceR811.monoNowMs()-LAST_RESEARCH_TURN_R341.get()>=5000L;
+@@ -1014,6 +1067,7 @@ public <T> T runWrite(WriteContext context, WriteCallable<T> task, T fallback) {
+             else if(!reentrant&&migrationServiceDue(context,now,LAST_MIGRATION_SERVICE_R34.get(),FREEZE_WAITERS_R31.get()))
+                 serviceSlot=MIGRATION_SERVICE_SLOT_R34.compareAndSet(false,true);
+             else if(research&&!reentrant&&FREEZE_WAITERS_R31.get()==0
++                    && (context.readyReplay==null || context.readyReplay.due())
+                     && (DATASET_SERVICE_R341.isTurn(context.readyDataset, now)
+                         || (now-LAST_RESEARCH_TURN_R341.get()>=5000L && !DATASET_SERVICE_R341.hasPreparedTurn(now))))
+                 serviceSlot=RESEARCH_SERVICE_SLOT_R31.compareAndSet(false,true);
+@@ -1034,7 +1088,9 @@ else if(researchControl&&!faultControl&&!reentrant&&FREEZE_WAITERS_R31.get()==0
+                         if(Thread.currentThread().isInterrupted())throw new InterruptedException("CP3_DB_WAIT_INTERRUPTED");
+                         long left=writeDeadline-TimeSourceR811.monoNowMs();
+                         if(left<=0)budget.beforeStatement("WAIT", TimeSourceR811.monoNowMs());
+-                        if(background&&!reentrant&&criticalBusinessWaitersR914.get()>0&&(!serviceSlot||FREEZE_WAITERS_R31.get()>0)) {
++                        boolean activeSettlement=context.readyReplay!=null && SettlementExecutionGateR819.isActive();
++                        if(background&&!reentrant&&(activeSettlement ||
++                                criticalBusinessWaitersR914.get()>0&&(!serviceSlot||FREEZE_WAITERS_R31.get()>0))) {
+                             Thread.sleep(Math.min(4L,left));
+                             RuntimeResourceAuditR927.checkpoint("DB_LOCK_WAIT");ResearchWorkBudgetR927.checkpoint();continue;
+                         }
+@@ -1043,7 +1099,8 @@ else if(researchControl&&!faultControl&&!reentrant&&FREEZE_WAITERS_R31.get()==0
+                         boolean migrationTurn=serviceSlot&&context.writeClass==WriteClass.MIGRATION;
+                         long wait=migrationTurn?left:Math.min(background?10L:50L,left);
+                         if(writeLock.tryLock(wait,TimeUnit.MILLISECONDS)) {
+-                            if(background&&!reentrant&&FREEZE_WAITERS_R31.get()>0){
++                            if(background&&!reentrant&&(FREEZE_WAITERS_R31.get()>0
++                                    || context.readyReplay!=null && SettlementExecutionGateR819.isActive())){
+                                 writeLock.unlock();
+                                 continue;
+                             }
+@@ -1231,8 +1288,12 @@ private static void beforeTransactionBodyR341() {
+     /** Receipt and business writes share the same outer transaction. A replay never executes body/guards again. */
+     public <T> CommitResultR31<T> runIdempotentAtomicWriteR31(WriteContext context,CommitIdentityR31 identity,WriteCallable<T> task,T replayValue) {
+         if(context==null||identity==null||task==null)throw new IllegalArgumentException("R31_IDEMPOTENT_ARGUMENT_REQUIRED");
+-        if (!context.readyDataset.isEmpty() && !context.readyDataset.equals(identity.inputSnapshot))
++        if (context.readyReplay!=null) {
++            if (context.readyReplay.identity!=identity)
++                throw new IllegalArgumentException("DATASET_SERVICE_PREPARED_IDENTITY_MISMATCH");
++        } else if (!context.readyDataset.isEmpty() && !context.readyDataset.equals(identity.inputSnapshot)) {
+             throw new IllegalArgumentException("DATASET_SERVICE_INPUT_MISMATCH");
++        }
+         AttemptR31 previousAttempt=ATTEMPT_R31.get(),attempt=new AttemptR31();attempt.outcome=CommitOutcome.ROLLED_BACK;
+         WriteFailureFrameF01 previousFailure=WRITE_FAILURE_F01.get(),failure=new WriteFailureFrameF01();
+         ATTEMPT_R31.set(attempt);WRITE_FAILURE_F01.set(failure);

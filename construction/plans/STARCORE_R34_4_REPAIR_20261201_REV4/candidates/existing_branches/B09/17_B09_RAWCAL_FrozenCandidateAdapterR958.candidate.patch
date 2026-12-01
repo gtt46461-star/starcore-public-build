@@ -1,0 +1,29 @@
+diff --git a/app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java b/app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java
+index a2bcc3e9d34c5b399d7034f9fc414edcf3cbc698..b37c583776b3d9d5571d798fe3e841da26ab7a57 100644
+--- a/app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java
++++ b/app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java
+@@ -745,6 +745,7 @@ public void run(SQLiteDatabase db) {
+                     }
+                     String key="algorithm:"+f.id;
+                     scored.proof.freeze(db,key,f.structure,input,snapshot.baseIssue,target,prediction);
++                    boolean checkFormalWindow=reservation==null;
+                     if(reservation!=null){
+                         // Raw prospective calibration is upstream of formal window guards.
+                         String bundle,selector;
+@@ -755,10 +756,13 @@ public void run(SQLiteDatabase db) {
+                         }
+                         if(!reservation.study.equals(CandidateCalibrationR932.study(db,key,f.structure,bundle,selector)))
+                             throw new IllegalStateException("CAPTURE_STUDY_DEPENDENCY_CHANGED");
+-                        CandidateCalibrationR932.captureOrPredict(db,key,f.structure,bundle,selector,target,prediction,
+-                                scored.scores[scored.ordinal],selected.position,selected.n1,selected.n2,selected.n3);
++                        checkFormalWindow=CandidateCalibrationR932.captureOrPredict(db,key,f.structure,bundle,selector,
++                                target,prediction,scored.scores[scored.ordinal],selected.position,selected.n1,selected.n2,selected.n3)!=null;
++                    }
++                    if(checkFormalWindow){
++                        FixedResearchWindowR932.freezePair(db,key,f.structure,target,prediction,
++                                selected.position,selected.n1,selected.n2,selected.n3,scored.scores[scored.ordinal]);
+                     }
+-                    FixedResearchWindowR932.freezePair(db,key,f.structure,target,prediction,selected.position,selected.n1,selected.n2,selected.n3,scored.scores[scored.ordinal]);
+                     ResearchCaptureLedgerR932.record(db,target,key,"FROZEN","EVALUATION_ONLY_NO_TRAINING",prediction,Math.max(1,scored.proof.elapsedNs/1000000),true);
+                     // Roll back the whole candidate observation if publication crossed
+                     // the boundary; a partial CAL row must never survive this failure.

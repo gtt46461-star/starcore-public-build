@@ -1,0 +1,19 @@
+{
+  "sourceCommit": "0913044f00ad8696862f0e2a0cbe3caa1529b29e",
+  "sourceTree": "36203e71af6bcf585b9e090cb4323d838a399bc5",
+  "previouslyMisclassified": [
+    "app/build.gradle",
+    "app/build/generated/r967/semantic_manifest.json",
+    "app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java",
+    "gradle/wrapper/gradle-wrapper.properties",
+    "tools/r33/package_ci_candidate.py",
+    "tools/r33/run_release_build.py",
+    "tools/r341/publish_delivery_manifest.py",
+    "tools/r343/build_identity.py",
+    "tools/r343/prepare_field_batch.py",
+    "tools/r343/rebind_semantic_inputs.py",
+    "tools/r343/run_report_resume_probe.py",
+    "verification/r36-stubs/com/ethk3/novaonepro/BuildConfig.java"
+  ],
+  "readMethod": "git ls-tree -rz at sourceCommit, then git cat-file blob and SHA-256"
+}

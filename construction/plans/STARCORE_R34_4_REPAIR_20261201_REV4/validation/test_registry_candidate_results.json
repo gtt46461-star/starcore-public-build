@@ -1,0 +1,36 @@
+{
+  "scope": "FIXTURE_ONLY_CANDIDATE_FUNCTION_HOST_REGRESSION_NOT_ANDROID_ACCEPTANCE",
+  "testedAtUtc": "2026-12-01T13:27:59.869173+00:00",
+  "inputs": {
+    "source": {
+      "path": "/workspace/scratch/51f068c559eb/repo/construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4/audit/source222/tools/r344/b01_report_cases.py",
+      "sha256": "bd384e7314042a25efff4a123176ed4dac8c70be5c61a3ce5b7f2e5291582daf"
+    },
+    "patch": {
+      "path": "/workspace/scratch/51f068c559eb/repo/construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4/candidates/B01_CHECK_IDENTITIES.patch",
+      "sha256": "b7323af347e0f6d85e6f28a3ebf4c606325b760884b5c93a67fbec180466f189"
+    },
+    "registry": {
+      "path": "/workspace/scratch/51f068c559eb/repo/construction/plans/STARCORE_R34_4_REPAIR_20261128_COMPLETE/coverage/CHECK_RESPONSIBILITY.json",
+      "sha256": "e2e3cdafdf3adc9194f156912234628402f796c8c49bc52ced21c86682d4331e"
+    }
+  },
+  "testsRun": 6,
+  "passed": [
+    "__main__.ActualCandidateRegression.test_continuous_fake_001_to_096_rejected",
+    "__main__.ActualCandidateRegression.test_extra_id_rejected",
+    "__main__.ActualCandidateRegression.test_missing_id_rejected",
+    "__main__.ActualCandidateRegression.test_original_function_reproduces_frozen_registry_false_rejection",
+    "__main__.ActualCandidateRegression.test_real_frozen_96_ids_and_report_pass_candidate",
+    "__main__.ActualCandidateRegression.test_registry_tamper_rejected_even_when_json_is_valid"
+  ],
+  "failures": [],
+  "errors": [],
+  "successful": true,
+  "applicationModified": false,
+  "androidTested": false,
+  "productAcceptance": false,
+  "networkUsed": false,
+  "receiptSha256": "8bbba4d03a10026894d9799aa3cbc711ee2d3de449843852310e07614102140f",
+  "indexIsFixture": true
+}

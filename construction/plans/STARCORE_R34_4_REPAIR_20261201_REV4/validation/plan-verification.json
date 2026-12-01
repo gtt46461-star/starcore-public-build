@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "scope": "PLAN_AND_HOST_TOOL_VERIFICATION_NOT_APPLICATION_ACCEPTANCE",
+  "policySha256": "1a5c06125b7a25a2cbbfb51dcd7a942079c5e1f7b65e9e938dd4deb66a94d390",
+  "originalCards": 46,
+  "additionalSubissues": 1,
+  "executionControls": 8,
+  "batches": 12,
+  "checks": 96,
+  "metrics": 44,
+  "productionCandidateSlices": 29,
+  "testReferencePatches": 15,
+  "amendedCards": 13,
+  "sourcePaths": 241,
+  "guardTests": 50,
+  "registryCandidateTests": 6,
+  "androidExecutedThisRevision": false,
+  "applicationCompleted": false
+}

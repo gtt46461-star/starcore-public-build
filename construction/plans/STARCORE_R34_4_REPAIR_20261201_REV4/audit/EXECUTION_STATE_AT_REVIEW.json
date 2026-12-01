@@ -1,0 +1,34 @@
+{
+  "schema": "R344_REVIEWED_PROGRESS_NOT_EXECUTION_LEDGER",
+  "asOfShanghai": "2026-12-01T16:16:44+08:00",
+  "originalParentCards": 46,
+  "additionalSubissues": 1,
+  "executionControls": 8,
+  "batches": 12,
+  "acceptedOriginalScope": {
+    "batch": "B00",
+    "cards": [
+      "R344-001",
+      "R344-002"
+    ],
+    "versionCode": 577311220
+  },
+  "currentNotAccepted": {
+    "batch": "B01",
+    "cards": [
+      "R344-003",
+      "R344-004",
+      "R344-005",
+      "R344-006",
+      "R344-007",
+      "R344-008"
+    ],
+    "lastReviewedCandidateVersion": 577311222,
+    "ci": "FAILED_TOOL_GATES_NOT_COMPLETE_PUBLICATION"
+  },
+  "laterUnacceptedCards": 38,
+  "newRevisionImplementedInApplication": false,
+  "userReport220Received": true,
+  "naturalQuality": "NOT_PROVEN",
+  "overallApplicationCompleted": false
+}

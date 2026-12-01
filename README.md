@@ -1,4 +1,4 @@
-> **当前施工方案：[STARCORE R34.4 修订3 · 新220报告深审与严格逐批施工（2026-12-01）](construction/plans/STARCORE_R34_4_REPAIR_20261201_REV3/README.md)。** [唯一施工指令](construction/plans/STARCORE_R34_4_REPAIR_20261201_REV3/CODEX_EXECUTE.md) · [12批详细卡](construction/plans/STARCORE_R34_4_REPAIR_20261201_REV3/BATCH_INDEX.md) · [实际进度](construction/plans/STARCORE_R34_4_REPAIR_20261201_REV3/audit/VERIFIED_PROGRESS_AND_BLOCKERS.md) · [完整当前入口](CURRENT_FINAL_PLAN.md)。原46卡保留，新增1项诊断子问题、8项执行控制；B00工程基线继承，B01尚未完整签收。施工方交付签名APK、用户导出报告后验，缺真机不挡工程交付。此次更新计划与执行工具，不改main旧应用源，不冒称全部软件已修复。
+> **当前施工方案：[STARCORE R34.4 修订4 · 220原件与222源码逐批复核（2026-12-01）](construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4/README.md)。** [唯一施工指令](construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4/CODEX_EXECUTE.md) · [12批详细卡](construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4/BATCH_INDEX.md) · [实际进度](construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4/audit/VERIFIED_PROGRESS_AND_BLOCKERS.md) · [完整当前入口](CURRENT_FINAL_PLAN.md)。原46卡保留，沿用1项诊断子问题、8项执行控制，13张原卡新增具名验收原件；B00工程基线继承，B01尚未完整签收。施工方交付签名APK、用户导出报告后验，缺真机不挡工程交付。此次更新计划与执行工具，不改main旧应用源，不冒称全部软件已修复。
 
 ## 历史R34.2方案入口（保留）
 

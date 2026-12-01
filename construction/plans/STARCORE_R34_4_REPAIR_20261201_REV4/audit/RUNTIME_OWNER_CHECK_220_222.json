@@ -1,0 +1,41 @@
+{
+  "scope": "PLAN_AUDIT_OF_SOURCE_AND_220_REPORT_ONLY",
+  "releaseSource": "fca1560f941925e306a2a621e71edab0c353e1ea",
+  "candidateSource": "0913044f00ad8696862f0e2a0cbe3caa1529b29e",
+  "sourceBlobs": {
+    "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java": {
+      "gitBlob220": "d66ed9b650201ecee81742f87343d1590b24bcc8",
+      "gitBlob222": "d66ed9b650201ecee81742f87343d1590b24bcc8"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/V51RuntimeOrchestrator.java": {
+      "gitBlob220": "b4109e8a7ef2fa43740f868765a0ae452771a22d",
+      "gitBlob222": "b4109e8a7ef2fa43740f868765a0ae452771a22d"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/SettlementCoordinatorR815.java": {
+      "gitBlob220": "893c456764896444edb98e5b078241add46b8c4e",
+      "gitBlob222": "893c456764896444edb98e5b078241add46b8c4e"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/RecoveryCoordinatorR815.java": {
+      "gitBlob220": "7012b3f47f781e36bdf104a454b8d0348607e292",
+      "gitBlob222": "7012b3f47f781e36bdf104a454b8d0348607e292"
+    }
+  },
+  "reportMemberSha256": {
+    "runtime-opportunity-cohort.json": "e95ab4d6abe46306aa492daced18b51f46cbf1353c02c3c1cef793520ccc4d40",
+    "runtime-observation.json": "99a301681a19cf9e6713487d1d7c7f05ddc09f1632e3e69f0215f17501b9a2af",
+    "runtime-observation-backgroundRuntimeCapabilityR31.txt": "b629041e67c805c0a1d2acd441f01eb20188a35abbb6414a1f8b4248c9275914"
+  },
+  "findings": {
+    "nullDrawTerminalCallsites": 3,
+    "candidateSettlementCoordinatorHunks": 1,
+    "stabilityEvaluatePaths": 2,
+    "originalB04WhitelistContainsV51RuntimeOrchestrator": false,
+    "observedEligibleDrawn": 30,
+    "observedDrawnWithCanonical": 0,
+    "requestedTarget": "202612010447",
+    "requestedTargetStatus": "EXPIRED",
+    "targetSlots": 16,
+    "wakes": 4,
+    "missed": 12
+  }
+}

@@ -1,0 +1,110 @@
+diff --git a/app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldFaultsR31.java b/app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldFaultsR31.java
+index 40bf2feccad9b27aec5ca3ff40669aedba231705..a6fd9e95a9f7524f8189c5b3d8d584082b6596fa 100644
+--- a/app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldFaultsR31.java
++++ b/app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldFaultsR31.java
+@@ -7,6 +7,7 @@
+ import com.ethk3.novaonepro.DbStore;
+ import com.ethk3.novaonepro.BuildConfig;
+ import com.ethk3.novaonepro.ReportJobJournalCP12;
++import com.ethk3.novaonepro.RuntimeFaultArchiveB01;
+ import com.ethk3.novaonepro.RuntimeFaultOriginalStoreR335;
+ import java.io.File;
+ import java.io.FileNotFoundException;
+@@ -17,6 +18,8 @@
+ import java.util.LinkedHashMap;
+ import java.util.List;
+ import java.util.Map;
++import java.util.HashSet;
++import java.util.Set;
+ import java.util.concurrent.atomic.AtomicBoolean;
+ 
+ /** Actual >200ms observations, persisted separately from the completed business transaction. */
+@@ -147,7 +150,8 @@ Object[] row() {
+     /** Called after unlocking. No SQL, executor, nested transaction or task-fault-budget update. */
+     public static void observe(String operation, boolean critical, long wait, long hold,
+                                             boolean failed, DatabaseCoordinator.CommitOutcome outcome) {
+-        if (hold <= 200 || "R31_WRITER_HOLD_FAULT".equals(operation)) return;
++        if (hold <= 200 || "R31_WRITER_HOLD_FAULT".equals(operation)
++                || RuntimeFaultOriginalStoreR335.OVERFLOW_OPERATION.equals(operation)) return;
+         final long sequence;
+         synchronized (WriterHoldFaultsR31.class) {
+             sequence = ++observed;
+@@ -286,17 +290,27 @@ private static int drainBatchR33(DbStore store,int maximum) {
+                 throw new IllegalStateException("DEPENDENCY(WRITER_HOLD_FAULT_COMMIT_UNKNOWN)");
+             if (outcome == DatabaseCoordinator.CommitOutcome.ROLLED_BACK) {
+                 phaseR343("WRITE_RECEIPT");
+-                outcome=coordinator.runIdempotentAtomicWriteR31(
+-                context,identity,db->{
+-                    List<Event> newEvents = new ArrayList<>(batch.size());
+-                    for (Event event : batch) if (!present(db, event)) newEvents.add(event);
+-                    requireQuota(db, newEvents);
+-                    for(Event event:newEvents){
+-                        db.execSQL("INSERT OR IGNORE INTO r31_runtime_fault("+COLUMNS+") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",event.row());
+-                        if(!present(db,event))throw new IllegalStateException("R31_INTEGRITY_WRITER_HOLD_FAULT_MISSING");
++                Set<String> sealed = new HashSet<>();
++                if (retry) for (Event event : batch)
++                    if (!present(read, event) && matchesColdOriginal(store, read, event)) sealed.add(event.id);
++                try {
++                    outcome = commitBatch(coordinator, context, identity, batch, sealed);
++                } catch (DatabaseCoordinator.WriteRejectedR31 blocked) {
++                    if (blocked.commitOutcome != DatabaseCoordinator.CommitOutcome.ROLLED_BACK
++                            || !RuntimeFaultArchiveB01.isProtectedDebt(blocked)
++                            || !RuntimeFaultOriginalStoreR335.ready(read)) throw blocked;
++                    RuntimeFaultArchiveB01.request(store, "r31_runtime_fault", blocked.getMessage());
++                    phaseR343("SEAL_HOT_QUOTA_OVERFLOW");
++                    for (Event event : batch) {
++                        if (sealed.contains(event.id) || present(read, event)) continue;
++                        RuntimeFaultOriginalStoreR335.sealWriterOverflow(store, event.row());
++                        if (!matchesColdOriginal(store, read, event))
++                            throw new IOException("R335_FAULT_OVERFLOW_EVENT_READBACK");
++                        sealed.add(event.id);
+                     }
+-                    return batch.size();
+-                },batch.size()).outcome;
++                    phaseR343("WRITE_RECEIPT");
++                    outcome = commitBatch(coordinator, context, identity, batch, sealed);
++                }
+             }
+             if(outcome!=DatabaseCoordinator.CommitOutcome.COMMITTED&&outcome!=DatabaseCoordinator.CommitOutcome.COMMITTED_DIAGNOSTIC_FAILED)
+                 throw new IllegalStateException("DEPENDENCY(WRITER_HOLD_FAULT_COMMIT_UNKNOWN)");
+@@ -341,7 +355,7 @@ private static int drainBatchR33(DbStore store,int maximum) {
+         }catch(RuntimeException|IOException unavailable){
+             Error fatal=FailureDispositionR31.processFatalCause(unavailable);if(fatal!=null)throw fatal;
+             String detail=RuntimeFaultEvidenceR31.clean(unavailable.getClass().getName()+":"+unavailable.getMessage(),512);
+-            boolean protectedDebt = com.ethk3.novaonepro.RuntimeFaultArchiveB01.isProtectedDebt(unavailable);
++            boolean protectedDebt = RuntimeFaultArchiveB01.isProtectedDebt(unavailable);
+             synchronized(WriterHoldFaultsR31.class){
+                 drainFailures++;lastFailure=detail;
+                 failurePhaseR343 = drainPhaseR343;
+@@ -352,7 +366,7 @@ private static int drainBatchR33(DbStore store,int maximum) {
+                 nextDrainElapsed = android.os.SystemClock.elapsedRealtime() + Math.min(5000L, delay + jitter);
+             }
+             if (protectedDebt)
+-                com.ethk3.novaonepro.RuntimeFaultArchiveB01.request(store,"r31_runtime_fault",detail);
++                RuntimeFaultArchiveB01.request(store,"r31_runtime_fault",detail);
+             return 0;
+         }finally{
+             synchronized(WriterHoldFaultsR31.class){
+@@ -367,6 +381,22 @@ private static int drainBatchR33(DbStore store,int maximum) {
+         }
+     }
+ 
++    private static DatabaseCoordinator.CommitOutcome commitBatch(DatabaseCoordinator coordinator,
++            DatabaseCoordinator.WriteContext context, DatabaseCoordinator.CommitIdentityR31 identity,
++            List<Event> batch, Set<String> sealed) {
++        return coordinator.runIdempotentAtomicWriteR31(context, identity, db -> {
++            List<Event> newEvents = new ArrayList<>(batch.size());
++            for (Event event : batch) if (!sealed.contains(event.id) && !present(db, event)) newEvents.add(event);
++            requireQuota(db, newEvents);
++            for (Event event : newEvents) {
++                db.execSQL("INSERT OR IGNORE INTO r31_runtime_fault(" + COLUMNS
++                        + ") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", event.row());
++                if (!present(db, event)) throw new IllegalStateException("R31_INTEGRITY_WRITER_HOLD_FAULT_MISSING");
++            }
++            return batch.size();
++        }, batch.size()).outcome;
++    }
++
+     private static String retryStatus(Throwable error, boolean protectedDebt) {
+         if (protectedDebt) return "BLOCKED_STORAGE";
+         if (error instanceof IOException) return "WAIT_OUTBOX_IO";

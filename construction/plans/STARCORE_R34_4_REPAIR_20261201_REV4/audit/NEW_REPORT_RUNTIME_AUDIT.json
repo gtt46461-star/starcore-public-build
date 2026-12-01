@@ -1,0 +1,1022 @@
+{
+  "schema": "STARCORE_R344_REV3_NEW_REPORT_RUNTIME_AUDIT_1",
+  "audit_kind": "PLAN_AND_READ_ONLY_EVIDENCE_REVIEW",
+  "report_identity": {
+    "outer_zip": "STARCORE-33704fa64b1fe64462d81b6700f7b0e3b94e85d4265.zip",
+    "outer_bytes": 19650830,
+    "outer_sha256": "adbeffd5ebae9305cfbd2057589d882448bbf04a94e11e984eecf71bd3ca30bf",
+    "version_code": 577311220,
+    "source_commit": "fca1560f941925e306a2a621e71edab0c353e1ea",
+    "apk_sha256": "eae8de644abf813991ae46bd84a30ac963a98cdb8dc44207e344c295c7206fc9",
+    "apk_bytes": 29940896,
+    "signing_certificate_sha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+    "snapshot_sha256": "522c74c37b9675b67dcfedbfe3d97020429452f0bb77237ff8f04e3a825c68dc",
+    "snapshot_bytes": 5414551552,
+    "profile": "COMPLETE_DIAGNOSTIC_R68",
+    "raw_evidence_included": false
+  },
+  "comparison_source_commit": "0913044f00ad8696862f0e2a0cbe3caa1529b29e",
+  "check_results": {
+    "EXECUTED": 95,
+    "READ_ERROR": 1
+  },
+  "progress_to_preserve": {
+    "old_211": {
+      "EXECUTED": 56,
+      "READ_ERROR": 40
+    },
+    "new_220": {
+      "EXECUTED": 95,
+      "READ_ERROR": 1
+    },
+    "executed_is_not_healthy_business": true
+  },
+  "evidence_members": [
+    {
+      "member": "source-manifest.json",
+      "bytes": 12430,
+      "sha256": "24f3637ce9591075e314da49535190c7a96f9d756c1140c81ff3df7848a10688"
+    },
+    {
+      "member": "runtime-observation.json",
+      "bytes": 7098,
+      "sha256": "99a301681a19cf9e6713487d1d7c7f05ddc09f1632e3e69f0215f17501b9a2af"
+    },
+    {
+      "member": "runtime-observation-heartbeatSummary.txt",
+      "bytes": 1691,
+      "sha256": "0253a64c78cb6252cad5d3ab22d5d9805232a0c155356904c0414119f9dc3631"
+    },
+    {
+      "member": "runtime-observation-backgroundRuntimeCapabilityR31.txt",
+      "bytes": 1815,
+      "sha256": "b629041e67c805c0a1d2acd441f01eb20188a35abbb6414a1f8b4248c9275914"
+    },
+    {
+      "member": "DIAGNOSTIC_SCOPE.json",
+      "bytes": 73401815,
+      "sha256": "87aec7f49b29270690241d184c0df7e65bc95361da45df0d501a4efff17b93cc"
+    },
+    {
+      "member": "STORAGE_CENSUS.txt",
+      "bytes": 325162,
+      "sha256": "744f1717a3bdff9e2324ee144743f6e4e41d5c3dcc8c9642dcce4bc8bdf00ac7"
+    },
+    {
+      "member": "catalog-0001.jsonl",
+      "bytes": 2097030,
+      "sha256": "ed02c617c44528bea4d6fa1194296bc32f7c9acdc4fbdb30beb1d0317b712b05"
+    },
+    {
+      "member": "catalog-0002.jsonl",
+      "bytes": 2097030,
+      "sha256": "a96c65c7127c2bb396300c542482b1ae869a8a988d13340ece260ccb39d233a8"
+    },
+    {
+      "member": "catalog-0003.jsonl",
+      "bytes": 2097031,
+      "sha256": "b72e3104d2dd1a918c6b20cc4db6e6bc587405474dd675c24b047d99a9538d29"
+    },
+    {
+      "member": "catalog-0004.jsonl",
+      "bytes": 394994,
+      "sha256": "37cdf95345fa3ac8a15caf28610904f10f91dbe192e537bb0d242883ae67e3a3"
+    }
+  ],
+  "findings": [
+    {
+      "id": "NRT-001",
+      "title": "唯一RSEC-018超时及分页依赖修复",
+      "existing_issue_ids": [
+        "R344-003",
+        "R344-004",
+        "R344-005"
+      ],
+      "owner_batches": [
+        "B01"
+      ],
+      "assessment": "FAIL_CONFIRMED_IN_220",
+      "evidence": [
+        "catalog-*.jsonl/check_result:RSEC-018",
+        "DIAGNOSTIC_SCOPE.json/recentEvidence:v57_runtime_epoch_r925",
+        "DIAGNOSTIC_SCOPE.json/tables"
+      ],
+      "facts": {
+        "budget_ms": 20000,
+        "sqlite_error": "SQLITE_INTERRUPT",
+        "read_error_count": 1,
+        "query_already_has_limit": 120,
+        "query_grouping": "attempt_id / MAX(seq) DESC",
+        "release_epoch": "release-577311220",
+        "release_started_at": 1796109996768,
+        "event_rows": 923708,
+        "timing_rows": 2752,
+        "resource_rows": 17724,
+        "existing_event_indexes": [
+          [
+            "game_code",
+            "target_issue",
+            "seq"
+          ],
+          [
+            "attempt_id",
+            "seq"
+          ]
+        ],
+        "resource_attempt_index": [
+          "attempt_id",
+          "started_at"
+        ],
+        "timing_primary_key": [
+          "target_issue"
+        ],
+        "measured_query_plan_on_user_phone": false
+      },
+      "implementation_targets": [
+        {
+          "file": "app/src/main/java/com/ethk3/novaonepro/RuntimeAttemptObservabilityR926.java",
+          "methods": [
+            "acceptanceWindow",
+            "acceptanceWindowSnapshotCP4",
+            "releaseStartedAt",
+            "releaseStartedAtSnapshotCP4"
+          ]
+        },
+        {
+          "file": "app/src/main/java/com/ethk3/novaonepro/RuntimeObservabilityR925.java",
+          "methods": [
+            "performanceSnapshotCP4"
+          ]
+        },
+        {
+          "file": "app/src/main/java/com/ethk3/novaonepro/SoftwareAuditR925.java",
+          "methods": [
+            "reportSnapshotCP4"
+          ]
+        },
+        {
+          "file": "app/src/main/java/com/ethk3/novaonepro/ReportReadContextCP4.java",
+          "methods": [
+            "runCheck",
+            "memo"
+          ]
+        },
+        {
+          "file": "app/src/main/java/com/ethk3/novaonepro/RuntimeEventLedgerR926.java",
+          "methods": [
+            "ensureSchema"
+          ]
+        },
+        {
+          "file": "app/src/main/java/com/ethk3/novaonepro/SchemaRevisionR925.java",
+          "methods": [
+            "ensureCriticalTables"
+          ]
+        },
+        {
+          "file": "app/src/main/java/com/ethk3/novaonepro/RuntimeResourceAuditR927.java",
+          "methods": [
+            "ensure"
+          ]
+        }
+      ],
+      "required_steps": [
+        "同快照记录epoch、每查询段耗时/行数/计划与取消点；禁止用now减窗口替代release epoch",
+        "REQUESTED按seq倒序键集分页256，第一次见到每个attempt的seq等于MAX(seq)，到120 distinct或准确穷尽为止",
+        "在夹具测部分覆盖索引(game_code,seq DESC,created_at,attempt_id) WHERE event_type=REQUESTED AND attempt_id非空；不得在只读report/critical startup盲建大索引",
+        "按真实计划最小化event/timing/resource支持索引；索引建设必须有既有schema-owner维护/取消/恢复证据；否则同冻结快照分页依赖制备并可恢复，不假PASS",
+        "批量聚合120 attempts的event/resource flags，保留原拒绝和失败语义；timing多行需真实暴露",
+        "14子段独立定位，memo键绑定snapshot/source/epoch/query revision，管理32槽总量与本地取消续跑；全局取消不绕过"
+      ],
+      "positive_cases": [
+        "原SQL与分页选取集合在0/119/120/121 distinct、跨页重复、乱序时间、混合game中一致",
+        "百万事件含大payload与稀疏REQUESTED、两万resource的SQLite夹具，保留query plan和原始耗时",
+        "冻结APK模拟器导出96检查原件，复核当前RSEC-018阶段"
+      ],
+      "negative_cases": [
+        "缺epoch返回RELEASE_EPOCH_MISSING",
+        "119个请求、任一rejected/缺canonical/冷样本/缺或失败resource均不能COMPLETE_120",
+        "一个attempt多个timing不能静默dedup或以重复凑满120",
+        "页预算/取消未穷尽时UNAVAILABLE/PENDING，恢复不得跨snapshot",
+        "磁盘不足、索引取消、memo槽满与用户取消均保留失败原件"
+      ],
+      "non_fabrication_rules": [
+        "禁止再用加LIMIT120声称修复",
+        "禁止只增加20秒预算交差",
+        "禁止将失败分母改成成功样本分母",
+        "仅栈证明取消位置，未测出手机各段耗时"
+      ],
+      "implementation_status": "PLAN_ONLY_NOT_IMPLEMENTED_BY_THIS_AUDIT",
+      "user_device_review": "PENDING_NEW_APK_REPORT"
+    },
+    {
+      "id": "NRT-002",
+      "title": "结构化scope在220中被截为300字符",
+      "existing_issue_ids": [
+        "R344-006"
+      ],
+      "owner_batches": [
+        "B01"
+      ],
+      "assessment": "FAIL_IN_220_CANDIDATE_FIX_PRESENT_IN_0913044",
+      "evidence": [
+        "runtime-observation.json/r341BusinessScope",
+        "source@fca1560f:ServiceHeartbeatStore.BusinessTruth",
+        "source@0913044:ServiceHeartbeatStore.BusinessTruth"
+      ],
+      "facts": {
+        "scope_string_chars": 300,
+        "parseable": false,
+        "reported_source": "fca1560f941925e306a2a621e71edab0c353e1ea",
+        "candidate_change": "safe(observationScope) -> null-safe trim()"
+      },
+      "implementation_targets": [
+        {
+          "file": "app/src/main/java/com/ethk3/novaonepro/ServiceHeartbeatStore.java",
+          "methods": [],
+          "responsibility_anchors": [
+            "BusinessTruth"
+          ]
+        },
+        {
+          "file": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
+          "methods": [],
+          "responsibility_anchors": [
+            "collect runtime observation"
+          ]
+        },
+        {
+          "file": "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java",
+          "methods": [
+            "collectObservation"
+          ]
+        }
+      ],
+      "required_steps": [
+        "保留当前完整scope修复；验证持久化-重启-导出链路没有其他UI截断",
+        "分别管理UI短文本与结构化身份预算"
+      ],
+      "positive_cases": [
+        "超过300字符的scope完整解析，source/release/boot/process/database/clock逐字段一致"
+      ],
+      "negative_cases": [
+        "malformed/UNRESOLVED身份维持未知，不补猜值"
+      ],
+      "non_fabrication_rules": [
+        "不得把220失败当成当前代码未改；未见222报告不得签设备通过"
+      ],
+      "implementation_status": "PLAN_ONLY_NOT_IMPLEMENTED_BY_THIS_AUDIT",
+      "user_device_review": "PENDING_NEW_APK_REPORT"
+    },
+    {
+      "id": "NRT-003",
+      "title": "writer快照同钟证据仍未知",
+      "existing_issue_ids": [
+        "R344-008",
+        "R344-022"
+      ],
+      "owner_batches": [
+        "B01",
+        "B04"
+      ],
+      "assessment": "UNKNOWN_CURRENT_WITH_VERIFIED_HISTORICAL_ORIGINAL",
+      "evidence": [
+        "source-manifest.json/mainWriterFaultsR342"
+      ],
+      "facts": {
+        "current_observation_state": "UNKNOWN",
+        "reason": "SNAPSHOT_CLOCK_ANCHOR_UNAVAILABLE",
+        "current_pending": null,
+        "historical_pending": 9,
+        "historical_capacity_loss": 0,
+        "historical_drain_failures": 6,
+        "historical_readback_rows": 0,
+        "historical_scope": "HASH_VERIFIED_ROW_FROM_IMMUTABLE_SQL_SNAPSHOT; NOT_CURRENT_MAIN_STATE",
+        "candidate_pin_implementation_present": true
+      },
+      "implementation_targets": [
+        {
+          "file": "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java",
+          "methods": [
+            "snapshotAnchor"
+          ]
+        },
+        {
+          "file": "app/src/main/java/com/ethk3/novaonepro/MainWriterFaultProjectionR342.java",
+          "methods": [
+            "fromSnapshot"
+          ]
+        },
+        {
+          "file": "app/src/main/java/com/ethk3/novaonepro/WriterFaultSnapshotViewR343.java",
+          "methods": [
+            "project"
+          ]
+        }
+      ],
+      "required_steps": [
+        "保留并验现有独立before/after owner与native pin原件链",
+        "绑定snapshot SHA/bytes、source、release、database、boot、pid、epoch、TTL完整pin区间",
+        "current/as-of/historical独立输出状态和附件引用"
+      ],
+      "positive_cases": [
+        "同owner同boot完整TTL与sidecar回读hash一致，只输出OBSERVED_AS_OF_SNAPSHOT_INTERVAL"
+      ],
+      "negative_cases": [
+        "缺anchor、过期、换pid/boot、identity不符、sidecar损坏全部UNKNOWN且不制造零"
+      ],
+      "non_fabrication_rules": [
+        "历史pending9不是当前9",
+        "历史capacityLoss0不证明当前无丢失",
+        "as-of快照不等于当前live"
+      ],
+      "implementation_status": "PLAN_ONLY_NOT_IMPLEMENTED_BY_THIS_AUDIT",
+      "user_device_review": "PENDING_NEW_APK_REPORT"
+    },
+    {
+      "id": "NRT-004",
+      "title": "报告快照占用及全库增长",
+      "existing_issue_ids": [
+        "R344-009",
+        "R344-010"
+      ],
+      "owner_batches": [
+        "B02"
+      ],
+      "assessment": "UNRESOLVED_STORAGE_CUSTODY_AND_RETIREMENT",
+      "evidence": [
+        "STORAGE_CENSUS.txt",
+        "DIAGNOSTIC_SCOPE.json/tables"
+      ],
+      "facts": {
+        "regular_file_total_bytes": 31905593869,
+        "report_or_retention_snapshot_bytes": 24463597568,
+        "snapshot_file_count": 5,
+        "main_db_and_sidecars_bytes": 5420034835,
+        "old_backup_protected_bytes": 1336883259,
+        "draw_rows": 5000,
+        "deferred_table_bytes": 1281323008,
+        "event_table_bytes": 956788736,
+        "action_space_table_bytes": 926789632,
+        "chart_cache_table_bytes": 373882880,
+        "census_scope": "INTERVAL_NOT_ATOMIC_SNAPSHOT",
+        "memory_metric": false
+      },
+      "implementation_targets": [
+        {
+          "file": "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java",
+          "methods": [
+            "acknowledge",
+            "recoverOrCreateR31",
+            "recovery",
+            "collectObservation"
+          ],
+          "responsibility_anchors": [
+            "delivery/recovery receipt lifecycle"
+          ]
+        },
+        {
+          "file": "app/src/main/java/com/ethk3/novaonepro/StorageCensusSU2.java",
+          "methods": [
+            "measure",
+            "writeSqliteSpaceR342"
+          ],
+          "responsibility_anchors": [
+            "census"
+          ]
+        },
+        {
+          "file": "app/src/main/java/com/ethk3/novaonepro/StoragePolicyR341.java",
+          "methods": [
+            "evaluate",
+            "reconcile"
+          ],
+          "responsibility_anchors": [
+            "classification"
+          ]
+        },
+        {
+          "file": "app/src/main/java/com/ethk3/novaonepro/StorageGcR31.java",
+          "methods": [
+            "claim",
+            "unlink",
+            "completeUnlink",
+            "recover"
+          ],
+          "responsibility_anchors": [
+            "retirement"
+          ]
+        },
+        {
+          "file": "app/src/main/java/com/ethk3/novaonepro/LegacyBackupCustodyR335.java",
+          "methods": [
+            "verifyExisting",
+            "review",
+            "retire"
+          ],
+          "responsibility_anchors": [
+            "custody"
+          ]
+        }
+      ],
+      "required_steps": [
+        "建立snapshot引用者/活跃job/恢复游标/托管原件/交付回执清单",
+        "仅无活跃依赖且原件可恢复时逐个退役，保留前后identity和实际释放字节",
+        "事件、任务输入、可重建cache分别设生命周期；保护PIT/历史学习/有效模型/图表"
+      ],
+      "positive_cases": [
+        "已无引用且有可恢复原件的副本能安全退役并回读释放量",
+        "活跃报告重启恢复与原件restore继续成功"
+      ],
+      "negative_cases": [
+        "唯一原件、未知引用、活跃33704快照、pending任务pin、历史备份不得按TTL删除",
+        "删除失败不能报告回收成功"
+      ],
+      "non_fabrication_rules": [
+        "31.9GB是文件字节不是内存",
+        "draws5000不是全库有界证明",
+        "不得删除PIT、历史输入、成熟功能来达标"
+      ],
+      "implementation_status": "PLAN_ONLY_NOT_IMPLEMENTED_BY_THIS_AUDIT",
+      "user_device_review": "PENDING_NEW_APK_REPORT"
+    },
+    {
+      "id": "NRT-005",
+      "title": "故障落盘回压与timeline提交观测欠账",
+      "existing_issue_ids": [
+        "R344-011",
+        "R344-012",
+        "R344-015",
+        "R344-022"
+      ],
+      "owner_batches": [
+        "B02",
+        "B03",
+        "B04"
+      ],
+      "assessment": "FAILURES_OBSERVED_WITH_SCOPE_LIMITS",
+      "evidence": [
+        "source-manifest.json/mainWriterFaultsR342/historicalOriginalJson",
+        "runtime-observation.json/timelineCommitObservations",
+        "runtime-observation.json/fetchWriteError"
+      ],
+      "facts": {
+        "historical_writer_drain_status": "BLOCKED_STORAGE",
+        "historical_archive_state": "BLOCKED_PROTECTED",
+        "historical_error": "R31_WRITER_HOLD_FAULT / DEPENDENCY / END / ROLLED_BACK",
+        "timeline_pending": 1,
+        "timeline_oldest_pending_age_ms": 8699,
+        "timeline_error": "R30_TIMELINE_COMMIT_OBSERVATIONS / TEMP_TIMEOUT / WAIT / ROLLED_BACK",
+        "fetch_write_error": "COMPLETE:WRITE_REJECTED:BUSY_DEADLINE"
+      },
+      "implementation_targets": [
+        {
+          "file": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
+          "methods": [
+            "runWrite"
+          ],
+          "responsibility_anchors": [
+            "write-class admission/deadline/failure classification"
+          ]
+        },
+        {
+          "file": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IssueTimelineWriterR30.java",
+          "methods": [
+            "flushCommitted"
+          ]
+        },
+        {
+          "file": "app/src/main/java/com/ethk3/novaonepro/MainWriterFaultProjectionR342.java",
+          "methods": [
+            "capture",
+            "fromSnapshot"
+          ],
+          "responsibility_anchors": [
+            "fault owner projection"
+          ]
+        }
+      ],
+      "required_steps": [
+        "明确关键业务写/故障回执/遥测/研究配额及互不饿死证据",
+        "失败分类保存operation/category/phase/commitOutcome，恢复正确责任队列",
+        "写入后回读，落盘失败继续pending且保留原件，不被telemetry满队列丢弃"
+      ],
+      "positive_cases": [
+        "高压与暂时busy后正确队列恢复且回执能回读",
+        "同一事件重复重放幂等"
+      ],
+      "negative_cases": [
+        "写后崩溃、回读失败、protected原件不能退役、queue capacity不足都不得伪造已持久化"
+      ],
+      "non_fabrication_rules": [
+        "历史fault队列与报告时实时观测不能合成同一时点",
+        "telemetry失败不自动等于主业务失败"
+      ],
+      "implementation_status": "PLAN_ONLY_NOT_IMPLEMENTED_BY_THIS_AUDIT",
+      "user_device_review": "PENDING_NEW_APK_REPORT"
+    },
+    {
+      "id": "NRT-006",
+      "title": "1秒取号目标短窗未达及ingest延迟",
+      "existing_issue_ids": [
+        "R344-015",
+        "R344-016",
+        "R344-018",
+        "R344-022"
+      ],
+      "owner_batches": [
+        "B03",
+        "B04"
+      ],
+      "assessment": "SHORT_WINDOW_FAILURE_CONFIRMED_LONG_SOAK_UNKNOWN",
+      "evidence": [
+        "runtime-observation.json/fetchCadenceR31",
+        "runtime-observation.json/fetchWriteError"
+      ],
+      "facts": {
+        "target_period_ms": 1000,
+        "target_slots": 16,
+        "wakes": 4,
+        "missed_tick": 12,
+        "miss_previous_ingest": 5,
+        "miss_previous_slot_delay": 7,
+        "ingest_measured": 3,
+        "ingest_missing": 1,
+        "ingest_max_ms": 4149,
+        "slot_delay_measured": 4,
+        "slot_delay_max_ms": 5413,
+        "network_max_ms": 762,
+        "round_outcomes": {
+          "DRAW_INGEST_RETURNED": 3,
+          "FETCH_ROUND_FAILED": 1
+        },
+        "scope": "CURRENT_SERVICE_INSTANCE_MONOTONIC_SCHEDULER_NOT_HTTP_OR_DEVICE_SLO"
+      },
+      "implementation_targets": [
+        {
+          "file": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+          "methods": [
+            "scheduleNextFetchLoop",
+            "runFetchChannelOnce"
+          ],
+          "responsibility_anchors": [
+            "PollCadenceR31",
+            "fetch round",
+            "ingest callback"
+          ]
+        },
+        {
+          "file": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
+          "methods": [
+            "runWrite"
+          ],
+          "responsibility_anchors": [
+            "admission/deadline"
+          ]
+        },
+        {
+          "file": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IssueTimelineWriterR30.java",
+          "methods": [
+            "flushCommitted"
+          ]
+        }
+      ],
+      "required_steps": [
+        "分别记录scheduled_slot/wake/http_response/draw_commit及boot/process/issue/单调时钟",
+        "定位ingest/write/上轮callback阻塞，验证真实提交回读",
+        "保持HTTP退避，不用狂发请求掩盖过期slot；短窗与24小时指标分开"
+      ],
+      "positive_cases": [
+        "可控慢ingest/长postcallback/网络失败后正确分类miss与恢复下一slot",
+        "单调钟跨墙钟回拨仍有效"
+      ],
+      "negative_cases": [
+        "429/网络故障不能记录业务成功",
+        "3或4个样本不能签24小时p95"
+      ],
+      "non_fabrication_rules": [
+        "16槽12miss不能外推全天75%丢期",
+        "网络最大762ms不解释全部4149ms ingest"
+      ],
+      "implementation_status": "PLAN_ONLY_NOT_IMPLEMENTED_BY_THIS_AUDIT",
+      "user_device_review": "PENDING_NEW_APK_REPORT"
+    },
+    {
+      "id": "NRT-007",
+      "title": "冻结缺失与延迟结算证据积压",
+      "existing_issue_ids": [
+        "R344-019",
+        "R344-023",
+        "R344-031",
+        "R344-043"
+      ],
+      "owner_batches": [
+        "B04",
+        "B06",
+        "B09"
+      ],
+      "assessment": "MISSING_FREEZE_AND_MIXED_HISTORY_BACKLOG",
+      "evidence": [
+        "runtime-observation-heartbeatSummary.txt",
+        "DIAGNOSTIC_SCOPE.json/tables:r958_frozen_predraw",
+        "DIAGNOSTIC_SCOPE.json/tables:v57_deferred_evidence_job"
+      ],
+      "facts": {
+        "settlement_stage": "NO_PREDRAW_CANONICAL_TERMINAL",
+        "reason": "FROZEN_OBSERVATION_MISSING",
+        "r958_frozen_predraw_rows": 0,
+        "deferred_jobs": {
+          "COMPLETED": 203,
+          "PENDING": 1286,
+          "RETRY_WAIT": 1710,
+          "RUNNING": 166
+        },
+        "deferred_total": 3365,
+        "noncompleted_mixed_history": 3162
+      },
+      "implementation_targets": [
+        {
+          "file": "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceWriterR36.java",
+          "methods": [
+            "recoverResourceFailures",
+            "drainAvailable",
+            "drainSettledCatchup",
+            "writeOneInternal",
+            "complete"
+          ]
+        },
+        {
+          "file": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+          "methods": [
+            "scheduleNextFetchLoop",
+            "runFetchChannelOnce"
+          ],
+          "responsibility_anchors": [
+            "predraw/canonical/settlement ownership"
+          ]
+        }
+      ],
+      "required_steps": [
+        "按release/issue/owner/lease/retryAt拆解job，识别过期lease与不可恢复缺件",
+        "B04修实时冻结和幂等结算，B06承接真实训练产物首个freeze，B09接证书主链",
+        "job identity+snapshot hash+提交回读驱动完成，重复回放不双结算不重学"
+      ],
+      "positive_cases": [
+        "claim后崩溃/提交后崩溃可幂等恢复",
+        "B04先以已知合同提供拒绝及替身工程验证，不等待B09自然证书"
+      ],
+      "negative_cases": [
+        "已开奖但缺predraw不可事后补造冻结",
+        "资源缺失和未回读不得置COMPLETED",
+        "不同worker重复claim不能双写"
+      ],
+      "non_fabrication_rules": [
+        "r958为0不证明所有历史预测为0",
+        "3162非完成任务不是本版新增加量"
+      ],
+      "implementation_status": "PLAN_ONLY_NOT_IMPLEMENTED_BY_THIS_AUDIT",
+      "user_device_review": "PENDING_NEW_APK_REPORT"
+    },
+    {
+      "id": "NRT-008",
+      "title": "后台能力具备但持续业务未验",
+      "existing_issue_ids": [
+        "R344-017",
+        "R344-020",
+        "R344-021",
+        "R344-023"
+      ],
+      "owner_batches": [
+        "B03",
+        "B04"
+      ],
+      "assessment": "CAPABILITIES_READY_DEVICE_SOAK_NOT_VERIFIED",
+      "evidence": [
+        "runtime-observation-backgroundRuntimeCapabilityR31.txt",
+        "runtime-observation-heartbeatSummary.txt"
+      ],
+      "facts": {
+        "compile_sdk": 36,
+        "target_sdk": 28,
+        "runtime_sdk": 34,
+        "foreground_service": "YES",
+        "battery_exemption": "YES",
+        "exact_alarm": "YES",
+        "continuous_24h": "NOT_RUN",
+        "continuous_72h": "NOT_RUN",
+        "service_state": "RUNNING",
+        "owner_state": "OWNER_PROJECTION_MISSING",
+        "research_truth": "WAITING",
+        "research_reason": "START_GRACE",
+        "recovery": "CONTROL_REQUESTED_AWAITING_PROGRESS"
+      },
+      "implementation_targets": [
+        {
+          "file": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+          "methods": [
+            "scheduleNextFetchLoop",
+            "runFetchChannelOnce"
+          ],
+          "responsibility_anchors": [
+            "startup/recovery/service lifecycle"
+          ]
+        },
+        {
+          "file": "app/src/main/java/com/ethk3/novaonepro/ServiceHeartbeatStore.java",
+          "methods": [],
+          "responsibility_anchors": [
+            "business truth/progress"
+          ]
+        },
+        {
+          "file": "app/src/main/java/com/ethk3/novaonepro/BackgroundRuntimeCapabilityR811.java",
+          "methods": [
+            "observeRuntimeR31",
+            "snapshot",
+            "capabilityStatus"
+          ],
+          "responsibility_anchors": [
+            "capability projection"
+          ]
+        }
+      ],
+      "required_steps": [
+        "工程层验证权限/重启/网络/睡眠模拟、owner切换和幂等",
+        "交付同签名可下载APK，由用户正常使用后导出报告",
+        "报告并列OS能力、进程存活、取号/分析/冻结/结算/学习水位和有效观察时长"
+      ],
+      "positive_cases": [
+        "可控恢复后真实水位推进且回读",
+        "24/72小时原件一旦具备绑定该APK再复核"
+      ],
+      "negative_cases": [
+        "权限齐或heartbeat活不能升级业务完成",
+        "START_GRACE不能直接定性永久死锁",
+        "未跑24/72继续NOT_RUN"
+      ],
+      "non_fabrication_rules": [
+        "禁止缺真机输入挡工程APK",
+        "不能因runtimeSDK34猜targetSDK34限制"
+      ],
+      "implementation_status": "PLAN_ONLY_NOT_IMPLEMENTED_BY_THIS_AUDIT",
+      "user_device_review": "PENDING_NEW_APK_REPORT"
+    },
+    {
+      "id": "NRT-009",
+      "title": "原件验证预算和缺失分类",
+      "existing_issue_ids": [
+        "R344-007",
+        "R344-012",
+        "R344-013",
+        "R344-025",
+        "R344-045"
+      ],
+      "owner_batches": [
+        "B01",
+        "B02",
+        "B05",
+        "B10"
+      ],
+      "assessment": "PARTIAL_VERIFICATION_RETAIN_KNOWN_GOOD",
+      "evidence": [
+        "source-manifest.json/r26CheckpointAuditR32",
+        "source-manifest.json/faultOriginalsR335",
+        "source-manifest.json/startupFailureOriginalsR342",
+        "source-manifest.json/keepOriginalsR31"
+      ],
+      "facts": {
+        "checkpoints": {
+          "verified": 103,
+          "missing": 556,
+          "byte_verification_not_run": 19,
+          "byte_coverage_complete": false,
+          "source_closure_verified": false
+        },
+        "fault_originals": {
+          "indexed": 11588,
+          "verified_current": 3214,
+          "pending_budget_current": 8374,
+          "unavailable_current": 0,
+          "historical_background_verified": 7305,
+          "historical_background_pending": 4283
+        },
+        "startup_originals": {
+          "referenced": 12,
+          "verified_attached": 6,
+          "pending": 6
+        },
+        "keep_originals": {
+          "verified": 125,
+          "unavailable": 0
+        }
+      },
+      "implementation_targets": [
+        {
+          "file": "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java",
+          "methods": [],
+          "responsibility_anchors": [
+            "attachment closure"
+          ]
+        },
+        {
+          "file": "app/src/main/java/com/ethk3/novaonepro/ReportReadContextCP4.java",
+          "methods": [],
+          "responsibility_anchors": [
+            "source failure recording"
+          ]
+        },
+        {
+          "file": "app/src/main/java/com/ethk3/novaonepro/LegacyBackupCustodyR335.java",
+          "methods": [
+            "verifyExisting",
+            "review",
+            "retire"
+          ],
+          "responsibility_anchors": [
+            "recovery originals"
+          ]
+        }
+      ],
+      "required_steps": [
+        "missing/corrupt/unreadable/budget_unverified分别统计，绑定审核cycle/time/source",
+        "checkpoint恢复仅阻塞依赖旧原件的路径；新训练/当前工程独立做完",
+        "每批记录需要的最小补件及可恢复原件证据，不用总体缺件拖住所有工程"
+      ],
+      "positive_cases": [
+        "跨页审核可恢复且同一对象不重算成两个已验证",
+        "125份已验证keep originals继续完整保留"
+      ],
+      "negative_cases": [
+        "历史7305不能加到当前3214",
+        "未读预算不能改成corrupt或verified",
+        "缺模型不得造空checkpoint或删除pin"
+      ],
+      "non_fabrication_rules": [
+        "DIAGNOSTIC_ONLY包无原数据库是可见边界，不等于导出失败"
+      ],
+      "implementation_status": "PLAN_ONLY_NOT_IMPLEMENTED_BY_THIS_AUDIT",
+      "user_device_review": "PENDING_NEW_APK_REPORT"
+    }
+  ],
+  "supplemental_execution_controls": [
+    {
+      "id": "NRT-CTRL-01",
+      "title": "单一集成线与严格批次互锁",
+      "apply_from": "B01",
+      "preserve": "B00已核可用基线",
+      "forbidden": [
+        "并行施工后续批",
+        "整branchmerge夹带后续修复",
+        "阻塞时转去其它批"
+      ],
+      "evidence": [
+        "previous_batch_identity",
+        "active_batch",
+        "changed_files_to_current_cards",
+        "next_command"
+      ],
+      "invariants": [
+        "ONE_ACTIVE_BATCH",
+        "PREVIOUS_DELIVERY_VERIFIED",
+        "DIFF_WITHIN_CURRENT_BATCH"
+      ],
+      "batch_machine_states": [
+        "NOT_STARTED",
+        "ACTIVE",
+        "BLOCKED",
+        "SIGNED_ENGINEERING_ACCEPTED"
+      ],
+      "sourceAlias": "NRT-CTRL-01",
+      "canonicalControlId": "CTRL-01",
+      "countedAsAdditionalControl": false
+    },
+    {
+      "id": "NRT-CTRL-02",
+      "title": "每批真实runner与原件绑定",
+      "apply_to": "B00-B11当批",
+      "known_pending_later_cards": 38,
+      "require": [
+        "case_catalog",
+        "build_identity",
+        "case_originals",
+        "signedAndroid适用用例",
+        "source/APK/report身份一致"
+      ],
+      "forbidden": [
+        "用接口注册代替用例实现",
+        "用旧APK结果签新版本",
+        "预签后续38卡"
+      ],
+      "no_thirteenth_batch": true,
+      "sourceAlias": "NRT-CTRL-02",
+      "canonicalControlId": "CTRL-03",
+      "countedAsAdditionalControl": false
+    },
+    {
+      "id": "NRT-CTRL-03",
+      "title": "工程交付与用户运行后验分离",
+      "apply_to": "每批",
+      "engineering_exit": [
+        "本批工程验证完成",
+        "签名APK实际可下载",
+        "回下载SHA一致",
+        "冻结源码与报告一致"
+      ],
+      "user_field_states": [
+        "PENDING_USER_REPORT",
+        "FIELD_FAILED_REOPEN",
+        "FIELD_VERIFIED"
+      ],
+      "forbidden": [
+        "缺真机/24h/72h/自然胜率挡工程APK",
+        "真实工程失败假完成"
+      ],
+      "no_thirteenth_batch": true,
+      "sourceAlias": "NRT-CTRL-03",
+      "canonicalControlId": "CTRL-05",
+      "countedAsAdditionalControl": false
+    },
+    {
+      "id": "NRT-CTRL-04",
+      "title": "每份新报告逐卡回归与已好功能保全",
+      "apply_from": "B01",
+      "require": [
+        "immutable report identity",
+        "evidence-to-card mapping",
+        "improvement retention",
+        "earliest-responsible-batch new revision/revalidation cycle preserving immutable old ledger",
+        "bounded missing-original path"
+      ],
+      "forbidden": [
+        "新旧scope拼接",
+        "候选修复当已设备通过",
+        "缺某链判全软件没用"
+      ],
+      "no_thirteenth_batch": true,
+      "sourceAlias": "NRT-CTRL-04",
+      "canonicalControlId": "CTRL-05",
+      "countedAsAdditionalControl": false
+    }
+  ],
+  "original_card_count": 46,
+  "existing_batch_count": 12,
+  "batch_order": [
+    "B00",
+    "B01",
+    "B02",
+    "B03",
+    "B04",
+    "B05",
+    "B06",
+    "B07",
+    "B08",
+    "B09",
+    "B10",
+    "B11"
+  ],
+  "new_business_issue_card_required_by_this_specialty": false,
+  "new_execution_controls_require_explicit_ledger": true,
+  "scope_boundaries": [
+    "runtime observations outside SQL watermark cannot be silently joined to snapshot",
+    "historical writer original cannot establish current pending",
+    "short scheduler window cannot establish 24h/72h reliability",
+    "synthetic engineering fixtures never count as natural REAL evidence",
+    "source and APK candidate fixes require their own report identity"
+  ],
+  "deliverable_files": [
+    "STRICT_BATCH_EXECUTION.md",
+    "DELIVERY_AND_USER_REPORT_REVIEW.md",
+    "NEW_REPORT_RUNTIME_AUDIT.md"
+  ],
+  "batch_machine_states": [
+    "NOT_STARTED",
+    "ACTIVE",
+    "BLOCKED",
+    "SIGNED_ENGINEERING_ACCEPTED"
+  ],
+  "execution_ledger_location_rule": "独立execution证据checkout；必须在冻结plan和应用source之外；禁止自引用source/hash",
+  "guard_commands_present": [
+    "validate-plan",
+    "init",
+    "status",
+    "begin",
+    "check",
+    "accept",
+    "block",
+    "resume"
+  ],
+  "revalidation_rule": {
+    "reopen_command_present": false,
+    "old_ledger_is_immutable": true,
+    "retain_cumulative_source": true,
+    "require_new_revision_and_revalidation_cycle": true,
+    "new_cycle_migration_must_be_implemented_and_verified_before_claimed_available": true
+  },
+  "delivery_gates": {
+    "check": "实跑源码tools/r342/release_delivery.py完整内容验证",
+    "accept": "重跑完整验证并由既有发布owner回下载/重新打开全部发布资产",
+    "user_phone_is_precondition": false
+  },
+  "canonicalControlCatalog": "../EXECUTION_CONTROLS.json",
+  "canonicalControlCount": 8
+}

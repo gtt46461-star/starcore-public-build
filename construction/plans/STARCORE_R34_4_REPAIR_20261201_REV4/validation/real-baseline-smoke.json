@@ -1,0 +1,60 @@
+{
+  "scope": "DISPOSABLE_LEDGER_ON_REAL_222_SOURCE_NOT_ANDROID_ACCEPTANCE",
+  "policySha256": "1a5c06125b7a25a2cbbfb51dcd7a942079c5e1f7b65e9e938dd4deb66a94d390",
+  "sourceCommit": "0913044f00ad8696862f0e2a0cbe3caa1529b29e",
+  "results": [
+    {
+      "command": "init",
+      "batch": null,
+      "exitCode": 0,
+      "output": {
+        "nextBatch": "B01",
+        "baseline": "fca1560f941925e306a2a621e71edab0c353e1ea",
+        "b01SourceFloor": "0913044f00ad8696862f0e2a0cbe3caa1529b29e"
+      }
+    },
+    {
+      "command": "begin",
+      "batch": "B02",
+      "exitCode": 2,
+      "output": {
+        "status": "REJECTED",
+        "error": "NEXT_BATCH_ONLY:B01"
+      }
+    },
+    {
+      "command": "begin",
+      "batch": "B01",
+      "exitCode": 0,
+      "output": {
+        "activeBatch": "B01",
+        "previousAcceptance": "7a350abec2c511bc8bdb53dbe72c4bc14e5f4d3ef6ea5af4dceba1181cfac65f"
+      }
+    },
+    {
+      "command": "status",
+      "batch": null,
+      "exitCode": 0,
+      "output": {
+        "nextBatch": "B01",
+        "states": {
+          "B00": "SIGNED_ENGINEERING_ACCEPTED",
+          "B01": "ACTIVE",
+          "B02": "NOT_STARTED",
+          "B03": "NOT_STARTED",
+          "B04": "NOT_STARTED",
+          "B05": "NOT_STARTED",
+          "B06": "NOT_STARTED",
+          "B07": "NOT_STARTED",
+          "B08": "NOT_STARTED",
+          "B09": "NOT_STARTED",
+          "B10": "NOT_STARTED",
+          "B11": "NOT_STARTED"
+        },
+        "engineeringSequenceComplete": false,
+        "userReportReview": "REPORT_220_RECEIVED_OPEN_FINDINGS",
+        "naturalQuality": "NOT_PROVEN"
+      }
+    }
+  ]
+}

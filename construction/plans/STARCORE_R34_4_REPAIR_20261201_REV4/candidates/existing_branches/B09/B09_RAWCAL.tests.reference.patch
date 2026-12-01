@@ -1,0 +1,120 @@
+diff --git a/app/src/androidTest/java/com/ethk3/novaonepro/R342QualificationTestCases.java b/app/src/androidTest/java/com/ethk3/novaonepro/R342QualificationTestCases.java
+--- a/app/src/androidTest/java/com/ethk3/novaonepro/R342QualificationTestCases.java
++++ b/app/src/androidTest/java/com/ethk3/novaonepro/R342QualificationTestCases.java
+@@ -2,7 +2,9 @@
+ 
+ import static org.junit.Assert.*;
+ import android.content.Context;
++import android.database.Cursor;
+ import android.database.sqlite.SQLiteDatabase;
++import java.util.List;
+ 
+ public final class R342QualificationTestCases {
+     private R342QualificationTestCases() {}
+@@ -41,4 +43,77 @@ public static void settledIdentityFence(Context ignored) {
+         assertFalse(ResearchMainlineContributionAuditR922.matchesTerminal(101L,4,1,"WIN",label,draw,terminal));
+         assertFalse(DecisionGateEngine.b12K3(1,1,3));
+     }
++
++    /** Run after the fixture produced its own numeric DEV artifact and committed the real R958 freeze. */
++    public static void captureRawCalibrationFromFrozenFamily(DbStore store, Field173NativeEvidence.Checks checks)
++            throws Exception {
++        SQLiteDatabase db = store.readable();
++        String frozenId;
++        try (Cursor row = db.rawQuery("SELECT candidate_id FROM " + ResearchEvaluationRunR967.EVAL, null)) {
++            checks.require(row.moveToFirst(), "Real first freeze has committed in the engineering fixture");
++            frozenId = row.getString(0);
++            checks.require(!row.moveToNext(), "One candidate owns this independent capture fixture");
++        }
++        FrozenCandidateAdapterR958.Frozen frozen = FrozenCandidateAdapterR958.load(db, frozenId);
++        Models.Draw base = new Models.Draw();
++        base.issue = TargetIssueResolver.next(store.getLatestDrawIssue()).targetIssue;
++        base.openTime = System.currentTimeMillis() - 3000L;
++        base.fetchTime = base.openTime + 100L;
++        for (int i = 0; i < base.numbers.length; i++) base.numbers[i] = i + 1;
++        checks.equal(1, store.saveDraws(List.of(base)), "Fixture advances canonical history by one real store commit");
++        String target = TargetIssueResolver.next(base.issue).targetIssue;
++        String bundle = V51ChecksumEngine.sha256("ENGINEERING_B09_CHAMPION_BUNDLE");
++        String selector = SelectionEvidenceContractR929.installedPolicy().hash;
++        String input = V51ChecksumEngine.sha256("ENGINEERING_B09_CHAMPION_INPUT|" + target);
++        String champion = V51ChecksumEngine.sha256("ENGINEERING_B09_CHAMPION|" + target + '|' + input);
++        // Start at the durable champion boundary. This receipt is isolated fixture input; the
++        // production allocator, score, predraw, data clock, raw CAL and advancement all run normally.
++        store.coordinatorR36().runAtomicWriteOrThrowF01("ENGINEERING_B09_CHAMPION", tx -> {
++            FixedResearchWindowR932.schema(tx);
++            GlobalResearchScheduleR932.schema(tx);
++            tx.execSQL("INSERT INTO " + FixedResearchWindowR932.CHAMPION + " VALUES(?,?,?,?,1,1,2,3,?,?)",
++                    new Object[]{target, bundle, input, selector, champion, System.currentTimeMillis()});
++            assertEquals("CAPTURE_CHAMPION_MISSING_OR_AMBIGUOUS", assertThrows(IllegalStateException.class,
++                    () -> GlobalResearchScheduleR932.reserveUnscheduledFrozenCP11(tx, target, bundle, champion)).getMessage());
++            checks.equal(1, GlobalResearchScheduleR932.reserveUnscheduledFrozenCP11(tx, target, bundle, selector),
++                    "Original scheduler grants one reservation without a certificate or formal window");
++            return true;
++        });
++        DeferredEvidenceSnapshotR36.Snapshot snapshot = new DeferredEvidenceSnapshotR36.Snapshot(
++                target, base.issue, input, bundle, input, input, input, "", "", 0, 0,
++                0, false, false, "", List.of(), List.of(), List.of(), List.of());
++        checks.equal(1, FrozenCandidateAdapterR958.captureReservedCP12(store, snapshot), "Original capture commits");
++        checks.equal(0, FrozenCandidateAdapterR958.captureReservedCP12(store, snapshot), "Reservation replay is idle");
++        try (Cursor row = db.rawQuery(
++                "SELECT o.study_hash,o.prediction_hash,o.frozen_at,r.next_issue,o.hit,f.record_hash,s.captured_n,r.state"
++                        + " FROM " + CandidateCalibrationR932.OBS + " o JOIN " + CandidateCalibrationR932.STUDY
++                        + " s ON s.study_hash=o.study_hash JOIN " + GlobalResearchScheduleR932.RESERVATION_CP11
++                        + " r ON r.study_hash=o.study_hash JOIN " + FrozenCandidateAdapterR958.PREDRAW
++                        + " f ON f.target_issue=o.target_issue AND f.candidate_id=?"
++                        + " WHERE o.target_issue=? AND o.candidate_key=?",
++                new String[]{frozenId, target, "algorithm:" + frozenId})) {
++            checks.require(row.moveToFirst(), "Calibration and original R958 predraw are durable");
++            checks.equal(row.getString(5), row.getString(1), "Raw calibration binds the exact prediction hash");
++            checks.require(row.getLong(2) < TargetIssueResolver.predrawDeadlineWallR20261008(base), "Observation is prospective");
++            checks.equal(TargetIssueResolver.next(target).targetIssue, row.getString(3), "Exact next reservation advances");
++            checks.equal(-1, row.getInt(4), "No label is available before the draw");
++            checks.equal(1, row.getInt(6), "One raw observation is counted");
++            checks.equal("ACTIVE", row.getString(7), "Existing reservation remains active");
++            checks.equal(CandidateCalibrationR932.QualificationState.UNFITTED,
++                    CandidateCalibrationR932.qualificationForStudyCP12(db, row.getString(0)).state,
++                    "First observation has no fitted or qualified model");
++            checks.record("rawStudy", row.getString(0));
++            checks.record("rawPredraw", row.getString(1));
++            checks.record("frozenArtifact", frozen.modelHash);
++            checks.record("rawTarget", target);
++            checks.require(!row.moveToNext(), "No duplicate from the same opportunity");
++        }
++        for (String table : List.of(FixedResearchWindowR932.WINDOW, FixedResearchWindowR932.PAIR,
++                ResearchPlatformStoreR929.TABLE_CERTIFICATE, DbHelper.TABLE_REAL_TRADE_LEDGER)) {
++            try (Cursor row = db.rawQuery("SELECT COUNT(*) FROM " + table, null)) {
++                checks.require(row.moveToFirst(), "Evidence boundary observed in " + table);
++                checks.equal(0, row.getInt(0), "Raw capture still has no formal or REAL output in " + table);
++            }
++        }
++    }
+ }
+diff --git a/app/src/androidTest/java/com/ethk3/novaonepro/r952/R343TrainingNativeTest.java b/app/src/androidTest/java/com/ethk3/novaonepro/r952/R343TrainingNativeTest.java
+--- a/app/src/androidTest/java/com/ethk3/novaonepro/r952/R343TrainingNativeTest.java
++++ b/app/src/androidTest/java/com/ethk3/novaonepro/r952/R343TrainingNativeTest.java
+@@ -156,6 +156,15 @@ public void historyTailUsesActualConsecutiveEpochs() throws Exception {
+ 
+     @Test
+     public void createdFamilyMakesProgressThroughTheExistingTrainingOwner() throws Exception {
++        proveCreatedFamily(false);
++    }
++
++    @Test
++    public void freshlyFrozenFamilyStartsRawCalibrationWithoutAFormalWindow() throws Exception {
++        proveCreatedFamily(true);
++    }
++
++    private void proveCreatedFamily(boolean captureCalibration) throws Exception {
+         Field173NativeEvidence.run((app, checks) -> {
+             R342DevelopmentTestCases.independentFamilyRegistration(app);
+             DbStore store = new DbStore(app);
+@@ -232,6 +241,9 @@ public void createdFamilyMakesProgressThroughTheExistingTrainingOwner() throws E
+                     checks.record("evaluationFreeze", evaluation.getString(0));
+                     checks.require(!evaluation.moveToNext(), "The same task cannot publish a second freeze");
+                 }
++                if (captureCalibration) {
++                    com.ethk3.novaonepro.R342QualificationTestCases.captureRawCalibrationFromFrozenFamily(store, checks);
++                }
+                 database(checks, store.readable(), store.getLatestDrawIssue());
+             } finally {
+                 store.close();

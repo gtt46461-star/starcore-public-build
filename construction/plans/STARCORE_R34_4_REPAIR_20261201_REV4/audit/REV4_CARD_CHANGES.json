@@ -1,0 +1,470 @@
+{
+  "scope": "SUPPLEMENT_TO_EXISTING_CARDS",
+  "items": [
+    {
+      "issue": "R344-004",
+      "batch": "B01",
+      "details": [
+        {
+          "batch": "B01",
+          "issue": "R344-004",
+          "addAllowedFiles": [],
+          "evidenceBasenames": [
+            "check-memo-retry.jsonl"
+          ],
+          "negativeEvidence": "check-memo-retry-rejections.json"
+        }
+      ],
+      "policyOriginals": {
+        "positive": [
+          "check-memo-retry.jsonl"
+        ],
+        "negative": [
+          "check-memo-retry-rejections.json"
+        ]
+      }
+    },
+    {
+      "issue": "R344-005",
+      "batch": "B01",
+      "details": [
+        {
+          "batch": "B01",
+          "issue": "R344-005",
+          "addAllowedFiles": [],
+          "evidenceBasenames": [
+            "check-resume-transitions.jsonl"
+          ],
+          "negativeEvidence": "check-resume-transitions-rejections.json"
+        }
+      ],
+      "policyOriginals": {
+        "positive": [
+          "check-resume-transitions.jsonl"
+        ],
+        "negative": [
+          "check-resume-transitions-rejections.json"
+        ]
+      }
+    },
+    {
+      "issue": "R344-018",
+      "batch": "B04",
+      "details": [
+        {
+          "batch": "B04",
+          "sourceFiles": [
+            "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+            "app/src/main/java/com/ethk3/novaonepro/FetchLedgerR925.java"
+          ],
+          "addAllowedFiles": [],
+          "requiredOriginals": {
+            "positive": [
+              "b04-round-clock-positive.json"
+            ],
+            "negative": [
+              "b04-round-clock-negative.json"
+            ]
+          }
+        }
+      ],
+      "policyOriginals": {
+        "positive": [
+          "b04-round-clock-positive.json"
+        ],
+        "negative": [
+          "b04-round-clock-negative.json"
+        ]
+      }
+    },
+    {
+      "issue": "R344-019",
+      "batch": "B04",
+      "details": [
+        {
+          "batch": "B04",
+          "sourceFiles": [
+            "app/src/main/java/com/ethk3/novaonepro/V51RuntimeOrchestrator.java"
+          ],
+          "addAllowedFiles": [
+            "app/src/main/java/com/ethk3/novaonepro/V51RuntimeOrchestrator.java"
+          ],
+          "requiredOriginals": {
+            "positive": [
+              "b04-ranked-stage-positive.json"
+            ],
+            "negative": [
+              "b04-ranked-stage-negative.json"
+            ]
+          }
+        }
+      ],
+      "policyOriginals": {
+        "positive": [
+          "b04-ranked-stage-positive.json"
+        ],
+        "negative": [
+          "b04-ranked-stage-negative.json"
+        ]
+      }
+    },
+    {
+      "issue": "R344-020",
+      "batch": "B04",
+      "details": [
+        {
+          "batch": "B04",
+          "sourceFiles": [
+            "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java"
+          ],
+          "addAllowedFiles": [],
+          "requiredOriginals": {
+            "positive": [
+              "b04-no-ui-progress-positive.json"
+            ],
+            "negative": [
+              "b04-no-ui-progress-negative.json"
+            ]
+          }
+        }
+      ],
+      "policyOriginals": {
+        "positive": [
+          "b04-no-ui-progress-positive.json"
+        ],
+        "negative": [
+          "b04-no-ui-progress-negative.json"
+        ]
+      }
+    },
+    {
+      "issue": "R344-023",
+      "batch": "B04",
+      "details": [
+        {
+          "batch": "B04",
+          "sourceFiles": [
+            "app/src/main/java/com/ethk3/novaonepro/SettlementCoordinatorR815.java",
+            "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java",
+            "app/src/main/java/com/ethk3/novaonepro/SettlementRecoverySupervisorR906.java"
+          ],
+          "addAllowedFiles": [],
+          "requiredOriginals": {
+            "positive": [
+              "b04-drain-source-positive.json"
+            ],
+            "negative": [
+              "b04-drain-source-negative.json"
+            ]
+          }
+        }
+      ],
+      "policyOriginals": {
+        "positive": [
+          "b04-drain-source-positive.json"
+        ],
+        "negative": [
+          "b04-drain-source-negative.json"
+        ]
+      }
+    },
+    {
+      "issue": "R344-028",
+      "batch": "B05",
+      "details": [
+        {
+          "batch": "B05",
+          "issue": "R344-028",
+          "requiredRunnerAndTests": [
+            "tools/r344/b05_checkpoint_cases.py",
+            "app/src/test/java/com/ethk3/novaonepro/R344B05CheckpointContractTest.java"
+          ],
+          "productionIntegrationOwners": [
+            "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java",
+            "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java"
+          ],
+          "verifyThroughExistingSource": [],
+          "newAllowedProductionFiles": [],
+          "newRequiredOriginals": {
+            "positive": [
+              "field211-b05-family-resume-valid.json"
+            ],
+            "negative": [
+              "field211-b05-family-resume-reject.json"
+            ]
+          },
+          "positiveAssertion": "混合家族轮转与PROPOSED恢复，按候选/原件键唯一注册和初始入队。",
+          "negativeAssertion": "教师、历史或原件身份缺失仅阻断依赖家族。",
+          "retainExistingOriginals": {}
+        }
+      ],
+      "policyOriginals": {
+        "positive": [
+          "field211-b05-family-resume-valid.json"
+        ],
+        "negative": [
+          "field211-b05-family-resume-reject.json"
+        ]
+      }
+    },
+    {
+      "issue": "R344-031",
+      "batch": "B06",
+      "details": [
+        {
+          "batch": "B06",
+          "issue": "R344-031",
+          "requiredRunnerAndTests": [
+            "tools/r344/b06_training_cases.py",
+            "app/src/test/java/com/ethk3/novaonepro/R344B06TrainingContractTest.java"
+          ],
+          "productionIntegrationOwners": [
+            "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
+            "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentTrainerCP9.java",
+            "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java",
+            "app/src/main/java/com/ethk3/novaonepro/r952/TrainingRecoveryR343.java"
+          ],
+          "verifyThroughExistingSource": [],
+          "newAllowedProductionFiles": [],
+          "newRequiredOriginals": {
+            "positive": [
+              "field211-b06-train-lineage-valid.json"
+            ],
+            "negative": [
+              "field211-b06-train-lineage-reject.json"
+            ]
+          },
+          "positiveAssertion": "从原任务、唯一恢复后继到逐页特征、模型及开发收据逐键读回。",
+          "negativeAssertion": "重复恢复、错protocol/input、标签穿越、用验证行/POST_TRAIN冒充未来均拒绝。",
+          "retainExistingOriginals": {}
+        }
+      ],
+      "policyOriginals": {
+        "positive": [
+          "field211-b06-train-lineage-valid.json"
+        ],
+        "negative": [
+          "field211-b06-train-lineage-reject.json"
+        ]
+      }
+    },
+    {
+      "issue": "R344-032",
+      "batch": "B07",
+      "details": [
+        {
+          "batch": "B07",
+          "issue": "R344-032",
+          "requiredRunnerAndTests": [
+            "tools/r344/b07_evolution_cases.py",
+            "app/src/test/java/com/ethk3/novaonepro/R344B07EvolutionContractTest.java"
+          ],
+          "productionIntegrationOwners": [
+            "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java",
+            "app/src/main/java/com/ethk3/novaonepro/r952/CreationChangeKindR343.java",
+            "app/src/main/java/com/ethk3/novaonepro/r952/MutationGraphCP12.java",
+            "app/src/main/java/com/ethk3/novaonepro/r952/CandidateCompilerR952.java"
+          ],
+          "verifyThroughExistingSource": [
+            "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java",
+            "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java"
+          ],
+          "newAllowedProductionFiles": [],
+          "newRequiredOriginals": {
+            "positive": [
+              "field211-b07-creation-routes-valid.json"
+            ],
+            "negative": [
+              "field211-b07-creation-routes-reject.json"
+            ]
+          },
+          "positiveAssertion": "CREATE与非CREATE走各自owner，多个合法不同结构与合格父代融合可编译、入队并读回。",
+          "negativeAssertion": "调参换序、无新图、身份错误、重试重复及不可用教师不得冒签新机制。",
+          "retainExistingOriginals": {}
+        }
+      ],
+      "policyOriginals": {
+        "positive": [
+          "field211-b07-creation-routes-valid.json"
+        ],
+        "negative": [
+          "field211-b07-creation-routes-reject.json"
+        ]
+      }
+    },
+    {
+      "issue": "R344-037",
+      "batch": "B08",
+      "details": [
+        {
+          "batch": "B08",
+          "issue": "R344-037",
+          "requiredRunnerAndTests": [
+            "tools/r344/b08_matrix_cases.py",
+            "app/src/test/java/com/ethk3/novaonepro/R344B08MatrixContractTest.java"
+          ],
+          "productionIntegrationOwners": [
+            "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java",
+            "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchResultContractR31.java",
+            "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchConsumptionStoreR31.java"
+          ],
+          "verifyThroughExistingSource": [],
+          "newAllowedProductionFiles": [],
+          "newRequiredOriginals": {
+            "positive": [
+              "field211-b08-next-use-valid.json"
+            ],
+            "negative": [
+              "field211-b08-next-use-reject.json"
+            ]
+          },
+          "positiveAssertion": "原研究建议变更真实分配，下一轮实际读取，图表能从原件重建。",
+          "negativeAssertion": "错版本、错role、NO_OP及formal反灌不得写有效消费。",
+          "retainExistingOriginals": {}
+        }
+      ],
+      "policyOriginals": {
+        "positive": [
+          "field211-b08-next-use-valid.json"
+        ],
+        "negative": [
+          "field211-b08-next-use-reject.json"
+        ]
+      }
+    },
+    {
+      "issue": "R344-039",
+      "batch": "B08",
+      "details": [
+        {
+          "batch": "B08",
+          "issue": "R344-039",
+          "addAllowedFiles": [
+            "app/src/main/java/com/ethk3/novaonepro/ChartsActivityR83.java",
+            "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchActivityR30R1.java",
+            "app/src/main/java/com/ethk3/novaonepro/ResearchVisualDataR82.java",
+            "app/src/main/java/com/ethk3/novaonepro/r952/ResearchChartViewR82.java"
+          ],
+          "evidenceBasenames": [
+            "chart-ui-frames.jsonl",
+            "table-page-navigation.jsonl"
+          ],
+          "negativeEvidence": "chart-ui-frames-rejections.json"
+        }
+      ],
+      "policyOriginals": {
+        "positive": [
+          "chart-ui-frames.jsonl",
+          "table-page-navigation.jsonl"
+        ],
+        "negative": [
+          "chart-ui-frames-rejections.json"
+        ]
+      }
+    },
+    {
+      "issue": "R344-043",
+      "batch": "B09",
+      "details": [
+        {
+          "batch": "B09",
+          "issue": "R344-043",
+          "requiredRunnerAndTests": [
+            "tools/r344/b09_qualification_cases.py",
+            "app/src/test/java/com/ethk3/novaonepro/R344B09QualificationContractTest.java"
+          ],
+          "productionIntegrationOwners": [
+            "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java",
+            "app/src/main/java/com/ethk3/novaonepro/CandidateCalibrationR932.java"
+          ],
+          "verifyThroughExistingSource": [
+            "app/src/main/java/com/ethk3/novaonepro/V51RuntimeOrchestrator.java",
+            "app/src/main/java/com/ethk3/novaonepro/V51CandidateRealGateR915.java",
+            "app/src/main/java/com/ethk3/novaonepro/DecisionGateEngine.java",
+            "app/src/main/java/com/ethk3/novaonepro/UnifiedResearchChoiceR932.java",
+            "app/src/main/java/com/ethk3/novaonepro/CertifiedPredictionR974.java",
+            "app/src/main/java/com/ethk3/novaonepro/SettlementEngine.java"
+          ],
+          "newAllowedProductionFiles": [],
+          "newRequiredOriginals": {
+            "positive": [
+              "field211-b09-mainline-settle-valid.json"
+            ],
+            "negative": [
+              "field211-b09-mainline-settle-reject.json"
+            ]
+          },
+          "positiveAssertion": "原R929发布→CONTROLLED_PROBE→唯一Gate→赛前写入→唯一Settlement，对应每期至多1个工程REAL。",
+          "negativeAssertion": "撤销、错选择器、晚到、冲突或重复投递不得生成第二张REAL或重复结算。",
+          "retainExistingOriginals": {
+            "positive": [
+              "field211-b09-registry-valid.json"
+            ],
+            "negative": [
+              "field211-b09-registry-errors.json"
+            ]
+          }
+        }
+      ],
+      "policyOriginals": {
+        "positive": [
+          "field211-b09-mainline-settle-valid.json",
+          "field211-b09-registry-valid.json"
+        ],
+        "negative": [
+          "field211-b09-mainline-settle-reject.json",
+          "field211-b09-registry-errors.json"
+        ]
+      }
+    },
+    {
+      "issue": "R344-045",
+      "batch": "B10",
+      "details": [
+        {
+          "batch": "B10",
+          "issue": "R344-045",
+          "requiredRunnerAndTests": [
+            "tools/r344/b10_coverage_cases.py",
+            "app/src/test/java/com/ethk3/novaonepro/R344B10CoverageContractTest.java"
+          ],
+          "productionIntegrationOwners": [],
+          "verifyThroughExistingSource": [],
+          "newAllowedProductionFiles": [],
+          "newRequiredOriginals": {
+            "positive": [
+              "field211-b10-metric-layers-valid.json"
+            ],
+            "negative": [
+              "field211-b10-metric-layers-reject.json"
+            ]
+          },
+          "positiveAssertion": "逐44个ID逐项读回顶层与R31状态、role和分母并独立聚合。",
+          "negativeAssertion": "交换状态层、重复/缺ID、缺分母转零、工程混自然必须按键拒绝。",
+          "retainExistingOriginals": {}
+        },
+        {
+          "batch": "B10",
+          "issue": "R344-045",
+          "addAllowedFiles": [
+            "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricEvaluatorR29.java"
+          ],
+          "evidenceBasenames": [
+            "m05-opportunity-reconciliation.jsonl"
+          ],
+          "negativeEvidence": "m05-opportunity-reconciliation-rejections.json"
+        }
+      ],
+      "policyOriginals": {
+        "positive": [
+          "field211-b10-metric-layers-valid.json",
+          "m05-opportunity-reconciliation.jsonl"
+        ],
+        "negative": [
+          "field211-b10-metric-layers-reject.json",
+          "m05-opportunity-reconciliation-rejections.json"
+        ]
+      }
+    }
+  ]
+}

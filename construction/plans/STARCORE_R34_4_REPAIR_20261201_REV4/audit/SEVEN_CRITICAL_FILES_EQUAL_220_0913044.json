@@ -1,0 +1,68 @@
+{
+  "schema": "R344_DIRECT_SOURCE_EQUALITY_1",
+  "files": [
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
+      "release_220_commit": "fca1560f941925e306a2a621e71edab0c353e1ea",
+      "release_220_git_blob_sha1": "e257d8083cfd1647bda46543fb72717b4804c315",
+      "source_0913044_commit": "0913044f00ad8696862f0e2a0cbe3caa1529b29e",
+      "source_0913044_git_blob_sha1": "e257d8083cfd1647bda46543fb72717b4804c315",
+      "direct_text_equal": true,
+      "bytes_utf8_scope": "fetch_file full content both explicit commits"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java",
+      "release_220_commit": "fca1560f941925e306a2a621e71edab0c353e1ea",
+      "release_220_git_blob_sha1": "6bef9c289c5b0894e64595f93d89985955ecbaa7",
+      "source_0913044_commit": "0913044f00ad8696862f0e2a0cbe3caa1529b29e",
+      "source_0913044_git_blob_sha1": "6bef9c289c5b0894e64595f93d89985955ecbaa7",
+      "direct_text_equal": true,
+      "bytes_utf8_scope": "fetch_file full content both explicit commits"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
+      "release_220_commit": "fca1560f941925e306a2a621e71edab0c353e1ea",
+      "release_220_git_blob_sha1": "5fab38920b66509ea699e915a73382795aeb0d9e",
+      "source_0913044_commit": "0913044f00ad8696862f0e2a0cbe3caa1529b29e",
+      "source_0913044_git_blob_sha1": "5fab38920b66509ea699e915a73382795aeb0d9e",
+      "direct_text_equal": true,
+      "bytes_utf8_scope": "fetch_file full content both explicit commits"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java",
+      "release_220_commit": "fca1560f941925e306a2a621e71edab0c353e1ea",
+      "release_220_git_blob_sha1": "e5a7bf9a393614090cdc4cff6beae2e1b3421173",
+      "source_0913044_commit": "0913044f00ad8696862f0e2a0cbe3caa1529b29e",
+      "source_0913044_git_blob_sha1": "e5a7bf9a393614090cdc4cff6beae2e1b3421173",
+      "direct_text_equal": true,
+      "bytes_utf8_scope": "fetch_file full content both explicit commits"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java",
+      "release_220_commit": "fca1560f941925e306a2a621e71edab0c353e1ea",
+      "release_220_git_blob_sha1": "38f78d7df023edd3dbcedd95cd81bd0f1df24798",
+      "source_0913044_commit": "0913044f00ad8696862f0e2a0cbe3caa1529b29e",
+      "source_0913044_git_blob_sha1": "38f78d7df023edd3dbcedd95cd81bd0f1df24798",
+      "direct_text_equal": true,
+      "bytes_utf8_scope": "fetch_file full content both explicit commits"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchProvenanceGraphR30R1.java",
+      "release_220_commit": "fca1560f941925e306a2a621e71edab0c353e1ea",
+      "release_220_git_blob_sha1": "b9d794c422f7dc1de59c91fffb40d44427fae167",
+      "source_0913044_commit": "0913044f00ad8696862f0e2a0cbe3caa1529b29e",
+      "source_0913044_git_blob_sha1": "b9d794c422f7dc1de59c91fffb40d44427fae167",
+      "direct_text_equal": true,
+      "bytes_utf8_scope": "fetch_file full content both explicit commits"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java",
+      "release_220_commit": "fca1560f941925e306a2a621e71edab0c353e1ea",
+      "release_220_git_blob_sha1": "a2bcc3e9d34c5b399d7034f9fc414edcf3cbc698",
+      "source_0913044_commit": "0913044f00ad8696862f0e2a0cbe3caa1529b29e",
+      "source_0913044_git_blob_sha1": "a2bcc3e9d34c5b399d7034f9fc414edcf3cbc698",
+      "direct_text_equal": true,
+      "bytes_utf8_scope": "fetch_file full content both explicit commits"
+    }
+  ]
+}
