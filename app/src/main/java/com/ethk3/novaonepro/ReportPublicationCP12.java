@@ -352,11 +352,23 @@ public final class ReportPublicationCP12 {
  static void requireRawCoverageR31(File job,String archive)throws Exception{
   ReportJobJournalCP12.Job state=ReportJobJournalCP12.Job.parse(ReportJobJournalCP12.readAtomic(new File(job,"job.json"),65536));
   File request=new File(job.getParentFile().getParentFile(),"requests/"+state.requestId+".json");boolean raw=false,known=false;
-  if(request.isFile()){JSONObject row=new JSONObject(ReportJobJournalCP12.readAtomic(request,65536));raw=row.optBoolean("includeRawEvidence",false);known=true;}
+  if(request.isFile()){
+   JSONObject row=new JSONObject(ReportJobJournalCP12.readAtomic(request,65536));
+   if(!state.requestId.equals(row.getString("requestId"))||!state.mode.equals(row.getString("mode"))
+     ||!state.releaseHash.equals(row.getString("releaseHash")))throw new IOException("REPORT_CLEANUP_REQUEST_IDENTITY");
+   if(row.has("includeRawEvidence")){raw=row.getBoolean("includeRawEvidence");known=true;}
+  }
   File manifest=new File(job,archive+"/manifest.jsonl");if(manifest.length()>64L*1024*1024)throw new IOException("REPORT_CLEANUP_MANIFEST_BUDGET");
   boolean contains=false;String scope="";int linesRead=0;try(ReportArchiveVerifierCP12.LineReader lines=new ReportArchiveVerifierCP12.LineReader(new FileInputStream(ReportArchiveVerifierCP12.inside(job,archive+"/manifest.jsonl")),8192)){byte[] bytes;while((bytes=lines.next())!=null){if(++linesRead>200000||Thread.currentThread().isInterrupted())throw new IOException("REPORT_CLEANUP_MANIFEST_SCAN_BOUND");JSONObject row=new JSONObject(new String(bytes,java.nio.charset.StandardCharsets.UTF_8));if("member".equals(row.optString("kind"))&&"snapshot.db".equals(row.optString("name")))contains=state.snapshotSha.equals(row.optString("raw_sha256"))&&state.snapshotBytes==row.optLong("raw_bytes",-1);if("footer".equals(row.optString("kind")))scope=row.optString("scope");}}
-  if(!known){if(scope.equals("COMPLETE_DIAGNOSTIC_R64_RAW_PAYLOADS_EXCLUDED")){known=true;raw=false;}else if(scope.equals("FULL_REPORT_SINGLE_SNAPSHOT_AND_FROZEN_ATTACHMENTS")){known=true;raw=true;}}
-  if(!known)throw new IOException("REPORT_CLEANUP_COVERAGE_UNKNOWN");if(raw&&!contains)throw new IOException("REPORT_FULL_RAW_MEMBER_MISSING_PROTECTED");
+  boolean manifestRaw="FULL_REPORT_SINGLE_SNAPSHOT_AND_FROZEN_ATTACHMENTS".equals(scope);
+  boolean diagnostic="COMPLETE_DIAGNOSTIC_R64_RAW_PAYLOADS_EXCLUDED".equals(scope);
+  if(!known){if(!diagnostic&&!manifestRaw)throw new IOException("REPORT_CLEANUP_COVERAGE_UNKNOWN");raw=manifestRaw;}
+  if(raw&&!contains)throw new IOException("REPORT_FULL_RAW_MEMBER_MISSING_PROTECTED");
+  File snapshot=ReportArchiveVerifierCP12.inside(job,"snapshot.db");
+  if(snapshot.exists()&&(!snapshot.isFile()||snapshot.length()!=state.snapshotBytes
+      ||!state.snapshotSha.equals(ReportArchiveCP4.hash(snapshot,()->!Thread.currentThread().isInterrupted()))))
+   throw new IOException("REPORT_CLEANUP_WORKSPACE_SNAPSHOT_CHANGED");
+
  }
  /** Retire only caller-authorized recovery copies and respect actual cross-process share readers. */
  public static boolean tryDeleteRecoveryR31(File directory)throws IOException{
