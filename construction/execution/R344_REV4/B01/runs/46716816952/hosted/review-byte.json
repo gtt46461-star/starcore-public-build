@@ -1,0 +1,27 @@
+{
+  "command": [
+    "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3",
+    "-B",
+    "/home/runner/work/_temp/rev4/construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4/tools/batch_guard.py",
+    "check",
+    "--plan",
+    "/home/runner/work/_temp/rev4/construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4",
+    "--ledger",
+    "/home/runner/work/_temp/tmp3js1y2b6/checked-ledger.json",
+    "--repo",
+    "/home/runner/work/starcore-public-build/starcore-public-build",
+    "--batch",
+    "B01",
+    "--evidence",
+    "/home/runner/work/_temp/candidate",
+    "--apksigner",
+    "/usr/local/lib/android/sdk/build-tools/36.0.0/apksigner",
+    "--aapt",
+    "/usr/local/lib/android/sdk/build-tools/36.0.0/aapt"
+  ],
+  "exitCode": 2,
+  "original": "ff9c3794a3360cfd96ffd83edbd7821fb54b5c6679848c867f1c5f7587cb71f4",
+  "altered": "076a8a44845f631322535830863114356043d6ca160d74e1161f711737f961e1",
+  "expectedReason": "CHECKED_CANDIDATE_CHANGED_BLOCK_AND_RESUME",
+  "checkedCandidateSha256": "8d780dff0a67feb534b6aa46769b691031850e6fd592572ef365f61ef35943e5"
+}

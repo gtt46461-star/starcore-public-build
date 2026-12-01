@@ -1,0 +1,138 @@
+{
+  "artifacts": [
+    {
+      "bytes": 29959875,
+      "downloadState": "READBACK_BYTES_MATCH",
+      "filename": "STARCORE-R342-577311230-a10c787ca9c0-release.apk",
+      "sha256": "ea1a52141c0b216791ee81a688e2a9b020afed15bbba0c987c375762f590d141",
+      "url": "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B02-a10c787ca9c0/STARCORE-R342-577311230-a10c787ca9c0-release.apk"
+    },
+    {
+      "bytes": 1214906594,
+      "downloadState": "READBACK_BYTES_MATCH",
+      "filename": "STARCORE-R342-577311230-a10c787ca9c0-APK-SOURCE-EVIDENCE.zip",
+      "sha256": "375bb4ffb75c733bfe6cf0b4fe7d049af58f1c72c16376a4789696810e3e4d63",
+      "url": "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B02-a10c787ca9c0/STARCORE-R342-577311230-a10c787ca9c0-APK-SOURCE-EVIDENCE.zip"
+    },
+    {
+      "bytes": 431328368,
+      "downloadState": "READBACK_BYTES_MATCH",
+      "filename": "STARCORE-R342-577311230-a10c787ca9c0-source.zip",
+      "sha256": "d266ce1343297e3ad162d42d6566df20fc0f7b4d5ca5c8e1fce10e425cae3e50",
+      "url": "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B02-a10c787ca9c0/STARCORE-R342-577311230-a10c787ca9c0-source.zip"
+    },
+    {
+      "bytes": 687532014,
+      "downloadState": "READBACK_BYTES_MATCH",
+      "filename": "STARCORE-R342-577311230-a10c787ca9c0-source.bundle",
+      "sha256": "911d18c45f0f6750fb7dbb8c1db47f2c3df164a37d277e32a3b8fca29d1bac07",
+      "url": "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B02-a10c787ca9c0/STARCORE-R342-577311230-a10c787ca9c0-source.bundle"
+    },
+    {
+      "bytes": 89544205,
+      "downloadState": "READBACK_BYTES_MATCH",
+      "filename": "engineering-originals.zip",
+      "sha256": "cbae26941ac6746d8f049a174ac725c19dbfcbf9e16d65631c8228fe8ae67aa1",
+      "url": "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B02-a10c787ca9c0/engineering-originals.zip"
+    },
+    {
+      "bytes": 6977,
+      "downloadState": "READBACK_BYTES_MATCH",
+      "filename": "DELIVERY.json",
+      "sha256": "38619deda6d3507dc0be951010e94ea165c5435d1dc06a64df7141a821560912",
+      "url": "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B02-a10c787ca9c0/DELIVERY.json"
+    },
+    {
+      "bytes": 3138,
+      "downloadState": "READBACK_BYTES_MATCH",
+      "filename": "CI_BUILD_RECEIPT.json",
+      "sha256": "7ab82fd60502af16bbfb1e6081c2edc9cc6733c5f7ded4c2f469e18b3166e649",
+      "url": "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B02-a10c787ca9c0/CI_BUILD_RECEIPT.json"
+    },
+    {
+      "bytes": 1416,
+      "downloadState": "READBACK_BYTES_MATCH",
+      "filename": "ZIP_MEMBERS_SHA256.json",
+      "sha256": "fddb0fa3fb0435ebd5ab93141bfaf26e242b5570f570a4384afc27c51966d1d3",
+      "url": "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B02-a10c787ca9c0/ZIP_MEMBERS_SHA256.json"
+    },
+    {
+      "bytes": 4641,
+      "downloadState": "READBACK_BYTES_MATCH",
+      "filename": "build-identity-r334.json",
+      "sha256": "909a7d9944c49b98c9154eb628e9bbb31136fcf309881ae66a24c4ac61780338",
+      "url": "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B02-a10c787ca9c0/build-identity-r334.json"
+    },
+    {
+      "bytes": 553,
+      "downloadState": "READBACK_BYTES_MATCH",
+      "filename": "SHA256SUMS.txt",
+      "sha256": "2c307762eef628204463220f1c62dbc6a74e0e65ca199886f6d6b1b588e10121",
+      "url": "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B02-a10c787ca9c0/SHA256SUMS.txt"
+    },
+    {
+      "bytes": 13538,
+      "downloadState": "READBACK_BYTES_MATCH",
+      "filename": "gradle-build.log",
+      "sha256": "4d1f646a7afc2b44b7a784adb5bcea6788c3ec2292bd4136efe9dded13e188a0",
+      "url": "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B02-a10c787ca9c0/gradle-build.log"
+    }
+  ],
+  "batch": "B02",
+  "buildRun": "46716816952",
+  "fieldEngineeringEvidence": {
+    "receiptSha256": "15086a7460295bfddcf4d77ac19756b4d398c6a8662443beafbb640e9fa5f29a",
+    "repairBatch": "B01",
+    "reportJobs": [
+      "41b6a4e6302ac6e59baf630f8ffaf6212a03882794bb3b8557b3708a16d5435d",
+      "22f12b5799c6d5d597ef21acacc143e76f497eba5595f2de816c4c86d05dee25",
+      "7dc13f7c5faea7af62c9d082e15128e2b5e7a0e3d7967a6a20b5801c1a1f36f6",
+      "2f19f8e4e57d23877ad2dcb759fae19006bdde0fdd1cb018c29b457022fcd8c4",
+      "ef86efdfd45b63b262c28dd4ca0b45cd0dd067f386db8924a6953f36366083fc",
+      "894be8fc075f47ab56247d9e0c15f92cb4974119acd94dd69fc36d52d5061e34",
+      "78fb03df1d2f27cd6976af6276846307568fc97f5132f660a4e76d27c523d7a3"
+    ],
+    "scope": "SIGNED_ENGINEERING_ORIGINALS_ONLY"
+  },
+  "fieldExecutionR344": {
+    "policyCommit": "7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6",
+    "policyPath": "construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4",
+    "policyRevision": 4,
+    "policySha256": "22219aa03462a3920b47b7f1cfce93d2a8feed444803abce46aff3cfcc7c7d98",
+    "previousAcceptanceSha256": "7a350abec2c511bc8bdb53dbe72c4bc14e5f4d3ef6ea5af4dceba1181cfac65f",
+    "repairBatch": "B01",
+    "report220Sha256": "adbeffd5ebae9305cfbd2057589d882448bbf04a94e11e984eecf71bd3ca30bf",
+    "schema": "R344_STRICT_EXECUTION_BINDING_4"
+  },
+  "fieldRepair211": {
+    "acceptanceMatrixSha256": "83e88e7db6819c47aeb9a703897fbf1d04d92f8fc23d69554030948fe03ca513",
+    "apkSeries": "R34.2",
+    "applicationId": "com.starcore.research.r13",
+    "caseCatalogSha256": "53d68780fc34ed1396425ce00d10064b3cc801e733356cde75ac712c800ef7cd",
+    "originalCaseRunnerSha256": "a11bf577b55e6e3acca0313c38a7d1b0b9c5f76a363ea15fffc08c3c7ca3335b",
+    "planCommit": "c7fd5e8d08e3d8cc361a6b4d6c8fd978fb8fe93f",
+    "planSha256": "26988ad3e5539b6464f9cf771bb1d46622ecd4e6975ee1a28d51a625e5bc45f2",
+    "repairBatch": "B01",
+    "reportSha256": "e0e3ffdb5a58a33175d6ee305d788bfaea3bd6186495c1828a0e1edddb6112b0",
+    "runnerManifestSha256": "72d853224270002645527f2862987fe0ce951ca904eda803c4091045d343660f",
+    "schema": "STARCORE_FIELD211_BUILD_IDENTITY_1",
+    "sourceApkEvidenceRef": {
+      "sha256": "47b6de4984ad9235faf8feda723804d0765eec539805e94b29f80bc5a2ad784a",
+      "versionCode": 577311211
+    },
+    "sourceBaseline": "5c7f1b36eaee6036df280e85835bb0fb4ce0b40d",
+    "sourceCommit": "a10c787ca9c00131a24b27bf2ec02e89fcdbc80a",
+    "sourceTree": "2e2717ed3dbb59681196266afed926014605e3f0",
+    "trainingRuleSha256": "0059ab8a41ed3cd98197e5bbf69a94700390b9a8a91024b71767ae11e491bdd0",
+    "transportStage": "B02",
+    "versionCode": 577311230,
+    "versionName": "R34.2-B02-2026-12-02-577311230"
+  },
+  "planCommit": "c7fd5e8d08e3d8cc361a6b4d6c8fd978fb8fe93f",
+  "planSha256": "26988ad3e5539b6464f9cf771bb1d46622ecd4e6975ee1a28d51a625e5bc45f2",
+  "repairBatch": "B01",
+  "series": "R34.2",
+  "sourceCommit": "a10c787ca9c00131a24b27bf2ec02e89fcdbc80a",
+  "status": "DOWNLOAD_BYTES_VERIFIED",
+  "transportStage": "B02"
+}

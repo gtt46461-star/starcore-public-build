@@ -1,0 +1,27 @@
+{
+  "command": [
+    "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3",
+    "-B",
+    "/home/runner/work/_temp/rev4/construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4/tools/batch_guard.py",
+    "check",
+    "--plan",
+    "/home/runner/work/_temp/rev4/construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4",
+    "--ledger",
+    "/home/runner/work/_temp/tmp3js1y2b6/checked-ledger.json",
+    "--repo",
+    "/home/runner/work/starcore-public-build/starcore-public-build",
+    "--batch",
+    "B01",
+    "--evidence",
+    "/home/runner/work/_temp/candidate",
+    "--apksigner",
+    "/usr/local/lib/android/sdk/build-tools/36.0.0/apksigner",
+    "--aapt",
+    "/usr/local/lib/android/sdk/build-tools/36.0.0/aapt"
+  ],
+  "exitCode": 2,
+  "original": "7ab82fd60502af16bbfb1e6081c2edc9cc6733c5f7ded4c2f469e18b3166e649",
+  "altered": "2d35de7cad3a06b7be687ad624f80f34fee47395569dbdbff43ff4565b4b0392",
+  "expectedReason": "BUILD_APK_RUN_MISMATCH",
+  "checkedCandidateSha256": "8d780dff0a67feb534b6aa46769b691031850e6fd592572ef365f61ef35943e5"
+}
