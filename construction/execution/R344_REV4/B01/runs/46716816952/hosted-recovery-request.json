@@ -1,0 +1,12 @@
+{
+  "kind": "B01_FORMAL_RECOVERY_EXERCISE",
+  "batch": "B01",
+  "originalBuildRun": "46716816952",
+  "sourceCommit": "a10c787ca9c00131a24b27bf2ec02e89fcdbc80a",
+  "buildDispatchCommit": "2dc219f0e162b2c52c7c6eb1bb755f901af196e3",
+  "originalLedgerCommit": "b50294233867187b6d9b43937c3e85ead4a98e8b",
+  "originalLedgerSha256": "0a3c6d2ca414e77b75a0e47be0fe7d235aa6a54e10410c6150486630bdc1fe97",
+  "policyCommit": "7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6",
+  "probeSha256": "85976bb10729bdd036dc472b917044a86041834c159c94cd9180d00a3846e4b1",
+  "reason": "Exercise a real stale state checkout before CHECK, replay the same completed Actions artifact without a rebuild, interrupt its canonical private draft upload after the first confirmed asset and recover; verify public read interruption and two post-readback CAS contenders."
+}
