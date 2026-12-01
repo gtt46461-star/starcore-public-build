@@ -440,7 +440,11 @@ def verify_previous_field211_upgrade(serial, apk, release, build, originals, pre
         tests, = (ROOT/"app/build/outputs/apk/androidTest/debug").glob("*.apk")
         require("Success" in adb(serial,"install","-r","-t",tests),"B01_PREDECESSOR_INSTRUMENTATION")
         fixture="R344-b01-upgrade-"+uuid.uuid4().hex[:20]
-        argv=instrument_command(serial,"R344SignedReportPressureTest#seedPredecessorPreservationRows",fixture,real=True)
+        method=("R344B02StorageNativeTest#seedAcceptedPredecessorRows" if previous_acceptance is not None
+                else "R344SignedReportPressureTest#seedPredecessorPreservationRows")
+        argv=instrument_command(serial,method,fixture,real=True)
+        if previous_acceptance is not None:
+            argv[-1:-1]=["-e","acceptedVersion",str(old_code),"-e","acceptedApkSha256",old_sha]
         seed=subprocess.run(argv,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=240)
         (originals/"upgrade-fixture.log").write_bytes(seed.stdout)
         require(seed.returncode==0,"B01_UPGRADE_FIXTURE_FAILED")

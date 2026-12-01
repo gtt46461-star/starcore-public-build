@@ -231,6 +231,7 @@ public final class ReportJobJournalCP12 implements Closeable {
                     ||!delivery.getBoolean("evidenceComplete")||!job.evidenceComplete
                     ||job.checksComplete!=delivery.getBoolean("checksComplete")||job.allChecksPassed!=delivery.getBoolean("allChecksPassed"))return false;
             ReportPublicationCP12.requireRawCoverageR31(dir,job.publishedDir);
+            ReportPublicationCP12.restoreTrainingInventoryR344(dir,control);
             ReportSemanticVerifierR31.verifyDelivery(dir,job,control);
             if(!control.shouldContinue())throw new InterruptedIOException("REPORT_RECOVERY_CANCELLED");
             File evidence=new File(dir,"recovered-failure-r344.json");

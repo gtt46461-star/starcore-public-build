@@ -760,6 +760,7 @@ public final class ReportExportServiceCP4 extends Service {
         active.enter("VERIFYING",120000);JSONObject pointer=new JSONObject(ReportJobJournalCP12.readAtomic(new File(directory,"published.json"),4096));
         if(!pointer.getString("jobId").equals(job.jobId)||!pointer.getString("relativeDir").equals(job.publishedDir))throw new IOException("REPORT_PUBLISH_IDENTITY");
         if(ReportPublicationCP12.verifyPublishedZip(directory,active)){
+            ReportPublicationCP12.restoreTrainingInventoryR344(directory,active);
             // Historical deliveries remain readable with an explicit legacy boundary.
             // A new-format report must retain and recheck its actual semantic receipt.
             if(!job.semanticVerificationR31.equals("LEGACY_NO_SEMANTIC_RECEIPT"))ReportSemanticVerifierR31.verifyDelivery(directory,job,active);

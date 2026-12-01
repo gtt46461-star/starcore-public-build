@@ -1266,7 +1266,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "767adf9849072776a74401f5ba7ebdb8bbb202b19ba00f27238ef86bd1d1821f",
+      "after_sha256": "a2d7efc01061b7c80a04e28f65538a6257e208f868fab250aa26fe90ab239636",
       "before_role": "NUMERIC",
       "before_sha256": "db380466ffa8b042269e4b543218c914692867445658fac824824de0a6893859",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
@@ -1293,7 +1293,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "58cb13eb8de1a8c4e3a270169364195630087cb3af897ba45de81065c75ca6ae",
+      "after_sha256": "c6e163d8b470ea5f0cf568b6d4af177228f7f21e05154df69581732665c0cc11",
       "before_role": "NUMERIC",
       "before_sha256": "7eeeb9f1901a6160363f919ceeffe03efc940c0c30492ef530848338fb58df82",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java",
@@ -1347,7 +1347,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e972457342cda7f606a5db45e79ef9dfdc20e57ef17f22b8464b7c98bce90429",
+      "after_sha256": "fd5c011e2c33c105e0a8ea8762ce58cfd885e2310eb9ab694c3f20facd6d6975",
       "before_role": "NUMERIC",
       "before_sha256": "89361bf6c0e1ace0627bf596a4f5c3ca824886afd5fc538184f63cd2980eecda",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java",
@@ -6648,7 +6648,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d495b3dcae527ae5b4196daace4315da5a9c43a170b3c6a66cf7c2d4af667624",
+      "after_sha256": "2f858a6d5dc057a546d04b187471938b5dc55cde715c49ac17e8a223fcdfd02d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldFaultsR31.java",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "77b6118111e7b7cacf293b58d1ad9e75ccfa7d78beaa457e4b4b4ccdcf9c4a2d",
+  "reviewed_input_provenance_sha256": "9a29b5ce12f1dd747c7410ca6795e0555cb669e54b9e98b9ec47d06a63ac4156",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

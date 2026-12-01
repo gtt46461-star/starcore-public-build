@@ -334,21 +334,21 @@ public final class R343WriterRuntimeInstrumentedTest {
                 for (int i = 0; i < 26; i++)
                     WriterHoldFaultsR31.observe("R344_TEST_OVERFLOW", false, 1, 212, false, CommitOutcome.COMMITTED);
                 checks.require(WriterHoldFaultsR31.deferResearch(), "Existing production queue is genuinely backpressured");
-                long pending = stat(WriterHoldFaultsR31.snapshot(), "pending");
+                long pending = stat(WriterHoldFaultsR31.snapshot(), "totalPendingOriginals");
                 checks.require(pending >= 26L, "All fixture observations are queued");
                 File outbox = new File(app.getNoBackupFilesDir(), "r342-writer-fault-inflight.json");
                 try (ReportInputsLeaseCP12 report = ReportInputsLeaseCP12.acquire(app.getFilesDir())) {
                     WriterHoldFaultsR31.drainControlSliceR32(store);
                     checks.require(outbox.isFile(), "The original outbox survives an active report");
-                    checks.equal(pending, stat(WriterHoldFaultsR31.snapshot(), "pending"), "Protected read retains all events");
+                    checks.equal(pending, stat(WriterHoldFaultsR31.snapshot(), "totalPendingOriginals"), "Protected read retains all events");
                     checks.equal(0L, scalar(store, "SELECT count(*) FROM r335_fault_original"), "No original is published under the reporting pin");
                 }
                 long end = SystemClock.elapsedRealtime() + 45_000;
-                while (SystemClock.elapsedRealtime() < end && stat(WriterHoldFaultsR31.snapshot(), "pending") > 0) {
+                while (SystemClock.elapsedRealtime() < end && stat(WriterHoldFaultsR31.snapshot(), "totalPendingOriginals") > 0) {
                     WriterHoldFaultsR31.drainControlSliceR32(store);
                     SystemClock.sleep(100);
                 }
-                checks.equal(0L, stat(WriterHoldFaultsR31.snapshot(), "pending"), "The original queue drains through readback");
+                checks.equal(0L, stat(WriterHoldFaultsR31.snapshot(), "totalPendingOriginals"), "The original queue drains through readback");
                 checks.equal(before, stat(WriterHoldFaultsR31.snapshot(), "capacityLoss"), "No observation is dropped");
                 checks.require(!outbox.exists(), "The verified batch retires the outbox");
                 checks.equal(2000L, scalar(store, "SELECT count(*) FROM r31_runtime_fault WHERE task_id='fixture-mutable'"
@@ -367,9 +367,14 @@ public final class R343WriterRuntimeInstrumentedTest {
                 checks.equal(26L, verified, "Every overflow event opens through its byte-verified locator");
                 // Exercise the research queue independently of fault receipts, with two explicitly
                 // disposable draw inputs, no model training, and the real replay pin and reader.
-                long depth=stat(WriterHoldFaultsR31.snapshot(),"pending");
+                long depth=stat(WriterHoldFaultsR31.snapshot(),"totalPendingOriginals");
                 checks.require(depth<WriterHoldFaultsR31.RESEARCH_BACKPRESSURE_AT,"Research is eligible again");
                 Field173NativeEvidence.prepareResearchSchema(store);
+                store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(fixtureMigration("REPLAY_DATASET_SCHEMA"),db->{
+                    com.ethk3.novaonepro.strategyv2.RuntimeSchemaR26.ensure(db);
+                    SchemaR27.ensure(db);
+                    return null;
+                });
                 Models.Draw one=fixtureDraw("202611250100",System.currentTimeMillis()-120000);
                 Models.Draw two=fixtureDraw("202611250101",System.currentTimeMillis()-60000);
                 checks.equal(2,store.saveDraws(List.of(one,two)),"Fixture inputs committed via ingress");

@@ -71,6 +71,16 @@ public final class R344B02StorageNativeTest {
             db.execSQL("CREATE TABLE app_state(state_key TEXT PRIMARY KEY,state_value TEXT,updated_at INTEGER)");
             db.execSQL("CREATE TABLE v57_research_input_pin_r967(task_id TEXT,source_table TEXT,source_issue TEXT)");
             db.execSQL("CREATE TABLE v57_research_task_r967(task_id TEXT PRIMARY KEY,status TEXT)");
+            DbStore installed=new DbStore(sandbox());
+            try{
+                for(String role:new String[]{DbHelper.TABLE_R36_SETTLEMENT_TASK,DbHelper.TABLE_R35_SHADOW_OBSERVATION,
+                        DbHelper.TABLE_TRADES,DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB}){
+                    try(Cursor definition=installed.readable().rawQuery("SELECT sql FROM sqlite_master WHERE type='table' AND name=?",new String[]{role})){
+                        assertTrue("Installed critical schema lacks "+role,definition.moveToFirst());
+                        db.execSQL(definition.getString(0));
+                    }
+                }
+            }finally{installed.close();}
             db.beginTransaction();
             try {
                 DrawDependencyInputCP12.schemaWithinMigration(db);
@@ -201,7 +211,9 @@ public final class R344B02StorageNativeTest {
                     android.database.sqlite.SQLiteDatabase.class,DeferredEvidenceSnapshotR36.Header.class,byte[].class,String.class,long.class);
             enqueue.setAccessible(true);
             coordinator.runAtomicWriteOrThrowF01(work,db->{
-                V51Repository.ensure(db);
+                // The installed app already migrated B03 triggers to retention permits.
+                // Replaying the earlier V51 bootstrap would assert the obsolete trigger DDL.
+                assertEquals(1,integer(db,"SELECT count(*) FROM sqlite_master WHERE type='table' AND name=?",V51Repository.ACTION_SPACE));
                 Batch34SchemaR930.ensure(db);
                 try{enqueue.invoke(null,db,snapshot.header(),bytes,hash,System.currentTimeMillis());}
                 catch(ReflectiveOperationException e){throw new IllegalStateException(e);}
@@ -345,6 +357,40 @@ public final class R344B02StorageNativeTest {
         assertEquals(sha,ReportArchiveCP4.hash(original));
     }
 
+    @Test public void seedAcceptedPredecessorRows() throws Exception {
+        Context app=InstrumentationRegistry.getInstrumentation().getTargetContext().getApplicationContext();
+        String scope=InstrumentationRegistry.getArguments().getString("r30Sandbox","");
+        assertTrue(scope.matches("R344-b01-upgrade-[0-9a-f]{20}"));
+        assertEquals("true",InstrumentationRegistry.getArguments().getString("r31qRealService"));
+        android.os.Bundle args=InstrumentationRegistry.getArguments();
+        long expected=Long.parseLong(args.getString("acceptedVersion","0"));
+        assertTrue(expected>577311220);
+        assertEquals(expected,app.getPackageManager().getPackageInfo(app.getPackageName(),0).getLongVersionCode());
+        assertEquals(args.getString("acceptedApkSha256"),ReportArchiveCP4.hash(new File(app.getApplicationInfo().sourceDir)));
+        File file=app.getDatabasePath(ReleaseManifestR926.DATABASE_NAME);
+        assertTrue(file.isFile());
+        String digest=V51ChecksumEngine.sha256(scope);
+        try (android.database.sqlite.SQLiteDatabase db=android.database.sqlite.SQLiteDatabase.openDatabase(
+                file.toString(),null,android.database.sqlite.SQLiteDatabase.OPEN_READWRITE)) {
+            db.beginTransaction();
+            try {
+                db.execSQL("INSERT INTO draws(issue,open_time,draw_hash_v2,dirty) VALUES(?,?,?,1)",
+                        new Object[]{"200001010001",946684800000L,digest});
+                db.execSQL("INSERT INTO v48_model_artifact(model_id,checksum,payload,promoted) VALUES(?,?,?,0)",
+                        new Object[]{scope,digest,scope});
+                db.execSQL("INSERT INTO r26_certificate_protocol(certificate_id,protocol,evidence_digest) VALUES(?,?,?)",
+                        new Object[]{scope,"INACTIVE_UPGRADE_FIXTURE",digest});
+                db.execSQL("INSERT INTO r26_certificate_revocation(certificate_id,reason,revoked_at) VALUES(?,?,1)",
+                        new Object[]{scope,"DISPOSABLE_UPGRADE_FIXTURE"});
+                db.execSQL("INSERT INTO r27_holdout_exposure(block_id,policy_hash,looked_at) VALUES(1,?,1)",
+                        new Object[]{digest});
+                db.execSQL("INSERT INTO v57_batch34_alpha_ledger_r930(family,initial_alpha,available_alpha,global_index,updated_at) VALUES(?,0.05,0.04,1,1)",
+                        new Object[]{scope});
+                db.setTransactionSuccessful();
+            } finally {db.endTransaction();}
+        }
+    }
+
     private static String upgradeOwner() {
         String name=InstrumentationRegistry.getArguments().getString("b02Owner");
         assertNotNull(name);
@@ -485,6 +531,7 @@ public final class R344B02StorageNativeTest {
             ReportPublicationCP12.pruneTerminal(journal,"");
             ReportJobJournalCP12.Job recovered=ReportJobJournalCP12.Job.parse(ReportJobJournalCP12.readAtomic(new File(target,"job.json"),65536));
             assertEquals("READY_TO_SHARE",recovered.stage);
+            assertTrue(new File(target,"training-requests-r344.jsonl").isFile());
             try(ReportPublicationCP12.Lease open=ReportPublicationCP12.shared(target)){
                 try{ReportPublicationCP12.cleanRaw(target,state.publishedDir);fail("Removed input while share was held");}
                 catch(java.io.IOException busy){assertEquals("REPORT_CLEANUP_ACTIVE_SHARE",busy.getMessage());}

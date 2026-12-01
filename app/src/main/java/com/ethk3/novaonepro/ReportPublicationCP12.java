@@ -324,6 +324,64 @@ public final class ReportPublicationCP12 {
    }
   }
  }
+ /** Reopen the inventory member from a verified publication made by an older cleaner. */
+ static void restoreTrainingInventoryR344(File job,ReportNativeCP4.Control control)throws Exception{
+  final String name="training-requests-r344.jsonl";
+  File target=ReportArchiveVerifierCP12.inside(job,name);
+  if(target.exists())return;
+  File receipt=ReportArchiveVerifierCP12.inside(job,ReportSemanticVerifierR31.RECEIPT);
+  if(!receipt.isFile())return;
+  JSONObject proof=new JSONObject(ReportJobJournalCP12.readAtomic(receipt,65536)).optJSONObject("rawPayloadCoverageR341");
+  if(proof==null||!proof.has("trainingInventorySha256"))return;
+  String hash=proof.getString("trainingInventorySha256");
+  File descriptors=ReportArchiveVerifierCP12.inside(job,"attachments.jsonl");
+  if(!hash.matches("[0-9a-f]{64}")||!proof.getString("attachmentDescriptorSha256").equals(ReportArchiveCP4.hash(descriptors,control)))
+   throw new IOException("REPORT_INVENTORY_DESCRIPTOR_CHANGED");
+  long expected=-1;
+  try(ReportArchiveVerifierCP12.LineReader rows=new ReportArchiveVerifierCP12.LineReader(new FileInputStream(descriptors),8192)){
+   byte[] line;
+   while((line=rows.next())!=null){
+    if(!control.shouldContinue())throw new InterruptedIOException("REPORT_INVENTORY_CANCELLED");
+    JSONObject row=new JSONObject(new String(line,java.nio.charset.StandardCharsets.UTF_8));
+    if(!name.equals(row.getString("logicalName")))continue;
+    if(expected>=0||!hash.equals(row.getString("sha256"))||!"FIXED_VERIFIED".equals(row.getString("state")))
+     throw new IOException("REPORT_INVENTORY_DESCRIPTOR_IDENTITY");
+    expected=row.getLong("bytes");
+    if(expected<0)throw new IOException("REPORT_INVENTORY_MEMBER_SIZE");
+   }
+  }
+  if(expected<0||!verifyPublishedZip(job,control))throw new IOException("REPORT_INVENTORY_DELIVERY_UNVERIFIED");
+  JSONArray files=delivery(job).getJSONArray("files");
+  java.util.Vector<InputStream> opened=new java.util.Vector<>();
+  File temp=File.createTempFile("training-recovery-",".part",job);
+  try{
+   for(int i=0;i<files.length();i++)opened.add(new FileInputStream(ReportArchiveVerifierCP12.inside(job,files.getJSONObject(i).getString("path"))));
+   try(java.util.zip.ZipInputStream zip=new java.util.zip.ZipInputStream(new BufferedInputStream(new SequenceInputStream(opened.elements())))){
+    java.util.zip.ZipEntry entry;
+    while((entry=zip.getNextEntry())!=null){
+     if(!control.shouldContinue())throw new InterruptedIOException("REPORT_INVENTORY_CANCELLED");
+     if(!name.equals(entry.getName()))continue;
+     try(FileOutputStream out=new FileOutputStream(temp)){
+      byte[] buffer=new byte[32768];long count=0;int n;
+      while((n=zip.read(buffer))!=-1){
+       if(!control.shouldContinue())throw new InterruptedIOException("REPORT_INVENTORY_CANCELLED");
+       count=Math.addExact(count,n);if(count>expected)throw new IOException("REPORT_INVENTORY_MEMBER_SIZE");out.write(buffer,0,n);
+      }
+      if(count!=expected)throw new IOException("REPORT_INVENTORY_MEMBER_SIZE");
+      out.getFD().sync();
+     }
+     if(!hash.equals(ReportArchiveCP4.hash(temp,control)))throw new IOException("REPORT_INVENTORY_MEMBER_HASH");
+     if(!temp.renameTo(target))throw new IOException("REPORT_INVENTORY_PUBLISH");
+     return;
+    }
+   }
+   throw new IOException("REPORT_INVENTORY_MEMBER_MISSING");
+  }finally{
+   for(InputStream in:opened)in.close();
+   if(temp.exists()&&!temp.delete())throw new IOException("REPORT_INVENTORY_TEMP_CLEANUP");
+  }
+ }
+
  private static void cleanRawOwned(File job,String archive)throws IOException{
   try{
    if(!verifyPublishedZip(job,()->!Thread.currentThread().isInterrupted()))
@@ -332,6 +390,7 @@ public final class ReportPublicationCP12 {
    File directory=ReportArchiveVerifierCP12.inside(job,archive);
    if(new File(job,ReportSemanticVerifierR31.RECEIPT).isFile()){
     ReportJobJournalCP12.Job state=ReportJobJournalCP12.Job.parse(ReportJobJournalCP12.readAtomic(new File(job,"job.json"),65536));
+    restoreTrainingInventoryR344(job,()->!Thread.currentThread().isInterrupted());
     ReportSemanticVerifierR31.verifyDelivery(job,state,()->!Thread.currentThread().isInterrupted());
     File[] parts=DirectoryCursorR31.children(directory,4096);
     for(File part:parts)if(part.getName().matches("P[0-9]{6}\\.bin")){
@@ -345,7 +404,7 @@ public final class ReportPublicationCP12 {
       ()->!Thread.currentThread().isInterrupted(),null).evidenceComplete)
      throw new IOException("REPORT_LEGACY_REPLACEMENT_INCOMPLETE");
    }
-   cleanChildren(job,new HashSet<String>(Arrays.asList("job.json","published.json","delivery","share.lock","share-until.json","R30_SUCCESSFUL_SUMMARY_CANDIDATE.json",ReportSemanticVerifierR31.RECEIPT,"attachments.jsonl","source-manifest.json","cleanup-r31.json","recovered-failure-r344.json",archive)));
+   cleanChildren(job,new HashSet<String>(Arrays.asList("job.json","published.json","delivery","share.lock","share-until.json","R30_SUCCESSFUL_SUMMARY_CANDIDATE.json",ReportSemanticVerifierR31.RECEIPT,"attachments.jsonl","source-manifest.json","training-requests-r344.jsonl","cleanup-r31.json","recovered-failure-r344.json",archive)));
   }catch(IOException error){throw error;}catch(Exception error){throw new IOException("REPORT_CLEANUP_VERIFICATION_FAILED",error);}
  }
  /** FULL_RAW can retire its private DB only when the verified archive actually contains that exact DB. */

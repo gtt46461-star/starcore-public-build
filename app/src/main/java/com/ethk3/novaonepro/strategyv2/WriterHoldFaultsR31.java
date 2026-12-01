@@ -731,7 +731,8 @@ public final class WriterHoldFaultsR31 {
         out.put("oldestPendingAgeMs",PENDING.isEmpty()?0L:android.os.SystemClock.elapsedRealtime()-PENDING.peekFirst().elapsed);
         out.put("drainStatus",drainStatus); out.put("nextDrainElapsedMs",nextDrainElapsed);
         out.put("droppedFirstSequence",firstDroppedSequence); out.put("droppedLastSequence",lastDroppedSequence);
-        out.put("observedOver200ms", observed); out.put("pending", PENDING.size() + DurableSpool.pending); out.put("pendingMemory", PENDING.size());
+        out.put("observedOver200ms", observed); out.put("pending", PENDING.size()); out.put("pendingMemory", PENDING.size());
+        out.put("totalPendingOriginals",PENDING.size()+DurableSpool.pending);
         out.put("spoolReadFailure", DurableSpool.spoolReadFailure);
         out.put("spooledOriginals", DurableSpool.pending); out.put("maxSpooledOriginals", DurableSpool.MAX_FILES);
         out.put("spoolLossCount", DurableSpool.durableLoss); out.put("spoolLossRanges", DurableSpool.lossIntervals);
