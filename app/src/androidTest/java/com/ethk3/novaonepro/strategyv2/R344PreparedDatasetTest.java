@@ -29,6 +29,7 @@ public final class R344PreparedDatasetTest {
                 coordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.WriteContext.of(
                         DatabaseCoordinator.WriteClass.MIGRATION,"R344_TEST_DATASET_SCHEMA"),db->{
                     RuntimeSchemaR26.ensure(db);
+                    SchemaDomainCoordinatorR926.migrateR31Observations(db);
                     SchemaDomainCoordinatorR926.migrateR31WriteProtocol(db);
                     db.execSQL("CREATE TABLE r344_dataset_fixture(k TEXT PRIMARY KEY, value INTEGER NOT NULL)");
                     db.execSQL("INSERT INTO r26_session(session_id,user_enabled,boot_id,state,heartbeat,actual_progress) VALUES(?,1,?,'RUNNING',?,0)",
