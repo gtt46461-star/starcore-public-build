@@ -1,0 +1,167 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.6/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Task :app:generateR27BuildIdentity
+R27_BUILD_IDENTITY_WRITTEN b45d6ff549ccf61eeccfdedba2a934504c6c080f 22a39bd48a9a6912af64e8c548b8ccc20f7e1e81
+
+> Task :app:verifyR31Baseline
+> Task :app:generateR31BuildIdentity
+> Task :app:generateR334PlanIdentity
+
+> Task :app:generateR997ConstructionAssets
+R997_CONSTRUCTION_ASSETS_GENERATED requirements=1832 statuses_preserved=TRUE
+
+> Task :app:verifyCatalogAssetsCP12
+CATALOG_IDENTITY_PASS|atoms=25350|seeds=4200|stream_line_cap=65536
+
+> Task :app:verifyPlan1025Schema
+SU2 production DDL: reproducible and executable
+
+> Task :app:generateR967Semantics
+R967_SEMANTIC_IDENTITY_GENERATED|c5ac8043b711d977f929c4ac0768e9f29a78aa5ae7fcd510da25f55684ba2772
+
+> Task :app:verifyR967Semantics
+R967_SEMANTIC_IDENTITY_VERIFIED|c5ac8043b711d977f929c4ac0768e9f29a78aa5ae7fcd510da25f55684ba2772
+
+> Task :app:generateR815Provenance
+R817_PROVENANCE=PASS|MODE=GENERATE|SOURCE=1b2558393c2df89ec452f625ef804f5d408cd432d6e66b04ff51464bb67f4c53|RESOURCE=cd23f9117a4f5b2547d33d8786795ea80d75b19239361c21995004b848a904c3|TOOLCHAIN=4c464d06c8298468683dafe816f40467519b84300a19442ff1631e82abf7fc2c|INPUTS=3151cf6cf6efb56b5937fe2d45888b99930f543e8a15080ef75f71fbd401f1da|GENERATED_AT=2026-12-01T20:06:17Z
+
+> Task :app:verifyR815Provenance
+R817_PROVENANCE=PASS|MODE=CHECK|SOURCE=1b2558393c2df89ec452f625ef804f5d408cd432d6e66b04ff51464bb67f4c53|RESOURCE=cd23f9117a4f5b2547d33d8786795ea80d75b19239361c21995004b848a904c3|TOOLCHAIN=4c464d06c8298468683dafe816f40467519b84300a19442ff1631e82abf7fc2c|INPUTS=3151cf6cf6efb56b5937fe2d45888b99930f543e8a15080ef75f71fbd401f1da|GENERATED_AT=2026-12-01T20:06:17Z
+
+> Task :app:preBuild
+> Task :app:preReleaseBuild
+> Task :app:generateReleaseBuildConfig UP-TO-DATE
+> Task :app:javaPreCompileRelease UP-TO-DATE
+> Task :app:checkReleaseAarMetadata UP-TO-DATE
+> Task :app:generateReleaseResValues UP-TO-DATE
+> Task :app:mapReleaseSourceSetPaths UP-TO-DATE
+> Task :app:generateReleaseResources UP-TO-DATE
+> Task :app:mergeReleaseResources UP-TO-DATE
+> Task :app:packageReleaseResources UP-TO-DATE
+> Task :app:parseReleaseLocalResources UP-TO-DATE
+> Task :app:createReleaseCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksRelease UP-TO-DATE
+> Task :app:processReleaseMainManifest UP-TO-DATE
+> Task :app:processReleaseManifest UP-TO-DATE
+> Task :app:processReleaseManifestForPackage UP-TO-DATE
+> Task :app:processReleaseResources UP-TO-DATE
+> Task :app:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :app:extractProguardFiles UP-TO-DATE
+> Task :app:generateReleaseLintReportModel
+> Task :app:preReleaseUnitTestBuild
+> Task :app:bundleReleaseClassesToCompileJar
+
+> Task :app:verifyFinalR815Provenance
+R817_PROVENANCE=PASS|MODE=CHECK|SOURCE=1b2558393c2df89ec452f625ef804f5d408cd432d6e66b04ff51464bb67f4c53|RESOURCE=cd23f9117a4f5b2547d33d8786795ea80d75b19239361c21995004b848a904c3|TOOLCHAIN=4c464d06c8298468683dafe816f40467519b84300a19442ff1631e82abf7fc2c|INPUTS=3151cf6cf6efb56b5937fe2d45888b99930f543e8a15080ef75f71fbd401f1da|GENERATED_AT=2026-12-01T20:06:17Z
+
+> Task :app:verifyFinalR967Semantics
+R967_SEMANTIC_IDENTITY_VERIFIED|c5ac8043b711d977f929c4ac0768e9f29a78aa5ae7fcd510da25f55684ba2772
+
+> Task :app:verifyFinalR334PlanIdentity
+> Task :app:verifyFinalR31BuildIdentity
+> Task :app:generateReleaseUnitTestLintModel
+> Task :app:lintAnalyzeReleaseUnitTest
+> Task :app:lintAnalyzeRelease
+
+> Task :app:lintReportRelease
+Wrote HTML report to file:///home/runner/work/starcore-public-build/starcore-public-build/app-source/app/build/reports/lint-results-release.html
+Lint found 2 errors (and 50 errors filtered by baseline lint-baseline.xml)
+
+8 errors/warnings were listed in the baseline file (/home/runner/work/starcore-public-build/starcore-public-build/app-source/app/lint-baseline.xml) but not found in the project; perhaps they have been fixed?
+Lint found 2 errors. First failure:
+/home/runner/work/starcore-public-build/starcore-public-build/app-source/app/src/main/java/com/ethk3/novaonepro/RuntimeFaultOriginalStoreR335.java:143: Error: Field requires API level 24 (current min is 21): java.lang.Long#BYTES [InlinedApi]
+                    ByteBuffer.allocate(Long.BYTES).putLong(((Number) value).longValue()).array());
+                                        ~~~~~~~~~~
+
+
+> Task :app:lintRelease FAILED
+Lint found 2 errors (and 50 errors filtered by baseline lint-baseline.xml). First failure:
+
+/home/runner/work/starcore-public-build/starcore-public-build/app-source/app/src/main/java/com/ethk3/novaonepro/RuntimeFaultOriginalStoreR335.java:143: Error: Field requires API level 24 (current min is 21): java.lang.Long#BYTES [InlinedApi]
+                    ByteBuffer.allocate(Long.BYTES).putLong(((Number) value).longValue()).array());
+                                        ~~~~~~~~~~
+
+   Explanation for issues of type "InlinedApi":
+   This check scans through all the Android API field references in the
+   application and flags certain constants, such as static final integers and
+   Strings, which were introduced in later versions. These will actually be
+   copied into the class files rather than being referenced, which means that
+   the value is available even when running on older devices. In some cases
+   that's fine, and in other cases it can result in a runtime crash or
+   incorrect behavior. It depends on the context, so consider the code
+   carefully and decide whether it's safe and can be suppressed or whether the
+   code needs to be guarded.
+
+   If you really want to use this API and don't need to support older devices
+   just set the minSdkVersion in your build.gradle or AndroidManifest.xml
+   files.
+
+   If your code is deliberately accessing newer APIs, and you have ensured
+   (e.g. with conditional execution) that this code will only ever be called
+   on a supported platform, then you can annotate your class or method with
+   the @TargetApi annotation specifying the local minimum SDK to apply, such
+   as @TargetApi(11), such that this check considers 11 rather than your
+   manifest file's minimum SDK as the required API level.
+
+
+The full lint text report is located at:
+  /home/runner/work/starcore-public-build/starcore-public-build/app-source/app/build/intermediates/lint_intermediate_text_report/release/lintReportRelease/lint-results-release.txt
+
+[Incubating] Problems report is available at: file:///home/runner/work/starcore-public-build/starcore-public-build/app-source/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:lintRelease'.
+> Lint found errors in the project; aborting build.
+  
+  Fix the issues identified by lint, or add the issues to the lint baseline via `gradlew updateLintBaseline`.
+  For more details, see https://developer.android.com/studio/write/lint#snapshot
+  
+  Lint found 2 errors (and 50 errors filtered by baseline lint-baseline.xml). First failure:
+  
+  /home/runner/work/starcore-public-build/starcore-public-build/app-source/app/src/main/java/com/ethk3/novaonepro/RuntimeFaultOriginalStoreR335.java:143: Error: Field requires API level 24 (current min is 21): java.lang.Long#BYTES [InlinedApi]
+                      ByteBuffer.allocate(Long.BYTES).putLong(((Number) value).longValue()).array());
+                                          ~~~~~~~~~~
+  
+     Explanation for issues of type "InlinedApi":
+     This check scans through all the Android API field references in the
+     application and flags certain constants, such as static final integers and
+     Strings, which were introduced in later versions. These will actually be
+     copied into the class files rather than being referenced, which means that
+     the value is available even when running on older devices. In some cases
+     that's fine, and in other cases it can result in a runtime crash or
+     incorrect behavior. It depends on the context, so consider the code
+     carefully and decide whether it's safe and can be suppressed or whether the
+     code needs to be guarded.
+  
+     If you really want to use this API and don't need to support older devices
+     just set the minSdkVersion in your build.gradle or AndroidManifest.xml
+     files.
+  
+     If your code is deliberately accessing newer APIs, and you have ensured
+     (e.g. with conditional execution) that this code will only ever be called
+     on a supported platform, then you can annotate your class or method with
+     the @TargetApi annotation specifying the local minimum SDK to apply, such
+     as @TargetApi(11), such that this check considers 11 rather than your
+     manifest file's minimum SDK as the required API level.
+  
+  
+  The full lint text report is located at:
+    /home/runner/work/starcore-public-build/starcore-public-build/app-source/app/build/intermediates/lint_intermediate_text_report/release/lintReportRelease/lint-results-release.txt
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14.6/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 1m 11s
+39 actionable tasks: 22 executed, 17 up-to-date
