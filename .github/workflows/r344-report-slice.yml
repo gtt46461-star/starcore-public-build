@@ -1,4 +1,4 @@
-name: R34.4 native CAL and rolling settlement originals
+name: R34.4 process replacement with a real numerical checkpoint
 on:
   push:
     branches: ['verification/r344-b01-slice-20261128']
@@ -12,14 +12,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - source: 83c91d90dc30fec2b8c0864fe4ca321386cf63c8
-            label: first-raw-cal
-            test: com.ethk3.novaonepro.r952.R343TrainingNativeTest#freshlyFrozenFamilyStartsRawCalibrationWithoutAFormalWindow
-            expected: evaluationFreeze,developmentReceipt,rawStudy,rawPredraw,rawTarget,frozenArtifact,numericUpdates
-          - source: 179edecd9f8cda5ebbcb1dd534ab493fb4bfdf4d
-            label: rolling-after-settlement
-            test: com.ethk3.novaonepro.r952.R343TrainingNativeTest#learnedFamilyRollsAfterAnOwnedPredictAndSettleCycle
-            expected: rollingVersion,rollingProtocol,rollingInput,rollingModel,rollingReceipt,rollingOptimizerSteps,settledEvent
+          - source: ae2c72987a97a65d5f90226a3237f509e3075a03
+            label: train-process-replacement
+            test: com.ethk3.novaonepro.r952.R343TrainingNativeTest#prepareNumericalRestart
+            expected: beforeRestart
     env:
       ENGINEERING_SOURCE: ${{ matrix.source }}
       CASES: ${{ matrix.test }}
@@ -62,19 +58,39 @@ jobs:
                      "-e","r30Sandbox","R344_57731121157731121157731121120602",
                      "-e","field173Context",arguments,
                      "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"]
-          result = subprocess.run(command,capture_output=True,text=True,timeout=600)
-          (output/"native-original.log").write_text(result.stdout+result.stderr)
-          result.check_returncode()
-          print(result.stdout[-18000:], flush=True)
-          assert re.search(r"OK \(1 test\)",result.stdout)
-          records = [json.loads(raw) for raw in re.findall(r"INSTRUMENTATION_STATUS: field173Readback=(\{[^\n]+\})",result.stdout)]
-          record, = records
-          assert record["sourceCommit"] == source
-          assert record["dataScope"]["role"] == "ENGINEERING_SYNTHETIC"
-          assert set(os.environ["EXPECTED_READBACK"].split(",")) <= set(record["readback"])
-          numerical = "rollingOptimizerSteps" if "rollingOptimizerSteps" in record["readback"] else "numericUpdates"
-          assert record["readback"][numerical] > 0
-          print("R344_NATIVE_NUMERICAL_ORIGINAL",json.dumps(record,sort_keys=True))
+          def invoke(arguments, output_file):
+              result = subprocess.run(arguments,capture_output=True,text=True,timeout=630)
+              (output/output_file).write_text(result.stdout+result.stderr)
+              print(result.stdout[-18000:],flush=True)
+              result.check_returncode()
+              assert re.search(r"OK \(1 test\)",result.stdout)
+              records = [json.loads(raw) for raw in re.findall(r"INSTRUMENTATION_STATUS: field173Readback=(\{[^\n]+\})",result.stdout)]
+              record, = records
+              assert record["sourceCommit"] == source
+              assert record["dataScope"]["role"] == "ENGINEERING_SYNTHETIC"
+              return record
+
+          before = invoke(command,"native-before-restart.log")
+          original = before["readback"]["beforeRestart"]
+          app = "com.starcore.research.r13"
+          assert subprocess.check_output(["adb","shell","getprop","ro.kernel.qemu"],text=True).strip() == "1"
+          subprocess.run(["adb","shell","am","force-stop",app],check=True,timeout=45)
+          old = subprocess.run(["adb","shell","pidof",app],capture_output=True,text=True,timeout=45)
+          assert old.returncode != 0 and not old.stdout.strip()
+          resume = list(command[:-1])
+          resume[resume.index("class")+1] = os.environ["CASES"].replace("#prepareNumericalRestart","#reclaimNumericalRestart")
+          resume += ["-e","r344RestartOriginal",base64.urlsafe_b64encode(json.dumps(original).encode()).decode(),
+                     command[-1]]
+          after = invoke(resume,"native-after-restart.log")
+          receipt = after["readback"]
+          assert receipt["optimizerSteps"] > 0 and receipt["afterRestart"]["taskId"] == original["taskId"]
+          assert receipt["afterRestart"]["taskGeneration"] == original["taskGeneration"] + 1
+          assert receipt["afterRestart"]["checkpointGeneration"] == original["checkpointGeneration"]
+          assert receipt["afterRestart"]["checkpoint"] == original["checkpoint"]
+          assert receipt["afterRestart"]["owner"] != original["owner"]
+          assert before["dataScope"]["databaseIdentity"] == after["dataScope"]["databaseIdentity"]
+          record = {"before":before,"after":after}
+          print("R344_NATIVE_TRAIN_RESTART",json.dumps(record,sort_keys=True))
           (output/"native-readback.json").write_text(json.dumps(record,indent=2)+"\n")
           PY
       - uses: reactivecircus/android-emulator-runner@v2
@@ -95,6 +111,7 @@ jobs:
         with:
           name: r344-native-original-${{ matrix.label }}
           path: |
-            ${{ runner.temp }}/native-original.log
+            ${{ runner.temp }}/native-before-restart.log
+            ${{ runner.temp }}/native-after-restart.log
             ${{ runner.temp }}/native-readback.json
           if-no-files-found: warn
