@@ -1,0 +1,57 @@
+name: R34.4 read-only snapshot and development regressions on Android
+on:
+  push:
+    branches: ['verification/r344-report-recovery-20261201']
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    env:
+      ENGINEERING_SOURCE: 9d0132dd9e5ec5f2f957a554dd3814b075c5b453
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: app-source
+          ref: 9d0132dd9e5ec5f2f957a554dd3814b075c5b453
+          fetch-depth: 1
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Verify fixed source and restore sealed build inputs
+        run: |
+          set -euo pipefail
+          test "$(git -C app-source rev-parse HEAD)" = "$ENGINEERING_SOURCE"
+          git -C app-source fetch --no-tags --unshallow --filter=blob:none origin "$ENGINEERING_SOURCE"
+          bash app-source/tools/r342/ci_plan_inputs.sh
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1'
+      - name: Isolated emulator access
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: default
+          ram-size: 4096M
+          disable-animations: true
+          script: >-
+            cd app-source && ./gradlew --no-daemon --max-workers=4 :app:connectedDebugAndroidTest
+            -Pr30Instrumentation=true
+            -Pandroid.testInstrumentationRunnerArguments.class=com.ethk3.novaonepro.ReportCheckSliceR344Test,com.ethk3.novaonepro.ReportSnapshotRecoveryR344Test,com.ethk3.novaonepro.r952.R343TrainingNativeTest#createdFamilyMakesProgressThroughTheExistingTrainingOwner
+            -Pandroid.testInstrumentationRunnerArguments.r30Sandbox=R344_57731121157731121157731121120201
+            -Pandroid.testInstrumentationRunnerArguments.field173Context=$(python3 -c 'import base64,json,os; print(base64.urlsafe_b64encode(json.dumps({"sourceCommit":os.environ["ENGINEERING_SOURCE"]}).encode()).decode())')
+            && adb logcat -d -s STARCORE_R343:I > "$RUNNER_TEMP/r344-android-readback.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r344-android-engineering-originals
+          path: |
+            app-source/app/build/outputs/androidTest-results/connected
+            ${{ runner.temp }}/r344-android-readback.log
+          if-no-files-found: warn
