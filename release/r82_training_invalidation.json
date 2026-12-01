@@ -5766,12 +5766,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3b9bed7d11a7d3c9d0316f6365d8fb878bce3e22a105ef1b78b8485c68db3758",
+      "after_sha256": "3821ea362587c86b54b720621b05a9690e929b9d0eca3e3e46b64c20023bce6a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
-      "rationale": "Signed Android chart execution found that the R18 overview queries the exact REAL receipt table before that optional source is installed. Preserve the explicit missing-source reason and available lineage, refresh when the source appears, and retain the exact attribution joins when the source is installed.",
-      "reviewer": "STARCORE R34.3-173 construction correction R343-040"
+      "rationale": "The formal R11 display reads the existing exact CONFIRM record and presents stored paired values and bounds with their scope and digest. It does not compute confirmation, consume holdout or grant a qualification. Historical projections and the confirmation owner stay readable.",
+      "reviewer": "R344-R042-source-review"
     },
     {
       "after_role": "NUMERIC",
@@ -10367,7 +10367,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "72b9f07c957e7e976605aba82e4ad276458692359a47a22d0056ac271960c536",
+  "reviewed_input_provenance_sha256": "dd5edfdfd7861b0cf3becfe9114e2a2dc716674270b64c14f7693ba00938b495",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
