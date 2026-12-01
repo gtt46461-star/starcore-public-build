@@ -25,9 +25,9 @@ def device_json(serial, file):
     return json.loads(result.stdout)
 
 
-def interrupt_after_freeze(serial, root, previous_job):
+def interrupt_after_freeze(serial, root, previous_job, *, during_zip=False):
     deadline = time.monotonic() + 240
-    active = {'SNAPSHOT_DURABLE', 'INDEXING', 'INDEX_DURABLE', 'COMPRESSING'}
+    active = {'VERIFYING'} if during_zip else {'SNAPSHOT_DURABLE', 'INDEXING', 'INDEX_DURABLE', 'COMPRESSING'}
     while time.monotonic() < deadline:
         pointer = device_json(serial, root+'/current-job.json')
         if pointer is not None:
@@ -40,6 +40,12 @@ def interrupt_after_freeze(serial, root, previous_job):
                 if state is not None and closure is not None:
                     require(state['jobId'] == job_id == pointer['requestId'] == state['requestId']
                             and state['mode'] == 'FULL_REPORT', 'REPORT_RESUME_JOB_IDENTITY')
+                    partial = folder + '/delivery/STARCORE_FULL_REPORT.zip.partial'
+                    if during_zip and state['stage'] != 'READY_TO_SHARE':
+                        length = adb(serial, 'shell', f"if test -f '{partial}'; then stat -c %s '{partial}'; fi")
+                        if state['stage'] != 'VERIFYING' or not length.isdigit() or int(length) == 0:
+                            time.sleep(.15)
+                            continue
                     require(state['stage'] in active, 'REPORT_RESUME_INTERRUPT_MISSED')
                     require(state['snapshotSha'] == closure['snapshotSha256']
                             and state['snapshotBytes'] > 0, 'REPORT_RESUME_FIXED_SOURCE')
@@ -48,17 +54,26 @@ def interrupt_after_freeze(serial, root, previous_job):
                     require(persisted['stage'] in active
                             and persisted['snapshotSha'] == state['snapshotSha'],
                             'REPORT_RESUME_SNAPSHOT_NOT_RETAINED')
+                    if during_zip:
+                        require(device_json(serial, folder+'/published.json') is None
+                                and device_json(serial, folder+'/delivery/index.json') is None,
+                                'REPORT_RESUME_PARTIAL_ZIP_REACHED_PUBLICATION')
+                        require(not adb(serial, 'shell', f"pidof '{PACKAGE}:diagnostics' || true"),
+                                'REPORT_RESUME_INTERRUPTED_DIAGNOSTICS_STILL_RUNNING')
                     observed = adb(serial, 'shell', 'sha256sum', folder+'/snapshot.db').split()[0]
                     require(observed == state['snapshotSha'], 'REPORT_RESUME_STOPPED_SNAPSHOT_DIGEST')
-                    return {'jobId': job_id, 'requestId': state['requestId'],
-                            'stageAtStop': persisted['stage'], 'attemptAtStop': persisted['attempt'],
-                            'snapshotSha256': observed, 'snapshotBytes': state['snapshotBytes'],
-                            'closure': closure}
+                    proof = {'jobId': job_id, 'requestId': state['requestId'],
+                             'stageAtStop': persisted['stage'], 'attemptAtStop': persisted['attempt'],
+                             'snapshotSha256': observed, 'snapshotBytes': state['snapshotBytes'],
+                             'closure': closure}
+                    if during_zip:
+                        proof.update(interruptedZipBytes=int(length), partialPublicationAbsent=True)
+                    return proof
         time.sleep(0.2)
     raise ValueError('REPORT_RESUME_NO_DURABLE_SNAPSHOT_BEFORE_INTERRUPT')
 
 
-def run(destination, build):
+def run(destination, build, *, during_zip=False):
     import report_ui_driver as ui
 
     serial = ui.DEVICE
@@ -86,7 +101,8 @@ def run(destination, build):
     ui.commit = build['sourceCommit']
     ui.out = {'reportReadbacks': [], 'activeProfile': 'FULL_RAW'}
     ui.report_entry('另存完整原始备份（体积大）')
-    interrupted = interrupt_after_freeze(serial, source_root, prior.get('jobId') if prior else None)
+    interrupted = interrupt_after_freeze(serial, source_root, prior.get('jobId') if prior else None,
+                                         during_zip=during_zip)
     write_json(destination/'signed-report-resume-before.json', interrupted)
     ui.report_entry('取回上次报告或继续生成')
     reopened = ui.save_report(ui.wait_for_report('candidate-resume'), 'candidate-resume')
@@ -98,6 +114,11 @@ def run(destination, build):
             and final['requestId'] == interrupted['requestId']
             and final['attempt'] > interrupted['attemptAtStop']
             and final['stage'] == 'READY_TO_SHARE', 'REPORT_RESUME_SAME_JOB_SAME_SNAPSHOT_REQUIRED')
+    if during_zip:
+        sys.path.insert(0, str(ROOT/'tools/r344'))
+        from report_interactions import delivery_index, provider_readback, verify_published_zip
+        verify_published_zip(delivery_index(ui, reopened['jobId']), reopened)
+        reopened.update(provider_readback(ui, reopened))
     original = ui.OUT/reopened['file']
     with zipfile.ZipFile(original) as report:
         with report.open('installed-app.apk') as apk:
@@ -108,7 +129,8 @@ def run(destination, build):
     subprocess.run(['openssl','cms','-encrypt','-binary','-aes-256-gcm','-outform','DER',
                     '-in',str(original),'-out',str(encrypted),str(certificate)],check=True)
     write_json(destination/'signed-report-resume-readback.json',{
-        'scope':'DISPOSABLE_ANDROID_API34_FORCE_STOP_UI_RESUME_AND_SAF_READBACK',
+        'scope':'DISPOSABLE_ANDROID_API34_PARTIAL_ZIP_UI_RESUME_AND_SAF_READBACK' if during_zip
+                else 'DISPOSABLE_ANDROID_API34_FORCE_STOP_UI_RESUME_AND_SAF_READBACK',
         'status':'PASS','sourceCommit':build['sourceCommit'],'apkSha256':build['apkSha256'],
         'run':build['ciRun'],'before':interrupted,'attemptAfter':final['attempt'],'reopened':reopened,
         'encryptedOriginal':encrypted.name,'encryptedSha256':sha(encrypted),
@@ -120,5 +142,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--originals', type=Path, required=True)
     parser.add_argument('--build-receipt', type=Path, required=True)
+    parser.add_argument('--during-zip', action='store_true')
     arguments = parser.parse_args()
-    run(arguments.originals, read(arguments.build_receipt))
+    run(arguments.originals, read(arguments.build_receipt), during_zip=arguments.during_zip)

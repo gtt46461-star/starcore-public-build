@@ -67,10 +67,11 @@ def tap(tree,text):
     return True
 
 
-def report_entry(action=CREATE):
+def report_entry(action=CREATE, launch=True):
     valid_actions={CREATE,'取消未完成的完整报告','取回已生成的 ZIP','另存完整原始备份（体积大）','取回上次报告或继续生成'}
     assert action in valid_actions
-    adb('shell','am','start','-W','--activity-clear-top','-n',ACTIVITY,timeout=100)
+    if launch:
+        adb('shell','am','start','-W','--activity-clear-top','-n',ACTIVITY,timeout=100)
     for attempt in range(45):
         try:
             xml,tree=ui()
@@ -237,26 +238,54 @@ def save_report(tree,tag,picker_open=False):
             result=OUT/(tag+'.zip')
             adb('pull',candidates[0],str(result),timeout=90)
             try:
-                with zipfile.ZipFile(result) as z:
-                    bad=z.testzip()
-                    if bad is None:
-                        summary=json.loads(z.read('R30_REPORT.json'))
-                        matrices=json.loads(z.read('STRATEGY_MATRICES.json'))
-                        semantics=json.loads(z.read('R31_SEMANTIC_RECEIPT.json'))
-                        assert z.testzip() is None, 'ARCHIVE_CRC_ERROR'
-                        assert len(semantics['checks'])==96, 'CHECK_CATALOG_COUNT'
-                        assert len(matrices.get('r930TypedSnapshotsR34',[]))==19, 'R930_KIND_COUNT'
-                        assert summary['chapters'][11]['fieldFollowupR34']['sourceCommit']==commit
-                        assert semantics['sourceCommit']==commit and semantics['chapters']==12 and semantics['metrics']==44
-                        assert hashlib.sha256(z.read('R30_REPORT.json')).hexdigest()==semantics['reportSha256']
-                        assert all(r.get('jobId')!=semantics['jobId'] for r in out['reportReadbacks']), 'REPEATED_REPORT_JOB'
-                        with result.open('rb') as f: sha=hashlib.file_digest(f,'sha256').hexdigest()
-                        details=raw_readback(z,semantics)
-                        if out.get('activeProfile')=='FULL_RAW':assert details['rawEvidenceIncluded'], 'FULL_RAW_REQUEST_HAS_NO_SNAPSHOT'
-                        return dict(status='VERIFIED_ANDROID_SAF_ZIP',**details,file=result.name,bytes=result.stat().st_size,
-                                    sha256=sha,matrixKinds=19,members=len(z.namelist()),jobId=semantics['jobId'],
-                                    snapshotSha256=semantics['snapshotSha256'],chapters=12,metrics=44,checks=len(semantics['checks']))
-            except (zipfile.BadZipFile,KeyError,json.JSONDecodeError):
+                return verify_report(result, 'VERIFIED_ANDROID_SAF_ZIP')
+            except (zipfile.BadZipFile, KeyError, json.JSONDecodeError):
                 pass
         time.sleep(5)
     raise RuntimeError('SAF_REPORT_READBACK_NOT_COMPLETED')
+
+
+def verify_report(result, status):
+    with zipfile.ZipFile(result) as archive:
+        summary = json.loads(archive.read('R30_REPORT.json'))
+        matrices = json.loads(archive.read('STRATEGY_MATRICES.json'))
+        semantics = json.loads(archive.read('R31_SEMANTIC_RECEIPT.json'))
+        assert len(semantics['checks']) == 96, 'CHECK_CATALOG_COUNT'
+        assert len(matrices.get('r930TypedSnapshotsR34', [])) == 19, 'R930_KIND_COUNT'
+        assert summary['chapters'][11]['fieldFollowupR34']['sourceCommit'] == commit
+        assert semantics['sourceCommit'] == commit and semantics['chapters'] == 12 and semantics['metrics'] == 44
+        assert digest(archive.read('R30_REPORT.json')) == semantics['reportSha256']
+        archive_manifest = verify_archive_manifest(archive, semantics['jobId'])
+        assert all(r.get('jobId') != semantics['jobId'] for r in out['reportReadbacks']), 'REPEATED_REPORT_JOB'
+        with result.open('rb') as stream:
+            checksum = hashlib.file_digest(stream,'sha256').hexdigest()
+        details = raw_readback(archive,semantics)
+        if out.get('activeProfile') == 'FULL_RAW':
+            assert details['rawEvidenceIncluded'], 'FULL_RAW_REQUEST_HAS_NO_SNAPSHOT'
+        return dict(status=status, **details, file=result.name, bytes=result.stat().st_size,
+                    sha256=checksum, archiveManifestSha256=archive_manifest, matrixKinds=19, members=len(archive.namelist()), jobId=semantics['jobId'],
+                    snapshotSha256=semantics['snapshotSha256'], chapters=12,
+                    metrics=44, checks=len(semantics['checks']))
+
+
+def verify_archive_manifest(archive, job_id):
+    raw = archive.read('ARCHIVE_MANIFEST.jsonl')
+    lines = raw.splitlines(keepends=True)
+    header = json.loads(lines[0])
+    footer = json.loads(lines[-1])
+    assert header['kind'] == 'header' and header['report_id'] == job_id, 'ARCHIVE_JOB_IDENTITY'
+    assert footer['kind'] == 'footer' and footer['evidence_complete'], 'ARCHIVE_INCOMPLETE'
+    assert digest(b''.join(lines[:-1])) == footer['manifest_body_sha256'], 'ARCHIVE_MANIFEST_BODY_HASH'
+    names = {'ARCHIVE_MANIFEST.jsonl'}
+    for line in lines[1:-1]:
+        member = json.loads(line)
+        if member['kind'] != 'member':
+            continue
+        name = member['name']
+        assert name not in names and archive.getinfo(name).file_size == member['raw_bytes'], 'ARCHIVE_MEMBER_LENGTH'
+        # Reading the full stream checks its ZIP CRC as well as the manifest SHA.
+        with archive.open(name) as stream:
+            assert hashlib.file_digest(stream,'sha256').hexdigest() == member['raw_sha256'], 'ARCHIVE_MEMBER_HASH'
+        names.add(name)
+    assert len(names)-1 == footer['members'] and sorted(names) == sorted(archive.namelist()), 'ARCHIVE_MEMBER_SET'
+    return digest(raw)

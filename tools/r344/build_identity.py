@@ -152,10 +152,29 @@ def signed_originals(current, batch, get_bytes, apk_sha, run):
     share = json.loads(get_bytes("field211-share.json"))
     require(cancel.get("terminal") == "CANCELLED" and cancel.get("published") is False and
             cancel["jobId"] not in {r["jobId"] for r in records}, "FIELD211_CANCEL_TERMINAL")
-    require(share["uid"]!=int(cover["after"]["uid"]) and share["sha256"] == records[1]["sha256"] and share["bytes"] == records[1]["bytes"]
-            and records[1]["jobId"] in share["uri"], "FIELD211_SHARED_URI")
+    shared_archive, shared_index = share["archive"], share["index"]
+    shared_job = shared_archive["jobId"]
+    require(shared_job not in {cancel["jobId"], *(r["jobId"] for r in records)}
+            and share["uid"] != int(cover["after"]["uid"]) and share["bytes"] > 0
+            and share["action"] == "android.intent.action.SEND"
+            and share["apkSha256"] == apk_sha and share["sourceCommit"] == current["sourceCommit"]
+            and share["uri"] == f"content://com.starcore.research.r13.diagnostic.reports/r981/{shared_job}/STARCORE_FULL_REPORT.zip"
+            and shared_archive["status"] == "VERIFIED_ANDROID_SHARED_ZIP" and not shared_archive["rawEvidenceIncluded"]
+            and (shared_archive["checks"],shared_archive["metrics"],shared_archive["chapters"]) == (96,44,12)
+            and len(shared_archive["snapshotSha256"]) == 64
+            and shared_index["jobId"] == shared_job and shared_index["format"] == "SCREPORT_SINGLE_ZIP_R992"
+            and len(shared_index["files"]) == 1
+            and shared_index["manifestSha256"] == shared_archive["archiveManifestSha256"]
+            and shared_index["files"][0]["name"] == "STARCORE_FULL_REPORT.zip",
+            "FIELD211_SHARED_URI")
+    require((share["sha256"],share["bytes"]) == (shared_archive["sha256"],shared_archive["bytes"])
+            == (shared_index["files"][0]["sha256"],shared_index["files"][0]["bytes"]),
+            "FIELD211_SHARED_URI_BYTE_IDENTITY")
+    require(share["encryptedOriginal"] == "signed-report-candidate-share.zip.cms"
+            and hashlib.sha256(get_bytes(share["encryptedOriginal"])).hexdigest() == share["encryptedSha256"],
+            "FIELD211_SHARED_ORIGINAL_CHANGED")
     for case, refs in receipt["cases"].items():
-        expected = ({"field211-original-installation.json","cover-install.json","signed-report-readbacks.json","field211-upgrade-rows.json"}
+        expected = ({"field211-original-installation.json","cover-install.json","signed-report-readbacks.json","field211-upgrade-rows.json","field211-cancel.json","field211-share.json"}
                     if case == "R344-001" else {"field211-original-installation.json","baseline-check.json"})
         require(set(refs) == expected and all(hashlib.sha256(get_bytes(name)).hexdigest() == value
                                               for name,value in refs.items()), "FIELD211_CASE_ORIGINAL_CHANGED")
@@ -172,7 +191,7 @@ def record_cases(current, originals, apk_sha, run):
     require(owner.seal(catalog)==current["caseCatalogSha256"], "FIELD211_EXECUTION_CATALOG")
     with (originals/"field211-case-catalog.json").open("x") as stream:
         json.dump(catalog,stream,ensure_ascii=False,indent=2)
-    refs = {"R344-001":["field211-original-installation.json","cover-install.json","signed-report-readbacks.json","field211-upgrade-rows.json"],
+    refs = {"R344-001":["field211-original-installation.json","cover-install.json","signed-report-readbacks.json","field211-upgrade-rows.json","field211-cancel.json","field211-share.json"],
             "R344-002":["field211-original-installation.json","baseline-check.json"]}
     data = {"planCommit":PLAN, "repairBatch":current["repairBatch"], "sourceTree":current["sourceTree"],
             "apkSha256":apk_sha, "buildRun":run,

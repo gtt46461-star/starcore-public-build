@@ -375,12 +375,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "5464b366eeef96559189715ed310d6477b7dfd0aa11708c2250299516ca2c4b6",
+      "after_sha256": "a62d846cffd9cd3b2b17e6805105b7f1a58c84164cacbb28127d54491db13b0b",
       "before_role": "PRESENTATION",
       "before_sha256": "4f83011a94c578a78479ba9362c64813a3d746f8e30a6b68e16b762ec98075e5",
       "path": "app/src/main/java/com/ethk3/novaonepro/CompleteReportFileR927.java",
-      "rationale": "Display archive, executed checks, business health and requested raw coverage independently on the original delivery screen.",
-      "reviewer": "STARCORE R34.4 B01 report owner review"
+      "rationale": "Preserve the B01 report completion and coverage labels while inheriting the source of the original-signed single ZIP Android chooser and its separate multipart action.",
+      "reviewer": "R344-B01-merge-review"
     },
     {
       "after_role": "NUMERIC",
@@ -10367,7 +10367,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "6f6e01d0de969fe8af51440b7f65579c67a14a738f6e13be3dc5876862e5a5cc",
+  "reviewed_input_provenance_sha256": "36c80095298b9f92e141b1ee36a1f47951b8ef4b8e7c79bce309a2f0709354f8",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

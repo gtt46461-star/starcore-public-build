@@ -39,6 +39,9 @@ def catalog(plan, repo):
     android = "tools/r342/ci_candidate_tests.py"
     runner_files = [host, android, "tools/r342/report_ui_driver.py", "tools/r344/report_interactions.py",
                     "tools/r344/upgrade_readback.py","tools/r344/share-reader/build.sh", "tools/r344/case_catalog.py", "tools/r344/build_identity.py"]
+    budget = "tools/r344/run_report_check_budget_probe.py"
+    interrupted = "tools/r343/run_report_resume_probe.py"
+    runner_files += [budget, interrupted]
     runner_files += [p.relative_to(repo).as_posix() for p in sorted((repo/"tools/r344/share-reader").rglob('*'))
                      if p.is_file() and p.suffix in (".java",".xml")]
     checks = []
@@ -62,7 +65,16 @@ def catalog(plan, repo):
                 android:{"layer":"DISPOSABLE_API34_SIGNED_RELEASE","timeoutSeconds":6000,
                          "argv":["python3","-B",android],"outputs":["cover-install.json","signed-report-readbacks.json",
                                                                    "field211-cancel.json","field211-share.json"],
-                         "owners":["ReportExportServiceCP4.drain","CompleteReportFileR927.openExportMenu"]}},
+                         "owners":["ReportExportServiceCP4.drain","CompleteReportFileR927.openExportMenu"]},
+                budget:{"layer":"DISPOSABLE_API34_SIGNED_RELEASE_B01_SAME_SNAPSHOT",
+                        "argv":["python3","-B",budget,"--apk","{sameSignedApk}",
+                                "--build-receipt","{buildReceipt}","--output","{freshRunOutput}"],
+                        "outputs":["budget-before.json","budget-readback.json","signed-report-resumed.zip.cms"]},
+                interrupted:{"layer":"DISPOSABLE_API34_SIGNED_RELEASE_B01_PARTIAL_ZIP",
+                             "argv":["python3","-B",interrupted,"--during-zip","--build-receipt","{buildReceipt}",
+                                     "--originals","{sameRunOutput}"],
+                             "outputs":["signed-report-resume-before.json","signed-report-resume-readback.json",
+                                        "signed-report-resume-raw.zip.cms"]}},
             "runnerSourceSha256":{p:digest((repo/p).read_bytes()) for p in runner_files},
             "originalInventories":contract_inventory(plan)}
 

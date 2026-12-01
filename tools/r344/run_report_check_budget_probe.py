@@ -14,6 +14,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools/r342'))
 from ci_candidate_tests import PACKAGE, adb, installed, read, require, sha, write_json
+from report_interactions import provider_readback, verify_published_zip
 
 ORIGINAL_CERTIFICATE = 'd8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7'
 REPORT_ROOT = f'/data/user/0/{PACKAGE}/files/r981_reports'
@@ -122,9 +123,11 @@ def run(args):
         require(zipped.testzip() is None, 'R344_BUDGET_ZIP_CRC')
         require(json.loads(zipped.read('source-manifest.json'))['apkSha256'] == build['apkSha256'],
                 'R344_BUDGET_ZIP_APK_BINDING')
+    saved.update(provider_readback(ui, saved))
     index = document(ui, folder+'/delivery/index.json')
     require(index['jobId'] == saved['jobId'] and index['manifestSha256'] == hashlib.sha256(original).hexdigest()
             and index['evidenceComplete'], 'R344_BUDGET_ZIP_INDEX')
+    verify_published_zip(index, saved)
     encrypted = args.output/'signed-report-resumed.zip.cms'
     subprocess.run(['openssl','cms','-encrypt','-binary','-aes-256-gcm','-outform','DER',
                     '-in',str(archive),'-out',str(encrypted),

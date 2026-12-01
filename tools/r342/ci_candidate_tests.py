@@ -35,7 +35,8 @@ def installed(serial, destination):
     return {'versionCode': int(package[1]), 'uid': int(uid[1]), 'apkSha256': digest}
 
 
-def cover_install(serial, baseline, apk, release, originals, signed_reports=None, baseline_identity=None):
+def cover_install(serial, baseline, apk, release, originals, signed_reports=None, baseline_identity=None,
+                  extra_report_cases=None):
     baseline_code = baseline_identity['versionCode'] if baseline_identity else BASELINE_CODE
     baseline_sha = baseline_identity['sha256'] if baseline_identity else BASELINE_APK
     baseline_source = baseline_identity['sourceCommit'] if baseline_identity else 'eb8f82a8bda8db22f1f122095217132f07053bcb'
@@ -65,9 +66,7 @@ def cover_install(serial, baseline, apk, release, originals, signed_reports=None
         cover['baselineSourceCommit'] = baseline_source
     write_json(originals / 'cover-install.json', cover)
     if signed_reports:
-        for name, profile in [('candidate-1','COMPACT_DIAGNOSTIC'),('candidate-2','FULL_RAW'),
-                              ('candidate-3','COMPACT_DIAGNOSTIC')]:
-            signed_reports(name, profile, os.environ['SOURCE'])
+        signed_reports('candidate-1', 'COMPACT_DIAGNOSTIC', os.environ['SOURCE'])
     if original_db is not None:
         try:
             after_db=upgrade_readback.capture(adb,serial,scratch/"after",PACKAGE,release["databaseName"])
@@ -77,6 +76,14 @@ def cover_install(serial, baseline, apk, release, originals, signed_reports=None
             write_json(originals/"field211-upgrade-rows.json",preservation)
         finally:
             shutil.rmtree(scratch)
+        if signed_reports:
+            signed_reports('candidate-share', 'COMPACT_DIAGNOSTIC', os.environ['SOURCE'])
+            signed_reports('candidate-cancel', 'COMPACT_DIAGNOSTIC', os.environ['SOURCE'])
+    if signed_reports:
+        signed_reports('candidate-2', 'FULL_RAW', os.environ['SOURCE'])
+        signed_reports('candidate-3', 'COMPACT_DIAGNOSTIC', os.environ['SOURCE'])
+    if extra_report_cases:
+        extra_report_cases()
     require('Success' in adb(serial, 'uninstall', PACKAGE), 'DISPOSABLE_BASELINE_UNINSTALL_FAILED')
 
 
@@ -103,21 +110,33 @@ def signed_report_campaign(serial, originals, apk_sha, baseline_apk_sha=BASELINE
     records = []
     certificate = Path(__file__).with_name('report-originals-recipient.crt.txt')
 
-    def capture(name, profile, source):
+    def capture(name, profile, source, *, fresh_activity=True):
         active211 = (ROOT/'release/field211_plan_binding.json').is_file()
-        if active211 and name == 'candidate-1':
+        if active211:
             sys.path.insert(0,str(ROOT/'tools/r344'))
             import report_interactions
-            reader = subprocess.check_output(['bash', str(ROOT/'tools/r344/share-reader/build.sh')],text=True).splitlines()[-1]
-            require('Success' in adb(serial, 'install', reader), 'FIELD211_SHARE_TEST_RECEIVER_INSTALL')
-            write_json(originals/'field211-cancel.json', report_interactions.cancel_fresh(driver))
+        if active211 and name != 'baseline' and fresh_activity:
+            # Previous test has reached its terminal job and read back the destination.
+            # Each new request enters through a fresh Activity on this disposable emulator.
+            adb(serial, 'shell', 'am', 'force-stop', PACKAGE)
         print('Signed report campaign',name,profile,flush=True)
         adb(serial, 'shell', 'pm', 'grant', PACKAGE, 'android.permission.POST_NOTIFICATIONS')
         driver.commit = source
         driver.out = {'reportReadbacks': records, 'activeProfile': profile}
         try:
-            driver.report_entry('另存完整原始备份（体积大）' if profile == 'FULL_RAW' else driver.CREATE)
-            record = driver.save_report(driver.wait_for_report(name),name)
+            if active211 and name == 'candidate-share':
+                reader = subprocess.check_output(['bash', str(ROOT/'tools/r344/share-reader/build.sh')],text=True).splitlines()[-1]
+                require('Success' in adb(serial, 'install', reader), 'FIELD211_SHARE_TEST_RECEIVER_INSTALL')
+            if active211 and name == 'candidate-cancel':
+                write_json(originals/'field211-cancel.json', report_interactions.cancel_fresh(driver))
+                return
+            started = time.monotonic()
+            driver.report_entry('另存完整原始备份（体积大）' if profile == 'FULL_RAW' else driver.CREATE,
+                                launch=fresh_activity)
+            ready = driver.wait_for_report(name)
+            ready_ms = int((time.monotonic() - started) * 1000)
+            shared = report_interactions.receive(driver, ready) if name == 'candidate-share' else None
+            record = shared['archive'] if shared else driver.save_report(ready, name)
             require(record['rawEvidenceIncluded'] == (profile == 'FULL_RAW'), 'UNEXPECTED_REPORT_EVIDENCE_PROFILE')
             zip_file = driver.OUT / record['file']
             expected_apk = baseline_apk_sha if name == 'baseline' else apk_sha
@@ -129,33 +148,21 @@ def signed_report_campaign(serial, originals, apk_sha, baseline_apk_sha=BASELINE
                     with archive.open('installed-app.apk') as body:
                         require(hashlib.file_digest(body,'sha256').hexdigest() == expected_apk,
                                 'REPORT_ARCHIVED_APK_DIGEST_MISMATCH')
-            if (ROOT/'release/field211_plan_binding.json').exists():
-                saf_dir = '/data/user/0/' + PACKAGE + '/files/r981_reports/saf'
-                deadline = time.monotonic() + 60
-                while True:
-                    journals = adb(serial, 'shell', 'ls', '-t', saf_dir).splitlines()
-                    for leaf in journals:
-                        if not re.fullmatch(r'[0-9a-f]{64}\.json',leaf):
-                            continue
-                        state = json.loads(adb(serial, 'shell', 'cat', saf_dir + '/' + leaf))
-                        if state.get('jobId') == record['jobId'] and state.get('state') == 'VERIFIED_READBACK':
-                            require(state['actualSha256'] == record['sha256'] and state['actualBytes'] == record['bytes']
-                                    and state['destination'].startswith('content://')
-                                    and state.get('localReceiptDurable') is True, 'FIELD211_PROVIDER_ORIGINAL')
-                            record['providerReadbackSha256'] = state['actualSha256']
-                            record['providerUri'] = state['destination']
-                            break
-                    if 'providerReadbackSha256' in record:
-                        break
-                    require(time.monotonic() < deadline, 'FIELD211_PROVIDER_READBACK_MISSING')
-                    time.sleep(1)
-            if active211 and name == 'candidate-1':
-                import report_interactions
-                shared = report_interactions.receive(driver)
-                require(shared['sha256'] == record['sha256'] and shared['bytes'] == record['bytes']
-                        and record['jobId'] in shared['uri'], 'FIELD211_SHARED_URI_CHANGED')
-                write_json(originals/'field211-share.json',shared)
+            if shared:
+                encrypted = originals/'signed-report-candidate-share.zip.cms'
+                subprocess.run(['openssl','cms','-encrypt','-binary','-aes-256-gcm','-outform','DER',
+                                '-in',str(zip_file),'-out',str(encrypted),str(certificate)],check=True)
+                write_json(originals/'field211-share.json',dict(shared,sourceCommit=source,apkSha256=expected_apk,
+                           encryptedOriginal=encrypted.name,encryptedSha256=sha(encrypted)))
+                return
+            if active211:
+                index = report_interactions.delivery_index(driver, record['jobId'])
+                report_interactions.verify_published_zip(index, record)
+                record['deliveryIndex'] = index
+                record.update(report_interactions.provider_readback(driver, record))
             record['installedApkSha256'] = expected_apk
+            record['uiReadyMs'] = ready_ms
+            record['uiAndSafReadbackMs'] = int((time.monotonic() - started) * 1000)
             encrypted = originals / f'signed-report-{name}.zip.cms'
             subprocess.run(['openssl','cms','-encrypt','-binary','-aes-256-gcm','-outform','DER',
                             '-in',str(zip_file),'-out',str(encrypted),str(certificate)],check=True)
@@ -173,8 +180,51 @@ def signed_report_campaign(serial, originals, apk_sha, baseline_apk_sha=BASELINE
                 subprocess.run(['openssl','cms','-encrypt','-binary','-aes-256-gcm','-outform','DER',
                                 '-in',str(progress),'-out',str(originals/(name+'-ui-failure.cms')),
                                 str(certificate)],check=True)
+            tree = driver.OUT / ('entry-' + str(len(records)+1) + '-last.xml')
+            chooser = driver.OUT / 'cross-uid-share-chooser.xml'
+            for label, sample in [('entry',tree),('chooser',chooser)]:
+                if sample.is_file():
+                    subprocess.run(['openssl','cms','-encrypt','-binary','-aes-256-gcm','-outform','DER',
+                                    '-in',str(sample),'-out',str(originals/(name+'-'+label+'-failure.cms')),
+                                    str(certificate)],check=True)
             raise
     return capture
+
+
+def run_b01_export_cases(campaign, apk, build, originals):
+    import report_ui_driver as driver
+    import report_interactions
+
+    uid_before = installed(driver.DEVICE, originals / 'field211-b01-report-start-installation.txt')
+    source = build['sourceCommit']
+    for name in ('candidate-4', 'candidate-5', 'candidate-6'):
+        campaign(name, 'COMPACT_DIAGNOSTIC', source, fresh_activity=False)
+    output = read(originals / 'signed-report-readbacks.json')
+    compact = [item for item in output['reports']
+               if item['installedApkSha256'] == build['apkSha256'] and item['profile'] == 'COMPACT_DIAGNOSTIC']
+    require(len(compact) == 5 and len({item['jobId'] for item in compact}) == 5, 'FIELD211_B01_FIVE_DIAGNOSTIC_REPORTS')
+    retained = []
+    for choice in compact:
+        index = report_interactions.delivery_index(driver, choice['jobId'])
+        report_interactions.verify_published_zip(index, choice)
+        require(choice['providerReadbackSha256'] == choice['sha256'] and choice['sourceCommit'] == source,
+                'FIELD211_B01_HISTORICAL_READY_READBACK')
+        retained.append({'jobId': choice['jobId'], 'sha256': choice['sha256'],
+                         'providerReadbackSha256': choice['providerReadbackSha256']})
+    uid_after = installed(driver.DEVICE, originals / 'field211-b01-report-end-installation.txt')
+    require(uid_before == uid_after and uid_after['apkSha256'] == build['apkSha256'],
+            'FIELD211_B01_REPEAT_INSTALLATION_CHANGED')
+    write_json(originals / 'field211-b01-five-exports.json',
+               {'sourceCommit': source, 'apkSha256': build['apkSha256'], 'install': uid_after, 'retained': retained})
+    budget = originals / 'field211-b01-budget'
+    subprocess.run([sys.executable, '-B', str(ROOT / 'tools/r344/run_report_check_budget_probe.py'),
+                    '--apk', str(apk), '--build-receipt', str(Path(os.environ['RUNNER_TEMP']) / 'build/CI_BUILD_RECEIPT.json'),
+                    '--output', str(budget)], cwd=ROOT, check=True)
+    for item in budget.iterdir():
+        item.rename(originals / ('field211-b01-' + item.name))
+    subprocess.run([sys.executable, '-B', str(ROOT / 'tools/r343/run_report_resume_probe.py'),
+                    '--build-receipt', str(Path(os.environ['RUNNER_TEMP']) / 'build/CI_BUILD_RECEIPT.json'),
+                    '--originals', str(originals), '--during-zip'], cwd=ROOT, check=True)
 
 
 def run_inherited_b01(serial, plan, source, originals):
@@ -339,7 +389,10 @@ def main():
     baseline_name = baseline_identity['file'] if baseline_identity else 'baseline152.apk'
     baseline_sha = baseline_identity['sha256'] if baseline_identity else BASELINE_APK
     campaign = signed_report_campaign(serial,originals,sha(apk),baseline_sha) if current211 or stage == 'B12' else None
-    cover_install(serial, temp / baseline_name, apk, release, originals, campaign, baseline_identity)
+    extra_report_cases = None
+    if current211 and current211['repairBatch'] == 'B01':
+        extra_report_cases = lambda: run_b01_export_cases(campaign, apk, build, originals)
+    cover_install(serial, temp / baseline_name, apk, release, originals, campaign, baseline_identity, extra_report_cases)
 
     old_plan = Path(os.environ['STARCORE_R341_PLAN_ROOT'])
     host_cases = []
