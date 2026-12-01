@@ -7,6 +7,7 @@ import android.os.SystemClock;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import com.ethk3.novaonepro.DbStore;
 import com.ethk3.novaonepro.Field173NativeEvidence;
+import com.ethk3.novaonepro.ResearchEvaluationRunR967;
 import com.ethk3.novaonepro.ResearchTaskQueueR967;
 import com.ethk3.novaonepro.ResearchWorkBudgetR927;
 import com.ethk3.novaonepro.RuntimeObservationScopeR341;
@@ -37,10 +38,12 @@ public final class R344EvolutionNativeTest {
                 }
                 String cutoff = store.getLatestDrawIssue();
                 String boundary = TargetIssueResolver.next(cutoff).targetIssue;
+                String frozen = awaitFirstFreeze(store, parentId);
+                String lifetime = V51ChecksumEngine.sha256("R344 isolated parent lifetime|" + frozen);
                 String evidence = V51ChecksumEngine.sha256("R344 independent graph mutation fixture");
                 String finding = V51ChecksumEngine.sha256(parentId + "|" + evidence);
                 Map<String, Object> input = new TreeMap<>();
-                input.put("parent_lifetime", parentId);
+                input.put("parent_lifetime", lifetime);
                 input.put("parent_id", parentId);
                 input.put("parent_hash", parent.structuralHash);
                 input.put("secondary_id", "");
@@ -56,9 +59,16 @@ public final class R344EvolutionNativeTest {
                 String identity = V51ChecksumEngine.sha256("CP12_ACTION_BOUNDARY|" + action + "|" + cutoff + "|"
                         + boundary + "|" + evidence);
                 store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R344_MUTATION_FIXTURE", w -> {
+                    // This fixture begins at the output of formal feedback, after the real parent
+                    // freeze. Its isolated lifetime identity grants no formal or REAL eligibility.
+                    String context = StrictCanonicalJson.writeContext(Collections.singletonMap("fixture", frozen));
+                    String contextHash = V51ChecksumEngine.sha256(context);
+                    w.execSQL("INSERT INTO research_cp4_frozen_lifetime VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+                            new Object[]{lifetime, "algorithm:" + frozen, "R344_ENGINEERING", contextHash, context,
+                                    contextHash, context, lifetime, context, boundary, boundary, System.currentTimeMillis()});
                     w.execSQL("INSERT INTO research_finding_v2 VALUES(?,'PK10',?,?,?,'R344_FIXTURE','P2',?,'{}',"
                             + "'Engineering structure probe','Independent fixture','PLANNED',1,1)",
-                            new Object[]{finding, parentId, cutoff, cutoff, evidence});
+                            new Object[]{finding, lifetime, cutoff, cutoff, evidence});
                     w.execSQL("INSERT INTO research_action_v2(action_id,finding_id,action_type,operator,"
                             + "proposal_json,evidence_hash,seed,parent_hashes_json,protocol_hash,planned_endpoint,alpha_identity,state)"
                             + " VALUES(?,?,'MUTATE','SUBTREE_MUTATION',?,?,?,?,?,360,'','PROPOSED')",
@@ -75,12 +85,13 @@ public final class R344EvolutionNativeTest {
                 });
                 String astHash, canonical;
                 driveUntil(store, "SELECT count(*) FROM research_action_proposal_cp12 WHERE action_id=?", action);
-                try (Cursor proposal = db.rawQuery("SELECT ast_hash,ast_json FROM research_action_proposal_cp12"
+                try (Cursor proposal = db.rawQuery("SELECT ast_hash,ast_json,parent_lifetime_id FROM research_action_proposal_cp12"
                         + " WHERE action_id=?", new String[]{action})) {
                     assertTrue("The original action must durably stage a compiled graph: " + actionState(db, action),
                             proposal.moveToFirst());
                     astHash = proposal.getString(0);
                     canonical = proposal.getString(1);
+                    checks.equal(lifetime, proposal.getString(2), "The proposal keeps the original parent lifetime");
                 }
                 CandidateAstR952 child = CandidateAstR952.parse(canonical);
                 checks.equal(astHash, child.structuralHash, "The staged graph hash matches the compiled AST");
@@ -107,17 +118,13 @@ public final class R344EvolutionNativeTest {
                 }
                 long end = SystemClock.elapsedRealtime() + 120_000L;
                 while (SystemClock.elapsedRealtime() < end && !developmentReceipt(db, childId, checks)) {
-                    ResearchWorkBudgetR927.Scope scope = ResearchWorkBudgetR927.enter(850);
-                    try {
-                        ResearchTrainingHookRegistryR952.drainTrainingSlotCP11(store, System.nanoTime() + 850_000_000L);
-                    } finally {
-                        ResearchWorkBudgetR927.leave(scope);
-                    }
+                    runTrainingSlice(store);
                     SystemClock.sleep(200);
                 }
                 assertTrue("The compiled child must emit an actual numerical development receipt",
                         developmentReceipt(db, childId, null));
                 checks.record("parentAst", parent.structuralHash);
+                checks.record("parentFreeze", frozen);
                 checks.record("childAst", astHash);
                 checks.record("action", action);
                 checks.database("ENGINEERING_SYNTHETIC", boundary, store.getDrawByIssue(cutoff).openTime,
@@ -126,6 +133,29 @@ public final class R344EvolutionNativeTest {
                 store.close();
             }
         });
+    }
+
+    private static String awaitFirstFreeze(DbStore store, String learner) {
+        long end = SystemClock.elapsedRealtime() + 120_000L;
+        while (SystemClock.elapsedRealtime() < end) {
+            runTrainingSlice(store);
+            try (Cursor row = store.readable().rawQuery("SELECT f.candidate_id FROM "
+                    + ResearchEvaluationRunR967.EVAL + " f JOIN research_development_receipt_v2 d"
+                    + " ON d.artifact_hash=f.source_artifact WHERE f.learner_id=?", new String[]{learner})) {
+                if (row.moveToFirst()) return row.getString(0);
+            }
+            SystemClock.sleep(200L);
+        }
+        throw new AssertionError("The original development owner must freeze the parent before mutation");
+    }
+
+    private static void runTrainingSlice(DbStore store) {
+        ResearchWorkBudgetR927.Scope scope = ResearchWorkBudgetR927.enter(850);
+        try {
+            ResearchTrainingHookRegistryR952.drainTrainingSlotCP11(store, System.nanoTime() + 850_000_000L);
+        } finally {
+            ResearchWorkBudgetR927.leave(scope);
+        }
     }
 
     private static void driveUntil(DbStore store, String sql, String action) {
