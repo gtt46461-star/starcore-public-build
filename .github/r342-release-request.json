@@ -1,9 +1,7 @@
 {
   "batch": "B02",
-  "source": "8c6b83aa4bd35337ac0538d6f16c3dbb349aafde",
+  "source": "0db83efc1851dd36d5e085821478f0c73e9a3509",
   "repairBatch": "B01",
   "policyCommit": "8b003d850a5525b2f0c0b3d17e8e4c94af1f36f2",
-  "ledgerCommit": "f20ce9e5a393a3537010ead908c69ac52f711d46",
-  "navigationSource": "8c6b83aa4bd35337ac0538d6f16c3dbb349aafde",
-  "diagnostic": "legacy211-and-original-signed227-interruptions"
+  "ledgerCommit": "a180efdd235a544839b7396e0efebffddd5a9c10"
 }
