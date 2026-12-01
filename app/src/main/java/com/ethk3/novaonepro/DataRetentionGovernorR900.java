@@ -419,6 +419,10 @@ public final class DataRetentionGovernorR900 {
                 .put("firstRetained",firstRetainedR344(copy,name,rule,historyCutoff))
                 .put("physicalByteSource","STORAGE_CENSUS.txt / measuredBytesByOwnerTable")
                 .put("policy",rule==null?"KEEP_UNTIL_OWNER_PROOF":rule.policy)
+                .put("revisionContract",rule==null?"UNPROVEN_KEEP_ORIGINAL":"ROW_LOCAL_GENERATION_AND_CANONICAL_KEY")
+                .put("pinPredicate",rule==null?org.json.JSONObject.NULL:rule.eligibleSql)
+                .put("replacementProof",rule==null||!rule.archiveAndPrune()?"KEEP_UNTIL_OWNER_PROOF":
+                        "VERIFIED_SCROW_MEMBER_AND_LIVE_GENERATION")
                 .put("eligibilityHash",rule==null?org.json.JSONObject.NULL:RetentionTableRegistryCP12.hashForTable(name))
                 .put("issueColumn",rule==null?org.json.JSONObject.NULL:rule.issueColumn)
                 .put("meter","NOT_INSTALLED_IN_THIS_SNAPSHOT");

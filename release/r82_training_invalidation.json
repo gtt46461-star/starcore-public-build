@@ -411,7 +411,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "85c08cba5d1b76eea1d149bef042918f92310a78027399eb9b91ed0c636cb4d9",
+      "after_sha256": "d811405537dab386b6d574b737c54382f894aa3c313cbdf0eabe6ba24835cf49",
       "before_role": "NUMERIC",
       "before_sha256": "b535ee57f6c9db464a0eaa0c115eb69f50a90ffd291e3fe6fb01c01a1995d4a6",
       "path": "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java",
@@ -1662,7 +1662,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ec278d96802a61f4ece0a9c1dccff430e98f6b672183e2b674dffa5da2363779",
+      "after_sha256": "121d1b8934f191e6bf6ce7caad0f53b152a3c7ac113fbc39800b033332e32a93",
       "before_role": "NUMERIC",
       "before_sha256": "2295bd5dbb47ca20313393710a7fc9b42fdb41b9c2b307cc6ccba93c7482eea8",
       "path": "app/src/main/java/com/ethk3/novaonepro/RetentionRevisionSchemaCP12.java",
@@ -1680,7 +1680,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2d4175af60ebcdb61bb1dc4a653064d6a38df25fb1e65d43acdcbec673eb081e",
+      "after_sha256": "c0917c0cf2af25a1e65265bf5d6dbb2a24c5378a41578bcf86115bb45a0f6152",
       "before_role": "NUMERIC",
       "before_sha256": "c475c34bb944bc26af9e5b6ec2f433302fd5acadc7803a0884c93871519be215",
       "path": "app/src/main/java/com/ethk3/novaonepro/RetentionTableRegistryCP12.java",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "f120aeb28a105faf4171972afb0270c1dba7d2032e6356ff1a29d21abbb4a2d2",
+  "reviewed_input_provenance_sha256": "0f6d4688accc04f7362193d3a99d3df38d7e25531ed70c71f47661d27f31b274",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

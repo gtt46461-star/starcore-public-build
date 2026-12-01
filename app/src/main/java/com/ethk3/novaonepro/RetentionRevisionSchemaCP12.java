@@ -107,18 +107,26 @@ db.execSQL("CREATE TRIGGER IF NOT EXISTS cp12_archive_guard_research_formal_obse
         db.execSQL("CREATE TABLE IF NOT EXISTS "+GROWTH+"(source_table TEXT PRIMARY KEY,started_at INTEGER NOT NULL,"
                 +"inserted_rows INTEGER NOT NULL DEFAULT 0,deleted_rows INTEGER NOT NULL DEFAULT 0)");
         db.execSQL("INSERT OR IGNORE INTO "+GROWTH+"(source_table,started_at) VALUES(?,?)",new Object[]{table,System.currentTimeMillis()});
+        long budget=RetentionTableRegistryCP12.growthRowBudget(table);
+        // Wake the existing maintenance owner once per full observed growth interval.
+        // The row generation, pin and archive gates stay in the original prune transaction.
+        String wake=" UPDATE app_state SET state_value='0' WHERE state_key='r979_retention_due_at' AND state_value<>'0'"
+                +" AND EXISTS(SELECT 1 FROM "+GROWTH+" WHERE source_table='"+table+"' AND inserted_rows%"+budget+"=0"
+                +" AND inserted_rows-deleted_rows>="+budget+");";
+        db.execSQL("DROP TRIGGER IF EXISTS r344_meter_INSERT_"+table);
         // The measurement rows exist before either trigger can fire, including on cover upgrades.
         for(String action:new String[]{"INSERT","DELETE"}){
             String column=action.equals("INSERT")?"inserted_rows":"deleted_rows";
             db.execSQL("CREATE TRIGGER IF NOT EXISTS r344_meter_"+action+"_"+table+" AFTER "+action+" ON "+table
-                    +" BEGIN UPDATE "+GROWTH+" SET "+column+"="+column+"+1 WHERE source_table='"+table+"'; END");
+                    +" BEGIN UPDATE "+GROWTH+" SET "+column+"="+column+"+1 WHERE source_table='"+table+"';"
+                    +("INSERT".equals(action)?wake:"")+" END");
         }
     }
 
     static String nextGrowthMeter(SQLiteDatabase db){
         String names="'"+String.join("','",RetentionTableRegistryCP12.GROWTH_TABLES)+"'";
         try(android.database.Cursor c=db.rawQuery("SELECT t.name FROM sqlite_master t WHERE t.type='table' AND t.name IN ("+names+")"
-                +" AND (NOT EXISTS(SELECT 1 FROM sqlite_master i WHERE i.type='trigger' AND i.name='r344_meter_INSERT_'||t.name)"
+                +" AND (NOT EXISTS(SELECT 1 FROM sqlite_master i WHERE i.type='trigger' AND i.name='r344_meter_INSERT_'||t.name AND instr(i.sql,'r979_retention_due_at')>0)"
                 +" OR NOT EXISTS(SELECT 1 FROM sqlite_master d WHERE d.type='trigger' AND d.name='r344_meter_DELETE_'||t.name)) ORDER BY t.name LIMIT 1",null)){
             return c.moveToFirst()?c.getString(0):null;
         }

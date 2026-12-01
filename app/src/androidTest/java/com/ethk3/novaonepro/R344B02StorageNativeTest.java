@@ -75,6 +75,7 @@ public final class R344B02StorageNativeTest {
             try {
                 DrawDependencyInputCP12.schemaWithinMigration(db);
                 RetentionRevisionSchemaCP12.installGrowthMeter(db,"draws");
+                db.execSQL("INSERT INTO app_state VALUES('r979_retention_due_at','9000000000000',0)");
                 db.execSQL("INSERT INTO v57_research_input_pin_r967 VALUES('b02','draws',?)",new Object[]{first});
                 db.execSQL("INSERT INTO v57_research_task_r967 VALUES('b02','RUNNING')");
                 db.setTransactionSuccessful();
@@ -109,6 +110,7 @@ public final class R344B02StorageNativeTest {
             assertEquals(0,integer(db,"SELECT count(*) FROM draws WHERE issue=?",first));
             long inserts=integer(db,"SELECT inserted_rows FROM r344_retention_growth WHERE source_table='draws'");
             long deletes=integer(db,"SELECT deleted_rows FROM r344_retention_growth WHERE source_table='draws'");
+            assertEquals(0,integer(db,"SELECT CAST(state_value AS INTEGER) FROM app_state WHERE state_key='r979_retention_due_at'"));
             assertEquals(added,inserts);
             assertEquals(added-retained,deletes);
             emit("HOT_TAIL_READBACK",new JSONObject().put("added",added).put("retained",retained)

@@ -498,11 +498,32 @@ public final class RetentionTableRegistryCP12 {
  static Rule growthRule(String table){return BY_TABLE.get(table);}
  static String growthOwner(String table){
   switch(table){
+   case "app_state": case "draws": return "DbStore";
+   case "b03_transaction_audit": return "DatabaseCoordinator";
+   case "r974_prediction_rejection": return "ComputationReceiptR974";
+   case "research_atom_spec_v2": return "AtomAdmissionCP12";
+   case "research_consumer_choice_r932": return "UnifiedResearchChoiceR932";
+   case "research_evidence_archive_member_v2": return "DataRetentionGovernorR900";
+   case "research_row_revision_v2": return "RetentionRevisionSchemaCP12";
+   case "v51_number_event": return "V51Repository";
+   case "v57_analysis_request_r36": return "AnalysisRequestStoreR36";
+   case "v57_attempt_resource_r927": return "RuntimeResourceAuditR927";
+   case "v57_batch34_capture_transition_r930": case "v57_batch34_policy_outcome_r930":
+   case "v57_batch34_evidence_link_r930": return "Batch34RuntimeRepositoryR930";
+   case "v57_critical_error_r815": return "CriticalPathErrorLedgerR815";
+   case "v57_draw_canonical_r811": case "v57_draw_provenance_r811": return "DrawCanonicalizerR811";
+   case "v57_fetch_ledger_r925": return "FetchLedgerR925";
+   case "v57_issue_projection_r926": case "v57_runtime_event_outbox_r926": case "v57_runtime_event_r926": return "RuntimeEventLedgerR926";
+   case "v57_research_action_label_r811": return "ResearchActionOutcomeMaterializerR811";
+   case "v57_research_expert_outcome_r811": return "ResearchExpertOutcomeLedgerR811";
+   case "v57_research_task_r967": return "ResearchTaskQueueR967";
+   case "v57_runtime_health_r35": return "RuntimeHealthLedgerR36";
+   case "v57_settlement_task_r36": return "SettlementTaskStoreR36";
    case "r341_analysis_input": return "AnalysisInputEnvelopeR341";
    case "research_atom_context_r932": return "AtomCaptureR932";
    case "v57_research_artifact_r811": return "ResearchAdaptiveLearnerStoreR811";
    case "v57_research_expert_predraw_r811": return "ResearchExpertPredrawSnapshotR811";
-   case "r30_issue_timeline": return "IssueTimelineWriterR30";
+   case "r30_issue_timeline": return "IssueTimelineR30";
    case "r30_writer_hold": return "HoldLedgerFlushR30";
    case "r31_commit_receipt": return "DatabaseCoordinator";
    case "r335_fault_original": case "r31_runtime_fault": return "RuntimeFaultOriginalStoreR335";
