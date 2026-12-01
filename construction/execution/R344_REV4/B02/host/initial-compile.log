@@ -1,0 +1,49 @@
+Picked up JAVA_TOOL_OPTIONS:  -Dhttp.proxyHost=proxy -Dhttp.proxyPort=8080 -Dhttps.proxyHost=proxy -Dhttps.proxyPort=8080 -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStorePassword=changeit
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.6/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :app
+Unable to initialize metrics, ensure /home/agent/.android is writable, details: /home/agent/.android/analytics.settings (Read-only file system)
+
+> Task :app:generateR27BuildIdentity
+R27_BUILD_IDENTITY_WRITTEN a10c787ca9c00131a24b27bf2ec02e89fcdbc80a 2e2717ed3dbb59681196266afed926014605e3f0
+
+> Task :app:verifyR31Baseline
+> Task :app:generateR31BuildIdentity
+
+> Task :app:generateR334PlanIdentity FAILED
+Traceback (most recent call last):
+  File "/workspace/r344-app/tools/r344/build_identity.py", line 275, in <module>
+    doc = attach_execution(root,json.loads(result))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/r344-app/tools/r344/build_identity.py", line 100, in attach_execution
+    binding = execution_binding(repo, document["fieldRepair211"]["repairBatch"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/r344-app/tools/r344/build_identity.py", line 85, in execution_binding
+    require(guard.validate_ledger(current, policy, seal) == batch and
+  File "/workspace/r344-app/tools/r33/verify_plan_binding.py", line 21, in require
+    raise ValueError(reason)
+ValueError: FIELD_EXECUTION_BATCH_NOT_ACTIVE
+
+[Incubating] Problems report is available at: file:///workspace/r344-app/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:generateR334PlanIdentity'.
+> Process 'command 'python3'' finished with non-zero exit value 1
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14.6/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 30s
+4 actionable tasks: 4 executed

@@ -1,0 +1,308 @@
+[
+  {
+    "path": "B02/01_B02_REPORT_ReportExportServiceCP4.candidate.patch",
+    "source": "9d0132dd9e5ec5f2f957a554dd3814b075c5b453",
+    "parent": "f4be2ff4662f8d740f7bf89f23297a3a1e22f956",
+    "files": [
+      "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java"
+    ],
+    "before": {
+      "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java": "577e3050d112e18a83e6e692b51d49ae5a52bfc6"
+    },
+    "after": {
+      "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java": "a03f850b26ad7f829cc0c2919be22566402564a7"
+    },
+    "patchSha256": "6393db97b62ba63da0131bba39a6c97d9e29333c523df83b53f5367aeeadfa6b",
+    "checkedSourceDiffSha256": "59afa02f8911c3f5d2b271a5921e7044832a775e8d2425ea935a123db511186a",
+    "result": "APPLIED",
+    "diagnostic": ""
+  },
+  {
+    "path": "B02/B02_REPORT.tests.reference.patch",
+    "source": "9d0132dd9e5ec5f2f957a554dd3814b075c5b453",
+    "parent": "f4be2ff4662f8d740f7bf89f23297a3a1e22f956",
+    "files": [
+      "app/src/androidTest/java/com/ethk3/novaonepro/ReportSnapshotRecoveryR344Test.java"
+    ],
+    "before": {
+      "app/src/androidTest/java/com/ethk3/novaonepro/ReportSnapshotRecoveryR344Test.java": null
+    },
+    "after": {
+      "app/src/androidTest/java/com/ethk3/novaonepro/ReportSnapshotRecoveryR344Test.java": "32ebc42675f43047b4089485c6f59e41cef779cf"
+    },
+    "patchSha256": "32dbde159eb6fd184e0fd7863cf6b1961169acd5ebfc789ec228ebb42344f130",
+    "checkedSourceDiffSha256": "0ca707da208878808c3528bcdb145b4027a4df4c6fb61fd7bdf7d80e882a8c14",
+    "result": "APPLIED",
+    "diagnostic": ""
+  },
+  {
+    "path": "B02/02_B02_SEAL_ReportAttachmentClosureCP12.candidate.patch",
+    "source": "0521e11195ed3a6b4b9a2aaa58379b72b405dbb2",
+    "parent": "9d0132dd9e5ec5f2f957a554dd3814b075c5b453",
+    "files": [
+      "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java"
+    ],
+    "before": {
+      "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java": "228be18ae651a9fa6c9b91035011bab674915b3c"
+    },
+    "after": {
+      "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java": "aea6d8e4f75723ad4effd443e92ad53c935bc27e"
+    },
+    "patchSha256": "38461e01ae1fd415b7ac50598aaee665934bd2ac233d6a69db6eae6f70af6c78",
+    "checkedSourceDiffSha256": "3cd4ff2448f334653a5d11960c59cdc5939d66411eb3057e018606646263db75",
+    "result": "APPLIED",
+    "diagnostic": ""
+  },
+  {
+    "path": "B02/02_B02_SEAL_StartupStageJournalR341.candidate.patch",
+    "source": "0521e11195ed3a6b4b9a2aaa58379b72b405dbb2",
+    "parent": "9d0132dd9e5ec5f2f957a554dd3814b075c5b453",
+    "files": [
+      "app/src/main/java/com/ethk3/novaonepro/StartupStageJournalR341.java"
+    ],
+    "before": {
+      "app/src/main/java/com/ethk3/novaonepro/StartupStageJournalR341.java": "5fedc467734b0a3b4d9279019ca3d45b1e336fdd"
+    },
+    "after": {
+      "app/src/main/java/com/ethk3/novaonepro/StartupStageJournalR341.java": "264d1de119c658b56449492b25e5b06c3b505266"
+    },
+    "patchSha256": "6e7cf25dcb2d292e2fbaa33313271b51826f209e74df854e06850c860ca8e200",
+    "checkedSourceDiffSha256": "4f409473b12a1824b457c889ce8443e80190a9b26cf4879e7117f7fc3f0199e7",
+    "result": "APPLIED",
+    "diagnostic": ""
+  },
+  {
+    "path": "B02/B02_SEAL.tests.reference.patch",
+    "source": "0521e11195ed3a6b4b9a2aaa58379b72b405dbb2",
+    "parent": "9d0132dd9e5ec5f2f957a554dd3814b075c5b453",
+    "files": [
+      "app/src/androidTest/java/com/ethk3/novaonepro/R343RuntimeRepairInstrumentedTest.java"
+    ],
+    "before": {
+      "app/src/androidTest/java/com/ethk3/novaonepro/R343RuntimeRepairInstrumentedTest.java": "45c31fab2686954c8c33f9bf7f831853cb3ae2a5"
+    },
+    "after": {
+      "app/src/androidTest/java/com/ethk3/novaonepro/R343RuntimeRepairInstrumentedTest.java": "42b6e7bc3ad1857dd1b6a323ffc4b3b0617898ea"
+    },
+    "patchSha256": "f924f49b8239e57edc72716d3634d2e832fa51e8cc472d7648beb7f23cb79449",
+    "checkedSourceDiffSha256": "32dc6528bc51f53b29cfc15dd040311e061334263adfa98e2a6ef4f82403fd26",
+    "result": "APPLIED",
+    "diagnostic": ""
+  },
+  {
+    "path": "B02/03_B02_DRAIN_DatabaseCoordinator.candidate.patch",
+    "source": "e19ae125a8f277119a33565a142043c1e6bfe68b",
+    "parent": "0521e11195ed3a6b4b9a2aaa58379b72b405dbb2",
+    "files": [
+      "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java"
+    ],
+    "before": {
+      "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java": "e257d8083cfd1647bda46543fb72717b4804c315"
+    },
+    "after": {
+      "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java": "93794abc739498a24f3e86a5eea1c2685f2a8283"
+    },
+    "patchSha256": "867c1610a7cc20d019d924b8a8676efc38118d9ed2e996f6a1ee1c0ef9d41999",
+    "checkedSourceDiffSha256": "1e0f1fbae2b8fa50a05842c85e53c5badf4df35219678b10952863fdb97b5069",
+    "result": "APPLIED",
+    "diagnostic": ""
+  },
+  {
+    "path": "B02/03_B02_DRAIN_RuntimeFaultOriginalStoreR335.candidate.patch",
+    "source": "e19ae125a8f277119a33565a142043c1e6bfe68b",
+    "parent": "0521e11195ed3a6b4b9a2aaa58379b72b405dbb2",
+    "files": [
+      "app/src/main/java/com/ethk3/novaonepro/RuntimeFaultOriginalStoreR335.java"
+    ],
+    "before": {
+      "app/src/main/java/com/ethk3/novaonepro/RuntimeFaultOriginalStoreR335.java": "933b52b59df3dd12a0104d2138f7bf5a1197fb78"
+    },
+    "after": {
+      "app/src/main/java/com/ethk3/novaonepro/RuntimeFaultOriginalStoreR335.java": "2bb639ae71cbba3225cb578d5023242101b17772"
+    },
+    "patchSha256": "2ebc876e8a8daa13ee163ad4537ab86541a3a42ed9cb691cb961941d64287c0c",
+    "checkedSourceDiffSha256": "47bc6b343349cab7ff324f49ed4130132d992ad915224c476fd0cf27ec9ba0fe",
+    "result": "APPLIED",
+    "diagnostic": ""
+  },
+  {
+    "path": "B02/03_B02_DRAIN_WriterHoldFaultsR31.candidate.patch",
+    "source": "e19ae125a8f277119a33565a142043c1e6bfe68b",
+    "parent": "0521e11195ed3a6b4b9a2aaa58379b72b405dbb2",
+    "files": [
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldFaultsR31.java"
+    ],
+    "before": {
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldFaultsR31.java": "40bf2feccad9b27aec5ca3ff40669aedba231705"
+    },
+    "after": {
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldFaultsR31.java": "a6fd9e95a9f7524f8189c5b3d8d584082b6596fa"
+    },
+    "patchSha256": "0941fc7f051ff32111978ac0e5bd631d51fbc8405ee4249f057ccfe1dce884b1",
+    "checkedSourceDiffSha256": "3a16c044758f9989bfa57c45708bdb4783ece85e809341ee455c0a2e796fefbb",
+    "result": "APPLIED",
+    "diagnostic": ""
+  },
+  {
+    "path": "B02/B02_DRAIN.tests.reference.patch",
+    "source": "e19ae125a8f277119a33565a142043c1e6bfe68b",
+    "parent": "0521e11195ed3a6b4b9a2aaa58379b72b405dbb2",
+    "files": [
+      "app/src/androidTest/java/com/ethk3/novaonepro/R343WriterRuntimeInstrumentedTest.java"
+    ],
+    "before": {
+      "app/src/androidTest/java/com/ethk3/novaonepro/R343WriterRuntimeInstrumentedTest.java": "49268d49b88ffe20d033250c163313a950f23b6d"
+    },
+    "after": {
+      "app/src/androidTest/java/com/ethk3/novaonepro/R343WriterRuntimeInstrumentedTest.java": "94534a8bb9ad29c853a405abb9fc141fb97d9683"
+    },
+    "patchSha256": "c6ba62a0035826b423ed037176409d29805349c5b02a935ff7b24c9ddfd38689",
+    "checkedSourceDiffSha256": "2bb75d524ba0067028c23c6e020426a6eb4c2aa29db1dbd5ce3ca5c0875ec4a5",
+    "result": "APPLIED",
+    "diagnostic": ""
+  },
+  {
+    "path": "B02/04_B02_REUSE_ReportExportServiceCP4.candidate.patch",
+    "source": "5493846105bed4ecc718f7298fc2ae0c1bb4fc94",
+    "parent": "e19ae125a8f277119a33565a142043c1e6bfe68b",
+    "files": [
+      "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java"
+    ],
+    "before": {
+      "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java": "a03f850b26ad7f829cc0c2919be22566402564a7"
+    },
+    "after": {
+      "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java": "8b12f9ff5c8ed7b854b428451dac3db193172acc"
+    },
+    "patchSha256": "ec2f59851520877832b000287da7ac53963ee8c4ae064078652fbbb13b88f6eb",
+    "checkedSourceDiffSha256": "a93f033eb74881b04c61c1ffed3f24a79d05224e30337df45889625bd53a5ce9",
+    "result": "APPLIED",
+    "diagnostic": ""
+  },
+  {
+    "path": "B02/04_B02_REUSE_ReportJobJournalCP12.candidate.patch",
+    "source": "5493846105bed4ecc718f7298fc2ae0c1bb4fc94",
+    "parent": "e19ae125a8f277119a33565a142043c1e6bfe68b",
+    "files": [
+      "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java"
+    ],
+    "before": {
+      "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java": "f0a08743c159981906b0626bdb0038fa047bcaba"
+    },
+    "after": {
+      "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java": "43b4b5ae0b0dd8a974f0f80fbee680d5581353c3"
+    },
+    "patchSha256": "94a91c958442173676aa0ab554327a8118268c177c2ec8c670b7be5f16ada938",
+    "checkedSourceDiffSha256": "bd2b4fd65af675fa92baa66a37f1819c30f6e9febe194d8b0674185fb5d39963",
+    "result": "APPLIED",
+    "diagnostic": ""
+  },
+  {
+    "path": "B02/B02_REUSE.tests.reference.patch",
+    "source": "5493846105bed4ecc718f7298fc2ae0c1bb4fc94",
+    "parent": "e19ae125a8f277119a33565a142043c1e6bfe68b",
+    "files": [
+      "app/src/androidTest/java/com/ethk3/novaonepro/ReportSnapshotRecoveryR344Test.java"
+    ],
+    "before": {
+      "app/src/androidTest/java/com/ethk3/novaonepro/ReportSnapshotRecoveryR344Test.java": "32ebc42675f43047b4089485c6f59e41cef779cf"
+    },
+    "after": {
+      "app/src/androidTest/java/com/ethk3/novaonepro/ReportSnapshotRecoveryR344Test.java": "77eeab3456ac7ff0b1e451001f4e7bd17e146f7e"
+    },
+    "patchSha256": "437b291b8e031a7cebd3b1dc0112b9e4f670f32fa744fd8854d47ebca6b45a0d",
+    "checkedSourceDiffSha256": "848c546e92048453d50df1bf24f0a8dbf8fb2e6b4bee6431c87e5a6a641a5e84",
+    "result": "APPLIED",
+    "diagnostic": ""
+  },
+  {
+    "path": "B02/05_B02_SIDECAR_ReportExportServiceCP4.candidate.patch",
+    "source": "f07fa6c3114a63e2df2b5f52b69fba53236e8baa",
+    "parent": "5493846105bed4ecc718f7298fc2ae0c1bb4fc94",
+    "files": [
+      "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java"
+    ],
+    "before": {
+      "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java": "8b12f9ff5c8ed7b854b428451dac3db193172acc"
+    },
+    "after": {
+      "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java": "f006fc57a6b04bceb164df139c3e4def2fba20d2"
+    },
+    "patchSha256": "a0f89ba3ccc0dae662db05e498b157eae4b1701179f0c80a30c4dc9c19317419",
+    "checkedSourceDiffSha256": "058ced25bd1ec7b1f1c14bf92723c9b5deabe37a62d7e460f2eee7eccd46f75e",
+    "result": "APPLIED",
+    "diagnostic": ""
+  },
+  {
+    "path": "B02/B02_SIDECAR.tests.reference.patch",
+    "source": "f07fa6c3114a63e2df2b5f52b69fba53236e8baa",
+    "parent": "5493846105bed4ecc718f7298fc2ae0c1bb4fc94",
+    "files": [
+      "app/src/androidTest/java/com/ethk3/novaonepro/ReportSnapshotRecoveryR344Test.java"
+    ],
+    "before": {
+      "app/src/androidTest/java/com/ethk3/novaonepro/ReportSnapshotRecoveryR344Test.java": "77eeab3456ac7ff0b1e451001f4e7bd17e146f7e"
+    },
+    "after": {
+      "app/src/androidTest/java/com/ethk3/novaonepro/ReportSnapshotRecoveryR344Test.java": "9624ab7c4c71206df115d8ce226772d069dba14d"
+    },
+    "patchSha256": "e3d3fe1c1846dd8d9ec52aa47a4ab27fc5e1089f2d46b5c9cc90ee9cb9498098",
+    "checkedSourceDiffSha256": "bed875e3139de80df57b2ea6470f1a638f1462d07bb17a3d3d4c068e026a5ab4",
+    "result": "APPLIED",
+    "diagnostic": ""
+  },
+  {
+    "path": "B02/06_B02_CUSTODY_ReportExportServiceCP4.candidate.patch",
+    "source": "c7a2a23a979be4ae55aff2c25a1ebf316fa25d53",
+    "parent": "f07fa6c3114a63e2df2b5f52b69fba53236e8baa",
+    "files": [
+      "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java"
+    ],
+    "before": {
+      "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java": "f006fc57a6b04bceb164df139c3e4def2fba20d2"
+    },
+    "after": {
+      "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java": "af5cd842d7374c054336611a13c752497c2ee92f"
+    },
+    "patchSha256": "5cd4045746e090661f3678f38e395d6aa85fb0b70549344cc9fad84ebd661c53",
+    "checkedSourceDiffSha256": "9994c7de48c662d5fa2d6390e9e82c92af5eb143c2ed8cb64376b628327ad2d5",
+    "result": "APPLIED",
+    "diagnostic": ""
+  },
+  {
+    "path": "B02/06_B02_CUSTODY_ReportPublicationCP12.candidate.patch",
+    "source": "c7a2a23a979be4ae55aff2c25a1ebf316fa25d53",
+    "parent": "f07fa6c3114a63e2df2b5f52b69fba53236e8baa",
+    "files": [
+      "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java"
+    ],
+    "before": {
+      "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java": "52b9a2b3bc4f6138abfa3e8c4877454435177008"
+    },
+    "after": {
+      "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java": "40cbac6c6cc52b8290d154b2071b423dc480ba90"
+    },
+    "patchSha256": "eef1c002c8a69d1567f04c76cb6e27882d8a7fd2096f2471b7689cc30a19862c",
+    "checkedSourceDiffSha256": "a462e966518a221510b7624316c025e9fa4516d64c16622cf2810a3d5197b7df",
+    "result": "APPLIED",
+    "diagnostic": ""
+  },
+  {
+    "path": "B02/B02_CUSTODY.tests.reference.patch",
+    "source": "c7a2a23a979be4ae55aff2c25a1ebf316fa25d53",
+    "parent": "f07fa6c3114a63e2df2b5f52b69fba53236e8baa",
+    "files": [
+      "app/src/androidTest/java/com/ethk3/novaonepro/ReportSnapshotRecoveryR344Test.java"
+    ],
+    "before": {
+      "app/src/androidTest/java/com/ethk3/novaonepro/ReportSnapshotRecoveryR344Test.java": "9624ab7c4c71206df115d8ce226772d069dba14d"
+    },
+    "after": {
+      "app/src/androidTest/java/com/ethk3/novaonepro/ReportSnapshotRecoveryR344Test.java": "41bcfdfa5a170c83afa8c49896ec5193bc1f458f"
+    },
+    "patchSha256": "b83c7a8f5c0acf58ddd213dbe86ca672e75be03f48acaa6a43a2d5ec0473ee64",
+    "checkedSourceDiffSha256": "d6109852433fe2861b28d6ccad08f119e4b5942764f4b2bcc0a936d7ae89da43",
+    "result": "APPLIED",
+    "diagnostic": ""
+  }
+]
