@@ -1,0 +1,270 @@
+{
+  "originalArtifact": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46582404158/artifacts/15454554847",
+  "readback": {
+    "apkSha256": "bb0bf7d0196704de560878ac3f30cbdc95a8e38d42c564279cf91866f3cac8cc",
+    "cancel": {
+      "cancelMarker": {
+        "bootR30": "36bc7917-01c6-45f5-9454-c222da3b0a84",
+        "requestId": "4aaf81f2e8bc2097ffe8d8fd7281dac0fd338d81d765d9d9ec71706d2b735391",
+        "requestedNanosR30": 723483957595
+      },
+      "jobId": "4aaf81f2e8bc2097ffe8d8fd7281dac0fd338d81d765d9d9ec71706d2b735391",
+      "published": false,
+      "stageBeforeCancellation": "BACKUP",
+      "terminal": "CANCELLED"
+    },
+    "originalRun": "46578461523",
+    "reports": [
+      {
+        "bytes": 3461536,
+        "chapters": 12,
+        "checks": 96,
+        "jobId": "76052017c3cb3e7eb686d4f2f706564e4aa068278e5ef1bbcc531a9163d9f2e3",
+        "metrics": 44,
+        "profile": "COMPACT_DIAGNOSTIC",
+        "sha256": "f1c86970493cd593da8b1d089b9d4c25523d2820f27fcdbda41715bf48e60148",
+        "snapshotSha256": "85373f23e5ef015ecd57d2044e75b7b28abcaf1e32cd020449c8d5e843ef4fb0",
+        "uiAndSafReadbackMs": 155576,
+        "uiReadyMs": 143542
+      },
+      {
+        "bytes": 3748652,
+        "chapters": 12,
+        "checks": 96,
+        "jobId": "2b57b6559b291a1832fc02f420860d8da2d5e55eb828ccf51cdfdca2d273c782",
+        "metrics": 44,
+        "profile": "COMPACT_DIAGNOSTIC",
+        "sha256": "207ba4b8564295304c69fd1a8de74f7998818b5333705692a985852ab952615e",
+        "snapshotSha256": "3ed3cbe1806d3e9ee8387dd9a72f953b0d6e5c2ba2febb16339b69db7efc1c4f",
+        "uiAndSafReadbackMs": 158901,
+        "uiReadyMs": 148582
+      },
+      {
+        "bytes": 27197217,
+        "chapters": 12,
+        "checks": 96,
+        "jobId": "07a099e0b4a852e255cee7c3cad39753ec3920aaa64693e1c9fc7bf528ab0191",
+        "metrics": 44,
+        "profile": "FULL_RAW",
+        "sha256": "58fc43d7b1d8eb770f0ca1a58fea999291d51d1ca2a3bd898579ab7731a03b1c",
+        "snapshotSha256": "b84e0494fb348ef7f96edc2080facaef33d903d43394c72a0ca49f126731d0d1",
+        "uiAndSafReadbackMs": 48727,
+        "uiReadyMs": 38089
+      },
+      {
+        "bytes": 3873639,
+        "chapters": 12,
+        "checks": 96,
+        "jobId": "2da1f190e2154902893c738189d80152e55c3fd4eaa75f6bde38f523e2daf467",
+        "metrics": 44,
+        "profile": "COMPACT_DIAGNOSTIC",
+        "sha256": "797387e80d21b740dabe912cf607706f6f1fa63c62a6d152dd977598de256484",
+        "snapshotSha256": "c84c3d9a95d61b5881c58846f08c6ed82807cd255d80e611e2a4a5de357b2186",
+        "uiAndSafReadbackMs": 40478,
+        "uiReadyMs": 29267
+      },
+      {
+        "bytes": 3910212,
+        "chapters": 12,
+        "checks": 96,
+        "jobId": "0629b21c55c4db65e5d025e30594ae5f4490d265017cd394fd3d7e2846c43dc5",
+        "metrics": 44,
+        "profile": "COMPACT_DIAGNOSTIC",
+        "sha256": "4941fa1ce6a423321f297d6d779e7d26b20ee9555e8ace68970ae098d8e9f54c",
+        "snapshotSha256": "36cfa137021b23b1a70c02a84d23dd02e8657db11e9632580cf69b2e73d5192e",
+        "uiAndSafReadbackMs": 27373,
+        "uiReadyMs": 16344
+      },
+      {
+        "bytes": 3902687,
+        "chapters": 12,
+        "checks": 96,
+        "jobId": "da0819644bdc485dd2629451690099195a1f778d1d8fc62a497c521ad716c0a0",
+        "metrics": 44,
+        "profile": "COMPACT_DIAGNOSTIC",
+        "sha256": "a74a72a717e75cd21b91468d9fa45a17dee7dca55f7d685dcdaa933ee8644ec9",
+        "snapshotSha256": "35b42034526967ded84570f3a7abed6b83d021260ad3ce034cc106f4d5bbb832",
+        "uiAndSafReadbackMs": 30282,
+        "uiReadyMs": 20021
+      },
+      {
+        "bytes": 3904665,
+        "chapters": 12,
+        "checks": 96,
+        "jobId": "883eefd8203e4f3a071895d61568cce253fdcb172be6b753a3aae9a961aea10f",
+        "metrics": 44,
+        "profile": "COMPACT_DIAGNOSTIC",
+        "sha256": "c10d5db38a70a67747354c3828084c609b2fa95afa69b16f6c273359cd9691ac",
+        "snapshotSha256": "98bf0daaee6671803a4bec4ad10530103cc0d74a47f5138d0c326d8d047e960c",
+        "uiAndSafReadbackMs": 26896,
+        "uiReadyMs": 16444
+      }
+    ],
+    "scope": "ORIGINAL_SIGNED_DISPOSABLE_API34_RECEIPTS_ONLY",
+    "share": {
+      "action": "android.intent.action.SEND",
+      "bytes": 3726083,
+      "sha256": "c46ec02b5eab89db9adfdede35166189694d89c87e4cb21282dbeea3dbd34981",
+      "uid": 10143,
+      "uri": "content://com.starcore.research.r13.diagnostic.reports/r981/e0bd5772f233fd6d433a2306cb49b8a47a5af95b7f98040c0925018c3e6254d4/STARCORE_FULL_REPORT.zip"
+    },
+    "sourceCommit": "574914c452988325054865a96830c68f93858c4b",
+    "upgradeFrom211": {
+      "afterApk": "bb0bf7d0196704de560878ac3f30cbdc95a8e38d42c564279cf91866f3cac8cc",
+      "beforeApk": "47b6de4984ad9235faf8feda723804d0765eec539805e94b29f80bc5a2ad784a",
+      "databaseIdentity": "ce95781e-d00f-4ffb-9a0a-16e3fb8c4ee5",
+      "scope": "STOPPED_DISPOSABLE_API34_DATA_WITH_WAL",
+      "sourceAfter": "574914c452988325054865a96830c68f93858c4b",
+      "sourceBefore": "5c7f1b36eaee6036df280e85835bb0fb4ce0b40d",
+      "tables": {
+        "draws": {
+          "columns": [
+            "issue",
+            "open_time",
+            "draw_hash_v2"
+          ],
+          "missingRows": 0,
+          "originalRows": 0,
+          "scope": "NO_ORIGINAL_ROWS_IN_FIXTURE"
+        },
+        "r26_certificate_protocol": {
+          "columns": [
+            "certificate_id",
+            "protocol",
+            "evidence_digest"
+          ],
+          "missingRows": 0,
+          "originalRows": 0,
+          "scope": "NO_ORIGINAL_ROWS_IN_FIXTURE"
+        },
+        "r26_certificate_revocation": {
+          "columns": [
+            "certificate_id",
+            "reason",
+            "revoked_at"
+          ],
+          "missingRows": 0,
+          "originalRows": 0,
+          "scope": "NO_ORIGINAL_ROWS_IN_FIXTURE"
+        },
+        "r27_holdout_exposure": {
+          "columns": [
+            "block_id",
+            "policy_hash",
+            "looked_at"
+          ],
+          "missingRows": 0,
+          "originalRows": 0,
+          "scope": "NO_ORIGINAL_ROWS_IN_FIXTURE"
+        },
+        "r341_observation_database": {
+          "columns": [
+            "singleton",
+            "identity"
+          ],
+          "missingRows": 0,
+          "originalRows": 1,
+          "scope": "ORIGINAL_ROWS_READ_BACK"
+        },
+        "v48_model_artifact": {
+          "columns": [
+            "model_id",
+            "checksum"
+          ],
+          "missingRows": 0,
+          "originalRows": 0,
+          "scope": "NO_ORIGINAL_ROWS_IN_FIXTURE"
+        },
+        "v57_batch34_alpha_ledger_r930": {
+          "missingOrRegressed": 0,
+          "originalRows": 0,
+          "scope": "FAMILY_INITIAL_ALPHA_AND_MONOTONE_INDEX"
+        }
+      }
+    },
+    "upgradeFrom220": {
+      "afterApk": "bb0bf7d0196704de560878ac3f30cbdc95a8e38d42c564279cf91866f3cac8cc",
+      "afterInstall": {
+        "apkSha256": "bb0bf7d0196704de560878ac3f30cbdc95a8e38d42c564279cf91866f3cac8cc",
+        "uid": 10141,
+        "versionCode": 577311221
+      },
+      "beforeApk": "eae8de644abf813991ae46bd84a30ac963a98cdb8dc44207e344c295c7206fc9",
+      "beforeInstall": {
+        "apkSha256": "eae8de644abf813991ae46bd84a30ac963a98cdb8dc44207e344c295c7206fc9",
+        "uid": 10141,
+        "versionCode": 577311220
+      },
+      "databaseIdentity": "9158f1cb-f0fb-4f24-b2a4-ba12dd252638",
+      "previousDownload": "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B01-fca1560f9419/STARCORE-R342-577311220-fca1560f9419-release.apk",
+      "scope": "STOPPED_DISPOSABLE_API34_DATA_WITH_WAL",
+      "sourceAfter": "574914c452988325054865a96830c68f93858c4b",
+      "sourceBefore": "fca1560f941925e306a2a621e71edab0c353e1ea",
+      "tables": {
+        "draws": {
+          "columns": [
+            "issue",
+            "open_time",
+            "draw_hash_v2"
+          ],
+          "missingRows": 0,
+          "originalRows": 0,
+          "scope": "NO_ORIGINAL_ROWS_IN_FIXTURE"
+        },
+        "r26_certificate_protocol": {
+          "columns": [
+            "certificate_id",
+            "protocol",
+            "evidence_digest"
+          ],
+          "missingRows": 0,
+          "originalRows": 0,
+          "scope": "NO_ORIGINAL_ROWS_IN_FIXTURE"
+        },
+        "r26_certificate_revocation": {
+          "columns": [
+            "certificate_id",
+            "reason",
+            "revoked_at"
+          ],
+          "missingRows": 0,
+          "originalRows": 0,
+          "scope": "NO_ORIGINAL_ROWS_IN_FIXTURE"
+        },
+        "r27_holdout_exposure": {
+          "columns": [
+            "block_id",
+            "policy_hash",
+            "looked_at"
+          ],
+          "missingRows": 0,
+          "originalRows": 0,
+          "scope": "NO_ORIGINAL_ROWS_IN_FIXTURE"
+        },
+        "r341_observation_database": {
+          "columns": [
+            "singleton",
+            "identity"
+          ],
+          "missingRows": 0,
+          "originalRows": 1,
+          "scope": "ORIGINAL_ROWS_READ_BACK"
+        },
+        "v48_model_artifact": {
+          "columns": [
+            "model_id",
+            "checksum"
+          ],
+          "missingRows": 0,
+          "originalRows": 0,
+          "scope": "NO_ORIGINAL_ROWS_IN_FIXTURE"
+        },
+        "v57_batch34_alpha_ledger_r930": {
+          "missingOrRegressed": 0,
+          "originalRows": 0,
+          "scope": "FAMILY_INITIAL_ALPHA_AND_MONOTONE_INDEX"
+        }
+      }
+    }
+  }
+}

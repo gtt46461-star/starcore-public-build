@@ -1,0 +1,32 @@
+{
+  "files": {
+    "release/r82_training_invalidation.json": {
+      "after": "9f5f7eb2656a23cc7417f594a2d932eacc82f7567c30f3da2d0bcdf2ed7215ef",
+      "before": "9059df743a744018ff17c489ff06594c1fc84e74f677363f0abf1f3ab68b0f7a"
+    },
+    "release/research_dependencies_r967.json": {
+      "after": "fbfe314fe9796a26b6d242f33613bc836e09c185967acae978e1023cd75ccc8f",
+      "before": "fbfe314fe9796a26b6d242f33613bc836e09c185967acae978e1023cd75ccc8f"
+    }
+  },
+  "prior": "f07fa6c3114a63e2df2b5f52b69fba53236e8baa",
+  "review": [
+    {
+      "afterSha256": "2b23b058160c892a4a4027f9ed8ad046f1e26a29e4c4c29419cc9b11a9c0c61f",
+      "beforeSha256": "0ed58672e409570c36ea5198f8627d1b746899a2113cbc3ad27ee73530a3dc86",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
+      "rationale": "R344-009 writes bounded custody metadata to the existing storage census; the sealed SQLite input, report checks, packaging and cleanup owner are unchanged.",
+      "reviewer": "r344-field211-engineering",
+      "role": "NUMERIC"
+    },
+    {
+      "afterSha256": "8803138263895418fbbe6f86abcacab0756c64cb1b850a04a294bc5656d46a83",
+      "beforeSha256": "f4d0e220d7e2fc5d14d47a529aeed9f0ee74c1eb15cfb2014521dc654017d835",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java",
+      "rationale": "R344-009 reads existing job, request, publication and cleanup records without restoring atomic files or granting any deletion authority; distinct snapshots remain protected.",
+      "reviewer": "r344-field211-engineering",
+      "role": "NUMERIC"
+    }
+  ],
+  "scope": "SOURCE_IDENTITY_ONLY"
+}

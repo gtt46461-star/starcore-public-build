@@ -1,0 +1,28 @@
+{
+  "originalArtifact": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46582708872/artifacts/15456256457",
+  "readback": {
+    "dataScope": {
+      "cutoff": 1795651200000,
+      "databaseIdentity": "667f1cb5-2918-43fb-a57d-83d7ee185f61",
+      "notApplicableReason": "",
+      "role": "ENGINEERING_SYNTHETIC",
+      "target": "202611251052"
+    },
+    "readback": {
+      "artifactHash": "00ef225fdf36f208a1922c59eeba2e721e274737c3db162268456fe33dc774d9",
+      "developmentReceipt": "22660e04b732c8254ba018e4d9de7176595ef449012a28ba9281f39859711e6b",
+      "learner": "CP12-FAMILY-53ed50b1523d35543fa0d742",
+      "modelHash": "5261c4369f1d0d7a5a55bd77e543f363af814de9246c96924009e17890ee1bf7",
+      "optimizerSteps": 280,
+      "rollingInput": "a92c760ec5fd5835a669675f88d2545e88196f9167868971de43196b7e264dab",
+      "rollingModel": "706bf6a80b949941ff6ba3e6f9c0bba95961e6fbb9991766d504af0e590e1b79",
+      "rollingOptimizerSteps": 200,
+      "rollingProtocol": "298e8c7ce45f49c4e9cd948086878c16a4fc4f4fca96f869992442720d16e1e2",
+      "rollingReceipt": "61a1fb38c8f4dc5658ee9b8dc38d0aa9f06a333e1b02a2e222736f2a4f73755c",
+      "rollingVersion": "49f70782948796e63e21d1142b2e7bef156d5aa5936301dca0c31e796867aabe",
+      "settledEvent": "52f9d8c8f17ba4a840aad156e62c4f62a8b63e09f9685601350e1f62a0f7e87c",
+      "validationHash": "756f4429b1e935598a503c320935a0de5a3eaa01d801b7cfeb9135a2ef71b2f1"
+    },
+    "sourceCommit": "179edecd9f8cda5ebbcb1dd534ab493fb4bfdf4d"
+  }
+}

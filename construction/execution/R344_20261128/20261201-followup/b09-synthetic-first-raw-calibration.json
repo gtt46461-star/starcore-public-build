@@ -1,0 +1,22 @@
+{
+  "originalArtifact": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46582708872/artifacts/15456485701",
+  "readback": {
+    "dataScope": {
+      "cutoff": 1795651200000,
+      "databaseIdentity": "ccd9254a-982d-4c88-8f07-9ff3136683dd",
+      "notApplicableReason": "",
+      "role": "ENGINEERING_SYNTHETIC",
+      "target": "202611250521"
+    },
+    "readback": {
+      "developmentReceipt": "a3dfe8666351335cd679a923c64558867621f6f2ec01adaca11dea141e7a7c45",
+      "evaluationFreeze": "5501c35e50ce4e065ee461e1a3636e52b73c27b61f13db94f045e964bad808ef",
+      "frozenArtifact": "07debc84e802f3e48a089c54569e89d7b5004f6c845349bc7ab1c0986db0a3d4",
+      "numericUpdates": 349,
+      "rawPredraw": "4fdcc55e0bbc1d538ee0fee28489a3a387fa208cb9df835ef13a415c2717b0de",
+      "rawStudy": "b33e403088305d071e367dfc2c6f57c4981fb9782f350e3b340e42cd9d6caac5",
+      "rawTarget": "202611250522"
+    },
+    "sourceCommit": "83c91d90dc30fec2b8c0864fe4ca321386cf63c8"
+  }
+}

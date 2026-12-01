@@ -383,14 +383,16 @@
       "negative_evidence": [
         "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46576583278/job/142400468327"
       ],
-      "output_artifacts": [],
+      "output_artifacts": [
+        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46582404158/artifacts/15454554847"
+      ],
       "verification": {
         "implementation": "PARTIAL",
         "host": "PRODUCTION_COMPILED_AND_SOURCE_PROOF",
         "android_migration": "API34_DEBUG_METADATA_FULL_CASES_PASS_INCLUDING_NATIVE_PRE_CANCEL",
         "field_runtime": "NOT_RUN",
         "natural_quality": "NOT_PROVEN_WHERE_APPLICABLE",
-        "signed_apk": "577311221_AUTHORIZED_CI_RUNNING",
+        "signed_apk": "577311221_SAME_APK_COMPACT_RAW_SAF_AND_SHARE_VERIFIED_ENGINEERING_SUBSET",
         "device": "NOT_RUN"
       },
       "blockers": [
@@ -438,14 +440,17 @@
         "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46578461523"
       ],
       "negative_evidence": [],
-      "output_artifacts": [],
+      "output_artifacts": [
+        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46582404158/artifacts/15454554847",
+        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46580351366/artifacts/15455456355"
+      ],
       "verification": {
         "implementation": "PARTIAL",
         "host": "COMPILED_ON_HOST",
         "android_migration": "ANDROID_STAGED_TEST_PASSED_SOURCE_9d0132dd",
         "field_runtime": "NOT_RUN",
         "natural_quality": "NOT_PROVEN_WHERE_APPLICABLE",
-        "signed_apk": "577311221_AUTHORIZED_CI_RUNNING",
+        "signed_apk": "577311221_SAME_APK_COMPACT_RAW_SAF_AND_SHARE_VERIFIED_ENGINEERING_SUBSET",
         "device": "NOT_RUN"
       },
       "blockers": [
@@ -619,17 +624,22 @@
         "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46568036061/job/142371863883",
         "20261201-followup/b01-complete-catalog-source-review.json",
         "tools/r344/run_report_check_budget_probe.py",
-        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46578461523"
+        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46578461523",
+        "原签名221在写ZIP时停止后从原快照与原作业恢复，半成品无发布索引，完成实际SAF读回。检查预算封存原件在另一工程运行获得，随后UI重入失败。"
       ],
       "negative_evidence": [],
-      "output_artifacts": [],
+      "output_artifacts": [
+        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46582404158/artifacts/15454554847",
+        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46580351366/artifacts/15455456355",
+        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46582404158/artifacts/15455921366"
+      ],
       "verification": {
         "implementation": "PARTIAL",
         "host": "PRODUCTION_JAVA_COMPILED",
         "android_migration": "THREE_API34_DEBUG_CHECKPOINT_CASES_PASSED",
         "field_runtime": "NOT_RUN",
         "natural_quality": "NOT_PROVEN_WHERE_APPLICABLE",
-        "signed_apk": "577311221_AUTHORIZED_CI_RUNNING",
+        "signed_apk": "577311221_SAME_APK_COMPACT_RAW_SAF_AND_SHARE_VERIFIED_ENGINEERING_SUBSET",
         "device": "NOT_RUN"
       },
       "blockers": [
@@ -673,14 +683,16 @@
         "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46578461523"
       ],
       "negative_evidence": [],
-      "output_artifacts": [],
+      "output_artifacts": [
+        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46582404158/artifacts/15454554847"
+      ],
       "verification": {
         "implementation": "PARTIAL",
         "host": "COMPILED_ON_HOST",
         "android_migration": "SOURCE_COMPILED_ON_ANDROID",
         "field_runtime": "NOT_RUN",
         "natural_quality": "NOT_PROVEN_WHERE_APPLICABLE",
-        "signed_apk": "577311221_AUTHORIZED_CI_RUNNING",
+        "signed_apk": "577311221_SAME_APK_COMPACT_RAW_SAF_AND_SHARE_VERIFIED_ENGINEERING_SUBSET",
         "device": "NOT_RUN"
       },
       "blockers": [
@@ -730,14 +742,16 @@
         "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46578461523"
       ],
       "negative_evidence": [],
-      "output_artifacts": [],
+      "output_artifacts": [
+        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46582404158/artifacts/15454554847"
+      ],
       "verification": {
         "implementation": "PARTIAL",
         "host": "COMPILED_ON_HOST",
         "android_migration": "ANDROID_STAGED_TEST_PASSED_SOURCE_9d0132dd",
         "field_runtime": "NOT_RUN",
         "natural_quality": "NOT_PROVEN_WHERE_APPLICABLE",
-        "signed_apk": "577311221_AUTHORIZED_CI_RUNNING",
+        "signed_apk": "577311221_SAME_APK_COMPACT_RAW_SAF_AND_SHARE_VERIFIED_ENGINEERING_SUBSET",
         "device": "NOT_RUN"
       },
       "blockers": [
@@ -810,14 +824,16 @@
         "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46578461523"
       ],
       "negative_evidence": [],
-      "output_artifacts": [],
+      "output_artifacts": [
+        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46582404158/artifacts/15454554847"
+      ],
       "verification": {
         "implementation": "PARTIAL",
         "host": "HOST_SCOPE_POSITIVE_AND_NEGATIVES",
         "android_migration": "SOURCE_COMPILED_ON_ANDROID",
         "field_runtime": "NOT_RUN",
         "natural_quality": "NOT_PROVEN_WHERE_APPLICABLE",
-        "signed_apk": "577311221_AUTHORIZED_CI_RUNNING",
+        "signed_apk": "577311221_SAME_APK_COMPACT_RAW_SAF_AND_SHARE_VERIFIED_ENGINEERING_SUBSET",
         "device": "NOT_RUN"
       },
       "blockers": [
@@ -890,13 +906,16 @@
         "CI:46561991451/artifact:15446312208",
         "20261201-followup/b02-snapshot-check-source-review.json",
         "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46575598378/job/142397166116",
-        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46575598378/artifacts/15453415071"
+        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46575598378/artifacts/15453415071",
+        "custody source c7a2a23 只读记录每个工作快照的申请模式、摘要声明、大小、发布及清理线索。原快照跨进程锁状态标未观测。"
       ],
       "negative_evidence": [],
-      "output_artifacts": [],
+      "output_artifacts": [
+        "20261201-followup/b02-snapshot-custody-source-review.json"
+      ],
       "verification": {
         "implementation": "PARTIAL",
-        "host": "PRODUCTION_JAVA_COMPILED",
+        "host": "EXACT_SNAPSHOT_IDENTITY_CUSTODY_PRODUCTION_COMPILED_AND_HOST_SUBSET_PASSED",
         "android_migration": "SAME_SNAPSHOT_WITH_MISSING_ATTACHMENTS_AND_EMPTY_SIDECAR_VERIFIED_API34_DEBUG",
         "field_runtime": "NOT_RUN",
         "natural_quality": "NOT_PROVEN_WHERE_APPLICABLE",
@@ -1761,11 +1780,13 @@
         "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46580686973"
       ],
       "negative_evidence": [],
-      "output_artifacts": [],
+      "output_artifacts": [
+        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46580686973/artifacts/15454792659"
+      ],
       "verification": {
         "implementation": "PARTIAL_EXACT_REPEAT_CACHE_AND_STRICT_PREFIX",
         "host": "MEASURED_F12_5000_NUMERICAL_BASELINE",
-        "android_migration": "API34_SOURCE_TRANSITION_TEST_RUNNING",
+        "android_migration": "TEN_POSITION_NATIVE_5000_REPLAY_AND_EXACT_SOURCE_CACHE_PASSED",
         "field_runtime": "NOT_RUN",
         "natural_quality": "NOT_PROVEN_WHERE_APPLICABLE",
         "signed_apk": "NOT_RUN",
@@ -2335,16 +2356,19 @@
         "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46571222682/job/142382584299",
         "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46571222682/job/142382584661",
         "20261201-followup/b07-rolling-commit-source-review.json",
-        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46579986359"
+        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46579986359",
+        "现场外隔离原生夹具：实际赛前SHADOW→精确结算→同原件rolling head、模型、200步与发布offer。没有自然标签或正式REAL资格。"
       ],
       "negative_evidence": [
         "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46568036061/job/142371864000"
       ],
-      "output_artifacts": [],
+      "output_artifacts": [
+        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46582708872/artifacts/15456256457"
+      ],
       "verification": {
         "implementation": "PARTIAL_OPTIMIZER_COMMIT_WINDOW",
         "host": "SEMANTIC_SOURCE_REVIEW",
-        "android_migration": "OWNED_SHADOW_AND_ROLLING_MODEL_RETEST_RUNNING",
+        "android_migration": "ORIGINAL_SHADOW_PREDRAW_SETTLE_AND_200_ROLLING_OPTIMIZER_STEPS_PASSED",
         "field_runtime": "NOT_RUN",
         "natural_quality": "NOT_PROVEN_WHERE_APPLICABLE",
         "signed_apk": "NOT_RUN",
@@ -2803,14 +2827,17 @@
       "commands": [],
       "positive_evidence": [
         "20261201-followup/b09-raw-cal-source-review.json",
-        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46579265762"
+        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46579265762",
+        "实际首次冻结产生独立raw CAL赛前原件，模拟控制输入无资格、证书及REAL，正式后续241和签发仍需原件。"
       ],
       "negative_evidence": [],
-      "output_artifacts": [],
+      "output_artifacts": [
+        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46582708872/artifacts/15456485701"
+      ],
       "verification": {
         "implementation": "PARTIAL_RAW_CALIBRATION_BOUNDARY",
         "host": "SEMANTIC_SOURCE_REVIEW",
-        "android_migration": "FROZEN_OWNER_CAL_ENGINEERING_CASE_RUNNING",
+        "android_migration": "NATIVE_FIRST_RAW_CAL_AFTER_COMMITTED_FREEZE_VERIFIED",
         "field_runtime": "NOT_RUN",
         "natural_quality": "NOT_PROVEN_WHERE_APPLICABLE",
         "signed_apk": "NOT_RUN",
@@ -2857,16 +2884,22 @@
       "application_source_commit": null,
       "original_owner_methods": [],
       "file_deltas": [],
-      "disposition": "NOT_STARTED",
+      "disposition": "MEASURED_POWER_NOT_MET_NATURAL_NOT_PROVEN",
       "implementation_commit": null,
       "implementation_or_preservation_reason": null,
       "commands": [],
-      "positive_evidence": [],
-      "negative_evidence": [],
-      "output_artifacts": [],
+      "positive_evidence": [
+        "当前源码整套工厂执行120试验、3360步、0执行崩溃。SIGNAL 20次中6次通过原确认并完成6000个机会。"
+      ],
+      "negative_evidence": [
+        "SIGNAL最终0/20通过，检出力95%下限0。六个进入Future的SIGNAL试验都因固定连错门槛未通过，两个另未通过校准ECE。保留原门槛。"
+      ],
+      "output_artifacts": [
+        "20261201-followup/b09-synthetic-factory-originals.tar.gz"
+      ],
       "verification": {
         "implementation": "NOT_RUN",
-        "host": "NOT_RUN",
+        "host": "120_TRIALS_3360_STEPS_COMPLETE_REGISTERED_POWER_NOT_MET",
         "android_migration": "NOT_RUN",
         "field_runtime": "NOT_RUN",
         "natural_quality": "NOT_PROVEN_WHERE_APPLICABLE",
@@ -3127,7 +3160,7 @@
       "blockers": [
         "原vivo和5GB数据未提供，现场速度及真实模型、资格、账本数据升级仍未测。"
       ],
-      "next_action": "核当前候选原签名、实际跨UID和正式发布下载。",
+      "next_action": "保留已发布工程原件。vivo 原数据持续运行和原大库证据等待可访问原件。",
       "dependencies": []
     },
     {
@@ -3148,23 +3181,190 @@
         "sha256": "eae8de644abf813991ae46bd84a30ac963a98cdb8dc44207e344c295c7206fc9",
         "url": "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B01-fca1560f9419/STARCORE-R342-577311220-fca1560f9419-release.apk"
       },
-      "apk_sha256": null,
-      "package": null,
+      "apk_sha256": "bb0bf7d0196704de560878ac3f30cbdc95a8e38d42c564279cf91866f3cac8cc",
+      "package": "com.starcore.research.r13",
       "version_code": 577311221,
-      "certificate_sha256": null,
+      "certificate_sha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
       "build_run": 46578461523,
       "runner_catalog_sha256": null,
-      "signed_release_export_evidence": [],
-      "upgrade_data_preservation": [],
+      "signed_release_export_evidence": {
+        "scope": "DISPOSABLE_API34_NOT_VIVO_OR_ORIGINAL_5GB_DATABASE",
+        "normalFive": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46582404158/artifacts/15454554847",
+        "fullRawAndCrossUidShare": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46582404158/artifacts/15454554847",
+        "cancel": "CANCELLED",
+        "interruptedZipSameSnapshot": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46582404158/artifacts/15455921366",
+        "nativeRunningSqlCancellation": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46580351366/artifacts/15455456355",
+        "budgetPrefixPersistedButScreenReentryFailed": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46582404158/artifacts/15455821697"
+      },
+      "upgrade_data_preservation": {
+        "from211": {
+          "afterApk": "bb0bf7d0196704de560878ac3f30cbdc95a8e38d42c564279cf91866f3cac8cc",
+          "beforeApk": "47b6de4984ad9235faf8feda723804d0765eec539805e94b29f80bc5a2ad784a",
+          "databaseIdentity": "ce95781e-d00f-4ffb-9a0a-16e3fb8c4ee5",
+          "scope": "STOPPED_DISPOSABLE_API34_DATA_WITH_WAL",
+          "sourceAfter": "574914c452988325054865a96830c68f93858c4b",
+          "sourceBefore": "5c7f1b36eaee6036df280e85835bb0fb4ce0b40d",
+          "tables": {
+            "draws": {
+              "columns": [
+                "issue",
+                "open_time",
+                "draw_hash_v2"
+              ],
+              "missingRows": 0,
+              "originalRows": 0,
+              "scope": "NO_ORIGINAL_ROWS_IN_FIXTURE"
+            },
+            "r26_certificate_protocol": {
+              "columns": [
+                "certificate_id",
+                "protocol",
+                "evidence_digest"
+              ],
+              "missingRows": 0,
+              "originalRows": 0,
+              "scope": "NO_ORIGINAL_ROWS_IN_FIXTURE"
+            },
+            "r26_certificate_revocation": {
+              "columns": [
+                "certificate_id",
+                "reason",
+                "revoked_at"
+              ],
+              "missingRows": 0,
+              "originalRows": 0,
+              "scope": "NO_ORIGINAL_ROWS_IN_FIXTURE"
+            },
+            "r27_holdout_exposure": {
+              "columns": [
+                "block_id",
+                "policy_hash",
+                "looked_at"
+              ],
+              "missingRows": 0,
+              "originalRows": 0,
+              "scope": "NO_ORIGINAL_ROWS_IN_FIXTURE"
+            },
+            "r341_observation_database": {
+              "columns": [
+                "singleton",
+                "identity"
+              ],
+              "missingRows": 0,
+              "originalRows": 1,
+              "scope": "ORIGINAL_ROWS_READ_BACK"
+            },
+            "v48_model_artifact": {
+              "columns": [
+                "model_id",
+                "checksum"
+              ],
+              "missingRows": 0,
+              "originalRows": 0,
+              "scope": "NO_ORIGINAL_ROWS_IN_FIXTURE"
+            },
+            "v57_batch34_alpha_ledger_r930": {
+              "missingOrRegressed": 0,
+              "originalRows": 0,
+              "scope": "FAMILY_INITIAL_ALPHA_AND_MONOTONE_INDEX"
+            }
+          }
+        },
+        "from220": {
+          "afterApk": "bb0bf7d0196704de560878ac3f30cbdc95a8e38d42c564279cf91866f3cac8cc",
+          "afterInstall": {
+            "apkSha256": "bb0bf7d0196704de560878ac3f30cbdc95a8e38d42c564279cf91866f3cac8cc",
+            "uid": 10141,
+            "versionCode": 577311221
+          },
+          "beforeApk": "eae8de644abf813991ae46bd84a30ac963a98cdb8dc44207e344c295c7206fc9",
+          "beforeInstall": {
+            "apkSha256": "eae8de644abf813991ae46bd84a30ac963a98cdb8dc44207e344c295c7206fc9",
+            "uid": 10141,
+            "versionCode": 577311220
+          },
+          "databaseIdentity": "9158f1cb-f0fb-4f24-b2a4-ba12dd252638",
+          "previousDownload": "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B01-fca1560f9419/STARCORE-R342-577311220-fca1560f9419-release.apk",
+          "scope": "STOPPED_DISPOSABLE_API34_DATA_WITH_WAL",
+          "sourceAfter": "574914c452988325054865a96830c68f93858c4b",
+          "sourceBefore": "fca1560f941925e306a2a621e71edab0c353e1ea",
+          "tables": {
+            "draws": {
+              "columns": [
+                "issue",
+                "open_time",
+                "draw_hash_v2"
+              ],
+              "missingRows": 0,
+              "originalRows": 0,
+              "scope": "NO_ORIGINAL_ROWS_IN_FIXTURE"
+            },
+            "r26_certificate_protocol": {
+              "columns": [
+                "certificate_id",
+                "protocol",
+                "evidence_digest"
+              ],
+              "missingRows": 0,
+              "originalRows": 0,
+              "scope": "NO_ORIGINAL_ROWS_IN_FIXTURE"
+            },
+            "r26_certificate_revocation": {
+              "columns": [
+                "certificate_id",
+                "reason",
+                "revoked_at"
+              ],
+              "missingRows": 0,
+              "originalRows": 0,
+              "scope": "NO_ORIGINAL_ROWS_IN_FIXTURE"
+            },
+            "r27_holdout_exposure": {
+              "columns": [
+                "block_id",
+                "policy_hash",
+                "looked_at"
+              ],
+              "missingRows": 0,
+              "originalRows": 0,
+              "scope": "NO_ORIGINAL_ROWS_IN_FIXTURE"
+            },
+            "r341_observation_database": {
+              "columns": [
+                "singleton",
+                "identity"
+              ],
+              "missingRows": 0,
+              "originalRows": 1,
+              "scope": "ORIGINAL_ROWS_READ_BACK"
+            },
+            "v48_model_artifact": {
+              "columns": [
+                "model_id",
+                "checksum"
+              ],
+              "missingRows": 0,
+              "originalRows": 0,
+              "scope": "NO_ORIGINAL_ROWS_IN_FIXTURE"
+            },
+            "v57_batch34_alpha_ledger_r930": {
+              "missingOrRegressed": 0,
+              "originalRows": 0,
+              "scope": "FAMILY_INITIAL_ALPHA_AND_MONOTONE_INDEX"
+            }
+          }
+        },
+        "scope": "STOPPED_DISPOSABLE_API34"
+      },
       "source_archive": null,
       "git_bundle": null,
       "delivery_url": null,
       "download_readback": null,
-      "status": "ORIGINAL_SIGNER_CI_AND_EXPORT_CASES_RUNNING",
+      "status": "SIGNED_221_ENGINEERING_SUBSET_VERIFIED_NOT_PUBLIC",
       "blockers": [
         "B01签名验收原件尚未回。低盘/故障压力和原5GB仍有独立未测项目。"
       ],
-      "next_action": "读取本批签名工件、五次SAF与真实预算/ZIP断点、精确211与220至新版本的原行。",
+      "next_action": "完成预算续跑自动交付、低空间PAUSED和恢复，保留故障队列满及真机原5GB分别的未测。",
       "dependencies": [
         "B00"
       ]
@@ -3193,7 +3393,7 @@
       "git_bundle": null,
       "delivery_url": null,
       "download_readback": null,
-      "status": "EXACT_SNAPSHOT_REOPEN_AND_NATIVE_CUSTODY_ENGINEERING_PARTIAL",
+      "status": "EXACT_WORKSPACE_REUSE_FAULT_DRAIN_AND_STARTUP_ENGINEERING_PARTIAL",
       "blockers": [
         "总磁盘及READY保留回收组合路径仍待验。",
         "缺精确原库和B02签名验收。"
@@ -3263,7 +3463,7 @@
       "git_bundle": null,
       "delivery_url": null,
       "download_readback": null,
-      "status": "LIVE_RETRY_VERIFIED_AND_EXACT_SOURCE_CACHE_ANDROID_TEST_RUNNING",
+      "status": "LIVE_RETRY_AND_EXACT_SOURCE_CACHE_ANDROID_ENGINEERING_VERIFIED_FIELD_PENDING",
       "blockers": [
         "163条用户任务的只读元数据已核对，未取得底层数据库和对应冻结原件，待核原实际号码/时钟、旧义务和2899项延后证据后续游标。"
       ],
@@ -3360,7 +3560,7 @@
       "git_bundle": null,
       "delivery_url": null,
       "download_readback": null,
-      "status": "ENGINEERING_MUTATION_VERIFIED_ROLLING_PRODUCTION_PENDING",
+      "status": "SYNTHETIC_OWNED_STRUCTURE_AND_ROLLING_ARTIFACT_VERIFIED_FIELD_PENDING",
       "blockers": [
         "单个结构变异原生训练已读回，完整变异/交叉/融合、反馈/教师和现代rolling待验。"
       ],
@@ -3429,7 +3629,7 @@
       "git_bundle": null,
       "delivery_url": null,
       "download_readback": null,
-      "status": "RAW_CALIBRATION_OWNER_ENGINEERING_PARTIAL_NATURAL_UNPROVEN",
+      "status": "RAW_CAL_START_VERIFIED_SYNTHETIC_FACTORY_POWER_CRITERION_FAILED_NATURAL_UNPROVEN",
       "blockers": [],
       "next_action": "按dev/SELECT/CONFIRM/Future角色冻结、曝光和alpha账本推进，保持既有门槛。",
       "dependencies": [
@@ -3560,13 +3760,22 @@
     "B02_storage_fault": "PENDING_B02_ON_SIGNED_APK_ANDROID_DEBUG_DRAIN_VERIFIED",
     "signed_218_run": 46569397679,
     "signed_220_run": 46573828511,
-    "b01_signed_run": 46578461523,
+    "b01_signed_run": {
+      "status": "SAME_SIGNED_221_NORMAL_FIVE_RAW_AND_SHARE_CANCEL_VERIFIED_PARTIAL",
+      "apkSha256": "bb0bf7d0196704de560878ac3f30cbdc95a8e38d42c564279cf91866f3cac8cc",
+      "buildRun": 46578461523,
+      "artifact": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46582404158/artifacts/15454554847",
+      "publication": "NOT_PUBLIC",
+      "original5GB": "NOT_RUN_ORIGINAL_NOT_AVAILABLE"
+    },
     "b01_exact_predecessor": "ORIGINAL_RELEASE_577311220_SHA_PINNED",
     "native_active_group_cancellation": {
       "status": "ENGINEERING_TEST_RUNNING",
       "run": 46580351366,
       "source": "e8fd94be2f4986505219cf8b53bab3933791d78c"
-    }
+    },
+    "b01_same_snapshot_partial_zip": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46582404158/artifacts/15455921366",
+    "b01_budget_pause_original": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46582404158/artifacts/15455821697"
   },
   "creation_E01_E10": {
     "E01": "NOT_RUN_ON_CURRENT_SIGNED_APK",
@@ -3580,7 +3789,7 @@
     "E09": "NOT_RUN_ON_CURRENT_SIGNED_APK",
     "E10": "NOT_RUN_ON_CURRENT_SIGNED_APK"
   },
-  "statusAsOfUtc": "2026-12-01T05:09:03+00:00",
+  "statusAsOfUtc": "2026-12-01T05:39:03+00:00",
   "verifiedPublicReleaseVersionCode": 577311220,
   "bootstrapRerun": {
     "raw_log": "20261201/bootstrap.log",
@@ -4018,9 +4227,67 @@
       "optimizerSteps": 280
     },
     "rolling_model": {
-      "status": "ENGINEERING_TEST_RUNNING",
-      "run": 46579986359,
-      "source": "6faf5928fa15f8eaf9442f1f8a6874a7a4f981b4"
+      "originalArtifact": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46582708872/artifacts/15456256457",
+      "readback": {
+        "dataScope": {
+          "cutoff": 1795651200000,
+          "databaseIdentity": "667f1cb5-2918-43fb-a57d-83d7ee185f61",
+          "notApplicableReason": "",
+          "role": "ENGINEERING_SYNTHETIC",
+          "target": "202611251052"
+        },
+        "readback": {
+          "artifactHash": "00ef225fdf36f208a1922c59eeba2e721e274737c3db162268456fe33dc774d9",
+          "developmentReceipt": "22660e04b732c8254ba018e4d9de7176595ef449012a28ba9281f39859711e6b",
+          "learner": "CP12-FAMILY-53ed50b1523d35543fa0d742",
+          "modelHash": "5261c4369f1d0d7a5a55bd77e543f363af814de9246c96924009e17890ee1bf7",
+          "optimizerSteps": 280,
+          "rollingInput": "a92c760ec5fd5835a669675f88d2545e88196f9167868971de43196b7e264dab",
+          "rollingModel": "706bf6a80b949941ff6ba3e6f9c0bba95961e6fbb9991766d504af0e590e1b79",
+          "rollingOptimizerSteps": 200,
+          "rollingProtocol": "298e8c7ce45f49c4e9cd948086878c16a4fc4f4fca96f869992442720d16e1e2",
+          "rollingReceipt": "61a1fb38c8f4dc5658ee9b8dc38d0aa9f06a333e1b02a2e222736f2a4f73755c",
+          "rollingVersion": "49f70782948796e63e21d1142b2e7bef156d5aa5936301dca0c31e796867aabe",
+          "settledEvent": "52f9d8c8f17ba4a840aad156e62c4f62a8b63e09f9685601350e1f62a0f7e87c",
+          "validationHash": "756f4429b1e935598a503c320935a0de5a3eaa01d801b7cfeb9135a2ef71b2f1"
+        },
+        "sourceCommit": "179edecd9f8cda5ebbcb1dd534ab493fb4bfdf4d"
+      }
+    },
+    "raw_calibration": {
+      "originalArtifact": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46582708872/artifacts/15456485701",
+      "readback": {
+        "dataScope": {
+          "cutoff": 1795651200000,
+          "databaseIdentity": "ccd9254a-982d-4c88-8f07-9ff3136683dd",
+          "notApplicableReason": "",
+          "role": "ENGINEERING_SYNTHETIC",
+          "target": "202611250521"
+        },
+        "readback": {
+          "developmentReceipt": "a3dfe8666351335cd679a923c64558867621f6f2ec01adaca11dea141e7a7c45",
+          "evaluationFreeze": "5501c35e50ce4e065ee461e1a3636e52b73c27b61f13db94f045e964bad808ef",
+          "frozenArtifact": "07debc84e802f3e48a089c54569e89d7b5004f6c845349bc7ab1c0986db0a3d4",
+          "numericUpdates": 349,
+          "rawPredraw": "4fdcc55e0bbc1d538ee0fee28489a3a387fa208cb9df835ef13a415c2717b0de",
+          "rawStudy": "b33e403088305d071e367dfc2c6f57c4981fb9782f350e3b340e42cd9d6caac5",
+          "rawTarget": "202611250522"
+        },
+        "sourceCommit": "83c91d90dc30fec2b8c0864fe4ca321386cf63c8"
+      }
     }
+  },
+  "factoryEngineeringExperiment": {
+    "scope": "SYNTHETIC_HOST_FULL_PRODUCTION_FACTORY",
+    "sourceCommit": "83c91d90dc30fec2b8c0864fe4ca321386cf63c8",
+    "protocolSha256": "386de92987a12063211cdf394b4af1772a49878f17259ac1cd842c34d3bdebb4",
+    "trials": 120,
+    "steps": 3360,
+    "signalConfirmed": 6,
+    "signalQualified": 0,
+    "natural": "NOT_PROVEN",
+    "summarySha256": "c02f026e4fd0cfb0907a36b54f969cc7079ed3f1a7b3ae8c11020eb9e418649c",
+    "archiveSha256": "83005ddb7c3222a5be436b39b10fd55ea2f407e94c34b6068d6abca143e5f6e7",
+    "archiveBytes": 22718555
   }
 }
