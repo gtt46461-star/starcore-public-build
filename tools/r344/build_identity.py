@@ -64,7 +64,7 @@ def verify_plan(root):
 
 
 EXECUTION_FILE = "release/field211_execution_policy.json"
-POLICY_COMMIT = "451bba4b787c538b928247bc13d29fdd9777b622"
+POLICY_COMMIT = "8b003d850a5525b2f0c0b3d17e8e4c94af1f36f2"
 POLICY_PATH = "construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4"
 
 
