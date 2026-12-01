@@ -328,8 +328,50 @@ jobs:
           path: report-export-probe/
           if-no-files-found: error
 
+  b01-report-navigation:
+    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[B01 report navigation]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/r342-release-request.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Retrieve the pinned live 220 UI diagnostic and the previous signed APK
+        run: |
+          set -euo pipefail
+          source=$(jq -er .ledgerCommit .github/r342-release-request.json)
+          git fetch --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$source"
+          git show "$source:construction/execution/R344_REV4/B01/probes/diagnose_report_menu.py" > "$RUNNER_TEMP/menu.py"
+          curl -fsSL --retry 3 'https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B01-fca1560f9419/STARCORE-R342-577311220-fca1560f9419-release.apk' > "$RUNNER_TEMP/220.apk"
+          echo "eae8de644abf813991ae46bd84a30ac963a98cdb8dc44207e344c295c7206fc9  $RUNNER_TEMP/220.apk" | sha256sum -c -
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Locate and open the production report menu on the frozen 220 APK
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: default
+          disable-animations: true
+          disk-size: 8G
+          ram-size: 4096M
+          script: |
+            adb install "$RUNNER_TEMP/220.apk"
+            python3 -B "$RUNNER_TEMP/menu.py"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b01-report-navigation-${{ github.run_id }}
+          path: ${{ runner.temp }}/report-menu-observations/
+          if-no-files-found: warn
+
   r342-candidate-build:
-    if: ${{ github.repository == 'gtt46461-star/starcore-public-build' && github.ref == 'refs/heads/construction/r27-20261028' && (github.event_name == 'push' || inputs.r342_batch != '') }}
+    if: ${{ github.repository == 'gtt46461-star/starcore-public-build' && github.ref == 'refs/heads/construction/r27-20261028' && !contains(github.event.head_commit.message, '[B01 report navigation]') && (github.event_name == 'push' || inputs.r342_batch != '') }}
     runs-on: ubuntu-latest
     timeout-minutes: 100
     permissions:
