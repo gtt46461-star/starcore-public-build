@@ -840,24 +840,60 @@ public final class DeferredEvidenceWriterR36 {
         }
     }
 
-    /** Verify the values used for ranking and replay as well as the claimed hash. */
+    private static final String ACTION_VALUES="n4,raw_action_p,rank_score,selected_hit_p,rank_no,fingerprint,meta_blob,"
+            +"action_hash,record_hash,bundle_hash,contract_hash,game_code";
+
+    private static boolean replayValuesMatch(Cursor row,DeferredEvidenceSnapshotR36.Snapshot snapshot,
+            DeferredEvidenceSnapshotR36.ActionRow action){
+        return !row.isNull(0) && row.getInt(0)==action.n4
+                && !row.isNull(1) && row.getDouble(1)==action.rawActionP
+                && !row.isNull(2) && row.getDouble(2)==action.rankScore
+                && !row.isNull(3) && row.getDouble(3)==action.selectedHitP
+                && !row.isNull(4) && row.getInt(4)==action.rank
+                && action.fingerprint.equals(row.getString(5)) && action.metaBlob.equals(row.getString(6))
+                && action.actionHash.equals(row.getString(7)) && action.recordHash.equals(row.getString(8))
+                && snapshot.bundleHash.equals(row.getString(9)) && snapshot.contractHash.equals(row.getString(10))
+                && V51Repository.GAME_CODE.equals(row.getString(11));
+    }
+
     private static boolean actionMatches(SQLiteDatabase db,DeferredEvidenceSnapshotR36.Snapshot snapshot,
                                         DeferredEvidenceSnapshotR36.ActionRow action){
         String[] key={snapshot.targetIssue,String.valueOf(action.position),String.valueOf(action.n1),
                 String.valueOf(action.n2),String.valueOf(action.n3)};
-        try(Cursor row=db.rawQuery("SELECT n4,raw_action_p,rank_score,selected_hit_p,rank_no,fingerprint,meta_blob,"
-                +"action_hash,record_hash,bundle_hash,contract_hash,game_code FROM "+V51Repository.ACTION_SPACE
+        try(Cursor row=db.rawQuery("SELECT "+ACTION_VALUES+" FROM "+V51Repository.ACTION_SPACE
                 +" WHERE target_issue=? AND position=? AND n1=? AND n2=? AND n3=?",key)){
-            return row.moveToFirst() && !row.isNull(0) && row.getInt(0)==action.n4
-                    && !row.isNull(1) && row.getDouble(1)==action.rawActionP
-                    && !row.isNull(2) && row.getDouble(2)==action.rankScore
-                    && !row.isNull(3) && row.getDouble(3)==action.selectedHitP
-                    && !row.isNull(4) && row.getInt(4)==action.rank
-                    && action.fingerprint.equals(row.getString(5)) && action.metaBlob.equals(row.getString(6))
-                    && action.actionHash.equals(row.getString(7)) && action.recordHash.equals(row.getString(8))
-                    && snapshot.bundleHash.equals(row.getString(9)) && snapshot.contractHash.equals(row.getString(10))
-                    && V51Repository.GAME_CODE.equals(row.getString(11)) && !row.moveToNext();
+            return row.moveToFirst() && replayValuesMatch(row,snapshot,action) && !row.moveToNext();
         }
+    }
+
+    /** Fixed lexicographic K3 dictionary shared by all issues. n4, scores, ranks and models remain issue-specific. */
+    private static int combinationOrdinal(int position,int a,int b,int c){
+        if(position<1||position>10||!K3ActionSpaceEngine.validTriple(a,b,c))return -1;
+        int ordinal=(position-1)*120;
+        for(int n=1;n<a;n++)ordinal+=(10-n)*(9-n)/2;
+        for(int n=a+1;n<b;n++)ordinal+=10-n;
+        return ordinal+c-b-1;
+    }
+
+    private static boolean replayMatches(SQLiteDatabase db,DeferredEvidenceSnapshotR36.Snapshot snapshot){
+        DeferredEvidenceSnapshotR36.ActionRow[] byCombination=new DeferredEvidenceSnapshotR36.ActionRow[1200];
+        for(DeferredEvidenceSnapshotR36.ActionRow action:snapshot.actions){
+            int key=combinationOrdinal(action.position,action.n1,action.n2,action.n3);
+            if(key<0||byCombination[key]!=null)return false;
+            byCombination[key]=action;
+        }
+        int compared=0;
+        try(Cursor row=db.rawQuery("SELECT "+ACTION_VALUES+",position,n1,n2,n3 FROM "+V51Repository.ACTION_SPACE
+                +" WHERE target_issue=?",new String[]{snapshot.targetIssue})){
+            while(row.moveToNext()){
+                if((compared%32)==0&&(Thread.currentThread().isInterrupted()||RealtimePressureGateR811.hasActiveCriticalWork()))return false;
+                int key=combinationOrdinal(row.getInt(12),row.getInt(13),row.getInt(14),row.getInt(15));
+                if(key<0||byCombination[key]==null||!replayValuesMatch(row,snapshot,byCombination[key]))return false;
+                byCombination[key]=null;
+                compared++;
+            }
+        }
+        return compared==1200;
     }
 
     /** Validate original bytes against both the producer identity and downstream research evidence.
@@ -891,10 +927,7 @@ public final class DeferredEvidenceWriterR36 {
         try{
             DeferredEvidenceSnapshotR36.Snapshot snapshot=DeferredEvidenceSnapshotR36.decode(body);
             if(!issue.equals(snapshot.targetIssue)||snapshot.numbers.size()!=100||snapshot.actions.size()!=1200)return null;
-            for(int i=0;i<snapshot.actions.size();i++){
-                if((i%16)==0 && (Thread.currentThread().isInterrupted()||RealtimePressureGateR811.hasActiveCriticalWork()))return null;
-                if(!actionMatches(db,snapshot,snapshot.actions.get(i)))return null;
-            }
+            if(!replayMatches(db,snapshot))return null;
             return confirmedActionReceiptR344(db,rowid,snapshot.actionSpaceHash)?snapshot.actionSpaceHash:null;
         }catch(IllegalArgumentException|IllegalStateException damaged){return null;}
     }

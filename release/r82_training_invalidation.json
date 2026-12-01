@@ -411,7 +411,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "525e91ff9f105f25768043a9878f23d3730383bbd5c38fe7a21ef4d245fbf239",
+      "after_sha256": "f08462360fb1e1bae2db54836b6677716b4c614cf53b5a0429a0f4666172b500",
       "before_role": "NUMERIC",
       "before_sha256": "b535ee57f6c9db464a0eaa0c115eb69f50a90ffd291e3fe6fb01c01a1995d4a6",
       "path": "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java",
@@ -528,7 +528,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3754c7302f4ecb0216114053502c0b5a8499820555538af00bdfaf98cb4e5a06",
+      "after_sha256": "12e20c66e077d4f21b4dbf38bd182537663d39cc206ca5b1a86abc7dbfdae34e",
       "before_role": "NUMERIC",
       "before_sha256": "c1177009f6aca1fffb3deb93027884cca67468c636b6bc974171f7308de3e46e",
       "path": "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceWriterR36.java",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "a2b661d77db352071c1e8d0fdff787d5eb944fe42fe635062796166ebf8252e8",
+  "reviewed_input_provenance_sha256": "6843475630473631f22e79957100f5f905156a3b4efbf6662863c0558e16b3f3",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

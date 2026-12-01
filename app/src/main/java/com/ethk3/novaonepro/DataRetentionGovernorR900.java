@@ -289,6 +289,37 @@ public final class DataRetentionGovernorR900 {
                 new Object[]{key,Long.toString(Math.addExact(total,delta)),System.currentTimeMillis()});
     }
 
+    /** Inspect one retained row per registered owner on the immutable export connection. */
+    private static org.json.JSONObject firstRetainedR344(SQLiteDatabase copy,String table,
+            RetentionTableRegistryCP12.Rule rule,Cutoff cutoff) throws org.json.JSONException {
+        org.json.JSONObject result=new org.json.JSONObject().put("order","ROWID_ASC");
+        try {
+            String issue=rule==null||rule.issueColumn.isEmpty()?"NULL":rule.issueColumn;
+            String time=rule==null||rule.timeColumn.isEmpty()?"NULL":rule.timeColumn;
+            long row;
+            try(Cursor c=copy.rawQuery("SELECT rowid,"+issue+","+time+" FROM "+table+" ORDER BY rowid LIMIT 1",null)){
+                if(!c.moveToFirst())return result.put("reason","EMPTY_IN_THIS_SNAPSHOT");
+                row=c.getLong(0);
+                result.put("rowid",row).put("issue",c.isNull(1)?org.json.JSONObject.NULL:c.getString(1))
+                        .put("timestamp",c.isNull(2)?org.json.JSONObject.NULL:c.getLong(2));
+            }
+            if(rule==null||!rule.archiveAndPrune())return result.put("reason",rule==null?"OWNER_CONTRACT_REQUIRED":rule.policy);
+            if(cutoff==null)return result.put("reason","LIVE_HISTORY_TAIL_HAS_NO_CUTOFF");
+            if(table.equals(DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB)&&!deferredConsumersInstalled(copy))
+                return result.put("reason","DEFERRED_CONSUMER_SCHEMA_INCOMPLETE");
+            String[] args=rule.args(cutoff.issue,cutoff.openTime);
+            String[] query=java.util.Arrays.copyOf(args,args.length+1);
+            query[args.length]=String.valueOf(row);
+            try(Cursor c=copy.rawQuery("SELECT ("+rule.eligibleSql+") FROM "+table+" WHERE rowid=?",query)){
+                if(!c.moveToFirst())throw new IllegalStateException("RETENTION_FROZEN_ROW_DISAPPEARED");
+                return result.put("reason",c.getInt(0)==1?"AWAITING_VERIFIED_ARCHIVE_AND_LIVE_CAS":"PROTECTED_BY_OWNER_PREDICATE")
+                        .put("cutoffIssue",cutoff.issue).put("cutoffTime",cutoff.openTime);
+            }
+        }catch(android.database.sqlite.SQLiteException unavailable){
+            return result.put("reason","DEPENDENCY_OR_SCHEMA_UNAVAILABLE").put("readError",unavailable.getClass().getSimpleName());
+        }
+    }
+
     static org.json.JSONObject archiveMeasuresR344(SQLiteDatabase copy) throws org.json.JSONException {
         org.json.JSONObject tables=new org.json.JSONObject();
         // The indexed key prefix restricts work to at most three counters per registered owner.
@@ -312,12 +343,14 @@ public final class DataRetentionGovernorR900 {
                 new String[]{RetentionRevisionSchemaCP12.GROWTH})){installed=c.moveToFirst();}
         // Byte use is measured by the existing dbstat census in the same immutable snapshot.
         // Budgets signal the archive owner. Neither threshold gives a deletion permit.
+        Cutoff historyCutoff=readCutoff(copy,AppConfig.MAX_LOCAL_HISTORY_SAVE-1);
         for(String name:RetentionTableRegistryCP12.GROWTH_TABLES){
             org.json.JSONObject row=tables.optJSONObject(name);
             if(row==null){row=new org.json.JSONObject();tables.put(name,row);}
             RetentionTableRegistryCP12.Rule rule=RetentionTableRegistryCP12.growthRule(name);
             row.put("owner",RetentionTableRegistryCP12.growthOwner(name)).put("reviewRowBudget",RetentionTableRegistryCP12.growthRowBudget(name))
                 .put("reviewByteBudget",StorageBudgetR31.NORMAL_DISK_BYTES/RetentionTableRegistryCP12.GROWTH_TABLES.size())
+                .put("firstRetained",firstRetainedR344(copy,name,rule,historyCutoff))
                 .put("physicalByteSource","STORAGE_CENSUS.txt / measuredBytesByOwnerTable")
                 .put("policy",rule==null?"KEEP_UNTIL_OWNER_PROOF":rule.policy)
                 .put("eligibilityHash",rule==null?org.json.JSONObject.NULL:RetentionTableRegistryCP12.hashForTable(name))

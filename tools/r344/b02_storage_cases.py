@@ -78,13 +78,13 @@ def writer_restart(serial, source, output):
 
 # The package opens these exact originals again before CHECK and after download.
 REFS={
-    "R344-009":("b02-storage-suite.json","b02-custody.log","b02-snapshot.log","b02-full-raw-replacement.json",
+    "R344-009":("b02-storage-suite.json","b02-custody.log","b02-snapshot.log","b02-full-raw-replacement.json","b02-full-raw-replacement.log",
                 "signed-report-readbacks.json","field211-b01-five-exports.json","b02-field211-predecessor-upgrade.json"),
-    "R344-010":("b02-storage-suite.json","b02-retention.log","b02-table-growth.json","b02-deferred-replay.json"),
-    "R344-011":("b02-storage-suite.json","b02-overflow.log","b02-mutable-revision.json","b02-research-after-drain.json"),
+    "R344-010":("b02-storage-suite.json","b02-retention.log","b02-table-growth.json","b02-deferred-replay.json","b02-deferred.log"),
+    "R344-011":("b02-storage-suite.json","b02-overflow.log","b02-mutable-revision.json","b02-mutable.log","b02-research-after-drain.json"),
     "R344-012":("b02-storage-suite.json","persistBeforeProcessDeathAndRecordIndependentLoss.log",
                 "recoverAfterProcessDeathAndDrainOriginal.log","b02-writer-restart.json"),
-    "R344-013":("b02-storage-suite.json","b02-startup.log","b02-startup-upgrade.json"),
+    "R344-013":("b02-storage-suite.json","b02-startup.log","b02-startup-upgrade.json","b02-seedPreviousStartupOriginals.log","b02-reopenPreviousStartupAfterCover.log"),
 }
 
 
@@ -98,15 +98,66 @@ def verify(current,get_bytes,apk,run):
         raw=get_bytes("b02-"+case+".log")
         if entry["exitCode"]!=0 or digest(raw)!=entry["sha256"] or DEVICE_METHODS[case] not in " ".join(entry["argv"]):
             raise ValueError("B02_NATIVE_ORIGINAL:"+case)
-    before=json.loads(get_bytes("b02-writer-restart.json"))
-    if before["before"]["value"]["session"]==before["after"]["value"]["session"]:
-        raise ValueError("B02_PROCESS_RESTART_REQUIRED")
-    for name in ("b02-table-growth.json","b02-deferred-replay.json","b02-mutable-revision.json",
-                 "b02-research-after-drain.json","b02-full-raw-replacement.json","b02-startup-upgrade.json"):
-        original=json.loads(get_bytes(name))
-        if (original["sourceCommit"]!=current["sourceCommit"] or original["apkSha256"]!=apk
-                or str(original["run"])!=str(run)):
+    from b01_report_cases import verify_native_log
+    def reopen(document, filename, field, key="readback", nested=None):
+        original=get_bytes(filename)
+        if digest(original)!=document["rawSha256"] or document["exitCode"]!=0:
+            raise ValueError("B02_STORAGE_ORIGINAL_BYTES:"+filename)
+        verify_native_log(original)
+        line,=re.findall(rb"^INSTRUMENTATION_STATUS: "+field.encode()+rb"=(.+)$",original,re.MULTILINE)
+        value=json.loads(line)
+        if nested:value=value[nested]
+        if value!=document[key]:
+            raise ValueError("B02_STORAGE_ORIGINAL_CONTENT:"+filename)
+        return value
+
+    for case,entry in report["cases"].items():
+        verify_native_log(get_bytes("b02-"+case+".log"))
+    writer=json.loads(get_bytes("b02-writer-restart.json"))
+    before=reopen(writer["before"],"persistBeforeProcessDeathAndRecordIndependentLoss.log","r344Storage","value")
+    after=reopen(writer["after"],"recoverAfterProcessDeathAndDrainOriginal.log","r344Storage","value")
+    if (before["session"]==after["session"] or before["source"]!=current["sourceCommit"]
+            or after["source"]!=current["sourceCommit"] or before["eventSha256"]!=after["eventSha256"]
+            or before["businessCount"]!=2 or after["businessCount"]!=2 or before["lossCount"]<1
+            or before["lossCount"]!=after["lossCount"] or not before["lossRanges"]
+            or before["lossRanges"]!=after["lossRanges"] or after["persisted"]["commit_outcome"]!="COMMITTED"):
+        raise ValueError("B02_DEATH_LOSS_OR_BUSINESS_CHANGED")
+    cases={"b02-table-growth":"retention","b02-deferred-replay":"deferred","b02-mutable-revision":"mutable",
+           "b02-research-after-drain":"overflow","b02-full-raw-replacement":"full-raw-replacement",
+           "b02-startup-upgrade":"startup-upgrade"}
+    facts={}
+    for name,case in cases.items():
+        document=json.loads(get_bytes(name+".json"))
+        if (document["sourceCommit"]!=current["sourceCommit"] or document["apkSha256"]!=apk
+                or str(document["run"])!=str(run)):
             raise ValueError("B02_STORAGE_READBACK_IDENTITY:"+name)
+        if case=="startup-upgrade":
+            a=reopen(document["before"],"b02-seedPreviousStartupOriginals.log","r344StartupUpgrade")
+            b=reopen(document["after"],"b02-reopenPreviousStartupAfterCover.log","r344StartupUpgrade")
+            if (a["originalFrames"]!=b["originalFrames"] or len(set(a["originalFrames"]))!=17
+                    or a["open"]!=b["open"] or a["owner"]!=b["owner"] or b["allFrames"]!=898 or b["interrupted"]!=1
+                    or a["installedVersion"]>=b["installedVersion"] or document["afterInstall"]["apkSha256"]!=apk
+                    or document["beforeInstall"]["uid"]!=document["afterInstall"]["uid"] or not b["sealed"]
+                    or any(not re.fullmatch("[a-f0-9]{64}",r["sha256"]) or r["bytes"]<=0 for r in b["sealed"])):
+                raise ValueError("B02_STARTUP_IN_PLACE_REOPEN")
+        else:
+            facts[case]=reopen(document,"b02-"+case+".log","field173Readback" if case=="overflow" else "r344Storage",
+                               nested="readback" if case=="overflow" else None)
+    d=facts["deferred"]
+    g=facts["retention"]
+    m=facts["mutable"]
+    o=facts["overflow"]
+    f=facts["full-raw-replacement"]
+    if (d["actions"]!=1200 or d["numbers"]!=100 or d["slices"]<2 or not re.fullmatch("[a-f0-9]{64}",d["actionSpaceSha256"])
+            or set(d["rejections"])!={"changed-score","partial-cursor","missing-ack","changed-blob"}
+            or g["insertEvents"]!=5016 or g["deleteEvents"]!=16 or g["pinnedCopies"]!=1 or g["retained"]!=5000
+            or g["afterRollback"]!=5000 or g["dbBytes"]<=0 or m["sealedEvent"]==m["nextEvent"] or not m["corruptOriginalRejected"]
+            or m["sealedOccurrences"]!=2 or m["nextOccurrences"]!=1 or m["openMinuteRows"]!=1 or o["verifiedOverflowEvents"]!=26
+            or o["rows"]!=2 or o["depthBeforeResearch"]>=24 or not re.fullmatch("[a-f0-9]{64}",o["researchDatasetSha256"])
+            or f["distinctSnapshots"]!=5 or f["protectedOriginals"]!=4 or f["phase"]!="COVERED_FAILURE_READY"
+            or f["profileRejection"]!="REPORT_CLEANUP_PROFILE_OR_SNAPSHOT_MISMATCH" or f["leaseRejection"]!="REPORT_CLEANUP_ACTIVE_SHARE"):
+        raise ValueError("B02_STORAGE_CASE_SEMANTICS")
+
 
 def startup_upgrade_phase(serial, scope, owner, output, method):
     from b01_report_cases import instrument_command, verify_native_log
