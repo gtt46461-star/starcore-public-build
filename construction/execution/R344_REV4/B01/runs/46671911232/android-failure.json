@@ -1,0 +1,7 @@
+{
+  "jobId": 142729143191,
+  "runId": 46671911232,
+  "error": "REPORT_ENTRY_NOT_FOUND",
+  "exitCode": 1,
+  "log": "2026-12-01T15:03:08.7283791Z Traceback (most recent call last):\n2026-12-01T15:03:08.7291167Z   File \"/home/runner/work/starcore-public-build/starcore-public-build/app-source/tools/r342/ci_candidate_tests.py\", line 543, in <module>\n2026-12-01T15:03:08.7291539Z     main()\n2026-12-01T15:03:08.7291850Z   File \"/home/runner/work/starcore-public-build/starcore-public-build/app-source/tools/r342/ci_candidate_tests.py\", line 486, in main\n2026-12-01T15:03:08.7292230Z     verify_previous_field211_upgrade(serial, apk, release, build, originals)\n2026-12-01T15:03:08.7292879Z   File \"/home/runner/work/starcore-public-build/starcore-public-build/app-source/tools/r342/ci_candidate_tests.py\", line 270, in verify_previous_field211_upgrade\n2026-12-01T15:03:08.7293510Z     driver.report_entry()\n2026-12-01T15:03:08.7293970Z   File \"/home/runner/work/starcore-public-build/starcore-public-build/app-source/tools/r342/report_ui_driver.py\", line 111, in report_entry\n2026-12-01T15:03:08.7312244Z ##[error]    raise RuntimeError('REPORT_ENTRY_NOT_FOUND')\n2026-12-01T15:03:08.7313081Z RuntimeError: REPORT_ENTRY_NOT_FOUND\n2026-12-01T15:03:08.7384802Z ##[error]The process '/usr/bin/sh' failed with exit code 1\n2026-12-01T15:03:08.7386121Z ##[group]Terminate Emulator\n"
+}
