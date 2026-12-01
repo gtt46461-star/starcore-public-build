@@ -154,6 +154,7 @@ jobs:
             app/build/test-results/testDebugUnitTest/
             app/build/reports/tests/
             evidence/r27/ci/
+            app/build/reports/lint-results-*.xml
             package-receipt/
           if-no-files-found: warn
   emulator:

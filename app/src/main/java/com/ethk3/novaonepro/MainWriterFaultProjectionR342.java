@@ -4,6 +4,7 @@ import android.app.ActivityManager;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
+import android.os.Build;
 import android.provider.Settings;
 import com.ethk3.novaonepro.strategyv2.IssueTimelineWriterR30;
 import com.ethk3.novaonepro.strategyv2.JsonR27;
@@ -130,11 +131,13 @@ final class MainWriterFaultProjectionR342 {
     static String bootIdentity(Context context, String ownerEpoch) {
         String boot = IssueTimelineWriterR30.bootId();
         if (boot.startsWith("KERNEL_BOOT:")) return boot;
-        try {
-            int count = Settings.Global.getInt(context.getContentResolver(), Settings.Global.BOOT_COUNT, -1);
-            if (count >= 0) return "ANDROID_BOOT_COUNT:" + count;
-        } catch (SecurityException unavailable) {
-            // Use a verified observation of the exact still-running owner when a device hides boot count.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            try {
+                int count = Settings.Global.getInt(context.getContentResolver(), Settings.Global.BOOT_COUNT, -1);
+                if (count >= 0) return "ANDROID_BOOT_COUNT:" + count;
+            } catch (SecurityException unavailable) {
+                // Some devices hide the system boot counter.
+            }
         }
         return ownerEpoch == null ? null : "EXACT_LIVE_OWNER_EPOCH:" + ownerEpoch;
     }

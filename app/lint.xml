@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <lint>
-    <!-- Release CI pins the wrapper. Keep plugin and product lint active elsewhere. -->
+    <!-- The Gradle wrapper is pinned by version and download digest. -->
     <issue id="AndroidGradlePluginVersion">
-        <ignore regexp="[/\\\\]gradle[/\\\\]wrapper[/\\\\]gradle-wrapper\.properties$" />
+        <ignore regexp="(^|.*/)gradle/wrapper/gradle-wrapper[.]properties$" />
     </issue>
 </lint>

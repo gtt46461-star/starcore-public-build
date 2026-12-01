@@ -6,11 +6,11 @@
   "controlled_changes": [
     {
       "after_role": "BUILD_CONTRACT",
-      "after_sha256": "caf12a0b8a345629ca045bb1ffe352fad475475ab239ca31b4bcbc62c4d27371",
+      "after_sha256": "664acb26759e9bfe7d82cbfae4d13b248eec6cb6e1e2fa0f898bef17762620aa",
       "before_role": "BUILD_CONTRACT",
       "before_sha256": "944d1d5d69f441246328258271546dfce78fa6f2ad91c2ba71717b95db886cc2",
       "path": "app/build.gradle",
-      "rationale": "CTRL-04 embeds the external batch policy binding through the existing build identity generation task.",
+      "rationale": "CTRL-04 binds the external policy to build identity. B01-CTRL-02 keeps the product lint detector active with only the pinned wrapper path excepted.",
       "reviewer": "STARCORE B01 REV4"
     },
     {
@@ -951,12 +951,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "cebbc9eddd7a963e7116185588e3cd1fcbf858f5143e44793d922be604b95f23",
+      "after_sha256": "73671a85194e687bccbebe10da18e5c5810ffef41ac0cd5110e387d9f948d8a1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/MainWriterFaultProjectionR342.java",
-      "rationale": "Apply the independent immutable snapshot bracket only to the matching producer while retaining verified historical data.",
-      "reviewer": "STARCORE R34.4 B01 report owner review"
+      "rationale": "R344-008 uses the Android boot counter only on supported API levels and retains the existing exact owner-epoch fallback.",
+      "reviewer": "STARCORE B01 REV4"
     },
     {
       "after_role": "PRESENTATION",
@@ -10376,7 +10376,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "d48d3811823241b8b783e036187e53f926630cca1c5f49a7b6141f9964a13187",
+  "reviewed_input_provenance_sha256": "6e68ecaa25c9f9219724c15e30603bc41184a2baf5d6dad64b378d77aa1c0270",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
