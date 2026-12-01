@@ -1,30 +1,86 @@
-name: R34.4 numeric originals and signed preflight diagnosis
+name: R34.4 snapshot recovery and original numerical receipts
 on:
   push:
     branches: ['verification/r344-report-recovery-20261201']
 permissions:
   contents: read
 jobs:
-  reopen-219-preflight:
+  android:
     runs-on: ubuntu-latest
-    permissions:
-      actions: read
-      contents: read
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: confirmed-retry-source
+            source: de086a399e3b46dcadde2840d6f6690526f60424
+            classes: com.ethk3.novaonepro.DrawDependencyAndroidCP12Test#confirmedLiveRetriesRetainTheirExactObligationsWhenOriginalsAreMissing
+          - name: snapshot-sqlite-proof
+            source: 5493846105bed4ecc718f7298fc2ae0c1bb4fc94
+            classes: com.ethk3.novaonepro.ReportSnapshotRecoveryR344Test
+    env:
+      ENGINEERING_SOURCE: ${{ matrix.source }}
+      CASES: ${{ matrix.classes }}
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v4
         with:
-          name: r342-run-46572743002-originals
-          path: originals
-          run-id: 46572743002
-          github-token: ${{ github.token }}
-      - name: Read the sealed preflight decision
+          path: app-source
+          ref: ${{ matrix.source }}
+          fetch-depth: 1
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Verify fixed source and restore sealed build inputs
+        run: |
+          set -euo pipefail
+          test "$(git -C app-source rev-parse HEAD)" = "$ENGINEERING_SOURCE"
+          git -C app-source fetch --no-tags --unshallow --filter=blob:none origin "$ENGINEERING_SOURCE"
+          bash app-source/tools/r342/ci_plan_inputs.sh
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1'
+      - name: Isolated emulator access
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: default
+          ram-size: 4096M
+          disable-animations: true
+          script: >-
+            cd app-source && ./gradlew --no-daemon --max-workers=4 :app:connectedDebugAndroidTest
+            -Pr30Instrumentation=true
+            -Pandroid.testInstrumentationRunnerArguments.class="$CASES"
+            -Pandroid.testInstrumentationRunnerArguments.r30Sandbox=R344_57731121157731121157731121120601
+            -Pandroid.testInstrumentationRunnerArguments.field173Context=$(python3 -c 'import base64,json,os; print(base64.urlsafe_b64encode(json.dumps({"sourceCommit":os.environ["ENGINEERING_SOURCE"]}).encode()).decode())')
+            ; result=$?; adb logcat -d -s STARCORE_R343:I System.out:I > "$RUNNER_TEMP/r344-android-readback.log";
+            grep -E 'R344 startup archive|R344 hosted numerical fixture|R343_FIELD_NATIVE' "$RUNNER_TEMP/r344-android-readback.log" || true; exit "$result"
+      - name: Read the original Android result and failure causes
+        if: always()
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import json
-          result, = Path("originals").rglob("preflight.json")
-          print("R344_219_PREFLIGHT", json.dumps(json.loads(result.read_bytes()),ensure_ascii=False))
+          from xml.etree.ElementTree import parse
+          for path in Path("app-source/app/build/outputs/androidTest-results/connected").rglob("TEST-*.xml"):
+              root = parse(path).getroot()
+              for case in root.findall(".//testcase"):
+                  failure = case.find("failure")
+                  print(case.attrib.get("classname"), case.attrib.get("name"), "PASS" if failure is None else "FAIL")
+                  if failure is not None:
+                      print(failure.text or failure.attrib.get("message"))
           PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r344-android-engineering-${{ matrix.name }}
+          path: |
+            app-source/app/build/outputs/androidTest-results/connected
+            ${{ runner.temp }}/r344-android-readback.log
+          if-no-files-found: warn
   collect-native-training-readback:
     runs-on: ubuntu-latest
     timeout-minutes: 55
@@ -76,10 +132,10 @@ jobs:
           arguments = base64.urlsafe_b64encode(json.dumps({"sourceCommit":source}).encode()).decode()
           for destination in ("app/build/outputs/apk/debug","app/build/outputs/apk/androidTest/debug"):
               apk, = Path(destination).glob("*.apk")
-              subprocess.run(["adb","install","-t",str(apk)],check=True)
+              subprocess.run(["adb","install","-r","-t",str(apk)],check=True)
           command = ["adb","shell","am","instrument","-w","-r",
                      "-e","class",os.environ["CASES"],
-                     "-e","r30Sandbox","R344_57731121157731121157731121120601",
+                     "-e","r30Sandbox","R344_57731121157731121157731121120602",
                      "-e","field173Context",arguments,
                      "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"]
           result = subprocess.run(command,capture_output=True,text=True,timeout=600)
@@ -101,7 +157,12 @@ jobs:
           arch: x86_64
           ram-size: 4096M
           disable-animations: true
-          script: cd app-source && ./gradlew --no-daemon --max-workers=4 :app:assembleDebug :app:assembleDebugAndroidTest -Pr30Instrumentation=true && python3 "$RUNNER_TEMP/read-native.py"
+          script: >-
+            cd app-source && ./gradlew --no-daemon --max-workers=4 :app:connectedDebugAndroidTest
+            -Pr30Instrumentation=true -Pandroid.testInstrumentationRunnerArguments.class="$CASES"
+            -Pandroid.testInstrumentationRunnerArguments.r30Sandbox=R344_57731121157731121157731121120601
+            -Pandroid.testInstrumentationRunnerArguments.field173Context=$(python3 -c 'import base64,json,os; print(base64.urlsafe_b64encode(json.dumps({"sourceCommit":os.environ["ENGINEERING_SOURCE"]}).encode()).decode())')
+            && python3 "$RUNNER_TEMP/read-native.py"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
