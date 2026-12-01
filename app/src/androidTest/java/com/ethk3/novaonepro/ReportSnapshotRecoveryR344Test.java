@@ -41,6 +41,7 @@ public final class ReportSnapshotRecoveryR344Test {
                     .put("mode","FULL_REPORT").put("releaseHash",release).put("includeRawEvidence",i==1).toString());
         }
         try (ReportPublicationCP12.Lease lease = ReportPublicationCP12.shared(new File(jobs,"1".repeat(64)))) {
+            ReportPublicationCP12.pruneTerminal(root,"");
             JSONObject inventory = ReportPublicationCP12.snapshotCustodyR344(root,()->true);
             assertTrue(inventory.getBoolean("enumerationComplete"));
             R344B02StorageNativeTest.emit("CUSTODY",inventory);
@@ -62,6 +63,13 @@ public final class ReportSnapshotRecoveryR344Test {
                 assertEquals("KEEP_ORIGINAL_UNTIL_SAME_SNAPSHOT_RECOVERY_OR_VERIFIED_REPLACEMENT",row.getString("protection"));
             }
         }
+        File cancelled=new File(jobs,"3".repeat(64));
+        File metadata=new File(cancelled,"job.json");
+        ReportJobJournalCP12.Job state=ReportJobJournalCP12.Job.parse(ReportJobJournalCP12.readAtomic(metadata,65536));
+        state.stage="CANCELLED";
+        ReportJobJournalCP12.writeAtomic(metadata,state.json().toString());
+        ReportPublicationCP12.pruneTerminal(root,"");
+        assertEquals(snapshots[3],ReportArchiveCP4.hash(new File(cancelled,"snapshot.db")));
     }
 
     @Test public void durableSnapshotStaysUsableBeforeAttachmentClosure() throws Exception {

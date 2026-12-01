@@ -299,9 +299,10 @@ def run_device(serial, build, output):
         argv=instrument_command(serial,method,scope,real=case=="deferred")
         identity=base64.urlsafe_b64encode(json.dumps(dict(context,case=case)).encode()).decode()
         argv[-1:-1]=["-e","field173Context",identity]
-        proc=subprocess.run(argv,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=480)
-        (output/("b02-"+case+".log")).write_bytes(proc.stdout)
+        original=output/("b02-"+case+".log")
         try:
+            proc=subprocess.run(argv,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=480)
+            original.write_bytes(proc.stdout)
             proc.check_returncode()
             verify_native_log(proc.stdout)
             if case=="compaction":
@@ -348,11 +349,15 @@ def run_device(serial, build, output):
                 write(output/"b02-research-after-drain.json",dict(context,argv=argv,exitCode=proc.returncode,
                     rawSha256=digest(proc.stdout),readback=facts))
             outcomes[case]={"argv":argv,"exitCode":proc.returncode,"sha256":digest(proc.stdout)}
-        except (RuntimeError,ValueError,subprocess.CalledProcessError) as exc:
-            failures[case]=str(exc)
+        except subprocess.TimeoutExpired as exc:
+            original.write_bytes(exc.stdout or b"")
+            failures[case]={"error":"TIMEOUT","timeoutSeconds":exc.timeout,"argv":argv,
+                            "outputSha256":digest(original.read_bytes())}
+        except (OSError,RuntimeError,ValueError,KeyError,TypeError,subprocess.SubprocessError) as exc:
+            failures[case]={"error":type(exc).__name__,"reason":str(exc),"argv":argv}
     try:
         writer_restart(serial,source,output)
-    except (RuntimeError,ValueError,subprocess.SubprocessError) as exc:
+    except (OSError,RuntimeError,ValueError,KeyError,TypeError,subprocess.SubprocessError) as exc:
         failures["writer-restart"]=str(exc)
     write(output/"b02-storage-suite.json",dict(context,cases=outcomes,failures=failures))
     return failures

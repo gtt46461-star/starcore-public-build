@@ -1347,7 +1347,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "32a3ea7bb104966219bda4a2838ef7d512d2d190022db2418e32f743b810cc6e",
+      "after_sha256": "e972457342cda7f606a5db45e79ef9dfdc20e57ef17f22b8464b7c98bce90429",
       "before_role": "NUMERIC",
       "before_sha256": "89361bf6c0e1ace0627bf596a4f5c3ca824886afd5fc538184f63cd2980eecda",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "0f6d4688accc04f7362193d3a99d3df38d7e25531ed70c71f47661d27f31b274",
+  "reviewed_input_provenance_sha256": "77b6118111e7b7cacf293b58d1ad9e75ccfa7d78beaa457e4b4b4ccdcf9c4a2d",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

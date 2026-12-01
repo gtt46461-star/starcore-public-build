@@ -425,13 +425,36 @@ public final class ReportPublicationCP12 {
   pruneTerminal(root,current);
  }
 
- public static void pruneTerminal(File root,String current)throws Exception{File jobs=new File(root,"jobs");File[] dirs=DirectoryCursorR31.children(jobs,1024);
-  // R13-P34: >48 job directories or one unreadable job.json used to throw here; cleanup then stopped for good and
-  // every later failed full report left one more jobs/<id>/snapshot.db behind. Both cases now clean instead.
-  for(File d:dirs){if(d.getName().equals(current))continue;ReportJobJournalCP12.Job state;
-   try{state=ReportJobJournalCP12.Job.parse(ReportJobJournalCP12.readAtomic(new File(d,"job.json"),65536));}
-   catch(Exception unreadable){if(ReportBudgetSU2.abandoned(d,System.currentTimeMillis())){cleanChildren(d,Collections.<String>emptySet());if(!d.delete())throw new IOException("REPORT_TERMINAL_CLEANUP");}continue;}
-   if(new File(d,"published.json").exists()){if(state.stage.equals("READY_TO_SHARE"))ReportCleanupR31.enrollReadyDirectoryR31(d,state);continue;}if(state.stage.equals("FAILED")&&new File(d,"snapshot.db").exists())continue; /* failed sole input is protected capacity debt */ if(state.stage.equals("FAILED")||state.stage.equals("CANCELLED")||state.stage.equals("RETENTION_READY")){cleanChildren(d,Collections.<String>emptySet());if(!d.delete())throw new IOException("REPORT_TERMINAL_CLEANUP");ReportJobJournalCP12.removeCancellation(root,state.jobId);}}}
+ public static void pruneTerminal(File root,String current)throws Exception {
+  for(File directory:DirectoryCursorR31.children(new File(root,"jobs"),1024)){
+   String id=directory.getName();
+   if(id.equals(current)||!id.matches("[0-9a-f]{64}"))continue;
+   ReportJobJournalCP12.Job state;
+   try{state=ReportJobJournalCP12.Job.parse(readCustodyMetadata(directory,"job.json",65536));}
+   catch(Exception unreadable){continue;}
+   if(!id.equals(state.jobId))continue;
+   if(new File(directory,"published.json").exists()){
+    if("READY_TO_SHARE".equals(state.stage))ReportCleanupR31.enrollReadyDirectoryR31(directory,state);
+    continue;
+   }
+   if(!"FAILED".equals(state.stage)&&!"CANCELLED".equals(state.stage)&&!"RETENTION_READY".equals(state.stage))continue;
+   // Retention pages have a separate durable receipt. Full report inputs can
+   // outlive their request, including a cancellation before the ZIP was sealed.
+   if("FULL_REPORT".equals(state.mode)&&containsUnreleasedInput(directory))continue;
+   if(tryDeleteRecoveryR31(directory))ReportJobJournalCP12.removeCancellation(root,state.jobId);
+  }
+ }
+
+ private static boolean containsUnreleasedInput(File directory)throws IOException{
+  try(DirectoryCursorR31 cursor=DirectoryCursorR31.open(directory)){
+   File child;
+   while((child=cursor.next())!=null){
+    String name=child.getName();
+    if(!"job.json".equals(name)&&!"share.lock".equals(name))return true;
+   }
+  }
+  return false;
+ }
 
  /** Expire terminal metadata, including failures before request publication. Pending work is protected. */
  public static void pruneRequestMetadata(File root,long now)throws Exception {
@@ -459,6 +482,10 @@ public final class ReportPublicationCP12 {
    boolean protectedRecovery=false;for(String kind:new String[]{"recovery","saf-parts"})if(new File(root,kind+"/"+id).isDirectory()&&!ReportBudgetSU2.retirableRecovery(root,id))protectedRecovery=true;if(protectedRecovery)continue;
    String cancelJob=new JSONObject(ReportJobJournalCP12.readAtomic(ack,8192)).optString("jobId","");
    File request=new File(requests,id+".json");
+   if(cancelJob.matches("[0-9a-f]{64}")){
+    File workspace=ReportArchiveVerifierCP12.inside(root,"jobs/"+cancelJob);
+    if(workspace.isDirectory()&&!new File(workspace,"published.json").exists()&&containsUnreleasedInput(workspace))continue;
+   }
    boolean allRetired=true;
    for(String relative:new String[]{"observations/"+id,"recovery/"+id,"saf-parts/"+id}) {
     File generated=ReportArchiveVerifierCP12.inside(root,relative);
