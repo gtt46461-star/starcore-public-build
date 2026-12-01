@@ -1,8 +1,7 @@
 {
-  "batch": "B02",
-  "source": "a10c787ca9c00131a24b27bf2ec02e89fcdbc80a",
-  "repairBatch": "B01",
-  "policyCommit": "7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6",
-  "ledgerCommit": "f20c9074fb4d464a49f119a0b78c8b9ec2bd288b",
-  "recoveryBuild": "46716816952"
+  "batch": "B03",
+  "repairBatch": "B02",
+  "source": "b45d6ff549ccf61eeccfdedba2a934504c6c080f",
+  "ledgerCommit": "c5158f9c3af658094d3a789d800a0b770aa7b9cb",
+  "policyCommit": "7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6"
 }

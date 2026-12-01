@@ -483,11 +483,15 @@ jobs:
             git -C app-source fetch -q --no-tags "https://github.com/${GITHUB_REPOSITORY}.git" "$field_plan_commit"
           fi
       - id: rev4
-        name: Bind B01 to the approved source and active persistent ledger
-        if: ${{ steps.request.outputs.stage == 'B02' && hashFiles('app-source/release/field211_plan_binding.json') != '' }}
+        name: Bind the repair batch to the approved source and active persistent ledger
+        if: ${{ hashFiles('app-source/release/field211_execution_policy.json') != '' }}
         shell: bash
         run: |
           set -euo pipefail
+          repair=$(jq -er .repairBatch app-source/release/field211_execution_policy.json)
+          [[ "$repair" =~ ^B(0[1-9]|1[01])$ ]]
+          [[ "$STAGE" == "$(printf 'B%02d' "$((10#${repair:1}+1))")" ]]
+          previous_batch=$(printf 'B%02d' "$((10#${repair:1}-1))")
           policy=7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6
           relative=construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4
           state=construction/execution/R344_REV4
@@ -495,22 +499,23 @@ jobs:
           git -C app-source fetch -q --no-tags "$url" "$policy" refs/heads/verification/r344-rev4-state
           ledger=$(git -C app-source ls-remote --exit-code "$url" refs/heads/verification/r344-rev4-state | cut -f1)
           if [[ "$GITHUB_EVENT_NAME" == push ]]; then
-            jq -e --arg ledger "$ledger" --arg policy "$policy" '.ledgerCommit==$ledger and .policyCommit==$policy and .repairBatch=="B01"' dispatch/.github/r342-release-request.json
+            jq -e --arg ledger "$ledger" --arg policy "$policy" --arg batch "$repair" '.ledgerCommit==$ledger and .policyCommit==$policy and .repairBatch==$batch' dispatch/.github/r342-release-request.json
           fi
           git -C app-source cat-file -e "$ledger^{commit}"
           git -C app-source merge-base --is-ancestor 0913044f00ad8696862f0e2a0cbe3caa1529b29e "$SOURCE"
           mkdir -p "$RUNNER_TEMP/rev4" "$RUNNER_TEMP/engineering"
           git -C app-source archive "$policy" "$relative" | tar -x -C "$RUNNER_TEMP/rev4"
           git -C app-source show "$ledger:$state/EXECUTION_LEDGER.json" > "$RUNNER_TEMP/rev4-ledger.json"
-          git -C app-source archive "$ledger" "$state/B01/probes" "$state/B01/review-scope.json" | tar -x -C "$RUNNER_TEMP/rev4"
-          echo "R344_REVIEW_INPUTS=$RUNNER_TEMP/rev4/$state/B01" >> "$GITHUB_ENV"
-          git -C app-source show "$ledger:$state/B01/authorized-source.json" > "$RUNNER_TEMP/rev4-source.json"
-          jq -e --arg s "$SOURCE" --arg p "$policy" '.sourceCommit==$s and .policyCommit==$p and .batch=="B01"' "$RUNNER_TEMP/rev4-source.json"
+          git -C app-source archive "$ledger" "$state/$repair/probes" "$state/$repair/review-scope.json" | tar -x -C "$RUNNER_TEMP/rev4"
+          echo "R344_REVIEW_INPUTS=$RUNNER_TEMP/rev4/$state/$repair" >> "$GITHUB_ENV"
+          git -C app-source show "$ledger:$state/$repair/authorized-source.json" > "$RUNNER_TEMP/rev4-source.json"
+          jq -e --arg s "$SOURCE" --arg p "$policy" --arg batch "$repair" '.sourceCommit==$s and .policyCommit==$p and .batch==$batch' "$RUNNER_TEMP/rev4-source.json"
           plan="$RUNNER_TEMP/rev4/$relative"
-          python3 -B "$plan/tools/batch_guard.py" status --plan "$plan" --ledger "$RUNNER_TEMP/rev4-ledger.json" | jq -e '.nextBatch=="B01" and .states.B01=="ACTIVE"'
-          previous=$(jq -er .batches.B00.acceptanceSha256 "$RUNNER_TEMP/rev4-ledger.json")
-          jq -e --arg prev "$previous" --arg policy "$policy" '.repairBatch=="B01" and .previousAcceptanceSha256==$prev and .policyCommit==$policy' app-source/release/field211_execution_policy.json
+          python3 -B "$plan/tools/batch_guard.py" status --plan "$plan" --ledger "$RUNNER_TEMP/rev4-ledger.json" | jq -e --arg batch "$repair" '.nextBatch==$batch and .states[$batch]=="ACTIVE"'
+          previous=$(jq -er --arg prev "$previous_batch" '.batches[$prev] | select(.status=="SIGNED_ENGINEERING_ACCEPTED") | .acceptanceSha256' "$RUNNER_TEMP/rev4-ledger.json")
+          jq -e --arg prev "$previous" --arg policy "$policy" --arg batch "$repair" '.repairBatch==$batch and .previousAcceptanceSha256==$prev and .policyCommit==$policy' app-source/release/field211_execution_policy.json
           printf 'R344_LEDGER=%s\nR344_PLAN=%s\n' "$RUNNER_TEMP/rev4-ledger.json" "$plan" >> "$GITHUB_ENV"
+          echo "R344_BATCH=$repair" >> "$GITHUB_ENV"
           echo "ledger=$ledger" >> "$GITHUB_OUTPUT"
           jq -n --arg source "$SOURCE" --arg dispatch "$GITHUB_WORKFLOW_SHA" --arg ref "$GITHUB_WORKFLOW_REF" --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" --arg ledger "$ledger" --arg previous "$previous" --arg policy "$policy" '{sourceCommit:$source,dispatchCommit:$dispatch,workflowRef:$ref,run:$run,attempt:$attempt,ledgerCommit:$ledger,previousAcceptanceSha256:$previous,policyCommit:$policy}' > "$RUNNER_TEMP/engineering/rev4-dispatch.json"
       - uses: actions/setup-java@v4
@@ -594,7 +599,7 @@ jobs:
             '{sourceCommit:$source,dispatchCommit:$dispatch,command:$command,exitCode:$exitCode,xmlSha256:$xmlSha256}' \
             > "$RUNNER_TEMP/engineering/lint-release-receipt.json"
           exit "$rc"
-      - name: Verify candidate-bound B01 guard, dispatch, semantic, writer and lint regressions
+      - name: Verify candidate-bound repair guard, dispatch, semantic, writer and lint regressions
         if: ${{ steps.rev4.outputs.ledger != '' }}
         working-directory: app-source
         run: |
@@ -603,7 +608,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: ${{ steps.rev4.outputs.ledger != '' }}
         with:
-          name: b01-instrumentation-${{ github.run_id }}
+          name: ${{ env.R344_BATCH }}-instrumentation-${{ github.run_id }}
           path: app-source/app/build/outputs/apk/androidTest/debug/*.apk
           if-no-files-found: error
       - name: Enable KVM for the disposable Android emulator
@@ -842,16 +847,19 @@ jobs:
             mkdir -p "$RUNNER_TEMP/rev4"
             git archive "$policy" "$relative" | tar -x -C "$RUNNER_TEMP/rev4"
             export R344_PLAN="$RUNNER_TEMP/rev4/$relative" R344_LEDGER="$state_repo/$d/EXECUTION_LEDGER.json"
-            checkpoint="$d/B01/runs/$R344_ORIGINAL_BUILD_RUN"
+            repair=$(jq -er .repairBatch release/field211_execution_policy.json)
+            [[ "$repair" =~ ^B(0[1-9]|1[01])$ ]]
+            [[ "$STAGE" == "$(printf 'B%02d' "$((10#${repair:1}+1))")" ]]
+            checkpoint="$d/$repair/runs/$R344_ORIGINAL_BUILD_RUN"
             if [[ "$recorded" != "$expected" ]]; then
               [[ "$(git -C "$state_repo" rev-parse HEAD^)" == "$expected" ]]
               [[ "$(cat "$state_repo/$checkpoint/checked-source")" == "$SOURCE" ]]
-              [[ "$(jq -r .batches.B01.checkedCandidateSha256 "$R344_LEDGER")" =~ ^[0-9a-f]{64}$ ]]
+              [[ "$(jq -r --arg batch "$repair" '.batches[$batch].checkedCandidateSha256' "$R344_LEDGER")" =~ ^[0-9a-f]{64}$ ]]
             fi
             git -C "$state_repo" config user.name github-actions
             git -C "$state_repo" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
             sdk="$ANDROID_HOME/build-tools/36.0.0"
-            guard=(--plan "$R344_PLAN" --ledger "$R344_LEDGER" --repo "$PWD" --batch B01 --evidence "$candidate" --apksigner "$sdk/apksigner" --aapt "$sdk/aapt")
+            guard=(--plan "$R344_PLAN" --ledger "$R344_LEDGER" --repo "$PWD" --batch "$repair" --evidence "$candidate" --apksigner "$sdk/apksigner" --aapt "$sdk/aapt")
             persist() {
               local message=$1 remote
               remote=$(git -C "$state_repo" ls-remote --exit-code origin "refs/heads/$state_ref" | cut -f1)
@@ -873,7 +881,7 @@ jobs:
               cp "$RUNNER_TEMP/guard-check.json" "$state_repo/$checkpoint/check.json"
               echo "$SOURCE" > "$state_repo/$checkpoint/checked-source"
             fi
-            persist "CHECK B01 $SOURCE in build $R344_ORIGINAL_BUILD_RUN, publication $GITHUB_RUN_ID"
+            persist "CHECK $repair $SOURCE in build $R344_ORIGINAL_BUILD_RUN, publication $GITHUB_RUN_ID"
             if [[ "$R344_LIVE_RECOVERY" == true ]]; then
               hosted="$state_repo/$d/B01/probes/hosted_recovery.py"
               python3 -B "$hosted" negative "$candidate"
@@ -930,9 +938,9 @@ jobs:
               cp "$RUNNER_TEMP/received/DELIVERY_R342.json" "$state_repo/$checkpoint/hosted/"
               python3 -B "$hosted" race "$recorded" "refs/heads/$state_ref"
             else
-              persist "ACCEPT B01 $SOURCE after release download in run $GITHUB_RUN_ID"
+              persist "ACCEPT $repair $SOURCE after release download in run $GITHUB_RUN_ID"
             fi
-            python3 -B "$R344_PLAN/tools/batch_guard.py" status --plan "$R344_PLAN" --ledger "$R344_LEDGER" | jq -e '.states.B01=="SIGNED_ENGINEERING_ACCEPTED"'
+            python3 -B "$R344_PLAN/tools/batch_guard.py" status --plan "$R344_PLAN" --ledger "$R344_LEDGER" | jq -e --arg batch "$repair" '.states[$batch]=="SIGNED_ENGINEERING_ACCEPTED"'
           fi
       - uses: actions/upload-artifact@v4
         if: always()
@@ -941,5 +949,5 @@ jobs:
           path: |
             ${{ runner.temp }}/r342-index.json
             ${{ runner.temp }}/received/DELIVERY_R342.json
-            ${{ runner.temp }}/rev4-state/construction/execution/R344_REV4/B01/runs/*/hosted/
+            ${{ runner.temp }}/rev4-state/construction/execution/R344_REV4/*/runs/*/hosted/
           if-no-files-found: warn
