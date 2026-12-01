@@ -1,0 +1,132 @@
+[
+  {
+    "run": 46568036061,
+    "job": 142371863883,
+    "sourceCommit": "2734e471c2b924979ae95b299d6ccaab9993d657",
+    "scope": "ISOLATED_ANDROID_API34_DEBUG",
+    "tests": "Three report checkpoint tests including full catalog reuse",
+    "status": "completed",
+    "conclusion": "success",
+    "logUrl": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46568036061/job/142371863883",
+    "originals": [
+      {
+        "name": "r344-android-engineering-report-last-check",
+        "artifactId": 15448544688,
+        "sha256": "sha256:1280a0d15947e0b3c2783af6521cc0c2e707eed0d8e4f8ba604dfc8bc7fc983b",
+        "expiresAt": "2027-03-01T03:22:27Z"
+      }
+    ]
+  },
+  {
+    "run": 46566080111,
+    "job": 142365245609,
+    "sourceCommit": "0521e11195ed3a6b4b9a2aaa58379b72b405dbb2",
+    "scope": "ISOLATED_ANDROID_API34_DEBUG",
+    "tests": "881 original startup rows across two sealed archives and active journal",
+    "status": "completed",
+    "conclusion": "success",
+    "logUrl": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46566080111/job/142365245609",
+    "originals": [
+      {
+        "name": "r344-android-engineering-startup-evidence",
+        "artifactId": 15448552374,
+        "sha256": "sha256:f98a89a7bbeb2da05761df6a5ea4c2259fd30221b9fad84d9e819b8aa3b879b1",
+        "expiresAt": "2027-03-01T03:06:35Z"
+      }
+    ]
+  },
+  {
+    "run": 46568647466,
+    "job": 142373922000,
+    "sourceCommit": "e19ae125a8f277119a33565a142043c1e6bfe68b",
+    "scope": "ISOLATED_ANDROID_API34_DEBUG",
+    "tests": "26 real pending writer fault payloads preserved and drained with a full hot table",
+    "status": "completed",
+    "conclusion": "success",
+    "logUrl": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46568647466/job/142373922000",
+    "originals": [
+      {
+        "name": "r344-android-engineering-fault-overflow",
+        "artifactId": 15448849092,
+        "sha256": "sha256:b850c20080eb2449ec05c3fd074ad8438deab385f57cc82cfb176c34664e2bbc",
+        "expiresAt": "2027-03-01T03:27:26Z"
+      }
+    ]
+  },
+  {
+    "run": 46568647466,
+    "job": 142373922196,
+    "sourceCommit": "e19ae125a8f277119a33565a142043c1e6bfe68b",
+    "scope": "ISOLATED_ANDROID_API34_DEBUG",
+    "tests": "Original archive-backed writer unblock and field backfill regression",
+    "status": "completed",
+    "conclusion": "success",
+    "logUrl": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46568647466/job/142373922196",
+    "originals": [
+      {
+        "name": "r344-android-engineering-archived-fault-regression",
+        "artifactId": 15449189324,
+        "sha256": "sha256:6e72736ee0acfbc3f6be42ed07c534ddcda4599add580ce70976d14b172e1108",
+        "expiresAt": "2027-03-01T03:27:26Z"
+      }
+    ]
+  },
+  {
+    "run": 46567383704,
+    "job": 142369661718,
+    "sourceCommit": "b7eb732dbec4185e55ecb92c4f97076ef35193c6",
+    "scope": "ISOLATED_ANDROID_API34_DEBUG",
+    "tests": "Fair admission and exact prepared replay methods passed; combined suite failed separately",
+    "status": "completed",
+    "conclusion": "failure",
+    "logUrl": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46567383704/job/142369661718",
+    "originals": []
+  },
+  {
+    "run": 46568955028,
+    "job": 142374982892,
+    "sourceCommit": "a6e43349cd930ad1f3c6bad8efc4095559c1de39",
+    "scope": "ISOLATED_ANDROID_API34_DEBUG",
+    "tests": "Engineering mutation fixture failed before proposal commit",
+    "status": "completed",
+    "conclusion": "failure",
+    "logUrl": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46568955028/job/142374982892",
+    "originals": [
+      {
+        "name": "r344-android-engineering-structural-mutation",
+        "artifactId": 15448609925,
+        "sha256": "sha256:ec152ae2cbba26801bdfeb69bfaeca6ba738bb08364528213d76ce211401eefd",
+        "expiresAt": "2027-03-01T03:30:00Z"
+      }
+    ]
+  },
+  {
+    "run": 46568036061,
+    "job": 142371864000,
+    "sourceCommit": "b7eb732dbec4185e55ecb92c4f97076ef35193c6",
+    "scope": "ISOLATED_ANDROID_API34_DEBUG",
+    "tests": "Two older rolling cases failed in their combined run",
+    "status": "completed",
+    "conclusion": "failure",
+    "logUrl": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46568036061/job/142371864000",
+    "originals": [
+      {
+        "name": "r344-android-engineering-rolling-regression",
+        "artifactId": 15449148697,
+        "sha256": "sha256:54ad958e8330aaa7f7224ec59d3904f45c6cd83619c4b6ba9be295f059889274",
+        "expiresAt": "2027-03-01T03:22:27Z"
+      }
+    ]
+  },
+  {
+    "run": 46570824057,
+    "job": 142381244280,
+    "sourceCommit": "d80bac2982ea8dcbae4a90cbb57b480f5463d4b5",
+    "scope": "ISOLATED_ANDROID_API34_DEBUG",
+    "tests": "Matching authorization, settlement receipt and R18 stored-chart projection",
+    "status": "in_progress",
+    "conclusion": null,
+    "logUrl": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46570824057/job/142381244280",
+    "originals": []
+  }
+]

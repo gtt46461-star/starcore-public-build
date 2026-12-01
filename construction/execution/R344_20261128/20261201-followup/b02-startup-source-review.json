@@ -1,0 +1,32 @@
+{
+  "files": {
+    "release/r82_training_invalidation.json": {
+      "after": "4e2f97fa1515ca59b52fabcb102af26fb90d84592f766108ce50ecde94575ca2",
+      "before": "3c7637b517f12708e5bbc6b03cbb1fb7aa76c6bdffa80c08c01abcbaff792bed"
+    },
+    "release/research_dependencies_r967.json": {
+      "after": "db8b1425b16084b43db6a2383d9eff03eaca762d1e8dfd0e2ce16da445b9bf7f",
+      "before": "db8b1425b16084b43db6a2383d9eff03eaca762d1e8dfd0e2ce16da445b9bf7f"
+    }
+  },
+  "prior": "9d0132dd9e5ec5f2f957a554dd3814b075c5b453",
+  "review": [
+    {
+      "afterSha256": "5476447c6926a766403fd3af8dacffde13581a837643cb1877ea1defedf70d8b",
+      "beforeSha256": "a22f236d1ae77f896ea46b6d964c2a754decc4b4456f758ccc7237fe5d5d0ddb",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java",
+      "rationale": "R344-013 through registered immutable startup attachments. Include verified closed segments and all referenced failure bodies within their pre-existing producer budget, and record unavailable evidence using the report attachment owner.",
+      "reviewer": "CODEX_R344_013",
+      "role": "NUMERIC"
+    },
+    {
+      "afterSha256": "7c175969b1f71b685e6ef757eacc41f322b7a048a13f4c346eb69796b77ed995",
+      "beforeSha256": "114ee449a4cadfc7a70bcfbc18ade01430289bbe46eb842b7ae067b462973aa7",
+      "path": "app/src/main/java/com/ethk3/novaonepro/StartupStageJournalR341.java",
+      "rationale": "R344-013 with the existing startup journal. A sealed and verified segment retains closed tokens before replacement and durable probe accounting reads their original reservations. Open tokens and the recent circuit state remain hot.",
+      "reviewer": "CODEX_R344_013",
+      "role": "NUMERIC"
+    }
+  ],
+  "scope": "SOURCE_IDENTITY_ONLY"
+}

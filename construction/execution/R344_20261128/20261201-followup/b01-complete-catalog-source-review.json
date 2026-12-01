@@ -1,0 +1,32 @@
+{
+  "files": {
+    "release/r82_training_invalidation.json": {
+      "after": "a9728e17f8bcb212f27cf3e6008ecbbef2fb92b277e98655d806fa93d61386cd",
+      "before": "50e584a8798d4c37e89f2e36b71eb7de568001436d716b40d577e1cdce674450"
+    },
+    "release/research_dependencies_r967.json": {
+      "after": "db8b1425b16084b43db6a2383d9eff03eaca762d1e8dfd0e2ce16da445b9bf7f",
+      "before": "db8b1425b16084b43db6a2383d9eff03eaca762d1e8dfd0e2ce16da445b9bf7f"
+    }
+  },
+  "prior": "f4be2ff4662f8d740f7bf89f23297a3a1e22f956",
+  "review": [
+    {
+      "afterSha256": "1374cdc652b3fee434ec6dc66db157d684035487a9a6e77b24b2d0ec6138ecb9",
+      "beforeSha256": "7cd2b62895e6d9eac1d09147a22749baf51e0a2e8e21af1acb580158d738b509",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportCatalogCP4.java",
+      "rationale": "R344-005 uses the existing canonical 96-check count and calls the existing snapshot slice owner once the last check and its full evidence have been emitted.",
+      "reviewer": "CODEX_R344_005",
+      "role": "NUMERIC"
+    },
+    {
+      "afterSha256": "41d444e7752cb87c078b7c137b06ca34cf87398290b56a470dc73c726cba3d1c",
+      "beforeSha256": "d478ddb205f541399637e18ce2a5a5f95a625cc9116ad6e03bfbfe83038c46ed",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportCheckSliceR344.java",
+      "rationale": "R344-005 retains a verified full catalog on a frozen snapshot across an interruption in later sections, including all original failure records and render references.",
+      "reviewer": "CODEX_R344_005",
+      "role": "PRESENTATION"
+    }
+  ],
+  "scope": "SOURCE_IDENTITY_ONLY"
+}

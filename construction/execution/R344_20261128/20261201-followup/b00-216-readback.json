@@ -1,0 +1,74 @@
+{
+  "apk": {
+    "bytes": 29940787,
+    "sha256": "3d3c26c093390dfe9bf0c736d726a47a6e92574bf4b6d799fd6654ccc856fcb4",
+    "zipCrc": "OK",
+    "sourceCommit": "5dd136a37de23680181a807d442493fb683e6ca6"
+  },
+  "reports": [
+    {
+      "profile": "COMPACT_DIAGNOSTIC",
+      "jobId": "71af32cfa7024c3e835b308eefd3ac29a1228bc1eb2e117b45f31ed6ff994b8d",
+      "bytes": 3475653,
+      "sha256": "8344430440102a59b176b03ce27a0ea7fda135dcd2000821b35cd87728e81dee",
+      "snapshotSha256": "a9fe76be40cc02b8f555e657eaa106bd591eb3635d56e64417e280ad2f4ce850",
+      "archiveManifestSha256": "bb8cdf7eead926cb6e2ba855c72e0690fbb69e6bc741996d40bfb184f1ca7615"
+    },
+    {
+      "profile": "COMPACT_DIAGNOSTIC",
+      "jobId": "bdb3befea2bcfe9293c6cb1670a88444d0c68c4101fcce6b024af764981eb06e",
+      "bytes": 3505657,
+      "sha256": "7949cb260236c7abc7e17cdaf90d805ce8b43dc936c27fee13acfa7317d33a6b",
+      "snapshotSha256": "ba5854cd7ccadb775456d4ff4de1f219eda5422d17a8e79c0360466ad0f7bc6e",
+      "archiveManifestSha256": "9f8d35d90a4fc2552478594aa765abfd17e2b1e0a86708fbddf76d95b3591ac4"
+    },
+    {
+      "profile": "FULL_RAW",
+      "jobId": "ab254be239f9c067e40f8ce5c5e1dcd10153963bfdb7858d2b3a0329a7739782",
+      "bytes": 26745178,
+      "sha256": "f1332eeec355160a5fe22a3a33d594a726d304195fde4d6c9607ed28b9659043",
+      "snapshotSha256": "054b41e94f84d93f5215f27b3d8aa2f61f8af2fb08c94f0ceb2bb08f0e3b6f25",
+      "archiveManifestSha256": "7501dd05f8c516fd6a804c8e6fe90882561db90f5b94616970c2dfb2143d36dc"
+    },
+    {
+      "profile": "COMPACT_DIAGNOSTIC",
+      "jobId": "6392be9d4876aec50ce5482b4e9eefd2738a2ca0efddad8648497874b5f3e5df",
+      "bytes": 3728618,
+      "sha256": "aa2a7cfc81c9d2474d03486ff51b3245e2ef66923e550d4e3745e68c8b0ae480",
+      "snapshotSha256": "90572899be4073e868224388c04d0beda004e225c13f6812c54e5cf3cdb995c6",
+      "archiveManifestSha256": "871a0d3f539ee092218c0de5823921c152a107f7f1f4fb56ff1f707597164a36"
+    }
+  ],
+  "cancel": {
+    "jobId": "dd51f236fe911ce69830b886d0d899942131a7df8c8d44513a89e2d009b5dc1e",
+    "terminal": "CANCELLED",
+    "published": false,
+    "stageBeforeCancellation": "INDEXING"
+  },
+  "scope": "DISPOSABLE_ANDROID_API34_ORIGINAL_SIGNATURE",
+  "versionCode": 577311216,
+  "packageName": "com.starcore.research.r13",
+  "originalCertificateSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+  "buildRun": 46563948366,
+  "apkArtifact": 15448096554,
+  "originalsArtifact": 15448076608,
+  "readbackRun": 46568036061,
+  "readbackJob": 142371863534,
+  "share": "FAILED_NO_RECEIVER_AT_ORIGINAL_ANDROID_CHOOSER",
+  "publication": "WITHHELD",
+  "reportModes": [
+    "ORIGINAL_211_COMPACT",
+    "CANDIDATE_216_COMPACT",
+    "CANDIDATE_216_FULL_RAW",
+    "CANDIDATE_216_COMPACT"
+  ],
+  "eachReportVerified": [
+    "SAF_OPEN_URI",
+    "ZIP_CRC",
+    "LENGTH",
+    "SHA256",
+    "MANIFEST",
+    "SOURCE_APK_BINDING",
+    "SNAPSHOT_JOB_BINDING"
+  ]
+}

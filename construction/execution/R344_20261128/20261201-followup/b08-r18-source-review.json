@@ -1,0 +1,24 @@
+{
+  "files": {
+    "release/r82_training_invalidation.json": {
+      "after": "767e60855bdb2715a6627590463d81c4660288ce97442ddd8a174ec8e64a61fd",
+      "before": "8daaf6b888bb0a01b1c9eeaf66909e1cbfd11230e3cc64f05af7531567f7106d"
+    },
+    "release/research_dependencies_r967.json": {
+      "after": "ef856d06fa611982639884513e47f1acaea8b88da17c6cbe1dc3cec3986f7874",
+      "before": "ef856d06fa611982639884513e47f1acaea8b88da17c6cbe1dc3cec3986f7874"
+    }
+  },
+  "prior": "a6e43349cd930ad1f3c6bad8efc4095559c1de39",
+  "review": [
+    {
+      "afterSha256": "fe30790de82bc1dce72bf6767d59ae1166794d6e3a74c767a10a5dbb1be04d0a",
+      "beforeSha256": "c067b8ff3280c2e5749f1358fc8e637482651a7ce81e694209638c9a68adbed4",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchProvenanceGraphR30R1.java",
+      "rationale": "Reviewed sealed R18 projection only. A matching read-only original receipt is required for each REAL edge. Keep original verification SQL, exact settlement identity and scope, frozen authorization, and other graph owners unchanged.",
+      "reviewer": "CODEX_R344_040",
+      "role": "NUMERIC"
+    }
+  ],
+  "scope": "SOURCE_IDENTITY_ONLY"
+}

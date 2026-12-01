@@ -1,0 +1,40 @@
+{
+  "files": {
+    "release/r82_training_invalidation.json": {
+      "after": "884b3ac18093debfe1f2b5a482a69593a9b375fb3ab811a55e058745d4440dee",
+      "before": "4e2f97fa1515ca59b52fabcb102af26fb90d84592f766108ce50ecde94575ca2"
+    },
+    "release/research_dependencies_r967.json": {
+      "after": "fbfe314fe9796a26b6d242f33613bc836e09c185967acae978e1023cd75ccc8f",
+      "before": "db8b1425b16084b43db6a2383d9eff03eaca762d1e8dfd0e2ce16da445b9bf7f"
+    }
+  },
+  "prior": "0521e11195ed3a6b4b9a2aaa58379b72b405dbb2",
+  "review": [
+    {
+      "afterSha256": "33bb666ef44c03a035a31ed8a279d39830977e984681e1437daed4686682dabb",
+      "beforeSha256": "ea41a80c5420c40589df75e097d59d5c9a7288f0124a6940437d220c5ac34f3c",
+      "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
+      "rationale": "R344-011 registers an explicit operation of the existing fault-archive control writer with the original single writer and live-freeze precedence.",
+      "reviewer": "CODEX_R344_011",
+      "role": "NUMERIC"
+    },
+    {
+      "afterSha256": "180d24e06c28a6e7dce69d8dee9fdaf3cea1d67b74f13116e3c91484362fb25a",
+      "beforeSha256": "76d1aae7071edcfb4b7f175a28469b64c9722daf99016f1dc7b1395ddb29df13",
+      "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeFaultOriginalStoreR335.java",
+      "rationale": "R344-011 seals each independent writer event via the existing disk reservation, byte codec, CAS and matching commit locator. No hot rows are deleted or overwritten during overflow.",
+      "reviewer": "CODEX_R344_011",
+      "role": "NUMERIC"
+    },
+    {
+      "afterSha256": "ed29a29609cfd660c4db9e629ecf20ca6f536a62a33f6b1b202693742a339cc1",
+      "beforeSha256": "6bab54537bce052814e8d13a3ccc1b10f7c611b5c4d1587bd64ca51d9ba6aba9",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldFaultsR31.java",
+      "rationale": "R344-011 retries only a confirmed rolled-back hot-capacity rejection, verifies all outbox entries and the original batch receipt, and avoids recursively enqueuing the overflow write itself.",
+      "reviewer": "CODEX_R344_011",
+      "role": "NUMERIC"
+    }
+  ],
+  "scope": "SOURCE_IDENTITY_ONLY"
+}

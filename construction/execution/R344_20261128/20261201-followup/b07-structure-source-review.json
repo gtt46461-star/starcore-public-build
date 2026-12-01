@@ -1,0 +1,24 @@
+{
+  "files": {
+    "release/r82_training_invalidation.json": {
+      "after": "8daaf6b888bb0a01b1c9eeaf66909e1cbfd11230e3cc64f05af7531567f7106d",
+      "before": "577ef178bf66d8a3bbea268a929ad4ef8e9b892460f0fcc9514b819415cff08b"
+    },
+    "release/research_dependencies_r967.json": {
+      "after": "ef856d06fa611982639884513e47f1acaea8b88da17c6cbe1dc3cec3986f7874",
+      "before": "ef856d06fa611982639884513e47f1acaea8b88da17c6cbe1dc3cec3986f7874"
+    }
+  },
+  "prior": "07cba0ba190de6a9a6bcb9271a179ed124667da7",
+  "review": [
+    {
+      "afterSha256": "cd1a18e9d87582018a726e51e50695b263ec706df20bce230899818c141dfbcb",
+      "beforeSha256": "30aec42498ffe8c5a5c71b75a5eeb01643b5d5c8b7c677210e8384a15b2c68aa",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java",
+      "rationale": "Read the original registered atoms by exact ID for graph-only mutations and sealed proposals. Keep the original eligibility, immutable proposal/fence, candidate compiler and Director TRAIN transaction without requiring unrelated registry rows.",
+      "reviewer": "CODEX_R344_032",
+      "role": "NUMERIC"
+    }
+  ],
+  "scope": "SOURCE_IDENTITY_ONLY"
+}
