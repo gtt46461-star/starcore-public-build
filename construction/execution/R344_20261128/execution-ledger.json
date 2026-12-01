@@ -2140,17 +2140,20 @@
         "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46577961053",
         "20261201-followup/b06-committed-learned-artifact.json",
         "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46577961053/job/142405105514",
-        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46577961053/artifacts/15454615222"
+        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46577961053/artifacts/15454615222",
+        "训练在旧进程实际提交检查点后继续准备一批、尚未提交时终止。新进程沿原队列恢复同任务、protocol、输入和检查点，task generation 11→12，原 checkpoint generation 10；重放已提交租约被原提交拒绝，最终读回280步、验证与数值模型。"
       ],
       "negative_evidence": [
         "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46567383704/job/142369661718",
         "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46574681534/job/142396888064"
       ],
-      "output_artifacts": [],
+      "output_artifacts": [
+        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46583194848/artifacts/15455707899"
+      ],
       "verification": {
         "implementation": "PARTIAL",
         "host": "SIX_REAL_NUMERICAL_KERNELS_HOST_AND_R967_REVIEW",
-        "android_migration": "API34_FIXED_GRAPH_FIRST_FREEZE_AND_INDEPENDENT_LINEAR_280_OPTIMIZER_STEPS_VERIFIED",
+        "android_migration": "FIRST_FREEZE_FIXED_OPTIMIZER_AND_REAL_DEVELOPMENT_PROCESS_REPLACEMENT_VERIFIED_ENGINEERING_SUBSET",
         "field_runtime": "NOT_RUN",
         "natural_quality": "NOT_PROVEN_WHERE_APPLICABLE",
         "signed_apk": "NOT_RUN",
@@ -2357,18 +2360,20 @@
         "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46571222682/job/142382584661",
         "20261201-followup/b07-rolling-commit-source-review.json",
         "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46579986359",
-        "现场外隔离原生夹具：实际赛前SHADOW→精确结算→同原件rolling head、模型、200步与发布offer。没有自然标签或正式REAL资格。"
+        "现场外隔离原生夹具：实际赛前SHADOW→精确结算→同原件rolling head、模型、200步与发布offer。没有自然标签或正式REAL资格。",
+        "训练在旧进程实际提交检查点后继续准备一批、尚未提交时终止。新进程沿原队列恢复同任务、protocol、输入和检查点，task generation 11→12，原 checkpoint generation 10；重放已提交租约被原提交拒绝，最终读回280步、验证与数值模型。"
       ],
       "negative_evidence": [
         "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46568036061/job/142371864000"
       ],
       "output_artifacts": [
-        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46582708872/artifacts/15456256457"
+        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46582708872/artifacts/15456256457",
+        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46583194848/artifacts/15455707899"
       ],
       "verification": {
         "implementation": "PARTIAL_OPTIMIZER_COMMIT_WINDOW",
         "host": "SEMANTIC_SOURCE_REVIEW",
-        "android_migration": "ORIGINAL_SHADOW_PREDRAW_SETTLE_AND_200_ROLLING_OPTIMIZER_STEPS_PASSED",
+        "android_migration": "OWNED_ROLLING_200_AND_DEVELOPMENT_RESTART_CHECKPOINT_NATIVE_VERIFIED_ENGINEERING_SUBSET",
         "field_runtime": "NOT_RUN",
         "natural_quality": "NOT_PROVEN_WHERE_APPLICABLE",
         "signed_apk": "NOT_RUN",
@@ -3526,12 +3531,12 @@
       "git_bundle": null,
       "delivery_url": null,
       "download_readback": null,
-      "status": "ANDROID_ENGINEERING_FIXED_FIRST_FREEZE_AND_INDEPENDENT_LINEAR_OPTIMIZER_VERIFIED",
+      "status": "ANDROID_FIXED_FIRST_FREEZE_AND_LINEAR_OPTIMIZER_AND_ACTUAL_PROCESS_REPLACEMENT_VERIFIED",
       "blockers": [
         "用户实际旧训练输入和数值原件缺失。",
         "B03正式交付未完成。"
       ],
-      "next_action": "接原attempt0、同identity跨进程claim和完整初始冻结正反例。",
+      "next_action": "补其余内核、FEATURES和rolling阶段中断、准确现场原件及同签名工程导出。",
       "dependencies": [
         "B00",
         "B03"
@@ -3789,7 +3794,7 @@
     "E09": "NOT_RUN_ON_CURRENT_SIGNED_APK",
     "E10": "NOT_RUN_ON_CURRENT_SIGNED_APK"
   },
-  "statusAsOfUtc": "2026-12-01T05:39:03+00:00",
+  "statusAsOfUtc": "2026-12-01T05:41:20.596Z",
   "verifiedPublicReleaseVersionCode": 577311220,
   "bootstrapRerun": {
     "raw_log": "20261201/bootstrap.log",
@@ -4274,6 +4279,64 @@
           "rawTarget": "202611250522"
         },
         "sourceCommit": "83c91d90dc30fec2b8c0864fe4ca321386cf63c8"
+      }
+    },
+    "training_process_replacement": {
+      "artifact": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46583194848/artifacts/15455707899",
+      "originalTestSource": "ae2c72987a97a65d5f90226a3237f509e3075a03",
+      "before": {
+        "dataScope": {
+          "cutoff": 1795651200000,
+          "databaseIdentity": "9b0ea2d2-6697-423d-b037-d7a45a0dac12",
+          "notApplicableReason": "",
+          "role": "ENGINEERING_SYNTHETIC",
+          "target": "202611251050"
+        },
+        "readback": {
+          "beforeRestart": {
+            "checkpoint": "1a77729d2b9796c2e8948528c11052c290530adc3f4fb25c9a3d9e9b3601e3d9",
+            "checkpointGeneration": 10,
+            "cursor": "TRAIN|3|412|1a77729d2b9796c2e8948528c11052c290530adc3f4fb25c9a3d9e9b3601e3d9",
+            "databaseIdentity": "9b0ea2d2-6697-423d-b037-d7a45a0dac12",
+            "input": "2c7f904cf6a00042b2beb511da91ed16302e629cc92dd13d972c835aa555b719",
+            "learner": "CP12-FAMILY-53ed50b1523d35543fa0d742",
+            "owner": "fecf027f-fe86-446e-9fdb-97ff825df7be",
+            "phase": "TRAIN",
+            "pid": 2522,
+            "protocol": "3880aabfee1bba748580ec8f9cadb96fe4b57bdc6d446adf57c2076af16ff1b5",
+            "status": "RUNNING",
+            "taskGeneration": 11,
+            "taskId": "42ea3ee7fce23eef4beb6f0bbe43877cbebcc1eafa67baf067fa68c2fbea086f",
+            "uncommitted": "9f809ba3eebe6e6772cfd810a71574360185137334efd7db99c361e9cdcd397f"
+          }
+        },
+        "sourceCommit": "ae2c72987a97a65d5f90226a3237f509e3075a03"
+      },
+      "after": {
+        "dataScope": {
+          "cutoff": 1795651200000,
+          "databaseIdentity": "9b0ea2d2-6697-423d-b037-d7a45a0dac12",
+          "notApplicableReason": "",
+          "role": "ENGINEERING_SYNTHETIC",
+          "target": "202611251050"
+        },
+        "readback": {
+          "afterRestart": {
+            "checkpoint": "1a77729d2b9796c2e8948528c11052c290530adc3f4fb25c9a3d9e9b3601e3d9",
+            "checkpointGeneration": 10,
+            "owner": "3075778b-e4ae-4837-b59e-4d17ff6a691f",
+            "pid": 2578,
+            "taskGeneration": 12,
+            "taskId": "42ea3ee7fce23eef4beb6f0bbe43877cbebcc1eafa67baf067fa68c2fbea086f"
+          },
+          "artifactHash": "73c8cf44e57843c97a9e94e3f74cb9d1906be8d426d819ade32060badb637ce1",
+          "developmentReceipt": "7ed6a729c70cbe8573e1815024b810aea1c7626d12dd512252a08ac0aa9e980c",
+          "learner": "CP12-FAMILY-53ed50b1523d35543fa0d742",
+          "modelHash": "e057e4992639a7e8ff60c5d8ce5fb884957619bedf4dbfa8d8a09506e4ed5df0",
+          "optimizerSteps": 280,
+          "validationHash": "f3a80f4836bc4b79eea9b4e706d56f3266ba6d70c0cfdf097727f1b3f8008f9f"
+        },
+        "sourceCommit": "ae2c72987a97a65d5f90226a3237f509e3075a03"
       }
     }
   },
