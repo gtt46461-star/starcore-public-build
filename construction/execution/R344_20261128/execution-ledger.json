@@ -13,32 +13,81 @@
         "source-manifest.json#/verifiedInstallationR341：source=5c7f1b36eaee6036df280e85835bb0fb4ce0b40d；versionCode=577311211",
         "main=6e762807be3b36affccaeab230d44d540a16f8c8；app/src/main/java+manifest+build.gradle与211共622文件差异；main缺多个已安装研究类。"
       ],
-      "application_source_commit": "1186d8b0b1ae20beee182e8dfad5ec7fbb3539c7",
-      "original_owner_methods": [],
-      "file_deltas": [],
+      "application_source_commit": "5dd136a37de23680181a807d442493fb683e6ca6",
+      "original_owner_methods": [
+        "prepare_field_batch.apply",
+        "verify_211.verify",
+        "ci_candidate_tests.signed_report_campaign",
+        "build_identity.signed_originals"
+      ],
+      "file_deltas": [
+        {
+          "path": "app/src/main/java/com/ethk3/novaonepro/ReleaseManifestR926.java",
+          "beforeSha256": "d821003fc7525dee3f9fcabe70eae7f567554e5c73e38eb351dadafaaac705bd",
+          "afterSha256": "8dd5b6f45acd28678e830d5ca7dcf960996a69fd85ff4ba35d24c010ae217ed9"
+        },
+        {
+          "path": "release/release_identity.properties",
+          "beforeSha256": "66a56c77105fd31a566c9a4e060db8cf89b39636bf67f8bdf6e716850c19f6ca",
+          "afterSha256": "1a42dbfbe421f8c7b9745da498cf67159606e99d4c3888f1c01c7887051a2b6b"
+        },
+        {
+          "path": "release/release_manifest.json",
+          "beforeSha256": "7e176c17583d4963b6812f7a4a7e058fc0580433043a3f5d028abd67b53af3bd",
+          "afterSha256": "6366cf9efbf31ac591da18c4f02850edcab789f2267785cd6afb8925cbce203f"
+        },
+        {
+          "path": "tools/r342/ci_candidate_tests.py",
+          "beforeSha256": "2e6d79c1339035ed18989a8b8b7974aa3c05c999f6a1f467f86b9b290e1ed0de",
+          "afterSha256": "2ceee39d0eb22b8fbd5aa7f79533d5aff64ddccaf133c9c4bb417bc1f35b4c85"
+        },
+        {
+          "path": "tools/r342/report_ui_driver.py",
+          "beforeSha256": "7f9a77441a60f1574e12971258138a5c604e74a95989aa1b80c8851fc8431418",
+          "afterSha256": "9f3da06dc252e7dda8b271bf4dcb13570b18c714f4ff5dbdb29c8db6912b3467"
+        },
+        {
+          "path": "tools/r344/build_identity.py",
+          "beforeSha256": "b510dad9f2d75ec72b5a18eee42b74eaa183dcd85b793ce01ba921d21e52d890",
+          "afterSha256": "d9248739312b65d7566781596c5d7ea3d7b5cbc7eea3cd02fb1a18bf229d7524"
+        },
+        {
+          "path": "tools/r344/report_interactions.py",
+          "beforeSha256": "46b0ff1f6c4dba9df65e1cc84ab985ecba8460c09ebc32cad9bf07f7eda48388",
+          "afterSha256": "45f6ddb5fb9ddfb09d1a55432594648c848ab58d065406cc44823ffb8a7fc757"
+        },
+        {
+          "path": "verification/r36-stubs/com/ethk3/novaonepro/BuildConfig.java",
+          "beforeSha256": "bbd616273f65ef366b531e0b5d2617e8c5b912ac3aea1f65736b1b33548e69e1",
+          "afterSha256": "c2acb25c4395c92d4c138c857a958d6bdaa3e5f8cb13a3ad8f2f4229905aab36"
+        }
+      ],
       "disposition": "IN_PROGRESS",
-      "implementation_commit": "bbae40285a45b771ac8824fe2d8eb7f7cc84e953",
-      "implementation_or_preservation_reason": null,
+      "implementation_commit": "5dd136a37de23680181a807d442493fb683e6ca6",
+      "implementation_or_preservation_reason": "固定211安装摘要、签名、生产目录和合法后代。封包消费同一候选的取消、SAF和实际分享字节回执。",
       "commands": [],
       "positive_evidence": [
         "verified-211.json",
-        "version-prepared.json",
-        "version-resumed.json",
-        "semantic-readback.json"
+        "20261201/archive-host.txt",
+        "20261201/version-577311216.json"
       ],
-      "negative_evidence": [],
+      "negative_evidence": [
+        "20261201/b00-577311215-failure.txt"
+      ],
       "output_artifacts": [],
       "verification": {
         "implementation": "PARTIAL",
-        "host": "PINNED_INSTALLATION_AND_SEMANTICS_VERIFIED",
-        "android_migration": "NOT_RUN",
+        "host": "ORIGINAL_211_SOURCE_APK_ZIP_AND_VERSION_TRANSACTION_VERIFIED",
+        "android_migration": "EARLIER_PARTIAL",
         "field_runtime": "NOT_RUN",
         "natural_quality": "NOT_PROVEN_WHERE_APPLICABLE",
-        "signed_apk": "BUILD_REQUESTED",
+        "signed_apk": "BUILD_AND_UI_RETEST_IN_PROGRESS",
         "device": "NOT_RUN"
       },
-      "blockers": [],
-      "next_action": "核同批原签名APK、重复导出和实际跨进程分享读回，再核下载。",
+      "blockers": [
+        "候选216的完整CI和发布下载读回尚未完成。"
+      ],
+      "next_action": "保存本批完整签名报告原件和发布下载回执。",
       "original_source_files": [
         "release/release_manifest.json",
         "release/field173_plan_binding.json",
@@ -59,32 +108,81 @@
         "{\"file_and_json_path\": \"DIAGNOSTIC_SCOPE.json#/tables/332\", \"value\": \"r33_research_input_head=0, no longer null\"}",
         "{\"file_and_json_path\": \"R30_REPORT.json#/objectIndex/boundedPayloads\", \"value\": {\"chartObjectIndex\": \"14/14\", \"repairFrameIndex\": \"17/17\", \"omitted\": 0}}"
       ],
-      "application_source_commit": "1186d8b0b1ae20beee182e8dfad5ec7fbb3539c7",
-      "original_owner_methods": [],
-      "file_deltas": [],
+      "application_source_commit": "5dd136a37de23680181a807d442493fb683e6ca6",
+      "original_owner_methods": [
+        "prepare_field_batch.apply",
+        "verify_211.verify",
+        "ci_candidate_tests.signed_report_campaign",
+        "build_identity.signed_originals"
+      ],
+      "file_deltas": [
+        {
+          "path": "app/src/main/java/com/ethk3/novaonepro/ReleaseManifestR926.java",
+          "beforeSha256": "d821003fc7525dee3f9fcabe70eae7f567554e5c73e38eb351dadafaaac705bd",
+          "afterSha256": "8dd5b6f45acd28678e830d5ca7dcf960996a69fd85ff4ba35d24c010ae217ed9"
+        },
+        {
+          "path": "release/release_identity.properties",
+          "beforeSha256": "66a56c77105fd31a566c9a4e060db8cf89b39636bf67f8bdf6e716850c19f6ca",
+          "afterSha256": "1a42dbfbe421f8c7b9745da498cf67159606e99d4c3888f1c01c7887051a2b6b"
+        },
+        {
+          "path": "release/release_manifest.json",
+          "beforeSha256": "7e176c17583d4963b6812f7a4a7e058fc0580433043a3f5d028abd67b53af3bd",
+          "afterSha256": "6366cf9efbf31ac591da18c4f02850edcab789f2267785cd6afb8925cbce203f"
+        },
+        {
+          "path": "tools/r342/ci_candidate_tests.py",
+          "beforeSha256": "2e6d79c1339035ed18989a8b8b7974aa3c05c999f6a1f467f86b9b290e1ed0de",
+          "afterSha256": "2ceee39d0eb22b8fbd5aa7f79533d5aff64ddccaf133c9c4bb417bc1f35b4c85"
+        },
+        {
+          "path": "tools/r342/report_ui_driver.py",
+          "beforeSha256": "7f9a77441a60f1574e12971258138a5c604e74a95989aa1b80c8851fc8431418",
+          "afterSha256": "9f3da06dc252e7dda8b271bf4dcb13570b18c714f4ff5dbdb29c8db6912b3467"
+        },
+        {
+          "path": "tools/r344/build_identity.py",
+          "beforeSha256": "b510dad9f2d75ec72b5a18eee42b74eaa183dcd85b793ce01ba921d21e52d890",
+          "afterSha256": "d9248739312b65d7566781596c5d7ea3d7b5cbc7eea3cd02fb1a18bf229d7524"
+        },
+        {
+          "path": "tools/r344/report_interactions.py",
+          "beforeSha256": "46b0ff1f6c4dba9df65e1cc84ab985ecba8460c09ebc32cad9bf07f7eda48388",
+          "afterSha256": "45f6ddb5fb9ddfb09d1a55432594648c848ab58d065406cc44823ffb8a7fc757"
+        },
+        {
+          "path": "verification/r36-stubs/com/ethk3/novaonepro/BuildConfig.java",
+          "beforeSha256": "bbd616273f65ef366b531e0b5d2617e8c5b912ac3aea1f65736b1b33548e69e1",
+          "afterSha256": "c2acb25c4395c92d4c138c857a958d6bdaa3e5f8cb13a3ad8f2f4229905aab36"
+        }
+      ],
       "disposition": "IN_PROGRESS",
-      "implementation_commit": "bbae40285a45b771ac8824fe2d8eb7f7cc84e953",
-      "implementation_or_preservation_reason": null,
+      "implementation_commit": "5dd136a37de23680181a807d442493fb683e6ca6",
+      "implementation_or_preservation_reason": "保留旧173计划和旧入口。原299卡、1832需求及64个涉及历史修补的文件已做原件身份核验，逐条运行验收仍待核。",
       "commands": [],
       "positive_evidence": [
         "verified-211.json",
-        "version-prepared.json",
-        "version-resumed.json",
-        "semantic-readback.json"
+        "20261201/archive-host.txt",
+        "20261201/version-577311216.json"
       ],
-      "negative_evidence": [],
+      "negative_evidence": [
+        "20261201/b00-577311215-failure.txt"
+      ],
       "output_artifacts": [],
       "verification": {
         "implementation": "PARTIAL",
-        "host": "PINNED_INSTALLATION_AND_SEMANTICS_VERIFIED",
-        "android_migration": "NOT_RUN",
+        "host": "ORIGINAL_211_SOURCE_APK_ZIP_AND_VERSION_TRANSACTION_VERIFIED",
+        "android_migration": "EARLIER_PARTIAL",
         "field_runtime": "NOT_RUN",
         "natural_quality": "NOT_PROVEN_WHERE_APPLICABLE",
-        "signed_apk": "BUILD_REQUESTED",
+        "signed_apk": "BUILD_AND_UI_RETEST_IN_PROGRESS",
         "device": "NOT_RUN"
       },
-      "blockers": [],
-      "next_action": "核同批原签名APK、重复导出和实际跨进程分享读回，再核下载。",
+      "blockers": [
+        "候选216的完整CI和发布下载读回尚未完成。"
+      ],
+      "next_action": "保存本批完整签名报告原件和发布下载回执。",
       "original_source_files": [
         "tools/r343/rebind_semantic_inputs.py",
         "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
@@ -100,27 +198,39 @@
         "catalog-*.jsonl: check_result[id=RSEC-009].error_detail：RuntimeHealthLedgerR36.readCoverageR342:291，SQLITE_INTERRUPT；budgetMs=20000",
         "DIAGNOSTIC_SCOPE.json#/tables：v57_runtime_event_r926=861897，r341_runtime_event_scope=382966"
       ],
-      "application_source_commit": null,
+      "application_source_commit": "f4be2ff4662f8d740f7bf89f23297a3a1e22f956",
       "original_owner_methods": [],
-      "file_deltas": [],
-      "disposition": "NOT_STARTED",
-      "implementation_commit": null,
-      "implementation_or_preservation_reason": null,
+      "file_deltas": [
+        {
+          "path": "tools/r344/test_coverage_query.py",
+          "beforeSha256": null,
+          "afterSha256": "afca49b1769521a5236dcb8ec2894704260aaf52b440c30449d6027643f3b420"
+        }
+      ],
+      "disposition": "IN_PROGRESS",
+      "implementation_commit": "f4be2ff4662f8d740f7bf89f23297a3a1e22f956",
+      "implementation_or_preservation_reason": "保留后代当前范围快速路径和精确scope索引回退。",
       "commands": [],
-      "positive_evidence": [],
+      "positive_evidence": [
+        "20261201/coverage-query-host.json",
+        "CI:46561991451/artifact:15446312208"
+      ],
       "negative_evidence": [],
       "output_artifacts": [],
       "verification": {
-        "implementation": "NOT_RUN",
-        "host": "NOT_RUN",
-        "android_migration": "NOT_RUN",
+        "implementation": "PARTIAL",
+        "host": "SQLITE_50000_EVENTS_100_PARAMETERS_EQUIVALENT",
+        "android_migration": "SOURCE_COMPILED_ON_ANDROID",
         "field_runtime": "NOT_RUN",
         "natural_quality": "NOT_PROVEN_WHERE_APPLICABLE",
         "signed_apk": "NOT_RUN",
         "device": "NOT_RUN"
       },
-      "blockers": [],
-      "next_action": "readCoverageR342:278–333 的第一条SQL以 scope s CROSS JOIN event e ON e.event_id=s.event_id 定向从当前scope索引取外层；见已写候选patch。",
+      "blockers": [
+        "本批原签名重复导出及专项尚未验证。",
+        "原5GB设备库及现场跨进程采样未取得。"
+      ],
+      "next_action": "核本批签名APK对应专项、前一批覆盖安装和现场数据。",
       "original_source_files": [
         "app/src/main/java/com/ethk3/novaonepro/RuntimeHealthLedgerR36.java",
         "app/src/main/java/com/ethk3/novaonepro/RuntimeObservationScopeR341.java"
@@ -134,27 +244,48 @@
         "ReportCheckRegistryCP12.java:105 model-analysis；RSEC009/030/033/034/035/037/039共同调用model(ctx)",
         "ReportReadContextCP4.java:170 memo只在factory.create成功后put；catalog的多项超时栈重复model/dashboard"
       ],
-      "application_source_commit": null,
+      "application_source_commit": "f4be2ff4662f8d740f7bf89f23297a3a1e22f956",
       "original_owner_methods": [],
-      "file_deltas": [],
-      "disposition": "NOT_STARTED",
-      "implementation_commit": null,
-      "implementation_or_preservation_reason": null,
+      "file_deltas": [
+        {
+          "path": "app/src/androidTest/java/com/ethk3/novaonepro/ReportCheckSliceR344Test.java",
+          "beforeSha256": null,
+          "afterSha256": "f5e713d6f02586c3c5d741c8412d1067baf4a8c30847e4e5c23bb5a9a69d34bf"
+        },
+        {
+          "path": "app/src/main/java/com/ethk3/novaonepro/ReportCatalogCP4.java",
+          "beforeSha256": "057b9dbc66564c983e021255235f5726aadbc6be2c4f38e73281942e14867b87",
+          "afterSha256": "7cd2b62895e6d9eac1d09147a22749baf51e0a2e8e21af1acb580158d738b509"
+        },
+        {
+          "path": "app/src/main/java/com/ethk3/novaonepro/ReportReadContextCP4.java",
+          "beforeSha256": "7db3e08dd0b5ac3bb50d29cce73df3434d1da7c6072e998591535ce9cb7cc340",
+          "afterSha256": "b847dad361017ac2c3d5090081c9fdba3b1a1007ae565a6b961f044e5f70c89b"
+        }
+      ],
+      "disposition": "IN_PROGRESS",
+      "implementation_commit": "f4be2ff4662f8d740f7bf89f23297a3a1e22f956",
+      "implementation_or_preservation_reason": "同一不可变报告上下文缓存类型化来源失败，取消单独传递。",
       "commands": [],
-      "positive_evidence": [],
+      "positive_evidence": [
+        "CI:46561991451/artifact:15446312208"
+      ],
       "negative_evidence": [],
       "output_artifacts": [],
       "verification": {
-        "implementation": "NOT_RUN",
-        "host": "NOT_RUN",
-        "android_migration": "NOT_RUN",
+        "implementation": "PARTIAL",
+        "host": "COMPILED_ON_HOST",
+        "android_migration": "ANDROID_STAGED_TEST_PASSED_SOURCE_9d0132dd",
         "field_runtime": "NOT_RUN",
         "natural_quality": "NOT_PROVEN_WHERE_APPLICABLE",
         "signed_apk": "NOT_RUN",
         "device": "NOT_RUN"
       },
-      "blockers": [],
-      "next_action": "引入只在本次ReportReadContext生命期有效的依赖结果：键(snapshotSha,sourceCommit,dependencyName,parameterHash,definitionVersion)，状态 SUCCESS/SOURCE_UNAVAILABLE/CANCELLED，失败带原errorRef与attempt耗时。",
+      "blockers": [
+        "本批原签名重复导出及专项尚未验证。",
+        "原5GB设备库及现场跨进程采样未取得。"
+      ],
+      "next_action": "核本批签名APK对应专项、前一批覆盖安装和现场数据。",
       "original_source_files": [
         "app/src/main/java/com/ethk3/novaonepro/ReportReadContextCP4.java",
         "app/src/main/java/com/ethk3/novaonepro/ReportCheckRegistryCP12.java",
@@ -173,27 +304,58 @@
         "{\"file_and_json_path\": \"R30_REPORT.json#/sourceHealthR341\", \"value\": {\"sourceCount\": 67, \"ok\": 11, \"empty\": 16, \"unavailable\": 40}}",
         "{\"file_and_json_path\": \"REPORT_DETAILS.txt/check_result\", \"value\": {\"RSEC-009/010_budgetMs\": 20000, \"other_timeout_count\": 38, \"other_budgetMs\": 1000}}"
       ],
-      "application_source_commit": null,
+      "application_source_commit": "f4be2ff4662f8d740f7bf89f23297a3a1e22f956",
       "original_owner_methods": [],
-      "file_deltas": [],
-      "disposition": "NOT_STARTED",
-      "implementation_commit": null,
-      "implementation_or_preservation_reason": null,
+      "file_deltas": [
+        {
+          "path": "app/src/androidTest/java/com/ethk3/novaonepro/ReportCheckSliceR344Test.java",
+          "beforeSha256": null,
+          "afterSha256": "f5e713d6f02586c3c5d741c8412d1067baf4a8c30847e4e5c23bb5a9a69d34bf"
+        },
+        {
+          "path": "app/src/main/java/com/ethk3/novaonepro/ReportCatalogCP4.java",
+          "beforeSha256": "057b9dbc66564c983e021255235f5726aadbc6be2c4f38e73281942e14867b87",
+          "afterSha256": "7cd2b62895e6d9eac1d09147a22749baf51e0a2e8e21af1acb580158d738b509"
+        },
+        {
+          "path": "app/src/main/java/com/ethk3/novaonepro/ReportCheckSliceR344.java",
+          "beforeSha256": null,
+          "afterSha256": "d478ddb205f541399637e18ce2a5a5f95a625cc9116ad6e03bfbfe83038c46ed"
+        },
+        {
+          "path": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
+          "beforeSha256": "b02682a6a2e77f1f073fcb9bc7ca6b8dcd3d64b4a8f63838e9b167d228b0e1f0",
+          "afterSha256": "d63fc78f0e0f0d75f5e4bc2df0b94dec6b75c25964e19ba6956c7140f1b56ee5"
+        },
+        {
+          "path": "app/src/main/java/com/ethk3/novaonepro/ReportTextCP12.java",
+          "beforeSha256": "3b3e5e4512a85336ea6510ed9e77a74b726639962c6b2bc1c70f5857e2cddadb",
+          "afterSha256": "99dda3e9c7a3ca3f5c28492613554bee6d7ea5c46a0764897cbf8735cd828d5b"
+        }
+      ],
+      "disposition": "IN_PROGRESS",
+      "implementation_commit": "f4be2ff4662f8d740f7bf89f23297a3a1e22f956",
+      "implementation_or_preservation_reason": "按检查给独立预算并封存检查前缀及附件，恢复时验证原始任务和快照。",
       "commands": [],
-      "positive_evidence": [],
+      "positive_evidence": [
+        "CI:46561991451/artifact:15446312208"
+      ],
       "negative_evidence": [],
       "output_artifacts": [],
       "verification": {
-        "implementation": "NOT_RUN",
-        "host": "NOT_RUN",
-        "android_migration": "NOT_RUN",
+        "implementation": "PARTIAL",
+        "host": "COMPILED_ON_HOST",
+        "android_migration": "ANDROID_STAGED_TEST_PASSED_SOURCE_9d0132dd",
         "field_runtime": "NOT_RUN",
         "natural_quality": "NOT_PROVEN_WHERE_APPLICABLE",
         "signed_apk": "NOT_RUN",
         "device": "NOT_RUN"
       },
-      "blockers": [],
-      "next_action": "把全局预算改为“本轮工作时间片+可恢复进度”，每项或依赖有独立budget；全局时间片耗尽时checkpoint到job并PAUSED续跑，不将未运行项伪装READ_ERROR。",
+      "blockers": [
+        "本批原签名重复导出及专项尚未验证。",
+        "原5GB设备库及现场跨进程采样未取得。"
+      ],
+      "next_action": "核本批签名APK对应专项、前一批覆盖安装和现场数据。",
       "original_source_files": [
         "app/src/main/java/com/ethk3/novaonepro/ReportCatalogCP4.java",
         "app/src/main/java/com/ethk3/novaonepro/ReportReadContextCP4.java",
@@ -213,27 +375,38 @@
         "runtime-observation.json#/r341BusinessScope 长度300，末尾databaseIdentity:\"35129b31，无闭合JSON",
         "ServiceHeartbeatStore.java:501 `this.observationScope=safe(observationScope)`；safe:1616–1619截300"
       ],
-      "application_source_commit": null,
+      "application_source_commit": "f4be2ff4662f8d740f7bf89f23297a3a1e22f956",
       "original_owner_methods": [],
-      "file_deltas": [],
-      "disposition": "NOT_STARTED",
-      "implementation_commit": null,
-      "implementation_or_preservation_reason": null,
+      "file_deltas": [
+        {
+          "path": "app/src/main/java/com/ethk3/novaonepro/ServiceHeartbeatStore.java",
+          "beforeSha256": "4408e678b5e7a409ac776146eb0e470fd090fe5724439a3dd20ac87200172f72",
+          "afterSha256": "160f8b8e4ce09e5c040c0db9a6c6564dbb4943d38e3100d8130ff898f80edc7e"
+        }
+      ],
+      "disposition": "IN_PROGRESS",
+      "implementation_commit": "f4be2ff4662f8d740f7bf89f23297a3a1e22f956",
+      "implementation_or_preservation_reason": "完整保留业务scope JSON和原字段值。",
       "commands": [],
-      "positive_evidence": [],
+      "positive_evidence": [
+        "CI:46561991451/artifact:15446312208"
+      ],
       "negative_evidence": [],
       "output_artifacts": [],
       "verification": {
-        "implementation": "NOT_RUN",
-        "host": "NOT_RUN",
-        "android_migration": "NOT_RUN",
+        "implementation": "PARTIAL",
+        "host": "COMPILED_ON_HOST",
+        "android_migration": "SOURCE_COMPILED_ON_ANDROID",
         "field_runtime": "NOT_RUN",
         "natural_quality": "NOT_PROVEN_WHERE_APPLICABLE",
         "signed_apk": "NOT_RUN",
         "device": "NOT_RUN"
       },
-      "blockers": [],
-      "next_action": "只替换BusinessTruth.observationScope赋值为完整字符串（null→空、允许trim），见候选patch；解析/验证继续由scope consumer处理。",
+      "blockers": [
+        "本批原签名重复导出及专项尚未验证。",
+        "原5GB设备库及现场跨进程采样未取得。"
+      ],
+      "next_action": "核本批签名APK对应专项、前一批覆盖安装和现场数据。",
       "original_source_files": [
         "app/src/main/java/com/ethk3/novaonepro/ServiceHeartbeatStore.java",
         "app/src/main/java/com/ethk3/novaonepro/RuntimeObservationScopeR341.java",
@@ -248,27 +421,48 @@
         "outer_index.json：evidenceComplete=true,checksComplete=false,allChecksPassed=false,expected/exportedVolumes=1",
         "source-manifest.json：rawEvidenceIncluded=false,installedApkIncluded=false；reproductionR342.state=ORIGINAL_BYTES_NOT_INCLUDED；r31MissingAttachmentCopyBytes=14305413"
       ],
-      "application_source_commit": null,
+      "application_source_commit": "f4be2ff4662f8d740f7bf89f23297a3a1e22f956",
       "original_owner_methods": [],
-      "file_deltas": [],
-      "disposition": "NOT_STARTED",
-      "implementation_commit": null,
-      "implementation_or_preservation_reason": null,
+      "file_deltas": [
+        {
+          "path": "app/src/androidTest/java/com/ethk3/novaonepro/ReportCheckSliceR344Test.java",
+          "beforeSha256": null,
+          "afterSha256": "f5e713d6f02586c3c5d741c8412d1067baf4a8c30847e4e5c23bb5a9a69d34bf"
+        },
+        {
+          "path": "app/src/main/java/com/ethk3/novaonepro/CompleteReportFileR927.java",
+          "beforeSha256": "35eac301b64a89dfa8e85fa99748d4f9ce23b3d188cb52df87d3c34f4ba3aa62",
+          "afterSha256": "5464b366eeef96559189715ed310d6477b7dfd0aa11708c2250299516ca2c4b6"
+        },
+        {
+          "path": "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java",
+          "beforeSha256": "b22211438eb03ed372cf22f8233f948409d269e291c70dbbc8a6e86503e1fe0f",
+          "afterSha256": "f4d0e220d7e2fc5d14d47a529aeed9f0ee74c1eb15cfb2014521dc654017d835"
+        }
+      ],
+      "disposition": "IN_PROGRESS",
+      "implementation_commit": "f4be2ff4662f8d740f7bf89f23297a3a1e22f956",
+      "implementation_or_preservation_reason": "原交付弹窗独立展示归档、已执行检查、检查健康和原件覆盖。",
       "commands": [],
-      "positive_evidence": [],
+      "positive_evidence": [
+        "CI:46561991451/artifact:15446312208"
+      ],
       "negative_evidence": [],
       "output_artifacts": [],
       "verification": {
-        "implementation": "NOT_RUN",
-        "host": "NOT_RUN",
-        "android_migration": "NOT_RUN",
+        "implementation": "PARTIAL",
+        "host": "COMPILED_ON_HOST",
+        "android_migration": "ANDROID_STAGED_TEST_PASSED_SOURCE_9d0132dd",
         "field_runtime": "NOT_RUN",
         "natural_quality": "NOT_PROVEN_WHERE_APPLICABLE",
         "signed_apk": "NOT_RUN",
         "device": "NOT_RUN"
       },
-      "blockers": [],
-      "next_action": "在同一UI/报告同时显示：归档完整性、检查完成率、业务健康、原件覆盖率四个独立结论。",
+      "blockers": [
+        "本批原签名重复导出及专项尚未验证。",
+        "原5GB设备库及现场跨进程采样未取得。"
+      ],
+      "next_action": "核本批签名APK对应专项、前一批覆盖安装和现场数据。",
       "original_source_files": [
         "app/src/main/java/com/ethk3/novaonepro/ReportSemanticVerifierR31.java",
         "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java",
@@ -285,27 +479,69 @@
         "该投影明确historicalEvidenceScope=HASH_VERIFIED_ROW_FROM_IMMUTABLE_SQL_SNAPSHOT; NOT_CURRENT_MAIN_STATE，snapshotSha256=64bf0b335c6204de44da467026ce6d75b5218fbbb86bf8b5ff7cc340cce8b0a3",
         "MainWriterFaultProjectionR342.fromSnapshot:63–68明确传anchor=null；WriterFaultSnapshotViewR343:14–16说明当前exporter没有独立SQL pin时钟回执"
       ],
-      "application_source_commit": null,
+      "application_source_commit": "f4be2ff4662f8d740f7bf89f23297a3a1e22f956",
       "original_owner_methods": [],
-      "file_deltas": [],
-      "disposition": "NOT_STARTED",
-      "implementation_commit": null,
-      "implementation_or_preservation_reason": null,
+      "file_deltas": [
+        {
+          "path": "app/src/main/cpp/report_native_cp4.c",
+          "beforeSha256": "b95557d3e151334b035ebb4561346c44a1b2f900b167989fef1e32a3951d7076",
+          "afterSha256": "b671cefb49beb2ac38a77ede735769b1124562b727dca2e551b01201b8160c64"
+        },
+        {
+          "path": "app/src/main/java/com/ethk3/novaonepro/MainWriterFaultProjectionR342.java",
+          "beforeSha256": "5f45e3968b134a501c92bf380b0e264a1460f4a5ce85b4e1b5775e7d4b6fc9dc",
+          "afterSha256": "cebbc9eddd7a963e7116185588e3cd1fcbf858f5143e44793d922be604b95f23"
+        },
+        {
+          "path": "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java",
+          "beforeSha256": "5bdc993fcf00b4326f486667b88290b903eff75a6bc13288bd90d2ce497cc2cf",
+          "afterSha256": "a22f236d1ae77f896ea46b6d964c2a754decc4b4456f758ccc7237fe5d5d0ddb"
+        },
+        {
+          "path": "app/src/main/java/com/ethk3/novaonepro/ReportNativeCP4.java",
+          "beforeSha256": "c3dc52fa015659357e67caa9ee921adfca32080656e75274406a61f79ac7d927",
+          "afterSha256": "fe53be1a34276ffbe992ba6df8198014d80350270fbbc049601addfb7eb53c5b"
+        },
+        {
+          "path": "app/src/main/java/com/ethk3/novaonepro/ReportSchemaSourceProviderR335.java",
+          "beforeSha256": "4a468eea80979e1f481bd46f7926b99fe8aaf1da164a8a3c7a068dcb757ce322",
+          "afterSha256": "1c4bb3ad86c0f9a30d547e81ebb9a8e8473bace8d459765307cfbfe075d45f20"
+        },
+        {
+          "path": "app/src/main/java/com/ethk3/novaonepro/WriterFaultSnapshotViewR343.java",
+          "beforeSha256": "7a24a2ee212a15ef0f951989c5d1ea3594661a57e336f9d9181ab849d4b8303b",
+          "afterSha256": "a3e271e04f3f00e658d849c0f8c123c9576697598aac6d4c817523da794ea808"
+        },
+        {
+          "path": "app/src/test/java/com/ethk3/novaonepro/Field173WriterFaultSnapshotScopeTest.java",
+          "beforeSha256": "31d664734c2fbe73c7d7033352ee4a83c866c8ad1785b0c2e9675eea8242c340",
+          "afterSha256": "dc9287a2fdfd3dd88cb062edd6d85815deeb44d774a666b36d88126f377b2c69"
+        }
+      ],
+      "disposition": "IN_PROGRESS",
+      "implementation_commit": "f4be2ff4662f8d740f7bf89f23297a3a1e22f956",
+      "implementation_or_preservation_reason": "将原生SQLite冻结时钟与独立主进程身份绑定。原子侧车读回验证后才做冻结时点投影。",
       "commands": [],
-      "positive_evidence": [],
+      "positive_evidence": [
+        "20261201/junit-19-tests.log",
+        "CI:46561991451/artifact:15446312208"
+      ],
       "negative_evidence": [],
       "output_artifacts": [],
       "verification": {
-        "implementation": "NOT_RUN",
-        "host": "NOT_RUN",
-        "android_migration": "NOT_RUN",
+        "implementation": "PARTIAL",
+        "host": "HOST_SCOPE_POSITIVE_AND_NEGATIVES",
+        "android_migration": "SOURCE_COMPILED_ON_ANDROID",
         "field_runtime": "NOT_RUN",
         "natural_quality": "NOT_PROVEN_WHERE_APPLICABLE",
         "signed_apk": "NOT_RUN",
         "device": "NOT_RUN"
       },
-      "blockers": [],
-      "next_action": "沿ReportExportServiceCP4:362–368、copyPinnedSnapshot:979–989与ReportNativeCP4.backup桥，在实际BEGIN+schema读取固定SQLite水位的窄区间独立取elapsedRealtime同域before/after；不要使用整个5GB复制时长，也不从sample本身推算。JNI/native回调需绑定snapshot capture ID并在最终hash可得后以原子sidecar绑定snapshotSha/bytes、source/release/database/boot、diagnostics采集PID/epoch以及主writer生产PID/epoch证据及其取得方式。",
+      "blockers": [
+        "本批原签名重复导出及专项尚未验证。",
+        "原5GB设备库及现场跨进程采样未取得。"
+      ],
+      "next_action": "核本批签名APK对应专项、前一批覆盖安装和现场数据。",
       "original_source_files": [
         "app/src/main/java/com/ethk3/novaonepro/MainWriterFaultProjectionR342.java",
         "app/src/main/java/com/ethk3/novaonepro/WriterFaultSnapshotViewR343.java",
@@ -324,27 +560,48 @@
         "STORAGE_CENSUS.txt第1行：total=31180341650，REPORTS=24546120422，REPORT_OR_RETENTION_SNAPSHOT=24109711360；列出5份4.56–5.06GB快照",
         "ReportPublicationCP12.java:316：FAILED且snapshot.db存在直接continue；ReportCleanupR31:12/30仅收READY_TO_SHARE"
       ],
-      "application_source_commit": null,
-      "original_owner_methods": [],
-      "file_deltas": [],
-      "disposition": "NOT_STARTED",
-      "implementation_commit": null,
-      "implementation_or_preservation_reason": null,
+      "application_source_commit": "9d0132dd9e5ec5f2f957a554dd3814b075c5b453",
+      "original_owner_methods": [
+        "ReportExportServiceCP4.drain",
+        "ReportAttachmentClosureCP12.isComplete",
+        "ReportCleanupR31.runDue"
+      ],
+      "file_deltas": [
+        {
+          "path": "app/src/androidTest/java/com/ethk3/novaonepro/ReportSnapshotRecoveryR344Test.java",
+          "beforeSha256": null,
+          "afterSha256": "3f033180ad7b38af303280cf0aa16c5ea3cf2ac1973414ff9d2c055dc3a802d5"
+        },
+        {
+          "path": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
+          "beforeSha256": "d63fc78f0e0f0d75f5e4bc2df0b94dec6b75c25964e19ba6956c7140f1b56ee5",
+          "afterSha256": "a22a05ccc0d1c8b044fa33e9c51f50d650f9c9ea5d60ca426b3ce02f745b877e"
+        }
+      ],
+      "disposition": "IN_PROGRESS",
+      "implementation_commit": "9d0132dd9e5ec5f2f957a554dd3814b075c5b453",
+      "implementation_or_preservation_reason": "恢复时分别验证数据库快照与附件封存。已绑定字节变化时保留现场，已验证快照可继续处理未封存附件。",
       "commands": [],
-      "positive_evidence": [],
+      "positive_evidence": [
+        "20261201/source-review-b02.json",
+        "CI:46561991451/artifact:15446312208"
+      ],
       "negative_evidence": [],
       "output_artifacts": [],
       "verification": {
-        "implementation": "NOT_RUN",
-        "host": "NOT_RUN",
-        "android_migration": "NOT_RUN",
+        "implementation": "PARTIAL",
+        "host": "SEMANTIC_IDENTITY_VERIFIED",
+        "android_migration": "ANDROID14_IMMUTABLE_SNAPSHOT_REOPEN_AND_CORRUPTION_REJECTION",
         "field_runtime": "NOT_RUN",
         "natural_quality": "NOT_PROVEN_WHERE_APPLICABLE",
         "signed_apk": "NOT_RUN",
         "device": "NOT_RUN"
       },
-      "blockers": [],
-      "next_action": "先追加只读job清单：jobId、stage、snapshotHash/bytes、原request profile、publication proof、active readers、cleanupReason；作为独立小附件，不能阻塞导出。",
+      "blockers": [
+        "同profile终态失败继任、五份不同hash回收和低盘场景未验。",
+        "5GB真实库缺件。"
+      ],
+      "next_action": "落实可验证替代与受保护原件回收，再检同批签名APK。",
       "original_source_files": [
         "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java",
         "app/src/main/java/com/ethk3/novaonepro/ReportCleanupR31.java",
@@ -542,26 +799,73 @@
       "input_evidence": [
         "DatabaseCoordinator.java:1023–1026"
       ],
-      "application_source_commit": null,
-      "original_owner_methods": [],
-      "file_deltas": [],
-      "disposition": "NOT_STARTED",
-      "implementation_commit": null,
-      "implementation_or_preservation_reason": null,
+      "application_source_commit": "cc0ef1ec4cca300cf70507670b95cea08f881dd7",
+      "original_owner_methods": [
+        "ResearchWriteQueueR27.submit",
+        "DatabaseCoordinator.runIdempotentAtomicWriteR31",
+        "WriteBudgetR341.DatasetService"
+      ],
+      "file_deltas": [
+        {
+          "path": "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R335PreparedWriterRetryTest.java",
+          "beforeSha256": "78a45cef4dcf9991ce53374015293a2fdb0edc026231107169bd508dbc24392e",
+          "afterSha256": "24cdef0a16da453e4b03cdbdf7b9a31aff3ce8dd8bcfd89e13b4768efe00182a"
+        },
+        {
+          "path": "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R344PreparedDatasetTest.java",
+          "beforeSha256": null,
+          "afterSha256": "424d13accebce7b22ce26c73becc5e4e47e1da9052048e7753e0dfe773c5e298"
+        },
+        {
+          "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
+          "beforeSha256": "ea41a80c5420c40589df75e097d59d5c9a7288f0124a6940437d220c5ac34f3c",
+          "afterSha256": "ed9156d51dabbd2ec7780cba7bbbd11c0f37906ec4c07d99e61b70df8d120f08"
+        },
+        {
+          "path": "app/src/main/java/com/ethk3/novaonepro/WriteBudgetR341.java",
+          "beforeSha256": "ca9a723165d15125de6b433818622cc20a2cbbec450b368c63e3e1da23c0fb4c",
+          "afterSha256": "56fb1243e9ffffb07e4ce23bff613b911e0029f0d8d9af410830fba41573b2bc"
+        },
+        {
+          "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java",
+          "beforeSha256": "9605291b4de381dd3afd910dd97cea85e1067c2282aa89431a88d68fd3886df3",
+          "afterSha256": "1600ba0bbd603e6b0eb8b6cc0379848b967554be067e6894e3121dcd85d72e92"
+        },
+        {
+          "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
+          "beforeSha256": "0ee789e680463045ec5bb962c565d85d223f0e16a2322931bff5a8710e1d8f0c",
+          "afterSha256": "f186bce5087169b67ddee630486816775b8e9fe08348ea80d6aad7953e5ebe2f"
+        },
+        {
+          "path": "app/src/test/java/com/ethk3/novaonepro/strategyv2/R31PreparedWriteContractTest.java",
+          "beforeSha256": "8d933c1380a9796d896c314400e16ee7abf63d66dcb0b820aab83c94b3f59601",
+          "afterSha256": "f6b7d61ab5b97898f11622e14e52c99da228dc74eaf0b84025932ae1f1b15470"
+        }
+      ],
+      "disposition": "IN_PROGRESS",
+      "implementation_commit": "cc0ef1ec4cca300cf70507670b95cea08f881dd7",
+      "implementation_or_preservation_reason": "仅允许精确故障背压原因、ADMISSION及ROLLED_BACK的两类兼容包装等待。保留既有未知提交和真实错误分支。",
       "commands": [],
-      "positive_evidence": [],
-      "negative_evidence": [],
+      "positive_evidence": [
+        "20261201/source-review-b03.json",
+        "20261201/junit-19-tests.log"
+      ],
+      "negative_evidence": [
+        "CI:46562847642/compileDebugAndroidTestJavaWithJavac/fixture-import-corrected"
+      ],
       "output_artifacts": [],
       "verification": {
-        "implementation": "NOT_RUN",
-        "host": "NOT_RUN",
-        "android_migration": "NOT_RUN",
+        "implementation": "PARTIAL",
+        "host": "HOST_JUNIT_CONTRACT_PASSED",
+        "android_migration": "RETEST_46564341707",
         "field_runtime": "NOT_RUN",
         "natural_quality": "NOT_PROVEN_WHERE_APPLICABLE",
         "signed_apk": "NOT_RUN",
         "device": "NOT_RUN"
       },
-      "blockers": [],
+      "blockers": [
+        "需要Android实际写入与陈旧lease拒绝原件。"
+      ],
       "next_action": "仅为精确ADMISSION/ROLLED_BACK/backlog cause兼容DEPENDENCY与RESOURCE_QUEUE",
       "original_source_files": [
         "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java",
@@ -576,26 +880,73 @@
         "DatabaseCoordinator.java:191–203,1009–1045",
         "runtime-observation.json"
       ],
-      "application_source_commit": null,
-      "original_owner_methods": [],
-      "file_deltas": [],
-      "disposition": "NOT_STARTED",
-      "implementation_commit": null,
-      "implementation_or_preservation_reason": null,
+      "application_source_commit": "cc0ef1ec4cca300cf70507670b95cea08f881dd7",
+      "original_owner_methods": [
+        "ResearchWriteQueueR27.submit",
+        "DatabaseCoordinator.runIdempotentAtomicWriteR31",
+        "WriteBudgetR341.DatasetService"
+      ],
+      "file_deltas": [
+        {
+          "path": "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R335PreparedWriterRetryTest.java",
+          "beforeSha256": "78a45cef4dcf9991ce53374015293a2fdb0edc026231107169bd508dbc24392e",
+          "afterSha256": "24cdef0a16da453e4b03cdbdf7b9a31aff3ce8dd8bcfd89e13b4768efe00182a"
+        },
+        {
+          "path": "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R344PreparedDatasetTest.java",
+          "beforeSha256": null,
+          "afterSha256": "424d13accebce7b22ce26c73becc5e4e47e1da9052048e7753e0dfe773c5e298"
+        },
+        {
+          "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
+          "beforeSha256": "ea41a80c5420c40589df75e097d59d5c9a7288f0124a6940437d220c5ac34f3c",
+          "afterSha256": "ed9156d51dabbd2ec7780cba7bbbd11c0f37906ec4c07d99e61b70df8d120f08"
+        },
+        {
+          "path": "app/src/main/java/com/ethk3/novaonepro/WriteBudgetR341.java",
+          "beforeSha256": "ca9a723165d15125de6b433818622cc20a2cbbec450b368c63e3e1da23c0fb4c",
+          "afterSha256": "56fb1243e9ffffb07e4ce23bff613b911e0029f0d8d9af410830fba41573b2bc"
+        },
+        {
+          "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java",
+          "beforeSha256": "9605291b4de381dd3afd910dd97cea85e1067c2282aa89431a88d68fd3886df3",
+          "afterSha256": "1600ba0bbd603e6b0eb8b6cc0379848b967554be067e6894e3121dcd85d72e92"
+        },
+        {
+          "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
+          "beforeSha256": "0ee789e680463045ec5bb962c565d85d223f0e16a2322931bff5a8710e1d8f0c",
+          "afterSha256": "f186bce5087169b67ddee630486816775b8e9fe08348ea80d6aad7953e5ebe2f"
+        },
+        {
+          "path": "app/src/test/java/com/ethk3/novaonepro/strategyv2/R31PreparedWriteContractTest.java",
+          "beforeSha256": "8d933c1380a9796d896c314400e16ee7abf63d66dcb0b820aab83c94b3f59601",
+          "afterSha256": "f6b7d61ab5b97898f11622e14e52c99da228dc74eaf0b84025932ae1f1b15470"
+        }
+      ],
+      "disposition": "IN_PROGRESS",
+      "implementation_commit": "cc0ef1ec4cca300cf70507670b95cea08f881dd7",
+      "implementation_or_preservation_reason": "真实prepared replay页、恢复和发布经原协调器公平槽。绑定任务、owner、fence、input、payload及阶段。保留活动结算和freeze优先。",
       "commands": [],
-      "positive_evidence": [],
-      "negative_evidence": [],
+      "positive_evidence": [
+        "20261201/source-review-b03.json",
+        "20261201/junit-19-tests.log"
+      ],
+      "negative_evidence": [
+        "CI:46562847642/compileDebugAndroidTestJavaWithJavac/fixture-import-corrected"
+      ],
       "output_artifacts": [],
       "verification": {
-        "implementation": "NOT_RUN",
-        "host": "NOT_RUN",
-        "android_migration": "NOT_RUN",
+        "implementation": "PARTIAL",
+        "host": "HOST_COMPILE_AND_R967_VERIFIED",
+        "android_migration": "RETEST_46564341707",
         "field_runtime": "NOT_RUN",
         "natural_quality": "NOT_PROVEN_WHERE_APPLICABLE",
         "signed_apk": "NOT_RUN",
         "device": "NOT_RUN"
       },
-      "blockers": [],
+      "blockers": [
+        "需要Android实际写入与陈旧lease拒绝原件。"
+      ],
       "next_action": "绑定真实prepared身份的有界服务票据，统一队列和coordinator公平裁决",
       "original_source_files": [
         "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java",
@@ -940,26 +1291,49 @@
         "R26_REPORT.sections[BACKGROUND]",
         "R30_REPORT.lifecycleEvidenceR31.replayKnowledgeR31"
       ],
-      "application_source_commit": null,
-      "original_owner_methods": [],
-      "file_deltas": [],
-      "disposition": "NOT_STARTED",
-      "implementation_commit": null,
-      "implementation_or_preservation_reason": null,
+      "application_source_commit": "38ce8b945b221e3c9ccbb46d94691055e537c547",
+      "original_owner_methods": [
+        "ResearchInputPinR30R1.loadCurrentResult",
+        "RuntimeR27.publishRecoveredReplayKnowledgeR31"
+      ],
+      "file_deltas": [
+        {
+          "path": "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R343TypedRuleDonorAndroidTest.java",
+          "beforeSha256": "576a2a5b9a3b93bdf089c81efb1578d8b87ea743bf492085c90f757f373170aa",
+          "afterSha256": "5b3d1142a10d5da39242e9293e8fe542a7efd8b0b000bef6c7d834d0cde0de19"
+        },
+        {
+          "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputPinR30R1.java",
+          "beforeSha256": "365851c3016c56314e0df02e6cbc8121625a043bac06028722b0545d6c779043",
+          "afterSha256": "5ad41e5f9abf6fb88ae98f1aca2e7645157f32537835fd13c9a9c5eb920477cf"
+        },
+        {
+          "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
+          "beforeSha256": "f186bce5087169b67ddee630486816775b8e9fe08348ea80d6aad7953e5ebe2f",
+          "afterSha256": "b55d12b7feb4896dfbaf0899cb04de45bd076b1b11c55cf937f28205d3cd6f52"
+        }
+      ],
+      "disposition": "IN_PROGRESS",
+      "implementation_commit": "38ce8b945b221e3c9ccbb46d94691055e537c547",
+      "implementation_or_preservation_reason": "区分原固定pin不存在、无效身份、源码失效、缺少原始证明和修订漂移。完全相同的投影经原fence及pin复核后复用。",
       "commands": [],
-      "positive_evidence": [],
+      "positive_evidence": [
+        "20261201/source-review-b05.json"
+      ],
       "negative_evidence": [],
       "output_artifacts": [],
       "verification": {
-        "implementation": "NOT_RUN",
-        "host": "NOT_RUN",
-        "android_migration": "NOT_RUN",
+        "implementation": "PARTIAL",
+        "host": "R967_SEMANTIC_IDENTITY_VERIFIED",
+        "android_migration": "QUEUED_46564341707",
         "field_runtime": "NOT_RUN",
         "natural_quality": "NOT_PROVEN_WHERE_APPLICABLE",
         "signed_apk": "NOT_RUN",
         "device": "NOT_RUN"
       },
-      "blockers": [],
+      "blockers": [
+        "用户旧root和checkpoint原字节缺件，逐原件恢复保留待证。"
+      ],
       "next_action": "expectedPin需分类核验；先恢复原pin/metadata/evoCache，再执行原九步世代",
       "original_source_files": [
         "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
@@ -976,26 +1350,49 @@
         "RuntimeR27.java:344–369",
         "R30_REPORT.lifecycleEvidenceR31.replayKnowledgeR31"
       ],
-      "application_source_commit": null,
-      "original_owner_methods": [],
-      "file_deltas": [],
-      "disposition": "NOT_STARTED",
-      "implementation_commit": null,
-      "implementation_or_preservation_reason": null,
+      "application_source_commit": "38ce8b945b221e3c9ccbb46d94691055e537c547",
+      "original_owner_methods": [
+        "ResearchInputPinR30R1.loadCurrentResult",
+        "RuntimeR27.publishRecoveredReplayKnowledgeR31"
+      ],
+      "file_deltas": [
+        {
+          "path": "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R343TypedRuleDonorAndroidTest.java",
+          "beforeSha256": "576a2a5b9a3b93bdf089c81efb1578d8b87ea743bf492085c90f757f373170aa",
+          "afterSha256": "5b3d1142a10d5da39242e9293e8fe542a7efd8b0b000bef6c7d834d0cde0de19"
+        },
+        {
+          "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputPinR30R1.java",
+          "beforeSha256": "365851c3016c56314e0df02e6cbc8121625a043bac06028722b0545d6c779043",
+          "afterSha256": "5ad41e5f9abf6fb88ae98f1aca2e7645157f32537835fd13c9a9c5eb920477cf"
+        },
+        {
+          "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
+          "beforeSha256": "f186bce5087169b67ddee630486816775b8e9fe08348ea80d6aad7953e5ebe2f",
+          "afterSha256": "b55d12b7feb4896dfbaf0899cb04de45bd076b1b11c55cf937f28205d3cd6f52"
+        }
+      ],
+      "disposition": "IN_PROGRESS",
+      "implementation_commit": "38ce8b945b221e3c9ccbb46d94691055e537c547",
+      "implementation_or_preservation_reason": "区分原固定pin不存在、无效身份、源码失效、缺少原始证明和修订漂移。完全相同的投影经原fence及pin复核后复用。",
       "commands": [],
-      "positive_evidence": [],
+      "positive_evidence": [
+        "20261201/source-review-b05.json"
+      ],
       "negative_evidence": [],
       "output_artifacts": [],
       "verification": {
-        "implementation": "NOT_RUN",
-        "host": "NOT_RUN",
-        "android_migration": "NOT_RUN",
+        "implementation": "PARTIAL",
+        "host": "R967_SEMANTIC_IDENTITY_VERIFIED",
+        "android_migration": "QUEUED_46564341707",
         "field_runtime": "NOT_RUN",
         "natural_quality": "NOT_PROVEN_WHERE_APPLICABLE",
         "signed_apk": "NOT_RUN",
         "device": "NOT_RUN"
       },
-      "blockers": [],
+      "blockers": [
+        "用户旧root和checkpoint原字节缺件，逐原件恢复保留待证。"
+      ],
       "next_action": "增加typed load outcome；精确投影已存在且fence/pin复验才允许跳过纯重复写",
       "original_source_files": [
         "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputPinR30R1.java",
@@ -1083,30 +1480,44 @@
         "DIAGNOSTIC_SCOPE.recentEvidence[research_training_recovery_r343]",
         "DIAGNOSTIC_SCOPE.recentEvidence[research_training_protocol_v2]"
       ],
-      "application_source_commit": null,
-      "original_owner_methods": [],
-      "file_deltas": [],
-      "disposition": "NOT_STARTED",
-      "implementation_commit": null,
-      "implementation_or_preservation_reason": null,
+      "application_source_commit": "63d57d2fa40742f0aab48e603ff0b2a1e5ada17b",
+      "original_owner_methods": [
+        "TrainingRecoveryR343.known",
+        "TrainingRecoveryR343.verifyAndResume"
+      ],
+      "file_deltas": [
+        {
+          "path": "app/src/test/java/com/ethk3/novaonepro/r952/TrainingRecoveryR343AdmissionTest.java",
+          "beforeSha256": null,
+          "afterSha256": "79bd3e983cc6f8d492126a19073fa954037da34512bd6b84db94916cae7db513"
+        }
+      ],
+      "disposition": "IN_PROGRESS",
+      "implementation_commit": "63d57d2fa40742f0aab48e603ff0b2a1e5ada17b",
+      "implementation_or_preservation_reason": "原现行TrainingRecoveryR343与已审候选C04后态SHA完全一致，保留。精确第五条准入和错身份反例已测试。",
       "commands": [],
-      "positive_evidence": [],
+      "positive_evidence": [
+        "20261201/junit-19-tests.log"
+      ],
       "negative_evidence": [],
       "output_artifacts": [],
       "verification": {
-        "implementation": "NOT_RUN",
-        "host": "NOT_RUN",
+        "implementation": "INHERITED_VERIFIED_ADMISSION",
+        "host": "EXACT_FIFTH_TASK_ADMISSION_AND_NEGATIVES",
         "android_migration": "NOT_RUN",
         "field_runtime": "NOT_RUN",
         "natural_quality": "NOT_PROVEN_WHERE_APPLICABLE",
         "signed_apk": "NOT_RUN",
         "device": "NOT_RUN"
       },
-      "blockers": [],
+      "blockers": [
+        "现有五元组所指实际旧.scdev不在固定诊断包。"
+      ],
       "next_action": "只新增RULE精确task/candidate/protocol/input/action五元组；所有原件证明继续原流程",
       "original_source_files": [
         "app/src/main/java/com/ethk3/novaonepro/r952/TrainingRecoveryR343.java"
-      ]
+      ],
+      "retainedProductionSha256": "b3d418bebf37e091b9f0bb4004abd69f881e382bc53c1643064c5039ed02aded"
     },
     {
       "issue_id": "R344-031",
@@ -1117,26 +1528,43 @@
         "DIAGNOSTIC_SCOPE.researchSchedulerState",
         "r952/ResearchDirectorR952.java:306–332,576–612"
       ],
-      "application_source_commit": null,
-      "original_owner_methods": [],
-      "file_deltas": [],
-      "disposition": "NOT_STARTED",
-      "implementation_commit": null,
-      "implementation_or_preservation_reason": null,
+      "application_source_commit": "63d57d2fa40742f0aab48e603ff0b2a1e5ada17b",
+      "original_owner_methods": [
+        "DevelopmentTrainerCP9.checkpoint",
+        "DevelopmentTrainerCP9.restore",
+        "ResearchTrainingHookRegistryR952.drainTrainingSlotCP11",
+        "FrozenCandidateAdapterR958.commitDevelopmentFreezeCP8"
+      ],
+      "file_deltas": [
+        {
+          "path": "app/src/androidTest/java/com/ethk3/novaonepro/r952/R344NumericalRecoveryTest.java",
+          "beforeSha256": null,
+          "afterSha256": "6d5e78aa1a6df8794a766d7cd398bc11f6d628abc20bb86e6f4350185a7d6dfd"
+        }
+      ],
+      "disposition": "IN_PROGRESS",
+      "implementation_commit": "63d57d2fa40742f0aab48e603ff0b2a1e5ada17b",
+      "implementation_or_preservation_reason": "工程夹具在原CP9实现实际训练或验证六种数值机制，逐阶段回读重启状态和验证tape。已在Android隔离库回读独立家族开发和首次冻结。",
       "commands": [],
-      "positive_evidence": [],
+      "positive_evidence": [
+        "20261201/host-kernels.log",
+        "CI:46561991451/artifact:15446312208"
+      ],
       "negative_evidence": [],
       "output_artifacts": [],
       "verification": {
-        "implementation": "NOT_RUN",
-        "host": "NOT_RUN",
-        "android_migration": "NOT_RUN",
+        "implementation": "PARTIAL",
+        "host": "SIX_NUMERICAL_KERNELS_RESTORED_WITH_HOST_CODEC_ADAPTER",
+        "android_migration": "ORIGINAL_TRAIN_FREEZE_FIXTURE_VERIFIED_ADDITIONAL_KERNEL_RUN_46564341707",
         "field_runtime": "NOT_RUN",
         "natural_quality": "NOT_PROVEN_WHERE_APPLICABLE",
         "signed_apk": "NOT_RUN",
         "device": "NOT_RUN"
       },
-      "blockers": [],
+      "blockers": [
+        "现场原attempt0原件、跨进程同task世代恢复、独立noPredraw完整工程夹具尚未闭合。",
+        "Hedge数值测试使用实际计算的两路模型分布，正式教师冻结回执另验。"
+      ],
       "next_action": "先证明各轮转层准入/预算/claim/prepare/commit状态；完成现有PENDING而非再造owner",
       "original_source_files": [
         "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java",
@@ -1700,26 +2128,32 @@
         "{\"file_and_json_path\": \"R30_REPORT.json#/metricResults/30\", \"value\": {\"id\": \"M31\", \"value\": 1.0, \"sampleCount\": 16}}",
         "{\"file_and_json_path\": \"R26_REPORT.json#/sections\", \"value\": {\"PARTIAL\": 37, \"INSUFFICIENT\": 6, \"OBSERVED\": 1, \"NOT_RUN\": 1}}"
       ],
-      "application_source_commit": null,
+      "application_source_commit": "63d57d2fa40742f0aab48e603ff0b2a1e5ada17b",
       "original_owner_methods": [],
       "file_deltas": [],
-      "disposition": "NOT_STARTED",
-      "implementation_commit": null,
-      "implementation_or_preservation_reason": null,
-      "commands": [],
-      "positive_evidence": [],
+      "disposition": "IN_PROGRESS",
+      "implementation_commit": "63d57d2fa40742f0aab48e603ff0b2a1e5ada17b",
+      "implementation_or_preservation_reason": "逐项回读固定211报告的96检查、44指标、165对象与826表，与封存目录逐项相等。失败、空项和UNKNOWN保留。",
+      "commands": [
+        "Python读取已核验的原211归档、核回执内JSON摘要、与固定CHECK_RESPONSIBILITY、METRIC_RESPONSIBILITY及FULL_REPORT_COVERAGE逐项比较。"
+      ],
+      "positive_evidence": [
+        "20261201/original-211-inventory.json"
+      ],
       "negative_evidence": [],
       "output_artifacts": [],
       "verification": {
-        "implementation": "NOT_RUN",
-        "host": "NOT_RUN",
+        "implementation": "BASELINE_INVENTORY_ONLY",
+        "host": "ORIGINAL_REPORT_INVENTORY_REOPENED",
         "android_migration": "NOT_RUN",
         "field_runtime": "NOT_RUN",
         "natural_quality": "NOT_PROVEN_WHERE_APPLICABLE",
         "signed_apk": "NOT_RUN",
         "device": "NOT_RUN"
       },
-      "blockers": [],
+      "blockers": [
+        "前序批次实际新原件未齐，未完成汇总签收。"
+      ],
       "next_action": "采用coverage_full.json每项独立cause/action/test，按当前版本、角色、时段、分母采集。",
       "original_source_files": [
         "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricDefinitionsR29.java",
@@ -1772,27 +2206,42 @@
         "R344-001",
         "R344-002"
       ],
-      "source_commit": "1186d8b0b1ae20beee182e8dfad5ec7fbb3539c7",
-      "source_tree": null,
+      "source_commit": "5dd136a37de23680181a807d442493fb683e6ca6",
+      "source_tree": "9f5ea8e030549f12268a11a85f6f64cb7615f251",
       "predecessor_apk": {
         "versionCode": 577311211,
         "sha256": "47b6de4984ad9235faf8feda723804d0765eec539805e94b29f80bc5a2ad784a"
       },
       "apk_sha256": null,
       "package": "com.starcore.research.r13",
-      "version_code": 577311212,
+      "version_code": 577311216,
       "certificate_sha256": null,
-      "build_run": 46144598346,
+      "build_run": 46563948366,
       "runner_catalog_sha256": null,
-      "signed_release_export_evidence": [],
-      "upgrade_data_preservation": [],
+      "signed_release_export_evidence": [
+        {
+          "kind": "214_PARTIAL_SAF_WITH_UI_RECOVERY_FAILURE",
+          "run": 46147039501
+        },
+        {
+          "kind": "215_BASELINE_ARCHIVE_AND_SAF_WITH_CANDIDATE_CANCEL_ACK_TIMEOUT",
+          "run": 46561050310
+        }
+      ],
+      "upgrade_data_preservation": [
+        {
+          "kind": "DISPOSABLE_ORIGINAL_211_INSTALLED_UID_RETAINED",
+          "run": 46561050310,
+          "dataVerification": "PENDING_CAMPAIGN_COMPLETION"
+        }
+      ],
       "source_archive": null,
       "git_bundle": null,
       "delivery_url": null,
       "download_readback": null,
-      "status": "IN_PROGRESS",
+      "status": "SIGNED_CAMPAIGN_IN_PROGRESS",
       "blockers": [],
-      "next_action": "从5c7f1b36或经审查的合法后代建立隔离应用工作树；本轮完整资料发布在_COMPLETE与packages，计划提交不作为应用底座。",
+      "next_action": "核同签名APK进程和作业读取、前序旧验收、正式发布及发布下载读回。",
       "dependencies": []
     },
     {
@@ -1805,8 +2254,8 @@
         "R344-007",
         "R344-008"
       ],
-      "source_commit": null,
-      "source_tree": null,
+      "source_commit": "f4be2ff4662f8d740f7bf89f23297a3a1e22f956",
+      "source_tree": "2dab640bd27e2edcb773146f459f9ebf5b9cb97f",
       "predecessor_apk": null,
       "apk_sha256": null,
       "package": null,
@@ -1820,9 +2269,12 @@
       "git_bundle": null,
       "delivery_url": null,
       "download_readback": null,
-      "status": "NOT_STARTED",
-      "blockers": [],
-      "next_action": "应用scope完整身份、等价覆盖SQL候选，先做只读/投影回归。",
+      "status": "ENGINEERING_PARTIAL",
+      "blockers": [
+        "PENDING_B02: 新增快照回收、总盘共享配额、故障原件真实排空。",
+        "B00正式交付尚待完成。"
+      ],
+      "next_action": "先保留本批正常导出及同快照预算续跑证据，然后跑剩余签名专项。",
       "dependencies": [
         "B00"
       ]
@@ -1836,8 +2288,8 @@
         "R344-012",
         "R344-013"
       ],
-      "source_commit": null,
-      "source_tree": null,
+      "source_commit": "9d0132dd9e5ec5f2f957a554dd3814b075c5b453",
+      "source_tree": "8226762565c5393026f47c62540849b6a674ce42",
       "predecessor_apk": null,
       "apk_sha256": null,
       "package": null,
@@ -1851,9 +2303,12 @@
       "git_bundle": null,
       "delivery_url": null,
       "download_readback": null,
-      "status": "NOT_STARTED",
-      "blockers": [],
-      "next_action": "采集每个report job的profile/状态/引用，沿原状态机恢复并验证后cleanRaw。",
+      "status": "ENGINEERING_PARTIAL",
+      "blockers": [
+        "共享配额、故障封存和真正排空尚未验。",
+        "B01正式签名交接未完成。"
+      ],
+      "next_action": "继续严格按原件引用核退役，核全部磁盘预算、fault原件与journal。",
       "dependencies": [
         "B00",
         "B01"
@@ -1867,8 +2322,8 @@
         "R344-016",
         "R344-017"
       ],
-      "source_commit": null,
-      "source_tree": null,
+      "source_commit": "cc0ef1ec4cca300cf70507670b95cea08f881dd7",
+      "source_tree": "be610da47b3aa203b0ddbbac2111f300bec4681b",
       "predecessor_apk": null,
       "apk_sha256": null,
       "package": null,
@@ -1882,9 +2337,11 @@
       "git_bundle": null,
       "delivery_url": null,
       "download_readback": null,
-      "status": "NOT_STARTED",
-      "blockers": [],
-      "next_action": "应用精确RESOURCE_QUEUE分类候选，保留原batch、identity和cursor。",
+      "status": "ENGINEERING_PARTIAL",
+      "blockers": [
+        "B02原件排空与签名交接待验。"
+      ],
+      "next_action": "回读公平写入、冷启动和任务产物的生产凭据。",
       "dependencies": [
         "B00",
         "B02"
@@ -1933,8 +2390,8 @@
         "R344-028",
         "R344-029"
       ],
-      "source_commit": null,
-      "source_tree": null,
+      "source_commit": "38ce8b945b221e3c9ccbb46d94691055e537c547",
+      "source_tree": "f9b0e5d87373441b76ed3ee3eb55f8d548c17558",
       "predecessor_apk": null,
       "apk_sha256": null,
       "package": null,
@@ -1948,9 +2405,9 @@
       "git_bundle": null,
       "delivery_url": null,
       "download_readback": null,
-      "status": "NOT_STARTED",
+      "status": "ENGINEERING_PARTIAL",
       "blockers": [],
-      "next_action": "按typed load outcome核expectedPin、CAS/metadata/hash、evoCache及重启恢复。",
+      "next_action": "核合法pin、原件依赖隔离、每个旧root和ColdRebirth。",
       "dependencies": [
         "B00",
         "B03"
@@ -1962,8 +2419,8 @@
         "R344-030",
         "R344-031"
       ],
-      "source_commit": null,
-      "source_tree": null,
+      "source_commit": "63d57d2fa40742f0aab48e603ff0b2a1e5ada17b",
+      "source_tree": "2238675f40db87b121ea5c465e8ecebc0ef8dcf0",
       "predecessor_apk": null,
       "apk_sha256": null,
       "package": null,
@@ -1977,9 +2434,12 @@
       "git_bundle": null,
       "delivery_url": null,
       "download_readback": null,
-      "status": "NOT_STARTED",
-      "blockers": [],
-      "next_action": "按五元组补第5条RULE恢复，现场仍核原.scdev和现有完整证明。",
+      "status": "ENGINEERING_PARTIAL",
+      "blockers": [
+        "用户实际旧训练输入和数值原件缺失。",
+        "B03正式交付未完成。"
+      ],
+      "next_action": "接原attempt0、同identity跨进程claim和完整初始冻结正反例。",
       "dependencies": [
         "B00",
         "B03"
@@ -2103,7 +2563,7 @@
       "git_bundle": null,
       "delivery_url": null,
       "download_readback": null,
-      "status": "NOT_STARTED",
+      "status": "BASELINE_INVENTORY_VERIFIED",
       "blockers": [],
       "next_action": "使用本计划全部集合核对器，96/44/165/826无漏项。",
       "dependencies": [
@@ -2214,5 +2674,71 @@
     "E08": "NOT_RUN_ON_CURRENT_SIGNED_APK",
     "E09": "NOT_RUN_ON_CURRENT_SIGNED_APK",
     "E10": "NOT_RUN_ON_CURRENT_SIGNED_APK"
-  }
+  },
+  "statusAsOfUtc": "2026-12-01",
+  "verifiedPublicReleaseVersionCode": 577311211,
+  "bootstrapRerun": {
+    "raw_log": "20261201/bootstrap.log",
+    "blobs_verified": 221,
+    "source_files_verified": 1407,
+    "sealed_report_sha256": "e0e3ffdb5a58a33175d6ee305d788bfaea3bd6186495c1828a0e1edddb6112b0",
+    "verified_payloads": 56,
+    "exit": 0
+  },
+  "failedSignedAttempts": [
+    {
+      "versionCode": 577311212,
+      "run": 46144598346,
+      "scope": "SIGNED_RELEASE_API34",
+      "failed": "REPORT_ENTRY_NOT_FOUND_AFTER_SAF"
+    },
+    {
+      "versionCode": 577311213,
+      "run": 46146424162,
+      "scope": "SIGNED_RELEASE_API34",
+      "failed": "SIGNED_EXPORT_CAMPAIGN_FAILED"
+    },
+    {
+      "versionCode": 577311214,
+      "run": 46147039501,
+      "scope": "SIGNED_RELEASE_API34",
+      "failed": "REPORT_ENTRY_NOT_FOUND_AFTER_SAF",
+      "signedBuildArtifact": 15265060278,
+      "originalsArtifact": 15264862128
+    },
+    {
+      "versionCode": 577311215,
+      "run": 46561050310,
+      "scope": "SIGNED_RELEASE_API34",
+      "failed": "CANDIDATE_CANCEL_ACK_TIMEOUT",
+      "signedBuildArtifact": 15447041485,
+      "originalsArtifact": 15446911726
+    }
+  ],
+  "deviceAndNaturalBoundaries": {
+    "physicalDevice": "Vivo V2353A not present in this environment",
+    "originalLargeDb": "Pinned 211 report does not contain the raw SQLite file or archived training roots",
+    "credentialScope": "Original signer stays in the restricted repository workflow",
+    "naturalEvidence": "No current natural window, CAL241 receipt, formal certificate or sole REAL consumer receipt verified",
+    "previousBatchUpgrade": "Update from the actual preceding released batch is pending its release"
+  },
+  "newVerificationRuns": [
+    {
+      "run": 46561991451,
+      "sourceCommit": "9d0132dd9e5ec5f2f957a554dd3814b075c5b453",
+      "artifact": 15446312208,
+      "tests": 4,
+      "outcome": "ANDROID_API34_ENGINEERING_VERIFIED"
+    },
+    {
+      "run": 46562847642,
+      "sourceCommit": "05fa7558c9b9d8c44845c19b37770dafc1aaada5",
+      "outcome": "ANDROID_TEST_FIXTURE_COMPILE_FAILED"
+    },
+    {
+      "run": 46564341707,
+      "sourceCommit": "63d57d2fa40742f0aab48e603ff0b2a1e5ada17b",
+      "outcome": "ANDROID_ENGINEERING_IN_PROGRESS"
+    }
+  ]
 }

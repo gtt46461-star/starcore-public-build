@@ -1,0 +1,9 @@
+2026-12-01T02:41:13.2919101Z Signed report campaign baseline COMPACT_DIAGNOSTIC
+2026-12-01T02:45:25.3010686Z Traceback (most recent call last):
+2026-12-01T02:45:25.3025945Z   File \"/home/runner/work/starcore-public-build/starcore-public-build/app-source/tools/r342/ci_candidate_tests.py\", line 417, in <module>
+2026-12-01T02:45:25.3029093Z   File \"/home/runner/work/starcore-public-build/starcore-public-build/app-source/tools/r342/ci_candidate_tests.py\", line 362, in main
+2026-12-01T02:45:25.3033053Z   File \"/home/runner/work/starcore-public-build/starcore-public-build/app-source/tools/r342/ci_candidate_tests.py\", line 70, in cover_install
+2026-12-01T02:45:25.3036168Z   File \"/home/runner/work/starcore-public-build/starcore-public-build/app-source/tools/r342/ci_candidate_tests.py\", line 116, in capture
+2026-12-01T02:45:25.3046729Z     raise RuntimeError(\"Timed out waiting for \" + path)
+2026-12-01T02:45:25.3048385Z RuntimeError: Timed out waiting for /data/user/0/com.starcore.research.r13/files/r981_reports/requests/f9268022d85ba9763da96e84b1edd46c41e06f8036faae20c9d44593d9b01659.ack.json
+2026-12-01T02:45:25.3172794Z ##[error]The process '/usr/bin/sh' failed with exit code 1

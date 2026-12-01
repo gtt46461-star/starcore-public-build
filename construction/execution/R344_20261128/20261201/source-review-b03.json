@@ -1,0 +1,61 @@
+{
+  "files": {
+    "release/r82_training_invalidation.json": {
+      "after": "efcc4fed81553ec5c963d76175495ef31e5d304927fd08c00d8ef1019e80da44",
+      "before": "3c7637b517f12708e5bbc6b03cbb1fb7aa76c6bdffa80c08c01abcbaff792bed"
+    },
+    "release/research_dependencies_r967.json": {
+      "after": "ef856d06fa611982639884513e47f1acaea8b88da17c6cbe1dc3cec3986f7874",
+      "before": "db8b1425b16084b43db6a2383d9eff03eaca762d1e8dfd0e2ce16da445b9bf7f"
+    }
+  },
+  "prior": "9d0132dd9e5ec5f2f957a554dd3814b075c5b453",
+  "review": [
+    {
+      "afterSha256": "ed9156d51dabbd2ec7780cba7bbbd11c0f37906ec4c07d99e61b70df8d120f08",
+      "beforeSha256": "ea41a80c5420c40589df75e097d59d5c9a7288f0124a6940437d220c5ac34f3c",
+      "issues": [
+        "R344-016"
+      ],
+      "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
+      "rationale": "Verify the exact prepared replay write identity and stage through the existing single coordinator, preserving active settlement and live freeze priority.",
+      "reviewer": "STARCORE R34.4 R344-015 and R344-016",
+      "role": "NUMERIC"
+    },
+    {
+      "afterSha256": "56fb1243e9ffffb07e4ce23bff613b911e0029f0d8d9af410830fba41573b2bc",
+      "beforeSha256": "ca9a723165d15125de6b433818622cc20a2cbbec450b368c63e3e1da23c0fb4c",
+      "issues": [
+        "R344-016"
+      ],
+      "path": "app/src/main/java/com/ethk3/novaonepro/WriteBudgetR341.java",
+      "rationale": "Retain the original input identity and keep scope separate from an expiring prepared attempt so stale release cannot cancel a different attempt.",
+      "reviewer": "STARCORE R34.4 R344-015 and R344-016",
+      "role": "NUMERIC"
+    },
+    {
+      "afterSha256": "1600ba0bbd603e6b0eb8b6cc0379848b967554be067e6894e3121dcd85d72e92",
+      "beforeSha256": "9605291b4de381dd3afd910dd97cea85e1067c2282aa89431a88d68fd3886df3",
+      "issues": [
+        "R344-015",
+        "R344-016"
+      ],
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java",
+      "rationale": "Classify only the exact rolled-back backlog rejection as retryable and register a typed prepared replay write before the outer broad pressure wait.",
+      "reviewer": "STARCORE R34.4 R344-015 and R344-016",
+      "role": "NUMERIC"
+    },
+    {
+      "afterSha256": "f186bce5087169b67ddee630486816775b8e9fe08348ea80d6aad7953e5ebe2f",
+      "beforeSha256": "0ee789e680463045ec5bb962c565d85d223f0e16a2322931bff5a8710e1d8f0c",
+      "issues": [
+        "R344-016"
+      ],
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
+      "rationale": "Use the existing immutable payload, commit key and claim to submit the explicit replay staging, recovery and final publication stages.",
+      "reviewer": "STARCORE R34.4 R344-015 and R344-016",
+      "role": "NUMERIC"
+    }
+  ],
+  "scope": "SOURCE_IDENTITY_ONLY"
+}

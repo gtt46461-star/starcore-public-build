@@ -1,0 +1,12 @@
+JUnit version 4.13.2
+.R344 hosted numerical fixture FIXED_GRAPH weights 0 steps 0 CE 0.916290732374155 tree nodes 0 model 5170b9b2693ad2744cf3439dc8503adc85c013d29b8be243d03e800054498d61 tape 757d579101b055914897701f673883c166b1eb1011acaaae85f607f68421d161
+R344 hosted numerical fixture SOFTMAX_LINEAR weights 30 steps 200 CE 2.137346921673516 tree nodes 0 model 0aa21af9ba9cd929d1f8675bd300fab5df23e4164f5557307d5932ca43cfdbfb tape ebfedd6a4252b6a92558075a1110d8f14108eeadbd83d2ff929e3431ac5e93fc
+R344 hosted numerical fixture OVR_LOGISTIC weights 30 steps 200 CE 2.21678864294733 tree nodes 0 model d2de24c1ca4c4f4cfb1d62bd5fc2ea20e57431c70c6f7d575d37d3f9fd96d570 tape 849a744fbfc6efe851aeeaa71334698e067f1cee6783837349eb58f59c5e2376
+R344 hosted numerical fixture HISTOGRAM_TREE weights 0 steps 0 CE 1.1366260360293945 tree nodes 9 model 0e0702b5f1037c349bfed0ad7b247386d7bd557274f8a54ef0f265ce3235cd98 tape 5ae2e3ff0c13df2efbfc576c5d62f776cf535c586ac880649d625d3f0eb39370
+R344 hosted numerical fixture MLP_D32_16_10 weights 794 steps 200 CE 1.3739400975100116 tree nodes 0 model 0a85c4032d68fcd8a89bf0878fec78b2b2cd0b704095ace68a3d2bb0f9746226 tape 5ed002e7407aa8e202c833c11a1e55434755d9bfa3eb87fc65a0a94cf3a076c6
+R344 hosted numerical fixture EXPERT_HEDGE weights 2 steps 300 CE 2.154888880608818 tree nodes 0 model f9737b4ea580c3a02b5c8818cb1ebceb05c77a3ed79ad1687c793b0ea5ae6f1c tape 46033ea92ec2c7302845d4f8a4508a51d0026729f47b7b313d443e6c16a73069
+
+Time: 0.933
+
+OK (1 test)
+

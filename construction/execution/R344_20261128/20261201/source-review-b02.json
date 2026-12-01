@@ -1,0 +1,27 @@
+{
+  "files": {
+    "release/r82_training_invalidation.json": {
+      "after": "3c7637b517f12708e5bbc6b03cbb1fb7aa76c6bdffa80c08c01abcbaff792bed",
+      "before": "50e584a8798d4c37e89f2e36b71eb7de568001436d716b40d577e1cdce674450"
+    },
+    "release/research_dependencies_r967.json": {
+      "after": "db8b1425b16084b43db6a2383d9eff03eaca762d1e8dfd0e2ce16da445b9bf7f",
+      "before": "db8b1425b16084b43db6a2383d9eff03eaca762d1e8dfd0e2ce16da445b9bf7f"
+    }
+  },
+  "prior": "f4be2ff4662f8d740f7bf89f23297a3a1e22f956",
+  "review": [
+    {
+      "afterSha256": "a22a05ccc0d1c8b044fa33e9c51f50d650f9c9ea5d60ca426b3ce02f745b877e",
+      "beforeSha256": "d63fc78f0e0f0d75f5e4bc2df0b94dec6b75c25964e19ba6956c7140f1b56ee5",
+      "issues": [
+        "R344-009"
+      ],
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
+      "rationale": "Separate immutable snapshot identity from attachment closure, refuse replacement of any bound damaged bytes, and resume verified publication inputs without another full database reservation.",
+      "reviewer": "STARCORE R34.4 R344-009",
+      "role": "NUMERIC"
+    }
+  ],
+  "scope": "SOURCE_IDENTITY_ONLY"
+}

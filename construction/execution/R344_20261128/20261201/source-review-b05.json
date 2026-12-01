@@ -1,0 +1,40 @@
+{
+  "files": {
+    "release/r82_training_invalidation.json": {
+      "after": "577ef178bf66d8a3bbea268a929ad4ef8e9b892460f0fcc9514b819415cff08b",
+      "before": "efcc4fed81553ec5c963d76175495ef31e5d304927fd08c00d8ef1019e80da44"
+    },
+    "release/research_dependencies_r967.json": {
+      "after": "ef856d06fa611982639884513e47f1acaea8b88da17c6cbe1dc3cec3986f7874",
+      "before": "ef856d06fa611982639884513e47f1acaea8b88da17c6cbe1dc3cec3986f7874"
+    }
+  },
+  "prior": "05fa7558c9b9d8c44845c19b37770dafc1aaada5",
+  "review": [
+    {
+      "afterSha256": "5ad41e5f9abf6fb88ae98f1aca2e7645157f32537835fd13c9a9c5eb920477cf",
+      "beforeSha256": "365851c3016c56314e0df02e6cbc8121625a043bac06028722b0545d6c779043",
+      "issues": [
+        "R344-026",
+        "R344-027"
+      ],
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputPinR30R1.java",
+      "rationale": "Keep pin lookup compatible while distinguishing missing or malformed identities, invalidated sources, unavailable original proof and stale revisions.",
+      "reviewer": "STARCORE R34.4 R344-027",
+      "role": "NUMERIC"
+    },
+    {
+      "afterSha256": "b55d12b7feb4896dfbaf0899cb04de45bd076b1b11c55cf937f28205d3cd6f52",
+      "beforeSha256": "f186bce5087169b67ddee630486816775b8e9fe08348ea80d6aad7953e5ebe2f",
+      "issues": [
+        "R344-026",
+        "R344-027"
+      ],
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
+      "rationale": "Expose the per-pin admission state and reuse only an identical recovered metadata payload after the existing lease and original pin are revalidated.",
+      "reviewer": "STARCORE R34.4 R344-027",
+      "role": "NUMERIC"
+    }
+  ],
+  "scope": "SOURCE_IDENTITY_ONLY"
+}
