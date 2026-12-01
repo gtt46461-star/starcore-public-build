@@ -341,12 +341,12 @@ jobs:
           sparse-checkout: .github/r342-release-request.json
           sparse-checkout-cone-mode: false
           persist-credentials: false
-      - name: Retrieve the pinned live 220 UI diagnostic and the previous signed APK
+      - name: Retrieve the pinned 229 content and inherited Android audit
         run: |
           set -euo pipefail
           source=$(jq -er .ledgerCommit .github/r342-release-request.json)
           git fetch --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$source"
-          probe=diagnose_211_recovery.py
+          probe=audit_inherited_229.py
           git show "$source:construction/execution/R344_REV4/B01/probes/$probe" > "$RUNNER_TEMP/menu.py"
           nav=$(jq -er .navigationSource .github/r342-release-request.json)
           git fetch --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$nav"
@@ -359,8 +359,11 @@ jobs:
           echo "SOURCE=$nav" >> "$GITHUB_ENV"
           echo "STARCORE_FIELD211_PLAN_ROOT=$RUNNER_TEMP/field-pin/$plan" >> "$GITHUB_ENV"
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
-          curl -fsSL --retry 3 'https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B12-5c7f1b36eaee/STARCORE-R342-577311211-5c7f1b36eaee-release.apk' > "$RUNNER_TEMP/211.apk"
-          echo "47b6de4984ad9235faf8feda723804d0765eec539805e94b29f80bc5a2ad784a  $RUNNER_TEMP/211.apk" | sha256sum -c -
+          legacy=2b0177b77fa5f6079da27c915201b95b8bdcef20
+          legacyplan=construction/plans/STARCORE_R34_1_REPAIR_20261124
+          git fetch --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$legacy"
+          git archive "$legacy" "$legacyplan" | tar -x -C "$RUNNER_TEMP/field-pin"
+          echo "STARCORE_R341_PLAN_ROOT=$RUNNER_TEMP/field-pin/$legacyplan" >> "$GITHUB_ENV"
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
@@ -368,10 +371,24 @@ jobs:
         with:
           github-token: ${{ github.token }}
           repository: ${{ github.repository }}
-          run-id: 46693920246
-          name: r343-signed-build-original-B02-8c6b83aa4bd35337ac0538d6f16c3dbb349aafde
-          path: ${{ runner.temp }}/signed227
-      - name: Reopen 211 and reproduce interruption recovery on the exact signed 227
+          run-id: 46706851407
+          name: r343-signed-build-original-B02-406919ec47b6f15a8b19e8576e0167613943578a
+          path: ${{ runner.temp }}/signed229
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 46706851407
+          name: r342-run-46706851407-originals
+          path: ${{ runner.temp }}/engineering229
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 46706851407
+          name: b01-instrumentation-46706851407
+          path: ${{ runner.temp }}/tests229
+      - name: Reopen signed originals and replay all eight inherited selectors
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
