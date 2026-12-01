@@ -289,6 +289,7 @@ public final class ReportAttachmentClosureCP12 {
         source.put("r31PlannedAttachmentPayloadBytes",total).put("r31PlannedAttachmentMembers",plannedMembers).put("r31MissingAttachmentCopyBytes",missingCopyBytes)
                 .put("r31AdmissionBoundary","MISSING_VERIFIED_SOURCE_BYTES_AND_FILESYSTEM_METADATA");
         long available=new StatFs(app.getFilesDir().getPath()).getAvailableBytes();if(available<Math.addExact(missingCopyBytes,64*MiB))throw new IOException("REPORT_ATTACHMENT_DISK_BUDGET");
+        long attachedStartupBodies=0,attachedStartupSegments=0;
         File manifest=new File(job,"attachments.jsonl");try(ReportArchiveVerifierCP12.LineReader rows=new ReportArchiveVerifierCP12.LineReader(new FileInputStream(sorted),8192);FileOutputStream fd=new FileOutputStream(manifest);Writer refs=new OutputStreamWriter(ReportIoR31.protect(manifest,fd,control),StandardCharsets.UTF_8)) {
             byte[] line;while((line=rows.next())!=null){checkpoint(control);JSONObject row=new JSONObject(new String(line,StandardCharsets.UTF_8));String hash=row.getString("sha256");File fixed=ReportArchiveVerifierCP12.inside(job,row.getString("path"));long bytes=row.getLong("bytes");
                 if(fixed.exists()){if(fixed.length()!=bytes||!hash.equals(ReportArchiveCP4.hash(fixed,control)))throw new IOException("REPORT_FROZEN_ATTACHMENT_CHANGED");}
@@ -326,9 +327,16 @@ public final class ReportAttachmentClosureCP12 {
                 JSONObject ref=new JSONObject();ref.put("logicalName",row.getString("name"));ref.put("sourceKind",row.getString("sourceKind"));ref.put("sourceKey",row.getString("source"));ref.put("sha256",hash);ref.put("bytes",bytes);ref.put("state","FIXED_VERIFIED");String text=ref.toString()+"\n";
                 if(text.getBytes(StandardCharsets.UTF_8).length>8192)throw new IOException("REPORT_ATTACHMENT_REF_BOUND");refs.write(text);
                 ReportMemberPlanCP12.append(members,row.getString("name"),row.getString("path"),hash,bytes);
+                if("R342_STARTUP_FAILURE".equals(row.getString("sourceKind")))attachedStartupBodies++;
+                if("R344_STARTUP_CLOSED_FRAMES".equals(row.getString("sourceKind")))attachedStartupSegments++;
             }refs.flush();fd.getFD().sync();
         }
         if(!apkBefore.equals(ReportArchiveCP4.hash(new File(app.getApplicationInfo().sourceDir),control)))throw new IOException("REPORT_APK_CHANGED_DURING_CAPTURE");
+        JSONObject startup=source.getJSONObject("startupFailureOriginalsR342");
+        if(attachedStartupBodies!=startup.getLong("hashVerified")||attachedStartupSegments!=startup.getLong("verifiedClosedSegments"))
+            throw new IOException("REPORT_STARTUP_FIXED_MEMBER_COUNT");
+        startup.put("attached",attachedStartupBodies).put("verifiedAndAttached",attachedStartupBodies)
+                .put("closedSegmentsAttached",attachedStartupSegments);
         File sourceManifest=new File(job,"source-manifest.json");ReportJobJournalCP12.writeAtomic(sourceManifest,source.toString());
         ReportMemberPlanCP12.append(members,"source-manifest.json",sourceManifest.getName(),ReportArchiveCP4.hash(sourceManifest,control),sourceManifest.length());
         ReportMemberPlanCP12.append(members,"attachments.jsonl",manifest.getName(),ReportArchiveCP4.hash(manifest,control),manifest.length());
@@ -362,10 +370,10 @@ public final class ReportAttachmentClosureCP12 {
                 .put("bytes", payload.length).put("sha256", sha256).put("state", cohort.getString("state")));
     }
 
-    private static JSONObject captureStartupFailureOriginalsR342(Context app, Writer plans,
+    static JSONObject captureStartupFailureOriginalsR342(Context app, Writer plans,
             ReportNativeCP4.Control control) throws Exception {
         Set<String> hashes = new LinkedHashSet<>();
-        long archived = 0, archiveUnavailable = 0;
+        long archived = 0, archiveUnavailable = 0, referencedSegments=0;
         File root = new File(app.getNoBackupFilesDir(), "r341-startup");
         for (String owner : new String[]{"service", "research"}) {
             Set<String> expected = new LinkedHashSet<>(), observed = new LinkedHashSet<>();
@@ -375,7 +383,8 @@ public final class ReportAttachmentClosureCP12 {
             try {
                 segments = StartupStageJournalR341.archivedFrames(root, owner);
             } catch (IOException unavailable) {
-                archiveUnavailable++;
+                referencedSegments+=expected.size();
+                archiveUnavailable+=Math.max(1,expected.size());
                 continue;
             }
             for (File segment : segments) {
@@ -394,6 +403,9 @@ public final class ReportAttachmentClosureCP12 {
                         "R344_STARTUP_CLOSED_FRAMES", segment.getCanonicalPath(), "");
                 archived++;
             }
+            java.util.Set<String> referenced=new java.util.HashSet<>(expected);
+            referenced.addAll(observed);
+            referencedSegments+=referenced.size();
             expected.removeAll(observed);
             archiveUnavailable += expected.size();
         }
@@ -412,7 +424,8 @@ public final class ReportAttachmentClosureCP12 {
             attached++;
         }
         return new JSONObject().put("scope", "FILESYSTEM_STARTUP_JOURNAL_OUTSIDE_SQL_WATERMARK")
-                .put("referenced", hashes.size()).put("verifiedAndAttached", attached)
+                .put("referenced", hashes.size()).put("hashVerified", attached).put("attached", 0).put("verifiedAndAttached", 0)
+                .put("closedSegmentsReferenced",referencedSegments).put("closedSegmentsAttached",0)
                 .put("pending", 0).put("unavailable", missing).put("verifiedClosedSegments", archived)
                 .put("closedSegmentsUnavailable", archiveUnavailable);
     }

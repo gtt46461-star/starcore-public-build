@@ -275,6 +275,53 @@ public final class R344B02StorageNativeTest {
         }finally{store.close();}
     }
 
+    private static String seedStartupFailure(Context app) throws Exception {
+        String scope=InstrumentationRegistry.getArguments().getString("r30Sandbox");
+        StartupStageJournalR341 journal=StartupStageJournalR341.open(app,"research");
+        StartupStageJournalR341.Token token=journal.begin("research",scope,StartupStageJournalR341.Stage.RUNTIME_BASE,null);
+        assertTrue(token.beginReceipt.durable);
+        assertTrue(journal.recordUncaught(token,new IllegalStateException("R344_ENGINEERING_ATTACHMENT_READBACK")).durable);
+        for(Object item:(java.util.List<?>)journal.snapshot().get("frames")){
+            Map<?,?> row=(Map<?,?>)item;
+            if(scope.equals(row.get("attempt"))&&"END".equals(row.get("record"))){
+                String sha=(String)row.get("failureOriginalSha256");
+                assertNotNull(sha);
+                assertEquals(sha,ReportArchiveCP4.hash(StartupStageJournalR341.verifiedFailureOriginal(app,sha)));
+                return sha;
+            }
+        }
+        throw new AssertionError("Startup failure END not persisted");
+    }
+
+    @Test public void seedStartupAttachmentForSignedExport() throws Exception {
+        Context app=InstrumentationRegistry.getInstrumentation().getTargetContext().getApplicationContext();
+        assertEquals("true",InstrumentationRegistry.getArguments().getString("r31qRealService"));
+        String hash=seedStartupFailure(app);
+        emit("STARTUP_EXPORT_SOURCE",new JSONObject().put("sha256",hash).put("bytes",StartupStageJournalR341.verifiedFailureOriginal(app,hash).length()));
+    }
+
+    @Test public void keepMissingStartupBodyDistinctFromAttachedEvidence() throws Exception {
+        Context app=sandbox();
+        String sha=seedStartupFailure(app);
+        File original=StartupStageJournalR341.verifiedFailureOriginal(app,sha);
+        File held=new File(app.getCacheDir(),"b02-startup-quarantine-"+sha);
+        java.io.StringWriter plans=new java.io.StringWriter();
+        JSONObject before=ReportAttachmentClosureCP12.captureStartupFailureOriginalsR342(app,plans,()->true);
+        assertTrue(plans.toString().contains(sha));
+        assertTrue(original.renameTo(held));
+        try{
+            plans=new java.io.StringWriter();
+            JSONObject absent=ReportAttachmentClosureCP12.captureStartupFailureOriginalsR342(app,plans,()->true);
+            assertFalse(plans.toString().contains(sha));
+            assertEquals(before.getLong("referenced"),absent.getLong("referenced"));
+            assertEquals(before.getLong("hashVerified")-1L,absent.getLong("hashVerified"));
+            assertEquals(before.getLong("unavailable")+1L,absent.getLong("unavailable"));
+            assertEquals(0,absent.getLong("attached"));
+            emit("STARTUP_MISSING",new JSONObject().put("sha256",sha).put("present",before).put("absent",absent));
+        }finally{assertTrue(held.renameTo(original));}
+        assertEquals(sha,ReportArchiveCP4.hash(original));
+    }
+
     private static String upgradeOwner() {
         String name=InstrumentationRegistry.getArguments().getString("b02Owner");
         assertNotNull(name);

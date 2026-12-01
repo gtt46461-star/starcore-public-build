@@ -208,6 +208,12 @@ def signed_report_campaign(serial, originals, apk_sha, baseline_apk_sha=BASELINE
                 entry = partial(report_interactions.open_report,driver) if b01 else driver.report_entry
                 write_json(originals/'field211-cancel.json', report_interactions.cancel_fresh(driver,entry))
                 return
+            startup_seed=None
+            if name=="candidate-2" and field_pin.is_file() and read(field_pin)["repairBatch"]=="B02":
+                from b02_storage_cases import seed_startup_for_export
+                tests,=(ROOT/"app/build/outputs/apk/androidTest/debug").glob("*.apk")
+                require("Success" in adb(serial,"install","-r","-t",tests),"B02_STARTUP_TEST_PACKAGE")
+                startup_seed=seed_startup_for_export(serial,originals)
             started = time.monotonic()
             action = '另存完整原始备份（体积大）' if profile == 'FULL_RAW' else driver.CREATE
             if b01:
@@ -224,6 +230,10 @@ def signed_report_campaign(serial, originals, apk_sha, baseline_apk_sha=BASELINE
             with zipfile.ZipFile(zip_file) as archive:
                 manifest = json.loads(archive.read('source-manifest.json'))
                 require(manifest['apkSha256'] == expected_apk, 'REPORT_INSTALLED_APK_DIGEST_MISMATCH')
+                if startup_seed is not None:
+                    from b02_storage_cases import signed_startup_member
+                    signed_startup_member(archive,startup_seed,dict(sourceCommit=source,apkSha256=expected_apk,
+                        run=os.environ["GITHUB_RUN_ID"],reportSha256=record["sha256"]),originals)
                 if profile == 'FULL_RAW':
                     import hashlib
                     with archive.open('installed-app.apk') as body:

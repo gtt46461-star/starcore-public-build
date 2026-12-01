@@ -97,7 +97,7 @@ REFS={
     "R344-011":("b02-storage-suite.json","b02-overflow.log","b02-mutable-revision.json","b02-mutable.log","b02-research-after-drain.json"),
     "R344-012":("b02-storage-suite.json","persistBeforeProcessDeathAndRecordIndependentLoss.log",
                 "recoverAfterProcessDeathAndDrainOriginal.log","b02-writer-restart.json"),
-    "R344-013":("b02-storage-suite.json","b02-startup.log","b02-startup-upgrade.json","b02-seedPreviousStartupOriginals.log","b02-reopenPreviousStartupAfterCover.log"),
+    "R344-013":("b02-storage-suite.json","b02-startup.log","b02-startup-missing.log","b02-startup-attachment.json","b02-startup-member.bin","b02-startup-seed.log","b02-startup-upgrade.json","b02-seedPreviousStartupOriginals.log","b02-reopenPreviousStartupAfterCover.log"),
 }
 
 
@@ -131,6 +131,21 @@ def verify(current,get_bytes,apk,run,verify_native_log):
             or compact["sourceCommit"]!=current["sourceCommit"] or str(compact["run"])!=str(run)
             or compact["rawSha256"]!=digest(raw) or compact["rows"]!=compaction_rows(raw,compact["scope"])):
         raise ValueError("B02_OFFLINE_COMPACTION_ORIGINAL")
+    startup=json.loads(get_bytes("b02-startup-attachment.json"))
+    seed=reopen(startup["source"],"b02-startup-seed.log","r344Storage")
+    member=get_bytes("b02-startup-member.bin")
+    stats=startup["stats"]
+    line,=re.findall(rb"^INSTRUMENTATION_STATUS: r344Storage=(.+)$",get_bytes("b02-startup-missing.log"),re.MULTILINE)
+    loss=json.loads(line)
+    raw_report,=[r for r in json.loads(get_bytes("signed-report-readbacks.json"))["reports"] if
+                    r["profile"]=="FULL_RAW" and r["sourceCommit"]==current["sourceCommit"]]
+    if (startup["sourceCommit"]!=current["sourceCommit"] or startup["apkSha256"]!=apk or str(startup["run"])!=str(run)
+            or seed["source"]!=current["sourceCommit"] or digest(member)!=seed["sha256"] or len(member)!=seed["bytes"]
+            or startup["member"]["sha256"]!=seed["sha256"] or stats["attached"]<1 or stats["attached"]!=stats["hashVerified"]
+            or raw_report["sha256"]!=startup["reportSha256"] or loss["phase"]!="STARTUP_MISSING"
+            or loss["absent"]["hashVerified"]+1!=loss["present"]["hashVerified"]
+            or loss["absent"]["referenced"]!=loss["present"]["referenced"] or loss["absent"]["attached"]!=0):
+        raise ValueError("B02_STARTUP_ATTACHMENT_ORIGINALS")
     writer=json.loads(get_bytes("b02-writer-restart.json"))
     before=reopen(writer["before"],"persistBeforeProcessDeathAndRecordIndependentLoss.log","r344Storage","value")
     after=reopen(writer["after"],"recoverAfterProcessDeathAndDrainOriginal.log","r344Storage","value")
@@ -179,6 +194,35 @@ def verify(current,get_bytes,apk,run,verify_native_log):
         raise ValueError("B02_STORAGE_CASE_SEMANTICS")
 
 
+def seed_startup_for_export(serial, output):
+    from b01_report_cases import instrument_command, verify_native_log
+    argv=instrument_command(serial,"R344B02StorageNativeTest#seedStartupAttachmentForSignedExport","R344-startup-"+uuid.uuid4().hex,real=True)
+    proc=subprocess.run(argv,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=180)
+    (output/"b02-startup-seed.log").write_bytes(proc.stdout)
+    proc.check_returncode()
+    verify_native_log(proc.stdout)
+    line,=re.findall(rb"^INSTRUMENTATION_STATUS: r344Storage=(.+)$",proc.stdout,re.MULTILINE)
+    return dict(argv=argv,rawSha256=digest(proc.stdout),exitCode=proc.returncode,readback=json.loads(line))
+
+
+def signed_startup_member(archive,seed,context,output):
+    row=seed["readback"]
+    manifest=json.loads(archive.read("source-manifest.json"))
+    stats=manifest["startupFailureOriginalsR342"]
+    entries=[json.loads(line) for line in archive.read("attachments.jsonl").splitlines() if line]
+    failures=[r for r in entries if r["sourceKind"]=="R342_STARTUP_FAILURE"]
+    segments=[r for r in entries if r["sourceKind"]=="R344_STARTUP_CLOSED_FRAMES"]
+    witness,=[r for r in failures if r["sha256"]==row["sha256"]]
+    body=archive.read(witness["logicalName"])
+    if (len(body)!=row["bytes"] or digest(body)!=row["sha256"] or stats["attached"]!=len(failures)
+            or stats["hashVerified"]!=len(failures) or stats["closedSegmentsAttached"]!=len(segments)
+            or stats["referenced"]!=stats["unavailable"]+stats["hashVerified"]):
+        raise ValueError("B02_SIGNED_STARTUP_ATTACHMENT_MEMBERS")
+    (output/"b02-startup-member.bin").write_bytes(body)
+    write(output/"b02-startup-attachment.json",dict(context,source=seed,stats=stats,member=witness,closedMembers=len(segments),
+          sourceManifestSha256=digest(archive.read("source-manifest.json")),attachmentIndexSha256=digest(archive.read("attachments.jsonl"))))
+
+
 def startup_upgrade_phase(serial, scope, owner, output, method):
     from b01_report_cases import instrument_command, verify_native_log
     argv=instrument_command(serial,"R344B02StorageNativeTest#"+method,scope,real=True)
@@ -220,6 +264,7 @@ DEVICE_METHODS = {
     "custody": "ReportSnapshotRecoveryR344Test#listsDistinctFailedSnapshotsWithoutRetiringAnyOriginal",
     "snapshot": "ReportSnapshotRecoveryR344Test#durableSnapshotStaysUsableBeforeAttachmentClosure",
     "overflow": "R343WriterRuntimeInstrumentedTest#fullMutableFaultTableAllowsVerifiedWriterOverflow",
+    "startup-missing": "R344B02StorageNativeTest#keepMissingStartupBodyDistinctFromAttachedEvidence",
     "startup": "R343RuntimeRepairInstrumentedTest#repeatedStagesInOneAttemptKeepClosedAndOpenOriginals",
 }
 
