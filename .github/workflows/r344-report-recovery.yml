@@ -1,35 +1,161 @@
-name: R34.4 signed 221 source scoped coverage and data preservation negatives
+name: R34.4 read an unchanged signed report URI after producer process exit
 on:
   push:
     branches: ['verification/r344-report-recovery-20261201']
 permissions:
+  actions: read
   contents: read
 jobs:
-  exact-signed-source-sql:
+  resume-same-signed-apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [producer-exit-share]
+    env:
+      SOURCE: 574914c452988325054865a96830c68f93858c4b
+      BUILD_RUN: 46578461523
+      VERSION_CODE: 577311221
+      HARNESS_SOURCE: 171987819876297525e1251a3d19176e442319f3
+      SCENARIO: ${{ matrix.scenario }}
     steps:
       - uses: actions/checkout@v4
         with:
-          path: app-source
-          ref: 574914c452988325054865a96830c68f93858c4b
+          path: recovery-harness
+          ref: 171987819876297525e1251a3d19176e442319f3
           fetch-depth: 1
-      - name: Prove the app commit and sealed construction inputs
+      - uses: actions/download-artifact@v4
+        with:
+          name: r343-signed-build-original-B02-574914c452988325054865a96830c68f93858c4b
+          run-id: 46578461523
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: original-signed
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Verify the harness and prepare an isolated emulator
         run: |
           set -euo pipefail
-          test "$(git -C app-source rev-parse HEAD)" = '574914c452988325054865a96830c68f93858c4b'
-          git -C app-source fetch --no-tags --unshallow --filter=blob:none origin 574914c452988325054865a96830c68f93858c4b
-          bash app-source/tools/r342/ci_plan_inputs.sh
-      - name: Run equivalent scopes and actual rejection of missing historical rows
-        working-directory: app-source
+          test "$(git -C recovery-harness rev-parse HEAD)" = "$HARNESS_SOURCE"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          cat > "$RUNNER_TEMP/verify-same-apk.sh" <<'BASH'
+          set -euo pipefail
+          python3 -B - <<'PY'
+          import hashlib, os, queue, re, subprocess, sys, threading, time
+          from pathlib import Path
+          app=Path("recovery-harness").resolve()
+          sys.path[:0]=[str(app/"tools/r342"),str(app/"tools/r344")]
+          from ci_candidate_tests import PACKAGE, adb, installed, read, sha, signed_report_campaign, write_json
+          from run_report_check_budget_probe import ORIGINAL_CERTIFICATE
+          import report_ui_driver as ui
+
+          apk, = Path("original-signed").rglob("*.apk")
+          receipt, = Path("original-signed").rglob("CI_BUILD_RECEIPT.json")
+          build=read(receipt)
+          assert str(build["ciRun"])=="46578461523" and build["sourceCommit"]==os.environ["SOURCE"]
+          assert build["gradleRelease"]=="PASS" and build["apkSha256"]==sha(apk)
+          signer=Path(os.environ["ANDROID_HOME"])/"build-tools/36.0.0/apksigner"
+          verify=subprocess.check_output([str(signer),"verify","--print-certs",str(apk)],text=True)
+          assert "certificate SHA-256 digest: "+ORIGINAL_CERTIFICATE in verify
+          output=Path(os.environ["RUNNER_TEMP"])/"signed-apk-recovery"
+          output.mkdir(exist_ok=False)
+          receiver=app/"tools/r344/share-reader/ReadReport.java"
+          original=receiver.read_text()
+          needle='                MessageDigest hash = MessageDigest.getInstance("SHA-256");'
+          assert original.count(needle)==1
+          gate="""
+                          if (!new File(getFilesDir(),"received-share-uri").createNewFile())
+                              throw new IllegalStateException("Duplicate URI fixture");
+                          long stopAt=android.os.SystemClock.elapsedRealtime()+45000L;
+                          while (!new File(getFilesDir(),"producer-exited").isFile()) {
+                              if (android.os.SystemClock.elapsedRealtime()>=stopAt)
+                                  throw new IllegalStateException("Producer exit was not observed");
+                              android.os.SystemClock.sleep(80L);
+                          }
+          """
+          receiver.write_text(original.replace(needle,gate+needle))
+          (output/"test-receiver-source.txt").write_text(receiver.read_text())
+          serial=ui.DEVICE
+          campaign=signed_report_campaign(serial,output,build["apkSha256"])
+          assert re.fullmatch("emulator-[0-9]+",serial) and adb(serial,"shell","getprop","ro.kernel.qemu")=="1"
+          assert "Success" in adb(serial,"install",apk)
+          install=installed(serial,output/"installed.txt")
+          assert (install["apkSha256"],install["versionCode"])==(build["apkSha256"],577311221)
+
+          stop=threading.Event()
+          result=queue.Queue()
+          folder="/data/user/0/org.starcore.testreader/files"
+          def observe_exit():
+              try:
+                  for _ in range(800):
+                      marker=ui.adb("shell","ls",folder+"/received-share-uri",check=False).strip()
+                      if marker==folder+"/received-share-uri":
+                          break
+                      if stop.wait(.4):
+                          return
+                  else:
+                      raise RuntimeError("Android share Intent did not reach the other UID")
+                  old=adb(serial,"shell","pidof",PACKAGE).strip()
+                  assert re.fullmatch("[1-9][0-9]*",old) and int(old)>1
+                  adb(serial,"shell","kill","-KILL",old)
+                  for _ in range(80):
+                      active=ui.adb("shell","pidof",PACKAGE,check=False).split()
+                      if old not in active:
+                          break
+                      time.sleep(.1)
+                  else:
+                      raise RuntimeError("Original producer process remained active")
+                  adb(serial,"shell","touch",folder+"/producer-exited")
+                  result.put({"oldProducerPid":int(old),"producerGoneBeforeUriOpen":True,"grantAlreadyReceived":True})
+              except Exception as exc:
+                  result.put({"error":type(exc).__name__+":"+str(exc)})
+          owner=threading.Thread(target=observe_exit,name="stop-exact-isolated-producer",daemon=True)
+          owner.start()
+          try:
+              campaign("candidate-share","COMPACT_DIAGNOSTIC",build["sourceCommit"])
+          finally:
+              stop.set()
+              owner.join(3)
+              if not result.empty():
+                  write_json(output/"producer-exit-confirmed.json",result.get_nowait())
+          exit_proof=read(output/"producer-exit-confirmed.json")
+          same=read(output/"field211-share.json")
+          assert exit_proof["producerGoneBeforeUriOpen"] and exit_proof["grantAlreadyReceived"]
+          assert same["uid"]!=install["uid"] and same["archive"]["status"]=="VERIFIED_ANDROID_SHARED_ZIP"
+          assert same["action"]=="android.intent.action.SEND" and same["sha256"]==same["archive"]["sha256"]
+          assert same["apkSha256"]==build["apkSha256"]
+          print("R344_SIGNED_SHARE_AFTER_PRODUCER_EXIT",exit_proof["oldProducerPid"],same["bytes"],same["sha256"])
+          PY
+          BASH
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: default
+          disk-size: 8G
+          ram-size: 4096M
+          disable-animations: true
+          script: bash "$RUNNER_TEMP/verify-same-apk.sh"
+      - name: Preserve old and new report evidence
+        if: always()
         run: |
           set -euo pipefail
-          mkdir "$RUNNER_TEMP/sql-receipts"
-          python3 -B tools/r344/test_coverage_query.py | tee "$RUNNER_TEMP/sql-receipts/coverage-original.json"
-          python3 -B tools/r344/test_upgrade_readback.py | tee "$RUNNER_TEMP/sql-receipts/preservation-original.json"
+          if test -d "$RUNNER_TEMP/test-documents"; then
+            (cd "$RUNNER_TEMP/test-documents" && find . -maxdepth 1 -type f \( -name '*-progress.json' -o -name '*-last.xml' -o -name '*-menu.xml' \) -print0 | tar --null -T - -czf "$RUNNER_TEMP/signed-apk-ui-progress.tar.gz")
+            openssl cms -encrypt -binary -aes-256-gcm -outform DER \
+              -in "$RUNNER_TEMP/signed-apk-ui-progress.tar.gz" -out "$RUNNER_TEMP/signed-apk-ui-progress.cms" \
+              recovery-harness/tools/r342/report-originals-recipient.crt.txt
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: r344-signed-221-source-host-originals
-          path: ${{ runner.temp }}/sql-receipts
+          name: r344-signed-221-${{ matrix.scenario }}
+          path: |
+            ${{ runner.temp }}/signed-apk-recovery/
+            ${{ runner.temp }}/signed-apk-ui-progress.cms
           if-no-files-found: warn
