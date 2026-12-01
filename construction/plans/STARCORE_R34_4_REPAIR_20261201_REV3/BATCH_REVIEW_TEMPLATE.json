@@ -1,0 +1,92 @@
+{
+  "schema": "R344_BATCH_REVIEW_3",
+  "templateOnly": true,
+  "batch": "B01",
+  "sourceCommit": "REPLACE_WITH_REAL_SOURCE_COMMIT",
+  "policySha256": "REPLACE_WITH_ACTUAL_POLICY_SHA256",
+  "previousAcceptanceSha256": "FROM_REAL_LEDGER",
+  "issues": {
+    "R344-003": {
+      "engineering": "NOT_RUN",
+      "disposition": "NOT_STARTED",
+      "productionMethods": [],
+      "positive": [],
+      "negative": []
+    },
+    "R344-004": {
+      "engineering": "NOT_RUN",
+      "disposition": "NOT_STARTED",
+      "productionMethods": [],
+      "positive": [],
+      "negative": []
+    },
+    "R344-005": {
+      "engineering": "NOT_RUN",
+      "disposition": "NOT_STARTED",
+      "productionMethods": [],
+      "positive": [],
+      "negative": []
+    },
+    "R344-006": {
+      "engineering": "NOT_RUN",
+      "disposition": "NOT_STARTED",
+      "productionMethods": [],
+      "positive": [],
+      "negative": []
+    },
+    "R344-007": {
+      "engineering": "NOT_RUN",
+      "disposition": "NOT_STARTED",
+      "productionMethods": [],
+      "positive": [],
+      "negative": []
+    },
+    "R344-008": {
+      "engineering": "NOT_RUN",
+      "disposition": "NOT_STARTED",
+      "productionMethods": [],
+      "positive": [],
+      "negative": []
+    }
+  },
+  "fileMap": {},
+  "controls": {
+    "CTRL-01": {
+      "status": "NOT_RUN",
+      "originals": {}
+    },
+    "CTRL-02": {
+      "status": "NOT_RUN",
+      "originals": {}
+    },
+    "CTRL-03": {
+      "status": "NOT_RUN",
+      "originals": {}
+    },
+    "CTRL-04": {
+      "status": "NOT_RUN",
+      "originals": {}
+    },
+    "CTRL-05": {
+      "status": "NOT_RUN",
+      "originals": {}
+    },
+    "CTRL-06": {
+      "status": "NOT_RUN",
+      "originals": {}
+    },
+    "B01-CTRL-01": {
+      "status": "NOT_RUN",
+      "originals": {}
+    },
+    "B01-CTRL-02": {
+      "status": "NOT_RUN",
+      "originals": {}
+    }
+  },
+  "remainingEngineeringBlockers": [
+    "TEMPLATE_NOT_ACCEPTANCE"
+  ],
+  "userReportReview": "PENDING_USER_REPORT",
+  "naturalQuality": "NOT_PROVEN"
+}

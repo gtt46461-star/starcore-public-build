@@ -1,0 +1,66 @@
+diff --git a/app/src/androidTest/java/com/ethk3/novaonepro/ReportSnapshotRecoveryR344Test.java b/app/src/androidTest/java/com/ethk3/novaonepro/ReportSnapshotRecoveryR344Test.java
+--- a/app/src/androidTest/java/com/ethk3/novaonepro/ReportSnapshotRecoveryR344Test.java
++++ b/app/src/androidTest/java/com/ethk3/novaonepro/ReportSnapshotRecoveryR344Test.java
+@@ -7,12 +7,62 @@
+ import java.io.IOException;
+ import java.io.RandomAccessFile;
+ import java.util.UUID;
++import org.json.JSONArray;
++import org.json.JSONObject;
+ import org.junit.Test;
+ import org.junit.runner.RunWith;
+ import static org.junit.Assert.*;
+ 
+ @RunWith(AndroidJUnit4.class)
+ public final class ReportSnapshotRecoveryR344Test {
++    @Test public void listsDistinctFailedSnapshotsWithoutRetiringAnyOriginal() throws Exception {
++        File root = new File(InstrumentationRegistry.getInstrumentation().getTargetContext().getCacheDir(),
++                "report-custody-" + UUID.randomUUID());
++        File jobs = new File(root, "jobs"), requests = new File(root, "requests");
++        assertTrue(jobs.mkdirs());
++        assertTrue(requests.mkdir());
++        String release = "a".repeat(64);
++        String[] snapshots = new String[5];
++        for (int i=0;i<snapshots.length;i++) {
++            String id = Integer.toString(i).repeat(64);
++            File directory = new File(jobs,id);
++            assertTrue(directory.mkdir());
++            File snapshot = new File(directory,"snapshot.db");
++            try (java.io.FileOutputStream bytes = new java.io.FileOutputStream(snapshot)) { bytes.write(i); }
++            String sha = ReportArchiveCP4.hash(snapshot);
++            snapshots[i] = sha;
++            ReportJobJournalCP12.Job job = new ReportJobJournalCP12.Job(id,id,release,"FULL_REPORT",100L);
++            job.stage="FAILED";
++            job.snapshotSha=sha;
++            job.snapshotBytes=snapshot.length();
++            job.lastReason="TIMEOUT";
++            ReportJobJournalCP12.writeAtomic(new File(directory,"job.json"),i==4?"broken":job.json().toString());
++            ReportJobJournalCP12.writeAtomic(new File(requests,id+".json"),new JSONObject().put("requestId",id)
++                    .put("mode","FULL_REPORT").put("releaseHash",release).put("includeRawEvidence",i==1).toString());
++        }
++        try (ReportPublicationCP12.Lease lease = ReportPublicationCP12.shared(new File(jobs,"1".repeat(64)))) {
++            JSONObject inventory = ReportPublicationCP12.snapshotCustodyR344(root,()->true);
++            assertTrue(inventory.getBoolean("enumerationComplete"));
++            JSONArray rows=inventory.getJSONArray("jobs");
++            assertEquals(snapshots.length,rows.length());
++            for (int i=0;i<rows.length();i++) {
++                JSONObject row=rows.getJSONObject(i);
++                String id=row.getString("jobId");
++                int index=Character.digit(id.charAt(0),10);
++                assertEquals(snapshots[index],ReportArchiveCP4.hash(new File(jobs,id+"/snapshot.db")));
++                if(index==4){
++                    assertEquals("KEEP_WORKSPACE_WITH_UNCERTAIN_METADATA",row.getString("protection"));
++                    continue;
++                }
++                assertEquals(snapshots[index],row.getString("snapshotSha256Declared"));
++                assertEquals(index==1?"FULL_RAW":"DIAGNOSTIC",row.getString("profile"));
++                assertEquals(index==1,row.getBoolean("readerLeaseInThisProcess"));
++                assertFalse(row.getBoolean("publishedRecordPresent"));
++                assertEquals("KEEP_ORIGINAL_UNTIL_SAME_SNAPSHOT_RECOVERY_OR_VERIFIED_REPLACEMENT",row.getString("protection"));
++            }
++        }
++    }
++
+     @Test public void durableSnapshotStaysUsableBeforeAttachmentClosure() throws Exception {
+         File directory = new File(InstrumentationRegistry.getInstrumentation().getTargetContext().getCacheDir(),
+                 "report-recovery-" + UUID.randomUUID());

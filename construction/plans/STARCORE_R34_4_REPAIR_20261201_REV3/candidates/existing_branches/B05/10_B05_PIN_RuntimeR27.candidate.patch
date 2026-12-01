@@ -1,0 +1,53 @@
+diff --git a/app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java b/app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java
+index 73cae17d444934ad82a23a0179776d0d9c95beae..047fac985f5856769b3139087d8c44183062de24 100644
+--- a/app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java
++++ b/app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java
+@@ -364,19 +364,27 @@ private static void publishRecoveredReplayKnowledgeR31(ResearchPoolR27.Worker wo
+         });
+         String payload=ReplayKnowledgeStoreR31.appendProjectionR31(metadata,pin.data,pin.revision,mode,pin.recordedAt);
+         String input=pin.data.datasetHash+"|pinSourceRevision="+pin.revision+"|pinRecordedAt="+pin.recordedAt+"|mode="+mode;
+-        if(!ReplayKnowledgeStoreR31.isPublishedR31(worker.ro,payload,pin.recordedAt)) {
+-            // A valid old receipt can outlive this replaceable projection. Bind an actual
+-            // transition after the last durable commit when regenerating a displaced row.
+-            try(Cursor receipt=worker.ro.rawQuery("SELECT commit_key FROM r31_commit_receipt ORDER BY rowid DESC LIMIT 1",null)) {
+-                input+="|materializeAfter="+(receipt.moveToFirst()?receipt.getString(0):"EMPTY");
+-            }
++        if(ReplayKnowledgeStoreR31.isPublishedR31(worker.ro,payload,pin.recordedAt)){
++            // The projection includes the same input, revision, mode, source and timestamp.
++            // Revalidate the active owner and exact input before reusing it.
++            requireRecoveredProjection(worker.ro,claim,pin,payload);
++            return;
++        }
++        // Regenerate a displaced projection with the latest durable write bound to the retry.
++        try(Cursor receipt=worker.ro.rawQuery("SELECT commit_key FROM r31_commit_receipt ORDER BY rowid DESC LIMIT 1",null)) {
++            input+="|materializeAfter="+(receipt.moveToFirst()?receipt.getString(0):"EMPTY");
+         }
+         submitReplayDataset(worker,DatabaseCoordinator.ReplayDatasetPhaseR344.RECOVERY,metadata,input);
+         // A matching receipt skips its original SQL and guards. Admit in-memory
+         // consumers only while this owner, original pin and stored projection still agree.
+-        RuntimeCoordinatorR26.requireFence(worker.ro,claim);
+-        ResearchInputPinR30R1.require(worker.ro,pin.data.datasetHash,pin.revision);
+-        if(!ReplayKnowledgeStoreR31.isPublishedR31(worker.ro,payload,pin.recordedAt))
++        requireRecoveredProjection(worker.ro,claim,pin,payload);
++    }
++
++    private static void requireRecoveredProjection(SQLiteDatabase read,RuntimeCoordinatorR26.Claim claim,
++            ResearchInputPinR30R1.Pin pin,String payload) {
++        RuntimeCoordinatorR26.requireFence(read,claim);
++        ResearchInputPinR30R1.require(read,pin.data.datasetHash,pin.revision);
++        if(!ReplayKnowledgeStoreR31.isPublishedR31(read,payload,pin.recordedAt))
+             throw new ResearchStoreR30R1.StaleResearch();
+     }
+ 
+@@ -432,8 +440,10 @@ public ResearchPoolR27.Outcome step(ResearchPoolR27.Worker w) throws Exception {
+                 try(Cursor registered=w.ro.rawQuery("SELECT dataset_hash FROM r27_evolution_cursor WHERE loop=?",new String[]{LOOP})){
+                     if(registered.moveToFirst())expectedPin=registered.getString(0);
+                 }
++                String pinState=expectedPin==null || expectedPin.isEmpty() ? "WAIT_FIRST_PUBLICATION"
++                        : ResearchInputPinR30R1.currentSourceState(w.ro,expectedPin).name();
+                 return ResearchPoolR27.Outcome.idle("DEPENDENCY(r27-replay-dataset)"
+-                        + "|expectedPin=" + (expectedPin == null || expectedPin.isEmpty() ? "WAIT_FIRST_PUBLICATION" : expectedPin),
++                        + "|expectedPin=" + (expectedPin==null?"":expectedPin) + "|pinSourceState=" + pinState,
+                         0,-1);
+             }
+             final EvolutionPublicationStoreR31.CursorState expectedEvolutionCursor=EvolutionPublicationStoreR31.CursorState.capture(w.ro,LOOP);

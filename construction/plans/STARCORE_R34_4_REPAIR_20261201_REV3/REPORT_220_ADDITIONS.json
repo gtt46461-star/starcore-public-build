@@ -1,0 +1,33 @@
+{
+  "schema": "R344_REPORT220_ADDITIONS_3",
+  "additionalSubissueCount": 1,
+  "originalParentCount": 46,
+  "subissues": [
+    {
+      "proposed_id": "R344-220-N01",
+      "owning_batch": "B09",
+      "related": [
+        "R344-043",
+        "R344-044"
+      ],
+      "title": "风险合同registry读取失败缺精确异常分型",
+      "evidence": "R30_REPORT.lifecycleEvidenceR31.evidenceContractR31.value: REGISTRY_READ_FAILED, UNKNOWN_REGISTRY_UNAVAILABLE_OR_CORRUPT, validationPassed=null",
+      "source_file": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java",
+      "method": "report",
+      "implementation": "保留fail-closed authority，导出typed failure disposition、缺失键/contract hash和有界异常原件locator；取消/fatal不能合并成普通缺件；逐read步骤区分schema未就绪/原记录缺失/校验失败/读取预算",
+      "acceptance_positive": "正确registry可复算120轮完整contract并返回明确validation；每种失败有准确原因且不破坏其它lane",
+      "acceptance_negative": "未知错误不能成为PASS/validationPassed=false或true的猜测；不能降低REAL原门禁",
+      "status": "PENDING_B09_REQUIRED_SUBISSUE",
+      "final_id": "R344-043-S01",
+      "parent_issue": "R344-043",
+      "required_originals": {
+        "positive": [
+          "field211-b09-registry-valid.json"
+        ],
+        "negative": [
+          "field211-b09-registry-errors.json"
+        ]
+      }
+    }
+  ]
+}

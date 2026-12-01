@@ -1,0 +1,277 @@
+diff --git a/app/src/main/java/com/ethk3/novaonepro/StartupStageJournalR341.java b/app/src/main/java/com/ethk3/novaonepro/StartupStageJournalR341.java
+index 5fedc467734b0a3b4d9279019ca3d45b1e336fdd..264d1de119c658b56449492b25e5b06c3b505266 100644
+--- a/app/src/main/java/com/ethk3/novaonepro/StartupStageJournalR341.java
++++ b/app/src/main/java/com/ethk3/novaonepro/StartupStageJournalR341.java
+@@ -6,13 +6,15 @@
+ import com.ethk3.novaonepro.strategyv2.FailureDispositionR31;
+ import com.ethk3.novaonepro.strategyv2.JsonR27;
+ import com.ethk3.novaonepro.strategyv2.RuntimeFaultEvidenceR31;
++import com.ethk3.novaonepro.strategyv2.StatsR27;
+ import java.io.File;
+ import java.io.FileDescriptor;
+ import java.io.IOException;
+ import java.io.RandomAccessFile;
+ import java.nio.channels.FileLock;
+ import java.nio.charset.StandardCharsets;
+ import java.util.ArrayList;
++import java.util.HashMap;
+ import java.util.LinkedHashMap;
+ import java.util.LinkedHashSet;
+ import java.util.List;
+@@ -28,6 +30,8 @@ public final class StartupStageJournalR341 {
+     private static final int EMERGENCY_BYTES = 4096;
+     private static final int LIMIT = 256 * 1024 - EMERGENCY_BYTES;
+     private static final int ORIGINAL_BUDGET = 2 * 1024 * 1024;
++    private static final long ARCHIVE_BUDGET = 8L * 1024 * 1024;
++    private static final String ARCHIVE_DIRECTORY = "closed-frames";
+     private static final String SCHEMA = "R341_STARTUP_FRAME_1";
+     private static final String PROTECTED_CAPACITY = "R341_JOURNAL_PROTECTED_CAPACITY";
+ 
+@@ -81,6 +85,7 @@ private static final class Readback {
+     private final File data;
+     private final File lock;
+     private final File emergency;
++    private final String journalOwner;
+     private final RuntimeObservationScopeR341.Clock clock;
+     private final RuntimeObservationScopeR341 identity;
+     private volatile String error = "";
+@@ -93,6 +98,7 @@ private StartupStageJournalR341(File directory, String owner,
+         data = new File(directory, owner + ".frames");
+         lock = new File(directory, owner + ".lock");
+         emergency = new File(directory, owner + ".reserve");
++        journalOwner = owner;
+         this.clock = clock;
+         this.identity = identity;
+     }
+@@ -344,31 +350,28 @@ public boolean reserveDeterministicProbeR343(String startDependency) {
+                 circuitProbeStateR343 = "DEPENDENCY_REARMED";
+                 return true;
+             }
+-            int previousProbes = 0;
+-            for (int i = current.frames.size()-1; i >= 0; i--) {
+-                Map<String,Object> frame = current.frames.get(i);
+-                if (identity.sourceCommit.equals(frame.get("sourceCommit"))
+-                        && startDependency.equals(frame.get("inputHash"))
+-                        && "CIRCUIT_PROBE".equals(frame.get("stage"))) {
+-                    Object count = frame.get("probeAttempt");
+-                    previousProbes = count instanceof Number ? ((Number) count).intValue()
+-                            : com.ethk3.novaonepro.strategyv2.StartupProbePolicyR343.MAX_PROBES_PER_DEPENDENCY;
+-                    break;
+-                }
++            Map<String, Object> probeRecord = latestProbe(current.frames, startDependency, null);
++            for (File archive : archivedFrames(data.getParentFile(), journalOwner)) {
++                probeRecord = latestProbe(readArchive(archive), startDependency, probeRecord);
+             }
++            Object count = probeRecord == null ? 0 : probeRecord.get("probeAttempt");
++            int previousProbes = count instanceof Number ? ((Number) count).intValue()
++                    : com.ethk3.novaonepro.strategyv2.StartupProbePolicyR343.MAX_PROBES_PER_DEPENDENCY;
+             if (!com.ethk3.novaonepro.strategyv2.StartupProbePolicyR343.hasProbeBudget(previousProbes)) {
+                 circuitProbeStateR343 = "PROBE_LIMIT_REACHED_DEPENDENCY_CHANGE_REQUIRED";
+                 return false;
+             }
+-            Map<String,Object> latest = null;
++            Map<String,Object> latest = probeRecord;
+             for (int i = current.frames.size()-1; i >= 0; i--) {
+                 Map<String,Object> frame = current.frames.get(i);
+                 if (!identity.sourceCommit.equals(frame.get("sourceCommit"))
+                         || !startDependency.equals(frame.get("inputHash"))) continue;
+                 boolean failure = "OWNER_BEGIN".equals(frame.get("stage"))
+                         && "END".equals(frame.get("record")) && "BUG".equals(frame.get("outcome"));
+-                boolean probe = "CIRCUIT_PROBE".equals(frame.get("stage"));
+-                if (failure || probe) { latest = frame; break; }
++                if (failure) {
++                    if (latest == null || sequence(frame) > sequence(latest)) latest = frame;
++                    break;
++                }
+             }
+             String previousBoot = latest == null ? null : (String) latest.get("bootId");
+             Object elapsed = latest == null ? null : latest.get("monoAt");
+@@ -400,6 +403,19 @@ public boolean reserveDeterministicProbeR343(String startDependency) {
+ 
+     public String deterministicProbeStatusR343() { return circuitProbeStateR343; }
+ 
++    private Map<String, Object> latestProbe(List<Map<String, Object>> frames, String dependency,
++            Map<String, Object> latest) {
++        for (int i = frames.size() - 1; i >= 0; i--) {
++            Map<String, Object> frame = frames.get(i);
++            if (latest != null && sequence(frame) <= sequence(latest)) break;
++            if (identity.sourceCommit.equals(frame.get("sourceCommit"))
++                    && dependency.equals(frame.get("inputHash")) && "CIRCUIT_PROBE".equals(frame.get("stage"))) {
++                return frame;
++            }
++        }
++        return latest;
++    }
++
+     private Map<String, Object> base(Token token, String record) {
+         Map<String, Object> frame = new LinkedHashMap<>(identity.exportEnvelope());
+         frame.put("schema", SCHEMA);
+@@ -471,44 +487,47 @@ private void write(Readback current, Map<String, Object> frame) throws IOExcepti
+     }
+ 
+     private void rotate(Readback current, Map<String, Object> next) throws IOException {
+-        Set<String> attempts = new LinkedHashSet<>();
+-        attempts.add((String) next.get("attempt"));
+-        for (int i = current.frames.size() - 1; i >= 0 && attempts.size() < 2; i--) {
+-            attempts.add((String) current.frames.get(i).get("attempt"));
++        Set<String> retainedTokens = new LinkedHashSet<>(openTokens(current.frames).keySet());
++        Set<String> firstFaults = new LinkedHashSet<>();
++        Map<String, Integer> tokenRecords = new HashMap<>();
++        for (Map<String, Object> frame : current.frames) {
++            String token = (String) frame.get("token");
++            tokenRecords.merge(token, 1, Integer::sum);
++            Object outcome = frame.get("outcome");
++            if (("BUG".equals(outcome) || "FATAL".equals(outcome) || "MISSING_SOURCE".equals(outcome))
++                    && firstFaults.add((String) frame.get("stage"))) retainedTokens.add(token);
+         }
+-        Set<String> open = openTokens(current.frames).keySet();
+-        // Keep the current failure run and the latest reservation for every
+-        // dependency of this source. A returning dependency keeps its budget.
+-        Set<String> circuitTokens = new LinkedHashSet<>();
+-        Set<String> probeDependencies = new LinkedHashSet<>();
++        // Keep the current circuit result hot. Older closed reservations can be
++        // read from their verified segment if the same dependency returns.
+         int ownerEnds = 0;
+-        for (int i = current.frames.size()-1; i >= 0; i--) {
++        for (int i = current.frames.size() - 1; i >= 0; i--) {
+             Map<String,Object> frame = current.frames.get(i);
++            String token = (String) frame.get("token");
++            if (i >= current.frames.size() - 64 || tokenRecords.get(token) != 2) retainedTokens.add(token);
+             if (!identity.sourceCommit.equals(frame.get("sourceCommit"))) continue;
+             if (ownerEnds < 3 && "OWNER_BEGIN".equals(frame.get("stage")) && "END".equals(frame.get("record"))) {
+-                circuitTokens.add((String) frame.get("token"));
++                retainedTokens.add(token);
+                 ownerEnds++;
+             }
+-            if ("CIRCUIT_PROBE".equals(frame.get("stage"))) {
+-                Object dependency = frame.get("inputHash");
+-                if (dependency instanceof String && ((String) dependency).matches("[a-f0-9]{64}")
+-                        && probeDependencies.add((String) dependency)) {
+-                    circuitTokens.add((String) frame.get("token"));
+-                }
+-            }
+         }
+-        Set<String> firstFaults = new LinkedHashSet<>();
+         List<Map<String, Object>> kept = new ArrayList<>();
++        List<Map<String, Object>> closed = new ArrayList<>();
+         long required = 0;
+         for (Map<String, Object> item : current.frames) {
+-            boolean firstFault = ("BUG".equals(item.get("outcome")) || "FATAL".equals(item.get("outcome"))
+-                    || "MISSING_SOURCE".equals(item.get("outcome"))) && firstFaults.add((String) item.get("stage"));
+-            if (!attempts.contains(item.get("attempt")) && !open.contains(item.get("token"))
+-                    && !circuitTokens.contains(item.get("token")) && !firstFault) continue;
+-            kept.add(item);
+-            required += bytes(item).length + 8;
++            if (retainedTokens.contains(item.get("token"))) {
++                kept.add(item);
++                required += bytes(item).length + 8;
++            } else {
++                closed.add(item);
++            }
+         }
+-        next.put("omittedAtRotation", current.frames.size() - kept.size());
++        if (closed.isEmpty()) throw new ProtectedCapacity();
++        File archive = seal(closed);
++        next.put("closedSegmentSha256", archiveHash(archive));
++        next.put("closedSegmentBytes", archive.length());
++        next.put("closedSegmentFrames", closed.size());
++        next.put("closedSegmentFirst", sequence(closed.get(0)));
++        next.put("closedSegmentLast", sequence(closed.get(closed.size() - 1)));
+         if (required + bytes(next).length + 8 > LIMIT) throw new ProtectedCapacity();
+         File part = File.createTempFile("r341-rotation-", ".frames", data.getParentFile());
+         try {
+@@ -519,12 +538,7 @@ private void rotate(Readback current, Map<String, Object> next) throws IOExcepti
+                 required = file.length();
+             }
+             if (!part.renameTo(data)) throw new IOException("R341_JOURNAL_REPLACE");
+-            try {
+-                FileDescriptor parent = Os.open(data.getParent(), OsConstants.O_RDONLY, 0);
+-                try { Os.fsync(parent); } finally { Os.close(parent); }
+-            } catch (android.system.ErrnoException unavailable) {
+-                throw new IOException("R341_JOURNAL_DIRECTORY_FORCE", unavailable);
+-            }
++            forceDirectory(data.getParentFile());
+             current.frames.clear();
+             current.frames.addAll(kept);
+             current.frames.add(next);
+@@ -535,6 +549,80 @@ private void rotate(Readback current, Map<String, Object> next) throws IOExcepti
+         }
+     }
+ 
++    private File seal(List<Map<String, Object>> closed) throws IOException {
++        File directory = new File(data.getParentFile(), ARCHIVE_DIRECTORY);
++        initializeDirectory(directory);
++        File part = File.createTempFile("r341-archive-", ".part", data.getParentFile());
++        try {
++            try (RandomAccessFile file = new RandomAccessFile(part, "rw")) {
++                for (Map<String, Object> frame : closed) writeFrame(file, bytes(frame));
++                file.getFD().sync();
++            }
++            String hash = StatsR27.sha256(StorageBudgetR31.readBounded(part, LIMIT));
++            File target = new File(directory, journalOwner + "-" + hash + ".frames");
++            if (!target.exists()) {
++                File[] files = directory.listFiles();
++                if (files == null) throw new IOException("R341_JOURNAL_ARCHIVE_LIST");
++                long bytes = part.length();
++                for (File file : files) bytes = Math.addExact(bytes, file.length());
++                if (bytes > ARCHIVE_BUDGET) throw new ProtectedCapacity();
++                if (!part.renameTo(target)) throw new IOException("R341_JOURNAL_ARCHIVE_PUBLISH");
++            }
++            forceDirectory(directory);
++            forceDirectory(data.getParentFile());
++            if (readArchive(target).size() != closed.size()) throw new IOException("R341_JOURNAL_ARCHIVE_READBACK");
++            return target;
++        } finally {
++            part.delete();
++        }
++    }
++
++    static File[] archivedFrames(File root, String owner) throws IOException {
++        if (!owner.matches("[a-z0-9_-]{1,32}")) throw new IOException("R341_JOURNAL_OWNER");
++        File directory = new File(root, ARCHIVE_DIRECTORY);
++        if (!directory.exists()) return new File[0];
++        File[] files = directory.listFiles((unused, name) -> name.matches(owner + "-[a-f0-9]{64}\\.frames"));
++        if (files == null) throw new IOException("R341_JOURNAL_ARCHIVE_LIST");
++        return files;
++    }
++
++    static String archiveHash(File archive) {
++        String name = archive.getName();
++        return name.substring(name.length() - 71, name.length() - 7);
++    }
++
++    static List<Map<String, Object>> readArchive(File archive) throws IOException {
++        if (!archive.getCanonicalFile().equals(archive.getAbsoluteFile()) || !archive.isFile()
++                || archive.length() <= 0 || archive.length() > LIMIT
++                || !archiveHash(archive).equals(StatsR27.sha256(StorageBudgetR31.readBounded(archive, LIMIT)))) {
++            throw new IOException("R341_JOURNAL_ARCHIVE_IDENTITY");
++        }
++        Readback segment = read(archive);
++        Set<Object> tokens = new LinkedHashSet<>();
++        for (Map<String, Object> frame : segment.frames) {
++            Object token = frame.get("token");
++            boolean paired = "BEGIN".equals(frame.get("record")) ? tokens.add(token) : tokens.remove(token);
++            if (!paired) throw new IOException("R341_JOURNAL_ARCHIVE_TOKEN");
++        }
++        if (segment.incompleteTail || !tokens.isEmpty()) {
++            throw new IOException("R341_JOURNAL_ARCHIVE_INCOMPLETE");
++        }
++        return segment.frames;
++    }
++
++    private static long sequence(Map<String, Object> frame) {
++        return ((Number) frame.get("sequence")).longValue();
++    }
++
++    private static void forceDirectory(File directory) throws IOException {
++        try {
++            FileDescriptor parent = Os.open(directory.getPath(), OsConstants.O_RDONLY, 0);
++            try { Os.fsync(parent); } finally { Os.close(parent); }
++        } catch (android.system.ErrnoException unavailable) {
++            throw new IOException("R341_JOURNAL_DIRECTORY_FORCE", unavailable);
++        }
++    }
++
+     private static byte[] bytes(Map<String, Object> fields) throws IOException {
+         byte[] bytes = JsonR27.write(fields).getBytes(StandardCharsets.UTF_8);
+         if (bytes.length < 1 || bytes.length > MAX_FRAME) throw new IOException("R341_FRAME_SIZE");

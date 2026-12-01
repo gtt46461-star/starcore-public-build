@@ -1,0 +1,12 @@
+diff --git a/app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java b/app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java
+index d7b072b62ab7e87bc3a7b2fde64da47d3fb77e0f..9ac1c6653c081e77f2eb24376be84c626c1f3407 100644
+--- a/app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java
++++ b/app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java
+@@ -439,6 +439,7 @@ private void drain(){
+                         w.write(StorageCensusSU2.measure(getFilesDir().getParentFile(),java.util.Collections.<String>emptyList(),()->!active.shouldContinue()).line());w.write('\n');active.checkpoint();
+                         active.onIndexSection("统计快照数据库空间");
+                         StorageCensusSU2.writeSqliteSpaceR342(copy,w,spaceCancellation);w.write('\n');
++                        w.write(ReportPublicationCP12.snapshotCustodyR344(journal.root(),active).toString());w.write('\n');
+                     }finally{active.readCancellationR30=null;}
+                     ReportMemberPlanCP12.append(members,census.getName(),census.getName(),ReportArchiveCP4.hash(census,active),census.length());
+                     active.onIndexSection("计算策略章节");

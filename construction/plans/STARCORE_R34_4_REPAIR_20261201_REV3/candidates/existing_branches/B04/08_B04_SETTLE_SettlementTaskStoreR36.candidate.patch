@@ -1,0 +1,55 @@
+diff --git a/app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java b/app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java
+index 659601d8cb416ce869db48a660602796e3dc14cf..9276c7cd07a935635fa68d10ba8f4c44a26fb483 100644
+--- a/app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java
++++ b/app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java
+@@ -1312,6 +1312,50 @@ public Integer call(SQLiteDatabase db) {
+         return out.intValue();
+     }
+ 
++    /** Review confirmed retries left outside both the ready-settlement and BACKLOG lanes.
++     * A canonical confirmation authenticates the draw hash, not its number or clock payload.
++     * Absence of a hot SHADOW row does not prove there was never a frozen obligation. */
++    static int classifyUnresolvedLiveRetries(DbStore store, int limit) {
++        if (store == null || SettlementExecutionGateR819.isActive()) return 0;
++        int count = Math.max(1, Math.min(16, limit));
++        return store.coordinatorR36().runAtomicWrite("R36_SETTLEMENT_LIVE_RETRY_INPUT", db -> {
++            String drawMissing = "R344_DRAW_SOURCE_MISSING";
++            String freezeMissing = "R344_WAIT_FROZEN_ORIGINAL";
++            String reason = "CASE WHEN d.issue IS NULL THEN '" + drawMissing + "' ELSE '" + freezeMissing + "' END";
++            String tasks = DbHelper.TABLE_R36_SETTLEMENT_TASK;
++            int updated = 0;
++            try (Cursor rows = db.rawQuery("SELECT t.target_issue,t.draw_hash,t.status,COALESCE(t.lease_generation,0),"
++                    + "COALESCE(t.last_error,'')," + reason + " AS input_reason FROM " + tasks + " t"
++                    + " JOIN " + DbHelper.TABLE_R811_DRAW_CANONICAL + " c ON c.target_issue=t.target_issue"
++                    + " AND c.status='CONFIRMED_CANONICAL_DRAW' AND c.canonical_draw_hash=t.draw_hash AND c.conflict_count=0"
++                    + " LEFT JOIN " + DrawDependencyInputCP12.SOURCE + " d ON d.issue=t.target_issue AND d.dirty=0"
++                    + " AND d.draw_hash_version=2 AND d.draw_hash_v2=t.draw_hash"
++                    + " LEFT JOIN " + DbHelper.TABLE_R35_SHADOW_OBSERVATION + " o ON o.target_issue=t.target_issue"
++                    + " AND o.pre_draw_frozen=1 AND o.settled=0"
++                    + " WHERE t.task_class='LIVE_RETRY' AND t.status IN('PENDING','RETRY_WAIT')"
++                    + " AND length(t.draw_hash)=64"
++                    + " AND COALESCE(t.lease_owner,'')='' AND COALESCE(t.lease_until,0)=0"
++                    + " AND (d.issue IS NULL OR o.target_issue IS NULL)"
++                    + " AND substr(COALESCE(t.last_error,'')||'|',1,length(" + reason + ")+1)<>(" + reason + "||'|')"
++                    + " ORDER BY t.created_at,t.target_issue LIMIT ?", new String[]{Integer.toString(count)})) {
++                while (rows.moveToNext()) {
++                    String prior = rows.getString(4);
++                    String detail = prior;
++                    if (prior.equals(drawMissing) || prior.equals(freezeMissing)) detail = "";
++                    else if (prior.startsWith(drawMissing + "|") || prior.startsWith(freezeMissing + "|"))
++                        detail = prior.substring(prior.indexOf('|') + 1);
++                    ContentValues update = new ContentValues();
++                    update.put("last_error", rows.getString(5) + (detail.isEmpty() ? "" : "|" + detail));
++                    updated += db.update(tasks, update,
++                            "target_issue=? AND draw_hash=? AND status=? AND task_class='LIVE_RETRY'"
++                                    + " AND COALESCE(lease_generation,0)=CAST(? AS INTEGER) AND COALESCE(last_error,'')=?",
++                            new String[]{rows.getString(0), rows.getString(1), rows.getString(2), rows.getString(3), prior});
++                }
++            }
++            return updated;
++        }, 0);
++    }
++
+     /** Compatibility entry point retained for older callers and stored diagnostics. */
+     public static int retireLegacyBacklogWithoutPredraw(final DbStore store, final int limit) {
+         return terminalizeAuditedNoPredrawBacklog(store, limit);

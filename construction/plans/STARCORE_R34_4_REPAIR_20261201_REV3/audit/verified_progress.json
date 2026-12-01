@@ -1,0 +1,618 @@
+{
+  "schema": "R344_VERIFIED_PROGRESS_AUDIT_3",
+  "repository": "gtt46461-star/starcore-public-build",
+  "queriedAtUtc": "2026-12-01T08:16:44Z",
+  "readOnlyAudit": true,
+  "applicationModified": false,
+  "buildTriggered": false,
+  "progressMeaning": "Completed batches require current exact signed engineering originals, not code presence or isolated test passes.",
+  "latestCandidate": {
+    "repairBatch": "B01",
+    "transportStage": "B02",
+    "versionCode": 577311222,
+    "versionName": "R34.2-B02-2026-12-01-577311222",
+    "sourceCommit": "0913044f00ad8696862f0e2a0cbe3caa1529b29e",
+    "sourceTree": "36203e71af6bcf585b9e090cb4323d838a399bc5",
+    "sourceBranch": "construction/r344-repair-20261128",
+    "dispatchCommit": "22e3d35e2a986d9c9e21efdf77c8a9ae36ae010b",
+    "dispatchBranch": "construction/r27-20261028",
+    "binding": {
+      "planCommit": "c7fd5e8d08e3d8cc361a6b4d6c8fd978fb8fe93f",
+      "planSha256": "26988ad3e5539b6464f9cf771bb1d46622ecd4e6975ee1a28d51a625e5bc45f2",
+      "sourceBaseline": "5c7f1b36eaee6036df280e85835bb0fb4ce0b40d",
+      "reportSha256": "e0e3ffdb5a58a33175d6ee305d788bfaea3bd6186495c1828a0e1edddb6112b0",
+      "repairBatch": "B01",
+      "transportStage": "B02"
+    },
+    "bindingUrl": "https://github.com/gtt46461-star/starcore-public-build/blob/0913044f00ad8696862f0e2a0cbe3caa1529b29e/release/field211_plan_binding.json",
+    "engineeringAccepted": false,
+    "candidateCompiledAndSigned": true,
+    "officiallyPublishedByAuditedRun": false
+  },
+  "acceptedBaseline": {
+    "batch": "B00",
+    "issueIds": [
+      "R344-001",
+      "R344-002"
+    ],
+    "scope": "SIGNED_ENGINEERING_ORIGINALS_ONLY",
+    "versionCode": 577311220,
+    "sourceCommit": "fca1560f941925e306a2a621e71edab0c353e1ea",
+    "sourceTree": "7023323a476ec239b9d12195fe5bae7c73423521",
+    "apkFilename": "STARCORE-R342-577311220-fca1560f9419-release.apk",
+    "apkBytes": 29940896,
+    "apkSha256": "eae8de644abf813991ae46bd84a30ac963a98cdb8dc44207e344c295c7206fc9",
+    "publishedAtUtc": "2026-12-01T04:44:48Z",
+    "releaseUrl": "https://github.com/gtt46461-star/starcore-public-build/releases/tag/r34.2-B01-fca1560f9419",
+    "buildRun": 46573828511,
+    "successfulPublisherRun": 46577527979,
+    "naturalQuality": "NOT_PROVEN_BY_PACKAGING"
+  },
+  "batchProgress": {
+    "B00": {
+      "status": "SIGNED_ENGINEERING_ACCEPTED",
+      "issues": 2
+    },
+    "B01": {
+      "status": "CURRENT_ENGINEERING_BLOCKED",
+      "issues": 6
+    },
+    "B02_B11": {
+      "status": "NOT_SIGNED_ENGINEERING_ACCEPTED",
+      "issues": 38,
+      "runnerState": "PENDING_IMPLEMENTATION",
+      "currentCaseOriginalsSupports": [
+        "B00",
+        "B01"
+      ],
+      "sourceUrl": "https://github.com/gtt46461-star/starcore-public-build/blob/0913044f00ad8696862f0e2a0cbe3caa1529b29e/tools/r344/build_identity.py",
+      "caseCatalogUrl": "https://github.com/gtt46461-star/starcore-public-build/blob/0913044f00ad8696862f0e2a0cbe3caa1529b29e/tools/r344/case_catalog.py",
+      "required": "Implement each batch real runner, semantic original verifier and positive/negative cases together with that batch code before proceeding."
+    }
+  },
+  "latestRuns": [
+    {
+      "id": 46597616233,
+      "url": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46597616233",
+      "workflow": "Build APK",
+      "status": "completed",
+      "conclusion": "failure",
+      "attempt": 1,
+      "startedAt": "2026-12-01T07:20:59Z",
+      "updatedAt": "2026-12-01T07:40:07Z",
+      "headSha": "22e3d35e2a986d9c9e21efdf77c8a9ae36ae010b",
+      "sourceCommit": "0913044f00ad8696862f0e2a0cbe3caa1529b29e",
+      "job": {
+        "id": 142470562828,
+        "name": "r342-candidate-build",
+        "failedStep": 18,
+        "failedStepName": "Verify cover upgrade, Android cases, and report exports on the same APK"
+      },
+      "passed": [
+        "Build the original-signed APK from the exact clean source",
+        "Verify and retain the signed build original independently of emulator acceptance"
+      ],
+      "failure": {
+        "category": "EXECUTION_TOOL_CONTRACT_DEFECT",
+        "code": "B01_REPORT_CHECK_IDENTITIES",
+        "file": "tools/r344/b01_report_cases.py",
+        "line": 40,
+        "observedAt": "2026-12-01T07:40:01Z",
+        "detail": "read_semantics requires consecutive RSEC-001..096, contradicting unchanged frozen and application 96-ID catalog. Candidate report was exported before validator rejection."
+      },
+      "publication": "SKIPPED_NOT_ACCEPTED"
+    },
+    {
+      "id": 46597616247,
+      "url": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46597616247",
+      "workflow": "R27 tests",
+      "status": "completed",
+      "conclusion": "failure",
+      "attempt": 1,
+      "startedAt": "2026-12-01T07:20:59Z",
+      "updatedAt": "2026-12-01T07:38:13Z",
+      "headSha": "22e3d35e2a986d9c9e21efdf77c8a9ae36ae010b",
+      "sourceCommit": "0913044f00ad8696862f0e2a0cbe3caa1529b29e",
+      "job": {
+        "id": 142470563336,
+        "name": "build",
+        "failedStep": 15,
+        "failedStepName": "Assemble debug + release (and lint, as the canonical plan build)"
+      },
+      "passed": [
+        "Repository verifiers (identity, schema, SU1/SU2/R26 suites)",
+        "JUnit",
+        "HOST checks outside JUnit (H18, migration, H15 SQL)"
+      ],
+      "failure": {
+        "category": "TOOLCHAIN_LINT_POLICY",
+        "code": "AndroidGradlePluginVersion",
+        "file": "gradle/wrapper/gradle-wrapper.properties",
+        "line": 3,
+        "observedAt": "2026-12-01T07:38:07Z",
+        "detail": "A newer version of Gradle than 8.14.6 is available: 8.14.8. lintRelease counted 1 error; 51 existing errors filtered by lint-baseline.xml."
+      },
+      "emulator": "SKIPPED"
+    }
+  ],
+  "checkIdentityDefect": {
+    "classification": "CONFIRMED_EXECUTION_TOOL_FALSE_REJECTION",
+    "runnerSourceUrl": "https://github.com/gtt46461-star/starcore-public-build/blob/0913044f00ad8696862f0e2a0cbe3caa1529b29e/tools/r344/b01_report_cases.py",
+    "runnerLine": 40,
+    "frozenContract": "coverage/CHECK_RESPONSIBILITY.json",
+    "frozenContractSha256": "e2e3cdafdf3adc9194f156912234628402f796c8c49bc52ced21c86682d4331e",
+    "frozenContractUrl": "https://github.com/gtt46461-star/starcore-public-build/blob/c7fd5e8d08e3d8cc361a6b4d6c8fd978fb8fe93f/construction/plans/STARCORE_R34_4_REPAIR_20261128_COMPLETE/coverage/CHECK_RESPONSIBILITY.json",
+    "contractCount": 96,
+    "contractUniqueCount": 96,
+    "reportCount": 96,
+    "registryCount": 96,
+    "reportEqualsFrozen": true,
+    "candidateRegistryEqualsFrozen": true,
+    "registryUnchanged220To222": true,
+    "candidateRegistryFile": "app/src/main/java/com/ethk3/novaonepro/ReportCheckRegistryCP12.java",
+    "candidateRegistrySha256": "6acbee129f52d63b5dab05875e72f5b5ea1adec1283ec26e7099903cccdbe429",
+    "candidateRegistryUrl": "https://github.com/gtt46461-star/starcore-public-build/blob/0913044f00ad8696862f0e2a0cbe3caa1529b29e/app/src/main/java/com/ethk3/novaonepro/ReportCheckRegistryCP12.java",
+    "expectedIds": [
+      "RSEC-001",
+      "RSEC-002",
+      "RSEC-003",
+      "RSEC-004",
+      "RSEC-005",
+      "RSEC-006",
+      "RSEC-007",
+      "RSEC-009",
+      "RSEC-010",
+      "RSEC-011",
+      "RSEC-012",
+      "RSEC-013",
+      "RSEC-014",
+      "RSEC-015",
+      "RSEC-016",
+      "RSEC-017",
+      "RSEC-018",
+      "RSEC-019",
+      "RSEC-020",
+      "RSEC-021",
+      "RSEC-022",
+      "RSEC-023",
+      "RSEC-024",
+      "RSEC-025",
+      "RSEC-026",
+      "RSEC-027",
+      "RSEC-028",
+      "RSEC-029",
+      "RSEC-030",
+      "RSEC-031",
+      "RSEC-032",
+      "RSEC-033",
+      "RSEC-034",
+      "RSEC-035",
+      "RSEC-036",
+      "RSEC-037",
+      "RSEC-038",
+      "RSEC-039",
+      "RSEC-040",
+      "RSEC-041",
+      "RSEC-042",
+      "RSEC-043",
+      "RSEC-044",
+      "RSEC-048",
+      "RSEC-052",
+      "RSEC-053",
+      "RSEC-054",
+      "RSEC-055",
+      "RSEC-056",
+      "RSEC-057",
+      "RSEC-058",
+      "RSEC-059",
+      "RSEC-060",
+      "RSEC-061",
+      "RSEC-062",
+      "RSEC-063",
+      "RSEC-064",
+      "RSEC-065",
+      "RSEC-066",
+      "RSEC-067",
+      "RSEC-068",
+      "RSEC-069",
+      "RSEC-070",
+      "RSEC-071",
+      "RSEC-072",
+      "RSEC-073",
+      "RSEC-074",
+      "RSEC-075",
+      "RSEC-076",
+      "RSEC-077",
+      "RSEC-078",
+      "RSEC-079",
+      "RSEC-301",
+      "RSEC-302",
+      "RSEC-303",
+      "RSEC-304",
+      "RSEC-305",
+      "RSEC-306",
+      "RSEC-307",
+      "RSEC-308",
+      "RSEC-309",
+      "RSEC-310",
+      "RSEC-311",
+      "RSEC-312",
+      "RSEC-313",
+      "RSEC-314",
+      "RSEC-315",
+      "RSEC-316",
+      "RSEC-317",
+      "RSEC-318",
+      "RSEC-319",
+      "RSEC-320",
+      "RSEC-321",
+      "RSEC-322",
+      "RSEC-323",
+      "RSEC-324"
+    ],
+    "invalidRunnerRequiresMissingIds": [
+      "RSEC-008",
+      "RSEC-045",
+      "RSEC-046",
+      "RSEC-047",
+      "RSEC-049",
+      "RSEC-050",
+      "RSEC-051",
+      "RSEC-080",
+      "RSEC-081",
+      "RSEC-082",
+      "RSEC-083",
+      "RSEC-084",
+      "RSEC-085",
+      "RSEC-086",
+      "RSEC-087",
+      "RSEC-088",
+      "RSEC-089",
+      "RSEC-090",
+      "RSEC-091",
+      "RSEC-092",
+      "RSEC-093",
+      "RSEC-094",
+      "RSEC-095",
+      "RSEC-096"
+    ],
+    "invalidRunnerRejectsValidIds": [
+      "RSEC-301",
+      "RSEC-302",
+      "RSEC-303",
+      "RSEC-304",
+      "RSEC-305",
+      "RSEC-306",
+      "RSEC-307",
+      "RSEC-308",
+      "RSEC-309",
+      "RSEC-310",
+      "RSEC-311",
+      "RSEC-312",
+      "RSEC-313",
+      "RSEC-314",
+      "RSEC-315",
+      "RSEC-316",
+      "RSEC-317",
+      "RSEC-318",
+      "RSEC-319",
+      "RSEC-320",
+      "RSEC-321",
+      "RSEC-322",
+      "RSEC-323",
+      "RSEC-324"
+    ],
+    "fix": "Read exact unique check_id set from sealed frozen CHECK_RESPONSIBILITY.json; reject mismatched, missing, extra and duplicate IDs, preserve application catalog. Do not replace by count-only test.",
+    "tests": [
+      "Frozen real catalog accepted including RSEC-301..324",
+      "Real 220 report ID set accepted as runner regression fixture only",
+      "Missing ID rejected",
+      "Extra ID rejected",
+      "Substitution preserving count96 rejected",
+      "Duplicate raw JSON key rejected before dictionary normalization",
+      "Malformed or wrong-seal contract rejected"
+    ],
+    "acceptanceAfterFix": "New source/runner digest requires proper version transaction and same-final-source original-signed B01 complete engineering run."
+  },
+  "receivedUserReport": {
+    "received": true,
+    "jobId": "33704fa64b1fe64462d81b6700f7b0e3b94e85d4265e9d80743efb6ccf53fe6b",
+    "originalZipBytes": 19650830,
+    "originalZipSha256": "adbeffd5ebae9305cfbd2057589d882448bbf04a94e11e984eecf71bd3ca30bf",
+    "sourceCommit": "fca1560f941925e306a2a621e71edab0c353e1ea",
+    "apkSha256": "eae8de644abf813991ae46bd84a30ac963a98cdb8dc44207e344c295c7206fc9",
+    "installation": {
+      "state": "VERIFIED_INSTALLATION",
+      "sourceCommit": "fca1560f941925e306a2a621e71edab0c353e1ea",
+      "installedVersionCode": 577311220,
+      "apkSha256": "eae8de644abf813991ae46bd84a30ac963a98cdb8dc44207e344c295c7206fc9",
+      "certificateSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+      "releaseManifestSha256": "b59f69a9b3073b87abec751d0f89ddbc5f575228b04c13611a363baa29116b07"
+    },
+    "reportProfile": "COMPLETE_DIAGNOSTIC_R68",
+    "rawEvidenceIncluded": false,
+    "snapshotBytesDeclared": 5414551552,
+    "snapshotSha256Declared": "522c74c37b9675b67dcfedbfe3d97020429452f0bb77237ff8f04e3a825c68dc",
+    "registeredCheckDenominator": 96,
+    "execution": {
+      "EXECUTED": 95,
+      "READ_ERROR": 1
+    },
+    "readErrorIds": [
+      "RSEC-018"
+    ],
+    "rsec018": {
+      "completes_contract": false,
+      "domain_outcome": "READ_ERROR",
+      "execution_state": "READ_ERROR",
+      "health": "UNKNOWN"
+    },
+    "metricsCount": 44,
+    "metricStatusCounts": {
+      "INSUFFICIENT": 35,
+      "RECORDED_UNVALIDATED": 5,
+      "BLOCKED": 1,
+      "UNKNOWN_SOURCE_MISSING": 1,
+      "NOT_DEPLOYED": 1,
+      "UNKNOWN_STALE_SYNTHETIC_SOURCE": 1
+    },
+    "metricIdsByStatus": {
+      "INSUFFICIENT": [
+        "M01",
+        "M02",
+        "M03",
+        "M04",
+        "M05",
+        "M07",
+        "M08",
+        "M09",
+        "M10",
+        "M11",
+        "M12",
+        "M13",
+        "M14",
+        "M15",
+        "M16",
+        "M17",
+        "M18",
+        "M19",
+        "M20",
+        "M21",
+        "M24",
+        "M25",
+        "M26",
+        "M28",
+        "M29",
+        "M30",
+        "M33",
+        "M34",
+        "M35",
+        "M36",
+        "Q01",
+        "Q03",
+        "Q04",
+        "Q05",
+        "Q06"
+      ],
+      "RECORDED_UNVALIDATED": [
+        "M06",
+        "M22",
+        "M27",
+        "M31",
+        "Q07"
+      ],
+      "BLOCKED": [
+        "M23"
+      ],
+      "UNKNOWN_SOURCE_MISSING": [
+        "M32"
+      ],
+      "NOT_DEPLOYED": [
+        "Q02"
+      ],
+      "UNKNOWN_STALE_SYNTHETIC_SOURCE": [
+        "Q08"
+      ]
+    },
+    "naturalQuality": "NOT_PROVEN",
+    "physicalDeviceReceiptState": "NOT_RUN_OR_RECEIPT_UNAVAILABLE",
+    "overallAcceptance": "FAIL_RECORDED_METRICS",
+    "previousReportComparison": {
+      "action": "只比较同源码/同定义/同对象/同角色的两个已成功发布且身份不同的快照；重复B不算第三时段",
+      "currentJobId": "33704fa64b1fe64462d81b6700f7b0e3b94e85d4265e9d80743efb6ccf53fe6b",
+      "independentPeriodsAdded": 0,
+      "periodUnit": "DISTINCT_SUCCESSFUL_REPORT_SNAPSHOT_NOT_INDEPENDENT_DRAW_OR_QUALITY_SAMPLE",
+      "previousJobId": "1d352070785230116899039852ab39a3e48e3e79a048d8ee7135d69e214f8af3",
+      "schemaVersion": "R30_REPAIR_COMPARISON_1",
+      "status": "INCOMPARABLE_SOURCE_OR_DEFINITION_VERSION"
+    },
+    "evidenceHashes": {
+      "source-manifest.json": "24f3637ce9591075e314da49535190c7a96f9d756c1140c81ff3df7848a10688",
+      "R31_SEMANTIC_RECEIPT.json": "8bbba4d03a10026894d9799aa3cbc711ee2d3de449843852310e07614102140f",
+      "R30_REPORT.json": "88863d8acdf31cf79a33156aa4a77960d9baea09db70c5943e0ac977e23598cb"
+    },
+    "limits": [
+      "95 EXECUTED is not95 PASS",
+      "44 rows are not44 accepted metrics",
+      "Report device receipt unavailable label does not mean no user report was received",
+      "220 cannot serve as222 exact APK acceptance",
+      "No combining211 historical and220 current populations",
+      "Snapshot manifest declaration is not possession of full raw database"
+    ]
+  },
+  "narrowEvidence": [
+    {
+      "topic": "five_READY_cleanup",
+      "failedRun": 46585719448,
+      "error": "ImportError BASELINE_CODE from wrong same-name build_identity module",
+      "fixCommit": "56eefb5847c17f03344e0f8549aa610f3cc6a70b",
+      "successfulRun": 46586104610,
+      "scope": "EXACT_SIGNED_221_APK",
+      "sourceCommit": "574914c452988325054865a96830c68f93858c4b",
+      "productFailureProven": false,
+      "failedRunUrl": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46585719448",
+      "successfulRunUrl": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46586104610",
+      "reuse": "Preserve exact historical originals and test design; rerun current-batch gates after source/runner/APK identity changes."
+    },
+    {
+      "topic": "interruption_receipt_reader",
+      "failedRun": 46585412181,
+      "error": "KeyError encryptedOriginalSha256; interrupted receipt uses encryptedSha256",
+      "fixCommit": "cfaf9b6e69fa1c83c93131788ebd5a2b67ca77e0",
+      "successfulRun": 46585516760,
+      "scope": "221_RECEIPT_READER_REGRESSION",
+      "productFailureProven": false,
+      "failedRunUrl": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46585412181",
+      "successfulRunUrl": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46585516760",
+      "reuse": "Preserve exact historical originals and test design; rerun current-batch gates after source/runner/APK identity changes."
+    },
+    {
+      "topic": "budget_low_space",
+      "failedRun": 46583205602,
+      "error": "R344_B01_LOW_SPACE_NOT_PAUSED at 225MiB below durable control floor",
+      "fixCommit": "171987819876297525e1251a3d19176e442319f3",
+      "successfulRun": 46584332402,
+      "scope": "EXACT_SIGNED_221_APK_AT_APPROX_267_MIB_FREE",
+      "sourceCommit": "574914c452988325054865a96830c68f93858c4b",
+      "productFailureProven": false,
+      "limit": "Does not prove every disk-full state or B02 new storage contracts",
+      "failedRunUrl": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46583205602",
+      "successfulRunUrl": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46584332402",
+      "reuse": "Preserve exact historical originals and test design; rerun current-batch gates after source/runner/APK identity changes."
+    },
+    {
+      "topic": "snapshot_custody",
+      "failedRun": 46584332402,
+      "error": "Missing app-source/tools/r34/test_legacy_r335.py; checkout named custody-source",
+      "fixCommit": "250bc469e74e540c8d2996e49e5e6cc574fa556c",
+      "successfulRun": 46584740732,
+      "scope": "DIFFERENT_SOURCE_DEBUG_ANDROID_INSTRUMENTED",
+      "sourceCommit": "c7a2a23a979be4ae55aff2c25a1ebf316fa25d53",
+      "productFailureProven": false,
+      "failedRunUrl": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46584332402",
+      "successfulRunUrl": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46584740732",
+      "reuse": "Preserve exact historical originals and test design; rerun current-batch gates after source/runner/APK identity changes."
+    },
+    {
+      "topic": "chart_lifecycle",
+      "failedRun": 46585842917,
+      "error": "ACTUAL_CHART_LIFECYCLE_FRAME_NOT_READY; direct test entry omitted MainActivity schema initialization",
+      "fixCommit": "83c7be3951ae562aa34e6cbc4b9c215588a1a601",
+      "successfulRun": 46587023582,
+      "scope": "DIFFERENT_SOURCE_DEBUG_ANDROID_INSTRUMENTED",
+      "productFailureProven": false,
+      "limit": "Does not prove every chart has valid business evidence",
+      "failedRunUrl": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46585842917",
+      "successfulRunUrl": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46587023582",
+      "reuse": "Preserve exact historical originals and test design; rerun current-batch gates after source/runner/APK identity changes."
+    },
+    {
+      "topic": "receiver_after_producer_exit",
+      "successfulRun": 46587425213,
+      "workflowCommit": "d7e18ba782f2e07237791c5e9d62f32e43377413",
+      "scope": "EXACT_SIGNED_221_APK",
+      "sourceCommit": "574914c452988325054865a96830c68f93858c4b",
+      "passed": "Original APK/hash/signer/version verified; same ZIP/hash read by receiver after producer process death",
+      "successfulRunUrl": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46587425213",
+      "reuse": "Preserve exact historical originals and test design; rerun current-batch gates after source/runner/APK identity changes."
+    },
+    {
+      "topic": "source_scoped_SQLite_upgrade_negatives",
+      "successfulRun": 46586242044,
+      "scope": "HOST_SOURCE_NOT_CURRENT_SIGNED_APK",
+      "limit": "No current physical-device acceptance inferred",
+      "successfulRunUrl": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46586242044",
+      "reuse": "Preserve exact historical originals and test design; rerun current-batch gates after source/runner/APK identity changes."
+    }
+  ],
+  "preservedInvariants": {
+    "applicationId": "com.starcore.research.r13",
+    "certificateSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+    "databaseName": "binance_k3_nova_one_pro_v57.db",
+    "baselineDatabaseUserVersion": 36,
+    "runtimeContract": {
+      "decisionOwner": "DecisionGateEngine_ONLY",
+      "forbidden": [
+        "K4",
+        "dynamicK",
+        "multi-position-REAL",
+        "chase",
+        "martingale",
+        "doubling",
+        "frequency-debt"
+      ],
+      "play": "single-position|fixed-K3|max-one-REAL-per-issue",
+      "settlementOwner": "SettlementEngine_ONLY"
+    },
+    "forbiddenUpgradeShortcuts": [
+      "package replacement",
+      "signer replacement",
+      "uninstall",
+      "database clearing"
+    ]
+  },
+  "engineeringAndUserBoundary": {
+    "physicalDeviceBeforeEngineeringApk": false,
+    "userReportReceived220": true,
+    "userInstallsAndExportsAfterDelivery": true,
+    "naturalQualityBeforeEngineeringApk": false,
+    "naturalQualityProven": false,
+    "strictSequentialBatches": true,
+    "activeBatch": "B01",
+    "originalIssuesPreserved": 46,
+    "B01ToB02PendingHandoff": [
+      "new snapshot reclamation",
+      "job scoped recopy limits",
+      "total disk quota",
+      "fault drain"
+    ]
+  },
+  "guardReview": {
+    "file": "construction/plans/STARCORE_R34_4_REPAIR_20261201_REV3/tools/batch_guard.py",
+    "sha256AtReview": "62d84401deb598310ebec78a5a6c625d5df7d16975d7790a16e6abd7a1832a0b",
+    "majorFixesObserved": [
+      "Invokes current-source release_delivery.py and signed_originals content verifier in clean subprocess",
+      "Reads cases and originals from sealed engineering-originals.zip",
+      "Compares actual content-verifier engineering receipt",
+      "Runs real apksigner/aapt",
+      "Compares source release metadata/database/runtime contract",
+      "Checks clean source and same HEAD after verification"
+    ],
+    "endToEndExecuted": false,
+    "reason": "Final EXECUTION_POLICY.json and MANIFEST.json still being authored during this review; complete delivery and SDK tools not exercised.",
+    "remainingRecommendations": [
+      "Verify real assertions for control items, not only labels and arbitrary hashes",
+      "Check schema nondecrease against immediate predecessor, not only baseline36; bind data-preservation migration evidence for changes"
+    ]
+  },
+  "sources": {
+    "mainSource": "https://github.com/gtt46461-star/starcore-public-build/commit/0913044f00ad8696862f0e2a0cbe3caa1529b29e",
+    "frozenPlan": "https://github.com/gtt46461-star/starcore-public-build/tree/c7fd5e8d08e3d8cc361a6b4d6c8fd978fb8fe93f/construction/plans/STARCORE_R34_4_REPAIR_20261128_COMPLETE",
+    "releaseManifest": "https://github.com/gtt46461-star/starcore-public-build/blob/0913044f00ad8696862f0e2a0cbe3caa1529b29e/release/release_manifest.json",
+    "currentPlanPointer": "https://github.com/gtt46461-star/starcore-public-build/blob/0913044f00ad8696862f0e2a0cbe3caa1529b29e/CURRENT_FINAL_PLAN.md",
+    "reportOriginal": "User-supplied ZIP identified by originalZipSha256; exact files hashed above."
+  },
+  "queriedAtBeijing": "2026-12-01T16:16:44+08:00",
+  "finalStatusRefresh": {
+    "queriedAfterFilesWritten": true,
+    "queriedAtUtc": "2026-12-01T08:16:44Z",
+    "runs": [
+      {
+        "id": 46597616233,
+        "status": "completed",
+        "conclusion": "failure",
+        "attempt": 1,
+        "updatedAt": "2026-12-01T07:40:07Z",
+        "url": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46597616233"
+      },
+      {
+        "id": 46597616247,
+        "status": "completed",
+        "conclusion": "failure",
+        "attempt": 1,
+        "updatedAt": "2026-12-01T07:38:13Z",
+        "url": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46597616247"
+      }
+    ]
+  }
+}

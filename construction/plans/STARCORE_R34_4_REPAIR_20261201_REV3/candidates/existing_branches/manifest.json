@@ -1,0 +1,1378 @@
+{
+  "schema": "R344_REV3_MINIMAL_CANDIDATE_SLICES_1",
+  "baseline": "0913044f00ad8696862f0e2a0cbe3caa1529b29e",
+  "production_slice_count": 29,
+  "test_reference_patch_count": 15,
+  "whole_branch_merge_allowed": false,
+  "execution_authority": "CANDIDATE_DIFFS_ONLY; NOT_AUTHORIZATION_TO_SKIP_BATCH_GATES",
+  "no_shared_source_modified": true,
+  "excluded_paths": [
+    "app/build/generated/**",
+    "release/r82_training_invalidation.json",
+    "other branch ancestor diffs"
+  ],
+  "exclusion_reason": "Generated/release artifacts must be generated from actual final integrated source by the original build owner; source parent diff only avoids inheriting cross-batch commits.",
+  "production_slices": [
+    {
+      "slice_id": "B02_REPORT_ReportExportServiceCP4",
+      "owned_batch": "B02",
+      "issue_ids": [
+        "R344-009",
+        "R344-013"
+      ],
+      "source_commit": "9d0132dd9e5ec5f2f957a554dd3814b075c5b453",
+      "source_parent": "f4be2ff4662f8d740f7bf89f23297a3a1e22f956",
+      "source_branch_key": "B02_REPORT",
+      "patch": "B02/01_B02_REPORT_ReportExportServiceCP4.candidate.patch",
+      "patch_sha256": "6393db97b62ba63da0131bba39a6c97d9e29333c523df83b53f5367aeeadfa6b",
+      "target_file": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
+      "source_before_git_blob_sha1": "02a6f0b8e96fbf448887f655e4f20c0aaecbbb6e",
+      "source_after_git_blob_sha1": "c4ea9bd10208db87b0c2423a63ba821817ffe7cc",
+      "target_0913044_git_blob_sha1": "c18833e878e4baee13c52bed128d32e82db86ad1",
+      "target_0913044_sha256": "4c4c1055068ffdcd646ccbe34c9501147b1be313c3fd2f2a0f7dd97cdb1964b4",
+      "source_preimage_equals_target": false,
+      "application_checked": true,
+      "apply_check_0913044": {
+        "executed": true,
+        "command": "git apply --check",
+        "scope": "isolated temporary copy of file at 0913044; no shared/source mutation",
+        "passed": true,
+        "reverse_check_passed": false,
+        "diagnostic": "",
+        "temporary_applied_file_sha256": "ca0b7ddb870e825a30d0ef8bfd5011862a6243f266f85ec29be292123b9c03e3"
+      },
+      "applied_to_shared_or_repository": false,
+      "compiled": false,
+      "runtime_verified": false,
+      "note": "Single source file diff from source_commit parent; siblings in same logical change must be integrated together.",
+      "sequential_context_check": {
+        "executed": true,
+        "scope": "scratch-only context simulation; earlier passing file slices retained, failed slices not forced; not a completed batch run",
+        "passed": true,
+        "diagnostic": "",
+        "temporary_after_sha256": "ca0b7ddb870e825a30d0ef8bfd5011862a6243f266f85ec29be292123b9c03e3"
+      }
+    },
+    {
+      "slice_id": "B02_SEAL_ReportAttachmentClosureCP12",
+      "owned_batch": "B02",
+      "issue_ids": [
+        "R344-013"
+      ],
+      "source_commit": "0521e11195ed3a6b4b9a2aaa58379b72b405dbb2",
+      "source_parent": "9d0132dd9e5ec5f2f957a554dd3814b075c5b453",
+      "source_branch_key": "B02_SEAL",
+      "patch": "B02/02_B02_SEAL_ReportAttachmentClosureCP12.candidate.patch",
+      "patch_sha256": "38461e01ae1fd415b7ac50598aaee665934bd2ac233d6a69db6eae6f70af6c78",
+      "target_file": "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java",
+      "source_before_git_blob_sha1": "af8eb797bb7a4defe914789e747738f718a58421",
+      "source_after_git_blob_sha1": "b3d9662438eb498a17aa84a6c4cb9665fab9c133",
+      "target_0913044_git_blob_sha1": "af8eb797bb7a4defe914789e747738f718a58421",
+      "target_0913044_sha256": "a22f236d1ae77f896ea46b6d964c2a754decc4b4456f758ccc7237fe5d5d0ddb",
+      "source_preimage_equals_target": true,
+      "application_checked": true,
+      "apply_check_0913044": {
+        "executed": true,
+        "command": "git apply --check",
+        "scope": "isolated temporary copy of file at 0913044; no shared/source mutation",
+        "passed": true,
+        "reverse_check_passed": false,
+        "diagnostic": "",
+        "temporary_applied_file_sha256": "5476447c6926a766403fd3af8dacffde13581a837643cb1877ea1defedf70d8b"
+      },
+      "applied_to_shared_or_repository": false,
+      "compiled": false,
+      "runtime_verified": false,
+      "note": "Single source file diff from source_commit parent; siblings in same logical change must be integrated together.",
+      "sequential_context_check": {
+        "executed": true,
+        "scope": "scratch-only context simulation; earlier passing file slices retained, failed slices not forced; not a completed batch run",
+        "passed": true,
+        "diagnostic": "",
+        "temporary_after_sha256": "5476447c6926a766403fd3af8dacffde13581a837643cb1877ea1defedf70d8b"
+      }
+    },
+    {
+      "slice_id": "B02_SEAL_StartupStageJournalR341",
+      "owned_batch": "B02",
+      "issue_ids": [
+        "R344-013"
+      ],
+      "source_commit": "0521e11195ed3a6b4b9a2aaa58379b72b405dbb2",
+      "source_parent": "9d0132dd9e5ec5f2f957a554dd3814b075c5b453",
+      "source_branch_key": "B02_SEAL",
+      "patch": "B02/02_B02_SEAL_StartupStageJournalR341.candidate.patch",
+      "patch_sha256": "6e7cf25dcb2d292e2fbaa33313271b51826f209e74df854e06850c860ca8e200",
+      "target_file": "app/src/main/java/com/ethk3/novaonepro/StartupStageJournalR341.java",
+      "source_before_git_blob_sha1": "5fedc467734b0a3b4d9279019ca3d45b1e336fdd",
+      "source_after_git_blob_sha1": "264d1de119c658b56449492b25e5b06c3b505266",
+      "target_0913044_git_blob_sha1": "5fedc467734b0a3b4d9279019ca3d45b1e336fdd",
+      "target_0913044_sha256": "114ee449a4cadfc7a70bcfbc18ade01430289bbe46eb842b7ae067b462973aa7",
+      "source_preimage_equals_target": true,
+      "application_checked": true,
+      "apply_check_0913044": {
+        "executed": true,
+        "command": "git apply --check",
+        "scope": "isolated temporary copy of file at 0913044; no shared/source mutation",
+        "passed": true,
+        "reverse_check_passed": false,
+        "diagnostic": "",
+        "temporary_applied_file_sha256": "7c175969b1f71b685e6ef757eacc41f322b7a048a13f4c346eb69796b77ed995"
+      },
+      "applied_to_shared_or_repository": false,
+      "compiled": false,
+      "runtime_verified": false,
+      "note": "Single source file diff from source_commit parent; siblings in same logical change must be integrated together.",
+      "sequential_context_check": {
+        "executed": true,
+        "scope": "scratch-only context simulation; earlier passing file slices retained, failed slices not forced; not a completed batch run",
+        "passed": true,
+        "diagnostic": "",
+        "temporary_after_sha256": "7c175969b1f71b685e6ef757eacc41f322b7a048a13f4c346eb69796b77ed995"
+      }
+    },
+    {
+      "slice_id": "B02_DRAIN_DatabaseCoordinator",
+      "owned_batch": "B02",
+      "issue_ids": [
+        "R344-011",
+        "R344-012"
+      ],
+      "source_commit": "e19ae125a8f277119a33565a142043c1e6bfe68b",
+      "source_parent": "0521e11195ed3a6b4b9a2aaa58379b72b405dbb2",
+      "source_branch_key": "B02_DRAIN",
+      "patch": "B02/03_B02_DRAIN_DatabaseCoordinator.candidate.patch",
+      "patch_sha256": "867c1610a7cc20d019d924b8a8676efc38118d9ed2e996f6a1ee1c0ef9d41999",
+      "target_file": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
+      "source_before_git_blob_sha1": "e257d8083cfd1647bda46543fb72717b4804c315",
+      "source_after_git_blob_sha1": "93794abc739498a24f3e86a5eea1c2685f2a8283",
+      "target_0913044_git_blob_sha1": "e257d8083cfd1647bda46543fb72717b4804c315",
+      "target_0913044_sha256": "ea41a80c5420c40589df75e097d59d5c9a7288f0124a6940437d220c5ac34f3c",
+      "source_preimage_equals_target": true,
+      "application_checked": true,
+      "apply_check_0913044": {
+        "executed": true,
+        "command": "git apply --check",
+        "scope": "isolated temporary copy of file at 0913044; no shared/source mutation",
+        "passed": true,
+        "reverse_check_passed": false,
+        "diagnostic": "",
+        "temporary_applied_file_sha256": "33bb666ef44c03a035a31ed8a279d39830977e984681e1437daed4686682dabb"
+      },
+      "applied_to_shared_or_repository": false,
+      "compiled": false,
+      "runtime_verified": false,
+      "note": "Single source file diff from source_commit parent; siblings in same logical change must be integrated together.",
+      "sequential_context_check": {
+        "executed": true,
+        "scope": "scratch-only context simulation; earlier passing file slices retained, failed slices not forced; not a completed batch run",
+        "passed": true,
+        "diagnostic": "",
+        "temporary_after_sha256": "33bb666ef44c03a035a31ed8a279d39830977e984681e1437daed4686682dabb"
+      }
+    },
+    {
+      "slice_id": "B02_DRAIN_RuntimeFaultOriginalStoreR335",
+      "owned_batch": "B02",
+      "issue_ids": [
+        "R344-011",
+        "R344-012"
+      ],
+      "source_commit": "e19ae125a8f277119a33565a142043c1e6bfe68b",
+      "source_parent": "0521e11195ed3a6b4b9a2aaa58379b72b405dbb2",
+      "source_branch_key": "B02_DRAIN",
+      "patch": "B02/03_B02_DRAIN_RuntimeFaultOriginalStoreR335.candidate.patch",
+      "patch_sha256": "2ebc876e8a8daa13ee163ad4537ab86541a3a42ed9cb691cb961941d64287c0c",
+      "target_file": "app/src/main/java/com/ethk3/novaonepro/RuntimeFaultOriginalStoreR335.java",
+      "source_before_git_blob_sha1": "933b52b59df3dd12a0104d2138f7bf5a1197fb78",
+      "source_after_git_blob_sha1": "2bb639ae71cbba3225cb578d5023242101b17772",
+      "target_0913044_git_blob_sha1": "933b52b59df3dd12a0104d2138f7bf5a1197fb78",
+      "target_0913044_sha256": "76d1aae7071edcfb4b7f175a28469b64c9722daf99016f1dc7b1395ddb29df13",
+      "source_preimage_equals_target": true,
+      "application_checked": true,
+      "apply_check_0913044": {
+        "executed": true,
+        "command": "git apply --check",
+        "scope": "isolated temporary copy of file at 0913044; no shared/source mutation",
+        "passed": true,
+        "reverse_check_passed": false,
+        "diagnostic": "",
+        "temporary_applied_file_sha256": "180d24e06c28a6e7dce69d8dee9fdaf3cea1d67b74f13116e3c91484362fb25a"
+      },
+      "applied_to_shared_or_repository": false,
+      "compiled": false,
+      "runtime_verified": false,
+      "note": "Single source file diff from source_commit parent; siblings in same logical change must be integrated together.",
+      "sequential_context_check": {
+        "executed": true,
+        "scope": "scratch-only context simulation; earlier passing file slices retained, failed slices not forced; not a completed batch run",
+        "passed": true,
+        "diagnostic": "",
+        "temporary_after_sha256": "180d24e06c28a6e7dce69d8dee9fdaf3cea1d67b74f13116e3c91484362fb25a"
+      }
+    },
+    {
+      "slice_id": "B02_DRAIN_WriterHoldFaultsR31",
+      "owned_batch": "B02",
+      "issue_ids": [
+        "R344-011",
+        "R344-012"
+      ],
+      "source_commit": "e19ae125a8f277119a33565a142043c1e6bfe68b",
+      "source_parent": "0521e11195ed3a6b4b9a2aaa58379b72b405dbb2",
+      "source_branch_key": "B02_DRAIN",
+      "patch": "B02/03_B02_DRAIN_WriterHoldFaultsR31.candidate.patch",
+      "patch_sha256": "0941fc7f051ff32111978ac0e5bd631d51fbc8405ee4249f057ccfe1dce884b1",
+      "target_file": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldFaultsR31.java",
+      "source_before_git_blob_sha1": "40bf2feccad9b27aec5ca3ff40669aedba231705",
+      "source_after_git_blob_sha1": "a6fd9e95a9f7524f8189c5b3d8d584082b6596fa",
+      "target_0913044_git_blob_sha1": "40bf2feccad9b27aec5ca3ff40669aedba231705",
+      "target_0913044_sha256": "6bab54537bce052814e8d13a3ccc1b10f7c611b5c4d1587bd64ca51d9ba6aba9",
+      "source_preimage_equals_target": true,
+      "application_checked": true,
+      "apply_check_0913044": {
+        "executed": true,
+        "command": "git apply --check",
+        "scope": "isolated temporary copy of file at 0913044; no shared/source mutation",
+        "passed": true,
+        "reverse_check_passed": false,
+        "diagnostic": "",
+        "temporary_applied_file_sha256": "ed29a29609cfd660c4db9e629ecf20ca6f536a62a33f6b1b202693742a339cc1"
+      },
+      "applied_to_shared_or_repository": false,
+      "compiled": false,
+      "runtime_verified": false,
+      "note": "Single source file diff from source_commit parent; siblings in same logical change must be integrated together.",
+      "sequential_context_check": {
+        "executed": true,
+        "scope": "scratch-only context simulation; earlier passing file slices retained, failed slices not forced; not a completed batch run",
+        "passed": true,
+        "diagnostic": "",
+        "temporary_after_sha256": "ed29a29609cfd660c4db9e629ecf20ca6f536a62a33f6b1b202693742a339cc1"
+      }
+    },
+    {
+      "slice_id": "B02_REUSE_ReportExportServiceCP4",
+      "owned_batch": "B02",
+      "issue_ids": [
+        "R344-009"
+      ],
+      "source_commit": "5493846105bed4ecc718f7298fc2ae0c1bb4fc94",
+      "source_parent": "e19ae125a8f277119a33565a142043c1e6bfe68b",
+      "source_branch_key": "B02_REUSE",
+      "patch": "B02/04_B02_REUSE_ReportExportServiceCP4.candidate.patch",
+      "patch_sha256": "ec2f59851520877832b000287da7ac53963ee8c4ae064078652fbbb13b88f6eb",
+      "target_file": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
+      "source_before_git_blob_sha1": "c4ea9bd10208db87b0c2423a63ba821817ffe7cc",
+      "source_after_git_blob_sha1": "9c6950ecde85cace9115117709730955d165a37c",
+      "target_0913044_git_blob_sha1": "c18833e878e4baee13c52bed128d32e82db86ad1",
+      "target_0913044_sha256": "4c4c1055068ffdcd646ccbe34c9501147b1be313c3fd2f2a0f7dd97cdb1964b4",
+      "source_preimage_equals_target": false,
+      "application_checked": true,
+      "apply_check_0913044": {
+        "executed": true,
+        "command": "git apply --check",
+        "scope": "isolated temporary copy of file at 0913044; no shared/source mutation",
+        "passed": false,
+        "reverse_check_passed": false,
+        "diagnostic": "error: patch failed: app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java:692\nerror: app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java: patch does not apply",
+        "temporary_applied_file_sha256": null
+      },
+      "applied_to_shared_or_repository": false,
+      "compiled": false,
+      "runtime_verified": false,
+      "note": "Single source file diff from source_commit parent; siblings in same logical change must be integrated together.",
+      "sequential_context_check": {
+        "executed": true,
+        "scope": "scratch-only context simulation; earlier passing file slices retained, failed slices not forced; not a completed batch run",
+        "passed": true,
+        "diagnostic": "",
+        "temporary_after_sha256": "d92a295cb98ad9dcddd26db7417e1dc51ef603059b45d58894e8c02444bc0a16"
+      }
+    },
+    {
+      "slice_id": "B02_REUSE_ReportJobJournalCP12",
+      "owned_batch": "B02",
+      "issue_ids": [
+        "R344-009"
+      ],
+      "source_commit": "5493846105bed4ecc718f7298fc2ae0c1bb4fc94",
+      "source_parent": "e19ae125a8f277119a33565a142043c1e6bfe68b",
+      "source_branch_key": "B02_REUSE",
+      "patch": "B02/04_B02_REUSE_ReportJobJournalCP12.candidate.patch",
+      "patch_sha256": "94a91c958442173676aa0ab554327a8118268c177c2ec8c670b7be5f16ada938",
+      "target_file": "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java",
+      "source_before_git_blob_sha1": "f0a08743c159981906b0626bdb0038fa047bcaba",
+      "source_after_git_blob_sha1": "43b4b5ae0b0dd8a974f0f80fbee680d5581353c3",
+      "target_0913044_git_blob_sha1": "f0a08743c159981906b0626bdb0038fa047bcaba",
+      "target_0913044_sha256": "47456115c7b8a90ca564e2071cf11cdbc5bf63e14a1296bb87f6b74cddf6a00b",
+      "source_preimage_equals_target": true,
+      "application_checked": true,
+      "apply_check_0913044": {
+        "executed": true,
+        "command": "git apply --check",
+        "scope": "isolated temporary copy of file at 0913044; no shared/source mutation",
+        "passed": true,
+        "reverse_check_passed": false,
+        "diagnostic": "",
+        "temporary_applied_file_sha256": "2f6edf183011237350cb74aa217a835103652d57f969442e01f26017c4a2d2aa"
+      },
+      "applied_to_shared_or_repository": false,
+      "compiled": false,
+      "runtime_verified": false,
+      "note": "Single source file diff from source_commit parent; siblings in same logical change must be integrated together.",
+      "sequential_context_check": {
+        "executed": true,
+        "scope": "scratch-only context simulation; earlier passing file slices retained, failed slices not forced; not a completed batch run",
+        "passed": true,
+        "diagnostic": "",
+        "temporary_after_sha256": "2f6edf183011237350cb74aa217a835103652d57f969442e01f26017c4a2d2aa"
+      }
+    },
+    {
+      "slice_id": "B02_SIDECAR_ReportExportServiceCP4",
+      "owned_batch": "B02",
+      "issue_ids": [
+        "R344-009"
+      ],
+      "source_commit": "f07fa6c3114a63e2df2b5f52b69fba53236e8baa",
+      "source_parent": "5493846105bed4ecc718f7298fc2ae0c1bb4fc94",
+      "source_branch_key": "B02_SIDECAR",
+      "patch": "B02/05_B02_SIDECAR_ReportExportServiceCP4.candidate.patch",
+      "patch_sha256": "a0f89ba3ccc0dae662db05e498b157eae4b1701179f0c80a30c4dc9c19317419",
+      "target_file": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
+      "source_before_git_blob_sha1": "9c6950ecde85cace9115117709730955d165a37c",
+      "source_after_git_blob_sha1": "d7b072b62ab7e87bc3a7b2fde64da47d3fb77e0f",
+      "target_0913044_git_blob_sha1": "c18833e878e4baee13c52bed128d32e82db86ad1",
+      "target_0913044_sha256": "4c4c1055068ffdcd646ccbe34c9501147b1be313c3fd2f2a0f7dd97cdb1964b4",
+      "source_preimage_equals_target": false,
+      "application_checked": true,
+      "apply_check_0913044": {
+        "executed": true,
+        "command": "git apply --check",
+        "scope": "isolated temporary copy of file at 0913044; no shared/source mutation",
+        "passed": false,
+        "reverse_check_passed": false,
+        "diagnostic": "error: patch failed: app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java:693\nerror: app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java: patch does not apply",
+        "temporary_applied_file_sha256": null
+      },
+      "applied_to_shared_or_repository": false,
+      "compiled": false,
+      "runtime_verified": false,
+      "note": "Single source file diff from source_commit parent; siblings in same logical change must be integrated together.",
+      "sequential_context_check": {
+        "executed": true,
+        "scope": "scratch-only context simulation; earlier passing file slices retained, failed slices not forced; not a completed batch run",
+        "passed": true,
+        "diagnostic": "",
+        "temporary_after_sha256": "a52c0de8dcf09abd35af0b4e26ac40eb2261333e610b14a628111dd710c34fce"
+      }
+    },
+    {
+      "slice_id": "B02_CUSTODY_ReportExportServiceCP4",
+      "owned_batch": "B02",
+      "issue_ids": [
+        "R344-009"
+      ],
+      "source_commit": "c7a2a23a979be4ae55aff2c25a1ebf316fa25d53",
+      "source_parent": "f07fa6c3114a63e2df2b5f52b69fba53236e8baa",
+      "source_branch_key": "B02_CUSTODY",
+      "patch": "B02/06_B02_CUSTODY_ReportExportServiceCP4.candidate.patch",
+      "patch_sha256": "5cd4045746e090661f3678f38e395d6aa85fb0b70549344cc9fad84ebd661c53",
+      "target_file": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
+      "source_before_git_blob_sha1": "d7b072b62ab7e87bc3a7b2fde64da47d3fb77e0f",
+      "source_after_git_blob_sha1": "9ac1c6653c081e77f2eb24376be84c626c1f3407",
+      "target_0913044_git_blob_sha1": "c18833e878e4baee13c52bed128d32e82db86ad1",
+      "target_0913044_sha256": "4c4c1055068ffdcd646ccbe34c9501147b1be313c3fd2f2a0f7dd97cdb1964b4",
+      "source_preimage_equals_target": false,
+      "application_checked": true,
+      "apply_check_0913044": {
+        "executed": true,
+        "command": "git apply --check",
+        "scope": "isolated temporary copy of file at 0913044; no shared/source mutation",
+        "passed": true,
+        "reverse_check_passed": false,
+        "diagnostic": "",
+        "temporary_applied_file_sha256": "c8d958f6de7102b3c2061460e893a3e96cdb087c136b5bf724fe0e121ea192b3"
+      },
+      "applied_to_shared_or_repository": false,
+      "compiled": false,
+      "runtime_verified": false,
+      "note": "Single source file diff from source_commit parent; siblings in same logical change must be integrated together.",
+      "sequential_context_check": {
+        "executed": true,
+        "scope": "scratch-only context simulation; earlier passing file slices retained, failed slices not forced; not a completed batch run",
+        "passed": true,
+        "diagnostic": "",
+        "temporary_after_sha256": "d0309ca2bf0bcb6260cc21908a5223ea0e1bcd24238ca3414a495a40d23f5f7e"
+      }
+    },
+    {
+      "slice_id": "B02_CUSTODY_ReportPublicationCP12",
+      "owned_batch": "B02",
+      "issue_ids": [
+        "R344-009"
+      ],
+      "source_commit": "c7a2a23a979be4ae55aff2c25a1ebf316fa25d53",
+      "source_parent": "f07fa6c3114a63e2df2b5f52b69fba53236e8baa",
+      "source_branch_key": "B02_CUSTODY",
+      "patch": "B02/06_B02_CUSTODY_ReportPublicationCP12.candidate.patch",
+      "patch_sha256": "eef1c002c8a69d1567f04c76cb6e27882d8a7fd2096f2471b7689cc30a19862c",
+      "target_file": "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java",
+      "source_before_git_blob_sha1": "52b9a2b3bc4f6138abfa3e8c4877454435177008",
+      "source_after_git_blob_sha1": "40cbac6c6cc52b8290d154b2071b423dc480ba90",
+      "target_0913044_git_blob_sha1": "52b9a2b3bc4f6138abfa3e8c4877454435177008",
+      "target_0913044_sha256": "f4d0e220d7e2fc5d14d47a529aeed9f0ee74c1eb15cfb2014521dc654017d835",
+      "source_preimage_equals_target": true,
+      "application_checked": true,
+      "apply_check_0913044": {
+        "executed": true,
+        "command": "git apply --check",
+        "scope": "isolated temporary copy of file at 0913044; no shared/source mutation",
+        "passed": true,
+        "reverse_check_passed": false,
+        "diagnostic": "",
+        "temporary_applied_file_sha256": "8803138263895418fbbe6f86abcacab0756c64cb1b850a04a294bc5656d46a83"
+      },
+      "applied_to_shared_or_repository": false,
+      "compiled": false,
+      "runtime_verified": false,
+      "note": "Single source file diff from source_commit parent; siblings in same logical change must be integrated together.",
+      "sequential_context_check": {
+        "executed": true,
+        "scope": "scratch-only context simulation; earlier passing file slices retained, failed slices not forced; not a completed batch run",
+        "passed": true,
+        "diagnostic": "",
+        "temporary_after_sha256": "8803138263895418fbbe6f86abcacab0756c64cb1b850a04a294bc5656d46a83"
+      }
+    },
+    {
+      "slice_id": "B03_FAIR_DatabaseCoordinator",
+      "owned_batch": "B03",
+      "issue_ids": [
+        "R344-014",
+        "R344-015",
+        "R344-016"
+      ],
+      "source_commit": "05fa7558c9b9d8c44845c19b37770dafc1aaada5",
+      "source_parent": "9d0132dd9e5ec5f2f957a554dd3814b075c5b453",
+      "source_branch_key": "B03_FAIR",
+      "patch": "B03/07_B03_FAIR_DatabaseCoordinator.candidate.patch",
+      "patch_sha256": "6c532a7484ba7f502d5f7804fbff02ee4bffa29496b50d419d2ffac1257fb611",
+      "target_file": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
+      "source_before_git_blob_sha1": "e257d8083cfd1647bda46543fb72717b4804c315",
+      "source_after_git_blob_sha1": "6ae39db6f4048d25921e37baf3a4e674803b7483",
+      "target_0913044_git_blob_sha1": "e257d8083cfd1647bda46543fb72717b4804c315",
+      "target_0913044_sha256": "ea41a80c5420c40589df75e097d59d5c9a7288f0124a6940437d220c5ac34f3c",
+      "source_preimage_equals_target": true,
+      "application_checked": true,
+      "apply_check_0913044": {
+        "executed": true,
+        "command": "git apply --check",
+        "scope": "isolated temporary copy of file at 0913044; no shared/source mutation",
+        "passed": true,
+        "reverse_check_passed": false,
+        "diagnostic": "",
+        "temporary_applied_file_sha256": "ed9156d51dabbd2ec7780cba7bbbd11c0f37906ec4c07d99e61b70df8d120f08"
+      },
+      "applied_to_shared_or_repository": false,
+      "compiled": false,
+      "runtime_verified": false,
+      "note": "Single source file diff from source_commit parent; siblings in same logical change must be integrated together.",
+      "sequential_context_check": {
+        "executed": true,
+        "scope": "scratch-only context simulation; earlier passing file slices retained, failed slices not forced; not a completed batch run",
+        "passed": true,
+        "diagnostic": "",
+        "temporary_after_sha256": "575fea7d3c5dfeacb903205098d7003878be6439c7323afc935759febbf36b97"
+      }
+    },
+    {
+      "slice_id": "B03_FAIR_WriteBudgetR341",
+      "owned_batch": "B03",
+      "issue_ids": [
+        "R344-014",
+        "R344-015",
+        "R344-016"
+      ],
+      "source_commit": "05fa7558c9b9d8c44845c19b37770dafc1aaada5",
+      "source_parent": "9d0132dd9e5ec5f2f957a554dd3814b075c5b453",
+      "source_branch_key": "B03_FAIR",
+      "patch": "B03/07_B03_FAIR_WriteBudgetR341.candidate.patch",
+      "patch_sha256": "4fd0fcecf3944aca5c81f52298e9073a2b71a64d589dde67da2a6afddfac9bc6",
+      "target_file": "app/src/main/java/com/ethk3/novaonepro/WriteBudgetR341.java",
+      "source_before_git_blob_sha1": "c45a6136474da040287ef70de8997eefeb4eae4f",
+      "source_after_git_blob_sha1": "5269fd59c0fb2a89368d516055261350ff8a2709",
+      "target_0913044_git_blob_sha1": "c45a6136474da040287ef70de8997eefeb4eae4f",
+      "target_0913044_sha256": "ca9a723165d15125de6b433818622cc20a2cbbec450b368c63e3e1da23c0fb4c",
+      "source_preimage_equals_target": true,
+      "application_checked": true,
+      "apply_check_0913044": {
+        "executed": true,
+        "command": "git apply --check",
+        "scope": "isolated temporary copy of file at 0913044; no shared/source mutation",
+        "passed": true,
+        "reverse_check_passed": false,
+        "diagnostic": "",
+        "temporary_applied_file_sha256": "56fb1243e9ffffb07e4ce23bff613b911e0029f0d8d9af410830fba41573b2bc"
+      },
+      "applied_to_shared_or_repository": false,
+      "compiled": false,
+      "runtime_verified": false,
+      "note": "Single source file diff from source_commit parent; siblings in same logical change must be integrated together.",
+      "sequential_context_check": {
+        "executed": true,
+        "scope": "scratch-only context simulation; earlier passing file slices retained, failed slices not forced; not a completed batch run",
+        "passed": true,
+        "diagnostic": "",
+        "temporary_after_sha256": "56fb1243e9ffffb07e4ce23bff613b911e0029f0d8d9af410830fba41573b2bc"
+      }
+    },
+    {
+      "slice_id": "B03_FAIR_ResearchWriteQueueR27",
+      "owned_batch": "B03",
+      "issue_ids": [
+        "R344-014",
+        "R344-015",
+        "R344-016"
+      ],
+      "source_commit": "05fa7558c9b9d8c44845c19b37770dafc1aaada5",
+      "source_parent": "9d0132dd9e5ec5f2f957a554dd3814b075c5b453",
+      "source_branch_key": "B03_FAIR",
+      "patch": "B03/07_B03_FAIR_ResearchWriteQueueR27.candidate.patch",
+      "patch_sha256": "258a5cf366bdad0132ea33e618e6fe5df52892bfc6078ed97b3323530aae12ab",
+      "target_file": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java",
+      "source_before_git_blob_sha1": "6bef9c289c5b0894e64595f93d89985955ecbaa7",
+      "source_after_git_blob_sha1": "d5128ba8d3237d7c00a3628ed2b39cdfcacc2b25",
+      "target_0913044_git_blob_sha1": "6bef9c289c5b0894e64595f93d89985955ecbaa7",
+      "target_0913044_sha256": "9605291b4de381dd3afd910dd97cea85e1067c2282aa89431a88d68fd3886df3",
+      "source_preimage_equals_target": true,
+      "application_checked": true,
+      "apply_check_0913044": {
+        "executed": true,
+        "command": "git apply --check",
+        "scope": "isolated temporary copy of file at 0913044; no shared/source mutation",
+        "passed": true,
+        "reverse_check_passed": false,
+        "diagnostic": "",
+        "temporary_applied_file_sha256": "1600ba0bbd603e6b0eb8b6cc0379848b967554be067e6894e3121dcd85d72e92"
+      },
+      "applied_to_shared_or_repository": false,
+      "compiled": false,
+      "runtime_verified": false,
+      "note": "Single source file diff from source_commit parent; siblings in same logical change must be integrated together.",
+      "sequential_context_check": {
+        "executed": true,
+        "scope": "scratch-only context simulation; earlier passing file slices retained, failed slices not forced; not a completed batch run",
+        "passed": true,
+        "diagnostic": "",
+        "temporary_after_sha256": "1600ba0bbd603e6b0eb8b6cc0379848b967554be067e6894e3121dcd85d72e92"
+      }
+    },
+    {
+      "slice_id": "B03_FAIR_RuntimeR27",
+      "owned_batch": "B03",
+      "issue_ids": [
+        "R344-014",
+        "R344-015",
+        "R344-016"
+      ],
+      "source_commit": "05fa7558c9b9d8c44845c19b37770dafc1aaada5",
+      "source_parent": "9d0132dd9e5ec5f2f957a554dd3814b075c5b453",
+      "source_branch_key": "B03_FAIR",
+      "patch": "B03/07_B03_FAIR_RuntimeR27.candidate.patch",
+      "patch_sha256": "50157ce14c5b95faf89fc1bf68fd0157b720635563102ebf81b3089797f386c4",
+      "target_file": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
+      "source_before_git_blob_sha1": "3cf97cd20d255f23a5c8e7d5b4e9684fb9ac90cb",
+      "source_after_git_blob_sha1": "73cae17d444934ad82a23a0179776d0d9c95beae",
+      "target_0913044_git_blob_sha1": "3cf97cd20d255f23a5c8e7d5b4e9684fb9ac90cb",
+      "target_0913044_sha256": "0ee789e680463045ec5bb962c565d85d223f0e16a2322931bff5a8710e1d8f0c",
+      "source_preimage_equals_target": true,
+      "application_checked": true,
+      "apply_check_0913044": {
+        "executed": true,
+        "command": "git apply --check",
+        "scope": "isolated temporary copy of file at 0913044; no shared/source mutation",
+        "passed": true,
+        "reverse_check_passed": false,
+        "diagnostic": "",
+        "temporary_applied_file_sha256": "f186bce5087169b67ddee630486816775b8e9fe08348ea80d6aad7953e5ebe2f"
+      },
+      "applied_to_shared_or_repository": false,
+      "compiled": false,
+      "runtime_verified": false,
+      "note": "Single source file diff from source_commit parent; siblings in same logical change must be integrated together.",
+      "sequential_context_check": {
+        "executed": true,
+        "scope": "scratch-only context simulation; earlier passing file slices retained, failed slices not forced; not a completed batch run",
+        "passed": true,
+        "diagnostic": "",
+        "temporary_after_sha256": "f186bce5087169b67ddee630486816775b8e9fe08348ea80d6aad7953e5ebe2f"
+      }
+    },
+    {
+      "slice_id": "B04_SETTLE_SettlementCoordinatorR815",
+      "owned_batch": "B04",
+      "issue_ids": [
+        "R344-023"
+      ],
+      "source_commit": "d048f1d7a042edb44cdd1b005a85fe687523e9c7",
+      "source_parent": "b7eb732dbec4185e55ecb92c4f97076ef35193c6",
+      "source_branch_key": "B04_SETTLE",
+      "patch": "B04/08_B04_SETTLE_SettlementCoordinatorR815.candidate.patch",
+      "patch_sha256": "b0b04f5c9e9ca8a72943230e82ec8d9e11399bfc71606627bf236562169bbdf1",
+      "target_file": "app/src/main/java/com/ethk3/novaonepro/SettlementCoordinatorR815.java",
+      "source_before_git_blob_sha1": "893c456764896444edb98e5b078241add46b8c4e",
+      "source_after_git_blob_sha1": "1b691057e3061b3883c00fd009d420fa8d69bc93",
+      "target_0913044_git_blob_sha1": "893c456764896444edb98e5b078241add46b8c4e",
+      "target_0913044_sha256": "cd8c91f55a6df594b2b03e435a03ba2b90fd4a61fa919edcc2cf769d6bc3415b",
+      "source_preimage_equals_target": true,
+      "application_checked": true,
+      "apply_check_0913044": {
+        "executed": true,
+        "command": "git apply --check",
+        "scope": "isolated temporary copy of file at 0913044; no shared/source mutation",
+        "passed": true,
+        "reverse_check_passed": false,
+        "diagnostic": "",
+        "temporary_applied_file_sha256": "91c4d2ec76bd7368b0507082585caf18ec135b0cd35af709a853850179b56e90"
+      },
+      "applied_to_shared_or_repository": false,
+      "compiled": false,
+      "runtime_verified": false,
+      "note": "Single source file diff from source_commit parent; siblings in same logical change must be integrated together.",
+      "sequential_context_check": {
+        "executed": true,
+        "scope": "scratch-only context simulation; earlier passing file slices retained, failed slices not forced; not a completed batch run",
+        "passed": true,
+        "diagnostic": "",
+        "temporary_after_sha256": "91c4d2ec76bd7368b0507082585caf18ec135b0cd35af709a853850179b56e90"
+      }
+    },
+    {
+      "slice_id": "B04_SETTLE_SettlementRecoverySupervisorR906",
+      "owned_batch": "B04",
+      "issue_ids": [
+        "R344-023"
+      ],
+      "source_commit": "d048f1d7a042edb44cdd1b005a85fe687523e9c7",
+      "source_parent": "b7eb732dbec4185e55ecb92c4f97076ef35193c6",
+      "source_branch_key": "B04_SETTLE",
+      "patch": "B04/08_B04_SETTLE_SettlementRecoverySupervisorR906.candidate.patch",
+      "patch_sha256": "40479517a3969858256bbb9cdec89389afd9b8d44f7b0d783358500d2b62adfb",
+      "target_file": "app/src/main/java/com/ethk3/novaonepro/SettlementRecoverySupervisorR906.java",
+      "source_before_git_blob_sha1": "70316aaeea78a2e91fe5a0ea0539f7d71f1b16ac",
+      "source_after_git_blob_sha1": "16902b710ed865fb6f762cf501c59c4e6ed18e31",
+      "target_0913044_git_blob_sha1": "70316aaeea78a2e91fe5a0ea0539f7d71f1b16ac",
+      "target_0913044_sha256": "278ecc08817ecb07a79574f8cdb491e12b5843cc546f819cb445490fc1bc96ce",
+      "source_preimage_equals_target": true,
+      "application_checked": true,
+      "apply_check_0913044": {
+        "executed": true,
+        "command": "git apply --check",
+        "scope": "isolated temporary copy of file at 0913044; no shared/source mutation",
+        "passed": true,
+        "reverse_check_passed": false,
+        "diagnostic": "",
+        "temporary_applied_file_sha256": "01fb85e3b45e6fb488a036aa083fab1e5afa8c7bd46c35a5dec86fe5cb4bb43f"
+      },
+      "applied_to_shared_or_repository": false,
+      "compiled": false,
+      "runtime_verified": false,
+      "note": "Single source file diff from source_commit parent; siblings in same logical change must be integrated together.",
+      "sequential_context_check": {
+        "executed": true,
+        "scope": "scratch-only context simulation; earlier passing file slices retained, failed slices not forced; not a completed batch run",
+        "passed": true,
+        "diagnostic": "",
+        "temporary_after_sha256": "01fb85e3b45e6fb488a036aa083fab1e5afa8c7bd46c35a5dec86fe5cb4bb43f"
+      }
+    },
+    {
+      "slice_id": "B04_SETTLE_SettlementTaskStoreR36",
+      "owned_batch": "B04",
+      "issue_ids": [
+        "R344-023"
+      ],
+      "source_commit": "d048f1d7a042edb44cdd1b005a85fe687523e9c7",
+      "source_parent": "b7eb732dbec4185e55ecb92c4f97076ef35193c6",
+      "source_branch_key": "B04_SETTLE",
+      "patch": "B04/08_B04_SETTLE_SettlementTaskStoreR36.candidate.patch",
+      "patch_sha256": "799c5f54be81b75a968257116f36b668c66b47d88c0545ebf06c9f31dac3bb64",
+      "target_file": "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java",
+      "source_before_git_blob_sha1": "659601d8cb416ce869db48a660602796e3dc14cf",
+      "source_after_git_blob_sha1": "9276c7cd07a935635fa68d10ba8f4c44a26fb483",
+      "target_0913044_git_blob_sha1": "659601d8cb416ce869db48a660602796e3dc14cf",
+      "target_0913044_sha256": "7b51f1b0e4f5615b285d7f4e4411fa90a87e9e89dd763582059d3d8831ad4eed",
+      "source_preimage_equals_target": true,
+      "application_checked": true,
+      "apply_check_0913044": {
+        "executed": true,
+        "command": "git apply --check",
+        "scope": "isolated temporary copy of file at 0913044; no shared/source mutation",
+        "passed": true,
+        "reverse_check_passed": false,
+        "diagnostic": "",
+        "temporary_applied_file_sha256": "97c99611d44923e593a710872c4f88057e5b533077ca0317b00be5377136ac86"
+      },
+      "applied_to_shared_or_repository": false,
+      "compiled": false,
+      "runtime_verified": false,
+      "note": "Single source file diff from source_commit parent; siblings in same logical change must be integrated together.",
+      "sequential_context_check": {
+        "executed": true,
+        "scope": "scratch-only context simulation; earlier passing file slices retained, failed slices not forced; not a completed batch run",
+        "passed": true,
+        "diagnostic": "",
+        "temporary_after_sha256": "97c99611d44923e593a710872c4f88057e5b533077ca0317b00be5377136ac86"
+      }
+    },
+    {
+      "slice_id": "B04_CACHE_LiveShadowsR27",
+      "owned_batch": "B04",
+      "issue_ids": [
+        "R344-024"
+      ],
+      "source_commit": "54b14c12e7c54604fd55d7f638cb3aee8118f19f",
+      "source_parent": "de086a399e3b46dcadde2840d6f6690526f60424",
+      "source_branch_key": "B04_CACHE",
+      "patch": "B04/09_B04_CACHE_LiveShadowsR27.candidate.patch",
+      "patch_sha256": "04fc939bfd940879aa391464d387383dc5c3528e84d3bc0f69b6520b33f5af5b",
+      "target_file": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
+      "source_before_git_blob_sha1": "be1f1a0ce8cafc32da2339531fe5dfae4d9c9e75",
+      "source_after_git_blob_sha1": "61cd43f99c221e9111622749e37d45e8f8a00e68",
+      "target_0913044_git_blob_sha1": "be1f1a0ce8cafc32da2339531fe5dfae4d9c9e75",
+      "target_0913044_sha256": "7f6918607d702faf5eccf96a8bfac89a6b82237aa6d72af807de45f55d67a4eb",
+      "source_preimage_equals_target": true,
+      "application_checked": true,
+      "apply_check_0913044": {
+        "executed": true,
+        "command": "git apply --check",
+        "scope": "isolated temporary copy of file at 0913044; no shared/source mutation",
+        "passed": true,
+        "reverse_check_passed": false,
+        "diagnostic": "",
+        "temporary_applied_file_sha256": "175fb2fde8200e959d18c9b86214d13f3a1ce073ba5d1482ad144187e02a4c5c"
+      },
+      "applied_to_shared_or_repository": false,
+      "compiled": false,
+      "runtime_verified": false,
+      "note": "Single source file diff from source_commit parent; siblings in same logical change must be integrated together.",
+      "sequential_context_check": {
+        "executed": true,
+        "scope": "scratch-only context simulation; earlier passing file slices retained, failed slices not forced; not a completed batch run",
+        "passed": true,
+        "diagnostic": "",
+        "temporary_after_sha256": "175fb2fde8200e959d18c9b86214d13f3a1ce073ba5d1482ad144187e02a4c5c"
+      }
+    },
+    {
+      "slice_id": "B04_CACHE_RuntimeR27",
+      "owned_batch": "B04",
+      "issue_ids": [
+        "R344-024"
+      ],
+      "source_commit": "54b14c12e7c54604fd55d7f638cb3aee8118f19f",
+      "source_parent": "de086a399e3b46dcadde2840d6f6690526f60424",
+      "source_branch_key": "B04_CACHE",
+      "patch": "B04/09_B04_CACHE_RuntimeR27.candidate.patch",
+      "patch_sha256": "61f34edb4358f1cd6097a88a800787584eefa1687d5912c6629d539cb8f90709",
+      "target_file": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
+      "source_before_git_blob_sha1": "047fac985f5856769b3139087d8c44183062de24",
+      "source_after_git_blob_sha1": "c309b87e967a78dd40a5c28b16d3750490405ac1",
+      "target_0913044_git_blob_sha1": "3cf97cd20d255f23a5c8e7d5b4e9684fb9ac90cb",
+      "target_0913044_sha256": "0ee789e680463045ec5bb962c565d85d223f0e16a2322931bff5a8710e1d8f0c",
+      "source_preimage_equals_target": false,
+      "application_checked": true,
+      "apply_check_0913044": {
+        "executed": true,
+        "command": "git apply --check",
+        "scope": "isolated temporary copy of file at 0913044; no shared/source mutation",
+        "passed": true,
+        "reverse_check_passed": false,
+        "diagnostic": "",
+        "temporary_applied_file_sha256": "4973f04c90fdb7aa14eeb9e05617a7182fb4e460a13810927d39a6b505dcfc12"
+      },
+      "applied_to_shared_or_repository": false,
+      "compiled": false,
+      "runtime_verified": false,
+      "note": "Single source file diff from source_commit parent; siblings in same logical change must be integrated together.",
+      "sequential_context_check": {
+        "executed": true,
+        "scope": "scratch-only context simulation; earlier passing file slices retained, failed slices not forced; not a completed batch run",
+        "passed": true,
+        "diagnostic": "",
+        "temporary_after_sha256": "7b688539f93a464c624775c6dc2bf6edbf9e616fc7c61e95a1113f7b68754086"
+      }
+    },
+    {
+      "slice_id": "B05_PIN_ResearchInputPinR30R1",
+      "owned_batch": "B05",
+      "issue_ids": [
+        "R344-026",
+        "R344-027"
+      ],
+      "source_commit": "181027e6e8ca1a5f5ccb764fae45949201c02425",
+      "source_parent": "05fa7558c9b9d8c44845c19b37770dafc1aaada5",
+      "source_branch_key": "B05_PIN",
+      "patch": "B05/10_B05_PIN_ResearchInputPinR30R1.candidate.patch",
+      "patch_sha256": "ff38dbe3b3fddfb0bada49b381cb5023f40febcff7c7f136293bdcae9a1fb302",
+      "target_file": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputPinR30R1.java",
+      "source_before_git_blob_sha1": "5d500f10d874c870b0fd1115290032143cd39c3e",
+      "source_after_git_blob_sha1": "cb15512e896c35651c6641cdccc9604c9a17695d",
+      "target_0913044_git_blob_sha1": "5d500f10d874c870b0fd1115290032143cd39c3e",
+      "target_0913044_sha256": "365851c3016c56314e0df02e6cbc8121625a043bac06028722b0545d6c779043",
+      "source_preimage_equals_target": true,
+      "application_checked": true,
+      "apply_check_0913044": {
+        "executed": true,
+        "command": "git apply --check",
+        "scope": "isolated temporary copy of file at 0913044; no shared/source mutation",
+        "passed": true,
+        "reverse_check_passed": false,
+        "diagnostic": "",
+        "temporary_applied_file_sha256": "5ad41e5f9abf6fb88ae98f1aca2e7645157f32537835fd13c9a9c5eb920477cf"
+      },
+      "applied_to_shared_or_repository": false,
+      "compiled": false,
+      "runtime_verified": false,
+      "note": "Single source file diff from source_commit parent; siblings in same logical change must be integrated together.",
+      "sequential_context_check": {
+        "executed": true,
+        "scope": "scratch-only context simulation; earlier passing file slices retained, failed slices not forced; not a completed batch run",
+        "passed": true,
+        "diagnostic": "",
+        "temporary_after_sha256": "5ad41e5f9abf6fb88ae98f1aca2e7645157f32537835fd13c9a9c5eb920477cf"
+      }
+    },
+    {
+      "slice_id": "B05_PIN_RuntimeR27",
+      "owned_batch": "B05",
+      "issue_ids": [
+        "R344-026",
+        "R344-027"
+      ],
+      "source_commit": "181027e6e8ca1a5f5ccb764fae45949201c02425",
+      "source_parent": "05fa7558c9b9d8c44845c19b37770dafc1aaada5",
+      "source_branch_key": "B05_PIN",
+      "patch": "B05/10_B05_PIN_RuntimeR27.candidate.patch",
+      "patch_sha256": "9601f6eb6452a91d0d8ae8004a0dd7b4b5a7707bf78a7d4491840405fca7c819",
+      "target_file": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
+      "source_before_git_blob_sha1": "73cae17d444934ad82a23a0179776d0d9c95beae",
+      "source_after_git_blob_sha1": "047fac985f5856769b3139087d8c44183062de24",
+      "target_0913044_git_blob_sha1": "3cf97cd20d255f23a5c8e7d5b4e9684fb9ac90cb",
+      "target_0913044_sha256": "0ee789e680463045ec5bb962c565d85d223f0e16a2322931bff5a8710e1d8f0c",
+      "source_preimage_equals_target": false,
+      "application_checked": true,
+      "apply_check_0913044": {
+        "executed": true,
+        "command": "git apply --check",
+        "scope": "isolated temporary copy of file at 0913044; no shared/source mutation",
+        "passed": false,
+        "reverse_check_passed": false,
+        "diagnostic": "error: patch failed: app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java:364\nerror: app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java: patch does not apply",
+        "temporary_applied_file_sha256": null
+      },
+      "applied_to_shared_or_repository": false,
+      "compiled": false,
+      "runtime_verified": false,
+      "note": "Single source file diff from source_commit parent; siblings in same logical change must be integrated together.",
+      "sequential_context_check": {
+        "executed": true,
+        "scope": "scratch-only context simulation; earlier passing file slices retained, failed slices not forced; not a completed batch run",
+        "passed": true,
+        "diagnostic": "",
+        "temporary_after_sha256": "475fbf9c014b0905b8bdd2bdb67e7b5a5e33fc79780be587a57663a4bb206d32"
+      }
+    },
+    {
+      "slice_id": "B06_RUNWAY_DevelopmentProductionCP12",
+      "owned_batch": "B06",
+      "issue_ids": [
+        "R344-031"
+      ],
+      "source_commit": "0271d6f93f9add25a4bacd31a293dba64cbc338c",
+      "source_parent": "805de31118d99dfac37a5ba9d90bb83dd8f6ad05",
+      "source_branch_key": "B06_RUNWAY",
+      "patch": "B06/11_B06_RUNWAY_DevelopmentProductionCP12.candidate.patch",
+      "patch_sha256": "d5e00b247b5ca4e7c74369366de5fa057330b702b09e41e00bf37b249de73ada",
+      "target_file": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
+      "source_before_git_blob_sha1": "5fab38920b66509ea699e915a73382795aeb0d9e",
+      "source_after_git_blob_sha1": "f9c7b556343e0683f35027c70fe5aa777e07aa40",
+      "target_0913044_git_blob_sha1": "5fab38920b66509ea699e915a73382795aeb0d9e",
+      "target_0913044_sha256": "9d715c67e9f140aba58d691564eb5c26c81a726d79c18c80b1bd1aabe92cebd0",
+      "source_preimage_equals_target": true,
+      "application_checked": true,
+      "apply_check_0913044": {
+        "executed": true,
+        "command": "git apply --check",
+        "scope": "isolated temporary copy of file at 0913044; no shared/source mutation",
+        "passed": true,
+        "reverse_check_passed": false,
+        "diagnostic": "",
+        "temporary_applied_file_sha256": "6ad2b005319b3eea61d142c94dd8b35231435a9a2c7143721c1b612f4ada561d"
+      },
+      "applied_to_shared_or_repository": false,
+      "compiled": false,
+      "runtime_verified": false,
+      "note": "Single source file diff from source_commit parent; siblings in same logical change must be integrated together.",
+      "sequential_context_check": {
+        "executed": true,
+        "scope": "scratch-only context simulation; earlier passing file slices retained, failed slices not forced; not a completed batch run",
+        "passed": true,
+        "diagnostic": "",
+        "temporary_after_sha256": "6ad2b005319b3eea61d142c94dd8b35231435a9a2c7143721c1b612f4ada561d"
+      }
+    },
+    {
+      "slice_id": "B07_ROLLING_HELPER_DevelopmentProductionCP12",
+      "owned_batch": "B06",
+      "issue_ids": [
+        "R344-031"
+      ],
+      "source_commit": "6faf5928fa15f8eaf9442f1f8a6874a7a4f981b4",
+      "source_parent": "0271d6f93f9add25a4bacd31a293dba64cbc338c",
+      "source_branch_key": "B07_ROLLING",
+      "patch": "B06/12_B07_ROLLING_HELPER_DevelopmentProductionCP12.candidate.patch",
+      "patch_sha256": "3479e0cd8845a65f8dd52f8aa2cbe72932690e708d4a3e88476c1b3e3cf98368",
+      "target_file": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
+      "source_before_git_blob_sha1": "f9c7b556343e0683f35027c70fe5aa777e07aa40",
+      "source_after_git_blob_sha1": "f30f0fdc775f2f23e2321101f11ff4e8cd5593a0",
+      "target_0913044_git_blob_sha1": "5fab38920b66509ea699e915a73382795aeb0d9e",
+      "target_0913044_sha256": "9d715c67e9f140aba58d691564eb5c26c81a726d79c18c80b1bd1aabe92cebd0",
+      "source_preimage_equals_target": false,
+      "application_checked": true,
+      "apply_check_0913044": {
+        "executed": true,
+        "command": "git apply --check",
+        "scope": "isolated temporary copy of file at 0913044; no shared/source mutation",
+        "passed": false,
+        "reverse_check_passed": false,
+        "diagnostic": "error: patch failed: app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java:255\nerror: app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java: patch does not apply",
+        "temporary_applied_file_sha256": null
+      },
+      "applied_to_shared_or_repository": false,
+      "compiled": false,
+      "runtime_verified": false,
+      "note": "Source commit belongs to B07 branch, but this diff modifies DevelopmentProductionCP12 numericalComputeDeadlineCP12: integrate only in B06 after B06_RUNWAY; B07 consumes helper. No B07 rolling code moved into B06.",
+      "sequential_context_check": {
+        "executed": true,
+        "scope": "scratch-only context simulation; earlier passing file slices retained, failed slices not forced; not a completed batch run",
+        "passed": true,
+        "diagnostic": "",
+        "temporary_after_sha256": "fd01d7b161302543353002c6b97a99c897390493b5c4b658c437376b0985669d"
+      }
+    },
+    {
+      "slice_id": "B07_REGISTRY_EvolutionControllerR952",
+      "owned_batch": "B07",
+      "issue_ids": [
+        "R344-032"
+      ],
+      "source_commit": "ecac624d9cfe3843eb0c7f28753be7c778d55fdf",
+      "source_parent": "07cba0ba190de6a9a6bcb9271a179ed124667da7",
+      "source_branch_key": "B07_REGISTRY",
+      "patch": "B07/13_B07_REGISTRY_EvolutionControllerR952.candidate.patch",
+      "patch_sha256": "25ffb3869949b27c48fe9753337db3c441c52c701ad20a287dc64b1a63a632f1",
+      "target_file": "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java",
+      "source_before_git_blob_sha1": "38f78d7df023edd3dbcedd95cd81bd0f1df24798",
+      "source_after_git_blob_sha1": "41ea96a178f6ea59d629c1ebf5ab3d485105b438",
+      "target_0913044_git_blob_sha1": "38f78d7df023edd3dbcedd95cd81bd0f1df24798",
+      "target_0913044_sha256": "30aec42498ffe8c5a5c71b75a5eeb01643b5d5c8b7c677210e8384a15b2c68aa",
+      "source_preimage_equals_target": true,
+      "application_checked": true,
+      "apply_check_0913044": {
+        "executed": true,
+        "command": "git apply --check",
+        "scope": "isolated temporary copy of file at 0913044; no shared/source mutation",
+        "passed": true,
+        "reverse_check_passed": false,
+        "diagnostic": "",
+        "temporary_applied_file_sha256": "cd1a18e9d87582018a726e51e50695b263ec706df20bce230899818c141dfbcb"
+      },
+      "applied_to_shared_or_repository": false,
+      "compiled": false,
+      "runtime_verified": false,
+      "note": "Single source file diff from source_commit parent; siblings in same logical change must be integrated together.",
+      "sequential_context_check": {
+        "executed": true,
+        "scope": "scratch-only context simulation; earlier passing file slices retained, failed slices not forced; not a completed batch run",
+        "passed": true,
+        "diagnostic": "",
+        "temporary_after_sha256": "cd1a18e9d87582018a726e51e50695b263ec706df20bce230899818c141dfbcb"
+      }
+    },
+    {
+      "slice_id": "B07_ROLLING_RollingLearnerR343",
+      "owned_batch": "B07",
+      "issue_ids": [
+        "R344-034"
+      ],
+      "source_commit": "6faf5928fa15f8eaf9442f1f8a6874a7a4f981b4",
+      "source_parent": "0271d6f93f9add25a4bacd31a293dba64cbc338c",
+      "source_branch_key": "B07_ROLLING",
+      "patch": "B07/14_B07_ROLLING_RollingLearnerR343.candidate.patch",
+      "patch_sha256": "1b2bff558d4ff5ced070f2817f65f7a9b94115ae7c4a54c22fe2419a230f8894",
+      "target_file": "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java",
+      "source_before_git_blob_sha1": "e5a7bf9a393614090cdc4cff6beae2e1b3421173",
+      "source_after_git_blob_sha1": "0c38922edbf53a99bbec45c60137ce194751b977",
+      "target_0913044_git_blob_sha1": "e5a7bf9a393614090cdc4cff6beae2e1b3421173",
+      "target_0913044_sha256": "7f1303315c673d3c04b2abad88c2114e777a98b8e71f521a7dc3df75651a7737",
+      "source_preimage_equals_target": true,
+      "application_checked": true,
+      "apply_check_0913044": {
+        "executed": true,
+        "command": "git apply --check",
+        "scope": "isolated temporary copy of file at 0913044; no shared/source mutation",
+        "passed": true,
+        "reverse_check_passed": false,
+        "diagnostic": "",
+        "temporary_applied_file_sha256": "ecacc61dacaccbe86e7cccf09ccb17f425dce8a0e33d67b50c90244ff879b471"
+      },
+      "applied_to_shared_or_repository": false,
+      "compiled": false,
+      "runtime_verified": false,
+      "note": "Single source file diff from source_commit parent; siblings in same logical change must be integrated together.",
+      "sequential_context_check": {
+        "executed": true,
+        "scope": "scratch-only context simulation; earlier passing file slices retained, failed slices not forced; not a completed batch run",
+        "passed": true,
+        "diagnostic": "",
+        "temporary_after_sha256": "ecacc61dacaccbe86e7cccf09ccb17f425dce8a0e33d67b50c90244ff879b471"
+      }
+    },
+    {
+      "slice_id": "B08_R18_ResearchProvenanceGraphR30R1",
+      "owned_batch": "B08",
+      "issue_ids": [
+        "R344-040"
+      ],
+      "source_commit": "d80bac2982ea8dcbae4a90cbb57b480f5463d4b5",
+      "source_parent": "a6e43349cd930ad1f3c6bad8efc4095559c1de39",
+      "source_branch_key": "B08_R18",
+      "patch": "B08/15_B08_R18_ResearchProvenanceGraphR30R1.candidate.patch",
+      "patch_sha256": "52febdc34c6026520b4bd16e5454853c2def57ee2f1e74d150470ba35c4bf94f",
+      "target_file": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchProvenanceGraphR30R1.java",
+      "source_before_git_blob_sha1": "b9d794c422f7dc1de59c91fffb40d44427fae167",
+      "source_after_git_blob_sha1": "bf5494cc73bea3c9041b4b6ae5add264c988b986",
+      "target_0913044_git_blob_sha1": "b9d794c422f7dc1de59c91fffb40d44427fae167",
+      "target_0913044_sha256": "c067b8ff3280c2e5749f1358fc8e637482651a7ce81e694209638c9a68adbed4",
+      "source_preimage_equals_target": true,
+      "application_checked": true,
+      "apply_check_0913044": {
+        "executed": true,
+        "command": "git apply --check",
+        "scope": "isolated temporary copy of file at 0913044; no shared/source mutation",
+        "passed": true,
+        "reverse_check_passed": false,
+        "diagnostic": "",
+        "temporary_applied_file_sha256": "fe30790de82bc1dce72bf6767d59ae1166794d6e3a74c767a10a5dbb1be04d0a"
+      },
+      "applied_to_shared_or_repository": false,
+      "compiled": false,
+      "runtime_verified": false,
+      "note": "Single source file diff from source_commit parent; siblings in same logical change must be integrated together.",
+      "sequential_context_check": {
+        "executed": true,
+        "scope": "scratch-only context simulation; earlier passing file slices retained, failed slices not forced; not a completed batch run",
+        "passed": true,
+        "diagnostic": "",
+        "temporary_after_sha256": "fe30790de82bc1dce72bf6767d59ae1166794d6e3a74c767a10a5dbb1be04d0a"
+      }
+    },
+    {
+      "slice_id": "B08_R11_ResearchObservatoryR30R1",
+      "owned_batch": "B08",
+      "issue_ids": [
+        "R344-042"
+      ],
+      "source_commit": "36bb65a000c5e916f2cab042747b9c29985eedb6",
+      "source_parent": "d80bac2982ea8dcbae4a90cbb57b480f5463d4b5",
+      "source_branch_key": "B08_R11",
+      "patch": "B08/16_B08_R11_ResearchObservatoryR30R1.candidate.patch",
+      "patch_sha256": "2057efd761d60e4dc84e4c45a28b0d86d44e0d3b33e60bdb762280f868b6b565",
+      "target_file": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
+      "source_before_git_blob_sha1": "4901d5086787a0351bf8affa8aa5c700968ab9a1",
+      "source_after_git_blob_sha1": "bb60a396fd1766642a357898506cf15a97e15f2a",
+      "target_0913044_git_blob_sha1": "4901d5086787a0351bf8affa8aa5c700968ab9a1",
+      "target_0913044_sha256": "3b9bed7d11a7d3c9d0316f6365d8fb878bce3e22a105ef1b78b8485c68db3758",
+      "source_preimage_equals_target": true,
+      "application_checked": true,
+      "apply_check_0913044": {
+        "executed": true,
+        "command": "git apply --check",
+        "scope": "isolated temporary copy of file at 0913044; no shared/source mutation",
+        "passed": true,
+        "reverse_check_passed": false,
+        "diagnostic": "",
+        "temporary_applied_file_sha256": "3821ea362587c86b54b720621b05a9690e929b9d0eca3e3e46b64c20023bce6a"
+      },
+      "applied_to_shared_or_repository": false,
+      "compiled": false,
+      "runtime_verified": false,
+      "note": "Single source file diff from source_commit parent; siblings in same logical change must be integrated together.",
+      "sequential_context_check": {
+        "executed": true,
+        "scope": "scratch-only context simulation; earlier passing file slices retained, failed slices not forced; not a completed batch run",
+        "passed": true,
+        "diagnostic": "",
+        "temporary_after_sha256": "3821ea362587c86b54b720621b05a9690e929b9d0eca3e3e46b64c20023bce6a"
+      }
+    },
+    {
+      "slice_id": "B09_RAWCAL_FrozenCandidateAdapterR958",
+      "owned_batch": "B09",
+      "issue_ids": [
+        "R344-043"
+      ],
+      "source_commit": "83c91d90dc30fec2b8c0864fe4ca321386cf63c8",
+      "source_parent": "0271d6f93f9add25a4bacd31a293dba64cbc338c",
+      "source_branch_key": "B09_RAWCAL",
+      "patch": "B09/17_B09_RAWCAL_FrozenCandidateAdapterR958.candidate.patch",
+      "patch_sha256": "6940f2bee61952ef761a72503d48c085cf57f00a9e087bde4e54aa9982d99022",
+      "target_file": "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java",
+      "source_before_git_blob_sha1": "a2bcc3e9d34c5b399d7034f9fc414edcf3cbc698",
+      "source_after_git_blob_sha1": "b37c583776b3d9d5571d798fe3e841da26ab7a57",
+      "target_0913044_git_blob_sha1": "a2bcc3e9d34c5b399d7034f9fc414edcf3cbc698",
+      "target_0913044_sha256": "3dcd69caa13afa46b71e473fd15a60674017bc45b2f439ce10aa7b4568fb6ea7",
+      "source_preimage_equals_target": true,
+      "application_checked": true,
+      "apply_check_0913044": {
+        "executed": true,
+        "command": "git apply --check",
+        "scope": "isolated temporary copy of file at 0913044; no shared/source mutation",
+        "passed": true,
+        "reverse_check_passed": false,
+        "diagnostic": "",
+        "temporary_applied_file_sha256": "5aae0b1abad7217ed2892a4a49f034a549be20bd8493e6506d8941de5385364b"
+      },
+      "applied_to_shared_or_repository": false,
+      "compiled": false,
+      "runtime_verified": false,
+      "note": "Single source file diff from source_commit parent; siblings in same logical change must be integrated together.",
+      "sequential_context_check": {
+        "executed": true,
+        "scope": "scratch-only context simulation; earlier passing file slices retained, failed slices not forced; not a completed batch run",
+        "passed": true,
+        "diagnostic": "",
+        "temporary_after_sha256": "5aae0b1abad7217ed2892a4a49f034a549be20bd8493e6506d8941de5385364b"
+      }
+    }
+  ],
+  "test_reference_patches": [
+    {
+      "source_commit": "c7a2a23a979be4ae55aff2c25a1ebf316fa25d53",
+      "source_parent": "f07fa6c3114a63e2df2b5f52b69fba53236e8baa",
+      "candidate_key": "B02_CUSTODY",
+      "patch": "B02/B02_CUSTODY.tests.reference.patch",
+      "patch_sha256": "b83c7a8f5c0acf58ddd213dbe86ca672e75be03f48acaa6a43a2d5ec0473ee64",
+      "target_files": [
+        "app/src/androidTest/java/com/ethk3/novaonepro/ReportSnapshotRecoveryR344Test.java"
+      ],
+      "status": "REFERENCE_TEST_DIFF_ONLY; branch follow-up fixture fixes and current API adaptation still required",
+      "application_checked": false,
+      "compiled": false,
+      "natural_data": false
+    },
+    {
+      "source_commit": "e19ae125a8f277119a33565a142043c1e6bfe68b",
+      "source_parent": "0521e11195ed3a6b4b9a2aaa58379b72b405dbb2",
+      "candidate_key": "B02_DRAIN",
+      "patch": "B02/B02_DRAIN.tests.reference.patch",
+      "patch_sha256": "c6ba62a0035826b423ed037176409d29805349c5b02a935ff7b24c9ddfd38689",
+      "target_files": [
+        "app/src/androidTest/java/com/ethk3/novaonepro/R343WriterRuntimeInstrumentedTest.java"
+      ],
+      "status": "REFERENCE_TEST_DIFF_ONLY; branch follow-up fixture fixes and current API adaptation still required",
+      "application_checked": false,
+      "compiled": false,
+      "natural_data": false
+    },
+    {
+      "source_commit": "9d0132dd9e5ec5f2f957a554dd3814b075c5b453",
+      "source_parent": "f4be2ff4662f8d740f7bf89f23297a3a1e22f956",
+      "candidate_key": "B02_REPORT",
+      "patch": "B02/B02_REPORT.tests.reference.patch",
+      "patch_sha256": "32dbde159eb6fd184e0fd7863cf6b1961169acd5ebfc789ec228ebb42344f130",
+      "target_files": [
+        "app/src/androidTest/java/com/ethk3/novaonepro/ReportSnapshotRecoveryR344Test.java"
+      ],
+      "status": "REFERENCE_TEST_DIFF_ONLY; branch follow-up fixture fixes and current API adaptation still required",
+      "application_checked": false,
+      "compiled": false,
+      "natural_data": false
+    },
+    {
+      "source_commit": "5493846105bed4ecc718f7298fc2ae0c1bb4fc94",
+      "source_parent": "e19ae125a8f277119a33565a142043c1e6bfe68b",
+      "candidate_key": "B02_REUSE",
+      "patch": "B02/B02_REUSE.tests.reference.patch",
+      "patch_sha256": "437b291b8e031a7cebd3b1dc0112b9e4f670f32fa744fd8854d47ebca6b45a0d",
+      "target_files": [
+        "app/src/androidTest/java/com/ethk3/novaonepro/ReportSnapshotRecoveryR344Test.java"
+      ],
+      "status": "REFERENCE_TEST_DIFF_ONLY; branch follow-up fixture fixes and current API adaptation still required",
+      "application_checked": false,
+      "compiled": false,
+      "natural_data": false
+    },
+    {
+      "source_commit": "0521e11195ed3a6b4b9a2aaa58379b72b405dbb2",
+      "source_parent": "9d0132dd9e5ec5f2f957a554dd3814b075c5b453",
+      "candidate_key": "B02_SEAL",
+      "patch": "B02/B02_SEAL.tests.reference.patch",
+      "patch_sha256": "f924f49b8239e57edc72716d3634d2e832fa51e8cc472d7648beb7f23cb79449",
+      "target_files": [
+        "app/src/androidTest/java/com/ethk3/novaonepro/R343RuntimeRepairInstrumentedTest.java"
+      ],
+      "status": "REFERENCE_TEST_DIFF_ONLY; branch follow-up fixture fixes and current API adaptation still required",
+      "application_checked": false,
+      "compiled": false,
+      "natural_data": false
+    },
+    {
+      "source_commit": "f07fa6c3114a63e2df2b5f52b69fba53236e8baa",
+      "source_parent": "5493846105bed4ecc718f7298fc2ae0c1bb4fc94",
+      "candidate_key": "B02_SIDECAR",
+      "patch": "B02/B02_SIDECAR.tests.reference.patch",
+      "patch_sha256": "e3d3fe1c1846dd8d9ec52aa47a4ab27fc5e1089f2d46b5c9cc90ee9cb9498098",
+      "target_files": [
+        "app/src/androidTest/java/com/ethk3/novaonepro/ReportSnapshotRecoveryR344Test.java"
+      ],
+      "status": "REFERENCE_TEST_DIFF_ONLY; branch follow-up fixture fixes and current API adaptation still required",
+      "application_checked": false,
+      "compiled": false,
+      "natural_data": false
+    },
+    {
+      "source_commit": "05fa7558c9b9d8c44845c19b37770dafc1aaada5",
+      "source_parent": "9d0132dd9e5ec5f2f957a554dd3814b075c5b453",
+      "candidate_key": "B03_FAIR",
+      "patch": "B03/B03_FAIR.tests.reference.patch",
+      "patch_sha256": "42c67c148dc94db198d7b8285688d13b1c1e69e9f6bf2f86694f98d056514e69",
+      "target_files": [
+        "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R335PreparedWriterRetryTest.java",
+        "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R344PreparedDatasetTest.java",
+        "app/src/test/java/com/ethk3/novaonepro/strategyv2/R31PreparedWriteContractTest.java"
+      ],
+      "status": "REFERENCE_TEST_DIFF_ONLY; branch follow-up fixture fixes and current API adaptation still required",
+      "application_checked": false,
+      "compiled": false,
+      "natural_data": false
+    },
+    {
+      "source_commit": "54b14c12e7c54604fd55d7f638cb3aee8118f19f",
+      "source_parent": "de086a399e3b46dcadde2840d6f6690526f60424",
+      "candidate_key": "B04_CACHE",
+      "patch": "B04/B04_CACHE.tests.reference.patch",
+      "patch_sha256": "e81266144330b3039d56f492d10c431097d55e0fe79f0bfed16f4182b68253c9",
+      "target_files": [
+        "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R344LiveCacheInstrumentedTest.java"
+      ],
+      "status": "REFERENCE_TEST_DIFF_ONLY; branch follow-up fixture fixes and current API adaptation still required",
+      "application_checked": false,
+      "compiled": false,
+      "natural_data": false
+    },
+    {
+      "source_commit": "d048f1d7a042edb44cdd1b005a85fe687523e9c7",
+      "source_parent": "b7eb732dbec4185e55ecb92c4f97076ef35193c6",
+      "candidate_key": "B04_SETTLE",
+      "patch": "B04/B04_SETTLE.tests.reference.patch",
+      "patch_sha256": "c96f91fe3d5f2fdf277cc91dc18e2cd4f94fc7c82a11c5d7f7761d18f94d0eba",
+      "target_files": [
+        "app/src/androidTest/java/com/ethk3/novaonepro/DrawDependencyAndroidCP12Test.java"
+      ],
+      "status": "REFERENCE_TEST_DIFF_ONLY; branch follow-up fixture fixes and current API adaptation still required",
+      "application_checked": false,
+      "compiled": false,
+      "natural_data": false
+    },
+    {
+      "source_commit": "181027e6e8ca1a5f5ccb764fae45949201c02425",
+      "source_parent": "05fa7558c9b9d8c44845c19b37770dafc1aaada5",
+      "candidate_key": "B05_PIN",
+      "patch": "B05/B05_PIN.tests.reference.patch",
+      "patch_sha256": "0d8f639b4e7bf8eef2efc484017fcb76972c3b9289adff861026fce6ebc0f935",
+      "target_files": [
+        "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R343TypedRuleDonorAndroidTest.java"
+      ],
+      "status": "REFERENCE_TEST_DIFF_ONLY; branch follow-up fixture fixes and current API adaptation still required",
+      "application_checked": false,
+      "compiled": false,
+      "natural_data": false
+    },
+    {
+      "source_commit": "ecac624d9cfe3843eb0c7f28753be7c778d55fdf",
+      "source_parent": "07cba0ba190de6a9a6bcb9271a179ed124667da7",
+      "candidate_key": "B07_REGISTRY",
+      "patch": "B07/B07_REGISTRY.tests.reference.patch",
+      "patch_sha256": "fe381badf0237e2a95b6ae1d7ff144aed71e09f1c5f7cfef800d207c1ca8abf2",
+      "target_files": [
+        "app/src/androidTest/java/com/ethk3/novaonepro/r952/R344EvolutionNativeTest.java"
+      ],
+      "status": "REFERENCE_TEST_DIFF_ONLY; branch follow-up fixture fixes and current API adaptation still required",
+      "application_checked": false,
+      "compiled": false,
+      "natural_data": false
+    },
+    {
+      "source_commit": "6faf5928fa15f8eaf9442f1f8a6874a7a4f981b4",
+      "source_parent": "0271d6f93f9add25a4bacd31a293dba64cbc338c",
+      "candidate_key": "B07_ROLLING",
+      "patch": "B07/B07_ROLLING.tests.reference.patch",
+      "patch_sha256": "e5d8cfb069a8469760106a539b4bfa60dbfb6089d37f3bca2f3c69cdc107a8cc",
+      "target_files": [
+        "app/src/androidTest/java/com/ethk3/novaonepro/ShadowCycleAndroidTest.java",
+        "app/src/androidTest/java/com/ethk3/novaonepro/r952/R343TrainingNativeTest.java"
+      ],
+      "status": "REFERENCE_TEST_DIFF_ONLY; branch follow-up fixture fixes and current API adaptation still required",
+      "application_checked": false,
+      "compiled": false,
+      "natural_data": false
+    },
+    {
+      "source_commit": "36bb65a000c5e916f2cab042747b9c29985eedb6",
+      "source_parent": "d80bac2982ea8dcbae4a90cbb57b480f5463d4b5",
+      "candidate_key": "B08_R11",
+      "patch": "B08/B08_R11.tests.reference.patch",
+      "patch_sha256": "07c2160e4566f4c9255135af0ebecfd47363ba5af74f93b03759dff30c37d422",
+      "target_files": [
+        "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R344ConfirmationProjectionTest.java"
+      ],
+      "status": "REFERENCE_TEST_DIFF_ONLY; branch follow-up fixture fixes and current API adaptation still required",
+      "application_checked": false,
+      "compiled": false,
+      "natural_data": false
+    },
+    {
+      "source_commit": "d80bac2982ea8dcbae4a90cbb57b480f5463d4b5",
+      "source_parent": "a6e43349cd930ad1f3c6bad8efc4095559c1de39",
+      "candidate_key": "B08_R18",
+      "patch": "B08/B08_R18.tests.reference.patch",
+      "patch_sha256": "4224508d8bd58fb5e228a09fe9353c5308e0ba328c86f59398d917e1bfb60b26",
+      "target_files": [
+        "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R344SettlementProjectionTest.java"
+      ],
+      "status": "REFERENCE_TEST_DIFF_ONLY; branch follow-up fixture fixes and current API adaptation still required",
+      "application_checked": false,
+      "compiled": false,
+      "natural_data": false
+    },
+    {
+      "source_commit": "83c91d90dc30fec2b8c0864fe4ca321386cf63c8",
+      "source_parent": "0271d6f93f9add25a4bacd31a293dba64cbc338c",
+      "candidate_key": "B09_RAWCAL",
+      "patch": "B09/B09_RAWCAL.tests.reference.patch",
+      "patch_sha256": "903de60d387b6c855be51f4a1a8d13246c7881dd8f8c7ff0b307203d32e5ed03",
+      "target_files": [
+        "app/src/androidTest/java/com/ethk3/novaonepro/R342QualificationTestCases.java",
+        "app/src/androidTest/java/com/ethk3/novaonepro/r952/R343TrainingNativeTest.java"
+      ],
+      "status": "REFERENCE_TEST_DIFF_ONLY; branch follow-up fixture fixes and current API adaptation still required",
+      "application_checked": false,
+      "compiled": false,
+      "natural_data": false
+    }
+  ]
+}

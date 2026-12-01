@@ -1,0 +1,134 @@
+{
+  "apk": {
+    "bytes": 29940896,
+    "certificateSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+    "file": "STARCORE-R342-577311220-fca1560f9419-release.apk",
+    "package": "com.starcore.research.r13",
+    "sha256": "eae8de644abf813991ae46bd84a30ac963a98cdb8dc44207e344c295c7206fc9",
+    "signatureVerified": true,
+    "versionCode": 577311220,
+    "versionName": "R34.2-B01-2026-12-01-577311220"
+  },
+  "baseline033": {
+    "bytes": 28909143,
+    "certificateSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+    "package": "com.starcore.research.r13",
+    "sha256": "8f0cb6e6eadbce5787cffde310a6cbf204d43962e636fd9ebedf6e66556fb763",
+    "signatureVerified": true,
+    "versionCode": 577311033,
+    "versionName": "R32.5-REPAIR-2026.11.15-033"
+  },
+  "ciRun": "46573828511",
+  "coverCompatibility": "APKS_COMPATIBLE_COVER_INSTALL_NOT_MEASURED",
+  "currentInstalledBaseline": {
+    "bytes": 29935539,
+    "certificateSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+    "package": "com.starcore.research.r13",
+    "sha256": "47b6de4984ad9235faf8feda723804d0765eec539805e94b29f80bc5a2ad784a",
+    "signatureVerified": true,
+    "versionCode": 577311211,
+    "versionName": "R34.2-B12-2026-11-27-577311211"
+  },
+  "engineeringAcceptance": "CURRENT_BATCH_SIGNED_ENGINEERING_ONLY",
+  "engineeringEvidenceAttachment": {
+    "bytes": 41425116,
+    "file": "engineering-originals.zip",
+    "scope": "SOURCE_BOUND_BATCH_ENGINEERING_ORIGINALS",
+    "sha256": "0f62944fb4ddcd1db9b02b904213e2c949dc4ba3c1747d836412866bf17dd0a3"
+  },
+  "fieldEngineeringEvidence": {
+    "receiptSha256": "70e60c03a3d190042727106d3e87334762cf8df8eeb7cfcfb2cff4b5376b6ca7",
+    "repairBatch": "B00",
+    "reportJobs": [
+      "7869e4de2912b2da58347f0b7ff8fa4d4a7de419bf5070520ce595fe2575e030",
+      "9f05aae33dba9d3ae13b932d2919df5255e43f9ee8ce812fe4fa76341ccde53f",
+      "ed31be6c75dd78079d7b91e14ab6176213403c9f073504846596d1a9dca4076c",
+      "22ec82083f0b2984abab7a6cba7743f7ea727ddbfbaf6d47b593b71ec5c5444b"
+    ],
+    "scope": "SIGNED_ENGINEERING_ORIGINALS_ONLY"
+  },
+  "fieldRepair211": {
+    "acceptanceMatrixSha256": "83e88e7db6819c47aeb9a703897fbf1d04d92f8fc23d69554030948fe03ca513",
+    "apkSeries": "R34.2",
+    "applicationId": "com.starcore.research.r13",
+    "caseCatalogSha256": "0a65d5ac08c51637705100823e60c8a43f49e947241f8a6326908a946e14a718",
+    "originalCaseRunnerSha256": "a11bf577b55e6e3acca0313c38a7d1b0b9c5f76a363ea15fffc08c3c7ca3335b",
+    "planCommit": "c7fd5e8d08e3d8cc361a6b4d6c8fd978fb8fe93f",
+    "planSha256": "26988ad3e5539b6464f9cf771bb1d46622ecd4e6975ee1a28d51a625e5bc45f2",
+    "repairBatch": "B00",
+    "reportSha256": "e0e3ffdb5a58a33175d6ee305d788bfaea3bd6186495c1828a0e1edddb6112b0",
+    "runnerManifestSha256": "369b45b655c7eb4999aa54bc596e08d6f7286d8ea2ea5e6102d7920055ae1668",
+    "schema": "STARCORE_FIELD211_BUILD_IDENTITY_1",
+    "sourceApkEvidenceRef": {
+      "sha256": "47b6de4984ad9235faf8feda723804d0765eec539805e94b29f80bc5a2ad784a",
+      "versionCode": 577311211
+    },
+    "sourceBaseline": "5c7f1b36eaee6036df280e85835bb0fb4ce0b40d",
+    "sourceCommit": "fca1560f941925e306a2a621e71edab0c353e1ea",
+    "sourceTree": "7023323a476ec239b9d12195fe5bae7c73423521",
+    "trainingRuleSha256": "6ddf64b185e05afed33b48d3c99bb41620b740ff0ad881d799694422f5946ed7",
+    "transportStage": "B01",
+    "versionCode": 577311220,
+    "versionName": "R34.2-B01-2026-12-01-577311220"
+  },
+  "gitBundle": {
+    "emptyRepositoryVerified": true,
+    "file": "STARCORE-R342-577311220-fca1560f9419-source.bundle",
+    "format": "R335_STANDALONE_GIT_BUNDLE_1",
+    "historyScope": "HEAD_REACHABLE_ANCESTORS_ONLY",
+    "sha256": "7c947247cb4b3b2325c3a1985c51edfe05893fdef3089d6dc75762abc42a880a",
+    "sourceCommit": "fca1560f941925e306a2a621e71edab0c353e1ea",
+    "sourceTree": "7023323a476ec239b9d12195fe5bae7c73423521"
+  },
+  "gradleLogSha256": "bd3cb08ba438a0afc4dc8d19fc4dda217d8aa71ecacc74689cf0b039b5743e36",
+  "naturalQuality": "NOT_PROVEN_BY_PACKAGING",
+  "physical24h": "NOT_RUN_BY_PACKAGER",
+  "physical72h": "NOT_RUN_BY_PACKAGER",
+  "planManifestSha256": "eefe7128ed2a13065c95c31c2f424a42d3c5c3bc780fbc18ab0db1fcd6e0a43c",
+  "r342": {
+    "baselineVersionCode": 577311152,
+    "batch": "B01",
+    "legacyPlanSeals": {
+      "r33_5": {
+        "planRevision": "R33.5",
+        "planSha256": "eefe7128ed2a13065c95c31c2f424a42d3c5c3bc780fbc18ab0db1fcd6e0a43c"
+      },
+      "r34": {
+        "planCommit": "4e1606e9c20c5f01a82cf495b8d39b2630c766f0",
+        "planRevision": "R34-20261123",
+        "planSha256": "6b8156c404fdcf13f9699ca888b1c44626d91c7c439130ec8de6137718e9ff05",
+        "sourceBaseline": "273641e838e0b8dd842b42a67a674e184942a30a"
+      },
+      "r341": {
+        "planCommit": "2b0177b77fa5f6079da27c915201b95b8bdcef20",
+        "planDocumentRevision": 6,
+        "planRevision": "R34.1",
+        "planSha256": "30facecd7919242b976606ce74fd4fb961bc6969e4b5e7a7b4d2d9415cf64540",
+        "sourceBaseline": "5562f9b19aa09f9f7d9e69ca085db56c537967fc"
+      }
+    },
+    "planCommit": "e95b72c6a6a963d7f1a1db3596bb2f05b501240f",
+    "planDocumentRevision": 1,
+    "planRevision": "R34.2",
+    "planSha256": "096df19913f10f84cf89b0bdca22e30337860efef31ff59662fb2a9b2c30eb45",
+    "schema": "STARCORE_R342_BUILD_IDENTITY_1",
+    "schemaRevision": 36,
+    "sourceBaseline": "eb8f82a8bda8db22f1f122095217132f07053bcb",
+    "sourceCommit": "fca1560f941925e306a2a621e71edab0c353e1ea",
+    "sourceTree": "7023323a476ec239b9d12195fe5bae7c73423521",
+    "versionCode": 577311220,
+    "versionName": "R34.2-B01-2026-12-01-577311220"
+  },
+  "realSwitchChangedByPackager": false,
+  "samePackageSameSignerHigherVersion": true,
+  "schema": "STARCORE_R33_4_CANDIDATE_DELIVERY_1",
+  "sourceArchive": {
+    "file": "STARCORE-R342-577311220-fca1560f9419-source.zip",
+    "format": "R334_EXACT_GIT_BLOB_SOURCE_ZIP_1",
+    "gitTree": "7023323a476ec239b9d12195fe5bae7c73423521",
+    "members": 27652,
+    "sha256": "53f87f1cf6782d1c13c57f1f570978d885254c2596a3e90dc7c0cf46dd2ab8c9"
+  },
+  "sourceCommit": "fca1560f941925e306a2a621e71edab0c353e1ea",
+  "sourceTree": "7023323a476ec239b9d12195fe5bae7c73423521"
+}

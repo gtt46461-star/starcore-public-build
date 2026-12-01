@@ -1,0 +1,85 @@
+{
+  "batch": "B00",
+  "scope": "SIGNED_ENGINEERING_ORIGINALS_ONLY",
+  "sourceCommit": "fca1560f941925e306a2a621e71edab0c353e1ea",
+  "sourceTree": "7023323a476ec239b9d12195fe5bae7c73423521",
+  "apkSha256": "eae8de644abf813991ae46bd84a30ac963a98cdb8dc44207e344c295c7206fc9",
+  "versionCode": 577311220,
+  "signerSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+  "applicationId": "com.starcore.research.r13",
+  "issueIds": [
+    "R344-001",
+    "R344-002"
+  ],
+  "ciRun": "46573828511",
+  "publishingRun": "46577527979",
+  "checkedFiles": [
+    {
+      "path": "audit/baseline220/field211-original-installation.json",
+      "sha256": "27825dad7f59c8ec493e09bf037ca3b46863705252e3d8869b696023e021b2aa",
+      "bytes": 31029
+    },
+    {
+      "path": "audit/baseline220/cover-install.json",
+      "sha256": "332b696e6a0159e7320e55485ffe83217e789a3bd0d27219cd46d590533292b2",
+      "bytes": 481
+    },
+    {
+      "path": "audit/baseline220/signed-report-readbacks.json",
+      "sha256": "56aa996b2f1115695a5a28bbf45e8cd1b7d46be6b4bbe07891065097e06a5d27",
+      "bytes": 11456
+    },
+    {
+      "path": "audit/baseline220/field211-upgrade-rows.json",
+      "sha256": "284ca8ea5c0aac3daa24830dccc66cfbe73094e5de45bf0935a8daf4a73f469d",
+      "bytes": 1871
+    },
+    {
+      "path": "audit/baseline220/field211-cancel.json",
+      "sha256": "ce8f453fd545e67b89f28baef07366c384ab2a3fd6975d3553442399c18b423c",
+      "bytes": 373
+    },
+    {
+      "path": "audit/baseline220/field211-share.json",
+      "sha256": "ff9894d44ff3eb5fd0fe5920c275effb0f99d9d10ed69a6e19b7d323f66681c8",
+      "bytes": 2502
+    },
+    {
+      "path": "audit/baseline220/baseline-check.json",
+      "sha256": "164e0c46e55b0bc48448ed69826f02f95a28b9c10dd681b78fbc0d55b70f8ee8",
+      "bytes": 3866
+    },
+    {
+      "path": "audit/baseline220/field211-cases.json",
+      "sha256": "70e60c03a3d190042727106d3e87334762cf8df8eeb7cfcfb2cff4b5376b6ca7",
+      "bytes": 1474
+    },
+    {
+      "path": "audit/baseline220/field211-case-catalog.json",
+      "sha256": "bf0fd70019851c8c17bf8f67a32beb8cf90653f3b230b964b8f5e1725ff3dbab",
+      "bytes": 62008
+    },
+    {
+      "path": "audit/baseline220/DELIVERY.json",
+      "sha256": "8a6c4eef600a2b54d16234551b0feb88200a1c070990f07e14732d71ce3c8b60",
+      "bytes": 6206
+    },
+    {
+      "path": "audit/baseline220/CI_BUILD_RECEIPT.json",
+      "sha256": "d473279254828ae0374f14b1055c32cc1ca98b92609c017b9ce58dfd38fbba86",
+      "bytes": 2589
+    },
+    {
+      "path": "audit/baseline220/build-identity-r334.json",
+      "sha256": "94d56598f9701347eb6ea3a32cfa68376a2fafbe84f82497a05771dc3382ad6b",
+      "bytes": 4092
+    }
+  ],
+  "originalArchiveSha256": "0f62944fb4ddcd1db9b02b904213e2c949dc4ba3c1747d836412866bf17dd0a3",
+  "originalArchiveBytes": 41425116,
+  "preservation": "CURRENT_BASELINE_IDENTITY_AND_ORIGINAL_EXPORTS_REVIEWED; HISTORICAL_1832_REQUIREMENTS_AND_299_CARDS_NOT_AUTOMATICALLY_PASSED",
+  "newExecutionPolicy": "REV3_NOT_RETROACTIVELY_APPLIED_TO_OLD_DELIVERY",
+  "naturalQuality": "NOT_PROVEN",
+  "userReportReview": "REPORT_220_RECEIVED_OPEN_FINDINGS",
+  "schemaVersion": 36
+}

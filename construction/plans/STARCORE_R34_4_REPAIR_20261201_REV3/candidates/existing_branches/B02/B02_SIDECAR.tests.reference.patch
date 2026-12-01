@@ -1,0 +1,34 @@
+diff --git a/app/src/androidTest/java/com/ethk3/novaonepro/ReportSnapshotRecoveryR344Test.java b/app/src/androidTest/java/com/ethk3/novaonepro/ReportSnapshotRecoveryR344Test.java
+--- a/app/src/androidTest/java/com/ethk3/novaonepro/ReportSnapshotRecoveryR344Test.java
++++ b/app/src/androidTest/java/com/ethk3/novaonepro/ReportSnapshotRecoveryR344Test.java
+@@ -19,6 +19,11 @@ public final class ReportSnapshotRecoveryR344Test {
+         assertTrue(directory.mkdir());
+         File image = new File(directory, "snapshot.db");
+         try (SQLiteDatabase db = SQLiteDatabase.openOrCreateDatabase(image,null)) {
++            db.disableWriteAheadLogging();
++            try (android.database.Cursor mode=db.rawQuery("PRAGMA journal_mode=DELETE",null)) {
++                assertTrue(mode.moveToFirst());
++                assertEquals("delete",mode.getString(0));
++            }
+             db.execSQL("CREATE TABLE original(value INTEGER NOT NULL)");
+             db.execSQL("INSERT INTO original VALUES(211)");
+         }
+@@ -43,13 +48,15 @@ public final class ReportSnapshotRecoveryR344Test {
+                 job.snapshotQuickCheckSha=job.snapshotSha;
+             }
+         }
+-        assertTrue(ReportExportServiceCP4.reusableQuickCheckR344(
+-                ReportJobJournalCP12.Job.parse(job.json().toString()), image));
++        ReportJobJournalCP12.Job reopenedJob=ReportJobJournalCP12.Job.parse(job.json().toString());
++        assertEquals(job.snapshotSha,reopenedJob.snapshotQuickCheckSha);
++        assertTrue("The job must reuse the readback of its standalone native-style image",
++                ReportExportServiceCP4.reusableQuickCheckR344(reopenedJob,image));
+         org.json.JSONObject stale = job.json().put("snapshotQuickCheckSha", "3".repeat(64));
+         assertFalse(ReportExportServiceCP4.reusableQuickCheckR344(
+                 ReportJobJournalCP12.Job.parse(stale.toString()), image));
+         File sidecar=new File(image.getPath()+"-wal");
+-        assertTrue(sidecar.createNewFile());
++        try (java.io.FileOutputStream value=new java.io.FileOutputStream(sidecar)) { value.write(1); }
+         assertFalse(ReportExportServiceCP4.reusableQuickCheckR344(job,image));
+         assertTrue(sidecar.delete());
+ 

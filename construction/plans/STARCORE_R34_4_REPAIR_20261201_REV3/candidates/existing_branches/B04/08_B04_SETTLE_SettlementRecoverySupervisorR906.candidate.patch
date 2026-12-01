@@ -1,0 +1,43 @@
+diff --git a/app/src/main/java/com/ethk3/novaonepro/SettlementRecoverySupervisorR906.java b/app/src/main/java/com/ethk3/novaonepro/SettlementRecoverySupervisorR906.java
+index 70316aaeea78a2e91fe5a0ea0539f7d71f1b16ac..16902b710ed865fb6f762cf501c59c4e6ed18e31 100644
+--- a/app/src/main/java/com/ethk3/novaonepro/SettlementRecoverySupervisorR906.java
++++ b/app/src/main/java/com/ethk3/novaonepro/SettlementRecoverySupervisorR906.java
+@@ -33,15 +33,16 @@ public synchronized int pulse(DbStore store, long requestedBudgetMs, String reas
+         int settled = 0;
+         int evidenceRepaired = 0;
+         int excludedLegacy = 0;
++        int retryInputsReviewed = 0;
+         String stage = "START";
+         String error = "";
+ 
+         try {
+             // Rotate the first bounded operation. A slow eligibility scan must not consume
+             // every deadline before a runnable settlement or a genuine exclusion is reached.
+-            for (int count=0; count<7 && (count==0 || before(deadline)); count++) {
++            for (int count=0; count<8 && (count==0 || before(deadline)); count++) {
+                 int phase=nextPhase;
+-                nextPhase=(phase+1)%7;
++                nextPhase=(phase+1)%8;
+                 switch(phase) {
+                     case 0:
+                     case 3:
+@@ -66,6 +67,11 @@ public synchronized int pulse(DbStore store, long requestedBudgetMs, String reas
+                         excludedLegacy+=SettlementTaskStoreR36.terminalizeAuditedNoPredrawBacklog(store,
+                                 RealtimePressureGateR811.hasActiveCriticalWork()?4:16);
+                         break;
++                    case 7:
++                        stage="REVIEW_LIVE_RETRY_INPUTS";
++                        if (!RealtimePressureGateR811.hasActiveCriticalWork())
++                            retryInputsReviewed+=SettlementTaskStoreR36.classifyUnresolvedLiveRetries(store,8);
++                        break;
+                     default:
+                         stage="REPAIR_LEGACY_SELECTED_EVIDENCE";
+                         evidenceRepaired+=SelectedEvidenceContinuityR912.repairBatch(store,8);
+@@ -96,6 +102,7 @@ public synchronized int pulse(DbStore store, long requestedBudgetMs, String reas
+                             + "|reopenedRetryable=" + reopenedRetryable
+                             + "|settled=" + settled
+                             + "|evidenceRepaired=" + evidenceRepaired
++                            + "|retryInputsReviewed=" + retryInputsReviewed
+                             + "|excludedLegacy=" + excludedLegacy);
+             state.put("r914_settlement_eligibility_truth", truth.canonical());
+             state.put(

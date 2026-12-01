@@ -1,0 +1,101 @@
+diff --git a/app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java b/app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java
+index af8eb797bb7a4defe914789e747738f718a58421..b3d9662438eb498a17aa84a6c4cb9665fab9c133 100644
+--- a/app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java
++++ b/app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java
+@@ -175,7 +175,7 @@ static void capture(Context context,SQLiteDatabase copy,File job,JSONObject requ
+             }
+             source.put("keepOriginalsR31",captureKeepOriginalsR31(copy,app.getFilesDir(),job,out,control,compact));
+             source.put("faultOriginalsR335",captureFaultOriginalsR335(copy,app.getFilesDir(),job,out,control,compact));
+-            source.put("startupFailureOriginalsR342", captureStartupFailureOriginalsR342(app, out, control, compact));
++            source.put("startupFailureOriginalsR342", captureStartupFailureOriginalsR342(app, out, control));
+             String last="";
+             try(FileOutputStream seedFd=new FileOutputStream(seedEvidence);Writer seeds=new BufferedWriter(new OutputStreamWriter(ReportIoR31.protect(seedEvidence,seedFd,control),StandardCharsets.UTF_8),8192)) {
+             while(hasTable(copy,ResearchPlatformStoreR929.TABLE_BUNDLE)) {
+@@ -294,6 +294,15 @@ else if(kind.equals("R342_STARTUP_FAILURE")){
+                         if(!expected.getCanonicalPath().equals(input)||expected.length()!=bytes)throw new IOException("REPORT_STARTUP_ORIGINAL_IDENTITY");
+                         try(InputStream in=new FileInputStream(expected)){copy(in,fixed,bytes,hash,control);}
+                     }
++                    else if(kind.equals("R344_STARTUP_CLOSED_FRAMES")){
++                        File original=new File(input);
++                        File archives=new File(app.getNoBackupFilesDir(),"r341-startup/closed-frames").getCanonicalFile();
++                        File expected=ReportArchiveVerifierCP12.inside(archives,original.getName());
++                        if(!expected.getPath().equals(input)||expected.length()!=bytes
++                                ||!expected.getName().matches("(service|research)-"+hash+"\\.frames"))
++                            throw new IOException("REPORT_STARTUP_CLOSED_SEGMENT_IDENTITY");
++                        try(InputStream in=new FileInputStream(expected)){copy(in,fixed,bytes,hash,control);}
++                    }
+                     else if(kind.equals("FILE")){File file=new File(input);if(!file.getCanonicalFile().equals(file.getAbsoluteFile())||!file.getCanonicalPath().startsWith(app.getFilesDir().getCanonicalPath()+File.separator))throw new IOException("REPORT_ATTACHMENT_SOURCE_PATH");
+                         try(SharedLease lease=shared(new File(lock));InputStream in=new FileInputStream(file)){copy(in,fixed,bytes,hash,control);}}
+                     else throw new IOException("REPORT_ATTACHMENT_KIND");
+@@ -338,24 +347,43 @@ private static void captureRuntimeCohort(Context app, SQLiteDatabase snapshot, F
+     }
+ 
+     private static JSONObject captureStartupFailureOriginalsR342(Context app, Writer plans,
+-            ReportNativeCP4.Control control, boolean compact) throws Exception {
++            ReportNativeCP4.Control control) throws Exception {
+         Set<String> hashes = new LinkedHashSet<>();
++        long archived = 0, archiveUnavailable = 0;
++        File root = new File(app.getNoBackupFilesDir(), "r341-startup");
+         for (String owner : new String[]{"service", "research"}) {
++            Set<String> expected = new LinkedHashSet<>(), observed = new LinkedHashSet<>();
+             Object frames = StartupStageJournalR341.snapshot(app, owner).get("frames");
+-            if (!(frames instanceof List)) continue;
+-            List<?> rows = (List<?>) frames;
+-            for (int i = rows.size() - 1; i >= 0; i--) {
+-                Object hash = ((Map<?, ?>) rows.get(i)).get("failureOriginalSha256");
+-                if (hash instanceof String) hashes.add((String) hash);
++            if (frames instanceof List) for (Object row : (List<?>) frames) addStartupOriginal(hashes, expected, (Map<?, ?>) row);
++            File[] segments;
++            try {
++                segments = StartupStageJournalR341.archivedFrames(root, owner);
++            } catch (IOException unavailable) {
++                archiveUnavailable++;
++                continue;
++            }
++            for (File segment : segments) {
++                checkpoint(control);
++                String hash = StartupStageJournalR341.archiveHash(segment);
++                observed.add(hash);
++                List<Map<String, Object>> closed;
++                try {
++                    closed = StartupStageJournalR341.readArchive(segment);
++                } catch (IOException invalid) {
++                    archiveUnavailable++;
++                    continue;
++                }
++                for (Map<?, ?> row : closed) addStartupOriginal(hashes, expected, row);
++                descriptor(plans, "startup-closed-" + segment.getName(), hash, segment.length(),
++                        "R344_STARTUP_CLOSED_FRAMES", segment.getCanonicalPath(), "");
++                archived++;
+             }
++            expected.removeAll(observed);
++            archiveUnavailable += expected.size();
+         }
+-        long attached = 0, missing = 0, pending = 0;
++        long attached = 0, missing = 0;
+         for (String hash : hashes) {
+             checkpoint(control);
+-            if (compact && attached >= 6) {
+-                pending++;
+-                continue;
+-            }
+             File original;
+             try {
+                 original = StartupStageJournalR341.verifiedFailureOriginal(app, hash);
+@@ -369,7 +397,15 @@ private static JSONObject captureStartupFailureOriginalsR342(Context app, Writer
+         }
+         return new JSONObject().put("scope", "FILESYSTEM_STARTUP_JOURNAL_OUTSIDE_SQL_WATERMARK")
+                 .put("referenced", hashes.size()).put("verifiedAndAttached", attached)
+-                .put("pending", pending).put("unavailable", missing);
++                .put("pending", 0).put("unavailable", missing).put("verifiedClosedSegments", archived)
++                .put("closedSegmentsUnavailable", archiveUnavailable);
++    }
++
++    private static void addStartupOriginal(Set<String> hashes, Set<String> expected, Map<?, ?> row) {
++        Object hash = row.get("failureOriginalSha256");
++        if (hash instanceof String) hashes.add((String) hash);
++        Object segment = row.get("closedSegmentSha256");
++        if (segment instanceof String) expected.add((String) segment);
+     }
+ 
+     /** Exact-snapshot locators, receipts and byte-identical originals; compact mode records unavailable bytes explicitly. */

@@ -1,0 +1,20 @@
+{
+  "scope": "EXACT_REPORT_ARCHIVE_RESTORE_AND_REVERIFY",
+  "inputSha256": "adbeffd5ebae9305cfbd2057589d882448bbf04a94e11e984eecf71bd3ca30bf",
+  "bytes": 19650830,
+  "verifiedMembers": 56,
+  "result": "PASS",
+  "checkExecution": {
+    "EXECUTED": 95,
+    "READ_ERROR": 1
+  },
+  "metricStatuses": {
+    "INSUFFICIENT": 35,
+    "RECORDED_UNVALIDATED": 5,
+    "BLOCKED": 1,
+    "UNKNOWN_SOURCE_MISSING": 1,
+    "NOT_DEPLOYED": 1,
+    "UNKNOWN_STALE_SYNTHETIC_SOURCE": 1
+  },
+  "noMissingDatabaseOrModelBytesReconstructed": true
+}

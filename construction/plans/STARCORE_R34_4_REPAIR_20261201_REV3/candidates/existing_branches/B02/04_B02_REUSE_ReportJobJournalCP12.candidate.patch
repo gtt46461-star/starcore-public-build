@@ -1,0 +1,30 @@
+diff --git a/app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java b/app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java
+index f0a08743c159981906b0626bdb0038fa047bcaba..43b4b5ae0b0dd8a974f0f80fbee680d5581353c3 100644
+--- a/app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java
++++ b/app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java
+@@ -94,6 +94,7 @@ public static final class Job {
+         public final String jobId,requestId,releaseHash,mode;
+         public String reportSourcePreparation="";
+         public String stage="CLAIMED",resumeStage="BACKUP",lastReason="",snapshotSha="",publishedDir="",manifestSha="";
++        public String snapshotQuickCheckSha="";
+         public String failureDetailR32="",failurePhaseR32="",recoveryPublicationR32="",recoveryFailureR32="";
+         public long revision,attempt,createdWallMs,updatedWallMs,snapshotWallMs,snapshotBytes,temporaryReservationBytes,publishedQuotaBytes;
+         public int compressionAttempt,preemptions,failureAttempts;
+@@ -111,6 +112,8 @@ JSONObject json()throws Exception {
+             o.put("reportSourcePreparation",reportSourcePreparation);
+             o.put("stage",stage);o.put("resumeStage",resumeStage);o.put("lastReason",lastReason);o.put("snapshotSha",snapshotSha);o.put("publishedDir",publishedDir);o.put("manifestSha",manifestSha);
+             o.put("revision",revision);o.put("attempt",attempt);o.put("createdWallMs",createdWallMs);o.put("updatedWallMs",updatedWallMs);o.put("snapshotWallMs",snapshotWallMs);o.put("snapshotBytes",snapshotBytes);
++            if(snapshotSha.equals(snapshotQuickCheckSha)&&!snapshotQuickCheckSha.isEmpty())
++                o.put("snapshotQuickCheckSha",snapshotQuickCheckSha);
+             o.put("waitReasonR335",resourceWaitR335.reason).put("dependencyFingerprintR335",resourceWaitR335.fingerprint)
+                 .put("retryBootR335",resourceWaitR335.boot).put("resourceWaitSinceWallMsR335",resourceWaitR335.sinceWallMs)
+                 .put("nextRetryElapsedMsR335",resourceWaitR335.nextElapsedMs).put("waitAttemptR335",resourceWaitR335.attempt);
+@@ -124,6 +127,8 @@ public static Job parse(String json)throws Exception {
+             j.stage=o.getString("stage");j.resumeStage=o.getString("resumeStage");Stage.valueOf(j.stage);Stage.valueOf(j.resumeStage);
+             j.reportSourcePreparation=o.optString("reportSourcePreparation","");
+             j.lastReason=o.getString("lastReason");j.snapshotSha=o.getString("snapshotSha");j.publishedDir=o.getString("publishedDir");j.manifestSha=o.getString("manifestSha");
++            String verifiedSnapshot=o.optString("snapshotQuickCheckSha","");
++            if(verifiedSnapshot.equals(j.snapshotSha))j.snapshotQuickCheckSha=verifiedSnapshot;
+             if(j.lastReason.length()>512||(!j.snapshotSha.isEmpty()&&!j.snapshotSha.matches("[0-9a-f]{64}"))||(!j.manifestSha.isEmpty()&&!j.manifestSha.matches("[0-9a-f]{64}"))
+                ||(!j.publishedDir.isEmpty()&&!j.publishedDir.matches("archive-[0-9]{1,9}")))throw new IOException("REPORT_JOB_FIELD");
+             j.revision=o.getLong("revision");j.attempt=o.getLong("attempt");j.updatedWallMs=o.getLong("updatedWallMs");j.snapshotWallMs=o.getLong("snapshotWallMs");j.snapshotBytes=o.getLong("snapshotBytes");

@@ -1,0 +1,1101 @@
+{
+  "schema": "R344_CASE_CATALOG_1",
+  "cases": [
+    {
+      "caseId": "R344-001",
+      "issueId": "R344-001",
+      "batch": "B00",
+      "requirements": [
+        "错误main基线和旧173after应被拒绝；211精确锚点通过。",
+        "源/计划/APK/版本/签名能互证；新增语义角色已登记，构建不等最后一批才核。"
+      ],
+      "sourceFiles": [
+        "release/release_manifest.json",
+        "release/field173_plan_binding.json",
+        "tools/r343/build_identity.py",
+        "tools/r343/prepare_field_batch.py"
+      ],
+      "host": "tools/r344/verify_211.py",
+      "signedAndroid": "tools/r342/ci_candidate_tests.py",
+      "runnerStatus": "REGISTERED",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-002",
+      "issueId": "R344-002",
+      "batch": "B00",
+      "requirements": [
+        "继承44问题、1832需求及299卡集合无丢失无无依据PASS。",
+        "关键旧输入前后可重复，原件与图表有效读数保留，报告导出保持兼容。",
+        "施工前base commit/file hash验证；错误base拒绝应用。",
+        "035明确0不回null；036各元数据索引全覆盖；037R06/formal current frame计数回归。",
+        "升级导出可取消/成功/重做；原报告格式、成员及hash验证保留。"
+      ],
+      "sourceFiles": [
+        "tools/r343/rebind_semantic_inputs.py",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchRepositoryR30R1.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportInlineBudgetR343.java"
+      ],
+      "host": "tools/r344/verify_211.py",
+      "signedAndroid": null,
+      "runnerStatus": "REGISTERED",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-003",
+      "issueId": "R344-003",
+      "batch": "B01",
+      "requirements": [
+        "候选SQL在50000事件、100组scope夹具返回值逐一等价；此项已运行。",
+        "在原5GB快照上复测 RSEC009；当前安装范围完整保留，超时从原始原因引用可追溯；目标设备性能另验。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/RuntimeHealthLedgerR36.java",
+        "app/src/main/java/com/ethk3/novaonepro/RuntimeObservationScopeR341.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-004",
+      "issueId": "R344-004",
+      "batch": "B01",
+      "requirements": [
+        "同一失败依赖在同次报告只执行一次；每个原检查仍逐项有ID、状态及真实依赖错误，不能把全部40项都强绑同一依赖。",
+        "一项取消后必须等当前runner实际返回、所有Cursor关闭再开始下一项；若未来引入Future，cancel不等于已退出，未确认退出必须终止该reader并重开只读连接。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/ReportReadContextCP4.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportCheckRegistryCP12.java",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchDashboardR924.java",
+        "app/src/main/java/com/ethk3/novaonepro/ModelEffectivenessAnalyzerR35.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-005",
+      "issueId": "R344-005",
+      "batch": "B01",
+      "requirements": [
+        "连续3次导出、导出中取消后走合法新作业重试、杀diagnostics进程后恢复、低空间/慢盘/共享读取同时发生均可拿到有效ZIP或明确可恢复失败。",
+        "完整报告96项全部保留，SOURCE_EMPTY/UNAVAILABLE/FAIL/PASS分别统计；一项耗时不能压缩无依赖项预算。",
+        "固定211快照fixture分别触发009、010、018，比较查询计划/读取量/耗时。",
+        "同依赖故障仅执行一次但各依赖检查正确UNKNOWN；下一次新报告重试。",
+        "取消、源错表、单检查timeout后其余合理预算内运行；导出仍可取消/重做。",
+        "取消生成中未发布作业时CANCELLED持久、worker/Cursor真实退出且无新半成品READY；合法新请求重试完成后才产生新READY。低盘不绕过准入，恢复后续跑；已READY结果按原引用保护不倒退。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/ReportCatalogCP4.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportReadContextCP4.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportPhaseBudgetR31.java",
+        "app/src/main/java/com/ethk3/novaonepro/RuntimeHealthLedgerR36.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportCheckRegistryCP12.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-006",
+      "issueId": "R344-006",
+      "batch": "B01",
+      "requirements": [
+        "433字符有效scope在赋值/序列化/导出后全部字段一致；原报告300字符反例确定不可JSON解析。",
+        "candidate patch apply --check已过；尚未Android编译或真机验收，不标软件已修好。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/ServiceHeartbeatStore.java",
+        "app/src/main/java/com/ethk3/novaonepro/RuntimeObservationScopeR341.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-007",
+      "issueId": "R344-007",
+      "batch": "B01",
+      "requirements": [
+        "诊断模式不会因未请求的原件缺失阻塞导出；明确请求FULL_RAW时任何缺件导致真实INCOMPLETE而不是强标完整。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/ReportSemanticVerifierR31.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-008",
+      "issueId": "R344-008",
+      "batch": "B01",
+      "requirements": [
+        "空锚、错误snapshot/source/database/boot、进程epoch不匹配、过期样本、逆序pin及中途换owner均保持明确UNKNOWN；原historicalOriginal和SHA照常导出。",
+        "同一boot同一clock、独立pin区间完全在样本TTL内且身份匹配，才得到AS_OF_SNAPSHOT；延后导出和主进程重启不能升级成LIVE_FRESH。",
+        "大库复制超过12秒仍只用实际pin窄区间验证；取消/进程死亡不发布半个锚；重复导出保留旧SHA与原receipt。",
+        "RT12与RT19分别回归：有效完整scope不自动使本项已验收。尚未实现native/Android补丁或真机验证。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/MainWriterFaultProjectionR342.java",
+        "app/src/main/java/com/ethk3/novaonepro/WriterFaultSnapshotViewR343.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportNativeCP4.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java",
+        "app/src/main/cpp/report_native_cp4.c"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-009",
+      "issueId": "R344-009",
+      "batch": "B02",
+      "requirements": [
+        "构造5份不同hash失败任务：恢复与清理只处理有精确替代证明者；其余保留且界面列明原因。",
+        "连续3次正常导出后临时快照占用回落，分享链接仍可读取、逐成员CRC/SHA校验通过；取消/进程死亡任一边界不丢唯一原件。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportCleanupR31.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportBudgetSU2.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-010",
+      "issueId": "R344-010",
+      "batch": "B02",
+      "requirements": [
+        "5000期后继续运行，所有表/文件按其声明预算进入稳定区间；新建事件量与回收量均有实测。",
+        "保留回放、当前待结算、活跃训练和报告导出；故障注入回滚不丢历史。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java",
+        "app/src/main/java/com/ethk3/novaonepro/RetentionTableRegistryCP12.java",
+        "app/src/main/java/com/ethk3/novaonepro/RetentionRevisionSchemaCP12.java",
+        "app/src/main/java/com/ethk3/novaonepro/RetentionArchiveProtocolCP12.java",
+        "app/src/main/java/com/ethk3/novaonepro/StorageMaintenanceServiceR82.java",
+        "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceWriterR36.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-011",
+      "issueId": "R344-011",
+      "batch": "B02",
+      "requirements": [
+        "混合2000条可变/不可变故障+已有inflight+重启夹具中drain能真实前进、pending降到24以下，研究能产出新artifact。",
+        "不重放已提交业务、不丢故障原件；存储满时保留明确INCOMPLETE，P0调度不被诊断写锁长期阻塞。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldFaultsR31.java",
+        "app/src/main/java/com/ethk3/novaonepro/RuntimeFaultOriginalStoreR335.java",
+        "app/src/main/java/com/ethk3/novaonepro/RuntimeFaultArchiveB01.java",
+        "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchPoolR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-012",
+      "issueId": "R344-012",
+      "batch": "B02",
+      "requirements": [
+        "压力/低磁盘注入可复现观测失效且UI/报告标INCOMPLETE；恢复后新观测不持续丢失。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldFaultsR31.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldLedgerR30.java",
+        "app/src/main/java/com/ethk3/novaonepro/RuntimeFaultOriginalStoreR335.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-013",
+      "issueId": "R344-013",
+      "batch": "B02",
+      "requirements": [
+        "循环故障/反复升级后journal仍可追加；所有已封存段有完整替代原件；已成功业务不会因观测故障被重复执行。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/StartupStageJournalR341.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-014",
+      "issueId": "R344-014",
+      "batch": "B03",
+      "requirements": [
+        "旧5GB库冷启、覆盖安装、中断每个迁移单元再启均只提交一次；记录主链ready与research ready各自P95。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RetentionMigrationR34.java",
+        "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java",
+        "app/src/main/java/com/ethk3/novaonepro/WriteBudgetR341.java",
+        "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-015",
+      "issueId": "R344-015",
+      "batch": "B03",
+      "requirements": [
+        "UNKNOWN/COMMITTED不得自动重试；同batch/identity/cursor保持；完整JDBC/设备仍待验",
+        "运行当前/旧category×全部CommitOutcome、错phase、错cause和非白名单反例；已运行30例抽取方法测试仅计SOURCE_EXTRACTED_CLASSIFIER，不代签完整JUnit。",
+        "native SQLite夹具先拒绝ADMISSION，再提交同一prepared；比对同payloadHash/commitKey/inputSnapshot，业务cursor只增一次。UNKNOWN提交经receipt回读后不重复推进。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-016",
+      "issueId": "R344-016",
+      "batch": "B03",
+      "requirements": [
+        "保留active settlement/freeze优先、单writer、deadline、fence；不按op字符串随意放行",
+        "broad pressure持续30秒、无active settlement/freeze时，真实ready小事务获得原单writer服务并提交artifact；中途加入freeze waiter，freeze先服务且研究让出。真实关键事务持续饱和时诚实SATURATED，不承诺越过物理容量。",
+        "旧fence、取消、错误input/payload和源修正均不得借公平槽提交；每个阶段重投只记同一真实产物一次。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
+        "app/src/main/java/com/ethk3/novaonepro/WriteBudgetR341.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-017",
+      "issueId": "R344-017",
+      "batch": "B03",
+      "requirements": [
+        "保留原计数口径；不得回填历史artifact；历史异fence故障不当本次唯一原因",
+        "构造100次等待/心跳不提交产物，artifactWork仍0；随后一次真实artifact事务令其恰增1，重复读取/重复receipt不增长。",
+        "同task换owner/fence后历史fault不归因到当前owner；报表保留源版本与窗口分母。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchPoolR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-018",
+      "issueId": "R344-018",
+      "batch": "B04",
+      "requirements": [
+        "至少连续1440期对每个目标槽给分母与missing原因；正常网络调度指标和端到端落库指标分别满足目标；断网恢复不造赛前历史预测。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "app/src/main/java/com/ethk3/novaonepro/FetchLedgerR925.java",
+        "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/IssueTimelineR30.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-019",
+      "issueId": "R344-019",
+      "batch": "B04",
+      "requirements": [
+        "未来120+真实期按服务enabled区间、可预测时窗和实际请求分别列完整分母；每次合法predraw以原冻结hash按同issue结算，缺失有真实原因；不得补造已开奖期的frozen。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/AnalysisSingleFlightR36.java",
+        "app/src/main/java/com/ethk3/novaonepro/RuntimeResourceAuditR927.java",
+        "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceWriterR36.java",
+        "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java",
+        "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-020",
+      "issueId": "R344-020",
+      "batch": "B04",
+      "requirements": [
+        "目标vivo Android14熄屏/切后台/断网恢复/进程杀死及升级安装逐场景测试；连续24h和72h分别出真实机会分母、冻结/结算/训练进度，不以心跳达标代替。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "app/src/main/java/com/ethk3/novaonepro/BackgroundRuntimeCapabilityR811.java",
+        "app/src/main/java/com/ethk3/novaonepro/ServiceHeartbeatStore.java",
+        "app/src/main/java/com/ethk3/novaonepro/RuntimeObservationScopeR341.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-021",
+      "issueId": "R344-021",
+      "batch": "B04",
+      "requirements": [
+        "大库导出+后台研究同时运行、杀diagnostics后恢复、连续运行真机RSS/PSS/native/heap各自曲线；没有回执不称零崩溃。",
+        "RSEC-026 的帧计时与同版本 crash/exit 原件分别复核；无当前长窗口测量仍 UNKNOWN/待验，历史累计异常不冒充当前版本稳定性结论。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java",
+        "app/src/main/java/com/ethk3/novaonepro/RuntimeResourceAuditR927.java",
+        "app/src/main/java/com/ethk3/novaonepro/ServiceHeartbeatStore.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-022",
+      "issueId": "R344-022",
+      "batch": "B04",
+      "requirements": [
+        "同scope当前窗口可重算并与原件一致；既定短写目标在目标设备测试；每条“已commit但诊断失败”不得执行第二次业务。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricEvaluatorR29.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldLedgerR30.java",
+        "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-023",
+      "issueId": "R344-023",
+      "batch": "B04",
+      "requirements": [
+        "原报告元数据联查脚本已运行，结算四状态和=10928、延后四状态和=3099；非终态分别163/2899，单项原路径可追溯。",
+        "施工后每个旧任务有独立分类和原件依据：完成、真实无赛前排除、原件缺失待恢复或合法重试；163不得无证清零，历史结果和质量分母不得变造。",
+        "重启/租约过期/事务返回不确定测试保证原游标不回退、同一target不双结算、100/1200与hash不被放宽；新增冻结与当前结算不因补课受阻。",
+        "观测连续窗口内非终态净减少和最老欠账年龄；不存在资源可用却同游标无限重试的静默状态。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java",
+        "app/src/main/java/com/ethk3/novaonepro/SettlementCoordinatorR815.java",
+        "app/src/main/java/com/ethk3/novaonepro/SettlementRecoverySupervisorR906.java",
+        "app/src/main/java/com/ethk3/novaonepro/SettlementEngine.java",
+        "app/src/main/java/com/ethk3/novaonepro/OosAfterDrawWriterR36.java",
+        "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceWriterR36.java",
+        "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceSnapshotR36.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-024",
+      "issueId": "R344-024",
+      "batch": "B04",
+      "requirements": [
+        "需逐特征/概率回归一致，源纠正必invalidate；当前未证实其造成某次延迟",
+        "4999→5000、5000→5000头部淘汰、同head旧行纠正、晚补录和ABI变化分别比对全量旧算法的每项特征与概率；源变化必须失效，峰值内存受预算约束。",
+        "优化前后分别提供相同输入/设备的rebuild次数和延迟分布，不以单次快测声称解决全部1秒长尾。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/FeatureCacheR27.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-025",
+      "issueId": "R344-025",
+      "batch": "B05",
+      "requirements": [
+        "缺失/损坏/预算未验三类均可追踪；未闭合模型不参与实时主链；同seed同数据中断恢复与连续训练状态一致。",
+        "令所有旧checkpoint字节缺失但提供足够可信新历史和已验证catalog：旧模型全部继续不可用/受保护，同时既有基础工厂能创建独立n=0候选并完成开发TRAIN；无旧权重、性能、样本、资格或certificate继承。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/CheckpointReportAuditR32.java",
+        "app/src/main/java/com/ethk3/novaonepro/CheckpointAuditContinuationR343.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/CheckpointRecoveryR335.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/CheckpointArtifactsR26.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-026",
+      "issueId": "R344-026",
+      "batch": "B05",
+      "requirements": [
+        "不得清cursor/原pin/RNG/exposure ledger；冷启动逐字段比对并绑定真实artifact",
+        "固定原pin、热尾已删除但原pin完好、原pin损坏、源修正、metadata缺失、提交后进程死亡场景逐一验证；原cursor/RNG/exposure不变，恢复cache与原dataset一致。",
+        "首个R27真实世代由同input/ABI的policy、replay score、lineage和generation snapshot闭合；未恢复原pin时必须显示准确缺因，不伪造进度。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayDatasetR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputPinR30R1.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-027",
+      "issueId": "R344-027",
+      "batch": "B05",
+      "requirements": [
+        "旧sourceCommit或mode不得命中；缺投影仍原有小事务；无原件绝不补造",
+        "相同已提交投影重复恢复不再新增纯metadata事务；不同mode/sourceCommit、缺投影、源修订改变、旧fence分别不能走快路。",
+        "schema pending、取消、坏原件仍按原分类被拒绝或传播；old pin split/role/hash不能因新增诊断接口改变。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputPinR30R1.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayKnowledgeStoreR31.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-028",
+      "issueId": "R344-028",
+      "batch": "B05",
+      "requirements": [
+        "保留旧权重/ABI/状态/hash；新孩子计数0；F23原教师不在则保持hold",
+        "旧state缺失时ColdRebirth继续拒绝；独立基础实验在不同新ID与合法输入下能训练，旧原件和旧资格不继承。",
+        "有原件且hash正确时，只建一个目标ABI冷孩子，旧对象全部字段保留，新dev/Future计数0；错hash或缺state时旧parent继续hold。",
+        "一个或全部旧parent不可恢复时，其他有原件parent及独立data-only新实验仍能获既有轮转服务；不得清retry/曝光/全局alpha索引。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ColdRebirthR34.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/WarmCandidateR26.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/FamilyRegistryR26.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-029",
+      "issueId": "R344-029",
+      "batch": "B05",
+      "requirements": [
+        "不得填零/回写可知时间/跳样本冒充连续长窗；旧epoch原件保留",
+        "以报告指定gap及晚到补录构造夹具：旧epoch及已有journal/snapshot记录不被改写，允许追加真实迁移journal；新epoch仅读实际连续合法行，available_at为真实最晚来源可见时间。",
+        "source token在prepare/commit间变化拒绝提交；未积累到1440/10080/43200窗口时输出真实不足，其它短窗data-only家族继续运行。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/r952/LongScaleSummaryR80.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/HistoryContinuityR341.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/LongScaleCountsR80.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-030",
+      "issueId": "R344-030",
+      "batch": "B06",
+      "requirements": [
+        "不泛化解隔离；原scdev不在报告中仍须现场验；旧失败task/cursor不变",
+        "RULE正例及任一task/candidate/protocol/input/action/state/reason改变负例；原文件缺失、byte_count/hash/AST/manifest/split错误均hold。",
+        "重复调用、提交后死亡、已有artifact/learning cursor/Future/REAL等情形分别验；每旧任务最多一个successor/receipt，且恢复本身不增加策略质量计数。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/r952/TrainingRecoveryR343.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-031",
+      "issueId": "R344-031",
+      "batch": "B06",
+      "requirements": [
+        "保留现有六槽/五子槽/训练预留；FIXED_GRAPH按真实前向与tape验，不伪造梯度",
+        "REAL=0、certificate=0、旧期全NO_PREDRAW_CANONICAL_TERMINAL且有足够可信历史时，原IMPORT/TRAIN仍可完成独立开发模型；rolling_event允许0，不造COMPLETED。",
+        "同一冻结 dataset/protocol/seed 在 NORMALIZER、TRAIN、TREE_QUANTILES/TREE_SCAN（相应内核）、VALIDATE 的可达边界中断恢复，与连续运行比较完整状态、optimizerSteps、选定 epoch、预测 tape 和终态 model hash；FIXED_GRAPH 保留真实前向/tape，不强求梯度步。错误 input/protocol/shape/hash/截断 checkpoint 必须拒绝，重放提交不重复学习。",
+        "REAL=0、certificate=0、全部结算为NO_PREDRAW_CANONICAL_TERMINAL，但具足量合法历史和catalog：独立fixed graph与一个learned kernel可完成开发receipt；rolling_event继续0且不伪造COMPLETED。",
+        "给selected子槽不足预算，cursor不得跳过该待服务owner；下一足量slice推进同任务。FIXED_GRAPH验真实PIT前向/tape，learned kernel验实际optimizer/tree/model状态。",
+        "feature cursor/rows/hash→checkpoint phase→120验证tape→development receipt→artifact→FREEZE enqueue同身份闭合；恢复中断与不中断结果一致。",
+        "在 REAL=0、certificate=0、rolling_event/version=0 的独立 DEV 正例中，给足合法原件与下一目标期后，实际完成一次 FREEZE_CANDIDATE 提交；r967_frozen_evaluation_v2 中出现同 learner/artifact/AST/model/input 的冻结对象及原生命周期状态。仅入队不算完成；采集容量尚未分配时可保持 FROZEN_WAIT_CAPTURE_CAPACITY，不将其伪报正式 Future 或 REAL。",
+        "同 artifact 的恢复/重放不得登记第二份不一致冻结；prepare 后目标期滚动，commit 按 FreezeTargetChangedCP8/原调度合同让出并在新合法边界重试，不能晚冻、改旧预测或将资源/目标变化误记统计失败。旧 lease 迟到不得越过 R967 owns/CAS。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentTrainerCP9.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchLearningContinuityR912.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ModernSeedFactoryCP12.java",
+        "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchEvaluationRunR967.java",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchTaskQueueR967.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-032",
+      "issueId": "R344-032",
+      "batch": "B07",
+      "requirements": [
+        "规范身份不同不等于新机制；不执行任意生成Java；attempt/structure/quality分开",
+        "相同action/seed重放得同规范图；窗口/权重变化归参数，拓扑/算子变化归未验证结构，同构和复制父代NO_OP；两个原冻结父代才允许fusion。",
+        "至少记录一个实际编译结构变异child进入TRAIN及其原父引用/数据/行为探针；开发效果可以为负，不强迫所有生成成为优胜。缺teacher不堵data-only家族。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/r952/MutationGraphCP12.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/CreationChangeKindR343.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/CandidateCompilerR952.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-033",
+      "issueId": "R344-033",
+      "batch": "B07",
+      "requirements": [
+        "DONOR_PAIR_ATTEMPT_NOT_PERSISTED不能写0；仅更晚不同dataset开发迁移",
+        "合法两供体及proof→规则→严格更晚不同dataset两个结构子代→真实dev scores可追溯；同dataset、时间重叠、无proof、类型不符、same-shape均拒绝。",
+        "没有供体/没有尝试/尝试全拒绝三态不同，重复owner重放不重复记同pair；无FUTURE结果不编造转化率。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/TypedGenerationRuleR342.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomPublicationStoreR31.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomWorldR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchConsumptionStoreR31.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-034",
+      "issueId": "R344-034",
+      "batch": "B07",
+      "requirements": [
+        "旧AST1产物保留；学习与冻结评价不同版本；不将评价标签反改其预测",
+        "在 FEATURES 与 TRAINING 阶段分别于 prepare 后、提交前、已提交后杀进程并重开；按原租约到期/回收条件由新进程重新 claim 同一非终止 task/version/protocol/input，获得新 lease owner 与递增 task generation，再从已提交 cursor/prefix/checkpoint 恢复。与连续执行比较实际 optimizerSteps、验证 tape、终态 model hash 和 outcome；已提交步不重复，未提交批次不跳过。开发模型与 rolling 模型分别验，不用一条历史 artifact 代表全链 M20。",
+        "另设旧 lease 迟到/重放负例：新进程 claim 后，旧 owner/generation/cursor 的 prepare/commit/complete 不能更新任务、模型、checkpoint、optimizer 计数或新租约；允许记录拒绝原件。区分 task lease generation 与 rolling version/checkpoint generation：按各自 CAS 检验已提交状态，合法新提交可以递增，不要求跨重启维持旧 lease 或把 generation 永久固定。",
+        "无REAL但有合法COMPLETED来源和dev receipt时，rolling版本/头按真实标签推进；重复结算同receipt不二次学习，异hash同issue拒绝。",
+        "只有NO_PREDRAW、无COMPLETED时rolling不消费/不记假事件，但开发bootstrap仍工作；旧冻结模型/未来窗口不被学习头覆盖。",
+        "训练完成的new model/source epoch/cutoff/发布receipt可回读，缺绑定原件只hold对应版本而不隔离全部原策略。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/RollingFrozenPublisherR343.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentTrainerCP9.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchTaskQueueR967.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-035",
+      "issueId": "R344-035",
+      "batch": "B07",
+      "requirements": [
+        "F23合法原教师正例；无teacher/错source/错ABI反例。",
+        "全部82项各有静态与运行分层结果；原子定义数不得替代绑定/回放数。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/FamilyRegistryR26.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/FoundryCampaignR26.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportObjectIndexR30.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/CapabilityNeedDiagnosticsR335.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-036",
+      "issueId": "R344-036",
+      "batch": "B08",
+      "requirements": [
+        "81 callable不是81项有效产出；capacity范围内不武断归因容量满",
+        "十位置模型训练/发布/冻结调用同modelHash与trainedThrough，错epoch、错位置维度和仅有材料无训练必须拒绝或明确等待。",
+        "从原dataset建链后逐18图当前source frame/run/hash有独立原件，负值/不足/缺来源正确保留。",
+        "输入revision变化和错ABI拒绝旧帧，已成功同identity不重复计算，下一新水位能推进。",
+        "R06合法原子组件配对续跑，无法仅凭observatoryREADY签收。",
+        "AtomNet 原 model artifact / trainedThrough / session / frozen model ref / surface / call 逐键匹配；无训练模型时仍为明确 DEPENDENCY/缺证，atom publication 数量不当模型数；恢复原件后实际调用行可独立追到对应模型与输入。",
+        "给出真实训练模型正例及只有sample-publication无模型负例，model计数只能在真实model原件与receipt闭合后增。",
+        "图表/研究未达条件时显示WAITING/EMPTY；这些状态不反向锁死其它已就绪基础训练、资格工程测试或主链合法消费。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchConsumptionStoreR31.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetRuntimeR30.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetPublicationR31.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelSurfaceStoreR30.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputContextR33.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStudyTaskR30R1.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchRepositoryR30R1.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetStoreR30.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomWorldR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelPublicationR31.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-037",
+      "issueId": "R344-037",
+      "batch": "B08",
+      "requirements": [
+        "实际建议改变合法子代或有界预算后回读same-source原件；重复执行幂等。",
+        "错hash/错role/错parent/无实际变化/孤立frame均拒绝；CONFIRM/FUTURE不得回流训练。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchConsumptionStoreR31.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchResultContractR31.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-038",
+      "issueId": "R344-038",
+      "batch": "B08",
+      "requirements": [
+        "20类型逐一正确维度和原键，source-only不错误等学生；学生型无学生明确不足。",
+        "错角色/目标/ABI/维度/重复提交拒绝或幂等，旧在线矩阵回归保持。",
+        "M25三路正反例：18普通R930按原dependency逐项生产或明确等待；COUNTERFACTUAL仅在RETRAIN_REMOVED实际完成且原blocks条件满足后出现；SU2仅在其原campaign完成且有合法F15 committee时形成checkpoint。缺source/学生/committee的状态逐路明确，某路不足不阻其它可运行路。",
+        "COUNTERFACTUAL负例：未完成runner、MASK_FROZEN、错parent/child或source revision不得成为已生产的正式反事实矩阵；合法已完成配对的原hash、block支持、角色、时间边界逐键读回。",
+        "SU2正反例核genome_key+checkpoint_sequence、原factors/state与提交后available_at；重复publication幂等。maintain只按同genome的已冻结act=1且hit非空的原action有界前进，无action不补计消费；缺history保留__MISSING_SOURCE/解释级状态，source generation变化不得错误推进。",
+        "R930合法typed提交后analysis_run、research_measure和research_matrix_snapshot_r930三处原hash/role/revision一致且ReportObjectIndex可读回；故障发生在提交前不得留下单边已生产，重复提交不增造原件；原native矩阵与R952历史记录保持原作用及身份。",
+        "每个20原ID独立产出M25工程/现场/质量分层结果；只有索引行、缓存或retainedCount不能签消费或有效。真实依赖不足可以保持PENDING且给具体下一动作，不将全部SU2/反事实/自然证据形成设为B09工程开工前置。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixResearchR30R1.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixRegistryR30.java",
+        "app/src/main/java/com/ethk3/novaonepro/MatrixSnapshotFeedbackR930.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixTensorR30R1.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStudyTaskR30R1.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/LegacyGenerationR26.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixSnapshotSU2.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixStoreSU2.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelStoreSU2.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelPublicationR31.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-039",
+      "issueId": "R344-039",
+      "batch": "B08",
+      "requirements": [
+        "全部29旧图入口保留；已有效8图截图/翻页/点击无退化。",
+        "坏hash/超限/空点/历史source分别独立状态，一图坏不能拖垮整页或报告。",
+        "16表当前与新source总分母/翻页一致；table缺失、取消、超限、源变化各给不同状态。",
+        "T15真实proposal/consume联表正例与悬空提案反例；T16有解释无REAL不计闭环。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportObjectIndexR30.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ChartCacheR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/ChartsRepositoryR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchRepositoryR30R1.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchTableAdaptersR30R1.java",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchTablesActivityR31.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-040",
+      "issueId": "R344-040",
+      "batch": "B08",
+      "requirements": [
+        "git apply --check在5c7f通过；精确候选helper源Java运行12个正负合同用例通过。",
+        "施工还需集成Android/SQLite真实原件测试：合法成功、缺证、错授权/错实验、待结算、终态未知、不合法时间。",
+        "图表只读，无新授权/结算写入；旧图和导出不变。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchProvenanceGraphR30R1.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchMainlineContributionAuditR922.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-041",
+      "issueId": "R344-041",
+      "batch": "B08",
+      "requirements": [
+        "CPU忙计算与故意阻塞sleep区分；多个对象并发不得拿整池CPU均摊。",
+        "重试/切片/失败各自原件可复算；无原件不做收益/CPU排序承诺。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchPoolR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ImprovementStoreR31.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-042",
+      "issueId": "R344-042",
+      "batch": "B08",
+      "requirements": [
+        "原结果正/负/跨零/无父代四例显示相应真实数值和未知；verified不覆盖收益。",
+        "旧无区间结果不虚构上下界；历史CONFIRM不得显示NATURAL_FUTURE通过。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/FrozenConfirmationR30.java",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchRepositoryR30R1.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ImprovementStoreR31.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-043",
+      "issueId": "R344-043",
+      "batch": "B09",
+      "requirements": [
+        "保留永久alpha/曝光/冻结/版本校准；host/历史/早停验证不当Future，不承诺高胜率",
+        "校准输入晚冻、缺开奖、身份漂移、错误 role/period、重复/冲突行、缺原校准器与不足资格 ACT 的负例不得签 ACTIVE；满足原条件的记录由原证书入口签发并可追溯、撤销。Q07 计数仅来自通过逐资产 Q01/Q03/Q04/Q05 审核的独立有效资产。",
+        "高开发分但无FUTURE、晚冻结、错model/calibration hash、旧证书移植、重复confirm/Future标签均拒绝；永久alpha index跨重启/新child不复用。",
+        "合格工程夹具只标ENGINEERING_PATH_VERIFIED；自然达标后必须出现同frozen/model/protocol/certificate的下一合法边界决策与精确结算引用。自然无达标时仍训练/影子且REAL=0，不伪造PASS。",
+        "无 REAL、无 rolling event/version、无自然证书时，合法新冻结可在原预约容量和赛前条件下产出真实 raw CAL；容量不足明确等待。重复目标/错 bundle 或 selector/晚冻结/缺开奖/冲突身份不得伪增观察；正式窗口未就绪不得反向卡住其合法上游 raw CAL 采集。",
+        "现代校准对 candidate/frozen structure/model、bundle、selector、study 和 quality-policy 身份逐项回读，241条原始次序与120+1+120分割可复算；前120内部拟合/选择/重拟合照原实现。合格夹具形成 immutable CALIBRATION_QUALIFIED；仅有 FITTED、缺 quality 行、错 policy/hash、非法分割、未来标签混入拟合均不得作为资格通过。",
+        "至少一个隔离工程正例实际贯通正式窗口原件→原 publisher→R929 certificate/gates/history→UnifiedResearchChoice→R974 现代分支；同时测原矩阵/校准/alpha原件缺失、scope或model变更、撤销/过期证书、不同路径证书移植的拒绝。正例只记 ENGINEERING_PATH_VERIFIED；自然消费仍须真实独立样本与 B04 条件，不能把夹具写入自然 ledger 或造 REAL。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/DecisionGateEngine.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/SequentialQualificationR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/CertifiedPredictionR974.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/CertificateGateR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/CalibrationRowsR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/CalibrationR30.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineAdapterR31.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/FrozenConfirmationR30.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchEvaluationRunR967.java",
+        "app/src/main/java/com/ethk3/novaonepro/GlobalResearchScheduleR932.java",
+        "app/src/main/java/com/ethk3/novaonepro/CandidateCalibrationR932.java",
+        "app/src/main/java/com/ethk3/novaonepro/FixedResearchWindowR932.java",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchGatePlanR967.java",
+        "app/src/main/java/com/ethk3/novaonepro/FixedWindowCertificatePublisherR932.java",
+        "app/src/main/java/com/ethk3/novaonepro/CertificateBundleServiceR929.java",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchPlatformStoreR929.java",
+        "app/src/main/java/com/ethk3/novaonepro/UnifiedResearchChoiceR932.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-044",
+      "issueId": "R344-044",
+      "batch": "B09",
+      "requirements": [
+        "错source、未完成trial、单轮高命中、未登记假设不得签收。",
+        "原六臂完整工厂的误授证/检出力与额外34/37/40%目标概率对照分别带CI、全分母；原signalStrength=.30是植入参数，不能当命中率；自然资格独立。",
+        "Q05/M26 对同一合法 frozen 校准器/目标/ACT 条件复算 ECE（等质量与等宽并列）、BSS、支持覆盖和区间；未来或同期间标签混入 fit、fitThrough 跨越 embargo、错误原件身份必须被排除/拒绝并保留原因。200 是报告支持条件；120 行 fitted 诊断或单条 ACTIVE 都不是资格通过。",
+        "Q06 使用事前注册的完整日历窗原件；相同期缺一方、遗漏失败期、重复 ordinal、开奖后冻结、旧 source、缺配对 CPU、重复消耗 segment 的负例不得 VERIFIED。合法父子对按原 claim 合同复算 mean/lowerBound/cost，只有原下界与成本门均满足才记 VERIFIED；未知或未改进也要如实产出状态，不为验收造出改善。",
+        "对 R27 与 AST3 现代路径分别提供来源可追溯的正负夹具及现场状态；相同指标展示必须带 family/path、contract、candidate/frozen/model/calibrator、目标机会范围及分母。现代 FITTED_BUT_NOT_QUALIFIED、缺 immutable quality、错 exact scope、缺 formal-window/matrix/alpha 原件不得计成有效资产；报告支持数或 CAL241 条数不替代真实资格。自然证据不够仍保留 UNKNOWN/NOT_PROVEN，不借该补充修改指标/报告原格式。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactoryCapabilityStoreR31.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactoryCapabilityExperimentR31.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/SequentialQualificationR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchResultContractR31.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/CalibrationRowsR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/CalibrationR30.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ImprovementStoreR31.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/VerifiedImprovementR31.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/CandidateCalibrationR932.java",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchGatePlanR967.java",
+        "app/src/main/java/com/ethk3/novaonepro/CertificateBundleServiceR929.java",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchPlatformStoreR929.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-045",
+      "issueId": "R344-045",
+      "batch": "B10",
+      "requirements": [
+        "所有44 ID唯一且有状态、来源、修复、验收；无缺项/重复。",
+        "用0样本、混角色、旧source、同对象重复渲染等反例验证不得PASS。",
+        "修复后证据只能按当前source与指定范围升级，不用成功图表替代质量。"
+      ],
+      "sourceFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricDefinitionsR29.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportR29.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportObjectIndexR30.java"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    },
+    {
+      "caseId": "R344-046",
+      "issueId": "R344-046",
+      "batch": "B11",
+      "requirements": [
+        "用户能下载并安装真实新APK；安装后版本与签名匹配源码及计划。",
+        "APK启动、原数据、出号结算及检测报告导出实测；工程与质量结论分开。"
+      ],
+      "sourceFiles": [
+        "tools/r33/run_release_build.py",
+        "tools/r33/package_ci_candidate.py",
+        "tools/r341/publish_delivery_manifest.py",
+        "tools/r343/prepare_field_batch.py",
+        ".github/workflows/build-apk.yml"
+      ],
+      "host": null,
+      "signedAndroid": null,
+      "runnerStatus": "PENDING_IMPLEMENTATION",
+      "field": "SEPARATE_DEVICE_EVIDENCE",
+      "natural": "SEPARATE_NATURAL_EVIDENCE"
+    }
+  ],
+  "runners": {
+    "tools/r344/verify_211.py": {
+      "layer": "HOST_ORIGINAL_READBACK",
+      "timeoutSeconds": 600,
+      "argv": [
+        "python3",
+        "-B",
+        "tools/r344/verify_211.py",
+        "--plan-tree",
+        "{planTree}",
+        "--base-tree",
+        "{baseTree}",
+        "--source",
+        "{sourceTree}",
+        "--apk",
+        "{original211}",
+        "--report-manifest",
+        "{sourceManifest}",
+        "--aapt",
+        "{sdkAapt}",
+        "--apksigner",
+        "{sdkSigner}",
+        "--output",
+        "{freshReceipt}"
+      ],
+      "outputs": [
+        "field211-original-installation.json"
+      ],
+      "inputIdentity": "verifiedInstallationR341"
+    },
+    "tools/r342/ci_candidate_tests.py": {
+      "layer": "DISPOSABLE_API34_SIGNED_RELEASE",
+      "timeoutSeconds": 6000,
+      "argv": [
+        "python3",
+        "-B",
+        "tools/r342/ci_candidate_tests.py"
+      ],
+      "outputs": [
+        "cover-install.json",
+        "signed-report-readbacks.json",
+        "field211-cancel.json",
+        "field211-share.json"
+      ],
+      "owners": [
+        "ReportExportServiceCP4.drain",
+        "CompleteReportFileR927.openExportMenu"
+      ]
+    }
+  },
+  "runnerSourceSha256": {
+    "tools/r344/verify_211.py": "a11bf577b55e6e3acca0313c38a7d1b0b9c5f76a363ea15fffc08c3c7ca3335b",
+    "tools/r342/ci_candidate_tests.py": "f193e3830f48dbb9d9da9b2cb63423ce396832fc44606af0bc0627f38172f21c",
+    "tools/r342/report_ui_driver.py": "9f3da06dc252e7dda8b271bf4dcb13570b18c714f4ff5dbdb29c8db6912b3467",
+    "tools/r344/report_interactions.py": "2aa14f4b3d39d5241058b8c5d2012ad338a4b2da8e2877874de78debb2ac4e03",
+    "tools/r344/upgrade_readback.py": "434c727eb6532cf3409e263fdce36469417cd356b21679b419c34d4238ca230a",
+    "tools/r344/share-reader/build.sh": "3a2125ea4d36a3b713165152447d69cd08f131ce6ef1db7579e507f7d002a84c",
+    "tools/r344/case_catalog.py": "e6879658efc9366c4c24a373e562e0413f0d665a3e583bb9d8a2499ae081a2d4",
+    "tools/r344/build_identity.py": "a61c087924741a5d800a4c50d76b6600aab602e9307ed0d54fe0f036ebb1b9ba",
+    "tools/r344/share-reader/AndroidManifest.xml": "858421cfaad1191ab9ca1f6fd3106552571e51abeafde325f426f24eb34a8d18",
+    "tools/r344/share-reader/ReadReport.java": "76247398f9f79b30938d001d3a10944589481939457e1e71c66afd2b969c9c40"
+  },
+  "originalInventories": {
+    "CARDS_CURRENT_INVENTORY": {
+      "distinct": 299,
+      "sha256": "5f2fde429367d542b30e333b40bfe88d6e6148da00b6eb32ebe4db0f00a3ba08"
+    },
+    "REQUIREMENTS_CURRENT_INVENTORY": {
+      "distinct": 1832,
+      "sha256": "492fe9f01b2ef349424d057f9197194f7298d3f13f80f63f5a0f77fb28d948ec"
+    }
+  }
+}

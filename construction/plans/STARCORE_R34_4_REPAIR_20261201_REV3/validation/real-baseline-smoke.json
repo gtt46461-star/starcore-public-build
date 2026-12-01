@@ -1,0 +1,48 @@
+{
+  "scope": "REAL_PUBLISHED_BASELINE_BYTES_AND_POLICY_STARTUP_ONLY_NOT_ANDROID_ACCEPTANCE",
+  "policySha256": "7792045fb1a1abe0dd74e6f90bdd31a7ebc6461cdd9210e910cdcb50ed6b29c0",
+  "results": [
+    {
+      "command": "init",
+      "exitCode": 0,
+      "result": {
+        "nextBatch": "B01",
+        "baseline": "fca1560f941925e306a2a621e71edab0c353e1ea"
+      }
+    },
+    {
+      "command": "status",
+      "exitCode": 0,
+      "result": {
+        "nextBatch": "B01",
+        "states": {
+          "B00": "SIGNED_ENGINEERING_ACCEPTED",
+          "B01": "NOT_STARTED",
+          "B02": "NOT_STARTED",
+          "B03": "NOT_STARTED",
+          "B04": "NOT_STARTED",
+          "B05": "NOT_STARTED",
+          "B06": "NOT_STARTED",
+          "B07": "NOT_STARTED",
+          "B08": "NOT_STARTED",
+          "B09": "NOT_STARTED",
+          "B10": "NOT_STARTED",
+          "B11": "NOT_STARTED"
+        },
+        "engineeringSequenceComplete": false,
+        "userReportReview": "REPORT_220_RECEIVED_OPEN_FINDINGS",
+        "naturalQuality": "NOT_PROVEN"
+      }
+    },
+    {
+      "command": "begin",
+      "exitCode": 2,
+      "result": {
+        "status": "REJECTED",
+        "error": "NEXT_BATCH_ONLY:B01"
+      }
+    }
+  ],
+  "noApplicationCodeModified": true,
+  "noProductionLedgerCreated": true
+}

@@ -1,0 +1,755 @@
+{
+  "schema": "R344_STRICT_EXECUTION_POLICY_3",
+  "policyRevision": 3,
+  "policyPath": "construction/plans/STARCORE_R34_4_REPAIR_20261201_REV3",
+  "basePlanCommit": "c7fd5e8d08e3d8cc361a6b4d6c8fd978fb8fe93f",
+  "basePlanSha256": "26988ad3e5539b6464f9cf771bb1d46622ecd4e6975ee1a28d51a625e5bc45f2",
+  "report220Sha256": "adbeffd5ebae9305cfbd2057589d882448bbf04a94e11e984eecf71bd3ca30bf",
+  "applicationId": "com.starcore.research.r13",
+  "signerSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+  "databaseName": "binance_k3_nova_one_pro_v57.db",
+  "baselineSchemaVersion": 36,
+  "preservedRuntimeContract": {
+    "decisionOwner": "DecisionGateEngine_ONLY",
+    "forbidden": [
+      "K4",
+      "dynamicK",
+      "multi-position-REAL",
+      "chase",
+      "martingale",
+      "doubling",
+      "frequency-debt"
+    ],
+    "play": "single-position|fixed-K3|max-one-REAL-per-issue",
+    "settlementOwner": "SettlementEngine_ONLY"
+  },
+  "acceptedBaseline": {
+    "sourceCommit": "fca1560f941925e306a2a621e71edab0c353e1ea",
+    "apkSha256": "eae8de644abf813991ae46bd84a30ac963a98cdb8dc44207e344c295c7206fc9",
+    "versionCode": 577311220
+  },
+  "sourceReviewed": "0913044f00ad8696862f0e2a0cbe3caa1529b29e",
+  "physicalDeviceBeforeApk": false,
+  "naturalQualityBeforeApk": false,
+  "realQualificationUnchanged": true,
+  "allowParallelBatches": false,
+  "requireExecutionBinding": true,
+  "commonDeliveryFiles": [
+    "release/release_manifest.json",
+    "release/release_identity.properties",
+    "release/field211_plan_binding.json",
+    "release/field211_execution_policy.json",
+    "release/research_dependencies_r967.json",
+    "release/r82_training_invalidation.json",
+    "app/src/main/java/com/ethk3/novaonepro/ReleaseManifestR926.java",
+    "app/build/generated/r967/semantic_manifest.json",
+    "app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java",
+    "verification/r36-stubs/com/ethk3/novaonepro/BuildConfig.java",
+    "tools/r344/prepare_field_batch.py",
+    "tools/r344/build_identity.py",
+    "tools/r344/case_catalog.py",
+    "tools/r342/ci_candidate_tests.py",
+    "tools/r342/release_delivery.py",
+    "tools/r33/run_release_build.py",
+    "tools/r33/package_ci_candidate.py",
+    "tools/r341/publish_delivery_manifest.py",
+    ".github/workflows/build-apk.yml"
+  ],
+  "batches": [
+    {
+      "id": "B00",
+      "title": "锁定211底座、保全已有效功能与构建身份",
+      "previous": null,
+      "requiredGate": "SIGNED_ENGINEERING_ACCEPTED",
+      "issueIds": [
+        "R344-001",
+        "R344-002"
+      ],
+      "controlIds": [],
+      "allowedFiles": [
+        "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchRepositoryR30R1.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportInlineBudgetR343.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
+        "release/field173_plan_binding.json",
+        "release/release_manifest.json",
+        "tools/r343/build_identity.py",
+        "tools/r343/prepare_field_batch.py",
+        "tools/r343/rebind_semantic_inputs.py"
+      ],
+      "runnerContract": "tools/r344/verify_211.py",
+      "futureRunnerStatus": "EXISTING_REVERIFY_AND_REPAIR",
+      "handoff": {}
+    },
+    {
+      "id": "B01",
+      "title": "恢复完整诊断读取并保护重复导出",
+      "previous": "B00",
+      "requiredGate": "SIGNED_ENGINEERING_ACCEPTED",
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "controlIds": [
+        "CTRL-01",
+        "CTRL-02",
+        "CTRL-03",
+        "CTRL-04",
+        "CTRL-05",
+        "CTRL-06",
+        "B01-CTRL-01",
+        "B01-CTRL-02"
+      ],
+      "allowedFiles": [
+        ".github/workflows/r27.yml",
+        "app/build.gradle",
+        "app/build/generated/r967/semantic_manifest.json",
+        "app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java",
+        "app/lint.xml",
+        "app/src/androidTest/java/com/ethk3/novaonepro/R344SignedReportPressureTest.java",
+        "app/src/androidTest/java/com/ethk3/novaonepro/ReportCheckSliceR344Test.java",
+        "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/ReportMetadataExportDeviceTest.java",
+        "app/src/main/cpp/report_native_cp4.c",
+        "app/src/main/java/com/ethk3/novaonepro/CompleteReportFileR927.java",
+        "app/src/main/java/com/ethk3/novaonepro/MainWriterFaultProjectionR342.java",
+        "app/src/main/java/com/ethk3/novaonepro/ModelEffectivenessAnalyzerR35.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReleaseManifestR926.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportCatalogCP4.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportCheckRegistryCP12.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportCheckSliceR344.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportDiagnosticEvidenceR64.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportMetadataStreamR81.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportNativeCP4.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportPhaseBudgetR31.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportReadContextCP4.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportSchemaSourceProviderR335.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportSemanticVerifierR31.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportTextCP12.java",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchDashboardR924.java",
+        "app/src/main/java/com/ethk3/novaonepro/RuntimeAttemptObservabilityR926.java",
+        "app/src/main/java/com/ethk3/novaonepro/RuntimeHealthLedgerR36.java",
+        "app/src/main/java/com/ethk3/novaonepro/RuntimeObservabilityR925.java",
+        "app/src/main/java/com/ethk3/novaonepro/RuntimeObservationScopeR341.java",
+        "app/src/main/java/com/ethk3/novaonepro/ServiceHeartbeatStore.java",
+        "app/src/main/java/com/ethk3/novaonepro/SoftwareAuditR925.java",
+        "app/src/main/java/com/ethk3/novaonepro/WriterFaultSnapshotViewR343.java",
+        "app/src/test/java/com/ethk3/novaonepro/Field173WriterFaultSnapshotScopeTest.java",
+        "gradle/wrapper/gradle-wrapper.properties",
+        "release/field211_plan_binding.json",
+        "release/r82_training_invalidation.json",
+        "release/release_identity.properties",
+        "release/release_manifest.json",
+        "release/research_dependencies_r967.json",
+        "tools/r342/ci_candidate_tests.py",
+        "tools/r343/run_report_resume_probe.py",
+        "tools/r344/b01_report_cases.py",
+        "tools/r344/build_identity.py",
+        "tools/r344/case_catalog.py",
+        "tools/r344/report_interactions.py",
+        "tools/r344/run_report_check_budget_probe.py",
+        "tools/r344/test_acceptance_window_query.py",
+        "tools/r344/test_coverage_query.py",
+        "tools/r344/verify_signed_report_recovery.py",
+        "verification/r36-stubs/com/ethk3/novaonepro/BuildConfig.java"
+      ],
+      "runnerContract": "tools/r344/b01_report_cases.py",
+      "futureRunnerStatus": "EXISTING_REVERIFY_AND_REPAIR",
+      "handoff": {
+        "pending_owner": "B02",
+        "scope": "新增工作快照/失败快照退役、作业级避免再次复制、总盘共享配额、fault drain",
+        "status": "PENDING_B02_NOT_PASS",
+        "does_not_defer": "B01检查预算同快照续跑、原正常/重复导出和既有READY清理保全"
+      }
+    },
+    {
+      "id": "B02",
+      "title": "报告快照、全盘预算与故障原件排空",
+      "previous": "B01",
+      "requiredGate": "SIGNED_ENGINEERING_ACCEPTED",
+      "issueIds": [
+        "R344-009",
+        "R344-010",
+        "R344-011",
+        "R344-012",
+        "R344-013"
+      ],
+      "controlIds": [
+        "CTRL-01",
+        "CTRL-02",
+        "CTRL-03",
+        "CTRL-04",
+        "CTRL-05",
+        "CTRL-06"
+      ],
+      "allowedFiles": [
+        "app/src/androidTest/java/com/ethk3/novaonepro/R343RuntimeRepairInstrumentedTest.java",
+        "app/src/androidTest/java/com/ethk3/novaonepro/R343WriterRuntimeInstrumentedTest.java",
+        "app/src/androidTest/java/com/ethk3/novaonepro/R344B02StorageNativeTest.java",
+        "app/src/androidTest/java/com/ethk3/novaonepro/ReportSnapshotRecoveryR344Test.java",
+        "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java",
+        "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
+        "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceWriterR36.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportBudgetSU2.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportCleanupR31.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java",
+        "app/src/main/java/com/ethk3/novaonepro/RetentionArchiveProtocolCP12.java",
+        "app/src/main/java/com/ethk3/novaonepro/RetentionRevisionSchemaCP12.java",
+        "app/src/main/java/com/ethk3/novaonepro/RetentionTableRegistryCP12.java",
+        "app/src/main/java/com/ethk3/novaonepro/RuntimeFaultArchiveB01.java",
+        "app/src/main/java/com/ethk3/novaonepro/RuntimeFaultOriginalStoreR335.java",
+        "app/src/main/java/com/ethk3/novaonepro/StartupStageJournalR341.java",
+        "app/src/main/java/com/ethk3/novaonepro/StorageMaintenanceServiceR82.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchPoolR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldFaultsR31.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldLedgerR30.java",
+        "app/src/test/java/com/ethk3/novaonepro/R344B02StorageContractTest.java",
+        "tools/r344/b02_storage_cases.py"
+      ],
+      "runnerContract": "tools/r344/b02_storage_cases.py",
+      "futureRunnerStatus": "TO_IMPLEMENT_IN_OWN_BATCH",
+      "handoff": {
+        "previous": "B01",
+        "input": [
+          "已封存B00身份/报告scope基线",
+          "B01既有单writer控制/故障archive修复与编译基线"
+        ],
+        "output": [
+          "报告job/快照精确恢复与custody回归",
+          "独立故障spool/drain、startup封存回执",
+          "逐高增长表预算/retention合同及未解原件原因"
+        ],
+        "handoff": "交B03可读原件、明确pressure分类和不丢故障的控制通道；不能把存储清理完成当训练完成。"
+      }
+    },
+    {
+      "id": "B03",
+      "title": "修prepared重试和研究公平调度",
+      "previous": "B02",
+      "requiredGate": "SIGNED_ENGINEERING_ACCEPTED",
+      "issueIds": [
+        "R344-014",
+        "R344-015",
+        "R344-016",
+        "R344-017"
+      ],
+      "controlIds": [
+        "CTRL-01",
+        "CTRL-02",
+        "CTRL-03",
+        "CTRL-04",
+        "CTRL-05",
+        "CTRL-06"
+      ],
+      "allowedFiles": [
+        "app/src/androidTest/java/com/ethk3/novaonepro/R344B03SchedulerNativeTest.java",
+        "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R335PreparedWriterRetryTest.java",
+        "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R344PreparedDatasetTest.java",
+        "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
+        "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java",
+        "app/src/main/java/com/ethk3/novaonepro/WriteBudgetR341.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchPoolR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RetentionMigrationR34.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
+        "app/src/test/java/com/ethk3/novaonepro/R344B03SchedulerContractTest.java",
+        "app/src/test/java/com/ethk3/novaonepro/strategyv2/R31PreparedWriteContractTest.java",
+        "tools/r344/b03_scheduler_cases.py"
+      ],
+      "runnerContract": "tools/r344/b03_scheduler_cases.py",
+      "futureRunnerStatus": "TO_IMPLEMENT_IN_OWN_BATCH",
+      "handoff": {
+        "previous": "B02",
+        "input": [
+          "B02安全可恢复spool与pressure事实",
+          "原ImmutableBatch/commit receipt/fence合同"
+        ],
+        "output": [
+          "类型化prepared fair ticket API",
+          "窄backlog重试分类",
+          "同owner task→artifact漏斗及准入测试"
+        ],
+        "handoff": "交B04真正可达的有界writer服务；B05–B09只消费此API，不另造writer。"
+      }
+    },
+    {
+      "id": "B04",
+      "title": "修抓取、赛前计算、精确结算与后台连续性",
+      "previous": "B03",
+      "requiredGate": "SIGNED_ENGINEERING_ACCEPTED",
+      "issueIds": [
+        "R344-018",
+        "R344-019",
+        "R344-020",
+        "R344-021",
+        "R344-022",
+        "R344-023",
+        "R344-024"
+      ],
+      "controlIds": [
+        "CTRL-01",
+        "CTRL-02",
+        "CTRL-03",
+        "CTRL-04",
+        "CTRL-05",
+        "CTRL-06"
+      ],
+      "allowedFiles": [
+        "app/src/androidTest/java/com/ethk3/novaonepro/DrawDependencyAndroidCP12Test.java",
+        "app/src/androidTest/java/com/ethk3/novaonepro/R344B04RealtimeNativeTest.java",
+        "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R344LiveCacheInstrumentedTest.java",
+        "app/src/main/java/com/ethk3/novaonepro/AnalysisSingleFlightR36.java",
+        "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "app/src/main/java/com/ethk3/novaonepro/BackgroundRuntimeCapabilityR811.java",
+        "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
+        "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceSnapshotR36.java",
+        "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceWriterR36.java",
+        "app/src/main/java/com/ethk3/novaonepro/FetchLedgerR925.java",
+        "app/src/main/java/com/ethk3/novaonepro/OosAfterDrawWriterR36.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java",
+        "app/src/main/java/com/ethk3/novaonepro/RuntimeObservationScopeR341.java",
+        "app/src/main/java/com/ethk3/novaonepro/RuntimeResourceAuditR927.java",
+        "app/src/main/java/com/ethk3/novaonepro/ServiceHeartbeatStore.java",
+        "app/src/main/java/com/ethk3/novaonepro/SettlementCoordinatorR815.java",
+        "app/src/main/java/com/ethk3/novaonepro/SettlementEngine.java",
+        "app/src/main/java/com/ethk3/novaonepro/SettlementRecoverySupervisorR906.java",
+        "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/FeatureCacheR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/IssueTimelineR30.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricEvaluatorR29.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldLedgerR30.java",
+        "app/src/test/java/com/ethk3/novaonepro/R344B04RealtimeContractTest.java",
+        "tools/r344/b04_realtime_cases.py"
+      ],
+      "runnerContract": "tools/r344/b04_realtime_cases.py",
+      "futureRunnerStatus": "TO_IMPLEMENT_IN_OWN_BATCH",
+      "handoff": {
+        "previous": "B03",
+        "input": [
+          "B03公平票据与freeze/settlement优先级",
+          "B00/B01同source/boot/window时钟"
+        ],
+        "output": [
+          "实时fetch/freeze/结算与deferred债务分类/恢复",
+          "有源身份的5000滚动缓存",
+          "后台owner与稳定性scope工程证据"
+        ],
+        "handoff": "交B05合法canonical/PIT输入，交后续真实COMPLETED来源；自然长期时窗由用户APK报告后续核验。"
+      }
+    },
+    {
+      "id": "B05",
+      "title": "恢复固定回放输入、旧模型原件与长期摘要",
+      "previous": "B04",
+      "requiredGate": "SIGNED_ENGINEERING_ACCEPTED",
+      "issueIds": [
+        "R344-025",
+        "R344-026",
+        "R344-027",
+        "R344-028",
+        "R344-029"
+      ],
+      "controlIds": [
+        "CTRL-01",
+        "CTRL-02",
+        "CTRL-03",
+        "CTRL-04",
+        "CTRL-05",
+        "CTRL-06"
+      ],
+      "allowedFiles": [
+        "app/src/androidTest/java/com/ethk3/novaonepro/R344B05CheckpointNativeTest.java",
+        "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R343TypedRuleDonorAndroidTest.java",
+        "app/src/main/java/com/ethk3/novaonepro/CheckpointAuditContinuationR343.java",
+        "app/src/main/java/com/ethk3/novaonepro/CheckpointReportAuditR32.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/HistoryContinuityR341.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/LongScaleCountsR80.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/LongScaleSummaryR80.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/CheckpointArtifactsR26.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/CheckpointRecoveryR335.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ColdRebirthR34.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/FamilyRegistryR26.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayDatasetR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayKnowledgeStoreR31.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputPinR30R1.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/WarmCandidateR26.java",
+        "app/src/test/java/com/ethk3/novaonepro/R344B05CheckpointContractTest.java",
+        "tools/r344/b05_checkpoint_cases.py"
+      ],
+      "runnerContract": "tools/r344/b05_checkpoint_cases.py",
+      "futureRunnerStatus": "TO_IMPLEMENT_IN_OWN_BATCH",
+      "handoff": {
+        "previous": "B04",
+        "input": [
+          "合法canonical/history来源及源修订",
+          "B03可达metadata事务",
+          "旧root/pin/ABI原件清单"
+        ],
+        "output": [
+          "typed pin加载/精确投影复用/evoCache恢复",
+          "逐root不可恢复与可用范围",
+          "独立新基础训练合法输入及真实连续epoch"
+        ],
+        "handoff": "交B06可独立训练的新identity/输入，不以全部旧556缺件恢复为全局门。"
+      }
+    },
+    {
+      "id": "B06",
+      "title": "恢复现代TRAIN与真实历史快训",
+      "previous": "B05",
+      "requiredGate": "SIGNED_ENGINEERING_ACCEPTED",
+      "issueIds": [
+        "R344-030",
+        "R344-031"
+      ],
+      "controlIds": [
+        "CTRL-01",
+        "CTRL-02",
+        "CTRL-03",
+        "CTRL-04",
+        "CTRL-05",
+        "CTRL-06"
+      ],
+      "allowedFiles": [
+        "app/src/androidTest/java/com/ethk3/novaonepro/R344B06TrainingNativeTest.java",
+        "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchEvaluationRunR967.java",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchLearningContinuityR912.java",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchTaskQueueR967.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentTrainerCP9.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ModernSeedFactoryCP12.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/TrainingRecoveryR343.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java",
+        "app/src/test/java/com/ethk3/novaonepro/R344B06TrainingContractTest.java",
+        "tools/r344/b06_training_cases.py"
+      ],
+      "runnerContract": "tools/r344/b06_training_cases.py",
+      "futureRunnerStatus": "TO_IMPLEMENT_IN_OWN_BATCH",
+      "handoff": {
+        "previous": "B05",
+        "input": [
+          "独立合法development输入/协议/AST",
+          "B03 writer/fence服务",
+          "恢复原件与精确RULE元组"
+        ],
+        "output": [
+          "六kernel实算checkpoint及development receipt/model",
+          "第五精确误终止TRAIN唯一successor",
+          "数值计算预留提交预算API及重启回归"
+        ],
+        "handoff": "交B07可恢复dev model/checkpoint与统一compute deadline helper；原件不足只锁对应对象。"
+      }
+    },
+    {
+      "id": "B07",
+      "title": "接通持续学习、多机制创造与规则迁移",
+      "previous": "B06",
+      "requiredGate": "SIGNED_ENGINEERING_ACCEPTED",
+      "issueIds": [
+        "R344-032",
+        "R344-033",
+        "R344-034",
+        "R344-035"
+      ],
+      "controlIds": [
+        "CTRL-01",
+        "CTRL-02",
+        "CTRL-03",
+        "CTRL-04",
+        "CTRL-05",
+        "CTRL-06"
+      ],
+      "allowedFiles": [
+        "app/src/androidTest/java/com/ethk3/novaonepro/R344B07EvolutionNativeTest.java",
+        "app/src/androidTest/java/com/ethk3/novaonepro/ShadowCycleAndroidTest.java",
+        "app/src/androidTest/java/com/ethk3/novaonepro/r952/R343TrainingNativeTest.java",
+        "app/src/androidTest/java/com/ethk3/novaonepro/r952/R344EvolutionNativeTest.java",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchTaskQueueR967.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/CandidateCompilerR952.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/CreationChangeKindR343.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentTrainerCP9.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/MutationGraphCP12.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/RollingFrozenPublisherR343.java",
+        "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomPublicationStoreR31.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomWorldR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/CapabilityNeedDiagnosticsR335.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/FamilyRegistryR26.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/FoundryCampaignR26.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportObjectIndexR30.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchConsumptionStoreR31.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/TypedGenerationRuleR342.java",
+        "app/src/test/java/com/ethk3/novaonepro/R344B07EvolutionContractTest.java",
+        "tools/r344/b07_evolution_cases.py"
+      ],
+      "runnerContract": "tools/r344/b07_evolution_cases.py",
+      "futureRunnerStatus": "TO_IMPLEMENT_IN_OWN_BATCH",
+      "handoff": {
+        "previous": "B06",
+        "input": [
+          "真实dev receipt/model/checkpoint",
+          "B04真实COMPLETED结算（rolling使用）",
+          "B05可用dataset/pin及typed donor原件"
+        ],
+        "output": [
+          "结构/参数/数值变化分型及真实child来源",
+          "typed rule供体/拒绝/消费原件",
+          "rolling版本训练/冻结发布及F23明确依赖"
+        ],
+        "handoff": "交B08有明确source/role/hash的研究输入、child和模型。只有NO_PREDRAW时rolling可等待，独立研发不得全局停。"
+      }
+    },
+    {
+      "id": "B08",
+      "title": "接通矩阵与18研究图的真实生产消费",
+      "previous": "B07",
+      "requiredGate": "SIGNED_ENGINEERING_ACCEPTED",
+      "issueIds": [
+        "R344-036",
+        "R344-037",
+        "R344-038",
+        "R344-039",
+        "R344-040",
+        "R344-041",
+        "R344-042"
+      ],
+      "controlIds": [
+        "CTRL-01",
+        "CTRL-02",
+        "CTRL-03",
+        "CTRL-04",
+        "CTRL-05",
+        "CTRL-06"
+      ],
+      "allowedFiles": [
+        "app/src/androidTest/java/com/ethk3/novaonepro/R344B08MatrixNativeTest.java",
+        "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R344ConfirmationProjectionTest.java",
+        "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R344SettlementProjectionTest.java",
+        "app/src/main/java/com/ethk3/novaonepro/ChartsRepositoryR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/MatrixSnapshotFeedbackR930.java",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchMainlineContributionAuditR922.java",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchTablesActivityR31.java",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchRepositoryR30R1.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetPublicationR31.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetRuntimeR30.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetStoreR30.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomWorldR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ChartCacheR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/FrozenConfirmationR30.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ImprovementStoreR31.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/LegacyGenerationR26.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixRegistryR30.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixResearchR30R1.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixSnapshotSU2.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixStoreSU2.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixTensorR30R1.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelPublicationR31.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelStoreSU2.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelSurfaceStoreR30.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportObjectIndexR30.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchConsumptionStoreR31.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputContextR33.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchPoolR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchProvenanceGraphR30R1.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchResultContractR31.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStudyTaskR30R1.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchTableAdaptersR30R1.java",
+        "app/src/test/java/com/ethk3/novaonepro/R344B08MatrixContractTest.java",
+        "tools/r344/b08_matrix_cases.py"
+      ],
+      "runnerContract": "tools/r344/b08_matrix_cases.py",
+      "futureRunnerStatus": "TO_IMPLEMENT_IN_OWN_BATCH",
+      "handoff": {
+        "previous": "B07",
+        "input": [
+          "研究dataset/模型/结构child来源",
+          "18研究/20矩阵既有contracts与旧图基线",
+          "只读formal receipt原件或隔离工程夹具"
+        ],
+        "output": [
+          "18能力逐项producer/consumer结果与N/A/等待范围",
+          "20矩阵18+1+1生产消费与保全证据",
+          "R11/R18投影、每对象CPU、16表/29图准确分母与渲染回归"
+        ],
+        "handoff": "交B09 exact-source模型/矩阵/校准所需原件及可验证只读投影；不得要求自然REAL先出现才结束B08工程。"
+      }
+    },
+    {
+      "id": "B09",
+      "title": "独立未来、质量证书与唯一主链自然消费",
+      "previous": "B08",
+      "requiredGate": "SIGNED_ENGINEERING_ACCEPTED",
+      "issueIds": [
+        "R344-043",
+        "R344-044"
+      ],
+      "controlIds": [
+        "CTRL-01",
+        "CTRL-02",
+        "CTRL-03",
+        "CTRL-04",
+        "CTRL-05",
+        "CTRL-06"
+      ],
+      "allowedFiles": [
+        "app/src/androidTest/java/com/ethk3/novaonepro/R342QualificationTestCases.java",
+        "app/src/androidTest/java/com/ethk3/novaonepro/R344B09QualificationNativeTest.java",
+        "app/src/androidTest/java/com/ethk3/novaonepro/r952/R343TrainingNativeTest.java",
+        "app/src/main/java/com/ethk3/novaonepro/CandidateCalibrationR932.java",
+        "app/src/main/java/com/ethk3/novaonepro/CertificateBundleServiceR929.java",
+        "app/src/main/java/com/ethk3/novaonepro/CertifiedPredictionR974.java",
+        "app/src/main/java/com/ethk3/novaonepro/DecisionGateEngine.java",
+        "app/src/main/java/com/ethk3/novaonepro/FixedResearchWindowR932.java",
+        "app/src/main/java/com/ethk3/novaonepro/FixedWindowCertificatePublisherR932.java",
+        "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java",
+        "app/src/main/java/com/ethk3/novaonepro/GlobalResearchScheduleR932.java",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchEvaluationRunR967.java",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchGatePlanR967.java",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchPlatformStoreR929.java",
+        "app/src/main/java/com/ethk3/novaonepro/UnifiedResearchChoiceR932.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/CalibrationR30.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/CalibrationRowsR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/CertificateGateR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactoryCapabilityExperimentR31.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactoryCapabilityStoreR31.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/FrozenConfirmationR30.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ImprovementStoreR31.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineAdapterR31.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchResultContractR31.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/SequentialQualificationR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/VerifiedImprovementR31.java",
+        "app/src/test/java/com/ethk3/novaonepro/R344B09QualificationContractTest.java",
+        "tools/r344/b09_qualification_cases.py"
+      ],
+      "runnerContract": "tools/r344/b09_qualification_cases.py",
+      "futureRunnerStatus": "TO_IMPLEMENT_IN_OWN_BATCH",
+      "handoff": {
+        "previous": "B08",
+        "input": [
+          "B06/B07冻结开发模型与原合法预约",
+          "B04赛前时钟/结算路径",
+          "B08按资格contract所需矩阵/源原件"
+        ],
+        "output": [
+          "raw CAL不被正式窗口反向门控的生产修复",
+          "R27与现代链工程正反例、原证书/主链入口验证",
+          "当前source120轮factory或逐试验阻断原件、自然质量独立状态"
+        ],
+        "handoff": "交B10全批工程回归与签名发布候选；自然待证不伪PASS，不要求施工方拿真机。"
+      },
+      "subIssueIds": [
+        "R344-043-S01"
+      ],
+      "requiredOriginalsPerCase": {
+        "R344-043": {
+          "positive": [
+            "field211-b09-registry-valid.json"
+          ],
+          "negative": [
+            "field211-b09-registry-errors.json"
+          ]
+        }
+      }
+    },
+    {
+      "id": "B10",
+      "title": "逐项核对96检查、44指标与全部旧要求",
+      "previous": "B09",
+      "requiredGate": "SIGNED_ENGINEERING_ACCEPTED",
+      "issueIds": [
+        "R344-045"
+      ],
+      "controlIds": [
+        "CTRL-01",
+        "CTRL-02",
+        "CTRL-03",
+        "CTRL-04",
+        "CTRL-05",
+        "CTRL-06"
+      ],
+      "allowedFiles": [
+        "app/src/androidTest/java/com/ethk3/novaonepro/R344B10CoverageNativeTest.java",
+        "app/src/main/java/com/ethk3/novaonepro/ReportCheckRegistryCP12.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricDefinitionsR29.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportObjectIndexR30.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportR29.java",
+        "app/src/test/java/com/ethk3/novaonepro/R344B10CoverageContractTest.java",
+        "tools/r344/b10_coverage_cases.py"
+      ],
+      "runnerContract": "tools/r344/b10_coverage_cases.py",
+      "futureRunnerStatus": "TO_IMPLEMENT_IN_OWN_BATCH",
+      "handoff": {}
+    },
+    {
+      "id": "B11",
+      "title": "完整构建、覆盖安装与可下载交付",
+      "previous": "B10",
+      "requiredGate": "SIGNED_ENGINEERING_ACCEPTED",
+      "issueIds": [
+        "R344-046"
+      ],
+      "controlIds": [
+        "CTRL-01",
+        "CTRL-02",
+        "CTRL-03",
+        "CTRL-04",
+        "CTRL-05",
+        "CTRL-06"
+      ],
+      "allowedFiles": [
+        ".github/workflows/build-apk.yml",
+        "app/src/androidTest/java/com/ethk3/novaonepro/R344B11DeliveryNativeTest.java",
+        "app/src/test/java/com/ethk3/novaonepro/R344B11DeliveryContractTest.java",
+        "tools/r33/package_ci_candidate.py",
+        "tools/r33/run_release_build.py",
+        "tools/r341/publish_delivery_manifest.py",
+        "tools/r342/release_delivery.py",
+        "tools/r343/prepare_field_batch.py",
+        "tools/r344/b11_delivery_cases.py"
+      ],
+      "runnerContract": "tools/r344/b11_delivery_cases.py",
+      "futureRunnerStatus": "TO_IMPLEMENT_IN_OWN_BATCH",
+      "handoff": {}
+    }
+  ],
+  "additionalSubissueCount": 1
+}

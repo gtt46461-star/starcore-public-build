@@ -1,0 +1,78 @@
+diff --git a/app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java b/app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java
+index 52b9a2b3bc4f6138abfa3e8c4877454435177008..40cbac6c6cc52b8290d154b2071b423dc480ba90 100644
+--- a/app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java
++++ b/app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java
+@@ -7,6 +7,73 @@ private ReportPublicationCP12(){}
+  /** Includes snapshot, raw workspace, partials and cleanup records, unlike delivery size. */
+  public static long jobPhysicalBytes(File job)throws IOException{return StorageBudgetR31.scopeBytes(job.getAbsoluteFile());}
+  public static long allPhysicalBytes(File root)throws IOException{return StorageBudgetR31.scopeBytes(root.getAbsoluteFile());}
++ /** Read bounded workspace custody metadata without authorizing cleanup or hashing old payloads. */
++ static JSONObject snapshotCustodyR344(File root,ReportNativeCP4.Control control)throws IOException,JSONException{
++  final int maximum=64;
++  JSONArray rows=new JSONArray();
++  JSONObject result=new JSONObject().put("scope","CURRENT_REPORT_WORKSPACE_METADATA_NOT_FROZEN_SQL_OR_CLEANUP_AUTHORITY")
++      .put("sampledWallMs",System.currentTimeMillis()).put("jobs",rows);
++  boolean complete=true;
++  String problem="";
++  try(DirectoryCursorR31 dirs=DirectoryCursorR31.open(ReportArchiveVerifierCP12.inside(root,"jobs"))){
++   File dir;
++   int visited=0;
++   while((dir=dirs.next())!=null){
++    if(!control.shouldContinue())throw new InterruptedIOException("REPORT_WORKSPACE_INVENTORY_CANCELLED");
++    if(++visited>maximum){complete=false;problem="JOB_DIRECTORY_LIMIT";break;}
++    if(!dir.getName().matches("[0-9a-f]{64}"))continue;
++    JSONObject row=new JSONObject().put("jobId",dir.getName());
++    try {
++     File snapshot=ReportArchiveVerifierCP12.inside(dir,"snapshot.db");
++     if(!snapshot.isFile())continue;
++     row.put("workspaceFileBytes",snapshot.length());
++     ReportJobJournalCP12.Job job=ReportJobJournalCP12.Job.parse(readCustodyMetadata(dir,"job.json",65536));
++     if(!dir.getName().equals(job.jobId))throw new IOException("REPORT_WORKSPACE_JOB_IDENTITY");
++     row.put("stage",job.stage).put("snapshotSha256Declared",job.snapshotSha).put("snapshotBytesDeclared",job.snapshotBytes)
++         .put("failureOrWaitReason",job.lastReason).put("publicationManifestSha256Declared",job.manifestSha);
++     File request=ReportArchiveVerifierCP12.inside(root,"requests/"+job.requestId+".json");
++     String profile="UNKNOWN";
++     if(request.isFile())try {
++      JSONObject requestRow=new JSONObject(readCustodyMetadata(request.getParentFile(),request.getName(),65536));
++      if(job.requestId.equals(requestRow.optString("requestId"))&&job.mode.equals(requestRow.optString("mode"))
++          &&job.releaseHash.equals(requestRow.optString("releaseHash")))
++       profile="FULL_REPORT".equals(job.mode)?(requestRow.optBoolean("includeRawEvidence")?"FULL_RAW":"DIAGNOSTIC"):job.mode;
++     }catch(IOException|JSONException unavailable){row.put("requestReadError",unavailable.getClass().getSimpleName());}
++     row.put("profile",profile);
++     row.put("publishedRecordPresent",ReportArchiveVerifierCP12.inside(dir,"published.json").isFile());
++     row.put("deliveryIndexPresent",ReportArchiveVerifierCP12.inside(dir,"delivery/index.json").isFile());
++     File cleanup=ReportArchiveVerifierCP12.inside(dir,"cleanup-r31.json");
++     if(cleanup.isFile())try {
++      JSONObject recorded=new JSONObject(readCustodyMetadata(dir,cleanup.getName(),16384));
++      if(job.jobId.equals(recorded.optString("jobId")))
++       row.put("cleanupState",recorded.optString("state")).put("cleanupReason",recorded.optString("reason"));
++     }catch(IOException|JSONException unavailable){row.put("cleanupReadError",unavailable.getClass().getSimpleName());}
++     String key=ReportArchiveVerifierCP12.inside(dir,"share.lock").getPath();
++     synchronized(OPEN){row.put("readerLeaseInThisProcess",OPEN.containsKey(key));}
++     row.put("crossProcessReaderLease","UNOBSERVED_BY_INVENTORY");
++     row.put("protection", "FAILED".equals(job.stage)?"KEEP_ORIGINAL_UNTIL_SAME_SNAPSHOT_RECOVERY_OR_VERIFIED_REPLACEMENT":"EXISTING_OWNER_AND_LEASES");
++    }catch(InterruptedIOException cancelled){throw cancelled;}
++    catch(Exception unreadable){
++     row.put("readError",unreadable.getClass().getSimpleName()).put("protection","KEEP_WORKSPACE_WITH_UNCERTAIN_METADATA");
++    }
++    rows.put(row);
++   }
++  }catch(InterruptedIOException cancelled){throw cancelled;}
++  catch(IOException unavailable){complete=false;problem=unavailable.getClass().getSimpleName();}
++  return result.put("enumerationComplete",complete).put("inventoryReason",problem);
++ }
++
++ private static String readCustodyMetadata(File directory,String name,int maximum)throws IOException{
++  File file=ReportArchiveVerifierCP12.inside(directory,name);
++  try(InputStream in=new FileInputStream(file);ByteArrayOutputStream bytes=new ByteArrayOutputStream(4096)){
++   byte[] buffer=new byte[4096];
++   for(int n;(n=in.read(buffer))!=-1;){
++    if(n>maximum-bytes.size())throw new IOException("REPORT_WORKSPACE_METADATA_LIMIT");
++    bytes.write(buffer,0,n);
++   }
++   return bytes.toString(java.nio.charset.StandardCharsets.UTF_8.name());
++  }
++ }
+  private static final class Shared{final RandomAccessFile io;final FileLock lock;int refs;Shared(RandomAccessFile io,FileLock lock){this.io=io;this.lock=lock;refs=1;}}
+  /** A live reader/cleanup lease conflict is retryable; corrupt publications and
+   * permanent I/O failures keep their original, terminal error. */

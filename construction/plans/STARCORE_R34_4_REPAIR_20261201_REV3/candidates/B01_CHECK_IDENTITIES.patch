@@ -1,0 +1,20 @@
+--- a/tools/r344/b01_report_cases.py
++++ b/tools/r344/b01_report_cases.py
+@@ -37,7 +37,16 @@
+ def read_semantics(archive, manifest, index):
+     receipt = json.loads(archive.read('R31_SEMANTIC_RECEIPT.json'))
+     checks = receipt['checks']
+-    require(set(checks) == {f'RSEC-{i:03d}' for i in range(1, 97)}, 'B01_REPORT_CHECK_IDENTITIES')
++    # Frozen registry IDs are intentionally non-contiguous; never renumber the app.
++    plan_root = Path(os.environ['STARCORE_FIELD211_PLAN_ROOT']).resolve()
++    registry_raw = (plan_root / 'coverage/CHECK_RESPONSIBILITY.json').read_bytes()
++    require(hashlib.sha256(registry_raw).hexdigest() == 'e2e3cdafdf3adc9194f156912234628402f796c8c49bc52ced21c86682d4331e',
++            'B01_FROZEN_CHECK_REGISTRY_CHANGED')
++    registry = json.loads(registry_raw)
++    expected = [row['check_id'] for row in registry]
++    require(len(expected) == 96 and len(set(expected)) == 96,
++            'B01_FROZEN_CHECK_REGISTRY_INVALID')
++    require(set(checks) == set(expected), 'B01_REPORT_CHECK_IDENTITIES')
+     payload = receipt['rawPayloadCoverageR341']
+     return {'receiptSha256': hashlib.sha256(archive.read('R31_SEMANTIC_RECEIPT.json')).hexdigest(),
+             'assessment': receipt['checkAssessmentR342'],

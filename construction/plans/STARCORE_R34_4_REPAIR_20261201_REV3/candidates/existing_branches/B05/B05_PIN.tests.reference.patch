@@ -1,0 +1,19 @@
+diff --git a/app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R343TypedRuleDonorAndroidTest.java b/app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R343TypedRuleDonorAndroidTest.java
+--- a/app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R343TypedRuleDonorAndroidTest.java
++++ b/app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R343TypedRuleDonorAndroidTest.java
+@@ -44,6 +44,15 @@ public final class R343TypedRuleDonorAndroidTest {
+             ResearchInputPinR30R1.append(pin, data, revision, 1L);
+             write(store, pin);
+             assertEquals(revision, ResearchInputPinR30R1.admittedRevisionR341(store.readable(), data.datasetHash));
++            ResearchInputPinR30R1.LoadResult admitted=ResearchInputPinR30R1.loadCurrentResult(store.readable(),data.datasetHash);
++            assertEquals(ResearchInputPinR30R1.LoadState.READY,admitted.state);
++            assertNotNull(admitted.pin);
++            assertEquals(data.datasetHash,admitted.pin.data.datasetHash);
++            assertEquals(revision,admitted.pin.revision);
++            assertEquals(ResearchInputPinR30R1.LoadState.PIN_NOT_FOUND,
++                    ResearchInputPinR30R1.loadCurrentResult(store.readable(),StatsR27.sha256("unknown original pin")).state);
++            assertEquals(ResearchInputPinR30R1.LoadState.BAD_IDENTITY,
++                    ResearchInputPinR30R1.loadCurrentResult(store.readable(),"not-a-pin").state);
+ 
+             PolicySpecR27 first = policy("(add (zscore (freq 1 8)) (zscore (trans1)))");
+             PolicySpecR27 second = policy("(add (zscore (freqnb 1 32)) (zscore (trans2)))");

@@ -1,0 +1,70 @@
+diff --git a/app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputPinR30R1.java b/app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputPinR30R1.java
+index 5d500f10d874c870b0fd1115290032143cd39c3e..cb15512e896c35651c6641cdccc9604c9a17695d 100644
+--- a/app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputPinR30R1.java
++++ b/app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputPinR30R1.java
+@@ -31,20 +31,53 @@ public static final class Pin {
+     public static String validRunSql(String alias){ResearchSourceJournalR31.alias(alias);return "NOT EXISTS(SELECT 1 FROM r30r1_research_measure invalid WHERE invalid.run_id="+alias+".run_id AND invalid.kind='INPUT_INVALIDATION') AND NOT ("+ResearchSourceJournalR31.affectedSql(alias)+")";}
+     public static boolean runValid(SQLiteDatabase db,String run){requireReady(db);try(Cursor q=db.rawQuery("SELECT r.status,r.contract_hash,"+ResearchSourceJournalR31.deleteTouchesSql("r")+" FROM r30r1_analysis_run r WHERE r.run_id=? AND ("+validRunSql("r")+") LIMIT 1",new String[]{run})){if(!q.moveToFirst())return false;return !STATUS.equals(q.getString(0))||q.getInt(2)==0||originalRecoveryValid(db,run,q.getString(1));}}
+     public static void requireRun(SQLiteDatabase db,String run){if(!runValid(db,run))throw new ResearchStoreR30R1.StaleResearch();}
+-    public static boolean invalid(SQLiteDatabase db,String hash){requireReady(db);String run=null,contract=null;boolean invalid=false,deleted=false;try(Cursor c=db.rawQuery("SELECT p.run_id,p.contract_hash,NOT ("+validRunSql("p")+"),"+ResearchSourceJournalR31.deleteTouchesSql("p")+" FROM r30r1_analysis_run p WHERE p.dataset_hash=? AND p.status='INPUT_DATASET_PINNED' ORDER BY p.source_revision DESC LIMIT 1",new String[]{hash})){if(c.moveToFirst()){run=c.getString(0);contract=c.getString(1);invalid=c.getInt(2)!=0;deleted=c.getInt(3)!=0;}}
+-        if(invalid||run==null||!deleted)return invalid;
+-        // A physical rolling-history deletion cannot destroy the complete original snapshot.
+-        // Verify that evidence outside a write transaction; the hot writer only checks its immutable proof.
+-        return !originalRecoveryValid(db,run,contract);
++    public enum LoadState { READY, BAD_IDENTITY, PIN_NOT_FOUND, SOURCE_INVALIDATED, ORIGINAL_PROOF_UNAVAILABLE, REVISION_CHANGED }
++
++    public static final class LoadResult {
++        public final LoadState state;
++        public final Pin pin;
++        private LoadResult(LoadState state,Pin pin) { this.state=state;this.pin=pin; }
++    }
++
++    private static LoadState pinSourceState(SQLiteDatabase db,String hash) {
++        requireReady(db);
++        String sql="SELECT p.run_id,p.contract_hash,NOT ("+validRunSql("p")+"),"
++                +ResearchSourceJournalR31.deleteTouchesSql("p")+" FROM r30r1_analysis_run p"
++                +" WHERE p.dataset_hash=? AND p.status='INPUT_DATASET_PINNED' ORDER BY p.source_revision DESC LIMIT 1";
++        final String run,contract;
++        final boolean deleted;
++        try(Cursor c=db.rawQuery(sql,new String[]{hash})) {
++            if(!c.moveToFirst())return LoadState.PIN_NOT_FOUND;
++            if(c.getInt(2)!=0)return LoadState.SOURCE_INVALIDATED;
++            run=c.getString(0);
++            contract=c.getString(1);
++            deleted=c.getInt(3)!=0;
++        }
++        // A physical history deletion can be repaired only with the exact immutable origin.
++        return deleted && !originalRecoveryValid(db,run,contract)
++                ?LoadState.ORIGINAL_PROOF_UNAVAILABLE:LoadState.READY;
+     }
+-    private static boolean originalRecoveryValid(SQLiteDatabase db,String run,String contract){if(PinSnapshotProofR31.known(db,run,contract))return true;if(db.inTransaction())throw new com.ethk3.novaonepro.DatabaseCoordinator.SchemaPendingR31("RESEARCH_INPUT_PIN","PIN_ORIGINAL_RECOVERY_VERIFY");try(Cursor q=db.rawQuery("SELECT dataset_hash,source_revision,summary_json,contract_hash,recorded_at FROM r30r1_analysis_run WHERE run_id=? AND status=?",new String[]{run,STATUS})){if(!q.moveToFirst()||!contract.equals(q.getString(3)))return false;decode(q.getString(0),q.getLong(1),q.getString(2),contract,q.getLong(4));PinSnapshotProofR31.verified(db,run,contract);return true;}catch(RuntimeException broken){if(broken instanceof BudgetTokenSU1.Yield||broken instanceof java.util.concurrent.CancellationException)throw broken;Error fatal=FailureDispositionR31.processFatalCause(broken);if(fatal!=null)throw fatal;return false;}}
+-    public static Pin loadCurrent(SQLiteDatabase db,String hash){
+-        if(hash==null||!hash.matches("[a-f0-9]{64}")||invalid(db,hash))return null;
++    public static boolean invalid(SQLiteDatabase db,String hash) {
++        LoadState state=pinSourceState(db,hash);
++        return state==LoadState.SOURCE_INVALIDATED || state==LoadState.ORIGINAL_PROOF_UNAVAILABLE;
++    }
++    private static boolean originalRecoveryValid(SQLiteDatabase db,String run,String contract){if(PinSnapshotProofR31.known(db,run,contract))return true;if(db.inTransaction())throw new com.ethk3.novaonepro.DatabaseCoordinator.SchemaPendingR31("RESEARCH_INPUT_PIN","PIN_ORIGINAL_RECOVERY_VERIFY");try(Cursor q=db.rawQuery("SELECT dataset_hash,source_revision,summary_json,contract_hash,recorded_at FROM r30r1_analysis_run WHERE run_id=? AND status=?",new String[]{run,STATUS})){if(!q.moveToFirst()||!contract.equals(q.getString(3)))return false;decode(q.getString(0),q.getLong(1),q.getString(2),contract,q.getLong(4));PinSnapshotProofR31.verified(db,run,contract);return true;}catch(RuntimeException broken){if(broken instanceof BudgetTokenSU1.Yield||broken instanceof java.util.concurrent.CancellationException||broken instanceof android.os.OperationCanceledException||Thread.currentThread().isInterrupted())throw broken;Error fatal=FailureDispositionR31.processFatalCause(broken);if(fatal!=null)throw fatal;return false;}}
++    static LoadState currentSourceState(SQLiteDatabase db,String hash) {
++        return hash==null || !hash.matches("[a-f0-9]{64}") ? LoadState.BAD_IDENTITY : pinSourceState(db,hash);
++    }
++
++    public static LoadResult loadCurrentResult(SQLiteDatabase db,String hash) {
++        LoadState state=currentSourceState(db,hash);
++        if(state!=LoadState.READY)return new LoadResult(state,null);
+         Pin pin=load(db,hash);
+-        if(pin==null)return null;
+-        try{require(db,hash,pin.revision);}
+-        catch(ResearchStoreR30R1.StaleResearch changed){return null;}
+-        return pin;
++        if(pin==null)return new LoadResult(LoadState.PIN_NOT_FOUND,null);
++        try { require(db,hash,pin.revision); }
++        catch(ResearchStoreR30R1.StaleResearch revision) { return new LoadResult(LoadState.REVISION_CHANGED,null); }
++        return new LoadResult(LoadState.READY,pin);
++    }
++
++    public static Pin loadCurrent(SQLiteDatabase db,String hash) {
++        return loadCurrentResult(db,hash).pin;
+     }
+     static long admittedRevisionR341(SQLiteDatabase db,String dataset){
+         requireReady(db);

@@ -1,0 +1,2604 @@
+{
+  "sourceCommit": "0913044f00ad8696862f0e2a0cbe3caa1529b29e",
+  "count": 236,
+  "files": [
+    {
+      "path": ".github/workflows/build-apk.yml",
+      "batches": [
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "56047babf585ff378aa42dfaa16b69631fc32f731581437b8c81449f1fdb494e",
+      "bytes": 30773,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": ".github/workflows/r27.yml",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "2af6b3c25edaaffd6473a53227d76826c3326e65e588ee4c856d26721ef0f37d",
+      "bytes": 10467,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/build.gradle",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "app/build/generated/r967/semantic_manifest.json",
+      "batches": [
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java",
+      "batches": [
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "app/lint.xml",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "app/src/androidTest/java/com/ethk3/novaonepro/DrawDependencyAndroidCP12Test.java",
+      "batches": [
+        "B04"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "e95e334cba4926a5a7cf60b25dcd22ac50bb49582245c230d7a2f7e1c0192de4",
+      "bytes": 8509,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/androidTest/java/com/ethk3/novaonepro/R342QualificationTestCases.java",
+      "batches": [
+        "B09"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "2d4345744a52280e2f56b415acdff6218178f78c73e66947d20c50b60a429302",
+      "bytes": 2956,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/androidTest/java/com/ethk3/novaonepro/R343RuntimeRepairInstrumentedTest.java",
+      "batches": [
+        "B02"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "9fe4e4b263806eabcd5ae3b80742306f51f9519560c67b1c185ce47ea0701dc0",
+      "bytes": 5841,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/androidTest/java/com/ethk3/novaonepro/R343WriterRuntimeInstrumentedTest.java",
+      "batches": [
+        "B02"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "ea4778734a4ff6995d50f32ebeaafc9d696f65849437496adcc9b34c714b9dda",
+      "bytes": 25184,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/androidTest/java/com/ethk3/novaonepro/R344B02StorageNativeTest.java",
+      "batches": [
+        "B02"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "app/src/androidTest/java/com/ethk3/novaonepro/R344B03SchedulerNativeTest.java",
+      "batches": [
+        "B03"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "app/src/androidTest/java/com/ethk3/novaonepro/R344B04RealtimeNativeTest.java",
+      "batches": [
+        "B04"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "app/src/androidTest/java/com/ethk3/novaonepro/R344B05CheckpointNativeTest.java",
+      "batches": [
+        "B05"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "app/src/androidTest/java/com/ethk3/novaonepro/R344B06TrainingNativeTest.java",
+      "batches": [
+        "B06"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "app/src/androidTest/java/com/ethk3/novaonepro/R344B07EvolutionNativeTest.java",
+      "batches": [
+        "B07"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "app/src/androidTest/java/com/ethk3/novaonepro/R344B08MatrixNativeTest.java",
+      "batches": [
+        "B08"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "app/src/androidTest/java/com/ethk3/novaonepro/R344B09QualificationNativeTest.java",
+      "batches": [
+        "B09"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "app/src/androidTest/java/com/ethk3/novaonepro/R344B10CoverageNativeTest.java",
+      "batches": [
+        "B10"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "app/src/androidTest/java/com/ethk3/novaonepro/R344B11DeliveryNativeTest.java",
+      "batches": [
+        "B11"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "app/src/androidTest/java/com/ethk3/novaonepro/R344SignedReportPressureTest.java",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "5bce0126b5a083501073c11ec1417c5600b787751bf3f4f859da2aef82b6787e",
+      "bytes": 4804,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/androidTest/java/com/ethk3/novaonepro/ReportCheckSliceR344Test.java",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "b10a67cb2aff670e834bb8f1cda16e4594950545bb7affbf5b356473e159b9ae",
+      "bytes": 9238,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/androidTest/java/com/ethk3/novaonepro/ReportSnapshotRecoveryR344Test.java",
+      "batches": [
+        "B02"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "app/src/androidTest/java/com/ethk3/novaonepro/ShadowCycleAndroidTest.java",
+      "batches": [
+        "B07"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "7b0fc1a9a087264d75ac358769f6e9821b77fc50bb69f3a8369e68fe78f1aabc",
+      "bytes": 12394,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/androidTest/java/com/ethk3/novaonepro/r952/R343TrainingNativeTest.java",
+      "batches": [
+        "B07",
+        "B09"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "e8197f4dd5df52829931b988f486e2fe884b51dc3cff04399da7effb005485b2",
+      "bytes": 21416,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/androidTest/java/com/ethk3/novaonepro/r952/R344EvolutionNativeTest.java",
+      "batches": [
+        "B07"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R335PreparedWriterRetryTest.java",
+      "batches": [
+        "B03"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "78a45cef4dcf9991ce53374015293a2fdb0edc026231107169bd508dbc24392e",
+      "bytes": 4053,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R343TypedRuleDonorAndroidTest.java",
+      "batches": [
+        "B05"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "576a2a5b9a3b93bdf089c81efb1578d8b87ea743bf492085c90f757f373170aa",
+      "bytes": 7906,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R344ConfirmationProjectionTest.java",
+      "batches": [
+        "B08"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R344LiveCacheInstrumentedTest.java",
+      "batches": [
+        "B04"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R344PreparedDatasetTest.java",
+      "batches": [
+        "B03"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R344SettlementProjectionTest.java",
+      "batches": [
+        "B08"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/ReportMetadataExportDeviceTest.java",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "06041f747944d888a32e52b74617837d581fe04c6e3406f6a9d5d73cc4aae48f",
+      "bytes": 14309,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/cpp/report_native_cp4.c",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "b671cefb49beb2ac38a77ede735769b1124562b727dca2e551b01201b8160c64",
+      "bytes": 37536,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/AnalysisSingleFlightR36.java",
+      "batches": [
+        "B04"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "ecdf12c667c45ace66a772e12289f4e09080b744ccf0e797f9edd6c03783460f",
+      "bytes": 21859,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+      "batches": [
+        "B04"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "1b0f91eab1ec585816606efdbad00cba34766eaad05d156bfcfec5919d74c665",
+      "bytes": 827013,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/BackgroundRuntimeCapabilityR811.java",
+      "batches": [
+        "B04"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "ca308ca506a50f502d1d3678d186ba6b7792b4244409e33d0e2c8ee5707a1a8f",
+      "bytes": 14384,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/CandidateCalibrationR932.java",
+      "batches": [
+        "B09"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "72fd66e9a434333a7e23fe4ee5bea0f2a3bb527109ef39f1560bdbf43d29d624",
+      "bytes": 41841,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/CertificateBundleServiceR929.java",
+      "batches": [
+        "B09"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "7e07152d224e4342e4a7f95e200f52fd6b12c5bde2022c19393437c440b436e2",
+      "bytes": 51799,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/CertifiedPredictionR974.java",
+      "batches": [
+        "B09"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "c3f325f57adcfac98cf2c6b497bac1821c7d4e46fd2aa856c8f790fc28832470",
+      "bytes": 39923,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ChartsRepositoryR27.java",
+      "batches": [
+        "B08"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "e1977bb4f91c92bb4296d7fa94a62087ff1fc0d4d32bf2ccab842b412a0f0c70",
+      "bytes": 16475,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/CheckpointAuditContinuationR343.java",
+      "batches": [
+        "B05"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "3b3a52efb1247f63892503f30479501613bdf5d521cece8f0872241235d5b5fa",
+      "bytes": 11960,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/CheckpointReportAuditR32.java",
+      "batches": [
+        "B05"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "f2d6093419a267fc1671f7c49b8939353012c2d1d5d6dcb6af79daee8685ed5d",
+      "bytes": 11672,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/CompleteReportFileR927.java",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "a62d846cffd9cd3b2b17e6805105b7f1a58c84164cacbb28127d54491db13b0b",
+      "bytes": 42329,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java",
+      "batches": [
+        "B02"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "bc81c09e4e72c73af71e72a893b8c9c49791c516c209a1a5d069df9fa40181ed",
+      "bytes": 56921,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
+      "batches": [
+        "B02",
+        "B03",
+        "B04"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "ea41a80c5420c40589df75e097d59d5c9a7288f0124a6940437d220c5ac34f3c",
+      "bytes": 253227,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/DecisionGateEngine.java",
+      "batches": [
+        "B09"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "160d2203723ad2bb12c0165b98524bf400b2566861a0e86a978810fb6e4837d0",
+      "bytes": 466603,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceSnapshotR36.java",
+      "batches": [
+        "B04"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "fe6aae460c2496aef7e84e054d80a6a19b23afa37e5b71f2bbe8634afe79f20e",
+      "bytes": 47303,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceWriterR36.java",
+      "batches": [
+        "B02",
+        "B04"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "2c357bfcac9f3fa81e1052ee3c4e19426e8b9ad8023fda8bccf48191ec0a55a7",
+      "bytes": 67078,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/FetchLedgerR925.java",
+      "batches": [
+        "B04"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "fe6f2e2fb9e3f34e7445a8eb57ee032ad7a496aad258f9dd0280b390f7db5ccd",
+      "bytes": 50463,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/FixedResearchWindowR932.java",
+      "batches": [
+        "B09"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "dfb9645ec5c90c75ea5e910fa9f7e8a5fb0e9b48189262f51a1cf8afd8c0329d",
+      "bytes": 31999,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/FixedWindowCertificatePublisherR932.java",
+      "batches": [
+        "B09"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "290db4473dce5da2ab70b7224d1f5e37704c534f694be9222787ae0db6a7f872",
+      "bytes": 52861,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java",
+      "batches": [
+        "B06",
+        "B09"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "3dcd69caa13afa46b71e473fd15a60674017bc45b2f439ce10aa7b4568fb6ea7",
+      "bytes": 70764,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/GlobalResearchScheduleR932.java",
+      "batches": [
+        "B09"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "97b9a0eccb9fca25fc0da433b667c87a4575b07d2972fa228984748c51969dbc",
+      "bytes": 44393,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/MainWriterFaultProjectionR342.java",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "cebbc9eddd7a963e7116185588e3cd1fcbf858f5143e44793d922be604b95f23",
+      "bytes": 7492,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/MatrixSnapshotFeedbackR930.java",
+      "batches": [
+        "B08"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "f597d4cc2f8db49864cae75320e569c0cb24978655fb6935f7417a27835e108a",
+      "bytes": 29870,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ModelEffectivenessAnalyzerR35.java",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "c941d8cd802c42149a790e65b42bca83fd634a6ba0235c737e8187e69659f295",
+      "bytes": 66694,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/OosAfterDrawWriterR36.java",
+      "batches": [
+        "B04"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "3247adfd6d2bae263bb5883e0538bd42eb03cd38f04aa69797a523ba4f9c6b76",
+      "bytes": 26525,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReleaseManifestR926.java",
+      "batches": [
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "b451b7f4524a6d7684ec668f94c087155d6291a404752ae3cdb8fbdee06ec755",
+      "bytes": 1986,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java",
+      "batches": [
+        "B01",
+        "B02"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "a22f236d1ae77f896ea46b6d964c2a754decc4b4456f758ccc7237fe5d5d0ddb",
+      "bytes": 63795,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportBudgetSU2.java",
+      "batches": [
+        "B02"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "e0aa464648a15413692e2d735a25d3557aae7d536512439e35cd8ccf1145cf5c",
+      "bytes": 5624,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportCatalogCP4.java",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "1374cdc652b3fee434ec6dc66db157d684035487a9a6e77b24b2d0ec6138ecb9",
+      "bytes": 35257,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportCheckRegistryCP12.java",
+      "batches": [
+        "B01",
+        "B10"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "6acbee129f52d63b5dab05875e72f5b5ea1adec1283ec26e7099903cccdbe429",
+      "bytes": 76292,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportCheckSliceR344.java",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "41d444e7752cb87c078b7c137b06ca34cf87398290b56a470dc73c726cba3d1c",
+      "bytes": 9731,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportCleanupR31.java",
+      "batches": [
+        "B02"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "581542218092bacbfbb3a72d7fd0ea9301e62bd081833c1925a195185480b6c5",
+      "bytes": 7262,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportDiagnosticEvidenceR64.java",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "1443c94ae9a3e637e420cbb3ce586b549c0df19836a089c8f3637b6112485e6c",
+      "bytes": 18767,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
+      "batches": [
+        "B01",
+        "B02",
+        "B04"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "4c4c1055068ffdcd646ccbe34c9501147b1be313c3fd2f2a0f7dd97cdb1964b4",
+      "bytes": 122473,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java",
+      "batches": [
+        "B01",
+        "B02",
+        "B04"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "47456115c7b8a90ca564e2071cf11cdbc5bf63e14a1296bb87f6b74cddf6a00b",
+      "bytes": 58224,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportMetadataStreamR81.java",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "893bbc45012a82ac066a945985cdaac9c14924cd2a94aabe05b10bd06688b304",
+      "bytes": 18279,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportNativeCP4.java",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "26eb2803cbc95db6e7fb638e81e101c7a490fa55f0268ca9895696f4eef71bba",
+      "bytes": 14137,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportPhaseBudgetR31.java",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "b3fd6655c47580d9bde6c102f1d43374808278a298a96024a1667d529021c1f4",
+      "bytes": 2070,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java",
+      "batches": [
+        "B01",
+        "B02"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "f4d0e220d7e2fc5d14d47a529aeed9f0ee74c1eb15cfb2014521dc654017d835",
+      "bytes": 36950,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportReadContextCP4.java",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "b847dad361017ac2c3d5090081c9fdba3b1a1007ae565a6b961f044e5f70c89b",
+      "bytes": 102727,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportSchemaSourceProviderR335.java",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "1c4bb3ad86c0f9a30d547e81ebb9a8e8473bace8d459765307cfbfe075d45f20",
+      "bytes": 11065,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportSemanticVerifierR31.java",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "213a0196575a7866297f72f9336fe4a7f294d90f5cffe8da6034ae828169836e",
+      "bytes": 18103,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportTextCP12.java",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "99dda3e9c7a3ca3f5c28492613554bee6d7ea5c46a0764897cbf8735cd828d5b",
+      "bytes": 8515,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchDashboardR924.java",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "eeee61e33b5a49e172c6303414de4091aa511a85213fbce43cea03daae49577a",
+      "bytes": 25219,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchEvaluationRunR967.java",
+      "batches": [
+        "B06",
+        "B09"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "4855ca104ecdbd53139188589400d17643a4cc64d8ef56c08baa69140d261081",
+      "bytes": 29332,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchGatePlanR967.java",
+      "batches": [
+        "B09"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "6ba5d77bdc2eb3424988020f4b2adba538665b1c6bf34a6d5204c5efc2cd9bff",
+      "bytes": 42069,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchLearningContinuityR912.java",
+      "batches": [
+        "B06"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "6d0cc7f240d611f7e47fd4c7c618ed21c73b13c74fd475d4efbc8f5e085705d5",
+      "bytes": 34585,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchMainlineContributionAuditR922.java",
+      "batches": [
+        "B08"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "0bfe25e6f6430e3d88aafae29112758259e6853eadce42a4f8998275efd9c891",
+      "bytes": 21221,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchPlatformStoreR929.java",
+      "batches": [
+        "B09"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "ecdca4ba0956a7accd5749d89400d16b37d681e70fba63041c1ee53a907be2ec",
+      "bytes": 66351,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchTablesActivityR31.java",
+      "batches": [
+        "B08"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "5d2eea2e54eccb9035036acedda82f87d4fdadeb6f37507dc14342d2f3a029ee",
+      "bytes": 5455,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchTaskQueueR967.java",
+      "batches": [
+        "B06",
+        "B07"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "864ccc38ef314c2f28177239d6ad7070825aa3ddf3f19bf42d3d2746ef1995ca",
+      "bytes": 23938,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchRepositoryR30R1.java",
+      "batches": [
+        "B00",
+        "B08"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "177e87510c21eb328cfbf60c270cfb9d2007b36f273077a9f7dba81ca3198117",
+      "bytes": 12495,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/RetentionArchiveProtocolCP12.java",
+      "batches": [
+        "B02"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "7e82eaeffedc610edf21ced4b1d1ae5ba6c0a1988a0af7f199011c4ba6d2b722",
+      "bytes": 8707,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/RetentionRevisionSchemaCP12.java",
+      "batches": [
+        "B02"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "590e63e362244281d1b7f09be627a15c4b034a36b8cbca28080c4f2bb2bc03ae",
+      "bytes": 48271,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/RetentionTableRegistryCP12.java",
+      "batches": [
+        "B02"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "6efe58ceec95d51e1de2767875b8ddd495199c05ae6691b753377da6b4fd66ee",
+      "bytes": 276287,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeAttemptObservabilityR926.java",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "dcb45958134dbb12f92f170b598caa9560a895ad85c2c536e66fdad9738c6b7d",
+      "bytes": 22122,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeFaultArchiveB01.java",
+      "batches": [
+        "B02"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "073191bab5e89a86e0d52e0cdde81a388d2d088b15ca171c9555ac5d998edf97",
+      "bytes": 5716,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeFaultOriginalStoreR335.java",
+      "batches": [
+        "B02"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "76d1aae7071edcfb4b7f175a28469b64c9722daf99016f1dc7b1395ddb29df13",
+      "bytes": 32357,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeHealthLedgerR36.java",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "6bdf054117eb076e679507122f3e6270b8387bbba99a0500b1b06e0619072046",
+      "bytes": 30859,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeObservabilityR925.java",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "d4953f290b87011e20cda25fc9a10b199ca4c63a0a2b054b2004a0022376e46c",
+      "bytes": 32394,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeObservationScopeR341.java",
+      "batches": [
+        "B01",
+        "B04"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "3ad1383ee9b165249f52dcf53cf5d285f46d5a83c5118f40180266374a701ef7",
+      "bytes": 7225,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeResourceAuditR927.java",
+      "batches": [
+        "B04"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "8b8fb626ecf3ec29f187db2628838ec073450b8cb894318d9545336751628039",
+      "bytes": 21641,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java",
+      "batches": [
+        "B03"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "3ecb4e94631799dff38fc40f6a4e2e396b6a259b40c671909ec1805b975ffce7",
+      "bytes": 154008,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ServiceHeartbeatStore.java",
+      "batches": [
+        "B01",
+        "B04"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "160f8b8e4ce09e5c040c0db9a6c6564dbb4943d38e3100d8130ff898f80edc7e",
+      "bytes": 80716,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/SettlementCoordinatorR815.java",
+      "batches": [
+        "B04"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "cd8c91f55a6df594b2b03e435a03ba2b90fd4a61fa919edcc2cf769d6bc3415b",
+      "bytes": 23985,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/SettlementEngine.java",
+      "batches": [
+        "B04"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "6b438d6640611a1d413b8b7a1b6faaac2321c1887ef9bee313350ae817ecd7c9",
+      "bytes": 115794,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/SettlementRecoverySupervisorR906.java",
+      "batches": [
+        "B04"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "278ecc08817ecb07a79574f8cdb491e12b5843cc546f819cb445490fc1bc96ce",
+      "bytes": 5515,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java",
+      "batches": [
+        "B04"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "7b51f1b0e4f5615b285d7f4e4411fa90a87e9e89dd763582059d3d8831ad4eed",
+      "bytes": 86722,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/SoftwareAuditR925.java",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "8d417027ee17a007a6202d0034994de2c7823e6d108ef1ffbccddc0b4a857937",
+      "bytes": 5549,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/StartupStageJournalR341.java",
+      "batches": [
+        "B02"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "114ee449a4cadfc7a70bcfbc18ade01430289bbe46eb842b7ae067b462973aa7",
+      "bytes": 29815,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/StorageMaintenanceServiceR82.java",
+      "batches": [
+        "B02"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "462af48c96b17a655cb0a77f7740e40a716fc1394a267ebd6bb9a622f8075210",
+      "bytes": 20271,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedResearchChoiceR932.java",
+      "batches": [
+        "B09"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "d8df77be1b214d8f6d3af9d5615bd82a6a44f228a8f3cd3806a1619eeb7da75d",
+      "bytes": 33123,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/WriteBudgetR341.java",
+      "batches": [
+        "B03"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "ca9a723165d15125de6b433818622cc20a2cbbec450b368c63e3e1da23c0fb4c",
+      "bytes": 8265,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/WriterFaultSnapshotViewR343.java",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "a3e271e04f3f00e658d849c0f8c123c9576697598aac6d4c817523da794ea808",
+      "bytes": 5753,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/CandidateCompilerR952.java",
+      "batches": [
+        "B07"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "200c062dae290825d78cf32db3a7a7c76c93b2b71bb86d5857212130de3d7d2f",
+      "bytes": 37781,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/CreationChangeKindR343.java",
+      "batches": [
+        "B07"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "781c3484587c1a88aef7f04c267eefbf5382cc19f43e661fd9a850bf739b1379",
+      "bytes": 6343,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
+      "batches": [
+        "B06",
+        "B07"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "9d715c67e9f140aba58d691564eb5c26c81a726d79c18c80b1bd1aabe92cebd0",
+      "bytes": 53013,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentTrainerCP9.java",
+      "batches": [
+        "B06",
+        "B07"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "96c9b80b9b5510c555492301ac467da65bd0593c04101bb0b9bf99142e4e1ee7",
+      "bytes": 26560,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java",
+      "batches": [
+        "B07"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "30aec42498ffe8c5a5c71b75a5eeb01643b5d5c8b7c677210e8384a15b2c68aa",
+      "bytes": 22076,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/HistoryContinuityR341.java",
+      "batches": [
+        "B05"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "71e9fab5e873d3887ff52070aee624c7a0b38d49ec24e5823f0ce54e1cf2cc54",
+      "bytes": 2587,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/LongScaleCountsR80.java",
+      "batches": [
+        "B05"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "b04eaae8bcb6255e3d071b04faf34dee1e928b06d17f5c00108c12cf38d7b06e",
+      "bytes": 6155,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/LongScaleSummaryR80.java",
+      "batches": [
+        "B05"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "39a54164af676d965e31fc02cf902b6d6a21080a568ed9b342ec57b4e75d1509",
+      "bytes": 26726,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java",
+      "batches": [
+        "B05",
+        "B06",
+        "B07"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "e20600e22fc4cebc305ca94ad27cd733420267249b22945718a45c53d499e009",
+      "bytes": 43606,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/ModernSeedFactoryCP12.java",
+      "batches": [
+        "B06"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "8ff12eca11940aa6b202d50fc38b264c031c2a95ef8f7773323cda6279015650",
+      "bytes": 26011,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/MutationGraphCP12.java",
+      "batches": [
+        "B07"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "46e7a3a046aa4772e43a7612c0c43547adf44d5c28e345dfee0de7c58314ca1f",
+      "bytes": 29642,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java",
+      "batches": [
+        "B05",
+        "B06",
+        "B07"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "e30ccd718219c953ef24536060ad113da8b3c90b84153ceba8ee079fd998ea8b",
+      "bytes": 60093,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java",
+      "batches": [
+        "B06",
+        "B07"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "87977da33c2d61ca3edaa85b9fba24e064595555be8e5d850a6f8f5ced6e2651",
+      "bytes": 24372,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/RollingFrozenPublisherR343.java",
+      "batches": [
+        "B07"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "f0a313506c9f3a85152a03a56ad0733e492e2d4321c7b4b5c1903f06c8804194",
+      "bytes": 42266,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java",
+      "batches": [
+        "B07"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "7f1303315c673d3c04b2abad88c2114e777a98b8e71f521a7dc3df75651a7737",
+      "bytes": 50682,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingRecoveryR343.java",
+      "batches": [
+        "B06"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "b3d418bebf37e091b9f0bb4004abd69f881e382bc53c1643064c5039ed02aded",
+      "bytes": 17600,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetPublicationR31.java",
+      "batches": [
+        "B08"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "30dc68e1d91bbe877086c00bd93cbd9946a45babc41114ff5209f797e6516b96",
+      "bytes": 30583,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetRuntimeR30.java",
+      "batches": [
+        "B08"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "dc68da1991f60facecffe1c1b6a6fd70e6cd496fa0c3cef4c6f4f3e65422db3f",
+      "bytes": 21854,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetStoreR30.java",
+      "batches": [
+        "B08"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "2ac3094a481deb7fa99164476348cf96137c0613c457ba58115d2ad3ec0f02a4",
+      "bytes": 17891,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomPublicationStoreR31.java",
+      "batches": [
+        "B07"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "f56e7cdc01522ec52b9bb518bf34851ac7af9470782e0503cfd2ba2292d3e8c5",
+      "bytes": 42934,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomWorldR27.java",
+      "batches": [
+        "B07",
+        "B08"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "74fd1e0f932edcb49005115715780623ad6e9ff667fa2764dd72af71398cd244",
+      "bytes": 33144,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CalibrationR30.java",
+      "batches": [
+        "B09"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "0c1572d4f8cf1e16bef1cde09f96e423b73a026e017e4da7e4b4614e30a4ec1b",
+      "bytes": 3550,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CalibrationRowsR27.java",
+      "batches": [
+        "B09"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "7cebe37ca9fcd89d0fd16482f3ef1640628e0b6e156f1a85e0c93ee2989fe0b0",
+      "bytes": 18744,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CapabilityNeedDiagnosticsR335.java",
+      "batches": [
+        "B07"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "d524a5b88139d7de73dd5480ce88b7276445cc75c4b49bdf889044d23ed08614",
+      "bytes": 8487,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CertificateGateR27.java",
+      "batches": [
+        "B09"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "67f17219474f6be6d30bed5a6c49541783c889f39c7c39fb486ca0705866597a",
+      "bytes": 8856,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ChartCacheR27.java",
+      "batches": [
+        "B08"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "b4150152f45c9346ad2b07c0c1df8f1cb3c40ed4b5c655093f5dde9fe15698cb",
+      "bytes": 34232,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CheckpointArtifactsR26.java",
+      "batches": [
+        "B05"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "00f42fd9f122deff4a4c656b0c4caa9360581d35c183dd9bb03b12241b8e7a0c",
+      "bytes": 43238,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CheckpointRecoveryR335.java",
+      "batches": [
+        "B05"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "566ae536b7f17ec86584c6470269be0d5fcbeaf49231f857575cc235a2fe187a",
+      "bytes": 20685,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ColdRebirthR34.java",
+      "batches": [
+        "B05"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "285c0023b6472380c36c68e33f14ad6ac937266a15cfded632e1508ebdebb8ca",
+      "bytes": 22013,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java",
+      "batches": [
+        "B09"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "750ea90845e5cbb236ace9d6db283a033bd3c008fb7fb8ee5a0f77fe26f8dfe9",
+      "bytes": 20001,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
+      "batches": [
+        "B05",
+        "B08"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "75e69b691201bf50c965c69768fa706fd485cc8f7aecbef0c998a6f88b01d7e3",
+      "bytes": 71508,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactoryCapabilityExperimentR31.java",
+      "batches": [
+        "B09"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "7252af2aae4cce1ba432f3da8618ba8a6cb5e72062437606cb24f0095ad839b6",
+      "bytes": 17941,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactoryCapabilityStoreR31.java",
+      "batches": [
+        "B09"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "9e23e8a8d806803c6cd4c27f23e7bcd30646f454579a506f8f984cba8907d993",
+      "bytes": 6487,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FamilyRegistryR26.java",
+      "batches": [
+        "B05",
+        "B07"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "cdeb4d130e40fb26d448ad5b7a980ed07215876d33e5c6d344cef4de0a371eeb",
+      "bytes": 11992,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FeatureCacheR27.java",
+      "batches": [
+        "B04"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "57b42988120b77edad6780163a2599ab4df04fdfcdf5d3fd36a7aa8e34b69a16",
+      "bytes": 61343,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FoundryCampaignR26.java",
+      "batches": [
+        "B07"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "c773d651a77661830d21c13a63764f12695d000f21d31b104bae9901d65c0cb9",
+      "bytes": 36035,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FrozenConfirmationR30.java",
+      "batches": [
+        "B08",
+        "B09"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "422d3d0cf7d70018735ecf6f25395e2a8262cb06cf3d4b23934f227a8e53bcf7",
+      "bytes": 12666,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ImprovementStoreR31.java",
+      "batches": [
+        "B08",
+        "B09"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "ee8e5096624c2936a0cb285f098fbb7ee73343f6f4e1df508ea93252f79b5909",
+      "bytes": 34138,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IssueTimelineR30.java",
+      "batches": [
+        "B04"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "7f387a30cad55ddda4217ac9bbddf056d1fc48cc53906e3b6f88a0c771f74288",
+      "bytes": 17147,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LegacyGenerationR26.java",
+      "batches": [
+        "B08"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "ae6c9aa19aff3a66d97df34d2eed4ac929b2c0a7db91d255e1803c6280ad754b",
+      "bytes": 20135,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
+      "batches": [
+        "B04",
+        "B09"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "7f6918607d702faf5eccf96a8bfac89a6b82237aa6d72af807de45f55d67a4eb",
+      "bytes": 43841,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineAdapterR31.java",
+      "batches": [
+        "B09"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "991ac070326275e4f59986389caccb417ac86511c69b8f0a2dfa0cfcadc08457",
+      "bytes": 4622,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java",
+      "batches": [
+        "B09"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "a52e01365e26b9688da15a2178e51d4535ddebc66c3d89c6d5a318ac1d0bfecb",
+      "bytes": 27066,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixRegistryR30.java",
+      "batches": [
+        "B08"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "f0c00876e882076d7c3da0e97444f26376969651a1e3cec5d2bd7085d38b5d5a",
+      "bytes": 6879,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixResearchR30R1.java",
+      "batches": [
+        "B08"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "7e48b7eb672e94a0ef44a72961fbc4654f5b7675c70f88a216ee96daeae5eaab",
+      "bytes": 19985,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixSnapshotSU2.java",
+      "batches": [
+        "B08"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "fad6ea58922c483f088aba0e8398bfa57d8dd5ffbc7580db1473b4d1197133fc",
+      "bytes": 10984,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixStoreSU2.java",
+      "batches": [
+        "B08"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "5059bef0754e177fae76efcdd65f342ce4a1b2c8e336ea9c40c29b5592bb1f80",
+      "bytes": 13581,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixTensorR30R1.java",
+      "batches": [
+        "B08"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "67fac1464516e3b3a65697f15aa82fb556707d68fa03e551e955aea5a9869145",
+      "bytes": 8252,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricDefinitionsR29.java",
+      "batches": [
+        "B10"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "935b9dfd35c692d61e12d8ff4a1513abc2fdcd71e0e68dafa9054ac26d67dc0f",
+      "bytes": 43862,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricEvaluatorR29.java",
+      "batches": [
+        "B04"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "5fa64e4e28badc8c6a899b8907cd2a247ae1cf12a6b244e30dcde865936752ae",
+      "bytes": 32576,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelPublicationR31.java",
+      "batches": [
+        "B08"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "e540ca4f04bc3161cd4bc3c43610ee7799c6b1fca56f0104a9eb1ebc9b85499a",
+      "bytes": 36365,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelStoreSU2.java",
+      "batches": [
+        "B08"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "fbe0d2073681337507713aad1d903269820dae1ecfc8fb531806569609c234d2",
+      "bytes": 14420,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelSurfaceStoreR30.java",
+      "batches": [
+        "B08"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "7a77ca1a0549cc426df1e4403e00367592b2320470e054aaebcebe378d539ccc",
+      "bytes": 10177,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayDatasetR27.java",
+      "batches": [
+        "B05"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "ce41c1b4289afb393303f05ed947d3609f0510a6ba8d1d005560773a0f6fcbe9",
+      "bytes": 19543,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayKnowledgeStoreR31.java",
+      "batches": [
+        "B05"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "eb0797818a7d1279b5d5f5d3d58fe825ad1ee25d03251bb983f66bf0e6595a11",
+      "bytes": 6992,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportInlineBudgetR343.java",
+      "batches": [
+        "B00"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "686a56794717f16b072b10d64f46b458b1aa6d7000970efb689ab499bd23d2ea",
+      "bytes": 1144,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportObjectIndexR30.java",
+      "batches": [
+        "B07",
+        "B08",
+        "B10"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "222e4b5fa9403ac5083d97bc1534f8f40e6879e0f59ad1d6ded5b6a1400d9ac7",
+      "bytes": 32186,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportR29.java",
+      "batches": [
+        "B10"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "c4d36932eca2fe592df3060159721b055f1d657fb56025c187ca47fc3bb794e7",
+      "bytes": 30778,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
+      "batches": [
+        "B00",
+        "B04"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "a9d5dc37eab26e26423dfaa115c375616270e9207ca9a3151b0125deb2872936",
+      "bytes": 78701,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchConsumptionStoreR31.java",
+      "batches": [
+        "B07",
+        "B08"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "52c997bb42ff5f86a598b49077473057b1e34fe2c35d127b3cc686706a2acbb7",
+      "bytes": 24412,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java",
+      "batches": [
+        "B07",
+        "B08"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "1db05020fa3ef84584baef09133d473943567512e1069cc967ce8a9e75dc4c3b",
+      "bytes": 45828,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputContextR33.java",
+      "batches": [
+        "B08"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "c7f2a8fd2511b44adf68491f3f09ed9eb306212443fc86210131ee90ee5c088b",
+      "bytes": 4980,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputPinR30R1.java",
+      "batches": [
+        "B05"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "365851c3016c56314e0df02e6cbc8121625a043bac06028722b0545d6c779043",
+      "bytes": 15250,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
+      "batches": [
+        "B08"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "3b9bed7d11a7d3c9d0316f6365d8fb878bce3e22a105ef1b78b8485c68db3758",
+      "bytes": 42919,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchPoolR27.java",
+      "batches": [
+        "B02",
+        "B03",
+        "B08"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "a59aa581c392fa9ba82963ef38885565fb954d5479d7abe4a04c8119db0a9125",
+      "bytes": 60173,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchProvenanceGraphR30R1.java",
+      "batches": [
+        "B08"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "c067b8ff3280c2e5749f1358fc8e637482651a7ce81e694209638c9a68adbed4",
+      "bytes": 10441,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchResultContractR31.java",
+      "batches": [
+        "B08",
+        "B09"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "35f4c68cbf7a9a0b6b555fbc491ffb57cddb5107f2268e3f3f38cc909754552d",
+      "bytes": 7288,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java",
+      "batches": [
+        "B03",
+        "B08"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "6372eeabe2a9586df4cac1c07f0eea839f584a42cd09355cf3e2b6408c74c8ce",
+      "bytes": 22535,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStudyTaskR30R1.java",
+      "batches": [
+        "B08"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "5d9f0fa99aa72899be635a62463bf391fc9e36408efaf3e2c8b37a63318486c5",
+      "bytes": 9447,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchTableAdaptersR30R1.java",
+      "batches": [
+        "B08"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "ccc8f09dd170db84026204cbe64e4af101ef4509790ea0eff82928f01f3497b9",
+      "bytes": 14993,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java",
+      "batches": [
+        "B02",
+        "B03"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "9605291b4de381dd3afd910dd97cea85e1067c2282aa89431a88d68fd3886df3",
+      "bytes": 21736,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RetentionMigrationR34.java",
+      "batches": [
+        "B03"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "f351d5ec4c1d6f728712c916611bff43a44c955d03ce1f72d28d1584d355e74c",
+      "bytes": 26582,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java",
+      "batches": [
+        "B03",
+        "B04",
+        "B06"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "b828ef7514a1042c554e0f1e4ac8051b8ea33c73102ec8f9d3d95944493ac253",
+      "bytes": 113468,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
+      "batches": [
+        "B03",
+        "B04",
+        "B05",
+        "B09"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "0ee789e680463045ec5bb962c565d85d223f0e16a2322931bff5a8710e1d8f0c",
+      "bytes": 78536,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SequentialQualificationR27.java",
+      "batches": [
+        "B09"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "88c93df87efeb3b127fdd9b37bb1a838bc66f6bd5e1b8f6ed2f072921b04ee35",
+      "bytes": 5959,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TypedGenerationRuleR342.java",
+      "batches": [
+        "B07"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "575d731c61cb8899ab9280ecb151827dbae07bdee6e1098ded5fcb7aa6d05e77",
+      "bytes": 7237,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/VerifiedImprovementR31.java",
+      "batches": [
+        "B09"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "f9af6b53c931613c237c62059d31b2e1f597c1b3b298e6aac6f6c6ad3edb9e76",
+      "bytes": 13319,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WarmCandidateR26.java",
+      "batches": [
+        "B05"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "281a4aa65e53f48c6eca5e43f04966a22c1cf2df67aa0df184057606b86bc97c",
+      "bytes": 22873,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldFaultsR31.java",
+      "batches": [
+        "B02"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "6bab54537bce052814e8d13a3ccc1b10f7c611b5c4d1587bd64ca51d9ba6aba9",
+      "bytes": 31046,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldLedgerR30.java",
+      "batches": [
+        "B02",
+        "B04"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "5e2a21f322dc59c6f44575407044d39c62359c23247e715b2c42df31a430abc2",
+      "bytes": 12651,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/test/java/com/ethk3/novaonepro/Field173WriterFaultSnapshotScopeTest.java",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "dc9287a2fdfd3dd88cb062edd6d85815deeb44d774a666b36d88126f377b2c69",
+      "bytes": 4858,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/test/java/com/ethk3/novaonepro/R344B02StorageContractTest.java",
+      "batches": [
+        "B02"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "app/src/test/java/com/ethk3/novaonepro/R344B03SchedulerContractTest.java",
+      "batches": [
+        "B03"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "app/src/test/java/com/ethk3/novaonepro/R344B04RealtimeContractTest.java",
+      "batches": [
+        "B04"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "app/src/test/java/com/ethk3/novaonepro/R344B05CheckpointContractTest.java",
+      "batches": [
+        "B05"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "app/src/test/java/com/ethk3/novaonepro/R344B06TrainingContractTest.java",
+      "batches": [
+        "B06"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "app/src/test/java/com/ethk3/novaonepro/R344B07EvolutionContractTest.java",
+      "batches": [
+        "B07"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "app/src/test/java/com/ethk3/novaonepro/R344B08MatrixContractTest.java",
+      "batches": [
+        "B08"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "app/src/test/java/com/ethk3/novaonepro/R344B09QualificationContractTest.java",
+      "batches": [
+        "B09"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "app/src/test/java/com/ethk3/novaonepro/R344B10CoverageContractTest.java",
+      "batches": [
+        "B10"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "app/src/test/java/com/ethk3/novaonepro/R344B11DeliveryContractTest.java",
+      "batches": [
+        "B11"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "app/src/test/java/com/ethk3/novaonepro/strategyv2/R31PreparedWriteContractTest.java",
+      "batches": [
+        "B03"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "8d933c1380a9796d896c314400e16ee7abf63d66dcb0b820aab83c94b3f59601",
+      "bytes": 8794,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "gradle/wrapper/gradle-wrapper.properties",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "release/field173_plan_binding.json",
+      "batches": [
+        "B00"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "0f281a798a009b7971eda59cc7d2dd9a4d5ab5d5785bf742ba95d60426d2b4c8",
+      "bytes": 345,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "release/field211_execution_policy.json",
+      "batches": [
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "release/field211_plan_binding.json",
+      "batches": [
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "8ef1939f4592313ec6d86a12bf1e348d21589d258bc7053002f7c6682ba03e1d",
+      "bytes": 348,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "release/r82_training_invalidation.json",
+      "batches": [
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "cf3e93097e35cb251dc78c385b94ae8f63515a9880f664cc3ff2e02320879350",
+      "bytes": 636187,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "release/release_identity.properties",
+      "batches": [
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "6838bfea9d218d92980a9130c0796290cff4853f327c4c3c13f2ac914b0a00f9",
+      "bytes": 562,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "release/release_manifest.json",
+      "batches": [
+        "B00",
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "0eea8499d381080455dfdedf685783b942b117b4b6dbd9d1d24f59bcdbbd84f7",
+      "bytes": 1361,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "release/research_dependencies_r967.json",
+      "batches": [
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "50a18373cefdc5245fa9e704b0f29660e9c261faad6d837745f61fe0ed2919ad",
+      "bytes": 301480,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "tools/r33/package_ci_candidate.py",
+      "batches": [
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "tools/r33/run_release_build.py",
+      "batches": [
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "tools/r341/publish_delivery_manifest.py",
+      "batches": [
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "tools/r342/ci_candidate_tests.py",
+      "batches": [
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "7ec01e9a779a991327f02f0528a6e19b4e6fad5b0ddb6be1ebe875d0a5c07caa",
+      "bytes": 31896,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "tools/r342/release_delivery.py",
+      "batches": [
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "5f3cdb5c59ca89e2a8e14801130233aabaa7b48e506cca12fd10e87a43f3d13b",
+      "bytes": 9519,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "tools/r343/build_identity.py",
+      "batches": [
+        "B00"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "tools/r343/prepare_field_batch.py",
+      "batches": [
+        "B00",
+        "B11"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "tools/r343/rebind_semantic_inputs.py",
+      "batches": [
+        "B00"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "tools/r343/run_report_resume_probe.py",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "tools/r344/b01_report_cases.py",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "bd384e7314042a25efff4a123176ed4dac8c70be5c61a3ce5b7f2e5291582daf",
+      "bytes": 18411,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "tools/r344/b02_storage_cases.py",
+      "batches": [
+        "B02"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "tools/r344/b03_scheduler_cases.py",
+      "batches": [
+        "B03"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "tools/r344/b04_realtime_cases.py",
+      "batches": [
+        "B04"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "tools/r344/b05_checkpoint_cases.py",
+      "batches": [
+        "B05"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "tools/r344/b06_training_cases.py",
+      "batches": [
+        "B06"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "tools/r344/b07_evolution_cases.py",
+      "batches": [
+        "B07"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "tools/r344/b08_matrix_cases.py",
+      "batches": [
+        "B08"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "tools/r344/b09_qualification_cases.py",
+      "batches": [
+        "B09"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "tools/r344/b10_coverage_cases.py",
+      "batches": [
+        "B10"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "tools/r344/b11_delivery_cases.py",
+      "batches": [
+        "B11"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "tools/r344/build_identity.py",
+      "batches": [
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "f2921e3b3d91657c36130b0858ca2402c0c804e12583680f71f3594747f28a61",
+      "bytes": 13106,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "tools/r344/case_catalog.py",
+      "batches": [
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "c6a3937bb190742a41ab42469b49af0109346bf7bc919c97cbd2bfbe1193754b",
+      "bytes": 6726,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "tools/r344/prepare_field_batch.py",
+      "batches": [
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "4f342c5598557d7e6b5f72f23b4bc72b512867bfbfa336579197c345baf7e78b",
+      "bytes": 6066,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "tools/r344/report_interactions.py",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "fe416a4c92da2948ebc69dbf54f967ef9340482aaa9e0cfdcaa3045cc0b7278d",
+      "bytes": 11235,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "tools/r344/run_report_check_budget_probe.py",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "7f5a5e2700633048dd4e872eb14bd537bb0cc1467e8bab6d41aab536dced3038",
+      "bytes": 13580,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "tools/r344/test_acceptance_window_query.py",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    },
+    {
+      "path": "tools/r344/test_coverage_query.py",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "afca49b1769521a5236dcb8ec2894704260aaf52b440c30449d6027643f3b420",
+      "bytes": 2647,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "tools/r344/verify_signed_report_recovery.py",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": true,
+      "sha256": "4b1337aaf1c2c80c45032b534aa2cc64cb93161bdb470b006519dfd2c638bc95",
+      "bytes": 3575,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "verification/r36-stubs/com/ethk3/novaonepro/BuildConfig.java",
+      "batches": [
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11"
+      ],
+      "existsInReviewedSource": false,
+      "sha256": null,
+      "bytes": null,
+      "scope": "PROPOSED_OR_UNMATERIALIZED_PATH_VERIFY_BEFORE_EDIT"
+    }
+  ]
+}

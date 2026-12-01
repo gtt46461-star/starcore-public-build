@@ -1,0 +1,24 @@
+{
+  "planCommit": "c7fd5e8d08e3d8cc361a6b4d6c8fd978fb8fe93f",
+  "repairBatch": "B00",
+  "sourceTree": "7023323a476ec239b9d12195fe5bae7c73423521",
+  "apkSha256": "eae8de644abf813991ae46bd84a30ac963a98cdb8dc44207e344c295c7206fc9",
+  "buildRun": "46573828511",
+  "caseCatalogSha256": "0a65d5ac08c51637705100823e60c8a43f49e947241f8a6326908a946e14a718",
+  "runnerManifestSha256": "369b45b655c7eb4999aa54bc596e08d6f7286d8ea2ea5e6102d7920055ae1668",
+  "executionId": "46573828511/fca1560f941925e306a2a621e71edab0c353e1ea/B00/eae8de644abf813991ae46bd84a30ac963a98cdb8dc44207e344c295c7206fc9",
+  "cases": {
+    "R344-001": {
+      "field211-original-installation.json": "27825dad7f59c8ec493e09bf037ca3b46863705252e3d8869b696023e021b2aa",
+      "cover-install.json": "332b696e6a0159e7320e55485ffe83217e789a3bd0d27219cd46d590533292b2",
+      "signed-report-readbacks.json": "56aa996b2f1115695a5a28bbf45e8cd1b7d46be6b4bbe07891065097e06a5d27",
+      "field211-upgrade-rows.json": "284ca8ea5c0aac3daa24830dccc66cfbe73094e5de45bf0935a8daf4a73f469d",
+      "field211-cancel.json": "ce8f453fd545e67b89f28baef07366c384ab2a3fd6975d3553442399c18b423c",
+      "field211-share.json": "ff9894d44ff3eb5fd0fe5920c275effb0f99d9d10ed69a6e19b7d323f66681c8"
+    },
+    "R344-002": {
+      "field211-original-installation.json": "27825dad7f59c8ec493e09bf037ca3b46863705252e3d8869b696023e021b2aa",
+      "baseline-check.json": "164e0c46e55b0bc48448ed69826f02f95a28b9c10dd681b78fbc0d55b70f8ee8"
+    }
+  }
+}

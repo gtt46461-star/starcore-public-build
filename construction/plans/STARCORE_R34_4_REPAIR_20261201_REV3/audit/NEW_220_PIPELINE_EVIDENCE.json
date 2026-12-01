@@ -1,0 +1,1884 @@
+{
+  "source": "new_report_33704/full",
+  "snapshot": "522c74c37b9675b67dcfedbfe3d97020429452f0bb77237ff8f04e3a825c68dc",
+  "sourceCommit": "fca1560f941925e306a2a621e71edab0c353e1ea",
+  "verifiedInstallation": {
+    "state": "VERIFIED_INSTALLATION",
+    "sourceCommit": "fca1560f941925e306a2a621e71edab0c353e1ea",
+    "installedVersionCode": 577311220,
+    "apkSha256": "eae8de644abf813991ae46bd84a30ac963a98cdb8dc44207e344c295c7206fc9",
+    "certificateSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+    "releaseManifestSha256": "b59f69a9b3073b87abec751d0f89ddbc5f575228b04c13611a363baa29116b07"
+  },
+  "table_counts_retained_not_current_source": {
+    "candidate_audit": 0,
+    "candidate_evidence": 0,
+    "causal_factor_matrix": 0,
+    "dynamic_freeze_matrix": 2,
+    "full_candidate_scan": 0,
+    "main_chain_candidate_snapshot": 0,
+    "position_cause_matrix": 0,
+    "promotion_candidate": 0,
+    "r26_candidate": 50,
+    "r26_checkpoint_artifact": 632,
+    "r26_checkpoint_receipt": 415,
+    "r26_statistic_training_step": 714,
+    "r26_training_step": 3453,
+    "r27_certificate": 0,
+    "r27_evolution_cursor": 1,
+    "r27_live_frozen": 0,
+    "r27_live_shadow": 0,
+    "r27_policy": 0,
+    "r29_legacy_model_checkpoint": 0,
+    "r29_model_checkpoint": 1,
+    "r30_frozen_confirm": 0,
+    "r30_keep_r26_candidate": 0,
+    "r30_keep_r26_checkpoint_receipt": 0,
+    "r30_keep_r27_certificate": 0,
+    "r30_keep_r27_live_frozen": 0,
+    "r30_keep_r27_live_shadow": 0,
+    "r30_keep_r27_policy": 0,
+    "r30_keep_r29_legacy_model_checkpoint": 0,
+    "r30_keep_r29_model_checkpoint": 0,
+    "r30_keep_r30_frozen_confirm": 0,
+    "r30_keep_r30_model_artifact": 0,
+    "r30_keep_r30_model_call": 0,
+    "r30_keep_r30_model_surface": 0,
+    "r30_keep_r30r1_analysis_run": 0,
+    "r30_keep_r30r1_consume": 0,
+    "r30_keep_r30r1_proposal": 0,
+    "r30_keep_r30r1_research_measure": 0,
+    "r30_keep_research_matrix_snapshot_r930": 0,
+    "r30_keep_su2_matrix_snapshot": 0,
+    "r30_model_artifact": 0,
+    "r30_model_call": 0,
+    "r30_model_surface": 0,
+    "r30_retention_boot_checkpoint": 30,
+    "r30r1_analysis_run": 31,
+    "r30r1_chart_cache": 28,
+    "r30r1_consume": 0,
+    "r30r1_proposal": 0,
+    "r30r1_research_measure": 538,
+    "r30r1_task_progress": 20,
+    "r31_gc_checkpoint_scratch": 1,
+    "r31_keep_checkpoint": 55,
+    "r31_startup_checkpoint_receipt": 10,
+    "r31_startup_checkpoint_source": 1,
+    "r335_checkpoint_recovery": 0,
+    "r335_checkpoint_recovery_cursor": 1,
+    "r341_checkpoint_recovery_observation": 0,
+    "r952_candidate": 6,
+    "r952_candidate_funnel": 149,
+    "r952_candidate_predraw": 50,
+    "r952_matrix_feedback": 48,
+    "r952_matrix_snapshot": 50,
+    "r952_research_outbox": 48,
+    "r958_frozen_candidate": 0,
+    "r967_numeric_training_input": 50,
+    "r967_numeric_training_run": 5,
+    "real_trade_ledger": 0,
+    "research_action_input_boundary_cp12": 7,
+    "research_action_proposal_cp12": 0,
+    "research_action_result_binding_cp12": 0,
+    "research_action_teacher_binding_cp12": 0,
+    "research_action_teacher_witness_cp12": 0,
+    "research_action_v2": 7,
+    "research_candidate_cal_model_r932": 0,
+    "research_candidate_cal_observation_r932": 0,
+    "research_candidate_cal_study_r932": 0,
+    "research_candidate_execution_r932": 0,
+    "research_candidate_identity_r932": 20,
+    "research_cp4_candidate_resource": 0,
+    "research_creation_attempt_r932": 24,
+    "research_creation_cursor_r932": 1,
+    "research_development_receipt_v2": 0,
+    "research_family_creation_cp12": 7,
+    "research_finding_evidence_v2": 0,
+    "research_finding_v2": 12,
+    "research_long_creation_r81": 0,
+    "research_matrix_checkpoint_v2": 49,
+    "research_matrix_input_cp12": 79,
+    "research_matrix_regime5_cp12": 0,
+    "research_matrix_snapshot_r930": 0,
+    "research_matrix_spec_cp12": 91,
+    "research_matrix_terminal_cp12": 24,
+    "research_molecule_import_checkpoint_cp12": 1,
+    "research_task_checkpoint_v2": 0,
+    "research_training_attachment_cp12": 0,
+    "research_training_feature_cursor_cp12": 4,
+    "research_training_feature_row_cp11": 1100,
+    "research_training_input_v2": 4,
+    "research_training_protocol_attachment_cp12": 0,
+    "research_training_protocol_v2": 5,
+    "research_training_recovery_r343": 2,
+    "research_training_registration_row_cp12": 0,
+    "rule_health_matrix": 0,
+    "seed_cause_matrix": 0,
+    "shadow_candidates": 0,
+    "source_health_matrix": 0,
+    "state_health_matrix": 0,
+    "su1_burst_checkpoint": 1,
+    "su1_outbox": 0,
+    "su1_runtime_checkpoint": 0,
+    "su2_matrix_snapshot": 0,
+    "teacher_matrix_combo_profile": 0,
+    "teacher_matrix_profile": 0,
+    "teacher_matrix_report": 0,
+    "teacher_matrix_sample": 0,
+    "teacher_matrix_state_profile": 0,
+    "teacher_number_matrix": 0,
+    "third_guard_matrix": 0,
+    "v20_action_matrix": 0,
+    "v20_cause_matrix": 0,
+    "v20_link_candidate_snapshot": 0,
+    "v51_permutation_matrix": 240,
+    "v57_candidate_coverage_r925": 0,
+    "v57_research_action_label_r811": 443488,
+    "v57_research_candidate_outcome_r811": 0,
+    "v57_research_candidate_r811": 612,
+    "v57_research_candidate_r815": 0,
+    "v57_research_candidate_score_r900": 0,
+    "v57_research_hypothesis_r811": 0,
+    "v57_runtime_event_outbox_r926": 33068,
+    "v57_settlement_outbox_r906": 212
+  },
+  "chapter_metrics_retained": [
+    {
+      "id": "R30_01",
+      "title": "第1章 胜率真相与独立样本",
+      "status": "INSUFFICIENT",
+      "metrics": {
+        "activeCertificates": 0,
+        "bestFutureHr": null,
+        "futureActs": 0,
+        "futureHits": 0,
+        "futurePeriods": 0,
+        "independentFutureIssues": 0,
+        "maxFuturePeriods": 0,
+        "qualifiedExperiments": 0
+      }
+    },
+    {
+      "id": "R30_02",
+      "title": "第2章 进化与独立确认",
+      "status": "RECORDED_UNVALIDATED",
+      "metrics": {
+        "behaviorDuplicates": 0,
+        "confirmationReservations": 0,
+        "confirmedPackets": 0,
+        "evolutionAttempts": 50,
+        "generations": 0,
+        "policyObjects": 0
+      }
+    },
+    {
+      "id": "R30_03",
+      "title": "第3章 运行与时延",
+      "status": "RECORDED_UNVALIDATED",
+      "metrics": {
+        "runtimeTasks": 64,
+        "timelineEvents": 338996,
+        "writerHardViolations": 38882,
+        "writerWindows": 100626
+      }
+    },
+    {
+      "id": "R30_04",
+      "title": "第4章 任务活性",
+      "status": "RECORDED_UNVALIDATED",
+      "metrics": {
+        "runtimeTasks": 64,
+        "taskProgressRows": 4097
+      }
+    },
+    {
+      "id": "R30_05",
+      "title": "第5章 真实数据与时点边界",
+      "status": "RECORDED_UNVALIDATED",
+      "metrics": {
+        "draws": 5000,
+        "importedRows": 0,
+        "openQualificationConflicts": 0,
+        "pitViolations": 0,
+        "qualificationReceipts": 0,
+        "receiptStateMismatches": 0
+      }
+    },
+    {
+      "id": "R30_06",
+      "title": "第6章 十位置模型与校准",
+      "status": "RECORDED_UNVALIDATED",
+      "metrics": {
+        "calibratedPolicies": 0,
+        "modelCalls": 0,
+        "modelCheckpoints": 1,
+        "modelSurfaceRows": 0
+      }
+    },
+    {
+      "id": "R30_07",
+      "title": "第7章 原子分子矩阵与能力",
+      "status": "RECORDED_UNVALIDATED",
+      "metrics": {
+        "atoms": 0,
+        "molecules": 64,
+        "nativeMatrixRows": 0,
+        "registeredCapabilities": 82,
+        "su2MatrixRows": 0
+      }
+    },
+    {
+      "id": "R30_08",
+      "title": "第8章 资格、证书与主链解释",
+      "status": "RECORDED_UNVALIDATED",
+      "metrics": {
+        "activeCertificates": 0,
+        "decisionMismatches": 0,
+        "decisionRecords": 3653,
+        "qualifiedExperiments": 0,
+        "revocationEvents": 0,
+        "revokedPolicies": 0,
+        "unsafeDecisionMismatches": 0
+      }
+    },
+    {
+      "id": "R30_09",
+      "title": "第9章 升级连续性",
+      "status": "RECORDED_UNVALIDATED",
+      "metrics": {
+        "abiChecks": 0,
+        "abiFingerprints": 0,
+        "legacyExports": 9,
+        "modelCheckpoints": 1
+      }
+    },
+    {
+      "id": "R30_10",
+      "title": "第10章 消融与修复证据",
+      "status": "INSUFFICIENT",
+      "metrics": {
+        "ablationRows": 0,
+        "behaviorDuplicates": 0,
+        "birthRejections": 0
+      }
+    },
+    {
+      "id": "R30_11",
+      "title": "第11章 导出、存储与证据保留",
+      "status": "RECORDED_UNVALIDATED",
+      "metrics": {
+        "retainedCertificateArchives": 0,
+        "retainedModelObjects": 0,
+        "storageCategories": 10
+      }
+    },
+    {
+      "id": "R30_12",
+      "title": "第12章 实施、运行与验收差距",
+      "status": "INSUFFICIENT",
+      "metrics": {
+        "activeCertificates": 0,
+        "futurePeriods": 0,
+        "qualifiedExperiments": 0,
+        "receiptStateMismatches": 0,
+        "unsafeDecisionMismatches": 0
+      }
+    }
+  ],
+  "lifecycle": {
+    "atomNetPublicationCapacityR33": {
+      "fullOriginal": "verified snapshot.db / lifecycle owner tables and r31-risk-contract cache panels",
+      "originalProjectionBytes": 2225,
+      "originalProjectionSha256": "70f7ec0588b047d08a416b7db9956448204e689ff1f436c0349d5f84422a4a70",
+      "readFinishedAt": 1796111294627,
+      "readOnly": true,
+      "readStartedAt": 1796111293173,
+      "sourceScope": "SEPARATE_LIFECYCLE_READS_AFTER_FACT_WATERMARK",
+      "status": "READ_OK_NOT_A_HEALTH_VERDICT",
+      "value": {
+        "activeDatasetHash": "ae219ff32f5ccd100994624ac1cfaa166df1f393d2daa65dc056bc1f7c96dc5b",
+        "activeParentStateHash": "f54e3873bf3230e7780585f13633b93dcfc27bdb4fd60e0c4c2556cbb2bf3389",
+        "activePublicationRowsRemaining": 4084,
+        "activeReservationPublicationRows": 12,
+        "activeReservationSampleBytes": 1166400,
+        "activeReservationSampleRows": 720,
+        "activeSampleBytesRemaining": 133051328,
+        "activeSampleRowsRemaining": 99280,
+        "admissionScope": "CURRENT_OWNER_DATASET_MATERIALIZED_SEGMENTS_PLUS_CURRENT_PARENT_PREPARED_RESERVATIONS;HISTORICAL_NO_SAMPLE_PUBLICATIONS_ARE_NOT_ACTIVE_SLOTS",
+        "archiveMaintenance": {
+          "boundedFailureExamples": [],
+          "failureExampleLimit": 16,
+          "learnerPrerequisite": false,
+          "maxRetryMs": 1800000,
+          "statusCounts": [
+            {
+              "maxAttempts": 33,
+              "objects": 7,
+              "status": "ARCHIVED"
+            },
+            {
+              "maxAttempts": 59,
+              "objects": 11,
+              "status": "CLAIMED"
+            }
+          ],
+          "task": "r27-atomnet-archive"
+        },
+        "artifactRootByteLimit": 268435456,
+        "artifactRootFileLimit": 8192,
+        "artifactRootUsage": "NOT_MEASURED_BY_THIS_SQL_QUERY",
+        "coldArchiveReclamationImplemented": true,
+        "coldSampleArchiveRows": 380,
+        "coldSampleArchiveSegments": 7,
+        "historicalEvidenceDisposition": "PUBLICATION_IDENTITIES_RETAINED;VERIFIED_SAMPLE_ARCHIVES_READABLE;HOT_CAS_DUPLICATES_MAY_MOVE_TO_LOSSLESS_COLD_TIER",
+        "historicalRowsAreAdmissionQuota": false,
+        "inferencePublicationPolicy": "COMPLETE_ISSUES_ONLY_FROM_V2;LEGACY_V1_PARTIAL_ROWS_REMAIN_ORIGINALS",
+        "newPublicationAdmission": "WITHIN_ACTIVE_RESERVATION_LIMITS_ARTIFACT_CAPACITY_SEPARATE",
+        "physicalReleaseAccounting": "SQLITE_ROW_RETIREMENT_ONLY_REUSES_PAGES;COLD_PHYSICAL_BYTES_AND_CLAIMED_GC_UNLINKS_ACCOUNTED_SEPARATELY",
+        "preparedPublicationRows": 0,
+        "publicationRowLimit": 4096,
+        "publicationRows": 19,
+        "publishedModelRows": 0,
+        "publishedPublicationRows": 19,
+        "remainingValidation": "DEVICE_BACKGROUND_AND_CRASH_RECOVERY;NATURAL_LONG_RUNNING_CAPACITY;NO_FUTURE_QUALITY_INFERENCE",
+        "reservedSampleByteLimit": 134217728,
+        "reservedSampleBytes": 1782000,
+        "reservedSampleRowLimit": 100000,
+        "reservedSampleRows": 1100,
+        "sourceFiles": [
+          "AtomNetPublicationR31.java",
+          "AtomNetStoreR30.java",
+          "CheckpointArtifactsR26.java",
+          "CheckpointReferencesR26.java",
+          "CheckpointGcStoreR31.java",
+          "MainlineModelBindingR31.java",
+          "ReportAttachmentClosureCP12.java"
+        ],
+        "status": "MEASURED_CAPACITY_AND_ARCHIVE_ACTIVITY_NOT_LONG_TERM_PASS"
+      }
+    },
+    "checkpointGcR31": {
+      "fullOriginal": "verified snapshot.db / lifecycle owner tables and r31-risk-contract cache panels",
+      "originalProjectionBytes": 1025,
+      "originalProjectionSha256": "3b37e49980cb92064391599fb34fb6d69c61e726be7700715e3b97b94c2f7741",
+      "readFinishedAt": 1796111293173,
+      "readOnly": true,
+      "readStartedAt": 1796111292105,
+      "sourceScope": "SEPARATE_LIFECYCLE_READS_AFTER_FACT_WATERMARK",
+      "status": "READ_OK_NOT_A_HEALTH_VERDICT",
+      "value": {
+        "LIVEBytes": 67701696,
+        "LIVECount": 795,
+        "lastActualCollection": {
+          "actualReleasedBytesThisSlice": 0,
+          "candidateCursorR324": "",
+          "coldPreparationBytesReleased": 0,
+          "coldPreparationFilesRemoved": 0,
+          "deletingCursorR324": "",
+          "failureClass": "java.lang.IllegalStateException",
+          "hashVerifiedBytesThisSlice": 0,
+          "localFileFailureExamples": [],
+          "localFileFailuresThisSlice": 0,
+          "observedAt": 1795269284085,
+          "scratch": {
+            "canonicalArtifactsConsidered": 0,
+            "changedIdentitiesPreserved": 0,
+            "claimedThisSlice": 0,
+            "hashVerifiedBytesThisSlice": 0,
+            "owner": "R31_CHECKPOINT_SCRATCH_GC_1",
+            "physicalUnlinkedBytesThisSlice": 0,
+            "physicalUnlinkedFilesThisSlice": 0,
+            "releasedBytesCommittedThisSlice": 0,
+            "retriedThisSlice": 0,
+            "state": "COMPLETED_BOUNDED_SCRATCH_SLICE"
+          },
+          "state": "BLOCKED_OR_INCOMPLETE_ORIGINALS_PRESERVED",
+          "verifiedFilesThisSlice": 0
+        },
+        "owner": "CheckpointGcStoreR31",
+        "receipts": 0,
+        "scope": "HASH_VERIFIED_R26_CHECKPOINT_CAS; KEEP_ORIGINALS_HAVE_THEIR_OWN_OWNER",
+        "state": "DURABLE_STATE_AVAILABLE_NOT_A_HEALTH_VERDICT",
+        "unlinkRetries": 0,
+        "verifiedHistoricalReleasedBytes": 0
+      }
+    },
+    "checkpointRecoveryR335": {
+      "fullOriginal": "verified snapshot.db / lifecycle owner tables and r31-risk-contract cache panels",
+      "originalProjectionBytes": 290,
+      "originalProjectionSha256": "3bbdaab5f3067bce27a1f3f08ba172824194c71289d73ca11220b0ac6c472c17",
+      "readFinishedAt": 1796111292105,
+      "readOnly": true,
+      "readStartedAt": 1796111292042,
+      "sourceScope": "SEPARATE_LIFECYCLE_READS_AFTER_FACT_WATERMARK",
+      "status": "READ_OK_NOT_A_HEALTH_VERDICT",
+      "value": {
+        "missingSourceAction": "PRESERVE_OLD_IDENTITY; ORIGINAL_CONSUMER_STAYS_DEPENDENCY_ISOLATED; INDEPENDENT_RETRAINING_REQUIRES_NEW_IDENTITY",
+        "observedTransitions": {},
+        "restorationAuthority": "EXACT_OLD_BYTES_ONLY; NO_EVIDENCE_N_OR_CERTIFICATE_OR_MODEL_ACCEPTANCE",
+        "schemaReady": true,
+        "states": []
+      }
+    },
+    "evidenceContractR31": {
+      "fullOriginal": "verified snapshot.db / lifecycle owner tables and r31-risk-contract cache panels",
+      "originalProjectionBytes": 233,
+      "originalProjectionSha256": "4eb635cd269281948f2b1b6f495599a40adb7a0d0e0341ee5973975d8f0afc55",
+      "readFinishedAt": 1796111294800,
+      "readOnly": true,
+      "readStartedAt": 1796111294742,
+      "sourceScope": "SEPARATE_LIFECYCLE_READS_AFTER_FACT_WATERMARK",
+      "status": "READ_OK_NOT_A_HEALTH_VERDICT",
+      "value": {
+        "currentRealAuthority": "R27_GATE_V1",
+        "naturalQuality": "NOT_PROVEN",
+        "realPermission": false,
+        "reasonCode": "REGISTRY_READ_FAILED",
+        "state": "UNKNOWN_REGISTRY_UNAVAILABLE_OR_CORRUPT",
+        "validationPassed": null,
+        "version": "R31_RISK_REGISTRY_1"
+      }
+    },
+    "faultOriginalsR335": {
+      "fullOriginal": "verified snapshot.db / lifecycle owner tables and r31-risk-contract cache panels",
+      "originalProjectionBytes": 532,
+      "originalProjectionSha256": "f2c7174c8d1e8da16e2d6bd3cce23181eabc1a0c220b9cf16e58d5924024ef19",
+      "readFinishedAt": 1796111291933,
+      "readOnly": true,
+      "readStartedAt": 1796111283113,
+      "sourceScope": "SEPARATE_LIFECYCLE_READS_AFTER_FACT_WATERMARK",
+      "status": "READ_OK_NOT_A_HEALTH_VERDICT",
+      "value": {
+        "afterEvent": "54a144e996ee32e381e651072c0539521b65c9de2db3ef9c560aa9c84acd2eab",
+        "coldOriginalBytes": 30241316,
+        "coldOriginals": 11588,
+        "originalExpiry": "NONE; ALL_LOCATORS_AND_CAS_PROTECTED",
+        "owner": "157c4ab5-bdd6-424e-99b4-f398d4e43eb3",
+        "physicalBytesReleased": null,
+        "releaseMeaning": "HOT_QUOTA_ROWS_ONLY; NO_SQLITE_FILE_SHRINK_CLAIM",
+        "schemaReady": true,
+        "scope": "INDEPENDENT_IMMUTABLE_WRITER_HOLD_ONLY; MUTABLE_TASK_FAULTS_RETAINED_HOT",
+        "selectedEvent": "",
+        "selectedHash": "",
+        "stage": "COMPLETED",
+        "workRevision": 26488,
+        "workerFence": 14900
+      }
+    },
+    "hypothesisCreditR31": {
+      "fullOriginal": "verified snapshot.db / lifecycle owner tables and r31-risk-contract cache panels",
+      "originalProjectionBytes": 433,
+      "originalProjectionSha256": "7a143033041afd0d1cd2c2891092495b17adb33abf44ffbe2e389f8d03579958",
+      "readFinishedAt": 1796111294742,
+      "readOnly": true,
+      "readStartedAt": 1796111294642,
+      "sourceScope": "SEPARATE_LIFECYCLE_READS_AFTER_FACT_WATERMARK",
+      "status": "READ_OK_NOT_A_HEALTH_VERDICT",
+      "value": {
+        "familyDevelopmentCredit": [],
+        "formalEvidenceInherited": false,
+        "legacyCandidatesWithoutTraceContract": 0,
+        "logicalBytes": 0,
+        "naturalQuality": "NOT_PROVEN",
+        "newFailureResearchAdmission": "AVAILABLE",
+        "outcomeStates": [],
+        "pendingBindings": 0,
+        "registeredHypotheses": 0,
+        "role": "SELECT_ONLY",
+        "status": "OBSERVED_DURABLE_DEVELOPMENT_REGISTRY_NOT_QUALITY_PROOF",
+        "storageLimitBytes": 268435456,
+        "supportedHypotheses": 0,
+        "version": "R31_HYPOTHESIS_STORE_1"
+      }
+    },
+    "keepMigrationR31": {
+      "fullOriginal": "verified snapshot.db / lifecycle owner tables and r31-risk-contract cache panels",
+      "originalProjectionBytes": 107070,
+      "originalProjectionSha256": "ec91f7f08b5a73ffea27b9b1cc683679d179345832a70533aea03b0e277fdd86",
+      "readFinishedAt": 1796111283113,
+      "readOnly": true,
+      "readStartedAt": 1796111281358,
+      "sourceScope": "SEPARATE_LIFECYCLE_READS_AFTER_FACT_WATERMARK",
+      "status": "REFERENCE_ONLY_DISPLAY_BYTE_BOUND",
+      "value": null
+    },
+    "replayKnowledgeR31": {
+      "fullOriginal": "verified snapshot.db / lifecycle owner tables and r31-risk-contract cache panels",
+      "originalProjectionBytes": 190,
+      "originalProjectionSha256": "034757cbcb43f360ac0988b7743e7c410bfec25c816f82be893ccaa51e62093d",
+      "readFinishedAt": 1796111295527,
+      "readOnly": true,
+      "readStartedAt": 1796111295524,
+      "sourceScope": "SEPARATE_LIFECYCLE_READS_AFTER_FACT_WATERMARK",
+      "status": "READ_OK_NOT_A_HEALTH_VERDICT",
+      "value": {
+        "authorizesCertificateOrReal": false,
+        "datasetHash": null,
+        "format": "R31_REPLAY_KNOWLEDGE_PUBLICATION_1",
+        "naturalQuality": "NOT_PROVEN",
+        "provenance": null,
+        "status": "UNAVAILABLE_REPLAY_KNOWLEDGE"
+      }
+    },
+    "researchConsumptionR31": {
+      "fullOriginal": "verified snapshot.db / lifecycle owner tables and r31-risk-contract cache panels",
+      "originalProjectionBytes": 1822,
+      "originalProjectionSha256": "438b0e7666f55a2e51b3771697a1c13ed2cf4614319cd6f9eababf750ba8c167",
+      "readFinishedAt": 1796111295458,
+      "readOnly": true,
+      "readStartedAt": 1796111294800,
+      "sourceScope": "SEPARATE_LIFECYCLE_READS_AFTER_FACT_WATERMARK",
+      "status": "READ_OK_NOT_A_HEALTH_VERDICT",
+      "value": {
+        "ablationScope": "SAME_FAMILY_SEED_PROPOSAL_ATTEMPTS_AND_DECLARED_COST_CEILINGS; DESCRIPTIVE_SELECT_ONLY",
+        "lastAblations": [],
+        "nonBornActions": {
+          "bornOrQualityCount": false,
+          "groups": [],
+          "last20": [],
+          "sampledRows": 0,
+          "sampledValidOriginalHashes": 0,
+          "scope": "PERSISTED_ORIGINAL_ACTIONS_NOT_BIRTH_NOT_NATURAL_QUALITY",
+          "status": "ORIGINAL_RECEIPTS_READ",
+          "validityScope": "BOUNDED_ORIGINAL_HASH_AND_CAUSAL_ORDER_AUDIT; ALL_RETAINED_COUNTS_ARE_NOT_ALL_VALIDATED_COUNTS"
+        },
+        "scope": "CURRENT_SOURCE_SELECT_RESEARCH_ACTIONS_NOT_REAL_OR_NATURAL_QUALITY",
+        "sourceConsumptionReceipts": 0,
+        "state": "OBSERVED_RECEIPTS_ONLY",
+        "typedGenerationR343": {
+          "developmentScope": "RETAINED_TARGET_DATASET_H_SELECT_SCORE_AT_OR_AFTER_USE",
+          "schema": "R343_TYPED_GENERATION_EVIDENCE_V1",
+          "scope": "RETAINED_RULE_CATALOG_ALL_SOURCES_AND_CURRENT_SOURCE_TRANSFERS",
+          "sourceCommit": "fca1560f941925e306a2a621e71edab0c353e1ea",
+          "stages": {
+            "childrenWithRetainedDevScores": {
+              "count": 0,
+              "status": "OBSERVED_RETAINED_ROWS"
+            },
+            "distinctTransferDatasets": {
+              "count": 0,
+              "status": "OBSERVED_RETAINED_ROWS"
+            },
+            "eligibleDonorPairs": {
+              "count": null,
+              "reason": "DONOR_PAIR_ATTEMPT_NOT_PERSISTED",
+              "status": "UNKNOWN"
+            },
+            "exactConsumedChildren": {
+              "count": 0,
+              "status": "OBSERVED_RETAINED_ROWS"
+            },
+            "incompatibleTypedSlotPairs": {
+              "count": null,
+              "reason": "INDUCTION_REJECTION_NOT_PERSISTED",
+              "status": "UNKNOWN"
+            },
+            "independentFutureResults": {
+              "count": null,
+              "reason": "NO_RULE_USE_TO_INDEPENDENT_FUTURE_BINDING",
+              "status": "UNKNOWN"
+            },
+            "persistedTransferProposals": {
+              "count": 0,
+              "status": "OBSERVED_RETAINED_ROWS"
+            },
+            "rawChildProposals": {
+              "count": null,
+              "reason": "PRE_STAGE_GENERATOR_OUTPUT_NOT_PERSISTED",
+              "status": "UNKNOWN"
+            },
+            "retainedRulesAllSources": {
+              "count": 0,
+              "status": "OBSERVED_RETAINED_ROWS"
+            },
+            "retainedRulesCurrentAbi": {
+              "count": 0,
+              "status": "OBSERVED_RETAINED_ROWS"
+            }
+          }
+        },
+        "validatedActionReceipts": 0,
+        "version": "R31_RESEARCH_ACTION_CONSUMER_V1"
+      }
+    },
+    "researchConsumptionR343": {
+      "fullOriginal": "verified snapshot.db / lifecycle owner tables and r31-risk-contract cache panels",
+      "originalProjectionBytes": 1490,
+      "originalProjectionSha256": "f750d05c236330f92276269d2b19f78de96ba5bd2266a421c117d59c25c340d0",
+      "readFinishedAt": 1796111295513,
+      "readOnly": true,
+      "readStartedAt": 1796111295458,
+      "sourceScope": "SEPARATE_LIFECYCLE_READS_AFTER_FACT_WATERMARK",
+      "status": "READ_OK_NOT_A_HEALTH_VERDICT",
+      "value": {
+        "born": {
+          "complete": true,
+          "exactValidatedReceiptsByView": {
+            "R01": 0,
+            "R02": 0,
+            "R03": 0,
+            "R04": 0,
+            "R05": 0,
+            "R06": 0,
+            "R07": 0,
+            "R08": 0,
+            "R09": 0,
+            "R10": 0,
+            "R11": 0,
+            "R12": 0,
+            "R13": 0,
+            "R14": 0,
+            "R15": 0,
+            "R16": 0,
+            "R17": 0,
+            "R18": 0
+          },
+          "invalidOrUnvalidatedRows": 0,
+          "originalExecutionReplayed": false,
+          "oversizedRows": 0,
+          "qualityEffective": null,
+          "rejections": [],
+          "scannedRows": 0,
+          "status": "READ_OK",
+          "unvalidatedTypedRuleRowsOutsideChartViews": 0,
+          "validatedReceiptLowerBoundsByView": {
+            "R01": 0,
+            "R02": 0,
+            "R03": 0,
+            "R04": 0,
+            "R05": 0,
+            "R06": 0,
+            "R07": 0,
+            "R08": 0,
+            "R09": 0,
+            "R10": 0,
+            "R11": 0,
+            "R12": 0,
+            "R13": 0,
+            "R14": 0,
+            "R15": 0,
+            "R16": 0,
+            "R17": 0,
+            "R18": 0
+          }
+        },
+        "maximumCellChars": 262144,
+        "maximumRowsPerKind": 512,
+        "maximumTotalCharsPerKind": 2097152,
+        "nonBorn": {
+          "complete": true,
+          "exactValidatedReceiptsByView": {
+            "R01": 0,
+            "R02": 0,
+            "R03": 0,
+            "R04": 0,
+            "R05": 0,
+            "R06": 0,
+            "R07": 0,
+            "R08": 0,
+            "R09": 0,
+            "R10": 0,
+            "R11": 0,
+            "R12": 0,
+            "R13": 0,
+            "R14": 0,
+            "R15": 0,
+            "R16": 0,
+            "R17": 0,
+            "R18": 0
+          },
+          "invalidOrUnvalidatedRows": 0,
+          "originalExecutionReplayed": false,
+          "oversizedRows": 0,
+          "qualityEffective": null,
+          "rejections": [],
+          "scannedRows": 0,
+          "status": "READ_OK",
+          "unvalidatedTypedRuleRowsOutsideChartViews": 0,
+          "validatedReceiptLowerBoundsByView": {
+            "R01": 0,
+            "R02": 0,
+            "R03": 0,
+            "R04": 0,
+            "R05": 0,
+            "R06": 0,
+            "R07": 0,
+            "R08": 0,
+            "R09": 0,
+            "R10": 0,
+            "R11": 0,
+            "R12": 0,
+            "R13": 0,
+            "R14": 0,
+            "R15": 0,
+            "R16": 0,
+            "R17": 0,
+            "R18": 0
+          }
+        },
+        "schema": "R343_CURRENT_SOURCE_ORIGINAL_CONSUMPTION_1",
+        "scope": "CURRENT_SOURCE_RETAINED_ORIGINAL_RECEIPTS; BORN_AND_NON_BORN_SEPARATE; NO_EFFECTIVENESS_OR_REAL_AUTHORITY",
+        "sourceCommit": "fca1560f941925e306a2a621e71edab0c353e1ea"
+      }
+    },
+    "researchConsumptionScope": "SELECT_DEVELOPMENT_SOURCE_ABLATION_ONLY; NOT_NATURAL_OR_REAL_QUALITY",
+    "s5RefitOriginalsR335": {
+      "fullOriginal": "verified snapshot.db / lifecycle owner tables and r31-risk-contract cache panels",
+      "originalProjectionBytes": 926,
+      "originalProjectionSha256": "697995234e1b56fa8c2786155288c37bac0672b5467c91e7d2752b6ace7eb7dd",
+      "readFinishedAt": 1796111292042,
+      "readOnly": true,
+      "readStartedAt": 1796111291934,
+      "sourceScope": "SEPARATE_LIFECYCLE_READS_AFTER_FACT_WATERMARK",
+      "status": "READ_OK_NOT_A_HEALTH_VERDICT",
+      "value": {
+        "compressedBytes": 0,
+        "compressedPayloadIncludedInline": false,
+        "contentVerification": "NOT_PERFORMED_BY_METADATA_PROJECTION; DiagnosisShadowReceiptR335 independently reads bounded BLOB chunks and validates original SHA",
+        "currentLedgerReference": "UNKNOWN_OR_NOT_YET_RECEIVED",
+        "declaredBoundSatisfied": true,
+        "declaredRowCapacity": 1,
+        "displayedRows": 0,
+        "fullOriginal": "snapshot.db / r335_s5_refit_original / case_id",
+        "guardDefinitionValidation": "LifecycleSchemaR31 owns exact DDL; name presence alone is not proof of trigger semantics",
+        "migrationOwner": "LifecycleSchemaR31 -> DiagnosisSchemaR335",
+        "omittedRows": 0,
+        "originals": [],
+        "qualificationGranted": false,
+        "rawBytes": 0,
+        "requiredProtectionTriggerNamesPresent": true,
+        "retentionPolicy": "UPDATE_AND_DELETE_DENIED_BY_ORIGINAL_LIFECYCLE_TRIGGERS; NO_AGE_OR_FIFO_RETIREMENT",
+        "sourceDeletionAuthorized": false,
+        "sourceTable": "r335_s5_refit_original",
+        "status": "INSUFFICIENT_NO_ORIGINAL"
+      }
+    },
+    "startupCheckpointR31": {
+      "fullOriginal": "verified snapshot.db / lifecycle owner tables and r31-risk-contract cache panels",
+      "originalProjectionBytes": 3897,
+      "originalProjectionSha256": "ba3c4f11bb439ba98f95f2416524a7606ccc3cf955778bc8d59e34efabd71bfd",
+      "readFinishedAt": 1796111295579,
+      "readOnly": true,
+      "readStartedAt": 1796111295527,
+      "sourceScope": "SEPARATE_LIFECYCLE_READS_AFTER_FACT_WATERMARK",
+      "status": "READ_OK_NOT_A_HEALTH_VERDICT",
+      "value": {
+        "checkpointDependenciesR341": {
+          "nextAfterHash": null,
+          "references": [],
+          "scope": "EXACT_CHECKPOINT_RECOVERY_REFERENCES",
+          "status": "NO_REFERENCES_IN_PAGE"
+        },
+        "naturalQuality": "NOT_PROVEN",
+        "readOnly": true,
+        "receipts": [
+          {
+            "actual_new_archive_rows": 0,
+            "cas_matched_rows": 1,
+            "column_contract_hash": "951495b066ae44de2af65aceb9dec5f9110fdace0e030f6b9ec17f21e1d21f30",
+            "committed_at": 1796110015758,
+            "compared_original_bytes": 636860,
+            "compared_original_rows": 7,
+            "process_nonce": "1a2b4c76-9b60-4ab9-b4a5-e7ef8cc79eed",
+            "source_generation": 0,
+            "source_rows": 1,
+            "source_schema_version": 12518
+          },
+          {
+            "actual_new_archive_rows": 0,
+            "cas_matched_rows": 1,
+            "column_contract_hash": "951495b066ae44de2af65aceb9dec5f9110fdace0e030f6b9ec17f21e1d21f30",
+            "committed_at": 1795790330032,
+            "compared_original_bytes": 636860,
+            "compared_original_rows": 7,
+            "process_nonce": "ba52af02-e351-4814-b757-754dcfb1eb3c",
+            "source_generation": 0,
+            "source_rows": 1,
+            "source_schema_version": 12518
+          },
+          {
+            "actual_new_archive_rows": 0,
+            "cas_matched_rows": 1,
+            "column_contract_hash": "951495b066ae44de2af65aceb9dec5f9110fdace0e030f6b9ec17f21e1d21f30",
+            "committed_at": 1795783744353,
+            "compared_original_bytes": 636860,
+            "compared_original_rows": 7,
+            "process_nonce": "e73e115a-c82d-4a49-b3c5-209f1215dbc6",
+            "source_generation": 0,
+            "source_rows": 1,
+            "source_schema_version": 12518
+          },
+          {
+            "actual_new_archive_rows": 0,
+            "cas_matched_rows": 1,
+            "column_contract_hash": "951495b066ae44de2af65aceb9dec5f9110fdace0e030f6b9ec17f21e1d21f30",
+            "committed_at": 1795774087369,
+            "compared_original_bytes": 636860,
+            "compared_original_rows": 7,
+            "process_nonce": "cdc0742e-88ad-4a73-859d-8f3c557a1f79",
+            "source_generation": 0,
+            "source_rows": 1,
+            "source_schema_version": 12518
+          },
+          {
+            "actual_new_archive_rows": 0,
+            "cas_matched_rows": 1,
+            "column_contract_hash": "951495b066ae44de2af65aceb9dec5f9110fdace0e030f6b9ec17f21e1d21f30",
+            "committed_at": 1795765330881,
+            "compared_original_bytes": 636860,
+            "compared_original_rows": 7,
+            "process_nonce": "7432ee72-9060-4d4e-9623-2d49a06c08f5",
+            "source_generation": 0,
+            "source_rows": 1,
+            "source_schema_version": 12518
+          },
+          {
+            "actual_new_archive_rows": 0,
+            "cas_matched_rows": 1,
+            "column_contract_hash": "951495b066ae44de2af65aceb9dec5f9110fdace0e030f6b9ec17f21e1d21f30",
+            "committed_at": 1795759139349,
+            "compared_original_bytes": 636860,
+            "compared_original_rows": 7,
+            "process_nonce": "cc6b8cc1-c4c1-47d5-9493-d646b8c8c6db",
+            "source_generation": 0,
+            "source_rows": 1,
+            "source_schema_version": 12518
+          },
+          {
+            "actual_new_archive_rows": 0,
+            "cas_matched_rows": 1,
+            "column_contract_hash": "951495b066ae44de2af65aceb9dec5f9110fdace0e030f6b9ec17f21e1d21f30",
+            "committed_at": 1795753611199,
+            "compared_original_bytes": 636860,
+            "compared_original_rows": 7,
+            "process_nonce": "40d0ae8e-d1a6-4c9a-813c-5d83fd18700b",
+            "source_generation": 0,
+            "source_rows": 1,
+            "source_schema_version": 12518
+          },
+          {
+            "actual_new_archive_rows": 0,
+            "cas_matched_rows": 1,
+            "column_contract_hash": "951495b066ae44de2af65aceb9dec5f9110fdace0e030f6b9ec17f21e1d21f30",
+            "committed_at": 1795741318638,
+            "compared_original_bytes": 636860,
+            "compared_original_rows": 7,
+            "process_nonce": "10c8731a-2292-4ce7-9da9-84feed61b380",
+            "source_generation": 0,
+            "source_rows": 1,
+            "source_schema_version": 12518
+          },
+          {
+            "actual_new_archive_rows": 0,
+            "cas_matched_rows": 1,
+            "column_contract_hash": "951495b066ae44de2af65aceb9dec5f9110fdace0e030f6b9ec17f21e1d21f30",
+            "committed_at": 1795703850577,
+            "compared_original_bytes": 636860,
+            "compared_original_rows": 7,
+            "process_nonce": "37d62da3-1b84-4b1e-b48a-ba3a658013af",
+            "source_generation": 0,
+            "source_rows": 1,
+            "source_schema_version": 12500
+          },
+          {
+            "actual_new_archive_rows": 0,
+            "cas_matched_rows": 1,
+            "column_contract_hash": "951495b066ae44de2af65aceb9dec5f9110fdace0e030f6b9ec17f21e1d21f30",
+            "committed_at": 1795680629425,
+            "compared_original_bytes": 636860,
+            "compared_original_rows": 7,
+            "process_nonce": "f7fb02a6-872f-4129-a278-f928f1212189",
+            "source_generation": 0,
+            "source_rows": 1,
+            "source_schema_version": 12438
+          }
+        ],
+        "scope": "LAST_16_REAL_PROCESS_STARTUP_CHECKPOINT_RECEIPTS",
+        "status": "ACTUAL_COMMITTED_STARTUP_CONSUMPTION",
+        "version": "R31_STARTUP_CHECKPOINT_TYPED_EQUALITY_1"
+      }
+    },
+    "storageCheckpointR31": {
+      "fullOriginal": "verified snapshot.db / lifecycle owner tables and r31-risk-contract cache panels",
+      "originalProjectionBytes": 1467,
+      "originalProjectionSha256": "08eb715a6c6a4fda7062c04f86fddaa5c5a22b456cca8fa05be37c6cf17d08f8",
+      "readFinishedAt": 1796111295523,
+      "readOnly": true,
+      "readStartedAt": 1796111295514,
+      "sourceScope": "SEPARATE_LIFECYCLE_READS_AFTER_FACT_WATERMARK",
+      "status": "READ_OK_NOT_A_HEALTH_VERDICT",
+      "value": {
+        "autoVacuum": 1,
+        "budgetOverrunObserved": false,
+        "busyIsCorruption": false,
+        "elapsedMs": 1,
+        "freePagesAfter": 0,
+        "freePagesBefore": 0,
+        "legacyCompaction": "OFFLINE_REBUILD_REQUIRED;EXPLICIT_USER_MAINTENANCE_ONLY",
+        "observationScope": "LAST_COMMITTED_RUNTIME_OBSERVATION_NOT_CURRENT_HEALTH",
+        "observedAt": 1795858063822,
+        "observedMainBytes": 5412687872,
+        "observedWalBytes": 2132034112,
+        "offlineServiceInvoked": false,
+        "onlineTruncateEnabled": false,
+        "onlineTruncateLimit": "NOT_VALIDATED_DEVICE_KERNEL_IO_BOUND;DEFAULT_DISABLED",
+        "policy": {
+          "busyIsCorruption": false,
+          "busyRounds": 361,
+          "consecutiveBusy": 237,
+          "evidence": [
+            "PASSIVE busy=1 log=-1 checkpointed=-1",
+            "PASSIVE busy=1 log=-1 checkpointed=-1",
+            "PASSIVE busy=1 log=-1 checkpointed=-1",
+            "PASSIVE busy=1 log=-1 checkpointed=-1",
+            "PASSIVE busy=1 log=-1 checkpointed=-1",
+            "PASSIVE busy=1 log=-1 checkpointed=-1",
+            "PASSIVE busy=1 log=-1 checkpointed=-1",
+            "PASSIVE busy=1 log=-1 checkpointed=-1",
+            "PASSIVE busy=1 log=-1 checkpointed=-1",
+            "PASSIVE busy=1 log=-1 checkpointed=-1",
+            "PASSIVE busy=1 log=-1 checkpointed=-1",
+            "PASSIVE busy=1 log=-1 checkpointed=-1",
+            "PASSIVE busy=1 log=-1 checkpointed=-1",
+            "PASSIVE busy=1 log=-1 checkpointed=-1",
+            "PASSIVE busy=1 log=-1 checkpointed=-1",
+            "PASSIVE busy=1 log=-1 checkpointed=-1"
+          ],
+          "offlineServiceInvoked": false,
+          "passiveRounds": 366,
+          "skippedRealtimeWindow": 1028,
+          "truncates": 0
+        },
+        "receiptUpdatedAt": 1795858063865,
+        "sliceBudgetMs": 40,
+        "sourceCommit": "5c7f1b36eaee6036df280e85835bb0fb4ce0b40d",
+        "state": "BACKOFF_UNTIL:398222321"
+      }
+    }
+  },
+  "matrices": {
+    "matrixInventoryR34": {
+      "objectsWithRetainedSnapshots": 0,
+      "qualityStatus": "UNKNOWN_NOT_VALIDATED",
+      "r930NativeKinds": 19,
+      "registeredObjects": 20,
+      "runtimeSnapshotStatus": "NO_RETAINED_PRODUCTION",
+      "scope": "EXISTING_MATRIX_OBJECTS_AND_RETAINED_WATERMARKS",
+      "staticBindingStatus": "TRACEABLE",
+      "status": "INCOMPLETE_PRODUCTION",
+      "su2FactorTeacherBundles": 1,
+      "traceableRatio": 1.0,
+      "verifiedBindings": 20
+    },
+    "r930TypedSnapshotsR34": [
+      {
+        "id": "R930:EVIDENCE_TEACHER",
+        "state": "OBSERVED_EMPTY"
+      },
+      {
+        "id": "R930:STUDENT_ERROR",
+        "state": "OBSERVED_EMPTY"
+      },
+      {
+        "id": "R930:FORWARD_REASONING",
+        "state": "OBSERVED_EMPTY"
+      },
+      {
+        "id": "R930:REVERSE_REASONING",
+        "state": "OBSERVED_EMPTY"
+      },
+      {
+        "id": "R930:COUNTERFACTUAL",
+        "state": "OBSERVED_EMPTY"
+      },
+      {
+        "id": "R930:FEEDBACK",
+        "state": "OBSERVED_EMPTY"
+      },
+      {
+        "id": "R930:CONTRADICTION",
+        "state": "OBSERVED_EMPTY"
+      },
+      {
+        "id": "R930:TEACHER_DIVERSITY",
+        "state": "OBSERVED_EMPTY"
+      },
+      {
+        "id": "R930:TEMPORAL_PRECEDENCE",
+        "state": "OBSERVED_EMPTY"
+      },
+      {
+        "id": "R930:INVARIANCE",
+        "state": "OBSERVED_EMPTY"
+      },
+      {
+        "id": "R930:CAUSAL_SUPPORT",
+        "state": "OBSERVED_EMPTY"
+      },
+      {
+        "id": "R930:COUNTER_EVIDENCE",
+        "state": "OBSERVED_EMPTY"
+      },
+      {
+        "id": "R930:RESIDUAL_MECHANISM",
+        "state": "OBSERVED_EMPTY"
+      },
+      {
+        "id": "R930:NUMBER_POSITION_COMPATIBILITY",
+        "state": "OBSERVED_EMPTY"
+      },
+      {
+        "id": "R930:CROSS_POSITION_FLOW",
+        "state": "OBSERVED_EMPTY"
+      },
+      {
+        "id": "R930:ACTION_UTILITY",
+        "state": "OBSERVED_EMPTY"
+      },
+      {
+        "id": "R930:ALGORITHM_COMPLEMENTARITY",
+        "state": "OBSERVED_EMPTY"
+      },
+      {
+        "id": "R930:EVOLUTION_CREDIT",
+        "state": "OBSERVED_EMPTY"
+      },
+      {
+        "id": "R930:RESOURCE_EFFICIENCY",
+        "state": "OBSERVED_EMPTY"
+      }
+    ],
+    "schema": "SU2_MATRICES_V1",
+    "snapshots": []
+  },
+  "metric_states": {
+    "UNKNOWN_SOURCE_MISSING": 38,
+    "INSUFFICIENT_ZERO_SAMPLES": 3,
+    "MEASURED_REQUIRES_VALIDATION": 2,
+    "NOT_PROVEN_NOT_NATURAL_ROLE": 1
+  },
+  "source_manifest_checkpoint": {
+    "r26CheckpointAuditR32": {
+      "format": "R32_CHECKPOINT_REFERENCE_AUDIT_V1",
+      "snapshotBound": true,
+      "readOnly": true,
+      "state": "CHECKPOINT_EVIDENCE_GAPS",
+      "referenceRoots": 658,
+      "retainedRootKeys": 658,
+      "observedObjects": 678,
+      "observedBytes": 10166088,
+      "verifiedObjects": 103,
+      "missingObjects": 556,
+      "corruptObjects": 0,
+      "unreadableObjects": 0,
+      "byteVerificationNotRun": 19,
+      "unknownChildSets": 575,
+      "truncated": false,
+      "queuedObjectsUnvisited": 0,
+      "byteVerificationDenominator": 678,
+      "firstUnverifiedSha256": "0243fd3c6d1ca8ba15db18360828a7283d2caee7658f4c0b89714fe5126e53a0",
+      "byteCoverageComplete": false,
+      "sourceClosureVerified": false,
+      "sourceRootsComplete": true,
+      "compactByteBudget": 8388608,
+      "bytesRead": 8351499,
+      "metadataMember": "r32-checkpoint-observations.jsonl",
+      "rawBodiesIncluded": false,
+      "gcOrModelUseAuthorized": false,
+      "boundary": "Diagnostic inventory only; missing objects and unknown children are not healthy, restored, exported, or a usable GC mark.",
+      "continuationR343": {
+        "format": "R343_CHECKPOINT_AUDIT_PAGES_1",
+        "rootSetSha256": "59a83fc6c5ceadf4312573a763157963071569edc9359a58cdc73c97c93f0691",
+        "snapshotSha256": "522c74c37b9675b67dcfedbfe3d97020429452f0bb77237ff8f04e3a825c68dc",
+        "previousPageSnapshotSha256": null,
+        "progressOpenState": "NEW_SOURCE_OR_ROOT_SET",
+        "progressWriteState": "DURABLE",
+        "newlyByteVerifiedObjects": 103,
+        "historicalPreviouslyVerifiedObjects": 0,
+        "deferredObjectsThisPage": 19,
+        "objectsOverOnePageBudget": 0,
+        "pageSweepComplete": false,
+        "evidenceScope": "PREVIOUS_PAGES_SUPPLY_DIAGNOSTIC_PROGRESS_ONLY; CURRENT_BYTES_UNVERIFIED_WHERE_REUSED"
+      }
+    },
+    "r26CheckpointObjects": 678,
+    "r26CheckpointBytes": 10166088,
+    "r26CheckpointBodiesIncluded": false,
+    "r26CheckpointByteValidation": "BOUNDED_DIAGNOSTIC_AUDIT_SEE_MEMBER",
+    "r26CheckpointScope": "Exact-snapshot references and observed availability; missing originals and unknown children are explicit evidence gaps, never repaired or exported bodies"
+  },
+  "scheduler": [
+    {
+      "key": "cp12_import_subslot",
+      "value": "0",
+      "updatedAt": 1795775617799,
+      "status": "READ_OK"
+    },
+    {
+      "key": "cp12_import_last_result",
+      "value": "YIELD_P0_PRESSURE",
+      "updatedAt": 1795670850538,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r975_director_priority",
+      "value": "MATRIX",
+      "updatedAt": 1795790503166,
+      "status": "READ_OK"
+    },
+    {
+      "key": "cp11_training_subslot",
+      "value": "4",
+      "updatedAt": 1795790553825,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r343_rolling_plan_turn",
+      "value": "1",
+      "updatedAt": 1795790553849,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r343_rolling_cleanup_after",
+      "value": null,
+      "status": "NOT_RECORDED"
+    },
+    {
+      "key": "r343_rolling_canonical_epoch",
+      "value": "14967",
+      "updatedAt": 0,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r343_recovery_hold_e3b213d36a7ed00285d3eb1d5b3c9cdb2ed7c27da335ecc0669430e6276230af",
+      "value": null,
+      "status": "NOT_RECORDED"
+    },
+    {
+      "key": "r343_recovery_hold_cb45e8fea8dcd1299fbbf07aa0d0207e523d21b98b0cc3b494bd07a3abd7fb91",
+      "value": null,
+      "status": "NOT_RECORDED"
+    },
+    {
+      "key": "r343_recovery_hold_1b2b6718fa182a34b2cb479ecadac9e093f2ebc71a9714ef807599d8c6c1ddd2",
+      "value": null,
+      "status": "NOT_RECORDED"
+    },
+    {
+      "key": "r343_recovery_hold_50a155a379dd3897a692b8d0448d68228ddb097dd02bb6b29a3c88af6dc2a683",
+      "value": null,
+      "status": "NOT_RECORDED"
+    },
+    {
+      "key": "r65_director_last_slot",
+      "value": "TRAIN",
+      "updatedAt": 1795790553587,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r65_director_last_slot_at",
+      "value": "1795790553587",
+      "updatedAt": 1795790553587,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r912_research_continuity_status",
+      "value": "PERIOD_PENDING|REVIEW_ONLY|watermark=202611270882|taskWatermark=202611201204|reviewedLanes=0/22|lane=13|outcome=ERROR:WriteRejectedR31:F01_WRITE_FAILED|operation=R343_ROLLING_CLEANUP|category=RESOURCE_QUEUE|phase=ADMISSION|commitOutcome=ROLLED_BACK|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0",
+      "updatedAt": 1795790553876,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r912_research_continuity_at",
+      "value": "1795790553874",
+      "updatedAt": 1795790553876,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r908_research_tick_status",
+      "value": "YIELD_R30_RESEARCH_OWNED_BY_R26",
+      "updatedAt": 1796110030762,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r908_research_tick_at",
+      "value": "1796110030764",
+      "updatedAt": 1796110030765,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r908_research_tick_cost_ms",
+      "value": "87",
+      "updatedAt": 1796110030764,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r962_research_next_lane",
+      "value": "11",
+      "updatedAt": 1795790520956,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r971_maintenance_turn",
+      "value": "0",
+      "updatedAt": 1795790553572,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r980_hot_lane_cursor",
+      "value": "5",
+      "updatedAt": 1795790553573,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r922_dynamic_bootstrap_truth",
+      "value": null,
+      "status": "NOT_RECORDED"
+    },
+    {
+      "key": "r48_draw_ingest_pending_issue",
+      "value": null,
+      "status": "NOT_RECORDED"
+    },
+    {
+      "key": "r900_retention_truth",
+      "value": "RETENTION_PAGE_APPLIED:2:RET-90da1d26d02df8937dd646a79faff189bbe64451cd04a3dc6103367a175bf59f",
+      "updatedAt": 1795803647274,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r979_retention_due_at",
+      "value": "0",
+      "updatedAt": 1795858066941,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r943_storage_reclaim",
+      "value": "BACKOFF_UNTIL:398222321",
+      "updatedAt": 1795858063877,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r943_storage_reclaim_at",
+      "value": "1793707652092",
+      "updatedAt": 1793707652092,
+      "status": "READ_OK"
+    },
+    {
+      "key": "retention_cp12_retry_until",
+      "value": "1795795444465",
+      "updatedAt": 1795795384465,
+      "status": "READ_OK"
+    },
+    {
+      "key": "cp12_draw_tail_eviction",
+      "value": "oldest=202611241314|incoming=202612010031|countBefore=5000",
+      "updatedAt": 1796110030737,
+      "status": "READ_OK"
+    },
+    {
+      "key": "cp11_capture_reservation_status",
+      "value": "CAPTURE_CAPACITY_AVAILABLE",
+      "updatedAt": 1795790400940,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r958_extension_predraw_error",
+      "value": "202611260056|F01_WRITE_FAILED_operation=R952_PREDRAW_FREEZE_category=DEPENDENCY_phase=ADMISSION_commitOutcome=ROLLED_BACK",
+      "updatedAt": 1795654562484,
+      "status": "READ_OK"
+    },
+    {
+      "key": "b07r2_low_memory_at",
+      "value": "1795599940365",
+      "updatedAt": 1795599940366,
+      "status": "READ_OK"
+    },
+    {
+      "key": "b07r2_low_memory_action",
+      "value": "CACHE_RELEASED_ASYNC_RUNTIME_RECOVERY",
+      "updatedAt": 1795599940366,
+      "status": "READ_OK"
+    },
+    {
+      "key": "b07r2_trim_memory_level",
+      "value": "80",
+      "updatedAt": 1795599940366,
+      "status": "READ_OK"
+    },
+    {
+      "key": "draw_save_error",
+      "value": "",
+      "updatedAt": 1796110017768,
+      "status": "READ_OK"
+    },
+    {
+      "key": "draw_history_backfill_error",
+      "value": "java.lang.IllegalStateException:R914_DRAW_HISTORY_BATCH_WRITE_FAILED|committedRows=1|fromOrdinal=8|chunkCount=8 <- com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31:F01_WRITE_FAILED|operation=R914_DRAW_HISTORY_BATCH|category=RESOURCE_QUEUE|phase=ADMISSION|commitOutcome=ROLLED_BACK <- java.la",
+      "updatedAt": 1795857927021,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r80_probe_last_status",
+      "value": "202611270880|NOT_RUN_OWNER_NOT_REACHED",
+      "updatedAt": 1795790403887,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r80_bound_source_last_status",
+      "value": "202611270880|NOT_RUN_OWNER_NOT_REACHED",
+      "updatedAt": 1795790403887,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r81_bound_position_cursor",
+      "value": "6",
+      "updatedAt": 1795657190920,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r81_bound_maintenance_turn",
+      "value": "1",
+      "updatedAt": 1795660008248,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r81_bound_progress_cursor",
+      "value": null,
+      "status": "NOT_RECORDED"
+    },
+    {
+      "key": "r81_bound_position_status_1",
+      "value": "WAIT_BOUND_FROZEN_PARENTS_POSITION_1",
+      "updatedAt": 1795656700637,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r81_bound_position_status_2",
+      "value": "WAIT_BOUND_FROZEN_PARENTS_POSITION_2",
+      "updatedAt": 1795657078426,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r81_bound_position_status_3",
+      "value": null,
+      "status": "NOT_RECORDED"
+    },
+    {
+      "key": "r81_bound_position_status_4",
+      "value": "WAIT_BOUND_FROZEN_PARENTS_POSITION_4",
+      "updatedAt": 1795657157683,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r81_bound_position_status_5",
+      "value": "WAIT_BOUND_FROZEN_PARENTS_POSITION_5",
+      "updatedAt": 1795657190930,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r81_bound_position_status_6",
+      "value": null,
+      "status": "NOT_RECORDED"
+    },
+    {
+      "key": "r81_bound_position_status_7",
+      "value": null,
+      "status": "NOT_RECORDED"
+    },
+    {
+      "key": "r81_bound_position_status_8",
+      "value": null,
+      "status": "NOT_RECORDED"
+    },
+    {
+      "key": "r81_bound_position_status_9",
+      "value": null,
+      "status": "NOT_RECORDED"
+    },
+    {
+      "key": "r81_bound_position_status_10",
+      "value": null,
+      "status": "NOT_RECORDED"
+    },
+    {
+      "key": "r932_domain_position_1_issue",
+      "value": "202611280403",
+      "updatedAt": 1795848177702,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_1_route",
+      "value": "GLOBAL_FALLBACK",
+      "updatedAt": 1795848177702,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_1_reason",
+      "value": "WAIT_FROZEN_DRIFT_TUNE_ARTIFACT",
+      "updatedAt": 1795848177702,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_1_drift_policy_hash",
+      "value": "",
+      "updatedAt": 1795848177702,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_1_drift_observation",
+      "value": "{\"revision\":\"R82_FROZEN_DRIFT_TUNE_V1\",\"policy_hash\":\"\",\"target_issue\":\"202611280403\",\"base_issue\":\"202611280402\",\"position\":1,\"input_hash\":\"\",\"risk_js\":null,\"reason\":\"WAIT_FROZEN_DRIFT_TUNE_ARTIFACT\",\"triggered\":false,\"reference_window\":null,\"cooldown_issues\":null,\"threshold\":null,\"false_alarm_budget\":null,\"budget_scope\":\"EMPIRICAL_TUNE_EXCEEDANCE_NOT_FALSE_ALARM_GUARANTEE\",\"may_authorize_real\":false}",
+      "updatedAt": 1795848177702,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_1_drift_observation_hash",
+      "value": "120ef541080f830098913b8d99c53cd31658e7f400e5958b18cde180cf636e37",
+      "updatedAt": 1795848177702,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_1_drift_cooldown_until",
+      "value": "0",
+      "updatedAt": 1795848177702,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_1_runtime_health_reason",
+      "value": "",
+      "updatedAt": 1795848177702,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_2_issue",
+      "value": "202612010447",
+      "updatedAt": 1796110015763,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_2_route",
+      "value": "GLOBAL_FALLBACK",
+      "updatedAt": 1796110015763,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_2_reason",
+      "value": "WAIT_FROZEN_DRIFT_TUNE_ARTIFACT",
+      "updatedAt": 1796110015763,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_2_drift_policy_hash",
+      "value": "",
+      "updatedAt": 1796110015763,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_2_drift_observation",
+      "value": "{\"revision\":\"R82_FROZEN_DRIFT_TUNE_V1\",\"policy_hash\":\"\",\"target_issue\":\"202612010447\",\"base_issue\":\"202612010446\",\"position\":2,\"input_hash\":\"\",\"risk_js\":null,\"reason\":\"WAIT_FROZEN_DRIFT_TUNE_ARTIFACT\",\"triggered\":false,\"reference_window\":null,\"cooldown_issues\":null,\"threshold\":null,\"false_alarm_budget\":null,\"budget_scope\":\"EMPIRICAL_TUNE_EXCEEDANCE_NOT_FALSE_ALARM_GUARANTEE\",\"may_authorize_real\":false}",
+      "updatedAt": 1796110015763,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_2_drift_observation_hash",
+      "value": "a34f0b13bfcdd3f55ef12cfbc1f87093ea9704fabaca019e4304f49996393afe",
+      "updatedAt": 1796110015763,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_2_drift_cooldown_until",
+      "value": "0",
+      "updatedAt": 1796110015763,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_2_runtime_health_reason",
+      "value": "",
+      "updatedAt": 1796110015763,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_3_issue",
+      "value": "202611280436",
+      "updatedAt": 1795850114279,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_3_route",
+      "value": "GLOBAL_FALLBACK",
+      "updatedAt": 1795850114279,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_3_reason",
+      "value": "WAIT_FROZEN_DRIFT_TUNE_ARTIFACT",
+      "updatedAt": 1795850114279,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_3_drift_policy_hash",
+      "value": "",
+      "updatedAt": 1795850114279,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_3_drift_observation",
+      "value": "{\"revision\":\"R82_FROZEN_DRIFT_TUNE_V1\",\"policy_hash\":\"\",\"target_issue\":\"202611280436\",\"base_issue\":\"202611280435\",\"position\":3,\"input_hash\":\"\",\"risk_js\":null,\"reason\":\"WAIT_FROZEN_DRIFT_TUNE_ARTIFACT\",\"triggered\":false,\"reference_window\":null,\"cooldown_issues\":null,\"threshold\":null,\"false_alarm_budget\":null,\"budget_scope\":\"EMPIRICAL_TUNE_EXCEEDANCE_NOT_FALSE_ALARM_GUARANTEE\",\"may_authorize_real\":false}",
+      "updatedAt": 1795850114279,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_3_drift_observation_hash",
+      "value": "09d4bbead7f9e3c2bf698be5cc68b30c9a27a670d31d33f0dbcc46e3aa460ead",
+      "updatedAt": 1795850114279,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_3_drift_cooldown_until",
+      "value": "0",
+      "updatedAt": 1795850114279,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_3_runtime_health_reason",
+      "value": "",
+      "updatedAt": 1795850114279,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_4_issue",
+      "value": "202611280421",
+      "updatedAt": 1795849216670,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_4_route",
+      "value": "GLOBAL_FALLBACK",
+      "updatedAt": 1795849216670,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_4_reason",
+      "value": "WAIT_FROZEN_DRIFT_TUNE_ARTIFACT",
+      "updatedAt": 1795849216670,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_4_drift_policy_hash",
+      "value": "",
+      "updatedAt": 1795849216670,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_4_drift_observation",
+      "value": "{\"revision\":\"R82_FROZEN_DRIFT_TUNE_V1\",\"policy_hash\":\"\",\"target_issue\":\"202611280421\",\"base_issue\":\"202611280420\",\"position\":4,\"input_hash\":\"\",\"risk_js\":null,\"reason\":\"WAIT_FROZEN_DRIFT_TUNE_ARTIFACT\",\"triggered\":false,\"reference_window\":null,\"cooldown_issues\":null,\"threshold\":null,\"false_alarm_budget\":null,\"budget_scope\":\"EMPIRICAL_TUNE_EXCEEDANCE_NOT_FALSE_ALARM_GUARANTEE\",\"may_authorize_real\":false}",
+      "updatedAt": 1795849216670,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_4_drift_observation_hash",
+      "value": "a48db894834466b0ee318d9f64f700ee15a155ffd8a833bc3e03a66c876dfe6b",
+      "updatedAt": 1795849216670,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_4_drift_cooldown_until",
+      "value": "0",
+      "updatedAt": 1795849216670,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_4_runtime_health_reason",
+      "value": "",
+      "updatedAt": 1795849216670,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_5_issue",
+      "value": "202611280495",
+      "updatedAt": 1795853664115,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_5_route",
+      "value": "GLOBAL_FALLBACK",
+      "updatedAt": 1795853664115,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_5_reason",
+      "value": "WAIT_FROZEN_DRIFT_TUNE_ARTIFACT",
+      "updatedAt": 1795853664115,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_5_drift_policy_hash",
+      "value": "",
+      "updatedAt": 1795853664115,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_5_drift_observation",
+      "value": "{\"revision\":\"R82_FROZEN_DRIFT_TUNE_V1\",\"policy_hash\":\"\",\"target_issue\":\"202611280495\",\"base_issue\":\"202611280494\",\"position\":5,\"input_hash\":\"\",\"risk_js\":null,\"reason\":\"WAIT_FROZEN_DRIFT_TUNE_ARTIFACT\",\"triggered\":false,\"reference_window\":null,\"cooldown_issues\":null,\"threshold\":null,\"false_alarm_budget\":null,\"budget_scope\":\"EMPIRICAL_TUNE_EXCEEDANCE_NOT_FALSE_ALARM_GUARANTEE\",\"may_authorize_real\":false}",
+      "updatedAt": 1795853664115,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_5_drift_observation_hash",
+      "value": "ad46f67329065509d8179e001a57654c6e9091632346c18c7087c0e92afa1d93",
+      "updatedAt": 1795853664115,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_5_drift_cooldown_until",
+      "value": "0",
+      "updatedAt": 1795853664115,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_5_runtime_health_reason",
+      "value": "",
+      "updatedAt": 1795853664115,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_6_issue",
+      "value": "202611280490",
+      "updatedAt": 1795853355006,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_6_route",
+      "value": "GLOBAL_FALLBACK",
+      "updatedAt": 1795853355006,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_6_reason",
+      "value": "WAIT_FROZEN_DRIFT_TUNE_ARTIFACT",
+      "updatedAt": 1795853355006,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_6_drift_policy_hash",
+      "value": "",
+      "updatedAt": 1795853355006,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_6_drift_observation",
+      "value": "{\"revision\":\"R82_FROZEN_DRIFT_TUNE_V1\",\"policy_hash\":\"\",\"target_issue\":\"202611280490\",\"base_issue\":\"202611280489\",\"position\":6,\"input_hash\":\"\",\"risk_js\":null,\"reason\":\"WAIT_FROZEN_DRIFT_TUNE_ARTIFACT\",\"triggered\":false,\"reference_window\":null,\"cooldown_issues\":null,\"threshold\":null,\"false_alarm_budget\":null,\"budget_scope\":\"EMPIRICAL_TUNE_EXCEEDANCE_NOT_FALSE_ALARM_GUARANTEE\",\"may_authorize_real\":false}",
+      "updatedAt": 1795853355006,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_6_drift_observation_hash",
+      "value": "08b6955bbb8167159da4390f3861830a6133db29c306a5255a2fed6167d02934",
+      "updatedAt": 1795853355006,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_6_drift_cooldown_until",
+      "value": "0",
+      "updatedAt": 1795853355006,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_6_runtime_health_reason",
+      "value": "",
+      "updatedAt": 1795853355006,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_7_issue",
+      "value": "202611280437",
+      "updatedAt": 1795850175606,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_7_route",
+      "value": "GLOBAL_FALLBACK",
+      "updatedAt": 1795850175606,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_7_reason",
+      "value": "WAIT_FROZEN_DRIFT_TUNE_ARTIFACT",
+      "updatedAt": 1795850175606,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_7_drift_policy_hash",
+      "value": "",
+      "updatedAt": 1795850175606,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_7_drift_observation",
+      "value": "{\"revision\":\"R82_FROZEN_DRIFT_TUNE_V1\",\"policy_hash\":\"\",\"target_issue\":\"202611280437\",\"base_issue\":\"202611280436\",\"position\":7,\"input_hash\":\"\",\"risk_js\":null,\"reason\":\"WAIT_FROZEN_DRIFT_TUNE_ARTIFACT\",\"triggered\":false,\"reference_window\":null,\"cooldown_issues\":null,\"threshold\":null,\"false_alarm_budget\":null,\"budget_scope\":\"EMPIRICAL_TUNE_EXCEEDANCE_NOT_FALSE_ALARM_GUARANTEE\",\"may_authorize_real\":false}",
+      "updatedAt": 1795850175606,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_7_drift_observation_hash",
+      "value": "65b48c9c6f501a65a1681e3ce2ec6773e8cc001f00ac453edc0ca16cf2ccfaf5",
+      "updatedAt": 1795850175606,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_7_drift_cooldown_until",
+      "value": "0",
+      "updatedAt": 1795850175606,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_7_runtime_health_reason",
+      "value": "",
+      "updatedAt": 1795850175606,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_8_issue",
+      "value": "202611280568",
+      "updatedAt": 1795858044708,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_8_route",
+      "value": "GLOBAL_FALLBACK",
+      "updatedAt": 1795858044708,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_8_reason",
+      "value": "WAIT_FROZEN_DRIFT_TUNE_ARTIFACT",
+      "updatedAt": 1795858044708,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_8_drift_policy_hash",
+      "value": "",
+      "updatedAt": 1795858044708,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_8_drift_observation",
+      "value": "{\"revision\":\"R82_FROZEN_DRIFT_TUNE_V1\",\"policy_hash\":\"\",\"target_issue\":\"202611280568\",\"base_issue\":\"202611280567\",\"position\":8,\"input_hash\":\"\",\"risk_js\":null,\"reason\":\"WAIT_FROZEN_DRIFT_TUNE_ARTIFACT\",\"triggered\":false,\"reference_window\":null,\"cooldown_issues\":null,\"threshold\":null,\"false_alarm_budget\":null,\"budget_scope\":\"EMPIRICAL_TUNE_EXCEEDANCE_NOT_FALSE_ALARM_GUARANTEE\",\"may_authorize_real\":false}",
+      "updatedAt": 1795858044708,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_8_drift_observation_hash",
+      "value": "53b4cbc292c04c70b1e6d68c2e2d3cc2bb96aff0cdad2c022dd3ba933e0f9235",
+      "updatedAt": 1795858044708,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_8_drift_cooldown_until",
+      "value": "0",
+      "updatedAt": 1795858044708,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_8_runtime_health_reason",
+      "value": "",
+      "updatedAt": 1795858044708,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_9_issue",
+      "value": "202611280427",
+      "updatedAt": 1795849603608,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_9_route",
+      "value": "GLOBAL_FALLBACK",
+      "updatedAt": 1795849603608,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_9_reason",
+      "value": "WAIT_FROZEN_DRIFT_TUNE_ARTIFACT",
+      "updatedAt": 1795849603608,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_9_drift_policy_hash",
+      "value": "",
+      "updatedAt": 1795849603608,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_9_drift_observation",
+      "value": "{\"revision\":\"R82_FROZEN_DRIFT_TUNE_V1\",\"policy_hash\":\"\",\"target_issue\":\"202611280427\",\"base_issue\":\"202611280426\",\"position\":9,\"input_hash\":\"\",\"risk_js\":null,\"reason\":\"WAIT_FROZEN_DRIFT_TUNE_ARTIFACT\",\"triggered\":false,\"reference_window\":null,\"cooldown_issues\":null,\"threshold\":null,\"false_alarm_budget\":null,\"budget_scope\":\"EMPIRICAL_TUNE_EXCEEDANCE_NOT_FALSE_ALARM_GUARANTEE\",\"may_authorize_real\":false}",
+      "updatedAt": 1795849603608,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_9_drift_observation_hash",
+      "value": "5a8024e69d980d2ae9c3f028a5160075b692ec4cf5630ecd70e0814a131247b7",
+      "updatedAt": 1795849603608,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_9_drift_cooldown_until",
+      "value": "0",
+      "updatedAt": 1795849603608,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_9_runtime_health_reason",
+      "value": "",
+      "updatedAt": 1795849603608,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_10_issue",
+      "value": "202611280493",
+      "updatedAt": 1795853551269,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_10_route",
+      "value": "GLOBAL_FALLBACK",
+      "updatedAt": 1795853551269,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_10_reason",
+      "value": "WAIT_FROZEN_DRIFT_TUNE_ARTIFACT",
+      "updatedAt": 1795853551269,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_10_drift_policy_hash",
+      "value": "",
+      "updatedAt": 1795853551269,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_10_drift_observation",
+      "value": "{\"revision\":\"R82_FROZEN_DRIFT_TUNE_V1\",\"policy_hash\":\"\",\"target_issue\":\"202611280493\",\"base_issue\":\"202611280492\",\"position\":10,\"input_hash\":\"\",\"risk_js\":null,\"reason\":\"WAIT_FROZEN_DRIFT_TUNE_ARTIFACT\",\"triggered\":false,\"reference_window\":null,\"cooldown_issues\":null,\"threshold\":null,\"false_alarm_budget\":null,\"budget_scope\":\"EMPIRICAL_TUNE_EXCEEDANCE_NOT_FALSE_ALARM_GUARANTEE\",\"may_authorize_real\":false}",
+      "updatedAt": 1795853551269,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_10_drift_observation_hash",
+      "value": "22b0a91cb83478f7b5c720466ddbc61bec6fdd9543e54ba72d7cb434b22124d0",
+      "updatedAt": 1795853551269,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_10_drift_cooldown_until",
+      "value": "0",
+      "updatedAt": 1795853551269,
+      "status": "READ_OK"
+    },
+    {
+      "key": "r932_domain_position_10_runtime_health_reason",
+      "value": "",
+      "updatedAt": 1795853551269,
+      "status": "READ_OK"
+    }
+  ]
+}

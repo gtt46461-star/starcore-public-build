@@ -1,0 +1,102 @@
+diff --git a/app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java b/app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java
+index 02a6f0b8e96fbf448887f655e4f20c0aaecbbb6e..c4ea9bd10208db87b0c2423a63ba821817ffe7cc 100644
+--- a/app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java
++++ b/app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java
+@@ -344,18 +344,30 @@ private void drain(){
+                     journal.transition(job,ReportJobJournalCP12.Stage.RETENTION_READY,System.currentTimeMillis());journal.acknowledge(job.requestId,job);return;
+                 }
+                 RetentionSnapshotCacheR73.discard(journal); // release optional cleanup copy before reserving full-report space
+-                active.enter("RESUME_VERIFY",120000); // Read-only verification before promising new physical bytes.
++                if(job.stage.equals("READY_TO_SHARE")){
++                    verifyReady(job,directory,active);
++                    enqueueCleanupR31(journal,job);
++                    journal.acknowledge(job.requestId,job);
++                    return;
++                }
++                File existing=job.publishedDir.isEmpty()?null:ReportArchiveVerifierCP12.inside(directory,job.publishedDir);
++                if(job.stage.equals("VERIFYING")&&existing!=null&&new File(existing,"manifest.jsonl").isFile()) {
++                    // A closed archive has already replaced the inputs needed by the ZIP stage.
++                    reserveDisk(job,journal,active,true);
++                    publish(job,journal,directory,existing,active);
++                    journal.acknowledge(job.requestId,job);
++                    return;
++                }
++                active.enter("RESUME_VERIFY",120000);
+                 boolean snapshotValid=validSnapshot(job,snapshot,active);
++                boolean inputsComplete=false;
+                 if(snapshotValid){
+                     active.enter("RESUME_ATTACHMENT_VERIFY",120000);
+-                    snapshotValid=ReportAttachmentClosureCP12.isComplete(directory,job.snapshotSha,active);
++                    inputsComplete=ReportAttachmentClosureCP12.isComplete(directory,job.snapshotSha,active);
++                    if(!inputsComplete && new File(directory,"inputs-complete.json").exists())
++                        throw new IOException("REPORT_DURABLE_ATTACHMENT_CLOSURE_CHANGED");
+                 }
+                 reserveDisk(job,journal,active,snapshotValid);
+-                if(job.stage.equals("READY_TO_SHARE")||job.stage.equals("RETENTION_READY")){verifyReady(job,directory,active);enqueueCleanupR31(journal,job);journal.acknowledge(job.requestId,job);return;}
+-                File existing=job.publishedDir.isEmpty()?null:ReportArchiveVerifierCP12.inside(directory,job.publishedDir);
+-                if(job.stage.equals("VERIFYING")&&existing!=null&&new File(existing,"manifest.jsonl").isFile()) {
+-                    publish(job,journal,directory,existing,active);journal.acknowledge(job.requestId,job);return; // raw temporaries may already be gone.
+-                }
+                 if(!snapshotValid) {
+                     active.enter("BACKUP",120000);journal.transition(job,ReportJobJournalCP12.Stage.BACKUP,System.currentTimeMillis());
+                     deleteFile(snapshot);deleteFile(new File(snapshot.getPath()+"-journal"));
+@@ -376,15 +388,19 @@ private void drain(){
+                     com.ethk3.novaonepro.strategyv2.KeepMigrationStoreR31.ReaderRootLease keepSource=openKeepSourceR31(copy,getFilesDir())) {
+                     if(!copy.isReadOnly())throw new IOException("REPORT_READONLY_SNAPSHOT_REQUIRED");
+                     active.onIndexSection("快照附件与来源");
+-                    if(snapshotValid)ReportAttachmentClosureCP12.appendComplete(directory,members,active);
++                    if(inputsComplete)ReportAttachmentClosureCP12.appendComplete(directory,members,active);
+                     else {
+                         // The initial intent may have been claimed before its
+                         // optional observers completed. Refresh only evidence;
+                         // preserve the claimed export mode/profile/identity.
+                         JSONObject latest=loadRequest(journal.root(),job.requestId);
+                         if(!job.requestId.equals(latest.getString("requestId"))||!job.releaseHash.equals(latest.getString("releaseHash")))throw new IOException("REPORT_REQUEST_OBSERVATION_IDENTITY");
+                         JSONObject frozenRequest=new JSONObject(request.toString());
+-                        frozenRequest.put("observation",ReportAttachmentClosureCP12.requestObservationR31(latest));
++                        File observed=ReportArchiveVerifierCP12.inside(directory,"runtime-observation.json");
++                        JSONObject observation=observed.isFile() && snapshotValid
++                                ? new JSONObject(ReportJobJournalCP12.readAtomic(observed,65536))
++                                : ReportAttachmentClosureCP12.requestObservationR31(latest);
++                        frozenRequest.put("observation",observation);
+                         if(!job.reportSourcePreparation.isEmpty())frozenRequest.put("reportSourcePreparation",job.reportSourcePreparation);
+                         ReportAttachmentClosureCP12.capture(this,copy,directory,frozenRequest,active,members,job.snapshotSha,job.snapshotBytes,active.pinBefore,active.pinAfter,active.capturePin);
+                     }
+@@ -641,7 +657,7 @@ private void reserveDisk(ReportJobJournalCP12.Job job,ReportJobJournalCP12 journ
+             snapshot=Math.addExact(raw,Math.addExact(raw/16,16*MiB));
+         }
+         // Existing verified bytes are already in the census and scope baseline.
+-        // Reserve only new bytes; invalid/incomplete snapshot closure still reserves a fresh backup.
++        // Reserve only new bytes. An incomplete attachment closure can resume on the same validated snapshot.
+         // This is a capped initial workspace promise. Exact attachment and archive plans
+         // must enlarge it before materialization; 256MiB is not a source-data worstcase.
+         job.temporaryReservationBytes=verifiedSnapshotReusable?8*MiB:snapshot;
+@@ -665,8 +681,17 @@ private void reserveDisk(ReportJobJournalCP12.Job job,ReportJobJournalCP12 journ
+         journal.checkpoint(job,System.currentTimeMillis());
+         try{StorageLedgerR31.sampleIfDue(getFilesDir(),"REPORT_ADMITTED",job.jobId,true);}catch(IOException censusFailure){android.util.Log.w("ReportExportCP12","Storage sample incomplete",censusFailure);}
+     }
++    static boolean verifySnapshotBytesR344(ReportJobJournalCP12.Job job,File snapshot,
++            ReportNativeCP4.Control control)throws Exception {
++        if(job.snapshotSha.isEmpty())return false;
++        File file=ReportArchiveVerifierCP12.inside(snapshot.getParentFile(),snapshot.getName());
++        if(!file.isFile() || file.length()!=job.snapshotBytes
++                || !job.snapshotSha.equals(ReportArchiveCP4.hash(file,control)))
++            throw new IOException("REPORT_DURABLE_SNAPSHOT_BYTES_CHANGED");
++        return true;
++    }
+     private boolean validSnapshot(ReportJobJournalCP12.Job job,File snapshot,ActiveControl active)throws Exception {
+-        if(job.snapshotSha.isEmpty()||!snapshot.isFile()||snapshot.length()!=job.snapshotBytes||!job.snapshotSha.equals(ReportArchiveCP4.hash(snapshot,active)))return false;
++        if(!verifySnapshotBytesR344(job,snapshot,active))return false;
+         active.enter("RESUME_SQLITE_CHECK",120000);
+         final android.os.CancellationSignal validationCancellationR334=new android.os.CancellationSignal();
+         active.readCancellationR30=validationCancellationR334;
+@@ -676,7 +701,8 @@ private boolean validSnapshot(ReportJobJournalCP12.Job job,File snapshot,ActiveC
+                 Cursor c=copy.rawQuery("PRAGMA quick_check",null,validationCancellationR334)) {
+                 boolean healthy=c.moveToFirst()&&"ok".equals(c.getString(0))&&!c.moveToNext();
+                 active.checkpoint();
+-                return healthy;
++                if(!healthy)throw new IOException("REPORT_DURABLE_SNAPSHOT_SQLITE_CHECK");
++                return true;
+             }
+         } finally {
+             if(active.readCancellationR30==validationCancellationR334)active.readCancellationR30=null;
