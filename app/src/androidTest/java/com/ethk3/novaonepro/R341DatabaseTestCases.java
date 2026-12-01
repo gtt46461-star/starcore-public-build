@@ -5,16 +5,20 @@ import static org.junit.Assert.*;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
+import android.os.Bundle;
 import android.os.SystemClock;
+import androidx.test.platform.app.InstrumentationRegistry;
 import com.ethk3.novaonepro.DatabaseCoordinator.CommitIdentityR31;
 import com.ethk3.novaonepro.DatabaseCoordinator.CommitOutcome;
 import com.ethk3.novaonepro.DatabaseCoordinator.WriteClass;
 import com.ethk3.novaonepro.DatabaseCoordinator.WriteContext;
 import com.ethk3.novaonepro.DatabaseCoordinator.WriteRejectedR31;
+import com.ethk3.novaonepro.strategyv2.JsonR27;
 import com.ethk3.novaonepro.strategyv2.ResearchPoolR27;
 import com.ethk3.novaonepro.strategyv2.SchemaR27;
 import com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
@@ -126,12 +130,24 @@ public final class R341DatabaseTestCases {
         DbStore store = open(app);
         try {
             DatabaseCoordinator coordinator = store.coordinatorForResearchR952();
+            Map<String, Object> observed = new LinkedHashMap<>();
             WriteContext invalid = WriteContext.of(WriteClass.MIGRATION, "R341_DDL_PLAN")
                     .withWorkload(0, 0, 2, 2, true);
             try {
                 coordinator.runAtomicWriteOrThrowF01(invalid, db -> { throw new AssertionError("multi-DDL slice entered SQL"); });
                 fail("Oversize DDL admitted");
-            } catch (WriteRejectedR31 rejected) { assertEquals("RESOURCE_WAIT", rejected.category); }
+            } catch (WriteRejectedR31 rejected) {
+                assertEquals("RESOURCE_QUEUE", rejected.category);
+                assertEquals("R341_DDL_PLAN", rejected.operation);
+                assertEquals("ADMISSION", rejected.phase);
+                assertEquals(CommitOutcome.ROLLED_BACK, rejected.commitOutcome);
+                assertEquals("SLICE_TOO_LARGE", rejected.getCause().getMessage());
+                observed.put("operation", rejected.operation);
+                observed.put("category", rejected.category);
+                observed.put("phase", rejected.phase);
+                observed.put("outcome", rejected.commitOutcome.name());
+                observed.put("reason", rejected.getCause().getMessage());
+            }
             int next = 0;
             while (next < 10000) {
                 int start = next, end = Math.min(next + WriteBudgetR341.MAX_ROWS, 10000);
@@ -157,8 +173,15 @@ public final class R341DatabaseTestCases {
                 assertEquals(CommitOutcome.COMMITTED, committed.outcome);
                 next = committed.value;
             }
-            assertEquals(10000L, count(store, "SELECT count(*) FROM " + PROBE));
-            assertEquals(157L, count(store, "SELECT count(*) FROM r31_commit_receipt WHERE operation='R341_HISTORY_SLICE'"));
+            long storedRows = count(store, "SELECT count(*) FROM " + PROBE);
+            long receipts = count(store, "SELECT count(*) FROM r31_commit_receipt WHERE operation='R341_HISTORY_SLICE'");
+            assertEquals(10000L, storedRows);
+            assertEquals(157L, receipts);
+            observed.put("storedRows", storedRows);
+            observed.put("commitReceipts", receipts);
+            Bundle result = new Bundle();
+            result.putString("r344InheritedAdmission", JsonR27.write(observed));
+            InstrumentationRegistry.getInstrumentation().sendStatus(2, result);
         } finally { store.close(); }
     }
 

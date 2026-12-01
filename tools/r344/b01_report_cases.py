@@ -36,7 +36,8 @@ REFS = {
     'R344-006': ('field211-b01-scope-history.log','field211-b01-scope.log', 'field211-b01-native.json', 'signed-report-readbacks.json'),
     'R344-007': ('field211-b01-missing-raw.log','field211-b01-closure.log', 'field211-b01-native.json',
                  'signed-report-readbacks.json', 'field211-share.json'),
-    'R344-008': ('field211-b01-pressure.json', 'field211-b01-pressure.log', 'signed-report-readbacks.json'),
+    'R344-008': ('R341-B02-01-T02-native.log', 'R341-B02-01-T02-events.json', 'R341-B02-01-T02-argv.json',
+                 'field211-b01-pressure.json', 'field211-b01-pressure.log', 'signed-report-readbacks.json'),
 }
 
 
@@ -266,6 +267,18 @@ def verify_semantics(facts, source, snapshot, *, raw, normal_export=False):
                 and re.fullmatch(r'[a-f0-9]{64}', facts['pin']['originalSha256']), 'B01_SNAPSHOT_PIN_RECEIPT')
 
 
+def verify_expired_writer(projection, original, snapshot):
+    require(projection['observationState'] == 'UNKNOWN'
+            and projection['reason'] == 'WRITER_SAMPLE_EXPIRED_BEFORE_SNAPSHOT'
+            and all(key in projection and projection[key] is None for key in ('pending', 'admitting', 'producerPid'))
+            and projection['snapshotSha256'] == snapshot
+            and projection['historicalEvidenceScope'] == 'HASH_VERIFIED_ROW_FROM_IMMUTABLE_SQL_SNAPSHOT; NOT_CURRENT_MAIN_STATE'
+            and projection['historicalOriginalJson'] == original['original']
+            and projection['historicalOriginalSha256'] == original['sha256']
+            == hashlib.sha256(original['original'].encode('utf-8')).hexdigest(),
+            'B01_EXPIRED_WRITER_SAMPLE_HANDLING')
+
+
 def verify(current, get_bytes, apk_sha, run, records):
     source = current['sourceCommit']
 
@@ -393,6 +406,20 @@ def verify(current, get_bytes, apk_sha, run, records):
     verify_saf(low['saf'], paused['jobId'])
     ciphertext('field211-b01-low-space.zip.cms', low['encryptedSha256'])
 
+    inherited = 'R341-B02-01-T02'
+    trace = get_bytes(inherited + '-native.log')
+    verify_native_log(trace)
+    [measurement] = re.findall(rb'^INSTRUMENTATION_STATUS: r344InheritedAdmission=(.+)$', trace, re.MULTILINE)
+    require(json.loads(measurement) == dict(operation='R341_DDL_PLAN', category='RESOURCE_QUEUE',
+            phase='ADMISSION', outcome='ROLLED_BACK', reason='SLICE_TOO_LARGE', storedRows=10000, commitReceipts=157),
+            'B01_INHERITED_WRITER_ADMISSION_OR_SQLITE_READBACK')
+    events = json.loads(get_bytes(inherited + '-events.json'))
+    command = json.loads(get_bytes(inherited + '-argv.json'))
+    require([row['event'] for row in events] == ['CASE_ENTER', 'CASE_ASSERTIONS_COMPLETE'] and
+            all(row['source_commit'] == source and row['case_id'] == inherited and
+                row['selected_class']+'#'+row['selected_method'] in command and row['r30Sandbox'] in command
+                for row in events), 'B01_INHERITED_WRITER_SOURCE_OR_SELECTION')
+
     pressure = receipt('field211-b01-pressure.json')
     full = pressure['input']['full']
     after = pressure['output']['after']
@@ -405,10 +432,7 @@ def verify(current, get_bytes, apk_sha, run, records):
             and full['state'] == sample['state'] == 'INCOMPLETE_CAPACITY_LOSS' and sample['pending'] == 32
             and all(full[field] == after[field] for field in ('pending', 'observedOver200ms', 'capacityLoss', 'drainFailures'))
             and pressure['output']['stage'] == 'READY_TO_SHARE', 'B01_FULL_FAULT_QUEUE_ORIGINALS')
-    require(report_projection['observationState'] == 'UNKNOWN' and 'pending' not in report_projection
-            and report_projection['historicalOriginalJson'] == original['original']
-            and report_projection['historicalOriginalSha256'] == original['sha256']
-            == hashlib.sha256(original['original'].encode('utf-8')).hexdigest(), 'B01_EXPIRED_WRITER_SAMPLE_HANDLING')
+    verify_expired_writer(report_projection, original, pressure['saf']['snapshotSha256'])
     require(pressure['priorReady']['sha256'] == by_job[pressure['priorReady']['jobId']]['sha256'],
             'B01_FULL_QUEUE_PRIOR_READY')
     verify_saf(pressure['saf'], pressure['output']['jobId'])
