@@ -195,6 +195,40 @@ public final class R344B02StorageNativeTest {
         return receipt;
     }
 
+    /** Exercise corrupt persisted inputs without replacing the live append-only consumer receipt. */
+    private static void rejectAlteredDeferredCopies(Context app,long row,DeferredEvidenceSnapshotR36.Snapshot snapshot,byte[] bytes) throws Exception {
+        File clone=new File(app.getCacheDir(),"b02-negative-"+java.util.UUID.randomUUID()+".sqlite");
+        String jobs=DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB,actions=V51Repository.ACTION_SPACE;
+        String evidence=Batch34SchemaR930.TABLE_EVIDENCE_LINK;
+        try(android.database.sqlite.SQLiteDatabase db=android.database.sqlite.SQLiteDatabase.openOrCreateDatabase(clone,null)){
+            db.execSQL("ATTACH DATABASE ? AS produced",new Object[]{app.getDatabasePath(AppConfig.DB_NAME).getPath()});
+            db.beginTransaction();
+            try{
+                for(String table:new String[]{jobs,actions,evidence}){
+                    db.execSQL("CREATE TABLE main."+table+" AS SELECT rowid AS rowid, * FROM produced."+table+" WHERE target_issue=?",
+                            new Object[]{snapshot.targetIssue});
+                }
+                db.setTransactionSuccessful();
+            }finally{db.endTransaction();}
+            db.execSQL("DETACH DATABASE produced");
+            assertEquals(snapshot.actionSpaceHash,DeferredEvidenceWriterR36.archivedActionSpaceR344(db,row));
+            db.execSQL("UPDATE "+actions+" SET rank_score=rank_score+1 WHERE rank_no=1");
+            assertNull(DeferredEvidenceWriterR36.archivedActionSpaceR344(db,row));
+            db.execSQL("UPDATE "+actions+" SET rank_score=? WHERE rank_no=1",new Object[]{snapshot.actions.get(0).rankScore});
+            db.execSQL("UPDATE "+jobs+" SET next_action_ordinal=1199");
+            assertFalse(DeferredEvidenceWriterR36.confirmedActionReceiptR344(db,row,snapshot.actionSpaceHash));
+            db.execSQL("UPDATE "+jobs+" SET next_action_ordinal=1200");
+            byte[] changed=bytes.clone();
+            changed[changed.length/2]^=1;
+            db.execSQL("UPDATE "+jobs+" SET snapshot_blob=?",new Object[]{changed});
+            assertNull(DeferredEvidenceWriterR36.archivedActionSpaceR344(db,row));
+            db.execSQL("UPDATE "+jobs+" SET snapshot_blob=?",new Object[]{bytes});
+            assertEquals(snapshot.actionSpaceHash,DeferredEvidenceWriterR36.archivedActionSpaceR344(db,row));
+            assertEquals(1,db.delete(evidence,"evidence_type='FULL_1200_ACTION_EVIDENCE'",null));
+            assertFalse(DeferredEvidenceWriterR36.confirmedActionReceiptR344(db,row,snapshot.actionSpaceHash));
+        }finally{android.database.sqlite.SQLiteDatabase.deleteDatabase(clone);}
+    }
+
     @Test public void reopenDeferredActionsAndRejectAlteredProofs() throws Exception {
         assertEquals("true",InstrumentationRegistry.getArguments().getString("r31qRealService"));
         Context app=InstrumentationRegistry.getInstrumentation().getTargetContext().getApplicationContext();
@@ -233,23 +267,16 @@ public final class R344B02StorageNativeTest {
             assertEquals(snapshot.actionSpaceHash,DeferredEvidenceWriterR36.archivedActionSpaceR344(store.readable(),row));
             assertTrue(DeferredEvidenceWriterR36.confirmedActionReceiptR344(store.readable(),row,snapshot.actionSpaceHash));
             String table=V51Repository.ACTION_SPACE;
-            coordinator.runAtomicWriteOrThrowF01(work,db->{db.execSQL("UPDATE "+table+
-                    " SET rank_score=rank_score+1 WHERE target_issue=? AND rank_no=1",new Object[]{issue});return null;});
-            assertNull(DeferredEvidenceWriterR36.archivedActionSpaceR344(store.readable(),row));
             coordinator.runAtomicWriteOrThrowF01(work,db->{
-                db.execSQL("UPDATE "+table+" SET rank_score=? WHERE target_issue=? AND rank_no=1",
-                        new Object[]{snapshot.actions.get(0).rankScore,issue});
-                db.execSQL("UPDATE "+jobs+" SET next_action_ordinal=1199 WHERE rowid=?",new Object[]{row});return null;});
-            assertFalse(DeferredEvidenceWriterR36.confirmedActionReceiptR344(store.readable(),row,snapshot.actionSpaceHash));
-            coordinator.runAtomicWriteOrThrowF01(work,db->{db.execSQL("UPDATE "+jobs+" SET next_action_ordinal=1200 WHERE rowid=?",
-                    new Object[]{row});db.execSQL("DELETE FROM "+Batch34SchemaR930.TABLE_EVIDENCE_LINK+
-                    " WHERE target_issue=? AND evidence_type='FULL_1200_ACTION_EVIDENCE'",new Object[]{issue});return null;});
-            assertFalse(DeferredEvidenceWriterR36.confirmedActionReceiptR344(store.readable(),row,snapshot.actionSpaceHash));
-            coordinator.runAtomicWriteOrThrowF01(work,db->{Batch34RuntimeRepositoryR930.recordFullWithinTransaction(db,issue,hash,snapshot.actionSpaceHash);
-                byte[] changed=bytes.clone();changed[changed.length/2]^=1;
-                db.execSQL("UPDATE "+jobs+" SET snapshot_blob=? WHERE rowid=?",new Object[]{changed,row});return null;});
-            assertNull(DeferredEvidenceWriterR36.archivedActionSpaceR344(store.readable(),row));
-            coordinator.runAtomicWriteOrThrowF01(work,db->{db.execSQL("UPDATE "+jobs+" SET snapshot_blob=? WHERE rowid=?",new Object[]{bytes,row});return null;});
+                try{
+                    db.delete(Batch34SchemaR930.TABLE_EVIDENCE_LINK,"target_issue=? AND evidence_type='FULL_1200_ACTION_EVIDENCE'",new String[]{issue});
+                    fail("An unpermitted deletion of an append-only consumer receipt was accepted");
+                }catch(android.database.sqlite.SQLiteConstraintException rejected){
+                    assertTrue(rejected.toString(),rejected.toString().contains("R930_APPEND_ONLY_DELETE"));
+                }
+                return null;
+            });
+            rejectAlteredDeferredCopies(app,row,snapshot,bytes);
             String reopened=DeferredEvidenceWriterR36.archivedActionSpaceR344(store.readable(),row);
             assertEquals(snapshot.actionSpaceHash,reopened);
             long actionCount=integer(store.readable(),"SELECT count(*) FROM "+table+" WHERE target_issue=?",issue);
