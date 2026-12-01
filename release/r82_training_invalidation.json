@@ -987,12 +987,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c941d8cd802c42149a790e65b42bca83fd634a6ba0235c737e8187e69659f295",
+      "after_sha256": "c341cf2333f5bfed0a295108a5ba6de3e1db25d571743426bb53b097c040b316",
       "before_role": "NUMERIC",
       "before_sha256": "bb8f5f44dd72503946b5f93bf84fc1b0af8f091d78ce38e20eda7f758f8a7abd",
       "path": "app/src/main/java/com/ethk3/novaonepro/ModelEffectivenessAnalyzerR35.java",
-      "rationale": "Keep the full field report moving through indexed coverage and independent evidence. Retain the existing dependency role and invalidate prior numerical qualification.",
-      "reviewer": "STARCORE R34.4 exact 211 source review"
+      "rationale": "R344-004 identifies the types of the two report-only memoized inputs to the existing analysis.",
+      "reviewer": "STARCORE B01 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -1203,30 +1203,30 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1374cdc652b3fee434ec6dc66db157d684035487a9a6e77b24b2d0ec6138ecb9",
+      "after_sha256": "b8b1a89673b89c35c81f66ff5bfe2ea6a154802b1d13897ad9f566f67194ec81",
       "before_role": "NUMERIC",
       "before_sha256": "a1050003b7a2238cdc1d276c69242d27395b3ecd5837194c63b75ea815e4b957",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportCatalogCP4.java",
-      "rationale": "R344-005 uses the existing canonical 96-check count and calls the existing snapshot slice owner once the last check and its full evidence have been emitted.",
-      "reviewer": "CODEX_R344_005"
+      "rationale": "R344-005 checkpoints the stable prefix before retrying a timed-out check on the same snapshot.",
+      "reviewer": "STARCORE B01 REV4"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6acbee129f52d63b5dab05875e72f5b5ea1adec1283ec26e7099903cccdbe429",
+      "after_sha256": "1dbfe9d9a60f992b4c55ad24f603d6fb57f5a013cfbbe36ed0a9fad05b9b58ad",
       "before_role": "NUMERIC",
       "before_sha256": "ac720845acf809713d004ed65426b20052a13e96ac456ee51b96b0f417c3d29d",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportCheckRegistryCP12.java",
-      "rationale": "Render the R923 overview to its final report output, avoiding intermediate copies, and reuse immutable R924 dashboard sections in both checks. Preserve check contents, source queries and saved ZIP verification.",
-      "reviewer": "STARCORE B12 RSEC-010 report correction"
+      "rationale": "R344-004 makes the diagnostic dependency cache type explicit at the existing report readers.",
+      "reviewer": "STARCORE B01 REV4"
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "41d444e7752cb87c078b7c137b06ca34cf87398290b56a470dc73c726cba3d1c",
+      "after_sha256": "1761d1998fabde41f563e663a55c999e33f801d759e08812fbec0d851a5b9352",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportCheckSliceR344.java",
-      "rationale": "R344-005 retains a verified full catalog on a frozen snapshot across an interruption in later sections, including all original failure records and render references.",
-      "reviewer": "CODEX_R344_005"
+      "rationale": "R344-005 preserves snapshot-specific audit output and bounds repeated timeouts across reopened readers.",
+      "reviewer": "STARCORE B01 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -1356,12 +1356,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b847dad361017ac2c3d5090081c9fdba3b1a1007ae565a6b961f044e5f70c89b",
+      "after_sha256": "3f883eb794b21270985ee3bc5b20625be6d2e6a6738488d539ccd6745e498aec",
       "before_role": "NUMERIC",
       "before_sha256": "da949f97eff255e2df26c77aac47ec924063b870c63deacf32862561d06c8372",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportReadContextCP4.java",
-      "rationale": "Scope shared dependency reads to an immutable reader and preserve typed source failures separately from global job cancellation.",
-      "reviewer": "STARCORE R34.4 B01 report owner review"
+      "rationale": "R344-004 separates local and global cancellation and binds shared DTOs to the dependency type.",
+      "reviewer": "STARCORE B01 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -1464,12 +1464,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "eeee61e33b5a49e172c6303414de4091aa511a85213fbce43cea03daae49577a",
+      "after_sha256": "24019779c8dc7783beb9191bba5e04e0f3a3eca91f1a1e9c51f5e89103a38d5e",
       "before_role": "PRESENTATION",
       "before_sha256": "c6bbbdffc4fe4161dd1cd5c9fe36dcc71c825b820a427bf99f0cb1a0ce653843",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchDashboardR924.java",
-      "rationale": "Render the R923 overview to its final report output, avoiding intermediate copies, and reuse immutable R924 dashboard sections in both checks. Preserve check contents, source queries and saved ZIP verification.",
-      "reviewer": "STARCORE B12 RSEC-010 report correction"
+      "rationale": "R344-004 retains the cloned dashboard array and binds it to its exact memoized dependency type.",
+      "reviewer": "STARCORE B01 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -1680,12 +1680,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "dcb45958134dbb12f92f170b598caa9560a895ad85c2c536e66fdad9738c6b7d",
+      "after_sha256": "45694750c36259eaeed9a2b956f5c64243377de702a312eba28a2624817f3972",
       "before_role": "NUMERIC",
       "before_sha256": "94e4ad05edfdf784003a59212d29d5f71c68e1e3216a40927bf9cec02f5628db",
       "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeAttemptObservabilityR926.java",
-      "rationale": "Keep software acceptance on the game index before ranking the latest distinct attempts. Retain the existing dependency role and invalidate prior numerical qualification.",
-      "reviewer": "STARCORE R34.4 exact 211 source review"
+      "rationale": "R344-003 scopes the bounded ranking to the immutable report and preserves the original live query.",
+      "reviewer": "STARCORE B01 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -1938,6 +1938,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java",
       "rationale": "Read the immutable independent comparison and settle with the original input inside the confirmed label owner transaction.",
       "reviewer": "R34 B04"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "e5c566be5a68e1d7313d1560f155ad9d6de6584a6d5f74e63c9ff6e7d25ee433",
+      "before_role": "NUMERIC",
+      "before_sha256": "8d417027ee17a007a6202d0034994de2c7823e6d108ef1ffbccddc0b4a857937",
+      "path": "app/src/main/java/com/ethk3/novaonepro/SoftwareAuditR925.java",
+      "rationale": "R344-003 and R344-005 retain the original ordered audit sections and persist their read-only outputs.",
+      "reviewer": "STARCORE B01 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -10367,7 +10376,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "36c80095298b9f92e141b1ee36a1f47951b8ef4b8e7c79bce309a2f0709354f8",
+  "reviewed_input_provenance_sha256": "11aff98a507f4dcac038d9a2a4573276ca990e7e680a6b61a6c5fc86e4124951",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

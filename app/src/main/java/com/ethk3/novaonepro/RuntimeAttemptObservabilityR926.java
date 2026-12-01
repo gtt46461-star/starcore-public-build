@@ -64,12 +64,24 @@ public final class RuntimeAttemptObservabilityR926 {
             + " LEFT JOIN v57_prediction_timing_r925 t ON t.attempt_id=r.attempt_id AND t.release_code=?3"
             + " ORDER BY r.last_seq DESC";
 
+    // Select the release's requests from the game index before sorting by sequence.
+    // A reverse row-id scan reads unrelated games and their payload pages before the limit.
+    private static final String LIVE_ACCEPTANCE_WINDOW = "SELECT r.attempt_id,t.sample_class,"
+            + "EXISTS(SELECT 1 FROM " + EVENTS + " x WHERE x.attempt_id=r.attempt_id AND x.event_type='REJECTED'),"
+            + "EXISTS(SELECT 1 FROM " + EVENTS + " x WHERE x.attempt_id=r.attempt_id AND x.event_type='CANONICAL')"
+            + ",COALESCE((SELECT max(q.status<>'CANONICAL_COMMITTED') FROM v57_attempt_resource_r927 q WHERE q.attempt_id=r.attempt_id),0)"
+            + ",COALESCE((SELECT max(q.status='CANONICAL_COMMITTED') FROM v57_attempt_resource_r927 q WHERE q.attempt_id=r.attempt_id),0)"
+            + " FROM (SELECT e.attempt_id,MAX(e.seq) AS last_seq FROM " + EVENTS + " e"
+            + " WHERE e.event_type='REQUESTED' AND e.game_code=? AND e.created_at>=? AND e.attempt_id<>''"
+            + " GROUP BY e.attempt_id ORDER BY last_seq DESC LIMIT 120) r"
+            + " LEFT JOIN v57_prediction_timing_r925 t ON t.attempt_id=r.attempt_id AND t.release_code=?";
+
     /** Latest requested attempts are the denominator; failed/missing/rehydrated samples block PASS. */
     static String acceptanceWindow(DbStore store) {
         SQLiteDatabase db = store.readable();
         long since = releaseStartedAt(db);
         if (since <= 0L) return "RELEASE_EPOCH_MISSING";
-        Cursor c = db.rawQuery(ACCEPTANCE_WINDOW,
+        Cursor c = db.rawQuery(LIVE_ACCEPTANCE_WINDOW,
                 new String[]{ReleaseManifestR926.GAME_CODE, String.valueOf(since), String.valueOf(BuildConfig.VERSION_CODE)});
         int n=0, failed=0;
         try { while(c.moveToNext()) { n++; if(!"WARM_MONOTONIC".equals(c.getString(1)) || c.getInt(2)>0 || c.getInt(3)==0 || c.getInt(4)>0 || c.getInt(5)==0) failed++; } }
