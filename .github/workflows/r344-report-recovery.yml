@@ -1,4 +1,4 @@
-name: R34.4 prepared writer, replay pin and six development kernels on Android
+name: R34.4 startup custody, prepared writer and development kernels on Android
 on:
   push:
     branches: ['verification/r344-report-recovery-20261201']
@@ -8,13 +8,24 @@ jobs:
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: startup-evidence
+            source: 0521e11195ed3a6b4b9a2aaa58379b72b405dbb2
+            classes: com.ethk3.novaonepro.R343RuntimeRepairInstrumentedTest,com.ethk3.novaonepro.ReportCheckSliceR344Test,com.ethk3.novaonepro.ReportSnapshotRecoveryR344Test
+          - name: replay-and-training
+            source: 07cba0ba190de6a9a6bcb9271a179ed124667da7
+            classes: com.ethk3.novaonepro.strategyv2.R344PreparedDatasetTest,com.ethk3.novaonepro.strategyv2.R335PreparedWriterRetryTest,com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest,com.ethk3.novaonepro.r952.R344NumericalRecoveryTest,com.ethk3.novaonepro.r952.R343TrainingNativeTest#createdFamilyMakesProgressThroughTheExistingTrainingOwner
     env:
-      ENGINEERING_SOURCE: 63d57d2fa40742f0aab48e603ff0b2a1e5ada17b
+      ENGINEERING_SOURCE: ${{ matrix.source }}
+      CASES: ${{ matrix.classes }}
     steps:
       - uses: actions/checkout@v4
         with:
           path: app-source
-          ref: 63d57d2fa40742f0aab48e603ff0b2a1e5ada17b
+          ref: ${{ matrix.source }}
           fetch-depth: 1
       - uses: actions/setup-java@v4
         with:
@@ -43,15 +54,29 @@ jobs:
           script: >-
             cd app-source && ./gradlew --no-daemon --max-workers=4 :app:connectedDebugAndroidTest
             -Pr30Instrumentation=true
-            -Pandroid.testInstrumentationRunnerArguments.class=com.ethk3.novaonepro.ReportCheckSliceR344Test,com.ethk3.novaonepro.ReportSnapshotRecoveryR344Test,com.ethk3.novaonepro.strategyv2.R344PreparedDatasetTest,com.ethk3.novaonepro.strategyv2.R335PreparedWriterRetryTest,com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest,com.ethk3.novaonepro.r952.R344NumericalRecoveryTest,com.ethk3.novaonepro.r952.R343TrainingNativeTest#createdFamilyMakesProgressThroughTheExistingTrainingOwner
+            -Pandroid.testInstrumentationRunnerArguments.class="$CASES"
             -Pandroid.testInstrumentationRunnerArguments.r30Sandbox=R344_57731121157731121157731121120601
             -Pandroid.testInstrumentationRunnerArguments.field173Context=$(python3 -c 'import base64,json,os; print(base64.urlsafe_b64encode(json.dumps({"sourceCommit":os.environ["ENGINEERING_SOURCE"]}).encode()).decode())')
-            && adb logcat -d -s STARCORE_R343:I System.out:I > "$RUNNER_TEMP/r344-android-readback.log"
-            && grep -E 'R344 hosted numerical fixture|R343_FIELD_NATIVE' "$RUNNER_TEMP/r344-android-readback.log"
+            ; result=$?; adb logcat -d -s STARCORE_R343:I System.out:I > "$RUNNER_TEMP/r344-android-readback.log";
+            grep -E 'R344 startup archive|R344 hosted numerical fixture|R343_FIELD_NATIVE' "$RUNNER_TEMP/r344-android-readback.log" || true; exit "$result"
+      - name: Read the original Android result and failure causes
+        if: always()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from xml.etree.ElementTree import parse
+          for path in Path("app-source/app/build/outputs/androidTest-results/connected").rglob("TEST-*.xml"):
+              root = parse(path).getroot()
+              for case in root.findall(".//testcase"):
+                  failure = case.find("failure")
+                  print(case.attrib.get("classname"), case.attrib.get("name"), "PASS" if failure is None else "FAIL")
+                  if failure is not None:
+                      print(failure.text or failure.attrib.get("message"))
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: r344-android-engineering-originals
+          name: r344-android-engineering-${{ matrix.name }}
           path: |
             app-source/app/build/outputs/androidTest-results/connected
             ${{ runner.temp }}/r344-android-readback.log
