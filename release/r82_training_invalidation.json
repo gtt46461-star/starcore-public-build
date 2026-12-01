@@ -4443,12 +4443,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7f6918607d702faf5eccf96a8bfac89a6b82237aa6d72af807de45f55d67a4eb",
+      "after_sha256": "175fb2fde8200e959d18c9b86214d13f3a1ce073ba5d1482ad144187e02a4c5c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
-      "rationale": "Read the predeclared opportunity denominator for existing issuance coverage and separately record the per-asset quality support.",
-      "reviewer": "R34.1 B09 original qualification and synthetic isolation review"
+      "rationale": "Pass the existing caller's proven source revision and SQLite schema epoch into the live feature identity. Keep the before-and-after writer checks, target cutoff, predictions, and canonical proof unchanged.",
+      "reviewer": "R344-B04-exact-cache-review"
     },
     {
       "after_role": "NUMERIC",
@@ -5982,12 +5982,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b55d12b7feb4896dfbaf0899cb04de45bd076b1b11c55cf937f28205d3cd6f52",
+      "after_sha256": "475fbf9c014b0905b8bdd2bdb67e7b5a5e33fc79780be587a57663a4bb206d32",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "Expose the per-pin admission state and reuse only an identical recovered metadata payload after the existing lease and original pin are revalidated.",
-      "reviewer": "STARCORE R34.4 R344-027"
+      "rationale": "Replicate the existing live cache on the same full cache identity and require complete provenance before carrying a strict prefix across an append. Head eviction, corrections, ABI revision and invalidated leases rebuild; owned temporary arrays release through the original lease.",
+      "reviewer": "R344-B04-exact-cache-review"
     },
     {
       "after_role": "NUMERIC",
@@ -10367,7 +10367,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "49e9005a0b5d3781e5859b294e3f0fd9c62cff9c328f9b552021b33c41e27003",
+  "reviewed_input_provenance_sha256": "793020be438bc3f67cdc801a0034d2669107e5550abfb80206eaebe268ff3118",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

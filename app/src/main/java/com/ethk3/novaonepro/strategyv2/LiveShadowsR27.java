@@ -183,7 +183,7 @@ public final class LiveShadowsR27 {
             }
             final MainlineChoiceStoreR31.Choice typedChoice=MainlineChoiceStoreR31.ready(w.ro)?MainlineChoiceStoreR31.current(w.ro):null;
             final boolean[] typedWasAbsent={false};
-            FeatureCacheR27 cache = rt.liveCacheWithPlaceholder(w, latestOrd);
+            FeatureCacheR27 cache = rt.liveCacheWithPlaceholder(w, latestOrd, sourceRevision, sourceSchema);
             if (cache == null) { recordSourceWait(w,todo,target,"SOURCE_HEAD_CHANGED_OR_INVALID"); return 0; }
             if (sourceRevision!=SchemaR27.liveSourceRevision(w.ro) || sourceSchema!=SchemaR27.liveSourceSchemaVersion(w.ro)) {
                 recordSourceWait(w,todo,target,"SOURCE_CHANGED_DURING_PREPARATION"); return 0;

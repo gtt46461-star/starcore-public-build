@@ -30,7 +30,7 @@ public final class RuntimeR27 implements AutoCloseable {
     volatile String recoveredLegacyCursor;
     // Live dataset grows by appending; family streams continue incrementally.
     ReplayDatasetR27 liveData; FeatureCacheR27 liveCache;
-    /** R30-B03-04 live feature cache key: (dataset hash, trained through, feature ABI); positions share one cache. */
+    /** Live positions share one cache tied to the source revision, schema, feature ABI and exact replay bytes. */
     volatile String liveCacheKeyR30 = "";
     // Golden set and operator ABI (semantic ABI).
     volatile ReplayDatasetR27 golden; volatile FeatureCacheR27 goldenCache; volatile Map<String, String> operatorAbi; volatile String operatorAbiHash;
@@ -164,6 +164,7 @@ public final class RuntimeR27 implements AutoCloseable {
                 recoveredLegacyCursor = null;
                 break;
             case "r27-live":
+                if(liveCache!=null)liveCache.close();
                 liveData=null;liveCache=null;liveCacheKeyR30="";
                 break;
             case "r27-atoms":
@@ -704,31 +705,45 @@ public final class RuntimeR27 implements AutoCloseable {
     }
 
     /** Live dataset + placeholder for the next target (family streams continue from the previous cache). */
-    FeatureCacheR27 liveCacheWithPlaceholder(ResearchPoolR27.Worker w, long latestOrd) {
+    FeatureCacheR27 liveCacheWithPlaceholder(ResearchPoolR27.Worker w, long latestOrd,
+                                             long sourceRevision, long sourceSchema) {
         // Read the bounded source snapshot before reusing a stream: a backfill or correction can change
         // an older row without adding a new head. Incremental numerical state is reused only for an exact prefix.
         ReplayDatasetR27 fresh = StoreR27.loadDataset(w.ro, DATASET_ROWS);
         if (fresh.size() == 0 || fresh.ordinals[fresh.size() - 1] != latestOrd) return null;
+        final String abi=operatorAbiHash;
+        final String sourceKey=abi+"|"+sourceSchema+"|";
+        final String preparedKey=sourceKey+sourceRevision+"|"+fresh.datasetHash+"|"+latestOrd;
         final ReplayDatasetR27 previousData;final FeatureCacheR27 previousCache;
-        synchronized(this){previousData=liveData;previousCache=liveCache;}
-        boolean prefix = previousData != null && previousData.size() <= fresh.size();
+        final String previousKey;
+        synchronized(this){
+            previousData=liveData;previousCache=liveCache;previousKey=liveCacheKeyR30;
+            if(previousCache!=null&&preparedKey.equals(previousKey)&&java.util.Objects.equals(abi,operatorAbiHash))
+                return previousCache;
+        }
+        boolean prefix = previousData != null && previousData.size() < fresh.size() && previousKey.startsWith(sourceKey);
         if (prefix) for (int i = 0; i < previousData.size(); i++) {
             if (previousData.ordinals[i] != fresh.ordinals[i]
                     || !previousData.issues[i].equals(fresh.issues[i])
-                    || !java.util.Arrays.equals(previousData.draws[i], fresh.draws[i])) { prefix = false; break; }
+                    || !java.util.Arrays.equals(previousData.draws[i], fresh.draws[i])
+                    || previousData.openTimeR31[i]!=fresh.openTimeR31[i]
+                    || previousData.knownAtR31[i]!=fresh.knownAtR31[i]
+                    || previousData.provenanceRecordedR31[i]!=fresh.provenanceRecordedR31[i]
+                    || !previousData.readerAbiR31[i].equals(fresh.readerAbiR31[i])
+                    || !previousData.knowledgeScopeR31[i].equals(fresh.knowledgeScopeR31[i])) { prefix = false; break; }
         }
         if (previousData != null && !prefix) {
             FeatureCacheR27.REBUILDS_R30.incrementAndGet();
             if (FeatureCacheR27.REBUILD_EVENTS_R30.size() < 256)
                 FeatureCacheR27.REBUILD_EVENTS_R30.add(new Object[] {-1, latestOrd, "LIVE_SOURCE_PREFIX_CHANGED", System.currentTimeMillis()});
         }
-        final String preparedKey=fresh.datasetHash + "|" + latestOrd + "|" + operatorAbiHash;
         ReplayDatasetR27 withSlot = fresh.append(new ReplayDatasetR27.Row("PLACEHOLDER", latestOrd + 1, new int[] {1, 2, 3, 4, 5, 6, 7, 8, 9, 10}));
         FeatureCacheR27 c = featureCacheR31(withSlot,64);
         try{
             if (prefix && previousCache != null) c.extendFromForLiveR31(previousCache);
             synchronized(this){
-                if(liveData!=previousData||liveCache!=previousCache)throw new java.util.concurrent.CancellationException("R31_STALE_LIVE_CACHE_PREPARATION");
+                if(liveData!=previousData||liveCache!=previousCache||!java.util.Objects.equals(abi,operatorAbiHash))
+                    throw new java.util.concurrent.CancellationException("R31_STALE_LIVE_CACHE_PREPARATION");
                 liveData=fresh;liveCacheKeyR30=preparedKey;liveCache=c;
             }
         }catch(RuntimeException|Error failed){c.close();throw failed;}
