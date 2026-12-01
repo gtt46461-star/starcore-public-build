@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "406919ec47b6f15a8b19e8576e0167613943578a",
+  "sourceCommit": "a10c787ca9c00131a24b27bf2ec02e89fcdbc80a",
   "issues": {
     "R344-003": {
       "productionMethods": [
@@ -140,6 +140,13 @@
       "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
       "blob": "ed2383e2323ee103c3ee83c6ae7fc58ffc9d5725"
     },
+    "app/src/androidTest/java/com/ethk3/novaonepro/R341DatabaseTestCases.java": {
+      "issueIds": [
+        "R344-008"
+      ],
+      "reason": "R344-008 写入拒绝与回滚实测：slicedWrites",
+      "blob": "f0b8f2138b72ccd22188978b90f4edf4fb8414b9"
+    },
     "app/src/androidTest/java/com/ethk3/novaonepro/R344SignedReportPressureTest.java": {
       "issueIds": [
         "R344-005",
@@ -218,7 +225,7 @@
         "R344-008"
       ],
       "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
-      "blob": "89e336f0c5e574bed48e43b3bc994d802a355061"
+      "blob": "bcd07ead8004b9bc237f2a7e6c204863af7845aa"
     },
     "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java": {
       "issueIds": [
@@ -466,7 +473,7 @@
         "R344-008"
       ],
       "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
-      "blob": "c9892fb15fa86cdef9a962267503d7f4c4c3bfae"
+      "blob": "3e3c8b61bfdf237bfc5702f0af3960f00bb4f85f"
     },
     "release/field211_plan_binding.json": {
       "issueIds": [
@@ -502,7 +509,7 @@
         "R344-008"
       ],
       "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
-      "blob": "f091c402836fc2d98ce414a28ba1e17d82a44a92"
+      "blob": "cc41522d3e24e099a513fac83c3979fa0e21dd8f"
     },
     "release/release_manifest.json": {
       "issueIds": [
@@ -514,7 +521,7 @@
         "R344-008"
       ],
       "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
-      "blob": "5f035b26224a15382add83fdc92f46dba3e5880c"
+      "blob": "1e01e29f47c71544e071f396b5db6ab477e45c6d"
     },
     "release/research_dependencies_r967.json": {
       "issueIds": [
@@ -605,7 +612,7 @@
         "R344-008"
       ],
       "reason": "精确检查冻结96项、各卡签名运行原件与负例。",
-      "blob": "944e07ae27dbf3016e9d44665c5de0d3cef391a7"
+      "blob": "c661d00fdf96f522f587c081c91d27b5fba5030d"
     },
     "tools/r344/build_identity.py": {
       "issueIds": [
@@ -617,7 +624,7 @@
         "R344-008"
       ],
       "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
-      "blob": "431ceb592e74973bca3a29a4f91d6f23eb676c3b"
+      "blob": "ed2c44121cf2afd5ae277c148580b7d8de3fd43b"
     },
     "tools/r344/case_catalog.py": {
       "issueIds": [
@@ -690,7 +697,7 @@
         "R344-008"
       ],
       "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
-      "blob": "00c12c26a0e92541183608d40a75d5500e9e7ea7"
+      "blob": "d0810ff2c57fe8d36450b9b5a039907d1389b8b5"
     }
   }
 }
