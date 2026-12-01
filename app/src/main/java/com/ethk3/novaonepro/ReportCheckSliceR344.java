@@ -64,7 +64,7 @@ final class ReportCheckSliceR344 implements Closeable {
         String gen = receipt.getString("generation");
         File rows = member(gen, ".rows");
         remaining = receipt.getInt("completed");
-        if (remaining < 1 || remaining >= 96 || !hash(rows).equals(receipt.getString("rowsSha256")))
+        if (remaining < 1 || remaining > 96 || !hash(rows).equals(receipt.getString("rowsSha256")))
             throw new IOException("REPORT_SLICE_PREFIX_IDENTITY");
         if (receipt.has("renderSha256")) {
             File refs = member(gen, ".renders");
@@ -111,19 +111,10 @@ final class ReportCheckSliceR344 implements Closeable {
                 remaining--;
                 return row;
             }
-            if (previous!=null) {
-                byte[] raw;
-                while ((raw=previous.next())!=null) {
-                    JSONObject source=json(raw);
-                    if (source.has("omitted")) context.restoreOmittedFailures(source.getInt("omitted"));
-                    else context.recordSourceFailureR341(source.getString("sourceId"),source.getString("reason"));
-                }
-                previous.close();
-                previous=null;
-            }
+            restoreFailures();
             long now=clock.getAsLong();
             if (executed>0 && now-started>=SLICE_MS) {
-                seal();
+                seal(false);
                 throw new IOException(YIELD);
             }
             if (executed==0) started=now;
@@ -132,12 +123,34 @@ final class ReportCheckSliceR344 implements Closeable {
         } catch (JSONException error) { throw new IOException("REPORT_SLICE_FORMAT",error); }
     }
 
+    private void restoreFailures() throws IOException, JSONException {
+        if (previous == null) return;
+        byte[] raw;
+        while ((raw = previous.next()) != null) {
+            JSONObject source = json(raw);
+            if (source.has("omitted")) context.restoreOmittedFailures(source.getInt("omitted"));
+            else context.recordSourceFailureR341(source.getString("sourceId"), source.getString("reason"));
+        }
+        previous.close();
+        previous = null;
+    }
+
+    void finishCatalog() throws IOException {
+        if (remaining != 0 || completed != 96) throw new IOException("REPORT_SLICE_CATALOG_COUNT");
+        try {
+            restoreFailures();
+            if (executed > 0) seal(true);
+        } catch (JSONException error) {
+            throw new IOException("REPORT_SLICE_FORMAT", error);
+        }
+    }
+
     void append(String line) throws IOException {
         writer.write(line);
         writer.write('\n');
         completed++;
     }
-    private void seal() throws IOException, JSONException {
+    private void seal(boolean catalogComplete) throws IOException, JSONException {
         for (Map<String,Object> source : context.sourceFailuresR341()) {
             JSONObject row = new JSONObject();
             if ("TRUNCATED".equals(source.get("sourceQueryStatus")))
@@ -154,7 +167,22 @@ final class ReportCheckSliceR344 implements Closeable {
         File refs=ReportArchiveVerifierCP12.inside(directory,"render-artifacts.jsonl");
         if (refs.isFile()) {
             File saved=member(nonce,".renders");
-            if (!refs.renameTo(saved)) throw new IOException("REPORT_SLICE_RENDER_SEAL");
+            if (catalogComplete) {
+                // Later report sections still consume this attempt's manifest.
+                try (FileInputStream input = new FileInputStream(refs);
+                        FileOutputStream output = new FileOutputStream(saved);
+                        OutputStream reserved = ReportIoR31.protect(saved, output, null)) {
+                    byte[] buffer = new byte[8192];
+                    for (int count; (count = input.read(buffer)) != -1;) {
+                        context.checkpoint();
+                        reserved.write(buffer, 0, count);
+                    }
+                    reserved.flush();
+                    output.getFD().sync();
+                }
+            } else if (!refs.renameTo(saved)) {
+                throw new IOException("REPORT_SLICE_RENDER_SEAL");
+            }
             receipt.put("renderSha256",hash(saved));
         }
         context.checkpoint();
@@ -170,7 +198,12 @@ final class ReportCheckSliceR344 implements Closeable {
         try { writer.close(); }
         finally {
             try { if (previous!=null) previous.close(); }
-            finally { if (!sealed) spool.delete(); }
+            finally {
+                if (!sealed) {
+                    spool.delete();
+                    member(nonce, ".renders").delete();
+                }
+            }
         }
     }
 }

@@ -6,6 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import java.io.File;
 import java.io.IOException;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
@@ -85,6 +86,52 @@ public final class ReportCheckSliceR344Test {
             try (ReportReadContextCP4 fresh=open(db,"job",hash,new CancellationSignal())) {
                 assertEquals(Long.valueOf(37),fresh.memo("fixture",()->fresh.scalarLong("SELECT n FROM fixture",null)));
             }
+        }
+    }
+
+    @Test public void completeCatalogSurvivesAnInterruptedLaterSection() throws Exception {
+        File dir = new File(InstrumentationRegistry.getInstrumentation().getTargetContext().getCacheDir(),
+                "finished-checks-" + UUID.randomUUID());
+        assertTrue(dir.mkdir());
+        File image = new File(dir, "snapshot.db");
+        try (SQLiteDatabase db = SQLiteDatabase.openOrCreateDatabase(image, null)) {
+            db.execSQL("CREATE TABLE fixture(n INTEGER)");
+            db.execSQL("INSERT INTO fixture VALUES(37)");
+        }
+        String hash = ReportArchiveCP4.hash(image);
+        File manifest = new File(dir, "render-artifacts.jsonl");
+        String manifestHash;
+        try (SQLiteDatabase db = SQLiteDatabase.openDatabase(image.toString(), null, SQLiteDatabase.OPEN_READONLY);
+             ReportReadContextCP4 ctx = open(db, "job", hash, new CancellationSignal());
+             ReportCheckSliceR344 slice = new ReportCheckSliceR344(ctx, () -> 100L)) {
+            ReportTextCP12 text = new ReportTextCP12(ctx);
+            for (int i = 0; i < 1024; i++) text.append("complete catalog evidence ");
+            String member = text.toString();
+            ctx.recordSourceFailureR341("fixture", "READ_ERROR");
+            for (int i = 1; i <= 96; i++) {
+                String id = String.format(Locale.ROOT, "RSEC-%03d", i);
+                assertNull(slice.next(id));
+                slice.append(new JSONObject().put("kind", "check_result").put("id", id)
+                        .put("evidence", member).put("health", "UNKNOWN").toString());
+            }
+            slice.finishCatalog();
+            manifestHash = ReportArchiveCP4.hash(manifest);
+        }
+        try (SQLiteDatabase db = SQLiteDatabase.openDatabase(image.toString(), null, SQLiteDatabase.OPEN_READONLY);
+             ReportReadContextCP4 ctx = open(db, "job", hash, new CancellationSignal());
+             ReportCheckSliceR344 slice = new ReportCheckSliceR344(ctx, () -> 200_000L)) {
+            for (int i = 1; i <= 96; i++) {
+                String id = String.format(Locale.ROOT, "RSEC-%03d", i);
+                JSONObject restored = slice.next(id);
+                assertEquals("UNKNOWN", restored.getString("health"));
+                slice.append(restored.toString());
+            }
+            slice.finishCatalog();
+            ctx.finishArtifacts();
+            assertEquals("READ_ERROR", ctx.sourceFailuresR341().get(0).get("reason"));
+            assertEquals(manifestHash, ReportArchiveCP4.hash(manifest));
+            assertEquals(96, new JSONObject(ReportJobJournalCP12.readAtomic(
+                    new File(dir, "check-slice.json"), 8192)).getInt("completed"));
         }
     }
 }

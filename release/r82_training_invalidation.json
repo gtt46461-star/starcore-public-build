@@ -1203,12 +1203,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7cd2b62895e6d9eac1d09147a22749baf51e0a2e8e21af1acb580158d738b509",
+      "after_sha256": "1374cdc652b3fee434ec6dc66db157d684035487a9a6e77b24b2d0ec6138ecb9",
       "before_role": "NUMERIC",
       "before_sha256": "a1050003b7a2238cdc1d276c69242d27395b3ecd5837194c63b75ea815e4b957",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportCatalogCP4.java",
-      "rationale": "Restore exact completed checks and evidence on a retry, retain local failure semantics and give each subsequent check its own budget.",
-      "reviewer": "STARCORE R34.4 B01 report owner review"
+      "rationale": "R344-005 uses the existing canonical 96-check count and calls the existing snapshot slice owner once the last check and its full evidence have been emitted.",
+      "reviewer": "CODEX_R344_005"
     },
     {
       "after_role": "NUMERIC",
@@ -1221,12 +1221,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "d478ddb205f541399637e18ce2a5a5f95a625cc9116ad6e03bfbfe83038c46ed",
+      "after_sha256": "41d444e7752cb87c078b7c137b06ca34cf87398290b56a470dc73c726cba3d1c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportCheckSliceR344.java",
-      "rationale": "Resume a private report-only immutable input prefix and validate rendered members before passing them to the original report owner.",
-      "reviewer": "STARCORE R34.4 B01 report owner review"
+      "rationale": "R344-005 retains a verified full catalog on a frozen snapshot across an interruption in later sections, including all original failure records and render references.",
+      "reviewer": "CODEX_R344_005"
     },
     {
       "after_role": "NUMERIC",
@@ -10367,7 +10367,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "a02d8a22f02d06c9c2b2c329a19b3bfd025a4e13f47218be77137302d517e661",
+  "reviewed_input_provenance_sha256": "eeff256eca1e9e595868fed65de3b9a7f90979522d77e9d5316a30a03cf4127a",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

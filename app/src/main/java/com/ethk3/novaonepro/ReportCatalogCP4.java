@@ -366,9 +366,10 @@ public final class ReportCatalogCP4 {
                 out.line(resultLine);
                 slice.append(resultLine);
             }
+            if(checkCount!=96)throw new IOException("REPORT_CANONICAL_HANDLER_COUNT");
+            slice.finishCatalog();
             }
             progress.checkpoint("CATALOG_END",checkCount);
-            if(checkCount!=96)throw new IOException("REPORT_CANONICAL_HANDLER_COUNT");
             out.line(obj("kind","catalog_result","objects",objectCount,"tables",tableCount,"rows",rowCount,
                     "checks",checkCount,"unevaluated",uncomputed,"errors",errors,
                     "evidence_catalog_complete",evidenceOK,"checks_complete",checksOK,"all_checks_passed",checksOK&&allPassed,
