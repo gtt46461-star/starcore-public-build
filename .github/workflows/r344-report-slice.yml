@@ -1,51 +1,100 @@
-name: R34.4 report slice Android original
+name: R34.4 native CAL and rolling settlement originals
 on:
   push:
     branches: ['verification/r344-b01-slice-20261128']
 permissions:
   contents: read
 jobs:
-  original:
+  collect-native-training-readback:
     runs-on: ubuntu-latest
-    timeout-minutes: 70
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - source: 83c91d90dc30fec2b8c0864fe4ca321386cf63c8
+            label: first-raw-cal
+            test: com.ethk3.novaonepro.r952.R343TrainingNativeTest#freshlyFrozenFamilyStartsRawCalibrationWithoutAFormalWindow
+            expected: evaluationFreeze,developmentReceipt,rawStudy,rawPredraw,rawTarget,frozenArtifact,numericUpdates
+          - source: 179edecd9f8cda5ebbcb1dd534ab493fb4bfdf4d
+            label: rolling-after-settlement
+            test: com.ethk3.novaonepro.r952.R343TrainingNativeTest#learnedFamilyRollsAfterAnOwnedPredictAndSettleCycle
+            expected: rollingVersion,rollingProtocol,rollingInput,rollingModel,rollingReceipt,rollingOptimizerSteps,settledEvent
+    env:
+      ENGINEERING_SOURCE: ${{ matrix.source }}
+      CASES: ${{ matrix.test }}
+      EXPECTED_READBACK: ${{ matrix.expected }}
     steps:
       - uses: actions/checkout@v4
         with:
           path: app-source
-          ref: 9d4bbd9a7eab9afd02cace30c38048a01238b8c4
+          ref: ${{ matrix.source }}
           fetch-depth: 1
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
-      - name: Verify exact source and pinned plan inputs
+      - name: Restore sealed build inputs
         run: |
           set -euo pipefail
-          git -C app-source fetch --no-tags --unshallow --filter=blob:none origin 9d4bbd9a7eab9afd02cace30c38048a01238b8c4
-          test "$(git -C app-source rev-parse HEAD)" = 9d4bbd9a7eab9afd02cace30c38048a01238b8c4
+          test "$(git -C app-source rev-parse HEAD)" = "$ENGINEERING_SOURCE"
+          git -C app-source fetch --no-tags --unshallow --filter=blob:none origin "$ENGINEERING_SOURCE"
           bash app-source/tools/r342/ci_plan_inputs.sh
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1'
-      - name: Enable the isolated emulator
-        run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: Capture native instrumentation statuses
+        run: |
+          cat > "$RUNNER_TEMP/read-native.py" <<'PY'
+          import base64, json, os, re, subprocess
+          from pathlib import Path
+
+          output = Path(os.environ["RUNNER_TEMP"])
+          source = os.environ["ENGINEERING_SOURCE"]
+          arguments = base64.urlsafe_b64encode(json.dumps({"sourceCommit":source}).encode()).decode()
+          for destination in ("app/build/outputs/apk/debug","app/build/outputs/apk/androidTest/debug"):
+              apk, = Path(destination).glob("*.apk")
+              subprocess.run(["adb","install","-r","-t",str(apk)],check=True,timeout=90)
+          command = ["adb","shell","am","instrument","-w","-r",
+                     "-e","class",os.environ["CASES"],
+                     "-e","r30Sandbox","R344_57731121157731121157731121120602",
+                     "-e","field173Context",arguments,
+                     "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"]
+          result = subprocess.run(command,capture_output=True,text=True,timeout=600)
+          (output/"native-original.log").write_text(result.stdout+result.stderr)
+          result.check_returncode()
+          print(result.stdout[-18000:], flush=True)
+          assert re.search(r"OK \(1 test\)",result.stdout)
+          records = [json.loads(raw) for raw in re.findall(r"INSTRUMENTATION_STATUS: field173Readback=(\{[^\n]+\})",result.stdout)]
+          record, = records
+          assert record["sourceCommit"] == source
+          assert record["dataScope"]["role"] == "ENGINEERING_SYNTHETIC"
+          assert set(os.environ["EXPECTED_READBACK"].split(",")) <= set(record["readback"])
+          numerical = "rollingOptimizerSteps" if "rollingOptimizerSteps" in record["readback"] else "numericUpdates"
+          assert record["readback"][numerical] > 0
+          print("R344_NATIVE_NUMERICAL_ORIGINAL",json.dumps(record,sort_keys=True))
+          (output/"native-readback.json").write_text(json.dumps(record,indent=2)+"\n")
+          PY
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
           arch: x86_64
-          target: default
           ram-size: 4096M
           disable-animations: true
           script: >-
             cd app-source && ./gradlew --no-daemon --max-workers=4 :app:connectedDebugAndroidTest
             -Pr30Instrumentation=true
-            -Pandroid.testInstrumentationRunnerArguments.class=com.ethk3.novaonepro.ReportCheckSliceR344Test
-            -Pandroid.testInstrumentationRunnerArguments.r30Sandbox=R344_57731121157731121157731121120101
+            -Pandroid.testInstrumentationRunnerArguments.class=com.ethk3.novaonepro.r952.R343TrainingNativeTest#historyTailUsesActualConsecutiveEpochs
+            -Pandroid.testInstrumentationRunnerArguments.r30Sandbox=R344_57731121157731121157731121120600
+            -Pandroid.testInstrumentationRunnerArguments.field173Context=$(python3 -c 'import base64,json,os; print(base64.urlsafe_b64encode(json.dumps({"sourceCommit":os.environ["ENGINEERING_SOURCE"]}).encode()).decode())')
+            && python3 "$RUNNER_TEMP/read-native.py"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: report-slice-android-original
-          path: app-source/app/build/outputs/androidTest-results/connected
+          name: r344-native-original-${{ matrix.label }}
+          path: |
+            ${{ runner.temp }}/native-original.log
+            ${{ runner.temp }}/native-readback.json
           if-no-files-found: warn
