@@ -10,6 +10,97 @@ ACTIVE_REPORT = {"CLAIMED", "BACKUP", "SNAPSHOT_DURABLE", "INDEXING", "INDEX_DUR
                  "COMPRESSING", "VERIFYING", "PAUSED"}
 
 
+# This separate test APK targets itself. Its only operation is an accessibility
+# click on the visible report button in the disposable STARCORE installation.
+NAVIGATOR_PACKAGE = "org.starcore.test.reportnavigation"
+NAVIGATOR_JAVA = """package org.starcore.test.reportnavigation;
+import android.app.Instrumentation;
+import android.os.Bundle;
+import android.os.SystemClock;
+import android.view.accessibility.AccessibilityNodeInfo;
+
+public final class OpenMenu extends Instrumentation {
+    @Override public void onCreate(Bundle args) {
+        super.onCreate(args);
+        start();
+    }
+    @Override public void onStart() {
+        Bundle result = new Bundle();
+        boolean clicked = false;
+        for (int attempt = 0; !clicked && attempt < 8; attempt++) {
+            AccessibilityNodeInfo root = getUiAutomation().getRootInActiveWindow();
+            if (root != null && "com.starcore.research.r13".contentEquals(String.valueOf(root.getPackageName()))) {
+                for (AccessibilityNodeInfo node : root.findAccessibilityNodeInfosByText("导出完整报告")) {
+                    if (node.refresh() && node.isVisibleToUser() && node.isEnabled() && node.isClickable()
+                            && "android.widget.Button".contentEquals(String.valueOf(node.getClassName()))
+                            && String.valueOf(node.getText()).startsWith("导出完整报告")) {
+                        clicked = node.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+                        if (clicked) break;
+                    }
+                }
+            }
+            if (!clicked) SystemClock.sleep(100);
+        }
+        result.putString("reportButtonAction", clicked ? "CLICKED" : "NO_VISIBLE_BUTTON");
+        finish(clicked ? -1 : 0, result);
+    }
+}
+"""
+
+
+def install_menu_navigator(driver):
+    import os
+    from pathlib import Path
+    import subprocess
+    import tempfile
+    import zipfile
+
+    if not re.fullmatch(r'emulator-[0-9]+',driver.DEVICE) or driver.adb('shell','getprop','ro.kernel.qemu').strip() != '1':
+        raise RuntimeError('REPORT_NAVIGATOR_REQUIRES_DISPOSABLE_EMULATOR')
+    sdk=Path(os.environ['ANDROID_HOME'])
+    jar=sdk/'platforms/android-36/android.jar'
+    bt=sdk/'build-tools/36.0.0'
+    with tempfile.TemporaryDirectory(prefix='r344-menu-',dir=os.environ['RUNNER_TEMP']) as tmp:
+        folder=Path(tmp)
+        classes=folder/'classes'
+        dex=folder/'dex'
+        classes.mkdir()
+        dex.mkdir()
+        source=folder/'OpenMenu.java'
+        manifest=folder/'AndroidManifest.xml'
+        source.write_text(NAVIGATOR_JAVA)
+        manifest.write_text(f'<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="{NAVIGATOR_PACKAGE}"><uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/><application android:label="Report menu fixture"/><instrumentation android:name=".OpenMenu" android:targetPackage="{NAVIGATOR_PACKAGE}"/></manifest>')
+        apk=folder/'fixture.apk'
+        aligned=folder/'aligned.apk'
+        signed=folder/'signed.apk'
+        fixture_key=folder/'fixture.p12'
+        def call(*cmd):
+            subprocess.run(list(cmd),check=True)
+        call(bt/'aapt2','link','-I',jar,'--manifest',manifest,'-o',apk)
+        call('javac','--release','8','-classpath',jar,'-d',classes,source)
+        call(bt/'d8','--min-api','26','--lib',jar,'--output',dex,classes/'org/starcore/test/reportnavigation/OpenMenu.class')
+        with zipfile.ZipFile(apk,'a') as bundle:
+            bundle.write(dex/'classes.dex','classes.dex')
+        call(bt/'zipalign','-f','4',apk,aligned)
+        call('keytool','-genkeypair','-keystore',fixture_key,'-alias','fixture','-storepass','android','-keypass','android',
+             '-keyalg','RSA','-dname','CN=DisposableReportMenu','-validity','2')
+        call(bt/'apksigner','sign','--ks',fixture_key,'--ks-pass','pass:android','--out',signed,aligned)
+        if driver.adb('shell','pm','path',NAVIGATOR_PACKAGE,check=False).strip():
+            driver.adb('uninstall',NAVIGATOR_PACKAGE)
+        result=driver.adb('install','-t',str(signed))
+        if 'Success' not in result:
+            raise RuntimeError('REPORT_NAVIGATOR_FIXTURE_INSTALL')
+
+
+def click_report_button(driver):
+    result=driver.adb('shell','am','instrument','-w','-r',NAVIGATOR_PACKAGE+'/.OpenMenu',timeout=35)
+    if 'reportButtonAction=CLICKED' in result:
+        return True
+    if 'reportButtonAction=NO_VISIBLE_BUTTON' in result:
+        return False
+    raise RuntimeError('REPORT_NAVIGATOR_INSTRUMENTATION_FAILED:'+result[-400:])
+
+
 def open_report(driver, action=None, *, launch=True):
     """Open the ordinary report menu and press its visible Android action."""
     import subprocess
@@ -23,6 +114,7 @@ def open_report(driver, action=None, *, launch=True):
     if launch:
         driver.adb("shell","am","start","-W","--activity-clear-top","-n",driver.ACTIVITY,timeout=100)
     direction=1
+    sought_panel=False
     previous=None
     stalled=0
     trace=[]
@@ -48,11 +140,13 @@ def open_report(driver, action=None, *, launch=True):
         button=next((n for n in nodes if n.get("class")=="android.widget.Button" and
                      n.get("text","").startswith(driver.REPORT) and n.get("enabled")=="true"),None)
         if button is not None and not menu:
-            l,t,r,b=map(int,re.findall(r"-?\d+",button.get("bounds","")))
-            if b-t>=24:
-                driver.adb("shell","input","tap",str((l+r)//2),str((t+b)//2))
-                time.sleep(.4)
+            if click_report_button(driver):
+                time.sleep(.3)
                 continue
+        if any(n.get("text")=="切换能力页" for n in nodes):
+            driver.adb("shell","input","keyevent","KEYCODE_BACK")
+            sought_panel=False
+            continue
         scrolls=[n for n in nodes if n.get("scrollable")=="true" and (not menu or n.get("class")!="android.widget.ScrollView")]
         if not scrolls:
             time.sleep(.4)
@@ -62,16 +156,22 @@ def open_report(driver, action=None, *, launch=True):
             continue
         # One overlapping viewport at a time. Three full flings can skip the
         # report button and leave the historical scanner stuck at the bottom.
-        fingerprint=tuple((n.get("resource-id"),n.get("class"),n.get("bounds"),
-                           n.get("text","")[:6]) for n in nodes if n.get("clickable")=="true")
+        x=(l+r)//2
+        if not sought_panel and not menu:
+            sought_panel=True
+            # The report panel is below multiple full screens with no buttons.
+            # Seek near it on the root scroll view, then inspect overlapping pages.
+            driver.adb("shell",f"for i in $(seq 1 24); do input swipe {x} {t+(b-t)*88//100} {x} {t+(b-t)*8//100} 70; done")
+            continue
+        fingerprint=tuple((n.get("resource-id"),n.get("class"),n.get("bounds"),n.get("text","")[:64])
+                          for n in nodes if n.get("text") or n.get("clickable")=="true")
         stalled=stalled+1 if fingerprint==previous else 0
         previous=fingerprint
-        if stalled>=2:
+        if stalled>=5:
             direction=-direction
             stalled=0
-        trace.append(dict(attempt=attempt,menu=menu,buttons=len(fingerprint),direction=direction))
+        trace.append(dict(attempt=attempt,menu=menu,visibleNodes=len(fingerprint),direction=direction))
         (driver.OUT/"report-navigation-steps.json").write_text(json.dumps(trace))
-        x=(l+r)//2
         low=t+(b-t)*3//4
         high=t+(b-t)//4
         start,end=(low,high) if direction==1 else (high,low)

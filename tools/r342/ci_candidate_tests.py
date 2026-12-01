@@ -542,6 +542,9 @@ def main():
     predecessor_failure = None
     if current211 and current211['repairBatch'] == 'B01':
         sys.path.insert(0,str(ROOT/'tools/r344'))
+        import report_interactions
+        import report_ui_driver as menu_driver
+        report_interactions.install_menu_navigator(menu_driver)
         observe_isolated_b01_cases(serial, apk, build, originals)
         try:
             verify_previous_field211_upgrade(serial, apk, release, build, originals)
