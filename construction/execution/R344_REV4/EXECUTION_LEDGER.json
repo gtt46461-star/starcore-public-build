@@ -125,7 +125,7 @@
       "openedAt": "2026-12-01T14:21:24.773221+00:00",
       "previousAcceptanceSha256": "7a350abec2c511bc8bdb53dbe72c4bc14e5f4d3ef6ea5af4dceba1181cfac65f",
       "sourceAtBegin": "0913044f00ad8696862f0e2a0cbe3caa1529b29e",
-      "status": "BLOCKED"
+      "status": "ACTIVE"
     },
     "B02": {
       "status": "NOT_STARTED"
@@ -200,11 +200,26 @@
         "reason": "B01-CTRL-02: 41 remaining errors in eight files outside the parent policy. Adopt reviewed REV4-B01-LINT-1 and rerun Android/report tests."
       },
       "operation": "BLOCK"
+    },
+    {
+      "at": "2026-12-01T15:38:24.015865+00:00",
+      "batch": "B01",
+      "beforeLedgerSha256": "789017b33502e19a230c5ccd667dfb6de7252bcd2a23d156cf7b9592e20a398e",
+      "operation": "AMEND_B01_POLICY",
+      "parentCommit": "451bba4b787c538b928247bc13d29fdd9777b622",
+      "parentPolicySha256": "1a5c06125b7a25a2cbbfb51dcd7a942079c5e1f7b65e9e938dd4deb66a94d390",
+      "policyCommit": "8b003d850a5525b2f0c0b3d17e8e4c94af1f36f2",
+      "policySha256": "9fa3fd5fbbe02c46d3d00c119f1017676874b969af94c502d14845b3125e7c12"
+    },
+    {
+      "at": "2026-12-01T15:38:24.170580+00:00",
+      "batch": "B01",
+      "operation": "RESUME"
     }
   ],
   "naturalQuality": "NOT_PROVEN",
   "overallProductAccepted": false,
-  "policySha256": "1a5c06125b7a25a2cbbfb51dcd7a942079c5e1f7b65e9e938dd4deb66a94d390",
+  "policySha256": "9fa3fd5fbbe02c46d3d00c119f1017676874b969af94c502d14845b3125e7c12",
   "schema": "R344_SERIAL_LEDGER_4",
   "userDeviceReview": "REPORT_220_RECEIVED_OPEN_FINDINGS"
 }
