@@ -690,12 +690,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3dcd69caa13afa46b71e473fd15a60674017bc45b2f439ce10aa7b4568fb6ea7",
+      "after_sha256": "5aae0b1abad7217ed2892a4a49f034a549be20bd8493e6506d8941de5385364b",
       "before_role": "NUMERIC",
       "before_sha256": "08146210d792da914bf2431ae2277cd265dffb12df7a0d98285dd433b985db11",
       "path": "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java",
-      "rationale": "Existing immutable candidate adapter consumes the exact reviewed frozen model and retained training identity, not a mutable learning head.",
-      "reviewer": "STARCORE R34.3-173 exact PATCHSET review"
+      "rationale": "Commit the original raw observation for a valid reservation without reentering formal paired-window preparation while calibration is unqualified. Qualified and non-reserved paths still use the original formal owner. No admission, calibration quality, evidence clock or exposure rule is relaxed.",
+      "reviewer": "R344-B09-raw-calibration-boundary"
     },
     {
       "after_role": "NUMERIC",
@@ -10367,7 +10367,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "2ad5152ccca8a3d961008351482ba2c3b362b2d12def31fc9b344dbff074852f",
+  "reviewed_input_provenance_sha256": "1b1c6c2b32e94f4bf3ed502581a2019b891a12afd878514848382ee5899c69c1",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

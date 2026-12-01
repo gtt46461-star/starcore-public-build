@@ -156,6 +156,15 @@ public final class R343TrainingNativeTest {
 
     @Test
     public void createdFamilyMakesProgressThroughTheExistingTrainingOwner() throws Exception {
+        proveCreatedFamily(false);
+    }
+
+    @Test
+    public void freshlyFrozenFamilyStartsRawCalibrationWithoutAFormalWindow() throws Exception {
+        proveCreatedFamily(true);
+    }
+
+    private void proveCreatedFamily(boolean captureCalibration) throws Exception {
         Field173NativeEvidence.run((app, checks) -> {
             R342DevelopmentTestCases.independentFamilyRegistration(app);
             DbStore store = new DbStore(app);
@@ -231,6 +240,9 @@ public final class R343TrainingNativeTest {
                     checks.equal(0, evaluation.getInt(3), "Independent evaluation begins at its original baseline");
                     checks.record("evaluationFreeze", evaluation.getString(0));
                     checks.require(!evaluation.moveToNext(), "The same task cannot publish a second freeze");
+                }
+                if (captureCalibration) {
+                    com.ethk3.novaonepro.R342QualificationTestCases.captureRawCalibrationFromFrozenFamily(store, checks);
                 }
                 database(checks, store.readable(), store.getLatestDrawIssue());
             } finally {
