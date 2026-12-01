@@ -41,10 +41,10 @@ public final class ReportPublicationCP12 {
      }catch(IOException|JSONException unavailable){row.put("requestReadError",unavailable.getClass().getSimpleName());}
      row.put("profile",profile);
      File retry=ReportArchiveVerifierCP12.inside(dir,"custody-retry-r344.json");
-     if(retry.isFile()){
+     if(retry.isFile())try{
       JSONObject last=new JSONObject(readCustodyMetadata(dir,retry.getName(),4096));
       if(job.jobId.equals(last.optString("jobId")))row.put("lastRecoveryReason",last.optString("reason"));
-     }
+     }catch(IOException|JSONException unavailable){row.put("recoveryReadError",unavailable.getClass().getSimpleName());}
      row.put("publishedRecordPresent",ReportArchiveVerifierCP12.inside(dir,"published.json").isFile());
      row.put("deliveryIndexPresent",ReportArchiveVerifierCP12.inside(dir,"delivery/index.json").isFile());
      File cleanup=ReportArchiveVerifierCP12.inside(dir,"cleanup-r31.json");

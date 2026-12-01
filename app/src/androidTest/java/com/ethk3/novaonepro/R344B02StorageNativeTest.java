@@ -200,10 +200,21 @@ public final class R344B02StorageNativeTest {
         assertEquals(page.requestId,delivered);
         File reply=new File(app.getFilesDir(),"retention-replies-cp12/"+page.requestId+".receipt");
         long until=SystemClock.elapsedRealtime()+180000;
-        while(!reply.isFile()&&SystemClock.elapsedRealtime()<until)SystemClock.sleep(250);
-        assertTrue("Diagnostics failed to publish "+page.requestId,reply.isFile());
+        File ack=new File(app.getFilesDir(),"r981_reports/requests/"+page.requestId+".ack.json");
+        String stage="UNACKNOWLEDGED";
+        while(!reply.isFile()&&SystemClock.elapsedRealtime()<until){
+            if(ack.isFile()){
+                JSONObject result=new JSONObject(ReportJobJournalCP12.readAtomic(ack,8192));
+                assertEquals(page.requestId,result.getString("requestId"));
+                stage=result.getString("stage");
+                if("FAILED".equals(stage)||"CANCELLED".equals(stage))fail(table+" "+stage+" "+result.optString("reason"));
+            }
+            SystemClock.sleep(250);
+        }
+        assertTrue(table+" delivery timed out at "+stage,reply.isFile());
         RetentionArchiveProtocolCP12.Receipt receipt=RetentionArchiveIoCP12.readReceipt(reply);
         String status="";
+        until=SystemClock.elapsedRealtime()+180000;
         while(!store.getState("retention_cp12_inflight_request","").isEmpty()&&SystemClock.elapsedRealtime()<until){
             status=DataRetentionGovernorR900.trim(store,100);
             SystemClock.sleep(30);
