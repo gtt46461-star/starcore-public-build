@@ -1,0 +1,24 @@
+{
+  "files": {
+    "release/r82_training_invalidation.json": {
+      "after": "9059df743a744018ff17c489ff06594c1fc84e74f677363f0abf1f3ab68b0f7a",
+      "before": "567772d8f3e1a6267dce51654673f1198386ec39b5bcf021651d141e99153709"
+    },
+    "release/research_dependencies_r967.json": {
+      "after": "fbfe314fe9796a26b6d242f33613bc836e09c185967acae978e1023cd75ccc8f",
+      "before": "fbfe314fe9796a26b6d242f33613bc836e09c185967acae978e1023cd75ccc8f"
+    }
+  },
+  "prior": "5493846105bed4ecc718f7298fc2ae0c1bb4fc94",
+  "review": [
+    {
+      "afterSha256": "0ed58672e409570c36ea5198f8627d1b746899a2113cbc3ad27ee73530a3dc86",
+      "beforeSha256": "4d1b9c43188eab40e01e8fe1202cf3b13eb6db62215a3c175051ffd49f05ced3",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
+      "rationale": "An empty Android SQLite sidecar carries no journal bytes. Any nonempty sidecar or non-file still forces the original SQL check before a snapshot can be reused.",
+      "reviewer": "CODEX_R344_009",
+      "role": "NUMERIC"
+    }
+  ],
+  "scope": "SOURCE_IDENTITY_ONLY"
+}

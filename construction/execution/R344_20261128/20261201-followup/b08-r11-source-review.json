@@ -1,0 +1,24 @@
+{
+  "files": {
+    "release/r82_training_invalidation.json": {
+      "after": "afcb3998a81032a1618b176a8f9c719f568873eb2c7eb61824490d33ee7b6f3b",
+      "before": "767e60855bdb2715a6627590463d81c4660288ce97442ddd8a174ec8e64a61fd"
+    },
+    "release/research_dependencies_r967.json": {
+      "after": "ef856d06fa611982639884513e47f1acaea8b88da17c6cbe1dc3cec3986f7874",
+      "before": "ef856d06fa611982639884513e47f1acaea8b88da17c6cbe1dc3cec3986f7874"
+    }
+  },
+  "prior": "d80bac2982ea8dcbae4a90cbb57b480f5463d4b5",
+  "review": [
+    {
+      "afterSha256": "3821ea362587c86b54b720621b05a9690e929b9d0eca3e3e46b64c20023bce6a",
+      "beforeSha256": "3b9bed7d11a7d3c9d0316f6365d8fb878bce3e22a105ef1b78b8485c68db3758",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
+      "rationale": "The formal R11 display reads the existing exact CONFIRM record and presents stored paired values and bounds with their scope and digest. It does not compute confirmation, consume holdout or grant a qualification. Historical projections and the confirmation owner stay readable.",
+      "reviewer": "R344-R042-source-review",
+      "role": "NUMERIC"
+    }
+  ],
+  "scope": "SOURCE_IDENTITY_ONLY"
+}

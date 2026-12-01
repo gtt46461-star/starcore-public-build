@@ -1,0 +1,32 @@
+{
+  "files": {
+    "release/r82_training_invalidation.json": {
+      "after": "cf3e93097e35cb251dc78c385b94ae8f63515a9880f664cc3ff2e02320879350",
+      "before": "f17c60e04c1586030e0df355d698e6067e72679633bd945a4761c3840d16bafa"
+    },
+    "release/research_dependencies_r967.json": {
+      "after": "50a18373cefdc5245fa9e704b0f29660e9c261faad6d837745f61fe0ed2919ad",
+      "before": "50a18373cefdc5245fa9e704b0f29660e9c261faad6d837745f61fe0ed2919ad"
+    }
+  },
+  "prior": "158592fde4de77e5680672c2c3b93120c4c36774",
+  "review": [
+    {
+      "afterSha256": "a62d846cffd9cd3b2b17e6805105b7f1a58c84164cacbb28127d54491db13b0b",
+      "beforeSha256": "5464b366eeef96559189715ed310d6477b7dfd0aa11708c2250299516ca2c4b6",
+      "path": "app/src/main/java/com/ethk3/novaonepro/CompleteReportFileR927.java",
+      "rationale": "Preserve the B01 report completion and coverage labels while inheriting the source of the original-signed single ZIP Android chooser and its separate multipart action.",
+      "reviewer": "R344-B01-merge-review",
+      "role": "PRESENTATION"
+    },
+    {
+      "afterSha256": "6e18b02bfed5aea5dd5120fefeda7e9b11033ce5ea88071a167d38bdfed18d8a",
+      "beforeSha256": "d821003fc7525dee3f9fcabe70eae7f567554e5c73e38eb351dadafaaac705bd",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReleaseManifestR926.java",
+      "rationale": "Preserve the already allocated candidate identity during the merge. A subsequent signed B01 build requires the existing version transaction with the actual highest published and installed identity.",
+      "reviewer": "R344-B01-merge-review",
+      "role": "PROVENANCE"
+    }
+  ],
+  "scope": "SOURCE_IDENTITY_ONLY"
+}

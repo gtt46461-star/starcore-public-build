@@ -1,0 +1,24 @@
+{
+  "files": {
+    "release/r82_training_invalidation.json": {
+      "after": "7489d9e3a54346953a6872b4d0502baa84ae893b7ef158cc4ebcbe7309bef358",
+      "before": "577ef178bf66d8a3bbea268a929ad4ef8e9b892460f0fcc9514b819415cff08b"
+    },
+    "release/research_dependencies_r967.json": {
+      "after": "ef856d06fa611982639884513e47f1acaea8b88da17c6cbe1dc3cec3986f7874",
+      "before": "ef856d06fa611982639884513e47f1acaea8b88da17c6cbe1dc3cec3986f7874"
+    }
+  },
+  "prior": "805de31118d99dfac37a5ba9d90bb83dd8f6ad05",
+  "review": [
+    {
+      "afterSha256": "6ad2b005319b3eea61d142c94dd8b35231435a9a2c7143721c1b612f4ada561d",
+      "beforeSha256": "9d715c67e9f140aba58d691564eb5c26c81a726d79c18c80b1bd1aabe92cebd0",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
+      "rationale": "Reserve time from the existing cooperative budget for serializing and committing each optimizer slice. Reuse the single already-verified immutable feature prefix inside the same fenced lease. Kernels, optimizer order, row verification, external priority, evidence vocabulary and certification rules stay intact.",
+      "reviewer": "R344-B06-numerical-admission-review",
+      "role": "NUMERIC"
+    }
+  ],
+  "scope": "SOURCE_IDENTITY_ONLY"
+}

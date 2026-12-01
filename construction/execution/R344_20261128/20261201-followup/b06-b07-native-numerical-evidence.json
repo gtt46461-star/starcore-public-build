@@ -1,0 +1,36 @@
+{
+  "142392647547": {
+    "dataScope": {
+      "cutoff": 1795651200000,
+      "databaseIdentity": "72b84694-5427-4e42-bfa8-0040c5429edc",
+      "notApplicableReason": "",
+      "role": "ENGINEERING_SYNTHETIC",
+      "target": "202611250520"
+    },
+    "readback": {
+      "developmentReceipt": "fd5f22537921851e5ce2b7bf9a322afaa258f4e66eb2300a9e64dc4f7da75fc2",
+      "evaluationFreeze": "50b72a9f02f72b6d285e475996f9d29e673c4c9ab602897ab8138b9802d8699b",
+      "numericUpdates": 349
+    },
+    "sourceCommit": "9d0132dd9e5ec5f2f957a554dd3814b075c5b453"
+  },
+  "142392647752": {
+    "dataScope": {
+      "cutoff": 1796099237777,
+      "databaseIdentity": "142ce0f8-3b16-47a0-aa44-42dc8524013d",
+      "notApplicableReason": "",
+      "role": "ENGINEERING_SYNTHETIC",
+      "target": "202611250521"
+    },
+    "readback": {
+      "action": "7a7b04bd11050dc12a6983a9d4fd8897ff50040130f7d9da05fa8682db23b5c7",
+      "childAst": "601782da5c240c2bdbb608487d73f8b241a6883d30bd4814e3872e65c0fdec94",
+      "developmentReceipt": "a029f3df3efc0707f23decbcdc915e537d2a9e7748d9cc7a5b4c53bcc1069893",
+      "numericUpdates": 349,
+      "parentAst": "872002fb10d1f206e96eae54ab07120e723d698f008577e9de80ef32ff38fb32",
+      "parentFreeze": "R958-F-V3-13b350de9970872c598aa553",
+      "trainingInput": "68e428d08006586ca2cfefc76793ede7aa315cbda9a5bc2dea51f6468a3bd537"
+    },
+    "sourceCommit": "7e3675f829a9b06cb6adb330066631c40de7804e"
+  }
+}

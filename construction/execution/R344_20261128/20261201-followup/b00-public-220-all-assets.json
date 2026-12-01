@@ -1,0 +1,77 @@
+{
+  "id": 464291560,
+  "tag": "r34.2-B01-fca1560f9419",
+  "release": "https://github.com/gtt46461-star/starcore-public-build/releases/tag/r34.2-B01-fca1560f9419",
+  "assets": [
+    {
+      "name": "build-identity-r334.json",
+      "bytes": 4092,
+      "sha256": "94d56598f9701347eb6ea3a32cfa68376a2fafbe84f82497a05771dc3382ad6b",
+      "url": "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B01-fca1560f9419/build-identity-r334.json"
+    },
+    {
+      "name": "CI_BUILD_RECEIPT.json",
+      "bytes": 2589,
+      "sha256": "d473279254828ae0374f14b1055c32cc1ca98b92609c017b9ce58dfd38fbba86",
+      "url": "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B01-fca1560f9419/CI_BUILD_RECEIPT.json"
+    },
+    {
+      "name": "DELIVERY.json",
+      "bytes": 6206,
+      "sha256": "8a6c4eef600a2b54d16234551b0feb88200a1c070990f07e14732d71ce3c8b60",
+      "url": "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B01-fca1560f9419/DELIVERY.json"
+    },
+    {
+      "name": "engineering-originals.zip",
+      "bytes": 41425116,
+      "sha256": "0f62944fb4ddcd1db9b02b904213e2c949dc4ba3c1747d836412866bf17dd0a3",
+      "url": "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B01-fca1560f9419/engineering-originals.zip"
+    },
+    {
+      "name": "gradle-build.log",
+      "bytes": 13539,
+      "sha256": "bd3cb08ba438a0afc4dc8d19fc4dda217d8aa71ecacc74689cf0b039b5743e36",
+      "url": "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B01-fca1560f9419/gradle-build.log"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "bytes": 553,
+      "sha256": "dc616601cb9abb565d7dd085afd75bf9c0cfd83d99e1b4a4d1f641a00f9790eb",
+      "url": "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B01-fca1560f9419/SHA256SUMS.txt"
+    },
+    {
+      "name": "STARCORE-R342-577311220-fca1560f9419-APK-SOURCE-EVIDENCE.zip",
+      "bytes": 1166214907,
+      "sha256": "ba0bbdb3056568a489ec767dcce0e19a39bcf748a94bb96c8157ec9275515ff2",
+      "url": "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B01-fca1560f9419/STARCORE-R342-577311220-fca1560f9419-APK-SOURCE-EVIDENCE.zip"
+    },
+    {
+      "name": "STARCORE-R342-577311220-fca1560f9419-release.apk",
+      "bytes": 29940896,
+      "sha256": "eae8de644abf813991ae46bd84a30ac963a98cdb8dc44207e344c295c7206fc9",
+      "url": "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B01-fca1560f9419/STARCORE-R342-577311220-fca1560f9419-release.apk"
+    },
+    {
+      "name": "STARCORE-R342-577311220-fca1560f9419-source.bundle",
+      "bytes": 687026532,
+      "sha256": "7c947247cb4b3b2325c3a1985c51edfe05893fdef3089d6dc75762abc42a880a",
+      "url": "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B01-fca1560f9419/STARCORE-R342-577311220-fca1560f9419-source.bundle"
+    },
+    {
+      "name": "STARCORE-R342-577311220-fca1560f9419-source.zip",
+      "bytes": 431274194,
+      "sha256": "53f87f1cf6782d1c13c57f1f570978d885254c2596a3e90dc7c0cf46dd2ab8c9",
+      "url": "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B01-fca1560f9419/STARCORE-R342-577311220-fca1560f9419-source.zip"
+    },
+    {
+      "name": "ZIP_MEMBERS_SHA256.json",
+      "bytes": 1416,
+      "sha256": "503c4512ba734a07eb8e39180614f2ff61201022e8c52ad1706e0d5e6038d0bb",
+      "url": "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B01-fca1560f9419/ZIP_MEMBERS_SHA256.json"
+    }
+  ],
+  "publicationRun": 46577527979,
+  "publicationJob": 142403647591,
+  "receiptArtifact": 15453333081,
+  "receiptSha256": "3235866a8e65515baf729e65fe3dbf254647888e6fc3f23f79c7277ec1830958"
+}
