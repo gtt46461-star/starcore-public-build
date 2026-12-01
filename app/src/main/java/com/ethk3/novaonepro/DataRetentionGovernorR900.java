@@ -197,8 +197,17 @@ public final class DataRetentionGovernorR900 {
         // Range fields empty until proven; selection cutoff belongs to summary, not fake source range.
         String summary="{\"revision\":\"RETENTION_PAGE_CP12_1\",\"requestId\":\""+receipt.page.requestId+"\",\"cutoffIssue\":\""+receipt.page.cutoffIssue+"\",\"rowCount\":"+receipt.members.size()+"}";
         db.execSQL("INSERT OR IGNORE INTO research_evidence_archive_v2(archive_id,source_table,first_issue,last_issue,row_count,archive_hash,relative_path,state,source_schema_hash,manifest_hash,summary_json,summary_hash,created_at,verified_at) VALUES(?,?,'','',?,?,?,'VERIFIED',?,?,?,?,?,?)",new Object[]{receipt.archiveId,rule.table,receipt.members.size(),receipt.archiveHash,receipt.relativePath,receipt.page.schemaHash,receipt.manifestHash,summary,RetentionArchiveProtocolCP12.sha(summary.getBytes(StandardCharsets.UTF_8)),receipt.verifiedAt,receipt.verifiedAt});
+        boolean firstArchive;
+        try(Cursor inserted=db.rawQuery("SELECT changes()",null)){
+            if(!inserted.moveToFirst())throw new IllegalStateException("RETENTION_ARCHIVE_INSERT_READBACK");
+            firstArchive=inserted.getLong(0)==1;
+        }
         try(Cursor c=db.rawQuery("SELECT source_table,row_count,archive_hash,relative_path,source_schema_hash,manifest_hash,state FROM research_evidence_archive_v2 WHERE archive_id=?",new String[]{receipt.archiveId})){
             if(!c.moveToFirst()||!rule.table.equals(c.getString(0))||c.getInt(1)!=receipt.members.size()||!receipt.archiveHash.equals(c.getString(2))||!receipt.relativePath.equals(c.getString(3))||!receipt.page.schemaHash.equals(c.getString(4))||!receipt.manifestHash.equals(c.getString(5))||!Arrays.asList("VERIFIED","REFERENCED","PRUNED").contains(c.getString(6)))throw new IllegalStateException("RETENTION_ARCHIVE_CONFLICT");
+        }
+        if(firstArchive){
+            addArchiveMeasure(db,rule.table,"verified_rows",receipt.members.size());
+            addArchiveMeasure(db,rule.table,"verified_bytes",receipt.byteCount);
         }
         String cursorKey="retention_cp12_member_cursor_"+receipt.page.requestId;int memberCursor=0;
         try(Cursor c=db.rawQuery("SELECT state_value FROM app_state WHERE state_key=?",new String[]{cursorKey})){if(c.moveToFirst())try{memberCursor=Integer.parseInt(c.getString(0));}catch(NumberFormatException corrupt){throw new IllegalStateException("RETENTION_PUBLICATION_CURSOR",corrupt);}}
@@ -230,6 +239,7 @@ public final class DataRetentionGovernorR900 {
             if(changed<0||changed>1)throw new IllegalStateException("RETENTION_DELETE_CAS_COUNT");deleted+=changed;
         }
         db.execSQL("INSERT OR REPLACE INTO app_state(state_key,state_value,updated_at) VALUES(?,?,?)",new Object[]{pruneKey,Integer.toString(pruneCursor),System.currentTimeMillis()});
+        addArchiveMeasure(db,rule.table,"deleted_rows",deleted);
         if(pruneCursor<receipt.members.size())return -2;
         db.execSQL("DELETE FROM app_state WHERE state_key IN (?,?)",new Object[]{cursorKey,pruneKey});
         String state=hasLiveArchiveMemberCP12(db,rule,receipt.archiveId)?"VERIFIED":"PRUNED";
@@ -240,6 +250,42 @@ public final class DataRetentionGovernorR900 {
         db.execSQL("INSERT OR REPLACE INTO app_state(state_key,state_value,updated_at) VALUES('r979_retention_due_at','0',?)",new Object[]{System.currentTimeMillis()});
         return deleted;
     }
+    private static final String MEASURE_PREFIX="r344.retention.";
+    private static void addArchiveMeasure(SQLiteDatabase db,String table,String measure,long delta){
+        if(delta==0)return;
+        if(delta<0 || !db.inTransaction())throw new IllegalStateException("RETENTION_MEASURE_TRANSACTION");
+        String key=MEASURE_PREFIX+measure+"."+table;
+        long total=0;
+        try(Cursor c=db.rawQuery("SELECT state_value FROM app_state WHERE state_key=?",new String[]{key})){
+            if(c.moveToFirst())total=Long.parseLong(c.getString(0));
+        }
+        if(total<0)throw new IllegalStateException("RETENTION_MEASURE_NEGATIVE");
+        db.execSQL("INSERT OR REPLACE INTO app_state(state_key,state_value,updated_at) VALUES(?,?,?)",
+                new Object[]{key,Long.toString(Math.addExact(total,delta)),System.currentTimeMillis()});
+    }
+
+    static org.json.JSONObject archiveMeasuresR344(SQLiteDatabase copy) throws org.json.JSONException {
+        org.json.JSONObject tables=new org.json.JSONObject();
+        // The indexed key prefix restricts work to at most three counters per registered owner.
+        try(Cursor c=copy.rawQuery("SELECT state_key,state_value FROM app_state WHERE state_key GLOB ? ORDER BY state_key",
+                new String[]{MEASURE_PREFIX+"*"})){
+            while(c.moveToNext()){
+                String key=c.getString(0).substring(MEASURE_PREFIX.length());
+                int separator=key.indexOf('.');
+                if(separator<1)throw new IllegalStateException("RETENTION_MEASURE_KEY");
+                String name=key.substring(separator+1);
+                RetentionTableRegistryCP12.require(name);
+                org.json.JSONObject row=tables.optJSONObject(name);
+                if(row==null){row=new org.json.JSONObject();tables.put(name,row);}
+                long value=Long.parseLong(c.getString(1));
+                if(value<0)throw new IllegalStateException("RETENTION_MEASURE_NEGATIVE");
+                row.put(key.substring(0,separator),value);
+            }
+        }
+        return new org.json.JSONObject().put("scope","ARCHIVE_OWNER_COMMITS_SINCE_B02_INSTALL")
+                .put("bytesUnit","VERIFIED_SCROW_FILE_BYTES").put("tables",tables);
+    }
+
     /** Terminal diagnostics ACK was validated off-writer; record cleanup+retry atomically before retiring inflight. */
     /** R31-B05-C06: bounded STALE_PAGE recovery. A page whose rows changed is re-prepared smaller (256 -> 64 -> 32 -> 8);
      * at the smallest size a table that keeps changing waits on its own (other tables continue). One inflight request

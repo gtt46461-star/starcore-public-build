@@ -116,6 +116,12 @@ public final class ReportAttachmentClosureCP12 {
         source.put("reportProfile", reportProfileR80(compact));
         source.put("rawEvidenceIncluded", !compact);
         source.put("snapshotSha256", snapshotHash);
+        try {
+            source.put("retentionMeasuresR344",DataRetentionGovernorR900.archiveMeasuresR344(copy));
+        } catch (android.database.sqlite.SQLiteException | IllegalArgumentException | IllegalStateException unreadable) {
+            source.put("retentionMeasuresR344",new JSONObject().put("state","READ_ERROR")
+                    .put("reason",unreadable.getClass().getSimpleName()));
+        }
         source.put("snapshotBytes", new File(copy.getPath()).length());
         source.put("reproductionR342",new JSONObject()
                 .put("scope",compact?"DIAGNOSTIC_ONLY":"REQUESTED_RAW_SNAPSHOT_AND_ORIGINALS")

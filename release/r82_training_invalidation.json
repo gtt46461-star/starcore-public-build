@@ -411,12 +411,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bc81c09e4e72c73af71e72a893b8c9c49791c516c209a1a5d069df9fa40181ed",
+      "after_sha256": "278ad8b5f981a1d6c4aa1d166468ed14fca8c120ecad3000153b91c14ed31855",
       "before_role": "NUMERIC",
       "before_sha256": "b535ee57f6c9db464a0eaa0c115eb69f50a90ffd291e3fe6fb01c01a1995d4a6",
       "path": "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java",
-      "rationale": "Archive completed transport traces through the same readback, exact generation and permit owner before removing their hot rows.",
-      "reviewer": "R34.1 B10 disk admission, custody and actual chronology review"
+      "rationale": "R344-010 counts actual committed archive and prune work within the original retention transaction.",
+      "reviewer": "STARCORE B02 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -1185,7 +1185,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "063edcb6533281998ac27a99cea846b268d9f0bfbb27238b2b0d3173a456de56",
+      "after_sha256": "ba4b169e6425c393c0d0b3b756f4a7008a0a5d33e8a2696fd2ec695d7624e858",
       "before_role": "NUMERIC",
       "before_sha256": "1eae3bc0597be6dfd60274b8b8f30b20ab85c412ba0d6f32ef138c8476d07a8c",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java",
@@ -10376,7 +10376,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "570d1e4a3515062050bca5cec13090091ce00fdc16c48f21687cbe3e4650de22",
+  "reviewed_input_provenance_sha256": "af66c3c4c681f0c6131a19f20f2a56da9c30c7f3f4a75b54a348e06b5b4afed3",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
