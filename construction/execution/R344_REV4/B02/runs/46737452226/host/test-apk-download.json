@@ -1,0 +1,12 @@
+{
+  "run": 46737452226,
+  "artifactId": 15537137386,
+  "applicationSource": "29aa3b82a89a61bb9f2ceec6aca31f7c06cdf637",
+  "downloadSha256": "ffa22f40ba415938987287bcc1d2b68e62749462455c00a029200f666d4e9aeb",
+  "member": "Starcore-Tianshu-R34.2-B03-2026-12-02-577311232-debug-androidTest.apk",
+  "bytes": 2877824,
+  "testApkSha256": "4e42d7298ad89601604d20a4ab09296ba154294db9e15ba2dfe8f73007d08b31",
+  "testSignerSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+  "installedTargetManifest": "A: android:targetPackage(0x01010021)=\"com.starcore.research.r13\" (Raw: \"com.starcore.research.r13\")",
+  "scope": "INSTRUMENTATION_ARTIFACT_ONLY"
+}
