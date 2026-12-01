@@ -106,6 +106,18 @@ def verify_published_zip(index, archive):
         raise ValueError('FIELD211_ARCHIVE_DIFFERS_FROM_INDEX')
 
 
+def verified_ready_cleanup(driver, job):
+    base = ROOT + '/jobs/' + job
+    cleanup = await_json(driver, base + '/cleanup-r31.json',
+                         lambda row: row.get('jobId') == job and row.get('state') == 'CLEANUP_COMPLETE', 180)
+    if cleanup.get('resourcesClosed') is not True or cleanup.get('reclaimedRegularFileBytes', 0) <= 0:
+        raise RuntimeError('FIELD211_READY_WORKSPACE_NOT_RECLAIMED')
+    if driver.adb('shell', 'ls', base + '/snapshot.db', check=False).strip() == base + '/snapshot.db':
+        raise RuntimeError('FIELD211_READY_PRIVATE_SNAPSHOT_RETAINED')
+    delivery_index(driver, job)
+    return cleanup
+
+
 def provider_readback(driver, record):
     folder = ROOT + '/saf'
     deadline = time.monotonic() + 60

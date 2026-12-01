@@ -210,21 +210,29 @@ def run_b01_export_cases(campaign, apk, build, originals):
         require(choice['providerReadbackSha256'] == choice['sha256'] and choice['sourceCommit'] == source,
                 'FIELD211_B01_HISTORICAL_READY_READBACK')
         retained.append({'jobId': choice['jobId'], 'sha256': choice['sha256'],
-                         'providerReadbackSha256': choice['providerReadbackSha256']})
+                         'providerReadbackSha256': choice['providerReadbackSha256'],
+                         'cleanup': report_interactions.verified_ready_cleanup(driver, choice['jobId'])})
     uid_after = installed(driver.DEVICE, originals / 'field211-b01-report-end-installation.txt')
     require(uid_before == uid_after and uid_after['apkSha256'] == build['apkSha256'],
             'FIELD211_B01_REPEAT_INSTALLATION_CHANGED')
     write_json(originals / 'field211-b01-five-exports.json',
                {'sourceCommit': source, 'apkSha256': build['apkSha256'], 'install': uid_after, 'retained': retained})
     budget = originals / 'field211-b01-budget'
+    # All preceding Jobs are READY and the SAF providers have completed readback.
+    # Start a fresh Activity before generating a new job for the interruption test.
+    adb(driver.DEVICE, 'shell', 'am', 'force-stop', PACKAGE)
     subprocess.run([sys.executable, '-B', str(ROOT / 'tools/r344/run_report_check_budget_probe.py'),
                     '--apk', str(apk), '--build-receipt', str(Path(os.environ['RUNNER_TEMP']) / 'build/CI_BUILD_RECEIPT.json'),
                     '--output', str(budget)], cwd=ROOT, check=True)
     for item in budget.iterdir():
         item.rename(originals / ('field211-b01-' + item.name))
+    adb(driver.DEVICE, 'shell', 'am', 'force-stop', PACKAGE)
     subprocess.run([sys.executable, '-B', str(ROOT / 'tools/r343/run_report_resume_probe.py'),
                     '--build-receipt', str(Path(os.environ['RUNNER_TEMP']) / 'build/CI_BUILD_RECEIPT.json'),
                     '--originals', str(originals), '--during-zip'], cwd=ROOT, check=True)
+    from run_report_check_budget_probe import verify_low_disk_resume
+    adb(driver.DEVICE, 'shell', 'am', 'force-stop', PACKAGE)
+    verify_low_disk_resume(driver, build, compact[0], originals)
 
 
 def verify_previous_field211_upgrade(serial, apk, release, build, originals):
