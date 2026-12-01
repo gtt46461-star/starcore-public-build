@@ -129,9 +129,14 @@ def verify_low_disk_resume(ui, build, retained, originals):
         ui.adb('pull', f"{REPORT_ROOT}/jobs/{retained['jobId']}/delivery/STARCORE_FULL_REPORT.zip", str(old_file))
         require(sha(old_file) == retained['sha256'] and old_file.stat().st_size == retained['bytes'],
                 'R344_LOW_SPACE_ORIGINAL_READY_BYTES_CHANGED')
+    encrypted = originals / 'field211-b01-low-space.zip.cms'
+    subprocess.run(['openssl', 'cms', '-encrypt', '-binary', '-aes-256-gcm', '-outform', 'DER',
+                    '-in', str(raw_file), '-out', str(encrypted),
+                    str(ROOT / 'tools/r342/report-originals-recipient.crt.txt')], check=True)
     write_json(out, {'buildRun':build['ciRun'], 'sourceCommit':build['sourceCommit'], 'apkSha256':build['apkSha256'],
                     'previousReadySha256':retained['sha256'], 'restoredKiB':restored, 'resumedJobId':job,
-                    'saf':saved, 'deliveryIndex':index, 'scope':'SIGNED_API34_SYNTHETIC_DISK_PRESSURE'})
+                    'saf':saved, 'deliveryIndex':index, 'encryptedSha256':sha(encrypted),
+                    'scope':'SIGNED_API34_SYNTHETIC_DISK_PRESSURE'})
 
 
 def budget_pause(ui, previous):

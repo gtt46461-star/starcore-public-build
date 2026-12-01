@@ -109,6 +109,8 @@ def signed_report_campaign(serial, originals, apk_sha, baseline_apk_sha=BASELINE
     adb(serial, 'shell', 'svc', 'power', 'stayon', 'true')
     records = []
     certificate = Path(__file__).with_name('report-originals-recipient.crt.txt')
+    field_pin = ROOT/'release/field211_plan_binding.json'
+    b01 = field_pin.is_file() and read(field_pin)['repairBatch'] == 'B01'
 
     def capture(name, profile, source, *, fresh_activity=True):
         active211 = (ROOT/'release/field211_plan_binding.json').is_file()
@@ -160,6 +162,10 @@ def signed_report_campaign(serial, originals, apk_sha, baseline_apk_sha=BASELINE
                 report_interactions.verify_published_zip(index, record)
                 record['deliveryIndex'] = index
                 record.update(report_interactions.provider_readback(driver, record))
+                if b01 and name != 'baseline':
+                    from b01_report_cases import read_semantics
+                    with zipfile.ZipFile(zip_file) as archive:
+                        record['b01Semantics'] = read_semantics(archive, manifest, index)
             record['installedApkSha256'] = expected_apk
             record['uiReadyMs'] = ready_ms
             record['uiAndSafReadbackMs'] = int((time.monotonic() - started) * 1000)
@@ -233,6 +239,8 @@ def run_b01_export_cases(campaign, apk, build, originals):
     from run_report_check_budget_probe import verify_low_disk_resume
     adb(driver.DEVICE, 'shell', 'am', 'force-stop', PACKAGE)
     verify_low_disk_resume(driver, build, compact[0], originals)
+    from b01_report_cases import run_native
+    run_native(driver.DEVICE, driver, build, originals, compact[0])
 
 
 def verify_previous_field211_upgrade(serial, apk, release, build, originals):

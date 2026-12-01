@@ -42,6 +42,15 @@ def catalog(plan, repo):
     budget = "tools/r344/run_report_check_budget_probe.py"
     interrupted = "tools/r343/run_report_resume_probe.py"
     runner_files += [budget, interrupted]
+    pin = json.loads((repo/"release/field211_plan_binding.json").read_bytes())
+    b01 = pin["repairBatch"] != "B00"
+    b01_runner = "tools/r344/b01_report_cases.py"
+    b01_coverage = "tools/r344/test_coverage_query.py"
+    if b01:
+        runner_files += [b01_runner, b01_coverage,
+                         "app/src/androidTest/java/com/ethk3/novaonepro/ReportCheckSliceR344Test.java",
+                         "app/src/androidTest/java/com/ethk3/novaonepro/R344SignedReportPressureTest.java",
+                         "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/ReportMetadataExportDeviceTest.java"]
     runner_files += [p.relative_to(repo).as_posix() for p in sorted((repo/"tools/r344/share-reader").rglob('*'))
                      if p.is_file() and p.suffix in (".java",".xml")]
     checks = []
@@ -50,12 +59,13 @@ def catalog(plan, repo):
         row=rows[card]
         if row["batch"]!=batch or card not in groups[batch] or not row["acceptance"]:
             raise ValueError("FIELD211_CASE_BATCH:"+card)
+        b01_case = b01 and batch=="B01"
         checks.append({"caseId":card,"issueId":card,"batch":batch,"requirements":row["acceptance"],
-                       "sourceFiles":issue["source_files"],"host":host if batch=="B00" else None,
-                       "signedAndroid":android if card=="R344-001" else None,
-                       "runnerStatus":"REGISTERED" if batch=="B00" else "PENDING_IMPLEMENTATION",
+                       "sourceFiles":issue["source_files"],"host":host if batch=="B00" else b01_coverage if b01_case and card=="R344-003" else None,
+                       "signedAndroid":android if card=="R344-001" or b01_case else None,
+                       "runnerStatus":"REGISTERED" if batch=="B00" or b01_case else "PENDING_IMPLEMENTATION",
                        "field":"SEPARATE_DEVICE_EVIDENCE","natural":"SEPARATE_NATURAL_EVIDENCE"})
-    return {"schema":"R344_CASE_CATALOG_1","cases":checks,
+    result = {"schema":"R344_CASE_CATALOG_1","cases":checks,
             "runners":{
                 host:{"layer":"HOST_ORIGINAL_READBACK","timeoutSeconds":600,
                       "argv":["python3","-B",host,"--plan-tree","{planTree}","--base-tree","{baseTree}",
@@ -77,6 +87,17 @@ def catalog(plan, repo):
                                         "signed-report-resume-raw.zip.cms"]}},
             "runnerSourceSha256":{p:digest((repo/p).read_bytes()) for p in runner_files},
             "originalInventories":contract_inventory(plan)}
+    if b01:
+        result["runners"][b01_coverage] = {
+            "layer":"HOST_SOURCE_SQL_EQUIVALENCE", "argv":["python3","-B",b01_coverage],
+            "outputs":["field211-b01-coverage.json"]}
+        result["runners"][b01_runner] = {
+            "layer":"DISPOSABLE_API34_INSTALLED_SIGNED_APK", "entry":android,
+            "outputs":["field211-b01-native.json","field211-b01-pressure.json",
+                       "field211-b01-low-space.json","field211-b01-five-exports.json"],
+            "owners":["DatabaseCoordinator.runAtomicWriteOrThrowF01","ReportAttachmentClosureCP12.capture",
+                      "ReportReadContextCP4.memo","ReportJobJournalCP12","ServiceHeartbeatStore.readBusinessTruth"]}
+    return result
 
 
 def seal(value):

@@ -8,11 +8,22 @@ from pathlib import Path
 from verify_plan_binding import git, read, require, safe, sha
 import importlib.util
 
-def case_owner():
-    spec=importlib.util.spec_from_file_location("r344_case_catalog", Path(__file__).with_name("case_catalog.py"))
+def case_owner(module="case_catalog"):
+    spec=importlib.util.spec_from_file_location("r344_" + module, Path(__file__).with_name(module + ".py"))
     owner=importlib.util.module_from_spec(spec)
     spec.loader.exec_module(owner)
     return owner
+
+
+def case_originals(batch):
+    if batch == "B00":
+        return {"R344-001": ("field211-original-installation.json", "cover-install.json",
+                            "signed-report-readbacks.json", "field211-upgrade-rows.json",
+                            "field211-cancel.json", "field211-share.json"),
+                "R344-002": ("field211-original-installation.json", "baseline-check.json")}
+    if batch == "B01":
+        return case_owner("b01_report_cases").REFS
+    raise ValueError("FIELD211_CURRENT_BATCH_CASE_RUNNER_REQUIRED")
 
 PLAN = "c7fd5e8d08e3d8cc361a6b4d6c8fd978fb8fe93f"
 PLAN_PATH = "construction/plans/STARCORE_R34_4_REPAIR_20261128_COMPLETE"
@@ -109,8 +120,8 @@ def signed_originals(current, batch, get_bytes, apk_sha, run):
     require(receipt["sourceTree"] == current["sourceTree"] and receipt["buildRun"] == run and
             receipt["apkSha256"] == apk_sha and receipt["repairBatch"] == current["repairBatch"] and
             receipt["planCommit"] == PLAN, "FIELD211_EXECUTION_CONTEXT")
-    require(current["repairBatch"] == "B00" and set(receipt["cases"]) == {"R344-001","R344-002"},
-            "FIELD211_IMPLEMENTED_RUNNERS_REQUIRED")
+    refs = case_originals(current["repairBatch"])
+    require(set(receipt["cases"]) == set(refs), "FIELD211_IMPLEMENTED_RUNNERS_REQUIRED")
     owner=case_owner()
     catalog=json.loads(get_bytes("field211-case-catalog.json"))
     require(owner.seal(catalog)==receipt["caseCatalogSha256"]==current["caseCatalogSha256"] and
@@ -134,8 +145,10 @@ def signed_originals(current, batch, get_bytes, apk_sha, run):
             "FIELD211_DATABASE_UPGRADE_READBACK")
     outputs = json.loads(get_bytes("signed-report-readbacks.json"))
     records = outputs["reports"]
+    reports_expected = 4 if current["repairBatch"] == "B00" else 7
     require(outputs["apkSha256"] == apk_sha and outputs["sourceCommit"] == current["sourceCommit"]
-            and len(records) == 4 and len({r["jobId"] for r in records}) == 4, "FIELD211_REPORT_JOB_SET")
+            and len(records) == reports_expected and len({r["jobId"] for r in records}) == reports_expected,
+            "FIELD211_REPORT_JOB_SET")
     for i, row in enumerate(records):
         digest = APK if i == 0 else apk_sha
         require(row["sourceCommit"] == (BASE if i == 0 else current["sourceCommit"])
@@ -173,26 +186,24 @@ def signed_originals(current, batch, get_bytes, apk_sha, run):
     require(share["encryptedOriginal"] == "signed-report-candidate-share.zip.cms"
             and hashlib.sha256(get_bytes(share["encryptedOriginal"])).hexdigest() == share["encryptedSha256"],
             "FIELD211_SHARED_ORIGINAL_CHANGED")
-    for case, refs in receipt["cases"].items():
-        expected = ({"field211-original-installation.json","cover-install.json","signed-report-readbacks.json","field211-upgrade-rows.json","field211-cancel.json","field211-share.json"}
-                    if case == "R344-001" else {"field211-original-installation.json","baseline-check.json"})
-        require(set(refs) == expected and all(hashlib.sha256(get_bytes(name)).hexdigest() == value
-                                              for name,value in refs.items()), "FIELD211_CASE_ORIGINAL_CHANGED")
+    for case, originals in receipt["cases"].items():
+        require(set(originals) == set(refs[case]) and all(hashlib.sha256(get_bytes(name)).hexdigest() == value
+                                              for name,value in originals.items()), "FIELD211_CASE_ORIGINAL_CHANGED")
     require(json.loads(get_bytes("baseline-check.json"))["source_verification"] == "PASS",
             "FIELD211_BASELINE_CHECK_REQUIRED")
+    if current["repairBatch"] == "B01":
+        case_owner("b01_report_cases").verify(current, get_bytes, apk_sha, run, records)
     return {"repairBatch":current["repairBatch"], "receiptSha256":hashlib.sha256(get_bytes("field211-cases.json")).hexdigest(),
             "scope":"SIGNED_ENGINEERING_ORIGINALS_ONLY", "reportJobs":[r["jobId"] for r in records]}
 
 
 def record_cases(current, originals, apk_sha, run):
-    require(current["repairBatch"] == "B00", "FIELD211_CURRENT_BATCH_CASE_RUNNER_REQUIRED")
+    refs = case_originals(current["repairBatch"])
     owner=case_owner()
     catalog=owner.catalog(Path(os.environ["STARCORE_FIELD211_PLAN_ROOT"]), Path(__file__).resolve().parents[2])
     require(owner.seal(catalog)==current["caseCatalogSha256"], "FIELD211_EXECUTION_CATALOG")
     with (originals/"field211-case-catalog.json").open("x") as stream:
         json.dump(catalog,stream,ensure_ascii=False,indent=2)
-    refs = {"R344-001":["field211-original-installation.json","cover-install.json","signed-report-readbacks.json","field211-upgrade-rows.json","field211-cancel.json","field211-share.json"],
-            "R344-002":["field211-original-installation.json","baseline-check.json"]}
     data = {"planCommit":PLAN, "repairBatch":current["repairBatch"], "sourceTree":current["sourceTree"],
             "apkSha256":apk_sha, "buildRun":run,
             "caseCatalogSha256":current["caseCatalogSha256"], "runnerManifestSha256":current["runnerManifestSha256"],

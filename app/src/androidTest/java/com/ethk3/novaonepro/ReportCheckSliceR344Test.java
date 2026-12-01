@@ -21,6 +21,21 @@ public final class ReportCheckSliceR344Test {
         return new ReportReadContextCP4(db,job,hash,12345L,new ReportReadContextCP4.RuntimeObservationCP4("{}"),
                 new ReportReadContextCP4.SourceManifestCP4("{}"),signal,4L<<20);
     }
+
+    @Test public void businessScopeKeepsTheCompleteIdentityEnvelope() throws Exception {
+        android.content.Context app = InstrumentationRegistry.getInstrumentation().getTargetContext().getApplicationContext();
+        ServiceHeartbeatStore heartbeat = new ServiceHeartbeatStore(app);
+        RuntimeHealthLedgerR36.BusinessTruth truth = new RuntimeHealthLedgerR36.BusinessTruth();
+        String database = "344".repeat(21) + "a";
+        heartbeat.writeBusinessTruth(truth, "UNKNOWN", "UNKNOWN", database);
+        String scope = heartbeat.readBusinessTruth().observationScope;
+        assertTrue(scope.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 300);
+        JSONObject parsed = new JSONObject(scope);
+        assertEquals(BuildConfig.SOURCE_COMMIT_R26, parsed.getString("sourceCommit"));
+        assertEquals(database, parsed.getString("databaseIdentity"));
+        assertTrue(parsed.getLong("sampleMonoAt") >= 0);
+        assertFalse(parsed.getString("processEpoch").isEmpty());
+    }
     @Test public void deliveryShowsExecutedCountAndOriginalScopeIndependently() throws Exception {
         JSONObject index=new JSONObject().put("evidenceComplete",true).put("allChecksPassed",false)
                 .put("performedChecksR344",new JSONObject().put("executed",56).put("registered",96))
