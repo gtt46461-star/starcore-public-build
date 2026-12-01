@@ -375,12 +375,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "35eac301b64a89dfa8e85fa99748d4f9ce23b3d188cb52df87d3c34f4ba3aa62",
+      "after_sha256": "c9b5e2be44bb10f23d34127828524fdd6768c4be64d7a0158c490b43481b0819",
       "before_role": "PRESENTATION",
       "before_sha256": "4f83011a94c578a78479ba9362c64813a3d746f8e30a6b68e16b762ec98075e5",
       "path": "app/src/main/java/com/ethk3/novaonepro/CompleteReportFileR927.java",
-      "rationale": "Render the R923 overview to its final report output, avoiding intermediate copies, and reuse immutable R924 dashboard sections in both checks. Preserve check contents, source queries and saved ZIP verification.",
-      "reviewer": "STARCORE B12 RSEC-010 report correction"
+      "rationale": "Use Android's single-stream ACTION_SEND for the existing one-ZIP choice and give its chooser the original read-only URI grant. The dialog options, immutable files, SAF and multi-volume delivery remain on their original routes.",
+      "reviewer": "CODEX_R344_001"
     },
     {
       "after_role": "NUMERIC",
@@ -10352,7 +10352,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "f7c5a87dfc2da7d48e1b7dcc84e5d40e64d607cfcea4dc0e67eb798e452f2761",
+  "reviewed_input_provenance_sha256": "530207283df4941295e14753df93268af342152a926d39e1d2496471828a596e",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -103,15 +103,15 @@ public final class CompleteReportFileR927 {
     if(attempt%8==0&&new File(root,"requests/"+request+".json").isFile())try{ReportExportServiceCP4.resumeExport(app,request);}catch(RuntimeException pending){android.util.Log.w("CompleteReport","Persisted request waiting for foreground service",pending);}
 String failure=ReportRequestStatusR31.failure(request);if(failure!=null)throw new IOException("REPORT_REQUEST_FAILED_BEFORE_DURABLE_ACK: "+failure);if(attempt>0&&attempt%8==0&&activity!=null){final long waited=attempt*750L/1000L;activity.runOnUiThread(()->{if(session==POLL_SESSION.get())show(activity,b.get(),s.get(),"正在采集报告输入或等待导出服务确认（已等待 "+waited+" 秒，尚未取得持久回执）。若超过1分钟仍无进展，请点“快速诊断”复制结果发送。",true);});}if(attempt<1200){poll(app,request,a,b,s,attempt+1,session);return;}throw new IOException("REPORT_REQUEST_ACK_TIMEOUT");}
    JSONObject value=authority!=null?authority:new JSONObject(ReportJobJournalCP12.readAtomic(ack,65536));String stage=value.getString("stage"),reason=value.optString("reason","");
-   if(stage.equals("READY_TO_SHARE")){String id=value.getString("jobId");File job=ReportPublicationCP12.job(app.getFilesDir(),id);JSONObject index=ReportPublicationCP12.delivery(job);ReportPublicationCP12.grant(job,System.currentTimeMillis());ArrayList<Uri> volumes=new ArrayList<>();JSONArray files=index.getJSONArray("files");boolean single="SCREPORT_SINGLE_ZIP_R992".equals(index.optString("format"));boolean r30Parts=ReportPublicationCP12.ZIP_PART_FORMAT_R30.equals(index.optString("format"));if(!single)volumes.add(uri(app,id,"index.json"));for(int i=0;i<files.length();i++)volumes.add(uri(app,id,files.getJSONObject(i).getString("name")));boolean healthy=index.getBoolean("allChecksPassed");if(activity!=null)activity.runOnUiThread(()->{if(session!=POLL_SESSION.get()||activity.isFinishing()||activity.isDestroyed())return;show(activity,b.get(),s.get(),"完整报告已生成｜"+files.length()+(r30Parts?"个ZIP分卷（按索引合并）｜":"个完整文件｜")+String.format(Locale.ROOT,"%.2f MB",index.optLong("totalVolumeBytes")/(1024.0*1024.0))+"｜证据完整="+index.optBoolean("evidenceComplete")+"｜检查执行完整="+index.optBoolean("checksComplete")+"｜全部健康检查通过="+healthy,true);Intent share=new Intent(Intent.ACTION_SEND_MULTIPLE).setType(single?"application/zip":"application/octet-stream").putParcelableArrayListExtra(Intent.EXTRA_STREAM,volumes).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);ClipData clip=ClipData.newRawUri("STARCORE report",volumes.get(0));for(int i=1;i<volumes.size();i++)clip.addItem(new ClipData.Item(volumes.get(i)));share.setClipData(clip);if(activity.isFinishing()||activity.isDestroyed())return;new AlertDialog.Builder(activity).setTitle("完整检测报告交付").setItems(deliveryActions(single,r30Parts),(dialog,which)->{
+   if(stage.equals("READY_TO_SHARE")){String id=value.getString("jobId");File job=ReportPublicationCP12.job(app.getFilesDir(),id);JSONObject index=ReportPublicationCP12.delivery(job);ReportPublicationCP12.grant(job,System.currentTimeMillis());ArrayList<Uri> volumes=new ArrayList<>();JSONArray files=index.getJSONArray("files");boolean single="SCREPORT_SINGLE_ZIP_R992".equals(index.optString("format"));boolean r30Parts=ReportPublicationCP12.ZIP_PART_FORMAT_R30.equals(index.optString("format"));if(!single)volumes.add(uri(app,id,"index.json"));for(int i=0;i<files.length();i++)volumes.add(uri(app,id,files.getJSONObject(i).getString("name")));boolean healthy=index.getBoolean("allChecksPassed");if(activity!=null)activity.runOnUiThread(()->{if(session!=POLL_SESSION.get()||activity.isFinishing()||activity.isDestroyed())return;show(activity,b.get(),s.get(),"完整报告已生成｜"+files.length()+(r30Parts?"个ZIP分卷（按索引合并）｜":"个完整文件｜")+String.format(Locale.ROOT,"%.2f MB",index.optLong("totalVolumeBytes")/(1024.0*1024.0))+"｜证据完整="+index.optBoolean("evidenceComplete")+"｜检查执行完整="+index.optBoolean("checksComplete")+"｜全部健康检查通过="+healthy,true);new AlertDialog.Builder(activity).setTitle("完整检测报告交付").setItems(deliveryActions(single,r30Parts),(dialog,which)->{
       try {
        if(single||r30Parts){
         if(which==0)chooseSafDestination(activity,id,"STARCORE_FULL_REPORT.zip");
-        else if(which==1)activity.startActivity(Intent.createChooser(share,"分享完整检测报告"));
+        else if(which==1)activity.startActivity(shareReport(volumes,single));
         else if(which==2)chooseSafDestination(activity,id,"*");
         else chooseSafVolume(activity,id,volumes);
        }else if(which==0)chooseSafDestination(activity,id,"*");
-       else if(which==1)activity.startActivity(Intent.createChooser(share,"分享完整检测报告"));
+       else if(which==1)activity.startActivity(shareReport(volumes,single));
        else chooseSafVolume(activity,id,volumes);
       }catch(Exception unavailable){show(activity,b.get(),s.get(),"报告已生成，交付入口不可用："+unavailable.getMessage(),true);}
      }).show();});return;}
@@ -133,6 +133,19 @@ String failure=ReportRequestStatusR31.failure(request);if(failure!=null)throw ne
    if(activity!=null)activity.runOnUiThread(()->show(activity,b.get(),s.get(),"完整报告未交付："+error.getMessage(),true));}},attempt<1200?750:5000,TimeUnit.MILLISECONDS);}
  // Durable jobs keep their observer while this Activity is alive. Poll slowly on long exports.
  static int nextDeliveryPoll(int attempt){return Math.min(1200,attempt+1);}
+ static Intent shareReport(ArrayList<Uri> volumes,boolean single){
+  if(volumes.isEmpty()||single&&volumes.size()!=1)throw new IllegalArgumentException("REPORT_SHARE_VOLUME_COUNT");
+  String type=single?"application/zip":"application/octet-stream";
+  Intent share=new Intent(single?Intent.ACTION_SEND:Intent.ACTION_SEND_MULTIPLE).setType(type)
+          .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+  Uri first=volumes.get(0);
+  if(single)share.putExtra(Intent.EXTRA_STREAM,first);
+  else share.putParcelableArrayListExtra(Intent.EXTRA_STREAM,volumes);
+  ClipData clip=new ClipData("STARCORE report",new String[]{type},new ClipData.Item(first));
+  for(int i=1;i<volumes.size();i++)clip.addItem(new ClipData.Item(volumes.get(i)));
+  share.setClipData(clip);
+  return Intent.createChooser(share,"分享完整检测报告").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+ }
  static String[] deliveryActions(boolean single,boolean parts){
   if(single)return new String[]{"一次保存完整ZIP文件","分享完整ZIP","保存到文件夹"};
   if(parts)return new String[]{"一次保存完整ZIP文件","分享全部分卷","保存全部分卷到文件夹","保存一个分卷到文件"};

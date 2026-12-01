@@ -116,7 +116,7 @@ def receive(driver, ready):
         raise RuntimeError('FIELD211_SHARE_MEMBER_PATH')
     matches = driver.adb(
         "shell", "cmd", "package", "query-activities", "--brief", "--components", "--user", "0",
-        "-a", "android.intent.action.SEND_MULTIPLE", "-t", "application/zip",
+        "-a", "android.intent.action.SEND", "-t", "application/zip",
         "-c", "android.intent.category.DEFAULT",
     )
     if "org.starcore.testreader/.ReadReport" not in matches and "org.starcore.testreader/org.starcore.testreader.ReadReport" not in matches:
@@ -125,6 +125,7 @@ def receive(driver, ready):
         raise RuntimeError("Single-ZIP share action missing")
     deadline = time.monotonic() + 65
     resolved_nodes = set()
+    repeated_dialog_taps = 0
     while time.monotonic() < deadline:
         xml, picker = driver.ui()
         (driver.OUT/"cross-uid-share-chooser.xml").write_text(xml)
@@ -134,6 +135,12 @@ def receive(driver, ready):
         # the chooser itself, then let Android dispatch to the unrelated UID.
         nodes = list(picker.iter("node"))
         resolved_nodes.update((n.get("package", ""), n.get("resource-id", "")) for n in nodes)
+        if any(n.get("text", "").startswith("报告已生成，交付入口不可用") for n in nodes):
+            raise RuntimeError("App reported failure while opening the ZIP share action")
+        if repeated_dialog_taps < 2 and driver.button(picker, "完整检测报告交付"):
+            if driver.tap(picker, "分享完整ZIP"):
+                repeated_dialog_taps += 1
+                continue
         chooser = next((n for n in nodes if n.get("resource-id", "").endswith(
             (":id/chooser_view", ":id/chooser_list", ":id/resolver_list", ":id/contentPanel"))), None)
         if chooser is not None:
@@ -144,13 +151,17 @@ def receive(driver, ready):
                            str(x), str(rect[1] + 12), "300")
         time.sleep(0.4)
     else:
+        activity = driver.adb("shell", "dumpsys", "activity", "activities", check=False)
+        resumed = re.findall(r"mResumedActivity:.*?([\w.]+/[\w.$]+)", activity)
         raise RuntimeError("Test receiver absent from the Android chooser. Accessibility components: "
-                           + repr(sorted(resolved_nodes)[:30]) + " Resolver: " + matches.strip())
+                           + repr(sorted(resolved_nodes)[:30]) + " Resolver: " + matches.strip()
+                           + " Resumed activity: " + repr(resumed[:4]))
     shared = await_json(driver, "/data/user/0/org.starcore.testreader/files/readback.json",
                        lambda row: row.get("bytes",0) > 0 and re.fullmatch("[a-f0-9]{64}",row.get("sha256","")),90)
     uri = urlparse(shared['uri'])
     if (uri.scheme != 'content' or uri.netloc != 'com.starcore.research.r13.diagnostic.reports'
             or uri.path != '/r981/'+job+'/'+item['name']
+            or shared['action'] != 'android.intent.action.SEND'
             or shared['sha256'] != item['sha256'] or shared['bytes'] != item['bytes']):
         raise RuntimeError('FIELD211_SHARED_URI_CHANGED')
     # Validate archive semantics on an exact digest match of the stream consumed by the separate UID.

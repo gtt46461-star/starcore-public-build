@@ -156,6 +156,7 @@ def signed_originals(current, batch, get_bytes, apk_sha, run):
     shared_job = shared_archive["jobId"]
     require(shared_job not in {cancel["jobId"], *(r["jobId"] for r in records)}
             and share["uid"] != int(cover["after"]["uid"]) and share["bytes"] > 0
+            and share["action"] == "android.intent.action.SEND"
             and share["apkSha256"] == apk_sha and share["sourceCommit"] == current["sourceCommit"]
             and share["uri"] == f"content://com.starcore.research.r13.diagnostic.reports/r981/{shared_job}/STARCORE_FULL_REPORT.zip"
             and shared_archive["status"] == "VERIFIED_ANDROID_SHARED_ZIP" and not shared_archive["rawEvidenceIncluded"]
