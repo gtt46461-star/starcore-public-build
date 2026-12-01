@@ -569,6 +569,7 @@ jobs:
             tools/r342
             tools/r343
             tools/r344
+            app/build/generated/r967
             release
             construction/plans/STARCORE_R34_3_REPAIR_20261126
       - uses: actions/setup-java@v4
