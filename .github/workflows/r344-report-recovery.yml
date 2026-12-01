@@ -1,4 +1,4 @@
-name: R34.4 cancellation of an already executing SQLite index query
+name: R34.4 5000-draw Android live cache and identical numerical replay
 on:
   push:
     branches: ['verification/r344-report-recovery-20261201']
@@ -12,9 +12,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: diagnostic-running-group-cancellation
-            source: e8fd94be2f4986505219cf8b53bab3933791d78c
-            classes: com.ethk3.novaonepro.ReportMetadataExportDeviceTest#cancellationReleasesAnAlreadyExecutingNativeGroupingQuery
+          - name: rolling-live-cache-source
+            source: 54b14c12e7c54604fd55d7f638cb3aee8118f19f
+            classes: com.ethk3.novaonepro.strategyv2.R344LiveCacheInstrumentedTest
     env:
       ENGINEERING_SOURCE: ${{ matrix.source }}
       CASES: ${{ matrix.classes }}
