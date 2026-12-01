@@ -103,7 +103,7 @@
       "openedAt": "2026-12-01T14:21:24.773221+00:00",
       "previousAcceptanceSha256": "7a350abec2c511bc8bdb53dbe72c4bc14e5f4d3ef6ea5af4dceba1181cfac65f",
       "sourceAtBegin": "0913044f00ad8696862f0e2a0cbe3caa1529b29e",
-      "status": "BLOCKED"
+      "status": "ACTIVE"
     },
     "B02": {
       "status": "NOT_STARTED"
@@ -207,11 +207,26 @@
         "reason": "R344-008/B01-CTRL-01 inherited R341-B02-01-T02 expects old RESOURCE_WAIT on oversized migration. Actual signed build 229 refused it at admission as RESOURCE_QUEUE. Eight inherited selectors require isolated replay; repair the exact assertion contract before the next candidate."
       },
       "operation": "BLOCK"
+    },
+    {
+      "at": "2026-12-01T18:36:44.121727+00:00",
+      "batch": "B01",
+      "beforeLedgerSha256": "2291cee878f61cc216ef7b342bc244a6012c16534758cba6e305acf31a570a5f",
+      "operation": "AMEND_B01_INHERITED_REGRESSION",
+      "parentCommit": "8b003d850a5525b2f0c0b3d17e8e4c94af1f36f2",
+      "parentPolicySha256": "9fa3fd5fbbe02c46d3d00c119f1017676874b969af94c502d14845b3125e7c12",
+      "policyCommit": "7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6",
+      "policySha256": "22219aa03462a3920b47b7f1cfce93d2a8feed444803abce46aff3cfcc7c7d98"
+    },
+    {
+      "at": "2026-12-01T18:36:44.242633+00:00",
+      "batch": "B01",
+      "operation": "RESUME"
     }
   ],
   "naturalQuality": "NOT_PROVEN",
   "overallProductAccepted": false,
-  "policySha256": "9fa3fd5fbbe02c46d3d00c119f1017676874b969af94c502d14845b3125e7c12",
+  "policySha256": "22219aa03462a3920b47b7f1cfce93d2a8feed444803abce46aff3cfcc7c7d98",
   "schema": "R344_SERIAL_LEDGER_4",
   "userDeviceReview": "REPORT_220_RECEIVED_OPEN_FINDINGS"
 }

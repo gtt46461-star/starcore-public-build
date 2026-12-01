@@ -1,0 +1,26 @@
+[
+  {
+    "case_id": "R341-B02-03-T02",
+    "event": "CASE_ENTER",
+    "package": "com.starcore.research.r13",
+    "r30Sandbox": "r341_R341_B02_03_T02_aeb753fa1f11c50bb5b449d81f059806",
+    "r31qRealService": false,
+    "runner": "com.ethk3.novaonepro.R30FaultAndroidRunner",
+    "selected_class": "com.ethk3.novaonepro.r341.R341B02ContractTest",
+    "selected_method": "test_r341_b02_03_t02",
+    "source_commit": "406919ec47b6f15a8b19e8576e0167613943578a",
+    "target_data_dir": "/data/user/0/com.starcore.research.r13/no_backup/r30-instrumentation/r341_R341_B02_03_T02_aeb753fa1f11c50bb5b449d81f059806/com.starcore.research.r13"
+  },
+  {
+    "case_id": "R341-B02-03-T02",
+    "event": "CASE_ASSERTIONS_COMPLETE",
+    "package": "com.starcore.research.r13",
+    "r30Sandbox": "r341_R341_B02_03_T02_aeb753fa1f11c50bb5b449d81f059806",
+    "r31qRealService": false,
+    "runner": "com.ethk3.novaonepro.R30FaultAndroidRunner",
+    "selected_class": "com.ethk3.novaonepro.r341.R341B02ContractTest",
+    "selected_method": "test_r341_b02_03_t02",
+    "source_commit": "406919ec47b6f15a8b19e8576e0167613943578a",
+    "target_data_dir": "/data/user/0/com.starcore.research.r13/no_backup/r30-instrumentation/r341_R341_B02_03_T02_aeb753fa1f11c50bb5b449d81f059806/com.starcore.research.r13"
+  }
+]

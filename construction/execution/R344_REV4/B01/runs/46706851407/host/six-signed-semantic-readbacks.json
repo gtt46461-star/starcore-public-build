@@ -1,0 +1,63 @@
+{
+  "verifier": "tools/r344/b01_report_cases.py::verify_semantics",
+  "source": "406919ec47b6f15a8b19e8576e0167613943578a",
+  "run": "46706851407",
+  "apk": "2592511ae2dacf15a6acc9106ef358ec11741cc834e2e4cdddb1b65693008ff9",
+  "inputSha256": "d4b0b748c1951d199338a62efdb2727341c919cdcf2bf9e517857991466fc727",
+  "candidateReports": [
+    {
+      "job": "7bbc069b7c9d456c977406998ffc96cb7aad4cb4dd8b8b37098df4126c320360",
+      "sha256": "98bffffbfebc3f08c4e8563fca7747d240e3b13f6c44e1ba2d881e41cb45eb42",
+      "checks": 96,
+      "metrics": 44,
+      "chapters": 12,
+      "raw": false,
+      "providerReadbackSha256": "98bffffbfebc3f08c4e8563fca7747d240e3b13f6c44e1ba2d881e41cb45eb42"
+    },
+    {
+      "job": "d0c09f8dd189ae94e0e3c1fe186efaa4f1cc0167938f9c46fba6470e05b7f17a",
+      "sha256": "0b35d5dba1d316a97acdadc0d1993876aa09cfa3c1e5b7940fa12bdfc60f6ef5",
+      "checks": 96,
+      "metrics": 44,
+      "chapters": 12,
+      "raw": true,
+      "providerReadbackSha256": "0b35d5dba1d316a97acdadc0d1993876aa09cfa3c1e5b7940fa12bdfc60f6ef5"
+    },
+    {
+      "job": "a99772d70a53f762b4b34cec38a221f5a860619afd0fdc429b3f4abddc4cbeb6",
+      "sha256": "86497d9b84e2e3d7f05ed1c0cd33ffcb2c062bad6bea33a5ff703aea8f0df37d",
+      "checks": 96,
+      "metrics": 44,
+      "chapters": 12,
+      "raw": false,
+      "providerReadbackSha256": "86497d9b84e2e3d7f05ed1c0cd33ffcb2c062bad6bea33a5ff703aea8f0df37d"
+    },
+    {
+      "job": "b9eb523d999efeba56d2b75e5f950625398d83e751a5087f2638a82f2a67850b",
+      "sha256": "44bcae93c23b79c8763c83e3bb3a9d9063ba02187ef1f2efe3bb407b7c8cae57",
+      "checks": 96,
+      "metrics": 44,
+      "chapters": 12,
+      "raw": false,
+      "providerReadbackSha256": "44bcae93c23b79c8763c83e3bb3a9d9063ba02187ef1f2efe3bb407b7c8cae57"
+    },
+    {
+      "job": "76f2a885ab6b48ac2fea3cfcababa6765870bd23c3bd5b075c6f965531479407",
+      "sha256": "83fa3af9d23364827bb8280c32a2e4bc059e29500b257b1e547bd8906b4e7ac3",
+      "checks": 96,
+      "metrics": 44,
+      "chapters": 12,
+      "raw": false,
+      "providerReadbackSha256": "83fa3af9d23364827bb8280c32a2e4bc059e29500b257b1e547bd8906b4e7ac3"
+    },
+    {
+      "job": "7acff68f8776cdd8911ee3d663a4aa97d13ff08e3bcb8a6568a38c0296eb41f0",
+      "sha256": "bcbd211384b2021068e70ba3148ea438fe423b85883928242c772882d43ac85a",
+      "checks": 96,
+      "metrics": 44,
+      "chapters": 12,
+      "raw": false,
+      "providerReadbackSha256": "bcbd211384b2021068e70ba3148ea438fe423b85883928242c772882d43ac85a"
+    }
+  ]
+}

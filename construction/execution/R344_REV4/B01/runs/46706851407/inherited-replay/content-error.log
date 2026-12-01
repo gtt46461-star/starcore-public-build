@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/home/runner/work/_temp/menu.py", line 28, in <module>
+    b01.verify(build['fieldRepair211'],lambda n:(engineering/n).read_bytes(),build['apkSha256'],run,reports['reports'])
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/navigation-source/tools/r344/b01_report_cases.py", line 408, in verify
+    require(report_projection['observationState'] == 'UNKNOWN' and 'pending' not in report_projection
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and report_projection['historicalOriginalJson'] == original['original']
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and report_projection['historicalOriginalSha256'] == original['sha256']
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            == hashlib.sha256(original['original'].encode('utf-8')).hexdigest(), 'B01_EXPIRED_WRITER_SAMPLE_HANDLING')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/navigation-source/tools/r33/verify_plan_binding.py", line 21, in require
+    raise ValueError(reason)
+ValueError: B01_EXPIRED_WRITER_SAMPLE_HANDLING

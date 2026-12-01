@@ -1,0 +1,18 @@
+{
+  "artifactSha256": "81036b87e2b7f06863fa23d2bd64d18053f637c0f8662c9576305380b0d44179",
+  "source": "406919ec47b6f15a8b19e8576e0167613943578a",
+  "run": "46706851407",
+  "validReason": "WRITER_SAMPLE_EXPIRED_BEFORE_SNAPSHOT",
+  "historicalOriginal": "c6c7433af0980b73c033942679cefb944cf7bcf692571dd5e02eaa22fa81e40f",
+  "invalidObservations": {
+    "pending": "B01_EXPIRED_WRITER_SAMPLE_HANDLING",
+    "admitting": "B01_EXPIRED_WRITER_SAMPLE_HANDLING",
+    "producerPid": "B01_EXPIRED_WRITER_SAMPLE_HANDLING",
+    "historicalOriginalJson": "B01_EXPIRED_WRITER_SAMPLE_HANDLING",
+    "historicalOriginalSha256": "B01_EXPIRED_WRITER_SAMPLE_HANDLING",
+    "reason": "B01_EXPIRED_WRITER_SAMPLE_HANDLING",
+    "snapshotSha256": "B01_EXPIRED_WRITER_SAMPLE_HANDLING",
+    "historicalEvidenceScope": "B01_EXPIRED_WRITER_SAMPLE_HANDLING",
+    "missingPending": "B01_EXPIRED_WRITER_SAMPLE_HANDLING"
+  }
+}

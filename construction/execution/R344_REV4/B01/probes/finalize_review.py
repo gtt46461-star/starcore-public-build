@@ -37,7 +37,7 @@ case_refs={
  '005': (['check-resume-transitions.jsonl','field211-b01-budget-readback.json','field211-predecessor-upgrade.json','signed-report-resume-readback.json','field211-b01-five-exports.json'],['check-resume-transitions-rejections.json','upgrade-checksum-rejected.json','field211-cancel.json','field211-b01-low-space-before.json']),
  '006': (['field211-b01-scope.log'],['field211-b01-scope-history.log']),
  '007': (['signed-report-readbacks.json','field211-b01-closure.log'],['field211-b01-missing-raw.log']),
- '008': (['field211-b01-pressure.log','signed-report-readbacks.json'],['field211-b01-pressure.json'])}
+ '008': (['field211-b01-pressure.log','signed-report-readbacks.json'],['field211-b01-pressure.json','R341-B02-01-T02-native.log'])}
 control_refs={
  'CTRL-01':['rev4-dispatch.json','guard-regressions.json'],
  'CTRL-02':['field211-case-catalog.json','guard-regressions.json'],

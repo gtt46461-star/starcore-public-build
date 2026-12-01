@@ -1,0 +1,22 @@
+{
+  "actual": {
+    "versionCode": 577311229,
+    "uid": 10141,
+    "apkSha256": "2592511ae2dacf15a6acc9106ef358ec11741cc834e2e4cdddb1b65693008ff9"
+  },
+  "source": "406919ec47b6f15a8b19e8576e0167613943578a",
+  "cases": [
+    "R341-B02-01-T01",
+    "R341-B02-01-T02",
+    "R341-B02-02-T01",
+    "R341-B02-02-T02",
+    "R341-B02-03-T01",
+    "R341-B02-03-T02",
+    "R341-B02-04-T01",
+    "R341-B02-04-T02"
+  ],
+  "failures": {
+    "content": "B01_EXPIRED_WRITER_SAMPLE_HANDLING",
+    "R341-B02-01-T02": "ANDROID_CASE_FAILED:R341-B02-01-T02"
+  }
+}
