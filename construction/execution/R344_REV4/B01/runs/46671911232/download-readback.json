@@ -1,0 +1,24 @@
+{
+  "scope": "DOWNLOADED_CI_BUILD_ORIGINAL",
+  "publicRelease": false,
+  "run": "46671911232",
+  "sourceCommit": "9e2ccb3de746889d93de64bc70c19777c6fa9d14",
+  "sourceTree": "0efa10f9a8d752fe92383c5f588d2c5f657e547e",
+  "apkSha256": "0f9b9b9ee0382a1d9eb9e8f08867bfb9420a704d4caa7397eb97dce0ff415d96",
+  "apkBytes": 29958955,
+  "versionCode": 577311223,
+  "versionName": "R34.2-B02-2026-12-01-577311223",
+  "certificateSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+  "package": "com.starcore.research.r13",
+  "receiptSha256": "f087c0f36ba319bace9c25831eb021b57037cc5031869fdc836552a881408cd2",
+  "embeddedExecutionBinding": {
+    "policyCommit": "451bba4b787c538b928247bc13d29fdd9777b622",
+    "policyPath": "construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4",
+    "policyRevision": 4,
+    "policySha256": "1a5c06125b7a25a2cbbfb51dcd7a942079c5e1f7b65e9e938dd4deb66a94d390",
+    "previousAcceptanceSha256": "7a350abec2c511bc8bdb53dbe72c4bc14e5f4d3ef6ea5af4dceba1181cfac65f",
+    "repairBatch": "B01",
+    "report220Sha256": "adbeffd5ebae9305cfbd2057589d882448bbf04a94e11e984eecf71bd3ca30bf",
+    "schema": "R344_STRICT_EXECUTION_BINDING_4"
+  }
+}

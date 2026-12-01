@@ -1,0 +1,133 @@
+Picked up JAVA_TOOL_OPTIONS:  -Dhttp.proxyHost=proxy -Dhttp.proxyPort=8080 -Dhttps.proxyHost=proxy -Dhttps.proxyPort=8080 -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStorePassword=changeit
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.6/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :app
+Unable to initialize metrics, ensure /home/agent/.android is writable, details: /home/agent/.android/analytics.settings (Read-only file system)
+
+> Task :app:generateR27BuildIdentity
+R27_BUILD_IDENTITY_WRITTEN 9e2ccb3de746889d93de64bc70c19777c6fa9d14 0efa10f9a8d752fe92383c5f588d2c5f657e547e
+
+> Task :app:verifyR31Baseline
+> Task :app:generateR31BuildIdentity
+> Task :app:generateR334PlanIdentity
+
+> Task :app:generateR997ConstructionAssets
+R997_CONSTRUCTION_ASSETS_GENERATED requirements=1832 statuses_preserved=TRUE
+
+> Task :app:verifyCatalogAssetsCP12
+CATALOG_IDENTITY_PASS|atoms=25350|seeds=4200|stream_line_cap=65536
+
+> Task :app:verifyPlan1025Schema
+SU2 production DDL: reproducible and executable
+
+> Task :app:generateR967Semantics
+R967_SEMANTIC_IDENTITY_GENERATED|adf2ba072c2096ddaccc5a2c90d8c7cdac6a1c858439c9ca72ce9244c88a2bb3
+
+> Task :app:verifyR967Semantics
+R967_SEMANTIC_IDENTITY_VERIFIED|adf2ba072c2096ddaccc5a2c90d8c7cdac6a1c858439c9ca72ce9244c88a2bb3
+
+> Task :app:generateR815Provenance
+R817_PROVENANCE=PASS|MODE=GENERATE|SOURCE=f8315eb19f8ec5b94444ced640b8e76ef98612d3b8e759b28afe1e45a50d6ec1|RESOURCE=cd23f9117a4f5b2547d33d8786795ea80d75b19239361c21995004b848a904c3|TOOLCHAIN=28b6d2c9188d8af4ccabee6776785b46ff5c675634f84b1fbc1779dd69c9212a|INPUTS=d1683f2afb3ca340664b4ebd44adfadd23e11e83dba7f808069bfec71d47f8ea|GENERATED_AT=2026-12-01T14:50:45Z
+
+> Task :app:verifyR815Provenance
+R817_PROVENANCE=PASS|MODE=CHECK|SOURCE=f8315eb19f8ec5b94444ced640b8e76ef98612d3b8e759b28afe1e45a50d6ec1|RESOURCE=cd23f9117a4f5b2547d33d8786795ea80d75b19239361c21995004b848a904c3|TOOLCHAIN=28b6d2c9188d8af4ccabee6776785b46ff5c675634f84b1fbc1779dd69c9212a|INPUTS=d1683f2afb3ca340664b4ebd44adfadd23e11e83dba7f808069bfec71d47f8ea|GENERATED_AT=2026-12-01T14:50:45Z
+
+> Task :app:preBuild
+> Task :app:preDebugBuild
+> Task :app:generateDebugBuildConfig UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:generateDebugResValues UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :app:compileDebugJavaWithJavac UP-TO-DATE
+> Task :app:bundleDebugClassesToCompileJar UP-TO-DATE
+
+> Task :app:verifyFinalR967Semantics
+R967_SEMANTIC_IDENTITY_VERIFIED|adf2ba072c2096ddaccc5a2c90d8c7cdac6a1c858439c9ca72ce9244c88a2bb3
+
+> Task :app:verifyFinalR815Provenance
+R817_PROVENANCE=PASS|MODE=CHECK|SOURCE=f8315eb19f8ec5b94444ced640b8e76ef98612d3b8e759b28afe1e45a50d6ec1|RESOURCE=cd23f9117a4f5b2547d33d8786795ea80d75b19239361c21995004b848a904c3|TOOLCHAIN=28b6d2c9188d8af4ccabee6776785b46ff5c675634f84b1fbc1779dd69c9212a|INPUTS=d1683f2afb3ca340664b4ebd44adfadd23e11e83dba7f808069bfec71d47f8ea|GENERATED_AT=2026-12-01T14:50:45Z
+
+> Task :app:verifyFinalR334PlanIdentity
+> Task :app:verifyFinalR31BuildIdentity
+> Task :app:preDebugAndroidTestBuild SKIPPED
+> Task :app:generateDebugAndroidTestResValues UP-TO-DATE
+> Task :app:prepareRawUpstreamAndroidTestHarness UP-TO-DATE
+> Task :app:generateDebugAndroidTestLintModel
+> Task :app:extractProguardFiles
+> Task :app:generateDebugLintReportModel
+> Task :app:preDebugUnitTestBuild
+> Task :app:generateDebugUnitTestLintModel
+> Task :app:lintAnalyzeDebug
+> Task :app:lintAnalyzeDebugAndroidTest
+> Task :app:lintAnalyzeDebugUnitTest
+
+> Task :app:lintAnalyzeDebugAndroidTest
+Warning: Unable to initialize metrics, ensure /home/agent/.android is writable, details: /home/agent/.android/analytics.settings (Read-only file system)
+
+> Task :app:lintReportDebug
+Wrote HTML report to file:///workspace/r344-app/app/build/reports/lint-results-debug.html
+Lint found 42 errors (and 50 errors filtered by baseline lint-baseline.xml)
+
+8 errors/warnings were listed in the baseline file (/workspace/r344-app/app/lint-baseline.xml) but not found in the project; perhaps they have been fixed?
+Lint found 42 errors. First failure:
+/workspace/r344-app/app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetR27.java:167: Error: Field requires API level 24 (current min is 21): java.lang.Long#BYTES [InlinedApi]
+            ByteBuffer bytes=ByteBuffer.allocate(Long.BYTES);
+                                                 ~~~~~~~~~~
+
+
+> Task :app:lintDebug FAILED
+Lint found 42 errors (and 50 errors filtered by baseline lint-baseline.xml). First failure:
+
+/workspace/r344-app/app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetR27.java:167: Error: Field requires API level 24 (current min is 21): java.lang.Long#BYTES [InlinedApi]
+            ByteBuffer bytes=ByteBuffer.allocate(Long.BYTES);
+                                                 ~~~~~~~~~~
+
+The full lint text report is located at:
+  /workspace/r344-app/app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
+
+[Incubating] Problems report is available at: file:///workspace/r344-app/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:lintDebug'.
+> Lint found errors in the project; aborting build.
+  
+  Fix the issues identified by lint, or add the issues to the lint baseline via `gradlew updateLintBaseline`.
+  For more details, see https://developer.android.com/studio/write/lint#snapshot
+  
+  Lint found 42 errors (and 50 errors filtered by baseline lint-baseline.xml). First failure:
+  
+  /workspace/r344-app/app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetR27.java:167: Error: Field requires API level 24 (current min is 21): java.lang.Long#BYTES [InlinedApi]
+              ByteBuffer bytes=ByteBuffer.allocate(Long.BYTES);
+                                                   ~~~~~~~~~~
+  
+  The full lint text report is located at:
+    /workspace/r344-app/app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14.6/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 3m 13s
+43 actionable tasks: 24 executed, 19 up-to-date

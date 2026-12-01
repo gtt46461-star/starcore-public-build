@@ -1,0 +1,22 @@
+{
+  "tests": 48,
+  "skipped": 0,
+  "failures": 0,
+  "errors": 0,
+  "files": {
+    "TEST-com.ethk3.novaonepro.strategyv2.R30NullPipelineTest.xml": "71f6f14271df0c96dfded24ff6bfb3db06f9ea893952655418981fa0c8ba5be4",
+    "TEST-com.ethk3.novaonepro.strategyv2.R30StructureRegistryTest.xml": "352fe2a8daef9112a3f4744a1ae10d23128a5c84c8542d9029934654d0172ed2",
+    "TEST-com.ethk3.novaonepro.strategyv2.R31BoundedReplayTest.xml": "c4bdac007097df7b8d919eedae3dbcd41dd37e85684e2754b86fce58244617f4",
+    "TEST-com.ethk3.novaonepro.strategyv2.R31CreationBudgetTest.xml": "900974833161789804d27298de54d9fc45fc6705f5894b551f56ca1ec81644ff",
+    "TEST-com.ethk3.novaonepro.strategyv2.R31CrossBatchRegressionTest.xml": "c3c822df3257224e2b3251767a114cc0398934ca762f192b9fc19ca0ae708c11",
+    "TEST-com.ethk3.novaonepro.strategyv2.R31EvidenceContractTest.xml": "9057e4c576b43a9a04a19c993ca1f6399ee336cfc75939cef7ea2919b94eaf7e",
+    "TEST-com.ethk3.novaonepro.strategyv2.R31FamilyBudgetResumeTest.xml": "872a50a8fee5e652e8accfe7458183fa91b36de13dafdb421e4a8a56e2fe1f91",
+    "TEST-com.ethk3.novaonepro.strategyv2.R31FamilyScopeIsolationTest.xml": "aa655ac455ad376cc81e31f67e6642f4e6d0e5affc5560f13de72999a58a86a8",
+    "TEST-com.ethk3.novaonepro.strategyv2.R31FullFactoryProductionTest.xml": "0727c71a44b50a85c71bca004ea0af66666c4be3c511dc91412e6f9d3448869f",
+    "TEST-com.ethk3.novaonepro.strategyv2.R31MatrixKindStateTest.xml": "850bdd1b28ec1aeb92b20d677d7b48d6b9d6f7a629ce31ab26f7214ecda99e55",
+    "TEST-com.ethk3.novaonepro.strategyv2.R31OwnedModelMaterializationTest.xml": "3e842baa35b7abaced69aa48a7617ce9e25bc620e947b64781a96889e835ac35",
+    "TEST-com.ethk3.novaonepro.strategyv2.R31PairedStudyProtocolTest.xml": "9144057e65d3f75bd9570bd6cccd497247ace7b10e6112ce2c53f79436deabef",
+    "TEST-com.ethk3.novaonepro.strategyv2.R31PolicyIdentityOutputContractTest.xml": "beb330ac02323801065fe53b31bebdcac07bcd0d0fefe3f185778c1e1a1e0ac0"
+  },
+  "scope": "224 13 previously failing suites, 2048 MiB Test maxHeapSize, fork per class"
+}

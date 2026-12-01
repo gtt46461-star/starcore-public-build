@@ -1,0 +1,29 @@
+{
+  "sourceCommit": "6f1ab3f749b3c1186950e2ce04677a4fa4a56631",
+  "scope": "DISPOSABLE_DEBUG_RESOURCE_ONLY",
+  "command": [
+    "bash",
+    "gradlew",
+    "--no-daemon",
+    "--max-workers=2",
+    "-Pr312Development=true",
+    ":app:lintDebug"
+  ],
+  "exitCode": 1,
+  "resource": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<TextView xmlns:android=\"http://schemas.android.com/apk/res/android\"\n    android:layout_width=\"wrap_content\"\n    android:layout_height=\"wrap_content\"\n    android:text=\"STARCORE B01 lint negative fixture\" />\n",
+  "resourceSha256": "36e00d9512d205a12453edc9bae0a1a6de6ff6aac91fd7f171a1350baffa4cdb",
+  "xmlSha256": "098df1a50031adfbf523462d8619364f939dd66035a91634b4a6bfbafffe5e49",
+  "injectedErrors": [
+    {
+      "id": "UnusedResources",
+      "message": "The resource `R.layout.r344_lint_rejection_probe` appears to be unused",
+      "severity": "Error"
+    },
+    {
+      "id": "HardcodedText",
+      "message": "Hardcoded string \"STARCORE B01 lint negative fixture\", should use `@string` resource",
+      "severity": "Error"
+    }
+  ],
+  "remainingProductErrors": 41
+}

@@ -1,0 +1,357 @@
+{
+  "planSha256": "1a5c06125b7a25a2cbbfb51dcd7a942079c5e1f7b65e9e938dd4deb66a94d390",
+  "observedVersions": [
+    577311222,
+    577311223
+  ],
+  "count": 42,
+  "outsideFiles": 8,
+  "identicalMessagesLevelsAndLines": true,
+  "files": [
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/CheckpointAuditContinuationR343.java",
+      "insideB01": false,
+      "blob222": "ca683bf13b0a5d961ba713b6dac7d964133eb452",
+      "blob223": "ca683bf13b0a5d961ba713b6dac7d964133eb452",
+      "findings": [
+        {
+          "issueID": "InlinedApi",
+          "line": 32,
+          "message": "Field requires API level 24 (current min is 21): `java.lang.Integer#BYTES`",
+          "severity": "Error"
+        },
+        {
+          "issueID": "InlinedApi",
+          "line": 32,
+          "message": "Field requires API level 24 (current min is 21): `java.lang.Integer#BYTES`",
+          "severity": "Error"
+        }
+      ]
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/MainWriterFaultProjectionR342.java",
+      "insideB01": true,
+      "blob222": "56e468e50258b97a41acc40680bcf3f680032dcc",
+      "blob223": "56e468e50258b97a41acc40680bcf3f680032dcc",
+      "findings": [
+        {
+          "issueID": "InlinedApi",
+          "line": 134,
+          "message": "Field requires API level 24 (current min is 21): `android.provider.Settings.Global#BOOT_COUNT`",
+          "severity": "Error"
+        }
+      ]
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java",
+      "insideB01": false,
+      "blob222": "21508b317cb056778ffd5358dde69537cbc7ddae",
+      "blob223": "21508b317cb056778ffd5358dde69537cbc7ddae",
+      "findings": [
+        {
+          "issueID": "InlinedApi",
+          "line": 1925,
+          "message": "Field requires API level 24 (current min is 21): `java.lang.Long#BYTES`",
+          "severity": "Error"
+        }
+      ]
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/StorageBudgetR31.java",
+      "insideB01": false,
+      "blob222": "244c5c17b5331a7304b0f06b4296442b05d64e83",
+      "blob223": "244c5c17b5331a7304b0f06b4296442b05d64e83",
+      "findings": [
+        {
+          "issueID": "NewApi",
+          "line": 408,
+          "message": "Call requires API level 26 (current min is 21): `read`",
+          "severity": "Error"
+        },
+        {
+          "issueID": "NewApi",
+          "line": 411,
+          "message": "Call requires API level 26 (current min is 21): `confirmedAbsent`",
+          "severity": "Error"
+        },
+        {
+          "issueID": "NewApi",
+          "line": 412,
+          "message": "Field requires API level 26 (current min is 21): `directory`",
+          "severity": "Error"
+        },
+        {
+          "issueID": "NewApi",
+          "line": 417,
+          "message": "Call requires API level 26 (current min is 21): `confirmedAbsent`",
+          "severity": "Error"
+        },
+        {
+          "issueID": "NewApi",
+          "line": 421,
+          "message": "Field requires API level 26 (current min is 21): `length`",
+          "severity": "Error"
+        }
+      ]
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/StorageMaintenanceFileR82.java",
+      "insideB01": false,
+      "blob222": "6e239ab2403d024b418acca8f8949678fd2adb27",
+      "blob223": "6e239ab2403d024b418acca8f8949678fd2adb27",
+      "findings": [
+        {
+          "issueID": "UsableSpace",
+          "line": 103,
+          "message": "Consider also using `StorageManager#getAllocatableBytes` and `allocateBytes` which will consider clearable cached data",
+          "severity": "Error"
+        }
+      ]
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetR27.java",
+      "insideB01": false,
+      "blob222": "9894422e936a576a4b592b68a1fca43158bdbb69",
+      "blob223": "9894422e936a576a4b592b68a1fca43158bdbb69",
+      "findings": [
+        {
+          "issueID": "InlinedApi",
+          "line": 167,
+          "message": "Field requires API level 24 (current min is 21): `java.lang.Long#BYTES`",
+          "severity": "Error"
+        }
+      ]
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualityExperimentR341.java",
+      "insideB01": false,
+      "blob222": "c72b700811afcc5b5a739309e4d56057a78d938b",
+      "blob223": "c72b700811afcc5b5a739309e4d56057a78d938b",
+      "findings": [
+        {
+          "issueID": "NewApi",
+          "line": 27,
+          "message": "Call requires API level 26 (current min is 21): `java.nio.file.Path#normalize`",
+          "severity": "Error"
+        },
+        {
+          "issueID": "NewApi",
+          "line": 27,
+          "message": "Call requires API level 26 (current min is 21): `java.nio.file.Path#toAbsolutePath`",
+          "severity": "Error"
+        },
+        {
+          "issueID": "NewApi",
+          "line": 27,
+          "message": "Call requires API level 26 (current min is 21): `java.nio.file.Paths#get`",
+          "severity": "Error"
+        },
+        {
+          "issueID": "NewApi",
+          "line": 28,
+          "message": "Call requires API level 26 (current min is 21): `java.nio.file.Files#createDirectories`",
+          "severity": "Error"
+        },
+        {
+          "issueID": "NewApi",
+          "line": 30,
+          "message": "Call requires API level 26 (current min is 21): `java.nio.channels.FileChannel#open`",
+          "severity": "Error"
+        },
+        {
+          "issueID": "NewApi",
+          "line": 30,
+          "message": "Call requires API level 26 (current min is 21): `java.nio.file.Path#resolve`",
+          "severity": "Error"
+        },
+        {
+          "issueID": "NewApi",
+          "line": 30,
+          "message": "Field requires API level 26 (current min is 21): `java.nio.file.StandardOpenOption#CREATE`",
+          "severity": "Error"
+        },
+        {
+          "issueID": "NewApi",
+          "line": 30,
+          "message": "Field requires API level 26 (current min is 21): `java.nio.file.StandardOpenOption#WRITE`",
+          "severity": "Error"
+        },
+        {
+          "issueID": "NewApi",
+          "line": 39,
+          "message": "Call requires API level 26 (current min is 21): `java.nio.file.Path#resolve`",
+          "severity": "Error"
+        },
+        {
+          "issueID": "NewApi",
+          "line": 39,
+          "message": "Call requires API level 26 (current min is 21): `java.nio.file.Path#resolve`",
+          "severity": "Error"
+        },
+        {
+          "issueID": "NewApi",
+          "line": 45,
+          "message": "Call requires API level 26 (current min is 21): `java.nio.file.Files#exists`",
+          "severity": "Error"
+        },
+        {
+          "issueID": "NewApi",
+          "line": 48,
+          "message": "Call requires API level 26 (current min is 21): `java.nio.file.Files#exists`",
+          "severity": "Error"
+        },
+        {
+          "issueID": "NewApi",
+          "line": 51,
+          "message": "Call requires API level 26 (current min is 21): `java.nio.file.Files#createDirectories`",
+          "severity": "Error"
+        },
+        {
+          "issueID": "NewApi",
+          "line": 51,
+          "message": "Call requires API level 26 (current min is 21): `java.nio.file.Path#resolve`",
+          "severity": "Error"
+        },
+        {
+          "issueID": "NewApi",
+          "line": 60,
+          "message": "Call requires API level 26 (current min is 21): `java.nio.file.Path#resolve`",
+          "severity": "Error"
+        },
+        {
+          "issueID": "NewApi",
+          "line": 70,
+          "message": "Call requires API level 26 (current min is 21): `java.nio.file.Path#resolve`",
+          "severity": "Error"
+        },
+        {
+          "issueID": "NewApi",
+          "line": 71,
+          "message": "Call requires API level 26 (current min is 21): `java.nio.file.Files#exists`",
+          "severity": "Error"
+        },
+        {
+          "issueID": "NewApi",
+          "line": 81,
+          "message": "Call requires API level 26 (current min is 21): `java.nio.file.Files#size`",
+          "severity": "Error"
+        },
+        {
+          "issueID": "NewApi",
+          "line": 82,
+          "message": "Call requires API level 26 (current min is 21): `java.nio.file.Files#readAllBytes`",
+          "severity": "Error"
+        },
+        {
+          "issueID": "NewApi",
+          "line": 86,
+          "message": "Call requires API level 26 (current min is 21): `java.nio.file.Path#getFileName`",
+          "severity": "Error"
+        },
+        {
+          "issueID": "NewApi",
+          "line": 86,
+          "message": "Call requires API level 26 (current min is 21): `java.nio.file.Path#resolveSibling`",
+          "severity": "Error"
+        },
+        {
+          "issueID": "NewApi",
+          "line": 89,
+          "message": "Call requires API level 26 (current min is 21): `java.nio.channels.FileChannel#open`",
+          "severity": "Error"
+        },
+        {
+          "issueID": "NewApi",
+          "line": 89,
+          "message": "Field requires API level 26 (current min is 21): `java.nio.file.StandardOpenOption#CREATE`",
+          "severity": "Error"
+        },
+        {
+          "issueID": "NewApi",
+          "line": 89,
+          "message": "Field requires API level 26 (current min is 21): `java.nio.file.StandardOpenOption#TRUNCATE_EXISTING`",
+          "severity": "Error"
+        },
+        {
+          "issueID": "NewApi",
+          "line": 89,
+          "message": "Field requires API level 26 (current min is 21): `java.nio.file.StandardOpenOption#WRITE`",
+          "severity": "Error"
+        },
+        {
+          "issueID": "NewApi",
+          "line": 94,
+          "message": "Call requires API level 26 (current min is 21): `java.nio.file.Files#move`",
+          "severity": "Error"
+        },
+        {
+          "issueID": "NewApi",
+          "line": 94,
+          "message": "Field requires API level 26 (current min is 21): `java.nio.file.StandardCopyOption#ATOMIC_MOVE`",
+          "severity": "Error"
+        },
+        {
+          "issueID": "NewApi",
+          "line": 94,
+          "message": "Field requires API level 26 (current min is 21): `java.nio.file.StandardCopyOption#REPLACE_EXISTING`",
+          "severity": "Error"
+        }
+      ]
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchRetentionR30.java",
+      "insideB01": false,
+      "blob222": "d0d5fdc9d8e0faa641c004414c04aee50a4f4d05",
+      "blob223": "d0d5fdc9d8e0faa641c004414c04aee50a4f4d05",
+      "findings": [
+        {
+          "issueID": "UsableSpace",
+          "line": 92,
+          "message": "Consider also using `StorageManager#getAllocatableBytes` and `allocateBytes` which will consider clearable cached data",
+          "severity": "Error"
+        },
+        {
+          "issueID": "UsableSpace",
+          "line": 107,
+          "message": "Consider also using `StorageManager#getAllocatableBytes` and `allocateBytes` which will consider clearable cached data",
+          "severity": "Error"
+        }
+      ]
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchRetentionStoreR30.java",
+      "insideB01": false,
+      "blob222": "0d532569fb1c968f07466f22e888785e3015a3c7",
+      "blob223": "0d532569fb1c968f07466f22e888785e3015a3c7",
+      "findings": [
+        {
+          "issueID": "SuspiciousIndentation",
+          "line": 154,
+          "message": "Suspicious indentation: This is indented but is not nested under the previous expression (`if(!db.inTransaction`...)",
+          "severity": "Error"
+        }
+      ]
+    }
+  ],
+  "candidate224": {
+    "xmlSha256": "7d810a91238e7c500b8b2f205f919d476811d6e874b83701ad8b23b972db9d8e",
+    "errors": 41,
+    "ids": {
+      "InlinedApi": 4,
+      "NewApi": 33,
+      "SuspiciousIndentation": 1,
+      "UsableSpace": 3
+    },
+    "files": [
+      "AtomNetR27.java",
+      "CheckpointAuditContinuationR343.java",
+      "QualityExperimentR341.java",
+      "ResearchRetentionR30.java",
+      "ResearchRetentionStoreR30.java",
+      "SchemaDomainCoordinatorR926.java",
+      "StorageBudgetR31.java",
+      "StorageMaintenanceFileR82.java"
+    ],
+    "originalSignerGateUntouched": true
+  }
+}

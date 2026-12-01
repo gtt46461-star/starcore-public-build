@@ -1,0 +1,31 @@
+{
+  "reason": "B01-CTRL-02: 41 remaining errors in eight files outside the parent policy. Adopt reviewed REV4-B01-LINT-1 and rerun Android/report tests.",
+  "evidence": [
+    {
+      "path": "B01/host/lint-results-release.xml",
+      "sha256": "4a09e3617226e5428308786fd3d9fb0624fbb332eb1b04bc8c2fb8615261002c"
+    },
+    {
+      "path": "B01/host/lint-release-224.xml",
+      "sha256": "7d810a91238e7c500b8b2f205f919d476811d6e874b83701ad8b23b972db9d8e"
+    },
+    {
+      "path": "B01/host/lint-comparison.json",
+      "sha256": "60f32c421ef3df5fea02635c34c306cc8d25723ee3e2e81fa465ace68fd7c4df"
+    },
+    {
+      "path": "B01/host/lint-injection-readback.json",
+      "sha256": "7284898893556746c2a3324cc9b6d5ee1a6d6f47f949ed6459771e11ae146d87"
+    },
+    {
+      "path": "B01/runs/46675533236/download-readback.json",
+      "sha256": "c2c64daf6d01ca936960c476e211c7a05894f0c4e80b42d3dcf9320b71c2705a"
+    }
+  ],
+  "nextCommand": [
+    "python3",
+    "-B",
+    "tools/apply_b01_policy_amendment.py",
+    "--help"
+  ]
+}
