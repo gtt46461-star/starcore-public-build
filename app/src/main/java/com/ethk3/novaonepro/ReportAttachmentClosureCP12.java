@@ -230,12 +230,12 @@ public final class ReportAttachmentClosureCP12 {
             // Training input and bound protocol artifacts are external CAS. Metadata comes only from this immutable SQLite snapshot.
             if (!compact) {
                 File inventory = new File(job,"training-requests-r344.jsonl");
-                try (FileOutputStream fd=new FileOutputStream(inventory);
-                     Writer inventoryOut=new BufferedWriter(new OutputStreamWriter(ReportIoR31.protect(inventory,fd,control),StandardCharsets.UTF_8))) {
+                try (FileOutputStream inventoryFd=new FileOutputStream(inventory);
+                     Writer inventoryOut=new BufferedWriter(new OutputStreamWriter(ReportIoR31.protect(inventory,inventoryFd,control),StandardCharsets.UTF_8))) {
                     trainingFiles(app,copy,out,inventoryOut,control,"research_training_input_v2","input_hash",".scdev","training-input-");
                     trainingFiles(app,copy,out,inventoryOut,control,"research_training_attachment_cp12","attachment_hash",".scbind","training-bound-");
                     inventoryOut.flush();
-                    fd.getFD().sync();
+                    inventoryFd.getFD().sync();
                 }
                 descriptor(out,inventory.getName(),ReportArchiveCP4.hash(inventory,control),inventory.length(),"FILE",
                         inventory.getCanonicalPath(),new File(app.getFilesDir(),"r344-training-inventory.lock").getCanonicalPath());

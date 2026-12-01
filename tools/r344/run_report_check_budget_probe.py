@@ -158,10 +158,22 @@ def budget_pause(ui, previous):
     folder, state, progress = observe(active_check, 'R344_REPORT_NEVER_ENTERED_A_REAL_CHECK', 300)
     pid = ui.adb('shell', 'pidof', PACKAGE + ':diagnostics').strip()
     require(re.fullmatch(r'[1-9][0-9]*', pid), 'R344_DIAGNOSTICS_OWNER_IDENTITY')
-    ui.adb('shell', 'kill', '-STOP', pid)
+    # Watch inside the emulator so that ADB polling cannot skip the short section boundary.
+    # Stop this job's already identified diagnostics PID only after the first section is durable.
+    watch=(f"i=0; while [ ! -f '{folder}/audit-018-0.json' ]; do "
+           f"[ \"$(pidof {PACKAGE}:diagnostics)\" = '{pid}' ] || exit 1; "
+           "i=$((i+1)); [ $i -lt 15000 ] || exit 2; sleep 0.01; done; "
+           f"kill -STOP {pid}")
+    ui.adb('shell',watch,timeout=220)
     try:
         current = document(ui, folder + '/job.json')
-        require(current['revision'] == state['revision'] and current['stage'] == 'INDEXING'
+        state=current
+        progress=document(ui,folder+'/stage-progress.json')
+        part=document(ui,folder+'/audit-018-0.json')
+        require(progress['activeCheck']=='RSEC-018' and isinstance(part,dict)
+                and hashlib.sha256((part['key']+'|'+part['body']).encode()).hexdigest()==part['sha256'],
+                'R344_AUDIT_SECTION_PAUSE_MISSED')
+        require(current['stage'] == 'INDEXING'
                 and document(ui, folder + '/delivery/index.json') is None,
                 'R344_CHECK_WORK_ALREADY_LEFT_INDEXING')
         time.sleep(BUDGET_SECONDS + 1)
@@ -170,7 +182,7 @@ def budget_pause(ui, previous):
 
     def persisted_prefix():
         head = document(ui, folder + '/check-slice.json')
-        if not head or not 0 < head['completed'] < 96:
+        if not head or head.get('retryId')!='RSEC-018' or not 0 < head['completed'] < 96:
             return None
         generation = head['generation']
         require(re.fullmatch(r'[a-f0-9-]{36}', generation), 'R344_CHECK_SPOOL_IDENTITY')
@@ -181,7 +193,14 @@ def budget_pause(ui, previous):
 
     prefix = observe(persisted_prefix, 'R344_REPORT_BUDGET_PREFIX_NOT_SEALED', 45)
     require(document(ui, folder + '/delivery/index.json') is None, 'R344_REPORT_PARTIAL_INDEX_PUBLISHED')
-    return {'jobId':state['jobId'], 'requestId':state['requestId'], 'beforeAttempt':state['attempt'],
+    rows_path=f"{folder}/check-slice-{prefix['generation']}.rows"
+    rows=[json.loads(line) for line in ui.adb('shell','cat',rows_path).splitlines()]
+    stable={r['id']:r for r in rows if r.get('kind')=='check_result'}
+    require(stable['RSEC-017']['execution_state']=='EXECUTED' and 'RSEC-018' not in stable and
+            len(stable)==prefix['completed'],'R344_UNFINISHED_CHECK_IN_PREFIX')
+    ui.adb('shell','am','force-stop',PACKAGE)
+    require(not ui.adb('shell','pidof',PACKAGE+':diagnostics',check=False).strip(),'R344_DIAGNOSTICS_STILL_RUNNING')
+    return {'prefix017':stable['RSEC-017'],'auditSection0Sha256':part['sha256'],'stoppedPid':pid,'jobId':state['jobId'], 'requestId':state['requestId'], 'beforeAttempt':state['attempt'],
             'beforeRevision':state['revision'], 'snapshotSha256':state['snapshotSha'],
             'snapshotBytes':state['snapshotBytes'], 'activeCheckAtStop':progress['activeCheck'],
             'budgetSeconds':BUDGET_SECONDS, 'durableCheckPrefix':prefix}
@@ -208,6 +227,7 @@ def run(args):
     write_json(args.output/'budget-before.json',interrupted)
     # The Activity still polls this request. The diagnostics owner schedules its
     # own resume after sealing the check prefix, so no second request is issued.
+    ui.report_entry('取回上次报告或继续生成')
     ready = ui.wait_for_report('r344-budget-resumed')
     saved = ui.save_report(ready,'r344-budget-resumed')
     folder = REPORT_ROOT+'/jobs/'+interrupted['jobId']
@@ -223,6 +243,33 @@ def run(args):
         require(zipped.testzip() is None, 'R344_BUDGET_ZIP_CRC')
         require(json.loads(zipped.read('source-manifest.json'))['apkSha256'] == build['apkSha256'],
                 'R344_BUDGET_ZIP_APK_BINDING')
+        from b01_report_cases import unique_object, verify_check_rows
+        parsed=json.loads(zipped.read('R31_SEMANTIC_RECEIPT.json'),object_pairs_hook=unique_object)
+        verify_check_rows(parsed['checks'],parsed['checkAssessmentR342'])
+        catalog={}
+        for name in sorted(zipped.namelist()):
+            if not re.fullmatch(r'catalog-[0-9]{4,}\.jsonl',name):
+                continue
+            for raw in zipped.open(name):
+                row=json.loads(raw,object_pairs_hook=unique_object)
+                if row.get('kind')=='check_result':
+                    require(row['id'] not in catalog,'R344_RESUMED_DUPLICATE_CHECK')
+                    catalog[row['id']]=(row,hashlib.sha256(raw).hexdigest())
+        require(set(catalog)==set(parsed['checks']) and catalog['RSEC-017'][0]==interrupted['prefix017']
+                and list(catalog).index('RSEC-019')==list(catalog).index('RSEC-018')+1
+                and catalog['RSEC-018'][0]['execution_state']=='EXECUTED','R344_AUDIT_RESUME_CATALOG')
+        transitions=[
+            {'event':'PREFIX','check':'RSEC-017','rowSha256':catalog['RSEC-017'][1]},
+            {'event':'PAUSE','check':'RSEC-018','section0Sha256':interrupted['auditSection0Sha256'],
+             'rowsSha256':interrupted['durableCheckPrefix']['rowsSha256']},
+            {'event':'PROCESS_RESTART','stoppedPid':interrupted['stoppedPid'],
+             'attemptBefore':interrupted['beforeAttempt'],'attemptAfter':final['attempt']},
+            {'event':'RESUMED','check':'RSEC-018','rowSha256':catalog['RSEC-018'][1]},
+            {'event':'CONTINUED','check':'RSEC-019','rowSha256':catalog['RSEC-019'][1]}]
+        with (args.output/'check-resume-transitions.jsonl').open('x') as out:
+            for row in transitions:
+                out.write(json.dumps(dict(row,jobId=final['jobId'],snapshot=final['snapshotSha'],
+                        apkSha256=build['apkSha256'],sourceCommit=build['sourceCommit'],run=build['ciRun']))+'\n')
     saved.update(provider_readback(ui, saved))
     index = document(ui, folder+'/delivery/index.json')
     require(index['jobId'] == saved['jobId'] and index['manifestSha256'] == hashlib.sha256(original).hexdigest()

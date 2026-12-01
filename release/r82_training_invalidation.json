@@ -1185,7 +1185,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a2d4aa94c43721eec0440b787b7c23a593ca4aeafde3039912d4e8da3ba9cd81",
+      "after_sha256": "4f498cb732396349a4ff388093efe6c52e2118b7e348894110a3f38da3a0eda6",
       "before_role": "NUMERIC",
       "before_sha256": "1eae3bc0597be6dfd60274b8b8f30b20ab85c412ba0d6f32ef138c8476d07a8c",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java",
@@ -10376,7 +10376,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "54e1ec71d9154e19211e5526de61387a39962a9f31555fd9f2c6f868796f7326",
+  "reviewed_input_provenance_sha256": "c75e6e3cffc56d22cf27620af0437298a3825ea4c2360d36fefb34f89a40d44f",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

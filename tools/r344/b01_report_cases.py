@@ -15,6 +15,7 @@ from verify_plan_binding import require, sha, write_json
 ROOT = Path(__file__).resolve().parents[2]
 NATIVE = {
     'typed-dependency': 'ReportCheckSliceR344Test#sealedPrefixKeepsErrorsAndTextAfterClosingReader',
+    'cursor-rejections':'ReportCheckSliceR344Test#damagedForeignAndExhaustedCursorsCannotComplete',
     'memo-budget': 'ReportCheckSliceR344Test#localBudgetRetriesStableSqlErrorIsSharedAndGlobalCancelStops',
     'scope-history': 'ReportCheckSliceR344Test#businessScopeRoundTripsEscapesAndRejectsDamagedHistory',
     'scope': 'ReportCheckSliceR344Test#businessScopeKeepsTheCompleteIdentityEnvelope',
@@ -24,7 +25,7 @@ NATIVE = {
 REFS = {
     'R344-003': ('acceptance-window.json', 'field211-b01-coverage.json', 'signed-report-readbacks.json'),
     'R344-004': ('check-memo-retry.jsonl','check-memo-retry-rejections.json','field211-b01-memo-budget.log','field211-b01-typed-dependency.log', 'field211-b01-native.json', 'signed-report-readbacks.json'),
-    'R344-005': ('field211-b01-group-cancel.log', 'field211-b01-native.json', 'field211-cancel.json',
+    'R344-005': ('check-resume-transitions.jsonl','check-resume-transitions-rejections.json','field211-b01-cursor-rejections.log','field211-b01-group-cancel.log', 'field211-b01-native.json', 'field211-cancel.json',
                  'field211-share.json', 'field211-b01-five-exports.json', 'field211-predecessor-upgrade.json', 'upgrade-fixture.log','upgrade-checksum-rejected.json',
                  'field211-b01-budget-before.json', 'field211-b01-budget-readback.json',
                  'field211-b01-low-space-before.json', 'field211-b01-low-space.json',
@@ -99,6 +100,16 @@ def verify_native_log(raw):
             'FIELD211_B01_INSTRUMENTATION_FAILED')
 
 
+def cursor_rejections(raw):
+    lines=re.findall(rb'^INSTRUMENTATION_STATUS: r344Cursor=(.+)$',raw,re.MULTILINE)
+    records=[json.loads(line) for line in lines]
+    expected={'changed-output':'REPORT_AUDIT_CURSOR_INVALID','changed-snapshot':'REPORT_AUDIT_CURSOR_INVALID',
+              'second-timeout':'RETRY_EXHAUSTED'}
+    require(len(records)==len(expected) and {r['input']:r['actual'] for r in records}==expected,'B01_CURSOR_REJECTIONS')
+    return [dict(row,expected=expected[row['input']],rowSha256=hashlib.sha256(line).hexdigest())
+            for row,line in zip(records,lines)]
+
+
 def memo_observations(log):
     rows=[json.loads(item) for item in re.findall(rb'^INSTRUMENTATION_STATUS: r344Memo=(.+)$',log,re.MULTILINE)]
     require([(r['check'],r['terminal'],r['factoryCalls']) for r in rows]==[
@@ -133,6 +144,8 @@ def run_native(serial, ui, build, originals, retained):
         require(result.returncode == 0, 'B01_NATIVE_COMMAND_FAILED:' + name)
         verify_native_log(path.read_bytes())
         cases[name] = {'argv': argv, 'exitCode': result.returncode, 'sha256': sha(path)}
+    cursor=(originals/'field211-b01-cursor-rejections.log').read_bytes()
+    write_json(originals/'check-resume-transitions-rejections.json',cursor_rejections(cursor))
     lines,rejected=memo_observations((originals/'field211-b01-memo-budget.log').read_bytes())
     (originals/'check-memo-retry.jsonl').write_bytes(lines)
     write_json(originals/'check-memo-retry-rejections.json',rejected)
@@ -265,6 +278,13 @@ def verify(current, get_bytes, apk_sha, run, records):
         require(case['exitCode'] == 0 and 'com.ethk3.novaonepro.' + method in case['argv']
                 and hashlib.sha256(raw).hexdigest() == case['sha256'], 'B01_NATIVE_CASE_IDENTITY:' + name)
         verify_native_log(raw)
+    require(json.loads(get_bytes('check-resume-transitions-rejections.json'))==
+            cursor_rejections(get_bytes('field211-b01-cursor-rejections.log')),'B01_CURSOR_REJECTIONS_READBACK')
+    traces=[json.loads(line) for line in get_bytes('check-resume-transitions.jsonl').splitlines()]
+    require([r['event'] for r in traces]==['PREFIX','PAUSE','PROCESS_RESTART','RESUMED','CONTINUED'] and
+            all(r['sourceCommit']==source and r['apkSha256']==apk_sha and str(r['run'])==str(run)
+                and r['jobId']==traces[0]['jobId'] and r['snapshot']==traces[0]['snapshot'] for r in traces)
+            and traces[2]['attemptAfter']>traces[2]['attemptBefore'],'B01_CURSOR_TRANSITIONS')
     lines,rejected=memo_observations(get_bytes('field211-b01-memo-budget.log'))
     require(get_bytes('check-memo-retry.jsonl')==lines and
             json.loads(get_bytes('check-memo-retry-rejections.json'))==rejected,'B01_MEMO_READBACK')

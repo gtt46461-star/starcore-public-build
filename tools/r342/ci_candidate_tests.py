@@ -232,7 +232,7 @@ def run_b01_export_cases(campaign, apk, build, originals):
                     '--apk', str(apk), '--build-receipt', str(Path(os.environ['RUNNER_TEMP']) / 'build/CI_BUILD_RECEIPT.json'),
                     '--output', str(budget)], cwd=ROOT, check=True)
     for item in budget.iterdir():
-        item.rename(originals / ('field211-b01-' + item.name))
+        item.rename(originals / (item.name if item.name=='check-resume-transitions.jsonl' else 'field211-b01-' + item.name))
     adb(driver.DEVICE, 'shell', 'am', 'force-stop', PACKAGE)
     subprocess.run([sys.executable, '-B', str(ROOT / 'tools/r343/run_report_resume_probe.py'),
                     '--build-receipt', str(Path(os.environ['RUNNER_TEMP']) / 'build/CI_BUILD_RECEIPT.json'),

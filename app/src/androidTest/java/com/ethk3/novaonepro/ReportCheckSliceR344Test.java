@@ -118,6 +118,56 @@ public final class ReportCheckSliceR344Test {
         }
     }
 
+    private void emitCursor(String input,String actual) throws Exception {
+        android.os.Bundle obs=new android.os.Bundle();
+        obs.putString("r344Cursor",new JSONObject().put("input",input).put("actual",actual).toString());
+        InstrumentationRegistry.getInstrumentation().sendStatus(2,obs);
+    }
+
+    @Test public void damagedForeignAndExhaustedCursorsCannotComplete() throws Exception {
+        File dir=new File(InstrumentationRegistry.getInstrumentation().getTargetContext().getCacheDir(),"audit-"+UUID.randomUUID());
+        assertTrue(dir.mkdir());
+        File file=new File(dir,"snapshot.db");
+        try (SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)) {
+            db.execSQL("CREATE TABLE fixture(n INTEGER)");
+            db.execSQL("INSERT INTO fixture VALUES(37)");
+        }
+        String hash=ReportArchiveCP4.hash(file);
+        try (SQLiteDatabase db=SQLiteDatabase.openDatabase(file.toString(),null,SQLiteDatabase.OPEN_READONLY)) {
+            try (ReportReadContextCP4 ctx=open(db,"job",hash,new CancellationSignal());
+                 ReportCheckSliceR344 slice=new ReportCheckSliceR344(ctx)) {
+                assertNull(slice.next("RSEC-018"));
+                assertEquals("37",ReportCheckSliceR344.auditSection(ctx,0,()->""+ctx.scalarLong("SELECT n FROM fixture",null)));
+                try { slice.retryAfterTimeout("RSEC-018"); fail("must yield"); }
+                catch (IOException expected) {assertEquals(ReportCheckSliceR344.YIELD,expected.getMessage());}
+            }
+            File cursor=new File(dir,"audit-018-0.json");
+            String saved=ReportJobJournalCP12.readAtomic(cursor,8192);
+            JSONObject corrupt=new JSONObject(saved).put("body","{}");
+            ReportJobJournalCP12.writeAtomic(cursor,corrupt.toString());
+            try (ReportReadContextCP4 ctx=open(db,"job",hash,new CancellationSignal())) {
+                try {ReportCheckSliceR344.auditSection(ctx,0,()->"unexpected");fail("damaged cursor");}
+                catch (ReportReadContextCP4.ReportReadFailureCP4 error) {
+                    assertEquals("REPORT_AUDIT_CURSOR_INVALID",error.code);emitCursor("changed-output",error.code);
+                }
+            }
+            ReportJobJournalCP12.writeAtomic(cursor,saved);
+            try (ReportReadContextCP4 ctx=open(db,"job","a".repeat(64),new CancellationSignal())) {
+                try {ReportCheckSliceR344.auditSection(ctx,0,()->"unexpected");fail("foreign cursor");}
+                catch (ReportReadContextCP4.ReportReadFailureCP4 error) {
+                    assertEquals("REPORT_AUDIT_CURSOR_INVALID",error.code);emitCursor("changed-snapshot",error.code);
+                }
+            }
+            try (ReportReadContextCP4 ctx=open(db,"job",hash,new CancellationSignal());
+                 ReportCheckSliceR344 slice=new ReportCheckSliceR344(ctx)) {
+                assertNull(slice.next("RSEC-018"));
+                assertEquals("37",ReportCheckSliceR344.auditSection(ctx,0,()->{throw new AssertionError("recomputed");}));
+                slice.retryAfterTimeout("RSEC-018");
+                emitCursor("second-timeout","RETRY_EXHAUSTED");
+            }
+        }
+    }
+
     @Test public void deliveryShowsExecutedCountAndOriginalScopeIndependently() throws Exception {
         JSONObject index=new JSONObject().put("evidenceComplete",true).put("allChecksPassed",false)
                 .put("performedChecksR344",new JSONObject().put("executed",56).put("registered",96))
