@@ -191,7 +191,7 @@ def verify(current,get_bytes,apk,run,verify_native_log):
     o=facts["overflow"]
     f=facts["full-raw-replacement"]
     if (d["actions"]!=1200 or d["numbers"]!=100 or d["slices"]<2 or not re.fullmatch("[a-f0-9]{64}",d["actionSpaceSha256"])
-            or d["readableCombinations"]!=1200 or d["retiredActionRows"]<1 or d["afterPruneActionRows"]+d["retiredActionRows"]!=1200
+            or d["verifiedConsumerCursor"]!=d["issue"] or d["readableCombinations"]!=1200 or d["retiredActionRows"]<1 or d["afterPruneActionRows"]+d["retiredActionRows"]!=1200
             or not d["corruptColdRejected"] or d["actionArchiveBytes"]<=0 or d["deferredArchiveBytes"]<=0
             or set(d["rejections"])!={"changed-score","partial-cursor","missing-ack","changed-blob"}
             or g["insertEvents"]!=5016 or g["deleteEvents"]!=16 or g["pinnedCopies"]!=1 or g["retained"]!=5000

@@ -187,9 +187,37 @@ public final class R344B02StorageNativeTest {
         }
     }
 
+    /** Drive the existing D2 owner in the disposable DB without registering a model or training request. */
+    private static String advanceEngineeringConsumer(DbStore store,DeferredEvidenceSnapshotR36.Snapshot snapshot) {
+        String model=V51ChecksumEngine.sha256("B02_ENGINEERING_D2_CURSOR|"+snapshot.targetIssue);
+        double[] input=UpstreamModelMathR932.features(new double[10][4],new double[9][10][10]);
+        double[] initial=new double[UpstreamModelMathR932.NUMBER_INPUT];
+        SlowStateR932.capture(store,model,snapshot.baseIssue,input,initial,TargetIssueResolver.previous(snapshot.baseIssue));
+        assertArrayEquals(initial,SlowStateR932.frozenPast(store,model,snapshot.baseIssue,input),0.0);
+        assertNull("Lagging consumer must retain its immutable job",DataRetentionGovernorR900.prepareArchivePageCP12(
+                store.readable(),DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB));
+        double[] consumed=SlowStateR932.capture(store,model,snapshot.targetIssue,input,initial,snapshot.baseIssue);
+        assertArrayEquals(consumed,SlowStateR932.frozenPast(store,model,snapshot.targetIssue,input),0.0);
+        try(Cursor cursor=store.readable().rawQuery("SELECT last_issue FROM research_slow_state_r932 WHERE model_hash=?",new String[]{model})){
+            assertTrue(cursor.moveToFirst());
+            assertEquals(snapshot.targetIssue,cursor.getString(0));
+            return cursor.getString(0);
+        }
+    }
+
     private static RetentionArchiveProtocolCP12.Receipt publishTestPage(Context app,DbStore store,String table) throws Exception {
         RetentionArchiveProtocolCP12.Page page=DataRetentionGovernorR900.prepareArchivePageCP12(store.readable(),table,app.getFilesDir());
-        assertNotNull("No eligible "+table+" page",page);
+        if(page==null){
+            RetentionTableRegistryCP12.Rule rule=RetentionTableRegistryCP12.require(table);
+            String cutoff="";long openTime=0;
+            try(Cursor rows=store.readable().rawQuery("SELECT issue,open_time FROM draws WHERE dirty=0 ORDER BY issue DESC LIMIT 1 OFFSET 4999",null)){
+                if(rows.moveToFirst()){cutoff=rows.getString(0);openTime=rows.getLong(1);}
+            }
+            long eligible=integer(store.readable(),"SELECT count(*) FROM "+table+" WHERE "+rule.eligibleSql,rule.args(cutoff,openTime));
+            fail("No eligible "+table+" page: cutoff="+cutoff+", eligibleRows="+eligible
+                    +", activeCritical="+RealtimePressureGateR811.hasActiveCriticalWork()
+                    +", ownerCooling="+DataRetentionGovernorR900.StalePageR31.waitingForStableRows(table));
+        }
         assertTrue(store.getState("retention_cp12_inflight_request","").isEmpty());
         java.lang.reflect.Method persist=DataRetentionGovernorR900.class.getDeclaredMethod("persistRequestCP12",
                 File.class,RetentionArchiveProtocolCP12.Page.class);
@@ -311,6 +339,7 @@ public final class R344B02StorageNativeTest {
             assertEquals(snapshot.actionSpaceHash,reopened);
             long actionCount=integer(store.readable(),"SELECT count(*) FROM "+table+" WHERE target_issue=?",issue);
             fillLaterDrawTail(store,work);
+            String advancedIssue=advanceEngineeringConsumer(store,snapshot);
             assertNull(DataRetentionGovernorR900.prepareArchivePageCP12(store.readable(),table,app.getFilesDir()));
             RetentionArchiveProtocolCP12.Receipt jobReceipt=publishTestPage(app,store,jobs);
             assertEquals(0,integer(store.readable(),"SELECT count(*) FROM "+jobs+" WHERE rowid=?",Long.toString(row)));
@@ -336,7 +365,7 @@ public final class R344B02StorageNativeTest {
             assertTrue(retired>0);
             assertEquals(actionReceipt.members.size(),retired);
             assertNotNull(DeferredEvidenceWriterR36.reopenColdActionsR344(store.readable(),app.getFilesDir(),issue));
-            emit("DEFERRED_REPLAY",new JSONObject().put("readableCombinations",covered).put("retiredActionRows",retired)
+            emit("DEFERRED_REPLAY",new JSONObject().put("verifiedConsumerCursor",advancedIssue).put("readableCombinations",covered).put("retiredActionRows",retired)
                     .put("afterPruneActionRows",rowsLeft).put("deferredArchiveSha256",jobReceipt.archiveHash)
                     .put("actionArchiveSha256",actionReceipt.archiveHash).put("deferredArchiveBytes",jobReceipt.byteCount)
                     .put("actionArchiveBytes",actionReceipt.byteCount).put("corruptColdRejected",true).put("issue",issue).put("snapshotSha256",hash).put("actionSpaceSha256",reopened)
