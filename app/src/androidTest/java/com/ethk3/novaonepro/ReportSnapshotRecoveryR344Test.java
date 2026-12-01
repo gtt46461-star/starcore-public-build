@@ -43,6 +43,7 @@ public final class ReportSnapshotRecoveryR344Test {
         try (ReportPublicationCP12.Lease lease = ReportPublicationCP12.shared(new File(jobs,"1".repeat(64)))) {
             JSONObject inventory = ReportPublicationCP12.snapshotCustodyR344(root,()->true);
             assertTrue(inventory.getBoolean("enumerationComplete"));
+            R344B02StorageNativeTest.emit("CUSTODY",inventory);
             JSONArray rows=inventory.getJSONArray("jobs");
             assertEquals(snapshots.length,rows.length());
             for (int i=0;i<rows.length();i++) {
@@ -124,6 +125,8 @@ public final class ReportSnapshotRecoveryR344Test {
         } catch (IOException changed) {
             assertEquals("REPORT_DURABLE_SNAPSHOT_BYTES_CHANGED",changed.getMessage());
         }
+        R344B02StorageNativeTest.emit("SNAPSHOT",new JSONObject().put("original",job.snapshotSha)
+                .put("altered",altered).put("bytes",image.length()).put("reopenedQuickCheck",reopenedJob.snapshotQuickCheckSha));
         assertEquals(altered, ReportArchiveCP4.hash(image));
         assertEquals(job.snapshotBytes, image.length());
     }

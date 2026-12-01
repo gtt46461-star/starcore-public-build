@@ -28,6 +28,8 @@ def case_originals(batch):
                 "R344-002": ("field211-original-installation.json", "baseline-check.json")}
     if batch == "B01":
         return case_owner("b01_report_cases").REFS
+    if batch == "B02":
+        return case_owner("b02_storage_cases").REFS
     raise ValueError("FIELD211_CURRENT_BATCH_CASE_RUNNER_REQUIRED")
 
 PLAN = "c7fd5e8d08e3d8cc361a6b4d6c8fd978fb8fe93f"
@@ -241,7 +243,9 @@ def signed_originals(current, batch, get_bytes, apk_sha, run):
                                               for name,value in originals.items()), "FIELD211_CASE_ORIGINAL_CHANGED")
     require(json.loads(get_bytes("baseline-check.json"))["source_verification"] == "PASS",
             "FIELD211_BASELINE_CHECK_REQUIRED")
-    if current["repairBatch"] == "B01":
+    if current["repairBatch"] == "B02":
+        case_owner("b02_storage_cases").verify(current,get_bytes,apk_sha,run)
+    if current["repairBatch"] in ("B01","B02"):
         case_owner("b01_report_cases").verify(current, get_bytes, apk_sha, run, records)
     return {"repairBatch":current["repairBatch"], "receiptSha256":hashlib.sha256(get_bytes("field211-cases.json")).hexdigest(),
             "scope":"SIGNED_ENGINEERING_ORIGINALS_ONLY", "reportJobs":[r["jobId"] for r in records]}

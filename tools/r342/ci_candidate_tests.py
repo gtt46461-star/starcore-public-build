@@ -184,7 +184,7 @@ def signed_report_campaign(serial, originals, apk_sha, baseline_apk_sha=BASELINE
     records = []
     certificate = Path(__file__).with_name('report-originals-recipient.crt.txt')
     field_pin = ROOT/'release/field211_plan_binding.json'
-    b01 = field_pin.is_file() and read(field_pin)['repairBatch'] == 'B01'
+    b01 = field_pin.is_file() and read(field_pin)['repairBatch'] in ('B01','B02')
 
     def capture(name, profile, source, *, fresh_activity=True):
         active211 = (ROOT/'release/field211_plan_binding.json').is_file()
@@ -353,6 +353,9 @@ def observe_isolated_b01_cases(serial, apk, build, originals):
         require(identity['apkSha256'] == build['apkSha256'], 'B01_NATIVE_TARGET_CHANGED')
         tests, = (ROOT / 'app/build/outputs/apk/androidTest/debug').glob('*.apk')
         require('Success' in adb(serial, 'install', '-r', '-t', tests), 'B01_NATIVE_PREFLIGHT_TEST_INSTALL')
+        if build['fieldRepair211']['repairBatch'] == 'B02':
+            from b02_storage_cases import run_device
+            run_device(serial, build, originals)
         cases, failures = run_isolated_cases(serial, output)
         write_json(output / 'native-cases.json', dict(sourceCommit=build['sourceCommit'],
                    run=build['ciRun'], installed=identity, testApkSha256=sha(tests), cases=cases, failures=failures))
@@ -381,7 +384,7 @@ def predecessor_report(driver, serial, originals, tag):
         raise
 
 
-def verify_previous_field211_upgrade(serial, apk, release, build, originals):
+def verify_previous_field211_upgrade(serial, apk, release, build, originals, previous_acceptance=None):
     import tempfile
     import report_ui_driver as driver
     sys.path.insert(0, str(ROOT / 'tools/r344'))
@@ -391,16 +394,28 @@ def verify_previous_field211_upgrade(serial, apk, release, build, originals):
     old_sha = 'eae8de644abf813991ae46bd84a30ac963a98cdb8dc44207e344c295c7206fc9'
     previous_url = ('https://github.com/gtt46461-star/starcore-public-build/releases/download/'
                     'r34.2-B01-fca1560f9419/STARCORE-R342-577311220-fca1560f9419-release.apk')
+    old_code = 577311220
+    expected_size = 29940896
+    if previous_acceptance is not None:
+        old_source = previous_acceptance["sourceCommit"]
+        old_sha = previous_acceptance["apkSha256"]
+        old_code = previous_acceptance["versionCode"]
+        require(re.fullmatch(r"[a-f0-9]{40}",old_source) and re.fullmatch(r"[a-f0-9]{64}",old_sha)
+                and type(old_code) is int and old_code < release["versionCode"],"B02_ACCEPTED_PREDECESSOR")
+        prior_stage = f"B{int(previous_acceptance['batch'][1:])+1:02d}"
+        previous_url = ("https://github.com/gtt46461-star/starcore-public-build/releases/download/"
+                        f"r34.2-{prior_stage}-{old_source[:12]}/STARCORE-R342-{old_code}-{old_source[:12]}-release.apk")
+        expected_size = None
     with tempfile.TemporaryDirectory(prefix='field211-previous-', dir=os.environ['RUNNER_TEMP']) as temp:
         work = Path(temp)
         previous = work / 'previous.apk'
         subprocess.run(['curl', '--fail', '--location', '--silent', '--show-error', '--retry', '3',
                         '--output', str(previous), previous_url], check=True, timeout=150)
-        require(previous.stat().st_size == 29940896 and sha(previous) == old_sha,
+        require((expected_size is None or previous.stat().st_size == expected_size) and sha(previous) == old_sha,
                 'FIELD211_PREVIOUS_RELEASE_BYTES')
         require('Success' in adb(serial, 'install', previous), 'FIELD211_PREVIOUS_RELEASE_INSTALL')
         old = installed(serial, originals / 'field211-predecessor-installed.txt')
-        require(old['versionCode'] == 577311220 and old['apkSha256'] == old_sha,
+        require(old['versionCode'] == old_code and old['apkSha256'] == old_sha,
                 'FIELD211_PREVIOUS_RELEASE_INSTALLATION')
         driver.commit = old_source
         driver.out = {'reportReadbacks': [], 'activeProfile': 'COMPACT_DIAGNOSTIC'}
@@ -618,7 +633,7 @@ def main():
     campaign = signed_report_campaign(serial,originals,sha(apk),baseline_sha) if current211 or stage == 'B12' else None
     extra_report_cases = None
     predecessor_failure = None
-    if current211 and current211['repairBatch'] == 'B01':
+    if current211 and current211['repairBatch'] in ('B01','B02'):
         sys.path.insert(0,str(ROOT/'tools/r344'))
         import report_interactions
         import report_ui_driver as menu_driver
@@ -626,6 +641,18 @@ def main():
         observe_isolated_b01_cases(serial, apk, build, originals)
         try:
             verify_previous_field211_upgrade(serial, apk, release, build, originals)
+            if current211['repairBatch'] == 'B02':
+                ledger=read(Path(os.environ['R344_LEDGER']))
+                prior=ledger['batches']['B01']
+                require(prior['status']=='SIGNED_ENGINEERING_ACCEPTED' and
+                        prior['acceptanceSha256']==ledger['batches']['B02']['previousAcceptanceSha256'],
+                        'B02_PREDECESSOR_REQUIRED')
+                directory=originals/'b02-predecessor'
+                directory.mkdir()
+                verify_previous_field211_upgrade(serial, apk, release, build, directory,prior['acceptance'])
+                for original in directory.iterdir():
+                    if original.is_file():
+                        original.rename(originals/('b02-'+original.name))
         except Exception as error:
             # The legacy 211 campaign and the candidate recovery scenarios have
             # independent installations. Preserve the failed 220 observation.

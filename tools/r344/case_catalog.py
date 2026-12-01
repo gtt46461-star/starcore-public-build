@@ -46,6 +46,15 @@ def catalog(plan, repo):
     b01 = pin["repairBatch"] != "B00"
     b01_runner = "tools/r344/b01_report_cases.py"
     b01_coverage = "tools/r344/test_coverage_query.py"
+    b02=pin["repairBatch"]=="B02"
+    storage_runner="tools/r344/b02_storage_cases.py"
+    if b02:
+        runner_files += [storage_runner,
+                         "app/src/androidTest/java/com/ethk3/novaonepro/R344B02StorageNativeTest.java",
+                         "app/src/androidTest/java/com/ethk3/novaonepro/ReportSnapshotRecoveryR344Test.java",
+                         "app/src/androidTest/java/com/ethk3/novaonepro/R343RuntimeRepairInstrumentedTest.java",
+                         "app/src/androidTest/java/com/ethk3/novaonepro/R343WriterRuntimeInstrumentedTest.java",
+                         "app/src/test/java/com/ethk3/novaonepro/R344B02StorageContractTest.java"]
     if b01:
         runner_files += [b01_runner, b01_coverage, "tools/r344/test_acceptance_window_query.py",
                          "app/src/androidTest/java/com/ethk3/novaonepro/ReportCheckSliceR344Test.java",
@@ -62,8 +71,8 @@ def catalog(plan, repo):
         b01_case = b01 and batch=="B01"
         checks.append({"caseId":card,"issueId":card,"batch":batch,"requirements":row["acceptance"],
                        "sourceFiles":issue["source_files"],"host":host if batch=="B00" else b01_coverage if b01_case and card=="R344-003" else None,
-                       "signedAndroid":android if card=="R344-001" or b01_case else None,
-                       "runnerStatus":"REGISTERED" if batch=="B00" or b01_case else "PENDING_IMPLEMENTATION",
+                       "signedAndroid":android if card=="R344-001" or b01_case else storage_runner if b02 and batch=="B02" else None,
+                       "runnerStatus":"REGISTERED" if batch=="B00" or b01_case or (b02 and batch=="B02") else "PENDING_IMPLEMENTATION",
                        "field":"SEPARATE_DEVICE_EVIDENCE","natural":"SEPARATE_NATURAL_EVIDENCE"})
     result = {"schema":"R344_CASE_CATALOG_1","cases":checks,
             "runners":{
@@ -87,6 +96,9 @@ def catalog(plan, repo):
                                         "signed-report-resume-raw.zip.cms"]}},
             "runnerSourceSha256":{p:digest((repo/p).read_bytes()) for p in runner_files},
             "originalInventories":contract_inventory(plan)}
+    if b02:
+        result["runners"][storage_runner]={"layer":"DISPOSABLE_API34_INSTALLED_SIGNED_APK","entry":android,
+            "outputs":["b02-storage-suite.json","b02-writer-restart.json","b02-field211-predecessor-upgrade.json"]}
     if b01:
         result["runners"][b01_coverage] = {
             "layer":"HOST_SOURCE_SQL_EQUIVALENCE", "argv":["python3","-B",b01_coverage],

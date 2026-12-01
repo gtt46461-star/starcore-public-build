@@ -133,6 +133,9 @@ public final class R343RuntimeRepairInstrumentedTest {
         assertEquals(881, sequences.size());
         assertTrue(reopened.end(open, StartupStageJournalR341.Outcome.VERIFIED, "resumed", 0).durable);
         assertTrue(((List<?>) reopened.snapshot().get("openTokens")).isEmpty());
+        org.json.JSONArray members=new org.json.JSONArray();
+        for(File archive:archives)members.put(new org.json.JSONObject().put("file",archive.getName())
+                .put("bytes",archive.length()).put("sha256",ReportArchiveCP4.hash(archive)));
         try (RandomAccessFile wrong = new RandomAccessFile(archives[0], "rw")) {
             int original = wrong.read();
             wrong.seek(0);
@@ -144,6 +147,9 @@ public final class R343RuntimeRepairInstrumentedTest {
         } catch (IOException expected) {
             assertEquals("R341_JOURNAL_ARCHIVE_IDENTITY", expected.getMessage());
         }
+        R344B02StorageNativeTest.emit("STARTUP",new org.json.JSONObject().put("sequences",sequences.size())
+                .put("openAtReopen",((List<?>)hot.get("openTokens")).size()).put("sealed",members)
+                .put("corruptSha256",ReportArchiveCP4.hash(archives[0])).put("corruptRejected","R341_JOURNAL_ARCHIVE_IDENTITY"));
         System.out.println("R344 startup archive 881 records retained across " + archives.length + " sealed segments and active journal");
     }
 }

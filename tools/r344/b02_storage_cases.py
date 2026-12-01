@@ -76,6 +76,76 @@ def writer_restart(serial, source, output):
     write(output/"b02-writer-restart.json", {"before":first,"stop":stop,"after":second})
 
 
+# The package opens these exact originals again before CHECK and after download.
+REFS={
+    "R344-009":("b02-storage-suite.json","b02-custody.log","b02-snapshot.log","b02-full-raw-replacement.json",
+                "signed-report-readbacks.json","field211-b01-five-exports.json","b02-field211-predecessor-upgrade.json"),
+    "R344-010":("b02-storage-suite.json","b02-retention.log","b02-table-growth.json","b02-deferred-replay.json"),
+    "R344-011":("b02-storage-suite.json","b02-overflow.log","b02-mutable-revision.json","b02-research-after-drain.json"),
+    "R344-012":("b02-storage-suite.json","persistBeforeProcessDeathAndRecordIndependentLoss.log",
+                "recoverAfterProcessDeathAndDrainOriginal.log","b02-writer-restart.json"),
+    "R344-013":("b02-storage-suite.json","b02-startup.log","b02-startup-upgrade.json"),
+}
+
+
+def verify(current,get_bytes,apk,run):
+    report=json.loads(get_bytes("b02-storage-suite.json"))
+    if (report["sourceCommit"]!=current["sourceCommit"] or report["sourceTree"]!=current["sourceTree"]
+            or report["run"]!=str(run) or report["apkSha256"]!=apk or report["failures"]
+            or set(report["cases"])!=set(DEVICE_METHODS)):
+        raise ValueError("B02_SIGNED_NATIVE_SUITE")
+    for case,entry in report["cases"].items():
+        raw=get_bytes("b02-"+case+".log")
+        if entry["exitCode"]!=0 or digest(raw)!=entry["sha256"] or DEVICE_METHODS[case] not in " ".join(entry["argv"]):
+            raise ValueError("B02_NATIVE_ORIGINAL:"+case)
+    before=json.loads(get_bytes("b02-writer-restart.json"))
+    if before["before"]["value"]["session"]==before["after"]["value"]["session"]:
+        raise ValueError("B02_PROCESS_RESTART_REQUIRED")
+    for name in ("b02-table-growth.json","b02-deferred-replay.json","b02-mutable-revision.json",
+                 "b02-research-after-drain.json","b02-full-raw-replacement.json","b02-startup-upgrade.json"):
+        original=json.loads(get_bytes(name))
+        if (original["sourceCommit"]!=current["sourceCommit"] or original["apkSha256"]!=apk
+                or str(original["run"])!=str(run)):
+            raise ValueError("B02_STORAGE_READBACK_IDENTITY:"+name)
+
+DEVICE_METHODS = {
+    "retention": "R344B02StorageNativeTest#preservesPinnedInputWhileAdvancingPastFiveThousand",
+    "custody": "ReportSnapshotRecoveryR344Test#listsDistinctFailedSnapshotsWithoutRetiringAnyOriginal",
+    "snapshot": "ReportSnapshotRecoveryR344Test#durableSnapshotStaysUsableBeforeAttachmentClosure",
+    "overflow": "R343WriterRuntimeInstrumentedTest#fullMutableFaultTableAllowsVerifiedWriterOverflow",
+    "startup": "R343RuntimeRepairInstrumentedTest#repeatedStagesInOneAttemptKeepClosedAndOpenOriginals",
+}
+
+
+def run_device(serial, build, output):
+    from b01_report_cases import instrument_command, verify_native_log
+    import base64
+    source=build["sourceCommit"]
+    context={"sourceCommit":source,"sourceTree":build["sourceTree"],"apkSha256":build["apkSha256"],
+             "run":str(build["ciRun"]),"batch":"B02"}
+    outcomes={}
+    failures={}
+    for case, method in DEVICE_METHODS.items():
+        scope="R344-b02-"+uuid.uuid4().hex
+        argv=instrument_command(serial,method,scope)
+        identity=base64.urlsafe_b64encode(json.dumps(dict(context,case=case)).encode()).decode()
+        argv[-1:-1]=["-e","field173Context",identity]
+        proc=subprocess.run(argv,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=480)
+        (output/("b02-"+case+".log")).write_bytes(proc.stdout)
+        try:
+            proc.check_returncode()
+            verify_native_log(proc.stdout)
+            outcomes[case]={"argv":argv,"exitCode":proc.returncode,"sha256":digest(proc.stdout)}
+        except (RuntimeError,ValueError,subprocess.CalledProcessError) as exc:
+            failures[case]=str(exc)
+    try:
+        writer_restart(serial,source,output)
+    except (RuntimeError,ValueError,subprocess.SubprocessError) as exc:
+        failures["writer-restart"]=str(exc)
+    write(output/"b02-storage-suite.json",dict(context,cases=outcomes,failures=failures))
+    return failures
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command",required=True)
