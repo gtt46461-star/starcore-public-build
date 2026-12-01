@@ -37,17 +37,32 @@ public final class RuntimeAttemptObservabilityR926 {
     }
 
     private static final String EVENTS = RuntimeEventLedgerR926.TABLE_EVENT;
-    // Select the release's requests from the game index before sorting by sequence.
-    // A reverse row-id scan reads unrelated games and their payload pages before the limit.
-    private static final String ACCEPTANCE_WINDOW = "SELECT r.attempt_id,t.sample_class,"
+    // Rank a bounded rowid tail first. Sparse games and old releases still search
+    // the complete indexed history when the tail has fewer than 120 distinct requests.
+    private static final String ACCEPTANCE_WINDOW =
+            "WITH boundary AS (SELECT max(seq)-4096 AS cutoff FROM " + EVENTS + "),"
+            + " tail AS (SELECT attempt_id,max(seq) last_seq FROM " + EVENTS + " NOT INDEXED"
+            + " WHERE seq>(SELECT cutoff FROM boundary) AND game_code=?1 AND created_at>=?2"
+            + " AND event_type='REQUESTED' AND attempt_id<>'' GROUP BY attempt_id"
+            + " ORDER BY last_seq DESC LIMIT 120),"
+            + " older AS (SELECT attempt_id,max(seq) last_seq FROM " + EVENTS
+            + " WHERE +seq<=(SELECT cutoff FROM boundary)"
+            + " AND game_code=?1 AND created_at>=?2 AND event_type='REQUESTED' AND attempt_id<>''"
+            + " GROUP BY attempt_id ORDER BY last_seq DESC"
+            + " LIMIT CASE WHEN (SELECT count(*) FROM tail)=120 THEN 0 ELSE 120 END),"
+            + " requests AS (SELECT attempt_id,max(last_seq) last_seq FROM"
+            + " (SELECT * FROM tail UNION ALL SELECT * FROM older) GROUP BY attempt_id"
+            + " ORDER BY last_seq DESC LIMIT 120),"
+            + " resources AS (SELECT q.attempt_id,max(q.status<>'CANONICAL_COMMITTED') noncanonical,"
+            + " max(q.status='CANONICAL_COMMITTED') canonical FROM v57_attempt_resource_r927 q"
+            + " WHERE q.attempt_id IN (SELECT attempt_id FROM requests) GROUP BY q.attempt_id)"
+            + " SELECT r.attempt_id,t.sample_class,"
             + "EXISTS(SELECT 1 FROM " + EVENTS + " x WHERE x.attempt_id=r.attempt_id AND x.event_type='REJECTED'),"
-            + "EXISTS(SELECT 1 FROM " + EVENTS + " x WHERE x.attempt_id=r.attempt_id AND x.event_type='CANONICAL')"
-            + ",COALESCE((SELECT max(q.status<>'CANONICAL_COMMITTED') FROM v57_attempt_resource_r927 q WHERE q.attempt_id=r.attempt_id),0)"
-            + ",COALESCE((SELECT max(q.status='CANONICAL_COMMITTED') FROM v57_attempt_resource_r927 q WHERE q.attempt_id=r.attempt_id),0)"
-            + " FROM (SELECT e.attempt_id,MAX(e.seq) AS last_seq FROM " + EVENTS + " e"
-            + " WHERE e.event_type='REQUESTED' AND e.game_code=? AND e.created_at>=? AND e.attempt_id<>''"
-            + " GROUP BY e.attempt_id ORDER BY last_seq DESC LIMIT 120) r"
-            + " LEFT JOIN v57_prediction_timing_r925 t ON t.attempt_id=r.attempt_id AND t.release_code=?";
+            + "EXISTS(SELECT 1 FROM " + EVENTS + " x WHERE x.attempt_id=r.attempt_id AND x.event_type='CANONICAL'),"
+            + "COALESCE(q.noncanonical,0),COALESCE(q.canonical,0) FROM requests r"
+            + " LEFT JOIN resources q ON q.attempt_id=r.attempt_id"
+            + " LEFT JOIN v57_prediction_timing_r925 t ON t.attempt_id=r.attempt_id AND t.release_code=?3"
+            + " ORDER BY r.last_seq DESC";
 
     /** Latest requested attempts are the denominator; failed/missing/rehydrated samples block PASS. */
     static String acceptanceWindow(DbStore store) {

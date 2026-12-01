@@ -24,6 +24,59 @@ final class ReportCheckSliceR344 implements Closeable {
     private long started;
     private boolean sealed;
     private String restoredGeneration;
+    private String retryId;
+    private int retries;
+    private int lastAuditSection = -1;
+
+    // Each sealed section belongs to this immutable job, release and query implementation.
+    // Retain the ordered contents (or the renderer's checked content-addressed reference).
+    static String auditSection(ReportReadContextCP4 ctx, int section, ReportReadContextCP4.Factory<String> read) {
+        ctx.checkpoint();
+        ctx.currentAuditSection = section;
+        String key = ctx.checkSliceIdentity()+"|RSEC-018|AUDIT_14_V1|"+section;
+        try {
+            File member = ReportArchiveVerifierCP12.inside(ctx.jobDirectory(), "audit-018-"+section+".json");
+            if (member.exists() || new File(member.getPath()+".bak").exists()) {
+                JSONObject saved = new JSONObject(ReportJobJournalCP12.readAtomic(member, 1024 * 1024));
+                if (!key.equals(saved.getString("key"))) throw new IOException("AUDIT_CURSOR_SCOPE");
+                String body = saved.getString("body");
+                if (!V51ChecksumEngine.sha256(key+"|"+body).equals(saved.getString("sha256")))
+                    throw new IOException("AUDIT_CURSOR_CHECKSUM");
+                JSONObject content = new JSONObject(body);
+                org.json.JSONArray failures = content.getJSONArray("sources");
+                for (int n=0; n<failures.length(); n++) {
+                    JSONObject failure = failures.getJSONObject(n);
+                    if ("TRUNCATED".equals(failure.optString("sourceQueryStatus"))) {
+                        ctx.restoreOmittedFailures(Integer.parseInt(failure.getString("reason")));
+                    } else ctx.recordSourceFailureR341(failure.getString("sourceId"),failure.getString("reason"));
+                }
+                return content.getString("text");
+            }
+            String text = read.create();
+            ctx.checkpoint();
+            String body = new JSONObject().put("text",text)
+                .put("sources",new org.json.JSONArray(ctx.sourceFailuresR341())).toString();
+            JSONObject saved = new JSONObject().put("key",key).put("body",body)
+                .put("sha256",V51ChecksumEngine.sha256(key+"|"+body));
+            ReportJobJournalCP12.writeAtomic(member,saved.toString());
+            return text;
+        } catch (IOException | JSONException problem) {
+            throw new ReportReadContextCP4.ReportReadFailureCP4("REPORT_AUDIT_CURSOR_INVALID",problem);
+        }
+    }
+
+    void retryAfterTimeout(String id) throws IOException {
+        if (!id.equals(retryId)) { retryId=id; retries=0; }
+        // Renew only when this attempt reached a later section on the same snapshot.
+        if ("RSEC-018".equals(id) && context.currentAuditSection > lastAuditSection) {
+            lastAuditSection=context.currentAuditSection;
+            retries=0;
+        }
+        if (retries >= 1) return;
+        retries++;
+        try { seal(false); } catch (JSONException problem) { throw new IOException("REPORT_SLICE_RETRY",problem); }
+        throw new IOException(YIELD);
+    }
 
     ReportCheckSliceR344(ReportReadContextCP4 context) throws IOException {
         this(context,SystemClock::elapsedRealtime);
@@ -64,7 +117,12 @@ final class ReportCheckSliceR344 implements Closeable {
         String gen = receipt.getString("generation");
         File rows = member(gen, ".rows");
         remaining = receipt.getInt("completed");
-        if (remaining < 1 || remaining > 96 || !hash(rows).equals(receipt.getString("rowsSha256")))
+        retryId = receipt.optString("retryId",null);
+        retries = receipt.optInt("retries",0);
+        lastAuditSection = receipt.optInt("auditSection",-1);
+        if (lastAuditSection < -1 || lastAuditSection >= 14 || retries < 0 || retries > 1 || (retries > 0 && (retryId == null || !retryId.matches("RSEC-[0-9]{3}"))))
+            throw new IOException("REPORT_SLICE_RETRY_IDENTITY");
+        if (remaining < (retries > 0 ? 0 : 1) || remaining > 96 || !hash(rows).equals(receipt.getString("rowsSha256")))
             throw new IOException("REPORT_SLICE_PREFIX_IDENTITY");
         if (receipt.has("renderSha256")) {
             File refs = member(gen, ".renders");
@@ -163,6 +221,7 @@ final class ReportCheckSliceR344 implements Closeable {
         fd.getFD().sync();
         JSONObject receipt=new JSONObject().put("identity",identity).put("generation",nonce)
             .put("completed",completed).put("rowsSha256",hash(spool));
+        if (retries > 0) receipt.put("retryId",retryId).put("retries",retries).put("auditSection",lastAuditSection);
         context.finishArtifacts();
         File refs=ReportArchiveVerifierCP12.inside(directory,"render-artifacts.jsonl");
         if (refs.isFile()) {

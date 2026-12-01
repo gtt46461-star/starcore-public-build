@@ -160,6 +160,7 @@ public final class ReportReadContextCP4 implements java.io.Closeable,ReportTextC
    }
   }
  }
+ int currentAuditSection = -1;
  private CancellationSignal querySignal() { return checkSignal == null ? cancellation : checkSignal; }
  public void checkpoint(){if(checkSignal!=null)checkSignal.throwIfCanceled();if(closed||cancellation.isCanceled()||Thread.currentThread().isInterrupted())throw new ReportReadFailureCP4("REPORT_CONTEXT_CANCELLED");}
  public SQLiteDatabase readable(){checkpoint();return snapshot;}public SQLiteDatabase snapshotReadOnly(){return readable();}
@@ -184,13 +185,17 @@ public final class ReportReadContextCP4 implements java.io.Closeable,ReportTextC
  public long scalarLong(String sql,String[] args){try(Cursor c=select(sql,args)){if(!c.moveToFirst()||c.getColumnCount()!=1||c.isNull(0)||c.getType(0)!=Cursor.FIELD_TYPE_INTEGER)throw new ReportReadFailureCP4("REPORT_SCALAR_UNKNOWN");long v=c.getLong(0);if(c.moveToNext())throw new ReportReadFailureCP4("REPORT_SCALAR_MULTIPLE_ROWS");return v;}catch(RuntimeException failure){if(!(failure instanceof android.os.OperationCanceledException))recordSourceFailureR341("SQL_INTEGER:"+V51ChecksumEngine.sha256(sql==null?"":sql),failure.getMessage());throw failure;}}
  public Double scalarDouble(String sql,String[] args){try(Cursor c=select(sql,args)){if(!c.moveToFirst())return null;if(c.getColumnCount()!=1)throw new ReportReadFailureCP4("REPORT_SCALAR_SHAPE");int type=c.getType(0);if(type!=Cursor.FIELD_TYPE_NULL&&type!=Cursor.FIELD_TYPE_FLOAT&&type!=Cursor.FIELD_TYPE_INTEGER)throw new ReportReadFailureCP4("REPORT_SCALAR_UNKNOWN");Double v=c.isNull(0)?null:c.getDouble(0);if(v!=null&&!Double.isFinite(v))throw new ReportReadFailureCP4("REPORT_NON_FINITE");if(c.moveToNext())throw new ReportReadFailureCP4("REPORT_SCALAR_MULTIPLE_ROWS");return v;}catch(RuntimeException failure){if(!(failure instanceof android.os.OperationCanceledException))recordSourceFailureR341("SQL_REAL:"+V51ChecksumEngine.sha256(sql==null?"":sql),failure.getMessage());throw failure;}}
  public interface Factory<T>{T create();}
- @SuppressWarnings("unchecked")
  public <T> T memo(String key, Factory<T> factory) {
+  return memo(key, null, factory);
+ }
+ @SuppressWarnings("unchecked")
+ public <T> T memo(String name, Class<T> type, Factory<T> factory) {
   checkpoint();
+  String key = type == null ? name : name + "|" + type.getName();
   DependencyResult prior = memo.get(key);
   if (prior != null) {
    if (prior.errorRef != null) throw new ReportReadFailureCP4(prior.errorRef);
-   return (T) prior.value;
+   return type == null ? (T) prior.value : type.cast(prior.value);
   }
   if (memo.size() >= 32) throw new ReportReadFailureCP4("REPORT_MEMO_LIMIT");
   long started = android.os.SystemClock.elapsedRealtime();
@@ -200,9 +205,14 @@ public final class ReportReadContextCP4 implements java.io.Closeable,ReportTextC
    memo.put(key, new DependencyResult(value, null));
    return value;
   } catch (RuntimeException failure) {
-   if (closed || cancellation.isCanceled() || Thread.currentThread().isInterrupted()) throw failure;
+   if (closed || querySignal().isCanceled() || cancellation.isCanceled()
+       || Thread.currentThread().isInterrupted()) throw failure;
    String errorId = "DEPENDENCY:"+key;
-   String cause = failure.getClass().getSimpleName()+"|"+String.valueOf(failure.getMessage());
+   Throwable root = failure;
+   for (int i=0; i<32 && root.getCause()!=null && root.getCause()!=root; i++) root=root.getCause();
+   if (root instanceof android.database.sqlite.SQLiteDatabaseLockedException
+       || root instanceof android.os.OperationCanceledException) throw failure;
+   String cause = root.getClass().getSimpleName()+"|"+String.valueOf(root.getMessage());
    String ref = "REPORT_DEPENDENCY_UNAVAILABLE|"+key+"|errorRef="
        +V51ChecksumEngine.sha256(snapshotSha+"|"+snapshotId+"|"+source.json+"|"+errorId+"|"+cause);
    memo.put(key, new DependencyResult(null, ref));

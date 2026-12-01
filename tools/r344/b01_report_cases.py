@@ -1,4 +1,5 @@
 """Run and verify B01 report cases for the installed original-signature candidate."""
+from collections import Counter
 import hashlib
 import json
 import os
@@ -34,12 +35,45 @@ REFS = {
 }
 
 
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        require(key not in result, 'B01_DUPLICATE_SEMANTIC_KEY:' + key)
+        result[key] = value
+    return result
+
+
+def verify_check_rows(checks, assessment):
+    # Frozen registry IDs are intentionally non-contiguous; never renumber the app.
+    plan_root = Path(os.environ['STARCORE_FIELD211_PLAN_ROOT']).resolve()
+    registry_raw = (plan_root / 'coverage/CHECK_RESPONSIBILITY.json').read_bytes()
+    require(hashlib.sha256(registry_raw).hexdigest() == 'e2e3cdafdf3adc9194f156912234628402f796c8c49bc52ced21c86682d4331e',
+            'B01_FROZEN_CHECK_REGISTRY_CHANGED')
+    registry = json.loads(registry_raw)
+    expected = [row['check_id'] for row in registry]
+    require(len(expected) == 96 and len(set(expected)) == 96,
+            'B01_FROZEN_CHECK_REGISTRY_INVALID')
+    require(set(checks) == set(expected), 'B01_REPORT_CHECK_IDENTITIES')
+    for row in checks.values():
+        require(row['execution_state'] in {'EXECUTED', 'READ_ERROR', 'CANCELLED'}
+                and isinstance(row['domain_outcome'], str) and bool(row['domain_outcome'])
+                and type(row['completes_contract']) is bool
+                and (row['execution_state'] == 'EXECUTED' or not row['completes_contract']),
+                'B01_INVALID_CHECK_ROW')
+    for field, summary in (('execution_state', 'execution'), ('domain_outcome', 'evidenceConclusion')):
+        counts = dict(Counter(row[field] for row in checks.values()))
+        actual = assessment[summary]
+        require(isinstance(actual, dict) and all(type(n) is int and n > 0 for n in actual.values())
+                and actual == counts, 'B01_REPORT_ROW_SUMMARY_MISMATCH:' + summary)
+
+
 def read_semantics(archive, manifest, index):
-    receipt = json.loads(archive.read('R31_SEMANTIC_RECEIPT.json'))
+    raw_receipt = archive.read('R31_SEMANTIC_RECEIPT.json')
+    receipt = json.loads(raw_receipt, object_pairs_hook=unique_object)
     checks = receipt['checks']
-    require(set(checks) == {f'RSEC-{i:03d}' for i in range(1, 97)}, 'B01_REPORT_CHECK_IDENTITIES')
+    verify_check_rows(checks, receipt['checkAssessmentR342'])
     payload = receipt['rawPayloadCoverageR341']
-    return {'receiptSha256': hashlib.sha256(archive.read('R31_SEMANTIC_RECEIPT.json')).hexdigest(),
+    return {'receiptSha256': hashlib.sha256(raw_receipt).hexdigest(), 'checkRows': checks,
             'assessment': receipt['checkAssessmentR342'],
             'observedChecks': {key: checks[key] for key in ('RSEC-009', 'RSEC-010', 'RSEC-018')},
             'payload': payload, 'sourceScope': manifest['r341SqlObservationScope'],
@@ -147,17 +181,23 @@ def run_native(serial, ui, build, originals, retained):
         'installed': after, 'testApkSha256': sha(tests), 'cases': cases})
 
 
-def verify_semantics(facts, source, snapshot, *, raw):
+def verify_semantics(facts, source, snapshot, *, raw, normal_export=False):
     assessment = facts['assessment']
+    checks = facts['checkRows']
+    verify_check_rows(checks, assessment)
     require(assessment['registeredCheckDenominator'] == 96
-            and sum(assessment['execution'].values()) == sum(assessment['evidenceConclusion'].values()) == 96
-            and set(assessment['execution']) <= {'EXECUTED', 'READ_ERROR', 'CANCELLED'}
             and assessment['businessAcceptance'] == 'INDEPENDENT_METRIC_AND_FIELD_RECEIPTS_REQUIRED'
             and facts['indexEvidenceComplete'] is True, 'B01_SEMANTIC_ASSESSMENT')
     require(re.fullmatch(r'[a-f0-9]{64}', facts['receiptSha256'])
-            and set(facts['observedChecks']) == {'RSEC-009', 'RSEC-010', 'RSEC-018'}
-            and all(check['execution_state'] in assessment['execution'] for check in facts['observedChecks'].values()),
+            and facts['observedChecks'] == {key: checks[key] for key in ('RSEC-009', 'RSEC-010', 'RSEC-018')},
             'B01_SEMANTIC_CHECK_REFERENCES')
+    if normal_export:
+        # Match ReportCheckRegistryCP12.sourceReadFailedR341 without turning business results into a PASS gate.
+        failed_sources = {'READ_ERROR', 'SOURCE_UNAVAILABLE', 'SCHEMA_PENDING'}
+        for key in ('RSEC-009', 'RSEC-010', 'RSEC-018'):
+            row = checks[key]
+            require(row['execution_state'] == 'EXECUTED' and row['completes_contract']
+                    and row['domain_outcome'] not in failed_sources, 'B01_NORMAL_EXPORT_CHECK_READ_FAILED:' + key)
     require(facts['payload']['mode'] == ('FULL_RAW' if raw else 'DIAGNOSTIC'), 'B01_PAYLOAD_CONCLUSION')
     scope = facts['sourceScope']
     require(scope['schema'] == 'R341_RUNTIME_SCOPE_1' and scope['scopeKind'] == 'SQL_SNAPSHOT'
@@ -206,9 +246,12 @@ def verify(current, get_bytes, apk_sha, run, records):
             and observed['matchingEmpty'] > 0 and observed['matchingNonempty'] > 0
             and any('r341_observation_release' in row for row in observed['actualCurrentPlan']),
             'B01_EXACT_211_COVERAGE_EQUIVALENCE')
-    for report in records[1:]:
+    # The outer signed_originals verifier binds the first candidate's profile, order and original filename.
+    require(records[1]['encryptedOriginal'] == 'signed-report-candidate-1.zip.cms', 'B01_NORMAL_EXPORT_REQUIRED')
+    for i, report in enumerate(records[1:], start=1):
         verify_saf(report, report['jobId'], raw=report['rawEvidenceIncluded'])
-        verify_semantics(report['b01Semantics'], source, report['snapshotSha256'], raw=report['rawEvidenceIncluded'])
+        verify_semantics(report['b01Semantics'], source, report['snapshotSha256'],
+                         raw=report['rawEvidenceIncluded'], normal_export=(i == 1))
     repeated = receipt('field211-b01-five-exports.json', bound=False)
     by_job = {report['jobId']: report for report in records[1:] if not report['rawEvidenceIncluded']}
     require(repeated['sourceCommit'] == source and repeated['apkSha256'] == repeated['install']['apkSha256'] == apk_sha

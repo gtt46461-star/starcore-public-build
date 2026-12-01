@@ -156,7 +156,7 @@ public final class ResearchDashboardR924 {
 
 public static String[] captureSnapshotCP4(com.ethk3.novaonepro.ReportReadContextCP4 report, com.ethk3.novaonepro.ReportReadContextCP4 store, boolean detail) {
         if (detail && report == store) {
-            return report.memo("research-dashboard-detail", () -> collectSnapshotSections(report, store, true)).clone();
+            return report.memo("research-dashboard-detail",String[].class, () -> collectSnapshotSections(report, store, true)).clone();
         }
         return collectSnapshotSections(report, store, detail);
     }
