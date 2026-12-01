@@ -438,12 +438,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ea41a80c5420c40589df75e097d59d5c9a7288f0124a6940437d220c5ac34f3c",
+      "after_sha256": "33bb666ef44c03a035a31ed8a279d39830977e984681e1437daed4686682dabb",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "Android startup originals showed RETENTION_UNIT repeatedly waiting for prepared proof without passing INSTALL/8 during the legacy schema writer. Give the existing R34 install/verify pass a shared DDL turn outside the SQLite writer. Yield the turn on stale prepared input, writer wait or cancellation. Keep per-unit source roots, SQLite CAS, admission deadlines, and all protected-unit checks.",
-      "reviewer": "STARCORE R34.3-173 construction correction R343-006"
+      "rationale": "R344-011 registers an explicit operation of the existing fault-archive control writer with the original single writer and live-freeze precedence.",
+      "reviewer": "CODEX_R344_011"
     },
     {
       "after_role": "NUMERIC",
@@ -1734,12 +1734,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "76d1aae7071edcfb4b7f175a28469b64c9722daf99016f1dc7b1395ddb29df13",
+      "after_sha256": "180d24e06c28a6e7dce69d8dee9fdaf3cea1d67b74f13116e3c91484362fb25a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeFaultOriginalStoreR335.java",
-      "rationale": "Reserve and measure only the two exact filenames of the incoming cold original. Keep volume admission, digest readbacks, the original archive layout and the SQL retirement transaction.",
-      "reviewer": "STARCORE R34.3-173 construction correction R343-008"
+      "rationale": "R344-011 seals each independent writer event via the existing disk reservation, byte codec, CAS and matching commit locator. No hot rows are deleted or overwritten during overflow.",
+      "reviewer": "CODEX_R344_011"
     },
     {
       "after_role": "NUMERIC",
@@ -6630,12 +6630,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6bab54537bce052814e8d13a3ccc1b10f7c611b5c4d1587bd64ca51d9ba6aba9",
+      "after_sha256": "ed29a29609cfd660c4db9e629ecf20ca6f536a62a33f6b1b202693742a339cc1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldFaultsR31.java",
-      "rationale": "Evaluate the existing row/byte quotas once for all missing events in the same atomic four-row transaction, preserving outbox identity and readback.",
-      "reviewer": "STARCORE R34.3-173 construction correction R343-008"
+      "rationale": "R344-011 retries only a confirmed rolled-back hot-capacity rejection, verifies all outbox entries and the original batch receipt, and avoids recursively enqueuing the overflow write itself.",
+      "reviewer": "CODEX_R344_011"
     },
     {
       "after_role": "NUMERIC",
@@ -10367,7 +10367,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "d723096a509247a7202ce910e6c02ef84982ef76384a8e202039ea3fa69ef7cd",
+  "reviewed_input_provenance_sha256": "a50adcd7ad859fef5fb641c9f3539032bd9ea1dda43d709034042ca7eb0f8f0b",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
