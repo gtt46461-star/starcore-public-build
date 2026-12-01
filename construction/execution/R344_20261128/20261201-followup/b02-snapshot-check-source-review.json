@@ -1,0 +1,32 @@
+{
+  "files": {
+    "release/r82_training_invalidation.json": {
+      "after": "567772d8f3e1a6267dce51654673f1198386ec39b5bcf021651d141e99153709",
+      "before": "884b3ac18093debfe1f2b5a482a69593a9b375fb3ab811a55e058745d4440dee"
+    },
+    "release/research_dependencies_r967.json": {
+      "after": "fbfe314fe9796a26b6d242f33613bc836e09c185967acae978e1023cd75ccc8f",
+      "before": "fbfe314fe9796a26b6d242f33613bc836e09c185967acae978e1023cd75ccc8f"
+    }
+  },
+  "prior": "e19ae125a8f277119a33565a142043c1e6bfe68b",
+  "review": [
+    {
+      "afterSha256": "4d1b9c43188eab40e01e8fe1202cf3b13eb6db62215a3c175051ffd49f05ced3",
+      "beforeSha256": "a22a05ccc0d1c8b044fa33e9c51f50d650f9c9ea5d60ca426b3ce02f745b877e",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
+      "rationale": "Avoid a repeated SQLite quick check only after the original full SHA and size have been reread and the durable receipt names that exact standalone snapshot. Preserve the first actual check, cancellation, sidecar checks and changed-file rejection.",
+      "reviewer": "CODEX_R344_009",
+      "role": "NUMERIC"
+    },
+    {
+      "afterSha256": "2f6edf183011237350cb74aa217a835103652d57f969442e01f26017c4a2d2aa",
+      "beforeSha256": "47456115c7b8a90ca564e2071cf11cdbc5bf63e14a1296bb87f6b74cddf6a00b",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java",
+      "rationale": "The original report job checkpoint stores a successful SQLite verification tied to its exact snapshot digest. Earlier job formats and stale check proofs fall through to the existing check.",
+      "reviewer": "CODEX_R344_009",
+      "role": "NUMERIC"
+    }
+  ],
+  "scope": "SOURCE_IDENTITY_ONLY"
+}

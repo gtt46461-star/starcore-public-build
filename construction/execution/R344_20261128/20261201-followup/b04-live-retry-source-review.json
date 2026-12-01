@@ -1,0 +1,40 @@
+{
+  "files": {
+    "release/r82_training_invalidation.json": {
+      "after": "9c7555ebaeb7c2c70fcd8b5cf5da5ba98972b259e39a7d39e5af5a81028209b9",
+      "before": "8daaf6b888bb0a01b1c9eeaf66909e1cbfd11230e3cc64f05af7531567f7106d"
+    },
+    "release/research_dependencies_r967.json": {
+      "after": "7ad83478ebf78a761e30718dccb9edbbf099c22adfdada13e73fa8881878cf9c",
+      "before": "ef856d06fa611982639884513e47f1acaea8b88da17c6cbe1dc3cec3986f7874"
+    }
+  },
+  "prior": "b7eb732dbec4185e55ecb92c4f97076ef35193c6",
+  "review": [
+    {
+      "afterSha256": "91c4d2ec76bd7368b0507082585caf18ec135b0cd35af709a853850179b56e90",
+      "beforeSha256": "cd8c91f55a6df594b2b03e435a03ba2b90fd4a61fa919edcc2cf769d6bc3415b",
+      "path": "app/src/main/java/com/ethk3/novaonepro/SettlementCoordinatorR815.java",
+      "rationale": "Keep draw obligations pending when a selected row has no exact original by the time the coordinator reads it. Preserve invalid-draw handling for a present invalid original.",
+      "reviewer": "CODEX_R344_023",
+      "role": "NUMERIC"
+    },
+    {
+      "afterSha256": "01fb85e3b45e6fb488a036aa083fab1e5afa8c7bd46c35a5dec86fe5cb4bb43f",
+      "beforeSha256": "278ecc08817ecb07a79574f8cdb491e12b5843cc546f819cb445490fc1bc96ce",
+      "path": "app/src/main/java/com/ethk3/novaonepro/SettlementRecoverySupervisorR906.java",
+      "rationale": "Use a separate bounded phase on the existing maintenance owner after realtime pressure clears. Source waits do not count as settled work.",
+      "reviewer": "CODEX_R344_023",
+      "role": "NUMERIC"
+    },
+    {
+      "afterSha256": "97c99611d44923e593a710872c4f88057e5b533077ca0317b00be5377136ac86",
+      "beforeSha256": "7b51f1b0e4f5615b285d7f4e4411fa90a87e9e89dd763582059d3d8831ad4eed",
+      "path": "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java",
+      "rationale": "Review only bounded unfenced LIVE_RETRY rows with a matching canonical hash and write a wait reason retaining the previous original. The status, retry schedule, hash, generation and settlement obligation are unchanged.",
+      "reviewer": "CODEX_R344_023",
+      "role": "NUMERIC"
+    }
+  ],
+  "scope": "SOURCE_IDENTITY_ONLY"
+}

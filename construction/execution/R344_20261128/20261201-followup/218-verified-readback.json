@@ -1,0 +1,94 @@
+{
+  "apkBytes": 29940819,
+  "apkCrc": "OK",
+  "apkSha256": "556527acc05df78376bb847216c555ec47b7613f5b434ba4f250b70d4ed68ec9",
+  "reports": [
+    {
+      "archiveManifestSha256": "addccb60d59adfbd5f9b535d81c2bc0c226ace0a15d55ea58486d874d9221049",
+      "bytes": 3491889,
+      "jobId": "0451e31f1176a44f33a47ff21175ad1e821f2ddef88b11030d7c462a0bd98107",
+      "sha256": "d94b54f10556e19c52e3e18a6d9ce0cf48de02d10591db2743aed458b51bd367",
+      "snapshotSha256": "00c2e02dd8fc222977bb45cde6faba575d959e6eaff415a3e881c63c8bd357f5",
+      "sourceCommit": "5c7f1b36eaee6036df280e85835bb0fb4ce0b40d"
+    },
+    {
+      "archiveManifestSha256": "94b23621ccf713e9973b86d93376aee69d011686f8617ddf08b6585a2bd4ad4d",
+      "bytes": 3522533,
+      "jobId": "0329b8a30bf12b7be30fe8657ce99459ea270f6b72ef5bb8397316c10f1af78d",
+      "sha256": "f95e03dfa3b328f84f089ac02efbd8f6d7a6c2c8cbeeb5b40506194c7a825583",
+      "snapshotSha256": "331025f10607c5bd8a06cad20ca0315b00a80a787b27861f0711f6c9e636e75a",
+      "sourceCommit": "c7a19f0fe37ce3a50353a7b0a4628893810cb05b"
+    }
+  ],
+  "sameUid": true,
+  "scope": "SIGNED_RELEASE_API34_OFFLINE_UI_AND_SAF",
+  "upgradeTables": {
+    "draws": {
+      "columns": [
+        "issue",
+        "open_time",
+        "draw_hash_v2"
+      ],
+      "missingRows": 0,
+      "originalRows": 0,
+      "scope": "NO_ORIGINAL_ROWS_IN_FIXTURE"
+    },
+    "r26_certificate_protocol": {
+      "columns": [
+        "certificate_id",
+        "protocol",
+        "evidence_digest"
+      ],
+      "missingRows": 0,
+      "originalRows": 0,
+      "scope": "NO_ORIGINAL_ROWS_IN_FIXTURE"
+    },
+    "r26_certificate_revocation": {
+      "columns": [
+        "certificate_id",
+        "reason",
+        "revoked_at"
+      ],
+      "missingRows": 0,
+      "originalRows": 0,
+      "scope": "NO_ORIGINAL_ROWS_IN_FIXTURE"
+    },
+    "r27_holdout_exposure": {
+      "columns": [
+        "block_id",
+        "policy_hash",
+        "looked_at"
+      ],
+      "missingRows": 0,
+      "originalRows": 0,
+      "scope": "NO_ORIGINAL_ROWS_IN_FIXTURE"
+    },
+    "r341_observation_database": {
+      "columns": [
+        "singleton",
+        "identity"
+      ],
+      "missingRows": 0,
+      "originalRows": 1,
+      "scope": "ORIGINAL_ROWS_READ_BACK"
+    },
+    "v48_model_artifact": {
+      "columns": [
+        "model_id",
+        "checksum"
+      ],
+      "missingRows": 0,
+      "originalRows": 0,
+      "scope": "NO_ORIGINAL_ROWS_IN_FIXTURE"
+    },
+    "v57_batch34_alpha_ledger_r930": {
+      "missingOrRegressed": 0,
+      "originalRows": 0,
+      "scope": "FAMILY_INITIAL_ALPHA_AND_MONOTONE_INDEX"
+    }
+  },
+  "upgradeVersion": [
+    577311211,
+    577311218
+  ]
+}

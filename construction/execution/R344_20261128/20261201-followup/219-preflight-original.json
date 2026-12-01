@@ -1,0 +1,10 @@
+{
+  "buildPrerequisites": "READY_TO_ATTEMPT_BUILD",
+  "blockedBuildInputs": [],
+  "trackedR967Outputs": "STALE_OR_INVALID_R967",
+  "planBinding": "VERIFIED_AND_COMMITTED",
+  "sourceBundleHistory": "FULL_HISTORY_REPORTED",
+  "baseline033Apk": "MATCH",
+  "result": "DELIVERY_INPUTS_INCOMPLETE",
+  "signingAndDevice": "VERIFY_IN_AUTHORIZED_BUILD_AND_DEVICE_STEPS"
+}

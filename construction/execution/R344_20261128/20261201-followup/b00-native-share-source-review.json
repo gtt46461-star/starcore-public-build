@@ -1,0 +1,24 @@
+{
+  "files": {
+    "release/r82_training_invalidation.json": {
+      "after": "098e77ffc2539379e07c16111e78f9cf599d0f704c4f2a3c770999e7b420a77d",
+      "before": "9a542b0ee4a4e2577419bd1219298ce732b39a61cc4d91723932dc912151568f"
+    },
+    "release/research_dependencies_r967.json": {
+      "after": "00c89bccefef083ef487a2a64d533b1b746f024cd993ffdb7213977a82e99490",
+      "before": "00c89bccefef083ef487a2a64d533b1b746f024cd993ffdb7213977a82e99490"
+    }
+  },
+  "prior": "c7a19f0fe37ce3a50353a7b0a4628893810cb05b",
+  "review": [
+    {
+      "afterSha256": "c9b5e2be44bb10f23d34127828524fdd6768c4be64d7a0158c490b43481b0819",
+      "beforeSha256": "35eac301b64a89dfa8e85fa99748d4f9ce23b3d188cb52df87d3c34f4ba3aa62",
+      "path": "app/src/main/java/com/ethk3/novaonepro/CompleteReportFileR927.java",
+      "rationale": "Use Android's single-stream ACTION_SEND for the existing one-ZIP choice and give its chooser the original read-only URI grant. The dialog options, immutable files, SAF and multi-volume delivery remain on their original routes.",
+      "reviewer": "CODEX_R344_001",
+      "role": "PRESENTATION"
+    }
+  ],
+  "scope": "SOURCE_IDENTITY_ONLY"
+}
