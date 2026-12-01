@@ -1,0 +1,10 @@
+{
+  "source": "2af4068ddf6a73d18f0a67d0c366f398fa604bfb",
+  "run": 46764087802,
+  "artifact": 15549544459,
+  "artifactSha256": "64b0673ff424b4bf3c288414fe3aab9a21a719cfed60e8812ab7ae0263b34a8e",
+  "instrumentationSha256": "b218f0bf6df392625f1a7ae64a3f0701d116d5ea7fe8768e90011ef6e5253517",
+  "instrumentationBytes": 2884492,
+  "signer": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+  "package": "package: name='com.starcore.research.r13.test' versionCode='' versionName='' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'"
+}

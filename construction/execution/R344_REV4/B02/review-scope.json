@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "2af4068ddf6a73d18f0a67d0c366f398fa604bfb",
+  "sourceCommit": "774b12980faa00fabccf39de75ccb7b75f2aacd3",
   "issues": {
     "R344-009": {
       "originIds": [
@@ -168,7 +168,7 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "582c9830f23aa5a8162138b9f787c7d944a108ff"
+      "blob": "ec05e01df288e3e33d3f485f971ed4b1a4df84e2"
     },
     "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java": {
       "reason": "封存已闭合帧并保留未闭合 token；重开 archive 校验哈希后进入报告附件。",
@@ -303,7 +303,7 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "014d0e5bc94eb2e7b1914a3edca8629be55687eb"
+      "blob": "a54f6806aded2bf8b46f09845e14fa4942b5dfdd"
     },
     "release/release_manifest.json": {
       "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
@@ -314,7 +314,7 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "58c550f6621b7078e1f4d4aa622dfa0c1e028cfb"
+      "blob": "d24cd0e24339184a8cd549f36247f2322d34b61b"
     },
     "release/research_dependencies_r967.json": {
       "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
@@ -336,7 +336,7 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "f54cfcf8fa5765fc29ee8c8a095f6b632893986e"
+      "blob": "c3480b71f8ebdad813334bda6465c16571942e81"
     },
     "tools/r344/b02_storage_cases.py": {
       "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
@@ -347,7 +347,7 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "4d18e63e229b49a5cf43693aab08d5aebfc0e0ee"
+      "blob": "e81aad6f94edf18e2ec74f8901e99ae9db870656"
     },
     "tools/r344/build_identity.py": {
       "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
@@ -380,7 +380,7 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "d90ad70810f6689107b1e85d4048bdc7d45137b6"
+      "blob": "e3c9d294c1e479d39590ab516770578fee6fd10f"
     }
   }
 }

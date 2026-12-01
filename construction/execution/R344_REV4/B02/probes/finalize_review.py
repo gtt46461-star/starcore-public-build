@@ -35,7 +35,7 @@ report.update(batch='B02',issues={k:{} for k in scope['issues']},controls={})
 case_refs={
  '009':(['b02-custody.log','b02-full-raw-replacement.json','field211-b01-five-exports.json'],['b02-snapshot.log']),
  '010':(['b02-retention.log','b02-table-growth.json','b02-compaction-readback.json','b02-deferred-replay.json'],['b02-compaction-logcat.txt','b02-deferred.log']),
- '011':(['b02-overflow.log','b02-research-after-drain.json'],['b02-mutable-revision.json']),
+ '011':(['b02-overflow.log','b02-research-after-drain.json'],['b02-mutable-revision.json','b02-inherited-writer.json']),
  '012':(['recoverAfterProcessDeathAndDrainOriginal.log'],['persistBeforeProcessDeathAndRecordIndependentLoss.log']),
  '013':(['b02-startup-upgrade.json','b02-startup-attachment.json','b02-startup-member.bin','b02-startup-closed.frames'],['b02-startup.log','b02-startup-missing.log'])}
 control_refs={
@@ -64,9 +64,32 @@ with zipfile.ZipFile(candidate/'engineering-originals.zip') as archive:
         links=cases['cases'][key]
         assert all(digest(raw(name))==links[name] for name in positive+negative)
         selected={k:v for k,v in native['cases'].items() if 'b02-'+k+'.log' in links}
+        measured={}
+        documents={
+            '009':[('b02-full-raw-replacement',None,('distinctSnapshots','protectedOriginals','readySnapshot','profileRejection','leaseRejection'))],
+            '010':[('b02-deferred-replay',None,('verifiedConsumerCursor','readableCombinations','retiredActionRows','afterPruneActionRows','corruptColdRejected','actionArchiveSha256','deferredArchiveSha256')),
+                   ('b02-table-growth',None,('added','retained','retired','pinnedCopies','afterRollback','dbBytes'))],
+            '011':[('b02-research-after-drain',None,('rows','researchDatasetSha256','depthBeforeResearch','verifiedOverflowEvents'))],
+            '012':[('b02-writer-restart','before',('businessCount','lossCount','lossRanges','eventSha256')),
+                   ('b02-writer-restart','after',('businessCount','lossCount','lossRanges','eventSha256'))],
+            '013':[('b02-startup-upgrade','before',('installedVersion','open')),('b02-startup-upgrade','after',('installedVersion','allFrames','interrupted','open'))]
+        }
+        for name,side,fields in documents[code]:
+            proof=obj(name+'.json')
+            if side:proof=proof[side]
+            label=name+('-'+side if side else '')
+            selected[label]={k:proof[k] for k in ('argv','exitCode','rawSha256')}
+            values=proof['value'] if code=='012' else proof['readback']
+            measured[label]={k:values[k] for k in fields}
+        if code=='010':measured['recoveredFiles']=obj('b02-compaction-readback.json')['recovered']['files']
+        if code=='011':
+            admission=obj('b02-inherited-writer.json')
+            selected['inheritedWriter']={k:admission[k] for k in ('argv','exitCode','eventsSha256','traceSha256')}
+            measured['corruptOriginalRejected']=obj('b02-mutable-revision.json')['readback']['corruptOriginalRejected']
+        if code=='013':measured['attachments']=obj('b02-startup-attachment.json')['stats']
         row=report['issues'][key]
         row.update(scope['issues'][key],engineering='PASS',disposition='FIXED_AND_VERIFIED',
-                   positive=positive,negative=negative,originalHashes=links,executedNativeCommands=selected,
+                   positive=positive,negative=negative,originalHashes=links,executedNativeCommands=selected,reopenedMeasurements=measured,
                    contentVerifier=dict(argv=cmd,exitCode=0),run=run,apkSha256=build['apkSha256'])
     for key,names in control_refs.items():
         report['controls'][key]=dict(status='PASS',originals={'engineering-originals.zip::'+n:digest(raw(n)) for n in names})
