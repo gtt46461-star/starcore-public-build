@@ -115,8 +115,20 @@ def cover_install(serial, baseline, apk, release, originals, signed_reports=None
     if baseline_identity:
         cover['baselineSourceCommit'] = baseline_source
     write_json(originals / 'cover-install.json', cover)
+    candidate_failures = {}
+    def capture_case(name, profile, source, **options):
+        try:
+            signed_reports(name,profile,source,**options)
+        except Exception as error:
+            if not extra_report_cases:
+                raise
+            import traceback
+            traceback.print_exc()
+            candidate_failures[name]=str(error)
+            capture_report_failure(serial, originals/(name+'-terminal-job.json'), source)
+            write_json(originals/'b01-export-failures.json',candidate_failures)
     if signed_reports:
-        signed_reports('candidate-1', 'COMPACT_DIAGNOSTIC', os.environ['SOURCE'])
+        capture_case('candidate-1', 'COMPACT_DIAGNOSTIC', os.environ['SOURCE'])
     if original_db is not None:
         try:
             after_db=upgrade_readback.capture(adb,serial,scratch/"after",PACKAGE,release["databaseName"])
@@ -136,14 +148,15 @@ def cover_install(serial, baseline, apk, release, originals, signed_reports=None
         finally:
             shutil.rmtree(scratch)
         if signed_reports:
-            signed_reports('candidate-share', 'COMPACT_DIAGNOSTIC', os.environ['SOURCE'])
-            signed_reports('candidate-cancel', 'COMPACT_DIAGNOSTIC', os.environ['SOURCE'])
+            capture_case('candidate-share', 'COMPACT_DIAGNOSTIC', os.environ['SOURCE'])
+            capture_case('candidate-cancel', 'COMPACT_DIAGNOSTIC', os.environ['SOURCE'])
     if signed_reports:
-        signed_reports('candidate-2', 'FULL_RAW', os.environ['SOURCE'])
-        signed_reports('candidate-3', 'COMPACT_DIAGNOSTIC', os.environ['SOURCE'])
+        capture_case('candidate-2', 'FULL_RAW', os.environ['SOURCE'])
+        capture_case('candidate-3', 'COMPACT_DIAGNOSTIC', os.environ['SOURCE'])
     if extra_report_cases:
-        extra_report_cases()
+        extra_report_cases(capture_case)
     require('Success' in adb(serial, 'uninstall', PACKAGE), 'DISPOSABLE_BASELINE_UNINSTALL_FAILED')
+    require(not candidate_failures,'B01_SIGNED_EXPORT_FAILURES:'+','.join(candidate_failures))
     if baseline_failure is not None:
         raise RuntimeError('B01_PREVIOUS_211_REPORT_UNDELIVERED:' + baseline_failure)
 
@@ -271,24 +284,27 @@ def run_b01_export_cases(campaign, apk, build, originals):
     source = build['sourceCommit']
     for name in ('candidate-4', 'candidate-5', 'candidate-6'):
         campaign(name, 'COMPACT_DIAGNOSTIC', source, fresh_activity=False)
-    output = read(originals / 'signed-report-readbacks.json')
+    reports = originals / 'signed-report-readbacks.json'
+    output = read(reports) if reports.is_file() else {'reports':[]}
     compact = [item for item in output['reports']
                if item['installedApkSha256'] == build['apkSha256'] and item['profile'] == 'COMPACT_DIAGNOSTIC']
-    require(len(compact) == 5 and len({item['jobId'] for item in compact}) == 5, 'FIELD211_B01_FIVE_DIAGNOSTIC_REPORTS')
-    retained = []
-    for choice in compact:
-        index = report_interactions.delivery_index(driver, choice['jobId'])
-        report_interactions.verify_published_zip(index, choice)
-        require(choice['providerReadbackSha256'] == choice['sha256'] and choice['sourceCommit'] == source,
-                'FIELD211_B01_HISTORICAL_READY_READBACK')
-        retained.append({'jobId': choice['jobId'], 'sha256': choice['sha256'],
-                         'providerReadbackSha256': choice['providerReadbackSha256'],
-                         'cleanup': report_interactions.verified_ready_cleanup(driver, choice['jobId'])})
-    uid_after = installed(driver.DEVICE, originals / 'field211-b01-report-end-installation.txt')
-    require(uid_before == uid_after and uid_after['apkSha256'] == build['apkSha256'],
-            'FIELD211_B01_REPEAT_INSTALLATION_CHANGED')
-    write_json(originals / 'field211-b01-five-exports.json',
-               {'sourceCommit': source, 'apkSha256': build['apkSha256'], 'install': uid_after, 'retained': retained})
+    def verify_five_exports():
+        require(len(compact) == 5 and len({item['jobId'] for item in compact}) == 5, 'FIELD211_B01_FIVE_DIAGNOSTIC_REPORTS')
+        retained = []
+        for choice in compact:
+            index = report_interactions.delivery_index(driver, choice['jobId'])
+            report_interactions.verify_published_zip(index, choice)
+            require(choice['providerReadbackSha256'] == choice['sha256'] and choice['sourceCommit'] == source,
+                    'FIELD211_B01_HISTORICAL_READY_READBACK')
+            retained.append({'jobId': choice['jobId'], 'sha256': choice['sha256'],
+                             'providerReadbackSha256': choice['providerReadbackSha256'],
+                             'cleanup': report_interactions.verified_ready_cleanup(driver, choice['jobId'])})
+        uid_after = installed(driver.DEVICE, originals / 'field211-b01-report-end-installation.txt')
+        require(uid_before == uid_after and uid_after['apkSha256'] == build['apkSha256'],
+                'FIELD211_B01_REPEAT_INSTALLATION_CHANGED')
+        write_json(originals / 'field211-b01-five-exports.json',
+                   {'sourceCommit': source, 'apkSha256': build['apkSha256'], 'install': uid_after, 'retained': retained})
+
     budget = originals / 'field211-b01-budget'
     from b01_report_cases import run_native
     from run_report_check_budget_probe import verify_low_disk_resume
@@ -309,7 +325,7 @@ def run_b01_export_cases(campaign, apk, build, originals):
     # Capture every independent outcome on this disposable installation. All
     # probes remain mandatory, including after a previous probe reports a failure.
     outcomes = {}
-    for name, probe in [('budget', probe_budget), ('zip', probe_zip),
+    for name, probe in [('fiveExports', verify_five_exports), ('budget', probe_budget), ('zip', probe_zip),
                         ('lowSpace', lambda: verify_low_disk_resume(driver, build, compact[0], originals)),
                         ('nativePressure', lambda: run_native(driver.DEVICE, driver, build, originals, compact[0]))]:
         adb(driver.DEVICE, 'shell', 'am', 'force-stop', PACKAGE)
@@ -622,7 +638,7 @@ def main():
                     'B01_RECOVERY_REQUIRES_DISPOSABLE_EMULATOR')
             if adb(serial,'shell','pm','path',PACKAGE):
                 require('Success' in adb(serial,'uninstall',PACKAGE),'B01_DISPOSABLE_PREDECESSOR_CLEANUP')
-        extra_report_cases = lambda: run_b01_export_cases(campaign, apk, build, originals)
+        extra_report_cases = lambda capture: run_b01_export_cases(capture, apk, build, originals)
     cover_install(serial, temp / baseline_name, apk, release, originals, campaign, baseline_identity, extra_report_cases)
 
     old_plan = Path(os.environ['STARCORE_R341_PLAN_ROOT'])
