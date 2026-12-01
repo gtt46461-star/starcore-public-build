@@ -225,23 +225,40 @@ def run_b01_export_cases(campaign, apk, build, originals):
     write_json(originals / 'field211-b01-five-exports.json',
                {'sourceCommit': source, 'apkSha256': build['apkSha256'], 'install': uid_after, 'retained': retained})
     budget = originals / 'field211-b01-budget'
-    # All preceding Jobs are READY and the SAF providers have completed readback.
-    # Start a fresh Activity before generating a new job for the interruption test.
-    adb(driver.DEVICE, 'shell', 'am', 'force-stop', PACKAGE)
-    subprocess.run([sys.executable, '-B', str(ROOT / 'tools/r344/run_report_check_budget_probe.py'),
-                    '--apk', str(apk), '--build-receipt', str(Path(os.environ['RUNNER_TEMP']) / 'build/CI_BUILD_RECEIPT.json'),
-                    '--output', str(budget)], cwd=ROOT, check=True)
-    for item in budget.iterdir():
-        item.rename(originals / (item.name if item.name=='check-resume-transitions.jsonl' else 'field211-b01-' + item.name))
-    adb(driver.DEVICE, 'shell', 'am', 'force-stop', PACKAGE)
-    subprocess.run([sys.executable, '-B', str(ROOT / 'tools/r343/run_report_resume_probe.py'),
-                    '--build-receipt', str(Path(os.environ['RUNNER_TEMP']) / 'build/CI_BUILD_RECEIPT.json'),
-                    '--originals', str(originals), '--during-zip'], cwd=ROOT, check=True)
-    from run_report_check_budget_probe import verify_low_disk_resume
-    adb(driver.DEVICE, 'shell', 'am', 'force-stop', PACKAGE)
-    verify_low_disk_resume(driver, build, compact[0], originals)
     from b01_report_cases import run_native
-    run_native(driver.DEVICE, driver, build, originals, compact[0])
+    from run_report_check_budget_probe import verify_low_disk_resume
+
+    def probe_budget():
+        subprocess.run([sys.executable, '-B', str(ROOT / 'tools/r344/run_report_check_budget_probe.py'),
+                        '--apk', str(apk), '--build-receipt', str(Path(os.environ['RUNNER_TEMP']) / 'build/CI_BUILD_RECEIPT.json'),
+                        '--output', str(budget)], cwd=ROOT, check=True)
+        for item in budget.iterdir():
+            name = item.name if item.name == 'check-resume-transitions.jsonl' else 'field211-b01-' + item.name
+            item.rename(originals / name)
+
+    def probe_zip():
+        subprocess.run([sys.executable, '-B', str(ROOT / 'tools/r343/run_report_resume_probe.py'),
+                        '--build-receipt', str(Path(os.environ['RUNNER_TEMP']) / 'build/CI_BUILD_RECEIPT.json'),
+                        '--originals', str(originals), '--during-zip'], cwd=ROOT, check=True)
+
+    # Capture every independent outcome on this disposable installation. All
+    # probes remain mandatory, including after a previous probe reports a failure.
+    outcomes = {}
+    for name, probe in [('budget', probe_budget), ('zip', probe_zip),
+                        ('lowSpace', lambda: verify_low_disk_resume(driver, build, compact[0], originals)),
+                        ('nativePressure', lambda: run_native(driver.DEVICE, driver, build, originals, compact[0]))]:
+        adb(driver.DEVICE, 'shell', 'am', 'force-stop', PACKAGE)
+        try:
+            probe()
+            outcomes[name] = {'completed': True}
+        except Exception as error:
+            import traceback
+            traceback.print_exc()
+            outcomes[name] = {'completed': False, 'error': str(error)}
+        write_json(originals / 'b01-scenario-outcomes.json',
+                   {'sourceCommit': source, 'apkSha256': build['apkSha256'], 'run': build['ciRun'], 'outcomes': outcomes})
+    require(all(row['completed'] for row in outcomes.values()), 'B01_SCENARIO_FAILURES:' +
+            ','.join(name for name,row in outcomes.items() if not row['completed']))
 
 
 def observe_isolated_b01_cases(serial, apk, build, originals):
