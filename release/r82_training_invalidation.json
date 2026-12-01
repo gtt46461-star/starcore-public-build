@@ -1887,12 +1887,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "cd8c91f55a6df594b2b03e435a03ba2b90fd4a61fa919edcc2cf769d6bc3415b",
+      "after_sha256": "91c4d2ec76bd7368b0507082585caf18ec135b0cd35af709a853850179b56e90",
       "before_role": "NUMERIC",
       "before_sha256": "cab709a7a7bfd8083c7a74fcae0c97909214eeaffdaef03a24e7c41fba1ba016",
       "path": "app/src/main/java/com/ethk3/novaonepro/SettlementCoordinatorR815.java",
-      "rationale": "Read back durable settlement and research progress, fairly reconcile pending classes, avoid redundant polling history work, preserve per-issue evaluation and original feedback identity. Recover all deficient dates in the rolling 5000 calendar, including partial startup and the fifth provider date. Resume pending verified CSV imports from the normal active service epoch. Rank only claimable tasks using the authoritative boot, owner, fence and monotonic lease. Give pending research schema a fair slot and commit separately fenced lifecycle units within its existing bounded migration slice.",
-      "reviewer": "Codex R33.5 vivo field repair"
+      "rationale": "Keep draw obligations pending when a selected row has no exact original by the time the coordinator reads it. Preserve invalid-draw handling for a present invalid original.",
+      "reviewer": "CODEX_R344_023"
     },
     {
       "after_role": "NUMERIC",
@@ -1923,21 +1923,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "278ecc08817ecb07a79574f8cdb491e12b5843cc546f819cb445490fc1bc96ce",
+      "after_sha256": "01fb85e3b45e6fb488a036aa083fab1e5afa8c7bd46c35a5dec86fe5cb4bb43f",
       "before_role": "NUMERIC",
       "before_sha256": "8b6c864b5a187716d222340bd7e956ef53695e6490902dfcaf358015a5fe54e5",
       "path": "app/src/main/java/com/ethk3/novaonepro/SettlementRecoverySupervisorR906.java",
-      "rationale": "Read back durable settlement and research progress, fairly reconcile pending classes, avoid redundant polling history work, preserve per-issue evaluation and original feedback identity. Recover all deficient dates in the rolling 5000 calendar, including partial startup and the fifth provider date. Resume pending verified CSV imports from the normal active service epoch. Rank only claimable tasks using the authoritative boot, owner, fence and monotonic lease. Give pending research schema a fair slot and commit separately fenced lifecycle units within its existing bounded migration slice.",
-      "reviewer": "Codex R33.5 vivo field repair"
+      "rationale": "Use a separate bounded phase on the existing maintenance owner after realtime pressure clears. Source waits do not count as settled work.",
+      "reviewer": "CODEX_R344_023"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7b51f1b0e4f5615b285d7f4e4411fa90a87e9e89dd763582059d3d8831ad4eed",
+      "after_sha256": "97c99611d44923e593a710872c4f88057e5b533077ca0317b00be5377136ac86",
       "before_role": "NUMERIC",
       "before_sha256": "1e7182d2aa6d1f8d9d6a9b624363e3d97594de4a8c9f98addb64810320222920",
       "path": "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java",
-      "rationale": "Read the immutable independent comparison and settle with the original input inside the confirmed label owner transaction.",
-      "reviewer": "R34 B04"
+      "rationale": "Review only bounded unfenced LIVE_RETRY rows with a matching canonical hash and write a wait reason retaining the previous original. The status, retry schedule, hash, generation and settlement obligation are unchanged.",
+      "reviewer": "CODEX_R344_023"
     },
     {
       "after_role": "NUMERIC",
@@ -10367,7 +10367,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "1a719c1964ea6de20b994600e6e2cae8a3118cb38abbe735beb179109d393678",
+  "reviewed_input_provenance_sha256": "49e9005a0b5d3781e5859b294e3f0fd9c62cff9c328f9b552021b33c41e27003",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

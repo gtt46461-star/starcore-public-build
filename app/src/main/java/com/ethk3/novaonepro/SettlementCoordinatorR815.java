@@ -224,13 +224,10 @@ public final class SettlementCoordinatorR815 {
             String target = nextRunnableReadyPredrawR903(store);
             if (target.length() == 0) break;
             Models.Draw draw = store.getDrawByIssue(target);
-            if (draw == null || !draw.isValid()) {
+            if (draw == null) continue; // A withdrawn or unavailable source is still an obligation.
+            if (!draw.isValid()) {
                 SettlementTaskStoreR36.markInvalidDrawTerminal(
-                        store,
-                        target,
-                        draw == null
-                                ? "R903_PREDRAW_REFERENCED_DRAW_MISSING"
-                                : "R903_PREDRAW_REFERENCED_DRAW_INVALID");
+                        store, target, "R903_PREDRAW_REFERENCED_DRAW_INVALID");
             } else {
                 enqueueDraw(store, draw, Reason.HISTORICAL_BACKFILL);
                 SettlementEngine.SettlementReport report = execute(store, draw);

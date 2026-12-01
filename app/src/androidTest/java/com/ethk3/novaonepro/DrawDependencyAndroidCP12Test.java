@@ -37,6 +37,60 @@ public final class DrawDependencyAndroidCP12Test {
 
     private static final String TEST_LEASE = "SYNTHETIC_CP12_HELD_SETTLEMENT";
 
+    @Test public void confirmedLiveRetriesRetainTheirExactObligationsWhenOriginalsAreMissing() {
+        DbStore store = new DbStore(ApplicationProvider.getApplicationContext());
+        try {
+            Models.Draw missing = draw("202610020001", 0);
+            Models.Draw retained = draw("202610020002", 1);
+            Models.Draw leased = draw("202610020003", 2);
+            Models.Draw conflict = draw("202610020004", 3);
+            assertTrue(store.saveDraw(retained) > 0);
+            store.coordinatorR36().runAtomicWriteOrThrowF01("TEST_LIVE_RETRY_ORIGINALS", db -> {
+                for (Models.Draw draw : new Models.Draw[]{missing, leased, conflict}) {
+                    assertTrue(DrawCanonicalizerR811.observeWithinWrite(db, draw).confirmed);
+                    db.execSQL("INSERT INTO " + DbHelper.TABLE_R36_SETTLEMENT_TASK
+                                    + "(target_issue,draw_issue,status,created_at,updated_at,draw_hash) VALUES(?,?,'PENDING',1,1,?)",
+                            new Object[]{draw.issue,draw.issue,draw == conflict
+                                    ? V51ChecksumEngine.sha256("different exact draw") : DrawHashR36.sha256V2(draw)});
+                }
+                for (Models.Draw draw : new Models.Draw[]{missing,retained,leased,conflict}) {
+                    db.execSQL("UPDATE " + DbHelper.TABLE_R36_SETTLEMENT_TASK
+                                    + " SET task_class='LIVE_RETRY',status='RETRY_WAIT',lease_generation=7,"
+                                    + " last_error='ORIGINAL_RETRY',next_attempt_at=12 WHERE target_issue=?",
+                            new Object[]{draw.issue});
+                }
+                db.execSQL("UPDATE " + DbHelper.TABLE_R36_SETTLEMENT_TASK
+                                + " SET status='RUNNING',lease_owner=?,lease_until=? WHERE target_issue=?",
+                        new Object[]{TEST_LEASE,System.currentTimeMillis()+60_000L,leased.issue});
+                return null;
+            });
+            SQLiteDatabase db = store.readable();
+            assertNull(store.getDrawByIssue(missing.issue));
+            assertEquals(1, SettlementTaskStoreR36.classifyUnresolvedLiveRetries(store,1));
+            assertEquals(1, SettlementTaskStoreR36.classifyUnresolvedLiveRetries(store,1));
+            assertEquals(0, SettlementTaskStoreR36.classifyUnresolvedLiveRetries(store,1));
+            assertRetry(db, missing.issue,"R344_DRAW_SOURCE_MISSING|ORIGINAL_RETRY");
+            assertRetry(db, retained.issue,"R344_WAIT_FROZEN_ORIGINAL|ORIGINAL_RETRY");
+            assertRetry(db, conflict.issue,"ORIGINAL_RETRY");
+            assertHeldConsumer(db,leased.issue);
+            assertEquals(0,count(db,DbHelper.TABLE_R35_OOS_LABEL));
+        } finally {
+            store.close();
+        }
+    }
+
+    private static void assertRetry(SQLiteDatabase db,String issue,String reason) {
+        try (Cursor row = db.rawQuery("SELECT status,last_error,lease_generation,next_attempt_at,settlement_hash"
+                + " FROM " + DbHelper.TABLE_R36_SETTLEMENT_TASK + " WHERE target_issue=?",new String[]{issue})) {
+            assertTrue(row.moveToFirst());
+            assertEquals("RETRY_WAIT",row.getString(0));
+            assertEquals(reason,row.getString(1));
+            assertEquals(7,row.getInt(2));
+            assertEquals(12,row.getInt(3));
+            assertEquals("",row.getString(4));
+        }
+    }
+
     private static long saveWithHeldConsumer(DbStore store, Models.Draw draw) {
         // The real background recovery owner can correctly terminalize synthetic
         // BACKLOG rows without predraw observations. Make the unfinished-consumer
