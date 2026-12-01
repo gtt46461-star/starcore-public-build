@@ -369,6 +369,20 @@ def observe_isolated_b01_cases(serial, apk, build, originals):
         if build['fieldRepair211']['repairBatch'] == 'B02':
             from b02_storage_cases import run_device
             run_device(serial, build, originals)
+            # Transport stage B03 selects its own legacy cases later on the debug install.
+            # The retained B01 writer admission contract also runs on these release bytes.
+            case = 'R341-B02-01-T02'
+            run_inherited_android_case(serial, Path(os.environ['STARCORE_R341_PLAN_ROOT']),
+                                       build['sourceCommit'], originals, case)
+            after = installed(serial, output / 'after-writer-install.txt')
+            require(after == identity, 'B02_INHERITED_WRITER_INSTALL_CHANGED')
+            write_json(originals / 'b02-inherited-writer.json', {
+                'case': case, 'run': str(build['ciRun']), 'sourceCommit': build['sourceCommit'],
+                'apkSha256': build['apkSha256'], 'before': identity, 'after': after, 'exitCode': 0,
+                'argv': read(originals / (case + '-argv.json')),
+                'eventsSha256': sha(originals / (case + '-events.json')),
+                'traceSha256': sha(originals / (case + '-native.log')),
+            })
         cases, failures = run_isolated_cases(serial, output)
         write_json(output / 'native-cases.json', dict(sourceCommit=build['sourceCommit'],
                    run=build['ciRun'], installed=identity, testApkSha256=sha(tests), cases=cases, failures=failures))
@@ -576,6 +590,15 @@ def run_android_case(serial, source, result_dir, *, case_id, selector, scope, ph
     return selected[-1]
 
 
+def run_inherited_android_case(serial, plan, source, originals, case):
+    argv = json.loads(subprocess.run([sys.executable, '-B', str(plan / 'tools/dispatch5.py'),
+                      '--plan', str(plan), '--case', case], cwd=ROOT, capture_output=True, text=True,
+                      check=True).stdout)
+    selector = next(x.split('=', 1)[1] for x in argv if x.startswith('-Pandroid.testInstrumentationRunnerArguments.class='))
+    scope = next(x.split('=', 1)[1] for x in argv if x.startswith('-Pandroid.testInstrumentationRunnerArguments.r30Sandbox='))
+    run_android_case(serial, source, originals, case_id=case, selector=selector, scope=scope)
+
+
 def run_native_batch(stage, serial, plan, source, originals):
     debug, = (ROOT / 'app/build/outputs/apk/debug').glob('*.apk')
     tests, = (ROOT / 'app/build/outputs/apk/androidTest/debug').glob('*.apk')
@@ -607,12 +630,7 @@ def run_native_batch(stage, serial, plan, source, originals):
     require(len(inherited) == {'B02': 8, 'B03': 8, 'B04': 14, 'B05': 7, 'B06': 15, 'B07': 16,
                                'B08': 21, 'B09': 14, 'B10': 12, 'B11': 12, 'B12': 0}[stage], 'R342_STAGE_INHERITED_CASE_SELECTION')
     for case in inherited:
-        argv = json.loads(subprocess.run([sys.executable, '-B', str(plan / 'tools/dispatch5.py'),
-                          '--plan', str(plan), '--case', case], cwd=ROOT, capture_output=True, text=True,
-                          check=True).stdout)
-        selector = next(x.split('=', 1)[1] for x in argv if x.startswith('-Pandroid.testInstrumentationRunnerArguments.class='))
-        scope = next(x.split('=', 1)[1] for x in argv if x.startswith('-Pandroid.testInstrumentationRunnerArguments.r30Sandbox='))
-        run_android_case(serial, source, originals, case_id=case, selector=selector, scope=scope)
+        run_inherited_android_case(serial, plan, source, originals, case)
     current_engineering = [case['id'] for case in selected if case['level'] == 'ENGINEERING']
     engineering_probes = [case['id'] for case in selected if case['level'] != 'ENGINEERING']
     awaiting_field = {case['id']: case['level'] for case in selected + inherited_cases if case['level'] != 'ENGINEERING'}

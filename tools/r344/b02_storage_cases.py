@@ -96,7 +96,7 @@ REFS={
     "R344-009":("b02-storage-suite.json","b02-custody.log","b02-snapshot.log","b02-full-raw-replacement.json","b02-full-raw-replacement.log",
                 "signed-report-readbacks.json","field211-b01-five-exports.json","b02-field211-predecessor-upgrade.json"),
     "R344-010":("b02-storage-suite.json","b02-retention.log","b02-table-growth.json","b02-deferred-replay.json","b02-deferred.log","b02-compaction.log","b02-compaction-logcat.txt","b02-compaction-readback.json"),
-    "R344-011":("b02-storage-suite.json","b02-overflow.log","b02-mutable-revision.json","b02-mutable.log","b02-research-after-drain.json"),
+    "R344-011":("b02-storage-suite.json","b02-inherited-writer.json","R341-B02-01-T02-native.log","R341-B02-01-T02-events.json","R341-B02-01-T02-argv.json","b02-overflow.log","b02-mutable-revision.json","b02-mutable.log","b02-research-after-drain.json"),
     "R344-012":("b02-storage-suite.json","persistBeforeProcessDeathAndRecordIndependentLoss.log",
                 "recoverAfterProcessDeathAndDrainOriginal.log","b02-writer-restart.json"),
     "R344-013":("b02-storage-suite.json","b02-startup.log","b02-startup-missing.log","b02-startup-attachment.json","b02-startup-member.bin","b02-startup-closed.frames","b02-startup-seed.log","b02-startup-upgrade.json","b02-seedPreviousStartupOriginals.log","b02-reopenPreviousStartupAfterCover.log"),
@@ -109,6 +109,16 @@ def verify(current,get_bytes,apk,run,verify_native_log):
             or report["run"]!=str(run) or report["apkSha256"]!=apk or report["failures"]
             or set(report["cases"])!=set(DEVICE_METHODS)):
         raise ValueError("B02_SIGNED_NATIVE_SUITE")
+    writer_case = "R341-B02-01-T02"
+    admission = json.loads(get_bytes("b02-inherited-writer.json"))
+    if (admission["case"] != writer_case or admission["sourceCommit"] != current["sourceCommit"]
+            or admission["run"] != str(run) or admission["apkSha256"] != apk or admission["exitCode"] != 0
+            or admission["before"] != admission["after"] or admission["after"]["apkSha256"] != apk
+            or admission["after"]["versionCode"] != current["versionCode"]
+            or admission["argv"] != json.loads(get_bytes(writer_case+"-argv.json"))
+            or admission["traceSha256"] != digest(get_bytes(writer_case+"-native.log"))
+            or admission["eventsSha256"] != digest(get_bytes(writer_case+"-events.json"))):
+        raise ValueError("B02_INHERITED_WRITER_RELEASE_IDENTITY")
     for case,entry in report["cases"].items():
         raw=get_bytes("b02-"+case+".log")
         if entry["exitCode"]!=0 or digest(raw)!=entry["sha256"] or DEVICE_METHODS[case] not in " ".join(entry["argv"]):
