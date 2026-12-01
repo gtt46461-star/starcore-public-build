@@ -141,6 +141,8 @@
 
 本卡签收原件。正例 `check-resume-transitions.jsonl`。反例 `check-resume-transitions-rejections.json`。由本批 runner 读回并校验内容。
 
+本批修订4补充授权 REV4-B01-LINT-1 仅适用于 B01-CTRL-02 的八个 lint 源码位置，具体方法和继承流程见 [B01 lint 政策补充](B01_LINT_AMENDMENT.md)。
+
 ## 本批精确文件白名单
 
 共同交付文件见 EXECUTION_POLICY.commonDeliveryFiles。逐方法说明本卡改动或保全依据。
@@ -154,6 +156,7 @@
 - `app/src/androidTest/java/com/ethk3/novaonepro/ReportCheckSliceR344Test.java`
 - `app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/ReportMetadataExportDeviceTest.java`
 - `app/src/main/cpp/report_native_cp4.c`
+- `app/src/main/java/com/ethk3/novaonepro/CheckpointAuditContinuationR343.java`
 - `app/src/main/java/com/ethk3/novaonepro/CompleteReportFileR927.java`
 - `app/src/main/java/com/ethk3/novaonepro/MainWriterFaultProjectionR342.java`
 - `app/src/main/java/com/ethk3/novaonepro/ModelEffectivenessAnalyzerR35.java`
@@ -178,9 +181,16 @@
 - `app/src/main/java/com/ethk3/novaonepro/RuntimeHealthLedgerR36.java`
 - `app/src/main/java/com/ethk3/novaonepro/RuntimeObservabilityR925.java`
 - `app/src/main/java/com/ethk3/novaonepro/RuntimeObservationScopeR341.java`
+- `app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java`
 - `app/src/main/java/com/ethk3/novaonepro/ServiceHeartbeatStore.java`
 - `app/src/main/java/com/ethk3/novaonepro/SoftwareAuditR925.java`
+- `app/src/main/java/com/ethk3/novaonepro/StorageBudgetR31.java`
+- `app/src/main/java/com/ethk3/novaonepro/StorageMaintenanceFileR82.java`
 - `app/src/main/java/com/ethk3/novaonepro/WriterFaultSnapshotViewR343.java`
+- `app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetR27.java`
+- `app/src/main/java/com/ethk3/novaonepro/strategyv2/QualityExperimentR341.java`
+- `app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchRetentionR30.java`
+- `app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchRetentionStoreR30.java`
 - `app/src/test/java/com/ethk3/novaonepro/Field173WriterFaultSnapshotScopeTest.java`
 - `gradle/wrapper/gradle-wrapper.properties`
 - `release/field211_plan_binding.json`

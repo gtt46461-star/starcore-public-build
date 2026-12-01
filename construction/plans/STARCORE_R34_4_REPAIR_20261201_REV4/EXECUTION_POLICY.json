@@ -113,6 +113,7 @@
         "app/src/androidTest/java/com/ethk3/novaonepro/ReportCheckSliceR344Test.java",
         "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/ReportMetadataExportDeviceTest.java",
         "app/src/main/cpp/report_native_cp4.c",
+        "app/src/main/java/com/ethk3/novaonepro/CheckpointAuditContinuationR343.java",
         "app/src/main/java/com/ethk3/novaonepro/CompleteReportFileR927.java",
         "app/src/main/java/com/ethk3/novaonepro/MainWriterFaultProjectionR342.java",
         "app/src/main/java/com/ethk3/novaonepro/ModelEffectivenessAnalyzerR35.java",
@@ -137,9 +138,16 @@
         "app/src/main/java/com/ethk3/novaonepro/RuntimeHealthLedgerR36.java",
         "app/src/main/java/com/ethk3/novaonepro/RuntimeObservabilityR925.java",
         "app/src/main/java/com/ethk3/novaonepro/RuntimeObservationScopeR341.java",
+        "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java",
         "app/src/main/java/com/ethk3/novaonepro/ServiceHeartbeatStore.java",
         "app/src/main/java/com/ethk3/novaonepro/SoftwareAuditR925.java",
+        "app/src/main/java/com/ethk3/novaonepro/StorageBudgetR31.java",
+        "app/src/main/java/com/ethk3/novaonepro/StorageMaintenanceFileR82.java",
         "app/src/main/java/com/ethk3/novaonepro/WriterFaultSnapshotViewR343.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetR27.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualityExperimentR341.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchRetentionR30.java",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchRetentionStoreR30.java",
         "app/src/test/java/com/ethk3/novaonepro/Field173WriterFaultSnapshotScopeTest.java",
         "gradle/wrapper/gradle-wrapper.properties",
         "release/field211_plan_binding.json",
@@ -873,5 +881,37 @@
     }
   ],
   "additionalSubissueCount": 1,
-  "acceptedBaselineReceiptSha256": "7a350abec2c511bc8bdb53dbe72c4bc14e5f4d3ef6ea5af4dceba1181cfac65f"
+  "acceptedBaselineReceiptSha256": "7a350abec2c511bc8bdb53dbe72c4bc14e5f4d3ef6ea5af4dceba1181cfac65f",
+  "b01LintAmendment": {
+    "id": "REV4-B01-LINT-1",
+    "parentCommit": "451bba4b787c538b928247bc13d29fdd9777b622",
+    "parentPolicySha256": "1a5c06125b7a25a2cbbfb51dcd7a942079c5e1f7b65e9e938dd4deb66a94d390",
+    "control": "B01-CTRL-02",
+    "methods": {
+      "app/src/main/java/com/ethk3/novaonepro/CheckpointAuditContinuationR343.java": [
+        "HEADER"
+      ],
+      "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java": [
+        "retentionOriginalRootR34"
+      ],
+      "app/src/main/java/com/ethk3/novaonepro/StorageBudgetR31.java": [
+        "scopeUsage"
+      ],
+      "app/src/main/java/com/ethk3/novaonepro/StorageMaintenanceFileR82.java": [
+        "rebuildAndSwap"
+      ],
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetR27.java": [
+        "parameterHashR342"
+      ],
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualityExperimentR341.java": [
+        "QualityExperimentR341"
+      ],
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchRetentionR30.java": [
+        "clean"
+      ],
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchRetentionStoreR30.java": [
+        "installProtectionUnitR34"
+      ]
+    }
+  }
 }

@@ -1,6 +1,6 @@
 {
   "sourceCommit": "0913044f00ad8696862f0e2a0cbe3caa1529b29e",
-  "count": 241,
+  "count": 247,
   "files": [
     {
       "path": ".github/workflows/build-apk.yml",
@@ -498,6 +498,7 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/CheckpointAuditContinuationR343.java",
       "batches": [
+        "B01",
         "B05"
       ],
       "existsInReviewedSource": true,
@@ -1139,6 +1140,7 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java",
       "batches": [
+        "B01",
         "B03"
       ],
       "existsInReviewedSource": true,
@@ -1223,6 +1225,28 @@
       "gitBlob": "5fedc467734b0a3b4d9279019ca3d45b1e336fdd",
       "sha256": "114ee449a4cadfc7a70bcfbc18ade01430289bbe46eb842b7ae067b462973aa7",
       "bytes": 29815,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/StorageBudgetR31.java",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": true,
+      "gitBlob": "244c5c17b5331a7304b0f06b4296442b05d64e83",
+      "sha256": "95059d1a2d4476e4bb0bcf09c512b53fdad0c47ef9f83ce4b00186ea89b743d7",
+      "bytes": 46554,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/StorageMaintenanceFileR82.java",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": true,
+      "gitBlob": "6e239ab2403d024b418acca8f8949678fd2adb27",
+      "sha256": "08f38e8427c5aea536d2a5afbcbd5636a6235626f53314362866d9dbbee97ece",
+      "bytes": 16089,
       "scope": "EXACT_REVIEWED_SOURCE"
     },
     {
@@ -1483,6 +1507,17 @@
       "gitBlob": "748992474dd190e2ff23a09179703df3e6917afe",
       "sha256": "30dc68e1d91bbe877086c00bd93cbd9946a45babc41114ff5209f797e6516b96",
       "bytes": 30583,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetR27.java",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": true,
+      "gitBlob": "9894422e936a576a4b592b68a1fca43158bdbb69",
+      "sha256": "b2dcc5c4db7eefde76019ee3047e460a574271e4e0c489cdc7113fd281379ccc",
+      "bytes": 13026,
       "scope": "EXACT_REVIEWED_SOURCE"
     },
     {
@@ -1889,6 +1924,17 @@
       "scope": "EXACT_REVIEWED_SOURCE"
     },
     {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualityExperimentR341.java",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": true,
+      "gitBlob": "c72b700811afcc5b5a739309e4d56057a78d938b",
+      "sha256": "d7e65848692fd296fb16e071a67fe67ec83c23aec710c40afd9d0bd77f7e067b",
+      "bytes": 5658,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayDatasetR27.java",
       "batches": [
         "B05"
@@ -2048,6 +2094,28 @@
       "gitBlob": "d3a92fdc7091cf2fd4d8ff1cf92229a2f8790fbc",
       "sha256": "35f4c68cbf7a9a0b6b555fbc491ffb57cddb5107f2268e3f3f38cc909754552d",
       "bytes": 7288,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchRetentionR30.java",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": true,
+      "gitBlob": "d0d5fdc9d8e0faa641c004414c04aee50a4f4d05",
+      "sha256": "6d19b9772012f618e9ed0f7b82b7c25c24a511f6abeda84a45fd097080502ca6",
+      "bytes": 12711,
+      "scope": "EXACT_REVIEWED_SOURCE"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchRetentionStoreR30.java",
+      "batches": [
+        "B01"
+      ],
+      "existsInReviewedSource": true,
+      "gitBlob": "0d532569fb1c968f07466f22e888785e3015a3c7",
+      "sha256": "3b4377e5c5a654fbe723cc0a47d54247c2a536b423ef0705f45f7a5383288557",
+      "bytes": 35270,
       "scope": "EXACT_REVIEWED_SOURCE"
     },
     {

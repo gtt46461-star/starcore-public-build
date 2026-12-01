@@ -3,6 +3,11 @@
   "scope": "PLAN_MATERIALS_NOT_PRODUCT_ACCEPTANCE",
   "files": [
     {
+      "path": "B01_LINT_AMENDMENT.md",
+      "bytes": 2094,
+      "sha256": "a6e1146d48635e2e33ae84f34dbc8d88bd7d31f6c9b5be1bd569f7b2d8707981"
+    },
+    {
       "path": "B02_B09_CODE_INTEGRATION.json",
       "bytes": 329957,
       "sha256": "5b1e742db3708e30c0845d3c427a0facc38300a5c688021e82641a872d7ad15f"
@@ -34,8 +39,8 @@
     },
     {
       "path": "CONSTRUCTION_PLAN.md",
-      "bytes": 156434,
-      "sha256": "cec554573092e2f000e138c89b1441d4b767e99c0f1ce60edd3aa23d975c9c0c"
+      "bytes": 157224,
+      "sha256": "1354ba52b80711ad956863feb60eeaa15f22371b25bb0886d5266764fa5d43f4"
     },
     {
       "path": "DELIVERY_AND_USER_REPORT_REVIEW.md",
@@ -54,8 +59,8 @@
     },
     {
       "path": "EXECUTION_POLICY.json",
-      "bytes": 40108,
-      "sha256": "1a5c06125b7a25a2cbbfb51dcd7a942079c5e1f7b65e9e938dd4deb66a94d390"
+      "bytes": 41991,
+      "sha256": "9fa3fd5fbbe02c46d3d00c119f1017676874b969af94c502d14845b3125e7c12"
     },
     {
       "path": "FILE_MODIFICATION_MATRIX.md",
@@ -104,8 +109,8 @@
     },
     {
       "path": "SOURCE_ANCHORS_222.json",
-      "bytes": 92251,
-      "sha256": "78929f1404688bda4249e1533f809ab3e001d5a6adf13acdf3b18b3ca2eab190"
+      "bytes": 94607,
+      "sha256": "5bc57f85044653c17ecf95f11628d0d15936540de872978d456684897ec8dd6c"
     },
     {
       "path": "STRICT_BATCH_EXECUTION.md",
@@ -299,8 +304,8 @@
     },
     {
       "path": "batches/B01.md",
-      "bytes": 18275,
-      "sha256": "05fb67dd4c2619a50c76b1858084c09858a3c9d7d1d42ed49143822983fbe39e"
+      "bytes": 19068,
+      "sha256": "7b521134c2989f278d4ea061f773f07cc227599e6de118c72b6274508f1a5020"
     },
     {
       "path": "batches/B02.md",
@@ -661,6 +666,11 @@
       "path": "evidence/report220/report220.part010",
       "bytes": 776462,
       "sha256": "e293bbb50436b484f204466ec0013c29967374950d0c885aea69dce1fcf84fe9"
+    },
+    {
+      "path": "tools/apply_b01_policy_amendment.py",
+      "bytes": 2557,
+      "sha256": "03a2b3759c4f60287b6fa08ab7ad71ef4139ec11710455284573d68e970393e1"
     },
     {
       "path": "tools/audit_220_family_pipeline.py",
