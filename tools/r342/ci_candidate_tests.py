@@ -244,6 +244,44 @@ def run_b01_export_cases(campaign, apk, build, originals):
     run_native(driver.DEVICE, driver, build, originals, compact[0])
 
 
+def observe_isolated_b01_cases(serial, apk, build, originals):
+    # A broken report UI must not discard independent API 34 observations.
+    from b01_report_cases import run_isolated_cases
+    output = originals / 'independent-native'
+    output.mkdir()
+    require('Success' in adb(serial, 'install', apk), 'B01_NATIVE_PREFLIGHT_INSTALL')
+    try:
+        identity = installed(serial, output / 'installed.txt')
+        require(identity['apkSha256'] == build['apkSha256'], 'B01_NATIVE_TARGET_CHANGED')
+        tests, = (ROOT / 'app/build/outputs/apk/androidTest/debug').glob('*.apk')
+        require('Success' in adb(serial, 'install', '-r', '-t', tests), 'B01_NATIVE_PREFLIGHT_TEST_INSTALL')
+        cases, failures = run_isolated_cases(serial, output)
+        write_json(output / 'native-cases.json', dict(sourceCommit=build['sourceCommit'],
+                   run=build['ciRun'], installed=identity, testApkSha256=sha(tests), cases=cases, failures=failures))
+    finally:
+        require('Success' in adb(serial, 'uninstall', PACKAGE), 'B01_NATIVE_PREFLIGHT_UNINSTALL')
+
+
+def predecessor_report(driver, serial, originals, tag):
+    adb(serial, 'shell', 'pm', 'grant', PACKAGE, 'android.permission.POST_NOTIFICATIONS')
+    try:
+        driver.report_entry()
+        driver.wait_for_report(tag)
+    except Exception:
+        # Record navigation state without exporting potentially sensitive screen text.
+        import xml.etree.ElementTree as ET
+        last = driver.OUT / 'entry-1-last.xml'
+        if last.is_file():
+            nodes = list(ET.parse(last).getroot().iter('node'))
+            write_json(originals / (tag + '-navigation.json'), {
+                'uiSha256': sha(last), 'packages': sorted({n.get('package', '') for n in nodes}),
+                'reportButtonVisible': any(n.get('text', '').startswith(driver.REPORT) for n in nodes),
+                'menuVisible': any(n.get('text') == '完整检测报告' for n in nodes),
+                'createActionVisible': any(n.get('text') == driver.CREATE for n in nodes),
+            })
+        raise
+
+
 def verify_previous_field211_upgrade(serial, apk, release, build, originals):
     import tempfile
     import report_ui_driver as driver
@@ -267,8 +305,7 @@ def verify_previous_field211_upgrade(serial, apk, release, build, originals):
                 'FIELD211_PREVIOUS_RELEASE_INSTALLATION')
         driver.commit = old_source
         driver.out = {'reportReadbacks': [], 'activeProfile': 'COMPACT_DIAGNOSTIC'}
-        driver.report_entry()
-        driver.wait_for_report('field211-predecessor-original')
+        predecessor_report(driver, serial, originals, 'field211-predecessor-original')
         from b01_report_cases import instrument_command, verify_native_log
         import uuid
         require(re.fullmatch(r"emulator-[0-9]+",serial) and adb(serial,"shell","getprop","ro.kernel.qemu")=="1",
@@ -289,8 +326,7 @@ def verify_previous_field211_upgrade(serial, apk, release, build, originals):
                 'FIELD211_PREVIOUS_COVER_IDENTITY')
         driver.commit = build['sourceCommit']
         driver.out = {'reportReadbacks': [], 'activeProfile': 'COMPACT_DIAGNOSTIC'}
-        driver.report_entry()
-        driver.wait_for_report('field211-predecessor-cover')
+        predecessor_report(driver, serial, originals, 'field211-predecessor-cover')
         upgraded_db = upgrade_readback.capture(adb, serial, work/'after', PACKAGE, release['databaseName'])
         proof = upgrade_readback.verify(original_db, upgraded_db)
         import sqlite3
@@ -483,6 +519,8 @@ def main():
     campaign = signed_report_campaign(serial,originals,sha(apk),baseline_sha) if current211 or stage == 'B12' else None
     extra_report_cases = None
     if current211 and current211['repairBatch'] == 'B01':
+        sys.path.insert(0,str(ROOT/'tools/r344'))
+        observe_isolated_b01_cases(serial, apk, build, originals)
         verify_previous_field211_upgrade(serial, apk, release, build, originals)
         extra_report_cases = lambda: run_b01_export_cases(campaign, apk, build, originals)
     cover_install(serial, temp / baseline_name, apk, release, originals, campaign, baseline_identity, extra_report_cases)

@@ -129,23 +129,38 @@ def memo_observations(log):
     return b''.join(lines),rejected
 
 
+def run_isolated_cases(serial, originals):
+    cases, failures = {}, {}
+    for name, method in NATIVE.items():
+        argv = instrument_command(serial, method, 'R344-b01-' + name + '-' + uuid.uuid4().hex[:20])
+        path = originals / f'field211-b01-{name}.log'
+        with path.open('xb') as log:
+            try:
+                result = subprocess.run(argv, stdout=log, stderr=subprocess.STDOUT, timeout=360)
+                code = result.returncode
+            except subprocess.TimeoutExpired:
+                code = 124
+                from ci_candidate_tests import PACKAGE, adb
+                adb(serial, 'shell', 'am', 'force-stop', PACKAGE)
+        cases[name] = {'argv': argv, 'exitCode': code, 'sha256': sha(path)}
+        try:
+            require(code == 0, 'B01_NATIVE_COMMAND_FAILED:' + name)
+            verify_native_log(path.read_bytes())
+        except (ValueError, RuntimeError, AssertionError) as error:
+            failures[name] = str(error)
+    return cases, failures
+
+
 def run_native(serial, ui, build, originals, retained):
     from ci_candidate_tests import PACKAGE, adb, installed
     from report_interactions import await_json, delivery_index, provider_readback, verify_published_zip
 
     tests, = (ROOT / 'app/build/outputs/apk/androidTest/debug').glob('*.apk')
-    require('Success' in adb(serial, 'install', '-t', tests), 'B01_SAME_SIGNATURE_TEST_INSTALL')
+    require('Success' in adb(serial, 'install', '-r', '-t', tests), 'B01_SAME_SIGNATURE_TEST_INSTALL')
     before = installed(serial, originals / 'field211-b01-native-installed.txt')
     require(before['apkSha256'] == build['apkSha256'], 'B01_NATIVE_TARGET_CHANGED')
-    cases = {}
-    for name, method in NATIVE.items():
-        argv = instrument_command(serial, method, 'R344-b01-' + name + '-' + uuid.uuid4().hex[:20])
-        path = originals / f'field211-b01-{name}.log'
-        with path.open('xb') as log:
-            result = subprocess.run(argv, stdout=log, stderr=subprocess.STDOUT, timeout=360)
-        require(result.returncode == 0, 'B01_NATIVE_COMMAND_FAILED:' + name)
-        verify_native_log(path.read_bytes())
-        cases[name] = {'argv': argv, 'exitCode': result.returncode, 'sha256': sha(path)}
+    cases, failures = run_isolated_cases(serial, originals)
+    require(not failures, 'B01_NATIVE_CASES_FAILED:' + ','.join(failures))
     cursor=(originals/'field211-b01-cursor-rejections.log').read_bytes()
     write_json(originals/'check-resume-transitions-rejections.json',cursor_rejections(cursor))
     lines,rejected=memo_observations((originals/'field211-b01-memo-budget.log').read_bytes())
