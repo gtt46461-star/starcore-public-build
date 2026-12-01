@@ -60,7 +60,9 @@ def verify_low_disk_resume(ui, build, retained, originals):
     before = installed(serial, originals / 'field211-b01-low-space-install.txt')
     require(before['apkSha256'] == build['apkSha256'], 'R344_B01_LOW_SPACE_INSTALLED_BYTES')
     available_before = available_data_kib(ui)
-    amount_mib = (available_before - 225 * 1024) // 1024
+    # Leave room for the durable control records above their 256 MiB floor.
+    # Snapshot admission adds the existing 18 MiB metadata reserve and still refuses.
+    amount_mib = (available_before - 267 * 1024) // 1024
     require(256 <= amount_mib <= 10 * 1024, 'R344_B01_LOW_SPACE_FIXTURE_CAPACITY')
     scratch = '/data/local/tmp/r344-storage-' + uuid.uuid4().hex
     previous = document(ui, REPORT_ROOT + '/current-job.json')
@@ -71,11 +73,12 @@ def verify_low_disk_resume(ui, build, retained, originals):
 
     try:
         ui.adb('shell', 'fallocate', '-l', str(amount_mib * 1024 * 1024), scratch, check=False)
-        if available_data_kib(ui) > 245 * 1024:
+        if available_data_kib(ui) > 272 * 1024:
             ui.adb('shell', 'dd', 'if=/dev/zero', 'of=' + scratch, 'bs=1048576',
                    'count=' + str(amount_mib), 'conv=fsync', timeout=240)
         measured = available_data_kib(ui)
-        require(80 * 1024 <= measured < 256 * 1024, 'R344_B01_LOW_SPACE_FIXTURE_NOT_ESTABLISHED')
+        require(260 * 1024 <= measured <= 272 * 1024, 'R344_B01_LOW_SPACE_FIXTURE_NOT_ESTABLISHED')
+        print(f'R344_B01_DISK_PRESSURE availableKiB={measured}', flush=True)
         ui.report_entry()
 
         def paused():
