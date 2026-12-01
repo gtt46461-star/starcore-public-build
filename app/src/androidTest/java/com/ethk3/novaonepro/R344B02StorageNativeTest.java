@@ -70,6 +70,7 @@ public final class R344B02StorageNativeTest {
             db.beginTransaction();
             try {
                 DrawDependencyInputCP12.schemaWithinMigration(db);
+                RetentionRevisionSchemaCP12.installGrowthMeter(db,"draws");
                 db.execSQL("INSERT INTO v57_research_input_pin_r967 VALUES('b02','draws',?)",new Object[]{first});
                 db.execSQL("INSERT INTO v57_research_task_r967 VALUES('b02','RUNNING')");
                 db.setTransactionSuccessful();
@@ -102,9 +103,13 @@ public final class R344B02StorageNativeTest {
             assertEquals(5000,retained);
             assertEquals(1,preserved);
             assertEquals(0,integer(db,"SELECT count(*) FROM draws WHERE issue=?",first));
+            long inserts=integer(db,"SELECT inserted_rows FROM r344_retention_growth WHERE source_table='draws'");
+            long deletes=integer(db,"SELECT deleted_rows FROM r344_retention_growth WHERE source_table='draws'");
+            assertEquals(added,inserts);
+            assertEquals(added-retained,deletes);
             emit("HOT_TAIL_READBACK",new JSONObject().put("added",added).put("retained",retained)
                     .put("retired",added-retained).put("pinnedIssue",first).put("pinnedCopies",preserved)
-                    .put("dbBytes",path.length()).put("afterRollback",retained));
+                    .put("insertEvents",inserts).put("deleteEvents",deletes).put("dbBytes",path.length()).put("afterRollback",retained));
         }
     }
 
@@ -185,6 +190,73 @@ public final class R344B02StorageNativeTest {
                 .put("profileRejection","REPORT_CLEANUP_PROFILE_OR_SNAPSHOT_MISMATCH")
                 .put("leaseRejection","REPORT_CLEANUP_ACTIVE_SHARE").put("deliverySha",ReportArchiveCP4.hash(new File(target,"delivery/index.json"))));
         }finally{if(fixture.isDirectory())ReportBudgetSU2.deleteTree(fixture);}
+    }
+
+    @Test public void sealedTaskFaultOpensNewRevisionAndProtectsOpenMinute() throws Exception {
+        Context app=sandbox();
+        DbStore store=new DbStore(app);
+        try{
+            DatabaseCoordinator owner=store.coordinatorForResearchR952();
+            DatabaseCoordinator.WriteContext prep=DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.MIGRATION,"R344_MUTABLE_FIXTURE");
+            owner.runAtomicWriteOrThrowF01(prep,db->{
+                SchemaR27.ensureR31Observations(db);SchemaR27.ensureR31WriteProtocol(db);
+                RuntimeFaultOriginalStoreR335.ensureSchema(db);
+                db.execSQL("WITH RECURSIVE n(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM n WHERE i<1030)"
+                      +" INSERT INTO r31_runtime_fault SELECT printf('protected-%04d',i),'other','owner',NULL,'existing','BODY','BUG',"
+                      +"printf('unknown-%04d',i),1,'[]','','unproven','[]','','unproven','ROLLED_BACK','fixture',1,1,1,1,2,256 FROM n");
+                return 1;
+            });
+            String task="R344_TEST_REPLAY",epoch="R344_TEST_OWNER";
+            com.ethk3.novaonepro.strategyv2.RuntimeFaultEvidenceR31 fault=com.ethk3.novaonepro.strategyv2.RuntimeFaultEvidenceR31
+                    .capture(new IllegalStateException("R344_STORAGE_ENGINEERING_FAILURE"),"TASK_BODY");
+            // Replay an observed producer timestamp through the same private SQLite producer as observeAttemptR31.
+            java.lang.reflect.Method record=com.ethk3.novaonepro.strategyv2.ResearchPoolR27.class.getDeclaredMethod(
+                    "persistFaultR31",android.database.sqlite.SQLiteDatabase.class,String.class,String.class,
+                    com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.Claim.class,String.class,
+                    com.ethk3.novaonepro.strategyv2.RuntimeFaultEvidenceR31.class,long.class,long.class);
+            record.setAccessible(true);
+            long now=System.currentTimeMillis(),past=now-180000,minute=Math.floorDiv(past,60000L);
+            owner.runAtomicWriteOrThrowF01(prep,db->{
+                try{
+                    record.invoke(null,db,task,epoch,null,"BODY",fault,past,1L);
+                    record.invoke(null,db,task,epoch,null,"BODY",fault,past,2L);
+                    record.invoke(null,db,task,epoch,null,"BODY",fault,now+360000,3L);
+                }catch(ReflectiveOperationException failed){throw new IllegalStateException(failed);}
+                return 1;
+            });
+            String id=com.ethk3.novaonepro.strategyv2.StatsR27.sha256(task+"|"+epoch+"|"+fault.fingerprint+"|"+minute);
+            String first=FaultOriginalCodecR335.sha256(RuntimeFaultOriginalStoreR335.hot(store.readable(),id));
+            RuntimeFaultOriginalStoreR335 archive=new RuntimeFaultOriginalStoreR335();
+            long until=SystemClock.elapsedRealtime()+45000;
+            while(RuntimeFaultOriginalStoreR335.hot(store.readable(),id)!=null && SystemClock.elapsedRealtime()<until){
+                archive.runOne(store,until);SystemClock.sleep(50);
+            }
+            Map<String,Object> sealed=RuntimeFaultOriginalStoreR335.readHotCold(store.readable(),app.getFilesDir(),id);
+            assertEquals(2L,sealed.get("occurrences"));
+            assertNull(RuntimeFaultOriginalStoreR335.hot(store.readable(),id));
+            String next=RuntimeFaultOriginalStoreR335.taskFaultRevision(store.readable(),task,epoch,fault.fingerprint,minute);
+            assertNotEquals(id,next);
+            owner.runAtomicWriteOrThrowF01(prep,db->{
+                try{record.invoke(null,db,task,epoch,null,"BODY",fault,past,4L);}
+                catch(ReflectiveOperationException failed){throw new IllegalStateException(failed);}
+                return 1;
+            });
+            assertEquals(1L,integer(store.readable(),"SELECT occurrences FROM r31_runtime_fault WHERE event_id=?",next));
+            assertEquals(1L,integer(store.readable(),"SELECT count(*) FROM r31_runtime_fault WHERE task_id=? AND minute_bucket=?",
+                    task,Long.toString(Math.floorDiv(now+360000,60000L))));
+            File body=new File(new File(app.getFilesDir(),RuntimeFaultOriginalStoreR335.DIRECTORY),first+".row");
+            assertEquals(first,ReportArchiveCP4.hash(body));
+            try(java.io.RandomAccessFile corrupt=new java.io.RandomAccessFile(body,"rw")){
+                int original=corrupt.read();corrupt.seek(0);corrupt.write(original^1);corrupt.getFD().sync();
+                try{RuntimeFaultOriginalStoreR335.readHotCold(store.readable(),app.getFilesDir(),id);fail("Accepted corrupted cold body");}
+                catch(java.io.IOException rejected){assertTrue(rejected.getMessage().contains("R335")); }
+                finally{corrupt.seek(0);corrupt.write(original);corrupt.getFD().sync();}
+            }
+            assertEquals(first,ReportArchiveCP4.hash(body));
+            emit("MUTABLE_REVISION",new JSONObject().put("sealedEvent",id).put("sealedOriginal",first)
+                    .put("sealedOccurrences",sealed.get("occurrences")).put("nextEvent",next)
+                    .put("nextOccurrences",1).put("openMinuteRows",1).put("corruptOriginalRejected",true));
+        }finally{store.close();}
     }
 
     @Test public void persistBeforeProcessDeathAndRecordIndependentLoss() throws Exception {

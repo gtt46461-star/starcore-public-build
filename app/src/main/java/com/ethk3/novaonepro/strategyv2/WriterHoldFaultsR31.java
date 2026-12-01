@@ -241,7 +241,7 @@ public final class WriterHoldFaultsR31 {
                 File file = new File(dir, name(event));
                 int count = entries(dir).length;
                 if (!file.exists()) {
-                    if (count >= MAX_FILES || dir.getUsableSpace() < 4L * 1024 * 1024)
+                    if (count >= MAX_FILES || new android.os.StatFs(dir.getPath()).getAvailableBytes() < 4L * 1024 * 1024)
                         throw new IOException("WRITER_SPOOL_BUDGET");
                     String body = JsonR27.write(event.outboxRow());
                     Map<String,Object> envelope = new LinkedHashMap<>();

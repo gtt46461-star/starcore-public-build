@@ -130,6 +130,7 @@ def verify_failed_publication(serial,source,apk,job,output):
 
 
 DEVICE_METHODS = {
+    "mutable": "R344B02StorageNativeTest#sealedTaskFaultOpensNewRevisionAndProtectsOpenMinute",
     "retention": "R344B02StorageNativeTest#preservesPinnedInputWhileAdvancingPastFiveThousand",
     "custody": "ReportSnapshotRecoveryR344Test#listsDistinctFailedSnapshotsWithoutRetiringAnyOriginal",
     "snapshot": "ReportSnapshotRecoveryR344Test#durableSnapshotStaysUsableBeforeAttachmentClosure",
@@ -156,6 +157,34 @@ def run_device(serial, build, output):
         try:
             proc.check_returncode()
             verify_native_log(proc.stdout)
+            if case=="retention":
+                line,=re.findall(rb"^INSTRUMENTATION_STATUS: r344Storage=(.+)$",proc.stdout,re.MULTILINE)
+                value=json.loads(line)
+                if (value["source"]!=source or value["phase"]!="HOT_TAIL_READBACK" or value["insertEvents"]!=5016
+                        or value["retained"]!=5000 or value["deleteEvents"]!=16 or value["afterRollback"]!=5000
+                        or value["pinnedCopies"]!=1 or value["dbBytes"]<=0):
+                    raise ValueError("B02_RETENTION_METER_READBACK")
+                write(output/"b02-table-growth.json",dict(context,argv=argv,exitCode=proc.returncode,
+                      rawSha256=digest(proc.stdout),readback=value))
+            if case=="mutable":
+                line,=re.findall(rb"^INSTRUMENTATION_STATUS: r344Storage=(.+)$",proc.stdout,re.MULTILINE)
+                value=json.loads(line)
+                if (value["source"]!=source or value["sealedOccurrences"]!=2 or value["nextOccurrences"]!=1
+                        or value["sealedEvent"]==value["nextEvent"] or value["openMinuteRows"]!=1
+                        or not value["corruptOriginalRejected"]):
+                    raise ValueError("B02_MUTABLE_REVISION_READBACK")
+                write(output/"b02-mutable-revision.json",dict(context,argv=argv,exitCode=proc.returncode,
+                    rawSha256=digest(proc.stdout),readback=value))
+            if case=="overflow":
+                import base64
+                line,=re.findall(rb"^INSTRUMENTATION_STATUS: field173Readback=(.+)$",proc.stdout,re.MULTILINE)
+                value=json.loads(line)
+                facts=value["readback"]
+                if (facts["rows"]!=2 or not re.fullmatch(r"[0-9a-f]{64}",facts["researchDatasetSha256"])
+                        or facts["depthBeforeResearch"]>=24 or facts["verifiedOverflowEvents"]!=26):
+                    raise ValueError("B02_RESEARCH_AFTER_DRAIN_READBACK")
+                write(output/"b02-research-after-drain.json",dict(context,argv=argv,exitCode=proc.returncode,
+                    rawSha256=digest(proc.stdout),readback=facts))
             outcomes[case]={"argv":argv,"exitCode":proc.returncode,"sha256":digest(proc.stdout)}
         except (RuntimeError,ValueError,subprocess.CalledProcessError) as exc:
             failures[case]=str(exc)

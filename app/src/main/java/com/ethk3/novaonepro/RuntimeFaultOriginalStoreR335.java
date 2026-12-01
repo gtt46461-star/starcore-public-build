@@ -140,7 +140,7 @@ public final class RuntimeFaultOriginalStoreR335 implements RuntimeFaultArchiveB
             Object value = row[i];
             if (value == null) cells[i] = new FaultOriginalCodecR335.Cell('N', new byte[0]);
             else if (value instanceof Long || value instanceof Integer) cells[i] = new FaultOriginalCodecR335.Cell('I',
-                    ByteBuffer.allocate(Long.BYTES).putLong(((Number) value).longValue()).array());
+                    ByteBuffer.allocate(Long.SIZE / Byte.SIZE).putLong(((Number) value).longValue()).array());
             else if (value instanceof String) cells[i] = new FaultOriginalCodecR335.Cell('T',
                     ((String) value).getBytes(java.nio.charset.StandardCharsets.UTF_8));
             else throw new IOException("R335_FAULT_OVERFLOW_CELL");

@@ -19,6 +19,10 @@ import com.ethk3.novaonepro.DatabaseCoordinator.WriteRejectedR31;
 import com.ethk3.novaonepro.strategyv2.FailureDispositionR31;
 import com.ethk3.novaonepro.strategyv2.JsonR27;
 import com.ethk3.novaonepro.strategyv2.SchemaR27;
+import com.ethk3.novaonepro.strategyv2.ReplayDatasetR27;
+import com.ethk3.novaonepro.strategyv2.ResearchInputPinR30R1;
+import com.ethk3.novaonepro.strategyv2.ReplayKnowledgeStoreR31;
+import com.ethk3.novaonepro.strategyv2.ResearchWriteQueueR27;
 import com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31;
 import com.ethk3.novaonepro.Field173NativeEvidence.Checks;
 import java.io.File;
@@ -361,6 +365,40 @@ public final class R343WriterRuntimeInstrumentedTest {
                     }
                 }
                 checks.equal(26L, verified, "Every overflow event opens through its byte-verified locator");
+                // Exercise the research queue independently of fault receipts, with two explicitly
+                // disposable draw inputs, no model training, and the real replay pin and reader.
+                long depth=stat(WriterHoldFaultsR31.snapshot(),"pending");
+                checks.require(depth<WriterHoldFaultsR31.RESEARCH_BACKPRESSURE_AT,"Research is eligible again");
+                Field173NativeEvidence.prepareResearchSchema(store);
+                Models.Draw one=fixtureDraw("202611250100",System.currentTimeMillis()-120000);
+                Models.Draw two=fixtureDraw("202611250101",System.currentTimeMillis()-60000);
+                checks.equal(2,store.saveDraws(List.of(one,two)),"Fixture inputs committed via ingress");
+                java.util.List<ReplayDatasetR27.Row> rows=new java.util.ArrayList<>();
+                try(Cursor c=store.readable().rawQuery("SELECT issue,n1,n2,n3,n4,n5,n6,n7,n8,n9,n10 FROM draws"
+                        +" WHERE issue IN (?,?) AND dirty=0 ORDER BY issue",new String[]{one.issue,two.issue})){
+                    while(c.moveToNext()){
+                        int[] digits=new int[10];for(int n=0;n<digits.length;n++)digits[n]=c.getInt(n+1);
+                        rows.add(new ReplayDatasetR27.Row(c.getString(0),ReplayDatasetR27.ordinalOf(c.getString(0)),digits));
+                    }
+                }
+                checks.equal(2,rows.size(),"Both replay rows reopened");
+                ReplayDatasetR27 data=ReplayDatasetR27.of(rows);
+                long revision=ResearchInputPinR30R1.revision(store.readable(),data.datasetHash),at=System.currentTimeMillis();
+                checks.require(ResearchInputPinR30R1.load(store.readable(),data.datasetHash)==null,"Dataset original is new");
+                ResearchWriteQueueR27.Batch publication=new ResearchWriteQueueR27.Batch();
+                ResearchInputPinR30R1.append(publication,data,revision,at);
+                ReplayKnowledgeStoreR31.appendR31(publication,data,revision,"NEW_INPUT_PINNED",at);
+                checks.require(new ResearchWriteQueueR27(store).submit("R27_REPLAY_DATASET",publication,()->false),"Research producer committed");
+                ResearchInputPinR30R1.Pin pin=ResearchInputPinR30R1.load(store.readable(),data.datasetHash);
+                checks.require(pin!=null,"Pinned dataset reopened");
+                checks.equal(data.datasetHash,pin.data.datasetHash,"Research input hash survived publication");
+                checks.equal(revision,pin.revision,"Correct revision was published");
+                checks.equal(2,pin.data.size(),"Exact input count reopened");
+                checks.record("researchDatasetSha256",pin.data.datasetHash);
+                checks.record("researchRevision",pin.revision);
+                checks.record("rows",pin.data.size());
+                checks.record("replayReadback",ReplayKnowledgeStoreR31.report(store.readable()));
+                checks.record("depthBeforeResearch",depth);
                 checks.record("verifiedOverflowEvents", verified);
                 checks.record("protectedMutableRows", 2000);
                 checks.record("drain", drainFields(WriterHoldFaultsR31.snapshot()));
