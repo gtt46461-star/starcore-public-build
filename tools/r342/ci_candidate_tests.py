@@ -36,6 +36,18 @@ def installed(serial, destination):
     return {'versionCode': int(package[1]), 'uid': int(uid[1]), 'apkSha256': digest}
 
 
+def capture_report_failure(serial, destination, source):
+    root=f'/data/user/0/{PACKAGE}/files/r981_reports'
+    def document(path):
+        result=subprocess.run(['adb','-s',serial,'shell','cat',path],capture_output=True,text=True)
+        return json.loads(result.stdout) if result.returncode==0 and result.stdout.strip() else {}
+    pointer=document(root+'/current-job.json')
+    job=pointer.get('jobId','')
+    state=document(f'{root}/jobs/{job}/job.json') if re.fullmatch(r'[0-9a-f]{64}',job) else {}
+    write_json(destination,dict(sourceCommit=source,pointer=pointer,job={k:state.get(k) for k in
+               ('jobId','requestId','stage','resumeStage','lastReason','attempt','revision','snapshotBytes')}))
+
+
 def cover_install(serial, baseline, apk, release, originals, signed_reports=None, baseline_identity=None,
                   extra_report_cases=None):
     baseline_code = baseline_identity['versionCode'] if baseline_identity else BASELINE_CODE
@@ -46,8 +58,25 @@ def cover_install(serial, baseline, apk, release, originals, signed_reports=None
     before = installed(serial, originals / 'baseline-installed.txt')
     require(before['versionCode'] == baseline_code and before['apkSha256'] == baseline_sha,
             'COVER_BASELINE_IDENTITY_MISMATCH')
+    baseline_failure = None
     if signed_reports:
-        signed_reports('baseline', 'COMPACT_DIAGNOSTIC', baseline_source)
+        # Keep every failed baseline attempt. An immutable predecessor uses the
+        # ordinary report entry again on the same installation after a terminal
+        # UI failure; the canonical receipt still needs an actual delivered ZIP.
+        attempts = 3 if extra_report_cases else 1
+        for ordinal in range(1,attempts+1):
+            try:
+                signed_reports('baseline','COMPACT_DIAGNOSTIC',baseline_source)
+                baseline_failure = None
+                break
+            except RuntimeError as error:
+                if not extra_report_cases or str(error) != 'REPORT_NOT_READY_ON_EMULATOR':
+                    raise
+                baseline_failure = str(error)
+                for failure in originals.glob('baseline-*-failure.cms'):
+                    shutil.copyfile(failure,originals / (f'previous211-attempt-{ordinal}-' + failure.name))
+                capture_report_failure(serial, originals/f'previous211-attempt-{ordinal}.json', baseline_source)
+                adb(serial,'shell','am','force-stop',PACKAGE)
         adb(serial, 'shell', 'am', 'force-stop', PACKAGE)
     original_db=None
     if (ROOT/'release/field211_plan_binding.json').exists():
@@ -86,6 +115,8 @@ def cover_install(serial, baseline, apk, release, originals, signed_reports=None
     if extra_report_cases:
         extra_report_cases()
     require('Success' in adb(serial, 'uninstall', PACKAGE), 'DISPOSABLE_BASELINE_UNINSTALL_FAILED')
+    if baseline_failure is not None:
+        raise RuntimeError('B01_PREVIOUS_211_REPORT_UNDELIVERED:' + baseline_failure)
 
 
 def signed_report_campaign(serial, originals, apk_sha, baseline_apk_sha=BASELINE_APK):
