@@ -1,0 +1,20 @@
+test_boolean_counter_equal_to_one_rejected (test_b01_report_semantics.SignedReportProjectionTest.test_boolean_counter_equal_to_one_rejected) ... ok
+test_cancelled_claiming_complete_rejected (test_b01_report_semantics.SignedReportProjectionTest.test_cancelled_claiming_complete_rejected) ... ok
+test_changed_saved_row_outside_sample_rejected_at_revalidation (test_b01_report_semantics.SignedReportProjectionTest.test_changed_saved_row_outside_sample_rejected_at_revalidation) ... ok
+test_manipulated_outcome_summary_still_totaling_96_rejected (test_b01_report_semantics.SignedReportProjectionTest.test_manipulated_outcome_summary_still_totaling_96_rejected) ... ok
+test_manipulated_state_summary_still_totaling_96_rejected (test_b01_report_semantics.SignedReportProjectionTest.test_manipulated_state_summary_still_totaling_96_rejected) ... ok
+test_negative_dependency_or_slice_cancellation_retains_typed_outcomes (test_b01_report_semantics.SignedReportProjectionTest.test_negative_dependency_or_slice_cancellation_retains_typed_outcomes) ... ok
+test_normal_009_and_010_regressions_rejected (test_b01_report_semantics.SignedReportProjectionTest.test_normal_009_and_010_regressions_rejected) ... ok
+test_normal_018_success_leaves_unproven_business_intact (test_b01_report_semantics.SignedReportProjectionTest.test_normal_018_success_leaves_unproven_business_intact) ... ok
+test_normal_018_timeout_rejected_even_when_totals_are_correct (test_b01_report_semantics.SignedReportProjectionTest.test_normal_018_timeout_rejected_even_when_totals_are_correct) ... ok
+test_raw_duplicate_check_id_rejected (test_b01_report_semantics.SignedReportProjectionTest.test_raw_duplicate_check_id_rejected) ... ok
+test_real_220_preserves_95_and_read_error (test_b01_report_semantics.SignedReportProjectionTest.test_real_220_preserves_95_and_read_error) ... ok
+test_retained_three_samples_cannot_contradict_full_rows (test_b01_report_semantics.SignedReportProjectionTest.test_retained_three_samples_cannot_contradict_full_rows) ... ok
+test_same_size_id_substitution_rejected (test_b01_report_semantics.SignedReportProjectionTest.test_same_size_id_substitution_rejected) ... ok
+test_unreadable_source_disguised_as_executed_fails_normal_only (test_b01_report_semantics.SignedReportProjectionTest.test_unreadable_source_disguised_as_executed_fails_normal_only) ... ok
+test_unsealed_registry_rejected (test_b01_report_semantics.SignedReportProjectionTest.test_unsealed_registry_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.096s
+
+OK
