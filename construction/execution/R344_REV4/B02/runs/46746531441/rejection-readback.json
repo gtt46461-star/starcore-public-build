@@ -1,0 +1,186 @@
+{
+  "run": "46746531441",
+  "sourceCommit": "14a0e7471da3dfa7d26ac72ecdf1c50a556eacab",
+  "sourceTree": "8a6129e0b7a3312c63a4505b9800e2d31069374a",
+  "dispatchCommit": "499298a27d3f35d96d45237b12b112884b076041",
+  "conclusion": "REJECTED_IN_SIGNED_ANDROID_VERIFICATION",
+  "versionCode": 577311233,
+  "signedApkBytes": 29998488,
+  "signedApkSha256": "a0223f9f89dc1350b32f60b51b90a6029c498d22535b7b4cb10adf325732164b",
+  "signer": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+  "ciBuildReceiptSha256": "22cc889e52a276ec1cb731a36f542266efe4471e4d2b026068cc3ac293c9c007",
+  "workflowOriginalsArtifactId": 15543897268,
+  "androidObservationsArtifactId": 15545281181,
+  "signedBuildArtifactId": 15543572438,
+  "existingWorkflowUrl": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46746531441",
+  "successfulStorageCases": {
+    "compaction": 0,
+    "mutable": 0,
+    "retention": 0,
+    "custody": 0,
+    "snapshot": 0,
+    "startup-missing": 0,
+    "startup": 0
+  },
+  "rejections": {
+    "R344-009": "Failed FULL_RAW snapshot still FAILED when READY required",
+    "R344-010": "SQLiteConstraintException R930_APPEND_ONLY_DELETE in active immutable receipt negative",
+    "R344-011": "PIN_CANONICAL_ISSUE in replay dataset publication"
+  },
+  "retention": {
+    "added": 5016,
+    "retained": 5000,
+    "retired": 16,
+    "pinnedCopies": 1,
+    "dbBytes": 851968,
+    "afterRollback": 5000
+  },
+  "writerRestart": {
+    "before": {
+      "businessCount": 2,
+      "lossCount": 1,
+      "lossRanges": [
+        {
+          "session": "a94a7e64-5270-4ba6-92dc-b04565647def",
+          "first": 2,
+          "last": 2
+        }
+      ]
+    },
+    "after": {
+      "businessCount": 2,
+      "lossCount": 1,
+      "lossRanges": [
+        {
+          "session": "a94a7e64-5270-4ba6-92dc-b04565647def",
+          "first": 2,
+          "last": 2
+        }
+      ]
+    }
+  },
+  "startupAfterInstall": {
+    "installedVersion": 577311233,
+    "interrupted": 1,
+    "allFrames": 898
+  },
+  "originalStartupFrames": 17,
+  "startupAttachmentReadback": {
+    "scope": "FILESYSTEM_STARTUP_JOURNAL_OUTSIDE_SQL_WATERMARK",
+    "referenced": 2,
+    "hashVerified": 2,
+    "attached": 2,
+    "verifiedAndAttached": 2,
+    "closedSegmentsReferenced": 1,
+    "closedSegmentsAttached": 1,
+    "pending": 0,
+    "unavailable": 0,
+    "verifiedClosedSegments": 1,
+    "closedSegmentsUnavailable": 0
+  },
+  "commonCaseOutcome": {
+    "budget": {
+      "completed": true
+    },
+    "fiveExports": {
+      "completed": true
+    },
+    "lowSpace": {
+      "completed": true
+    },
+    "nativePressure": {
+      "completed": true
+    },
+    "zip": {
+      "completed": true
+    }
+  },
+  "originalHashes": {
+    "TEST-com.ethk3.novaonepro.Field173WriterFaultSnapshotScopeTest.xml": "986394e8af1ac67ae9cdec849c1e22172edf617ce1a3a7a1d69b1ecb04dc885d",
+    "TEST-com.ethk3.novaonepro.R344B02StorageContractTest.xml": "dc5b92ec82094611812498df59fd041763befd145a257d25eaa5879679f47530",
+    "acceptance-window.json": "44435e423b3612cce1a2188c3c20d8d5ad5ef7a1fc6ed2614ff61dda4dd4ad36",
+    "b01-export-failures.json": "9a13e782de72ab4a287b250a72c190f24ffc8e8f87825243302aaa53eb388303",
+    "b01-scenario-outcomes.json": "79747dc54260bfb10965b6b9e04d552ee294edac11f9bd7c2ad5fada82fe9f75",
+    "b02-compaction-readback.json": "02174731d1b612b82c63bb32b9fac18c74a3ea6231de5d4545e02750339be73d",
+    "b02-compaction.log": "c5b52189c21698b75b0070628d700bc45827ad95805d158b1068af459df50428",
+    "b02-custody.log": "d6e2e9aa203255f05a175dd6e289edadc8618b156414e8ba13e41ebe2f3c6ad2",
+    "b02-deferred.log": "07a310f2718887ecb5cdc9c919e0b08c1ada9a576639b935ba1e06a8136db6d1",
+    "b02-field211-predecessor-upgrade.json": "2133c685270546a9230047fedcd4cba9fd4558e6a1297d32974ae72f2b542313",
+    "b02-full-raw-replacement.log": "dcdf915178c62687a09faeac4308b542ce401b310dfb2fd9b90ed1f3d0addf7b",
+    "b02-mutable-revision.json": "87f4395aec20721233a848c487770e7bcad12179809e91151f9d19331cba7a06",
+    "b02-mutable.log": "b79ab754c821db7e532613bcca1e6e00c400965071201f3bb6b72ef94dad264d",
+    "b02-overflow.log": "1a6a56858dddf96b59cb779c2a5996339253a7844846f95cce277789166cd697",
+    "b02-reopenPreviousStartupAfterCover.log": "5b7f3d1f874a07e5f24590b95d6737ced5eb0603f1da6be4139997ae2f5d5bee",
+    "b02-retention.log": "d1fed1266a9295d7f0eceb04cf005ed74344befd0ba77ec965c2c0ebe730e2ce",
+    "b02-seedPreviousStartupOriginals.log": "fac38078319f9ce52a871da590f2d2c8cbb6285fe5b15d39b7b46666e5cec207",
+    "b02-snapshot.log": "e81986d10211c7c6941d7892814accd1add3a75236bc24f261fdf4d8de2989be",
+    "b02-startup-attachment.json": "43042387c64beb4b52b45112178adc3737a49728e4ff653f216943d02f99b877",
+    "b02-startup-missing.log": "cb8ca58146611d404776be0704433cda6f07d456ddc4edab7ea820737222f9c8",
+    "b02-startup-seed.log": "4e1a62ede33b188856143422b29556397977ea6f8e4b696a38a5b0e5fb313bdd",
+    "b02-startup-upgrade.json": "93e2eb00c81b40cd001d060af1fd717a676ee0c89bff309d17613ecafdf326c7",
+    "b02-startup.log": "2af4074f74d8b697f785ff3a6d7cacd3fc776b532af6aebd65c0960d0b77ad31",
+    "b02-storage-junit.log": "601146aecd06f25392f0b456515b4cbafcb893c9eddc4b192df55334950ffa91",
+    "b02-storage-suite.json": "47b04fc3e1b03c6949e054d3265ae9460b99b0290b9c8e973ba26d5c9731f070",
+    "b02-table-growth.json": "7e20a83c64e2174f7681f62472eb5e3e02154f97a88c41dfc9a9fb4ba89d20c0",
+    "b02-upgrade-checksum-rejected.json": "5307cf9da6ce5b6938af852ff7f01fbb98ced52306ad665fddadafdb98e0a07e",
+    "b02-upgrade-fixture.log": "36084a798862edfc02a55b4365bfd9a7884dae010305d6d3f626bfdf17c0a10d",
+    "b02-writer-restart.json": "2097bfaf872490d1502434feeb1a0dee85aceb3c300040b52bb943963059a339",
+    "baseline-check.json": "164e0c46e55b0bc48448ed69826f02f95a28b9c10dd681b78fbc0d55b70f8ee8",
+    "candidate-2-terminal-job.json": "7766214df288d68795f38ccd1e710a346539436d4fb3f00bdca09da169fc11d2",
+    "check-memo-retry-rejections.json": "15d1ded7908467353c918d9c83010c0cbea6b81660c0faf9fcf86a7ac66f4f0f",
+    "check-memo-retry.jsonl": "ba86d56b6a2e649d79d637bf2086bf4aa983c326c5c73c16f53611589a6653d4",
+    "check-resume-transitions-rejections.json": "a8c41b1a3c2ba0fa35a09b9c9cca0c21ada268bc6b85678b053dc6a7a60b01d9",
+    "check-resume-transitions.jsonl": "8ac56fc467e36c9095582437cb14edf235a6a1abefc26ded85d2d244aac7c525",
+    "cover-install.json": "6ed0c90ded6d7c27e944b562a7f33c05e3f7dec8824607dd0555b9fbe89aa2b3",
+    "current-semantics.log": "061f3d0619c7b3e3c3fdf763eacdd8952101c11ca97c06451a4de9f450a44811",
+    "dispatch-recovery.json": "2b5e21e95cee917f4acdfcfe178a10042e03997ee9e839d1f1b8c185620ce682",
+    "field173-plan.json": "b16ea53d627720d8652281d0c21ec3a077ae3953aea9f012bf5ab07500f50687",
+    "field211-b01-budget-before.json": "ece821fe76bfbde3d968a50353fec3b4ef1c80c3d5972a429a24168478d94d7d",
+    "field211-b01-budget-readback.json": "f26efac7145cbb76c3a4f32f9c2a9dea22f4cc0ccdc349ecdc92d363c563ad42",
+    "field211-b01-closure.log": "7f36d5707e7364446fe635033d2a71a23ff7d523c2d582d804c871d9de4ee344",
+    "field211-b01-coverage.json": "045e4a56c47338c1ae46e54e41d065c49dde9435f17f237f99154a6748e7c615",
+    "field211-b01-cursor-rejections.log": "0acf2280f4ee673dbec7a0157dc12345dcf23724e1f903feaeefe64e7d4ab210",
+    "field211-b01-five-exports.json": "442a7481457580203f407494804b2d120de5d10fe13fb3e6f5fe2e531a8ae621",
+    "field211-b01-group-cancel.log": "07d63f0bc727358b05b99cd0934e179687959cd767da194480d3a495e7f1f8b8",
+    "field211-b01-low-space-before.json": "3ca9ea21f519e5fdeab2c94efeb8f84ca814dfdb4c352c1beeb0c7447bef4ef3",
+    "field211-b01-low-space.json": "56776af9e928ed0b3119cc3c6787d2ceeeb2a405fdc30204acae60e610a1060e",
+    "field211-b01-memo-budget.log": "88944a0067173f3e33995609031b34add96aefd6e5f6ce91e405386817044800",
+    "field211-b01-missing-raw.log": "d8552e2ef9628add9ef1ef068d4d22f053e84a5d1dad8e151129ba406ee8aefd",
+    "field211-b01-native-window.log": "58dedda05e0a1101ddffcc9e721112c8ec4a67143000f0ea20cf73f0d5345e92",
+    "field211-b01-native.json": "493ee4b445fcf72c7548a5e56e6ae95aa5e961735b9c5546972bbda4d1850343",
+    "field211-b01-pressure.json": "1afa0ca00d94fcb3d10bcf953e6c822b99bff490cc847197cf9a910367433d5d",
+    "field211-b01-pressure.log": "b723df4bc81327c89db78fcb94beb1cb1d333a5c312a9d21faba5bafa12ebe9f",
+    "field211-b01-scope-history.log": "bbc7d2e9e9b771d0784ec7c0b86a4b308bd4348adf61ba9fdb90384eccb33497",
+    "field211-b01-scope.log": "415c808c3f9177ce7e1a81e5fee3b02e7070c95809bbbeb044adcdf1565aadd0",
+    "field211-b01-typed-dependency.log": "08916035936c0d4510c05907f3b81bc047442f47533996a55c1cd2b4462baf60",
+    "field211-bootstrap.log": "0841000b3b9b83bb0de6db189cc415688cd593f83ce366ea1367423b8abef978",
+    "field211-cancel.json": "4e12a7ab1f7508397be69f16ab9b21d87f3a1d75c6b39df75ad7ecc0891d246d",
+    "field211-original-installation.json": "e59564b463488bb76c06efc761a84f48918488b57a3258f30c75e8fb8c32e3a7",
+    "field211-predecessor-upgrade.json": "0f0e5e2b9ec3d62cc273436caa9366a8cdb0a6fe69aa9dc14082ecac34c0df37",
+    "field211-share.json": "76f19749514698725a5f172759b29616954f7ed4ffd8ec1a9615c86aa020f909",
+    "field211-upgrade-rows.json": "3e66e03e9a867672d075a27165febef9262c83a034602c4fab0801705262fd83",
+    "guard-regressions.json": "0e2bc4698d4a1ebcf862411de35dca8c81761474ac56709b3dbfa902d4208043",
+    "guard-regressions.log": "c0a4226f8d79510073ad90319bb3e006946f6e640053bb172daed0c5330ae499",
+    "host-controls.json": "8ef707ad648d70aed8144dfc0373dd0f58cc3c4637548988bfe647d59df40b1f",
+    "legacy211-alpha-fixture.log": "e04c48cdc6d530454bf6fac001424e23f1460c8b5887975961e141b974750c4f",
+    "lint-injected.log": "c066327cf3d44e00dbd13dd817c088cd0a0dc90ebf4c9d169602b201a6fdd87a",
+    "lint-injected.xml": "fe4a724d3fcfae5e0d61b0263242868e4bb3ff70413887cba901eeefb238dd5c",
+    "lint-release-receipt.json": "3e5d2a2e26862004a9b40c3bf02a565122abf61cdf20b4b948a2e6be237d27e2",
+    "lint-release.log": "1c5669f857b2477764cca0bd3f0b2fcbb3a802bb3f23038dad0f5bf916e04e57",
+    "lint-results-release.xml": "1cddd791bf7b00f42f20cf65e84f5875eaf1cc7496bfd8baf3c9e4ec5820d0e9",
+    "persistBeforeProcessDeathAndRecordIndependentLoss.log": "597fde53323671f5b13482c6509fdec5119550f4d95e7329f9b69c7c52f3bc23",
+    "preflight.json": "0ba37251b2d8cecd498ebab008d3b30f3f615948f80d638665ac1197b1180774",
+    "previous211-attempt-1.json": "8aea5913595323594ff2257f4f4c56f643ec59b4406f4a26951faa8f27caaf28",
+    "r34-plan.json": "5efcd48b4873b1dec9e1e51e25a903b55c47e3eec0a24e8748f9935f58c0b718",
+    "r341-plan.json": "2ebd48f15508d8579a9ac3f4f3098a67a2786b0f7a2ccda4b93e39e6ec0419cd",
+    "r342-plan.json": "51fd0f77129160ad068865721057e197a769f340b91ad119c87fdfa78e7ea07b",
+    "recoverAfterProcessDeathAndDrainOriginal.log": "0cfd1b245f5d8a25adab2a70fc785623e38ebd96b3d94db4bc17d78cb0a8e4fe",
+    "rev4-dispatch.json": "7114779436315bd400d2d8a9c0e56c3a7d93d722262d8e2dbb4ec60b4201d4c3",
+    "signed-report-readbacks.json": "f49f6181a92e71ae5998b63bd7f30f429670895f12cddc31dd194f8c8143d4c0",
+    "signed-report-resume-before.json": "de78d0d3d489234ede357b0dbbadbbc9248c4ccfcc80e4415de69e3f4d4e8137",
+    "signed-report-resume-readback.json": "167ac2845b7f30c4eb5be7fb56c4513c5c024fc49a8a60ddc17322ef885cf79d",
+    "upgrade-checksum-rejected.json": "055db6aa573a6638211ee40052efae263694b1dcac8fa8273a7342a23c3e0674",
+    "upgrade-fixture.log": "2dbf4cb67d3b2aefb5a7f17a5355a484a425efc29763782b9f6b41f1ce7e27a3",
+    "writer-projection.log": "f83dae2659009e340f9b9663994c04a70c0a27522e8b934050345599ab31f15a"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "applicationSource": "b3db4f5f468191abda6ec60bfddba9f71bcca4fa",
+  "sqliteVersion": "3.53.1",
+  "ddlSource": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchMigrationRegistryR952.java",
+  "ddlSha256": "f0a05d4adc52fbe5722f8fe836f0c96b67c614ca45da41031c903ff459107fb8",
+  "rawSql": "CREATE TRIGGER trg_r930_evidence_link_no_delete BEFORE DELETE ON v57_batch34_evidence_link_r930  WHEN NOT EXISTS(SELECT 1 FROM research_retention_permit_v2 p JOIN research_evidence_archive_v2 a ON a.archive_id=p.archive_id WHERE p.source_table='v57_batch34_evidence_link_r930' AND p.source_rowid=OLD.rowid AND a.state IN ('VERIFIED','REFERENCED','PRUNED')) BEGIN SELECT RAISE(ABORT,'R930_APPEND_ONLY_DELETE'); END;\n",
+  "readbackRows": 1,
+  "rejection": "R930_APPEND_ONLY_DELETE",
+  "scope": "HOST_SQLITE_PRODUCTION_TRIGGER_ON_ISOLATED_ENGINEERING_ROW"
+}

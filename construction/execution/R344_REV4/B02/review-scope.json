@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "14a0e7471da3dfa7d26ac72ecdf1c50a556eacab",
+  "sourceCommit": "ac84d95dfa57190111cc9ec9727419a9b7093e82",
   "issues": {
     "R344-009": {
       "originIds": [
@@ -14,6 +14,8 @@
         "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java::pruneTerminal",
         "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java::pruneRequestMetadata",
         "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java::cleanRawOwned",
+        "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java::restoreTrainingInventoryR344",
+        "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java::verifySealedZipBytesR344",
         "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java::prepareAndPinReportInputs",
         "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java::validSnapshot",
         "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java::recoverSealedPublicationR344"
@@ -91,7 +93,7 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "958ae6820c8447f5e77cc6ad6411edbc8ffb3a36"
+      "blob": "f56797abad0b7859bb221abcf4e47d9334488051"
     },
     "app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java": {
       "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
@@ -102,7 +104,7 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "85ecea2b2359614bf5c31d432498915c1bf3cb8d"
+      "blob": "15a6f308643f540bcf0c0ddaaeb262287e98308d"
     },
     "app/src/androidTest/java/com/ethk3/novaonepro/R343RuntimeRepairInstrumentedTest.java": {
       "reason": "封存已闭合帧并保留未闭合 token；重开 archive 校验哈希后进入报告附件。",
@@ -116,7 +118,7 @@
       "issueIds": [
         "R344-011"
       ],
-      "blob": "c24d6dfab3ac3bfea736d98c98315cfc478224c0"
+      "blob": "8468594d2c97743921752a314faf456829ddefd9"
     },
     "app/src/androidTest/java/com/ethk3/novaonepro/R344B02StorageNativeTest.java": {
       "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
@@ -127,7 +129,7 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "9c14d7424dbbbf92abca4e4f1cdfc49072834de6"
+      "blob": "51cd6a8e1f20f64f3d06e17fd88fd3d3a1586e09"
     },
     "app/src/androidTest/java/com/ethk3/novaonepro/ReportSnapshotRecoveryR344Test.java": {
       "reason": "原 job 和快照读取原生校验及 profile；归还持有者前核同请求和当前字节。",
@@ -166,7 +168,7 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "6c9ba8f1e552f1e960e039ae7d8c49fda9030ca1"
+      "blob": "90423e2b95d32ab01aafdf5a7d73bde941f51f27"
     },
     "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java": {
       "reason": "封存已闭合帧并保留未闭合 token；重开 archive 校验哈希后进入报告附件。",
@@ -195,7 +197,7 @@
       "issueIds": [
         "R344-009"
       ],
-      "blob": "afc33353c219374acfe1e71fbcd5183e9c9d3a76"
+      "blob": "8d31cad834500099bd850f47c4eebc6686fa3658"
     },
     "app/src/main/java/com/ethk3/novaonepro/RetentionArchiveProtocolCP12.java": {
       "reason": "写入后逐组合核分数、哈希、键及排名；归档按生成代和消费收据保护，提交时记账。",
@@ -290,7 +292,7 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "4b4025a33adca5135026657ca8e4c5b2dfc7abf0"
+      "blob": "c0bef4dc540298e166df2f5b04bdb214c61f177b"
     },
     "release/release_identity.properties": {
       "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
@@ -301,7 +303,7 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "f5d15aec3351393b2c8abf18c6926e8299af8df5"
+      "blob": "0a837cc816bb4fd015f3bc0bec851146b5511aa2"
     },
     "release/release_manifest.json": {
       "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
@@ -312,7 +314,7 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "24ddd269b17c8348ed3dbf6a637aa7edcbcbaed5"
+      "blob": "80b71a3e87d73b58be1e011e41d54ae8d88c2bce"
     },
     "release/research_dependencies_r967.json": {
       "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
@@ -345,7 +347,7 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "767005503ad07b6813eec1e92592ad2735321620"
+      "blob": "fb21d46fa084739044240aa2c7d23f7649ca9780"
     },
     "tools/r344/build_identity.py": {
       "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
@@ -378,7 +380,7 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "6ec584098dcc960c265d62dcf8321e4a347adddf"
+      "blob": "081eade7113fb96a935d42befa73aaaf90bad49f"
     }
   }
 }
