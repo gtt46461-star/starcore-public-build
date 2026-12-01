@@ -1,0 +1,51 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r341.R341B02ContractTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.r341.R341B02ContractTest:
+INSTRUMENTATION_STATUS: test=test_r341_b02_01_t02
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r341.R341B02ContractTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=org.junit.ComparisonFailure: expected:<RESOURCE_[WAIT]> but was:<RESOURCE_[QUEUE]>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.ethk3.novaonepro.R341DatabaseTestCases.slicedWrites(R341DatabaseTestCases.java:134)
+	at com.ethk3.novaonepro.r341.R341B02ContractTest$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.r341.R341B02ContractTest.execute(R341B02ContractTest.java:36)
+	at com.ethk3.novaonepro.r341.R341B02ContractTest.test_r341_b02_01_t02(R341B02ContractTest.java:46)
+
+INSTRUMENTATION_STATUS: stream=
+Error in test_r341_b02_01_t02(com.ethk3.novaonepro.r341.R341B02ContractTest):
+org.junit.ComparisonFailure: expected:<RESOURCE_[WAIT]> but was:<RESOURCE_[QUEUE]>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.ethk3.novaonepro.R341DatabaseTestCases.slicedWrites(R341DatabaseTestCases.java:134)
+	at com.ethk3.novaonepro.r341.R341B02ContractTest$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.r341.R341B02ContractTest.execute(R341B02ContractTest.java:36)
+	at com.ethk3.novaonepro.r341.R341B02ContractTest.test_r341_b02_01_t02(R341B02ContractTest.java:46)
+
+INSTRUMENTATION_STATUS: test=test_r341_b02_01_t02
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 17.15
+There was 1 failure:
+1) test_r341_b02_01_t02(com.ethk3.novaonepro.r341.R341B02ContractTest)
+org.junit.ComparisonFailure: expected:<RESOURCE_[WAIT]> but was:<RESOURCE_[QUEUE]>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.ethk3.novaonepro.R341DatabaseTestCases.slicedWrites(R341DatabaseTestCases.java:134)
+	at com.ethk3.novaonepro.r341.R341B02ContractTest$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.r341.R341B02ContractTest.execute(R341B02ContractTest.java:36)
+	at com.ethk3.novaonepro.r341.R341B02ContractTest.test_r341_b02_01_t02(R341B02ContractTest.java:46)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1
+

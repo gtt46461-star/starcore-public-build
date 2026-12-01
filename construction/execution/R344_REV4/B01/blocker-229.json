@@ -1,0 +1,9 @@
+{
+  "reason": "R344-008/B01-CTRL-01 inherited R341-B02-01-T02 expects old RESOURCE_WAIT on oversized migration. Actual signed build 229 refused it at admission as RESOURCE_QUEUE. Eight inherited selectors require isolated replay; repair the exact assertion contract before the next candidate.",
+  "evidence": "B01/runs/46706851407/observations/R341-B02-01-T02-native.log",
+  "nextCommand": [
+    "python3",
+    "-B",
+    "B01/probes/audit_inherited_229.py"
+  ]
+}

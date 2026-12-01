@@ -1,0 +1,39 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.ReportCheckSliceR344Test
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.ReportCheckSliceR344Test:
+INSTRUMENTATION_STATUS: test=localBudgetRetriesStableSqlErrorIsSharedAndGlobalCancelStops
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: r344Memo={"check":"A","terminal":"LOCAL_TIMEOUT","factoryCalls":1,"budgetMs":25,"reason":"REPORT_CHECK_TIMEOUT|A|budgetMs=25"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: r344Memo={"check":"B","terminal":"EXECUTED","factoryCalls":2,"budgetMs":1000,"reason":"37"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: r344Memo={"check":"A","terminal":"SOURCE_UNAVAILABLE","factoryCalls":1,"budgetMs":1000,"reason":"REPORT_DEPENDENCY_UNAVAILABLE|missing-fixture|java.lang.Long|errorRef=2d57d7896def5f4305be3c3a93bd646fa02f921f2fa732d84ef94247a0083030"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: r344Memo={"check":"B","terminal":"SOURCE_UNAVAILABLE","factoryCalls":1,"budgetMs":1000,"reason":"REPORT_DEPENDENCY_UNAVAILABLE|missing-fixture|java.lang.Long|errorRef=2d57d7896def5f4305be3c3a93bd646fa02f921f2fa732d84ef94247a0083030"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: r344Memo={"check":"C","terminal":"EXECUTED","factoryCalls":0,"budgetMs":1000,"reason":"37"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: r344Memo={"check":"A","terminal":"CANCELLED","factoryCalls":2,"budgetMs":1000,"reason":"REPORT_CONTEXT_CANCELLED"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: r344Memo={"check":"B","terminal":"CANCELLED","factoryCalls":2,"budgetMs":1000,"reason":"REPORT_CONTEXT_CANCELLED"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: r344Memo={"check":"C","terminal":"CANCELLED","factoryCalls":2,"budgetMs":1000,"reason":"REPORT_CONTEXT_CANCELLED"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.ReportCheckSliceR344Test
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=localBudgetRetriesStableSqlErrorIsSharedAndGlobalCancelStops
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 0.039
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1

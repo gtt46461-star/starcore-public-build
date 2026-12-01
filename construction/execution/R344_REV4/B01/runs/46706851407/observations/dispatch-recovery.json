@@ -1,0 +1,30 @@
+{
+  "scope": "HOST_ONLY_REAL_DISPATCH_SHELL_SYNTHETIC_GITHUB",
+  "workflowSha256": "0eb55c071945c771d2cc7aa0589f341b2f0dc42454796cc4c0abd2112d65669f",
+  "partialUpload": {
+    "exitCode": 12,
+    "existingAssetCount": 1,
+    "changedBytesExitCode": 1,
+    "resumeExitCode": 0,
+    "publicRetryExitCode": 0
+  },
+  "ledgerRace": {
+    "base": "beb6760e0a7b4575c7e07d680ce28a906b5f537b",
+    "tip": "b7ca07c47a832bf3634a5f58798999b450feddf7",
+    "writers": [
+      {
+        "exitCode": 0,
+        "stdout": "[state b7ca07c] candidate\n 2 files changed, 2 insertions(+), 1 deletion(-)\n create mode 100644 d/checkpoint\n",
+        "stderr": "To /tmp/tmp7_q3t74a/ledger.git\n   beb6760..b7ca07c  HEAD -> state\n"
+      },
+      {
+        "exitCode": 1,
+        "stdout": "[state 58fedce] candidate\n 2 files changed, 2 insertions(+), 1 deletion(-)\n create mode 100644 d/checkpoint\n",
+        "stderr": "remote: error: cannot lock ref 'refs/heads/state': is at b7ca07c47a832bf3634a5f58798999b450feddf7 but expected beb6760e0a7b4575c7e07d680ce28a906b5f537b        \nTo /tmp/tmp7_q3t74a/ledger.git\n ! [remote rejected] HEAD -> state (incorrect old value provided)\nerror: failed to push some refs to '/tmp/tmp7_q3t74a/ledger.git'\n"
+      }
+    ],
+    "readback": {
+      "checked": "left"
+    }
+  }
+}

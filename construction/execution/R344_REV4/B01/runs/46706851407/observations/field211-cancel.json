@@ -1,0 +1,11 @@
+{
+  "cancelMarker": {
+    "bootR30": "0e750eda-a76e-44fe-a6ab-4845577149b4",
+    "requestId": "e4ebe3f134e0079197012c6d5b7f30ffeb417e56d1126c57bc4aa05593754233",
+    "requestedNanosR30": 539686075828
+  },
+  "jobId": "e4ebe3f134e0079197012c6d5b7f30ffeb417e56d1126c57bc4aa05593754233",
+  "published": false,
+  "stageBeforeCancellation": "INDEXING",
+  "terminal": "CANCELLED"
+}

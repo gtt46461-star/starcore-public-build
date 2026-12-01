@@ -1,0 +1,68 @@
+{
+  "apkSha256": "2592511ae2dacf15a6acc9106ef358ec11741cc834e2e4cdddb1b65693008ff9",
+  "buildRun": "46706851407",
+  "deliveryIndex": {
+    "allChecksPassed": false,
+    "checksComplete": false,
+    "defaultZipLimitBytes": 20971520,
+    "evidenceComplete": true,
+    "expectedVolumes": 1,
+    "exportedVolumes": 1,
+    "files": [
+      {
+        "bytes": 3699364,
+        "kind": "SINGLE_ZIP",
+        "name": "STARCORE_FULL_REPORT.zip",
+        "path": "delivery/STARCORE_FULL_REPORT.zip",
+        "sha256": "b6e5a8c8838a5fa4ba462f8adbdb8bb679db1312750dc8b22801d86b2c776e3b"
+      }
+    ],
+    "format": "SCREPORT_SINGLE_ZIP_R992",
+    "jobId": "21620f3c79744dbd9977b11cc2d822360e8e105544de4dadfe15cd4becbf549d",
+    "manifestSha256": "09b429d8a7e93dd9035faf4068f0048beb4366d8e142707ea25e574c10be6cfd",
+    "omittedVolumes": 0,
+    "partBytes": 20971520,
+    "performedChecksR344": {
+      "executed": 79,
+      "registered": 96
+    },
+    "rawPayloadCoverageR341": {
+      "allRequestedRawPayload": false,
+      "attachmentDescriptorSha256": "5ce9c52bbe796bd4d3860f7e6a7640b907a1b9669211efaaa7af3b2b0b5bbe30",
+      "excludedKinds": [
+        "DATABASE_SNAPSHOT",
+        "INSTALLED_APK",
+        "MODEL_AND_TRAINING_ORIGINALS"
+      ],
+      "mode": "DIAGNOSTIC",
+      "snapshotCapturedAt": 1796149212727,
+      "snapshotSha256": "9a150f67b407e7595761d3cd251c2c5f513c6f284fb256de1cbb6fdabc734ae2",
+      "status": "DIAGNOSTIC"
+    },
+    "totalVolumeBytes": 3699364
+  },
+  "encryptedSha256": "9c8f61cbcbcf5656ac49c5198936fd571c0cab14a138455da82dbf3c3922126b",
+  "previousReadySha256": "98bffffbfebc3f08c4e8563fca7747d240e3b13f6c44e1ba2d881e41cb45eb42",
+  "restoredKiB": 7471344,
+  "resumedJobId": "21620f3c79744dbd9977b11cc2d822360e8e105544de4dadfe15cd4becbf549d",
+  "saf": {
+    "archiveManifestSha256": "09b429d8a7e93dd9035faf4068f0048beb4366d8e142707ea25e574c10be6cfd",
+    "bytes": 3699364,
+    "chapters": 12,
+    "checks": 96,
+    "file": "r344-low-space.zip",
+    "jobId": "21620f3c79744dbd9977b11cc2d822360e8e105544de4dadfe15cd4becbf549d",
+    "matrixKinds": 19,
+    "members": 35,
+    "metrics": 44,
+    "profile": "COMPACT_DIAGNOSTIC",
+    "providerReadbackSha256": "b6e5a8c8838a5fa4ba462f8adbdb8bb679db1312750dc8b22801d86b2c776e3b",
+    "providerUri": "content://com.android.providers.downloads.documents/document/10",
+    "rawEvidenceIncluded": false,
+    "sha256": "b6e5a8c8838a5fa4ba462f8adbdb8bb679db1312750dc8b22801d86b2c776e3b",
+    "snapshotSha256": "9a150f67b407e7595761d3cd251c2c5f513c6f284fb256de1cbb6fdabc734ae2",
+    "status": "VERIFIED_ANDROID_SAF_ZIP"
+  },
+  "scope": "SIGNED_API34_SYNTHETIC_DISK_PRESSURE",
+  "sourceCommit": "406919ec47b6f15a8b19e8576e0167613943578a"
+}

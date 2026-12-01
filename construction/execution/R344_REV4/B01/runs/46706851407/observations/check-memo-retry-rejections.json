@@ -1,0 +1,38 @@
+[
+  {
+    "expected": "LOCAL_TIMEOUT",
+    "input": "A",
+    "observed": "LOCAL_TIMEOUT",
+    "rowSha256": "5fc8dd0c7251176bbc4eead3d88cf9ebcdca2fade9bce0a9aa913a7d19c5e80b"
+  },
+  {
+    "expected": "SOURCE_UNAVAILABLE",
+    "input": "A",
+    "observed": "SOURCE_UNAVAILABLE",
+    "rowSha256": "57318650b682f04a9c8791f305335708bb4f6b2570cbb91aed7dd9ea9ed13564"
+  },
+  {
+    "expected": "SOURCE_UNAVAILABLE",
+    "input": "B",
+    "observed": "SOURCE_UNAVAILABLE",
+    "rowSha256": "73898f8525fc07f219bb3896b1cc98060e2bdb24bbba979383b7ee78018b737c"
+  },
+  {
+    "expected": "CANCELLED",
+    "input": "A",
+    "observed": "CANCELLED",
+    "rowSha256": "84ea1a86ee455b92e1c7ee5b69d613b3a32291bc7c1cca398052f58b5c69db31"
+  },
+  {
+    "expected": "CANCELLED",
+    "input": "B",
+    "observed": "CANCELLED",
+    "rowSha256": "935364da472c583e321c0ffa7a5c83b755efb7a20c930a44eb0002aed4df0f30"
+  },
+  {
+    "expected": "CANCELLED",
+    "input": "C",
+    "observed": "CANCELLED",
+    "rowSha256": "9c6c7038c06f79aabe8e9508cc7f5a9816f5695b7f70c41fa20161ee7892bf49"
+  }
+]
