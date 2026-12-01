@@ -345,6 +345,7 @@ jobs:
           sparse-checkout: |
             .github/r342-release-request.json
             .github/scripts/r343-integration-probes.py
+            .github/workflows/build-apk.yml
             .github/scripts/report-resume-diagnostic.py
           sparse-checkout-cone-mode: false
           path: dispatch
@@ -418,6 +419,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/rev4" "$RUNNER_TEMP/engineering"
           git -C app-source archive "$policy" "$relative" | tar -x -C "$RUNNER_TEMP/rev4"
           git -C app-source show "$ledger:$state/EXECUTION_LEDGER.json" > "$RUNNER_TEMP/rev4-ledger.json"
+          git -C app-source archive "$ledger" "$state/B01/probes" "$state/B01/review-scope.json" | tar -x -C "$RUNNER_TEMP/rev4"
+          echo "R344_REVIEW_INPUTS=$RUNNER_TEMP/rev4/$state/B01" >> "$GITHUB_ENV"
           git -C app-source show "$ledger:$state/B01/authorized-source.json" > "$RUNNER_TEMP/rev4-source.json"
           jq -e --arg s "$SOURCE" --arg p "$policy" '.sourceCommit==$s and .policyCommit==$p and .batch=="B01"' "$RUNNER_TEMP/rev4-source.json"
           plan="$RUNNER_TEMP/rev4/$relative"
@@ -473,26 +476,6 @@ jobs:
         working-directory: app-source
         run: |
           python3 -B tools/r342/test_b01_contracts.py --repo "$PWD" --plan "$STARCORE_R342_PLAN_ROOT" --legacy-plan "$STARCORE_R33_PLAN_ROOT" --sdk-tools "$ANDROID_HOME/build-tools/36.0.0" --baseline-apk "$RUNNER_TEMP/baseline152.apk" --out "$RUNNER_TEMP/engineering/b01-host-contracts.json"
-      - name: Read back the immediately preceding B01 failure originals
-        if: ${{ steps.rev4.outputs.ledger != '' }}
-        uses: actions/download-artifact@v4
-        with:
-          github-token: ${{ github.token }}
-          repository: ${{ github.repository }}
-          run-id: 46675533236
-          name: r342-run-46675533236-originals
-          path: ${{ runner.temp }}/b01-prior-run
-      - name: Preserve 224 Android observations separately from this candidate
-        if: ${{ steps.rev4.outputs.ledger != '' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: b01-224-run-46675533236-observations
-          path: |
-            ${{ runner.temp }}/b01-prior-run/engineering/*.json
-            ${{ runner.temp }}/b01-prior-run/engineering/*.jsonl
-            ${{ runner.temp }}/b01-prior-run/engineering/independent-native/*.log
-            ${{ runner.temp }}/b01-prior-run/engineering/independent-native/*.json
-          if-no-files-found: error
       - name: Build the original-signed APK from the exact clean source
         working-directory: app-source
         run: |
@@ -513,6 +496,27 @@ jobs:
           "$sdk/aapt" dump badging "${apks[0]}" > "$RUNNER_TEMP/build/original-package.txt"
           version=$(jq -er .versionCode release/release_manifest.json)
           grep -F "package: name='com.starcore.research.r13' versionCode='$version'" "$RUNNER_TEMP/build/original-package.txt"
+      - name: Check release lint on the application commit used for the signed APK
+        if: ${{ success() && steps.rev4.outputs.ledger != '' }}
+        working-directory: app-source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          mkdir -p "$RUNNER_TEMP/engineering"
+          rc=0
+          ./gradlew --no-daemon --max-workers=4 :app:lintRelease > "$RUNNER_TEMP/engineering/lint-release.log" 2>&1 || rc=$?
+          cp app/build/reports/lint-results-release.xml "$RUNNER_TEMP/engineering/lint-results-release.xml"
+          jq -n --arg source "$SOURCE" --arg dispatch "$GITHUB_SHA" --arg command ':app:lintRelease' \
+            --argjson exitCode "$rc" --arg xmlSha256 "$(sha256sum app/build/reports/lint-results-release.xml | cut -d' ' -f1)" \
+            '{sourceCommit:$source,dispatchCommit:$dispatch,command:$command,exitCode:$exitCode,xmlSha256:$xmlSha256}' \
+            > "$RUNNER_TEMP/engineering/lint-release-receipt.json"
+          exit "$rc"
+      - name: Verify candidate-bound B01 guard, dispatch, semantic, writer and lint regressions
+        if: ${{ steps.rev4.outputs.ledger != '' }}
+        working-directory: app-source
+        run: |
+          python3 -m pip install PyYAML==6.0.2
+          python3 -B "$R344_REVIEW_INPUTS/probes/verify_controls.py"
       - name: Enable KVM for the disposable Android emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -554,26 +558,15 @@ jobs:
             set -e
             python3 -B app-source/tools/r342/ci_candidate_tests.py
             if [ "$STAGE" = B12 ] && [ -f app-source/release/field173_plan_binding.json ]; then python3 -B dispatch/.github/scripts/r343-integration-probes.py; fi
-      - name: Check release lint on the application commit used for the signed APK
-        if: ${{ !cancelled() && steps.rev4.outputs.ledger != '' }}
-        working-directory: app-source
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$SOURCE"
-          mkdir -p "$RUNNER_TEMP/engineering"
-          rc=0
-          ./gradlew --no-daemon --max-workers=4 :app:lintRelease > "$RUNNER_TEMP/engineering/lint-release.log" 2>&1 || rc=$?
-          cp app/build/reports/lint-results-release.xml "$RUNNER_TEMP/engineering/lint-results-release.xml"
-          jq -n --arg source "$SOURCE" --arg dispatch "$GITHUB_SHA" --arg command ':app:lintRelease' \
-            --argjson exitCode "$rc" --arg xmlSha256 "$(sha256sum app/build/reports/lint-results-release.xml | cut -d' ' -f1)" \
-            '{sourceCommit:$source,dispatchCommit:$dispatch,command:$command,exitCode:$exitCode,xmlSha256:$xmlSha256}' \
-            > "$RUNNER_TEMP/engineering/lint-release-receipt.json"
-          exit "$rc"
       - name: Build exact source, restorable history and test evidence packages
         working-directory: app-source
         run: |
           set -euo pipefail
-          (cd "$RUNNER_TEMP/engineering" && zip -q "$RUNNER_TEMP/engineering-originals.zip" ./*)
+          if [[ -n "${R344_REVIEW_INPUTS:-}" ]]; then
+            (cd "$RUNNER_TEMP/engineering" && find . -maxdepth 1 -type f -printf '%f\n' | LC_ALL=C sort | zip -q "$RUNNER_TEMP/engineering-originals.zip" -@)
+          else
+            (cd "$RUNNER_TEMP/engineering" && zip -q "$RUNNER_TEMP/engineering-originals.zip" ./*)
+          fi
           cover_baseline="$RUNNER_TEMP/baseline152.apk"
           if [[ -f release/field173_plan_binding.json ]]; then
             cover_baseline="$RUNNER_TEMP/baseline173.apk"
@@ -582,6 +575,9 @@ jobs:
             cover_baseline="$RUNNER_TEMP/baseline211.apk"
           fi
           python3 -B tools/r33/package_ci_candidate.py --repo "$PWD" --r342-plan "$STARCORE_R342_PLAN_ROOT" --out "$RUNNER_TEMP/candidate" --baseline-apk "$RUNNER_TEMP/formal-033.apk" --current-installed-apk "$cover_baseline" --aapt "$ANDROID_HOME/build-tools/36.0.0/aapt" --apksigner "$ANDROID_HOME/build-tools/36.0.0/apksigner" --build-log "$RUNNER_TEMP/build/gradle-build.log" --build-receipt "$RUNNER_TEMP/build/CI_BUILD_RECEIPT.json" --engineering-evidence "$RUNNER_TEMP/engineering-originals.zip"
+          if [[ -n "${R344_REVIEW_INPUTS:-}" ]]; then
+            python3 -B "$R344_REVIEW_INPUTS/probes/finalize_review.py" "$RUNNER_TEMP/candidate" "$R344_PLAN" "$R344_REVIEW_INPUTS/review-scope.json"
+          fi
           if [[ "$STAGE" == B12 && -f release/field173_plan_binding.json ]]; then
             python3 -B tools/r342/release_delivery.py --candidate "$RUNNER_TEMP/candidate" --sdk-tools "$ANDROID_HOME/build-tools/36.0.0" --source "$SOURCE" --stage "$STAGE" --index "$RUNNER_TEMP/r343-publication-precheck.json"
           fi
