@@ -251,6 +251,9 @@ def signed_report_campaign(serial, originals, apk_sha, baseline_apk_sha=BASELINE
             encrypted = originals / f'signed-report-{name}.zip.cms'
             subprocess.run(['openssl','cms','-encrypt','-binary','-aes-256-gcm','-outform','DER',
                             '-in',str(zip_file),'-out',str(encrypted),str(certificate)],check=True)
+            if profile=="FULL_RAW" and field_pin.is_file() and read(field_pin)["repairBatch"]=="B02":
+                from b02_storage_cases import verify_failed_publication
+                verify_failed_publication(serial,source,expected_apk,record["jobId"],originals)
             records.append(dict(record,sourceCommit=source,profile=profile,
                                 encryptedOriginal=encrypted.name,encryptedSha256=sha(encrypted)))
             write_json(originals/'signed-report-readbacks.json',{

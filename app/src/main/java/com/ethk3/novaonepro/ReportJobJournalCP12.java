@@ -209,6 +209,45 @@ public final class ReportJobJournalCP12 implements Closeable {
         writeAtomic(new File(directory(j),"job.json"),copy.json().toString());j.stage=copy.stage;j.updatedWallMs=copy.updatedWallMs;j.revision=copy.revision;j.resourceWaitR335=copy.resourceWaitR335;
         try{acknowledge(j.requestId,j);}catch(IOException retry){android.util.Log.w("ReportJournalCP12","Durable ACK outbox pending for "+j.requestId+"@"+j.revision,retry);}
     }
+    /** The job lease is held. Only a complete, byte-verified publication can repair a failed pointer. */
+    boolean recoverSealedPublicationR344(Job job,ReportNativeCP4.Control control)throws Exception {
+        check();
+        if(!Stage.FAILED.name().equals(job.stage)||!"FULL_REPORT".equals(job.mode))return false;
+        File dir=directory(job);
+        Job persisted=Job.parse(readAtomic(new File(dir,"job.json"),MAX_JSON));
+        if(!job.jobId.equals(persisted.jobId)||job.revision!=persisted.revision||!job.stage.equals(persisted.stage))return false;
+        File published=new File(dir,"published.json");
+        if(!published.isFile()||!new File(dir,ReportSemanticVerifierR31.RECEIPT).isFile())return false;
+        JSONObject pointer=new JSONObject(readAtomic(published,4096));
+        if(!job.jobId.equals(pointer.getString("jobId"))||!job.publishedDir.equals(pointer.getString("relativeDir"))
+                ||!job.manifestSha.equals(pointer.getString("manifestSha256"))||!pointer.getBoolean("evidenceComplete"))return false;
+        try(ReportPublicationCP12.Lease ignored=ReportPublicationCP12.shared(dir)){
+            File manifest=ReportArchiveVerifierCP12.inside(dir,job.publishedDir+"/manifest.jsonl");
+            File index=ReportArchiveVerifierCP12.inside(dir,"delivery/index.json");
+            JSONObject delivery=new JSONObject(readAtomic(index,65536));
+            if(!job.manifestSha.equals(ReportArchiveCP4.hash(manifest,control))
+                    ||!pointer.getString("deliveryIndexSha256").equals(ReportArchiveCP4.hash(index,control))
+                    ||!job.jobId.equals(delivery.getString("jobId"))||!job.manifestSha.equals(delivery.getString("manifestSha256"))
+                    ||!delivery.getBoolean("evidenceComplete")||!job.evidenceComplete
+                    ||job.checksComplete!=delivery.getBoolean("checksComplete")||job.allChecksPassed!=delivery.getBoolean("allChecksPassed"))return false;
+            ReportPublicationCP12.requireRawCoverageR31(dir,job.publishedDir);
+            ReportSemanticVerifierR31.verifyDelivery(dir,job,control);
+            if(!control.shouldContinue())throw new InterruptedIOException("REPORT_RECOVERY_CANCELLED");
+            File evidence=new File(dir,"recovered-failure-r344.json");
+            if(!evidence.exists())writeAtomic(evidence,persisted.json().toString());
+            Job previous=Job.parse(readAtomic(evidence,MAX_JSON));
+            if(!previous.jobId.equals(job.jobId)||previous.revision!=persisted.revision||!previous.stage.equals("FAILED"))
+                throw new IOException("REPORT_FAILED_ORIGINAL_CHANGED");
+            Job ready=Job.parse(persisted.json().toString());
+            ready.stage=Stage.READY_TO_SHARE.name();ready.semanticVerificationR31="ZIP_READBACK_VERIFIED";
+            checkpoint(ready,System.currentTimeMillis());
+            job.stage=ready.stage;job.revision=ready.revision;job.updatedWallMs=ready.updatedWallMs;
+            job.semanticVerificationR31=ready.semanticVerificationR31;
+            acknowledge(job.requestId,job);
+            return true;
+        }
+    }
+
     public void checkpoint(Job j,long now)throws Exception {check();Job copy=Job.parse(j.json().toString());copy.updatedWallMs=now;copy.revision=Math.addExact(copy.revision,1);
         writeAtomic(new File(directory(j),"job.json"),copy.json().toString());j.updatedWallMs=copy.updatedWallMs;j.revision=copy.revision;}
     /** Job revision is the outbox sequence. Persisting READY never depends on ACK I/O. */

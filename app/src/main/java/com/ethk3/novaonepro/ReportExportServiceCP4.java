@@ -300,7 +300,7 @@ public final class ReportExportServiceCP4 extends Service {
                 String requestId=request.getString("requestId"),mode=request.getString("mode");requireHash(requestId);
                 if(mode.equals("SAF_TRANSFER")){runSafRequest(request,journal.root());return;}
                 if(job!=null&&(job.stage.equals("READY_TO_SHARE")||job.stage.equals("RETENTION_READY"))&&job.requestId.equals(requestId)){ActiveControl ready=new ActiveControl(job,journal.root());try(ReportIoR31.Scope outputScope=ReportIoR31.bind(journal.directory(job),ready)){verifyReady(job,journal.directory(job),ready);enqueueCleanupR31(journal,job);journal.acknowledge(requestId,job);clearPending(journal.root(),request);}catch(Exception callback){if(!ready.validatedDeliveryR31)throw callback;android.util.Log.w("ReportExportCP12","Verified READY replay callback pending",callback);}finally{ready.releaseResourcesR31();}runCleanupR31(journal);return;}
-                job=journal.recoverOrCreateR31(requestId,request.getString("releaseHash"),mode);ReportPublicationCP12.pruneTerminal(journal.root(),job.jobId);clearPending(journal.root(),request);}
+                job=journal.recoverOrCreateR31(requestId,request.getString("releaseHash"),mode);ReportPublicationCP12.pruneTerminal(journal,job.jobId);clearPending(journal.root(),request);}
             journal.acknowledge(job.requestId,job);ActiveControl active=new ActiveControl(job,journal.root());control=active;foreground("报告采集与核验进行中");
             final long resourceDelayR335=ReportResourceWaitR335.remaining(job.resourceWaitR335,
                     ReportTaskControlR69.readBootR30(),SystemClock.elapsedRealtime());
@@ -316,7 +316,7 @@ public final class ReportExportServiceCP4 extends Service {
                 job.attempt=Math.addExact(job.attempt,1);
                 // Reclaim expired deliveries before checking space for a new complete export.
                 ReportPublicationCP12.pruneOldReports(journal.root(),directory,System.currentTimeMillis());
-                ReportPublicationCP12.pruneTerminal(journal.root(),job.jobId);
+                ReportPublicationCP12.pruneTerminal(journal,job.jobId);
                 if(job.mode.equals("RETENTION_PAGE")) {
                     RetentionArchiveProtocolCP12.Page page=RetentionArchiveProtocolCP12.Page.parse(ReportJobJournalCP12.readAtomic(new File(getFilesDir(),"retention-requests-cp12/"+job.requestId+".json"),65536));
                     if(!job.requestId.equals(page.requestId))throw new IOException("RETENTION_REQUEST_IDENTITY");

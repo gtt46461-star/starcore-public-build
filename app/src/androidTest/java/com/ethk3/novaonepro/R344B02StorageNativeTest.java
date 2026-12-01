@@ -108,6 +108,85 @@ public final class R344B02StorageNativeTest {
         }
     }
 
+    private static void copyMember(File from,File to,String relative) throws Exception {
+        File target=ReportArchiveVerifierCP12.inside(to,relative);
+        if(!target.getParentFile().isDirectory())assertTrue(target.getParentFile().mkdirs());
+        java.nio.file.Files.copy(ReportArchiveVerifierCP12.inside(from,relative).toPath(),target.toPath());
+    }
+
+    @Test public void recoverOnlyTheCoveredFailureFromFiveDistinctSnapshots() throws Exception {
+        Context app=InstrumentationRegistry.getInstrumentation().getTargetContext().getApplicationContext();
+        String id=InstrumentationRegistry.getArguments().getString("b02PublishedJob");
+        assertNotNull(id);
+        File source=ReportPublicationCP12.job(app.getFilesDir(),id);
+        File fixture=new File(app.getCacheDir(),"b02-sealed-"+java.util.UUID.randomUUID());
+        try(ReportPublicationCP12.Lease leased=ReportPublicationCP12.shared(source);
+            ReportJobJournalCP12 journal=ReportJobJournalCP12.tryClaim(fixture)){
+            assertNotNull(journal);
+            ReportJobJournalCP12.Job state=ReportJobJournalCP12.Job.parse(ReportJobJournalCP12.readAtomic(new File(source,"job.json"),65536));
+            File target=journal.directory(state);
+            for(String member:new String[]{"published.json","delivery/index.json",ReportSemanticVerifierR31.RECEIPT,
+                    "attachments.jsonl","source-manifest.json",state.publishedDir+"/manifest.jsonl"})copyMember(source,target,member);
+            JSONArray parts=ReportPublicationCP12.delivery(source).getJSONArray("files");
+            java.util.Vector<java.io.InputStream> streams=new java.util.Vector<>();
+            for(int i=0;i<parts.length();i++){
+                String part=parts.getJSONObject(i).getString("path");
+                copyMember(source,target,part);
+                streams.add(new java.io.FileInputStream(ReportArchiveVerifierCP12.inside(target,part)));
+            }
+            File image=new File(target,"snapshot.db");
+            try(java.util.zip.ZipInputStream zip=new java.util.zip.ZipInputStream(new java.io.SequenceInputStream(streams.elements()))){
+                java.util.zip.ZipEntry entry;
+                while((entry=zip.getNextEntry())!=null)if(entry.getName().equals("snapshot.db")){
+                    java.nio.file.Files.copy(zip,image.toPath()); break;
+                }
+            }
+            assertEquals(state.snapshotSha,ReportArchiveCP4.hash(image));
+            assertEquals(state.snapshotBytes,image.length());
+            String request="requests/"+state.requestId+".json";
+            copyMember(ReportDirectoriesCP12.root(app.getFilesDir()),journal.root(),request);
+            JSONObject envelope=new JSONObject(ReportJobJournalCP12.readAtomic(new File(journal.root(),request),65536));
+            assertTrue(envelope.getBoolean("includeRawEvidence"));
+            state.stage="FAILED";state.failurePhaseR32="ZIP_DELIVERY";state.lastReason="INTERRUPTED_AFTER_PUBLICATION";
+            ReportJobJournalCP12.writeAtomic(new File(target,"job.json"),state.json().toString());
+            java.util.Set<String> hashes=new java.util.HashSet<>();
+            hashes.add(state.snapshotSha);
+            java.util.List<File> unproven=new java.util.ArrayList<>();
+            for(int index=1;index<=4;index++){
+                String wrongId=V51ChecksumEngine.sha256(id+"#"+index);
+                ReportJobJournalCP12.Job other=new ReportJobJournalCP12.Job(wrongId,wrongId,state.releaseHash,"FULL_REPORT",10+index);
+                File directory=journal.directory(other), original=new File(directory,"snapshot.db");
+                java.nio.file.Files.write(original.toPath(),new byte[]{(byte)index});
+                other.stage="FAILED";other.snapshotBytes=original.length();other.snapshotSha=ReportArchiveCP4.hash(original);
+                ReportJobJournalCP12.writeAtomic(new File(directory,"job.json"),other.json().toString());
+                assertTrue(hashes.add(other.snapshotSha));unproven.add(original);
+            }
+            File originalRequest=new File(journal.root(),request);
+            envelope.put("includeRawEvidence",false);ReportJobJournalCP12.writeAtomic(originalRequest,envelope.toString());
+            try{journal.recoverSealedPublicationR344(state,()->true);fail("Accepted changed profile");}
+            catch(java.io.IOException mismatch){assertEquals("REPORT_CLEANUP_PROFILE_OR_SNAPSHOT_MISMATCH",mismatch.getMessage());}
+            assertTrue(image.isFile());
+            envelope.put("includeRawEvidence",true);ReportJobJournalCP12.writeAtomic(originalRequest,envelope.toString());
+            ReportPublicationCP12.pruneTerminal(journal,"");
+            ReportJobJournalCP12.Job recovered=ReportJobJournalCP12.Job.parse(ReportJobJournalCP12.readAtomic(new File(target,"job.json"),65536));
+            assertEquals("READY_TO_SHARE",recovered.stage);
+            try(ReportPublicationCP12.Lease open=ReportPublicationCP12.shared(target)){
+                try{ReportPublicationCP12.cleanRaw(target,state.publishedDir);fail("Removed input while share was held");}
+                catch(java.io.IOException busy){assertEquals("REPORT_CLEANUP_ACTIVE_SHARE",busy.getMessage());}
+            }
+            ReportPublicationCP12.cleanRaw(target,state.publishedDir);
+            assertFalse(image.exists());
+            assertTrue(ReportPublicationCP12.verifyPublishedZip(target,()->true));
+            ReportSemanticVerifierR31.verifyDelivery(target,recovered,()->true);
+            for(File original:unproven)assertTrue(hashes.contains(ReportArchiveCP4.hash(original)));
+            assertTrue(new File(target,"recovered-failure-r344.json").isFile());
+            emit("COVERED_FAILURE_READY",new JSONObject().put("jobId",id).put("distinctSnapshots",hashes.size())
+                .put("readySnapshot",state.snapshotSha).put("protectedOriginals",unproven.size())
+                .put("profileRejection","REPORT_CLEANUP_PROFILE_OR_SNAPSHOT_MISMATCH")
+                .put("leaseRejection","REPORT_CLEANUP_ACTIVE_SHARE").put("deliverySha",ReportArchiveCP4.hash(new File(target,"delivery/index.json"))));
+        }finally{if(fixture.isDirectory())ReportBudgetSU2.deleteTree(fixture);}
+    }
+
     @Test public void persistBeforeProcessDeathAndRecordIndependentLoss() throws Exception {
         Context app = sandbox();
         DbStore store = new DbStore(app);

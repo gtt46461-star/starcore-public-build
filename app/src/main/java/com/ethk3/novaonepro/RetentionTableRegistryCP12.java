@@ -473,5 +473,44 @@ public final class RetentionTableRegistryCP12 {
  ALL_INSTALLED=Collections.unmodifiableList(r);Map<String,Rule> b=new HashMap<>();for(Rule x:r){if(b.put(x.table,x)!=null)throw new ExceptionInInitializerError("RETENTION_DUPLICATE");}BY_TABLE=Collections.unmodifiableMap(b);}
  /** Original 405 predicates retain their pinned page identity across this additive extension. */
  public static String hashForTable(String table){Rule rule=require(table);if(DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB.equals(table))return V51ChecksumEngine.sha256("R344_DEFERRED_PRODUCER_ACK_V1|"+rule.eligibleSql);if(table.equals(ChampionProbabilityEvidenceR82.TABLE)||table.equals("research_fixed_champion_r932"))return V51ChecksumEngine.sha256("R82_ORIGINAL_CHAMPION_CAL_PIN_ARCHIVE_V1|"+table+"|ORIGINAL_PROBABILITY|ACTIVE_CAL_PIN|GENERATION_LOCATOR");if(table.startsWith("research_long_"))return V51ChecksumEngine.sha256("R81_LONG_SOURCE_CAS_ARCHIVE_V1|"+table+"|ORIGINAL_5000_TAIL|GENERATION_LOCATOR|HEAD_RETAINED");if(table.equals(MultiHorizonProbeR80.DIAGNOSTIC_REF))return V51ChecksumEngine.sha256("R80_PROBE_DIAGNOSTIC_REF_V1|INPUT_OWNER_CASCADE_RELEASE|LABEL_INDEX");if(table.equals("research_bound_source_r80")||table.equals("research_bound_input_r80"))return V51ChecksumEngine.sha256("R80_BOUND_CAS_ARCHIVE_V2|"+table+"|SETTLED_OR_REJECTED_AUTHORITY|FIXED_PREFIX_RELEASE|AUDIT_LOCATOR");if(table.startsWith("r80_probe_"))return V51ChecksumEngine.sha256("R80_PROBE_CAS_ARCHIVE_V1|"+table+"|RELEASED_DEPENDENCIES|AUDIT_LOCATOR");if(table.equals("research_legacy_asset_head_snapshot_r80"))return V51ChecksumEngine.sha256("R80_LEGACY_HEAD_SNAPSHOT_V1|AUDIT_OWNER_GENERATION_RELEASE|BOUNDED_PAGES");if(R80_ORIGINAL_TABLES.contains(table))return V51ChecksumEngine.sha256("R80_ORIGINAL_PROTECTED_V1|"+table+"|IMMUTABLE|NO_IMPLICIT_TIME_PRUNE");if(rule.table.equals(DrawDependencyInputCP12.TABLE))return V51ChecksumEngine.sha256("CP12_DRAW_DEPENDENCY_INPUT_V1|IMMUTABLE|ALL_CONSUMERS_RELEASE|RAW_JSON_EXCLUDED");if(rule.table.equals("research_exact_probability_f05")||rule.table.equals("v57_settlement_repair_audit_f02")||rule.table.equals("trades")||rule.table.equals("r974_exact_real_receipt")||rule.table.equals("research_candidate_cal_observation_r932")||rule.table.equals("research_candidate_cal_study_r932")||rule.table.equals("research_fixed_window_r932")||rule.table.equals("research_fixed_pair_r932"))return "9cd1d4dc5fbb3eab86f67b13382267f2447b58d69ff308e908b1bb0774bdafeb";return ORIGINAL_TABLES.contains(rule.table)?BASE_HASH:INSTALLED_HASH;}
+ // Field 220 retained at least one full draw tail in these tables. Include the named
+ // deferred, fault, and timeline owners even when their own recent field row count is lower.
+ static final List<String> GROWTH_TABLES=Collections.unmodifiableList(Arrays.asList(
+     "app_state","b03_transaction_audit","draw_dependency_input_cp12","draws",
+     "r26_feedback","r27_chart_cache","r30_issue_timeline","r30_writer_hold",
+     "r31_commit_receipt","r31_fetch_timing","r31_runtime_fault","r31_source_event",
+     "r335_fault_original","r341_runtime_event_scope","r974_prediction_rejection","research_atom_spec_v2",
+     "research_consumer_choice_r932","research_evidence_archive_member_v2","research_row_revision_v2","v51_number_event",
+     "v57_analysis_request_r36","v57_attempt_resource_r927","v57_batch34_capture_transition_r930","v57_batch34_evidence_link_r930",
+     "v57_batch34_policy_outcome_r930","v57_critical_error_r815","v57_deferred_evidence_job","v57_draw_canonical_r811",
+     "v57_draw_provenance_r811","v57_fetch_ledger_r925","v57_issue_projection_r926","v57_k3_action_space_1200",
+     "v57_research_action_label_r811","v57_research_expert_outcome_r811","v57_research_task_r967","v57_runtime_event_outbox_r926",
+     "v57_runtime_event_r926","v57_runtime_health_r35","v57_settlement_task_r36"));
+ static Rule growthRule(String table){return BY_TABLE.get(table);}
+ static String growthOwner(String table){
+  switch(table){
+   case "r30_issue_timeline": return "IssueTimelineWriterR30";
+   case "r30_writer_hold": return "HoldLedgerFlushR30";
+   case "r31_commit_receipt": return "DatabaseCoordinator";
+   case "r335_fault_original": case "r31_runtime_fault": return "RuntimeFaultOriginalStoreR335";
+   case "r341_runtime_event_scope": return "RuntimeObservationScopeR341";
+   case "r27_chart_cache": return "ResearchRetentionStoreR30";
+   case "r31_source_event": return "ResearchSourceJournalR31";
+   case "r31_fetch_timing": return "FetchLedgerR925";
+   case "r26_feedback": return "RuntimeSchemaR26";
+   case "draw_dependency_input_cp12": return "DrawDependencyInputCP12";
+   case "v57_deferred_evidence_job": case "v57_k3_action_space_1200": return "DeferredEvidenceWriterR36";
+   default: return BY_TABLE.containsKey(table)?"DataRetentionGovernorR900":"UNREGISTERED_KEEP_ORIGINAL";
+  }
+ }
+ static long growthRowBudget(String table){
+  switch(table){
+   case "v57_k3_action_space_1200": case "v57_research_action_label_r811": return 1200L*AppConfig.MAX_LOCAL_HISTORY_SAVE;
+   case "v51_number_event": return 100L*AppConfig.MAX_LOCAL_HISTORY_SAVE;
+   case "r31_fetch_timing": return FetchLedgerR925.R31_TIMING_MAX_ROWS;
+   case "r31_runtime_fault": return 2000;
+   default: return AppConfig.MAX_LOCAL_HISTORY_SAVE;
+  }
+ }
  public static Rule require(String table){Rule rule=BY_TABLE.get(table);if(rule==null)throw new IllegalArgumentException("RETENTION_UNREGISTERED_TABLE");return rule;}
 }

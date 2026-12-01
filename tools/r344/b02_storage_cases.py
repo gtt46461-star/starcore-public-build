@@ -108,6 +108,27 @@ def verify(current,get_bytes,apk,run):
                 or str(original["run"])!=str(run)):
             raise ValueError("B02_STORAGE_READBACK_IDENTITY:"+name)
 
+def verify_failed_publication(serial,source,apk,job,output):
+    import os
+    from b01_report_cases import instrument_command, verify_native_log
+    scope="R344-custody-"+uuid.uuid4().hex
+    argv=instrument_command(serial,"R344B02StorageNativeTest#recoverOnlyTheCoveredFailureFromFiveDistinctSnapshots",scope,real=True)
+    argv[-1:-1]=["-e","b02PublishedJob",job]
+    proc=subprocess.run(argv,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=420)
+    (output/"b02-full-raw-replacement.log").write_bytes(proc.stdout)
+    proc.check_returncode()
+    verify_native_log(proc.stdout)
+    line,=re.findall(rb"^INSTRUMENTATION_STATUS: r344Storage=(.+)$",proc.stdout,re.MULTILINE)
+    result=json.loads(line)
+    if (result["source"]!=source or result["phase"]!="COVERED_FAILURE_READY" or result["jobId"]!=job
+            or result["distinctSnapshots"]!=5 or result["protectedOriginals"]!=4
+            or result["profileRejection"]!="REPORT_CLEANUP_PROFILE_OR_SNAPSHOT_MISMATCH"
+            or result["leaseRejection"]!="REPORT_CLEANUP_ACTIVE_SHARE"):
+        raise ValueError("B02_FAILED_JOB_COVERAGE")
+    write(output/"b02-full-raw-replacement.json",dict(sourceCommit=source,apkSha256=apk,run=os.environ["GITHUB_RUN_ID"],
+          argv=argv,exitCode=proc.returncode,rawSha256=digest(proc.stdout),readback=result))
+
+
 DEVICE_METHODS = {
     "retention": "R344B02StorageNativeTest#preservesPinnedInputWhileAdvancingPastFiveThousand",
     "custody": "ReportSnapshotRecoveryR344Test#listsDistinctFailedSnapshotsWithoutRetiringAnyOriginal",

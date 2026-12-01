@@ -345,7 +345,7 @@ public final class ReportPublicationCP12 {
       ()->!Thread.currentThread().isInterrupted(),null).evidenceComplete)
      throw new IOException("REPORT_LEGACY_REPLACEMENT_INCOMPLETE");
    }
-   cleanChildren(job,new HashSet<String>(Arrays.asList("job.json","published.json","delivery","share.lock","share-until.json","R30_SUCCESSFUL_SUMMARY_CANDIDATE.json",ReportSemanticVerifierR31.RECEIPT,"attachments.jsonl","source-manifest.json","cleanup-r31.json",archive)));
+   cleanChildren(job,new HashSet<String>(Arrays.asList("job.json","published.json","delivery","share.lock","share-until.json","R30_SUCCESSFUL_SUMMARY_CANDIDATE.json",ReportSemanticVerifierR31.RECEIPT,"attachments.jsonl","source-manifest.json","cleanup-r31.json","recovered-failure-r344.json",archive)));
   }catch(IOException error){throw error;}catch(Exception error){throw new IOException("REPORT_CLEANUP_VERIFICATION_FAILED",error);}
  }
  /** FULL_RAW can retire its private DB only when the verified archive actually contains that exact DB. */
@@ -363,6 +363,12 @@ public final class ReportPublicationCP12 {
   boolean manifestRaw="FULL_REPORT_SINGLE_SNAPSHOT_AND_FROZEN_ATTACHMENTS".equals(scope);
   boolean diagnostic="COMPLETE_DIAGNOSTIC_R64_RAW_PAYLOADS_EXCLUDED".equals(scope);
   if(!known){if(!diagnostic&&!manifestRaw)throw new IOException("REPORT_CLEANUP_COVERAGE_UNKNOWN");raw=manifestRaw;}
+  File semantic=ReportArchiveVerifierCP12.inside(job,ReportSemanticVerifierR31.RECEIPT);
+  if(semantic.isFile()){
+   JSONObject proof=new JSONObject(ReportJobJournalCP12.readAtomic(semantic,65536));
+   if(!state.jobId.equals(proof.getString("jobId"))||!state.snapshotSha.equals(proof.getString("snapshotSha256"))
+     ||raw!=proof.getBoolean("rawEvidence"))throw new IOException("REPORT_CLEANUP_PROFILE_OR_SNAPSHOT_MISMATCH");
+  }
   if(raw&&!contains)throw new IOException("REPORT_FULL_RAW_MEMBER_MISSING_PROTECTED");
   File snapshot=ReportArchiveVerifierCP12.inside(job,"snapshot.db");
   if(snapshot.exists()&&(!snapshot.isFile()||snapshot.length()!=state.snapshotBytes
@@ -389,6 +395,34 @@ public final class ReportPublicationCP12 {
    if(file.isDirectory())cleanChildren(file,Collections.<String>emptySet(),depth+1,entries);
    if(!file.delete())throw new IOException("REPORT_CLEANUP_FAILED");
   }}
+ }
+
+ static void pruneTerminal(ReportJobJournalCP12 journal,String current)throws Exception {
+  File root=journal.root();
+  long deadline=android.os.SystemClock.elapsedRealtime()+120000L;
+  File cursor=new File(root,"failed-custody-cursor-r344.json");
+  String after="";
+  if(cursor.isFile())try{after=new JSONObject(ReportJobJournalCP12.readAtomic(cursor,512)).optString("jobId");}
+  catch(IOException|JSONException unreadable){android.util.Log.w("ReportPublicationCP12","Restarting custody scan",unreadable);}
+  File[] jobs=DirectoryCursorR31.children(new File(root,"jobs"),1024);
+  Arrays.sort(jobs,Comparator.comparing(File::getName));
+  int first=0;
+  while(first<jobs.length&&jobs[first].getName().compareTo(after)<=0)first++;
+  for(int offset=0;offset<jobs.length;offset++){
+   File directory=jobs[(first+offset)%jobs.length];
+   if(directory.getName().equals(current)||!new File(directory,"published.json").isFile()
+           ||!new File(directory,"snapshot.db").isFile())continue;
+   try{
+    ReportJobJournalCP12.Job state=ReportJobJournalCP12.Job.parse(ReportJobJournalCP12.readAtomic(new File(directory,"job.json"),65536));
+    if(!state.jobId.equals(directory.getName())||!"FAILED".equals(state.stage))continue;
+    if(journal.recoverSealedPublicationR344(state,()->!Thread.currentThread().isInterrupted()
+            &&android.os.SystemClock.elapsedRealtime()<deadline))ReportCleanupR31.enrollReadyDirectoryR31(directory,state);
+   }catch(InterruptedIOException stop){throw stop;}
+   catch(Exception protectedInput){android.util.Log.w("ReportPublicationCP12","Failed publication retained: "+directory.getName(),protectedInput);}
+   ReportJobJournalCP12.writeAtomic(cursor,new JSONObject().put("jobId",directory.getName()).toString());
+   break;
+  }
+  pruneTerminal(root,current);
  }
 
  public static void pruneTerminal(File root,String current)throws Exception{File jobs=new File(root,"jobs");File[] dirs=DirectoryCursorR31.children(jobs,1024);

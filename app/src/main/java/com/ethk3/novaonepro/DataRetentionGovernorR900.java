@@ -110,6 +110,14 @@ public final class DataRetentionGovernorR900 {
             // Retry draws deferred by an unfinished training/settlement dependency.
             int retried=store.replayRetentionDeferredDrawsCP12(8);if(retried>0)return "RETENTION_DEFERRED_DRAWS_APPLIED:"+retried;
             String archiveExpiry=expireOneArchiveCP12(store,files);if(!archiveExpiry.equals("RETENTION_EXPIRY_NONE"))return archiveExpiry;
+            String unmeasured=RetentionRevisionSchemaCP12.nextGrowthMeter(store.readable());
+            if(unmeasured!=null){
+                DatabaseCoordinator.WriteContext migration=DatabaseCoordinator.WriteContext.of(
+                        DatabaseCoordinator.WriteClass.MIGRATION,"R344_RETENTION_METER_INSTALL");
+                store.coordinatorR36().runAtomicWriteOrThrowF01(migration,db->{
+                    RetentionRevisionSchemaCP12.installGrowthMeter(db,unmeasured);return 1;
+                });
+            }
             final long expiryDeadline=TimeSourceR811.monoNowMs()+Math.max(1,Math.min(50,budgetMs));
             Integer expired=store.coordinatorR36().runAtomicWrite("RETENTION_CP12_EXPIRE_POST_TRAIN",new DatabaseCoordinator.WriteCallable<Integer>(){
                 public Integer call(SQLiteDatabase db){Cutoff cutoff=readCutoff(db,4999);return cutoff==null?0:ResearchTaskQueueR967.expirePostTrainBeforeCP12(db,cutoff.issue,expiryDeadline);}
@@ -285,6 +293,28 @@ public final class DataRetentionGovernorR900 {
                 long value=Long.parseLong(c.getString(1));
                 if(value<0)throw new IllegalStateException("RETENTION_MEASURE_NEGATIVE");
                 row.put(key.substring(0,separator),value);
+            }
+        }
+        boolean installed;
+        try(Cursor c=copy.rawQuery("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",
+                new String[]{RetentionRevisionSchemaCP12.GROWTH})){installed=c.moveToFirst();}
+        // Byte use is measured by the existing dbstat census in the same immutable snapshot.
+        // Budgets signal the archive owner. Neither threshold gives a deletion permit.
+        for(String name:RetentionTableRegistryCP12.GROWTH_TABLES){
+            org.json.JSONObject row=tables.optJSONObject(name);
+            if(row==null){row=new org.json.JSONObject();tables.put(name,row);}
+            RetentionTableRegistryCP12.Rule rule=RetentionTableRegistryCP12.growthRule(name);
+            row.put("owner",RetentionTableRegistryCP12.growthOwner(name)).put("reviewRowBudget",RetentionTableRegistryCP12.growthRowBudget(name))
+                .put("reviewByteBudget",StorageBudgetR31.NORMAL_DISK_BYTES/RetentionTableRegistryCP12.GROWTH_TABLES.size())
+                .put("physicalByteSource","STORAGE_CENSUS.txt / measuredBytesByOwnerTable")
+                .put("policy",rule==null?"KEEP_UNTIL_OWNER_PROOF":rule.policy)
+                .put("eligibilityHash",rule==null?org.json.JSONObject.NULL:RetentionTableRegistryCP12.hashForTable(name))
+                .put("issueColumn",rule==null?org.json.JSONObject.NULL:rule.issueColumn)
+                .put("meter","NOT_INSTALLED_IN_THIS_SNAPSHOT");
+            if(installed)try(Cursor c=copy.rawQuery("SELECT started_at,inserted_rows,deleted_rows FROM "
+                    +RetentionRevisionSchemaCP12.GROWTH+" WHERE source_table=?",new String[]{name})){
+                if(c.moveToFirst())row.put("meter","MEASURED_SINCE_INSTALL").put("startedAt",c.getLong(0))
+                        .put("insertEvents",c.getLong(1)).put("deleteEvents",c.getLong(2));
             }
         }
         return new org.json.JSONObject().put("scope","ARCHIVE_OWNER_COMMITS_SINCE_B02_INSTALL")

@@ -99,6 +99,31 @@ db.execSQL("CREATE TRIGGER IF NOT EXISTS cp12_revision_research_formal_observati
 db.execSQL("INSERT OR IGNORE INTO research_row_revision_v2(source_table,source_rowid) SELECT 'research_formal_observation_cp12',rowid FROM \"research_formal_observation_cp12\";");
 db.execSQL("CREATE TRIGGER IF NOT EXISTS cp12_archive_guard_research_formal_observation_cp12 BEFORE DELETE ON \"research_formal_observation_cp12\" WHEN NOT EXISTS(SELECT 1 FROM research_retention_permit_v2 p JOIN research_evidence_archive_v2 a ON a.archive_id=p.archive_id WHERE p.source_table='research_formal_observation_cp12' AND p.source_rowid=OLD.rowid AND p.source_generation=COALESCE((SELECT r.generation FROM research_row_revision_v2 r WHERE r.source_table='research_formal_observation_cp12' AND r.source_rowid=OLD.rowid),0) AND a.state IN('VERIFIED','REFERENCED','PRUNED')) BEGIN SELECT RAISE(ABORT,'CP12_RAW_DELETE_REQUIRES_VERIFIED_ARCHIVE'); END;");
 }
+    static final String GROWTH="r344_retention_growth";
+    /** Install a pair of counters atomically for one allowlisted table. Old rows are never counted as new. */
+    static void installGrowthMeter(SQLiteDatabase db,String table){
+        if(!db.inTransaction()||!RetentionTableRegistryCP12.GROWTH_TABLES.contains(table))
+            throw new IllegalArgumentException("R344_RETENTION_METER_OWNER");
+        db.execSQL("CREATE TABLE IF NOT EXISTS "+GROWTH+"(source_table TEXT PRIMARY KEY,started_at INTEGER NOT NULL,"
+                +"inserted_rows INTEGER NOT NULL DEFAULT 0,deleted_rows INTEGER NOT NULL DEFAULT 0)");
+        db.execSQL("INSERT OR IGNORE INTO "+GROWTH+"(source_table,started_at) VALUES(?,?)",new Object[]{table,System.currentTimeMillis()});
+        // The measurement rows exist before either trigger can fire, including on cover upgrades.
+        for(String action:new String[]{"INSERT","DELETE"}){
+            String column=action.equals("INSERT")?"inserted_rows":"deleted_rows";
+            db.execSQL("CREATE TRIGGER IF NOT EXISTS r344_meter_"+action+"_"+table+" AFTER "+action+" ON "+table
+                    +" BEGIN UPDATE "+GROWTH+" SET "+column+"="+column+"+1 WHERE source_table='"+table+"'; END");
+        }
+    }
+
+    static String nextGrowthMeter(SQLiteDatabase db){
+        String names="'"+String.join("','",RetentionTableRegistryCP12.GROWTH_TABLES)+"'";
+        try(android.database.Cursor c=db.rawQuery("SELECT t.name FROM sqlite_master t WHERE t.type='table' AND t.name IN ("+names+")"
+                +" AND (NOT EXISTS(SELECT 1 FROM sqlite_master i WHERE i.type='trigger' AND i.name='r344_meter_INSERT_'||t.name)"
+                +" OR NOT EXISTS(SELECT 1 FROM sqlite_master d WHERE d.type='trigger' AND d.name='r344_meter_DELETE_'||t.name)) ORDER BY t.name LIMIT 1",null)){
+            return c.moveToFirst()?c.getString(0):null;
+        }
+    }
+
     private static final String[] DIAGNOSIS_RETENTION_TABLES_CP12 = {
         "diagnosis_fix_plan",
         "dynamic_freeze_matrix",

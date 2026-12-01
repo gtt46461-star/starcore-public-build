@@ -411,7 +411,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "dd73e21fedb30903fe27d8ea3a7591e85bc86b94ee58c3db41540433684a85a0",
+      "after_sha256": "d66fe79584a72311ba2609bd0572f181be9abfec3d90a1add994e192f06dec8b",
       "before_role": "NUMERIC",
       "before_sha256": "b535ee57f6c9db464a0eaa0c115eb69f50a90ffd291e3fe6fb01c01a1995d4a6",
       "path": "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java",
@@ -1266,7 +1266,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "faeddcaa3ef4af5ad784174f8f68b7aaf95c409f592ab606e6b6c4e2f31a60c7",
+      "after_sha256": "767adf9849072776a74401f5ba7ebdb8bbb202b19ba00f27238ef86bd1d1821f",
       "before_role": "NUMERIC",
       "before_sha256": "db380466ffa8b042269e4b543218c914692867445658fac824824de0a6893859",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
@@ -1293,7 +1293,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2f6edf183011237350cb74aa217a835103652d57f969442e01f26017c4a2d2aa",
+      "after_sha256": "58cb13eb8de1a8c4e3a270169364195630087cb3af897ba45de81065c75ca6ae",
       "before_role": "NUMERIC",
       "before_sha256": "7eeeb9f1901a6160363f919ceeffe03efc940c0c30492ef530848338fb58df82",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java",
@@ -1347,7 +1347,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b858b13cc9257e95889b868f1de6fab78b1e2b9c71882471e2e678d5da9596eb",
+      "after_sha256": "32a3ea7bb104966219bda4a2838ef7d512d2d190022db2418e32f743b810cc6e",
       "before_role": "NUMERIC",
       "before_sha256": "89361bf6c0e1ace0627bf596a4f5c3ca824886afd5fc538184f63cd2980eecda",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java",
@@ -1653,12 +1653,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "590e63e362244281d1b7f09be627a15c4b034a36b8cbca28080c4f2bb2bc03ae",
+      "after_sha256": "ec278d96802a61f4ece0a9c1dccff430e98f6b672183e2b674dffa5da2363779",
       "before_role": "NUMERIC",
       "before_sha256": "2295bd5dbb47ca20313393710a7fc9b42fdb41b9c2b307cc6ccba93c7482eea8",
       "path": "app/src/main/java/com/ethk3/novaonepro/RetentionRevisionSchemaCP12.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "R344-010 adds bounded per-owner measurement triggers outside business code. They count observed inserts and deletes in the same SQLite commit.",
+      "reviewer": "STARCORE B02 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -1671,7 +1671,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "544956ac427cf5d9fa41ef89ddc627fa042d6358ba5e1a5f6710563f1cf0c158",
+      "after_sha256": "656878d6c2bd3932e703d0d3eb70ae7fa2eb700f949a6820fbf8cd1f2c6ae5df",
       "before_role": "NUMERIC",
       "before_sha256": "c475c34bb944bc26af9e5b6ec2f433302fd5acadc7803a0884c93871519be215",
       "path": "app/src/main/java/com/ethk3/novaonepro/RetentionTableRegistryCP12.java",
@@ -10376,7 +10376,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "5575919e211ce0444f105c46045cb188c193aa11e5319f27a8f183c0595447c5",
+  "reviewed_input_provenance_sha256": "f495ec9d6d9bbb1152f8a82bfa7d5c01404d99830e7f8b1a4db516366d7eaa7d",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
