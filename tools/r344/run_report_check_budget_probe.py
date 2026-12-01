@@ -109,7 +109,6 @@ def verify_low_disk_resume(ui, build, retained, originals):
 
     restored = available_data_kib(ui)
     require(restored >= 512 * 1024, 'R344_B01_LOW_SPACE_UNRELEASED_FIXTURE')
-    ui.report_entry('取回上次报告或继续生成')
     saved = ui.save_report(ui.wait_for_report('r344-low-space'), 'r344-low-space')
     require(saved['jobId'] == job and saved['status'] == 'VERIFIED_ANDROID_SAF_ZIP', 'R344_LOW_SPACE_JOB_REPLACED')
     saved.update(provider_readback(ui, saved))
@@ -199,7 +198,8 @@ def run(args):
     ui.report_entry()
     interrupted = budget_pause(ui,pointer['jobId'] if pointer else None)
     write_json(args.output/'budget-before.json',interrupted)
-    ui.report_entry('取回上次报告或继续生成')
+    # The Activity still polls this request. The diagnostics owner schedules its
+    # own resume after sealing the check prefix, so no second request is issued.
     ready = ui.wait_for_report('r344-budget-resumed')
     saved = ui.save_report(ready,'r344-budget-resumed')
     folder = REPORT_ROOT+'/jobs/'+interrupted['jobId']
