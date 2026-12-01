@@ -488,7 +488,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          policy=8b003d850a5525b2f0c0b3d17e8e4c94af1f36f2
+          policy=7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6
           relative=construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4
           state=construction/execution/R344_REV4
           url="https://github.com/${GITHUB_REPOSITORY}.git"
@@ -780,7 +780,7 @@ jobs:
             state_repo="$RUNNER_TEMP/rev4-state"
             d=construction/execution/R344_REV4
             recorded=$(git -C "$state_repo" rev-parse HEAD)
-            policy=8b003d850a5525b2f0c0b3d17e8e4c94af1f36f2
+            policy=7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6
             relative=construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4
             git fetch -q --no-tags "https://github.com/${GITHUB_REPOSITORY}.git" "$policy"
             mkdir -p "$RUNNER_TEMP/rev4"
