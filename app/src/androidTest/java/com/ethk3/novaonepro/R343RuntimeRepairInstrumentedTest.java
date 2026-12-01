@@ -7,6 +7,12 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import com.ethk3.novaonepro.strategyv2.StartupCheckpointIdentityR31;
 import com.ethk3.novaonepro.strategyv2.StartupProbePolicyR343;
 import java.io.File;
+import java.io.IOException;
+import java.io.RandomAccessFile;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -94,5 +100,50 @@ public final class R343RuntimeRepairInstrumentedTest {
         clock.elapsed += StartupProbePolicyR343.RETRY_MS;
         assertFalse(rotated.reserveDeterministicProbeR343(hash));
         assertEquals("PROBE_LIMIT_REACHED_DEPENDENCY_CHANGE_REQUIRED", rotated.deterministicProbeStatusR343());
+    }
+
+    @Test public void repeatedStagesInOneAttemptKeepClosedAndOpenOriginals() throws Exception {
+        Context app = ApplicationProvider.getApplicationContext();
+        Clock clock = new Clock();
+        String source = "0123456789012345678901234567890123456789";
+        RuntimeObservationScopeR341 scope = new RuntimeObservationScopeR341(source + source.substring(0, 24), source,
+                "fixture-process", "fixture-boot", "fixture-db", clock.wall(), clock.monotonic(), null);
+        File root = new File(app.getCacheDir(), "r344-startup-archive-" + UUID.randomUUID());
+        StartupStageJournalR341 journal = StartupStageJournalR341.open(root, "research", clock, scope);
+        StartupStageJournalR341.Token open = journal.begin("owner", "one-attempt",
+                StartupStageJournalR341.Stage.OWNER_BEGIN, null);
+        assertTrue(open.beginReceipt.durable);
+        for (int step = 0; step < 440; step++) {
+            StartupStageJournalR341.Token closed = journal.begin("owner", "one-attempt",
+                    StartupStageJournalR341.Stage.RUNTIME_BASE, null);
+            assertTrue(closed.beginReceipt.durable);
+            assertTrue(journal.end(closed, StartupStageJournalR341.Outcome.VERIFIED, "step-" + step, 0).durable);
+        }
+        StartupStageJournalR341 reopened = StartupStageJournalR341.open(root, "research", clock, scope);
+        Map<String, Object> hot = reopened.snapshot();
+        assertEquals("AVAILABLE", hot.get("state"));
+        assertEquals(1, ((List<?>) hot.get("openTokens")).size());
+        Set<Object> sequences = new HashSet<>();
+        for (Object row : (List<?>) hot.get("frames"))
+            assertTrue(sequences.add(((Map<?, ?>) row).get("sequence")));
+        File[] archives = StartupStageJournalR341.archivedFrames(root, "research");
+        assertTrue(archives.length > 0);
+        for (File archive : archives) for (Map<?, ?> row : StartupStageJournalR341.readArchive(archive))
+            assertTrue(sequences.add(row.get("sequence")));
+        assertEquals(881, sequences.size());
+        assertTrue(reopened.end(open, StartupStageJournalR341.Outcome.VERIFIED, "resumed", 0).durable);
+        assertTrue(((List<?>) reopened.snapshot().get("openTokens")).isEmpty());
+        try (RandomAccessFile wrong = new RandomAccessFile(archives[0], "rw")) {
+            int original = wrong.read();
+            wrong.seek(0);
+            wrong.write(original ^ 1);
+        }
+        try {
+            StartupStageJournalR341.readArchive(archives[0]);
+            fail("Corrupt closed evidence must never be accepted");
+        } catch (IOException expected) {
+            assertEquals("R341_JOURNAL_ARCHIVE_IDENTITY", expected.getMessage());
+        }
+        System.out.println("R344 startup archive 881 records retained across " + archives.length + " sealed segments and active journal");
     }
 }

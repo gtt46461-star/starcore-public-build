@@ -1185,12 +1185,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a22f236d1ae77f896ea46b6d964c2a754decc4b4456f758ccc7237fe5d5d0ddb",
+      "after_sha256": "5476447c6926a766403fd3af8dacffde13581a837643cb1877ea1defedf70d8b",
       "before_role": "NUMERIC",
       "before_sha256": "1eae3bc0597be6dfd60274b8b8f30b20ab85c412ba0d6f32ef138c8476d07a8c",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java",
-      "rationale": "Record the two same-UID owner observations and native SQL pin with snapshot, capture and job identity in the hashed manifest.",
-      "reviewer": "STARCORE R34.4 B01 report owner review"
+      "rationale": "R344-013 through registered immutable startup attachments. Include verified closed segments and all referenced failure bodies within their pre-existing producer budget, and record unavailable evidence using the report attachment owner.",
+      "reviewer": "CODEX_R344_013"
     },
     {
       "after_role": "PRESENTATION",
@@ -1977,12 +1977,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "114ee449a4cadfc7a70bcfbc18ade01430289bbe46eb842b7ae067b462973aa7",
+      "after_sha256": "7c175969b1f71b685e6ef757eacc41f322b7a048a13f4c346eb69796b77ed995",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/StartupStageJournalR341.java",
-      "rationale": "Preserve the latest probe reservation per source and dependency during bounded rotation, failing closed with a durable capacity reason if protected frames cannot fit. The exact sealed source admits a fourth A probe after a B probe and rotation. The same test refuses a fourth and preserves all protected bytes with the corrected source.",
-      "reviewer": "STARCORE R34.3-173 construction correction R343-005"
+      "rationale": "R344-013 with the existing startup journal. A sealed and verified segment retains closed tokens before replacement and durable probe accounting reads their original reservations. Open tokens and the recent circuit state remain hot.",
+      "reviewer": "CODEX_R344_013"
     },
     {
       "after_role": "NUMERIC",
@@ -10367,7 +10367,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "20f0494be128be114bf820c1cd7c757f26e53e324c5e56caf0cd18304c357f07",
+  "reviewed_input_provenance_sha256": "d723096a509247a7202ce910e6c02ef84982ef76384a8e202039ea3fa69ef7cd",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
