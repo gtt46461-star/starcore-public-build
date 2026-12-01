@@ -1,4 +1,4 @@
-name: R34.4 exact R18 chart receipt projection
+name: R34.4 source-isolated structural and rolling engineering cases
 on:
   push:
     branches: ['verification/r344-report-recovery-20261201']
@@ -12,9 +12,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: settlement-projection
-            source: d80bac2982ea8dcbae4a90cbb57b480f5463d4b5
-            classes: com.ethk3.novaonepro.strategyv2.R344SettlementProjectionTest
+          - name: structural-mutation
+            source: 7e3675f829a9b06cb6adb330066631c40de7804e
+            classes: com.ethk3.novaonepro.r952.R344EvolutionNativeTest
+          - name: rolling-retention
+            source: 7e3675f829a9b06cb6adb330066631c40de7804e
+            classes: com.ethk3.novaonepro.r952.R343RollingNativeTest#cleanupContinuesPastPinnedPageWithoutErasingHeadOrActiveInput
+          - name: rolling-incompatible-original
+            source: 7e3675f829a9b06cb6adb330066631c40de7804e
+            classes: com.ethk3.novaonepro.r952.R343RollingNativeTest#oldRollingCheckpointWaitsForNewSettlementWithoutRelabellingTraining
     env:
       ENGINEERING_SOURCE: ${{ matrix.source }}
       CASES: ${{ matrix.classes }}
