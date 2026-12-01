@@ -625,13 +625,15 @@
         "20261201-followup/b01-complete-catalog-source-review.json",
         "tools/r344/run_report_check_budget_probe.py",
         "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46578461523",
-        "原签名221在写ZIP时停止后从原快照与原作业恢复，半成品无发布索引，完成实际SAF读回。检查预算封存原件在另一工程运行获得，随后UI重入失败。"
+        "原签名221在写ZIP时停止后从原快照与原作业恢复，半成品无发布索引，完成实际SAF读回。检查预算封存原件在另一工程运行获得，随后UI重入失败。",
+        "同签名221在约267MiB可用空间保留控制写入后拒绝快照准入，状态为PAUSED与FREE_SPACE_RESERVE，已有READY的相同ZIP字节继续可读。释放夹具后同作业交付并经SAF实际读回。"
       ],
       "negative_evidence": [],
       "output_artifacts": [
         "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46582404158/artifacts/15454554847",
         "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46580351366/artifacts/15455456355",
-        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46582404158/artifacts/15455921366"
+        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46582404158/artifacts/15455921366",
+        "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46584332402/artifacts/15456133845"
       ],
       "verification": {
         "implementation": "PARTIAL",
@@ -3199,7 +3201,8 @@
         "cancel": "CANCELLED",
         "interruptedZipSameSnapshot": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46582404158/artifacts/15455921366",
         "nativeRunningSqlCancellation": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46580351366/artifacts/15455456355",
-        "budgetPrefixPersistedButScreenReentryFailed": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46582404158/artifacts/15455821697"
+        "budgetPrefixPersistedButScreenReentryFailed": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46582404158/artifacts/15455821697",
+        "lowSpaceAndReadyPreserved": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46584332402/artifacts/15456133845"
       },
       "upgrade_data_preservation": {
         "from211": {
@@ -3780,7 +3783,13 @@
       "source": "e8fd94be2f4986505219cf8b53bab3933791d78c"
     },
     "b01_same_snapshot_partial_zip": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46582404158/artifacts/15455921366",
-    "b01_budget_pause_original": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46582404158/artifacts/15455821697"
+    "b01_budget_pause_original": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46582404158/artifacts/15455821697",
+    "b01_low_disk": {
+      "status": "ORIGINAL_SIGNED_221_PAUSED_FREE_SPACE_RESERVE_AND_SAME_JOB_RESUMED_SAF_VERIFIED",
+      "original": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46584332402/artifacts/15456133845",
+      "spaceDuringFixtureKiB": 273628,
+      "scope": "DISPOSABLE_ANDROID_14"
+    }
   },
   "creation_E01_E10": {
     "E01": "NOT_RUN_ON_CURRENT_SIGNED_APK",
@@ -3794,7 +3803,7 @@
     "E09": "NOT_RUN_ON_CURRENT_SIGNED_APK",
     "E10": "NOT_RUN_ON_CURRENT_SIGNED_APK"
   },
-  "statusAsOfUtc": "2026-12-01T05:41:20.596Z",
+  "statusAsOfUtc": "2026-12-01T05:44:00.964Z",
   "verifiedPublicReleaseVersionCode": 577311220,
   "bootstrapRerun": {
     "raw_log": "20261201/bootstrap.log",
@@ -4351,6 +4360,13 @@
     "natural": "NOT_PROVEN",
     "summarySha256": "c02f026e4fd0cfb0907a36b54f969cc7079ed3f1a7b3ae8c11020eb9e418649c",
     "archiveSha256": "83005ddb7c3222a5be436b39b10fd55ea2f407e94c34b6068d6abca143e5f6e7",
-    "archiveBytes": 22718555
+    "archiveBytes": 22718555,
+    "downloadReadback": {
+      "run": 46584949685,
+      "original": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/46584949685/artifacts/15457191182",
+      "archiveBytes": 22718555,
+      "allOriginalMembers": 121,
+      "candidateLedgerDigestsVerified": 120
+    }
   }
 }
