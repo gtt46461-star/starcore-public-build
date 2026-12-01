@@ -1,0 +1,253 @@
+Downloading https://services.gradle.org/distributions/gradle-8.14.6-bin.zip
+.............10%.............20%.............30%..............40%.............50%.............60%..............70%.............80%.............90%.............100%
+
+Welcome to Gradle 8.14.6!
+
+Here are the highlights of this release:
+ - Java 24 support
+ - GraalVM Native Image toolchain selection
+ - Enhancements to test reporting
+ - Build Authoring improvements
+
+For more details see https://docs.gradle.org/8.14.6/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.6/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Task :app:generateR27BuildIdentity
+R27_BUILD_IDENTITY_WRITTEN b45d6ff549ccf61eeccfdedba2a934504c6c080f 22a39bd48a9a6912af64e8c548b8ccc20f7e1e81
+
+> Task :app:verifyR31Baseline
+> Task :app:generateR31BuildIdentity
+> Task :app:generateR334PlanIdentity
+
+> Task :app:generateR997ConstructionAssets
+R997_CONSTRUCTION_ASSETS_GENERATED requirements=1832 statuses_preserved=TRUE
+
+> Task :app:verifyCatalogAssetsCP12
+CATALOG_IDENTITY_PASS|atoms=25350|seeds=4200|stream_line_cap=65536
+
+> Task :app:verifyPlan1025Schema
+SU2 production DDL: reproducible and executable
+
+> Task :app:generateR967Semantics
+R967_SEMANTIC_IDENTITY_GENERATED|c5ac8043b711d977f929c4ac0768e9f29a78aa5ae7fcd510da25f55684ba2772
+
+> Task :app:verifyR967Semantics
+R967_SEMANTIC_IDENTITY_VERIFIED|c5ac8043b711d977f929c4ac0768e9f29a78aa5ae7fcd510da25f55684ba2772
+
+> Task :app:generateR815Provenance
+R817_PROVENANCE=PASS|MODE=GENERATE|SOURCE=1b2558393c2df89ec452f625ef804f5d408cd432d6e66b04ff51464bb67f4c53|RESOURCE=cd23f9117a4f5b2547d33d8786795ea80d75b19239361c21995004b848a904c3|TOOLCHAIN=4c464d06c8298468683dafe816f40467519b84300a19442ff1631e82abf7fc2c|INPUTS=3151cf6cf6efb56b5937fe2d45888b99930f543e8a15080ef75f71fbd401f1da|GENERATED_AT=2026-12-01T20:06:17Z
+
+> Task :app:verifyR815Provenance
+R817_PROVENANCE=PASS|MODE=CHECK|SOURCE=1b2558393c2df89ec452f625ef804f5d408cd432d6e66b04ff51464bb67f4c53|RESOURCE=cd23f9117a4f5b2547d33d8786795ea80d75b19239361c21995004b848a904c3|TOOLCHAIN=4c464d06c8298468683dafe816f40467519b84300a19442ff1631e82abf7fc2c|INPUTS=3151cf6cf6efb56b5937fe2d45888b99930f543e8a15080ef75f71fbd401f1da|GENERATED_AT=2026-12-01T20:06:17Z
+
+> Task :app:preBuild
+> Task :app:preReleaseBuild
+> Task :app:configureCMakeRelWithDebInfo[arm64-v8a]
+> Task :app:buildCMakeRelWithDebInfo[arm64-v8a]
+> Task :app:configureCMakeRelWithDebInfo[armeabi-v7a]
+> Task :app:buildCMakeRelWithDebInfo[armeabi-v7a]
+> Task :app:configureCMakeRelWithDebInfo[x86_64]
+> Task :app:buildCMakeRelWithDebInfo[x86_64]
+> Task :app:mergeReleaseJniLibFolders
+> Task :app:mergeReleaseArtProfile
+> Task :app:checkReleaseDuplicateClasses
+> Task :app:mergeReleaseNativeLibs
+> Task :app:expandReleaseL8ArtProfileWildcards
+> Task :app:generateReleaseBuildConfig
+> Task :app:generateReleaseResValues
+> Task :app:javaPreCompileRelease
+> Task :app:checkReleaseAarMetadata
+> Task :app:mapReleaseSourceSetPaths
+> Task :app:stripReleaseDebugSymbols
+> Task :app:generateReleaseResources
+> Task :app:extractReleaseNativeSymbolTables
+> Task :app:packageReleaseResources
+> Task :app:mergeReleaseResources
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRelease
+> Task :app:mergeReleaseNativeDebugMetadata
+> Task :app:parseReleaseLocalResources
+> Task :app:processReleaseMainManifest
+> Task :app:processReleaseManifest
+> Task :app:desugarReleaseFileDependencies
+> Task :app:mergeReleaseStartupProfile
+> Task :app:mergeReleaseShaders
+> Task :app:compileReleaseShaders NO-SOURCE
+> Task :app:mergeExtDexRelease
+> Task :app:processReleaseManifestForPackage
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :app:extractReleaseVersionControlInfo
+> Task :app:extractProguardFiles
+> Task :app:processReleaseJavaRes NO-SOURCE
+> Task :app:collectReleaseDependencies
+> Task :app:mergeReleaseJavaResource
+> Task :app:sdkReleaseDependencyData
+> Task :app:validateSigningRelease
+> Task :app:writeReleaseAppMetadata
+> Task :app:processReleaseResources
+> Task :app:writeReleaseSigningConfigVersions
+
+> Task :app:compileReleaseJavaWithJavac
+/home/runner/work/starcore-public-build/starcore-public-build/app-source/app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentTrainerCP9.java:14: warning: [strictfp] as of release 17, all floating-point expressions are evaluated strictly and 'strictfp' is not required
+public strictfp final class DevelopmentTrainerCP9 {
+                      ^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+1 warning
+
+> Task :app:dexBuilderRelease
+> Task :app:mergeReleaseGlobalSynthetics
+> Task :app:mergeDexRelease
+
+> Task :app:generateReleaseR335SourceCallAssets
+{"schema": "STARCORE_R335_COMPILED_SOURCE_CALL_PROVENANCE_1", "scope": "CURRENT_COMPILED_PROJECT_CLASSES_STATIC_CALLS_NOT_RUNTIME_COVERAGE", "sourceTreeSha256": "1b2558393c2df89ec452f625ef804f5d408cd432d6e66b04ff51464bb67f4c53", "sourceBuildInputsSha256": "3151cf6cf6efb56b5937fe2d45888b99930f543e8a15080ef75f71fbd401f1da", "r815ManifestSha256": "79a02e4fe7f8fbcc546a6abccbeab33fcca43bc858e9539e176e7fb37333b65b", "sourceFiles": 1408, "projectClassesForMainJava": 4972, "generatedOrUnregisteredClassCount": 14, "methods": 33866, "directInvocations": 417750, "indexSha256": "2bd74914bdc3896b3a3808d295039605867960a3b5c985112607ecbb130213f9", "indexBytes": 44494961, "parserSha256": "0d621303cd303a4dad768841d4e3fb13d784e627c46c8eba3a87781a0bafedb7", "classInputSha256": "f5d6f68af0c4bb9104e7fb336aa2189dc1bc49e027dbb3f5e275b02a66ba82fb", "sourceSetScope": "EXACT_MAIN_JAVA_SOURCE_FILES; GENERATED_CLASSES_SEPARATELY_COUNTED", "runtimeCoverage": "NOT_CLAIMED", "qualification": "NOT_GRANTED"}
+
+> Task :app:mergeReleaseAssets
+> Task :app:compressReleaseAssets
+> Task :app:generateReleaseLintVitalReportModel
+> Task :app:preDebugBuild
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateDebugBuildConfig
+> Task :app:javaPreCompileDebug FROM-CACHE
+> Task :app:checkDebugAarMetadata
+> Task :app:optimizeReleaseResources
+> Task :app:generateDebugResValues FROM-CACHE
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugResources FROM-CACHE
+> Task :app:packageDebugResources
+> Task :app:parseDebugLocalResources FROM-CACHE
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug FROM-CACHE
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
+> Task :app:mergeDebugShaders
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugResources
+> Task :app:processDebugResources
+
+> Task :app:compileDebugJavaWithJavac
+/home/runner/work/starcore-public-build/starcore-public-build/app-source/app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentTrainerCP9.java:14: warning: [strictfp] as of release 17, all floating-point expressions are evaluated strictly and 'strictfp' is not required
+public strictfp final class DevelopmentTrainerCP9 {
+                      ^
+
+> Task :app:l8DexDesugarLibRelease
+> Task :app:l8DexDesugarLibDebug
+
+> Task :app:compileDebugJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+1 warning
+
+> Task :app:lintVitalAnalyzeRelease
+> Task :app:compileReleaseArtProfile
+
+> Task :app:generateDebugR335SourceCallAssets
+{"schema": "STARCORE_R335_COMPILED_SOURCE_CALL_PROVENANCE_1", "scope": "CURRENT_COMPILED_PROJECT_CLASSES_STATIC_CALLS_NOT_RUNTIME_COVERAGE", "sourceTreeSha256": "1b2558393c2df89ec452f625ef804f5d408cd432d6e66b04ff51464bb67f4c53", "sourceBuildInputsSha256": "3151cf6cf6efb56b5937fe2d45888b99930f543e8a15080ef75f71fbd401f1da", "r815ManifestSha256": "79a02e4fe7f8fbcc546a6abccbeab33fcca43bc858e9539e176e7fb37333b65b", "sourceFiles": 1408, "projectClassesForMainJava": 4972, "generatedOrUnregisteredClassCount": 14, "methods": 33866, "directInvocations": 417760, "indexSha256": "fd86ee275c074c1d0c0d306e3f8b64862d1d92565f0e402f66a9946826a98e59", "indexBytes": 44495745, "parserSha256": "0d621303cd303a4dad768841d4e3fb13d784e627c46c8eba3a87781a0bafedb7", "classInputSha256": "e6db64e918fdf83404f357f9e251124a3bb6ccc062008ad7918ca21ba5cbeb77", "sourceSetScope": "EXACT_MAIN_JAVA_SOURCE_FILES; GENERATED_CLASSES_SEPARATELY_COUNTED", "runtimeCoverage": "NOT_CLAIMED", "qualification": "NOT_GRANTED"}
+
+> Task :app:lintVitalReportRelease
+Lint found no errors or warnings
+
+58 errors/warnings were listed in the baseline file (/home/runner/work/starcore-public-build/starcore-public-build/app-source/app/lint-baseline.xml) but not found in the project; perhaps they have been fixed?
+
+Note: The baseline was created using a different target/variant than it was checked against.
+Creation variant: lint
+Current variant: lintVitalRelease
+
+> Task :app:mergeDebugAssets
+> Task :app:lintVitalRelease
+> Task :app:desugarDebugFileDependencies
+> Task :app:compressDebugAssets
+> Task :app:dexBuilderDebug
+> Task :app:packageRelease
+> Task :app:createReleaseApkListingFileRedirect
+> Task :app:assembleRelease
+> Task :app:processDebugJavaRes NO-SOURCE
+> Task :app:mergeDebugGlobalSynthetics
+> Task :app:mergeDebugJavaResource
+> Task :app:checkDebugDuplicateClasses
+> Task :app:configureCMakeDebug[arm64-v8a]
+> Task :app:mergeExtDexDebug
+> Task :app:mergeLibDexDebug
+> Task :app:mergeProjectDexDebug
+> Task :app:buildCMakeDebug[arm64-v8a]
+> Task :app:configureCMakeDebug[armeabi-v7a]
+> Task :app:buildCMakeDebug[armeabi-v7a]
+> Task :app:configureCMakeDebug[x86_64]
+> Task :app:buildCMakeDebug[x86_64]
+> Task :app:mergeDebugJniLibFolders
+> Task :app:validateSigningDebug
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :app:preDebugAndroidTestBuild SKIPPED
+> Task :app:mergeDebugNativeLibs
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:processDebugAndroidTestManifest
+> Task :app:generateDebugAndroidTestBuildConfig
+> Task :app:javaPreCompileDebugAndroidTest FROM-CACHE
+> Task :app:prepareRawUpstreamAndroidTestHarness
+> Task :app:stripDebugDebugSymbols
+> Task :app:checkDebugAndroidTestAarMetadata
+> Task :app:generateDebugAndroidTestResValues FROM-CACHE
+> Task :app:mapDebugAndroidTestSourceSetPaths
+> Task :app:generateDebugAndroidTestResources
+> Task :app:mergeDebugAndroidTestShaders
+> Task :app:compileDebugAndroidTestShaders NO-SOURCE
+> Task :app:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :app:mergeDebugAndroidTestResources
+> Task :app:mergeDebugAndroidTestAssets
+> Task :app:processDebugAndroidTestResources
+> Task :app:compressDebugAndroidTestAssets
+> Task :app:desugarDebugAndroidTestFileDependencies
+
+> Task :app:compileDebugAndroidTestJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: /home/runner/work/starcore-public-build/starcore-public-build/app-source/app/src/androidTest/java/com/ethk3/novaonepro/Field173ChartGalleryCapture.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+
+> Task :app:dexBuilderDebugAndroidTest
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+> Task :app:mergeDebugAndroidTestGlobalSynthetics FROM-CACHE
+> Task :app:processDebugAndroidTestJavaRes NO-SOURCE
+> Task :app:mergeDebugAndroidTestJniLibFolders
+> Task :app:checkDebugAndroidTestDuplicateClasses
+> Task :app:mergeDebugAndroidTestNativeLibs NO-SOURCE
+> Task :app:mergeLibDexDebugAndroidTest FROM-CACHE
+> Task :app:stripDebugAndroidTestDebugSymbols NO-SOURCE
+> Task :app:validateSigningDebugAndroidTest
+> Task :app:writeDebugAndroidTestSigningConfigVersions
+> Task :app:mergeDebugAndroidTestJavaResource
+> Task :app:mergeProjectDexDebugAndroidTest
+> Task :app:mergeExtDexDebugAndroidTest
+> Task :app:packageDebugAndroidTest
+> Task :app:assembleDebugAndroidTest
+> Task :app:createDebugAndroidTestApkListingFileRedirect
+> Task :app:verifyFinalR31BuildIdentity
+> Task :app:verifyFinalR334PlanIdentity
+
+> Task :app:verifyFinalR815Provenance
+R817_PROVENANCE=PASS|MODE=CHECK|SOURCE=1b2558393c2df89ec452f625ef804f5d408cd432d6e66b04ff51464bb67f4c53|RESOURCE=cd23f9117a4f5b2547d33d8786795ea80d75b19239361c21995004b848a904c3|TOOLCHAIN=4c464d06c8298468683dafe816f40467519b84300a19442ff1631e82abf7fc2c|INPUTS=3151cf6cf6efb56b5937fe2d45888b99930f543e8a15080ef75f71fbd401f1da|GENERATED_AT=2026-12-01T20:06:17Z
+
+> Task :app:verifyFinalR967Semantics
+R967_SEMANTIC_IDENTITY_VERIFIED|c5ac8043b711d977f929c4ac0768e9f29a78aa5ae7fcd510da25f55684ba2772
+
+[Incubating] Problems report is available at: file:///home/runner/work/starcore-public-build/starcore-public-build/app-source/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14.6/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 5m 16s
+143 actionable tasks: 134 executed, 9 from cache
