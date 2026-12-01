@@ -1,0 +1,22 @@
+{
+  "scope": "FAILED_FORMAL_RUN",
+  "run": 46701639496,
+  "stage": "LEGACY_211_SNAPSHOT_COMPARISON",
+  "error": "sqlite3.OperationalError: no such table: main.v57_batch34_alpha_ledger_r930",
+  "observedReports": [
+    {
+      "job": "b3410009cbdfad84c7c9bb6fe801290b2ceabd46ecf0fef966a01b7374161429",
+      "profile": "COMPACT_DIAGNOSTIC",
+      "source": "5c7f1b36eaee6036df280e85835bb0fb4ce0b40d",
+      "sha256": "5a0be1dcac00c72b8567433bede27978da31e8d2f4cde07a99415a13206f656c"
+    },
+    {
+      "job": "ca53503d1fb9e59ddc63600eb86a590bad7d61f3fea29529f2af142852e99a85",
+      "profile": "COMPACT_DIAGNOSTIC",
+      "source": "0db83efc1851dd36d5e085821478f0c73e9a3509",
+      "sha256": "0f68b02789aac205376e5b425c1dc536896b561f97c26645c3a80d8add58dad4"
+    }
+  ],
+  "recovery": "Exercise signed 211 Batch34SchemaR930.ensure and verify, insert one explicit disposable alpha family, close and reopen before official cover upgrade.",
+  "publish": "SKIPPED"
+}

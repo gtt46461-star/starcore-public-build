@@ -1,0 +1,16 @@
+{
+  "after": {
+    "apkSha256": "02925dab1132446c0e43c5e0688deb811dc3f84d7f7ff59aa0c1a38fe2ebf152",
+    "uid": 10145,
+    "versionCode": 577311228
+  },
+  "baselineSourceCommit": "5c7f1b36eaee6036df280e85835bb0fb4ce0b40d",
+  "before": {
+    "apkSha256": "47b6de4984ad9235faf8feda723804d0765eec539805e94b29f80bc5a2ad784a",
+    "uid": 10145,
+    "versionCode": 577311211
+  },
+  "scope": "DISPOSABLE_ANDROID_API34_ORIGINAL_SIGNATURE",
+  "serial": "emulator-5554",
+  "status": "PASS"
+}

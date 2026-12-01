@@ -1,0 +1,10 @@
+{
+  "sourceCommit": "0db83efc1851dd36d5e085821478f0c73e9a3509",
+  "dispatchCommit": "8293c50d0adb36e6b0a87b9712c5f168e303a73c",
+  "workflowRef": "gtt46461-star/starcore-public-build/.github/workflows/build-apk.yml@refs/heads/construction/r27-20261028",
+  "run": "46701639496",
+  "attempt": "1",
+  "ledgerCommit": "a180efdd235a544839b7396e0efebffddd5a9c10",
+  "previousAcceptanceSha256": "7a350abec2c511bc8bdb53dbe72c4bc14e5f4d3ef6ea5af4dceba1181cfac65f",
+  "policyCommit": "8b003d850a5525b2f0c0b3d17e8e4c94af1f36f2"
+}

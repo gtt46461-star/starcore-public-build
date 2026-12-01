@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "0db83efc1851dd36d5e085821478f0c73e9a3509",
+  "sourceCommit": "406919ec47b6f15a8b19e8576e0167613943578a",
   "issues": {
     "R344-003": {
       "productionMethods": [
@@ -146,7 +146,7 @@
         "R344-008"
       ],
       "reason": "非空覆盖升级种子及原 writer 满压、过期与快照读回。",
-      "blob": "b087523c6e6a1303a60b88cac5ce5e4829411eb3"
+      "blob": "9044e608349d71ca4b8578fd3f649f3289605c39"
     },
     "app/src/androidTest/java/com/ethk3/novaonepro/ReportCheckSliceR344Test.java": {
       "issueIds": [
@@ -218,7 +218,7 @@
         "R344-008"
       ],
       "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
-      "blob": "31d24452c17eefffca5d080fa7bff81972d356dc"
+      "blob": "89e336f0c5e574bed48e43b3bc994d802a355061"
     },
     "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java": {
       "issueIds": [
@@ -502,7 +502,7 @@
         "R344-008"
       ],
       "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
-      "blob": "9459d983365b98fc1cff0b95f7c1c26ca8419e4b"
+      "blob": "f091c402836fc2d98ce414a28ba1e17d82a44a92"
     },
     "release/release_manifest.json": {
       "issueIds": [
@@ -514,7 +514,7 @@
         "R344-008"
       ],
       "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
-      "blob": "05494481944b3543e4fbb780e2f036915826d568"
+      "blob": "5f035b26224a15382add83fdc92f46dba3e5880c"
     },
     "release/research_dependencies_r967.json": {
       "issueIds": [
@@ -574,7 +574,7 @@
         "R344-008"
       ],
       "reason": "固定候选、实际升级前像、正常与压力导出以及独立 Android native 测试。",
-      "blob": "f147d06187eb5fd261a94d78d948a779b44f872b"
+      "blob": "12a943616279fd40b3f9cd706fc9d45d47a2c35b"
     },
     "tools/r342/release_delivery.py": {
       "issueIds": [
@@ -690,7 +690,7 @@
         "R344-008"
       ],
       "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
-      "blob": "424f50af306ac68e518a231653eebecbdfde4419"
+      "blob": "00c12c26a0e92541183608d40a75d5500e9e7ea7"
     }
   }
 }

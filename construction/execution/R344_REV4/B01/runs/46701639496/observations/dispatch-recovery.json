@@ -1,0 +1,30 @@
+{
+  "scope": "HOST_ONLY_REAL_DISPATCH_SHELL_SYNTHETIC_GITHUB",
+  "workflowSha256": "b9965fe3009c3a8b58948f310b78929462adb9d4bd978156a2a59eaee6fb9a48",
+  "partialUpload": {
+    "exitCode": 12,
+    "existingAssetCount": 1,
+    "changedBytesExitCode": 1,
+    "resumeExitCode": 0,
+    "publicRetryExitCode": 0
+  },
+  "ledgerRace": {
+    "base": "818653d0068001df39c0db24a992b94201445e1d",
+    "tip": "c3c2166da5be0f582a84feff5be13315f29fd2cb",
+    "writers": [
+      {
+        "exitCode": 1,
+        "stdout": "[state ece7ed7] candidate\n 2 files changed, 2 insertions(+), 1 deletion(-)\n create mode 100644 d/checkpoint\n",
+        "stderr": "remote: error: cannot lock ref 'refs/heads/state': is at c3c2166da5be0f582a84feff5be13315f29fd2cb but expected 818653d0068001df39c0db24a992b94201445e1d        \nTo /tmp/tmp6qvcbjlt/ledger.git\n ! [remote rejected] HEAD -> state (incorrect old value provided)\nerror: failed to push some refs to '/tmp/tmp6qvcbjlt/ledger.git'\n"
+      },
+      {
+        "exitCode": 0,
+        "stdout": "[state c3c2166] candidate\n 2 files changed, 2 insertions(+), 1 deletion(-)\n create mode 100644 d/checkpoint\n",
+        "stderr": "To /tmp/tmp6qvcbjlt/ledger.git\n   818653d..c3c2166  HEAD -> state\n"
+      }
+    ],
+    "readback": {
+      "checked": "right"
+    }
+  }
+}
