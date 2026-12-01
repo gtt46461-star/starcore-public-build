@@ -32,6 +32,31 @@ public final class R344B02StorageContractTest {
         }
     }
 
+    @Test public void everyStaticCombinationHasExactlyOneReference() {
+        int next=0;
+        for(int position=1;position<=10;position++)for(int a=1;a<=8;a++)
+            for(int b=a+1;b<=9;b++)for(int c=b+1;c<=10;c++)
+                assertEquals(next++,DeferredEvidenceWriterR36.combinationOrdinal(position,a,b,c));
+        assertEquals(1200,next);
+        assertEquals(-1,DeferredEvidenceWriterR36.combinationOrdinal(0,1,2,3));
+        assertEquals(-1,DeferredEvidenceWriterR36.combinationOrdinal(5,1,1,4));
+        assertEquals(-1,DeferredEvidenceWriterR36.combinationOrdinal(10,1,2,11));
+    }
+
+    @Test public void replayWitnessSurvivesReopenAndLegacyPageKeepsItsIdentity() {
+        String table=V51Repository.ACTION_SPACE;
+        String policy=RetentionTableRegistryCP12.hashForTable(table);
+        RetentionArchiveProtocolCP12.Page legacy=new RetentionArchiveProtocolCP12.Page(table,"202612010001",25,HASH,HASH,policy,
+                List.of(new RetentionArchiveProtocolCP12.RowVersion(2,5)));
+        RetentionArchiveProtocolCP12.Page verified=new RetentionArchiveProtocolCP12.Page(table,"202612010001",25,HASH,HASH,policy,
+                List.of(new RetentionArchiveProtocolCP12.RowVersion(2,5,HASH)));
+        assertNotEquals(legacy.requestId,verified.requestId);
+        assertNull(RetentionArchiveProtocolCP12.Page.parse(legacy.requestJson).rows.get(0).replaySha256);
+        assertEquals(HASH,RetentionArchiveProtocolCP12.Page.parse(verified.requestJson).rows.get(0).replaySha256);
+        assertThrows(IllegalArgumentException.class,()->RetentionArchiveProtocolCP12.Page.parse(
+                verified.requestJson.replace(HASH,"not-a-hash")));
+    }
+
     @Test public void deferredOwnershipAddsResearchAndExportPinsToTheOriginalTail() {
         RetentionTableRegistryCP12.Rule rule=RetentionTableRegistryCP12.require(DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB);
         assertArrayEquals(new String[]{"202612010001"},rule.args("202612010001",99));

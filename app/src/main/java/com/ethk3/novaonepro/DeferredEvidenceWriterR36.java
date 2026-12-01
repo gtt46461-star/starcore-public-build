@@ -867,7 +867,7 @@ public final class DeferredEvidenceWriterR36 {
     }
 
     /** Fixed lexicographic K3 dictionary shared by all issues. n4, scores, ranks and models remain issue-specific. */
-    private static int combinationOrdinal(int position,int a,int b,int c){
+    static int combinationOrdinal(int position,int a,int b,int c){
         if(position<1||position>10||!K3ActionSpaceEngine.validTriple(a,b,c))return -1;
         int ordinal=(position-1)*120;
         for(int n=1;n<a;n++)ordinal+=(10-n)*(9-n)/2;
@@ -875,13 +875,18 @@ public final class DeferredEvidenceWriterR36 {
         return ordinal+c-b-1;
     }
 
-    private static boolean replayMatches(SQLiteDatabase db,DeferredEvidenceSnapshotR36.Snapshot snapshot){
-        DeferredEvidenceSnapshotR36.ActionRow[] byCombination=new DeferredEvidenceSnapshotR36.ActionRow[1200];
-        for(DeferredEvidenceSnapshotR36.ActionRow action:snapshot.actions){
-            int key=combinationOrdinal(action.position,action.n1,action.n2,action.n3);
-            if(key<0||byCombination[key]!=null)return false;
-            byCombination[key]=action;
+    private static DeferredEvidenceSnapshotR36.ActionRow[] dictionaryRows(DeferredEvidenceSnapshotR36.Snapshot snapshot){
+        DeferredEvidenceSnapshotR36.ActionRow[] rows=new DeferredEvidenceSnapshotR36.ActionRow[1200];
+        for(DeferredEvidenceSnapshotR36.ActionRow a:snapshot.actions){
+            int ref=combinationOrdinal(a.position,a.n1,a.n2,a.n3);
+            if(ref<0||rows[ref]!=null)throw new IllegalStateException("R344_REPLAY_DICTIONARY");
+            rows[ref]=a;
         }
+        return rows;
+    }
+
+    private static boolean replayMatches(SQLiteDatabase db,DeferredEvidenceSnapshotR36.Snapshot snapshot){
+        DeferredEvidenceSnapshotR36.ActionRow[] byCombination=dictionaryRows(snapshot);
         int compared=0;
         try(Cursor row=db.rawQuery("SELECT "+ACTION_VALUES+",position,n1,n2,n3 FROM "+V51Repository.ACTION_SPACE
                 +" WHERE target_issue=?",new String[]{snapshot.targetIssue})){
@@ -900,15 +905,11 @@ public final class DeferredEvidenceWriterR36 {
      * Per-issue rank, boundary number, scores and metadata are read from the verified original. */
     static final class ColdActionsR344 {
         final String issue,archiveSha;
-        final DeferredEvidenceSnapshotR36.ActionRow[] combinations=new DeferredEvidenceSnapshotR36.ActionRow[1200];
+        final DeferredEvidenceSnapshotR36.ActionRow[] combinations;
         final DeferredEvidenceSnapshotR36.Snapshot original;
         ColdActionsR344(String sha,DeferredEvidenceSnapshotR36.Snapshot snapshot) {
             issue=snapshot.targetIssue;archiveSha=sha;original=snapshot;
-            for(DeferredEvidenceSnapshotR36.ActionRow a:snapshot.actions){
-                int ref=combinationOrdinal(a.position,a.n1,a.n2,a.n3);
-                if(ref<0||combinations[ref]!=null)throw new IllegalStateException("R344_REPLAY_DICTIONARY");
-                combinations[ref]=a;
-            }
+            combinations=dictionaryRows(snapshot);
         }
 
         boolean covers(SQLiteDatabase db,long rowid){
