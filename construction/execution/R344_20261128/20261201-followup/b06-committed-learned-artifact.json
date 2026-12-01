@@ -1,0 +1,22 @@
+{
+  "dataScope": {
+    "cutoff": 1795651200000,
+    "databaseIdentity": "8a3c5ab7-34fc-48b1-ac58-e53b98f8d643",
+    "notApplicableReason": "",
+    "role": "ENGINEERING_SYNTHETIC",
+    "target": "202611251050"
+  },
+  "readback": {
+    "artifactHash": "21ca6ce0b991d15a4c8f812b10b904b7d712f11637a87c923f8ad1511dde0f2c",
+    "developmentReceipt": "6b1bf979495b056e451ef1a79567820b98cdfd7e6dbd29987eaec8150c5d640a",
+    "learner": "CP12-FAMILY-53ed50b1523d35543fa0d742",
+    "modelHash": "3a47f519bf0d8e9de00fb862b6c4b709ce9e112b42933683bb1bf03c08887252",
+    "optimizerSteps": 280,
+    "validationHash": "07e7d00a4634189083e00af65338c77c83f58a9cb560bee48cf1834a961d8a58"
+  },
+  "sourceCommit": "0271d6f93f9add25a4bacd31a293dba64cbc338c",
+  "run": 46577961053,
+  "job": 142405105514,
+  "artifact": 15454615222,
+  "artifactSha256": "af7caf458f045d7202bd356f0012031efe1cb1dd37443b8cbd18caaeb898c591"
+}

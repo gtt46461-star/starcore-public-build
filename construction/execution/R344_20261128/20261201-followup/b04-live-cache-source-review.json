@@ -1,0 +1,32 @@
+{
+  "files": {
+    "release/r82_training_invalidation.json": {
+      "after": "0eaef916146477481477a4eb2071700b7e843144b8fb1fcb1d2dbd44b8cee793",
+      "before": "9c7555ebaeb7c2c70fcd8b5cf5da5ba98972b259e39a7d39e5af5a81028209b9"
+    },
+    "release/research_dependencies_r967.json": {
+      "after": "7ad83478ebf78a761e30718dccb9edbbf099c22adfdada13e73fa8881878cf9c",
+      "before": "7ad83478ebf78a761e30718dccb9edbbf099c22adfdada13e73fa8881878cf9c"
+    }
+  },
+  "prior": "de086a399e3b46dcadde2840d6f6690526f60424",
+  "review": [
+    {
+      "afterSha256": "175fb2fde8200e959d18c9b86214d13f3a1ce073ba5d1482ad144187e02a4c5c",
+      "beforeSha256": "7f6918607d702faf5eccf96a8bfac89a6b82237aa6d72af807de45f55d67a4eb",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
+      "rationale": "Pass the existing caller's proven source revision and SQLite schema epoch into the live feature identity. Keep the before-and-after writer checks, target cutoff, predictions, and canonical proof unchanged.",
+      "reviewer": "R344-B04-exact-cache-review",
+      "role": "NUMERIC"
+    },
+    {
+      "afterSha256": "475fbf9c014b0905b8bdd2bdb67e7b5a5e33fc79780be587a57663a4bb206d32",
+      "beforeSha256": "b55d12b7feb4896dfbaf0899cb04de45bd076b1b11c55cf937f28205d3cd6f52",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
+      "rationale": "Replicate the existing live cache on the same full cache identity and require complete provenance before carrying a strict prefix across an append. Head eviction, corrections, ABI revision and invalidated leases rebuild; owned temporary arrays release through the original lease.",
+      "reviewer": "R344-B04-exact-cache-review",
+      "role": "NUMERIC"
+    }
+  ],
+  "scope": "SOURCE_IDENTITY_ONLY"
+}

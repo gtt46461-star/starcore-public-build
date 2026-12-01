@@ -1,0 +1,32 @@
+{
+  "files": {
+    "release/r82_training_invalidation.json": {
+      "after": "8608b229dd275895b5f2e07e389a18d8678ef229040248059e33c65f479e4d6d",
+      "before": "7489d9e3a54346953a6872b4d0502baa84ae893b7ef158cc4ebcbe7309bef358"
+    },
+    "release/research_dependencies_r967.json": {
+      "after": "ef856d06fa611982639884513e47f1acaea8b88da17c6cbe1dc3cec3986f7874",
+      "before": "ef856d06fa611982639884513e47f1acaea8b88da17c6cbe1dc3cec3986f7874"
+    }
+  },
+  "prior": "0271d6f93f9add25a4bacd31a293dba64cbc338c",
+  "review": [
+    {
+      "afterSha256": "fd01d7b161302543353002c6b97a99c897390493b5c4b658c437376b0985669d",
+      "beforeSha256": "6ad2b005319b3eea61d142c94dd8b35231435a9a2c7143721c1b612f4ada561d",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
+      "rationale": "Reuse the proven numerical deadline reserve for the same production checkpoint owner. The DEV behaviour remains equivalent and both callers still honor cooperative scheduling and prior state identity.",
+      "reviewer": "R344-B07-rolling-commit-review",
+      "role": "NUMERIC"
+    },
+    {
+      "afterSha256": "ecacc61dacaccbe86e7cccf09ccb17f425dce8a0e33d67b50c90244ff879b471",
+      "beforeSha256": "7f1303315c673d3c04b2abad88c2114e777a98b8e71f521a7dc3df75651a7737",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java",
+      "rationale": "Leave budget for exact checkpoint and source verification before the original rolling writer. Keep event authority, actual optimizer sequence, durable CAS, freeze ownership, exposure and formal qualification intact.",
+      "reviewer": "R344-B07-rolling-commit-review",
+      "role": "NUMERIC"
+    }
+  ],
+  "scope": "SOURCE_IDENTITY_ONLY"
+}

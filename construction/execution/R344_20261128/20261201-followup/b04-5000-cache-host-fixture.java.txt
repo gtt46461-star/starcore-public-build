@@ -1,0 +1,65 @@
+package com.ethk3.novaonepro.strategyv2;
+
+import com.ethk3.novaonepro.TargetIssueResolver;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+public final class R344LiveCacheMeasurement {
+    private static ReplayDatasetR27 window(ReplayDatasetR27 values, int from, int to, int corrected, long timestampOffset) {
+        List<ReplayDatasetR27.Row> rows = new ArrayList<>();
+        long offset = TargetIssueResolver.sequenceOrdinalSU1("202611250001");
+        for (int i = from; i < to; i++) {
+            long ordinal = offset + i;
+            int[] numbers = values.draws[i].clone();
+            if (i == corrected) { int value = numbers[0]; numbers[0] = numbers[1]; numbers[1] = value; }
+            long open = 1795500000000L + 60000L * i;
+            rows.add(new ReplayDatasetR27.Row(TargetIssueResolver.fromSequenceOrdinalSU1(ordinal), ordinal,
+                    numbers, open, open + 100L + (i == from + 2 ? timestampOffset : 0),
+                    ReplayDatasetR27.READER_ABI_R31, "DRAW_FIRST_SEEN"));
+        }
+        ReplayDatasetR27 data = ReplayDatasetR27.of(rows);
+        return data.append(new ReplayDatasetR27.Row("PLACEHOLDER", data.ordinals[data.size()-1]+1,
+                new int[]{1,2,3,4,5,6,7,8,9,10}));
+    }
+
+    private static double[] sample(ReplayDatasetR27 data, FeatureCacheR27 prefix, double[] durations, int n) {
+        long start = System.nanoTime();
+        PolicySpecR27 p = new PolicySpecR27(PolicyAstR27.leaf("family",12), 1, PolicySpecR27.Rule.ALWAYS,
+                0, 1, 1, false, 0, 0, null);
+        try (FeatureCacheR27 cache = new FeatureCacheR27(data)) {
+            if (prefix != null) cache.extendFromForLiveR31(prefix);
+            double[] result = ReplayEvaluatorR27.predictNext(p, cache, 1.0);
+            if (!Double.isFinite(result[0])) throw new AssertionError("no live feature result");
+            durations[n] = (System.nanoTime() - start) / 1_000_000.0;
+            return result;
+        }
+    }
+
+    public static void main(String[] args) {
+        ReplayDatasetR27 source = ReplayDatasetR27.synthetic(5002, 924L, null);
+        ReplayDatasetR27 before = window(source,0,4999,-1,0L);
+        ReplayDatasetR27 full = window(source,0,5000,-1,0L);
+        ReplayDatasetR27 rolling = window(source,1,5001,-1,0L);
+        ReplayDatasetR27 changed = window(source,1,5001,2600,0L);
+        ReplayDatasetR27 clock = window(source,1,5001,-1,200L);
+        if (rolling.datasetHash.equals(changed.datasetHash) || rolling.datasetHash.equals(clock.datasetHash))
+            throw new AssertionError("correction or PIT clock missing from source identity");
+        if (rolling.ordinals[0] != full.ordinals[0] + 1) throw new AssertionError("not a 5000-row rolling shift");
+        double[] appended = new double[3], rebuilt = new double[3], fullRebuild = new double[3];
+        try (FeatureCacheR27 cache = new FeatureCacheR27(before)) {
+            cache.family(1,12);
+            for (int run=0;run<3;run++) {
+                double[] reused = sample(full, cache, appended, run);
+                double[] fresh = sample(full, null, fullRebuild, run);
+                sample(rolling, null, rebuilt, run);
+                if (!Arrays.equals(reused,fresh)) throw new AssertionError("append changed the original probability vector");
+            }
+        }
+        System.out.println("HOST_FIXTURE_F12_ONLY_OLD_LIVE_WINDOW|source=de086a399e3b46dcadde2840d6f6690526f60424");
+        System.out.println("append4999To5000Ms="+Arrays.toString(appended));
+        System.out.println("fresh5000Ms="+Arrays.toString(fullRebuild));
+        System.out.println("shift4999OverlapRebuiltMs="+Arrays.toString(rebuilt));
+        System.out.println("appendProbabilityBitExact=true|drawCorrectionChangesIdentity=true|clockCorrectionChangesIdentity=true");
+    }
+}

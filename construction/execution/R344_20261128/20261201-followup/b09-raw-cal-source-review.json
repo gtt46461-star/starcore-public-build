@@ -1,0 +1,24 @@
+{
+  "files": {
+    "release/r82_training_invalidation.json": {
+      "after": "14e3e971bcf4a2fb5a1d23c930ac9d8a557a03767c02f9a94494a522dd9889ca",
+      "before": "7489d9e3a54346953a6872b4d0502baa84ae893b7ef158cc4ebcbe7309bef358"
+    },
+    "release/research_dependencies_r967.json": {
+      "after": "ef856d06fa611982639884513e47f1acaea8b88da17c6cbe1dc3cec3986f7874",
+      "before": "ef856d06fa611982639884513e47f1acaea8b88da17c6cbe1dc3cec3986f7874"
+    }
+  },
+  "prior": "0271d6f93f9add25a4bacd31a293dba64cbc338c",
+  "review": [
+    {
+      "afterSha256": "5aae0b1abad7217ed2892a4a49f034a549be20bd8493e6506d8941de5385364b",
+      "beforeSha256": "3dcd69caa13afa46b71e473fd15a60674017bc45b2f439ce10aa7b4568fb6ea7",
+      "path": "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java",
+      "rationale": "Commit the original raw observation for a valid reservation without reentering formal paired-window preparation while calibration is unqualified. Qualified and non-reserved paths still use the original formal owner. No admission, calibration quality, evidence clock or exposure rule is relaxed.",
+      "reviewer": "R344-B09-raw-calibration-boundary",
+      "role": "NUMERIC"
+    }
+  ],
+  "scope": "SOURCE_IDENTITY_ONLY"
+}
