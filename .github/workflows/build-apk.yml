@@ -570,6 +570,7 @@ jobs:
             tools/r343
             tools/r344
             app/build/generated/r967
+            app/src/androidTest/java/com/ethk3/novaonepro
             release
             construction/plans/STARCORE_R34_3_REPAIR_20261126
       - uses: actions/setup-java@v4
