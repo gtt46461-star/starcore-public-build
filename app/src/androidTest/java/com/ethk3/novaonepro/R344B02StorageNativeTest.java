@@ -55,6 +55,10 @@ public final class R344B02StorageNativeTest {
         try(Cursor c=db.rawQuery(query,args)){assertTrue(c.moveToFirst());return c.getLong(0);}
     }
 
+    @Test public void recoverOfflineCompactionWithProtectedOriginal() throws Exception {
+        R341StorageTestCases.offlineSwapRecoveryR341(sandbox());
+    }
+
     @Test public void preservesPinnedInputWhileAdvancingPastFiveThousand() throws Exception {
         File path = new File(sandbox().getCacheDir(),"retention-"+java.util.UUID.randomUUID()+".sqlite");
         String first="202601010001", next=first;

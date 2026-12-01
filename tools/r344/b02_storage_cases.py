@@ -93,7 +93,7 @@ def writer_restart(serial, source, output):
 REFS={
     "R344-009":("b02-storage-suite.json","b02-custody.log","b02-snapshot.log","b02-full-raw-replacement.json","b02-full-raw-replacement.log",
                 "signed-report-readbacks.json","field211-b01-five-exports.json","b02-field211-predecessor-upgrade.json"),
-    "R344-010":("b02-storage-suite.json","b02-retention.log","b02-table-growth.json","b02-deferred-replay.json","b02-deferred.log"),
+    "R344-010":("b02-storage-suite.json","b02-retention.log","b02-table-growth.json","b02-deferred-replay.json","b02-deferred.log","b02-compaction.log","b02-compaction-logcat.txt","b02-compaction-readback.json"),
     "R344-011":("b02-storage-suite.json","b02-overflow.log","b02-mutable-revision.json","b02-mutable.log","b02-research-after-drain.json"),
     "R344-012":("b02-storage-suite.json","persistBeforeProcessDeathAndRecordIndependentLoss.log",
                 "recoverAfterProcessDeathAndDrainOriginal.log","b02-writer-restart.json"),
@@ -125,6 +125,12 @@ def verify(current,get_bytes,apk,run,verify_native_log):
 
     for case,entry in report["cases"].items():
         verify_native_log(get_bytes("b02-"+case+".log"))
+    compact=json.loads(get_bytes("b02-compaction-readback.json"))
+    raw=get_bytes("b02-compaction-logcat.txt")
+    if (compact["argv"]!=report["cases"]["compaction"]["argv"] or compact["apkSha256"]!=apk
+            or compact["sourceCommit"]!=current["sourceCommit"] or str(compact["run"])!=str(run)
+            or compact["rawSha256"]!=digest(raw) or compact["rows"]!=compaction_rows(raw,compact["scope"])):
+        raise ValueError("B02_OFFLINE_COMPACTION_ORIGINAL")
     writer=json.loads(get_bytes("b02-writer-restart.json"))
     before=reopen(writer["before"],"persistBeforeProcessDeathAndRecordIndependentLoss.log","r344Storage","value")
     after=reopen(writer["after"],"recoverAfterProcessDeathAndDrainOriginal.log","r344Storage","value")
@@ -207,6 +213,7 @@ def verify_failed_publication(serial,source,apk,job,output):
 
 
 DEVICE_METHODS = {
+    "compaction": "R344B02StorageNativeTest#recoverOfflineCompactionWithProtectedOriginal",
     "deferred": "R344B02StorageNativeTest#reopenDeferredActionsAndRejectAlteredProofs",
     "mutable": "R344B02StorageNativeTest#sealedTaskFaultOpensNewRevisionAndProtectsOpenMinute",
     "retention": "R344B02StorageNativeTest#preservesPinnedInputWhileAdvancingPastFiveThousand",
@@ -215,6 +222,20 @@ DEVICE_METHODS = {
     "overflow": "R343WriterRuntimeInstrumentedTest#fullMutableFaultTableAllowsVerifiedWriterOverflow",
     "startup": "R343RuntimeRepairInstrumentedTest#repeatedStagesInOneAttemptKeepClosedAndOpenOriginals",
 }
+
+
+def compaction_rows(raw,scope):
+    pattern=(rb"R341_STORAGE_RECOVERY scope="+re.escape(scope.encode())+
+             rb" candidateInstalled=(true|false) rows=(\d+) protectedOriginals=(\d+) activeBytes=(\d+) originalBytes=(\d+)"
+             rb" original=([a-f0-9]{64}) rebuilt=([a-f0-9]{64})")
+    rows=[dict(installed=m[0]==b"true",rows=int(m[1]),protected=int(m[2]),activeBytes=int(m[3]),
+               originalBytes=int(m[4]),original=m[5].decode(),rebuilt=m[6].decode()) for m in re.findall(pattern,raw)]
+    if (len(rows)!=2 or {r["installed"] for r in rows}!={True,False} or
+            any(r["rows"]!=5000 or r["protected"]!=1 or not 0<r["activeBytes"]<r["originalBytes"] or
+                r["originalBytes"]!=593920 or r["original"]!="af8fd88c5ecd3fccfa539e002547ae8316e7017c39d344b4bb73cf54e41e6055"
+                or r["original"]==r["rebuilt"] for r in rows)):
+        raise ValueError("B02_OFFLINE_COMPACTION_READBACK")
+    return rows
 
 
 def run_device(serial, build, output):
@@ -238,6 +259,13 @@ def run_device(serial, build, output):
         try:
             proc.check_returncode()
             verify_native_log(proc.stdout)
+            if case=="compaction":
+                command=["adb","-s",serial,"logcat","-d","-v","brief","STARCORE_R341:I","*:S"]
+                log=subprocess.check_output(command,timeout=30)
+                selected=b"".join(line for line in log.splitlines(keepends=True) if scope.encode() in line and b"R341_STORAGE_RECOVERY" in line)
+                (output/"b02-compaction-logcat.txt").write_bytes(selected)
+                write(output/"b02-compaction-readback.json",dict(context,scope=scope,argv=argv,exitCode=proc.returncode,
+                      logCommand=command,rawSha256=digest(selected),rows=compaction_rows(selected,scope)))
             if case=="deferred":
                 line,=re.findall(rb"^INSTRUMENTATION_STATUS: r344Storage=(.+)$",proc.stdout,re.MULTILINE)
                 value=json.loads(line)
