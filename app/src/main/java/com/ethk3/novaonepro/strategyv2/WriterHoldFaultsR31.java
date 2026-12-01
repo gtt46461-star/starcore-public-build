@@ -7,6 +7,7 @@ import com.ethk3.novaonepro.DatabaseCoordinator;
 import com.ethk3.novaonepro.DbStore;
 import com.ethk3.novaonepro.BuildConfig;
 import com.ethk3.novaonepro.ReportJobJournalCP12;
+import com.ethk3.novaonepro.RuntimeFaultArchiveB01;
 import com.ethk3.novaonepro.RuntimeFaultOriginalStoreR335;
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -17,6 +18,8 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /** Actual >200ms observations, persisted separately from the completed business transaction. */
@@ -147,7 +150,8 @@ public final class WriterHoldFaultsR31 {
     /** Called after unlocking. No SQL, executor, nested transaction or task-fault-budget update. */
     public static void observe(String operation, boolean critical, long wait, long hold,
                                             boolean failed, DatabaseCoordinator.CommitOutcome outcome) {
-        if (hold <= 200 || "R31_WRITER_HOLD_FAULT".equals(operation)) return;
+        if (hold <= 200 || "R31_WRITER_HOLD_FAULT".equals(operation)
+                || RuntimeFaultOriginalStoreR335.OVERFLOW_OPERATION.equals(operation)) return;
         final long sequence;
         synchronized (WriterHoldFaultsR31.class) {
             sequence = ++observed;
@@ -171,6 +175,205 @@ public final class WriterHoldFaultsR31 {
             synchronized (WriterHoldFaultsR31.class) { admitting--; if (!retained) recordDrop(sequence); }
             if (!retained && memory != null) memory.close();
         }
+    }
+
+    /** A failed business diagnostic never changes the outcome of the transaction that produced it. */
+    public static void observe(android.content.Context app, String operation, boolean critical,
+            long wait, long hold, boolean failed, DatabaseCoordinator.CommitOutcome outcome) {
+        if (hold <= 200 || "R31_WRITER_HOLD_FAULT".equals(operation)
+                || RuntimeFaultOriginalStoreR335.OVERFLOW_OPERATION.equals(operation)) return;
+        long sequence;
+        synchronized (WriterHoldFaultsR31.class) { sequence = ++observed; }
+        try {
+            Event event = new Event(operation, critical, wait, hold, failed, outcome, sequence, null);
+            DurableSpool.append(app, event);
+        } catch (IOException | RuntimeException failure) {
+            Error fatal = FailureDispositionR31.processFatalCause(failure);
+            if (fatal != null) throw fatal;
+            synchronized (WriterHoldFaultsR31.class) {
+                recordDrop(sequence);
+                lastFailure = "WRITER_SPOOL_UNAVAILABLE:" + RuntimeFaultEvidenceR31.clean(failure.getMessage(), 160);
+            }
+            DurableSpool.recordLoss(app, sequence);
+        }
+    }
+
+    /** The business writer has been released before these bounded, independent file operations. */
+    private static final class DurableSpool {
+        static final int MAX_FILES = 2048;
+        static final int MAX_EVENT_BYTES = 8192;
+        private static final int LOSS_BLOCK = 16384;
+        static volatile int pending;
+        static volatile long durableLoss;
+        static volatile String lossState = "NOT_READ";
+        static volatile String lossIntervals = "[]";
+        static volatile String spoolReadFailure = "";
+
+        static File root(android.content.Context app) {
+            return new File(app.getNoBackupFilesDir(), "r344-writer-fault-spool");
+        }
+        static File[] entries(File directory) throws IOException {
+            File[] files = directory.listFiles((dir, name) -> name.endsWith(".evt"));
+            if (files == null) throw new IOException("WRITER_SPOOL_DIRECTORY_READ");
+            if (files.length > MAX_FILES) throw new IOException("WRITER_SPOOL_UNEXPECTED_COUNT");
+            return files;
+        }
+        static String name(Event event) {
+            return String.format(java.util.Locale.ROOT, "%019d-%s.evt", event.wall, event.id);
+        }
+        static Event reopen(File file) throws IOException {
+            try {
+                Map<?,?> envelope = (Map<?,?>) JsonR27.parse(ReportJobJournalCP12.readAtomic(file, MAX_EVENT_BYTES));
+                String session = (String) envelope.get("session");
+                if (session == null || !session.matches("[a-f0-9-]{36}")) throw new IOException("WRITER_SPOOL_SESSION");
+                String body = (String) envelope.get("body");
+                if (!HashingSU1.fields(session, body).equals(envelope.get("sha256"))) throw new IOException("WRITER_SPOOL_HASH");
+                Event event = new Event((Map<?,?>) JsonR27.parse(body), session);
+                if (!file.getName().equals(name(event))) throw new IOException("WRITER_SPOOL_NAME");
+                return event;
+            } catch (RuntimeException malformed) { throw new IOException("WRITER_SPOOL_FORMAT", malformed); }
+        }
+        static synchronized void append(android.content.Context app, Event event) throws IOException {
+            File dir = root(app);
+            if (!dir.isDirectory() && !dir.mkdirs() && !dir.isDirectory()) throw new IOException("WRITER_SPOOL_DIRECTORY");
+            try (java.io.RandomAccessFile gate = new java.io.RandomAccessFile(new File(dir, "writer.lock"), "rw");
+                 java.nio.channels.FileLock ignored = gate.getChannel().lock()) {
+                File file = new File(dir, name(event));
+                int count = entries(dir).length;
+                if (!file.exists()) {
+                    if (count >= MAX_FILES || dir.getUsableSpace() < 4L * 1024 * 1024)
+                        throw new IOException("WRITER_SPOOL_BUDGET");
+                    String body = JsonR27.write(event.outboxRow());
+                    Map<String,Object> envelope = new LinkedHashMap<>();
+                    envelope.put("session", event.processSession);
+                    envelope.put("body", body);
+                    envelope.put("sha256", HashingSU1.fields(event.processSession, body));
+                    String wire = JsonR27.write(envelope);
+                    if (wire.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > MAX_EVENT_BYTES)
+                        throw new IOException("WRITER_SPOOL_EVENT_BOUND");
+                    ReportJobJournalCP12.writeAtomic(file, wire);
+                    count++;
+                }
+                if (!reopen(file).payload.equals(event.payload)) throw new IOException("WRITER_SPOOL_READBACK");
+                pending = count;
+            }
+        }
+
+        static synchronized void page(android.content.Context app, List<Event> batch, int maximum) throws IOException {
+            File dir = root(app);
+            if (!dir.exists()) { pending = 0; return; }
+            File[] files = entries(dir);
+            pending = files.length;
+            spoolReadFailure = "";
+            java.util.Arrays.sort(files, java.util.Comparator.comparing(File::getName));
+            for (File file : files) {
+                Event event;
+                try {
+                    event = reopen(file);
+                } catch (IOException damaged) {
+                    spoolReadFailure = file.getName() + ":" + damaged.getMessage();
+                    continue;
+                }
+                if (!batch.isEmpty() && !batch.get(0).processSession.equals(event.processSession)) continue;
+                batch.add(event);
+                if (batch.size() == maximum) break;
+            }
+        }
+
+        static synchronized Set<String> verified(android.content.Context app, List<Event> batch) throws IOException {
+            Set<String> ids = new HashSet<>();
+            for (Event event : batch) {
+                File file = new File(root(app), name(event));
+                if (!file.exists()) continue;
+                if (!event.payload.equals(reopen(file).payload)) throw new IOException("WRITER_SPOOL_RECEIPT_PAYLOAD");
+                ids.add(event.id);
+            }
+            return ids;
+        }
+
+        static synchronized void retire(android.content.Context app, List<Event> batch, Set<String> verified) throws IOException {
+            if (verified.isEmpty()) return;
+            File dir = root(app);
+            try (java.io.RandomAccessFile gate = new java.io.RandomAccessFile(new File(dir, "writer.lock"), "rw");
+                 java.nio.channels.FileLock ignored = gate.getChannel().lock()) {
+                for (Event event : batch) {
+                    if (!verified.contains(event.id)) continue;
+                    File file = new File(dir, name(event));
+                    if (!reopen(file).payload.equals(event.payload) || !file.delete())
+                        throw new IOException("WRITER_SPOOL_RETIRE");
+                }
+                pending = entries(dir).length;
+            }
+        }
+
+        // Alternating fixed slots permit an in-place loss receipt when new staging files cannot be allocated.
+        // A torn slot has no authority over its intact predecessor.
+        static synchronized void loss(android.content.Context app, long sequence) throws Exception {
+            File receipt = new File(app.getNoBackupFilesDir(), "r344-writer-fault-loss.bin");
+            try (java.io.RandomAccessFile file = new java.io.RandomAccessFile(receipt,"rw");
+                 java.nio.channels.FileLock ignored = file.getChannel().lock()) {
+                if (file.length() == 0) { file.write(new byte[2 * LOSS_BLOCK]); file.getFD().sync(); }
+                if (file.length() != 2 * LOSS_BLOCK) throw new IOException("WRITER_LOSS_LENGTH");
+                org.json.JSONObject prior = null;
+                boolean occupied = false;
+                for (int slot = 0; slot < 2; slot++) {
+                    file.seek((long)slot * LOSS_BLOCK);
+                    int length = file.readInt();
+                    if (length == 0) continue;
+                    occupied = true;
+                    if (length < 1 || length > LOSS_BLOCK - 68) continue;
+                    byte[] expected = new byte[64], data = new byte[length];
+                    file.readFully(expected); file.readFully(data);
+                    String wire = new String(data, java.nio.charset.StandardCharsets.UTF_8);
+                    if (!StatsR27.sha256(wire).equals(new String(expected, java.nio.charset.StandardCharsets.US_ASCII))) continue;
+                    org.json.JSONObject value = new org.json.JSONObject(wire);
+                    if (prior == null || prior.getLong("revision") < value.getLong("revision")) prior = value;
+                }
+                if (prior == null && occupied) throw new IOException("WRITER_LOSS_RECEIPT_UNREADABLE");
+                if (prior == null) prior = new org.json.JSONObject().put("revision",0L).put("count",0L)
+                        .put("olderIntervals",0L).put("ranges",new org.json.JSONArray());
+                org.json.JSONArray ranges = prior.getJSONArray("ranges");
+                if (sequence > 0) {
+                    String session = WriterHoldLedgerR30.PROCESS_SESSION;
+                    org.json.JSONObject last = ranges.optJSONObject(ranges.length()-1);
+                    if (last != null && session.equals(last.getString("session")) && last.getLong("last")+1 == sequence) {
+                        last.put("last", sequence);
+                    } else {
+                        if (ranges.length() == 64) {
+                            Object first = ranges.remove(0);
+                            prior.put("olderIntervals",prior.getLong("olderIntervals")+1)
+                                 .put("olderDigest",HashingSU1.fields(prior.optString("olderDigest"),first.toString()));
+                        }
+                        ranges.put(new org.json.JSONObject().put("session",session).put("first",sequence).put("last",sequence));
+                    }
+                    long revision = prior.getLong("revision")+1;
+                    prior.put("revision",revision).put("count",prior.getLong("count")+1);
+                    String wire = prior.toString();
+                    byte[] data = wire.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                    if (data.length > LOSS_BLOCK-68) throw new IOException("WRITER_LOSS_SLOT_BOUND");
+                    file.seek((revision & 1L)*LOSS_BLOCK);
+                    file.writeInt(data.length);
+                    file.write(StatsR27.sha256(wire).getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+                    file.write(data); file.getFD().sync();
+                }
+                durableLoss = prior.getLong("count");
+                lossIntervals = ranges.toString();
+                lossState = prior.getLong("olderIntervals") == 0 ? "EXACT_RETAINED_RANGES" : "OLDER_RANGES_HASH_SUMMARIZED";
+            }
+        }
+        static void recordLoss(android.content.Context app,long sequence) {
+            try { loss(app,sequence); }
+            catch (Exception failure) { lossState = "INCOMPLETE_UNWRITABLE_LOSS_RECEIPT"; }
+        }
+    }
+
+    public static void restoreSpool(android.content.Context app) {
+        DurableSpool.recordLoss(app, 0);
+        try {
+            File directory = DurableSpool.root(app);
+            DurableSpool.pending = directory.exists() ? DurableSpool.entries(directory).length : 0;
+        }
+        catch (IOException failure) { DurableSpool.lossState = "INCOMPLETE_SPOOL_DIRECTORY"; }
     }
 
     private static void recordDrop(long sequence) {
@@ -241,11 +444,15 @@ public final class WriterHoldFaultsR31 {
                     batch.add(event);
                     if (batch.size() == maximum) break;
                 }
-                if (batch.isEmpty()) {
+            }
+            final boolean fromSpool = !retry && batch.isEmpty();
+            if (fromSpool) DurableSpool.page(store.contextForR26(), batch, maximum);
+            if (batch.isEmpty()) {
+                synchronized (WriterHoldFaultsR31.class) {
                     if (!"COMMITTED_READ_BACK".equals(drainStatus)) drainStatus = "IDLE";
-                    phaseR343("NO_PENDING");
-                    return 0;
                 }
+                phaseR343("NO_PENDING");
+                return 0;
             }
             phaseR343("BOUND_BIND_BYTES");
             long bindBytes=4096;
@@ -286,17 +493,27 @@ public final class WriterHoldFaultsR31 {
                 throw new IllegalStateException("DEPENDENCY(WRITER_HOLD_FAULT_COMMIT_UNKNOWN)");
             if (outcome == DatabaseCoordinator.CommitOutcome.ROLLED_BACK) {
                 phaseR343("WRITE_RECEIPT");
-                outcome=coordinator.runIdempotentAtomicWriteR31(
-                context,identity,db->{
-                    List<Event> newEvents = new ArrayList<>(batch.size());
-                    for (Event event : batch) if (!present(db, event)) newEvents.add(event);
-                    requireQuota(db, newEvents);
-                    for(Event event:newEvents){
-                        db.execSQL("INSERT OR IGNORE INTO r31_runtime_fault("+COLUMNS+") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",event.row());
-                        if(!present(db,event))throw new IllegalStateException("R31_INTEGRITY_WRITER_HOLD_FAULT_MISSING");
+                Set<String> sealed = new HashSet<>();
+                if (retry || fromSpool) for (Event event : batch)
+                    if (!present(read, event) && matchesColdOriginal(store, read, event)) sealed.add(event.id);
+                try {
+                    outcome = commitBatch(coordinator, context, identity, batch, sealed);
+                } catch (DatabaseCoordinator.WriteRejectedR31 blocked) {
+                    if (blocked.commitOutcome != DatabaseCoordinator.CommitOutcome.ROLLED_BACK
+                            || !RuntimeFaultArchiveB01.isProtectedDebt(blocked)
+                            || !RuntimeFaultOriginalStoreR335.ready(read)) throw blocked;
+                    RuntimeFaultArchiveB01.request(store, "r31_runtime_fault", blocked.getMessage());
+                    phaseR343("SEAL_HOT_QUOTA_OVERFLOW");
+                    for (Event event : batch) {
+                        if (sealed.contains(event.id) || present(read, event)) continue;
+                        RuntimeFaultOriginalStoreR335.sealWriterOverflow(store, event.row());
+                        if (!matchesColdOriginal(store, read, event))
+                            throw new IOException("R335_FAULT_OVERFLOW_EVENT_READBACK");
+                        sealed.add(event.id);
                     }
-                    return batch.size();
-                },batch.size()).outcome;
+                    phaseR343("WRITE_RECEIPT");
+                    outcome = commitBatch(coordinator, context, identity, batch, sealed);
+                }
             }
             if(outcome!=DatabaseCoordinator.CommitOutcome.COMMITTED&&outcome!=DatabaseCoordinator.CommitOutcome.COMMITTED_DIAGNOSTIC_FAILED)
                 throw new IllegalStateException("DEPENDENCY(WRITER_HOLD_FAULT_COMMIT_UNKNOWN)");
@@ -307,11 +524,13 @@ public final class WriterHoldFaultsR31 {
                 }
                 synchronized (WriterHoldFaultsR31.class) { readBackRowsR343++; }
             }
+            Set<String> spooled = DurableSpool.verified(store.contextForR26(), batch);
             phaseR343("VALIDATE_QUEUE");
             if (WriterHoldLedgerR30.PROCESS_SESSION.equals(batch.get(0).processSession)) {
                 synchronized (WriterHoldFaultsR31.class) {
                     java.util.Iterator<Event> head = PENDING.iterator();
                     for (Event event : batch) {
+                        if (spooled.contains(event.id)) continue;
                         if (!head.hasNext() || !head.next().id.equals(event.id)) {
                             throw new IllegalStateException("R31_WRITER_HOLD_FAULT_QUEUE_IDENTITY");
                         }
@@ -323,10 +542,11 @@ public final class WriterHoldFaultsR31 {
             if (outbox.exists() || new File(outbox.getPath()+".bak").exists()) {
                 throw new IOException("R342_FAULT_OUTBOX_RETIRE_FAILED");
             }
+            DurableSpool.retire(store.contextForR26(), batch, spooled);
             List<Event> released = new ArrayList<>();
             synchronized(WriterHoldFaultsR31.class){
                 for (int i = 0; i < batch.size(); i++)
-                    if (WriterHoldLedgerR30.PROCESS_SESSION.equals(batch.get(i).processSession))
+                    if (!spooled.contains(batch.get(i).id) && WriterHoldLedgerR30.PROCESS_SESSION.equals(batch.get(i).processSession))
                         released.add(PENDING.removeFirst());
                 persisted += batch.size();
                 lastOutcome=outcome.name();lastFailure="";
@@ -341,7 +561,7 @@ public final class WriterHoldFaultsR31 {
         }catch(RuntimeException|IOException unavailable){
             Error fatal=FailureDispositionR31.processFatalCause(unavailable);if(fatal!=null)throw fatal;
             String detail=RuntimeFaultEvidenceR31.clean(unavailable.getClass().getName()+":"+unavailable.getMessage(),512);
-            boolean protectedDebt = com.ethk3.novaonepro.RuntimeFaultArchiveB01.isProtectedDebt(unavailable);
+            boolean protectedDebt = RuntimeFaultArchiveB01.isProtectedDebt(unavailable);
             synchronized(WriterHoldFaultsR31.class){
                 drainFailures++;lastFailure=detail;
                 failurePhaseR343 = drainPhaseR343;
@@ -352,7 +572,7 @@ public final class WriterHoldFaultsR31 {
                 nextDrainElapsed = android.os.SystemClock.elapsedRealtime() + Math.min(5000L, delay + jitter);
             }
             if (protectedDebt)
-                com.ethk3.novaonepro.RuntimeFaultArchiveB01.request(store,"r31_runtime_fault",detail);
+                RuntimeFaultArchiveB01.request(store,"r31_runtime_fault",detail);
             return 0;
         }finally{
             synchronized(WriterHoldFaultsR31.class){
@@ -365,6 +585,22 @@ public final class WriterHoldFaultsR31 {
             }
             DRAINING.set(false);
         }
+    }
+
+    private static DatabaseCoordinator.CommitOutcome commitBatch(DatabaseCoordinator coordinator,
+            DatabaseCoordinator.WriteContext context, DatabaseCoordinator.CommitIdentityR31 identity,
+            List<Event> batch, Set<String> sealed) {
+        return coordinator.runIdempotentAtomicWriteR31(context, identity, db -> {
+            List<Event> newEvents = new ArrayList<>(batch.size());
+            for (Event event : batch) if (!sealed.contains(event.id) && !present(db, event)) newEvents.add(event);
+            requireQuota(db, newEvents);
+            for (Event event : newEvents) {
+                db.execSQL("INSERT OR IGNORE INTO r31_runtime_fault(" + COLUMNS
+                        + ") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", event.row());
+                if (!present(db, event)) throw new IllegalStateException("R31_INTEGRITY_WRITER_HOLD_FAULT_MISSING");
+            }
+            return batch.size();
+        }, batch.size()).outcome;
     }
 
     private static String retryStatus(Throwable error, boolean protectedDebt) {
@@ -495,7 +731,11 @@ public final class WriterHoldFaultsR31 {
         out.put("oldestPendingAgeMs",PENDING.isEmpty()?0L:android.os.SystemClock.elapsedRealtime()-PENDING.peekFirst().elapsed);
         out.put("drainStatus",drainStatus); out.put("nextDrainElapsedMs",nextDrainElapsed);
         out.put("droppedFirstSequence",firstDroppedSequence); out.put("droppedLastSequence",lastDroppedSequence);
-        out.put("observedOver200ms", observed); out.put("pending", PENDING.size()); out.put("persistedFaultReceipts", persisted);
+        out.put("observedOver200ms", observed); out.put("pending", PENDING.size() + DurableSpool.pending); out.put("pendingMemory", PENDING.size());
+        out.put("spoolReadFailure", DurableSpool.spoolReadFailure);
+        out.put("spooledOriginals", DurableSpool.pending); out.put("maxSpooledOriginals", DurableSpool.MAX_FILES);
+        out.put("spoolLossCount", DurableSpool.durableLoss); out.put("spoolLossRanges", DurableSpool.lossIntervals);
+        out.put("spoolLossReceipt", DurableSpool.lossState); out.put("persistedFaultReceipts", persisted);
         out.put("capacityLoss", capacityLoss); out.put("drainFailures", drainFailures); out.put("lastDrainFailure", lastFailure);
         out.put("lastDrainCommitOutcome", lastOutcome); out.put("maxPending", MAX_PENDING);
         out.put("durableInFlightRows", durableInFlightRows);
@@ -509,14 +749,14 @@ public final class WriterHoldFaultsR31 {
         out.put("researchDeferred", deferResearch());
         out.put("researchResumeCondition", "pending+admitting < 24 after actual durable drain; Critical and telemetry remain admitted");
         out.put("declaredQueueBytes", PENDING.size() * ENTRY_RESERVATION);
-        out.put("state", capacityLoss > 0 ? "INCOMPLETE_CAPACITY_LOSS" : PENDING.isEmpty() ? "NO_PENDING_OBSERVATION" : "PENDING_DURABLE_FAULT_RECEIPTS");
-        out.put("heapReleaseClaim", false); out.put("processDeathBeforeDrain", "OUTBOX_ROWS_RECOVERABLE; UNSTAGED_MEMORY_UNKNOWN");
+        out.put("state", capacityLoss > 0 || DurableSpool.durableLoss > 0 || DurableSpool.lossState.startsWith("INCOMPLETE") ? "INCOMPLETE_CAPACITY_LOSS" : PENDING.isEmpty() && DurableSpool.pending == 0 ? "NO_PENDING_OBSERVATION" : "PENDING_DURABLE_FAULT_RECEIPTS");
+        out.put("heapReleaseClaim", false); out.put("processDeathBeforeDrain", "PRODUCTION_SPOOL_AND_INFLIGHT_RECOVERABLE; LEGACY_UNSTAGED_MEMORY_UNKNOWN");
         out.put("timingAttribution", "UNKNOWN_UNLESS_SEPARATELY_MEASURED");
         return Collections.unmodifiableMap(out);
     }
 
     /** Reserve queue room for Critical/telemetry while an independent Health drain catches up. */
     public static synchronized boolean deferResearch() {
-        return PENDING.size() + admitting >= RESEARCH_BACKPRESSURE_AT;
+        return PENDING.size() + admitting + DurableSpool.pending >= RESEARCH_BACKPRESSURE_AT;
     }
 }

@@ -270,9 +270,11 @@ public final class R343WriterRuntimeInstrumentedTest {
                 checks.equal(0L, scalar(store, "SELECT COUNT(*) FROM draws WHERE issue='202611250101'"),
                         "Target is absent while backfill waits");
                 long before = stat(WriterHoldFaultsR31.snapshot(), "capacityLoss");
-                WriterHoldFaultsR31.drainControlSliceR32(store);
+                try (ReportInputsLeaseCP12 report = ReportInputsLeaseCP12.acquire(app.getFilesDir())) {
+                    WriterHoldFaultsR31.drainControlSliceR32(store);
+                }
                 Map<String, Object> pressure = WriterHoldFaultsR31.snapshot();
-                checks.equal("BLOCKED_STORAGE", pressure.get("drainStatus"), "A full hot store waits for the archive owner");
+                checks.equal("WAIT_OUTBOX_IO", pressure.get("drainStatus"), "The report reader pins the original queue");
                 checks.equal(4L, stat(pressure, "durableInFlightRows"), "The exact four-row outbox stays durable");
                 checks.require(DataRetentionGovernorR900.runFaultMaintenanceR335(store, SystemClock.elapsedRealtime() + 10_000L),
                         "Existing maintenance owner services the request");
@@ -303,6 +305,68 @@ public final class R343WriterRuntimeInstrumentedTest {
                 checks.record("verifiedArchivedOriginal", oldHash);
                 checks.record("historyReadback", Map.of("target", target.issue, "persistedEntries", 1,
                         "queueReceipts", 26, "losses", stat(drained, "capacityLoss")));
+            } finally {
+                store.close();
+            }
+        });
+    }
+
+    @Test public void fullMutableFaultTableAllowsVerifiedWriterOverflow() throws Exception {
+        Field173NativeEvidence.run((app, checks) -> {
+            DbStore store = new DbStore(app);
+            try {
+                store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(fixtureMigration("FAULT_OVERFLOW_SCHEMA"), db -> {
+                    SchemaR27.ensureR31Observations(db);
+                    SchemaR27.ensureR31WriteProtocol(db);
+                    RuntimeFaultOriginalStoreR335.ensureSchema(db);
+                    db.execSQL("WITH RECURSIVE n(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM n WHERE i<2000)"
+                            + " INSERT INTO r31_runtime_fault SELECT printf('fixture-%04d',i),'fixture-mutable','fixture-owner',"
+                            + " NULL,'R344_FIXTURE_MUTABLE','BODY','BUG',printf('fixture-%04d',i),"
+                            + " 1,'[]','','historical-hash','[]','','historical-hash','ROLLED_BACK','fixture-boot',"
+                            + " 1,1,1,1,2,4096 FROM n");
+                    return null;
+                });
+                long before = stat(WriterHoldFaultsR31.snapshot(), "capacityLoss");
+                for (int i = 0; i < 26; i++)
+                    WriterHoldFaultsR31.observe("R344_TEST_OVERFLOW", false, 1, 212, false, CommitOutcome.COMMITTED);
+                checks.require(WriterHoldFaultsR31.deferResearch(), "Existing production queue is genuinely backpressured");
+                long pending = stat(WriterHoldFaultsR31.snapshot(), "pending");
+                checks.require(pending >= 26L, "All fixture observations are queued");
+                File outbox = new File(app.getNoBackupFilesDir(), "r342-writer-fault-inflight.json");
+                try (ReportInputsLeaseCP12 report = ReportInputsLeaseCP12.acquire(app.getFilesDir())) {
+                    WriterHoldFaultsR31.drainControlSliceR32(store);
+                    checks.require(outbox.isFile(), "The original outbox survives an active report");
+                    checks.equal(pending, stat(WriterHoldFaultsR31.snapshot(), "pending"), "Protected read retains all events");
+                    checks.equal(0L, scalar(store, "SELECT count(*) FROM r335_fault_original"), "No original is published under the reporting pin");
+                }
+                long end = SystemClock.elapsedRealtime() + 45_000;
+                while (SystemClock.elapsedRealtime() < end && stat(WriterHoldFaultsR31.snapshot(), "pending") > 0) {
+                    WriterHoldFaultsR31.drainControlSliceR32(store);
+                    SystemClock.sleep(100);
+                }
+                checks.equal(0L, stat(WriterHoldFaultsR31.snapshot(), "pending"), "The original queue drains through readback");
+                checks.equal(before, stat(WriterHoldFaultsR31.snapshot(), "capacityLoss"), "No observation is dropped");
+                checks.require(!outbox.exists(), "The verified batch retires the outbox");
+                checks.equal(2000L, scalar(store, "SELECT count(*) FROM r31_runtime_fault WHERE task_id='fixture-mutable'"
+                        + " AND occurrences=2 AND byte_count=4096"), "All mutable historical rows retain their original values");
+                long verified = 0;
+                try (Cursor rows = store.readable().rawQuery("SELECT event_id FROM r335_fault_original", null)) {
+                    while (rows.moveToNext()) {
+                        Map<String, Object> original = RuntimeFaultOriginalStoreR335.readHotCold(
+                                store.readable(), app.getFilesDir(), rows.getString(0));
+                        if ("R344_TEST_OVERFLOW".equals(original.get("operation"))) {
+                            checks.equal("COMMITTED", original.get("commit_outcome"), "Fault evidence preserves business outcome");
+                            verified++;
+                        }
+                    }
+                }
+                checks.equal(26L, verified, "Every overflow event opens through its byte-verified locator");
+                checks.record("verifiedOverflowEvents", verified);
+                checks.record("protectedMutableRows", 2000);
+                checks.record("drain", drainFields(WriterHoldFaultsR31.snapshot()));
+                checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",
+                        RuntimeObservationScopeR341.databaseIdentity(store.readable()),
+                        "Actual writer observations, original outbox, cold CAS and SQLite receipts");
             } finally {
                 store.close();
             }

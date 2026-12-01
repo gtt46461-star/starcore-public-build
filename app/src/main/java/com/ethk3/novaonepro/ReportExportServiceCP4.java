@@ -344,18 +344,30 @@ public final class ReportExportServiceCP4 extends Service {
                     journal.transition(job,ReportJobJournalCP12.Stage.RETENTION_READY,System.currentTimeMillis());journal.acknowledge(job.requestId,job);return;
                 }
                 RetentionSnapshotCacheR73.discard(journal); // release optional cleanup copy before reserving full-report space
-                active.enter("RESUME_VERIFY",120000); // Read-only verification before promising new physical bytes.
-                boolean snapshotValid=validSnapshot(job,snapshot,active);
-                if(snapshotValid){
-                    active.enter("RESUME_ATTACHMENT_VERIFY",120000);
-                    snapshotValid=ReportAttachmentClosureCP12.isComplete(directory,job.snapshotSha,active);
+                if(job.stage.equals("READY_TO_SHARE")){
+                    verifyReady(job,directory,active);
+                    enqueueCleanupR31(journal,job);
+                    journal.acknowledge(job.requestId,job);
+                    return;
                 }
-                reserveDisk(job,journal,active,snapshotValid);
-                if(job.stage.equals("READY_TO_SHARE")||job.stage.equals("RETENTION_READY")){verifyReady(job,directory,active);enqueueCleanupR31(journal,job);journal.acknowledge(job.requestId,job);return;}
                 File existing=job.publishedDir.isEmpty()?null:ReportArchiveVerifierCP12.inside(directory,job.publishedDir);
                 if(job.stage.equals("VERIFYING")&&existing!=null&&new File(existing,"manifest.jsonl").isFile()) {
-                    publish(job,journal,directory,existing,active);journal.acknowledge(job.requestId,job);return; // raw temporaries may already be gone.
+                    // A closed archive has already replaced the inputs needed by the ZIP stage.
+                    reserveDisk(job,journal,active,true);
+                    publish(job,journal,directory,existing,active);
+                    journal.acknowledge(job.requestId,job);
+                    return;
                 }
+                active.enter("RESUME_VERIFY",120000);
+                boolean snapshotValid=validSnapshot(job,snapshot,active);
+                boolean inputsComplete=false;
+                if(snapshotValid){
+                    active.enter("RESUME_ATTACHMENT_VERIFY",120000);
+                    inputsComplete=ReportAttachmentClosureCP12.isComplete(directory,job.snapshotSha,active);
+                    if(!inputsComplete && new File(directory,"inputs-complete.json").exists())
+                        throw new IOException("REPORT_DURABLE_ATTACHMENT_CLOSURE_CHANGED");
+                }
+                reserveDisk(job,journal,active,snapshotValid);
                 if(!snapshotValid) {
                     active.enter("BACKUP",120000);journal.transition(job,ReportJobJournalCP12.Stage.BACKUP,System.currentTimeMillis());
                     deleteFile(snapshot);deleteFile(new File(snapshot.getPath()+"-journal"));
@@ -376,7 +388,7 @@ public final class ReportExportServiceCP4 extends Service {
                     com.ethk3.novaonepro.strategyv2.KeepMigrationStoreR31.ReaderRootLease keepSource=openKeepSourceR31(copy,getFilesDir())) {
                     if(!copy.isReadOnly())throw new IOException("REPORT_READONLY_SNAPSHOT_REQUIRED");
                     active.onIndexSection("快照附件与来源");
-                    if(snapshotValid)ReportAttachmentClosureCP12.appendComplete(directory,members,active);
+                    if(inputsComplete)ReportAttachmentClosureCP12.appendComplete(directory,members,active);
                     else {
                         // The initial intent may have been claimed before its
                         // optional observers completed. Refresh only evidence;
@@ -384,7 +396,11 @@ public final class ReportExportServiceCP4 extends Service {
                         JSONObject latest=loadRequest(journal.root(),job.requestId);
                         if(!job.requestId.equals(latest.getString("requestId"))||!job.releaseHash.equals(latest.getString("releaseHash")))throw new IOException("REPORT_REQUEST_OBSERVATION_IDENTITY");
                         JSONObject frozenRequest=new JSONObject(request.toString());
-                        frozenRequest.put("observation",ReportAttachmentClosureCP12.requestObservationR31(latest));
+                        File observed=ReportArchiveVerifierCP12.inside(directory,"runtime-observation.json");
+                        JSONObject observation=observed.isFile() && snapshotValid
+                                ? new JSONObject(ReportJobJournalCP12.readAtomic(observed,65536))
+                                : ReportAttachmentClosureCP12.requestObservationR31(latest);
+                        frozenRequest.put("observation",observation);
                         if(!job.reportSourcePreparation.isEmpty())frozenRequest.put("reportSourcePreparation",job.reportSourcePreparation);
                         ReportAttachmentClosureCP12.capture(this,copy,directory,frozenRequest,active,members,job.snapshotSha,job.snapshotBytes,active.pinBefore,active.pinAfter,active.capturePin);
                     }
@@ -427,6 +443,7 @@ public final class ReportExportServiceCP4 extends Service {
                         w.write(StorageCensusSU2.measure(getFilesDir().getParentFile(),java.util.Collections.<String>emptyList(),()->!active.shouldContinue()).line());w.write('\n');active.checkpoint();
                         active.onIndexSection("统计快照数据库空间");
                         StorageCensusSU2.writeSqliteSpaceR342(copy,w,spaceCancellation);w.write('\n');
+                        w.write(ReportPublicationCP12.snapshotCustodyR344(journal.root(),active).toString());w.write('\n');
                     }finally{active.readCancellationR30=null;}
                     ReportMemberPlanCP12.append(members,census.getName(),census.getName(),ReportArchiveCP4.hash(census,active),census.length());
                     active.onIndexSection("计算策略章节");
@@ -645,7 +662,7 @@ public final class ReportExportServiceCP4 extends Service {
             snapshot=Math.addExact(raw,Math.addExact(raw/16,16*MiB));
         }
         // Existing verified bytes are already in the census and scope baseline.
-        // Reserve only new bytes; invalid/incomplete snapshot closure still reserves a fresh backup.
+        // Reserve only new bytes. An incomplete attachment closure can resume on the same validated snapshot.
         // This is a capped initial workspace promise. Exact attachment and archive plans
         // must enlarge it before materialization; 256MiB is not a source-data worstcase.
         job.temporaryReservationBytes=verifiedSnapshotReusable?8*MiB:snapshot;
@@ -669,8 +686,19 @@ public final class ReportExportServiceCP4 extends Service {
         journal.checkpoint(job,System.currentTimeMillis());
         try{StorageLedgerR31.sampleIfDue(getFilesDir(),"REPORT_ADMITTED",job.jobId,true);}catch(IOException censusFailure){android.util.Log.w("ReportExportCP12","Storage sample incomplete",censusFailure);}
     }
+    static boolean verifySnapshotBytesR344(ReportJobJournalCP12.Job job,File snapshot,
+            ReportNativeCP4.Control control)throws Exception {
+        if(job.snapshotSha.isEmpty())return false;
+        File file=ReportArchiveVerifierCP12.inside(snapshot.getParentFile(),snapshot.getName());
+        if(!file.isFile() || file.length()!=job.snapshotBytes
+                || !job.snapshotSha.equals(ReportArchiveCP4.hash(file,control)))
+            throw new IOException("REPORT_DURABLE_SNAPSHOT_BYTES_CHANGED");
+        return true;
+    }
     private boolean validSnapshot(ReportJobJournalCP12.Job job,File snapshot,ActiveControl active)throws Exception {
-        if(job.snapshotSha.isEmpty()||!snapshot.isFile()||snapshot.length()!=job.snapshotBytes||!job.snapshotSha.equals(ReportArchiveCP4.hash(snapshot,active)))return false;
+        if(!verifySnapshotBytesR344(job,snapshot,active))return false;
+        if(reusableQuickCheckR344(job,snapshot))return true;
+        boolean standaloneBeforeCheck=!hasSnapshotJournalState(snapshot);
         active.enter("RESUME_SQLITE_CHECK",120000);
         final android.os.CancellationSignal validationCancellationR334=new android.os.CancellationSignal();
         active.readCancellationR30=validationCancellationR334;
@@ -680,11 +708,26 @@ public final class ReportExportServiceCP4 extends Service {
                 Cursor c=copy.rawQuery("PRAGMA quick_check",null,validationCancellationR334)) {
                 boolean healthy=c.moveToFirst()&&"ok".equals(c.getString(0))&&!c.moveToNext();
                 active.checkpoint();
-                return healthy;
+                if(!healthy)throw new IOException("REPORT_DURABLE_SNAPSHOT_SQLITE_CHECK");
+                // The next normal journal checkpoint records the proof before more indexing work.
+                job.snapshotQuickCheckSha=standaloneBeforeCheck&&!hasSnapshotJournalState(snapshot)?job.snapshotSha:"";
+                return true;
             }
         } finally {
             if(active.readCancellationR30==validationCancellationR334)active.readCancellationR30=null;
         }
+    }
+    static boolean reusableQuickCheckR344(ReportJobJournalCP12.Job job,File snapshot) {
+        // The caller has already re-hashed the complete reserved snapshot on this attempt.
+        return !job.snapshotSha.isEmpty()&&job.snapshotSha.equals(job.snapshotQuickCheckSha)
+                &&!hasSnapshotJournalState(snapshot);
+    }
+    private static boolean hasSnapshotJournalState(File snapshot) {
+        for(String suffix:new String[]{"-wal","-journal"}){
+            File sidecar=new File(snapshot.getPath()+suffix);
+            if(sidecar.exists()&&(!sidecar.isFile()||sidecar.length()!=0L))return true;
+        }
+        return false;
     }
     private void publish(ReportJobJournalCP12.Job job,ReportJobJournalCP12 journal,File directory,File archive,ActiveControl active)throws Exception {
         active.enter("VERIFYING",120000);ReportArchiveVerifierCP12.Receipt proof=ReportArchiveVerifierCP12.verify(archive,job.jobId,ReportArchiveVerifierCP12.nativeDecoder(NATIVE_BUDGET),active,null);

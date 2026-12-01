@@ -14,6 +14,7 @@ import java.util.*;
 /** One immutable WRITER_HOLD original per slice. No aggregate fault is retired by this owner. */
 public final class RuntimeFaultOriginalStoreR335 implements RuntimeFaultArchiveB01.Worker {
     public static final String DOMAIN="RESEARCH_R335_FAULT_ORIGINAL",DIRECTORY="r335-fault-originals";
+    public static final String OVERFLOW_OPERATION = "R335_FAULT_ARCHIVE_OVERFLOW";
     public static final String[] OBJECTS={"r335_fault_original","r335_fault_original_order","r335_fault_original_no_update","r335_fault_original_no_delete","r335_fault_archive_work"};
     public static final String[] DDL={
         "CREATE TABLE IF NOT EXISTS r335_fault_original(event_id TEXT PRIMARY KEY,original_hash TEXT NOT NULL UNIQUE,original_bytes INTEGER NOT NULL CHECK(original_bytes>0 AND original_bytes<=65536),codec TEXT NOT NULL,relative_path TEXT NOT NULL,owner_epoch TEXT NOT NULL,task_id TEXT NOT NULL,category TEXT NOT NULL,last_wall_ms INTEGER NOT NULL,receipt_key TEXT NOT NULL UNIQUE,release_hash TEXT NOT NULL,archived_at INTEGER NOT NULL)",
@@ -92,6 +93,52 @@ public final class RuntimeFaultOriginalStoreR335 implements RuntimeFaultArchiveB
         .withWorkload(1,65536,5,0,true).withDeadlineMonoMs(TimeSourceR811.monoNowMs()+20L);}
     private static boolean cancelled(long deadline){return Thread.currentThread().isInterrupted()||android.os.SystemClock.elapsedRealtime()>=deadline||RealtimePressureGateR811.hasActiveCriticalWork();}
     private static RuntimeFaultArchiveB01.Page retain(RuntimeFaultArchiveB01.State state,String detail){lastDetail=detail;return RuntimeFaultArchiveB01.Page.retain(state);}
+
+    /** Store a pending independent writer observation when the protected hot table
+     * has no room. Its producer retains the durable outbox until the batch reads back. */
+    public static void sealWriterOverflow(DbStore store, Object[] row) throws IOException {
+        Context app = store.contextForR26();
+        SQLiteDatabase db = store.readable();
+        if (!mainProcess(app) || db.inTransaction() || row.length != FaultOriginalCodecR335.NAMES.length)
+            throw new IOException("R335_FAULT_OVERFLOW_OWNER");
+        requireReady(db);
+        FaultOriginalCodecR335.Cell[] cells = new FaultOriginalCodecR335.Cell[row.length];
+        for (int i = 0; i < row.length; i++) {
+            Object value = row[i];
+            if (value == null) cells[i] = new FaultOriginalCodecR335.Cell('N', new byte[0]);
+            else if (value instanceof Long || value instanceof Integer) cells[i] = new FaultOriginalCodecR335.Cell('I',
+                    ByteBuffer.allocate(Long.BYTES).putLong(((Number) value).longValue()).array());
+            else if (value instanceof String) cells[i] = new FaultOriginalCodecR335.Cell('T',
+                    ((String) value).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            else throw new IOException("R335_FAULT_OVERFLOW_CELL");
+        }
+        byte[] body = FaultOriginalCodecR335.encode(cells);
+        if (!independent(body)) throw new IOException("R335_FAULT_OVERFLOW_NOT_INDEPENDENT");
+        Map<String, Object> values = FaultOriginalCodecR335.values(body);
+        String event = (String) values.get("event_id"), owner = (String) values.get("owner_epoch");
+        String hash = FaultOriginalCodecR335.sha256(body);
+        String key = "R335_FAULT_ORIGINAL:" + event + ":" + hash;
+        File files = app.getFilesDir().getCanonicalFile();
+        try (ReportInputsLeaseCP12 lease = ReportInputsLeaseCP12.tryAcquireExclusive(files)) {
+            if (lease == null) throw new IOException("R335_FAULT_OVERFLOW_WAIT_REPORT_INPUT");
+            long fence = Math.max(1L, (Long) values.get("first_elapsed_ms"));
+            publish(files, body, hash, fence);
+            if (!Arrays.equals(body, readFile(files, hash, body.length)))
+                throw new IOException("R335_FAULT_OVERFLOW_READBACK");
+            DatabaseCoordinator.CommitIdentityR31 receipt = new DatabaseCoordinator.CommitIdentityR31(
+                    key, hash, "R335_FAULT_OVERFLOW", owner, fence, hash, 0, FaultOriginalCodecR335.CODEC);
+            store.coordinatorR36().runIdempotentAtomicWriteR31(context(OVERFLOW_OPERATION), receipt, tx -> {
+                if (hot(tx, event) != null) throw new IllegalStateException("R335_FAULT_OVERFLOW_HAS_HOT_ROW");
+                tx.execSQL("INSERT INTO r335_fault_original(" + LOCATOR_COLUMNS + ") VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+                        new Object[]{event, hash, body.length, FaultOriginalCodecR335.CODEC,
+                                DIRECTORY + "/" + hash + ".row", owner, values.get("task_id"),
+                                values.get("category"), values.get("last_wall_ms"), key,
+                                ReleaseManifestR926.MANIFEST_SHA256, System.currentTimeMillis()});
+                return 1;
+            }, 1);
+            requireLocatorReceipt(db, event, hash, body.length, key);
+        }
+    }
 
     @Override public RuntimeFaultArchiveB01.Page runOne(DbStore store,long deadline){
         if(Looper.myLooper()==Looper.getMainLooper())throw new IllegalStateException("R335_FAULT_ARCHIVE_MAIN_THREAD");
