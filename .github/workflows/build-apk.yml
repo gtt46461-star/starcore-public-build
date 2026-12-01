@@ -331,9 +331,10 @@ jobs:
   b01-report-navigation:
     if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[B01 report navigation]') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 22
+    timeout-minutes: 55
     permissions:
       contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -345,19 +346,32 @@ jobs:
           set -euo pipefail
           source=$(jq -er .ledgerCommit .github/r342-release-request.json)
           git fetch --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$source"
-          git show "$source:construction/execution/R344_REV4/B01/probes/diagnose_report_menu.py" > "$RUNNER_TEMP/menu.py"
+          probe=diagnose_211_recovery.py
+          git show "$source:construction/execution/R344_REV4/B01/probes/$probe" > "$RUNNER_TEMP/menu.py"
           nav=$(jq -er .navigationSource .github/r342-release-request.json)
           git fetch --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$nav"
-          mkdir -p "$RUNNER_TEMP/navigation-source"
-          git show "$nav:tools/r344/report_interactions.py" > "$RUNNER_TEMP/navigation-source/report_interactions.py"
-          git show "$nav:tools/r342/report_ui_driver.py" > "$RUNNER_TEMP/navigation-source/report_ui_driver.py"
+          mkdir -p "$RUNNER_TEMP/navigation-source" "$RUNNER_TEMP/field-pin"
+          git archive "$nav" tools/r33 tools/r342 tools/r343 tools/r344 | tar -x -C "$RUNNER_TEMP/navigation-source"
+          field=c7fd5e8d08e3d8cc361a6b4d6c8fd978fb8fe93f
+          plan=construction/plans/STARCORE_R34_4_REPAIR_20261128_COMPLETE
+          git fetch --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$field"
+          git archive "$field" "$plan" | tar -x -C "$RUNNER_TEMP/field-pin"
+          echo "SOURCE=$nav" >> "$GITHUB_ENV"
+          echo "STARCORE_FIELD211_PLAN_ROOT=$RUNNER_TEMP/field-pin/$plan" >> "$GITHUB_ENV"
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
-          curl -fsSL --retry 3 'https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B01-fca1560f9419/STARCORE-R342-577311220-fca1560f9419-release.apk' > "$RUNNER_TEMP/220.apk"
-          echo "eae8de644abf813991ae46bd84a30ac963a98cdb8dc44207e344c295c7206fc9  $RUNNER_TEMP/220.apk" | sha256sum -c -
+          curl -fsSL --retry 3 'https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B12-5c7f1b36eaee/STARCORE-R342-577311211-5c7f1b36eaee-release.apk' > "$RUNNER_TEMP/211.apk"
+          echo "47b6de4984ad9235faf8feda723804d0765eec539805e94b29f80bc5a2ad784a  $RUNNER_TEMP/211.apk" | sha256sum -c -
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Locate and open the production report menu on the frozen 220 APK
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 46693920246
+          name: r343-signed-build-original-B02-8c6b83aa4bd35337ac0538d6f16c3dbb349aafde
+          path: ${{ runner.temp }}/signed227
+      - name: Reopen 211 and reproduce interruption recovery on the exact signed 227
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -367,13 +381,17 @@ jobs:
           disk-size: 8G
           ram-size: 4096M
           script: |
-            adb install "$RUNNER_TEMP/220.apk"
             python3 -B "$RUNNER_TEMP/menu.py"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: b01-report-navigation-${{ github.run_id }}
-          path: ${{ runner.temp }}/report-menu-observations/
+          path: |
+            ${{ runner.temp }}/report-menu-observations/*.json
+            ${{ runner.temp }}/report-menu-observations/*.log
+            ${{ runner.temp }}/report-menu-observations/budget/*.json
+            ${{ runner.temp }}/report-menu-observations/budget/*.jsonl
+            ${{ runner.temp }}/report-menu-observations/zip/*.json
           if-no-files-found: warn
 
   r342-candidate-build:
