@@ -143,6 +143,8 @@
 
 本批修订4补充授权 REV4-B01-LINT-1 仅适用于 B01-CTRL-02 的八个 lint 源码位置，具体方法和继承流程见 [B01 lint 政策补充](B01_LINT_AMENDMENT.md)。
 
+继承回归适配见 [B01 写入准入测试补充](B01_INHERITED_REGRESSION_AMENDMENT.md)。
+
 ## 本批精确文件白名单
 
 共同交付文件见 EXECUTION_POLICY.commonDeliveryFiles。逐方法说明本卡改动或保全依据。
@@ -152,6 +154,7 @@
 - `app/build/generated/r967/semantic_manifest.json`
 - `app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java`
 - `app/lint.xml`
+- `app/src/androidTest/java/com/ethk3/novaonepro/R341DatabaseTestCases.java`
 - `app/src/androidTest/java/com/ethk3/novaonepro/R344SignedReportPressureTest.java`
 - `app/src/androidTest/java/com/ethk3/novaonepro/ReportCheckSliceR344Test.java`
 - `app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/ReportMetadataExportDeviceTest.java`

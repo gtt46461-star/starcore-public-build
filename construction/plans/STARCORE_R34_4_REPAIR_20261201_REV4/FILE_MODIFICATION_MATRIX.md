@@ -1,6 +1,6 @@
 # 批次文件修改矩阵
 
-本表从候选 222 的 Git 树和修订4的精确白名单生成。已登记 241 个路径。每批只准修改当前卡需要的方法。文件已存在仅代表该提交能读到原字节。完整 SHA 与批次归属见 [SOURCE_ANCHORS_222.json](SOURCE_ANCHORS_222.json)。
+本表从候选 222 的 Git 树和修订4的精确白名单生成。已登记 248 个路径。每批只准修改当前卡需要的方法。文件已存在仅代表该提交能读到原字节。完整 SHA 与批次归属见 [SOURCE_ANCHORS_222.json](SOURCE_ANCHORS_222.json)。
 
 | 仓库相对路径 | 所属批次 | 引用该文件的问题卡 | 222 Git 树 |
 |---|---|---|---|
@@ -46,7 +46,7 @@
 | `app/src/main/java/com/ethk3/novaonepro/CertifiedPredictionR974.java` | B09 | R344-043 | 存在 |
 | `app/src/main/java/com/ethk3/novaonepro/ChartsActivityR83.java` | B08 | R344-039 | 存在 |
 | `app/src/main/java/com/ethk3/novaonepro/ChartsRepositoryR27.java` | B08 | R344-039 | 存在 |
-| `app/src/main/java/com/ethk3/novaonepro/CheckpointAuditContinuationR343.java` | B05 | R344-025 | 存在 |
+| `app/src/main/java/com/ethk3/novaonepro/CheckpointAuditContinuationR343.java` | B01, B05 | R344-025，B01-CTRL-02 Release lint | 存在 |
 | `app/src/main/java/com/ethk3/novaonepro/CheckpointReportAuditR32.java` | B05 | R344-025 | 存在 |
 | `app/src/main/java/com/ethk3/novaonepro/CompleteReportFileR927.java` | B01 | R344-007 | 存在 |
 | `app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java` | B02 | R344-010 | 存在 |
@@ -102,7 +102,7 @@
 | `app/src/main/java/com/ethk3/novaonepro/RuntimeObservabilityR925.java` | B01 | R344-003 | 存在 |
 | `app/src/main/java/com/ethk3/novaonepro/RuntimeObservationScopeR341.java` | B01, B04 | R344-003, R344-006, R344-020 | 存在 |
 | `app/src/main/java/com/ethk3/novaonepro/RuntimeResourceAuditR927.java` | B04 | R344-019, R344-021 | 存在 |
-| `app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java` | B03 | R344-014 | 存在 |
+| `app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java` | B01, B03 | R344-014，B01-CTRL-02 Release lint | 存在 |
 | `app/src/main/java/com/ethk3/novaonepro/ServiceHeartbeatStore.java` | B01, B04 | R344-006, R344-020, R344-021 | 存在 |
 | `app/src/main/java/com/ethk3/novaonepro/SettlementCoordinatorR815.java` | B04 | R344-023 | 存在 |
 | `app/src/main/java/com/ethk3/novaonepro/SettlementEngine.java` | B04 | R344-023 | 存在 |
@@ -245,3 +245,10 @@
 | `tools/r344/test_coverage_query.py` | B01 | 批次测试或交付控制 | 存在 |
 | `tools/r344/verify_signed_report_recovery.py` | B01 | 批次测试或交付控制 | 存在 |
 | `verification/r36-stubs/com/ethk3/novaonepro/BuildConfig.java` | B01, B02, B03, B04, B05, B06, B07, B08, B09, B10, B11 | 批次测试或交付控制 | 存在 |
+| `app/src/androidTest/java/com/ethk3/novaonepro/R341DatabaseTestCases.java` | B01 | R344-008 历史准入回归 | 存在 |
+| `app/src/main/java/com/ethk3/novaonepro/StorageBudgetR31.java` | B01 | B01-CTRL-02 Release lint | 存在 |
+| `app/src/main/java/com/ethk3/novaonepro/StorageMaintenanceFileR82.java` | B01 | B01-CTRL-02 Release lint | 存在 |
+| `app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetR27.java` | B01 | B01-CTRL-02 Release lint | 存在 |
+| `app/src/main/java/com/ethk3/novaonepro/strategyv2/QualityExperimentR341.java` | B01 | B01-CTRL-02 Release lint | 存在 |
+| `app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchRetentionR30.java` | B01 | B01-CTRL-02 Release lint | 存在 |
+| `app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchRetentionStoreR30.java` | B01 | B01-CTRL-02 Release lint | 存在 |

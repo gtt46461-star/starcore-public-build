@@ -109,6 +109,7 @@
         "app/build/generated/r967/semantic_manifest.json",
         "app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java",
         "app/lint.xml",
+        "app/src/androidTest/java/com/ethk3/novaonepro/R341DatabaseTestCases.java",
         "app/src/androidTest/java/com/ethk3/novaonepro/R344SignedReportPressureTest.java",
         "app/src/androidTest/java/com/ethk3/novaonepro/ReportCheckSliceR344Test.java",
         "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/ReportMetadataExportDeviceTest.java",
@@ -911,6 +912,17 @@
       ],
       "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchRetentionStoreR30.java": [
         "installProtectionUnitR34"
+      ]
+    }
+  },
+  "b01InheritedRegressionAmendment": {
+    "id": "REV4-B01-INHERITED-1",
+    "parentCommit": "8b003d850a5525b2f0c0b3d17e8e4c94af1f36f2",
+    "parentPolicySha256": "9fa3fd5fbbe02c46d3d00c119f1017676874b969af94c502d14845b3125e7c12",
+    "control": "B01-CTRL-01",
+    "methods": {
+      "app/src/androidTest/java/com/ethk3/novaonepro/R341DatabaseTestCases.java": [
+        "slicedWrites"
       ]
     }
   }

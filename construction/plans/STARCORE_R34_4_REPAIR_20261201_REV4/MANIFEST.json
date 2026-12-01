@@ -3,6 +3,11 @@
   "scope": "PLAN_MATERIALS_NOT_PRODUCT_ACCEPTANCE",
   "files": [
     {
+      "path": "B01_INHERITED_REGRESSION_AMENDMENT.md",
+      "bytes": 1178,
+      "sha256": "da49d0cf5ded5a0fa0f339dbf00f2ebebf456dd24b7f0bb50ee75d868e436d2a"
+    },
+    {
       "path": "B01_LINT_AMENDMENT.md",
       "bytes": 2094,
       "sha256": "a6e1146d48635e2e33ae84f34dbc8d88bd7d31f6c9b5be1bd569f7b2d8707981"
@@ -39,8 +44,8 @@
     },
     {
       "path": "CONSTRUCTION_PLAN.md",
-      "bytes": 157224,
-      "sha256": "1354ba52b80711ad956863feb60eeaa15f22371b25bb0886d5266764fa5d43f4"
+      "bytes": 157397,
+      "sha256": "0c53beb9d188cd5e665a581bf50e92754f8492348483a79325b7b215bc622117"
     },
     {
       "path": "DELIVERY_AND_USER_REPORT_REVIEW.md",
@@ -59,13 +64,13 @@
     },
     {
       "path": "EXECUTION_POLICY.json",
-      "bytes": 41991,
-      "sha256": "9fa3fd5fbbe02c46d3d00c119f1017676874b969af94c502d14845b3125e7c12"
+      "bytes": 42479,
+      "sha256": "22219aa03462a3920b47b7f1cfce93d2a8feed444803abce46aff3cfcc7c7d98"
     },
     {
       "path": "FILE_MODIFICATION_MATRIX.md",
-      "bytes": 28928,
-      "sha256": "76a4f029b41984172bcfe670bd176efca3e9f555324503f6ddd69a61b07a6cf2"
+      "bytes": 29835,
+      "sha256": "7fe493bbf0315f3e444de87888be4935d7399a3a639bd8f62fc5cc211da82237"
     },
     {
       "path": "GUARD_AND_CI_REV4.md",
@@ -109,8 +114,8 @@
     },
     {
       "path": "SOURCE_ANCHORS_222.json",
-      "bytes": 94607,
-      "sha256": "5bc57f85044653c17ecf95f11628d0d15936540de872978d456684897ec8dd6c"
+      "bytes": 94996,
+      "sha256": "27ae0c11eff0fcdb6ac47f46a50366ec134e4df407ffb40cfef5cba97d34bda8"
     },
     {
       "path": "STRICT_BATCH_EXECUTION.md",
@@ -304,8 +309,8 @@
     },
     {
       "path": "batches/B01.md",
-      "bytes": 19068,
-      "sha256": "7b521134c2989f278d4ea061f773f07cc227599e6de118c72b6274508f1a5020"
+      "bytes": 19244,
+      "sha256": "f648b322e5c3e67a5f35ccaf9c1ff41133792f433b0358af6025fc2f8d07f234"
     },
     {
       "path": "batches/B02.md",
@@ -666,6 +671,11 @@
       "path": "evidence/report220/report220.part010",
       "bytes": 776462,
       "sha256": "e293bbb50436b484f204466ec0013c29967374950d0c885aea69dce1fcf84fe9"
+    },
+    {
+      "path": "tools/apply_b01_inherited_amendment.py",
+      "bytes": 2735,
+      "sha256": "fbdb35eafd74290f346b3c196f26842c0e926efacfab0fe122e9a7d81498b884"
     },
     {
       "path": "tools/apply_b01_policy_amendment.py",
