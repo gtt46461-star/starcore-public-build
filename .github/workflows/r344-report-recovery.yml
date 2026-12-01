@@ -1,4 +1,4 @@
-name: R34.4 fault overflow and protected report input on Android
+name: R34.4 durable structural proposal to numerical development
 on:
   push:
     branches: ['verification/r344-report-recovery-20261201']
@@ -12,12 +12,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: fault-overflow
-            source: e19ae125a8f277119a33565a142043c1e6bfe68b
-            classes: com.ethk3.novaonepro.R343WriterRuntimeInstrumentedTest#fullMutableFaultTableAllowsVerifiedWriterOverflow
-          - name: archived-fault-regression
-            source: e19ae125a8f277119a33565a142043c1e6bfe68b
-            classes: com.ethk3.novaonepro.R343WriterRuntimeInstrumentedTest#fieldBackfillResumesAfterWriterFaultReadback
+          - name: structural-mutation
+            source: a6e43349cd930ad1f3c6bad8efc4095559c1de39
+            classes: com.ethk3.novaonepro.r952.R344EvolutionNativeTest
     env:
       ENGINEERING_SOURCE: ${{ matrix.source }}
       CASES: ${{ matrix.classes }}
