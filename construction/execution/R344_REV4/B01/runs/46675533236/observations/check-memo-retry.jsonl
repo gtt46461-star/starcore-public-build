@@ -1,0 +1,8 @@
+{"budgetMs":25,"check":"A","factoryCalls":1,"reason":"REPORT_CHECK_TIMEOUT|A|budgetMs=25","terminal":"LOCAL_TIMEOUT"}
+{"budgetMs":1000,"check":"B","factoryCalls":2,"reason":"37","terminal":"EXECUTED"}
+{"budgetMs":1000,"check":"A","factoryCalls":1,"reason":"REPORT_DEPENDENCY_UNAVAILABLE|missing-fixture|java.lang.Long|errorRef=2d57d7896def5f4305be3c3a93bd646fa02f921f2fa732d84ef94247a0083030","terminal":"SOURCE_UNAVAILABLE"}
+{"budgetMs":1000,"check":"B","factoryCalls":1,"reason":"REPORT_DEPENDENCY_UNAVAILABLE|missing-fixture|java.lang.Long|errorRef=2d57d7896def5f4305be3c3a93bd646fa02f921f2fa732d84ef94247a0083030","terminal":"SOURCE_UNAVAILABLE"}
+{"budgetMs":1000,"check":"C","factoryCalls":0,"reason":"37","terminal":"EXECUTED"}
+{"budgetMs":1000,"check":"A","factoryCalls":2,"reason":"REPORT_CONTEXT_CANCELLED","terminal":"CANCELLED"}
+{"budgetMs":1000,"check":"B","factoryCalls":2,"reason":"REPORT_CONTEXT_CANCELLED","terminal":"CANCELLED"}
+{"budgetMs":1000,"check":"C","factoryCalls":2,"reason":"REPORT_CONTEXT_CANCELLED","terminal":"CANCELLED"}

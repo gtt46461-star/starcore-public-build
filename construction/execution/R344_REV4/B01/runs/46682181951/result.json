@@ -1,0 +1,18 @@
+{
+  "run": 46682181951,
+  "status": "FAILED_SIGNED_EMULATOR_BEFORE_CANDIDATE_UPGRADE",
+  "trigger": "REPORT_ENTRY_NOT_FOUND",
+  "sourceCommit": "2c763559e76881c9e7658b35ad85b6287004ea1a",
+  "sourceTag": "225",
+  "affected": [
+    "R344-005",
+    "B01-CTRL-01"
+  ],
+  "evidence": [
+    "observations/field211-predecessor-original-navigation.json",
+    "observations/independent-native/native-cases.json",
+    "download-readback.json"
+  ],
+  "publish": "SKIPPED",
+  "recovery": "226 overlaps visible Android scroll viewports, registers the declared native cancellation class, and records mandatory probe outcomes independently."
+}

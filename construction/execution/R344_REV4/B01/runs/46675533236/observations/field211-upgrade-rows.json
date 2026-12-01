@@ -1,0 +1,73 @@
+{
+  "afterApk": "3a1c62a29994fc9045c9a1d06f7e660f06000684790b77b60c90bb60213cdda1",
+  "beforeApk": "47b6de4984ad9235faf8feda723804d0765eec539805e94b29f80bc5a2ad784a",
+  "databaseIdentity": "dd9bccdc-5ff5-4736-8f2c-5593dd660974",
+  "scope": "STOPPED_DISPOSABLE_API34_DATA_WITH_WAL",
+  "sourceAfter": "6f1ab3f749b3c1186950e2ce04677a4fa4a56631",
+  "sourceBefore": "5c7f1b36eaee6036df280e85835bb0fb4ce0b40d",
+  "tables": {
+    "draws": {
+      "columns": [
+        "issue",
+        "open_time",
+        "draw_hash_v2"
+      ],
+      "missingRows": 0,
+      "originalRows": 0,
+      "scope": "NO_ORIGINAL_ROWS_IN_FIXTURE"
+    },
+    "r26_certificate_protocol": {
+      "columns": [
+        "certificate_id",
+        "protocol",
+        "evidence_digest"
+      ],
+      "missingRows": 0,
+      "originalRows": 0,
+      "scope": "NO_ORIGINAL_ROWS_IN_FIXTURE"
+    },
+    "r26_certificate_revocation": {
+      "columns": [
+        "certificate_id",
+        "reason",
+        "revoked_at"
+      ],
+      "missingRows": 0,
+      "originalRows": 0,
+      "scope": "NO_ORIGINAL_ROWS_IN_FIXTURE"
+    },
+    "r27_holdout_exposure": {
+      "columns": [
+        "block_id",
+        "policy_hash",
+        "looked_at"
+      ],
+      "missingRows": 0,
+      "originalRows": 0,
+      "scope": "NO_ORIGINAL_ROWS_IN_FIXTURE"
+    },
+    "r341_observation_database": {
+      "columns": [
+        "singleton",
+        "identity"
+      ],
+      "missingRows": 0,
+      "originalRows": 1,
+      "scope": "ORIGINAL_ROWS_READ_BACK"
+    },
+    "v48_model_artifact": {
+      "columns": [
+        "model_id",
+        "checksum"
+      ],
+      "missingRows": 0,
+      "originalRows": 0,
+      "scope": "NO_ORIGINAL_ROWS_IN_FIXTURE"
+    },
+    "v57_batch34_alpha_ledger_r930": {
+      "missingOrRegressed": 0,
+      "originalRows": 0,
+      "scope": "FAMILY_INITIAL_ALPHA_AND_MONOTONE_INDEX"
+    }
+  }
+}

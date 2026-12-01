@@ -1,0 +1,20 @@
+[
+  {
+    "input": "changed-output",
+    "actual": "REPORT_AUDIT_CURSOR_INVALID",
+    "expected": "REPORT_AUDIT_CURSOR_INVALID",
+    "rowSha256": "645b0238afcb253fba19223c6d0265718e28156324df020a2204cd69afb3a24f"
+  },
+  {
+    "input": "changed-snapshot",
+    "actual": "REPORT_AUDIT_CURSOR_INVALID",
+    "expected": "REPORT_AUDIT_CURSOR_INVALID",
+    "rowSha256": "597d162083f23a74e8eb0bbd98ade430c7209145d710f4317253f84b86f52c14"
+  },
+  {
+    "input": "second-timeout",
+    "actual": "RETRY_EXHAUSTED",
+    "expected": "RETRY_EXHAUSTED",
+    "rowSha256": "3a7419d8c22840edf641aa0303cb06f4316a1e8ed492f327f08d02bbb41aa14a"
+  }
+]

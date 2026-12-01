@@ -1,0 +1,204 @@
+{
+  "cases": {
+    "closure": {
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.ReportCheckSliceR344Test#deliveryShowsExecutedCountAndOriginalScopeIndependently",
+        "-e",
+        "r30Sandbox",
+        "R344-b01-closure-e8a7a917510846eead6b",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "sha256": "7f36d5707e7364446fe635033d2a71a23ff7d523c2d582d804c871d9de4ee344"
+    },
+    "cursor-rejections": {
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.ReportCheckSliceR344Test#damagedForeignAndExhaustedCursorsCannotComplete",
+        "-e",
+        "r30Sandbox",
+        "R344-b01-cursor-rejections-359923a448604c6fa318",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "sha256": "afa5686e23b6839f9a2c5c2e2788936f9242ab009f6cb8e03dd7426a05a45157"
+    },
+    "group-cancel": {
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.strategyv2.ReportMetadataExportDeviceTest#cancellationReleasesAnAlreadyExecutingNativeGroupingQuery",
+        "-e",
+        "r30Sandbox",
+        "R344-b01-group-cancel-1363a8a6f19643b7b91d",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "sha256": "b2c4d67c6b7abf35870e0af984ae56ec8a1dc65a43aa608660fb516006b5be9d"
+    },
+    "memo-budget": {
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.ReportCheckSliceR344Test#localBudgetRetriesStableSqlErrorIsSharedAndGlobalCancelStops",
+        "-e",
+        "r30Sandbox",
+        "R344-b01-memo-budget-6be66f6aa87f4dcf8f66",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "sha256": "88944a0067173f3e33995609031b34add96aefd6e5f6ce91e405386817044800"
+    },
+    "missing-raw": {
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.ReportCheckSliceR344Test#fullRawInventoryKeepsTheMissingRequestedMember",
+        "-e",
+        "r30Sandbox",
+        "R344-b01-missing-raw-6543279f626e4aff8c11",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "sha256": "656e7c5d2b46985be641b5933c0a54ba7a4dfee3109a53248abccd10a8dd569d"
+    },
+    "native-window": {
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.ReportCheckSliceR344Test#longTailAcceptanceReadsNativeSqliteInBudget",
+        "-e",
+        "r30Sandbox",
+        "R344-b01-native-window-c81cbf2bafd44674a48e",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "sha256": "8d3c0352cb0045110820150d6269984ab413e4e0881be716a526a85cd86d8c77"
+    },
+    "scope": {
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.ReportCheckSliceR344Test#businessScopeKeepsTheCompleteIdentityEnvelope",
+        "-e",
+        "r30Sandbox",
+        "R344-b01-scope-45bc9871224a4d29bdc1",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "sha256": "415c808c3f9177ce7e1a81e5fee3b02e7070c95809bbbeb044adcdf1565aadd0"
+    },
+    "scope-history": {
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.ReportCheckSliceR344Test#businessScopeRoundTripsEscapesAndRejectsDamagedHistory",
+        "-e",
+        "r30Sandbox",
+        "R344-b01-scope-history-cb63a6fd810f40949238",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "sha256": "bbc7d2e9e9b771d0784ec7c0b86a4b308bd4348adf61ba9fdb90384eccb33497"
+    },
+    "typed-dependency": {
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.ReportCheckSliceR344Test#sealedPrefixKeepsErrorsAndTextAfterClosingReader",
+        "-e",
+        "r30Sandbox",
+        "R344-b01-typed-dependency-6ddb299dd9b5443b8bc1",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "sha256": "08916035936c0d4510c05907f3b81bc047442f47533996a55c1cd2b4462baf60"
+    }
+  },
+  "failures": {
+    "group-cancel": "FIELD211_B01_INSTRUMENTATION_FAILED"
+  },
+  "installed": {
+    "apkSha256": "3a1c62a29994fc9045c9a1d06f7e660f06000684790b77b60c90bb60213cdda1",
+    "uid": 10141,
+    "versionCode": 577311224
+  },
+  "run": "46675533236",
+  "sourceCommit": "6f1ab3f749b3c1186950e2ce04677a4fa4a56631",
+  "testApkSha256": "170eb48d0cbc0affd098eab10110e28152a8cb3437e6eb6888b19260ecab6bdf"
+}

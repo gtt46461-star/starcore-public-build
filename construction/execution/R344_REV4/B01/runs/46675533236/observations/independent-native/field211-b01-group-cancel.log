@@ -1,0 +1,71 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.strategyv2.ReportMetadataExportDeviceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.strategyv2.ReportMetadataExportDeviceTest:
+INSTRUMENTATION_STATUS: test=initializationError
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.strategyv2.ReportMetadataExportDeviceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.RuntimeException: Failed loading specified test class 'com.ethk3.novaonepro.strategyv2.ReportMetadataExportDeviceTest'
+	at androidx.test.internal.runner.DirectTestLoader.doCreateRunner(DirectTestLoader.java:50)
+	at androidx.test.internal.runner.TestLoader.getRunnersFor(TestLoader.java:64)
+	at androidx.test.internal.runner.TestRequestBuilder.build(TestRequestBuilder.java:842)
+	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:663)
+	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:437)
+	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)
+Caused by: java.lang.ClassNotFoundException: com.ethk3.novaonepro.strategyv2.ReportMetadataExportDeviceTest
+	at java.lang.Class.classForName(Native Method)
+	at java.lang.Class.forName(Class.java:536)
+	at androidx.test.internal.runner.DirectTestLoader.doCreateRunner(DirectTestLoader.java:44)
+	... 5 more
+Caused by: java.lang.ClassNotFoundException: com.ethk3.novaonepro.strategyv2.ReportMetadataExportDeviceTest
+	... 8 more
+
+INSTRUMENTATION_STATUS: stream=
+Error in initializationError(com.ethk3.novaonepro.strategyv2.ReportMetadataExportDeviceTest):
+java.lang.RuntimeException: Failed loading specified test class 'com.ethk3.novaonepro.strategyv2.ReportMetadataExportDeviceTest'
+	at androidx.test.internal.runner.DirectTestLoader.doCreateRunner(DirectTestLoader.java:50)
+	at androidx.test.internal.runner.TestLoader.getRunnersFor(TestLoader.java:64)
+	at androidx.test.internal.runner.TestRequestBuilder.build(TestRequestBuilder.java:842)
+	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:663)
+	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:437)
+	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)
+Caused by: java.lang.ClassNotFoundException: com.ethk3.novaonepro.strategyv2.ReportMetadataExportDeviceTest
+	at java.lang.Class.classForName(Native Method)
+	at java.lang.Class.forName(Class.java:536)
+	at androidx.test.internal.runner.DirectTestLoader.doCreateRunner(DirectTestLoader.java:44)
+	... 5 more
+Caused by: java.lang.ClassNotFoundException: com.ethk3.novaonepro.strategyv2.ReportMetadataExportDeviceTest
+	... 8 more
+
+INSTRUMENTATION_STATUS: test=initializationError
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 0.004
+There was 1 failure:
+1) initializationError(com.ethk3.novaonepro.strategyv2.ReportMetadataExportDeviceTest)
+java.lang.RuntimeException: Failed loading specified test class 'com.ethk3.novaonepro.strategyv2.ReportMetadataExportDeviceTest'
+	at androidx.test.internal.runner.DirectTestLoader.doCreateRunner(DirectTestLoader.java:50)
+	at androidx.test.internal.runner.TestLoader.getRunnersFor(TestLoader.java:64)
+	at androidx.test.internal.runner.TestRequestBuilder.build(TestRequestBuilder.java:842)
+	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:663)
+	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:437)
+	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)
+Caused by: java.lang.ClassNotFoundException: com.ethk3.novaonepro.strategyv2.ReportMetadataExportDeviceTest
+	at java.lang.Class.classForName(Native Method)
+	at java.lang.Class.forName(Class.java:536)
+	at androidx.test.internal.runner.DirectTestLoader.doCreateRunner(DirectTestLoader.java:44)
+	... 5 more
+Caused by: java.lang.ClassNotFoundException: com.ethk3.novaonepro.strategyv2.ReportMetadataExportDeviceTest
+	... 8 more
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

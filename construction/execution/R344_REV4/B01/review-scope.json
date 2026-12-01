@@ -1,0 +1,696 @@
+{
+  "sourceCommit": "d11cba623a1e72a936a883cf915f7defeeaa6339",
+  "issues": {
+    "R344-003": {
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/RuntimeAttemptObservabilityR926.java::acceptanceWindowSnapshotCP4",
+        "app/src/main/java/com/ethk3/novaonepro/SoftwareAuditR925.java::reportSnapshotCP4"
+      ],
+      "originIds": [
+        "RT01"
+      ],
+      "observedChange": "在原始不可变快照上按 seq 收集窗口，回落处理稀疏游戏，保留无 timing 的记录及外连接行。"
+    },
+    "R344-004": {
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/ReportReadContextCP4.java::memo",
+        "app/src/main/java/com/ethk3/novaonepro/ReportCheckRegistryCP12.java::checks"
+      ],
+      "originIds": [
+        "RT02"
+      ],
+      "observedChange": "同一快照按依赖类型缓存；单检查超时可重入，缺表保留原指纹，全局取消独立终止。"
+    },
+    "R344-005": {
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/ReportCheckSliceR344.java::retryAfterTimeout",
+        "app/src/main/java/com/ethk3/novaonepro/ReportCheckSliceR344.java::auditSection",
+        "app/src/main/java/com/ethk3/novaonepro/ReportCatalogCP4.java::export"
+      ],
+      "originIds": [
+        "RT03",
+        "CV01"
+      ],
+      "observedChange": "将 018 的段输出与快照及原件散列绑定，按稳定前缀恢复。用原状态机导出，保留取消与低盘状态。"
+    },
+    "R344-006": {
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/RuntimeObservationScopeR341.java::checkedBusinessScope",
+        "app/src/main/java/com/ethk3/novaonepro/ServiceHeartbeatStore.java::readBusinessTruth",
+        "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java::requestExport"
+      ],
+      "originIds": [
+        "RT12"
+      ],
+      "observedChange": "经心跳持久化与导出投影保留完整业务身份；对损坏的旧 JSON 记录错误。"
+    },
+    "R344-007": {
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java::trainingFiles",
+        "app/src/main/java/com/ethk3/novaonepro/ReportSemanticVerifierR31.java::writeReceipt",
+        "app/src/main/java/com/ethk3/novaonepro/ReportSemanticVerifierR31.java::verifyDelivery"
+      ],
+      "originIds": [
+        "RT16"
+      ],
+      "observedChange": "记录 FULL_RAW 请求的逐件训练清单、缺件原因和内容哈希，重新打开 ZIP 复核，单列诊断完整度。"
+    },
+    "R344-008": {
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java::snapshotAnchor",
+        "app/src/main/java/com/ethk3/novaonepro/MainWriterFaultProjectionR342.java::bootIdentity",
+        "app/src/main/java/com/ethk3/novaonepro/WriterFaultSnapshotViewR343.java::project"
+      ],
+      "originIds": [
+        "RT19"
+      ],
+      "observedChange": "保留 native pin 及旧样本时钟投影，并对系统 boot counter 增加 Android 版本保护。"
+    }
+  },
+  "fileMap": {
+    ".github/workflows/build-apk.yml": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
+      "blob": "4b3cb12e960c4cea7383ffc265dc8377e5a670fe"
+    },
+    ".github/workflows/r27.yml": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
+      "blob": "0634e9ef1ba4ac9507eb524d18ac43371936eec6"
+    },
+    "app/build.gradle": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
+      "blob": "e290f34e2a34de4b82924518bdef5703f1acf88f"
+    },
+    "app/build/generated/r967/semantic_manifest.json": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
+      "blob": "a2f0536bc43d4b2216457e2869f062bec9b397d9"
+    },
+    "app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
+      "blob": "350d266e69d331f6768f3e1604f668499e589dbd"
+    },
+    "app/lint.xml": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
+      "blob": "ed2383e2323ee103c3ee83c6ae7fc58ffc9d5725"
+    },
+    "app/src/androidTest/java/com/ethk3/novaonepro/R344SignedReportPressureTest.java": {
+      "issueIds": [
+        "R344-005",
+        "R344-008"
+      ],
+      "reason": "非空覆盖升级种子及原 writer 满压、过期与快照读回。",
+      "blob": "b087523c6e6a1303a60b88cac5ce5e4829411eb3"
+    },
+    "app/src/androidTest/java/com/ethk3/novaonepro/ReportCheckSliceR344Test.java": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007"
+      ],
+      "reason": "Android native 窗口、memo/游标、scope 和原件缺失用例。",
+      "blob": "f201386be6780bc44429bfeb1cb1d8559b8fc936"
+    },
+    "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/ReportMetadataExportDeviceTest.java": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005"
+      ],
+      "reason": "在 Android SQLite 中断确实运行的分组查询并验证释放。",
+      "blob": "27a1ce6ee7c1584af6a4bdefd34b4d81d149bf37"
+    },
+    "app/src/main/cpp/report_native_cp4.c": {
+      "issueIds": [
+        "R344-008"
+      ],
+      "reason": "保留 native pin 及旧样本时钟投影，并对系统 boot counter 增加 Android 版本保护。",
+      "blob": "62db12cd4c21428eab7df68508dbb2e5a311d832"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/CheckpointAuditContinuationR343.java": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "B01-CTRL-02 Release lint：app/src/main/java/com/ethk3/novaonepro/CheckpointAuditContinuationR343.java::HEADER",
+      "blob": "21888fd2128c0f5ea7b6d1f2288375bad40197b2"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/CompleteReportFileR927.java": {
+      "issueIds": [
+        "R344-007"
+      ],
+      "reason": "记录 FULL_RAW 请求的逐件训练清单、缺件原因和内容哈希，重新打开 ZIP 复核，单列诊断完整度。",
+      "blob": "613951bfbfacc87703bacb1fbb2ab6b0703f24b8"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/MainWriterFaultProjectionR342.java": {
+      "issueIds": [
+        "R344-008"
+      ],
+      "reason": "保留 native pin 及旧样本时钟投影，并对系统 boot counter 增加 Android 版本保护。",
+      "blob": "8df6f41587e7d4110989523bf5455c8b6c91f926"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ModelEffectivenessAnalyzerR35.java": {
+      "issueIds": [
+        "R344-004"
+      ],
+      "reason": "同一快照按依赖类型缓存；单检查超时可重入，缺表保留原指纹，全局取消独立终止。",
+      "blob": "056fadbe81bb566eb9cc40f431219e6db98f2256"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ReleaseManifestR926.java": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
+      "blob": "e359ce494a9593fbcd71dc2054ecd44ff637a510"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java": {
+      "issueIds": [
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "记录 FULL_RAW 请求的逐件训练清单、缺件原因和内容哈希，重新打开 ZIP 复核，单列诊断完整度。；保留 native pin 及旧样本时钟投影，并对系统 boot counter 增加 Android 版本保护。",
+      "blob": "228be18ae651a9fa6c9b91035011bab674915b3c"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ReportCatalogCP4.java": {
+      "issueIds": [
+        "R344-005"
+      ],
+      "reason": "将 018 的段输出与快照及原件散列绑定，按稳定前缀恢复。用原状态机导出，保留取消与低盘状态。",
+      "blob": "e43e046e6c535eabf6a9e5b768ee96bb0f1f25b3"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ReportCheckRegistryCP12.java": {
+      "issueIds": [
+        "R344-004",
+        "R344-005"
+      ],
+      "reason": "同一快照按依赖类型缓存；单检查超时可重入，缺表保留原指纹，全局取消独立终止。；将 018 的段输出与快照及原件散列绑定，按稳定前缀恢复。用原状态机导出，保留取消与低盘状态。",
+      "blob": "58391e907893c5a41f9407f0664129cf1c6084d0"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ReportCheckSliceR344.java": {
+      "issueIds": [
+        "R344-004",
+        "R344-005"
+      ],
+      "reason": "同一快照按依赖类型缓存；单检查超时可重入，缺表保留原指纹，全局取消独立终止。；将 018 的段输出与快照及原件散列绑定，按稳定前缀恢复。用原状态机导出，保留取消与低盘状态。",
+      "blob": "182feb833036851b95df20730c503396639beff9"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ReportDiagnosticEvidenceR64.java": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005"
+      ],
+      "reason": "保留原有诊断查询及读回语义。",
+      "blob": "8e96a73806bc82586db92597e2aee847c52f4716"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java": {
+      "issueIds": [
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "将 018 的段输出与快照及原件散列绑定，按稳定前缀恢复。用原状态机导出，保留取消与低盘状态。；经心跳持久化与导出投影保留完整业务身份；对损坏的旧 JSON 记录错误。；记录 FULL_RAW 请求的逐件训练清单、缺件原因和内容哈希，重新打开 ZIP 复核，单列诊断完整度。；保留 native pin 及旧样本时钟投影，并对系统 boot counter 增加 Android 版本保护。",
+      "blob": "577e3050d112e18a83e6e692b51d49ae5a52bfc6"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ReportMetadataStreamR81.java": {
+      "issueIds": [
+        "R344-005",
+        "R344-007"
+      ],
+      "reason": "保留 220 至 222 的报告序列化、校验和诊断路径。",
+      "blob": "2ba4f549f971eadded0ffd7fac8f404090e8fd18"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ReportNativeCP4.java": {
+      "issueIds": [
+        "R344-008"
+      ],
+      "reason": "保留 native pin 及旧样本时钟投影，并对系统 boot counter 增加 Android 版本保护。",
+      "blob": "5840996136264240f507f9c7e67c4c7ab736e7db"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java": {
+      "issueIds": [
+        "R344-005"
+      ],
+      "reason": "将 018 的段输出与快照及原件散列绑定，按稳定前缀恢复。用原状态机导出，保留取消与低盘状态。",
+      "blob": "52b9a2b3bc4f6138abfa3e8c4877454435177008"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ReportReadContextCP4.java": {
+      "issueIds": [
+        "R344-004",
+        "R344-005"
+      ],
+      "reason": "同一快照按依赖类型缓存；单检查超时可重入，缺表保留原指纹，全局取消独立终止。；将 018 的段输出与快照及原件散列绑定，按稳定前缀恢复。用原状态机导出，保留取消与低盘状态。",
+      "blob": "efb8b2df2e429b6212b03c165b95f2770de0878f"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ReportSchemaSourceProviderR335.java": {
+      "issueIds": [
+        "R344-004",
+        "R344-005"
+      ],
+      "reason": "保留已有只读快照及诊断来源接口。",
+      "blob": "37fb1c24b0960b7ec0f2e4762f78674689bb19d1"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ReportSemanticVerifierR31.java": {
+      "issueIds": [
+        "R344-007"
+      ],
+      "reason": "记录 FULL_RAW 请求的逐件训练清单、缺件原因和内容哈希，重新打开 ZIP 复核，单列诊断完整度。",
+      "blob": "26ede8b717b02f0fb0b1220eff880547099c455c"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ReportTextCP12.java": {
+      "issueIds": [
+        "R344-007"
+      ],
+      "reason": "记录 FULL_RAW 请求的逐件训练清单、缺件原因和内容哈希，重新打开 ZIP 复核，单列诊断完整度。",
+      "blob": "30c53092cc1f9a474b12a8a1c9dde57339c5fce2"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ResearchDashboardR924.java": {
+      "issueIds": [
+        "R344-004"
+      ],
+      "reason": "同一快照按依赖类型缓存；单检查超时可重入，缺表保留原指纹，全局取消独立终止。",
+      "blob": "5edfb7f5670abee54a8eb6f44bbfc486d53c0b44"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/RuntimeAttemptObservabilityR926.java": {
+      "issueIds": [
+        "R344-003"
+      ],
+      "reason": "在原始不可变快照上按 seq 收集窗口，回落处理稀疏游戏，保留无 timing 的记录及外连接行。",
+      "blob": "8e8bba228115827bafae758b8615997b0cefeff7"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/RuntimeObservationScopeR341.java": {
+      "issueIds": [
+        "R344-003",
+        "R344-006"
+      ],
+      "reason": "在原始不可变快照上按 seq 收集窗口，回落处理稀疏游戏，保留无 timing 的记录及外连接行。；经心跳持久化与导出投影保留完整业务身份；对损坏的旧 JSON 记录错误。",
+      "blob": "cf5d97141414fdcd916932f39cbbbed568afed5a"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "B01-CTRL-02 Release lint：app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java::retentionOriginalRootR34",
+      "blob": "e56d5be68cdf5806e15330b4ec534acdfc331eb5"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ServiceHeartbeatStore.java": {
+      "issueIds": [
+        "R344-006"
+      ],
+      "reason": "经心跳持久化与导出投影保留完整业务身份；对损坏的旧 JSON 记录错误。",
+      "blob": "bdbc3b9ae54bde6c72375788ae013de8bdfe05ff"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/SoftwareAuditR925.java": {
+      "issueIds": [
+        "R344-003"
+      ],
+      "reason": "在原始不可变快照上按 seq 收集窗口，回落处理稀疏游戏，保留无 timing 的记录及外连接行。",
+      "blob": "9ce8a85e3e6d248911ea7874ceecc009fdb03fff"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/StorageBudgetR31.java": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "B01-CTRL-02 Release lint：app/src/main/java/com/ethk3/novaonepro/StorageBudgetR31.java::scopeUsage",
+      "blob": "19e236eef9a905dbb75b45ce2b7ecd64480eea64"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/StorageMaintenanceFileR82.java": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "B01-CTRL-02 Release lint：app/src/main/java/com/ethk3/novaonepro/StorageMaintenanceFileR82.java::rebuildAndSwap",
+      "blob": "10a9a76a5cdbb8e9fd7e499c4c360b83c3855887"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/WriterFaultSnapshotViewR343.java": {
+      "issueIds": [
+        "R344-008"
+      ],
+      "reason": "保留 native pin 及旧样本时钟投影，并对系统 boot counter 增加 Android 版本保护。",
+      "blob": "0e5c350cc23abb186cc8f7c1986ab68c85c90064"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetR27.java": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "B01-CTRL-02 Release lint：app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetR27.java::parameterHashR342",
+      "blob": "946689f3d7d8cbe414315eb19749eb430834786c"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualityExperimentR341.java": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "B01-CTRL-02 Release lint：app/src/main/java/com/ethk3/novaonepro/strategyv2/QualityExperimentR341.java::QualityExperimentR341",
+      "blob": "c82363c67540fad306f27e579e01ee6a42657ae1"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchRetentionR30.java": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "B01-CTRL-02 Release lint：app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchRetentionR30.java::clean",
+      "blob": "78ca0b02814dbaa10eb7b3755b4401cdcd909ccd"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchRetentionStoreR30.java": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "B01-CTRL-02 Release lint：app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchRetentionStoreR30.java::installProtectionUnitR34",
+      "blob": "432a95a9eef25c2bddc8b5693e7f4df0eb5c0479"
+    },
+    "app/src/test/java/com/ethk3/novaonepro/Field173WriterFaultSnapshotScopeTest.java": {
+      "issueIds": [
+        "R344-008"
+      ],
+      "reason": "回归快照时钟身份、TTL、错配及历史 writer 投影。",
+      "blob": "935f96b05a20b5afe90579f31a85fcc8ec337a06"
+    },
+    "release/field211_execution_policy.json": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
+      "blob": "c9892fb15fa86cdef9a962267503d7f4c4c3bfae"
+    },
+    "release/field211_plan_binding.json": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
+      "blob": "68644708be7f36edab7d917442acedac9cb75257"
+    },
+    "release/r82_training_invalidation.json": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
+      "blob": "6b7c254af5ffd846cd7fd0695d60a6a08208fe13"
+    },
+    "release/release_identity.properties": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
+      "blob": "9bbf517985025ba69ba65f9f423377b5fa84de20"
+    },
+    "release/release_manifest.json": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
+      "blob": "c79ec00ec3512d2ea87f04a51cc12396a3007ead"
+    },
+    "release/research_dependencies_r967.json": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
+      "blob": "1f1b3f3704260758ca4ca33c003af6d2707ffb6f"
+    },
+    "tools/r33/package_ci_candidate.py": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
+      "blob": "8cd86a5523642bf4473cef4695f245f416bd43b7"
+    },
+    "tools/r33/run_release_build.py": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
+      "blob": "1226d616138819ee892ced53583f5309b9e16911"
+    },
+    "tools/r341/publish_delivery_manifest.py": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
+      "blob": "173ad2b3cbe67e042049414d4c28440896e62e87"
+    },
+    "tools/r342/ci_candidate_tests.py": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "固定候选、实际升级前像、正常与压力导出以及独立 Android native 测试。",
+      "blob": "60964aceaabcbec1d06cb8a2c66ecb49cb6b3296"
+    },
+    "tools/r342/release_delivery.py": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
+      "blob": "34b6d42ad9d01933811cba7da1dc760aa3aee3c9"
+    },
+    "tools/r343/run_report_resume_probe.py": {
+      "issueIds": [
+        "R344-005"
+      ],
+      "reason": "将 018 的段输出与快照及原件散列绑定，按稳定前缀恢复。用原状态机导出，保留取消与低盘状态。",
+      "blob": "cf25c6e25a36d07263e3d598104f1e2b3eb543b5"
+    },
+    "tools/r344/b01_report_cases.py": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "精确检查冻结96项、各卡签名运行原件与负例。",
+      "blob": "944e07ae27dbf3016e9d44665c5de0d3cef391a7"
+    },
+    "tools/r344/build_identity.py": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
+      "blob": "431ceb592e74973bca3a29a4f91d6f23eb676c3b"
+    },
+    "tools/r344/case_catalog.py": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "已签名工况执行器和逐卡原件绑定。",
+      "blob": "3b4fa0a7c64ef11e2c0b4d6776a1bda66f43f6f4"
+    },
+    "tools/r344/prepare_field_batch.py": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
+      "blob": "0804a0dbba6b46d05b81fe553ef6e0703b2b55e5"
+    },
+    "tools/r344/report_interactions.py": {
+      "issueIds": [
+        "R344-005",
+        "R344-007"
+      ],
+      "reason": "核验同一作业的发布索引、真实 SAF/跨 UID 读回及取消。",
+      "blob": "c14046b1e5730217043dee689aece7370ed4f219"
+    },
+    "tools/r344/run_report_check_budget_probe.py": {
+      "issueIds": [
+        "R344-005"
+      ],
+      "reason": "将 018 的段输出与快照及原件散列绑定，按稳定前缀恢复。用原状态机导出，保留取消与低盘状态。",
+      "blob": "9f7498663786b76c7c33f463ef13ff2094c6d312"
+    },
+    "tools/r344/test_acceptance_window_query.py": {
+      "issueIds": [
+        "R344-003"
+      ],
+      "reason": "同数据重放原 SQL 与现行 SQL 的结果、顺序、EXPLAIN、异常及时间。",
+      "blob": "1cd13cfc986aa9124f8b4d9b68ca4fa0831859c2"
+    },
+    "tools/r344/test_coverage_query.py": {
+      "issueIds": [
+        "R344-003"
+      ],
+      "reason": "回归原覆盖查询空集及非空的过滤和 min 语义。",
+      "blob": "6398d70d6ac800ffd5e990ce2e4596cfcdda1b29"
+    },
+    "tools/r344/verify_signed_report_recovery.py": {
+      "issueIds": [
+        "R344-005",
+        "R344-007"
+      ],
+      "reason": "签名报告及恢复原件的合同校验。",
+      "blob": "6578051631f1a4bc0ceb2c72e07ed023b3bc8e0e"
+    },
+    "verification/r36-stubs/com/ethk3/novaonepro/BuildConfig.java": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
+      "blob": "242b9c44c3ace5368b71b08c4586d0c242ed95d6"
+    }
+  }
+}

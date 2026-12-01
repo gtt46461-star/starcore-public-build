@@ -1,0 +1,25 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.ReportCheckSliceR344Test
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.ReportCheckSliceR344Test:
+INSTRUMENTATION_STATUS: test=longTailAcceptanceReadsNativeSqliteInBudget
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: r344Window={"rows":923708,"timing":2752,"resources":17724,"elapsedMs":436,"hardware":"ranchu","model":"Android SDK built for x86_64","budgetMs":20000}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.ReportCheckSliceR344Test
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=longTailAcceptanceReadsNativeSqliteInBudget
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 2.827
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1

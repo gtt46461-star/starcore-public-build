@@ -20,6 +20,6 @@ assert suite.sha(suite.RAW) == '8bbba4d03a10026894d9799aa3cbc711ee2d3de449843852
 suite.RECEIPT = json.loads(suite.RAW)
 suite.MANIFEST = json.loads((report / 'source-manifest.json').read_bytes())
 suite.METHODS = vars(b01_report_cases)
-os.environ['STARCORE_FIELD211_PLAN_ROOT'] = str(args.plan.parent / 'STARCORE_R34_4_REPAIR_20261128_COMPLETE')
+os.environ.setdefault('STARCORE_FIELD211_PLAN_ROOT',str(args.plan.parent / 'STARCORE_R34_4_REPAIR_20261128_COMPLETE'))
 result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(suite.SignedReportProjectionTest))
 sys.exit(0 if result.wasSuccessful() else 1)

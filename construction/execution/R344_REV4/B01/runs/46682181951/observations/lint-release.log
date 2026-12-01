@@ -1,0 +1,83 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.6/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Task :app:generateR27BuildIdentity
+R27_BUILD_IDENTITY_WRITTEN 2c763559e76881c9e7658b35ad85b6287004ea1a 94b23a2f95219cfb5923aee3535336bdcafe8971
+
+> Task :app:verifyR31Baseline
+> Task :app:generateR31BuildIdentity
+> Task :app:generateR334PlanIdentity
+
+> Task :app:generateR997ConstructionAssets
+R997_CONSTRUCTION_ASSETS_GENERATED requirements=1832 statuses_preserved=TRUE
+
+> Task :app:verifyCatalogAssetsCP12
+CATALOG_IDENTITY_PASS|atoms=25350|seeds=4200|stream_line_cap=65536
+
+> Task :app:verifyPlan1025Schema
+SU2 production DDL: reproducible and executable
+
+> Task :app:generateR967Semantics
+R967_SEMANTIC_IDENTITY_GENERATED|4808dfb75d0a021214fa648273ba2d2d7f3dc35ac4ffc2fa3efe9de8a03656ca
+
+> Task :app:verifyR967Semantics
+R967_SEMANTIC_IDENTITY_VERIFIED|4808dfb75d0a021214fa648273ba2d2d7f3dc35ac4ffc2fa3efe9de8a03656ca
+
+> Task :app:generateR815Provenance
+R817_PROVENANCE=PASS|MODE=GENERATE|SOURCE=ecbcea0215e6d5822a94c6c2faf2fb4dd26372b18f347375e406b5595f29fbac|RESOURCE=cd23f9117a4f5b2547d33d8786795ea80d75b19239361c21995004b848a904c3|TOOLCHAIN=4c464d06c8298468683dafe816f40467519b84300a19442ff1631e82abf7fc2c|INPUTS=210ab5941e08bbfe3a23b718dcbc5ff66b8c7debf535892fb2c9baa21824a800|GENERATED_AT=2026-12-01T15:46:00Z
+
+> Task :app:verifyR815Provenance
+R817_PROVENANCE=PASS|MODE=CHECK|SOURCE=ecbcea0215e6d5822a94c6c2faf2fb4dd26372b18f347375e406b5595f29fbac|RESOURCE=cd23f9117a4f5b2547d33d8786795ea80d75b19239361c21995004b848a904c3|TOOLCHAIN=4c464d06c8298468683dafe816f40467519b84300a19442ff1631e82abf7fc2c|INPUTS=210ab5941e08bbfe3a23b718dcbc5ff66b8c7debf535892fb2c9baa21824a800|GENERATED_AT=2026-12-01T15:46:00Z
+
+> Task :app:preBuild
+> Task :app:preReleaseBuild
+> Task :app:generateReleaseBuildConfig UP-TO-DATE
+> Task :app:javaPreCompileRelease UP-TO-DATE
+> Task :app:checkReleaseAarMetadata UP-TO-DATE
+> Task :app:generateReleaseResValues UP-TO-DATE
+> Task :app:mapReleaseSourceSetPaths UP-TO-DATE
+> Task :app:generateReleaseResources UP-TO-DATE
+> Task :app:mergeReleaseResources UP-TO-DATE
+> Task :app:packageReleaseResources UP-TO-DATE
+> Task :app:parseReleaseLocalResources UP-TO-DATE
+> Task :app:createReleaseCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksRelease UP-TO-DATE
+> Task :app:processReleaseMainManifest UP-TO-DATE
+> Task :app:processReleaseManifest UP-TO-DATE
+> Task :app:processReleaseManifestForPackage UP-TO-DATE
+> Task :app:processReleaseResources UP-TO-DATE
+> Task :app:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :app:extractProguardFiles UP-TO-DATE
+> Task :app:generateReleaseLintReportModel
+> Task :app:preReleaseUnitTestBuild
+> Task :app:bundleReleaseClassesToCompileJar
+
+> Task :app:verifyFinalR815Provenance
+R817_PROVENANCE=PASS|MODE=CHECK|SOURCE=ecbcea0215e6d5822a94c6c2faf2fb4dd26372b18f347375e406b5595f29fbac|RESOURCE=cd23f9117a4f5b2547d33d8786795ea80d75b19239361c21995004b848a904c3|TOOLCHAIN=4c464d06c8298468683dafe816f40467519b84300a19442ff1631e82abf7fc2c|INPUTS=210ab5941e08bbfe3a23b718dcbc5ff66b8c7debf535892fb2c9baa21824a800|GENERATED_AT=2026-12-01T15:46:00Z
+
+> Task :app:verifyFinalR967Semantics
+R967_SEMANTIC_IDENTITY_VERIFIED|4808dfb75d0a021214fa648273ba2d2d7f3dc35ac4ffc2fa3efe9de8a03656ca
+
+> Task :app:verifyFinalR334PlanIdentity
+> Task :app:verifyFinalR31BuildIdentity
+> Task :app:generateReleaseUnitTestLintModel
+> Task :app:lintAnalyzeReleaseUnitTest
+> Task :app:lintAnalyzeRelease
+
+> Task :app:lintReportRelease
+Lint found no new issues (and 50 errors filtered by baseline lint-baseline.xml)
+
+8 errors/warnings were listed in the baseline file (/home/runner/work/starcore-public-build/starcore-public-build/app-source/app/lint-baseline.xml) but not found in the project; perhaps they have been fixed?
+
+> Task :app:lintRelease
+
+[Incubating] Problems report is available at: file:///home/runner/work/starcore-public-build/starcore-public-build/app-source/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14.6/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 13s
+39 actionable tasks: 22 executed, 17 up-to-date

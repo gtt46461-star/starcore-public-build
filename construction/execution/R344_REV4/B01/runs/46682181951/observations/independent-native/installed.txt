@@ -1,0 +1,169 @@
+Activity Resolver Table:
+  Non-Data Actions:
+      android.intent.action.MAIN:
+        5e0d2af com.starcore.research.r13/com.ethk3.novaonepro.MainActivity filter 34536bc
+          Action: "android.intent.action.MAIN"
+          Category: "android.intent.category.LAUNCHER"
+
+Receiver Resolver Table:
+  Non-Data Actions:
+      android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED:
+        c8dc645 com.starcore.research.r13/com.ethk3.novaonepro.BootReceiver filter 924a19a
+          Action: "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"
+          Action: "android.intent.action.LOCKED_BOOT_COMPLETED"
+          Action: "android.intent.action.BOOT_COMPLETED"
+          Action: "android.intent.action.USER_UNLOCKED"
+          Action: "android.intent.action.MY_PACKAGE_REPLACED"
+      android.intent.action.LOCKED_BOOT_COMPLETED:
+        c8dc645 com.starcore.research.r13/com.ethk3.novaonepro.BootReceiver filter 924a19a
+          Action: "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"
+          Action: "android.intent.action.LOCKED_BOOT_COMPLETED"
+          Action: "android.intent.action.BOOT_COMPLETED"
+          Action: "android.intent.action.USER_UNLOCKED"
+          Action: "android.intent.action.MY_PACKAGE_REPLACED"
+      android.intent.action.BOOT_COMPLETED:
+        c8dc645 com.starcore.research.r13/com.ethk3.novaonepro.BootReceiver filter 924a19a
+          Action: "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"
+          Action: "android.intent.action.LOCKED_BOOT_COMPLETED"
+          Action: "android.intent.action.BOOT_COMPLETED"
+          Action: "android.intent.action.USER_UNLOCKED"
+          Action: "android.intent.action.MY_PACKAGE_REPLACED"
+      android.intent.action.USER_UNLOCKED:
+        c8dc645 com.starcore.research.r13/com.ethk3.novaonepro.BootReceiver filter 924a19a
+          Action: "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"
+          Action: "android.intent.action.LOCKED_BOOT_COMPLETED"
+          Action: "android.intent.action.BOOT_COMPLETED"
+          Action: "android.intent.action.USER_UNLOCKED"
+          Action: "android.intent.action.MY_PACKAGE_REPLACED"
+      android.intent.action.MY_PACKAGE_REPLACED:
+        c8dc645 com.starcore.research.r13/com.ethk3.novaonepro.BootReceiver filter 924a19a
+          Action: "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"
+          Action: "android.intent.action.LOCKED_BOOT_COMPLETED"
+          Action: "android.intent.action.BOOT_COMPLETED"
+          Action: "android.intent.action.USER_UNLOCKED"
+          Action: "android.intent.action.MY_PACKAGE_REPLACED"
+
+Domain verification status:
+
+Permissions:
+  Permission [com.starcore.research.r13.permission.INTERNAL_EVENT] (c7573d3):
+    sourcePackage=com.starcore.research.r13
+    uid=10141 gids=[] type=0 prot=signature
+    perm=PermissionInfo{f7ecb10 com.starcore.research.r13.permission.INTERNAL_EVENT}
+    flags=0x0
+
+Registered ContentProviders:
+  com.starcore.research.r13/com.ethk3.novaonepro.ReportSchemaSourceProviderR335:
+    Provider{93b8609 com.starcore.research.r13/com.ethk3.novaonepro.ReportSchemaSourceProviderR335}
+  com.starcore.research.r13/com.ethk3.novaonepro.DiagnosticReportProviderR923:
+    Provider{525000e com.starcore.research.r13/com.ethk3.novaonepro.DiagnosticReportProviderR923}
+  com.starcore.research.r13/com.ethk3.novaonepro.EnabledWindowCaptureProviderR335:
+    Provider{f997a2f com.starcore.research.r13/com.ethk3.novaonepro.EnabledWindowCaptureProviderR335}
+
+ContentProvider Authorities:
+  [com.starcore.research.r13.r335.enabled]:
+    Provider{f997a2f com.starcore.research.r13/com.ethk3.novaonepro.EnabledWindowCaptureProviderR335}
+      applicationInfo=ApplicationInfo{6ed883c com.starcore.research.r13}
+  [com.starcore.research.r13.diagnostic.reports]:
+    Provider{525000e com.starcore.research.r13/com.ethk3.novaonepro.DiagnosticReportProviderR923}
+      applicationInfo=ApplicationInfo{d0d79c5 com.starcore.research.r13}
+  [com.starcore.research.r13.report.schema]:
+    Provider{93b8609 com.starcore.research.r13/com.ethk3.novaonepro.ReportSchemaSourceProviderR335}
+      applicationInfo=ApplicationInfo{d350f1a com.starcore.research.r13}
+
+Key Set Manager:
+  [com.starcore.research.r13]
+      Signing KeySets: 19
+
+Packages:
+  Package [com.starcore.research.r13] (24d8a4b):
+    appId=10141
+    pkg=Package{c28ec28 com.starcore.research.r13}
+    codePath=/data/app/~~-x4sSPACKrH1DTKDc8iNdA==/com.starcore.research.r13-7usYETzP1vme5IvxYqhHpg==
+    resourcePath=/data/app/~~-x4sSPACKrH1DTKDc8iNdA==/com.starcore.research.r13-7usYETzP1vme5IvxYqhHpg==
+    legacyNativeLibraryDir=/data/app/~~-x4sSPACKrH1DTKDc8iNdA==/com.starcore.research.r13-7usYETzP1vme5IvxYqhHpg==/lib
+    extractNativeLibs=true
+    primaryCpuAbi=x86_64
+    secondaryCpuAbi=null
+    cpuAbiOverride=null
+    versionCode=577311225 minSdk=21 targetSdk=28
+    minExtensionVersions=[]
+    versionName=R34.2-B02-2026-12-01-577311225
+    usesNonSdkApi=false
+    splits=[base]
+    apkSigningVersion=2
+    flags=[ HAS_CODE ALLOW_CLEAR_USER_DATA LARGE_HEAP ]
+    privateFlags=[ PRIVATE_FLAG_ACTIVITIES_RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION PRIVATE_FLAG_REQUEST_LEGACY_EXTERNAL_STORAGE PARTIALLY_DIRECT_BOOT_AWARE PRIVATE_FLAG_ALLOW_NATIVE_HEAP_POINTER_TAGGING ]
+    forceQueryable=false
+    dataDir=/data/user/0/com.starcore.research.r13
+    supportsScreens=[small, medium, large, xlarge, resizeable, anyDensity]
+    usesLibraries:
+      android.test.base
+    usesLibraryFiles:
+      /system/framework/android.test.base.jar
+    timeStamp=2026-12-01 15:52:00
+    lastUpdateTime=2026-12-01 15:52:00
+    installerPackageName=null
+    installerPackageUid=-1
+    initiatingPackageName=com.android.shell
+    originatingPackageName=null
+    packageSource=1
+    appMetadataFilePath=null
+    signatures=PackageSignatures{450ed41 version:2, signatures:[54fbe80e], past signatures:[]}
+    installPermissionsFixed=true
+    pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA LARGE_HEAP ]
+    privatePkgFlags=[ PRIVATE_FLAG_ACTIVITIES_RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION PRIVATE_FLAG_REQUEST_LEGACY_EXTERNAL_STORAGE PARTIALLY_DIRECT_BOOT_AWARE PRIVATE_FLAG_ALLOW_NATIVE_HEAP_POINTER_TAGGING ]
+    apexModuleName=null
+    declared permissions:
+      com.starcore.research.r13.permission.INTERNAL_EVENT: prot=signature
+    requested permissions:
+      com.starcore.research.r13.permission.INTERNAL_EVENT
+      android.permission.INTERNET
+      android.permission.ACCESS_NETWORK_STATE
+      android.permission.WAKE_LOCK
+      android.permission.FOREGROUND_SERVICE
+      android.permission.FOREGROUND_SERVICE_DATA_SYNC
+      android.permission.POST_NOTIFICATIONS
+      android.permission.RECEIVE_BOOT_COMPLETED
+      android.permission.SCHEDULE_EXACT_ALARM
+    install permissions:
+      com.starcore.research.r13.permission.INTERNAL_EVENT: granted=true
+      android.permission.FOREGROUND_SERVICE: granted=true
+      android.permission.RECEIVE_BOOT_COMPLETED: granted=true
+      android.permission.INTERNET: granted=true
+      android.permission.FOREGROUND_SERVICE_DATA_SYNC: granted=true
+      android.permission.ACCESS_NETWORK_STATE: granted=true
+      android.permission.SCHEDULE_EXACT_ALARM: granted=false
+      android.permission.WAKE_LOCK: granted=true
+    User 0: ceDataInode=131226 installed=true hidden=false suspended=false distractionFlags=0 stopped=true notLaunched=true enabled=0 instant=false virtual=false
+      installReason=0
+      firstInstallTime=2026-12-01 15:52:00
+      uninstallReason=0
+      overlay paths:
+        /data/resource-cache/com.android.systemui-neutral-N4Gb.frro
+        /data/resource-cache/com.android.systemui-accent-D0DN.frro
+        /data/resource-cache/com.android.systemui-dynamic-JsQJ.frro
+      gids=[3003]
+      runtime permissions:
+        android.permission.POST_NOTIFICATIONS: granted=false
+
+Queries:
+  system apps queryable: false
+  queries via forceQueryable:
+  queries via package name:
+  queries via component:
+    com.android.settings.intelligence:
+      com.starcore.research.r13
+  queryable via interaction:
+    User 0:
+  queryable via uses-library:
+
+Dexopt state:
+  [com.starcore.research.r13]
+    path: /data/app/~~-x4sSPACKrH1DTKDc8iNdA==/com.starcore.research.r13-7usYETzP1vme5IvxYqhHpg==/base.apk
+      x86_64: [status=verify] [reason=install] [primary-abi]
+        [location is /data/app/~~-x4sSPACKrH1DTKDc8iNdA==/com.starcore.research.r13-7usYETzP1vme5IvxYqhHpg==/oat/x86_64/base.odex]
+
+Compiler stats:
+  [com.starcore.research.r13]
+     base.apk - 444

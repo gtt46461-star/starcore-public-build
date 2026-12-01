@@ -1,0 +1,54 @@
+"""Collect the B01 host controls on the source used by the signed build."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import xml.etree.ElementTree as ET
+
+app=Path.cwd()
+probes=Path(__file__).resolve().parent
+plan=Path(os.environ['R344_PLAN'])
+output=Path(os.environ['RUNNER_TEMP'])/'engineering'
+commands=[]
+
+def run(command, log, cwd=app, *, expect_success=True):
+    with (output/log).open('wb') as stream:
+        result=subprocess.run(command,cwd=cwd,stdout=stream,stderr=subprocess.STDOUT)
+    commands.append(dict(argv=list(map(str,command)),exitCode=result.returncode,original=log))
+    if (result.returncode==0)!=expect_success:
+        raise RuntimeError(f'{log} returned {result.returncode}')
+    return result.returncode
+
+py=[sys.executable,'-B']
+run(py+[plan/'validation/test_batch_guard.py','--result-json',output/'guard-regressions.json'],'guard-regressions.log')
+run(py+[probes/'current_semantics.py',app,plan],'current-semantics.log')
+run(py+[probes/'dispatch_recovery.py',Path(os.environ.get('R344_DISPATCH_ROOT', app.parent/'dispatch'))],'dispatch-recovery.json')
+gradle=['bash','gradlew','--no-daemon','--max-workers=4','-Pr312Development=true']
+run(gradle+[':app:testDebugUnitTest','--tests','*Field173WriterFaultSnapshotScopeTest'],'writer-projection.log')
+junit='TEST-com.ethk3.novaonepro.Field173WriterFaultSnapshotScopeTest.xml'
+shutil.copyfile(app/'app/build/test-results/testDebugUnitTest'/junit,output/junit)
+source=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+assert source==os.environ['SOURCE']
+assert not any(x.get('severity') in {'Error','Fatal'} for x in ET.parse(output/'lint-results-release.xml').iter('issue'))
+with tempfile.TemporaryDirectory() as temp:
+    checkout=Path(temp)/'app'
+    subprocess.run(['git','worktree','add','-q','--detach',checkout,source],check=True)
+    try:
+        path=checkout/'app/src/debug/res/layout/r344_lint_rejection_probe.xml'
+        assert not path.exists()
+        path.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copyfile(probes/path.name,path)
+        rc=run(gradle+[':app:lintDebug'],'lint-injected.log',checkout,expect_success=False)
+        shutil.copyfile(checkout/'app/build/reports/lint-results-debug.xml',output/'lint-injected.xml')
+        errors=[row.get('id') for row in ET.parse(output/'lint-injected.xml').iter('issue')
+                if row.get('severity') in {'Error','Fatal'} and any(loc.get('file','').endswith(path.name) for loc in row.findall('location'))]
+        assert {'HardcodedText','UnusedResources'}.issubset(errors), errors
+    finally:
+        subprocess.run(['git','worktree','remove','--force',checkout],check=True)
+record=dict(sourceCommit=source,commands=commands,lintInjectedErrors=errors,lintRejectedExitCode=rc,
+            fixtureSha256=hashlib.sha256((probes/path.name).read_bytes()).hexdigest())
+(output/'host-controls.json').write_text(json.dumps(record,indent=2)+'\n')
