@@ -52,8 +52,9 @@ public final class R335PreparedWriterRetryTest {
             AtomicInteger attempts = new AtomicInteger();
             ResearchWriteQueueR27 queue = new ResearchWriteQueueR27((name,batch) -> {
                 check(name.equals(OPERATION) && batch == original, "Prepared slice changed");
-                if (attempts.incrementAndGet() < 3) {
-                    throw failure("DEPENDENCY", "ADMISSION", CommitOutcome.ROLLED_BACK, WAIT);
+                int attempt=attempts.incrementAndGet();
+                if (attempt < 3) {
+                    throw failure(attempt==1?"RESOURCE_QUEUE":"DEPENDENCY", "ADMISSION", CommitOutcome.ROLLED_BACK, WAIT);
                 }
                 db.beginTransaction();
                 try {
