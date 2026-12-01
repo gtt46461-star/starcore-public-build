@@ -1,0 +1,1137 @@
+{
+  "apkSha256": "ea1a52141c0b216791ee81a688e2a9b020afed15bbba0c987c375762f590d141",
+  "argv": [
+    "adb",
+    "-s",
+    "emulator-5554",
+    "shell",
+    "am",
+    "instrument",
+    "-w",
+    "-r",
+    "-e",
+    "class",
+    "com.ethk3.novaonepro.R344SignedReportPressureTest#originalUiCanExportWithAFullWriterFaultQueue",
+    "-e",
+    "r30Sandbox",
+    "R344-pressure-615e3e266de64bdab25c",
+    "-e",
+    "r31qRealService",
+    "true",
+    "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+  ],
+  "encryptedSha256": "1f44e7f1805136d45bad292a93e9411ed2083a8f624a5849c587c887ad1b759d",
+  "exitCode": 0,
+  "index": {
+    "allChecksPassed": false,
+    "checksComplete": false,
+    "defaultZipLimitBytes": 20971520,
+    "evidenceComplete": true,
+    "expectedVolumes": 1,
+    "exportedVolumes": 1,
+    "files": [
+      {
+        "bytes": 3735685,
+        "kind": "SINGLE_ZIP",
+        "name": "STARCORE_FULL_REPORT.zip",
+        "path": "delivery/STARCORE_FULL_REPORT.zip",
+        "sha256": "38a27a4867d800f591b49861e865ed235f1b54964a04b447c05dc7eead676627"
+      }
+    ],
+    "format": "SCREPORT_SINGLE_ZIP_R992",
+    "jobId": "a95b031de72d7f7a0deefe6145122cd86f95b57e148e091768acfe2757355c36",
+    "manifestSha256": "fb221a7451b5a70f5af2dd40c57d3c53fd585841c09c2f5e5ad02a98f45e0206",
+    "omittedVolumes": 0,
+    "partBytes": 20971520,
+    "performedChecksR344": {
+      "executed": 84,
+      "registered": 96
+    },
+    "rawPayloadCoverageR341": {
+      "allRequestedRawPayload": false,
+      "attachmentDescriptorSha256": "ef8c37fc33155d0baf97d370e05a39d285b0c4e2bc9f66d4d0b2ddb677d306d9",
+      "excludedKinds": [
+        "DATABASE_SNAPSHOT",
+        "INSTALLED_APK",
+        "MODEL_AND_TRAINING_ORIGINALS"
+      ],
+      "mode": "DIAGNOSTIC",
+      "snapshotCapturedAt": 1796152408142,
+      "snapshotSha256": "5426c90be3728882760df3ca434a21bedad2c348d806a2d255ae624e77258a53",
+      "status": "DIAGNOSTIC"
+    },
+    "totalVolumeBytes": 3735685
+  },
+  "input": {
+    "deferredCategory": "RESOURCE_QUEUE",
+    "full": {
+      "activePhaseElapsedMs": null,
+      "admitting": 0,
+      "attemptedRows": 0,
+      "capacityLoss": 1,
+      "checkpointRecoveryR335": {
+        "droppedSignals": 0,
+        "lastState": "STARTUP_WAIT",
+        "pendingSignals": 0,
+        "scope": "CURRENT_PROCESS_DIAGNOSTIC; DURABLE_COUNTS_ARE_SEPARATE"
+      },
+      "declaredQueueBytes": 524288,
+      "drainActive": false,
+      "drainAttempts": 0,
+      "drainFailures": 0,
+      "drainPhase": "NOT_RUN",
+      "drainPhaseDurationsMs": {},
+      "drainStatus": "IDLE",
+      "drainTimingContract": "ATTEMPT_ONLY; COOLDOWN_TICKS_DO_NOT_REFRESH_LAST_DRAIN; NO_HARD_REALTIME_CLAIM",
+      "droppedFirstSequence": 33,
+      "droppedLastSequence": 33,
+      "durableInFlightHash": null,
+      "durableInFlightRows": 0,
+      "faultArchiveLastDetail": "STARTUP_SCAN",
+      "faultArchiveNextElapsedMs": 0,
+      "faultArchiveObservedElapsedMs": 0,
+      "faultArchiveRequestGeneration": 0,
+      "faultArchiveRetiredThisPage": 0,
+      "faultArchiveSignalAck": 0,
+      "faultArchiveState": "STARTUP_SCAN",
+      "heapReleaseClaim": false,
+      "lastBatchPayloadSha256": null,
+      "lastBatchReceiptKey": null,
+      "lastBatchRows": 0,
+      "lastControlTickWallMs": 0,
+      "lastDrainCommitOutcome": "NOT_RUN",
+      "lastDrainFailure": "QUEUE_CAPACITY_LOSS",
+      "lastDrainFailureCategory": "",
+      "lastDrainFailurePhase": "",
+      "lastDrainMs": 0,
+      "lastDrainWallMs": 0,
+      "maxPending": 32,
+      "maximumDrainRows": 4,
+      "nextDrainElapsedMs": 0,
+      "observationWallMs": 1796152384611,
+      "observedOver200ms": 33,
+      "observerPid": 10924,
+      "observerProcessSession": "8d80e379-6cfa-4392-9633-deeb26ad35bf",
+      "oldestPendingAgeMs": 5,
+      "oldestPendingWallMs": 1796152384606,
+      "pending": 32,
+      "persistedFaultReceipts": 0,
+      "processDeathBeforeDrain": "OUTBOX_ROWS_RECOVERABLE; UNSTAGED_MEMORY_UNKNOWN",
+      "readBackRows": 0,
+      "recoveredDifferentProcess": false,
+      "researchBackpressureAt": 24,
+      "researchDeferred": true,
+      "researchResumeCondition": "pending+admitting < 24 after actual durable drain; Critical and telemetry remain admitted",
+      "state": "INCOMPLETE_CAPACITY_LOSS",
+      "timingAttribution": "UNKNOWN_UNLESS_SEPARATELY_MEASURED"
+    },
+    "pid": 10924,
+    "projection": {
+      "original": "{\"activePhaseElapsedMs\":null,\"admitting\":0,\"attemptedRows\":0,\"bootId\":\"KERNEL_BOOT:bf16844a-8425-40d6-911a-89984ed3079b\",\"capacityLoss\":1,\"checkpointRecoveryR335\":{\"droppedSignals\":0,\"lastState\":\"STARTUP_WAIT\",\"pendingSignals\":0,\"scope\":\"CURRENT_PROCESS_DIAGNOSTIC; DURABLE_COUNTS_ARE_SEPARATE\"},\"databaseIdentity\":\"549af318-44e2-43ef-9a9e-13d35a402ac3\",\"declaredQueueBytes\":524288,\"drainActive\":false,\"drainAttempts\":0,\"drainFailures\":0,\"drainPhase\":\"NOT_RUN\",\"drainPhaseDurationsMs\":{},\"drainStatus\":\"IDLE\",\"drainTimingContract\":\"ATTEMPT_ONLY; COOLDOWN_TICKS_DO_NOT_REFRESH_LAST_DRAIN; NO_HARD_REALTIME_CLAIM\",\"droppedFirstSequence\":33,\"droppedLastSequence\":33,\"durableInFlightHash\":null,\"durableInFlightRows\":0,\"faultArchiveLastDetail\":\"STARTUP_SCAN\",\"faultArchiveNextElapsedMs\":0,\"faultArchiveObservedElapsedMs\":0,\"faultArchiveRequestGeneration\":0,\"faultArchiveRetiredThisPage\":0,\"faultArchiveSignalAck\":0,\"faultArchiveState\":\"STARTUP_SCAN\",\"format\":\"R342_MAIN_WRITER_FAULT_PROJECTION_1\",\"heapReleaseClaim\":false,\"lastBatchPayloadSha256\":null,\"lastBatchReceiptKey\":null,\"lastBatchRows\":0,\"lastControlTickWallMs\":0,\"lastDrainCommitOutcome\":\"NOT_RUN\",\"lastDrainFailure\":\"QUEUE_CAPACITY_LOSS\",\"lastDrainFailureCategory\":\"\",\"lastDrainFailurePhase\":\"\",\"lastDrainMs\":0,\"lastDrainWallMs\":0,\"maxPending\":32,\"maximumDrainRows\":4,\"nextDrainElapsedMs\":0,\"observationWallMs\":1796152384610,\"observedOver200ms\":33,\"oldestPendingAgeMs\":5,\"oldestPendingWallMs\":1796152384606,\"pending\":32,\"persistedFaultReceipts\":0,\"processDeathBeforeDrain\":\"OUTBOX_ROWS_RECOVERABLE; UNSTAGED_MEMORY_UNKNOWN\",\"processEpoch\":\"f32b42701d72441080cd4388\",\"producerPid\":10924,\"producerProcess\":\"com.starcore.research.r13\",\"readBackRows\":0,\"recoveredDifferentProcess\":false,\"releaseId\":\"d5480f4d6a2de0605aee88c07f1f0c0e3f51016b5217a7603c0652fe5c9967a3\",\"researchBackpressureAt\":24,\"researchDeferred\":true,\"researchResumeCondition\":\"pending+admitting < 24 after actual durable drain; Critical and telemetry remain admitted\",\"sampleElapsedMs\":1018126,\"sourceCommit\":\"a10c787ca9c00131a24b27bf2ec02e89fcdbc80a\",\"state\":\"INCOMPLETE_CAPACITY_LOSS\",\"timingAttribution\":\"UNKNOWN_UNLESS_SEPARATELY_MEASURED\",\"validUntilElapsedMs\":1030126}",
+      "sha256": "88b30607c5ae89729b0498d63fea619c7276f811d8e91d822cacc0b37c47cc79"
+    },
+    "sourceCommit": "a10c787ca9c00131a24b27bf2ec02e89fcdbc80a",
+    "versionCode": 577311230
+  },
+  "nativeLogSha256": "efb0dfd2d31fbc346a3d76e95ba98075cee8087955e465dffb44a67406eae0f1",
+  "output": {
+    "after": {
+      "activePhaseElapsedMs": null,
+      "admitting": 0,
+      "attemptedRows": 0,
+      "capacityLoss": 1,
+      "checkpointRecoveryR335": {
+        "droppedSignals": 0,
+        "lastState": "STARTUP_WAIT",
+        "pendingSignals": 0,
+        "scope": "CURRENT_PROCESS_DIAGNOSTIC; DURABLE_COUNTS_ARE_SEPARATE"
+      },
+      "declaredQueueBytes": 524288,
+      "drainActive": false,
+      "drainAttempts": 0,
+      "drainFailures": 0,
+      "drainPhase": "NOT_RUN",
+      "drainPhaseDurationsMs": {},
+      "drainStatus": "IDLE",
+      "drainTimingContract": "ATTEMPT_ONLY; COOLDOWN_TICKS_DO_NOT_REFRESH_LAST_DRAIN; NO_HARD_REALTIME_CLAIM",
+      "droppedFirstSequence": 33,
+      "droppedLastSequence": 33,
+      "durableInFlightHash": null,
+      "durableInFlightRows": 0,
+      "faultArchiveLastDetail": "STARTUP_SCAN",
+      "faultArchiveNextElapsedMs": 0,
+      "faultArchiveObservedElapsedMs": 0,
+      "faultArchiveRequestGeneration": 0,
+      "faultArchiveRetiredThisPage": 0,
+      "faultArchiveSignalAck": 0,
+      "faultArchiveState": "STARTUP_SCAN",
+      "heapReleaseClaim": false,
+      "lastBatchPayloadSha256": null,
+      "lastBatchReceiptKey": null,
+      "lastBatchRows": 0,
+      "lastControlTickWallMs": 0,
+      "lastDrainCommitOutcome": "NOT_RUN",
+      "lastDrainFailure": "QUEUE_CAPACITY_LOSS",
+      "lastDrainFailureCategory": "",
+      "lastDrainFailurePhase": "",
+      "lastDrainMs": 0,
+      "lastDrainWallMs": 0,
+      "maxPending": 32,
+      "maximumDrainRows": 4,
+      "nextDrainElapsedMs": 0,
+      "observationWallMs": 1796152429574,
+      "observedOver200ms": 33,
+      "observerPid": 10924,
+      "observerProcessSession": "8d80e379-6cfa-4392-9633-deeb26ad35bf",
+      "oldestPendingAgeMs": 44968,
+      "oldestPendingWallMs": 1796152384606,
+      "pending": 32,
+      "persistedFaultReceipts": 0,
+      "processDeathBeforeDrain": "OUTBOX_ROWS_RECOVERABLE; UNSTAGED_MEMORY_UNKNOWN",
+      "readBackRows": 0,
+      "recoveredDifferentProcess": false,
+      "researchBackpressureAt": 24,
+      "researchDeferred": true,
+      "researchResumeCondition": "pending+admitting < 24 after actual durable drain; Critical and telemetry remain admitted",
+      "state": "INCOMPLETE_CAPACITY_LOSS",
+      "timingAttribution": "UNKNOWN_UNLESS_SEPARATELY_MEASURED"
+    },
+    "jobId": "a95b031de72d7f7a0deefe6145122cd86f95b57e148e091768acfe2757355c36",
+    "stage": "READY_TO_SHARE"
+  },
+  "priorReady": {
+    "jobId": "22f12b5799c6d5d597ef21acacc143e76f497eba5595f2de816c4c86d05dee25",
+    "sha256": "abf94d71985b890bdd46a83f30fcc37f0d0bc9ef4677b5926b70dd5eb1a762b5"
+  },
+  "reportProjection": {
+    "admitting": null,
+    "historicalEvidenceScope": "HASH_VERIFIED_ROW_FROM_IMMUTABLE_SQL_SNAPSHOT; NOT_CURRENT_MAIN_STATE",
+    "historicalOriginalJson": "{\"activePhaseElapsedMs\":null,\"admitting\":0,\"attemptedRows\":0,\"bootId\":\"KERNEL_BOOT:bf16844a-8425-40d6-911a-89984ed3079b\",\"capacityLoss\":1,\"checkpointRecoveryR335\":{\"droppedSignals\":0,\"lastState\":\"STARTUP_WAIT\",\"pendingSignals\":0,\"scope\":\"CURRENT_PROCESS_DIAGNOSTIC; DURABLE_COUNTS_ARE_SEPARATE\"},\"databaseIdentity\":\"549af318-44e2-43ef-9a9e-13d35a402ac3\",\"declaredQueueBytes\":524288,\"drainActive\":false,\"drainAttempts\":0,\"drainFailures\":0,\"drainPhase\":\"NOT_RUN\",\"drainPhaseDurationsMs\":{},\"drainStatus\":\"IDLE\",\"drainTimingContract\":\"ATTEMPT_ONLY; COOLDOWN_TICKS_DO_NOT_REFRESH_LAST_DRAIN; NO_HARD_REALTIME_CLAIM\",\"droppedFirstSequence\":33,\"droppedLastSequence\":33,\"durableInFlightHash\":null,\"durableInFlightRows\":0,\"faultArchiveLastDetail\":\"STARTUP_SCAN\",\"faultArchiveNextElapsedMs\":0,\"faultArchiveObservedElapsedMs\":0,\"faultArchiveRequestGeneration\":0,\"faultArchiveRetiredThisPage\":0,\"faultArchiveSignalAck\":0,\"faultArchiveState\":\"STARTUP_SCAN\",\"format\":\"R342_MAIN_WRITER_FAULT_PROJECTION_1\",\"heapReleaseClaim\":false,\"lastBatchPayloadSha256\":null,\"lastBatchReceiptKey\":null,\"lastBatchRows\":0,\"lastControlTickWallMs\":0,\"lastDrainCommitOutcome\":\"NOT_RUN\",\"lastDrainFailure\":\"QUEUE_CAPACITY_LOSS\",\"lastDrainFailureCategory\":\"\",\"lastDrainFailurePhase\":\"\",\"lastDrainMs\":0,\"lastDrainWallMs\":0,\"maxPending\":32,\"maximumDrainRows\":4,\"nextDrainElapsedMs\":0,\"observationWallMs\":1796152384610,\"observedOver200ms\":33,\"oldestPendingAgeMs\":5,\"oldestPendingWallMs\":1796152384606,\"pending\":32,\"persistedFaultReceipts\":0,\"processDeathBeforeDrain\":\"OUTBOX_ROWS_RECOVERABLE; UNSTAGED_MEMORY_UNKNOWN\",\"processEpoch\":\"f32b42701d72441080cd4388\",\"producerPid\":10924,\"producerProcess\":\"com.starcore.research.r13\",\"readBackRows\":0,\"recoveredDifferentProcess\":false,\"releaseId\":\"d5480f4d6a2de0605aee88c07f1f0c0e3f51016b5217a7603c0652fe5c9967a3\",\"researchBackpressureAt\":24,\"researchDeferred\":true,\"researchResumeCondition\":\"pending+admitting < 24 after actual durable drain; Critical and telemetry remain admitted\",\"sampleElapsedMs\":1018126,\"sourceCommit\":\"a10c787ca9c00131a24b27bf2ec02e89fcdbc80a\",\"state\":\"INCOMPLETE_CAPACITY_LOSS\",\"timingAttribution\":\"UNKNOWN_UNLESS_SEPARATELY_MEASURED\",\"validUntilElapsedMs\":1030126}",
+    "historicalOriginalSha256": "88b30607c5ae89729b0498d63fea619c7276f811d8e91d822cacc0b37c47cc79",
+    "observationState": "UNKNOWN",
+    "observerPid": 11226,
+    "pending": null,
+    "producerPid": null,
+    "reason": "WRITER_SAMPLE_EXPIRED_BEFORE_SNAPSHOT",
+    "snapshotSha256": "5426c90be3728882760df3ca434a21bedad2c348d806a2d255ae624e77258a53"
+  },
+  "run": "46716816952",
+  "saf": {
+    "archiveManifestSha256": "fb221a7451b5a70f5af2dd40c57d3c53fd585841c09c2f5e5ad02a98f45e0206",
+    "bytes": 3735685,
+    "chapters": 12,
+    "checks": 96,
+    "file": "r344-fault-pressure.zip",
+    "jobId": "a95b031de72d7f7a0deefe6145122cd86f95b57e148e091768acfe2757355c36",
+    "matrixKinds": 19,
+    "members": 41,
+    "metrics": 44,
+    "profile": "COMPACT_DIAGNOSTIC",
+    "providerReadbackSha256": "38a27a4867d800f591b49861e865ed235f1b54964a04b447c05dc7eead676627",
+    "providerUri": "content://com.android.providers.downloads.documents/document/11",
+    "rawEvidenceIncluded": false,
+    "sha256": "38a27a4867d800f591b49861e865ed235f1b54964a04b447c05dc7eead676627",
+    "snapshotSha256": "5426c90be3728882760df3ca434a21bedad2c348d806a2d255ae624e77258a53",
+    "status": "VERIFIED_ANDROID_SAF_ZIP"
+  },
+  "scope": "OFFLINE_FIXTURE_SAME_SIGNED_APK_FULL_WRITER_QUEUE",
+  "semantics": {
+    "assessment": {
+      "affectedMetricIdsByCheck": {
+        "RSEC-009": [
+          "M01"
+        ],
+        "RSEC-019": [
+          "Q05",
+          "M26"
+        ],
+        "RSEC-020": [
+          "Q01",
+          "Q02"
+        ],
+        "RSEC-021": [
+          "M28",
+          "M03"
+        ],
+        "RSEC-022": [
+          "M17"
+        ],
+        "RSEC-030": [
+          "M05",
+          "M03"
+        ],
+        "RSEC-033": [
+          "M07"
+        ],
+        "RSEC-034": [
+          "Q01",
+          "Q03"
+        ],
+        "RSEC-035": [
+          "M28"
+        ],
+        "RSEC-037": [
+          "M30"
+        ],
+        "RSEC-039": [
+          "M28",
+          "Q01"
+        ],
+        "RSEC-048": [
+          "M03"
+        ],
+        "RSEC-052": [
+          "M12"
+        ],
+        "RSEC-053": [
+          "M06",
+          "M28"
+        ],
+        "RSEC-054": [
+          "M24"
+        ],
+        "RSEC-055": [
+          "M24"
+        ],
+        "RSEC-056": [
+          "M24"
+        ],
+        "RSEC-057": [
+          "M18",
+          "M19"
+        ],
+        "RSEC-058": [
+          "M24"
+        ],
+        "RSEC-059": [
+          "M28"
+        ],
+        "RSEC-060": [
+          "M28"
+        ],
+        "RSEC-061": [
+          "M31"
+        ],
+        "RSEC-062": [
+          "M31"
+        ],
+        "RSEC-063": [
+          "M31"
+        ],
+        "RSEC-064": [
+          "M31"
+        ],
+        "RSEC-065": [
+          "M31"
+        ],
+        "RSEC-066": [
+          "Q01"
+        ],
+        "RSEC-068": [
+          "M36"
+        ],
+        "RSEC-069": [
+          "M21"
+        ],
+        "RSEC-070": [
+          "M02"
+        ],
+        "RSEC-071": [
+          "M02"
+        ],
+        "RSEC-073": [
+          "M35",
+          "M28"
+        ],
+        "RSEC-074": [
+          "M31",
+          "M12"
+        ],
+        "RSEC-075": [
+          "M31"
+        ],
+        "RSEC-077": [
+          "M31"
+        ],
+        "RSEC-078": [
+          "M09",
+          "M01"
+        ],
+        "RSEC-305": [
+          "M32",
+          "M04"
+        ],
+        "RSEC-306": [
+          "Q01",
+          "M04"
+        ],
+        "RSEC-307": [
+          "M17"
+        ],
+        "RSEC-309": [
+          "M17"
+        ],
+        "RSEC-310": [
+          "Q01",
+          "M28"
+        ],
+        "RSEC-312": [
+          "M03",
+          "M04"
+        ],
+        "RSEC-313": [
+          "M03",
+          "M04"
+        ],
+        "RSEC-314": [
+          "M28"
+        ],
+        "RSEC-315": [
+          "M04"
+        ]
+      },
+      "businessAcceptance": "INDEPENDENT_METRIC_AND_FIELD_RECEIPTS_REQUIRED",
+      "evidenceConclusion": {
+        "BLOCKED_UPSTREAM": 1,
+        "DEPLOYMENT_PROOF_INSUFFICIENT_RESEARCH_TRAINING_REPORTED_SEPARATELY": 6,
+        "ENGINEERING_DIAGNOSIS_ACTIVE_REAL_REMAINS_GATED": 4,
+        "ENGINEERING_IMPLEMENTED_REAL_DATA_AND_FUTURE_EVIDENCE_PENDING": 4,
+        "FAIL": 2,
+        "HARD_BLOCK": 1,
+        "N/A": 16,
+        "NOT_PROVEN": 3,
+        "NO_MEASURED_ABLATION": 1,
+        "NO_MEASURED_DATA": 1,
+        "OBSERVED": 33,
+        "PASS": 1,
+        "READ_ERROR": 9,
+        "READ_OK": 1,
+        "REAL_LOCKED_SHADOW_ONLY": 1,
+        "RESEARCH_SCHEMA_NOT_READY": 1,
+        "RETEST_REQUIRED": 4,
+        "SOURCE_UNAVAILABLE": 3,
+        "WAIT_CALIBRATION_INPUT": 1,
+        "WARN": 2,
+        "WATCH": 1
+      },
+      "execution": {
+        "EXECUTED": 84,
+        "READ_ERROR": 12
+      },
+      "registeredCheckDenominator": 96
+    },
+    "auditSections": [
+      {
+        "elapsedMs": 0,
+        "section": 0,
+        "sha256": "a86ee8cfdd06d6642b6b486467f8fc119dc2524e772c1ac31c0d13bc8b26aad6"
+      },
+      {
+        "elapsedMs": 1,
+        "section": 1,
+        "sha256": "0261ede4c208c578eefd54d49d33090b4881214a5705904c46a673f53842e682"
+      },
+      {
+        "acceptanceWindow": {
+          "game": "Binance1-PK10",
+          "queryMs": 1,
+          "release": 577311230,
+          "rows": 0,
+          "since": 1796151748208,
+          "unmeasured": 0
+        },
+        "elapsedMs": 3,
+        "section": 2,
+        "sha256": "bdee10723de5296a07d5154ebb43316215ed47a1d45ec517f4af09bae62f054e"
+      },
+      {
+        "elapsedMs": 0,
+        "section": 3,
+        "sha256": "873dd00f7e006697e488715eaa342ffe2441c6798579caf4583c0f6a21cc1b9e"
+      },
+      {
+        "elapsedMs": 1,
+        "section": 4,
+        "sha256": "027919ce6a51045ec6ddb30d00079e925053b7f4792c3646db09e8f1fc5eee0c"
+      },
+      {
+        "elapsedMs": 0,
+        "section": 5,
+        "sha256": "f5d2be5a2196423617a7538835544e6f088b50ea88165de4ced9c12a201374ec"
+      },
+      {
+        "elapsedMs": 0,
+        "section": 6,
+        "sha256": "e71f0dbee37e2fb426fc96dccf3d0a667b31aa8955723d73762a5dca495aa878"
+      },
+      {
+        "elapsedMs": 1,
+        "section": 7,
+        "sha256": "3c20e8062ce07cf2b7abc82222f0345eb304f522ba565dc90c0729ba1c09b11d"
+      },
+      {
+        "elapsedMs": 1,
+        "section": 8,
+        "sha256": "f892d22f3d4817fdb3bbed6250bbdee29ed17e8dbab0f1874e58c3a23a0573f0"
+      },
+      {
+        "elapsedMs": 0,
+        "section": 9,
+        "sha256": "9bd5826afc87dfc806f7e7a405ec5c131af3243369db857264886422918a5527"
+      },
+      {
+        "elapsedMs": 1,
+        "section": 10,
+        "sha256": "7dff1127bb297744ffca66c8e31aa1f41945cf8b027ae7e9ad4e528923b49977"
+      },
+      {
+        "elapsedMs": 1,
+        "section": 11,
+        "sha256": "718a86d0359e7cff2e6393805441e4c2ff07f4b0dd2435bed0d4cf46556d3202"
+      },
+      {
+        "elapsedMs": 6,
+        "section": 12,
+        "sha256": "99c507ac6c24151796775ed529fbfa8dcbfae3d9bc351c6bb43c4ad6eafe9363"
+      },
+      {
+        "elapsedMs": 1,
+        "section": 13,
+        "sha256": "eabe25d3d9373bcf0a419a52e53187b8759947e4107f790a145e57d35ffc2ff3"
+      }
+    ],
+    "checkRows": {
+      "RSEC-001": {
+        "completes_contract": true,
+        "domain_outcome": "OBSERVED",
+        "execution_state": "EXECUTED",
+        "health": "OBSERVED"
+      },
+      "RSEC-002": {
+        "completes_contract": true,
+        "domain_outcome": "N/A",
+        "execution_state": "EXECUTED",
+        "health": "NOT_APPLICABLE"
+      },
+      "RSEC-003": {
+        "completes_contract": true,
+        "domain_outcome": "READ_OK",
+        "execution_state": "EXECUTED",
+        "health": "OBSERVED"
+      },
+      "RSEC-004": {
+        "completes_contract": true,
+        "domain_outcome": "OBSERVED",
+        "execution_state": "EXECUTED",
+        "health": "OBSERVED"
+      },
+      "RSEC-005": {
+        "completes_contract": true,
+        "domain_outcome": "OBSERVED",
+        "execution_state": "EXECUTED",
+        "health": "OBSERVED"
+      },
+      "RSEC-006": {
+        "completes_contract": true,
+        "domain_outcome": "OBSERVED",
+        "execution_state": "EXECUTED",
+        "health": "OBSERVED"
+      },
+      "RSEC-007": {
+        "completes_contract": true,
+        "domain_outcome": "OBSERVED",
+        "execution_state": "EXECUTED",
+        "health": "OBSERVED"
+      },
+      "RSEC-009": {
+        "completes_contract": true,
+        "domain_outcome": "DEPLOYMENT_PROOF_INSUFFICIENT_RESEARCH_TRAINING_REPORTED_SEPARATELY",
+        "execution_state": "EXECUTED",
+        "health": "NOT_PROVEN"
+      },
+      "RSEC-010": {
+        "completes_contract": true,
+        "domain_outcome": "OBSERVED",
+        "execution_state": "EXECUTED",
+        "health": "OBSERVED"
+      },
+      "RSEC-011": {
+        "completes_contract": true,
+        "domain_outcome": "OBSERVED",
+        "execution_state": "EXECUTED",
+        "health": "OBSERVED"
+      },
+      "RSEC-012": {
+        "completes_contract": true,
+        "domain_outcome": "OBSERVED",
+        "execution_state": "EXECUTED",
+        "health": "OBSERVED"
+      },
+      "RSEC-013": {
+        "completes_contract": true,
+        "domain_outcome": "OBSERVED",
+        "execution_state": "EXECUTED",
+        "health": "OBSERVED"
+      },
+      "RSEC-014": {
+        "completes_contract": true,
+        "domain_outcome": "OBSERVED",
+        "execution_state": "EXECUTED",
+        "health": "OBSERVED"
+      },
+      "RSEC-015": {
+        "completes_contract": true,
+        "domain_outcome": "OBSERVED",
+        "execution_state": "EXECUTED",
+        "health": "OBSERVED"
+      },
+      "RSEC-016": {
+        "completes_contract": true,
+        "domain_outcome": "OBSERVED",
+        "execution_state": "EXECUTED",
+        "health": "OBSERVED"
+      },
+      "RSEC-017": {
+        "completes_contract": true,
+        "domain_outcome": "OBSERVED",
+        "execution_state": "EXECUTED",
+        "health": "OBSERVED"
+      },
+      "RSEC-018": {
+        "completes_contract": true,
+        "domain_outcome": "OBSERVED",
+        "execution_state": "EXECUTED",
+        "health": "OBSERVED"
+      },
+      "RSEC-019": {
+        "completes_contract": true,
+        "domain_outcome": "ENGINEERING_IMPLEMENTED_REAL_DATA_AND_FUTURE_EVIDENCE_PENDING",
+        "execution_state": "EXECUTED",
+        "health": "NOT_PROVEN"
+      },
+      "RSEC-020": {
+        "completes_contract": true,
+        "domain_outcome": "ENGINEERING_IMPLEMENTED_REAL_DATA_AND_FUTURE_EVIDENCE_PENDING",
+        "execution_state": "EXECUTED",
+        "health": "NOT_PROVEN"
+      },
+      "RSEC-021": {
+        "completes_contract": true,
+        "domain_outcome": "ENGINEERING_IMPLEMENTED_REAL_DATA_AND_FUTURE_EVIDENCE_PENDING",
+        "execution_state": "EXECUTED",
+        "health": "NOT_PROVEN"
+      },
+      "RSEC-022": {
+        "completes_contract": true,
+        "domain_outcome": "ENGINEERING_IMPLEMENTED_REAL_DATA_AND_FUTURE_EVIDENCE_PENDING",
+        "execution_state": "EXECUTED",
+        "health": "NOT_PROVEN"
+      },
+      "RSEC-023": {
+        "completes_contract": true,
+        "domain_outcome": "OBSERVED",
+        "execution_state": "EXECUTED",
+        "health": "OBSERVED"
+      },
+      "RSEC-024": {
+        "completes_contract": true,
+        "domain_outcome": "OBSERVED",
+        "execution_state": "EXECUTED",
+        "health": "OBSERVED"
+      },
+      "RSEC-025": {
+        "completes_contract": true,
+        "domain_outcome": "OBSERVED",
+        "execution_state": "EXECUTED",
+        "health": "OBSERVED"
+      },
+      "RSEC-026": {
+        "completes_contract": true,
+        "domain_outcome": "OBSERVED",
+        "execution_state": "EXECUTED",
+        "health": "OBSERVED"
+      },
+      "RSEC-027": {
+        "completes_contract": true,
+        "domain_outcome": "N/A",
+        "execution_state": "EXECUTED",
+        "health": "NOT_APPLICABLE"
+      },
+      "RSEC-028": {
+        "completes_contract": true,
+        "domain_outcome": "N/A",
+        "execution_state": "EXECUTED",
+        "health": "NOT_APPLICABLE"
+      },
+      "RSEC-029": {
+        "completes_contract": true,
+        "domain_outcome": "N/A",
+        "execution_state": "EXECUTED",
+        "health": "NOT_APPLICABLE"
+      },
+      "RSEC-030": {
+        "completes_contract": true,
+        "domain_outcome": "DEPLOYMENT_PROOF_INSUFFICIENT_RESEARCH_TRAINING_REPORTED_SEPARATELY",
+        "execution_state": "EXECUTED",
+        "health": "NOT_PROVEN"
+      },
+      "RSEC-031": {
+        "completes_contract": true,
+        "domain_outcome": "OBSERVED",
+        "execution_state": "EXECUTED",
+        "health": "OBSERVED"
+      },
+      "RSEC-032": {
+        "completes_contract": true,
+        "domain_outcome": "OBSERVED",
+        "execution_state": "EXECUTED",
+        "health": "OBSERVED"
+      },
+      "RSEC-033": {
+        "completes_contract": true,
+        "domain_outcome": "NO_MEASURED_DATA",
+        "execution_state": "EXECUTED",
+        "health": "UNKNOWN"
+      },
+      "RSEC-034": {
+        "completes_contract": true,
+        "domain_outcome": "DEPLOYMENT_PROOF_INSUFFICIENT_RESEARCH_TRAINING_REPORTED_SEPARATELY",
+        "execution_state": "EXECUTED",
+        "health": "NOT_PROVEN"
+      },
+      "RSEC-035": {
+        "completes_contract": true,
+        "domain_outcome": "DEPLOYMENT_PROOF_INSUFFICIENT_RESEARCH_TRAINING_REPORTED_SEPARATELY",
+        "execution_state": "EXECUTED",
+        "health": "NOT_PROVEN"
+      },
+      "RSEC-036": {
+        "completes_contract": true,
+        "domain_outcome": "N/A",
+        "execution_state": "EXECUTED",
+        "health": "NOT_APPLICABLE"
+      },
+      "RSEC-037": {
+        "completes_contract": true,
+        "domain_outcome": "DEPLOYMENT_PROOF_INSUFFICIENT_RESEARCH_TRAINING_REPORTED_SEPARATELY",
+        "execution_state": "EXECUTED",
+        "health": "NOT_PROVEN"
+      },
+      "RSEC-038": {
+        "completes_contract": true,
+        "domain_outcome": "OBSERVED",
+        "execution_state": "EXECUTED",
+        "health": "OBSERVED"
+      },
+      "RSEC-039": {
+        "completes_contract": true,
+        "domain_outcome": "DEPLOYMENT_PROOF_INSUFFICIENT_RESEARCH_TRAINING_REPORTED_SEPARATELY",
+        "execution_state": "EXECUTED",
+        "health": "NOT_PROVEN"
+      },
+      "RSEC-040": {
+        "completes_contract": true,
+        "domain_outcome": "OBSERVED",
+        "execution_state": "EXECUTED",
+        "health": "OBSERVED"
+      },
+      "RSEC-041": {
+        "completes_contract": true,
+        "domain_outcome": "OBSERVED",
+        "execution_state": "EXECUTED",
+        "health": "OBSERVED"
+      },
+      "RSEC-042": {
+        "completes_contract": true,
+        "domain_outcome": "N/A",
+        "execution_state": "EXECUTED",
+        "health": "NOT_APPLICABLE"
+      },
+      "RSEC-043": {
+        "completes_contract": true,
+        "domain_outcome": "OBSERVED",
+        "execution_state": "EXECUTED",
+        "health": "OBSERVED"
+      },
+      "RSEC-044": {
+        "completes_contract": true,
+        "domain_outcome": "N/A",
+        "execution_state": "EXECUTED",
+        "health": "NOT_APPLICABLE"
+      },
+      "RSEC-048": {
+        "completes_contract": true,
+        "domain_outcome": "WARN",
+        "execution_state": "EXECUTED",
+        "health": "WARN"
+      },
+      "RSEC-052": {
+        "completes_contract": true,
+        "domain_outcome": "FAIL",
+        "execution_state": "EXECUTED",
+        "health": "FAIL"
+      },
+      "RSEC-053": {
+        "completes_contract": true,
+        "domain_outcome": "RETEST_REQUIRED",
+        "execution_state": "EXECUTED",
+        "health": "WARN"
+      },
+      "RSEC-054": {
+        "completes_contract": true,
+        "domain_outcome": "NOT_PROVEN",
+        "execution_state": "EXECUTED",
+        "health": "NOT_PROVEN"
+      },
+      "RSEC-055": {
+        "completes_contract": true,
+        "domain_outcome": "RETEST_REQUIRED",
+        "execution_state": "EXECUTED",
+        "health": "WARN"
+      },
+      "RSEC-056": {
+        "completes_contract": true,
+        "domain_outcome": "RETEST_REQUIRED",
+        "execution_state": "EXECUTED",
+        "health": "WARN"
+      },
+      "RSEC-057": {
+        "completes_contract": true,
+        "domain_outcome": "RETEST_REQUIRED",
+        "execution_state": "EXECUTED",
+        "health": "WARN"
+      },
+      "RSEC-058": {
+        "completes_contract": true,
+        "domain_outcome": "NOT_PROVEN",
+        "execution_state": "EXECUTED",
+        "health": "NOT_PROVEN"
+      },
+      "RSEC-059": {
+        "completes_contract": true,
+        "domain_outcome": "WAIT_CALIBRATION_INPUT",
+        "execution_state": "EXECUTED",
+        "health": "NOT_PROVEN"
+      },
+      "RSEC-060": {
+        "completes_contract": true,
+        "domain_outcome": "NOT_PROVEN",
+        "execution_state": "EXECUTED",
+        "health": "NOT_PROVEN"
+      },
+      "RSEC-061": {
+        "completes_contract": true,
+        "domain_outcome": "WARN",
+        "execution_state": "EXECUTED",
+        "health": "WARN"
+      },
+      "RSEC-062": {
+        "completes_contract": true,
+        "domain_outcome": "ENGINEERING_DIAGNOSIS_ACTIVE_REAL_REMAINS_GATED",
+        "execution_state": "EXECUTED",
+        "health": "NOT_PROVEN"
+      },
+      "RSEC-063": {
+        "completes_contract": true,
+        "domain_outcome": "ENGINEERING_DIAGNOSIS_ACTIVE_REAL_REMAINS_GATED",
+        "execution_state": "EXECUTED",
+        "health": "NOT_PROVEN"
+      },
+      "RSEC-064": {
+        "completes_contract": true,
+        "domain_outcome": "ENGINEERING_DIAGNOSIS_ACTIVE_REAL_REMAINS_GATED",
+        "execution_state": "EXECUTED",
+        "health": "NOT_PROVEN"
+      },
+      "RSEC-065": {
+        "completes_contract": true,
+        "domain_outcome": "ENGINEERING_DIAGNOSIS_ACTIVE_REAL_REMAINS_GATED",
+        "execution_state": "EXECUTED",
+        "health": "NOT_PROVEN"
+      },
+      "RSEC-066": {
+        "completes_contract": true,
+        "domain_outcome": "BLOCKED_UPSTREAM",
+        "execution_state": "EXECUTED",
+        "health": "FAIL"
+      },
+      "RSEC-067": {
+        "completes_contract": true,
+        "domain_outcome": "OBSERVED",
+        "execution_state": "EXECUTED",
+        "health": "OBSERVED"
+      },
+      "RSEC-068": {
+        "completes_contract": true,
+        "domain_outcome": "NO_MEASURED_ABLATION",
+        "execution_state": "EXECUTED",
+        "health": "NOT_PROVEN"
+      },
+      "RSEC-069": {
+        "completes_contract": true,
+        "domain_outcome": "WATCH",
+        "execution_state": "EXECUTED",
+        "health": "WARN"
+      },
+      "RSEC-070": {
+        "completes_contract": true,
+        "domain_outcome": "FAIL",
+        "execution_state": "EXECUTED",
+        "health": "FAIL"
+      },
+      "RSEC-071": {
+        "completes_contract": true,
+        "domain_outcome": "HARD_BLOCK",
+        "execution_state": "EXECUTED",
+        "health": "FAIL"
+      },
+      "RSEC-072": {
+        "completes_contract": true,
+        "domain_outcome": "OBSERVED",
+        "execution_state": "EXECUTED",
+        "health": "OBSERVED"
+      },
+      "RSEC-073": {
+        "completes_contract": true,
+        "domain_outcome": "REAL_LOCKED_SHADOW_ONLY",
+        "execution_state": "EXECUTED",
+        "health": "NOT_PROVEN"
+      },
+      "RSEC-074": {
+        "completes_contract": false,
+        "domain_outcome": "SOURCE_UNAVAILABLE",
+        "execution_state": "READ_ERROR",
+        "health": "UNKNOWN"
+      },
+      "RSEC-075": {
+        "completes_contract": false,
+        "domain_outcome": "SOURCE_UNAVAILABLE",
+        "execution_state": "READ_ERROR",
+        "health": "UNKNOWN"
+      },
+      "RSEC-076": {
+        "completes_contract": true,
+        "domain_outcome": "PASS",
+        "execution_state": "EXECUTED",
+        "health": "PASS"
+      },
+      "RSEC-077": {
+        "completes_contract": false,
+        "domain_outcome": "SOURCE_UNAVAILABLE",
+        "execution_state": "READ_ERROR",
+        "health": "UNKNOWN"
+      },
+      "RSEC-078": {
+        "completes_contract": true,
+        "domain_outcome": "RESEARCH_SCHEMA_NOT_READY",
+        "execution_state": "EXECUTED",
+        "health": "FAIL"
+      },
+      "RSEC-079": {
+        "completes_contract": true,
+        "domain_outcome": "OBSERVED",
+        "execution_state": "EXECUTED",
+        "health": "OBSERVED"
+      },
+      "RSEC-301": {
+        "completes_contract": true,
+        "domain_outcome": "N/A",
+        "execution_state": "EXECUTED",
+        "health": "NOT_APPLICABLE"
+      },
+      "RSEC-302": {
+        "completes_contract": true,
+        "domain_outcome": "N/A",
+        "execution_state": "EXECUTED",
+        "health": "NOT_APPLICABLE"
+      },
+      "RSEC-303": {
+        "completes_contract": true,
+        "domain_outcome": "N/A",
+        "execution_state": "EXECUTED",
+        "health": "NOT_APPLICABLE"
+      },
+      "RSEC-304": {
+        "completes_contract": true,
+        "domain_outcome": "N/A",
+        "execution_state": "EXECUTED",
+        "health": "NOT_APPLICABLE"
+      },
+      "RSEC-305": {
+        "completes_contract": false,
+        "domain_outcome": "READ_ERROR",
+        "execution_state": "READ_ERROR",
+        "health": "UNKNOWN"
+      },
+      "RSEC-306": {
+        "completes_contract": false,
+        "domain_outcome": "READ_ERROR",
+        "execution_state": "READ_ERROR",
+        "health": "UNKNOWN"
+      },
+      "RSEC-307": {
+        "completes_contract": false,
+        "domain_outcome": "READ_ERROR",
+        "execution_state": "READ_ERROR",
+        "health": "UNKNOWN"
+      },
+      "RSEC-308": {
+        "completes_contract": true,
+        "domain_outcome": "OBSERVED",
+        "execution_state": "EXECUTED",
+        "health": "OBSERVED"
+      },
+      "RSEC-309": {
+        "completes_contract": false,
+        "domain_outcome": "READ_ERROR",
+        "execution_state": "READ_ERROR",
+        "health": "UNKNOWN"
+      },
+      "RSEC-310": {
+        "completes_contract": false,
+        "domain_outcome": "READ_ERROR",
+        "execution_state": "READ_ERROR",
+        "health": "UNKNOWN"
+      },
+      "RSEC-311": {
+        "completes_contract": true,
+        "domain_outcome": "N/A",
+        "execution_state": "EXECUTED",
+        "health": "NOT_APPLICABLE"
+      },
+      "RSEC-312": {
+        "completes_contract": false,
+        "domain_outcome": "READ_ERROR",
+        "execution_state": "READ_ERROR",
+        "health": "UNKNOWN"
+      },
+      "RSEC-313": {
+        "completes_contract": false,
+        "domain_outcome": "READ_ERROR",
+        "execution_state": "READ_ERROR",
+        "health": "UNKNOWN"
+      },
+      "RSEC-314": {
+        "completes_contract": false,
+        "domain_outcome": "READ_ERROR",
+        "execution_state": "READ_ERROR",
+        "health": "UNKNOWN"
+      },
+      "RSEC-315": {
+        "completes_contract": false,
+        "domain_outcome": "READ_ERROR",
+        "execution_state": "READ_ERROR",
+        "health": "UNKNOWN"
+      },
+      "RSEC-316": {
+        "completes_contract": true,
+        "domain_outcome": "OBSERVED",
+        "execution_state": "EXECUTED",
+        "health": "OBSERVED"
+      },
+      "RSEC-317": {
+        "completes_contract": true,
+        "domain_outcome": "OBSERVED",
+        "execution_state": "EXECUTED",
+        "health": "OBSERVED"
+      },
+      "RSEC-318": {
+        "completes_contract": true,
+        "domain_outcome": "N/A",
+        "execution_state": "EXECUTED",
+        "health": "NOT_APPLICABLE"
+      },
+      "RSEC-319": {
+        "completes_contract": true,
+        "domain_outcome": "N/A",
+        "execution_state": "EXECUTED",
+        "health": "NOT_APPLICABLE"
+      },
+      "RSEC-320": {
+        "completes_contract": true,
+        "domain_outcome": "N/A",
+        "execution_state": "EXECUTED",
+        "health": "NOT_APPLICABLE"
+      },
+      "RSEC-321": {
+        "completes_contract": true,
+        "domain_outcome": "OBSERVED",
+        "execution_state": "EXECUTED",
+        "health": "OBSERVED"
+      },
+      "RSEC-322": {
+        "completes_contract": true,
+        "domain_outcome": "OBSERVED",
+        "execution_state": "EXECUTED",
+        "health": "OBSERVED"
+      },
+      "RSEC-323": {
+        "completes_contract": true,
+        "domain_outcome": "OBSERVED",
+        "execution_state": "EXECUTED",
+        "health": "OBSERVED"
+      },
+      "RSEC-324": {
+        "completes_contract": true,
+        "domain_outcome": "N/A",
+        "execution_state": "EXECUTED",
+        "health": "NOT_APPLICABLE"
+      }
+    },
+    "indexEvidenceComplete": true,
+    "observedChecks": {
+      "RSEC-009": {
+        "completes_contract": true,
+        "domain_outcome": "DEPLOYMENT_PROOF_INSUFFICIENT_RESEARCH_TRAINING_REPORTED_SEPARATELY",
+        "execution_state": "EXECUTED",
+        "health": "NOT_PROVEN"
+      },
+      "RSEC-010": {
+        "completes_contract": true,
+        "domain_outcome": "OBSERVED",
+        "execution_state": "EXECUTED",
+        "health": "OBSERVED"
+      },
+      "RSEC-018": {
+        "completes_contract": true,
+        "domain_outcome": "OBSERVED",
+        "execution_state": "EXECUTED",
+        "health": "OBSERVED"
+      }
+    },
+    "payload": {
+      "allRequestedRawPayload": false,
+      "attachmentDescriptorSha256": "ef8c37fc33155d0baf97d370e05a39d285b0c4e2bc9f66d4d0b2ddb677d306d9",
+      "excludedKinds": [
+        "DATABASE_SNAPSHOT",
+        "INSTALLED_APK",
+        "MODEL_AND_TRAINING_ORIGINALS"
+      ],
+      "mode": "DIAGNOSTIC",
+      "snapshotCapturedAt": 1796152408142,
+      "snapshotSha256": "5426c90be3728882760df3ca434a21bedad2c348d806a2d255ae624e77258a53",
+      "status": "DIAGNOSTIC"
+    },
+    "pin": {
+      "captureId": "cc121ab6-818f-4922-8b4c-3f73651ec2e4",
+      "member": "snapshot-pin-r344.json",
+      "originalSha256": "4c2b81f057bcca5fdef3f99ccdb4cf9f0c182c77a3b389a7fc431d2e737da389",
+      "sha256": "8e17b1c580854c51c1ffaf8059d1e08ca08544e7d95e9c9508ced665177a05e3"
+    },
+    "pinState": null,
+    "receiptSha256": "357bbbcb6bfd64d529545a7cea82e02bf15743d5e69a78d6facb3369b0c26cdf",
+    "sourceScope": {
+      "bootId": "KERNEL_BOOT:bf16844a-8425-40d6-911a-89984ed3079b",
+      "databaseIdentity": "549af318-44e2-43ef-9a9e-13d35a402ac3",
+      "processEpoch": "447c3acc597815cdfacfd5ca",
+      "releaseId": "d5480f4d6a2de0605aee88c07f1f0c0e3f51016b5217a7603c0652fe5c9967a3",
+      "sampleMonoAt": 1042208,
+      "sampleWallAt": 1796152408693,
+      "schema": "R341_RUNTIME_SCOPE_1",
+      "scopeKind": "SQL_SNAPSHOT",
+      "sourceCommit": "a10c787ca9c00131a24b27bf2ec02e89fcdbc80a",
+      "sqlWatermark": "5426c90be3728882760df3ca434a21bedad2c348d806a2d255ae624e77258a53"
+    }
+  },
+  "sourceCommit": "a10c787ca9c00131a24b27bf2ec02e89fcdbc80a"
+}

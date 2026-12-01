@@ -1,0 +1,18 @@
+[
+  {
+    "caseId": "R342-004-A",
+    "event": "CASE_ENTER",
+    "phase": "normal",
+    "pid": 11500,
+    "scope": "R342_R342_004_a10c787ca9c0",
+    "sourceCommit": "a10c787ca9c00131a24b27bf2ec02e89fcdbc80a"
+  },
+  {
+    "caseId": "R342-004-A",
+    "event": "CASE_ASSERTIONS_COMPLETE",
+    "phase": "normal",
+    "pid": 11500,
+    "scope": "R342_R342_004_a10c787ca9c0",
+    "sourceCommit": "a10c787ca9c00131a24b27bf2ec02e89fcdbc80a"
+  }
+]

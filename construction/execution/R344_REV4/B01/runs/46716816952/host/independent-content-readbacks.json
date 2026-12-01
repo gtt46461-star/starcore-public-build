@@ -1,0 +1,85 @@
+{
+  "source": "a10c787ca9c00131a24b27bf2ec02e89fcdbc80a",
+  "run": "46716816952",
+  "apkSha256": "ea1a52141c0b216791ee81a688e2a9b020afed15bbba0c987c375762f590d141",
+  "cases": {
+    "R344-003": {
+      "reopened": [
+        "field211-b01-group-cancel.log",
+        "field211-b01-native-window.log",
+        "acceptance-window.json",
+        "field211-b01-coverage.json",
+        "signed-report-readbacks.json"
+      ],
+      "fullArtifactOnly": []
+    },
+    "R344-004": {
+      "reopened": [
+        "check-memo-retry.jsonl",
+        "check-memo-retry-rejections.json",
+        "field211-b01-memo-budget.log",
+        "field211-b01-typed-dependency.log",
+        "field211-b01-native.json",
+        "signed-report-readbacks.json"
+      ],
+      "fullArtifactOnly": []
+    },
+    "R344-005": {
+      "reopened": [
+        "check-resume-transitions.jsonl",
+        "check-resume-transitions-rejections.json",
+        "field211-b01-cursor-rejections.log",
+        "field211-b01-group-cancel.log",
+        "field211-b01-native.json",
+        "field211-cancel.json",
+        "field211-share.json",
+        "field211-b01-five-exports.json",
+        "field211-predecessor-upgrade.json",
+        "upgrade-fixture.log",
+        "upgrade-checksum-rejected.json",
+        "field211-b01-budget-before.json",
+        "field211-b01-budget-readback.json",
+        "field211-b01-low-space-before.json",
+        "field211-b01-low-space.json",
+        "signed-report-resume-before.json",
+        "signed-report-resume-readback.json",
+        "field211-b01-pressure.json",
+        "field211-b01-pressure.log"
+      ],
+      "fullArtifactOnly": []
+    },
+    "R344-006": {
+      "reopened": [
+        "field211-b01-scope-history.log",
+        "field211-b01-scope.log",
+        "field211-b01-native.json",
+        "signed-report-readbacks.json"
+      ],
+      "fullArtifactOnly": []
+    },
+    "R344-007": {
+      "reopened": [
+        "field211-b01-missing-raw.log",
+        "field211-b01-closure.log",
+        "field211-b01-native.json",
+        "signed-report-readbacks.json",
+        "field211-share.json"
+      ],
+      "fullArtifactOnly": []
+    },
+    "R344-008": {
+      "reopened": [
+        "R341-B02-01-T02-native.log",
+        "R341-B02-01-T02-events.json",
+        "R341-B02-01-T02-argv.json",
+        "field211-b01-pressure.json",
+        "field211-b01-pressure.log",
+        "signed-report-readbacks.json"
+      ],
+      "fullArtifactOnly": []
+    }
+  },
+  "semanticsCheckedPerReport": 96,
+  "candidateReports": 6,
+  "inheritedAccepted": 8
+}

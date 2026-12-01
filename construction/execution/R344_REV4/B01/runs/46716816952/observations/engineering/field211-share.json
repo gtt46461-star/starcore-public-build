@@ -1,0 +1,67 @@
+{
+  "action": "android.intent.action.SEND",
+  "apkSha256": "ea1a52141c0b216791ee81a688e2a9b020afed15bbba0c987c375762f590d141",
+  "archive": {
+    "archiveManifestSha256": "9f405274e26a537e6725bb690abc84d87b5dee7595c628f926de8272d4cdc54f",
+    "bytes": 3596772,
+    "chapters": 12,
+    "checks": 96,
+    "file": "cross-uid-share.zip",
+    "jobId": "7fc456bd15b2ec766da48d89df9d3274b1410258e4482d8d07a91c0e8d090e89",
+    "matrixKinds": 19,
+    "members": 41,
+    "metrics": 44,
+    "profile": "COMPACT_DIAGNOSTIC",
+    "rawEvidenceIncluded": false,
+    "sha256": "9d87fa2d84d57a09aae7ad0d2b4e9b88cea439fb2d327f7868add5b7e5f056e5",
+    "snapshotSha256": "4e9a9375175b453c8722c61d998879a013a9e5bdf13dc508a54589feb8f38684",
+    "status": "VERIFIED_ANDROID_SHARED_ZIP"
+  },
+  "bytes": 3596772,
+  "encryptedOriginal": "signed-report-candidate-share.zip.cms",
+  "encryptedSha256": "bc697622760f6d3fd1bd22f903b37e3189d55fb2f943af81cbf870f0e47ea9fd",
+  "index": {
+    "allChecksPassed": false,
+    "checksComplete": false,
+    "defaultZipLimitBytes": 20971520,
+    "evidenceComplete": true,
+    "expectedVolumes": 1,
+    "exportedVolumes": 1,
+    "files": [
+      {
+        "bytes": 3596772,
+        "kind": "SINGLE_ZIP",
+        "name": "STARCORE_FULL_REPORT.zip",
+        "path": "delivery/STARCORE_FULL_REPORT.zip",
+        "sha256": "9d87fa2d84d57a09aae7ad0d2b4e9b88cea439fb2d327f7868add5b7e5f056e5"
+      }
+    ],
+    "format": "SCREPORT_SINGLE_ZIP_R992",
+    "jobId": "7fc456bd15b2ec766da48d89df9d3274b1410258e4482d8d07a91c0e8d090e89",
+    "manifestSha256": "9f405274e26a537e6725bb690abc84d87b5dee7595c628f926de8272d4cdc54f",
+    "omittedVolumes": 0,
+    "partBytes": 20971520,
+    "performedChecksR344": {
+      "executed": 84,
+      "registered": 96
+    },
+    "rawPayloadCoverageR341": {
+      "allRequestedRawPayload": false,
+      "attachmentDescriptorSha256": "7f377b2c05b43b3dff42bd1c7911cbe022c8d7025c5f3a4c8c2ca0c560418306",
+      "excludedKinds": [
+        "DATABASE_SNAPSHOT",
+        "INSTALLED_APK",
+        "MODEL_AND_TRAINING_ORIGINALS"
+      ],
+      "mode": "DIAGNOSTIC",
+      "snapshotCapturedAt": 1796151845570,
+      "snapshotSha256": "4e9a9375175b453c8722c61d998879a013a9e5bdf13dc508a54589feb8f38684",
+      "status": "DIAGNOSTIC"
+    },
+    "totalVolumeBytes": 3596772
+  },
+  "sha256": "9d87fa2d84d57a09aae7ad0d2b4e9b88cea439fb2d327f7868add5b7e5f056e5",
+  "sourceCommit": "a10c787ca9c00131a24b27bf2ec02e89fcdbc80a",
+  "uid": 10146,
+  "uri": "content://com.starcore.research.r13.diagnostic.reports/r981/7fc456bd15b2ec766da48d89df9d3274b1410258e4482d8d07a91c0e8d090e89/STARCORE_FULL_REPORT.zip"
+}

@@ -1,0 +1,33 @@
+{
+  "activeCheckAtStop": "RSEC-018",
+  "auditSection0Sha256": "feef2016a7c1b1aef3a962590751eac817beda90b04f9e88cf0bdf203ef30e4f",
+  "beforeAttempt": 1,
+  "beforeRevision": 4,
+  "budgetSeconds": 180,
+  "durableCheckPrefix": {
+    "auditSection": 5,
+    "completed": 16,
+    "generation": "7dedb001-2c25-41f2-bbe4-daf9aaaa7773",
+    "identity": "e9f9b03f9cd51b46bc2708810fc1d53d2bae60e6a9489918e1e19e64e3821ceb",
+    "renderSha256": "d80ab75ecc0b99f479d205cea92d8d50de290c69725710c4e234b5167a9b1734",
+    "retries": 1,
+    "retryId": "RSEC-018",
+    "rowsSha256": "7900b355f81eebd14c02376090640bf2f8d5fbcb21b7a365a666dcc0657ffbe8"
+  },
+  "jobId": "c338e8ad05d4386a6d79017346c8d44e1cd5c0d7fa30ff2f75165d1d922c9036",
+  "prefix017": {
+    "completes_contract": true,
+    "domain_outcome": "OBSERVED",
+    "evidence": "\n【失败驱动的新原子提案】\nNO_SAMPLE:NO_FAILURE_DRIVEN_ATOM_PROPOSAL\n",
+    "execution_state": "EXECUTED",
+    "health": "OBSERVED",
+    "id": "RSEC-017",
+    "kind": "check_result",
+    "reason": "EXACT_SOURCE_SNAPSHOT_EVALUATOR",
+    "state": "OBSERVED"
+  },
+  "requestId": "c338e8ad05d4386a6d79017346c8d44e1cd5c0d7fa30ff2f75165d1d922c9036",
+  "snapshotBytes": 11685888,
+  "snapshotSha256": "eecac1651ee1cbb9ff5ee0ee5ab7cff9e35d66cbf3d949ce66087b7cad5a8efd",
+  "stoppedPid": "8284"
+}

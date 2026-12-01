@@ -1,0 +1,136 @@
+{
+  "apkSha256": "ea1a52141c0b216791ee81a688e2a9b020afed15bbba0c987c375762f590d141",
+  "install": {
+    "apkSha256": "ea1a52141c0b216791ee81a688e2a9b020afed15bbba0c987c375762f590d141",
+    "uid": 10145,
+    "versionCode": 577311230
+  },
+  "retained": [
+    {
+      "cleanup": {
+        "afterAllocatedBytes": 3817472,
+        "afterRegularFileBytes": 3720880,
+        "attemptWallMs": 1796151815919,
+        "attempts": 1,
+        "beforeAllocatedBytes": 48025600,
+        "beforeRegularFileBytes": 47022042,
+        "boot": "bf16844a-8425-40d6-911a-89984ed3079b",
+        "format": "R31_REPORT_CLEANUP_V1",
+        "jobId": "22f12b5799c6d5d597ef21acacc143e76f497eba5595f2de816c4c86d05dee25",
+        "measurement": "SEPARATE_REGULAR_FILE_LENGTH_AND_ALLOCATED_BLOCKS; RECEIPT_WRITE_EXCLUDED",
+        "nextMonotonicNanos": 0,
+        "nextWallMs": 0,
+        "reason": "VERIFIED_DELIVERY_PRESERVED_PRIVATE_WORKSPACE_RELEASED",
+        "reclaimedBytes": 44208128,
+        "reclaimedRegularFileBytes": 43301162,
+        "resourcesClosed": true,
+        "retainedWorkspaceBytes": 3720880,
+        "state": "CLEANUP_COMPLETE"
+      },
+      "jobId": "22f12b5799c6d5d597ef21acacc143e76f497eba5595f2de816c4c86d05dee25",
+      "providerReadbackSha256": "abf94d71985b890bdd46a83f30fcc37f0d0bc9ef4677b5926b70dd5eb1a762b5",
+      "sha256": "abf94d71985b890bdd46a83f30fcc37f0d0bc9ef4677b5926b70dd5eb1a762b5"
+    },
+    {
+      "cleanup": {
+        "afterAllocatedBytes": 3850240,
+        "afterRegularFileBytes": 3753355,
+        "attemptWallMs": 1796151945771,
+        "attempts": 1,
+        "beforeAllocatedBytes": 48881664,
+        "beforeRegularFileBytes": 47875651,
+        "boot": "bf16844a-8425-40d6-911a-89984ed3079b",
+        "format": "R31_REPORT_CLEANUP_V1",
+        "jobId": "2f19f8e4e57d23877ad2dcb759fae19006bdde0fdd1cb018c29b457022fcd8c4",
+        "measurement": "SEPARATE_REGULAR_FILE_LENGTH_AND_ALLOCATED_BLOCKS; RECEIPT_WRITE_EXCLUDED",
+        "nextMonotonicNanos": 0,
+        "nextWallMs": 0,
+        "reason": "VERIFIED_DELIVERY_PRESERVED_PRIVATE_WORKSPACE_RELEASED",
+        "reclaimedBytes": 45031424,
+        "reclaimedRegularFileBytes": 44122296,
+        "resourcesClosed": true,
+        "retainedWorkspaceBytes": 3753355,
+        "state": "CLEANUP_COMPLETE"
+      },
+      "jobId": "2f19f8e4e57d23877ad2dcb759fae19006bdde0fdd1cb018c29b457022fcd8c4",
+      "providerReadbackSha256": "964e6393139bbcde0462a2446fb9af368522f2799975126a560cc1ba768b13c0",
+      "sha256": "964e6393139bbcde0462a2446fb9af368522f2799975126a560cc1ba768b13c0"
+    },
+    {
+      "cleanup": {
+        "afterAllocatedBytes": 3821568,
+        "afterRegularFileBytes": 3723045,
+        "attemptWallMs": 1796151971404,
+        "attempts": 1,
+        "beforeAllocatedBytes": 48066560,
+        "beforeRegularFileBytes": 47055381,
+        "boot": "bf16844a-8425-40d6-911a-89984ed3079b",
+        "format": "R31_REPORT_CLEANUP_V1",
+        "jobId": "ef86efdfd45b63b262c28dd4ca0b45cd0dd067f386db8924a6953f36366083fc",
+        "measurement": "SEPARATE_REGULAR_FILE_LENGTH_AND_ALLOCATED_BLOCKS; RECEIPT_WRITE_EXCLUDED",
+        "nextMonotonicNanos": 0,
+        "nextWallMs": 0,
+        "reason": "VERIFIED_DELIVERY_PRESERVED_PRIVATE_WORKSPACE_RELEASED",
+        "reclaimedBytes": 44244992,
+        "reclaimedRegularFileBytes": 43332336,
+        "resourcesClosed": true,
+        "retainedWorkspaceBytes": 3723045,
+        "state": "CLEANUP_COMPLETE"
+      },
+      "jobId": "ef86efdfd45b63b262c28dd4ca0b45cd0dd067f386db8924a6953f36366083fc",
+      "providerReadbackSha256": "bebc64dd7f89bdc640197b5eee15382517c157f8413f911fee6bfc5624f36260",
+      "sha256": "bebc64dd7f89bdc640197b5eee15382517c157f8413f911fee6bfc5624f36260"
+    },
+    {
+      "cleanup": {
+        "afterAllocatedBytes": 3821568,
+        "afterRegularFileBytes": 3723987,
+        "attemptWallMs": 1796151995772,
+        "attempts": 1,
+        "beforeAllocatedBytes": 48070656,
+        "beforeRegularFileBytes": 47060590,
+        "boot": "bf16844a-8425-40d6-911a-89984ed3079b",
+        "format": "R31_REPORT_CLEANUP_V1",
+        "jobId": "894be8fc075f47ab56247d9e0c15f92cb4974119acd94dd69fc36d52d5061e34",
+        "measurement": "SEPARATE_REGULAR_FILE_LENGTH_AND_ALLOCATED_BLOCKS; RECEIPT_WRITE_EXCLUDED",
+        "nextMonotonicNanos": 0,
+        "nextWallMs": 0,
+        "reason": "VERIFIED_DELIVERY_PRESERVED_PRIVATE_WORKSPACE_RELEASED",
+        "reclaimedBytes": 44249088,
+        "reclaimedRegularFileBytes": 43336603,
+        "resourcesClosed": true,
+        "retainedWorkspaceBytes": 3723987,
+        "state": "CLEANUP_COMPLETE"
+      },
+      "jobId": "894be8fc075f47ab56247d9e0c15f92cb4974119acd94dd69fc36d52d5061e34",
+      "providerReadbackSha256": "b5e6cb04631490b2fac348edbb0779156a7b83a5cb95055e21e7285c675a5276",
+      "sha256": "b5e6cb04631490b2fac348edbb0779156a7b83a5cb95055e21e7285c675a5276"
+    },
+    {
+      "cleanup": {
+        "afterAllocatedBytes": 3821568,
+        "afterRegularFileBytes": 3724393,
+        "attemptWallMs": 1796152021270,
+        "attempts": 1,
+        "beforeAllocatedBytes": 48074752,
+        "beforeRegularFileBytes": 47065420,
+        "boot": "bf16844a-8425-40d6-911a-89984ed3079b",
+        "format": "R31_REPORT_CLEANUP_V1",
+        "jobId": "78fb03df1d2f27cd6976af6276846307568fc97f5132f660a4e76d27c523d7a3",
+        "measurement": "SEPARATE_REGULAR_FILE_LENGTH_AND_ALLOCATED_BLOCKS; RECEIPT_WRITE_EXCLUDED",
+        "nextMonotonicNanos": 0,
+        "nextWallMs": 0,
+        "reason": "VERIFIED_DELIVERY_PRESERVED_PRIVATE_WORKSPACE_RELEASED",
+        "reclaimedBytes": 44253184,
+        "reclaimedRegularFileBytes": 43341027,
+        "resourcesClosed": true,
+        "retainedWorkspaceBytes": 3724393,
+        "state": "CLEANUP_COMPLETE"
+      },
+      "jobId": "78fb03df1d2f27cd6976af6276846307568fc97f5132f660a4e76d27c523d7a3",
+      "providerReadbackSha256": "1b8a491b1687469462ebe6aba2f4d79cc98e6888796b1760c30bfd8262fc86dd",
+      "sha256": "1b8a491b1687469462ebe6aba2f4d79cc98e6888796b1760c30bfd8262fc86dd"
+    }
+  ],
+  "sourceCommit": "a10c787ca9c00131a24b27bf2ec02e89fcdbc80a"
+}

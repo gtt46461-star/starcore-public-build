@@ -1,0 +1,25 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.ReportCheckSliceR344Test
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.ReportCheckSliceR344Test:
+INSTRUMENTATION_STATUS: test=fullRawInventoryKeepsTheMissingRequestedMember
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: r344MissingTraining={"trainingInventorySha256":"42c8b6c73b8ac96b873bb0e89a02721e74bacfba4ea5eaf1e583c9433421cce7","verifiedTrainingMembers":0,"missingTrainingEntries":1,"requested":{"table":"research_training_input_v2","member":"training-input-f40d86a69884dbdb9bae237ad842f0a38b2b0afe40d802767b23625ec9a80f2b.scdev","sha256":"f40d86a69884dbdb9bae237ad842f0a38b2b0afe40d802767b23625ec9a80f2b","bytes":42,"state":"MISSING_ORIGINAL"}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.ReportCheckSliceR344Test
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=fullRawInventoryKeepsTheMissingRequestedMember
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 0.008
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1

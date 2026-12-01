@@ -1,0 +1,17 @@
+{
+  "job": {
+    "attempt": 1,
+    "jobId": "f9a1af359cb8c2560f26bb91e75c6eb28aef86a9452154fd9b50010b6abe0ea1",
+    "lastReason": "SQLiteException",
+    "requestId": "f9a1af359cb8c2560f26bb91e75c6eb28aef86a9452154fd9b50010b6abe0ea1",
+    "resumeStage": "BACKUP",
+    "revision": 7,
+    "snapshotBytes": 12288,
+    "stage": "FAILED"
+  },
+  "pointer": {
+    "jobId": "f9a1af359cb8c2560f26bb91e75c6eb28aef86a9452154fd9b50010b6abe0ea1",
+    "requestId": "f9a1af359cb8c2560f26bb91e75c6eb28aef86a9452154fd9b50010b6abe0ea1"
+  },
+  "sourceCommit": "5c7f1b36eaee6036df280e85835bb0fb4ce0b40d"
+}

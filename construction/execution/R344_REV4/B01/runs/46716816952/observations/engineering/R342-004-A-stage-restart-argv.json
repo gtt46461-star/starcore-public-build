@@ -1,0 +1,20 @@
+[
+  "adb",
+  "-s",
+  "emulator-5554",
+  "shell",
+  "am",
+  "instrument",
+  "-w",
+  "-r",
+  "-e",
+  "class",
+  "com.ethk3.novaonepro.r342.R342B02ContractTest#test_r342_004",
+  "-e",
+  "r30Sandbox",
+  "R342_R342_004_a10c787ca9c0_RESTART",
+  "-e",
+  "r342Phase",
+  "stage-restart",
+  "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+]

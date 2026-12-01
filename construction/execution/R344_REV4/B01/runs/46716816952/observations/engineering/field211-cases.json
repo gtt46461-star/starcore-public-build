@@ -1,0 +1,69 @@
+{
+  "planCommit": "c7fd5e8d08e3d8cc361a6b4d6c8fd978fb8fe93f",
+  "repairBatch": "B01",
+  "sourceTree": "2e2717ed3dbb59681196266afed926014605e3f0",
+  "apkSha256": "ea1a52141c0b216791ee81a688e2a9b020afed15bbba0c987c375762f590d141",
+  "buildRun": "46716816952",
+  "caseCatalogSha256": "53d68780fc34ed1396425ce00d10064b3cc801e733356cde75ac712c800ef7cd",
+  "runnerManifestSha256": "72d853224270002645527f2862987fe0ce951ca904eda803c4091045d343660f",
+  "executionId": "46716816952/a10c787ca9c00131a24b27bf2ec02e89fcdbc80a/B01/ea1a52141c0b216791ee81a688e2a9b020afed15bbba0c987c375762f590d141",
+  "cases": {
+    "R344-003": {
+      "field211-b01-group-cancel.log": "07d63f0bc727358b05b99cd0934e179687959cd767da194480d3a495e7f1f8b8",
+      "field211-b01-native-window.log": "ccfdfd8f04921b5c13341f2d01ca018417f20a6a1c9a238dad1a08644bdaa677",
+      "acceptance-window.json": "65bc98fd31545dabd2ac72015dff10dc72a41d27698a893ae702036c5c91c381",
+      "field211-b01-coverage.json": "a501b98740e8a87d312bceacfae4cd4db38da977838854b9e58512f32703477d",
+      "signed-report-readbacks.json": "ae6923293ce3a0b505e0e7386ce7ac8490537805f0ee101c3e542abd1a137a2b"
+    },
+    "R344-004": {
+      "check-memo-retry.jsonl": "ba86d56b6a2e649d79d637bf2086bf4aa983c326c5c73c16f53611589a6653d4",
+      "check-memo-retry-rejections.json": "15d1ded7908467353c918d9c83010c0cbea6b81660c0faf9fcf86a7ac66f4f0f",
+      "field211-b01-memo-budget.log": "18c858621631e07c67c3960682da6f420be488f73736417ab08425328c7280b8",
+      "field211-b01-typed-dependency.log": "08916035936c0d4510c05907f3b81bc047442f47533996a55c1cd2b4462baf60",
+      "field211-b01-native.json": "cccd299fcc64cb8b100cde8714bfbc7a3f340bf0ba005e1fff9f7f79612773f0",
+      "signed-report-readbacks.json": "ae6923293ce3a0b505e0e7386ce7ac8490537805f0ee101c3e542abd1a137a2b"
+    },
+    "R344-005": {
+      "check-resume-transitions.jsonl": "0159ce6ac8a14693b7d761d8e960bef336b5c55669e44cd7280a3b9a023108bd",
+      "check-resume-transitions-rejections.json": "a8c41b1a3c2ba0fa35a09b9c9cca0c21ada268bc6b85678b053dc6a7a60b01d9",
+      "field211-b01-cursor-rejections.log": "c3e511ab298345d291c419e2b8e22056bcf3d41425215d7f13250bcaa31d3d2c",
+      "field211-b01-group-cancel.log": "07d63f0bc727358b05b99cd0934e179687959cd767da194480d3a495e7f1f8b8",
+      "field211-b01-native.json": "cccd299fcc64cb8b100cde8714bfbc7a3f340bf0ba005e1fff9f7f79612773f0",
+      "field211-cancel.json": "be315388e3e168924f44a2aef101ceb9d459b45f75dea8f5195a1382d8f7486a",
+      "field211-share.json": "8e9850d60f2dad4c0104c7efda45db37a06d0ff516d891b471cd2b1ad2847a85",
+      "field211-b01-five-exports.json": "c19f054daf778cc7468cc908eb6c72397ff68bd110dd708cc0c98dc436045933",
+      "field211-predecessor-upgrade.json": "a27ed20a8a4e6060a4a61420ae5d2d7e161e0f19835974d9e73fdc8d647395a8",
+      "upgrade-fixture.log": "0a9d1f4e58fc8570541a0a3558ddff764126777467fc09cfb169c4053d4aa183",
+      "upgrade-checksum-rejected.json": "2107281f7dfa9c1ec7ccb6c4be19f959eba12e63db109fd92c351216c2100dde",
+      "field211-b01-budget-before.json": "a34ab144f6c454918c915a968c8b0f070944341df51d95437416f2707a52e49c",
+      "field211-b01-budget-readback.json": "47a3d1688b598bfd6c06252206a54467356fc3e06979d9c9f0758866990f1186",
+      "field211-b01-low-space-before.json": "8621cb07ea507d0963f71bd8dc78716c4ff08464aa0066e87bf59cde1dc78b0c",
+      "field211-b01-low-space.json": "0a5596273546f83deb92277eebba07110e64f36055c5e665a32eca1ad7a902dc",
+      "signed-report-resume-before.json": "b02d55ba52cb9c474e70014613e124d459b9ab054df5a328dd0fb8acfdf39061",
+      "signed-report-resume-readback.json": "b69df84402e4c8e9a3dbbeedfc188d86b2afc5acc7cbf7c4707f94dcf448c646",
+      "field211-b01-pressure.json": "4dfb6b25383acaf6336c5faf040ed187c07cad79eaa01e95e2a54956924615e7",
+      "field211-b01-pressure.log": "efb0dfd2d31fbc346a3d76e95ba98075cee8087955e465dffb44a67406eae0f1"
+    },
+    "R344-006": {
+      "field211-b01-scope-history.log": "bbc7d2e9e9b771d0784ec7c0b86a4b308bd4348adf61ba9fdb90384eccb33497",
+      "field211-b01-scope.log": "bc1923665befd220b7dceb67c9ae9c2ef65f9b4ac49ed811e5e0027fd45c8e19",
+      "field211-b01-native.json": "cccd299fcc64cb8b100cde8714bfbc7a3f340bf0ba005e1fff9f7f79612773f0",
+      "signed-report-readbacks.json": "ae6923293ce3a0b505e0e7386ce7ac8490537805f0ee101c3e542abd1a137a2b"
+    },
+    "R344-007": {
+      "field211-b01-missing-raw.log": "215c7cf15a2d9ee2fba980f0791ac0808a0c752cf021e5af5e738c4abebc6109",
+      "field211-b01-closure.log": "9da1caf071687bfd69ddb62cd1df732a4aeb57784ae38c07fc678ddc014b9be1",
+      "field211-b01-native.json": "cccd299fcc64cb8b100cde8714bfbc7a3f340bf0ba005e1fff9f7f79612773f0",
+      "signed-report-readbacks.json": "ae6923293ce3a0b505e0e7386ce7ac8490537805f0ee101c3e542abd1a137a2b",
+      "field211-share.json": "8e9850d60f2dad4c0104c7efda45db37a06d0ff516d891b471cd2b1ad2847a85"
+    },
+    "R344-008": {
+      "R341-B02-01-T02-native.log": "1c7aa7654c186944513ac81ccac3dc2b32c47dc885d62ea622ebc1ee41318a0e",
+      "R341-B02-01-T02-events.json": "b884020848e4704ffcbac8767effb12df4fbd02c13198a1a072a324f98038d04",
+      "R341-B02-01-T02-argv.json": "c14c7799745b3be23c94fdb71e7476e74990137d70af16c15c92d48a8a4f2dba",
+      "field211-b01-pressure.json": "4dfb6b25383acaf6336c5faf040ed187c07cad79eaa01e95e2a54956924615e7",
+      "field211-b01-pressure.log": "efb0dfd2d31fbc346a3d76e95ba98075cee8087955e465dffb44a67406eae0f1",
+      "signed-report-readbacks.json": "ae6923293ce3a0b505e0e7386ce7ac8490537805f0ee101c3e542abd1a137a2b"
+    }
+  }
+}
