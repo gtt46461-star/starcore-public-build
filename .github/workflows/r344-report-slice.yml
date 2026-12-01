@@ -1,20 +1,31 @@
-name: R34.4 exact B02 workspace custody on native Android
+name: R34.4 actual chart lifecycle and existing consumption readback
 on:
   push:
     branches: ['verification/r344-b01-slice-20261128']
 permissions:
   contents: read
 jobs:
-  app-snapshot-custody:
+  android-chart-regression:
     runs-on: ubuntu-latest
     timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: typed-consumption-and-budget
+            selector: com.ethk3.novaonepro.strategyv2.R343ConsumptionReportInstrumentedTest,com.ethk3.novaonepro.strategyv2.R335AppliedBudgetTableTest,com.ethk3.novaonepro.strategyv2.R343TypedRuleReportAndroidTest
+          - label: chart-lifecycle
+            selector: com.ethk3.novaonepro.R31ChartLifecycleInstrumentedTest
+          - label: legacy-chart-and-history
+            selector: com.ethk3.novaonepro.R335HotHistoryAndChartsTest
     env:
-      SOURCE_CUSTODY: c7a2a23a979be4ae55aff2c25a1ebf316fa25d53
+      SELECTED_CASES: ${{ matrix.selector }}
+      SOURCE_CUSTODY: 36bb65a000c5e916f2cab042747b9c29985eedb6
     steps:
       - uses: actions/checkout@v4
         with:
           path: app-source
-          ref: c7a2a23a979be4ae55aff2c25a1ebf316fa25d53
+          ref: 36bb65a000c5e916f2cab042747b9c29985eedb6
           fetch-depth: 1
       - uses: actions/setup-java@v4
         with:
@@ -41,11 +52,12 @@ jobs:
           script: >-
             cd app-source && ./gradlew --no-daemon --max-workers=4 :app:connectedDebugAndroidTest
             -Pr30Instrumentation=true
-            -Pandroid.testInstrumentationRunnerArguments.class=com.ethk3.novaonepro.ReportSnapshotRecoveryR344Test
-            -Pandroid.testInstrumentationRunnerArguments.r30Sandbox=R344_CUSTODY_211_B02
+            -Pandroid.testInstrumentationRunnerArguments.class="$SELECTED_CASES"
+            -Pandroid.testInstrumentationRunnerArguments.r30Sandbox=R344_20261201_CHART_SCOPE
+            -Pandroid.testInstrumentationRunnerArguments.field173Context=$(python3 -c 'import base64,json,os; print(base64.urlsafe_b64encode(json.dumps({"sourceCommit":os.environ["SOURCE_CUSTODY"]}).encode()).decode())')
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: r344-b02-custody-native-c7a2a23
+          name: r344-b08-existing-${{ matrix.label }}
           path: app-source/app/build/outputs/androidTest-results/connected
           if-no-files-found: warn
