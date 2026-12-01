@@ -692,6 +692,8 @@ public final class ReportExportServiceCP4 extends Service {
     }
     private boolean validSnapshot(ReportJobJournalCP12.Job job,File snapshot,ActiveControl active)throws Exception {
         if(!verifySnapshotBytesR344(job,snapshot,active))return false;
+        if(reusableQuickCheckR344(job,snapshot))return true;
+        boolean standaloneBeforeCheck=!hasSnapshotSidecar(snapshot);
         active.enter("RESUME_SQLITE_CHECK",120000);
         final android.os.CancellationSignal validationCancellationR334=new android.os.CancellationSignal();
         active.readCancellationR30=validationCancellationR334;
@@ -702,11 +704,21 @@ public final class ReportExportServiceCP4 extends Service {
                 boolean healthy=c.moveToFirst()&&"ok".equals(c.getString(0))&&!c.moveToNext();
                 active.checkpoint();
                 if(!healthy)throw new IOException("REPORT_DURABLE_SNAPSHOT_SQLITE_CHECK");
+                // The next normal journal checkpoint records the proof before more indexing work.
+                job.snapshotQuickCheckSha=standaloneBeforeCheck&&!hasSnapshotSidecar(snapshot)?job.snapshotSha:"";
                 return true;
             }
         } finally {
             if(active.readCancellationR30==validationCancellationR334)active.readCancellationR30=null;
         }
+    }
+    static boolean reusableQuickCheckR344(ReportJobJournalCP12.Job job,File snapshot) {
+        // The caller has already re-hashed the complete reserved snapshot on this attempt.
+        return !job.snapshotSha.isEmpty()&&job.snapshotSha.equals(job.snapshotQuickCheckSha)
+                &&!hasSnapshotSidecar(snapshot);
+    }
+    private static boolean hasSnapshotSidecar(File snapshot) {
+        return new File(snapshot.getPath()+"-wal").exists()||new File(snapshot.getPath()+"-journal").exists();
     }
     private void publish(ReportJobJournalCP12.Job job,ReportJobJournalCP12 journal,File directory,File archive,ActiveControl active)throws Exception {
         active.enter("VERIFYING",120000);ReportArchiveVerifierCP12.Receipt proof=ReportArchiveVerifierCP12.verify(archive,job.jobId,ReportArchiveVerifierCP12.nativeDecoder(NATIVE_BUDGET),active,null);

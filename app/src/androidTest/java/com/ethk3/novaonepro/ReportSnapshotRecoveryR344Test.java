@@ -30,12 +30,28 @@ public final class ReportSnapshotRecoveryR344Test {
 
         assertFalse(ReportAttachmentClosureCP12.isComplete(directory, job.snapshotSha, () -> true));
         assertTrue(ReportExportServiceCP4.verifySnapshotBytesR344(job, image, () -> true));
+        assertFalse(ReportExportServiceCP4.reusableQuickCheckR344(job,image));
         try (SQLiteDatabase reopened = SQLiteDatabase.openDatabase(image.getPath(),null,SQLiteDatabase.OPEN_READONLY);
              android.database.Cursor row = reopened.rawQuery("SELECT value FROM original",null)) {
             assertTrue(row.moveToFirst());
             assertEquals(211,row.getLong(0));
             assertFalse(row.moveToNext());
+            try (android.database.Cursor check = reopened.rawQuery("PRAGMA quick_check",null)) {
+                assertTrue(check.moveToFirst());
+                assertEquals("ok",check.getString(0));
+                assertFalse(check.moveToNext());
+                job.snapshotQuickCheckSha=job.snapshotSha;
+            }
         }
+        assertTrue(ReportExportServiceCP4.reusableQuickCheckR344(
+                ReportJobJournalCP12.Job.parse(job.json().toString()), image));
+        org.json.JSONObject stale = job.json().put("snapshotQuickCheckSha", "3".repeat(64));
+        assertFalse(ReportExportServiceCP4.reusableQuickCheckR344(
+                ReportJobJournalCP12.Job.parse(stale.toString()), image));
+        File sidecar=new File(image.getPath()+"-wal");
+        assertTrue(sidecar.createNewFile());
+        assertFalse(ReportExportServiceCP4.reusableQuickCheckR344(job,image));
+        assertTrue(sidecar.delete());
 
         try (RandomAccessFile bytes = new RandomAccessFile(image,"rw")) {
             int first = bytes.readUnsignedByte();
