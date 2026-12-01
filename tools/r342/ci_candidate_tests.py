@@ -539,10 +539,24 @@ def main():
     baseline_sha = baseline_identity['sha256'] if baseline_identity else BASELINE_APK
     campaign = signed_report_campaign(serial,originals,sha(apk),baseline_sha) if current211 or stage == 'B12' else None
     extra_report_cases = None
+    predecessor_failure = None
     if current211 and current211['repairBatch'] == 'B01':
         sys.path.insert(0,str(ROOT/'tools/r344'))
         observe_isolated_b01_cases(serial, apk, build, originals)
-        verify_previous_field211_upgrade(serial, apk, release, build, originals)
+        try:
+            verify_previous_field211_upgrade(serial, apk, release, build, originals)
+        except Exception as error:
+            # The legacy 211 campaign and the candidate recovery scenarios have
+            # independent installations. Preserve the failed 220 observation.
+            import traceback
+            traceback.print_exc()
+            predecessor_failure = str(error)
+            write_json(originals / 'b01-predecessor-failure.json', {
+                'sourceCommit':source,'apkSha256':build['apkSha256'],'run':build['ciRun'],'error':predecessor_failure})
+            require(re.fullmatch(r'emulator-[0-9]+',serial) and adb(serial,'shell','getprop','ro.kernel.qemu')=='1',
+                    'B01_RECOVERY_REQUIRES_DISPOSABLE_EMULATOR')
+            if adb(serial,'shell','pm','path',PACKAGE):
+                require('Success' in adb(serial,'uninstall',PACKAGE),'B01_DISPOSABLE_PREDECESSOR_CLEANUP')
         extra_report_cases = lambda: run_b01_export_cases(campaign, apk, build, originals)
     cover_install(serial, temp / baseline_name, apk, release, originals, campaign, baseline_identity, extra_report_cases)
 
@@ -575,6 +589,8 @@ def main():
             ROOT, field, field_receipt, field_contract.directory_reader(originals),
             apk_sha=sha(apk), run_id=os.environ['GITHUB_RUN_ID'])
         field_evidence['sha256'] = sha(originals/field_contract.RECEIPT)
+    if predecessor_failure is not None:
+        raise RuntimeError('B01_REQUIRED_PREDECESSOR_UPGRADE_FAILED:' + predecessor_failure)
     if current211:
         owner211.record_cases(current211, originals, sha(apk), os.environ['GITHUB_RUN_ID'])
     receipt = {
