@@ -131,7 +131,9 @@ def signed_report_campaign(serial, originals, apk_sha, baseline_apk_sha=BASELINE
                 reader = subprocess.check_output(['bash', str(ROOT/'tools/r344/share-reader/build.sh')],text=True).splitlines()[-1]
                 require('Success' in adb(serial, 'install', reader), 'FIELD211_SHARE_TEST_RECEIVER_INSTALL')
             if active211 and name == 'candidate-cancel':
-                write_json(originals/'field211-cancel.json', report_interactions.cancel_fresh(driver))
+                from functools import partial
+                entry = partial(report_interactions.open_report,driver) if b01 else driver.report_entry
+                write_json(originals/'field211-cancel.json', report_interactions.cancel_fresh(driver,entry))
                 return
             started = time.monotonic()
             action = '另存完整原始备份（体积大）' if profile == 'FULL_RAW' else driver.CREATE

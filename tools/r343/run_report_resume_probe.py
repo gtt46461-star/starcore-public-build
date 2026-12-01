@@ -100,11 +100,17 @@ def run(destination, build, *, during_zip=False):
 
     ui.commit = build['sourceCommit']
     ui.out = {'reportReadbacks': [], 'activeProfile': 'FULL_RAW'}
-    ui.report_entry('另存完整原始备份（体积大）')
+    entry = ui.report_entry
+    if during_zip and build.get('fieldRepair211',{}).get('repairBatch') == 'B01':
+        from functools import partial
+        sys.path.insert(0,str(ROOT/'tools/r344'))
+        from report_interactions import open_report
+        entry = partial(open_report,ui)
+    entry('另存完整原始备份（体积大）')
     interrupted = interrupt_after_freeze(serial, source_root, prior.get('jobId') if prior else None,
                                          during_zip=during_zip)
     write_json(destination/'signed-report-resume-before.json', interrupted)
-    ui.report_entry('取回上次报告或继续生成')
+    entry('取回上次报告或继续生成')
     reopened = ui.save_report(ui.wait_for_report('candidate-resume'), 'candidate-resume')
     final = device_json(serial, f"{source_root}/jobs/{interrupted['jobId']}/job.json")
     require(reopened['rawEvidenceIncluded'] and reopened['snapshotQuickCheck'] == 'ok'

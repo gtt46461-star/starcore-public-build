@@ -192,7 +192,8 @@ def await_json(driver, path, match, seconds):
     raise RuntimeError("Timed out waiting for " + path)
 
 
-def cancel_fresh(driver):
+def cancel_fresh(driver, entry=None):
+    entry = entry or driver.report_entry
     if not re.fullmatch(r'emulator-[0-9]+',driver.DEVICE) or driver.adb("shell","getprop","ro.kernel.qemu").strip() != "1":
         raise RuntimeError("Cancel campaign requires a disposable Android emulator")
     previous = driver.adb("shell","cat",ROOT+"/current-job.json",check=False)
@@ -212,7 +213,7 @@ def cancel_fresh(driver):
                 and driver.adb("shell", "pidof", "com.starcore.research.r13:diagnostics", check=False).strip())
 
     for attempt in range(2):
-        open_report(driver,launch=attempt == 0)
+        entry(launch=attempt == 0)
         try:
             current=await_json(driver,ROOT+"/current-job.json",full_report,90)
             break
@@ -231,7 +232,7 @@ def cancel_fresh(driver):
         state=json.loads(driver.adb("shell","cat",ROOT+"/jobs/"+job+"/job.json"))
         if state.get("stage") not in ACTIVE_REPORT:
             raise RuntimeError("Cancellation did not catch a live report: "+state.get("stage",""))
-        open_report(driver,"取消未完成的完整报告",launch=False)
+        entry("取消未完成的完整报告",launch=False)
         marker=await_json(driver,ROOT+"/control-r69/cancel-"+job+".json",
                           lambda row:row.get("requestId")==job,30)
     finally:
