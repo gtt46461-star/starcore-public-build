@@ -1,4 +1,4 @@
-name: R34.4 learned optimizer checkpoint and original model readback
+name: R34.4 first raw calibration after an actual engineering freeze
 on:
   push:
     branches: ['verification/r344-report-recovery-20261201']
@@ -12,10 +12,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - source: 0271d6f93f9add25a4bacd31a293dba64cbc338c
-            label: learned-optimizer
-            test: com.ethk3.novaonepro.r952.R343TrainingNativeTest#learnedFamilyCommitsNumericalStepsWithoutTeacherOrSettledPredictions
-            expected: learner,artifactHash,modelHash,developmentReceipt,validationHash,optimizerSteps
+          - source: 83c91d90dc30fec2b8c0864fe4ca321386cf63c8
+            label: first-raw-cal
+            test: com.ethk3.novaonepro.r952.R343TrainingNativeTest#freshlyFrozenFamilyStartsRawCalibrationWithoutAFormalWindow
+            expected: evaluationFreeze,developmentReceipt,rawStudy,rawPredraw,rawTarget,frozenArtifact,numericUpdates
     env:
       ENGINEERING_SOURCE: ${{ matrix.source }}
       CASES: ${{ matrix.test }}
@@ -67,7 +67,7 @@ jobs:
           assert record["sourceCommit"] == source
           assert record["dataScope"]["role"] == "ENGINEERING_SYNTHETIC"
           assert set(os.environ["EXPECTED_READBACK"].split(",")) <= set(record["readback"])
-          assert record["readback"]["optimizerSteps"] > 0
+          assert record["readback"]["numericUpdates"] > 0
           print("R344_NATIVE_NUMERICAL_ORIGINAL",json.dumps(record,sort_keys=True))
           (output/"native-readback.json").write_text(json.dumps(record,indent=2)+"\n")
           PY
