@@ -8,6 +8,7 @@ import com.ethk3.novaonepro.DatabaseCoordinator.ReplayDatasetPhaseR344;
 import com.ethk3.novaonepro.DbStore;
 import com.ethk3.novaonepro.Field173NativeEvidence;
 import com.ethk3.novaonepro.RealtimePressureGateR811;
+import com.ethk3.novaonepro.SchemaDomainCoordinatorR926;
 import com.ethk3.novaonepro.SettlementExecutionGateR819;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -27,6 +28,8 @@ public final class R344PreparedDatasetTest {
                 long wall=System.currentTimeMillis();
                 coordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.WriteContext.of(
                         DatabaseCoordinator.WriteClass.MIGRATION,"R344_TEST_DATASET_SCHEMA"),db->{
+                    RuntimeSchemaR26.ensure(db);
+                    SchemaDomainCoordinatorR926.migrateR31WriteProtocol(db);
                     db.execSQL("CREATE TABLE r344_dataset_fixture(k TEXT PRIMARY KEY, value INTEGER NOT NULL)");
                     db.execSQL("INSERT INTO r26_session(session_id,user_enabled,boot_id,state,heartbeat,actual_progress) VALUES(?,1,?,'RUNNING',?,0)",
                             new Object[]{OWNER,boot,wall});
