@@ -1,4 +1,4 @@
-name: R34.4 read-only snapshot and development regressions on Android
+name: R34.4 prepared writer and original report recovery regressions on Android
 on:
   push:
     branches: ['verification/r344-report-recovery-20261201']
@@ -9,12 +9,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 70
     env:
-      ENGINEERING_SOURCE: 9d0132dd9e5ec5f2f957a554dd3814b075c5b453
+      ENGINEERING_SOURCE: 05fa7558c9b9d8c44845c19b37770dafc1aaada5
     steps:
       - uses: actions/checkout@v4
         with:
           path: app-source
-          ref: 9d0132dd9e5ec5f2f957a554dd3814b075c5b453
+          ref: 05fa7558c9b9d8c44845c19b37770dafc1aaada5
           fetch-depth: 1
       - uses: actions/setup-java@v4
         with:
@@ -43,8 +43,8 @@ jobs:
           script: >-
             cd app-source && ./gradlew --no-daemon --max-workers=4 :app:connectedDebugAndroidTest
             -Pr30Instrumentation=true
-            -Pandroid.testInstrumentationRunnerArguments.class=com.ethk3.novaonepro.ReportCheckSliceR344Test,com.ethk3.novaonepro.ReportSnapshotRecoveryR344Test,com.ethk3.novaonepro.r952.R343TrainingNativeTest#createdFamilyMakesProgressThroughTheExistingTrainingOwner
-            -Pandroid.testInstrumentationRunnerArguments.r30Sandbox=R344_57731121157731121157731121120201
+            -Pandroid.testInstrumentationRunnerArguments.class=com.ethk3.novaonepro.ReportCheckSliceR344Test,com.ethk3.novaonepro.ReportSnapshotRecoveryR344Test,com.ethk3.novaonepro.strategyv2.R344PreparedDatasetTest,com.ethk3.novaonepro.strategyv2.R335PreparedWriterRetryTest
+            -Pandroid.testInstrumentationRunnerArguments.r30Sandbox=R344_57731121157731121157731121120301
             -Pandroid.testInstrumentationRunnerArguments.field173Context=$(python3 -c 'import base64,json,os; print(base64.urlsafe_b64encode(json.dumps({"sourceCommit":os.environ["ENGINEERING_SOURCE"]}).encode()).decode())')
             && adb logcat -d -s STARCORE_R343:I > "$RUNNER_TEMP/r344-android-readback.log"
       - uses: actions/upload-artifact@v4
