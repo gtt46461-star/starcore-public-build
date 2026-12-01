@@ -22,22 +22,48 @@ def await_json(driver, path, match, seconds):
 
 
 def cancel_fresh(driver):
-    previous = driver.adb("shell", "cat", ROOT + "/current-job.json", check=False)
+    if not re.fullmatch(r'emulator-[0-9]+',driver.DEVICE) or driver.adb("shell","getprop","ro.kernel.qemu").strip() != "1":
+        raise RuntimeError("Cancel campaign requires a disposable Android emulator")
+    previous = driver.adb("shell","cat",ROOT+"/current-job.json",check=False)
     try:
-        prior = json.loads(previous)["jobId"]
-    except (ValueError, KeyError):
-        prior = None
+        prior=json.loads(previous)["jobId"]
+    except (ValueError,KeyError):
+        prior=None
     driver.report_entry()
-    current = await_json(driver, ROOT + "/current-job.json",
-                         lambda row: row.get("jobId") != prior and re.fullmatch("[a-f0-9]{64}", row.get("jobId","")), 60)
-    job = current["jobId"]
-    driver.report_entry("取消未完成的完整报告")
-    ack = await_json(driver, ROOT + "/requests/" + job + ".ack.json",
-                     lambda row:row.get("stage") == "CANCELLED" and row.get("jobId") == job, 90)
-    delivery = ROOT + "/jobs/" + job + "/delivery/index.json"
-    if driver.adb("shell", "ls", delivery, check=False).strip() == delivery:
+
+    def full_report(pointer):
+        job=pointer.get("jobId","")
+        if job==prior or job!=pointer.get("requestId") or not re.fullmatch("[a-f0-9]{64}",job):
+            return False
+        state=json.loads(driver.adb("shell","cat",ROOT+"/jobs/"+job+"/job.json"))
+        return (state.get("mode")=="FULL_REPORT" and state.get("jobId")==job
+                and state.get("stage") in ("BACKUP","SNAPSHOT_DURABLE","INDEXING"))
+
+    current=await_json(driver,ROOT+"/current-job.json",full_report,120)
+    job=current["jobId"]
+    pid=driver.adb("shell","pidof","com.starcore.research.r13:diagnostics").strip()
+    if not re.fullmatch("[1-9][0-9]*",pid):
+        raise RuntimeError("Missing exact diagnostics worker")
+    # Keep the identified job in progress while UI automation opens the menu. The main
+    # Activity stays live and must issue the real cancellation command.
+    driver.adb("shell","kill","-STOP",pid)
+    try:
+        state=json.loads(driver.adb("shell","cat",ROOT+"/jobs/"+job+"/job.json"))
+        if state.get("stage") not in ("BACKUP","SNAPSHOT_DURABLE","INDEXING","INDEX_DURABLE","COMPRESSING"):
+            raise RuntimeError("Cancellation did not catch a live report: "+state.get("stage",""))
+        driver.report_entry("取消未完成的完整报告",launch=False)
+        marker=await_json(driver,ROOT+"/control-r69/cancel-"+job+".json",
+                          lambda row:row.get("requestId")==job,30)
+    finally:
+        driver.adb("shell","kill","-CONT",pid,check=False)
+
+    ack=await_json(driver,ROOT+"/requests/"+job+".ack.json",
+                   lambda row:row.get("stage")=="CANCELLED" and row.get("requestId")==job,120)
+    delivery=ROOT+"/jobs/"+job+"/delivery/index.json"
+    if driver.adb("shell","ls",delivery,check=False).strip()==delivery:
         raise RuntimeError("Cancelled job unexpectedly published its index")
-    return {"jobId":job,"terminal":ack["stage"],"published":False}
+    return {"jobId":job,"terminal":ack["stage"],"published":False,
+            "cancelMarker":marker,"stageBeforeCancellation":state["stage"]}
 
 
 def delivery_index(driver, job):

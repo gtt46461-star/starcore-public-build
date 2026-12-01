@@ -110,10 +110,6 @@ def signed_report_campaign(serial, originals, apk_sha, baseline_apk_sha=BASELINE
         if active211:
             sys.path.insert(0,str(ROOT/'tools/r344'))
             import report_interactions
-        if active211 and name == 'candidate-1':
-            reader = subprocess.check_output(['bash', str(ROOT/'tools/r344/share-reader/build.sh')],text=True).splitlines()[-1]
-            require('Success' in adb(serial, 'install', reader), 'FIELD211_SHARE_TEST_RECEIVER_INSTALL')
-            write_json(originals/'field211-cancel.json', report_interactions.cancel_fresh(driver))
         if active211 and name != 'baseline':
             # Previous test has reached its terminal job and read back the destination.
             # Each new request enters through a fresh Activity on this disposable emulator.
@@ -123,6 +119,11 @@ def signed_report_campaign(serial, originals, apk_sha, baseline_apk_sha=BASELINE
         driver.commit = source
         driver.out = {'reportReadbacks': records, 'activeProfile': profile}
         try:
+            if active211 and name == 'candidate-1':
+                reader = subprocess.check_output(['bash', str(ROOT/'tools/r344/share-reader/build.sh')],text=True).splitlines()[-1]
+                require('Success' in adb(serial, 'install', reader), 'FIELD211_SHARE_TEST_RECEIVER_INSTALL')
+                write_json(originals/'field211-cancel.json', report_interactions.cancel_fresh(driver))
+                adb(serial, 'shell', 'am', 'force-stop', PACKAGE)
             driver.report_entry('另存完整原始备份（体积大）' if profile == 'FULL_RAW' else driver.CREATE)
             ready = driver.wait_for_report(name)
             shared = report_interactions.receive(driver, ready) if name == 'candidate-share' else None
