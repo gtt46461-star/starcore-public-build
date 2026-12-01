@@ -5793,12 +5793,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c067b8ff3280c2e5749f1358fc8e637482651a7ce81e694209638c9a68adbed4",
+      "after_sha256": "fe30790de82bc1dce72bf6767d59ae1166794d6e3a74c767a10a5dbb1be04d0a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchProvenanceGraphR30R1.java",
-      "rationale": "Bind actual gradient transition originals to exact checkpoint, input, role and model version read by the strategy.",
-      "reviewer": "STARCORE R34.2 B08 source review"
+      "rationale": "Reviewed sealed R18 projection only. A matching read-only original receipt is required for each REAL edge. Keep original verification SQL, exact settlement identity and scope, frozen authorization, and other graph owners unchanged.",
+      "reviewer": "CODEX_R344_040"
     },
     {
       "after_role": "POLICY",
@@ -10367,7 +10367,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "1a719c1964ea6de20b994600e6e2cae8a3118cb38abbe735beb179109d393678",
+  "reviewed_input_provenance_sha256": "72b9f07c957e7e976605aba82e4ad276458692359a47a22d0056ac271960c536",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
