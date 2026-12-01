@@ -1,0 +1,103 @@
+{
+  "command": "python -B compare_field_budget_registry.py <application> table-inventory220-with-bytes.json",
+  "applicationCommit": "ac84d95dfa57190111cc9ec9727419a9b7093e82",
+  "registrySourceSha256": "c0917c0cf2af25a1e65265bf5d6dbb2a24c5378a41578bcf86115bb45a0f6152",
+  "registryPath": "app/src/main/java/com/ethk3/novaonepro/RetentionTableRegistryCP12.java",
+  "historicalReportSha256": "adbeffd5ebae9305cfbd2057589d882448bbf04a94e11e984eecf71bd3ca30bf",
+  "historicalSnapshotSha256": "522c74c37b9675b67dcfedbfe3d97020429452f0bb77237ff8f04e3a825c68dc",
+  "censusMemberSha256": "744f1717a3bdff9e2324ee144743f6e4e41d5c3dcc8c9642dcce4bc8bdf00ac7",
+  "inventorySha256": "7fc249bf12af9f33a70c1b70bdf85e2cfa558044aac1fedcab4bc32ad8b98076",
+  "historicalTables": 826,
+  "registeredOwners": 43,
+  "historicalTablesRetainingAtLeast5000": [
+    "app_state",
+    "b03_transaction_audit",
+    "draw_dependency_input_cp12",
+    "draws",
+    "r26_feedback",
+    "r27_chart_cache",
+    "r30_writer_hold",
+    "r31_commit_receipt",
+    "r31_fetch_timing",
+    "r31_source_event",
+    "r335_fault_original",
+    "r341_runtime_event_scope",
+    "r974_prediction_rejection",
+    "research_atom_spec_v2",
+    "research_consumer_choice_r932",
+    "research_evidence_archive_member_v2",
+    "research_row_revision_v2",
+    "v51_number_event",
+    "v57_analysis_request_r36",
+    "v57_attempt_resource_r927",
+    "v57_batch34_capture_transition_r930",
+    "v57_batch34_evidence_link_r930",
+    "v57_batch34_policy_outcome_r930",
+    "v57_critical_error_r815",
+    "v57_draw_canonical_r811",
+    "v57_draw_provenance_r811",
+    "v57_fetch_ledger_r925",
+    "v57_issue_projection_r926",
+    "v57_k3_action_space_1200",
+    "v57_research_action_label_r811",
+    "v57_research_expert_outcome_r811",
+    "v57_research_task_r967",
+    "v57_runtime_event_outbox_r926",
+    "v57_runtime_event_r926",
+    "v57_runtime_health_r35",
+    "v57_settlement_task_r36"
+  ],
+  "unregisteredRetainingAtLeast5000": [],
+  "largestOtherPageOwners": [
+    {
+      "table": "v51_position_action",
+      "physicalBytes": 7688192,
+      "retainedRows": 3621
+    },
+    {
+      "table": "v57_shadow_observation_r35",
+      "physicalBytes": 7458816,
+      "retainedRows": 3366
+    },
+    {
+      "table": "r26_training_step",
+      "physicalBytes": 5468160,
+      "retainedRows": 3453
+    },
+    {
+      "table": "r30_decision_explain",
+      "physicalBytes": 5435392,
+      "retainedRows": 3653
+    },
+    {
+      "table": "research_long_snapshot_r80",
+      "physicalBytes": 5222400,
+      "retainedRows": 1677
+    },
+    {
+      "table": "v51_issue_prediction",
+      "physicalBytes": 5136384,
+      "retainedRows": 3581
+    },
+    {
+      "table": "v57_legacy_postsettlement_context_r919",
+      "physicalBytes": 4747264,
+      "retainedRows": 3014
+    },
+    {
+      "table": "v57_legacy_predraw_context_r915",
+      "physicalBytes": 4694016,
+      "retainedRows": 3365
+    },
+    {
+      "table": "r30_atomnet_sample",
+      "physicalBytes": 4608000,
+      "retainedRows": 2150
+    },
+    {
+      "table": "v57_controlled_opportunity_r922",
+      "physicalBytes": 4583424,
+      "retainedRows": 3493
+    }
+  ]
+}
