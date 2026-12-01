@@ -579,7 +579,7 @@ public final class ResearchPoolR27 implements AutoCloseable {
             db.execSQL("UPDATE r31_runtime_fault SET occurrences=occurrences+1,last_wall_ms=?,last_elapsed_ms=?,last_cause_chain_json=?,last_stack=?,last_stack_hash=?,byte_count=? WHERE event_id=?",
                     new Object[] {wall, elapsed, fault.causeChainJson, fault.stack, fault.stackHash, nextBytes, eventId});
         } else {
-            eventId = StatsR27.sha256(task + "|" + owner + "|" + fault.fingerprint + "|" + minute);
+            eventId = RuntimeFaultOriginalStoreR335.taskFaultRevision(db,task,owner,fault.fingerprint,minute);
             db.execSQL("INSERT INTO r31_runtime_fault(event_id,task_id,owner_epoch,fence,operation,phase,category,root_fingerprint,minute_bucket,cause_chain_json,stack,stack_hash,last_cause_chain_json,last_stack,last_stack_hash,commit_outcome,boot_id,first_wall_ms,last_wall_ms,first_elapsed_ms,last_elapsed_ms,occurrences,byte_count) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                     new Object[] {eventId, task, owner, claim == null ? null : claim.fence, fault.operation, fault.phase == null || fault.phase.isEmpty() ? RuntimeFaultEvidenceR31.clean(phase, 64) : fault.phase, fault.category, fault.fingerprint, minute, fault.causeChainJson, fault.stack, fault.stackHash, fault.causeChainJson, fault.stack, fault.stackHash, fault.commitOutcome, IssueTimelineWriterR30.bootId(), wall, wall, elapsed, elapsed, 1, nextBytes});
         }

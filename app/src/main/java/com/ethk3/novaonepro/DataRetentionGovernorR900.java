@@ -162,7 +162,12 @@ public final class DataRetentionGovernorR900 {
         ArrayList<RetentionArchiveProtocolCP12.RowVersion> rows=new ArrayList<>();int keyBytes=0;LiveKeyShapeCP12 keyShape=new LiveKeyShapeCP12(db,table);
         String sql="SELECT \""+table+"\".rowid,COALESCE((SELECT r.generation FROM research_row_revision_v2 r WHERE r.source_table=? AND r.source_rowid=\""+table+"\".rowid),0) FROM \""+table+"\" WHERE "+rule.eligibleSql+unarchived+" ORDER BY \""+table+"\".rowid LIMIT 128";
         String[] predicate=rule.args(cutoff.issue,cutoff.openTime),args=new String[predicate.length+1];args[0]=table;System.arraycopy(predicate,0,args,1,predicate.length);
-        try(Cursor c=db.rawQuery(sql,args)){while(c.moveToNext()){int bytes=canonicalLiveKeyCP12(db,keyShape,c.getLong(0),"0000000000000000000000000000000000000000000000000000000000000000").length;if(keyBytes>RetentionArchiveProtocolCP12.MAX_KEY_TOTAL-bytes)break;keyBytes+=bytes;if(rows.size()>=StalePageR31.cap(table))break;rows.add(new RetentionArchiveProtocolCP12.RowVersion(c.getLong(0),c.getLong(1)));if(ResearchWorkBudgetR927.remainingMs()<20)break;}}
+        try(Cursor c=db.rawQuery(sql,args)){while(c.moveToNext()){
+            if(DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB.equals(table)){
+                if(!rows.isEmpty()||RealtimePressureGateR811.hasActiveCriticalWork())break;
+                if(!DeferredEvidenceWriterR36.archivedInputMatchesR344(db,c.getLong(0)))continue;
+            }
+            int bytes=canonicalLiveKeyCP12(db,keyShape,c.getLong(0),"0000000000000000000000000000000000000000000000000000000000000000").length;if(keyBytes>RetentionArchiveProtocolCP12.MAX_KEY_TOTAL-bytes)break;keyBytes+=bytes;if(rows.size()>=StalePageR31.cap(table))break;rows.add(new RetentionArchiveProtocolCP12.RowVersion(c.getLong(0),c.getLong(1)));if(ResearchWorkBudgetR927.remainingMs()<20)break;}}
         if(rows.isEmpty())return null;
         return new RetentionArchiveProtocolCP12.Page(table,cutoff.issue,cutoff.openTime,schemaHashCP12(db,table),ReleaseManifestR926.MANIFEST_SHA256,RetentionTableRegistryCP12.hashForTable(table),rows);
     }

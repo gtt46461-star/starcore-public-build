@@ -411,7 +411,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "278ad8b5f981a1d6c4aa1d166468ed14fca8c120ecad3000153b91c14ed31855",
+      "after_sha256": "dd73e21fedb30903fe27d8ea3a7591e85bc86b94ee58c3db41540433684a85a0",
       "before_role": "NUMERIC",
       "before_sha256": "b535ee57f6c9db464a0eaa0c115eb69f50a90ffd291e3fe6fb01c01a1995d4a6",
       "path": "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java",
@@ -528,12 +528,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2c357bfcac9f3fa81e1052ee3c4e19426e8b9ad8023fda8bccf48191ec0a55a7",
+      "after_sha256": "f7b00f5d7b7b4eac935cb02e1e53bbc42dd9e79648a0cc1df898ad1b5ab6b32f",
       "before_role": "NUMERIC",
       "before_sha256": "c1177009f6aca1fffb3deb93027884cca67468c636b6bc974171f7308de3e46e",
       "path": "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceWriterR36.java",
-      "rationale": "Persist the compact lease first then reassemble immutable snapshot in verified bounded read slices and give first dispatch to unfinished current core work.",
-      "reviewer": "STARCORE R34.2 B04 source review"
+      "rationale": "R344-010 checks materialized output identities and actual downstream acknowledgements before retirement.",
+      "reviewer": "STARCORE B02 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -1671,12 +1671,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6efe58ceec95d51e1de2767875b8ddd495199c05ae6691b753377da6b4fd66ee",
+      "after_sha256": "544956ac427cf5d9fa41ef89ddc627fa042d6358ba5e1a5f6710563f1cf0c158",
       "before_role": "NUMERIC",
       "before_sha256": "c475c34bb944bc26af9e5b6ec2f433302fd5acadc7803a0884c93871519be215",
       "path": "app/src/main/java/com/ethk3/novaonepro/RetentionTableRegistryCP12.java",
-      "rationale": "Register completed raw transport trace rows with the existing paged archive and exact raw byte readback path.",
-      "reviewer": "R34.1 B10 disk admission, custody and actual chronology review"
+      "rationale": "R344-010 exposes the measured table budget and protected retention ownership for high growth tables.",
+      "reviewer": "STARCORE B02 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -1734,7 +1734,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "180d24e06c28a6e7dce69d8dee9fdaf3cea1d67b74f13116e3c91484362fb25a",
+      "after_sha256": "cfa28db1e0d8087db90fec28f466298d928997b0a5399c7607b2169d2933cdc3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeFaultOriginalStoreR335.java",
@@ -5793,12 +5793,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a59aa581c392fa9ba82963ef38885565fb954d5479d7abe4a04c8119db0a9125",
+      "after_sha256": "4e71390adfa673d4181f6ed2632583fd48367db2cb94ce5c9b8afb6f60a746b3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchPoolR27.java",
-      "rationale": "Apply the shared permit rule in the scheduler readiness probe as well as acquisition. Retain the existing dependency role and invalidate prior numerical qualification.",
-      "reviewer": "STARCORE R34.4 exact 211 source review"
+      "rationale": "R344-011 resumes the exact task fault producer revision from byte-bound archive receipts when a closed minute recurs.",
+      "reviewer": "STARCORE B02 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -10376,7 +10376,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "af66c3c4c681f0c6131a19f20f2a56da9c30c7f3f4a75b54a348e06b5b4afed3",
+  "reviewed_input_provenance_sha256": "5575919e211ce0444f105c46045cb188c193aa11e5319f27a8f183c0595447c5",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

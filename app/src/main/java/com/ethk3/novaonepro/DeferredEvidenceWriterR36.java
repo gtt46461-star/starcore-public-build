@@ -674,19 +674,8 @@ public final class DeferredEvidenceWriterR36 {
         cv.put("meta_blob", x.metaBlob);
         cv.put("action_hash", x.actionHash);
         cv.put("record_hash", x.recordHash);
-        long id =
-                db.insertWithOnConflict(
-                        V51Repository.ACTION_SPACE, null, cv, SQLiteDatabase.CONFLICT_IGNORE);
-        if (id < 0
-                && !hashMatches(
-                        db,
-                        V51Repository.ACTION_SPACE,
-                        s.targetIssue,
-                        x.position,
-                        x.n1,
-                        x.n2,
-                        x.n3,
-                        x.recordHash))
+        db.insertWithOnConflict(V51Repository.ACTION_SPACE,null,cv,SQLiteDatabase.CONFLICT_IGNORE);
+        if (!actionMatches(db,s,x))
             throw new IllegalStateException(
                     "DEFERRED_ACTION_CONFLICT_"
                             + x.position
@@ -851,34 +840,67 @@ public final class DeferredEvidenceWriterR36 {
         }
     }
 
-    private static boolean hashMatches(
-            SQLiteDatabase db,
-            String table,
-            String target,
-            int p,
-            int n1,
-            int n2,
-            int n3,
-            String hash) {
-        Cursor c = null;
-        try {
-            c =
-                    db.rawQuery(
-                            "SELECT record_hash FROM "
-                                    + table
-                                    + " WHERE target_issue=? AND position=? AND n1=? AND n2=? AND"
-                                    + " n3=? LIMIT 1",
-                            new String[] {
-                                target,
-                                String.valueOf(p),
-                                String.valueOf(n1),
-                                String.valueOf(n2),
-                                String.valueOf(n3)
-                            });
-            return c.moveToFirst() && hash.equals(safe(c.getString(0)));
-        } finally {
-            if (c != null) c.close();
+    /** Verify the values used for ranking and replay as well as the claimed hash. */
+    private static boolean actionMatches(SQLiteDatabase db,DeferredEvidenceSnapshotR36.Snapshot snapshot,
+                                        DeferredEvidenceSnapshotR36.ActionRow action){
+        String[] key={snapshot.targetIssue,String.valueOf(action.position),String.valueOf(action.n1),
+                String.valueOf(action.n2),String.valueOf(action.n3)};
+        try(Cursor row=db.rawQuery("SELECT n4,raw_action_p,rank_score,selected_hit_p,rank_no,fingerprint,meta_blob,"
+                +"action_hash,record_hash,bundle_hash,contract_hash,game_code FROM "+V51Repository.ACTION_SPACE
+                +" WHERE target_issue=? AND position=? AND n1=? AND n2=? AND n3=?",key)){
+            return row.moveToFirst() && !row.isNull(0) && row.getInt(0)==action.n4
+                    && !row.isNull(1) && row.getDouble(1)==action.rawActionP
+                    && !row.isNull(2) && row.getDouble(2)==action.rankScore
+                    && !row.isNull(3) && row.getDouble(3)==action.selectedHitP
+                    && !row.isNull(4) && row.getInt(4)==action.rank
+                    && action.fingerprint.equals(row.getString(5)) && action.metaBlob.equals(row.getString(6))
+                    && action.actionHash.equals(row.getString(7)) && action.recordHash.equals(row.getString(8))
+                    && snapshot.bundleHash.equals(row.getString(9)) && snapshot.contractHash.equals(row.getString(10))
+                    && V51Repository.GAME_CODE.equals(row.getString(11)) && !row.moveToNext();
         }
+    }
+
+    /** Validate original bytes against both the producer identity and downstream research evidence.
+     * Called outside the writer when selecting a closed deferred job. The prune owner separately
+     * rechecks its generation and all live consumer pins in the deletion transaction. */
+    static boolean archivedInputMatchesR344(SQLiteDatabase db,long rowid){
+        if(db.inTransaction())throw new IllegalStateException("DEFERRED_ARCHIVE_READER_REQUIRED");
+        String job=DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB;
+        String[] id={Long.toString(rowid)};
+        String issue,hash;
+        int length;
+        try(Cursor c=db.rawQuery("SELECT target_issue,snapshot_hash,length(snapshot_blob) FROM "+job+" WHERE rowid=?",id)){
+            if(!c.moveToFirst()||c.isNull(2))return false;
+            issue=c.getString(0);hash=c.getString(1);length=c.getInt(2);
+        }
+        if(length<1||length>AppConfig.R36_SNAPSHOT_MAX_BYTES)return false;
+        byte[] body=new byte[length];
+        for(int at=0;at<length;){
+            if(Thread.currentThread().isInterrupted()||RealtimePressureGateR811.hasActiveCriticalWork())return false;
+            int size=Math.min(32768,length-at);
+            try(Cursor c=db.rawQuery("SELECT substr(snapshot_blob,?,?) FROM "+job+" WHERE rowid=? AND snapshot_hash=?",
+                    new String[]{Integer.toString(at+1),Integer.toString(size),id[0],hash})){
+                if(!c.moveToFirst()||c.isNull(0))return false;
+                byte[] part=c.getBlob(0);
+                if(part.length!=size)return false;
+                System.arraycopy(part,0,body,at,size);
+            }
+            at+=size;
+        }
+        if(!DeferredEvidenceSnapshotR36.sha256(body).equals(hash))return false;
+        try{
+            DeferredEvidenceSnapshotR36.Snapshot snapshot=DeferredEvidenceSnapshotR36.decode(body);
+            if(!issue.equals(snapshot.targetIssue)||snapshot.numbers.size()!=100||snapshot.actions.size()!=1200)return false;
+            String detail="snapshot_hash="+hash+"|action_space_hash="+snapshot.actionSpaceHash;
+            String payload=V51ChecksumEngine.sha256("R930_FULL|"+issue+"|"+hash+"|"+snapshot.actionSpaceHash);
+            String evidence=V51ChecksumEngine.sha256("R930_EVIDENCE|"+ReleaseManifestR926.GAME_CODE+"|"+issue
+                    +"|FULL_1200_ACTION_EVIDENCE|"+payload);
+            try(Cursor c=db.rawQuery("SELECT 1 FROM "+Batch34SchemaR930.TABLE_EVIDENCE_LINK
+                    +" WHERE evidence_id=? AND target_issue=? AND evidence_type='FULL_1200_ACTION_EVIDENCE'"
+                    +" AND payload_hash=? AND detail=?",new String[]{evidence,issue,payload,detail})){
+                return c.moveToFirst();
+            }
+        }catch(Exception damaged){return false;}
     }
 
     private static boolean simpleHashMatches(

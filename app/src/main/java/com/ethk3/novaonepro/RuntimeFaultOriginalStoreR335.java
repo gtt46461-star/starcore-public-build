@@ -11,7 +11,7 @@ import java.io.*;
 import java.nio.ByteBuffer;
 import java.util.*;
 
-/** One immutable WRITER_HOLD original per slice. No aggregate fault is retired by this owner. */
+/** One byte-verified writer original or closed producer revision per maintenance slice. */
 public final class RuntimeFaultOriginalStoreR335 implements RuntimeFaultArchiveB01.Worker {
     public static final String DOMAIN="RESEARCH_R335_FAULT_ORIGINAL",DIRECTORY="r335-fault-originals";
     public static final String OVERFLOW_OPERATION = "R335_FAULT_ARCHIVE_OVERFLOW";
@@ -82,6 +82,39 @@ public final class RuntimeFaultOriginalStoreR335 implements RuntimeFaultArchiveB
             &&"NOT_CAPTURED_NO_BUSINESS_THROWABLE".equals(v.get("stack"))
             &&Objects.equals(v.get("stack"),v.get("last_stack"))
             &&Objects.equals(v.get("stack_hash"),v.get("last_stack_hash"));
+    }
+    /** Follow only the exact immutable archive receipts of this producer's original event key. */
+    public static String taskFaultRevision(SQLiteDatabase db,String task,String owner,String fingerprint,long minute){
+        String event=StatsR27.sha256(task+"|"+owner+"|"+fingerprint+"|"+minute);
+        if(!hasTable(db,"r335_fault_original"))return event;
+        for(int revision=0;revision<64;revision++){
+            try(Cursor c=db.rawQuery("SELECT original_hash,original_bytes,receipt_key FROM r335_fault_original WHERE event_id=?",new String[]{event})){
+                if(!c.moveToFirst())return event;
+                String hash=c.getString(0);
+                try{requireLocatorReceipt(db,event,hash,c.getLong(1),c.getString(2));}
+                catch(IOException invalid){throw new IllegalStateException("R344_MUTABLE_REVISION_RECEIPT",invalid);}
+                event=StatsR27.sha256("R344_TASK_FAULT_NEXT|"+event+"|"+hash);
+            }
+        }
+        throw new IllegalStateException("R344_MUTABLE_REVISION_CHAIN_BOUND");
+    }
+
+    private static boolean canSeal(SQLiteDatabase db,byte[] body,long now)throws IOException {
+        if(independent(body))return true;
+        Map<String,Object> row=FaultOriginalCodecR335.values(body);
+        Object fingerprint=row.get("root_fingerprint"),minute=row.get("minute_bucket");
+        if(!(fingerprint instanceof String)||!((String)fingerprint).matches("[a-f0-9]{64}")||!(minute instanceof Long))return false;
+        long bucket=(Long)minute;
+        if(bucket<0||bucket>=Math.floorDiv(now,60000L)
+                ||!(row.get("occurrences") instanceof Long)||(Long)row.get("occurrences")<1
+                ||!(row.get("first_wall_ms") instanceof Long)||!(row.get("last_wall_ms") instanceof Long)
+                ||Math.floorDiv((Long)row.get("first_wall_ms"),60000L)!=bucket
+                ||Math.floorDiv((Long)row.get("last_wall_ms"),60000L)!=bucket)return false;
+        if(!(row.get("stack") instanceof String)||!(row.get("last_stack") instanceof String)
+                ||!StatsR27.sha256((String)row.get("stack")).equals(row.get("stack_hash"))
+                ||!StatsR27.sha256((String)row.get("last_stack")).equals(row.get("last_stack_hash")))return false;
+        return row.get("event_id").equals(taskFaultRevision(db,(String)row.get("task_id"),
+                (String)row.get("owner_epoch"),(String)fingerprint,bucket));
     }
     private static final class Work {
         long revision,fence;String after,event,hash,stage,owner;
@@ -160,12 +193,12 @@ public final class RuntimeFaultOriginalStoreR335 implements RuntimeFaultArchiveB
                 if(selected==null){
                     long count=scalar(db,"SELECT count(*) FROM r31_runtime_fault"),bytes=scalar(db,"SELECT coalesce(sum(byte_count),0) FROM r31_runtime_fault");
                     if(count<=ROWS_TARGET&&bytes<=BYTES_TARGET)return retain(RuntimeFaultArchiveB01.State.NO_ELIGIBLE_VERIFIED,"HOT_CAPACITY_WITHIN_TARGET");
-                    try(Cursor c=db.rawQuery("SELECT event_id FROM r31_runtime_fault WHERE category='WRITER_HOLD' AND phase='WRITER_UNLOCKED' ORDER BY CASE WHEN event_id>? THEN 0 ELSE 1 END,event_id LIMIT 1",new String[]{prior.after})){if(c.moveToFirst())selected=c.getString(0);}
+                    try(Cursor c=db.rawQuery("SELECT event_id FROM r31_runtime_fault WHERE (category='WRITER_HOLD' AND phase='WRITER_UNLOCKED') OR (length(root_fingerprint)=64 AND length(event_id)=64 AND minute_bucket<CAST(? AS INTEGER)) ORDER BY CASE WHEN event_id>? THEN 0 ELSE 1 END,event_id LIMIT 1",new String[]{Long.toString(Math.floorDiv(System.currentTimeMillis(),60000L)),prior.after})){if(c.moveToFirst())selected=c.getString(0);}
                     if(selected==null)return retain(RuntimeFaultArchiveB01.State.BLOCKED_PROTECTED,"ONLY_MUTABLE_OR_UNKNOWN_FAULT_PRODUCERS_REMAIN");
                 }
                 final String event=selected;byte[] body=hot(db,event);
                 if(body==null)return retain(RuntimeFaultArchiveB01.State.WAIT_VERIFIED,"SELECTED_HOT_ORIGINAL_MISSING:"+event);
-                if(!independent(body)||WriterHoldFaultsR31.retainsHotOriginalR33(event)){
+                if(!canSeal(db,body,System.currentTimeMillis())||WriterHoldFaultsR31.retainsHotOriginalR33(event)){
                     advanceSkipped(store,prior,event,"PROTECTED");return retain(RuntimeFaultArchiveB01.State.BLOCKED_PROTECTED,"PRODUCER_PENDING_OR_MUTABLE:"+event);
                 }
                 final String hash=FaultOriginalCodecR335.sha256(body);final Map<String,Object> values=FaultOriginalCodecR335.values(body);
@@ -186,7 +219,7 @@ public final class RuntimeFaultOriginalStoreR335 implements RuntimeFaultArchiveB
                     Work current=work(tx);
                     if(current.revision!=claim.revision||current.fence!=claim.fence||!current.owner.equals(claim.owner)||!current.hash.equals(hash)||!current.event.equals(event)||!"PREPARING".equals(current.stage))throw new IllegalStateException("R335_FAULT_ARCHIVE_FENCE");
                     if(cancelled(deadline)||WriterHoldFaultsR31.retainsHotOriginalR33(event))throw new IllegalStateException("DEPENDENCY(R335_FAULT_ORIGINAL_PINNED)");
-                    byte[] actual=hot(tx,event);if(actual==null||!Arrays.equals(body,actual)||!independent(actual))throw new IllegalStateException("R335_FAULT_ARCHIVE_STALE_ORIGINAL");
+                    byte[] actual=hot(tx,event);if(actual==null||!Arrays.equals(body,actual)||!canSeal(tx,actual,System.currentTimeMillis()))throw new IllegalStateException("R335_FAULT_ARCHIVE_STALE_ORIGINAL");
                     tx.execSQL("INSERT INTO r335_fault_original("+LOCATOR_COLUMNS+") VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",new Object[]{event,hash,body.length,FaultOriginalCodecR335.CODEC,DIRECTORY+"/"+hash+".row",values.get("owner_epoch"),values.get("task_id"),values.get("category"),values.get("last_wall_ms"),key,ReleaseManifestR926.MANIFEST_SHA256,System.currentTimeMillis()});
                     tx.execSQL("DELETE FROM r31_runtime_fault WHERE event_id=?",new Object[]{event});
                     if(scalar(tx,"SELECT changes()")!=1)throw new IllegalStateException("R335_FAULT_ARCHIVE_DELETE_COUNT");
@@ -418,7 +451,7 @@ public final class RuntimeFaultOriginalStoreR335 implements RuntimeFaultArchiveB
         return out;
     }
     public static Map<String,Object> report(SQLiteDatabase db){
-        Map<String,Object> out=new LinkedHashMap<>();out.put("schemaReady",ready(db));out.put("scope","INDEPENDENT_IMMUTABLE_WRITER_HOLD_ONLY; MUTABLE_TASK_FAULTS_RETAINED_HOT");
+        Map<String,Object> out=new LinkedHashMap<>();out.put("schemaReady",ready(db));out.put("scope","VERIFIED_WRITER_ORIGINALS_AND_SEALED_TASK_REVISIONS; OPEN_AND_UNKNOWN_PRODUCERS_RETAINED_HOT");
         out.put("physicalBytesReleased",null);out.put("releaseMeaning","HOT_QUOTA_ROWS_ONLY; NO_SQLITE_FILE_SHRINK_CLAIM");out.put("originalExpiry","NONE; ALL_LOCATORS_AND_CAS_PROTECTED");
         if(ready(db)){out.put("coldOriginals",scalar(db,"SELECT count(*) FROM r335_fault_original"));out.put("coldOriginalBytes",scalar(db,"SELECT coalesce(sum(original_bytes),0) FROM r335_fault_original"));Work w=work(db);out.put("workRevision",w.revision);out.put("afterEvent",w.after);out.put("selectedEvent",w.event);out.put("selectedHash",w.hash);out.put("stage",w.stage);out.put("workerFence",w.fence);out.put("owner",w.owner);}
         return out;
