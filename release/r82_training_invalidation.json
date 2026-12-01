@@ -2373,12 +2373,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9d715c67e9f140aba58d691564eb5c26c81a726d79c18c80b1bd1aabe92cebd0",
+      "after_sha256": "6ad2b005319b3eea61d142c94dd8b35231435a9a2c7143721c1b612f4ada561d",
       "before_role": "NUMERIC",
       "before_sha256": "47c9431ba3f57a5690891e855079a56b45ec9029ff711733a647f31af4f41f05",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
-      "rationale": "Original development production schedules rolling work from validated inputs through existing quotas and original lifecycle ownership.",
-      "reviewer": "STARCORE R34.3-173 exact PATCHSET review"
+      "rationale": "Reserve time from the existing cooperative budget for serializing and committing each optimizer slice. Reuse the single already-verified immutable feature prefix inside the same fenced lease. Kernels, optimizer order, row verification, external priority, evidence vocabulary and certification rules stay intact.",
+      "reviewer": "R344-B06-numerical-admission-review"
     },
     {
       "after_role": "NUMERIC",
@@ -10367,7 +10367,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "0a69d8e9ad23a5c26aa6681ea79d32e6e4972aa8106c4667f6c6c1b25a043458",
+  "reviewed_input_provenance_sha256": "2ad5152ccca8a3d961008351482ba2c3b362b2d12def31fc9b344dbff074852f",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

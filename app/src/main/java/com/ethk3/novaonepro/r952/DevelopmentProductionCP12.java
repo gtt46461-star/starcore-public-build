@@ -16,6 +16,7 @@ import java.util.*;
 public final class DevelopmentProductionCP12 {
     private DevelopmentProductionCP12() {}
     private static final String ZERO=String.join("",Collections.nCopies(64,"0"));
+    private static final long NUMERICAL_COMMIT_RUNWAY_NS=150_000_000L;
     // Recomputable, process-local prepared pages. They confer no lease, receipt or
     // training authority. Every publication rechecks the original protocol/prefix
     // inside the existing owner's transaction. A restart uses the durable cursor.
@@ -206,10 +207,11 @@ public final class DevelopmentProductionCP12 {
         Program program=CandidateCompilerR952.compile(ast,ast.graphSpec.manifest,readSpecs(db,ast));
         long margin=lease.monotonicUntil-TimeSourceR811.monoNowMs()-50L;if(margin<=0)throw new Wait("TASK_LEASE_EXPIRED");
         long end=Math.min(deadlineNs,System.nanoTime()+margin*1000000L);MemoryBudgetCP4 modelBudget=RuntimeMemoryGuardR811.algorithmModelBudget();
+        FeaturePrefix prefix;
         try(TrainingCasCP12.LockedFile raw=TrainingCasCP12.open(store.researchInputRootCP11(),lease.inputHash,TrainingCasCP12.INPUT_SUFFIX);
             InputStream stream=raw.open();DevelopmentInputCP9.Input input=DevelopmentInputCP9.read(stream,p.bytes,lease.inputHash,new DevelopmentInputCP9.Header(str(p.json,"header")),modelBudget)) {
             DevelopmentInputCP9.Split split=input.split(program.manifest.requiredHistory);need(split.trainN==p.trainN&&input.issue(split.validationEnd-1).equals(p.validationLast),"TRAIN_SPLIT_CAS");
-            FeaturePrefix prefix=readPrefix(db,lease,p,split.trainN+120);
+            prefix=readPrefix(db,lease,p,split.trainN+120);
             if(prefix.next<split.trainN+120){
                 need(prefix.next==0&&lease.cursor.isEmpty()||lease.cursor.equals("FEATURES|"+prefix.next+'|'+prefix.hash),"TRAIN_FEATURE_QUEUE_CURSOR");
                 PreparedFeaturePageR77 page=new PreparedFeaturePageR77(lease,db.getPath(),prefix);
@@ -238,7 +240,6 @@ public final class DevelopmentProductionCP12 {
         }catch(IOException io){throw new Wait("WAIT_INPUT_IO",io);}
         // Input.close clears its compact arrays, and the raw publication lock has left
         // scope before the first Dataset/optimizer allocation. They are never live together.
-        FeaturePrefix prefix=readPrefix(db,lease,p,p.trainN+120);
         int width=program.manifest.orderedFeatureIds.isEmpty()?program.manifest.inputDimension:program.manifest.orderedFeatureIds.size();
         try(MemoryBudgetCP4.Lease dataReservation=modelBudget.acquire(datasetBytesCP12(p.trainN,width))) {
             List<DevelopmentTrainerCP9.Row> rows=readRows(db,lease,p,p.trainN+120);Modern shape=shape(ast,p);
@@ -251,7 +252,12 @@ public final class DevelopmentProductionCP12 {
                     need(TrainingCasCP12.hex(TrainingCasCP12.sha().digest(checkpoint)).equals(oldHash),"TRAIN_CHECKPOINT_HASH");
                 }else need(lease.cursor.equals("FEATURES|"+prefix.next+'|'+prefix.hash),"TRAIN_FEATURE_CURSOR_MISSING");
             }
-            try(ResearchTrainingHookRegistryR952.PreparedNumericsCP9 n=ResearchTrainingHookRegistryR952.prepareNumericsCP9(dataset,checkpoint,end,modelBudget,lease.cursor,oldHash)) {
+            // Checkpoint encoding and the original atomic writer still need time
+            // inside the same cooperative slice. Running the optimizer to end
+            // causes writer admission to drop the entire computed slice.
+            long numericalDeadline=end-NUMERICAL_COMMIT_RUNWAY_NS;
+            if(System.nanoTime()>=numericalDeadline)throw new Wait("TIME_BUDGET_EXCEEDED");
+            try(ResearchTrainingHookRegistryR952.PreparedNumericsCP9 n=ResearchTrainingHookRegistryR952.prepareNumericsCP9(dataset,checkpoint,numericalDeadline,modelBudget,lease.cursor,oldHash)) {
                 return ResearchTrainingHookRegistryR952.candidateBatchCP11(lease,ast,n,oldHash,oldGeneration,p.validationFirst,p.validationLast);
             }
         }
