@@ -20,7 +20,7 @@ import java.util.Locale;
 public final class R342DevelopmentTestCases {
     private R342DevelopmentTestCases() {}
 
-    private static List<Models.Draw> history(int n) {
+    static List<Models.Draw> history(int n) {
         List<Models.Draw> rows = new ArrayList<>();
         long now = System.currentTimeMillis();
         for (int i = 1; i <= n; i++) {
