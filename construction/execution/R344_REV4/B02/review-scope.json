@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "ac84d95dfa57190111cc9ec9727419a9b7093e82",
+  "sourceCommit": "2af4068ddf6a73d18f0a67d0c366f398fa604bfb",
   "issues": {
     "R344-009": {
       "originIds": [
@@ -129,7 +129,7 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "51cd6a8e1f20f64f3d06e17fd88fd3d3a1586e09"
+      "blob": "c635b1420cfd1851885a2647913f821488a27e28"
     },
     "app/src/androidTest/java/com/ethk3/novaonepro/ReportSnapshotRecoveryR344Test.java": {
       "reason": "原 job 和快照读取原生校验及 profile；归还持有者前核同请求和当前字节。",
@@ -168,7 +168,7 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "90423e2b95d32ab01aafdf5a7d73bde941f51f27"
+      "blob": "582c9830f23aa5a8162138b9f787c7d944a108ff"
     },
     "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java": {
       "reason": "封存已闭合帧并保留未闭合 token；重开 archive 校验哈希后进入报告附件。",
@@ -303,7 +303,7 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "0a837cc816bb4fd015f3bc0bec851146b5511aa2"
+      "blob": "014d0e5bc94eb2e7b1914a3edca8629be55687eb"
     },
     "release/release_manifest.json": {
       "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
@@ -314,7 +314,7 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "80b71a3e87d73b58be1e011e41d54ae8d88c2bce"
+      "blob": "58c550f6621b7078e1f4d4aa622dfa0c1e028cfb"
     },
     "release/research_dependencies_r967.json": {
       "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
@@ -347,7 +347,7 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "fb21d46fa084739044240aa2c7d23f7649ca9780"
+      "blob": "4d18e63e229b49a5cf43693aab08d5aebfc0e0ee"
     },
     "tools/r344/build_identity.py": {
       "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
@@ -380,7 +380,7 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "081eade7113fb96a935d42befa73aaaf90bad49f"
+      "blob": "d90ad70810f6689107b1e85d4048bdc7d45137b6"
     }
   }
 }
