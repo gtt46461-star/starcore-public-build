@@ -1,23 +1,49 @@
-name: R34.4 settlement source gaps and retained signed originals
+name: R34.4 numeric originals and signed preflight diagnosis
 on:
   push:
     branches: ['verification/r344-report-recovery-20261201']
 permissions:
   contents: read
 jobs:
-  android:
+  reopen-219-preflight:
     runs-on: ubuntu-latest
-    timeout-minutes: 70
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: r342-run-46572743002-originals
+          path: originals
+          run-id: 46572743002
+          github-token: ${{ github.token }}
+      - name: Read the sealed preflight decision
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          result, = Path("originals").rglob("preflight.json")
+          print("R344_219_PREFLIGHT", json.dumps(json.loads(result.read_bytes()),ensure_ascii=False))
+          PY
+  collect-native-training-readback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
     strategy:
       fail-fast: false
       matrix:
         include:
-          - name: unresolved-live-retry
-            source: d048f1d7a042edb44cdd1b005a85fe687523e9c7
-            classes: com.ethk3.novaonepro.DrawDependencyAndroidCP12Test#confirmedLiveRetriesRetainTheirExactObligationsWhenOriginalsAreMissing
+          - source: 7e3675f829a9b06cb6adb330066631c40de7804e
+            label: graph-mutation
+            test: com.ethk3.novaonepro.r952.R344EvolutionNativeTest#durableGraphMutationReachesDirectorWithAnOversizedUnrelatedRoster
+            expected: parentFreeze,parentAst,childAst,action,trainingInput,developmentReceipt,numericUpdates
+          - source: 9d0132dd9e5ec5f2f957a554dd3814b075c5b453
+            label: first-freeze
+            test: com.ethk3.novaonepro.r952.R343TrainingNativeTest#createdFamilyMakesProgressThroughTheExistingTrainingOwner
+            expected: numericUpdates,developmentReceipt,evaluationFreeze
     env:
       ENGINEERING_SOURCE: ${{ matrix.source }}
-      CASES: ${{ matrix.classes }}
+      CASES: ${{ matrix.test }}
+      EXPECTED_READBACK: ${{ matrix.expected }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,115 +55,58 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
-      - name: Verify fixed source and restore sealed build inputs
+      - name: Restore sealed build inputs
         run: |
           set -euo pipefail
           test "$(git -C app-source rev-parse HEAD)" = "$ENGINEERING_SOURCE"
           git -C app-source fetch --no-tags --unshallow --filter=blob:none origin "$ENGINEERING_SOURCE"
           bash app-source/tools/r342/ci_plan_inputs.sh
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1'
-      - name: Isolated emulator access
-        run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: Capture native instrumentation statuses
+        run: |
+          cat > "$RUNNER_TEMP/read-native.py" <<'PY'
+          import base64, json, os, re, subprocess
+          from pathlib import Path
+
+          output = Path(os.environ["RUNNER_TEMP"])
+          source = os.environ["ENGINEERING_SOURCE"]
+          arguments = base64.urlsafe_b64encode(json.dumps({"sourceCommit":source}).encode()).decode()
+          for destination in ("app/build/outputs/apk/debug","app/build/outputs/apk/androidTest/debug"):
+              apk, = Path(destination).glob("*.apk")
+              subprocess.run(["adb","install","-t",str(apk)],check=True)
+          command = ["adb","shell","am","instrument","-w","-r",
+                     "-e","class",os.environ["CASES"],
+                     "-e","r30Sandbox","R344_57731121157731121157731121120601",
+                     "-e","field173Context",arguments,
+                     "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"]
+          result = subprocess.run(command,capture_output=True,text=True,timeout=600)
+          (output/"native-original.log").write_text(result.stdout+result.stderr)
+          result.check_returncode()
+          assert re.search(r"OK \(1 test\)",result.stdout)
+          records = [json.loads(raw) for raw in re.findall(r"INSTRUMENTATION_STATUS: field173Readback=(\{[^\n]+\})",result.stdout)]
+          record, = records
+          assert record["sourceCommit"] == source
+          assert record["dataScope"]["role"] == "ENGINEERING_SYNTHETIC"
+          assert set(os.environ["EXPECTED_READBACK"].split(",")) <= set(record["readback"])
+          assert record["readback"]["numericUpdates"] > 0
+          print("R344_NATIVE_NUMERICAL_ORIGINAL",json.dumps(record,sort_keys=True))
+          (output/"native-readback.json").write_text(json.dumps(record,indent=2)+"\n")
+          PY
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
           arch: x86_64
-          target: default
           ram-size: 4096M
           disable-animations: true
-          script: >-
-            cd app-source && ./gradlew --no-daemon --max-workers=4 :app:connectedDebugAndroidTest
-            -Pr30Instrumentation=true
-            -Pandroid.testInstrumentationRunnerArguments.class="$CASES"
-            -Pandroid.testInstrumentationRunnerArguments.r30Sandbox=R344_57731121157731121157731121120601
-            -Pandroid.testInstrumentationRunnerArguments.field173Context=$(python3 -c 'import base64,json,os; print(base64.urlsafe_b64encode(json.dumps({"sourceCommit":os.environ["ENGINEERING_SOURCE"]}).encode()).decode())')
-            ; result=$?; adb logcat -d -s STARCORE_R343:I System.out:I > "$RUNNER_TEMP/r344-android-readback.log";
-            grep -E 'R344 startup archive|R344 hosted numerical fixture|R343_FIELD_NATIVE' "$RUNNER_TEMP/r344-android-readback.log" || true; exit "$result"
-      - name: Read the original Android result and failure causes
-        if: always()
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          from xml.etree.ElementTree import parse
-          for path in Path("app-source/app/build/outputs/androidTest-results/connected").rglob("TEST-*.xml"):
-              root = parse(path).getroot()
-              for case in root.findall(".//testcase"):
-                  failure = case.find("failure")
-                  print(case.attrib.get("classname"), case.attrib.get("name"), "PASS" if failure is None else "FAIL")
-                  if failure is not None:
-                      print(failure.text or failure.attrib.get("message"))
-          PY
+          script: cd app-source && ./gradlew --no-daemon --max-workers=4 :app:assembleDebug :app:assembleDebugAndroidTest -Pr30Instrumentation=true && python3 "$RUNNER_TEMP/read-native.py"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: r344-android-engineering-${{ matrix.name }}
+          name: r344-native-original-${{ matrix.label }}
           path: |
-            app-source/app/build/outputs/androidTest-results/connected
-            ${{ runner.temp }}/r344-android-readback.log
+            ${{ runner.temp }}/native-original.log
+            ${{ runner.temp }}/native-readback.json
           if-no-files-found: warn
-  reopen-218-originals:
-    runs-on: ubuntu-latest
-    permissions:
-      actions: read
-      contents: read
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: r343-signed-build-original-B01-c7a19f0fe37ce3a50353a7b0a4628893810cb05b
-          path: signed-original
-          run-id: 46569397679
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: r342-run-46569397679-originals
-          path: engineering-original
-          run-id: 46569397679
-          github-token: ${{ github.token }}
-      - name: Reopen the exact candidate APK, stop-state comparison, and SAF originals
-        run: |
-          python3 - <<'PY'
-          import hashlib, json, zipfile
-          from pathlib import Path
-
-          def load(leaf, parent):
-              path, = Path(parent).rglob(leaf)
-              return json.loads(path.read_bytes())
-
-          apk, = Path("signed-original").rglob("*.apk")
-          with zipfile.ZipFile(apk) as archive:
-              assert archive.testzip() is None
-          with apk.open('rb') as stream:
-              digest = hashlib.file_digest(stream,"sha256").hexdigest()
-          cover = load("cover-install.json","engineering-original")
-          upgrade = load("field211-upgrade-rows.json","engineering-original")
-          outputs = load("signed-report-readbacks.json","engineering-original")
-          assert cover["after"]["apkSha256"] == upgrade["afterApk"] == outputs["apkSha256"] == digest
-          assert cover["after"]["uid"] == cover["before"]["uid"]
-          assert cover["after"]["versionCode"] == 577311218
-          assert cover["before"]["versionCode"] == 577311211
-          assert upgrade["sourceAfter"] == outputs["sourceCommit"] == "c7a19f0fe37ce3a50353a7b0a4628893810cb05b"
-          assert upgrade["tables"]["r341_observation_database"]["originalRows"] == 1
-          assert all(row.get("missingRows",row.get("missingOrRegressed")) == 0 for row in upgrade["tables"].values())
-          saved = []
-          for report in outputs["reports"]:
-              assert report["status"] == "VERIFIED_ANDROID_SAF_ZIP"
-              assert report["providerReadbackSha256"] == report["sha256"]
-              assert (report["checks"], report["metrics"], report["chapters"]) == (96,44,12)
-              ciphertext, = Path("engineering-original").rglob(report["encryptedOriginal"])
-              with ciphertext.open('rb') as stream:
-                  assert hashlib.file_digest(stream,"sha256").hexdigest() == report["encryptedSha256"]
-              saved.append({key:report[key] for key in ("jobId","sourceCommit","snapshotSha256","bytes","sha256","archiveManifestSha256")})
-          readback = {"apkBytes":apk.stat().st_size,"apkSha256":digest,"apkCrc":"OK",
-                      "upgradeVersion":[cover["before"]["versionCode"],cover["after"]["versionCode"]],
-                      "sameUid":True,"upgradeTables":upgrade["tables"],"reports":saved,"scope":outputs["scope"]}
-          print("R344_218_READBACK",json.dumps(readback,sort_keys=True))
-          Path("readback-218.json").write_text(json.dumps(readback,indent=2)+"\n")
-          PY
-      - uses: actions/upload-artifact@v4
-        with:
-          name: r344-candidate-218-verified-readbacks
-          path: readback-218.json
-          if-no-files-found: error
