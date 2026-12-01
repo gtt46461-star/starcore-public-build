@@ -5739,12 +5739,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "365851c3016c56314e0df02e6cbc8121625a043bac06028722b0545d6c779043",
+      "after_sha256": "5ad41e5f9abf6fb88ae98f1aca2e7645157f32537835fd13c9a9c5eb920477cf",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputPinR30R1.java",
-      "rationale": "Check pinned dataset invalidation and identity before allocating the exact immutable replay artifact, with current revision validation on returned inputs.",
-      "reviewer": "STARCORE R34.2 B06 source review"
+      "rationale": "Keep pin lookup compatible while distinguishing missing or malformed identities, invalidated sources, unavailable original proof and stale revisions.",
+      "reviewer": "STARCORE R34.4 R344-027"
     },
     {
       "after_role": "PRESENTATION",
@@ -5982,12 +5982,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f186bce5087169b67ddee630486816775b8e9fe08348ea80d6aad7953e5ebe2f",
+      "after_sha256": "b55d12b7feb4896dfbaf0899cb04de45bd076b1b11c55cf937f28205d3cd6f52",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "Use the existing immutable payload, commit key and claim to submit the explicit replay staging, recovery and final publication stages.",
-      "reviewer": "STARCORE R34.4 R344-015 and R344-016"
+      "rationale": "Expose the per-pin admission state and reuse only an identical recovered metadata payload after the existing lease and original pin are revalidated.",
+      "reviewer": "STARCORE R34.4 R344-027"
     },
     {
       "after_role": "NUMERIC",
@@ -10367,7 +10367,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "59bb0cb504f6fd624f92117a5dd28e002e48d051ca9e99153edd92b716aad9d6",
+  "reviewed_input_provenance_sha256": "0a69d8e9ad23a5c26aa6681ea79d32e6e4972aa8106c4667f6c6c1b25a043458",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
