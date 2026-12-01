@@ -227,6 +227,50 @@ def run_b01_export_cases(campaign, apk, build, originals):
                     '--originals', str(originals), '--during-zip'], cwd=ROOT, check=True)
 
 
+def verify_previous_field211_upgrade(serial, apk, release, build, originals):
+    import tempfile
+    import report_ui_driver as driver
+    sys.path.insert(0, str(ROOT / 'tools/r344'))
+    import upgrade_readback
+
+    old_source = 'fca1560f941925e306a2a621e71edab0c353e1ea'
+    old_sha = 'eae8de644abf813991ae46bd84a30ac963a98cdb8dc44207e344c295c7206fc9'
+    previous_url = ('https://github.com/gtt46461-star/starcore-public-build/releases/download/'
+                    'r34.2-B01-fca1560f9419/STARCORE-R342-577311220-fca1560f9419-release.apk')
+    with tempfile.TemporaryDirectory(prefix='field211-previous-', dir=os.environ['RUNNER_TEMP']) as temp:
+        work = Path(temp)
+        previous = work / 'previous.apk'
+        subprocess.run(['curl', '--fail', '--location', '--silent', '--show-error', '--retry', '3',
+                        '--output', str(previous), previous_url], check=True, timeout=150)
+        require(previous.stat().st_size == 29940896 and sha(previous) == old_sha,
+                'FIELD211_PREVIOUS_RELEASE_BYTES')
+        require('Success' in adb(serial, 'install', previous), 'FIELD211_PREVIOUS_RELEASE_INSTALL')
+        old = installed(serial, originals / 'field211-predecessor-installed.txt')
+        require(old['versionCode'] == 577311220 and old['apkSha256'] == old_sha,
+                'FIELD211_PREVIOUS_RELEASE_INSTALLATION')
+        driver.commit = old_source
+        driver.out = {'reportReadbacks': [], 'activeProfile': 'COMPACT_DIAGNOSTIC'}
+        driver.report_entry()
+        driver.wait_for_report('field211-predecessor-original')
+        original_db = upgrade_readback.capture(adb, serial, work/'before', PACKAGE, release['databaseName'])
+
+        require('Success' in adb(serial, 'install', '-r', apk), 'FIELD211_PREVIOUS_COVER_INSTALL')
+        new = installed(serial, originals / 'field211-predecessor-cover-installed.txt')
+        require(new == {'versionCode': release['versionCode'], 'uid': old['uid'], 'apkSha256': build['apkSha256']},
+                'FIELD211_PREVIOUS_COVER_IDENTITY')
+        driver.commit = build['sourceCommit']
+        driver.out = {'reportReadbacks': [], 'activeProfile': 'COMPACT_DIAGNOSTIC'}
+        driver.report_entry()
+        driver.wait_for_report('field211-predecessor-cover')
+        upgraded_db = upgrade_readback.capture(adb, serial, work/'after', PACKAGE, release['databaseName'])
+        proof = upgrade_readback.verify(original_db, upgraded_db)
+        write_json(originals / 'field211-predecessor-upgrade.json',
+                   dict(proof, sourceBefore=old_source, sourceAfter=build['sourceCommit'],
+                        beforeApk=old_sha, afterApk=build['apkSha256'], beforeInstall=old, afterInstall=new,
+                        previousDownload=previous_url))
+        require('Success' in adb(serial, 'uninstall', PACKAGE), 'DISPOSABLE_PREDECESSOR_TEST_UNINSTALL_FAILED')
+
+
 def run_inherited_b01(serial, plan, source, originals):
     import xml.etree.ElementTree as ET
     selector = 'com.ethk3.novaonepro.r341.R341B01ContractTest'
@@ -391,6 +435,7 @@ def main():
     campaign = signed_report_campaign(serial,originals,sha(apk),baseline_sha) if current211 or stage == 'B12' else None
     extra_report_cases = None
     if current211 and current211['repairBatch'] == 'B01':
+        verify_previous_field211_upgrade(serial, apk, release, build, originals)
         extra_report_cases = lambda: run_b01_export_cases(campaign, apk, build, originals)
     cover_install(serial, temp / baseline_name, apk, release, originals, campaign, baseline_identity, extra_report_cases)
 
