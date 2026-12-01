@@ -46,7 +46,7 @@ jobs:
           from pathlib import Path
 
           app=Path("recovery-harness").resolve()
-          sys.path[:0]=[str(app/"tools/r344"),str(app/"tools/r342")]
+          sys.path[:0]=[str(app/"tools/r342"),str(app/"tools/r344")]
           from ci_candidate_tests import PACKAGE, adb, installed, read, require, sha, signed_report_campaign, write_json
           from report_interactions import delivery_index, verified_ready_cleanup, verify_published_zip
           from run_report_check_budget_probe import ORIGINAL_CERTIFICATE, REPORT_ROOT
