@@ -1,65 +1,102 @@
-name: R34.4 read back all published factory work originals
+name: R34.4 verify signed 221 recovery originals from all three Android runs
 on:
   push:
     branches: ['verification/r344-report-recovery-20261201']
 permissions:
+  actions: read
   contents: read
 jobs:
-  verify-host-originals:
+  verify-signed-android-originals:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
-      - name: Download and verify bytes from the exact ledger commit
+      - uses: actions/download-artifact@v4
+        with:
+          name: r344-signed-221-budget
+          run-id: 46584332402
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: proof/budget
+      - uses: actions/download-artifact@v4
+        with:
+          name: r344-signed-221-low-space
+          run-id: 46584332402
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: proof/low
+      - uses: actions/download-artifact@v4
+        with:
+          name: r344-signed-221-interrupted-zip
+          run-id: 46582404158
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: proof/torn
+      - uses: actions/download-artifact@v4
+        with:
+          name: r342-run-46578461523-originals
+          run-id: 46578461523
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: proof/cover
+      - name: Read exact snapshot, URI, cleanup and retained jobs
         run: |
-          set -euo pipefail
-          origin="https://raw.githubusercontent.com/gtt46461-star/starcore-public-build/89e1518a4ed4e00f14924af5dbda9a7ea16d7c23/construction/execution/R344_20261128/20261201-followup"
-          curl --silent --show-error --fail --location --retry 3 --output "$RUNNER_TEMP/b09-originals.tar.gz" \
-            "$origin/b09-synthetic-factory-originals.tar.gz"
-          stdout="$RUNNER_TEMP/factory-readback.json"
-          python3 - "$RUNNER_TEMP/b09-originals.tar.gz" "$stdout" <<'PY'
-          import collections, hashlib, json, re, sys, tarfile
+          python3 - <<'PY'
           from pathlib import Path
-          pack, out=map(Path,sys.argv[1:])
-          scope="SYNTHETIC_FULL_FACTORY_R31"
-          source="83c91d90dc30fec2b8c0864fe4ca321386cf63c8"
-          assert pack.stat().st_size==22718555
-          with pack.open("rb") as data:
-              digest=hashlib.file_digest(data,"sha256").hexdigest()
-          assert digest=="83005ddb7c3222a5be436b39b10fd55ea2f407e94c34b6068d6abca143e5f6e7"
-          checked={}
-          with tarfile.open(pack,"r:gz") as archive:
-              members=archive.getmembers()
-              assert len(members)==121 and all(m.isfile() and m.size < 3_000_000 for m in members)
-              assert {m.name for m in members} == {"SUMMARY.json",*(f"trial-{i:03}.json" for i in range(1,121))}
-              summary=archive.extractfile("SUMMARY.json").read()
-              assert hashlib.sha256(summary).hexdigest()=="c02f026e4fd0cfb0907a36b54f969cc7079ed3f1a7b3ae8c11020eb9e418649c"
-              report=json.loads(summary)
-              assert (report["sourceCommit"],report["actualSteps"],report["completedTrials"],report["failedTrials"])==(source,3360,120,0)
-              assert report["meetsRegisteredExperiment"] is False and report["realPermission"] is False
-              for i,row in enumerate(report["trialResults"],1):
-                  raw=archive.extractfile(f"trial-{i:03}.json").read()
-                  actual=json.loads(raw)
-                  assert actual["sourceCommit"]==source and actual["namespace"]==scope
-                  assert actual["realPermission"] is False and actual["naturalQualityEligible"] is False
-                  body=raw.decode()
-                  anchor=re.search(r'"candidateLedger"\s*:\s*',body)
-                  assert anchor is not None
-                  ledger, finish = json.JSONDecoder().raw_decode(body[anchor.end():])
-                  ledger_bytes=body[anchor.end():anchor.end()+finish].encode()
-                  assert ledger["events"] and ledger["policies"]
-                  assert hashlib.sha256(ledger_bytes).hexdigest()==actual.pop("candidateLedgerSha256")
-                  assert actual.pop("candidateLedger")==ledger
-                  assert actual=={k:v for k,v in row.items() if k!="candidateLedgerSha256"}
-                  checked[f"trial-{i:03}.json"]=hashlib.sha256(raw).hexdigest()
-          proof={"sourceCommit":source,"archiveSha256":digest,"bytes":pack.stat().st_size,"trials":len(checked),
-                 "steps":report["actualSteps"],"role":"SYNTHETIC_HOST_NO_REAL_OR_NATURAL_AUTHORITY",
-                 "deliveredQualified":sum(a["detected"] for a in report["arms"]),"registeredPowerMet":False,
-                 "readback":checked}
-          out.write_text(json.dumps(proof,indent=2)+"\n")
-          print("R344_FACTORY_ARCHIVE_READBACK",digest,"trials=",len(checked))
+          import hashlib, json
+          root=Path("proof")
+          source="574914c452988325054865a96830c68f93858c4b"
+          apk="bb0bf7d0196704de560878ac3f30cbdc95a8e38d42c564279cf91866f3cac8cc"
+          def get(scope, filename):
+              file, = (root/scope).rglob(filename)
+              return file
+          def read(scope, filename):
+              return json.loads(get(scope,filename).read_bytes())
+          for scope in ("budget","low","torn"):
+              identity=read(scope,"same-apk.json")
+              assert str(identity["originalRun"])=="46578461523" and identity["sourceCommit"]==source
+              assert (identity["installed"]["versionCode"],identity["installed"]["apkSha256"])==(577311221,apk)
+              assert identity["signer"]=="d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7"
+          b=read("budget","budget-readback.json")
+          t=read("torn","signed-report-resume-readback.json")
+          l=read("low","field211-b01-low-space.json")
+          l0=read("low","field211-b01-low-space-before.json")
+          c=read("low","field211-b01-prior-ready-cleanup.json")
+          for scope,row,filename in (("budget",b,"signed-report-resumed.zip.cms"),("torn",t,"signed-report-resume-raw.zip.cms")):
+              assert row["status"]=="PASS" and row["sourceCommit"]==source and row["apkSha256"]==apk
+              with get(scope,filename).open("rb") as em:
+                  assert hashlib.file_digest(em,"sha256").hexdigest()==row["encryptedOriginalSha256"]
+          b0=b["before"]
+          assert 0<b0["durableCheckPrefix"]["completed"]<96 and b["afterAttempt"]>b0["beforeAttempt"]
+          assert b["saf"]["jobId"]==b0["jobId"] and b["saf"]["snapshotSha256"]==b0["snapshotSha256"]
+          assert b["deliveryIndex"]["jobId"]==b0["jobId"]
+          t0=t["before"]
+          assert t0["partialPublicationAbsent"] and t0["interruptedZipBytes"]>0
+          assert t["attemptAfter"]>t0["attemptAtStop"] and t["reopened"]["jobId"]==t0["jobId"]
+          assert t["reopened"]["snapshotSha256"]==t0["snapshotSha256"] and t["reopened"]["snapshotQuickCheck"]=="ok"
+          assert l["sourceCommit"]==source and l["apkSha256"]==apk
+          assert l0["stage"]=="PAUSED" and l0["reason"]=="REPORT_RESOURCE_WAIT|FREE_SPACE_RESERVE"
+          assert l0["jobId"]==l["resumedJobId"]==l["saf"]["jobId"] and l["saf"]["jobId"]!=l0["originalJob"]
+          assert c["jobId"]==l0["originalJob"] and c["state"]=="CLEANUP_COMPLETE" and c["resourcesClosed"] is True
+          for each in (b["saf"],t["reopened"],l["saf"]):
+              assert (each["checks"],each["metrics"],each["chapters"])==(96,44,12)
+              assert each["sha256"]==each["providerReadbackSha256"]
+              assert each["providerUri"].startswith("content://")
+          raw=read("cover","signed-report-readbacks.json")["reports"][2]
+          assert raw["profile"]=="FULL_RAW" and raw["snapshotQuickCheck"]=="ok" and raw["installedApkSha256"]==apk
+          common={"jobId":raw["jobId"],"bytes":raw["bytes"],"sha256":raw["sha256"],"deliveryIndex":raw["deliveryIndex"]}
+          full={"versionCode":577311221,"sourceCommit":source,"apkSha256":apk,
+                "scope":"VERIFIED_SIGNED_RELEASE_ON_DISPOSABLE_ANDROID_14",
+                "authorization":"ENGINEERING_ONLY_NOT_PUBLISHED",
+                "budget":{"sealedChecks":b0["durableCheckPrefix"]["completed"],"activeCheck":b0["activeCheckAtStop"],
+                          "snapshotSha256":b0["snapshotSha256"],"jobId":b0["jobId"],
+                          "beforeAttempt":b0["beforeAttempt"],"afterAttempt":b["afterAttempt"],"sha256":b["saf"]["sha256"]},
+                "interruptedZip":{"partialBytes":t0["interruptedZipBytes"],"snapshotSha256":t0["snapshotSha256"],
+                                  "jobId":t0["jobId"],"sha256":t["reopened"]["sha256"]},
+                "lowSpace":{"reason":l0["reason"],"spaceKiB":l0["pressureKiB"],"restoredKiB":l["restoredKiB"],
+                            "jobId":l0["jobId"],"priorReadySha256":l["previousReadySha256"],
+                            "priorReclaimedRegularFileBytes":c["reclaimedRegularFileBytes"],"sha256":l["saf"]["sha256"]},
+                "fullRaw":common}
+          Path("signed-recovery-readback.json").write_text(json.dumps(full,indent=2)+"\n")
+          print("R344_221_VERIFIED_RECOVERY_ORIGINALS",json.dumps(full,sort_keys=True))
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: r344-factory-120-originals-download-readback
-          path: ${{ runner.temp }}/factory-readback.json
+          name: r344-221-budget-torn-zip-low-space-original-readback
+          path: signed-recovery-readback.json
           if-no-files-found: error
