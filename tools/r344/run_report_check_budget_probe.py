@@ -8,13 +8,15 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tempfile
 import time
+import uuid
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools/r342'))
 from ci_candidate_tests import PACKAGE, adb, installed, read, require, sha, write_json
-from report_interactions import provider_readback, verify_published_zip
+from report_interactions import delivery_index, provider_readback, verify_published_zip
 
 ORIGINAL_CERTIFICATE = 'd8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7'
 REPORT_ROOT = f'/data/user/0/{PACKAGE}/files/r981_reports'
@@ -34,6 +36,99 @@ def observe(test, message, timeout):
             return result
         time.sleep(0.25)
     raise RuntimeError(message)
+
+
+def disposable_storage(ui):
+    serial = ui.DEVICE
+    require(re.fullmatch(r'emulator-[0-9]+', serial) and adb(serial,'shell','getprop','ro.kernel.qemu') == '1'
+            and adb(serial,'shell','getprop','ro.build.version.sdk') == '34', 'R344_DISPOSABLE_API34_REQUIRED')
+    require(adb(serial,'shell','settings','get','global','airplane_mode_on') == '1'
+            and not adb(serial,'shell','ip','route','show'), 'R344_REPORT_PROBE_REQUIRES_OFFLINE_FIXTURE')
+    return serial
+
+
+def available_data_kib(ui):
+    row = ui.adb('shell', 'df', '-k', '/data').strip().splitlines()[-1].split()
+    require(len(row) == 6 and row[-1] == '/data' and row[3].isdigit(), 'R344_DATA_PARTITION_MEASUREMENT')
+    return int(row[3])
+
+
+def verify_low_disk_resume(ui, build, retained, originals):
+    serial = disposable_storage(ui)
+    out = originals / 'field211-b01-low-space.json'
+    before = installed(serial, originals / 'field211-b01-low-space-install.txt')
+    require(before['apkSha256'] == build['apkSha256'], 'R344_B01_LOW_SPACE_INSTALLED_BYTES')
+    available_before = available_data_kib(ui)
+    amount_mib = (available_before - 225 * 1024) // 1024
+    require(256 <= amount_mib <= 10 * 1024, 'R344_B01_LOW_SPACE_FIXTURE_CAPACITY')
+    scratch = '/data/local/tmp/r344-storage-' + uuid.uuid4().hex
+    previous = document(ui, REPORT_ROOT + '/current-job.json')
+    ui.commit = build['sourceCommit']
+    ui.out = {'reportReadbacks': [], 'activeProfile': 'COMPACT_DIAGNOSTIC'}
+    before_index = delivery_index(ui, retained['jobId'])
+    verify_published_zip(before_index, retained)
+
+    try:
+        ui.adb('shell', 'fallocate', '-l', str(amount_mib * 1024 * 1024), scratch, check=False)
+        if available_data_kib(ui) > 245 * 1024:
+            ui.adb('shell', 'dd', 'if=/dev/zero', 'of=' + scratch, 'bs=1048576',
+                   'count=' + str(amount_mib), 'conv=fsync', timeout=240)
+        measured = available_data_kib(ui)
+        require(80 * 1024 <= measured < 256 * 1024, 'R344_B01_LOW_SPACE_FIXTURE_NOT_ESTABLISHED')
+        ui.report_entry()
+
+        def paused():
+            pointer = document(ui, REPORT_ROOT + '/current-job.json')
+            if not pointer or pointer['jobId'] == (previous or {}).get('jobId'):
+                return None
+            job = pointer['jobId']
+            require(re.fullmatch(r'[a-f0-9]{64}', job) and job == pointer['requestId'], 'R344_LOW_SPACE_JOB_IDENTITY')
+            state = document(ui, f'{REPORT_ROOT}/jobs/{job}/job.json')
+            if not state or state['mode'] != 'FULL_REPORT':
+                return None
+            if state['stage'] == 'FAILED':
+                raise RuntimeError('R344_B01_LOW_SPACE_NOT_RETRYABLE:' + state['lastReason'])
+            if state['stage'] == 'PAUSED' and state['lastReason'] == 'REPORT_RESOURCE_WAIT|FREE_SPACE_RESERVE':
+                return state
+            require(state['stage'] != 'READY_TO_SHARE', 'R344_LOW_SPACE_ADMISSION_BYPASSED')
+            return None
+
+        state = observe(paused, 'R344_B01_LOW_SPACE_NOT_PAUSED', 180)
+        job = state['jobId']
+        require(document(ui, f'{REPORT_ROOT}/jobs/{job}/delivery/index.json') is None,
+                'R344_B01_LOW_SPACE_PARTIAL_INDEX_PUBLISHED')
+        require(delivery_index(ui, retained['jobId']) == before_index, 'R344_LOW_SPACE_PRIOR_READY_CHANGED')
+        write_json(originals / 'field211-b01-low-space-before.json', {
+            'sourceCommit': build['sourceCommit'], 'apkSha256': build['apkSha256'], 'originalJob': retained['jobId'],
+            'prePressureKiB': available_before, 'pressureKiB': measured, 'jobId': job,
+            'revision': state['revision'], 'attempt': state['attempt'], 'reason': state['lastReason'], 'stage': state['stage'],
+        })
+    finally:
+        ui.adb('shell', 'rm', '-f', '--', scratch)
+
+    restored = available_data_kib(ui)
+    require(restored >= 512 * 1024, 'R344_B01_LOW_SPACE_UNRELEASED_FIXTURE')
+    ui.report_entry('取回上次报告或继续生成')
+    saved = ui.save_report(ui.wait_for_report('r344-low-space'), 'r344-low-space')
+    require(saved['jobId'] == job and saved['status'] == 'VERIFIED_ANDROID_SAF_ZIP', 'R344_LOW_SPACE_JOB_REPLACED')
+    saved.update(provider_readback(ui, saved))
+    index = delivery_index(ui, job)
+    verify_published_zip(index, saved)
+    require(delivery_index(ui, retained['jobId']) == before_index, 'R344_LOW_SPACE_PRIOR_READY_CHANGED')
+    raw_file = ui.OUT / saved['file']
+    with zipfile.ZipFile(raw_file) as archive:
+        require(json.loads(archive.read('source-manifest.json'))['apkSha256'] == build['apkSha256'],
+                'R344_LOW_SPACE_WRONG_APK')
+    with tempfile.TemporaryDirectory(dir=originals.parent, prefix='verify-preserved-ready-') as work:
+        old_file = Path(work) / 'original-ready.zip'
+        original_member, = before_index['files']
+        require(original_member['path'] == 'delivery/STARCORE_FULL_REPORT.zip', 'R344_LOW_SPACE_SINGLE_ZIP_REQUIRED')
+        ui.adb('pull', f"{REPORT_ROOT}/jobs/{retained['jobId']}/delivery/STARCORE_FULL_REPORT.zip", str(old_file))
+        require(sha(old_file) == retained['sha256'] and old_file.stat().st_size == retained['bytes'],
+                'R344_LOW_SPACE_ORIGINAL_READY_BYTES_CHANGED')
+    write_json(out, {'buildRun':build['ciRun'], 'sourceCommit':build['sourceCommit'], 'apkSha256':build['apkSha256'],
+                    'previousReadySha256':retained['sha256'], 'restoredKiB':restored, 'resumedJobId':job,
+                    'saf':saved, 'deliveryIndex':index, 'scope':'SIGNED_API34_SYNTHETIC_DISK_PRESSURE'})
 
 
 def budget_pause(ui, previous):
@@ -87,11 +182,7 @@ def budget_pause(ui, previous):
 def run(args):
     import report_ui_driver as ui
 
-    serial = ui.DEVICE
-    require(re.fullmatch(r'emulator-[0-9]+', serial) and adb(serial,'shell','getprop','ro.kernel.qemu') == '1'
-            and adb(serial,'shell','getprop','ro.build.version.sdk') == '34', 'R344_DISPOSABLE_API34_REQUIRED')
-    require(adb(serial,'shell','settings','get','global','airplane_mode_on') == '1'
-            and not adb(serial,'shell','ip','route','show'), 'R344_REPORT_PROBE_REQUIRES_OFFLINE_FIXTURE')
+    serial = disposable_storage(ui)
     build = read(args.build_receipt)
     require(build['gradleRelease'] == 'PASS' and build['apkSha256'] == sha(args.apk)
             and build['sourceCommit'] == os.environ['SOURCE'], 'R344_BUDGET_APK_CONTEXT')
