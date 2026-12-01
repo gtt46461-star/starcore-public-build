@@ -128,34 +128,34 @@ public final class ReportSemanticVerifierR31 {
             coverage.put("snapshotSha256",job.snapshotSha);coverage.put("snapshotCapturedAt",job.snapshotWallMs);
             coverage.put("attachmentDescriptorSha256",ReportArchiveCP4.hash(frozenAttachments,control));
             coverage.put("excludedKinds",raw?Collections.emptyList():Arrays.asList("DATABASE_SNAPSHOT","INSTALLED_APK","MODEL_AND_TRAINING_ORIGINALS"));
-            boolean complete=raw;
-            if (raw) {
-                File inventory=new File(directory,"training-requests-r344.jsonl");
-                // An interrupted pre-upgrade job may still carry the historical descriptor.
-                if (inventory.isFile()) {
-                    int missing=0, verified=0;
-                    try(ReportArchiveVerifierCP12.LineReader lines=new ReportArchiveVerifierCP12.LineReader(new FileInputStream(inventory),8192)){
-                        byte[] line;
-                        while((line=lines.next())!=null){
-                            checkpoint(control);
-                            String state=new JSONObject(new String(line,StandardCharsets.UTF_8)).getString("state");
-                            if ("VERIFIED_BYTES".equals(state)) verified++;
-                            else if ("MISSING_SCHEMA".equals(state)||"MISSING_ORIGINAL".equals(state)) missing++;
-                            else throw new IOException("REPORT_TRAINING_INVENTORY_STATE");
-                        }
-                    }
-                    coverage.put("trainingInventorySha256",ReportArchiveCP4.hash(inventory,control));
-                    coverage.put("verifiedTrainingMembers",verified);
-                    coverage.put("missingTrainingEntries",missing);
-                    complete=missing==0;
-                } else complete=false;
-            }
+            boolean complete=raw && describeTrainingInventory(new File(directory,"training-requests-r344.jsonl"),coverage,control);
             coverage.put("allRequestedRawPayload",complete);
             coverage.put("status",raw?(complete?"COMPLETE":"INCOMPLETE"):"DIAGNOSTIC");
             receipt.put("rawPayloadCoverageR341",coverage);
         }
         receipt.put("scope","DOCUMENT_IDENTITY_OBJECT_AND_CHECK_COVERAGE_NOT_BUSINESS_HEALTH_OR_NATURAL_QUALITY");
         File file=new File(directory,RECEIPT);ReportJobJournalCP12.writeAtomic(file,JsonR27.write(receipt));return file;
+    }
+
+    static boolean describeTrainingInventory(File inventory,Map<String,Object> coverage,
+                                            ReportNativeCP4.Control control)throws Exception {
+        // Historical interrupted jobs may have no frozen training inventory.
+        if (!inventory.isFile()) return false;
+        int missing=0, verified=0;
+        try(ReportArchiveVerifierCP12.LineReader lines=new ReportArchiveVerifierCP12.LineReader(new FileInputStream(inventory),8192)){
+            byte[] line;
+            while((line=lines.next())!=null){
+                checkpoint(control);
+                String state=new JSONObject(new String(line,StandardCharsets.UTF_8)).getString("state");
+                if ("VERIFIED_BYTES".equals(state)) verified++;
+                else if ("MISSING_SCHEMA".equals(state)||"MISSING_ORIGINAL".equals(state)) missing++;
+                else throw new IOException("REPORT_TRAINING_INVENTORY_STATE");
+            }
+        }
+        coverage.put("trainingInventorySha256",ReportArchiveCP4.hash(inventory,control));
+        coverage.put("verifiedTrainingMembers",verified);
+        coverage.put("missingTrainingEntries",missing);
+        return missing==0;
     }
 
     static Map<String,Object> assessChecksR342(Map<String,Object> checks)throws IOException {

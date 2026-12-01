@@ -1410,7 +1410,7 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "ef677b6c7e3bae6ce321f2833c00d595cc0d20c0cde842f49f4e453f6a682b03",
+      "after_sha256": "5f16fccb3ca65d8e4be8d619e79dfaf39de36638c2859d3ba5d055752205175d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportSemanticVerifierR31.java",
@@ -10376,7 +10376,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "c1e768ad0c130d66b55b6c921f1f4f947472a58614213ed0a480507f9812d687",
+  "reviewed_input_provenance_sha256": "640ab8a5ab4985110099e4ae9b9fdf2d3db5b69686dfc462a0dbb470af191ecf",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -25,7 +25,7 @@ NATIVE = {
     'closure': 'ReportCheckSliceR344Test#deliveryShowsExecutedCountAndOriginalScopeIndependently',
 }
 REFS = {
-    'R344-003': ('field211-b01-native-window.log','acceptance-window.json', 'field211-b01-coverage.json', 'signed-report-readbacks.json'),
+    'R344-003': ('field211-b01-group-cancel.log','field211-b01-native-window.log','acceptance-window.json', 'field211-b01-coverage.json', 'signed-report-readbacks.json'),
     'R344-004': ('check-memo-retry.jsonl','check-memo-retry-rejections.json','field211-b01-memo-budget.log','field211-b01-typed-dependency.log', 'field211-b01-native.json', 'signed-report-readbacks.json'),
     'R344-005': ('check-resume-transitions.jsonl','check-resume-transitions-rejections.json','field211-b01-cursor-rejections.log','field211-b01-group-cancel.log', 'field211-b01-native.json', 'field211-cancel.json',
                  'field211-share.json', 'field211-b01-five-exports.json', 'field211-predecessor-upgrade.json', 'upgrade-fixture.log','upgrade-checksum-rejected.json',
@@ -295,6 +295,12 @@ def verify(current, get_bytes, apk_sha, run, records):
         require(case['exitCode'] == 0 and 'com.ethk3.novaonepro.' + method in case['argv']
                 and hashlib.sha256(raw).hexdigest() == case['sha256'], 'B01_NATIVE_CASE_IDENTITY:' + name)
         verify_native_log(raw)
+    [missing_row] = re.findall(rb'^INSTRUMENTATION_STATUS: r344MissingTraining=(.+)$',
+                               get_bytes('field211-b01-missing-raw.log'), re.MULTILINE)
+    missing = json.loads(missing_row)
+    require(missing['verifiedTrainingMembers'] == 0 and missing['missingTrainingEntries'] == 1
+            and missing['requested']['state'] == 'MISSING_ORIGINAL' and missing['requested']['bytes'] == 42
+            and re.fullmatch(r'[0-9a-f]{64}', missing['trainingInventorySha256']), 'B01_RAW_MISSING_READBACK')
     require(json.loads(get_bytes('check-resume-transitions-rejections.json'))==
             cursor_rejections(get_bytes('field211-b01-cursor-rejections.log')),'B01_CURSOR_REJECTIONS_READBACK')
     traces=[json.loads(line) for line in get_bytes('check-resume-transitions.jsonl').splitlines()]

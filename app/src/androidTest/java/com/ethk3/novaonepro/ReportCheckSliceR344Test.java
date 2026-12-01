@@ -213,13 +213,28 @@ public final class ReportCheckSliceR344Test {
         try (SQLiteDatabase db=SQLiteDatabase.create(null)) {
             db.execSQL("CREATE TABLE research_training_input_v2(input_hash TEXT,relative_path TEXT,byte_count INTEGER)");
             db.execSQL("INSERT INTO research_training_input_v2 VALUES(?,?,42)",new Object[]{hash,hash+".scdev"});
-            java.io.StringWriter descriptors=new java.io.StringWriter(), inventory=new java.io.StringWriter();
-            ReportAttachmentClosureCP12.trainingFiles(app,db,descriptors,inventory,()->true,"research_training_input_v2","input_hash",".scdev","training-input-");
-            JSONObject item=new JSONObject(inventory.toString());
-            assertEquals("MISSING_ORIGINAL",item.getString("state"));
-            assertEquals("training-input-"+hash+".scdev",item.getString("member"));
-            assertEquals(42,item.getInt("bytes"));
-            assertTrue(descriptors.toString().isEmpty());
+            File inventory=File.createTempFile("training-requests-", ".jsonl",app.getCacheDir());
+            java.io.StringWriter descriptors=new java.io.StringWriter();
+            try {
+                try (java.io.FileWriter output=new java.io.FileWriter(inventory)) {
+                    ReportAttachmentClosureCP12.trainingFiles(app,db,descriptors,output,()->true,"research_training_input_v2","input_hash",".scdev","training-input-");
+                }
+                JSONObject item=new JSONObject(new String(java.nio.file.Files.readAllBytes(inventory.toPath()),java.nio.charset.StandardCharsets.UTF_8));
+                assertEquals("MISSING_ORIGINAL",item.getString("state"));
+                assertEquals("training-input-"+hash+".scdev",item.getString("member"));
+                assertEquals(42,item.getInt("bytes"));
+                assertTrue(descriptors.toString().isEmpty());
+                java.util.Map<String,Object> coverage=new java.util.LinkedHashMap<>();
+                assertFalse(ReportSemanticVerifierR31.describeTrainingInventory(inventory,coverage,()->true));
+                assertEquals(0,coverage.get("verifiedTrainingMembers"));
+                assertEquals(1,coverage.get("missingTrainingEntries"));
+                assertEquals(ReportArchiveCP4.hash(inventory,()->true),coverage.get("trainingInventorySha256"));
+                android.os.Bundle observed=new android.os.Bundle();
+                observed.putString("r344MissingTraining",new JSONObject(coverage).put("requested",item).toString());
+                InstrumentationRegistry.getInstrumentation().sendStatus(2,observed);
+            } finally {
+                assertTrue(inventory.delete());
+            }
         }
     }
 
