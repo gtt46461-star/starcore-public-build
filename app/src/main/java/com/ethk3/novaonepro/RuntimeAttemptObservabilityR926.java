@@ -259,12 +259,18 @@ public static String reportSnapshotCP4(com.ethk3.novaonepro.ReportReadContextCP4
 static String acceptanceWindowSnapshotCP4(com.ethk3.novaonepro.ReportReadContextCP4 report, com.ethk3.novaonepro.ReportReadContextCP4 store) {
         SQLiteDatabase db = store.readable();
         long since = releaseStartedAtSnapshotCP4(report, db);
+        long started=android.os.SystemClock.elapsedRealtime();
         if (since <= 0L) return "RELEASE_EPOCH_MISSING";
         Cursor c = report.select(ACCEPTANCE_WINDOW,
                 new String[]{ReleaseManifestR926.GAME_CODE, String.valueOf(since), String.valueOf(BuildConfig.VERSION_CODE)});
         int n=0, failed=0;
         try { while(c.moveToNext()) { n++; if(!"WARM_MONOTONIC".equals(c.getString(1)) || c.getInt(2)>0 || c.getInt(3)==0 || c.getInt(4)>0 || c.getInt(5)==0) failed++; } }
         finally { c.close(); }
+        try {
+            report.acceptanceWindowInput=new org.json.JSONObject().put("game",ReleaseManifestR926.GAME_CODE)
+                    .put("since",since).put("release",BuildConfig.VERSION_CODE).put("rows",n).put("unmeasured",failed)
+                    .put("queryMs",android.os.SystemClock.elapsedRealtime()-started);
+        } catch (org.json.JSONException invalid) { throw new IllegalStateException(invalid); }
         return n==120 && failed==0 ? "COMPLETE_120" : "REQUESTED="+n+"|FAILED_OR_UNMEASURED="+failed;
     }
 

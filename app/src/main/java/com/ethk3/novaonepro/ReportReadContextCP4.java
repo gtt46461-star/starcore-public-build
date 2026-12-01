@@ -161,6 +161,8 @@ public final class ReportReadContextCP4 implements java.io.Closeable,ReportTextC
   }
  }
  int currentAuditSection = -1;
+ JSONObject acceptanceWindowInput;
+
  private CancellationSignal querySignal() { return checkSignal == null ? cancellation : checkSignal; }
  public void checkpoint(){if(checkSignal!=null)checkSignal.throwIfCanceled();if(closed||cancellation.isCanceled()||Thread.currentThread().isInterrupted())throw new ReportReadFailureCP4("REPORT_CONTEXT_CANCELLED");}
  public SQLiteDatabase readable(){checkpoint();return snapshot;}public SQLiteDatabase snapshotReadOnly(){return readable();}

@@ -52,9 +52,11 @@ final class ReportCheckSliceR344 implements Closeable {
                 }
                 return content.getString("text");
             }
+            long start=SystemClock.elapsedRealtime();
             String text = read.create();
             ctx.checkpoint();
-            String body = new JSONObject().put("text",text)
+            String body = new JSONObject().put("text",text).put("elapsedMs",SystemClock.elapsedRealtime()-start)
+                .put("acceptanceWindow",section==2 ? ctx.acceptanceWindowInput : null)
                 .put("sources",new org.json.JSONArray(ctx.sourceFailuresR341())).toString();
             JSONObject saved = new JSONObject().put("key",key).put("body",body)
                 .put("sha256",V51ChecksumEngine.sha256(key+"|"+body));

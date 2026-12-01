@@ -168,6 +168,61 @@ public final class ReportCheckSliceR344Test {
         }
     }
 
+    @Test public void longTailAcceptanceReadsNativeSqliteInBudget() throws Exception {
+        File dir=new File(InstrumentationRegistry.getInstrumentation().getTargetContext().getCacheDir(),"acceptance-"+UUID.randomUUID());
+        assertTrue(dir.mkdir());
+        File file=new File(dir,"snapshot.db");
+        int release=BuildConfig.VERSION_CODE;
+        try (SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)) {
+            db.execSQL("CREATE TABLE v57_runtime_epoch_r925(epoch_id TEXT,started_at INTEGER)");
+            db.execSQL("INSERT INTO v57_runtime_epoch_r925 VALUES(?,1)", new Object[]{"release-"+release});
+            db.execSQL("CREATE TABLE v57_runtime_event_r926(seq INTEGER PRIMARY KEY,game_code TEXT,target_issue TEXT,attempt_id TEXT,event_type TEXT,created_at INTEGER)");
+            db.execSQL("CREATE TABLE v57_attempt_resource_r927(attempt_id TEXT,started_at INTEGER,status TEXT)");
+            db.execSQL("CREATE TABLE v57_prediction_timing_r925(attempt_id TEXT,release_code INTEGER,sample_class TEXT)");
+            String sequence="WITH RECURSIVE t(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM t WHERE n<?) ";
+            db.execSQL(sequence+"INSERT INTO v57_runtime_event_r926 SELECT n,?,'issue',n%512,'REQUESTED',n FROM t",
+                    new Object[]{923708,ReleaseManifestR926.GAME_CODE});
+            db.execSQL(sequence+"INSERT INTO v57_attempt_resource_r927 SELECT n%512,n,'NOT_COMMITTED' FROM t",new Object[]{17724});
+            db.execSQL(sequence+"INSERT INTO v57_prediction_timing_r925 SELECT n%512,?,'COLD' FROM t",new Object[]{2752,release-1});
+            db.execSQL("CREATE INDEX idx_r926_event_issue ON v57_runtime_event_r926(game_code,target_issue,seq)");
+            db.execSQL("CREATE INDEX idx_r926_event_attempt ON v57_runtime_event_r926(attempt_id,seq)");
+            db.execSQL("CREATE INDEX resource_attempt ON v57_attempt_resource_r927(attempt_id,started_at)");
+            db.execSQL("ANALYZE");
+        }
+        try (SQLiteDatabase db=SQLiteDatabase.openDatabase(file.toString(),null,SQLiteDatabase.OPEN_READONLY);
+             ReportReadContextCP4 ctx=open(db,"acceptance",ReportArchiveCP4.hash(file),new CancellationSignal())) {
+            long start=android.os.SystemClock.elapsedRealtime();
+            ctx.runCheck("RSEC-018",unused -> {
+                String result=RuntimeAttemptObservabilityR926.acceptanceWindowSnapshotCP4(ctx,ctx);
+                assertEquals("REQUESTED=120|FAILED_OR_UNMEASURED=120",result);
+                return new ReportCatalogCP4.CheckResult("NOT_PROVEN","synthetic",result);
+            },null,ReportCheckSliceR344.CHECK_MS);
+            long elapsed=android.os.SystemClock.elapsedRealtime()-start;
+            assertTrue(elapsed<ReportCheckSliceR344.CHECK_MS);
+            android.os.Bundle bundle=new android.os.Bundle();
+            bundle.putString("r344Window",new JSONObject().put("rows",923708).put("timing",2752)
+                    .put("resources",17724).put("elapsedMs",elapsed).put("hardware",android.os.Build.HARDWARE)
+                    .put("model",android.os.Build.MODEL).put("budgetMs",ReportCheckSliceR344.CHECK_MS).toString());
+            InstrumentationRegistry.getInstrumentation().sendStatus(2,bundle);
+        }
+    }
+
+    @Test public void fullRawInventoryKeepsTheMissingRequestedMember() throws Exception {
+        android.content.Context app=InstrumentationRegistry.getInstrumentation().getTargetContext().getApplicationContext();
+        String hash=V51ChecksumEngine.sha256(UUID.randomUUID().toString());
+        try (SQLiteDatabase db=SQLiteDatabase.create(null)) {
+            db.execSQL("CREATE TABLE research_training_input_v2(input_hash TEXT,relative_path TEXT,byte_count INTEGER)");
+            db.execSQL("INSERT INTO research_training_input_v2 VALUES(?,?,42)",new Object[]{hash,hash+".scdev"});
+            java.io.StringWriter descriptors=new java.io.StringWriter(), inventory=new java.io.StringWriter();
+            ReportAttachmentClosureCP12.trainingFiles(app,db,descriptors,inventory,()->true,"research_training_input_v2","input_hash",".scdev","training-input-");
+            JSONObject item=new JSONObject(inventory.toString());
+            assertEquals("MISSING_ORIGINAL",item.getString("state"));
+            assertEquals("training-input-"+hash+".scdev",item.getString("member"));
+            assertEquals(42,item.getInt("bytes"));
+            assertTrue(descriptors.toString().isEmpty());
+        }
+    }
+
     @Test public void deliveryShowsExecutedCountAndOriginalScopeIndependently() throws Exception {
         JSONObject index=new JSONObject().put("evidenceComplete",true).put("allChecksPassed",false)
                 .put("performedChecksR344",new JSONObject().put("executed",56).put("registered",96))

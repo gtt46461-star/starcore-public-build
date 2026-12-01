@@ -569,7 +569,7 @@ public final class ReportAttachmentClosureCP12 {
     private static void checkpoint(ReportNativeCP4.Control control)throws IOException{if(Thread.currentThread().isInterrupted()||!control.shouldContinue())throw new InterruptedIOException("REPORT_CANCELLED");}
     public static long failedCheckCount(List<File> catalog)throws Exception {long failed=0;for(File page:catalog){try(ReportArchiveVerifierCP12.LineReader input=new ReportArchiveVerifierCP12.LineReader(new FileInputStream(page),131072)){byte[] line;while((line=input.next())!=null){JSONObject row=new JSONObject(new String(line,StandardCharsets.UTF_8));if("check_result".equals(row.optString("kind"))&&"FAIL".equals(row.optString("state")))failed++;}}}return failed;}
 
-    private static void trainingFiles(Context app,SQLiteDatabase snapshot,Writer out,Writer inventory,ReportNativeCP4.Control control,String table,String hashColumn,String suffix,String prefix)throws Exception {
+    static void trainingFiles(Context app,SQLiteDatabase snapshot,Writer out,Writer inventory,ReportNativeCP4.Control control,String table,String hashColumn,String suffix,String prefix)throws Exception {
         if (!hasTable(snapshot,table)) {
             inventory.write(new JSONObject().put("table",table).put("state","MISSING_SCHEMA").toString()+"\n");
             return;

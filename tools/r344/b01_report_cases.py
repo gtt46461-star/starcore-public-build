@@ -15,6 +15,8 @@ from verify_plan_binding import require, sha, write_json
 ROOT = Path(__file__).resolve().parents[2]
 NATIVE = {
     'typed-dependency': 'ReportCheckSliceR344Test#sealedPrefixKeepsErrorsAndTextAfterClosingReader',
+    'native-window':'ReportCheckSliceR344Test#longTailAcceptanceReadsNativeSqliteInBudget',
+    'missing-raw':'ReportCheckSliceR344Test#fullRawInventoryKeepsTheMissingRequestedMember',
     'cursor-rejections':'ReportCheckSliceR344Test#damagedForeignAndExhaustedCursorsCannotComplete',
     'memo-budget': 'ReportCheckSliceR344Test#localBudgetRetriesStableSqlErrorIsSharedAndGlobalCancelStops',
     'scope-history': 'ReportCheckSliceR344Test#businessScopeRoundTripsEscapesAndRejectsDamagedHistory',
@@ -23,7 +25,7 @@ NATIVE = {
     'closure': 'ReportCheckSliceR344Test#deliveryShowsExecutedCountAndOriginalScopeIndependently',
 }
 REFS = {
-    'R344-003': ('acceptance-window.json', 'field211-b01-coverage.json', 'signed-report-readbacks.json'),
+    'R344-003': ('field211-b01-native-window.log','acceptance-window.json', 'field211-b01-coverage.json', 'signed-report-readbacks.json'),
     'R344-004': ('check-memo-retry.jsonl','check-memo-retry-rejections.json','field211-b01-memo-budget.log','field211-b01-typed-dependency.log', 'field211-b01-native.json', 'signed-report-readbacks.json'),
     'R344-005': ('check-resume-transitions.jsonl','check-resume-transitions-rejections.json','field211-b01-cursor-rejections.log','field211-b01-group-cancel.log', 'field211-b01-native.json', 'field211-cancel.json',
                  'field211-share.json', 'field211-b01-five-exports.json', 'field211-predecessor-upgrade.json', 'upgrade-fixture.log','upgrade-checksum-rejected.json',
@@ -32,7 +34,7 @@ REFS = {
                  'signed-report-resume-before.json', 'signed-report-resume-readback.json',
                  'field211-b01-pressure.json', 'field211-b01-pressure.log'),
     'R344-006': ('field211-b01-scope-history.log','field211-b01-scope.log', 'field211-b01-native.json', 'signed-report-readbacks.json'),
-    'R344-007': ('field211-b01-closure.log', 'field211-b01-native.json',
+    'R344-007': ('field211-b01-missing-raw.log','field211-b01-closure.log', 'field211-b01-native.json',
                  'signed-report-readbacks.json', 'field211-share.json'),
     'R344-008': ('field211-b01-pressure.json', 'field211-b01-pressure.log', 'signed-report-readbacks.json'),
 }
@@ -77,7 +79,7 @@ def read_semantics(archive, manifest, index):
     verify_check_rows(checks, receipt['checkAssessmentR342'])
     payload = receipt['rawPayloadCoverageR341']
     return {'receiptSha256': hashlib.sha256(raw_receipt).hexdigest(), 'checkRows': checks,
-            'assessment': receipt['checkAssessmentR342'],
+            'assessment': receipt['checkAssessmentR342'], 'auditSections':receipt.get('auditSectionsR344',[]),
             'observedChecks': {key: checks[key] for key in ('RSEC-009', 'RSEC-010', 'RSEC-018')},
             'payload': payload, 'sourceScope': manifest['r341SqlObservationScope'],
             'pinState': manifest.get('snapshotPinStateR344'),
@@ -285,6 +287,10 @@ def verify(current, get_bytes, apk_sha, run, records):
             all(r['sourceCommit']==source and r['apkSha256']==apk_sha and str(r['run'])==str(run)
                 and r['jobId']==traces[0]['jobId'] and r['snapshot']==traces[0]['snapshot'] for r in traces)
             and traces[2]['attemptAfter']>traces[2]['attemptBefore'],'B01_CURSOR_TRANSITIONS')
+    [window_stats]=re.findall(rb'^INSTRUMENTATION_STATUS: r344Window=(.+)$',get_bytes('field211-b01-native-window.log'),re.MULTILINE)
+    stats=json.loads(window_stats)
+    require(stats['rows']==923708 and stats['resources']==17724 and stats['timing']==2752 and
+            0<=stats['elapsedMs']<stats['budgetMs']==20000 and stats['hardware'],'B01_NATIVE_WINDOW_BUDGET')
     lines,rejected=memo_observations(get_bytes('field211-b01-memo-budget.log'))
     require(get_bytes('check-memo-retry.jsonl')==lines and
             json.loads(get_bytes('check-memo-retry-rejections.json'))==rejected,'B01_MEMO_READBACK')
@@ -307,6 +313,10 @@ def verify(current, get_bytes, apk_sha, run, records):
         verify_saf(report, report['jobId'], raw=report['rawEvidenceIncluded'])
         verify_semantics(report['b01Semantics'], source, report['snapshotSha256'],
                          raw=report['rawEvidenceIncluded'], normal_export=(i == 1))
+    normal=records[1]['b01Semantics']['auditSections']
+    require([r['section'] for r in normal]==list(range(14)) and all(0<=r['elapsedMs']<20000 for r in normal)
+            and normal[2]['acceptanceWindow']['since']>0 and normal[2]['acceptanceWindow']['release']==current['versionCode']
+            and 0<=normal[2]['acceptanceWindow']['queryMs']<=normal[2]['elapsedMs'],'B01_NORMAL_SOFTWARE_AUDIT_INPUT')
     repeated = receipt('field211-b01-five-exports.json', bound=False)
     by_job = {report['jobId']: report for report in records[1:] if not report['rawEvidenceIncluded']}
     require(repeated['sourceCommit'] == source and repeated['apkSha256'] == repeated['install']['apkSha256'] == apk_sha

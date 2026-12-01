@@ -99,6 +99,20 @@ public final class ReportSemanticVerifierR31 {
         Map<String,Object> receipt=new LinkedHashMap<>();receipt.put("format","R31_REPORT_SEMANTICS_V1");receipt.put("jobId",job.jobId);receipt.put("snapshotSha256",job.snapshotSha);
         receipt.put("sourceCommit",map(document.get("snapshotWatermark")).get("sourceCommit"));receipt.put("reportSha256",ReportArchiveCP4.hash(new File(directory,"R30_REPORT.json"),control));
         receipt.put("chapters",12);receipt.put("metrics",44);receipt.put("checks",checks);receipt.put("catalogPages",pages);receipt.put("catalogHashXor",ReportArchiveCP4.hex(catalogDigest));receipt.put("rawEvidence",raw);
+        List<Map<String,Object>> sections=new ArrayList<>();
+        for (int section=0;section<14;section++) {
+            File cursor=new File(directory,"audit-018-"+section+".json");
+            if (!cursor.isFile()) break;
+            JSONObject part=new JSONObject(ReportJobJournalCP12.readAtomic(cursor,1024*1024));
+            String body=part.getString("body"), key=part.getString("key");
+            require(part.getString("sha256").equals(V51ChecksumEngine.sha256(key+"|"+body)),"AUDIT_SECTION_HASH");
+            JSONObject parsed=new JSONObject(body);
+            Map<String,Object> row=new LinkedHashMap<>();
+            row.put("section",section);row.put("sha256",part.getString("sha256"));row.put("elapsedMs",parsed.getLong("elapsedMs"));
+            if (parsed.has("acceptanceWindow")) row.put("acceptanceWindow",JsonR27.parse(parsed.getJSONObject("acceptanceWindow").toString()));
+            sections.add(row);
+        }
+        receipt.put("auditSectionsR344",sections);
         receipt.put("checkAssessmentR342",assessChecksR342(checks));
         if(document.get("sourceHealthR341") instanceof Map){
             Map<?,?> health=(Map<?,?>)document.get("sourceHealthR341");
