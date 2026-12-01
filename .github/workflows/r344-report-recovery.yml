@@ -1,4 +1,4 @@
-name: R34.4 prepared writer and original report recovery regressions on Android
+name: R34.4 prepared writer, replay pin and six development kernels on Android
 on:
   push:
     branches: ['verification/r344-report-recovery-20261201']
@@ -9,12 +9,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 70
     env:
-      ENGINEERING_SOURCE: 05fa7558c9b9d8c44845c19b37770dafc1aaada5
+      ENGINEERING_SOURCE: 63d57d2fa40742f0aab48e603ff0b2a1e5ada17b
     steps:
       - uses: actions/checkout@v4
         with:
           path: app-source
-          ref: 05fa7558c9b9d8c44845c19b37770dafc1aaada5
+          ref: 63d57d2fa40742f0aab48e603ff0b2a1e5ada17b
           fetch-depth: 1
       - uses: actions/setup-java@v4
         with:
@@ -43,10 +43,11 @@ jobs:
           script: >-
             cd app-source && ./gradlew --no-daemon --max-workers=4 :app:connectedDebugAndroidTest
             -Pr30Instrumentation=true
-            -Pandroid.testInstrumentationRunnerArguments.class=com.ethk3.novaonepro.ReportCheckSliceR344Test,com.ethk3.novaonepro.ReportSnapshotRecoveryR344Test,com.ethk3.novaonepro.strategyv2.R344PreparedDatasetTest,com.ethk3.novaonepro.strategyv2.R335PreparedWriterRetryTest
-            -Pandroid.testInstrumentationRunnerArguments.r30Sandbox=R344_57731121157731121157731121120301
+            -Pandroid.testInstrumentationRunnerArguments.class=com.ethk3.novaonepro.ReportCheckSliceR344Test,com.ethk3.novaonepro.ReportSnapshotRecoveryR344Test,com.ethk3.novaonepro.strategyv2.R344PreparedDatasetTest,com.ethk3.novaonepro.strategyv2.R335PreparedWriterRetryTest,com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest,com.ethk3.novaonepro.r952.R344NumericalRecoveryTest,com.ethk3.novaonepro.r952.R343TrainingNativeTest#createdFamilyMakesProgressThroughTheExistingTrainingOwner
+            -Pandroid.testInstrumentationRunnerArguments.r30Sandbox=R344_57731121157731121157731121120601
             -Pandroid.testInstrumentationRunnerArguments.field173Context=$(python3 -c 'import base64,json,os; print(base64.urlsafe_b64encode(json.dumps({"sourceCommit":os.environ["ENGINEERING_SOURCE"]}).encode()).decode())')
-            && adb logcat -d -s STARCORE_R343:I > "$RUNNER_TEMP/r344-android-readback.log"
+            && adb logcat -d -s STARCORE_R343:I System.out:I > "$RUNNER_TEMP/r344-android-readback.log"
+            && grep -E 'R344 hosted numerical fixture|R343_FIELD_NATIVE' "$RUNNER_TEMP/r344-android-readback.log"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
