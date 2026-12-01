@@ -346,6 +346,12 @@ jobs:
           source=$(jq -er .ledgerCommit .github/r342-release-request.json)
           git fetch --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$source"
           git show "$source:construction/execution/R344_REV4/B01/probes/diagnose_report_menu.py" > "$RUNNER_TEMP/menu.py"
+          nav=$(jq -er .navigationSource .github/r342-release-request.json)
+          git fetch --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$nav"
+          mkdir -p "$RUNNER_TEMP/navigation-source"
+          git show "$nav:tools/r344/report_interactions.py" > "$RUNNER_TEMP/navigation-source/report_interactions.py"
+          git show "$nav:tools/r342/report_ui_driver.py" > "$RUNNER_TEMP/navigation-source/report_ui_driver.py"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
           curl -fsSL --retry 3 'https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B01-fca1560f9419/STARCORE-R342-577311220-fca1560f9419-release.apk' > "$RUNNER_TEMP/220.apk"
           echo "eae8de644abf813991ae46bd84a30ac963a98cdb8dc44207e344c295c7206fc9  $RUNNER_TEMP/220.apk" | sha256sum -c -
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
