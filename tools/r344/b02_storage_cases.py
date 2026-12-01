@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import struct
+import zlib
 import uuid
 import zipfile
 
@@ -97,7 +99,7 @@ REFS={
     "R344-011":("b02-storage-suite.json","b02-overflow.log","b02-mutable-revision.json","b02-mutable.log","b02-research-after-drain.json"),
     "R344-012":("b02-storage-suite.json","persistBeforeProcessDeathAndRecordIndependentLoss.log",
                 "recoverAfterProcessDeathAndDrainOriginal.log","b02-writer-restart.json"),
-    "R344-013":("b02-storage-suite.json","b02-startup.log","b02-startup-missing.log","b02-startup-attachment.json","b02-startup-member.bin","b02-startup-seed.log","b02-startup-upgrade.json","b02-seedPreviousStartupOriginals.log","b02-reopenPreviousStartupAfterCover.log"),
+    "R344-013":("b02-storage-suite.json","b02-startup.log","b02-startup-missing.log","b02-startup-attachment.json","b02-startup-member.bin","b02-startup-closed.frames","b02-startup-seed.log","b02-startup-upgrade.json","b02-seedPreviousStartupOriginals.log","b02-reopenPreviousStartupAfterCover.log"),
 }
 
 
@@ -135,6 +137,11 @@ def verify(current,get_bytes,apk,run,verify_native_log):
     seed=reopen(startup["source"],"b02-startup-seed.log","r344Storage")
     member=get_bytes("b02-startup-member.bin")
     stats=startup["stats"]
+    frames=get_bytes("b02-startup-closed.frames")
+    closed_startup_frames(frames,seed)
+    if (startup["closedSegment"]["sha256"]!=digest(frames) or stats["closedSegmentsAttached"]<1
+            or startup["rejectedSegmentSha256"]!=digest(frames[:-1]+bytes([frames[-1]^1]))):
+        raise ValueError("B02_STARTUP_EXPORTED_SEGMENT")
     line,=re.findall(rb"^INSTRUMENTATION_STATUS: r344Storage=(.+)$",get_bytes("b02-startup-missing.log"),re.MULTILINE)
     loss=json.loads(line)
     raw_report,=[r for r in json.loads(get_bytes("signed-report-readbacks.json"))["reports"] if
@@ -197,12 +204,41 @@ def verify(current,get_bytes,apk,run,verify_native_log):
 def seed_startup_for_export(serial, output):
     from b01_report_cases import instrument_command, verify_native_log
     argv=instrument_command(serial,"R344B02StorageNativeTest#seedStartupAttachmentForSignedExport","R344-startup-"+uuid.uuid4().hex,real=True)
-    proc=subprocess.run(argv,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=180)
+    proc=subprocess.run(argv,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=420)
     (output/"b02-startup-seed.log").write_bytes(proc.stdout)
     proc.check_returncode()
     verify_native_log(proc.stdout)
     line,=re.findall(rb"^INSTRUMENTATION_STATUS: r344Storage=(.+)$",proc.stdout,re.MULTILINE)
     return dict(argv=argv,rawSha256=digest(proc.stdout),exitCode=proc.returncode,readback=json.loads(line))
+
+
+def closed_startup_frames(raw,seed):
+    offset=0
+    open_tokens=set()
+    frames=0
+    target_closed=False
+    while offset<len(raw):
+        if offset+8>len(raw):
+            raise ValueError("B02_STARTUP_TRUNCATED_FRAME")
+        size,crc=struct.unpack_from(">II",raw,offset)
+        offset+=8
+        body=raw[offset:offset+size]
+        if not 0<size<=2048 or len(body)!=size or zlib.crc32(body)!=crc:
+            raise ValueError("B02_STARTUP_FRAME_CRC")
+        row=json.loads(body)
+        token=row["token"]
+        if row["record"]=="BEGIN" and token not in open_tokens:
+            open_tokens.add(token)
+        elif row["record"]=="END" and token in open_tokens:
+            open_tokens.remove(token)
+            target_closed |= token==seed["token"] and row["attempt"]==seed["scope"]
+        else:
+            raise ValueError("B02_STARTUP_FRAME_PAIR")
+        frames+=1
+        offset+=size
+    if open_tokens or not target_closed or frames!=seed["segmentFrames"] or len(raw)!=seed["segmentBytes"] or digest(raw)!=seed["segmentSha256"]:
+        raise ValueError("B02_STARTUP_CLOSED_MEMBER_IDENTITY")
+    return frames
 
 
 def signed_startup_member(archive,seed,context,output):
@@ -214,12 +250,25 @@ def signed_startup_member(archive,seed,context,output):
     segments=[r for r in entries if r["sourceKind"]=="R344_STARTUP_CLOSED_FRAMES"]
     witness,=[r for r in failures if r["sha256"]==row["sha256"]]
     body=archive.read(witness["logicalName"])
+    closed,=[r for r in segments if r["sha256"]==row["segmentSha256"]]
+    raw=archive.read(closed["logicalName"])
+    closed_startup_frames(raw,row)
+    changed=raw[:-1]+bytes([raw[-1]^1])
+    try:
+        closed_startup_frames(changed,row)
+    except ValueError as error:
+        if str(error)!="B02_STARTUP_FRAME_CRC":
+            raise
+    else:
+        raise ValueError("B02_CHANGED_CLOSED_FRAME_ACCEPTED")
+    (output/"b02-startup-closed.frames").write_bytes(raw)
     if (len(body)!=row["bytes"] or digest(body)!=row["sha256"] or stats["attached"]!=len(failures)
             or stats["hashVerified"]!=len(failures) or stats["closedSegmentsAttached"]!=len(segments)
             or stats["referenced"]!=stats["unavailable"]+stats["hashVerified"]):
         raise ValueError("B02_SIGNED_STARTUP_ATTACHMENT_MEMBERS")
     (output/"b02-startup-member.bin").write_bytes(body)
-    write(output/"b02-startup-attachment.json",dict(context,source=seed,stats=stats,member=witness,closedMembers=len(segments),
+    write(output/"b02-startup-attachment.json",dict(context,source=seed,stats=stats,member=witness,closedSegment=closed,closedMembers=len(segments),
+          rejectedSegmentSha256=digest(changed),
           sourceManifestSha256=digest(archive.read("source-manifest.json")),attachmentIndexSha256=digest(archive.read("attachments.jsonl"))))
 
 

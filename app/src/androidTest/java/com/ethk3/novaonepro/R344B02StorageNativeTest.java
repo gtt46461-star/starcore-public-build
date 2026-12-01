@@ -299,7 +299,28 @@ public final class R344B02StorageNativeTest {
         Context app=InstrumentationRegistry.getInstrumentation().getTargetContext().getApplicationContext();
         assertEquals("true",InstrumentationRegistry.getArguments().getString("r31qRealService"));
         String hash=seedStartupFailure(app);
-        emit("STARTUP_EXPORT_SOURCE",new JSONObject().put("sha256",hash).put("bytes",StartupStageJournalR341.verifiedFailureOriginal(app,hash).length()));
+        String scope=InstrumentationRegistry.getArguments().getString("r30Sandbox");
+        StartupStageJournalR341 journal=StartupStageJournalR341.open(app,"research");
+        File root=new File(app.getNoBackupFilesDir(),"r341-startup");
+        for(int i=1;i<=512;i++){
+            StartupStageJournalR341.Token token=journal.begin("research",scope,StartupStageJournalR341.Stage.RUNTIME_BASE,null);
+            assertTrue(token.beginReceipt.durable);
+            assertTrue(journal.end(token,StartupStageJournalR341.Outcome.VERIFIED,"export-"+i,0).durable);
+            if(i%32!=0)continue;
+            for(File segment:StartupStageJournalR341.archivedFrames(root,"research")){
+                java.util.List<Map<String,Object>> frames=StartupStageJournalR341.readArchive(segment);
+                for(Map<String,Object> row:frames){
+                    if(!scope.equals(row.get("attempt"))||!"END".equals(row.get("record")))continue;
+                    emit("STARTUP_EXPORT_SOURCE",new JSONObject().put("sha256",hash)
+                            .put("bytes",StartupStageJournalR341.verifiedFailureOriginal(app,hash).length())
+                            .put("scope",scope).put("token",row.get("token"))
+                            .put("segmentSha256",ReportArchiveCP4.hash(segment)).put("segmentBytes",segment.length())
+                            .put("segmentFrames",frames.size()));
+                    return;
+                }
+            }
+        }
+        fail("No closed frame from this signed run was reopened");
     }
 
     @Test public void keepMissingStartupBodyDistinctFromAttachedEvidence() throws Exception {
