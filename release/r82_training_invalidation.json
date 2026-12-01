@@ -6,12 +6,12 @@
   "controlled_changes": [
     {
       "after_role": "BUILD_CONTRACT",
-      "after_sha256": "87036ce660d857605243776fcaae7ccf2f10c795df0daf36730d827762dcb095",
+      "after_sha256": "caf12a0b8a345629ca045bb1ffe352fad475475ab239ca31b4bcbc62c4d27371",
       "before_role": "BUILD_CONTRACT",
       "before_sha256": "944d1d5d69f441246328258271546dfce78fa6f2ad91c2ba71717b95db886cc2",
       "path": "app/build.gradle",
-      "rationale": "The existing Gradle source-seal generator and final artifact check now require the R34.2 release identity for the same source tree, using the same compiler and model input paths.",
-      "reviewer": "STARCORE R34.2 B01 source and build review"
+      "rationale": "CTRL-04 embeds the external batch policy binding through the existing build identity generation task.",
+      "reviewer": "STARCORE B01 REV4"
     },
     {
       "after_role": "PRESENTATION",
@@ -1185,12 +1185,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a22f236d1ae77f896ea46b6d964c2a754decc4b4456f758ccc7237fe5d5d0ddb",
+      "after_sha256": "a2d4aa94c43721eec0440b787b7c23a593ca4aeafde3039912d4e8da3ba9cd81",
       "before_role": "NUMERIC",
       "before_sha256": "1eae3bc0597be6dfd60274b8b8f30b20ab85c412ba0d6f32ef138c8476d07a8c",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java",
-      "rationale": "Record the two same-UID owner observations and native SQL pin with snapshot, capture and job identity in the hashed manifest.",
-      "reviewer": "STARCORE R34.4 B01 report owner review"
+      "rationale": "R344-007 records the requested immutable training rows and preserves the reason for each missing original.",
+      "reviewer": "STARCORE B01 REV4"
     },
     {
       "after_role": "PRESENTATION",
@@ -1266,12 +1266,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4c4c1055068ffdcd646ccbe34c9501147b1be313c3fd2f2a0f7dd97cdb1964b4",
+      "after_sha256": "2c266bbeea235c0ddd593af65625c5d6f7bb6313aee37eb4ec245dec4037a7a4",
       "before_role": "NUMERIC",
       "before_sha256": "db380466ffa8b042269e4b543218c914692867445658fac824824de0a6893859",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
-      "rationale": "Bind the original report cancellation owner during diagnostic metadata generation. The existing worker and external report lifecycle still own the final disposition.",
-      "reviewer": "CODEX_R344_005"
+      "rationale": "R344-006 reports a read error for a damaged historical scope through the existing observation collector.",
+      "reviewer": "STARCORE B01 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -1410,12 +1410,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "213a0196575a7866297f72f9336fe4a7f294d90f5cffe8da6034ae828169836e",
+      "after_sha256": "acfaa4bf9e82da5f8c9b798018e45804a62abe8e0f3b9313231d73a2c0c33383",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportSemanticVerifierR31.java",
-      "rationale": "Summarize check execution, evidence outcomes and unresolved metric mappings independently of business acceptance from the original indexed checks.",
-      "reviewer": "STARCORE R34.2 B11 source review"
+      "rationale": "R344-007 checks training member identities against the original-coverage inventory and the exported ZIP.",
+      "reviewer": "STARCORE B01 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -1770,12 +1770,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "3ad1383ee9b165249f52dcf53cf5d285f46d5a83c5118f40180266374a701ef7",
+      "after_sha256": "f7c8cdd896052ddb38b7abfe8742bea5859cd4a97629e347f415293fc9afe693",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeObservationScopeR341.java",
-      "rationale": "Use the existing authenticated observation scope from the repair effect writer without building a competing identity.",
-      "reviewer": "R34.1 B11 observed scope and compressed delivery round-trip review"
+      "rationale": "R344-006 validates the original structured heartbeat scope at the report boundary and preserves the original string.",
+      "reviewer": "STARCORE B01 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -10376,7 +10376,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "11aff98a507f4dcac038d9a2a4573276ca990e7e680a6b61a6c5fc86e4124951",
+  "reviewed_input_provenance_sha256": "54e1ec71d9154e19211e5526de61387a39962a9f31555fd9f2c6f868796f7326",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

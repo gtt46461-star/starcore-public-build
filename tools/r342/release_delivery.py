@@ -37,6 +37,8 @@ def inspect_candidate(candidate, source, stage, run_id, sdk):
     if current211:
         owner211 = field_contract.binding.release_owner(ROOT, 'r344')
         owner211.bound(ROOT, identity_record=identity, build=build)
+        if execution := identity.get("fieldExecutionR344"):
+            require(report.get("fieldExecutionR344") == execution, "FIELD_EXECUTION_DELIVERY_IDENTITY")
         require(report.get('fieldRepair211') == current211 and
                 report.get('currentInstalledBaseline',{}).get('sha256') == owner211.APK, 'FIELD211_DELIVERY_BASELINE')
     if field173:
@@ -130,6 +132,8 @@ def inspect_candidate(candidate, source, stage, run_id, sdk):
         result.update(fieldRepair173=field173,fieldEngineeringEvidence=field_evidence,
                       legacyR342Plan={'planCommit':PLAN_COMMIT,'planSha256':SEAL})
     if current211:
+        if execution := identity.get("fieldExecutionR344"):
+            result["fieldExecutionR344"] = execution
         result.update(fieldRepair211=current211, fieldEngineeringEvidence=field_evidence,
                       planCommit=current211['planCommit'], planSha256=current211['planSha256'],
                       repairBatch=current211['repairBatch'], transportStage=stage)

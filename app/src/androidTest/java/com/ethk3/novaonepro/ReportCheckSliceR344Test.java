@@ -36,6 +36,88 @@ public final class ReportCheckSliceR344Test {
         assertTrue(parsed.getLong("sampleMonoAt") >= 0);
         assertFalse(parsed.getString("processEpoch").isEmpty());
     }
+    @Test public void businessScopeRoundTripsEscapesAndRejectsDamagedHistory() throws Exception {
+        JSONObject scope = new JSONObject(new RuntimeObservationScopeR341("a".repeat(64),"b".repeat(40),
+                "进程\"一", "boot", "数据库\\路径".repeat(90), 12345, 7, null).exportEnvelope());
+        String raw = scope.toString();
+        assertTrue(raw.length()>433);
+        assertEquals(raw,RuntimeObservationScopeR341.checkedBusinessScope(raw));
+        scope.remove("bootId");
+        for (String invalid : new String[]{raw.substring(0,300), scope.toString(), "{"}) {
+            try { RuntimeObservationScopeR341.checkedBusinessScope(invalid); fail("invalid scope"); }
+            catch (RuntimeException expected) { assertFalse(expected instanceof ClassCastException); }
+        }
+    }
+
+    private static void emitMemo(String check, String terminal, int calls, long budget, String reason)
+            throws Exception {
+        JSONObject row=new JSONObject().put("check",check).put("terminal",terminal)
+                .put("factoryCalls",calls).put("budgetMs",budget).put("reason",reason);
+        android.os.Bundle observation=new android.os.Bundle();
+        observation.putString("r344Memo",row.toString());
+        InstrumentationRegistry.getInstrumentation().sendStatus(2,observation);
+    }
+
+    @Test public void localBudgetRetriesStableSqlErrorIsSharedAndGlobalCancelStops() throws Exception {
+        File dir=new File(InstrumentationRegistry.getInstrumentation().getTargetContext().getCacheDir(),"memo-"+UUID.randomUUID());
+        assertTrue(dir.mkdir());
+        File file=new File(dir,"snapshot.db");
+        try (SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)) {
+            db.execSQL("CREATE TABLE fixture(n INTEGER)");
+            db.execSQL("INSERT INTO fixture VALUES(37)");
+        }
+        CancellationSignal global=new CancellationSignal();
+        try (SQLiteDatabase db=SQLiteDatabase.openDatabase(file.toString(),null,SQLiteDatabase.OPEN_READONLY);
+             ReportReadContextCP4 ctx=open(db,"memo-job",ReportArchiveCP4.hash(file),global)) {
+            AtomicInteger calls=new AtomicInteger();
+            ReportCatalogCP4.CheckRunner query=unused -> {
+                long n=ctx.memo("budget-fixture",Long.class,()->{
+                    if (calls.incrementAndGet()==1) return ctx.scalarLong("WITH RECURSIVE t(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM t WHERE n<50000000) SELECT sum(n) FROM t",null);
+                    return ctx.scalarLong("SELECT n FROM fixture",null);
+                });
+                assertEquals(37,n);
+                return new ReportCatalogCP4.CheckResult("OBSERVED","fixture",Long.toString(n));
+            };
+            try {ctx.runCheck("A",query,null,25);fail("missing local timeout");}
+            catch(ReportReadContextCP4.ReportReadFailureCP4 error) {
+                assertTrue(error.code.startsWith("REPORT_CHECK_TIMEOUT|A|"));
+                emitMemo("A","LOCAL_TIMEOUT",calls.get(),25,error.code);
+            }
+            ctx.runCheck("B",query,null,1000);
+            assertEquals(2,calls.get());
+            emitMemo("B","EXECUTED",calls.get(),1000,"37");
+            assertEquals("separate",ctx.memo("budget-fixture",String.class,()->"separate"));
+            String fingerprint=null;
+            AtomicInteger missing=new AtomicInteger();
+            for (String id : new String[]{"A","B"}) {
+                try {
+                    ctx.runCheck(id,unused->{
+                        ctx.memo("missing-fixture",Long.class,()->{missing.incrementAndGet();return ctx.scalarLong("SELECT n FROM missing_fixture",null);});
+                        return null;
+                    },null,1000);
+                    fail("expected missing dependency");
+                } catch(ReportReadContextCP4.ReportReadFailureCP4 failure) {
+                    String actual=ReportReadContextCP4.dependencyFailure(failure);
+                    assertNotNull(actual);
+                    if (fingerprint!=null) assertEquals(fingerprint,actual);
+                    fingerprint=actual;
+                    assertEquals(1,missing.get());
+                    emitMemo(id,"SOURCE_UNAVAILABLE",missing.get(),1000,actual);
+                }
+            }
+            assertEquals(37,ctx.scalarLong("SELECT n FROM fixture",null));
+            emitMemo("C","EXECUTED",0,1000,"37");
+            global.cancel();
+            for (String id : new String[]{"A","B","C"}) {
+                try {ctx.runCheck(id,query,null,1000);fail("cancelled job executed");}
+                catch (ReportReadContextCP4.ReportReadFailureCP4 expected) {
+                    assertEquals("REPORT_CONTEXT_CANCELLED",expected.code);
+                    emitMemo(id,"CANCELLED",calls.get(),1000,expected.code);
+                }
+            }
+        }
+    }
+
     @Test public void deliveryShowsExecutedCountAndOriginalScopeIndependently() throws Exception {
         JSONObject index=new JSONObject().put("evidenceComplete",true).put("allChecksPassed",false)
                 .put("performedChecksR344",new JSONObject().put("executed",56).put("registered",96))

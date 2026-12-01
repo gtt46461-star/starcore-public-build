@@ -110,7 +110,7 @@ public final class ReportExportServiceCP4 extends Service {
             observation.put("servicePrefsReadStartedWallMs",System.currentTimeMillis()).put("servicePrefsReadStartedElapsedMs",SystemClock.elapsedRealtime()).put("servicePrefsObserverPid",android.os.Process.myPid());
             ReportJobJournalCP12.collectObservation(root,id,observation,"heartbeatSummary",heartbeat::detailedSummary);
             ReportJobJournalCP12.collectObservation(root,id,observation,"r341ProcessStartScope",heartbeat::processStartScopeR341);
-            ReportJobJournalCP12.collectObservation(root,id,observation,"r341BusinessScope",()->heartbeat.readBusinessTruth().observationScope);
+            ReportJobJournalCP12.collectObservation(root,id,observation,"r341BusinessScope",()->RuntimeObservationScopeR341.checkedBusinessScope(heartbeat.readBusinessTruth().observationScope));
             ReportJobJournalCP12.collectObservation(root,id,observation,"r341MaintenanceOnly",heartbeat::maintenanceProgressR341);
             ReportJobJournalCP12.collectObservation(root,id,observation,"r341ServiceStartupJournal",
                     ()->com.ethk3.novaonepro.strategyv2.JsonR27.write(StartupStageJournalR341.snapshot(app,"service")));

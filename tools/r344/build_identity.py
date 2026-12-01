@@ -3,7 +3,12 @@ import hashlib
 import json
 import os
 import re
+import sys
+import subprocess
 from pathlib import Path
+
+if __name__ == "__main__":
+    sys.path.append(str(Path(__file__).resolve().parents[1] / "r33"))
 
 from verify_plan_binding import git, read, require, safe, sha
 import importlib.util
@@ -58,6 +63,46 @@ def verify_plan(root):
     return root
 
 
+EXECUTION_FILE = "release/field211_execution_policy.json"
+POLICY_COMMIT = "451bba4b787c538b928247bc13d29fdd9777b622"
+POLICY_PATH = "construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4"
+
+
+def execution_binding(repo, batch):
+    repo = Path(repo).resolve()
+    plan = Path(os.environ["R344_PLAN"]).resolve()
+    ledger = Path(os.environ["R344_LEDGER"]).resolve()
+    require(not ledger.is_relative_to(repo) and not ledger.is_relative_to(plan),
+            "FIELD_EXECUTION_LEDGER_MUST_BE_EXTERNAL")
+    for name in ("tools/batch_guard.py", "MANIFEST.json", "EXECUTION_POLICY.json"):
+        require(safe(plan, name).read_bytes() == git(repo, "show", POLICY_COMMIT + ":" + POLICY_PATH + "/" + name),
+                "FIELD_EXECUTION_POLICY_IDENTITY:" + name)
+    spec = importlib.util.spec_from_file_location("starcore_rev4_guard", plan/"tools/batch_guard.py")
+    guard = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(guard)
+    policy, seal = guard.policy(plan)
+    current = read(ledger)
+    require(guard.validate_ledger(current, policy, seal) == batch and
+            current["batches"][batch]["status"] == "ACTIVE", "FIELD_EXECUTION_BATCH_NOT_ACTIVE")
+    state = current["batches"][batch]
+    prior = current["batches"][policy["batches"][int(batch[1:])]["previous"]]
+    require(prior["status"] == "SIGNED_ENGINEERING_ACCEPTED" and
+            state["previousAcceptanceSha256"] == prior["acceptanceSha256"], "FIELD_EXECUTION_PREDECESSOR")
+    git(repo, "merge-base", "--is-ancestor", state["sourceAtBegin"], "HEAD")
+    return {"schema":"R344_STRICT_EXECUTION_BINDING_4", "policyRevision":4,
+            "policyCommit":POLICY_COMMIT, "policyPath":POLICY_PATH, "policySha256":seal,
+            "report220Sha256":policy["report220Sha256"], "repairBatch":batch,
+            "previousAcceptanceSha256":prior["acceptanceSha256"]}
+
+
+def attach_execution(repo, document):
+    if (Path(repo)/EXECUTION_FILE).is_file():
+        binding = execution_binding(repo, document["fieldRepair211"]["repairBatch"])
+        require(read(safe(repo, EXECUTION_FILE)) == binding, "FIELD_EXECUTION_BINDING_MISMATCH")
+        document["fieldExecutionR344"] = binding
+    return document
+
+
 def identity(repo, head, tree, version, plan_root=None):
     repo = Path(repo).resolve()
     pin = read(safe(repo, BINDING))
@@ -105,6 +150,11 @@ def bound(repo, *, identity_record=None, build=None):
         if record is not None:
             require(record.get("fieldRepair211") == current and "fieldRepair173" not in record,
                     "FIELD211_ACTIVE_IDENTITY_CONFLICT")
+    if (repo/EXECUTION_FILE).exists():
+        execution = execution_binding(repo,current["repairBatch"])
+        require(read(safe(repo,EXECUTION_FILE)) == execution and
+                all(record is None or record.get("fieldExecutionR344") == execution for record in (identity_record,build)),
+                "FIELD_EXECUTION_RECEIPT_BINDING")
     return current
 
 
@@ -211,3 +261,19 @@ def record_cases(current, originals, apk_sha, run):
             "cases":{k:{name:sha(originals/name) for name in names} for k,names in refs.items()}}
     with (originals/"field211-cases.json").open("x") as stream:
         json.dump(data, stream, indent=2)
+
+if __name__ == "__main__":
+    # Gradle invokes the legacy verifier with its original flags, then seals the
+    # independent execution binding into the same document used by packaging.
+    import argparse
+    from verify_plan_binding import write_json
+    parser = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
+    parser.add_argument("--out", type=Path)
+    args, original_args = parser.parse_known_args()
+    root = Path(__file__).resolve().parents[2]
+    result = subprocess.check_output([sys.executable,"-B",str(root/"tools/r33/verify_plan_binding.py"),*original_args])
+    doc = attach_execution(root,json.loads(result))
+    if args.out:
+        write_json(args.out, doc)
+    else:
+        print(json.dumps(doc,ensure_ascii=False))

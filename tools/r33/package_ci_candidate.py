@@ -259,7 +259,8 @@ def main():
     require(not out.is_relative_to(repo),'OUTPUT_MUST_BE_OUTSIDE_SOURCE_CHECKOUT')
     require(not out.exists(),'FRESH_OUTPUT_DIRECTORY_REQUIRED')
     require(args.build_log.is_file() and args.build_log.stat().st_size>0,'ORIGINAL_GRADLE_LOG_REQUIRED')
-    identity=binding.identity(repo,args.plan,repo/'release/r33_plan_binding.json',True,
+    from run_release_build import build_identity
+    identity=build_identity(repo,args.plan,repo/'release/r33_plan_binding.json',True,
                               r34_plan=args.r34_plan,r341_plan=args.r341_plan,r342_plan=args.r342_plan)
     field173 = field_contract.bound_field(repo, identity=identity)
     manifest=binding.read(repo/'release/release_manifest.json')
@@ -374,6 +375,8 @@ def main():
         receipt['fieldEngineeringEvidence'] = field_evidence
         receipt['engineeringAcceptance'] = 'FIELD173_CURRENT_BATCH_ENGINEERING_PASSED_DEVICE_NATURAL_NOT_INFERRED'
     if current211:
+        if execution := identity.get("fieldExecutionR344"):
+            receipt["fieldExecutionR344"] = execution
         receipt.update(fieldRepair211=current211, fieldEngineeringEvidence=field_evidence,
                        engineeringAcceptance='CURRENT_BATCH_SIGNED_ENGINEERING_ONLY')
     if engineering:

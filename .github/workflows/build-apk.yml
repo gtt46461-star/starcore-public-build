@@ -50,6 +50,9 @@ on:
   push:
     branches: ['construction/r27-20261028']
     paths: ['.github/r342-release-request.json']
+concurrency:
+  group: ${{ (github.event_name == 'push' || inputs.r342_batch != '') && 'starcore-r344-release-series' || github.run_id }}
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
@@ -333,6 +336,7 @@ jobs:
       actions: read
       contents: read
     outputs:
+      ledger: ${{ steps.rev4.outputs.ledger }}
       source: ${{ steps.request.outputs.source }}
       stage: ${{ steps.request.outputs.stage }}
     steps:
@@ -385,6 +389,32 @@ jobs:
             git -C app-source merge-base --is-ancestor 4d1de9d83692635b5c5ce39144fece1c8a31c8ac "$source"
             jq -e '.versionCode > 577311173' app-source/release/release_manifest.json
           fi
+      - id: rev4
+        name: Bind B01 to the approved source and active persistent ledger
+        if: ${{ steps.request.outputs.stage == 'B02' && hashFiles('app-source/release/field211_plan_binding.json') != '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          policy=451bba4b787c538b928247bc13d29fdd9777b622
+          relative=construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4
+          state=construction/execution/R344_REV4
+          url="https://github.com/${GITHUB_REPOSITORY}.git"
+          git -C app-source fetch -q --no-tags "$url" "$policy" refs/heads/verification/r344-rev4-state
+          ledger=$(git -C app-source ls-remote --exit-code "$url" refs/heads/verification/r344-rev4-state | cut -f1)
+          git -C app-source cat-file -e "$ledger^{commit}"
+          git -C app-source merge-base --is-ancestor 0913044f00ad8696862f0e2a0cbe3caa1529b29e "$SOURCE"
+          mkdir -p "$RUNNER_TEMP/rev4" "$RUNNER_TEMP/engineering"
+          git -C app-source archive "$policy" "$relative" | tar -x -C "$RUNNER_TEMP/rev4"
+          git -C app-source show "$ledger:$state/EXECUTION_LEDGER.json" > "$RUNNER_TEMP/rev4-ledger.json"
+          git -C app-source show "$ledger:$state/B01/authorized-source.json" > "$RUNNER_TEMP/rev4-source.json"
+          jq -e --arg s "$SOURCE" --arg p "$policy" '.sourceCommit==$s and .policyCommit==$p and .batch=="B01"' "$RUNNER_TEMP/rev4-source.json"
+          plan="$RUNNER_TEMP/rev4/$relative"
+          python3 -B "$plan/tools/batch_guard.py" status --plan "$plan" --ledger "$RUNNER_TEMP/rev4-ledger.json" | jq -e '.nextBatch=="B01" and .states.B01=="ACTIVE"'
+          previous=$(jq -er .batches.B00.acceptanceSha256 "$RUNNER_TEMP/rev4-ledger.json")
+          jq -e --arg prev "$previous" --arg policy "$policy" '.repairBatch=="B01" and .previousAcceptanceSha256==$prev and .policyCommit==$policy' app-source/release/field211_execution_policy.json
+          printf 'R344_LEDGER=%s\nR344_PLAN=%s\n' "$RUNNER_TEMP/rev4-ledger.json" "$plan" >> "$GITHUB_ENV"
+          echo "ledger=$ledger" >> "$GITHUB_OUTPUT"
+          jq -n --arg source "$SOURCE" --arg dispatch "$GITHUB_WORKFLOW_SHA" --arg ref "$GITHUB_WORKFLOW_REF" --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" --arg ledger "$ledger" --arg previous "$previous" --arg policy "$policy" '{sourceCommit:$source,dispatchCommit:$dispatch,workflowRef:$ref,run:$run,attempt:$attempt,ledgerCommit:$ledger,previousAcceptanceSha256:$previous,policyCommit:$policy}' > "$RUNNER_TEMP/engineering/rev4-dispatch.json"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -495,14 +525,6 @@ jobs:
           ref: ${{ needs.r342-candidate-build.outputs.source }}
           fetch-depth: 0
           persist-credentials: false
-          sparse-checkout: |
-            tools/r33
-            tools/r341
-            tools/r342
-            tools/r343
-            tools/r344
-            release
-            construction/plans/STARCORE_R34_3_REPAIR_20261126
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -514,6 +536,15 @@ jobs:
         with:
           name: r342-candidate-${{ needs.r342-candidate-build.outputs.stage }}-${{ needs.r342-candidate-build.outputs.source }}
           path: ${{ runner.temp }}/candidate
+      - uses: actions/checkout@v4
+        if: ${{ needs.r342-candidate-build.outputs.ledger != '' }}
+        with:
+          ref: verification/r344-rev4-state
+          path: .rev4-state-external
+          sparse-checkout: construction/execution/R344_REV4
+      - name: Move the ledger outside the candidate checkout
+        if: ${{ needs.r342-candidate-build.outputs.ledger != '' }}
+        run: mv .rev4-state-external "$RUNNER_TEMP/rev4-state"
       - name: Validate same-run package and publish original bytes
         env:
           GH_TOKEN: ${{ github.token }}
@@ -536,6 +567,49 @@ jobs:
             export STARCORE_FIELD211_PLAN_ROOT="$RUNNER_TEMP/field211-publish/$plan"
             python3 -B "$STARCORE_FIELD211_PLAN_ROOT/tools/prepare_evidence.py" --repo-root "$RUNNER_TEMP/field211-publish"
           fi
+          if [[ -f release/field211_execution_policy.json ]]; then
+            expected='${{ needs.r342-candidate-build.outputs.ledger }}'
+            [[ "$expected" =~ ^[0-9a-f]{40}$ ]]
+            state_ref=verification/r344-rev4-state
+            state_repo="$RUNNER_TEMP/rev4-state"
+            d=construction/execution/R344_REV4
+            recorded=$(git -C "$state_repo" rev-parse HEAD)
+            policy=451bba4b787c538b928247bc13d29fdd9777b622
+            relative=construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4
+            git fetch -q --no-tags "https://github.com/${GITHUB_REPOSITORY}.git" "$policy"
+            mkdir -p "$RUNNER_TEMP/rev4"
+            git archive "$policy" "$relative" | tar -x -C "$RUNNER_TEMP/rev4"
+            export R344_PLAN="$RUNNER_TEMP/rev4/$relative" R344_LEDGER="$state_repo/$d/EXECUTION_LEDGER.json"
+            checkpoint="$d/B01/runs/$GITHUB_RUN_ID"
+            if [[ "$recorded" != "$expected" ]]; then
+              [[ "$(git -C "$state_repo" rev-parse HEAD^)" == "$expected" ]]
+              [[ "$(cat "$state_repo/$checkpoint/checked-source")" == "$SOURCE" ]]
+              [[ "$(jq -r .batches.B01.checkedCandidateSha256 "$R344_LEDGER")" =~ ^[0-9a-f]{64}$ ]]
+            fi
+            git -C "$state_repo" config user.name github-actions
+            git -C "$state_repo" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            sdk="$ANDROID_HOME/build-tools/36.0.0"
+            guard=(--plan "$R344_PLAN" --ledger "$R344_LEDGER" --repo "$PWD" --batch B01 --evidence "$candidate" --apksigner "$sdk/apksigner" --aapt "$sdk/aapt")
+            persist() {
+              local message=$1 remote
+              remote=$(git -C "$state_repo" ls-remote --exit-code origin "refs/heads/$state_ref" | cut -f1)
+              [[ "$remote" == "$recorded" ]]
+              git -C "$state_repo" add "$d/EXECUTION_LEDGER.json" "$checkpoint"
+              if ! git -C "$state_repo" diff --cached --quiet; then
+                git -C "$state_repo" commit -m "$message"
+                git -C "$state_repo" push origin "HEAD:refs/heads/$state_ref"
+                recorded=$(git -C "$state_repo" rev-parse HEAD)
+              fi
+            }
+            mkdir -p "$state_repo/$checkpoint"
+            cp "$candidate/batch-review.json" "$state_repo/$checkpoint/"
+            python3 -B "$R344_PLAN/tools/batch_guard.py" check "${guard[@]}" > "$RUNNER_TEMP/guard-check.json"
+            if [[ ! -f "$state_repo/$checkpoint/checked-source" ]]; then
+              cp "$RUNNER_TEMP/guard-check.json" "$state_repo/$checkpoint/check.json"
+              echo "$SOURCE" > "$state_repo/$checkpoint/checked-source"
+            fi
+            persist "CHECK B01 $SOURCE in run $GITHUB_RUN_ID"
+          fi
           (cd "$candidate" && sha256sum -c SHA256SUMS.txt)
           python3 -B tools/r342/release_delivery.py --candidate "$candidate" --sdk-tools "$ANDROID_HOME/build-tools/36.0.0" --source "$SOURCE" --stage "$STAGE" --index "$RUNNER_TEMP/r342-index.json"
           tag="r34.2-${STAGE}-${SOURCE:0:12}"
@@ -547,13 +621,27 @@ jobs:
           [[ $(jq -r '.targetCommitish' <<< "$release") == "$SOURCE" ]]
           if [[ $(jq -r '.isDraft' <<< "$release") == true ]]; then
             mapfile -t assets < <(jq -er '.artifacts[].filename' "$RUNNER_TEMP/r342-index.json")
+            published_assets=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets)
             for file in "${assets[@]}"; do
-              gh release upload "$tag" "$candidate/$file" --repo "$GITHUB_REPOSITORY"
+              if jq -e --arg file "$file" '.assets[]|select(.name==$file)' <<< "$published_assets" >/dev/null; then
+                mkdir -p "$RUNNER_TEMP/upload-readback"
+                gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "$file" --dir "$RUNNER_TEMP/upload-readback"
+                cmp "$candidate/$file" "$RUNNER_TEMP/upload-readback/$file"
+              else
+                gh release upload "$tag" "$candidate/$file" --repo "$GITHUB_REPOSITORY"
+              fi
             done
+            gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets | jq -er '.assets[].name' | sort > "$RUNNER_TEMP/actual-assets"
+            printf '%s\n' "${assets[@]}" | sort | diff - "$RUNNER_TEMP/actual-assets"
             gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest=false
           fi
           python3 -B tools/r342/release_delivery.py --candidate "$candidate" --sdk-tools "$ANDROID_HOME/build-tools/36.0.0" --source "$SOURCE" --stage "$STAGE" --index "$RUNNER_TEMP/r342-index.json" --received "$RUNNER_TEMP/received"
           cat "$RUNNER_TEMP/received/DELIVERY_R342.json"
+          if [[ -f release/field211_execution_policy.json ]]; then
+            python3 -B "$R344_PLAN/tools/batch_guard.py" accept "${guard[@]}" > "$state_repo/$checkpoint/accept.json"
+            persist "ACCEPT B01 $SOURCE after release download in run $GITHUB_RUN_ID"
+            python3 -B "$R344_PLAN/tools/batch_guard.py" status --plan "$R344_PLAN" --ledger "$R344_LEDGER" | jq -e '.states.B01=="SIGNED_ENGINEERING_ACCEPTED"'
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

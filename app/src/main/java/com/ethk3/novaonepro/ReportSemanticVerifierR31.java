@@ -113,7 +113,30 @@ public final class ReportSemanticVerifierR31 {
             coverage.put("snapshotSha256",job.snapshotSha);coverage.put("snapshotCapturedAt",job.snapshotWallMs);
             coverage.put("attachmentDescriptorSha256",ReportArchiveCP4.hash(frozenAttachments,control));
             coverage.put("excludedKinds",raw?Collections.emptyList():Arrays.asList("DATABASE_SNAPSHOT","INSTALLED_APK","MODEL_AND_TRAINING_ORIGINALS"));
-            coverage.put("allRequestedRawPayload",raw);
+            boolean complete=raw;
+            if (raw) {
+                File inventory=new File(directory,"training-requests-r344.jsonl");
+                // An interrupted pre-upgrade job may still carry the historical descriptor.
+                if (inventory.isFile()) {
+                    int missing=0, verified=0;
+                    try(ReportArchiveVerifierCP12.LineReader lines=new ReportArchiveVerifierCP12.LineReader(new FileInputStream(inventory),8192)){
+                        byte[] line;
+                        while((line=lines.next())!=null){
+                            checkpoint(control);
+                            String state=new JSONObject(new String(line,StandardCharsets.UTF_8)).getString("state");
+                            if ("VERIFIED_BYTES".equals(state)) verified++;
+                            else if ("MISSING_SCHEMA".equals(state)||"MISSING_ORIGINAL".equals(state)) missing++;
+                            else throw new IOException("REPORT_TRAINING_INVENTORY_STATE");
+                        }
+                    }
+                    coverage.put("trainingInventorySha256",ReportArchiveCP4.hash(inventory,control));
+                    coverage.put("verifiedTrainingMembers",verified);
+                    coverage.put("missingTrainingEntries",missing);
+                    complete=missing==0;
+                } else complete=false;
+            }
+            coverage.put("allRequestedRawPayload",complete);
+            coverage.put("status",raw?(complete?"COMPLETE":"INCOMPLETE"):"DIAGNOSTIC");
             receipt.put("rawPayloadCoverageR341",coverage);
         }
         receipt.put("scope","DOCUMENT_IDENTITY_OBJECT_AND_CHECK_COVERAGE_NOT_BUSINESS_HEALTH_OR_NATURAL_QUALITY");
@@ -168,6 +191,35 @@ public final class ReportSemanticVerifierR31 {
             }
         }
         require(!receipt.getBoolean("rawEvidence")||expected.containsKey("installed-app.apk"),"FULL_RAW_INSTALLED_APK_MISSING");
+        if (coverage.has("trainingInventorySha256")) {
+            File inventory=ReportArchiveVerifierCP12.inside(directory,"training-requests-r344.jsonl");
+            FrozenAttachment frozen=expected.get(inventory.getName());
+            require(frozen!=null && frozen.hash.equals(coverage.getString("trainingInventorySha256")) &&
+                    frozen.hash.equals(ReportArchiveCP4.hash(inventory,control)),"RAW_TRAINING_INVENTORY_HASH");
+            int present=0,absent=0;
+            Set<String> names=new HashSet<>();
+            try(ReportArchiveVerifierCP12.LineReader lines=new ReportArchiveVerifierCP12.LineReader(new FileInputStream(inventory),8192)){
+                byte[] line;
+                while ((line=lines.next())!=null) {
+                    checkpoint(control);
+                    JSONObject row=new JSONObject(new String(line,StandardCharsets.UTF_8));
+                    String state=row.getString("state");
+                    if ("MISSING_SCHEMA".equals(state)) { absent++; continue; }
+                    String member=row.getString("member");
+                    require(names.add(member),"RAW_TRAINING_DUPLICATE");
+                    FrozenAttachment actual=expected.get(member);
+                    if ("MISSING_ORIGINAL".equals(state)) {
+                        require(actual==null,"RAW_TRAINING_CONTRADICTORY_ABSENCE"); absent++;
+                    } else {
+                        require("VERIFIED_BYTES".equals(state) && actual!=null && actual.bytes==row.getLong("bytes")
+                                && actual.hash.equals(row.getString("sha256")),"RAW_TRAINING_MEMBER");
+                        present++;
+                    }
+                }
+            }
+            require(present==coverage.getInt("verifiedTrainingMembers") && absent==coverage.getInt("missingTrainingEntries")
+                    && (absent==0)==coverage.getBoolean("allRequestedRawPayload"),"RAW_TRAINING_COUNTS");
+        }
         return expected;
     }
     private static final class Parts extends InputStream {

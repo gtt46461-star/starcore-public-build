@@ -15,20 +15,22 @@ from verify_plan_binding import require, sha, write_json
 ROOT = Path(__file__).resolve().parents[2]
 NATIVE = {
     'typed-dependency': 'ReportCheckSliceR344Test#sealedPrefixKeepsErrorsAndTextAfterClosingReader',
+    'memo-budget': 'ReportCheckSliceR344Test#localBudgetRetriesStableSqlErrorIsSharedAndGlobalCancelStops',
+    'scope-history': 'ReportCheckSliceR344Test#businessScopeRoundTripsEscapesAndRejectsDamagedHistory',
     'scope': 'ReportCheckSliceR344Test#businessScopeKeepsTheCompleteIdentityEnvelope',
     'group-cancel': 'strategyv2.ReportMetadataExportDeviceTest#cancellationReleasesAnAlreadyExecutingNativeGroupingQuery',
     'closure': 'ReportCheckSliceR344Test#deliveryShowsExecutedCountAndOriginalScopeIndependently',
 }
 REFS = {
-    'R344-003': ('field211-b01-coverage.json', 'signed-report-readbacks.json'),
-    'R344-004': ('field211-b01-typed-dependency.log', 'field211-b01-native.json', 'signed-report-readbacks.json'),
+    'R344-003': ('acceptance-window.json', 'field211-b01-coverage.json', 'signed-report-readbacks.json'),
+    'R344-004': ('check-memo-retry.jsonl','check-memo-retry-rejections.json','field211-b01-memo-budget.log','field211-b01-typed-dependency.log', 'field211-b01-native.json', 'signed-report-readbacks.json'),
     'R344-005': ('field211-b01-group-cancel.log', 'field211-b01-native.json', 'field211-cancel.json',
-                 'field211-share.json', 'field211-b01-five-exports.json', 'field211-predecessor-upgrade.json',
+                 'field211-share.json', 'field211-b01-five-exports.json', 'field211-predecessor-upgrade.json', 'upgrade-fixture.log','upgrade-checksum-rejected.json',
                  'field211-b01-budget-before.json', 'field211-b01-budget-readback.json',
                  'field211-b01-low-space-before.json', 'field211-b01-low-space.json',
                  'signed-report-resume-before.json', 'signed-report-resume-readback.json',
                  'field211-b01-pressure.json', 'field211-b01-pressure.log'),
-    'R344-006': ('field211-b01-scope.log', 'field211-b01-native.json', 'signed-report-readbacks.json'),
+    'R344-006': ('field211-b01-scope-history.log','field211-b01-scope.log', 'field211-b01-native.json', 'signed-report-readbacks.json'),
     'R344-007': ('field211-b01-closure.log', 'field211-b01-native.json',
                  'signed-report-readbacks.json', 'field211-share.json'),
     'R344-008': ('field211-b01-pressure.json', 'field211-b01-pressure.log', 'signed-report-readbacks.json'),
@@ -97,6 +99,23 @@ def verify_native_log(raw):
             'FIELD211_B01_INSTRUMENTATION_FAILED')
 
 
+def memo_observations(log):
+    rows=[json.loads(item) for item in re.findall(rb'^INSTRUMENTATION_STATUS: r344Memo=(.+)$',log,re.MULTILINE)]
+    require([(r['check'],r['terminal'],r['factoryCalls']) for r in rows]==[
+        ('A','LOCAL_TIMEOUT',1),('B','EXECUTED',2),('A','SOURCE_UNAVAILABLE',1),
+        ('B','SOURCE_UNAVAILABLE',1),('C','EXECUTED',0),
+        ('A','CANCELLED',2),('B','CANCELLED',2),('C','CANCELLED',2)],'B01_MEMO_OBSERVATIONS')
+    require(rows[0]['budgetMs']==25 and rows[0]['reason'].startswith('REPORT_CHECK_TIMEOUT|A|')
+            and rows[1]['reason']==rows[4]['reason']=='37'
+            and rows[2]['reason']==rows[3]['reason'] and 'errorRef=' in rows[2]['reason']
+            and all(r['reason']=='REPORT_CONTEXT_CANCELLED' for r in rows[-3:]),'B01_MEMO_CAUSE')
+    lines=[json.dumps(row,sort_keys=True,separators=(',',':')).encode()+b'\n' for row in rows]
+    rejected=[{'input':r['check'],'expected':terminal,'observed':r['terminal'],
+               'rowSha256':hashlib.sha256(line).hexdigest()} for r,line,terminal in zip(rows,lines,
+              ('LOCAL_TIMEOUT',None,'SOURCE_UNAVAILABLE','SOURCE_UNAVAILABLE',None,'CANCELLED','CANCELLED','CANCELLED')) if terminal]
+    return b''.join(lines),rejected
+
+
 def run_native(serial, ui, build, originals, retained):
     from ci_candidate_tests import PACKAGE, adb, installed
     from report_interactions import await_json, delivery_index, provider_readback, verify_published_zip
@@ -114,6 +133,13 @@ def run_native(serial, ui, build, originals, retained):
         require(result.returncode == 0, 'B01_NATIVE_COMMAND_FAILED:' + name)
         verify_native_log(path.read_bytes())
         cases[name] = {'argv': argv, 'exitCode': result.returncode, 'sha256': sha(path)}
+    lines,rejected=memo_observations((originals/'field211-b01-memo-budget.log').read_bytes())
+    (originals/'check-memo-retry.jsonl').write_bytes(lines)
+    write_json(originals/'check-memo-retry-rejections.json',rejected)
+    window_cmd=[sys.executable,'-B',str(ROOT/'tools/r344/test_acceptance_window_query.py')]
+    window=subprocess.run(window_cmd,check=True,capture_output=True)
+    write_json(originals/'acceptance-window.json',{'command':window_cmd,'exitCode':window.returncode,
+               'sourceCommit':build['sourceCommit'],'run':build['ciRun'],'observations':json.loads(window.stdout)})
     coverage = subprocess.run([sys.executable, '-B', str(ROOT / 'tools/r344/test_coverage_query.py')],
                               capture_output=True, check=True)
     write_json(originals / 'field211-b01-coverage.json', {
@@ -239,6 +265,15 @@ def verify(current, get_bytes, apk_sha, run, records):
         require(case['exitCode'] == 0 and 'com.ethk3.novaonepro.' + method in case['argv']
                 and hashlib.sha256(raw).hexdigest() == case['sha256'], 'B01_NATIVE_CASE_IDENTITY:' + name)
         verify_native_log(raw)
+    lines,rejected=memo_observations(get_bytes('field211-b01-memo-budget.log'))
+    require(get_bytes('check-memo-retry.jsonl')==lines and
+            json.loads(get_bytes('check-memo-retry-rejections.json'))==rejected,'B01_MEMO_READBACK')
+    window=receipt('acceptance-window.json',bound=False)
+    require(window['sourceCommit']==source and str(window['run'])==str(run) and window['exitCode']==0
+            and window['observations']['fixtureRows']==[923708,2752,17724]
+            and window['observations']['observations']['longTail']['rows']>=120
+            and 'no such table' in window['observations']['observations']['missingResource'],
+            'B01_ACCEPTANCE_WINDOW_EQUIVALENCE')
     coverage = receipt('field211-b01-coverage.json', bound=False)
     observed = coverage['observations']
     require(coverage['sourceCommit'] == source and str(coverage['run']) == str(run) and coverage['exitCode'] == 0
@@ -264,6 +299,10 @@ def verify(current, get_bytes, apk_sha, run, records):
                 and cleanup['resourcesClosed'] is True and cleanup['reclaimedRegularFileBytes'] > 0,
                 'B01_READY_RECLAMATION')
     upgrade = receipt('field211-predecessor-upgrade.json', bound=False)
+    require(all(row['originalRows']>0 for row in upgrade['tables'].values())
+            and json.loads(get_bytes('upgrade-checksum-rejected.json'))['reason']=='FIELD211_UPGRADE_ORIGINAL_LOST:v48_model_artifact',
+            'B01_NONEMPTY_PREDECESSOR_PROOF')
+    verify_native_log(get_bytes('upgrade-fixture.log'))
     old = upgrade['beforeInstall']
     new = upgrade['afterInstall']
     require(old['versionCode'] == 577311220

@@ -15,6 +15,36 @@ import static org.junit.Assert.*;
 
 @RunWith(AndroidJUnit4.class)
 public final class R344SignedReportPressureTest {
+    @Test public void seedPredecessorPreservationRows() throws Exception {
+        Context app=InstrumentationRegistry.getInstrumentation().getTargetContext().getApplicationContext();
+        String scope=InstrumentationRegistry.getArguments().getString("r30Sandbox","");
+        assertTrue(scope.matches("R344-b01-upgrade-[0-9a-f]{20}"));
+        assertEquals("true",InstrumentationRegistry.getArguments().getString("r31qRealService"));
+        assertEquals(577311220,app.getPackageManager().getPackageInfo(app.getPackageName(),0).getLongVersionCode());
+        File file=app.getDatabasePath(ReleaseManifestR926.DATABASE_NAME);
+        assertTrue(file.isFile());
+        String digest=V51ChecksumEngine.sha256(scope);
+        try (android.database.sqlite.SQLiteDatabase db=android.database.sqlite.SQLiteDatabase.openDatabase(
+                file.toString(),null,android.database.sqlite.SQLiteDatabase.OPEN_READWRITE)) {
+            db.beginTransaction();
+            try {
+                db.execSQL("INSERT INTO draws(issue,open_time,draw_hash_v2,dirty) VALUES(?,?,?,1)",
+                        new Object[]{"200001010001",946684800000L,digest});
+                db.execSQL("INSERT INTO v48_model_artifact(model_id,checksum,payload,promoted) VALUES(?,?,?,0)",
+                        new Object[]{scope,digest,scope});
+                db.execSQL("INSERT INTO r26_certificate_protocol(certificate_id,protocol,evidence_digest) VALUES(?,?,?)",
+                        new Object[]{scope,"INACTIVE_UPGRADE_FIXTURE",digest});
+                db.execSQL("INSERT INTO r26_certificate_revocation(certificate_id,reason,revoked_at) VALUES(?,?,1)",
+                        new Object[]{scope,"DISPOSABLE_UPGRADE_FIXTURE"});
+                db.execSQL("INSERT INTO r27_holdout_exposure(block_id,policy_hash,looked_at) VALUES(1,?,1)",
+                        new Object[]{digest});
+                db.execSQL("INSERT INTO v57_batch34_alpha_ledger_r930(family,initial_alpha,available_alpha,global_index,updated_at) VALUES(?,0.05,0.04,1,1)",
+                        new Object[]{scope});
+                db.setTransactionSuccessful();
+            } finally {db.endTransaction();}
+        }
+    }
+
     @Test public void originalUiCanExportWithAFullWriterFaultQueue() throws Exception {
         Context app = InstrumentationRegistry.getInstrumentation().getTargetContext().getApplicationContext();
         String scope = InstrumentationRegistry.getArguments().getString("r30Sandbox", "");

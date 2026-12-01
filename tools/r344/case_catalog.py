@@ -47,7 +47,7 @@ def catalog(plan, repo):
     b01_runner = "tools/r344/b01_report_cases.py"
     b01_coverage = "tools/r344/test_coverage_query.py"
     if b01:
-        runner_files += [b01_runner, b01_coverage,
+        runner_files += [b01_runner, b01_coverage, "tools/r344/test_acceptance_window_query.py",
                          "app/src/androidTest/java/com/ethk3/novaonepro/ReportCheckSliceR344Test.java",
                          "app/src/androidTest/java/com/ethk3/novaonepro/R344SignedReportPressureTest.java",
                          "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/ReportMetadataExportDeviceTest.java"]

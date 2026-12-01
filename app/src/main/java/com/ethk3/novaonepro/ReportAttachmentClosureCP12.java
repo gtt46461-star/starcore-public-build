@@ -228,8 +228,18 @@ public final class ReportAttachmentClosureCP12 {
                 }
             }
             // Training input and bound protocol artifacts are external CAS. Metadata comes only from this immutable SQLite snapshot.
-            if(!compact) trainingFiles(app,copy,out,control,"research_training_input_v2","input_hash",".scdev","training-input-");
-            if(!compact) trainingFiles(app,copy,out,control,"research_training_attachment_cp12","attachment_hash",".scbind","training-bound-");
+            if (!compact) {
+                File inventory = new File(job,"training-requests-r344.jsonl");
+                try (FileOutputStream fd=new FileOutputStream(inventory);
+                     Writer inventoryOut=new BufferedWriter(new OutputStreamWriter(ReportIoR31.protect(inventory,fd,control),StandardCharsets.UTF_8))) {
+                    trainingFiles(app,copy,out,inventoryOut,control,"research_training_input_v2","input_hash",".scdev","training-input-");
+                    trainingFiles(app,copy,out,inventoryOut,control,"research_training_attachment_cp12","attachment_hash",".scbind","training-bound-");
+                    inventoryOut.flush();
+                    fd.getFD().sync();
+                }
+                descriptor(out,inventory.getName(),ReportArchiveCP4.hash(inventory,control),inventory.length(),"FILE",
+                        inventory.getCanonicalPath(),new File(app.getFilesDir(),"r344-training-inventory.lock").getCanonicalPath());
+            }
             JSONObject assets=new JSONObject();
             captureAsset(app,out,control,assets,"r925_software_audit.txt","software-audit-",".txt");
             if(!compact) for(String name:new String[]{"REQUIREMENTS_1832.csv","DETECTIONS_166.csv","TEST_CASES_328.csv","CARDS_299.json"})captureAsset(app,out,control,assets,"diagnostics/construction-"+name,"construction-",".txt");
@@ -559,15 +569,25 @@ public final class ReportAttachmentClosureCP12 {
     private static void checkpoint(ReportNativeCP4.Control control)throws IOException{if(Thread.currentThread().isInterrupted()||!control.shouldContinue())throw new InterruptedIOException("REPORT_CANCELLED");}
     public static long failedCheckCount(List<File> catalog)throws Exception {long failed=0;for(File page:catalog){try(ReportArchiveVerifierCP12.LineReader input=new ReportArchiveVerifierCP12.LineReader(new FileInputStream(page),131072)){byte[] line;while((line=input.next())!=null){JSONObject row=new JSONObject(new String(line,StandardCharsets.UTF_8));if("check_result".equals(row.optString("kind"))&&"FAIL".equals(row.optString("state")))failed++;}}}return failed;}
 
-    private static void trainingFiles(Context app,SQLiteDatabase snapshot,Writer out,ReportNativeCP4.Control control,String table,String hashColumn,String suffix,String prefix)throws Exception {
-        if(!hasTable(snapshot,table))return; // absence is recorded in the frozen source manifest
+    private static void trainingFiles(Context app,SQLiteDatabase snapshot,Writer out,Writer inventory,ReportNativeCP4.Control control,String table,String hashColumn,String suffix,String prefix)throws Exception {
+        if (!hasTable(snapshot,table)) {
+            inventory.write(new JSONObject().put("table",table).put("state","MISSING_SCHEMA").toString()+"\n");
+            return;
+        }
         File root=new File(app.getFilesDir(),"research-input-v2").getCanonicalFile();String last="";
         while(true){checkpoint(control);String hash,relative;long bytes;
             try(Cursor row=snapshot.rawQuery("SELECT "+hashColumn+",relative_path,byte_count FROM "+table+" WHERE "+hashColumn+">? ORDER BY "+hashColumn+" LIMIT 1",new String[]{last})){
                 if(!row.moveToFirst())break;hash=row.getString(0);relative=row.getString(1);bytes=row.getLong(2);
             }last=hash;requireHash(hash);if(!relative.equals(hash+suffix)||bytes<1||bytes>8*MiB)throw new IOException("REPORT_TRAINING_CAS_IDENTITY");
             File file=ReportArchiveVerifierCP12.inside(root,relative),lock=ReportArchiveVerifierCP12.inside(root,"publication.lock");
+            JSONObject item=new JSONObject().put("table",table).put("member",prefix+relative)
+                    .put("sha256",hash).put("bytes",bytes);
+            if (!file.exists()) {
+                inventory.write(item.put("state","MISSING_ORIGINAL").toString()+"\n");
+                continue;
+            }
             try(com.ethk3.novaonepro.r952.TrainingCasCP12.LockedFile lease=com.ethk3.novaonepro.r952.TrainingCasCP12.open(root,hash,suffix)){checkpoint(control);if(lease.bytes!=bytes||!lease.file.equals(file))throw new IOException("REPORT_TRAINING_CAS_MISSING_OR_CHANGED");descriptor(out,prefix+hash+suffix,hash,bytes,"TRAINING",file.getPath(),lock.getPath());}
+            inventory.write(item.put("state","VERIFIED_BYTES").toString()+"\n");
         }
     }
     private static void captureAsset(Context app,Writer out,ReportNativeCP4.Control control,JSONObject assets,String asset,String prefix,String suffix)throws Exception {

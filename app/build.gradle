@@ -392,7 +392,7 @@ if (r335Descriptor.schema != 'STARCORE_PLAN_DESCRIPTOR_1' ||
         r334Binding.planRevision != r335Descriptor.planRevision) {
     throw new GradleException('R334_PLAN_BINDING_SCHEMA')
 }
-def r334IdentityArgs = ['python3', rootProject.file('tools/r33/verify_plan_binding.py').absolutePath,
+def r334IdentityArgs = ['python3', '-B', rootProject.file('tools/r344/build_identity.py').absolutePath,
                        '--repo', rootProject.projectDir.absolutePath, '--plan', r334PlanRoot]
 def r342PlanRoot = providers.environmentVariable('STARCORE_R342_PLAN_ROOT').orNull
 if (r342PlanRoot) r334IdentityArgs += ['--r342-plan', r342PlanRoot]

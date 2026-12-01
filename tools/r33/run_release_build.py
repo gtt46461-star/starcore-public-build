@@ -37,6 +37,13 @@ def public_error(error, phase):
     return {'phase': phase, 'code': code, 'exceptionType': type(error).__name__}
 
 
+def build_identity(repo, *args, **kwargs):
+    record = binding.identity(repo, *args, **kwargs)
+    if (repo/"release/field211_execution_policy.json").exists():
+        return binding.release_owner(repo,"r344").attach_execution(repo,record)
+    return record
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--repo',type=Path,default=Path(__file__).resolve().parents[2])
@@ -49,7 +56,7 @@ def main():
     binding.require(a.plan is not None,'STARCORE_R33_PLAN_ROOT_REQUIRED')
     binding.require(not out.is_relative_to(repo) and not out.exists(),'FRESH_EXTERNAL_BUILD_OUTPUT_REQUIRED')
     roots = dict(r34_plan=a.r34_plan, r341_plan=a.r341_plan, r342_plan=a.r342_plan)
-    before=binding.identity(repo,a.plan,repo/'release/r33_plan_binding.json',True,**roots)
+    before=build_identity(repo,a.plan,repo/'release/r33_plan_binding.json',True,**roots)
     out.mkdir(parents=True,exist_ok=False);log=out/'gradle-build.log'
     command=[str(repo/'gradlew'),'--no-daemon','--max-workers=4','-Pr30Instrumentation=true',
              ':app:assembleRelease',':app:assembleDebug',':app:assembleDebugAndroidTest']
@@ -67,7 +74,7 @@ def main():
     after=None
     identity_error=None
     try:
-        after=binding.identity(repo,a.plan,repo/'release/r33_plan_binding.json',True,**roots)
+        after=build_identity(repo,a.plan,repo/'release/r33_plan_binding.json',True,**roots)
     except Exception as error:
         # This boundary must preserve the original build result and a FAIL
         # receipt for every ordinary identity failure, including path errors.
@@ -93,6 +100,8 @@ def main():
                             series+'PlanCommit':current['planCommit'], series+'Batch':current['batch']})
     if field211 := before.get('fieldRepair211'):
         receipt['fieldRepair211'] = field211
+    if execution := before.get('fieldExecutionR344'):
+        receipt['fieldExecutionR344'] = execution
     if field := before.get('fieldRepair173'):
         receipt['fieldRepair173'] = field
     binding.write_json(out/'CI_BUILD_RECEIPT.json',receipt)

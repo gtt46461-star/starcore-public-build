@@ -111,6 +111,27 @@ public final class RuntimeObservationScopeR341 {
         return values;
     }
 
+    static String checkedBusinessScope(String raw) {
+        Object parsed = com.ethk3.novaonepro.strategyv2.JsonR27.parse(raw);
+        if (!(parsed instanceof Map)) throw new IllegalArgumentException("BUSINESS_SCOPE_INVALID");
+        Map<?,?> scope = (Map<?,?>) parsed;
+        if (!"R341_RUNTIME_SCOPE_1".equals(scope.get("schema")) ||
+                !"PROCESS_SAMPLE".equals(scope.get("scopeKind"))) throw new IllegalArgumentException("BUSINESS_SCOPE_FORMAT");
+        for (String key : new String[]{"releaseId","sourceCommit","bootId","databaseIdentity","processEpoch"}) {
+            Object value = scope.get(key);
+            if (!(value instanceof String) || unknown((String)value)) throw new IllegalArgumentException("BUSINESS_SCOPE_UNAVAILABLE:"+key);
+        }
+        if (!((String)scope.get("sourceCommit")).matches("[0-9a-f]{40}") ||
+                !((String)scope.get("releaseId")).matches("[0-9a-f]{64}"))
+            throw new IllegalArgumentException("BUSINESS_SCOPE_IDENTITY");
+        for (String key : new String[]{"sampleWallAt","sampleMonoAt"}) {
+            Object time = scope.get(key);
+            if (!(time instanceof Number) || ((Number)time).longValue() < ("sampleWallAt".equals(key) ? 1 : 0))
+                throw new IllegalArgumentException("BUSINESS_SCOPE_CLOCK:"+key);
+        }
+        return raw;
+    }
+
     static void installWithinTransaction(SQLiteDatabase db) {
         if (!db.inTransaction()) throw new IllegalStateException("R341_SCOPE_MIGRATION_WRITER");
         db.execSQL("CREATE TABLE IF NOT EXISTS " + DATABASE

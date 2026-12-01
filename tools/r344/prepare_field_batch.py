@@ -20,6 +20,7 @@ def apply(repo, plan, journal, batch, installed, published, day, resume, rebuild
     require(installed >= 577311211 and published >= 577311211, "FIELD211_OBSERVED_VERSION_FLOOR")
     require(not journal.is_symlink() and not journal.resolve().is_relative_to(repo)
             and not journal.resolve().is_relative_to(plan.resolve()), "FIELD211_EXTERNAL_JOURNAL_REQUIRED")
+    execution = field.execution_binding(repo, batch) if batch != "B00" else None
     stage = field.transport(batch)
     pin = field.mapping(batch)
     git(repo, "merge-base", "--is-ancestor", field.BASE, "HEAD")
@@ -78,9 +79,18 @@ def apply(repo, plan, journal, batch, installed, published, day, resume, rebuild
                     "FIELD211_INCOMPLETE_PREPARE_CONFLICT")
             advance.atomic(record, (json.dumps(journal_pin, indent=2) + "\n").encode())
         require(observed == prior or observed == pin, "FIELD211_EXISTING_BINDING_CONFLICT")
+        if execution:
+            record_execution=journal/"FIELD_EXECUTION.json"
+            if record_execution.exists():
+                require(read(record_execution) == execution, "FIELD_EXECUTION_JOURNAL_CONFLICT")
+            else:
+                require(all_before, "FIELD_EXECUTION_JOURNAL_REQUIRED")
+                advance.atomic(record_execution,(json.dumps(execution,indent=2)+"\n").encode())
         result = advance.apply_locked(repo, journal)
         if observed != pin:
             advance.atomic(binding, (json.dumps(pin, indent=2) + "\n").encode())
+        if execution:
+            advance.atomic(repo/field.EXECUTION_FILE,(json.dumps(execution,indent=2)+"\n").encode())
         return {**result, **pin}
 
 

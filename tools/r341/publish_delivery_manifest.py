@@ -66,6 +66,8 @@ def collect(candidate,output,series='R34.1'):
                     or candidate['batch'] != f'B{int(batch[1:])+1:02d}'
                     or candidate.get('fieldEngineeringEvidence', {}).get('scope') != 'SIGNED_ENGINEERING_ORIGINALS_ONLY'):
                 raise ValueError('FIELD211_DOWNLOAD_READBACK_BINDING')
+            if "fieldExecutionR344" in candidate:
+                result["fieldExecutionR344"] = candidate["fieldExecutionR344"]
             result.update({key:candidate[key] for key in ('fieldRepair211','repairBatch','transportStage','fieldEngineeringEvidence')})
         if field := candidate.get('fieldRepair173'):
             if (field.get('sourceCommit') != candidate['sourceCommit']

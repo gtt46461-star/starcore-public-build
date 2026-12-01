@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Capture candidate-bound evidence from a disposable Android CI device."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -268,6 +269,18 @@ def verify_previous_field211_upgrade(serial, apk, release, build, originals):
         driver.out = {'reportReadbacks': [], 'activeProfile': 'COMPACT_DIAGNOSTIC'}
         driver.report_entry()
         driver.wait_for_report('field211-predecessor-original')
+        from b01_report_cases import instrument_command, verify_native_log
+        import uuid
+        require(re.fullmatch(r"emulator-[0-9]+",serial) and adb(serial,"shell","getprop","ro.kernel.qemu")=="1",
+                "B01_PREDECESSOR_DISPOSABLE_REQUIRED")
+        tests, = (ROOT/"app/build/outputs/apk/androidTest/debug").glob("*.apk")
+        require("Success" in adb(serial,"install","-r","-t",tests),"B01_PREDECESSOR_INSTRUMENTATION")
+        fixture="R344-b01-upgrade-"+uuid.uuid4().hex[:20]
+        argv=instrument_command(serial,"R344SignedReportPressureTest#seedPredecessorPreservationRows",fixture,real=True)
+        seed=subprocess.run(argv,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=240)
+        (originals/"upgrade-fixture.log").write_bytes(seed.stdout)
+        require(seed.returncode==0,"B01_UPGRADE_FIXTURE_FAILED")
+        verify_native_log(seed.stdout)
         original_db = upgrade_readback.capture(adb, serial, work/'before', PACKAGE, release['databaseName'])
 
         require('Success' in adb(serial, 'install', '-r', apk), 'FIELD211_PREVIOUS_COVER_INSTALL')
@@ -280,6 +293,25 @@ def verify_previous_field211_upgrade(serial, apk, release, build, originals):
         driver.wait_for_report('field211-predecessor-cover')
         upgraded_db = upgrade_readback.capture(adb, serial, work/'after', PACKAGE, release['databaseName'])
         proof = upgrade_readback.verify(original_db, upgraded_db)
+        import sqlite3
+        require(all(row['originalRows']>0 for row in proof['tables'].values()),'B01_NONEMPTY_UPGRADE_PREIMAGE')
+        with sqlite3.connect(original_db.resolve().as_uri()+"?mode=ro",uri=True) as db:
+            for table,keys in upgrade_readback.KEYS.items():
+                sample=db.execute("SELECT "+",".join(keys)+" FROM "+table+" ORDER BY "+",".join(keys)+" LIMIT 1").fetchone()
+                proof['tables'][table]['sampleSha256']=hashlib.sha256(json.dumps(sample).encode()).hexdigest()
+        broken=work/"changed-model.sqlite"
+        with sqlite3.connect(upgraded_db) as src,sqlite3.connect(broken) as damaged:
+            src.backup(damaged)
+            damaged.execute("UPDATE v48_model_artifact SET checksum=? WHERE model_id=?",("damaged",fixture))
+        try:
+            upgrade_readback.verify(original_db,broken)
+        except ValueError as error:
+            require(str(error)=="FIELD211_UPGRADE_ORIGINAL_LOST:v48_model_artifact","B01_WRONG_UPGRADE_REJECTION")
+            write_json(originals/"upgrade-checksum-rejected.json",{"input":fixture,"reason":str(error),
+                       "originalSha256":sha(original_db),"alteredSha256":sha(broken)})
+        else:
+            raise ValueError("B01_ALTERED_MODEL_ACCEPTED")
+        proof['fixture']={"scope":"DISPOSABLE_INJECTED_HISTORICAL_ROWS","name":fixture,"argv":argv,"exitCode":seed.returncode}
         write_json(originals / 'field211-predecessor-upgrade.json',
                    dict(proof, sourceBefore=old_source, sourceAfter=build['sourceCommit'],
                         beforeApk=old_sha, afterApk=build['apkSha256'], beforeInstall=old, afterInstall=new,
