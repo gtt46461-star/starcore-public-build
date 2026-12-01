@@ -410,6 +410,9 @@ jobs:
           url="https://github.com/${GITHUB_REPOSITORY}.git"
           git -C app-source fetch -q --no-tags "$url" "$policy" refs/heads/verification/r344-rev4-state
           ledger=$(git -C app-source ls-remote --exit-code "$url" refs/heads/verification/r344-rev4-state | cut -f1)
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            jq -e --arg ledger "$ledger" --arg policy "$policy" '.ledgerCommit==$ledger and .policyCommit==$policy and .repairBatch=="B01"' dispatch/.github/r342-release-request.json
+          fi
           git -C app-source cat-file -e "$ledger^{commit}"
           git -C app-source merge-base --is-ancestor 0913044f00ad8696862f0e2a0cbe3caa1529b29e "$SOURCE"
           mkdir -p "$RUNNER_TEMP/rev4" "$RUNNER_TEMP/engineering"
@@ -608,6 +611,7 @@ jobs:
         if: ${{ needs.r342-candidate-build.outputs.ledger != '' }}
         with:
           ref: verification/r344-rev4-state
+          fetch-depth: 2
           path: .rev4-state-external
           sparse-checkout: construction/execution/R344_REV4
       - name: Move the ledger outside the candidate checkout
@@ -670,6 +674,9 @@ jobs:
               fi
             }
             mkdir -p "$state_repo/$checkpoint"
+            if [[ ! -f "$candidate/batch-review.json" && -f "$state_repo/$checkpoint/batch-review.json" ]]; then
+              cp "$state_repo/$checkpoint/batch-review.json" "$candidate/batch-review.json"
+            fi
             cp "$candidate/batch-review.json" "$state_repo/$checkpoint/"
             python3 -B "$R344_PLAN/tools/batch_guard.py" check "${guard[@]}" > "$RUNNER_TEMP/guard-check.json"
             if [[ ! -f "$state_repo/$checkpoint/checked-source" ]]; then
