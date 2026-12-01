@@ -241,6 +241,15 @@ public final class R343TrainingNativeTest {
 
     @Test
     public void learnedFamilyCommitsNumericalStepsWithoutTeacherOrSettledPredictions() throws Exception {
+        proveLearnedFamily(false);
+    }
+
+    @Test
+    public void learnedFamilyRollsAfterAnOwnedPredictAndSettleCycle() throws Exception {
+        proveLearnedFamily(true);
+    }
+
+    private void proveLearnedFamily(boolean verifyRolling) throws Exception {
         Field173NativeEvidence.run((app, checks) -> {
             DbStore store = open(app);
             try {
@@ -313,11 +322,63 @@ public final class R343TrainingNativeTest {
                 }
                 checks.equal(0L,R343RollingNativeTest.scalar(db,"SELECT count(*) FROM "+DbHelper.TABLE_REAL_TRADE_LEDGER,null),
                         "No real trades are granted by the fixture");
+                if (verifyRolling) verifyRollingAfterOwnedSettlement(store, learner, checks);
                 database(checks,db,store.getLatestDrawIssue());
             } finally {
                 store.close();
             }
         });
+    }
+
+    private static void verifyRollingAfterOwnedSettlement(DbStore store, String learner,
+                                                           Field173NativeEvidence.Checks checks) throws Exception {
+        String target = com.ethk3.novaonepro.ShadowCycleAndroidTest.settleNextEngineeringShadowAfterLearning(store);
+        SQLiteDatabase db = store.readable();
+        long deadline = SystemClock.elapsedRealtime() + 300_000L;
+        String progress = "";
+        while (SystemClock.elapsedRealtime() < deadline) {
+            ResearchWorkBudgetR927.Scope scope = ResearchWorkBudgetR927.enter(850);
+            try { ResearchTrainingHookRegistryR952.drainTrainingSlotCP11(store, System.nanoTime() + 850_000_000L); }
+            finally { ResearchWorkBudgetR927.leave(scope); }
+            try (Cursor row = db.rawQuery("SELECT v.state,v.next_index,v.version_id,COALESCE(t.last_error,'')"
+                    + " FROM " + RollingLearnerR343.VERSION + " v LEFT JOIN " + ResearchTaskQueueR967.TABLE
+                    + " t ON t.authority_ref=v.version_id AND t.kind=? WHERE v.candidate_id=? AND v.cutoff_issue=?",
+                    new String[]{RollingLearnerR343.KIND, learner, target})) {
+                if (row.moveToFirst()) {
+                    progress = row.getString(0) + "|" + row.getInt(1) + "|" + row.getString(2) + "|" + row.getString(3);
+                    if ("COMPLETE".equals(row.getString(0)) || "FAILED".equals(row.getString(0))
+                            || "DEPENDENCY_GAP".equals(row.getString(0))) break;
+                }
+            }
+            SystemClock.sleep(230);
+        }
+        checks.require(progress.startsWith("COMPLETE|"), "Original rolling numerical work must commit: " + progress);
+        try (Cursor row = db.rawQuery("SELECT v.version_id,v.protocol_hash,v.input_hash,v.model_hash,v.receipt_hash,"
+                + "v.optimizer_steps,h.generation,e.receipt_hash,o.receipt_hash,v.receipt_json,t.status"
+                + " FROM " + RollingLearnerR343.VERSION + " v JOIN " + RollingLearnerR343.HEAD + " h ON h.version_id=v.version_id"
+                + " JOIN " + RollingLearnerR343.EVENT + " e ON e.target_issue=v.cutoff_issue"
+                + " JOIN " + RollingLearnerR343.OFFER + " o ON o.version_id=v.version_id"
+                + " JOIN " + ResearchTaskQueueR967.TABLE + " t ON t.kind=? AND t.authority_ref=v.version_id"
+                + " WHERE v.candidate_id=? AND v.cutoff_issue=?",
+                new String[]{RollingLearnerR343.KIND, learner, target})) {
+            checks.require(row.moveToFirst(), "Read the same version, committed task, head, settlement and publication offer");
+            checks.equal("COMPLETED", row.getString(10), "No rolling task left unfinished");
+            checks.equal(row.getString(4), row.getString(8), "The original offer references the numerical receipt");
+            checks.equal(row.getString(4), V51ChecksumEngine.sha256(row.getString(9)), "Exact rolling receipt bytes");
+            checks.require(row.getLong(5) > 0, "The learned rolling strategy has real optimizer updates");
+            checks.equal(1L, row.getLong(6), "This learner publishes a first rolling head once");
+            org.json.JSONObject receipt = new org.json.JSONObject(row.getString(9));
+            checks.equal(0, receipt.getInt("formalFutureCount"), "Rolling input cannot qualify as Future");
+            checks.equal(false, receipt.getBoolean("realAuthority"), "Rolling input cannot grant REAL authority");
+            checks.record("rollingVersion", row.getString(0));
+            checks.record("rollingProtocol", row.getString(1));
+            checks.record("rollingInput", row.getString(2));
+            checks.record("rollingModel", row.getString(3));
+            checks.record("rollingReceipt", row.getString(4));
+            checks.record("rollingOptimizerSteps", row.getLong(5));
+            checks.record("settledEvent", row.getString(7));
+            checks.require(!row.moveToNext(), "Target identity is unique");
+        }
     }
 
     @Test

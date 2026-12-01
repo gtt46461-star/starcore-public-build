@@ -255,13 +255,16 @@ public final class DevelopmentProductionCP12 {
             // Checkpoint encoding and the original atomic writer still need time
             // inside the same cooperative slice. Running the optimizer to end
             // causes writer admission to drop the entire computed slice.
-            long numericalDeadline=end-NUMERICAL_COMMIT_RUNWAY_NS;
-            if(System.nanoTime()>=numericalDeadline)throw new Wait("TIME_BUDGET_EXCEEDED");
-            try(ResearchTrainingHookRegistryR952.PreparedNumericsCP9 n=ResearchTrainingHookRegistryR952.prepareNumericsCP9(dataset,checkpoint,numericalDeadline,modelBudget,lease.cursor,oldHash)) {
+            try(ResearchTrainingHookRegistryR952.PreparedNumericsCP9 n=ResearchTrainingHookRegistryR952.prepareNumericsCP9(dataset,checkpoint,numericalComputeDeadlineCP12(end),modelBudget,lease.cursor,oldHash)) {
                 return ResearchTrainingHookRegistryR952.candidateBatchCP11(lease,ast,n,oldHash,oldGeneration,p.validationFirst,p.validationLast);
             }
         }
         }
+    }
+    static long numericalComputeDeadlineCP12(long deadline){
+        long computeUntil=deadline-NUMERICAL_COMMIT_RUNWAY_NS;
+        if(System.nanoTime()>=computeUntil)throw new Wait("TIME_BUDGET_EXCEEDED");
+        return computeUntil;
     }
     /** R343 independent learner uses the exact original PIT source decoder. */
     static final class RollingFeatureR343 {

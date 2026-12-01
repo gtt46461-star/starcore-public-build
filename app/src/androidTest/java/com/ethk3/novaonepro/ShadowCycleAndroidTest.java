@@ -67,6 +67,35 @@ public final class ShadowCycleAndroidTest {
         }
     }
 
+    /** Supplies one new engineered label through the real SHADOW settlement owner. */
+    public static String settleNextEngineeringShadowAfterLearning(DbStore store) throws Exception {
+        String baseIssue = TargetIssueResolver.next(store.getLatestDrawIssue()).targetIssue;
+        Models.Draw base = draw(1, System.currentTimeMillis() - 2000L);
+        base.issue = baseIssue;
+        base.fetchTime = base.openTime + 100L;
+        assertEquals(1, store.saveDraws(Collections.singletonList(base)));
+        String target = TargetIssueResolver.next(baseIssue).targetIssue;
+        ArrayList<Models.Draw> history = new ArrayList<>(store.getDrawsBeforeIssue(target, 1100));
+        Collections.reverse(history);
+        predict(store, history, target);
+        assertEquals(1, count(store, DbHelper.TABLE_R35_SHADOW_OBSERVATION, target));
+        assertEquals(0, count(store, DbHelper.TABLE_R35_OOS_LABEL, target));
+
+        SystemClock.sleep(2L);
+        Models.Draw actual = draw(2, System.currentTimeMillis());
+        actual.issue = target;
+        actual.fetchTime = actual.openTime;
+        assertEquals(1, store.saveDraws(Collections.singletonList(actual)));
+        SettlementEngine.SettlementReport result = SettlementCoordinatorR815.closeCurrentExactR906(
+                store, store.getDrawByIssue(target), SettlementCoordinatorR815.Reason.AUTHORITATIVE_LATEST);
+        assertEquals(result.detail, 1, result.ok);
+        assertEquals(result.detail, 1, result.shadowSettledCount);
+        assertEquals(1, count(store, DbHelper.TABLE_R35_OOS_LABEL, target));
+        assertEquals(0, count(store, DbHelper.TABLE_TRADES, target));
+        assertEquals(SettlementTaskStoreR36.COMPLETED, SettlementTaskStoreR36.terminal(store, target).status);
+        return target;
+    }
+
     @Test public void canonicalCommitReopensCaptureOnTheSameDraw() throws Exception {
         Field173NativeEvidence.run((app, checks) -> {
             DbStore store = new DbStore(app);

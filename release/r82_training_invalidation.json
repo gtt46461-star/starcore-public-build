@@ -2373,12 +2373,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6ad2b005319b3eea61d142c94dd8b35231435a9a2c7143721c1b612f4ada561d",
+      "after_sha256": "fd01d7b161302543353002c6b97a99c897390493b5c4b658c437376b0985669d",
       "before_role": "NUMERIC",
       "before_sha256": "47c9431ba3f57a5690891e855079a56b45ec9029ff711733a647f31af4f41f05",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
-      "rationale": "Reserve time from the existing cooperative budget for serializing and committing each optimizer slice. Reuse the single already-verified immutable feature prefix inside the same fenced lease. Kernels, optimizer order, row verification, external priority, evidence vocabulary and certification rules stay intact.",
-      "reviewer": "R344-B06-numerical-admission-review"
+      "rationale": "Reuse the proven numerical deadline reserve for the same production checkpoint owner. The DEV behaviour remains equivalent and both callers still honor cooperative scheduling and prior state identity.",
+      "reviewer": "R344-B07-rolling-commit-review"
     },
     {
       "after_role": "NUMERIC",
@@ -2607,12 +2607,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7f1303315c673d3c04b2abad88c2114e777a98b8e71f521a7dc3df75651a7737",
+      "after_sha256": "ecacc61dacaccbe86e7cccf09ccb17f425dce8a0e33d67b50c90244ff879b471",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java",
-      "rationale": "Preserve an old rolling checkpoint across a numerical rule mismatch. Retain the existing dependency role and invalidate prior numerical qualification.",
-      "reviewer": "STARCORE R34.4 exact 211 source review"
+      "rationale": "Leave budget for exact checkpoint and source verification before the original rolling writer. Keep event authority, actual optimizer sequence, durable CAS, freeze ownership, exposure and formal qualification intact.",
+      "reviewer": "R344-B07-rolling-commit-review"
     },
     {
       "after_role": "NUMERIC",
@@ -10367,7 +10367,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "2ad5152ccca8a3d961008351482ba2c3b362b2d12def31fc9b344dbff074852f",
+  "reviewed_input_provenance_sha256": "5436eb5b1cc1b3d4849f0526fd57cfc8ffaba4e6b62f2884f0324b5a8b523e60",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

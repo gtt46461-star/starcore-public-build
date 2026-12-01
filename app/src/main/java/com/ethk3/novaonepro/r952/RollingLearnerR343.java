@@ -261,7 +261,8 @@ public final class RollingLearnerR343 {
             need(rows.size()==v.trainN+120&&prefix.equals(v.prefix),"ROLLING_ROWS_PREFIX");
             if(v.checkpoint!=null)need(TrainingCasCP12.hex(TrainingCasCP12.sha().digest(v.checkpoint)).equals(v.checkpointHash),"ROLLING_CHECKPOINT_HASH");
             DevelopmentTrainerCP9.Dataset dataset=new DevelopmentTrainerCP9.Dataset(shape(ast,v),v.protocolHash,v.inputHash,ast.graphSpec.manifest.orderedFeatureIds,ast.graphSpec.manifest.missingPolicyPerFeature,rows,v.trainN);
-            try(ResearchTrainingHookRegistryR952.PreparedNumericsCP9 numerical=ResearchTrainingHookRegistryR952.prepareNumericsCP9(dataset,v.checkpoint,end,RuntimeMemoryGuardR811.algorithmModelBudget(),lease.cursor,v.checkpointHash)){
+            long computeUntil=DevelopmentProductionCP12.numericalComputeDeadlineCP12(end);
+            try(ResearchTrainingHookRegistryR952.PreparedNumericsCP9 numerical=ResearchTrainingHookRegistryR952.prepareNumericsCP9(dataset,v.checkpoint,computeUntil,RuntimeMemoryGuardR811.algorithmModelBudget(),lease.cursor,v.checkpointHash)){
                 final byte[] checkpoint=numerical.checkpoint();final boolean complete=numerical.complete();
                 final String queueCursor=numerical.queueCursor(),checkpointHash=numerical.checkpointHash;
                 String receiptJson="",receiptHash="",modelPayload="",modelHash="";
