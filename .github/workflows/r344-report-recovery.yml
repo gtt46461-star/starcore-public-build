@@ -60,7 +60,7 @@ jobs:
           for scope,row,filename in (("budget",b,"signed-report-resumed.zip.cms"),("torn",t,"signed-report-resume-raw.zip.cms")):
               assert row["status"]=="PASS" and row["sourceCommit"]==source and row["apkSha256"]==apk
               with get(scope,filename).open("rb") as em:
-                  assert hashlib.file_digest(em,"sha256").hexdigest()==row["encryptedOriginalSha256"]
+                  assert hashlib.file_digest(em,"sha256").hexdigest()==row["encryptedOriginalSha256" if scope=="budget" else "encryptedSha256"]
           b0=b["before"]
           assert 0<b0["durableCheckPrefix"]["completed"]<96 and b["afterAttempt"]>b0["beforeAttempt"]
           assert b["saf"]["jobId"]==b0["jobId"] and b["saf"]["snapshotSha256"]==b0["snapshotSha256"]
