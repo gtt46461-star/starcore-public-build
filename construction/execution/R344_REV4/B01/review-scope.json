@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "8c6b83aa4bd35337ac0538d6f16c3dbb349aafde",
+  "sourceCommit": "0db83efc1851dd36d5e085821478f0c73e9a3509",
   "issues": {
     "R344-003": {
       "productionMethods": [
@@ -218,7 +218,7 @@
         "R344-008"
       ],
       "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
-      "blob": "f38dcf72e0df1f45dc704358b1bbc1f2c086d321"
+      "blob": "31d24452c17eefffca5d080fa7bff81972d356dc"
     },
     "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java": {
       "issueIds": [
@@ -502,7 +502,7 @@
         "R344-008"
       ],
       "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
-      "blob": "c0e9dc97502270283b198ab416248dcd7053d8e7"
+      "blob": "9459d983365b98fc1cff0b95f7c1c26ca8419e4b"
     },
     "release/release_manifest.json": {
       "issueIds": [
@@ -514,7 +514,7 @@
         "R344-008"
       ],
       "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
-      "blob": "af1fa9b677045595dff10c6eb838fa02cbf857f6"
+      "blob": "05494481944b3543e4fbb780e2f036915826d568"
     },
     "release/research_dependencies_r967.json": {
       "issueIds": [
@@ -574,7 +574,7 @@
         "R344-008"
       ],
       "reason": "固定候选、实际升级前像、正常与压力导出以及独立 Android native 测试。",
-      "blob": "b8e848abc96b8b5abc8b513e3cfa251a951c2751"
+      "blob": "f147d06187eb5fd261a94d78d948a779b44f872b"
     },
     "tools/r342/release_delivery.py": {
       "issueIds": [
@@ -690,7 +690,7 @@
         "R344-008"
       ],
       "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
-      "blob": "4dd411742566b9789ec7a09288ff3ede874862c0"
+      "blob": "424f50af306ac68e518a231653eebecbdfde4419"
     }
   }
 }

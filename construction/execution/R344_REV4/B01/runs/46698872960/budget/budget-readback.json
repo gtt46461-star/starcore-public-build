@@ -1,0 +1,101 @@
+{
+  "afterAttempt": 2,
+  "afterRevision": 11,
+  "apkSha256": "c760044aa57e8b018b9aebe211a3dd998920ca58d5061287f3b5e5baa85b8b84",
+  "before": {
+    "activeCheckAtStop": "RSEC-018",
+    "auditSection0Sha256": "2322b60734dcc5d7a49c36247bae2fab32a79632ebf7bd4c8fe1d6a3af8a4248",
+    "beforeAttempt": 1,
+    "beforeRevision": 4,
+    "budgetSeconds": 180,
+    "durableCheckPrefix": {
+      "auditSection": 3,
+      "completed": 16,
+      "generation": "3f76e97f-c186-4578-9978-0a8e62676f86",
+      "identity": "3cb365856b8476b22af68d0e1457c245e1a2183033274ffe1661d0557e0d581c",
+      "renderSha256": "d80ab75ecc0b99f479d205cea92d8d50de290c69725710c4e234b5167a9b1734",
+      "retries": 1,
+      "retryId": "RSEC-018",
+      "rowsSha256": "f248d3a632d4819ca2ec0db0645daaa504c657b633d12b702ecdddab02ca4f13"
+    },
+    "jobId": "218c7cc7936a9a40673e2f409fba539f26351c3ff73b258358182cffe12eb25c",
+    "prefix017": {
+      "completes_contract": true,
+      "domain_outcome": "OBSERVED",
+      "evidence": "\n【失败驱动的新原子提案】\nNO_SAMPLE:NO_FAILURE_DRIVEN_ATOM_PROPOSAL\n",
+      "execution_state": "EXECUTED",
+      "health": "OBSERVED",
+      "id": "RSEC-017",
+      "kind": "check_result",
+      "reason": "EXACT_SOURCE_SNAPSHOT_EVALUATOR",
+      "state": "OBSERVED"
+    },
+    "requestId": "218c7cc7936a9a40673e2f409fba539f26351c3ff73b258358182cffe12eb25c",
+    "snapshotBytes": 9994240,
+    "snapshotSha256": "78a474283b14b1bae0b9254e2be7a629afbb968996f7fbfc4775d2713db9f17e",
+    "stoppedPid": "3773"
+  },
+  "deliveryIndex": {
+    "allChecksPassed": false,
+    "checksComplete": false,
+    "defaultZipLimitBytes": 20971520,
+    "evidenceComplete": true,
+    "expectedVolumes": 1,
+    "exportedVolumes": 1,
+    "files": [
+      {
+        "bytes": 3491495,
+        "kind": "SINGLE_ZIP",
+        "name": "STARCORE_FULL_REPORT.zip",
+        "path": "delivery/STARCORE_FULL_REPORT.zip",
+        "sha256": "c06aa1109c28b10cb43a55cafd488fd7e273b06b5375bd2ca8a0f3022eb9eaf1"
+      }
+    ],
+    "format": "SCREPORT_SINGLE_ZIP_R992",
+    "jobId": "218c7cc7936a9a40673e2f409fba539f26351c3ff73b258358182cffe12eb25c",
+    "manifestSha256": "597f0cce367e82474e8ac00d4ea5e7ccb3caf5e140b2c1d7b1e990ab994035c5",
+    "omittedVolumes": 0,
+    "partBytes": 20971520,
+    "performedChecksR344": {
+      "executed": 84,
+      "registered": 96
+    },
+    "rawPayloadCoverageR341": {
+      "allRequestedRawPayload": false,
+      "attachmentDescriptorSha256": "bd47af2c557393c377187feff5f910db076dab98b977c71e004709d75741c161",
+      "excludedKinds": [
+        "DATABASE_SNAPSHOT",
+        "INSTALLED_APK",
+        "MODEL_AND_TRAINING_ORIGINALS"
+      ],
+      "mode": "DIAGNOSTIC",
+      "snapshotCapturedAt": 1796145105122,
+      "snapshotSha256": "78a474283b14b1bae0b9254e2be7a629afbb968996f7fbfc4775d2713db9f17e",
+      "status": "DIAGNOSTIC"
+    },
+    "totalVolumeBytes": 3491495
+  },
+  "encryptedOriginalSha256": "84f1519708e25c19ebfa88c8682faba826df35b17a6bbadb5418656977fadf6f",
+  "run": "46693920246",
+  "saf": {
+    "archiveManifestSha256": "597f0cce367e82474e8ac00d4ea5e7ccb3caf5e140b2c1d7b1e990ab994035c5",
+    "bytes": 3491495,
+    "chapters": 12,
+    "checks": 96,
+    "file": "r344-budget-resumed.zip",
+    "jobId": "218c7cc7936a9a40673e2f409fba539f26351c3ff73b258358182cffe12eb25c",
+    "matrixKinds": 19,
+    "members": 42,
+    "metrics": 44,
+    "profile": "COMPACT_DIAGNOSTIC",
+    "providerReadbackSha256": "c06aa1109c28b10cb43a55cafd488fd7e273b06b5375bd2ca8a0f3022eb9eaf1",
+    "providerUri": "content://com.android.providers.downloads.documents/document/2",
+    "rawEvidenceIncluded": false,
+    "sha256": "c06aa1109c28b10cb43a55cafd488fd7e273b06b5375bd2ca8a0f3022eb9eaf1",
+    "snapshotSha256": "78a474283b14b1bae0b9254e2be7a629afbb968996f7fbfc4775d2713db9f17e",
+    "status": "VERIFIED_ANDROID_SAF_ZIP"
+  },
+  "scope": "SIGNED_API34_BUDGET_INTERRUPTION_SAME_REPORT_AND_SAF",
+  "sourceCommit": "8c6b83aa4bd35337ac0538d6f16c3dbb349aafde",
+  "status": "PASS"
+}

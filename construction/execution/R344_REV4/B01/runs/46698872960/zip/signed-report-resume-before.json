@@ -1,0 +1,18 @@
+{
+  "attemptAtStop": 1,
+  "closure": {
+    "attachmentsSha256": "f7194af7ecc5671f8c01dccbec0dac60043894e121b729c6dd10cfa0772a5439",
+    "format": "CP12_FIXED_INPUT_CLOSURE_V1",
+    "observationSha256": "42483658a39a612ca03dc121d779d8266782ef5da9fdccd4e7a20d91493d5c73",
+    "snapshotPinSha256": "503c30309bc07785dd9d18481c65ae08c5619cede24e03cf4034146498a25cf7",
+    "snapshotSha256": "1cb48075d3afa8073b772673c14b7ba58d51caddeed7c1094b46fb701937a945",
+    "sourceSha256": "afe3a1f4e4586046f5e8cf4a1148440aa22ac3b37ba69adea7e1f54ccd608009"
+  },
+  "interruptedZipBytes": 785853,
+  "jobId": "b31434b5dda6ac037f82a1489684830b5e32b5e96effe1c51151fbdd15edfb64",
+  "partialPublicationAbsent": true,
+  "requestId": "b31434b5dda6ac037f82a1489684830b5e32b5e96effe1c51151fbdd15edfb64",
+  "snapshotBytes": 13975552,
+  "snapshotSha256": "1cb48075d3afa8073b772673c14b7ba58d51caddeed7c1094b46fb701937a945",
+  "stageAtStop": "VERIFYING"
+}

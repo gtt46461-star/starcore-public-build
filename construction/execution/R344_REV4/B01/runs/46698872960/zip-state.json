@@ -1,0 +1,13 @@
+{
+  "exitCode": 0,
+  "job": {
+    "stage": "READY_TO_SHARE",
+    "lastReason": "",
+    "jobId": "b31434b5dda6ac037f82a1489684830b5e32b5e96effe1c51151fbdd15edfb64",
+    "attempt": 2,
+    "revision": 9,
+    "snapshotBytes": 13975552,
+    "mode": "FULL_REPORT",
+    "resumeStage": "BACKUP"
+  }
+}

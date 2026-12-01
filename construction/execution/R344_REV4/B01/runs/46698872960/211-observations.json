@@ -1,0 +1,31 @@
+[
+  {
+    "result": "FAILED",
+    "error": "REPORT_NOT_READY_ON_EMULATOR",
+    "job": {
+      "stage": "FAILED",
+      "lastReason": "SQLiteException",
+      "jobId": "29e892da07dcfeba405abe8ebab56a72dd85b501c1ffa6780a2e4c3785b19f5a",
+      "attempt": 1,
+      "revision": 7,
+      "snapshotBytes": 12288,
+      "mode": "FULL_REPORT",
+      "resumeStage": "BACKUP"
+    }
+  },
+  {
+    "result": "READY",
+    "job": {
+      "stage": "READY_TO_SHARE",
+      "lastReason": "",
+      "jobId": "6510bde48add5d1984614846b11cbeb8cccdc9d8475c2f8407cc5793f2d37ed9",
+      "attempt": 1,
+      "revision": 8,
+      "snapshotBytes": 9740288,
+      "mode": "FULL_REPORT",
+      "resumeStage": "BACKUP"
+    },
+    "status": "VERIFIED_ANDROID_SAF_ZIP",
+    "sha256": "ffe9060e071e8ec8d9d790610c5ad7d6e00f663efbe0cebe0f17f46df0691809"
+  }
+]

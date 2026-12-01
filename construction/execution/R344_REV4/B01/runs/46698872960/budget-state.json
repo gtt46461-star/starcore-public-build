@@ -1,0 +1,13 @@
+{
+  "exitCode": 0,
+  "job": {
+    "stage": "READY_TO_SHARE",
+    "lastReason": "REPORT_CHECK_SLICE_SAVED",
+    "jobId": "218c7cc7936a9a40673e2f409fba539f26351c3ff73b258358182cffe12eb25c",
+    "attempt": 2,
+    "revision": 11,
+    "snapshotBytes": 9994240,
+    "mode": "FULL_REPORT",
+    "resumeStage": "INDEXING"
+  }
+}

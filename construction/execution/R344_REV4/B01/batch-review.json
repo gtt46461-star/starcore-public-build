@@ -2,8 +2,8 @@
   "schema": "R344_BATCH_REVIEW_4",
   "templateOnly": false,
   "batch": "B01",
-  "sourceCommit": "6f1ab3f749b3c1186950e2ce04677a4fa4a56631",
-  "policySha256": "1a5c06125b7a25a2cbbfb51dcd7a942079c5e1f7b65e9e938dd4deb66a94d390",
+  "sourceCommit": "8c6b83aa4bd35337ac0538d6f16c3dbb349aafde",
+  "policySha256": "9fa3fd5fbbe02c46d3d00c119f1017676874b969af94c502d14845b3125e7c12",
   "previousAcceptanceSha256": "7a350abec2c511bc8bdb53dbe72c4bc14e5f4d3ef6ea5af4dceba1181cfac65f",
   "issues": {
     "R344-003": {
@@ -18,8 +18,7 @@
       "originIds": [
         "RT01"
       ],
-      "observedChange": "在原始不可变快照上按 seq 收集窗口，回落处理稀疏游戏，保留无 timing 的记录及外连接行。",
-      "contractOriginals": {}
+      "observedChange": "在原始不可变快照上按 seq 收集窗口，回落处理稀疏游戏，保留无 timing 的记录及外连接行。"
     },
     "R344-004": {
       "engineering": "PENDING_SIGNED_CLOSURE",
@@ -33,15 +32,7 @@
       "originIds": [
         "RT02"
       ],
-      "observedChange": "同一快照按依赖类型缓存；单检查超时可重入，缺表保留原指纹，全局取消独立终止。",
-      "contractOriginals": {
-        "positive": [
-          "check-memo-retry.jsonl"
-        ],
-        "negative": [
-          "check-memo-retry-rejections.json"
-        ]
-      }
+      "observedChange": "同一快照按依赖类型缓存；单检查超时可重入，缺表保留原指纹，全局取消独立终止。"
     },
     "R344-005": {
       "engineering": "PENDING_SIGNED_CLOSURE",
@@ -57,15 +48,7 @@
         "RT03",
         "CV01"
       ],
-      "observedChange": "将 018 的段输出与快照及原件散列绑定，按稳定前缀恢复。用原状态机导出，保留取消与低盘状态。",
-      "contractOriginals": {
-        "positive": [
-          "check-resume-transitions.jsonl"
-        ],
-        "negative": [
-          "check-resume-transitions-rejections.json"
-        ]
-      }
+      "observedChange": "将 018 的段输出与快照及原件散列绑定，按稳定前缀恢复。用原状态机导出，保留取消与低盘状态。"
     },
     "R344-006": {
       "engineering": "PENDING_SIGNED_CLOSURE",
@@ -80,8 +63,7 @@
       "originIds": [
         "RT12"
       ],
-      "observedChange": "经心跳持久化与导出投影保留完整业务身份；对损坏的旧 JSON 记录错误。",
-      "contractOriginals": {}
+      "observedChange": "经心跳持久化与导出投影保留完整业务身份；对损坏的旧 JSON 记录错误。"
     },
     "R344-007": {
       "engineering": "PENDING_SIGNED_CLOSURE",
@@ -96,8 +78,7 @@
       "originIds": [
         "RT16"
       ],
-      "observedChange": "记录 FULL_RAW 请求的逐件训练清单、缺件原因和内容哈希，重新打开 ZIP 复核，单列诊断完整度。",
-      "contractOriginals": {}
+      "observedChange": "记录 FULL_RAW 请求的逐件训练清单、缺件原因和内容哈希，重新打开 ZIP 复核，单列诊断完整度。"
     },
     "R344-008": {
       "engineering": "PENDING_SIGNED_CLOSURE",
@@ -112,8 +93,7 @@
       "originIds": [
         "RT19"
       ],
-      "observedChange": "保留 native pin 及旧样本时钟投影，并对系统 boot counter 增加 Android 版本保护。",
-      "contractOriginals": {}
+      "observedChange": "保留 native pin 及旧样本时钟投影，并对系统 boot counter 增加 Android 版本保护。"
     }
   },
   "fileMap": {
@@ -163,7 +143,7 @@
         "R344-008"
       ],
       "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
-      "blob": "5de135463c8a68ef068f1c9b42ace73beaae1ad6"
+      "blob": "a2f0536bc43d4b2216457e2869f062bec9b397d9"
     },
     "app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java": {
       "issueIds": [
@@ -175,7 +155,7 @@
         "R344-008"
       ],
       "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
-      "blob": "15418de20e215a017e2b50dacfd0e69b5be4b920"
+      "blob": "350d266e69d331f6768f3e1604f668499e589dbd"
     },
     "app/lint.xml": {
       "issueIds": [
@@ -206,7 +186,7 @@
         "R344-007"
       ],
       "reason": "Android native 窗口、memo/游标、scope 和原件缺失用例。",
-      "blob": "7030f1b34f8fa9f7927fe73848e67a76da2ff2c2"
+      "blob": "f201386be6780bc44429bfeb1cb1d8559b8fc936"
     },
     "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/ReportMetadataExportDeviceTest.java": {
       "issueIds": [
@@ -223,6 +203,18 @@
       ],
       "reason": "保留 native pin 及旧样本时钟投影，并对系统 boot counter 增加 Android 版本保护。",
       "blob": "62db12cd4c21428eab7df68508dbb2e5a311d832"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/CheckpointAuditContinuationR343.java": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "B01-CTRL-02 Release lint：app/src/main/java/com/ethk3/novaonepro/CheckpointAuditContinuationR343.java::HEADER",
+      "blob": "21888fd2128c0f5ea7b6d1f2288375bad40197b2"
     },
     "app/src/main/java/com/ethk3/novaonepro/CompleteReportFileR927.java": {
       "issueIds": [
@@ -255,7 +247,7 @@
         "R344-008"
       ],
       "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
-      "blob": "c937732ab3a740863323f6ed28836ba0ffb327ba"
+      "blob": "f38dcf72e0df1f45dc704358b1bbc1f2c086d321"
     },
     "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java": {
       "issueIds": [
@@ -286,7 +278,7 @@
         "R344-005"
       ],
       "reason": "同一快照按依赖类型缓存；单检查超时可重入，缺表保留原指纹，全局取消独立终止。；将 018 的段输出与快照及原件散列绑定，按稳定前缀恢复。用原状态机导出，保留取消与低盘状态。",
-      "blob": "02d123d6432acebe45d4b8ab78d494f63ec86785"
+      "blob": "182feb833036851b95df20730c503396639beff9"
     },
     "app/src/main/java/com/ethk3/novaonepro/ReportDiagnosticEvidenceR64.java": {
       "issueIds": [
@@ -350,7 +342,7 @@
         "R344-007"
       ],
       "reason": "记录 FULL_RAW 请求的逐件训练清单、缺件原因和内容哈希，重新打开 ZIP 复核，单列诊断完整度。",
-      "blob": "89d2cecf63d0babfa7ecd4839b9b501f1f826c39"
+      "blob": "26ede8b717b02f0fb0b1220eff880547099c455c"
     },
     "app/src/main/java/com/ethk3/novaonepro/ReportTextCP12.java": {
       "issueIds": [
@@ -381,6 +373,18 @@
       "reason": "在原始不可变快照上按 seq 收集窗口，回落处理稀疏游戏，保留无 timing 的记录及外连接行。；经心跳持久化与导出投影保留完整业务身份；对损坏的旧 JSON 记录错误。",
       "blob": "cf5d97141414fdcd916932f39cbbbed568afed5a"
     },
+    "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "B01-CTRL-02 Release lint：app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java::retentionOriginalRootR34",
+      "blob": "e56d5be68cdf5806e15330b4ec534acdfc331eb5"
+    },
     "app/src/main/java/com/ethk3/novaonepro/ServiceHeartbeatStore.java": {
       "issueIds": [
         "R344-006"
@@ -395,12 +399,84 @@
       "reason": "在原始不可变快照上按 seq 收集窗口，回落处理稀疏游戏，保留无 timing 的记录及外连接行。",
       "blob": "9ce8a85e3e6d248911ea7874ceecc009fdb03fff"
     },
+    "app/src/main/java/com/ethk3/novaonepro/StorageBudgetR31.java": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "B01-CTRL-02 Release lint：app/src/main/java/com/ethk3/novaonepro/StorageBudgetR31.java::scopeUsage",
+      "blob": "19e236eef9a905dbb75b45ce2b7ecd64480eea64"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/StorageMaintenanceFileR82.java": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "B01-CTRL-02 Release lint：app/src/main/java/com/ethk3/novaonepro/StorageMaintenanceFileR82.java::rebuildAndSwap",
+      "blob": "10a9a76a5cdbb8e9fd7e499c4c360b83c3855887"
+    },
     "app/src/main/java/com/ethk3/novaonepro/WriterFaultSnapshotViewR343.java": {
       "issueIds": [
         "R344-008"
       ],
       "reason": "保留 native pin 及旧样本时钟投影，并对系统 boot counter 增加 Android 版本保护。",
       "blob": "0e5c350cc23abb186cc8f7c1986ab68c85c90064"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetR27.java": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "B01-CTRL-02 Release lint：app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetR27.java::parameterHashR342",
+      "blob": "946689f3d7d8cbe414315eb19749eb430834786c"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualityExperimentR341.java": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "B01-CTRL-02 Release lint：app/src/main/java/com/ethk3/novaonepro/strategyv2/QualityExperimentR341.java::QualityExperimentR341",
+      "blob": "c82363c67540fad306f27e579e01ee6a42657ae1"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchRetentionR30.java": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "B01-CTRL-02 Release lint：app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchRetentionR30.java::clean",
+      "blob": "78ca0b02814dbaa10eb7b3755b4401cdcd909ccd"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchRetentionStoreR30.java": {
+      "issueIds": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-006",
+        "R344-007",
+        "R344-008"
+      ],
+      "reason": "B01-CTRL-02 Release lint：app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchRetentionStoreR30.java::installProtectionUnitR34",
+      "blob": "432a95a9eef25c2bddc8b5693e7f4df0eb5c0479"
     },
     "app/src/test/java/com/ethk3/novaonepro/Field173WriterFaultSnapshotScopeTest.java": {
       "issueIds": [
@@ -419,7 +495,7 @@
         "R344-008"
       ],
       "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
-      "blob": "2f0e31b659a5fe6337575dc95d2f6aaed8e65d91"
+      "blob": "c9892fb15fa86cdef9a962267503d7f4c4c3bfae"
     },
     "release/field211_plan_binding.json": {
       "issueIds": [
@@ -443,7 +519,7 @@
         "R344-008"
       ],
       "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
-      "blob": "b11f6214f6658f8236e1c8cde06706ad0939162e"
+      "blob": "6b7c254af5ffd846cd7fd0695d60a6a08208fe13"
     },
     "release/release_identity.properties": {
       "issueIds": [
@@ -455,7 +531,7 @@
         "R344-008"
       ],
       "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
-      "blob": "10e208b3ead7c77b270f24544e13156d37a96d28"
+      "blob": "c0e9dc97502270283b198ab416248dcd7053d8e7"
     },
     "release/release_manifest.json": {
       "issueIds": [
@@ -467,7 +543,7 @@
         "R344-008"
       ],
       "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
-      "blob": "1a5dd6501603a03135e41bda6ff15a60d11cf78e"
+      "blob": "af1fa9b677045595dff10c6eb838fa02cbf857f6"
     },
     "release/research_dependencies_r967.json": {
       "issueIds": [
@@ -479,7 +555,7 @@
         "R344-008"
       ],
       "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
-      "blob": "5a2545c7a85d7181282f6d0ae981e44d8b826d03"
+      "blob": "1f1b3f3704260758ca4ca33c003af6d2707ffb6f"
     },
     "tools/r33/package_ci_candidate.py": {
       "issueIds": [
@@ -527,7 +603,7 @@
         "R344-008"
       ],
       "reason": "固定候选、实际升级前像、正常与压力导出以及独立 Android native 测试。",
-      "blob": "b281eae2efb3b278e5544e20224cfabf28e16979"
+      "blob": "b8e848abc96b8b5abc8b513e3cfa251a951c2751"
     },
     "tools/r342/release_delivery.py": {
       "issueIds": [
@@ -546,7 +622,7 @@
         "R344-005"
       ],
       "reason": "将 018 的段输出与快照及原件散列绑定，按稳定前缀恢复。用原状态机导出，保留取消与低盘状态。",
-      "blob": "cf25c6e25a36d07263e3d598104f1e2b3eb543b5"
+      "blob": "bf6301da557630919494f79265eb2b9e1a5c67d5"
     },
     "tools/r344/b01_report_cases.py": {
       "issueIds": [
@@ -558,7 +634,7 @@
         "R344-008"
       ],
       "reason": "精确检查冻结96项、各卡签名运行原件与负例。",
-      "blob": "f40d1462e518fed28ab1ba38426093e5542f8e59"
+      "blob": "944e07ae27dbf3016e9d44665c5de0d3cef391a7"
     },
     "tools/r344/build_identity.py": {
       "issueIds": [
@@ -570,7 +646,7 @@
         "R344-008"
       ],
       "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
-      "blob": "778cf1ba20f8c39d205aad9c4b268ac8946fc85d"
+      "blob": "431ceb592e74973bca3a29a4f91d6f23eb676c3b"
     },
     "tools/r344/case_catalog.py": {
       "issueIds": [
@@ -602,14 +678,14 @@
         "R344-007"
       ],
       "reason": "核验同一作业的发布索引、真实 SAF/跨 UID 读回及取消。",
-      "blob": "80022cef63811cfa35d4f9809124ab7176d67ba1"
+      "blob": "e9cab91599edca362a6dcbc3acbed7adf108aced"
     },
     "tools/r344/run_report_check_budget_probe.py": {
       "issueIds": [
         "R344-005"
       ],
       "reason": "将 018 的段输出与快照及原件散列绑定，按稳定前缀恢复。用原状态机导出，保留取消与低盘状态。",
-      "blob": "3a9793a1f0bd8d4ab32f28dca958b05a970513d0"
+      "blob": "9f7498663786b76c7c33f463ef13ff2094c6d312"
     },
     "tools/r344/test_acceptance_window_query.py": {
       "issueIds": [
@@ -643,7 +719,7 @@
         "R344-008"
       ],
       "reason": "本批共用构建、签名、测试证据或版本事务文件。保留原签名、政策及源码身份。",
-      "blob": "3c3b5611df1fe21cb5de63f2a09f0f3e76867fdb"
+      "blob": "4dd411742566b9789ec7a09288ff3ede874862c0"
     }
   },
   "controls": {
@@ -676,115 +752,27 @@
       "originals": {}
     },
     "B01-CTRL-02": {
-      "status": "BLOCKED",
+      "status": "PENDING_SIGNED_CLOSURE",
       "originals": {}
     }
   },
   "remainingEngineeringBlockers": [
-    "B01-CTRL-02: release lint product issues outside the sealed file list",
-    "Evidence from all seven candidate-bound signed report scenarios and a published-byte receipt are required."
+    "R344-005 / B01-CTRL-01: immutable 211 baseline did not reach a ready UI in this run.",
+    "The seven signed report scenarios, pressure and interruption originals and strict publication readback have not been verified for this candidate."
   ],
   "userReportReview": "PENDING_USER_REPORT",
   "naturalQuality": "NOT_PROVEN",
-  "sourceTree": "46b5cf73dd84f01f7f5d3f79b04db04a3ee1843e",
-  "formalRun": "46675533236",
-  "dispatchCommit": "48a4a33e090f454271fd60ddf0a86e2e9ca52764",
-  "hostEvidence": [
-    {
-      "file": "host/acceptance-window-224.json",
-      "sha256": "2e0386d4a64ffbf87c1f169a89a51a62edd4049483724bbd7c892548d5ebfb25",
-      "command": [
-        "python",
-        "-B",
-        "tools/r344/test_acceptance_window_query.py"
-      ],
-      "exitCode": 0,
-      "observed": "923708 events, 2752 timings, 17724 resource rows. Every result row and ordering matched original. SQLite interruption and missing resource table observed."
-    },
-    {
-      "file": "host/coverage-224.json",
-      "sha256": "c493b027b7dbb047f92d8e793532ec874df178fa95bbfaba4b1ca9526dc0043e",
-      "command": [
-        "python",
-        "-B",
-        "tools/r344/test_coverage_query.py"
-      ],
-      "exitCode": 0,
-      "observed": "50000 events, 100 parameter sets, 50 empty and 50 nonempty matched."
-    },
-    {
-      "file": "host/upgrade-host-224.log",
-      "sha256": "14f97fd77b65ee8012d00a934f5de77fa96bc4e8f5d53d27d90259211757a84f",
-      "command": [
-        "python",
-        "-B",
-        "tools/r344/test_upgrade_readback.py"
-      ],
-      "exitCode": 0,
-      "observed": "Seven preservation fixtures and the corresponding data-loss or alpha-regression rejections."
-    },
-    {
-      "file": "host/current-semantics-224.log",
-      "sha256": "1a36493ba0cb5d84d4f2d544396f0e06e2e0bb6c2d2902cfd60cdccc5a887a9f",
-      "command": [
-        "python",
-        "-B",
-        "B01/probes/current_semantics.py",
-        "/workspace/r344-app",
-        "/workspace/r344-plan/construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4"
-      ],
-      "exitCode": 0,
-      "observed": "All 15 frozen projection tests exercised actual candidate functions, including loss, duplicate/corruption, cancellation and RSEC-018 timeout."
-    },
-    {
-      "file": "host/guard-recovery-tests.log",
-      "sha256": "7391a08fc7e2709ddc13a28956a3a8f6fee20f1960ad37d0fca42a5c7e3fe7fa",
-      "command": [
-        "python",
-        "-B",
-        "validation/test_batch_guard.py"
-      ],
-      "exitCode": 0,
-      "observed": "50 guard fault-injection tests. External adapters in this suite are fixtures."
-    },
-    {
-      "file": "host/dispatch-recovery-224.json",
-      "sha256": "3876fb37be0ffc27c9ceac404564847521879bd81cebeedabd5adfd025c4e40e",
-      "command": [
-        "python",
-        "-B",
-        "B01/probes/dispatch_recovery.py",
-        "/workspace/r344-dispatch"
-      ],
-      "exitCode": 0,
-      "observed": "One of two local Git CAS writers succeeded. An interrupted synthetic upload resumed, changed bytes were rejected, and public retry reused the release."
-    },
-    {
-      "file": "host/lint-release-224.xml",
-      "sha256": "7d810a91238e7c500b8b2f205f919d476811d6e874b83701ad8b23b972db9d8e",
-      "command": [
-        "bash",
-        "gradlew",
-        "--no-daemon",
-        "--max-workers=3",
-        ":app:lintRelease"
-      ],
-      "exitCode": 1,
-      "observed": "41 errors in 8 files outside sealed B01 file list."
-    },
-    {
-      "file": "host/lint-injection-readback.json",
-      "sha256": "7284898893556746c2a3324cc9b6d5ee1a6d6f47f949ed6459771e11ae146d87",
-      "command": [
-        "bash",
-        "gradlew",
-        "--no-daemon",
-        "--max-workers=2",
-        "-Pr312Development=true",
-        ":app:lintDebug"
-      ],
-      "exitCode": 1,
-      "observed": "Disposable debug XML resource was detected by both HardcodedText and UnusedResources."
-    }
-  ]
+  "sourceTree": "22222037cc6d0a2930192ecbe92cda3fe8aa91fe",
+  "dispatchCommit": "05f16be96d9a38fb83fd2a9d617b42775148668c",
+  "formalRun": "46693920246",
+  "observedPreliminaryOriginals": {
+    "signedApkReadback": "runs/46693920246/download-readback.json",
+    "nativeInstalledTests": "runs/46693920246/observations/independent-native/native-cases.json",
+    "hostJUnit": "runs/46693920246/host/full-unit.json",
+    "preservedPrevious220": "runs/46693920246/observations/field211-predecessor-upgrade.json",
+    "alteredRowRejected": "runs/46693920246/observations/upgrade-checksum-rejected.json",
+    "releaseLint": "runs/46693920246/observations/lint-release-receipt.json",
+    "negativeLintAndRecoveryControls": "runs/46693920246/observations/host-controls.json",
+    "previous211TerminalUi": "runs/46693920246/observations/baseline-ui-failure.cms"
+  }
 }
