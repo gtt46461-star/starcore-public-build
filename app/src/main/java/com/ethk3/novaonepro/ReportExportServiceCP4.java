@@ -439,6 +439,7 @@ public final class ReportExportServiceCP4 extends Service {
                         w.write(StorageCensusSU2.measure(getFilesDir().getParentFile(),java.util.Collections.<String>emptyList(),()->!active.shouldContinue()).line());w.write('\n');active.checkpoint();
                         active.onIndexSection("统计快照数据库空间");
                         StorageCensusSU2.writeSqliteSpaceR342(copy,w,spaceCancellation);w.write('\n');
+                        w.write(ReportPublicationCP12.snapshotCustodyR344(journal.root(),active).toString());w.write('\n');
                     }finally{active.readCancellationR30=null;}
                     ReportMemberPlanCP12.append(members,census.getName(),census.getName(),ReportArchiveCP4.hash(census,active),census.length());
                     active.onIndexSection("计算策略章节");

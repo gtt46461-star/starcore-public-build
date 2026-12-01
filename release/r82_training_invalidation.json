@@ -1266,12 +1266,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0ed58672e409570c36ea5198f8627d1b746899a2113cbc3ad27ee73530a3dc86",
+      "after_sha256": "2b23b058160c892a4a4027f9ed8ad046f1e26a29e4c4c29419cc9b11a9c0c61f",
       "before_role": "NUMERIC",
       "before_sha256": "db380466ffa8b042269e4b543218c914692867445658fac824824de0a6893859",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
-      "rationale": "An empty Android SQLite sidecar carries no journal bytes. Any nonempty sidecar or non-file still forces the original SQL check before a snapshot can be reused.",
-      "reviewer": "CODEX_R344_009"
+      "rationale": "R344-009 writes bounded custody metadata to the existing storage census; the sealed SQLite input, report checks, packaging and cleanup owner are unchanged.",
+      "reviewer": "r344-field211-engineering"
     },
     {
       "after_role": "NUMERIC",
@@ -1347,12 +1347,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f4d0e220d7e2fc5d14d47a529aeed9f0ee74c1eb15cfb2014521dc654017d835",
+      "after_sha256": "8803138263895418fbbe6f86abcacab0756c64cb1b850a04a294bc5656d46a83",
       "before_role": "NUMERIC",
       "before_sha256": "89361bf6c0e1ace0627bf596a4f5c3ca824886afd5fc538184f63cd2980eecda",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java",
-      "rationale": "Copy verified check-execution counts and their original denominator into the durable report-delivery index.",
-      "reviewer": "STARCORE R34.4 B01 report owner review"
+      "rationale": "R344-009 reads existing job, request, publication and cleanup records without restoring atomic files or granting any deletion authority; distinct snapshots remain protected.",
+      "reviewer": "r344-field211-engineering"
     },
     {
       "after_role": "NUMERIC",
@@ -10367,7 +10367,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "4ecd2127a1973426d76709af3e6b3d2cf72f787d591f2ea68502f451829468cd",
+  "reviewed_input_provenance_sha256": "c0c115c08a4fbbd2a348653d9b52429a4f12fb8fa5f03f14f547f50ba8c1cb70",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
