@@ -45,6 +45,35 @@ public final class SchemaDomainCoordinatorR926 {
 
     private SchemaDomainCoordinatorR926() {}
 
+    /** Independent observation domain. Verify each committed definition before resuming migration. */
+    public static void prepareResearchFunnelR344(SQLiteDatabase read, DatabaseCoordinator coordinator,
+            java.util.function.BooleanSupplier cancelled) {
+        String[] names = {"r344_research_task_window","r344_research_object","r344_research_object_owner"};
+        String[] statements = com.ethk3.novaonepro.strategyv2.ResearchStoreR30R1.funnelDefinitionsR344();
+        for (int i=0;i<names.length;i++) {
+            final String name=names[i], statement=statements[i];
+            if (cancelled.getAsBoolean()) throw new IllegalStateException("R34_STARTUP_CANCELLED");
+            if (funnelObjectCurrentR344(read,name,statement)) continue;
+            DatabaseCoordinator.WriteContext unit=DatabaseCoordinator.WriteContext.of(
+                    DatabaseCoordinator.WriteClass.MIGRATION,"R344_OBSERVATION_SCHEMA").withWorkload(0,0,1,1,true);
+            coordinator.runAtomicWriteOrThrowF01(unit,db->{
+                if (cancelled.getAsBoolean()) throw new IllegalStateException("R34_STARTUP_CANCELLED");
+                if (!funnelObjectCurrentR344(db,name,statement)) db.execSQL(statement);
+                if (!funnelObjectCurrentR344(db,name,statement)) throw new IllegalStateException("R344_SCHEMA_RECEIPT_MISSING:"+name);
+                return 0;
+            });
+            if (!funnelObjectCurrentR344(read,name,statement)) throw new IllegalStateException("R344_SCHEMA_RECEIPT_MISSING:"+name);
+        }
+    }
+
+    private static boolean funnelObjectCurrentR344(SQLiteDatabase db,String name,String expected) {
+        try (Cursor c=db.rawQuery("SELECT sql FROM main.sqlite_master WHERE name=?",new String[]{name})) {
+            if (!c.moveToFirst()) return false;
+            if (!expected.equals(c.getString(0))) throw new IllegalStateException("R344_SCHEMA_DEFINITION_CONFLICT:"+name);
+            return true;
+        }
+    }
+
     /** R31 observation schema has its own journal; it cannot invalidate Critical startup. */
     public static Contract r31ObservationContract() {
         return new Contract("RESEARCH_R31_OBSERVATION",

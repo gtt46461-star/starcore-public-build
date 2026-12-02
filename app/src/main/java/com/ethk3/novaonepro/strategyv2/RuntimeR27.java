@@ -201,9 +201,20 @@ public final class RuntimeR27 implements AutoCloseable {
     static void submit(ResearchPoolR27.Worker w,String op,ResearchWriteQueueR27.Batch b,boolean freezeWrite)throws InterruptedException {
         submit(w,op,b,freezeWrite,null);
     }
-    /** The immutable batch survives writer backoff. Session/fence are audit facts, not a new experiment key. */
     static void submit(ResearchPoolR27.Worker w,String op,ResearchWriteQueueR27.Batch b,
                        boolean freezeWrite,String ownerInputSnapshot)throws InterruptedException {
+        submit(w,op,b,freezeWrite,ownerInputSnapshot,null);
+    }
+
+    private static void submitReplayDataset(ResearchPoolR27.Worker worker,DatabaseCoordinator.ReplayDatasetPhaseR344 phase,
+                                            ResearchWriteQueueR27.Batch batch,String sourceIdentity)throws InterruptedException {
+        submit(worker,phase.operation,batch,false,sourceIdentity,phase);
+    }
+
+    /** The immutable batch survives writer backoff. Session/fence are audit facts, not a new experiment key. */
+    private static void submit(ResearchPoolR27.Worker w,String op,ResearchWriteQueueR27.Batch b,
+                               boolean freezeWrite,String ownerInputSnapshot,
+                               DatabaseCoordinator.ReplayDatasetPhaseR344 phase)throws InterruptedException {
         RuntimeCoordinatorR26.Claim claim=RuntimeCoordinatorR26.currentClaimR30();
         if(claim==null)throw new IllegalStateException("R31_DEPENDENCY_TASK_CLAIM_REQUIRED");
         final long sequence=claim.nextCommitChunkR31();
@@ -223,7 +234,7 @@ public final class RuntimeR27 implements AutoCloseable {
         for(;;){
             if(w.cancelled()||Thread.currentThread().isInterrupted())throw new InterruptedException("R27_CANCELLED");
             CommitEnvelopeR30R1.Outcome outcome=envelope.attempt((id,fence,revision,state)->
-                    w.writes().submit(op,prepared,w::cancelled,freezeWrite)
+                    w.writes().submit(op,prepared,w::cancelled,freezeWrite,phase)
                             ?CommitEnvelopeR30R1.Outcome.COMMITTED:CommitEnvelopeR30R1.Outcome.RETRY_LATER);
             if(outcome==CommitEnvelopeR30R1.Outcome.COMMITTED){envelope.publishedState();return;}
             CooperativeContinuationR26.yieldPreparedWrite();
@@ -278,13 +289,13 @@ public final class RuntimeR27 implements AutoCloseable {
             if(!build.currentSource(w.ro)){
                 ResearchWriteQueueR27.Batch reset=new ResearchWriteQueueR27.Batch();
                 build.reset(reset,"CAPTURED_SOURCE_CHANGED_BEFORE_PUBLICATION",t0);
-                submit(w,"REPLAY_DATASET_STAGE_RESET",reset,false,HashingSU1.fields("REPLAY_SOURCE_CHANGED",String.valueOf(build.raw),latest));
+                submitReplayDataset(w,DatabaseCoordinator.ReplayDatasetPhaseR344.SOURCE_RESET,reset,HashingSU1.fields("REPLAY_SOURCE_CHANGED",String.valueOf(build.raw),latest));
                 return ResearchPoolR27.Outcome.idle("DEPENDENCY(DATASET_READ_SOURCE_CHANGED)",0,-1);
             }
             if(!build.complete()){
                 ResearchWriteQueueR27.Batch staging=new ResearchWriteQueueR27.Batch();
                 int staged=build.preparePage(w.ro,staging,t0);
-                submit(w,"REPLAY_DATASET_STAGE_PAGE",staging,false,HashingSU1.fields("REPLAY_PAGE",build.first,build.last,
+                submitReplayDataset(w,DatabaseCoordinator.ReplayDatasetPhaseR344.PAGE,staging,HashingSU1.fields("REPLAY_PAGE",build.first,build.last,
                     Long.toString(build.source.event),build.cursor,build.phase,Integer.toString(build.pages)));
                 return ResearchPoolR27.Outcome.progress(1,build.rows+staged);
             }
@@ -295,7 +306,7 @@ public final class RuntimeR27 implements AutoCloseable {
                 com.ethk3.novaonepro.DatabaseCoordinator.replayDatasetUnavailableR341(latest);
                 if(!latest.equals(build.last)){
                     ResearchWriteQueueR27.Batch retired=new ResearchWriteQueueR27.Batch();build.retire(retired);
-                    submit(w,"REPLAY_DATASET_INSUFFICIENT_REFRESH",retired,false,HashingSU1.text(build.raw));
+                    submitReplayDataset(w,DatabaseCoordinator.ReplayDatasetPhaseR344.SHORT_INPUT_RETIREMENT,retired,HashingSU1.text(build.raw));
                 }
                 return ResearchPoolR27.Outcome.idle("WAITING_DRAWS:rows=" + d.size(), d.size(), 3 * SplitR27.BLOCK);
             }
@@ -320,7 +331,7 @@ public final class RuntimeR27 implements AutoCloseable {
                     if(ResearchInputPinR30R1.invalid(w.ro,d.datasetHash))throw new ResearchStoreR30R1.StaleResearch();
                     publishRecoveredReplayKnowledgeR31(w,pinned,"RESTORED_PUBLISHED_DATASET");
                     ResearchWriteQueueR27.Batch retired=new ResearchWriteQueueR27.Batch();build.retire(retired);
-                    submit(w,"REPLAY_DATASET_ALREADY_PUBLISHED",retired,false,HashingSU1.text(build.raw));
+                    submitReplayDataset(w,DatabaseCoordinator.ReplayDatasetPhaseR344.REUSED_PIN_RETIREMENT,retired,HashingSU1.text(build.raw));
                     publishDatasetInputR335(c);
                     com.ethk3.novaonepro.DatabaseCoordinator.replayDatasetUnavailableR341(latest);
                     published=true;
@@ -332,7 +343,7 @@ public final class RuntimeR27 implements AutoCloseable {
                         d.datasetHash, d.issues[0], d.issues[d.size() - 1], d.size(), d.segments(), sp.describe(), System.currentTimeMillis(), System.currentTimeMillis() - t0);
                 try(PinPublicationR31.Scope pin=ResearchInputPinR30R1.appendAdmitted(b,w.ro,store.researchInputRootCP11().getParentFile(),d,capturedRevision,System.currentTimeMillis(),captured)){
                     ReplayKnowledgeStoreR31.appendR31(b,d,capturedRevision,"NEW_INPUT_PINNED",System.currentTimeMillis());
-                    submit(w, "REPLAY_DATASET", b,false,d.datasetHash+"|sourceRevision="+capturedRevision);
+                    submitReplayDataset(w,DatabaseCoordinator.ReplayDatasetPhaseR344.PUBLICATION,b,d.datasetHash+"|sourceRevision="+capturedRevision);
                 }
                 publishDatasetInputR335(c);
                 published=true;
@@ -360,7 +371,7 @@ public final class RuntimeR27 implements AutoCloseable {
                 input+="|materializeAfter="+(receipt.moveToFirst()?receipt.getString(0):"EMPTY");
             }
         }
-        submit(worker,"REPLAY_KNOWLEDGE_RECOVERY",metadata,false,input);
+        submitReplayDataset(worker,DatabaseCoordinator.ReplayDatasetPhaseR344.RECOVERY,metadata,input);
         // A matching receipt skips its original SQL and guards. Admit in-memory
         // consumers only while this owner, original pin and stored projection still agree.
         RuntimeCoordinatorR26.requireFence(worker.ro,claim);

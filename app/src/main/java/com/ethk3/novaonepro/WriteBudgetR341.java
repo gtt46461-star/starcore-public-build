@@ -118,6 +118,7 @@ public final class WriteBudgetR341 {
     static final class DatasetService {
         private String visibleHead = "";
         private String preparedInput = "";
+        private String preparedKey = "";
         private String lastCommit = "";
         private long readySince = -1L;
         private long preparedUntil;
@@ -137,9 +138,14 @@ public final class WriteBudgetR341 {
         }
 
         synchronized void prepared(String input, long now) {
-            if (input == null || input.isEmpty()) throw new IllegalArgumentException("DATASET_INPUT_REQUIRED");
+            prepared(input,input,now);
+        }
+
+        synchronized void prepared(String input, String key, long now) {
+            if (input == null || input.isEmpty() || key == null || key.isEmpty()) throw new IllegalArgumentException("DATASET_INPUT_REQUIRED");
             if (readySince < 0L) readySince = now;
             preparedInput = input;
+            preparedKey = key;
             lastAttempt = now;
             preparedUntil = now + 200L;
         }
@@ -149,12 +155,13 @@ public final class WriteBudgetR341 {
         }
 
         synchronized boolean isTurn(String input, long now) {
-            return !input.isEmpty() && input.equals(preparedInput) && hasPreparedTurn(now);
+            return input.equals(preparedKey) && hasPreparedTurn(now);
         }
 
         synchronized void release(String input) {
-            if (input.equals(preparedInput)) {
+            if (input.equals(preparedKey)) {
                 preparedInput = "";
+                preparedKey = "";
                 preparedUntil = 0L;
             }
         }
@@ -164,7 +171,7 @@ public final class WriteBudgetR341 {
         }
 
         synchronized void committed(String input, String receipt, long now) {
-            if (!input.equals(preparedInput)) return;
+            if (!input.equals(preparedKey)) return;
             lastCommit = receipt;
             lastCommitted = now;
             readySince = -1L;
@@ -178,6 +185,7 @@ public final class WriteBudgetR341 {
             result.put("oldestReadyElapsedMs", readySince);
             result.put("oldestReadyAgeMs", age);
             result.put("preparedInput", preparedInput);
+            result.put("preparedTicket", preparedKey);
             result.put("lastAttemptElapsedMs", lastAttempt);
             result.put("lastCommittedElapsedMs", lastCommitted);
             result.put("lastCommit", lastCommit);

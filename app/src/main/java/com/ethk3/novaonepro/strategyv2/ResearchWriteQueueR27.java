@@ -4,6 +4,7 @@ import android.database.sqlite.SQLiteDatabase;
 import com.ethk3.novaonepro.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /** Research batch boundary. A batch's CAS, outputs and cursor are ONE transaction, including batches over 500
  * statements. Callers must prepare bounded slices before submitting; splitting a logical batch inside this queue
@@ -66,16 +67,25 @@ public final class ResearchWriteQueueR27 {
         public final long bindBytes;
         public final boolean overInitialBudget,containsDdl;
         private final List<Op> ops;
+        private final Map<Integer,ResearchStoreR30R1.PreparedObject> researchObjects = new java.util.HashMap<>();
         private final DatabaseCoordinator.WriteCallable<Integer> before,after;
         private ImmutableBatch(String operation,String key,String task,String owner,long fence,String input,long seq,String version,Batch batch) {
             if(operation==null||operation.isEmpty()||batch==null)throw new IllegalArgumentException("R31_PREPARED_BATCH_REQUIRED");
             this.operation=operation;commitKey=key;
             List<Op> copy=new ArrayList<>();long bytes=0;boolean ddl=false;
             for(Op op:batch.ops){Op frozen=new Op(op.sql,op.args);copy.add(frozen);bytes+=bindBytesR31(frozen.args);ddl|=ddlR31(frozen.sql);}
+            for(int i=0;i<copy.size();i++){
+                Op op=copy.get(i);
+                ResearchStoreR30R1.PreparedObject object=ResearchStoreR30R1.PreparedObject.from(op.sql,op.args);
+                if(object!=null)researchObjects.put(i,object);
+            }
             ops=java.util.Collections.unmodifiableList(copy);before=batch.before;after=batch.after;opCount=copy.size();bindBytes=bytes;containsDdl=ddl;
             long cap=Math.min(262144L,Runtime.getRuntime().maxMemory()/512L);overInitialBudget=opCount>64||bindBytes>cap;
             payloadHash=hashR31(operation,task,input,seq,version,ops,before!=null,after!=null);
             identityR31=new DatabaseCoordinator.CommitIdentityR31(key,payloadHash,task,owner,fence,input,seq,version);
+            RuntimeCoordinatorR26.Claim claim=RuntimeCoordinatorR26.currentClaimR30();
+            if (claim!=null && claim.task.equals(task) && claim.owner.equals(owner) && claim.fence==fence)
+                claim.preparedR344.incrementAndGet();
         }
         public boolean isEmpty(){return ops.isEmpty()&&before==null&&after==null;}
         /** Copies on export as well: callers cannot mutate the published bind arrays. */
@@ -152,25 +162,38 @@ public final class ResearchWriteQueueR27 {
         return submit(operation,batch,cancelled,false);
     }
     public boolean submit(String operation,ImmutableBatch batch,java.util.function.BooleanSupplier cancelled,boolean freezeWrite) {
+        return submit(operation,batch,cancelled,freezeWrite,null);
+    }
+
+    boolean submit(String operation,ImmutableBatch batch,java.util.function.BooleanSupplier cancelled,
+                   boolean freezeWrite,DatabaseCoordinator.ReplayDatasetPhaseR344 phase) {
         if(batch==null||cancelled==null||!batch.operation.equals(operation))throw new IllegalArgumentException("R31_BATCH_OPERATION_MISMATCH");
         if(batch.isEmpty())return true;
         inventoryR31(operation,batch.opCount,batch.bindBytes,batch.overInitialBudget,false,batch.containsDdl);
         if(batch.containsDdl)throw new DatabaseCoordinator.WriteRejectedR31("DEPENDENCY","R27_"+operation,"SCHEMA_PENDING",DatabaseCoordinator.CommitOutcome.ROLLED_BACK,new IllegalStateException("R31_RUNTIME_DDL_REQUIRES_MIGRATION_OWNER"));
-        return submitAttemptR31(cancelled,freezeWrite,"HISTORY_IMPORT_R31".equals(operation),()->{
-            if(store==null)throw new IllegalStateException("R31_DURABLE_BATCH_REQUIRES_DATABASE");
-            DatabaseCoordinator.WriteClass kind=freezeWrite?DatabaseCoordinator.WriteClass.LIVE_FREEZE:DatabaseCoordinator.WriteClass.RESEARCH_DATA;
-            DatabaseCoordinator.WriteContext context = DatabaseCoordinator.WriteContext.of(kind,"R27_"+operation)
-                    .withWorkload(batch.opCount,batch.bindBytes,batch.opCount,0,false);
-            String input = "REPLAY_DATASET".equals(operation) && !freezeWrite ? batch.identityR31.inputSnapshot : "";
-            if (!input.isEmpty()) {
-                DatabaseCoordinator.prepareReplayDatasetR341(input);
-                context = context.withReadyDataset(input);
-            }
-            try {
-                store.coordinatorForResearchR952().runIdempotentAtomicWriteR31(context,batch.identityR31,
-                        db->{execute(db,batch,operation);return 0;},0);
-            } finally { if (!input.isEmpty()) DatabaseCoordinator.releaseReplayDatasetR341(input); }
-        });
+        if(store==null)throw new IllegalStateException("R31_DURABLE_BATCH_REQUIRES_DATABASE");
+        if(phase!=null && (freezeWrite || !phase.operation.equals(operation)))
+            throw new IllegalArgumentException("DATASET_SERVICE_PREPARED_PHASE_MISMATCH");
+        try (DatabaseCoordinator.ReplayDatasetTurnR344 turn=phase==null?null:
+                DatabaseCoordinator.prepareReplayDatasetR344(phase,batch.identityR31)) {
+            return submitAttemptR31(cancelled,freezeWrite,"HISTORY_IMPORT_R31".equals(operation),turn,()->{
+                DatabaseCoordinator.WriteClass kind=freezeWrite?DatabaseCoordinator.WriteClass.LIVE_FREEZE:DatabaseCoordinator.WriteClass.RESEARCH_DATA;
+                DatabaseCoordinator.WriteContext context=DatabaseCoordinator.WriteContext.of(kind,"R27_"+operation)
+                        .withWorkload(batch.opCount,batch.bindBytes,batch.opCount,0,false);
+                if(turn!=null)context=context.withPreparedReplayR344(turn);
+                store.coordinatorForResearchR952().runIdempotentAtomicWriteR31(context,batch.identityR31,db->{
+                    if(turn!=null){
+                        RuntimeCoordinatorR26.Claim claim=RuntimeCoordinatorR26.currentClaimR30();
+                        if(claim==null || !claim.task.equals(batch.identityR31.taskId)
+                                || !claim.owner.equals(batch.identityR31.ownerEpoch) || claim.fence!=batch.identityR31.fence)
+                            throw new ResearchStoreR30R1.StaleResearch();
+                        RuntimeCoordinatorR26.requireFence(db,claim);
+                    }
+                    execute(db,batch,operation);
+                    return 0;
+                },0);
+            });
+        }
     }
     /** Bounded view scheduling metadata shares the existing deadline and cancellation gate. */
     void commitViewHints(ResearchPoolR27.Worker worker,RuntimeCoordinatorR26.Claim claim,
@@ -186,10 +209,17 @@ public final class ResearchWriteQueueR27 {
             CooperativeContinuationR26.yieldPreparedWrite();
         }
     }
-    private boolean submitAttemptR31(java.util.function.BooleanSupplier cancelled,boolean freezeWrite,boolean savedHistory,Runnable write) {
+    private boolean submitAttemptR31(java.util.function.BooleanSupplier cancelled,boolean freezeWrite,
+                                     boolean savedHistory,Runnable write) {
+        return submitAttemptR31(cancelled,freezeWrite,savedHistory,null,write);
+    }
+
+    private boolean submitAttemptR31(java.util.function.BooleanSupplier cancelled,boolean freezeWrite,
+                                     boolean savedHistory,DatabaseCoordinator.ReplayDatasetTurnR344 turn,Runnable write) {
         long start=System.nanoTime();
         while((critical.getAsBoolean() && !(savedHistory && !SettlementExecutionGateR819.isActive()
-                && DatabaseCoordinator.researchDataDueR335())) || (!freezeWrite&&freezeWindow(System.currentTimeMillis()))) {
+                && DatabaseCoordinator.researchDataDueR335()) && !(turn!=null && turn.due()))
+                || (!freezeWrite&&freezeWindow(System.currentTimeMillis()))) {
             long waited=(System.nanoTime()-start)/1_000_000L;
             if(cancelled.getAsBoolean()||Thread.currentThread().isInterrupted()){stat(waited,true);return false;}
             long remaining=MAX_WAIT_MS-waited;if(remaining<=0){stat(waited,true);return false;}
@@ -224,9 +254,23 @@ public final class ResearchWriteQueueR27 {
         if(!db.inTransaction())throw new IllegalStateException("R29_BATCH_TRANSACTION_REQUIRED");
         checkCancelledR31();
         if(batch.before!=null)require(batch.before.call(db),operation);
-        for(Op op:batch.ops)db.execSQL(op.sql,copyArgsR31(op.args));
+        RuntimeCoordinatorR26.Claim current=RuntimeCoordinatorR26.currentClaimR30();
+        if(current!=null && current.task.equals(batch.identityR31.taskId) && current.fence==batch.identityR31.fence
+                && current.owner.equals(batch.identityR31.ownerEpoch))current.admittedR344.incrementAndGet();
+        List<ResearchStoreR30R1.PreparedObject> inserted=null;
+        for(int i=0;i<batch.ops.size();i++){
+            Op op=batch.ops.get(i);
+            db.execSQL(op.sql,copyArgsR31(op.args));
+            ResearchStoreR30R1.PreparedObject object=batch.researchObjects.get(i);
+            if (object!=null && current!=null && android.database.DatabaseUtils.longForQuery(db,"SELECT changes()",null)==1) {
+                if (inserted==null) inserted=new ArrayList<>();
+                inserted.add(object);
+            }
+        }
         ResearchStoreR30R1.afterOwnedArtifact(db,"R27_"+operation,RuntimeCoordinatorR26.currentClaimR30());
         if(batch.after!=null)require(batch.after.call(db),operation);
+        if (inserted!=null) for (ResearchStoreR30R1.PreparedObject object:inserted)
+            ResearchStoreR30R1.recordOwnedArtifactR344(db,object,batch.identityR31,current);
         checkCancelledR31();
     }
     private static void checkCancelledR31()throws InterruptedException {
@@ -242,7 +286,10 @@ public final class ResearchWriteQueueR27 {
         if (failure instanceof DatabaseCoordinator.WriteRejectedR31) {
             DatabaseCoordinator.WriteRejectedR31 rejected = (DatabaseCoordinator.WriteRejectedR31) failure;
             if (rejected.commitOutcome != DatabaseCoordinator.CommitOutcome.ROLLED_BACK) return false;
-            if ("DEPENDENCY".equals(rejected.category)) {
+            // Older persisted wrappers used DEPENDENCY; the current coordinator emits
+            // RESOURCE_QUEUE for this exact, pre-transaction backlog admission hold.
+            // Do not retry other resource failures, or an unproven commit outcome.
+            if ("DEPENDENCY".equals(rejected.category) || "RESOURCE_QUEUE".equals(rejected.category)) {
                 Throwable cause = rejected.getCause();
                 return "ADMISSION".equals(rejected.phase) && cause != null
                         && "R31_WRITER_HOLD_FAULT_BACKLOG_PENDING_DURABLE_DRAIN".equals(cause.getMessage());

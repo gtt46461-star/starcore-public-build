@@ -317,7 +317,8 @@ public final class ResearchPoolR27 implements AutoCloseable {
                 return 0;
             });receiptCommitted=true;
         }catch(RuntimeException receipt){if(FailureDispositionR31.classify(receipt).disposition!=FailureDispositionR31.Disposition.STALE_OWNER)android.util.Log.w("STARCORE_R31","task receipt deferred "+id+":"+receipt.getClass().getSimpleName());}
-        observeAttemptR31(store,id,session,claim,phase,failure,outcome==null?0:outcome.units,cpuMs,receiptCommitted);
+        observeAttemptR31(store,id,session,claim,phase,failure,outcome==null?0:outcome.units,cpuMs,receiptCommitted,wait.kind,
+                outcome!=null && "COOPERATIVE_PREPARED_STEP".equals(outcome.reason));
     }
     static void recordFaultBudgetR31(SQLiteDatabase db,RuntimeCoordinatorR26.Claim claim,Throwable failure,long now){
         long window=0,count=0;try(Cursor row=db.rawQuery("SELECT error_window_start,error_count FROM r26_task WHERE task_id=? AND owner=? AND fence=?",new String[]{claim.task,claim.owner,String.valueOf(claim.fence)})){if(!row.moveToFirst())throw new IllegalStateException("R31_STALE_ERROR_RECEIPT");window=row.getLong(0);count=row.getLong(1);}
@@ -523,6 +524,14 @@ public final class ResearchPoolR27 implements AutoCloseable {
     static void observeAttemptR31(DbStore store, String task, String owner,
                                   RuntimeCoordinatorR26.Claim claim, String phase, Throwable failure,
                                   long units, long cpuMs, boolean receiptCommitted) {
+        String kind=WaitKindR27.classify(units,null,failure,claim==null?0:claim.cursor,-1,null,false).kind;
+        observeAttemptR31(store,task,owner,claim,phase,failure,units,cpuMs,receiptCommitted,kind,false);
+    }
+
+    static void observeAttemptR31(DbStore store,String task,String owner,RuntimeCoordinatorR26.Claim claim,
+            String phase,Throwable failure,long units,long cpuMs,boolean receiptCommitted,String waitKind,boolean control) {
+        final boolean scoped=claim!=null && task.equals(claim.task) && owner.equals(claim.owner);
+        final long prepared=scoped?claim.preparedR344.getAndSet(0):0, admitted=scoped?claim.admittedR344.getAndSet(0):0;
         final boolean receiptFailed=claim!=null&&!receiptCommitted;
         if (receiptFailed) RECEIPTS_FAILED_R31.incrementAndGet();
         final long wall = System.currentTimeMillis(), elapsed = SystemClock.elapsedRealtime();
@@ -539,6 +548,8 @@ public final class ResearchPoolR27 implements AutoCloseable {
                         new Object[] {safeTask, safeOwner, elapsed, IssueTimelineWriterR30.bootId()});
                 db.execSQL("UPDATE r31_task_observation SET owner_epoch=?,fence=?,attempts=attempts+1,work_cpu_ms=work_cpu_ms+?,observed_work_units=observed_work_units+?,task_receipts_committed=task_receipts_committed+?,task_receipts_failed=task_receipts_failed+?,last_attempt_elapsed_ms=?,boot_id=? WHERE task_id=?",
                         new Object[] {safeOwner, claim == null ? null : claim.fence, Math.max(0, cpuMs), Math.max(0, units), receiptCommitted ? 1 : 0, receiptFailed ? 1 : 0, elapsed, IssueTimelineWriterR30.bootId(), safeTask});
+                ResearchStoreR30R1.observeWorkR344(db,safeTask,safeOwner,scoped?claim:null,waitKind,
+                        !WaitKindR27.PROGRESS.equals(waitKind),control,prepared,admitted);
                 if (fault != null) persistFaultR31(db, safeTask, safeOwner, claim, phase, fault, wall, elapsed);
                 persistCounterR31(db, "observationWritesFailed", TELEMETRY_DROPPED_R31.get(), wall);
                 persistCounterR31(db, "taskReceiptsFailed", RECEIPTS_FAILED_R31.get(), wall);
@@ -546,6 +557,11 @@ public final class ResearchPoolR27 implements AutoCloseable {
                 return 0;
             });
         } catch (RuntimeException observationUnavailable) {
+            if (scoped && observationUnavailable instanceof DatabaseCoordinator.WriteRejectedR31
+                    && ((DatabaseCoordinator.WriteRejectedR31)observationUnavailable).commitOutcome==DatabaseCoordinator.CommitOutcome.ROLLED_BACK) {
+                claim.preparedR344.addAndGet(prepared);
+                claim.admittedR344.addAndGet(admitted);
+            }
             TELEMETRY_DROPPED_R31.incrementAndGet();
             // No recursive diagnostic write, and no raw exception text or credential-bearing URL.
             android.util.Log.w("STARCORE_R31", "runtime observation incomplete task=" + safeTask + " class=" + observationUnavailable.getClass().getSimpleName());

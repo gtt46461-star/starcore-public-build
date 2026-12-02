@@ -150,6 +150,10 @@ public final class RetentionMigrationR34 {
         private SchemaUnitPlanR34.Plan plan;
         private long planCookie = -1;
         private boolean runAdmissionPending;
+        long prepareNanos=-1,queueNanos=-1,sqlNanos=-1;
+        String unitTimingR344() {
+            return "prepareNs="+prepareNanos+"|queueNs="+queueNanos+"|sqlNs="+sqlNanos;
+        }
         private String lastObservation = "NO_DURABLE_UNIT_OBSERVED";
 
         Session(SQLiteDatabase read,Writer writer,String ownerEpoch) {
@@ -161,6 +165,8 @@ public final class RetentionMigrationR34 {
 
         /** One call commits one protection step or observes the existing DONE certificate. */
         boolean step() {
+            final long prepareStart=SystemClock.elapsedRealtimeNanos();
+            prepareNanos=queueNanos=sqlNanos=-1;
             lastObservation = "WAIT_PREPARED_PROOF";
             long schemaCookie=cookie(read);
             if(plan==null || planCookie!=schemaCookie) {
@@ -205,35 +211,41 @@ public final class RetentionMigrationR34 {
             if (cookie(read) != prepared.schemaCookie) return waiting("WAIT_SCHEMA_CHANGED_BEFORE_ADMISSION:" + source);
             SchemaUnitPlanR34.Ticket ticket=SchemaUnitPlanR34.prepare(plan,before,prepared,cost,BUDGET,SystemClock.elapsedRealtime()+250);
             final SchemaUnitPlanR34.ReceiptPayload[] payload={null};
+            final long submitted=SystemClock.elapsedRealtimeNanos();
+            prepareNanos=submitted-prepareStart;
             try {
                 writer.write(migration("R34_RETENTION_UNIT").withDeadlineMonoMs(ticket.deadlineMonoMs),db->{
-                    // Once the writer starts, other connections cannot install a trigger or
-                    // replace the checked source definition without changing this schema cookie.
-                    if(cookie(db)!=prepared.schemaCookie || !databaseId(db).equals(prepared.databaseId))
-                        throw new DatabaseCoordinator.SchemaPendingR31("R34_RETENTION","WAIT_PREPARED_PROOF");
-                    if(dataVersion(read)!=generation && !(emptySource(db,source)
-                            && root.equals(SchemaDomainCoordinatorR926.retentionOriginalRootR34(db,source))))
-                        throw new DatabaseCoordinator.SchemaPendingR31("R34_RETENTION","WAIT_PREPARED_PROOF");
-                    SchemaUnitPlanR34.Admission admission=SchemaUnitPlanR34.beforeWrite(plan,ticket,cursor(db,plan),prepared,SystemClock.elapsedRealtime());
-                    if(install) {
-                        if(source.equals("r26_feedback"))SchemaDomainCoordinatorR926.migrateR31RetentionProtection(db,x->ResearchRetentionStoreR30.installProtectionUnitR34(x,source));
-                        else ResearchRetentionStoreR30.installProtectionUnitR34(db,source);
-                    }
-                    ResearchRetentionStoreR30.verifyProtectionUnitR34(db,source);
-                    // The admitted owner executes DDL and its index DML only. The index has no triggers.
-                    // Source and archive row mutation is excluded by construction of this owner.
-                    long nextCookie=cookie(db);
-                    int schemaChanges=Math.toIntExact(nextCookie-prepared.schemaCookie);
-                    SchemaUnitPlanR34.Cost applied=new SchemaUnitPlanR34.Cost(schemaChanges,cost.columns,cost.attachments,cost.definitionBytes);
-                    SchemaUnitPlanR34.Effect effect=new SchemaUnitPlanR34.Effect(
-                        ResearchRetentionStoreR30.protectionDefinitionR34(db,source),root,nextCookie,applied);
-                    payload[0]=SchemaUnitPlanR34.receiptPayload(admission,effect);
-                    SchemaUnitPlanR34.ReceiptPayload value=payload[0];
-                    db.execSQL("INSERT INTO r34_schema_unit_receipt VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                        new Object[]{value.commitKey,before.runId,plan.planHash,before.phase.name(),before.nextIndex,source,before.auditRound,
-                            before.revision,value.next.revision,before.ownerEpoch,before.fence,value.payloadHash,value.installedDefinitionHash,
-                            root,value.schemaCookieBefore,value.schemaCookieAfter,System.currentTimeMillis()});
-                    advance(db,before,value.next,value.commitKey);
+                    final long entered=SystemClock.elapsedRealtimeNanos();
+                    queueNanos=entered-submitted;
+                    try {
+                        // Once the writer starts, other connections cannot install a trigger or
+                        // replace the checked source definition without changing this schema cookie.
+                        if(cookie(db)!=prepared.schemaCookie || !databaseId(db).equals(prepared.databaseId))
+                            throw new DatabaseCoordinator.SchemaPendingR31("R34_RETENTION","WAIT_PREPARED_PROOF");
+                        if(dataVersion(read)!=generation && !(emptySource(db,source)
+                                && root.equals(SchemaDomainCoordinatorR926.retentionOriginalRootR34(db,source))))
+                            throw new DatabaseCoordinator.SchemaPendingR31("R34_RETENTION","WAIT_PREPARED_PROOF");
+                        SchemaUnitPlanR34.Admission admission=SchemaUnitPlanR34.beforeWrite(plan,ticket,cursor(db,plan),prepared,SystemClock.elapsedRealtime());
+                        if(install) {
+                            if(source.equals("r26_feedback"))SchemaDomainCoordinatorR926.migrateR31RetentionProtection(db,x->ResearchRetentionStoreR30.installProtectionUnitR34(x,source));
+                            else ResearchRetentionStoreR30.installProtectionUnitR34(db,source);
+                        }
+                        ResearchRetentionStoreR30.verifyProtectionUnitR34(db,source);
+                        // The admitted owner executes DDL and its index DML only. The index has no triggers.
+                        // Source and archive row mutation is excluded by construction of this owner.
+                        long nextCookie=cookie(db);
+                        int schemaChanges=Math.toIntExact(nextCookie-prepared.schemaCookie);
+                        SchemaUnitPlanR34.Cost applied=new SchemaUnitPlanR34.Cost(schemaChanges,cost.columns,cost.attachments,cost.definitionBytes);
+                        SchemaUnitPlanR34.Effect effect=new SchemaUnitPlanR34.Effect(
+                            ResearchRetentionStoreR30.protectionDefinitionR34(db,source),root,nextCookie,applied);
+                        payload[0]=SchemaUnitPlanR34.receiptPayload(admission,effect);
+                        SchemaUnitPlanR34.ReceiptPayload value=payload[0];
+                        db.execSQL("INSERT INTO r34_schema_unit_receipt VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                            new Object[]{value.commitKey,before.runId,plan.planHash,before.phase.name(),before.nextIndex,source,before.auditRound,
+                                before.revision,value.next.revision,before.ownerEpoch,before.fence,value.payloadHash,value.installedDefinitionHash,
+                                root,value.schemaCookieBefore,value.schemaCookieAfter,System.currentTimeMillis()});
+                        advance(db,before,value.next,value.commitKey);
+                    } finally { sqlNanos=SystemClock.elapsedRealtimeNanos()-entered; }
                 });
             } catch(DatabaseCoordinator.WriteRejectedR31 failure) {
                 // A confirmed rollback before DDL leaves the same durable unit ready.
@@ -281,6 +293,8 @@ public final class RetentionMigrationR34 {
             Session session=null;
             long nextJournalSample = 0L;
             int resourceWaits = 0;
+            long lastSchemaCookie=-1;
+            String lastWait=null;
             while(!cancelled.getAsBoolean()){
                 long now = android.os.SystemClock.elapsedRealtime();
                 com.ethk3.novaonepro.StartupStageJournalR341.Token unit = null;
@@ -303,7 +317,19 @@ public final class RetentionMigrationR34 {
                     if(session==null)session=new Session(read,writer,ownerEpoch);
                     boolean done = session.step();
                     boolean waiting = session.lastObservation.startsWith("WAIT_");
-                    if (waiting) ddlTurn.close();
+                    long due=0;
+                    if (waiting) {
+                        ddlTurn.close();
+                        long currentCookie=cookie(read);
+                        if (currentCookie!=lastSchemaCookie || !session.lastObservation.equals(lastWait)) resourceWaits=0;
+                        lastWait=session.lastObservation;
+                        lastSchemaCookie=currentCookie;
+                        due=SystemClock.elapsedRealtime()+SchemaUnitPlanR34.retryDelayMs(SchemaUnitPlanR34.Wait.INPUT_CHANGED,resourceWaits);
+                        resourceWaits=Math.min(5,resourceWaits+1);
+                    } else {
+                        resourceWaits=0;
+                        lastWait=null;
+                    }
                     if (unit != null) {
                         SchemaUnitPlanR34.Cursor current = session.plan == null || session.runAdmissionPending
                                 ? null : cursor(read, session.plan);
@@ -311,10 +337,10 @@ public final class RetentionMigrationR34 {
                                 : current.phase.name() + "/" + current.nextIndex + "/fence/" + current.fence;
                         journal.end(unit, waiting ? com.ethk3.novaonepro.StartupStageJournalR341.Outcome.WAIT_RESOURCE
                                 : com.ethk3.novaonepro.StartupStageJournalR341.Outcome.VERIFIED,
-                                session.lastObservation + "|" + evidence, waiting ? now + 20L : 0L);
+                                session.lastObservation + "|" + evidence + "|" + session.unitTimingR344(), due);
                     }
                     if (done) return session.plan.planHash;
-                    resourceWaits = 0;
+                    while (!cancelled.getAsBoolean() && SystemClock.elapsedRealtime()<due) yield.run();
                 }catch(DatabaseCoordinator.WriteRejectedR31 failure){
                     ddlTurn.close();
                     if (unit != null) journal.recordUncaught(unit, failure);
@@ -324,7 +350,8 @@ public final class RetentionMigrationR34 {
                             && "SCHEMA_PENDING:R34_RETENTION:WAIT_PREPARED_PROOF".equals(failure.getCause().getMessage())))throw failure;
                     long due = SystemClock.elapsedRealtime() + SchemaUnitPlanR34.retryDelayMs(
                             ResearchPoolR27.retryRolledBackLock(failure) ? SchemaUnitPlanR34.Wait.WRITER_BUSY : SchemaUnitPlanR34.Wait.INPUT_CHANGED,
-                            resourceWaits++);
+                            resourceWaits);
+                    resourceWaits=Math.min(5,resourceWaits+1);
                     while (!cancelled.getAsBoolean() && SystemClock.elapsedRealtime() < due) yield.run();
                 } catch (RuntimeException | Error failure) {
                     if (unit != null) journal.recordUncaught(unit, failure);

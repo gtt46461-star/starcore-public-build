@@ -7,6 +7,145 @@ import java.util.*;
 /** Typed facts are written by the original artifact transaction, never by a scheduler heartbeat. */
 public final class ResearchStoreR30R1 {
     private ResearchStoreR30R1(){}
+    // R344-017. The links are written only by a newly inserted production object in its original transaction.
+    static final String WINDOW_R344 = "r344_research_task_window";
+    static final String OBJECT_R344 = "r344_research_object";
+    private static final String[] FUNNEL_DDL_R344 = {
+        "CREATE TABLE "+WINDOW_R344+"(source_commit TEXT NOT NULL,owner TEXT NOT NULL,task TEXT NOT NULL,"
+            +"attempt INTEGER NOT NULL,claimed INTEGER NOT NULL,prepared INTEGER NOT NULL,admitted INTEGER NOT NULL,"
+            +"waits INTEGER NOT NULL,no_event INTEGER NOT NULL,control INTEGER NOT NULL,last_fence INTEGER NOT NULL,"
+            +"PRIMARY KEY(source_commit,owner,task))",
+        "CREATE TABLE "+OBJECT_R344+"(source_commit TEXT NOT NULL,owner TEXT NOT NULL,kind TEXT NOT NULL,object_id TEXT NOT NULL,"
+            +"task TEXT NOT NULL,fence INTEGER NOT NULL,input_hash TEXT NOT NULL,commit_key TEXT NOT NULL,payload_hash TEXT NOT NULL,"
+            +"content_hash TEXT NOT NULL,contract_hash TEXT NOT NULL,recorded_at INTEGER NOT NULL,"
+            +"PRIMARY KEY(source_commit,owner,kind,object_id))",
+        "CREATE INDEX r344_research_object_owner ON "+OBJECT_R344+"(source_commit,owner,recorded_at DESC)"
+    };
+
+    public static String[] funnelDefinitionsR344() { return FUNNEL_DDL_R344.clone(); }
+
+    static final class PreparedObject {
+        final String kind, id, hash, contract;
+        private PreparedObject(String kind,String id,String hash,String contract) {
+            this.kind=kind;this.id=id;this.hash=hash;this.contract=contract;
+        }
+        static PreparedObject from(String sql,Object[] args) {
+            if(args==null || args.length==0 || !(args[0] instanceof String))return null;
+            String id=(String)args[0];
+            if(sql.startsWith("INSERT OR IGNORE INTO r30r1_analysis_run ") || sql.startsWith("INSERT OR IGNORE INTO r30r1_analysis_run(")) {
+                if(args.length<12 || !com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26.equals(args[4])
+                        || !("COMMITTED".equals(args[9]) || "INPUT_DATASET_PINNED".equals(args[9]))
+                        || !(args[10] instanceof String) || !(args[8] instanceof String) || !validHashR344(id)
+                        || !validHashR344((String)args[8]) || ((String)args[10]).isEmpty())return null;
+                return new PreparedObject("RUN",id,StatsR27.sha256((String)args[10]),(String)args[8]);
+            }
+            if(sql.startsWith("INSERT INTO r30r1_consume ") && args.length==6 && validHashR344(id) && args[4] instanceof String) {
+                String expected=ResearchContractR30R1.hash(id+"|"+args[1]+"|"+args[2]+"|"+args[3]);
+                if(expected.equals(args[4]))return new PreparedObject("CONSUME",id,expected,expected);
+            }
+            return null;
+        }
+    }
+
+    private static boolean validHashR344(String value) {
+        return value!=null && value.matches("[a-f0-9]{64}") && !value.matches("0{64}");
+    }
+
+    static void recordOwnedArtifactR344(SQLiteDatabase db,PreparedObject object,
+            com.ethk3.novaonepro.DatabaseCoordinator.CommitIdentityR31 identity,RuntimeCoordinatorR26.Claim claim) {
+        if(object==null || claim==null || !identity.taskId.equals(claim.task) || !identity.ownerEpoch.equals(claim.owner)
+                || identity.fence!=claim.fence || !validHashR344(identity.inputSnapshot) || !validHashR344(identity.commitKey))return;
+        if(!SchemaR27.tableExists(db,OBJECT_R344))return;
+        RuntimeCoordinatorR26.requireFence(db,claim);
+        db.execSQL("INSERT OR IGNORE INTO "+OBJECT_R344+" VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+                new Object[]{com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26,claim.owner,object.kind,object.id,claim.task,claim.fence,
+                        identity.inputSnapshot,identity.commitKey,identity.payloadHash,object.hash,object.contract,System.currentTimeMillis()});
+    }
+
+    static void observeWorkR344(SQLiteDatabase db,String task,String owner,RuntimeCoordinatorR26.Claim claim,String reason,
+                                boolean wait,boolean control,long prepared,long admitted) {
+        if(!SchemaR27.tableExists(db,WINDOW_R344))return;
+        String source=com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26;
+        db.execSQL("INSERT OR IGNORE INTO "+WINDOW_R344+" VALUES(?,?,?,0,0,0,0,0,0,0,0)",new Object[]{source,owner,task});
+        long fence=claim==null?0:claim.fence;
+        boolean noEvent=reason!=null && (reason.equals("NO_NEW_EVENT") || reason.startsWith("NO_NEW_EVENT:") || reason.startsWith("NO_NEW_EVENT("));
+        db.execSQL("UPDATE "+WINDOW_R344+" SET attempt=attempt+1,claimed=claimed+CASE WHEN ?>last_fence THEN 1 ELSE 0 END,"
+                +"prepared=prepared+?,admitted=admitted+?,waits=waits+?,no_event=no_event+?,control=control+?,last_fence=max(last_fence,?)"
+                +" WHERE source_commit=? AND owner=? AND task=?",
+                new Object[]{fence,prepared,admitted,wait&&!noEvent?1:0,noEvent?1:0,control?1:0,fence,source,owner,task});
+    }
+
+    private static Map<String,Object> emptyWorkR344() {
+        Map<String,Object> row=new LinkedHashMap<>();
+        for(String key:new String[]{"attempt","claim","prepared","admitted","wait","noNewEvent","control","artifactCommitted","consumed","unverified"})row.put(key,0L);
+        row.put("artifactWindowLimit",32);
+        row.put("sourceCommit",com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26);
+        return row;
+    }
+
+    /** Bounded snapshot of actual immutable objects and matching commit/consumer receipts. No old rows are backfilled. */
+    public static Map<String,Map<String,Object>> ownedWorkR344(SQLiteDatabase db,String owner) {
+        Map<String,Map<String,Object>> result=new LinkedHashMap<>();
+        if(!SchemaR27.tableExists(db,WINDOW_R344) || !SchemaR27.tableExists(db,OBJECT_R344))return result;
+        String[] scope={com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26,owner};
+        String[] fields={"attempt","claim","prepared","admitted","wait","noNewEvent","control"};
+        try(Cursor c=db.rawQuery("SELECT task,attempt,claimed,prepared,admitted,waits,no_event,control FROM "+WINDOW_R344
+                +" WHERE source_commit=? AND owner=? ORDER BY task LIMIT 128",scope)) {
+            while(c.moveToNext()){
+                Map<String,Object> row=emptyWorkR344();
+                for(int i=0;i<fields.length;i++)row.put(fields[i],c.getLong(i+1));
+                result.put(c.getString(0),row);
+            }
+        }
+        String links="SELECT a.task,a.object_id,a.content_hash,a.contract_hash,a.commit_key,a.input_hash,a.fence,a.recorded_at,"
+                +"r.status,r.contract_hash,r.through_ordinal,CASE WHEN length(CAST(r.summary_json AS BLOB))<=524288 THEN r.summary_json END,"
+                +"t.payload_hash FROM "+OBJECT_R344+" a LEFT JOIN r30r1_analysis_run r ON r.run_id=a.object_id AND r.source_commit=a.source_commit"
+                +" LEFT JOIN r31_commit_receipt t ON t.commit_key=a.commit_key AND t.payload_hash=a.payload_hash AND t.input_snapshot=a.input_hash"
+                +" AND t.task_id=a.task AND t.owner_epoch=a.owner AND t.fence=a.fence WHERE a.source_commit=? AND a.owner=? AND a.kind='RUN'"
+                +" ORDER BY a.recorded_at DESC,a.object_id LIMIT 33";
+        if(!ready(db)||!SchemaR27.tableExists(db,"r31_commit_receipt")){
+            for(Map<String,Object> row:result.values())row.put("artifactsUnavailable",true);
+            return result;
+        }
+        try(Cursor c=db.rawQuery(links,scope)){
+            int seen=0;
+            while(c.moveToNext()){
+                if(++seen>32){for(Map<String,Object> row:result.values())row.put("olderObjectsOutsideWindow",true);break;}
+                String task=c.getString(0),run=c.getString(1);
+                Map<String,Object> row=result.computeIfAbsent(task,k->emptyWorkR344());
+                String body=c.getString(11);
+                if(c.isNull(12)||body==null||!c.getString(3).equals(c.getString(9))
+                        ||!("COMMITTED".equals(c.getString(8))||"INPUT_DATASET_PINNED".equals(c.getString(8)))
+                        ||!c.getString(2).equals(StatsR27.sha256(body))) {
+                    row.put("unverified",(long)row.get("unverified")+1);continue;
+                }
+                row.put("artifactCommitted",(long)row.get("artifactCommitted")+1);
+                if(!row.containsKey("lastArtifactHash")){
+                    row.put("lastArtifactHash",c.getString(2));row.put("runId",run);row.put("commitKey",c.getString(4));
+                    row.put("inputSnapshot",c.getString(5));row.put("fence",c.getLong(6));row.put("recordedAt",c.getLong(7));
+                    row.put("throughOrdinal",c.getLong(10));
+                }
+                String receipt=verifiedConsumerR344(db,scope,run);
+                if(receipt!=null){row.put("consumed",(long)row.get("consumed")+1);row.put("consumerReceiptHash",receipt);}
+            }
+        }
+        return result;
+    }
+
+    private static String verifiedConsumerR344(SQLiteDatabase db,String[] scope,String run) {
+        String sql="SELECT c.proposal_id,c.child_policy_hash,c.source_generation,c.consumer_version,c.receipt_hash"
+                +" FROM "+OBJECT_R344+" a JOIN r30r1_consume c ON c.proposal_id=a.object_id AND c.receipt_hash=a.content_hash"
+                +" JOIN r30r1_proposal p ON p.proposal_id=c.proposal_id AND p.run_id=? AND p.state='CONSUMED'"
+                +" JOIN r31_commit_receipt t ON t.commit_key=a.commit_key AND t.payload_hash=a.payload_hash AND t.input_snapshot=a.input_hash"
+                +" AND t.owner_epoch=a.owner AND t.task_id=a.task AND t.fence=a.fence"
+                +" WHERE a.source_commit=? AND a.owner=? AND a.kind='CONSUME' ORDER BY a.recorded_at DESC LIMIT 1";
+        try(Cursor c=db.rawQuery(sql,new String[]{run,scope[0],scope[1]})){
+            if(!c.moveToFirst())return null;
+            String expected=ResearchContractR30R1.hash(c.getString(0)+"|"+c.getString(1)+"|"+c.getLong(2)+"|"+c.getString(3));
+            return expected.equals(c.getString(4))?expected:null;
+        }
+    }
+
     public static final class Facts {
         public final long cursor,latest; public final Long pending,oldest,completed; public final String identity;
         public Facts(long cursor,long latest,Long pending,Long oldest,Long completed,String identity){

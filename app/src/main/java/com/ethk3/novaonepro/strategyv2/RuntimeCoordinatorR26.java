@@ -32,6 +32,8 @@ public final class RuntimeCoordinatorR26 implements AutoCloseable {
     public static final class Claim {
         public final String task,owner,lane;public final long fence,cursor;private long completedEventCursor=-1,workerCpuMillis;private String reason;
         private long commitChunkR31;
+        final java.util.concurrent.atomic.AtomicLong preparedR344=new java.util.concurrent.atomic.AtomicLong();
+        final java.util.concurrent.atomic.AtomicLong admittedR344=new java.util.concurrent.atomic.AtomicLong();
         String artifactAtClaimR31;
         public synchronized long nextCommitChunkR31(){return commitChunkR31++;}
         public void inheritCommitChunksR31(Claim previous){if(previous==null||!task.equals(previous.task)||!owner.equals(previous.owner))return;long value;synchronized(previous){value=previous.commitChunkR31;}synchronized(this){commitChunkR31=Math.max(commitChunkR31,value);}}
@@ -229,6 +231,7 @@ public final class RuntimeCoordinatorR26 implements AutoCloseable {
         java.util.List<java.util.Map<String,Object>> tasks=new java.util.ArrayList<>();java.util.Set<String> seen=new java.util.HashSet<>();
         Long latest=null,lastArtifactOrdinal=null;String lastArtifactHash=null,failure=null;long latestArtifactTime=-1;int quarantined=0,fixes=0,stalled=0,unknown=0,pendingTasks=0,active=0,dependent=0;
         try(Cursor rows=db.rawQuery(HEALTH_QUERY_R31,null)){
+            Map<String,Map<String,Object>> ownedWork=ResearchStoreR30R1.ownedWorkR344(db,owner);
             while(rows.moveToNext()){
                 if(tasks.size()==128){failure="TASK_CATALOG_EXCEEDS_128_ROW_BOUND";unknown++;break;}
                 String id=rows.getString(0),status=rows.getString(1),blocked=rows.getString(4),waitKind=rows.getString(5);seen.add(id);
@@ -268,9 +271,21 @@ public final class RuntimeCoordinatorR26 implements AutoCloseable {
                 if(workPending==null&&!(state.equals("UNKNOWN")))unknown++;
                 if(workPending!=null&&workPending>0&&!dependency&&!resourceWait&&!"DISABLED".equals(status))pendingTasks++;
                 String artifact=current?rows.getString(13):null;
-                if(entry!=null&&entry.unit!=TaskProgressR30R1.Unit.TIME_TICK&&artifact!=null&&!artifact.isEmpty()&&!rows.isNull(14)&&rows.getLong(14)>latestArtifactTime){latestArtifactTime=rows.getLong(14);lastArtifactOrdinal=clock;lastArtifactHash=artifact;}
-                java.util.Map<String,Object> row=new java.util.LinkedHashMap<>();row.put("taskId",id);row.put("rawSchedulerState",status);row.put("state",state);row.put("ownerEpoch",rows.getString(2));row.put("fence",rows.getLong(3));row.put("workUnit",entry==null?null:entry.unit.name());row.put("pending",workPending);row.put("pendingKnown",workPending!=null);row.put("lastArtifactClockOrdinal",clock);row.put("lastArtifactHash",artifact);row.put("artifactCommittedAt",artifact==null||rows.isNull(14)?null:rows.getLong(14));row.put("completedInputOrdinal",committedInput);row.put("sourceFailure",sourceFailure);row.put("blockedReason",RuntimeFaultEvidenceR31.clean(blocked,256));row.put("leaseValid",validLease);row.put("dependencyMissing",dependency);row.put("quarantineLevel",rows.isNull(17)?null:rows.getLong(17));row.put("faultFingerprint",rows.getString(18));row.put("halfOpenOwner",rows.getString(19));
-                row.put("currentOwnerArtifact", artifact != null && owner.equals(rows.getString(15)));
+                Map<String,Object> work=ownedWork.get(id);
+                String verifiedHash=work==null?null:(String)work.get("lastArtifactHash");
+                Long verifiedAt=work==null?null:(Long)work.get("recordedAt");
+                Long verifiedOrdinal=work==null?null:(Long)work.get("throughOrdinal");
+                if(verifiedAt!=null && verifiedAt>latestArtifactTime){latestArtifactTime=verifiedAt;lastArtifactOrdinal=verifiedOrdinal;lastArtifactHash=verifiedHash;}
+                java.util.Map<String,Object> row=new java.util.LinkedHashMap<>();row.put("taskId",id);row.put("rawSchedulerState",status);row.put("state",state);row.put("ownerEpoch",rows.getString(2));row.put("fence",rows.getLong(3));row.put("workUnit",entry==null?null:entry.unit.name());row.put("pending",workPending);row.put("pendingKnown",workPending!=null);row.put("lastArtifactClockOrdinal",verifiedOrdinal);row.put("lastArtifactHash",verifiedHash);row.put("artifactCommittedAt",verifiedAt);row.put("typedProgressIdentity",artifact);row.put("typedProgressClockOrdinal",clock);row.put("completedInputOrdinal",committedInput);row.put("sourceFailure",sourceFailure);row.put("blockedReason",RuntimeFaultEvidenceR31.clean(blocked,256));row.put("leaseValid",validLease);row.put("dependencyMissing",dependency);row.put("quarantineLevel",rows.isNull(17)?null:rows.getLong(17));row.put("faultFingerprint",rows.getString(18));row.put("halfOpenOwner",rows.getString(19));
+                Boolean hasArtifact=verifiedHash!=null?Boolean.TRUE:null;
+                if(work!=null && verifiedHash==null && Long.valueOf(0).equals(work.get("unverified"))
+                        && !Boolean.TRUE.equals(work.get("olderObjectsOutsideWindow")) && !Boolean.TRUE.equals(work.get("artifactsUnavailable")))hasArtifact=Boolean.FALSE;
+                row.put("currentOwnerArtifact",hasArtifact);
+                row.put("hasArtifact",hasArtifact);
+                row.put("workFunnelR344",work);
+                row.put("funnelOwnerEpoch",owner);
+                row.put("schedulerStatusOwner",rows.getString(2));
+                row.put("faultAttribution",rows.isNull(18)?null:"DURABLE_TASK_CONTROL_OWNER_NOT_PROVEN");
                 tasks.add(row);
             }
             for(String registered:ResearchTaskRegistryR30R1.all().keySet())if(!seen.contains(registered))unknown++;
@@ -601,15 +616,19 @@ public final class RuntimeCoordinatorR26 implements AutoCloseable {
                 throw unavailable;
             }
         }
-        startupStage(StartupStageJournalR341.Stage.RUNTIME_BASE, () ->
-            store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
+        startupStage(StartupStageJournalR341.Stage.RUNTIME_BASE, () -> {
+            SchemaDomainCoordinatorR926.prepareResearchFunnelR344(store.readable(),store.coordinatorForResearchR952(),()->cancelled);
+            if (cancelled) throw new IllegalStateException("R34_STARTUP_CANCELLED");
+            if (RetentionMigrationR34.runtimeBaseCurrent(store.readable())) return 0;
+            return store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
             DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.MIGRATION, "R34_RUNTIME_BASE"), db -> {
                 if (!RetentionMigrationR34.runtimeBaseCurrent(db)) {
                     RuntimeSchemaR26.ensure(db);
                     SchemaR27.ensure(db);
                 }
                 return 0;
-            }));
+            });
+        });
         String retentionPlan = startupStage(StartupStageJournalR341.Stage.RETENTION_PLAN, () -> {
             String audited = RetentionMigrationR34.prepare(store, owner, () -> cancelled, () -> await(20),
                     startupJournal, startupAttempt, ddlTurn);
@@ -789,6 +808,7 @@ public final class RuntimeCoordinatorR26 implements AutoCloseable {
             publishStartupR342(user, "STARTING", "OWNER_INITIALIZATION");
             boolean initialized = false;
             String dependency = initialStartupDependencyR342;
+            int unchangedWaits=0;
             while (!cancelled && !initialized) {
                 if (!user.isUserEnabled()) { cancelled = true; break; }
                 powerLease.keepAlive();
@@ -815,9 +835,17 @@ public final class RuntimeCoordinatorR26 implements AutoCloseable {
                             + " " + startupFault.operation + "/" + startupFault.phase + " "
                             + RuntimeFaultEvidenceR31.clean(startupFault.causeChainJson, 800));
                     // Preserve the next owner retry of the guarded, idempotent startup steps.
-                    await(startupOutcome == StartupStageJournalR341.Outcome.WAIT_RESOURCE
-                            || startupOutcome == StartupStageJournalR341.Outcome.MISSING_SOURCE ? 5000L : 500L);
-                    if (!cancelled) dependency = startupDependencyRevisionR342(store);
+                    String observed=startupDependencyRevisionR342(store);
+                    if (!observed.equals(dependency)) unchangedWaits=0;
+                    dependency=observed;
+                    long delay=SchemaUnitPlanR34.retryDelayMs(SchemaUnitPlanR34.Wait.WRITER_BUSY,unchangedWaits);
+                    unchangedWaits=Math.min(5,unchangedWaits+1);
+                    await(delay);
+                    if (!cancelled) {
+                        observed=startupDependencyRevisionR342(store);
+                        if (!observed.equals(dependency)) unchangedWaits=0;
+                        dependency=observed;
+                    }
                 }
             }
             // R27-003/009: DbStore → P0 (service) → research scheduler. The R27 pool owns the R27 tasks.
@@ -864,7 +892,7 @@ public final class RuntimeCoordinatorR26 implements AutoCloseable {
             if(elapsed>2*CooperativeContinuationR26.SLICE_MS)android.util.Log.w("STARCORE_R26","task="+claim.task+"|wallMs="+elapsed+"|cpuMs="+cpuMs+"|"+blocked);
             service.served(claim.task,claim.lane,cpuMs);
             boolean taskReceiptCommittedR31=recordClaimR31(claim,work,nextCursor,cpuMs,elapsed,blocked,wait,sliceFailure);
-            ResearchPoolR27.observeAttemptR31(store,claim.task,claim.owner,claim,"COMPUTE_OR_PUBLISH",sliceFailure,work,cpuMs,taskReceiptCommittedR31);
+            ResearchPoolR27.observeAttemptR31(store,claim.task,claim.owner,claim,"COMPUTE_OR_PUBLISH",sliceFailure,work,cpuMs,taskReceiptCommittedR31,wait.kind,false);
             // Empty maintenance work waits for its next data event, never spins to fabricate progress.
             if(delta==0)await(10);
         }}catch(Exception failure){android.util.Log.e("STARCORE_R26","runtime blocked",failure);try{store.setState("r26_runtime_error",failure.toString());}catch(Exception ignored){}}
