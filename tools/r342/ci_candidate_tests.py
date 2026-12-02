@@ -161,10 +161,11 @@ def cover_install(serial, baseline, apk, release, originals, signed_reports=None
         raise RuntimeError('B01_PREVIOUS_211_REPORT_UNDELIVERED:' + baseline_failure)
 
 
-def signed_report_campaign(serial, originals, apk_sha, baseline_apk_sha=BASELINE_APK):
+def signed_report_campaign(serial, originals, build, baseline_apk_sha=BASELINE_APK):
     import time
     import zipfile
     import report_ui_driver as driver
+    apk_sha = build['apkSha256']
     require(driver.DEVICE == serial and adb(serial, 'shell', 'getprop', 'ro.kernel.qemu') == '1',
             'SIGNED_REPORT_TEST_REQUIRES_DISPOSABLE_EMULATOR')
     adb(serial, 'root')
@@ -684,7 +685,7 @@ def main():
         baseline_identity = owner211.baseline()
     baseline_name = baseline_identity['file'] if baseline_identity else 'baseline152.apk'
     baseline_sha = baseline_identity['sha256'] if baseline_identity else BASELINE_APK
-    campaign = signed_report_campaign(serial,originals,sha(apk),baseline_sha) if current211 or stage == 'B12' else None
+    campaign = signed_report_campaign(serial,originals,build,baseline_sha) if current211 or stage == 'B12' else None
     extra_report_cases = None
     predecessor_failure = None
     if current211 and current211['repairBatch'] in ('B01','B02'):
