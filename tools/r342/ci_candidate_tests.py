@@ -372,10 +372,6 @@ def observe_isolated_b01_cases(serial, apk, build, originals):
         require(identity['apkSha256'] == build['apkSha256'], 'B01_NATIVE_TARGET_CHANGED')
         tests, = (ROOT / 'app/build/outputs/apk/androidTest/debug').glob('*.apk')
         require('Success' in adb(serial, 'install', '-r', '-t', tests), 'B01_NATIVE_PREFLIGHT_TEST_INSTALL')
-        if build['fieldRepair211']['repairBatch'] == 'B04':
-            from b04_realtime_cases import run_device as run_realtime, run_original_process_faults
-            run_realtime(serial, build, originals)
-            run_original_process_faults(serial, build, originals)
         if build['fieldRepair211']['repairBatch'] in ('B03','B04'):
             from b03_scheduler_cases import run_device as run_scheduler
             run_scheduler(serial, build, originals)
@@ -399,9 +395,6 @@ def observe_isolated_b01_cases(serial, apk, build, originals):
         cases, failures = run_isolated_cases(serial, output)
         write_json(output / 'native-cases.json', dict(sourceCommit=build['sourceCommit'],
                    run=build['ciRun'], installed=identity, testApkSha256=sha(tests), cases=cases, failures=failures))
-        if build['fieldRepair211']['repairBatch'] == 'B04':
-            from b04_realtime_cases import run_service_process_recovery
-            run_service_process_recovery(serial,build,originals)
     finally:
         require('Success' in adb(serial, 'uninstall', PACKAGE), 'B01_NATIVE_PREFLIGHT_UNINSTALL')
 
@@ -746,6 +739,15 @@ def main():
                 "B04_PREFLIGHT_FORMAL_BINDING")
         observe_b04_engineering_preflight(serial, apk, build, originals)
         return
+    b04_native_failure = None
+    if current211 and current211['repairBatch'] == 'B04':
+        # Run the controlled live-source campaign on the exact signed bytes before the separate
+        # inherited report campaign disables all emulator radios for offline export verification.
+        try:
+            observe_b04_engineering_preflight(serial, apk, build, originals)
+        except Exception as error:
+            b04_native_failure = str(error)
+            print('B04_SIGNED_NATIVE_FAILURE=' + b04_native_failure, flush=True)
     baseline_name = baseline_identity['file'] if baseline_identity else 'baseline152.apk'
     baseline_sha = baseline_identity['sha256'] if baseline_identity else BASELINE_APK
     campaign = signed_report_campaign(serial,originals,build,baseline_sha) if current211 or stage == 'B12' else None
@@ -818,6 +820,8 @@ def main():
         field_evidence['sha256'] = sha(originals/field_contract.RECEIPT)
     if predecessor_failure is not None:
         raise RuntimeError('B01_REQUIRED_PREDECESSOR_UPGRADE_FAILED:' + predecessor_failure)
+    if b04_native_failure is not None:
+        raise RuntimeError('B04_REQUIRED_SIGNED_NATIVE_FAILED:' + b04_native_failure)
     if current211:
         owner211.record_cases(current211, originals, sha(apk), os.environ['GITHUB_RUN_ID'])
     receipt = {

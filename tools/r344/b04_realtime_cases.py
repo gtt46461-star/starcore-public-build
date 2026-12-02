@@ -66,6 +66,33 @@ def require(condition, message):
 
 
 @contextmanager
+def radios_off(serial):
+    """Use only the disposable Android owner and restore its original radio state."""
+    from time import monotonic, sleep
+    from b03_scheduler_cases import disposable
+    disposable(serial)
+    adb = ["adb", "-s", serial]
+    initial = {}
+    try:
+        for parameter, setter in (("wifi_on", "wifi"), ("mobile_data", "data")):
+            value = subprocess.check_output(adb + ["shell", "settings", "get", "global", parameter],
+                                            timeout=15).strip()
+            require(value in (b"0", b"1"), "DISPOSABLE_RADIO_SETTING_SCOPE")
+            initial[setter] = value
+            if value == b"1":
+                subprocess.run(adb + ["shell", "svc", setter, "disable"], check=True, timeout=15)
+        due = monotonic() + 30
+        while subprocess.check_output(adb + ["shell", "ip", "route", "show"], timeout=15).strip():
+            require(monotonic() < due, "DISPOSABLE_NETWORK_STILL_ROUTABLE")
+            sleep(1)
+        yield []
+    finally:
+        for setting, value in initial.items():
+            if value == b"1":
+                subprocess.run(adb + ["shell", "svc", setting, "enable"], check=True, timeout=15)
+
+
+@contextmanager
 def loopback_provider(serial):
     """An ephemeral TLS origin on this runner. The test client verifies its certificate and IP."""
     with tempfile.TemporaryDirectory(prefix="r344-local-provider-") as tmp:
@@ -351,9 +378,14 @@ def run_device(serial, build, output):
         argv[-1:-1] = ["-e", "field173Context", token]
         log = output / ("b04-native-" + case + ".log")
         try:
-            provider = loopback_provider(serial) if case == "http-round" else (
-                continuity_provider(serial, output / "b04-continuity-provider.json")
-                if case == "activity-stopped" else nullcontext([]))
+            if case == "http-round":
+                provider = loopback_provider(serial)
+            elif case == "activity-stopped":
+                provider = continuity_provider(serial, output / "b04-continuity-provider.json")
+            elif case == "fetch-fences":
+                provider = radios_off(serial)
+            else:
+                provider = nullcontext([])
             with provider as fixture:
                 argv[-1:-1] = fixture
                 result = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=540)
@@ -503,14 +535,7 @@ def run_service_process_recovery(serial, build, output):
     def foreground(raw):
         return b"\n".join(line for line in raw.splitlines() if b"topResumedActivity" in line or b"mResumedActivity" in line)
 
-    mode = {}
-    try:
-        for parameter, setter in (("wifi_on","wifi"),("mobile_data","data")):
-            value = subprocess.check_output(adb+["shell","settings","get","global",parameter], timeout=15).strip()
-            require(value in (b"0",b"1"), "SERVICE_RECOVERY_SETTING_SCOPE")
-            mode[setter] = value
-            if value == b"1":
-                subprocess.run(adb+["shell","svc",setter,"disable"],check=True,timeout=15)
+    with radios_off(serial):
         scope = "R344-b04-service-death-" + uuid.uuid4().hex
         probe = uuid.uuid4().hex
         def instrument(method, extra=()):
@@ -545,10 +570,6 @@ def run_service_process_recovery(serial, build, output):
                   "scope":"DISPOSABLE_ANDROID_ACTUAL_SERVICE_OWNER_RECOVERY","warm":warm,"cold":cold,
                   "originals":originals}
         (output/"b04-service-process-recovery.json").write_text(json.dumps(record,sort_keys=True,indent=2)+"\n")
-    finally:
-        for setting,value in mode.items():
-            if value == b"1":
-                subprocess.run(adb+["shell","svc",setting,"enable"],check=True,timeout=15)
 
 
 def verify_native_cases(current, get_bytes, apk, run, verify_native_log, case_readback):
