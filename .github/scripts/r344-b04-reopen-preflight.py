@@ -42,17 +42,18 @@ assert actual == build["apkSha256"] == receipt["apkSha256"] == receipt["installe
 assert receipt["sourceCommit"] == source and str(receipt["run"]) == run
 assert receipt["testApkSha256"] == sha(test_apk) and receipt["failureCases"] == []
 assert receipt["scope"] == "SIGNED_ENGINEERING_DIAGNOSTIC"
-assert int(receipt["installed"]["versionCode"]) == build["versionCode"]
+version = read(repo / "release/release_manifest.json")["versionCode"]
+assert version == build["fieldRepair211"]["versionCode"] == int(receipt["installed"]["versionCode"])
 body = subprocess.check_output([sdk / "apksigner", "verify", "--verbose", "--print-certs", apk], text=True)
 assert re.findall(r"(?m)^Signer #\d+ certificate SHA-256 digest: ([0-9a-f]{64})$", body) == [EXPECTED_SIGNER]
 badging = subprocess.check_output([sdk / "aapt", "dump", "badging", apk], text=True)
-assert "name='com.starcore.research.r13' versionCode='" + str(build["versionCode"]) + "'" in badging
+assert "name='com.starcore.research.r13' versionCode='" + str(version) + "'" in badging
 lookup = lambda name: selected(native, name).read_bytes()
 verify_native_cases(build, lookup, actual, run)
 cases = read(native_file)["cases"]
 result = {"originalRun": int(run), "independentReadbackRun": int(os.environ["GITHUB_RUN_ID"]),
           "batch": "B04", "sourceCommit": source, "sourceTree": tree, "apkSha256": actual,
-          "versionCode": build["versionCode"], "apkBytes": apk.stat().st_size, "signerSha256": EXPECTED_SIGNER,
+          "versionCode": version, "apkBytes": apk.stat().st_size, "signerSha256": EXPECTED_SIGNER,
           "instrumentationApkSha256": sha(test_apk), "nativeIndexSha256": sha(native_file),
           "cases": {name: {"originalSha256": row["sha256"], "exitCode": row["exitCode"]}
                     for name, row in cases.items()},
