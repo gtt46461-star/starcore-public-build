@@ -1,0 +1,19 @@
+{
+  "run": 46830949278,
+  "sourceCommit": "3250913a6a89e7e5481a3dcabc854cbb18501a09",
+  "artifactId": 15581505191,
+  "scope": "SIGNED_TEST_PACKAGE_IDENTITY",
+  "checks": [
+    "recordGroupedConsumer",
+    "Reopened the original consumer receipt",
+    "The final callback rolled back the entire publication",
+    "joinsGroupedConsumption",
+    "deferredAdmissionBound",
+    "deferredReplayDoesNotReexecute"
+  ],
+  "signer": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+  "package": "package: name='com.starcore.research.r13.test' versionCode='' versionName='' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
+  "bytes": 2909329,
+  "sha256": "bbee94a116f2b56e84f14a7990f026233273b1170646b46c619254bc87e3f525",
+  "archiveSha256": "b1f98aa8a15daac3063513a43caec7893f851f2db3f2187e35b11d96b5818e86"
+}

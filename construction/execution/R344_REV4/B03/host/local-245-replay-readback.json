@@ -1,0 +1,54 @@
+{
+  "sourceCommit": "3250913a6a89e7e5481a3dcabc854cbb18501a09",
+  "versionCode": 577311245,
+  "environment": "HOST_SQLITE_JDBC",
+  "checks": [
+    {
+      "argv": [
+        "bash",
+        "/tmp/r344-check-245-replay.sh"
+      ],
+      "exitCode": 0,
+      "stdoutSha256": "478c3e2638d910c9c0a1d29b8c3e614729d83e97355a9bd13e8fb8a382fb5009",
+      "readback": "R344_DEFERRED_REPLAY rows=1 committedReceipts=1 rawFirstWrite=true suffix=true"
+    },
+    {
+      "stdoutSha256": "1f84a388bb2bd43c84404dbd05cc5da551e9cac75cfbd41d851327695adda090",
+      "readback": {
+        "archivedPriorRejection": 1,
+        "childHash": "9a3f9601f325ce22822981446213947e33980a4fea0d442f92094749f6dc99cb",
+        "consumedAfterStale": 0,
+        "consumerCommitKey": "5143a4e5855e636ccf5e2fa1db9c4e06b09fbae6725ea8f13bc7525fc3898cc6",
+        "consumerPayloadHash": "47efe65ba75210458f7788b29eb4235dc62a075904abbff8356002b2ea85ea87",
+        "proposal": "6d80f24ccc7aa0e30df52d6d73e8b2e824f4179aab10e9b3231b9db1478b0a20",
+        "receipt": "9fe4e3c99ad974b63e0ca9655289fa1af173504cef0bb60fbeed40c1a3498984",
+        "receiptsAfterReplay": 1,
+        "report": {
+          "admitted": 1,
+          "artifactCommitted": 1,
+          "artifactWindowLimit": 32,
+          "attempt": 1,
+          "claim": 1,
+          "commitKey": "d0931ffaebd5a6af59be15d3bc91a008bce60d8df6b8d14fbb8db7e9e3dd099b",
+          "consumed": 1,
+          "consumerReceiptHash": "9fe4e3c99ad974b63e0ca9655289fa1af173504cef0bb60fbeed40c1a3498984",
+          "control": 0,
+          "fence": 1,
+          "inputSnapshot": "ff3fcc904b9d8df819947ac77d64d2b4b65015f274f37ea6b1b8ee34e0ac161e",
+          "lastArtifactHash": "29edccd341ff4a4b03890d58971300fb822db734bebbdf576969bede5c3ed8e9",
+          "noNewEvent": 0,
+          "prepared": 1,
+          "recordedAt": 1796195733905,
+          "runId": "a7d585557ebebf5d75d7fe3082ec3b657ee03fe90d06a26f64d1746da9961fd6",
+          "sourceCommit": "3250913a6a89e7e5481a3dcabc854cbb18501a09",
+          "throughOrdinal": 3586319,
+          "unverified": 0,
+          "wait": 0
+        },
+        "rowsAfterAbort": 0,
+        "runId": "a7d585557ebebf5d75d7fe3082ec3b657ee03fe90d06a26f64d1746da9961fd6",
+        "source": "3250913a6a89e7e5481a3dcabc854cbb18501a09"
+      }
+    }
+  ]
+}
