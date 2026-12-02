@@ -1,6 +1,6 @@
 {
-  "sourceCommit": "fbfc5d86f25616e1728515e13e75117cf9994e15",
-  "mode": "ENGINEERING_PREFLIGHT",
+  "sourceCommit": "1875ff47ff61c87ba2338dd2f19681077f15a752",
+  "mode": "RELEASE",
   "issues": {
     "R344-018": {
       "originIds": [
@@ -39,7 +39,7 @@
       "originIds": [
         "RT11"
       ],
-      "observedChange": "复用原服务启动和业务进度入口。将原运行时基础 DDL 放在同一库的专用连接上，保持原单写锁、启动租约及迁移回执",
+      "observedChange": "复用原服务启动和业务进度入口。将原运行时基础 DDL 放在同一库的专用连接上，保持原单写锁、启动租约及迁移回执。验收环境先完成原权限设置，原按钮启动服务后以真实 Home 键退至桌面。逐期读回真实 Activity 停止、窗口焦点、重开标记和同范围业务事件",
       "productionMethods": [
         "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java::onStartCommand",
         "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java::runFetchChannelOnce",
@@ -159,7 +159,7 @@
         "R344-023",
         "R344-024"
       ],
-      "blob": "ab023312372e08d3f079bc5a7d36c04ac500acbc"
+      "blob": "cc55a0a04371769e2fb8533bf7a797bc71db5b2e"
     },
     "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R344LiveCacheInstrumentedTest.java": {
       "reason": "5000 行滚动使用经过逐行身份核对的有限滞后特征，前缀依赖的模型按现窗口重算",
@@ -210,7 +210,7 @@
         "R344-023",
         "R344-024"
       ],
-      "blob": "b71694760266a7721ee300f624169d685a71c8e4"
+      "blob": "a6046f0686f1043afc92594935ea3b34deb78ac5"
     },
     "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java": {
       "reason": "复用原服务启动和业务进度入口。将原运行时基础 DDL 放在同一库的专用连接上，保持原单写锁、启动租约及迁移回执。从原报告采集进程读取同启动同进程的故障证据和内存样本，缺采集保持未知",
@@ -361,7 +361,7 @@
         "R344-023",
         "R344-024"
       ],
-      "blob": "a04df25d331d97697e35b7a85740df235bd70528"
+      "blob": "11e8eaab2ec39ccc539bfe8ee5c0ea3fb944229c"
     },
     "release/release_manifest.json": {
       "reason": "B04 当前源码、测试证据、签名版本及前批绑定的共同文件",
@@ -374,7 +374,7 @@
         "R344-023",
         "R344-024"
       ],
-      "blob": "9aa308084c0c9a0e545ba4e7b79ebad88cf2d684"
+      "blob": "0f44c36016a8146a73afebd02c45de6baa3b57f5"
     },
     "release/research_dependencies_r967.json": {
       "reason": "B04 当前源码、测试证据、签名版本及前批绑定的共同文件",
@@ -413,7 +413,7 @@
         "R344-023",
         "R344-024"
       ],
-      "blob": "4d10f71bd515bdfb89b2d2aafbaf8db7fc544b7a"
+      "blob": "93d6224b522ec4c3f9bf274d3987e5d651ba1ede"
     },
     "tools/r344/build_identity.py": {
       "reason": "B04 当前源码、测试证据、签名版本及前批绑定的共同文件",
@@ -452,7 +452,7 @@
         "R344-023",
         "R344-024"
       ],
-      "blob": "fa0178f2d674c14b63bdcf0c2e6575752aeee4e2"
+      "blob": "817028ca71225b8cf97a75d7f63ffe2ccbc57595"
     }
   }
 }
