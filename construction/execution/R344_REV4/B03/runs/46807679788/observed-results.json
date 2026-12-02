@@ -1,0 +1,13 @@
+{
+  "run": 46807679788,
+  "job": 143220695731,
+  "sourceCommit": "40e22e5bad3203231672792c1c1a73bbf17fe696",
+  "versionCode": 577311242,
+  "conclusion": "failure",
+  "failedStep": "Bind the repair batch to the approved source and active persistent ledger",
+  "exitCode": 1,
+  "requestLedger": "4711a51ffcc019d3eafd29a9a7da97c34cb0d4a2",
+  "externalLedger": "a31b239ababa6e069803b1eb71fee181f6138fd9",
+  "bindingReadback": false,
+  "accepted": false
+}

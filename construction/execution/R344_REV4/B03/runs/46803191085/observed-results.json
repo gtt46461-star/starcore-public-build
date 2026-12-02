@@ -1,0 +1,44 @@
+{
+  "run": 46803191085,
+  "job": 143198431600,
+  "versionCode": 577311241,
+  "sourceCommit": "102f48e45532f593c1e079720ddf9f245c8c7b7e",
+  "sourceTree": "1ce518d4b06e7a3621146aed1b967e91c78de46a",
+  "apkSha256": "ef4558385e92f72500a3cdaf02de5614e1f5499f8db5a971c582308a1b5bedff",
+  "conclusion": "failure",
+  "artifactId": 15571600587,
+  "artifactSha256": "fc9bfacaaa22f97dd7d02fd7ad2e9ddca00811b21c12a711fb536561b7046779",
+  "originalMembers": {
+    "b03-native.json": "e4d8ba22a7edd18b59339b70d485c2b7faddae6a74f7641baf888c61d2c3a852",
+    "b03-retry.log": "8113bd282303e639904c1c736c1c17be27ed49b7ab3518a3ed6b11e40021e823",
+    "b03-funnel.log": "658720188602c87d40dea06486b7124d2fd416c4ceb023a30db76fcd9e708ac2",
+    "b03-upgrade-startup.json": "7ee06af48dbabdf29099befec8ca10f350735f5b60f0a163d7dd5e09e7215269",
+    "b03-unit-kills.jsonl": "67aeaed3ba0cef2084439ff10f699d6544e4c7ee59017111d0bda47502e30c85",
+    "b03-cold-ready.jsonl": "d97adf144b2d84fd2844348d7c32b3b30b4de6921c0357e17203dcec9ebc3c55",
+    "b03-legacy-size.json": "b1f906100bb283d09af15f06a70c804ea795afe3f96abbb0487a0501c2e52a90",
+    "b03-fair.log": "2df4fcf556c7da357a9123a5950e671d3a4a6747034339831db1e582fd7c73b8",
+    "b03-startup.log": "907da73c2d30c42c6e601d75e9fb93a5f6097583ef0237e5265b4ee0d5746d32",
+    "b03-placeholder.log": "cb1714498af6f273cb1f9ea3f68552b1a92a04a4ad509b7c8179159e832440c2",
+    "b01-scenario-outcomes.json": "46a57783bb4810a0a7ca7f0b38373a1b6db4557b40e000f8ca922dbeee1980d9"
+  },
+  "devicePassed": [
+    "fair",
+    "placeholder",
+    "startup"
+  ],
+  "deviceFailed": {
+    "retry": "first prepared batch was admitted before a competing prepared service had consumed its slot",
+    "funnel": "task receipt count after the simulated worker handoff was 0, expected 1"
+  },
+  "confirmedFromOriginals": {
+    "sizeFixtureBytes": 5007998976,
+    "databaseFileBytes": 5029736448,
+    "coldSamples": 5,
+    "committedUnits": 116,
+    "mainReadyP95Ns": 126812697,
+    "researchReadyP95Ns": 2540852337,
+    "signedReportsCompleted": 5
+  },
+  "scope": "DISPOSABLE_SIGNED_ENGINEERING_ONLY",
+  "accepted": false
+}

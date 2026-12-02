@@ -36,7 +36,7 @@ case_refs={
  '014':(['b03-unit-kills.jsonl','b03-cold-ready.jsonl','b03-upgrade-startup.json','b03-legacy-size.json','b02-field211-predecessor-upgrade.json'],['b03-startup.log','b02-upgrade-checksum-rejected.json']),
  '015':(['b03-retry.log','b03-native.json'],['b03-retry.log','b03-fair.log']),
  '016':(['b03-fair.log','b03-funnel.log'],['b03-fair.log','b03-scheduler-junit.xml']),
- '017':(['b03-funnel.log','b03-native.json'],['b03-placeholder.log','b03-scheduler-junit.xml'])}
+ '017':(['b03-funnel.log','b03-consumer.log','b03-native.json'],['b03-placeholder.log','b03-consumer.log','b03-scheduler-junit.xml'])}
 control_refs={
  'CTRL-01':['rev4-dispatch.json','guard-regressions.json'],
  'CTRL-02':['field211-case-catalog.json','guard-regressions.json'],

@@ -1,0 +1,49 @@
+{
+  "issue": "R344-017",
+  "sourceCommit": "266df30ffa49fb5cdb03bc078b4338327e3e97f1",
+  "tree": "6ff24b7d7de24f262c100bcbcda9278112fe8b66",
+  "scope": "HOST_NATIVE_SQLITE_ENGINEERING_FIXTURE",
+  "entryPoint": "R344PreparedDatasetTest.groupedConsumerFixture",
+  "command": [
+    "bash",
+    "/tmp/r344-b03-owned-242/group-candidate.sh"
+  ],
+  "exitCode": 0,
+  "readback": {
+    "archivedPriorRejection": 1,
+    "childHash": "9a3f9601f325ce22822981446213947e33980a4fea0d442f92094749f6dc99cb",
+    "consumedAfterStale": 0,
+    "consumerCommitKey": "69af03adcdb7ee0d35c2651cf178b50da2e2507a79ef19abb4f459340516de50",
+    "consumerPayloadHash": "ee4b203e206bf2dd5b827024b26e7ac38c949effe7ea52f4f0ab224132c29365",
+    "proposal": "f20bb024a6a1ba9952fb55fa283bfd1ed9a7a90f715d836f189345ee418873ca",
+    "receipt": "fa472a38ec7c176d94da5619223811bf04c422d1646a21b4b38bd395163fe24b",
+    "receiptsAfterReplay": 1,
+    "report": {
+      "admitted": 1,
+      "artifactCommitted": 1,
+      "artifactWindowLimit": 32,
+      "attempt": 1,
+      "claim": 1,
+      "commitKey": "b26b533043b17787005049dfe7b5b7d8d4a2681a78ce05e6d40efe1c95fc938c",
+      "consumed": 1,
+      "consumerReceiptHash": "fa472a38ec7c176d94da5619223811bf04c422d1646a21b4b38bd395163fe24b",
+      "control": 0,
+      "fence": 1,
+      "inputSnapshot": "ff3fcc904b9d8df819947ac77d64d2b4b65015f274f37ea6b1b8ee34e0ac161e",
+      "lastArtifactHash": "06a58c86fe323e56156494d7c1bb3af32f72221467cd97445f19af2e34a1afbe",
+      "noNewEvent": 0,
+      "prepared": 1,
+      "recordedAt": 1796186179672,
+      "runId": "19f922880e64ad8e9ed55395d3cdcb952ed305da0e8e3d6ae3088a91e90f804d",
+      "sourceCommit": "266df30ffa49fb5cdb03bc078b4338327e3e97f1",
+      "throughOrdinal": 3586319,
+      "unverified": 0,
+      "wait": 0
+    },
+    "rowsAfterAbort": 0,
+    "runId": "19f922880e64ad8e9ed55395d3cdcb952ed305da0e8e3d6ae3088a91e90f804d",
+    "source": "266df30ffa49fb5cdb03bc078b4338327e3e97f1"
+  },
+  "logSha256": "0638e1e2d1ab70ffd95b9f4468178f25f543e3febacfce66b421c2bdf4e475a7",
+  "androidTestFileSha256": "65b89cd533e3078f4e4e739b780d37d322cbc3942a04d95f20271e4c80ca7fe9"
+}
