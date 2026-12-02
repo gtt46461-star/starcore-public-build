@@ -1,0 +1,35 @@
+{
+  "sourceCommit": "7923981da97cc4035c3cf73e0e1f8450f40ceb20",
+  "sourceTree": "bda535a87518172f438fe3663a083ac89f7bc2a5",
+  "versionCode": 577311256,
+  "argv": [
+    "bash",
+    "gradlew",
+    "--offline",
+    "--no-daemon",
+    "--max-workers=1",
+    "-I",
+    "/tmp/r344-host-test-heap.gradle",
+    ":app:compileDebugAndroidTestJavaWithJavac",
+    ":app:testDebugUnitTest",
+    "--tests",
+    "*R344B06TrainingContractTest"
+  ],
+  "exitCode": 0,
+  "lintRelease": "FORMAL_GATE_PENDING",
+  "signedDevice": "FORMAL_GATE_PENDING",
+  "logs": {
+    "focused-7923981d.log": "440f799d749bf059e74c98063d9b5890fbfc1ce70a8d20e7ccf9971886e1e15a",
+    "focused-7923981d.xml": "ce7bb7ddfb9f2ec01a82d812c32a5a9410cfdf159aca710b2740bde69319f2cd"
+  },
+  "suite": {
+    "name": "com.ethk3.novaonepro.r952.R344B06TrainingContractTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-02T23:18:36.107Z",
+    "hostname": "ca2fe46416ae",
+    "time": "0.004"
+  }
+}
