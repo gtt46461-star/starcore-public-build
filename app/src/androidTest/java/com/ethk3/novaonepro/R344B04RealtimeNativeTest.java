@@ -43,8 +43,10 @@ public final class R344B04RealtimeNativeTest {
                     Runnable.class,boolean.class,boolean.class,java.util.Map.class);
             var publish=AutoFetchService.class.getDeclaredMethod("postLiveRuntimeStateR344",long.class,
                     String.class,String.class);
+            var hint=AutoFetchService.class.getDeclaredMethod("readLiveFetchTargetHintR344",long.class);
+            var remember=AutoFetchService.class.getDeclaredMethod("rememberLiveFetchHeadR344",long.class,Models.Draw.class);
             var lastError=AutoFetchService.class.getDeclaredField("lastError");
-            for(var member:new java.lang.reflect.AccessibleObject[]{instance,generation,ready,ingest,publish,lastError})
+            for(var member:new java.lang.reflect.AccessibleObject[]{instance,generation,ready,ingest,publish,hint,remember,lastError})
                 member.setAccessible(true);
             try {
                 instrument.runOnMainSync(()->activity.findViewById(R.id.btn_start).performClick());
@@ -84,6 +86,12 @@ public final class R344B04RealtimeNativeTest {
                 checks.equal("NEW_COMMIT",failedSide.get("writeOutcome"),"The original durable draw preceded the side failure");
                 String hash=DrawHashR36.sha256V2(source);
                 checks.equal(hash,scalar(db,"SELECT draw_hash_v2 FROM draws WHERE issue=?",source.issue),"The verified draw survived");
+                remember.invoke(owner,version,store.getDrawByIssue(source.issue));
+                checks.equal(AppConfig.nextIssueText(source.issue),hint.invoke(owner,version),
+                        "HTTP can begin with the last durable source before another database read");
+                remember.invoke(owner,version-1,stale);
+                checks.equal(AppConfig.nextIssueText(source.issue),hint.invoke(owner,version),
+                        "An earlier owner cannot replace the confirmed head used by the transport");
                 java.util.Map<String,Object> replay=fetchGenerationClocksR344(version);
                 ingest.invoke(owner,value,(Runnable)sideEffects::incrementAndGet,false,false,replay);
                 checks.equal("DURABLE_REPLAY",replay.get("writeOutcome"),"Recovery reused the same original write");
@@ -104,6 +112,7 @@ public final class R344B04RealtimeNativeTest {
                 java.util.Map<String,Object> stoppedClocks=fetchGenerationClocksR344(version);
                 ingest.invoke(owner,Models.ApiResult.ok(stopped,"PRIMARY"),(Runnable)sideEffects::incrementAndGet,false,false,stoppedClocks);
                 publish.invoke(owner,version,AppConfig.SERVICE_STATUS_API_ERROR,staleProjection);
+                checks.equal("",hint.invoke(owner,version),"The stopped service did not retain an active HTTP hint");
                 checks.require(!staleProjection.equals(lastError.get(owner))
                                 && !staleProjection.equals(store.getState("last_error","")),
                         "A stopped service could not leave a stale persisted or visible projection");
@@ -116,6 +125,7 @@ public final class R344B04RealtimeNativeTest {
                 checks.record("durableAfterFailure",failedSide.get("writeOutcome"));checks.record("replayed",replay.get("writeOutcome"));
                 checks.record("olderGeneration",staleClocks.get("writeOutcome"));checks.record("stoppedReadbacks",0);
                 checks.record("staleStatusProjectionRejected",true);
+                checks.record("confirmedHeadHintSurvivedOldGeneration",true);
                 checks.record("sideEffectCalls",sideEffects.get());
             } finally {
                 heartbeat.setUserEnabled(false);

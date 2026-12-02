@@ -639,6 +639,7 @@ public final class AutoFetchService extends Service {
     private volatile int offlineStreakR31;
     private final Object liveProjectionTokenR344 = new Object();
     private final Object liveRuntimeProjectionTokenR344 = new Object();
+    private String liveFetchBaseIssueR344 = "";
     private String pendingProjectionIssueR344 = "";
     private long pendingProjectionGenerationR344 = -1L;
     private boolean pendingClockHistoryR344;
@@ -715,7 +716,8 @@ public final class AutoFetchService extends Service {
             else withoutDurableReadback++;
             switch(outcome) {
                 case "NETWORK_UNAVAILABLE": case "HTTP_OR_PAYLOAD_FAILURE": case "HTTP_TOTAL_DEADLINE":
-                case "DRAW_VALIDATION_FAILED": case "POST_COMMIT_SIDE_EFFECT_FAILED": case "FETCH_ROUND_FAILED":
+                case "DRAW_VALIDATION_FAILED": case "DURABLE_HEAD_CHANGED_BEFORE_ADMISSION":
+                case "POST_COMMIT_SIDE_EFFECT_FAILED": case "FETCH_ROUND_FAILED":
                     failedRounds++;
                     break;
                 default: break;
@@ -2812,6 +2814,7 @@ public final class AutoFetchService extends Service {
 
     private void resetServiceLoopsR341(long generation) {
         fetchGenerationR31 = generation;
+        liveFetchBaseIssueR344 = "";
         latestHistoryTicketR342.set(null);
         startTicketR341.reset(generation);
         startRetryR341.reset(generation);
@@ -3135,11 +3138,9 @@ public final class AutoFetchService extends Service {
             }
             try (FetchLedgerR925.RoundHttpR344 httpOwner=new FetchLedgerR925.RoundHttpR344(clocks);
                  com.ethk3.novaonepro.strategyv2.IssueTimelineWriterR30.RequestScope timelineRole=com.ethk3.novaonepro.strategyv2.IssueTimelineWriterR30.requestScope(com.ethk3.novaonepro.strategyv2.IssueTimelineR30.EventRole.LIVE)) {
-                workStage = "READ_HEAD_BEFORE_HTTP";
-                long headStarted = TimeSourceR811.monoNowMs();
-                Models.Draw local = store == null ? null : store.getLatestDraw();
-                headReadMs = TimeSourceR811.monoNowMs() - headStarted;
-                timedTarget = local == null || !local.isValid() ? "" : AppConfig.nextIssueText(local.issue);
+                // The last confirmed head guides provider selection. Refresh it only after
+                // transport returns, so a busy SQLite connection cannot delay sending HTTP.
+                timedTarget = readLiveFetchTargetHintR344(generationR31);
                 round = new ApiClient.LatestRoundR342(TimeSourceR811.monoNowMs());
                 clocks.put("httpDeadlineMono",round.deadline);
                 workStage = "HTTP_AND_DECODE";
@@ -3161,7 +3162,8 @@ public final class AutoFetchService extends Service {
             workStage = "READ_HEAD_FOR_ADMISSION";
             long headStarted = TimeSourceR811.monoNowMs();
             Models.Draw oldLatest = store == null ? null : store.getLatestDraw();
-            headReadMs += TimeSourceR811.monoNowMs() - headStarted;
+            headReadMs = TimeSourceR811.monoNowMs() - headStarted;
+            rememberLiveFetchHeadR344(generationR31, oldLatest);
             if (latestResult == null || !latestResult.ok || latestResult.latestDraw == null) {
                 roundOutcome = round != null && round.remaining(TimeSourceR811.monoNowMs()) == 0L
                         ? "HTTP_TOTAL_DEADLINE" : "HTTP_OR_PAYLOAD_FAILURE";
@@ -3213,6 +3215,17 @@ public final class AutoFetchService extends Service {
                     oldLatest == null || !oldLatest.isValid()
                             ? ""
                             : dataGuard.buildNextIssue(oldLatest.issue);
+            if (!expectedTarget.isEmpty() && !expectedTarget.equals(timedTarget)) {
+                ProviderFreshnessGateR3611.Decision currentAdmission =
+                        ProviderFreshnessGateR3611.evaluateLatestPollR75(latestFromApi, expectedTarget,
+                                TimeSourceR811.wallNowMs());
+                if (!currentAdmission.accepted) {
+                    roundOutcome = "DURABLE_HEAD_CHANGED_BEFORE_ADMISSION";
+                    clocks.put("admissionReason", currentAdmission.code);
+                    postLiveRuntimeStateR344(generationR31, AppConfig.SERVICE_STATUS_API_ERROR, currentAdmission.code);
+                    return;
+                }
+            }
 
             clocks.put("validatedMono", TimeSourceR811.monoNowMs());
             final Models.Draw latestForDispatchR57 = latestFromApi;
@@ -3232,6 +3245,7 @@ public final class AutoFetchService extends Service {
                 @Override public void run() {
                     if(!liveFetchGenerationR344(generationR31))return;
                     Models.Draw durable = getAuthoritativeLatest(latestForDispatchR57);
+                    rememberLiveFetchHeadR344(generationR31, durable);
                     handleLatestDrawAfterSave(durable, previousForDispatchR57,
                             recoveredForDispatchR57, "R57_DURABLE_LATEST_BEFORE_HISTORY", generationR31);
                     if (durable != null) dispatchedIssueR57[0] = safe(durable.issue);
@@ -3327,6 +3341,20 @@ public final class AutoFetchService extends Service {
 
     private boolean liveFetchGenerationR344(long generation) {
         return running && !userRequestedStopV5 && fetchGenerationR31==generation;
+    }
+
+    private String readLiveFetchTargetHintR344(long generation) {
+        synchronized (serviceLoopsLockR341) {
+            return !liveFetchGenerationR344(generation) || liveFetchBaseIssueR344.isEmpty()
+                    ? "" : AppConfig.nextIssueText(liveFetchBaseIssueR344);
+        }
+    }
+
+    private void rememberLiveFetchHeadR344(long generation, Models.Draw durable) {
+        synchronized (serviceLoopsLockR341) {
+            if (liveFetchGenerationR344(generation))
+                liveFetchBaseIssueR344 = durable == null || !durable.isValid() ? "" : durable.issue;
+        }
     }
 
     private void handleLatestDrawAfterSave(Models.Draw authoritativeLatest,Models.Draw oldLatest,
@@ -16269,9 +16297,11 @@ public final class AutoFetchService extends Service {
     }
 
     private void postLiveRuntimeStateR344(long generation, String status, String error) {
-        if (!liveFetchGenerationR344(generation)) return;
-        lastStatus = status;
-        lastError = error;
+        synchronized (serviceLoopsLockR341) {
+            if (!liveFetchGenerationR344(generation)) return;
+            lastStatus = status;
+            lastError = error;
+        }
         Handler owner = backfillHandler;
         if (owner == null) return;
         // Retain the latest projection for this service only. Full state reads and writes
