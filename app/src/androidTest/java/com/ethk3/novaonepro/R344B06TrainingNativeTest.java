@@ -6,6 +6,7 @@ import android.os.SystemClock;
 import com.ethk3.novaonepro.DbHelper;
 import com.ethk3.novaonepro.DbStore;
 import com.ethk3.novaonepro.Models;
+import com.ethk3.novaonepro.FrozenCandidateAdapterR958;
 import com.ethk3.novaonepro.R344B05CheckpointNativeTest;
 import com.ethk3.novaonepro.ResearchEvaluationRunR967;
 import com.ethk3.novaonepro.ResearchPlatformStoreR929;
@@ -68,7 +69,7 @@ public final class R344B06TrainingNativeTest {
         });
     }
 
-    @Test public void runtimeOwnerTrainsAndFreezesIndependentFixedAndLinear() throws Exception {
+    @Test public void runtimeOwnerTrainsAndFreezesIndependentFamilies() throws Exception {
         Field173NativeEvidence.run((app, checks) -> {
             DbStore store = R343TrainingNativeTest.open(app);
             ServiceHeartbeatStore enabled = new ServiceHeartbeatStore(app);
@@ -94,9 +95,12 @@ public final class R344B06TrainingNativeTest {
                     R344B05CheckpointNativeTest.drainWriter(store);
                     ModernSeedFactoryCP12.maintain(store, System.nanoTime() + 850_000_000L);
                 }
-                String fixed = register(store, Family.FREQUENCY);
-                String linear = register(store, Family.LINEAR);
-                for (String id : List.of(fixed, linear)) {
+                Map<Family, String> tasks = new EnumMap<>(Family.class);
+                for (Family family : List.of(Family.FREQUENCY, Family.LINEAR, Family.LOGISTIC, Family.TREE, Family.NEURAL)) {
+                    tasks.put(family, register(store, family));
+                }
+                String fixed = tasks.get(Family.FREQUENCY);
+                for (String id : tasks.values()) {
                     checks.equal("PENDING|0", text(db, "SELECT status||'|'||attempt_count FROM "
                             + ResearchTaskQueueR967.TABLE + " WHERE task_id=?", id),
                             "Original TRAIN is durably pending before starting the runtime");
@@ -126,32 +130,37 @@ public final class R344B06TrainingNativeTest {
                     if (!observed.isEmpty()) {
                         org.json.JSONObject claim = new org.json.JSONObject(observed);
                         String id = claim.optString("task");
-                        if ((id.equals(fixed) || id.equals(linear)) && !observedClaims.containsKey(id))
-                            observedClaims.put(id, claim);
+                        if (tasks.containsValue(id)) observedClaims.putIfAbsent(id, claim);
                     }
-                    for (String id : List.of(fixed, linear)) {
-                        String cursor = text(db, "SELECT cursor FROM " + ResearchTaskQueueR967.TABLE + " WHERE task_id=?", id);
-                        if (cursor.startsWith("FEATURES|") || cursor.startsWith("CHECKPOINT|")) {
-                            String stage = cursor.substring(0, cursor.indexOf('|'));
-                            cursorObservations.putIfAbsent(id + "|" + stage, cursor);
+                    for (String id : tasks.values()) {
+                        try (Cursor row = db.rawQuery("SELECT cursor FROM " + ResearchTaskQueueR967.TABLE
+                                + " WHERE task_id=? AND cursor LIKE '%|%'", new String[]{id})) {
+                            if (row.moveToFirst()) {
+                                String cursor = row.getString(0);
+                                String stage = cursor.startsWith("FEATURES|") ? "feature" : "numerical";
+                                cursorObservations.putIfAbsent(id + "|" + stage, cursor);
+                            }
                         }
                     }
-                    if (frozen(db, fixed) && frozen(db, linear)) break;
+                    if (tasks.values().stream().allMatch(id -> frozen(db, id))) break;
                     SystemClock.sleep(80L);
                 }
                 String outerStatus = store.getState("r912_research_continuity_status", "");
-                checks.require(frozen(db, fixed) && frozen(db, linear), "Owner chain must yield complete models and freezes: "
-                        + taskStatus(db, fixed) + " / " + taskStatus(db, linear) + " / " + outerStatus
-                        + " / " + store.getState("r344_development_admission", ""));
+                Map<String, Object> models = new LinkedHashMap<>();
+                for (Map.Entry<Family, String> entry : tasks.entrySet()) {
+                    String id = entry.getValue();
+                    checks.require(frozen(db, id), "Owner chain must yield a model and freeze for " + entry.getKey() + ": "
+                            + taskStatus(db, id) + " / " + outerStatus + " / " + store.getState("r344_development_admission", ""));
+                    models.put(entry.getKey().name(), modelReceipt(db, id, checks));
+                }
                 checks.require(count(db, "SELECT steps FROM r26_task WHERE task_id='modern-research-continuity'") > 0,
                         "The normal RuntimeCoordinator advanced the owned continuity lane");
                 checks.require(count(db, "SELECT count(*) FROM " + ResearchTaskQueueR967.TABLE
                         + " WHERE kind='MAINTENANCE' AND candidate_id='lane:13' AND attempt_count>0") > 0,
                         "The original lane 13 has a durable claim");
-                checks.equal(2, observedClaims.size(), "Read the real source and exact claims for both original task IDs");
+                checks.equal(tasks.size(), observedClaims.size(), "Read the real source and exact original task claims");
                 requireNoAuthority(db, checks);
-                checks.record("trainOwner", Map.of("fixed", modelReceipt(db, fixed, checks),
-                        "linear", modelReceipt(db, linear, checks), "claims", observedClaims,
+                checks.record("trainOwner", Map.of("models", models, "claims", observedClaims,
                         "cursorObservations", cursorObservations, "lane13", outerStatus,
                         "runtimeTask", "modern-research-continuity", "shortSliceRetainedSubslot", true,
                         "real", 0, "certificate", 0, "rollingEvents", 0));
@@ -165,9 +174,373 @@ public final class R344B06TrainingNativeTest {
         });
     }
 
+    private static final String ORIGINAL_RULE_TASK = "678d059b7207c6f2ec712c0cdd906dbc201357a61632236b8019af0c67ce740f";
+    private static final String ORIGINAL_RULE_INPUT = "129c749b58ccfe9884070607d83b7ec51e2f742481495c0d24d2050c7b012f01";
+
+    @Test public void stageExactRuleArchiveChunk() throws Exception {
+        Field173NativeEvidence.run((app, checks) -> {
+            android.os.Bundle args = androidx.test.platform.app.InstrumentationRegistry.getArguments();
+            int index = Integer.parseInt(args.getString("b06ChunkIndex"));
+            int total = Integer.parseInt(args.getString("b06ChunkCount"));
+            byte[] data = android.util.Base64.decode(args.getString("b06Chunk"), android.util.Base64.URL_SAFE);
+            checks.require(total > 0 && total <= 12 && index >= 0 && index < total && data.length <= 18000,
+                    "Bound archived transfer within the test scope");
+            java.io.File path = new java.io.File(app.getFilesDir(), "r344-b06-archive-" + index);
+            checks.require(path.createNewFile(), "Each archived chunk is immutable for this test");
+            try (java.io.FileOutputStream writer = new java.io.FileOutputStream(path)) {
+                writer.write(data);
+                writer.getFD().sync();
+            }
+            if (index == total - 1) {
+                java.io.File count = new java.io.File(app.getFilesDir(), "r344-b06-archive-count");
+                java.nio.file.Files.write(count.toPath(), Integer.toString(total).getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+            }
+            byte[] reopened = java.nio.file.Files.readAllBytes(path.toPath());
+            checks.require(Arrays.equals(data, reopened), "Read back the exact staged chunk");
+            checks.record("archiveChunk", Map.of("count", total, "index", index,
+                    "bytes", reopened.length, "sha256", hashBytes(reopened)));
+            checks.noDatabase("ENGINEERING_SYNTHETIC", "Transfer only within the isolated signed test scope");
+        });
+    }
+
+    @Test public void originalRuleRejectsMissingAndCorruptBytesThenTrainsOneExactSuccessor() throws Exception {
+        Field173NativeEvidence.run((app, checks) -> {
+            DbStore store = R343TrainingNativeTest.open(app);
+            try {
+                org.json.JSONObject original = reopenRuleArchive(app);
+                byte[] input = android.util.Base64.decode(original.getString("file"), android.util.Base64.DEFAULT);
+                checks.equal(105547, input.length, "Original RULE file has the observed byte count");
+                checks.equal(ORIGINAL_RULE_INPUT, hashBytes(input), "Original RULE file reopens byte-for-byte");
+                org.json.JSONObject task = original.getJSONObject("task");
+                checks.equal(ORIGINAL_RULE_TASK, task.getString("task_id"), "Fifth historical task identity");
+                stageOriginalRows(app, store, original, checks);
+                SQLiteDatabase db = store.readable();
+                String before = taskStatus(db, ORIGINAL_RULE_TASK);
+                String sourceCursor = taskCursor(db, ORIGINAL_RULE_TASK);
+                long oldGeneration = taskGeneration(db, ORIGINAL_RULE_TASK);
+                String hold = "r343_recovery_hold_" + ORIGINAL_RULE_TASK;
+                Map<String, Object> rejected = new LinkedHashMap<>();
+                checks.require(!recoverOnce(store), "Missing original SCDEV holds the audited task");
+                rejected.put("missing", store.getState(hold, ""));
+                checks.require(rejected.get("missing").toString().endsWith("TRAIN_CAS_MISSING"), "The original CAS reports missing input");
+                requireHeldOriginal(db, before, checks);
+
+                java.io.File path = new java.io.File(store.researchInputRootCP11(), ORIGINAL_RULE_INPUT + TrainingCasCP12.INPUT_SUFFIX);
+                byte[] altered = input.clone();
+                altered[4096] ^= 1;
+                java.nio.file.Files.write(path.toPath(), altered);
+                awaitRecoveryRetry(store, hold);
+                checks.require(!recoverOnce(store), "Hash mismatch holds the exact audited task");
+                rejected.put("corrupt", store.getState(hold, ""));
+                checks.require(rejected.get("corrupt").toString().endsWith("TRAIN_CAS_HASH"), "The original CAS reports the wrong file hash");
+                requireHeldOriginal(db, before, checks);
+
+                checks.require(path.delete(), "Remove only the deliberately corrupted test file");
+                try (TrainingCasCP12.LockedFile published = TrainingCasCP12.publish(store.researchInputRootCP11(),
+                        TrainingCasCP12.INPUT_SUFFIX, ORIGINAL_RULE_INPUT, input.length, stream -> {
+                            stream.write(input);
+                            return hashBytes(input);
+                        })) {
+                    checks.equal(ORIGINAL_RULE_INPUT, published.hash, "Original CAS verified the recovered bytes");
+                }
+                awaitRecoveryRetry(store, hold);
+                checks.require(recoverOnce(store), "The real owner admits the exact historical task with its original bytes");
+                String successor = text(db, "SELECT successor_task_id FROM " + TrainingRecoveryR343.TABLE + " WHERE failed_task_id=?",
+                        ORIGINAL_RULE_TASK);
+                checks.equal("PENDING|0", text(db, "SELECT status||'|'||attempt_count FROM " + ResearchTaskQueueR967.TABLE
+                        + " WHERE task_id=?", successor), "The recovery transaction creates one pending successor");
+                checks.require(!recoverOnce(store), "Repeating recovery does not create a second successor");
+                checks.equal(1L, count(db, "SELECT count(*) FROM " + TrainingRecoveryR343.TABLE), "One immutable recovery receipt");
+                String recoveryJson = text(db, "SELECT receipt_json FROM " + TrainingRecoveryR343.TABLE + " WHERE failed_task_id=?", ORIGINAL_RULE_TASK);
+                String recoveryHash = text(db, "SELECT receipt_hash FROM " + TrainingRecoveryR343.TABLE + " WHERE failed_task_id=?", ORIGINAL_RULE_TASK);
+                org.json.JSONObject receipt = new org.json.JSONObject(recoveryJson);
+                checks.equal(recoveryHash, hash(recoveryJson), "Recompute the original recovery receipt identity");
+                checks.equal(sourceCursor, receipt.getString("oldCursor"), "Recovery binds the original failed cursor");
+                checks.equal(0, receipt.getInt("futureCount"), "Recovery creates no future samples");
+                checks.equal(0, receipt.getInt("newStrategyCount"), "Recovery adds no strategy");
+                checks.require(!receipt.getBoolean("realAuthority"), "Recovery issues no real authority");
+                finishOwnedTraining(store, successor);
+                checks.equal(before, taskStatus(db, ORIGINAL_RULE_TASK), "Original terminal task retains the exact old state");
+                checks.equal(oldGeneration, taskGeneration(db, ORIGINAL_RULE_TASK), "Original terminal task retains its fence");
+                requireNoAuthority(db, checks);
+                checks.record("originalRule", Map.ofEntries(Map.entry("task", ORIGINAL_RULE_TASK), Map.entry("input", ORIGINAL_RULE_INPUT),
+                        Map.entry("bytes", input.length), Map.entry("oldCursor", sourceCursor), Map.entry("oldGeneration", oldGeneration),
+                        Map.entry("successor", successor), Map.entry("recoveryReceipt", recoveryHash),
+                        Map.entry("recoveries", 1), Map.entry("historicalDatabaseReplayed", false),
+                        Map.entry("outcome", modelReceipt(db, successor, checks)), Map.entry("refused", rejected)));
+                checks.databaseWithoutTarget("ARCHIVED_INPUT_REPLAY",
+                        RuntimeObservationScopeR341.databaseIdentity(db),
+                        "Exact archived task, protocol and CAS input on isolated SQLite; unexported finding is a fixture row");
+            } finally { store.close(); }
+        });
+    }
+
+    private static org.json.JSONObject reopenRuleArchive(android.content.Context app) throws Exception {
+        java.io.File directory = app.getFilesDir();
+        int total = Integer.parseInt(new String(java.nio.file.Files.readAllBytes(
+                new java.io.File(directory, "r344-b06-archive-count").toPath()), java.nio.charset.StandardCharsets.US_ASCII));
+        java.io.ByteArrayOutputStream joined = new java.io.ByteArrayOutputStream();
+        for (int part = 0; part < total; part++) {
+            joined.write(java.nio.file.Files.readAllBytes(new java.io.File(directory, "r344-b06-archive-" + part).toPath()));
+        }
+        try (java.io.InputStream decoded = new java.util.zip.GZIPInputStream(new java.io.ByteArrayInputStream(joined.toByteArray()))) {
+            byte[] raw = decoded.readAllBytes();
+            assertTrue("Bound decompressed body", raw.length <= 350_000);
+            return new org.json.JSONObject(new String(raw, java.nio.charset.StandardCharsets.UTF_8));
+        }
+    }
+
+    private static void stageOriginalRows(android.content.Context app, DbStore store, org.json.JSONObject original,
+            Field173NativeEvidence.Checks checks) throws Exception {
+        org.json.JSONObject anchor = original.getJSONObject("anchor");
+        Models.Draw draw = new Models.Draw();
+        draw.issue = anchor.getString("issue");
+        draw.openTime = anchor.getLong("open_time");
+        draw.fetchTime = anchor.getLong("fetch_time");
+        draw.rawJson = anchor.optString("raw_json");
+        draw.sourceLine = anchor.getString("source_line");
+        for (int n = 0; n < 10; n++) draw.numbers[n] = anchor.getInt("n" + (n + 1));
+        checks.equal(anchor.getString("draw_hash_v2"), com.ethk3.novaonepro.DrawHashR36.sha256V2(draw), "The current anchor matches its original draw hash");
+        checks.equal(1, R344B05CheckpointNativeTest.saveHistory(store, List.of(draw)), "Commit the exact original anchor via the history owner");
+        checks.equal(draw.issue, store.getLatestDrawIssue(), "Current original anchor is visible");
+        R344B05CheckpointNativeTest.drainWriter(store);
+        SettlementTaskStoreR36.terminalizeAuditedNoPredrawBacklog(store, 10);
+        org.json.JSONObject candidate = original.getJSONObject("candidate");
+        CandidateAstR952 ast = CandidateAstR952.parse(candidate.getString("ast"));
+        java.util.Set<String> missing = new java.util.TreeSet<>();
+        for (TypedAtomMoleculeGraphR930.NodeSpec node : ast.graphSpec.nodes)
+            if (node.kind == TypedAtomMoleculeGraphR930.NodeKind.ATOM) missing.add(node.source);
+        List<AtomSpecCP4> atoms = new ArrayList<>();
+        try (java.io.BufferedReader catalog = new java.io.BufferedReader(new java.io.InputStreamReader(
+                app.getAssets().open("cp4_atom_registry.jsonl"), java.nio.charset.StandardCharsets.UTF_8))) {
+            for (String line; !missing.isEmpty() && (line = catalog.readLine()) != null;) {
+                String id = new org.json.JSONObject(line).getString("atomId");
+                if (missing.remove(id)) atoms.add(AtomSpecCP4.fromAssetLine(line));
+            }
+        }
+        checks.equal(20, atoms.size(), "Resolve the exact 20 RULE atom identities from the pinned app catalog");
+        checks.require(missing.isEmpty(), "No inferred atom specification");
+        CandidateCompilerR952.compile(ast, ast.graphSpec.manifest, atoms);
+        store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("B06_ARCHIVED_RULE_FIXTURE", db -> {
+            try {
+                org.json.JSONObject task = original.getJSONObject("task");
+                org.json.JSONObject action = original.getJSONObject("action");
+                insert(db, "r952_candidate", candidate);
+                insert(db, "research_training_input_v2", original.getJSONObject("registry"));
+                insert(db, "research_training_protocol_v2", original.getJSONObject("protocol"));
+                // Report 220 omitted the linked finding row. Only its existing
+                // production ERROR-state dependency is staged; this row grants no evidence.
+                db.execSQL("INSERT INTO research_finding_v2 VALUES(?,?,?,?,?,'TRAIN_INPUT_INTEGRITY','P1',?,"
+                        + "'{}','ARCHIVED_B06_FIXTURE','ORIGINAL_INPUT_HASH','ERROR',?,?)",
+                        new Object[]{action.getString("finding_id"), "Binance1-PK10", task.getString("candidate_id"),
+                                task.getString("target_issue"), task.getString("target_issue"), action.getString("evidence_hash"),
+                                task.getLong("created_at"), task.getLong("updated_at")});
+                insert(db, "research_action_v2", action);
+                insert(db, ResearchTaskQueueR967.TABLE, task);
+                insert(db, "research_training_feature_cursor_cp12", original.getJSONObject("cursor"));
+                for (AtomSpecCP4 atom : atoms) {
+                    db.execSQL("INSERT OR IGNORE INTO research_atom_spec_v2 VALUES(?,?,?,?,?,?,?,?,?,?)",
+                            new Object[]{atom.atomId, atom.family, atom.version, atom.canonicalSpec, atom.position,
+                                    atom.outputType, atom.minimumHistory, atom.specHash, atom.missingPolicy, atom.state});
+                }
+                return true;
+            } catch (org.json.JSONException malformed) {
+                throw new IllegalArgumentException("B06_ARCHIVED_ROW_FORMAT", malformed);
+            }
+        });
+    }
+
+    private static void insert(SQLiteDatabase db, String table, org.json.JSONObject original) throws org.json.JSONException {
+        android.content.ContentValues values = new android.content.ContentValues();
+        for (java.util.Iterator<String> keys = original.keys(); keys.hasNext();) {
+            String key = keys.next();
+            if (original.isNull(key)) values.putNull(key);
+            else values.put(key, original.getString(key));
+        }
+        db.insertOrThrow(table, null, values);
+    }
+
+    private static boolean recoverOnce(DbStore store) {
+        R344B05CheckpointNativeTest.drainWriter(store);
+        return TrainingRecoveryR343.drainOne(store, System.nanoTime() + 10_000_000_000L);
+    }
+
+    private static void awaitRecoveryRetry(DbStore store, String key) {
+        String last = store.getState(key, "");
+        int separator = last.indexOf('|');
+        assertTrue("Read back the historical hold before waiting", separator > 0);
+        long ready = Long.parseLong(last.substring(0, separator)) + 60_020L;
+        while (System.currentTimeMillis() < ready) SystemClock.sleep(100L);
+    }
+
+    private static void requireHeldOriginal(SQLiteDatabase db, String before, Field173NativeEvidence.Checks checks) {
+        checks.equal(before, taskStatus(db, ORIGINAL_RULE_TASK), "Refusal preserves original task status and cursor");
+        checks.equal(0L, count(db, "SELECT count(*) FROM " + TrainingRecoveryR343.TABLE), "Refusal creates no recovery receipt");
+        checks.equal(0L, count(db, "SELECT count(*) FROM r952_artifact"), "Refusal creates no development model");
+        requireNoAuthority(db, checks);
+    }
+
+    private static String hashBytes(byte[] body) {
+        return TrainingCasCP12.hex(TrainingCasCP12.sha().digest(body));
+    }
+
+    @Test public void stageAndKillInsideOriginalFeatureTransaction() throws Exception {
+        DbStore[] owned = new DbStore[1];
+        String[] task = new String[1];
+        Field173NativeEvidence.run((app, checks) -> {
+            DbStore store = R343TrainingNativeTest.open(app);
+            owned[0] = store;
+            prepareHistory(store, checks);
+            String id = register(store, Family.FREQUENCY);
+            task[0] = id;
+            store.setState("r344_b06_test_task", id);
+            checks.equal(0L, featureRows(store.readable(), id), "No feature page before starting the original writer");
+            checks.record("beforeDeath", Map.of("task", id, "pid", android.os.Process.myPid(),
+                    "durableRows", 0, "cursor", taskCursor(store.readable(), id)));
+            scope(checks, store, "Initial feature state before transaction fault injection");
+        });
+        ThreadLocal<Object> fault = beforeCommitHook();
+        Class<?> callback = Class.forName("com.ethk3.novaonepro.DatabaseCoordinator$BeforeCommitFaultR30");
+        fault.set(java.lang.reflect.Proxy.newProxyInstance(callback.getClassLoader(), new Class<?>[]{callback},
+                (proxy, verb, args) -> {
+                    if ("CP12_TRAIN_FEATURE_PAGE".equals(args[0])) {
+                        SQLiteDatabase db = (SQLiteDatabase) args[2];
+                        long count = featureRows(db, task[0]);
+                        assertTrue("The actual owner appended feature rows inside the transaction", db.inTransaction() && count > 0);
+                        android.os.Bundle signal = new android.os.Bundle();
+                        signal.putString("r344B06FeatureTransaction",
+                                new org.json.JSONObject(Map.of("task", task[0], "pid", android.os.Process.myPid(),
+                                        "operation", args[0], "uncommittedRows", count)).toString());
+                        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().sendStatus(63, signal);
+                        android.os.Process.killProcess(android.os.Process.myPid());
+                        throw new AssertionError("SIGKILL returned");
+                    }
+                    return null;
+                }));
+        try {
+            stepOwnedTraining(owned[0], task[0]);
+            throw new AssertionError("Original feature commit hook was not reached");
+        } finally {
+            fault.remove();
+            owned[0].close();
+        }
+    }
+
+    @Test public void reopenRollbackCommitAndKillAfterFeaturePage() throws Exception {
+        Field173NativeEvidence.run((app, checks) -> {
+            DbStore store = R343TrainingNativeTest.open(app);
+            try {
+                String id = store.getState("r344_b06_test_task", "");
+                SQLiteDatabase db = store.readable();
+                checks.equal(0L, featureRows(db, id), "SQLite rolled back the interrupted feature page");
+                checks.equal("", taskCursor(db, id), "The durable queue cursor did not advance with a partial page");
+                long beforeClaim = taskGeneration(db, id);
+                stepOwnedTraining(store, id);
+                long rows = featureRows(db, id);
+                String cursor = taskCursor(db, id);
+                checks.require(rows > 0 && cursor.startsWith("FEATURES|" + rows + "|"),
+                        "The original owner commits the first page and matching queue cursor");
+                checks.require(taskGeneration(db, id) > beforeClaim, "A new process uses a newer generation of the original task");
+                checks.record("afterCommit", Map.of("task", id, "pid", android.os.Process.myPid(), "rows", rows,
+                        "cursor", cursor, "generation", taskGeneration(db, id), "previousGeneration", beforeClaim));
+                scope(checks, store, "Feature state reopened after rollback and committed before the second process death");
+            } finally { store.close(); }
+        });
+        android.os.Process.killProcess(android.os.Process.myPid());
+        throw new AssertionError("SIGKILL returned");
+    }
+
+    @Test public void resumeTheCommittedFeaturePageAndFinishOriginalModel() throws Exception {
+        Field173NativeEvidence.run((app, checks) -> {
+            DbStore store = R343TrainingNativeTest.open(app);
+            try {
+                String id = store.getState("r344_b06_test_task", "");
+                SQLiteDatabase db = store.readable();
+                long rows = featureRows(db, id);
+                String cursor = taskCursor(db, id);
+                checks.require(rows > 0 && cursor.startsWith("FEATURES|" + rows + "|"),
+                        "The exact committed page and cursor survive process death");
+                long generation = taskGeneration(db, id);
+                finishOwnedTraining(store, id);
+                checks.require(taskGeneration(db, id) > generation, "Training reclaims the original task after the restart");
+                checks.require(featureRows(db, id) > rows, "The original prefix was extended");
+                requireNoAuthority(db, checks);
+                checks.record("finishedAfterDeath", Map.of("pid", android.os.Process.myPid(), "rows", rows,
+                        "cursor", cursor, "generation", generation, "result", modelReceipt(db, id, checks)));
+                scope(checks, store, "Reopen the original model and development receipt after real process death");
+            } finally { store.close(); }
+        });
+    }
+
+    @Test public void finishTheSameFrozenInputWithoutInterruption() throws Exception {
+        Field173NativeEvidence.run((app, checks) -> {
+            DbStore store = R343TrainingNativeTest.open(app);
+            try {
+                prepareHistory(store, checks);
+                String id = register(store, Family.FREQUENCY);
+                finishOwnedTraining(store, id);
+                requireNoAuthority(store.readable(), checks);
+                checks.record("finishedContinuously", modelReceipt(store.readable(), id, checks));
+                scope(checks, store, "Independent continuous control on the same deterministic frozen input");
+            } finally { store.close(); }
+        });
+    }
+
+    @SuppressWarnings("unchecked")
+    private static ThreadLocal<Object> beforeCommitHook() throws ReflectiveOperationException {
+        java.lang.reflect.Field field = com.ethk3.novaonepro.DatabaseCoordinator.class
+                .getDeclaredField("beforeCommitFaultR30");
+        field.setAccessible(true);
+        return (ThreadLocal<Object>) field.get(null);
+    }
+
+    private static void prepareHistory(DbStore store, Field173NativeEvidence.Checks checks) {
+        List<Models.Draw> rows = history(1500);
+        checks.equal(rows.size(), R344B05CheckpointNativeTest.saveHistory(store, rows),
+                "Original history writer admits the entire chronological fixture");
+        for (int page = 0; page < 4; page++) {
+            R344B05CheckpointNativeTest.drainWriter(store);
+            SettlementTaskStoreR36.terminalizeAuditedNoPredrawBacklog(store, 500);
+        }
+    }
+
+    private static void finishOwnedTraining(DbStore store, String id) {
+        long until = SystemClock.elapsedRealtime() + 150_000L;
+        SQLiteDatabase db = store.readable();
+        while (!frozen(db, id) && SystemClock.elapsedRealtime() < until) {
+            if (taskStatus(db, id).startsWith("FAILED_TERMINAL")) break;
+            stepOwnedTraining(store, id);
+            SystemClock.sleep(75L);
+        }
+        assertTrue("Original training and freeze must complete: " + taskStatus(db, id), frozen(db, id));
+    }
+
+    private static void stepOwnedTraining(DbStore store, String id) {
+        R344B05CheckpointNativeTest.drainWriter(store);
+        String status = taskStatus(store.readable(), id);
+        store.setState("cp11_training_subslot", status.startsWith("COMPLETED|") ? "2" : "1");
+        ResearchTrainingHookRegistryR952.drainTrainingSlotCP11(store, System.nanoTime() + 1_700_000_000L);
+    }
+
+    private static long taskGeneration(SQLiteDatabase db, String task) {
+        return count(db, "SELECT generation FROM " + ResearchTaskQueueR967.TABLE + " WHERE task_id=?", task);
+    }
+
+    private static long featureRows(SQLiteDatabase db, String task) {
+        return count(db, "SELECT count(*) FROM research_training_feature_row_cp11 WHERE task_id=?", task);
+    }
+
+    private static String taskCursor(SQLiteDatabase db, String task) {
+        return text(db, "SELECT cursor FROM " + ResearchTaskQueueR967.TABLE + " WHERE task_id=?", task);
+    }
+
+    private static void scope(Field173NativeEvidence.Checks checks, DbStore store, String description) throws Exception {
+        checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC", RuntimeObservationScopeR341.databaseIdentity(store.readable()), description);
+    }
+
     private static List<Models.Draw> history(int count) {
         long first = TargetIssueResolver.sequenceOrdinalSU1("202611270001");
-        long latestOpen = System.currentTimeMillis() - 2000L;
+        long latestOpen = 1_795_900_000_000L;
         List<Models.Draw> result = new ArrayList<>(count);
         for (int index = 0; index < count; index++) {
             Models.Draw draw = R343TrainingNativeTest.draw(TargetIssueResolver.fromSequenceOrdinalSU1(first + index), index);
@@ -213,7 +586,11 @@ public final class R344B06TrainingNativeTest {
             checks.equal(row.getString(2), receipt.getString("protocolHash"), "Receipt retains the original protocol");
             checks.equal(row.getString(7), hash(row.getString(8)), "Development receipt bytes match their durable identity");
             checks.equal(row.getString(9), hash(row.getString(10)), "Validation bytes match their durable identity");
-            checks.equal(row.getString(5), CandidateCompilerR952.Model.parse(row.getString(6)).hash(), "The persisted model reopens");
+            Model model = Model.parse(row.getString(6));
+            checks.equal(row.getString(5), model.hash(), "The persisted model reopens");
+            checks.equal(receipt.getString("weightsHash"), FrozenCandidateAdapterR958.developmentWeightsHashCP8(model),
+                    "Recompute the weight hash from the persisted payload");
+            checks.equal(row.getString(9), receipt.getString("validationHash"), "Receipt and validation use the same tape");
             checks.equal(row.getString(5), row.getString(14), "The first freeze uses the trained model");
             checks.require(row.getString(12).compareTo(row.getString(13)) > 0, "Freeze starts after the validation boundary");
             checks.equal(120, receipt.getInt("validationN"), "Use the original 120-row validation tape");
@@ -225,7 +602,7 @@ public final class R344B06TrainingNativeTest {
                     Map.entry("model", row.getString(5)), Map.entry("receipt", row.getString(7)),
                     Map.entry("validation", row.getString(9)), Map.entry("freeze", row.getString(11)),
                     Map.entry("freezeTarget", row.getString(12)), Map.entry("trainedUntil", row.getString(13)),
-                    Map.entry("tape", validation.getString("orderedPredictionHash")),
+                    Map.entry("weights", receipt.getString("weightsHash")), Map.entry("tape", validation.getString("orderedPredictionHash")),
                     Map.entry("kind", receipt.getString("kind")), Map.entry("optimizerSteps", receipt.getLong("optimizerSteps")),
                     Map.entry("trainRows", receipt.getInt("trainN")));
             checks.require(!row.moveToNext(), "One actual model, receipt and freeze per training task");

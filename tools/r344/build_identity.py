@@ -36,6 +36,8 @@ def case_originals(batch):
         return case_owner("b04_realtime_cases").REFS
     if batch == "B05":
         return case_owner("b05_checkpoint_cases").REFS
+    if batch == "B06":
+        return case_owner("b06_training_cases").REFS
     raise ValueError("FIELD211_CURRENT_BATCH_CASE_RUNNER_REQUIRED")
 
 PLAN = "c7fd5e8d08e3d8cc361a6b4d6c8fd978fb8fe93f"
@@ -257,12 +259,14 @@ def signed_originals(current, batch, get_bytes, apk_sha, run):
         realtime.verify_card_identity(current,get_bytes,apk_sha,run,case_owner("b01_report_cases").verify_native_log)
     if current["repairBatch"] == "B05":
         case_owner("b05_checkpoint_cases").verify(current, get_bytes, apk_sha, run)
-    if current["repairBatch"] in ("B03","B04","B05"):
+    if current["repairBatch"] == "B06":
+        case_owner("b06_training_cases").verify(current, get_bytes, apk_sha, run)
+    if current["repairBatch"] in ("B03","B04","B05","B06"):
         case_owner("b03_scheduler_cases").verify(current,get_bytes,apk_sha,run,case_owner("b01_report_cases").verify_native_log)
-    if current["repairBatch"] in ("B02","B03","B04","B05"):
+    if current["repairBatch"] in ("B02","B03","B04","B05","B06"):
         case_owner("b02_storage_cases").verify(current,get_bytes,apk_sha,run,case_owner("b01_report_cases").verify_native_log,
                                               case_owner("report_interactions").ACTIVE_REPORT)
-    if current["repairBatch"] in ("B01","B02","B03","B04","B05"):
+    if current["repairBatch"] in ("B01","B02","B03","B04","B05","B06"):
         case_owner("b01_report_cases").verify(current, get_bytes, apk_sha, run, records)
     return {"repairBatch":current["repairBatch"], "receiptSha256":hashlib.sha256(get_bytes("field211-cases.json")).hexdigest(),
             "scope":"SIGNED_ENGINEERING_ORIGINALS_ONLY", "reportJobs":[r["jobId"] for r in records]}
@@ -281,9 +285,10 @@ def record_cases(current, originals, apk_sha, run):
                 current,lookup,apk_sha,run,case_owner("b01_report_cases").verify_native_log).items():
             with (originals/name).open("x") as output:
                 json.dump(projected,output,sort_keys=True,indent=2)
-    if current["repairBatch"] == "B05":
+    if current["repairBatch"] in ("B05", "B06"):
+        runner = {"B05": "b05_checkpoint_cases", "B06": "b06_training_cases"}[current["repairBatch"]]
         lookup = lambda name: (originals / name).read_bytes()
-        for name, projected in case_owner("b05_checkpoint_cases").project_formal_originals(current, lookup, apk_sha, run).items():
+        for name, projected in case_owner(runner).project_formal_originals(current, lookup, apk_sha, run).items():
             with (originals / name).open("x") as output:
                 json.dump(projected, output, sort_keys=True, indent=2)
     data = {"planCommit":PLAN, "repairBatch":current["repairBatch"], "sourceTree":current["sourceTree"],
