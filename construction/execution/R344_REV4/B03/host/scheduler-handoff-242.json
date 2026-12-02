@@ -1,0 +1,14 @@
+{
+  "scope": "HOST_NATIVE_SQLITE_OWNED_RECEIPT_HANDOFF",
+  "sourceCommit": "40e22e5bad3203231672792c1c1a73bbf17fe696",
+  "command": [
+    "python",
+    "-B",
+    "/tmp/r344-b03-owned-242/run.py"
+  ],
+  "exitCode": 0,
+  "readback": "R344_HANDOFF version=40e22e5bad3203231672792c1c1a73bbf17fe696 committed=1 failed=0 work={attempt=2, claim=1, prepared=1, admitted=1, wait=0, noNewEvent=0, control=1, artifactCommitted=0, consumed=0, unverified=0, artifactWindowLimit=32, sourceCommit=40e22e5bad3203231672792c1c1a73bbf17fe696}",
+  "probeSha256": "04350683fb656b16a436cce948079e549e039917f02ed6a2721a8aa98995194b",
+  "rawSha256": "40584798bb9c4980c2fac699602d75a4e1ee830be37e1a45ace0bcac34f5f466",
+  "platform": "Repository owned-runtime host SQLite shim with actual JVM PID and per-database no-backup directory"
+}

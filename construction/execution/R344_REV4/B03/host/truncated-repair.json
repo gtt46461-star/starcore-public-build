@@ -1,0 +1,9 @@
+{
+  "issue": "R344-017",
+  "scope": "New producer compiled over sealed 241 classes and run on native SQLite",
+  "fix": "4a2661e3c1798ebfed91f0429d755ca460f3505c",
+  "previous": "truncated-241.json",
+  "exitCode": 0,
+  "rawSha256": "f49f4ab15b15932e1dc71caf9e79efb15a0a50266d79d4e550501cd1128b7e56",
+  "readback": "source=102f48e45532f593c1e079720ddf9f245c8c7b7e prepared=true data={r27-replay-dataset={attempt=1, claim=1, prepared=1, admitted=1, wait=0, noNewEvent=0, control=0, artifactCommitted=0, consumed=0, unverified=1, artifactWindowLimit=32, sourceCommit=102f48e45532f593c1e079720ddf9f245c8c7b7e}}"
+}

@@ -57,7 +57,10 @@ with tempfile.TemporaryDirectory(prefix="b03-scheduler-jdbc-") as temp:
     assert any(v.startswith("R31_REAL_HOST_JVM_HALT_RECOVERY_PASS") for v in reopened)
     run(["javac","-cp",cp,"-d",scratch,probes/"PlaceholderReadback.java"])
     negative=run(["java","-cp",str(scratch)+os.pathsep+cp,"com.ethk3.novaonepro.strategyv2.PlaceholderReadback"])
-    assert len(negative)==1 and ("source="+source+" prepared=true") in negative[0] and "artifactCommitted=0" in negative[0] and "unverified=1" in negative[0]
+    assert len(negative)==2
+    for case,row in zip(("empty","truncated"),negative):
+        assert ("source="+source+" prepared=true case="+case+" data=") in row
+        assert "artifactCommitted=0" in row and "unverified=1" in row
     result=dict(scope="HOST_NATIVE_SQLITE_JDBC",sourceCommit=source,baseDriverSha256=sha(original_driver.encode()),
                 adapterSha256=sha(harness.read_bytes()),typedContractDriverSha256=sha(native_source.read_bytes()),
                 sqliteJarSha256=sha(jar.read_bytes()),placeholderSha256=sha((probes/"PlaceholderReadback.java").read_bytes()),

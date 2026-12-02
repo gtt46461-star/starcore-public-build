@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "102f48e45532f593c1e079720ddf9f245c8c7b7e",
+  "sourceCommit": "40e22e5bad3203231672792c1c1a73bbf17fe696",
   "issues": {
     "R344-014": {
       "originIds": [
@@ -54,6 +54,7 @@
         "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java::recordOwnedArtifactR344",
         "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java::observeWorkR344",
         "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java::ownedWorkR344",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java::reopenProducerR344",
         "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java::verifiedConsumerR344",
         "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java::paired",
         "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java::consume",
@@ -74,7 +75,7 @@
         "R344-016",
         "R344-017"
       ],
-      "blob": "4d5d58afab4816beb08702d8e017ca08f4db48c3"
+      "blob": "164b4636cb813aa9083e741663bdafb8161addc7"
     },
     "app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java": {
       "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
@@ -84,7 +85,7 @@
         "R344-016",
         "R344-017"
       ],
-      "blob": "4762ba9165da70ae25251ac503ee86fb29cdf3f6"
+      "blob": "371b6e099bec7b391e9d667bce2c3b418e1ba4ae"
     },
     "app/src/androidTest/java/com/ethk3/novaonepro/R344B03SchedulerNativeTest.java": {
       "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
@@ -111,7 +112,7 @@
         "R344-016",
         "R344-017"
       ],
-      "blob": "8e718cbc3f091b3dbf0c4c52fe59806646cb5062"
+      "blob": "3fc4f160bfca2d0f78ce2193ac36b66f4012a18d"
     },
     "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java": {
       "reason": "仅原 backlog 退回的 ADMISSION/ROLLED_BACK 可重用同一冻结批，未知提交仍重开已有收据。 / 绑定六种真实准备阶段、owner、fence、输入、负载、commitKey；保留冻结、结算及到期门槛。",
@@ -129,7 +130,7 @@
         "R344-016",
         "R344-017"
       ],
-      "blob": "b2df326664e1ef5ff035225695e0c5679e193b32"
+      "blob": "05ad68167adc7b813a4436c2df632e6ed53ead02"
     },
     "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java": {
       "reason": "从成功写入的研究原件经原始 commit receipt 联结当前 owner/source；等待、控制、产物及真实下游消费分别计数。",
@@ -157,7 +158,7 @@
       "issueIds": [
         "R344-017"
       ],
-      "blob": "f930c426f885f462227cbe9d206333a72d13be6b"
+      "blob": "4cebbf316e2238c77bb9178b5e7de2fbebd25978"
     },
     "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java": {
       "reason": "仅原 backlog 退回的 ADMISSION/ROLLED_BACK 可重用同一冻结批，未知提交仍重开已有收据。 / 绑定六种真实准备阶段、owner、fence、输入、负载、commitKey；保留冻结、结算及到期门槛。 / 从成功写入的研究原件经原始 commit receipt 联结当前 owner/source；等待、控制、产物及真实下游消费分别计数。",
@@ -233,7 +234,7 @@
         "R344-016",
         "R344-017"
       ],
-      "blob": "b8fc8679743e5a1c4188f8fdccdc627fd4fb327a"
+      "blob": "881f53012e58ea981c09f4509b1ea39763f60b24"
     },
     "release/release_identity.properties": {
       "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
@@ -243,7 +244,7 @@
         "R344-016",
         "R344-017"
       ],
-      "blob": "673cca6e0b57c7bd926bb1ef1a289c4150e13931"
+      "blob": "519a0c6110abbffcdf28239b44e2edbc3fbcc537"
     },
     "release/release_manifest.json": {
       "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
@@ -253,7 +254,7 @@
         "R344-016",
         "R344-017"
       ],
-      "blob": "82d6673d088c26c4538b2931aa8ef173b0076f75"
+      "blob": "fd9d558447b2df543b0e2693b01dd759c06287c5"
     },
     "release/research_dependencies_r967.json": {
       "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
@@ -283,7 +284,7 @@
         "R344-016",
         "R344-017"
       ],
-      "blob": "3390f71ce01755db6fe4f176cf6382bdae8be40f"
+      "blob": "01937919eecf6b3cad4aceef60e74aed88ee80b7"
     },
     "tools/r344/build_identity.py": {
       "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
@@ -313,7 +314,7 @@
         "R344-016",
         "R344-017"
       ],
-      "blob": "8bcb4ab35571e60ecf5f47748171d7bd68b3bd1e"
+      "blob": "9e1ef8acf37e5518875cbd491d51090d906b7e69"
     }
   }
 }

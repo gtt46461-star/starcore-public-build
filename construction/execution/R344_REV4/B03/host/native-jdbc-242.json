@@ -1,0 +1,111 @@
+{
+  "scope": "HOST_NATIVE_SQLITE_JDBC",
+  "sourceCommit": "40e22e5bad3203231672792c1c1a73bbf17fe696",
+  "baseDriverSha256": "989ebf9f9352479971b69ad0cd2a80f45917f146b4b19358c96264ef0c492256",
+  "adapterSha256": "1b5f6ad55debd00c626eb493fea1c45ce4dbd291c99b0b036e2a2dc14a3f097f",
+  "typedContractDriverSha256": "b457111b94882ef93a750cd3a5f3ac8958aaa274adf3c52f8cc1f8b5fdfe2979",
+  "sqliteJarSha256": "4a4832720a65eaf7f4d6fd7ede52087b994dc5633c076f9e994dc0c8b4b0b4fa",
+  "placeholderSha256": "784e803c1eb4a131d553faf90ce75f9c531bf63bfac54c6ddfbb99ada6203a64",
+  "cases": [
+    {
+      "argv": [
+        "/workspace/starcore-environment/venv/bin/python",
+        "-B",
+        "/tmp/b03-scheduler-jdbc-xlpo8sly/host.py",
+        "--prepare-contention",
+        "/tmp/b03-scheduler-jdbc-xlpo8sly/native"
+      ],
+      "exitCode": 0,
+      "sha256": "9980963e461569a72c9d5ec05150434067b98ac0f457e18e8c0c88e32cc81553",
+      "observations": [
+        "R31_HOST_SOURCE_SHA256 app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java 7d7e1b6dbb25ad9f76b2ef3389db52644d1b0d289ed37b1890963118b5bb7a93",
+        "R31_HOST_SOURCE_SHA256 app/src/main/java/com/ethk3/novaonepro/TransactionSchemaCacheR941.java 609b31256f757a9e463973e2d93f9a1492f316187206eb1f33fd56f3db2b53eb",
+        "R31_HOST_SOURCE_SHA256 app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java df6ec7ddcad1affc0639713be32aebfab5f025c76b6188fb0698fa78b4e7342e",
+        "R31_HOST_SOURCE_SHA256 app/src/main/java/com/ethk3/novaonepro/strategyv2/FailureDispositionR31.java 31785542b7c3dc0e30368006f061e23ba30451ad74d1aaeef8e40c676a12c3f0",
+        "R31_HOST_SOURCE_SHA256 app/src/main/java/com/ethk3/novaonepro/strategyv2/SchemaR27.java 6030534c81198cf0bf61af19f7ff323c98ebc30e15eb2a94517daf26c907537c",
+        "R31_HOST_SOURCE_SHA256 app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java fa7942bbf85f6a1bc1fd4ba8724e38443d5f95e6ffe36650619c27296a59464c",
+        "R31_HOST_SOURCE_SHA256 app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldFaultsR31.java 2f858a6d5dc057a546d04b187471938b5dc55cde715c49ac17e8a223fcdfd02d",
+        "R31_CONTENTION_SNAPSHOT_READY /tmp/b03-scheduler-jdbc-xlpo8sly/native/snapshot.json"
+      ]
+    },
+    {
+      "argv": [
+        "java",
+        "-Xmx512m",
+        "-cp",
+        "/tmp/b03-scheduler-jdbc-xlpo8sly/native/platform:/tmp/b03-scheduler-jdbc-xlpo8sly/native/production:/tmp/b03-scheduler-jdbc-xlpo8sly/native/test:/tmp/b03-scheduler-jdbc-xlpo8sly/native/support-classes:/tmp/b03-scheduler-jdbc-xlpo8sly/native/sqlite-jdbc.jar:/tmp/b03-scheduler-jdbc-xlpo8sly/native/android.jar",
+        "com.ethk3.novaonepro.R31WriteProtocolHost",
+        "/tmp/b03-scheduler-jdbc-xlpo8sly/transaction.db"
+      ],
+      "exitCode": 0,
+      "sha256": "2457dc6f1b540499cc9744448e678002517cb0078321400c794b1a1c14013d3c",
+      "observations": [
+        "R31_DIAGNOSTIC_HOST_PASS phases=9 model_sample_settlement_once=true required_cleanup=true",
+        "R31_UNKNOWN_RECEIPT_HOST_PASS independent_readback=true commit_ack_failure_once=true rollback_redo=true unavailable_unknown=true payload_conflict=true",
+        "R31_COMPATIBILITY_HOST_PASS null=true legacy_outer_rollback=true nested_durable_rejected=true native_constraint=true interrupt=true lock_wait_retry=true unknown_priority_observable=true",
+        "R31_PROCESS_FATAL_BOUNDARY_HOST_PASS nested_diagnostic_phases=6 original_LinkageError_identity=true typed_body_LinkageError_and_synthetic_OOM_identity=true cleanup=true committed_receipt_replay=true storage_fatal_separate=true",
+        "R31_QUEUE_LATE_CANCEL_HOST_PASS SQL_and_cursor_rollback=true cancellation_token_released=true next_submit_resumes=true",
+        "R31_WRITE_PROTOCOL_HOST_PASS scope=actual_production_sources_and_native_SQLite_HOST_adapters_NOT_Android_NOT_device_NOT_soak_NOT_natural_quality"
+      ]
+    },
+    {
+      "argv": [
+        "java",
+        "-Xmx512m",
+        "-cp",
+        "/tmp/b03-scheduler-jdbc-xlpo8sly/native/platform:/tmp/b03-scheduler-jdbc-xlpo8sly/native/production:/tmp/b03-scheduler-jdbc-xlpo8sly/native/test:/tmp/b03-scheduler-jdbc-xlpo8sly/native/support-classes:/tmp/b03-scheduler-jdbc-xlpo8sly/native/sqlite-jdbc.jar:/tmp/b03-scheduler-jdbc-xlpo8sly/native/android.jar",
+        "com.ethk3.novaonepro.R31WriteProtocolHost",
+        "/tmp/b03-scheduler-jdbc-xlpo8sly/halt.db",
+        "halt-after-commit"
+      ],
+      "exitCode": 73,
+      "sha256": "27941f057b12f217f30a174adda602a055a5bcb56f7f4ac77299acbd58b7d6f0",
+      "observations": []
+    },
+    {
+      "argv": [
+        "java",
+        "-Xmx512m",
+        "-cp",
+        "/tmp/b03-scheduler-jdbc-xlpo8sly/native/platform:/tmp/b03-scheduler-jdbc-xlpo8sly/native/production:/tmp/b03-scheduler-jdbc-xlpo8sly/native/test:/tmp/b03-scheduler-jdbc-xlpo8sly/native/support-classes:/tmp/b03-scheduler-jdbc-xlpo8sly/native/sqlite-jdbc.jar:/tmp/b03-scheduler-jdbc-xlpo8sly/native/android.jar",
+        "com.ethk3.novaonepro.R31WriteProtocolHost",
+        "/tmp/b03-scheduler-jdbc-xlpo8sly/halt.db",
+        "reopen-after-halt"
+      ],
+      "exitCode": 0,
+      "sha256": "ee0e10c8d04612110e77ef0d9fe2fc723896978ce1f3040151fc9b47f55ede3d",
+      "observations": [
+        "R31_REAL_HOST_JVM_HALT_RECOVERY_PASS after_durable_commit_before_ack=true fresh_JVM_receipt_replay=true duplicate_model_update=0 scope=HOST_NOT_ANDROID_PROCESS_KILL"
+      ]
+    },
+    {
+      "argv": [
+        "javac",
+        "-cp",
+        "/tmp/b03-scheduler-jdbc-xlpo8sly/native/platform:/tmp/b03-scheduler-jdbc-xlpo8sly/native/production:/tmp/b03-scheduler-jdbc-xlpo8sly/native/test:/tmp/b03-scheduler-jdbc-xlpo8sly/native/support-classes:/tmp/b03-scheduler-jdbc-xlpo8sly/native/sqlite-jdbc.jar:/tmp/b03-scheduler-jdbc-xlpo8sly/native/android.jar",
+        "-d",
+        "/tmp/b03-scheduler-jdbc-xlpo8sly",
+        "/workspace/r344-state/construction/execution/R344_REV4/B03/probes/PlaceholderReadback.java"
+      ],
+      "exitCode": 0,
+      "sha256": "27941f057b12f217f30a174adda602a055a5bcb56f7f4ac77299acbd58b7d6f0",
+      "observations": []
+    },
+    {
+      "argv": [
+        "java",
+        "-cp",
+        "/tmp/b03-scheduler-jdbc-xlpo8sly:/tmp/b03-scheduler-jdbc-xlpo8sly/native/platform:/tmp/b03-scheduler-jdbc-xlpo8sly/native/production:/tmp/b03-scheduler-jdbc-xlpo8sly/native/test:/tmp/b03-scheduler-jdbc-xlpo8sly/native/support-classes:/tmp/b03-scheduler-jdbc-xlpo8sly/native/sqlite-jdbc.jar:/tmp/b03-scheduler-jdbc-xlpo8sly/native/android.jar",
+        "com.ethk3.novaonepro.strategyv2.PlaceholderReadback"
+      ],
+      "exitCode": 0,
+      "sha256": "ce0581d91baf5b3aaf3d94c0fe755d6d343dd15470d323de12e734f205d07164",
+      "observations": [
+        "source=40e22e5bad3203231672792c1c1a73bbf17fe696 prepared=true case=empty data={r27-replay-dataset={attempt=1, claim=1, prepared=1, admitted=1, wait=0, noNewEvent=0, control=0, artifactCommitted=0, consumed=0, unverified=1, artifactWindowLimit=32, sourceCommit=40e22e5bad3203231672792c1c1a73bbf17fe696}}",
+        "source=40e22e5bad3203231672792c1c1a73bbf17fe696 prepared=true case=truncated data={r27-replay-dataset={attempt=1, claim=1, prepared=1, admitted=1, wait=0, noNewEvent=0, control=0, artifactCommitted=0, consumed=0, unverified=1, artifactWindowLimit=32, sourceCommit=40e22e5bad3203231672792c1c1a73bbf17fe696}}"
+      ]
+    }
+  ],
+  "originalExpectation": "LOCK_BUSY",
+  "productionDeadline": "TEMP_TIMEOUT/WAIT/ROLLED_BACK/CP3_DB_BUSY_DEADLINE"
+}

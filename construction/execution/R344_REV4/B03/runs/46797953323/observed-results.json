@@ -1,0 +1,110 @@
+{
+  "run": "46797953323",
+  "versionCode": 577311240,
+  "sourceCommit": "48ed5d1ebb16a99c681e2f212fcda83f3d578ebe",
+  "apkSha256": "8ac4ef2b4d26589a573e1127a274173c62b1a65be5ade12aadb63473ed23165d",
+  "dispatchCommit": "270accfaaa95b63c401583726d59ef5ede1e3426",
+  "downloadedArtifact": 15567123814,
+  "downloadedSha256": "39cd44ddc5b6166319984b9ad5ac7ce82ffa3b6164d494c91f25e9cbe77b204c",
+  "upgradedFrom": 577311238,
+  "device": "Android API 34 x86_64 CI emulator",
+  "originals": {
+    "b03-cold-ready.jsonl": {
+      "member": "engineering/b03-cold-ready.jsonl",
+      "sha256": "fcfb03411719cdc5d6d4b7d6cd23dabe69659d04707408fc4ab0222b3eef5bea"
+    },
+    "b03-fair.log": {
+      "member": "engineering/b03-fair.log",
+      "sha256": "a384ac17e0dc6398f33d0109384d4307cabf77445c6be3f5877b3cf36de90fa3"
+    },
+    "b03-funnel.log": {
+      "member": "engineering/b03-funnel.log",
+      "sha256": "71ad8fcec706ee67bfb60dd561ad378964c8e9e5657b9889f540f2fac34801e0"
+    },
+    "b03-legacy-size.json": {
+      "member": "engineering/b03-legacy-size.json",
+      "sha256": "79ff05aa4dd462aad9a1d322c981e9b52e6da8068d8034c13f5183af049fa7eb"
+    },
+    "b03-legacy-size.log": {
+      "member": "engineering/b03-legacy-size.log",
+      "sha256": "0d18c746c046681916caf8588266a5dc8d3fea922dc5296818a9604179902d71"
+    },
+    "b03-native.json": {
+      "member": "engineering/b03-native.json",
+      "sha256": "606d3df72825c0bba00e516931b5d451063b1485398d2d10b4dae04913998955"
+    },
+    "b03-retry.log": {
+      "member": "engineering/b03-retry.log",
+      "sha256": "d449a509053b5d2feda2a845265d3a43bd260dafad3dca8ae18a362ee0bd8fc7"
+    },
+    "b03-scheduler-junit.log": {
+      "member": "engineering/b03-scheduler-junit.log",
+      "sha256": "20e277b8753a5ca19945808fa0d606a68f5500036e3f4dbad708973e618f0c61"
+    },
+    "b03-scheduler-junit.xml": {
+      "member": "engineering/b03-scheduler-junit.xml",
+      "sha256": "517c4b2ddfced83579daed5cb460eaa5e3fd32ef471c67dcb81bdc057e12b183"
+    },
+    "b03-startup.log": {
+      "member": "engineering/b03-startup.log",
+      "sha256": "4a9f474bdc4bb9b822a3398d2b907135d7632cf4d22a2aa52418f60e94fbfd45"
+    },
+    "b03-unit-kills.jsonl": {
+      "member": "engineering/b03-unit-kills.jsonl",
+      "sha256": "17dcfacf456d01abc89dd18f73b41de4973de6be99ac90903066aba78d31f851"
+    },
+    "b03-upgrade-startup.json": {
+      "member": "engineering/b03-upgrade-startup.json",
+      "sha256": "45d2920fcd3cb9fbb849212d4b2168e4e8f26e614a7d4a8767e33bc30acc20f1"
+    }
+  },
+  "failures": {
+    "funnel": "java.lang.AssertionError: Actual task receipt survived the publish and control attempts: expected 1, got 0",
+    "retry": "java.lang.AssertionError: Production admission rejected immutable slice"
+  },
+  "coldStart": {
+    "apkSha256": "8ac4ef2b4d26589a573e1127a274173c62b1a65be5ade12aadb63473ed23165d",
+    "batch": "B03",
+    "mainReadyP95Ns": 145360540,
+    "predecessor": {
+      "apkSha256": "0ee5c1ecb20c768dfa3612662381d813c4ca20cae409b21737d06fc9ed7cdf5b",
+      "ciRun": "46786133341",
+      "sourceCommit": "2dee8485f564198ce3e99e027ff2bc3949b91628",
+      "sourceTree": "f08ed61e8039d930a3b6aade4ba4c6e3a49a79b5",
+      "versionCode": 577311238
+    },
+    "researchReadyP95Ns": 2852824164,
+    "run": "46797953323",
+    "samples": 5,
+    "scope": "R344-b03-cover-162f8be378764bdd9c4641d1240ef255",
+    "sourceCommit": "48ed5d1ebb16a99c681e2f212fcda83f3d578ebe",
+    "sourceTree": "a176a99df8f1cf938ea47a39b977b080da8255b3",
+    "units": 116
+  },
+  "fixture": {
+    "databaseFileBytes": 5029736448,
+    "fixture": "DISPOSABLE_SQLITE_SIZE_FIXTURE",
+    "installedVersion": 577311238,
+    "logicalPayloadBytes": 5007998976,
+    "rows": 597,
+    "schemaVersion": 36,
+    "source": "2dee8485f564198ce3e99e027ff2bc3949b91628",
+    "verifiedSentinels": 3
+  },
+  "distinctUnitKills": 116,
+  "nativeCompleted": {
+    "fair": {
+      "continuousPressureMs": 30428,
+      "fence": 1,
+      "inputSnapshot": "76026f5881a25855f13a233e8673eeb311d23d83b0487c76a1810ba3674b752d",
+      "owner": "engineering-r344-dataset",
+      "pageCommit": "67565162152ddfdae11a6a9842c73b7b6dec8112e173a95150b93ae61634141b",
+      "pagePayload": "5de8448008dbbaa2d135ddd4bd7a1747ba8534ebb0555880b19b11b5bd8fdfee"
+    },
+    "startup": {
+      "afterRevision": "2a48da8e62af55c52c3b8f5a641ea5f47b75bf33a1f2c0b121518e4f00a939d1",
+      "beforeRevision": "9bc36f09d1a6c2b41fdd2fb9c5dc6e187090abbf3ab2b025c9f2fc99ab939ab1",
+      "receiptsAfterReject": 2
+    }
+  }
+}
