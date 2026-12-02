@@ -1,0 +1,875 @@
+{
+  "activityEvents": [
+    {
+      "activity": "HOME",
+      "clock": "12-02 14:55:41.043",
+      "event": "wm_on_start_called"
+    },
+    {
+      "activity": "HOME",
+      "clock": "12-02 14:55:41.044",
+      "event": "wm_on_resume_called"
+    },
+    {
+      "activity": "HOME",
+      "clock": "12-02 14:56:35.363",
+      "event": "wm_pause_activity"
+    },
+    {
+      "activity": "STARCORE",
+      "clock": "12-02 14:56:35.427",
+      "event": "wm_on_start_called"
+    },
+    {
+      "activity": "STARCORE",
+      "clock": "12-02 14:56:35.431",
+      "event": "wm_on_resume_called"
+    },
+    {
+      "activity": "HOME",
+      "clock": "12-02 14:56:36.010",
+      "event": "wm_on_stop_called"
+    },
+    {
+      "activity": "HOME",
+      "clock": "12-02 14:56:36.083",
+      "event": "wm_new_intent"
+    },
+    {
+      "activity": "STARCORE",
+      "clock": "12-02 14:56:36.083",
+      "event": "wm_pause_activity"
+    },
+    {
+      "activity": "HOME",
+      "clock": "12-02 14:56:36.084",
+      "event": "wm_resume_activity"
+    },
+    {
+      "activity": "HOME",
+      "clock": "12-02 14:56:36.086",
+      "event": "wm_on_start_called"
+    },
+    {
+      "activity": "HOME",
+      "clock": "12-02 14:56:36.099",
+      "event": "wm_on_resume_called"
+    },
+    {
+      "activity": "STARCORE",
+      "clock": "12-02 14:56:36.604",
+      "event": "wm_on_stop_called"
+    }
+  ],
+  "analysisAttempts": [
+    {
+      "elapsedMs": 7,
+      "lastStages": [
+        "HISTORY",
+        "INTERRUPTED",
+        "DBTX75",
+        "R914_TELEMETRY_STATE_BATCH",
+        "COMMITTED",
+        "DBTX75",
+        "R914_TELEMETRY_STATE_BATCH",
+        "COMMITTED",
+        "DBTX75",
+        "R914_TELEMETRY_STATE_BATCH",
+        "COMMITTED",
+        "DBTX75",
+        "R914_TELEMETRY_STATE_BATCH",
+        "COMMITTED",
+        "DBTX75",
+        "R914_TELEMETRY_STATE_BATCH",
+        "COMMITTED",
+        "DBTX75",
+        "R914_TELEMETRY_STATE_BATCH",
+        "COMMITTED"
+      ],
+      "reasonCodes": [
+        "R31_PHASES",
+        "R31_DEPENDENCY_HISTORY_BOOTSTRAP_PENDING",
+        "java.lang.IllegalStateException"
+      ],
+      "status": "NOT_COMMITTED",
+      "target": "202612020902"
+    },
+    {
+      "elapsedMs": 584,
+      "lastStages": [
+        "R932_DOMAIN_ROUTE",
+        "COMMITTED",
+        "DBTX75",
+        "R30_DECISION_EXPLAIN",
+        "COMMITTED",
+        "DBTX75",
+        "R914_TELEMETRY_STATE_BATCH",
+        "COMMITTED",
+        "DBTX75",
+        "R914_TELEMETRY_STATE_BATCH",
+        "COMMITTED",
+        "DBTX75",
+        "R914_TELEMETRY_STATE_BATCH",
+        "COMMITTED",
+        "DBTX75",
+        "R914_TELEMETRY_STATE_BATCH",
+        "COMMITTED",
+        "DBTX75",
+        "R914_TELEMETRY_STATE_BATCH",
+        "COMMITTED"
+      ],
+      "reasonCodes": [
+        "R31_PHASES"
+      ],
+      "status": "CANONICAL_COMMITTED",
+      "target": "202612020900"
+    },
+    {
+      "elapsedMs": 598,
+      "lastStages": [
+        "R914_TELEMETRY_STATE_BATCH",
+        "COMMITTED",
+        "DBTX75",
+        "R932_DOMAIN_ROUTE",
+        "COMMITTED",
+        "DBTX75",
+        "R30_DECISION_EXPLAIN",
+        "COMMITTED",
+        "DBTX75",
+        "R914_TELEMETRY_STATE_BATCH",
+        "COMMITTED",
+        "DBTX75",
+        "R914_TELEMETRY_STATE_BATCH",
+        "COMMITTED",
+        "DBTX75",
+        "R914_TELEMETRY_STATE_BATCH",
+        "COMMITTED",
+        "DBTX75",
+        "R914_TELEMETRY_STATE_BATCH",
+        "COMMITTED"
+      ],
+      "reasonCodes": [
+        "R31_PHASES"
+      ],
+      "status": "CANONICAL_COMMITTED",
+      "target": "202612020899"
+    },
+    {
+      "elapsedMs": 2941,
+      "lastStages": [
+        "R914_TELEMETRY_STATE_BATCH",
+        "COMMITTED",
+        "DBTX75",
+        "R932_DOMAIN_ROUTE",
+        "COMMITTED",
+        "DBTX75",
+        "R30_DECISION_EXPLAIN",
+        "COMMITTED",
+        "DBTX75",
+        "R914_TELEMETRY_STATE_BATCH",
+        "COMMITTED",
+        "DBTX75",
+        "R914_TELEMETRY_STATE_BATCH",
+        "COMMITTED",
+        "DBTX75",
+        "R914_TELEMETRY_STATE_BATCH",
+        "COMMITTED",
+        "DBTX75",
+        "R914_TELEMETRY_STATE_BATCH",
+        "COMMITTED"
+      ],
+      "reasonCodes": [
+        "R31_PHASES"
+      ],
+      "status": "CANONICAL_COMMITTED",
+      "target": "202612020898"
+    }
+  ],
+  "analysisRequests": [
+    {
+      "attempts": 1,
+      "base": "202612020901",
+      "deadline": 1796223695212,
+      "errorCodes": [
+        "R31_DEPENDENCY_HISTORY_BOOTSTRAP_PENDING",
+        "java.lang.IllegalStateException"
+      ],
+      "finished": 0,
+      "firstErrorCodes": [
+        "R31_DEPENDENCY_HISTORY_BOOTSTRAP_PENDING",
+        "java.lang.IllegalStateException"
+      ],
+      "requested": 1796223635801,
+      "stage": "RETRY_WAIT",
+      "started": 1796223635813,
+      "status": "RETRY_WAIT",
+      "target": "202612020902"
+    },
+    {
+      "attempts": 1,
+      "base": "202612020899",
+      "deadline": 1796223575212,
+      "errorCodes": [],
+      "finished": 1796223515832,
+      "firstErrorCodes": [],
+      "requested": 1796223515315,
+      "stage": "CANONICAL_COMMITTED",
+      "started": 1796223515352,
+      "status": "CANONICAL_COMMITTED",
+      "target": "202612020900"
+    },
+    {
+      "attempts": 1,
+      "base": "202612020898",
+      "deadline": 1796223515212,
+      "errorCodes": [],
+      "finished": 1796223455956,
+      "firstErrorCodes": [],
+      "requested": 1796223455390,
+      "stage": "CANONICAL_COMMITTED",
+      "started": 1796223455409,
+      "status": "CANONICAL_COMMITTED",
+      "target": "202612020899"
+    },
+    {
+      "attempts": 1,
+      "base": "202612020897",
+      "deadline": 1796223455212,
+      "errorCodes": [],
+      "finished": 1796223399190,
+      "firstErrorCodes": [],
+      "requested": 1796223396389,
+      "stage": "CANONICAL_COMMITTED",
+      "started": 1796223396415,
+      "status": "CANONICAL_COMMITTED",
+      "target": "202612020898"
+    }
+  ],
+  "appState": {
+    "analysis_status": [],
+    "analysis_summary": [],
+    "draw_save_error": [],
+    "last_error": [],
+    "r30_foldback_error": [
+      "F01_WRITE_FAILED",
+      "R30_FOLDBACK_STATE",
+      "com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31"
+    ],
+    "r34_last_draw_source_to_commit": [],
+    "r365_last_analysis_failure": [
+      "R31_DEPENDENCY_HISTORY_BOOTSTRAP_PENDING",
+      "java.lang.IllegalStateException"
+    ],
+    "r365_last_analysis_transition": [],
+    "r365_last_claim_code": [],
+    "r908_current_exact_retry_status": [
+      "PREDRAW_CANONICAL_TERMINAL"
+    ]
+  },
+  "businessTimeline": [
+    [
+      "202612020902",
+      "REQUESTED",
+      "REQUESTED",
+      1
+    ],
+    [
+      "202612020902",
+      "ACCEPTED",
+      "ACCEPTED",
+      1
+    ],
+    [
+      "202612020902",
+      "STARTED",
+      "RUNNING",
+      1
+    ],
+    [
+      "202612020901",
+      "SETTLED",
+      "NO_PREDRAW_CANONICAL_TERMINAL",
+      1
+    ],
+    [
+      "202612020900",
+      "REQUESTED",
+      "REQUESTED",
+      1
+    ],
+    [
+      "202612020900",
+      "ACCEPTED",
+      "ACCEPTED",
+      1
+    ],
+    [
+      "202612020900",
+      "STARTED",
+      "RUNNING",
+      1
+    ],
+    [
+      "202612020900",
+      "HISTORY_BOUND",
+      "HISTORY_FROZEN",
+      1
+    ],
+    [
+      "202612020900",
+      "FROZEN",
+      "PIT_FROZEN",
+      1
+    ],
+    [
+      "202612020900",
+      "CANONICAL",
+      "CANONICAL_COMMITTED",
+      1
+    ],
+    [
+      "202612020899",
+      "REQUESTED",
+      "REQUESTED",
+      1
+    ],
+    [
+      "202612020899",
+      "ACCEPTED",
+      "ACCEPTED",
+      1
+    ],
+    [
+      "202612020899",
+      "STARTED",
+      "RUNNING",
+      1
+    ],
+    [
+      "202612020899",
+      "HISTORY_BOUND",
+      "HISTORY_FROZEN",
+      1
+    ],
+    [
+      "202612020899",
+      "FROZEN",
+      "PIT_FROZEN",
+      1
+    ],
+    [
+      "202612020899",
+      "CANONICAL",
+      "CANONICAL_COMMITTED",
+      1
+    ],
+    [
+      "202612020899",
+      "SETTLED",
+      "COMPLETED",
+      1
+    ],
+    [
+      "202612020898",
+      "REQUESTED",
+      "REQUESTED",
+      1
+    ],
+    [
+      "202612020898",
+      "ACCEPTED",
+      "ACCEPTED",
+      1
+    ],
+    [
+      "202612020898",
+      "STARTED",
+      "RUNNING",
+      1
+    ],
+    [
+      "202612020898",
+      "HISTORY_BOUND",
+      "HISTORY_FROZEN",
+      1
+    ],
+    [
+      "202612020898",
+      "FROZEN",
+      "PIT_FROZEN",
+      1
+    ],
+    [
+      "202612020898",
+      "CANONICAL",
+      "CANONICAL_COMMITTED",
+      1
+    ],
+    [
+      "202612020898",
+      "SETTLED",
+      "COMPLETED",
+      1
+    ],
+    [
+      "202612020897",
+      "SETTLED",
+      "NO_PREDRAW_CANONICAL_TERMINAL",
+      1
+    ]
+  ],
+  "cadenceReadback": "ORIGINAL_FILE_UNAVAILABLE",
+  "caseStatus": "PASSED",
+  "controllerError": null,
+  "criticalPath": [],
+  "fetchReceiptCounts": [
+    [
+      "HTTP_PAYLOAD_ACCEPTED",
+      200,
+      "202612020901",
+      1
+    ],
+    [
+      "HTTP_PAYLOAD_ACCEPTED",
+      200,
+      "202612020899",
+      61
+    ],
+    [
+      "PAYLOAD_REJECTED_BUSINESS",
+      200,
+      "202612020899",
+      90
+    ],
+    [
+      "HTTP_PAYLOAD_ACCEPTED",
+      200,
+      "202612020898",
+      64
+    ],
+    [
+      "HTTP_PAYLOAD_ACCEPTED",
+      200,
+      "202612020897",
+      64
+    ]
+  ],
+  "identity": {
+    "apkSha256": "bf1505591faa603de66862f0f09fb2924b36c92178661ca656318cc185b954a4",
+    "batch": "B04",
+    "case": "activity-stopped",
+    "run": "46902182616",
+    "sourceCommit": "fbfc5d86f25616e1728515e13e75117cf9994e15",
+    "sourceTree": "0176f185daee6716e35ead9b88c83ccd6f10e296"
+  },
+  "installedApkSha256": "bf1505591faa603de66862f0f09fb2924b36c92178661ca656318cc185b954a4",
+  "liveJavaThreads": [
+    {
+      "elapsedSecondsAfterLaunch": 35,
+      "status": "READ",
+      "threads": {},
+      "topActivity": "HOME"
+    },
+    {
+      "elapsedSecondsAfterLaunch": 70,
+      "status": "READ",
+      "threads": {
+        "eth_k3_analysis_channel": [
+          "android.os.MessageQueue.nativePollOnce",
+          "android.os.MessageQueue.next",
+          "android.os.Looper.loopOnce",
+          "android.os.Looper.loop",
+          "android.os.HandlerThread.run"
+        ],
+        "eth_k3_fetch_channel": [
+          "android.os.MessageQueue.nativePollOnce",
+          "android.os.MessageQueue.next",
+          "android.os.Looper.loopOnce",
+          "android.os.Looper.loop",
+          "android.os.HandlerThread.run"
+        ],
+        "starcore-latest-http-deadline": [
+          "java.util.concurrent.locks.LockSupport.parkNanos",
+          "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos",
+          "java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take",
+          "java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take",
+          "java.util.concurrent.ThreadPoolExecutor.getTask",
+          "java.util.concurrent.ThreadPoolExecutor.runWorker",
+          "java.util.concurrent.ThreadPoolExecutor$Worker.run"
+        ],
+        "starcore-r26-continuous-research": [
+          "com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.await",
+          "com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.run",
+          "com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.$r8$lambda$VjN9FcawY_8rM27fd8sL3o2yNgM",
+          "com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26$$ExternalSyntheticLambda36.run"
+        ],
+        "starcore-r31-resource-controller": [
+          "java.util.concurrent.locks.LockSupport.parkNanos",
+          "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos",
+          "java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take",
+          "java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take",
+          "java.util.concurrent.ThreadPoolExecutor.getTask",
+          "java.util.concurrent.ThreadPoolExecutor.runWorker",
+          "java.util.concurrent.ThreadPoolExecutor$Worker.run"
+        ],
+        "starcore-r341-deferred-evidence": [
+          "android.os.MessageQueue.nativePollOnce",
+          "android.os.MessageQueue.next",
+          "android.os.Looper.loopOnce",
+          "android.os.Looper.loop",
+          "android.os.HandlerThread.run"
+        ],
+        "starcore-r341-realtime-read": [
+          "java.util.concurrent.locks.LockSupport.park",
+          "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block",
+          "java.util.concurrent.ForkJoinPool.unmanagedBlock",
+          "java.util.concurrent.ForkJoinPool.managedBlock",
+          "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await",
+          "java.util.concurrent.LinkedBlockingQueue.take",
+          "java.util.concurrent.ThreadPoolExecutor.getTask",
+          "java.util.concurrent.ThreadPoolExecutor.runWorker",
+          "java.util.concurrent.ThreadPoolExecutor$Worker.run"
+        ],
+        "starcore_b07_analysis_watchdog": [
+          "android.os.MessageQueue.nativePollOnce",
+          "android.os.MessageQueue.next",
+          "android.os.Looper.loopOnce",
+          "android.os.Looper.loop",
+          "android.os.HandlerThread.run"
+        ],
+        "starcore_b07_runtime_guard": [
+          "android.os.MessageQueue.nativePollOnce",
+          "android.os.MessageQueue.next",
+          "android.os.Looper.loopOnce",
+          "android.os.Looper.loop",
+          "android.os.HandlerThread.run"
+        ],
+        "starcore_r32_startup_init": [
+          "android.os.MessageQueue.nativePollOnce",
+          "android.os.MessageQueue.next",
+          "android.os.Looper.loopOnce",
+          "android.os.Looper.loop",
+          "android.os.HandlerThread.run"
+        ],
+        "starcore_r334_writer_fault_control": [
+          "android.os.MessageQueue.nativePollOnce",
+          "android.os.MessageQueue.next",
+          "android.os.Looper.loopOnce",
+          "android.os.Looper.loop",
+          "android.os.HandlerThread.run"
+        ],
+        "starcore_r335_fault_original": [
+          "java.util.concurrent.locks.LockSupport.park",
+          "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block",
+          "java.util.concurrent.ForkJoinPool.unmanagedBlock",
+          "java.util.concurrent.ForkJoinPool.managedBlock",
+          "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await",
+          "java.util.concurrent.ArrayBlockingQueue.take",
+          "java.util.concurrent.ThreadPoolExecutor.getTask",
+          "java.util.concurrent.ThreadPoolExecutor.runWorker",
+          "java.util.concurrent.ThreadPoolExecutor$Worker.run",
+          "com.ethk3.novaonepro.RuntimeFaultMaintenanceR335.lambda$new$0",
+          "com.ethk3.novaonepro.RuntimeFaultMaintenanceR335$$ExternalSyntheticLambda1.run"
+        ],
+        "starcore_r817_liveness": [
+          "android.os.MessageQueue.nativePollOnce",
+          "android.os.MessageQueue.next",
+          "android.os.Looper.loopOnce",
+          "android.os.Looper.loop",
+          "android.os.HandlerThread.run"
+        ],
+        "starcore_r908_autonomous_research": [
+          "android.os.MessageQueue.nativePollOnce",
+          "android.os.MessageQueue.next",
+          "android.os.Looper.loopOnce",
+          "android.os.Looper.loop",
+          "android.os.HandlerThread.run"
+        ],
+        "starcore_r908_settlement_recovery": [
+          "android.os.MessageQueue.nativePollOnce",
+          "android.os.MessageQueue.next",
+          "android.os.Looper.loopOnce",
+          "android.os.Looper.loop",
+          "android.os.HandlerThread.run"
+        ],
+        "starcore_r973_clock_only": [
+          "android.os.MessageQueue.nativePollOnce",
+          "android.os.MessageQueue.next",
+          "android.os.Looper.loopOnce",
+          "android.os.Looper.loop",
+          "android.os.HandlerThread.run"
+        ],
+        "starcore_ui_diagnostics": [
+          "android.os.MessageQueue.nativePollOnce",
+          "android.os.MessageQueue.next",
+          "android.os.Looper.loopOnce",
+          "android.os.Looper.loop",
+          "android.os.HandlerThread.run"
+        ]
+      },
+      "topActivity": "HOME"
+    },
+    {
+      "elapsedSecondsAfterLaunch": 105,
+      "status": "READ",
+      "threads": {
+        "eth_k3_analysis_channel": [
+          "android.os.MessageQueue.nativePollOnce",
+          "android.os.MessageQueue.next",
+          "android.os.Looper.loopOnce",
+          "android.os.Looper.loop",
+          "android.os.HandlerThread.run"
+        ],
+        "eth_k3_fetch_channel": [
+          "android.os.MessageQueue.nativePollOnce",
+          "android.os.MessageQueue.next",
+          "android.os.Looper.loopOnce",
+          "android.os.Looper.loop",
+          "android.os.HandlerThread.run"
+        ],
+        "starcore-latest-http-deadline": [
+          "java.util.concurrent.locks.LockSupport.parkNanos",
+          "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos",
+          "java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take",
+          "java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take",
+          "java.util.concurrent.ThreadPoolExecutor.getTask",
+          "java.util.concurrent.ThreadPoolExecutor.runWorker",
+          "java.util.concurrent.ThreadPoolExecutor$Worker.run"
+        ],
+        "starcore-r26-continuous-research": [
+          "com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.await",
+          "com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.run",
+          "com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.$r8$lambda$VjN9FcawY_8rM27fd8sL3o2yNgM",
+          "com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26$$ExternalSyntheticLambda36.run"
+        ],
+        "starcore-r31-resource-controller": [
+          "java.util.concurrent.locks.LockSupport.parkNanos",
+          "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos",
+          "java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take",
+          "java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take",
+          "java.util.concurrent.ThreadPoolExecutor.getTask",
+          "java.util.concurrent.ThreadPoolExecutor.runWorker",
+          "java.util.concurrent.ThreadPoolExecutor$Worker.run"
+        ],
+        "starcore-r341-deferred-evidence": [
+          "android.os.MessageQueue.nativePollOnce",
+          "android.os.MessageQueue.next",
+          "android.os.Looper.loopOnce",
+          "android.os.Looper.loop",
+          "android.os.HandlerThread.run"
+        ],
+        "starcore-r341-realtime-read": [
+          "java.util.concurrent.locks.LockSupport.park",
+          "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block",
+          "java.util.concurrent.ForkJoinPool.unmanagedBlock",
+          "java.util.concurrent.ForkJoinPool.managedBlock",
+          "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await",
+          "java.util.concurrent.LinkedBlockingQueue.take",
+          "java.util.concurrent.ThreadPoolExecutor.getTask",
+          "java.util.concurrent.ThreadPoolExecutor.runWorker",
+          "java.util.concurrent.ThreadPoolExecutor$Worker.run"
+        ],
+        "starcore_b07_analysis_watchdog": [
+          "android.os.MessageQueue.nativePollOnce",
+          "android.os.MessageQueue.next",
+          "android.os.Looper.loopOnce",
+          "android.os.Looper.loop",
+          "android.os.HandlerThread.run"
+        ],
+        "starcore_b07_runtime_guard": [
+          "android.os.MessageQueue.nativePollOnce",
+          "android.os.MessageQueue.next",
+          "android.os.Looper.loopOnce",
+          "android.os.Looper.loop",
+          "android.os.HandlerThread.run"
+        ],
+        "starcore_r32_startup_init": [
+          "android.os.MessageQueue.nativePollOnce",
+          "android.os.MessageQueue.next",
+          "android.os.Looper.loopOnce",
+          "android.os.Looper.loop",
+          "android.os.HandlerThread.run"
+        ],
+        "starcore_r334_writer_fault_control": [
+          "android.os.MessageQueue.nativePollOnce",
+          "android.os.MessageQueue.next",
+          "android.os.Looper.loopOnce",
+          "android.os.Looper.loop",
+          "android.os.HandlerThread.run"
+        ],
+        "starcore_r335_fault_original": [
+          "java.util.concurrent.locks.LockSupport.park",
+          "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block",
+          "java.util.concurrent.ForkJoinPool.unmanagedBlock",
+          "java.util.concurrent.ForkJoinPool.managedBlock",
+          "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await",
+          "java.util.concurrent.ArrayBlockingQueue.take",
+          "java.util.concurrent.ThreadPoolExecutor.getTask",
+          "java.util.concurrent.ThreadPoolExecutor.runWorker",
+          "java.util.concurrent.ThreadPoolExecutor$Worker.run",
+          "com.ethk3.novaonepro.RuntimeFaultMaintenanceR335.lambda$new$0",
+          "com.ethk3.novaonepro.RuntimeFaultMaintenanceR335$$ExternalSyntheticLambda1.run"
+        ],
+        "starcore_r817_liveness": [
+          "android.os.MessageQueue.nativePollOnce",
+          "android.os.MessageQueue.next",
+          "android.os.Looper.loopOnce",
+          "android.os.Looper.loop",
+          "android.os.HandlerThread.run"
+        ],
+        "starcore_r908_autonomous_research": [
+          "android.os.MessageQueue.nativePollOnce",
+          "android.os.MessageQueue.next",
+          "android.os.Looper.loopOnce",
+          "android.os.Looper.loop",
+          "android.os.HandlerThread.run"
+        ],
+        "starcore_r908_settlement_recovery": [
+          "android.os.MessageQueue.nativePollOnce",
+          "android.os.MessageQueue.next",
+          "android.os.Looper.loopOnce",
+          "android.os.Looper.loop",
+          "android.os.HandlerThread.run"
+        ],
+        "starcore_r973_clock_only": [
+          "android.os.MessageQueue.nativePollOnce",
+          "android.os.MessageQueue.next",
+          "android.os.Looper.loopOnce",
+          "android.os.Looper.loop",
+          "android.os.HandlerThread.run"
+        ],
+        "starcore_ui_diagnostics": [
+          "android.os.MessageQueue.nativePollOnce",
+          "android.os.MessageQueue.next",
+          "android.os.Looper.loopOnce",
+          "android.os.Looper.loop",
+          "android.os.HandlerThread.run"
+        ]
+      },
+      "topActivity": "HOME"
+    }
+  ],
+  "logcatCodes": [
+    "CP3_DB_BUSY_DEADLINE",
+    "F01_WRITE_FAILED",
+    "R30_FOLDBACK_STATE"
+  ],
+  "logcatExceptionTypes": [
+    "com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31",
+    "java.lang.IllegalStateException"
+  ],
+  "logcatWriterOperations": [
+    {
+      "clockPidTid": "12-02 14:56:36.949  2264  2427",
+      "codes": [],
+      "tag": "STARCORE_R30",
+      "writeResult": null
+    },
+    {
+      "clockPidTid": "12-02 14:56:36.949  2264  2427",
+      "codes": [
+        "F01_WRITE_FAILED",
+        "R30_FOLDBACK_STATE",
+        "com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31"
+      ],
+      "tag": "STARCORE_R30",
+      "writeResult": [
+        "R30_FOLDBACK_STATE",
+        "TEMP_TIMEOUT",
+        "WAIT",
+        "ROLLED_BACK"
+      ]
+    },
+    {
+      "clockPidTid": "12-02 14:56:36.949  2264  2427",
+      "codes": [
+        "CP3_DB_BUSY_DEADLINE",
+        "java.lang.IllegalStateException"
+      ],
+      "tag": "STARCORE_R30",
+      "writeResult": null
+    },
+    {
+      "clockPidTid": "12-02 14:57:02.299  2264  2427",
+      "codes": [],
+      "tag": "STARCORE_R30",
+      "writeResult": null
+    },
+    {
+      "clockPidTid": "12-02 14:57:02.299  2264  2427",
+      "codes": [
+        "F01_WRITE_FAILED",
+        "R30_FOLDBACK_STATE",
+        "com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31"
+      ],
+      "tag": "STARCORE_R30",
+      "writeResult": [
+        "R30_FOLDBACK_STATE",
+        "TEMP_TIMEOUT",
+        "WAIT",
+        "ROLLED_BACK"
+      ]
+    },
+    {
+      "clockPidTid": "12-02 14:57:02.299  2264  2427",
+      "codes": [
+        "CP3_DB_BUSY_DEADLINE",
+        "java.lang.IllegalStateException"
+      ],
+      "tag": "STARCORE_R30",
+      "writeResult": null
+    },
+    {
+      "clockPidTid": "12-02 14:57:22.311  2264  2427",
+      "codes": [],
+      "tag": "STARCORE_R30",
+      "writeResult": null
+    },
+    {
+      "clockPidTid": "12-02 14:57:22.311  2264  2427",
+      "codes": [
+        "F01_WRITE_FAILED",
+        "R30_FOLDBACK_STATE",
+        "com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31"
+      ],
+      "tag": "STARCORE_R30",
+      "writeResult": [
+        "R30_FOLDBACK_STATE",
+        "TEMP_TIMEOUT",
+        "WAIT",
+        "ROLLED_BACK"
+      ]
+    },
+    {
+      "clockPidTid": "12-02 14:57:22.311  2264  2427",
+      "codes": [
+        "CP3_DB_BUSY_DEADLINE",
+        "java.lang.IllegalStateException"
+      ],
+      "tag": "STARCORE_R30",
+      "writeResult": null
+    }
+  ],
+  "measuredScope": "DISPOSABLE_FIXTURE_ONLY",
+  "notificationPermissionGranted": true,
+  "originalController": {
+    "configured": true,
+    "connects": 280,
+    "responseIssues": {
+      "202612020897": 64,
+      "202612020898": 64,
+      "202612020899": 151,
+      "202612020901": 1
+    },
+    "tlsErrors": 0,
+    "tlsRequests": 280
+  },
+  "originalRoundClocks": [],
+  "originalSha256": "68f07c9b7a81a5b0e5ce84152796770ebb1ca0f813afe2d65bb8fa268f53c9f8",
+  "phaseSummary": null,
+  "runtime": [],
+  "timingAcceptanceEligible": false,
+  "diagnosticRun": "46908045284",
+  "diagnosticJob": "143555549358",
+  "dispatchCommit": "b26e400cdd7fa1e8168fbc81376e8134a4240377"
+}
