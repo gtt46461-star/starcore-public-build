@@ -1,0 +1,24 @@
+{
+  "card": [
+    "R344-018",
+    "R344-022"
+  ],
+  "scope": "HOST_SQLITE_PRODUCTION_COMPLETE_PAYLOAD_ROUTING_AND_RECEIPT_REOPEN",
+  "sourceCommit": "dbe2b95a5e10621aefe4fb295388f44468c68383",
+  "command": "bash /tmp/r344-b04-fetch-host/run.sh",
+  "exitCode": 0,
+  "bodySha256": "ce08b46eb15f36422827bcf5c1df9f1e9eefd89f851aa87d4dd3addd6a31e5fa",
+  "status": "HTTP_PAYLOAD_ACCEPTED",
+  "httpCode": 200,
+  "firstAvailableAt": 1796190080000,
+  "receivedAt": 1796190080000,
+  "eventRows": 1,
+  "storedEventPayloadSha256": "104b2bc04b7b48c759e5ef516d90ec3edb7134db0b8543e36fcff92368eeeefd",
+  "recomputedEventPayloadSha256": "104b2bc04b7b48c759e5ef516d90ec3edb7134db0b8543e36fcff92368eeeefd",
+  "originalRetryAfterConflictingPayload": "ACCEPTED_WITHOUT_NEW_FETCH_EVENT",
+  "priorFailure": "HTTP_PENDING_RESPONSE_IDENTITY_CONFLICT blocked replay of the original until the pending body was evicted",
+  "beforeLogSha256": "d3e33131e676271291f643647e189455450c246821d3d624f09434629e531ad7",
+  "afterLogSha256": "7110669dfb0e5f56d3ab86d7fdb2b6538511bd1ce03eb38534afcd48126511e0",
+  "fixtureSha256": "82973e6df797bcfe6daacc25eddb253a40c1671900711879b23b5441bb44bf5c",
+  "databaseSha256": "6e6b15a9dee600fd90fc1e610f9251efb8e2d626590c132f2defcd8106f6fab0"
+}

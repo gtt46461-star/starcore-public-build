@@ -1,0 +1,30 @@
+{
+  "scopeNote": "Compiled identity verified against generated BuildConfig. The fetch-writer follow-up requires its own full run.",
+  "versionCode": 577311246,
+  "sourceCommit": "708999d85e4e97bb112bbc95fe8cc567dac85555",
+  "scope": "HOST_GRADLE_REAL_OUTPUT",
+  "command": [
+    "bash",
+    "gradlew",
+    "--offline",
+    "--no-daemon",
+    "--max-workers=3",
+    "-I",
+    "/tmp/r344-host-test-heap.gradle",
+    ":app:compileDebugAndroidTestJavaWithJavac",
+    ":app:lintRelease",
+    ":app:testDebugUnitTest"
+  ],
+  "exitCode": 0,
+  "logSha256": "46245a1b4b1633985dc5f1cf26501abc4ae7af34d9fae06fe134386474677e20",
+  "junit": {
+    "tests": 731,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "junitSuites": 190,
+  "releaseLintErrors": [],
+  "lintSha256": "ac2edbfcc315a91b0e9346215d2f0c35c2116b67965a158dec07e2879b7b2429",
+  "generatedBuildConfigSha256": "2c8ddce02af587d54d410da6ee0c4606421de519aad00986155749e024f59efb"
+}
