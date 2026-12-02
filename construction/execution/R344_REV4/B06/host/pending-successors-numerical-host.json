@@ -1,0 +1,32 @@
+{
+  "pending-2bac10f86871-numerical-host.log": {
+    "source": "7923981da97cc4035c3cf73e0e1f8450f40ceb20",
+    "decoded": "1320",
+    "train": "1200",
+    "validation": "120",
+    "rows": "aee991d60fc9834639c3f40ee960cf534ea0cf7f6d6d4f83e2a449a2624a1260",
+    "checkpoint": "d71069e1a8e594a51c367c7af2916a56083961a36940fa48d03fde8cb60e144c",
+    "validationTape": "7ff37f596ae9ab49ac10e4c69d0af3cf68b1ad0ba8b3a9d38d5548d8b36ebb84",
+    "optimizerSteps": "0",
+    "hostIndependent": "1",
+    "sqlite": "0",
+    "signedAndroid": "0",
+    "quality": "NOT_ASSESSED",
+    "sha256": "0b99cb46cd11ab0072b6a73ab2937f2344a1b233efa4da766fff53fdcfe56199"
+  },
+  "pending-735ed22d0d45-numerical-host.log": {
+    "source": "7923981da97cc4035c3cf73e0e1f8450f40ceb20",
+    "decoded": "1320",
+    "train": "1200",
+    "validation": "120",
+    "rows": "db791f584cfc00f0af78d62d1c5295888df002142da815a47e6a7ed0c421fae6",
+    "checkpoint": "28de8cb077a903526efd461e1cff85be7f5b1f3b6002ef81a364043a0ff3544a",
+    "validationTape": "eb734311af5c1b4dfa9ef4cf0ddfcc6f10602415f129fc0669160b2cb14b65db",
+    "optimizerSteps": "0",
+    "hostIndependent": "1",
+    "sqlite": "0",
+    "signedAndroid": "0",
+    "quality": "NOT_ASSESSED",
+    "sha256": "44fe2064e3a184ea7f88d50764f160343342e51f4cde02cb45dc4f408d03cc92"
+  }
+}

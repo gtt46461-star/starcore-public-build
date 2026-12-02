@@ -1,0 +1,27 @@
+{
+  "sourceCommit": "7923981da97cc4035c3cf73e0e1f8450f40ceb20",
+  "sourceTree": "bda535a87518172f438fe3663a083ac89f7bc2a5",
+  "versionCode": 577311256,
+  "exitCode": 0,
+  "suites": 193,
+  "tests": {
+    "tests": 740,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "lint": [
+    {
+      "id": "LintBaseline",
+      "severity": "Hint"
+    },
+    {
+      "id": "LintBaselineFixed",
+      "severity": "Hint"
+    }
+  ],
+  "originals": {
+    "full-7923981d-host.log": "202ecf115383f709e4a435667d3bde94f3a19dd22a3615cfffa29d8eadc17788",
+    "full-7923981d-lint.xml": "4e6bf7108b20872fde493d36bafef1720721bc497c4eec39c93b5f8987bd47eb"
+  }
+}
