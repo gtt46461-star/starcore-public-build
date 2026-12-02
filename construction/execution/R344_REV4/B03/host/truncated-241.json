@@ -1,0 +1,25 @@
+{
+  "sourceCommit": "102f48e45532f593c1e079720ddf9f245c8c7b7e",
+  "versionCode": 577311241,
+  "scope": "HOST_NATIVE_SQLITE",
+  "issue": "R344-017",
+  "input": "One truncated persisted JSON object, with its original content hash and SQLite commit receipt",
+  "command": [
+    "java",
+    "-cp",
+    "fixture:android-platform-adapter:candidate-241-classes:sqlite-jdbc:android.jar",
+    "com.ethk3.novaonepro.strategyv2.PlaceholderReadback",
+    "{"
+  ],
+  "exitCode": 1,
+  "exception": "Exception in thread \"main\" java.lang.StringIndexOutOfBoundsException: String index out of range: 1",
+  "readback": [
+    "at com.ethk3.novaonepro.strategyv2.JsonR27.value(JsonR27.java:57)",
+    "at com.ethk3.novaonepro.strategyv2.JsonR27.parse(JsonR27.java:48)",
+    "at com.ethk3.novaonepro.strategyv2.ResearchStoreR30R1.currentSource(ResearchStoreR30R1.java:281)",
+    "at com.ethk3.novaonepro.strategyv2.ResearchStoreR30R1.reopenProducerR344(ResearchStoreR30R1.java:163)",
+    "at com.ethk3.novaonepro.strategyv2.ResearchStoreR30R1.ownedWorkR344(ResearchStoreR30R1.java:134)"
+  ],
+  "probeSha256": "d49a2a4c11e5f9cabfca318212f514f6e2bc2b4f03066cdb7eaa0a812a0dc625",
+  "rawSha256": "059c4882f6ee1952b6219d966194af0a115c7ed1a62f1f76f8bf44aca0b48fbd"
+}

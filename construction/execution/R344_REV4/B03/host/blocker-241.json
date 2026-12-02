@@ -1,0 +1,16 @@
+{
+  "reason": "R344-017: one truncated persisted research original interrupts the same-owner task report.",
+  "sourceCommit": "102f48e45532f593c1e079720ddf9f245c8c7b7e",
+  "evidence": [
+    "B03/host/truncated-241.json"
+  ],
+  "nextCommand": [
+    "python3",
+    "-B",
+    "B03/probes/scheduler_jdbc.py",
+    "--repo",
+    "/workspace/r344-app",
+    "--output",
+    "/tmp/r344-b03-fixed-jdbc.json"
+  ]
+}
