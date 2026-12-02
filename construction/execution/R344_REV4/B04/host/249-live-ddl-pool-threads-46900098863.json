@@ -1,0 +1,575 @@
+{
+  "analysisAttempts": [
+    {
+      "elapsedMs": -1,
+      "lastStages": [],
+      "reasonCodes": [],
+      "status": "STARTED",
+      "target": "202612020858"
+    }
+  ],
+  "analysisRequests": [
+    {
+      "attempts": 1,
+      "base": "202612020857",
+      "deadline": 1796221067389,
+      "errorCodes": [],
+      "finished": 0,
+      "firstErrorCodes": [],
+      "requested": 1796221009541,
+      "stage": "HISTORY_FROZEN",
+      "started": 1796221009569,
+      "status": "RUNNING",
+      "target": "202612020858"
+    }
+  ],
+  "appState": {
+    "analysis_status": [],
+    "analysis_summary": [],
+    "draw_save_error": [],
+    "last_error": []
+  },
+  "businessTimeline": [
+    [
+      "202612020858",
+      "REQUESTED",
+      "REQUESTED",
+      1
+    ],
+    [
+      "202612020858",
+      "ACCEPTED",
+      "ACCEPTED",
+      1
+    ],
+    [
+      "202612020858",
+      "STARTED",
+      "RUNNING",
+      1
+    ],
+    [
+      "202612020858",
+      "HISTORY_BOUND",
+      "HISTORY_FROZEN",
+      1
+    ],
+    [
+      "202612020858",
+      "FROZEN",
+      "PIT_FROZEN",
+      1
+    ]
+  ],
+  "cadenceReadback": "READ",
+  "caseStatus": "NATIVE_CASE_FAILED",
+  "controllerError": null,
+  "criticalPath": [],
+  "fetchReceiptCounts": [
+    [
+      "HTTP_PAYLOAD_ACCEPTED",
+      200,
+      "202612020857",
+      5
+    ]
+  ],
+  "identity": {
+    "apkSha256": "bb2161b0b3124779ea33f9220a7e7eca0fa863eacd8b708baf08c5bd11d0cf7a",
+    "batch": "B04",
+    "case": "activity-stopped",
+    "run": "46885587122",
+    "sourceCommit": "172921effa5c3d52d5f0e4694e964b157939a34d",
+    "sourceTree": "3726b28036eef0bb7101471a5faf0d2d93617fe0"
+  },
+  "installedApkSha256": "bb2161b0b3124779ea33f9220a7e7eca0fa863eacd8b708baf08c5bd11d0cf7a",
+  "liveJavaThreads": [
+    {
+      "elapsedSecondsAfterLaunch": 35,
+      "status": "READ",
+      "threads": {}
+    },
+    {
+      "elapsedSecondsAfterLaunch": 70,
+      "status": "READ",
+      "threads": {}
+    },
+    {
+      "elapsedSecondsAfterLaunch": 105,
+      "status": "READ",
+      "threads": {
+        "eth_k3_analysis_channel": [
+          "android.database.sqlite.SQLiteConnectionPool.releaseConnection",
+          "android.database.sqlite.SQLiteSession.releaseConnection",
+          "android.database.sqlite.SQLiteSession.prepare",
+          "android.database.sqlite.SQLiteDirectCursorDriver.query",
+          "android.database.sqlite.SQLiteDatabase.rawQueryWithFactory",
+          "android.database.sqlite.SQLiteDatabase.rawQuery",
+          "com.ethk3.novaonepro.strategyv2.StrategySchemaSU1.objectMatches",
+          "com.ethk3.novaonepro.strategyv2.StrategySchemaSU1.ready",
+          "com.ethk3.novaonepro.UnifiedResearchChoiceR932.selected",
+          "com.ethk3.novaonepro.CertifiedPredictionR974.prepare",
+          "com.ethk3.novaonepro.V51RuntimeOrchestrator.lambda$buildRankedActionStage$6",
+          "com.ethk3.novaonepro.V51RuntimeOrchestrator$$ExternalSyntheticLambda2.get",
+          "com.ethk3.novaonepro.V51RuntimeOrchestrator.rankedSubstep",
+          "com.ethk3.novaonepro.V51RuntimeOrchestrator.buildRankedActionStage",
+          "com.ethk3.novaonepro.V51RuntimeOrchestrator.runR36",
+          "com.ethk3.novaonepro.ProductionPredictionDispatcherR815.dispatch",
+          "com.ethk3.novaonepro.V51AutoFetchBridge.runR36",
+          "com.ethk3.novaonepro.AutoFetchService.runAnalysisRequestR36"
+        ],
+        "eth_k3_fetch_channel": [
+          "android.database.sqlite.SQLiteConnectionPool.releaseConnection",
+          "android.database.sqlite.SQLiteSession.releaseConnection",
+          "android.database.sqlite.SQLiteSession.prepare",
+          "android.database.sqlite.SQLiteDirectCursorDriver.query",
+          "android.database.sqlite.SQLiteDatabase.rawQueryWithFactory",
+          "android.database.sqlite.SQLiteDatabase.rawQuery",
+          "com.ethk3.novaonepro.RecoveryCoordinatorR815.observeBusinessCommit",
+          "com.ethk3.novaonepro.AutoFetchService.postAnalysisForLatest",
+          "com.ethk3.novaonepro.AutoFetchService.handleLatestDrawAfterSave",
+          "com.ethk3.novaonepro.AutoFetchService$34.run",
+          "com.ethk3.novaonepro.AutoFetchService.saveApiResultDraws",
+          "com.ethk3.novaonepro.AutoFetchService.runFetchChannelOnce",
+          "com.ethk3.novaonepro.AutoFetchService$2.run",
+          "com.ethk3.novaonepro.ServiceLoopTicketR341$Ticket.run",
+          "android.os.Handler.handleCallback",
+          "android.os.Handler.dispatchMessage",
+          "android.os.Looper.loopOnce",
+          "android.os.Looper.loop"
+        ],
+        "starcore-latest-http-deadline": [
+          "java.util.concurrent.locks.LockSupport.park",
+          "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block",
+          "java.util.concurrent.ForkJoinPool.unmanagedBlock",
+          "java.util.concurrent.ForkJoinPool.managedBlock",
+          "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await",
+          "java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take",
+          "java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take",
+          "java.util.concurrent.ThreadPoolExecutor.getTask",
+          "java.util.concurrent.ThreadPoolExecutor.runWorker",
+          "java.util.concurrent.ThreadPoolExecutor$Worker.run"
+        ],
+        "starcore-r26-continuous-research": [
+          "android.database.sqlite.SQLiteConnectionPool.closeAvailableNonPrimaryConnectionsAndLogExceptions",
+          "android.database.sqlite.SQLiteDatabase.executeSql",
+          "android.database.sqlite.SQLiteDatabase.execSQL",
+          "com.ethk3.novaonepro.strategyv2.RuntimeSchemaR26.column",
+          "com.ethk3.novaonepro.strategyv2.RuntimeSchemaR26.ensureBaseR31",
+          "com.ethk3.novaonepro.strategyv2.RuntimeSchemaR26$$ExternalSyntheticLambda1.run",
+          "com.ethk3.novaonepro.SchemaDomainCoordinatorR926.migrateR31RuntimeBase",
+          "com.ethk3.novaonepro.strategyv2.RuntimeSchemaR26.ensure",
+          "com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.lambda$prepareStartupSchemaR34$10",
+          "com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26$$ExternalSyntheticLambda4.call",
+          "com.ethk3.novaonepro.DatabaseCoordinator.lambda$atomicCallableF01$15",
+          "com.ethk3.novaonepro.DatabaseCoordinator$$ExternalSyntheticLambda15.call",
+          "com.ethk3.novaonepro.DatabaseCoordinator.lambda$runWriteOrThrowF01$3",
+          "com.ethk3.novaonepro.DatabaseCoordinator$$ExternalSyntheticLambda16.call",
+          "com.ethk3.novaonepro.DatabaseCoordinator.runWrite",
+          "com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01",
+          "com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01",
+          "com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.lambda$prepareStartupSchemaR34$11"
+        ],
+        "starcore-r31-resource-controller": [
+          "java.util.concurrent.locks.LockSupport.parkNanos",
+          "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos",
+          "java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take",
+          "java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take",
+          "java.util.concurrent.ThreadPoolExecutor.getTask",
+          "java.util.concurrent.ThreadPoolExecutor.runWorker",
+          "java.util.concurrent.ThreadPoolExecutor$Worker.run"
+        ],
+        "starcore-r341-deferred-evidence": [
+          "android.os.MessageQueue.nativePollOnce",
+          "android.os.MessageQueue.next",
+          "android.os.Looper.loopOnce",
+          "android.os.Looper.loop",
+          "android.os.HandlerThread.run"
+        ],
+        "starcore_b07_analysis_watchdog": [
+          "android.database.sqlite.SQLiteConnectionPool.waitForConnection",
+          "android.database.sqlite.SQLiteConnectionPool.acquireConnection",
+          "android.database.sqlite.SQLiteSession.acquireConnection",
+          "android.database.sqlite.SQLiteSession.prepare",
+          "android.database.sqlite.SQLiteDirectCursorDriver.query",
+          "android.database.sqlite.SQLiteDatabase.rawQueryWithFactory",
+          "android.database.sqlite.SQLiteDatabase.rawQuery",
+          "com.ethk3.novaonepro.SettlementTaskStoreR36.terminal",
+          "com.ethk3.novaonepro.SettlementCoreTruthR909.businessClosed",
+          "com.ethk3.novaonepro.BusinessReconcilerR36.reconcile",
+          "com.ethk3.novaonepro.AutoFetchService.postAnalysisForLatest",
+          "com.ethk3.novaonepro.AutoFetchService.runAnalysisWatchdogR36",
+          "com.ethk3.novaonepro.AutoFetchService.runAnalysisWatchdogOnce",
+          "com.ethk3.novaonepro.AutoFetchService$4.run",
+          "com.ethk3.novaonepro.ServiceLoopTicketR341$Ticket.run",
+          "android.os.Handler.handleCallback",
+          "android.os.Handler.dispatchMessage",
+          "android.os.Looper.loopOnce"
+        ],
+        "starcore_b07_runtime_guard": [
+          "android.os.MessageQueue.nativePollOnce",
+          "android.os.MessageQueue.next",
+          "android.os.Looper.loopOnce",
+          "android.os.Looper.loop",
+          "android.os.HandlerThread.run"
+        ],
+        "starcore_r32_startup_init": [
+          "android.os.MessageQueue.nativePollOnce",
+          "android.os.MessageQueue.next",
+          "android.os.Looper.loopOnce",
+          "android.os.Looper.loop",
+          "android.os.HandlerThread.run"
+        ],
+        "starcore_r334_writer_fault_control": [
+          "android.database.sqlite.SQLiteConnectionPool.waitForConnection",
+          "android.database.sqlite.SQLiteConnectionPool.acquireConnection",
+          "android.database.sqlite.SQLiteSession.acquireConnection",
+          "android.database.sqlite.SQLiteSession.prepare",
+          "android.database.sqlite.SQLiteDirectCursorDriver.query",
+          "android.database.sqlite.SQLiteDatabase.rawQueryWithFactory",
+          "android.database.sqlite.SQLiteDatabase.rawQuery",
+          "com.ethk3.novaonepro.DatabaseCoordinator.requireSchemaObjectsR31",
+          "com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.requireReady",
+          "com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.drainBatchR33",
+          "com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.drainControlSliceR32",
+          "com.ethk3.novaonepro.AutoFetchService.drainWriterFaultControlR334",
+          "com.ethk3.novaonepro.AutoFetchService.lambda$initializeRuntimeAfterForegroundR32$2",
+          "com.ethk3.novaonepro.AutoFetchService.$r8$lambda$ZqwMCqmOCnR9VURO4wk1MBLHQ4c",
+          "com.ethk3.novaonepro.AutoFetchService$$ExternalSyntheticLambda12.run",
+          "com.ethk3.novaonepro.FaultControlLoopR334.tick",
+          "com.ethk3.novaonepro.FaultControlLoopR334$1.run",
+          "android.os.Handler.handleCallback"
+        ],
+        "starcore_r335_fault_original": [
+          "java.util.concurrent.locks.LockSupport.park",
+          "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block",
+          "java.util.concurrent.ForkJoinPool.unmanagedBlock",
+          "java.util.concurrent.ForkJoinPool.managedBlock",
+          "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await",
+          "java.util.concurrent.ArrayBlockingQueue.take",
+          "java.util.concurrent.ThreadPoolExecutor.getTask",
+          "java.util.concurrent.ThreadPoolExecutor.runWorker",
+          "java.util.concurrent.ThreadPoolExecutor$Worker.run",
+          "com.ethk3.novaonepro.RuntimeFaultMaintenanceR335.lambda$new$0",
+          "com.ethk3.novaonepro.RuntimeFaultMaintenanceR335$$ExternalSyntheticLambda1.run"
+        ],
+        "starcore_r817_liveness": [
+          "android.os.MessageQueue.nativePollOnce",
+          "android.os.MessageQueue.next",
+          "android.os.Looper.loopOnce",
+          "android.os.Looper.loop",
+          "android.os.HandlerThread.run"
+        ],
+        "starcore_r908_autonomous_research": [
+          "android.os.MessageQueue.nativePollOnce",
+          "android.os.MessageQueue.next",
+          "android.os.Looper.loopOnce",
+          "android.os.Looper.loop",
+          "android.os.HandlerThread.run"
+        ],
+        "starcore_r908_settlement_recovery": [
+          "android.database.sqlite.SQLiteConnection.nativeExecuteForString",
+          "android.database.sqlite.SQLiteConnection.executeForString",
+          "android.database.sqlite.SQLiteConnection.maybeTruncateWalFile",
+          "android.database.sqlite.SQLiteConnection.setJournalFromConfiguration",
+          "android.database.sqlite.SQLiteConnection.open",
+          "android.database.sqlite.SQLiteConnection.open",
+          "android.database.sqlite.SQLiteConnectionPool.openConnectionLocked",
+          "android.database.sqlite.SQLiteConnectionPool.tryAcquireNonPrimaryConnectionLocked",
+          "android.database.sqlite.SQLiteConnectionPool.waitForConnection",
+          "android.database.sqlite.SQLiteConnectionPool.acquireConnection",
+          "android.database.sqlite.SQLiteSession.acquireConnection",
+          "android.database.sqlite.SQLiteSession.prepare",
+          "android.database.sqlite.SQLiteDirectCursorDriver.query",
+          "android.database.sqlite.SQLiteDatabase.rawQueryWithFactory",
+          "android.database.sqlite.SQLiteDatabase.rawQuery",
+          "com.ethk3.novaonepro.SettlementTaskStoreR36.eligibilitySnapshot",
+          "com.ethk3.novaonepro.SettlementRecoverySupervisorR906.pulse",
+          "com.ethk3.novaonepro.AutoFetchService.runSettlementBacklogMaintenanceR912"
+        ],
+        "starcore_r973_clock_only": [
+          "android.os.MessageQueue.nativePollOnce",
+          "android.os.MessageQueue.next",
+          "android.os.Looper.loopOnce",
+          "android.os.Looper.loop",
+          "android.os.HandlerThread.run"
+        ],
+        "starcore_ui_diagnostics": [
+          "android.os.MessageQueue.nativePollOnce",
+          "android.os.MessageQueue.next",
+          "android.os.Looper.loopOnce",
+          "android.os.Looper.loop",
+          "android.os.HandlerThread.run"
+        ]
+      }
+    }
+  ],
+  "logcatCodes": [
+    "CP3_DB_BUSY_DEADLINE",
+    "F01_WRITE_FAILED",
+    "R30_FOLDBACK_STATE"
+  ],
+  "logcatExceptionTypes": [
+    "com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31",
+    "java.lang.IllegalStateException"
+  ],
+  "logcatWriterOperations": [
+    {
+      "clockPidTid": "12-02 14:16:50.004  2297  2439",
+      "codes": [],
+      "tag": "STARCORE_R30",
+      "writeResult": null
+    },
+    {
+      "clockPidTid": "12-02 14:16:50.004  2297  2439",
+      "codes": [
+        "F01_WRITE_FAILED",
+        "R30_FOLDBACK_STATE",
+        "com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31"
+      ],
+      "tag": "STARCORE_R30",
+      "writeResult": [
+        "R30_FOLDBACK_STATE",
+        "TEMP_TIMEOUT",
+        "WAIT",
+        "ROLLED_BACK"
+      ]
+    },
+    {
+      "clockPidTid": "12-02 14:16:50.004  2297  2439",
+      "codes": [
+        "CP3_DB_BUSY_DEADLINE",
+        "java.lang.IllegalStateException"
+      ],
+      "tag": "STARCORE_R30",
+      "writeResult": null
+    }
+  ],
+  "measuredScope": "DISPOSABLE_FIXTURE_ONLY",
+  "originalController": {
+    "configured": true,
+    "connects": 12,
+    "responseIssues": {
+      "202612020857": 6,
+      "202612020858": 4,
+      "202612020859": 2
+    },
+    "tlsErrors": 0,
+    "tlsRequests": 12
+  },
+  "originalRoundClocks": [
+    {
+      "decodedMono": 122162,
+      "dispatchMono": 122169,
+      "dispatchReturnedMono": 122198,
+      "finishedMono": 122211,
+      "http": [
+        {
+          "bodyCompleteMono": 122103,
+          "code": 200
+        }
+      ],
+      "httpBodyCompleteMono": 122103,
+      "httpDeadlineMono": 127974,
+      "issue": "202612020857",
+      "outcome": "DRAW_INGEST_RETURNED",
+      "readbackMono": 122169,
+      "scheduledMono": 121962,
+      "target": "202612020858",
+      "validatedMono": 122162,
+      "wakeMono": 121962,
+      "writeOutcome": "DURABLE_REPLAY",
+      "writeSubmittedMono": 122162
+    },
+    {
+      "decodedMono": 122240,
+      "dispatchMono": 122249,
+      "dispatchReturnedMono": 122268,
+      "finishedMono": 122274,
+      "http": [
+        {
+          "bodyCompleteMono": 122227,
+          "code": 200
+        }
+      ],
+      "httpBodyCompleteMono": 122227,
+      "httpDeadlineMono": 128213,
+      "issue": "202612020857",
+      "outcome": "DRAW_INGEST_RETURNED",
+      "readbackMono": 122249,
+      "scheduledMono": 122962,
+      "target": "202612020858",
+      "validatedMono": 122241,
+      "wakeMono": 122213,
+      "writeOutcome": "DURABLE_REPLAY",
+      "writeSubmittedMono": 122241
+    },
+    {
+      "decodedMono": 123068,
+      "dispatchMono": 123523,
+      "dispatchReturnedMono": 123528,
+      "finishedMono": 123535,
+      "http": [
+        {
+          "bodyCompleteMono": 123041,
+          "code": 200
+        }
+      ],
+      "httpBodyCompleteMono": 123041,
+      "httpDeadlineMono": 129031,
+      "issue": "202612020857",
+      "outcome": "DRAW_INGEST_RETURNED",
+      "readbackMono": 123523,
+      "scheduledMono": 122962,
+      "target": "202612020858",
+      "validatedMono": 123069,
+      "wakeMono": 122963,
+      "writeOutcome": "DURABLE_REPLAY",
+      "writeSubmittedMono": 123069
+    },
+    {
+      "decodedMono": 124160,
+      "dispatchMono": 124167,
+      "dispatchReturnedMono": 137761,
+      "finishedMono": 143231,
+      "http": [
+        {
+          "bodyCompleteMono": 124126,
+          "code": 200
+        }
+      ],
+      "httpBodyCompleteMono": 124126,
+      "httpDeadlineMono": 130091,
+      "issue": "202612020857",
+      "outcome": "DRAW_INGEST_RETURNED",
+      "readbackMono": 124167,
+      "scheduledMono": 123962,
+      "target": "202612020858",
+      "validatedMono": 124160,
+      "wakeMono": 123962,
+      "writeOutcome": "DURABLE_REPLAY",
+      "writeSubmittedMono": 124160
+    },
+    {
+      "decodedMono": 155199,
+      "finishedMono": 174010,
+      "http": [
+        {
+          "bodyCompleteMono": 148098,
+          "code": 200
+        }
+      ],
+      "httpBodyCompleteMono": 148098,
+      "httpDeadlineMono": 154089,
+      "outcome": "FETCH_ROUND_FAILED",
+      "scheduledMono": 124962,
+      "target": "202612020858",
+      "validatedMono": 163484,
+      "wakeMono": 143232,
+      "writeSubmittedMono": 163484
+    },
+    {
+      "decodedMono": 191209,
+      "finishedMono": 199691,
+      "http": [
+        {
+          "bodyCompleteMono": 181456,
+          "code": 200
+        }
+      ],
+      "httpBodyCompleteMono": 181456,
+      "httpDeadlineMono": 187445,
+      "outcome": "FETCH_ROUND_FAILED",
+      "scheduledMono": 143962,
+      "target": "202612020858",
+      "validatedMono": 194314,
+      "wakeMono": 174011,
+      "writeSubmittedMono": 194317
+    },
+    {
+      "decodedMono": 214222,
+      "finishedMono": 230832,
+      "http": [
+        {
+          "bodyCompleteMono": 204574,
+          "code": 200
+        }
+      ],
+      "httpBodyCompleteMono": 204574,
+      "httpDeadlineMono": 210564,
+      "outcome": "FETCH_ROUND_FAILED",
+      "scheduledMono": 174962,
+      "target": "202612020858",
+      "validatedMono": 220138,
+      "wakeMono": 199692,
+      "writeSubmittedMono": 220142
+    },
+    {
+      "decodedMono": 248077,
+      "finishedMono": 264305,
+      "http": [
+        {
+          "bodyCompleteMono": 238322,
+          "code": 200
+        }
+      ],
+      "httpBodyCompleteMono": 238322,
+      "httpDeadlineMono": 244312,
+      "outcome": "FETCH_ROUND_FAILED",
+      "scheduledMono": 199962,
+      "target": "202612020858",
+      "validatedMono": 253741,
+      "wakeMono": 230833,
+      "writeSubmittedMono": 253745
+    }
+  ],
+  "originalSha256": "1a96986af2e27782ee9dc8172892da14eb968016ec4e945faea6617770511a1f",
+  "phaseSummary": {
+    "decode": {
+      "maxMs": 1,
+      "measured": 8,
+      "missing": 0,
+      "p95Ms": 1,
+      "p99Ms": 1
+    },
+    "headRead": {
+      "maxMs": 13143,
+      "measured": 8,
+      "missing": 0,
+      "p95Ms": 13143,
+      "p99Ms": 13143
+    },
+    "ingest": {
+      "maxMs": 454,
+      "measured": 4,
+      "missing": 4,
+      "p95Ms": 454,
+      "p99Ms": 454
+    },
+    "network": {
+      "maxMs": 128,
+      "measured": 8,
+      "missing": 0,
+      "p95Ms": 128,
+      "p99Ms": 128
+    },
+    "postcallback": {
+      "maxMs": 19064,
+      "measured": 4,
+      "missing": 4,
+      "p95Ms": 19064,
+      "p99Ms": 19064
+    },
+    "slotDelay": {
+      "maxMs": 30871,
+      "measured": 8,
+      "missing": 0,
+      "p95Ms": 30871,
+      "p99Ms": 30871
+    }
+  },
+  "runtime": [],
+  "timingAcceptanceEligible": false,
+  "diagnosticRun": "46900098863",
+  "diagnosticJob": "143526999427",
+  "dispatchCommit": "0f4158a08f5a2b91d49f1e886eb5e15526665d9b"
+}
