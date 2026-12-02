@@ -1,0 +1,32 @@
+{
+  "sourceCommit": "7923981da97cc4035c3cf73e0e1f8450f40ceb20",
+  "exitCode": 0,
+  "values": {
+    "source": "7923981da97cc4035c3cf73e0e1f8450f40ceb20",
+    "decoded": "1320",
+    "train": "1200",
+    "validation": "120",
+    "rows": "71e60694494e14545d7fcde9b26b281de3137ee57246d21499c8207d0b9050da",
+    "checkpoint": "7e79a042020d5975ac35d893c51535ba8e258a0475fc39165301df1cd7d94e47",
+    "validationTape": "54c6d4de89fff28186e304ebb68d025910f4a91020658c88a5b1c71960400d8e",
+    "optimizerSteps": "0",
+    "hostIndependent": "1",
+    "sqlite": "0",
+    "signedAndroid": "0",
+    "quality": "NOT_ASSESSED"
+  },
+  "safetyScope": "PRODUCTION_NUMERICAL_HOST_ONLY",
+  "codecNegativeCases": [
+    "B06_ORIGINAL_SCDEV_VERIFIED|source=7923981da97cc4035c3cf73e0e1f8450f40ceb20|sha256=129c749b58ccfe9884070607d83b7ec51e2f742481495c0d24d2050c7b012f01|rows=1671|train=1200|validation=120",
+    "B06_ORIGINAL_SCDEV_REJECTED|changed|IllegalArgumentException|SCDEV_SEQUENCE_GAP",
+    "B06_ORIGINAL_SCDEV_REJECTED|truncated|EOFException|null",
+    "B06_ORIGINAL_SCDEV_REJECTED|wrong-header|IllegalArgumentException|SCDEV_HEADER_IDENTITY"
+  ],
+  "originals": {
+    "archived-rule-host-B06ReadOriginal.java": "55f9d746fb26f5e7203441fb3e2232f82e50cdbe0ef799b6c82b6d625a58dc46",
+    "archived-rule-host-B06NumericalOriginal.java": "05cb14ef5c5b671b9a2182d9a6d0a81ac46b8391c1595821fd86123147798610",
+    "archived-rule-host-run.log": "98b98ff47dd182c669ea5462073eae6414dc35cc11b4e2bb9c77f4ac6c47594d",
+    "archived-rule-host-numerical-run.log": "060d1d25861a06c0ab44e88a836ad6eb90cc215c2a854181270141f7a31f44d5",
+    "archived-rule-host-numerical-run-android-api-stub.log": "b3d5fdae7b18153f5a5998e1ef5ec99313ca3c964aee8ed20fa3ec0d33e75eab"
+  }
+}

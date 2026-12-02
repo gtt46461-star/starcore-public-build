@@ -1,0 +1,15 @@
+{
+  "batch": "B06",
+  "card": "R344-031",
+  "sourceCommit": "7923981da97cc4035c3cf73e0e1f8450f40ceb20",
+  "versionCode": 577311256,
+  "candidateRun": "46993604181",
+  "disposition": "PRESERVE_SIGNED_ENGINEERING_ORIGINALS_REVIEW_COVERAGE_EXPANDED",
+  "reason": "Amend engineering evidence for both original attempt-zero successors after their archived inputs were located and verified against registered hashes.",
+  "currentRunScope": "The already started CI can preserve its actual builds and observations while the complete R344-031 review is prepared.",
+  "requiredNextReadback": "Next actual TRAIN claim, original fenced successor, unchanged original failed terminal row, and individual development model, receipt and first freeze.",
+  "originals": [
+    "host/archived-existing-successors-input-readback.json",
+    "host/archived-training-admission-220.json"
+  ]
+}

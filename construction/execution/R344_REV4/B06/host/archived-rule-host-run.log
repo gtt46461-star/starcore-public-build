@@ -1,0 +1,5 @@
+Picked up JAVA_TOOL_OPTIONS:  -Dhttp.proxyHost=proxy -Dhttp.proxyPort=8080 -Dhttps.proxyHost=proxy -Dhttps.proxyPort=8080 -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStorePassword=changeit
+B06_ORIGINAL_SCDEV_VERIFIED|source=7923981da97cc4035c3cf73e0e1f8450f40ceb20|sha256=129c749b58ccfe9884070607d83b7ec51e2f742481495c0d24d2050c7b012f01|rows=1671|train=1200|validation=120
+B06_ORIGINAL_SCDEV_REJECTED|changed|IllegalArgumentException|SCDEV_SEQUENCE_GAP
+B06_ORIGINAL_SCDEV_REJECTED|truncated|EOFException|null
+B06_ORIGINAL_SCDEV_REJECTED|wrong-header|IllegalArgumentException|SCDEV_HEADER_IDENTITY

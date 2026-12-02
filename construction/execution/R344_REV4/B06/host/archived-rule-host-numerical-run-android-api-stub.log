@@ -1,0 +1,7 @@
+Picked up JAVA_TOOL_OPTIONS:  -Dhttp.proxyHost=proxy -Dhttp.proxyPort=8080 -Dhttps.proxyHost=proxy -Dhttps.proxyPort=8080 -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStorePassword=changeit
+Exception in thread "main" java.lang.RuntimeException: Stub!
+	at android.util.Base64.encodeToString(Base64.java:35)
+	at com.ethk3.novaonepro.r952.CandidateCompilerR952$Modern.payload(CandidateCompilerR952.java:202)
+	at com.ethk3.novaonepro.r952.CandidateCompilerR952$Model.payload(CandidateCompilerR952.java:364)
+	at com.ethk3.novaonepro.r952.DevelopmentTrainerCP9.finish(DevelopmentTrainerCP9.java:201)
+	at com.ethk3.novaonepro.r952.B06NumericalOriginal.main(B06NumericalOriginal.java:75)

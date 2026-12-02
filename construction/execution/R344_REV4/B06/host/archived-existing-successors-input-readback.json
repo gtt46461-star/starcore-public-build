@@ -1,0 +1,24 @@
+[
+  {
+    "task": "247e79ceb34ef207b068d57e81d875a0275adcf688ae6299bc8919c038b18e08",
+    "candidate": "CP12-FAMILY-872002fb10d1f206e96eae54",
+    "expected": "2bac10f86871fbee7b0c7eae5111b48499f7b1fe6714fe0f122e8efb720cf004",
+    "protocol": "68d2ab3bb4937fa695f7e25fbedd42b3153e7f8be7691167c405e234184128d5",
+    "expectedRows": 1671,
+    "bytes": 105547,
+    "rows": 1671,
+    "actual": "2bac10f86871fbee7b0c7eae5111b48499f7b1fe6714fe0f122e8efb720cf004",
+    "reconfirmed": true
+  },
+  {
+    "task": "3115a686b9372778711bb59b62db114f9d5e850f34a2aacfa33122f96d3bcceb",
+    "candidate": "CP12-FAMILY-f0f49290b8fcab8188deb631",
+    "expected": "735ed22d0d458606994911222372c46d6021cc6c7fa40e84351102316e4f5aa7",
+    "protocol": "b615b8587cb245d475cf973bf57b9dedfa7a3f345102d4f782456f64dcd20218",
+    "expectedRows": 1672,
+    "bytes": 105610,
+    "rows": 1672,
+    "actual": "735ed22d0d458606994911222372c46d6021cc6c7fa40e84351102316e4f5aa7",
+    "reconfirmed": true
+  }
+]
