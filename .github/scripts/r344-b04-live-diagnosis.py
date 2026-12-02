@@ -8,6 +8,7 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+import threading
 import uuid
 import base64
 import xml.etree.ElementTree as ET
@@ -44,6 +45,38 @@ identity = {"sourceCommit": build["sourceCommit"], "sourceTree": build["sourceTr
             "apkSha256": build["apkSha256"], "run": run, "batch": "B04", "case": "activity-stopped"}
 token = base64.urlsafe_b64encode(json.dumps(identity).encode()).decode()
 controller_error = None
+trace_samples = []
+trace_stop = threading.Event()
+
+def capture_runtime_threads():
+    """Diagnostic only. A sampled run never supplies timing acceptance evidence."""
+    relevant = re.compile(r'"(eth_k3_fetch_channel|eth_k3_analysis_channel|starcore[^"\n]{0,50})"')
+    app_frame = re.compile(r"\bat ((?:com\.ethk3\.novaonepro|android\.database|android\.os|java\.util\.concurrent)\.[A-Za-z0-9_.$]+)\(")
+    for elapsed in (35, 70, 105):
+        if trace_stop.wait(35):
+            return
+        snapshot = {"elapsedSecondsAfterLaunch": elapsed, "threads": {}}
+        try:
+            owner = subprocess.check_output(adb + ["shell", "pidof", package], text=True, timeout=6).strip()
+            if not re.fullmatch(r"[1-9][0-9]{1,8}", owner):
+                snapshot["status"] = "FIXTURE_OWNER_UNAVAILABLE"
+            else:
+                trace = subprocess.run(adb + ["shell", "debuggerd", "-j", owner], capture_output=True,
+                                       text=True, timeout=12)
+                snapshot["status"] = "READ" if trace.returncode == 0 else "JAVA_TRACE_UNAVAILABLE"
+                thread = None
+                for line in trace.stdout.splitlines():
+                    if line.startswith('"'):
+                        found = relevant.match(line)
+                        thread = snapshot["threads"].setdefault(found.group(1), []) if found else None
+                    if thread is not None and len(thread) < 18:
+                        frame = app_frame.search(line)
+                        if frame:
+                            thread.append(frame.group(1))
+        except (subprocess.SubprocessError, OSError):
+            snapshot["status"] = "JAVA_TRACE_UNAVAILABLE"
+        trace_samples.append(snapshot)
+
 with tempfile.TemporaryDirectory(prefix="r344-live-original-") as temporary:
     scratch = Path(temporary)
     before = subprocess.check_output(adb + ["shell", "pm", "path", package], text=True).strip()
@@ -51,14 +84,20 @@ with tempfile.TemporaryDirectory(prefix="r344-live-original-") as temporary:
     install = subprocess.check_output(adb + ["shell", "sha256sum", before.removeprefix("package:")],
                                       text=True).split()[0]
     assert install == identity["apkSha256"]
+    tracer = threading.Thread(target=capture_runtime_threads, daemon=True)
     try:
         with continuity_provider(serial, output / "controlled-provider.json") as fixture:
             command[-1:-1] = ["-e", "field173Context", token, *fixture]
+            tracer.start()
             result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=430)
             (output / "native-activity.log").write_bytes(result.stdout)
     except ValueError as failure:
         controller_error = str(failure)
         assert re.fullmatch(r"B04_[A-Z0-9_]+", controller_error)
+    finally:
+        trace_stop.set()
+        if tracer.ident is not None:
+            tracer.join(timeout=14)
     assert (output / "native-activity.log").is_file()
     # The failure or success is now recorded. Stop only this disposable fixture before copying its SQLite files.
     subprocess.run(adb + ["shell", "am", "force-stop", package], check=True, timeout=15)
@@ -135,7 +174,7 @@ with tempfile.TemporaryDirectory(prefix="r344-live-original-") as temporary:
             if "v57_runtime_event_r926" in tables:
                 for issue, event, stage, count in db.execute(
                         "SELECT target_issue,event_type,stage,count(*) FROM v57_runtime_event_r926 "
-                        "WHERE event_type IN ('CANONICAL','ANALYSIS','REQUEST','ANALYSIS_REQUEST','SETTLED') "
+                        "WHERE event_type IN ('CANONICAL','HISTORY_BOUND','STARTED','REQUESTED','ACCEPTED','FROZEN','SETTLED') "
                         "GROUP BY target_issue,event_type,stage ORDER BY target_issue DESC,MIN(seq) LIMIT 60"):
                     timeline.append([issue, event, stage, count])
             for table in sorted(tables):
@@ -177,6 +216,7 @@ with tempfile.TemporaryDirectory(prefix="r344-live-original-") as temporary:
                 "logcatWriterOperations": operations[:30], "originalRoundClocks": original_rounds,
                 "phaseSummary": cadence.get("recentRoundPhases"), "cadenceReadback": cadence_readback,
                 "analysisRequests": requests, "analysisAttempts": attempts, "businessTimeline": timeline,
+                "liveJavaThreads": trace_samples, "timingAcceptanceEligible": False,
                 "measuredScope": "DISPOSABLE_FIXTURE_ONLY",
                 "originalController": json.loads((output / "controlled-provider.json").read_bytes())}
     (output / "readback.json").write_text(json.dumps(findings, ensure_ascii=False, sort_keys=True) + "\n")
