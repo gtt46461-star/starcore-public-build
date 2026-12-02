@@ -290,6 +290,14 @@ def read_native(raw, case, identity, verify_native_log, case_readback):
                     "RANK_HISTORY_HASH_IDENTITY")
     elif case == "activity-stopped":
         rows = result["persistedIssues"]
+        visibility_prefix = b"INSTRUMENTATION_STATUS: r344ActivityVisibility="
+        visibility = [json.loads(line[len(visibility_prefix):]) for line in raw.splitlines()
+                      if line.startswith(visibility_prefix)]
+        require([row["issue"] for row in visibility] == [row["issue"] for row in rows]
+                and all(row["task"] == "COMPLETED" and row["stoppedMono"] == result["activityStoppedMono"]
+                        and row["sampleMono"] >= row["stoppedMono"]
+                        and row["windowFocused"] is False and row["activityReopened"] is False
+                        for row in visibility), "ORIGINAL_ACTIVITY_VISIBILITY")
         gap = result["providerGap"]
         counts = result["durableRoundCounts"]
         cadence, commit, project = (result[k] for k in ("cadence", "secondCommit", "secondProjection"))
@@ -299,7 +307,8 @@ def read_native(raw, case, identity, verify_native_log, case_readback):
                 and commit["writeSubmittedMono"] <= commit["commitReturnMono"] <= commit["readbackMono"]
                 <= commit["dispatchMono"] and commit["readbackMono"] < result["projectionDelayFinishedMono"]
                 <= project["startedMono"] <= project["finishedMono"], "INDEPENDENT_COMMIT_AND_PROJECTION")
-        require(type(result["activityStoppedMono"]) is int and result["activityStoppedMono"] > 0
+        require(result["notificationPermissionReady"] is True and result["activityNeverReopened"] is True
+                and type(result["activityStoppedMono"]) is int and result["activityStoppedMono"] > 0
                 and type(result["pid"]) is int and result["pid"] > 0 and result["processEpoch"]
                 and len(rows) == 2 and len({row["issue"] for row in rows}) == 2
                 and counts["observed"] == sum(counts[k] for k in ("newCommits","durableReplays",
@@ -369,6 +378,7 @@ def read_native(raw, case, identity, verify_native_log, case_readback):
 def run_device(serial, build, output):
     from b01_report_cases import instrument_command, verify_native_log
     from b03_scheduler_cases import case_readback, disposable
+    from report_ui_driver import PACKAGE
     disposable(serial)
     require(build["fieldRepair211"]["repairBatch"] == "B04", "CANDIDATE_BATCH")
     identity = {"sourceCommit": build["sourceCommit"], "sourceTree": build["sourceTree"],
@@ -383,6 +393,8 @@ def run_device(serial, build, output):
             if case == "http-round":
                 provider = loopback_provider(serial)
             elif case == "activity-stopped":
+                subprocess.run(["adb", "-s", serial, "shell", "pm", "grant", PACKAGE,
+                                "android.permission.POST_NOTIFICATIONS"], check=True, timeout=20)
                 provider = continuity_provider(serial, output / "b04-continuity-provider.json")
             elif case == "fetch-fences":
                 provider = radios_off(serial)

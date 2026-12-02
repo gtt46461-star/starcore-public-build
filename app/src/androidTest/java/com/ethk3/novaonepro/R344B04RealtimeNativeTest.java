@@ -276,18 +276,24 @@ public final class R344B04RealtimeNativeTest {
             android.app.Activity activity=null;
             java.util.concurrent.atomic.AtomicBoolean restartedUi=new java.util.concurrent.atomic.AtomicBoolean();
             java.util.concurrent.atomic.AtomicLong hiddenSince=new java.util.concurrent.atomic.AtomicLong();
+            java.util.concurrent.CountDownLatch hidden=new java.util.concurrent.CountDownLatch(1);
             android.app.Application.ActivityLifecycleCallbacks visibility=new android.app.Application.ActivityLifecycleCallbacks(){
                 @Override public void onActivityCreated(android.app.Activity a,android.os.Bundle state){}
                 @Override public void onActivityStarted(android.app.Activity a){if(hiddenSince.get()>0)restartedUi.set(true);}
                 @Override public void onActivityResumed(android.app.Activity a){if(hiddenSince.get()>0)restartedUi.set(true);}
                 @Override public void onActivityPaused(android.app.Activity a){}
-                @Override public void onActivityStopped(android.app.Activity a){if(a instanceof MainActivity)hiddenSince.compareAndSet(0,SystemClock.elapsedRealtime());}
+                @Override public void onActivityStopped(android.app.Activity a){
+                    if(a instanceof MainActivity && hiddenSince.compareAndSet(0,SystemClock.elapsedRealtime()))hidden.countDown();
+                }
                 @Override public void onActivitySaveInstanceState(android.app.Activity a,android.os.Bundle state){}
                 @Override public void onActivityDestroyed(android.app.Activity a){}
             };
             android.app.Application runtime=(android.app.Application)app;
             ServiceHeartbeatStore heartbeat=new ServiceHeartbeatStore(app);
             try{
+                checks.require(android.os.Build.VERSION.SDK_INT<33 || app.checkSelfPermission("android.permission.POST_NOTIFICATIONS")
+                                ==android.content.pm.PackageManager.PERMISSION_GRANTED,
+                        "The disposable user had already completed notification permission setup");
                 Field173NativeEvidence.prepareResearchSchema(store);
                 long opened=System.currentTimeMillis();
                 long base=TargetIssueResolver.firstUnseenOrdinalSU1(opened)-1;
@@ -317,9 +323,15 @@ public final class R344B04RealtimeNativeTest {
                 android.app.Activity shown=activity;
                 instrument.runOnMainSync(()->shown.findViewById(R.id.btn_start).performClick());
                 org.junit.Assert.assertTrue("Actual app owner enabled from the start control",heartbeat.isUserEnabled());
-                instrument.runOnMainSync(()->shown.startActivity(new android.content.Intent(android.content.Intent.ACTION_MAIN)
-                        .addCategory(android.content.Intent.CATEGORY_HOME).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)));
+                try (java.io.InputStream home=new android.os.ParcelFileDescriptor.AutoCloseInputStream(
+                        instrument.getUiAutomation().executeShellCommand("input keyevent KEYCODE_HOME"))) {
+                    while (home.read()!=-1) { /* Wait for the system input command to return. */ }
+                }
                 long limit=SystemClock.elapsedRealtime()+150000L;
+                checks.require(hidden.await(12L,java.util.concurrent.TimeUnit.SECONDS),
+                        "The system Home action stopped the actual MainActivity before observation began");
+                checks.require(!activityFocusedR344(instrument,shown) && !restartedUi.get(),
+                        "The system left the app hidden before the first business observation");
                 SQLiteDatabase db=store.readable();
                 String issue1=TargetIssueResolver.fromSequenceOrdinalSU1(base+1);
                 String issue2=TargetIssueResolver.fromSequenceOrdinalSU1(base+2);
@@ -377,7 +389,14 @@ public final class R344B04RealtimeNativeTest {
                     }
                     checks.equal("COMPLETED",taskStatus,
                             "Actual background owner closed the controlled issue");
-                    checks.require(hiddenSince.get()>0 && !shown.hasWindowFocus() && !restartedUi.get(),
+                    boolean focused=activityFocusedR344(instrument,shown);
+                    android.os.Bundle visibilityReceipt=new android.os.Bundle();
+                    visibilityReceipt.putString("r344ActivityVisibility",new org.json.JSONObject()
+                            .put("issue",issue).put("task",taskStatus).put("stoppedMono",hiddenSince.get())
+                            .put("sampleMono",SystemClock.elapsedRealtime()).put("windowFocused",focused)
+                            .put("activityReopened",restartedUi.get()).toString());
+                    instrument.sendStatus(2,visibilityReceipt);
+                    checks.require(hiddenSince.get()>0 && !focused && !restartedUi.get(),
                             "The Activity remained absent while this issue progressed");
                     long[] clocks=new long[3];
                     String[] hashes=new String[3];
@@ -438,7 +457,8 @@ public final class R344B04RealtimeNativeTest {
                     received=store.getDrawByIssue(jumped);
                 }
                 checks.require(received!=null && received.isValid(),"The ordinary owner ingested the later reported draw");
-                checks.require(!restartedUi.get() && !shown.hasWindowFocus(),"The missing slot was observed without restarting the UI");
+                checks.require(!activityFocusedR344(instrument,shown) && !restartedUi.get(),
+                        "The missing slot was observed without restarting the UI");
                 String missingRows=scalar(db,"SELECT count(*) FROM draws WHERE issue=?",missing);
                 String late=scalar(db,"SELECT count(1) FROM "+SHADOWS+" s JOIN draws d ON d.issue=s.target_issue"
                         +" WHERE s.target_issue=? AND s.pre_draw_frozen=1 AND s.commit_at>=d.open_time",jumped);
@@ -462,6 +482,7 @@ public final class R344B04RealtimeNativeTest {
                         "missingDraws",Integer.parseInt(missingRows)));
                 checks.database("ENGINEERING_SYNTHETIC",issue2,opened+120000L,RuntimeObservationScopeR341.databaseIdentity(db));
                 checks.record("activityStoppedMono",hiddenSince.get());checks.record("persistedIssues",proof);
+                checks.record("notificationPermissionReady",true);checks.record("activityNeverReopened",!restartedUi.get());
                 checks.record("pid",android.os.Process.myPid());checks.record("processEpoch",ProcessBootIdentityR906.id());
             }finally{
                 heartbeat.setUserEnabled(false);
@@ -473,6 +494,12 @@ public final class R344B04RealtimeNativeTest {
                 javax.net.ssl.HttpsURLConnection.setDefaultSSLSocketFactory(previousTls);
             }
         });
+    }
+
+    private static boolean activityFocusedR344(android.app.Instrumentation instrument,android.app.Activity activity) {
+        java.util.concurrent.atomic.AtomicBoolean focused=new java.util.concurrent.atomic.AtomicBoolean();
+        instrument.runOnMainSync(()->focused.set(activity.hasWindowFocus()));
+        return focused.get();
     }
 
     @Test public void realServiceDiesAfterTheDrawAndBeforeBackgroundSettlement() throws Exception {
