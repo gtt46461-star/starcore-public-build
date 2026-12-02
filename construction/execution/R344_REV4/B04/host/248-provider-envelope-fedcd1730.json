@@ -1,0 +1,38 @@
+{
+  "sourceCommit": "fedcd1730950c0a72668bcac1a008ca28cd6eea6",
+  "cards": [
+    "R344-018",
+    "R344-020"
+  ],
+  "scope": "HOST_TLS_PROVIDER_AND_PRODUCTION_JAVA_PARSER",
+  "command": [
+    "python3",
+    "-B",
+    "/tmp/r344-b04-continuity-host/probe.py"
+  ],
+  "exitCode": 0,
+  "original": "248-provider-envelope-fedcd1730.log",
+  "originalSha256": "11352a8434ce41d4641ac918b23d703c559b7f88070aa7c193f3276b7c906b6e",
+  "readback": [
+    {
+      "issue": "202612020741",
+      "openTime": 1796214003521,
+      "drawSha256": "4019dfc7c58984af916cbd1be4685841951f5be49ceb78e29dbdf45e3794b628"
+    },
+    {
+      "issue": "202612020742",
+      "openTime": 1796214063521,
+      "drawSha256": "fc817d8cdc7c54b14b35f607dbc4901074f4393f9bea6306b75350e8825785bb"
+    }
+  ],
+  "provider": {
+    "configured": true,
+    "connects": 2,
+    "responseIssues": {
+      "202612020741": 1,
+      "202612020742": 1
+    },
+    "tlsErrors": 0,
+    "tlsRequests": 2
+  }
+}
