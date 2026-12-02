@@ -14,6 +14,7 @@ import uuid
 
 
 NATIVE = {
+    "activity-stopped": "R344B04RealtimeNativeTest#normalServiceFreezesAndSettlesWhileActivityIsStopped",
     "writer-window": "R344B04RealtimeNativeTest#actualFetchWriterRowsReopenIntoSeparateHoldAndWaitDistributions",
     "source-invalid": "R344B04RealtimeNativeTest#invalidSettlementMustReopenTheSelectedOriginal",
     "business-scope": "R344B04RealtimeNativeTest#heartbeatWithoutBusinessRecordsDoesNotShowProgress",
@@ -42,7 +43,7 @@ REFS = {
     "R344-019": ("b04-ranked-stage-positive.json", "b04-ranked-stage-negative.json", "b04-native.json")
                 + native_originals("rank-certified", "rank-base", "rank-expired", "rank-duplicate"),
     "R344-020": ("b04-no-ui-progress-positive.json", "b04-no-ui-progress-negative.json", "b04-native.json")
-                + native_originals("business-scope"),
+                + native_originals("business-scope", "activity-stopped"),
     "R344-021": ("b04-process-recovery-originals.json", "b04-native.json") + native_originals("process-window"),
     "R344-022": ("b04-writer-timing-originals.json", "b04-native.json") + native_originals("fetch-writer", "writer-window"),
     "R344-023": ("b04-drain-source-positive.json", "b04-drain-source-negative.json", "b04-native.json")
@@ -110,6 +111,100 @@ def loopback_provider(serial):
                 thread.join(timeout=5)
 
 
+@contextmanager
+def continuity_provider(serial):
+    """A time-driven data source behind an isolated, app-only test proxy."""
+    import socketserver
+    import time
+    from datetime import datetime, timedelta, timezone
+
+    with tempfile.TemporaryDirectory(prefix="r344-background-provider-") as tmp:
+        key, cert = (Path(tmp) / name for name in ("local.key", "local.pem"))
+        subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1",
+                        "-keyout", str(key), "-out", str(cert), "-subj", "/CN=api.duoqu.online",
+                        "-addext", "subjectAltName=DNS:api.duoqu.online,DNS:api1.duoqu.online"],
+                       check=True, capture_output=True)
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.load_cert_chain(cert, key)
+        token = uuid.uuid4().hex
+        window = {}
+        reported = set()
+        lock = threading.Lock()
+
+        class Handler(socketserver.BaseRequestHandler):
+            @staticmethod
+            def headers(stream):
+                for _ in range(64):
+                    header = stream.readline(8192)
+                    if header in (b"", b"\r\n", b"\n"):
+                        return
+                raise ValueError("LOCAL_PROVIDER_REQUEST_BOUNDS")
+
+            def handle(self):
+                try:
+                    self.request.settimeout(7)
+                    with self.request.makefile("rb", buffering=0) as raw:
+                        start = raw.readline(8192).split()
+                        if len(start) == 4 and start[:2] == [b"R344", token.encode("ascii")]:
+                            ordinal, opened = map(int, start[2:])
+                            require(1 < ordinal <= 50000000 and
+                                    abs(time.time_ns() // 1000000 - opened) < 10000, "PROVIDER_CLOCK")
+                            with lock:
+                                require(not window, "PROVIDER_WINDOW_ALREADY_SET")
+                                window.update(ordinal=ordinal, opened=opened)
+                            self.request.sendall(b"OK\n")
+                            return
+                        if len(start) != 3 or start[0] != b"CONNECT" or start[1] not in (
+                                b"api.duoqu.online:443", b"api1.duoqu.online:443"):
+                            return
+                        self.headers(raw)
+                    self.request.sendall(b"HTTP/1.1 200 Connection Established\r\n\r\n")
+                    with context.wrap_socket(self.request, server_side=True) as tls:
+                        with tls.makefile("rb", buffering=0) as request:
+                            first = request.readline(8192)
+                            self.headers(request)
+                        if not first.startswith(b"GET "):
+                            return
+                        with lock:
+                            if not window:
+                                return
+                            cursor = min(2, max(0, (time.time_ns()//1000000 - window["opened"])//60000))
+                            day, minute = divmod(window["ordinal"] + cursor - 1, 1440)
+                            date = datetime(2020, 1, 1, tzinfo=timezone.utc) + timedelta(days=day)
+                            issue = date.strftime("%Y%m%d") + f"{minute+1:04}"
+                            opened = window["opened"] + 60000*cursor
+                            reported.add(issue)
+                        body = json.dumps({"lottery_code": "Binance1-PK10", "issue": issue, "openTime": opened,
+                                           "openCode": ",".join(str((window["ordinal"]+cursor+i) % 10+1) for i in range(10))}).encode()
+                        tls.sendall(b"HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: application/json\r\n"
+                                    + f"Content-Length: {len(body)}\r\n\r\n".encode() + body)
+                except (OSError, ValueError):
+                    # Requests can be cancelled when the normal service lease changes.
+                    return
+
+        class Server(socketserver.ThreadingTCPServer):
+            daemon_threads = True
+            allow_reuse_address = True
+
+        with Server(("127.0.0.1", 0), Handler) as server:
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            reverse = ["adb", "-s", serial, "reverse"]
+            port = None
+            try:
+                port = subprocess.check_output(reverse + ["tcp:0", "tcp:" + str(server.server_address[1])],
+                                               text=True).strip()
+                require(port.isdecimal() and 0 < int(port) <= 65535, "CONTINUITY_PROVIDER_PORT")
+                yield ["-e", "r344ProxyPort", port, "-e", "r344ProviderToken", token,
+                       "-e", "r344FixtureCertificate", base64.b64encode(ssl.PEM_cert_to_DER_cert(cert.read_text())).decode()]
+                require(window and len(reported) >= 2, "PROVIDER_DID_NOT_SUPPLY_CONSECUTIVE_ISSUES")
+            finally:
+                if port and port.isdecimal():
+                    subprocess.run(reverse + ["--remove", "tcp:" + port], check=True, timeout=15)
+                server.shutdown()
+                thread.join(timeout=5)
+
+
 def read_native(raw, case, identity, verify_native_log, case_readback):
     verify_native_log(raw)
     observed = case_readback(raw, case, identity)
@@ -140,7 +235,16 @@ def read_native(raw, case, identity, verify_native_log, case_readback):
     require(scope["role"] == "ENGINEERING_SYNTHETIC" and scope["target"] and
             type(scope["cutoff"]) is int and scope["cutoff"] > 0 and scope["databaseIdentity"],
             "NATIVE_SCOPE_" + case)
-    if case == "writer-window":
+    if case == "activity-stopped":
+        rows = result["persistedIssues"]
+        require(type(result["activityStoppedMono"]) is int and result["activityStoppedMono"] > 0
+                and type(result["pid"]) is int and result["pid"] > 0 and result["processEpoch"]
+                and len(rows) == 2 and len({row["issue"] for row in rows}) == 2
+                and rows[-1]["issue"] == scope["target"]
+                and all(result["activityStoppedMono"] <= row["freezeMono"] <= row["openCommitMono"] <= row["settlementMono"]
+                        and all(re.fullmatch("[0-9a-f]{64}",row[k]) for k in ("freezeEvidence","sourceEvidence","settledEvidence"))
+                        for row in rows), "ACTIVITY_STOPPED_SCOPE")
+    elif case == "writer-window":
         require(result["operations"] == 2 and result["holdObservations"] == result["waitObservations"]
                 and result["holdObservations"] >= 12
                 and isinstance(result["holdP95"], dict) and isinstance(result["waitP95"], dict)
@@ -198,7 +302,9 @@ def run_device(serial, build, output):
         argv[-1:-1] = ["-e", "field173Context", token]
         log = output / ("b04-native-" + case + ".log")
         try:
-            with (loopback_provider(serial) if case == "http-round" else nullcontext([])) as fixture:
+            provider = loopback_provider(serial) if case == "http-round" else (
+                continuity_provider(serial) if case == "activity-stopped" else nullcontext([]))
+            with provider as fixture:
                 argv[-1:-1] = fixture
                 result = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=540)
                 log.write_bytes(result.stdout)

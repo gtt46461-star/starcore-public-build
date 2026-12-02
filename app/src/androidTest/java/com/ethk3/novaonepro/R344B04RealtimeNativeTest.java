@@ -104,6 +104,139 @@ public final class R344B04RealtimeNativeTest {
         throw new AssertionError("M07 missing");
     }
 
+    @Test public void normalServiceFreezesAndSettlesWhileActivityIsStopped() throws Exception {
+        Field173NativeEvidence.run((app,checks)->{
+            android.app.Instrumentation instrument=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation();
+            android.os.Bundle args=androidx.test.platform.app.InstrumentationRegistry.getArguments();
+            int port=Integer.parseInt(args.getString("r344ProxyPort"));
+            String token=args.getString("r344ProviderToken");
+            checks.require(port>0 && port<=65535 && token.matches("[a-f0-9]{32}"),"Disposable provider is bound");
+            java.net.Proxy endpoint=new java.net.Proxy(java.net.Proxy.Type.HTTP,new java.net.InetSocketAddress("127.0.0.1",port));
+            java.net.ProxySelector previousProxy=java.net.ProxySelector.getDefault();
+            javax.net.ssl.SSLSocketFactory previousTls=javax.net.ssl.HttpsURLConnection.getDefaultSSLSocketFactory();
+            java.net.ProxySelector.setDefault(new java.net.ProxySelector(){
+                @Override public java.util.List<java.net.Proxy> select(java.net.URI uri){return java.util.Collections.singletonList(endpoint);}
+                @Override public void connectFailed(java.net.URI uri,java.net.SocketAddress address,java.io.IOException failure){}
+            });
+            javax.net.ssl.HttpsURLConnection.setDefaultSSLSocketFactory(testTlsFactoryR344(args.getString("r344FixtureCertificate")));
+            java.util.concurrent.CountDownLatch keyStored=new java.util.concurrent.CountDownLatch(1);
+            java.util.concurrent.atomic.AtomicBoolean readyKey=new java.util.concurrent.atomic.AtomicBoolean();
+            KeyProvider.configureAsync(app,"R344SyntheticProviderFixture281406".toCharArray(),(ok,why)->{
+                readyKey.set(ok);keyStored.countDown();
+            });
+            checks.require(keyStored.await(15,java.util.concurrent.TimeUnit.SECONDS) && readyKey.get(),
+                    "Fixture used its own credential");
+            DbStore store=new DbStore(app);
+            android.app.Activity activity=null;
+            java.util.concurrent.atomic.AtomicBoolean restartedUi=new java.util.concurrent.atomic.AtomicBoolean();
+            java.util.concurrent.atomic.AtomicLong hiddenSince=new java.util.concurrent.atomic.AtomicLong();
+            android.app.Application.ActivityLifecycleCallbacks visibility=new android.app.Application.ActivityLifecycleCallbacks(){
+                @Override public void onActivityCreated(android.app.Activity a,android.os.Bundle state){}
+                @Override public void onActivityStarted(android.app.Activity a){if(hiddenSince.get()>0)restartedUi.set(true);}
+                @Override public void onActivityResumed(android.app.Activity a){if(hiddenSince.get()>0)restartedUi.set(true);}
+                @Override public void onActivityPaused(android.app.Activity a){}
+                @Override public void onActivityStopped(android.app.Activity a){if(a instanceof MainActivity)hiddenSince.compareAndSet(0,SystemClock.elapsedRealtime());}
+                @Override public void onActivitySaveInstanceState(android.app.Activity a,android.os.Bundle state){}
+                @Override public void onActivityDestroyed(android.app.Activity a){}
+            };
+            android.app.Application runtime=(android.app.Application)app;
+            ServiceHeartbeatStore heartbeat=new ServiceHeartbeatStore(app);
+            try{
+                Field173NativeEvidence.prepareResearchSchema(store);
+                long opened=System.currentTimeMillis();
+                long base=TargetIssueResolver.firstUnseenOrdinalSU1(opened)-1;
+                java.util.List<Models.Draw> history=new java.util.ArrayList<>();
+                for(int offset=-239;offset<=0;offset++){
+                    long ordinal=base+offset;
+                    Models.Draw row=new Models.Draw();
+                    row.issue=TargetIssueResolver.fromSequenceOrdinalSU1(ordinal);
+                    row.openTime=opened+offset*60000L;row.fetchTime=row.openTime;row.sourceLine="R344_CONTROLLED_PRIOR_SOURCE";
+                    for(int i=0;i<10;i++)row.numbers[i]=(int)((ordinal+i)%10)+1;
+                    history.add(row);
+                }
+                checks.equal(240,store.saveDraws(history),"The existing writer retained the controlled original history");
+                try(java.net.Socket control=new java.net.Socket("127.0.0.1",port)){
+                    control.setSoTimeout(8000);
+                    control.getOutputStream().write(("R344 "+token+" "+base+" "+opened+"\n")
+                            .getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+                    java.io.BufferedReader reply=new java.io.BufferedReader(new java.io.InputStreamReader(
+                            control.getInputStream(),java.nio.charset.StandardCharsets.US_ASCII));
+                    checks.equal("OK",reply.readLine(),"Received the scheduled controlled provider interval");
+                }
+                runtime.registerActivityLifecycleCallbacks(visibility);
+                activity=instrument.startActivitySync(new android.content.Intent(app,MainActivity.class)
+                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
+                android.app.Activity shown=activity;
+                instrument.runOnMainSync(()->shown.findViewById(R.id.btn_start).performClick());
+                org.junit.Assert.assertTrue("Actual app owner enabled from the start control",heartbeat.isUserEnabled());
+                instrument.runOnMainSync(()->shown.startActivity(new android.content.Intent(android.content.Intent.ACTION_MAIN)
+                        .addCategory(android.content.Intent.CATEGORY_HOME).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)));
+                long limit=SystemClock.elapsedRealtime()+150000L;
+                SQLiteDatabase db=store.readable();
+                String issue1=TargetIssueResolver.fromSequenceOrdinalSU1(base+1);
+                String issue2=TargetIssueResolver.fromSequenceOrdinalSU1(base+2);
+                java.util.List<Object> proof=new java.util.ArrayList<>();
+                for(String issue:new String[]{issue1,issue2}){
+                    while(SystemClock.elapsedRealtime()<limit && !"COMPLETED".equals(
+                            scalar(db,"SELECT status FROM "+TASKS+" WHERE target_issue=?",issue)))SystemClock.sleep(100);
+                    checks.equal("COMPLETED",scalar(db,"SELECT status FROM "+TASKS+" WHERE target_issue=?",issue),
+                            "Actual background owner closed the controlled issue");
+                    checks.require(hiddenSince.get()>0 && !shown.hasWindowFocus() && !restartedUi.get(),
+                            "The Activity remained absent while this issue progressed");
+                    long[] clocks=new long[3];
+                    String[] hashes=new String[3];
+                    String epoch=ProcessBootIdentityR906.id();
+                    String boot=com.ethk3.novaonepro.strategyv2.IssueTimelineWriterR30.bootId();
+                    try(Cursor row=db.rawQuery("SELECT e.event_type,e.payload_hash,s.sample_mono_at FROM "
+                            +RuntimeEventLedgerR926.TABLE_EVENT+" e JOIN "+RuntimeObservationScopeR341.EVENT_SCOPE
+                            +" s ON s.event_id=e.event_id WHERE e.target_issue=? AND s.release_id=? AND s.source_commit=?"
+                            +" AND s.boot_id=? AND s.process_epoch=? AND s.sample_mono_at>=? AND"
+                            +" ((e.event_type='CANONICAL' AND e.stage='CANONICAL_COMMITTED')"
+                            +" OR (e.event_type='FETCH_CANONICAL_BINDING_R82' AND e.stage='DRAW_COMMIT_LINKED')"
+                            +" OR (e.event_type='SETTLED' AND e.stage='COMPLETED')) ORDER BY e.seq LIMIT 128",
+                            new String[]{issue,ReleaseManifestR926.MANIFEST_SHA256,BuildConfig.SOURCE_COMMIT_R26,boot,epoch,
+                                    Long.toString(hiddenSince.get())})){
+                        while(row.moveToNext()){
+                            int index="CANONICAL".equals(row.getString(0))?0:"SETTLED".equals(row.getString(0))?2:1;
+                            if(hashes[index]==null){hashes[index]=row.getString(1);clocks[index]=row.getLong(2);}
+                        }
+                    }
+                    checks.require(clocks[0]>=hiddenSince.get() && clocks[1]>=clocks[0] && clocks[2]>=clocks[1],
+                            "The exact scope reopened freeze, committed source and unique settlement in clock order");
+                    checks.equal("1",scalar(db,"SELECT COUNT(*) FROM "+DbHelper.TABLE_R35_OOS_LABEL+" WHERE target_issue=?",issue),
+                            "One OOS row remained in the database");
+                    proof.add(java.util.Map.of("issue",issue,"freezeMono",clocks[0],"openCommitMono",clocks[1],
+                            "settlementMono",clocks[2],"freezeEvidence",hashes[0],"sourceEvidence",hashes[1],"settledEvidence",hashes[2]));
+                }
+                checks.database("ENGINEERING_SYNTHETIC",issue2,opened+120000L,RuntimeObservationScopeR341.databaseIdentity(db));
+                checks.record("activityStoppedMono",hiddenSince.get());checks.record("persistedIssues",proof);
+                checks.record("pid",android.os.Process.myPid());checks.record("processEpoch",ProcessBootIdentityR906.id());
+            }finally{
+                heartbeat.setUserEnabled(false);
+                BootReceiver.stopAutoFetchService(app);
+                runtime.unregisterActivityLifecycleCallbacks(visibility);
+                if(activity!=null){android.app.Activity done=activity;instrument.runOnMainSync(done::finish);}
+                store.close();
+                java.net.ProxySelector.setDefault(previousProxy);
+                javax.net.ssl.HttpsURLConnection.setDefaultSSLSocketFactory(previousTls);
+            }
+        });
+    }
+
+    private static javax.net.ssl.SSLSocketFactory testTlsFactoryR344(String encoded) throws Exception {
+        byte[] der=android.util.Base64.decode(encoded,android.util.Base64.DEFAULT);
+        java.security.cert.Certificate cert=java.security.cert.CertificateFactory.getInstance("X.509")
+                .generateCertificate(new java.io.ByteArrayInputStream(der));
+        java.security.KeyStore roots=java.security.KeyStore.getInstance(java.security.KeyStore.getDefaultType());
+        roots.load(null,null);roots.setCertificateEntry("local-test-origin",cert);
+        javax.net.ssl.TrustManagerFactory trust=javax.net.ssl.TrustManagerFactory.getInstance(
+                javax.net.ssl.TrustManagerFactory.getDefaultAlgorithm());
+        trust.init(roots);
+        javax.net.ssl.SSLContext tls=javax.net.ssl.SSLContext.getInstance("TLS");
+        tls.init(null,trust.getTrustManagers(),null);
+        return tls.getSocketFactory();
+    }
+
     @Test public void invalidSettlementMustReopenTheSelectedOriginal() throws Exception {
         Field173NativeEvidence.run((app,checks)->{
             DbStore store=new DbStore(app);
@@ -245,21 +378,12 @@ public final class R344B04RealtimeNativeTest {
             String url=args.getString("r344FixtureUrl");
             checks.require(url!=null && url.matches("https://127[.]0[.]0[.]1:[0-9]+/r344/[a-f0-9]{32}"),
                     "Only the disposable loopback origin is eligible for this fixture");
-            byte[] der=android.util.Base64.decode(args.getString("r344FixtureCertificate"),android.util.Base64.DEFAULT);
-            java.security.cert.Certificate cert=java.security.cert.CertificateFactory.getInstance("X.509")
-                    .generateCertificate(new java.io.ByteArrayInputStream(der));
-            java.security.KeyStore roots=java.security.KeyStore.getInstance(java.security.KeyStore.getDefaultType());
-            roots.load(null,null);roots.setCertificateEntry("local-test-origin",cert);
-            javax.net.ssl.TrustManagerFactory tm=javax.net.ssl.TrustManagerFactory.getInstance(
-                    javax.net.ssl.TrustManagerFactory.getDefaultAlgorithm());
-            tm.init(roots);
-            javax.net.ssl.SSLContext tls=javax.net.ssl.SSLContext.getInstance("TLS");
-            tls.init(null,tm.getTrustManagers(),null);
+            javax.net.ssl.SSLSocketFactory fixtureTls=testTlsFactoryR344(args.getString("r344FixtureCertificate"));
             javax.net.ssl.SSLSocketFactory previous=javax.net.ssl.HttpsURLConnection.getDefaultSSLSocketFactory();
             java.util.Map<String,Object> round=new java.util.LinkedHashMap<>();
             DbStore store=new DbStore(app);
             try(FetchLedgerR925.RoundHttpR344 owner=new FetchLedgerR925.RoundHttpR344(round)){
-                javax.net.ssl.HttpsURLConnection.setDefaultSSLSocketFactory(tls.getSocketFactory());
+                javax.net.ssl.HttpsURLConnection.setDefaultSSLSocketFactory(fixtureTls);
                 ApiClient client=new ApiClient(store);
                 ApiClient.RawHttpResult first=client.requestGet(url), second=client.requestGet(url);
                 checks.require(!first.ok && first.httpCode==429 && second.ok && second.httpCode==200,
