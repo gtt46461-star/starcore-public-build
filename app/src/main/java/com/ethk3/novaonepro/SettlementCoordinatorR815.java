@@ -180,28 +180,13 @@ public final class SettlementCoordinatorR815 {
     public static int drainPredrawBacklog(DbStore store, int limit) {
         if (store == null) return 0;
         if (SettlementExecutionGateR819.isActive()) return 0;
-        SettlementTaskStoreR36.recoverImpossibleRunningLeasesWhenIdle(
-                store, "R901_DRAIN_PREDRAW_BACKLOG");
         int bound = Math.max(1, Math.min(32, limit));
         int terminalized = 0;
         for (int i = 0; i < bound; i++) {
-            String target = nextRunnablePredrawBacklogR901(store);
-            if (target.length() == 0) break;
-            Models.Draw draw = store.getDrawByIssue(target);
-            if (draw == null || !draw.isValid()) {
-                SettlementTaskStoreR36.markInvalidDrawTerminal(
-                        store,
-                        target,
-                        draw == null
-                                ? "R901_PREDRAW_REFERENCED_DRAW_MISSING"
-                                : "R901_PREDRAW_REFERENCED_DRAW_INVALID");
-            } else {
-                enqueueDraw(store, draw, Reason.HISTORICAL_BACKFILL);
-                SettlementEngine.SettlementReport report = execute(store, draw);
-                if (report != null
-                        && "R819_SETTLEMENT_SINGLE_FLIGHT_BUSY".equals(report.detail)) break;
-            }
-            if (SettlementTaskStoreR36.terminal(store, target) != null) terminalized++;
+            DrainInput input = nextRunnablePredrawBacklogR901(store);
+            if (input == null) break;
+            if (!drainSelected(store, input)) break;
+            if (SettlementTaskStoreR36.terminal(store, input.target) != null) terminalized++;
         }
         return terminalized;
     }
@@ -215,29 +200,14 @@ public final class SettlementCoordinatorR815 {
     public static int drainReadyPredraw(
             DbStore store, int limit, long budgetMs) {
         if (store == null || SettlementExecutionGateR819.isActive()) return 0;
-        SettlementTaskStoreR36.recoverImpossibleRunningLeasesWhenIdle(
-                store, "R903_DRAIN_ALL_READY_PREDRAW");
         int bound = Math.max(1, Math.min(64, limit));
         long deadline = TimeSourceR811.monoNowMs() + Math.max(1L, Math.min(2500L, budgetMs));
         int terminalized = 0;
         for (int i = 0; i < bound && TimeSourceR811.monoNowMs() < deadline; i++) {
-            String target = nextRunnableReadyPredrawR903(store);
-            if (target.length() == 0) break;
-            Models.Draw draw = store.getDrawByIssue(target);
-            if (draw == null || !draw.isValid()) {
-                SettlementTaskStoreR36.markInvalidDrawTerminal(
-                        store,
-                        target,
-                        draw == null
-                                ? "R903_PREDRAW_REFERENCED_DRAW_MISSING"
-                                : "R903_PREDRAW_REFERENCED_DRAW_INVALID");
-            } else {
-                enqueueDraw(store, draw, Reason.HISTORICAL_BACKFILL);
-                SettlementEngine.SettlementReport report = execute(store, draw);
-                if (report != null
-                        && "R819_SETTLEMENT_SINGLE_FLIGHT_BUSY".equals(report.detail)) break;
-            }
-            if (SettlementTaskStoreR36.terminal(store, target) != null) terminalized++;
+            DrainInput input = nextRunnableReadyPredrawR903(store);
+            if (input == null) break;
+            if (!drainSelected(store, input)) break;
+            if (SettlementTaskStoreR36.terminal(store, input.target) != null) terminalized++;
         }
         store.setState("r903_ready_predraw_last_drained", String.valueOf(terminalized));
         store.setState("r903_ready_predraw_last_at", String.valueOf(System.currentTimeMillis()));
@@ -252,28 +222,13 @@ public final class SettlementCoordinatorR815 {
     private static int drain(DbStore store, int limit, boolean backlogOnly) {
         if (store == null) return 0;
         if (SettlementExecutionGateR819.isActive()) return 0;
-        SettlementTaskStoreR36.recoverImpossibleRunningLeasesWhenIdle(
-                store, backlogOnly ? "DRAIN_BACKLOG" : "DRAIN_CURRENT");
         int bound = Math.max(1, Math.min(50, limit));
         int terminalized = 0;
         for (int i = 0; i < bound; i++) {
-            String target = nextRunnable(store, backlogOnly);
-            if (target.length() == 0) break;
-            Models.Draw draw = store.getDrawByIssue(target);
-            if (draw == null || !draw.isValid()) {
-                SettlementTaskStoreR36.markInvalidDrawTerminal(
-                        store,
-                        target,
-                        draw == null ? "R815_REFERENCED_DRAW_MISSING" : "R815_REFERENCED_DRAW_INVALID");
-            } else {
-                // Re-enter idempotent enqueue so legacy V1 task hashes are migrated to V2 before
-                // the lease is claimed; this does not create a second task.
-                enqueueDraw(store, draw, Reason.HISTORICAL_BACKFILL);
-                SettlementEngine.SettlementReport report = execute(store, draw);
-                if (report != null
-                        && "R819_SETTLEMENT_SINGLE_FLIGHT_BUSY".equals(report.detail)) break;
-            }
-            if (SettlementTaskStoreR36.terminal(store, target) != null) terminalized++;
+            DrainInput input = nextRunnable(store, backlogOnly);
+            if (input == null) break;
+            if (!drainSelected(store, input)) break;
+            if (SettlementTaskStoreR36.terminal(store, input.target) != null) terminalized++;
         }
         return terminalized;
     }
@@ -344,14 +299,55 @@ public final class SettlementCoordinatorR815 {
         }
     }
 
-    private static String nextRunnablePredrawBacklogR901(DbStore store) {
+    private static final class DrainInput {
+        final String target, hash;
+        final int generation;
+        DrainInput(Cursor row) {
+            target = row.getString(0);
+            hash = row.getString(1);
+            generation = row.getInt(2);
+        }
+    }
+
+    private static boolean drainSelected(DbStore store, DrainInput input) {
+        Models.Draw draw;
+        try {
+            draw = store.getDrawByIssue(input.target);
+        } catch (RuntimeException failure) {
+            record(store, "R344_DRAW_SOURCE_READ_FAILED", input.target, failure, true);
+            deferSource(store, input, "R344_DRAW_SOURCE_READ_FAILED");
+            return true;
+        }
+        if (draw == null) {
+            deferSource(store, input, "R344_DRAW_SOURCE_MISSING");
+            return true;
+        }
+        if (!draw.isValid()) {
+            SettlementTaskStoreR36.markInvalidDrawTerminal(store, input.target, "R344_REFERENCED_DRAW_INVALID");
+            return true;
+        }
+        if (!input.target.equals(draw.issue) || !SettlementTaskStoreR36.matchesTaskHash(input.hash, draw)) {
+            deferSource(store, input, "R344_DRAW_SOURCE_HASH_CONFLICT");
+            return true;
+        }
+        // The original enqueue validates the stored hash and upgrades a matching V1 receipt.
+        if (!enqueueDraw(store, draw, Reason.HISTORICAL_BACKFILL)) return true;
+        SettlementEngine.SettlementReport report = execute(store, draw);
+        return report == null || !"R819_SETTLEMENT_SINGLE_FLIGHT_BUSY".equals(report.detail);
+    }
+
+    private static void deferSource(DbStore store, DrainInput input, String reason) {
+        SettlementTaskStoreR36.deferSourceRead(store, input.target, input.hash, input.generation, reason);
+    }
+
+    private static DrainInput nextRunnablePredrawBacklogR901(DbStore store) {
         Cursor cursor = null;
         long now = System.currentTimeMillis();
         try {
             cursor =
                     store.readable()
                             .rawQuery(
-                                    "SELECT t.target_issue FROM "
+                                    "SELECT t.target_issue,t.draw_hash,COALESCE(t.lease_generation,0) FROM "
                                             + DbHelper.TABLE_R36_SETTLEMENT_TASK
                                             + " t JOIN "
                                             + DbHelper.TABLE_R35_SHADOW_OBSERVATION
@@ -362,20 +358,20 @@ public final class SettlementCoordinatorR815 {
                                             + " OR (t.status='RUNNING' AND COALESCE(t.lease_until,0)<CAST(? AS INTEGER)))"
                                             + " ORDER BY COALESCE(t.next_attempt_at,0) ASC,t.created_at ASC,t.target_issue ASC LIMIT 1",
                                     new String[] {String.valueOf(now), String.valueOf(now)});
-            return cursor.moveToFirst() ? safe(cursor.getString(0)) : "";
+            return cursor.moveToFirst() ? new DrainInput(cursor) : null;
         } finally {
             if (cursor != null) cursor.close();
         }
     }
 
-    private static String nextRunnableReadyPredrawR903(DbStore store) {
+    private static DrainInput nextRunnableReadyPredrawR903(DbStore store) {
         Cursor cursor = null;
         long now = System.currentTimeMillis();
         try {
             cursor =
                     store.readable()
                             .rawQuery(
-                                    "SELECT t.target_issue FROM "
+                                    "SELECT t.target_issue,t.draw_hash,COALESCE(t.lease_generation,0) FROM "
                                             + DbHelper.TABLE_R36_SETTLEMENT_TASK
                                             + " t JOIN "
                                             + DbHelper.TABLE_R35_SHADOW_OBSERVATION
@@ -390,16 +386,16 @@ public final class SettlementCoordinatorR815 {
                                             + " ORDER BY t.priority DESC,COALESCE(t.next_attempt_at,0) ASC,"
                                             + "t.created_at ASC,t.target_issue ASC LIMIT 1",
                                     new String[] {String.valueOf(now), String.valueOf(now)});
-            return cursor.moveToFirst() ? safe(cursor.getString(0)) : "";
+            return cursor.moveToFirst() ? new DrainInput(cursor) : null;
         } catch (RuntimeException failure) {
             record(store, "R903_READY_PREDRAW_QUERY_FAILED", "", failure, true);
-            return "";
+            return null;
         } finally {
             if (cursor != null) cursor.close();
         }
     }
 
-    private static String nextRunnable(DbStore store, boolean backlogOnly) {
+    private static DrainInput nextRunnable(DbStore store, boolean backlogOnly) {
         Cursor cursor = null;
         long now = System.currentTimeMillis();
         try {
@@ -407,7 +403,7 @@ public final class SettlementCoordinatorR815 {
             cursor =
                     store.readable()
                             .rawQuery(
-                                    "SELECT target_issue FROM "
+                                    "SELECT target_issue,draw_hash,COALESCE(lease_generation,0) FROM "
                                             + DbHelper.TABLE_R36_SETTLEMENT_TASK
                                             + " WHERE "
                                             + classes
@@ -415,10 +411,10 @@ public final class SettlementCoordinatorR815 {
                                             + " OR (status='RUNNING' AND COALESCE(lease_until,0)<CAST(? AS INTEGER)))"
                                             + " ORDER BY priority DESC,COALESCE(next_attempt_at,0) ASC,created_at ASC LIMIT 1",
                                     new String[] {String.valueOf(now), String.valueOf(now)});
-            return cursor.moveToFirst() ? safe(cursor.getString(0)) : "";
+            return cursor.moveToFirst() ? new DrainInput(cursor) : null;
         } catch (RuntimeException failure) {
             record(store, "DRAIN_QUERY_FAILED", "", failure, true);
-            return "";
+            return null;
         } finally {
             if (cursor != null) cursor.close();
         }

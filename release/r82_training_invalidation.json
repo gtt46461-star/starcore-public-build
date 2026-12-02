@@ -159,12 +159,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1b0f91eab1ec585816606efdbad00cba34766eaad05d156bfcfec5919d74c665",
+      "after_sha256": "3730492ab97ee4d6007cc5f30e780728a6926ea19a2b565cf2c0bd1a29bad141",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
-      "rationale": "Reopen the same fenced CP12 capture lane when the canonical write makes a still-legal snapshot durably available, and keep the original bounded priority for other research work.",
-      "reviewer": "STARCORE R34.3-173 construction correction R343-017"
+      "rationale": "R344-018 separates the same-round durable issue readback from dispatch and post-commit diagnostics, preserving the original owner and HTTP backoff.",
+      "reviewer": "STARCORE B04 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -663,12 +663,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fe6f2e2fb9e3f34e7445a8eb57ee032ad7a496aad258f9dd0280b390f7db5ccd",
+      "after_sha256": "02bdeaa109d90aa0f55fb04d2e86ecc474ee32eeec47cb15b1f092a6a7da5ef8",
       "before_role": "NUMERIC",
       "before_sha256": "a295f734ff385166ea91e75bc4e0aefcacdbd977722e63343d8ef3a7dddd0f37",
       "path": "app/src/main/java/com/ethk3/novaonepro/FetchLedgerR925.java",
-      "rationale": "Wake bounded archive before transport trace capacity, guard timing originals against direct deletion and maintain exact row revisions.",
-      "reviewer": "R34.1 B10 disk admission, custody and actual chronology review"
+      "rationale": "R344-018 reads the original HTTP request-bound monotonic markers without changing raw request binding or draw serialization.",
+      "reviewer": "STARCORE B04 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -1896,12 +1896,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "cd8c91f55a6df594b2b03e435a03ba2b90fd4a61fa919edcc2cf769d6bc3415b",
+      "after_sha256": "b98cd6159a3700428cbb8d6a1f9ebd767877560f00f9cb710b734dd677c95478",
       "before_role": "NUMERIC",
       "before_sha256": "cab709a7a7bfd8083c7a74fcae0c97909214eeaffdaef03a24e7c41fba1ba016",
       "path": "app/src/main/java/com/ethk3/novaonepro/SettlementCoordinatorR815.java",
-      "rationale": "Read back durable settlement and research progress, fairly reconcile pending classes, avoid redundant polling history work, preserve per-issue evaluation and original feedback identity. Recover all deficient dates in the rolling 5000 calendar, including partial startup and the fifth provider date. Resume pending verified CSV imports from the normal active service epoch. Rank only claimable tasks using the authoritative boot, owner, fence and monotonic lease. Give pending research schema a fair slot and commit separately fenced lifecycle units within its existing bounded migration slice.",
-      "reviewer": "Codex R33.5 vivo field repair"
+      "rationale": "R344-023 preserves missing-source obligations on all three original drain lanes and guards the original settlement owner with the selected draw identity.",
+      "reviewer": "STARCORE B04 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -1932,21 +1932,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "278ecc08817ecb07a79574f8cdb491e12b5843cc546f819cb445490fc1bc96ce",
+      "after_sha256": "01fb85e3b45e6fb488a036aa083fab1e5afa8c7bd46c35a5dec86fe5cb4bb43f",
       "before_role": "NUMERIC",
       "before_sha256": "8b6c864b5a187716d222340bd7e956ef53695e6490902dfcaf358015a5fe54e5",
       "path": "app/src/main/java/com/ethk3/novaonepro/SettlementRecoverySupervisorR906.java",
-      "rationale": "Read back durable settlement and research progress, fairly reconcile pending classes, avoid redundant polling history work, preserve per-issue evaluation and original feedback identity. Recover all deficient dates in the rolling 5000 calendar, including partial startup and the fifth provider date. Resume pending verified CSV imports from the normal active service epoch. Rank only claimable tasks using the authoritative boot, owner, fence and monotonic lease. Give pending research schema a fair slot and commit separately fenced lifecycle units within its existing bounded migration slice.",
-      "reviewer": "Codex R33.5 vivo field repair"
+      "rationale": "R344-023 rotates a bounded source classification step through the original low-pressure supervisor.",
+      "reviewer": "STARCORE B04 REV4"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7b51f1b0e4f5615b285d7f4e4411fa90a87e9e89dd763582059d3d8831ad4eed",
+      "after_sha256": "c9bf8c593dda81a47e17d4705db1d98e838409ed7d536a81e305bfd72f086203",
       "before_role": "NUMERIC",
       "before_sha256": "1e7182d2aa6d1f8d9d6a9b624363e3d97594de4a8c9f98addb64810320222920",
       "path": "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java",
-      "rationale": "Read the immutable independent comparison and settle with the original input inside the confirmed label owner transaction.",
-      "reviewer": "R34 B04"
+      "rationale": "R344-023 defers an exact selected generation without advancing attempts and records confirmed retries that lack originals.",
+      "reviewer": "STARCORE B04 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -2283,12 +2283,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e2a217ab079590efa0105fcd2dd85712d5f4cfabc53897bcfd7f80a33e00c5ba",
+      "after_sha256": "661420d8cbfc17e9a03dea33ff3c8424e740431c3b56a58ce8c9a76c35e06d70",
       "before_role": "NUMERIC",
       "before_sha256": "105bc06fdda0f5a7c203fe4a51604ae83fb342976f8f0ad92496965fd445ae79",
       "path": "app/src/main/java/com/ethk3/novaonepro/V51RuntimeOrchestrator.java",
-      "rationale": "Shorten post-canonical writer occupancy and read back the training-to-freeze and runtime registration evidence. Retain the existing dependency role and invalidate prior numerical qualification.",
-      "reviewer": "STARCORE R34.4 exact 211 source review"
+      "rationale": "R344-019 instruments the existing 1200-action ranking and both exclusive stability branches using the original request and immutable deadline.",
+      "reviewer": "STARCORE B04 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -4461,12 +4461,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7f6918607d702faf5eccf96a8bfac89a6b82237aa6d72af807de45f55d67a4eb",
+      "after_sha256": "175fb2fde8200e959d18c9b86214d13f3a1ce073ba5d1482ad144187e02a4c5c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
-      "rationale": "Read the predeclared opportunity denominator for existing issuance coverage and separately record the per-asset quality support.",
-      "reviewer": "R34.1 B09 original qualification and synthetic isolation review"
+      "rationale": "R344-024 binds the existing live feature computation to the captured source revision and schema.",
+      "reviewer": "STARCORE B04 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -6000,12 +6000,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8891d64553bb58bcba878eb7ba53a41c994606eaa51db41519443e90dc547854",
+      "after_sha256": "d6d3b0c049bb91769a4164803178faa34f455b5ef18d04f3e158dba540975b42",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "R344-016 classifies prepared replay stages explicitly through the original runtime producer and preserves input contracts and the single-writer path. R344-017 freezes the original birth rejection archive for grouped publication, verifies its prior values under the writer and keeps the original admission guards.",
-      "reviewer": "STARCORE B03 REV4"
+      "rationale": "R344-024 checks source, ABI and PIT identity before sharing incremental feature state and closes revoked cache ownership.",
+      "reviewer": "STARCORE B04 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "dd0e2d2c94600913f81dc290946c7f6d1caad5d9b128bf3c131d3f5bd57d4375",
+  "reviewed_input_provenance_sha256": "de19bfac49683cf4b7443d1c5d962857f016b16c526714396918eec6a0584c21",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -637,6 +637,10 @@ public final class AutoFetchService extends Service {
     private volatile long fetchGenerationR31;
     private final PollCadenceR31 fetchCadenceR31=new PollCadenceR31();
     private volatile int offlineStreakR31;
+    private final Object liveProjectionTokenR344 = new Object();
+    private String pendingProjectionIssueR344 = "";
+    private long pendingProjectionGenerationR344 = -1L;
+    private boolean pendingClockHistoryR344;
     private final java.util.concurrent.atomic.AtomicReference<Object> latestHistoryTicketR342 =
             new java.util.concurrent.atomic.AtomicReference<>();
 
@@ -645,7 +649,9 @@ public final class AutoFetchService extends Service {
         private static final String[] PHASES = {"slotDelay","network","decode","headRead","ingest","postcallback"};
         private static final int PHASE_WINDOW = 128;
         private long nextTarget,wakes,targetSlots,missedTicks,earlyWakes,lastWake,inactiveAt,excludedInactiveMs,sessions;
-        private long slotLateness;
+        private long slotLateness, scheduledWake;
+        private final java.util.ArrayDeque<java.util.Map<String,Object>> roundClocks =
+                new java.util.ArrayDeque<>();
         private final long[][] phases = new long[PHASES.length][PHASE_WINDOW];
         private int phaseCursor, phaseCount;
         private final java.util.Map<String,Long> outcomes = new java.util.LinkedHashMap<>();
@@ -659,6 +665,7 @@ public final class AutoFetchService extends Service {
             if(mono<lastWake)throw new IllegalArgumentException("R31_MONOTONIC_CLOCK_REGRESSION");
             lastWake=mono;wakes++;
             if(nextTarget==0)nextTarget=mono;
+            scheduledWake=nextTarget;
             slotLateness=Math.max(0L,mono-nextTarget);
             if(mono<nextTarget){earlyWakes++;return;}
             long skipped=(mono-nextTarget)/1000L;
@@ -684,6 +691,24 @@ public final class AutoFetchService extends Service {
             lastTarget = target;
             longestPhase = spent[longest] >= 1000L ? "PREVIOUS_" + PHASES[longest] : "SCHEDULER_DELAY";
         }
+        synchronized java.util.Map<String,Object> beginRoundClocks(long generation) {
+            java.util.Map<String,Object> row = new java.util.LinkedHashMap<>();
+            row.put("sourceCommit", BuildConfig.SOURCE_COMMIT_R26);
+            row.put("boot", com.ethk3.novaonepro.strategyv2.IssueTimelineWriterR30.bootId());
+            row.put("process", ProcessBootIdentityR906.id());
+            row.put("generation", generation);
+            row.put("wakeSequence", wakes);
+            row.put("scheduledMono", scheduledWake);
+            row.put("wakeMono", lastWake);
+            return row;
+        }
+        synchronized void retainRound(java.util.Map<String,Object> row, String target, String outcome) {
+            row.put("target", target);
+            row.put("outcome", outcome);
+            row.put("finishedMono", TimeSourceR811.monoNowMs());
+            if (roundClocks.size() == PHASE_WINDOW) roundClocks.removeFirst();
+            roundClocks.addLast(java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(row)));
+        }
         synchronized String overrunReasonR342() { return longestPhase; }
         private java.util.Map<String,Object> phaseSummaryR342() {
             java.util.Map<String,Object> summary = new java.util.LinkedHashMap<>();
@@ -705,6 +730,7 @@ public final class AutoFetchService extends Service {
             java.util.Map<String,Object> out=new java.util.LinkedHashMap<>();
             out.put("targetPeriodMs",1000L);out.put("wakes",wakes);out.put("targetSlots",targetSlots);out.put("missed_tick",missedTicks);out.put("earlyExplicitWakes",earlyWakes);out.put("lastWakeElapsedMs",lastWake);out.put("nextTargetElapsedMs",nextTarget);out.put("scheduleReason",scheduleReason);out.put("missedByReason",java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(missedByReason)));out.put("activeSessions",sessions);out.put("excludedInactiveMs",excludedInactiveMs);out.put("scope","CURRENT_SERVICE_INSTANCE_MONOTONIC_SCHEDULER_NOT_HTTP_OR_DEVICE_SLO");
             out.put("recentRoundPhases",phaseSummaryR342());
+            out.put("recentRoundClocks",new java.util.ArrayList<>(roundClocks));
             out.put("roundOutcomes",new java.util.LinkedHashMap<>(outcomes));
             out.put("lastTarget",lastTarget);
             return java.util.Collections.unmodifiableMap(out);
@@ -3033,6 +3059,7 @@ public final class AutoFetchService extends Service {
 
         fetchBusy = true;
         final long generationR31=fetchGenerationR31;
+        java.util.Map<String,Object> clocks = fetchCadenceR31.beginRoundClocks(generationR31);
         long headReadMs = -1L, ingestMs = -1L, tailStarted = -1L;
         ApiClient.LatestRoundR342 round = null;
         String timedTarget = "", roundOutcome = "INTERRUPTED";
@@ -3123,6 +3150,7 @@ public final class AutoFetchService extends Service {
                 haveCurrentDrawR30 = latestFromApi.isValid() && clockIssue.length() > 0
                         && TargetIssueResolver.compare(latestFromApi.issue, clockIssue) >= 0;
             } catch (RuntimeException unknownClock) { haveCurrentDrawR30 = false; }
+            FetchLedgerR925.copyBoundRoundClocks(latestFromApi, clocks);
             Models.DataCheck latestCheck = dataGuard.checkLatest(latestFromApi);
 
             if (latestCheck == null || !latestCheck.ok) {
@@ -3143,6 +3171,7 @@ public final class AutoFetchService extends Service {
                             ? ""
                             : dataGuard.buildNextIssue(oldLatest.issue);
 
+            clocks.put("validatedMono", TimeSourceR811.monoNowMs());
             final Models.Draw latestForDispatchR57 = latestFromApi;
             final Models.Draw previousForDispatchR57 = oldLatest;
             final boolean recoveredForDispatchR57 = recovered;
@@ -3158,9 +3187,12 @@ public final class AutoFetchService extends Service {
                             recoveredForDispatchR57, "R57_DURABLE_LATEST_BEFORE_HISTORY");
                     if (durable != null) dispatchedIssueR57[0] = safe(durable.issue);
                 }
-            }, false, false);
-            ingestMs = TimeSourceR811.monoNowMs() - ingestStarted;
-            tailStarted = TimeSourceR811.monoNowMs();
+            }, false, false, clocks);
+            Object readback = clocks.get("readbackMono");
+            if (readback instanceof Long) {
+                tailStarted = (Long) readback;
+                ingestMs = tailStarted - ingestStarted;
+            }
             postLatestHistoryR342(incidentalHistory, generationR31);
 
             // The current draw and finite-window analysis are already durable/dispatched.
@@ -3207,6 +3239,7 @@ public final class AutoFetchService extends Service {
             lastError = safeError(e);
             updateRuntimeState(AppConfig.SERVICE_STATUS_API_ERROR, lastError);
         } finally {
+            fetchCadenceR31.retainRound(clocks, timedTarget, roundOutcome);
             fetchCadenceR31.finishRoundR342(timedTarget,roundOutcome,
                     round == null || round.attempts == 0 ? -1L : round.httpMs,
                     round == null || round.parsedBody == null ? -1L : round.decodeMs,
@@ -3281,20 +3314,7 @@ public final class AutoFetchService extends Service {
             heartbeatStateV8().markFetchSuccess(authoritativeLatest.issue);
         } catch (Throwable ignore) {
         }
-        saveLatestDrawState(authoritativeLatest, source);
-        broadcastDrawsUpdated(true);
-
-        if (countdownClock != null) {
-            try {
-                if (isNew || countdownClock.getCurrentIssue().isEmpty()) {
-                    ArrayList<Models.Draw> clean=dataGuard.normalizeHistory(store.getRecentDraws(300));
-                    countdownClock.onNewDrawArrived(authoritativeLatest,clean);
-                } else {
-                    countdownClock.syncByLatestDraw(authoritativeLatest,null);
-                }
-            } catch (Throwable e) {
-            }
-        }
+        scheduleLiveProjectionR344(authoritativeLatest, source, isNew);
 
         /* R3.6 settlement and next-target analysis are owned by BusinessReconcilerR36 below. */
         postRealBetDiagnosisRefresh("开奖保存后低频刷新真实BET诊断", AppConfig.DIAGNOSIS_INTERVAL_MS, false);
@@ -3464,6 +3484,49 @@ public final class AutoFetchService extends Service {
         return REALTIME_DECISION_CANDIDATE_CAP;
     }
 
+    private void scheduleLiveProjectionR344(Models.Draw draw, String source, boolean newIssue) {
+        final Handler handler = backfillHandler;
+        final DbStore active = store;
+        final long generation = fetchGenerationR31;
+        if (handler == null || active == null) return;
+        synchronized (liveProjectionTokenR344) {
+            if (generation != pendingProjectionGenerationR344 || !draw.issue.equals(pendingProjectionIssueR344)) {
+                pendingClockHistoryR344 = false;
+            }
+            pendingClockHistoryR344 |= newIssue;
+            pendingProjectionGenerationR344 = generation;
+            pendingProjectionIssueR344 = draw.issue;
+            handler.removeCallbacksAndMessages(liveProjectionTokenR344);
+            handler.postAtTime(() -> {
+                if (!running || userRequestedStopV5 || store != active || fetchGenerationR31 != generation) return;
+                final boolean needHistory;
+                synchronized (liveProjectionTokenR344) {
+                    if (!draw.issue.equals(pendingProjectionIssueR344) || pendingProjectionGenerationR344 != generation) return;
+                    needHistory = pendingClockHistoryR344;
+                    pendingClockHistoryR344 = false;
+                }
+                try {
+                    Models.Draw head = active.getLatestDraw();
+                    if (head == null || !draw.issue.equals(head.issue) || !java.util.Arrays.equals(head.numbers, draw.numbers)) return;
+                    CountdownClock clock = countdownClock;
+                    if (clock != null && needHistory) {
+                        ArrayList<Models.Draw> clean = dataGuard.normalizeHistory(active.getRecentDraws(300));
+                        synchronized (clock) {
+                            if (running && generation == fetchGenerationR31 && draw.issue.equals(clock.getCurrentIssue()))
+                                clock.onNewDrawArrived(head, clean);
+                        }
+                    }
+                    if (running && !userRequestedStopV5 && generation == fetchGenerationR31 && store == active) {
+                        saveLatestDrawState(head, source);
+                        broadcastDrawsUpdated(true);
+                    }
+                } catch (RuntimeException failure) {
+                    recordCriticalCatchR926("R344_DRAW_PROJECTION_DEFERRED", draw.issue, failure);
+                }
+            }, liveProjectionTokenR344, android.os.SystemClock.uptimeMillis());
+        }
+    }
+
     private void postLatestHistoryR342(List<Models.Draw> history, long generation) {
         Handler handler = backfillHandler;
         Object ticket = new Object();
@@ -3529,6 +3592,11 @@ public final class AutoFetchService extends Service {
 
     private void saveApiResultDraws(Models.ApiResult result, Runnable durableLatestConsumerR57,
                                     boolean historyPage, boolean writeHistoricalRows) {
+        saveApiResultDraws(result, durableLatestConsumerR57, historyPage, writeHistoricalRows, null);
+    }
+
+    private void saveApiResultDraws(Models.ApiResult result, Runnable durableLatestConsumerR57,
+            boolean historyPage, boolean writeHistoricalRows, java.util.Map<String,Object> clocks) {
         if (result == null || store == null) {
             return;
         }
@@ -3542,8 +3610,19 @@ public final class AutoFetchService extends Service {
             // Latest settlement/clock progress must not wait behind historical backfill.
             if (result.latestDraw != null && result.latestDraw.isValid()) {
                 Models.Draw previous = store.getDrawByIssue(result.latestDraw.issue);
-                long row = DrawPollingReplayR67.alreadyDurable(previous,result.latestDraw)
-                        && !FetchLedgerR925.hasDrawBindingR82(result.latestDraw) ? 0L : store.saveDraw(result.latestDraw);
+                if (clocks != null) clocks.put("writeSubmittedMono", TimeSourceR811.monoNowMs());
+                long row;
+                boolean unknown = false;
+                try {
+                    row = DrawPollingReplayR67.alreadyDurable(previous,result.latestDraw)
+                            && !FetchLedgerR925.hasDrawBindingR82(result.latestDraw) ? 0L : store.saveDraw(result.latestDraw);
+                } catch (DatabaseCoordinator.WriteRejectedR31 failure) {
+                    if (failure.commitOutcome != DatabaseCoordinator.CommitOutcome.UNKNOWN) throw failure;
+                    Models.Draw observed = store.getDrawByIssue(result.latestDraw.issue);
+                    if (!DrawPollingReplayR67.alreadyDurable(observed, result.latestDraw)) throw failure;
+                    unknown = true;
+                    row = 0L;
+                }
                 if(row>0L){
                     latestCommitReturnElapsed=TimeSourceR811.monoNowMs();
                     latestCommitReturnWall=TimeSourceR811.wallNowMs();
@@ -3559,8 +3638,19 @@ public final class AutoFetchService extends Service {
                     FetchLedgerR925.observeDrawCommitReturnR341(result.latestDraw, latestCommitReturnWall,
                             latestCommitReturnElapsed);
                 }
+                if (clocks != null) {
+                    clocks.put("readbackMono", TimeSourceR811.monoNowMs());
+                    clocks.put("drawHash", DrawHashR36.sha256V2(committed));
+                    clocks.put("issue", committed.issue);
+                    clocks.put("writeOutcome", row > 0 ? "NEW_COMMIT" : unknown ? "UNKNOWN_RESOLVED" : "DURABLE_REPLAY");
+                    if (row > 0) clocks.put("commitReturnMono", latestCommitReturnElapsed);
+                }
                 if (row > 0L) inserted++;
-                if (durableLatestConsumerR57 != null) durableLatestConsumerR57.run();
+                if (durableLatestConsumerR57 != null) {
+                    if (clocks != null) clocks.put("dispatchMono", TimeSourceR811.monoNowMs());
+                    durableLatestConsumerR57.run();
+                    if (clocks != null) clocks.put("dispatchReturnedMono", TimeSourceR811.monoNowMs());
+                }
             }
             if (writeHistoricalRows && result.draws != null && !result.draws.isEmpty()) {
                 if (historyPage) recoverPredrawSuffixFromPageR343(result.draws);
@@ -3591,16 +3681,22 @@ public final class AutoFetchService extends Service {
                 ingestState.put("r34_last_draw_commit_boot",com.ethk3.novaonepro.strategyv2.IssueTimelineWriterR30.bootId());
                 ingestState.put("r34_last_draw_source_to_commit","NOT_MEASURABLE_SOURCE_PUBLICATION_UNCONFIRMED");
             }
+            if (clocks != null) {
+                // The exact draw and its settlement task are already durable. Optional
+                // ingest diagnostics do not re-enter or delay the business transaction.
+                store.trySetTelemetryStatesR77(ingestState);
+            } else {
             try {
-                store.setStates(ingestState);
-            } catch (DatabaseCoordinator.WriteRejectedR31 failure) {
-                if (!latestDurableR50 || !"LOCK_BUSY".equals(failure.category)
-                        || failure.commitOutcome != DatabaseCoordinator.CommitOutcome.ROLLED_BACK) throw failure;
-                recordCriticalCatchR926("DRAW_INGEST_TELEMETRY_DEFERRED", result.latestDraw.issue, failure);
+                    store.setStates(ingestState);
+                } catch (DatabaseCoordinator.WriteRejectedR31 failure) {
+                    if (!latestDurableR50 || !"LOCK_BUSY".equals(failure.category)
+                            || failure.commitOutcome != DatabaseCoordinator.CommitOutcome.ROLLED_BACK) throw failure;
+                    recordCriticalCatchR926("DRAW_INGEST_TELEMETRY_DEFERRED", result.latestDraw.issue, failure);
+                }
+                Models.Draw latest=getAuthoritativeLatest(result.latestDraw);
+                if(latest!=null&&latest.isValid())saveLatestDrawState(latest,"api_latest");
+                broadcastDrawsUpdated(true);
             }
-            Models.Draw latest=getAuthoritativeLatest(result.latestDraw);
-            if(latest!=null&&latest.isValid())saveLatestDrawState(latest,"api_latest");
-            broadcastDrawsUpdated(true);
         } catch (Throwable e) {
             lastError = safeError(e);
             try {

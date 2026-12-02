@@ -469,6 +469,18 @@ public final class FetchLedgerR925 {
     }
     public static boolean hasDrawBindingR82(Models.Draw draw){return draw!=null&&DRAW_R82.containsKey(draw);}
 
+    static void copyBoundRoundClocks(Models.Draw draw, java.util.Map<String,Object> clocks) {
+        DrawBindingR82 binding = DRAW_R82.get(draw);
+        if (binding == null) return;
+        clocks.put("requestId", binding.request);
+        synchronized (TRANSPORT_R31) {
+            TransportTraceR31 trace = TRANSPORT_R31.get(binding.request);
+            if (trace == null || !trace.payload.equals(binding.payload)) return;
+            if (trace.clocks[7] > 0) clocks.put("httpBodyCompleteMono", trace.clocks[7]);
+            if (trace.clocks[9] > 0) clocks.put("decodedMono", trace.clocks[9]);
+        }
+    }
+
     static void observeDrawCommitReturnR341(Models.Draw draw, long wall, long elapsed) {
         DrawBindingR82 binding = DRAW_R82.get(draw);
         if (binding == null) return;

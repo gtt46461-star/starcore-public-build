@@ -152,15 +152,20 @@ public final class V51RuntimeOrchestrator {
             checkpoint(requests, lease, "NUMBER_MODEL_DONE");
 
             mark = trace.begin("ACTION_BUILD_FUNNEL_META_RANK");
-            ActionStage actionStage =
-                    buildRankedActionStage(
+            ActionStage actionStage;
+            try {
+                actionStage = buildRankedActionStage(
                             store,
                             context.targetIssue,
                             features,
                             states,
                             numberModel,
                             request.requestAt,
-                            lease);
+                            lease, trace);
+            } catch (RuntimeException | Error failure) {
+                trace.end(mark, false, failure.toString());
+                throw failure;
+            }
             V51EffectiveConsensusEngine.Consensus[] consensus = actionStage.consensus;
             K3FunnelOrchestrator.Audit funnel = actionStage.funnel;
             V51Models.PositionAction[] actions = actionStage.actions;
@@ -600,6 +605,30 @@ public final class V51RuntimeOrchestrator {
                 ranked.artifactProven, ranked.topMargin);
     }
 
+    // The enclosing ACTION span already counts this compute time. These inclusive substeps
+    // keep the exact operation and cancellation point without adding to the compute total.
+    private static <T> T rankedSubstep(RuntimeTraceR36 trace, AnalysisSingleFlightR36.Lease lease,
+            String stage, String checkpoint, java.util.function.Supplier<T> operation) {
+        RuntimeTraceR36.Mark mark = trace.begin(stage);
+        T value;
+        try {
+            value = operation.get();
+            lease.token.checkpoint(checkpoint);
+        } catch (RuntimeException | Error failure) {
+            trace.end(mark, false, failure.toString());
+            throw failure;
+        }
+        trace.end(mark, true, checkpoint);
+        return value;
+    }
+
+    private static V51RankStabilityEngine.Result rankedStability(RuntimeTraceR36 trace,
+            AnalysisSingleFlightR36.Lease lease, V51Models.PositionAction rankOne,
+            V51Models.PositionAction[] actions, String stage) {
+        return rankedSubstep(trace, lease, stage, "ACTION_STABILITY_DONE",
+                () -> new V51RankStabilityEngine().evaluate(rankOne, actions));
+    }
+
     private static ActionStage buildRankedActionStage(
             DbStore store,
             String targetIssue,
@@ -607,7 +636,7 @@ public final class V51RuntimeOrchestrator {
             V51Models.StateTrajectorySnapshot[] states,
             V51PermutationNumberModelEngine.Result numberModel,
             long frozenAt,
-            AnalysisSingleFlightR36.Lease lease) {
+            AnalysisSingleFlightR36.Lease lease, RuntimeTraceR36 trace) {
         V51EffectiveConsensusEngine.Consensus[] consensus =
                 new V51EffectiveConsensusEngine()
                         .evaluate(numberModel.experts, states, new V51ExpertRegretEngine());
@@ -621,28 +650,22 @@ public final class V51RuntimeOrchestrator {
         if (!funnel.neverDeleteFormalAction || funnel.formalActionCount != 1200)
             throw new IllegalStateException("B10_FUNNEL_DELETED_FORMAL_ACTION");
         lease.token.checkpoint("ACTION_FUNNEL_DONE");
-        double[][] meta =
-                new V51ActionMetaFeatureEngine()
-                        .build(
-                                baseActions,
-                                features,
-                                states,
-                                numberModel.experts,
-                                numberModel.gateWeight,
-                                consensus);
-        lease.token.checkpoint("ACTION_META_DONE");
-        V51ActionRankerEngine.RankResult ranked =
-                rankK3DiagnosticActionsF06(baseActions, meta);
-        lease.token.checkpoint("ACTION_RANK_DONE");
+        double[][] meta = rankedSubstep(trace, lease, "PREDRAW_SUBSTEP_MODEL_INPUT", "ACTION_META_DONE",
+                () -> new V51ActionMetaFeatureEngine().build(baseActions, features, states,
+                        numberModel.experts, numberModel.gateWeight, consensus));
+        V51ActionRankerEngine.RankResult ranked = rankedSubstep(trace, lease, "PREDRAW_SUBSTEP_ORDER_1200",
+                "ACTION_RANK_DONE", () -> rankK3DiagnosticActionsF06(baseActions, meta));
         V51Models.PositionAction[] actions = ranked.ranked;
         V51Models.PositionAction rankOne = ranked.rankOne;
-        boolean researchChoiceFrozen = UnifiedResearchChoiceR932.freeze(store,targetIssue);
-        CertifiedPredictionR974.Prepared exact=researchChoiceFrozen?CertifiedPredictionR974.prepare(store,features.context,actions,lease.request):null;
+        CertifiedPredictionR974.Prepared exact = rankedSubstep(trace, lease, "PREDRAW_SUBSTEP_CERTIFICATE",
+                "ACTION_CERTIFICATE_DONE", () -> UnifiedResearchChoiceR932.freeze(store,targetIssue)
+                        ? CertifiedPredictionR974.prepare(store, features.context, ranked.ranked, lease.request) : null);
         if(exact!=null){
             K3ActionSpaceEngine.FrozenChampion champion=new K3ActionSpaceEngine().freeze(exact.rankOne,exact.actions,frozenAt);
             UnifiedResearchChoiceR932.Evidence ev=exact.evidence;
             return new ActionStage(consensus,funnel,exact.actions,exact.rankOne,
-                    new V51RankStabilityEngine().evaluate(exact.rankOne,exact.actions),champion.actionSpaceHash,
+                    rankedStability(trace, lease, exact.rankOne, exact.actions, "PREDRAW_SUBSTEP_STABILITY_CERTIFIED"),
+                    champion.actionSpaceHash,
                     true,"R974_EXACT_FROZEN_MODEL|certificate="+ev.certificate,ev.id,true,
                     CertifiedPredictionR974.LANE,"独立证据合格的冻结模型",ev.evidence,1.0,
                     ev.count("FUTURE_N"),ev.metric("HIT_RATE"),ev.metric("WILSON_LOWER"),ev.metric("BRIER"),ev.metric("ECE"),
@@ -718,8 +741,7 @@ public final class V51RuntimeOrchestrator {
         if (!champion.unchanged(rankOne))
             throw new IllegalStateException("B10_CHAMPION_MUTATED_AFTER_FREEZE");
         V51RankStabilityEngine.Result stability =
-                new V51RankStabilityEngine().evaluate(rankOne, actions);
-        lease.token.checkpoint("ACTION_STABILITY_DONE");
+                rankedStability(trace, lease, rankOne, actions, "PREDRAW_SUBSTEP_STABILITY_BASE");
         String governanceLane = "PRODUCTION_FALLBACK";
         String governanceCandidate = "";
         String governanceName = "";
