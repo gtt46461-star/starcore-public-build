@@ -125,8 +125,13 @@ def reopen_rule(report211, report220):
     canonical = exact_row(new, "v57_draw_canonical_r811", "target_issue", anchor["issue"])
     require(canonical["status"] == "CONFIRMED_CANONICAL_DRAW" and
             canonical["canonical_draw_hash"] == anchor["draw_hash_v2"], "ORIGINAL_TARGET_ANCHOR")
+    _, later_anchor = sorted((draw for draw in new["draws"] if draw["dirty"] == "0" and draw["issue"] >= anchor["issue"]),
+                             key=lambda draw: draw["issue"])[:2]
+    later_canonical = exact_row(new, "v57_draw_canonical_r811", "target_issue", later_anchor["issue"])
+    require(later_canonical["status"] == "CONFIRMED_CANONICAL_DRAW"
+            and later_canonical["canonical_draw_hash"] == later_anchor["draw_hash_v2"], "LATER_ORIGINAL_AUTHORITY")
     with_bytes = {"task": task, "candidate": candidate, "protocol": protocol, "registry": registry,
-                  "action": action, "cursor": cursor, "anchor": anchor,
+                  "action": action, "cursor": cursor, "anchor": anchor, "laterAnchor": later_anchor,
                   "file": base64.standard_b64encode(body).decode("ascii")}
     file_state, = (json.loads(line) for line in states.splitlines() if RULE_INPUT.encode() in line)
     provenance = {"task": RULE_TASK, "input": RULE_INPUT, "bytes": RULE_BYTES, "rows": len(selected),
@@ -358,6 +363,10 @@ def project_formal_originals(current, get, apk, run):
     require(rule["refused"]["missing"].endswith("TRAIN_CAS_MISSING") and
             rule["refused"]["corrupt"].endswith("TRAIN_CAS_HASH"), "MISSING_AND_CHANGED_ORIGINALS_HELD")
     valid_model(rule["outcome"])
+    boundary = read("rule", "frozenBoundary")
+    require(boundary["before"] == boundary["after"] and boundary["input"] == RULE_INPUT
+            and boundary["later"] > boundary["target"] and boundary["refusal"] == "TRAIN_RAW_ATOM_NOT_PIT",
+            "PINNED_PREFIX_AND_PIT_REFUSAL")
     for transfer in historical["signedDeviceTransfer"]:
         case = transfer["case"]
         raw = get(log(case))
@@ -376,9 +385,9 @@ def project_formal_originals(current, get, apk, run):
                                    originals={log(case): samples[case]["logSha256"] for case in cases})
 
     record("R344-030", {"originalInput": historical, "recovered": rule}, rule["refused"])
-    record("R344-031", {"owner": owner, "expert": expert, "kernels": kernels, "afterRestart": restart, "continuous": continuous},
+    record("R344-031", {"owner": owner, "expert": expert, "kernels": kernels, "pinnedPrefix": boundary, "afterRestart": restart, "continuous": continuous},
            {"beforeCommit": transaction, "rollbackCursor": before["cursor"], "shortSlice": owner["shortSliceRetainedSubslot"],
-            "originalInputRefusals": rule["refused"], "lineageRefusals": refusals})
+            "originalInputRefusals": rule["refused"], "lineageRefusals": refusals, "pitRefusal": boundary["refusal"]})
     return projected
 
 

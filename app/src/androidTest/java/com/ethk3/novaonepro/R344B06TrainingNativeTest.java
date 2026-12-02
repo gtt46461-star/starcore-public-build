@@ -485,6 +485,7 @@ public final class R344B06TrainingNativeTest {
                 checks.equal(0, receipt.getInt("newStrategyCount"), "Recovery adds no strategy");
                 checks.require(!receipt.getBoolean("realAuthority"), "Recovery issues no real authority");
                 finishOwnedTraining(store, successor);
+                checks.record("frozenBoundary", verifyFrozenFeatureBoundary(store, original, input, checks));
                 checks.equal(before, taskStatus(db, ORIGINAL_RULE_TASK), "Original terminal task retains the exact old state");
                 checks.equal(oldGeneration, taskGeneration(db, ORIGINAL_RULE_TASK), "Original terminal task retains its fence");
                 requireNoAuthority(db, checks);
@@ -498,6 +499,77 @@ public final class R344B06TrainingNativeTest {
                         "Exact archived task, protocol and CAS input on isolated SQLite; unexported finding is a fixture row");
             } finally { store.close(); }
         });
+    }
+
+    private static Map<String, Object> verifyFrozenFeatureBoundary(DbStore store, org.json.JSONObject original,
+            byte[] bytes, Field173NativeEvidence.Checks checks) throws Exception {
+        org.json.JSONObject protocol = original.getJSONObject("protocol");
+        Map<String, Object> settings = StrictCanonicalJson.readContextObject(protocol.getString("protocol_json"));
+        CandidateAstR952 ast = CandidateAstR952.parse(original.getJSONObject("candidate").getString("ast"));
+        CandidateCompilerR952.Program program = CandidateCompilerR952.compile(ast, ast.graphSpec.manifest,
+                DevelopmentProductionCP12.readSpecs(store.readable(), ast));
+        String protocolHash = protocol.getString("protocol_hash");
+        MemoryBudgetCP4 modelBudget = com.ethk3.novaonepro.RuntimeMemoryGuardR811.algorithmModelBudget();
+        MemoryBudgetCP4 computeBudget = com.ethk3.novaonepro.RuntimeMemoryGuardR811.algorithmAtomMatrixBudget();
+        DevelopmentInputCP9.Header header = new DevelopmentInputCP9.Header((String) settings.get("header"));
+        try (DevelopmentInputCP9.Input input = DevelopmentInputCP9.read(new java.io.ByteArrayInputStream(bytes),
+                    bytes.length, ORIGINAL_RULE_INPUT, header, modelBudget)) {
+            int index = input.split(program.manifest.requiredHistory).trainFirst;
+            String target = input.issue(index);
+            String originalFeature;
+            double[] scores;
+            try (DevelopmentProductionCP12.FeatureAtomHistoryR79 history =
+                         new DevelopmentProductionCP12.FeatureAtomHistoryR79(input, ast.position, computeBudget)) {
+                Row fixed = DevelopmentProductionCP12.rollingRowR343(store, program, settings,
+                        input, index, protocolHash, history).row;
+                originalFeature = fixed.inputHash;
+                scores = fixed.valuesCopy();
+            }
+            // Insert only an actual later canonical row from report 220. It is
+            // outside the pinned training and validation cutoffs.
+            org.json.JSONObject afterwards = original.getJSONObject("laterAnchor");
+            Models.Draw later = exactDraw(afterwards, checks);
+            checks.require(later.issue.compareTo(input.issue(input.rowCount() - 1)) > 0, "Newer source stays outside the pinned input");
+            checks.equal(1, R344B05CheckpointNativeTest.saveHistory(store, List.of(later)), "Commit actual distinct later history");
+            String repeatedFeature;
+            double[] repeatedScores;
+            try (DevelopmentProductionCP12.FeatureAtomHistoryR79 history =
+                         new DevelopmentProductionCP12.FeatureAtomHistoryR79(input, ast.position, computeBudget)) {
+                Row repeated = DevelopmentProductionCP12.rollingRowR343(store, program, settings,
+                        input, index, protocolHash, history).row;
+                checks.equal(originalFeature, repeated.inputHash, "An original earlier feature has the same exact hash after later activity");
+                repeatedFeature = repeated.inputHash;
+                repeatedScores = repeated.valuesCopy();
+            }
+            checks.require(Arrays.equals(scores, repeatedScores), "The earlier scores are bit-for-bit unchanged");
+            checks.equal(ORIGINAL_RULE_INPUT, hashBytes(bytes), "Pinned input bytes remain the same");
+            Map<String, TypedAtomMoleculeGraphR930.Value> leaked = new LinkedHashMap<>();
+            for (TypedAtomMoleculeGraphR930.NodeSpec node : ast.graphSpec.nodes) {
+                if (node.kind == TypedAtomMoleculeGraphR930.NodeKind.ATOM)
+                    leaked.put(node.qualifiedId(), new TypedAtomMoleculeGraphR930.Value(new double[]{0.5},
+                            new boolean[]{true}, target, input.openTime(index), 0, hash("isolated PIT rejection")));
+            }
+            IllegalArgumentException rejected = assertThrows(IllegalArgumentException.class, () ->
+                    WorldFeatureComputationR974.rawTrainingRowCP11(program, input, index, protocolHash, leaked,
+                            List.of(), hash("isolated PIT rejection"), computeBudget));
+            checks.equal("TRAIN_RAW_ATOM_NOT_PIT", rejected.getMessage(), "Original predictor rejects feature data from the target itself");
+            return Map.of("before", originalFeature, "after", repeatedFeature, "input", ORIGINAL_RULE_INPUT,
+                    "target", target, "later", later.issue, "refusal", rejected.getMessage());
+        }
+    }
+
+    private static Models.Draw exactDraw(org.json.JSONObject anchor, Field173NativeEvidence.Checks checks)
+            throws org.json.JSONException {
+        Models.Draw draw = new Models.Draw();
+        draw.issue = anchor.getString("issue");
+        draw.openTime = anchor.getLong("open_time");
+        draw.fetchTime = anchor.getLong("fetch_time");
+        draw.rawJson = anchor.optString("raw_json");
+        draw.sourceLine = anchor.getString("source_line");
+        for (int n = 0; n < 10; n++) draw.numbers[n] = anchor.getInt("n" + (n + 1));
+        checks.equal(anchor.getString("draw_hash_v2"), com.ethk3.novaonepro.DrawHashR36.sha256V2(draw),
+                "The archived record matches its original canonical draw hash");
+        return draw;
     }
 
     private static org.json.JSONObject reopenRuleArchive(android.content.Context app) throws Exception {
@@ -517,15 +589,7 @@ public final class R344B06TrainingNativeTest {
 
     private static void stageOriginalRows(android.content.Context app, DbStore store, org.json.JSONObject original,
             Field173NativeEvidence.Checks checks) throws Exception {
-        org.json.JSONObject anchor = original.getJSONObject("anchor");
-        Models.Draw draw = new Models.Draw();
-        draw.issue = anchor.getString("issue");
-        draw.openTime = anchor.getLong("open_time");
-        draw.fetchTime = anchor.getLong("fetch_time");
-        draw.rawJson = anchor.optString("raw_json");
-        draw.sourceLine = anchor.getString("source_line");
-        for (int n = 0; n < 10; n++) draw.numbers[n] = anchor.getInt("n" + (n + 1));
-        checks.equal(anchor.getString("draw_hash_v2"), com.ethk3.novaonepro.DrawHashR36.sha256V2(draw), "The current anchor matches its original draw hash");
+        Models.Draw draw = exactDraw(original.getJSONObject("anchor"), checks);
         checks.equal(1, R344B05CheckpointNativeTest.saveHistory(store, List.of(draw)), "Commit the exact original anchor via the history owner");
         checks.equal(draw.issue, store.getLatestDrawIssue(), "Current original anchor is visible");
         R344B05CheckpointNativeTest.drainWriter(store);
