@@ -3237,12 +3237,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "285c0023b6472380c36c68e33f14ad6ac937266a15cfded632e1508ebdebb8ca",
+      "after_sha256": "aa448edf11f7415c1879969540dab07cb2adbf37d47e6c4b5db36eee7b683060",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ColdRebirthR34.java",
-      "rationale": "Include unknown ABI preserved objects in recovery and isolate them per object while authenticating original checkpoints before a fresh child is born.",
-      "reviewer": "R34.1 B06 implementation review"
+      "rationale": "Include unknown ABI preserved objects in recovery and isolate them per object while authenticating original checkpoints before a fresh child is born. R344-028 bind the saved numeric parent exposure as an integer in the original writer CAS and preserve all other old-identity checks.",
+      "reviewer": "STARCORE B05 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "a089abdb5b4ec26346214bbb30da941fc96e274b3608e30cfee1b3c62bcc12ea",
+  "reviewed_input_provenance_sha256": "ca32456b82b0946bbdca240697928cf93290571eaaef5c0dcfdd3a75b0a0003c",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -11,6 +11,7 @@ import android.database.sqlite.SQLiteDatabase;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import com.ethk3.novaonepro.DbStore;
+import com.ethk3.novaonepro.R344B05CheckpointNativeTest;
 import com.ethk3.novaonepro.TargetIssueResolver;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -241,7 +242,7 @@ public final class R343TypedRuleDonorAndroidTest {
                     });
                 }
                 ColdRebirthSchemaR34.require(store.readable());
-                assertEquals(520,store.saveDraws(canonicalHistory()));
+                assertEquals(520,R344B05CheckpointNativeTest.saveHistory(store,canonicalHistory(520)));
                 FoundryCampaignR26.Snapshot all=FoundryCampaignR26.capture(store);
                 assertNotNull(all);
                 byte[] source=all.encode();
@@ -306,6 +307,7 @@ public final class R343TypedRuleDonorAndroidTest {
     }
 
     private static long coldStep(DbStore store)throws Exception {
+        R344B05CheckpointNativeTest.drainWriter(store);
         RuntimeCoordinatorR26.Claim lease=claim(store,ColdRebirthR34.TASK);
         RuntimeCoordinatorR26.bindBackgroundClaim(lease);
         try{return ColdRebirthR34.step(store,()->lease,new BudgetTokenSU1(30_000,100_000_000,()->false));}
@@ -321,16 +323,19 @@ public final class R343TypedRuleDonorAndroidTest {
             return 0;
         });
         com.ethk3.novaonepro.SchemaDomainCoordinatorR926.prepareResearchFunnelR344(store.readable(),store.coordinatorForResearchR952(),()->false);
-        assertEquals(520,store.saveDraws(canonicalHistory()));
+        int inputRows = 3 * SplitR27.BLOCK + 64;
+        assertEquals(inputRows,R344B05CheckpointNativeTest.saveHistory(store,canonicalHistory(inputRows)));
         try(RuntimeR27 runtime=new RuntimeR27(store,TEST_OWNER)){
             RuntimeR27.DatasetTask dataset=runtime.new DatasetTask();
             String published=null;
+            ResearchPoolR27.Outcome last=null;
             for(int page=0;page<16&&published==null;page++){
-                step(store,runtime,dataset);
+                last=step(store,runtime,dataset);
                 Object hash=ReplayKnowledgeStoreR31.report(store.readable()).get("datasetHash");
                 if(hash instanceof String)published=(String)hash;
             }
-            assertNotNull("The production DatasetTask persisted its fixed original",published);
+            assertNotNull("The production DatasetTask persisted its fixed original. Last result: " + last.reason
+                    + " / " + last.cursor + " / " + last.latest,published);
             assertEquals(1L,step(store,runtime,runtime.new EvolutionTask()).units);
             EvolutionPublicationStoreR31.CursorState state=EvolutionPublicationStoreR31.CursorState.capture(store.readable(),RuntimeR27.LOOP);
             assertEquals(published,state.dataset);
@@ -339,14 +344,15 @@ public final class R343TypedRuleDonorAndroidTest {
         }
     }
 
-    private static List<com.ethk3.novaonepro.Models.Draw> canonicalHistory(){
+    private static List<com.ethk3.novaonepro.Models.Draw> canonicalHistory(int rows){
         List<com.ethk3.novaonepro.Models.Draw> history=new ArrayList<>();
         long now=System.currentTimeMillis();
+        long first=TargetIssueResolver.sequenceOrdinalSU1("202611250001");
         java.util.Random random=new java.util.Random(344026);
-        for(int n=0;n<520;n++){
+        for(int n=0;n<rows;n++){
             com.ethk3.novaonepro.Models.Draw row=new com.ethk3.novaonepro.Models.Draw();
-            row.issue=String.format(java.util.Locale.ROOT,"20261125%04d",n+1);
-            row.openTime=now-2_000L-(519-n)*60_000L;row.fetchTime=row.openTime+100;
+            row.issue=TargetIssueResolver.fromSequenceOrdinalSU1(first+n);
+            row.openTime=now-2_000L-(rows-1-n)*60_000L;row.fetchTime=row.openTime+100;
             for(int k=0;k<10;k++)row.numbers[k]=k+1;
             for(int k=9;k>0;k--){int slot=random.nextInt(k+1),swap=row.numbers[k];row.numbers[k]=row.numbers[slot];row.numbers[slot]=swap;}
             history.add(row);
@@ -369,6 +375,7 @@ public final class R343TypedRuleDonorAndroidTest {
     }
 
     private static ResearchPoolR27.Outcome step(DbStore store,RuntimeR27 runtime,ResearchPoolR27.Task task)throws Exception {
+        R344B05CheckpointNativeTest.drainWriter(store);
         RuntimeCoordinatorR26.bindBackgroundClaim(claim(store,task.id()));
         try{return task.step(runtime.pool().new Worker(store.readable(),"B05-signed-case"));}
         finally{RuntimeCoordinatorR26.unbindBackgroundClaimR31();}

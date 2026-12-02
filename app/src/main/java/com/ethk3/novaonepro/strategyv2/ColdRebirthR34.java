@@ -145,7 +145,9 @@ public final class ColdRebirthR34 {
     private static void requireParent(SQLiteDatabase db,Parent p) {
         String table=p.kind.equals("CANDIDATE")?"r26_candidate":"r26_expert_experiment",id=p.kind.equals("CANDIDATE")?"p.policy_hash":"p.experiment_id";
         String zero=p.expiredUntrained?" AND "+(p.kind.equals("CANDIDATE")?ColdRebirthContractR34.protectZeroCandidateSql("p"):ColdRebirthContractR34.protectZeroExpertSql("p")):"";
-        String sql="SELECT 1 FROM "+table+" p LEFT JOIN r26_foundry f ON f.campaign_id=p.campaign_id WHERE p.campaign_id=? AND "+id+"=? AND p.state_hash=? AND p.checkpoint_hash=? AND p.cursor=? AND p.status=? AND "+ownerAbi(p.kind,id)+"=? AND "+(p.kind.equals("CANDIDATE")?"p.canonical_text":"p.expert_id")+"=? AND coalesce(f.source_through,"+birthColumn(p.kind,id,"source_through")+",-1)=?"+zero;
+        // rawQuery binds strings. The coalesce expression has no column affinity,
+        // so compare the saved exposure to a numeric parameter explicitly.
+        String sql="SELECT 1 FROM "+table+" p LEFT JOIN r26_foundry f ON f.campaign_id=p.campaign_id WHERE p.campaign_id=? AND "+id+"=? AND p.state_hash=? AND p.checkpoint_hash=? AND p.cursor=? AND p.status=? AND "+ownerAbi(p.kind,id)+"=? AND "+(p.kind.equals("CANDIDATE")?"p.canonical_text":"p.expert_id")+"=? AND coalesce(f.source_through,"+birthColumn(p.kind,id,"source_through")+",-1)=CAST(? AS INTEGER)"+zero;
         try(Cursor c=db.rawQuery(sql,new String[]{p.campaign,p.id,p.stateHash,p.checkpoint,Long.toString(p.cursor),p.status,p.abi,p.kind.equals("CANDIDATE")?p.text:p.expert,Long.toString(p.exposure)})) {
             if(!c.moveToFirst())throw new ModelPublicationR31.PublicationDependencyR31("R34_COLD_PARENT_CHANGED");
         }

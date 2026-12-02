@@ -17,6 +17,7 @@ import com.ethk3.novaonepro.strategyv2.ChunkedCheckpointR26;
 import com.ethk3.novaonepro.strategyv2.ColdCheckpointR324;
 import com.ethk3.novaonepro.strategyv2.RuntimeSchemaR26;
 import com.ethk3.novaonepro.strategyv2.SchemaR27;
+import com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.nio.charset.StandardCharsets;
@@ -56,7 +57,14 @@ public final class R344B05CheckpointNativeTest {
                 byte[] manifest;
                 byte[] reference;
                 String root;
-                try (CheckpointArtifactsR26.Prepared prepared = cas.prepareState(output -> output.write(originalState))) {
+                try (CheckpointArtifactsR26.Prepared prepared = cas.prepareState(output -> {
+                    int block = 64 << 10;
+                    for (int offset = 0; offset < originalState.length; offset += block) {
+                        drainWriter(store);
+                        output.write(originalState, offset, Math.min(block, originalState.length - offset));
+                    }
+                    drainWriter(store);
+                })) {
                     root = prepared.hash();
                     manifest = cas.readHash(root);
                     reference = prepared.reference();
@@ -188,6 +196,7 @@ public final class R344B05CheckpointNativeTest {
         Field173NativeEvidence.run((app,checks)->{
             DbStore store=new DbStore(app);
             try {
+                drainWriter(store);
                 Map<String,Object> before=family(store);
                 checks.equal("PROPOSED",before.get("state"),"New PID reopened durably proposed source");
                 choose(store,CandidateAstR952.Family.FREQUENCY);
@@ -265,6 +274,7 @@ public final class R344B05CheckpointNativeTest {
                 String state="";
                 long end=System.nanoTime()+320_000_000_000L;
                 while(System.nanoTime()<end){
+                    drainWriter(store);
                     state=one(store,"SELECT status FROM "+ResearchTaskQueueR967.TABLE+" WHERE task_id=?",task);
                     if("COMPLETED".equals(state)||"FAILED_TERMINAL".equals(state)||"EXPIRED".equals(state))break;
                     if(!ResearchTrainingHookRegistryR952.drainTrainingSlotCP11(store,Math.min(end,deadline())))SystemClock.sleep(50L);
@@ -303,6 +313,7 @@ public final class R344B05CheckpointNativeTest {
         long end=System.nanoTime()+150_000_000_000L;
         while(!AtomCatalogImportCP12.completeCP12(store.readable())){
             if(System.nanoTime()>=end)throw new AssertionError("Pinned atom catalog deadline");
+            drainWriter(store);
             AtomCatalogImportCP12.drainOneCP12(store,end);
         }
         checks.equal(AtomCatalogPinnedCP12.SHA256,AtomCatalogImportCP12.readCursorCP12(store.readable()).prefixHash,"Actual imported catalog checked");
@@ -317,7 +328,7 @@ public final class R344B05CheckpointNativeTest {
             original.issue=TargetIssueResolver.fromSequenceOrdinalSU1(first+index-1);
             history.add(original);
         }
-        checks.equal(rows,store.saveDraws(history),"Independent foundation verified actual canonical history rows");
+        checks.equal(rows,saveHistory(store,history),"Independent foundation verified actual canonical history rows");
         choose(store,CandidateAstR952.Family.BANDIT);
         checks.require(ModernFamilyFactoryCP12.maintain(store,deadline()).startsWith("HELD:BANDIT:WAIT_FROZEN_TEACHER"),"Missing teacher holds only its own family");
         String result="";
@@ -340,9 +351,31 @@ public final class R344B05CheckpointNativeTest {
             writer.runAtomicWriteOrThrowF01(migration,LifecycleSchemaR31::advanceWithinMigration);
         if(!CheckpointGcStoreR31.ready(store.readable())||!CheckpointRecoveryR335.ready(store.readable()))
             throw new AssertionError("Original checkpoint writer and reference schema are incomplete");
+        drainWriter(store);
+    }
+
+    public static void drainWriter(DbStore store) {
+        long end = SystemClock.elapsedRealtime() + 15_000L;
+        do {
+            WriterHoldFaultsR31.drainControlSliceR32(store);
+            if (!WriterHoldFaultsR31.deferResearch()) return;
+            SystemClock.sleep(80L);
+        } while (SystemClock.elapsedRealtime() < end);
+        throw new AssertionError("Original Health writer could not admit research: " + WriterHoldFaultsR31.snapshot());
+    }
+
+    public static int saveHistory(DbStore store, List<Models.Draw> history) {
+        int saved = 0;
+        for (int offset = 0; offset < history.size(); offset += 64) {
+            drainWriter(store);
+            saved += store.saveDraws(history.subList(offset, Math.min(offset + 64, history.size())));
+        }
+        drainWriter(store);
+        return saved;
     }
 
     private static void choose(DbStore store,CandidateAstR952.Family family){
+        drainWriter(store);
         store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("CP12_FAMILY_WHEEL",db->{
             db.execSQL("UPDATE "+ModernFamilyFactoryCP12.WHEEL+" SET next_family=? WHERE singleton=1",new Object[]{family.ordinal()});
             return 0;
@@ -392,6 +425,7 @@ public final class R344B05CheckpointNativeTest {
         long deadline=SystemClock.elapsedRealtime()+90_000L;
         String last="";
         while(SystemClock.elapsedRealtime()<deadline){
+            drainWriter(store);
             CheckpointRecoveryR335.step(store,Math.min(deadline,SystemClock.elapsedRealtime()+10_000L));
             try(Cursor c=store.readable().rawQuery("SELECT status,child_cursor,last_error FROM "+RECOVERY+" WHERE expected_hash=?",new String[]{root})){
                 if(c.moveToFirst()){
