@@ -97,9 +97,23 @@ public final class ResearchStoreR30R1 {
                 result.put(c.getString(0),row);
             }
         }
+        if (SchemaR27.tableExists(db,"r31_runtime_fault")) {
+            String faults="SELECT f.task_id,f.root_fingerprint,f.category FROM r31_runtime_fault f JOIN "+WINDOW_R344
+                    +" w ON w.task=f.task_id AND w.owner=f.owner_epoch AND w.last_fence=f.fence"
+                    +" WHERE w.source_commit=? AND w.owner=? ORDER BY f.last_wall_ms DESC LIMIT 32";
+            try(Cursor c=db.rawQuery(faults,scope)) {
+                while(c.moveToNext()) {
+                    Map<String,Object> row=result.get(c.getString(0));
+                    if(row!=null && !row.containsKey("currentFaultFingerprint")){
+                        row.put("currentFaultFingerprint",c.getString(1));
+                        row.put("currentFaultCategory",c.getString(2));
+                    }
+                }
+            }
+        }
         String links="SELECT a.task,a.object_id,a.content_hash,a.contract_hash,a.commit_key,a.input_hash,a.fence,a.recorded_at,"
                 +"r.status,r.contract_hash,r.through_ordinal,CASE WHEN length(CAST(r.summary_json AS BLOB))<=524288 THEN r.summary_json END,"
-                +"t.payload_hash FROM "+OBJECT_R344+" a LEFT JOIN r30r1_analysis_run r ON r.run_id=a.object_id AND r.source_commit=a.source_commit"
+                +"t.payload_hash,r.dataset_hash,r.source_revision,r.policy_hash FROM "+OBJECT_R344+" a LEFT JOIN r30r1_analysis_run r ON r.run_id=a.object_id AND r.source_commit=a.source_commit"
                 +" LEFT JOIN r31_commit_receipt t ON t.commit_key=a.commit_key AND t.payload_hash=a.payload_hash AND t.input_snapshot=a.input_hash"
                 +" AND t.task_id=a.task AND t.owner_epoch=a.owner AND t.fence=a.fence WHERE a.source_commit=? AND a.owner=? AND a.kind='RUN'"
                 +" ORDER BY a.recorded_at DESC,a.object_id LIMIT 33";
@@ -116,7 +130,8 @@ public final class ResearchStoreR30R1 {
                 String body=c.getString(11);
                 if(c.isNull(12)||body==null||!c.getString(3).equals(c.getString(9))
                         ||!("COMMITTED".equals(c.getString(8))||"INPUT_DATASET_PINNED".equals(c.getString(8)))
-                        ||!c.getString(2).equals(StatsR27.sha256(body))) {
+                        ||!c.getString(2).equals(StatsR27.sha256(body))
+                        ||!reopenProducerR344(db,run,c.getString(8),c.getString(13),c.getLong(14),c.getString(15),c.getString(3),body)) {
                     row.put("unverified",(long)row.get("unverified")+1);continue;
                 }
                 row.put("artifactCommitted",(long)row.get("artifactCommitted")+1);
@@ -130,6 +145,29 @@ public final class ResearchStoreR30R1 {
             }
         }
         return result;
+    }
+
+    /** Reopen a producer-specific original. Matching hashes of an empty placeholder do not prove work. */
+    private static boolean reopenProducerR344(SQLiteDatabase db,String run,String status,String dataset,long revision,
+            String policy,String contract,String body) {
+        if (!validHashR344(dataset) || !validHashR344(policy) || !validHashR344(contract)) return false;
+        try {
+            if (ResearchInputPinR30R1.STATUS.equals(status)) {
+                if (!run.equals(ResearchInputPinR30R1.id(dataset,revision)) || !contract.equals(StatsR27.sha256(body))) return false;
+                if (!PinSnapshotProofR31.known(db,run,contract)) {
+                    ResearchInputPinR30R1.Pin pin=ResearchInputPinR30R1.load(db,dataset);
+                    if (pin==null || pin.revision!=revision || pin.data.size()==0 || !dataset.equals(pin.data.datasetHash)) return false;
+                }
+                return ResearchInputPinR30R1.runValid(db,run);
+            }
+            if (!currentSource(com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26,body)) return false;
+            try(Cursor measure=db.rawQuery("SELECT 1 FROM r30r1_research_measure WHERE run_id=? AND kind<>'RESEARCH_SOURCE_CONSUMPTION'"
+                    +" AND length(measure_key)>0 AND length(kind)>0 AND length(payload_json)>2 LIMIT 1",new String[]{run})) {
+                return measure.moveToFirst();
+            }
+        } catch (IllegalArgumentException | IllegalStateException invalid) {
+            return false;
+        }
     }
 
     private static String verifiedConsumerR344(SQLiteDatabase db,String[] scope,String run) {

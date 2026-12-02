@@ -438,7 +438,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "86bdd06a3bf84adb08887bad8b0369576e1474c0de1d39f4fcb4e8a628aec03f",
+      "after_sha256": "7d7e1b6dbb25ad9f76b2ef3389db52644d1b0d289ed37b1890963118b5bb7a93",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
@@ -2328,7 +2328,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "56fb1243e9ffffb07e4ce23bff613b911e0029f0d8d9af410830fba41573b2bc",
+      "after_sha256": "c655403ddff3d8325861af3f28a9843d200d9f49aef74acaa967a759a72cb63d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/WriteBudgetR341.java",
@@ -5874,7 +5874,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "cfc2f71d9640ca2114dfefe46ab0664afecf596ab2e3f6593dc4e1ca88195567",
+      "after_sha256": "459907f0e73bc7cfaf4a4323b4d5544218ccde46b02589509c74b68fe700a175",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java",
@@ -5946,7 +5946,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1daa4ac03535648c723aa14c7af6a8fb91292c352273f3c2c1600b5fb4ca6864",
+      "after_sha256": "1781144ac63f95a232a1dfb12edc3b5d16b7aabf2b69a3062602fa2b7f74f4e7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RetentionMigrationR34.java",
@@ -5964,7 +5964,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "02aa4acefe87cf8e4fe0ea2838271be6edb707331ed464e6c85d2ff4b8e609d7",
+      "after_sha256": "f27a5e2b2521e8870b5580d1a143ce9c4896151a2b4b0b585537540e51261c3a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "6a1e4acfacdd20366ccc9beedde8825dad7399b9d4770fcf55065b4872ea70fd",
+  "reviewed_input_provenance_sha256": "435488494c063b0be749fadd936b2f69233b80c94f9e783fa98fd2bfdd6a5ee6",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

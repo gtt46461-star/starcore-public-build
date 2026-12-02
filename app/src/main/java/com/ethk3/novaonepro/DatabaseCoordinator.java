@@ -310,7 +310,7 @@ public final class DatabaseCoordinator {
         snapshot.put("lastFaultDrainServiceMonoMs", LAST_FAULT_SERVICE_R33.get());
         snapshot.put("freezeWaiters", FREEZE_WAITERS_R31.get());
         snapshot.put("writeBudgetR341", WriteBudgetR341.snapshot());
-        snapshot.put("replayDatasetServiceR341", DATASET_SERVICE_R341.snapshot(TimeSourceR811.monoNowMs(), FREEZE_WAITERS_R31.get()));
+        snapshot.put("replayDatasetServiceR341", DATASET_SERVICE_R341.snapshot(TimeSourceR811.monoNowMs(), FREEZE_WAITERS_R31.get(),SettlementExecutionGateR819.isActive()));
         snapshot.put("reportProcessWriterHoldObservation",com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.snapshot());
         snapshot.put("writerHoldFaultReceipts",mainProjection instanceof Map ? mainProjection
                 : MainWriterFaultProjectionR342.unavailable(android.os.Process.myPid(), "MAIN_PROJECTION_NOT_CAPTURED"));

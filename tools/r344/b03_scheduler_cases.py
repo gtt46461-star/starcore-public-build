@@ -13,6 +13,7 @@ METHODS = {
     "retry": "R344B03SchedulerNativeTest#retriesSamePreparedCursor",
     "fair": "strategyv2.R344PreparedDatasetTest#agedPreparedPageGetsOneRealWriterTurn",
     "funnel": "R344B03SchedulerNativeTest#joinsOwnedOriginalAndReceipt",
+    "placeholder": "R344B03SchedulerNativeTest#excludesEmptyResearchAndForeignFault",
 }
 REFS = {
     "R344-014": ("b03-native.json", "b03-startup.log", "b03-legacy-size.json", "b03-legacy-size.log",
@@ -20,7 +21,7 @@ REFS = {
                  "b02-field211-predecessor-upgrade.json", "b02-upgrade-checksum-rejected.json"),
     "R344-015": ("b03-native.json", "b03-retry.log", "b03-fair.log"),
     "R344-016": ("b03-native.json", "b03-fair.log", "b03-funnel.log", "b03-scheduler-junit.xml"),
-    "R344-017": ("b03-native.json", "b03-funnel.log", "b03-scheduler-junit.xml"),
+    "R344-017": ("b03-native.json", "b03-funnel.log", "b03-placeholder.log", "b03-scheduler-junit.xml"),
 }
 
 
@@ -213,6 +214,11 @@ def verify(current,get_bytes,apk,run,verify_native_log):
             and funnel["wrongPhase"]=="DATASET_SERVICE_PREPARED_PHASE_MISMATCH"
             and funnel["corrupt"]["unverified"]==1 and funnel["corrupt"]["artifactCommitted"]==0
             and funnel["crossSource"]["artifactCommitted"]==0,"OWNED_FUNNEL")
+    placeholder=facts["placeholder"]
+    require(placeholder["placeholder"]["artifactCommitted"]==0 and placeholder["placeholder"]["unverified"]==1
+            and placeholder["hasArtifactUnknown"] is True and placeholder["foreignOwnerFaults"]==1
+            and is_hash(placeholder["runId"]) and is_hash(placeholder["commitKey"]),"PLACEHOLDER_OR_FOREIGN_FAULT")
+    require(funnel["settlementStatus"]=="SATURATED_ACTIVE_SETTLEMENT","SATURATION_OBSERVATION")
     suite=ElementTree.fromstring(get_bytes("b03-scheduler-junit.xml"))
     require(int(suite.get("tests"))>=2 and suite.get("failures")==suite.get("errors")=="0","HOST_JUNIT")
     seed=doc("b03-legacy-size.json")
@@ -250,3 +256,26 @@ def verify(current,get_bytes,apk,run,verify_native_log):
     require(len(samples)==upgrade["samples"]==5 and len({s["owner"] for s in samples})==5 and len({s["epoch"] for s in samples})==5
             and percentile(samples,"mainReadyNs")==upgrade["mainReadyP95Ns"] and percentile(samples,"researchReadyNs")==upgrade["researchReadyP95Ns"],"COLD_P95")
     return facts
+
+def main():
+    import argparse
+    from pathlib import Path
+    import sys
+    root=Path(__file__).resolve().parents[2]
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--serial",help="Run signed cases on a disposable emulator.")
+    parser.add_argument("--build-receipt",type=Path)
+    parser.add_argument("--output",type=Path)
+    args=parser.parse_args()
+    if args.serial:
+        if args.build_receipt is None or args.output is None:
+            parser.error("--serial requires --build-receipt and --output")
+        sys.path.insert(0,str(root/"tools/r342"))
+        args.output.mkdir(parents=True,exist_ok=True)
+        return int(bool(run_device(args.serial,json.loads(args.build_receipt.read_bytes()),args.output)))
+    return subprocess.run(["bash","gradlew","--offline","--no-daemon",":app:testDebugUnitTest",
+           "--tests","*R344B03SchedulerContractTest","--tests","*R31PreparedWriteContractTest"],cwd=root).returncode
+
+
+if __name__=="__main__":
+    raise SystemExit(main())

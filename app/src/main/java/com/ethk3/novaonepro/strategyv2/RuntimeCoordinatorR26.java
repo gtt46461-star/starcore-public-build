@@ -285,7 +285,9 @@ public final class RuntimeCoordinatorR26 implements AutoCloseable {
                 row.put("workFunnelR344",work);
                 row.put("funnelOwnerEpoch",owner);
                 row.put("schedulerStatusOwner",rows.getString(2));
-                row.put("faultAttribution",rows.isNull(18)?null:"DURABLE_TASK_CONTROL_OWNER_NOT_PROVEN");
+                row.put("ownerFaultFingerprint",work==null?null:work.get("currentFaultFingerprint"));
+                row.put("faultAttribution",work!=null && work.containsKey("currentFaultFingerprint")
+                        ?"CURRENT_OWNER_AND_FENCE":rows.isNull(18)?null:"DURABLE_TASK_CONTROL_OWNER_NOT_PROVEN");
                 tasks.add(row);
             }
             for(String registered:ResearchTaskRegistryR30R1.all().keySet())if(!seen.contains(registered))unknown++;

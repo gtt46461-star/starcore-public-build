@@ -207,6 +207,55 @@ public final class R344PreparedDatasetTest {
         return ResearchStoreR30R1.ownedWorkR344(store.readable(),OWNER).get(TASK);
     }
 
+    public static void placeholderRejected() throws Exception {
+        Field173NativeEvidence.run((app,checks)->{
+            DbStore store=new DbStore(app);
+            ResearchPoolR27 other=null;
+            try{
+                schema(store);
+                RuntimeCoordinatorR26.Claim claim=startClaim(store);
+                RuntimeCoordinatorR26.bindBackgroundClaim(claim);
+                String run=HashingSU1.fields("disposable-empty-research"),input=HashingSU1.fields("no-dataset");
+                String body="{}",contract=StatsR27.sha256(body),key=HashingSU1.fields("receipt-without-research");
+                ResearchWriteQueueR27.ImmutableBatch placeholder=new ResearchWriteQueueR27.Batch()
+                        .add("INSERT OR IGNORE INTO r30r1_analysis_run VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",run,input,
+                            StatsR27.sha256("placeholder-policy"),"SELECT",com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26,
+                            0,0,0,contract,"COMMITTED",body,1L)
+                        .prepareR31("R344_EMPTY_ENGINEERING_ORIGINAL",key,TASK,OWNER,claim.fence,input,1,"R344_NEGATIVE");
+                checks.require(new ResearchWriteQueueR27(store).submit(placeholder.operation,placeholder,()->false),
+                        "Disposable empty object really reached the sole writer");
+                checks.equal(DatabaseCoordinator.CommitOutcome.COMMITTED,store.coordinatorForResearchR952().resolveCommitReceiptR31(placeholder.identityR31),
+                        "Matching immutable receipt really exists");
+                java.util.Map<String,Object> scoped=work(store);
+                checks.equal(0L,scoped.get("artifactCommitted"),"Matching hashes of a placeholder cannot certify research");
+                checks.equal(1L,scoped.get("unverified"),"Missing source original remains unknown");
+                checks.record("placeholder",scoped);
+                checks.record("runId",run);checks.record("commitKey",key);
+                checks.equal(1L,count(store.readable(),"SELECT count(*) FROM r31_commit_receipt WHERE commit_key=? AND payload_hash=?",key,placeholder.payloadHash),"Orphan receipt retained");
+                RuntimeCoordinatorR26.Claim different=new RuntimeCoordinatorR26.Claim(TASK,"other-fault-owner",claim.fence,0);
+                RuntimeException foreignFault=null;
+                try {RuntimeCoordinatorR26.requireFence(store.readable(),different);}
+                catch(IllegalStateException expected){foreignFault=expected;}
+                assertNotNull("Another owner failed the production fence",foreignFault);
+                RuntimeCoordinatorR26.unbindBackgroundClaimR31();
+                other=new ResearchPoolR27(store,different.owner,1);
+                other.record(TASK,null,foreignFault,new ResearchPoolR27.ResourceBudget(null,0,0,java.util.Collections.emptyMap()),0,null,"CLAIM_WAIT",0);
+                checks.equal(1L,count(store.readable(),"SELECT count(*) FROM r31_runtime_fault WHERE owner_epoch=? AND task_id=?",different.owner,TASK),"Other owner fault was written");
+                checks.equal(0L,count(store.readable(),"SELECT count(*) FROM r31_runtime_fault WHERE owner_epoch=? AND task_id=?",OWNER,TASK),"It was not attributed to the current owner");
+                checks.equal(null,work(store).get("currentFaultFingerprint"),"Other owner's cause excluded from this report window");
+                checks.record("foreignOwnerFaults",count(store.readable(),"SELECT count(*) FROM r31_runtime_fault WHERE owner_epoch=?",different.owner));
+                RuntimeCoordinatorR26.RuntimeHealthSnapshot health=RuntimeCoordinatorR26.captureHealthSnapshotR31(store.readable(),OWNER,IssueTimelineWriterR30.bootId(),
+                        System.currentTimeMillis(),SystemClock.elapsedRealtime(),"ALIVE_OWNER_RUNNING",null);
+                java.util.Map<String,Object> task=null;
+                for(java.util.Map<String,Object> candidate:health.tasksImmutable)if(TASK.equals(candidate.get("taskId")))task=candidate;
+                assertNotNull(task);
+                checks.equal(null,task.get("hasArtifact"),"Public task report keeps unsupported original unknown");
+                checks.record("hasArtifactUnknown",task.containsKey("hasArtifact") && task.get("hasArtifact")==null);
+                checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",com.ethk3.novaonepro.RuntimeObservationScopeR341.databaseIdentity(store.readable()),"Malformed input and a different owner's real fence rejection");
+            }finally{RuntimeCoordinatorR26.unbindBackgroundClaimR31();if(other!=null)other.close();store.close();}
+        });
+    }
+
     public static void realArtifactFunnel() throws Exception {
         Field173NativeEvidence.run((app,checks)->{
             DbStore store=new DbStore(app);
@@ -257,7 +306,12 @@ public final class R344PreparedDatasetTest {
                 try {
                     checks.require(RealtimePressureGateR811.hasActiveCriticalWork(),"Broad pressure active on publication");
                     assertTrue(SettlementExecutionGateR819.tryEnter());
-                    try {assertFalse(queue.submit(pin.operation,pin,()->false,false,phase));}
+                    try {
+                        java.util.Map<?,?> saturated=(java.util.Map<?,?>)DatabaseCoordinator.writeProtocolSnapshotR31().get("replayDatasetServiceR341");
+                        checks.equal("SATURATED_ACTIVE_SETTLEMENT",saturated.get("status"),"Real settlement reported at the writer");
+                        checks.record("settlementStatus",saturated.get("status"));
+                        assertFalse(queue.submit(pin.operation,pin,()->false,false,phase));
+                    }
                     finally {SettlementExecutionGateR819.exit();}
                     assertTrue(queue.submit(pin.operation,pin,()->false,false,phase));
                     checks.record("broadPressureMs",SystemClock.elapsedRealtime()-pressureStart);

@@ -120,5 +120,6 @@ public final class R344B03SchedulerNativeTest {
     }
     @Test public void rejectsChangedStartupProof() throws Exception {R344PreparedDatasetTest.startupNegatives();}
     @Test public void retriesSamePreparedCursor() throws Exception {R344PreparedDatasetTest.backlogRetry();}
+    @Test public void excludesEmptyResearchAndForeignFault() throws Exception {R344PreparedDatasetTest.placeholderRejected();}
     @Test public void joinsOwnedOriginalAndReceipt() throws Exception {R344PreparedDatasetTest.realArtifactFunnel();}
 }

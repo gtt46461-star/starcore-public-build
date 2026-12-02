@@ -179,6 +179,10 @@ public final class WriteBudgetR341 {
         }
 
         synchronized Map<String, Object> snapshot(long now, int waitingFreeze) {
+            return snapshot(now,waitingFreeze,false);
+        }
+
+        synchronized Map<String, Object> snapshot(long now,int waitingFreeze,boolean settlementActive) {
             long age = readySince < 0 ? 0L : now - readySince;
             Map<String, Object> result = new LinkedHashMap<>();
             result.put("visibleHead", visibleHead);
@@ -191,9 +195,10 @@ public final class WriteBudgetR341 {
             result.put("lastCommit", lastCommit);
             result.put("lastFreezeObservedElapsedMs", lastFreezeObserved);
             result.put("freezeWaiters", waitingFreeze);
+            result.put("activeSettlement",settlementActive);
             result.put("nextEligibleElapsedMs", readySince < 0 ? -1L : readySince + 5000L);
             result.put("status", readySince < 0 ? "NO_READY_INPUT" : waitingFreeze > 0 ? "SATURATED_CURRENT_FREEZE"
-                    : age >= 30000 ? "STARVATION_OVER_30S" : age >= 10000 ? "WAIT_OVER_10S" : "READY_WAITING");
+                    : settlementActive ? "SATURATED_ACTIVE_SETTLEMENT" : age >= 30000 ? "STARVATION_OVER_30S" : age >= 10000 ? "WAIT_OVER_10S" : "READY_WAITING");
             return java.util.Collections.unmodifiableMap(result);
         }
     }

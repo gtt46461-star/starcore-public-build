@@ -306,10 +306,18 @@ public final class RetentionMigrationR34 {
                 }
                 try {
                     if (!ddlTurn.acquire()) {
-                        if (unit != null) journal.end(unit, StartupStageJournalR341.Outcome.WAIT_RESOURCE,
-                                "WAIT_EXISTING_LEGACY_DDL_SLICE", SystemClock.elapsedRealtime() + 20L);
-                        if (Thread.currentThread().isInterrupted()) return null;
-                        yield.run();
+                        if (Thread.currentThread().isInterrupted()) {
+                            if(unit!=null)journal.end(unit,StartupStageJournalR341.Outcome.INTERRUPTED,"LEGACY_DDL_TURN_INTERRUPTED",0L);
+                            return null;
+                        }
+                        long observedCookie=cookie(read);
+                        if (observedCookie!=lastSchemaCookie || !"WAIT_LEGACY_DDL".equals(lastWait)) resourceWaits=0;
+                        lastSchemaCookie=observedCookie;
+                        lastWait="WAIT_LEGACY_DDL";
+                        long due=SystemClock.elapsedRealtime()+SchemaUnitPlanR34.retryDelayMs(SchemaUnitPlanR34.Wait.WRITER_BUSY,resourceWaits);
+                        resourceWaits=Math.min(5,resourceWaits+1);
+                        if (unit != null) journal.end(unit, StartupStageJournalR341.Outcome.WAIT_RESOURCE,"WAIT_EXISTING_LEGACY_DDL_SLICE",due);
+                        while (!cancelled.getAsBoolean() && SystemClock.elapsedRealtime()<due) yield.run();
                         continue;
                     }
                     // Bootstrap can miss the writer just like an individual unit. Keep an
