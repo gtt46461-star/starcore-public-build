@@ -1,0 +1,15 @@
+{
+  "schema": "STARCORE_R335_VERSION_APPLIED_1",
+  "journalSha256": "e61f2e019468f3c408bda2476b63bffe49dc7f2e9fdfc814caf1e927ac4e6216",
+  "versionCode": 577311252,
+  "versionName": "R34.2-B06-2026-12-03-577311252",
+  "stage": "B06",
+  "status": "EXACT_FOUR_IDENTITIES_APPLIED",
+  "scope": "VERSION_IDENTITY_ONLY_NOT_BUILD_OR_ACCEPTANCE",
+  "planCommit": "c7fd5e8d08e3d8cc361a6b4d6c8fd978fb8fe93f",
+  "planSha256": "26988ad3e5539b6464f9cf771bb1d46622ecd4e6975ee1a28d51a625e5bc45f2",
+  "sourceBaseline": "5c7f1b36eaee6036df280e85835bb0fb4ce0b40d",
+  "reportSha256": "e0e3ffdb5a58a33175d6ee305d788bfaea3bd6186495c1828a0e1edddb6112b0",
+  "repairBatch": "B05",
+  "transportStage": "B06"
+}
