@@ -9,6 +9,7 @@ import com.ethk3.novaonepro.r952.AtomCatalogPinnedCP12;
 import com.ethk3.novaonepro.r952.CandidateAstR952;
 import com.ethk3.novaonepro.r952.LongScaleSummaryR80;
 import com.ethk3.novaonepro.r952.ModernFamilyFactoryCP12;
+import com.ethk3.novaonepro.r952.ResearchTrainingHookRegistryR952;
 import com.ethk3.novaonepro.strategyv2.CheckpointArtifactsR26;
 import com.ethk3.novaonepro.strategyv2.CheckpointRecoveryR335;
 import com.ethk3.novaonepro.strategyv2.ChunkedCheckpointR26;
@@ -249,7 +250,52 @@ public final class R344B05CheckpointNativeTest {
         });
     }
 
-    private static void stageFamily(DbStore store,Checks checks){
+    @Test public void independentTrainingUsesNewHistoryWhileTheOldCheckpointIsMissing() throws Exception {
+        Field173NativeEvidence.run((app,checks)->{
+            DbStore store=new DbStore(app);
+            try {
+                stageFamily(store,checks,1500);
+                choose(store,CandidateAstR952.Family.FREQUENCY);
+                String task=ModernFamilyFactoryCP12.maintain(store,deadline());
+                checks.require(task.matches("[a-f0-9]{64}"),"The real Director handed a distinct input to TRAIN");
+                String candidate=(String)family(store).get("candidateId");
+                String state="";
+                long end=System.nanoTime()+320_000_000_000L;
+                while(System.nanoTime()<end){
+                    state=one(store,"SELECT status FROM "+ResearchTaskQueueR967.TABLE+" WHERE task_id=?",task);
+                    if("COMPLETED".equals(state)||"FAILED_TERMINAL".equals(state)||"EXPIRED".equals(state))break;
+                    if(!ResearchTrainingHookRegistryR952.drainTrainingSlotCP11(store,Math.min(end,deadline())))SystemClock.sleep(50L);
+                }
+                checks.equal("COMPLETED",state,"Current TRAIN must finish from valid independent input. Actual error: "
+                        +one(store,"SELECT last_error FROM "+ResearchTaskQueueR967.TABLE+" WHERE task_id=?",task));
+                try(Cursor row=store.readable().rawQuery("SELECT q.input_hash,q.result_hash,a.payload_hash,a.model_payload,r.receipt_hash,r.receipt_json,"
+                        +"c.parent_id,c.future_n,c.may_create_real FROM "+ResearchTaskQueueR967.TABLE+" q"
+                        +" JOIN r952_artifact a ON a.artifact_hash=q.result_hash AND a.candidate_id=q.candidate_id"
+                        +" JOIN research_development_receipt_v2 r ON r.artifact_hash=a.artifact_hash"
+                        +" JOIN r952_candidate c ON c.candidate_id=q.candidate_id WHERE q.task_id=? AND c.candidate_id=?",
+                        new String[]{task,candidate})){
+                    checks.require(row.moveToFirst(),"Actual completed task, model and development receipt join on the same identity");
+                    JSONObject receipt=new JSONObject(row.getString(5));
+                    checks.equal(row.getString(0),receipt.getString("inputHash"),"Development receipt reopens the exact training input");
+                    checks.equal(hash(row.getString(5)),row.getString(4),"Development receipt bytes rehash to their durable identity");
+                    checks.require(!row.getString(3).isEmpty()&&receipt.getInt("trainN")>0,"Completed model contains actual development results");
+                    checks.equal("",row.getString(6),"Independent model has no old parent");
+                    checks.equal(0,row.getInt(7),"Development did not count as Future");
+                    checks.equal(0,row.getInt(8),"Development did not authorize REAL");
+                    checks.record("independentTrain",Map.of("task",task,"state",state,"candidate",candidate,
+                            "input",row.getString(0),"artifact",row.getString(1),"model",row.getString(2),
+                            "receipt",row.getString(4),"trainRows",receipt.getInt("trainN"),"futureN",row.getInt(7),"real",row.getInt(8)));
+                    checks.require(!row.moveToNext(),"One original receipt and artifact for the task");
+                }
+                checks.equal("1",one(store,"SELECT count(*) FROM "+RECOVERY+" WHERE status='WAIT_SOURCE'"),"Old root still has its independent unresolved proof");
+                scope(checks,store,"Actual training uses new engineering history and independent development evidence");
+            } finally {store.close();}
+        });
+    }
+
+    private static void stageFamily(DbStore store,Checks checks){stageFamily(store,checks,520);}
+
+    private static void stageFamily(DbStore store,Checks checks,int rows){
         Field173NativeEvidence.prepareResearchSchema(store);
         long end=System.nanoTime()+150_000_000_000L;
         while(!AtomCatalogImportCP12.completeCP12(store.readable())){
@@ -262,8 +308,13 @@ public final class R344B05CheckpointNativeTest {
         recovery(store,absent,"WAIT_SOURCE","NO_EXACT_BYTES_IN_HOT_COLD_OR_RECOVERY_INTAKE");
         List<Models.Draw> history=new ArrayList<>();
         long now=System.currentTimeMillis();
-        for(int index=1;index<=520;index++)history.add(draw(index,now-2_000L-(520-index)*60_000L));
-        checks.equal(520,store.saveDraws(history),"Independent foundation verified actual canonical history rows");
+        long first=TargetIssueResolver.sequenceOrdinalSU1("202611250001");
+        for(int index=1;index<=rows;index++){
+            Models.Draw original=draw(index,now-2_000L-(rows-index)*60_000L);
+            original.issue=TargetIssueResolver.fromSequenceOrdinalSU1(first+index-1);
+            history.add(original);
+        }
+        checks.equal(rows,store.saveDraws(history),"Independent foundation verified actual canonical history rows");
         choose(store,CandidateAstR952.Family.BANDIT);
         checks.require(ModernFamilyFactoryCP12.maintain(store,deadline()).startsWith("HELD:BANDIT:WAIT_FROZEN_TEACHER"),"Missing teacher holds only its own family");
         String result="";

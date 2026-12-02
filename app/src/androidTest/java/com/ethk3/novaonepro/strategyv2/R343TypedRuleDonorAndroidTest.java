@@ -222,6 +222,96 @@ public final class R343TypedRuleDonorAndroidTest {
         });
     }
 
+    @Test public void coldChildrenRequireTheExactOldStateAndTrainFromZero() throws Exception {
+        com.ethk3.novaonepro.Field173NativeEvidence.run((app,checks)->{
+            DbStore store=new DbStore(app);
+            try {
+                com.ethk3.novaonepro.Field173NativeEvidence.prepareResearchSchema(store);
+                store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(migration("R344_B05_COLD_SCHEMA"),db->{
+                    RuntimeSchemaR26.ensure(db);
+                    SchemaR27.ensure(db);
+                    R31FixtureSchemaOwners.installSu1WithinWriterR31(db);
+                    StrategySchemaSU2.ensure(db);
+                    return 0;
+                });
+                for(int page=0;page<16&&!ColdRebirthSchemaR34.readyR342(store.readable());page++){
+                    store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(migration("R344_B05_COLD_UNITS"),db->{
+                        com.ethk3.novaonepro.LifecycleSchemaR31.advanceColdRebirthWithinMigrationR342(db);
+                        return 0;
+                    });
+                }
+                ColdRebirthSchemaR34.require(store.readable());
+                assertEquals(520,store.saveDraws(canonicalHistory()));
+                FoundryCampaignR26.Snapshot all=FoundryCampaignR26.capture(store);
+                assertNotNull(all);
+                byte[] source=all.encode();
+                String sourceHash=LiveStateR26.hash(source);
+                ModelGenomeSU2 old=FamilyRegistryR26.genome("F17").bindBirth(sourceHash,all.through);
+                String oldAbi=StatsR27.sha256("R344-B05 engineering old checkpoint ABI");
+                String key=StatsR27.sha256("R344-B05 real engineering parent checkpoint identity");
+                byte[] state,continuous;
+                try(LiveStateR26 trained=new LiveStateR26(old)){
+                    for(int j=0;j<16;j++)trained.learn(all.draws[j]);
+                    state=trained.encode();
+                    for(int j=16;j<24;j++)trained.learn(all.draws[j]);
+                    continuous=trained.encode();
+                }
+                String stateHash=LiveStateR26.hash(state),continuationHash=LiveStateR26.hash(continuous);
+                CheckpointArtifactsR26 files=CheckpointArtifactsR26.forStore(store);
+                byte[] originalReference;
+                try(CheckpointArtifactsR26.Prepared oldFile=files.prepareLease(state)){
+                    originalReference=oldFile.reference();
+                }
+                byte[] missingReference=("R26CAS1:"+StatsR27.sha256("R344-B05 unavailable parent bytes")).getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+                String[] campaigns={"00-B05-wrong","01-B05-missing","02-B05-exact"};
+                store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(migration("R344_B05_COLD_ARCHIVED_ORIGINALS"),db->{
+                    for(int row=0;row<campaigns.length;row++){
+                        db.execSQL("INSERT INTO r26_foundry(campaign_id,snapshot_hash,source_through,snapshot,status,created_at,numerical_abi,source_first)"
+                                +" VALUES(?,?,?,?,'ABANDONED_NUMERICAL_ABI',?,?,?)",new Object[]{campaigns[row],sourceHash,all.through,source,
+                                System.currentTimeMillis(),oldAbi,all.ordinal[0]});
+                        db.execSQL("INSERT INTO r26_candidate(campaign_id,policy_hash,canonical_text,cursor,state,state_hash,checkpoint_hash,status,operation)"
+                                +" VALUES(?,?,?,?,?,?,?,'BLOCKED_WARM_NUMERICAL_ABI_PRESERVED','ENGINEERING_OLD_PARENT')",
+                                new Object[]{campaigns[row],old.key(),old.text(),16,row==1?missingReference:originalReference,
+                                        row==0?StatsR27.sha256("wrong state hash"):stateHash,key});
+                    }
+                    return 0;
+                });
+                long first=coldStep(store),second=coldStep(store),third=coldStep(store),duplicate=coldStep(store);
+                checks.equal(0L,first,"Wrong archived state hash held");
+                checks.equal(0L,second,"Missing original CAS reference held");
+                checks.equal(1L,third,"Unrelated exact old state created one current ABI child");
+                checks.equal(0L,duplicate,"Same parent is idempotent");
+                String wrong=scalar(store,"SELECT reason FROM r34_cold_rebirth_retry WHERE source_campaign=?",campaigns[0]);
+                String missing=scalar(store,"SELECT reason FROM r34_cold_rebirth_retry WHERE source_campaign=?",campaigns[1]);
+                checks.require(wrong.contains("R34_COLD_PARENT_ORIGINAL_STATE_HASH_MISMATCH")&&missing.contains("FileNotFoundException"),"Actual old file failure classes are durable");
+                String child=scalar(store,"SELECT child_id FROM r34_cold_rebirth WHERE source_campaign=?",campaigns[2]);
+                checks.require(!child.equals(old.key()),"New ABI child has a distinct identity");
+                checks.equal(1L,count(store,"SELECT count(*) FROM r34_cold_rebirth"),"Only one native cold child");
+                checks.equal(1L,count(store,"SELECT count(*) FROM r26_candidate WHERE policy_hash=? AND cursor=0 AND dev_n=0 AND val_n=0 AND state IS NULL",child),
+                        "New learner really begins from zero");
+                checks.equal(1L,count(store,"SELECT count(*) FROM r26_candidate WHERE campaign_id=? AND policy_hash=? AND cursor=16 AND state_hash=? AND checkpoint_hash=?",
+                        campaigns[2],old.key(),stateHash,key),"Exact old cursor, state and checkpoint remain intact");
+                byte[] reopened=CheckpointArtifactsR26.resolve(store,originalReference);
+                checks.require(java.util.Arrays.equals(state,reopened),"Old bytes retained exactly");
+                try(LiveStateR26 resumed=LiveStateR26.decode(old.text(),reopened,stateHash)){
+                    for(int j=16;j<24;j++)resumed.learn(all.draws[j]);
+                    checks.equal(continuationHash,LiveStateR26.hash(resumed.encode()),"Original restored training continuation equals uninterrupted state");
+                }
+                checks.record("cold",java.util.Map.of("child",child,"parent",old.key(),"oldStateSha256",stateHash,
+                        "continuedStateSha256",continuationHash,"validReceipts",1,"wrong",wrong,"missing",missing,"newCursor",0,"duplicates",0));
+                checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",com.ethk3.novaonepro.RuntimeObservationScopeR341.databaseIdentity(store.readable()),
+                        "Retained training-state continuation and exact cold lineage are engineering cases");
+            }finally{store.close();}
+        });
+    }
+
+    private static long coldStep(DbStore store)throws Exception {
+        RuntimeCoordinatorR26.Claim lease=claim(store,ColdRebirthR34.TASK);
+        RuntimeCoordinatorR26.bindBackgroundClaim(lease);
+        try{return ColdRebirthR34.step(store,()->lease,new BudgetTokenSU1(30_000,100_000_000,()->false));}
+        finally{RuntimeCoordinatorR26.unbindBackgroundClaimR31();}
+    }
+
     private static String publishPinnedCursor(DbStore store)throws Exception {
         com.ethk3.novaonepro.Field173NativeEvidence.prepareResearchSchema(store);
         store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(migration("R344_B05_CASE_SCHEMA"),db->{
@@ -231,18 +321,7 @@ public final class R343TypedRuleDonorAndroidTest {
             return 0;
         });
         com.ethk3.novaonepro.SchemaDomainCoordinatorR926.prepareResearchFunnelR344(store.readable(),store.coordinatorForResearchR952(),()->false);
-        List<com.ethk3.novaonepro.Models.Draw> history=new ArrayList<>();
-        long now=System.currentTimeMillis();
-        java.util.Random random=new java.util.Random(344026);
-        for(int n=0;n<520;n++){
-            com.ethk3.novaonepro.Models.Draw row=new com.ethk3.novaonepro.Models.Draw();
-            row.issue=String.format(java.util.Locale.ROOT,"20261125%04d",n+1);
-            row.openTime=now-2_000L-(519-n)*60_000L;row.fetchTime=row.openTime+100;
-            for(int k=0;k<10;k++)row.numbers[k]=k+1;
-            for(int k=9;k>0;k--){int slot=random.nextInt(k+1),swap=row.numbers[k];row.numbers[k]=row.numbers[slot];row.numbers[slot]=swap;}
-            history.add(row);
-        }
-        assertEquals(520,store.saveDraws(history));
+        assertEquals(520,store.saveDraws(canonicalHistory()));
         try(RuntimeR27 runtime=new RuntimeR27(store,TEST_OWNER)){
             RuntimeR27.DatasetTask dataset=runtime.new DatasetTask();
             String published=null;
@@ -258,6 +337,21 @@ public final class R343TypedRuleDonorAndroidTest {
             assertEquals(2L,state.step);
             return published;
         }
+    }
+
+    private static List<com.ethk3.novaonepro.Models.Draw> canonicalHistory(){
+        List<com.ethk3.novaonepro.Models.Draw> history=new ArrayList<>();
+        long now=System.currentTimeMillis();
+        java.util.Random random=new java.util.Random(344026);
+        for(int n=0;n<520;n++){
+            com.ethk3.novaonepro.Models.Draw row=new com.ethk3.novaonepro.Models.Draw();
+            row.issue=String.format(java.util.Locale.ROOT,"20261125%04d",n+1);
+            row.openTime=now-2_000L-(519-n)*60_000L;row.fetchTime=row.openTime+100;
+            for(int k=0;k<10;k++)row.numbers[k]=k+1;
+            for(int k=9;k>0;k--){int slot=random.nextInt(k+1),swap=row.numbers[k];row.numbers[k]=row.numbers[slot];row.numbers[slot]=swap;}
+            history.add(row);
+        }
+        return history;
     }
 
     private static RuntimeCoordinatorR26.Claim claim(DbStore store,String task){

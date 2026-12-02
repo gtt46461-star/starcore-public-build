@@ -13,6 +13,8 @@ PIN = "strategyv2.R343TypedRuleDonorAndroidTest#"
 METHODS = {
     "checkpoint": CHECKPOINT + "recoversOnlyTheExactCurrentCheckpointClosure",
     "audit-pages": "R343CheckpointAuditPagingInstrumentedTest#secondPinnedSnapshotVerifiesDeferredBodiesWithoutPromotingHistoricalBytes",
+    "cold-lineage": PIN + "coldChildrenRequireTheExactOldStateAndTrainFromZero",
+    "independent-train": CHECKPOINT + "independentTrainingUsesNewHistoryWhileTheOldCheckpointIsMissing",
     "pin": PIN + "exactPinReopensAndGenerationContinuesOnTheOriginalInput",
     "pin-refused": PIN + "fixedInputRefusalsRetainCursorAndDoNotPublish",
     "family-killed": CHECKPOINT + "stageFamilyProposalAndTerminateBeforeItRegisters",
@@ -27,11 +29,11 @@ def log(case):
 
 
 FORMAL = {
-    "R344-025": ("b05-checkpoint-valid.json", "b05-checkpoint-reject.json", ("checkpoint", "audit-pages")),
+    "R344-025": ("b05-checkpoint-valid.json", "b05-checkpoint-reject.json", ("checkpoint", "audit-pages", "cold-lineage", "independent-train")),
     "R344-026": ("b05-fixed-input-valid.json", "b05-fixed-input-reject.json", ("pin", "pin-refused")),
     "R344-027": ("b05-projection-reuse-valid.json", "b05-projection-reuse-reject.json", ("pin", "pin-refused")),
     "R344-028": ("field211-b05-family-resume-valid.json", "field211-b05-family-resume-reject.json",
-                 ("family-killed", "family-resumed", "family-refused")),
+                 ("family-killed", "family-resumed", "family-refused", "cold-lineage")),
     "R344-029": ("b05-continuous-epoch-valid.json", "b05-continuous-epoch-reject.json", ("epoch",)),
 }
 REFS = {card: (positive, negative, "b05-native.json", *(log(case) for case in cases))
@@ -135,7 +137,17 @@ def project_formal_originals(current, get, apk, run):
     audit = json.loads(read("audit-pages", "secondAuditOriginal").splitlines()[-1])["summary"]
     require(audit["verifiedObjects"] == 2 and audit["missingObjects"] == 1 and not audit["sourceClosureVerified"]
             and not audit["gcOrModelUseAuthorized"], "HISTORICAL_AUDIT_IS_NOT_CURRENT")
-    record("R344-025", recovery, {key: recovery[key] for key in ("absentReason", "wrongRootReason", "currentClosureReason")})
+    cold = read("cold-lineage", "cold")
+    require(cold["parent"] != cold["child"] and cold["validReceipts"] == 1 and cold["newCursor"] == cold["duplicates"] == 0
+            and all(re.fullmatch("[a-f0-9]{64}", cold[key]) for key in ("oldStateSha256", "continuedStateSha256"))
+            and "R34_COLD_PARENT_ORIGINAL_STATE_HASH_MISMATCH" in cold["wrong"] and "FileNotFoundException" in cold["missing"],
+            "EXACT_COLD_LINEAGE_AND_CONTINUOUS_STATE")
+    training = read("independent-train", "independentTrain")
+    require(training["state"] == "COMPLETED" and training["trainRows"] > 0 and training["futureN"] == training["real"] == 0
+            and all(re.fullmatch("[a-f0-9]{64}", training[key]) for key in ("task", "input", "artifact", "model", "receipt")),
+            "INDEPENDENT_TRAIN_MODEL_AND_RECEIPT")
+    record("R344-025", {"checkpoint": recovery, "continuation": cold["continuedStateSha256"], "independentTrain": training},
+           {key: recovery[key] for key in ("absentReason", "wrongRootReason", "currentClosureReason")})
 
     pin, refused = read("pin", "pin"), read("pin-refused", "refused")
     require(pin["dataset"] == pin["recoveredDataset"] == pin["generationDataset"]
@@ -160,7 +172,7 @@ def project_formal_originals(current, get, apk, run):
     require(rejected["reason"] == "HELD:FREQUENCY:WAIT_PROPOSED_ORIGINAL_IDENTITY" and rejected["oldHash"] != rejected["wrongHash"]
             and rejected["heldTeacher"].startswith("WAIT_FROZEN_TEACHER") and rejected["trainRows"] == rejected["nextVariant"] == 0,
             "CHANGED_FAMILY_ORIGINAL")
-    record("R344-028", {"before": staged, "after": registered, "train": train}, rejected)
+    record("R344-028", {"before": staged, "after": registered, "train": train, "cold": cold}, rejected)
 
     epochs = read("epoch", "epochs")
     require(len({epochs[key] for key in ("old", "suffix", "late")}) == 3 and epochs["actualSupport"] == 6
