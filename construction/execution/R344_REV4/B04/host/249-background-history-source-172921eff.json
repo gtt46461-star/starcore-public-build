@@ -1,0 +1,12 @@
+{
+  "sourceCommit": "172921effa5c3d52d5f0e4694e964b157939a34d",
+  "card": "R344-020",
+  "scope": "HOST_ACTUAL_HISTORY_GUARD_WITH_CONTROLLED_FIXTURE",
+  "exitCode": 0,
+  "retainedHistoryRows": 240,
+  "formerFixtureResult": "DATA_ERROR",
+  "sourceContract": "The production History verification accepts PRIMARY source and rejects the earlier fixture-only source identifier",
+  "adapterSha256": "bd6ada244529389ab827ad45286c300509bfb20c7a24c36c44efef8dd0ea0238",
+  "rawLog": "249-background-history-source-172921eff.log",
+  "rawLogSha256": "08c764ed4c4a464c5477b1399a1515a97a62e7269f0e81722291face30ac2ede"
+}
