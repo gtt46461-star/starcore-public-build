@@ -675,6 +675,28 @@ def observe_inherited_b12(plan, originals):
     return receipts
 
 
+
+def observe_b04_engineering_preflight(serial, apk, build, originals):
+    sys.path.insert(0, str(ROOT / "tools/r344"))
+    from b04_realtime_cases import run_device
+    require("Success" in adb(serial, "install", apk), "B04_PREFLIGHT_APK_INSTALL")
+    try:
+        before = installed(serial, originals / "b04-preflight-installed.txt")
+        require(before["apkSha256"] == build["apkSha256"], "B04_PREFLIGHT_WRONG_APK")
+        tests, = (ROOT / "app/build/outputs/apk/androidTest/debug").glob("*.apk")
+        require("Success" in adb(serial, "install", "-r", "-t", tests), "B04_PREFLIGHT_TEST_INSTALL")
+        failures = run_device(serial, build, originals)
+        after = installed(serial, originals / "b04-preflight-after.txt")
+        require(after == before, "B04_PREFLIGHT_APK_REPLACED")
+        write_json(originals / "b04-preflight.json", {
+            "sourceCommit": build["sourceCommit"], "apkSha256": build["apkSha256"],
+            "run": str(build["ciRun"]), "installed": after, "testApkSha256": sha(tests),
+            "scope": "SIGNED_ENGINEERING_DIAGNOSTIC", "failureCases": sorted(failures)})
+        require(not failures, "B04_PREFLIGHT_FAILED:" + ",".join(failures))
+    finally:
+        require("Success" in adb(serial, "uninstall", PACKAGE), "B04_PREFLIGHT_DEVICE_CLEANUP")
+
+
 def main():
     stage = os.environ['STAGE']
     source = os.environ['SOURCE']
@@ -696,6 +718,11 @@ def main():
         owner211 = field_contract.binding.release_owner(ROOT, 'r344')
         current211 = owner211.bound(ROOT, build=build)
         baseline_identity = owner211.baseline()
+    if os.environ.get("R344_ENGINEERING_PREFLIGHT") == "1":
+        require(current211 is not None and current211["repairBatch"] == "B04" and stage == "B05",
+                "B04_PREFLIGHT_FORMAL_BINDING")
+        observe_b04_engineering_preflight(serial, apk, build, originals)
+        return
     baseline_name = baseline_identity['file'] if baseline_identity else 'baseline152.apk'
     baseline_sha = baseline_identity['sha256'] if baseline_identity else BASELINE_APK
     campaign = signed_report_campaign(serial,originals,build,baseline_sha) if current211 or stage == 'B12' else None
