@@ -1,5 +1,12 @@
 package com.ethk3.novaonepro.r952;
 import android.database.sqlite.SQLiteDatabase;
+import com.ethk3.novaonepro.BuildConfig;
+import com.ethk3.novaonepro.DatabaseCoordinator;
+import com.ethk3.novaonepro.DbStore;
+import com.ethk3.novaonepro.ResearchTaskQueueR967;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
 /** R967 two-phase adapter for the currently installed single numeric consumer. */
 public final class ResearchTrainingHookRegistryR952 {
     private ResearchTrainingHookRegistryR952(){}
@@ -153,8 +160,10 @@ public final class ResearchTrainingHookRegistryR952 {
         if("LEGACY_OUTBOX".equals(kind))return ResearchOutboxR952.drainOne(store);
         if(RollingLearnerR343.KIND.equals(kind))return RollingLearnerR343.drainOne(store,endNs);
         if("R343_ROLLING_FREEZE".equals(kind))return RollingFrozenPublisherR343.drainOne(store,endNs);
-        com.ethk3.novaonepro.ResearchTaskQueueR967.Lease lease=store.coordinatorForResearchR952().runAtomicWrite(
-                "CP12_CLAIM_"+kind,db->com.ethk3.novaonepro.ResearchTaskQueueR967.claim(db,kind,System.currentTimeMillis()),null);
+        com.ethk3.novaonepro.ResearchTaskQueueR967.Lease lease="TRAIN_CANDIDATE".equals(kind)
+                ?claimDevelopmentR344(store,endNs)
+                :store.coordinatorForResearchR952().runAtomicWrite("CP12_CLAIM_"+kind,
+                    db->com.ethk3.novaonepro.ResearchTaskQueueR967.claim(db,kind,System.currentTimeMillis()),null);
         if(lease==null)return false;
         try {
             if("TRAIN_CANDIDATE".equals(kind)) {
@@ -187,6 +196,46 @@ public final class ResearchTrainingHookRegistryR952 {
             // below are allowed to quarantine the candidate and reject its originating action.
             if(retryInfrastructureCP12(store,lease,bad))return true;
             quarantineOwnedTaskCP12(store,lease,bad);return true;
+        }
+    }
+    public static final String DEVELOPMENT_CLAIM_OBSERVATION_R344 = "r344_development_claim";
+    private static final String DEVELOPMENT_ADMISSION_OBSERVATION_R344 = "r344_development_admission";
+
+    private static ResearchTaskQueueR967.Lease claimDevelopmentR344(DbStore store, long endNs) {
+        long started=System.nanoTime();
+        Map<String,Object> observation=new LinkedHashMap<>();
+        observation.put("sourceCommit",BuildConfig.SOURCE_COMMIT_R26);
+        observation.put("slot","TRAIN_CANDIDATE");
+        observation.put("budgetBeforeMs",Math.max(0L,(endNs-started)/1_000_000L));
+        try {
+            return store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("CP12_CLAIM_TRAIN_CANDIDATE",db->{
+                ResearchTaskQueueR967.Lease lease=ResearchTaskQueueR967.claim(db,"TRAIN_CANDIDATE",System.currentTimeMillis());
+                observation.put("result",lease==null?"NO_READY_TASK":"CLAIMED");
+                observation.put("budgetAfterMs",Math.max(0L,(endNs-System.nanoTime())/1_000_000L));
+                if(lease!=null){
+                    observation.put("task",lease.id);
+                    observation.put("owner",lease.owner);
+                    observation.put("fence",lease.generation);
+                }else if (ResearchTaskQueueR967.hasReady(db,"TRAIN_CANDIDATE",System.currentTimeMillis())){
+                    observation.put("result","READY_AFTER_CLAIM_WINDOW");
+                }
+                db.execSQL("INSERT OR REPLACE INTO app_state(state_key,state_value,updated_at) VALUES(?,?,?)",
+                        new Object[]{lease==null ? DEVELOPMENT_ADMISSION_OBSERVATION_R344 : DEVELOPMENT_CLAIM_OBSERVATION_R344,
+                                StrictCanonicalJson.writeContext(observation),System.currentTimeMillis()});
+                return lease;
+            });
+        }catch(DatabaseCoordinator.WriteRejectedR31 rejection){
+            String retry=infrastructureWaitReasonCP12(rejection);
+            if(retry.isEmpty())throw rejection;
+            observation.put("result","CLAIM_WRITER_REJECTED");
+            observation.put("category",rejection.category);
+            observation.put("phase",rejection.phase);
+            observation.put("commitOutcome",rejection.commitOutcome.name());
+            observation.put("reason",retry);
+            observation.put("budgetAfterMs",Math.max(0L,(endNs-System.nanoTime())/1_000_000L));
+            store.trySetTelemetryStatesR77(Collections.singletonMap(DEVELOPMENT_ADMISSION_OBSERVATION_R344,
+                    StrictCanonicalJson.writeContext(observation)));
+            return null;
         }
     }
     public static DevelopmentBatchCP11 prepareCandidateBatchCP11(com.ethk3.novaonepro.DbStore store,

@@ -2391,12 +2391,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9d715c67e9f140aba58d691564eb5c26c81a726d79c18c80b1bd1aabe92cebd0",
+      "after_sha256": "fd01d7b161302543353002c6b97a99c897390493b5c4b658c437376b0985669d",
       "before_role": "NUMERIC",
       "before_sha256": "47c9431ba3f57a5690891e855079a56b45ec9029ff711733a647f31af4f41f05",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
-      "rationale": "Original development production schedules rolling work from validated inputs through existing quotas and original lifecycle ownership.",
-      "reviewer": "STARCORE R34.3-173 exact PATCHSET review"
+      "rationale": "Original development production schedules rolling work from validated inputs through existing quotas and original lifecycle ownership. R344-031 reserve 150 ms for checkpoint encoding and fenced submission and reuse the verified feature prefix.",
+      "reviewer": "STARCORE B06 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -2598,12 +2598,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "87977da33c2d61ca3edaa85b9fba24e064595555be8e5d850a6f8f5ced6e2651",
+      "after_sha256": "b81e0e08318b09092ffa096bdd72135e6bb555a542a35c11edb696a5bbee3d44",
       "before_role": "NUMERIC",
       "before_sha256": "2c96882963d15d6c8c171977d4b8ac2aee7329a7dafa801043e0e7e961840323",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java",
-      "rationale": "Schedule historical verification separately from ready training and bind the confirmed RULE task. Retain the existing dependency role and invalidate prior numerical qualification.",
-      "reviewer": "STARCORE R34.4 exact 211 source review"
+      "rationale": "Schedule historical verification separately from ready training and bind the confirmed RULE task. Retain the existing dependency role and invalidate prior numerical qualification. R344-031 expose typed original TRAIN writer admission and record the exact claim and its budget with the existing cursor transaction.",
+      "reviewer": "STARCORE B06 REV4"
     },
     {
       "after_role": "PRESENTATION",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "ca32456b82b0946bbdca240697928cf93290571eaaef5c0dcfdd3a75b0a0003c",
+  "reviewed_input_provenance_sha256": "d96baeaccacdaa2cf984944661783b3acd1e69d8d8d28f2e37f3476da1e8bd4a",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
