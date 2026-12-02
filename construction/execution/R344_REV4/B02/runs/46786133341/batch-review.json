@@ -1,0 +1,1233 @@
+{
+  "schema": "R344_BATCH_REVIEW_4",
+  "templateOnly": false,
+  "batch": "B02",
+  "sourceCommit": "2dee8485f564198ce3e99e027ff2bc3949b91628",
+  "policySha256": "22219aa03462a3920b47b7f1cfce93d2a8feed444803abce46aff3cfcc7c7d98",
+  "previousAcceptanceSha256": "0b5eac357afd678144b05e7e6ee78933fc2b004ed6b52f77fce054f4e111451a",
+  "issues": {
+    "R344-009": {
+      "originIds": [
+        "RT04"
+      ],
+      "observedChange": "原 job 和快照读取原生校验及 profile；归还持有者前核同请求和当前字节。",
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java::verifySnapshotBytesR344",
+        "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java::requireRawCoverageR31",
+        "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java::recoverOrCreateR31",
+        "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java::snapshotCustodyR344",
+        "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java::pruneTerminal",
+        "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java::pruneRequestMetadata",
+        "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java::cleanRawOwned",
+        "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java::restoreTrainingInventoryR344",
+        "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java::verifySealedZipBytesR344",
+        "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java::prepareAndPinReportInputs",
+        "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java::validSnapshot",
+        "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java::recoverSealedPublicationR344"
+      ],
+      "engineering": "PASS",
+      "disposition": "FIXED_AND_VERIFIED",
+      "positive": [
+        "b02-custody.log",
+        "b02-full-raw-replacement.json",
+        "field211-b01-five-exports.json"
+      ],
+      "negative": [
+        "b02-snapshot.log",
+        "b02-cancel-readback.json"
+      ],
+      "originalHashes": {
+        "b02-storage-suite.json": "17a4ab52567beb6b866ca8327b1ac346ca97c87b11e190a08dbc2b14383baab3",
+        "b02-cancel-readback.json": "43fb8193165ca18bb7316eb8613c174e6f517b00bd27243771ec25af08892008",
+        "field211-cancel.json": "cdb8f93a0210e48d80fa9c84531984c5ea481b0fb75cd931191fb5e09164dc55",
+        "b02-custody.log": "46b9b3209d65001a117f2464d6dd9d88c69f7de8db63741bd61171d82ede942a",
+        "b02-snapshot.log": "6cc778495aed49c358795c9ad18727d407c4fba1f2443b7ff8be5e7011770abb",
+        "b02-full-raw-replacement.json": "03f8cd107dbdb55447da79d5ad35ee1574c7dba7fb18c3d995dac407ffe60699",
+        "b02-full-raw-replacement.log": "736e4a6e4e0ec879b7af0dacdd0ab792840b28199f8f36905e74e80873663df8",
+        "signed-report-readbacks.json": "f69925a183cd5507b52c6d2676e191e42a2dfaee460727dc4f2d38bdefe5f5fe",
+        "field211-b01-five-exports.json": "a826bad95ac83f1343eb9ed0b959e91404aa09e7b181a3e37536d72a0803598a",
+        "b02-field211-predecessor-upgrade.json": "7c7bf8b268261b1946bf5c6bcc672bda09d9f0efd3866ec74adebded7eab8c2d"
+      },
+      "executedNativeCommands": {
+        "custody": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.ReportSnapshotRecoveryR344Test#listsDistinctFailedSnapshotsWithoutRetiringAnyOriginal",
+            "-e",
+            "r30Sandbox",
+            "R344-b02-116a65ac4cf54566bb9ac024494e3f57",
+            "-e",
+            "field173Context",
+            "eyJzb3VyY2VDb21taXQiOiAiMmRlZTg0ODVmNTY0MTk4Y2UzZTk5ZTAyN2ZmMmJjMzk0OWI5MTYyOCIsICJzb3VyY2VUcmVlIjogImYwOGVkNjFlODAzOWQ5MzBhM2I2YWFkZTRiYTRjNmUzYTQ5YTc5YjUiLCAiYXBrU2hhMjU2IjogIjBlZTVjMWVjYjIwYzc2OGRmYTM2MTI2NjIzODFkODEzYzRjYTIwY2FlNDA5YjIxNzM3ZDA2ZmM5ZWQ3Y2RmNWIiLCAicnVuIjogIjQ2Nzg2MTMzMzQxIiwgImJhdGNoIjogIkIwMiIsICJjYXNlIjogImN1c3RvZHkifQ==",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "sha256": "46b9b3209d65001a117f2464d6dd9d88c69f7de8db63741bd61171d82ede942a"
+        },
+        "snapshot": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.ReportSnapshotRecoveryR344Test#durableSnapshotStaysUsableBeforeAttachmentClosure",
+            "-e",
+            "r30Sandbox",
+            "R344-b02-ec3672f391374023bd7b8a0dfca9bd67",
+            "-e",
+            "field173Context",
+            "eyJzb3VyY2VDb21taXQiOiAiMmRlZTg0ODVmNTY0MTk4Y2UzZTk5ZTAyN2ZmMmJjMzk0OWI5MTYyOCIsICJzb3VyY2VUcmVlIjogImYwOGVkNjFlODAzOWQ5MzBhM2I2YWFkZTRiYTRjNmUzYTQ5YTc5YjUiLCAiYXBrU2hhMjU2IjogIjBlZTVjMWVjYjIwYzc2OGRmYTM2MTI2NjIzODFkODEzYzRjYTIwY2FlNDA5YjIxNzM3ZDA2ZmM5ZWQ3Y2RmNWIiLCAicnVuIjogIjQ2Nzg2MTMzMzQxIiwgImJhdGNoIjogIkIwMiIsICJjYXNlIjogInNuYXBzaG90In0=",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "sha256": "6cc778495aed49c358795c9ad18727d407c4fba1f2443b7ff8be5e7011770abb"
+        },
+        "b02-full-raw-replacement": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.R344B02StorageNativeTest#recoverOnlyTheCoveredFailureFromFiveDistinctSnapshots",
+            "-e",
+            "r30Sandbox",
+            "R344-custody-8b7d113092f14673b63f01d94238155e",
+            "-e",
+            "r31qRealService",
+            "true",
+            "-e",
+            "b02PublishedJob",
+            "517cf6f48575cd1e1c0f21e78a95935e6c781bb6a0f42c20808a5cc6f3d15f04",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "rawSha256": "736e4a6e4e0ec879b7af0dacdd0ab792840b28199f8f36905e74e80873663df8"
+        }
+      },
+      "reopenedMeasurements": {
+        "b02-full-raw-replacement": {
+          "distinctSnapshots": 5,
+          "protectedOriginals": 4,
+          "readySnapshot": "99cd58e0ae58797e7c6c4ef1475100ef2cb501a21e9742dd9d972e9aa93137bf",
+          "profileRejection": "REPORT_CLEANUP_PROFILE_OR_SNAPSHOT_MISMATCH",
+          "leaseRejection": "REPORT_CLEANUP_ACTIVE_SHARE"
+        },
+        "cancellation": {
+          "observed": {
+            "jobId": "1141955ebd053177b5cbf209c246bd013dc52e0e9feb494abc5ee048674696a3",
+            "stage": "INDEXING",
+            "revision": 4
+          },
+          "ack": {
+            "jobId": "1141955ebd053177b5cbf209c246bd013dc52e0e9feb494abc5ee048674696a3",
+            "requestId": "1141955ebd053177b5cbf209c246bd013dc52e0e9feb494abc5ee048674696a3",
+            "stage": "CANCELLED",
+            "revision": 5,
+            "reason": "REPORT_USER_CANCEL"
+          },
+          "terminal": {
+            "jobId": "1141955ebd053177b5cbf209c246bd013dc52e0e9feb494abc5ee048674696a3",
+            "requestId": "1141955ebd053177b5cbf209c246bd013dc52e0e9feb494abc5ee048674696a3",
+            "mode": "FULL_REPORT",
+            "stage": "CANCELLED",
+            "revision": 5,
+            "lastReason": "REPORT_USER_CANCEL"
+          },
+          "release": {
+            "jobId": "1141955ebd053177b5cbf209c246bd013dc52e0e9feb494abc5ee048674696a3",
+            "resourcesReleased": true,
+            "privateTemporaryFilesCleaned": true,
+            "cancelRequestToReleaseMs": 211,
+            "targetMs": 2000,
+            "targetMet": true,
+            "clock": "SAME_OS_BOOT_MONOTONIC; UNKNOWN_IF_BOOT_ID_OR_REQUEST_TIME_UNAVAILABLE",
+            "scope": "ACTUAL_CURRENT_RUNTIME; HOST_FIXTURES_DO_NOT_BECOME_PHONE_RESULTS"
+          },
+          "published": false
+        }
+      },
+      "contentVerifier": {
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3",
+          "-B",
+          "tools/r342/release_delivery.py",
+          "--candidate",
+          "/home/runner/work/_temp/candidate",
+          "--source",
+          "2dee8485f564198ce3e99e027ff2bc3949b91628",
+          "--stage",
+          "B03",
+          "--sdk-tools",
+          "/usr/local/lib/android/sdk/build-tools/36.0.0",
+          "--index",
+          "/home/runner/work/_temp/b01-review-verified-assets.json"
+        ],
+        "exitCode": 0
+      },
+      "run": "46786133341",
+      "apkSha256": "0ee5c1ecb20c768dfa3612662381d813c4ca20cae409b21737d06fc9ed7cdf5b"
+    },
+    "R344-010": {
+      "originIds": [
+        "RT05"
+      ],
+      "observedChange": "写入后逐组合核分数、哈希、键及排名；归档按生成代和消费收据保护，提交时记账。",
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java::publishAndPruneCP12",
+        "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceWriterR36.java::archivedActionSpaceR344",
+        "app/src/main/java/com/ethk3/novaonepro/RetentionTableRegistryCP12.java::hashForTable",
+        "app/src/main/java/com/ethk3/novaonepro/RetentionRevisionSchemaCP12.java::installGrowthMeter",
+        "app/src/main/java/com/ethk3/novaonepro/RetentionArchiveProtocolCP12.java::parse",
+        "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java::prepareArchivePageCP12",
+        "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java::archiveMeasuresR344",
+        "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java::reserveTailSlotWithinWriteCP12",
+        "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceWriterR36.java::reopenColdActionsR344",
+        "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceWriterR36.java::confirmedActionReceiptR344",
+        "app/src/main/java/com/ethk3/novaonepro/RetentionTableRegistryCP12.java::growthRowBudget"
+      ],
+      "engineering": "PASS",
+      "disposition": "FIXED_AND_VERIFIED",
+      "positive": [
+        "b02-retention.log",
+        "b02-table-growth.json",
+        "b02-compaction-readback.json",
+        "b02-deferred-replay.json"
+      ],
+      "negative": [
+        "b02-compaction-logcat.txt",
+        "b02-deferred.log"
+      ],
+      "originalHashes": {
+        "b02-storage-suite.json": "17a4ab52567beb6b866ca8327b1ac346ca97c87b11e190a08dbc2b14383baab3",
+        "b02-retention.log": "7899a816da8e137663ad5e9f0a94a2ca52a64f39ee53f2c1658f63abc320b536",
+        "b02-table-growth.json": "485a9589e37114ae97c4a5bb6fc4dceba6c872da14310a4de5e2c02bd9e9c54e",
+        "b02-deferred-replay.json": "8288105f884912a1603b033e6b7cf5d24620ce2e78f374da53ff448d912becfe",
+        "b02-deferred.log": "dbd27531b7321db29015ad88a1bef71c3cbdcee1e81406f2258cabe667bc0091",
+        "b02-compaction.log": "4e94458746dc3948a127a62014b9ed03983969c06e4a35f287b63a9103c8d6ce",
+        "b02-compaction-logcat.txt": "c7f10f29b0c94594abb1bde0fb62a4102e0ee5ada9d9c6c082fd9bed7687ea85",
+        "b02-compaction-readback.json": "d2ab36fa0d8ecafcc14cb5c7089ffa948990027c3ab6da62f19650a4f4842000"
+      },
+      "executedNativeCommands": {
+        "compaction": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.R344B02StorageNativeTest#recoverOfflineCompactionWithProtectedOriginal",
+            "-e",
+            "r30Sandbox",
+            "R344-b02-bd986e028d3d483e94d32ce3a7130179",
+            "-e",
+            "field173Context",
+            "eyJzb3VyY2VDb21taXQiOiAiMmRlZTg0ODVmNTY0MTk4Y2UzZTk5ZTAyN2ZmMmJjMzk0OWI5MTYyOCIsICJzb3VyY2VUcmVlIjogImYwOGVkNjFlODAzOWQ5MzBhM2I2YWFkZTRiYTRjNmUzYTQ5YTc5YjUiLCAiYXBrU2hhMjU2IjogIjBlZTVjMWVjYjIwYzc2OGRmYTM2MTI2NjIzODFkODEzYzRjYTIwY2FlNDA5YjIxNzM3ZDA2ZmM5ZWQ3Y2RmNWIiLCAicnVuIjogIjQ2Nzg2MTMzMzQxIiwgImJhdGNoIjogIkIwMiIsICJjYXNlIjogImNvbXBhY3Rpb24ifQ==",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "sha256": "4e94458746dc3948a127a62014b9ed03983969c06e4a35f287b63a9103c8d6ce"
+        },
+        "deferred": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.R344B02StorageNativeTest#reopenDeferredActionsAndRejectAlteredProofs",
+            "-e",
+            "r30Sandbox",
+            "R344-b02-478ba71e3e374663ab0280f9c465cdf6",
+            "-e",
+            "r31qRealService",
+            "true",
+            "-e",
+            "field173Context",
+            "eyJzb3VyY2VDb21taXQiOiAiMmRlZTg0ODVmNTY0MTk4Y2UzZTk5ZTAyN2ZmMmJjMzk0OWI5MTYyOCIsICJzb3VyY2VUcmVlIjogImYwOGVkNjFlODAzOWQ5MzBhM2I2YWFkZTRiYTRjNmUzYTQ5YTc5YjUiLCAiYXBrU2hhMjU2IjogIjBlZTVjMWVjYjIwYzc2OGRmYTM2MTI2NjIzODFkODEzYzRjYTIwY2FlNDA5YjIxNzM3ZDA2ZmM5ZWQ3Y2RmNWIiLCAicnVuIjogIjQ2Nzg2MTMzMzQxIiwgImJhdGNoIjogIkIwMiIsICJjYXNlIjogImRlZmVycmVkIn0=",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "sha256": "dbd27531b7321db29015ad88a1bef71c3cbdcee1e81406f2258cabe667bc0091"
+        },
+        "retention": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.R344B02StorageNativeTest#preservesPinnedInputWhileAdvancingPastFiveThousand",
+            "-e",
+            "r30Sandbox",
+            "R344-b02-9d2144e6a5464c67bc1136a278ce9d5a",
+            "-e",
+            "field173Context",
+            "eyJzb3VyY2VDb21taXQiOiAiMmRlZTg0ODVmNTY0MTk4Y2UzZTk5ZTAyN2ZmMmJjMzk0OWI5MTYyOCIsICJzb3VyY2VUcmVlIjogImYwOGVkNjFlODAzOWQ5MzBhM2I2YWFkZTRiYTRjNmUzYTQ5YTc5YjUiLCAiYXBrU2hhMjU2IjogIjBlZTVjMWVjYjIwYzc2OGRmYTM2MTI2NjIzODFkODEzYzRjYTIwY2FlNDA5YjIxNzM3ZDA2ZmM5ZWQ3Y2RmNWIiLCAicnVuIjogIjQ2Nzg2MTMzMzQxIiwgImJhdGNoIjogIkIwMiIsICJjYXNlIjogInJldGVudGlvbiJ9",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "sha256": "7899a816da8e137663ad5e9f0a94a2ca52a64f39ee53f2c1658f63abc320b536"
+        },
+        "b02-deferred-replay": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.R344B02StorageNativeTest#reopenDeferredActionsAndRejectAlteredProofs",
+            "-e",
+            "r30Sandbox",
+            "R344-b02-478ba71e3e374663ab0280f9c465cdf6",
+            "-e",
+            "r31qRealService",
+            "true",
+            "-e",
+            "field173Context",
+            "eyJzb3VyY2VDb21taXQiOiAiMmRlZTg0ODVmNTY0MTk4Y2UzZTk5ZTAyN2ZmMmJjMzk0OWI5MTYyOCIsICJzb3VyY2VUcmVlIjogImYwOGVkNjFlODAzOWQ5MzBhM2I2YWFkZTRiYTRjNmUzYTQ5YTc5YjUiLCAiYXBrU2hhMjU2IjogIjBlZTVjMWVjYjIwYzc2OGRmYTM2MTI2NjIzODFkODEzYzRjYTIwY2FlNDA5YjIxNzM3ZDA2ZmM5ZWQ3Y2RmNWIiLCAicnVuIjogIjQ2Nzg2MTMzMzQxIiwgImJhdGNoIjogIkIwMiIsICJjYXNlIjogImRlZmVycmVkIn0=",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "rawSha256": "dbd27531b7321db29015ad88a1bef71c3cbdcee1e81406f2258cabe667bc0091"
+        },
+        "b02-table-growth": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.R344B02StorageNativeTest#preservesPinnedInputWhileAdvancingPastFiveThousand",
+            "-e",
+            "r30Sandbox",
+            "R344-b02-9d2144e6a5464c67bc1136a278ce9d5a",
+            "-e",
+            "field173Context",
+            "eyJzb3VyY2VDb21taXQiOiAiMmRlZTg0ODVmNTY0MTk4Y2UzZTk5ZTAyN2ZmMmJjMzk0OWI5MTYyOCIsICJzb3VyY2VUcmVlIjogImYwOGVkNjFlODAzOWQ5MzBhM2I2YWFkZTRiYTRjNmUzYTQ5YTc5YjUiLCAiYXBrU2hhMjU2IjogIjBlZTVjMWVjYjIwYzc2OGRmYTM2MTI2NjIzODFkODEzYzRjYTIwY2FlNDA5YjIxNzM3ZDA2ZmM5ZWQ3Y2RmNWIiLCAicnVuIjogIjQ2Nzg2MTMzMzQxIiwgImJhdGNoIjogIkIwMiIsICJjYXNlIjogInJldGVudGlvbiJ9",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "rawSha256": "7899a816da8e137663ad5e9f0a94a2ca52a64f39ee53f2c1658f63abc320b536"
+        }
+      },
+      "reopenedMeasurements": {
+        "b02-deferred-replay": {
+          "verifiedConsumerCursor": "202601010002",
+          "readableCombinations": 1200,
+          "retiredActionRows": 128,
+          "afterPruneActionRows": 1072,
+          "corruptColdRejected": true,
+          "actionArchiveSha256": "aa1aa6f45f16b8eea9388a4a2aa191bfdab574daaa9290f6c8347daf5d393f0a",
+          "deferredArchiveSha256": "fcad9ed0a5d8860a9aec6b0ab5a8f087418288581869875b7508355df09c9a68"
+        },
+        "b02-table-growth": {
+          "added": 5016,
+          "retained": 5000,
+          "retired": 16,
+          "pinnedCopies": 1,
+          "afterRollback": 5000,
+          "dbBytes": 851968
+        },
+        "recoveredFiles": [
+          {
+            "installed": false,
+            "bytes": 593920,
+            "sha256": "af8fd88c5ecd3fccfa539e002547ae8316e7017c39d344b4bb73cf54e41e6055",
+            "rows": 5000,
+            "protected": 1
+          },
+          {
+            "installed": true,
+            "bytes": 69632,
+            "sha256": "04cc7257cfcdfd8de84057e01779b1b4786130b9d21229affa2b62483f1ea50a",
+            "rows": 5000,
+            "protected": 1
+          }
+        ]
+      },
+      "contentVerifier": {
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3",
+          "-B",
+          "tools/r342/release_delivery.py",
+          "--candidate",
+          "/home/runner/work/_temp/candidate",
+          "--source",
+          "2dee8485f564198ce3e99e027ff2bc3949b91628",
+          "--stage",
+          "B03",
+          "--sdk-tools",
+          "/usr/local/lib/android/sdk/build-tools/36.0.0",
+          "--index",
+          "/home/runner/work/_temp/b01-review-verified-assets.json"
+        ],
+        "exitCode": 0
+      },
+      "run": "46786133341",
+      "apkSha256": "0ee5c1ecb20c768dfa3612662381d813c4ca20cae409b21737d06fc9ed7cdf5b"
+    },
+    "R344-011": {
+      "originIds": [
+        "RT06"
+      ],
+      "observedChange": "独立读回 writer 冷原件；旧 mutable 源按已提交原件哈希进入下一版本。",
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchPoolR27.java::persistFaultR31",
+        "app/src/main/java/com/ethk3/novaonepro/RuntimeFaultOriginalStoreR335.java::taskFaultRevision",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldFaultsR31.java::drainControlSliceR32"
+      ],
+      "engineering": "PASS",
+      "disposition": "FIXED_AND_VERIFIED",
+      "positive": [
+        "b02-overflow.log",
+        "b02-research-after-drain.json"
+      ],
+      "negative": [
+        "b02-mutable-revision.json",
+        "b02-inherited-writer.json"
+      ],
+      "originalHashes": {
+        "b02-storage-suite.json": "17a4ab52567beb6b866ca8327b1ac346ca97c87b11e190a08dbc2b14383baab3",
+        "b02-inherited-writer.json": "d6254e26f3f5b17890a5daa23d179533a3b969f1797995467c35b0791ff36a75",
+        "R341-B02-01-T02-native.log": "762bfb0f688527324baea3d072fcac7c05ca2374db76e767d3b3738e74c053db",
+        "R341-B02-01-T02-events.json": "be961ab20687fce958dbdb4af08442202a1ba9366eddc608f187b38da1aa09fa",
+        "R341-B02-01-T02-argv.json": "addf16620d5508115ff4d13903157754e8e59cd4b6ffc49e9335c2bba6cc5ba9",
+        "b02-overflow.log": "7b8418a7d63a44ba6db6918dc724be740521b057e2ee72530c7d7a5e18fdae3f",
+        "b02-mutable-revision.json": "ee99e6d80470537fbc91fcf2244d61287ece61cb6f50924370e871012c2c894c",
+        "b02-mutable.log": "594ec70992a559e17cbbef43aa4377a472942d312b7bc6b24e68cf162e337077",
+        "b02-research-after-drain.json": "d29c2018d85fdbe6ba158fd8986c4ecfec7e6e337aa89bccf4b58684b6f6cd30"
+      },
+      "executedNativeCommands": {
+        "mutable": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.R344B02StorageNativeTest#sealedTaskFaultOpensNewRevisionAndProtectsOpenMinute",
+            "-e",
+            "r30Sandbox",
+            "R344-b02-3c4edbdc797b40179c1a0bb1a55d504d",
+            "-e",
+            "field173Context",
+            "eyJzb3VyY2VDb21taXQiOiAiMmRlZTg0ODVmNTY0MTk4Y2UzZTk5ZTAyN2ZmMmJjMzk0OWI5MTYyOCIsICJzb3VyY2VUcmVlIjogImYwOGVkNjFlODAzOWQ5MzBhM2I2YWFkZTRiYTRjNmUzYTQ5YTc5YjUiLCAiYXBrU2hhMjU2IjogIjBlZTVjMWVjYjIwYzc2OGRmYTM2MTI2NjIzODFkODEzYzRjYTIwY2FlNDA5YjIxNzM3ZDA2ZmM5ZWQ3Y2RmNWIiLCAicnVuIjogIjQ2Nzg2MTMzMzQxIiwgImJhdGNoIjogIkIwMiIsICJjYXNlIjogIm11dGFibGUifQ==",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "sha256": "594ec70992a559e17cbbef43aa4377a472942d312b7bc6b24e68cf162e337077"
+        },
+        "overflow": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.R343WriterRuntimeInstrumentedTest#fullMutableFaultTableAllowsVerifiedWriterOverflow",
+            "-e",
+            "r30Sandbox",
+            "R344-b02-d87d963d75e344119282e0ba6ad28502",
+            "-e",
+            "field173Context",
+            "eyJzb3VyY2VDb21taXQiOiAiMmRlZTg0ODVmNTY0MTk4Y2UzZTk5ZTAyN2ZmMmJjMzk0OWI5MTYyOCIsICJzb3VyY2VUcmVlIjogImYwOGVkNjFlODAzOWQ5MzBhM2I2YWFkZTRiYTRjNmUzYTQ5YTc5YjUiLCAiYXBrU2hhMjU2IjogIjBlZTVjMWVjYjIwYzc2OGRmYTM2MTI2NjIzODFkODEzYzRjYTIwY2FlNDA5YjIxNzM3ZDA2ZmM5ZWQ3Y2RmNWIiLCAicnVuIjogIjQ2Nzg2MTMzMzQxIiwgImJhdGNoIjogIkIwMiIsICJjYXNlIjogIm92ZXJmbG93In0=",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "sha256": "7b8418a7d63a44ba6db6918dc724be740521b057e2ee72530c7d7a5e18fdae3f"
+        },
+        "b02-research-after-drain": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.R343WriterRuntimeInstrumentedTest#fullMutableFaultTableAllowsVerifiedWriterOverflow",
+            "-e",
+            "r30Sandbox",
+            "R344-b02-d87d963d75e344119282e0ba6ad28502",
+            "-e",
+            "field173Context",
+            "eyJzb3VyY2VDb21taXQiOiAiMmRlZTg0ODVmNTY0MTk4Y2UzZTk5ZTAyN2ZmMmJjMzk0OWI5MTYyOCIsICJzb3VyY2VUcmVlIjogImYwOGVkNjFlODAzOWQ5MzBhM2I2YWFkZTRiYTRjNmUzYTQ5YTc5YjUiLCAiYXBrU2hhMjU2IjogIjBlZTVjMWVjYjIwYzc2OGRmYTM2MTI2NjIzODFkODEzYzRjYTIwY2FlNDA5YjIxNzM3ZDA2ZmM5ZWQ3Y2RmNWIiLCAicnVuIjogIjQ2Nzg2MTMzMzQxIiwgImJhdGNoIjogIkIwMiIsICJjYXNlIjogIm92ZXJmbG93In0=",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "rawSha256": "7b8418a7d63a44ba6db6918dc724be740521b057e2ee72530c7d7a5e18fdae3f"
+        },
+        "inheritedWriter": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.r341.R341B02ContractTest#test_r341_b02_01_t02",
+            "-e",
+            "r30Sandbox",
+            "r341_R341_B02_01_T02_d1dfa50619e15556d922572d7acfd98d",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "eventsSha256": "be961ab20687fce958dbdb4af08442202a1ba9366eddc608f187b38da1aa09fa",
+          "traceSha256": "762bfb0f688527324baea3d072fcac7c05ca2374db76e767d3b3738e74c053db"
+        }
+      },
+      "reopenedMeasurements": {
+        "b02-research-after-drain": {
+          "rows": 2,
+          "researchDatasetSha256": "c0ad37848a32e8747152993d6e4c00e5146f957ad0ae8febee014d53e043f2ab",
+          "depthBeforeResearch": 0,
+          "verifiedOverflowEvents": 26
+        },
+        "corruptOriginalRejected": true
+      },
+      "contentVerifier": {
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3",
+          "-B",
+          "tools/r342/release_delivery.py",
+          "--candidate",
+          "/home/runner/work/_temp/candidate",
+          "--source",
+          "2dee8485f564198ce3e99e027ff2bc3949b91628",
+          "--stage",
+          "B03",
+          "--sdk-tools",
+          "/usr/local/lib/android/sdk/build-tools/36.0.0",
+          "--index",
+          "/home/runner/work/_temp/b01-review-verified-assets.json"
+        ],
+        "exitCode": 0
+      },
+      "run": "46786133341",
+      "apkSha256": "0ee5c1ecb20c768dfa3612662381d813c4ca20cae409b21737d06fc9ed7cdf5b"
+    },
+    "R344-012": {
+      "originIds": [
+        "RT07"
+      ],
+      "observedChange": "业务 writer 解锁后先提交有界文件并读回，写入失败独立保存丢失范围。",
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java::recordUnlockedWriterR30",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldFaultsR31.java::restoreSpool"
+      ],
+      "engineering": "PASS",
+      "disposition": "FIXED_AND_VERIFIED",
+      "positive": [
+        "recoverAfterProcessDeathAndDrainOriginal.log"
+      ],
+      "negative": [
+        "persistBeforeProcessDeathAndRecordIndependentLoss.log"
+      ],
+      "originalHashes": {
+        "b02-storage-suite.json": "17a4ab52567beb6b866ca8327b1ac346ca97c87b11e190a08dbc2b14383baab3",
+        "persistBeforeProcessDeathAndRecordIndependentLoss.log": "312536d08d1badecc49f36a1afe9367dc7e665a333fed86caae7a59b96d0ac75",
+        "recoverAfterProcessDeathAndDrainOriginal.log": "5e83c0c60d74918c2db79d1f8cb0eebfd0c3c6f5b044002da2d71d29420c5e4f",
+        "b02-writer-restart.json": "9d8c4cc0b4b822a138082a6343c4d9661d494b0380c02f1cd62cfb18e11535db"
+      },
+      "executedNativeCommands": {
+        "b02-writer-restart-before": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.R344B02StorageNativeTest#persistBeforeProcessDeathAndRecordIndependentLoss",
+            "-e",
+            "r30Sandbox",
+            "R344-b02-60839cee03ac4cc681cc8da7339c63a3",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "rawSha256": "312536d08d1badecc49f36a1afe9367dc7e665a333fed86caae7a59b96d0ac75"
+        },
+        "b02-writer-restart-after": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.R344B02StorageNativeTest#recoverAfterProcessDeathAndDrainOriginal",
+            "-e",
+            "r30Sandbox",
+            "R344-b02-60839cee03ac4cc681cc8da7339c63a3",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "rawSha256": "5e83c0c60d74918c2db79d1f8cb0eebfd0c3c6f5b044002da2d71d29420c5e4f"
+        }
+      },
+      "reopenedMeasurements": {
+        "b02-writer-restart-before": {
+          "businessCount": 2,
+          "lossCount": 1,
+          "lossRanges": [
+            {
+              "session": "4688c7da-8ba1-4eff-a572-88b1a1bc2e72",
+              "first": 2,
+              "last": 2
+            }
+          ],
+          "eventSha256": "10c3bf44b801ed1af589f7c3520325279d5f88946dee9f2cc9aef8a6305f9919"
+        },
+        "b02-writer-restart-after": {
+          "businessCount": 2,
+          "lossCount": 1,
+          "lossRanges": [
+            {
+              "session": "4688c7da-8ba1-4eff-a572-88b1a1bc2e72",
+              "first": 2,
+              "last": 2
+            }
+          ],
+          "eventSha256": "10c3bf44b801ed1af589f7c3520325279d5f88946dee9f2cc9aef8a6305f9919"
+        }
+      },
+      "contentVerifier": {
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3",
+          "-B",
+          "tools/r342/release_delivery.py",
+          "--candidate",
+          "/home/runner/work/_temp/candidate",
+          "--source",
+          "2dee8485f564198ce3e99e027ff2bc3949b91628",
+          "--stage",
+          "B03",
+          "--sdk-tools",
+          "/usr/local/lib/android/sdk/build-tools/36.0.0",
+          "--index",
+          "/home/runner/work/_temp/b01-review-verified-assets.json"
+        ],
+        "exitCode": 0
+      },
+      "run": "46786133341",
+      "apkSha256": "0ee5c1ecb20c768dfa3612662381d813c4ca20cae409b21737d06fc9ed7cdf5b"
+    },
+    "R344-013": {
+      "originIds": [
+        "RT15"
+      ],
+      "observedChange": "封存已闭合帧并保留未闭合 token；重开 archive 校验哈希后进入报告附件。",
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/StartupStageJournalR341.java::archivedFrames",
+        "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java::captureStartupFailureOriginalsR342"
+      ],
+      "engineering": "PASS",
+      "disposition": "FIXED_AND_VERIFIED",
+      "positive": [
+        "b02-startup-upgrade.json",
+        "b02-startup-attachment.json",
+        "b02-startup-member.bin",
+        "b02-startup-closed.frames"
+      ],
+      "negative": [
+        "b02-startup.log",
+        "b02-startup-missing.log"
+      ],
+      "originalHashes": {
+        "b02-storage-suite.json": "17a4ab52567beb6b866ca8327b1ac346ca97c87b11e190a08dbc2b14383baab3",
+        "b02-startup.log": "e3ad4b8f7111706162ba9e9d621e59a533eccc604ab4a98baab8aa6057ffdd3d",
+        "b02-startup-missing.log": "ae5ccc73683a503e875f6395b7ba43335cd3a923e6b0fc0bfd9d5b933d0c4bbd",
+        "b02-startup-attachment.json": "7e7806632422d7536edd0024c49634ea57a372b0fea7ee5bbbfb7d2e20c0e6e8",
+        "b02-startup-member.bin": "81f20fb7e1d1c00b9d7ff7dd9ce7dd91edc374d32720a1a34788230508942512",
+        "b02-startup-closed.frames": "236d91ffcb94999ce2e7c898988cba2a20fc5ed6698eb11f53f2ca7c711352c0",
+        "b02-startup-seed.log": "0f7806719912a40bf1d7aff12bc4dda79ebdb549aec4409b758b152a59327305",
+        "b02-startup-upgrade.json": "78bb32fb3e20ac225e4abf4e66e6d2d63800965fabf6c6bc44784f9bfd4eb725",
+        "b02-seedPreviousStartupOriginals.log": "05bc088ee1f276b7937930a86cec63c4d2c12b625766642356e10f47c673090f",
+        "b02-reopenPreviousStartupAfterCover.log": "9b6813267785d53509f462529ef1c12483c1985df1b8ae5543a9adc77088daa0"
+      },
+      "executedNativeCommands": {
+        "startup-missing": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.R344B02StorageNativeTest#keepMissingStartupBodyDistinctFromAttachedEvidence",
+            "-e",
+            "r30Sandbox",
+            "R344-b02-a895f175ae88409daec6a68dac678162",
+            "-e",
+            "field173Context",
+            "eyJzb3VyY2VDb21taXQiOiAiMmRlZTg0ODVmNTY0MTk4Y2UzZTk5ZTAyN2ZmMmJjMzk0OWI5MTYyOCIsICJzb3VyY2VUcmVlIjogImYwOGVkNjFlODAzOWQ5MzBhM2I2YWFkZTRiYTRjNmUzYTQ5YTc5YjUiLCAiYXBrU2hhMjU2IjogIjBlZTVjMWVjYjIwYzc2OGRmYTM2MTI2NjIzODFkODEzYzRjYTIwY2FlNDA5YjIxNzM3ZDA2ZmM5ZWQ3Y2RmNWIiLCAicnVuIjogIjQ2Nzg2MTMzMzQxIiwgImJhdGNoIjogIkIwMiIsICJjYXNlIjogInN0YXJ0dXAtbWlzc2luZyJ9",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "sha256": "ae5ccc73683a503e875f6395b7ba43335cd3a923e6b0fc0bfd9d5b933d0c4bbd"
+        },
+        "startup": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.R343RuntimeRepairInstrumentedTest#repeatedStagesInOneAttemptKeepClosedAndOpenOriginals",
+            "-e",
+            "r30Sandbox",
+            "R344-b02-33e153bef4ba4c5385a2b5394c8a5b18",
+            "-e",
+            "field173Context",
+            "eyJzb3VyY2VDb21taXQiOiAiMmRlZTg0ODVmNTY0MTk4Y2UzZTk5ZTAyN2ZmMmJjMzk0OWI5MTYyOCIsICJzb3VyY2VUcmVlIjogImYwOGVkNjFlODAzOWQ5MzBhM2I2YWFkZTRiYTRjNmUzYTQ5YTc5YjUiLCAiYXBrU2hhMjU2IjogIjBlZTVjMWVjYjIwYzc2OGRmYTM2MTI2NjIzODFkODEzYzRjYTIwY2FlNDA5YjIxNzM3ZDA2ZmM5ZWQ3Y2RmNWIiLCAicnVuIjogIjQ2Nzg2MTMzMzQxIiwgImJhdGNoIjogIkIwMiIsICJjYXNlIjogInN0YXJ0dXAifQ==",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "sha256": "e3ad4b8f7111706162ba9e9d621e59a533eccc604ab4a98baab8aa6057ffdd3d"
+        },
+        "b02-startup-upgrade-before": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.R344B02StorageNativeTest#seedPreviousStartupOriginals",
+            "-e",
+            "r30Sandbox",
+            "R344-b01-upgrade-4d1ac00da85a4a60b03b",
+            "-e",
+            "r31qRealService",
+            "true",
+            "-e",
+            "b02Owner",
+            "upgrade-b2313cb72ece4eb0",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "rawSha256": "05bc088ee1f276b7937930a86cec63c4d2c12b625766642356e10f47c673090f"
+        },
+        "b02-startup-upgrade-after": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.R344B02StorageNativeTest#reopenPreviousStartupAfterCover",
+            "-e",
+            "r30Sandbox",
+            "R344-b01-upgrade-4d1ac00da85a4a60b03b",
+            "-e",
+            "r31qRealService",
+            "true",
+            "-e",
+            "b02Owner",
+            "upgrade-b2313cb72ece4eb0",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "rawSha256": "9b6813267785d53509f462529ef1c12483c1985df1b8ae5543a9adc77088daa0"
+        }
+      },
+      "reopenedMeasurements": {
+        "b02-startup-upgrade-before": {
+          "installedVersion": 577311230,
+          "open": "87e8f9e7-6989-4f97-80ec-1dffbc104b8d"
+        },
+        "b02-startup-upgrade-after": {
+          "installedVersion": 577311238,
+          "allFrames": 898,
+          "interrupted": 1,
+          "open": "87e8f9e7-6989-4f97-80ec-1dffbc104b8d"
+        },
+        "attachments": {
+          "scope": "FILESYSTEM_STARTUP_JOURNAL_OUTSIDE_SQL_WATERMARK",
+          "referenced": 1,
+          "hashVerified": 1,
+          "attached": 1,
+          "verifiedAndAttached": 1,
+          "closedSegmentsReferenced": 1,
+          "closedSegmentsAttached": 1,
+          "pending": 0,
+          "unavailable": 0,
+          "verifiedClosedSegments": 1,
+          "closedSegmentsUnavailable": 0
+        }
+      },
+      "contentVerifier": {
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3",
+          "-B",
+          "tools/r342/release_delivery.py",
+          "--candidate",
+          "/home/runner/work/_temp/candidate",
+          "--source",
+          "2dee8485f564198ce3e99e027ff2bc3949b91628",
+          "--stage",
+          "B03",
+          "--sdk-tools",
+          "/usr/local/lib/android/sdk/build-tools/36.0.0",
+          "--index",
+          "/home/runner/work/_temp/b01-review-verified-assets.json"
+        ],
+        "exitCode": 0
+      },
+      "run": "46786133341",
+      "apkSha256": "0ee5c1ecb20c768dfa3612662381d813c4ca20cae409b21737d06fc9ed7cdf5b"
+    }
+  },
+  "fileMap": {
+    ".github/workflows/build-apk.yml": {
+      "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
+      "issueIds": [
+        "R344-009",
+        "R344-010",
+        "R344-011",
+        "R344-012",
+        "R344-013"
+      ],
+      "blob": "ee59006bec45895c4a7dc61520010833b04a68ca"
+    },
+    "app/build/generated/r967/semantic_manifest.json": {
+      "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
+      "issueIds": [
+        "R344-009",
+        "R344-010",
+        "R344-011",
+        "R344-012",
+        "R344-013"
+      ],
+      "blob": "f56797abad0b7859bb221abcf4e47d9334488051"
+    },
+    "app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java": {
+      "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
+      "issueIds": [
+        "R344-009",
+        "R344-010",
+        "R344-011",
+        "R344-012",
+        "R344-013"
+      ],
+      "blob": "15a6f308643f540bcf0c0ddaaeb262287e98308d"
+    },
+    "app/src/androidTest/java/com/ethk3/novaonepro/R343RuntimeRepairInstrumentedTest.java": {
+      "reason": "封存已闭合帧并保留未闭合 token；重开 archive 校验哈希后进入报告附件。",
+      "issueIds": [
+        "R344-013"
+      ],
+      "blob": "e4cac7034c233fd7b2060b5cc76516042619c9ca"
+    },
+    "app/src/androidTest/java/com/ethk3/novaonepro/R343WriterRuntimeInstrumentedTest.java": {
+      "reason": "独立读回 writer 冷原件；旧 mutable 源按已提交原件哈希进入下一版本。",
+      "issueIds": [
+        "R344-011"
+      ],
+      "blob": "8468594d2c97743921752a314faf456829ddefd9"
+    },
+    "app/src/androidTest/java/com/ethk3/novaonepro/R344B02StorageNativeTest.java": {
+      "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
+      "issueIds": [
+        "R344-009",
+        "R344-010",
+        "R344-011",
+        "R344-012",
+        "R344-013"
+      ],
+      "blob": "c635b1420cfd1851885a2647913f821488a27e28"
+    },
+    "app/src/androidTest/java/com/ethk3/novaonepro/ReportSnapshotRecoveryR344Test.java": {
+      "reason": "原 job 和快照读取原生校验及 profile；归还持有者前核同请求和当前字节。",
+      "issueIds": [
+        "R344-009"
+      ],
+      "blob": "1d90ad992c114f1c8d7c927a85f90bd11453e078"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java": {
+      "reason": "写入后逐组合核分数、哈希、键及排名；归档按生成代和消费收据保护，提交时记账。",
+      "issueIds": [
+        "R344-010"
+      ],
+      "blob": "d9c7c5106f1deb3681347b14651196b739e7a414"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java": {
+      "reason": "独立读回 writer 冷原件；旧 mutable 源按已提交原件哈希进入下一版本。",
+      "issueIds": [
+        "R344-011"
+      ],
+      "blob": "2ad941b9c2d3ad58f903739a43d1642763bacdbb"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceWriterR36.java": {
+      "reason": "写入后逐组合核分数、哈希、键及排名；归档按生成代和消费收据保护，提交时记账。",
+      "issueIds": [
+        "R344-010"
+      ],
+      "blob": "069ff8a9019de2bc80529978df8ea79e87e22d80"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ReleaseManifestR926.java": {
+      "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
+      "issueIds": [
+        "R344-009",
+        "R344-010",
+        "R344-011",
+        "R344-012",
+        "R344-013"
+      ],
+      "blob": "9f7136a7150c5e9e5d4a7a8dd70d02a2b107f484"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java": {
+      "reason": "封存已闭合帧并保留未闭合 token；重开 archive 校验哈希后进入报告附件。",
+      "issueIds": [
+        "R344-013"
+      ],
+      "blob": "0f2c2fac37a20dacb3d525ea94dbc8b10be0479f"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java": {
+      "reason": "原 job 和快照读取原生校验及 profile；归还持有者前核同请求和当前字节。",
+      "issueIds": [
+        "R344-009"
+      ],
+      "blob": "6e19acc577440f8e780ea94a536ecec82e351f04"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java": {
+      "reason": "原 job 和快照读取原生校验及 profile；归还持有者前核同请求和当前字节。 / 封存已闭合帧并保留未闭合 token；重开 archive 校验哈希后进入报告附件。",
+      "issueIds": [
+        "R344-009",
+        "R344-013"
+      ],
+      "blob": "78a0e3f20b711b304b26db186a7ada333bc2358e"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java": {
+      "reason": "原 job 和快照读取原生校验及 profile；归还持有者前核同请求和当前字节。",
+      "issueIds": [
+        "R344-009"
+      ],
+      "blob": "8d31cad834500099bd850f47c4eebc6686fa3658"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/RetentionArchiveProtocolCP12.java": {
+      "reason": "写入后逐组合核分数、哈希、键及排名；归档按生成代和消费收据保护，提交时记账。",
+      "issueIds": [
+        "R344-010"
+      ],
+      "blob": "512b05e78acd0bd4995270137055e47bbf9e061a"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/RetentionRevisionSchemaCP12.java": {
+      "reason": "写入后逐组合核分数、哈希、键及排名；归档按生成代和消费收据保护，提交时记账。",
+      "issueIds": [
+        "R344-010"
+      ],
+      "blob": "7f1178fcfeaeb803690a4edd04b61880d8f00ad2"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/RetentionTableRegistryCP12.java": {
+      "reason": "写入后逐组合核分数、哈希、键及排名；归档按生成代和消费收据保护，提交时记账。",
+      "issueIds": [
+        "R344-010"
+      ],
+      "blob": "fee0c57a79aa796f0ae2277ff03b6bd02017925f"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/RuntimeFaultOriginalStoreR335.java": {
+      "reason": "独立读回 writer 冷原件；旧 mutable 源按已提交原件哈希进入下一版本。 / 业务 writer 解锁后先提交有界文件并读回，写入失败独立保存丢失范围。",
+      "issueIds": [
+        "R344-011",
+        "R344-012"
+      ],
+      "blob": "1f9ad92b8dcbf7c111f71689257de1947fd1deb1"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/StartupStageJournalR341.java": {
+      "reason": "封存已闭合帧并保留未闭合 token；重开 archive 校验哈希后进入报告附件。",
+      "issueIds": [
+        "R344-013"
+      ],
+      "blob": "264d1de119c658b56449492b25e5b06c3b505266"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchPoolR27.java": {
+      "reason": "独立读回 writer 冷原件；旧 mutable 源按已提交原件哈希进入下一版本。",
+      "issueIds": [
+        "R344-011"
+      ],
+      "blob": "6ef7b65452f7bba1d4d08871896cac6aee97cb0f"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldFaultsR31.java": {
+      "reason": "独立读回 writer 冷原件；旧 mutable 源按已提交原件哈希进入下一版本。 / 业务 writer 解锁后先提交有界文件并读回，写入失败独立保存丢失范围。",
+      "issueIds": [
+        "R344-011",
+        "R344-012"
+      ],
+      "blob": "98d01073866aa2f5178fe8d1c30099969a96944f"
+    },
+    "app/src/test/java/com/ethk3/novaonepro/R344B02StorageContractTest.java": {
+      "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
+      "issueIds": [
+        "R344-009",
+        "R344-010",
+        "R344-011",
+        "R344-012",
+        "R344-013"
+      ],
+      "blob": "f1fb55eeee7205a30e0f71ebae822c4a0aeee5f3"
+    },
+    "release/field211_execution_policy.json": {
+      "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
+      "issueIds": [
+        "R344-009",
+        "R344-010",
+        "R344-011",
+        "R344-012",
+        "R344-013"
+      ],
+      "blob": "d707cef5f74a453c029b03b0192833ed4193da8e"
+    },
+    "release/field211_plan_binding.json": {
+      "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
+      "issueIds": [
+        "R344-009",
+        "R344-010",
+        "R344-011",
+        "R344-012",
+        "R344-013"
+      ],
+      "blob": "188287408dc58ba817b2741ca33e15a7f965d930"
+    },
+    "release/r82_training_invalidation.json": {
+      "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
+      "issueIds": [
+        "R344-009",
+        "R344-010",
+        "R344-011",
+        "R344-012",
+        "R344-013"
+      ],
+      "blob": "c0bef4dc540298e166df2f5b04bdb214c61f177b"
+    },
+    "release/release_identity.properties": {
+      "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
+      "issueIds": [
+        "R344-009",
+        "R344-010",
+        "R344-011",
+        "R344-012",
+        "R344-013"
+      ],
+      "blob": "ebc4d9c1aadb15fb3f816b24fc5b81d73aec2ce0"
+    },
+    "release/release_manifest.json": {
+      "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
+      "issueIds": [
+        "R344-009",
+        "R344-010",
+        "R344-011",
+        "R344-012",
+        "R344-013"
+      ],
+      "blob": "13fcc158e122526efbd42285ccd439293412e04c"
+    },
+    "release/research_dependencies_r967.json": {
+      "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
+      "issueIds": [
+        "R344-009",
+        "R344-010",
+        "R344-011",
+        "R344-012",
+        "R344-013"
+      ],
+      "blob": "06d7006e30eaf655e2d7591c860a738ba37bec32"
+    },
+    "tools/r342/ci_candidate_tests.py": {
+      "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
+      "issueIds": [
+        "R344-009",
+        "R344-010",
+        "R344-011",
+        "R344-012",
+        "R344-013"
+      ],
+      "blob": "727ab7826c78df54a6e1204540461bd65db45e11"
+    },
+    "tools/r344/b02_storage_cases.py": {
+      "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
+      "issueIds": [
+        "R344-009",
+        "R344-010",
+        "R344-011",
+        "R344-012",
+        "R344-013"
+      ],
+      "blob": "68cfeb67273c246839efa636d100ac2a56130d0f"
+    },
+    "tools/r344/build_identity.py": {
+      "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
+      "issueIds": [
+        "R344-009",
+        "R344-010",
+        "R344-011",
+        "R344-012",
+        "R344-013"
+      ],
+      "blob": "86b7d96ba3f05f518c8fc16d1035a1507aead5a3"
+    },
+    "tools/r344/case_catalog.py": {
+      "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
+      "issueIds": [
+        "R344-009",
+        "R344-010",
+        "R344-011",
+        "R344-012",
+        "R344-013"
+      ],
+      "blob": "85da2cbb52763b14876f20a0d50dfbe1b3bbf13e"
+    },
+    "verification/r36-stubs/com/ethk3/novaonepro/BuildConfig.java": {
+      "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
+      "issueIds": [
+        "R344-009",
+        "R344-010",
+        "R344-011",
+        "R344-012",
+        "R344-013"
+      ],
+      "blob": "fbc803b7acaca454bc227be49f401cfe6a6beefd"
+    }
+  },
+  "controls": {
+    "CTRL-01": {
+      "status": "PASS",
+      "originals": {
+        "engineering-originals.zip::rev4-dispatch.json": "d1cbd64b83cf3c20b11c176b51a13699eb231f7ccd830a53f2f0709200a8654b",
+        "engineering-originals.zip::guard-regressions.json": "aab05c26105088d84009968e64bea65c84c1201b73aded6be1fa470916d4f9fc"
+      }
+    },
+    "CTRL-02": {
+      "status": "PASS",
+      "originals": {
+        "engineering-originals.zip::field211-case-catalog.json": "dc08ce27d9b1376209cdf73a938c69f2a16a3ddfb8eb5750ce36eb3d8a139b33",
+        "engineering-originals.zip::guard-regressions.json": "aab05c26105088d84009968e64bea65c84c1201b73aded6be1fa470916d4f9fc"
+      }
+    },
+    "CTRL-03": {
+      "status": "PASS",
+      "originals": {
+        "engineering-originals.zip::field211-cases.json": "fcc229d7beaff89042f65d83179814ca4b05a842aea40be8410955d3141e78e4",
+        "engineering-originals.zip::batch-receipt.json": "1929f999c3c42e75025f3bf24e137cf3a684b22344d4537ffb2443202a1da311"
+      }
+    },
+    "CTRL-04": {
+      "status": "PASS",
+      "originals": {
+        "engineering-originals.zip::rev4-dispatch.json": "d1cbd64b83cf3c20b11c176b51a13699eb231f7ccd830a53f2f0709200a8654b",
+        "engineering-originals.zip::b02-field211-predecessor-upgrade.json": "7c7bf8b268261b1946bf5c6bcc672bda09d9f0efd3866ec74adebded7eab8c2d",
+        "engineering-originals.zip::b02-upgrade-checksum-rejected.json": "9bced8bf9b362e8e9dc0c80c8c79700c322506578fb5742ebc2830ad86f3ecb7"
+      }
+    },
+    "CTRL-05": {
+      "status": "PASS",
+      "originals": {
+        "engineering-originals.zip::batch-receipt.json": "1929f999c3c42e75025f3bf24e137cf3a684b22344d4537ffb2443202a1da311",
+        "engineering-originals.zip::field211-b01-pressure.json": "92eaa11f5c93b19728144e7798043482e588d6fb3cc29d5e490cb8b586654842"
+      }
+    },
+    "CTRL-06": {
+      "status": "PASS",
+      "originals": {
+        "engineering-originals.zip::dispatch-recovery.json": "aa5b5cd7d1bc12690fc66e60a123a3bf5f8e7cb41d6464bde4154f1e9e60e8f4",
+        "engineering-originals.zip::rev4-dispatch.json": "d1cbd64b83cf3c20b11c176b51a13699eb231f7ccd830a53f2f0709200a8654b",
+        "engineering-originals.zip::guard-regressions.json": "aab05c26105088d84009968e64bea65c84c1201b73aded6be1fa470916d4f9fc"
+      }
+    }
+  },
+  "remainingEngineeringBlockers": [],
+  "userReportReview": "PENDING_USER_REPORT",
+  "naturalQuality": "NOT_PROVEN",
+  "sourceTree": "f08ed61e8039d930a3b6aade4ba4c6e3a49a79b5",
+  "formalRun": "46786133341",
+  "dispatchCommit": "b0cb89238576484397b9e2ca7ef2ef18a1321b69"
+}
