@@ -6,5 +6,10 @@
   "policyCommit": "7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6",
   "preflightReviewRun": "46873460522",
   "preflightReviewDispatch": "630a333bb44dc162a863fc3b0bead5ffc4969bf8",
-  "preflightReviewConclusion": "failure"
+  "preflightReviewConclusion": "failure",
+  "preflightReviewDiagnosticFields": [
+    "actualAssertions",
+    "sqliteSchemaError",
+    "drawConflictTypedMarker"
+  ]
 }
