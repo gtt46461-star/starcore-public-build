@@ -434,10 +434,12 @@ jobs:
           formal=$(jq -er '.preflightReviewDispatch|select(test("^[0-9a-f]{40}$"))' "$request")
           source=$(jq -er '.source|select(test("^[0-9a-f]{40}$"))' "$request")
           conclusion=$(jq -er '(.preflightReviewConclusion // "success")|select(.=="success" or .=="failure")' "$request")
+          live=$(jq -r '.preflightLiveDiagnosis // false' "$request")
+          [[ "$live" == false || ( "$live" == true && "$conclusion" == failure ) ]]
           jq -e '.repairBatch=="B04" and .batch=="B05"' "$request"
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e --arg formal "$formal" --arg conclusion "$conclusion" '.head_sha==$formal and .conclusion==$conclusion and .name=="Build APK" and .head_branch=="construction/r27-20261028"'
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" | jq -e --arg conclusion "$conclusion" 'any(.jobs[]; .name=="r342-candidate-build" and .conclusion==$conclusion) and any(.jobs[]; .name=="r342-publish" and .conclusion=="skipped")'
-          printf 'run=%s\nsource=%s\nconclusion=%s\n' "$run" "$source" "$conclusion" >> "$GITHUB_OUTPUT"
+          printf 'run=%s\nsource=%s\nconclusion=%s\nlive=%s\n' "$run" "$source" "$conclusion" "$live" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         with:
           ref: ${{ steps.origin.outputs.source }}
@@ -470,6 +472,26 @@ jobs:
           set -euo pipefail
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0'
           python3 -B dispatch/.github/scripts/r344-b04-reopen-preflight.py
+      - name: Reopen the exact signed Android service and collect its fixture SQLite status
+        if: steps.origin.outputs.live == 'true'
+        env:
+          R344_PREFLIGHT_RUN: ${{ steps.origin.outputs.run }}
+          R344_PREFLIGHT_SOURCE: ${{ steps.origin.outputs.source }}
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: default
+          disable-animations: true
+          disk-size: 8G
+          ram-size: 4096M
+          script: python3 -B dispatch/.github/scripts/r344-b04-live-diagnosis.py
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.origin.outputs.live == 'true'
+        with:
+          name: b04-live-diagnosis-${{ github.run_id }}
+          path: b04-live-diagnosis/
+          if-no-files-found: error
 
   r342-candidate-build:
     if: ${{ github.repository == 'gtt46461-star/starcore-public-build' && github.ref == 'refs/heads/construction/r27-20261028' && !contains(github.event.head_commit.message, '[B04 reopen signed preflight]') && !contains(github.event.head_commit.message, '[B01 report navigation]') && !contains(github.event.head_commit.message, '[B01 resume signed candidate]') && (github.event_name == 'push' || inputs.r342_batch != '') }}

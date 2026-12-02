@@ -1,0 +1,120 @@
+"""Retry one native B04 service case using the archived signed APK and its matching test APK."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import uuid
+import base64
+
+repo = Path("app-source")
+output = Path("b04-live-diagnosis")
+output.mkdir()
+sys.path[:0] = [str(repo / "tools" / path) for path in ("r344", "r33", "r342")]
+from b03_scheduler_cases import disposable
+from b04_realtime_cases import continuity_provider
+from b01_report_cases import instrument_command
+
+package = "com.starcore.research.r13"
+app, = Path("signed").rglob("*.apk")
+tests, = Path("instrumentation").rglob("*.apk")
+build_file, = Path("signed").rglob("CI_BUILD_RECEIPT.json")
+build = json.loads(build_file.read_bytes())
+digest = lambda payload: hashlib.sha256(payload).hexdigest()
+assert digest(app.read_bytes()) == build["apkSha256"]
+assert build["sourceCommit"] == os.environ["R344_PREFLIGHT_SOURCE"]
+run = os.environ["R344_PREFLIGHT_RUN"]
+assert str(build["ciRun"]) == run and build["fieldRepair211"]["repairBatch"] == "B04"
+serial = subprocess.check_output(["adb", "get-serialno"], text=True).strip()
+disposable(serial)
+adb = ["adb", "-s", serial]
+subprocess.run(adb + ["root"], check=True, timeout=20)
+subprocess.run(adb + ["wait-for-device"], check=True, timeout=30)
+subprocess.run(adb + ["install", app], check=True, timeout=90)
+subprocess.run(adb + ["install", "-r", "-t", tests], check=True, timeout=90)
+subprocess.run(adb + ["logcat", "-c"], check=True, timeout=20)
+scope = "R344-b04-live-reopen-" + uuid.uuid4().hex
+command = instrument_command(serial, "R344B04RealtimeNativeTest#normalServiceFreezesAndSettlesWhileActivityIsStopped", scope)
+identity = {"sourceCommit": build["sourceCommit"], "sourceTree": build["sourceTree"],
+            "apkSha256": build["apkSha256"], "run": run, "batch": "B04", "case": "activity-stopped"}
+token = base64.urlsafe_b64encode(json.dumps(identity).encode()).decode()
+controller_error = None
+with tempfile.TemporaryDirectory(prefix="r344-live-original-") as temporary:
+    scratch = Path(temporary)
+    before = subprocess.check_output(adb + ["shell", "pm", "path", package], text=True).strip()
+    assert re.fullmatch(r"package:/data/app/(?:[A-Za-z0-9_=.~-]+/)+base\.apk", before)
+    install = subprocess.check_output(adb + ["shell", "sha256sum", before.removeprefix("package:")],
+                                      text=True).split()[0]
+    assert install == identity["apkSha256"]
+    try:
+        with continuity_provider(serial, output / "controlled-provider.json") as fixture:
+            command[-1:-1] = ["-e", "field173Context", token, *fixture]
+            result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=430)
+            (output / "native-activity.log").write_bytes(result.stdout)
+    except ValueError as failure:
+        controller_error = str(failure)
+        assert re.fullmatch(r"B04_[A-Z0-9_]+", controller_error)
+    assert (output / "native-activity.log").is_file()
+    # The failure or success is now recorded. Stop only this disposable fixture before copying its SQLite files.
+    subprocess.run(adb + ["shell", "am", "force-stop", package], check=True, timeout=15)
+    data = f"/data/user/0/{package}/no_backup/r30-instrumentation/{scope}/{package}"
+    dbname = "binance_k3_nova_one_pro_v57.db"
+    for ending in ("", "-wal", "-shm"):
+        remote = f"{data}/databases/{dbname}{ending}"
+        available = subprocess.run(adb + ["shell", "test", "-f", remote], timeout=10)
+        if available.returncode == 0:
+            subprocess.run(adb + ["pull", remote, scratch / (dbname + ending)], check=True, timeout=60,
+                           stdout=subprocess.DEVNULL)
+    app_state, critical, receipt_counts, runtime = {}, [], [], []
+    labels = re.compile(r"(?:HTTP|R[0-9]{2,4}|CP[0-9]+|WAIT|DRAW|FETCH|SQLITE|B02|F01)_[A-Z0-9_]{2,120}")
+    classes = re.compile(r"(?:android|java|com\.ethk3)[A-Za-z0-9_.$]*(?:Exception|Error|R31)")
+    def typed(value):
+        raw = str(value or "")
+        return list(dict.fromkeys(labels.findall(raw) + classes.findall(raw)))[:15]
+    if (scratch / dbname).exists():
+        with sqlite3.connect(f"file:{scratch/dbname}?mode=ro", uri=True) as db:
+            tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            for key, value in db.execute(
+                    "SELECT state_key,state_value FROM app_state WHERE state_key IN "
+                    "('draw_save_error','r908_current_exact_retry_status','r905_new_draw_settlement_error',"
+                    "'cp12_draw_retention_reason','analysis_last_error','r34_last_draw_source_to_commit')"):
+                app_state[key] = typed(value)
+            for domain, code, exception, detail in db.execute(
+                    "SELECT domain,error_code,throwable_class,detail FROM v57_critical_error_r815 ORDER BY id DESC LIMIT 100"):
+                critical.append({"domain": re.findall(r"[A-Z0-9_]{2,90}", domain)[:2],
+                                 "codes": typed(code + "|" + exception + "|" + detail)})
+            for table in sorted(tables):
+                if table.startswith(("sqlite_", "android_")):
+                    continue
+                if not re.fullmatch("[A-Za-z0-9_]+", table):
+                    continue
+                cols = {row[1] for row in db.execute(f"PRAGMA table_info({table})")}
+                if {"status","http_code","latest_issue","request_id","payload_hash"} <= cols:
+                    receipt_counts = [[status, code, issue, n] for status, code, issue, n in db.execute(
+                        f"SELECT status,http_code,latest_issue,count(*) FROM {table} "
+                        "GROUP BY status,http_code,latest_issue ORDER BY latest_issue DESC LIMIT 30"
+                    ) if re.fullmatch("[A-Z0-9_]{1,90}", status) and isinstance(code, (int, type(None)))
+                        and (issue is None or re.fullmatch("[0-9]{0,12}", issue))]
+                if {"last_error","service_status","target_issue"} <= cols:
+                    runtime.extend({"status": str(status)[:48], "error": typed(error), "target": issue}
+                                   for status, error, issue in db.execute(
+                        f"SELECT service_status,last_error,target_issue FROM {table} LIMIT 8")
+                                   if issue is None or re.fullmatch("[0-9]{0,12}", issue))
+    logcat = subprocess.check_output(adb + ["logcat", "-d", "-v", "brief", "-s",
+                                            "AutoFetchService:V", "STARCORE_R30:V", "STARCORE_DB:V",
+                                            "SQLiteLog:V", "SQLiteDatabase:V", "AndroidRuntime:E"],
+                                     timeout=25).decode("utf-8", errors="replace")
+    findings = {"identity": identity, "installedApkSha256": install, "controllerError": controller_error,
+                "caseStatus": "PASSED" if b"OK (1 test)" in result.stdout else "NATIVE_CASE_FAILED",
+                "originalSha256": digest(result.stdout), "appState": app_state, "criticalPath": critical[:24],
+                "fetchReceiptCounts": receipt_counts, "runtime": runtime,
+                "logcatCodes": sorted(set(labels.findall(logcat)))[:100],
+                "logcatExceptionTypes": sorted(set(classes.findall(logcat)))[:40],
+                "measuredScope": "DISPOSABLE_FIXTURE_ONLY",
+                "originalController": json.loads((output / "controlled-provider.json").read_bytes())}
+    (output / "readback.json").write_text(json.dumps(findings, ensure_ascii=False, sort_keys=True) + "\n")
+    print("R344_B04_LIVE_READBACK=" + json.dumps(findings, ensure_ascii=False, sort_keys=True, separators=(",",":")))
