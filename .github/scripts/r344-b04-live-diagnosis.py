@@ -14,7 +14,7 @@ import base64
 repo = Path("app-source")
 output = Path("b04-live-diagnosis")
 output.mkdir()
-sys.path[:0] = [str(repo / "tools" / path) for path in ("r344", "r33", "r342")]
+sys.path[:0] = [str(repo / "tools" / path) for path in ("r342", "r344", "r33")]
 from b03_scheduler_cases import disposable
 from b04_realtime_cases import continuity_provider
 from b01_report_cases import instrument_command
