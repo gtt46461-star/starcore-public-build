@@ -1,0 +1,35 @@
+{
+  "sourceCommit": "eae951a2bc1a8fdb923a2f64641ad1def7743ef0",
+  "candidateVersion": 577311247,
+  "scope": "PRODUCTION_TIMELINE_AND_LEASE_HOST_TESTS",
+  "exitCode": 0,
+  "junitOriginalSha256": "fca70872382aa081e29994611e66e99ed7c9db4bb03d6bfaf13ec9b3de28409d",
+  "logSha256": "1287d5dc6ed39256d93711864b877668261d40eb0c8ce557524f59386ba04095",
+  "tests": [
+    "cancelledOriginalLeaseClosesItsRankSpanBeforeModelWork",
+    "absentAndDamagedIndexLeaveCurrentCountUnknown",
+    "reopenedCrashWindowKeepsOnlySameProcessAndTime",
+    "actualOpportunityTimingKeepsBothThresholdEdgesAndMissingSource"
+  ],
+  "command": [
+    "bash",
+    "gradlew",
+    "--offline",
+    "--no-daemon",
+    "--max-workers=2",
+    "-I",
+    "/tmp/r344-host-test-heap.gradle",
+    ":app:testDebugUnitTest",
+    "--tests",
+    "*R344B04RealtimeContractTest"
+  ],
+  "directJvmFirstAttempt": {
+    "reason": "SDK android.jar lacks native SystemClock on host JVM",
+    "exitCode": 1,
+    "logSha256": "730e73196c4edf5ff22897530c23048fa1145c728a5e4644157c9e718786082f"
+  },
+  "directJvmWithClockAdapter": {
+    "exitCode": 0,
+    "logSha256": "0db06f06ec85e28acdd76f6fe7b43badda368f67fc0e3247797a8c07d37e9693"
+  }
+}

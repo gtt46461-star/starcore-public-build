@@ -1,0 +1,12 @@
+{
+  "sourceCommit": "abdccfd31f5c2172a5d700950659e1efb5b3e68c",
+  "card": "R344-023",
+  "scope": "HOST_PRODUCTION_INVALID_SOURCE_REQUERY_ON_SQLITE",
+  "startAbsent": "WAIT",
+  "becameValidBeforeCommit": "WAIT",
+  "differentStoredHash": "WAIT",
+  "exactCorruptAfterReopen": "ELIGIBLE_FOR_ORIGINAL_TERMINAL",
+  "logSha256": "8504cfdce82bfe6de92257754eccd52a0ea120c0ecec24d4c608633de35c080c",
+  "databaseSha256": "a442a6fc9f3586619d15c68ca677926afbfa33b6edf1be7c680d5e65f3c54c04",
+  "fixtureSha256": "a8b567e62a0fa04f671d5f5b64a9fce3e6f895f9de157999a6c53fbb342adb69"
+}
