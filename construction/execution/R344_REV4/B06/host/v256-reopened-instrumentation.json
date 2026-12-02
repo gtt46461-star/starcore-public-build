@@ -1,0 +1,20 @@
+{
+  "artifactId": 15667033935,
+  "run": 46993604181,
+  "testApkSha256": "435400132804238f56bc5048518fcd63761c71c13700485021b667b619f87655",
+  "testApkBytes": 3007681,
+  "archiveSha256": "9b3c3f1d551e90a8fbc824e0915b35c0cd93d93bd5e0825fdd717522b5983236",
+  "testApkCertificateSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+  "deviceExecutionStatus": "RUNNING_IN_HOSTED_CI",
+  "actualDexSelectors": [
+    "originalKernelsRecoverIdenticalNumericalStatesAndValidation",
+    "runtimeOwnerTrainsAndFreezesIndependentFamilies",
+    "expertTrainsFromExactFrozenTeacherContexts",
+    "changingInputProtocolOrFenceCannotPublishTraining",
+    "stageAndKillInsideOriginalFeatureTransaction",
+    "reopenRollbackCommitAndKillAfterFeaturePage",
+    "resumeTheCommittedFeaturePageAndFinishOriginalModel",
+    "finishTheSameFrozenInputWithoutInterruption",
+    "originalRuleRejectsMissingAndCorruptBytesThenTrainsOneExactSuccessor"
+  ]
+}
