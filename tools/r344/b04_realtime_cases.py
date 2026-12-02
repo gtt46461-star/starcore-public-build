@@ -316,6 +316,8 @@ def read_native(raw, case, identity, verify_native_log, case_readback):
                 and result["holdObservations"] >= 12
                 and isinstance(result["holdP95"], dict) and isinstance(result["waitP95"], dict)
                 and re.fullmatch("[0-9a-f]{64}", result["reopenedWindowSha256"]), "ACTUAL_FETCH_WRITER_WINDOWS")
+        require(result["runtimeBaseDdlDedicatedSameFile"] is True
+                and result["runtimeBaseDdlMissingTurnRejected"] is True, "RUNTIME_BASE_DDL_OWNERSHIP")
     elif case == "source-invalid":
         require(result["invalidTerminal"] == "INVALID_DRAW_TERMINAL" and result["staleGenerationAttempts"] == 5
                 and result["correctedGenerationAttempts"] == 5

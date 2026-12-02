@@ -438,11 +438,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5e7a35c0d4d9366a549e2ccceece243c7bcbe1d24262a1eb1df91e2638c9b6d6",
+      "after_sha256": "cc1ef553832653bcd6feab1256e5410b5e9d9880a22176be6401f44c14bd3f28",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "R344-023 transmits the typed missing input reason only when the existing sole writer proves an actual rollback. Unknown commits keep the prior recovery contract.",
+      "rationale": "R344-023 transmits the typed missing input reason only when the existing sole writer proves an actual rollback. Unknown commits keep the prior recovery contract. R344-018/020 run runtime-base DDL on the original dedicated SQLite handle and same fair writer to avoid invalidating the live readers.",
       "reviewer": "STARCORE B04 REV4"
     },
     {
@@ -5964,12 +5964,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f27a5e2b2521e8870b5580d1a143ce9c4896151a2b4b0b585537540e51261c3a",
+      "after_sha256": "8422563574089d27f5d6808482f0d61ef777bae701b645de66f51714e8e4b0e7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java",
-      "rationale": "R344-014 and R344-017 reuse verified base seals, read the current dependency revision for bounded retries and report same-owner research products using their durable receipt.",
-      "reviewer": "STARCORE B03 REV4"
+      "rationale": "R344-018/020 move the original runtime-base startup migration to the existing dedicated handle without changing schema, proof, or journal ownership.",
+      "reviewer": "STARCORE B04 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "3fb00c64af9325fe3f30bb91c68e79a425d71c693884992910e599de8782fef3",
+  "reviewed_input_provenance_sha256": "7ee16ffb3f2f5293bd1cec1d9f2a968c957e82c51e18575b5fc8bcb484aaafce",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

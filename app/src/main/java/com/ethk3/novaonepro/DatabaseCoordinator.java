@@ -1431,6 +1431,32 @@ public final class DatabaseCoordinator {
         return new StartupRetentionTurnR343();
     }
 
+    /** Keep the runtime-base DDL out of the live reader pool while using the sole writer. */
+    public <T> T runRuntimeBaseMigrationR344(WriteCallable<T> task) {
+        if (!startupDdlTurnR343.isHeldByCurrentThread() || writeLock.isHeldByCurrentThread())
+            throw new IllegalStateException("R344_RUNTIME_BASE_STARTUP_TURN_REQUIRED");
+        WriteContext context = WriteContext.of(WriteClass.MIGRATION, "R34_RUNTIME_BASE");
+        WriteCallable<T> atomic = atomicCallableF01(context.operation, task);
+        return runWriteOrThrowF01(context, main -> {
+            SQLiteDatabase ddl = openDdlHandleR31Q(main);
+            if (ddl == null) {
+                android.util.Log.w("DatabaseCoordinator", "R344_RUNTIME_BASE_DEDICATED_POOL_UNAVAILABLE");
+                return atomic.call(main);
+            }
+            try {
+                helper.onConfigure(ddl);
+                return atomic.call(ddl);
+            } finally {
+                try {
+                    ddl.close();
+                } catch (RuntimeException closing) {
+                    rethrowProcessFatalR31(closing);
+                    android.util.Log.w("DatabaseCoordinator", "R344_RUNTIME_BASE_DDL_HANDLE_CLOSE", closing);
+                }
+            }
+        });
+    }
+
     public Future<?> submitBackgroundWrite(final String operation, final WriteRunnable requested) {
         final boolean legacy = "R31_LEGACY_SCHEMA_PREPARE".equals(operation);
         final WriteRunnable task = legacy ? dedicatedDdlTaskR31Q(requested) : requested;

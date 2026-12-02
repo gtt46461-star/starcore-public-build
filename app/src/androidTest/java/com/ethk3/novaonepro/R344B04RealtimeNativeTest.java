@@ -160,13 +160,29 @@ public final class R344B04RealtimeNativeTest {
             DbStore store=new DbStore(app);
             try{
                 Field173NativeEvidence.prepareResearchSchema(store);
-                store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
-                        DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.MIGRATION,"R344_WRITER_ORIGINAL_SCHEMA"),db->{
-                            com.ethk3.novaonepro.strategyv2.RuntimeSchemaR26.ensure(db);
-                            com.ethk3.novaonepro.strategyv2.SchemaR27.ensure(db);
-                            return null;
-                        });
                 SQLiteDatabase db=store.readable();
+                DatabaseCoordinator migration=store.coordinatorForResearchR952();
+                try {
+                    migration.runRuntimeBaseMigrationR344(ignored -> null);
+                    throw new AssertionError("The original startup reservation must be required");
+                } catch (IllegalStateException rejected) {
+                    checks.equal("R344_RUNTIME_BASE_STARTUP_TURN_REQUIRED",rejected.getMessage(),
+                            "Without the startup owner the DDL does not enter SQLite");
+                }
+                try (DatabaseCoordinator.StartupRetentionTurnR343 turn=migration.startupRetentionTurnR343()) {
+                    checks.require(turn.acquire(),"The original startup owner acquired its reservation");
+                    migration.runRuntimeBaseMigrationR344(ddl -> {
+                        checks.require(ddl!=db && ddl.inTransaction(),"Startup used the existing single writer and its dedicated DDL handle");
+                        checks.equal(db.getPath(),ddl.getPath(),"Migration kept the exact application database file");
+                        com.ethk3.novaonepro.strategyv2.RuntimeSchemaR26.ensure(ddl);
+                        com.ethk3.novaonepro.strategyv2.SchemaR27.ensure(ddl);
+                        return null;
+                    });
+                }
+                checks.require(com.ethk3.novaonepro.strategyv2.RuntimeSchemaR26.ready(db),
+                        "The live pool reopened the runtime schema from the original database");
+                checks.record("runtimeBaseDdlDedicatedSameFile",true);
+                checks.record("runtimeBaseDdlMissingTurnRejected",true);
                 dbId=RuntimeObservationScopeR341.databaseIdentity(db);
                 String envelope=MainWriterFaultProjectionR342.capture(app,db,null);
                 checks.require(envelope!=null,"Original report sampler provided producer scope");

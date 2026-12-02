@@ -622,8 +622,7 @@ public final class RuntimeCoordinatorR26 implements AutoCloseable {
             SchemaDomainCoordinatorR926.prepareResearchFunnelR344(store.readable(),store.coordinatorForResearchR952(),()->cancelled);
             if (cancelled) throw new IllegalStateException("R34_STARTUP_CANCELLED");
             if (RetentionMigrationR34.runtimeBaseCurrent(store.readable())) return 0;
-            return store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
-            DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.MIGRATION, "R34_RUNTIME_BASE"), db -> {
+            return store.coordinatorForResearchR952().runRuntimeBaseMigrationR344(db -> {
                 if (!RetentionMigrationR34.runtimeBaseCurrent(db)) {
                     RuntimeSchemaR26.ensure(db);
                     SchemaR27.ensure(db);
