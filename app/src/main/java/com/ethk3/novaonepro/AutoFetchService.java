@@ -617,8 +617,8 @@ public final class AutoFetchService extends Service {
     private volatile long lastResearchSchemaAttemptAtR817;
     private volatile long lastB13ServicePulseAtR817;
 
-    private String lastStatus;
-    private String lastError;
+    private volatile String lastStatus;
+    private volatile String lastError;
     private String lastProcessedDrawIssue;
     private String lastFinalDecisionTargetIssue;
     private String lastBacktestMode;
@@ -638,6 +638,7 @@ public final class AutoFetchService extends Service {
     private final PollCadenceR31 fetchCadenceR31=new PollCadenceR31();
     private volatile int offlineStreakR31;
     private final Object liveProjectionTokenR344 = new Object();
+    private final Object liveRuntimeProjectionTokenR344 = new Object();
     private String pendingProjectionIssueR344 = "";
     private long pendingProjectionGenerationR344 = -1L;
     private boolean pendingClockHistoryR344;
@@ -780,7 +781,7 @@ public final class AutoFetchService extends Service {
                             handleRuntimeOomR3610(e, "FETCH_LOOP");
                         } else {
                             lastError = safeError(e);
-                            updateRuntimeState(AppConfig.SERVICE_STATUS_API_ERROR, lastError);
+                            postLiveRuntimeStateR344(generation, AppConfig.SERVICE_STATUS_API_ERROR, lastError);
                         }
                     } finally {
                         // Error reporting can itself fail during a busy DB interval.
@@ -3104,7 +3105,7 @@ public final class AutoFetchService extends Service {
                 offlineStreakR31=Math.min(16,offlineStreakR31+1);
                 networkWasUnavailable = true;
                 lastError = "网络不可用";
-                updateRuntimeState(AppConfig.SERVICE_STATUS_DELAY, lastError);
+                postLiveRuntimeStateR344(generationR31, AppConfig.SERVICE_STATUS_DELAY, lastError);
                 postAnalysisForLatest("网络异常，本地补齐正式预测", false);
                 postLearningTick("网络异常时本地后台学习检查", false);
                 return;
@@ -3174,11 +3175,11 @@ public final class AutoFetchService extends Service {
                     scheduleQuickHistorySyncR71("latest无返回，异步history100兜底");
 
                     postAnalysisForLatest("latest暂未返回，本地继续保持当前正式预测", false);
-                    updateRuntimeState(AppConfig.SERVICE_STATUS_API_ERROR, lastError);
+                    postLiveRuntimeStateR344(generationR31, AppConfig.SERVICE_STATUS_API_ERROR, lastError);
                 } else {
                     postBackfillCheck(true, "latest异常，异步回补最新100");
                     postLearningTick("latest异常后本地后台学习检查", false);
-                    updateRuntimeState(AppConfig.SERVICE_STATUS_API_ERROR, lastError);
+                    postLiveRuntimeStateR344(generationR31, AppConfig.SERVICE_STATUS_API_ERROR, lastError);
                 }
                 return;
             }
@@ -3203,7 +3204,7 @@ public final class AutoFetchService extends Service {
                     scheduleQuickHistorySyncR71("latest校验异常，异步history100兜底");
                 }
 
-                updateRuntimeState(AppConfig.SERVICE_STATUS_DATA_ERROR, lastError);
+                postLiveRuntimeStateR344(generationR31, AppConfig.SERVICE_STATUS_DATA_ERROR, lastError);
                 postAnalysisForLatest("开奖校验异常，本地保持正式预测", false);
                 return;
             }
@@ -3283,7 +3284,7 @@ public final class AutoFetchService extends Service {
                 }
             }
 
-            updateRuntimeState(AppConfig.SERVICE_STATUS_RUNNING, "");
+            postLiveRuntimeStateR344(generationR31, AppConfig.SERVICE_STATUS_RUNNING, "");
             refreshNotificationIfNeeded();
             roundOutcome = "DRAW_INGEST_RETURNED";
         } catch (Throwable e) {
@@ -3292,7 +3293,7 @@ public final class AutoFetchService extends Service {
             roundOutcome=clocks.containsKey("readbackMono")?"POST_COMMIT_SIDE_EFFECT_FAILED":"FETCH_ROUND_FAILED";
             retainFetchFailureR344(clocks,workStage,e);
             lastError = safeError(e);
-            updateRuntimeState(AppConfig.SERVICE_STATUS_API_ERROR, lastError);
+            postLiveRuntimeStateR344(generationR31, AppConfig.SERVICE_STATUS_API_ERROR, lastError);
         } finally {
             fetchCadenceR31.retainRound(clocks, timedTarget, roundOutcome);
             fetchCadenceR31.finishRoundR342(timedTarget,roundOutcome,
@@ -3352,7 +3353,8 @@ public final class AutoFetchService extends Service {
             scheduleSettlementBacklogMaintenanceR817("R57_STALE_CONFIRMED_DRAW", 450L);
             lastError="PROVIDER_STALE_NO_ADVANCE|"+acceptedDraw.compact();
             heartbeatStateV8().markFetchFailed(authoritativeLatest.issue,lastError);
-            updateRuntimeState(AppConfig.SERVICE_STATUS_API_ERROR,lastError);return;
+            postLiveRuntimeStateR344(generation, AppConfig.SERVICE_STATUS_API_ERROR, lastError);
+            return;
         }
 
         if (running && store != null && TargetIssueResolver.isValid(authoritativeLatest.issue)) {
@@ -3454,7 +3456,7 @@ public final class AutoFetchService extends Service {
         } else {
             if (isRealtimeLikeWindow()) {
                 postAnalysisForLatest("实时窗口补齐当前目标期正式预测", false);
-                updateRuntimeState(AppConfig.SERVICE_STATUS_FETCHING, "");
+                postLiveRuntimeStateR344(generation, AppConfig.SERVICE_STATUS_FETCHING, "");
             } else {
                 postAnalysisForLatest("普通轮询补齐正式预测", false);
                 postLearningTick("普通轮询后台学习检查", false);
@@ -16260,16 +16262,40 @@ public final class AutoFetchService extends Service {
 
     private void updateRuntimeState(String status, String error) {
         lastStatus = status == null ? AppConfig.SERVICE_STATUS_RUNNING : status;
-
         if (error != null) {
             lastError = error;
         }
+        projectRuntimeStateR344(lastStatus, lastError, -1L);
+    }
 
+    private void postLiveRuntimeStateR344(long generation, String status, String error) {
+        if (!liveFetchGenerationR344(generation)) return;
+        lastStatus = status;
+        lastError = error;
+        Handler owner = backfillHandler;
+        if (owner == null) return;
+        // Retain the latest projection for this service only. Full state reads and writes
+        // belong to the existing background owner and must not delay the next fetch slot.
+        synchronized (liveRuntimeProjectionTokenR344) {
+            if (!liveRuntimeProjectionCurrentR344(generation, status, error)) return;
+            owner.removeCallbacksAndMessages(liveRuntimeProjectionTokenR344);
+            owner.postAtTime(() -> projectRuntimeStateR344(status, error, generation),
+                    liveRuntimeProjectionTokenR344, android.os.SystemClock.uptimeMillis());
+        }
+    }
+
+    private boolean liveRuntimeProjectionCurrentR344(long generation, String status, String error) {
+        return generation < 0L || liveFetchGenerationR344(generation)
+                && sameText(lastStatus, status) && sameText(lastError, error);
+    }
+
+    private void projectRuntimeStateR344(String status, String error, long generation) {
+        if (!liveRuntimeProjectionCurrentR344(generation, status, error)) return;
         long now = System.currentTimeMillis();
         String stateKey =
-                String.valueOf(lastStatus)
+                String.valueOf(status)
                         + "|"
-                        + String.valueOf(lastError)
+                        + String.valueOf(error)
                         + "|"
                         + fetchBusy
                         + "|"
@@ -16286,11 +16312,11 @@ public final class AutoFetchService extends Service {
                         + v20CauseChainBusy;
 
         boolean important =
-                AppConfig.SERVICE_STATUS_API_ERROR.equals(lastStatus)
-                        || AppConfig.SERVICE_STATUS_DATA_ERROR.equals(lastStatus)
-                        || AppConfig.SERVICE_STATUS_SETTLING.equals(lastStatus)
-                        || AppConfig.SERVICE_STATUS_ANALYZING.equals(lastStatus)
-                        || AppConfig.SERVICE_STATUS_STOPPED.equals(lastStatus);
+                AppConfig.SERVICE_STATUS_API_ERROR.equals(status)
+                        || AppConfig.SERVICE_STATUS_DATA_ERROR.equals(status)
+                        || AppConfig.SERVICE_STATUS_SETTLING.equals(status)
+                        || AppConfig.SERVICE_STATUS_ANALYZING.equals(status)
+                        || AppConfig.SERVICE_STATUS_STOPPED.equals(status);
 
         if (!important
                 && sameText(lastRuntimeStateKey, stateKey)
@@ -16304,8 +16330,8 @@ public final class AutoFetchService extends Service {
 
         try {
             Models.AppRuntimeState state = new Models.AppRuntimeState();
-            state.serviceStatus = lastStatus;
-            state.lastError = lastError == null ? "" : lastError;
+            state.serviceStatus = status;
+            state.lastError = error == null ? "" : error;
             state.updatedAt = System.currentTimeMillis();
 
             Models.Draw latest = store == null ? null : store.getLatestDraw();
@@ -16385,6 +16411,7 @@ public final class AutoFetchService extends Service {
                                     state.learningSummary, "V20因链：" + lastV20CauseChainSummary);
                 }
 
+                if (!liveRuntimeProjectionCurrentR344(generation, status, error)) return;
                 try {
                     store.updateRuntimeState(state);
                 } catch (RuntimeException unavailableProjection) {
@@ -16393,7 +16420,7 @@ public final class AutoFetchService extends Service {
                 }
             }
 
-            broadcastState(state);
+            if (liveRuntimeProjectionCurrentR344(generation, status, error)) broadcastState(state);
         } catch (Throwable e) {
         }
     }

@@ -41,7 +41,11 @@ public final class R344B04RealtimeNativeTest {
             var ready=AutoFetchService.class.getDeclaredMethod("liveFetchGenerationR344",long.class);
             var ingest=AutoFetchService.class.getDeclaredMethod("saveApiResultDraws",Models.ApiResult.class,
                     Runnable.class,boolean.class,boolean.class,java.util.Map.class);
-            for(var member:new java.lang.reflect.AccessibleObject[]{instance,generation,ready,ingest})member.setAccessible(true);
+            var publish=AutoFetchService.class.getDeclaredMethod("postLiveRuntimeStateR344",long.class,
+                    String.class,String.class);
+            var lastError=AutoFetchService.class.getDeclaredField("lastError");
+            for(var member:new java.lang.reflect.AccessibleObject[]{instance,generation,ready,ingest,publish,lastError})
+                member.setAccessible(true);
             try {
                 instrument.runOnMainSync(()->activity.findViewById(R.id.btn_start).performClick());
                 AutoFetchService owner=null;
@@ -90,12 +94,19 @@ public final class R344B04RealtimeNativeTest {
                         "A single exact settlement task remained");
                 java.util.Map<String,Object> staleClocks=fetchGenerationClocksR344(version-1);
                 ingest.invoke(owner,Models.ApiResult.ok(stale,"PRIMARY"),(Runnable)sideEffects::incrementAndGet,false,false,staleClocks);
+                String staleProjection="R344_STALE_RUNTIME_PROJECTION";
+                publish.invoke(owner,version-1,AppConfig.SERVICE_STATUS_API_ERROR,staleProjection);
+                checks.require(!staleProjection.equals(lastError.get(owner)),"The old generation could not publish runtime state");
                 instrument.runOnMainSync(()->activity.findViewById(R.id.btn_stop).performClick());
                 waitBy=SystemClock.elapsedRealtime()+10000L;
                 while(SystemClock.elapsedRealtime()<waitBy && (Boolean)ready.invoke(owner,version))SystemClock.sleep(50L);
                 checks.require(!heartbeat.isUserEnabled() && !(Boolean)ready.invoke(owner,version),"The original UI stopped the service");
                 java.util.Map<String,Object> stoppedClocks=fetchGenerationClocksR344(version);
                 ingest.invoke(owner,Models.ApiResult.ok(stopped,"PRIMARY"),(Runnable)sideEffects::incrementAndGet,false,false,stoppedClocks);
+                publish.invoke(owner,version,AppConfig.SERVICE_STATUS_API_ERROR,staleProjection);
+                checks.require(!staleProjection.equals(lastError.get(owner))
+                                && !staleProjection.equals(store.getState("last_error","")),
+                        "A stopped service could not leave a stale persisted or visible projection");
                 for(Models.Draw invalid:new Models.Draw[]{stale,stopped})
                     checks.equal("0",scalar(db,"SELECT count(*) FROM draws WHERE issue=?",invalid.issue),"Late response left no business draw");
                 checks.equal("GENERATION_INVALID_BEFORE_WRITE",staleClocks.get("writeOutcome"),"The older generation was rejected");
@@ -104,6 +115,7 @@ public final class R344B04RealtimeNativeTest {
                 checks.record("originalDrawHash",hash);checks.record("insertRefusedBeforeReadback",true);
                 checks.record("durableAfterFailure",failedSide.get("writeOutcome"));checks.record("replayed",replay.get("writeOutcome"));
                 checks.record("olderGeneration",staleClocks.get("writeOutcome"));checks.record("stoppedReadbacks",0);
+                checks.record("staleStatusProjectionRejected",true);
                 checks.record("sideEffectCalls",sideEffects.get());
             } finally {
                 heartbeat.setUserEnabled(false);

@@ -159,11 +159,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "089d36dfb74bfa59a1b9176044fd0180084220aa945965dd2db4855f892f3555",
+      "after_sha256": "4a8515a2c6c1a465ee65f23b1a1a5d38775c93a7f0938693c2e0559634f5abc7",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
-      "rationale": "R344-018/020 bind durable issue readback and dispatch to the active service generation, distinguish invalidated handoff or stale admission at the final writer boundary, and preserve the original owner and HTTP backoff. Keep same-generation counts for original commits, resolve, replay, absent readback and failures, and exact typed stage and cause codes when a live round fails.",
+      "rationale": "R344-018/020 bind durable issue readback and dispatch to the active service generation, distinguish invalidated handoff or stale admission at the final writer boundary, and preserve the original owner and HTTP backoff. Keep same-generation counts for original commits, resolve, replay, absent readback and failures, and exact typed stage and cause codes when a live round fails. Coalesce noncritical runtime status publication on the existing background owner and preserve the active fetch generation.",
       "reviewer": "STARCORE B04 REV4"
     },
     {
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "bc7f114ceeaa7759baaf08bfe8760cd31fd00ffe1408671ec9b057d461ddfd7f",
+  "reviewed_input_provenance_sha256": "0e5a0a26d4fd19bc262876861d5ee89581b529128574b350b72579be678ac282",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
