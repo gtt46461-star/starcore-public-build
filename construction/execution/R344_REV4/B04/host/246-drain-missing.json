@@ -1,0 +1,60 @@
+{
+  "sourceCommit": "6381a04caef03c428488e2065ecf286b60788b10",
+  "version": 577311246,
+  "scope": "HOST_JDBC_REAL_PRODUCTION_DRAINS_DISPOSABLE_INPUTS",
+  "command": [
+    "bash",
+    "/tmp/r344-b04-drain-host/run.sh"
+  ],
+  "exitCode": 0,
+  "sha256": "63791c1ef0a5f70b7c6ffc0d99c4d88705911d339fede0d15c18a9634c27a13d",
+  "databaseSha256": "808b771238c94c49ccd33b29afcf3f441aa724dca3882c68226a253949757032",
+  "columns": [
+    "target_issue",
+    "status",
+    "lease_owner",
+    "lease_generation",
+    "attempts",
+    "last_error",
+    "next_attempt_at"
+  ],
+  "readback": [
+    [
+      "202612010001",
+      "PENDING",
+      "",
+      7,
+      5,
+      "R344_DRAW_SOURCE_MISSING",
+      1796201346581
+    ],
+    [
+      "202612010002",
+      "RUNNING",
+      "active-owner",
+      7,
+      5,
+      "",
+      0
+    ],
+    [
+      "202612010003",
+      "PENDING",
+      "",
+      7,
+      5,
+      "R344_DRAW_SOURCE_MISSING",
+      1796201346582
+    ],
+    [
+      "202612010004",
+      "PENDING",
+      "",
+      7,
+      5,
+      "R344_DRAW_SOURCE_MISSING",
+      1796201346583
+    ]
+  ],
+  "passes": 14
+}
