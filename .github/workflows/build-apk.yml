@@ -423,7 +423,7 @@ jobs:
         with:
           path: dispatch
           persist-credentials: false
-      - name: Verify original successful workflow and artifact identifiers
+      - name: Verify the original preflight workflow and artifact identifiers
         id: origin
         env:
           GH_TOKEN: ${{ github.token }}
@@ -433,10 +433,11 @@ jobs:
           run=$(jq -er '.preflightReviewRun|select(test("^[0-9]+$"))' "$request")
           formal=$(jq -er '.preflightReviewDispatch|select(test("^[0-9a-f]{40}$"))' "$request")
           source=$(jq -er '.source|select(test("^[0-9a-f]{40}$"))' "$request")
+          conclusion=$(jq -er '(.preflightReviewConclusion // "success")|select(.=="success" or .=="failure")' "$request")
           jq -e '.repairBatch=="B04" and .batch=="B05"' "$request"
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e --arg formal "$formal" '.head_sha==$formal and .conclusion=="success" and .name=="Build APK" and .head_branch=="construction/r27-20261028"'
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" | jq -e 'any(.jobs[]; .name=="r342-candidate-build" and .conclusion=="success") and any(.jobs[]; .name=="r342-publish" and .conclusion=="skipped")'
-          printf 'run=%s\nsource=%s\n' "$run" "$source" >> "$GITHUB_OUTPUT"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e --arg formal "$formal" --arg conclusion "$conclusion" '.head_sha==$formal and .conclusion==$conclusion and .name=="Build APK" and .head_branch=="construction/r27-20261028"'
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" | jq -e --arg conclusion "$conclusion" 'any(.jobs[]; .name=="r342-candidate-build" and .conclusion==$conclusion) and any(.jobs[]; .name=="r342-publish" and .conclusion=="skipped")'
+          printf 'run=%s\nsource=%s\nconclusion=%s\n' "$run" "$source" "$conclusion" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         with:
           ref: ${{ steps.origin.outputs.source }}
@@ -464,6 +465,7 @@ jobs:
         env:
           R344_PREFLIGHT_RUN: ${{ steps.origin.outputs.run }}
           R344_PREFLIGHT_SOURCE: ${{ steps.origin.outputs.source }}
+          R344_PREFLIGHT_CONCLUSION: ${{ steps.origin.outputs.conclusion }}
         run: |
           set -euo pipefail
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0'

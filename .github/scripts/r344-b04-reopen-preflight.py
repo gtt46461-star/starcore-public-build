@@ -1,5 +1,6 @@
 """Verify a downloaded B04 preflight without staging public release assets."""
 import hashlib
+import inspect
 import json
 import os
 from pathlib import Path
@@ -11,9 +12,11 @@ repo = Path("app-source")
 sdk = Path(os.environ["ANDROID_HOME"]) / "build-tools/36.0.0"
 native, signed, instrumentation = (Path(p) for p in ("native", "signed", "instrumentation"))
 source, run = (os.environ[k] for k in ("R344_PREFLIGHT_SOURCE", "R344_PREFLIGHT_RUN"))
+conclusion = os.environ["R344_PREFLIGHT_CONCLUSION"]
 sys.path[:0] = [str(repo / "tools" / name) for name in ("r344", "r33", "r342")]
 from b04_realtime_cases import verify_native_cases
 from b01_report_cases import verify_native_log
+from b03_scheduler_cases import case_readback
 
 EXPECTED_SIGNER = "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7"
 
@@ -40,7 +43,7 @@ actual = sha(apk)
 assert build["sourceCommit"] == source and build["sourceTree"] == tree and str(build["ciRun"]) == run
 assert actual == build["apkSha256"] == receipt["apkSha256"] == receipt["installed"]["apkSha256"]
 assert receipt["sourceCommit"] == source and str(receipt["run"]) == run
-assert receipt["testApkSha256"] == sha(test_apk) and receipt["failureCases"] == []
+assert receipt["testApkSha256"] == sha(test_apk)
 assert receipt["scope"] == "SIGNED_ENGINEERING_DIAGNOSTIC"
 version = read(repo / "release/release_manifest.json")["versionCode"]
 assert version == build["fieldRepair211"]["versionCode"] == int(receipt["installed"]["versionCode"])
@@ -49,13 +52,65 @@ assert re.findall(r"(?m)^Signer #\d+ certificate SHA-256 digest: ([0-9a-f]{64})$
 badging = subprocess.check_output([sdk / "aapt", "dump", "badging", apk], text=True)
 assert "name='com.starcore.research.r13' versionCode='" + str(version) + "'" in badging
 lookup = lambda name: selected(native, name).read_bytes()
-verify_native_cases(build, lookup, actual, run)
-cases = read(native_file)["cases"]
+native_receipt = read(native_file)
+cases = native_receipt["cases"]
+assert sorted(native_receipt["failures"]) == receipt["failureCases"]
+if conclusion == "failure":
+    from b04_realtime_cases import NATIVE, read_native
+    expected = {"sourceCommit": source, "sourceTree": tree, "apkSha256": actual, "run": run, "batch": "B04"}
+    assert all(native_receipt[k] == v for k, v in expected.items())
+    assert receipt["failureCases"] or receipt.get("processFaultsError")
+    assert set(cases) | set(native_receipt["failures"]) == set(NATIVE)
+    for name, row in cases.items():
+        original = selected(native, "b04-native-" + name + ".log")
+        assert row["exitCode"] == 0 and row["sha256"] == sha(original)
+        assert "com.ethk3.novaonepro." + NATIVE[name] in row["argv"]
+        assert all(row[k] == v for k, v in read_native(original.read_bytes(), name, expected,
+                                                        verify_native_log, case_readback).items())
+    failures = {}
+    for name, row in native_receipt["failures"].items():
+        originals = list(native.rglob("b04-native-" + name + ".log"))
+        assert len(originals) <= 1
+        original = originals[0] if originals else None
+        raw = original.read_text(encoding="utf-8", errors="replace") if original else ""
+        stack = re.findall(r"at com\.ethk3\.novaonepro\.([A-Za-z0-9_.$]+)\(([A-Za-z0-9_]+\.java:[0-9]+)\)", raw)
+        failures[name] = {"originalSha256": sha(original) if original else None,
+                          "timeoutSeconds": row.get("timeoutSeconds"), "appStack": stack[:15],
+                          "androidFailureTypes": sorted(set(re.findall(r"(?:java|android)\.[a-z.]+\.([A-Z][A-Za-z]+(?:Exception|Error))", raw))),
+                          "nativeReason": re.findall(r"(?:B04|CI|NATIVE|ANDROID|FIELD173)_[A-Z0-9_-]+", row.get("error", ""))}
+    fault_logs = {}
+    for original in sorted(native.rglob("b04-fault-*.log")):
+        raw = original.read_text(encoding="utf-8", errors="replace")
+        fault_logs[original.name] = {"originalSha256": sha(original), "junitSuccess": "OK (1 test)" in raw,
+                                    "killPoint": "ACTUAL_OWNER_BEFORE_COMMIT|pid=" in raw,
+                                    "passMarker": "SYNTHETIC_NOT_NATURAL_OR_PHYSICAL|PASS" in raw,
+                                    "appStack": re.findall(r"at com\.ethk3\.novaonepro\.([A-Za-z0-9_.$]+)\(([A-Za-z0-9_]+\.java:[0-9]+)\)", raw)[:12]}
+    print("R344_B04_PREFLIGHT_FAILURE_REOPENED=" + json.dumps({
+        "originalRun": int(run), "sourceCommit": source, "apkSha256": actual, "apkBytes": apk.stat().st_size,
+        "versionCode": version, "signerSha256": EXPECTED_SIGNER, "nativeIndexSha256": sha(native_file),
+        "completed": sorted(cases), "failures": failures, "processFaultsError": receipt.get("processFaultsError"),
+        "processFaultLogs": fault_logs,
+        "scope": "FAILED_SIGNED_ENGINEERING_PREFLIGHT"}, sort_keys=True, separators=(",", ":")))
+    sys.exit(0)
+assert conclusion == "success" and not receipt["failureCases"]
+parameters = tuple(inspect.signature(verify_native_cases).parameters)
+if parameters == ("current", "get_bytes", "apk", "run"):
+    verify_native_cases(build, lookup, actual, run)
+else:
+    assert parameters == ("current", "get_bytes", "apk", "run", "verify_native_log", "case_readback")
+    verify_native_cases(build, lookup, actual, run, verify_native_log, case_readback)
+process_cases = {}
+if "processFaultsError" in receipt:
+    from b04_realtime_cases import verify_original_process_faults
+    assert receipt["processFaultsError"] is None
+    verify_original_process_faults(build, lookup, actual, run, verify_native_log)
+    process_cases = {name: {tag: row["sha256"] for tag, row in case["files"].items()}
+                     for name, case in json.loads(lookup("b04-process-faults.json"))["cases"].items()}
 result = {"originalRun": int(run), "independentReadbackRun": int(os.environ["GITHUB_RUN_ID"]),
           "batch": "B04", "sourceCommit": source, "sourceTree": tree, "apkSha256": actual,
           "versionCode": version, "apkBytes": apk.stat().st_size, "signerSha256": EXPECTED_SIGNER,
           "instrumentationApkSha256": sha(test_apk), "nativeIndexSha256": sha(native_file),
           "cases": {name: {"originalSha256": row["sha256"], "exitCode": row["exitCode"]}
                     for name, row in cases.items()},
-          "scope": "SIGNED_ENGINEERING_PREFLIGHT_ONLY"}
+          "processCases": process_cases, "scope": "SIGNED_ENGINEERING_PREFLIGHT_ONLY"}
 print("R344_B04_PREFLIGHT_REOPENED=" + json.dumps(result, sort_keys=True, separators=(",", ":")))
