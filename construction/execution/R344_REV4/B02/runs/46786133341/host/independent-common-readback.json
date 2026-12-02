@@ -1,0 +1,33 @@
+{
+  "scope": "REOPENED_SHARED_REPORT_AND_WRITER_SEMANTICS_ONLY",
+  "sourceCommit": "2dee8485f564198ce3e99e027ff2bc3949b91628",
+  "apkSha256": "0ee5c1ecb20c768dfa3612662381d813c4ca20cae409b21737d06fc9ed7cdf5b",
+  "reportsWithCandidateRowsRechecked": 6,
+  "baselineRecords": 1,
+  "checksPerReport": [
+    96,
+    96,
+    96,
+    96,
+    96,
+    96,
+    96
+  ],
+  "nativeWriterReadback": {
+    "category": "RESOURCE_QUEUE",
+    "commitReceipts": 157,
+    "operation": "R341_DDL_PLAN",
+    "outcome": "ROLLED_BACK",
+    "phase": "ADMISSION",
+    "reason": "SLICE_TOO_LARGE",
+    "storedRows": 10000
+  },
+  "pressureQueue": {
+    "pending": 32,
+    "capacityLoss": 1,
+    "observedOver200ms": 33,
+    "drainFailures": 0
+  },
+  "reportFileSha256": "f69925a183cd5507b52c6d2676e191e42a2dfaee460727dc4f2d38bdefe5f5fe",
+  "pressureFileSha256": "92eaa11f5c93b19728144e7798043482e588d6fb3cc29d5e490cb8b586654842"
+}
