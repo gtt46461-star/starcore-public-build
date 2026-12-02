@@ -1266,7 +1266,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a72fca3310f645cddcf40d42c44ad79356b43950c4e471ea5fad12920fa9d6a4",
+      "after_sha256": "639959c3b279d6a88d3d339e3d124968fb0593febe5c15e9c396a19b1e4a6730",
       "before_role": "NUMERIC",
       "before_sha256": "db380466ffa8b042269e4b543218c914692867445658fac824824de0a6893859",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
@@ -1779,7 +1779,7 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "7bdf4f0ec0eb066d0780604fc47f9c2a1365e862e5294d672f04bcf8ce6a5d4d",
+      "after_sha256": "6a3c4758ea0b2cff82a77b24c84bf8c732fd12b8251095aa9ac12aafdaf45c87",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeObservationScopeR341.java",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "b37a12759bc47cda415b4ffa40b6e8e00b1fefe885fde6634df15f4f171a5bba",
+  "reviewed_input_provenance_sha256": "906c21dfadb2bf9cc1619f9c8eb25ca1a37439499579fc31196a1d46723d6f1c",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

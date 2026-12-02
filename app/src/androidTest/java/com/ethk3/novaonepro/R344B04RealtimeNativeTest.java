@@ -29,6 +29,52 @@ public final class R344B04RealtimeNativeTest {
         }
     }
 
+    @Test public void heartbeatWithoutBusinessRecordsDoesNotShowProgress() throws Exception {
+        Field173NativeEvidence.run((app,checks)->{
+            ServiceHeartbeatStore heartbeat=new ServiceHeartbeatStore(app);
+            heartbeat.setUserEnabled(true);
+            heartbeat.markActualProcessStart("R344_ENGINEERING_OBSERVER");
+            heartbeat.markServiceReady("R344_ENGINEERING_OBSERVER");
+            heartbeat.markBusinessStage("CONTROL_REQUESTED_AWAITING_PROGRESS","controlled test");
+            DbStore store=new DbStore(app);
+            try{
+                SQLiteDatabase db=store.readable();
+                String identity=RuntimeObservationScopeR341.databaseIdentity(db);
+                checks.require(!RuntimeObservationScopeR341.UNRESOLVED.equals(identity),"Original schema supplied durable DB identity");
+                heartbeat.writeBusinessTruth(new RuntimeHealthLedgerR36.BusinessTruth(),"IDLE","IDLE",identity);
+                org.json.JSONObject empty=new org.json.JSONObject(ReportExportServiceCP4.businessReceiptsR344(app,heartbeat));
+                checks.equal("NO_SCOPED_BUSINESS_RECEIPTS",empty.getString("status"),
+                        "Ready heartbeat and control activity did not produce a receipt");
+                checks.equal(0,empty.getJSONArray("receipts").length(),"No issue appeared in an empty owner window");
+                String issue="202612010521";
+                store.coordinatorR36().runAtomicWriteOrThrowF01("R344_CONTROLLED_ORIGINAL_EVENT",tx->{
+                    RuntimeEventLedgerR926.appendWithinTransaction(tx,RuntimeEventLedgerR926.Event.of(
+                            issue,"","engineered","CANONICAL","CANONICAL_COMMITTED",RuntimeEventLedgerR926.RANK_CANONICAL,
+                            "scope fixture only","R344Test","engineered single original"));
+                    return null;
+                });
+                org.json.JSONObject read=new org.json.JSONObject(ReportExportServiceCP4.businessReceiptsR344(app,heartbeat));
+                org.json.JSONArray events=read.getJSONArray("receipts");
+                checks.equal(1,events.length(),"A source-bound durable event supplied one readback row");
+                org.json.JSONObject event=events.getJSONObject(0);
+                checks.equal(issue,event.getString("issue"),"The event binds the original issue");
+                checks.equal("NOT_OBSERVED_BY_DATABASE_READER",read.getString("activityVisibility"),
+                        "One record alone did not prove the Activity was absent");
+                checks.equal(event.getString("payloadSha256"),scalar(db,"SELECT payload_hash FROM "
+                        +RuntimeEventLedgerR926.TABLE_EVENT+" WHERE event_id=?",event.getString("eventId")),"Readback matched SQLite");
+                heartbeat.setUserEnabled(false);
+                org.json.JSONObject stopped=new org.json.JSONObject(ReportExportServiceCP4.businessReceiptsR344(app,heartbeat));
+                checks.equal("STOPPED_BY_USER",stopped.getString("status"),"Stopping the service removed the active window");
+                checks.require(!stopped.has("receipts"),"An old callback does not qualify after stopping");
+                checks.database("ENGINEERING_SYNTHETIC",issue,System.currentTimeMillis(),identity);
+                checks.record("heartbeatOnly",empty.getString("status"));
+                checks.record("controlledEventCount",events.length());
+                checks.record("eventSha256",event.getString("payloadSha256"));
+                checks.record("stopped",stopped.getString("status"));
+            }finally{store.close();}
+        });
+    }
+
     @Test public void certifiedRankingFreezesThroughOriginalOwner() throws Exception {runRanked(true);}
     @Test public void baseRankingFreezesThroughOriginalOwner() throws Exception {runRanked(false);}
 

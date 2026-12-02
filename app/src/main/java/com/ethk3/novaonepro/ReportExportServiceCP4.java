@@ -112,6 +112,7 @@ public final class ReportExportServiceCP4 extends Service {
             ReportJobJournalCP12.collectObservation(root,id,observation,"heartbeatSummary",heartbeat::detailedSummary);
             ReportJobJournalCP12.collectObservation(root,id,observation,"r341ProcessStartScope",heartbeat::processStartScopeR341);
             ReportJobJournalCP12.collectObservation(root,id,observation,"r341BusinessScope",()->RuntimeObservationScopeR341.checkedBusinessScope(heartbeat.readBusinessTruth().observationScope));
+            ReportJobJournalCP12.collectObservation(root,id,observation,"businessReceiptsR344",()->businessReceiptsR344(app,heartbeat));
             ReportJobJournalCP12.collectObservation(root,id,observation,"r341MaintenanceOnly",heartbeat::maintenanceProgressR341);
             ReportJobJournalCP12.collectObservation(root,id,observation,"r341ServiceStartupJournal",
                     ()->com.ethk3.novaonepro.strategyv2.JsonR27.write(StartupStageJournalR341.snapshot(app,"service")));
@@ -143,6 +144,25 @@ public final class ReportExportServiceCP4 extends Service {
         }});}catch(RejectedExecutionException full){requestFailure(app,id,new IOException("REPORT_REQUEST_QUEUE_FULL"));}
         return id;
     }
+    static String businessReceiptsR344(Context app,ServiceHeartbeatStore heartbeat){
+        String mainScope=heartbeat.processStartScopeR341();
+        ServiceHeartbeatStore.BusinessTruthSnapshot business=heartbeat.readBusinessTruth();
+        boolean enabled=heartbeat.isUserEnabled();
+        RuntimeObservationScopeR341 observer=RuntimeObservationScopeR341.capture(null,null,RuntimeObservationScopeR341.SYSTEM);
+        java.util.Map<String,Object> receipts;
+        if(!enabled)receipts=RuntimeObservationScopeR341.businessReceiptsR344(null,mainScope,business.observationScope,false,observer);
+        else try(SQLiteDatabase read=SQLiteDatabase.openDatabase(app.getDatabasePath(AppConfig.DB_NAME).getPath(),
+                null,SQLiteDatabase.OPEN_READONLY|SQLiteDatabase.NO_LOCALIZED_COLLATORS)){
+            receipts=RuntimeObservationScopeR341.businessReceiptsR344(read,mainScope,business.observationScope,true,observer);
+        }catch(android.database.sqlite.SQLiteException unavailable){
+            receipts=new java.util.LinkedHashMap<>();
+            receipts.put("status","UNKNOWN_DATABASE_READ:"+unavailable.getClass().getSimpleName());
+        }
+        receipts.put("lastRecovery",heartbeat.getLastRecoveryResult());
+        receipts.put("processSampleElapsedMs",observer.sampleMonoAt);
+        return com.ethk3.novaonepro.strategyv2.JsonR27.write(receipts);
+    }
+
     static String processStabilityR344(Context app){
         RuntimeObservationScopeR341 scope=RuntimeObservationScopeR341.capture(null,null,RuntimeObservationScopeR341.SYSTEM);
         java.util.Map<String,Object> result=scope.appFailureWindowR344(

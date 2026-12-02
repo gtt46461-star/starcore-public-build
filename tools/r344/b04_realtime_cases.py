@@ -15,6 +15,7 @@ import uuid
 from b03_scheduler_cases import case_readback, disposable
 
 NATIVE = {
+    "business-scope": "R344B04RealtimeNativeTest#heartbeatWithoutBusinessRecordsDoesNotShowProgress",
     "rank-expired": "R343RealAuthorityInstrumentedTest#r343_034_expired_original_rejects_real",
     "rank-duplicate": "R343UniqueOwnerInstrumentedTest#existingCanonicalRealCannotBeIssuedByASecondGate",
     "rank-certified": "R344B04RealtimeNativeTest#certifiedRankingFreezesThroughOriginalOwner",
@@ -118,7 +119,12 @@ def read_native(raw, case, identity):
     require(scope["role"] == "ENGINEERING_SYNTHETIC" and scope["target"] and
             type(scope["cutoff"]) is int and scope["cutoff"] > 0 and scope["databaseIdentity"],
             "NATIVE_SCOPE_" + case)
-    if case == "rank-duplicate":
+    if case == "business-scope":
+        require(result["heartbeatOnly"] == "NO_SCOPED_BUSINESS_RECEIPTS"
+                and result["stopped"] == "STOPPED_BY_USER"
+                and result["controlledEventCount"] == 1
+                and re.fullmatch("[0-9a-f]{64}", result["eventSha256"]), "HEARTBEAT_WITHOUT_BUSINESS")
+    elif case == "rank-duplicate":
         require(result["duplicateDecision"] != "BET" and result["duplicateReject"] and result["originalAuthorization"]
                 and re.fullmatch("[0-9a-f]{64}", result["ownerCatalogHash"])
                 and result["certificateScope"] == "SYNTHETIC_MECHANICS", "DUPLICATE_CANONICAL_OWNER")

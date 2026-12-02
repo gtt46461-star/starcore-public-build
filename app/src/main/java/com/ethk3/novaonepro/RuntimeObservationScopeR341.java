@@ -111,6 +111,73 @@ public final class RuntimeObservationScopeR341 {
         return values;
     }
 
+    static Map<String,Object> businessReceiptsR344(SQLiteDatabase db,String mainScope,String businessScope,
+                                                   boolean enabled,RuntimeObservationScopeR341 observer) {
+        Map<String,Object> result=new LinkedHashMap<>();
+        result.put("status",enabled?"UNKNOWN_MAIN_OWNER_SCOPE":"STOPPED_BY_USER");
+        if(!enabled)return result;
+        RuntimeObservationScopeR341 start, sample;
+        try{
+            start=decodeProcessScopeR344(mainScope);
+            sample=decodeProcessScopeR344(businessScope);
+        }catch(org.json.JSONException | IllegalArgumentException unavailable){
+            return result;
+        }
+        if(!sample.identified() || observer==null || unknown(observer.bootId)
+                || !sample.databaseIdentity.equals(databaseIdentity(db))
+                || !sample.bootId.equals(observer.bootId) || !sample.sourceCommit.equals(observer.sourceCommit)
+                || !sample.releaseId.equals(observer.releaseId) || !sample.processEpoch.equals(start.processEpoch)
+                || !sample.bootId.equals(start.bootId) || !sample.releaseId.equals(start.releaseId)
+                || !sample.sourceCommit.equals(start.sourceCommit) || start.sampleMonoAt<0
+                || start.sampleMonoAt>sample.sampleMonoAt || sample.sampleMonoAt>observer.sampleMonoAt)return result;
+        result.put("mainOwner",sample.exportEnvelope());
+        result.put("fromElapsedMs",start.sampleMonoAt);
+        result.put("toElapsedMs",observer.sampleMonoAt);
+        String[] scope={sample.databaseIdentity,sample.releaseId,sample.sourceCommit,sample.processEpoch,
+                sample.bootId,Long.toString(start.sampleMonoAt),Long.toString(observer.sampleMonoAt),
+                ReleaseManifestR926.GAME_CODE};
+        String sql="SELECT e.target_issue,e.event_type,e.stage,e.event_id,e.payload_hash,s.sample_mono_at"
+                +" FROM "+EVENT_SCOPE+" s JOIN "+RuntimeEventLedgerR926.TABLE_EVENT+" e ON e.event_id=s.event_id"
+                +" WHERE s.database_identity=? AND s.release_id=? AND s.source_commit=? AND s.process_epoch=?"
+                +" AND s.boot_id=? AND s.sample_mono_at>=? AND s.sample_mono_at<=? AND e.game_code=?"
+                +" AND ((e.event_type='FETCH_CANONICAL_BINDING_R82' AND e.stage='DRAW_COMMIT_LINKED')"
+                +" OR (e.event_type='CANONICAL' AND e.stage='CANONICAL_COMMITTED')"
+                +" OR e.event_type='SETTLED') ORDER BY s.sample_mono_at DESC,e.seq DESC LIMIT 121";
+        java.util.List<Map<String,Object>> receipts=new java.util.ArrayList<>();
+        boolean truncated=false;
+        int inspected=0,unreadable=0;
+        try(Cursor rows=db.rawQuery(sql,scope)){
+            while(rows.moveToNext()){
+                if(inspected++==120){truncated=true;break;}
+                String issue=rows.getString(0), id=rows.getString(3), hash=rows.getString(4);
+                if(!TargetIssueResolver.isValid(issue) || !Batch2ContractCoreR926.isSha256(id)
+                        || !Batch2ContractCoreR926.isSha256(hash)){unreadable++;continue;}
+                Map<String,Object> row=new LinkedHashMap<>();
+                row.put("issue",issue);row.put("event",rows.getString(1));row.put("stage",rows.getString(2));
+                row.put("eventId",id);row.put("payloadSha256",hash);row.put("elapsedMs",rows.getLong(5));
+                receipts.add(row);
+            }
+        }catch(SQLiteException unavailable){
+            result.put("status","UNKNOWN_RECEIPT_READ:"+unavailable.getClass().getSimpleName());
+            return result;
+        }
+        result.put("status",receipts.isEmpty()?"NO_SCOPED_BUSINESS_RECEIPTS":"SCOPED_BUSINESS_RECEIPTS_OBSERVED");
+        result.put("receipts",receipts);
+        result.put("truncated",truncated);
+        result.put("unreadableReceipts",unreadable);
+        result.put("activityVisibility","NOT_OBSERVED_BY_DATABASE_READER");
+        return result;
+    }
+
+    private static RuntimeObservationScopeR341 decodeProcessScopeR344(String encoded) throws org.json.JSONException {
+        org.json.JSONObject row=new org.json.JSONObject(encoded);
+        if(!"R341_RUNTIME_SCOPE_1".equals(row.getString("schema")) || !"PROCESS_SAMPLE".equals(row.getString("scopeKind")))
+            throw new IllegalArgumentException("R344_BACKGROUND_PROCESS_SCOPE");
+        return new RuntimeObservationScopeR341(row.getString("releaseId"), row.getString("sourceCommit"),
+                row.getString("processEpoch"),row.getString("bootId"),row.getString("databaseIdentity"),
+                row.getLong("sampleWallAt"),row.getLong("sampleMonoAt"),null);
+    }
+
     /** The bounded app recorder receives both handled and uncaught exceptions. Its rows cannot supply a fatal rate. */
     Map<String,Object> appFailureWindowR344(Map<String,?> prefs,int pid) {
         Map<String,Object> result=new LinkedHashMap<>();
