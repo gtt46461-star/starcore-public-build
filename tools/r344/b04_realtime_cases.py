@@ -299,6 +299,7 @@ def read_native(raw, case, identity, verify_native_log, case_readback):
                 and re.fullmatch("[0-9a-f]{64}", result["datasetHash"]), "ROLLING_OVERLAP")
     else:
         require(result["lane"] == case.upper() and result["missedInputPasses"] == 14
+                and result["withdrewAfterSelection"] is (case == "ready")
                 and re.fullmatch("[0-9a-f]{64}", result["terminal"])
                 and re.fullmatch("[0-9a-f]{64}", result["frozen"]), "DRAIN_" + case)
     return {"scope": scope, "readback": result}

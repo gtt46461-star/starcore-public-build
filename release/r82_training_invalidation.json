@@ -1896,7 +1896,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "56d74c6a37849474fe711b2d05817d302d5ef04b13d948beb0939c9a19a5f639",
+      "after_sha256": "040e825813cb37d837a8108adbdbf6dd9f927638bfec609709acf2db30bb9b55",
       "before_role": "NUMERIC",
       "before_sha256": "cab709a7a7bfd8083c7a74fcae0c97909214eeaffdaef03a24e7c41fba1ba016",
       "path": "app/src/main/java/com/ethk3/novaonepro/SettlementCoordinatorR815.java",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "2b8dd6e636c9579414b1b8b748242d300a4b6d26f89c06152c02e287a3da3515",
+  "reviewed_input_provenance_sha256": "ce1058ded44152e842fc55ff22493b1de854694f95e3600d22deb2f3ef85c227",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

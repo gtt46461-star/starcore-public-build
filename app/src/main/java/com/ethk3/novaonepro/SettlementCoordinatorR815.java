@@ -309,7 +309,12 @@ public final class SettlementCoordinatorR815 {
         }
     }
 
+    // Android instrumentation can withdraw its own source after the selection cursor has closed.
+    static final ThreadLocal<java.util.function.Consumer<String>> afterDrainSelectionR344=new ThreadLocal<>();
+
     private static boolean drainSelected(DbStore store, DrainInput input) {
+        java.util.function.Consumer<String> observed=afterDrainSelectionR344.get();
+        if(observed!=null)observed.accept(input.target);
         Models.Draw draw;
         try {
             draw = store.getDrawByIssue(input.target);

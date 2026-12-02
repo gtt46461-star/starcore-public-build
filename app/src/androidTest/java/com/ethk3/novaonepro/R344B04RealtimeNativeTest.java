@@ -681,6 +681,21 @@ public final class R344B04RealtimeNativeTest {
                 });
                 while (System.currentTimeMillis()<=opened) SystemClock.sleep(10);
                 checks.require(store.saveDraw(ready)>0,"The second issue entered through normal draw ingestion");
+                java.util.concurrent.atomic.AtomicBoolean withdrawn=new java.util.concurrent.atomic.AtomicBoolean();
+                if(lane.equals("READY")){
+                    checks.require(store.saveDraw(missing)>0,"Ready SELECT could see the verified source before withdrawal");
+                    store.coordinatorR36().runAtomicWriteOrThrowF01("R344_SOURCE_WITHDRAW_ORDER",tx->{
+                        tx.execSQL("UPDATE "+TASKS+" SET priority=900 WHERE target_issue=?",new Object[]{missing.issue});
+                        return null;
+                    });
+                    SettlementCoordinatorR815.afterDrainSelectionR344.set(selected->{
+                        if(!selected.equals(missing.issue) || !withdrawn.compareAndSet(false,true))return;
+                        store.coordinatorR36().runAtomicWriteOrThrowF01("R344_SOURCE_WITHDRAW_AFTER_SELECTION",tx->{
+                            tx.execSQL("DELETE FROM draws WHERE issue=?",new Object[]{missing.issue});
+                            return null;
+                        });
+                    });
+                }
                 SQLiteDatabase db=store.readable();
                 String original=scalar(db,"SELECT record_hash FROM "+SHADOWS+" WHERE target_issue=?",missing.issue);
                 for (int pass=0;pass<14;pass++) {
@@ -691,6 +706,9 @@ public final class R344B04RealtimeNativeTest {
                     });
                     runLane(store,lane);
                 }
+                if(lane.equals("READY"))
+                    checks.require(withdrawn.get() && store.getDrawByIssue(missing.issue)==null,
+                            "The actual SELECT chose the draw before it disappeared from the production reader");
                 checks.equal("COMPLETED",scalar(db,"SELECT status FROM "+TASKS+" WHERE target_issue=?",ready.issue),
                         "The already-ready issue settled while the first source was absent");
                 checks.equal("PENDING|5|7",scalar(db,"SELECT status||'|'||attempts||'|'||lease_generation FROM "+TASKS
@@ -712,9 +730,13 @@ public final class R344B04RealtimeNativeTest {
                 checks.database("ENGINEERING_SYNTHETIC",missing.issue,opened,RuntimeObservationScopeR341.databaseIdentity(db));
                 checks.record("lane",lane);
                 checks.record("missedInputPasses",14);
+                checks.record("withdrewAfterSelection",withdrawn.get());
                 checks.record("terminal",receipt);
                 checks.record("frozen",original);
-            } finally { store.close(); }
+            } finally {
+                SettlementCoordinatorR815.afterDrainSelectionR344.remove();
+                store.close();
+            }
         });
     }
 }
