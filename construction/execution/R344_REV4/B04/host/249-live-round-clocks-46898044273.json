@@ -1,0 +1,484 @@
+{
+  "appState": {
+    "draw_save_error": [],
+    "last_error": [],
+    "r30_foldback_error": [
+      "F01_WRITE_FAILED",
+      "R30_FOLDBACK_STATE",
+      "com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31"
+    ],
+    "r34_last_draw_source_to_commit": [],
+    "r908_current_exact_retry_status": [
+      "DRAW_CANONICAL_TERMINAL"
+    ]
+  },
+  "cadenceReadback": "READ",
+  "caseStatus": "NATIVE_CASE_FAILED",
+  "controllerError": null,
+  "criticalPath": [],
+  "fetchReceiptCounts": [
+    [
+      "HTTP_PAYLOAD_ACCEPTED",
+      200,
+      "202612020848",
+      9
+    ],
+    [
+      "HTTP_PAYLOAD_ACCEPTED",
+      200,
+      "202612020846",
+      4
+    ],
+    [
+      "HTTP_OK_BODY_RECEIVED",
+      200,
+      null,
+      1
+    ]
+  ],
+  "identity": {
+    "apkSha256": "bb2161b0b3124779ea33f9220a7e7eca0fa863eacd8b708baf08c5bd11d0cf7a",
+    "batch": "B04",
+    "case": "activity-stopped",
+    "run": "46885587122",
+    "sourceCommit": "172921effa5c3d52d5f0e4694e964b157939a34d",
+    "sourceTree": "3726b28036eef0bb7101471a5faf0d2d93617fe0"
+  },
+  "installedApkSha256": "bb2161b0b3124779ea33f9220a7e7eca0fa863eacd8b708baf08c5bd11d0cf7a",
+  "logcatCodes": [
+    "CP3_DB_BUSY_DEADLINE",
+    "F01_WRITE_FAILED",
+    "R30_FOLDBACK_STATE"
+  ],
+  "logcatExceptionTypes": [
+    "com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31",
+    "java.lang.IllegalStateException"
+  ],
+  "logcatWriterOperations": [
+    {
+      "clockPidTid": "12-02 14:05:32.215  2303  2411",
+      "codes": [],
+      "tag": "STARCORE_R30",
+      "writeResult": null
+    },
+    {
+      "clockPidTid": "12-02 14:05:32.215  2303  2411",
+      "codes": [
+        "F01_WRITE_FAILED",
+        "R30_FOLDBACK_STATE",
+        "com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31"
+      ],
+      "tag": "STARCORE_R30",
+      "writeResult": [
+        "R30_FOLDBACK_STATE",
+        "TEMP_TIMEOUT",
+        "WAIT",
+        "ROLLED_BACK"
+      ]
+    },
+    {
+      "clockPidTid": "12-02 14:05:32.215  2303  2411",
+      "codes": [
+        "CP3_DB_BUSY_DEADLINE",
+        "java.lang.IllegalStateException"
+      ],
+      "tag": "STARCORE_R30",
+      "writeResult": null
+    }
+  ],
+  "measuredScope": "DISPOSABLE_FIXTURE_ONLY",
+  "originalController": {
+    "configured": true,
+    "connects": 18,
+    "responseIssues": {
+      "202612020846": 7,
+      "202612020847": 2,
+      "202612020848": 9
+    },
+    "tlsErrors": 0,
+    "tlsRequests": 18
+  },
+  "originalRoundClocks": [
+    {
+      "decodedMono": 105727,
+      "dispatchMono": 105734,
+      "dispatchReturnedMono": 105762,
+      "finishedMono": 105766,
+      "http": [
+        {
+          "bodyCompleteMono": 105723,
+          "code": 200
+        }
+      ],
+      "httpBodyCompleteMono": 105723,
+      "httpDeadlineMono": 111700,
+      "issue": "202612020846",
+      "outcome": "DRAW_INGEST_RETURNED",
+      "readbackMono": 105734,
+      "scheduledMono": 105611,
+      "target": "202612020847",
+      "validatedMono": 105727,
+      "wakeMono": 105613,
+      "writeOutcome": "DURABLE_REPLAY",
+      "writeSubmittedMono": 105727
+    },
+    {
+      "decodedMono": 105787,
+      "dispatchMono": 105791,
+      "dispatchReturnedMono": 105794,
+      "finishedMono": 105811,
+      "http": [
+        {
+          "bodyCompleteMono": 105781,
+          "code": 200
+        }
+      ],
+      "httpBodyCompleteMono": 105781,
+      "httpDeadlineMono": 111768,
+      "issue": "202612020846",
+      "outcome": "DRAW_INGEST_RETURNED",
+      "readbackMono": 105791,
+      "scheduledMono": 106611,
+      "target": "202612020847",
+      "validatedMono": 105787,
+      "wakeMono": 105768,
+      "writeOutcome": "DURABLE_REPLAY",
+      "writeSubmittedMono": 105788
+    },
+    {
+      "decodedMono": 106790,
+      "dispatchMono": 106799,
+      "dispatchReturnedMono": 107094,
+      "finishedMono": 107815,
+      "http": [
+        {
+          "bodyCompleteMono": 106737,
+          "code": 200
+        }
+      ],
+      "httpBodyCompleteMono": 106737,
+      "httpDeadlineMono": 112722,
+      "issue": "202612020846",
+      "outcome": "DRAW_INGEST_RETURNED",
+      "readbackMono": 106799,
+      "scheduledMono": 106611,
+      "target": "202612020847",
+      "validatedMono": 106790,
+      "wakeMono": 106613,
+      "writeOutcome": "DURABLE_REPLAY",
+      "writeSubmittedMono": 106791
+    },
+    {
+      "decodedMono": 117957,
+      "finishedMono": 134092,
+      "http": [
+        {
+          "bodyCompleteMono": 107895,
+          "code": 200
+        }
+      ],
+      "httpBodyCompleteMono": 107895,
+      "httpDeadlineMono": 113886,
+      "outcome": "FETCH_ROUND_FAILED",
+      "scheduledMono": 107611,
+      "target": "202612020847",
+      "validatedMono": 126193,
+      "wakeMono": 107817,
+      "writeSubmittedMono": 126193
+    },
+    {
+      "decodedMono": 151459,
+      "finishedMono": 162489,
+      "http": [
+        {
+          "bodyCompleteMono": 141728,
+          "code": 200
+        }
+      ],
+      "httpBodyCompleteMono": 141728,
+      "httpDeadlineMono": 147716,
+      "outcome": "FETCH_ROUND_FAILED",
+      "scheduledMono": 108611,
+      "target": "202612020847",
+      "validatedMono": 154542,
+      "wakeMono": 134093,
+      "writeSubmittedMono": 154542
+    },
+    {
+      "decodedMono": 182205,
+      "finishedMono": 200882,
+      "http": [
+        {
+          "bodyCompleteMono": 172498,
+          "code": 200
+        }
+      ],
+      "httpBodyCompleteMono": 172498,
+      "httpDeadlineMono": 178490,
+      "outcome": "FETCH_ROUND_FAILED",
+      "scheduledMono": 134611,
+      "target": "202612020847",
+      "validatedMono": 187827,
+      "wakeMono": 162490,
+      "writeSubmittedMono": 187828
+    },
+    {
+      "commitReturnMono": 226474,
+      "decodedMono": 220671,
+      "dispatchMono": 226828,
+      "dispatchReturnedMono": 227642,
+      "finishedMono": 237119,
+      "http": [
+        {
+          "bodyCompleteMono": 208381,
+          "code": 200
+        }
+      ],
+      "httpBodyCompleteMono": 208381,
+      "httpDeadlineMono": 214372,
+      "issue": "202612020847",
+      "outcome": "DRAW_INGEST_RETURNED",
+      "readbackMono": 226828,
+      "scheduledMono": 162611,
+      "target": "202612020847",
+      "validatedMono": 226434,
+      "wakeMono": 200883,
+      "writeOutcome": "NEW_COMMIT",
+      "writeSubmittedMono": 226434
+    },
+    {
+      "commitReturnMono": 237145,
+      "decodedMono": 237132,
+      "dispatchMono": 237146,
+      "dispatchReturnedMono": 237217,
+      "finishedMono": 237218,
+      "http": [
+        {
+          "bodyCompleteMono": 237128,
+          "code": 200
+        }
+      ],
+      "httpBodyCompleteMono": 237128,
+      "httpDeadlineMono": 243120,
+      "issue": "202612020848",
+      "outcome": "DRAW_INGEST_RETURNED",
+      "readbackMono": 237146,
+      "scheduledMono": 201611,
+      "target": "202612020848",
+      "validatedMono": 237132,
+      "wakeMono": 237119,
+      "writeOutcome": "NEW_COMMIT",
+      "writeSubmittedMono": 237133
+    },
+    {
+      "decodedMono": 237623,
+      "dispatchMono": 237628,
+      "dispatchReturnedMono": 237636,
+      "finishedMono": 237641,
+      "http": [
+        {
+          "bodyCompleteMono": 237621,
+          "code": 200
+        }
+      ],
+      "httpBodyCompleteMono": 237621,
+      "httpDeadlineMono": 243612,
+      "issue": "202612020848",
+      "outcome": "DRAW_INGEST_RETURNED",
+      "readbackMono": 237628,
+      "scheduledMono": 237611,
+      "target": "202612020849",
+      "validatedMono": 237624,
+      "wakeMono": 237612,
+      "writeOutcome": "DURABLE_REPLAY",
+      "writeSubmittedMono": 237624
+    },
+    {
+      "decodedMono": 238624,
+      "dispatchMono": 238629,
+      "dispatchReturnedMono": 238645,
+      "finishedMono": 238656,
+      "http": [
+        {
+          "bodyCompleteMono": 238621,
+          "code": 200
+        }
+      ],
+      "httpBodyCompleteMono": 238621,
+      "httpDeadlineMono": 244613,
+      "issue": "202612020848",
+      "outcome": "DRAW_INGEST_RETURNED",
+      "readbackMono": 238629,
+      "scheduledMono": 238611,
+      "target": "202612020849",
+      "validatedMono": 238624,
+      "wakeMono": 238612,
+      "writeOutcome": "DURABLE_REPLAY",
+      "writeSubmittedMono": 238625
+    },
+    {
+      "decodedMono": 239980,
+      "dispatchMono": 239985,
+      "dispatchReturnedMono": 240499,
+      "finishedMono": 241169,
+      "http": [
+        {
+          "bodyCompleteMono": 239851,
+          "code": 200
+        }
+      ],
+      "httpBodyCompleteMono": 239851,
+      "httpDeadlineMono": 245843,
+      "issue": "202612020848",
+      "outcome": "DRAW_INGEST_RETURNED",
+      "readbackMono": 239985,
+      "scheduledMono": 239611,
+      "target": "202612020849",
+      "validatedMono": 239980,
+      "wakeMono": 239612,
+      "writeOutcome": "DURABLE_REPLAY",
+      "writeSubmittedMono": 239981
+    },
+    {
+      "decodedMono": 241432,
+      "dispatchMono": 241471,
+      "dispatchReturnedMono": 241511,
+      "finishedMono": 242072,
+      "http": [
+        {
+          "bodyCompleteMono": 241178,
+          "code": 200
+        }
+      ],
+      "httpBodyCompleteMono": 241178,
+      "httpDeadlineMono": 247170,
+      "issue": "202612020848",
+      "outcome": "DRAW_INGEST_RETURNED",
+      "readbackMono": 241471,
+      "scheduledMono": 240611,
+      "target": "202612020849",
+      "validatedMono": 241465,
+      "wakeMono": 241170,
+      "writeOutcome": "DURABLE_REPLAY",
+      "writeSubmittedMono": 241466
+    },
+    {
+      "decodedMono": 242451,
+      "dispatchMono": 242458,
+      "dispatchReturnedMono": 242552,
+      "finishedMono": 243748,
+      "http": [
+        {
+          "bodyCompleteMono": 242126,
+          "code": 200
+        }
+      ],
+      "httpBodyCompleteMono": 242126,
+      "httpDeadlineMono": 248117,
+      "issue": "202612020848",
+      "outcome": "DRAW_INGEST_RETURNED",
+      "readbackMono": 242458,
+      "scheduledMono": 241611,
+      "target": "202612020849",
+      "validatedMono": 242451,
+      "wakeMono": 242073,
+      "writeOutcome": "DURABLE_REPLAY",
+      "writeSubmittedMono": 242452
+    },
+    {
+      "decodedMono": 244098,
+      "dispatchMono": 244109,
+      "dispatchReturnedMono": 244836,
+      "finishedMono": 244844,
+      "http": [
+        {
+          "bodyCompleteMono": 243885,
+          "code": 200
+        }
+      ],
+      "httpBodyCompleteMono": 243885,
+      "httpDeadlineMono": 249874,
+      "issue": "202612020848",
+      "outcome": "DRAW_INGEST_RETURNED",
+      "readbackMono": 244109,
+      "scheduledMono": 242611,
+      "target": "202612020849",
+      "validatedMono": 244099,
+      "wakeMono": 243749,
+      "writeOutcome": "DURABLE_REPLAY",
+      "writeSubmittedMono": 244099
+    },
+    {
+      "decodedMono": 244862,
+      "dispatchMono": 244871,
+      "dispatchReturnedMono": 244884,
+      "finishedMono": 244895,
+      "http": [
+        {
+          "bodyCompleteMono": 244854,
+          "code": 200
+        }
+      ],
+      "httpBodyCompleteMono": 244854,
+      "httpDeadlineMono": 250846,
+      "issue": "202612020848",
+      "outcome": "DRAW_INGEST_RETURNED",
+      "readbackMono": 244871,
+      "scheduledMono": 244611,
+      "target": "202612020849",
+      "validatedMono": 244862,
+      "wakeMono": 244845,
+      "writeOutcome": "DURABLE_REPLAY",
+      "writeSubmittedMono": 244863
+    }
+  ],
+  "originalSha256": "a11b9d8c5123bd0d8b478ba2a97d4a37ae844da62314bc8b121579d0024737d6",
+  "phaseSummary": {
+    "decode": {
+      "maxMs": 1,
+      "measured": 15,
+      "missing": 0,
+      "p95Ms": 1,
+      "p99Ms": 1
+    },
+    "headRead": {
+      "maxMs": 15622,
+      "measured": 15,
+      "missing": 0,
+      "p95Ms": 15622,
+      "p99Ms": 15622
+    },
+    "ingest": {
+      "maxMs": 394,
+      "measured": 12,
+      "missing": 3,
+      "p95Ms": 394,
+      "p99Ms": 394
+    },
+    "network": {
+      "maxMs": 22,
+      "measured": 15,
+      "missing": 0,
+      "p95Ms": 22,
+      "p99Ms": 22
+    },
+    "postcallback": {
+      "maxMs": 10291,
+      "measured": 12,
+      "missing": 3,
+      "p95Ms": 10291,
+      "p99Ms": 10291
+    },
+    "slotDelay": {
+      "maxMs": 38272,
+      "measured": 15,
+      "missing": 0,
+      "p95Ms": 38272,
+      "p99Ms": 38272
+    }
+  },
+  "runtime": [],
+  "diagnosticRun": "46898044273",
+  "diagnosticJob": "143519683946",
+  "dispatchCommit": "49b624ec20524a4606b722ff4479d5d9aab2e78e"
+}
