@@ -1,0 +1,319 @@
+{
+  "sourceCommit": "48ed5d1ebb16a99c681e2f212fcda83f3d578ebe",
+  "issues": {
+    "R344-014": {
+      "originIds": [
+        "RT08"
+      ],
+      "observedChange": "逐单元读回检查点与原始内容，用当前 schema 修订重置退避，独立记录准备、排队及 SQL 耗时。",
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java::prepareStartupSchemaR34",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java::startupDependencyRevisionR342",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java::publishStartupR342",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RetentionMigrationR34.java::step",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RetentionMigrationR34.java::advance",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RetentionMigrationR34.java::prepare",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RetentionMigrationR34.java::unitTimingR344"
+      ]
+    },
+    "R344-015": {
+      "originIds": [
+        "ST02"
+      ],
+      "observedChange": "仅原 backlog 退回的 ADMISSION/ROLLED_BACK 可重用同一冻结批，未知提交仍重开已有收据。",
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java::writerBusy",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java::submitAttemptR31",
+        "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java::runIdempotentAtomicWriteR31",
+        "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java::resolveCommitReceiptR31"
+      ]
+    },
+    "R344-016": {
+      "originIds": [
+        "ST03"
+      ],
+      "observedChange": "绑定六种真实准备阶段、owner、fence、输入、负载、commitKey；保留冻结、结算及到期门槛。",
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java::prepareReplayDatasetR344",
+        "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java::withPreparedReplayR344",
+        "app/src/main/java/com/ethk3/novaonepro/WriteBudgetR341.java::ready",
+        "app/src/main/java/com/ethk3/novaonepro/WriteBudgetR341.java::due",
+        "app/src/main/java/com/ethk3/novaonepro/WriteBudgetR341.java::isTurn",
+        "app/src/main/java/com/ethk3/novaonepro/WriteBudgetR341.java::release",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java::submit",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java::submit",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java::submitAttemptR31"
+      ]
+    },
+    "R344-017": {
+      "originIds": [
+        "ST13"
+      ],
+      "observedChange": "从成功写入的研究原件经原始 commit receipt 联结当前 owner/source；等待、控制、产物及真实下游消费分别计数。",
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java::recordOwnedArtifactR344",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java::observeWorkR344",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java::ownedWorkR344",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java::verifiedConsumerR344",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java::paired",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java::consume",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java::execute",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchPoolR27.java::record",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchPoolR27.java::observeAttemptR31",
+        "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java::prepareResearchFunnelR344",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java::captureHealthSnapshotR31"
+      ]
+    }
+  },
+  "fileMap": {
+    "app/build/generated/r967/semantic_manifest.json": {
+      "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
+      "issueIds": [
+        "R344-014",
+        "R344-015",
+        "R344-016",
+        "R344-017"
+      ],
+      "blob": "a20480c3bec0b3ef0d4d66869e98b6d15672cf7c"
+    },
+    "app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java": {
+      "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
+      "issueIds": [
+        "R344-014",
+        "R344-015",
+        "R344-016",
+        "R344-017"
+      ],
+      "blob": "d39f95df2ed753d42d32ac8130e15d9fd8d2bb50"
+    },
+    "app/src/androidTest/java/com/ethk3/novaonepro/R344B03SchedulerNativeTest.java": {
+      "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
+      "issueIds": [
+        "R344-014",
+        "R344-015",
+        "R344-016",
+        "R344-017"
+      ],
+      "blob": "4debcfca4a2ccdc3a44480d8b17436ef35469b28"
+    },
+    "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R335PreparedWriterRetryTest.java": {
+      "reason": "仅原 backlog 退回的 ADMISSION/ROLLED_BACK 可重用同一冻结批，未知提交仍重开已有收据。",
+      "issueIds": [
+        "R344-015"
+      ],
+      "blob": "1b3e770c0668c70f04b60ea36a737c06d70e7d37"
+    },
+    "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R344PreparedDatasetTest.java": {
+      "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
+      "issueIds": [
+        "R344-014",
+        "R344-015",
+        "R344-016",
+        "R344-017"
+      ],
+      "blob": "941e704acc6db4b0089e55787bb25edb3d660107"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java": {
+      "reason": "仅原 backlog 退回的 ADMISSION/ROLLED_BACK 可重用同一冻结批，未知提交仍重开已有收据。 / 绑定六种真实准备阶段、owner、fence、输入、负载、commitKey；保留冻结、结算及到期门槛。",
+      "issueIds": [
+        "R344-015",
+        "R344-016"
+      ],
+      "blob": "f84c082808586000fbd43133978b47e573a9138c"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ReleaseManifestR926.java": {
+      "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
+      "issueIds": [
+        "R344-014",
+        "R344-015",
+        "R344-016",
+        "R344-017"
+      ],
+      "blob": "4a1b40d83f560a281153e0a2308bab3b3fb4b124"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java": {
+      "reason": "从成功写入的研究原件经原始 commit receipt 联结当前 owner/source；等待、控制、产物及真实下游消费分别计数。",
+      "issueIds": [
+        "R344-017"
+      ],
+      "blob": "cfdb44e1046d77949190d5ccedb530c1a5127c2a"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/WriteBudgetR341.java": {
+      "reason": "绑定六种真实准备阶段、owner、fence、输入、负载、commitKey；保留冻结、结算及到期门槛。",
+      "issueIds": [
+        "R344-016"
+      ],
+      "blob": "5269fd59c0fb2a89368d516055261350ff8a2709"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchPoolR27.java": {
+      "reason": "从成功写入的研究原件经原始 commit receipt 联结当前 owner/source；等待、控制、产物及真实下游消费分别计数。",
+      "issueIds": [
+        "R344-017"
+      ],
+      "blob": "4b2d0ff7a4bdf7d1b1b7c994ec35945f10161c3f"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java": {
+      "reason": "从成功写入的研究原件经原始 commit receipt 联结当前 owner/source；等待、控制、产物及真实下游消费分别计数。",
+      "issueIds": [
+        "R344-017"
+      ],
+      "blob": "0944cb4f05ad9779d38850ac944e6f0137d3b898"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java": {
+      "reason": "仅原 backlog 退回的 ADMISSION/ROLLED_BACK 可重用同一冻结批，未知提交仍重开已有收据。 / 绑定六种真实准备阶段、owner、fence、输入、负载、commitKey；保留冻结、结算及到期门槛。 / 从成功写入的研究原件经原始 commit receipt 联结当前 owner/source；等待、控制、产物及真实下游消费分别计数。",
+      "issueIds": [
+        "R344-015",
+        "R344-016",
+        "R344-017"
+      ],
+      "blob": "c11e24161888854f90ca3304282eca2e833914c2"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/RetentionMigrationR34.java": {
+      "reason": "逐单元读回检查点与原始内容，用当前 schema 修订重置退避，独立记录准备、排队及 SQL 耗时。",
+      "issueIds": [
+        "R344-014"
+      ],
+      "blob": "af68af37ec8ca1fc521ef28c930f3170eec93535"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java": {
+      "reason": "逐单元读回检查点与原始内容，用当前 schema 修订重置退避，独立记录准备、排队及 SQL 耗时。 / 从成功写入的研究原件经原始 commit receipt 联结当前 owner/source；等待、控制、产物及真实下游消费分别计数。",
+      "issueIds": [
+        "R344-014",
+        "R344-017"
+      ],
+      "blob": "9df3413bfe01ee041cf9c2aec21f5c8ec402a870"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java": {
+      "reason": "绑定六种真实准备阶段、owner、fence、输入、负载、commitKey；保留冻结、结算及到期门槛。",
+      "issueIds": [
+        "R344-016"
+      ],
+      "blob": "73cae17d444934ad82a23a0179776d0d9c95beae"
+    },
+    "app/src/test/java/com/ethk3/novaonepro/R344B03SchedulerContractTest.java": {
+      "reason": "逐单元读回检查点与原始内容，用当前 schema 修订重置退避，独立记录准备、排队及 SQL 耗时。 / 绑定六种真实准备阶段、owner、fence、输入、负载、commitKey；保留冻结、结算及到期门槛。",
+      "issueIds": [
+        "R344-014",
+        "R344-016"
+      ],
+      "blob": "b8c77063402c824459961cb48ccf445c9d121bc7"
+    },
+    "app/src/test/java/com/ethk3/novaonepro/strategyv2/R31PreparedWriteContractTest.java": {
+      "reason": "仅原 backlog 退回的 ADMISSION/ROLLED_BACK 可重用同一冻结批，未知提交仍重开已有收据。",
+      "issueIds": [
+        "R344-015"
+      ],
+      "blob": "29a6a2582b3201851da124b73b41de4d513d9cd5"
+    },
+    "release/field211_execution_policy.json": {
+      "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
+      "issueIds": [
+        "R344-014",
+        "R344-015",
+        "R344-016",
+        "R344-017"
+      ],
+      "blob": "1355fc51c3c817e387e9c6bca6b0d5e8b56e7fee"
+    },
+    "release/field211_plan_binding.json": {
+      "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
+      "issueIds": [
+        "R344-014",
+        "R344-015",
+        "R344-016",
+        "R344-017"
+      ],
+      "blob": "3975ad7189e9944de9fc84753e5aa6de78a8edc6"
+    },
+    "release/r82_training_invalidation.json": {
+      "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
+      "issueIds": [
+        "R344-014",
+        "R344-015",
+        "R344-016",
+        "R344-017"
+      ],
+      "blob": "d6e8f7a6656179a69dda6bfd4902061c216badec"
+    },
+    "release/release_identity.properties": {
+      "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
+      "issueIds": [
+        "R344-014",
+        "R344-015",
+        "R344-016",
+        "R344-017"
+      ],
+      "blob": "749c4ed0e5f48b59f3b1c4cc42323bbfcbfa32e2"
+    },
+    "release/release_manifest.json": {
+      "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
+      "issueIds": [
+        "R344-014",
+        "R344-015",
+        "R344-016",
+        "R344-017"
+      ],
+      "blob": "09f1ba4e4869570fbd7dd6ce9b11a0223e846369"
+    },
+    "release/research_dependencies_r967.json": {
+      "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
+      "issueIds": [
+        "R344-014",
+        "R344-015",
+        "R344-016",
+        "R344-017"
+      ],
+      "blob": "262769a21777924e6fd2e6be53420ffbfb7ce0f4"
+    },
+    "tools/r342/ci_candidate_tests.py": {
+      "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
+      "issueIds": [
+        "R344-014",
+        "R344-015",
+        "R344-016",
+        "R344-017"
+      ],
+      "blob": "6af336dc98a38f1c1a7cb8a6003c64af54bf78bb"
+    },
+    "tools/r344/b03_scheduler_cases.py": {
+      "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
+      "issueIds": [
+        "R344-014",
+        "R344-015",
+        "R344-016",
+        "R344-017"
+      ],
+      "blob": "6ad43f07144e5c366a450f24d660e68b1f9c6cc1"
+    },
+    "tools/r344/build_identity.py": {
+      "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
+      "issueIds": [
+        "R344-014",
+        "R344-015",
+        "R344-016",
+        "R344-017"
+      ],
+      "blob": "2377ba6ffbf7409cd9250bb1e1ead523014ee3f4"
+    },
+    "tools/r344/case_catalog.py": {
+      "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
+      "issueIds": [
+        "R344-014",
+        "R344-015",
+        "R344-016",
+        "R344-017"
+      ],
+      "blob": "e22679de1bedf7d3b27f05a6f26dc996b6f82d8f"
+    },
+    "verification/r36-stubs/com/ethk3/novaonepro/BuildConfig.java": {
+      "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
+      "issueIds": [
+        "R344-014",
+        "R344-015",
+        "R344-016",
+        "R344-017"
+      ],
+      "blob": "b97970754ac40aa850670fd45dd57318015501c2"
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "base": "2dee8485f564198ce3e99e027ff2bc3949b91628",
+  "candidate": "05fa7558c9b9d8c44845c19b37770dafc1aaada5",
+  "followup": "cc0ef1ec4cca300cf70507670b95cea08f881dd7",
+  "scoped": [
+    {
+      "patch": "07_B03_FAIR_DatabaseCoordinator.candidate.patch",
+      "patchSha256": "6c532a7484ba7f502d5f7804fbff02ee4bffa29496b50d419d2ffac1257fb611",
+      "files": {
+        "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java": {
+          "candidateBlob": "6ae39db6f4048d25921e37baf3a4e674803b7483",
+          "before": "2ad941b9c2d3ad58f903739a43d1642763bacdbb",
+          "after": "2a039a628f746338f0bd303d9459c72c87df9007"
+        }
+      }
+    },
+    {
+      "patch": "07_B03_FAIR_ResearchWriteQueueR27.candidate.patch",
+      "patchSha256": "258a5cf366bdad0132ea33e618e6fe5df52892bfc6078ed97b3323530aae12ab",
+      "files": {
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java": {
+          "candidateBlob": "d5128ba8d3237d7c00a3628ed2b39cdfcacc2b25",
+          "before": "6bef9c289c5b0894e64595f93d89985955ecbaa7",
+          "after": "d5128ba8d3237d7c00a3628ed2b39cdfcacc2b25"
+        }
+      }
+    },
+    {
+      "patch": "07_B03_FAIR_RuntimeR27.candidate.patch",
+      "patchSha256": "50157ce14c5b95faf89fc1bf68fd0157b720635563102ebf81b3089797f386c4",
+      "files": {
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java": {
+          "candidateBlob": "73cae17d444934ad82a23a0179776d0d9c95beae",
+          "before": "3cf97cd20d255f23a5c8e7d5b4e9684fb9ac90cb",
+          "after": "73cae17d444934ad82a23a0179776d0d9c95beae"
+        }
+      }
+    },
+    {
+      "patch": "07_B03_FAIR_WriteBudgetR341.candidate.patch",
+      "patchSha256": "4fd0fcecf3944aca5c81f52298e9073a2b71a64d589dde67da2a6afddfac9bc6",
+      "files": {
+        "app/src/main/java/com/ethk3/novaonepro/WriteBudgetR341.java": {
+          "candidateBlob": "5269fd59c0fb2a89368d516055261350ff8a2709",
+          "before": "c45a6136474da040287ef70de8997eefeb4eae4f",
+          "after": "5269fd59c0fb2a89368d516055261350ff8a2709"
+        }
+      }
+    },
+    {
+      "patch": "B03_FAIR.tests.reference.patch",
+      "patchSha256": "42c67c148dc94db198d7b8285688d13b1c1e69e9f6bf2f86694f98d056514e69",
+      "files": {
+        "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R335PreparedWriterRetryTest.java": {
+          "candidateBlob": "1b3e770c0668c70f04b60ea36a737c06d70e7d37",
+          "before": "b30bd1e8df1b12592c023751baeda50cd592b56a",
+          "after": "1b3e770c0668c70f04b60ea36a737c06d70e7d37"
+        },
+        "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R344PreparedDatasetTest.java": {
+          "candidateBlob": "cb04439c29a3ad9a88e10f25a0b49ef8314af54e",
+          "before": null,
+          "after": "cb04439c29a3ad9a88e10f25a0b49ef8314af54e"
+        },
+        "app/src/test/java/com/ethk3/novaonepro/strategyv2/R31PreparedWriteContractTest.java": {
+          "candidateBlob": "29a6a2582b3201851da124b73b41de4d513d9cd5",
+          "before": "6573cc06c51591346ddbcf4af6f65ef8edbd695a",
+          "after": "29a6a2582b3201851da124b73b41de4d513d9cd5"
+        }
+      }
+    }
+  ],
+  "test": "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R344PreparedDatasetTest.java",
+  "testBlob": "90d2b95bb76ad1d1661c247886f7f266422e62e0"
+}

@@ -1,0 +1,10 @@
+{
+  "source": "2e987d4333a99e4d69b8db1d7235584b762b241d",
+  "versionCode": 577311239,
+  "scope": "HOST_RELEASE_GATE_BEFORE_DISPATCH",
+  "test": "R27QualityTest.r27BackgroundWritersNeverQueueAheadOfCriticalWriters",
+  "failedLine": 673,
+  "reason": "Inherited pre-lock source assertion did not match the combined settlement/critical branch.",
+  "fix": "Keep the original critical waiter test and live-freeze post-lock rejection independent of the prepared settlement check.",
+  "publicDispatch": false
+}
