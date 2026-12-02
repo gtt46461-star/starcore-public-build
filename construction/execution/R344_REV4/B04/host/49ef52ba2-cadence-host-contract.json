@@ -1,0 +1,18 @@
+{
+  "batch": "B04",
+  "sourceCommit": "49ef52ba2f15a1403aa3c292b76d2333637a0138",
+  "sourceTree": "1b594cd9aad1886d1571c60505812e1d5e416d92",
+  "scope": "HOST_UNIT_AND_ANDROID_COMPILE_ONLY",
+  "namedTests": [
+    "cancelledOriginalLeaseClosesItsRankSpanBeforeModelWork",
+    "absentAndDamagedIndexLeaveCurrentCountUnknown",
+    "reopenedCrashWindowKeepsOnlySameProcessAndTime",
+    "actualOpportunityTimingKeepsBothThresholdEdgesAndMissingSource"
+  ],
+  "testXmlSha256": "33675c5a044f04512ededbf08579cbc8e7da4796dc2a58e9b55a6ec649ce3a45",
+  "logSha256": "3f96ba9289b573273a607dd8a079a68385c2094b62c5a72ee90ef769f4a06d02",
+  "command": "bash gradlew --offline --no-daemon --max-workers=2 -I local-host-test-heap :app:compileDebugAndroidTestJavaWithJavac :app:testDebugUnitTest --tests com.ethk3.novaonepro.R344B04RealtimeContractTest",
+  "exitCode": 0,
+  "androidExecuted": false,
+  "releaseAccepted": false
+}
