@@ -1,0 +1,1376 @@
+{
+  "sourceCommit": "23688ea6893422fa332c4963f278a8cdef166b35",
+  "command": [
+    "bash",
+    "gradlew",
+    "--offline",
+    "--no-daemon",
+    "--max-workers=2",
+    "-I",
+    "/tmp/r344-host-test-heap.gradle",
+    ":app:compileDebugAndroidTestJavaWithJavac",
+    ":app:lintRelease",
+    ":app:testDebugUnitTest"
+  ],
+  "scope": "HOST_GATE_ONLY",
+  "exitCode": 0,
+  "suiteCount": 192,
+  "testTotals": {
+    "tests": 738,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "lintFatalOrError": 0,
+  "originals": {
+    "23688ea6-full-host.log": "632181f508a8fed254f91263ba48d3b0c2db1d86be7cd4ded2f63ebfe0382422",
+    "23688ea6-checkpoint-contract.xml": "f4207bc92b793cd0fc93f53797119461191c91824e36649889c410a7ff2a1fdb",
+    "23688ea6-release-lint.xml": "ac2edbfcc315a91b0e9346215d2f0c35c2116b67965a158dec07e2879b7b2429"
+  },
+  "suiteOriginals": {
+    "TEST-com.ethk3.novaonepro.AnalysisSingleFlightR36Test.xml": {
+      "sha256": "d5ce60b0e78ae05cddeeef53d285cf2292c2d4851ff656548cd031f13606abcb",
+      "tests": 7,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.Batch3ContractsR929Test.xml": {
+      "sha256": "ff6723d7fbc0b19fd6222f0990c62bd148bfff7ada9755aa52688468691a2d2d",
+      "tests": 8,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.Batch4ContractsR930Test.xml": {
+      "sha256": "ec5e958df318812184fa6ad781b4e8b7fe2a8a55d64ed4c006562e1fa1d5fec5",
+      "tests": 10,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.ChartGeometryR82Test.xml": {
+      "sha256": "38366de2a9ecfa05883deea62eccb126f3f870f52db28af8dda41cebe78171bb",
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.EnabledWindowPreferenceR335Test.xml": {
+      "sha256": "ccff797d1f753260f08c2c241202b9cf72d637f7a2a309acb4d393584e3378e2",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.ExactRealAttributionR34Test.xml": {
+      "sha256": "239a5b0624c1bda0eb76f40fb873c66b1d76364f8e5e239c156a8ad62af2014d",
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.Field173WriterFaultSnapshotScopeTest.xml": {
+      "sha256": "fdc64aba83e1fcb939ce2cddb09f4ee2af7ec0ec8a19d876fbb16628e00d49eb",
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.FtrlWriteTraceR30Test.xml": {
+      "sha256": "5e602a7fd952940ce3820a335f48826b21b6768e7a4b4718fd9cf6e6d8e0db68",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.HistoricalSeedAssetTest.xml": {
+      "sha256": "de55c3a6073c1330bd11a63b145c132951e4ef05e714516a6641aa3af2883edc",
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.HistoryWatermarkR46Test.xml": {
+      "sha256": "2344950a4203a3bb97e52c8a889006d3ad3ee02bc8d0f20f8c7dba9e4ebbb07f",
+      "tests": 6,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.HotHistoryWindowR335Test.xml": {
+      "sha256": "fa0ef5c7f1bcf3d84fdcfcb999d55b44b63538d0fed31dd2ae38f869837c55e7",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.MotifSurfaceParityTest.xml": {
+      "sha256": "ffda2387f4137091e01295eb045fa2a22a243f9304c09a409ae4dd97326c3a77",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.MultiHorizonProbeR80Test.xml": {
+      "sha256": "7e224d5e75dfdfec2cffdc16053cbb478e6473e1b148ec85c2c71897c92f2f71",
+      "tests": 11,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.R30SelectiveScopeIdentityTest.xml": {
+      "sha256": "23d5c6954a57661b83357315cb30d45a1953fccdb778508d2d8884b2da1fbbc7",
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.R31AnalysisPhaseBudgetTest.xml": {
+      "sha256": "6fd9e12e953c7fed54a6d560455be2822f13d0c8ecc9d6c354f924500fa1e650",
+      "tests": 6,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.R31BackgroundCapabilityStateTest.xml": {
+      "sha256": "709720785f945c3587c310dfaeb8266814040198a95ed97fc1700f73c3efacfd",
+      "tests": 6,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.R31BackupAccountingTest.xml": {
+      "sha256": "637b22920ae66bd686adfe5b565f4eaa1c131275a7b6cb1a1fc125e429535334",
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.R31ChartRegistryTest.xml": {
+      "sha256": "6d572de49376bf79df1f091aaa7f6deedb7c435132a0b92cf4c1ff769a25dae6",
+      "tests": 7,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.R31EvidenceGcTest.xml": {
+      "sha256": "3a6751288304cb7f1bdd8eb394cab6dfc99ca7f4175389f14be4341c28ffd267",
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.R31FetchLatencyDistributionTest.xml": {
+      "sha256": "62b0f505500371728d08a99a008299296b18c388033b87d3820891eee0d9ff1d",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.R31RetentionBoundsTest.xml": {
+      "sha256": "7f0fbf9977add10c0d76e91fd486c7d47ce470ad3f9bd54e5c2195aea1e774dd",
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.R31RetirementManifestTest.xml": {
+      "sha256": "d37295f8733ccdf0d38064a67cd3ea7ef598f0b6c3eb8191f397378e3ce7a8e3",
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.R31SettlementCoverageColumnsTest.xml": {
+      "sha256": "f281ca4c24af97478b43683ef959e3ee0615d9917c69a8e9ddf4b74644b16199",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.R31SqliteSpaceUnavailableTest.xml": {
+      "sha256": "55929c0479f8c7dfc5047d0b8aea8460163a3e04b95e2ff45fa33b0c0f3cbee1",
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.R31StorageCheckpointRebuildTest.xml": {
+      "sha256": "45734f5232ffa6a423b8322c56f66d204a65e4011790cfa97e1d866edab2678d",
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.R31StorageGovernanceTest.xml": {
+      "sha256": "341b0d358b6e7474aae756c1644b54deae91438b3dc4a932ae91cfad1f46a474",
+      "tests": 13,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.R31StorageGrowthBoundTest.xml": {
+      "sha256": "c14f15345f8f16bb0f6bca2a14c0ae66fe67e108931bde48f842a06bb946c8ed",
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.R31StoragePhaseSamplingTest.xml": {
+      "sha256": "da8d271a9803d70590da7c8f8af613221f7d1e56e91652f9ef9165ce6f1e7164",
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.R31WriteOperationRegistryTest.xml": {
+      "sha256": "bc13bbf57078f61501707b622e45878f910467f2345e928e3b7d77f850b8e2a2",
+      "tests": 5,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.R32CheckpointRawStrictTest.xml": {
+      "sha256": "e2e42fcbc34f320b495ecc075c4f50cdc0fe92b2eeef7cbde06ac7107bb4662f",
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.R344B02StorageContractTest.xml": {
+      "sha256": "40b85beea47a451c793c3fc2d37cf5f9d78280ec0f8acb679d1fe3632ac3be2c",
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.R344B03SchedulerContractTest.xml": {
+      "sha256": "0aafdef511bd9a47d5aae0b5ceb235059439f8dd2391a25c8439eb4d283fb3af",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.R344B04RealtimeContractTest.xml": {
+      "sha256": "db90f5e909de37c1c0e3c1216fc550b52f12409810f799bc7471e8aeb6640d61",
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.R344B05CheckpointContractTest.xml": {
+      "sha256": "f4207bc92b793cd0fc93f53797119461191c91824e36649889c410a7ff2a1fdb",
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.R940RecoveryContinuationTest.xml": {
+      "sha256": "077a952376b6f47d941a7008305406cc6ff12557ba7324f25e99f4c8a429e48a",
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.RepairStorageCensusR30Test.xml": {
+      "sha256": "ddd8c4ae842cb12a642b30e79aa411238fc1ad6a9928d6f4aa8ea65c51fb20b2",
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.ReportResumeProgressTest.xml": {
+      "sha256": "74d0021b7432e82ac4b82e25e1e6c6ee4e22ba18ff43d8229463b4f9bd9b073d",
+      "tests": 5,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.ReportSchemaSourceWaitTest.xml": {
+      "sha256": "6f9f108770d904e2329df996e5426d708c649d7c87b858ab58f030cefb8dca0e",
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.ReportShareLeaseR34Test.xml": {
+      "sha256": "848b3cdcc3ee82f15556000c9d3028153af3d752c0ac0571462f21b1ef6c309e",
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.ResearchWorkbenchProjectionR335Test.xml": {
+      "sha256": "99ca6ec4e02b0958e834f18d9c52fd32f0057fbd4b964a425dd12a9614232743",
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.RetentionRegistryArgumentsTest.xml": {
+      "sha256": "b1dabcb46cfd84d273531041feb4e5b378afeeed27ca4e3957156044d2bdc935",
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.SchemaBackupSpaceR815Test.xml": {
+      "sha256": "38b8cdda154e2da0ca9c8518a84422827b58024f70bb7752f5918ab64e171d45",
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.ShadowWaitingUiR45Test.xml": {
+      "sha256": "682860b62b3647d46bd77f9d0d877bb15993733e8e594008e80ec0a2c84f4a0a",
+      "tests": 6,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.SourceProvenanceBuildTest.xml": {
+      "sha256": "ee5f7934dc47549ba240cc2d7b8d01e81133f8747e87424ddc2928c08a83e69b",
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.StorageBudgetLiveScopeR34Test.xml": {
+      "sha256": "e1a1a1b44dc323e30253482ed08f580fce6d9906cbe3822818ca2544ca92a4c4",
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.TargetIssueResolverTest.xml": {
+      "sha256": "010ea7984cf332086518fac041e64efe9a3085302fab80df5e8ff03a51d900a5",
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.VivoReportBudgetTest.xml": {
+      "sha256": "2101d355e2e83ace1c7b8978ef75a18c265597ee0a84eaf0efff8cc103b6e323",
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.r952.R335RegimeFamilyPackingTest.xml": {
+      "sha256": "13416d83984663fa7d5d03b5bd3a62e47a325b74b3dcafafcb3b4fc4eaf7eba1",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.AtomNetTrainingEvidenceR34Test.xml": {
+      "sha256": "02585171912e21fa76607e9ab2c1f64ed5678184e05e1899cf9300bd7b00c5ab",
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.ExpertPairOwnershipR34Test.xml": {
+      "sha256": "f1a0abc6592531ecb8772e01e6a647ee58a0a72aa38dec126096a661146526c8",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.FusionCoverageR34Test.xml": {
+      "sha256": "25986d300241d708008ee257901eb881e00a42b5d40435956285b665487f9474",
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.FutureCoverageR34Test.xml": {
+      "sha256": "5e8f8b223e6362ddfa0d9bdd80088ba80de292a481e2f7a4d51774d697186831",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.MatrixReportReferenceR335Test.xml": {
+      "sha256": "919e8f0be899fefc307f8c13206708c14645b893f949ddd604ee671afd778b24",
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.PolicyAstCooperationR34Test.xml": {
+      "sha256": "7f4e18484ff0d9aa27e1d325a0d2d9c520cb17f82650b4980394dd9351165753",
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.ProductionContractsSU1Test.xml": {
+      "sha256": "0fa6b1b5f134eed29e36e4bfc93534ba520204634d055581454c5ab0cb56f382",
+      "tests": 7,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.QualificationCalendarBoundaryR34Test.xml": {
+      "sha256": "9dc227420229f2d6fd7a5a510859ce0b36853c467c8cac1401143485c4246417",
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R27BirthGateTest.xml": {
+      "sha256": "b1acc3221fdd47e7558f64ddab56741402fcfbcd103074dd5b4788626a9d9db5",
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R27ComponentTest.xml": {
+      "sha256": "be7057886431ab35bbd999c8b5e36399dd19f9e05c2638585abe1852310c0551",
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R27EvolutionTest.xml": {
+      "sha256": "c594cb7876d61427b1f980618184cab9383498b57372d61d818c4507c78248fd",
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R27LeakageTest.xml": {
+      "sha256": "9370a087863c5f156e6fe8b815acdb111a38379faafd49e13c5b11322af7cd05",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R27NullBaselineTest.xml": {
+      "sha256": "4c8663c546961c326b4b7c19b82f9652b68afbc19c6bd925e9f6c94804989bdc",
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R27QualityTest.xml": {
+      "sha256": "e785dee0066ace30855b929510bdd0c5a5ccab052001c6bce2e280f03742a5c0",
+      "tests": 22,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R27ReplayTest.xml": {
+      "sha256": "3548219240110544e1276e7312f9312fd9c91f19c164cdb9fad70fbe1c6c7251",
+      "tests": 5,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R27SequentialTest.xml": {
+      "sha256": "7e3021e98d9dfe0efd04f69c8cc0db1aed8a2d2a30773bd6853c0f1d4379b412",
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R29BaselineTest.xml": {
+      "sha256": "2533bca5bfa52deb78b00a45f679af8bacb7f8405e2587d3675c116a91868aed",
+      "tests": 5,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R29FindingsTest.xml": {
+      "sha256": "46d25c2068f53458ee18775d87c63948e951e66bf176cb6a6c758f96fa5546d3",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R29GateV2Test.xml": {
+      "sha256": "b65717d10a6e0fe78e1108ceb184e35ae2030d670f5f19ba6e1868d0ed84bc9a",
+      "tests": 8,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R29ModelArtifactTest.xml": {
+      "sha256": "c7bcda39a5c415a2e2d35b04b990f931ee9e54ff0704de141bb419454c9244ec",
+      "tests": 6,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R29ResearchSlotsTest.xml": {
+      "sha256": "3cd8ce5976e2bbf9d6427353f703397b6e3fbcf937923227baae228c83e6e84f",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R29ThermalPolicyTest.xml": {
+      "sha256": "a5ce3bb5d6e63ca4d8599ea3010e936d9008301e4dfd5352f3ea44249bb71ad7",
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30B04StructureTest.xml": {
+      "sha256": "2d688a171a4f3619651cdfe3c86b4e1062808cd2cc0092b2c5e0e4b9e597633b",
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30BehaviorSignatureTest.xml": {
+      "sha256": "90fb69740626d6cff08d5178ccd26c9d7d415856190be70f3346e97fd8029b97",
+      "tests": 5,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30BrierContributionTest.xml": {
+      "sha256": "2434dff5fecf26837d6ee35b541a1a29db9c06653b826aeb2f1debe9d4b5a9e6",
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30CalibrationTest.xml": {
+      "sha256": "0584cbfdee4cc4faba4a88faeec8b4a6622119a5d463c000f563825710a9b44c",
+      "tests": 5,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30CapabilityRegistryTest.xml": {
+      "sha256": "3cd0131a80611134cfb1794d51d453a2886efa5d3e734a3a049b248545e5e4c4",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30CertificateVersionTest.xml": {
+      "sha256": "4ba07561eb5b3455b8d5973e2fb844a15956608448549795397217f34112c5f2",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30ChartSnapshotTest.xml": {
+      "sha256": "972e8e4f9ec628329c587011af5e64553ae3500ce1060f9a26cd50cd47ac58bf",
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30ChunkedWriterTest.xml": {
+      "sha256": "af948853b24f3b02c31c42bf2d7c9ac53cf40fec79ee604e43d55b60b03ee399",
+      "tests": 6,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30ConfirmLedgerTest.xml": {
+      "sha256": "1ac46f9fed523576fb1bb1684b0deea24c151eeb28981669b6012dc2eb6888d4",
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30ConfirmPersistenceTest.xml": {
+      "sha256": "15f3ad0e5ff7c671d3529e3ae1c0079b6e151e0c18ad5c2482cfdafff518ea75",
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30ConfirmationQueueTest.xml": {
+      "sha256": "3cb9d0f6f613f7fce905f5dcd2a34b8354040d1c60edf29d215f9d3ef7e96d41",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30DecisionChainTest.xml": {
+      "sha256": "5fb1009b87676a739f4161e5c945f89730b312fd56ceee0d8018c8a552bf1b45",
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30DecisionTraceTest.xml": {
+      "sha256": "e7f30e3f298b1309d903dc98c9111ddf3bf8937de4ddefd253193b6288fe3bc5",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30DiagnosisRulesTest.xml": {
+      "sha256": "08fd456f4e21149191119657d5dcfd485c8f5827094aafd749dfb2fff9dbbfd1",
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30EvolutionConfirmIntegrationTest.xml": {
+      "sha256": "07b0c91fb532a04f3b324abb0151b0e32bcf000181bf1748bc5b1023f00b657b",
+      "tests": 7,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30FailureRepairTest.xml": {
+      "sha256": "7f7fced1ed2a08596e596c76632b2aeb4d7ab3bffee789bc5d807381af6b160b",
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30FetchBackoffTest.xml": {
+      "sha256": "45438f4555a46b28e444fe48ef1d90f55b33706393b941e898624600d1ca241b",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30HistoryGovernTest.xml": {
+      "sha256": "51076bb131fcabfcb1f7c9dd6c97f947b88712b5d614e54dab34bc77fbb5b21a",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30IdeaFamilyContractTest.xml": {
+      "sha256": "fe072c7b6281bbb0040a425b68e7ec4285f4ae5c07c4bb67cc29cf9882404395",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30IncrementalFeatureTest.xml": {
+      "sha256": "a8879178748b737a4419448efa8152c0fb1b207e6f8e3d48f3336e43be5b9843",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30IssueTimelineTest.xml": {
+      "sha256": "7c8e23c851d88fc1d13f81cf7e2567388ef876de49f175baf3ee266fdf1fcccc",
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30MatrixRegistryTest.xml": {
+      "sha256": "2a98dc3faadd06162ec049e85276c159b2103305759dddcd6bfd4b09847a6320",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30MetricEvaluatorTest.xml": {
+      "sha256": "2205145aff4f0d428ff374099671f3ce36af50575fe85e260e0b92e5c8d6e4f1",
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30ModelSurfaceTest.xml": {
+      "sha256": "1753b1dce1766d393ac18995a3835ff691deb46810f0de4e3f322cab1b6809d7",
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30NullPipelineTest.xml": {
+      "sha256": "a613de19472403d595093c6d6116a02e4e2a0d67f6767718e84cb3b6f9146ba9",
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30NumberRankerTest.xml": {
+      "sha256": "8b5b7763de0fa57b5d7eacd7fa8ab8141629dfe620a837be1469742f6b30e11e",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30PitGuardTest.xml": {
+      "sha256": "0ea0266407bca873ee8b492e883b1e214436d59234ea4cd66ca9e90fd92f73ec",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30PitReplayInjectionTest.xml": {
+      "sha256": "fd5d883e195508c2b95e1b844d1f2f1929d3edc35d8888a1c5b67d4fa5f79fe8",
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30PolicyContractTest.xml": {
+      "sha256": "06fe121ec6cfbc1930e392f065501131ef01e21558d9ed2ca37130acb7200d71",
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30ReportSnapshotTest.xml": {
+      "sha256": "f0ba06bccab45768c903fb40cb64c781229eded6876b76c6e9061cd320b30408",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30ResearchRetentionTest.xml": {
+      "sha256": "0ffd530cc202021dbc221c9f4d07e394df3eee5cf034da2d82cf584e034a1a1c",
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30ResumeTrainingTest.xml": {
+      "sha256": "3c27a4a137cd98714108c4dafef3441a269f82ae22774474a17807e67b68fded",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30SelectorPolicyTest.xml": {
+      "sha256": "fd5f319fbae264b844240ea8f30fae60e9ade3a58204dd874efda6eb154a1961",
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30SequentialNullSimTest.xml": {
+      "sha256": "be120ef216793dee82a83ac8908cf19e43fac1a0761086521fae397042c2d9a4",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30StructureRegistryTest.xml": {
+      "sha256": "02e65e6d11a0b6b0a44d348ba2912f604b9ffafdffe3a3cfb8d53a0adfb07b4d",
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30TaskLivenessTest.xml": {
+      "sha256": "7f9562f354b05d070aa30d83fccc197f10fd7bbfcd06d32c752a435eaa3a486c",
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30TenPositionTrainingTest.xml": {
+      "sha256": "0965cfb07e90aae0ca2c4b8011682e9c0fbb0dcfc03472acf70c813877ece698",
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30ThermalPolicyTest.xml": {
+      "sha256": "cdd47887837018e71b4c9b9b46b2fa5456688d8729a86312bf43c2664943d8c1",
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30UnifiedEvaluatorTest.xml": {
+      "sha256": "56396f89fa37d8ed9e11a5d5c00a3ea53b2412002083b1c40a588a3f5c462367",
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30UpgradeEvidenceTest.xml": {
+      "sha256": "ac40e491cdb3fa0bda4d99dda4a3c543e1fd2f42742701d56fb9d2457cf30e1d",
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30WriteWaitTest.xml": {
+      "sha256": "0649cc67cdab4c93b9a0d988db62a4083faf48ce11621a8aed551d47d24b166f",
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R30WriterHoldLedgerTest.xml": {
+      "sha256": "5bf8aa79675580043c6ab9a857fa9bdec9d8e3281e9da36867f0c238d62ff463",
+      "tests": 6,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31AllocatedMemoryLifecycleTest.xml": {
+      "sha256": "91049342736800843de19b2ec7df88d807aca40cf811bbba1769e1794cc5b801",
+      "tests": 16,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31AtomNetCompleteIssueConsumerTest.xml": {
+      "sha256": "324bcf3ea7d1bc2debf26d60e23acea6f54dab4fe142a5d11a9d597fa8ff1988",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31BirthGateEvidenceScopeTest.xml": {
+      "sha256": "e0757bce484a437a506641e5006053718f1aeef662e26523f9be92d4a31739c6",
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31BoundedReplayTest.xml": {
+      "sha256": "7aab4da2dd11e3b11f0cf4901301da5924c5475015180ca6d034dbfa3aef7b2a",
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31ContinuationLifecycleTest.xml": {
+      "sha256": "598b2b7ae40bade37a2c7eb83176ee2b77c0e00e7d433f89a4255c07485c7a12",
+      "tests": 8,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31ContinuationStressTest.xml": {
+      "sha256": "e656937fee83c28f04496c7b23fc1ee838b22069bf1202cc27143a272768f986",
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31CreationBudgetTest.xml": {
+      "sha256": "3a9ad411094bf7de416cb37198d79680c321214370b16a9b217598363c3fcf4d",
+      "tests": 5,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31CrossBatchRegressionTest.xml": {
+      "sha256": "3dd21e373a96628aaa88dcf97a7e9f26528afdb71a2a83c1dd75a1ca280c90f0",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31EvidenceContractTest.xml": {
+      "sha256": "06c6aa7aca19aaa11fd5efff9454f9f5cc6f154cc09442dd31c320e1c2def0ca",
+      "tests": 5,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31F23BoundTeacherTest.xml": {
+      "sha256": "3efceed06f0ad9eb7f4c0555b00fd9369c8078d326d4ad6e822e63945cf411c1",
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31FactoryStateTransportTest.xml": {
+      "sha256": "a617e696b148d8f026a57edf489481f8c70ecc8045c25f6b2930d9ef2f3e8745",
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31FailureAdapterProductionTest.xml": {
+      "sha256": "40f62238624b79d2d457d41383eac4753e40b71c9237415cebc2acaab9ace375",
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31FailureEntryConsistencyTest.xml": {
+      "sha256": "17183b109329283ab80bb09f8da5b20df016e73c0416004cada6abf521218ea2",
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31FamilyAdmissionTest.xml": {
+      "sha256": "cae80453a8edc39b3a4ac0a53053c789447648bfcde7e87d3ea8380e0592850b",
+      "tests": 7,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31FamilyBudgetResumeTest.xml": {
+      "sha256": "d34287ec7f8cfa1dd5464c72096b14af9e6ec4d93011bdcfe0b70bf421e00b98",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31FamilyCapabilityAcceptanceTest.xml": {
+      "sha256": "8bb07e1118436534f72332f7b2b1236d76f9749e259b4226e7b07242f9c885d3",
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31FamilyExecutionMatrixTest.xml": {
+      "sha256": "39bfb049a3d3dcba99b83a3302134e81627823b5ac06fb0428fcf905ca8cca33",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31FamilyScopeIsolationTest.xml": {
+      "sha256": "d15728570e13083dcbcd9c6b0ff819fa501323d0481ebfa4a3ce646cda53052c",
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31FaultObservationContractTest.xml": {
+      "sha256": "f2af7d095257d10df8afe74d70bf27c817198dd72e8f61f328e242b98028e636",
+      "tests": 6,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31FeatureAdmissionReclaimTest.xml": {
+      "sha256": "48fae1c05a90fc0451a9a35bbf8fe21043faf7c6aad675d61dad08320f7bb2ba",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31FullFactoryProductionTest.xml": {
+      "sha256": "ac4a775253d975210455ec2573af3eb1510f6e7d1a4b2e73e578585102a305b5",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31InjectedCauseChainContractTest.xml": {
+      "sha256": "5a85951ed0761f7ebd17fe27020987534c9c14ff7951c439997149204d18c9a9",
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31KeepMigrationTest.xml": {
+      "sha256": "f42b66a6e12ca90800cf446cf45b7903247ca3fac8c387712a1b67bd19f896aa",
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31LiveHeapAdmissionTest.xml": {
+      "sha256": "c89fdfc82ccdffa8478138987c435800f3eb26eb0d2473719259876edd1b8979",
+      "tests": 5,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31MatrixKindStateTest.xml": {
+      "sha256": "19be37f410dd2e43e4169079769450b4b08066b766a5a6aa82b7014dff5d4e15",
+      "tests": 6,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31MemoryGovernanceTest.xml": {
+      "sha256": "091d1666a52102f938539b485561a2d26a0eda2b4e9c76c0fa0599c40a671f46",
+      "tests": 14,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31MetricReportTest.xml": {
+      "sha256": "2e101fe73336bb7413f71df21858e3cc1ce6d2de6340883c351348b978278c8c",
+      "tests": 13,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31OptionalHeapRecoveryTest.xml": {
+      "sha256": "f3f4ac6edafccb3b1938f7b25dd66aa0916f9a27315bdea1a3cffcd17908d8d2",
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31OwnedModelMaterializationTest.xml": {
+      "sha256": "0354866e26b5fe9ce789dc9cebd0289d6c0a7dbe98f5c9bc42b9c49e58f20163",
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31PairedStudyProtocolTest.xml": {
+      "sha256": "d1b1e2aee4fb54195ec3325d273d6a2f078a6112cadeb4bd414a7b7953f67336",
+      "tests": 7,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31PolicyAstParseBudgetTest.xml": {
+      "sha256": "8e82324f1f14fd5ed30471ba59533b1cc091f0eb25b809203c2cbcdcb9e8c09a",
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31PolicyIdentityOutputContractTest.xml": {
+      "sha256": "681e7dd8b14a0b09520e5337cd4b267126ddc13bbeb1e26bf5bbf4d2c276679d",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31PreparedWriteContractTest.xml": {
+      "sha256": "c8175a54c39f881fe65c823d1699ad6b167948aa85b2ac939353e19ca5a8b1a7",
+      "tests": 13,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31PrivateBackingReuseTest.xml": {
+      "sha256": "61646b05fde4eee7fcdcf5fa7abfe8e69fadc4d448fc587b0514e8efe25a5e94",
+      "tests": 9,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31ProductionReportTest.xml": {
+      "sha256": "9720f850daf796d164cdd6beb339e53049358bb6db76537f5dc0fd95d1c10b3b",
+      "tests": 7,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31ReplayCheckpointEnvelopeTest.xml": {
+      "sha256": "e1ca653f4a45a0f7b640c160ddfbfa0fd9a7e081ce3bbb31c79b5c329a0fd090",
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31ReplayInputIdentityTest.xml": {
+      "sha256": "ffc9c45990be85b699832a8a57f032efce5cd23bb37cb92d8e78e1648521c61c",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31ReplayLibraryAccountingTest.xml": {
+      "sha256": "c5f03017569bb36693cf024fe3246ce297247235635b5631b82ed384a0ea77bc",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31ReplayPerformanceGateTest.xml": {
+      "sha256": "d45afaa62dffaae73421baacd491c94fff38ef227fb757dfd574fd594d14c437",
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31ResearchCapabilityExperimentTest.xml": {
+      "sha256": "c5b2d1bc9a805ce3360f410a6a5d091bde9a21c13c5ca52189c6fda8b3977e38",
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31ResearchHypothesisRegimeTest.xml": {
+      "sha256": "682a5f827bcdadfff6f16961cf430ac37d6a415e102ebc80375f0ee419e48216",
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31ResearchMeasureTablesTest.xml": {
+      "sha256": "9756ed14467a0bb45f6644456977cd5f2c2be863bb2885bf1955a1db3d6c54fa",
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31ResearchResultContractTest.xml": {
+      "sha256": "24d10195db918d3041813a30aea8d68eb5dab2cb9d90f3f4a2e56a92d6ae617d",
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31RuntimeMemoryControlTest.xml": {
+      "sha256": "a1ba228741993ca818ed07a242b123ed52e6a3f76af0d53dfa1393b216b4cbda",
+      "tests": 8,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31ScopedAstLifecycleTest.xml": {
+      "sha256": "cde8c6753ec717db3e735e362c63e00e1a1ec88a90602fb77da5f17831d138bd",
+      "tests": 5,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31SharedFeatureIntegrationTest.xml": {
+      "sha256": "3972a9049b9de401a66b6e89e3ceb761f328b54ca620c092df33caf3cca6e38a",
+      "tests": 9,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31TaskFailureDispositionTest.xml": {
+      "sha256": "e8d0454bb89a229e6799eab42672956af9348d772208bd8198f820c49c2055f1",
+      "tests": 7,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31TaskStatusPrecedenceTest.xml": {
+      "sha256": "0a417639b1a7a7bdc3ebd13788c9e62b73276f20db5534cb0b968dee8590ba21",
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31VerifiedImprovementTest.xml": {
+      "sha256": "d7f7cfa1d2f482fb72a6327bbf2364962863d34cdd2db593116f6b22c7d214c5",
+      "tests": 5,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31WriterOutcomeCountsTest.xml": {
+      "sha256": "3633c601c16fd109886f72d7a04aeada81991d49c6f67e5bf8c9c0eb505b0eae",
+      "tests": 5,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R31WriterReportColumnsTest.xml": {
+      "sha256": "cf1024a8e38dbdbf5ff4592d7c4335a30863a5200a18f6bb0d1f0cb9973696b9",
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R32PublishedModelDuringTrainingTest.xml": {
+      "sha256": "dd37e075fbd1cd4216e533a5f2dfc9ceae04fbf6d8195bf5a9e16407352a2430",
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R335BirthSchedulingCostTest.xml": {
+      "sha256": "f78fb7eeb29d1d0429a58c28534dea54720f83043d4844773e6a331ddeabd121",
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R342StartupFailureDispositionTest.xml": {
+      "sha256": "d0f15e799efee15367a8ae0baef0c630929bfc6e63e0c665760b8d79c4de87b9",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R343ChartEvidenceTest.xml": {
+      "sha256": "fe1002f1842d1e623edb023bb2c3c5a1883512240afde33afde02bc726443e46",
+      "tests": 5,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.R343ResearchConsumptionTest.xml": {
+      "sha256": "49a08449cf9d61f12209b8da9369a76079f56be8fd487e01faf557f30cc8a0a5",
+      "tests": 8,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.RepairBehaviorBirthR30Test.xml": {
+      "sha256": "2fe9b036c86dc5f08384758d419c634f6d542b600672ba586040c61a6d3ca9c7",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.RepairCalibrationRoleR30Test.xml": {
+      "sha256": "4c4df7c8aac4254a1fd558b14ecf73b74c0b6b46b3672f51150c7afec9ac0589",
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.RepairCommitGuardsR30Test.xml": {
+      "sha256": "c253650752d9676c05cd1082fe46c36a7dd7a0e0b402b991b49c37ae1b4e9261",
+      "tests": 5,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.RepairCompatibilityR30Test.xml": {
+      "sha256": "242f132aeb71515557025614ece3bb0a634b9d0d28f4c976d42547846d76918f",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.RepairConfirmationR30Test.xml": {
+      "sha256": "0187af84d8dc4650982a859c08cffc525815baab1b97325ec56f283668e55295",
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.RepairDirectedResearchR30Test.xml": {
+      "sha256": "fb92a6768af8c85b93a1d561071ef6eb2152bca5fafe88fb3ffe52a4e9c3721b",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.RepairFusionStudyR30Test.xml": {
+      "sha256": "c02aafd377f391426890c89e5274d7c44441608333dc2d949311916316e58f16",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.RepairIssueTimelineR30Test.xml": {
+      "sha256": "e975e12bd22e5610dcd2db651c37ba5befeb73cac8c5deaf290b3f1993758d61",
+      "tests": 6,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.RepairLegacyTeacherR30Test.xml": {
+      "sha256": "f9eae4347d16d9bc31119b39e7b41752bb7ee1db552dd9709438f60ed0ed3c74",
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.RepairMatrixEvidenceR30Test.xml": {
+      "sha256": "4a6254e5fd0396028e72ad84357e7d8aa3e5557517c92d9c82c5f0a05fb610d6",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.RepairMatrixR30Test.xml": {
+      "sha256": "4eeff29b390fabdd5c702e6b97b264beceaac35a94a1087975af3e4deafc9b71",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.RepairModelReplayR30Test.xml": {
+      "sha256": "36ed911383046dadfbbe8cefb3a8f79562115ba321da159cab1d1888fbc4241d",
+      "tests": 5,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.RepairNeuralR30Test.xml": {
+      "sha256": "92a50bb1b4a2c12b8ab165b5b5209bf1ab4c94249b7085989d6c5f35af9f27ed",
+      "tests": 6,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.RepairNullBudgetR30Test.xml": {
+      "sha256": "6ae3ea08cc6a60098e26b12d6e2620098a1a2fb337c58e029c0451fd3ce246bb",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.RepairObservatoryR30Test.xml": {
+      "sha256": "a7d72645115c7616a04ae2866e5a54a80384c3a8ff88c1f3db4012a8210a394a",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.RepairPairedResearchR30Test.xml": {
+      "sha256": "ab33f0f328c712213f9c11eb6173660c3a49e2b88384e953227bc81c9086836e",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.RepairReportFactsR30Test.xml": {
+      "sha256": "3bbb2779bd792d979155988ede48d8482c547f0107fbf9ec87cc242cbe9bd9f6",
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.RepairReportIndexR30Test.xml": {
+      "sha256": "919bdcb9fb9a0fcdf337b742cf79726720a2c237c1bfad72164a96037ab88ac2",
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.RepairResearchFrameBoundR30Test.xml": {
+      "sha256": "9b48d60b3b21eec25a0ea1a00d7711a57ecc53e8ec6515cf33f9121c9462101a",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.RepairSetIntersectionR30Test.xml": {
+      "sha256": "9dbfd872e118d3d0b58b3027512cb4471db4cf5cd6a71adbfb9465f874b4868e",
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.RepairStructureStudyR30Test.xml": {
+      "sha256": "f71910b49e4decdb62595d4a572b874c59f5878654cc6bebf76d9ce1b3b20055",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.RepairTaskProgressR30Test.xml": {
+      "sha256": "e5a04ab906fcf3a3965c1b6a5e48dd0ea79a8fe3484b33d908f441706192e3da",
+      "tests": 5,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.RepairWriterLedgerR30Test.xml": {
+      "sha256": "815b18ffa46df689c92d20ffd3c3d67a8cc2b447ec903b7e290bed4a8314fa3c",
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "TEST-com.ethk3.novaonepro.strategyv2.ResearchRegistrationR34Test.xml": {
+      "sha256": "db2d10b44ccd1b4b68f00a8f6a0d467e1661351a015804931ce13dbc844e306c",
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    }
+  }
+}
