@@ -1,0 +1,72 @@
+{
+  "fromRun": "46933462135",
+  "failedSourceCommit": "23688ea6893422fa332c4963f278a8cdef166b35",
+  "failedApkSha256": "5d82339b496536f224d565e09b106770ac9fe0d8c8b4591dd30b407969bc48ce",
+  "replacementSourceCommit": "ecbd31b9a3ddccf55bb3f3749b2aea5eda22a66b",
+  "versionCode": 577311253,
+  "deviceCasesPassed": [
+    "audit-pages",
+    "current",
+    "epoch",
+    "fetch-writer",
+    "rolling"
+  ],
+  "deviceCasesPreviouslyFailed": [
+    "checkpoint",
+    "cold-lineage",
+    "family-killed",
+    "family-refused",
+    "family-resumed",
+    "independent-train",
+    "pin",
+    "pin-refused"
+  ],
+  "previousB04CoverUpgradeOriginal": "b02-field211-predecessor-upgrade.json",
+  "reportScenarioOriginal": "b01-scenario-outcomes.json",
+  "adjustments": [
+    {
+      "cards": [
+        "R344-025",
+        "R344-028"
+      ],
+      "originals": [
+        "b05-native-checkpoint.log",
+        "b05-native-family-killed.log",
+        "b05-native-family-refused.log",
+        "b05-native-family-resumed.log",
+        "b05-native-independent-train.log"
+      ],
+      "cause": "The standalone instrumentation stopped when the original writer rejected accumulated Health fault originals. The resume test then correctly observed a missing proposal.",
+      "action": "Drive the existing Health drain between bounded synthetic fixture stages. Keep the real writer and verify the same persisted artifacts and PID transition."
+    },
+    {
+      "cards": [
+        "R344-026",
+        "R344-027"
+      ],
+      "originals": [
+        "b05-native-pin.log",
+        "b05-native-pin-refused.log"
+      ],
+      "cause": "The fixture supplied 520 input rows while the existing production admission needs three 720-row blocks.",
+      "action": "Supply 2224 unique, contiguous engineering draws through the production history writer. Retain the original production threshold and mandatory policy/replay/lineage readbacks."
+    },
+    {
+      "cards": [
+        "R344-028"
+      ],
+      "originals": [
+        "b05-native-cold-lineage.log"
+      ],
+      "cause": "The SQLite comparison of COALESCE over the numeric parent exposure against rawQuery string binding always rejects even a byte-identical parent.",
+      "action": "Bind the parameter as an integer in the original publication comparison. Local SQLite reproduces match counts 0 before and 1 after, and 0 for a different exposure.",
+      "sqliteReadback": {
+        "beforeExactMatch": 0,
+        "afterExactMatch": 1,
+        "afterDifferentExposure": 0
+      }
+    }
+  ],
+  "next": "Run all mandatory host and signed Android cases on the replacement. Device acceptance is still open.",
+  "historicalOriginalsSha256": "bcf27b73875da224afc4de1adda8c5bdd29df1c8e64e335aceda79ce22505137"
+}

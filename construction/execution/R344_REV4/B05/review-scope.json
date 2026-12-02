@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "23688ea6893422fa332c4963f278a8cdef166b35",
+  "sourceCommit": "ecbd31b9a3ddccf55bb3f3749b2aea5eda22a66b",
   "mode": "RELEASE",
   "issues": {
     "R344-025": {
@@ -49,7 +49,7 @@
       "originIds": [
         "ST05"
       ],
-      "observedChange": "原注册入口复查已落库 AST、独立来源、action 和选择边界，教师和缺状态保持独立等待。冷重生保留原验证和目标 ABI 唯一性。",
+      "observedChange": "原注册入口复查已落库 AST、独立来源、action 和选择边界，教师和缺状态保持独立等待。冷重生发布事务将原父暴露边界作为 SQLite 整数复核，同时保留精确 state/ABI 校验和目标 ABI 唯一性。",
       "productionMethods": [
         "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java::maintain",
         "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java::readProposedR344",
@@ -57,6 +57,7 @@
         "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java::register",
         "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java::commitPreparedCandidateCP5",
         "app/src/main/java/com/ethk3/novaonepro/strategyv2/ColdRebirthR34.java::prepare",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ColdRebirthR34.java::requireParent",
         "app/src/main/java/com/ethk3/novaonepro/strategyv2/ColdRebirthR34.java::step"
       ]
     },
@@ -87,7 +88,7 @@
         "R344-028",
         "R344-029"
       ],
-      "blob": "02afad7b58ee81a5deeab50620d75e6c9f423c89"
+      "blob": "c628260c89f33bee8ab7c848edfd3c2c3aa759f6"
     },
     "app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -98,26 +99,26 @@
         "R344-028",
         "R344-029"
       ],
-      "blob": "fa1d59a409cfc20819f5461fa0f089b6feafad77"
+      "blob": "6fd1244fd6176f762d5f5c5165a96a8d17428006"
     },
     "app/src/androidTest/java/com/ethk3/novaonepro/R344B05CheckpointNativeTest.java": {
-      "reason": "原检查点恢复写收据前重读全部子对象并校验重组状态，区分缺件、坏件和尚未核验。独立历史训练使用新输入和新身份。。原注册入口复查已落库 AST、独立来源、action 和选择边界，教师和缺状态保持独立等待。冷重生保留原验证和目标 ABI 唯一性。。真实晚到 canonical 使连续段变长时构建新 epoch，原缺口、时钟、journal、旧快照保留。准备与发布均核源令牌。",
+      "reason": "原检查点恢复写收据前重读全部子对象并校验重组状态，区分缺件、坏件和尚未核验。独立历史训练使用新输入和新身份。。原注册入口复查已落库 AST、独立来源、action 和选择边界，教师和缺状态保持独立等待。冷重生发布事务将原父暴露边界作为 SQLite 整数复核，同时保留精确 state/ABI 校验和目标 ABI 唯一性。。真实晚到 canonical 使连续段变长时构建新 epoch，原缺口、时钟、journal、旧快照保留。准备与发布均核源令牌。",
       "issueIds": [
         "R344-025",
         "R344-028",
         "R344-029"
       ],
-      "blob": "1ca3672ff924e43f747a1d1f7f1da469cb1ef37c"
+      "blob": "a98ba517925b48a503d45033acfdcf3e61f219b6"
     },
     "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R343TypedRuleDonorAndroidTest.java": {
-      "reason": "原检查点恢复写收据前重读全部子对象并校验重组状态，区分缺件、坏件和尚未核验。独立历史训练使用新输入和新身份。。失去热尾时沿原持久游标恢复固定输入，把同一身份投影接入原演进工作器，缺件时保留原进化游标、RNG 和曝光。。投影写入和精确复用在原租约、原 pin、原时戳和完整持久内容复核后完成，错误保持原分类。。原注册入口复查已落库 AST、独立来源、action 和选择边界，教师和缺状态保持独立等待。冷重生保留原验证和目标 ABI 唯一性。",
+      "reason": "原检查点恢复写收据前重读全部子对象并校验重组状态，区分缺件、坏件和尚未核验。独立历史训练使用新输入和新身份。。失去热尾时沿原持久游标恢复固定输入，把同一身份投影接入原演进工作器，缺件时保留原进化游标、RNG 和曝光。。投影写入和精确复用在原租约、原 pin、原时戳和完整持久内容复核后完成，错误保持原分类。。原注册入口复查已落库 AST、独立来源、action 和选择边界，教师和缺状态保持独立等待。冷重生发布事务将原父暴露边界作为 SQLite 整数复核，同时保留精确 state/ABI 校验和目标 ABI 唯一性。",
       "issueIds": [
         "R344-025",
         "R344-026",
         "R344-027",
         "R344-028"
       ],
-      "blob": "4b2d2c89eb08df3e8a38ee593cb7c8593dba383e"
+      "blob": "4f17393162b9a35f6bc6bda3fbdb10e2a87619a2"
     },
     "app/src/main/java/com/ethk3/novaonepro/ReleaseManifestR926.java": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -128,7 +129,7 @@
         "R344-028",
         "R344-029"
       ],
-      "blob": "723c9d0393de6f3526979b9c932ad2fa8ac63375"
+      "blob": "6c1671c66cd46547415ddec4e9fe8a10532d678c"
     },
     "app/src/main/java/com/ethk3/novaonepro/r952/LongScaleSummaryR80.java": {
       "reason": "真实晚到 canonical 使连续段变长时构建新 epoch，原缺口、时钟、journal、旧快照保留。准备与发布均核源令牌。",
@@ -138,7 +139,7 @@
       "blob": "69eff11f1393f05681cdc52426af7bd6a37832fc"
     },
     "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java": {
-      "reason": "原注册入口复查已落库 AST、独立来源、action 和选择边界，教师和缺状态保持独立等待。冷重生保留原验证和目标 ABI 唯一性。",
+      "reason": "原注册入口复查已落库 AST、独立来源、action 和选择边界，教师和缺状态保持独立等待。冷重生发布事务将原父暴露边界作为 SQLite 整数复核，同时保留精确 state/ABI 校验和目标 ABI 唯一性。",
       "issueIds": [
         "R344-028"
       ],
@@ -157,6 +158,13 @@
         "R344-025"
       ],
       "blob": "bc0bec8e5b09f83d787685a94cc0747aefd9c36b"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ColdRebirthR34.java": {
+      "reason": "原注册入口复查已落库 AST、独立来源、action 和选择边界，教师和缺状态保持独立等待。冷重生发布事务将原父暴露边界作为 SQLite 整数复核，同时保留精确 state/ABI 校验和目标 ABI 唯一性。",
+      "issueIds": [
+        "R344-028"
+      ],
+      "blob": "0f9cb5a03505559ca086b2d2456f22512d6cef33"
     },
     "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputPinR30R1.java": {
       "reason": "失去热尾时沿原持久游标恢复固定输入，把同一身份投影接入原演进工作器，缺件时保留原进化游标、RNG 和曝光。。投影写入和精确复用在原租约、原 pin、原时戳和完整持久内容复核后完成，错误保持原分类。",
@@ -213,7 +221,7 @@
         "R344-028",
         "R344-029"
       ],
-      "blob": "344b37fa200ab55a0498e677d08ea001a9bda99b"
+      "blob": "c9d5099dbb6c0697f1a367318ba3e1c53a0912b0"
     },
     "release/release_identity.properties": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -224,7 +232,7 @@
         "R344-028",
         "R344-029"
       ],
-      "blob": "85dccb82fb908935c6919046ce2f2c1c849cd2fc"
+      "blob": "2e0a21bd2cce360956ea6a1a2290b89b026376de"
     },
     "release/release_manifest.json": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -235,7 +243,7 @@
         "R344-028",
         "R344-029"
       ],
-      "blob": "03ec4dda99093a044efef0427b9d315bb83becd2"
+      "blob": "094075b1b4eb9303911d1eaa8160991e85efdb6d"
     },
     "tools/r342/ci_candidate_tests.py": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -290,7 +298,7 @@
         "R344-028",
         "R344-029"
       ],
-      "blob": "47d16c5803509f65a3cdc20a542840385e558c30"
+      "blob": "62e505e374bd0ee275d0a5f2ac951a3c870fd83e"
     }
   }
 }
