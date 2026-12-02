@@ -256,6 +256,20 @@ public final class R344B04RealtimeNativeTest {
                     .getJSONObject(0).getString("stackPrefixSha256"),"Stack fingerprint points to the original");
             checks.require(window.isNull("fatalCrashCount") && window.isNull("systemExitsAttributedToThisProcessEpoch"),
                     "A caught exception or unbound exit did not increase a fatal count");
+            org.json.JSONObject history=window.getJSONObject("systemExitHistory");
+            checks.equal("ActivityManager.getHistoricalProcessExitReasons",history.getString("source"),
+                    "The report retained the OS source independently of application failure originals");
+            if("BOUNDED_SYSTEM_EXIT_HISTORY".equals(history.getString("status"))){
+                org.json.JSONArray originals=history.getJSONArray("originals");
+                checks.require(originals.length()<=8,"Only the bounded OS history was requested");
+                for(int i=0;i<originals.length();i++){
+                    org.json.JSONObject exit=originals.getJSONObject(i);
+                    checks.equal("UNVERIFIED_PER_EXIT",exit.getString("buildBootAndProcessEpoch"),
+                            "An OS exit without exact scope remained in historical evidence");
+                    checks.require(exit.getString("originalLocator").matches("[0-9a-f]{64}"),
+                            "A stable locator identifies the original OS history tuple");
+                }
+            }
             checks.require(window.getInt("samplePssKiB")>0 && window.getLong("sampleJavaHeapUsedBytes")>0,
                     "The reporting process supplied real point-in-time memory observations");
             checks.noDatabase("ENGINEERING_PROCESS_OBSERVATION","Crash index and report member are persisted outside SQLite");
@@ -264,6 +278,7 @@ public final class R344B04RealtimeNativeTest {
             checks.record("indexSha256",window.getString("indexSha256"));
             checks.record("observationSha256",V51ChecksumEngine.sha256(raw));
             checks.record("pssKiB",window.getInt("samplePssKiB"));
+            checks.record("systemExitStatus",history.getString("status"));
         });
     }
 

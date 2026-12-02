@@ -174,9 +174,53 @@ public final class ReportExportServiceCP4 extends Service {
         Runtime vm=Runtime.getRuntime();
         result.put("sampleJavaHeapUsedBytes",vm.totalMemory()-vm.freeMemory());
         result.put("memorySampleEndElapsedMs",SystemClock.elapsedRealtime());
-        result.put("systemExitSource","LifecycleHealthR963.system_exits");
+        result.put("systemExitHistory",systemExitHistoryR344(app));
         result.put("systemExitsAttributedToThisProcessEpoch",null);
         return com.ethk3.novaonepro.strategyv2.JsonR27.write(result);
+    }
+
+    private static java.util.Map<String,Object> systemExitHistoryR344(Context app){
+        java.util.Map<String,Object> out=new java.util.LinkedHashMap<>();
+        out.put("source","ActivityManager.getHistoricalProcessExitReasons");
+        out.put("observedWallMs",System.currentTimeMillis());
+        out.put("observedElapsedMs",SystemClock.elapsedRealtime());
+        if(android.os.Build.VERSION.SDK_INT<30){
+            out.put("status","UNAVAILABLE_BELOW_API_30");
+            return out;
+        }
+        try{
+            android.app.ActivityManager manager=(android.app.ActivityManager)app.getSystemService(Context.ACTIVITY_SERVICE);
+            if(manager==null){
+                out.put("status","UNKNOWN_ACTIVITY_MANAGER");
+                return out;
+            }
+            java.util.List<android.app.ApplicationExitInfo> rows=manager.getHistoricalProcessExitReasons(app.getPackageName(),0,8);
+            if(rows==null){
+                out.put("status","UNKNOWN_SYSTEM_HISTORY");
+                return out;
+            }
+            java.util.List<Object> originals=new java.util.ArrayList<>();
+            for(android.app.ApplicationExitInfo original:rows){
+                if(originals.size()==8)break;
+                java.util.Map<String,Object> item=new java.util.LinkedHashMap<>();
+                item.put("pid",original.getPid());item.put("process",original.getProcessName());
+                item.put("wallMs",original.getTimestamp());item.put("reason",original.getReason());
+                item.put("status",original.getStatus());item.put("importance",original.getImportance());
+                item.put("pssKiB",original.getPss());item.put("rssKiB",original.getRss());
+                String material=app.getPackageName()+"|"+original.getProcessName()+"|"+original.getPid()
+                        +"|"+original.getTimestamp()+"|"+original.getReason()+"|"+original.getStatus();
+                item.put("originalLocator",V51ChecksumEngine.sha256(material));
+                item.put("buildBootAndProcessEpoch","UNVERIFIED_PER_EXIT");
+                originals.add(item);
+            }
+            out.put("status","BOUNDED_SYSTEM_EXIT_HISTORY");
+            out.put("originals",originals);
+        }catch(RuntimeException unavailable){
+            Error fatal=com.ethk3.novaonepro.strategyv2.FailureDispositionR31.processFatalCause(unavailable);
+            if(fatal!=null)throw fatal;
+            out.put("status","UNKNOWN_SYSTEM_HISTORY:"+unavailable.getClass().getSimpleName());
+        }
+        return out;
     }
 
     private static String backgroundRuntimeObservationR31(Context app)throws Exception{

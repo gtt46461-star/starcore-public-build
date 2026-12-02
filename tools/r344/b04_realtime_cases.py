@@ -126,6 +126,7 @@ def read_native(raw, case, identity, verify_native_log, case_readback):
                 and scope["target"] is None and scope["notApplicableReason"]
                 and result["matchingAppEvents"] == 1 and result["foreignScopeEntries"] == 1
                 and type(result["pssKiB"]) is int and result["pssKiB"] > 0
+                and result["systemExitStatus"] == "BOUNDED_SYSTEM_EXIT_HISTORY"
                 and all(re.fullmatch("[0-9a-f]{64}", result[key]) for key in ("indexSha256", "observationSha256")),
                 "SCOPED_PROCESS_INDEX")
         return {"scope": scope, "readback": result}
