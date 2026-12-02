@@ -1,0 +1,20 @@
+{
+  "nextBatch": "B05",
+  "states": {
+    "B00": "SIGNED_ENGINEERING_ACCEPTED",
+    "B01": "SIGNED_ENGINEERING_ACCEPTED",
+    "B02": "SIGNED_ENGINEERING_ACCEPTED",
+    "B03": "SIGNED_ENGINEERING_ACCEPTED",
+    "B04": "SIGNED_ENGINEERING_ACCEPTED",
+    "B05": "ACTIVE",
+    "B06": "NOT_STARTED",
+    "B07": "NOT_STARTED",
+    "B08": "NOT_STARTED",
+    "B09": "NOT_STARTED",
+    "B10": "NOT_STARTED",
+    "B11": "NOT_STARTED"
+  },
+  "engineeringSequenceComplete": false,
+  "userReportReview": "REPORT_220_RECEIVED_OPEN_FINDINGS",
+  "naturalQuality": "NOT_PROVEN"
+}
