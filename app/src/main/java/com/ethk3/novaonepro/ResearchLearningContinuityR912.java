@@ -292,9 +292,11 @@ public final class ResearchLearningContinuityR912 {
             final int lane=Integer.parseInt(task.candidate.substring(5));
             long remaining=Math.min(Math.min(1000L,Math.max(1L,budgetMs))-Math.max(0L,TimeSourceR811.monoNowMs()-started),ResearchWorkBudgetR927.remainingMs());
             String outcome;
+            long laneSliceMs=0L;
             if(remaining<=150)outcome="YIELD:CLAIM_SLICE_EXHAUSTED";
             else {
                 long slice=Math.min(lane==0||lane==1||lane==6||lane==13||lane==14||lane==17||lane==18?850L:350L,remaining-150);
+                laneSliceMs=slice;
                 ResearchWorkBudgetR927.Scope child=ResearchWorkBudgetR927.enter(slice);
                 try{outcome=runLane(store,lane,slice);}
                 catch(ResearchWorkBudgetR927.Yield y){outcome="YIELD:"+y.getMessage();}
@@ -326,6 +328,8 @@ public final class ResearchLearningContinuityR912 {
             states.put("r912_research_continuity_status",status);
             states.put("r956_continuity_lane_summary",status);
             states.put("r912_research_continuity_at",Long.toString(System.currentTimeMillis()));
+            if(lane==13)states.put("r344_lane13_training_admission",BuildConfig.SOURCE_COMMIT_R26+"|"+task.id
+                    +'|'+task.owner+'|'+task.generation+'|'+budgetMs+'|'+remaining+'|'+laneSliceMs+'|'+detail);
             // The lane receipt is authoritative and already committed above.
             store.trySetTelemetryStatesR77(states);
             return new Result(terminal,status,lane==4&&detail.startsWith("UPDATED")?1:0,0,0,terminal?1:0,terminal?0:1,detail.contains("ERROR")?1:0);

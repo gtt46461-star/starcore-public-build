@@ -1509,12 +1509,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6d0cc7f240d611f7e47fd4c7c618ed21c73b13c74fd475d4efbc8f5e085705d5",
+      "after_sha256": "b70f4286de368003be16884b873b69a7ed5c276aa47531c32a9ba58e89673079",
       "before_role": "NUMERIC",
       "before_sha256": "a5798f5119e48eae96eec9f690857eaabbb74f1b7ef413f086a2e68c85505692",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchLearningContinuityR912.java",
-      "rationale": "Keep the existing Director running while rolling training or freeze is queued. Retain the existing dependency role and invalidate prior numerical qualification.",
-      "reviewer": "STARCORE R34.4 exact 211 source review"
+      "rationale": "Keep the existing Director running while rolling training or freeze is queued. Retain the existing dependency role and invalidate prior numerical qualification. R344-031 record lane 13 owner, fence and slice on the existing continuation telemetry.",
+      "reviewer": "STARCORE B06 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -2562,12 +2562,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e30ccd718219c953ef24536060ad113da8b3c90b84153ceba8ee079fd998ea8b",
+      "after_sha256": "e4d869ae64a0bfd5035a070241939dbd9dd974abcc9f5f1f661d362134e91735",
       "before_role": "NUMERIC",
       "before_sha256": "06728a0fe86772ce81d561cfa326186be9a89e6dfd67ddc353c277af57ff7c2c",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java",
-      "rationale": "Give ready rolling work the same reservation and verify durable family training from its original factory. Retain the existing dependency role and invalidate prior numerical qualification.",
-      "reviewer": "STARCORE R34.4 exact 211 source review"
+      "rationale": "Give ready rolling work the same reservation and verify durable family training from its original factory. Retain the existing dependency role and invalidate prior numerical qualification. R344-031 retain original training reserve and record usable slice and advancement.",
+      "reviewer": "STARCORE B06 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -2598,7 +2598,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b81e0e08318b09092ffa096bdd72135e6bb555a542a35c11edb696a5bbee3d44",
+      "after_sha256": "9b4c5f22b7774b821e49c95da051165c1cc962ccf842784d2cc7e9f019a3b508",
       "before_role": "NUMERIC",
       "before_sha256": "2c96882963d15d6c8c171977d4b8ac2aee7329a7dafa801043e0e7e961840323",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java",
@@ -5964,12 +5964,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8422563574089d27f5d6808482f0d61ef777bae701b645de66f51714e8e4b0e7",
+      "after_sha256": "cac32a36a6d36405dff2bed620c4abf64b89e852046af149928e8c391a1c91ae",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java",
-      "rationale": "R344-018/020 move the original runtime-base startup migration to the existing dedicated handle without changing schema, proof, or journal ownership.",
-      "reviewer": "STARCORE B04 REV4"
+      "rationale": "R344-018/020 move the original runtime-base startup migration to the existing dedicated handle without changing schema, proof, or journal ownership. R344-031 record the exact outer source owner fence and before/after admitted budget.",
+      "reviewer": "STARCORE B06 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "d96baeaccacdaa2cf984944661783b3acd1e69d8d8d28f2e37f3476da1e8bd4a",
+  "reviewed_input_provenance_sha256": "162359041e97a5bae9598bad94347afe1d34b3f9b35f309c719595d564c016d2",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

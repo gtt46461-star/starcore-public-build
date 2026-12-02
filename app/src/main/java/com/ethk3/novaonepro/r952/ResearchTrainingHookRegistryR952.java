@@ -256,8 +256,22 @@ public final class ResearchTrainingHookRegistryR952 {
             // TRAIN_CANDIDATE is advanced past before decoding its pinned input.
             // This is admission only: no numerical/evidence or lease state changes.
             long minimumNs=selected==0?125_000_000L:250_000_000L;
-            if(endNs-System.nanoTime()<minimumNs
-                    ||com.ethk3.novaonepro.ResearchWorkBudgetR927.remainingMs()<minimumNs/1_000_000L)return null;
+            long remainingMs=Math.max(0L,Math.min((endNs-System.nanoTime())/1_000_000L,
+                    com.ethk3.novaonepro.ResearchWorkBudgetR927.remainingMs()));
+            if(remainingMs<minimumNs/1_000_000L){
+                if("TRAIN_CANDIDATE".equals(TRAINING_SLOTS[selected])){
+                    Map<String,Object> refusal=new LinkedHashMap<>();
+                    refusal.put("sourceCommit",BuildConfig.SOURCE_COMMIT_R26);
+                    refusal.put("slot",TRAINING_SLOTS[selected]);
+                    refusal.put("budgetBeforeMs",remainingMs);
+                    refusal.put("minimumMs",minimumNs/1_000_000L);
+                    refusal.put("result","YIELD_BEFORE_CLAIM");
+                    db.execSQL("INSERT OR REPLACE INTO app_state(state_key,state_value,updated_at) VALUES(?,?,?)",
+                            new Object[]{DEVELOPMENT_ADMISSION_OBSERVATION_R344,StrictCanonicalJson.writeContext(refusal),
+                                    System.currentTimeMillis()});
+                }
+                return null;
+            }
             db.execSQL("INSERT OR REPLACE INTO app_state(state_key,state_value,updated_at) VALUES('cp11_training_subslot',?,?)",new Object[]{Integer.toString((selected+1)%TRAINING_SLOTS.length),System.currentTimeMillis()});
             return TRAINING_SLOTS[selected];
         },null);

@@ -321,7 +321,14 @@ public final class ResearchDirectorR952 {
             long end=slot.equals("TRAIN")||slot.equals("RESEARCH")||slot.equals("EVOLVE")||slot.equals("IMPORT")
                     ?overallEnd-75_000_000L:Math.min(overallEnd-75_000_000L,System.nanoTime()+250_000_000L);
             try {
-                total+=runDirectorSlotR65(store,slot,end);
+                long beforeMs=Math.max(0L,(end-System.nanoTime())/1_000_000L);
+                int advanced=runDirectorSlotR65(store,slot,end);
+                total+=advanced;
+                if("TRAIN".equals(slot)){
+                    long afterMs=Math.max(0L,(end-System.nanoTime())/1_000_000L);
+                    store.trySetTelemetryStatesR77(java.util.Collections.singletonMap("r344_director_train_admission",
+                            BuildConfig.SOURCE_COMMIT_R26+"|TRAIN|"+beforeMs+'|'+afterMs+'|'+advanced));
+                }
             } catch (DevelopmentProductionCP12.Wait pending) {
                 // The six-slot cursor is already committed. Preserve the owner's
                 // input and let another eligible slot use the current time budget.

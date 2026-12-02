@@ -111,6 +111,8 @@ public final class R344B06TrainingNativeTest {
                 checks.require(!ResearchTrainingHookRegistryR952.drainTrainingSlotCP11(store,
                         System.nanoTime() + 175_000_000L), "A short slice must yield");
                 checks.equal("1", store.getState("cp11_training_subslot", ""), "The selected owner remains next");
+                org.json.JSONObject budgetRefusal = new org.json.JSONObject(store.getState("r344_development_admission", ""));
+                checks.equal("YIELD_BEFORE_CLAIM", budgetRefusal.getString("result"), "Read the actual subslot reason");
                 checks.equal("PENDING|0", text(db, "SELECT status||'|'||attempt_count FROM "
                         + ResearchTaskQueueR967.TABLE + " WHERE task_id=?", fixed), "A refused slice claims no task");
 
@@ -147,6 +149,11 @@ public final class R344B06TrainingNativeTest {
                     SystemClock.sleep(80L);
                 }
                 String outerStatus = store.getState("r912_research_continuity_status", "");
+                String runtimeAdmission = store.getState("r344_runtime_training_admission", "");
+                String laneAdmission = store.getState("r344_lane13_training_admission", "");
+                String directorAdmission = store.getState("r344_director_train_admission", "");
+                checks.require(!runtimeAdmission.isEmpty() && !laneAdmission.isEmpty() && !directorAdmission.isEmpty(),
+                        "Read back the source, fence and slice through the original owner chain");
                 Map<String, Object> models = new LinkedHashMap<>();
                 for (Map.Entry<Family, String> entry : tasks.entrySet()) {
                     String id = entry.getValue();
@@ -164,6 +171,7 @@ public final class R344B06TrainingNativeTest {
                 checks.record("trainOwner", Map.of("models", models, "claims", observedClaims,
                         "cursorObservations", cursorObservations, "lane13", outerStatus,
                         "runtimeTask", "modern-research-continuity", "shortSliceRetainedSubslot", true,
+                        "admissionChain", List.of(runtimeAdmission, laneAdmission, directorAdmission),
                         "real", 0, "certificate", 0, "rollingEvents", 0));
                 checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",
                         RuntimeObservationScopeR341.databaseIdentity(db), "Original runtime and freeze owners on isolated history");
@@ -173,6 +181,227 @@ public final class R344B06TrainingNativeTest {
                 else store.close();
             }
         });
+    }
+
+    @Test public void changingInputProtocolOrFenceCannotPublishTraining() throws Exception {
+        Field173NativeEvidence.run((app, checks) -> {
+            DbStore store = R343TrainingNativeTest.open(app);
+            try {
+                prepareHistory(store, checks);
+                String task = register(store, Family.FREQUENCY);
+                SQLiteDatabase db = store.readable();
+                String queue = ResearchTaskQueueR967.TABLE;
+                String candidate = text(db, "SELECT candidate_id FROM " + queue + " WHERE task_id=?", task);
+                String protocol = text(db, "SELECT stream_seq FROM " + queue + " WHERE task_id=?", task);
+                String input = text(db, "SELECT input_hash FROM " + queue + " WHERE task_id=?", task);
+                String target = text(db, "SELECT target_issue FROM " + queue + " WHERE task_id=?", task);
+                String action = text(db, "SELECT authority_ref FROM " + queue + " WHERE task_id=?", task);
+                ResearchTaskQueueR967.Lease stale = claimOriginal(store, candidate);
+                checks.equal(task, stale.id, "Hold the exact original lease");
+                R344B05CheckpointNativeTest.drainWriter(store);
+                checks.require(store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("B06_STALE_LEASE_TEST_RELEASE",
+                        tx -> ResearchTaskQueueR967.yield(tx, stale, stale.cursor, "B06_TEST_RECLAIM", 0)),
+                        "The real queue durably releases the original lease");
+                ResearchTaskQueueR967.Lease current = claimOriginal(store, candidate);
+                checks.require(current.generation > stale.generation, "The original task was reclaimed at a new fence");
+                RuntimeException rejected = assertThrows(RuntimeException.class,
+                        () -> store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("B06_STALE_TRAIN_COMPLETION", tx -> {
+                            ResearchTaskQueueR967.complete(tx, stale, hash("untrusted stale task output"));
+                            return true;
+                        }));
+                checks.require(causeContains(rejected, "R967_STALE_TASK_LEASE"), "The real completion method refuses the stale lease");
+                checks.equal("RUNNING", text(db, "SELECT status FROM " + queue + " WHERE task_id=?", task),
+                        "The current original task is still owned");
+                R344B05CheckpointNativeTest.drainWriter(store);
+                store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("B06_REFUSAL_FIXTURE", tx -> {
+                    if (!ResearchTaskQueueR967.yield(tx, current, current.cursor, "B06_TEST_ISOLATE", 60_000L))
+                        throw new IllegalStateException("Current task must be preserved");
+                    ResearchTaskQueueR967.enqueue(tx, "TRAIN_CANDIDATE", candidate, target, hash(protocol + "changed"),
+                            input, action);
+                    ResearchTaskQueueR967.enqueue(tx, ResearchTaskQueueR967.POST_TRAIN, "B06-legacy-post",
+                            target, protocol, input, action);
+                    return true;
+                });
+                ResearchTaskQueueR967.Lease wrongProtocol = claimOriginal(store, candidate);
+                checks.require(!wrongProtocol.sequence.equals(protocol), "Exercise the altered protocol in the real prepare entry");
+                RuntimeException protocolRefusal = assertThrows(RuntimeException.class, () ->
+                        DevelopmentProductionCP12.prepareBatch(store, wrongProtocol, System.nanoTime() + 1_500_000_000L));
+                checks.require(causeContains(protocolRefusal, "TRAIN_PROTOCOL_CAS"), "Changed original protocol stops before numerical state");
+                R344B05CheckpointNativeTest.drainWriter(store);
+                store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("B06_INPUT_REFUSAL_FIXTURE", tx -> {
+                    ResearchTaskQueueR967.yield(tx, wrongProtocol, wrongProtocol.cursor, "B06_TEST_ISOLATE", 60_000L);
+                    ResearchTaskQueueR967.enqueue(tx, "TRAIN_CANDIDATE", "B06-mismatched-input", target,
+                            protocol, hash(input + "changed"), action);
+                    return true;
+                });
+                ResearchTaskQueueR967.Lease wrongInput = claimOriginal(store, "B06-mismatched-input");
+                checks.require(!wrongInput.inputHash.equals(input), "Exercise the changed input through the real prepare entry");
+                RuntimeException inputRefusal = assertThrows(RuntimeException.class, () ->
+                        DevelopmentProductionCP12.prepareBatch(store, wrongInput, System.nanoTime() + 1_500_000_000L));
+                checks.require(causeContains(inputRefusal, "TRAIN_PROTOCOL_CAS"), "Changed original input stops before numerical state");
+                checks.equal(0L, count(db, "SELECT count(*) FROM r952_artifact"), "No artifacts from stale fence or altered inputs");
+                checks.equal(0L, count(db, "SELECT count(*) FROM research_development_receipt_v2"), "No development receipts");
+                checks.equal(0L, count(db, "SELECT count(*) FROM research_task_checkpoint_v2"), "No numerical progress was counted");
+                checks.equal("PENDING", text(db, "SELECT status FROM " + queue + " WHERE candidate_id='B06-legacy-post'"),
+                        "Old POST work cannot count as an original modern TRAIN");
+                requireNoAuthority(db, checks);
+                checks.record("lineageRefusal", Map.of("task", task, "staleFence", stale.generation, "currentFence", current.generation,
+                        "staleReason", "R967_STALE_TASK_LEASE", "protocolReason", protocolRefusal.getMessage(),
+                        "inputReason", inputRefusal.getMessage(), "postStatus", "PENDING", "artifacts", 0, "receipts", 0));
+                scope(checks, store, "Original queue and training refusal with independent engineering inputs");
+            } finally { store.close(); }
+        });
+    }
+
+    private static ResearchTaskQueueR967.Lease claimOriginal(DbStore store, String candidate) {
+        R344B05CheckpointNativeTest.drainWriter(store);
+        ResearchTaskQueueR967.Lease lease = store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("B06_EXACT_CLAIM_TEST",
+                tx -> ResearchTaskQueueR967.claimFor(tx, "TRAIN_CANDIDATE", candidate, System.currentTimeMillis()));
+        assertNotNull("Claim the intended original task", lease);
+        return lease;
+    }
+
+    private static boolean causeContains(Throwable error, String code) {
+        for (int depth = 0; error != null && depth < 16; depth++, error = error.getCause()) {
+            if (error.getMessage() != null && error.getMessage().contains(code)) return true;
+        }
+        return false;
+    }
+
+    @Test public void expertTrainsFromExactFrozenTeacherContexts() throws Exception {
+        Field173NativeEvidence.run((app, checks) -> {
+            DbStore store = R343TrainingNativeTest.open(app);
+            try {
+                SQLiteDatabase db = store.readable();
+                List<Models.Draw> chronological = history(1500);
+                int initial = 1050;
+                checks.equal(initial, R344B05CheckpointNativeTest.saveHistory(store, chronological.subList(0, initial)),
+                        "Original chronological fixture before teacher freeze");
+                for (int page = 0; page < 3; page++) {
+                    R344B05CheckpointNativeTest.drainWriter(store);
+                    SettlementTaskStoreR36.terminalizeAuditedNoPredrawBacklog(store, 500);
+                }
+                long deadline = System.nanoTime() + 190_000_000_000L;
+                while (!AtomCatalogImportCP12.completeCP12(db)) {
+                    checks.require(System.nanoTime() < deadline, "Pinned atom catalog must finish");
+                    R344B05CheckpointNativeTest.drainWriter(store);
+                    AtomCatalogImportCP12.drainOneCP12(store, deadline);
+                }
+                String frequency = register(store, Family.FREQUENCY);
+                finishOwnedTraining(store, frequency);
+                String omission = register(store, Family.OMISSION);
+                finishOwnedTraining(store, omission);
+                Map<String, Object> first = modelReceipt(db, frequency, checks);
+                Map<String, Object> second = modelReceipt(db, omission, checks);
+                FrozenCandidateAdapterR958.Frozen[] teachers = {
+                        FrozenCandidateAdapterR958.load(db, (String) first.get("freeze")),
+                        FrozenCandidateAdapterR958.load(db, (String) second.get("freeze"))
+                };
+                checks.require(teachers[0] != null && teachers[1] != null && !teachers[0].structure.equals(teachers[1].structure),
+                        "Two distinct native teacher checkpoints, models, receipts and freezes reopen");
+                // Prospective context preparation is executed before a target is inserted.
+                // Virtual timestamps and resulting authority rows belong only to this isolated test.
+                long virtual = System.currentTimeMillis() + 900_000L;
+                for (int index = initial; index < chronological.size(); index++) {
+                    Models.Draw draw = chronological.get(index);
+                    draw.openTime = virtual + (index - initial) * 60_000L;
+                    draw.fetchTime = draw.openTime + 100L;
+                    PITSnapshotContractR952 pit = PITSnapshotContractR952.capture(store, draw.issue, 100);
+                    List<ContextRow> contexts = new ArrayList<>(2);
+                    for (FrozenCandidateAdapterR958.Frozen teacher : teachers) {
+                        try (FrozenGraphContextCP4 context = FrozenCandidateAdapterR958.prepareContextCP8(
+                                db, teacher, pit, System.currentTimeMillis())) {
+                            String json = context.canonicalJson();
+                            ExpertRef ref = new ExpertRef(teacher.structure, teacher.modelHash,
+                                    teacher.ast.graphSpec.manifest.hash, teacher.ast.position);
+                            double[] probability = HistoricalTrainingReceiptCP12.replayOwnTeacherCP12(teacher.ast, teacher.model,
+                                    StrictCanonicalJson.readContextObject(json), context.contextHash, ref, draw.issue, draw.openTime).probabilities();
+                            List<Integer> digits = new ArrayList<>();
+                            for (int digit = 1; digit <= probability.length; digit++) digits.add(digit);
+                            digits.sort((a, b) -> {
+                                int byScore = Double.compare(probability[b - 1], probability[a - 1]);
+                                return byScore == 0 ? Integer.compare(a, b) : byScore;
+                            });
+                            int[] top = digits.subList(0, 3).stream().mapToInt(Integer::intValue).sorted().toArray();
+                            double score = probability[top[0] - 1] + probability[top[1] - 1] + probability[top[2] - 1];
+                            contexts.add(new ContextRow(teacher.id, teacher.ast.position, context.contextHash, json, context.frozenAt, top, score));
+                        }
+                    }
+                    checks.require(store.getDrawByIssue(draw.issue) == null, "No target label was read during teacher context preparation");
+                    R344B05CheckpointNativeTest.drainWriter(store);
+                    store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("B06_EXPERT_TEST_PREDRAW", tx -> {
+                        for (ContextRow row : contexts) {
+                            String record = hash("B06_ENGINEERING_CONTEXT|" + draw.issue + '|' + row.candidate + '|' + row.hash);
+                            tx.execSQL("INSERT INTO " + FrozenCandidateAdapterR958.PREDRAW
+                                    + "(target_issue,candidate_id,record_hash,input_hash,position,n1,n2,n3,score,captured_at,frozen_context,context_hash)"
+                                    + " VALUES(?,?,?,?,?,?,?,?,?,?,?,?)", new Object[]{draw.issue,row.candidate,record,pit.snapshotHash,
+                                    row.position,row.top[0],row.top[1],row.top[2],row.score,row.at,row.json,row.hash});
+                        }
+                        return true;
+                    });
+                    checks.equal(1, store.saveDraws(List.of(draw)), "Store the synthetic actual only after both teacher contexts");
+                    String drawHash = com.ethk3.novaonepro.DrawHashR36.sha256V2(draw);
+                    R344B05CheckpointNativeTest.drainWriter(store);
+                    store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("B06_EXPERT_TEST_AUTHORITATIVE_HISTORY", tx -> {
+                        // Isolated settled-history fixture, with the actual row from the history owner.
+                        // Its role is bound development only. No certificate or natural label is seeded.
+                        tx.execSQL("UPDATE " + DbHelper.TABLE_R36_SETTLEMENT_TASK
+                                + " SET status='COMPLETED',completed_at=?,updated_at=?,eligibility='ELIGIBLE_PREDRAW',"
+                                + " settlement_hash=?,terminal_code='B06_ENGINEERING_BOUND_HISTORY' WHERE target_issue=? AND draw_hash=?",
+                                new Object[]{draw.fetchTime, draw.fetchTime,
+                                        hash("B06_ENGINEERING_BOUND_HISTORY|" + drawHash), draw.issue, drawHash});
+                        assertEquals(1L, count(tx, "SELECT changes()"));
+                        return true;
+                    });
+                }
+                String task = "";
+                long end = SystemClock.elapsedRealtime() + 180_000L;
+                for (int attempt = 0; !task.matches("[a-f0-9]{64}") && attempt < 455 && SystemClock.elapsedRealtime() < end; attempt++) {
+                    try {
+                        chooseFamily(store, Family.EXPERT);
+                        task = ModernFamilyFactoryCP12.maintain(store, System.nanoTime() + 6_000_000_000L);
+                    } catch (DevelopmentProductionCP12.Wait page) {
+                        if (!"PREPARING_TRAINING_INPUT".equals(page.reason)) throw page;
+                    }
+                }
+                checks.require(task.matches("[a-f0-9]{64}"), "The original bound registration must emit one Expert TRAIN");
+                finishOwnedTraining(store, task);
+                Map<String, Object> model = modelReceipt(db, task, checks);
+                String trained = text(db, "SELECT model_payload FROM r952_artifact WHERE artifact_hash=?", (String) model.get("artifact"));
+                List<ExpertRef> refs = Model.parse(trained).modern().experts;
+                checks.equal(2, refs.size(), "Both original frozen teachers enter the trained model");
+                Map<String, String> installed = new LinkedHashMap<>();
+                for (ExpertRef ref : refs) installed.put(ref.freezeHash, ref.modelHash);
+                checks.equal(Map.of(teachers[0].structure, teachers[0].modelHash, teachers[1].structure, teachers[1].modelHash),
+                        installed, "The expert model binds the exact two source model hashes");
+                checks.equal(900L, count(db, "SELECT count(*) FROM " + FrozenCandidateAdapterR958.PREDRAW),
+                        "Read the two independently evaluated contexts for each virtual target");
+                checks.require(count(db, "SELECT count(*) FROM research_training_protocol_attachment_cp12 WHERE protocol_hash=?",
+                        (String) model.get("protocol")) > 0, "The real protocol persisted its original bound receipt attachments");
+                requireNoAuthority(db, checks);
+                checks.record("expertTraining", Map.of("model", model, "teacherModels", installed, "contexts", 900,
+                        "qualityScope", "ISOLATED_BOUND_DEVELOPMENT"));
+                scope(checks, store, "Original expert training and freeze on isolated virtual chronological receipts");
+            } finally { store.close(); }
+        });
+    }
+
+    private static final class ContextRow {
+        final String candidate, hash, json;
+        final int position;
+        final long at;
+        final int[] top;
+        final double score;
+
+        ContextRow(String candidate, int position, String hash, String json, long at, int[] top, double score) {
+            this.candidate = candidate;
+            this.position = position;
+            this.hash = hash;
+            this.json = json;
+            this.at = at;
+            this.top = top;
+            this.score = score;
+        }
     }
 
     private static final String ORIGINAL_RULE_TASK = "678d059b7207c6f2ec712c0cdd906dbc201357a61632236b8019af0c67ce740f";
@@ -552,13 +781,17 @@ public final class R344B06TrainingNativeTest {
         return result;
     }
 
-    private static String register(DbStore store, Family family) {
+    private static void chooseFamily(DbStore store, Family family) {
         R344B05CheckpointNativeTest.drainWriter(store);
         store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("CP12_FAMILY_WHEEL", db -> {
             db.execSQL("UPDATE " + ModernFamilyFactoryCP12.WHEEL + " SET next_family=? WHERE singleton=1",
                     new Object[]{family.ordinal()});
             return 0;
         });
+    }
+
+    private static String register(DbStore store, Family family) {
+        chooseFamily(store, family);
         String task = ModernFamilyFactoryCP12.maintain(store, System.nanoTime() + 15_000_000_000L);
         assertTrue("Factory must enqueue " + family + ": " + task, task.matches("[a-f0-9]{64}"));
         return task;

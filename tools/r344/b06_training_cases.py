@@ -24,6 +24,8 @@ TEST_CLASS = "r952.R344B06TrainingNativeTest#"
 METHODS = {
     "kernels": "originalKernelsRecoverIdenticalNumericalStatesAndValidation",
     "owner": "runtimeOwnerTrainsAndFreezesIndependentFamilies",
+    "expert": "expertTrainsFromExactFrozenTeacherContexts",
+    "lineage-refusals": "changingInputProtocolOrFenceCannotPublishTraining",
     "kill-before": "stageAndKillInsideOriginalFeatureTransaction",
     "kill-after": "reopenRollbackCommitAndKillAfterFeaturePage",
     "restart": "resumeTheCommittedFeaturePageAndFinishOriginalModel",
@@ -34,7 +36,7 @@ DEATH_CASES = {"kill-before", "kill-after"}
 FORMAL = {
     "R344-030": ("b06-exact-rule-valid.json", "b06-exact-rule-reject.json", ("rule",)),
     "R344-031": ("field211-b06-train-lineage-valid.json", "field211-b06-train-lineage-reject.json",
-                 ("kernels", "owner", "kill-before", "kill-after", "restart", "continuous", "rule")),
+                 ("kernels", "owner", "expert", "lineage-refusals", "kill-before", "kill-after", "restart", "continuous", "rule")),
 }
 
 
@@ -210,7 +212,7 @@ def run_device(serial, build, output):
                 new.unlink()
                 historical["signedDeviceTransfer"] = stage_rule(serial, scope, identity, payload, output)
                 output.joinpath("b06-historical-input.json").write_text(json.dumps(historical, indent=2) + "\n")
-            result = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=990 if case == "owner" else 530)
+            result = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=950 if case in ("owner", "expert") else 530)
             path.write_bytes(result.stdout)
             if case not in DEATH_CASES:
                 result.check_returncode()
@@ -248,7 +250,7 @@ def project_formal_originals(current, get, apk, run):
                     ("task", "input", "protocol", "artifact", "model", "receipt", "validation", "weights", "tape"))
                 and model["attempts"] > 0 and 300 <= model["trainRows"] <= 1200
                 and model["freezeTarget"] > model["trainedUntil"], "MODEL_RECEIPT_PIT")
-        require(model["optimizerSteps"] == 0 if model["kind"] == "FIXED_GRAPH"
+        require(model["optimizerSteps"] == 0 if model["kind"] in ("FIXED_GRAPH", "HISTOGRAM_TREE")
                 else model["optimizerSteps"] > 0, "KERNEL_ACTUAL_OPTIMIZER")
 
     kernels = read("kernels", "numericalCheckpointParity")
@@ -257,12 +259,17 @@ def project_formal_originals(current, get, apk, run):
     require(set(kernels) == set(expected.values()), "ALL_SIX_ACTUAL_NUMERICAL_KERNELS")
     for kind, kernel in kernels.items():
         require(re.fullmatch("[a-f0-9]{64}", kernel["model"]) and re.fullmatch("[a-f0-9]{64}", kernel["tape"])
-                and (kernel["optimizerSteps"] == 0 if kind == "FIXED_GRAPH" else kernel["optimizerSteps"] > 0),
-                "NUMERICAL_MODEL_AND_TAPE_" + kind)
+                and (kernel["optimizerSteps"] == 0 if kind in ("FIXED_GRAPH", "HISTOGRAM_TREE")
+                     else kernel["optimizerSteps"] > 0)
+                and (kind != "HISTOGRAM_TREE" or kernel["treeNodes"] > 1), "NUMERICAL_MODEL_AND_TAPE_" + kind)
     owner = read("owner", "trainOwner")
-    require({family: result["kind"] for family, result in owner["models"].items()} == expected
+    require({family: result["kind"] for family, result in owner["models"].items()} ==
+            {family: kind for family, kind in expected.items() if family != "EXPERT"}
             and owner["real"] == owner["certificate"] == owner["rollingEvents"] == 0
-            and owner["shortSliceRetainedSubslot"], "ALL_SIX_PRODUCTION_RECEIPTS")
+            and owner["shortSliceRetainedSubslot"], "INDEPENDENT_PRODUCTION_RECEIPTS")
+    require(len(owner["admissionChain"]) == 3
+            and all(row.startswith(identity["sourceCommit"] + "|") for row in owner["admissionChain"]),
+            "RUNTIME_LANE_DIRECTOR_CHAIN")
     require(set(owner["claims"]) == {model["task"] for model in owner["models"].values()}, "ACTUAL_OWNER_CLAIMS")
     for model in owner["models"].values():
         valid_model(model)
@@ -271,6 +278,11 @@ def project_formal_originals(current, get, apk, run):
                 and claim["result"] == "CLAIMED" and claim["owner"] and claim["fence"] > 0
                 and claim["budgetBeforeMs"] >= claim["budgetAfterMs"] >= 0, "CLAIM_OWNER_FENCE_BUDGET")
 
+    expert = read("expert", "expertTraining")
+    valid_model(expert["model"])
+    require(expert["model"]["kind"] == "EXPERT_HEDGE" and len(expert["teacherModels"]) == 2
+            and expert["contexts"] == 900 and expert["qualityScope"] == "ISOLATED_BOUND_DEVELOPMENT",
+            "NATIVE_BOUND_EXPERT_RECEIPT")
     before = read("kill-before", "beforeDeath")
     transaction = read("kill-before", "transaction")
     after = read("kill-after", "afterCommit")
@@ -305,6 +317,11 @@ def project_formal_originals(current, get, apk, run):
         raw = get(log(case))
         require(digest(raw) == transfer["logSha256"] and transfer["exitCode"] == 0, "EXACT_TRANSFER_LOG")
 
+    refusals = read("lineage-refusals", "lineageRefusal")
+    require(refusals["currentFence"] > refusals["staleFence"] and refusals["staleReason"] == "R967_STALE_TASK_LEASE"
+            and refusals["protocolReason"] == refusals["inputReason"] == "TRAIN_PROTOCOL_CAS"
+            and refusals["artifacts"] == refusals["receipts"] == 0 and refusals["postStatus"] == "PENDING",
+            "STALE_LEASE_INPUT_PROTOCOL_AND_OLD_POST_REFUSALS")
     projected = {}
     def record(card, positive, negative):
         pos_name, neg_name, cases = FORMAL[card]
@@ -313,9 +330,9 @@ def project_formal_originals(current, get, apk, run):
                                    originals={log(case): samples[case]["logSha256"] for case in cases})
 
     record("R344-030", {"originalInput": historical, "recovered": rule}, rule["refused"])
-    record("R344-031", {"owner": owner, "kernels": kernels, "afterRestart": restart, "continuous": continuous},
+    record("R344-031", {"owner": owner, "expert": expert, "kernels": kernels, "afterRestart": restart, "continuous": continuous},
            {"beforeCommit": transaction, "rollbackCursor": before["cursor"], "shortSlice": owner["shortSliceRetainedSubslot"],
-            "originalInputRefusals": rule["refused"]})
+            "originalInputRefusals": rule["refused"], "lineageRefusals": refusals})
     return projected
 
 

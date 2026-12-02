@@ -1068,8 +1068,12 @@ public final class RuntimeCoordinatorR26 implements AutoCloseable {
             claim.reason("YIELD_CP12_REMAINING_SLICE");
             return 0;
         }
+        long started=System.nanoTime();
         ResearchLearningContinuityR912.Result review = ResearchLearningContinuityR912.pulse(store, slice);
+        long left=Math.max(0L,slice-(System.nanoTime()-started)/1_000_000L);
         claim.reason((review.completedLanes > 0 ? "COOPERATIVE_" : "") + review.status);
+        store.trySetTelemetryStatesR77(Collections.singletonMap("r344_runtime_training_admission",
+                BuildConfig.SOURCE_COMMIT_R26+"|"+claim.task+'|'+owner+'|'+claim.fence+'|'+slice+'|'+left+'|'+review.status));
         return review.completedLanes;
     }
     /** One recoverable maintenance phase per service slice, never all old maintenance inside one writer. */
