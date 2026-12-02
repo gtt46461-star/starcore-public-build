@@ -251,6 +251,7 @@ def signed_originals(current, batch, get_bytes, apk_sha, run):
         realtime=case_owner("b04_realtime_cases")
         realtime.verify_native_cases(current,get_bytes,apk_sha,run,case_owner("b01_report_cases").verify_native_log,
                                      case_owner("b03_scheduler_cases").case_readback)
+        realtime.verify_original_process_faults(current,get_bytes,apk_sha,run,case_owner("b01_report_cases").verify_native_log)
         realtime.verify_card_identity(current,get_bytes,apk_sha,run)
     if current["repairBatch"] in ("B03","B04"):
         case_owner("b03_scheduler_cases").verify(current,get_bytes,apk_sha,run,case_owner("b01_report_cases").verify_native_log)

@@ -14,6 +14,7 @@ import uuid
 
 
 NATIVE = {
+    "writer-window": "R344B04RealtimeNativeTest#actualFetchWriterRowsReopenIntoSeparateHoldAndWaitDistributions",
     "source-invalid": "R344B04RealtimeNativeTest#invalidSettlementMustReopenTheSelectedOriginal",
     "business-scope": "R344B04RealtimeNativeTest#heartbeatWithoutBusinessRecordsDoesNotShowProgress",
     "rank-expired": "R343RealAuthorityInstrumentedTest#r343_034_expired_original_rejects_real",
@@ -43,7 +44,7 @@ REFS = {
     "R344-020": ("b04-no-ui-progress-positive.json", "b04-no-ui-progress-negative.json", "b04-native.json")
                 + native_originals("business-scope"),
     "R344-021": ("b04-process-recovery-originals.json", "b04-native.json") + native_originals("process-window"),
-    "R344-022": ("b04-writer-timing-originals.json", "b04-native.json") + native_originals("fetch-writer"),
+    "R344-022": ("b04-writer-timing-originals.json", "b04-native.json") + native_originals("fetch-writer", "writer-window"),
     "R344-023": ("b04-drain-source-positive.json", "b04-drain-source-negative.json", "b04-native.json")
                 + native_originals("current", "backlog", "ready", "source-invalid"),
     "R344-024": ("b04-native.json",) + native_originals("rolling"),
@@ -139,7 +140,12 @@ def read_native(raw, case, identity, verify_native_log, case_readback):
     require(scope["role"] == "ENGINEERING_SYNTHETIC" and scope["target"] and
             type(scope["cutoff"]) is int and scope["cutoff"] > 0 and scope["databaseIdentity"],
             "NATIVE_SCOPE_" + case)
-    if case == "source-invalid":
+    if case == "writer-window":
+        require(result["operations"] == 2 and result["holdObservations"] == result["waitObservations"]
+                and result["holdObservations"] >= 12
+                and isinstance(result["holdP95"], dict) and isinstance(result["waitP95"], dict)
+                and re.fullmatch("[0-9a-f]{64}", result["reopenedWindowSha256"]), "ACTUAL_FETCH_WRITER_WINDOWS")
+    elif case == "source-invalid":
         require(result["invalidTerminal"] == "INVALID_DRAW_TERMINAL" and result["staleGenerationAttempts"] == 5
                 and result["correctedGenerationAttempts"] == 5
                 and re.fullmatch("[0-9a-f]{64}", result["originalHash"]), "FENCED_INVALID_INPUT")
@@ -207,6 +213,98 @@ def run_device(serial, build, output):
     (output / "b04-native.json").write_text(json.dumps(dict(identity, cases=cases, failures=failures),
                                                       sort_keys=True, indent=2) + "\n")
     return failures
+
+
+PROCESS_FAULTS = {
+    "kill_freeze": "R36_CANONICAL",
+    "kill_settlement": "R36_SETTLEMENT_CORE_R911",
+    "draw_conflict": None,
+}
+
+
+def process_fault_readback(case, interrupted, logcat, recovered, verify_native_log):
+    marker = ("R30_FAULT_CELL|" + case + "|background|ACTUAL_ANDROID_MECHANICS|NO_HALF_ROWS"
+              "|NO_DUPLICATE_SETTLEMENT|NO_FAKE_PUBLISHED_TIME|SYNTHETIC_NOT_NATURAL_OR_PHYSICAL|PASS")
+    verify_native_log(recovered)
+    require(marker.encode() in recovered, "ORIGINAL_RECOVERY_ASSERTIONS_" + case)
+    operation = PROCESS_FAULTS[case]
+    if operation:
+        signal = (operation + "|202610310241|ACTUAL_OWNER_BEFORE_COMMIT|pid=").encode()
+        pids = {int(pid) for pid in re.findall(re.escape(signal) + rb"(\d+)", logcat)}
+        require(len(pids) == 1 and b"OK (1 test)" not in interrupted
+                and marker.encode() not in interrupted, "ACTUAL_PROCESS_INTERRUPTION_" + case)
+        return {"outcome": "REOPENED_AFTER_SIGKILL", "interruptedPid": pids.pop(), "operation": operation}
+    require(b"R30_FAULT_RECOVERY|draw_conflict|BLOCKED_AWAITING_VERIFIED_CANONICAL" in recovered,
+            "VERIFIED_DRAW_CONFLICT_REJECTION")
+    return {"outcome": "BLOCKED_AWAITING_VERIFIED_CANONICAL"}
+
+
+def run_original_process_faults(serial, build, output):
+    from b01_report_cases import instrument_command, verify_native_log
+    from b03_scheduler_cases import disposable
+    disposable(serial)
+    require(build["fieldRepair211"]["repairBatch"] == "B04", "PROCESS_FAULT_BATCH")
+    context = {"sourceCommit": build["sourceCommit"], "sourceTree": build["sourceTree"],
+               "apkSha256": build["apkSha256"], "run": str(build["ciRun"]), "batch": "B04"}
+    cases = {}
+    for case, operation in PROCESS_FAULTS.items():
+        scope = "R344-b04-fault-" + uuid.uuid4().hex
+        files = {}
+
+        def execute(tag, argv, seconds, require_success):
+            result = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=seconds)
+            name = "b04-fault-" + case + "-" + tag + ".log"
+            (output / name).write_bytes(result.stdout)
+            files[tag] = {"original": name, "argv": argv, "exitCode": result.returncode, "sha256": digest(result.stdout)}
+            if require_success:
+                result.check_returncode()
+            return result.stdout
+
+        def instrument(phase):
+            command = instrument_command(serial, "R30FaultMatrixTest#faultCell", scope)
+            command[-1:-1] = ["-e", "r30Fault", case, "-e", "r30Visibility", "background",
+                              "-e", "r30Phase", phase]
+            return command
+
+        interrupted = logcat = b""
+        if operation:
+            # Match only this test's original transaction marker in the disposable log buffer.
+            subprocess.run(["adb", "-s", serial, "logcat", "-c"], check=True, timeout=15)
+            interrupted = execute("interrupted", instrument("arm"), 300, False)
+            logcat = execute("kill-point", ["adb", "-s", serial, "logcat", "-d", "-v", "brief", "-s",
+                                                   "R30_FAULT_KILL_POINT:I"], 15, True)
+        recovered = execute("readback", instrument("recover" if operation else "run"), 480, True)
+        cases[case] = {"files": files, "readback": process_fault_readback(case, interrupted, logcat, recovered, verify_native_log)}
+    (output / "b04-process-faults.json").write_text(json.dumps(dict(context, cases=cases), sort_keys=True, indent=2) + "\n")
+
+
+def verify_original_process_faults(current, get_bytes, apk, run, verify_native_log):
+    receipt = json.loads(get_bytes("b04-process-faults.json"))
+    require(receipt["sourceCommit"] == current["sourceCommit"] and receipt["sourceTree"] == current["sourceTree"]
+            and receipt["apkSha256"] == apk and receipt["run"] == str(run) and receipt["batch"] == "B04"
+            and set(receipt["cases"]) == set(PROCESS_FAULTS), "PROCESS_FAULTS_SCOPE")
+    for key, operation in PROCESS_FAULTS.items():
+        case = receipt["cases"][key]
+        expected = {"interrupted", "kill-point", "readback"} if operation else {"readback"}
+        require(set(case["files"]) == expected, "PROCESS_FAULT_PATHS_" + key)
+        raw = {}
+        for tag, row in case["files"].items():
+            original = "b04-fault-" + key + "-" + tag + ".log"
+            data = get_bytes(original)
+            require(row["original"] == original and row["sha256"] == digest(data), "PROCESS_FAULT_LOG_" + key)
+            if tag == "kill-point":
+                require(row["exitCode"] == 0 and row["argv"][3:] ==
+                        ["logcat", "-d", "-v", "brief", "-s", "R30_FAULT_KILL_POINT:I"], "PROCESS_FAULT_MARKER_COMMAND")
+            else:
+                phase = "arm" if tag == "interrupted" else ("recover" if operation else "run")
+                require(row["argv"][-10:-1] == ["-e", "r30Fault", key, "-e", "r30Visibility", "background",
+                                                "-e", "r30Phase", phase]
+                        and "com.ethk3.novaonepro.R30FaultMatrixTest#faultCell" in row["argv"]
+                        and (tag == "interrupted" or row["exitCode"] == 0), "PROCESS_FAULT_TEST_COMMAND")
+            raw[tag] = data
+        require(case["readback"] == process_fault_readback(key, raw.get("interrupted", b""),
+                                                           raw.get("kill-point", b""), raw["readback"], verify_native_log),
+                "PROCESS_FAULT_RECOMPUTED_" + key)
 
 
 def verify_native_cases(current, get_bytes, apk, run, verify_native_log, case_readback):

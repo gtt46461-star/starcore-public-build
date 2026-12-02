@@ -29,6 +29,81 @@ public final class R344B04RealtimeNativeTest {
         }
     }
 
+    @Test public void actualFetchWriterRowsReopenIntoSeparateHoldAndWaitDistributions() throws Exception {
+        Field173NativeEvidence.run((app,checks)->{
+            String issue="202612010633", dbId;
+            java.util.Map<String,Object> anchor=new java.util.LinkedHashMap<>();
+            DbStore store=new DbStore(app);
+            try{
+                Field173NativeEvidence.prepareResearchSchema(store);
+                SQLiteDatabase db=store.readable();
+                dbId=RuntimeObservationScopeR341.databaseIdentity(db);
+                String envelope=MainWriterFaultProjectionR342.capture(app,db,null);
+                checks.require(envelope!=null,"Original report sampler provided producer scope");
+                com.ethk3.novaonepro.strategyv2.WriterHoldLedgerR30.bindMainWriterScope(envelope);
+                org.json.JSONObject original=new org.json.JSONObject(new org.json.JSONObject(envelope).getString("original"));
+                for(String field:new String[]{"releaseId","sourceCommit","processEpoch","bootId","databaseIdentity"})
+                    anchor.put(field,original.getString(field));
+                for(int i=0;i<6;i++){
+                    String id=FetchLedgerR925.begin(store,"GET","https://fixture.invalid/writer-window");
+                    ApiClient.RawHttpResult raw=new ApiClient.RawHttpResult();
+                    raw.ok=true;raw.httpCode=200;raw.body="writer measurements "+i;
+                    FetchLedgerR925.complete(store,id,15,raw);
+                    FetchLedgerR925.payload(store,id,"engineering",issue,true,"observed");
+                }
+                long limit=SystemClock.elapsedRealtime()+30000;
+                do{
+                    com.ethk3.novaonepro.strategyv2.HoldLedgerFlushR30.maybeFlush(store);
+                    if("2".equals(scalar(db,"SELECT count(DISTINCT operation) FROM r30_writer_hold WHERE critical=1"
+                            +" AND operation IN ('R925_FETCH_COMPLETE','R925_FETCH_PAYLOAD') AND count>=CAST(? AS INTEGER)",
+                            "6")))break;
+                    SystemClock.sleep(50);
+                }while(SystemClock.elapsedRealtime()<limit);
+                anchor.put("observationState","OBSERVED_AS_OF_SNAPSHOT_INTERVAL");
+                anchor.put("snapshotPinEarliestMonoMs",SystemClock.elapsedRealtime());
+            }finally{store.close();}
+            DbStore reopened=new DbStore(app);
+            try{
+                java.util.List<Object> windows=new java.util.ArrayList<>();
+                try(Cursor row=reopened.readable().rawQuery("SELECT operation,critical,count,histogram_json,process_session FROM r30_writer_hold"
+                        +" WHERE critical=1 AND operation IN ('R925_FETCH_COMPLETE','R925_FETCH_PAYLOAD')",null)){
+                    while(row.moveToNext()){
+                        java.util.Map<String,Object> values=new java.util.LinkedHashMap<>();
+                        values.put("operation",row.getString(0));values.put("critical",row.getLong(1));
+                        values.put("count",row.getLong(2));values.put("histogram_json",row.getString(3));
+                        values.put("process_session",row.getString(4));windows.add(values);
+                    }
+                }
+                checks.equal(2,windows.size(),"Both original fetch operation histograms survived reopening");
+                java.util.Map<?,?> measured=writerMetricR344(windows,anchor);
+                checks.equal("MEASURED_MATCHING_CLOSED_WINDOWS",measured.get("status"),"Captured closed window matched its producer");
+                long hold=((Number)measured.get("holdObservations")).longValue();
+                long wait=((Number)measured.get("waitObservations")).longValue();
+                checks.require(hold>=12 && hold==wait,"Both distributions had the full denominator");
+                java.util.Map<String,Object> mismatched=new java.util.LinkedHashMap<>(anchor);
+                mismatched.put("processEpoch","foreign-control");
+                checks.equal("UNKNOWN_NO_MATCHING_OBSERVATIONS",writerMetricR344(windows,mismatched).get("status"),
+                        "Different producer epoch did not contribute any observations");
+                checks.equal("UNKNOWN_SNAPSHOT_CLOCK_ANCHOR",writerMetricR344(windows,java.util.Collections.emptyMap()).get("status"),
+                        "Missing monotonic pin stayed unknown");
+                checks.database("ENGINEERING_SYNTHETIC",issue,System.currentTimeMillis(),dbId);
+                checks.record("operations",2);checks.record("holdObservations",hold);checks.record("waitObservations",wait);
+                checks.record("holdP95",measured.get("holdP95IntervalMs"));checks.record("waitP95",measured.get("waitP95IntervalMs"));
+                checks.record("reopenedWindowSha256",V51ChecksumEngine.sha256(com.ethk3.novaonepro.strategyv2.JsonR27.write(windows)));
+            }finally{reopened.close();}
+        });
+    }
+
+    private static java.util.Map<?,?> writerMetricR344(java.util.List<Object> windows,java.util.Map<String,Object> anchor){
+        com.ethk3.novaonepro.strategyv2.ReportR27.R30Input snapshot=
+                new com.ethk3.novaonepro.strategyv2.ReportR27.R30Input(java.util.Collections.emptyMap(),
+                        java.util.Collections.emptyMap(),java.util.Map.of("writerWindows",windows,"writerScopeR344",anchor),
+                        java.util.Collections.emptyList());
+        for(java.util.Map<String,Object> metric:snapshot.metricResults)
+            if("M07".equals(metric.get("metricId")))return (java.util.Map<?,?>)metric.get("matchingWriterWindowR344");
+        throw new AssertionError("M07 missing");
+    }
+
     @Test public void invalidSettlementMustReopenTheSelectedOriginal() throws Exception {
         Field173NativeEvidence.run((app,checks)->{
             DbStore store=new DbStore(app);

@@ -641,6 +641,7 @@ public final class AutoFetchService extends Service {
     private String pendingProjectionIssueR344 = "";
     private long pendingProjectionGenerationR344 = -1L;
     private boolean pendingClockHistoryR344;
+    private long liveProjectionSequenceR344;
     private final java.util.concurrent.atomic.AtomicReference<Object> latestHistoryTicketR342 =
             new java.util.concurrent.atomic.AtomicReference<>();
 
@@ -652,6 +653,7 @@ public final class AutoFetchService extends Service {
         private long slotLateness, scheduledWake;
         private final java.util.ArrayDeque<java.util.Map<String,Object>> roundClocks =
                 new java.util.ArrayDeque<>();
+        private final java.util.ArrayDeque<java.util.Map<String,Object>> projectionClocks = new java.util.ArrayDeque<>();
         private final long[][] phases = new long[PHASES.length][PHASE_WINDOW];
         private int phaseCursor, phaseCount;
         private final java.util.Map<String,Long> outcomes = new java.util.LinkedHashMap<>();
@@ -709,6 +711,13 @@ public final class AutoFetchService extends Service {
             if (roundClocks.size() == PHASE_WINDOW) roundClocks.removeFirst();
             roundClocks.addLast(java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(row)));
         }
+        synchronized void recordProjectionR344(long generation,String issue,long started,String outcome) {
+            java.util.Map<String,Object> row=new java.util.LinkedHashMap<>();
+            row.put("generation",generation);row.put("issue",issue);row.put("startedMono",started);
+            row.put("finishedMono",TimeSourceR811.monoNowMs());row.put("outcome",outcome);
+            if(projectionClocks.size()==PHASE_WINDOW)projectionClocks.removeFirst();
+            projectionClocks.addLast(java.util.Collections.unmodifiableMap(row));
+        }
         synchronized String overrunReasonR342() { return longestPhase; }
         private java.util.Map<String,Object> phaseSummaryR342() {
             java.util.Map<String,Object> summary = new java.util.LinkedHashMap<>();
@@ -731,6 +740,7 @@ public final class AutoFetchService extends Service {
             out.put("targetPeriodMs",1000L);out.put("wakes",wakes);out.put("targetSlots",targetSlots);out.put("missed_tick",missedTicks);out.put("earlyExplicitWakes",earlyWakes);out.put("lastWakeElapsedMs",lastWake);out.put("nextTargetElapsedMs",nextTarget);out.put("scheduleReason",scheduleReason);out.put("missedByReason",java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(missedByReason)));out.put("activeSessions",sessions);out.put("excludedInactiveMs",excludedInactiveMs);out.put("scope","CURRENT_SERVICE_INSTANCE_MONOTONIC_SCHEDULER_NOT_HTTP_OR_DEVICE_SLO");
             out.put("recentRoundPhases",phaseSummaryR342());
             out.put("recentRoundClocks",new java.util.ArrayList<>(roundClocks));
+            out.put("recentProjectionClocks",new java.util.ArrayList<>(projectionClocks));
             out.put("roundOutcomes",new java.util.LinkedHashMap<>(outcomes));
             out.put("lastTarget",lastTarget);
             return java.util.Collections.unmodifiableMap(out);
@@ -3210,7 +3220,8 @@ public final class AutoFetchService extends Service {
                 ingestMs = tailStarted - ingestStarted;
             }
             if(!liveFetchGenerationR344(generationR31)){
-                roundOutcome="DURABLE_DRAW_WAITING_ORIGINAL_OWNER_RECOVERY";
+                roundOutcome=clocks.containsKey("readbackMono")?"DURABLE_DRAW_WAITING_ORIGINAL_OWNER_RECOVERY"
+                        :"FETCH_GENERATION_INVALIDATED_BEFORE_READBACK";
                 return;
             }
             postLatestHistoryR342(incidentalHistory, generationR31);
@@ -3527,32 +3538,57 @@ public final class AutoFetchService extends Service {
             pendingClockHistoryR344 |= newIssue;
             pendingProjectionGenerationR344 = generation;
             pendingProjectionIssueR344 = draw.issue;
+            long ticket=++liveProjectionSequenceR344;
             handler.removeCallbacksAndMessages(liveProjectionTokenR344);
-            handler.postAtTime(() -> {
-                if (!running || userRequestedStopV5 || store != active || fetchGenerationR31 != generation) return;
-                final boolean needHistory;
-                synchronized (liveProjectionTokenR344) {
-                    if (!draw.issue.equals(pendingProjectionIssueR344) || pendingProjectionGenerationR344 != generation) return;
-                    needHistory = pendingClockHistoryR344;
-                    pendingClockHistoryR344 = false;
-                }
-                try {
-                    Models.Draw head = active.getLatestDraw();
-                    if (head == null || !draw.issue.equals(head.issue) || !java.util.Arrays.equals(head.numbers, draw.numbers)) return;
-                    CountdownClock clock = countdownClock;
-                    if (clock != null && needHistory) {
-                        ArrayList<Models.Draw> clean = dataGuard.normalizeHistory(active.getRecentDraws(300));
-                        synchronized (clock) {
-                            if (running && generation == fetchGenerationR31 && draw.issue.equals(clock.getCurrentIssue()))
-                                clock.onNewDrawArrived(head, clean);
+            handler.postAtTime(new Runnable(){
+                private boolean retried;
+                private boolean needHistory;
+                @Override public void run(){
+                    if(!liveFetchGenerationR344(generation) || store!=active)return;
+                    synchronized(liveProjectionTokenR344){
+                        if(ticket!=liveProjectionSequenceR344)return;
+                        needHistory |= pendingClockHistoryR344;
+                        pendingClockHistoryR344=false;
+                    }
+                    long began=TimeSourceR811.monoNowMs();
+                    String outcome="HEAD_REPLACED";
+                    try{
+                        Models.Draw head=active.getLatestDraw();
+                        if(!DrawPollingReplayR67.alreadyDurable(head,draw))return;
+                        CountdownClock clock=countdownClock;
+                        if(clock!=null && needHistory){
+                            ArrayList<Models.Draw> clean=dataGuard.normalizeHistory(active.getRecentDraws(300));
+                            synchronized(clock){
+                                if(liveFetchGenerationR344(generation) && draw.issue.equals(clock.getCurrentIssue()))
+                                    clock.onNewDrawArrived(head,clean);
+                            }
+                            needHistory=false;
                         }
+                        if(liveFetchGenerationR344(generation) && store==active){
+                            saveLatestDrawState(head,source);
+                            broadcastDrawsUpdated(true);
+                            outcome="PROJECTED";
+                        }else outcome="STALE_GENERATION";
+                    }catch(RuntimeException failure){
+                        Error fatal=com.ethk3.novaonepro.strategyv2.FailureDispositionR31.processFatalCause(failure);
+                        if(fatal!=null)throw fatal;
+                        outcome="SIDE_EFFECT_FAILED";
+                        recordCriticalCatchR926("R344_DRAW_PROJECTION_DEFERRED",draw.issue,failure);
+                        synchronized(liveProjectionTokenR344){
+                            if(liveFetchGenerationR344(generation) && store==active
+                                    && draw.issue.equals(pendingProjectionIssueR344)
+                                    && pendingProjectionGenerationR344==generation){
+                                pendingClockHistoryR344 |= needHistory;
+                                if(!retried && ticket==liveProjectionSequenceR344){
+                                    retried=true;
+                                    if(handler.postAtTime(this,liveProjectionTokenR344,android.os.SystemClock.uptimeMillis()+250L))
+                                        outcome="SIDE_EFFECT_RETRY_SCHEDULED";
+                                }
+                            }
+                        }
+                    }finally{
+                        fetchCadenceR31.recordProjectionR344(generation,draw.issue,began,outcome);
                     }
-                    if (running && !userRequestedStopV5 && generation == fetchGenerationR31 && store == active) {
-                        saveLatestDrawState(head, source);
-                        broadcastDrawsUpdated(true);
-                    }
-                } catch (RuntimeException failure) {
-                    recordCriticalCatchR926("R344_DRAW_PROJECTION_DEFERRED", draw.issue, failure);
                 }
             }, liveProjectionTokenR344, android.os.SystemClock.uptimeMillis());
         }

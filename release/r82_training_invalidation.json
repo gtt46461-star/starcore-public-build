@@ -159,7 +159,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4a9b1258dc907c867eb677eaa532b77432ea98d97520d539716f6dfc8e87f84d",
+      "after_sha256": "8e4b46fe385b6a4dae5c5fd7ad692876cd52d1cb2d5e5370b5c4a55606544f68",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "e1bca107bcf255415d1fe67f37254e4e779268a61d5b1beddc8bbef445f42235",
+  "reviewed_input_provenance_sha256": "32886dcbfd79f813189fdb185b3b640dedd8fb46d51ef32acf0401b7f7d4b268",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

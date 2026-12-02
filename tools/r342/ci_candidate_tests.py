@@ -373,8 +373,9 @@ def observe_isolated_b01_cases(serial, apk, build, originals):
         tests, = (ROOT / 'app/build/outputs/apk/androidTest/debug').glob('*.apk')
         require('Success' in adb(serial, 'install', '-r', '-t', tests), 'B01_NATIVE_PREFLIGHT_TEST_INSTALL')
         if build['fieldRepair211']['repairBatch'] == 'B04':
-            from b04_realtime_cases import run_device as run_realtime
+            from b04_realtime_cases import run_device as run_realtime, run_original_process_faults
             run_realtime(serial, build, originals)
+            run_original_process_faults(serial, build, originals)
         if build['fieldRepair211']['repairBatch'] in ('B03','B04'):
             from b03_scheduler_cases import run_device as run_scheduler
             run_scheduler(serial, build, originals)

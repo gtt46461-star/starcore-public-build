@@ -52,6 +52,7 @@ def catalog(plan, repo):
     realtime_runner="tools/r344/b04_realtime_cases.py"
     if b04:
         runner_files += [realtime_runner,
+                         "app/src/androidTest/java/com/ethk3/novaonepro/R30FaultMatrixTest.java",
                          "app/src/androidTest/java/com/ethk3/novaonepro/R343RealAuthorityInstrumentedTest.java",
                          "app/src/androidTest/java/com/ethk3/novaonepro/R343UniqueOwnerInstrumentedTest.java",
                          "app/src/androidTest/java/com/ethk3/novaonepro/R30DecisionChainAndroidTest.java",
@@ -117,7 +118,7 @@ def catalog(plan, repo):
             "originalInventories":contract_inventory(plan)}
     if b04:
         result["runners"][realtime_runner]={"layer":"DISPOSABLE_API34_INSTALLED_SIGNED_APK",
-            "entry":android,"outputs":["b04-native.json","b04-round-clock-positive.json",
+            "entry":android,"outputs":["b04-native.json","b04-process-faults.json","b04-round-clock-positive.json",
                 "b04-round-clock-negative.json","b04-ranked-stage-positive.json","b04-ranked-stage-negative.json",
                 "b04-no-ui-progress-positive.json","b04-no-ui-progress-negative.json",
                 "b04-drain-source-positive.json","b04-drain-source-negative.json",
