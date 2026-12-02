@@ -1,0 +1,280 @@
+{
+  "apkBytes": 30041210,
+  "apkSha256": "3d3b2be236e81f913a23c4710a45afd16f62c5a5dec1f560ba5f538dba5b64ea",
+  "completed": [
+    "backlog",
+    "business-scope",
+    "current",
+    "fetch-writer",
+    "http-round",
+    "process-window",
+    "rank-base",
+    "rank-certified",
+    "rank-duplicate",
+    "rank-expired",
+    "ready",
+    "rolling"
+  ],
+  "failures": {
+    "activity-stopped": {
+      "androidFailureTypes": [
+        "AssertionError"
+      ],
+      "appStack": [
+        [
+          "Field173NativeEvidence$Checks.require",
+          "Field173NativeEvidence.java:43"
+        ],
+        [
+          "Field173NativeEvidence$Checks.equal",
+          "Field173NativeEvidence.java:48"
+        ],
+        [
+          "R344B04RealtimeNativeTest.lambda$normalServiceFreezesAndSettlesWhileActivityIsStopped$4",
+          "R344B04RealtimeNativeTest.java:182"
+        ],
+        [
+          "Field173NativeEvidence.run",
+          "Field173NativeEvidence.java:94"
+        ],
+        [
+          "R344B04RealtimeNativeTest.normalServiceFreezesAndSettlesWhileActivityIsStopped",
+          "R344B04RealtimeNativeTest.java:108"
+        ],
+        [
+          "Field173NativeEvidence$Checks.require",
+          "Field173NativeEvidence.java:43"
+        ],
+        [
+          "Field173NativeEvidence$Checks.equal",
+          "Field173NativeEvidence.java:48"
+        ],
+        [
+          "R344B04RealtimeNativeTest.lambda$normalServiceFreezesAndSettlesWhileActivityIsStopped$4",
+          "R344B04RealtimeNativeTest.java:182"
+        ],
+        [
+          "Field173NativeEvidence.run",
+          "Field173NativeEvidence.java:94"
+        ],
+        [
+          "R344B04RealtimeNativeTest.normalServiceFreezesAndSettlesWhileActivityIsStopped",
+          "R344B04RealtimeNativeTest.java:108"
+        ],
+        [
+          "Field173NativeEvidence$Checks.require",
+          "Field173NativeEvidence.java:43"
+        ],
+        [
+          "Field173NativeEvidence$Checks.equal",
+          "Field173NativeEvidence.java:48"
+        ],
+        [
+          "R344B04RealtimeNativeTest.lambda$normalServiceFreezesAndSettlesWhileActivityIsStopped$4",
+          "R344B04RealtimeNativeTest.java:182"
+        ],
+        [
+          "Field173NativeEvidence.run",
+          "Field173NativeEvidence.java:94"
+        ],
+        [
+          "R344B04RealtimeNativeTest.normalServiceFreezesAndSettlesWhileActivityIsStopped",
+          "R344B04RealtimeNativeTest.java:108"
+        ]
+      ],
+      "nativeReason": [],
+      "originalSha256": "441f1a5631013cb939fd60b7b5078cf8d54399445ccb15699e17dfd3dce2d4ab",
+      "timeoutSeconds": null
+    },
+    "source-invalid": {
+      "androidFailureTypes": [
+        "AssertionError"
+      ],
+      "appStack": [
+        [
+          "Field173NativeEvidence$Checks.require",
+          "Field173NativeEvidence.java:43"
+        ],
+        [
+          "Field173NativeEvidence$Checks.equal",
+          "Field173NativeEvidence.java:48"
+        ],
+        [
+          "R344B04RealtimeNativeTest.lambda$invalidSettlementMustReopenTheSelectedOriginal$7",
+          "R344B04RealtimeNativeTest.java:259"
+        ],
+        [
+          "Field173NativeEvidence.run",
+          "Field173NativeEvidence.java:94"
+        ],
+        [
+          "R344B04RealtimeNativeTest.invalidSettlementMustReopenTheSelectedOriginal",
+          "R344B04RealtimeNativeTest.java:241"
+        ],
+        [
+          "Field173NativeEvidence$Checks.require",
+          "Field173NativeEvidence.java:43"
+        ],
+        [
+          "Field173NativeEvidence$Checks.equal",
+          "Field173NativeEvidence.java:48"
+        ],
+        [
+          "R344B04RealtimeNativeTest.lambda$invalidSettlementMustReopenTheSelectedOriginal$7",
+          "R344B04RealtimeNativeTest.java:259"
+        ],
+        [
+          "Field173NativeEvidence.run",
+          "Field173NativeEvidence.java:94"
+        ],
+        [
+          "R344B04RealtimeNativeTest.invalidSettlementMustReopenTheSelectedOriginal",
+          "R344B04RealtimeNativeTest.java:241"
+        ],
+        [
+          "Field173NativeEvidence$Checks.require",
+          "Field173NativeEvidence.java:43"
+        ],
+        [
+          "Field173NativeEvidence$Checks.equal",
+          "Field173NativeEvidence.java:48"
+        ],
+        [
+          "R344B04RealtimeNativeTest.lambda$invalidSettlementMustReopenTheSelectedOriginal$7",
+          "R344B04RealtimeNativeTest.java:259"
+        ],
+        [
+          "Field173NativeEvidence.run",
+          "Field173NativeEvidence.java:94"
+        ],
+        [
+          "R344B04RealtimeNativeTest.invalidSettlementMustReopenTheSelectedOriginal",
+          "R344B04RealtimeNativeTest.java:241"
+        ]
+      ],
+      "nativeReason": [],
+      "originalSha256": "c7c7ca038af72c678b85958c67a7d7838467513b497a607979031aaae26e0a45",
+      "timeoutSeconds": null
+    },
+    "writer-window": {
+      "androidFailureTypes": [
+        "SQLiteException"
+      ],
+      "appStack": [
+        [
+          "R344B04RealtimeNativeTest.scalar",
+          "R344B04RealtimeNativeTest.java:27"
+        ],
+        [
+          "R344B04RealtimeNativeTest.lambda$actualFetchWriterRowsReopenIntoSeparateHoldAndWaitDistributions$0",
+          "R344B04RealtimeNativeTest.java:57"
+        ],
+        [
+          "Field173NativeEvidence.run",
+          "Field173NativeEvidence.java:94"
+        ],
+        [
+          "R344B04RealtimeNativeTest.actualFetchWriterRowsReopenIntoSeparateHoldAndWaitDistributions",
+          "R344B04RealtimeNativeTest.java:33"
+        ],
+        [
+          "R344B04RealtimeNativeTest.scalar",
+          "R344B04RealtimeNativeTest.java:27"
+        ],
+        [
+          "R344B04RealtimeNativeTest.lambda$actualFetchWriterRowsReopenIntoSeparateHoldAndWaitDistributions$0",
+          "R344B04RealtimeNativeTest.java:57"
+        ],
+        [
+          "Field173NativeEvidence.run",
+          "Field173NativeEvidence.java:94"
+        ],
+        [
+          "R344B04RealtimeNativeTest.actualFetchWriterRowsReopenIntoSeparateHoldAndWaitDistributions",
+          "R344B04RealtimeNativeTest.java:33"
+        ],
+        [
+          "R344B04RealtimeNativeTest.scalar",
+          "R344B04RealtimeNativeTest.java:27"
+        ],
+        [
+          "R344B04RealtimeNativeTest.lambda$actualFetchWriterRowsReopenIntoSeparateHoldAndWaitDistributions$0",
+          "R344B04RealtimeNativeTest.java:57"
+        ],
+        [
+          "Field173NativeEvidence.run",
+          "Field173NativeEvidence.java:94"
+        ],
+        [
+          "R344B04RealtimeNativeTest.actualFetchWriterRowsReopenIntoSeparateHoldAndWaitDistributions",
+          "R344B04RealtimeNativeTest.java:33"
+        ]
+      ],
+      "nativeReason": [],
+      "originalSha256": "4ae7de7a9a8d90a85efe5faf5134a2da4e1aed33a3fd8b5cad148d3de8c46956",
+      "timeoutSeconds": null
+    }
+  },
+  "nativeIndexSha256": "c82556ff7583a53c354821f2b1da26cff9c41bfe9db4f27f748e693ab1f65c7b",
+  "originalRun": 46873460522,
+  "processFaultLogs": {
+    "b04-fault-draw_conflict-readback.log": {
+      "appStack": [],
+      "junitSuccess": true,
+      "killPoint": false,
+      "originalSha256": "2b9647884e4ae78b58334434a74f471dbdae7e11c47884a5780c7a1b52370153",
+      "passMarker": true
+    },
+    "b04-fault-kill_freeze-interrupted.log": {
+      "appStack": [],
+      "junitSuccess": false,
+      "killPoint": false,
+      "originalSha256": "22b769b27d3bbdc375170c0b8cbcbecd5a4bc4f097d515c3e93b0408f4e77b69",
+      "passMarker": false
+    },
+    "b04-fault-kill_freeze-kill-point.log": {
+      "appStack": [],
+      "junitSuccess": false,
+      "killPoint": true,
+      "originalSha256": "c38af6d546d37527a77acabe1b42882c32ec0244985e4e048ccc1782e0b7ed75",
+      "passMarker": false
+    },
+    "b04-fault-kill_freeze-readback.log": {
+      "appStack": [],
+      "junitSuccess": true,
+      "killPoint": false,
+      "originalSha256": "227dc78f91639d75db623979e165e886c4e3a0e25d9938651e2654c549de4964",
+      "passMarker": true
+    },
+    "b04-fault-kill_settlement-interrupted.log": {
+      "appStack": [],
+      "junitSuccess": false,
+      "killPoint": false,
+      "originalSha256": "22b769b27d3bbdc375170c0b8cbcbecd5a4bc4f097d515c3e93b0408f4e77b69",
+      "passMarker": false
+    },
+    "b04-fault-kill_settlement-kill-point.log": {
+      "appStack": [],
+      "junitSuccess": false,
+      "killPoint": true,
+      "originalSha256": "8f98de284ecb3f99862c7ee3b35cf71b625be0f18615d3473a2c6642f8b055da",
+      "passMarker": false
+    },
+    "b04-fault-kill_settlement-readback.log": {
+      "appStack": [],
+      "junitSuccess": true,
+      "killPoint": false,
+      "originalSha256": "3f65f352c3ba87f81bde5bfe3c62b47f4bf653d1731ec29a819d3f478fe65701",
+      "passMarker": true
+    }
+  },
+  "processFaultsError": "ValueError",
+  "scope": "FAILED_SIGNED_ENGINEERING_PREFLIGHT",
+  "signerSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+  "sourceCommit": "d845c2831e461e84e2f35d252696b3954ff1d0ae",
+  "versionCode": 577311247,
+  "independentReadbackRun": 46877884605,
+  "independentReadbackJob": 143448786304,
+  "dispatchCommit": "630a333bb44dc162a863fc3b0bead5ffc4969bf8",
+  "reopenDispatchCommit": "023f56ace5d617c6c349a386d014a26907145d6d"
+}
