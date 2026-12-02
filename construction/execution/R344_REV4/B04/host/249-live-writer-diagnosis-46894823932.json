@@ -1,0 +1,63 @@
+{
+  "appState": {
+    "draw_save_error": []
+  },
+  "caseStatus": "NATIVE_CASE_FAILED",
+  "controllerError": null,
+  "criticalPath": [],
+  "fetchReceiptCounts": [
+    [
+      "HTTP_PAYLOAD_ACCEPTED",
+      200,
+      "202612020829",
+      4
+    ]
+  ],
+  "identity": {
+    "apkSha256": "bb2161b0b3124779ea33f9220a7e7eca0fa863eacd8b708baf08c5bd11d0cf7a",
+    "batch": "B04",
+    "case": "activity-stopped",
+    "run": "46885587122",
+    "sourceCommit": "172921effa5c3d52d5f0e4694e964b157939a34d",
+    "sourceTree": "3726b28036eef0bb7101471a5faf0d2d93617fe0"
+  },
+  "installedApkSha256": "bb2161b0b3124779ea33f9220a7e7eca0fa863eacd8b708baf08c5bd11d0cf7a",
+  "logcatCodes": [
+    "CP3_DB_BUSY_DEADLINE",
+    "F01_WRITE_FAILED",
+    "R30_FOLDBACK_STATE"
+  ],
+  "logcatExceptionTypes": [
+    "com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31",
+    "java.lang.IllegalStateException"
+  ],
+  "measuredScope": "DISPOSABLE_FIXTURE_ONLY",
+  "originalController": {
+    "configured": true,
+    "connects": 12,
+    "responseIssues": {
+      "202612020829": 6,
+      "202612020830": 3,
+      "202612020831": 3
+    },
+    "tlsErrors": 0,
+    "tlsRequests": 12
+  },
+  "originalSha256": "e47756c0ecb19cd81ef8372054b02dbf53dd0749dae853097df0f75cfe5f47fe",
+  "runtime": [],
+  "diagnosticRun": "46894823932",
+  "diagnosticJob": "143508272292",
+  "dispatchCommit": "e6d2a0c1ff4a6816b4467ae350dbe0d1c81ab37b",
+  "previousAttempts": [
+    {
+      "run": "46892395651",
+      "job": "143499660448",
+      "outcome": "KVM setup absent before execution"
+    },
+    {
+      "run": "46894262755",
+      "job": "143506295628",
+      "outcome": "Python import collision before execution"
+    }
+  ]
+}
