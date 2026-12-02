@@ -1,0 +1,203 @@
+{
+  "sourceCommit": "7923981da97cc4035c3cf73e0e1f8450f40ceb20",
+  "mode": "RELEASE",
+  "issues": {
+    "R344-030": {
+      "originIds": [
+        "ST06"
+      ],
+      "observedChange": "保留原精确五元组和失败历史。真实原文件根据报告211与220重组后命中原 SHA-256，签名设备经原 owner 留存、恢复唯一后继并执行训练。",
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/r952/TrainingRecoveryR343.java::known",
+        "app/src/main/java/com/ethk3/novaonepro/r952/TrainingRecoveryR343.java::drainOne",
+        "app/src/main/java/com/ethk3/novaonepro/r952/TrainingRecoveryR343.java::verifyAndResume",
+        "app/src/main/java/com/ethk3/novaonepro/r952/TrainingRecoveryR343.java::commit",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchTaskQueueR967.java::enqueue",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchTaskQueueR967.java::claimFor"
+      ]
+    },
+    "R344-031": {
+      "originIds": [
+        "ST07"
+      ],
+      "observedChange": "保留原调度层及首冻结路径。为 checkpoint 提交预留150ms，复用同一前缀，记录真实 writer 准入、原 owner 与 fence。沿六数值 kernel 重开模型、开发收据、验证 tape 和首次冻结。",
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java::prepareBatch",
+        "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java::numericalComputeDeadlineCP12",
+        "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentTrainerCP9.java::step",
+        "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentTrainerCP9.java::restore",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java::drainTrainingKindR65",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java::claimDevelopmentR344",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java::advanceTrainingSlotCP11",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java::pulse",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java::advanceDirectorSlotCP12",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java::commitCandidateBatchCP11",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchLearningContinuityR912.java::pulse",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchLearningContinuityR912.java::runLane",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java::runModernContinuity",
+        "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java::prepareDevelopmentFreezeCP8",
+        "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java::commitDevelopmentFreezeCP8",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchEvaluationRunR967.java::registerDevelopmentCP8",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java::maintain",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java::register"
+      ]
+    }
+  },
+  "fileMap": {
+    "app/build/generated/r967/semantic_manifest.json": {
+      "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
+      "issueIds": [
+        "R344-030",
+        "R344-031"
+      ],
+      "blob": "14ec769cbc9c787072a5d09b1f51ba74abd20108"
+    },
+    "app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java": {
+      "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
+      "issueIds": [
+        "R344-030",
+        "R344-031"
+      ],
+      "blob": "8b9e2272b769772c8e70ad51718f1e40f2ce6bb8"
+    },
+    "app/src/androidTest/java/com/ethk3/novaonepro/R344B06TrainingNativeTest.java": {
+      "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
+      "issueIds": [
+        "R344-030",
+        "R344-031"
+      ],
+      "blob": "400eb5828655ce818cd98d08f665b1ca79d673f8"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ReleaseManifestR926.java": {
+      "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
+      "issueIds": [
+        "R344-030",
+        "R344-031"
+      ],
+      "blob": "e968faa0f0ca9a90a5bbc217fbaf4d884519a07c"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ResearchLearningContinuityR912.java": {
+      "reason": "保留原调度层及首冻结路径。为 checkpoint 提交预留150ms，复用同一前缀，记录真实 writer 准入、原 owner 与 fence。沿六数值 kernel 重开模型、开发收据、验证 tape 和首次冻结。",
+      "issueIds": [
+        "R344-031"
+      ],
+      "blob": "0dd5c679d7d8653047790a1f82e866603c4afbfe"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java": {
+      "reason": "保留原调度层及首冻结路径。为 checkpoint 提交预留150ms，复用同一前缀，记录真实 writer 准入、原 owner 与 fence。沿六数值 kernel 重开模型、开发收据、验证 tape 和首次冻结。",
+      "issueIds": [
+        "R344-031"
+      ],
+      "blob": "f30f0fdc775f2f23e2321101f11ff4e8cd5593a0"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java": {
+      "reason": "保留原调度层及首冻结路径。为 checkpoint 提交预留150ms，复用同一前缀，记录真实 writer 准入、原 owner 与 fence。沿六数值 kernel 重开模型、开发收据、验证 tape 和首次冻结。",
+      "issueIds": [
+        "R344-031"
+      ],
+      "blob": "20ebea8d180a53a21cc5a5ed53220a071b066353"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java": {
+      "reason": "保留原调度层及首冻结路径。为 checkpoint 提交预留150ms，复用同一前缀，记录真实 writer 准入、原 owner 与 fence。沿六数值 kernel 重开模型、开发收据、验证 tape 和首次冻结。",
+      "issueIds": [
+        "R344-031"
+      ],
+      "blob": "59ed289c615540f3cb63ef18f9c6df61adddf017"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java": {
+      "reason": "保留原调度层及首冻结路径。为 checkpoint 提交预留150ms，复用同一前缀，记录真实 writer 准入、原 owner 与 fence。沿六数值 kernel 重开模型、开发收据、验证 tape 和首次冻结。",
+      "issueIds": [
+        "R344-031"
+      ],
+      "blob": "77b3288a8263c7b102e525b79bcbb75eb7bcc9f7"
+    },
+    "app/src/test/java/com/ethk3/novaonepro/R344B06TrainingContractTest.java": {
+      "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
+      "issueIds": [
+        "R344-030",
+        "R344-031"
+      ],
+      "blob": "808d5ee1810140afb168ff5422103869df1d0982"
+    },
+    "release/field211_execution_policy.json": {
+      "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
+      "issueIds": [
+        "R344-030",
+        "R344-031"
+      ],
+      "blob": "c1309a219b43e1d6e77c45719e1e5bc5ce2268d0"
+    },
+    "release/field211_plan_binding.json": {
+      "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
+      "issueIds": [
+        "R344-030",
+        "R344-031"
+      ],
+      "blob": "73fa53d7c9a8f97f4aa03f1c3e5b30ad2f09c955"
+    },
+    "release/r82_training_invalidation.json": {
+      "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
+      "issueIds": [
+        "R344-030",
+        "R344-031"
+      ],
+      "blob": "429c2602e30cf743dc703ccb71be84a3dfc0111f"
+    },
+    "release/release_identity.properties": {
+      "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
+      "issueIds": [
+        "R344-030",
+        "R344-031"
+      ],
+      "blob": "2b6d551a7a02264ede1e0dcb4ae49ff3ce1a1351"
+    },
+    "release/release_manifest.json": {
+      "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
+      "issueIds": [
+        "R344-030",
+        "R344-031"
+      ],
+      "blob": "14b84772271b4c85b988750d822b0dad88d63e20"
+    },
+    "tools/r342/ci_candidate_tests.py": {
+      "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
+      "issueIds": [
+        "R344-030",
+        "R344-031"
+      ],
+      "blob": "deeb2341016fb4425cf40e8375b04423a712d981"
+    },
+    "tools/r344/b06_training_cases.py": {
+      "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
+      "issueIds": [
+        "R344-030",
+        "R344-031"
+      ],
+      "blob": "9e6f7a0fd686e7699b28fe774c009f1dde5ce707"
+    },
+    "tools/r344/build_identity.py": {
+      "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
+      "issueIds": [
+        "R344-030",
+        "R344-031"
+      ],
+      "blob": "edf64f358c233cefb8ddc959aeeee19ce2fe088e"
+    },
+    "tools/r344/case_catalog.py": {
+      "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
+      "issueIds": [
+        "R344-030",
+        "R344-031"
+      ],
+      "blob": "946447d7d748f36e5f25bf733dad94c4931cbbf0"
+    },
+    "verification/r36-stubs/com/ethk3/novaonepro/BuildConfig.java": {
+      "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
+      "issueIds": [
+        "R344-030",
+        "R344-031"
+      ],
+      "blob": "b13f18cd3a82810eb66dd955c8a638526d481835"
+    }
+  }
+}
