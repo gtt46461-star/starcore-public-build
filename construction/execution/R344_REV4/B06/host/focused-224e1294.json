@@ -1,0 +1,45 @@
+{
+  "sourceCommit": "224e1294cb053486029b0c7b90328763e8bd44b2",
+  "commands": [
+    {
+      "argv": [
+        "bash",
+        "gradlew",
+        "--offline",
+        "--no-daemon",
+        "--max-workers=2",
+        "-I",
+        "/tmp/r344-host-test-heap.gradle",
+        ":app:compileDebugAndroidTestJavaWithJavac",
+        ":app:testDebugUnitTest",
+        "--tests",
+        "*R344B06TrainingContractTest"
+      ],
+      "exitCode": 0,
+      "logSha256": "361c008bbae5cede4863d05b6c546635d36e0025e6a5c0575c74a63fc0012f97",
+      "resultSha256": "202b832ccef8fcd991a6b9122e0b96f55fe096339a75a55e4d4a902bad1ee93c"
+    }
+  ],
+  "suite": {
+    "name": "com.ethk3.novaonepro.r952.R344B06TrainingContractTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-02T22:57:36.154Z",
+    "hostname": "ca2fe46416ae",
+    "time": "0.004"
+  },
+  "tests": [
+    {
+      "name": "onlyOriginalRuleTaskCanEnterFileVerification",
+      "classname": "com.ethk3.novaonepro.r952.R344B06TrainingContractTest",
+      "time": "0.002"
+    },
+    {
+      "name": "numericalDeadlineLeavesAnExactWriterRunway",
+      "classname": "com.ethk3.novaonepro.r952.R344B06TrainingContractTest",
+      "time": "0.002"
+    }
+  ]
+}
