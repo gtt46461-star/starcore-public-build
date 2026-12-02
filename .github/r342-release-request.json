@@ -1,15 +1,7 @@
 {
   "batch": "B05",
   "repairBatch": "B04",
-  "source": "d845c2831e461e84e2f35d252696b3954ff1d0ae",
-  "ledgerCommit": "791e7ba8d6d5620955bae61fdb0a706b4bf34558",
-  "policyCommit": "7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6",
-  "preflightReviewRun": "46873460522",
-  "preflightReviewDispatch": "630a333bb44dc162a863fc3b0bead5ffc4969bf8",
-  "preflightReviewConclusion": "failure",
-  "preflightReviewDiagnosticFields": [
-    "actualAssertions",
-    "sqliteSchemaError",
-    "drawConflictTypedMarker"
-  ]
+  "source": "fedcd1730950c0a72668bcac1a008ca28cd6eea6",
+  "ledgerCommit": "83870cc2f473f776e4ae136e4a89ba8124a95088",
+  "policyCommit": "7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6"
 }
