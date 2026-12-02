@@ -33,7 +33,7 @@ assert all(row['blob']==git('rev-parse',source+':'+path) for path,row in scope_f
 report=read(plan/'BATCH_REVIEW_TEMPLATE.json')
 report.update(batch='B02',issues={k:{} for k in scope['issues']},controls={})
 case_refs={
- '009':(['b02-custody.log','b02-full-raw-replacement.json','field211-b01-five-exports.json'],['b02-snapshot.log']),
+ '009':(['b02-custody.log','b02-full-raw-replacement.json','field211-b01-five-exports.json'],['b02-snapshot.log','b02-cancel-readback.json']),
  '010':(['b02-retention.log','b02-table-growth.json','b02-compaction-readback.json','b02-deferred-replay.json'],['b02-compaction-logcat.txt','b02-deferred.log']),
  '011':(['b02-overflow.log','b02-research-after-drain.json'],['b02-mutable-revision.json','b02-inherited-writer.json']),
  '012':(['recoverAfterProcessDeathAndDrainOriginal.log'],['persistBeforeProcessDeathAndRecordIndependentLoss.log']),
@@ -81,6 +81,10 @@ with zipfile.ZipFile(candidate/'engineering-originals.zip') as archive:
             selected[label]={k:proof[k] for k in ('argv','exitCode','rawSha256')}
             values=proof['value'] if code=='012' else proof['readback']
             measured[label]={k:values[k] for k in fields}
+        if code=='009':
+            cancellation=obj('b02-cancel-readback.json')
+            assert cancellation['ack']['reason']=='REPORT_USER_CANCEL' and cancellation['terminal']['lastReason']=='REPORT_USER_CANCEL'
+            measured['cancellation']={k:cancellation[k] for k in ('observed','ack','terminal','release','published')}
         if code=='010':measured['recoveredFiles']=obj('b02-compaction-readback.json')['recovered']['files']
         if code=='011':
             admission=obj('b02-inherited-writer.json')

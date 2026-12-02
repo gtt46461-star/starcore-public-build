@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "774b12980faa00fabccf39de75ccb7b75f2aacd3",
+  "sourceCommit": "c65932ecb6ccaaf358cc8b4816d8fff77870eaf2",
   "issues": {
     "R344-009": {
       "originIds": [
@@ -168,7 +168,7 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "ec05e01df288e3e33d3f485f971ed4b1a4df84e2"
+      "blob": "f857f17ccf076d160d5508f8c4639cba531d3f3b"
     },
     "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java": {
       "reason": "封存已闭合帧并保留未闭合 token；重开 archive 校验哈希后进入报告附件。",
@@ -303,7 +303,7 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "a54f6806aded2bf8b46f09845e14fa4942b5dfdd"
+      "blob": "b832811b3615eb3544665a2d0e35cfe8cb78cec8"
     },
     "release/release_manifest.json": {
       "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
@@ -314,7 +314,7 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "d24cd0e24339184a8cd549f36247f2322d34b61b"
+      "blob": "ad57d060b7d4952b6047d72a99000ec7502f9a64"
     },
     "release/research_dependencies_r967.json": {
       "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
@@ -336,7 +336,7 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "c3480b71f8ebdad813334bda6465c16571942e81"
+      "blob": "f2aab8ac2b67fbcccbdaa87ffbd2ccf0e743054f"
     },
     "tools/r344/b02_storage_cases.py": {
       "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
@@ -347,7 +347,7 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "e81aad6f94edf18e2ec74f8901e99ae9db870656"
+      "blob": "68cfeb67273c246839efa636d100ac2a56130d0f"
     },
     "tools/r344/build_identity.py": {
       "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
@@ -358,7 +358,7 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "a60dbed56aa10c316d569b77ac45f8fd138201f4"
+      "blob": "86b7d96ba3f05f518c8fc16d1035a1507aead5a3"
     },
     "tools/r344/case_catalog.py": {
       "reason": "B02 同候选源码、执行器、覆盖升级及正式签收身份绑定",
@@ -380,7 +380,7 @@
         "R344-012",
         "R344-013"
       ],
-      "blob": "e3c9d294c1e479d39590ab516770578fee6fd10f"
+      "blob": "4a1a8df6c0c8e174e2bd554e4f1f17c570b79d27"
     }
   }
 }
