@@ -420,6 +420,7 @@ jobs:
       contents: read
     outputs:
       ledger: ${{ steps.rev4.outputs.ledger }}
+      preflight: ${{ steps.rev4.outputs.preflight }}
       source: ${{ steps.request.outputs.source }}
       stage: ${{ steps.request.outputs.stage }}
     steps:
@@ -510,6 +511,16 @@ jobs:
           echo "R344_REVIEW_INPUTS=$RUNNER_TEMP/rev4/$state/$repair" >> "$GITHUB_ENV"
           git -C app-source show "$ledger:$state/$repair/authorized-source.json" > "$RUNNER_TEMP/rev4-source.json"
           jq -e --arg s "$SOURCE" --arg p "$policy" --arg batch "$repair" '.sourceCommit==$s and .policyCommit==$p and .batch==$batch' "$RUNNER_TEMP/rev4-source.json"
+          mode=$(jq -er '.mode // "RELEASE"' "$RUNNER_TEMP/rev4-source.json")
+          case "$mode" in
+            ENGINEERING_PREFLIGHT)
+              [[ "$repair" == B04 ]]
+              echo "R344_ENGINEERING_PREFLIGHT=1" >> "$GITHUB_ENV"
+              echo "preflight=true" >> "$GITHUB_OUTPUT"
+              ;;
+            RELEASE) echo "preflight=false" >> "$GITHUB_OUTPUT" ;;
+            *) exit 1 ;;
+          esac
           plan="$RUNNER_TEMP/rev4/$relative"
           python3 -B "$plan/tools/batch_guard.py" status --plan "$plan" --ledger "$RUNNER_TEMP/rev4-ledger.json" | jq -e --arg batch "$repair" '.nextBatch==$batch and .states[$batch]=="ACTIVE"'
           previous=$(jq -er --arg prev "$previous_batch" '.batches[$prev] | select(.status=="SIGNED_ENGINEERING_ACCEPTED") | .acceptanceSha256' "$RUNNER_TEMP/rev4-ledger.json")
@@ -653,6 +664,7 @@ jobs:
             python3 -B app-source/tools/r342/ci_candidate_tests.py
             if [ "$STAGE" = B12 ] && [ -f app-source/release/field173_plan_binding.json ]; then python3 -B dispatch/.github/scripts/r343-integration-probes.py; fi
       - name: Build exact source, restorable history and test evidence packages
+        if: steps.rev4.outputs.preflight != 'true'
         working-directory: app-source
         run: |
           set -euo pipefail
@@ -676,6 +688,7 @@ jobs:
             python3 -B tools/r342/release_delivery.py --candidate "$RUNNER_TEMP/candidate" --sdk-tools "$ANDROID_HOME/build-tools/36.0.0" --source "$SOURCE" --stage "$STAGE" --index "$RUNNER_TEMP/r343-publication-precheck.json"
           fi
       - uses: actions/upload-artifact@v4
+        if: steps.rev4.outputs.preflight != 'true'
         with:
           name: r342-candidate-${{ steps.request.outputs.stage }}-${{ steps.request.outputs.source }}
           path: ${{ runner.temp }}/candidate/
@@ -771,7 +784,7 @@ jobs:
 
   r342-publish:
     needs: [r342-candidate-build, b01-recover-request]
-    if: ${{ always() && !cancelled() && (needs.r342-candidate-build.result == 'success' || needs.b01-recover-request.result == 'success') }}
+    if: ${{ always() && !cancelled() && ((needs.r342-candidate-build.result == 'success' && needs.r342-candidate-build.outputs.preflight != 'true') || needs.b01-recover-request.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 65
     permissions:
