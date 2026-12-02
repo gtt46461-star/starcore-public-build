@@ -438,12 +438,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "dc9e38091dc69e3edc1e669ac680cf38ae1e3f86a881c20dea223ec6aee2a845",
+      "after_sha256": "a4b01058fb16cc285828645475cfd35d81595804ee6ed6aaf20ce3531cb3e2f3",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "R344-012 sends the post-unlock measured event and exact transaction outcome to the durable observation owner.",
-      "reviewer": "STARCORE B02 REV4"
+      "rationale": "R344-016 authorizes only a prepared dataset phase with the same immutable commit, owner, input and fence, subject to freeze and active settlement.",
+      "reviewer": "STARCORE B03 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -1824,12 +1824,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "820ee532c943f50a350d813a9bd42ba9d444707d4686fed35889b474b7caa86e",
+      "after_sha256": "df6ec7ddcad1affc0639713be32aebfab5f025c76b6188fb0698fa78b4e7342e",
       "before_role": "NUMERIC",
       "before_sha256": "1fe1ae6ad5ec799cea0900ebb828b1dc36cfbcf1c4b12761d753ec91dfcc237c",
       "path": "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java",
-      "rationale": "B01-CTRL-02: Preserves the eight-byte row hash input width.",
-      "reviewer": "STARCORE B01 REV4"
+      "rationale": "R344-014 and R344-017 install and reopen three bounded observation definitions in independent research migration transactions.",
+      "reviewer": "STARCORE B03 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -2328,12 +2328,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ca9a723165d15125de6b433818622cc20a2cbbec450b368c63e3e1da23c0fb4c",
+      "after_sha256": "56fb1243e9ffffb07e4ce23bff613b911e0029f0d8d9af410830fba41573b2bc",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/WriteBudgetR341.java",
-      "rationale": "Correct the persisted queue failure category and preserve the original timeout and single-writer resource budget.",
-      "reviewer": "STARCORE R34.3-173 exact PATCHSET review"
+      "rationale": "R344-016 retains the original ready age and removes the correct dataset ticket when a prepared worker exits.",
+      "reviewer": "STARCORE B03 REV4"
     },
     {
       "after_role": "PRESENTATION",
@@ -5802,12 +5802,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4e71390adfa673d4181f6ed2632583fd48367db2cb94ce5c9b8afb6f60a746b3",
+      "after_sha256": "1c7a764b2e3167bbb7d2973d89ead7a4255c4729b8381d4924e8b1b2ef49d2d1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchPoolR27.java",
-      "rationale": "R344-011 resumes the exact task fault producer revision from byte-bound archive receipts when a closed minute recurs.",
-      "reviewer": "STARCORE B02 REV4"
+      "rationale": "R344-017 binds the outcome and control counters from real task attempts to their current source and owner inside the existing telemetry transaction.",
+      "reviewer": "STARCORE B03 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -5874,12 +5874,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6372eeabe2a9586df4cac1c07f0eea839f584a42cd09355cf3e2b6408c74c8ce",
+      "after_sha256": "d56b15fa32bfb89b6b8101e8513f4b5ca4d64c8af27c7875f22a9d141a89d9ca",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java",
-      "rationale": "R335 B05 精确源码复核：ResearchStoreR30R1.java。18图真正入口改为当前commit COMMITTED原件+缓存hash+原framehash绑定；R06核固定原摘要字段；无数值图只显示关系/不足。旧图headline缺源不READY、取消不降级默认位置1。 R02其它系列有有效值不能因第一列为空误判；R16已测CPU成本与pending=0分开判定。 保留旧证据与DEV原件；本次采用原R82失效机制，新规则不继承任何旧资格、证书或自然成绩。",
-      "reviewer": "R335 collaborative source audit (AI-assisted; not a device or qualification sign-off)"
+      "rationale": "R344-017 joins the immutable research producer, source, commit payload, lease owner, input and consumer original before declaring owner-scoped work.",
+      "reviewer": "STARCORE B03 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -5919,12 +5919,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9605291b4de381dd3afd910dd97cea85e1067c2282aa89431a88d68fd3886df3",
+      "after_sha256": "fa7942bbf85f6a1bc1fd4ba8724e38443d5f95e6ffe36650619c27296a59464c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java",
-      "rationale": "Bind the ready dataset turn to the immutable input and measure the existing batch estimates without splitting a transaction with established source and cursor invariants.",
-      "reviewer": "R34.1 B02 implementation review"
+      "rationale": "R344-015 and R344-016 retain the immutable batch through precise admission failures and carry its typed fair ticket to the sole coordinator; R344-017 records actual newly committed objects.",
+      "reviewer": "STARCORE B03 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -5946,12 +5946,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f351d5ec4c1d6f728712c916611bff43a44c955d03ce1f72d28d1584d355e74c",
+      "after_sha256": "1daa4ac03535648c723aa14c7af6a8fb91292c352273f3c2c1600b5fb4ca6864",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RetentionMigrationR34.java",
-      "rationale": "Signed Android run 45808375141 attempt 2 completed DONE/58 but rolled back the original R26 registration at RETENTION_PROOF_INCOMPLETE. The identical production query with rawQuery string binds yields zero qualifying runs for 58 real verification rows because SQLite gives COUNT(*) no affinity. Use an explicit integer for precisely this count, retaining every earlier assertion and the independent live schema hash comparison. The earlier recorded history setup fault now retries only the known rolled-back admission and reads all same inputs back.",
-      "reviewer": "STARCORE R34.3-173 construction correction R343-006"
+      "rationale": "R344-014 records the actual preparation, queue and SQL durations, and backs off repeated unchanged source waits with the existing checkpoint protocol.",
+      "reviewer": "STARCORE B03 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -5964,12 +5964,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b828ef7514a1042c554e0f1e4ac8051b8ea33c73102ec8f9d3d95944493ac253",
+      "after_sha256": "10048f764091368f0ebb893fd196bffd33e2458fb211bc9ce0f19cf0039d8e94",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java",
-      "rationale": "The signed rerun crossed INSTALL/8 and produced VERIFY receipts, then the live owner repeated WAIT_DEPENDENCY with the verification cursor rearmed. Keep the single existing schema turn from checkpoint preparation through the durable registration that consumes the verified retention plan; retain detailed typed dependency and verified startup originals.",
-      "reviewer": "STARCORE R34.3-173 construction correction R343-006"
+      "rationale": "R344-014 and R344-017 reuse verified base seals, read the current dependency revision for bounded retries and report same-owner research products using their durable receipt.",
+      "reviewer": "STARCORE B03 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -6000,12 +6000,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0ee789e680463045ec5bb962c565d85d223f0e16a2322931bff5a8710e1d8f0c",
+      "after_sha256": "f186bce5087169b67ddee630486816775b8e9fe08348ea80d6aad7953e5ebe2f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "Report the authoritative data watermark and specific pinned identity when the existing replay and evolution workers wait.",
-      "reviewer": "STARCORE R34.2 B06 source review"
+      "rationale": "R344-016 classifies prepared replay stages explicitly through the original runtime producer and preserves input contracts and the single-writer path.",
+      "reviewer": "STARCORE B03 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "103055b46e83be26c549ac80c2469cc5be760dd25957c00d58d5607bea22f8a4",
+  "reviewed_input_provenance_sha256": "9d42f42979a7b7cf40cd2d3afc2be655fdd950a7812d0916333570ef3bf93021",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

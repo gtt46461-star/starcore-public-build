@@ -90,6 +90,251 @@ public final class R344PreparedDatasetTest {
         });
     }
 
+    private static RetentionMigrationR34.Session migrationSession(DbStore store,String owner) {
+        RetentionMigrationR34.Writer writer=(context,step)->store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(context,db->{
+            step.run(db);return null;
+        });
+        return new RetentionMigrationR34.Session(store.readable(),writer,owner);
+    }
+
+    public static void stopAfterCommittedUnit() throws Exception {
+        android.content.Context app=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().getTargetContext().getApplicationContext();
+        android.os.Bundle arguments=androidx.test.platform.app.InstrumentationRegistry.getArguments();
+        int expected=Integer.parseInt(arguments.getString("r344BeforeCount"));
+        DbStore store=new DbStore(app);
+        try{
+            if(expected==0)
+                com.ethk3.novaonepro.SchemaDomainCoordinatorR926.prepareResearchFunnelR344(store.readable(),store.coordinatorForResearchR952(),()->false);
+            String owner="engineering-"+java.util.UUID.randomUUID();
+            RetentionMigrationR34.Session session=migrationSession(store,owner);
+            long before=count(store.readable(),"SELECT count(*) FROM r34_schema_unit_receipt");
+            assertEquals(expected,before);
+            boolean done=false;
+            long end=SystemClock.elapsedRealtime()+45000;
+            long after=before;
+            while(!done && after==before && SystemClock.elapsedRealtime()<end){
+                done=session.step();
+                after=count(store.readable(),"SELECT count(*) FROM r34_schema_unit_receipt");
+            }
+            assertEquals(before+1,after);
+            org.json.JSONObject actual=new org.json.JSONObject().put("before",before).put("after",after)
+                    .put("prepareNs",session.prepareNanos).put("queueNs",session.queueNanos).put("sqlNs",session.sqlNanos)
+                    .put("source",com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26).put("pid",android.os.Process.myPid())
+                    .put("owner",owner).put("done",done).put("unitCount",SchemaUnitPlanR34.PROTECTED_TABLES_095.size());
+            try(android.database.Cursor c=store.readable().rawQuery("SELECT phase,unit_index,source_table,commit_key,payload_hash,owner_fence FROM r34_schema_unit_receipt WHERE owner_epoch=?",new String[]{owner})){
+                assertTrue(c.moveToFirst());
+                actual.put("phase",c.getString(0)).put("index",c.getInt(1)).put("table",c.getString(2)).put("commitKey",c.getString(3)).put("payloadHash",c.getString(4)).put("fence",c.getLong(5));
+                assertFalse(c.moveToNext());
+            }
+            com.ethk3.novaonepro.R344B03SchedulerNativeTest.emit("r344Unit",actual);
+            SystemClock.sleep(120000);
+            fail("Host did not stop the live process following the verified unit commit");
+        }finally{store.close();}
+    }
+
+    public static void startupNegatives() throws Exception{
+        Field173NativeEvidence.run((app,checks)->{
+            DbStore store=new DbStore(app);
+            try{
+                schema(store);
+                RetentionMigrationR34.Session stale=migrationSession(store,"first-owner");
+                stale.step();
+                RetentionMigrationR34.Session current=migrationSession(store,"successor-owner");
+                current.step();
+                long before=count(store.readable(),"SELECT count(*) FROM r34_schema_unit_receipt");
+                try{stale.step();fail("Fenced owner admitted");}
+                catch(IllegalStateException expected){checks.equal("R34_STALE_MIGRATION_OWNER",expected.getMessage(),"Stale owner refused");}
+                checks.equal(before,count(store.readable(),"SELECT count(*) FROM r34_schema_unit_receipt"),"Refused owner advanced no unit");
+                try{com.ethk3.novaonepro.SchemaDomainCoordinatorR926.prepareResearchFunnelR344(store.readable(),store.coordinatorForResearchR952(),()->true);fail("Cancelled cache admitted");}
+                catch(IllegalStateException expected){checks.equal("R34_STARTUP_CANCELLED",expected.getMessage(),"Cancel checked on an installed schema");}
+                R341StartupTestCases.invalidatedSourceProof(app);
+                String prior=RuntimeCoordinatorR26.startupDependencyRevisionR342(store);
+                store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(migration("R344_CHANGED_INPUT_PROOF"),db->{
+                    db.execSQL("CREATE TABLE r344_changed_schema(unit INTEGER)");return null;
+                });
+                String next=RuntimeCoordinatorR26.startupDependencyRevisionR342(store);
+                checks.require(!prior.equals(next),"DDL changes the live dependency");
+                checks.record("beforeRevision",prior);checks.record("afterRevision",next);
+                checks.record("receiptsAfterReject",before);
+                checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",com.ethk3.novaonepro.RuntimeObservationScopeR341.databaseIdentity(store.readable()),"Changed original, cancelled cache and stale owner");
+            }finally{store.close();}
+        });
+    }
+
+    private static DatabaseCoordinator.WriteContext migration(String operation) {
+        return DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.MIGRATION,operation);
+    }
+
+    private static void schema(DbStore store) {
+        Field173NativeEvidence.prepareResearchSchema(store);
+        DatabaseCoordinator coordinator=store.coordinatorForResearchR952();
+        coordinator.runAtomicWriteOrThrowF01(migration("R344_FIXTURE_STARTUP"),db->{
+            RuntimeSchemaR26.ensure(db);
+            SchemaR27.ensure(db);
+            return null;
+        });
+        com.ethk3.novaonepro.SchemaDomainCoordinatorR926.prepareResearchFunnelR344(store.readable(),coordinator,()->false);
+    }
+
+    private static RuntimeCoordinatorR26.Claim startClaim(DbStore store) {
+        String boot=IssueTimelineWriterR30.bootId();
+        return store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
+                RuntimeCoordinatorR26.controlContextR31("R344_FIXTURE_CLAIM"),db->{
+            db.execSQL("INSERT INTO r26_session(session_id,user_enabled,boot_id,state,heartbeat,actual_progress) VALUES(?,1,?,'RUNNING',?,0)",
+                    new Object[]{OWNER,boot,System.currentTimeMillis()});
+            db.execSQL("INSERT OR IGNORE INTO r26_task(task_id,lane,mechanism,status) VALUES(?,'P2','REPLAY','READY')",new Object[]{TASK});
+            RuntimeCoordinatorR26.Claim claim=RuntimeCoordinatorR26.claimWithinR31(db,TASK,OWNER,"R27",null);
+            assertNotNull("actual lease admission",claim);
+            RuntimeCoordinatorR26.requireFence(db,claim);
+            return claim;
+        });
+    }
+
+    private static com.ethk3.novaonepro.Models.Draw draw(String issue,long open) {
+        com.ethk3.novaonepro.Models.Draw row=new com.ethk3.novaonepro.Models.Draw();
+        row.issue=issue;
+        row.openTime=open;
+        row.fetchTime=open+200;
+        for(int i=0;i<10;i++)row.numbers[i]=i+1;
+        return row;
+    }
+
+    private static long count(android.database.sqlite.SQLiteDatabase db,String sql,String... args) {
+        return DatabaseUtils.longForQuery(db,sql,args.length==0?null:args);
+    }
+
+    private static java.util.Map<String,Object> work(DbStore store) {
+        return ResearchStoreR30R1.ownedWorkR344(store.readable(),OWNER).get(TASK);
+    }
+
+    public static void realArtifactFunnel() throws Exception {
+        Field173NativeEvidence.run((app,checks)->{
+            DbStore store=new DbStore(app);
+            try {
+                schema(store);
+                long wall=System.currentTimeMillis();
+                assertEquals(2,store.saveDraws(java.util.Arrays.asList(draw("202611250100",wall-120000),draw("202611250101",wall-60000))));
+                ReplayDatasetR27 data=StoreR27.loadDataset(store.readable(),2);
+                assertEquals(2,data.size());
+                RuntimeCoordinatorR26.Claim claim=startClaim(store);
+                RuntimeCoordinatorR26.bindBackgroundClaim(claim);
+                for(int i=0;i<100;i++)
+                    ResearchPoolR27.observeAttemptR31(store,TASK,OWNER,claim,"PREPARED_WAIT",null,0,0,true,
+                            i==0?WaitKindR27.NO_NEW_EVENT:WaitKindR27.DEPENDENCY,false);
+                java.util.Map<String,Object> waiting=work(store);
+                checks.equal(100L,waiting.get("attempt"),"The actual observation writer counted one hundred attempts");
+                checks.equal(1L,waiting.get("claim"),"One durable lease fence");
+                checks.equal(99L,waiting.get("wait"),"Dependency waits kept separately");
+                checks.equal(1L,waiting.get("noNewEvent"),"No new event kept separately");
+                checks.equal(0L,waiting.get("artifactCommitted"),"Waiting did not create an immutable original");
+                checks.record("before",waiting);
+                long revision=ResearchInputPinR30R1.revision(store.readable(),data.datasetHash);
+                ResearchWriteQueueR27.Batch body=new ResearchWriteQueueR27.Batch();
+                ResearchInputPinR30R1.append(body,data,revision,wall);
+                ReplayKnowledgeStoreR31.appendR31(body,data,revision,"NEW_INPUT_PINNED",wall);
+                ReplayDatasetPhaseR344 phase=ReplayDatasetPhaseR344.PUBLICATION;
+                ResearchWriteQueueR27.ImmutableBatch pin=body.prepareR31(phase.operation,HashingSU1.fields("b03-pin",data.datasetHash),
+                        TASK,OWNER,claim.fence,data.datasetHash,1,"R344_DISPOSABLE_INGRESS");
+                ResearchWriteQueueR27 queue=new ResearchWriteQueueR27(store);
+                assertFalse(queue.submit(pin.operation,pin,()->true,false,phase));
+                try {queue.submit(pin.operation,pin,()->false,false,ReplayDatasetPhaseR344.PAGE);fail("phase mismatch accepted");}
+                catch(IllegalArgumentException expected){checks.record("wrongPhase",expected.getMessage());}
+                assertNull(ResearchInputPinR30R1.load(store.readable(),data.datasetHash));
+                assertTrue(queue.submit(pin.operation,pin,()->false,false,phase));
+                assertTrue(queue.submit(pin.operation,pin,()->false,false,phase));
+                checks.equal(DatabaseCoordinator.CommitOutcome.COMMITTED,store.coordinatorForResearchR952().resolveCommitReceiptR31(pin.identityR31),"Original commit independently resolved");
+                ResearchInputPinR30R1.Pin loaded=ResearchInputPinR30R1.load(store.readable(),data.datasetHash);
+                checks.equal(2,loaded.data.size(),"Both ingress rows reopened");
+                checks.equal(data.datasetHash,loaded.data.datasetHash,"Actual replay input");
+                ResearchPoolR27.observeAttemptR31(store,TASK,OWNER,claim,"PUBLISH",null,1,1,true,WaitKindR27.PROGRESS,false);
+                ResearchPoolR27.observeAttemptR31(store,TASK,OWNER,claim,"HEARTBEAT",null,0,0,true,WaitKindR27.PROGRESS,true);
+                java.util.Map<String,Object> after=work(store);
+                checks.equal(1L,after.get("artifactCommitted"),"One producer object including replay");
+                checks.equal(1L,after.get("prepared"),"One immutable preparation");
+                checks.equal(1L,after.get("admitted"),"A receipt replay does not re-enter business code");
+                checks.equal(1L,after.get("control"),"Heartbeat accounted separately");
+                checks.equal(0L,after.get("consumed"),"No produced model or proposal consumer was asserted");
+                checks.equal(pin.commitKey,after.get("commitKey"),"Native SQLite writer receipt joined");
+                checks.equal(after,work(store),"Re-reading the report counts nothing twice");
+                checks.require(ResearchStoreR30R1.ownedWorkR344(store.readable(),"another-owner").isEmpty(),"Owner isolation");
+                checks.record("after",after);
+                checks.record("dataRows",loaded.data.size());
+                checks.record("payloadHash",pin.payloadHash);
+                checks.record("source",com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26);
+                // Damage only the disposable observation link. The immutable ingress original and writer receipt survive.
+                store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(migration("R344_NEGATIVE_LINK"),db->{
+                    db.execSQL("UPDATE r344_research_object SET content_hash=? WHERE commit_key=?",
+                            new Object[]{HashingSU1.fields("wrong proof"),pin.commitKey});
+                    return null;
+                });
+                java.util.Map<String,Object> corrupt=work(store);
+                checks.equal(0L,corrupt.get("artifactCommitted"),"Wrong original hash is excluded");
+                checks.equal(1L,corrupt.get("unverified"),"Corrupt evidence is visible");
+                store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(migration("R344_FOREIGN_SOURCE"),db->{
+                    db.execSQL("UPDATE r344_research_object SET source_commit='archived-source' WHERE commit_key=?",new Object[]{pin.commitKey});
+                    return null;
+                });
+                checks.equal(0L,work(store).get("artifactCommitted"),"Cross-source artifact excluded");
+                checks.equal(1L,count(store.readable(),"SELECT count(*) FROM r31_commit_receipt WHERE commit_key=?",pin.commitKey),"Orphan task receipt survives and counts zero");
+                checks.record("corrupt",corrupt);
+                checks.record("crossSource",work(store));
+                checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",com.ethk3.novaonepro.RuntimeObservationScopeR341.databaseIdentity(store.readable()),"Two inserted calendar rows and a genuine immutable dataset");
+            }finally{RuntimeCoordinatorR26.unbindBackgroundClaimR31();store.close();}
+        });
+    }
+
+    public static void backlogRetry() throws Exception {
+        Field173NativeEvidence.run((app,checks)->{
+            DbStore store=new DbStore(app);
+            try{
+                schema(store);
+                DatabaseCoordinator coordinator=store.coordinatorForResearchR952();
+                coordinator.runAtomicWriteOrThrowF01(migration("R344_CURSOR_FIXTURE"),db->{
+                    db.execSQL("CREATE TABLE r344_retry_cursor(id INTEGER PRIMARY KEY,cursor INTEGER NOT NULL)");
+                    db.execSQL("INSERT INTO r344_retry_cursor VALUES(1,0)");
+                    return null;
+                });
+                RuntimeCoordinatorR26.Claim claim=startClaim(store);
+                RuntimeCoordinatorR26.bindBackgroundClaim(claim);
+                ResearchWriteQueueR27.ImmutableBatch slice=new ResearchWriteQueueR27.Batch()
+                        .add("UPDATE r344_retry_cursor SET cursor=cursor+1 WHERE id=1 AND cursor=0")
+                        .prepareR31("R344_BACKLOG_CURSOR",HashingSU1.fields("retry","1"),TASK,OWNER,claim.fence,HashingSU1.fields("input-page"),1,"R344_NATIVE");
+                ResearchWriteQueueR27 queue=new ResearchWriteQueueR27(store);
+                for(int i=0;i<WriterHoldFaultsR31.RESEARCH_BACKPRESSURE_AT+4;i++)
+                    WriterHoldFaultsR31.observe("R344_B03_HOLD",false,0,220,false,DatabaseCoordinator.CommitOutcome.COMMITTED);
+                checks.require(WriterHoldFaultsR31.deferResearch(),"The actual hold outbox raised admission pressure");
+                checks.require(!queue.submit(slice.operation,slice,()->false),"Production admission rejected immutable slice");
+                checks.equal(0L,count(store.readable(),"SELECT cursor FROM r344_retry_cursor"),"Rolled-back cursor");
+                checks.equal(0L,count(store.readable(),"SELECT count(*) FROM r31_commit_receipt WHERE commit_key=?",slice.commitKey),"No partial receipt");
+                checks.record("pendingBefore",WriterHoldFaultsR31.snapshot().get("totalPendingOriginals"));
+                long deadline=SystemClock.elapsedRealtime()+60000;
+                while(WriterHoldFaultsR31.deferResearch() && SystemClock.elapsedRealtime()<deadline){
+                    WriterHoldFaultsR31.drainControlSliceR32(store);SystemClock.sleep(100);
+                }
+                checks.require(!WriterHoldFaultsR31.deferResearch(),"Outbox retired actual verified originals");
+                checks.require(queue.submit(slice.operation,slice,()->false),"Same frozen payload retried successfully");
+                checks.require(queue.submit(slice.operation,slice,()->false),"Duplicate call resolved by its existing receipt");
+                checks.equal(1L,count(store.readable(),"SELECT cursor FROM r344_retry_cursor"),"Exactly one cursor increment");
+                checks.equal(1L,count(store.readable(),"SELECT count(*) FROM r31_commit_receipt WHERE commit_key=? AND payload_hash=? AND input_snapshot=?",slice.commitKey,slice.payloadHash,slice.identityR31.inputSnapshot),"All three identities survived rejection and retry");
+                checks.record("cursor",count(store.readable(),"SELECT cursor FROM r344_retry_cursor"));
+                checks.record("commitKey",slice.commitKey);checks.record("payloadHash",slice.payloadHash);
+                checks.record("input",slice.identityR31.inputSnapshot);checks.record("resolved",coordinator.resolveCommitReceiptR31(slice.identityR31).name());
+                new R335PreparedWriterRetryTest().deferredPreparedWriterCanResumeOnce();
+                java.util.List<String> refusals=new java.util.ArrayList<>();
+                for(String category:new String[]{"DEPENDENCY","RESOURCE_QUEUE"}){
+                    String exact="R31_WRITER_HOLD_FAULT_BACKLOG_PENDING_DURABLE_DRAIN";
+                    for(Object[] negative:new Object[][]{{"ADMISSION",DatabaseCoordinator.CommitOutcome.UNKNOWN,exact},{"ADMISSION",DatabaseCoordinator.CommitOutcome.COMMITTED,exact},{"BUSINESS",DatabaseCoordinator.CommitOutcome.ROLLED_BACK,exact},{"ADMISSION",DatabaseCoordinator.CommitOutcome.ROLLED_BACK,"OTHER_RESOURCE"}}) {
+                        DatabaseCoordinator.WriteRejectedR31 error=new DatabaseCoordinator.WriteRejectedR31(category,"R344_BACKLOG_CURSOR",(String)negative[0],(DatabaseCoordinator.CommitOutcome)negative[1],new IllegalStateException((String)negative[2]));
+                        checks.require(!ResearchWriteQueueR27.writerBusy(error),"Unsafe retry classification");
+                        refusals.add(category+"/"+negative[0]+"/"+negative[1]+"/"+negative[2]);
+                    }
+                }
+                checks.record("refusals",refusals);
+                checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",com.ethk3.novaonepro.RuntimeObservationScopeR341.databaseIdentity(store.readable()),"One bounded cursor and the production fault outbox");
+            }finally{RuntimeCoordinatorR26.unbindBackgroundClaimR31();store.close();}
+        });
+    }
+
     private static ResearchWriteQueueR27.ImmutableBatch prepared(long fence,long number) {
         return new ResearchWriteQueueR27.Batch().add("INSERT INTO r344_dataset_fixture VALUES(?,?)","page-"+number,number)
                 .prepareR31(ReplayDatasetPhaseR344.PAGE.operation,HashingSU1.fields("r344 page",Long.toString(number)),
