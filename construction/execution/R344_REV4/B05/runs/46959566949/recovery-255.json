@@ -1,0 +1,38 @@
+{
+  "fromRun": "46959566949",
+  "failedCandidate": {
+    "batch": "B05",
+    "run": "46959566949",
+    "sourceCommit": "1f468947b0830d61cfafb7954d36d0f8f4b9ad38",
+    "sourceTree": "a377417de5cba51404e4d5070dc8e803c277fa5a",
+    "versionCode": 577311254,
+    "apkBytes": 30049321,
+    "apkSha256": "051817f103eceada3301470ef739de43e9a00982dc50b35ea88fb6cf754c3020",
+    "signerSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+    "package": "package: name='com.starcore.research.r13' versionCode='577311254' versionName='R34.2-B06-2026-12-03-577311254' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
+    "signedArchive": {
+      "id": 15655292475,
+      "name": "r343-signed-build-original-B06-1f468947b0830d61cfafb7954d36d0f8f4b9ad38",
+      "size_in_bytes": 30056186,
+      "digest": "sha256:8cfe13166c5f301b87ecd72e6a96e2209ee6383cb14064e85fe890e780d33732"
+    }
+  },
+  "reopenedB05NativeCases": 13,
+  "remainingOriginal": "field211-b01-pressure.log",
+  "currentSourceCommit": "9b42643780d0b03c90306eda522be5fa26267037",
+  "currentVersionCode": 577311255,
+  "affectedInheritedCheck": "R344-005/R344-008; B05 common report control",
+  "finding": "Instrumentation failed at Java line 129, while validating the visible observed-job file as a full 64-character lowercase hash. The host had already read the actual retained report and published this signal with shell redirection. A deterministic file handoff check confirms the visible zero-length interval.",
+  "repair": "In the common disposable Android CI transport, write the same real report hash to an adjacent temporary file and publish by atomic same-directory rename. Original B01 assertions, report generator, and source files remain unchanged.",
+  "hostRerun": {
+    "historicalRaceReproduced": true,
+    "oldFileVisibleWithBytes": 0,
+    "stagedFileBeforePublishBytes": 64,
+    "newFinalVisibleBeforeCommit": false,
+    "newFinalVisibleAfterCommitBytes": 64,
+    "unrelatedAdbUnmodified": true,
+    "originalJob": 46959566949,
+    "scope": "HOST_TEST_SIGNAL_FILE_HANDOFF_ONLY"
+  },
+  "requiredNext": "Rerun all existing signed-device cases, verify full current candidate and archive before CHECK. No publication for 254."
+}

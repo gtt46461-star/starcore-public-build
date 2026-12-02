@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "1f468947b0830d61cfafb7954d36d0f8f4b9ad38",
+  "sourceCommit": "9b42643780d0b03c90306eda522be5fa26267037",
   "mode": "RELEASE",
   "issues": {
     "R344-025": {
@@ -129,7 +129,7 @@
         "R344-028",
         "R344-029"
       ],
-      "blob": "c3081c3e7affa3cbf9fc7dd5ae47cdd720a5bb63"
+      "blob": "d39f051fd3cdea5b9546baf46beeea4c59b34352"
     },
     "app/src/main/java/com/ethk3/novaonepro/r952/LongScaleSummaryR80.java": {
       "reason": "真实晚到 canonical 使连续段变长时构建新 epoch，原缺口、时钟、journal、旧快照保留。准备与发布均核源令牌。",
@@ -232,7 +232,7 @@
         "R344-028",
         "R344-029"
       ],
-      "blob": "abed5fc9aa4ba5d9dd9519a4c3fcdd990a72c6c9"
+      "blob": "894e1d4570aa7a4e0d1dd3df9cc01b7d8c04df9a"
     },
     "release/release_manifest.json": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -243,10 +243,10 @@
         "R344-028",
         "R344-029"
       ],
-      "blob": "f3ac089626dcd0640c8987c6c8fc2da1d851ba3c"
+      "blob": "4bf553fbac5cdcccc0592abe81ac4151c331746a"
     },
     "tools/r342/ci_candidate_tests.py": {
-      "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
+      "reason": "本批共用报告控制。已从设备原件定位 R344-005/R344-008 压力用例的完成信号竞态，只调整允许的共用 CI 传输，生产入口和原断言保留。",
       "issueIds": [
         "R344-025",
         "R344-026",
@@ -254,7 +254,7 @@
         "R344-028",
         "R344-029"
       ],
-      "blob": "c0541b53aba5fe0c694a07b94a436ae37490d6b3"
+      "blob": "54eef9a6fb82561c81a36b886a513d88e1bfe68d"
     },
     "tools/r344/b05_checkpoint_cases.py": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -298,7 +298,7 @@
         "R344-028",
         "R344-029"
       ],
-      "blob": "d3816af3adbffea2d2047d1e23966af8f18c647b"
+      "blob": "50dd9f344daac421dfcd48ed89448cd8feb3bfd1"
     }
   }
 }
