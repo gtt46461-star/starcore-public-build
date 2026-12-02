@@ -38,6 +38,15 @@ subprocess.run(adb + ["root"], check=True, timeout=20)
 subprocess.run(adb + ["wait-for-device"], check=True, timeout=30)
 subprocess.run(adb + ["install", app], check=True, timeout=90)
 subprocess.run(adb + ["install", "-r", "-t", tests], check=True, timeout=90)
+diagnostic_request = json.loads(Path("dispatch/.github/r342-release-request.json").read_bytes())
+requested_permission = diagnostic_request.get("preflightGrantNotifications", False)
+assert type(requested_permission) is bool
+permission = "android.permission.POST_NOTIFICATIONS"
+if requested_permission:
+    subprocess.run(adb + ["shell", "pm", "grant", package, permission], check=True, timeout=15)
+grants = subprocess.check_output(adb + ["shell", "dumpsys", "package", package], text=True, timeout=20)
+notifications_granted = re.search(r"(?m)^\s*android\.permission\.POST_NOTIFICATIONS: granted=true(?:\b|,)", grants) is not None
+assert not requested_permission or notifications_granted
 subprocess.run(adb + ["logcat", "-c"], check=True, timeout=20)
 scope = "R344-b04-live-reopen-" + uuid.uuid4().hex
 command = instrument_command(serial, "R344B04RealtimeNativeTest#normalServiceFreezesAndSettlesWhileActivityIsStopped", scope)
@@ -239,6 +248,7 @@ with tempfile.TemporaryDirectory(prefix="r344-live-original-") as temporary:
                 "analysisRequests": requests, "analysisAttempts": attempts, "businessTimeline": timeline,
                 "liveJavaThreads": trace_samples, "timingAcceptanceEligible": False,
                 "activityEvents": visibility[-40:],
+                "notificationPermissionGranted": notifications_granted,
                 "measuredScope": "DISPOSABLE_FIXTURE_ONLY",
                 "originalController": json.loads((output / "controlled-provider.json").read_bytes())}
     (output / "readback.json").write_text(json.dumps(findings, ensure_ascii=False, sort_keys=True) + "\n")
