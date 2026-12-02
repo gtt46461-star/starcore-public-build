@@ -46,8 +46,12 @@ def catalog(plan, repo):
     b01 = pin["repairBatch"] != "B00"
     b01_runner = "tools/r344/b01_report_cases.py"
     b01_coverage = "tools/r344/test_coverage_query.py"
-    b02=pin["repairBatch"] in ("B02","B03")
-    b03=pin["repairBatch"]=="B03"
+    b02=pin["repairBatch"] in ("B02","B03","B04")
+    b03=pin["repairBatch"] in ("B03","B04")
+    if pin["repairBatch"] == "B04":
+        runner_files += ["tools/r344/b04_realtime_cases.py",
+                         "app/src/androidTest/java/com/ethk3/novaonepro/R344B04RealtimeNativeTest.java",
+                         "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R344LiveCacheInstrumentedTest.java"]
     scheduler_runner="tools/r344/b03_scheduler_cases.py"
     if b03:
         runner_files += [scheduler_runner,

@@ -185,7 +185,7 @@ def signed_report_campaign(serial, originals, build, baseline_apk_sha=BASELINE_A
     records = []
     certificate = Path(__file__).with_name('report-originals-recipient.crt.txt')
     field_pin = ROOT/'release/field211_plan_binding.json'
-    b01 = field_pin.is_file() and read(field_pin)['repairBatch'] in ('B01','B02','B03')
+    b01 = field_pin.is_file() and read(field_pin)['repairBatch'] in ('B01','B02','B03','B04')
 
     def capture(name, profile, source, *, fresh_activity=True):
         active211 = (ROOT/'release/field211_plan_binding.json').is_file()
@@ -207,7 +207,7 @@ def signed_report_campaign(serial, originals, build, baseline_apk_sha=BASELINE_A
             if active211 and name == 'candidate-cancel':
                 from functools import partial
                 entry = partial(report_interactions.open_report,driver) if b01 else driver.report_entry
-                if build.get('fieldRepair211',{}).get('repairBatch') in ('B02','B03'):
+                if build.get('fieldRepair211',{}).get('repairBatch') in ('B02','B03','B04'):
                     from b02_storage_cases import cancel_with_release_readback
                     cancelled = cancel_with_release_readback(driver,entry,build,originals)
                 else:
@@ -215,7 +215,7 @@ def signed_report_campaign(serial, originals, build, baseline_apk_sha=BASELINE_A
                 write_json(originals/'field211-cancel.json', cancelled)
                 return
             startup_seed=None
-            if name=="candidate-2" and field_pin.is_file() and read(field_pin)["repairBatch"] in ("B02","B03"):
+            if name=="candidate-2" and field_pin.is_file() and read(field_pin)["repairBatch"] in ("B02","B03","B04"):
                 from b02_storage_cases import seed_startup_for_export
                 tests,=(ROOT/"app/build/outputs/apk/androidTest/debug").glob("*.apk")
                 require("Success" in adb(serial,"install","-r","-t",tests),"B02_STARTUP_TEST_PACKAGE")
@@ -267,7 +267,7 @@ def signed_report_campaign(serial, originals, build, baseline_apk_sha=BASELINE_A
             encrypted = originals / f'signed-report-{name}.zip.cms'
             subprocess.run(['openssl','cms','-encrypt','-binary','-aes-256-gcm','-outform','DER',
                             '-in',str(zip_file),'-out',str(encrypted),str(certificate)],check=True)
-            if name != "baseline" and profile=="FULL_RAW" and field_pin.is_file() and read(field_pin)["repairBatch"] in ("B02","B03"):
+            if name != "baseline" and profile=="FULL_RAW" and field_pin.is_file() and read(field_pin)["repairBatch"] in ("B02","B03","B04"):
                 from b02_storage_cases import verify_failed_publication
                 verify_failed_publication(serial,source,expected_apk,record["jobId"],originals)
             records.append(dict(record,sourceCommit=source,profile=profile,
@@ -372,10 +372,13 @@ def observe_isolated_b01_cases(serial, apk, build, originals):
         require(identity['apkSha256'] == build['apkSha256'], 'B01_NATIVE_TARGET_CHANGED')
         tests, = (ROOT / 'app/build/outputs/apk/androidTest/debug').glob('*.apk')
         require('Success' in adb(serial, 'install', '-r', '-t', tests), 'B01_NATIVE_PREFLIGHT_TEST_INSTALL')
-        if build['fieldRepair211']['repairBatch'] == 'B03':
+        if build['fieldRepair211']['repairBatch'] == 'B04':
+            from b04_realtime_cases import run_device as run_realtime
+            run_realtime(serial, build, originals)
+        if build['fieldRepair211']['repairBatch'] in ('B03','B04'):
             from b03_scheduler_cases import run_device as run_scheduler
             run_scheduler(serial, build, originals)
-        if build['fieldRepair211']['repairBatch'] in ('B02','B03'):
+        if build['fieldRepair211']['repairBatch'] in ('B02','B03','B04'):
             from b02_storage_cases import run_device
             run_device(serial, build, originals)
             # Transport stage B03 selects its own legacy cases later on the debug install.
@@ -478,7 +481,7 @@ def verify_previous_field211_upgrade(serial, apk, release, build, originals, pre
             startup_before = startup_upgrade_phase(serial,fixture,journal_owner,originals,"seedPreviousStartupOriginals")
             require(startup_before["readback"]["installedVersion"]==old_code,"B02_STARTUP_SEED_VERSION")
         scheduler_seed=None
-        if previous_acceptance is not None and build['fieldRepair211']['repairBatch']=='B03':
+        if previous_acceptance is not None and build['fieldRepair211']['repairBatch'] in ('B03','B04'):
             from b03_scheduler_cases import seed_legacy
             scheduler_seed=seed_legacy(serial,originals,previous_acceptance)
         original_db = upgrade_readback.capture(adb, serial, work/'before', PACKAGE, release['databaseName'])
@@ -698,7 +701,7 @@ def main():
     campaign = signed_report_campaign(serial,originals,build,baseline_sha) if current211 or stage == 'B12' else None
     extra_report_cases = None
     predecessor_failure = None
-    if current211 and current211['repairBatch'] in ('B01','B02','B03'):
+    if current211 and current211['repairBatch'] in ('B01','B02','B03','B04'):
         sys.path.insert(0,str(ROOT/'tools/r344'))
         import report_interactions
         import report_ui_driver as menu_driver
@@ -706,7 +709,7 @@ def main():
         observe_isolated_b01_cases(serial, apk, build, originals)
         try:
             verify_previous_field211_upgrade(serial, apk, release, build, originals)
-            if current211['repairBatch'] in ('B02','B03'):
+            if current211['repairBatch'] in ('B02','B03','B04'):
                 ledger=read(Path(os.environ['R344_LEDGER']))
                 active=current211['repairBatch']
                 prior=ledger['batches'][f'B{int(active[1:])-1:02d}']

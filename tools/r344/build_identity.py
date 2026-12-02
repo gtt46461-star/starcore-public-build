@@ -245,12 +245,14 @@ def signed_originals(current, batch, get_bytes, apk_sha, run):
                                               for name,value in originals.items()), "FIELD211_CASE_ORIGINAL_CHANGED")
     require(json.loads(get_bytes("baseline-check.json"))["source_verification"] == "PASS",
             "FIELD211_BASELINE_CHECK_REQUIRED")
-    if current["repairBatch"] == "B03":
+    if current["repairBatch"] == "B04":
+        case_owner("b04_realtime_cases").verify_native_cases(current,get_bytes,apk_sha,run)
+    if current["repairBatch"] in ("B03","B04"):
         case_owner("b03_scheduler_cases").verify(current,get_bytes,apk_sha,run,case_owner("b01_report_cases").verify_native_log)
-    if current["repairBatch"] in ("B02","B03"):
+    if current["repairBatch"] in ("B02","B03","B04"):
         case_owner("b02_storage_cases").verify(current,get_bytes,apk_sha,run,case_owner("b01_report_cases").verify_native_log,
                                               case_owner("report_interactions").ACTIVE_REPORT)
-    if current["repairBatch"] in ("B01","B02","B03"):
+    if current["repairBatch"] in ("B01","B02","B03","B04"):
         case_owner("b01_report_cases").verify(current, get_bytes, apk_sha, run, records)
     return {"repairBatch":current["repairBatch"], "receiptSha256":hashlib.sha256(get_bytes("field211-cases.json")).hexdigest(),
             "scope":"SIGNED_ENGINEERING_ORIGINALS_ONLY", "reportJobs":[r["jobId"] for r in records]}
