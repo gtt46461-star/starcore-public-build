@@ -1,0 +1,18 @@
+{
+  "sourceCommit": "266df30ffa49fb5cdb03bc078b4338327e3e97f1",
+  "issue": "R344-017",
+  "signedTestArtifactId": 15571164481,
+  "scope": "HOST_NATIVE_EVIDENCE_PROTOCOL_AND_COMPILED_CANDIDATE_PRESENTATION",
+  "command": [
+    "bash",
+    "/tmp/r344-field-evidence/observe.sh",
+    "before",
+    "B03/host/grouped-consumer-243.json"
+  ],
+  "exitCode": 1,
+  "entered": true,
+  "error": "Missing actual assertions, scope or readback",
+  "guardResult": "zero assertions registered, original callback emitted only records and scope",
+  "bytecodeMethodSha256": "3606f74056dcf17e798574fab9b5902f70d798520dbae928dc7567473d9f3161",
+  "logSha256": "0627514ddab4f60fcf8358f0b855ec1d791d48eb92668630c39f24f8f8ea93c4"
+}

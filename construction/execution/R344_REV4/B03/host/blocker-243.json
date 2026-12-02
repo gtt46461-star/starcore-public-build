@@ -1,0 +1,15 @@
+{
+  "sourceCommit": "266df30ffa49fb5cdb03bc078b4338327e3e97f1",
+  "reason": "R344-017: the candidate grouped Android case has valid native database results, but registered zero assertions in the original evidence protocol. Its original evidence runner refuses to emit a completion.",
+  "evidence": [
+    "B03/host/native-envelope-243.json",
+    "B03/host/grouped-consumer-243.json",
+    "B03/host/signed-instrumentation-243.json"
+  ],
+  "nextCommand": [
+    "bash",
+    "/tmp/r344-field-evidence/observe.sh",
+    "after",
+    "B03/host/grouped-consumer-243.json"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "scope": "CONTROLLED_COPY_OF_CANDIDATE_NATIVE_SQLITE",
+  "sourceCommit": "266df30ffa49fb5cdb03bc078b4338327e3e97f1",
+  "issue": "R344-017",
+  "command": [
+    "bash",
+    "/tmp/r344-b03-owned-242/group-readback.sh"
+  ],
+  "exitCode": 0,
+  "readbacks": [
+    "R344_NEGATIVE wrongCommit producer=1 consumed=0",
+    "R344_NEGATIVE wrongFence producer=1 consumed=0",
+    "R344_NEGATIVE wrongReceipt rejected=RESEARCH_CONSUMPTION_IMMUTABLE consumed=1",
+    "R344_NEGATIVE brokenSourceMeasure producer=1 consumed=0",
+    "R344_NEGATIVE differentSource producer=1 consumed=0",
+    "R344_NEGATIVE differentOwner producer=1 consumed=0",
+    "R344_NEGATIVES_REOPENED 266df30ffa49fb5cdb03bc078b4338327e3e97f1 fa472a38ec7c176d94da5619223811bf04c422d1646a21b4b38bd395163fe24b"
+  ],
+  "logSha256": "e8b6ca2599b68a480c373006a139bf2da0c7d42adb5636954111565141e67ce5",
+  "fixtureSha256": "d481442dac4a4117c5cda62739280c58d3a01fe603dcc41847283e5aa1e2cee0"
+}

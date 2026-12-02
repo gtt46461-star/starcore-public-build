@@ -1,0 +1,29 @@
+{
+  "versionCode": 577311243,
+  "sourceCommit": "266df30ffa49fb5cdb03bc078b4338327e3e97f1",
+  "scope": "HOST_GRADLE_REAL_OUTPUT",
+  "command": [
+    "bash",
+    "gradlew",
+    "--offline",
+    "--no-daemon",
+    "--max-workers=3",
+    "-I",
+    "/tmp/r344-host-test-heap.gradle",
+    ":app:compileDebugAndroidTestJavaWithJavac",
+    ":app:lintRelease",
+    ":app:testDebugUnitTest"
+  ],
+  "exitCode": 0,
+  "logSha256": "1a7e4be1f3a380f6fc94f256e72cbf302e2ba3ce4e73225f7f4d401e0d2236d7",
+  "junit": {
+    "tests": 731,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "junitSuites": 190,
+  "releaseLintErrors": [],
+  "lintSha256": "ac2edbfcc315a91b0e9346215d2f0c35c2116b67965a158dec07e2879b7b2429",
+  "generatedBuildConfigSha256": "84b1ebc05d477662c5f6f375387a6a80dfcb83a5579ff792416708a83c175ea8"
+}

@@ -1,0 +1,19 @@
+{
+  "scope": "SIGNED_INSTRUMENTATION_IDENTITY_ONLY",
+  "artifactId": 15571164481,
+  "run": 46811378888,
+  "dispatchCommit": "bcdd6faefcd353ada4b688e5462132df70f58587",
+  "sourceCommit": "266df30ffa49fb5cdb03bc078b4338327e3e97f1",
+  "archiveSha256": "354b38959de8be806d7732cdcf38147dd249a15b3cd92b8e1877673d244bfc24",
+  "member": "Starcore-Tianshu-R34.2-B04-2026-12-02-577311243-debug-androidTest.apk",
+  "apkSha256": "00af2a6989e169366c42e4693a3f0ddc6f51c27f7d8b4544de1874f7bdfb6288",
+  "package": "package: name='com.starcore.research.r13.test' versionCode='' versionName='' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
+  "signer": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+  "testEntrypointsInDex": {
+    "joinsGroupedConsumption": true,
+    "groupedConsumerFixture": true,
+    "joinsOwnedOriginalAndReceipt": true,
+    "retriesSamePreparedCursor": true,
+    "observeColdReady": true
+  }
+}

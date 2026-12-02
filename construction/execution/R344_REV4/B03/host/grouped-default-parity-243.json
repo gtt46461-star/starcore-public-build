@@ -1,0 +1,80 @@
+{
+  "sourceCommit": "266df30ffa49fb5cdb03bc078b4338327e3e97f1",
+  "issue": "R344-017",
+  "scope": "NATIVE_SQLITE_GENERATED_ENGINEERING_INPUT",
+  "factory": {
+    "argv": [
+      "bash",
+      "/tmp/r344-b03-owned-242/group-factory.sh"
+    ],
+    "exitCode": 0,
+    "fixtureSha256": "3a38b097072405fdc51b36abe827d8fda56ecca663d1138e426f51f73fde0433",
+    "outputSha256": "1a2b1aada410409bc1b09d4831b98a0a5d66df758c0e062d82dd98db5782e6f3",
+    "phases": [
+      1,
+      2,
+      3
+    ],
+    "assertions": 35,
+    "candidateAttempts": 128,
+    "BornPolicies": 120,
+    "evolutionRows": 127,
+    "comparedCanonicalTablesEachPhase": [
+      "r27_policy",
+      "r27_lineage",
+      "r26_evolution",
+      "r27_replay_score",
+      "r27_expert_proposal",
+      "r27_generation",
+      "r27_ablation",
+      "r30_frozen_confirm",
+      "r27_holdout_exposure",
+      "r27_eprocess"
+    ]
+  },
+  "retention": {
+    "argv": [
+      "bash",
+      "/tmp/r344-b03-owned-242/group-guarded.sh"
+    ],
+    "exitCode": 0,
+    "readback": {
+      "archivedPriorRejection": 1,
+      "childHash": "9a3f9601f325ce22822981446213947e33980a4fea0d442f92094749f6dc99cb",
+      "consumedAfterStale": 0,
+      "consumerCommitKey": "37209924a8f8815698f3afc851eea5a53eca642968d37a2d77d1be6a2da96fec",
+      "consumerPayloadHash": "2671377121a44aa1d1c069223567ce5afadc34cb6e86f55f912c4e7a4cc99949",
+      "proposal": "f20bb024a6a1ba9952fb55fa283bfd1ed9a7a90f715d836f189345ee418873ca",
+      "receipt": "fa472a38ec7c176d94da5619223811bf04c422d1646a21b4b38bd395163fe24b",
+      "receiptsAfterReplay": 1,
+      "report": {
+        "admitted": 1,
+        "artifactCommitted": 1,
+        "artifactWindowLimit": 32,
+        "attempt": 1,
+        "claim": 1,
+        "commitKey": "b26b533043b17787005049dfe7b5b7d8d4a2681a78ce05e6d40efe1c95fc938c",
+        "consumed": 1,
+        "consumerReceiptHash": "fa472a38ec7c176d94da5619223811bf04c422d1646a21b4b38bd395163fe24b",
+        "control": 0,
+        "fence": 1,
+        "inputSnapshot": "ff3fcc904b9d8df819947ac77d64d2b4b65015f274f37ea6b1b8ee34e0ac161e",
+        "lastArtifactHash": "0191a18c98c1e8111f751518c97cd7276770fc4d89b2de1b1f29da4a5e061b15",
+        "noNewEvent": 0,
+        "prepared": 1,
+        "recordedAt": 1796186400789,
+        "runId": "19f922880e64ad8e9ed55395d3cdcb952ed305da0e8e3d6ae3088a91e90f804d",
+        "sourceCommit": "266df30ffa49fb5cdb03bc078b4338327e3e97f1",
+        "throughOrdinal": 3586319,
+        "unverified": 0,
+        "wait": 0
+      },
+      "rowsAfterAbort": 0,
+      "runId": "19f922880e64ad8e9ed55395d3cdcb952ed305da0e8e3d6ae3088a91e90f804d",
+      "source": "266df30ffa49fb5cdb03bc078b4338327e3e97f1"
+    },
+    "relevantInstalledTriggers": 5,
+    "fixtureSha256": "6f9e43bb2221a3ece48f7953536b6a6770a30166afd220ff4b47e45671f28653",
+    "outputSha256": "63c185b9008a022334ad510a770dff41c283c64f305588636a51b39974986523"
+  }
+}
