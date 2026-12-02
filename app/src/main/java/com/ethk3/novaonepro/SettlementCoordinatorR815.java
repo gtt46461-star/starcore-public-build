@@ -323,7 +323,7 @@ public final class SettlementCoordinatorR815 {
             return true;
         }
         if (!draw.isValid()) {
-            SettlementTaskStoreR36.markInvalidDrawTerminal(store, input.target, "R344_REFERENCED_DRAW_INVALID");
+            SettlementTaskStoreR36.markInvalidDrawTerminal(store,input.target,"R344_REFERENCED_DRAW_INVALID",input.hash,input.generation);
             return true;
         }
         if (!input.target.equals(draw.issue) || !SettlementTaskStoreR36.matchesTaskHash(input.hash, draw)) {

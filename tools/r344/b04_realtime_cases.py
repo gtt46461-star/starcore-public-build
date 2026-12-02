@@ -14,6 +14,7 @@ import uuid
 
 
 NATIVE = {
+    "source-invalid": "R344B04RealtimeNativeTest#invalidSettlementMustReopenTheSelectedOriginal",
     "business-scope": "R344B04RealtimeNativeTest#heartbeatWithoutBusinessRecordsDoesNotShowProgress",
     "rank-expired": "R343RealAuthorityInstrumentedTest#r343_034_expired_original_rejects_real",
     "rank-duplicate": "R343UniqueOwnerInstrumentedTest#existingCanonicalRealCannotBeIssuedByASecondGate",
@@ -44,7 +45,7 @@ REFS = {
     "R344-021": ("b04-process-recovery-originals.json", "b04-native.json") + native_originals("process-window"),
     "R344-022": ("b04-writer-timing-originals.json", "b04-native.json") + native_originals("fetch-writer"),
     "R344-023": ("b04-drain-source-positive.json", "b04-drain-source-negative.json", "b04-native.json")
-                + native_originals("current", "backlog", "ready"),
+                + native_originals("current", "backlog", "ready", "source-invalid"),
     "R344-024": ("b04-native.json",) + native_originals("rolling"),
 }
 
@@ -137,7 +138,11 @@ def read_native(raw, case, identity, verify_native_log, case_readback):
     require(scope["role"] == "ENGINEERING_SYNTHETIC" and scope["target"] and
             type(scope["cutoff"]) is int and scope["cutoff"] > 0 and scope["databaseIdentity"],
             "NATIVE_SCOPE_" + case)
-    if case == "business-scope":
+    if case == "source-invalid":
+        require(result["invalidTerminal"] == "INVALID_DRAW_TERMINAL" and result["staleGenerationAttempts"] == 5
+                and result["correctedGenerationAttempts"] == 5
+                and re.fullmatch("[0-9a-f]{64}", result["originalHash"]), "FENCED_INVALID_INPUT")
+    elif case == "business-scope":
         require(result["heartbeatOnly"] == "NO_SCOPED_BUSINESS_RECEIPTS"
                 and result["stopped"] == "STOPPED_BY_USER"
                 and result["controlledEventCount"] == 1

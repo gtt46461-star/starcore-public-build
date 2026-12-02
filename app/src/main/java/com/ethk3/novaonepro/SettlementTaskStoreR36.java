@@ -327,6 +327,11 @@ public final class SettlementTaskStoreR36 {
 
     public static TaskClaim claim(
             final DbStore store, final String target, final String owner, final long now) {
+        return claimExpectedR344(store,target,owner,now,null,-1);
+    }
+
+    private static TaskClaim claimExpectedR344(DbStore store,String target,String owner,long now,
+                                               String expectedHash,int expectedGeneration) {
         if (store == null || !TargetIssueResolver.isValid(target)) return null;
         return store.coordinatorR36()
                 .runWrite(
@@ -341,7 +346,8 @@ public final class SettlementTaskStoreR36 {
                                                 + " WHERE target_issue=? AND status IN"
                                                 + " ('PENDING','RETRY_WAIT','RUNNING') AND"
                                                 + " COALESCE(next_attempt_at,0)<=CAST(? AS INTEGER) AND"
-                                                + " COALESCE(lease_until,0)<CAST(? AS INTEGER)",
+                                                + " COALESCE(lease_until,0)<CAST(? AS INTEGER)"
+                                                + " AND (? IS NULL OR (draw_hash=? AND COALESCE(lease_generation,0)=?))",
                                         new Object[] {
                                             safeOwner(owner),
                                             Long.valueOf(now + AppConfig.R36_SETTLEMENT_LEASE_MS),
@@ -350,7 +356,7 @@ public final class SettlementTaskStoreR36 {
                                             Long.valueOf(now),
                                             target,
                                             Long.valueOf(now),
-                                            Long.valueOf(now)
+                                            Long.valueOf(now),expectedHash,expectedHash,expectedGeneration
                                         });
                                 if (changes(db) != 1) return null;
                                 Cursor c = null;
@@ -737,17 +743,20 @@ public final class SettlementTaskStoreR36 {
     }
 
     /**
-     * A durable task must never block all later targets when its referenced draw row is missing or
-     * corrupt. Terminalization is still lease-guarded and atomic; no model or post-draw
+     * A proven invalid original cannot block later targets. Missing rows retain their obligation. Terminalization is still lease-guarded and atomic; no model or post-draw
      * reconstruction is attempted.
      */
     public static boolean markInvalidDrawTerminal(
             final DbStore store, final String target, final String reason) {
+        return markInvalidDrawTerminal(store,target,reason,null,-1);
+    }
+
+    static boolean markInvalidDrawTerminal(DbStore store,String target,String reason,String expectedHash,int expectedGeneration) {
         if (store == null || !TargetIssueResolver.isValid(target)) return false;
         if (terminal(store, target) != null) return true;
         final long now = System.currentTimeMillis();
         final String owner = "R36-INVALID-DRAW-" + Thread.currentThread().getId();
-        final TaskClaim claim = claim(store, target, owner, now);
+        final TaskClaim claim = claimExpectedR344(store,target,owner,now,expectedHash,expectedGeneration);
         if (claim == null) return terminal(store, target) != null;
         final String error = trim(reason, 700);
         final String settlementHash =
@@ -763,6 +772,7 @@ public final class SettlementTaskStoreR36 {
                                     public Boolean call(
                                             SQLiteDatabase db,
                                             DatabaseCoordinator.TransactionContext tx) {
+                                        requireInvalidSourceR344(db,target,claim.drawHash);
                                         markTerminalWithinTransaction(
                                                 db,
                                                 claim,
@@ -790,6 +800,21 @@ public final class SettlementTaskStoreR36 {
         if (out.success) return true;
         markRetry(store, claim, out.code);
         return false;
+    }
+
+    private static void requireInvalidSourceR344(SQLiteDatabase db,String target,String drawHash) {
+        try(Cursor row=db.rawQuery("SELECT draw_hash_v2,n1,n2,n3,n4,n5,n6,n7,n8,n9,n10 FROM "
+                +DrawDependencyInputCP12.SOURCE+" WHERE issue=?",new String[]{target})){
+            if(!row.moveToFirst())throw new MissingSettlementInput("R344_DRAW_SOURCE_MISSING");
+            if(!Batch2ContractCoreR926.isSha256(drawHash) || !drawHash.equals(row.getString(0)))
+                throw new MissingSettlementInput("R344_DRAW_SOURCE_HASH_CONFLICT");
+            Models.Draw source=new Models.Draw();
+            source.issue=target;
+            for(int i=0;i<10;i++)source.numbers[i]=row.isNull(i+1)?0:row.getInt(i+1);
+            // The selection was invalid, but a later reader or writer may have repaired it.
+            // Preserve the original obligation and let the ordinary settlement owner try again.
+            if(source.isValid())throw new MissingSettlementInput("R344_DRAW_SOURCE_HASH_CONFLICT");
+        }
     }
 
     /**

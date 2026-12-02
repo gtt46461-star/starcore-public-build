@@ -29,6 +29,44 @@ public final class R344B04RealtimeNativeTest {
         }
     }
 
+    @Test public void invalidSettlementMustReopenTheSelectedOriginal() throws Exception {
+        Field173NativeEvidence.run((app,checks)->{
+            DbStore store=new DbStore(app);
+            try{
+                Models.Draw draw=draw(531,System.currentTimeMillis()-1000L);
+                String hash=DrawHashR36.sha256V2(draw);
+                checks.require(store.saveDraw(draw)>0,"Original valid draw entered through the canonical writer");
+                SQLiteDatabase db=store.readable();
+                store.coordinatorR36().runAtomicWriteOrThrowF01("R344_INVALID_SOURCE_FIXTURE",tx->{
+                    tx.execSQL("UPDATE "+TASKS+" SET task_class='LIVE_RETRY',lease_generation=7,attempts=5 WHERE target_issue=?",
+                            new Object[]{draw.issue});
+                    return null;
+                });
+                checks.require(!SettlementTaskStoreR36.markInvalidDrawTerminal(store,draw.issue,"controlled invalid",hash,6),
+                        "The earlier selection cannot claim a new generation");
+                String readState="SELECT status||'|'||attempts||'|'||lease_generation FROM "+TASKS+" WHERE target_issue=?";
+                checks.equal("PENDING|5|7",scalar(db,readState,draw.issue),"Stale generation did not consume attempts");
+                checks.require(!SettlementTaskStoreR36.markInvalidDrawTerminal(store,draw.issue,"controlled invalid",hash,7),
+                        "A newly valid source was reopening evidence against the stale invalid selection");
+                checks.equal("RETRY_WAIT|5|8",scalar(db,readState,draw.issue),"The valid source kept its original duty and attempt count");
+                store.coordinatorR36().runAtomicWriteOrThrowF01("R344_INVALID_SOURCE_FIXTURE",tx->{
+                    tx.execSQL("UPDATE draws SET n1=n2 WHERE issue=?",new Object[]{draw.issue});
+                    tx.execSQL("UPDATE "+TASKS+" SET next_attempt_at=0 WHERE target_issue=?",new Object[]{draw.issue});
+                    return null;
+                });
+                checks.require(!store.getDrawByIssue(draw.issue).isValid(),"Actual readback confirmed the corrupt referenced payload");
+                SettlementCoordinatorR815.drainCurrent(store,12);
+                String terminal=scalar(db,"SELECT status FROM "+TASKS+" WHERE target_issue=?",draw.issue);
+                checks.equal(SettlementTaskStoreR36.INVALID_DRAW_TERMINAL,terminal,"Verified invalid payload used the original terminal path");
+                checks.equal("0",scalar(db,"SELECT count(*) FROM "+DbHelper.TABLE_R35_OOS_LABEL+" WHERE target_issue=?",draw.issue),
+                        "The invalid payload produced no label");
+                checks.database("ENGINEERING_SYNTHETIC",draw.issue,draw.openTime,RuntimeObservationScopeR341.databaseIdentity(db));
+                checks.record("invalidTerminal",terminal);checks.record("originalHash",hash);
+                checks.record("staleGenerationAttempts",5);checks.record("correctedGenerationAttempts",5);
+            }finally{store.close();}
+        });
+    }
+
     @Test public void heartbeatWithoutBusinessRecordsDoesNotShowProgress() throws Exception {
         Field173NativeEvidence.run((app,checks)->{
             ServiceHeartbeatStore heartbeat=new ServiceHeartbeatStore(app);
