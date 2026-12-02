@@ -9,6 +9,7 @@ import uuid
 from b03_scheduler_cases import case_readback, disposable
 
 NATIVE = {
+    "fetch-writer": "R344B04RealtimeNativeTest#fetchWriterReopensOriginalBodyAndRejectsReplacement",
     "current": "R344B04RealtimeNativeTest#currentPreservesOriginalAndSettlesOnce",
     "backlog": "R344B04RealtimeNativeTest#backlogPreservesOriginalAndSettlesOnce",
     "ready": "R344B04RealtimeNativeTest#readyPreservesOriginalAndSettlesOnce",
@@ -34,7 +35,13 @@ def read_native(raw, case, identity):
             type(scope["cutoff"]) is int and scope["cutoff"] > 0 and scope["databaseIdentity"],
             "NATIVE_SCOPE_" + case)
     result = observed["readback"]
-    if case == "rolling":
+    if case == "fetch-writer":
+        require(re.fullmatch("[0-9a-f]{64}", result["bodySha256"])
+                and re.fullmatch("[0-9a-f]{64}", result["eventSha256"])
+                and result["receivedAt"] == scope["cutoff"]
+                and result["receipt"] == f'{result["bodySha256"]}|HTTP_PAYLOAD_ACCEPTED|{scope["cutoff"]}',
+                "COLD_FETCH_RECEIPT")
+    elif case == "rolling":
         require(result["rollingCopiedLeafRows"] == 4997 and type(result["liveComparisonNanos"]) is int
                 and result["liveComparisonNanos"] >= 0 and result["datasetHash"] == scope["databaseIdentity"]
                 and re.fullmatch("[0-9a-f]{64}", result["datasetHash"]), "ROLLING_OVERLAP")

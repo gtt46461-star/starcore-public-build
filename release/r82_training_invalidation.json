@@ -663,11 +663,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "02bdeaa109d90aa0f55fb04d2e86ecc474ee32eeec47cb15b1f092a6a7da5ef8",
+      "after_sha256": "3877b9d9bbbae4c7da8f16099575b8ff6d2889e4b8de609768b03ab112c14387",
       "before_role": "NUMERIC",
       "before_sha256": "a295f734ff385166ea91e75bc4e0aefcacdbd977722e63343d8ef3a7dddd0f37",
       "path": "app/src/main/java/com/ethk3/novaonepro/FetchLedgerR925.java",
-      "rationale": "R344-018 reads the original HTTP request-bound monotonic markers without changing raw request binding or draw serialization.",
+      "rationale": "R344-018/022 bind monotonic markers to the immutable received body. Hoist request formatting and binding preparation, share one transaction read, retain the first committed response, and discard a conflicting retry only after cold readback of the winner.",
       "reviewer": "STARCORE B04 REV4"
     },
     {
@@ -4695,7 +4695,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b444b10278698c5e580eee2d6e0352506453512df0093d60d4860533787f8c77",
+      "after_sha256": "96f56c63c44f629624009f1377677c9c5d6550c4f27d26c8b69c159f3d8d91c9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricEvaluatorR29.java",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "e38566b060774ad6d4e7564583493b502f6b40923785355fb1f261cb84de0671",
+  "reviewed_input_provenance_sha256": "7f984c5bce18a4e557d55153803ca65532c428384190ef8d3c2f94b42239d402",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

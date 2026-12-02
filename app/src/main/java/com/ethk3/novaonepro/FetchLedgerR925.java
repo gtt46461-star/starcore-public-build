@@ -39,13 +39,13 @@ public final class FetchLedgerR925 {
     private static final AtomicLong traceEvictionsR31=new AtomicLong(),traceDeferredR31=new AtomicLong(),traceAdmissionDropsR31=new AtomicLong();
     private static final class TransportTraceR31 {
         final String id,boot,payload;final long[] clocks;final boolean truncated;String issue="";boolean accepted;
-        TransportTraceR31(String id,ApiClient.RawHttpResult raw){this.id=id;boot=raw.bootId;payload=V51ChecksumEngine.sha256(raw.body==null?"":raw.body);truncated=raw.bodyTruncated;clocks=new long[]{raw.requestStartWallMs,raw.requestStartMonoMs,raw.headersWallMs,raw.headersMonoMs,raw.firstByteWallMs,raw.firstByteMonoMs,raw.bodyCompleteWallMs,raw.bodyCompleteMonoMs,0,0,0,0,raw.finishedWallMs,raw.finishedMonoMs};}
+        TransportTraceR31(String id,ApiClient.RawHttpResult raw,String bodyHash){this.id=id;boot=raw.bootId;payload=bodyHash;truncated=raw.bodyTruncated;clocks=new long[]{raw.requestStartWallMs,raw.requestStartMonoMs,raw.headersWallMs,raw.headersMonoMs,raw.firstByteWallMs,raw.firstByteMonoMs,raw.bodyCompleteWallMs,raw.bodyCompleteMonoMs,0,0,0,0,raw.finishedWallMs,raw.finishedMonoMs};}
         TransportTraceR31(TransportTraceR31 row){id=row.id;boot=row.boot;payload=row.payload;clocks=row.clocks.clone();truncated=row.truncated;issue=row.issue;accepted=row.accepted;}
     }
     public static java.util.Map<String,Object> transportTimingSnapshotR31(){java.util.Map<String,Object> out=new java.util.LinkedHashMap<>();synchronized(TRANSPORT_R31){out.put("pendingTraceCount",TRANSPORT_R31.size());}out.put("memoryTraceEvictions",traceEvictionsR31.get());out.put("requestReceiptEvictions",requestReceiptDropsR31.get());out.put("deferredOrRejectedWrites",traceDeferredR31.get());out.put("capacityAdmissionDrops",traceAdmissionDropsR31.get());out.put("maximumPersistedRows",R31_TIMING_MAX_ROWS);out.put("missingTimingIsUnknown",true);return java.util.Collections.unmodifiableMap(out);}
-    private static void observeTransportR31(DbStore store,String id,ApiClient.RawHttpResult raw){
-        if(raw==null||safe(id).isEmpty())return;TransportTraceR31 trace=new TransportTraceR31(id,raw);
-        synchronized(TRANSPORT_R31){TRANSPORT_R31.put(id,trace);while(TRANSPORT_R31.size()>128){TRANSPORT_R31.remove(TRANSPORT_R31.keySet().iterator().next());traceEvictionsR31.incrementAndGet();}}
+    private static void observeTransportR31(DbStore store,String id,ApiClient.RawHttpResult raw,String bodyHash){
+        if(raw==null||safe(id).isEmpty())return;TransportTraceR31 trace=new TransportTraceR31(id,raw,bodyHash);
+        synchronized(TRANSPORT_R31){if(TRANSPORT_R31.containsKey(id))return;TRANSPORT_R31.put(id,trace);while(TRANSPORT_R31.size()>128){TRANSPORT_R31.remove(TRANSPORT_R31.keySet().iterator().next());traceEvictionsR31.incrementAndGet();}}
         persistTraceR31(store,trace);
     }
     private static void observeStageR31(DbStore store,String id,String issue,boolean accepted,boolean parsed){
@@ -94,8 +94,13 @@ public final class FetchLedgerR925 {
         PendingBeginR31(String id,String verb,String path,String role,long wall){this.id=id;this.verb=verb;this.path=path;this.role=role;this.wall=wall;}
     }
     private static final class PendingResponseR31 {
-        final String id,hash,status,error,boot;final long wall,mono,elapsed;final int code;
-        PendingResponseR31(String id,String hash,String status,String error,String boot,long wall,long mono,long elapsed,int code){this.id=id;this.hash=hash;this.status=status;this.error=error;this.boot=boot;this.wall=wall;this.mono=mono;this.elapsed=elapsed;this.code=code;}
+        final String hash,status;
+        final int code;
+        final Object[] binds;
+        PendingResponseR31(String id,String hash,String status,String error,String boot,long wall,long mono,long elapsed,int code){
+            this.hash=hash;this.status=status;this.code=code;
+            this.binds=new Object[]{wall,wall,elapsed,code,hash,hash,status,error,CLOCK_EPOCH,SOURCE_EVENT_LABEL_VERSION,mono,boot,id};
+        }
     }
     public static String begin(final DbStore store,final String method,String url){
         if(store==null)return "";
@@ -111,25 +116,42 @@ public final class FetchLedgerR925 {
     private static void insertBeginR31(SQLiteDatabase db,PendingBeginR31 start){
         db.execSQL("INSERT OR IGNORE INTO "+SchemaRevisionR925.TABLE_FETCH_LEDGER+"(request_id,method,endpoint,request_at,status,error_code,clock_epoch,label_version,request_role) VALUES(?,?,?,?,?,?,?,?,?)",new Object[]{start.id,start.verb,start.path,start.wall,"REQUESTED","",CLOCK_EPOCH,SOURCE_EVENT_LABEL_VERSION,start.role});
     }
-    private static void ensureReceiptWithinR31(SQLiteDatabase db,String id){
-        PendingBeginR31 start;PendingResponseR31 response;
-        synchronized(PENDING_BEGIN_R31){start=PENDING_BEGIN_R31.get(id);}synchronized(PENDING_RESPONSE_R31){response=PENDING_RESPONSE_R31.get(id);}
-        if(start!=null)insertBeginR31(db,start);
-        String existingHash;
-        try(Cursor existing=db.rawQuery("SELECT payload_hash,method,endpoint,request_at,request_role FROM "
-                +SchemaRevisionR925.TABLE_FETCH_LEDGER+" WHERE request_id=?",new String[]{id})){
-            if(!existing.moveToFirst())throw new DatabaseCoordinator.SchemaPendingR31("R34_FETCH_BINDING","WAIT_DURABLE_BINDING:REQUEST_UNKNOWN");
-            existingHash=existing.getString(0);
-            if(start!=null&&(!start.verb.equals(existing.getString(1))||!start.path.equals(existing.getString(2))
-                    ||start.wall!=existing.getLong(3)||!start.role.equals(existing.getString(4))))
+    private static final class DurableHttpR344 {
+        final String hash;
+        final int httpCode;
+        final long receivedAt;
+        DurableHttpR344(Cursor row) {
+            hash=row.getString(0);
+            httpCode=row.getInt(5);
+            receivedAt=row.getLong(6);
+        }
+    }
+    private static DurableHttpR344 readReceiptR344(SQLiteDatabase db,String id,PendingBeginR31 start){
+        try(Cursor row=db.rawQuery("SELECT payload_hash,method,endpoint,request_at,request_role,"
+                +"COALESCE(http_code,200),COALESCE(received_at,0) FROM "+SchemaRevisionR925.TABLE_FETCH_LEDGER
+                +" WHERE request_id=?",new String[]{id})){
+            if(!row.moveToFirst())throw new DatabaseCoordinator.SchemaPendingR31("R34_FETCH_BINDING","WAIT_DURABLE_BINDING:REQUEST_UNKNOWN");
+            if(start!=null && (!start.verb.equals(row.getString(1)) || !start.path.equals(row.getString(2))
+                    || start.wall!=row.getLong(3) || !start.role.equals(row.getString(4))))
                 throw new IllegalStateException("HTTP_REQUEST_IDENTITY_MISMATCH");
+            return new DurableHttpR344(row);
         }
-        // A later retry has no authority to overwrite an already admitted receipt's stage.
-        if(response!=null)RawHttpIdentityR34.requireNoOverwrite(existingHash,response.hash);
-        if(response!=null&&safe(existingHash).isEmpty())db.execSQL("UPDATE "+SchemaRevisionR925.TABLE_FETCH_LEDGER+" SET response_at=coalesce(response_at,?),received_at=CASE WHEN received_at>0 THEN received_at ELSE ? END,latency_ms=?,http_code=?,response_hash=?,payload_hash=?,status=?,error_code=?,clock_epoch=?,label_version=?,received_mono_ms=coalesce(received_mono_ms,?),received_boot_id=coalesce(received_boot_id,?) WHERE request_id=?",new Object[]{response.wall,response.wall,response.elapsed,response.code,response.hash,response.hash,response.status,response.error,CLOCK_EPOCH,SOURCE_EVENT_LABEL_VERSION,response.mono,response.boot,id});
-        try(Cursor existing=db.rawQuery("SELECT payload_hash FROM "+SchemaRevisionR925.TABLE_FETCH_LEDGER+" WHERE request_id=?",new String[]{id})){
-            if(!existing.moveToFirst()||!safe(existing.getString(0)).matches("[0-9a-f]{64}")||response!=null&&!response.hash.equals(existing.getString(0)))throw new DatabaseCoordinator.SchemaPendingR31("R34_FETCH_BINDING","WAIT_DURABLE_BINDING:RESPONSE_NOT_COMMITTED");
+    }
+    private static DurableHttpR344 ensureReceiptWithinR31(SQLiteDatabase db,String id){
+        PendingBeginR31 start;PendingResponseR31 response;
+        synchronized(PENDING_BEGIN_R31){start=PENDING_BEGIN_R31.get(id);}
+        synchronized(PENDING_RESPONSE_R31){response=PENDING_RESPONSE_R31.get(id);}
+        if(start!=null)insertBeginR31(db,start);
+        DurableHttpR344 stored=readReceiptR344(db,id,start);
+        // Validate a repeated response against the row which owns this request in the current transaction.
+        if(response!=null)RawHttpIdentityR34.requireNoOverwrite(stored.hash,response.hash);
+        if(response!=null && safe(stored.hash).isEmpty()){
+            db.execSQL("UPDATE "+SchemaRevisionR925.TABLE_FETCH_LEDGER+" SET response_at=coalesce(response_at,?),received_at=CASE WHEN received_at>0 THEN received_at ELSE ? END,latency_ms=?,http_code=?,response_hash=?,payload_hash=?,status=?,error_code=?,clock_epoch=?,label_version=?,received_mono_ms=coalesce(received_mono_ms,?),received_boot_id=coalesce(received_boot_id,?) WHERE request_id=?",response.binds);
+            stored=readReceiptR344(db,id,start);
         }
+        if(!safe(stored.hash).matches("[0-9a-f]{64}") || response!=null && !response.hash.equals(stored.hash))
+            throw new DatabaseCoordinator.SchemaPendingR31("R34_FETCH_BINDING","WAIT_DURABLE_BINDING:RESPONSE_NOT_COMMITTED");
+        return stored;
     }
     private static void receiptDurableR31(String id){synchronized(PENDING_BEGIN_R31){PENDING_BEGIN_R31.remove(id);}synchronized(PENDING_RESPONSE_R31){PENDING_RESPONSE_R31.remove(id);}}
 
@@ -153,25 +175,52 @@ public final class FetchLedgerR925 {
         final String error = transportOk
                 ? ""
                 : status + (transportReason.length() == 0 ? "" : ":" + trim(transportReason, 160));
-        final PendingResponseR31 response=new PendingResponseR31(id,payloadHash,status,error,receivedBoot,receivedAt,receivedMono,Math.max(0,elapsed),httpCode);
+        PendingResponseR31 incoming=new PendingResponseR31(id,payloadHash,status,error,receivedBoot,receivedAt,receivedMono,Math.max(0,elapsed),httpCode);
+        final PendingResponseR31 admitted;
         synchronized (PENDING_RESPONSE_R31) {
             PendingResponseR31 first = PENDING_RESPONSE_R31.get(id);
             if (first != null && (!first.hash.equals(payloadHash) || first.code != httpCode || !first.status.equals(status))) {
                 lastWriteError = "COMPLETE:HTTP_PENDING_RESPONSE_IDENTITY_CONFLICT:" + id;
                 return;
             }
-            if (first == null) PENDING_RESPONSE_R31.put(id, response);
+            admitted=first==null?incoming:first;
+            if (first == null) PENDING_RESPONSE_R31.put(id, admitted);
             while (PENDING_RESPONSE_R31.size() > 128) {
                 PENDING_RESPONSE_R31.remove(PENDING_RESPONSE_R31.keySet().iterator().next());
                 requestReceiptDropsR31.incrementAndGet();
             }
         }
-        observeTransportR31(store,id,raw);
+        observeTransportR31(store,id,raw,payloadHash);
         try{
             boolean saved=store.coordinatorR36().runAtomicWrite("R925_FETCH_COMPLETE",db->ensureReceiptWithinR31(db,id));
             if(saved){receiptDurableR31(id);lastWriteError="";}
-            else lastWriteError="COMPLETE:WRITE_REJECTED:"+rejectedR27(store,"COMPLETE");
-        }catch(Throwable failure){Error fatal=com.ethk3.novaonepro.strategyv2.FailureDispositionR31.processFatalCause(failure);if(fatal!=null)throw fatal;lastWriteError="COMPLETE:"+failure.getClass().getSimpleName();}
+            else {
+                discardConflictingResponseR344(store,id,admitted);
+                lastWriteError="COMPLETE:WRITE_REJECTED:"+rejectedR27(store,"COMPLETE");
+            }
+        }catch(Throwable failure){Error fatal=com.ethk3.novaonepro.strategyv2.FailureDispositionR31.processFatalCause(failure);if(fatal!=null)throw fatal;discardConflictingResponseR344(store,id,admitted);lastWriteError="COMPLETE:"+failure.getClass().getSimpleName();}
+    }
+
+    private static void discardConflictingResponseR344(DbStore store,String id,PendingResponseR31 rejected){
+        // A failed write can be retried. Only a different, durable original proves the pending body lost.
+        try(Cursor row=store.readable().rawQuery("SELECT payload_hash FROM "+SchemaRevisionR925.TABLE_FETCH_LEDGER
+                +" WHERE request_id=?",new String[]{id})){
+            if(!row.moveToFirst())return;
+            String original=row.getString(0);
+            if(!Batch2ContractCoreR926.isSha256(original) || rejected.hash.equals(original))return;
+            synchronized(PENDING_RESPONSE_R31){
+                if(PENDING_RESPONSE_R31.get(id)!=rejected)return;
+                PENDING_RESPONSE_R31.remove(id);
+            }
+            synchronized(TRANSPORT_R31){
+                TransportTraceR31 trace=TRANSPORT_R31.get(id);
+                if(trace!=null && trace.payload.equals(rejected.hash))TRANSPORT_R31.remove(id);
+            }
+        }catch(RuntimeException unavailable){
+            Error fatal=com.ethk3.novaonepro.strategyv2.FailureDispositionR31.processFatalCause(unavailable);
+            if(fatal!=null)throw fatal;
+            // Keep the pending original when the independent read does not establish a conflict.
+        }
     }
 
     public static void payload(
@@ -186,9 +235,12 @@ public final class FetchLedgerR925 {
     public static void payload(final DbStore store,final String id,final String source,final String issue,final boolean accepted,final String reason,final String observedDrawHash) {
         if (store == null || safe(id).length() == 0) return;
         observeStageR31(store,id,issue,accepted,false);
-        final String[] finalStatus = new String[] {"PAYLOAD_REJECTED_BUSINESS"};
-        final long[] evidenceTimes = new long[] {0L, 0L, 0L}; // firstAvailable, received, draw
-        final String[] payloadHash = new String[] {""};
+        final String provider=safe(source),target=safe(issue),error=safe(reason);
+        final boolean validTarget=TargetIssueResolver.isValid(target);
+        final boolean originalIssueValid=validTarget && target.equals(issue);
+        final String eventPrefix="game="+ReleaseManifestR926.GAME_CODE+"|issue="+target+"|provider="+provider
+                +"|request_id="+safe(id)+"|payload_hash=";
+        final String eventReason="|reason="+trim(reason,500);
         try {
             boolean saved = store.coordinatorR36().runWrite(
                     "R925_FETCH_PAYLOAD",
@@ -197,57 +249,29 @@ public final class FetchLedgerR925 {
                             boolean owns = !db.inTransaction();
                             if (owns) db.beginTransaction();
                             try {
-                            ensureReceiptWithinR31(db,id);
-                            int httpCode = 200;
-                            long receivedAt = TimeSourceR811.wallNowMs();
-                            String bodyHash = "";
-                            Cursor c = null;
-                            try {
-                                c = db.rawQuery(
-                                        "SELECT COALESCE(http_code,200),COALESCE(received_at,0),"
-                                                + "COALESCE(payload_hash,'') FROM "
-                                                + SchemaRevisionR925.TABLE_FETCH_LEDGER
-                                                + " WHERE request_id=? LIMIT 1",
-                                        new String[] {id});
-                                if (c.moveToFirst()) {
-                                    httpCode = c.getInt(0);
-                                    if (c.getLong(1) > 0L) receivedAt = c.getLong(1);
-                                    bodyHash = safe(c.getString(2));
-                                }
-                            } finally {
-                                if (c != null) c.close();
-                            }
-
-                            String classified = Batch2ContractCoreR926.classifyFetch(
-                                    true, httpCode, accepted, reason);
-                            // PayloadGate acceptance precedes DbStore's transaction; never
-                            // advertise that transport parsing as canonical business commit.
-                            String status=accepted?"HTTP_PAYLOAD_ACCEPTED":classified;
-                            finalStatus[0] = status;
-                            long drawAt = drawAt(db, issue);
-                            long firstAvailableAt = accepted
-                                    ? firstAcceptedAvailability(db, issue, bodyHash, receivedAt)
-                                    : 0L;
-                            evidenceTimes[0] = firstAvailableAt;
-                            evidenceTimes[1] = receivedAt;
-                            evidenceTimes[2] = drawAt;
-                            payloadHash[0] = bodyHash;
+                            DurableHttpR344 receipt=ensureReceiptWithinR31(db,id);
+                            String bodyHash=safe(receipt.hash);
+                            long receivedAt=receipt.receivedAt>0L?receipt.receivedAt:TimeSourceR811.wallNowMs();
+                            String status=accepted?"HTTP_PAYLOAD_ACCEPTED":
+                                    Batch2ContractCoreR926.classifyFetch(true,receipt.httpCode,false,error);
+                            long drawAt=validTarget?drawAt(db,target):0L;
+                            long firstAvailableAt=accepted?(validTarget?firstAcceptedAvailability(db,target,bodyHash,receivedAt)
+                                    :Math.max(0L,receivedAt)):0L;
 
                             db.execSQL(
                                     "UPDATE " + SchemaRevisionR925.TABLE_FETCH_LEDGER
                                             + " SET source_line=?,provider=?,latest_issue=?,first_available_at=?,"
                                             + "received_at=?,draw_at=?,clock_epoch=?,label_version=?,status=?,error_code=?"
                                             + " WHERE request_id=?",
-                                    new Object[] {safe(source), safe(source), safe(issue), firstAvailableAt,
+                                    new Object[] {provider, provider, target, firstAvailableAt,
                                             receivedAt, drawAt, CLOCK_EPOCH, SOURCE_EVENT_LABEL_VERSION, status,
-                                            accepted ? ("ACCEPTED_DUPLICATE".equals(status) ? status : "")
-                                                    : safe(reason), id});
-                            appendIssueEventWithin(db, id, source, issue, status, reason,
+                                            accepted ? "" : error, id});
+                            if(originalIssueValid) appendIssueEventWithin(db, id, target, status, eventPrefix, eventReason,
                                     bodyHash, firstAvailableAt, receivedAt, drawAt);
                             // R30-B02-01 FIRST_OBSERVED: the issue is only known once this response is parsed, so the
                             // mark sits in this fetch-ledger callback (R925_FETCH_COMPLETE has the raw body only). Wall time
                             // is the first accepted availability; first writer wins on the timeline row.
-                            if(accepted&&TargetIssueResolver.isValid(issue)&&observedDrawHash!=null)timelineDrawR30(db,id,issue,observedDrawHash,com.ethk3.novaonepro.strategyv2.IssueTimelineR30.Stage.FIRST_OBSERVED);
+                            if(accepted&&originalIssueValid&&observedDrawHash!=null)timelineDrawR30(db,id,issue,observedDrawHash,com.ethk3.novaonepro.strategyv2.IssueTimelineR30.Stage.FIRST_OBSERVED);
                             if (owns) db.setTransactionSuccessful();
                             } finally { if (owns) db.endTransaction(); }
                         }
@@ -356,7 +380,7 @@ public final class FetchLedgerR925 {
             SQLiteDatabase db, String issue, String immutablePayloadHash, long currentReceivedAt) {
         String target = safe(issue);
         String payload = safe(immutablePayloadHash);
-        if (!TargetIssueResolver.isValid(target) || !Batch2ContractCoreR926.isSha256(payload))
+        if (!Batch2ContractCoreR926.isSha256(payload))
             return Math.max(0L, currentReceivedAt);
         Cursor c = null;
         try {
@@ -374,7 +398,6 @@ public final class FetchLedgerR925 {
 
     private static long drawAt(SQLiteDatabase db, String issue) {
         String target = safe(issue);
-        if (!TargetIssueResolver.isValid(target)) return 0L;
         Cursor c = null;
         try {
             c = db.rawQuery(
@@ -394,21 +417,16 @@ public final class FetchLedgerR925 {
     }
 
     private static void appendIssueEventWithin(
-            SQLiteDatabase db, String requestId, String source, String issue, String status, String reason,
+            SQLiteDatabase db, String requestId, String issue, String status, String eventPrefix, String eventReason,
             String payloadHash, long firstAvailableAt, long receivedAt, long drawAt) {
-        if (db == null || !TargetIssueResolver.isValid(issue)) return;
-        String payload = "game=" + ReleaseManifestR926.GAME_CODE
-                + "|issue=" + safe(issue)
-                + "|provider=" + safe(source)
-                + "|request_id=" + safe(requestId)
-                + "|payload_hash=" + safe(payloadHash)
+        String payload = eventPrefix + safe(payloadHash)
                 + "|first_available_at=" + firstAvailableAt
                 + "|received_at=" + receivedAt
                 + "|draw_at=" + drawAt
                 + "|clock_epoch=" + CLOCK_EPOCH
                 + "|label_version=" + SOURCE_EVENT_LABEL_VERSION
                 + "|status=" + safe(status)
-                + "|reason=" + trim(reason, 500);
+                + eventReason;
         RuntimeEventLedgerR926.appendWithinTransaction(
                 db,
                 RuntimeEventLedgerR926.Event.of(

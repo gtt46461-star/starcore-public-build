@@ -29,6 +29,51 @@ public final class R344B04RealtimeNativeTest {
         }
     }
 
+    @Test public void fetchWriterReopensOriginalBodyAndRejectsReplacement() throws Exception {
+        Field173NativeEvidence.run((app,checks)->{
+            String target="202612010411", prefix="R344 controlled response ";
+            String body=prefix+"v1", hash=RawHttpIdentityR34.payloadSha256(body);
+            ApiClient.RawHttpResult raw=new ApiClient.RawHttpResult();
+            raw.ok=true;raw.httpCode=200;raw.body=body;
+            long received=System.currentTimeMillis();
+            raw.bodyCompleteWallMs=received;raw.bodyCompleteMonoMs=SystemClock.elapsedRealtime();
+            String id;
+            DbStore store=new DbStore(app);
+            try{
+                id=FetchLedgerR925.begin(store,"GET","https://fixture.invalid/r344");
+                FetchLedgerR925.complete(store,id,12,raw);
+                FetchLedgerR925.payload(store,id,"engineering",target,true,"accepted");
+                SQLiteDatabase db=store.readable();
+                String sql="SELECT payload_hash||'|'||status FROM "+SchemaRevisionR925.TABLE_FETCH_LEDGER+" WHERE request_id=?";
+                checks.equal(hash+"|HTTP_PAYLOAD_ACCEPTED",scalar(db,sql,id),"Application persisted the classified exact body");
+                FetchLedgerR925.payload(store,id,"engineering",target,true,"duplicate");
+                String eventQuery="SELECT count(*) FROM "+RuntimeEventLedgerR926.TABLE_EVENT+" WHERE dedup_key=?";
+                String dedup="FETCH|"+target+"|"+id+"|HTTP_PAYLOAD_ACCEPTED";
+                checks.equal("1",scalar(db,eventQuery,dedup),"Duplicate payload preserved one original event");
+                raw.body=prefix+"different";
+                FetchLedgerR925.complete(store,id,19,raw);
+                checks.require(!FetchLedgerR925.lastWriteError.isEmpty(),"A different body could not replace an admitted receipt");
+                raw.body=body;
+                FetchLedgerR925.complete(store,id,20,raw);
+                checks.equal("",FetchLedgerR925.lastWriteError,"The original could be delivered again after the conflict");
+            }finally{store.close();}
+            DbStore reopened=new DbStore(app);
+            try{
+                SQLiteDatabase db=reopened.readable();
+                String original=scalar(db,"SELECT payload_hash||'|'||status||'|'||first_available_at FROM "
+                        +SchemaRevisionR925.TABLE_FETCH_LEDGER+" WHERE request_id=?",id);
+                checks.equal(hash+"|HTTP_PAYLOAD_ACCEPTED|"+received,original,"Cold read retained the first accepted clock and payload");
+                String event=scalar(db,"SELECT payload_text FROM "+RuntimeEventLedgerR926.TABLE_EVENT+" WHERE dedup_key=?",
+                        "FETCH|"+target+"|"+id+"|HTTP_PAYLOAD_ACCEPTED");
+                checks.require(event.contains("|payload_hash="+hash+"|first_available_at="+received+"|received_at="+received+"|"),
+                        "The event and receipt bind the same clock and payload after reopening");
+                checks.database("ENGINEERING_SYNTHETIC",target,received,RuntimeObservationScopeR341.databaseIdentity(db));
+                checks.record("bodySha256",hash);checks.record("receivedAt",received);checks.record("receipt",original);
+                checks.record("eventSha256",V51ChecksumEngine.sha256(event));
+            }finally{reopened.close();}
+        });
+    }
+
     private static void freezeFixture(SQLiteDatabase db, Models.Draw draw, String previous, long at) {
         String hash = V51ChecksumEngine.sha256("engineering frozen input|" + draw.issue + "|" + at);
         db.execSQL("INSERT INTO "+SHADOWS+"(target_issue,game_code,base_issue,position,n1,n2,n3,selected_hit_p,"
