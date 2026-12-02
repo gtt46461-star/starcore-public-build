@@ -25,6 +25,27 @@ public final class FeatureCacheR27 implements AutoCloseable {
     private final MemoryBudgetR31 memory;
     private final long rawByteCapacity;
     private long rawBytes,rawMapBytesDropped,sharedReads,sharedBuilds;
+    private String rollingSourceHashR344,rollingFeatureAbiR344;
+    private long rollingSourceOrdinalR344,liveComparisonNanosR344,rollingCopiedRowsR344;
+    private int rollingOffsetR344,rollingOverlapR344;
+    private String liveReuseModeR344="COLD";
+
+    void bindRollingLeavesR344(FeatureCacheR27 previous,int offset,int overlap) {
+        // The previous cache may already be closed by the time a leaf is requested.
+        // Retain only its immutable store key. An evicted block falls back to its original evaluator.
+        synchronized(previous){
+            if(!featureAbiR31.equals(previous.featureAbiR31) || sharedR31!=previous.sharedR31)return;
+        }
+        rollingFeatureAbiR344=featureAbiR31;
+        rollingSourceHashR344=previous.data.datasetHash;
+        rollingSourceOrdinalR344=Math.max(0,previous.data.ordinals[previous.data.size()-1]-1);
+        rollingOffsetR344=offset;
+        rollingOverlapR344=overlap;
+    }
+    void recordLiveComparisonR344(int offset,long nanos) {
+        liveReuseModeR344=offset==0?"EXACT_PREFIX":rollingSourceHashR344!=null?"VERIFIED_ROLLING_OVERLAP":"FULL_REBUILD";
+        liveComparisonNanosR344=nanos;
+    }
     private volatile boolean closedR31;
     private SharedFeatureStoreR31 sharedR31;
     private PolicyAstR27.ScratchPoolR31 scratchPoolR31;
@@ -53,7 +74,7 @@ public final class FeatureCacheR27 implements AutoCloseable {
     synchronized PolicyAstR27.ScratchPoolR31 scratchPoolR31(){if(closedR31)throw new java.util.concurrent.CancellationException("R31_FEATURE_CACHE_CLOSED");if(scratchPoolR31==null)scratchPoolR31=new PolicyAstR27.ScratchPoolR31(memory,data.size()*10,sharedR31);return scratchPoolR31;}
     public synchronized Map<String,Object> scratchMemorySnapshotR31(){return scratchPoolR31==null?java.util.Collections.emptyMap():scratchPoolR31.snapshot();}
     public synchronized void bindSharedFeaturesR31(SharedFeatureStoreR31 shared,String operatorAbiHash){if(operatorAbiHash==null||operatorAbiHash.isEmpty())throw new IllegalArgumentException("R31_FEATURE_ABI");if(!operatorAbiHash.equals(featureAbiR31))clearRawR31();this.sharedR31=java.util.Objects.requireNonNull(shared);featureAbiR31=operatorAbiHash;}
-    public synchronized Map<String,Object> memorySnapshotR31(){reapReleasedArraysR31();Map<String,Object> out=new LinkedHashMap<>();out.put("rawCacheBytes",rawBytes);out.put("rawCacheCapacityBytes",rawByteCapacity);out.put("rawMapBytesDropped",rawMapBytesDropped);out.put("rawDropEvidence","MAP_REFERENCE_REMOVED_NOT_ACTUAL_HEAP_FREE");out.put("sharedReads",sharedReads);out.put("sharedBuilds",sharedBuilds);out.put("featureAbi",featureAbiR31);out.put("overrideSharedDisabled",!overrides.isEmpty());synchronized(RAW_LEASES_R31){out.put("processRawArrayLeasesAwaitingGc",RAW_LEASES_R31.size());}out.put("sharedStore",sharedR31.snapshot());out.put("coveredOwners",java.util.Arrays.asList("IMMUTABLE_SHARED_FEATURE_BLOCKS_WITH_READER_REFS","PRIVATE_AST_SCRATCH_UNTIL_SCOPE_CLOSE","PUBLIC_SCORE_MEMO_BYTE_LRU_DROP_REFERENCES_ONLY","FAMILY_CONSTRUCTOR_AND_PRIVATE_MATRIX_WRITE_BEFORE_ALLOCATE","FAMILY_ROW_CODEC_AND_RECOVERY_WORKSPACE","FAMILY_PENDING_OUTPUT_AND_CURSOR_SURVIVE_CANCEL"));out.put("uncoveredOwners",java.util.Arrays.asList("ESCAPED_PUBLIC_SCORE_ARRAYS_NOT_REUSED_OR_DECLARED_FREED","PUBLIC_SCORE_RESULT_ALLOCATION_ESTIMATES_NOT_FULLY_REGISTERED","MODEL_KERNEL_PER_STEP_TEMPORARIES_AND_DYNAMIC_PRIVATE_STATE_NOT_FULLY_REGISTERED","LEAF_INTERNAL_TEMPORARY_SCRATCH"));return out;}
+    public synchronized Map<String,Object> memorySnapshotR31(){reapReleasedArraysR31();Map<String,Object> out=new LinkedHashMap<>();out.put("liveReuseModeR344",liveReuseModeR344);out.put("liveComparisonNanosR344",liveComparisonNanosR344);out.put("rollingOverlapRowsR344",rollingOverlapR344);out.put("rollingCopiedLeafRowsR344",rollingCopiedRowsR344);out.put("rawCacheBytes",rawBytes);out.put("rawCacheCapacityBytes",rawByteCapacity);out.put("rawMapBytesDropped",rawMapBytesDropped);out.put("rawDropEvidence","MAP_REFERENCE_REMOVED_NOT_ACTUAL_HEAP_FREE");out.put("sharedReads",sharedReads);out.put("sharedBuilds",sharedBuilds);out.put("featureAbi",featureAbiR31);out.put("overrideSharedDisabled",!overrides.isEmpty());synchronized(RAW_LEASES_R31){out.put("processRawArrayLeasesAwaitingGc",RAW_LEASES_R31.size());}out.put("sharedStore",sharedR31.snapshot());out.put("coveredOwners",java.util.Arrays.asList("IMMUTABLE_SHARED_FEATURE_BLOCKS_WITH_READER_REFS","PRIVATE_AST_SCRATCH_UNTIL_SCOPE_CLOSE","PUBLIC_SCORE_MEMO_BYTE_LRU_DROP_REFERENCES_ONLY","FAMILY_CONSTRUCTOR_AND_PRIVATE_MATRIX_WRITE_BEFORE_ALLOCATE","FAMILY_ROW_CODEC_AND_RECOVERY_WORKSPACE","FAMILY_PENDING_OUTPUT_AND_CURSOR_SURVIVE_CANCEL"));out.put("uncoveredOwners",java.util.Arrays.asList("ESCAPED_PUBLIC_SCORE_ARRAYS_NOT_REUSED_OR_DECLARED_FREED","PUBLIC_SCORE_RESULT_ALLOCATION_ESTIMATES_NOT_FULLY_REGISTERED","MODEL_KERNEL_PER_STEP_TEMPORARIES_AND_DYNAMIC_PRIVATE_STATE_NOT_FULLY_REGISTERED","LEAF_INTERNAL_TEMPORARY_SCRATCH"));return out;}
     public Map<String,Object> trimUnusedR31(){synchronized(this){clearRawR31();if(scratchPoolR31!=null)scratchPoolR31.trimUnused();}Map<String,Object> result=sharedR31.evictTo(0);reapReleasedArraysR31();return result;}
     public static Map<String,Object> trimRegisteredCachesR31(){return trimRegisteredCachesR31(MemoryBudgetR31.processBudget());}
     private static Map<String,Object> trimRegisteredCachesR31(MemoryBudgetR31 memory){return trimRegisteredCachesR31(memory,false);}
@@ -142,10 +163,32 @@ public final class FeatureCacheR27 implements AutoCloseable {
         try{
             while(!(locked=build.lock.tryLock(20,TimeUnit.MILLISECONDS)))CooperativeContinuationR26.poll();
             CooperativeContinuationR26.poll();SharedFeatureStoreR31.Reader hit=store.acquire(key,"ast-leaf-reader");if(hit!=null){synchronized(this){sharedReads++;}return hit;}
-            SharedFeatureStoreR31.Publication publication=store.fillPrivateDoublesR31("immutable-leaf:"+data.datasetHash.substring(0,16),key,data.size()*10,values->computeBuiltinIntoR31(kind,target,a,b,values),()->Thread.currentThread().isInterrupted(),Boolean.TRUE.equals(CRITICAL_ALLOCATION_R31.get()));
+            SharedFeatureStoreR31.Publication publication=store.fillPrivateDoublesR31("immutable-leaf:"+data.datasetHash.substring(0,16),key,data.size()*10,values->fillLiveLeafR344(store,key,local,kind,target,a,b,values),()->Thread.currentThread().isInterrupted(),Boolean.TRUE.equals(CRITICAL_ALLOCATION_R31.get()));
             if(!publication.acquired())throw leafCapacityWaitR31(publication.reason,kind,tp,a,b);synchronized(this){sharedBuilds++;}return publication.reader;
         }catch(InterruptedException interrupted){Thread.currentThread().interrupt();throw new java.util.concurrent.CancellationException("R31_FEATURE_READER_INTERRUPTED");}
         finally{if(locked)build.lock.unlock();synchronized(this){if(--build.users==0)buildLocksR31.remove(local,build);}}
+    }
+
+    private void fillLiveLeafR344(SharedFeatureStoreR31 store,SharedFeatureStoreR31.Key current,
+                                  String local,String kind,int target,int a,int b,double[] values) {
+        // These indicators depend only on one source row and the intervening gap flags.
+        // Stateful family models, counts, and other leaves still use the complete current window.
+        int lag=kind.equals("repeat")?1:kind.equals("cross")?b:0;
+        if(current.featureAbi.equals(rollingFeatureAbiR344) && lag>0 && lag<rollingOverlapR344){
+            SharedFeatureStoreR31.Key prior=new SharedFeatureStoreR31.Key(rollingSourceHashR344,
+                    rollingSourceOrdinalR344,current.featureAbi,"RAW_CAUSAL_LEAF_V1",local);
+            try(SharedFeatureStoreR31.Reader reader=store.acquire(prior,"live-overlap-reader")){
+                if(reader!=null){
+                    Arrays.fill(values,0,lag*10,Double.NaN);
+                    int rows=rollingOverlapR344-lag;
+                    reader.copyRangeTo((rollingOffsetR344+lag)*10,values,lag*10,rows*10);
+                    fillCrossRowsR344(values,kind.equals("repeat")?target:a,lag,rollingOverlapR344);
+                    synchronized(this){rollingCopiedRowsR344+=rows;}
+                    return;
+                }
+            }
+        }
+        computeBuiltinIntoR31(kind,target,a,b,values);
     }
 
     static boolean targetDependent(String kind) {
@@ -310,9 +353,20 @@ public final class FeatureCacheR27 implements AutoCloseable {
     /** cross(src,lag): indicator n == number at src in row t-lag. NaN across a gap. lag must be ≥1. */
     double[] cross(int src, int lag) {
         if (lag < 1) throw new IllegalArgumentException("R27_CAUSAL_LAG");
-        int n = t(); double[] v = nan();
-        for (int t = 0; t < n; t++) if (data.consecutive(t, lag)) { int x = data.draws[t - lag][src - 1]; for (int k = 0; k < 10; k++) v[t * 10 + k] = k + 1 == x ? 1 : 0; }
-        return v;
+        double[] values=leafOutputR31(t()*10,false);
+        fillCrossRowsR344(values,src,lag,0);
+        return values;
+    }
+
+    private void fillCrossRowsR344(double[] values,int src,int lag,int start) {
+        for(int row=start;row<t();row++){
+            int begin=row*10;
+            Arrays.fill(values,begin,begin+10,Double.NaN);
+            if(data.consecutive(row,lag)){
+                int number=data.draws[row-lag][src-1];
+                for(int k=0;k<10;k++)values[begin+k]=k+1==number?1:0;
+            }
+        }
     }
 
     /** crosscond(src): Laplace P(n at tp at t | number at src at t-1). */

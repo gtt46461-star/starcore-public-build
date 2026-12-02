@@ -28,6 +28,7 @@ public final class R344LiveCacheInstrumentedTest {
                     db.setTransactionSuccessful();
                 }finally{db.endTransaction();}
                 ResearchPoolR27.Worker worker=runtime.pool.new Worker(db,"CACHE_PROVENANCE_FIXTURE");
+                runtime.operatorAbiHash=StatsR27.sha256("R344_ROLLING_OPERATOR_FIXTURE");
                 FeatureCacheR27 prefix=runtime.liveCacheWithPlaceholder(worker,start+4998,1,1);
                 probabilities(prefix);
                 checks.require(prefix==runtime.liveCacheWithPlaceholder(worker,start+4998,1,1),
@@ -37,17 +38,30 @@ public final class R344LiveCacheInstrumentedTest {
                 FeatureCacheR27 expanded=runtime.liveCacheWithPlaceholder(worker,start+4999,2,1);
                 checks.require(prefix!=expanded,"Appended input has its own cache");
                 exactProbabilities(expanded, checks,"4999 to 5000 bit-for-bit");
+                double[] priorCross=finiteLeaf(expanded);
+                checks.require(priorCross.length==50010,"Previous immutable cross leaf is available");
                 insert(db,supply,start,5000);
                 FeatureCacheR27 rolled=runtime.liveCacheWithPlaceholder(worker,start+5000,3,1);
                 checks.require(rolled!=expanded&&rolled.data.ordinals[0]==start+1,
                         "Expired leading input is excluded by the original 5000-row boundary");
-                exactProbabilities(rolled, checks,"5000 to 5000 rebuild bit-for-bit");
+                try(FeatureCacheR27 full=new FeatureCacheR27(rolled.data)){
+                    checks.require(Arrays.equals(finiteLeaf(rolled),full.leaf("cross",0,3,2)),
+                            "All ten values in every rolling row equal a full causal rebuild");
+                }
+                java.util.Map<String,Object> usage=rolled.memorySnapshotR31();
+                checks.require(((Number)usage.get("rollingCopiedLeafRowsR344")).longValue()==4997L,
+                        "Only verified overlapping rows with both lag inputs present were copied");
+                checks.record("rollingCopiedLeafRows",usage.get("rollingCopiedLeafRowsR344"));
+                checks.record("liveComparisonNanos",usage.get("liveComparisonNanosR344"));
+                exactProbabilities(rolled, checks,"Stateful family rebuilt on the same 5000 rows bit-for-bit");
 
                 String repaired=TargetIssueResolver.fromSequenceOrdinalSU1(start+2700);
                 db.execSQL("UPDATE draws SET n1=n2,n2=n1 WHERE issue=?",new String[]{repaired});
                 FeatureCacheR27 corrected=runtime.liveCacheWithPlaceholder(worker,start+5000,4,1);
                 checks.require(!corrected.data.datasetHash.equals(rolled.data.datasetHash),
                         "Correction at the same head changes the source and cache");
+                checks.require(((Number)corrected.memorySnapshotR31().get("rollingOverlapRowsR344")).intValue()==0,
+                        "An old number changed so no prior rolling block is eligible");
                 exactProbabilities(corrected,checks,"Corrected original between identical heads");
 
                 db.execSQL("UPDATE draws SET first_seen_at=first_seen_at+100 WHERE issue=?",new String[]{repaired});
@@ -83,6 +97,14 @@ public final class R344LiveCacheInstrumentedTest {
         row[11]=1795500000000L+60000L*i;
         row[12]=(Long)row[11]+100L;
         db.execSQL("INSERT INTO draws VALUES(?,0,?,?,?,?,?,?,?,?,?,?,?,?)",row);
+    }
+
+    private static double[] finiteLeaf(FeatureCacheR27 owner){
+        try(SharedFeatureStoreR31.Reader read=owner.acquireLeafR31("cross",0,3,2)){
+            double[] out=new double[read.length()];
+            read.copyTo(out,0);
+            return out;
+        }
     }
 
     private static double[][] probabilities(FeatureCacheR27 cache) {

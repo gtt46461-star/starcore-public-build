@@ -3867,12 +3867,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "57b42988120b77edad6780163a2599ab4df04fdfcdf5d3fd36a7aa8e34b69a16",
+      "after_sha256": "d5cde031fa83ab12752acb1ac9f66aa0609505132ceda4b1bcc89bc525c30ad5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FeatureCacheR27.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "R344-024 reuses only immutable finite-lag rows inside a verified rolling overlap. Prefix-dependent family outputs continue to rebuild, preserving numerical semantics.",
+      "reviewer": "STARCORE B04 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -6000,7 +6000,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d6d3b0c049bb91769a4164803178faa34f455b5ef18d04f3e158dba540975b42",
+      "after_sha256": "fdf0104961643365adcee073feabbad6aabb746d24de4dcd91c75f06c23b37ac",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "21200248228cf39cd4d56078a435c66ff2776cabd13f9f96e0424a1fe5d474f3",
+  "reviewed_input_provenance_sha256": "e38566b060774ad6d4e7564583493b502f6b40923785355fb1f261cb84de0671",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -793,17 +793,13 @@ public final class RuntimeR27 implements AutoCloseable {
             if(previousCache!=null&&preparedKey.equals(previousKey)&&java.util.Objects.equals(abi,operatorAbiHash))
                 return previousCache;
         }
-        boolean prefix = previousData != null && previousData.size() < fresh.size() && previousKey.startsWith(sourceKey);
-        if (prefix) for (int i = 0; i < previousData.size(); i++) {
-            if (previousData.ordinals[i] != fresh.ordinals[i]
-                    || !previousData.issues[i].equals(fresh.issues[i])
-                    || !java.util.Arrays.equals(previousData.draws[i], fresh.draws[i])
-                    || previousData.openTimeR31[i]!=fresh.openTimeR31[i]
-                    || previousData.knownAtR31[i]!=fresh.knownAtR31[i]
-                    || previousData.provenanceRecordedR31[i]!=fresh.provenanceRecordedR31[i]
-                    || !previousData.readerAbiR31[i].equals(fresh.readerAbiR31[i])
-                    || !previousData.knowledgeScopeR31[i].equals(fresh.knowledgeScopeR31[i])) { prefix = false; break; }
+        long comparedAt=System.nanoTime();
+        int offset=-1;
+        if(previousData!=null && previousKey.startsWith(sourceKey) && fresh.ordinals[fresh.size()-1]>previousData.ordinals[previousData.size()-1]){
+            offset=java.util.Arrays.binarySearch(previousData.ordinals,fresh.ordinals[0]);
+            if(offset>=0 && !matchesLiveOverlapR344(previousData,fresh,offset))offset=-1;
         }
+        boolean prefix=offset==0;
         if (previousData != null && !prefix) {
             FeatureCacheR27.REBUILDS_R30.incrementAndGet();
             if (FeatureCacheR27.REBUILD_EVENTS_R30.size() < 256)
@@ -813,6 +809,9 @@ public final class RuntimeR27 implements AutoCloseable {
         FeatureCacheR27 c = featureCacheR31(withSlot,64);
         try{
             if (prefix && previousCache != null) c.extendFromForLiveR31(previousCache);
+            if(offset>0 && abi!=null && previousCache!=null)
+                c.bindRollingLeavesR344(previousCache,offset,previousData.size()-offset);
+            c.recordLiveComparisonR344(offset,System.nanoTime()-comparedAt);
             synchronized(this){
                 if(liveData!=previousData||liveCache!=previousCache||!java.util.Objects.equals(abi,operatorAbiHash))
                     throw new java.util.concurrent.CancellationException("R31_STALE_LIVE_CACHE_PREPARATION");
@@ -822,6 +821,21 @@ public final class RuntimeR27 implements AutoCloseable {
         // r27-live's synchronous prior freeze is finished before it asks for this next cache.
         if(previousCache!=null)previousCache.close();
         return c;
+    }
+
+    private static boolean matchesLiveOverlapR344(ReplayDatasetR27 previous,ReplayDatasetR27 fresh,int offset) {
+        int count=previous.size()-offset;
+        if(count>=fresh.size())return false;
+        for(int row=0;row<count;row++){
+            int old=row+offset;
+            if(previous.ordinals[old]!=fresh.ordinals[row] || !previous.issues[old].equals(fresh.issues[row])
+                    || !java.util.Arrays.equals(previous.draws[old],fresh.draws[row])
+                    || previous.openTimeR31[old]!=fresh.openTimeR31[row] || previous.knownAtR31[old]!=fresh.knownAtR31[row]
+                    || previous.provenanceRecordedR31[old]!=fresh.provenanceRecordedR31[row]
+                    || !previous.readerAbiR31[old].equals(fresh.readerAbiR31[row])
+                    || !previous.knowledgeScopeR31[old].equals(fresh.knowledgeScopeR31[row]))return false;
+        }
+        return true;
     }
 
     // ------------------------------------------------------------------ r27-abi (R27-010/011/012)
