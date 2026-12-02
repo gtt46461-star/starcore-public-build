@@ -413,13 +413,16 @@ public final class SettlementTaskStoreR36 {
                                 try {
                                     before =
                                             db.rawQuery(
-                                                    "SELECT status FROM "
+                                                    "SELECT status,lease_until,lease_owner,process_boot_id FROM "
                                                             + DbHelper.TABLE_R36_SETTLEMENT_TASK
                                                             + " WHERE target_issue=? LIMIT 1",
                                                     new String[] {target});
                                     if (!before.moveToFirst()) return null;
                                     String prior = safe(before.getString(0));
                                     if (isTerminal(prior)) return null;
+                                    if (RUNNING.equals(prior) && before.getLong(1) > now
+                                            && !safe(before.getString(2)).isEmpty()
+                                            && !ProcessBootIdentityR906.id().equals(before.getString(3))) return null;
                                     before.close();
                                     before = null;
 
@@ -1260,7 +1263,7 @@ public final class SettlementTaskStoreR36 {
                                                                     + " WHERE t.task_class='BACKLOG'"
                                                                     + " AND t.status IN ('PENDING','RETRY_WAIT','RUNNING')"
                                                                     + " AND (t.status<>'RUNNING' OR COALESCE(t.lease_until,0)<CAST(? AS INTEGER))"
-                                                                    + " AND o.target_issue IS NULL"
+                                                                    + " AND o.target_issue IS NULL" + auditedNoDuty("t")
                                                                     + " ORDER BY t.created_at ASC LIMIT ?",
                                                             new String[] {
                                                                 String.valueOf(now),
@@ -1299,7 +1302,9 @@ public final class SettlementTaskStoreR36 {
                                                             DbHelper.TABLE_R36_SETTLEMENT_TASK,
                                                             cv,
                                                             "target_issue=? AND task_class='BACKLOG'"
-                                                                    + " AND status IN ('PENDING','RETRY_WAIT','RUNNING')"
+                                                                    + " AND status IN ('PENDING','RETRY_WAIT','RUNNING')" + auditedNoDuty(DbHelper.TABLE_R36_SETTLEMENT_TASK)
+                                                                    + " AND NOT EXISTS(SELECT 1 FROM " + DbHelper.TABLE_R35_SHADOW_OBSERVATION
+                                                                    + " o WHERE o.target_issue="+DbHelper.TABLE_R36_SETTLEMENT_TASK+".target_issue)"
                                                                     + " AND (status<>'RUNNING' OR COALESCE(lease_until,0)<CAST(? AS INTEGER))",
                                                             new String[] {
                                                                 row.target, String.valueOf(now)
@@ -1310,6 +1315,63 @@ public final class SettlementTaskStoreR36 {
                                 },
                                 Integer.valueOf(0));
         return out.intValue();
+    }
+
+    // A missing hot SHADOW row cannot cancel a previously recorded canonical or REAL obligation.
+    private static String frozenDutyExists(String target) {
+        return "(EXISTS(SELECT 1 FROM " + DbHelper.TABLE_R36_ANALYSIS_REQUEST + " req WHERE req.target_issue="
+                + target + " AND req.status='CANONICAL_COMMITTED') OR EXISTS(SELECT 1 FROM "
+                + DbHelper.TABLE_REAL_TRADE_LEDGER + " tr WHERE tr.target_issue=" + target
+                + ") OR EXISTS(SELECT 1 FROM " + RuntimeEventLedgerR926.TABLE_EVENT + " ev WHERE ev.target_issue="
+                + target + " AND ev.event_type='CANONICAL'))";
+    }
+
+    static final class MissingSettlementInput extends IllegalStateException {
+        MissingSettlementInput(String reason) { super(reason); }
+    }
+
+    static void requireSourceAtSettlement(SQLiteDatabase db, Models.Draw draw, String hash) {
+        try (Cursor row = db.rawQuery("SELECT dirty,draw_hash_version,draw_hash_v2,open_time,"
+                + "n1,n2,n3,n4,n5,n6,n7,n8,n9,n10 FROM " + DrawDependencyInputCP12.SOURCE
+                + " WHERE issue=?", new String[]{draw.issue})) {
+            if (!row.moveToFirst()) throw new MissingSettlementInput("R344_DRAW_SOURCE_MISSING");
+            if (row.getInt(0) != 0 || row.getLong(3) != draw.openTime
+                    || (row.getInt(1) >= 2 && !hash.equals(row.getString(2))))
+                throw new MissingSettlementInput("R344_DRAW_SOURCE_HASH_CONFLICT");
+            for (int i=0; i<10; i++) {
+                if (row.isNull(i+4) || row.getInt(i+4) != draw.numbers[i])
+                    throw new MissingSettlementInput("R344_DRAW_SOURCE_HASH_CONFLICT");
+            }
+        }
+    }
+
+    static boolean hasFrozenDuty(SQLiteDatabase db, String target) {
+        try (Cursor row = db.rawQuery("SELECT " + frozenDutyExists("bound.target_issue")
+                + " FROM (SELECT ? AS target_issue) bound", new String[]{target})) {
+            return row.moveToFirst() && row.getInt(0) != 0;
+        }
+    }
+
+    static void returnClaimWaitingForInput(DbStore store, TaskClaim claim, String reason) {
+        store.coordinatorR36().runAtomicWriteOrThrowF01(
+                DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.SETTLEMENT, "R344_SETTLEMENT_WAIT_INPUT"),
+                db -> {
+                    long now = System.currentTimeMillis();
+                    db.execSQL("UPDATE " + DbHelper.TABLE_R36_SETTLEMENT_TASK
+                                    + " SET status='RETRY_WAIT',attempts=attempts-1,lease_owner='',lease_until=0,"
+                                    + " process_boot_id='',next_attempt_at=?,updated_at=?,last_error=?"
+                                    + " WHERE target_issue=? AND status='RUNNING' AND lease_owner=? AND draw_hash=?"
+                                    + " AND lease_generation=? AND process_boot_id=? AND attempts=? AND attempts>0",
+                            new Object[]{now+1000L,now,reason,claim.targetIssue,claim.owner,claim.drawHash,
+                                    claim.leaseGeneration,claim.processBootId,claim.attempts});
+                    return changes(db);
+                });
+    }
+
+    private static String auditedNoDuty(String task) {
+        return " AND EXISTS(SELECT 1 FROM " + DrawDependencyInputCP12.SOURCE
+                + " src WHERE src.issue="+task+".target_issue AND src.dirty=0 AND src.draw_hash_version=2"
+                + " AND src.draw_hash_v2="+task+".draw_hash) AND NOT " + frozenDutyExists(task+".target_issue");
     }
 
     /** Source absence is an input wait. Preserve the task, attempt count and frozen references. */
