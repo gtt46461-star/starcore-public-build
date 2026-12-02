@@ -1,0 +1,58 @@
+{
+  "sourceCommit": "7a8a962a4dbddad93cd33692af0d0135197decdc",
+  "dispatchCommit": "ea17aea51f3dda06eb8655c7a6432681b3a62be6",
+  "scope": "HOST_INHERITED_REPORT_AND_PUBLICATION_RECOVERY",
+  "commands": [
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "B04/probes/current_semantics.py",
+        "/workspace/r344-b04-round",
+        "/workspace/r344-plan-b01b/construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4"
+      ],
+      "exitCode": 0,
+      "readback": "15 tests OK",
+      "logSha256": "af6a073c956c11465c9427c75882dccfdaf0ed0fcd76ae8a06ae1bf56d65ce18"
+    },
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "B04/probes/dispatch_recovery.py",
+        "/workspace/r344-dispatch"
+      ],
+      "exitCode": 0,
+      "readback": {
+        "scope": "HOST_ONLY_REAL_DISPATCH_SHELL_SYNTHETIC_GITHUB",
+        "workflowSha256": "61f4a90930b268986ca2221bacaf5e5c8a6b3fe1be3cb0fc8db05375f14c1022",
+        "partialUpload": {
+          "exitCode": 12,
+          "existingAssetCount": 1,
+          "changedBytesExitCode": 1,
+          "resumeExitCode": 0,
+          "publicRetryExitCode": 0
+        },
+        "ledgerRace": {
+          "base": "4bbcea9e67b48d63cd8ba30a33216ce5808c50a7",
+          "tip": "d1368d4caa981723b84f007d700667a7d979421b",
+          "writers": [
+            {
+              "exitCode": 0,
+              "stdout": "[state d1368d4] candidate\n 2 files changed, 2 insertions(+), 1 deletion(-)\n create mode 100644 d/checkpoint\n",
+              "stderr": "To /tmp/tmpijn_q857/ledger.git\n   4bbcea9..d1368d4  HEAD -> state\n"
+            },
+            {
+              "exitCode": 1,
+              "stdout": "[state d842464] candidate\n 2 files changed, 2 insertions(+), 1 deletion(-)\n create mode 100644 d/checkpoint\n",
+              "stderr": "To /tmp/tmpijn_q857/ledger.git\n ! [remote rejected] HEAD -> state (incorrect old value provided)\nerror: failed to push some refs to '/tmp/tmpijn_q857/ledger.git'\n"
+            }
+          ],
+          "readback": {
+            "checked": "left"
+          }
+        }
+      }
+    }
+  ]
+}
