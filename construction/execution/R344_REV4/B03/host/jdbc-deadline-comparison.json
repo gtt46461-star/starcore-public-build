@@ -1,0 +1,10 @@
+{
+  "accepted-238": {
+    "logSha256": "7761f2a8a8d693d666cfce4506ba025adec9afcfc7be001a0f0d26db9ad738ce",
+    "deadline": "R344_HOST_BUSY_OBSERVED TEMP_TIMEOUT/WAIT/ROLLED_BACK cause=java.lang.IllegalStateException: CP3_DB_BUSY_DEADLINE"
+  },
+  "withheld-240": {
+    "logSha256": "3054fc340241a81266f51e847256c10b56b5b2bbc5cc50a734b0426c135ca45e",
+    "deadline": "R344_HOST_BUSY_OBSERVED TEMP_TIMEOUT/WAIT/ROLLED_BACK cause=java.lang.IllegalStateException: CP3_DB_BUSY_DEADLINE"
+  }
+}

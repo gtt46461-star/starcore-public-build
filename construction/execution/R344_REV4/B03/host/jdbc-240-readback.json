@@ -1,0 +1,60 @@
+{
+  "sourceCommit": "48ed5d1ebb16a99c681e2f212fcda83f3d578ebe",
+  "scope": "NATIVE_SQLITE_JDBC_HOST",
+  "platformPid": "ProcessHandle.current().pid()",
+  "cases": [
+    {
+      "case": "halt",
+      "argv": [
+        "java",
+        "-Xmx512m",
+        "-cp",
+        "/tmp/r344-b03-jdbc-240/platform:/tmp/r344-b03-jdbc-240/production:/tmp/r344-b03-jdbc-240/test:/tmp/r344-b03-jdbc-240/support-classes:/tmp/r344-b03-jdbc-240/sqlite-jdbc.jar:/tmp/r344-b03-jdbc-240/android.jar",
+        "com.ethk3.novaonepro.R31WriteProtocolHost",
+        "/tmp/r344-b03-jdbc-240/halt.db",
+        "halt-after-commit"
+      ],
+      "exitCode": 73,
+      "expectedExitCode": 73,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observed": []
+    },
+    {
+      "case": "reopen",
+      "argv": [
+        "java",
+        "-Xmx512m",
+        "-cp",
+        "/tmp/r344-b03-jdbc-240/platform:/tmp/r344-b03-jdbc-240/production:/tmp/r344-b03-jdbc-240/test:/tmp/r344-b03-jdbc-240/support-classes:/tmp/r344-b03-jdbc-240/sqlite-jdbc.jar:/tmp/r344-b03-jdbc-240/android.jar",
+        "com.ethk3.novaonepro.R31WriteProtocolHost",
+        "/tmp/r344-b03-jdbc-240/halt.db",
+        "reopen-after-halt"
+      ],
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "sha256": "f54c5853f2e010fc344d4b6ff487aaf539071f8040851d5fc3f544530168f2a1",
+      "observed": [
+        "R31_REAL_HOST_JVM_HALT_RECOVERY_PASS after_durable_commit_before_ack=true fresh_JVM_receipt_replay=true duplicate_model_update=0 scope=HOST_NOT_ANDROID_PROCESS_KILL"
+      ]
+    },
+    {
+      "case": "legacy-suite",
+      "argv": [
+        "java",
+        "-Xmx512m",
+        "-cp",
+        "/tmp/r344-b03-jdbc-240/platform:/tmp/r344-b03-jdbc-240/production:/tmp/r344-b03-jdbc-240/test:/tmp/r344-b03-jdbc-240/support-classes:/tmp/r344-b03-jdbc-240/sqlite-jdbc.jar:/tmp/r344-b03-jdbc-240/android.jar",
+        "com.ethk3.novaonepro.R31WriteProtocolHost",
+        "/tmp/r344-b03-jdbc-240/complete.db"
+      ],
+      "exitCode": 1,
+      "expectedExitCode": 0,
+      "sha256": "3054fc340241a81266f51e847256c10b56b5b2bbc5cc50a734b0426c135ca45e",
+      "observed": [
+        "R31_DIAGNOSTIC_HOST_PASS phases=9 model_sample_settlement_once=true required_cleanup=true",
+        "R31_UNKNOWN_RECEIPT_HOST_PASS independent_readback=true commit_ack_failure_once=true rollback_redo=true unavailable_unknown=true payload_conflict=true",
+        "R344_HOST_BUSY_OBSERVED TEMP_TIMEOUT/WAIT/ROLLED_BACK cause=java.lang.IllegalStateException: CP3_DB_BUSY_DEADLINE"
+      ]
+    }
+  ]
+}

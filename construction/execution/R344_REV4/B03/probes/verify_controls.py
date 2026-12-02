@@ -38,6 +38,7 @@ shutil.copyfile(app/'app/build/test-results/testDebugUnitTest'/storage,output/st
 run(gradle+[':app:testDebugUnitTest','--tests','*R344B03SchedulerContractTest','--tests','*R31PreparedWriteContractTest'],'b03-scheduler-junit.log')
 scheduler='TEST-com.ethk3.novaonepro.R344B03SchedulerContractTest.xml'
 shutil.copyfile(app/'app/build/test-results/testDebugUnitTest'/scheduler,output/'b03-scheduler-junit.xml')
+run(py+[probes/'scheduler_jdbc.py','--repo',app,'--output',output/'b03-jdbc-readback.json'],'b03-current-jdbc.log')
 source=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
 assert source==os.environ['SOURCE']
 assert not any(x.get('severity') in {'Error','Fatal'} for x in ET.parse(output/'lint-results-release.xml').iter('issue'))

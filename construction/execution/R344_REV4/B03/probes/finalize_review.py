@@ -36,11 +36,11 @@ case_refs={
  '014':(['b03-unit-kills.jsonl','b03-cold-ready.jsonl','b03-upgrade-startup.json','b03-legacy-size.json','b02-field211-predecessor-upgrade.json'],['b03-startup.log','b02-upgrade-checksum-rejected.json']),
  '015':(['b03-retry.log','b03-native.json'],['b03-retry.log','b03-fair.log']),
  '016':(['b03-fair.log','b03-funnel.log'],['b03-fair.log','b03-scheduler-junit.xml']),
- '017':(['b03-funnel.log','b03-native.json'],['b03-funnel.log','b03-scheduler-junit.xml'])}
+ '017':(['b03-funnel.log','b03-native.json'],['b03-placeholder.log','b03-scheduler-junit.xml'])}
 control_refs={
  'CTRL-01':['rev4-dispatch.json','guard-regressions.json'],
  'CTRL-02':['field211-case-catalog.json','guard-regressions.json'],
- 'CTRL-03':['field211-cases.json','batch-receipt.json'],
+ 'CTRL-03':['field211-cases.json','batch-receipt.json','b03-jdbc-readback.json'],
  'CTRL-04':['rev4-dispatch.json','b02-field211-predecessor-upgrade.json','b02-upgrade-checksum-rejected.json'],
  'CTRL-05':['batch-receipt.json','field211-b01-pressure.json'],
  'CTRL-06':['dispatch-recovery.json','rev4-dispatch.json','guard-regressions.json']}
@@ -58,6 +58,8 @@ with zipfile.ZipFile(candidate/'engineering-originals.zip') as archive:
     assert obj('lint-release-receipt.json')['exitCode']==0 and obj('host-controls.json')['lintRejectedExitCode']!=0
     assert obj('dispatch-recovery.json')['partialUpload']['publicRetryExitCode']==0
     assert all(row['completed'] for row in obj('b01-scenario-outcomes.json')['outcomes'].values())
+    jdbc=obj('b03-jdbc-readback.json')
+    assert jdbc['sourceCommit']==source and [c['exitCode'] for c in jdbc['cases']]==[0,0,73,0,0,0]
     for code,(positive,negative) in case_refs.items():
         key='R344-'+code
         links=cases['cases'][key]

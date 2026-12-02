@@ -1,0 +1,8 @@
+{
+  "javaCompiledFrom": "ResearchStoreR30R1.reopenProducerR344",
+  "observed": "source=48ed5d1ebb16a99c681e2f212fcda83f3d578ebe prepared=true data={r27-replay-dataset={attempt=1, claim=1, prepared=1, admitted=1, wait=0, noNewEvent=0, control=0, artifactCommitted=0, consumed=0, unverified=1, artifactWindowLimit=32, sourceCommit=48ed5d1ebb16a99c681e2f212fcda83f3d578ebe}}",
+  "scope": "HOST_JDBC_COMPILED_REPAIR_ON_240_SUPPORT_CLASSES",
+  "rawSha256": "fb9b6cef4d0f855d78c239f1b79c609fe3a79067b927182dae707b493b6ca430",
+  "previous": "placeholder-240.json",
+  "newSource": "8ab1c7c42f0d96c026c328c0a4a41276fa12a404"
+}
