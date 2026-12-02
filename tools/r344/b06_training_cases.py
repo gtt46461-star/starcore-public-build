@@ -218,7 +218,7 @@ def run_device(serial, build, output):
                 result.check_returncode()
             cases[case] = dict(read_case(result.stdout, case, identity), argv=argv,
                                exitCode=result.returncode, logSha256=digest(result.stdout))
-        except (ValueError, OSError, subprocess.SubprocessError) as problem:
+        except (ValueError, KeyError, OSError, subprocess.SubprocessError) as problem:
             if isinstance(problem, subprocess.TimeoutExpired):
                 path.write_bytes(problem.stdout or b"")
             failures[case] = str(problem)

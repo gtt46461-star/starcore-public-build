@@ -281,12 +281,7 @@ public final class R344B06TrainingNativeTest {
                     R344B05CheckpointNativeTest.drainWriter(store);
                     SettlementTaskStoreR36.terminalizeAuditedNoPredrawBacklog(store, 500);
                 }
-                long deadline = System.nanoTime() + 190_000_000_000L;
-                while (!AtomCatalogImportCP12.completeCP12(db)) {
-                    checks.require(System.nanoTime() < deadline, "Pinned atom catalog must finish");
-                    R344B05CheckpointNativeTest.drainWriter(store);
-                    AtomCatalogImportCP12.drainOneCP12(store, deadline);
-                }
+                importCatalog(store, checks);
                 String frequency = register(store, Family.FREQUENCY);
                 finishOwnedTraining(store, frequency);
                 String omission = register(store, Family.OMISSION);
@@ -725,13 +720,25 @@ public final class R344B06TrainingNativeTest {
     }
 
     private static void prepareHistory(DbStore store, Field173NativeEvidence.Checks checks) {
-        List<Models.Draw> rows = history(1500);
+        importCatalog(store, checks);
+        List<Models.Draw> rows = history(700);
         checks.equal(rows.size(), R344B05CheckpointNativeTest.saveHistory(store, rows),
                 "Original history writer admits the entire chronological fixture");
         for (int page = 0; page < 4; page++) {
             R344B05CheckpointNativeTest.drainWriter(store);
             SettlementTaskStoreR36.terminalizeAuditedNoPredrawBacklog(store, 500);
         }
+    }
+
+    private static void importCatalog(DbStore store, Field173NativeEvidence.Checks checks) {
+        long deadline = System.nanoTime() + 150_000_000_000L;
+        while (!AtomCatalogImportCP12.completeCP12(store.readable())) {
+            checks.require(System.nanoTime() < deadline, "Pinned atom catalog must finish");
+            R344B05CheckpointNativeTest.drainWriter(store);
+            AtomCatalogImportCP12.drainOneCP12(store, deadline);
+        }
+        checks.equal(AtomCatalogPinnedCP12.SHA256, AtomCatalogImportCP12.readCursorCP12(store.readable()).prefixHash,
+                "Reopen the completed verified catalog");
     }
 
     private static void finishOwnedTraining(DbStore store, String id) {
