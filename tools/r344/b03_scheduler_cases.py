@@ -91,7 +91,8 @@ def seed_legacy(serial, originals, before):
     verify_native_log(result.stdout)
     value=status(result.stdout,"r344Legacy")
     require(value["source"]==before["sourceCommit"] and value["installedVersion"]==before["versionCode"], "WRONG_PREDECESSOR")
-    record=dict(argv=argv,exitCode=result.returncode,scope=scope,value=value,sha256=digest(result.stdout),prior=before)
+    prior={k:before[k] for k in ("sourceCommit","sourceTree","versionCode","apkSha256","ciRun")}
+    record=dict(argv=argv,exitCode=result.returncode,scope=scope,value=value,sha256=digest(result.stdout),prior=prior)
     dump(originals/"b03-legacy-size.json",record)
     return record
 

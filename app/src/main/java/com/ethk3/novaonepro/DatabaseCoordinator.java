@@ -1090,9 +1090,10 @@ public final class DatabaseCoordinator {
                         if(Thread.currentThread().isInterrupted())throw new InterruptedException("CP3_DB_WAIT_INTERRUPTED");
                         long left=writeDeadline-TimeSourceR811.monoNowMs();
                         if(left<=0)budget.beforeStatement("WAIT", TimeSourceR811.monoNowMs());
-                        boolean activeSettlement=context.readyReplay!=null && SettlementExecutionGateR819.isActive();
-                        if(background&&!reentrant&&(activeSettlement ||
-                                criticalBusinessWaitersR914.get()>0&&(!serviceSlot||FREEZE_WAITERS_R31.get()>0))) {
+                        boolean waitForPriority=background&&!reentrant&&context.readyReplay!=null && SettlementExecutionGateR819.isActive();
+                        if(background&&!reentrant&&criticalBusinessWaitersR914.get()>0&&(!serviceSlot||FREEZE_WAITERS_R31.get()>0))
+                            waitForPriority=true;
+                        if(waitForPriority) {
                             Thread.sleep(Math.min(4L,left));
                             RuntimeResourceAuditR927.checkpoint("DB_LOCK_WAIT");ResearchWorkBudgetR927.checkpoint();continue;
                         }
@@ -1101,8 +1102,11 @@ public final class DatabaseCoordinator {
                         boolean migrationTurn=serviceSlot&&context.writeClass==WriteClass.MIGRATION;
                         long wait=migrationTurn?left:Math.min(background?10L:50L,left);
                         if(writeLock.tryLock(wait,TimeUnit.MILLISECONDS)) {
-                            if(background&&!reentrant&&(FREEZE_WAITERS_R31.get()>0
-                                    || context.readyReplay!=null && SettlementExecutionGateR819.isActive())){
+                            if(background&&!reentrant&&FREEZE_WAITERS_R31.get()>0){
+                                writeLock.unlock();
+                                continue;
+                            }
+                            if(background&&!reentrant&&context.readyReplay!=null && SettlementExecutionGateR819.isActive()){
                                 writeLock.unlock();
                                 continue;
                             }

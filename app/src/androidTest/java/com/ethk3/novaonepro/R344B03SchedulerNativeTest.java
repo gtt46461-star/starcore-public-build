@@ -52,7 +52,16 @@ public final class R344B03SchedulerNativeTest {
             assertTrue(original.getLong("logicalPayloadBytes")>=5000000000L);
             assertTrue(original.getLong("databaseFileBytes")>=5000000000L);
             original.put("installedVersion",app.getPackageManager().getPackageInfo(app.getPackageName(),0).getLongVersionCode());
-            original.put("source",BuildConfig.SOURCE_COMMIT_R26);
+            // Instrumentation is compiled from the candidate, while these assets belong to the installed predecessor.
+            try (java.io.BufferedReader reader=new java.io.BufferedReader(new java.io.InputStreamReader(
+                    app.getAssets().open("diagnostics/build-identity-r31.json"),java.nio.charset.StandardCharsets.UTF_8))) {
+                StringBuilder identity=new StringBuilder();
+                for(String line;(line=reader.readLine())!=null;) {
+                    assertTrue("Bounded installed identity",identity.length()+line.length()<131072);
+                    identity.append(line);
+                }
+                original.put("source",new JSONObject(identity.toString()).getString("source_commit"));
+            }
             emit("r344Legacy",original);
         }finally{store.close();}
     }
