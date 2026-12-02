@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "ecbd31b9a3ddccf55bb3f3749b2aea5eda22a66b",
+  "sourceCommit": "1f468947b0830d61cfafb7954d36d0f8f4b9ad38",
   "mode": "RELEASE",
   "issues": {
     "R344-025": {
@@ -118,7 +118,7 @@
         "R344-027",
         "R344-028"
       ],
-      "blob": "4f17393162b9a35f6bc6bda3fbdb10e2a87619a2"
+      "blob": "db9cc93e2ca0dfd2d7f582164ca48255b31fdcee"
     },
     "app/src/main/java/com/ethk3/novaonepro/ReleaseManifestR926.java": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -129,7 +129,7 @@
         "R344-028",
         "R344-029"
       ],
-      "blob": "6c1671c66cd46547415ddec4e9fe8a10532d678c"
+      "blob": "c3081c3e7affa3cbf9fc7dd5ae47cdd720a5bb63"
     },
     "app/src/main/java/com/ethk3/novaonepro/r952/LongScaleSummaryR80.java": {
       "reason": "真实晚到 canonical 使连续段变长时构建新 epoch，原缺口、时钟、journal、旧快照保留。准备与发布均核源令牌。",
@@ -232,7 +232,7 @@
         "R344-028",
         "R344-029"
       ],
-      "blob": "2e0a21bd2cce360956ea6a1a2290b89b026376de"
+      "blob": "abed5fc9aa4ba5d9dd9519a4c3fcdd990a72c6c9"
     },
     "release/release_manifest.json": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -243,7 +243,7 @@
         "R344-028",
         "R344-029"
       ],
-      "blob": "094075b1b4eb9303911d1eaa8160991e85efdb6d"
+      "blob": "f3ac089626dcd0640c8987c6c8fc2da1d851ba3c"
     },
     "tools/r342/ci_candidate_tests.py": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -265,7 +265,7 @@
         "R344-028",
         "R344-029"
       ],
-      "blob": "7c8fb806d7b64d800e16ddcffb72c7ed905d37bc"
+      "blob": "7b0404ee0c61d571e4c95c58cb6076b629099b78"
     },
     "tools/r344/build_identity.py": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -298,7 +298,7 @@
         "R344-028",
         "R344-029"
       ],
-      "blob": "62e505e374bd0ee275d0a5f2ac951a3c870fd83e"
+      "blob": "d3816af3adbffea2d2047d1e23966af8f18c647b"
     }
   }
 }

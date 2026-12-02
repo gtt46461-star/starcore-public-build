@@ -1,0 +1,35 @@
+{
+  "fromRun": "46945996676",
+  "failedSourceCommit": "ecbd31b9a3ddccf55bb3f3749b2aea5eda22a66b",
+  "failedApkSha256": "f143078210923a2cb750327f2ae879160772c10f7b4e55975996e715891712e3",
+  "replacementSourceCommit": "1f468947b0830d61cfafb7954d36d0f8f4b9ad38",
+  "versionCode": 577311254,
+  "deviceCasesPassed": [
+    "audit-pages",
+    "checkpoint",
+    "cold-lineage",
+    "current",
+    "epoch",
+    "family-killed",
+    "family-refused",
+    "family-resumed",
+    "fetch-writer",
+    "independent-train",
+    "rolling"
+  ],
+  "deviceCasesPreviouslyFailed": [
+    "pin",
+    "pin-refused"
+  ],
+  "cards": [
+    "R344-026",
+    "R344-027"
+  ],
+  "positiveOriginal": "b05-native-pin.log",
+  "negativeOriginal": "b05-native-pin-refused.log",
+  "positiveCause": "The recovery entry point returned success after requiring its stored projection, but the test counted an unprefixed operation. The real writer persists R27_REPLAY_KNOWLEDGE_RECOVERY with the DatasetTask identity.",
+  "negativeCause": "The test attempted to delete an original analysis-run row and the foreign key refused. Reproduce a typed pin miss in the isolated database while preserving the original row bytes and referencing source fence.",
+  "action": "Query the exact operation and task. Withhold the pin type in the isolated fixture, reach PIN_NOT_FOUND through the production owner, verify the cursor and original bytes and fence, then restore the type and reread the original invalidation.",
+  "next": "Run full host and same-signed device verification again. B05 remains ACTIVE and no publication was attempted by the failed run.",
+  "historicalOriginalsSha256": "415af27177ef0c750b163474db8c1b33c8a3591769d8ed7040f7479e90c1a9e2"
+}
