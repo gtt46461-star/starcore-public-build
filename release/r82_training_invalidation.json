@@ -2283,7 +2283,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "661420d8cbfc17e9a03dea33ff3c8424e740431c3b56a58ce8c9a76c35e06d70",
+      "after_sha256": "ed1a5c0cee27244287aaf0b63bb42edad65f64db389e4c3660d3499b775ca292",
       "before_role": "NUMERIC",
       "before_sha256": "105bc06fdda0f5a7c203fe4a51604ae83fb342976f8f0ad92496965fd445ae79",
       "path": "app/src/main/java/com/ethk3/novaonepro/V51RuntimeOrchestrator.java",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "32886dcbfd79f813189fdb185b3b640dedd8fb46d51ef32acf0401b7f7d4b268",
+  "reviewed_input_provenance_sha256": "2b8dd6e636c9579414b1b8b748242d300a4b6d26f89c06152c02e287a3da3515",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

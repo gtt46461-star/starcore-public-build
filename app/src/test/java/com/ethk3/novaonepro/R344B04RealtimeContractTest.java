@@ -48,4 +48,81 @@ public final class R344B04RealtimeContractTest {
             assertFalse(result.containsKey("matchingAppEvents"));assertNull(result.get("fatalCrashCount"));
         }
     }
+
+    @Test public void actualOpportunityTimingKeepsBothThresholdEdgesAndMissingSource() throws Exception {
+        String base="202612010701",first="202612010702",second="202612010703";
+        long hour=1796200000000L;
+        Map<String,Object> firstDraw=timelineDraw(first,"hash-first",hour+60000,60000,1000);
+        Map<String,Object> secondDraw=timelineDraw(second,"hash-second",hour+120000,120000,1001);
+        Map<String,Object> start=timelineDraw(base,"hash-start",hour,0,1000);
+        Map<String,Object> firstFreeze=timelineFreeze(base,first,"hash-start",hour,5000);
+        Map<String,Object> secondFreeze=timelineFreeze(first,second,"hash-first",hour+60000,65001);
+        Map<?,?> metrics=opportunityTiming(base,second,List.of(start,firstDraw,secondDraw,firstFreeze,secondFreeze));
+        assertBoundary(metrics,"publicationToSettlement",1000L,1001L);
+        assertBoundary(metrics,"drawCommitToFreeze",5000L,5001L);
+        secondDraw.remove("wall_source_published");
+        metrics=opportunityTiming(base,second,List.of(start,firstDraw,secondDraw,firstFreeze,secondFreeze));
+        assertEquals(1,((Map<?,?>)metrics.get("publicationToSettlement")).get("notMeasurable"));
+        assertEquals(0,((Map<?,?>)metrics.get("publicationToSettlement")).get("overLimit"));
+    }
+
+    private static Map<String,Object> timelineDraw(String issue,String hash,long wall,long mono,long settle){
+        Map<String,Object> row=new LinkedHashMap<>();
+        row.put("issue",issue);row.put("event_id","draw-"+issue);row.put("event_role","LIVE");
+        row.put("event_kind","DRAW");row.put("canonical_draw_head",true);row.put("draw_hash",hash);
+        row.put("wall_source_published",wall);row.put("wall_first_observed",wall);
+        row.put("mono_first_observed",mono);row.put("boot_first_observed","fixture-boot");
+        row.put("mono_settled",mono+settle);row.put("boot_settled","fixture-boot");
+        row.put("draw_durable_mono",mono);row.put("draw_durable_boot","fixture-boot");
+        return row;
+    }
+
+    private static Map<String,Object> timelineFreeze(String base,String issue,String hash,long wall,long mono){
+        Map<String,Object> row=new LinkedHashMap<>();
+        row.put("issue",issue);row.put("event_id","freeze-"+issue);row.put("event_role","LIVE");
+        row.put("event_kind","PREDICTION");row.put("source_issue",base);row.put("source_draw_hash",hash);
+        row.put("precommit_wall_next_frozen",wall+4000);row.put("wall_next_frozen",wall+5000);
+        row.put("wall_next_deadline",wall+60000);row.put("mono_next_frozen",mono);
+        row.put("boot_next_frozen","fixture-boot");
+        return row;
+    }
+
+    private static Map<?,?> opportunityTiming(String base,String end,List<Object> rows) throws Exception {
+        var method=com.ethk3.novaonepro.strategyv2.IssueTimelineR30.class.getDeclaredMethod(
+                "closedOpportunityTiming",String.class,String.class,List.class);
+        method.setAccessible(true);
+        return (Map<?,?>)method.invoke(null,base,end,rows);
+    }
+
+    private static void assertBoundary(Map<?,?> metrics,String name,long inclusive,long over) {
+        Map<?,?> row=(Map<?,?>)metrics.get(name);
+        assertEquals(inclusive,row.get("limitMs"));
+        assertEquals(1,row.get("passed"));assertEquals(1,row.get("overLimit"));
+        assertEquals(0,row.get("notMeasurable"));assertEquals(over,row.get("max"));
+    }
+
+    @Test public void cancelledOriginalLeaseClosesItsRankSpanBeforeModelWork() throws Exception {
+        long now=System.currentTimeMillis();
+        var request=new AnalysisSingleFlightR36.Request("202612010801","202612010802",71,now,now+30000,
+                "R344 contract",V51ChecksumEngine.sha256("rank input"),V51ChecksumEngine.sha256("original history"));
+        var lease=AnalysisSingleFlightR36.Lease.acquire(request);
+        assertTrue(lease.token.requestCancelOnce("NEWER_TARGET:202612010803"));
+        var trace=new RuntimeTraceR36(request.attemptId(),request.targetIssue,request.requestAt);
+        var method=V51RuntimeOrchestrator.class.getDeclaredMethod("rankedSubstep",RuntimeTraceR36.class,
+                AnalysisSingleFlightR36.Lease.class,String.class,String.class,java.util.function.Supplier.class);
+        method.setAccessible(true);
+        var computations=new java.util.concurrent.atomic.AtomicInteger();
+        try{
+            method.invoke(null,trace,lease,"PREDRAW_SUBSTEP_ORDER_1200","ACTION_RANK_DONE",
+                    (java.util.function.Supplier<Integer>)computations::incrementAndGet);
+            fail("Old lease accepted by ranked stage");
+        }catch(java.lang.reflect.InvocationTargetException rejected){
+            assertTrue(rejected.getCause() instanceof AnalysisSingleFlightR36.CancelledBeforeCommitException);
+            assertTrue(rejected.getCause().getMessage().contains("NEWER_TARGET"));
+        }
+        assertEquals(0,computations.get());
+        assertEquals(1,trace.spans().size());
+        assertEquals("PREDRAW_SUBSTEP_ORDER_1200",trace.spans().get(0).stage);
+        assertFalse(trace.spans().get(0).success);
+    }
 }

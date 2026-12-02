@@ -612,6 +612,7 @@ public final class V51RuntimeOrchestrator {
         RuntimeTraceR36.Mark mark = trace.begin(stage);
         T value;
         try {
+            lease.token.checkpoint(stage);
             value = operation.get();
             lease.token.checkpoint(checkpoint);
         } catch (RuntimeException | Error failure) {
