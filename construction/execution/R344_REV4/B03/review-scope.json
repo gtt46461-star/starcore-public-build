@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "9016ad24ccec0a632ed8a4e32cd6227bde688a60",
+  "sourceCommit": "3250913a6a89e7e5481a3dcabc854cbb18501a09",
   "issues": {
     "R344-014": {
       "originIds": [
@@ -25,7 +25,9 @@
         "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java::writerBusy",
         "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java::submitAttemptR31",
         "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java::runIdempotentAtomicWriteR31",
-        "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java::resolveCommitReceiptR31"
+        "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java::resolveCommitReceiptR31",
+        "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java::runR36Transaction",
+        "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java::runDeferredTransactionR36"
       ]
     },
     "R344-016": {
@@ -80,7 +82,7 @@
         "R344-016",
         "R344-017"
       ],
-      "blob": "a8b0b2fc7f6a895064e5db1e6241aafe81932652"
+      "blob": "711d3fa27820ec4548ac44e7f2e104e319a3371d"
     },
     "app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java": {
       "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
@@ -90,7 +92,7 @@
         "R344-016",
         "R344-017"
       ],
-      "blob": "13ac0b7ffb58252051ef192844bff678d44d6db9"
+      "blob": "76e7609ee852cbdf106faa582fe1a5a92517908d"
     },
     "app/src/androidTest/java/com/ethk3/novaonepro/R344B03SchedulerNativeTest.java": {
       "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
@@ -126,7 +128,7 @@
         "R344-016",
         "R344-017"
       ],
-      "blob": "53c24c0c9ae2ecefb9e9296c31fc3dc8a1c24f14"
+      "blob": "c99fc51c34bef5882be8986555cc3142d64847e0"
     },
     "app/src/main/java/com/ethk3/novaonepro/ReleaseManifestR926.java": {
       "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
@@ -136,7 +138,7 @@
         "R344-016",
         "R344-017"
       ],
-      "blob": "24c276f48bb534f16838f5052912acdcdcc8629f"
+      "blob": "07aa2dd69be628c5030408943852eabf0e64c36c"
     },
     "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java": {
       "reason": "从成功写入的研究原件经原始 commit receipt 联结当前 owner/source；真实 R03 产物、分组 BORN 消费与原 writer 回执联结，旧输入拒绝归档在同事务内保全，分开计数等待与准备。",
@@ -241,7 +243,7 @@
         "R344-016",
         "R344-017"
       ],
-      "blob": "7ef6ab70bc641b53330e7f9e9ca073fd75e9138a"
+      "blob": "b03675ea8f825e3dd5d153361ceaf3820f6f65ee"
     },
     "release/release_identity.properties": {
       "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
@@ -251,7 +253,7 @@
         "R344-016",
         "R344-017"
       ],
-      "blob": "d4b93c8d3fb281da1a3573a2a1e622600be7d5de"
+      "blob": "985b23b472c0bfdeb5a0364f9e35f1fb4eb83957"
     },
     "release/release_manifest.json": {
       "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
@@ -261,7 +263,7 @@
         "R344-016",
         "R344-017"
       ],
-      "blob": "bc41807a1ac52846f9b142eb79157098acf22226"
+      "blob": "1c8d92e1e8147cb6a5db207d40f37bc1c689af6f"
     },
     "release/research_dependencies_r967.json": {
       "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
@@ -271,7 +273,7 @@
         "R344-016",
         "R344-017"
       ],
-      "blob": "9ecfabe26fb8ae87dc0ab7fdc3a7dbcda21ef2cf"
+      "blob": "1585dc8e6318ac9045bcbea635835368f19f0058"
     },
     "tools/r342/ci_candidate_tests.py": {
       "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
@@ -321,7 +323,7 @@
         "R344-016",
         "R344-017"
       ],
-      "blob": "d820423f2d8e366265ea72345c319f22586454bd"
+      "blob": "29f81e1929d580228909d52cdf99c2080f1a6b55"
     }
   }
 }

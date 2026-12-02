@@ -1,0 +1,20 @@
+{
+  "command": [
+    "bash",
+    "/tmp/r344-deferred-legacy-check.sh"
+  ],
+  "exitCodes": [
+    1,
+    0
+  ],
+  "readbacks": [
+    "R344_LEGACY WRITE_COORDINATION_FAILED:com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31:F01_WRITE_FAILED|operation=R36_DEFERRED|category=RESOURCE_QUEUE|phase=ADMISSION|commitOutcome=ROLLED_BACK <- java.lang.IllegalStateException:SLICE_TOO_LARGE body=0",
+    "R344_LEGACY RESOURCE_WAIT:com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31:F01_WRITE_FAILED|operation=R36_DEFERRED|category=RESOURCE_QUEUE|phase=ADMISSION|commitOutcome=ROLLED_BACK <- java.lang.IllegalStateException:SLICE_TOO_LARGE body=0"
+  ],
+  "sha256": [
+    "9a2f2835a3886d78974827f82dc69641b01d9dc78411730517aaf2d2089fbaa7",
+    "bd64699b886b786265cd033a0928181d71e35b931dac13d6cd004bc6e5769602"
+  ],
+  "scope": "NATIVE_SQLITE_SOLE_WRITER",
+  "issue": "R344-015"
+}
