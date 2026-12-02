@@ -74,8 +74,12 @@ if conclusion == "failure":
         original = originals[0] if originals else None
         raw = original.read_text(encoding="utf-8", errors="replace") if original else ""
         stack = re.findall(r"at com\.ethk3\.novaonepro\.([A-Za-z0-9_.$]+)\(([A-Za-z0-9_]+\.java:[0-9]+)\)", raw)
+        assertions = re.findall(r"(?:expected (?:COMPLETED|RETRY_WAIT\|5\|8), got )([A-Z0-9_|]*)", raw)
+        sqlite_failure = re.search(r"(?i)(no such table|no such column|ambiguous column name): ([a-z0-9_]+)", raw)
         failures[name] = {"originalSha256": sha(original) if original else None,
                           "timeoutSeconds": row.get("timeoutSeconds"), "appStack": stack[:15],
+                          "actualAssertions": sorted(set(assertions)),
+                          "sqliteSchemaError": list(sqlite_failure.groups()) if sqlite_failure else None,
                           "androidFailureTypes": sorted(set(re.findall(r"(?:java|android)\.[a-z.]+\.([A-Z][A-Za-z]+(?:Exception|Error))", raw))),
                           "nativeReason": re.findall(r"(?:B04|CI|NATIVE|ANDROID|FIELD173)_[A-Z0-9_-]+", row.get("error", ""))}
     fault_logs = {}
@@ -84,6 +88,7 @@ if conclusion == "failure":
         fault_logs[original.name] = {"originalSha256": sha(original), "junitSuccess": "OK (1 test)" in raw,
                                     "killPoint": "ACTUAL_OWNER_BEFORE_COMMIT|pid=" in raw,
                                     "passMarker": "SYNTHETIC_NOT_NATURAL_OR_PHYSICAL|PASS" in raw,
+                                    "drawConflictTypedMarker": "R30_FAULT_RECOVERY|draw_conflict|BLOCKED_AWAITING_VERIFIED_CANONICAL" in raw,
                                     "appStack": re.findall(r"at com\.ethk3\.novaonepro\.([A-Za-z0-9_.$]+)\(([A-Za-z0-9_]+\.java:[0-9]+)\)", raw)[:12]}
     print("R344_B04_PREFLIGHT_FAILURE_REOPENED=" + json.dumps({
         "originalRun": int(run), "sourceCommit": source, "apkSha256": actual, "apkBytes": apk.stat().st_size,
