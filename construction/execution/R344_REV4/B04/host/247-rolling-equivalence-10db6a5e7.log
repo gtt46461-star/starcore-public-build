@@ -1,0 +1,27 @@
+OBSERVED Same snapshot, ABI, source revision and schema reuse the live owner
+OBSERVED Appended input has its own cache
+OBSERVED 4999 to 5000 bit-for-bit
+OBSERVED Previous immutable finite-lag leaves were available
+OBSERVED Expired leading input is excluded by the original 5000-row boundary
+OBSERVED Every rolling row of both finite-lag leaves equalled a full causal rebuild
+OBSERVED Only verified overlapping rows with every lag input present were copied
+rollingCopiedLeafRows=9995
+liveComparisonNanos=6977489
+rollingLeafReadNanos=1833216
+fullLeafReadNanos=5358959
+measuredOutputValues=100020
+OBSERVED Stateful family rebuilt on the same 5000 rows bit-for-bit
+OBSERVED Correction at the same head changes the source and cache
+OBSERVED An old number changed so no prior rolling block is eligible
+OBSERVED Corrected original between identical heads
+OBSERVED Knowledge timestamp changes the causal source while the numbers remain the same
+OBSERVED Source revision change releases old cache ownership
+OBSERVED Source schema changes invalidate cache ownership
+OBSERVED ABI changes cannot reuse a prior family stream
+OBSERVED Changed ABI rebuilt identical inputs through original algorithm
+OBSERVED Revoked compute state is actually discarded
+ENGINEERING_SYNTHETIC 202611280682 3633801 0139c5875bca03aff4945f1dacfa5c620dea549f66370cf518389b965e2a646f
+datasetHash=0139c5875bca03aff4945f1dacfa5c620dea549f66370cf518389b965e2a646f
+roles=r27-live source identity and 10-position numerical equivalence
+OBSERVED Trial worker and readers terminated
+OBSERVED Live and shared cache ownership is released

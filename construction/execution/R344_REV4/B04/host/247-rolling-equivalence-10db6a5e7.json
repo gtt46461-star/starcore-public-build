@@ -1,0 +1,25 @@
+{
+  "card": "R344-024",
+  "sourceCommit": "10db6a5e7a7730349244278b8ebe7fbe58288cf1",
+  "applicationSourceTree": "a1b0996c2e14043173dcdf8bef39f6ea6004e115",
+  "sourceTest": "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R344LiveCacheInstrumentedTest.java",
+  "testBlob": "1c30559f4a1ad87b4bb28a7a0d1de0c1f4467aa3",
+  "scope": "LOCAL_JVM_SQLITE_ENGINEERING_FIXTURE",
+  "workingDirectory": "/workspace/r344-b04-round",
+  "command": [
+    "bash",
+    "/tmp/r344-b04-rolling-host/run.sh"
+  ],
+  "exitCode": 0,
+  "testAdapter": "Original cache and test assertions, Android SQLite calls adapted to SQLite JDBC on the host",
+  "adapterSha256": "2c82a2167776b0fdedc6ac282dd8b0247b8896a0d494506dc8c8a9d5b5ab9a8c",
+  "rawLog": "247-rolling-equivalence-10db6a5e7.log",
+  "rawLogSha256": "e95eb8ae7fbfe64059b5c3dd492f5710adb359b3fdf11a6653bb09d6388cb9e8",
+  "readback": {
+    "rollingCopiedLeafRows": 9995,
+    "liveComparisonNanos": 6977489,
+    "rollingLeafReadNanos": 1833216,
+    "fullLeafReadNanos": 5358959,
+    "measuredOutputValues": 100020
+  }
+}
