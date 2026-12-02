@@ -51,7 +51,7 @@ on:
     branches: ['construction/r27-20261028']
     paths: ['.github/r342-release-request.json']
 concurrency:
-  group: ${{ (github.event_name == 'push' || inputs.r342_batch != '') && 'starcore-r344-release-series' || github.run_id }}
+  group: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[B04 reopen signed preflight]') && format('starcore-b04-readback-{0}', github.run_id) || (github.event_name == 'push' || inputs.r342_batch != '') && 'starcore-r344-release-series' || github.run_id }}
   cancel-in-progress: false
 permissions:
   contents: read
@@ -472,6 +472,12 @@ jobs:
           set -euo pipefail
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0'
           python3 -B dispatch/.github/scripts/r344-b04-reopen-preflight.py
+      - name: Enable KVM for the disposable Android service diagnosis
+        if: steps.origin.outputs.live == 'true'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
       - name: Reopen the exact signed Android service and collect its fixture SQLite status
         if: steps.origin.outputs.live == 'true'
         env:
