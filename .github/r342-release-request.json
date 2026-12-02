@@ -3,5 +3,8 @@
   "repairBatch": "B04",
   "source": "fedcd1730950c0a72668bcac1a008ca28cd6eea6",
   "ledgerCommit": "83870cc2f473f776e4ae136e4a89ba8124a95088",
-  "policyCommit": "7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6"
+  "policyCommit": "7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6",
+  "preflightReviewRun": "46879499266",
+  "preflightReviewDispatch": "8f7d4c1d541a99d969a573f066310fafd0727446",
+  "preflightReviewConclusion": "failure"
 }
