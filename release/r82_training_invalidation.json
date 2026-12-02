@@ -438,12 +438,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "098e989fa56629944da4c0604895faf9c2306acaaafba8243a142311fe1da11a",
+      "after_sha256": "5e7a35c0d4d9366a549e2ccceece243c7bcbe1d24262a1eb1df91e2638c9b6d6",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "R344-016 authorizes only a prepared dataset phase with the same immutable commit, owner, input and fence, subject to freeze and active settlement. R344-017 exposes the current idempotent writer identity only inside an owned business transaction.",
-      "reviewer": "STARCORE B03 REV4"
+      "rationale": "R344-023 transmits the typed missing input reason only when the existing sole writer proves an actual rollback. Unknown commits keep the prior recovery contract.",
+      "reviewer": "STARCORE B04 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -1032,12 +1032,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3247adfd6d2bae263bb5883e0538bd42eb03cd38f04aa69797a523ba4f9c6b76",
+      "after_sha256": "70c8e6c1a0b9ec233b795cb3864f9101542019ade3a54e61bb4af94b90b9deef",
       "before_role": "NUMERIC",
       "before_sha256": "67f3d07d9b7d54e74fc0acda28869cdb08da888156fb5da1177a2138627b5931",
       "path": "app/src/main/java/com/ethk3/novaonepro/OosAfterDrawWriterR36.java",
-      "rationale": "B02/C01, RT05: bind source identity and clocks before any settlement; re-read immutable first-write time on idempotent replay. Preserve invalid legacy labels for diagnosis.",
-      "reviewer": "R33.5 second source review 2026-11-20"
+      "rationale": "R344-023 verifies exact source data and prior frozen duties inside the original settlement transaction before any new label or REAL result.",
+      "reviewer": "STARCORE B04 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -1914,12 +1914,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "23e734553674b81f98492150f5955be4ecbe7ed401a0f5e7684bd485311fb85a",
+      "after_sha256": "6b438d6640611a1d413b8b7a1b6faaac2321c1887ef9bee313350ae817ecd7c9",
       "before_role": "NUMERIC",
       "before_sha256": "f571e7503c40ecfe38dcdfefe4f97725c46f4394b188d640462a35bd6881015d",
       "path": "app/src/main/java/com/ethk3/novaonepro/SettlementEngine.java",
-      "rationale": "R344-023 verifies source bytes inside the existing settlement transaction and returns the original claim when a known frozen input is missing.",
-      "reviewer": "STARCORE B04 REV4"
+      "rationale": "B02/C01: roll back the sole settlement transaction if the terminal clock precedes the immutable label; existing coordinator retries.",
+      "reviewer": "R33.5 second source review 2026-11-20"
     },
     {
       "after_role": "NUMERIC",
@@ -1941,7 +1941,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "79333344b1455ba5b8d2be663140fffbf6637d9f5bd7ff9f739b5330522a42dc",
+      "after_sha256": "8565934eae8cc386283b37f5e0781dda0ec909b2ead64fa00ed87adee5d727cb",
       "before_role": "NUMERIC",
       "before_sha256": "1e7182d2aa6d1f8d9d6a9b624363e3d97594de4a8c9f98addb64810320222920",
       "path": "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "40cc574570e95254b0518a7d7831c1383537ba03503fdacdb63152f5a4585a38",
+  "reviewed_input_provenance_sha256": "5e24b47e0090897e33f096fbc017b729f2a287af8fe136831f431ac95951762e",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

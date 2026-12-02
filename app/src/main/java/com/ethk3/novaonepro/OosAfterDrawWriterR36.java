@@ -19,6 +19,7 @@ public final class OosAfterDrawWriterR36 {
         String drawHash = DrawHashR36.sha256V2(draw);
         if (!SettlementEngine.isOwnerTokenR36(token, target))
             throw new SecurityException("R36_SETTLEMENT_OWNER_REQUIRED");
+        SettlementTaskStoreR36.requireSourceAtSettlement(db, draw, drawHash);
         long firstSeenAt = firstSeenAt(db, target, draw.openTime, drawHash);
         if (!FrozenFeedbackProofR335.observedLabelTime(draw.openTime, firstSeenAt, System.currentTimeMillis()))
             throw new IllegalStateException("R335_DRAW_NOT_READY_FOR_SETTLEMENT");
@@ -38,7 +39,9 @@ public final class OosAfterDrawWriterR36 {
                                     + DbHelper.TABLE_R35_SHADOW_OBSERVATION
                                     + " WHERE target_issue=? LIMIT 1",
                             new String[] {target});
-            if (!c.moveToFirst())
+            if (!c.moveToFirst()) {
+                if (SettlementTaskStoreR36.hasFrozenDuty(db,target))
+                    throw new SettlementTaskStoreR36.MissingSettlementInput("R344_WAIT_FROZEN_ORIGINAL");
                 return fail(
                         target,
                         "FROZEN_OBSERVATION_MISSING",
@@ -48,6 +51,7 @@ public final class OosAfterDrawWriterR36 {
                         "",
                         "",
                         drawHash);
+            }
             base = safe(c.getString(0));
             position = c.getInt(1);
             n1 = c.getInt(2);

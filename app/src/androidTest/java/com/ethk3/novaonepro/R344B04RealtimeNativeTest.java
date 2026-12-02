@@ -102,7 +102,7 @@ public final class R344B04RealtimeNativeTest {
                         "Recovery retained the original predraw");
                 checks.equal("1",scalar(db,"SELECT count(*) FROM "+DbHelper.TABLE_R35_OOS_LABEL+" WHERE target_issue=?",missing.issue),
                         "Exactly one label persisted");
-                checks.database("ENGINEERING_SYNTHETIC",missing.issue,opened,db.getPath());
+                checks.database("ENGINEERING_SYNTHETIC",missing.issue,opened,RuntimeObservationScopeR341.databaseIdentity(db));
                 checks.record("lane",lane);
                 checks.record("missedInputPasses",14);
                 checks.record("terminal",receipt);

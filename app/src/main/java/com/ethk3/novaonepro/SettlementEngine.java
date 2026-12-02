@@ -160,14 +160,10 @@ public final class SettlementEngine {
                                         public SettlementReport call(
                                                 SQLiteDatabase db,
                                                 DatabaseCoordinator.TransactionContext tx) {
-                                            SettlementTaskStoreR36.requireSourceAtSettlement(db, draw, claim.drawHash);
                                             OosAfterDrawWriterR36.LabelResult oos =
                                                     OosAfterDrawWriterR36
                                                             .settleFrozenWithinTransaction(
                                                                     db, token, draw);
-                                            if ("FROZEN_OBSERVATION_MISSING".equals(oos.status)
-                                                    && SettlementTaskStoreR36.hasFrozenDuty(db, draw.issue))
-                                                throw new SettlementTaskStoreR36.MissingSettlementInput("R344_WAIT_FROZEN_ORIGINAL");
                                             RealSettlementR36 real =
                                                     settleRealWithinTransactionR36(db, token, draw);
                                             long now = System.currentTimeMillis();
@@ -272,14 +268,6 @@ public final class SettlementEngine {
                 SettlementTaskStoreR36.Terminal terminal =
                         SettlementTaskStoreR36.terminal(store, draw.issue);
                 if (terminal != null) return reportFromTerminalR36(terminal, draw);
-            }
-            if (out.failureCause instanceof SettlementTaskStoreR36.MissingSettlementInput) {
-                String reason = out.failureCause.getMessage();
-                SettlementTaskStoreR36.returnClaimWaitingForInput(store, claim, reason);
-                invalid.ok = 1;
-                invalid.waitingCount = 1;
-                invalid.detail = reason;
-                return invalid;
             }
             SettlementTaskStoreR36.markRetry(store, claim, out.code);
             invalid.ok = 0;

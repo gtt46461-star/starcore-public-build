@@ -1777,7 +1777,14 @@ public final class DatabaseCoordinator {
             return result;
         } catch (RuntimeException failure) {
             rethrowProcessFatalR31(failure);
-            return TransactionResult.fail(fallback, "TX_FAILED:" + safeError(failure), tx.transactionHash,
+            String code = "TX_FAILED:" + safeError(failure);
+            if (failure instanceof WriteRejectedR31) {
+                WriteRejectedR31 refusal = (WriteRejectedR31)failure;
+                if (refusal.commitOutcome==CommitOutcome.ROLLED_BACK
+                        && refusal.getCause() instanceof SettlementTaskStoreR36.MissingSettlementInput)
+                    code=refusal.getCause().getMessage();
+            }
+            return TransactionResult.fail(fallback, code, tx.transactionHash,
                     TimeSourceR811.monoNowMs() - started, failure);
         }
     }

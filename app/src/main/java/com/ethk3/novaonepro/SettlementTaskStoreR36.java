@@ -603,6 +603,11 @@ public final class SettlementTaskStoreR36 {
 
     public static void markRetry(final DbStore store, final TaskClaim claim, final String error) {
         if (store == null || claim == null) return;
+        if ("R344_DRAW_SOURCE_MISSING".equals(error) || "R344_DRAW_SOURCE_HASH_CONFLICT".equals(error)
+                || "R344_WAIT_FROZEN_ORIGINAL".equals(error)) {
+            returnClaimWaitingForInput(store,claim,error);
+            return;
+        }
         store.coordinatorR36()
                 .runWrite(
                         "R36_SETTLEMENT_RETRY",
