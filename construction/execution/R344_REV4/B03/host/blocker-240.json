@@ -1,0 +1,13 @@
+{
+  "reason": "R344-017 counted a placeholder research object with no source original.",
+  "evidence": [
+    "B03/host/placeholder-240.json",
+    "B03/probes/PlaceholderReadback.java"
+  ],
+  "nextCommand": [
+    "python3",
+    "-B",
+    "tools/r344/b03_scheduler_cases.py"
+  ],
+  "sourceCommit": "48ed5d1ebb16a99c681e2f212fcda83f3d578ebe"
+}

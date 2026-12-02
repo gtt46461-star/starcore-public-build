@@ -256,10 +256,23 @@
       "status": "SIGNED_ENGINEERING_ACCEPTED"
     },
     "B03": {
+      "blocker": {
+        "evidence": [
+          "B03/host/placeholder-240.json",
+          "B03/probes/PlaceholderReadback.java"
+        ],
+        "nextCommand": [
+          "python3",
+          "-B",
+          "tools/r344/b03_scheduler_cases.py"
+        ],
+        "reason": "R344-017 counted a placeholder research object with no source original.",
+        "sourceCommit": "48ed5d1ebb16a99c681e2f212fcda83f3d578ebe"
+      },
       "openedAt": "2026-12-02T02:09:15.620445+00:00",
       "previousAcceptanceSha256": "b18589ee45b66d978bb979acaf0e0dba618faea69ba6b33774258017d644de6e",
       "sourceAtBegin": "2dee8485f564198ce3e99e027ff2bc3949b91628",
-      "status": "ACTIVE"
+      "status": "BLOCKED"
     },
     "B04": {
       "status": "NOT_STARTED"
@@ -404,6 +417,24 @@
       "at": "2026-12-02T02:09:15.620465+00:00",
       "batch": "B03",
       "operation": "BEGIN"
+    },
+    {
+      "at": "2026-12-02T03:06:23.754694+00:00",
+      "batch": "B03",
+      "blocker": {
+        "evidence": [
+          "B03/host/placeholder-240.json",
+          "B03/probes/PlaceholderReadback.java"
+        ],
+        "nextCommand": [
+          "python3",
+          "-B",
+          "tools/r344/b03_scheduler_cases.py"
+        ],
+        "reason": "R344-017 counted a placeholder research object with no source original.",
+        "sourceCommit": "48ed5d1ebb16a99c681e2f212fcda83f3d578ebe"
+      },
+      "operation": "BLOCK"
     }
   ],
   "naturalQuality": "NOT_PROVEN",

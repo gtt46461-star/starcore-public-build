@@ -1,0 +1,11 @@
+{
+  "sourceCommit": "48ed5d1ebb16a99c681e2f212fcda83f3d578ebe",
+  "ciRun": "46797953323",
+  "scope": "ISOLATED_NATIVE_SQLITE_JDBC_SYNTHETIC_EMPTY_OBJECT",
+  "expectedArtifacts": 0,
+  "observedArtifacts": 1,
+  "recognizedPreparedObject": true,
+  "readback": "source=48ed5d1ebb16a99c681e2f212fcda83f3d578ebe prepared=true data={r27-replay-dataset={attempt=1, claim=1, prepared=1, admitted=1, wait=0, noNewEvent=0, control=0, artifactCommitted=1, consumed=0, unverified=0, artifactWindowLimit=32, sourceCommit=48ed5d1ebb16a99c681e2f212fcda83f3d578ebe, lastArtifactHash=44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a, runId=9a3393f0fd0b6de39085f2d0d894f707bc624e048d6e29ff7ec85ac94bb74eb5, commitKey=66e7c82b49bb291dd09c8e020448311c4a7bb96aeb5c5db769f66812b13a50b5, inputSnapshot=42678049d8c421a79a1c3928ac794044d133d382118bb1333e3ff75610b1997b, fence=1, recordedAt=1, throughOrdinal=0}}",
+  "rawSha256": "3fedc2c1cd8e19199588725d2ffdd9b69d1e293264eb4eab0aa48e31af11d48b",
+  "fixtureSha256": "381da60c86b19278d7483d0b9a0638677753272a5c865bd1f766da297b1bc829"
+}
