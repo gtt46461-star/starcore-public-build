@@ -54,9 +54,12 @@ def catalog(plan, repo):
     checkpoint_runner="tools/r344/b05_checkpoint_cases.py"
     if b05:
         runner_files += [checkpoint_runner,
+                         "tools/r344/b04_realtime_cases.py",
                          "app/src/test/java/com/ethk3/novaonepro/R344B05CheckpointContractTest.java",
                          "app/src/androidTest/java/com/ethk3/novaonepro/R344B05CheckpointNativeTest.java",
                          "app/src/androidTest/java/com/ethk3/novaonepro/R343CheckpointAuditPagingInstrumentedTest.java",
+                         "app/src/androidTest/java/com/ethk3/novaonepro/R344B04RealtimeNativeTest.java",
+                         "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R344LiveCacheInstrumentedTest.java",
                          "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R343TypedRuleDonorAndroidTest.java"]
     realtime_runner="tools/r344/b04_realtime_cases.py"
     if b04:
@@ -130,7 +133,8 @@ def catalog(plan, repo):
         checkpoint_cases = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(checkpoint_cases)
         result["runners"][checkpoint_runner]={"layer":"DISPOSABLE_API34_INSTALLED_SIGNED_APK","entry":android,
-            "outputs":["b05-native.json"]+[name for positive,negative,_ in checkpoint_cases.FORMAL.values() for name in (positive,negative)]}
+            "outputs":["b05-native.json","b05-b04-signed-regression.json"]
+                      +[name for positive,negative,_ in checkpoint_cases.FORMAL.values() for name in (positive,negative)]}
     if b04:
         result["runners"][realtime_runner]={"layer":"DISPOSABLE_API34_INSTALLED_SIGNED_APK",
             "entry":android,"outputs":["b04-native.json","b04-process-faults.json","b04-round-clock-positive.json",

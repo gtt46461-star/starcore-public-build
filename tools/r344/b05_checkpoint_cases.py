@@ -21,7 +21,11 @@ METHODS = {
     "family-resumed": CHECKPOINT + "resumeOriginalFamilyProposalAndRegisterOneTrainTask",
     "family-refused": CHECKPOINT + "refusesChangedProposalWithoutConsumingTheFamilyCursor",
     "epoch": CHECKPOINT + "lateCanonicalStartsANewEpochAndRefusesStalePreparation",
+    "rolling": "strategyv2.R344LiveCacheInstrumentedTest#sourceRevisionAndPITIdentityControlRollingLiveReuse",
+    "current": "R344B04RealtimeNativeTest#currentPreservesOriginalAndSettlesOnce",
+    "fetch-writer": "R344B04RealtimeNativeTest#fetchWriterReopensOriginalBodyAndRejectsReplacement",
 }
+INHERITED_REALTIME = ("rolling", "current", "fetch-writer")
 
 
 def log(case):
@@ -62,6 +66,9 @@ def adjacent(name):
 
 
 def original(raw, case, identity):
+    if case in INHERITED_REALTIME:
+        return adjacent("b04_realtime_cases").read_native(raw, case, identity,
+                adjacent("b01_report_cases").verify_native_log, adjacent("b03_scheduler_cases").case_readback)
     if case == "family-killed":
         require(re.search(rb"Process crashed|process died", raw, re.IGNORECASE)
                 and b"SIGKILL returned" not in raw and b"FAILURES!!!" not in raw, "REAL_PROCESS_DEATH")
@@ -179,6 +186,7 @@ def project_formal_originals(current, get, apk, run):
             and epochs["storedAvailableAt"] >= epochs["lateArrival"] > 0 and epochs["sourcePeriod"] == ["202611250001", "202611250006"]
             and epochs["gap"].endswith(":EXPECTED=202611250003") and "LONG_PREDECESSOR_CAS" in epochs["sourceTokenRefusal"], "SOURCE_EPOCH_AND_FENCE")
     record("R344-029", epochs, {key: epochs[key] for key in ("gap", "sourceTokenRefusal")})
+    result["b05-b04-signed-regression.json"] = dict(identity, cases={case: rows[case] for case in INHERITED_REALTIME})
     return result
 
 
