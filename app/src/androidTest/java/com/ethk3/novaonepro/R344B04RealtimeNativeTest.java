@@ -29,6 +29,108 @@ public final class R344B04RealtimeNativeTest {
         }
     }
 
+    @Test public void fetchAdmissionRollsBackAndReplaysOnlyTheFailedSideEffect() throws Exception {
+        Field173NativeEvidence.run((app, checks) -> {
+            var instrument=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation();
+            var activity=instrument.startActivitySync(new android.content.Intent(app,MainActivity.class)
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
+            DbStore store=new DbStore(app);
+            ServiceHeartbeatStore heartbeat=new ServiceHeartbeatStore(app);
+            var instance=AutoFetchService.class.getDeclaredField("activeInstanceR82");
+            var generation=AutoFetchService.class.getDeclaredField("fetchGenerationR31");
+            var ready=AutoFetchService.class.getDeclaredMethod("liveFetchGenerationR344",long.class);
+            var ingest=AutoFetchService.class.getDeclaredMethod("saveApiResultDraws",Models.ApiResult.class,
+                    Runnable.class,boolean.class,boolean.class,java.util.Map.class);
+            for(var member:new java.lang.reflect.AccessibleObject[]{instance,generation,ready,ingest})member.setAccessible(true);
+            try {
+                instrument.runOnMainSync(()->activity.findViewById(R.id.btn_start).performClick());
+                AutoFetchService owner=null;
+                long version=0, waitBy=SystemClock.elapsedRealtime()+30000L;
+                while(SystemClock.elapsedRealtime()<waitBy){
+                    owner=(AutoFetchService)instance.get(null);
+                    if(owner!=null){version=generation.getLong(owner);if((Boolean)ready.invoke(owner,version))break;}
+                    SystemClock.sleep(100L);
+                }
+                checks.require(owner!=null && (Boolean)ready.invoke(owner,version),"The UI started the original ingest owner");
+                long opened=System.currentTimeMillis()-1000L;
+                Models.Draw source=draw(717,opened),stale=draw(718,opened),stopped=draw(719,opened);
+                Models.ApiResult value=Models.ApiResult.ok(source,"PRIMARY");
+                SQLiteDatabase db=store.readable();
+                java.util.Map<String,Object> rejected=fetchGenerationClocksR344(version);
+                java.util.concurrent.atomic.AtomicInteger sideEffects=new java.util.concurrent.atomic.AtomicInteger();
+                store.coordinatorR36().runAtomicWriteOrThrowF01("R344_TEST_DRAW_REFUSAL",tx->{
+                    tx.execSQL("CREATE TRIGGER r344_test_reject_controlled_draw BEFORE INSERT ON draws "
+                            + "WHEN NEW.issue='"+source.issue+"' BEGIN SELECT RAISE(ABORT,'R344_TEST_DRAW_BEFORE_WRITE'); END");
+                    return null;
+                });
+                try {
+                    requireFetchSideFailureR344(ingest,owner,value,sideEffects::incrementAndGet,rejected,checks);
+                } finally {
+                    store.coordinatorR36().runAtomicWriteOrThrowF01("R344_TEST_DRAW_REFUSAL",tx->{
+                        tx.execSQL("DROP TRIGGER r344_test_reject_controlled_draw");return null;
+                    });
+                }
+                checks.require(!rejected.containsKey("readbackMono") && sideEffects.get()==0,
+                        "The rejected write did not invoke the after-commit consumer");
+                checks.equal("0",scalar(db,"SELECT count(*) FROM draws WHERE issue=?",source.issue),"The write rolled back");
+                checks.equal("0",scalar(db,"SELECT count(*) FROM "+TASKS+" WHERE target_issue=?",source.issue),
+                        "Rollback left no partial settlement task");
+                java.util.Map<String,Object> failedSide=fetchGenerationClocksR344(version);
+                requireFetchSideFailureR344(ingest,owner,value,()->{throw new IllegalStateException("CONTROLLED_POST_COMMIT_FAILURE");},failedSide,checks);
+                checks.equal("NEW_COMMIT",failedSide.get("writeOutcome"),"The original durable draw preceded the side failure");
+                String hash=DrawHashR36.sha256V2(source);
+                checks.equal(hash,scalar(db,"SELECT draw_hash_v2 FROM draws WHERE issue=?",source.issue),"The verified draw survived");
+                java.util.Map<String,Object> replay=fetchGenerationClocksR344(version);
+                ingest.invoke(owner,value,(Runnable)sideEffects::incrementAndGet,false,false,replay);
+                checks.equal("DURABLE_REPLAY",replay.get("writeOutcome"),"Recovery reused the same original write");
+                checks.equal(hash,replay.get("drawHash"),"Replay read back the same canonical bytes");
+                checks.require(!replay.containsKey("commitReturnMono") && sideEffects.get()==1,
+                        "Only the designated side effect ran during replay");
+                checks.equal("1",scalar(db,"SELECT count(*) FROM "+TASKS+" WHERE target_issue=?",source.issue),
+                        "A single exact settlement task remained");
+                java.util.Map<String,Object> staleClocks=fetchGenerationClocksR344(version-1);
+                ingest.invoke(owner,Models.ApiResult.ok(stale,"PRIMARY"),(Runnable)sideEffects::incrementAndGet,false,false,staleClocks);
+                instrument.runOnMainSync(()->activity.findViewById(R.id.btn_stop).performClick());
+                waitBy=SystemClock.elapsedRealtime()+10000L;
+                while(SystemClock.elapsedRealtime()<waitBy && (Boolean)ready.invoke(owner,version))SystemClock.sleep(50L);
+                checks.require(!heartbeat.isUserEnabled() && !(Boolean)ready.invoke(owner,version),"The original UI stopped the service");
+                java.util.Map<String,Object> stoppedClocks=fetchGenerationClocksR344(version);
+                ingest.invoke(owner,Models.ApiResult.ok(stopped,"PRIMARY"),(Runnable)sideEffects::incrementAndGet,false,false,stoppedClocks);
+                for(Models.Draw invalid:new Models.Draw[]{stale,stopped})
+                    checks.equal("0",scalar(db,"SELECT count(*) FROM draws WHERE issue=?",invalid.issue),"Late response left no business draw");
+                checks.equal("GENERATION_INVALID_BEFORE_WRITE",staleClocks.get("writeOutcome"),"The older generation was rejected");
+                checks.require(!stoppedClocks.containsKey("readbackMono") && sideEffects.get()==1,"Stopped round did not publish");
+                checks.database("ENGINEERING_SYNTHETIC",source.issue,opened,RuntimeObservationScopeR341.databaseIdentity(db));
+                checks.record("originalDrawHash",hash);checks.record("insertRefusedBeforeReadback",true);
+                checks.record("durableAfterFailure",failedSide.get("writeOutcome"));checks.record("replayed",replay.get("writeOutcome"));
+                checks.record("olderGeneration",staleClocks.get("writeOutcome"));checks.record("stoppedReadbacks",0);
+                checks.record("sideEffectCalls",sideEffects.get());
+            } finally {
+                heartbeat.setUserEnabled(false);
+                BootReceiver.stopAutoFetchService(app);
+                instrument.runOnMainSync(activity::finish);
+                store.close();
+            }
+        });
+    }
+
+    private static java.util.Map<String,Object> fetchGenerationClocksR344(long generation) {
+        java.util.Map<String,Object> clocks=new java.util.LinkedHashMap<>();
+        clocks.put("generation",generation);
+        return clocks;
+    }
+
+    private static void requireFetchSideFailureR344(java.lang.reflect.Method method,AutoFetchService owner,
+            Models.ApiResult value,Runnable effect,java.util.Map<String,Object> clocks,Field173NativeEvidence.Checks checks)
+            throws Exception {
+        try {
+            method.invoke(owner,value,effect,false,false,clocks);
+            throw new AssertionError("The original ingest must expose its failed phase");
+        } catch (java.lang.reflect.InvocationTargetException failure) {
+            checks.equal("R48_DRAW_SAVE_RETRY_REQUIRED",failure.getCause().getMessage(),"Ingest exposed the original recovery reason");
+        }
+    }
+
     @Test public void actualFetchWriterRowsReopenIntoSeparateHoldAndWaitDistributions() throws Exception {
         Field173NativeEvidence.run((app,checks)->{
             String issue="202612010633", dbId;

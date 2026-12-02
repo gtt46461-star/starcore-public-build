@@ -28,6 +28,7 @@ NATIVE = {
     "http-round": "R344B04RealtimeNativeTest#readsActualRateLimitAndFallbackThroughSameRound",
     "process-window": "R344B04RealtimeNativeTest#reopensScopedFailureOriginalAndKeepsOtherProcessHistorical",
     "fetch-writer": "R344B04RealtimeNativeTest#fetchWriterReopensOriginalBodyAndRejectsReplacement",
+    "fetch-fences": "R344B04RealtimeNativeTest#fetchAdmissionRollsBackAndReplaysOnlyTheFailedSideEffect",
     "current": "R344B04RealtimeNativeTest#currentPreservesOriginalAndSettlesOnce",
     "backlog": "R344B04RealtimeNativeTest#backlogPreservesOriginalAndSettlesOnce",
     "ready": "R344B04RealtimeNativeTest#readyPreservesOriginalAndSettlesOnce",
@@ -42,7 +43,7 @@ def native_originals(*cases):
 # Required filenames are the REV4 originals. Native logs also remain available for independent reopening.
 REFS = {
     "R344-018": ("b04-round-clock-positive.json", "b04-round-clock-negative.json", "b04-native.json")
-                + native_originals("http-round", "fetch-writer"),
+                + native_originals("http-round", "fetch-writer", "fetch-fences", "rank-after-reveal"),
     "R344-019": ("b04-ranked-stage-positive.json", "b04-ranked-stage-negative.json", "b04-native.json")
                 + native_originals("rank-certified", "rank-base", "rank-expired", "rank-duplicate", "rank-deadline", "rank-source-hash", "rank-after-reveal"),
     "R344-020": ("b04-no-ui-progress-positive.json", "b04-no-ui-progress-negative.json", "b04-native.json")
@@ -308,6 +309,11 @@ def read_native(raw, case, identity, verify_native_log, case_readback):
                 and result["receivedAt"] == scope["cutoff"]
                 and result["receipt"] == f'{result["bodySha256"]}|HTTP_PAYLOAD_ACCEPTED|{scope["cutoff"]}',
                 "COLD_FETCH_RECEIPT")
+    elif case == "fetch-fences":
+        require(re.fullmatch("[0-9a-f]{64}", result["originalDrawHash"])
+                and result["insertRefusedBeforeReadback"] is True and result["durableAfterFailure"]=="NEW_COMMIT"
+                and result["replayed"]=="DURABLE_REPLAY" and result["olderGeneration"]=="GENERATION_INVALID_BEFORE_WRITE"
+                and result["stoppedReadbacks"]==0 and result["sideEffectCalls"]==1, "ACTUAL_FETCH_FAILURE_FENCES")
     elif case == "rolling":
         require(result["rollingCopiedLeafRows"] == 9995 and type(result["liveComparisonNanos"]) is int
                 and result["liveComparisonNanos"] >= 0 and result["datasetHash"] == scope["databaseIdentity"]
@@ -653,8 +659,9 @@ def project_formal_originals(current, get, apk, run, verify_native_log):
     add("R344-018","round-clock-positive",native_originals("activity-stopped")
         + ("b04-realtime-junit.xml", "b04-continuity-provider.json"),
         {k:truth["activity-stopped"][k] for k in ("cadence","projectionDelayMs","secondCommit","secondProjection")})
-    add("R344-018","round-clock-negative",native_originals("http-round","fetch-writer") + ("b04-realtime-junit.xml",),
-        {"transport":truth["http-round"],"immutableFetch":truth["fetch-writer"]})
+    add("R344-018","round-clock-negative",native_originals("http-round","fetch-writer","fetch-fences","rank-after-reveal")
+        + ("b04-realtime-junit.xml",), {"transport":truth["http-round"],"immutableFetch":truth["fetch-writer"],
+        "ingressFences":truth["fetch-fences"],"postReveal":truth["rank-after-reveal"]})
     add("R344-019","ranked-stage-positive",native_originals("rank-certified","rank-base"),
         {k:truth[k] for k in ("rank-certified","rank-base")})
     rank_negatives = ("rank-expired","rank-duplicate","rank-deadline","rank-source-hash","rank-after-reveal")
@@ -663,8 +670,8 @@ def project_formal_originals(current, get, apk, run, verify_native_log):
         {k:truth[k] for k in rank_negatives} | {"interruptedFreeze":faults["kill_freeze"]["readback"]})
     add("R344-020","no-ui-progress-positive",native_originals("activity-stopped") + ("b04-service-process-recovery.json",),
         {"activityStopped":truth["activity-stopped"],"serviceRecovery":service})
-    add("R344-020","no-ui-progress-negative",native_originals("business-scope"),
-        truth["business-scope"])
+    add("R344-020","no-ui-progress-negative",native_originals("business-scope","fetch-fences"),
+        {"emptyBusinessWindow":truth["business-scope"],"oldCallbackAfterStop":truth["fetch-fences"]})
     add("R344-021","process-recovery-originals",native_originals("process-window") +
         ("signed-report-resume-before.json","signed-report-resume-readback.json","signed-report-resume-raw.zip.cms"),
         {"index":truth["process-window"],"diagnosticsResumeSha256":digest(get("signed-report-resume-readback.json"))})

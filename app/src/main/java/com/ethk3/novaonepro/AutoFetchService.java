@@ -3667,6 +3667,10 @@ public final class AutoFetchService extends Service {
         if (result == null || store == null) {
             return;
         }
+        if (clocks != null && !liveFetchGenerationR344((Long) clocks.get("generation"))) {
+            clocks.put("writeOutcome", "GENERATION_INVALID_BEFORE_WRITE");
+            return;
+        }
 
         int inserted = 0;
         boolean latestDurableR50 = false;
