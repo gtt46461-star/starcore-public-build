@@ -163,6 +163,8 @@ def project_formal_originals(current, get, apk, run):
             ("generations", "policies", "replays", "lineage")) and re.fullmatch("[a-f0-9]{64}", pin["snapshotHash"]), "PIN_CONSUMPTION")
     require(refused["initialCursorHash"] == refused["finalCursorHash"] and refused["projectedWrites"] == 0
             and refused["missing"] == "PIN_NOT_FOUND" and refused["changedRevision"] == "SOURCE_INVALIDATED"
+            and re.fullmatch("[a-f0-9]{64}", refused["withheldPinRun"])
+            and int(refused["preservedSourceFence"]) >= 0
             and "R26_STALE_FENCE_OR_LEASE_OR_SESSION" in refused["staleFence"]
             and "PIN_PAYLOAD_HASH_OR_BOUNDS" in refused["corrupt"], "TYPED_INPUT_REFUSALS")
     record("R344-026", pin, refused)

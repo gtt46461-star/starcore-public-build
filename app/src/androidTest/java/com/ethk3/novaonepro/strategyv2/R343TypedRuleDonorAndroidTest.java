@@ -206,17 +206,38 @@ public final class R343TypedRuleDonorAndroidTest {
                     String reason=step(store,runtime,runtime.new DatasetTask()).reason;
                     checks.require(reason.contains(changed)&&reason.contains(dataset),"Active cursor stays pinned when the source changes mid-generation");
                 }
-                pinFault(store,"r31_input_pin_no_delete","DELETE FROM r30r1_analysis_run WHERE dataset_hash=? AND status=?",
+                String run=scalar(store,"SELECT run_id FROM r30r1_analysis_run WHERE dataset_hash=? AND status=?",
                         dataset,ResearchInputPinR30R1.STATUS);
-                String missing=ResearchInputPinR30R1.loadCurrentResult(store.readable(),dataset).state.name();
-                try(RuntimeR27 runtime=new RuntimeR27(store,TEST_OWNER)){
-                    checks.require(step(store,runtime,runtime.new DatasetTask()).reason.contains("PIN_NOT_FOUND"),"Missing exact identity blocks only its owner");
+                String sourceFence=scalar(store,"SELECT event_seq FROM r31_pin_source_fence WHERE run_id=?",run);
+                String hiddenStatus="ENGINEERING_PIN_WITHHELD";
+                pinFault(store,"r30r1_pin_immutable","UPDATE r30r1_analysis_run SET status=? WHERE run_id=? AND status=?",
+                        hiddenStatus,run,ResearchInputPinR30R1.STATUS);
+                String missing;
+                try {
+                    checks.equal(0L,count(store,"SELECT count(*) FROM r30r1_analysis_run WHERE dataset_hash=? AND status=?",
+                            dataset,ResearchInputPinR30R1.STATUS),"No typed pin row is available to the original owner");
+                    missing=ResearchInputPinR30R1.loadCurrentResult(store.readable(),dataset).state.name();
+                    try(RuntimeR27 runtime=new RuntimeR27(store,TEST_OWNER)){
+                        String reason=step(store,runtime,runtime.new DatasetTask()).reason;
+                        checks.require(reason!=null&&reason.contains("PIN_NOT_FOUND")&&reason.contains(dataset),
+                                "Missing exact identity blocks only its owner");
+                    }
+                    checks.equal(raw,scalar(store,"SELECT summary_json FROM r30r1_analysis_run WHERE run_id=?",run),
+                            "Withheld fixture keeps the original pin bytes");
+                    checks.equal(sourceFence,scalar(store,"SELECT event_seq FROM r31_pin_source_fence WHERE run_id=?",run),
+                            "Foreign key and original source fence remain intact");
+                } finally {
+                    mutate(store,"UPDATE r30r1_analysis_run SET status=? WHERE run_id=? AND status=?",
+                            ResearchInputPinR30R1.STATUS,run,hiddenStatus);
                 }
+                checks.equal("SOURCE_INVALIDATED",ResearchInputPinR30R1.loadCurrentResult(store.readable(),dataset).state.name(),
+                        "Re-exposing the original preserves the actual invalidation evidence");
                 String unchanged=EvolutionPublicationStoreR31.CursorState.capture(store.readable(),RuntimeR27.LOOP).hash();
                 checks.equal(cursor.hash(),unchanged,"Failed recovery never rewrites cursor, RNG, or its snapshot");
                 checks.equal(before,projections(store),"Failed original admissions did not publish new metadata");
                 checks.record("refused",java.util.Map.of("missing",missing,"changedRevision",changed,"staleFence",staleFence,
-                        "corrupt",corrupt,"initialCursorHash",cursor.hash(),"finalCursorHash",unchanged,"projectedWrites",projections(store)-before));
+                        "corrupt",corrupt,"initialCursorHash",cursor.hash(),"finalCursorHash",unchanged,
+                        "projectedWrites",projections(store)-before,"withheldPinRun",run,"preservedSourceFence",sourceFence));
                 checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",com.ethk3.novaonepro.RuntimeObservationScopeR341.databaseIdentity(store.readable()),
                         "Actual Android source changes and lease refusals in the isolated replay owner");
             }finally{store.close();}
@@ -395,7 +416,10 @@ public final class R343TypedRuleDonorAndroidTest {
             return 0;
         });
     }
-    private static long projections(DbStore store){return count(store,"SELECT count(*) FROM r31_commit_receipt WHERE operation='REPLAY_KNOWLEDGE_RECOVERY'");}
+    private static long projections(DbStore store){
+        String operation="R27_"+com.ethk3.novaonepro.DatabaseCoordinator.ReplayDatasetPhaseR344.RECOVERY.operation;
+        return count(store,"SELECT count(*) FROM r31_commit_receipt WHERE operation=? AND task_id=?",operation,DATASET_TASK);
+    }
     private static long count(DbStore store,String sql,String... binds){return android.database.DatabaseUtils.longForQuery(store.readable(),sql,binds);}
     private static String scalar(DbStore store,String sql,String... binds){
         try(Cursor row=store.readable().rawQuery(sql,binds)){assertTrue(row.moveToFirst());return row.getString(0);}
