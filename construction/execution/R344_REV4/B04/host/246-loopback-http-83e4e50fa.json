@@ -1,0 +1,27 @@
+{
+  "card": "R344-018",
+  "sourceCommit": "83e4e50faa42344a8ac5a52ba9a27bc5645d4dde",
+  "scope": "HOST_LOCAL_HTTP_REAL_API_CLIENT_SQLITE_REOPEN",
+  "command": "bash /tmp/r344-b04-round-owner/run.sh",
+  "exitCode": 0,
+  "httpRows": [
+    {
+      "httpCode": 429,
+      "payloadSha256": "91e74657d2b0fd6309eefa109013a046c7bb2360b609b164e7ffb9faffdf8f83",
+      "bodyCompleteMono": 72987800
+    },
+    {
+      "httpCode": 200,
+      "payloadSha256": "ec287880e7cb9bc2e18483161d86f3f616512516307344d1396ef8a911a16a5d",
+      "bodyCompleteMono": 72987921
+    }
+  ],
+  "logSha256": "01c0e86f922edd857571e793ce2444ef12590653c4c42b1fdde467bf57202e18",
+  "databaseSha256": "560828833fe5c9a163515fce4a5739b4c7f87b9137df6d4b12016f2886552ff4",
+  "fixtureSha256": "442154c67da7a1d821190b620534178b5ea7d836d6bf294ca7ee09f7d469d7af",
+  "androidTestCompilation": {
+    "command": "bash gradlew --offline --no-daemon --max-workers=2 -I /tmp/r344-host-test-heap.gradle :app:compileDebugAndroidTestJavaWithJavac",
+    "exitCode": 0,
+    "logSha256": "6408306fe42a3156b066c510508aa28689eba6e23e8237631f7ad5c18ce51cfe"
+  }
+}

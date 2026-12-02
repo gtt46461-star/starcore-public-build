@@ -1,0 +1,15 @@
+{
+  "sourceCommit": "dbe2b95a5e10621aefe4fb295388f44468c68383",
+  "gradleExitCode": 1,
+  "totalTests": 731,
+  "failedTests": [
+    "generatedIdentityEqualsEveryCurrentJavaInput"
+  ],
+  "runLogSha256": "a5645b81d210ea963a7491a77c0b18f24d782fc0cb8e6794d531b329086184cd",
+  "junitFailureSha256": "ec771858cdd33b64161e14a7669d4174bc6e3c7db717bbf45e004e968837ccc3",
+  "cause": "Two subsequent R344-021 Java edits were in the source checkout while the old compiled source manifest was being checked.",
+  "recovery": "Moved the changes into an independent worktree. Reran the original SourceProvenanceBuildTest class from app/ against the same compiled identity and exact committed sources.",
+  "recoveryExitCode": 0,
+  "recoveryReadback": "OK (3 tests)",
+  "recoveryLogSha256": "e40c9ffe0717546dc8274c68c1d41068f72184bfca84a54c3a53de3ce8195ed7"
+}
