@@ -29,6 +29,57 @@ public final class R344B04RealtimeNativeTest {
         }
     }
 
+    @Test public void certifiedRankingFreezesThroughOriginalOwner() throws Exception {runRanked(true);}
+    @Test public void baseRankingFreezesThroughOriginalOwner() throws Exception {runRanked(false);}
+
+    private void runRanked(boolean qualified) throws Exception {
+        Field173NativeEvidence.run((app,checks)->{
+            try(R30DecisionChainAndroidTest.Fixture f=new R30DecisionChainAndroidTest.Fixture()){
+                if(!qualified){
+                    f.store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R344_BASE_INPUT",tx->{
+                        tx.execSQL("DELETE FROM su2_mainline_choice WHERE from_sequence=?",
+                                new Object[]{f.seq});
+                        return null;
+                    });
+                }
+                V51RuntimeOrchestrator.OutcomeR36 result=R30DecisionChainAndroidTest.originalOwnerAttempt(f,"R344_RANKED");
+                checks.require(result.runtime.success && result.commit!=null && result.commit.success,
+                        "The original single-flight owner durably committed its frozen result");
+                String expected=qualified?"PREDRAW_SUBSTEP_STABILITY_CERTIFIED":"PREDRAW_SUBSTEP_STABILITY_BASE";
+                java.util.Map<String,Object> elapsed=new java.util.LinkedHashMap<>();
+                int stabilitySpans=0;
+                for(RuntimeTraceR36.Span span:result.trace.spans()){
+                    if(!span.stage.startsWith("PREDRAW_SUBSTEP_"))continue;
+                    checks.require(span.success && span.elapsedMs>=0 && !elapsed.containsKey(span.stage),
+                            "Each ranked substep completed once within the same trace");
+                    elapsed.put(span.stage,span.elapsedMs);
+                    if(span.stage.startsWith("PREDRAW_SUBSTEP_STABILITY_"))stabilitySpans++;
+                }
+                checks.require(stabilitySpans==1 && elapsed.containsKey(expected)
+                        && elapsed.containsKey("PREDRAW_SUBSTEP_MODEL_INPUT")
+                        && elapsed.containsKey("PREDRAW_SUBSTEP_ORDER_1200")
+                        && elapsed.containsKey("PREDRAW_SUBSTEP_CERTIFICATE"),"Exactly the active stability branch was traced");
+                V51Models.PositionAction best=result.runtime.selected.action;
+                V51Models.PositionAction[] actions=result.runtime.actions;
+                checks.require(actions.length==1200 && best.rank==1,"The full action population retained its top rank");
+                String space=new K3ActionSpaceEngine().freeze(best,actions,result.commit.commitAt).actionSpaceHash;
+                V51RankStabilityEngine.Result recalculated=new V51RankStabilityEngine().evaluate(best,actions);
+                V51RankStabilityEngine.Result actual=result.runtime.contract.stability;
+                checks.require(Double.compare(actual.retention,recalculated.retention)==0
+                        && Double.compare(actual.thirdRobustness,recalculated.thirdRobustness)==0
+                        && Double.compare(actual.rankMarginRobustness,recalculated.rankMarginRobustness)==0
+                        && actual.stable==recalculated.stable,"Stability matched a fresh evaluation of these 1200 actions");
+                String row=scalar(f.db,"SELECT record_hash||'|'||action_space_hash FROM "+SHADOWS+" WHERE target_issue=?",f.target);
+                checks.equal(result.commit.canonicalHash+"|"+space,row,"Committed canonical and action hashes matched the frozen inputs");
+                checks.require(result.commit.commitAt>0 && result.commit.commitAt<=f.deadline,"The actual commit preceded the immutable deadline");
+                checks.database("ENGINEERING_SYNTHETIC",f.target,f.deadline,RuntimeObservationScopeR341.databaseIdentity(f.db));
+                checks.record("activeStage",expected);checks.record("elapsedMs",elapsed);checks.record("actionCount",actions.length);
+                checks.record("rankOne",best.fingerprint);checks.record("actionSpaceHash",space);
+                checks.record("canonicalHash",result.commit.canonicalHash);checks.record("commitAt",result.commit.commitAt);
+            }
+        });
+    }
+
     @Test public void readsActualRateLimitAndFallbackThroughSameRound() throws Exception {
         Field173NativeEvidence.run((app,checks)->{
             android.os.Bundle args=androidx.test.platform.app.InstrumentationRegistry.getArguments();

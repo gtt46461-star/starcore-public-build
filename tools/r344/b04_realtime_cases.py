@@ -15,6 +15,8 @@ import uuid
 from b03_scheduler_cases import case_readback, disposable
 
 NATIVE = {
+    "rank-certified": "R344B04RealtimeNativeTest#certifiedRankingFreezesThroughOriginalOwner",
+    "rank-base": "R344B04RealtimeNativeTest#baseRankingFreezesThroughOriginalOwner",
     "http-round": "R344B04RealtimeNativeTest#readsActualRateLimitAndFallbackThroughSameRound",
     "process-window": "R344B04RealtimeNativeTest#reopensScopedFailureOriginalAndKeepsOtherProcessHistorical",
     "fetch-writer": "R344B04RealtimeNativeTest#fetchWriterReopensOriginalBodyAndRejectsReplacement",
@@ -107,7 +109,16 @@ def read_native(raw, case, identity):
     require(scope["role"] == "ENGINEERING_SYNTHETIC" and scope["target"] and
             type(scope["cutoff"]) is int and scope["cutoff"] > 0 and scope["databaseIdentity"],
             "NATIVE_SCOPE_" + case)
-    if case == "fetch-writer":
+    if case in ("rank-certified", "rank-base"):
+        stage = "PREDRAW_SUBSTEP_STABILITY_" + ("CERTIFIED" if case == "rank-certified" else "BASE")
+        expected_stages = {stage, "PREDRAW_SUBSTEP_ORDER_1200", "PREDRAW_SUBSTEP_MODEL_INPUT", "PREDRAW_SUBSTEP_CERTIFICATE"}
+        require(result["actionCount"] == 1200 and result["activeStage"] == stage and result["rankOne"]
+                and 0 < result["commitAt"] <= scope["cutoff"]
+                and set(result["elapsedMs"]) == expected_stages
+                and all(type(v) is int and v >= 0 for v in result["elapsedMs"].values())
+                and all(re.fullmatch("[0-9a-f]{64}", result[k]) for k in ("canonicalHash", "actionSpaceHash")),
+                "PREDRAW_RANK_AND_FREEZE")
+    elif case == "fetch-writer":
         require(re.fullmatch("[0-9a-f]{64}", result["bodySha256"])
                 and re.fullmatch("[0-9a-f]{64}", result["eventSha256"])
                 and result["receivedAt"] == scope["cutoff"]
