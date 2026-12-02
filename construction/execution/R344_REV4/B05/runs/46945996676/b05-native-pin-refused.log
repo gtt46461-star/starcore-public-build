@@ -1,0 +1,106 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest:
+INSTRUMENTATION_STATUS: test=fixedInputRefusalsRetainCursorAndDoNotPublish
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"ecbd31b9a3ddccf55bb3f3749b2aea5eda22a66b","sourceTree":"22bb60d33457fe6071504bd5dfaa8999d8cbcd17","apkSha256":"f143078210923a2cb750327f2ae879160772c10f7b4e55975996e715891712e3","run":"46945996676","batch":"B05","case":"pin-refused","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R344_B05_PIN_FAULT|category=INTEGRITY|phase=END|commitOutcome=ROLLED_BACK
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1007)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest.pinFault(R343TypedRuleDonorAndroidTest.java:391)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest.lambda$fixedInputRefusalsRetainCursorAndDoNotPublish$2(R343TypedRuleDonorAndroidTest.java:209)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest$$ExternalSyntheticLambda15.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest.fixedInputRefusalsRetainCursorAndDoNotPublish(R343TypedRuleDonorAndroidTest.java:172)
+	... 32 trimmed
+Caused by: android.database.sqlite.SQLiteConstraintException: FOREIGN KEY constraint failed (code 787 SQLITE_CONSTRAINT_FOREIGNKEY)
+	at android.database.sqlite.SQLiteConnection.nativeExecuteForChangedRowCount(Native Method)
+	at android.database.sqlite.SQLiteConnection.executeForChangedRowCount(SQLiteConnection.java:913)
+	at android.database.sqlite.SQLiteSession.executeForChangedRowCount(SQLiteSession.java:756)
+	at android.database.sqlite.SQLiteStatement.executeUpdateDelete(SQLiteStatement.java:67)
+	at android.database.sqlite.SQLiteDatabase.executeSql(SQLiteDatabase.java:2089)
+	at android.database.sqlite.SQLiteDatabase.execSQL(SQLiteDatabase.java:2066)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest.lambda$pinFault$13(R343TypedRuleDonorAndroidTest.java:393)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest$$ExternalSyntheticLambda13.call(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.DatabaseCoordinator.lambda$atomicCallableF01$15(DatabaseCoordinator.java:1251)
+	at com.ethk3.novaonepro.DatabaseCoordinator$$ExternalSyntheticLambda16.call(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.DatabaseCoordinator.lambda$runWriteOrThrowF01$3(DatabaseCoordinator.java:1004)
+	at com.ethk3.novaonepro.DatabaseCoordinator$$ExternalSyntheticLambda18.call(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1140)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+	... 39 more
+
+INSTRUMENTATION_STATUS: stream=
+Error in fixedInputRefusalsRetainCursorAndDoNotPublish(com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest):
+com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R344_B05_PIN_FAULT|category=INTEGRITY|phase=END|commitOutcome=ROLLED_BACK
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1007)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest.pinFault(R343TypedRuleDonorAndroidTest.java:391)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest.lambda$fixedInputRefusalsRetainCursorAndDoNotPublish$2(R343TypedRuleDonorAndroidTest.java:209)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest$$ExternalSyntheticLambda15.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest.fixedInputRefusalsRetainCursorAndDoNotPublish(R343TypedRuleDonorAndroidTest.java:172)
+	... 32 trimmed
+Caused by: android.database.sqlite.SQLiteConstraintException: FOREIGN KEY constraint failed (code 787 SQLITE_CONSTRAINT_FOREIGNKEY)
+	at android.database.sqlite.SQLiteConnection.nativeExecuteForChangedRowCount(Native Method)
+	at android.database.sqlite.SQLiteConnection.executeForChangedRowCount(SQLiteConnection.java:913)
+	at android.database.sqlite.SQLiteSession.executeForChangedRowCount(SQLiteSession.java:756)
+	at android.database.sqlite.SQLiteStatement.executeUpdateDelete(SQLiteStatement.java:67)
+	at android.database.sqlite.SQLiteDatabase.executeSql(SQLiteDatabase.java:2089)
+	at android.database.sqlite.SQLiteDatabase.execSQL(SQLiteDatabase.java:2066)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest.lambda$pinFault$13(R343TypedRuleDonorAndroidTest.java:393)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest$$ExternalSyntheticLambda13.call(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.DatabaseCoordinator.lambda$atomicCallableF01$15(DatabaseCoordinator.java:1251)
+	at com.ethk3.novaonepro.DatabaseCoordinator$$ExternalSyntheticLambda16.call(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.DatabaseCoordinator.lambda$runWriteOrThrowF01$3(DatabaseCoordinator.java:1004)
+	at com.ethk3.novaonepro.DatabaseCoordinator$$ExternalSyntheticLambda18.call(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1140)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+	... 39 more
+
+INSTRUMENTATION_STATUS: test=fixedInputRefusalsRetainCursorAndDoNotPublish
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 58.461
+There was 1 failure:
+1) fixedInputRefusalsRetainCursorAndDoNotPublish(com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest)
+com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R344_B05_PIN_FAULT|category=INTEGRITY|phase=END|commitOutcome=ROLLED_BACK
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1007)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest.pinFault(R343TypedRuleDonorAndroidTest.java:391)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest.lambda$fixedInputRefusalsRetainCursorAndDoNotPublish$2(R343TypedRuleDonorAndroidTest.java:209)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest$$ExternalSyntheticLambda15.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest.fixedInputRefusalsRetainCursorAndDoNotPublish(R343TypedRuleDonorAndroidTest.java:172)
+	... 32 trimmed
+Caused by: android.database.sqlite.SQLiteConstraintException: FOREIGN KEY constraint failed (code 787 SQLITE_CONSTRAINT_FOREIGNKEY)
+	at android.database.sqlite.SQLiteConnection.nativeExecuteForChangedRowCount(Native Method)
+	at android.database.sqlite.SQLiteConnection.executeForChangedRowCount(SQLiteConnection.java:913)
+	at android.database.sqlite.SQLiteSession.executeForChangedRowCount(SQLiteSession.java:756)
+	at android.database.sqlite.SQLiteStatement.executeUpdateDelete(SQLiteStatement.java:67)
+	at android.database.sqlite.SQLiteDatabase.executeSql(SQLiteDatabase.java:2089)
+	at android.database.sqlite.SQLiteDatabase.execSQL(SQLiteDatabase.java:2066)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest.lambda$pinFault$13(R343TypedRuleDonorAndroidTest.java:393)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest$$ExternalSyntheticLambda13.call(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.DatabaseCoordinator.lambda$atomicCallableF01$15(DatabaseCoordinator.java:1251)
+	at com.ethk3.novaonepro.DatabaseCoordinator$$ExternalSyntheticLambda16.call(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.DatabaseCoordinator.lambda$runWriteOrThrowF01$3(DatabaseCoordinator.java:1004)
+	at com.ethk3.novaonepro.DatabaseCoordinator$$ExternalSyntheticLambda18.call(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1140)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+	... 39 more
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

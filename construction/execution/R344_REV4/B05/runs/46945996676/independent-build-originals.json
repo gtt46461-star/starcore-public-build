@@ -1,0 +1,75 @@
+{
+  "batch": "B05",
+  "run": "46945996676",
+  "sourceCommit": "ecbd31b9a3ddccf55bb3f3749b2aea5eda22a66b",
+  "sourceTree": "22bb60d33457fe6071504bd5dfaa8999d8cbcd17",
+  "versionCode": 577311253,
+  "apkBytes": 30049494,
+  "apkSha256": "f143078210923a2cb750327f2ae879160772c10f7b4e55975996e715891712e3",
+  "signerSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+  "package": "package: name='com.starcore.research.r13' versionCode='577311253' versionName='R34.2-B06-2026-12-03-577311253' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
+  "signedArchive": {
+    "id": 15646263592,
+    "name": "r343-signed-build-original-B06-ecbd31b9a3ddccf55bb3f3749b2aea5eda22a66b",
+    "size_in_bytes": 30056359,
+    "digest": "sha256:b305b562655f23bcf030bffc8e70996d9fcd1f951a3462bbb425a210b4832283"
+  },
+  "observationsArchive": {
+    "id": 15648316145,
+    "name": "b01-current-observations-46945996676",
+    "size_in_bytes": 226729,
+    "digest": "sha256:4fe59cc9136a6e6ff5debaf0363206ebae4e96b6fbb3386abb6de9ad9b8811a8"
+  },
+  "nativeReceiptSha256": "0868ef8111de066f8f3ab72e151ade35277ef94d6047d3f4b60c34d3f9bfc7f5",
+  "nativeCaseCount": 11,
+  "nativeFailures": {
+    "pin": {
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest#exactPinReopensAndGenerationContinuesOnTheOriginalInput",
+        "-e",
+        "r30Sandbox",
+        "R344-b05-2b2b2f59936844669828d3bec8620621",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiZWNiZDMxYjlhM2RkY2NmNTViYjNmMzc0OWIyYWVhNWVkYTIyYTY2YiIsICJzb3VyY2VUcmVlIjogIjIyYmI2MGQzMzQ1N2ZlNjA3MTUwNGJkNWRmYWE4OTk5ZDhjYmNkMTciLCAiYXBrU2hhMjU2IjogImYxNDMwNzgyMTA5MjNhMmNiNzUwMzI3ZjJhZTg3OTE2MDc3MmMxMGY3YjRlNTU5NzU5OTZlNzE1ODkxNzEyZTMiLCAicnVuIjogIjQ2OTQ1OTk2Njc2IiwgImJhdGNoIjogIkIwNSIsICJjYXNlIjogInBpbiJ9",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "error": "FIELD211_B01_INSTRUMENTATION_FAILED",
+      "sha256": "fbbd94a4e668cdebe392dc4a62650ff69e4ede650f968d0c5198a7a359e39783"
+    },
+    "pin-refused": {
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest#fixedInputRefusalsRetainCursorAndDoNotPublish",
+        "-e",
+        "r30Sandbox",
+        "R344-b05-ee2e058044714e7ea856748c53896db6",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiZWNiZDMxYjlhM2RkY2NmNTViYjNmMzc0OWIyYWVhNWVkYTIyYTY2YiIsICJzb3VyY2VUcmVlIjogIjIyYmI2MGQzMzQ1N2ZlNjA3MTUwNGJkNWRmYWE4OTk5ZDhjYmNkMTciLCAiYXBrU2hhMjU2IjogImYxNDMwNzgyMTA5MjNhMmNiNzUwMzI3ZjJhZTg3OTE2MDc3MmMxMGY3YjRlNTU5NzU5OTZlNzE1ODkxNzEyZTMiLCAicnVuIjogIjQ2OTQ1OTk2Njc2IiwgImJhdGNoIjogIkIwNSIsICJjYXNlIjogInBpbi1yZWZ1c2VkIn0=",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "error": "FIELD211_B01_INSTRUMENTATION_FAILED",
+      "sha256": "8a7cadbfe86653e235930fa2f1fe0dec4b2bb66192aac44809c713465a61f5cf"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B05CheckpointNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.R344B05CheckpointNativeTest:
+INSTRUMENTATION_STATUS: test=refusesChangedProposalWithoutConsumingTheFamilyCursor
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"ecbd31b9a3ddccf55bb3f3749b2aea5eda22a66b","sourceTree":"22bb60d33457fe6071504bd5dfaa8999d8cbcd17","apkSha256":"f143078210923a2cb750327f2ae879160772c10f7b4e55975996e715891712e3","run":"46945996676","batch":"B05","case":"family-refused","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Readback={"sourceCommit":"ecbd31b9a3ddccf55bb3f3749b2aea5eda22a66b","sourceTree":"22bb60d33457fe6071504bd5dfaa8999d8cbcd17","apkSha256":"f143078210923a2cb750327f2ae879160772c10f7b4e55975996e715891712e3","run":"46945996676","batch":"B05","case":"family-refused","dataScope":{"role":"ENGINEERING_SYNTHETIC","target":null,"cutoff":null,"databaseIdentity":"c3d95af2-9db0-4bbd-944b-a931fef10cbf","notApplicableReason":"Fresh Android attempt against one changed immutable proposal"},"readback":{"rejected":{"reason":"HELD:FREQUENCY:WAIT_PROPOSED_ORIGINAL_IDENTITY","nextVariant":0,"heldTeacher":"WAIT_FROZEN_TEACHER","oldHash":"872002fb10d1f206e96eae54ab07120e723d698f008577e9de80ef32ff38fb32","wrongHash":"1dbd2d2ef124d8c2ad3a5641526bf34ac7d8cf212be00c9df912e6f753c23c97","trainRows":0}}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"ecbd31b9a3ddccf55bb3f3749b2aea5eda22a66b","sourceTree":"22bb60d33457fe6071504bd5dfaa8999d8cbcd17","apkSha256":"f143078210923a2cb750327f2ae879160772c10f7b4e55975996e715891712e3","run":"46945996676","batch":"B05","case":"family-refused","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":13,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B05CheckpointNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=refusesChangedProposalWithoutConsumingTheFamilyCursor
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 76.04
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1

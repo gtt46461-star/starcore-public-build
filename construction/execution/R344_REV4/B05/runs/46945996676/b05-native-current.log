@@ -1,0 +1,29 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B04RealtimeNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.R344B04RealtimeNativeTest:
+INSTRUMENTATION_STATUS: test=currentPreservesOriginalAndSettlesOnce
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"ecbd31b9a3ddccf55bb3f3749b2aea5eda22a66b","sourceTree":"22bb60d33457fe6071504bd5dfaa8999d8cbcd17","apkSha256":"f143078210923a2cb750327f2ae879160772c10f7b4e55975996e715891712e3","run":"46945996676","batch":"B05","case":"current","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Readback={"sourceCommit":"ecbd31b9a3ddccf55bb3f3749b2aea5eda22a66b","sourceTree":"22bb60d33457fe6071504bd5dfaa8999d8cbcd17","apkSha256":"f143078210923a2cb750327f2ae879160772c10f7b4e55975996e715891712e3","run":"46945996676","batch":"B05","case":"current","dataScope":{"role":"ENGINEERING_SYNTHETIC","target":"202612010101","cutoff":1796239556953,"databaseIdentity":"5d11e6d3-749d-45cf-a0ec-3d7fca4ef519","notApplicableReason":""},"readback":{"lane":"CURRENT","missedInputPasses":14,"withdrewAfterSelection":false,"terminal":"07f7030c1d41ac018ef0ebd3715729ffc19e10fb468f8715681c319272016bc0","frozen":"17f504b5503c7d280ddcc09af1a512514440fe4516270dede8fef5347b1fd1f5"}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"ecbd31b9a3ddccf55bb3f3749b2aea5eda22a66b","sourceTree":"22bb60d33457fe6071504bd5dfaa8999d8cbcd17","apkSha256":"f143078210923a2cb750327f2ae879160772c10f7b4e55975996e715891712e3","run":"46945996676","batch":"B05","case":"current","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":9,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B04RealtimeNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=currentPreservesOriginalAndSettlesOnce
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 12.54
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1

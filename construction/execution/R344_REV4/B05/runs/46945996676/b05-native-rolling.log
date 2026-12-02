@@ -1,0 +1,29 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.strategyv2.R344LiveCacheInstrumentedTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.strategyv2.R344LiveCacheInstrumentedTest:
+INSTRUMENTATION_STATUS: test=sourceRevisionAndPITIdentityControlRollingLiveReuse
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"ecbd31b9a3ddccf55bb3f3749b2aea5eda22a66b","sourceTree":"22bb60d33457fe6071504bd5dfaa8999d8cbcd17","apkSha256":"f143078210923a2cb750327f2ae879160772c10f7b4e55975996e715891712e3","run":"46945996676","batch":"B05","case":"rolling","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Readback={"sourceCommit":"ecbd31b9a3ddccf55bb3f3749b2aea5eda22a66b","sourceTree":"22bb60d33457fe6071504bd5dfaa8999d8cbcd17","apkSha256":"f143078210923a2cb750327f2ae879160772c10f7b4e55975996e715891712e3","run":"46945996676","batch":"B05","case":"rolling","dataScope":{"role":"ENGINEERING_SYNTHETIC","target":"202611280682","cutoff":3633801,"databaseIdentity":"0139c5875bca03aff4945f1dacfa5c620dea549f66370cf518389b965e2a646f","notApplicableReason":""},"readback":{"rollingCopiedLeafRows":9995,"liveComparisonNanos":4128359,"rollingLeafReadNanos":954655,"fullLeafReadNanos":1102524,"measuredOutputValues":100020,"datasetHash":"0139c5875bca03aff4945f1dacfa5c620dea549f66370cf518389b965e2a646f","maxSampledHeapBytes":31796704,"processHeapLimitBytes":603979776,"sampledHeapPoints":4,"roles":"r27-live source identity and 10-position numerical equivalence"}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"ecbd31b9a3ddccf55bb3f3749b2aea5eda22a66b","sourceTree":"22bb60d33457fe6071504bd5dfaa8999d8cbcd17","apkSha256":"f143078210923a2cb750327f2ae879160772c10f7b4e55975996e715891712e3","run":"46945996676","batch":"B05","case":"rolling","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":32,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.strategyv2.R344LiveCacheInstrumentedTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=sourceRevisionAndPITIdentityControlRollingLiveReuse
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 23.932
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1

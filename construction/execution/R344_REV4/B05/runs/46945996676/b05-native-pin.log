@@ -1,0 +1,52 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest:
+INSTRUMENTATION_STATUS: test=exactPinReopensAndGenerationContinuesOnTheOriginalInput
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"ecbd31b9a3ddccf55bb3f3749b2aea5eda22a66b","sourceTree":"22bb60d33457fe6071504bd5dfaa8999d8cbcd17","apkSha256":"f143078210923a2cb750327f2ae879160772c10f7b4e55975996e715891712e3","run":"46945996676","batch":"B05","case":"pin","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Missing projection used one real recovery write: expected 1, got 0
+	at com.ethk3.novaonepro.Field173NativeEvidence$Checks.require(Field173NativeEvidence.java:43)
+	at com.ethk3.novaonepro.Field173NativeEvidence$Checks.equal(Field173NativeEvidence.java:48)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest.lambda$exactPinReopensAndGenerationContinuesOnTheOriginalInput$1(R343TypedRuleDonorAndroidTest.java:120)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest$$ExternalSyntheticLambda10.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest.exactPinReopensAndGenerationContinuesOnTheOriginalInput(R343TypedRuleDonorAndroidTest.java:103)
+
+INSTRUMENTATION_STATUS: stream=
+Error in exactPinReopensAndGenerationContinuesOnTheOriginalInput(com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest):
+java.lang.AssertionError: Missing projection used one real recovery write: expected 1, got 0
+	at com.ethk3.novaonepro.Field173NativeEvidence$Checks.require(Field173NativeEvidence.java:43)
+	at com.ethk3.novaonepro.Field173NativeEvidence$Checks.equal(Field173NativeEvidence.java:48)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest.lambda$exactPinReopensAndGenerationContinuesOnTheOriginalInput$1(R343TypedRuleDonorAndroidTest.java:120)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest$$ExternalSyntheticLambda10.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest.exactPinReopensAndGenerationContinuesOnTheOriginalInput(R343TypedRuleDonorAndroidTest.java:103)
+
+INSTRUMENTATION_STATUS: test=exactPinReopensAndGenerationContinuesOnTheOriginalInput
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 61.152
+There was 1 failure:
+1) exactPinReopensAndGenerationContinuesOnTheOriginalInput(com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest)
+java.lang.AssertionError: Missing projection used one real recovery write: expected 1, got 0
+	at com.ethk3.novaonepro.Field173NativeEvidence$Checks.require(Field173NativeEvidence.java:43)
+	at com.ethk3.novaonepro.Field173NativeEvidence$Checks.equal(Field173NativeEvidence.java:48)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest.lambda$exactPinReopensAndGenerationContinuesOnTheOriginalInput$1(R343TypedRuleDonorAndroidTest.java:120)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest$$ExternalSyntheticLambda10.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest.exactPinReopensAndGenerationContinuesOnTheOriginalInput(R343TypedRuleDonorAndroidTest.java:103)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1
