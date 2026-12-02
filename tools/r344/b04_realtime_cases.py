@@ -246,6 +246,13 @@ def read_native(raw, case, identity, verify_native_log, case_readback):
                     "RANK_HISTORY_HASH_IDENTITY")
     elif case == "activity-stopped":
         rows = result["persistedIssues"]
+        cadence, commit, project = (result[k] for k in ("cadence", "secondCommit", "secondProjection"))
+        require(cadence["targetSlots"] == cadence["wakes"] - cadence["early"] + cadence["missed"]
+                and result["projectionDelayMs"] >= 2500 and commit["issue"] == project["issue"] == scope["target"]
+                and commit["generation"] == project["generation"]
+                and commit["writeSubmittedMono"] <= commit["commitReturnMono"] <= commit["readbackMono"]
+                <= commit["dispatchMono"] and commit["readbackMono"] < result["projectionDelayFinishedMono"]
+                <= project["startedMono"] <= project["finishedMono"], "INDEPENDENT_COMMIT_AND_PROJECTION")
         require(type(result["activityStoppedMono"]) is int and result["activityStoppedMono"] > 0
                 and type(result["pid"]) is int and result["pid"] > 0 and result["processEpoch"]
                 and len(rows) == 2 and len({row["issue"] for row in rows}) == 2
