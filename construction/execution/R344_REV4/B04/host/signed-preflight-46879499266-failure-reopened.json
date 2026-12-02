@@ -1,0 +1,287 @@
+{
+  "apkBytes": 30041440,
+  "apkSha256": "ba8455c31970edf62fe985d79b0d444af9264b5d39bda1491ef64a2683a2b5db",
+  "completed": [
+    "backlog",
+    "business-scope",
+    "current",
+    "fetch-writer",
+    "http-round",
+    "process-window",
+    "rank-after-reveal",
+    "rank-base",
+    "rank-certified",
+    "rank-deadline",
+    "rank-duplicate",
+    "rank-expired",
+    "ready",
+    "rolling",
+    "source-invalid"
+  ],
+  "controlledProvider": {
+    "configured": true,
+    "connects": 40,
+    "responseIssues": {
+      "202612020753": 7,
+      "202612020754": 2,
+      "202612020755": 31
+    },
+    "tlsErrors": 0,
+    "tlsRequests": 40
+  },
+  "failures": {
+    "activity-stopped": {
+      "actualAssertions": [
+        ""
+      ],
+      "androidFailureTypes": [
+        "AssertionError"
+      ],
+      "appStack": [
+        [
+          "Field173NativeEvidence$Checks.require",
+          "Field173NativeEvidence.java:43"
+        ],
+        [
+          "Field173NativeEvidence$Checks.equal",
+          "Field173NativeEvidence.java:48"
+        ],
+        [
+          "R344B04RealtimeNativeTest.lambda$normalServiceFreezesAndSettlesWhileActivityIsStopped$5",
+          "R344B04RealtimeNativeTest.java:208"
+        ],
+        [
+          "Field173NativeEvidence.run",
+          "Field173NativeEvidence.java:94"
+        ],
+        [
+          "R344B04RealtimeNativeTest.normalServiceFreezesAndSettlesWhileActivityIsStopped",
+          "R344B04RealtimeNativeTest.java:109"
+        ]
+      ],
+      "backgroundObservation": {
+        "activityStopped": true,
+        "drawRows": "0",
+        "frozenRows": "0",
+        "serviceState": "RUNNING",
+        "taskState": ""
+      },
+      "nativeReason": [],
+      "originalSha256": "b0d66617afe2657c2b328f7079baa3eec50ec6d455eef5793c58b45a2950d1d2",
+      "sqliteSchemaError": null,
+      "timeoutSeconds": null
+    },
+    "rank-source-hash": {
+      "actualAssertions": [],
+      "androidFailureTypes": [
+        "AssertionError"
+      ],
+      "appStack": [
+        [
+          "Field173NativeEvidence$Checks.require",
+          "Field173NativeEvidence.java:43"
+        ],
+        [
+          "Field173NativeEvidence$Checks.equal",
+          "Field173NativeEvidence.java:48"
+        ],
+        [
+          "R344B04RealtimeNativeTest.lambda$changedSourceHashCannotEnterTheRankingOwner$13",
+          "R344B04RealtimeNativeTest.java:521"
+        ],
+        [
+          "Field173NativeEvidence.run",
+          "Field173NativeEvidence.java:94"
+        ],
+        [
+          "R344B04RealtimeNativeTest.changedSourceHashCannotEnterTheRankingOwner",
+          "R344B04RealtimeNativeTest.java:504"
+        ]
+      ],
+      "backgroundObservation": null,
+      "nativeReason": [],
+      "originalSha256": "968e8330082489e93417cb82faadf50b1267f91cdd3cc97b4e64489dc6da8ab9",
+      "sqliteSchemaError": null,
+      "timeoutSeconds": null
+    },
+    "writer-window": {
+      "actualAssertions": [],
+      "androidFailureTypes": [
+        "SQLiteException"
+      ],
+      "appStack": [
+        [
+          "DatabaseCoordinator.runWriteOrThrowF01",
+          "DatabaseCoordinator.java:1007"
+        ],
+        [
+          "DatabaseCoordinator.runAtomicWriteOrThrowF01",
+          "DatabaseCoordinator.java:1229"
+        ],
+        [
+          "DatabaseCoordinator.runAtomicWriteOrThrowF01",
+          "DatabaseCoordinator.java:1225"
+        ],
+        [
+          "ResearchEvolutionStoreR930.ensureSchema",
+          "ResearchEvolutionStoreR930.java:44"
+        ],
+        [
+          "R344B04RealtimeNativeTest.lambda$actualFetchWriterRowsReopenIntoSeparateHoldAndWaitDistributions$0",
+          "R344B04RealtimeNativeTest.java:39"
+        ],
+        [
+          "Field173NativeEvidence.run",
+          "Field173NativeEvidence.java:94"
+        ],
+        [
+          "R344B04RealtimeNativeTest.actualFetchWriterRowsReopenIntoSeparateHoldAndWaitDistributions",
+          "R344B04RealtimeNativeTest.java:33"
+        ],
+        [
+          "strategyv2.RuntimeSchemaR26.ensureR31Feedback",
+          "RuntimeSchemaR26.java:27"
+        ],
+        [
+          "SchemaDomainCoordinatorR926.finishStartedStep",
+          "SchemaDomainCoordinatorR926.java:1656"
+        ],
+        [
+          "SchemaDomainCoordinatorR926.runStep",
+          "SchemaDomainCoordinatorR926.java:1608"
+        ],
+        [
+          "SchemaDomainCoordinatorR926.migrateR31Feedback",
+          "SchemaDomainCoordinatorR926.java:598"
+        ],
+        [
+          "strategyv2.SchemaR27.ensure",
+          "SchemaR27.java:98"
+        ]
+      ],
+      "backgroundObservation": null,
+      "nativeReason": [],
+      "originalSha256": "7a1a200e4982022f715b5a3b2ff945d102bcfd1f0a7441133afd0ca12e4605c3",
+      "sqliteSchemaError": [
+        "no such table",
+        "main"
+      ],
+      "timeoutSeconds": null
+    }
+  },
+  "nativeIndexSha256": "df64a8bc79355a355376565bbdce4f155d6e2498b470b3dae15fb72702bee3c2",
+  "originalRun": 46879499266,
+  "processFaultLogs": {
+    "b04-fault-draw_conflict-draw-conflict.log": {
+      "appStack": [],
+      "drawConflictTypedMarker": true,
+      "junitSuccess": false,
+      "killPoint": false,
+      "originalSha256": "00dc834cd1946a6ec328fc806b0e4fedfd7bcb5dc12aae3f9799cc024d4edf2e",
+      "passMarker": false
+    },
+    "b04-fault-draw_conflict-readback.log": {
+      "appStack": [],
+      "drawConflictTypedMarker": false,
+      "junitSuccess": true,
+      "killPoint": false,
+      "originalSha256": "3a2a9dadc4d901ae36c551ef4301b40957600d1a6def67ffea5901f827784da8",
+      "passMarker": true
+    },
+    "b04-fault-kill_freeze-interrupted.log": {
+      "appStack": [],
+      "drawConflictTypedMarker": false,
+      "junitSuccess": false,
+      "killPoint": false,
+      "originalSha256": "22b769b27d3bbdc375170c0b8cbcbecd5a4bc4f097d515c3e93b0408f4e77b69",
+      "passMarker": false
+    },
+    "b04-fault-kill_freeze-kill-point.log": {
+      "appStack": [],
+      "drawConflictTypedMarker": false,
+      "junitSuccess": false,
+      "killPoint": true,
+      "originalSha256": "2f97af7c3d0a2c914afe3fbecf4460fa01d471bbea79a5d36a38b798feb0d824",
+      "passMarker": false
+    },
+    "b04-fault-kill_freeze-readback.log": {
+      "appStack": [],
+      "drawConflictTypedMarker": false,
+      "junitSuccess": true,
+      "killPoint": false,
+      "originalSha256": "1904ab39da2251e818f9d81dc3a38b878525292872f3bb8a23d5fab5d4b60e56",
+      "passMarker": true
+    },
+    "b04-fault-kill_settlement-interrupted.log": {
+      "appStack": [],
+      "drawConflictTypedMarker": false,
+      "junitSuccess": false,
+      "killPoint": false,
+      "originalSha256": "22b769b27d3bbdc375170c0b8cbcbecd5a4bc4f097d515c3e93b0408f4e77b69",
+      "passMarker": false
+    },
+    "b04-fault-kill_settlement-kill-point.log": {
+      "appStack": [],
+      "drawConflictTypedMarker": false,
+      "junitSuccess": false,
+      "killPoint": true,
+      "originalSha256": "e91ac2461a189f97d1fcc507536fa86f20d56281f1ac63b4373793b267f4f177",
+      "passMarker": false
+    },
+    "b04-fault-kill_settlement-readback.log": {
+      "appStack": [],
+      "drawConflictTypedMarker": false,
+      "junitSuccess": true,
+      "killPoint": false,
+      "originalSha256": "9ee5ad0a892d23fc26e7ce8f2525204f4a3188cad5e0c839dbd6d809be31eb13",
+      "passMarker": true
+    }
+  },
+  "processFaultsError": null,
+  "scope": "FAILED_SIGNED_ENGINEERING_PREFLIGHT",
+  "serviceRecoveryError": null,
+  "serviceRecoveryLogs": {
+    "b04-service-recovery-home-after.log": {
+      "appStack": [],
+      "coldReadback": false,
+      "junitSuccess": false,
+      "originalSha256": "3aa6430ef96c41b2cd5d0858a8319641a689996d9f490154af563352388ef8de",
+      "warmSignal": false
+    },
+    "b04-service-recovery-home-before.log": {
+      "appStack": [],
+      "coldReadback": false,
+      "junitSuccess": false,
+      "originalSha256": "8f627e3fb6669e7df3f57f2e845347f17e7d063bfdd2afc87ceb826ede1ef909",
+      "warmSignal": false
+    },
+    "b04-service-recovery-interrupted.log": {
+      "appStack": [],
+      "coldReadback": false,
+      "junitSuccess": false,
+      "originalSha256": "a5d7e4b946acbf85cca3cb6b9ad86727adc3690e9c210e40c2b5d5a624a527df",
+      "warmSignal": false
+    },
+    "b04-service-recovery-resumed.log": {
+      "appStack": [],
+      "coldReadback": true,
+      "junitSuccess": true,
+      "originalSha256": "82b4936e4eeabcfc987436f563aa619d298dacaba8b09923b9543abd15f93f8e",
+      "warmSignal": false
+    },
+    "b04-service-recovery-signal.log": {
+      "appStack": [],
+      "coldReadback": false,
+      "junitSuccess": false,
+      "originalSha256": "c83cfe8fe01f005c1ee176d9f558bd9600a0d4db68ccf40f8bcb71e8f7c2225b",
+      "warmSignal": true
+    }
+  },
+  "signerSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+  "sourceCommit": "fedcd1730950c0a72668bcac1a008ca28cd6eea6",
+  "versionCode": 577311248,
+  "independentReadbackRun": 46884009261,
+  "independentReadbackJob": 143470241254,
+  "dispatchCommit": "8f7d4c1d541a99d969a573f066310fafd0727446",
+  "reopenDispatchCommit": "fb641b86feb7f5480621d8000b83bc5656a92931"
+}
