@@ -438,11 +438,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7d7e1b6dbb25ad9f76b2ef3389db52644d1b0d289ed37b1890963118b5bb7a93",
+      "after_sha256": "d25468c2e44ccacdf135567cdae888ccd3e4fdbeeb69c326b8a00a2b59d62a56",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "R344-016 authorizes only a prepared dataset phase with the same immutable commit, owner, input and fence, subject to freeze and active settlement.",
+      "rationale": "R344-016 authorizes only a prepared dataset phase with the same immutable commit, owner, input and fence, subject to freeze and active settlement. R344-017 exposes the current idempotent writer identity only inside an owned business transaction.",
       "reviewer": "STARCORE B03 REV4"
     },
     {
@@ -5874,7 +5874,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a901bb4a30390f3a3f5aae98e9a87150bb37205af16393c470b1ebfbdd937f95",
+      "after_sha256": "2d5695a42013c3a8478f7fa71c73c7312cced8074ef4edc7351f83c9b1247dd4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java",
@@ -5919,11 +5919,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fa7942bbf85f6a1bc1fd4ba8724e38443d5f95e6ffe36650619c27296a59464c",
+      "after_sha256": "2e63b663362fd331cb9b5c56a57bd71cb81d014ca693d32c8a06d79600ee66f2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java",
-      "rationale": "R344-015 and R344-016 retain the immutable batch through precise admission failures and carry its typed fair ticket to the sole coordinator; R344-017 records actual newly committed objects.",
+      "rationale": "R344-015 and R344-016 retain the immutable batch through precise admission failures and carry its typed fair ticket to the sole coordinator; R344-017 records actual newly committed objects. Counts actual keyed preparations separately from the publication compiler sizing its internal SQL.",
       "reviewer": "STARCORE B03 REV4"
     },
     {
@@ -6000,11 +6000,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f186bce5087169b67ddee630486816775b8e9fe08348ea80d6aad7953e5ebe2f",
+      "after_sha256": "8891d64553bb58bcba878eb7ba53a41c994606eaa51db41519443e90dc547854",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "R344-016 classifies prepared replay stages explicitly through the original runtime producer and preserves input contracts and the single-writer path.",
+      "rationale": "R344-016 classifies prepared replay stages explicitly through the original runtime producer and preserves input contracts and the single-writer path. R344-017 freezes the original birth rejection archive for grouped publication, verifies its prior values under the writer and keeps the original admission guards.",
       "reviewer": "STARCORE B03 REV4"
     },
     {
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "c0d64ed7224be1ac1ab99dc50e50b415ad4bf8c0dc492a9f38fea455ef964b68",
+  "reviewed_input_provenance_sha256": "b6c6fc459b8697355a9edc321954607b1dcbcf21c8988bff83d4e5ee6fe6f474",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

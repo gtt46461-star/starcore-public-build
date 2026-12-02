@@ -84,7 +84,8 @@ public final class ResearchWriteQueueR27 {
             payloadHash=hashR31(operation,task,input,seq,version,ops,before!=null,after!=null);
             identityR31=new DatabaseCoordinator.CommitIdentityR31(key,payloadHash,task,owner,fence,input,seq,version);
             RuntimeCoordinatorR26.Claim claim=RuntimeCoordinatorR26.currentClaimR30();
-            if (claim!=null && claim.task.equals(task) && claim.owner.equals(owner) && claim.fence==fence)
+            if (claim!=null && claim.task.equals(task) && claim.owner.equals(owner) && claim.fence==fence
+                    && key!=null && key.matches("[0-9a-f]{64}") && input!=null && input.matches("[0-9a-f]{64}"))
                 claim.preparedR344.incrementAndGet();
         }
         public boolean isEmpty(){return ops.isEmpty()&&before==null&&after==null;}

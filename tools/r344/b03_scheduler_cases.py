@@ -13,6 +13,7 @@ METHODS = {
     "retry": "R344B03SchedulerNativeTest#retriesSamePreparedCursor",
     "fair": "strategyv2.R344PreparedDatasetTest#agedPreparedPageGetsOneRealWriterTurn",
     "funnel": "R344B03SchedulerNativeTest#joinsOwnedOriginalAndReceipt",
+    "consumer": "R344B03SchedulerNativeTest#joinsGroupedConsumption",
     "placeholder": "R344B03SchedulerNativeTest#excludesEmptyResearchAndForeignFault",
 }
 REFS = {
@@ -21,7 +22,7 @@ REFS = {
                  "b02-field211-predecessor-upgrade.json", "b02-upgrade-checksum-rejected.json"),
     "R344-015": ("b03-native.json", "b03-retry.log", "b03-fair.log"),
     "R344-016": ("b03-native.json", "b03-fair.log", "b03-funnel.log", "b03-scheduler-junit.xml"),
-    "R344-017": ("b03-native.json", "b03-funnel.log", "b03-placeholder.log", "b03-scheduler-junit.xml"),
+    "R344-017": ("b03-native.json", "b03-funnel.log", "b03-consumer.log", "b03-placeholder.log", "b03-scheduler-junit.xml"),
 }
 
 
@@ -218,6 +219,16 @@ def verify(current,get_bytes,apk,run,verify_native_log):
             and funnel["mixed"]["commitKey"]==after["commitKey"]
             and funnel["corrupt"]["unverified"]==2 and funnel["corrupt"]["artifactCommitted"]==0
             and funnel["crossSource"]["artifactCommitted"]==0,"OWNED_FUNNEL")
+    consumer=facts["consumer"]
+    report=consumer["report"]
+    fields=("attempt","claim","prepared","admitted","artifactCommitted","consumed")
+    require(consumer["source"]==current["sourceCommit"] and report["sourceCommit"]==consumer["source"]
+            and all(report[k]==1 for k in fields) and report["unverified"]==0
+            and all(is_hash(consumer[k]) for k in ("consumerCommitKey","consumerPayloadHash","proposal","receipt","childHash","runId"))
+            and is_hash(report["commitKey"]) and report["commitKey"]!=consumer["consumerCommitKey"]
+            and consumer["receipt"]==report["consumerReceiptHash"] and report["runId"]==consumer["runId"]
+            and consumer["rowsAfterAbort"]==consumer["consumedAfterStale"]==0
+            and consumer["archivedPriorRejection"]==consumer["receiptsAfterReplay"]==1,"GROUPED_PRODUCTION_CONSUMER")
     placeholder=facts["placeholder"]
     require(placeholder["placeholder"]["artifactCommitted"]==0 and placeholder["placeholder"]["unverified"]==1
             and placeholder["truncated"]["artifactCommitted"]==0 and placeholder["truncated"]["unverified"]==2

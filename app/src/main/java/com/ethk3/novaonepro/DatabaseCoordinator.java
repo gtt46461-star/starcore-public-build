@@ -185,12 +185,18 @@ public final class DatabaseCoordinator {
         }
     }
     private static final class AttemptR31 {
+        CommitIdentityR31 identity;
         CommitOutcome outcome=CommitOutcome.UNKNOWN;
         String phase="ADMISSION";
         Throwable diagnostic;
         boolean ownsTransaction,externalTransaction,bodyReturned,receiptReplay;
     }
     private static final ThreadLocal<AttemptR31> ATTEMPT_R31=new ThreadLocal<>();
+    /** Identity of this thread's active idempotent business transaction, including grouped publication callbacks. */
+    public static CommitIdentityR31 activeCommitIdentityR344() {
+        AttemptR31 attempt=ATTEMPT_R31.get();
+        return attempt!=null && attempt.ownsTransaction && !attempt.receiptReplay ? attempt.identity : null;
+    }
     private static final ThreadLocal<WriteBudgetR341> BUDGET_R341 = new ThreadLocal<>();
     private static final AtomicLong UNKNOWN_PRIORITY_R31=new AtomicLong(),DIAGNOSTIC_FAILURES_R31=new AtomicLong(),UNKNOWN_COMMITS_R31=new AtomicLong();
     private static final AtomicLong LAST_RESEARCH_SERVICE_R31=new AtomicLong();
@@ -1301,6 +1307,7 @@ public final class DatabaseCoordinator {
             throw new IllegalArgumentException("DATASET_SERVICE_INPUT_MISMATCH");
         }
         AttemptR31 previousAttempt=ATTEMPT_R31.get(),attempt=new AttemptR31();attempt.outcome=CommitOutcome.ROLLED_BACK;
+        attempt.identity=identity;
         WriteFailureFrameF01 previousFailure=WRITE_FAILURE_F01.get(),failure=new WriteFailureFrameF01();
         ATTEMPT_R31.set(attempt);WRITE_FAILURE_F01.set(failure);
         final boolean[] replay={false};

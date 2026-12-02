@@ -515,7 +515,7 @@ public final class RuntimeR27 implements AutoCloseable {
                 final List<Object[]> promos = sink.promotions;
                 b.guardBefore(db -> { for (Object[] p : promos) { PolicySpecR27 s = (PolicySpecR27) p[0]; StoreR27.insertShadow(db, s, (Double) p[1], (String) p[3], semanticAbi(s), s.policyHash(), s.policyHash()); } return 0; });
             }
-            try(EvolutionPublicationStoreR31.Prepared publication=sink.preparePublicationR31(w.ro,RuntimeCoordinatorR26.currentClaimR30(),BuildConfig.SOURCE_COMMIT_R26,expectedEvolutionCursor)){
+            try(EvolutionPublicationStoreR31.Prepared publication=prepareEvolutionPublicationR344(w.ro,sink,RuntimeCoordinatorR26.currentClaimR30(),BuildConfig.SOURCE_COMMIT_R26,expectedEvolutionCursor)){
                 int publicationSlice=0;
                 for(ResearchWriteQueueR27.Batch stage:publication.stagingBatches()){
                     submit(w,"EVOLUTION_STAGING_"+stepBefore+"_"+publicationSlice,stage,false,publication.id+"|slice="+publicationSlice);
@@ -534,6 +534,88 @@ public final class RuntimeR27 implements AutoCloseable {
             return ResearchPoolR27.Outcome.progress(1, (long) loop.generation * 10 + loop.step);
         }
     }
+    // Freeze the existing rejected-input archive as primary-key writes for grouped publication.
+    // The sole writer checks the same predicate again before changing a policy or its archive.
+    private static final String BIRTH_ARCHIVE_R344 =
+            "INSERT OR IGNORE INTO r26_evolution(attempt_id,campaign_id,policy_hash,operation,category,structure_hash)";
+    private static final String BIRTH_SELECT_R344 = BIRTH_ARCHIVE_R344
+            + " SELECT 'R27:REJECTED:'||policy_hash||':'||dataset_hash,'R27_'||?,policy_hash,state_reason,"
+            + "'ORIGINAL_INPUT_REJECTION',? FROM r27_policy WHERE policy_hash=? AND ";
+    private static final String BIRTH_UPDATE_R344 = "UPDATE r27_policy SET spec_json=?,idea_family=?,birth_generation=?,birth_issue=?,"
+            + "dataset_hash=?,state='BORN',state_reason=?,updated_at=? WHERE policy_hash=?";
+
+    private static Map<String,List<String>> rejectedBirthInputsR344(SQLiteDatabase db,List<String> policies,
+                                                                   String predicate,String dataset) {
+        Map<String,List<String>> result=new HashMap<>();
+        for(int offset=0;offset<policies.size();offset+=128) {
+            List<String> page=policies.subList(offset,Math.min(offset+128,policies.size()));
+            String marks=String.join(",",java.util.Collections.nCopies(page.size(),"?"));
+            List<String> binds=new ArrayList<>(page);
+            binds.add(dataset);
+            try(Cursor rows=db.rawQuery("SELECT policy_hash,dataset_hash,state_reason FROM r27_policy WHERE policy_hash IN ("
+                    +marks+") AND "+predicate,binds.toArray(new String[0]))) {
+                while(rows.moveToNext()) result.put(rows.getString(0),java.util.Arrays.asList(rows.getString(1),rows.getString(2)));
+            }
+        }
+        return result;
+    }
+
+    static EvolutionPublicationStoreR31.Prepared prepareEvolutionPublicationR344(SQLiteDatabase read,StoreR27.EvolutionSink sink,
+            RuntimeCoordinatorR26.Claim claim,String source,EvolutionPublicationStoreR31.CursorState expected) {
+        if (read.inTransaction()) throw new IllegalStateException("R31_EVOLUTION_PREPARE_OUTSIDE_TRANSACTION");
+        List<ResearchWriteQueueR27.Op> ops=sink.batch.ops;
+        List<String> policies=new ArrayList<>();
+        String predicate=null,dataset=null;
+        for(int i=0;i<ops.size();i++) {
+            ResearchWriteQueueR27.Op archive=ops.get(i);
+            if(!archive.sql.startsWith(BIRTH_SELECT_R344)) continue;
+            String where=archive.sql.substring(BIRTH_SELECT_R344.length());
+            ResearchWriteQueueR27.Op update=i+1<ops.size()?ops.get(i+1):null;
+            if(archive.args.length!=4 || update==null || !update.sql.equals(BIRTH_UPDATE_R344+" AND "+where)
+                    || update.args.length!=9 || !archive.args[2].equals(update.args[7]) || !archive.args[3].equals(update.args[4])
+                    || !archive.args[3].equals(update.args[8]) || (predicate!=null && (!where.equals(predicate)||!dataset.equals(archive.args[3]))))
+                throw new IllegalStateException("R344_BIRTH_ARCHIVE_INPUT_MISMATCH");
+            policies.add((String)archive.args[2]);
+            dataset=(String)archive.args[3];
+            predicate=where;
+        }
+        if(!policies.isEmpty()) {
+            final String where=predicate,input=dataset;
+            Map<String,List<String>> rejected=rejectedBirthInputsR344(read,policies,where,input);
+            List<ResearchWriteQueueR27.Op> prepared=new ArrayList<>(ops.size());
+            java.util.Set<String> seen=new java.util.HashSet<>();
+            for(int i=0;i<ops.size();i++) {
+                ResearchWriteQueueR27.Op op=ops.get(i);
+                if(!op.sql.startsWith(BIRTH_SELECT_R344)) { prepared.add(op); continue; }
+                ResearchWriteQueueR27.Op update=ops.get(++i);
+                String policy=(String)op.args[2];
+                List<String> original=rejected.get(policy);
+                if(original==null || !seen.add(policy)) continue;
+                prepared.add(new ResearchWriteQueueR27.Op(BIRTH_ARCHIVE_R344+" VALUES(?,?,?,?,?,?)",
+                        "R27:REJECTED:"+policy+":"+original.get(0),"R27_"+op.args[0],policy,original.get(1),
+                        "ORIGINAL_INPUT_REJECTION",op.args[1]));
+                prepared.add(new ResearchWriteQueueR27.Op(BIRTH_UPDATE_R344,java.util.Arrays.copyOf(update.args,8)));
+            }
+            List<ResearchWriteQueueR27.Op> originalOps=new ArrayList<>(ops);
+            DatabaseCoordinator.WriteCallable<Integer> originalGuard=sink.batch.before;
+            try {
+                ops.clear();
+                ops.addAll(prepared);
+                sink.batch.guardBefore(db->{
+                    if(!rejected.equals(rejectedBirthInputsR344(db,policies,where,input))) throw new ResearchStoreR30R1.StaleResearch();
+                    return 0;
+                });
+                return sink.preparePublicationR31(read,claim,source,expected);
+            } finally {
+                // The publisher already copied its complete program. Keep the source usable for a fresh snapshot.
+                ops.clear();
+                ops.addAll(originalOps);
+                sink.batch.before=originalGuard;
+            }
+        }
+        return sink.preparePublicationR31(read,claim,source,expected);
+    }
+
     FrozenConfirmationR30.Result confirmFrozen(ResearchPoolR27.Worker w, EvolutionLoopR27 loop, FrozenConfirmationR30.Task task) throws Exception {
         FrozenConfirmationR30.Result saved = FrozenConfirmationStoreR30.result(w.ro,task.key);
         if (saved != null) return saved;

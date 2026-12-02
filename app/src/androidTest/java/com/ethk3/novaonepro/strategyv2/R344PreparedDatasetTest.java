@@ -1,6 +1,13 @@
 package com.ethk3.novaonepro.strategyv2;
 
 import android.database.DatabaseUtils;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import android.os.SystemClock;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import com.ethk3.novaonepro.DatabaseCoordinator;
@@ -177,13 +184,16 @@ public final class R344PreparedDatasetTest {
     }
 
     private static RuntimeCoordinatorR26.Claim startClaim(DbStore store) {
+        return startClaim(store,TASK);
+    }
+    private static RuntimeCoordinatorR26.Claim startClaim(DbStore store,String task) {
         String boot=IssueTimelineWriterR30.bootId();
         return store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
                 RuntimeCoordinatorR26.controlContextR31("R344_FIXTURE_CLAIM"),db->{
-            db.execSQL("INSERT INTO r26_session(session_id,user_enabled,boot_id,state,heartbeat,actual_progress) VALUES(?,1,?,'RUNNING',?,0)",
+            db.execSQL("INSERT OR IGNORE INTO r26_session(session_id,user_enabled,boot_id,state,heartbeat,actual_progress) VALUES(?,1,?,'RUNNING',?,0)",
                     new Object[]{OWNER,boot,System.currentTimeMillis()});
-            db.execSQL("INSERT OR IGNORE INTO r26_task(task_id,lane,mechanism,status) VALUES(?,'P2','REPLAY','READY')",new Object[]{TASK});
-            RuntimeCoordinatorR26.Claim claim=RuntimeCoordinatorR26.claimWithinR31(db,TASK,OWNER,"R27",null);
+            db.execSQL("INSERT OR IGNORE INTO r26_task(task_id,lane,mechanism,status) VALUES(?,'P2','REPLAY','READY')",new Object[]{task});
+            RuntimeCoordinatorR26.Claim claim=RuntimeCoordinatorR26.claimWithinR31(db,task,OWNER,"R27",null);
             assertNotNull("actual lease admission",claim);
             RuntimeCoordinatorR26.requireFence(db,claim);
             return claim;
@@ -390,6 +400,159 @@ public final class R344PreparedDatasetTest {
                 checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",com.ethk3.novaonepro.RuntimeObservationScopeR341.databaseIdentity(store.readable()),"Two inserted calendar rows and a genuine immutable dataset");
             }finally{RuntimeCoordinatorR26.unbindBackgroundClaimR31();store.close();}
         });
+    }
+
+    public static void groupedConsumption() throws Exception {
+        Field173NativeEvidence.run((app,checks)->{
+            DbStore store=new DbStore(app);
+            try {
+                schema(store);
+                store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(migration("R344_EVOLUTION_SCHEMA"),db->{
+                    for(String ddl:EvolutionPublicationStoreR31.DDL) db.execSQL(ddl);
+                    return 0;
+                });
+                ResearchPoolR27 pool=new ResearchPoolR27(store,OWNER,1);
+                try {
+                    for(Map.Entry<String,Object> entry:groupedConsumerFixture(store,pool.new Worker(store.readable(),"engineering-consumer")).entrySet())
+                        checks.record(entry.getKey(),entry.getValue());
+                    checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",com.ethk3.novaonepro.RuntimeObservationScopeR341.databaseIdentity(store.readable()),
+                            "R03 production measurement, family proposal and BORN transaction on disposable generated draws");
+                } finally {RuntimeCoordinatorR26.unbindBackgroundClaimR31();pool.close();}
+            } finally {store.close();}
+        });
+    }
+
+    private static void stagePublication(ResearchPoolR27.Worker w,EvolutionPublicationStoreR31.Prepared publication) throws Exception {
+        int slice=0;
+        for(ResearchWriteQueueR27.Batch page:publication.stagingBatches()) {
+            RuntimeR27.submit(w,"EVOLUTION_STAGING_3_"+slice,page,false,publication.id+"|slice="+slice);
+            slice++;
+        }
+        publication.verifyPrepared(w.ro);
+    }
+
+    static Map<String,Object> groupedConsumerFixture(DbStore store,ResearchPoolR27.Worker worker) throws Exception {
+        SQLiteDatabase db=worker.ro;
+        Map<String,Object> facts=new LinkedHashMap<>();
+        String source=com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26;
+        // Deterministic engineering input exercises the actual producer, family and birth gates.
+        ReplayDatasetR27 generated=ReplayDatasetR27.synthetic(5000,901,new int[0]).planted(.8,902);
+        List<ReplayDatasetR27.Row> rows=new ArrayList<>();
+        long first=com.ethk3.novaonepro.TargetIssueResolver.sequenceOrdinalSU1("202610240001");
+        for(int i=0;i<generated.size();i++) rows.add(new ReplayDatasetR27.Row(
+                com.ethk3.novaonepro.TargetIssueResolver.fromSequenceOrdinalSU1(first+i),first+i,generated.draws[i]));
+        ReplayDatasetR27 data=ReplayDatasetR27.of(rows);
+        try(FeatureCacheR27 cache=new FeatureCacheR27(data)) {
+            EvalContextR27 ctx=new EvalContextR27(cache,SplitR27.of(data,null),null);
+            String task=ResearchObservatoryR30R1.SCHEDULER_R335;
+            RuntimeCoordinatorR26.bindBackgroundClaim(startClaim(store,TASK));
+            long revision=SchemaR27.liveSourceRevision(db);
+            ResearchWriteQueueR27.Batch pin=new ResearchWriteQueueR27.Batch();
+            ResearchInputPinR30R1.append(pin,data,revision,1);
+            RuntimeR27.submit(worker,"REPLAY_DATASET",pin,false,data.datasetHash);
+            RuntimeCoordinatorR26.unbindBackgroundClaimR31();
+            long start=System.nanoTime();
+            Map<String,Object> frame=ResearchObservatoryR30R1.compute("R03",ctx,Collections.emptyList(),revision);
+            RuntimeCoordinatorR26.Claim producer=startClaim(store,task);
+            RuntimeCoordinatorR26.bindBackgroundClaim(producer);
+            RuntimeR27.submit(worker,"RESEARCH_R03",ResearchObservatoryR30R1.product("R03",
+                    ResearchMeasureKindR31.POSITION_COMPATIBILITY.name(),ctx,revision,frame,System.nanoTime()-start,2),false,data.datasetHash);
+            RuntimeCoordinatorR26.unbindBackgroundClaimR31();
+            ResearchPoolR27.ResourceBudget budget=new ResearchPoolR27.ResourceBudget(null,0,0,Collections.emptyMap());
+            worker.pool().record(task,ResearchPoolR27.Outcome.progress(1,1),null,budget,0,producer,"PUBLISH",0);
+            ResearchContextR30R1 research=ResearchContextR30R1.read(db,ctx);
+            IdeaFamilyR27.Context idea=new IdeaFamilyR27.Context();
+            idea.generation=0;idea.maxDepth=BirthGateR27.MAX_DEPTH;idea.evaluation=ctx;idea.research=research;
+            PolicySpecR27 selected=null;
+            for(long seed=1;seed<=100 && selected==null;seed++) {
+                PolicySpecR27 candidate=research.proposeFamilyR31(new IdeaI04CrossPositionR27(),new StatsR27.SplitMix(seed),idea);
+                if(!ResearchContextR30R1.references(candidate).isEmpty()) selected=candidate;
+            }
+            assertNotNull("The family must reference a produced R03 input",selected);
+            String child=selected.policyHash(),run=ResearchContextR30R1.references(selected).get(0);
+            String birthIssue=data.issues[data.size()-1];
+            StoreR27.EvolutionSink stage=new StoreR27.EvolutionSink(RuntimeR27.LOOP,birthIssue);
+            EvolutionLoopR27.Config cfg=new EvolutionLoopR27.Config();
+            cfg.nullControl=false;
+            try(EvolutionLoopR27 loop=new EvolutionLoopR27(cfg,cache,stage,()->1)) {
+                loop.addPendingForTest(selected);
+                loop.researchContext=research;
+                loop.stageResearchHypotheses(stage.batch,3);
+                RuntimeCoordinatorR26.Claim claim=startClaim(store,"r27-evolution");
+                RuntimeCoordinatorR26.bindBackgroundClaim(claim);
+                RuntimeR27.submit(worker,"EVOLUTION_HYPOTHESES",stage.batch,false,data.datasetHash);
+                StoreR27.EvolutionSink birth=new StoreR27.EvolutionSink(RuntimeR27.LOOP,birthIssue);
+                loop.setSink(birth);
+                loop.step=3;
+                loop.revalidateResearchAdmissions(db);
+                loop.step();
+                assertEquals("BORN",loop.pendingState(child));
+                loop.commitResearchAdmissions(birth.batch,4);
+                birth.batch.add("INSERT OR REPLACE INTO r27_evolution_cursor(loop,generation,step,dataset_hash,rng_state,snapshot,updated_at) VALUES(?,?,?,?,?,?,?)",
+                        RuntimeR27.LOOP,loop.generation,loop.step,data.datasetHash,loop.rng.state,loop.snapshot(),System.currentTimeMillis());
+                EvolutionPublicationStoreR31.CursorState expected=EvolutionPublicationStoreR31.CursorState.capture(db,RuntimeR27.LOOP);
+                String reason="BIRTH_REJECTED(OUTPUT):AVAILABLE_ROWS=17",previous=StatsR27.sha256("R344_DISPOSABLE_OLDER_INPUT");
+                try(EvolutionPublicationStoreR31.Prepared absent=RuntimeR27.prepareEvolutionPublicationR344(db,birth,claim,source,expected)) {
+                    stagePublication(worker,absent);
+                    // This earlier-format policy lacks its rejection archive. It arrives after the new-input snapshot.
+                    StoreR27.EvolutionSink legacy=new StoreR27.EvolutionSink(RuntimeR27.LOOP,birthIssue);
+                    legacy.policy(selected,"REJECTED",reason,0,previous);
+                    ResearchWriteQueueR27.Batch legacyRow=new ResearchWriteQueueR27.Batch();
+                    for(ResearchWriteQueueR27.Op op:legacy.batch.ops)
+                        if(op.sql.startsWith("INSERT OR IGNORE INTO r27_policy(")) legacyRow.ops.add(op);
+                    assertEquals(1,legacyRow.ops.size());
+                    RuntimeR27.submit(worker,"ENGINEERING_LEGACY_REJECTION_ROW",legacyRow,false,previous);
+                    try {RuntimeR27.submit(worker,"EVOLUTION_STEP_ARCHIVE_CHANGED",absent.publicationBatch(),false,absent.id);fail("Stale birth accepted");}
+                    catch(RuntimeException stale) {assertTrue(stale.toString(),ResearchStoreR30R1.stale(stale));}
+                    long afterStale=count(db,"SELECT count(*) FROM r30r1_consume WHERE child_policy_hash=?",child);
+                    assertEquals(0,afterStale);facts.put("consumedAfterStale",afterStale);
+                }
+                String archive="R27:REJECTED:"+child+":"+previous;
+                try(EvolutionPublicationStoreR31.Prepared publication=RuntimeR27.prepareEvolutionPublicationR344(db,birth,claim,source,expected)) {
+                    stagePublication(worker,publication);
+                    ResearchWriteQueueR27.Batch abort=publication.publicationBatch();
+                    abort.guardAfter(tx->{throw new IllegalStateException("R344_ENGINEERING_AFTER_REAL_CONSUMER");});
+                    try {RuntimeR27.submit(worker,"EVOLUTION_STEP_ABORT_AFTER_CONSUME",abort,false,publication.id);fail("Injected abort committed");}
+                    catch(RuntimeException failure) {
+                        Throwable cause=failure;
+                        while(cause.getCause()!=null && !("R344_ENGINEERING_AFTER_REAL_CONSUMER".equals(cause.getMessage()))) cause=cause.getCause();
+                        assertEquals("R344_ENGINEERING_AFTER_REAL_CONSUMER",cause.getMessage());
+                    }
+                    long rolledBack=count(db,"SELECT (SELECT count(*) FROM r344_research_object WHERE kind='CONSUME')"
+                            +"+(SELECT count(*) FROM r30r1_consume WHERE child_policy_hash=?)+(SELECT count(*) FROM r26_evolution WHERE attempt_id=?)"
+                            +"+(SELECT count(*) FROM r27_policy WHERE policy_hash=? AND state='BORN')",child,archive,child);
+                    assertEquals(0,rolledBack);facts.put("rowsAfterAbort",rolledBack);
+                    ResearchWriteQueueR27.Batch finalBatch=publication.publicationBatch();
+                    String operation="EVOLUTION_STEP_"+EvolutionLoopR27.STEPS[3];
+                    RuntimeR27.submit(worker,operation,finalBatch,false,publication.id);
+                    long archiveRows=count(db,"SELECT count(*) FROM r26_evolution WHERE attempt_id=? AND policy_hash=? AND operation=? AND category='ORIGINAL_INPUT_REJECTION'",archive,child,reason);
+                    assertEquals(1,archiveRows);facts.put("archivedPriorRejection",archiveRows);
+                    try(Cursor c=db.rawQuery("SELECT t.commit_key,t.task_id,t.owner_epoch,t.fence,t.input_snapshot,t.chunk_seq,t.operator_version,"
+                            +"t.payload_hash,a.object_id,a.content_hash FROM r344_research_object a JOIN r31_commit_receipt t ON t.commit_key=a.commit_key"
+                            +" AND t.payload_hash=a.payload_hash AND t.task_id=a.task AND t.owner_epoch=a.owner AND t.fence=a.fence AND t.input_snapshot=a.input_hash"
+                            +" WHERE a.kind='CONSUME' AND a.task=? AND a.owner=? AND a.source_commit=?",new String[]{claim.task,claim.owner,source})) {
+                        assertTrue("Grouped consumer must bind its actual writer",c.moveToFirst());
+                        ResearchWriteQueueR27.ImmutableBatch same=finalBatch.prepareR31(operation,c.getString(0),c.getString(1),c.getString(2),
+                                c.getLong(3),c.getString(4),c.getLong(5),c.getString(6));
+                        assertEquals(c.getString(7),same.payloadHash);
+                        facts.put("consumerCommitKey",same.commitKey);facts.put("consumerPayloadHash",same.payloadHash);
+                        facts.put("proposal",c.getString(8));facts.put("receipt",c.getString(9));
+                        assertFalse(c.moveToNext());
+                        assertTrue(worker.writes().submit(operation,same,()->false,false));
+                    }
+                    long received=count(db,"SELECT count(*) FROM r30r1_consume WHERE child_policy_hash=?",child);
+                    assertEquals(1,received);facts.put("receiptsAfterReplay",received);
+                }
+                Map<String,Object> reported=ResearchStoreR30R1.ownedWorkR344(db,claim.owner).get(task);
+                assertNotNull(reported);
+                for(String step:new String[]{"attempt","claim","prepared","admitted","artifactCommitted","consumed"})
+                    assertEquals(step,1L,reported.get(step));
+                assertEquals(run,reported.get("runId"));assertEquals(facts.get("receipt"),reported.get("consumerReceiptHash"));
+                assertEquals(reported,ResearchStoreR30R1.ownedWorkR344(db,claim.owner).get(task));
+                facts.put("report",reported);facts.put("runId",run);facts.put("childHash",child);facts.put("source",source);
+                return facts;
+            } finally {RuntimeCoordinatorR26.unbindBackgroundClaimR31();}
+        }
     }
 
     public static void backlogRetry() throws Exception {
