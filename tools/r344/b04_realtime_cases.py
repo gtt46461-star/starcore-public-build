@@ -176,7 +176,8 @@ def continuity_provider(serial, original):
                                 return
                             observations["tlsRequests"] += 1
                             ordinal, first_open = window["ordinal"], window["opened"]
-                            cursor = min(2, max(0, (time.time_ns()//1000000 - first_open)//60000))
+                            slot = min(4, max(0, (time.time_ns()//1000000 - first_open)//60000))
+                            cursor = 2 if slot == 3 else slot
                             day, minute = divmod(ordinal + cursor - 1, 1440)
                             date = datetime(2020, 1, 1, tzinfo=timezone.utc) + timedelta(days=day)
                             issue = date.strftime("%Y%m%d") + f"{minute+1:04}"
@@ -262,6 +263,8 @@ def read_native(raw, case, identity, verify_native_log, case_readback):
                     "RANK_HISTORY_HASH_IDENTITY")
     elif case == "activity-stopped":
         rows = result["persistedIssues"]
+        gap = result["providerGap"]
+        counts = result["durableRoundCounts"]
         cadence, commit, project = (result[k] for k in ("cadence", "secondCommit", "secondProjection"))
         require(cadence["targetSlots"] == cadence["wakes"] - cadence["early"] + cadence["missed"]
                 and result["projectionDelayMs"] >= 2500 and commit["issue"] == project["issue"] == scope["target"]
@@ -272,7 +275,12 @@ def read_native(raw, case, identity, verify_native_log, case_readback):
         require(type(result["activityStoppedMono"]) is int and result["activityStoppedMono"] > 0
                 and type(result["pid"]) is int and result["pid"] > 0 and result["processEpoch"]
                 and len(rows) == 2 and len({row["issue"] for row in rows}) == 2
-                and rows[-1]["issue"] == scope["target"]
+                and counts["observed"] == sum(counts[k] for k in ("newCommits","durableReplays",
+                                                                 "recoveredUnknownCommits","withoutDurableReadback"))
+                and counts["newCommits"] >= 2 and counts["durableReplays"] > 0 and counts["failed"] <= counts["observed"]
+                and rows[-1]["issue"] == scope["target"] and scope["target"] < gap["missingIssue"] < gap["receivedIssue"]
+                and re.fullmatch("[0-9a-f]{64}", gap["canonicalDrawHash"])
+                and gap["lateFreezes"] == 0 and gap["missingDraws"] == 0
                 and all(result["activityStoppedMono"] <= row["freezeMono"] <= row["openCommitMono"] <= row["settlementMono"]
                         and all(re.fullmatch("[0-9a-f]{64}",row[k]) for k in ("freezeEvidence","sourceEvidence","settledEvidence"))
                         for row in rows), "ACTIVITY_STOPPED_SCOPE")
@@ -318,7 +326,8 @@ def read_native(raw, case, identity, verify_native_log, case_readback):
         require(result["rollingCopiedLeafRows"] == 9995 and type(result["liveComparisonNanos"]) is int
                 and result["liveComparisonNanos"] >= 0 and result["datasetHash"] == scope["databaseIdentity"]
                 and result["measuredOutputValues"] == 100020 and result["rollingLeafReadNanos"] > 0
-                and result["fullLeafReadNanos"] > 0
+                and result["fullLeafReadNanos"] > 0 and result["sampledHeapPoints"] == 4
+                and 0 < result["maxSampledHeapBytes"] <= result["processHeapLimitBytes"]
                 and re.fullmatch("[0-9a-f]{64}", result["datasetHash"]), "ROLLING_OVERLAP")
     else:
         require(result["lane"] == case.upper() and result["missedInputPasses"] == 14
@@ -653,12 +662,16 @@ def project_formal_originals(current, get, apk, run, verify_native_log):
 
     provider = raw("b04-continuity-provider.json")
     service_issues = {row["issue"] for row in truth["activity-stopped"]["persistedIssues"]}
-    require(provider["configured"] and service_issues <= set(provider["responseIssues"])
+    gap = truth["activity-stopped"]["providerGap"]
+    require(provider["configured"] and (service_issues | {gap["receivedIssue"]}) <= set(provider["responseIssues"])
+            and gap["missingIssue"] not in provider["responseIssues"]
+            and any(provider["responseIssues"][issue] >= 2 for issue in service_issues)
             and sum(provider["responseIssues"].values()) <= provider["tlsRequests"] <= provider["connects"],
             "CONTROLLED_PROVIDER_RESPONSES")
     add("R344-018","round-clock-positive",native_originals("activity-stopped")
         + ("b04-realtime-junit.xml", "b04-continuity-provider.json"),
-        {k:truth["activity-stopped"][k] for k in ("cadence","projectionDelayMs","secondCommit","secondProjection")})
+        {k:truth["activity-stopped"][k] for k in ("cadence","durableRoundCounts","projectionDelayMs",
+                                                "secondCommit","secondProjection","providerGap")})
     add("R344-018","round-clock-negative",native_originals("http-round","fetch-writer","fetch-fences","rank-after-reveal")
         + ("b04-realtime-junit.xml",), {"transport":truth["http-round"],"immutableFetch":truth["fetch-writer"],
         "ingressFences":truth["fetch-fences"],"postReveal":truth["rank-after-reveal"]})

@@ -159,11 +159,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7f558e1f069ab0b58d78cfe52cedc564a0ddb58d93afa57d14930ee6fd89a189",
+      "after_sha256": "8fb30b48345a4bdb50204aaac715f709a6ed0c05fd5698b32ced8266ebba7977",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
-      "rationale": "R344-018/020 bind durable issue readback and dispatch to the active service generation, distinguish invalidated handoff or stale admission at the final writer boundary, and preserve the original owner and HTTP backoff.",
+      "rationale": "R344-018/020 bind durable issue readback and dispatch to the active service generation, distinguish invalidated handoff or stale admission at the final writer boundary, and preserve the original owner and HTTP backoff. Keep same-generation counts for original commits, resolve, replay, absent readback and failures.",
       "reviewer": "STARCORE B04 REV4"
     },
     {
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "6214ac0f6f37e8337ac3cb7c89875094f571bfedd43fbff1e290a4ea3ef92f3f",
+  "reviewed_input_provenance_sha256": "c7bdf5186f04ca49da1efd83db1df199760e1a2bf09b3479ab991038d2942c83",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

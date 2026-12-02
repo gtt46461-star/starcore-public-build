@@ -361,9 +361,37 @@ public final class R344B04RealtimeNativeTest {
                         "Durable ingest and dispatch were independent of the delayed projection worker");
                 checks.equal(secondCommit.getLong("generation"),secondProjection.getLong("generation"),
                         "The projection and draw shared the same service generation");
+                String missing=TargetIssueResolver.fromSequenceOrdinalSU1(base+3);
+                String jumped=TargetIssueResolver.fromSequenceOrdinalSU1(base+4);
+                long waitForJump=SystemClock.elapsedRealtime()+Math.max(0,opened+270000L-System.currentTimeMillis());
+                Models.Draw received=store.getDrawByIssue(jumped);
+                while(received==null && SystemClock.elapsedRealtime()<waitForJump){
+                    SystemClock.sleep(100);
+                    received=store.getDrawByIssue(jumped);
+                }
+                checks.require(received!=null && received.isValid(),"The ordinary owner ingested the later reported draw");
+                checks.require(!restartedUi.get() && !shown.hasWindowFocus(),"The missing slot was observed without restarting the UI");
+                String missingRows=scalar(db,"SELECT count(*) FROM draws WHERE issue=?",missing);
+                String late=scalar(db,"SELECT count(1) FROM "+SHADOWS+" s JOIN draws d ON d.issue=s.target_issue"
+                        +" WHERE s.target_issue=? AND s.pre_draw_frozen=1 AND s.commit_at>=d.open_time",jumped);
+                checks.equal("0",missingRows,"An omitted provider response did not fabricate source data");
+                checks.equal("0",late,"The replayed then skipped draw did not manufacture a late predraw");
+                checks.equal("1",scalar(db,"SELECT count(*) FROM "+TASKS+" WHERE target_issue=?",jumped),
+                        "Source recovery retained a single subsequent settlement duty");
+                org.json.JSONObject finalCadence=new org.json.JSONObject(heartbeat.fetchCadenceJsonR31());
+                org.json.JSONObject counts=finalCadence.getJSONObject("durableRoundCountsR344");
+                checks.equal(counts.getLong("observed"),counts.getLong("newCommits")+counts.getLong("durableReplays")
+                        +counts.getLong("recoveredUnknownCommits")+counts.getLong("withoutDurableReadback"),
+                        "Every recorded round contributed to exactly one durable observation denominator");
+                checks.require(counts.getLong("newCommits")>=2 && counts.getLong("durableReplays")>0
+                        && counts.getLong("failed")<=counts.getLong("observed"),"Commits, replays and failures have separate counters");
                 checks.record("cadence",java.util.Map.of("wakes",wakes,"early",early,"missed",missed,"targetSlots",targetSlots));
+                checks.record("durableRoundCounts",counts);
                 checks.record("projectionDelayMs",delay[1]-delay[0]);checks.record("projectionDelayFinishedMono",delay[1]);
                 checks.record("secondCommit",secondCommit);checks.record("secondProjection",secondProjection);
+                checks.record("providerGap",java.util.Map.of("missingIssue",missing,"receivedIssue",jumped,
+                        "canonicalDrawHash",DrawHashR36.sha256V2(received),"lateFreezes",Integer.parseInt(late),
+                        "missingDraws",Integer.parseInt(missingRows)));
                 checks.database("ENGINEERING_SYNTHETIC",issue2,opened+120000L,RuntimeObservationScopeR341.databaseIdentity(db));
                 checks.record("activityStoppedMono",hiddenSince.get());checks.record("persistedIssues",proof);
                 checks.record("pid",android.os.Process.myPid());checks.record("processEpoch",ProcessBootIdentityR906.id());

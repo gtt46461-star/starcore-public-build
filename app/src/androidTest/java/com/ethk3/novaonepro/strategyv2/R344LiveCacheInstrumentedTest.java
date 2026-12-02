@@ -31,6 +31,7 @@ public final class R344LiveCacheInstrumentedTest {
                 runtime.operatorAbiHash=StatsR27.sha256("R344_ROLLING_OPERATOR_FIXTURE");
                 FeatureCacheR27 prefix=runtime.liveCacheWithPlaceholder(worker,start+4998,1,1);
                 probabilities(prefix);
+                long maxSampledHeap=sampleStorageR344(prefix,checks);
                 checks.require(prefix==runtime.liveCacheWithPlaceholder(worker,start+4998,1,1),
                         "Same snapshot, ABI, source revision and schema reuse the live owner");
 
@@ -42,6 +43,7 @@ public final class R344LiveCacheInstrumentedTest {
                 double[] priorRepeat=finiteLeaf(expanded,"repeat",5,0,0);
                 checks.require(priorCross.length==50010 && priorRepeat.length==50010,
                         "Previous immutable finite-lag leaves were available");
+                maxSampledHeap=Math.max(maxSampledHeap,sampleStorageR344(expanded,checks));
                 insert(db,supply,start,5000);
                 FeatureCacheR27 rolled=runtime.liveCacheWithPlaceholder(worker,start+5000,3,1);
                 checks.require(rolled!=expanded&&rolled.data.ordinals[0]==start+1,
@@ -58,6 +60,7 @@ public final class R344LiveCacheInstrumentedTest {
                     fullElapsed=System.nanoTime()-fullStarted;
                     checks.require(Arrays.equals(rollingCross,fullCross)&&Arrays.equals(rollingRepeat,fullRepeat),
                             "Every rolling row of both finite-lag leaves equalled a full causal rebuild");
+                    maxSampledHeap=Math.max(maxSampledHeap,sampleStorageR344(full,checks));
                 }
                 java.util.Map<String,Object> usage=rolled.memorySnapshotR31();
                 checks.require(((Number)usage.get("rollingCopiedLeafRowsR344")).longValue()==9995L,
@@ -68,6 +71,7 @@ public final class R344LiveCacheInstrumentedTest {
                 checks.record("fullLeafReadNanos",fullElapsed);
                 checks.record("measuredOutputValues",rollingCross.length+rollingRepeat.length);
                 exactProbabilities(rolled, checks,"Stateful family rebuilt on the same 5000 rows bit-for-bit");
+                maxSampledHeap=Math.max(maxSampledHeap,sampleStorageR344(rolled,checks));
 
                 String repaired=TargetIssueResolver.fromSequenceOrdinalSU1(start+2700);
                 db.execSQL("UPDATE draws SET n1=n2,n2=n1 WHERE issue=?",new String[]{repaired});
@@ -96,6 +100,9 @@ public final class R344LiveCacheInstrumentedTest {
                 checks.database("ENGINEERING_SYNTHETIC",TargetIssueResolver.fromSequenceOrdinalSU1(start+5001),
                         start+5000,abi.data.datasetHash);
                 checks.record("datasetHash",abi.data.datasetHash);
+                checks.record("maxSampledHeapBytes",maxSampledHeap);
+                checks.record("processHeapLimitBytes",Runtime.getRuntime().maxMemory());
+                checks.record("sampledHeapPoints",4);
                 checks.record("roles","r27-live source identity and 10-position numerical equivalence");
             }finally{
                 runtime.close();
@@ -104,6 +111,20 @@ public final class R344LiveCacheInstrumentedTest {
                 store.close();
             }
         });
+    }
+
+    private static long sampleStorageR344(FeatureCacheR27 cache,Field173NativeEvidence.Checks checks) {
+        java.util.Map<String,Object> usage=cache.memorySnapshotR31();
+        java.util.Map<?,?> shared=(java.util.Map<?,?>)usage.get("sharedStore");
+        checks.require(((Number)usage.get("rawCacheBytes")).longValue()
+                        <=((Number)usage.get("rawCacheCapacityBytes")).longValue(),"Raw cache remained within its byte budget");
+        checks.require(((Number)shared.get("declaredBytes")).longValue()
+                        <=((Number)shared.get("capacityBytes")).longValue(),"Shared backing remained within its byte budget");
+        var memory=cache.memoryBudgetR31().sample();
+        long used=((Number)memory.get("heapUsedBytes")).longValue();
+        checks.require(used>0 && used<=((Number)memory.get("maxHeapBytes")).longValue(),
+                "Measured process heap remained within the runtime allocation limit");
+        return used;
     }
 
     private static void insert(SQLiteDatabase db,ReplayDatasetR27 values,long first,int i) {

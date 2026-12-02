@@ -651,6 +651,7 @@ public final class AutoFetchService extends Service {
         private static final int PHASE_WINDOW = 128;
         private long nextTarget,wakes,targetSlots,missedTicks,earlyWakes,lastWake,inactiveAt,excludedInactiveMs,sessions;
         private long slotLateness, scheduledWake;
+        private long observedRounds, newCommits, durableReplays, recoveredUnknownCommits, withoutDurableReadback, failedRounds;
         private final java.util.ArrayDeque<java.util.Map<String,Object>> roundClocks =
                 new java.util.ArrayDeque<>();
         private final java.util.ArrayDeque<java.util.Map<String,Object>> projectionClocks = new java.util.ArrayDeque<>();
@@ -705,6 +706,19 @@ public final class AutoFetchService extends Service {
             return row;
         }
         synchronized void retainRound(java.util.Map<String,Object> row, String target, String outcome) {
+            observedRounds++;
+            Object writeOutcome=row.get("writeOutcome");
+            if("NEW_COMMIT".equals(writeOutcome))newCommits++;
+            else if("DURABLE_REPLAY".equals(writeOutcome))durableReplays++;
+            else if("UNKNOWN_RESOLVED".equals(writeOutcome))recoveredUnknownCommits++;
+            else withoutDurableReadback++;
+            switch(outcome) {
+                case "NETWORK_UNAVAILABLE": case "HTTP_OR_PAYLOAD_FAILURE": case "HTTP_TOTAL_DEADLINE":
+                case "DRAW_VALIDATION_FAILED": case "POST_COMMIT_SIDE_EFFECT_FAILED": case "FETCH_ROUND_FAILED":
+                    failedRounds++;
+                    break;
+                default: break;
+            }
             row.put("target", target);
             row.put("outcome", outcome);
             row.put("finishedMono", TimeSourceR811.monoNowMs());
@@ -741,6 +755,9 @@ public final class AutoFetchService extends Service {
             out.put("recentRoundPhases",phaseSummaryR342());
             out.put("recentRoundClocks",new java.util.ArrayList<>(roundClocks));
             out.put("recentProjectionClocks",new java.util.ArrayList<>(projectionClocks));
+            out.put("durableRoundCountsR344",java.util.Map.of("observed",observedRounds,"newCommits",newCommits,
+                    "durableReplays",durableReplays,"recoveredUnknownCommits",recoveredUnknownCommits,
+                    "withoutDurableReadback",withoutDurableReadback,"failed",failedRounds));
             out.put("roundOutcomes",new java.util.LinkedHashMap<>(outcomes));
             out.put("lastTarget",lastTarget);
             return java.util.Collections.unmodifiableMap(out);
