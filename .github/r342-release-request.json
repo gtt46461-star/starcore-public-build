@@ -1,10 +1,7 @@
 {
   "batch": "B05",
   "repairBatch": "B04",
-  "source": "3fcddefa0f5d9b3d6e9627f154fb53b39ee1cce9",
-  "ledgerCommit": "14422a8d95139e8acb20d534af180ec30cf938f9",
-  "policyCommit": "7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6",
-  "preflightReviewRun": "46866365523",
-  "preflightReviewAttempt": 2,
-  "preflightReviewDispatch": "f1ff6747f3772030527653e5e76012efa34ef6a5"
+  "source": "d845c2831e461e84e2f35d252696b3954ff1d0ae",
+  "ledgerCommit": "791e7ba8d6d5620955bae61fdb0a706b4bf34558",
+  "policyCommit": "7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6"
 }
