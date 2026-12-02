@@ -1,7 +1,9 @@
 """Run B05 on the exact signed installed Android candidate and verify the original readbacks."""
 import base64
 import hashlib
+import importlib.util
 import json
+from pathlib import Path
 import re
 import subprocess
 import uuid
@@ -50,15 +52,20 @@ def context(current, apk, run):
             "apkSha256": apk, "run": str(run), "batch": "B05"}
 
 
+def adjacent(name):
+    spec = importlib.util.spec_from_file_location("r344_" + name, Path(__file__).with_name(name + ".py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def original(raw, case, identity):
-    from b01_report_cases import verify_native_log
-    from b03_scheduler_cases import case_readback
     if case == "family-killed":
         require(re.search(rb"Process crashed|process died", raw, re.IGNORECASE)
                 and b"SIGKILL returned" not in raw and b"FAILURES!!!" not in raw, "REAL_PROCESS_DEATH")
     else:
-        verify_native_log(raw)
-    readback = case_readback(raw, case, identity)
+        adjacent("b01_report_cases").verify_native_log(raw)
+    readback = adjacent("b03_scheduler_cases").case_readback(raw, case, identity)
     scope = readback["dataScope"]
     require(scope["databaseIdentity"] and scope["target"] is None and scope["notApplicableReason"], "NATIVE_SCOPE_" + case)
     return {"scope": scope, "readback": readback["readback"]}

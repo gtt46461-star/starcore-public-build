@@ -94,6 +94,217 @@ public final class R343TypedRuleDonorAndroidTest {
         }
     }
 
+    private static final String DATASET_TASK = "r27-replay-dataset";
+    private static final String EVOLUTION_TASK = "r27-evolution";
+    private static final String TEST_OWNER = "B05-original-input-owner";
+
+    @Test public void exactPinReopensAndGenerationContinuesOnTheOriginalInput() throws Exception {
+        com.ethk3.novaonepro.Field173NativeEvidence.run((app, checks) -> {
+            DbStore store = new DbStore(app);
+            try {
+                String dataset = publishPinnedCursor(store);
+                ResearchInputPinR30R1.Pin pin = ResearchInputPinR30R1.load(store.readable(), dataset);
+                assertNotNull(pin);
+                long before = projections(store);
+                mutate(store, "DELETE FROM r27_chart_cache WHERE panel_id=? AND key=?",
+                        ReplayKnowledgeStoreR31.PANEL, ReplayKnowledgeStoreR31.KEY);
+                mutate(store, "DELETE FROM draws");
+                checks.equal(0L, count(store, "SELECT count(*) FROM draws"), "The hot draw rows are actually gone");
+                checks.equal("UNAVAILABLE_REPLAY_KNOWLEDGE", ReplayKnowledgeStoreR31.report(store.readable()).get("status"),
+                        "The committed projection is physically absent before reopening");
+                try (RuntimeR27 recovered = new RuntimeR27(store, TEST_OWNER)) {
+                    checks.equal(1L, step(store, recovered, recovered.new DatasetTask()).units, "Production owner admitted the original fixed input");
+                }
+                long first = projections(store)-before;
+                checks.equal(1L, first, "Missing projection used one real recovery write");
+                try (RuntimeR27 repeated = new RuntimeR27(store, TEST_OWNER)) {
+                    checks.equal(1L, step(store, repeated, repeated.new DatasetTask()).units, "Another cold runtime admitted the exact same pin");
+                }
+                long same = projections(store)-before-first;
+                checks.equal(0L, same, "Exact same projection skipped its own writer transaction");
+                long priorMismatch=projections(store);
+                for (String field : java.util.List.of("publicationMode","sourceCommit","sourceWorktreeHash","publishedAt")) {
+                    String payload = scalar(store, "SELECT payload_json FROM r27_chart_cache WHERE panel_id=? AND key=?",
+                            ReplayKnowledgeStoreR31.PANEL,ReplayKnowledgeStoreR31.KEY);
+                    org.json.JSONObject displaced=new org.json.JSONObject(payload);
+                    displaced.put(field, field.equals("publishedAt")?pin.recordedAt+1:"different "+field);
+                    mutate(store, "UPDATE r27_chart_cache SET payload_json=? WHERE panel_id=? AND key=?",
+                            displaced.toString(),ReplayKnowledgeStoreR31.PANEL,ReplayKnowledgeStoreR31.KEY);
+                    try (RuntimeR27 repaired = new RuntimeR27(store, TEST_OWNER)) {
+                        checks.equal(1L, step(store,repaired,repaired.new DatasetTask()).units,"Nonmatching "+field+" required the original recovery writer");
+                    }
+                }
+                long mismatches=projections(store)-priorMismatch;
+                checks.equal(4L,mismatches,"All four nonmatching identities caused real writes");
+                java.util.Map<String,Object> projection=ReplayKnowledgeStoreR31.report(store.readable());
+                checks.equal(dataset,projection.get("datasetHash"),"Recovered metadata is bound to the original dataset");
+                checks.equal(pin.recordedAt,((Number)projection.get("publishedAt")).longValue(),"Original recorded-at retained");
+                checks.equal("RECOVERED_COMMITTED_PIN",projection.get("publicationMode"),"Original recovery mode");
+                try (RuntimeR27 owner = new RuntimeR27(store, TEST_OWNER)) {
+                    step(store,owner,owner.new DatasetTask());
+                    RuntimeR27.EvolutionTask generation = owner.new EvolutionTask();
+                    for(int slice=0;slice<20&&count(store,"SELECT count(*) FROM r27_generation WHERE loop=?",RuntimeR27.LOOP)==0;slice++)
+                        step(store,owner,generation);
+                }
+                long generated=count(store,"SELECT count(*) FROM r27_generation WHERE loop=? AND dataset_hash=?",RuntimeR27.LOOP,dataset);
+                long policies=count(store,"SELECT count(*) FROM r27_policy WHERE dataset_hash=?",dataset);
+                long replays=count(store,"SELECT count(*) FROM r27_replay_score WHERE dataset_hash=?",dataset);
+                long lineage=count(store,"SELECT count(*) FROM r27_lineage WHERE origin=?",RuntimeR27.LOOP);
+                checks.require(generated>0&&policies>0&&replays>0&&lineage>0,"Original generation wrote policies, replay scores and lineage: "+generated+"|"+policies+"|"+replays+"|"+lineage);
+                EvolutionPublicationStoreR31.CursorState cursor=EvolutionPublicationStoreR31.CursorState.capture(store.readable(),RuntimeR27.LOOP);
+                checks.equal(dataset,cursor.dataset,"Original generation identity is present in the cursor");
+                String snapshot=EvolutionPublicationStoreR31.resolveSnapshot(store.readable(),cursor.snapshot);
+                checks.require(new org.json.JSONObject(snapshot).getString("datasetHash").equals(dataset),"Reopened grouped publication binds the same original dataset");
+                checks.record("pin",java.util.Map.ofEntries(java.util.Map.entry("dataset",dataset),java.util.Map.entry("recoveredDataset",projection.get("datasetHash")),
+                        java.util.Map.entry("generationDataset",cursor.dataset),java.util.Map.entry("pinRecordedAt",pin.recordedAt),
+                        java.util.Map.entry("projectionRecordedAt",projection.get("publishedAt")),java.util.Map.entry("firstRecoveryWrites",first),
+                        java.util.Map.entry("exactRepeatWrites",same),java.util.Map.entry("nonmatchingWrites",mismatches),
+                        java.util.Map.entry("generations",generated),java.util.Map.entry("policies",policies),java.util.Map.entry("replays",replays),
+                        java.util.Map.entry("lineage",lineage),java.util.Map.entry("snapshotHash",StatsR27.sha256(snapshot))));
+                checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",com.ethk3.novaonepro.RuntimeObservationScopeR341.databaseIdentity(store.readable()),
+                        "Pinned foundation replay uses the original historical engineering rows");
+            } finally { store.close(); }
+        });
+    }
+
+    @Test public void fixedInputRefusalsRetainCursorAndDoNotPublish() throws Exception {
+        com.ethk3.novaonepro.Field173NativeEvidence.run((app,checks)->{
+            DbStore store=new DbStore(app);
+            try {
+                String dataset=publishPinnedCursor(store);
+                try(RuntimeR27 runtime=new RuntimeR27(store,TEST_OWNER)){step(store,runtime,runtime.new DatasetTask());}
+                long before=projections(store);
+                EvolutionPublicationStoreR31.CursorState cursor=EvolutionPublicationStoreR31.CursorState.capture(store.readable(),RuntimeR27.LOOP);
+                String staleFence;
+                try(RuntimeR27 runtime=new RuntimeR27(store,TEST_OWNER)){
+                    RuntimeCoordinatorR26.Claim active=claim(store,DATASET_TASK);
+                    RuntimeCoordinatorR26.bindBackgroundClaim(new RuntimeCoordinatorR26.Claim(DATASET_TASK,TEST_OWNER,active.fence+1,0));
+                    try {
+                        runtime.new DatasetTask().step(runtime.pool().new Worker(store.readable(),"stale-device-owner"));
+                        throw new AssertionError("Old or foreign fence reused projection");
+                    } catch(RuntimeException expected){staleFence=causes(expected);}
+                    finally {RuntimeCoordinatorR26.unbindBackgroundClaimR31();}
+                }
+                checks.require(staleFence.contains("R26_STALE_FENCE_OR_LEASE_OR_SESSION"),"The original task gate refused the wrong fence");
+                String raw=scalar(store,"SELECT summary_json FROM r30r1_analysis_run WHERE dataset_hash=? AND status=?",dataset,ResearchInputPinR30R1.STATUS);
+                pinFault(store,"r30r1_pin_immutable","UPDATE r30r1_analysis_run SET summary_json=? WHERE dataset_hash=? AND status=?",
+                        "{}",dataset,ResearchInputPinR30R1.STATUS);
+                String corrupt;
+                try(RuntimeR27 runtime=new RuntimeR27(store,TEST_OWNER)){
+                    try{step(store,runtime,runtime.new DatasetTask());throw new AssertionError("Bad original silently accepted");}
+                    catch(RuntimeException expected){corrupt=causes(expected);}
+                }
+                checks.require(corrupt.contains("PIN_PAYLOAD_HASH_OR_BOUNDS"),"Corrupt persisted original surfaced as a real integrity exception");
+                pinFault(store,"r30r1_pin_immutable","UPDATE r30r1_analysis_run SET summary_json=? WHERE dataset_hash=? AND status=?",
+                        raw,dataset,ResearchInputPinR30R1.STATUS);
+                String first=ResearchInputPinR30R1.load(store.readable(),dataset).data.issues[0];
+                mutate(store,"UPDATE draws SET first_seen_at=first_seen_at+1 WHERE issue=?",first);
+                String changed=ResearchInputPinR30R1.loadCurrentResult(store.readable(),dataset).state.name();
+                checks.equal("SOURCE_INVALIDATED",changed,"Real source revision trigger invalidated the old pin");
+                try(RuntimeR27 runtime=new RuntimeR27(store,TEST_OWNER)){
+                    String reason=step(store,runtime,runtime.new DatasetTask()).reason;
+                    checks.require(reason.contains(changed)&&reason.contains(dataset),"Active cursor stays pinned when the source changes mid-generation");
+                }
+                pinFault(store,"r31_input_pin_no_delete","DELETE FROM r30r1_analysis_run WHERE dataset_hash=? AND status=?",
+                        dataset,ResearchInputPinR30R1.STATUS);
+                String missing=ResearchInputPinR30R1.loadCurrentResult(store.readable(),dataset).state.name();
+                try(RuntimeR27 runtime=new RuntimeR27(store,TEST_OWNER)){
+                    checks.require(step(store,runtime,runtime.new DatasetTask()).reason.contains("PIN_NOT_FOUND"),"Missing exact identity blocks only its owner");
+                }
+                String unchanged=EvolutionPublicationStoreR31.CursorState.capture(store.readable(),RuntimeR27.LOOP).hash();
+                checks.equal(cursor.hash(),unchanged,"Failed recovery never rewrites cursor, RNG, or its snapshot");
+                checks.equal(before,projections(store),"Failed original admissions did not publish new metadata");
+                checks.record("refused",java.util.Map.of("missing",missing,"changedRevision",changed,"staleFence",staleFence,
+                        "corrupt",corrupt,"initialCursorHash",cursor.hash(),"finalCursorHash",unchanged,"projectedWrites",projections(store)-before));
+                checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",com.ethk3.novaonepro.RuntimeObservationScopeR341.databaseIdentity(store.readable()),
+                        "Actual Android source changes and lease refusals in the isolated replay owner");
+            }finally{store.close();}
+        });
+    }
+
+    private static String publishPinnedCursor(DbStore store)throws Exception {
+        com.ethk3.novaonepro.Field173NativeEvidence.prepareResearchSchema(store);
+        store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(migration("R344_B05_CASE_SCHEMA"),db->{
+            RuntimeSchemaR26.ensure(db);
+            SchemaR27.ensure(db);
+            for(String ddl:EvolutionPublicationStoreR31.DDL)db.execSQL(ddl);
+            return 0;
+        });
+        com.ethk3.novaonepro.SchemaDomainCoordinatorR926.prepareResearchFunnelR344(store.readable(),store.coordinatorForResearchR952(),()->false);
+        List<com.ethk3.novaonepro.Models.Draw> history=new ArrayList<>();
+        long now=System.currentTimeMillis();
+        java.util.Random random=new java.util.Random(344026);
+        for(int n=0;n<520;n++){
+            com.ethk3.novaonepro.Models.Draw row=new com.ethk3.novaonepro.Models.Draw();
+            row.issue=String.format(java.util.Locale.ROOT,"20261125%04d",n+1);
+            row.openTime=now-2_000L-(519-n)*60_000L;row.fetchTime=row.openTime+100;
+            for(int k=0;k<10;k++)row.numbers[k]=k+1;
+            for(int k=9;k>0;k--){int slot=random.nextInt(k+1),swap=row.numbers[k];row.numbers[k]=row.numbers[slot];row.numbers[slot]=swap;}
+            history.add(row);
+        }
+        assertEquals(520,store.saveDraws(history));
+        try(RuntimeR27 runtime=new RuntimeR27(store,TEST_OWNER)){
+            RuntimeR27.DatasetTask dataset=runtime.new DatasetTask();
+            String published=null;
+            for(int page=0;page<16&&published==null;page++){
+                step(store,runtime,dataset);
+                Object hash=ReplayKnowledgeStoreR31.report(store.readable()).get("datasetHash");
+                if(hash instanceof String)published=(String)hash;
+            }
+            assertNotNull("The production DatasetTask persisted its fixed original",published);
+            assertEquals(1L,step(store,runtime,runtime.new EvolutionTask()).units);
+            EvolutionPublicationStoreR31.CursorState state=EvolutionPublicationStoreR31.CursorState.capture(store.readable(),RuntimeR27.LOOP);
+            assertEquals(published,state.dataset);
+            assertEquals(2L,state.step);
+            return published;
+        }
+    }
+
+    private static RuntimeCoordinatorR26.Claim claim(DbStore store,String task){
+        return store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(RuntimeCoordinatorR26.controlContextR31("R344_B05_CASE_CLAIM"),db->{
+            String boot=IssueTimelineWriterR30.bootId();
+            db.execSQL("INSERT OR IGNORE INTO r26_session(session_id,user_enabled,boot_id,state,heartbeat,actual_progress) VALUES(?,1,?,'RUNNING',?,0)",
+                    new Object[]{TEST_OWNER,boot,System.currentTimeMillis()});
+            db.execSQL("INSERT OR IGNORE INTO r26_task(task_id,lane,mechanism,status) VALUES(?,'P2','REPLAY','READY')",new Object[]{task});
+            db.execSQL("UPDATE r31_task_lease SET deadline_elapsed_ms=0,next_elapsed_ms=0 WHERE task_id=? AND owner_epoch=?",
+                    new Object[]{task,TEST_OWNER});
+            RuntimeCoordinatorR26.Claim claim=RuntimeCoordinatorR26.claimWithinR31(db,task,TEST_OWNER,"R27",null);
+            assertNotNull("The real writer granted a durable task lease",claim);
+            return claim;
+        });
+    }
+
+    private static ResearchPoolR27.Outcome step(DbStore store,RuntimeR27 runtime,ResearchPoolR27.Task task)throws Exception {
+        RuntimeCoordinatorR26.bindBackgroundClaim(claim(store,task.id()));
+        try{return task.step(runtime.pool().new Worker(store.readable(),"B05-signed-case"));}
+        finally{RuntimeCoordinatorR26.unbindBackgroundClaimR31();}
+    }
+    private static com.ethk3.novaonepro.DatabaseCoordinator.WriteContext migration(String operation) {
+        return com.ethk3.novaonepro.DatabaseCoordinator.WriteContext.of(com.ethk3.novaonepro.DatabaseCoordinator.WriteClass.MIGRATION,operation);
+    }
+    private static void mutate(DbStore store,String sql,Object... bindings){
+        store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(migration("R344_B05_CASE_FAULT"),db->{db.execSQL(sql,bindings);return 0;});
+    }
+    private static void pinFault(DbStore store,String trigger,String sql,Object... bindings){
+        String ddl=scalar(store,"SELECT sql FROM sqlite_master WHERE name=?",trigger);
+        store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(migration("R344_B05_PIN_FAULT"),db->{
+            db.execSQL("DROP TRIGGER "+trigger);
+            db.execSQL(sql,bindings);
+            db.execSQL(ddl);
+            return 0;
+        });
+    }
+    private static long projections(DbStore store){return count(store,"SELECT count(*) FROM r31_commit_receipt WHERE operation='REPLAY_KNOWLEDGE_RECOVERY'");}
+    private static long count(DbStore store,String sql,String... binds){return android.database.DatabaseUtils.longForQuery(store.readable(),sql,binds);}
+    private static String scalar(DbStore store,String sql,String... binds){
+        try(Cursor row=store.readable().rawQuery(sql,binds)){assertTrue(row.moveToFirst());return row.getString(0);}
+    }
+    private static String causes(Throwable failure){
+        StringBuilder reason=new StringBuilder();
+        for(Throwable cause=failure;cause!=null;cause=cause.getCause())reason.append(cause.getMessage()).append('|');
+        return reason.toString();
+    }
+
     private static ReplayDatasetR27 developmentHistory() {
         ReplayDatasetR27 synthetic = ReplayDatasetR27.synthetic(200, 343028L, new int[0]);
         long start = TargetIssueResolver.sequenceOrdinalSU1("202611240001");

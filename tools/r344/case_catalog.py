@@ -1,6 +1,7 @@
 """Resolve sealed R34.4 acceptance contracts to their runtime owners and executable case scope."""
 import csv
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 
@@ -125,9 +126,11 @@ def catalog(plan, repo):
             "runnerSourceSha256":{p:digest((repo/p).read_bytes()) for p in runner_files},
             "originalInventories":contract_inventory(plan)}
     if b05:
-        from b05_checkpoint_cases import FORMAL
+        spec = importlib.util.spec_from_file_location("r344_b05_checkpoint_cases", repo / checkpoint_runner)
+        checkpoint_cases = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(checkpoint_cases)
         result["runners"][checkpoint_runner]={"layer":"DISPOSABLE_API34_INSTALLED_SIGNED_APK","entry":android,
-            "outputs":["b05-native.json"]+[name for positive,negative,_ in FORMAL.values() for name in (positive,negative)]}
+            "outputs":["b05-native.json"]+[name for positive,negative,_ in checkpoint_cases.FORMAL.values() for name in (positive,negative)]}
     if b04:
         result["runners"][realtime_runner]={"layer":"DISPOSABLE_API34_INSTALLED_SIGNED_APK",
             "entry":android,"outputs":["b04-native.json","b04-process-faults.json","b04-round-clock-positive.json",
