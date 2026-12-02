@@ -1,0 +1,30 @@
+{
+  "scopeNote": "Compiled identity verified against generated BuildConfig. Rolling-cache edits were staged while unit execution was in flight and require their own full run.",
+  "versionCode": 577311246,
+  "sourceCommit": "e34a3152da626ba31280ea55f436a68335e0080f",
+  "scope": "HOST_GRADLE_REAL_OUTPUT",
+  "command": [
+    "bash",
+    "gradlew",
+    "--offline",
+    "--no-daemon",
+    "--max-workers=3",
+    "-I",
+    "/tmp/r344-host-test-heap.gradle",
+    ":app:compileDebugAndroidTestJavaWithJavac",
+    ":app:lintRelease",
+    ":app:testDebugUnitTest"
+  ],
+  "exitCode": 0,
+  "logSha256": "6aa90fb624f7d5ce287e11d312e977bc7b854af1d028e9a9487fba65a88ba0a0",
+  "junit": {
+    "tests": 731,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "junitSuites": 190,
+  "releaseLintErrors": [],
+  "lintSha256": "ac2edbfcc315a91b0e9346215d2f0c35c2116b67965a158dec07e2879b7b2429",
+  "generatedBuildConfigSha256": "405c73f5592c24d3532b6f5be692a54d4647d5526a9f3e83cfd7f6eeaf081cfe"
+}

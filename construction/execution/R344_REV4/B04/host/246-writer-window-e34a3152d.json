@@ -1,0 +1,27 @@
+{
+  "absentPin": "UNKNOWN",
+  "card": "R344-022",
+  "databaseSha256": "cb2be6dd5de6b6db43dcfbf8ee4b84ad8eba7b47a430e5c50f92556912a6a891",
+  "entry": "com.ethk3.novaonepro.strategyv2.WriterWindow",
+  "fixtureSha256": "bd6cf34e3abe50333251ee48c31b4c665291cad0955bc8ca3416ac6b4632bb6f",
+  "foreignScopesRejected": 5,
+  "layer": "HOST_PRODUCTION_WRITER_AND_METRIC_WITH_SQLITE_REOPEN",
+  "observations": {
+    "excludedOrUnverifiedWindows": 0,
+    "holdObservations": 2,
+    "holdP95IntervalMs": {
+      "lowerExclusive": 5,
+      "upperInclusive": 10
+    },
+    "scope": "CAPTURED_CRITICAL_WINDOWS_WITH_MATCHING_MAIN_WRITER_PIN",
+    "status": "MEASURED_MATCHING_CLOSED_WINDOWS",
+    "waitObservations": 2,
+    "waitP95IntervalMs": {
+      "lowerExclusive": 200,
+      "upperInclusive": 500
+    }
+  },
+  "persistedSamples": 2,
+  "rawLogSha256": "05a52f82f506e38d75e085b734ee205b219b371d2c5fdcb22894d4c31912c6dc",
+  "sourceCommit": "e34a3152da626ba31280ea55f436a68335e0080f"
+}

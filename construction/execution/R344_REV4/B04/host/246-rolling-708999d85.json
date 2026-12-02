@@ -1,0 +1,43 @@
+{
+  "adapterSha256": "5752ca61f89fd3f586b474eea475026d4241b039eecd2597af11c1954e5f34dd",
+  "androidTestSourceSha256": "77ccdcd03b311e59fbfa5a2b887e34cc48899b982c5a212679697b5122651b4f",
+  "assertions": [
+    "Same snapshot, ABI, source revision and schema reuse the live owner",
+    "Appended input has its own cache",
+    "4999 to 5000 bit-for-bit",
+    "Previous immutable cross leaf is available",
+    "Expired leading input is excluded by the original 5000-row boundary",
+    "All ten values in every rolling row equal a full causal rebuild",
+    "Only verified overlapping rows with both lag inputs present were copied",
+    "Stateful family rebuilt on the same 5000 rows bit-for-bit",
+    "Correction at the same head changes the source and cache",
+    "An old number changed so no prior rolling block is eligible",
+    "Corrected original between identical heads",
+    "Knowledge timestamp changes the causal source while the numbers remain the same",
+    "Source revision change releases old cache ownership",
+    "ABI changes cannot reuse a prior family stream",
+    "Changed ABI rebuilt identical inputs through original algorithm",
+    "Revoked compute state is actually discarded",
+    "Trial worker and readers terminated",
+    "Live and shared cache ownership is released"
+  ],
+  "card": "R344-024",
+  "command": "bash /tmp/r344-b04-rolling-host/run.sh",
+  "databaseSha256": "2e3d8d9f5cd51ddac9e50ad3355bb5b9fadee124c8960dfc4c34c5373c2ab4f1",
+  "exitCode": 0,
+  "layer": "HOST_SQLITE_PRODUCTION_RUNTIME_WITH_ANDROID_ADAPTER",
+  "observations": {
+    "datasetHash": "0139c5875bca03aff4945f1dacfa5c620dea549f66370cf518389b965e2a646f",
+    "liveComparisonNanos": "10215446",
+    "rollingCopiedLeafRows": "4997"
+  },
+  "rawLogSha256": "6c87ee80e39bf316571e8fdf6ef33b422a315f744bd7e630a2cd04150665470b",
+  "sourceCommit": "708999d85e4e97bb112bbc95fe8cc567dac85555",
+  "sqliteReadback": [
+    [
+      5001,
+      "202611250001",
+      "202611280681"
+    ]
+  ]
+}
