@@ -99,11 +99,11 @@ public final class LongScaleSummaryR80 {
     }
 
     private static final class Head{
-        final String epoch,first,through,hash,chain,status,error;final long generation,available;final byte[] state;
-        Head(Cursor c){epoch=c.getString(0);first=c.getString(1);through=c.getString(2);generation=c.getLong(3);hash=c.getString(4);chain=c.getString(5);available=c.getLong(6);state=c.getBlob(7);status=c.getString(8);error=c.getString(9);}
+        final String epoch,first,through,hash,chain,status,error,reason;final long generation,available,createdAt;final byte[] state;
+        Head(Cursor c){epoch=c.getString(0);first=c.getString(1);through=c.getString(2);generation=c.getLong(3);hash=c.getString(4);chain=c.getString(5);available=c.getLong(6);state=c.getBlob(7);status=c.getString(8);error=c.getString(9);reason=c.getString(10);createdAt=c.getLong(11);}
         String fence(){return epoch+'|'+through+'|'+generation+'|'+hash+'|'+chain+'|'+available+'|'+status+'|'+error;}
     }
-    private static Head head(SQLiteDatabase db,boolean withState){try(Cursor c=db.rawQuery("SELECT h.epoch_hash,e.first_issue,h.through_issue,h.generation,h.state_hash,h.source_chain,h.availability_max,"+(withState?"h.state_blob":"NULL")+",h.status,h.last_error FROM "+HEAD+" h JOIN "+EPOCH+" e ON e.epoch_hash=h.epoch_hash WHERE singleton=1",null)){return c.moveToFirst()?new Head(c):null;}}
+    private static Head head(SQLiteDatabase db,boolean withState){try(Cursor c=db.rawQuery("SELECT h.epoch_hash,e.first_issue,h.through_issue,h.generation,h.state_hash,h.source_chain,h.availability_max,"+(withState?"h.state_blob":"NULL")+",h.status,h.last_error,e.reason,e.created_at FROM "+HEAD+" h JOIN "+EPOCH+" e ON e.epoch_hash=h.epoch_hash WHERE singleton=1",null)){return c.moveToFirst()?new Head(c):null;}}
     private static long token(SQLiteDatabase db){try(Cursor c=db.rawQuery("SELECT generation FROM "+TOKEN+" WHERE singleton=1",null)){need(c.moveToFirst(),"LONG_SOURCE_TOKEN_MISSING");return c.getLong(0);}}
     public static final class Prepared{
         private final String before,epoch,first,through,hash,chain,snapshot,error,reason;
@@ -120,19 +120,29 @@ public final class LongScaleSummaryR80 {
         need("Binance1-PK10".equals(ReleaseManifestR926.GAME_CODE),"LONG_GAME_CONTRACT");
         try(Cursor capacity=db.rawQuery("SELECT COUNT(*) FROM "+SNAPSHOT,null)){need(capacity.moveToFirst(),"LONG_SNAPSHOT_COUNT");if(capacity.getLong(0)>=5000)throw new DevelopmentProductionCP12.Wait("WAIT_LONG_SNAPSHOT_ARCHIVE");}
         long canonicalGeneration=token(db),historyGeneration=DevelopmentProductionCP12.historyGeneration(db),now=System.currentTimeMillis();Head old=head(db,true);
-        boolean fresh=old==null||!"ACTIVE".equals(old.status);LongScaleCountsR80 state=fresh?new LongScaleCountsR80():LongScaleCountsR80.restore(old.state,old.hash);
-        List<Models.Draw> rows=draws(db,fresh?"":old.through,fresh?5000:PAGE_ROWS);
-        if(rows.isEmpty())throw new DevelopmentProductionCP12.Wait("WAIT_LONG_SOURCE");
+        boolean fresh=old==null||!"ACTIVE".equals(old.status);
+        String late=fresh?"":lateGapPredecessor(db,old);
         String startReason=old==null?"INITIAL_SOURCE":"NEW_EPOCH_AFTER:"+old.error;
-        if(fresh){
-            HistoryContinuityR341.Inspection inspection=HistoryContinuityR341.inspect(rows);
-            int start=inspection.contiguousSuffixStart;
-            if(!inspection.gaps.isEmpty()){
-                HistoryContinuityR341.Gap gap=inspection.gaps.get(inspection.gaps.size()-1);
-                startReason+="|"+gap.reason()+"|GAPS="+inspection.gaps.size()+"|PAGE="+inspection.sourceHash;
+        List<Models.Draw> rows=Collections.emptyList();
+        if(fresh||!late.isEmpty()){
+            List<Models.Draw> retained=draws(db,"",5000);
+            if(!retained.isEmpty()){
+                HistoryContinuityR341.Inspection inspection=HistoryContinuityR341.inspect(retained);
+                int start=inspection.contiguousSuffixStart;
+                if(fresh||TargetIssueResolver.compare(retained.get(start).issue,old.first)<0){
+                    if(!late.isEmpty())startReason="NEW_EPOCH_AFTER_LATE_CANONICAL:"+late;
+                    fresh=true;
+                    if(!inspection.gaps.isEmpty()){
+                        HistoryContinuityR341.Gap gap=inspection.gaps.get(inspection.gaps.size()-1);
+                        startReason+="|"+gap.reason()+"|GAPS="+inspection.gaps.size()+"|PAGE="+inspection.sourceHash;
+                    }
+                    rows=retained.subList(start,Math.min(retained.size(),start+PAGE_ROWS));
+                }
             }
-            rows=new ArrayList<>(rows.subList(start,Math.min(rows.size(),start+PAGE_ROWS)));
         }
+        if(!fresh)rows=draws(db,old.through,PAGE_ROWS);
+        if(rows.isEmpty())throw new DevelopmentProductionCP12.Wait("WAIT_LONG_SOURCE");
+        LongScaleCountsR80 state=fresh?new LongScaleCountsR80():LongScaleCountsR80.restore(old.state,old.hash);
         String first=fresh?rows.get(0).issue:old.first;
         String epoch=fresh?V51ChecksumEngine.sha256("LONG_EPOCH_R80|"+PROTOCOL+'|'+first+'|'+now+'|'+UUID.randomUUID()):old.epoch;
         String chain=fresh?V51ChecksumEngine.sha256("LONG_SOURCE_CHAIN_R80|"+epoch):old.chain;
@@ -141,15 +151,31 @@ public final class LongScaleSummaryR80 {
             if(System.nanoTime()+50_000_000L>=deadlineNs)break;
             ResearchWorkBudgetR927.checkpoint();
             HistoryContinuityR341.Gap gap=HistoryContinuityR341.gap(through,row.issue);
-            if(gap!=null)return new Prepared(old,old.epoch,old.first,old.through,generation,old.chain,old.available,now,LongScaleCountsR80.restore(old.state,old.hash),historyGeneration,canonicalGeneration,gap.reason(),"SOURCE_GAP");
+            if(gap!=null){
+                requireReadSource(db,canonicalGeneration,historyGeneration);
+                return new Prepared(old,old.epoch,old.first,old.through,generation,old.chain,old.available,now,LongScaleCountsR80.restore(old.state,old.hash),historyGeneration,canonicalGeneration,gap.reason(),"SOURCE_GAP");
+            }
             if(row.openTime<=0||row.fetchTime<row.openTime||row.fetchTime>now)throw new DevelopmentProductionCP12.Wait("WAIT_LONG_ORIGINAL_SOURCE_CLOCK");
             int[] digits=new int[10];for(int p=0;p<10;p++)digits[p]=row.numbers[p]-1;
             state.append(MatrixSourceRouterCP12.issueOrdinal(row.issue),digits);through=row.issue;available=Math.max(available,row.fetchTime);
             chain=V51ChecksumEngine.sha256(chain+'|'+row.issue+'|'+DrawHashR36.sha256V2(row)+'|'+row.fetchTime);advanced++;
         }
         if(advanced==0)throw new DevelopmentProductionCP12.Wait("TIME_BUDGET_EXCEEDED");
-        need(canonicalGeneration==token(db)&&historyGeneration==DevelopmentProductionCP12.historyGeneration(db),"LONG_SOURCE_CHANGED_DURING_READ");
+        requireReadSource(db,canonicalGeneration,historyGeneration);
         return new Prepared(old,epoch,first,through,generation,chain,available,now,state,historyGeneration,canonicalGeneration,"",fresh?startReason:"ADVANCE");
+    }
+    private static void requireReadSource(SQLiteDatabase db,long canonical,long history){
+        need(canonical==token(db)&&history==DevelopmentProductionCP12.historyGeneration(db),"LONG_SOURCE_CHANGED_DURING_READ");
+    }
+    private static String lateGapPredecessor(SQLiteDatabase db,Head old){
+        if(!old.reason.contains("SOURCE_GAP:"))return "";
+        String sql="SELECT d.issue,MAX(d.fetch_time,d.first_seen_at,c.updated_at) FROM draws d JOIN "+DbHelper.TABLE_R811_DRAW_CANONICAL
+                +" c ON c.target_issue=d.issue AND c.status='CONFIRMED_CANONICAL_DRAW' AND c.canonical_draw_hash=d.draw_hash_v2"
+                +" WHERE d.dirty=0 AND d.issue<? ORDER BY d.issue DESC LIMIT 1";
+        try(Cursor c=db.rawQuery(sql,new String[]{old.first})){
+            if(c.moveToFirst()&&c.getLong(1)>=old.createdAt&&TargetIssueResolver.exact(c.getString(0),old.first).valid)return c.getString(0);
+        }
+        return "";
     }
     private static List<Models.Draw> draws(SQLiteDatabase db,String after,int limit){
         String columns="d.issue,d.open_time,MAX(d.fetch_time,d.first_seen_at,c.updated_at),d.n1,d.n2,d.n3,d.n4,d.n5,d.n6,d.n7,d.n8,d.n9,d.n10,d.draw_hash_v2";

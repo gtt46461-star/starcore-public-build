@@ -178,19 +178,63 @@ public final class ModernFamilyFactoryCP12 {
   if(variant>=LIMIT)return "FAMILY_FOUNDATION_COMPLETE:"+family;
   try(MemoryBudgetCP4.Lease memory=RuntimeMemoryGuardR811.algorithmAtomMatrixBudget().acquire(1L<<20)){
    String latest="";try(Cursor c=db.rawQuery("SELECT d.issue FROM draws d JOIN "+DbHelper.TABLE_R811_DRAW_CANONICAL+" c ON c.target_issue=d.issue AND c.status='CONFIRMED_CANONICAL_DRAW' AND c.canonical_draw_hash=d.draw_hash_v2 WHERE d.dirty=0 ORDER BY d.issue DESC LIMIT 1",null)){if(c.moveToFirst())latest=c.getString(0);}if(!TargetIssueResolver.isValid(latest))return holdCursor(store,family,variant,"WAIT_AUTHORITATIVE_DRAW");
-   Proposal proposal;String existingSource=null,existingAst=null,sourceIssue=latest;
-   try(Cursor c=db.rawQuery("SELECT source_hash,ast,source_issue FROM "+CREATION+" WHERE family=? AND variant=? AND state='PROPOSED'",new String[]{family.name(),Integer.toString(variant)})){if(c.moveToFirst()){existingSource=c.getString(0);existingAst=c.getString(1);sourceIssue=c.getString(2);}}
-   try{proposal=existingAst==null?prepare(db,family,variant):new Proposal(CandidateAstR952.parse(existingAst),existingSource,registered(db,CandidateAstR952.parse(existingAst)));}catch(DevelopmentProductionCP12.Wait wait){return holdCursor(store,family,variant,wait.reason);}
+   Proposal proposal;SavedProposalR344 saved;
+   try{
+    saved=readProposedR344(db,family,variant);
+    proposal=saved==null?prepare(db,family,variant):saved.proposal;
+   }catch(DevelopmentProductionCP12.Wait wait){return holdCursor(store,family,variant,wait.reason);}
+   String sourceIssue=saved==null?latest:saved.issue;
    try(Cursor c=db.rawQuery("SELECT candidate_id FROM "+CREATION+" WHERE family=? AND source_hash=? AND state IN('REGISTERED','NO_OP','HELD')",new String[]{family.name(),proposal.sourceHash})){
     if(c.moveToFirst()){final String existing=c.getString(0);Boolean done=store.coordinatorForResearchR952().runAtomicWrite("CP12_FAMILY_EXISTING_SOURCE",tx->{tx.execSQL("UPDATE "+CURSOR+" SET next_variant=next_variant+1,last_reason='NO_OP_EXISTING_SOURCE',generation=generation+1,updated_at=? WHERE family=? AND next_variant=?",new Object[]{System.currentTimeMillis(),family.name(),variant});need(changes(tx)==1,"FAMILY_EXISTING_CAS");return true;},false);if(!Boolean.TRUE.equals(done))throw new IllegalStateException("FAMILY_EXISTING_COMMIT_FAILED");return "NO_OP:"+existing;}
    }
-   if(existingAst==null){
+   if(saved==null){
     int required=proposal.ast.graphSpec.manifest.requiredHistory;
     String historyWait=developmentHistoryWaitR342(store,latest,required);
     if(!historyWait.isEmpty())return holdCursor(store,family,variant,historyWait);
    }
    return register(store,proposal,family,variant,sourceIssue,TargetIssueResolver.next(latest).targetIssue,deadlineNs);
   }catch(IllegalStateException resource){if(!"ALGORITHM_MEMORY_BUDGET".equals(resource.getMessage()))throw resource;return holdCursor(store,family,variant,"MEMORY_PRESSURE");}
+ }
+ private static final class SavedProposalR344 {
+  final Proposal proposal;final String issue;
+  SavedProposalR344(Proposal proposal,String issue){this.proposal=proposal;this.issue=issue;}
+ }
+ private static String evidenceR344(CandidateAstR952.Family family,String source,String hash){
+  return V51ChecksumEngine.sha256("CP12_FAMILY_EVIDENCE|"+family+'|'+source+'|'+hash);
+ }
+ private static String candidateR344(CandidateAstR952 ast){return "CP12-FAMILY-"+ast.structuralHash.substring(0,24);}
+ private static SavedProposalR344 readProposedR344(SQLiteDatabase db,CandidateAstR952.Family family,int variant){
+  String sql="SELECT c.source_hash,c.ast_hash,c.ast,c.source_issue,c.action_id,c.candidate_id,"
+          +" b.source_issue,b.selection_boundary,b.evidence_hash,b.boundary_hash,a.state,a.evidence_hash"
+          +" FROM "+CREATION+" c LEFT JOIN research_action_input_boundary_cp12 b ON b.action_id=c.action_id"
+          +" LEFT JOIN research_action_v2 a ON a.action_id=c.action_id"
+          +" WHERE c.family=? AND c.variant=? AND c.state='PROPOSED'";
+  try(Cursor row=db.rawQuery(sql,new String[]{family.name(),Integer.toString(variant)})){
+   if(!row.moveToFirst())return null;
+   String source=row.getString(0),raw=row.getString(2),issue=row.getString(3),action=row.getString(4);
+   CandidateAstR952 ast;
+   try{ast=CandidateAstR952.parse(raw);}
+   catch(IllegalArgumentException invalid){throw new DevelopmentProductionCP12.Wait("WAIT_PROPOSED_ORIGINAL_AST",invalid);}
+   if(source==null||!source.matches("[a-f0-9]{64}")||!TargetIssueResolver.isValid(issue)
+           ||ast.family!=family||ast.position!=variant%10+1||!ast.structuralHash.equals(row.getString(1))
+           ||!ast.canonical.equals(raw)||!candidateR344(ast).equals(row.getString(5)))
+    throw new DevelopmentProductionCP12.Wait("WAIT_PROPOSED_ORIGINAL_IDENTITY");
+   String evidence=evidenceR344(family,source,ast.structuralHash),boundary=TargetIssueResolver.next(issue).targetIssue;
+   if(!V51ChecksumEngine.sha256("CP12_FAMILY_ACTION|"+evidence).equals(action)
+           ||!issue.equals(row.getString(6))||!boundary.equals(row.getString(7))||!evidence.equals(row.getString(8))
+           ||!V51ChecksumEngine.sha256("CP12_ACTION_BOUNDARY|"+action+'|'+issue+'|'+boundary+'|'+evidence).equals(row.getString(9))
+           ||!"PROPOSED".equals(row.getString(10))||!evidence.equals(row.getString(11)))
+    throw new DevelopmentProductionCP12.Wait("WAIT_PROPOSED_ORIGINAL_BOUNDARY");
+   return new SavedProposalR344(new Proposal(ast,source,registered(db,ast)),issue);
+  }
+ }
+ private static void requireProposedR344(SQLiteDatabase db,Proposal p,CandidateAstR952.Family family,int variant,
+         String issue,String action,String candidate){
+  try(Cursor row=db.rawQuery("SELECT 1 FROM "+CREATION+" WHERE family=? AND variant=? AND source_hash=?"
+          +" AND source_issue=? AND ast_hash=? AND ast=? AND action_id=? AND candidate_id=? AND state='PROPOSED'",
+          new String[]{family.name(),Integer.toString(variant),p.sourceHash,issue,p.ast.structuralHash,p.ast.canonical,action,candidate})){
+   if(!row.moveToFirst())throw new DevelopmentProductionCP12.Wait("WAIT_PROPOSED_ORIGINAL_CHANGED");
+  }
  }
  private static void guardVerifiedPrefixR343(SQLiteDatabase db){
   if(ModernSeedFactoryCP12.verifiedMaterializedCountR343(db)==0)
@@ -225,7 +269,7 @@ public final class ModernFamilyFactoryCP12 {
   if(!Boolean.TRUE.equals(ok))throw new IllegalStateException("FAMILY_WAIT_COMMIT_FAILED");return "HELD:"+f+':'+reason;
  }
  private static String register(DbStore store,Proposal p,CandidateAstR952.Family family,int variant,String sourceIssue,String target,long deadlineNs){
-  final String evidence=V51ChecksumEngine.sha256("CP12_FAMILY_EVIDENCE|"+family+'|'+p.sourceHash+'|'+p.ast.structuralHash),action=V51ChecksumEngine.sha256("CP12_FAMILY_ACTION|"+evidence),finding=V51ChecksumEngine.sha256("CP12_FAMILY_FINDING|"+evidence),candidate="CP12-FAMILY-"+p.ast.structuralHash.substring(0,24);
+  final String evidence=evidenceR344(family,p.sourceHash,p.ast.structuralHash),action=V51ChecksumEngine.sha256("CP12_FAMILY_ACTION|"+evidence),finding=V51ChecksumEngine.sha256("CP12_FAMILY_FINDING|"+evidence),candidate=candidateR344(p.ast);
   final boolean[] proposedNow={false};
   String intent=store.coordinatorForResearchR952().runAtomicWrite("CP12_FAMILY_PROPOSAL",db->{
    if(System.nanoTime()>=deadlineNs)throw new DevelopmentProductionCP12.Wait("TIME_BUDGET_EXCEEDED");String ii=ResearchIntentLedgerR952.put(db,"MODERN_FAMILY_FOUNDATION",p.ast.canonical,"UNTRAINED_NO_FUTURE","INDEPENDENT_DEVELOPMENT_AND_FUTURE",family.name(),1,sourceIssue);
@@ -240,7 +284,7 @@ public final class ModernFamilyFactoryCP12 {
   if(proposedNow[0]&&System.nanoTime()+250_000_000L>=deadlineNs)return "FAMILY_PROPOSAL_READY";
   try(DevelopmentProductionCP12.PreparedProtocol protocol=ResearchDirectorR952.prepareTrainingProtocolCP5(store,p.ast,candidate,action,target)){
    ResearchDirectorR952.PreparedEvolution child=new ResearchDirectorR952.PreparedEvolution(candidate,action,"",intent,"",evidence);
-   String result=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("CP12_FAMILY_REGISTER",db->{String task=ResearchDirectorR952.commitPreparedCandidateCP5(db,protocol,child);if(task.startsWith("NO_OP:"))db.execSQL("UPDATE research_finding_v2 SET state='HOLD',updated_at=? WHERE finding_id=? AND state='PLANNED'",new Object[]{System.currentTimeMillis(),finding});finish(db,family,variant,action,task.startsWith("NO_OP:")?"NO_OP":"REGISTERED","");return task;});return result;
+   String result=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("CP12_FAMILY_REGISTER",db->{requireProposedR344(db,p,family,variant,sourceIssue,action,candidate);String task=ResearchDirectorR952.commitPreparedCandidateCP5(db,protocol,child);if(task.startsWith("NO_OP:"))db.execSQL("UPDATE research_finding_v2 SET state='HOLD',updated_at=? WHERE finding_id=? AND state='PLANNED'",new Object[]{System.currentTimeMillis(),finding});finish(db,family,variant,action,task.startsWith("NO_OP:")?"NO_OP":"REGISTERED","");return task;});return result;
   }catch(RuntimeException failure){for(Throwable cause=failure;cause!=null;cause=cause.getCause())if(cause instanceof DevelopmentProductionCP12.Wait){
     String waiting=((DevelopmentProductionCP12.Wait)cause).reason;
     if("TRAIN_INPUT_CAPACITY".equals(waiting))return holdCursor(store,family,variant,"WAIT_TRAIN_INPUT_CAPACITY");

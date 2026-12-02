@@ -46,9 +46,17 @@ def catalog(plan, repo):
     b01 = pin["repairBatch"] != "B00"
     b01_runner = "tools/r344/b01_report_cases.py"
     b01_coverage = "tools/r344/test_coverage_query.py"
-    b02=pin["repairBatch"] in ("B02","B03","B04")
-    b03=pin["repairBatch"] in ("B03","B04")
+    b02=pin["repairBatch"] in ("B02","B03","B04","B05")
+    b03=pin["repairBatch"] in ("B03","B04","B05")
     b04=pin["repairBatch"]=="B04"
+    b05=pin["repairBatch"]=="B05"
+    checkpoint_runner="tools/r344/b05_checkpoint_cases.py"
+    if b05:
+        runner_files += [checkpoint_runner,
+                         "app/src/test/java/com/ethk3/novaonepro/R344B05CheckpointContractTest.java",
+                         "app/src/androidTest/java/com/ethk3/novaonepro/R344B05CheckpointNativeTest.java",
+                         "app/src/androidTest/java/com/ethk3/novaonepro/R343CheckpointAuditPagingInstrumentedTest.java",
+                         "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R343TypedRuleDonorAndroidTest.java"]
     realtime_runner="tools/r344/b04_realtime_cases.py"
     if b04:
         runner_files += [realtime_runner,
@@ -91,8 +99,8 @@ def catalog(plan, repo):
         b01_case = b01 and batch=="B01"
         checks.append({"caseId":card,"issueId":card,"batch":batch,"requirements":row["acceptance"],
                        "sourceFiles":issue["source_files"],"host":host if batch=="B00" else b01_coverage if b01_case and card=="R344-003" else None,
-                       "signedAndroid":android if card=="R344-001" or b01_case else storage_runner if b02 and batch=="B02" else scheduler_runner if b03 and batch=="B03" else realtime_runner if b04 and batch=="B04" else None,
-                       "runnerStatus":"REGISTERED" if batch=="B00" or b01_case or (b02 and batch=="B02") or (b03 and batch=="B03") or (b04 and batch=="B04") else "PENDING_IMPLEMENTATION",
+                       "signedAndroid":android if card=="R344-001" or b01_case else storage_runner if b02 and batch=="B02" else scheduler_runner if b03 and batch=="B03" else realtime_runner if b04 and batch=="B04" else checkpoint_runner if b05 and batch=="B05" else None,
+                       "runnerStatus":"REGISTERED" if batch=="B00" or b01_case or (b02 and batch=="B02") or (b03 and batch=="B03") or (b04 and batch=="B04") or (b05 and batch=="B05") else "PENDING_IMPLEMENTATION",
                        "field":"SEPARATE_DEVICE_EVIDENCE","natural":"SEPARATE_NATURAL_EVIDENCE"})
     result = {"schema":"R344_CASE_CATALOG_1","cases":checks,
             "runners":{
@@ -116,6 +124,10 @@ def catalog(plan, repo):
                                         "signed-report-resume-raw.zip.cms"]}},
             "runnerSourceSha256":{p:digest((repo/p).read_bytes()) for p in runner_files},
             "originalInventories":contract_inventory(plan)}
+    if b05:
+        from b05_checkpoint_cases import FORMAL
+        result["runners"][checkpoint_runner]={"layer":"DISPOSABLE_API34_INSTALLED_SIGNED_APK","entry":android,
+            "outputs":["b05-native.json"]+[name for positive,negative,_ in FORMAL.values() for name in (positive,negative)]}
     if b04:
         result["runners"][realtime_runner]={"layer":"DISPOSABLE_API34_INSTALLED_SIGNED_APK",
             "entry":android,"outputs":["b04-native.json","b04-process-faults.json","b04-round-clock-positive.json",

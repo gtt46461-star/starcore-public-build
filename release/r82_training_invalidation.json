@@ -2454,12 +2454,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "39a54164af676d965e31fc02cf902b6d6a21080a568ed9b342ec57b4e75d1509",
+      "after_sha256": "c215fda252a9155a5b369c66c09c62cfdf52f4ec8d53fb2b5438745f23cef2cd",
       "before_role": "NUMERIC",
       "before_sha256": "480718a2aa84d5ab1ed2ec085bfd0f49965a13b3172c60505e4c85cd37fa5b86",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/LongScaleSummaryR80.java",
-      "rationale": "Start a clean epoch only on actual issue continuity and retain latest original visibility time in the PIT source.",
-      "reviewer": "R34.1 B10 disk admission, custody and actual chronology review"
+      "rationale": "Start a clean epoch only on actual issue continuity and retain latest original visibility time in the PIT source. R344-029 build a new immutable contiguous epoch on verified late canonical arrivals and bind every preparation to both source generations.",
+      "reviewer": "STARCORE B05 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -2517,12 +2517,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e20600e22fc4cebc305ca94ad27cd733420267249b22945718a45c53d499e009",
+      "after_sha256": "c16995874dc30b572cc8229281338199d9ce83e82c8d5030642f4f77070b6e98",
       "before_role": "NUMERIC",
       "before_sha256": "f03d3170a9a47e7bcb3fd3725f41ab5e1c1bd42f0fdaa354ba74b85ca6f1e2fe",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java",
-      "rationale": "Existing family production isolates per-item failures so valid independently typed children can proceed through original admission contracts.",
-      "reviewer": "STARCORE R34.3-173 exact PATCHSET review"
+      "rationale": "Existing family production isolates per-item failures so valid independently typed children can proceed through original admission contracts. R344-028 validate the retained AST, action and selection boundary before allowing the original director transaction to register exactly one independent training input.",
+      "reviewer": "STARCORE B05 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -3111,12 +3111,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "00f42fd9f122deff4a4c656b0c4caa9360581d35c183dd9bb03b12241b8e7a0c",
+      "after_sha256": "d10f06b14afc3e704974506ca84ab0c96da83172cbe1d632af7fd82817b9d797",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CheckpointArtifactsR26.java",
-      "rationale": "R335 B01 精确源码复核：CheckpointArtifactsR26.java。真实原消费者缺件只发有界提示；同维护owner耐久登记和公平扫描；可从现有冷热字节或明确恢复intake中按旧SHA恢复；先登记/验证children；沿原prepareLease、GC与回执协议发布，不改旧hash或证据N。恢复工作全部为GC根。配套ZIP/分卷验证与逐字节提取器，缺件返回非零。 保留旧证据与DEV原件；本次采用原R82失效机制，新规则不继承任何旧资格、证书或自然成绩。",
-      "reviewer": "R335 collaborative source audit (AI-assisted; not a device or qualification sign-off)"
+      "rationale": "R335 B01 精确源码复核：CheckpointArtifactsR26.java。真实原消费者缺件只发有界提示；同维护owner耐久登记和公平扫描；可从现有冷热字节或明确恢复intake中按旧SHA恢复；先登记/验证children；沿原prepareLease、GC与回执协议发布，不改旧hash或证据N。恢复工作全部为GC根。配套ZIP/分卷验证与逐字节提取器，缺件返回非零。 保留旧证据与DEV原件；本次采用原R82失效机制，新规则不继承任何旧资格、证书或自然成绩。 R344-025 use the original streaming checkpoint reader to verify all current child bytes and reconstructed state digest before a repair receipt.",
+      "reviewer": "STARCORE B05 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -3174,12 +3174,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "566ae536b7f17ec86584c6470269be0d5fcbeaf49231f857575cc235a2fe187a",
+      "after_sha256": "c22fe9f36e012d5255c365dae4e65675e8ff299b92b554be44b9bc605784dda1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CheckpointRecoveryR335.java",
-      "rationale": "Record exact per-attempt source observations in the existing recovery transaction and leave model authority isolated.",
-      "reviewer": "R34.1 B10 disk admission, custody and actual chronology review"
+      "rationale": "Record exact per-attempt source observations in the existing recovery transaction and leave model authority isolated. R344-025 distinguish original missing and corrupt byte evidence and prove current closure outside the writer before exact recovery.",
+      "reviewer": "STARCORE B05 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -5757,12 +5757,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "365851c3016c56314e0df02e6cbc8121625a043bac06028722b0545d6c779043",
+      "after_sha256": "67ad6b9c53f5aa0b66cad36b0bd1a8e0191732f89468fcdacb7c377ee8751cf3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputPinR30R1.java",
-      "rationale": "Check pinned dataset invalidation and identity before allocating the exact immutable replay artifact, with current revision validation on returned inputs.",
-      "reviewer": "STARCORE R34.2 B06 source review"
+      "rationale": "Check pinned dataset invalidation and identity before allocating the exact immutable replay artifact, with current revision validation on returned inputs. R344-026/027 verify exact immutable pin source, revision, original clock and metadata identity without flattening failures.",
+      "reviewer": "STARCORE B05 REV4"
     },
     {
       "after_role": "PRESENTATION",
@@ -6000,12 +6000,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fdf0104961643365adcee073feabbad6aabb746d24de4dcd91c75f06c23b37ac",
+      "after_sha256": "7c801017f745029b219fe9864da625f381e5cc684448285000182ef8ff313c26",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "R344-024 checks source, ABI and PIT identity before sharing incremental feature state and closes revoked cache ownership.",
-      "reviewer": "STARCORE B04 REV4"
+      "rationale": "R344-024 checks source, ABI and PIT identity before sharing incremental feature state and closes revoked cache ownership. R344-026/027 retain the active cursor, resume from its exact frozen replay input and reopen the exact fenced projection before exposing it to generation.",
+      "reviewer": "STARCORE B05 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "7ee16ffb3f2f5293bd1cec1d9f2a968c957e82c51e18575b5fc8bcb484aaafce",
+  "reviewed_input_provenance_sha256": "a089abdb5b4ec26346214bbb30da941fc96e274b3608e30cfee1b3c62bcc12ea",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

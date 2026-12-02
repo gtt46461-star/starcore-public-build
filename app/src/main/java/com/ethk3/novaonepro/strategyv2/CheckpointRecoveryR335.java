@@ -32,7 +32,7 @@ public final class CheckpointRecoveryR335 {
     public static boolean ready(SQLiteDatabase db){try(Cursor c=db.rawQuery("SELECT count(*) FROM sqlite_master WHERE name IN ('r335_checkpoint_recovery','r335_checkpoint_recovery_order','r335_checkpoint_recovery_cursor','"+RecoveryLedgerR341.TABLE+"')",null)){return c.moveToFirst()&&c.getLong(0)==OBJECTS.length;}}
     private static long scalar(SQLiteDatabase db,String sql,String...args){try(Cursor c=db.rawQuery(sql,args)){if(!c.moveToFirst())throw new IllegalStateException("R335_CHECKPOINT_QUERY_EMPTY");return c.getLong(0);}}
     private static DatabaseCoordinator.WriteContext context(String op){return DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.TELEMETRY,op).withDeadlineMonoMs(TimeSourceR811.monoNowMs()+20L);}
-    private static void check(long deadline)throws InterruptedIOException {if(Thread.currentThread().isInterrupted()||android.os.SystemClock.elapsedRealtime()>=deadline||RealtimePressureGateR811.hasActiveCriticalWork())throw new InterruptedIOException("R335_CHECKPOINT_RECOVERY_YIELDED");}
+    static void check(long deadline)throws InterruptedIOException {if(Thread.currentThread().isInterrupted()||android.os.SystemClock.elapsedRealtime()>=deadline||RealtimePressureGateR811.hasActiveCriticalWork())throw new InterruptedIOException("R335_CHECKPOINT_RECOVERY_YIELDED");}
     private static long sequence(SQLiteDatabase db){db.execSQL("UPDATE r335_checkpoint_recovery_cursor SET sequence=sequence+1 WHERE singleton=1");return scalar(db,"SELECT sequence FROM r335_checkpoint_recovery_cursor WHERE singleton=1");}
     private static void add(SQLiteDatabase db,String hash,String owner){
         if(scalar(db,"SELECT count(*) FROM r335_checkpoint_recovery")>=16384&&scalar(db,"SELECT count(*) FROM r335_checkpoint_recovery WHERE expected_hash=?",hash)==0)
@@ -112,7 +112,13 @@ public final class CheckpointRecoveryR335 {
             MemoryBudgetR31.Admission admission=MemoryBudgetR31.processBudget().tryAcquire("r335-checkpoint-recovery",MemoryBudgetR31.Kind.CHECKPOINT,4L*length+(2L<<20),()->Thread.currentThread().isInterrupted());
             if(!admission.acquired()){finish(store,item,"WAIT_BUDGET",item.childCursor,item.source,"MEMORY:"+admission.reason);return observation;}
             try(MemoryBudgetR31.Lease memory=admission.lease){
-                byte[] body=exists?ColdCheckpointR324.read(hotRoot,item.hash):bounded(sourceFile,length,deadline);check(deadline);
+                byte[] body;
+                try{body=exists?ColdCheckpointR324.read(hotRoot,item.hash):bounded(sourceFile,length,deadline);}
+                catch(IOException failure){
+                    if(!"R324_COLD_OR_HOT_HASH_MISMATCH".equals(failure.getMessage()))throw failure;
+                    finish(store,item,"HASH_OR_SOURCE_INVALID_PRESERVED",0,"",failure.getMessage());return observation;
+                }
+                check(deadline);
                 item.observedHash=CheckpointArtifactsR26.sha(body);
                 if(!item.hash.equals(item.observedHash)){finish(store,item,"HASH_OR_SOURCE_INVALID_PRESERVED",0,"","EXACT_OLD_HASH_MISMATCH; SOURCE_RETAINED");return observation;}
                 String evidence=exists?"EXACT_HOT_OR_COLD_BYTES:"+item.hash:proof(intake,item.hash,length,deadline);
@@ -127,6 +133,9 @@ public final class CheckpointRecoveryR335 {
                         check(deadline);String child=children.get(i);
                         if(!ColdCheckpointR324.exists(hotRoot,child)||CheckpointGcStoreR31.storedState(db,child)!=StorageGcR31.State.LIVE){finish(store,item,"WAIT_CHILDREN",i,evidence,"CHILD_NOT_VERIFIED_LIVE:"+child);return observation;}
                         try(InputStream in=ColdCheckpointR324.open(hotRoot,child)){byte[] buffer=new byte[32768];while(in.read(buffer)!=-1)check(deadline);}
+                        catch(InterruptedIOException yielded){throw yielded;}
+                        catch(FileNotFoundException missing){finish(store,item,"WAIT_CHILDREN",i,evidence,"CHILD_MISSING_DURING_READ:"+child);return observation;}
+                        catch(IOException invalid){finish(store,item,"HASH_OR_SOURCE_INVALID_PRESERVED",i,evidence,"CHILD_READ:"+child+":"+invalid.getMessage());return observation;}
                     }
                     if(end<children.size()){finish(store,item,"VERIFYING_CHILDREN",end,evidence,"PAGE_VERIFIED");return observation;}
                 }
@@ -135,6 +144,12 @@ public final class CheckpointRecoveryR335 {
                 try(StorageBudgetR31.Reservation budget=StorageBudgetR31.forFiles(files).reserve("R335_CHECKPOINT_EXACT_RECOVERY",item.seq,StorageBudgetR31.Category.MODEL,"files/r26-checkpoints",growth,growth,false)){
                     check(deadline);budget.beforeChunk(growth);
                     CheckpointArtifactsR26 cas=CheckpointArtifactsR26.forRecoveryR335(store);
+                    // Earlier pages and LIVE metadata cannot prove the current files.
+                    try{cas.verifyRecoveryClosureR344(body,deadline);}
+                    catch(InterruptedIOException yielded){throw yielded;}
+                    catch(FileNotFoundException missing){finish(store,item,"WAIT_CHILDREN",0,evidence,"CURRENT_CLOSURE_MISSING:"+missing.getMessage());return observation;}
+                    catch(IOException invalid){finish(store,item,"HASH_OR_SOURCE_INVALID_PRESERVED",0,evidence,"CURRENT_CLOSURE_INVALID:"+invalid.getMessage());return observation;}
+                    check(deadline);
                     try(CheckpointArtifactsR26.Prepared prepared=cas.prepareLease(body)){
                         if(!prepared.hash().equals(item.hash)||!Arrays.equals(body,cas.readHash(item.hash)))throw new IOException("R335_CHECKPOINT_RESTORE_IDENTITY");
                         final String sourceEvidence=evidence;String key="R335_CHECKPOINT_RESTORE:"+item.hash+":"+item.seq;
@@ -147,7 +162,7 @@ public final class CheckpointRecoveryR335 {
                             tx.execSQL("UPDATE r335_checkpoint_recovery SET status='BYTES_RESTORED_NOT_MODEL_ACCEPTED',child_cursor=?,source_evidence=?,last_error='',updated_at=? WHERE expected_hash=? AND updated_seq=?",new Object[]{children.size(),sourceEvidence,System.currentTimeMillis(),selected.hash,selected.seq});
                             if(scalar(tx,"SELECT changes()")!=1)throw new IllegalStateException("R335_CHECKPOINT_RECEIPT_CAS");
                             RecoveryLedgerR341.record(tx,selected.hash,selected.seq,selected.owner,"BYTES_RESTORED_NOT_MODEL_ACCEPTED",
-                                    selected.location,sourceEvidence,selected.hash,length,"EXACT_READBACK_AND_LIVE_DEPENDENCIES",System.currentTimeMillis());
+                                    selected.location,sourceEvidence,selected.hash,length,"EXACT_CURRENT_ROOT_AND_CHILD_BYTES_AND_LIVE_DEPENDENCIES",System.currentTimeMillis());
                             return 1;
                         },1);
                         try(SQLiteDatabase fresh=SQLiteDatabase.openDatabase(db.getPath(),null,SQLiteDatabase.OPEN_READONLY|SQLiteDatabase.NO_LOCALIZED_COLLATORS)){

@@ -249,32 +249,50 @@ public final class RuntimeR27 implements AutoCloseable {
             // Same process gate as the writer. Avoid re-decoding a 1MiB pinned
             // original while its metadata commit is known to be inadmissible.
             // The actual writer still rechecks, so a race remains fail-closed.
-            String latest = latestIssue(w.ro); if (latest == null) return ResearchPoolR27.Outcome.idle("WAITING_DRAWS", 0, 0);
-            if(WriterHoldFaultsR31.deferResearch() && !com.ethk3.novaonepro.DatabaseCoordinator.replayDatasetDueR341(latest))
-                return ResearchPoolR27.Outcome.idle("DEPENDENCY(WRITER_HOLD_FAULT_BACKLOG)|sourceHead="+latest,0,-1);
-            long latestOrd = TargetIssueResolver.sequenceOrdinalSU1(latest);
+            String latest = latestIssue(w.ro);
             ReplayDatasetR27 cur = pendingData != null ? pendingData : evoData;
-            if(cur==null){
-                String savedHash=null;
-                try(Cursor x=w.ro.rawQuery("SELECT dataset_hash FROM r27_evolution_cursor WHERE loop IN (?,?) ORDER BY CASE loop WHEN ? THEN 0 ELSE 1 END LIMIT 1",new String[]{LOOP,"MAIN",LOOP})){if(x.moveToFirst())savedHash=x.getString(0);}
-                if (savedHash != null) {
-                    ResearchInputPinR30R1.Pin pin = ResearchInputPinR30R1.loadCurrent(w.ro, savedHash);
-                    if (pin != null) {
-                        FeatureCacheR27 recovered = featureCacheR31(pin.data, 48);
-                        boolean published = false;
-                        try {
-                            ModelSurfaceStoreR30.bindHistorical(w.ro, recovered);
-                            publishRecoveredReplayKnowledgeR31(w, pin, "RECOVERED_COMMITTED_PIN");
-                            publishDatasetInputR335(recovered);
-                            com.ethk3.novaonepro.DatabaseCoordinator.replayDatasetUnavailableR341(latest);
-                            published = true;
-                            return ResearchPoolR27.Outcome.progress(1, pin.data.ordinals[pin.data.size() - 1]);
-                        } finally {
-                            if (!published) recovered.close();
-                        }
-                    }
+            EvolutionPublicationStoreR31.CursorState original = cur == null
+                    ? EvolutionPublicationStoreR31.CursorState.capture(w.ro,LOOP) : null;
+            boolean currentCursor = original != null && original.exists;
+            if(original != null && !currentCursor)original=EvolutionPublicationStoreR31.CursorState.capture(w.ro,"MAIN");
+            String admissionHead=latest;
+            ResearchInputPinR30R1.LoadResult loaded=null;
+            if(admissionHead==null&&original!=null&&original.exists) {
+                try(Cursor descriptor=w.ro.rawQuery("SELECT to_issue FROM r27_replay_dataset WHERE dataset_hash=?",new String[]{original.dataset})) {
+                    if(descriptor.moveToFirst())admissionHead=descriptor.getString(0);
+                }
+                if(admissionHead==null&&currentCursor) {
+                    loaded=ResearchInputPinR30R1.loadCurrentResult(w.ro,original.dataset);
+                    if(loaded.state!=ResearchInputPinR30R1.LoadState.READY)return waitingForExactPinR344(original.dataset,loaded.state.name());
+                    ReplayDatasetR27 data=loaded.pin.data;
+                    admissionHead=data.issues[data.size()-1];
                 }
             }
+            if(admissionHead==null)return ResearchPoolR27.Outcome.idle("WAITING_DRAWS",0,0);
+            if(WriterHoldFaultsR31.deferResearch()&&!com.ethk3.novaonepro.DatabaseCoordinator.replayDatasetDueR341(admissionHead))
+                return ResearchPoolR27.Outcome.idle("DEPENDENCY(WRITER_HOLD_FAULT_BACKLOG)|sourceHead="+admissionHead,0,-1);
+            if(original!=null&&original.exists) {
+                if(loaded==null)loaded=ResearchInputPinR30R1.loadCurrentResult(w.ro,original.dataset);
+                if(loaded.state==ResearchInputPinR30R1.LoadState.READY) {
+                    ResearchInputPinR30R1.Pin pin=loaded.pin;
+                    FeatureCacheR27 recovered=featureCacheR31(pin.data,48);
+                    boolean published=false;
+                    try {
+                        ModelSurfaceStoreR30.bindHistorical(w.ro,recovered);
+                        publishRecoveredReplayKnowledgeR31(w,pin,"RECOVERED_COMMITTED_PIN");
+                        publishDatasetInputR335(recovered);
+                        com.ethk3.novaonepro.DatabaseCoordinator.replayDatasetUnavailableR341(admissionHead);
+                        published=true;
+                        return ResearchPoolR27.Outcome.progress(1,pin.data.ordinals[pin.data.size()-1]);
+                    }finally{if(!published)recovered.close();}
+                }
+                if(currentCursor&&(loaded.state!=ResearchInputPinR30R1.LoadState.SOURCE_INVALIDATED||original.step!=1L)) {
+                    com.ethk3.novaonepro.DatabaseCoordinator.replayDatasetUnavailableR341(admissionHead);
+                    return waitingForExactPinR344(original.dataset,loaded.state.name());
+                }
+            }
+            if(latest==null)return ResearchPoolR27.Outcome.idle("WAITING_DRAWS",0,0);
+            long latestOrd=TargetIssueResolver.sequenceOrdinalSU1(latest);
 
             // A previously published larger pin remains available to its unfinished generation.
             // Prepare its bounded successor even when the newest issue has not changed.
@@ -319,8 +337,8 @@ public final class RuntimeR27 implements AutoCloseable {
                 // Restore that committed input without manufacturing new timestamps or another receipt.
                 ResearchInputPinR30R1.Pin pinned=ResearchInputPinR30R1.loadCurrent(w.ro,d.datasetHash);
                 if(pinned!=null){
-                    SplitR27 original=SplitR27.of(d,null);
-                    String sealed=original.describe(),degraded=SplitR27.of(d,java.util.Collections.singleton(original.holdoutBlock)).describe();
+                    SplitR27 originalSplit=SplitR27.of(d,null);
+                    String sealed=originalSplit.describe(),degraded=SplitR27.of(d,java.util.Collections.singleton(originalSplit.holdoutBlock)).describe();
                     try(Cursor saved=w.ro.rawQuery("SELECT from_issue,to_issue,rows,segments,split FROM r27_replay_dataset WHERE dataset_hash=?",new String[]{d.datasetHash})){
                         if(!saved.moveToFirst()||!d.issues[0].equals(saved.getString(0))||!d.issues[d.size()-1].equals(saved.getString(1))||saved.getInt(2)!=d.size()||saved.getInt(3)!=d.segments()||!(sealed.equals(saved.getString(4))||degraded.equals(saved.getString(4))))
                             throw new DatasetPublicationIntegrityR31("PERSISTED_INPUT_HEADER_MISMATCH");
@@ -353,6 +371,10 @@ public final class RuntimeR27 implements AutoCloseable {
         }
     }
 
+    private static ResearchPoolR27.Outcome waitingForExactPinR344(String hash,String state) {
+        return ResearchPoolR27.Outcome.idle("DEPENDENCY(r27-replay-dataset)|expectedPin="+hash+"|pinSourceState="+state,0,-1);
+    }
+
     private static void publishRecoveredReplayKnowledgeR31(ResearchPoolR27.Worker worker,
             ResearchInputPinR30R1.Pin pin,String mode)throws InterruptedException {
         RuntimeCoordinatorR26.Claim claim=RuntimeCoordinatorR26.currentClaimR30();
@@ -360,24 +382,32 @@ public final class RuntimeR27 implements AutoCloseable {
         ResearchWriteQueueR27.Batch metadata=new ResearchWriteQueueR27.Batch();
         metadata.guardBefore(db->{
             RuntimeCoordinatorR26.requireFence(db,claim);
-            ResearchInputPinR30R1.require(db,pin.data.datasetHash,pin.revision);
+            ResearchInputPinR30R1.requirePinned(db,pin);
             return 0;
         });
         String payload=ReplayKnowledgeStoreR31.appendProjectionR31(metadata,pin.data,pin.revision,mode,pin.recordedAt);
         String input=pin.data.datasetHash+"|pinSourceRevision="+pin.revision+"|pinRecordedAt="+pin.recordedAt+"|mode="+mode;
-        if(!ReplayKnowledgeStoreR31.isPublishedR31(worker.ro,payload,pin.recordedAt)) {
-            // A valid old receipt can outlive this replaceable projection. Bind an actual
-            // transition after the last durable commit when regenerating a displaced row.
-            try(Cursor receipt=worker.ro.rawQuery("SELECT commit_key FROM r31_commit_receipt ORDER BY rowid DESC LIMIT 1",null)) {
-                input+="|materializeAfter="+(receipt.moveToFirst()?receipt.getString(0):"EMPTY");
-            }
+        if(ReplayKnowledgeStoreR31.isPublishedR31(worker.ro,payload,pin.recordedAt)){
+            // The projection includes the same input, revision, mode, source and timestamp.
+            // Revalidate the active owner and exact input before reusing it.
+            requireRecoveredProjection(worker.ro,claim,pin,payload);
+            return;
+        }
+        // Regenerate a displaced projection with the latest durable write bound to the retry.
+        try(Cursor receipt=worker.ro.rawQuery("SELECT commit_key FROM r31_commit_receipt ORDER BY rowid DESC LIMIT 1",null)) {
+            input+="|materializeAfter="+(receipt.moveToFirst()?receipt.getString(0):"EMPTY");
         }
         submitReplayDataset(worker,DatabaseCoordinator.ReplayDatasetPhaseR344.RECOVERY,metadata,input);
         // A matching receipt skips its original SQL and guards. Admit in-memory
         // consumers only while this owner, original pin and stored projection still agree.
-        RuntimeCoordinatorR26.requireFence(worker.ro,claim);
-        ResearchInputPinR30R1.require(worker.ro,pin.data.datasetHash,pin.revision);
-        if(!ReplayKnowledgeStoreR31.isPublishedR31(worker.ro,payload,pin.recordedAt))
+        requireRecoveredProjection(worker.ro,claim,pin,payload);
+    }
+
+    private static void requireRecoveredProjection(SQLiteDatabase read,RuntimeCoordinatorR26.Claim claim,
+            ResearchInputPinR30R1.Pin pin,String payload) {
+        RuntimeCoordinatorR26.requireFence(read,claim);
+        ResearchInputPinR30R1.requirePinned(read,pin);
+        if(!ReplayKnowledgeStoreR31.isPublishedR31(read,payload,pin.recordedAt))
             throw new ResearchStoreR30R1.StaleResearch();
     }
 
@@ -428,16 +458,16 @@ public final class RuntimeR27 implements AutoCloseable {
     final class EvolutionTask implements ResearchPoolR27.Task {
         public String id() { return "r27-evolution"; }
         public ResearchPoolR27.Outcome step(ResearchPoolR27.Worker w) throws Exception {
-            if (evoCache == null) {
-                String expectedPin = "";
-                try(Cursor registered=w.ro.rawQuery("SELECT dataset_hash FROM r27_evolution_cursor WHERE loop=?",new String[]{LOOP})){
-                    if(registered.moveToFirst())expectedPin=registered.getString(0);
-                }
-                return ResearchPoolR27.Outcome.idle("DEPENDENCY(r27-replay-dataset)"
-                        + "|expectedPin=" + (expectedPin == null || expectedPin.isEmpty() ? "WAIT_FIRST_PUBLICATION" : expectedPin),
-                        0,-1);
-            }
             final EvolutionPublicationStoreR31.CursorState expectedEvolutionCursor=EvolutionPublicationStoreR31.CursorState.capture(w.ro,LOOP);
+            ResearchInputPinR30R1.LoadState sourceState=expectedEvolutionCursor.exists
+                    ?ResearchInputPinR30R1.currentSourceState(w.ro,expectedEvolutionCursor.dataset):null;
+            if(evoCache==null)return waitingForExactPinR344(expectedEvolutionCursor.dataset,
+                    sourceState==null?"WAIT_FIRST_PUBLICATION":sourceState.name());
+            if(sourceState!=null&&sourceState!=ResearchInputPinR30R1.LoadState.READY) {
+                boolean auditedInvalidation=sourceState==ResearchInputPinR30R1.LoadState.SOURCE_INVALIDATED
+                        &&(expectedEvolutionCursor.step==1L||expectedEvolutionCursor.dataset.equals(evoCache.data.datasetHash));
+                if(!auditedInvalidation)return waitingForExactPinR344(expectedEvolutionCursor.dataset,sourceState.name());
+            }
             EvolutionLoopR27 committed=evo;
             final boolean restoredObserverBoundaryR31=committed==null;
             if (committed == null) {

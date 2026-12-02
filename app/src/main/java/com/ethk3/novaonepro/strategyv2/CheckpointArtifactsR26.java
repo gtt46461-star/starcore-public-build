@@ -161,6 +161,21 @@ public final class CheckpointArtifactsR26 {
     public static byte[] resolve(DbStore store,byte[] value)throws IOException {return reference(value)?forStore(store).resolve(value):value;}
     public static Prepared prepareLease(DbStore store,byte[] value)throws IOException {return forStore(store).prepareLease(value);}
     private ChunkedCheckpointR26.Store readStore(){return new ChunkedCheckpointR26.Store(){public String put(byte[] bytes)throws IOException{throw new IOException("R26_READ_ONLY_CHUNK_STORE");}public InputStream open(String hash)throws IOException{return new ByteArrayInputStream(readHash(hash));}};}
+    /** Verify the current child bytes and the assembled state digest before an exact recovery receipt. */
+    void verifyRecoveryClosureR344(byte[] body,long deadline)throws IOException {
+        if(!ChunkedCheckpointR26.isManifest(body))return;
+        ChunkedCheckpointR26.Store originals=readStore();
+        try(InputStream state=ChunkedCheckpointR26.open(body,new ChunkedCheckpointR26.Store(){
+            @Override public String put(byte[] bytes)throws IOException{throw new IOException("R26_READ_ONLY_CHUNK_STORE");}
+            @Override public InputStream open(String hash)throws IOException{
+                CheckpointRecoveryR335.check(deadline);
+                return originals.open(hash);
+            }
+        })){
+            byte[] buffer=new byte[32768];
+            while(state.read(buffer)!=-1)CheckpointRecoveryR335.check(deadline);
+        }
+    }
     public Prepared prepareLegacy(LegacyReplayStateR26 state)throws IOException {
         return prepareState(state::writeInflated);
     }
