@@ -413,13 +413,24 @@ public final class R344PreparedDatasetTest {
                 });
                 ResearchPoolR27 pool=new ResearchPoolR27(store,OWNER,1);
                 try {
-                    for(Map.Entry<String,Object> entry:groupedConsumerFixture(store,pool.new Worker(store.readable(),"engineering-consumer")).entrySet())
-                        checks.record(entry.getKey(),entry.getValue());
-                    checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",com.ethk3.novaonepro.RuntimeObservationScopeR341.databaseIdentity(store.readable()),
-                            "R03 production measurement, family proposal and BORN transaction on disposable generated draws");
+                    Map<String,Object> facts=groupedConsumerFixture(store,pool.new Worker(store.readable(),"engineering-consumer"));
+                    recordGroupedConsumer(checks,facts,com.ethk3.novaonepro.RuntimeObservationScopeR341.databaseIdentity(store.readable()));
                 } finally {RuntimeCoordinatorR26.unbindBackgroundClaimR31();pool.close();}
             } finally {store.close();}
         });
+    }
+
+    static void recordGroupedConsumer(Field173NativeEvidence.Checks checks,Map<String,Object> facts,String databaseIdentity) throws Exception {
+        Map<?,?> report=(Map<?,?>)facts.get("report");
+        checks.equal(facts.get("runId"),report.get("runId"),"Reopened producer identity");
+        checks.equal(facts.get("receipt"),report.get("consumerReceiptHash"),"Reopened the original consumer receipt");
+        checks.equal(1L,report.get("consumed"),"Exactly one produced run was consumed");
+        checks.equal(0L,facts.get("consumedAfterStale"),"A changed input refused the prepared birth");
+        checks.equal(0L,facts.get("rowsAfterAbort"),"The final callback rolled back the entire publication");
+        checks.equal(1L,facts.get("receiptsAfterReplay"),"The duplicate commit reused its sole receipt");
+        for(Map.Entry<String,Object> entry:facts.entrySet()) checks.record(entry.getKey(),entry.getValue());
+        checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",databaseIdentity,
+                "R03 production measurement, family proposal and BORN transaction on disposable generated draws");
     }
 
     private static void stagePublication(ResearchPoolR27.Worker w,EvolutionPublicationStoreR31.Prepared publication) throws Exception {

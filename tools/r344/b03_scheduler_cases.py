@@ -46,6 +46,20 @@ def status(raw, name):
     return values[0]
 
 
+def case_readback(raw, case, identity):
+    prefix=b"INSTRUMENTATION_STATUS: field173Event="
+    events=[json.loads(line[len(prefix):]) for line in raw.splitlines() if line.startswith(prefix)]
+    observed=status(raw,"field173Readback")
+    require([row.get("event") for row in events]==["CASE_ENTER","CASE_ASSERTIONS_COMPLETE"],"NATIVE_EVENTS_"+case)
+    require(all(row.get("case")==case and all(row.get(k)==v for k,v in identity.items())
+                for row in [*events,observed]),"NATIVE_EVENT_IDENTITY_"+case)
+    completed=events[-1]
+    assertions=completed.get("assertionCount")
+    require(completed.get("status")=="PASS" and type(assertions) is int
+            and assertions>=(6 if case=="consumer" else 1),"NATIVE_ASSERTIONS_"+case)
+    return observed
+
+
 def context(build):
     return {"sourceCommit":build["sourceCommit"], "sourceTree":build["sourceTree"],
             "apkSha256":build["apkSha256"], "run":str(build["ciRun"]), "batch":"B03"}
@@ -72,8 +86,7 @@ def run_device(serial, build, output):
             (output/("b03-"+case+".log")).write_bytes(result.stdout)
             result.check_returncode()
             verify_native_log(result.stdout)
-            readback=status(result.stdout,"field173Readback")
-            require(all(readback.get(k)==v for k,v in identity.items()) and readback.get("case")==case, "DEVICE_IDENTITY")
+            readback=case_readback(result.stdout,case,identity)
             cases[case]={"argv":argv,"exitCode":result.returncode,"sha256":digest(result.stdout),
                          "readback":readback["readback"],"scope":readback["dataScope"]}
         except (ValueError, KeyError, RuntimeError, subprocess.SubprocessError) as error:
@@ -190,8 +203,7 @@ def verify(current,get_bytes,apk,run,verify_native_log):
     for key,item in native["cases"].items():
         raw=get_bytes("b03-"+key+".log")
         verify_native_log(raw)
-        obs=status(raw,"field173Readback")
-        signed(obs)
+        obs=case_readback(raw,key,{k:native[k] for k in ("sourceCommit","sourceTree","apkSha256","run","batch")})
         require(item["exitCode"]==0 and item["sha256"]==digest(raw) and METHODS[key] in " ".join(item["argv"])
                 and obs["case"]==key and obs["dataScope"]==item["scope"] and obs["readback"]==item["readback"],"NATIVE_REOPEN_"+key)
         facts[key]=obs["readback"]
