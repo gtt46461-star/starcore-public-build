@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "266df30ffa49fb5cdb03bc078b4338327e3e97f1",
+  "sourceCommit": "9016ad24ccec0a632ed8a4e32cd6227bde688a60",
   "issues": {
     "R344-014": {
       "originIds": [
@@ -117,7 +117,7 @@
         "R344-016",
         "R344-017"
       ],
-      "blob": "1aef3cadb285fb0c8837c27f2cdbba2d40f6e44a"
+      "blob": "9c165bb80550559c9022a3691a73480e5d7e251c"
     },
     "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java": {
       "reason": "仅原 backlog 退回的 ADMISSION/ROLLED_BACK 可重用同一冻结批，未知提交仍重开已有收据。 / 绑定六种真实准备阶段、owner、fence、输入、负载、commitKey；保留冻结、结算及到期门槛。 / 从成功写入的研究原件经原始 commit receipt 联结当前 owner/source；真实 R03 产物、分组 BORN 消费与原 writer 回执联结，旧输入拒绝归档在同事务内保全，分开计数等待与准备。",
@@ -136,7 +136,7 @@
         "R344-016",
         "R344-017"
       ],
-      "blob": "282456f083ad82bc86215d504c2157d08841a205"
+      "blob": "24c276f48bb534f16838f5052912acdcdcc8629f"
     },
     "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java": {
       "reason": "从成功写入的研究原件经原始 commit receipt 联结当前 owner/source；真实 R03 产物、分组 BORN 消费与原 writer 回执联结，旧输入拒绝归档在同事务内保全，分开计数等待与准备。",
@@ -251,7 +251,7 @@
         "R344-016",
         "R344-017"
       ],
-      "blob": "a9820025a6167d81a6cc9da5ae51b39c540bf928"
+      "blob": "d4b93c8d3fb281da1a3573a2a1e622600be7d5de"
     },
     "release/release_manifest.json": {
       "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
@@ -261,7 +261,7 @@
         "R344-016",
         "R344-017"
       ],
-      "blob": "75222408b4224365eb4bff1e9612b765bbab761b"
+      "blob": "bc41807a1ac52846f9b142eb79157098acf22226"
     },
     "release/research_dependencies_r967.json": {
       "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
@@ -291,7 +291,7 @@
         "R344-016",
         "R344-017"
       ],
-      "blob": "b6a8dd9e02e5547c984ea72b13a88e8a630e266d"
+      "blob": "a1d257e949e93a4fa96da973be7a0295527e714a"
     },
     "tools/r344/build_identity.py": {
       "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
@@ -321,7 +321,7 @@
         "R344-016",
         "R344-017"
       ],
-      "blob": "e6604cc9c6d6884dd18beffce1c59a60741027a0"
+      "blob": "d820423f2d8e366265ea72345c319f22586454bd"
     }
   }
 }

@@ -1,0 +1,55 @@
+{
+  "issue": "R344-017",
+  "scope": "REPAIRED_TEST_PRESENTER_ON_243_SQLITE_READBACK_ORIGINAL_FIELD173_EVIDENCE_RUNNER",
+  "presenter": "R344PreparedDatasetTest.recordGroupedConsumer",
+  "detail": "Native SQLite readback was captured on candidate 243. Android instrumentation I/O is provided by a host adapter. Production database neither replaced nor reset.",
+  "commands": [
+    {
+      "argv": [
+        "bash",
+        "/tmp/r344-field-evidence/verify-repair.sh",
+        "after",
+        "B03/host/grouped-consumer-243.json"
+      ],
+      "exitCode": 0,
+      "events": [
+        {
+          "sourceCommit": "266df30ffa49fb5cdb03bc078b4338327e3e97f1",
+          "event": "CASE_ENTER"
+        },
+        {
+          "sourceCommit": "266df30ffa49fb5cdb03bc078b4338327e3e97f1",
+          "event": "CASE_ASSERTIONS_COMPLETE",
+          "assertionCount": 6,
+          "status": "PASS"
+        }
+      ],
+      "rawSha256": "3d97432c55259085cc01807f4b551fc6421ce596a671edca6ef03ddabe0fa74b"
+    },
+    {
+      "argv": [
+        "bash",
+        "/tmp/r344-field-evidence/verify-repair.sh",
+        "broken",
+        "B03/host/grouped-consumer-243.json"
+      ],
+      "exitCode": 1,
+      "failedAssertion": "Reopened the original consumer receipt",
+      "emittedCompletion": false,
+      "rawSha256": "3c0253201fb81018fec7ce519a2d18c3d3d303cdef1ebdebe2c2c64deb9eddc0"
+    }
+  ],
+  "consumed": 1,
+  "sameCompiledRepair": {
+    "sourceCommit": "708560650eb0e6dc53e7cbe0aa06a09eb78ea57d",
+    "scope": "INSTRUMENTATION_IO_HOST_ADAPTER_REAL_ANDROID_TEST_CLASSES_AND_NATIVE_SQLITE",
+    "positiveExit": 0,
+    "negativeExit": 1,
+    "assertionCount": 6,
+    "producerCommitKey": "b26b533043b17787005049dfe7b5b7d8d4a2681a78ce05e6d40efe1c95fc938c",
+    "consumerCommitKey": "d232ad15d07a5618978362c84844885e843d6d25dce0e7fab6c4bcff9c327cab",
+    "consumerReceipt": "b8f5b499052706bff1ea045745d85b9858cc80b530d0b4a2d3f9915ce017e1cd",
+    "positiveOutputSha256": "98d64966e259daf1b9d3503856ea515aa2d44c7a20279140a6cc94d685f60e93",
+    "negativeOutputSha256": "50d7e06a824dae2852fca70b1b723ffd74e4f156d24fed4abeece87ae80067d5"
+  }
+}

@@ -274,7 +274,7 @@
       "openedAt": "2026-12-02T02:09:15.620445+00:00",
       "previousAcceptanceSha256": "b18589ee45b66d978bb979acaf0e0dba618faea69ba6b33774258017d644de6e",
       "sourceAtBegin": "2dee8485f564198ce3e99e027ff2bc3949b91628",
-      "status": "BLOCKED"
+      "status": "ACTIVE"
     },
     "B04": {
       "status": "NOT_STARTED"
@@ -509,6 +509,11 @@
         "sourceCommit": "266df30ffa49fb5cdb03bc078b4338327e3e97f1"
       },
       "operation": "BLOCK"
+    },
+    {
+      "at": "2026-12-02T05:23:50.640698+00:00",
+      "batch": "B03",
+      "operation": "RESUME"
     }
   ],
   "naturalQuality": "NOT_PROVEN",

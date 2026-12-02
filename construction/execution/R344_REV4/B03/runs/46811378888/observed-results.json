@@ -1,0 +1,174 @@
+{
+  "run": 46811378888,
+  "sourceCommit": "266df30ffa49fb5cdb03bc078b4338327e3e97f1",
+  "sourceTree": "6ff24b7d7de24f262c100bcbcda9278112fe8b66",
+  "apkSha256": "bab6755827859c153a13182ef784d7e4a6c3e1772887c243ee414e2d8b99bba6",
+  "artifactId": 15574920923,
+  "artifactSha256": "7e3e8259bb1f23279c417304b295a30810650450291a29edfe260463497b229b",
+  "scope": "DISPOSABLE_ORIGINAL_SIGNED_ANDROID_ENGINEERING",
+  "devicePassed": {
+    "fair": {
+      "assertions": 1
+    },
+    "funnel": {
+      "dataRows": 2,
+      "broadPressureMs": 30726,
+      "settlementStatus": "SATURATED_ACTIVE_SETTLEMENT",
+      "after": {
+        "admitted": 1,
+        "artifactCommitted": 1,
+        "artifactWindowLimit": 32,
+        "attempt": 102,
+        "claim": 1,
+        "commitKey": "b5d694032fbb53f271921e78d16a39bd253c8b447b62f33cd18f185879caf4f6",
+        "consumed": 0,
+        "control": 1,
+        "fence": 2,
+        "inputSnapshot": "65d16c0c19d9dc7e5f27d7ced2c2632b3f316ecf75c3dc91948907379fa7e334",
+        "lastArtifactHash": "bc23c8ce8b5479786c505674a38a30f26f265cf4dc574e594c3725d4fa1431f5",
+        "noNewEvent": 1,
+        "prepared": 1,
+        "recordedAt": 1796187885240,
+        "runId": "361ad9e1a271a941489bbae09824aecd4d89e5312020de92a9b5b625cfbcd089",
+        "sourceCommit": "266df30ffa49fb5cdb03bc078b4338327e3e97f1",
+        "throughOrdinal": 3628901,
+        "unverified": 0,
+        "wait": 99
+      },
+      "mixed": {
+        "admitted": 1,
+        "artifactCommitted": 1,
+        "artifactWindowLimit": 32,
+        "attempt": 102,
+        "claim": 1,
+        "commitKey": "b5d694032fbb53f271921e78d16a39bd253c8b447b62f33cd18f185879caf4f6",
+        "consumed": 0,
+        "control": 1,
+        "fence": 2,
+        "inputSnapshot": "65d16c0c19d9dc7e5f27d7ced2c2632b3f316ecf75c3dc91948907379fa7e334",
+        "lastArtifactHash": "bc23c8ce8b5479786c505674a38a30f26f265cf4dc574e594c3725d4fa1431f5",
+        "noNewEvent": 1,
+        "prepared": 1,
+        "recordedAt": 1796187885240,
+        "runId": "361ad9e1a271a941489bbae09824aecd4d89e5312020de92a9b5b625cfbcd089",
+        "sourceCommit": "266df30ffa49fb5cdb03bc078b4338327e3e97f1",
+        "throughOrdinal": 3628901,
+        "unverified": 1,
+        "wait": 99
+      },
+      "corrupt": {
+        "admitted": 1,
+        "artifactCommitted": 0,
+        "artifactWindowLimit": 32,
+        "attempt": 102,
+        "claim": 1,
+        "consumed": 0,
+        "control": 1,
+        "noNewEvent": 1,
+        "prepared": 1,
+        "sourceCommit": "266df30ffa49fb5cdb03bc078b4338327e3e97f1",
+        "unverified": 2,
+        "wait": 99
+      },
+      "crossSource": {
+        "admitted": 1,
+        "artifactCommitted": 0,
+        "artifactWindowLimit": 32,
+        "attempt": 102,
+        "claim": 1,
+        "consumed": 0,
+        "control": 1,
+        "noNewEvent": 1,
+        "prepared": 1,
+        "sourceCommit": "266df30ffa49fb5cdb03bc078b4338327e3e97f1",
+        "unverified": 1,
+        "wait": 99
+      }
+    },
+    "placeholder": {
+      "assertions": 12
+    },
+    "retry": {
+      "pendingBefore": 35,
+      "rejection": "RESOURCE_QUEUE/ADMISSION/ROLLED_BACK/R31_WRITER_HOLD_FAULT_BACKLOG_PENDING_DURABLE_DRAIN",
+      "cursor": 1,
+      "resolved": "COMMITTED",
+      "commitKey": "1b68b2a6c382b9af11e061430dcf81bc1a4f116e4637a9db9706c3e427a74a39",
+      "payloadHash": "e99cbf47c12a05e567cb44b6435d8a71134b9a40d1051c20f119271a709a5654"
+    },
+    "startup": {
+      "assertions": 4
+    }
+  },
+  "deviceFailed": [
+    "consumer"
+  ],
+  "baseline": {
+    "logicalPayloadBytes": 5007998976,
+    "databaseFileBytes": 5029736448,
+    "reopenedUnits": 116,
+    "coldSamples": 5,
+    "mainReadyP95Ns": 145214679,
+    "researchReadyP95Ns": 2815646927
+  },
+  "namedOriginals": {
+    "b03-native.json": "e48b60888f41d35806ad73ca60bfabebeb02700802122adcf0af62f6898091e8",
+    "b03-unit-kills.jsonl": "89a0e54c3094da08717565197bd72da183c1b70817322d5c1011e11542346a63",
+    "b03-cold-ready.jsonl": "672905c0fe063bad7c6dd024b7a3e9e35e9ce48a8ecfa36d1c2b2b6e4fb90788",
+    "b03-upgrade-startup.json": "b57bb68ebaaabc405acd263b70249919226187785cfe95ea80f1b0a2176d94aa",
+    "b03-legacy-size.json": "c3d2a55b1f96dfa25bc8b99393bc8c7d7e586f2a823abe353221a4cb8c7cb680",
+    "b01-scenario-outcomes.json": "b454b2b9b43c14f24dd4989fc3f419f943aad4dbe5a327ab3d4811c383e1c532",
+    "signed-report-readbacks.json": "a788ee36a9727cdc71f3ae9baf88aa63032e6c17e2aeca35fdbd64d6ab9fd9e4",
+    "signed-report-resume-readback.json": "2351099ac43b2751a97b79f95e0935751f27f9370a08167e974383bcc30501ec",
+    "b03-consumer.log": "abbb6f6d20005bf6c4ca53fb4b589c47e6492985b06b4c0e14789c1241e6497a",
+    "b03-fair.log": "b129686684943e7321397169d82ab52dc99dab53dadb7cc4c9330ed7a54531c0",
+    "b03-funnel.log": "ed393d8c743d52bab01e65df0526d87415214fc1d2e67ecbf96acc2dd2f9645a",
+    "b03-placeholder.log": "3391cfc70683ef2073a177ccaa065b998207c8ba4371e15c2f90ccc22715cf95",
+    "b03-retry.log": "28c34acdd9965c26ca90a10a67e040a8aeefbf2f39339321836807a8f26d426c",
+    "b03-startup.log": "ae09813bd4e0687820889de32a37e9b58f2b898d781d612cd7c714991899bba8"
+  },
+  "deviceFailureVerified": {
+    "consumer": {
+      "failureType": "AssertionError",
+      "reason": "Missing actual assertions, scope or readback",
+      "completedEvidenceEvents": 0
+    }
+  },
+  "signedReportReadbacks": [
+    {
+      "file": "baseline.zip",
+      "installedApkSha256": "47b6de4984ad9235faf8feda723804d0765eec539805e94b29f80bc5a2ad784a",
+      "checks": 96
+    },
+    {
+      "file": "candidate-1.zip",
+      "installedApkSha256": "bab6755827859c153a13182ef784d7e4a6c3e1772887c243ee414e2d8b99bba6",
+      "checks": 96
+    },
+    {
+      "file": "candidate-2.zip",
+      "installedApkSha256": "bab6755827859c153a13182ef784d7e4a6c3e1772887c243ee414e2d8b99bba6",
+      "checks": 96
+    },
+    {
+      "file": "candidate-3.zip",
+      "installedApkSha256": "bab6755827859c153a13182ef784d7e4a6c3e1772887c243ee414e2d8b99bba6",
+      "checks": 96
+    },
+    {
+      "file": "candidate-4.zip",
+      "installedApkSha256": "bab6755827859c153a13182ef784d7e4a6c3e1772887c243ee414e2d8b99bba6",
+      "checks": 96
+    },
+    {
+      "file": "candidate-5.zip",
+      "installedApkSha256": "bab6755827859c153a13182ef784d7e4a6c3e1772887c243ee414e2d8b99bba6",
+      "checks": 96
+    },
+    {
+      "file": "candidate-6.zip",
+      "installedApkSha256": "bab6755827859c153a13182ef784d7e4a6c3e1772887c243ee414e2d8b99bba6",
+      "checks": 96
+    }
+  ]
+}
