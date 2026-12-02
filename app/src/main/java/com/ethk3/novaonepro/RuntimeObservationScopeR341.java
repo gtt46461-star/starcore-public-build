@@ -120,7 +120,7 @@ public final class RuntimeObservationScopeR341 {
         try{
             start=decodeProcessScopeR344(mainScope);
             sample=decodeProcessScopeR344(businessScope);
-        }catch(org.json.JSONException | IllegalArgumentException unavailable){
+        }catch(IllegalArgumentException | ClassCastException unavailable){
             return result;
         }
         if(!sample.identified() || observer==null || unknown(observer.bootId)
@@ -169,13 +169,16 @@ public final class RuntimeObservationScopeR341 {
         return result;
     }
 
-    private static RuntimeObservationScopeR341 decodeProcessScopeR344(String encoded) throws org.json.JSONException {
-        org.json.JSONObject row=new org.json.JSONObject(encoded);
-        if(!"R341_RUNTIME_SCOPE_1".equals(row.getString("schema")) || !"PROCESS_SAMPLE".equals(row.getString("scopeKind")))
+    private static RuntimeObservationScopeR341 decodeProcessScopeR344(String encoded) {
+        Object parsed=com.ethk3.novaonepro.strategyv2.JsonR27.parse(encoded);
+        if(!(parsed instanceof Map))throw new IllegalArgumentException("R344_BACKGROUND_PROCESS_SCOPE");
+        Map<?,?> row=(Map<?,?>)parsed;
+        if(!"R341_RUNTIME_SCOPE_1".equals(row.get("schema")) || !"PROCESS_SAMPLE".equals(row.get("scopeKind"))
+                || !(row.get("sampleWallAt") instanceof Long) || !(row.get("sampleMonoAt") instanceof Long))
             throw new IllegalArgumentException("R344_BACKGROUND_PROCESS_SCOPE");
-        return new RuntimeObservationScopeR341(row.getString("releaseId"), row.getString("sourceCommit"),
-                row.getString("processEpoch"),row.getString("bootId"),row.getString("databaseIdentity"),
-                row.getLong("sampleWallAt"),row.getLong("sampleMonoAt"),null);
+        return new RuntimeObservationScopeR341((String)row.get("releaseId"), (String)row.get("sourceCommit"),
+                (String)row.get("processEpoch"),(String)row.get("bootId"),(String)row.get("databaseIdentity"),
+                (Long)row.get("sampleWallAt"),(Long)row.get("sampleMonoAt"),null);
     }
 
     /** The bounded app recorder receives both handled and uncaught exceptions. Its rows cannot supply a fatal rate. */

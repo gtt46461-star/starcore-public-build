@@ -3101,7 +3101,7 @@ public final class AutoFetchService extends Service {
                 return;
             }
             Models.ApiResult latestResult = null;
-            if(!running||userRequestedStopV5||generationR31!=fetchGenerationR31){
+            if(!liveFetchGenerationR344(generationR31)){
                 roundOutcome=generationR31!=fetchGenerationR31?"STALE_GENERATION_BEFORE_HTTP":"SERVICE_STOPPED_BEFORE_HTTP";
                 FETCH_R30.end(true);return;
             }
@@ -3112,12 +3112,13 @@ public final class AutoFetchService extends Service {
                 headReadMs = TimeSourceR811.monoNowMs() - headStarted;
                 timedTarget = local == null || !local.isValid() ? "" : AppConfig.nextIssueText(local.issue);
                 round = new ApiClient.LatestRoundR342(TimeSourceR811.monoNowMs());
+                clocks.put("httpDeadlineMono",round.deadline);
                 latestResult = apiClient.fetchLatest(timedTarget, round);
             } finally {
                 FETCH_R30.end(latestResult != null && latestResult.ok && latestResult.latestDraw != null);
             }
 
-            if(!running||userRequestedStopV5||generationR31!=fetchGenerationR31){
+            if(!liveFetchGenerationR344(generationR31)){
                 roundOutcome=generationR31!=fetchGenerationR31?"STALE_GENERATION_AFTER_HTTP":"SERVICE_STOPPED_AFTER_HTTP";
                 return;
             }
@@ -3188,13 +3189,18 @@ public final class AutoFetchService extends Service {
             final String[] dispatchedIssueR57 = {""};
             // Submit the finite-window request and clock update as soon as the latest
             // draw is durable. Historical writes must not precede this callback.
+            if(!liveFetchGenerationR344(generationR31)){
+                roundOutcome="FETCH_GENERATION_INVALIDATED_BEFORE_WRITE";
+                return;
+            }
             long ingestStarted = TimeSourceR811.monoNowMs();
             List<Models.Draw> incidentalHistory = latestResult.draws;
             saveApiResultDraws(latestResult, new Runnable() {
                 @Override public void run() {
+                    if(!liveFetchGenerationR344(generationR31))return;
                     Models.Draw durable = getAuthoritativeLatest(latestForDispatchR57);
                     handleLatestDrawAfterSave(durable, previousForDispatchR57,
-                            recoveredForDispatchR57, "R57_DURABLE_LATEST_BEFORE_HISTORY");
+                            recoveredForDispatchR57, "R57_DURABLE_LATEST_BEFORE_HISTORY", generationR31);
                     if (durable != null) dispatchedIssueR57[0] = safe(durable.issue);
                 }
             }, false, false, clocks);
@@ -3202,6 +3208,10 @@ public final class AutoFetchService extends Service {
             if (readback instanceof Long) {
                 tailStarted = (Long) readback;
                 ingestMs = tailStarted - ingestStarted;
+            }
+            if(!liveFetchGenerationR344(generationR31)){
+                roundOutcome="DURABLE_DRAW_WAITING_ORIGINAL_OWNER_RECOVERY";
+                return;
             }
             postLatestHistoryR342(incidentalHistory, generationR31);
 
@@ -3214,7 +3224,7 @@ public final class AutoFetchService extends Service {
             // The changed-draw callback samples the clock once per new issue.
             if (authoritativeLatest != null
                     && !safe(authoritativeLatest.issue).equals(dispatchedIssueR57[0])) {
-                handleLatestDrawAfterSave(authoritativeLatest, oldLatest, recovered, "latest");
+                handleLatestDrawAfterSave(authoritativeLatest, oldLatest, recovered, "latest", generationR31);
             }
 
             boolean staleRecoveryAttempted = false;
@@ -3259,12 +3269,22 @@ public final class AutoFetchService extends Service {
         }
     }
 
+    private boolean liveFetchGenerationR344(long generation) {
+        return running && !userRequestedStopV5 && fetchGenerationR31==generation;
+    }
+
+    private void handleLatestDrawAfterSave(Models.Draw authoritativeLatest,Models.Draw oldLatest,
+                                           boolean recovered,String source) {
+        handleLatestDrawAfterSave(authoritativeLatest,oldLatest,recovered,source,fetchGenerationR31);
+    }
+
     private void handleLatestDrawAfterSave(
             Models.Draw authoritativeLatest,
             Models.Draw oldLatest,
             boolean recovered,
-            String source) {
-        if (authoritativeLatest == null || !authoritativeLatest.isValid()) {
+            String source,
+            long generation) {
+        if (!liveFetchGenerationR344(generation) || authoritativeLatest == null || !authoritativeLatest.isValid()) {
             return;
         }
 
@@ -3296,7 +3316,7 @@ public final class AutoFetchService extends Service {
             if(analysisHandler!=null){
                 final Models.Draw base=authoritativeLatest;
                 analysisHandler.postAtFrontOfQueue(()->{
-                    if(!running||userRequestedStopV5)return;
+                    if(!liveFetchGenerationR344(generation))return;
                     try{BaselineShadowR34.freeze(store,base);}
                     catch(RuntimeException failure){recordCriticalCatchR926("R34_S0_FREEZE",base.issue,failure);}
                 });
@@ -3305,12 +3325,12 @@ public final class AutoFetchService extends Service {
             // An analysis read or writer wait must not queue the current settlement behind it.
             Handler settlementOwner=settlementRecoveryHandlerR908;
             boolean posted=settlementOwner!=null && settlementOwner.postAtFrontOfQueue(()->{
-                if(running&&!userRequestedStopV5)queueConfirmedSettlementR57(authoritativeLatest);
+                if(liveFetchGenerationR344(generation))queueConfirmedSettlementR57(authoritativeLatest);
             });
             try {
-                postAnalysisForIssue(authoritativeLatest.issue, "R71_DURABLE_DRAW_IMMEDIATE_ANALYSIS", true);
+                if(liveFetchGenerationR344(generation))postAnalysisForIssue(authoritativeLatest.issue, "R71_DURABLE_DRAW_IMMEDIATE_ANALYSIS", true);
             } finally {
-                if(!posted)queueConfirmedSettlementR57(authoritativeLatest);
+                if(!posted && liveFetchGenerationR344(generation))queueConfirmedSettlementR57(authoritativeLatest);
             }
         }
         b13RecordBusinessBeat(store, "FETCH_SUCCEEDED", authoritativeLatest.issue);
@@ -3639,8 +3659,9 @@ public final class AutoFetchService extends Service {
                     latestCommitReturnWall=TimeSourceR811.wallNowMs();
                 }
                 Models.Draw committed = store.getDrawByIssue(result.latestDraw.issue);
-                latestDurableR50 = committed != null && committed.isValid()
-                        && java.util.Arrays.equals(committed.numbers, result.latestDraw.numbers);
+                latestDurableR50 = clocks!=null?DrawPollingReplayR67.alreadyDurable(committed,result.latestDraw)
+                        :committed!=null && committed.isValid()
+                        && java.util.Arrays.equals(committed.numbers,result.latestDraw.numbers);
                 if (!latestDurableR50) {
                     getAuthoritativeLatest(result.latestDraw); // exact pending state + existing retention owner
                     throw new IllegalStateException("R50_LATEST_DRAW_NOT_DURABLE|issue=" + result.latestDraw.issue);
@@ -3658,6 +3679,7 @@ public final class AutoFetchService extends Service {
                 }
                 if (row > 0L) inserted++;
                 if (durableLatestConsumerR57 != null) {
+                    if (clocks != null && !liveFetchGenerationR344((Long)clocks.get("generation")))return;
                     if (clocks != null) clocks.put("dispatchMono", TimeSourceR811.monoNowMs());
                     durableLatestConsumerR57.run();
                     if (clocks != null) clocks.put("dispatchReturnedMono", TimeSourceR811.monoNowMs());
@@ -3697,7 +3719,7 @@ public final class AutoFetchService extends Service {
                 // ingest diagnostics do not re-enter or delay the business transaction.
                 store.trySetTelemetryStatesR77(ingestState);
             } else {
-            try {
+                try {
                     store.setStates(ingestState);
                 } catch (DatabaseCoordinator.WriteRejectedR31 failure) {
                     if (!latestDurableR50 || !"LOCK_BUSY".equals(failure.category)

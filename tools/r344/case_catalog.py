@@ -48,8 +48,10 @@ def catalog(plan, repo):
     b01_coverage = "tools/r344/test_coverage_query.py"
     b02=pin["repairBatch"] in ("B02","B03","B04")
     b03=pin["repairBatch"] in ("B03","B04")
-    if pin["repairBatch"] == "B04":
-        runner_files += ["tools/r344/b04_realtime_cases.py",
+    b04=pin["repairBatch"]=="B04"
+    realtime_runner="tools/r344/b04_realtime_cases.py"
+    if b04:
+        runner_files += [realtime_runner,
                          "app/src/androidTest/java/com/ethk3/novaonepro/R343RealAuthorityInstrumentedTest.java",
                          "app/src/androidTest/java/com/ethk3/novaonepro/R343UniqueOwnerInstrumentedTest.java",
                          "app/src/androidTest/java/com/ethk3/novaonepro/R30DecisionChainAndroidTest.java",
@@ -88,8 +90,8 @@ def catalog(plan, repo):
         b01_case = b01 and batch=="B01"
         checks.append({"caseId":card,"issueId":card,"batch":batch,"requirements":row["acceptance"],
                        "sourceFiles":issue["source_files"],"host":host if batch=="B00" else b01_coverage if b01_case and card=="R344-003" else None,
-                       "signedAndroid":android if card=="R344-001" or b01_case else storage_runner if b02 and batch=="B02" else scheduler_runner if b03 and batch=="B03" else None,
-                       "runnerStatus":"REGISTERED" if batch=="B00" or b01_case or (b02 and batch=="B02") or (b03 and batch=="B03") else "PENDING_IMPLEMENTATION",
+                       "signedAndroid":android if card=="R344-001" or b01_case else storage_runner if b02 and batch=="B02" else scheduler_runner if b03 and batch=="B03" else realtime_runner if b04 and batch=="B04" else None,
+                       "runnerStatus":"REGISTERED" if batch=="B00" or b01_case or (b02 and batch=="B02") or (b03 and batch=="B03") or (b04 and batch=="B04") else "PENDING_IMPLEMENTATION",
                        "field":"SEPARATE_DEVICE_EVIDENCE","natural":"SEPARATE_NATURAL_EVIDENCE"})
     result = {"schema":"R344_CASE_CATALOG_1","cases":checks,
             "runners":{
@@ -113,6 +115,13 @@ def catalog(plan, repo):
                                         "signed-report-resume-raw.zip.cms"]}},
             "runnerSourceSha256":{p:digest((repo/p).read_bytes()) for p in runner_files},
             "originalInventories":contract_inventory(plan)}
+    if b04:
+        result["runners"][realtime_runner]={"layer":"DISPOSABLE_API34_INSTALLED_SIGNED_APK",
+            "entry":android,"outputs":["b04-native.json","b04-round-clock-positive.json",
+                "b04-round-clock-negative.json","b04-ranked-stage-positive.json","b04-ranked-stage-negative.json",
+                "b04-no-ui-progress-positive.json","b04-no-ui-progress-negative.json",
+                "b04-drain-source-positive.json","b04-drain-source-negative.json",
+                "b04-process-recovery-originals.json","b04-writer-timing-originals.json"]}
     if b03:
         result["runners"][scheduler_runner]={"layer":"DISPOSABLE_API34_INSTALLED_SIGNED_APK","entry":android,
             "outputs":["b03-native.json","b03-unit-kills.jsonl","b03-upgrade-startup.json","b03-cold-ready.jsonl"]}

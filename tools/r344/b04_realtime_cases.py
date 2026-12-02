@@ -12,7 +12,6 @@ import re
 import subprocess
 import uuid
 
-from b03_scheduler_cases import case_readback, disposable
 
 NATIVE = {
     "business-scope": "R344B04RealtimeNativeTest#heartbeatWithoutBusinessRecordsDoesNotShowProgress",
@@ -27,6 +26,26 @@ NATIVE = {
     "backlog": "R344B04RealtimeNativeTest#backlogPreservesOriginalAndSettlesOnce",
     "ready": "R344B04RealtimeNativeTest#readyPreservesOriginalAndSettlesOnce",
     "rolling": "strategyv2.R344LiveCacheInstrumentedTest#sourceRevisionAndPITIdentityControlRollingLiveReuse",
+}
+
+
+def native_originals(*cases):
+    return tuple("b04-native-" + name + ".log" for name in cases)
+
+
+# Required filenames are the REV4 originals. Native logs also remain available for independent reopening.
+REFS = {
+    "R344-018": ("b04-round-clock-positive.json", "b04-round-clock-negative.json", "b04-native.json")
+                + native_originals("http-round", "fetch-writer"),
+    "R344-019": ("b04-ranked-stage-positive.json", "b04-ranked-stage-negative.json", "b04-native.json")
+                + native_originals("rank-certified", "rank-base", "rank-expired", "rank-duplicate"),
+    "R344-020": ("b04-no-ui-progress-positive.json", "b04-no-ui-progress-negative.json", "b04-native.json")
+                + native_originals("business-scope"),
+    "R344-021": ("b04-process-recovery-originals.json", "b04-native.json") + native_originals("process-window"),
+    "R344-022": ("b04-writer-timing-originals.json", "b04-native.json") + native_originals("fetch-writer"),
+    "R344-023": ("b04-drain-source-positive.json", "b04-drain-source-negative.json", "b04-native.json")
+                + native_originals("current", "backlog", "ready"),
+    "R344-024": ("b04-native.json",) + native_originals("rolling"),
 }
 
 
@@ -89,8 +108,7 @@ def loopback_provider(serial):
                 thread.join(timeout=5)
 
 
-def read_native(raw, case, identity):
-    from b01_report_cases import verify_native_log
+def read_native(raw, case, identity, verify_native_log, case_readback):
     verify_native_log(raw)
     observed = case_readback(raw, case, identity)
     scope = observed["dataScope"]
@@ -155,7 +173,8 @@ def read_native(raw, case, identity):
 
 
 def run_device(serial, build, output):
-    from b01_report_cases import instrument_command
+    from b01_report_cases import instrument_command, verify_native_log
+    from b03_scheduler_cases import case_readback, disposable
     disposable(serial)
     require(build["fieldRepair211"]["repairBatch"] == "B04", "CANDIDATE_BATCH")
     identity = {"sourceCommit": build["sourceCommit"], "sourceTree": build["sourceTree"],
@@ -172,7 +191,7 @@ def run_device(serial, build, output):
                 result = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=540)
                 log.write_bytes(result.stdout)
                 result.check_returncode()
-            result_fields = read_native(result.stdout, case, identity)
+            result_fields = read_native(result.stdout, case, identity, verify_native_log, case_readback)
             cases[case] = dict(result_fields, argv=argv, exitCode=result.returncode, sha256=digest(result.stdout))
         except subprocess.TimeoutExpired as error:
             log.write_bytes(error.output or b"")
@@ -184,7 +203,7 @@ def run_device(serial, build, output):
     return failures
 
 
-def verify_native_cases(current, get_bytes, apk, run):
+def verify_native_cases(current, get_bytes, apk, run, verify_native_log, case_readback):
     receipt = json.loads(get_bytes("b04-native.json"))
     expected = {"sourceCommit": current["sourceCommit"], "sourceTree": current["sourceTree"],
                 "apkSha256": apk, "run": str(run), "batch": "B04"}
@@ -193,7 +212,23 @@ def verify_native_cases(current, get_bytes, apk, run):
     for case, method in NATIVE.items():
         row = receipt["cases"][case]
         raw = get_bytes("b04-native-" + case + ".log")
-        actual = read_native(raw, case, expected)
+        actual = read_native(raw, case, expected, verify_native_log, case_readback)
         require(row["exitCode"] == 0 and row["sha256"] == digest(raw)
                 and "com.ethk3.novaonepro." + method in row["argv"]
                 and all(row[k] == v for k, v in actual.items()), "NATIVE_ORIGINAL_" + case)
+
+
+def verify_card_identity(current, get_bytes, apk, run):
+    expected = {"sourceCommit": current["sourceCommit"], "sourceTree": current["sourceTree"],
+                "apkSha256": apk, "run": str(run), "batch": "B04"}
+    for case, files in REFS.items():
+        for name in files:
+            if name == "b04-native.json" or name.endswith(".log"):
+                continue
+            receipt = json.loads(get_bytes(name))
+            require(receipt.get("caseId") == case and all(receipt.get(key) == value for key, value in expected.items()),
+                    "CARD_IDENTITY_" + name)
+            originals = receipt["originalHashes"]
+            require(isinstance(originals, dict) and bool(originals) and name not in originals and
+                    all(re.fullmatch(r"[A-Za-z0-9_.-]+", fn) and digest(get_bytes(fn)) == identity
+                        for fn, identity in originals.items()), "CARD_ORIGINALS_CHANGED_" + name)

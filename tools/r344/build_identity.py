@@ -32,6 +32,8 @@ def case_originals(batch):
         return case_owner("b02_storage_cases").REFS
     if batch == "B03":
         return case_owner("b03_scheduler_cases").REFS
+    if batch == "B04":
+        return case_owner("b04_realtime_cases").REFS
     raise ValueError("FIELD211_CURRENT_BATCH_CASE_RUNNER_REQUIRED")
 
 PLAN = "c7fd5e8d08e3d8cc361a6b4d6c8fd978fb8fe93f"
@@ -246,7 +248,10 @@ def signed_originals(current, batch, get_bytes, apk_sha, run):
     require(json.loads(get_bytes("baseline-check.json"))["source_verification"] == "PASS",
             "FIELD211_BASELINE_CHECK_REQUIRED")
     if current["repairBatch"] == "B04":
-        case_owner("b04_realtime_cases").verify_native_cases(current,get_bytes,apk_sha,run)
+        realtime=case_owner("b04_realtime_cases")
+        realtime.verify_native_cases(current,get_bytes,apk_sha,run,case_owner("b01_report_cases").verify_native_log,
+                                     case_owner("b03_scheduler_cases").case_readback)
+        realtime.verify_card_identity(current,get_bytes,apk_sha,run)
     if current["repairBatch"] in ("B03","B04"):
         case_owner("b03_scheduler_cases").verify(current,get_bytes,apk_sha,run,case_owner("b01_report_cases").verify_native_log)
     if current["repairBatch"] in ("B02","B03","B04"):
