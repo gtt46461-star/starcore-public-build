@@ -159,7 +159,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3730492ab97ee4d6007cc5f30e780728a6926ea19a2b565cf2c0bd1a29bad141",
+      "after_sha256": "638f68721117c6f4b77367ad0b3cda062b1f0ccbb22c2947bc07729c4f395284",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
@@ -4695,12 +4695,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5fa64e4e28badc8c6a899b8907cd2a247ae1cf12a6b244e30dcde865936752ae",
+      "after_sha256": "b444b10278698c5e580eee2d6e0352506453512df0093d60d4860533787f8c77",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricEvaluatorR29.java",
-      "rationale": "Bind metric value projections to the original SQL observation envelope and acknowledge that their derived hashes are not separately authenticated original receipts.",
-      "reviewer": "STARCORE R34.2 B11 source review"
+      "rationale": "R344-022 distinguishes current scoped hold and wait P95 bounds, exclusions and missing anchors using the persisted histogram counts.",
+      "reviewer": "STARCORE B04 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -5577,12 +5577,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a9d5dc37eab26e26423dfaa115c375616270e9207ca9a3151b0125deb2872936",
+      "after_sha256": "7619de53525da6508890383d785feab5c1638fab15f3183272da34f577640751",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
-      "rationale": "Shorten post-canonical writer occupancy and read back the training-to-freeze and runtime registration evidence. Retain the existing dependency role and invalidate prior numerical qualification.",
-      "reviewer": "STARCORE R34.4 exact 211 source review"
+      "rationale": "R344-022 carries the independently pinned main-writer scope into the existing report content reader.",
+      "reviewer": "STARCORE B04 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -6657,12 +6657,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5e2a21f322dc59c6f44575407044d39c62359c23247e715b2c42df31a430abc2",
+      "after_sha256": "fb3b98ada341d58fea5378374d965ae3de05d7982f87635e36cad5ce36824fa9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldLedgerR30.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "R344-022 retains scoped closed histogram samples with producer identity and monotonic bounds, keeping the inherited raw timing histograms.",
+      "reviewer": "STARCORE B04 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "5e24b47e0090897e33f096fbc017b729f2a287af8fe136831f431ac95951762e",
+  "reviewed_input_provenance_sha256": "21200248228cf39cd4d56078a435c66ff2776cabd13f9f96e0424a1fe5d474f3",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

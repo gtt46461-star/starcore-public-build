@@ -2613,6 +2613,7 @@ public final class AutoFetchService extends Service {
                 java.util.Arrays.toString(writerFaultControlR334.snapshot()));
             String mainSnapshot = MainWriterFaultProjectionR342.capture(getApplicationContext(), localStore.readable(),
                     writerFaultControlR334 == null ? null : writerFaultControlR334.snapshot());
+            com.ethk3.novaonepro.strategyv2.WriterHoldLedgerR30.bindMainWriterScope(mainSnapshot);
             if (mainSnapshot != null) projection.put(MainWriterFaultProjectionR342.KEY, mainSnapshot);
             localStore.trySetTelemetryStatesR77(projection);
         } catch(RuntimeException failure) {

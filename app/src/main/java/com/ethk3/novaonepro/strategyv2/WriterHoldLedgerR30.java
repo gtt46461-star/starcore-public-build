@@ -33,6 +33,27 @@ public final class WriterHoldLedgerR30 {
 
     private WriterHoldLedgerR30() {}
 
+    private static Map<String,Object> mainWriterScope;
+    static final String[] SCOPE_FIELDS = {"releaseId","sourceCommit","databaseIdentity","bootId","processEpoch"};
+
+    /** Use the same independently captured main-process identity as the report pin. */
+    public static synchronized void bindMainWriterScope(String envelope) {
+        Map<String,Object> next = new LinkedHashMap<>();
+        if (envelope != null) {
+            Map<?,?> wrapper = (Map<?,?>)JsonR27.parse(envelope);
+            String original = (String)wrapper.get("original");
+            if (original != null && StatsR27.sha256(original).equals(wrapper.get("sha256"))) {
+                Map<?,?> sample = (Map<?,?>)JsonR27.parse(original);
+                for (String field : SCOPE_FIELDS) {
+                    Object value = sample.get(field);
+                    if (!(value instanceof String) || ((String)value).isEmpty() || "UNRESOLVED".equals(value)) break;
+                    next.put(field,value);
+                }
+            }
+        }
+        mainWriterScope = next.size()==SCOPE_FIELDS.length ? java.util.Collections.unmodifiableMap(next) : null;
+    }
+
     public static final class Stat {
         public final String operation;
         public final boolean critical;
@@ -51,6 +72,9 @@ public final class WriterHoldLedgerR30 {
         final AtomicLongArray waitHist = new AtomicLongArray(BOUNDS.length);
         /** First source owner (file#method) observed over the 50 ms soft budget; captured only on that rare path. */
         volatile String overBudgetOwner;
+        private Map<String,Object> scope;
+        private long firstMono, lastMono;
+        private boolean mixedScope;
         Stat(String operation, boolean critical) { this.operation = operation; this.critical = critical; }
         public long count() { return count.get(); }
         public long holdMax() { return holdMax.get(); }
@@ -63,6 +87,11 @@ public final class WriterHoldLedgerR30 {
         public Map<String,Object> histogram(){
             Map<String,Object> out=new LinkedHashMap<>();List<Object> bounds=new ArrayList<>(),holds=new ArrayList<>(),waits=new ArrayList<>();
             for(int i=0;i<BOUNDS.length;i++){bounds.add(BOUNDS[i]==Long.MAX_VALUE?null:BOUNDS[i]);holds.add(holdHist.get(i));waits.add(waitHist.get(i));}
+            if (!mixedScope && scope != null && firstMono > 0 && lastMono >= firstMono) {
+                out.put("scopeR344",scope);
+                out.put("firstObservationMono",firstMono);
+                out.put("lastObservationMono",lastMono);
+            }
             out.put("version",HISTOGRAM_VERSION);out.put("upperInclusiveMs",bounds);out.put("lastBucketLowerExclusiveMs",30000L);out.put("holdCounts",holds);out.put("waitCounts",waits);out.put("processSession",PROCESS_SESSION);out.put("durability","FLUSHED_WINDOWS_ONLY; unflushed memory is UNKNOWN after process death");Map<String,Object> outcomes=new LinkedHashMap<>();outcomes.put("version","R31_WRITER_COMMIT_OUTCOME_V1");outcomes.put("committedKnown",committedKnown.get());outcomes.put("rolledBackKnown",rolledBackKnown.get());outcomes.put("outcomeUnknown",outcomeUnknown.get());out.put("commitOutcomes",outcomes);return out;
         }
         public double holdMean() { long n = count.get(); return n == 0 ? 0 : holdSum.get() / (double) n; }
@@ -99,6 +128,14 @@ public final class WriterHoldLedgerR30 {
             else s.outcomeUnknown.incrementAndGet();
             if (!critical && hold > BACKGROUND_HOLD_BUDGET_MS) { s.overBudget.incrementAndGet(); if (s.overBudgetOwner == null) s.overBudgetOwner = ownerFrame(); }
             if (!critical && hold > BACKGROUND_HOLD_HARD_MS) s.overHard.incrementAndGet();
+            if (s.count.get()==1) s.scope=mainWriterScope;
+            else if (!java.util.Objects.equals(s.scope,mainWriterScope)) s.mixedScope=true;
+            if (s.scope!=null && !s.mixedScope) {
+                long now=com.ethk3.novaonepro.TimeSourceR811.monoNowMs();
+                if (s.count.get()==1) s.firstMono=now;
+                if (now<s.lastMono) s.mixedScope=true;
+                s.lastMono=now;
+            }
         } catch (RuntimeException ignored) {
             // 诊断失败不能影响写入结果。
         }

@@ -197,9 +197,77 @@ public final class MetricEvaluatorR29 {
             default:break; // Device, migration and export receipts are unavailable in the database read view.
         }
     }
+    private static Map<String,Object> writerWindowR344(ReportR27.R30Input in) {
+        Map<String,Object> result=new LinkedHashMap<>();
+        Map<String,Object> anchor=map(in.data.get("writerScopeR344"));
+        result.put("scope","CAPTURED_CRITICAL_WINDOWS_WITH_MATCHING_MAIN_WRITER_PIN");
+        if (!"OBSERVED_AS_OF_SNAPSHOT_INTERVAL".equals(anchor.get("observationState"))
+                || count(anchor.get("snapshotPinEarliestMonoMs"))<=0) {
+            result.put("status","UNKNOWN_SNAPSHOT_CLOCK_ANCHOR");
+            return result;
+        }
+        long[] hold=new long[WriterHoldLedgerR30.BOUNDS.length],wait=new long[hold.length];
+        long samples=0,uncounted=0;
+        for (Object raw:rows(in,"writerWindows")) {
+            Map<String,Object> row=map(raw);
+            if (count(row.get("critical"))!=1) continue;
+            try {
+                Map<String,Object> hist=map(JsonR27.parse((String)row.get("histogram_json")));
+                Map<String,Object> scope=map(hist.get("scopeR344"));
+                boolean matches=true;
+                for(String field:WriterHoldLedgerR30.SCOPE_FIELDS)
+                    matches &= scope.get(field) instanceof String && scope.get(field).equals(anchor.get(field));
+                long start=count(hist.get("firstObservationMono")),end=count(hist.get("lastObservationMono"));
+                long n=count(row.get("count"));
+                if (!matches || n<=0 || start<=0 || end<start || end>count(anchor.get("snapshotPinEarliestMonoMs"))
+                        || !(row.get("process_session") instanceof String)
+                        || !row.get("process_session").equals(hist.get("processSession"))) { uncounted++; continue; }
+                List<?> bounds=(List<?>)hist.get("upperInclusiveMs");
+                List<?> h=(List<?>)hist.get("holdCounts"),w=(List<?>)hist.get("waitCounts");
+                if (h.size()!=hold.length || w.size()!=wait.length || bounds.size()!=hold.length) {uncounted++;continue;}
+                long sh=0,sw=0;
+                for(int i=0;i<hold.length;i++) {
+                    if (i==hold.length-1 ? bounds.get(i)!=null : count(bounds.get(i))!=WriterHoldLedgerR30.BOUNDS[i])
+                        throw new IllegalArgumentException("WRITER_BOUNDS");
+                    long x=count(h.get(i)),y=count(w.get(i));
+                    if(x<0||y<0)throw new IllegalArgumentException("WRITER_BUCKET");
+                    sh=Math.addExact(sh,x);sw=Math.addExact(sw,y);
+                }
+                if(sh!=n||sw!=n){uncounted++;continue;}
+                long next=Math.addExact(samples,n);
+                for(int i=0;i<hold.length;i++){ hold[i]+=count(h.get(i)); wait[i]+=count(w.get(i)); }
+                samples=next;
+            } catch(RuntimeException invalid){uncounted++;}
+        }
+        result.put("excludedOrUnverifiedWindows",uncounted);
+        result.put("holdObservations",samples);
+        result.put("waitObservations",samples);
+        result.put("status",samples>0?"MEASURED_MATCHING_CLOSED_WINDOWS":"UNKNOWN_NO_MATCHING_OBSERVATIONS");
+        if(samples>0){
+            result.put("holdP95IntervalMs",bucketP95(hold,samples));
+            result.put("waitP95IntervalMs",bucketP95(wait,samples));
+        }
+        return result;
+    }
+
+    private static Map<String,Object> bucketP95(long[] counts,long total) {
+        long target=total-total/20,seen=0;
+        for(int i=0;i<counts.length;i++) {
+            seen+=counts[i];
+            if(seen>=target){
+                Map<String,Object> interval=new LinkedHashMap<>();
+                interval.put("lowerExclusive",i==0?-1L:WriterHoldLedgerR30.BOUNDS[i-1]);
+                interval.put("upperInclusive",i==counts.length-1?null:WriterHoldLedgerR30.BOUNDS[i]);
+                return interval;
+            }
+        }
+        throw new IllegalStateException("WRITER_HISTOGRAM_SUM");
+    }
+
     static void writer(ReportR27.R30Input in,Map<String,Object> r){
         double max=Double.NEGATIVE_INFINITY;long n=0,failures=0;boolean knownFailures=true,openUpper=false;List<Object> windows=new ArrayList<>();
         for(Object x:rows(in,"writerWindows")){Map<String,Object> row=map(x);if(count(row.get("critical"))!=1)continue;windows.add(row);Number wait=number(row.get("wait_p95"));if(wait!=null){if(wait.longValue()==Long.MAX_VALUE)openUpper=true;else max=Math.max(max,wait.doubleValue());}Object raw=row.get("histogram_json");if(raw instanceof String)try{Map<String,Object> hist=map(JsonR27.parse((String)raw));Object buckets=hist.get("waitCounts");if(buckets instanceof List){long total=0,before=0;List<?> b=(List<?>)buckets;for(int i=0;i<b.size();i++){long v=count(b.get(i));if(v>=0){total+=v;if(i<b.size()-1)before+=v;}}if(total>0&&Math.ceil(total*0.95)>before)openUpper=true;}}catch(RuntimeException unreadable){r.put("histogramReadStatus","UNKNOWN_MALFORMED_STORED_HISTOGRAM");}long c=count(row.get("count"));if(c>=0)n+=c;long f=count(row.get("failures"));if(f<0)knownFailures=false;else failures+=f;}
+        r.put("matchingWriterWindowR344",writerWindowR344(in));
         r.put("observations",windows);r.put("windowDefinition","captured critical writer windows; bounded display with total/omitted index");
         if(Double.isFinite(max)&&n>0)observed(r,max,knownFailures?failures:null,n,n,"CRITICAL_WRITER_WAIT_MS",max>200||knownFailures&&failures>0?"FAIL":"RECORDED_UNVALIDATED",knownFailures?"窗口最大wait_p95及真实失败数；完整24h/SLO覆盖另验":"旧窗口缺failures，不能把缺失写成0，不能宣称24h失败0");
         if(openUpper){observed(r,null,knownFailures?failures:null,n,n,"CRITICAL_WRITER_WAIT_MS","FAIL","P95落在>30000ms开口桶；保持真实失败，以区间表达，不显示Long.MAX_VALUE为实测耗时");r.put("lowerExclusiveMs",30000L);r.put("upperInclusiveMs",null);}
