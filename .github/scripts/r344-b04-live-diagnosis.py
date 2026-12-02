@@ -71,7 +71,8 @@ with tempfile.TemporaryDirectory(prefix="r344-live-original-") as temporary:
             subprocess.run(adb + ["pull", remote, scratch / (dbname + ending)], check=True, timeout=60,
                            stdout=subprocess.DEVNULL)
     app_state, critical, receipt_counts, runtime = {}, [], [], []
-    labels = re.compile(r"(?:HTTP|R[0-9]{2,4}|CP[0-9]+|WAIT|DRAW|FETCH|SQLITE|B02|F01)_[A-Z0-9_]{2,120}")
+    requests, attempts, timeline = [], [], []
+    labels = re.compile(r"(?:HTTP|R[0-9]{2,4}|CP[0-9]+|WAIT|DRAW|FETCH|SQLITE|B02|F01|TARGET|PREDRAW|HISTORY|CANONICAL|SETTLEMENT|OWNER|LOCK)_[A-Z0-9_]{2,120}")
     classes = re.compile(r"(?:android|java|com\.ethk3)[A-Za-z0-9_.$]*(?:Exception|Error|R31)")
     def typed(value):
         raw = str(value or "")
@@ -108,12 +109,35 @@ with tempfile.TemporaryDirectory(prefix="r344-live-original-") as temporary:
                     "SELECT state_key,state_value FROM app_state WHERE state_key IN "
                     "('draw_save_error','r908_current_exact_retry_status','r905_new_draw_settlement_error',"
                     "'cp12_draw_retention_reason','analysis_last_error','r34_last_draw_source_to_commit',"
-                    "'last_error','r30_foldback_error','r26_teacher_blocked')"):
+                    "'last_error','r30_foldback_error','r26_teacher_blocked','analysis_status','analysis_summary',"
+                    "'r365_last_analysis_failure','r365_last_claim_code','r365_last_analysis_transition',"
+                    "'r947_analysis_window_refresh_error')"):
                 app_state[key] = typed(value)
             for domain, code, exception, detail in db.execute(
                     "SELECT domain,error_code,throwable_class,detail FROM v57_critical_error_r815 ORDER BY id DESC LIMIT 100"):
                 critical.append({"domain": re.findall(r"[A-Z0-9_]{2,90}", domain)[:2],
                                  "codes": typed(code + "|" + exception + "|" + detail)})
+            if "v57_analysis_request_r36" in tables:
+                for issue, base, status, count, requested, deadline, started, finished, stage, error, first in db.execute(
+                        "SELECT target_issue,base_issue,status,attempts,request_at,deadline_at,started_at,finished_at,"
+                        "last_stage,error_code,first_error_code FROM v57_analysis_request_r36 "
+                        "ORDER BY target_issue DESC LIMIT 10"):
+                    requests.append({"target": issue, "base": base, "status": status, "attempts": count,
+                                     "requested": requested, "deadline": deadline, "started": started,
+                                     "finished": finished, "stage": stage, "errorCodes": typed(error),
+                                     "firstErrorCodes": typed(first)})
+            if "v57_attempt_resource_r927" in tables:
+                for issue, status, elapsed, reason, stages in db.execute(
+                        "SELECT target_issue,status,elapsed_ms,reason,stage_samples "
+                        "FROM v57_attempt_resource_r927 ORDER BY started_at DESC LIMIT 12"):
+                    attempts.append({"target": issue, "status": status, "elapsedMs": elapsed,
+                                     "reasonCodes": typed(reason), "lastStages": re.findall(r"[A-Z][A-Z0-9_]{2,85}", stages)[-20:]})
+            if "v57_runtime_event_r926" in tables:
+                for issue, event, stage, count in db.execute(
+                        "SELECT target_issue,event_type,stage,count(*) FROM v57_runtime_event_r926 "
+                        "WHERE event_type IN ('CANONICAL','ANALYSIS','REQUEST','ANALYSIS_REQUEST','SETTLED') "
+                        "GROUP BY target_issue,event_type,stage ORDER BY target_issue DESC,MIN(seq) LIMIT 60"):
+                    timeline.append([issue, event, stage, count])
             for table in sorted(tables):
                 if table.startswith(("sqlite_", "android_")):
                     continue
@@ -152,6 +176,7 @@ with tempfile.TemporaryDirectory(prefix="r344-live-original-") as temporary:
                 "logcatExceptionTypes": sorted(set(classes.findall(logcat)))[:40],
                 "logcatWriterOperations": operations[:30], "originalRoundClocks": original_rounds,
                 "phaseSummary": cadence.get("recentRoundPhases"), "cadenceReadback": cadence_readback,
+                "analysisRequests": requests, "analysisAttempts": attempts, "businessTimeline": timeline,
                 "measuredScope": "DISPOSABLE_FIXTURE_ONLY",
                 "originalController": json.loads((output / "controlled-provider.json").read_bytes())}
     (output / "readback.json").write_text(json.dumps(findings, ensure_ascii=False, sort_keys=True) + "\n")
