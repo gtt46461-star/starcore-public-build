@@ -264,6 +264,91 @@ public final class R344B04RealtimeNativeTest {
         });
     }
 
+    @Test public void realServiceDiesAfterTheDrawAndBeforeBackgroundSettlement() throws Exception {
+        android.app.Instrumentation instrument=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation();
+        android.content.Context app=instrument.getTargetContext().getApplicationContext();
+        org.junit.Assert.assertEquals("The preceding test must use the disposable package's real data root",
+                "/data/user/0/"+app.getPackageName(),app.getApplicationInfo().dataDir);
+        DbStore store=new DbStore(app);
+        final String issue=R30FaultMatrixTest.TARGET;
+        R30FaultMatrixTest.seed(store);
+        R30FaultMatrixTest.freeze(store);
+        android.app.Activity shown=instrument.startActivitySync(new android.content.Intent(app,MainActivity.class)
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
+        instrument.runOnMainSync(()->{
+            shown.findViewById(R.id.btn_start).performClick();
+            shown.startActivity(new android.content.Intent(android.content.Intent.ACTION_MAIN)
+                    .addCategory(android.content.Intent.CATEGORY_HOME).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
+        });
+        ServiceHeartbeatStore heartbeat=new ServiceHeartbeatStore(app);
+        long readyBy=SystemClock.elapsedRealtime()+20000L;
+        while(SystemClock.elapsedRealtime()<readyBy && (shown.hasWindowFocus() || heartbeat.processStartScopeR341().isEmpty()))
+            SystemClock.sleep(50);
+        org.junit.Assert.assertTrue(heartbeat.isUserEnabled());
+        org.junit.Assert.assertFalse(shown.hasWindowFocus());
+        org.junit.Assert.assertFalse(heartbeat.processStartScopeR341().isEmpty());
+        SQLiteDatabase db=store.readable();
+        String canonical=scalar(db,"SELECT record_hash FROM "+SHADOWS+" WHERE target_issue=?",issue);
+        org.junit.Assert.assertTrue(canonical.matches("[0-9a-f]{64}"));
+        R30FaultMatrixTest.actual(store);
+        org.junit.Assert.assertNull("Warm process must leave the already committed draw to the recovered service",
+                SettlementTaskStoreR36.terminal(store,issue));
+        org.json.JSONObject marker=new org.json.JSONObject().put("event","WARM_COMMITTED_BEFORE_SIGKILL")
+                .put("sourceCommit",BuildConfig.SOURCE_COMMIT_R26).put("pid",android.os.Process.myPid())
+                .put("processEpoch",ProcessBootIdentityR906.id()).put("issue",issue)
+                .put("databaseIdentity",RuntimeObservationScopeR341.databaseIdentity(db))
+                .put("freezeHash",canonical).put("elapsedMs",SystemClock.elapsedRealtime());
+        android.util.Log.i("R344_SERVICE_DEATH",marker.toString());
+        android.os.Process.killProcess(android.os.Process.myPid());
+        throw new AssertionError("Actual SIGKILL returned");
+    }
+
+    @Test public void recoveredServiceClosesTheOriginalWithNoActivityRestart() throws Exception {
+        android.app.Instrumentation instrument=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation();
+        android.os.Bundle args=androidx.test.platform.app.InstrumentationRegistry.getArguments();
+        android.content.Context app=instrument.getTargetContext().getApplicationContext();
+        String issue=R30FaultMatrixTest.TARGET;
+        ServiceHeartbeatStore heartbeat=new ServiceHeartbeatStore(app);
+        DbStore store=new DbStore(app);
+        try{
+            org.junit.Assert.assertTrue("Original UI enablement survived ordinary process termination",heartbeat.isUserEnabled());
+            int oldPid=Integer.parseInt(args.getString("r344InterruptedPid"));
+            org.junit.Assert.assertNotEquals(oldPid,android.os.Process.myPid());
+            String previousEpoch=args.getString("r344InterruptedEpoch");
+            org.junit.Assert.assertNotEquals(previousEpoch,ProcessBootIdentityR906.id());
+            SQLiteDatabase db=store.readable();
+            String canonical=scalar(db,"SELECT record_hash FROM "+SHADOWS+" WHERE target_issue=?",issue);
+            org.junit.Assert.assertEquals(args.getString("r344OriginalFreeze"),canonical);
+            org.junit.Assert.assertEquals(args.getString("r344OriginalDatabase"),RuntimeObservationScopeR341.databaseIdentity(db));
+            org.junit.Assert.assertNotNull("Confirmed draw survived the terminated process",store.getDrawByIssue(issue));
+            boolean recoveryControl=BootReceiver.reconcileAutoFetchService(app,"R344_ORDINARY_PROCESS_RECONNECT");
+            long end=SystemClock.elapsedRealtime()+60000L;
+            while(SystemClock.elapsedRealtime()<end && !SettlementTaskStoreR36.COMPLETED.equals(
+                    scalar(db,"SELECT status FROM "+TASKS+" WHERE target_issue=?",issue)))SystemClock.sleep(100);
+            org.junit.Assert.assertEquals(SettlementTaskStoreR36.COMPLETED,scalar(db,"SELECT status FROM "+TASKS+" WHERE target_issue=?",issue));
+            org.junit.Assert.assertEquals("1",scalar(db,"SELECT count(*) FROM "+DbHelper.TABLE_R35_OOS_LABEL+" WHERE target_issue=?",issue));
+            String settlement=scalar(db,"SELECT settlement_hash FROM "+TASKS+" WHERE target_issue=?",issue);
+            org.junit.Assert.assertTrue(settlement.matches("[0-9a-f]{64}"));
+            String writer=scalar(db,"SELECT s.process_epoch FROM "+RuntimeObservationScopeR341.EVENT_SCOPE
+                    +" s JOIN "+RuntimeEventLedgerR926.TABLE_EVENT+" e ON s.event_id=e.event_id"
+                    +" WHERE e.target_issue=? AND e.event_type='SETTLED' AND e.stage='COMPLETED' ORDER BY e.seq DESC LIMIT 1",issue);
+            org.junit.Assert.assertEquals(ProcessBootIdentityR906.id(),writer);
+            org.json.JSONObject marker=new org.json.JSONObject().put("event","COLD_OWNER_COMMITTED_ORIGINAL")
+                    .put("sourceCommit",BuildConfig.SOURCE_COMMIT_R26).put("pid",android.os.Process.myPid())
+                    .put("processEpoch",writer).put("issue",issue)
+                    .put("databaseIdentity",RuntimeObservationScopeR341.databaseIdentity(db))
+                    .put("freezeHash",canonical).put("settlementHash",settlement).put("recoveryRequested",recoveryControl)
+                    .put("elapsedMs",SystemClock.elapsedRealtime());
+            android.os.Bundle result=new android.os.Bundle();
+            result.putString("r344ServiceDeathReadback",marker.toString());
+            instrument.sendStatus(2,result);
+        }finally{
+            heartbeat.setUserEnabled(false);
+            BootReceiver.stopAutoFetchService(app);
+            store.close();
+        }
+    }
+
     private static android.os.Handler activeBackgroundProjectionR344() throws Exception {
         var instance=AutoFetchService.class.getDeclaredField("activeInstanceR82");
         instance.setAccessible(true);

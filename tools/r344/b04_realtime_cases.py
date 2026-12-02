@@ -430,6 +430,85 @@ def verify_original_process_faults(current, get_bytes, apk, run, verify_native_l
                 "PROCESS_FAULT_RECOMPUTED_" + key)
 
 
+def service_death_readback(warm_trace, cold_trace, home, verify_native_log):
+    require(b"OK (1 test)" not in warm_trace and b"com.starcore.research.r13" not in home,
+            "SERVICE_DEATH_LEFT_ACTIVITY_VISIBLE")
+    verify_native_log(cold_trace)
+    prefix = b"r344ServiceDeathReadback="
+    rows = [json.loads(line.partition(prefix)[2]) for line in cold_trace.splitlines() if prefix in line]
+    require(len(rows) == 1 and rows[0]["event"] == "COLD_OWNER_COMMITTED_ORIGINAL", "SERVICE_OWNER_RECOVERY_READBACK")
+    return rows[0]
+
+
+def run_service_process_recovery(serial, build, output):
+    from b01_report_cases import instrument_command, verify_native_log
+    from b03_scheduler_cases import disposable
+    disposable(serial)
+    require(build["fieldRepair211"]["repairBatch"] == "B04", "SERVICE_RECOVERY_BATCH")
+    adb = ["adb", "-s", serial]
+    originals = {}
+
+    def execute(name, args, timeout, *, success=True):
+        result = subprocess.run(adb + args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout)
+        filename = "b04-service-recovery-" + name + ".log"
+        (output / filename).write_bytes(result.stdout)
+        originals[name] = {"file":filename,"sha256":digest(result.stdout),"exitCode":result.returncode,
+                           "argv":adb+args}
+        if success:
+            result.check_returncode()
+        return result.stdout
+
+    def foreground(raw):
+        return b"\n".join(line for line in raw.splitlines() if b"topResumedActivity" in line or b"mResumedActivity" in line)
+
+    mode = {}
+    try:
+        for parameter, setter in (("wifi_on","wifi"),("mobile_data","data")):
+            value = subprocess.check_output(adb+["shell","settings","get","global",parameter], timeout=15).strip()
+            require(value in (b"0",b"1"), "SERVICE_RECOVERY_SETTING_SCOPE")
+            mode[setter] = value
+            if value == b"1":
+                subprocess.run(adb+["shell","svc",setter,"disable"],check=True,timeout=15)
+        scope = "R344-b04-service-death-" + uuid.uuid4().hex
+        probe = uuid.uuid4().hex
+        def instrument(method, extra=()):
+            argv = instrument_command(serial, "R344B04RealtimeNativeTest#" + method, scope, real=True)
+            argv[-1:-1] = ["-e","field173CoverProbe",probe,*extra]
+            return argv[len(adb):]
+
+        subprocess.run(adb+["logcat","-c"],check=True,timeout=15)
+        warm_trace = execute("interrupted", instrument("realServiceDiesAfterTheDrawAndBeforeBackgroundSettlement"),
+                             360, success=False)
+        logs = execute("signal", ["logcat","-d","-v","brief","-s","R344_SERVICE_DEATH:I"],15)
+        prefix = b'{"event":"WARM_COMMITTED_BEFORE_SIGKILL"'
+        matches = [json.loads(line[line.index(prefix):]) for line in logs.splitlines() if prefix in line]
+        require(len(matches) == 1, "WARM_SERVICE_KILL_MARKER")
+        warm = matches[0]
+        require(type(warm["pid"]) is int and warm["pid"]>0 and warm["sourceCommit"]==build["sourceCommit"],
+                "WARM_SERVICE_KILL_SCOPE")
+        before = execute("home-before", ["shell","dumpsys","activity","activities"],15)
+        cold_trace = execute("resumed", instrument("recoveredServiceClosesTheOriginalWithNoActivityRestart",(
+            "-e","r344InterruptedPid",str(warm["pid"]),"-e","r344InterruptedEpoch",warm["processEpoch"],
+            "-e","r344OriginalFreeze",warm["freezeHash"],"-e","r344OriginalDatabase",warm["databaseIdentity"])),180)
+        after = execute("home-after", ["shell","dumpsys","activity","activities"],15)
+        home = foreground(before) + b"\n" + foreground(after)
+        require(foreground(before) and foreground(after), "HOME_STATE_UNAVAILABLE")
+        cold = service_death_readback(warm_trace,cold_trace,home,verify_native_log)
+        require(cold["pid"] != warm["pid"] and cold["processEpoch"] != warm["processEpoch"]
+                and cold["elapsedMs"] > warm["elapsedMs"]
+                and all(cold[k]==warm[k] for k in ("sourceCommit","issue","databaseIdentity","freezeHash"))
+                and re.fullmatch("[0-9a-f]{64}",cold["settlementHash"]), "SERVICE_PID_EPOCH_AND_FREEZE")
+        record = {"sourceCommit":build["sourceCommit"],"sourceTree":build["sourceTree"],
+                  "apkSha256":build["apkSha256"],"run":str(build["ciRun"]),"batch":"B04",
+                  "scope":"DISPOSABLE_ANDROID_ACTUAL_SERVICE_OWNER_RECOVERY","warm":warm,"cold":cold,
+                  "originals":originals}
+        (output/"b04-service-process-recovery.json").write_text(json.dumps(record,sort_keys=True,indent=2)+"\n")
+    finally:
+        for setting,value in mode.items():
+            if value == b"1":
+                subprocess.run(adb+["shell","svc",setting,"enable"],check=True,timeout=15)
+
+
 def verify_native_cases(current, get_bytes, apk, run, verify_native_log, case_readback):
     receipt = json.loads(get_bytes("b04-native.json"))
     expected = {"sourceCommit": current["sourceCommit"], "sourceTree": current["sourceTree"],

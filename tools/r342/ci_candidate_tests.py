@@ -399,6 +399,9 @@ def observe_isolated_b01_cases(serial, apk, build, originals):
         cases, failures = run_isolated_cases(serial, output)
         write_json(output / 'native-cases.json', dict(sourceCommit=build['sourceCommit'],
                    run=build['ciRun'], installed=identity, testApkSha256=sha(tests), cases=cases, failures=failures))
+        if build['fieldRepair211']['repairBatch'] == 'B04':
+            from b04_realtime_cases import run_service_process_recovery
+            run_service_process_recovery(serial,build,originals)
     finally:
         require('Success' in adb(serial, 'uninstall', PACKAGE), 'B01_NATIVE_PREFLIGHT_UNINSTALL')
 
@@ -679,7 +682,7 @@ def observe_inherited_b12(plan, originals):
 
 def observe_b04_engineering_preflight(serial, apk, build, originals):
     sys.path.insert(0, str(ROOT / "tools/r344"))
-    from b04_realtime_cases import run_device, run_original_process_faults
+    from b04_realtime_cases import run_device, run_original_process_faults, run_service_process_recovery
     require("Success" in adb(serial, "install", apk), "B04_PREFLIGHT_APK_INSTALL")
     try:
         before = installed(serial, originals / "b04-preflight-installed.txt")
@@ -692,21 +695,27 @@ def observe_b04_engineering_preflight(serial, apk, build, originals):
             run_original_process_faults(serial, build, originals)
         except (ValueError, KeyError, RuntimeError, OSError, subprocess.SubprocessError) as error:
             process_error = type(error).__name__
+        service_error = None
+        try:
+            run_service_process_recovery(serial, build, originals)
+        except (ValueError, KeyError, RuntimeError, OSError, subprocess.SubprocessError) as error:
+            service_error = type(error).__name__
         after = installed(serial, originals / "b04-preflight-after.txt")
         require(after == before, "B04_PREFLIGHT_APK_REPLACED")
         receipt = {
             "sourceCommit": build["sourceCommit"], "apkSha256": build["apkSha256"],
             "run": str(build["ciRun"]), "installed": after, "testApkSha256": sha(tests),
             "scope": "SIGNED_ENGINEERING_DIAGNOSTIC", "failureCases": sorted(failures),
-            "processFaultsError": process_error}
+            "processFaultsError": process_error, "serviceRecoveryError": service_error}
         write_json(originals / "b04-preflight.json", receipt)
         print("R344_B04_PREFLIGHT_STATE=" + json.dumps({
             "sourceCommit": build["sourceCommit"], "apkSha256": build["apkSha256"],
             "run": str(build["ciRun"]), "failedCases": sorted(failures),
-            "processFaultsError": process_error, "receiptSha256": sha(originals / "b04-preflight.json"),
+            "processFaultsError": process_error, "serviceRecoveryError": service_error, "receiptSha256": sha(originals / "b04-preflight.json"),
             "nativeIndexSha256": sha(originals / "b04-native.json")}), flush=True)
         require(not failures, "B04_PREFLIGHT_FAILED:" + ",".join(failures))
         require(process_error is None, "B04_PREFLIGHT_PROCESS_FAULTS_FAILED")
+        require(service_error is None, "B04_PREFLIGHT_SERVICE_RECOVERY_FAILED")
     finally:
         require("Success" in adb(serial, "uninstall", PACKAGE), "B04_PREFLIGHT_DEVICE_CLEANUP")
 
