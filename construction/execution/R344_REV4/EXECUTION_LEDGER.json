@@ -258,24 +258,19 @@
     "B03": {
       "blocker": {
         "evidence": [
-          "B03/host/truncated-241.json"
+          "B03/host/grouped-consumer-242.json"
         ],
         "nextCommand": [
-          "python3",
-          "-B",
-          "B03/probes/scheduler_jdbc.py",
-          "--repo",
-          "/workspace/r344-app",
-          "--output",
-          "/tmp/r344-b03-fixed-jdbc.json"
+          "bash",
+          "/tmp/r344-b03-owned-242/group.sh"
         ],
-        "reason": "R344-017: one truncated persisted research original interrupts the same-owner task report.",
-        "sourceCommit": "102f48e45532f593c1e079720ddf9f245c8c7b7e"
+        "reason": "R344-017: original grouped BORN consumption has its SQLite receipt and four source measurements but zero matching same-owner scheduler commit links.",
+        "sourceCommit": "40e22e5bad3203231672792c1c1a73bbf17fe696"
       },
       "openedAt": "2026-12-02T02:09:15.620445+00:00",
       "previousAcceptanceSha256": "b18589ee45b66d978bb979acaf0e0dba618faea69ba6b33774258017d644de6e",
       "sourceAtBegin": "2dee8485f564198ce3e99e027ff2bc3949b91628",
-      "status": "ACTIVE"
+      "status": "BLOCKED"
     },
     "B04": {
       "status": "NOT_STARTED"
@@ -469,6 +464,22 @@
       "at": "2026-12-02T04:01:06.808829+00:00",
       "batch": "B03",
       "operation": "RESUME"
+    },
+    {
+      "at": "2026-12-02T04:22:27.466907+00:00",
+      "batch": "B03",
+      "blocker": {
+        "evidence": [
+          "B03/host/grouped-consumer-242.json"
+        ],
+        "nextCommand": [
+          "bash",
+          "/tmp/r344-b03-owned-242/group.sh"
+        ],
+        "reason": "R344-017: original grouped BORN consumption has its SQLite receipt and four source measurements but zero matching same-owner scheduler commit links.",
+        "sourceCommit": "40e22e5bad3203231672792c1c1a73bbf17fe696"
+      },
+      "operation": "BLOCK"
     }
   ],
   "naturalQuality": "NOT_PROVEN",

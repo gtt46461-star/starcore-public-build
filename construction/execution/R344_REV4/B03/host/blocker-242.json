@@ -1,0 +1,11 @@
+{
+  "reason": "R344-017: original grouped BORN consumption has its SQLite receipt and four source measurements but zero matching same-owner scheduler commit links.",
+  "sourceCommit": "40e22e5bad3203231672792c1c1a73bbf17fe696",
+  "evidence": [
+    "B03/host/grouped-consumer-242.json"
+  ],
+  "nextCommand": [
+    "bash",
+    "/tmp/r344-b03-owned-242/group.sh"
+  ]
+}

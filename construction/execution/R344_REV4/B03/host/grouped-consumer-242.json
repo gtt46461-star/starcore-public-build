@@ -1,0 +1,14 @@
+{
+  "issue": "R344-017",
+  "sourceCommit": "40e22e5bad3203231672792c1c1a73bbf17fe696",
+  "scope": "HOST_NATIVE_SQLITE_ORIGINAL_CONSUMER",
+  "command": [
+    "bash",
+    "/tmp/r344-b03-owned-242/group.sh"
+  ],
+  "exitCode": 1,
+  "readback": "R344_GROUPED source=40e22e5bad3203231672792c1c1a73bbf17fe696 genuineBorn=1 consumption=1 verifiedSourceLinks=4 sameOwnerCommitLinks=0",
+  "fixture": "One policy accepted by the original birth gate, one grouped consumption of four labelled engineering source inputs. No model or natural-quality claim.",
+  "probeSha256": "f360a7aaf5113c48728509c5365e1c252ea09268bc0322a30732a34229a9ccea",
+  "logSha256": "7fb1c5617061ddf84a9ab2ea84af699818294335d9239acf9eb64d09980aa338"
+}

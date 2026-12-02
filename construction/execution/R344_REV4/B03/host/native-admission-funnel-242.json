@@ -1,0 +1,68 @@
+{
+  "sourceCommit": "40e22e5bad3203231672792c1c1a73bbf17fe696",
+  "scope": "HOST_NATIVE_SQLITE_DIAGNOSTIC",
+  "platform": "Current production classes on SQLite JDBC, strict repository scalar-query and AtomicFile platform adapters. Isolated per-run database with two inserted engineering ingress rows.",
+  "cases": {
+    "admission": {
+      "rawSha256": "443f5316dd64d246447b698fdc677f6d5ca8709c05355bfd8c7c254a52852cc6",
+      "argv": [
+        "python",
+        "-B",
+        "/tmp/r344-b03-owned-242/admission.py"
+      ],
+      "exitCode": 0,
+      "readback": [
+        "R344_ADMISSION competingCommit=d7aa57ad26a3cf42e5d6c454297fe8e7b35636089285c9ed1a99dbeb9cd8288f",
+        "R344_ADMISSION rejection=RESOURCE_QUEUE/ADMISSION/ROLLED_BACK/R31_WRITER_HOLD_FAULT_BACKLOG_PENDING_DURABLE_DRAIN",
+        "R344_ADMISSION pendingBefore=28",
+        "R344_ADMISSION cursor=1",
+        "R344_ADMISSION commitKey=1b68b2a6c382b9af11e061430dcf81bc1a4f116e4637a9db9706c3e427a74a39",
+        "R344_ADMISSION payloadHash=e99cbf47c12a05e567cb44b6435d8a71134b9a40d1051c20f119271a709a5654",
+        "R344_ADMISSION input=a4828bd6f59e2ee31a206a4a990d9f711699dbe0dad6c4e0e2bccb3ab0c0fb90",
+        "R344_ADMISSION resolved=COMMITTED",
+        "R344_ADMISSION_COMPLETED"
+      ]
+    },
+    "funnel": {
+      "rawSha256": "c3fe6efb444c3fb0cd96e892791b045e48e8e593cd1f489f56a3f7bd91ef598f",
+      "argv": [
+        "bash",
+        "/tmp/r344-b03-owned-242/flows.sh",
+        "funnel"
+      ],
+      "exitCode": 0,
+      "readback": [
+        "R344_FLOW before={attempt=100, claim=0, prepared=0, admitted=0, wait=99, noNewEvent=1, control=0, artifactCommitted=0, consumed=0, unverified=0, artifactWindowLimit=32, sourceCommit=40e22e5bad3203231672792c1c1a73bbf17fe696}",
+        "R344_FLOW wrongPhase=DATASET_SERVICE_PREPARED_PHASE_MISMATCH",
+        "R344_FLOW settlementStatus=SATURATED_ACTIVE_SETTLEMENT",
+        "R344_FLOW broadPressureMs=30760",
+        "R344_FLOW after={attempt=102, claim=1, prepared=1, admitted=1, wait=99, noNewEvent=1, control=1, artifactCommitted=1, consumed=0, unverified=0, artifactWindowLimit=32, sourceCommit=40e22e5bad3203231672792c1c1a73bbf17fe696, lastArtifactHash=5925acb78794d1bbe6bf864af45723a654330d4dbd50759c3bfafb313045229c, runId=be773b7b0b874e5db034136c01758ea8f972b11269f0cebf6052d5718393b3ba, commitKey=828f62d13a56655e8900efcdbf38720796256edea10679bc4f191a9d26a1cbe5, inputSnapshot=fc312aa68e92e724d1cfe29ad6b3c0f88e62b51089fd6d348e2c87e2f4e53f82, fence=2, recordedAt=1796184886503, throughOrdinal=3628901}",
+        "R344_FLOW dataRows=2",
+        "R344_FLOW payloadHash=cca03bdff8e0f7e7bc4c182071a30bbe191f89783d7216beb8119bd00a25a802",
+        "R344_FLOW source=40e22e5bad3203231672792c1c1a73bbf17fe696",
+        "R344_FLOW mixed={attempt=102, claim=1, prepared=1, admitted=1, wait=99, noNewEvent=1, control=1, artifactCommitted=1, consumed=0, unverified=1, artifactWindowLimit=32, sourceCommit=40e22e5bad3203231672792c1c1a73bbf17fe696, lastArtifactHash=5925acb78794d1bbe6bf864af45723a654330d4dbd50759c3bfafb313045229c, runId=be773b7b0b874e5db034136c01758ea8f972b11269f0cebf6052d5718393b3ba, commitKey=828f62d13a56655e8900efcdbf38720796256edea10679bc4f191a9d26a1cbe5, inputSnapshot=fc312aa68e92e724d1cfe29ad6b3c0f88e62b51089fd6d348e2c87e2f4e53f82, fence=2, recordedAt=1796184886503, throughOrdinal=3628901}",
+        "R344_FLOW corrupt={attempt=102, claim=1, prepared=1, admitted=1, wait=99, noNewEvent=1, control=1, artifactCommitted=0, consumed=0, unverified=2, artifactWindowLimit=32, sourceCommit=40e22e5bad3203231672792c1c1a73bbf17fe696}",
+        "R344_FLOW crossSource={attempt=102, claim=1, prepared=1, admitted=1, wait=99, noNewEvent=1, control=1, artifactCommitted=0, consumed=0, unverified=1, artifactWindowLimit=32, sourceCommit=40e22e5bad3203231672792c1c1a73bbf17fe696}",
+        "R344_FLOW_COMPLETE funnel"
+      ]
+    },
+    "placeholder": {
+      "rawSha256": "0bcf0af0d49347b39eea1a2162ebedf6d0ef46d86204ec6e5262c0195fb9736b",
+      "argv": [
+        "bash",
+        "/tmp/r344-b03-owned-242/flows.sh",
+        "placeholder"
+      ],
+      "exitCode": 0,
+      "readback": [
+        "R344_FLOW placeholder={attempt=0, claim=0, prepared=0, admitted=0, wait=0, noNewEvent=0, control=0, artifactCommitted=0, consumed=0, unverified=1, artifactWindowLimit=32, sourceCommit=40e22e5bad3203231672792c1c1a73bbf17fe696}",
+        "R344_FLOW runId=f646d09dd2666ec68b3e7cb9bc08b96ec39537daf7691e41d62c923b67ae658b",
+        "R344_FLOW commitKey=79919097545b174392253e5cc3c1b96dff7b6f473b4af1c35aa3553680f51647",
+        "R344_FLOW truncated={attempt=0, claim=0, prepared=0, admitted=0, wait=0, noNewEvent=0, control=0, artifactCommitted=0, consumed=0, unverified=2, artifactWindowLimit=32, sourceCommit=40e22e5bad3203231672792c1c1a73bbf17fe696}",
+        "R344_FLOW foreignOwnerFaults=1",
+        "R344_FLOW hasArtifactUnknown=true",
+        "R344_FLOW_COMPLETE placeholder"
+      ]
+    }
+  }
+}
