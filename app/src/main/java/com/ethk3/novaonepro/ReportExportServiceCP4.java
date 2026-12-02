@@ -106,6 +106,7 @@ public final class ReportExportServiceCP4 extends Service {
             }
 
             ReportJobJournalCP12.collectObservation(root,id,observation,"crashSummary",()->CrashRecorder.detailedSummary(app));
+            ReportJobJournalCP12.collectObservation(root,id,observation,"processStabilityR344",()->processStabilityR344(app));
             ServiceHeartbeatStore heartbeat=new ServiceHeartbeatStore(app);
             observation.put("servicePrefsReadStartedWallMs",System.currentTimeMillis()).put("servicePrefsReadStartedElapsedMs",SystemClock.elapsedRealtime()).put("servicePrefsObserverPid",android.os.Process.myPid());
             ReportJobJournalCP12.collectObservation(root,id,observation,"heartbeatSummary",heartbeat::detailedSummary);
@@ -142,6 +143,22 @@ public final class ReportExportServiceCP4 extends Service {
         }});}catch(RejectedExecutionException full){requestFailure(app,id,new IOException("REPORT_REQUEST_QUEUE_FULL"));}
         return id;
     }
+    static String processStabilityR344(Context app){
+        RuntimeObservationScopeR341 scope=RuntimeObservationScopeR341.capture(null,null,RuntimeObservationScopeR341.SYSTEM);
+        java.util.Map<String,Object> result=scope.appFailureWindowR344(
+                app.getSharedPreferences("v20_crash_snapshot",Context.MODE_PRIVATE).getAll(),android.os.Process.myPid());
+        android.os.Debug.MemoryInfo memory=new android.os.Debug.MemoryInfo();
+        android.os.Debug.getMemoryInfo(memory);
+        result.put("samplePssKiB",memory.getTotalPss());
+        result.put("sampleNativeAllocatedBytes",android.os.Debug.getNativeHeapAllocatedSize());
+        Runtime vm=Runtime.getRuntime();
+        result.put("sampleJavaHeapUsedBytes",vm.totalMemory()-vm.freeMemory());
+        result.put("memorySampleEndElapsedMs",SystemClock.elapsedRealtime());
+        result.put("systemExitSource","LifecycleHealthR963.system_exits");
+        result.put("systemExitsAttributedToThisProcessEpoch",null);
+        return com.ethk3.novaonepro.strategyv2.JsonR27.write(result);
+    }
+
     private static String backgroundRuntimeObservationR31(Context app)throws Exception{
         long startedWall=System.currentTimeMillis(),startedElapsed=SystemClock.elapsedRealtime();
         BackgroundRuntimeCapabilityR811.Snapshot value=BackgroundRuntimeCapabilityR811.snapshot(app);

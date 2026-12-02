@@ -1266,12 +1266,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a2d7efc01061b7c80a04e28f65538a6257e208f868fab250aa26fe90ab239636",
+      "after_sha256": "a72fca3310f645cddcf40d42c44ad79356b43950c4e471ea5fad12920fa9d6a4",
       "before_role": "NUMERIC",
       "before_sha256": "db380466ffa8b042269e4b543218c914692867445658fac824824de0a6893859",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
-      "rationale": "R344-009 resumes the same snapshot and preparation using the existing export and recovery entry points.",
-      "reviewer": "STARCORE B02 REV4"
+      "rationale": "R344-021 appends optional immutable process-scoped failure and memory observations via the original bounded report collector.",
+      "reviewer": "STARCORE B04 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -1779,12 +1779,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "f7c8cdd896052ddb38b7abfe8742bea5859cd4a97629e347f415293fc9afe693",
+      "after_sha256": "7bdf4f0ec0eb066d0780604fc47f9c2a1365e862e5294d672f04bcf8ce6a5d4d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeObservationScopeR341.java",
-      "rationale": "R344-006 validates the original structured heartbeat scope at the report boundary and preserves the original string.",
-      "reviewer": "STARCORE B01 REV4"
+      "rationale": "R344-021 classifies retained failure originals by build, boot, process epoch, PID and monotonic window, preserving unknown counts.",
+      "reviewer": "STARCORE B04 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "7f984c5bce18a4e557d55153803ca65532c428384190ef8d3c2f94b42239d402",
+  "reviewed_input_provenance_sha256": "a2c927ec2151588adb5658b488249707bca6a78c7b381e2ecc4154e60f4413c0",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

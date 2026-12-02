@@ -111,6 +111,65 @@ public final class RuntimeObservationScopeR341 {
         return values;
     }
 
+    /** The bounded app recorder receives both handled and uncaught exceptions. Its rows cannot supply a fatal rate. */
+    Map<String,Object> appFailureWindowR344(Map<String,?> prefs,int pid) {
+        Map<String,Object> result=new LinkedHashMap<>();
+        result.put("scope",exportEnvelope());
+        result.put("observerPid",pid);
+        result.put("windowStartElapsedMs",Math.max(0L,sampleMonoAt-600000L));
+        result.put("windowEndElapsedMs",sampleMonoAt);
+        result.put("fatalCrashCount",null);
+        result.put("coverage24h","NOT_OBSERVED");
+        result.put("coverage72h","NOT_OBSERVED");
+        Object index=prefs.get("r342_timestamped_events");
+        if(!(index instanceof String) || unknown(bootId) || unknown(processEpoch)
+                || sourceCommit==null || !sourceCommit.matches("[a-f0-9]{40}")
+                || releaseId==null || !releaseId.matches("[a-f0-9]{64}") || sampleMonoAt<0 || pid<=0){
+            result.put("status","UNKNOWN_INDEX_OR_PROCESS_SCOPE");
+            return result;
+        }
+        java.util.List<?> rows;
+        try{
+            Object parsed=com.ethk3.novaonepro.strategyv2.JsonR27.parse((String)index);
+            if(!(parsed instanceof java.util.List) || ((java.util.List<?>)parsed).size()>64)
+                throw new IllegalArgumentException("APP_EVENT_INDEX");
+            rows=(java.util.List<?>)parsed;
+        }catch(RuntimeException invalid){
+            result.put("status","UNKNOWN_DAMAGED_INDEX");
+            return result;
+        }
+        java.util.List<Object> locators=new java.util.ArrayList<>();
+        int foreign=0,outside=0,unresolved=0;
+        for(Object record:rows){
+            if(!(record instanceof Map)){unresolved++;continue;}
+            Map<?,?> row=(Map<?,?>)record;
+            if(!(row.get("release") instanceof String) || !(row.get("sourceCommit") instanceof String)
+                    || !(row.get("processEpoch") instanceof String) || !(row.get("bootId") instanceof String)
+                    || !(row.get("pid") instanceof Number)){unresolved++;continue;}
+            if(!releaseId.equals(row.get("release")) || !sourceCommit.equals(row.get("sourceCommit"))
+                    || !bootId.equals(row.get("bootId")) || !processEpoch.equals(row.get("processEpoch"))
+                    || ((Number)row.get("pid")).longValue()!=pid){foreign++;continue;}
+            if(!(row.get("elapsedMs") instanceof Number) || !(row.get("wallMs") instanceof Number)
+                    || !(row.get("stage") instanceof String) || !(row.get("kind") instanceof String)
+                    || !(row.get("stackPrefixSha256") instanceof String)
+                    || !((String)row.get("stackPrefixSha256")).matches("[0-9a-f]{64}")){unresolved++;continue;}
+            long at=((Number)row.get("elapsedMs")).longValue();
+            if(at<0 || at>sampleMonoAt){unresolved++;continue;}
+            if(sampleMonoAt-at>600000L){outside++;continue;}
+            Map<String,Object> locator=new LinkedHashMap<>();
+            for(String key:new String[]{"elapsedMs","wallMs","stage","kind","stackPrefixSha256"})locator.put(key,row.get(key));
+            locators.add(locator);
+        }
+        result.put("status","BOUNDED_RECORDED_APP_EVENTS");
+        result.put("indexSha256",V51ChecksumEngine.sha256((String)index));
+        result.put("matchingAppEvents",locators.size());result.put("originalLocators",locators);
+        result.put("foreignScopeEntries",foreign);result.put("outsideWindowEntries",outside);
+        result.put("unresolvedEntries",unresolved);result.put("retainedIndexEntries",rows.size());
+        result.put("lastUnindexedOomAt",prefs.get("r342_oom_unindexed_wall"));
+        result.put("lastIndexWriteFailureAt",prefs.get("r342_index_append_failed_at"));
+        return result;
+    }
+
     static String checkedBusinessScope(String raw) {
         Object parsed = com.ethk3.novaonepro.strategyv2.JsonR27.parse(raw);
         if (!(parsed instanceof Map)) throw new IllegalArgumentException("BUSINESS_SCOPE_INVALID");

@@ -9,6 +9,7 @@ import uuid
 from b03_scheduler_cases import case_readback, disposable
 
 NATIVE = {
+    "process-window": "R344B04RealtimeNativeTest#reopensScopedFailureOriginalAndKeepsOtherProcessHistorical",
     "fetch-writer": "R344B04RealtimeNativeTest#fetchWriterReopensOriginalBodyAndRejectsReplacement",
     "current": "R344B04RealtimeNativeTest#currentPreservesOriginalAndSettlesOnce",
     "backlog": "R344B04RealtimeNativeTest#backlogPreservesOriginalAndSettlesOnce",
@@ -31,10 +32,18 @@ def read_native(raw, case, identity):
     verify_native_log(raw)
     observed = case_readback(raw, case, identity)
     scope = observed["dataScope"]
+    result = observed["readback"]
+    if case == "process-window":
+        require(scope["role"] == "ENGINEERING_PROCESS_OBSERVATION" and scope["databaseIdentity"] is None
+                and scope["target"] is None and scope["notApplicableReason"]
+                and result["matchingAppEvents"] == 1 and result["foreignScopeEntries"] == 1
+                and type(result["pssKiB"]) is int and result["pssKiB"] > 0
+                and all(re.fullmatch("[0-9a-f]{64}", result[key]) for key in ("indexSha256", "observationSha256")),
+                "SCOPED_PROCESS_INDEX")
+        return {"scope": scope, "readback": result}
     require(scope["role"] == "ENGINEERING_SYNTHETIC" and scope["target"] and
             type(scope["cutoff"]) is int and scope["cutoff"] > 0 and scope["databaseIdentity"],
             "NATIVE_SCOPE_" + case)
-    result = observed["readback"]
     if case == "fetch-writer":
         require(re.fullmatch("[0-9a-f]{64}", result["bodySha256"])
                 and re.fullmatch("[0-9a-f]{64}", result["eventSha256"])

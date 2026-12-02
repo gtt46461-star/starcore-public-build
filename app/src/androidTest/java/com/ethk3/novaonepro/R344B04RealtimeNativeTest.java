@@ -29,6 +29,53 @@ public final class R344B04RealtimeNativeTest {
         }
     }
 
+    @Test public void reopensScopedFailureOriginalAndKeepsOtherProcessHistorical() throws Exception {
+        Field173NativeEvidence.run((app,checks)->{
+            android.content.SharedPreferences prefs=app.getSharedPreferences("v20_crash_snapshot",android.content.Context.MODE_PRIVATE);
+            String key="r342_timestamped_events";
+            checks.require(!prefs.contains(key),"Fresh isolated recorder has no observed event index");
+            org.json.JSONObject absent=new org.json.JSONObject(ReportExportServiceCP4.processStabilityR344(app));
+            checks.equal("UNKNOWN_INDEX_OR_PROCESS_SCOPE",absent.getString("status"),"Absent index remained unknown");
+            CrashRecorder.recordCaught(app,new IllegalStateException("R344 controlled report-stage recovery"),"R344_REPORT_RECOVERY");
+            String original=prefs.getString(key,null);
+            checks.require(original!=null,"Original failure reached the recorder");
+            org.json.JSONArray rows=new org.json.JSONArray(original);
+            org.json.JSONObject current=rows.getJSONObject(rows.length()-1);
+            org.json.JSONObject foreign=new org.json.JSONObject(current.toString()).put("processEpoch","previous-controlled-process");
+            rows.put(foreign);
+            checks.require(prefs.edit().putString(key,rows.toString()).commit(),"Retained foreign event was durably seeded");
+            String snapshot=V51ChecksumEngine.sha256("R344 report scope|"+java.util.UUID.randomUUID());
+            java.io.File root=new java.io.File(app.getCacheDir(),snapshot);
+            org.json.JSONObject entry=new org.json.JSONObject();
+            ReportJobJournalCP12.collectObservation(root,snapshot,entry,"processStabilityR344",
+                    ()->ReportExportServiceCP4.processStabilityR344(app));
+            String raw=entry.getString("processStabilityR344");
+            if(raw.startsWith("FULL_OBSERVATION_MEMBER:")){
+                java.io.File file=new java.io.File(root,"observations/"+snapshot+"/processStabilityR344.txt");
+                byte[] bytes=java.nio.file.Files.readAllBytes(file.toPath());
+                raw=new String(bytes,java.nio.charset.StandardCharsets.UTF_8);
+                checks.equal(V51ChecksumEngine.sha256(raw),entry.getJSONArray("fullObservations").getJSONObject(0).getString("sha256"),
+                        "Reopened immutable report member matched its published pointer");
+            }
+            org.json.JSONObject window=new org.json.JSONObject(raw);
+            checks.equal("BOUNDED_RECORDED_APP_EVENTS",window.getString("status"),"Scoped failures were read");
+            checks.equal(1,window.getInt("matchingAppEvents"),"Controlled event matched the exact producer");
+            checks.equal(1,window.getInt("foreignScopeEntries"),"Same release, boot and PID with a different epoch was excluded");
+            checks.equal(current.getString("stackPrefixSha256"),window.getJSONArray("originalLocators")
+                    .getJSONObject(0).getString("stackPrefixSha256"),"Stack fingerprint points to the original");
+            checks.require(window.isNull("fatalCrashCount") && window.isNull("systemExitsAttributedToThisProcessEpoch"),
+                    "A caught exception or unbound exit did not increase a fatal count");
+            checks.require(window.getInt("samplePssKiB")>0 && window.getLong("sampleJavaHeapUsedBytes")>0,
+                    "The reporting process supplied real point-in-time memory observations");
+            checks.noDatabase("ENGINEERING_PROCESS_OBSERVATION","Crash index and report member are persisted outside SQLite");
+            checks.record("matchingAppEvents",window.getInt("matchingAppEvents"));
+            checks.record("foreignScopeEntries",window.getInt("foreignScopeEntries"));
+            checks.record("indexSha256",window.getString("indexSha256"));
+            checks.record("observationSha256",V51ChecksumEngine.sha256(raw));
+            checks.record("pssKiB",window.getInt("samplePssKiB"));
+        });
+    }
+
     @Test public void fetchWriterReopensOriginalBodyAndRejectsReplacement() throws Exception {
         Field173NativeEvidence.run((app,checks)->{
             String target="202612010411", prefix="R344 controlled response ";
