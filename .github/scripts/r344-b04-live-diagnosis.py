@@ -10,6 +10,7 @@ import sys
 import tempfile
 import uuid
 import base64
+import xml.etree.ElementTree as ET
 
 repo = Path("app-source")
 output = Path("b04-live-diagnosis")
@@ -75,13 +76,31 @@ with tempfile.TemporaryDirectory(prefix="r344-live-original-") as temporary:
     def typed(value):
         raw = str(value or "")
         return list(dict.fromkeys(labels.findall(raw) + classes.findall(raw)))[:15]
+    cadence = {}
+    pref = f"{data}/shared_prefs/v20_service_runtime_light.xml"
+    pref_xml = subprocess.run(adb + ["exec-out", "cat", pref], capture_output=True, timeout=15)
+    if pref_xml.returncode == 0 and pref_xml.stdout:
+        for node in ET.fromstring(pref_xml.stdout).findall("string"):
+            if node.get("name") == "r31_fetch_cadence_json" and node.text:
+                cadence = json.loads(node.text)
+                break
+    original_rounds = []
+    for row in cadence.get("recentRoundClocks", [])[-20:]:
+        clocks = {key: value for key, value in row.items()
+                  if key.endswith("Mono") and isinstance(value, int)}
+        states = {key: row[key] for key in ("target", "issue", "outcome", "writeOutcome", "failureStage")
+                  if re.fullmatch(r"[0-9A-Z_]{0,90}", row.get(key, "")) and key in row}
+        http = [{"code": attempt.get("httpCode"), "bodyCompleteMono": attempt.get("bodyCompleteMono")}
+                for attempt in row.get("httpAttempts", [])[:16]]
+        original_rounds.append({**clocks, **states, "http": http})
     if (scratch / dbname).exists():
         with sqlite3.connect(f"file:{scratch/dbname}?mode=ro", uri=True) as db:
             tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
             for key, value in db.execute(
                     "SELECT state_key,state_value FROM app_state WHERE state_key IN "
                     "('draw_save_error','r908_current_exact_retry_status','r905_new_draw_settlement_error',"
-                    "'cp12_draw_retention_reason','analysis_last_error','r34_last_draw_source_to_commit')"):
+                    "'cp12_draw_retention_reason','analysis_last_error','r34_last_draw_source_to_commit',"
+                    "'last_error','r30_foldback_error','r26_teacher_blocked')"):
                 app_state[key] = typed(value)
             for domain, code, exception, detail in db.execute(
                     "SELECT domain,error_code,throwable_class,detail FROM v57_critical_error_r815 ORDER BY id DESC LIMIT 100"):
@@ -104,16 +123,27 @@ with tempfile.TemporaryDirectory(prefix="r344-live-original-") as temporary:
                                    for status, error, issue in db.execute(
                         f"SELECT service_status,last_error,target_issue FROM {table} LIMIT 8")
                                    if issue is None or re.fullmatch("[0-9]{0,12}", issue))
-    logcat = subprocess.check_output(adb + ["logcat", "-d", "-v", "brief", "-s",
+    logcat = subprocess.check_output(adb + ["logcat", "-d", "-v", "threadtime", "-s",
                                             "AutoFetchService:V", "STARCORE_R30:V", "STARCORE_DB:V",
                                             "SQLiteLog:V", "SQLiteDatabase:V", "AndroidRuntime:E"],
                                      timeout=25).decode("utf-8", errors="replace")
+    operations = []
+    for line in logcat.splitlines():
+        marker = re.match(r"^(\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}\s+\d+\s+\d+)\s+[VEWIDF]\s+([A-Za-z0-9_]+)\s*:", line)
+        if not marker or not re.search(r"F01_WRITE_FAILED|CP3_DB_BUSY|fold-back", line):
+            continue
+        operation = re.search(r"operation=([A-Z0-9_]{1,100})\|category=([A-Z0-9_]+)"
+                              r"\|phase=([A-Z0-9_]+)\|commitOutcome=([A-Z0-9_]+)", line)
+        operations.append({"clockPidTid": marker.group(1), "tag": marker.group(2), "codes": typed(line),
+                           "writeResult": list(operation.groups()) if operation else None})
     findings = {"identity": identity, "installedApkSha256": install, "controllerError": controller_error,
                 "caseStatus": "PASSED" if b"OK (1 test)" in result.stdout else "NATIVE_CASE_FAILED",
                 "originalSha256": digest(result.stdout), "appState": app_state, "criticalPath": critical[:24],
                 "fetchReceiptCounts": receipt_counts, "runtime": runtime,
                 "logcatCodes": sorted(set(labels.findall(logcat)))[:100],
                 "logcatExceptionTypes": sorted(set(classes.findall(logcat)))[:40],
+                "logcatWriterOperations": operations[:30], "originalRoundClocks": original_rounds,
+                "phaseSummary": cadence.get("phases"),
                 "measuredScope": "DISPOSABLE_FIXTURE_ONLY",
                 "originalController": json.loads((output / "controlled-provider.json").read_bytes())}
     (output / "readback.json").write_text(json.dumps(findings, ensure_ascii=False, sort_keys=True) + "\n")
