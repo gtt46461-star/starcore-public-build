@@ -252,7 +252,7 @@ def signed_originals(current, batch, get_bytes, apk_sha, run):
         realtime.verify_native_cases(current,get_bytes,apk_sha,run,case_owner("b01_report_cases").verify_native_log,
                                      case_owner("b03_scheduler_cases").case_readback)
         realtime.verify_original_process_faults(current,get_bytes,apk_sha,run,case_owner("b01_report_cases").verify_native_log)
-        realtime.verify_card_identity(current,get_bytes,apk_sha,run)
+        realtime.verify_card_identity(current,get_bytes,apk_sha,run,case_owner("b01_report_cases").verify_native_log)
     if current["repairBatch"] in ("B03","B04"):
         case_owner("b03_scheduler_cases").verify(current,get_bytes,apk_sha,run,case_owner("b01_report_cases").verify_native_log)
     if current["repairBatch"] in ("B02","B03","B04"):
@@ -271,6 +271,12 @@ def record_cases(current, originals, apk_sha, run):
     require(owner.seal(catalog)==current["caseCatalogSha256"], "FIELD211_EXECUTION_CATALOG")
     with (originals/"field211-case-catalog.json").open("x") as stream:
         json.dump(catalog,stream,ensure_ascii=False,indent=2)
+    if current["repairBatch"] == "B04":
+        lookup=lambda name:(originals/name).read_bytes()
+        for name,projected in case_owner("b04_realtime_cases").project_formal_originals(
+                current,lookup,apk_sha,run,case_owner("b01_report_cases").verify_native_log).items():
+            with (originals/name).open("x") as output:
+                json.dump(projected,output,sort_keys=True,indent=2)
     data = {"planCommit":PLAN, "repairBatch":current["repairBatch"], "sourceTree":current["sourceTree"],
             "apkSha256":apk_sha, "buildRun":run,
             "caseCatalogSha256":current["caseCatalogSha256"], "runnerManifestSha256":current["runnerManifestSha256"],

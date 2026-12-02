@@ -89,6 +89,7 @@ public final class R344B04RealtimeNativeTest {
                 checks.database("ENGINEERING_SYNTHETIC",issue,System.currentTimeMillis(),dbId);
                 checks.record("operations",2);checks.record("holdObservations",hold);checks.record("waitObservations",wait);
                 checks.record("holdP95",measured.get("holdP95IntervalMs"));checks.record("waitP95",measured.get("waitP95IntervalMs"));
+                checks.record("writerWindows",windows);checks.record("writerScope",anchor);
                 checks.record("reopenedWindowSha256",V51ChecksumEngine.sha256(com.ethk3.novaonepro.strategyv2.JsonR27.write(windows)));
             }finally{reopened.close();}
         });

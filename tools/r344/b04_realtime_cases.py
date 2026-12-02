@@ -524,7 +524,131 @@ def verify_native_cases(current, get_bytes, apk, run, verify_native_log, case_re
                 and all(row[k] == v for k, v in actual.items()), "NATIVE_ORIGINAL_" + case)
 
 
-def verify_card_identity(current, get_bytes, apk, run):
+def verify_service_recovery(current, get_bytes, apk, run, verify_native_log):
+    report = json.loads(get_bytes("b04-service-process-recovery.json"))
+    context = {"sourceCommit":current["sourceCommit"], "sourceTree":current["sourceTree"],
+               "apkSha256":apk,"run":str(run),"batch":"B04"}
+    require(all(report.get(key)==value for key,value in context.items())
+            and report["scope"]=="DISPOSABLE_ANDROID_ACTUAL_SERVICE_OWNER_RECOVERY", "SERVICE_RECOVERY_BINDING")
+    raws = {}
+    for tag, fields in report["originals"].items():
+        name = "b04-service-recovery-" + tag + ".log"
+        raw = get_bytes(name)
+        require(fields["file"]==name and digest(raw)==fields["sha256"]
+                and (tag=="interrupted" or fields["exitCode"]==0), "SERVICE_RECOVERY_ORIGINAL_" + tag)
+        raws[tag] = raw
+    require(set(raws)=={"interrupted","signal","home-before","resumed","home-after"}, "SERVICE_RECOVERY_ORIGINALS")
+    scopes = [
+        b"\n".join(line for line in raws[tag].splitlines() if b"topResumedActivity" in line or b"mResumedActivity" in line)
+        for tag in ("home-before", "home-after")
+    ]
+    require(all(scopes), "SERVICE_RECOVERY_HOME_READBACK")
+    warm = report["warm"]
+    prefix = b'{"event":"WARM_COMMITTED_BEFORE_SIGKILL"'
+    signal = [json.loads(line[line.index(prefix):]) for line in raws["signal"].splitlines() if prefix in line]
+    require(signal == [warm] and warm["sourceCommit"]==context["sourceCommit"], "SERVICE_RECOVERY_WARM_PROJECT")
+    cold = service_death_readback(raws["interrupted"], raws["resumed"], b"\n".join(scopes), verify_native_log)
+    require(cold == report["cold"] and cold["pid"]!=warm["pid"] and cold["processEpoch"]!=warm["processEpoch"]
+            and cold["elapsedMs"]>warm["elapsedMs"]
+            and all(cold[k]==warm[k] for k in ("sourceCommit","issue","databaseIdentity","freezeHash"))
+            and all(re.fullmatch("[0-9a-f]{64}", value) for value in (warm["freezeHash"],cold["settlementHash"])),
+            "SERVICE_RECOVERY_COLD_PROJECT")
+    return {"warm":warm,"cold":cold}
+
+
+def writer_window_distribution(result):
+    expected_bounds = [0,1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,30000,None]
+    counters = {"holdCounts":[0]*16, "waitCounts":[0]*16}
+    scope = result["writerScope"]
+    window = result["writerWindows"]
+    ops = {"R925_FETCH_COMPLETE", "R925_FETCH_PAYLOAD"}
+    require(len(window)==2 and {row["operation"] for row in window}==ops
+            and scope["observationState"]=="OBSERVED_AS_OF_SNAPSHOT_INTERVAL", "WRITER_WINDOW_NATIVE_ORIGINALS")
+    count = 0
+    for row in window:
+        h = json.loads(row["histogram_json"])
+        require(row["critical"]==1 and row["count"]>=6 and h["processSession"]==row["process_session"]
+                and h["upperInclusiveMs"]==expected_bounds
+                and all(h["scopeR344"][k]==scope[k] for k in ("releaseId","sourceCommit","processEpoch","bootId","databaseIdentity"))
+                and 0 < h["firstObservationMono"] <= h["lastObservationMono"] <= scope["snapshotPinEarliestMonoMs"],
+                "WRITER_MEASURED_SCOPE")
+        count += row["count"]
+        for key,bins in counters.items():
+            values = h[key]
+            require(len(values)==16 and all(type(v)==int and v>=0 for v in values) and sum(values)==row["count"],
+                    "WRITER_HISTOGRAM_COUNTS")
+            for i,v in enumerate(values):
+                bins[i] += v
+    output = {}
+    for key,bins in counters.items():
+        threshold = count-count//20
+        total = 0
+        for i,n in enumerate(bins):
+            total += n
+            if total>=threshold:
+                output[key] = {"lowerExclusive":-1 if i==0 else expected_bounds[i-1], "upperInclusive":expected_bounds[i]}
+                break
+    require(count==result["holdObservations"]==result["waitObservations"]
+            and output=={"holdCounts":result["holdP95"], "waitCounts":result["waitP95"]}, "WRITER_RECOMPUTED_P95")
+    return {"operations":sorted(ops),"measured":count,"holdP95":output["holdCounts"],"waitP95":output["waitCounts"]}
+
+
+def project_formal_originals(current, get, apk, run, verify_native_log):
+    """Deterministically build review members from measured and independently parsed originals."""
+    raw = lambda name: json.loads(get(name))
+    from xml.etree import ElementTree
+    controls = ElementTree.fromstring(get("b04-realtime-junit.xml"))
+    required = {
+        "actualOpportunityTimingKeepsBothThresholdEdgesAndMissingSource",
+        "cancelledOriginalLeaseClosesItsRankSpanBeforeModelWork",
+    }
+    require(all(int(controls.get(k,-1)) == 0 for k in ("failures","errors","skipped"))
+            and required <= {row.get("name") for row in controls.findall("testcase")}, "REALTIME_JUNIT_ORIGINALS")
+    native = raw("b04-native.json")
+    truth = {key:row["readback"] for key,row in native["cases"].items()}
+    faults = raw("b04-process-faults.json")["cases"]
+    service = verify_service_recovery(current,get,apk,run,verify_native_log)
+    members = {}
+
+    def add(case, suffix, original_set, value):
+        members["b04-" + suffix + ".json"] = {
+            "caseId": case, "sourceCommit":current["sourceCommit"],"sourceTree":current["sourceTree"],
+            "apkSha256":apk,"run":str(run),"batch":"B04",
+            "originalHashes":{name:digest(get(name)) for name in sorted(set(original_set))},
+            "observed":value,
+        }
+
+    add("R344-018","round-clock-positive",native_originals("activity-stopped") + ("b04-realtime-junit.xml",),
+        {k:truth["activity-stopped"][k] for k in ("cadence","projectionDelayMs","secondCommit","secondProjection")})
+    add("R344-018","round-clock-negative",native_originals("http-round","fetch-writer") + ("b04-realtime-junit.xml",),
+        {"transport":truth["http-round"],"immutableFetch":truth["fetch-writer"]})
+    add("R344-019","ranked-stage-positive",native_originals("rank-certified","rank-base"),
+        {k:truth[k] for k in ("rank-certified","rank-base")})
+    rank_negatives = ("rank-expired","rank-duplicate","rank-deadline","rank-source-hash")
+    add("R344-019","ranked-stage-negative",native_originals(*rank_negatives)+
+        ("b04-realtime-junit.xml","b04-process-faults.json"),
+        {k:truth[k] for k in rank_negatives} | {"interruptedFreeze":faults["kill_freeze"]["readback"]})
+    add("R344-020","no-ui-progress-positive",native_originals("activity-stopped") + ("b04-service-process-recovery.json",),
+        {"activityStopped":truth["activity-stopped"],"serviceRecovery":service})
+    add("R344-020","no-ui-progress-negative",native_originals("business-scope"),
+        truth["business-scope"])
+    add("R344-021","process-recovery-originals",native_originals("process-window") +
+        ("signed-report-resume-before.json","signed-report-resume-readback.json","signed-report-resume-raw.zip.cms"),
+        {"index":truth["process-window"],"diagnosticsResumeSha256":digest(get("signed-report-resume-readback.json"))})
+    add("R344-022","writer-timing-originals",native_originals("writer-window","fetch-writer"),
+        writer_window_distribution(truth["writer-window"]))
+    add("R344-023","drain-source-positive",native_originals("current","backlog","ready"),
+        {k:truth[k] for k in ("current","backlog","ready")})
+    add("R344-023","drain-source-negative",native_originals("source-invalid")+("b04-process-faults.json",),
+        {"invalid":truth["source-invalid"],"drawConflict":faults["draw_conflict"]["readback"],
+         "interruptedSettlement":faults["kill_settlement"]["readback"]})
+    return members
+
+
+def verify_card_identity(current, get_bytes, apk, run, verify_native_log):
+    projected = project_formal_originals(current,get_bytes,apk,run,verify_native_log)
+    require(all(json.loads(get_bytes(name)) == expected for name,expected in projected.items()),
+            "CARD_READBACK_RECOMPUTED")
     expected = {"sourceCommit": current["sourceCommit"], "sourceTree": current["sourceTree"],
                 "apkSha256": apk, "run": str(run), "batch": "B04"}
     for case, files in REFS.items():
