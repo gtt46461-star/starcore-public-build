@@ -334,7 +334,8 @@ public final class SettlementTaskStoreR36 {
                                                String expectedHash,int expectedGeneration) {
         if (store == null || !TargetIssueResolver.isValid(target)) return null;
         return store.coordinatorR36()
-                .runWrite(
+                // Read changes() and the lease using the same SQLite writer connection as the update.
+                .runAtomicWrite(
                         "R36_SETTLEMENT_CLAIM",
                         new DatabaseCoordinator.WriteCallable<TaskClaim>() {
                             @Override

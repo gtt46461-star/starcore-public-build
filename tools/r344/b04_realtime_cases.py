@@ -115,7 +115,7 @@ def loopback_provider(serial):
 
 
 @contextmanager
-def continuity_provider(serial):
+def continuity_provider(serial, original):
     """A time-driven data source behind an isolated, app-only test proxy."""
     import socketserver
     import time
@@ -131,7 +131,7 @@ def continuity_provider(serial):
         context.load_cert_chain(cert, key)
         token = uuid.uuid4().hex
         window = {}
-        reported = set()
+        observations = {"connects": 0, "tlsRequests": 0, "responseIssues": {}, "tlsErrors": 0}
         lock = threading.Lock()
 
         class Handler(socketserver.BaseRequestHandler):
@@ -160,6 +160,8 @@ def continuity_provider(serial):
                         if len(start) != 3 or start[0] != b"CONNECT" or start[1] not in (
                                 b"api.duoqu.online:443", b"api1.duoqu.online:443"):
                             return
+                        with lock:
+                            observations["connects"] += 1
                         self.headers(raw)
                     self.request.sendall(b"HTTP/1.1 200 Connection Established\r\n\r\n")
                     with context.wrap_socket(self.request, server_side=True) as tls:
@@ -171,19 +173,25 @@ def continuity_provider(serial):
                         with lock:
                             if not window:
                                 return
-                            cursor = min(2, max(0, (time.time_ns()//1000000 - window["opened"])//60000))
-                            day, minute = divmod(window["ordinal"] + cursor - 1, 1440)
+                            observations["tlsRequests"] += 1
+                            ordinal, first_open = window["ordinal"], window["opened"]
+                            cursor = min(2, max(0, (time.time_ns()//1000000 - first_open)//60000))
+                            day, minute = divmod(ordinal + cursor - 1, 1440)
                             date = datetime(2020, 1, 1, tzinfo=timezone.utc) + timedelta(days=day)
                             issue = date.strftime("%Y%m%d") + f"{minute+1:04}"
-                            opened = window["opened"] + 60000*cursor
-                            reported.add(issue)
-                        body = json.dumps({"lottery_code": "Binance1-PK10", "issue": issue, "openTime": opened,
-                                           "openCode": ",".join(str((window["ordinal"]+cursor+i) % 10+1) for i in range(10))}).encode()
+                            opened = first_open + 60000*cursor
+                        body = json.dumps({"info": "success", "gameCode": "Binance1-PK10", "data": [{
+                            "betNo": issue, "openTime": opened,
+                            "openNumber": ",".join(str((ordinal+cursor+i) % 10+1) for i in range(10))}]}).encode()
                         tls.sendall(b"HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: application/json\r\n"
                                     + f"Content-Length: {len(body)}\r\n\r\n".encode() + body)
+                        with lock:
+                            issues = observations["responseIssues"]
+                            issues[issue] = issues.get(issue, 0) + 1
                 except (OSError, ValueError):
                     # Requests can be cancelled when the normal service lease changes.
-                    return
+                    with lock:
+                        observations["tlsErrors"] += 1
 
         class Server(socketserver.ThreadingTCPServer):
             daemon_threads = True
@@ -200,12 +208,14 @@ def continuity_provider(serial):
                 require(port.isdecimal() and 0 < int(port) <= 65535, "CONTINUITY_PROVIDER_PORT")
                 yield ["-e", "r344ProxyPort", port, "-e", "r344ProviderToken", token,
                        "-e", "r344FixtureCertificate", base64.b64encode(ssl.PEM_cert_to_DER_cert(cert.read_text())).decode()]
-                require(window and len(reported) >= 2, "PROVIDER_DID_NOT_SUPPLY_CONSECUTIVE_ISSUES")
+                require(window and len(observations["responseIssues"]) >= 2, "PROVIDER_DID_NOT_SUPPLY_CONSECUTIVE_ISSUES")
             finally:
                 if port and port.isdecimal():
                     subprocess.run(reverse + ["--remove", "tcp:" + port], check=True, timeout=15)
                 server.shutdown()
                 thread.join(timeout=5)
+                with lock:
+                    original.write_text(json.dumps(dict(observations, configured=bool(window)), sort_keys=True) + "\n")
 
 
 def read_native(raw, case, identity, verify_native_log, case_readback):
@@ -327,7 +337,8 @@ def run_device(serial, build, output):
         log = output / ("b04-native-" + case + ".log")
         try:
             provider = loopback_provider(serial) if case == "http-round" else (
-                continuity_provider(serial) if case == "activity-stopped" else nullcontext([]))
+                continuity_provider(serial, output / "b04-continuity-provider.json")
+                if case == "activity-stopped" else nullcontext([]))
             with provider as fixture:
                 argv[-1:-1] = fixture
                 result = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=540)
@@ -351,6 +362,10 @@ PROCESS_FAULTS = {
     "draw_conflict": None,
 }
 
+DRAW_CONFLICT_MARKER = "R30_FAULT_RECOVERY|draw_conflict|BLOCKED_AWAITING_VERIFIED_CANONICAL|NO_AUTOMATIC_UNBLOCK"
+DRAW_CONFLICT_LOGCAT = ["logcat", "-d", "-v", "brief", "--regex=BLOCKED_AWAITING_VERIFIED_CANONICAL",
+                        "-s", "System.out:I"]
+
 
 def process_fault_readback(case, interrupted, logcat, recovered, verify_native_log):
     marker = ("R30_FAULT_CELL|" + case + "|background|ACTUAL_ANDROID_MECHANICS|NO_HALF_ROWS"
@@ -364,8 +379,7 @@ def process_fault_readback(case, interrupted, logcat, recovered, verify_native_l
         require(len(pids) == 1 and b"OK (1 test)" not in interrupted
                 and marker.encode() not in interrupted, "ACTUAL_PROCESS_INTERRUPTION_" + case)
         return {"outcome": "REOPENED_AFTER_SIGKILL", "interruptedPid": pids.pop(), "operation": operation}
-    require(b"R30_FAULT_RECOVERY|draw_conflict|BLOCKED_AWAITING_VERIFIED_CANONICAL" in recovered,
-            "VERIFIED_DRAW_CONFLICT_REJECTION")
+    require(DRAW_CONFLICT_MARKER.encode() in logcat, "VERIFIED_DRAW_CONFLICT_REJECTION")
     return {"outcome": "BLOCKED_AWAITING_VERIFIED_CANONICAL"}
 
 
@@ -396,14 +410,16 @@ def run_original_process_faults(serial, build, output):
                               "-e", "r30Phase", phase]
             return command
 
+        subprocess.run(["adb", "-s", serial, "logcat", "-c"], check=True, timeout=15)
         interrupted = logcat = b""
         if operation:
             # Match only this test's original transaction marker in the disposable log buffer.
-            subprocess.run(["adb", "-s", serial, "logcat", "-c"], check=True, timeout=15)
             interrupted = execute("interrupted", instrument("arm"), 300, False)
             logcat = execute("kill-point", ["adb", "-s", serial, "logcat", "-d", "-v", "brief", "-s",
                                                    "R30_FAULT_KILL_POINT:I"], 15, True)
         recovered = execute("readback", instrument("recover" if operation else "run"), 480, True)
+        if not operation:
+            logcat = execute("draw-conflict", ["adb", "-s", serial, *DRAW_CONFLICT_LOGCAT], 15, True)
         cases[case] = {"files": files, "readback": process_fault_readback(case, interrupted, logcat, recovered, verify_native_log)}
     (output / "b04-process-faults.json").write_text(json.dumps(dict(context, cases=cases), sort_keys=True, indent=2) + "\n")
 
@@ -415,7 +431,7 @@ def verify_original_process_faults(current, get_bytes, apk, run, verify_native_l
             and set(receipt["cases"]) == set(PROCESS_FAULTS), "PROCESS_FAULTS_SCOPE")
     for key, operation in PROCESS_FAULTS.items():
         case = receipt["cases"][key]
-        expected = {"interrupted", "kill-point", "readback"} if operation else {"readback"}
+        expected = {"interrupted", "kill-point", "readback"} if operation else {"readback", "draw-conflict"}
         require(set(case["files"]) == expected, "PROCESS_FAULT_PATHS_" + key)
         raw = {}
         for tag, row in case["files"].items():
@@ -425,6 +441,9 @@ def verify_original_process_faults(current, get_bytes, apk, run, verify_native_l
             if tag == "kill-point":
                 require(row["exitCode"] == 0 and row["argv"][3:] ==
                         ["logcat", "-d", "-v", "brief", "-s", "R30_FAULT_KILL_POINT:I"], "PROCESS_FAULT_MARKER_COMMAND")
+            elif tag == "draw-conflict":
+                require(row["exitCode"] == 0 and row["argv"][3:] == DRAW_CONFLICT_LOGCAT,
+                        "DRAW_CONFLICT_LOGCAT_COMMAND")
             else:
                 phase = "arm" if tag == "interrupted" else ("recover" if operation else "run")
                 require(row["argv"][-10:-1] == ["-e", "r30Fault", key, "-e", "r30Visibility", "background",
@@ -433,7 +452,8 @@ def verify_original_process_faults(current, get_bytes, apk, run, verify_native_l
                         and (tag == "interrupted" or row["exitCode"] == 0), "PROCESS_FAULT_TEST_COMMAND")
             raw[tag] = data
         require(case["readback"] == process_fault_readback(key, raw.get("interrupted", b""),
-                                                           raw.get("kill-point", b""), raw["readback"], verify_native_log),
+                                                           raw["kill-point" if operation else "draw-conflict"],
+                                                           raw["readback"], verify_native_log),
                 "PROCESS_FAULT_RECOMPUTED_" + key)
 
 
@@ -625,7 +645,13 @@ def project_formal_originals(current, get, apk, run, verify_native_log):
             "observed":value,
         }
 
-    add("R344-018","round-clock-positive",native_originals("activity-stopped") + ("b04-realtime-junit.xml",),
+    provider = raw("b04-continuity-provider.json")
+    service_issues = {row["issue"] for row in truth["activity-stopped"]["persistedIssues"]}
+    require(provider["configured"] and service_issues <= set(provider["responseIssues"])
+            and sum(provider["responseIssues"].values()) <= provider["tlsRequests"] <= provider["connects"],
+            "CONTROLLED_PROVIDER_RESPONSES")
+    add("R344-018","round-clock-positive",native_originals("activity-stopped")
+        + ("b04-realtime-junit.xml", "b04-continuity-provider.json"),
         {k:truth["activity-stopped"][k] for k in ("cadence","projectionDelayMs","secondCommit","secondProjection")})
     add("R344-018","round-clock-negative",native_originals("http-round","fetch-writer") + ("b04-realtime-junit.xml",),
         {"transport":truth["http-round"],"immutableFetch":truth["fetch-writer"]})

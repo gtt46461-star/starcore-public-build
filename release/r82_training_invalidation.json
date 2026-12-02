@@ -1941,11 +1941,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bb3ad555c465f9fdbc0f3f8ac285d3ee97af2019e1e5576761635841328a8956",
+      "after_sha256": "7388eecc1d19f1daafaba43a22552af4a9848c0a254ed7bcdbeca002f3acc73d",
       "before_role": "NUMERIC",
       "before_sha256": "1e7182d2aa6d1f8d9d6a9b624363e3d97594de4a8c9f98addb64810320222920",
       "path": "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java",
-      "rationale": "R344-023 defers an exact selected generation without advancing attempts and records confirmed retries that lack originals.",
+      "rationale": "R344-023 keeps exact claim update and readback on one SQLite connection, preserves attempts on input waits, and classifies confirmed retries that lack originals.",
       "reviewer": "STARCORE B04 REV4"
     },
     {
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "ce1058ded44152e842fc55ff22493b1de854694f95e3600d22deb2f3ef85c227",
+  "reviewed_input_provenance_sha256": "f47ff6c1d7c26888e7da5549dab9e4b3f61eaf56e90f68e2ecb0102ac8ec45f8",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

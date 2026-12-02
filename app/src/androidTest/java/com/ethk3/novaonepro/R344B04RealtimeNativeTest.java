@@ -36,6 +36,7 @@ public final class R344B04RealtimeNativeTest {
             DbStore store=new DbStore(app);
             try{
                 Field173NativeEvidence.prepareResearchSchema(store);
+                ResearchEvolutionStoreR930.ensureSchema(store);
                 SQLiteDatabase db=store.readable();
                 dbId=RuntimeObservationScopeR341.databaseIdentity(db);
                 String envelope=MainWriterFaultProjectionR342.capture(app,db,null);
@@ -62,11 +63,10 @@ public final class R344B04RealtimeNativeTest {
                 anchor.put("observationState","OBSERVED_AS_OF_SNAPSHOT_INTERVAL");
                 anchor.put("snapshotPinEarliestMonoMs",SystemClock.elapsedRealtime());
             }finally{store.close();}
-            DbStore reopened=new DbStore(app);
-            try{
+            try(SQLiteDatabase reopened=SQLiteDatabase.openDatabase(store.readable().getPath(),null,SQLiteDatabase.OPEN_READONLY)){
                 java.util.List<Object> windows=new java.util.ArrayList<>();
-                try(Cursor row=reopened.readable().rawQuery("SELECT operation,critical,count,histogram_json,process_session FROM r30_writer_hold"
-                        +" WHERE critical=1 AND operation IN ('R925_FETCH_COMPLETE','R925_FETCH_PAYLOAD')",null)){
+                try(Cursor row=reopened.rawQuery("SELECT operation,critical,count,histogram_json,process_session FROM r30_writer_hold"
+                        +" WHERE critical=1 AND operation IN ('R925_FETCH_COMPLETE','R925_FETCH_PAYLOAD') ORDER BY operation",null)){
                     while(row.moveToNext()){
                         java.util.Map<String,Object> values=new java.util.LinkedHashMap<>();
                         values.put("operation",row.getString(0));values.put("critical",row.getLong(1));
@@ -91,7 +91,7 @@ public final class R344B04RealtimeNativeTest {
                 checks.record("holdP95",measured.get("holdP95IntervalMs"));checks.record("waitP95",measured.get("waitP95IntervalMs"));
                 checks.record("writerWindows",windows);checks.record("writerScope",anchor);
                 checks.record("reopenedWindowSha256",V51ChecksumEngine.sha256(com.ethk3.novaonepro.strategyv2.JsonR27.write(windows)));
-            }finally{reopened.close();}
+            }
         });
     }
 
@@ -193,7 +193,19 @@ public final class R344B04RealtimeNativeTest {
                     }
                     while(SystemClock.elapsedRealtime()<limit && !"COMPLETED".equals(
                             scalar(db,"SELECT status FROM "+TASKS+" WHERE target_issue=?",issue)))SystemClock.sleep(100);
-                    checks.equal("COMPLETED",scalar(db,"SELECT status FROM "+TASKS+" WHERE target_issue=?",issue),
+                    String taskStatus=scalar(db,"SELECT status FROM "+TASKS+" WHERE target_issue=?",issue);
+                    if(!"COMPLETED".equals(taskStatus)){
+                        android.os.Bundle diagnostic=new android.os.Bundle();
+                        diagnostic.putString("r344BackgroundStages", new org.json.JSONObject()
+                                .put("activityStopped",hiddenSince.get()>0)
+                                .put("serviceState",heartbeat.runtimeTruthState())
+                                .put("drawRows",scalar(db,"SELECT count(*) FROM draws WHERE issue=?",issue))
+                                .put("frozenRows",scalar(db,"SELECT count(*) FROM "+DbHelper.TABLE_R35_SHADOW_OBSERVATION
+                                        +" WHERE target_issue=? AND pre_draw_frozen=1",issue))
+                                .put("taskState",taskStatus).toString());
+                        instrument.sendStatus(2,diagnostic);
+                    }
+                    checks.equal("COMPLETED",taskStatus,
                             "Actual background owner closed the controlled issue");
                     checks.require(hiddenSince.get()>0 && !shown.hasWindowFocus() && !restartedUi.get(),
                             "The Activity remained absent while this issue progressed");
