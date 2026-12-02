@@ -1,0 +1,39 @@
+{
+  "card": "R344-021",
+  "layer": "HOST_ANDROID_TEST_COMPILATION_AND_SELECTED_JUNIT",
+  "sourceCommit": "c463ee50ac06f102619c1955a284ead7ce3f2c50",
+  "argv": [
+    "bash",
+    "gradlew",
+    "--offline",
+    "--no-daemon",
+    "--max-workers=2",
+    "-I",
+    "/tmp/r344-host-test-heap.gradle",
+    ":app:compileDebugAndroidTestJavaWithJavac",
+    ":app:testDebugUnitTest",
+    "--tests",
+    "*R344B04RealtimeContractTest",
+    "--tests",
+    "*SourceProvenanceBuildTest"
+  ],
+  "exitCode": 0,
+  "logSha256": "44203a88cfb4dc8bab28995d370f1d9377dd688e6dd212addc097dd181b16f75",
+  "suites": {
+    "SourceProvenanceBuildTest": {
+      "originalSha256": "46f8a65bb4560a245834f396a572a082ae1b0b8d69ef036c35dc3aa41fa4c319",
+      "tests": [
+        "productionSnapshotConsumesThisBuildAndPreservesRuntimeBoundary",
+        "runtimeTrainingIdentityMatchesCurrentGeneratedBuild",
+        "generatedIdentityEqualsEveryCurrentJavaInput"
+      ]
+    },
+    "R344B04RealtimeContractTest": {
+      "originalSha256": "de606edc72bbd09d9a563fe6eef5434d98dfdcc7a66925d7891b4f3bf3d52724",
+      "tests": [
+        "absentAndDamagedIndexLeaveCurrentCountUnknown",
+        "reopenedCrashWindowKeepsOnlySameProcessAndTime"
+      ]
+    }
+  }
+}
