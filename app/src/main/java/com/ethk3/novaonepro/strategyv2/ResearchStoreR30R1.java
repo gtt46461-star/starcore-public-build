@@ -133,16 +133,24 @@ public final class ResearchStoreR30R1 {
     }
 
     private static String verifiedConsumerR344(SQLiteDatabase db,String[] scope,String run) {
-        String sql="SELECT c.proposal_id,c.child_policy_hash,c.source_generation,c.consumer_version,c.receipt_hash"
+        String sql="SELECT c.proposal_id,c.child_policy_hash,c.source_generation,c.consumer_version,c.receipt_hash,m.payload_json"
                 +" FROM "+OBJECT_R344+" a JOIN r30r1_consume c ON c.proposal_id=a.object_id AND c.receipt_hash=a.content_hash"
-                +" JOIN r30r1_proposal p ON p.proposal_id=c.proposal_id AND p.run_id=? AND p.state='CONSUMED'"
+                +" JOIN r30r1_proposal p ON p.proposal_id=c.proposal_id AND p.state='CONSUMED'"
+                +" JOIN r30r1_research_measure m ON m.run_id=? AND m.measure_key='CONSUMED_BY:'||c.proposal_id"
+                +" AND m.kind='RESEARCH_SOURCE_CONSUMPTION' AND m.parent_hash=c.child_policy_hash AND m.block_id='ORIGINAL_BIRTH_GATE_RECEIPT'"
                 +" JOIN r31_commit_receipt t ON t.commit_key=a.commit_key AND t.payload_hash=a.payload_hash AND t.input_snapshot=a.input_hash"
                 +" AND t.owner_epoch=a.owner AND t.task_id=a.task AND t.fence=a.fence"
                 +" WHERE a.source_commit=? AND a.owner=? AND a.kind='CONSUME' ORDER BY a.recorded_at DESC LIMIT 1";
         try(Cursor c=db.rawQuery(sql,new String[]{run,scope[0],scope[1]})){
             if(!c.moveToFirst())return null;
             String expected=ResearchContractR30R1.hash(c.getString(0)+"|"+c.getString(1)+"|"+c.getLong(2)+"|"+c.getString(3));
-            return expected.equals(c.getString(4))?expected:null;
+            if (!expected.equals(c.getString(4))) return null;
+            Object decoded=JsonR27.parse(c.getString(5));
+            if (!(decoded instanceof Map)) return null;
+            Map<?,?> link=(Map<?,?>)decoded;
+            return expected.equals(link.get("receiptHash")) && c.getString(0).equals(link.get("proposalId"))
+                    && c.getString(1).equals(link.get("childPolicyHash")) && c.getString(3).equals(link.get("consumer"))
+                    && Long.valueOf(c.getLong(2)).equals(link.get("generation"))?expected:null;
         }
     }
 

@@ -297,7 +297,7 @@ public final class ResearchPoolR27 implements AutoCloseable {
     public synchronized void wake(String id) { notBefore.remove(id); }
 
     public static final String TASK_RECEIPT_CAS_R31="UPDATE r26_task SET status=?,lease_until=?,wait_kind=?,wait_detail=?,blocked_reason=?,wait_since=CASE WHEN wait_kind=? THEN wait_since ELSE ? END,last_served=? WHERE task_id=? AND owner=? AND fence=? AND status='RUNNING'";
-    private void record(String id,Outcome outcome,Throwable failure,ResourceBudget applied,int actualQuantumR335,RuntimeCoordinatorR26.Claim claim,String phase,long cpuMs){
+    void record(String id,Outcome outcome,Throwable failure,ResourceBudget applied,int actualQuantumR335,RuntimeCoordinatorR26.Claim claim,String phase,long cpuMs){
         WaitKindR27.Wait wait=WaitKindR27.classify(outcome==null?0:outcome.units,outcome==null?null:outcome.reason,failure,outcome==null?0:outcome.cursor,outcome==null?-1:outcome.latest,resource,false);
         long now=System.currentTimeMillis();boolean receiptCommitted=false;
         // An unclaimed attempt has no authority to change a task's status or error budget.

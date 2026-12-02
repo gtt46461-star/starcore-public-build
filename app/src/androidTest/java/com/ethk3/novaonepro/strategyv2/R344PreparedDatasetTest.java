@@ -21,7 +21,7 @@ public final class R344PreparedDatasetTest {
         Field173NativeEvidence.run((app,checks)->{
             DbStore store=new DbStore(app);
             try {
-                Field173NativeEvidence.prepareResearchSchema(store);
+                schema(store);
                 DatabaseCoordinator coordinator=store.coordinatorForResearchR952();
                 String boot=IssueTimelineWriterR30.bootId();
                 long wall=System.currentTimeMillis();
@@ -217,17 +217,31 @@ public final class R344PreparedDatasetTest {
                 ReplayDatasetR27 data=StoreR27.loadDataset(store.readable(),2);
                 assertEquals(2,data.size());
                 RuntimeCoordinatorR26.Claim claim=startClaim(store);
-                RuntimeCoordinatorR26.bindBackgroundClaim(claim);
-                for(int i=0;i<100;i++)
-                    ResearchPoolR27.observeAttemptR31(store,TASK,OWNER,claim,"PREPARED_WAIT",null,0,0,true,
-                            i==0?WaitKindR27.NO_NEW_EVENT:WaitKindR27.DEPENDENCY,false);
+                ResearchPoolR27 pool=new ResearchPoolR27(store,OWNER,1);
+                ResearchPoolR27.ResourceBudget budget=new ResearchPoolR27.ResourceBudget(null,0,0,java.util.Collections.emptyMap());
+                for(int i=0;i<100;i++) {
+                    ResearchPoolR27.Outcome outcome=ResearchPoolR27.Outcome.idle(i==0?"NO_NEW_EVENT":"WAITING_SOURCE",0,0);
+                    pool.record(TASK,outcome,null,budget,0,null,"CLAIM_WAIT",0);
+                }
                 java.util.Map<String,Object> waiting=work(store);
                 checks.equal(100L,waiting.get("attempt"),"The actual observation writer counted one hundred attempts");
-                checks.equal(1L,waiting.get("claim"),"One durable lease fence");
+                checks.equal(0L,waiting.get("claim"),"Unclaimed waits have no observed claim");
                 checks.equal(99L,waiting.get("wait"),"Dependency waits kept separately");
                 checks.equal(1L,waiting.get("noNewEvent"),"No new event kept separately");
                 checks.equal(0L,waiting.get("artifactCommitted"),"Waiting did not create an immutable original");
                 checks.record("before",waiting);
+                DatabaseCoordinator.replayDatasetDueR341(HEAD);
+                long pressureStart=SystemClock.elapsedRealtime();
+                RealtimePressureGateR811.beginAnalysis();
+                try {
+                    SystemClock.sleep(30500);
+                } catch (RuntimeException failure) { RealtimePressureGateR811.endAnalysis(); throw failure; }
+                // Renew an expired genuine lease through its original claim owner after the fair clock has aged.
+                claim=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
+                        RuntimeCoordinatorR26.controlContextR31("R344_RENEW_LEASE"),
+                        db->RuntimeCoordinatorR26.claimWithinR31(db,TASK,OWNER,"R27",null));
+                assertNotNull(claim);
+                RuntimeCoordinatorR26.bindBackgroundClaim(claim);
                 long revision=ResearchInputPinR30R1.revision(store.readable(),data.datasetHash);
                 ResearchWriteQueueR27.Batch body=new ResearchWriteQueueR27.Batch();
                 ResearchInputPinR30R1.append(body,data,revision,wall);
@@ -240,16 +254,25 @@ public final class R344PreparedDatasetTest {
                 try {queue.submit(pin.operation,pin,()->false,false,ReplayDatasetPhaseR344.PAGE);fail("phase mismatch accepted");}
                 catch(IllegalArgumentException expected){checks.record("wrongPhase",expected.getMessage());}
                 assertNull(ResearchInputPinR30R1.load(store.readable(),data.datasetHash));
-                assertTrue(queue.submit(pin.operation,pin,()->false,false,phase));
+                try {
+                    checks.require(RealtimePressureGateR811.hasActiveCriticalWork(),"Broad pressure active on publication");
+                    assertTrue(SettlementExecutionGateR819.tryEnter());
+                    try {assertFalse(queue.submit(pin.operation,pin,()->false,false,phase));}
+                    finally {SettlementExecutionGateR819.exit();}
+                    assertTrue(queue.submit(pin.operation,pin,()->false,false,phase));
+                    checks.record("broadPressureMs",SystemClock.elapsedRealtime()-pressureStart);
+                } finally {RealtimePressureGateR811.endAnalysis();}
                 assertTrue(queue.submit(pin.operation,pin,()->false,false,phase));
                 checks.equal(DatabaseCoordinator.CommitOutcome.COMMITTED,store.coordinatorForResearchR952().resolveCommitReceiptR31(pin.identityR31),"Original commit independently resolved");
                 ResearchInputPinR30R1.Pin loaded=ResearchInputPinR30R1.load(store.readable(),data.datasetHash);
                 checks.equal(2,loaded.data.size(),"Both ingress rows reopened");
                 checks.equal(data.datasetHash,loaded.data.datasetHash,"Actual replay input");
-                ResearchPoolR27.observeAttemptR31(store,TASK,OWNER,claim,"PUBLISH",null,1,1,true,WaitKindR27.PROGRESS,false);
-                ResearchPoolR27.observeAttemptR31(store,TASK,OWNER,claim,"HEARTBEAT",null,0,0,true,WaitKindR27.PROGRESS,true);
+                pool.record(TASK,ResearchPoolR27.Outcome.progress(1,1),null,budget,200,claim,"PUBLISH",0);
+                pool.record(TASK,ResearchPoolR27.Outcome.idle("COOPERATIVE_PREPARED_STEP",1,1),null,budget,0,null,"CONTROL",0);
+                checks.equal(1L,count(store.readable(),"SELECT task_receipts_committed FROM r31_task_observation WHERE task_id=?",TASK),"Actual task receipt survived the publish and control attempts");
                 java.util.Map<String,Object> after=work(store);
                 checks.equal(1L,after.get("artifactCommitted"),"One producer object including replay");
+                checks.equal(1L,after.get("claim"),"One observed publishing lease");
                 checks.equal(1L,after.get("prepared"),"One immutable preparation");
                 checks.equal(1L,after.get("admitted"),"A receipt replay does not re-enter business code");
                 checks.equal(1L,after.get("control"),"Heartbeat accounted separately");
