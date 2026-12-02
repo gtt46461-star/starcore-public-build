@@ -77,13 +77,21 @@ with tempfile.TemporaryDirectory(prefix="r344-live-original-") as temporary:
         raw = str(value or "")
         return list(dict.fromkeys(labels.findall(raw) + classes.findall(raw)))[:15]
     cadence = {}
-    pref = f"{data}/shared_prefs/v20_service_runtime_light.xml"
+    # RoutedContext routes SQLite into the sandbox directory and SharedPreferences
+    # into the platform directory with an isolated name (R30FaultAndroidRunner).
+    pref = f"/data/user/0/{package}/shared_prefs/r30-sandbox-{scope}-v20_service_runtime_light.xml"
     pref_xml = subprocess.run(adb + ["exec-out", "cat", pref], capture_output=True, timeout=15)
-    if pref_xml.returncode == 0 and pref_xml.stdout:
-        for node in ET.fromstring(pref_xml.stdout).findall("string"):
-            if node.get("name") == "r31_fetch_cadence_json" and node.text:
-                cadence = json.loads(node.text)
-                break
+    cadence_readback = "ORIGINAL_FILE_UNAVAILABLE"
+    if pref_xml.returncode == 0 and pref_xml.stdout.lstrip().startswith(b"<"):
+        try:
+            cadence_readback = "ORIGINAL_CADENCE_KEY_UNAVAILABLE"
+            for node in ET.fromstring(pref_xml.stdout).findall("string"):
+                if node.get("name") == "r31_fetch_cadence_json" and node.text:
+                    cadence = json.loads(node.text)
+                    cadence_readback = "READ"
+                    break
+        except (ET.ParseError, ValueError):
+            cadence_readback = "ORIGINAL_FORMAT_UNREADABLE"
     original_rounds = []
     for row in cadence.get("recentRoundClocks", [])[-20:]:
         clocks = {key: value for key, value in row.items()
@@ -143,7 +151,7 @@ with tempfile.TemporaryDirectory(prefix="r344-live-original-") as temporary:
                 "logcatCodes": sorted(set(labels.findall(logcat)))[:100],
                 "logcatExceptionTypes": sorted(set(classes.findall(logcat)))[:40],
                 "logcatWriterOperations": operations[:30], "originalRoundClocks": original_rounds,
-                "phaseSummary": cadence.get("phases"),
+                "phaseSummary": cadence.get("recentRoundPhases"), "cadenceReadback": cadence_readback,
                 "measuredScope": "DISPOSABLE_FIXTURE_ONLY",
                 "originalController": json.loads((output / "controlled-provider.json").read_bytes())}
     (output / "readback.json").write_text(json.dumps(findings, ensure_ascii=False, sort_keys=True) + "\n")
