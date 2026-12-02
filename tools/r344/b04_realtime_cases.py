@@ -15,6 +15,8 @@ import uuid
 from b03_scheduler_cases import case_readback, disposable
 
 NATIVE = {
+    "rank-expired": "R343RealAuthorityInstrumentedTest#r343_034_expired_original_rejects_real",
+    "rank-duplicate": "R343UniqueOwnerInstrumentedTest#existingCanonicalRealCannotBeIssuedByASecondGate",
     "rank-certified": "R344B04RealtimeNativeTest#certifiedRankingFreezesThroughOriginalOwner",
     "rank-base": "R344B04RealtimeNativeTest#baseRankingFreezesThroughOriginalOwner",
     "http-round": "R344B04RealtimeNativeTest#readsActualRateLimitAndFallbackThroughSameRound",
@@ -92,6 +94,13 @@ def read_native(raw, case, identity):
     observed = case_readback(raw, case, identity)
     scope = observed["dataScope"]
     result = observed["readback"]
+    if case == "rank-expired":
+        require(scope["role"] == "SYNTHETIC_SU2_ORIGINAL_AUTHORITY" and scope["target"]
+                and scope["databaseIdentity"] and type(scope["cutoff"]) is int and scope["cutoff"] > 0
+                and result["injectedBoundary"] == "EXPIRED_CERTIFICATE" and result["action"] != "BET"
+                and result["canonicalRealReceipts"] == 0 and result["retainedSyntheticCertificate"],
+                "EXPIRED_FROZEN_AUTHORITY")
+        return {"scope": scope, "readback": result}
     if case == "process-window":
         require(scope["role"] == "ENGINEERING_PROCESS_OBSERVATION" and scope["databaseIdentity"] is None
                 and scope["target"] is None and scope["notApplicableReason"]
@@ -109,7 +118,11 @@ def read_native(raw, case, identity):
     require(scope["role"] == "ENGINEERING_SYNTHETIC" and scope["target"] and
             type(scope["cutoff"]) is int and scope["cutoff"] > 0 and scope["databaseIdentity"],
             "NATIVE_SCOPE_" + case)
-    if case in ("rank-certified", "rank-base"):
+    if case == "rank-duplicate":
+        require(result["duplicateDecision"] != "BET" and result["duplicateReject"] and result["originalAuthorization"]
+                and re.fullmatch("[0-9a-f]{64}", result["ownerCatalogHash"])
+                and result["certificateScope"] == "SYNTHETIC_MECHANICS", "DUPLICATE_CANONICAL_OWNER")
+    elif case in ("rank-certified", "rank-base"):
         stage = "PREDRAW_SUBSTEP_STABILITY_" + ("CERTIFIED" if case == "rank-certified" else "BASE")
         expected_stages = {stage, "PREDRAW_SUBSTEP_ORDER_1200", "PREDRAW_SUBSTEP_MODEL_INPUT", "PREDRAW_SUBSTEP_CERTIFICATE"}
         require(result["actionCount"] == 1200 and result["activeStage"] == stage and result["rankOne"]
