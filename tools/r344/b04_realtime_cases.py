@@ -378,7 +378,7 @@ def read_native(raw, case, identity, verify_native_log, case_readback):
 def run_device(serial, build, output):
     from b01_report_cases import instrument_command, verify_native_log
     from b03_scheduler_cases import case_readback, disposable
-    from report_ui_driver import PACKAGE
+    from ci_candidate_tests import PACKAGE
     disposable(serial)
     require(build["fieldRepair211"]["repairBatch"] == "B04", "CANDIDATE_BATCH")
     identity = {"sourceCommit": build["sourceCommit"], "sourceTree": build["sourceTree"],
