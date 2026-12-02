@@ -1,0 +1,28 @@
+{
+  "batch": "B05",
+  "run": "46959566949",
+  "artifactId": 15650415677,
+  "scope": "ARCHIVED_ANDROID_TEST_APK_ONLY",
+  "package": "com.starcore.research.r13.test",
+  "target": "com.starcore.research.r13",
+  "signerSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+  "apkBytes": 2978614,
+  "apkSha256": "47b98626c6e34569726967d15c807af44996107cd56f1efb4448892e97270bc2",
+  "zipSha256": "0ef1cabce2210bc89405141bfa46c5dfee0912ba44a5dbc99f856f8955be278a",
+  "presentMethods": {
+    "checkpoint": "R344B05CheckpointNativeTest#recoversOnlyTheExactCurrentCheckpointClosure",
+    "audit-pages": "R343CheckpointAuditPagingInstrumentedTest#secondPinnedSnapshotVerifiesDeferredBodiesWithoutPromotingHistoricalBytes",
+    "cold-lineage": "strategyv2.R343TypedRuleDonorAndroidTest#coldChildrenRequireTheExactOldStateAndTrainFromZero",
+    "independent-train": "R344B05CheckpointNativeTest#independentTrainingUsesNewHistoryWhileTheOldCheckpointIsMissing",
+    "pin": "strategyv2.R343TypedRuleDonorAndroidTest#exactPinReopensAndGenerationContinuesOnTheOriginalInput",
+    "pin-refused": "strategyv2.R343TypedRuleDonorAndroidTest#fixedInputRefusalsRetainCursorAndDoNotPublish",
+    "family-killed": "R344B05CheckpointNativeTest#stageFamilyProposalAndTerminateBeforeItRegisters",
+    "family-resumed": "R344B05CheckpointNativeTest#resumeOriginalFamilyProposalAndRegisterOneTrainTask",
+    "family-refused": "R344B05CheckpointNativeTest#refusesChangedProposalWithoutConsumingTheFamilyCursor",
+    "epoch": "R344B05CheckpointNativeTest#lateCanonicalStartsANewEpochAndRefusesStalePreparation",
+    "rolling": "strategyv2.R344LiveCacheInstrumentedTest#sourceRevisionAndPITIdentityControlRollingLiveReuse",
+    "current": "R344B04RealtimeNativeTest#currentPreservesOriginalAndSettlesOnce",
+    "fetch-writer": "R344B04RealtimeNativeTest#fetchWriterReopensOriginalBodyAndRejectsReplacement"
+  },
+  "deviceExecutionAsserted": false
+}

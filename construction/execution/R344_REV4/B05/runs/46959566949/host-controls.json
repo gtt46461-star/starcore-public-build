@@ -1,0 +1,151 @@
+{
+  "sourceCommit": "1f468947b0830d61cfafb7954d36d0f8f4b9ad38",
+  "commands": [
+    {
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3",
+        "-B",
+        "/home/runner/work/_temp/rev4/construction/execution/R344_REV4/B05/probes/cancel_campaign_entry.py",
+        "/home/runner/work/starcore-public-build/starcore-public-build/app-source",
+        "/home/runner/work/_temp/build/CI_BUILD_RECEIPT.json"
+      ],
+      "exitCode": 0,
+      "original": "b02-cancel-campaign-entry.log"
+    },
+    {
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3",
+        "-B",
+        "/home/runner/work/_temp/rev4/construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4/validation/test_batch_guard.py",
+        "--result-json",
+        "/home/runner/work/_temp/engineering/guard-regressions.json"
+      ],
+      "exitCode": 0,
+      "original": "guard-regressions.log"
+    },
+    {
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3",
+        "-B",
+        "/home/runner/work/_temp/rev4/construction/execution/R344_REV4/B05/probes/current_semantics.py",
+        "/home/runner/work/starcore-public-build/starcore-public-build/app-source",
+        "/home/runner/work/_temp/rev4/construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4"
+      ],
+      "exitCode": 0,
+      "original": "current-semantics.log"
+    },
+    {
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3",
+        "-B",
+        "/home/runner/work/_temp/rev4/construction/execution/R344_REV4/B05/probes/dispatch_recovery.py",
+        "/home/runner/work/starcore-public-build/starcore-public-build/dispatch"
+      ],
+      "exitCode": 0,
+      "original": "dispatch-recovery.json"
+    },
+    {
+      "argv": [
+        "bash",
+        "gradlew",
+        "--no-daemon",
+        "--max-workers=4",
+        "-Pr312Development=true",
+        ":app:testDebugUnitTest",
+        "--tests",
+        "*Field173WriterFaultSnapshotScopeTest"
+      ],
+      "exitCode": 0,
+      "original": "writer-projection.log"
+    },
+    {
+      "argv": [
+        "bash",
+        "gradlew",
+        "--no-daemon",
+        "--max-workers=4",
+        "-Pr312Development=true",
+        ":app:testDebugUnitTest",
+        "--tests",
+        "*R344B02StorageContractTest"
+      ],
+      "exitCode": 0,
+      "original": "b02-storage-junit.log"
+    },
+    {
+      "argv": [
+        "bash",
+        "gradlew",
+        "--no-daemon",
+        "--max-workers=4",
+        "-Pr312Development=true",
+        ":app:testDebugUnitTest",
+        "--tests",
+        "*R344B03SchedulerContractTest",
+        "--tests",
+        "*R31PreparedWriteContractTest"
+      ],
+      "exitCode": 0,
+      "original": "b03-scheduler-junit.log"
+    },
+    {
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3",
+        "-B",
+        "/home/runner/work/_temp/rev4/construction/execution/R344_REV4/B05/probes/scheduler_jdbc.py",
+        "--repo",
+        "/home/runner/work/starcore-public-build/starcore-public-build/app-source",
+        "--output",
+        "/home/runner/work/_temp/engineering/b03-jdbc-readback.json"
+      ],
+      "exitCode": 0,
+      "original": "b03-current-jdbc.log"
+    },
+    {
+      "argv": [
+        "bash",
+        "gradlew",
+        "--no-daemon",
+        "--max-workers=4",
+        "-Pr312Development=true",
+        ":app:testDebugUnitTest",
+        "--tests",
+        "*R344B04RealtimeContractTest"
+      ],
+      "exitCode": 0,
+      "original": "b04-realtime-junit.log"
+    },
+    {
+      "argv": [
+        "bash",
+        "gradlew",
+        "--no-daemon",
+        "--max-workers=4",
+        "-Pr312Development=true",
+        ":app:testDebugUnitTest",
+        "--tests",
+        "*R344B05CheckpointContractTest"
+      ],
+      "exitCode": 0,
+      "original": "b05-checkpoint-junit.log"
+    },
+    {
+      "argv": [
+        "bash",
+        "gradlew",
+        "--no-daemon",
+        "--max-workers=4",
+        "-Pr312Development=true",
+        ":app:lintDebug"
+      ],
+      "exitCode": 1,
+      "original": "lint-injected.log"
+    }
+  ],
+  "lintInjectedErrors": [
+    "UnusedResources",
+    "HardcodedText"
+  ],
+  "lintRejectedExitCode": 1,
+  "fixtureSha256": "36e00d9512d205a12453edc9bae0a1a6de6ff6aac91fd7f171a1350baffa4cdb"
+}

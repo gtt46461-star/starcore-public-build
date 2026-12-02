@@ -1,0 +1,98 @@
+{
+  "b01-scenario-outcomes.json": {
+    "sha256": "d9c0a050891e4130a58f0f149bde6f6f244c1d1cd7dcd87ad0317eb8ae133fe3",
+    "bytes": 574
+  },
+  "b02-field211-predecessor-upgrade.json": {
+    "sha256": "021e505558719e33423c50bf6f2dc7837b5ad9be1e37dfa552f8ce18b5edfaa6",
+    "bytes": 3650
+  },
+  "b02-upgrade-checksum-rejected.json": {
+    "sha256": "886131761bbaded33837b9d905c122f1ad5fbee8239343cf7c3728b7ac812421",
+    "bytes": 295
+  },
+  "b03-native.json": {
+    "sha256": "ae6c94a9c9e2b351303eb5e17931c7e3b834709de0fd7045bf6d9dc635670ebf",
+    "bytes": 12632
+  },
+  "b05-checkpoint-junit.xml": {
+    "sha256": "5a874a194a974986ffdb23688d74b2aed219d1189cc0129816fc936709df5af7",
+    "bytes": 804
+  },
+  "b05-native-audit-pages.log": {
+    "sha256": "5443034fc42e9bae476de0054a1a0d051165f54e3a6e5c00594746428ffba42c",
+    "bytes": 17616
+  },
+  "b05-checkpoint-junit.log": {
+    "sha256": "7efa6d05ee434622b01c5791015403b13fbf883a7fed0e8a281b9715a300dc00",
+    "bytes": 4240
+  },
+  "b05-native-checkpoint.log": {
+    "sha256": "98f9a47cbc19006ca441ffc9894f315198c0e5b17f2316d4ba128b2b7d732c5e",
+    "bytes": 2679
+  },
+  "b05-native-cold-lineage.log": {
+    "sha256": "eaf25d28779b360af36f03e89109afc1dd16ca20c39430182a895e2f24281603",
+    "bytes": 3153
+  },
+  "b05-native-current.log": {
+    "sha256": "880aac129e1201cf938f8111d60292ea916b9213b9c1018f1809ae3cc7d6cfd3",
+    "bytes": 2233
+  },
+  "b05-native-epoch.log": {
+    "sha256": "0cf9bb76ae0bb2b6531eb4e1c8b779b894a3ad93333a2574259d3aa1d00fd5e1",
+    "bytes": 2632
+  },
+  "b05-native-family-killed.log": {
+    "sha256": "7abc665b0c12473f8f996f7e7d91aa96912633820143e0dbe745bc6a69a1612e",
+    "bytes": 2185
+  },
+  "b05-native-family-resumed.log": {
+    "sha256": "2188a509052d1388975831003ba3c4c8cf693dbb478343b440d1e445f1c9740f",
+    "bytes": 2781
+  },
+  "b05-native-family-refused.log": {
+    "sha256": "3db6782c30df722865cbd52436b23ef63d30c23915a16740d1c6c3bd5ed597d2",
+    "bytes": 2400
+  },
+  "b05-native-fetch-writer.log": {
+    "sha256": "16565fadb1b0700f0e6cf40d0a683031dab0567d2f1a363b52a48e86e3132f69",
+    "bytes": 2350
+  },
+  "b05-native-independent-train.log": {
+    "sha256": "9ce1d6f5084ce72117b7a68cb6304c2b08b6e6b986e703e2c3ead54e0effdc76",
+    "bytes": 2666
+  },
+  "b05-native-pin-refused.log": {
+    "sha256": "6e08f6455efe2eb3930841c3567c3d22855e644434bea14654239f902960fe99",
+    "bytes": 2613
+  },
+  "b05-native-pin.log": {
+    "sha256": "66512d75bbb7c2f4c304f283501f11551a7bd879603ce523dc8c941788ded35f",
+    "bytes": 2657
+  },
+  "b05-native-rolling.log": {
+    "sha256": "bad3cec7762bde86c759d57f52091325c6ce994fa364f38838edda48d8fee15d",
+    "bytes": 2489
+  },
+  "b05-native.json": {
+    "sha256": "44c126164d471565c92067350dc28f107304f9541274fce2546bef2be34e2bb3",
+    "bytes": 40294
+  },
+  "field211-b01-five-exports.json": {
+    "sha256": "cb0f8a3d74f3b887c8dec3895b72353db201ee8720e635920ab0803bd177dc14",
+    "bytes": 6075
+  },
+  "field211-b01-pressure.log": {
+    "sha256": "53f323ffa9a165aa577f3fc2cd96eb8ff63333c0b64c426388512aa19ab61489",
+    "bytes": 1990
+  },
+  "host-controls.json": {
+    "sha256": "a746c8007e021ca2224741da32b782fa573938f8ae32832300b6854404858ecf",
+    "bytes": 4288
+  },
+  "lint-release-receipt.json": {
+    "sha256": "ee776c5a7b593cc58826647ed26eb2fcfccc27f08b60b05b6ba352ac5adfea75",
+    "bytes": 262
+  }
+}
