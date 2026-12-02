@@ -428,6 +428,78 @@ public final class R344B06TrainingNativeTest {
         });
     }
 
+    @Test public void originalPendingSuccessorsClaimAndProduceTheirOwnDevelopmentReceipts() throws Exception {
+        Field173NativeEvidence.run((app, checks) -> {
+            DbStore store = R343TrainingNativeTest.open(app);
+            try {
+                org.json.JSONObject archive = reopenRuleArchive(app);
+                stageOriginalAnchor(store, archive.getJSONObject("anchor"), checks);
+                org.json.JSONArray originals = archive.getJSONArray("originals");
+                checks.equal(2, originals.length(), "Both already recovered historical successors are present");
+                R344B05CheckpointNativeTest.drainWriter(store);
+                store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("B06_OBSERVE_ARCHIVED_CLAIM", tx -> {
+                    tx.execSQL("CREATE TABLE b06_test_claim_observation(seq INTEGER PRIMARY KEY, payload TEXT NOT NULL)");
+                    tx.execSQL("CREATE TRIGGER b06_test_claim_observation_insert AFTER INSERT ON app_state"
+                            + " WHEN NEW.state_key='r344_development_claim' BEGIN"
+                            + " INSERT INTO b06_test_claim_observation(payload) VALUES(NEW.state_value); END");
+                    return true;
+                });
+                SQLiteDatabase db = store.readable();
+                Map<String, Object> outcomes = new LinkedHashMap<>();
+                for (int index = 0; index < originals.length(); index++) {
+                    org.json.JSONObject fixture = originals.getJSONObject(index);
+                    stageOriginalRows(app, store, fixture, checks);
+                    org.json.JSONObject previous = fixture.getJSONObject("task");
+                    org.json.JSONObject expected = fixture.getJSONObject("successor");
+                    org.json.JSONObject archivedReceipt = fixture.getJSONObject("recovery");
+                    String successor = expected.getString("task_id");
+                    String source = previous.getString("task_id");
+                    String inputHash = expected.getString("input_hash");
+                    String before = taskStatus(db, source);
+                    String oldCursor = taskCursor(db, source);
+                    byte[] bytes = android.util.Base64.decode(fixture.getString("file"), android.util.Base64.DEFAULT);
+                    checks.equal(inputHash, hashBytes(bytes), "Read the exact archived input bytes");
+                    try (TrainingCasCP12.LockedFile publication = TrainingCasCP12.publish(store.researchInputRootCP11(),
+                            TrainingCasCP12.INPUT_SUFFIX, inputHash, bytes.length, stream -> {
+                                stream.write(bytes);
+                                return hashBytes(bytes);
+                            })) {
+                        checks.equal(inputHash, publication.hash, "Commit the original input to the same content-addressed path");
+                    }
+                    checks.equal("PENDING|0", text(db, "SELECT status||'|'||attempt_count FROM "
+                            + ResearchTaskQueueR967.TABLE + " WHERE task_id=?", successor), "Original pending state still unclaimed");
+                    String recovery = text(db, "SELECT receipt_json FROM " + TrainingRecoveryR343.TABLE + " WHERE successor_task_id=?", successor);
+                    checks.equal(archivedReceipt.getString("receipt_hash"), hash(recovery), "Read the same immutable recovery receipt");
+                    store.setState("cp11_training_subslot", "1");
+                    checks.require(!ResearchTrainingHookRegistryR952.drainTrainingSlotCP11(store, System.nanoTime() + 160_000_000L),
+                            "An undersized slice cannot take the existing pending successor");
+                    checks.equal("PENDING|0", text(db, "SELECT status||'|'||attempt_count FROM "
+                            + ResearchTaskQueueR967.TABLE + " WHERE task_id=?", successor), "The next legal opportunity remains available");
+                    finishOwnedTraining(store, successor);
+                    String captured;
+                    try (Cursor first = db.rawQuery("SELECT payload FROM b06_test_claim_observation"
+                            + " WHERE json_extract(payload,'$.task')=? ORDER BY seq LIMIT 1", new String[]{successor})) {
+                        checks.require(first.moveToFirst(), "Read the first actual claim publication from the original writer");
+                        captured = first.getString(0);
+                    }
+                    org.json.JSONObject first = new org.json.JSONObject(captured);
+                    checks.equal(1L, first.getLong("fence"), "First actual claim advances from generation zero");
+                    checks.equal(successor, first.getString("task"), "The original successor is claimed");
+                    checks.require(first.getLong("budgetBeforeMs") > first.getLong("budgetAfterMs")
+                                    || first.getLong("budgetBeforeMs") >= 250L, "The successful first claim had real runnable budget");
+                    checks.equal(before, taskStatus(db, source), "Original failed task and cursor survive its own successor training");
+                    outcomes.put(successor, Map.of("model", modelReceipt(db, successor, checks), "firstClaim", first,
+                            "recoveryReceipt", hash(recovery), "oldCursor", oldCursor));
+                }
+                requireNoAuthority(db, checks);
+                checks.equal(2L, count(db, "SELECT count(*) FROM " + TrainingRecoveryR343.TABLE), "Replaying training creates no extra recovery receipt");
+                checks.record("originalPendingSuccessors", outcomes);
+                checks.databaseWithoutTarget("ARCHIVED_INPUT_REPLAY", RuntimeObservationScopeR341.databaseIdentity(db),
+                        "Two original pending successor queues and original recovery receipts replay in an isolated SQLite database");
+            } finally { store.close(); }
+        });
+    }
+
     @Test public void originalRuleRejectsMissingAndCorruptBytesThenTrainsOneExactSuccessor() throws Exception {
         Field173NativeEvidence.run((app, checks) -> {
             DbStore store = R343TrainingNativeTest.open(app);
@@ -438,6 +510,7 @@ public final class R344B06TrainingNativeTest {
                 checks.equal(ORIGINAL_RULE_INPUT, hashBytes(input), "Original RULE file reopens byte-for-byte");
                 org.json.JSONObject task = original.getJSONObject("task");
                 checks.equal(ORIGINAL_RULE_TASK, task.getString("task_id"), "Fifth historical task identity");
+                stageOriginalAnchor(store, original.getJSONObject("anchor"), checks);
                 stageOriginalRows(app, store, original, checks);
                 SQLiteDatabase db = store.readable();
                 String before = taskStatus(db, ORIGINAL_RULE_TASK);
@@ -587,18 +660,23 @@ public final class R344B06TrainingNativeTest {
         }
     }
 
-    private static void stageOriginalRows(android.content.Context app, DbStore store, org.json.JSONObject original,
-            Field173NativeEvidence.Checks checks) throws Exception {
-        Models.Draw draw = exactDraw(original.getJSONObject("anchor"), checks);
+    private static void stageOriginalAnchor(DbStore store, org.json.JSONObject anchor, Field173NativeEvidence.Checks checks)
+            throws Exception {
+        Models.Draw draw = exactDraw(anchor, checks);
         checks.equal(1, R344B05CheckpointNativeTest.saveHistory(store, List.of(draw)), "Commit the exact original anchor via the history owner");
         checks.equal(draw.issue, store.getLatestDrawIssue(), "Current original anchor is visible");
         R344B05CheckpointNativeTest.drainWriter(store);
         SettlementTaskStoreR36.terminalizeAuditedNoPredrawBacklog(store, 10);
+    }
+
+    private static void stageOriginalRows(android.content.Context app, DbStore store, org.json.JSONObject original,
+            Field173NativeEvidence.Checks checks) throws Exception {
         org.json.JSONObject candidate = original.getJSONObject("candidate");
         CandidateAstR952 ast = CandidateAstR952.parse(candidate.getString("ast"));
         java.util.Set<String> missing = new java.util.TreeSet<>();
         for (TypedAtomMoleculeGraphR930.NodeSpec node : ast.graphSpec.nodes)
             if (node.kind == TypedAtomMoleculeGraphR930.NodeKind.ATOM) missing.add(node.source);
+        int required = missing.size();
         List<AtomSpecCP4> atoms = new ArrayList<>();
         try (java.io.BufferedReader catalog = new java.io.BufferedReader(new java.io.InputStreamReader(
                 app.getAssets().open("cp4_atom_registry.jsonl"), java.nio.charset.StandardCharsets.UTF_8))) {
@@ -607,7 +685,7 @@ public final class R344B06TrainingNativeTest {
                 if (missing.remove(id)) atoms.add(AtomSpecCP4.fromAssetLine(line));
             }
         }
-        checks.equal(20, atoms.size(), "Resolve the exact 20 RULE atom identities from the pinned app catalog");
+        checks.equal(required, atoms.size(), "Resolve all exact archived atom identities from the pinned app catalog");
         checks.require(missing.isEmpty(), "No inferred atom specification");
         CandidateCompilerR952.compile(ast, ast.graphSpec.manifest, atoms);
         store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("B06_ARCHIVED_RULE_FIXTURE", db -> {
@@ -620,13 +698,17 @@ public final class R344B06TrainingNativeTest {
                 // Report 220 omitted the linked finding row. Only its existing
                 // production ERROR-state dependency is staged; this row grants no evidence.
                 db.execSQL("INSERT INTO research_finding_v2 VALUES(?,?,?,?,?,'TRAIN_INPUT_INTEGRITY','P1',?,"
-                        + "'{}','ARCHIVED_B06_FIXTURE','ORIGINAL_INPUT_HASH','ERROR',?,?)",
+                        + "'{}','ARCHIVED_B06_FIXTURE','ORIGINAL_INPUT_HASH',?,?,?)",
                         new Object[]{action.getString("finding_id"), "Binance1-PK10", task.getString("candidate_id"),
                                 task.getString("target_issue"), task.getString("target_issue"), action.getString("evidence_hash"),
-                                task.getLong("created_at"), task.getLong("updated_at")});
+                                original.has("successor") ? "EVALUATING" : "ERROR", task.getLong("created_at"), task.getLong("updated_at")});
                 insert(db, "research_action_v2", action);
                 insert(db, ResearchTaskQueueR967.TABLE, task);
-                insert(db, "research_training_feature_cursor_cp12", original.getJSONObject("cursor"));
+                if (!original.isNull("cursor")) insert(db, "research_training_feature_cursor_cp12", original.getJSONObject("cursor"));
+                if (original.has("successor")) {
+                    insert(db, ResearchTaskQueueR967.TABLE, original.getJSONObject("successor"));
+                    insert(db, TrainingRecoveryR343.TABLE, original.getJSONObject("recovery"));
+                }
                 for (AtomSpecCP4 atom : atoms) {
                     db.execSQL("INSERT OR IGNORE INTO research_atom_spec_v2 VALUES(?,?,?,?,?,?,?,?,?,?)",
                             new Object[]{atom.atomId, atom.family, atom.version, atom.canonicalSpec, atom.position,

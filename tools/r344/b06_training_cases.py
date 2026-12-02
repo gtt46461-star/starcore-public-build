@@ -31,12 +31,13 @@ METHODS = {
     "restart": "resumeTheCommittedFeaturePageAndFinishOriginalModel",
     "continuous": "finishTheSameFrozenInputWithoutInterruption",
     "rule": "originalRuleRejectsMissingAndCorruptBytesThenTrainsOneExactSuccessor",
+    "archived-successors": "originalPendingSuccessorsClaimAndProduceTheirOwnDevelopmentReceipts",
 }
 DEATH_CASES = {"kill-before", "kill-after"}
 FORMAL = {
     "R344-030": ("b06-exact-rule-valid.json", "b06-exact-rule-reject.json", ("rule",)),
     "R344-031": ("field211-b06-train-lineage-valid.json", "field211-b06-train-lineage-reject.json",
-                 ("kernels", "owner", "expert", "lineage-refusals", "kill-before", "kill-after", "restart", "continuous", "rule")),
+                 ("kernels", "owner", "expert", "lineage-refusals", "kill-before", "kill-after", "restart", "continuous", "rule", "archived-successors")),
 }
 
 
@@ -55,6 +56,7 @@ def log(case):
 
 REFS = {card: (positive, negative, "b06-native.json", "b06-historical-input.json", *(log(case) for case in cases))
         for card, (positive, negative, cases) in FORMAL.items()}
+REFS["R344-031"] += ("b06-historical-successors.json",)
 
 
 def diagnostic(path, expected):
@@ -77,6 +79,33 @@ def exact_row(tables, table, column, value):
     return rows[0]
 
 
+def encode_original_input(old_draws, new_draws, registry, header):
+    selected = sorted([draw for draw in old_draws if draw["dirty"] == "0"
+                       and registry["first_issue"] <= draw["issue"] <= registry["last_issue"]],
+                      key=lambda draw: draw["issue"])
+    recent = {draw["issue"]: draw for draw in new_draws if draw["dirty"] == "0"}
+    compared = 0
+    prior_time = 0
+    body = bytearray(b"SCDEV1" + struct.pack(">HI", 1, len(header)) + header + struct.pack(">I", len(selected)))
+    for draw in selected:
+        issue = draw["issue"].encode("ascii")
+        opened = int(draw["open_time"])
+        fields = tuple(f"n{position}" for position in range(1, 11))
+        numbers = [int(draw[field]) for field in fields]
+        require(sorted(numbers) == list(range(1, 11)) and opened > prior_time, "ORIGINAL_DRAW_CHRONOLOGY")
+        prior_time = opened
+        if draw["issue"] in recent:
+            require(all(recent[draw["issue"]][key] == draw[key] for key in ("open_time", *fields)),
+                    "ARCHIVED_DRAW_DISAGREEMENT")
+            compared += 1
+        record = bytes([len(issue)]) + issue + struct.pack(">q", opened) + bytes(numbers)
+        body.extend(record + hashlib.sha256(b"SCDRAW1" + record).digest())
+    body.extend(hashlib.sha256(body).digest())
+    require(len(selected) == int(registry["row_count"]) and len(body) == int(registry["byte_count"])
+            and digest(body) == registry["input_hash"], "EXACT_ORIGINAL_SCDEV_REQUIRED")
+    return body, len(selected), compared
+
+
 def reopen_rule(report211, report220):
     """Reproduce the published SCDEV codec and accept only the original byte identity."""
     old, old_info, _ = diagnostic(report211, REPORT_211)
@@ -95,30 +124,8 @@ def reopen_rule(report211, report220):
             "ORIGINAL_RULE_STATE")
     header = json.loads(protocol["protocol_json"])["header"].encode()
     require(digest(header) == registry["schema_hash"], "ORIGINAL_HEADER")
-    selected = sorted([draw for draw in old["draws"] if draw["dirty"] == "0"
-                       and registry["first_issue"] <= draw["issue"] <= registry["last_issue"]],
-                      key=lambda draw: draw["issue"])
-    recent = {draw["issue"]: draw for draw in new["draws"] if draw["dirty"] == "0"}
-    compared = 0
-    prior_time = 0
-    body = bytearray(b"SCDEV1" + struct.pack(">HI", 1, len(header)) + header + struct.pack(">I", len(selected)))
-    for draw in selected:
-        issue = draw["issue"].encode("ascii")
-        opened = int(draw["open_time"])
-        fields = tuple(f"n{position}" for position in range(1, 11))
-        numbers = [int(draw[field]) for field in fields]
-        require(sorted(numbers) == list(range(1, 11)) and opened > prior_time, "ORIGINAL_DRAW_CHRONOLOGY")
-        prior_time = opened
-        if draw["issue"] in recent:
-            require(all(recent[draw["issue"]][key] == draw[key] for key in ("open_time", *fields)),
-                    "ARCHIVED_DRAW_DISAGREEMENT")
-            compared += 1
-        record = bytes([len(issue)]) + issue + struct.pack(">q", opened) + bytes(numbers)
-        body.extend(record + hashlib.sha256(b"SCDRAW1" + record).digest())
-    body.extend(hashlib.sha256(body).digest())
-    require(len(selected) == int(registry["row_count"]) == 1671 and compared == 1664
-            and len(body) == int(registry["byte_count"]) == RULE_BYTES and digest(body) == RULE_INPUT,
-            "EXACT_ORIGINAL_SCDEV_REQUIRED")
+    body, original_rows, compared = encode_original_input(old["draws"], new["draws"], registry, header)
+    require(original_rows == 1671 and compared == 1664 and len(body) == RULE_BYTES, "EXACT_RULE_ARCHIVE_SCOPE")
     # Original current-history anchor is independently supplied by the original report
     # so the real recovery owner can refuse an old target and choose a newer one.
     anchor, = [draw for draw in new["draws"] if draw["issue"] == task["target_issue"] and draw["dirty"] == "0"]
@@ -134,8 +141,8 @@ def reopen_rule(report211, report220):
                   "action": action, "cursor": cursor, "anchor": anchor, "laterAnchor": later_anchor,
                   "file": base64.standard_b64encode(body).decode("ascii")}
     file_state, = (json.loads(line) for line in states.splitlines() if RULE_INPUT.encode() in line)
-    provenance = {"task": RULE_TASK, "input": RULE_INPUT, "bytes": RULE_BYTES, "rows": len(selected),
-                  "overlappingRows": compared, "olderOnlyRows": len(selected) - compared,
+    provenance = {"task": RULE_TASK, "input": RULE_INPUT, "bytes": RULE_BYTES, "rows": original_rows,
+                  "overlappingRows": compared, "olderOnlyRows": original_rows - compared,
                   "report211": old_info, "report220": new_info, "fileState": file_state,
                   "oldCursor": task["cursor"], "oldGeneration": int(task["generation"]),
                   "candidate": task["candidate_id"], "protocol": task["stream_seq"], "action": task["authority_ref"],
@@ -143,12 +150,51 @@ def reopen_rule(report211, report220):
     return with_bytes, provenance
 
 
+def reopen_pending_successors(report211, report220):
+    old, old_info, _ = diagnostic(report211, REPORT_211)
+    new, new_info, _ = diagnostic(report220, REPORT_220)
+    fixtures, observations = [], {}
+    original_receipts = new["research_training_recovery_r343"]
+    require(len(original_receipts) == 2, "ORIGINAL_PENDING_SUCCESSOR_COUNT")
+    cursors = {row["task_id"]: row for row in new["research_training_feature_cursor_cp12"]}
+    candidate_anchors = {row["issue"]: row for row in new["draws"] if row["dirty"] == "0"}
+    for recovery in sorted(original_receipts, key=lambda row: row["created_at"]):
+        task = exact_row(new, "v57_research_task_r967", "task_id", recovery["successor_task_id"])
+        failed = exact_row(new, "v57_research_task_r967", "task_id", recovery["failed_task_id"])
+        candidate = exact_row(new, "r952_candidate", "candidate_id", recovery["candidate_id"])
+        protocol = exact_row(new, "research_training_protocol_v2", "protocol_hash", recovery["protocol_hash"])
+        registry = exact_row(new, "research_training_input_v2", "input_hash", recovery["input_hash"])
+        action = exact_row(new, "research_action_v2", "action_id", recovery["action_id"])
+        require(digest(recovery["receipt_json"].encode()) == recovery["receipt_hash"]
+                and digest(protocol["protocol_json"].encode()) == recovery["protocol_hash"]
+                and digest(candidate["ast"].encode()) == recovery["ast_hash"]
+                and task["status"] == "PENDING" and task["attempt_count"] == "0" and not task["cursor"]
+                and failed["status"] == "FAILED_TERMINAL" and candidate["state"] == "NURSERY"
+                and action["state"] == "WAIT_FUTURE", "ORIGINAL_PENDING_SUCCESSOR_METADATA")
+        header = json.loads(protocol["protocol_json"])["header"].encode()
+        require(digest(header) == registry["schema_hash"], "ORIGINAL_PENDING_SUCCESSOR_HEADER")
+        body, rows, overlap = encode_original_input(old["draws"], new["draws"], registry, header)
+        observations[task["task_id"]] = {"oldTask": failed["task_id"], "oldCursor": failed["cursor"],
+            "input": task["input_hash"], "protocol": task["stream_seq"], "bytes": len(body), "rows": rows,
+            "overlappingRows": overlap, "recoveryReceipt": recovery["receipt_hash"]}
+        fixtures.append({"task": failed, "candidate": candidate, "protocol": protocol, "registry": registry,
+            "action": action, "cursor": cursors.get(failed["task_id"]), "successor": task, "recovery": recovery,
+            "file": base64.standard_b64encode(body).decode("ascii")})
+    clock_anchor = max(fixture["successor"]["target_issue"] for fixture in fixtures)
+    require(clock_anchor in candidate_anchors, "ORIGINAL_CURRENT_ANCHOR")
+    anchor = candidate_anchors[clock_anchor]
+    canonical = exact_row(new, "v57_draw_canonical_r811", "target_issue", anchor["issue"])
+    require(canonical["status"] == "CONFIRMED_CANONICAL_DRAW"
+            and canonical["canonical_draw_hash"] == anchor["draw_hash_v2"], "ORIGINAL_CURRENT_ANCHOR_BYTES")
+    return {"originals": fixtures, "anchor": anchor}, {"cases": observations, "report211": old_info, "report220": new_info}
+
+
 def context(build):
     return {"sourceCommit": build["sourceCommit"], "sourceTree": build["sourceTree"],
             "apkSha256": build["apkSha256"], "run": str(build["ciRun"]), "batch": "B06"}
 
 
-def stage_rule(serial, scope, identity, payload, output):
+def stage_rule(serial, scope, identity, payload, output, prefix):
     from b01_report_cases import instrument_command, verify_native_log
     # Limit each shell argument. The target app stages only in the routed test
     # directory. The production recovery opens the reassembled SHA-pinned file.
@@ -157,7 +203,7 @@ def stage_rule(serial, scope, identity, payload, output):
     results = []
     for index, chunk in enumerate(chunks):
         argv = instrument_command(serial, TEST_CLASS + "stageExactRuleArchiveChunk", scope)
-        case = f"rule-input-{index}"
+        case = f"{prefix}-input-{index}"
         call = base64.urlsafe_b64encode(json.dumps(dict(identity, case=case)).encode()).decode()
         argv[-1:-1] = ["-e", "field173Context", call, "-e", "b06ChunkIndex", str(index),
                        "-e", "b06ChunkCount", str(len(chunks)), "-e", "b06Chunk", base64.urlsafe_b64encode(chunk).decode()]
@@ -215,9 +261,18 @@ def run_device(serial, build, output):
                 old = Path(os.environ["STARCORE_FIELD211_PLAN_ROOT"]) / "evidence/ORIGINAL_DIAGNOSTIC_211.zip"
                 payload, historical = reopen_rule(old, new)
                 new.unlink()
-                historical["signedDeviceTransfer"] = stage_rule(serial, scope, identity, payload, output)
+                historical["signedDeviceTransfer"] = stage_rule(serial, scope, identity, payload, output, "rule")
                 output.joinpath("b06-historical-input.json").write_text(json.dumps(historical, indent=2) + "\n")
-            result = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=950 if case in ("owner", "expert") else 530)
+            if case == "archived-successors":
+                new = output / "b06-restored-original-220.zip"
+                subprocess.run([sys.executable, "-B", str(Path(os.environ["R344_PLAN"]) / "tools/restore_report.py"),
+                                "--output", str(new)], check=True, stdout=subprocess.PIPE)
+                old = Path(os.environ["STARCORE_FIELD211_PLAN_ROOT"]) / "evidence/ORIGINAL_DIAGNOSTIC_211.zip"
+                payload, historical = reopen_pending_successors(old, new)
+                new.unlink()
+                historical["testTransfer"] = stage_rule(serial, scope, identity, payload, output, "successors")
+                output.joinpath("b06-historical-successors.json").write_text(json.dumps(historical, indent=2) + "\n")
+            result = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=950 if case in ("owner", "expert", "archived-successors") else 530)
             path.write_bytes(result.stdout)
             if case not in DEATH_CASES:
                 result.check_returncode()
@@ -377,6 +432,22 @@ def project_formal_originals(current, get, apk, run):
             and refusals["protocolReason"] == refusals["inputReason"] == "TRAIN_PROTOCOL_CAS"
             and refusals["artifacts"] == refusals["receipts"] == 0 and refusals["postStatus"] == "PENDING",
             "STALE_LEASE_INPUT_PROTOCOL_AND_OLD_POST_REFUSALS")
+    old_successors = json.loads(get("b06-historical-successors.json"))
+    continuations = read("archived-successors", "originalPendingSuccessors")
+    require(set(continuations) == set(old_successors["cases"]) and len(continuations) == 2,
+            "TWO_ORIGINAL_PENDING_SUCCESSORS")
+    for task, completed in continuations.items():
+        archived = old_successors["cases"][task]
+        valid_model(completed["model"])
+        require(completed["firstClaim"]["sourceCommit"] == identity["sourceCommit"]
+                and completed["firstClaim"]["task"] == task and completed["firstClaim"]["fence"] > 0
+                and completed["oldCursor"] == archived["oldCursor"]
+                and completed["model"]["task"] == task and completed["model"]["input"] == archived["input"]
+                and completed["model"]["protocol"] == archived["protocol"]
+                and completed["recoveryReceipt"] == archived["recoveryReceipt"], "TRUE_ORIGINAL_SUCCESSOR_" + task)
+    for transfer in old_successors["testTransfer"]:
+        require(digest(get(log(transfer["case"]))) == transfer["logSha256"] and transfer["exitCode"] == 0,
+                "EXACT_ORIGINAL_SUCCESSORS_TRANSFER")
     projected = {}
     def record(card, positive, negative):
         pos_name, neg_name, cases = FORMAL[card]
@@ -385,7 +456,7 @@ def project_formal_originals(current, get, apk, run):
                                    originals={log(case): samples[case]["logSha256"] for case in cases})
 
     record("R344-030", {"originalInput": historical, "recovered": rule}, rule["refused"])
-    record("R344-031", {"owner": owner, "expert": expert, "kernels": kernels, "pinnedPrefix": boundary, "afterRestart": restart, "continuous": continuous},
+    record("R344-031", {"owner": owner, "expert": expert, "kernels": kernels, "pinnedPrefix": boundary,"previousPendingSuccessors": continuations, "afterRestart": restart, "continuous": continuous},
            {"beforeCommit": transaction, "rollbackCursor": before["cursor"], "shortSlice": owner["shortSliceRetainedSubslot"],
             "originalInputRefusals": rule["refused"], "lineageRefusals": refusals, "pitRefusal": boundary["refusal"]})
     return projected
