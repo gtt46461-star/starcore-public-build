@@ -37,6 +37,35 @@ public final class FetchLedgerR925 {
     public static void ensureR31Timing(SQLiteDatabase db){if(!db.inTransaction())throw new IllegalStateException("R31_TIMING_MIGRATION_OWNER_REQUIRED");for(String sql:R31_TIMING_DDL)db.execSQL(sql);}
     private static final java.util.LinkedHashMap<String,TransportTraceR31> TRANSPORT_R31=new java.util.LinkedHashMap<>();
     private static final AtomicLong traceEvictionsR31=new AtomicLong(),traceDeferredR31=new AtomicLong(),traceAdmissionDropsR31=new AtomicLong();
+    /** Mirrors only the synchronous latest-request owner, including failed primary and backup attempts. */
+    static final class RoundHttpR344 implements AutoCloseable {
+        private static final ThreadLocal<RoundHttpR344> OWNER=new ThreadLocal<>();
+        private final RoundHttpR344 previous;
+        private final java.util.List<java.util.Map<String,Object>> attempts=new java.util.ArrayList<>();
+        private final java.util.Map<String,Object> round;
+        private int omitted,rateLimited;
+        RoundHttpR344(java.util.Map<String,Object> round){
+            this.round=round;previous=OWNER.get();OWNER.set(this);
+        }
+        static void record(String id,int httpCode,long completedMono,String hash){
+            RoundHttpR344 owner=OWNER.get();
+            if(owner==null)return;
+            if(httpCode==429)owner.rateLimited++;
+            if(owner.attempts.size()>=16){owner.omitted++;return;}
+            java.util.Map<String,Object> row=new java.util.LinkedHashMap<>();
+            row.put("requestId",id);row.put("httpCode",httpCode);
+            row.put("bodyCompleteMono",completedMono>0?completedMono:null);row.put("payloadSha256",hash);
+            owner.attempts.add(java.util.Collections.unmodifiableMap(row));
+        }
+        @Override public void close(){
+            if(OWNER.get()!=this)throw new IllegalStateException("R344_HTTP_ROUND_OWNER");
+            if(previous==null)OWNER.remove();else OWNER.set(previous);
+            round.put("httpAttempts",java.util.Collections.unmodifiableList(attempts));
+            round.put("httpAttemptsOmitted",omitted);
+            round.put("http429Count",rateLimited);
+        }
+    }
+
     private static final class TransportTraceR31 {
         final String id,boot,payload;final long[] clocks;final boolean truncated;String issue="";boolean accepted;
         TransportTraceR31(String id,ApiClient.RawHttpResult raw,String bodyHash){this.id=id;boot=raw.bootId;payload=bodyHash;truncated=raw.bodyTruncated;clocks=new long[]{raw.requestStartWallMs,raw.requestStartMonoMs,raw.headersWallMs,raw.headersMonoMs,raw.firstByteWallMs,raw.firstByteMonoMs,raw.bodyCompleteWallMs,raw.bodyCompleteMonoMs,0,0,0,0,raw.finishedWallMs,raw.finishedMonoMs};}
@@ -164,6 +193,7 @@ public final class FetchLedgerR925 {
         final long receivedAt = raw!=null&&raw.bodyCompleteWallMs>0?raw.bodyCompleteWallMs:TimeSourceR811.wallNowMs();
         final long receivedMono=raw!=null&&raw.bodyCompleteMonoMs>0?raw.bodyCompleteMonoMs:android.os.SystemClock.elapsedRealtime();final String receivedBoot=com.ethk3.novaonepro.strategyv2.IssueTimelineWriterR30.bootId();
         final String payloadHash = RawHttpIdentityR34.payloadSha256(body);
+        RoundHttpR344.record(id,httpCode,raw==null?0L:raw.bodyCompleteMonoMs,payloadHash);
         String rawReason = raw == null ? "TRANSPORT_NULL_RESULT" : safe(raw.errorMessage);
         if (rawReason.length() == 0) {
             rawReason = httpCode == 503 ? "HTTP_503" : "TRANSPORT_EXCEPTION";

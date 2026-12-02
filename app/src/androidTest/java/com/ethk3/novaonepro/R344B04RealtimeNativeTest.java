@@ -29,6 +29,62 @@ public final class R344B04RealtimeNativeTest {
         }
     }
 
+    @Test public void readsActualRateLimitAndFallbackThroughSameRound() throws Exception {
+        Field173NativeEvidence.run((app,checks)->{
+            android.os.Bundle args=androidx.test.platform.app.InstrumentationRegistry.getArguments();
+            String url=args.getString("r344FixtureUrl");
+            checks.require(url!=null && url.matches("https://127[.]0[.]0[.]1:[0-9]+/r344/[a-f0-9]{32}"),
+                    "Only the disposable loopback origin is eligible for this fixture");
+            byte[] der=android.util.Base64.decode(args.getString("r344FixtureCertificate"),android.util.Base64.DEFAULT);
+            java.security.cert.Certificate cert=java.security.cert.CertificateFactory.getInstance("X.509")
+                    .generateCertificate(new java.io.ByteArrayInputStream(der));
+            java.security.KeyStore roots=java.security.KeyStore.getInstance(java.security.KeyStore.getDefaultType());
+            roots.load(null,null);roots.setCertificateEntry("local-test-origin",cert);
+            javax.net.ssl.TrustManagerFactory tm=javax.net.ssl.TrustManagerFactory.getInstance(
+                    javax.net.ssl.TrustManagerFactory.getDefaultAlgorithm());
+            tm.init(roots);
+            javax.net.ssl.SSLContext tls=javax.net.ssl.SSLContext.getInstance("TLS");
+            tls.init(null,tm.getTrustManagers(),null);
+            javax.net.ssl.SSLSocketFactory previous=javax.net.ssl.HttpsURLConnection.getDefaultSSLSocketFactory();
+            java.util.Map<String,Object> round=new java.util.LinkedHashMap<>();
+            DbStore store=new DbStore(app);
+            try(FetchLedgerR925.RoundHttpR344 owner=new FetchLedgerR925.RoundHttpR344(round)){
+                javax.net.ssl.HttpsURLConnection.setDefaultSSLSocketFactory(tls.getSocketFactory());
+                ApiClient client=new ApiClient(store);
+                ApiClient.RawHttpResult first=client.requestGet(url), second=client.requestGet(url);
+                checks.require(!first.ok && first.httpCode==429 && second.ok && second.httpCode==200,
+                        "Actual provider responses were a rate limit followed by success");
+            }finally{
+                javax.net.ssl.HttpsURLConnection.setDefaultSSLSocketFactory(previous);
+                store.close();
+            }
+            DbStore reopened=new DbStore(app);
+            try{
+                SQLiteDatabase db=reopened.readable();
+                java.util.List<?> attempts=(java.util.List<?>)round.get("httpAttempts");
+                checks.equal(2,attempts.size(),"The original round retained both requests");
+                java.util.List<Integer> codes=new java.util.ArrayList<>();
+                for(Object item:attempts){
+                    java.util.Map<?,?> row=(java.util.Map<?,?>)item;
+                    int code=((Number)row.get("httpCode")).intValue();codes.add(code);
+                    String hash=RawHttpIdentityR34.payloadSha256("controlled-http-"+code);
+                    checks.equal(hash,row.get("payloadSha256"),"The received body matched its response");
+                    long complete=((Number)row.get("bodyCompleteMono")).longValue();
+                    checks.require(complete>0,"The HTTP reader observed completion on its monotonic clock");
+                    checks.equal(code+"|"+hash+"|"+complete,scalar(db,"SELECT http_code||'|'||payload_hash||'|'||received_mono_ms"
+                            +" FROM "+SchemaRevisionR925.TABLE_FETCH_LEDGER+" WHERE request_id=?",(String)row.get("requestId")),
+                            "SQLite retained the original status, body and completion clock");
+                }
+                checks.equal(java.util.Arrays.asList(429,200),codes,"Both source statuses remained in order");
+                checks.equal(1,round.get("http429Count"),"Rate-limit denominator used the actual response");
+                checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",RuntimeObservationScopeR341.databaseIdentity(db),
+                        "Transport receipts precede issue admission");
+                checks.record("httpCodes",codes);checks.record("attempts",attempts.size());checks.record("clockMatches",codes.size());
+                checks.record("omitted",round.get("httpAttemptsOmitted"));checks.record("limits",round.get("http429Count"));
+            }finally{reopened.close();}
+        });
+    }
+
     @Test public void reopensScopedFailureOriginalAndKeepsOtherProcessHistorical() throws Exception {
         Field173NativeEvidence.run((app,checks)->{
             android.content.SharedPreferences prefs=app.getSharedPreferences("v20_crash_snapshot",android.content.Context.MODE_PRIVATE);

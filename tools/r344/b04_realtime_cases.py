@@ -1,4 +1,10 @@
 """Execute signed B04 Android cases and independently reopen their raw instrumentation evidence."""
+from contextlib import contextmanager, nullcontext
+from pathlib import Path
+from http.server import BaseHTTPRequestHandler, HTTPServer
+import ssl
+import tempfile
+import threading
 import base64
 import hashlib
 import json
@@ -9,6 +15,7 @@ import uuid
 from b03_scheduler_cases import case_readback, disposable
 
 NATIVE = {
+    "http-round": "R344B04RealtimeNativeTest#readsActualRateLimitAndFallbackThroughSameRound",
     "process-window": "R344B04RealtimeNativeTest#reopensScopedFailureOriginalAndKeepsOtherProcessHistorical",
     "fetch-writer": "R344B04RealtimeNativeTest#fetchWriterReopensOriginalBodyAndRejectsReplacement",
     "current": "R344B04RealtimeNativeTest#currentPreservesOriginalAndSettlesOnce",
@@ -27,6 +34,56 @@ def require(condition, message):
         raise ValueError("B04_" + message)
 
 
+@contextmanager
+def loopback_provider(serial):
+    """An ephemeral TLS origin on this runner. The test client verifies its certificate and IP."""
+    with tempfile.TemporaryDirectory(prefix="r344-local-provider-") as tmp:
+        directory = Path(tmp)
+        key, cert = directory / "local.key", directory / "local.pem"
+        subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1",
+                        "-keyout", str(key), "-out", str(cert), "-subj", "/CN=127.0.0.1",
+                        "-addext", "subjectAltName=IP:127.0.0.1"], check=True, capture_output=True)
+        route = "/r344/" + uuid.uuid4().hex
+        statuses = []
+
+        class Provider(BaseHTTPRequestHandler):
+            def do_GET(self):
+                if self.path != route or len(statuses) >= 2:
+                    self.send_error(404)
+                    return
+                code = 429 if not statuses else 200
+                statuses.append(code)
+                body = ("controlled-http-" + str(code)).encode()
+                self.send_response(code)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *_):
+                pass
+
+        with HTTPServer(("127.0.0.1", 0), Provider) as server:
+            ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+            ctx.load_cert_chain(cert, key)
+            server.socket = ctx.wrap_socket(server.socket, server_side=True)
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            reverse = ["adb", "-s", serial, "reverse"]
+            port = None
+            try:
+                port = subprocess.check_output(reverse + ["tcp:0", "tcp:" + str(server.server_port)], text=True).strip()
+                require(port.isdecimal() and 0 < int(port) <= 65535, "LOCAL_PROVIDER_PORT")
+                der = ssl.PEM_cert_to_DER_cert(cert.read_text())
+                yield ["-e", "r344FixtureCertificate", base64.b64encode(der).decode(),
+                       "-e", "r344FixtureUrl", "https://127.0.0.1:" + port + route]
+                require(statuses == [429, 200], "LOCAL_PROVIDER_REQUEST_SEQUENCE")
+            finally:
+                if port and port.isdecimal():
+                    subprocess.run(reverse + ["--remove", "tcp:" + port], check=True, timeout=15)
+                server.shutdown()
+                thread.join(timeout=5)
+
+
 def read_native(raw, case, identity):
     from b01_report_cases import verify_native_log
     verify_native_log(raw)
@@ -40,6 +97,12 @@ def read_native(raw, case, identity):
                 and type(result["pssKiB"]) is int and result["pssKiB"] > 0
                 and all(re.fullmatch("[0-9a-f]{64}", result[key]) for key in ("indexSha256", "observationSha256")),
                 "SCOPED_PROCESS_INDEX")
+        return {"scope": scope, "readback": result}
+    if case == "http-round":
+        require(scope["role"] == "ENGINEERING_SYNTHETIC" and scope["target"] is None
+                and scope["databaseIdentity"] and scope["notApplicableReason"]
+                and result["httpCodes"] == [429,200] and result["clockMatches"] == 2 and result["attempts"] == 2
+                and result["omitted"] == 0 and result["limits"] == 1, "HTTP_DURABLE_CLOCKS")
         return {"scope": scope, "readback": result}
     require(scope["role"] == "ENGINEERING_SYNTHETIC" and scope["target"] and
             type(scope["cutoff"]) is int and scope["cutoff"] > 0 and scope["databaseIdentity"],
@@ -74,9 +137,11 @@ def run_device(serial, build, output):
         argv[-1:-1] = ["-e", "field173Context", token]
         log = output / ("b04-native-" + case + ".log")
         try:
-            result = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=540)
-            log.write_bytes(result.stdout)
-            result.check_returncode()
+            with (loopback_provider(serial) if case == "http-round" else nullcontext([])) as fixture:
+                argv[-1:-1] = fixture
+                result = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=540)
+                log.write_bytes(result.stdout)
+                result.check_returncode()
             result_fields = read_native(result.stdout, case, identity)
             cases[case] = dict(result_fields, argv=argv, exitCode=result.returncode, sha256=digest(result.stdout))
         except subprocess.TimeoutExpired as error:

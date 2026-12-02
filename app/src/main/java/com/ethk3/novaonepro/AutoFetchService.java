@@ -3101,8 +3101,12 @@ public final class AutoFetchService extends Service {
                 return;
             }
             Models.ApiResult latestResult = null;
-            if(!running||userRequestedStopV5||generationR31!=fetchGenerationR31){FETCH_R30.end(true);return;}
-            try (com.ethk3.novaonepro.strategyv2.IssueTimelineWriterR30.RequestScope timelineRole=com.ethk3.novaonepro.strategyv2.IssueTimelineWriterR30.requestScope(com.ethk3.novaonepro.strategyv2.IssueTimelineR30.EventRole.LIVE)) {
+            if(!running||userRequestedStopV5||generationR31!=fetchGenerationR31){
+                roundOutcome=generationR31!=fetchGenerationR31?"STALE_GENERATION_BEFORE_HTTP":"SERVICE_STOPPED_BEFORE_HTTP";
+                FETCH_R30.end(true);return;
+            }
+            try (FetchLedgerR925.RoundHttpR344 httpOwner=new FetchLedgerR925.RoundHttpR344(clocks);
+                 com.ethk3.novaonepro.strategyv2.IssueTimelineWriterR30.RequestScope timelineRole=com.ethk3.novaonepro.strategyv2.IssueTimelineWriterR30.requestScope(com.ethk3.novaonepro.strategyv2.IssueTimelineR30.EventRole.LIVE)) {
                 long headStarted = TimeSourceR811.monoNowMs();
                 Models.Draw local = store == null ? null : store.getLatestDraw();
                 headReadMs = TimeSourceR811.monoNowMs() - headStarted;
@@ -3113,7 +3117,10 @@ public final class AutoFetchService extends Service {
                 FETCH_R30.end(latestResult != null && latestResult.ok && latestResult.latestDraw != null);
             }
 
-            if(!running||userRequestedStopV5||generationR31!=fetchGenerationR31)return;
+            if(!running||userRequestedStopV5||generationR31!=fetchGenerationR31){
+                roundOutcome=generationR31!=fetchGenerationR31?"STALE_GENERATION_AFTER_HTTP":"SERVICE_STOPPED_AFTER_HTTP";
+                return;
+            }
             if (countdownClock != null) {
                 countdownClock.markFetched(latestResult != null && latestResult.ok);
             }
@@ -3126,6 +3133,8 @@ public final class AutoFetchService extends Service {
             if (latestResult == null || !latestResult.ok || latestResult.latestDraw == null) {
                 roundOutcome = round != null && round.remaining(TimeSourceR811.monoNowMs()) == 0L
                         ? "HTTP_TOTAL_DEADLINE" : "HTTP_OR_PAYLOAD_FAILURE";
+                if(clocks.get("http429Count") instanceof Number && ((Number)clocks.get("http429Count")).intValue()>0)
+                    clocks.put("upstreamLimit","HTTP_429_OBSERVED");
                 lastError=ApiClient.failureSummary(latestResult);
                 heartbeatStateV8().markFetchFailed(safeIssue(oldLatest),lastError);
                 if (realtimeLike || forceRefresh || realtimeMissCount >= 1) {
@@ -3236,7 +3245,8 @@ public final class AutoFetchService extends Service {
         } catch (Throwable e) {
             Error fatal = com.ethk3.novaonepro.strategyv2.FailureDispositionR31.processFatalCause(e);
             if (fatal != null) throw fatal;
-            roundOutcome = "FETCH_ROUND_FAILED";
+            roundOutcome=clocks.containsKey("readbackMono")?"POST_COMMIT_SIDE_EFFECT_FAILED":"FETCH_ROUND_FAILED";
+            clocks.put("failureClass",e.getClass().getName());
             lastError = safeError(e);
             updateRuntimeState(AppConfig.SERVICE_STATUS_API_ERROR, lastError);
         } finally {
