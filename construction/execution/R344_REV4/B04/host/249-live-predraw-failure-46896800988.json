@@ -1,0 +1,97 @@
+{
+  "batch": "B04",
+  "cards": [
+    "R344-018",
+    "R344-020"
+  ],
+  "run": "46896800988",
+  "job": "143515285557",
+  "artifactId": "15615020748",
+  "originalRun": "46885587122",
+  "sourceCommit": "172921effa5c3d52d5f0e4694e964b157939a34d",
+  "dispatchCommit": "73db25b32e263d7c7be53a60857b42e81a805f1d",
+  "candidateVersion": 577311249,
+  "apkSha256": "bb2161b0b3124779ea33f9220a7e7eca0fa863eacd8b708baf08c5bd11d0cf7a",
+  "archiveSha256": "b888b78483826ed2ce07d7b2262dbb8f2b23ffe654f6cf7bb0b7e61bb5960333",
+  "nativeSha256": "2e24e82f6103e2d7873362b83fab1084f5028f05b98ba20d234ca93576120971",
+  "controllerSha256": "ae17ab7742f084735d194e72c8bb3f4fc82004dcf89dba3fad1990e8706b4264",
+  "nativeCase": "FAILED_NO_PREDRAW_CANONICAL_TERMINAL",
+  "liveObservation": {
+    "activityStopped": true,
+    "serviceState": "RUNNING",
+    "drawRows": "1",
+    "frozenRows": "0",
+    "taskState": "NO_PREDRAW_CANONICAL_TERMINAL",
+    "lastProviderAcceptedIssue": "202612020841",
+    "roundOutcomes": {
+      "DRAW_INGEST_RETURNED": 20,
+      "FETCH_ROUND_FAILED": 4
+    },
+    "writerCodes": [],
+    "fetchReceipts": [
+      {
+        "status": "HTTP_PAYLOAD_ACCEPTED",
+        "issue": "202612020841",
+        "error": ""
+      },
+      {
+        "status": "HTTP_PAYLOAD_ACCEPTED",
+        "issue": "202612020841",
+        "error": ""
+      },
+      {
+        "status": "HTTP_PAYLOAD_ACCEPTED",
+        "issue": "202612020841",
+        "error": ""
+      },
+      {
+        "status": "HTTP_PAYLOAD_ACCEPTED",
+        "issue": "202612020841",
+        "error": ""
+      },
+      {
+        "status": "HTTP_PAYLOAD_ACCEPTED",
+        "issue": "202612020841",
+        "error": ""
+      },
+      {
+        "status": "HTTP_PAYLOAD_ACCEPTED",
+        "issue": "202612020841",
+        "error": ""
+      },
+      {
+        "status": "HTTP_PAYLOAD_ACCEPTED",
+        "issue": "202612020841",
+        "error": ""
+      },
+      {
+        "status": "HTTP_PAYLOAD_ACCEPTED",
+        "issue": "202612020841",
+        "error": ""
+      },
+      {
+        "status": "HTTP_PAYLOAD_ACCEPTED",
+        "issue": "202612020841",
+        "error": ""
+      },
+      {
+        "status": "HTTP_PAYLOAD_ACCEPTED",
+        "issue": "202612020841",
+        "error": ""
+      }
+    ]
+  },
+  "provider": {
+    "configured": true,
+    "connects": 33,
+    "responseIssues": {
+      "202612020839": 7,
+      "202612020840": 4,
+      "202612020841": 22
+    },
+    "tlsErrors": 0,
+    "tlsRequests": 33
+  },
+  "readerError": "XMLELEMENTTREE_PARSE_ERROR_PREF_FILE_WRONG_ROUTING",
+  "correctedReaderCommit": "49b624ec20524a4606b722ff4479d5d9aab2e78e"
+}
