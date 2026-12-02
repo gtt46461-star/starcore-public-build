@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "3fcddefa0f5d9b3d6e9627f154fb53b39ee1cce9",
+  "sourceCommit": "d845c2831e461e84e2f35d252696b3954ff1d0ae",
   "mode": "ENGINEERING_PREFLIGHT",
   "issues": {
     "R344-018": {
@@ -37,7 +37,8 @@
         "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java::onStartCommand",
         "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java::runFetchChannelOnce",
         "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java::backgroundRuntimeObservationR31",
-        "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java::runtimeOperatingStateR31"
+        "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java::runtimeOperatingStateR31",
+        "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java::businessReceiptsR344"
       ]
     },
     "R344-021": {
@@ -47,9 +48,11 @@
       "observedChange": "从原报告采集进程读取同启动同进程的故障证据和内存样本，缺采集保持未知",
       "productionMethods": [
         "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java::processStabilityR344",
+        "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java::systemExitHistoryR344",
         "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java::prepareAndPinReportInputs",
         "app/src/main/java/com/ethk3/novaonepro/RuntimeObservationScopeR341.java::capture",
-        "app/src/main/java/com/ethk3/novaonepro/RuntimeObservationScopeR341.java::appFailureWindowR344"
+        "app/src/main/java/com/ethk3/novaonepro/RuntimeObservationScopeR341.java::appFailureWindowR344",
+        "app/src/main/java/com/ethk3/novaonepro/RuntimeObservationScopeR341.java::businessReceiptsR344"
       ]
     },
     "R344-022": {
@@ -83,6 +86,8 @@
         "app/src/main/java/com/ethk3/novaonepro/OosAfterDrawWriterR36.java::settleFrozenWithinTransaction",
         "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java::markRetry",
         "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java::returnClaimWaitingForInput",
+        "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java::claimExpectedR344",
+        "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java::requireInvalidSourceR344",
         "app/src/main/java/com/ethk3/novaonepro/SettlementRecoverySupervisorR906.java::pulse"
       ]
     },
@@ -112,7 +117,7 @@
         "R344-023",
         "R344-024"
       ],
-      "blob": "cfdd1fa9d86f5ab175359719d88feec3720312ec"
+      "blob": "208f6d5afeddae895579b670635dd12c58a3b20f"
     },
     "app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java": {
       "reason": "B04 当前源码、测试证据、签名版本及前批绑定的共同文件",
@@ -125,7 +130,7 @@
         "R344-023",
         "R344-024"
       ],
-      "blob": "f50f29f7c982926b572a549d269ce851e0581231"
+      "blob": "a178c37528f5967456a0c572b549ee7b16d528ef"
     },
     "app/src/androidTest/java/com/ethk3/novaonepro/DrawDependencyAndroidCP12Test.java": {
       "reason": "三个结算入口一致保留缺来源或冻结原件的责任，通过原事务保持精确锁和幂等",
@@ -145,7 +150,7 @@
         "R344-023",
         "R344-024"
       ],
-      "blob": "e57fddb018bd7ed9cd95fd9ed9b7130c889bf9fa"
+      "blob": "d8adc65e68e34ea23034f1a3a7659e4459ac364e"
     },
     "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R344LiveCacheInstrumentedTest.java": {
       "reason": "5000 行滚动使用经过逐行身份核对的有限滞后特征，前缀依赖的模型按现窗口重算",
@@ -160,7 +165,7 @@
         "R344-018",
         "R344-020"
       ],
-      "blob": "a2abbe12ba88f9c56f353443150a154823d318b2"
+      "blob": "a2bd7dc083d357d66c7aed6944330a79c379247f"
     },
     "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java": {
       "reason": "三个结算入口一致保留缺来源或冻结原件的责任，通过原事务保持精确锁和幂等",
@@ -195,7 +200,7 @@
         "R344-023",
         "R344-024"
       ],
-      "blob": "ffb58ab75a8020c01f0473e0c4ea126b4e0f6e6d"
+      "blob": "885341616806e0f22b96335c5898896f794cf908"
     },
     "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java": {
       "reason": "复用原服务启动和业务进度入口，后台连续性等待签名环境进一步验证。从原报告采集进程读取同启动同进程的故障证据和内存样本，缺采集保持未知",
@@ -203,21 +208,21 @@
         "R344-020",
         "R344-021"
       ],
-      "blob": "fdff2151b4dceeb168abe77b22de2d06f92977a1"
+      "blob": "a4773196c9ddef58660be25f1d88ea3bea73d79f"
     },
     "app/src/main/java/com/ethk3/novaonepro/RuntimeObservationScopeR341.java": {
       "reason": "从原报告采集进程读取同启动同进程的故障证据和内存样本，缺采集保持未知",
       "issueIds": [
         "R344-021"
       ],
-      "blob": "06157a62c7b4bde3db3dc1e41159566b7f858e7d"
+      "blob": "9c6405ab025ebed63030201a80a9f150b8511794"
     },
     "app/src/main/java/com/ethk3/novaonepro/SettlementCoordinatorR815.java": {
       "reason": "三个结算入口一致保留缺来源或冻结原件的责任，通过原事务保持精确锁和幂等",
       "issueIds": [
         "R344-023"
       ],
-      "blob": "996efeea2ff76b21f6aa79ff97b0b4cfe150c972"
+      "blob": "7bf30e6c85b798b0a416d4d68be3c17b53a44c7e"
     },
     "app/src/main/java/com/ethk3/novaonepro/SettlementRecoverySupervisorR906.java": {
       "reason": "三个结算入口一致保留缺来源或冻结原件的责任，通过原事务保持精确锁和幂等",
@@ -231,7 +236,7 @@
       "issueIds": [
         "R344-023"
       ],
-      "blob": "b6ae003bf1a88643ac9bc286813d3e91362d58e1"
+      "blob": "840b77b497212f0cdf9a55d23baf7ca1b6616893"
     },
     "app/src/main/java/com/ethk3/novaonepro/V51RuntimeOrchestrator.java": {
       "reason": "记录原生产排名入口每个阶段以及实际采用的稳定性分支，保留冻结和决策权限规则",
@@ -326,7 +331,7 @@
         "R344-023",
         "R344-024"
       ],
-      "blob": "207af24485ca1d44322c387046df82e5827b0fd4"
+      "blob": "1491a0aad65858f739210986c59c4e9a7bf7ffb8"
     },
     "release/release_identity.properties": {
       "reason": "B04 当前源码、测试证据、签名版本及前批绑定的共同文件",
@@ -339,7 +344,7 @@
         "R344-023",
         "R344-024"
       ],
-      "blob": "b3c9fbce905aefc4269a1c5c98a34eca6803b8f9"
+      "blob": "e62f88c07b084edd4167a654ee2008076865da21"
     },
     "release/release_manifest.json": {
       "reason": "B04 当前源码、测试证据、签名版本及前批绑定的共同文件",
@@ -352,7 +357,7 @@
         "R344-023",
         "R344-024"
       ],
-      "blob": "e8b3bb50dd232f5e06ab807c5429f76205256899"
+      "blob": "a8607f5ec5061ae1643ec027e8e54d65f059ba8b"
     },
     "release/research_dependencies_r967.json": {
       "reason": "B04 当前源码、测试证据、签名版本及前批绑定的共同文件",
@@ -365,7 +370,7 @@
         "R344-023",
         "R344-024"
       ],
-      "blob": "1056957e65bc6a8f559a8e9ab8c63893736cef0e"
+      "blob": "5a013de603547fb0f88fd19cbb4659508a815ab6"
     },
     "tools/r342/ci_candidate_tests.py": {
       "reason": "B04 当前源码、测试证据、签名版本及前批绑定的共同文件",
@@ -378,7 +383,7 @@
         "R344-023",
         "R344-024"
       ],
-      "blob": "41f94e55a8ea71a876f8091b1583b9e737243ac7"
+      "blob": "6a3db678f175611e73ab4dd0e61ddffbc73f671a"
     },
     "tools/r344/b04_realtime_cases.py": {
       "reason": "B04 当前源码、测试证据、签名版本及前批绑定的共同文件",
@@ -391,7 +396,7 @@
         "R344-023",
         "R344-024"
       ],
-      "blob": "145a8b714f45bc6ae5545d3cb1d2cdf89aba0baf"
+      "blob": "3257c615bc0a0faa4f18b6f03018175ef7e87b56"
     },
     "tools/r344/build_identity.py": {
       "reason": "B04 当前源码、测试证据、签名版本及前批绑定的共同文件",
@@ -404,7 +409,7 @@
         "R344-023",
         "R344-024"
       ],
-      "blob": "2c1141ba3ce0ea3eb2b09f752a381ddcfe37feac"
+      "blob": "49f219479068e5546495e8bf9784a9247600a0d7"
     },
     "tools/r344/case_catalog.py": {
       "reason": "B04 当前源码、测试证据、签名版本及前批绑定的共同文件",
@@ -417,7 +422,7 @@
         "R344-023",
         "R344-024"
       ],
-      "blob": "d9ef29995ffc3d0bf39724a2c4a49f00ee1d6da2"
+      "blob": "5b849c425a62b1c00790d8ab18b9f050c3e7960c"
     },
     "verification/r36-stubs/com/ethk3/novaonepro/BuildConfig.java": {
       "reason": "B04 当前源码、测试证据、签名版本及前批绑定的共同文件",
@@ -430,7 +435,7 @@
         "R344-023",
         "R344-024"
       ],
-      "blob": "25702aa34f65eaf580cbdb974bfca150139cc1da"
+      "blob": "24ae195d384197d7fc6bf7e38268211191aa2a21"
     }
   }
 }
