@@ -230,7 +230,7 @@ public final class R343TypedRuleDonorAndroidTest {
                 store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(migration("R344_B05_COLD_SCHEMA"),db->{
                     RuntimeSchemaR26.ensure(db);
                     SchemaR27.ensure(db);
-                    R31FixtureSchemaOwners.installSu1WithinWriterR31(db);
+                    com.ethk3.novaonepro.R31FixtureSchemaOwners.installSu1WithinWriterR31(db);
                     StrategySchemaSU2.ensure(db);
                     return 0;
                 });

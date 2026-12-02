@@ -11,9 +11,12 @@ import com.ethk3.novaonepro.r952.LongScaleSummaryR80;
 import com.ethk3.novaonepro.r952.ModernFamilyFactoryCP12;
 import com.ethk3.novaonepro.r952.ResearchTrainingHookRegistryR952;
 import com.ethk3.novaonepro.strategyv2.CheckpointArtifactsR26;
+import com.ethk3.novaonepro.strategyv2.CheckpointGcStoreR31;
 import com.ethk3.novaonepro.strategyv2.CheckpointRecoveryR335;
 import com.ethk3.novaonepro.strategyv2.ChunkedCheckpointR26;
 import com.ethk3.novaonepro.strategyv2.ColdCheckpointR324;
+import com.ethk3.novaonepro.strategyv2.RuntimeSchemaR26;
+import com.ethk3.novaonepro.strategyv2.SchemaR27;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.nio.charset.StandardCharsets;
@@ -42,7 +45,7 @@ public final class R344B05CheckpointNativeTest {
         Field173NativeEvidence.run((app, checks) -> {
             DbStore store = new DbStore(app);
             try {
-                Field173NativeEvidence.prepareResearchSchema(store);
+                prepareCheckpointWriter(store);
                 checks.require(CheckpointRecoveryR335.ready(store.readable()), "Recovery production schema exists");
                 File hot = new File(app.getFilesDir(), "r26-checkpoints");
                 File intake = new File(app.getFilesDir(), CheckpointRecoveryR335.DIRECTORY);
@@ -296,7 +299,7 @@ public final class R344B05CheckpointNativeTest {
     private static void stageFamily(DbStore store,Checks checks){stageFamily(store,checks,520);}
 
     private static void stageFamily(DbStore store,Checks checks,int rows){
-        Field173NativeEvidence.prepareResearchSchema(store);
+        prepareCheckpointWriter(store);
         long end=System.nanoTime()+150_000_000_000L;
         while(!AtomCatalogImportCP12.completeCP12(store.readable())){
             if(System.nanoTime()>=end)throw new AssertionError("Pinned atom catalog deadline");
@@ -325,6 +328,18 @@ public final class R344B05CheckpointNativeTest {
         }
         checks.equal("FAMILY_PROPOSAL_READY",result,"Actual budget yields after committing proposal");
         checks.equal("0",one(store,TRAIN_COUNT),"No TRAIN task exists before original registration");
+    }
+
+    private static void prepareCheckpointWriter(DbStore store){
+        Field173NativeEvidence.prepareResearchSchema(store);
+        DatabaseCoordinator writer=store.coordinatorForResearchR952();
+        DatabaseCoordinator.WriteContext migration=DatabaseCoordinator.WriteContext.of(
+                DatabaseCoordinator.WriteClass.MIGRATION,"R344_B05_CHECKPOINT_FIXTURE_SCHEMA");
+        writer.runAtomicWriteOrThrowF01(migration,db->{RuntimeSchemaR26.ensure(db);SchemaR27.ensure(db);return 0;});
+        for(int unit=0;unit<256&&!CheckpointGcStoreR31.ready(store.readable());unit++)
+            writer.runAtomicWriteOrThrowF01(migration,LifecycleSchemaR31::advanceWithinMigration);
+        if(!CheckpointGcStoreR31.ready(store.readable())||!CheckpointRecoveryR335.ready(store.readable()))
+            throw new AssertionError("Original checkpoint writer and reference schema are incomplete");
     }
 
     private static void choose(DbStore store,CandidateAstR952.Family family){
