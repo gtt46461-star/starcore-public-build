@@ -1,0 +1,71 @@
+{
+  "apkBytes": 30035743,
+  "apkSha256": "e71ebb90861b7824139d3924897ce605960a622c789aa66828547f3c2334df5f",
+  "batch": "B04",
+  "cases": {
+    "backlog": {
+      "exitCode": 0,
+      "originalSha256": "0182c125d9ba6e61f5e94f549d478a6ed0a8f61a62fed82e4e78fdacc55c2fcb"
+    },
+    "current": {
+      "exitCode": 0,
+      "originalSha256": "5825ab49fb3435c7a47de5430ab379d9b8e3f26083793fb68f7bf15cf12e73d6"
+    },
+    "fetch-writer": {
+      "exitCode": 0,
+      "originalSha256": "7663f13c0fe8eeae40303d03fa3d676105f636ed11493a48a0410aa5f9407858"
+    },
+    "http-round": {
+      "exitCode": 0,
+      "originalSha256": "fde3b6349a156839fe66826b7376c302f37614039f146747a58f6a14eb3598c1"
+    },
+    "process-window": {
+      "exitCode": 0,
+      "originalSha256": "8e2afa562628272ddec1ec7396c6fd2b6d955b4f766cc77a17a43df82d4db27f"
+    },
+    "rank-base": {
+      "exitCode": 0,
+      "originalSha256": "751451c3bd90aca36617969cd42684581f40341660886257a95072edf3d005c7"
+    },
+    "rank-certified": {
+      "exitCode": 0,
+      "originalSha256": "a1616cad39317cd96fcdee2d90f25f8f28c907fac86a52a1999581b6c4dcc535"
+    },
+    "rank-duplicate": {
+      "exitCode": 0,
+      "originalSha256": "08965aeab2b1e28bc33316ae771cb6f1ffb77d9ba6e91f941e2d941cc07aa7e9"
+    },
+    "rank-expired": {
+      "exitCode": 0,
+      "originalSha256": "358d022983313a0daa175fd863108d373b082e8610b0586cd79d69a79d7c5f93"
+    },
+    "ready": {
+      "exitCode": 0,
+      "originalSha256": "11316819f430d2e91561c36379621d1949969b815526f241ccb182da23a7aa2a"
+    },
+    "rolling": {
+      "exitCode": 0,
+      "originalSha256": "dac09ca2577f145e1bc4b0f49d17c873533ebaec602eaeb4f5c196461294399a"
+    }
+  },
+  "independentReadbackRun": 46873223765,
+  "instrumentationApkSha256": "6c4080d23fa78994dc2a98a0cce711ea81dd2db382fd440bdae4eb31245c9c9d",
+  "nativeIndexSha256": "c5c5f331195835f1544c300e3d9d2d8f4e12fee497e70a2897c9141afd128419",
+  "originalRun": 46866365523,
+  "scope": "SIGNED_ENGINEERING_PREFLIGHT_ONLY",
+  "signerSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+  "sourceCommit": "3fcddefa0f5d9b3d6e9627f154fb53b39ee1cce9",
+  "sourceTree": "53ada4acd4662e4d8927eef0dba10fcdb5dd9683",
+  "versionCode": 577311246,
+  "originalDispatch": "f1ff6747f3772030527653e5e76012efa34ef6a5",
+  "independentDispatch": "6896287f3a615bc46826fad7464a80583652fb45",
+  "independentJob": 143432596822,
+  "firstReview": {
+    "run": 46872545725,
+    "job": 143430213856,
+    "failure": "KeyError: versionCode",
+    "recovery": "Version verified from the exact source release manifest, nested build identity and installed APK receipt."
+  },
+  "publicReleaseStep": "SKIPPED",
+  "batchLedgerStatus": "ACTIVE"
+}
