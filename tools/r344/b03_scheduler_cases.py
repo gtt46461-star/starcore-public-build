@@ -201,6 +201,8 @@ def verify(current,get_bytes,apk,run,verify_native_log):
     retry=facts["retry"]
     require(retry["cursor"]==1 and retry["resolved"]=="COMMITTED" and retry["pendingBefore"]>=24
             and all(is_hash(retry[k]) for k in ("commitKey","payloadHash","input"))
+            and retry["rejection"]=="RESOURCE_QUEUE/ADMISSION/ROLLED_BACK/R31_WRITER_HOLD_FAULT_BACKLOG_PENDING_DURABLE_DRAIN"
+            and is_hash(retry["competingCommit"]) and retry["competingCommit"]!=retry["commitKey"]
             and len(set(retry["refusals"]))==8,"PREPARED_RETRY_READBACK")
     fair=facts["fair"]
     require(fair["continuousPressureMs"]>=30000 and is_hash(fair["pageCommit"]) and is_hash(fair["pagePayload"])
@@ -212,10 +214,13 @@ def verify(current,get_bytes,apk,run,verify_native_log):
             and after["consumed"]==0 and after["unverified"]==0 and all(is_hash(after[k]) for k in ("lastArtifactHash","commitKey","inputSnapshot","runId"))
             and funnel["source"]==current["sourceCommit"] and funnel["dataRows"]==2 and funnel["broadPressureMs"]>=30000
             and funnel["wrongPhase"]=="DATASET_SERVICE_PREPARED_PHASE_MISMATCH"
-            and funnel["corrupt"]["unverified"]==1 and funnel["corrupt"]["artifactCommitted"]==0
+            and funnel["mixed"]["artifactCommitted"]==funnel["mixed"]["unverified"]==1
+            and funnel["mixed"]["commitKey"]==after["commitKey"]
+            and funnel["corrupt"]["unverified"]==2 and funnel["corrupt"]["artifactCommitted"]==0
             and funnel["crossSource"]["artifactCommitted"]==0,"OWNED_FUNNEL")
     placeholder=facts["placeholder"]
     require(placeholder["placeholder"]["artifactCommitted"]==0 and placeholder["placeholder"]["unverified"]==1
+            and placeholder["truncated"]["artifactCommitted"]==0 and placeholder["truncated"]["unverified"]==2
             and placeholder["hasArtifactUnknown"] is True and placeholder["foreignOwnerFaults"]==1
             and is_hash(placeholder["runId"]) and is_hash(placeholder["commitKey"]),"PLACEHOLDER_OR_FOREIGN_FAULT")
     require(funnel["settlementStatus"]=="SATURATED_ACTIVE_SETTLEMENT","SATURATION_OBSERVATION")

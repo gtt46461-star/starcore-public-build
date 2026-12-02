@@ -165,13 +165,15 @@ public final class ResearchStoreR30R1 {
                     +" AND length(measure_key)>0 AND length(kind)>0 AND length(payload_json)>2 LIMIT 1",new String[]{run})) {
                 return measure.moveToFirst();
             }
-        } catch (IllegalArgumentException | IllegalStateException invalid) {
+        } catch (IllegalArgumentException | IllegalStateException | IndexOutOfBoundsException | ClassCastException invalid) {
+            // A damaged per-run original is unknown. Continue reading the other committed runs.
             return false;
         }
     }
 
     private static String verifiedConsumerR344(SQLiteDatabase db,String[] scope,String run) {
-        String sql="SELECT c.proposal_id,c.child_policy_hash,c.source_generation,c.consumer_version,c.receipt_hash,m.payload_json"
+        String sql="SELECT c.proposal_id,c.child_policy_hash,c.source_generation,c.consumer_version,c.receipt_hash,"
+                +"CASE WHEN length(CAST(m.payload_json AS BLOB))<=524288 THEN m.payload_json END"
                 +" FROM "+OBJECT_R344+" a JOIN r30r1_consume c ON c.proposal_id=a.object_id AND c.receipt_hash=a.content_hash"
                 +" JOIN r30r1_proposal p ON p.proposal_id=c.proposal_id AND p.state='CONSUMED'"
                 +" JOIN r30r1_research_measure m ON m.run_id=? AND m.measure_key='CONSUMED_BY:'||c.proposal_id"
@@ -183,7 +185,13 @@ public final class ResearchStoreR30R1 {
             if(!c.moveToFirst())return null;
             String expected=ResearchContractR30R1.hash(c.getString(0)+"|"+c.getString(1)+"|"+c.getLong(2)+"|"+c.getString(3));
             if (!expected.equals(c.getString(4))) return null;
-            Object decoded=JsonR27.parse(c.getString(5));
+            if (c.isNull(5)) return null;
+            Object decoded;
+            try {
+                decoded=JsonR27.parse(c.getString(5));
+            } catch (IllegalArgumentException | IndexOutOfBoundsException | ClassCastException invalid) {
+                return null;
+            }
             if (!(decoded instanceof Map)) return null;
             Map<?,?> link=(Map<?,?>)decoded;
             return expected.equals(link.get("receiptHash")) && c.getString(0).equals(link.get("proposalId"))

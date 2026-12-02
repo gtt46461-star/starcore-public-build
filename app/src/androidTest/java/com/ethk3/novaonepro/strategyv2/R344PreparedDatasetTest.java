@@ -207,6 +207,16 @@ public final class R344PreparedDatasetTest {
         return ResearchStoreR30R1.ownedWorkR344(store.readable(),OWNER).get(TASK);
     }
 
+    private static boolean submitTruncatedOriginal(DbStore store,RuntimeCoordinatorR26.Claim claim,String input) {
+        String run=HashingSU1.fields("truncated-research"),key=HashingSU1.fields("truncated-receipt");
+        ResearchWriteQueueR27.ImmutableBatch batch=new ResearchWriteQueueR27.Batch()
+                .add("INSERT OR IGNORE INTO r30r1_analysis_run VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",run,input,
+                        StatsR27.sha256("truncated-policy"),"SELECT",com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26,
+                        0,0,0,StatsR27.sha256("{"),"COMMITTED","{",2L)
+                .prepareR31("R344_TRUNCATED_ORIGINAL",key,TASK,OWNER,claim.fence,input,2,"R344_NEGATIVE");
+        return new ResearchWriteQueueR27(store).submit(batch.operation,batch,()->false);
+    }
+
     public static void placeholderRejected() throws Exception {
         Field173NativeEvidence.run((app,checks)->{
             DbStore store=new DbStore(app);
@@ -232,6 +242,12 @@ public final class R344PreparedDatasetTest {
                 checks.record("placeholder",scoped);
                 checks.record("runId",run);checks.record("commitKey",key);
                 checks.equal(1L,count(store.readable(),"SELECT count(*) FROM r31_commit_receipt WHERE commit_key=? AND payload_hash=?",key,placeholder.payloadHash),"Orphan receipt retained");
+                checks.require(submitTruncatedOriginal(store,claim,input),
+                        "The incomplete disposable original has a real writer receipt");
+                java.util.Map<String,Object> damaged=work(store);
+                checks.equal(0L,damaged.get("artifactCommitted"),"Incomplete records cannot prove work");
+                checks.equal(2L,damaged.get("unverified"),"Both invalid originals remain visible to this owner");
+                checks.record("truncated",damaged);
                 RuntimeCoordinatorR26.Claim different=new RuntimeCoordinatorR26.Claim(TASK,"other-fault-owner",claim.fence,0);
                 RuntimeException foreignFault=null;
                 try {RuntimeCoordinatorR26.requireFence(store.readable(),different);}
@@ -321,6 +337,9 @@ public final class R344PreparedDatasetTest {
                 ResearchInputPinR30R1.Pin loaded=ResearchInputPinR30R1.load(store.readable(),data.datasetHash);
                 checks.equal(2,loaded.data.size(),"Both ingress rows reopened");
                 checks.equal(data.datasetHash,loaded.data.datasetHash,"Actual replay input");
+                // The continuation releases its thread binding before the pool records the result.
+                // The original receipt transaction still verifies the passed claim before closing its lease.
+                RuntimeCoordinatorR26.unbindBackgroundClaimR31();
                 pool.record(TASK,ResearchPoolR27.Outcome.progress(1,1),null,budget,200,claim,"PUBLISH",0);
                 pool.record(TASK,ResearchPoolR27.Outcome.idle("COOPERATIVE_PREPARED_STEP",1,1),null,budget,0,null,"CONTROL",0);
                 checks.equal(1L,count(store.readable(),"SELECT task_receipts_committed FROM r31_task_observation WHERE task_id=?",TASK),"Actual task receipt survived the publish and control attempts");
@@ -338,6 +357,19 @@ public final class R344PreparedDatasetTest {
                 checks.record("dataRows",loaded.data.size());
                 checks.record("payloadHash",pin.payloadHash);
                 checks.record("source",com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26);
+                RuntimeCoordinatorR26.Claim next=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
+                        RuntimeCoordinatorR26.controlContextR31("R344_NEXT_INPUT"),
+                        db->RuntimeCoordinatorR26.claimWithinR31(db,TASK,OWNER,"R27",null));
+                assertNotNull("Completed lease admits the next real input",next);
+                RuntimeCoordinatorR26.bindBackgroundClaim(next);
+                try {
+                    checks.require(submitTruncatedOriginal(store,next,data.datasetHash),"Truncated neighbor committed");
+                } finally {RuntimeCoordinatorR26.unbindBackgroundClaimR31();}
+                java.util.Map<String,Object> mixed=work(store);
+                checks.equal(1L,mixed.get("artifactCommitted"),"Healthy pinned input survives a broken neighbor");
+                checks.equal(1L,mixed.get("unverified"),"Broken neighbor stays unknown");
+                checks.equal(pin.commitKey,mixed.get("commitKey"),"Same real original reopens");
+                checks.record("mixed",mixed);
                 // Damage only the disposable observation link. The immutable ingress original and writer receipt survive.
                 store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(migration("R344_NEGATIVE_LINK"),db->{
                     db.execSQL("UPDATE r344_research_object SET content_hash=? WHERE commit_key=?",
@@ -346,7 +378,7 @@ public final class R344PreparedDatasetTest {
                 });
                 java.util.Map<String,Object> corrupt=work(store);
                 checks.equal(0L,corrupt.get("artifactCommitted"),"Wrong original hash is excluded");
-                checks.equal(1L,corrupt.get("unverified"),"Corrupt evidence is visible");
+                checks.equal(2L,corrupt.get("unverified"),"Both damaged originals are visible");
                 store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(migration("R344_FOREIGN_SOURCE"),db->{
                     db.execSQL("UPDATE r344_research_object SET source_commit='archived-source' WHERE commit_key=?",new Object[]{pin.commitKey});
                     return null;
@@ -380,8 +412,40 @@ public final class R344PreparedDatasetTest {
                 for(int i=0;i<WriterHoldFaultsR31.RESEARCH_BACKPRESSURE_AT+4;i++)
                     WriterHoldFaultsR31.observe("R344_B03_HOLD",false,0,220,false,DatabaseCoordinator.CommitOutcome.COMMITTED);
                 checks.require(WriterHoldFaultsR31.deferResearch(),"The actual hold outbox raised admission pressure");
+                // A backlogged coordinator still owes one fair research transaction every five seconds.
+                // Commit a separate prepared row in that slot before testing the next ordinary admission.
+                ResearchWriteQueueR27.ImmutableBatch competitor=new ResearchWriteQueueR27.Batch()
+                        .add("INSERT INTO r344_retry_cursor VALUES(2,0)")
+                        .prepareR31("R344_COMPETING_RESEARCH",HashingSU1.fields("competing-fair-turn"),TASK,OWNER,
+                                claim.fence,HashingSU1.fields("competing-input"),0,"R344_NATIVE");
+                long turnDeadline=SystemClock.elapsedRealtime()+8000;
+                boolean usedTurn=false;
+                while (!usedTurn && SystemClock.elapsedRealtime()<turnDeadline) {
+                    usedTurn=queue.submit(competitor.operation,competitor,()->false);
+                    if (!usedTurn) SystemClock.sleep(25);
+                }
+                checks.require(usedTurn,"A real competing slice used the fair service slot");
+                checks.equal(1L,count(store.readable(),"SELECT count(*) FROM r344_retry_cursor WHERE id=2"),"Competing research committed");
+                checks.require(WriterHoldFaultsR31.deferResearch() && !DatabaseCoordinator.researchDataDueR335(),
+                        "Backlog and occupied service slot at ordinary admission");
+                checks.record("competingCommit",competitor.commitKey);
+                DatabaseCoordinator.WriteContext ordinary=DatabaseCoordinator.WriteContext.of(
+                        DatabaseCoordinator.WriteClass.RESEARCH_DATA,"R27_"+slice.operation)
+                        .withWorkload(slice.opCount,slice.bindBytes,slice.opCount,0,false);
+                try {
+                    coordinator.runIdempotentAtomicWriteR31(ordinary,slice.identityR31,db->{
+                        ResearchWriteQueueR27.execute(db,slice,slice.operation);
+                        return 0;
+                    },0);
+                    fail("Ordinary backlogged admission unexpectedly committed");
+                } catch (DatabaseCoordinator.WriteRejectedR31 rejected) {
+                    String reason=rejected.category+"/"+rejected.phase+"/"+rejected.commitOutcome+"/"+rejected.getCause().getMessage();
+                    checks.equal("RESOURCE_QUEUE/ADMISSION/ROLLED_BACK/R31_WRITER_HOLD_FAULT_BACKLOG_PENDING_DURABLE_DRAIN",
+                            reason,"The ordinary coordinator emitted the typed backlog refusal");
+                    checks.record("rejection",reason);
+                }
                 checks.require(!queue.submit(slice.operation,slice,()->false),"Production admission rejected immutable slice");
-                checks.equal(0L,count(store.readable(),"SELECT cursor FROM r344_retry_cursor"),"Rolled-back cursor");
+                checks.equal(0L,count(store.readable(),"SELECT cursor FROM r344_retry_cursor WHERE id=1"),"Rolled-back cursor");
                 checks.equal(0L,count(store.readable(),"SELECT count(*) FROM r31_commit_receipt WHERE commit_key=?",slice.commitKey),"No partial receipt");
                 checks.record("pendingBefore",WriterHoldFaultsR31.snapshot().get("totalPendingOriginals"));
                 long deadline=SystemClock.elapsedRealtime()+60000;
@@ -391,9 +455,9 @@ public final class R344PreparedDatasetTest {
                 checks.require(!WriterHoldFaultsR31.deferResearch(),"Outbox retired actual verified originals");
                 checks.require(queue.submit(slice.operation,slice,()->false),"Same frozen payload retried successfully");
                 checks.require(queue.submit(slice.operation,slice,()->false),"Duplicate call resolved by its existing receipt");
-                checks.equal(1L,count(store.readable(),"SELECT cursor FROM r344_retry_cursor"),"Exactly one cursor increment");
+                checks.equal(1L,count(store.readable(),"SELECT cursor FROM r344_retry_cursor WHERE id=1"),"Exactly one cursor increment");
                 checks.equal(1L,count(store.readable(),"SELECT count(*) FROM r31_commit_receipt WHERE commit_key=? AND payload_hash=? AND input_snapshot=?",slice.commitKey,slice.payloadHash,slice.identityR31.inputSnapshot),"All three identities survived rejection and retry");
-                checks.record("cursor",count(store.readable(),"SELECT cursor FROM r344_retry_cursor"));
+                checks.record("cursor",count(store.readable(),"SELECT cursor FROM r344_retry_cursor WHERE id=1"));
                 checks.record("commitKey",slice.commitKey);checks.record("payloadHash",slice.payloadHash);
                 checks.record("input",slice.identityR31.inputSnapshot);checks.record("resolved",coordinator.resolveCommitReceiptR31(slice.identityR31).name());
                 new R335PreparedWriterRetryTest().deferredPreparedWriterCanResumeOnce();
