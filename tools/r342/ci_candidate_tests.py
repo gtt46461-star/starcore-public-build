@@ -17,9 +17,21 @@ sys.path.append(str(ROOT / 'tools/r343'))
 import field_delivery_contract as field_contract
 
 PACKAGE = 'com.starcore.research.r13'
+PRESSURE_JOB_SIGNAL = re.compile(
+    r"printf '%s' '([a-f0-9]{64})' > '(/data/user/0/" + re.escape(PACKAGE)
+    + r"/cache/R344-pressure-[a-f0-9]{20}/observed-job)'"
+)
 
 
 def adb(serial, *argv):
+    if len(argv) == 2 and argv[0] == 'shell':
+        signal = PRESSURE_JOB_SIGNAL.fullmatch(str(argv[1]))
+        if signal:
+            # Instrumentation treats the filename's appearance as completion.
+            # Publish the whole ID at once in this disposable test directory.
+            job, destination = signal.groups()
+            temporary = destination + '.pending'
+            argv = ('shell', f"printf '%s' '{job}' > '{temporary}' && mv '{temporary}' '{destination}'")
     return subprocess.run(['adb', '-s', serial, *map(str, argv)], check=True,
                           capture_output=True, text=True, timeout=240).stdout.strip()
 
