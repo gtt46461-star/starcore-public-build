@@ -1,0 +1,21 @@
+{
+  "sourceCommit": "74f1600b9f36f2614f6dd5a8a859f032b10afb7f",
+  "cards": [
+    "R344-024"
+  ],
+  "scope": "HOST_SQLITE_CACHE_CAPACITY_SAMPLES",
+  "argv": [
+    "bash",
+    "/tmp/r344-b04-rolling-host/run.sh"
+  ],
+  "exitCode": 0,
+  "original": "248-cache-capacities-74f1600b9.log",
+  "originalSha256": "b9678797b8c5d97b2cb3df157391a66be37e114db14afc03344e5d9403cbfa01",
+  "readback": {
+    "rollingCopiedLeafRows": 9995,
+    "measuredOutputValues": 100020,
+    "maxSampledHeapBytes": 125429472,
+    "processHeapLimitBytes": 943718400,
+    "sampledHeapPoints": 4
+  }
+}

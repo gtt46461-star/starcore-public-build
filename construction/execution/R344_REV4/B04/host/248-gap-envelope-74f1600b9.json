@@ -1,0 +1,28 @@
+{
+  "sourceCommit": "74f1600b9f36f2614f6dd5a8a859f032b10afb7f",
+  "cards": [
+    "R344-018",
+    "R344-020"
+  ],
+  "scope": "HOST_TLS_PARSER_CONTROLLED_SLOT_CLOCK",
+  "argv": [
+    "python3",
+    "-B",
+    "/tmp/r344-b04-continuity-host/probe-gap.py"
+  ],
+  "exitCode": 0,
+  "original": "248-gap-envelope-74f1600b9.log",
+  "originalSha256": "d477d53b8402444fdc7e1f6480ce2f4973c37886463ca7db9e8463efa6c8a5fe",
+  "readback": {
+    "configured": true,
+    "connects": 5,
+    "responseIssues": {
+      "202612020749": 1,
+      "202612020750": 1,
+      "202612020751": 2,
+      "202612020753": 1
+    },
+    "tlsErrors": 0,
+    "tlsRequests": 5
+  }
+}
