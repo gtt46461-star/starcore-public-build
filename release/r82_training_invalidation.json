@@ -438,7 +438,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d25468c2e44ccacdf135567cdae888ccd3e4fdbeeb69c326b8a00a2b59d62a56",
+      "after_sha256": "098e989fa56629944da4c0604895faf9c2306acaaafba8243a142311fe1da11a",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "b6c6fc459b8697355a9edc321954607b1dcbcf21c8988bff83d4e5ee6fe6f474",
+  "reviewed_input_provenance_sha256": "dd0e2d2c94600913f81dc290946c7f6d1caad5d9b128bf3c131d3f5bd57d4375",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

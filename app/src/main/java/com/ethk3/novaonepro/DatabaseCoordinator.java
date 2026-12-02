@@ -1834,7 +1834,17 @@ public final class DatabaseCoordinator {
                     && resolveR36AuditCommit(idempotencyKey)) {
                 return TransactionResult.ok(fallback, true, tx.transactionHash, 0L);
             }
-            return TransactionResult.fail(fallback,"WRITE_COORDINATION_FAILED:"+safeError(writeFailure),
+            String code="WRITE_COORDINATION_FAILED";
+            if ("R36_DEFERRED".equals(context.operation) && writeFailure instanceof WriteRejectedR31) {
+                WriteRejectedR31 rejection=(WriteRejectedR31)writeFailure;
+                // Keep the R36 caller's resource result and the sole writer's typed refusal.
+                if ("RESOURCE_QUEUE".equals(rejection.category) && "ADMISSION".equals(rejection.phase)
+                        && rejection.commitOutcome==CommitOutcome.ROLLED_BACK && rejection.getCause()!=null
+                        && "SLICE_TOO_LARGE".equals(rejection.getCause().getMessage())) {
+                    code="RESOURCE_WAIT";
+                }
+            }
+            return TransactionResult.fail(fallback,code+":"+safeError(writeFailure),
                     tx.transactionHash,0L,writeFailure);
         }
     }
