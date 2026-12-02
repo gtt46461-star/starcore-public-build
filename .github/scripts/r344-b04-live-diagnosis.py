@@ -75,6 +75,15 @@ def capture_runtime_threads():
                             thread.append(frame.group(1))
         except (subprocess.SubprocessError, OSError):
             snapshot["status"] = "JAVA_TRACE_UNAVAILABLE"
+        try:
+            tasks = subprocess.check_output(adb + ["shell", "dumpsys", "activity", "activities"],
+                                            text=True, timeout=8)
+            resumed = next((line for line in tasks.splitlines()
+                            if "topResumedActivity=" in line or "mResumedActivity:" in line), "")
+            snapshot["topActivity"] = ("STARCORE" if package in resumed else "HOME" if "launcher" in resumed.lower()
+                                       else "OTHER" if resumed else "UNAVAILABLE")
+        except (subprocess.SubprocessError, OSError):
+            snapshot["topActivity"] = "UNAVAILABLE"
         trace_samples.append(snapshot)
 
 with tempfile.TemporaryDirectory(prefix="r344-live-original-") as temporary:
@@ -99,6 +108,18 @@ with tempfile.TemporaryDirectory(prefix="r344-live-original-") as temporary:
         if tracer.ident is not None:
             tracer.join(timeout=14)
     assert (output / "native-activity.log").is_file()
+    event_log = subprocess.check_output(adb + ["logcat", "-b", "events", "-d", "-v", "threadtime", "-s",
+                                               "wm_on_resume_called:I", "wm_on_stop_called:I", "wm_resume_activity:I",
+                                               "wm_pause_activity:I", "wm_new_intent:I", "wm_on_start_called:I"],
+                                        timeout=25).decode("utf-8", errors="replace")
+    visibility = []
+    for line in event_log.splitlines():
+        if "MainActivity" not in line and "launcher" not in line.lower():
+            continue
+        event = re.match(r"^(\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3})\s+\d+\s+\d+\s+[VEWIDF]\s+(wm_[a-z_]+)\s*:", line)
+        if event:
+            visibility.append({"clock": event.group(1), "event": event.group(2),
+                               "activity": "STARCORE" if "MainActivity" in line else "HOME"})
     # The failure or success is now recorded. Stop only this disposable fixture before copying its SQLite files.
     subprocess.run(adb + ["shell", "am", "force-stop", package], check=True, timeout=15)
     data = f"/data/user/0/{package}/no_backup/r30-instrumentation/{scope}/{package}"
@@ -217,6 +238,7 @@ with tempfile.TemporaryDirectory(prefix="r344-live-original-") as temporary:
                 "phaseSummary": cadence.get("recentRoundPhases"), "cadenceReadback": cadence_readback,
                 "analysisRequests": requests, "analysisAttempts": attempts, "businessTimeline": timeline,
                 "liveJavaThreads": trace_samples, "timingAcceptanceEligible": False,
+                "activityEvents": visibility[-40:],
                 "measuredScope": "DISPOSABLE_FIXTURE_ONLY",
                 "originalController": json.loads((output / "controlled-provider.json").read_bytes())}
     (output / "readback.json").write_text(json.dumps(findings, ensure_ascii=False, sort_keys=True) + "\n")
