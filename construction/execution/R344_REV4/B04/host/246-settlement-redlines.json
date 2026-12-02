@@ -1,0 +1,30 @@
+{
+  "failedSource": "3fd01e7d05c308dcf795d87f8a8fdaa1bc2b4b4f",
+  "failedLogSha256": "492e7b034e05d7cbff3035c2820c39dd2872616f6290c9111f1d103fdbfc1a44",
+  "failedTotal": 731,
+  "failures": 2,
+  "sourceCommit": "71c732b99375a636a5e8f8cc1fe4db2914ef2c8c",
+  "targetedCommand": [
+    "bash",
+    "gradlew",
+    "--offline",
+    "--no-daemon",
+    "--max-workers=3",
+    "-I",
+    "/tmp/r344-host-test-heap.gradle",
+    ":app:compileDebugAndroidTestJavaWithJavac",
+    ":app:testDebugUnitTest",
+    "--tests",
+    "*R27QualityTest.h15MainlineRedLines",
+    "--tests",
+    "*R27QualityTest.r335SettlementClockAndOwnerMutationsRemainRejected"
+  ],
+  "exitCode": 0,
+  "tests": [
+    "h15MainlineRedLines",
+    "r335SettlementClockAndOwnerMutationsRemainRejected"
+  ],
+  "junitSha256": "c1468ad4ebedffc2425312bfec89bbe51c95b09d7d740707dfb70bf4003d75f7",
+  "fixedLogSha256": "2b1bca43f1037f97131fc434e0d486a6b414dec93788fa4e2e88f4a12eb09816",
+  "settlementEngineBlob": "aa7f1c2e9360f7680a81249c95ce27711e7ec325"
+}
