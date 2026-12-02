@@ -1,0 +1,22 @@
+{
+  "repairBatch": "B04",
+  "legacySigningTransport": "B05",
+  "mode": "ENGINEERING_PREFLIGHT",
+  "source": "172921effa5c3d52d5f0e4694e964b157939a34d",
+  "versionCode": 577311249,
+  "applicationRef": "refs/heads/construction/r344-repair-20261128",
+  "ledgerStatus": {
+    "B03": "SIGNED_ENGINEERING_ACCEPTED",
+    "B04": "ACTIVE",
+    "B05": "NOT_STARTED"
+  },
+  "policyCommit": "7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6",
+  "previousAcceptanceSha256": "e37f9f3d7548ecee4c125e5863e1efda7b84a470da2086e8b8cd5746dfc6f705",
+  "previousIdenticallyRoutedB04Preflight": {
+    "versionCode": 577311248,
+    "run": 46879499266
+  },
+  "changedFiles": 34,
+  "scope": "B04_APPLICATION_AND_ENGINEERING_DIAGNOSTIC_ONLY",
+  "guardWorkflowSha256": "a9d87abf85f4efa08d79a18f43326a428b8b2370f7ee8f96a5d1c4dfc93bbe5d"
+}
