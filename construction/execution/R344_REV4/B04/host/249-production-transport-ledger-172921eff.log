@@ -1,0 +1,5 @@
+originalReceipt=HTTP_PAYLOAD_ACCEPTED|hash=bfcc060ec9a75a39e197259f4b263858700b9e65ba277967db4355cf980a3511
+known=202612020776|api=PRIMARY|drawHash=6139888c2473b3e9b30af5481b82eca4cc8da467e2b4925afd1e0df4c9d63adf|attempts=1|networkMs=264|decodeMs=13
+originalReceipt=HTTP_PAYLOAD_ACCEPTED|hash=66b8b64b54676eb1b86fc97f51381664729cb8e8e48e5a4fd91d707e230b28f6
+known=202612020777|api=PRIMARY|drawHash=0ef2f2087a9c69ec2e241b97aca303c1d1a68398f7e621aed4161da6d9642dd4|attempts=1|networkMs=269|decodeMs=13
+{"configured": true, "connects": 2, "responseIssues": {"202612020776": 1, "202612020777": 1}, "tlsErrors": 0, "tlsRequests": 2}

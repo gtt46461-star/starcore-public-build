@@ -1,0 +1,39 @@
+{
+  "sourceCommit": "172921effa5c3d52d5f0e4694e964b157939a34d",
+  "cards": [
+    "R344-018",
+    "R344-020"
+  ],
+  "scope": "HOST_PRODUCTION_API_AND_SQLITE_RECEIPT_ADAPTER",
+  "command": [
+    "python3",
+    "-B",
+    "/tmp/r344-b04-continuity-host/probe-production-transport-ledger.py"
+  ],
+  "exitCode": 0,
+  "log": "249-production-transport-ledger-172921eff.log",
+  "logSha256": "d6751b90bf1f06f52b308225adb3c3fa921e63fcfc2949c12362f7f5d615ee58",
+  "scriptSha256": "58f69659b8e27d79d31d5c9a10e53c5d7e76892cd15f711223086e39b431a03a",
+  "readback": [
+    {
+      "issue": "202612020776",
+      "source": "PRIMARY",
+      "accepted": "HTTP_PAYLOAD_ACCEPTED",
+      "rawBodySha256": "bfcc060ec9a75a39e197259f4b263858700b9e65ba277967db4355cf980a3511",
+      "drawSha256": "6139888c2473b3e9b30af5481b82eca4cc8da467e2b4925afd1e0df4c9d63adf",
+      "attempts": 1,
+      "networkMs": 264,
+      "decodeMs": 13
+    },
+    {
+      "issue": "202612020777",
+      "source": "PRIMARY",
+      "accepted": "HTTP_PAYLOAD_ACCEPTED",
+      "rawBodySha256": "66b8b64b54676eb1b86fc97f51381664729cb8e8e48e5a4fd91d707e230b28f6",
+      "drawSha256": "0ef2f2087a9c69ec2e241b97aca303c1d1a68398f7e621aed4161da6d9642dd4",
+      "attempts": 1,
+      "networkMs": 269,
+      "decodeMs": 13
+    }
+  ]
+}
