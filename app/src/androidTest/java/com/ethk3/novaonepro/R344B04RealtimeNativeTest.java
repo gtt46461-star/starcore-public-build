@@ -176,7 +176,20 @@ public final class R344B04RealtimeNativeTest {
                 String issue1=TargetIssueResolver.fromSequenceOrdinalSU1(base+1);
                 String issue2=TargetIssueResolver.fromSequenceOrdinalSU1(base+2);
                 java.util.List<Object> proof=new java.util.ArrayList<>();
+                long[] delay={0L,0L};
+                java.util.concurrent.CountDownLatch delayedDone=new java.util.concurrent.CountDownLatch(1);
                 for(String issue:new String[]{issue1,issue2}){
+                    if(issue.equals(issue2)){
+                        long until=opened+119000L-System.currentTimeMillis();
+                        if(until>0)SystemClock.sleep(until);
+                        android.os.Handler projections=activeBackgroundProjectionR344();
+                        checks.require(projections.postAtFrontOfQueue(()->{
+                            delay[0]=SystemClock.elapsedRealtime();
+                            SystemClock.sleep(2500L);
+                            delay[1]=SystemClock.elapsedRealtime();
+                            delayedDone.countDown();
+                        }),"Injected delay was posted to the original projection handler");
+                    }
                     while(SystemClock.elapsedRealtime()<limit && !"COMPLETED".equals(
                             scalar(db,"SELECT status FROM "+TASKS+" WHERE target_issue=?",issue)))SystemClock.sleep(100);
                     checks.equal("COMPLETED",scalar(db,"SELECT status FROM "+TASKS+" WHERE target_issue=?",issue),
@@ -208,6 +221,34 @@ public final class R344B04RealtimeNativeTest {
                     proof.add(java.util.Map.of("issue",issue,"freezeMono",clocks[0],"openCommitMono",clocks[1],
                             "settlementMono",clocks[2],"freezeEvidence",hashes[0],"sourceEvidence",hashes[1],"settledEvidence",hashes[2]));
                 }
+                checks.require(delayedDone.await(10,java.util.concurrent.TimeUnit.SECONDS) && delay[1]-delay[0]>=2500L,
+                        "The existing background worker completed the actual 2500 ms hold");
+                org.json.JSONObject cadence=new org.json.JSONObject();
+                org.json.JSONObject secondCommit=null,secondProjection=null;
+                long sampleLimit=SystemClock.elapsedRealtime()+12000L;
+                do{
+                    cadence=new org.json.JSONObject(heartbeat.fetchCadenceJsonR31());
+                    secondCommit=findTimelineR344(cadence.optJSONArray("recentRoundClocks"),issue2,"writeOutcome","NEW_COMMIT");
+                    secondProjection=findTimelineR344(cadence.optJSONArray("recentProjectionClocks"),issue2,"outcome","PROJECTED");
+                    if(secondCommit!=null && secondProjection!=null)break;
+                    SystemClock.sleep(150);
+                }while(SystemClock.elapsedRealtime()<sampleLimit);
+                checks.require(secondCommit!=null && secondProjection!=null,"The service retained both post-commit original clocks");
+                long wakes=cadence.getLong("wakes"),early=cadence.getLong("earlyExplicitWakes"),missed=cadence.getLong("missed_tick");
+                long targetSlots=cadence.getLong("targetSlots");
+                checks.equal(wakes-early+missed,targetSlots,"Opportunity accounting retained late and skipped slots");
+                checks.require(secondCommit.getLong("writeSubmittedMono")<=secondCommit.getLong("commitReturnMono")
+                        && secondCommit.getLong("commitReturnMono")<=secondCommit.getLong("readbackMono")
+                        && secondCommit.getLong("readbackMono")<=secondCommit.getLong("dispatchMono")
+                        && secondCommit.getLong("readbackMono")<delay[1]
+                        && delay[1]<=secondProjection.getLong("startedMono")
+                        && secondProjection.getLong("startedMono")<=secondProjection.getLong("finishedMono"),
+                        "Durable ingest and dispatch were independent of the delayed projection worker");
+                checks.equal(secondCommit.getLong("generation"),secondProjection.getLong("generation"),
+                        "The projection and draw shared the same service generation");
+                checks.record("cadence",java.util.Map.of("wakes",wakes,"early",early,"missed",missed,"targetSlots",targetSlots));
+                checks.record("projectionDelayMs",delay[1]-delay[0]);checks.record("projectionDelayFinishedMono",delay[1]);
+                checks.record("secondCommit",secondCommit);checks.record("secondProjection",secondProjection);
                 checks.database("ENGINEERING_SYNTHETIC",issue2,opened+120000L,RuntimeObservationScopeR341.databaseIdentity(db));
                 checks.record("activityStoppedMono",hiddenSince.get());checks.record("persistedIssues",proof);
                 checks.record("pid",android.os.Process.myPid());checks.record("processEpoch",ProcessBootIdentityR906.id());
@@ -221,6 +262,27 @@ public final class R344B04RealtimeNativeTest {
                 javax.net.ssl.HttpsURLConnection.setDefaultSSLSocketFactory(previousTls);
             }
         });
+    }
+
+    private static android.os.Handler activeBackgroundProjectionR344() throws Exception {
+        var instance=AutoFetchService.class.getDeclaredField("activeInstanceR82");
+        instance.setAccessible(true);
+        var handler=AutoFetchService.class.getDeclaredField("backfillHandler");
+        handler.setAccessible(true);
+        Object owner=instance.get(null);
+        if(owner==null)throw new AssertionError("The normal service owner is absent");
+        android.os.Handler projection=(android.os.Handler)handler.get(owner);
+        if(projection==null)throw new AssertionError("The normal service projection worker is absent");
+        return projection;
+    }
+
+    private static org.json.JSONObject findTimelineR344(org.json.JSONArray records,String issue,String field,String value)
+            throws org.json.JSONException {
+        if(records!=null)for(int i=0;i<records.length();i++){
+            org.json.JSONObject row=records.getJSONObject(i);
+            if(issue.equals(row.optString("issue")) && value.equals(row.optString(field)))return row;
+        }
+        return null;
     }
 
     private static javax.net.ssl.SSLSocketFactory testTlsFactoryR344(String encoded) throws Exception {
@@ -318,6 +380,54 @@ public final class R344B04RealtimeNativeTest {
                 checks.record("eventSha256",event.getString("payloadSha256"));
                 checks.record("stopped",stopped.getString("status"));
             }finally{store.close();}
+        });
+    }
+
+    @Test public void expiredOriginalRequestIsRejectedBeforeAdmission() throws Exception {
+        Field173NativeEvidence.run((app,checks)->{
+            try(R30DecisionChainAndroidTest.Fixture f=new R30DecisionChainAndroidTest.Fixture()){
+                long now=System.currentTimeMillis();
+                AnalysisSingleFlightR36.Request expired=new AnalysisSingleFlightR36.Request(f.base,f.target,91L,
+                        now-2000L,now-1L,"R344 expired request",V51ChecksumEngine.sha256("expired|"+f.target),"");
+                String rejection="";
+                try{AnalysisSingleFlightR36.shared().submit(expired);}
+                catch(IllegalStateException denied){rejection=denied.getMessage();}
+                checks.equal("F01_TARGET_DEADLINE_EXPIRED",rejection,"The original admission refused the expired immutable request");
+                checks.equal("0",scalar(f.db,"SELECT count(*) FROM "+SHADOWS+" WHERE target_issue=?",f.target),
+                        "The missed deadline created no canonical row");
+                checks.database("ENGINEERING_SYNTHETIC",f.target,expired.deadlineAt,RuntimeObservationScopeR341.databaseIdentity(f.db));
+                checks.record("earliestFailure",rejection);
+                checks.record("canonicalCount",0);
+            }
+        });
+    }
+
+    @Test public void changedSourceHashCannotEnterTheRankingOwner() throws Exception {
+        Field173NativeEvidence.run((app,checks)->{
+            try(R30DecisionChainAndroidTest.Fixture f=new R30DecisionChainAndroidTest.Fixture()){
+                AnalysisRequestStoreR36 requests=new AnalysisRequestStoreR36(f.store);
+                AnalysisSingleFlightR36.Request pending=requests.ensurePending(f.base,f.target,f.deadline,"R344 exact history");
+                AnalysisSingleFlightR36.SubmitResult flight=AnalysisSingleFlightR36.shared().submit(pending);
+                checks.require(flight.startNow,"Original owner admitted the unchanged request");
+                AnalysisSingleFlightR36.Lease lease=flight.lease;
+                try{
+                    lease.bindCurrentThread();
+                    AnalysisSingleFlightR36.Request claimed=requests.claim(pending,lease.ownerId,System.currentTimeMillis());
+                    checks.require(claimed!=null,"The actual owner claimed its immutable reservation");
+                    V51RuntimeInputR36 input=V51RuntimeInputR36.freeze(f.history,claimed);
+                    requests.bindHistoryHash(claimed,input.historyHash,lease.ownerId);
+                    String altered=V51ChecksumEngine.sha256("changed history|"+input.historyHash);
+                    String reject="";
+                    try{V51AutoFetchBridge.runR36(f.store,input,claimed.withHistoryHash(altered),lease);}
+                    catch(IllegalArgumentException denied){reject=denied.getMessage();}
+                    checks.equal("R36_ORCHESTRATOR_INPUT_INVALID",reject,"Production ranking rejected differing source inputs at entry");
+                    checks.equal("0",scalar(f.db,"SELECT count(*) FROM "+SHADOWS+" WHERE target_issue=?",f.target),
+                            "Changing the submitted hash did not create a canonical row");
+                    checks.database("ENGINEERING_SYNTHETIC",f.target,claimed.deadlineAt,RuntimeObservationScopeR341.databaseIdentity(f.db));
+                    checks.record("earliestFailure",reject);checks.record("originalHash",input.historyHash);
+                    checks.record("changedHash",altered);checks.record("canonicalCount",0);
+                }finally{AnalysisSingleFlightR36.shared().releaseAndTakeNext(lease);}
+            }
         });
     }
 

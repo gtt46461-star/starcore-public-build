@@ -18,6 +18,8 @@ NATIVE = {
     "writer-window": "R344B04RealtimeNativeTest#actualFetchWriterRowsReopenIntoSeparateHoldAndWaitDistributions",
     "source-invalid": "R344B04RealtimeNativeTest#invalidSettlementMustReopenTheSelectedOriginal",
     "business-scope": "R344B04RealtimeNativeTest#heartbeatWithoutBusinessRecordsDoesNotShowProgress",
+    "rank-deadline": "R344B04RealtimeNativeTest#expiredOriginalRequestIsRejectedBeforeAdmission",
+    "rank-source-hash": "R344B04RealtimeNativeTest#changedSourceHashCannotEnterTheRankingOwner",
     "rank-expired": "R343RealAuthorityInstrumentedTest#r343_034_expired_original_rejects_real",
     "rank-duplicate": "R343UniqueOwnerInstrumentedTest#existingCanonicalRealCannotBeIssuedByASecondGate",
     "rank-certified": "R344B04RealtimeNativeTest#certifiedRankingFreezesThroughOriginalOwner",
@@ -41,7 +43,7 @@ REFS = {
     "R344-018": ("b04-round-clock-positive.json", "b04-round-clock-negative.json", "b04-native.json")
                 + native_originals("http-round", "fetch-writer"),
     "R344-019": ("b04-ranked-stage-positive.json", "b04-ranked-stage-negative.json", "b04-native.json")
-                + native_originals("rank-certified", "rank-base", "rank-expired", "rank-duplicate"),
+                + native_originals("rank-certified", "rank-base", "rank-expired", "rank-duplicate", "rank-deadline", "rank-source-hash"),
     "R344-020": ("b04-no-ui-progress-positive.json", "b04-no-ui-progress-negative.json", "b04-native.json")
                 + native_originals("business-scope", "activity-stopped"),
     "R344-021": ("b04-process-recovery-originals.json", "b04-native.json") + native_originals("process-window"),
@@ -235,7 +237,14 @@ def read_native(raw, case, identity, verify_native_log, case_readback):
     require(scope["role"] == "ENGINEERING_SYNTHETIC" and scope["target"] and
             type(scope["cutoff"]) is int and scope["cutoff"] > 0 and scope["databaseIdentity"],
             "NATIVE_SCOPE_" + case)
-    if case == "activity-stopped":
+    if case in ("rank-deadline", "rank-source-hash"):
+        reason = "F01_TARGET_DEADLINE_EXPIRED" if case == "rank-deadline" else "R36_ORCHESTRATOR_INPUT_INVALID"
+        require(result["earliestFailure"] == reason and result["canonicalCount"] == 0, "RANK_REJECTED_" + case)
+        if case == "rank-source-hash":
+            require(result["originalHash"] != result["changedHash"] and
+                    all(re.fullmatch("[0-9a-f]{64}", result[name]) for name in ("originalHash","changedHash")),
+                    "RANK_HISTORY_HASH_IDENTITY")
+    elif case == "activity-stopped":
         rows = result["persistedIssues"]
         require(type(result["activityStoppedMono"]) is int and result["activityStoppedMono"] > 0
                 and type(result["pid"]) is int and result["pid"] > 0 and result["processEpoch"]
