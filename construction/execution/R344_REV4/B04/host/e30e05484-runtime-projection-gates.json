@@ -1,0 +1,18 @@
+{
+  "batch": "B04",
+  "sourceCommit": "e30e054841366dc2d3a749cdb3cb4cf43bdb4958",
+  "scope": "HOST_COMPILE_FULL_UNIT_RELEASE_LINT_ONLY",
+  "unit": {
+    "tests": 735,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "suites": 191
+  },
+  "lintReleaseErrors": 0,
+  "lintReleaseXmlSha256": "625314a370698d5b509c701f053bb921d3e5516fb8a82b78712ad8f01dd09e49",
+  "compileLogSha256": "fafe2696b05db2e88cab1995d17d55935f223a0ca0fa68b0250dd735e0acdfd0",
+  "testSuiteSha256": "7dea799ecddf3d16bcfa1a1a75ead2bc636be1b9ce46d9412c5861584b3de02f",
+  "exitCode": 0,
+  "command": "bash gradlew --offline --no-daemon --max-workers=2 -I local-host-test-heap :app:compileDebugAndroidTestJavaWithJavac :app:lintRelease :app:testDebugUnitTest"
+}
