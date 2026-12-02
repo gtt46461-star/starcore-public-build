@@ -517,6 +517,54 @@ public final class R344B04RealtimeNativeTest {
         });
     }
 
+    @Test public void actualDrawBeforeFreezeLeavesNoCanonicalReceipt() throws Exception {
+        Field173NativeEvidence.run((app,checks)->{
+            try(R30DecisionChainAndroidTest.Fixture f=new R30DecisionChainAndroidTest.Fixture()){
+                String identity=BuildIdentity.verifyAndPersist(f.app,f.store);
+                checks.require(BuildIdentity.isBetCompatible(identity),"Original owner recognized the candidate identity");
+                AnalysisRequestStoreR36 requests=new AnalysisRequestStoreR36(f.store);
+                AnalysisSingleFlightR36.Request pending=requests.ensurePending(f.base,f.target,f.deadline,"R344 reveal before freeze");
+                AnalysisSingleFlightR36.SubmitResult flight=AnalysisSingleFlightR36.shared().submit(pending);
+                checks.require(flight.startNow,"Actual request reached single flight");
+                AnalysisSingleFlightR36.Lease lease=flight.lease;
+                RuntimeResourceAuditR927.Scope resources=null;
+                try{
+                    lease.bindCurrentThread();
+                    AnalysisSingleFlightR36.Request claimed=requests.claim(pending,lease.ownerId,System.currentTimeMillis());
+                    checks.require(claimed!=null,"The original request was claimed before the draw arrived");
+                    V51RuntimeInputR36 input=V51RuntimeInputR36.freeze(f.history,claimed);
+                    AnalysisSingleFlightR36.Request bound=requests.bindHistoryHash(claimed,input.historyHash,lease.ownerId);
+                    R30FaultMatrixTest.actual(f.store);
+                    Models.Draw revealed=f.store.getDrawByIssue(f.target);
+                    checks.require(revealed!=null && revealed.isValid(),"The exact target first entered the original draw writer");
+                    resources=RuntimeResourceAuditR927.begin(f.store,lease);
+                    String earliest="";
+                    try{V51AutoFetchBridge.runR36(f.store,input,bound,lease);}
+                    catch(RuntimeException refused){
+                        for(Throwable cause=refused;cause!=null;cause=cause.getCause()){
+                            String reason=cause.getMessage();
+                            if(reason!=null && (reason.contains("TARGET_ALREADY_DRAWN")||reason.contains("TARGET_OPENED"))){
+                                earliest=reason;
+                                break;
+                            }
+                        }
+                    }
+                    checks.require(!earliest.isEmpty(),"Actual reveal activated the production no-post-draw gate");
+                    checks.equal("0",scalar(f.db,"SELECT count(*) FROM "+SHADOWS+" WHERE target_issue=?",f.target),
+                            "PIT refusal left no canonical row");
+                    checks.equal("0",scalar(f.db,"SELECT count(*) FROM "+RuntimeEventLedgerR926.TABLE_EVENT
+                            +" WHERE event_type='CANONICAL' AND target_issue=?",f.target),"A refused freeze emitted no canonical event");
+                    checks.database("ENGINEERING_SYNTHETIC",f.target,bound.deadlineAt,RuntimeObservationScopeR341.databaseIdentity(f.db));
+                    checks.record("earliestFailure",earliest);
+                    checks.record("drawHash",DrawHashR36.sha256V2(revealed));checks.record("canonicalCount",0);
+                }finally{
+                    try{RuntimeResourceAuditR927.finish(f.store,resources,false,"R344_PRE_REVEALED_TARGET");}
+                    finally{AnalysisSingleFlightR36.shared().releaseAndTakeNext(lease);}
+                }
+            }
+        });
+    }
+
     @Test public void certifiedRankingFreezesThroughOriginalOwner() throws Exception {runRanked(true);}
     @Test public void baseRankingFreezesThroughOriginalOwner() throws Exception {runRanked(false);}
 

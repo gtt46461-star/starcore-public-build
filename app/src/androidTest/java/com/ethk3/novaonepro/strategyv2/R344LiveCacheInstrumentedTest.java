@@ -38,21 +38,35 @@ public final class R344LiveCacheInstrumentedTest {
                 FeatureCacheR27 expanded=runtime.liveCacheWithPlaceholder(worker,start+4999,2,1);
                 checks.require(prefix!=expanded,"Appended input has its own cache");
                 exactProbabilities(expanded, checks,"4999 to 5000 bit-for-bit");
-                double[] priorCross=finiteLeaf(expanded);
-                checks.require(priorCross.length==50010,"Previous immutable cross leaf is available");
+                double[] priorCross=finiteLeaf(expanded,"cross",0,3,2);
+                double[] priorRepeat=finiteLeaf(expanded,"repeat",5,0,0);
+                checks.require(priorCross.length==50010 && priorRepeat.length==50010,
+                        "Previous immutable finite-lag leaves were available");
                 insert(db,supply,start,5000);
                 FeatureCacheR27 rolled=runtime.liveCacheWithPlaceholder(worker,start+5000,3,1);
                 checks.require(rolled!=expanded&&rolled.data.ordinals[0]==start+1,
                         "Expired leading input is excluded by the original 5000-row boundary");
+                long rollingStarted=System.nanoTime();
+                double[] rollingCross=finiteLeaf(rolled,"cross",0,3,2);
+                double[] rollingRepeat=finiteLeaf(rolled,"repeat",5,0,0);
+                long rollingElapsed=System.nanoTime()-rollingStarted;
+                long fullElapsed;
                 try(FeatureCacheR27 full=new FeatureCacheR27(rolled.data)){
-                    checks.require(Arrays.equals(finiteLeaf(rolled),full.leaf("cross",0,3,2)),
-                            "All ten values in every rolling row equal a full causal rebuild");
+                    long fullStarted=System.nanoTime();
+                    double[] fullCross=full.leaf("cross",0,3,2);
+                    double[] fullRepeat=full.leaf("repeat",5,0,0);
+                    fullElapsed=System.nanoTime()-fullStarted;
+                    checks.require(Arrays.equals(rollingCross,fullCross)&&Arrays.equals(rollingRepeat,fullRepeat),
+                            "Every rolling row of both finite-lag leaves equalled a full causal rebuild");
                 }
                 java.util.Map<String,Object> usage=rolled.memorySnapshotR31();
-                checks.require(((Number)usage.get("rollingCopiedLeafRowsR344")).longValue()==4997L,
-                        "Only verified overlapping rows with both lag inputs present were copied");
+                checks.require(((Number)usage.get("rollingCopiedLeafRowsR344")).longValue()==9995L,
+                        "Only verified overlapping rows with every lag input present were copied");
                 checks.record("rollingCopiedLeafRows",usage.get("rollingCopiedLeafRowsR344"));
                 checks.record("liveComparisonNanos",usage.get("liveComparisonNanosR344"));
+                checks.record("rollingLeafReadNanos",rollingElapsed);
+                checks.record("fullLeafReadNanos",fullElapsed);
+                checks.record("measuredOutputValues",rollingCross.length+rollingRepeat.length);
                 exactProbabilities(rolled, checks,"Stateful family rebuilt on the same 5000 rows bit-for-bit");
 
                 String repaired=TargetIssueResolver.fromSequenceOrdinalSU1(start+2700);
@@ -70,12 +84,14 @@ public final class R344LiveCacheInstrumentedTest {
                         "Knowledge timestamp changes the causal source while the numbers remain the same");
                 FeatureCacheR27 revised=runtime.liveCacheWithPlaceholder(worker,start+5000,6,1);
                 checks.require(revised!=timeChanged,"Source revision change releases old cache ownership");
+                FeatureCacheR27 newSchema=runtime.liveCacheWithPlaceholder(worker,start+5000,6,2);
+                checks.require(newSchema!=revised,"Source schema changes invalidate cache ownership");
                 runtime.operatorAbiHash=StatsR27.sha256("ENGINEERING_FIXTURE_ABI_CHANGE");
-                FeatureCacheR27 abi=runtime.liveCacheWithPlaceholder(worker,start+5000,6,1);
-                checks.require(abi!=revised,"ABI changes cannot reuse a prior family stream");
+                FeatureCacheR27 abi=runtime.liveCacheWithPlaceholder(worker,start+5000,6,2);
+                checks.require(abi!=newSchema,"ABI changes cannot reuse a prior family stream");
                 exactProbabilities(abi,checks,"Changed ABI rebuilt identical inputs through original algorithm");
                 runtime.invalidateTaskDraftR31("r27-live");
-                checks.require(abi!=runtime.liveCacheWithPlaceholder(worker,start+5000,6,1),
+                checks.require(abi!=runtime.liveCacheWithPlaceholder(worker,start+5000,6,2),
                         "Revoked compute state is actually discarded");
                 checks.database("ENGINEERING_SYNTHETIC",TargetIssueResolver.fromSequenceOrdinalSU1(start+5001),
                         start+5000,abi.data.datasetHash);
@@ -99,8 +115,8 @@ public final class R344LiveCacheInstrumentedTest {
         db.execSQL("INSERT INTO draws VALUES(?,0,?,?,?,?,?,?,?,?,?,?,?,?)",row);
     }
 
-    private static double[] finiteLeaf(FeatureCacheR27 owner){
-        try(SharedFeatureStoreR31.Reader read=owner.acquireLeafR31("cross",0,3,2)){
+    private static double[] finiteLeaf(FeatureCacheR27 owner,String kind,int position,int a,int b){
+        try(SharedFeatureStoreR31.Reader read=owner.acquireLeafR31(kind,position,a,b)){
             double[] out=new double[read.length()];
             read.copyTo(out,0);
             return out;

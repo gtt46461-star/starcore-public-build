@@ -18,6 +18,7 @@ NATIVE = {
     "writer-window": "R344B04RealtimeNativeTest#actualFetchWriterRowsReopenIntoSeparateHoldAndWaitDistributions",
     "source-invalid": "R344B04RealtimeNativeTest#invalidSettlementMustReopenTheSelectedOriginal",
     "business-scope": "R344B04RealtimeNativeTest#heartbeatWithoutBusinessRecordsDoesNotShowProgress",
+    "rank-after-reveal": "R344B04RealtimeNativeTest#actualDrawBeforeFreezeLeavesNoCanonicalReceipt",
     "rank-deadline": "R344B04RealtimeNativeTest#expiredOriginalRequestIsRejectedBeforeAdmission",
     "rank-source-hash": "R344B04RealtimeNativeTest#changedSourceHashCannotEnterTheRankingOwner",
     "rank-expired": "R343RealAuthorityInstrumentedTest#r343_034_expired_original_rejects_real",
@@ -43,7 +44,7 @@ REFS = {
     "R344-018": ("b04-round-clock-positive.json", "b04-round-clock-negative.json", "b04-native.json")
                 + native_originals("http-round", "fetch-writer"),
     "R344-019": ("b04-ranked-stage-positive.json", "b04-ranked-stage-negative.json", "b04-native.json")
-                + native_originals("rank-certified", "rank-base", "rank-expired", "rank-duplicate", "rank-deadline", "rank-source-hash"),
+                + native_originals("rank-certified", "rank-base", "rank-expired", "rank-duplicate", "rank-deadline", "rank-source-hash", "rank-after-reveal"),
     "R344-020": ("b04-no-ui-progress-positive.json", "b04-no-ui-progress-negative.json", "b04-native.json")
                 + native_originals("business-scope", "activity-stopped"),
     "R344-021": ("b04-process-recovery-originals.json", "b04-native.json") + native_originals("process-window"),
@@ -237,7 +238,11 @@ def read_native(raw, case, identity, verify_native_log, case_readback):
     require(scope["role"] == "ENGINEERING_SYNTHETIC" and scope["target"] and
             type(scope["cutoff"]) is int and scope["cutoff"] > 0 and scope["databaseIdentity"],
             "NATIVE_SCOPE_" + case)
-    if case in ("rank-deadline", "rank-source-hash"):
+    if case == "rank-after-reveal":
+        require(any(reason in result["earliestFailure"] for reason in ("TARGET_ALREADY_DRAWN","TARGET_OPENED"))
+                and result["canonicalCount"]==0 and re.fullmatch("[0-9a-f]{64}",result["drawHash"]),
+                "RANK_AT_ACTUAL_REVEAL_BOUNDARY")
+    elif case in ("rank-deadline", "rank-source-hash"):
         reason = "F01_TARGET_DEADLINE_EXPIRED" if case == "rank-deadline" else "R36_ORCHESTRATOR_INPUT_INVALID"
         require(result["earliestFailure"] == reason and result["canonicalCount"] == 0, "RANK_REJECTED_" + case)
         if case == "rank-source-hash":
@@ -294,8 +299,10 @@ def read_native(raw, case, identity, verify_native_log, case_readback):
                 and result["receipt"] == f'{result["bodySha256"]}|HTTP_PAYLOAD_ACCEPTED|{scope["cutoff"]}',
                 "COLD_FETCH_RECEIPT")
     elif case == "rolling":
-        require(result["rollingCopiedLeafRows"] == 4997 and type(result["liveComparisonNanos"]) is int
+        require(result["rollingCopiedLeafRows"] == 9995 and type(result["liveComparisonNanos"]) is int
                 and result["liveComparisonNanos"] >= 0 and result["datasetHash"] == scope["databaseIdentity"]
+                and result["measuredOutputValues"] == 100020 and result["rollingLeafReadNanos"] > 0
+                and result["fullLeafReadNanos"] > 0
                 and re.fullmatch("[0-9a-f]{64}", result["datasetHash"]), "ROLLING_OVERLAP")
     else:
         require(result["lane"] == case.upper() and result["missedInputPasses"] == 14
@@ -624,7 +631,7 @@ def project_formal_originals(current, get, apk, run, verify_native_log):
         {"transport":truth["http-round"],"immutableFetch":truth["fetch-writer"]})
     add("R344-019","ranked-stage-positive",native_originals("rank-certified","rank-base"),
         {k:truth[k] for k in ("rank-certified","rank-base")})
-    rank_negatives = ("rank-expired","rank-duplicate","rank-deadline","rank-source-hash")
+    rank_negatives = ("rank-expired","rank-duplicate","rank-deadline","rank-source-hash","rank-after-reveal")
     add("R344-019","ranked-stage-negative",native_originals(*rank_negatives)+
         ("b04-realtime-junit.xml","b04-process-faults.json"),
         {k:truth[k] for k in rank_negatives} | {"interruptedFreeze":faults["kill_freeze"]["readback"]})
