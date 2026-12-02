@@ -1,0 +1,13 @@
+{
+  "run": 46819655475,
+  "artifactId": 15576131020,
+  "scope": "SIGNED_TEST_PACKAGE_IDENTITY",
+  "checks": [
+    "recordGroupedConsumer",
+    "Reopened the original consumer receipt",
+    "The final callback rolled back the entire publication",
+    "joinsGroupedConsumption"
+  ],
+  "signer": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+  "sha256": "4c810f60f8543a0f8efd0f513f9a7ac562349a61d8acc3309bd95bcd527ddb4b"
+}

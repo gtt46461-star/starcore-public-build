@@ -1,0 +1,143 @@
+{
+  "run": 46819655475,
+  "sourceCommit": "9016ad24ccec0a632ed8a4e32cd6227bde688a60",
+  "sourceTree": "7eca87f3842fd0f12f2943d1f54700ad33ce7db4",
+  "apkSha256": "ec58de032f7743fd3169a7830f6a6ed0e12feab7d28a19e7e0ddef3b4114ada4",
+  "artifactId": 15578184114,
+  "artifactSha256": "b0492edd0ed18cc5349fc1eccc624ac0ce755d4a3af369875400aeefe0976d9a",
+  "scope": "DISPOSABLE_ORIGINAL_SIGNED_ANDROID_ENGINEERING",
+  "devicePassed": {
+    "consumer": {
+      "assertions": 6
+    },
+    "fair": {
+      "assertions": 1
+    },
+    "funnel": {
+      "dataRows": 2,
+      "broadPressureMs": 30727,
+      "settlementStatus": "SATURATED_ACTIVE_SETTLEMENT",
+      "after": {
+        "admitted": 1,
+        "artifactCommitted": 1,
+        "artifactWindowLimit": 32,
+        "attempt": 102,
+        "claim": 1,
+        "commitKey": "e85765347f7bedc9a93a4855bf8fc53f9d9162714627373dd1a92d26b16356f8",
+        "consumed": 0,
+        "control": 1,
+        "fence": 2,
+        "inputSnapshot": "7e8bad44472bc8aad6c0a1ea2b1ede983c6ae7fb7669ba20773a1e4ee0781896",
+        "lastArtifactHash": "62fd90a6fbacb1e64ee82437657f9705079f20d3c700dc3e493945a79c4ccb39",
+        "noNewEvent": 1,
+        "prepared": 1,
+        "recordedAt": 1796192032571,
+        "runId": "7b907dd8d72da40211371f68ed09ced72439e3cc7c57aff80493340f9cd0a2af",
+        "sourceCommit": "9016ad24ccec0a632ed8a4e32cd6227bde688a60",
+        "throughOrdinal": 3628901,
+        "unverified": 0,
+        "wait": 99
+      },
+      "mixed": {
+        "admitted": 1,
+        "artifactCommitted": 1,
+        "artifactWindowLimit": 32,
+        "attempt": 102,
+        "claim": 1,
+        "commitKey": "e85765347f7bedc9a93a4855bf8fc53f9d9162714627373dd1a92d26b16356f8",
+        "consumed": 0,
+        "control": 1,
+        "fence": 2,
+        "inputSnapshot": "7e8bad44472bc8aad6c0a1ea2b1ede983c6ae7fb7669ba20773a1e4ee0781896",
+        "lastArtifactHash": "62fd90a6fbacb1e64ee82437657f9705079f20d3c700dc3e493945a79c4ccb39",
+        "noNewEvent": 1,
+        "prepared": 1,
+        "recordedAt": 1796192032571,
+        "runId": "7b907dd8d72da40211371f68ed09ced72439e3cc7c57aff80493340f9cd0a2af",
+        "sourceCommit": "9016ad24ccec0a632ed8a4e32cd6227bde688a60",
+        "throughOrdinal": 3628901,
+        "unverified": 1,
+        "wait": 99
+      },
+      "corrupt": {
+        "admitted": 1,
+        "artifactCommitted": 0,
+        "artifactWindowLimit": 32,
+        "attempt": 102,
+        "claim": 1,
+        "consumed": 0,
+        "control": 1,
+        "noNewEvent": 1,
+        "prepared": 1,
+        "sourceCommit": "9016ad24ccec0a632ed8a4e32cd6227bde688a60",
+        "unverified": 2,
+        "wait": 99
+      },
+      "crossSource": {
+        "admitted": 1,
+        "artifactCommitted": 0,
+        "artifactWindowLimit": 32,
+        "attempt": 102,
+        "claim": 1,
+        "consumed": 0,
+        "control": 1,
+        "noNewEvent": 1,
+        "prepared": 1,
+        "sourceCommit": "9016ad24ccec0a632ed8a4e32cd6227bde688a60",
+        "unverified": 1,
+        "wait": 99
+      }
+    },
+    "placeholder": {
+      "assertions": 12
+    },
+    "retry": {
+      "pendingBefore": 38,
+      "rejection": "RESOURCE_QUEUE/ADMISSION/ROLLED_BACK/R31_WRITER_HOLD_FAULT_BACKLOG_PENDING_DURABLE_DRAIN",
+      "cursor": 1,
+      "resolved": "COMMITTED",
+      "commitKey": "1b68b2a6c382b9af11e061430dcf81bc1a4f116e4637a9db9706c3e427a74a39",
+      "payloadHash": "e99cbf47c12a05e567cb44b6435d8a71134b9a40d1051c20f119271a709a5654"
+    },
+    "startup": {
+      "assertions": 4
+    }
+  },
+  "deviceFailed": [],
+  "baseline": {
+    "logicalPayloadBytes": 5007998976,
+    "databaseFileBytes": 5029736448,
+    "reopenedUnits": 116,
+    "coldSamples": 5,
+    "mainReadyP95Ns": 150180017,
+    "researchReadyP95Ns": 2866310949
+  },
+  "namedOriginals": {
+    "b03-native.json": "e1d3870939b5b3b60d6d352469d379c7434b31c22b2c4eb5bacb97349301495c",
+    "b03-unit-kills.jsonl": "5c9424e5a51a8d0b1f6cf1bb71f2cec6054473c12b185803280ac526a87a39af",
+    "b03-cold-ready.jsonl": "517ae472ff602603a20aa69261910e0d2a82cebea8882c433f939462a20ca826",
+    "b03-upgrade-startup.json": "9f2360216841ef55613ddeefd25b1db2946b81b2e5670cc968d911f2314fa242",
+    "b03-legacy-size.json": "27dcf676c6cfa24af45d2c2277c68ec9b64ec3dd0f116bf7087089582fff2799",
+    "b01-scenario-outcomes.json": "b2b873fe786e000e389f03d385f6171bf77196a38a72d0f6eabf28e286494d7c",
+    "signed-report-readbacks.json": "deeb81ea83136ebc3d1bb80644107fbd82839a31cb3b6552003c90ddf39814e6",
+    "signed-report-resume-readback.json": "8fcd351f5d97927f62b80f5a6e5cf4868a8195af86024e9d1b3808ffb5a8c6e5",
+    "b03-consumer.log": "abf380b2e5b4898422227beb85653df8b877aefa2a33486c6c80c15ddbaac840",
+    "b03-fair.log": "8b31495e2ba16578c6631ea64fa399a743de304acc3337860b84212b1f639dac",
+    "b03-funnel.log": "5fa04bf3df789f4584f5175ebd410501f023ecff6ef76e19a4c2e04c546271c6",
+    "b03-placeholder.log": "1a4e82eee7903e69b9a2251ebac78418c3690334c92a6049bff9bc932a82039b",
+    "b03-retry.log": "c9070b0cd2bb03f34886e208a8d0165439ac7fb150fed9910a5067de8454da7d",
+    "b03-startup.log": "7637706b9b575190da697e8497a7429d5798a41ea1b37d24fd0f08b6f6f775e6"
+  },
+  "inheritedFailure": {
+    "case": "R341-B04-05-T01",
+    "operation": "R36_DEFERRED",
+    "category": "RESOURCE_QUEUE",
+    "phase": "ADMISSION",
+    "outcome": "ROLLED_BACK",
+    "cause": "SLICE_TOO_LARGE",
+    "codeObserved": "WRITE_COORDINATION_FAILED",
+    "expectedLegacyClassification": "RESOURCE_WAIT",
+    "method": "R341RealtimeTestCases.deferredAdmissionBound",
+    "bodyEntered": false
+  }
+}

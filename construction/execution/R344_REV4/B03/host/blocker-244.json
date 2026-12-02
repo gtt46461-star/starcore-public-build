@@ -1,0 +1,11 @@
+{
+  "reason": "R344-015: original oversized deferred ingress correctly rolls back, but its legacy TransactionResult reports generic coordination failure instead of the resource classification the inherited caller requires.",
+  "evidence": [
+    "B03/runs/46819655475/observed-results.json",
+    "B03/host/grouped-consumer-244.json"
+  ],
+  "nextCommand": [
+    "bash",
+    "/tmp/r344-deferred-legacy-check.sh"
+  ]
+}
