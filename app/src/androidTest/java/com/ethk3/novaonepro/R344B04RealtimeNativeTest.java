@@ -317,6 +317,14 @@ public final class R344B04RealtimeNativeTest {
                             while(raw.moveToNext())receipts.put(new org.json.JSONObject().put("status",raw.getString(0))
                                     .put("issue",raw.getString(1)).put("error",raw.getString(2)));
                         }
+                        org.json.JSONArray failures=new org.json.JSONArray();
+                        org.json.JSONArray rounds=observed.optJSONArray("recentRoundClocks");
+                        if(rounds!=null)for(int i=Math.max(0,rounds.length()-16);i<rounds.length();i++){
+                            org.json.JSONObject round=rounds.getJSONObject(i);
+                            if(round.has("failureStage"))failures.put(new org.json.JSONObject()
+                                    .put("stage",round.getString("failureStage")).put("class",round.getString("failureClass"))
+                                    .put("codes",round.getJSONArray("failureCodes")));
+                        }
                         diagnostic.putString("r344BackgroundStages", new org.json.JSONObject()
                                 .put("activityStopped",hiddenSince.get()>0)
                                 .put("serviceState",heartbeat.runtimeTruthState())
@@ -325,7 +333,8 @@ public final class R344B04RealtimeNativeTest {
                                         +" WHERE target_issue=? AND pre_draw_frozen=1",issue))
                                 .put("taskState",taskStatus).put("lastProviderAcceptedIssue",transport.lastSuccessfulIssue)
                                 .put("roundOutcomes",observed.optJSONObject("roundOutcomes"))
-                                .put("writerCodes",new org.json.JSONArray(writeCodes)).put("fetchReceipts",receipts).toString());
+                                .put("writerCodes",new org.json.JSONArray(writeCodes)).put("fetchReceipts",receipts)
+                                .put("roundFailures",failures).toString());
                         instrument.sendStatus(2,diagnostic);
                     }
                     checks.equal("COMPLETED",taskStatus,

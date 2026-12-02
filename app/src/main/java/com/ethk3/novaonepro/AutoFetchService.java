@@ -3090,7 +3090,7 @@ public final class AutoFetchService extends Service {
         java.util.Map<String,Object> clocks = fetchCadenceR31.beginRoundClocks(generationR31);
         long headReadMs = -1L, ingestMs = -1L, tailStarted = -1L;
         ApiClient.LatestRoundR342 round = null;
-        String timedTarget = "", roundOutcome = "INTERRUPTED";
+        String timedTarget = "", roundOutcome = "INTERRUPTED", workStage = "ADMISSION";
 
         try {
             long now = System.currentTimeMillis();
@@ -3134,12 +3134,14 @@ public final class AutoFetchService extends Service {
             }
             try (FetchLedgerR925.RoundHttpR344 httpOwner=new FetchLedgerR925.RoundHttpR344(clocks);
                  com.ethk3.novaonepro.strategyv2.IssueTimelineWriterR30.RequestScope timelineRole=com.ethk3.novaonepro.strategyv2.IssueTimelineWriterR30.requestScope(com.ethk3.novaonepro.strategyv2.IssueTimelineR30.EventRole.LIVE)) {
+                workStage = "READ_HEAD_BEFORE_HTTP";
                 long headStarted = TimeSourceR811.monoNowMs();
                 Models.Draw local = store == null ? null : store.getLatestDraw();
                 headReadMs = TimeSourceR811.monoNowMs() - headStarted;
                 timedTarget = local == null || !local.isValid() ? "" : AppConfig.nextIssueText(local.issue);
                 round = new ApiClient.LatestRoundR342(TimeSourceR811.monoNowMs());
                 clocks.put("httpDeadlineMono",round.deadline);
+                workStage = "HTTP_AND_DECODE";
                 latestResult = apiClient.fetchLatest(timedTarget, round);
             } finally {
                 FETCH_R30.end(latestResult != null && latestResult.ok && latestResult.latestDraw != null);
@@ -3155,6 +3157,7 @@ public final class AutoFetchService extends Service {
 
             // A slow database must not delay starting the HTTP request. Compare the response
             // with the durable head immediately before admitting it to the draw writer.
+            workStage = "READ_HEAD_FOR_ADMISSION";
             long headStarted = TimeSourceR811.monoNowMs();
             Models.Draw oldLatest = store == null ? null : store.getLatestDraw();
             headReadMs += TimeSourceR811.monoNowMs() - headStarted;
@@ -3182,6 +3185,7 @@ public final class AutoFetchService extends Service {
 
             lastError = "";
 
+            workStage = "VALIDATE_DRAW";
             Models.Draw latestFromApi = latestResult.latestDraw;
             try {
                 String clockIssue = countdownClock == null ? "" : safe(countdownClock.getCurrentIssue());
@@ -3220,6 +3224,7 @@ public final class AutoFetchService extends Service {
                 roundOutcome="FETCH_GENERATION_INVALIDATED_BEFORE_WRITE";
                 return;
             }
+            workStage = "INGEST_AND_DURABLE_READBACK";
             long ingestStarted = TimeSourceR811.monoNowMs();
             List<Models.Draw> incidentalHistory = latestResult.draws;
             saveApiResultDraws(latestResult, new Runnable() {
@@ -3241,6 +3246,7 @@ public final class AutoFetchService extends Service {
                         :"FETCH_GENERATION_INVALIDATED_BEFORE_READBACK";
                 return;
             }
+            workStage = "POST_COMMIT_PROJECTIONS";
             postLatestHistoryR342(incidentalHistory, generationR31);
 
             // The current draw and finite-window analysis are already durable/dispatched.
@@ -3284,7 +3290,7 @@ public final class AutoFetchService extends Service {
             Error fatal = com.ethk3.novaonepro.strategyv2.FailureDispositionR31.processFatalCause(e);
             if (fatal != null) throw fatal;
             roundOutcome=clocks.containsKey("readbackMono")?"POST_COMMIT_SIDE_EFFECT_FAILED":"FETCH_ROUND_FAILED";
-            clocks.put("failureClass",e.getClass().getName());
+            retainFetchFailureR344(clocks,workStage,e);
             lastError = safeError(e);
             updateRuntimeState(AppConfig.SERVICE_STATUS_API_ERROR, lastError);
         } finally {
@@ -3295,6 +3301,27 @@ public final class AutoFetchService extends Service {
                     headReadMs, ingestMs, tailStarted < 0 ? -1L : TimeSourceR811.monoNowMs() - tailStarted);
             fetchBusy = false;
         }
+    }
+
+    private static void retainFetchFailureR344(java.util.Map<String,Object> clocks,String workStage,Throwable failure) {
+        clocks.put("failureClass",failure.getClass().getName());
+        clocks.put("failureStage",workStage);
+        java.util.List<String> failureCodes=new java.util.ArrayList<>();
+        Throwable cause=failure;
+        for(int depth=0;cause!=null && depth<8;depth++,cause=cause.getCause()){
+            String message=cause.getMessage();
+            if(message==null)continue;
+            int end=0;
+            while(end<message.length() && end<96){
+                char c=message.charAt(end);
+                if(c!='_' && (c<'A'||c>'Z') && (c<'0'||c>'9'))break;
+                end++;
+            }
+            if(end<=3)continue;
+            String code=message.substring(0,end);
+            if(code.contains("_") && !failureCodes.contains(code))failureCodes.add(code);
+        }
+        clocks.put("failureCodes",failureCodes);
     }
 
     private boolean liveFetchGenerationR344(long generation) {
