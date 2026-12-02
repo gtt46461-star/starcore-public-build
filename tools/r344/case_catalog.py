@@ -57,7 +57,7 @@ def catalog(plan, repo):
         runner_files += [training_runner, "app/src/test/java/com/ethk3/novaonepro/R344B06TrainingContractTest.java",
                          "app/src/androidTest/java/com/ethk3/novaonepro/R344B06TrainingNativeTest.java"]
     checkpoint_runner="tools/r344/b05_checkpoint_cases.py"
-    if b05:
+    if b05 or b06:
         runner_files += [checkpoint_runner,
                          "tools/r344/b04_realtime_cases.py",
                          "app/src/test/java/com/ethk3/novaonepro/R344B05CheckpointContractTest.java",
@@ -138,7 +138,7 @@ def catalog(plan, repo):
         training_cases = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(training_cases)
         result["runners"][training_runner]={"layer":"DISPOSABLE_API34_INSTALLED_SIGNED_APK", "entry":android,
-            "outputs":["b06-native.json","b06-historical-input.json"]
+            "outputs":["b06-native.json","b06-historical-input.json","b06-b05-signed-regression.json"]
                       +[name for positive,negative,_ in training_cases.FORMAL.values() for name in (positive,negative)]}
     if b05:
         spec = importlib.util.spec_from_file_location("r344_b05_checkpoint_cases", repo / checkpoint_runner)

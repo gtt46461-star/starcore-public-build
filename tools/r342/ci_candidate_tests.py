@@ -391,8 +391,9 @@ def observe_isolated_b01_cases(serial, apk, build, originals):
             require(installed(serial, output / 'after-checkpoint-install.txt') == identity,
                     'B05_CHECKPOINT_INSTALL_CHANGED')
         if build['fieldRepair211']['repairBatch'] == 'B06':
-            from b06_training_cases import run_device as run_training
+            from b06_training_cases import run_device as run_training, run_predecessor_regression
             checkpoint_failures = run_training(serial, build, originals)
+            checkpoint_failures.update(run_predecessor_regression(serial, build, originals))
             require(installed(serial, output / 'after-training-install.txt') == identity,
                     'B06_TRAINING_INSTALL_CHANGED')
         if build['fieldRepair211']['repairBatch'] in ('B03','B04','B05','B06'):

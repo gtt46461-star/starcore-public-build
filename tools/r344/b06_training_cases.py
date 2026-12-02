@@ -226,6 +226,52 @@ def run_device(serial, build, output):
     return failures
 
 
+def run_predecessor_regression(serial, build, output):
+    from b01_report_cases import instrument_command
+    checkpoint = adjacent("b05_checkpoint_cases")
+    identity = context(build)
+    cases, failures = {}, {}
+    pair = "R344-b06-b05-" + uuid.uuid4().hex
+    for case, method in checkpoint.METHODS.items():
+        scope = pair if case in ("family-killed", "family-resumed") else "R344-b06-inherited-" + uuid.uuid4().hex
+        argv = instrument_command(serial, method, scope)
+        argv[-1:-1] = ["-e", "field173Context",
+                      base64.urlsafe_b64encode(json.dumps(dict(identity, case=case)).encode()).decode()]
+        name = "b06-inherited-" + checkpoint.log(case)
+        path = output / name
+        try:
+            result = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=640)
+            path.write_bytes(result.stdout)
+            if case != "family-killed":
+                result.check_returncode()
+            cases[case] = dict(checkpoint.original(result.stdout, case, identity), argv=argv, original=name,
+                               logSha256=digest(result.stdout), exitCode=result.returncode)
+        except (ValueError, KeyError, OSError, subprocess.SubprocessError) as problem:
+            if isinstance(problem, subprocess.TimeoutExpired):
+                path.write_bytes(problem.stdout or b"")
+            failures[case] = str(problem)
+    output.joinpath("b06-b05-signed-regression.json").write_text(
+        json.dumps(dict(identity, cases=cases, failures=failures), indent=2) + "\n")
+    return {"inherited:" + case: reason for case, reason in failures.items()}
+
+
+def verify_predecessor(current, get, apk, run):
+    checkpoint = adjacent("b05_checkpoint_cases")
+    identity = context(dict(current, apkSha256=apk, ciRun=run))
+    native = json.loads(get("b06-b05-signed-regression.json"))
+    require(all(native[k] == v for k, v in identity.items()) and not native["failures"]
+            and set(native["cases"]) == set(checkpoint.METHODS), "INHERITED_B05_ACTUAL_RUNS")
+    cases = native["cases"]
+    for case, sample in cases.items():
+        filename = "b06-inherited-" + checkpoint.log(case)
+        raw = get(filename)
+        reopened = checkpoint.original(raw, case, identity)
+        require(sample["original"] == filename and sample["logSha256"] == digest(raw)
+                and (case == "family-killed" or sample["exitCode"] == 0)
+                and "com.ethk3.novaonepro." + checkpoint.METHODS[case] in sample["argv"]
+                and all(sample[k] == v for k, v in reopened.items()), "INHERITED_B05_" + case)
+
+
 def project_formal_originals(current, get, apk, run):
     identity = context(dict(current, apkSha256=apk, ciRun=run))
     native = json.loads(get("b06-native.json"))
@@ -337,5 +383,6 @@ def project_formal_originals(current, get, apk, run):
 
 
 def verify(current, get, apk, run):
+    verify_predecessor(current, get, apk, run)
     for filename, expected in project_formal_originals(current, get, apk, run).items():
         require(json.loads(get(filename)) == expected, "PROJECTED_ORIGINAL_" + filename)
