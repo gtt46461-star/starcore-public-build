@@ -1,0 +1,58 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest:
+INSTRUMENTATION_STATUS: test=exactPinReopensAndGenerationContinuesOnTheOriginalInput
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"23688ea6893422fa332c4963f278a8cdef166b35","sourceTree":"d83ed921f9d7033a5aecd40eafc828692a057773","apkSha256":"5d82339b496536f224d565e09b106770ac9fe0d8c8b4591dd30b407969bc48ce","run":"46933462135","batch":"B05","case":"pin","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: The production DatasetTask persisted its fixed original
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertNotNull(Assert.java:713)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest.publishPinnedCursor(R343TypedRuleDonorAndroidTest.java:333)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest.lambda$exactPinReopensAndGenerationContinuesOnTheOriginalInput$1(R343TypedRuleDonorAndroidTest.java:105)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest$$ExternalSyntheticLambda10.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest.exactPinReopensAndGenerationContinuesOnTheOriginalInput(R343TypedRuleDonorAndroidTest.java:102)
+
+INSTRUMENTATION_STATUS: stream=
+Error in exactPinReopensAndGenerationContinuesOnTheOriginalInput(com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest):
+java.lang.AssertionError: The production DatasetTask persisted its fixed original
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertNotNull(Assert.java:713)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest.publishPinnedCursor(R343TypedRuleDonorAndroidTest.java:333)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest.lambda$exactPinReopensAndGenerationContinuesOnTheOriginalInput$1(R343TypedRuleDonorAndroidTest.java:105)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest$$ExternalSyntheticLambda10.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest.exactPinReopensAndGenerationContinuesOnTheOriginalInput(R343TypedRuleDonorAndroidTest.java:102)
+
+INSTRUMENTATION_STATUS: test=exactPinReopensAndGenerationContinuesOnTheOriginalInput
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 75.45
+There was 1 failure:
+1) exactPinReopensAndGenerationContinuesOnTheOriginalInput(com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest)
+java.lang.AssertionError: The production DatasetTask persisted its fixed original
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertNotNull(Assert.java:713)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest.publishPinnedCursor(R343TypedRuleDonorAndroidTest.java:333)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest.lambda$exactPinReopensAndGenerationContinuesOnTheOriginalInput$1(R343TypedRuleDonorAndroidTest.java:105)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest$$ExternalSyntheticLambda10.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest.exactPinReopensAndGenerationContinuesOnTheOriginalInput(R343TypedRuleDonorAndroidTest.java:102)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

@@ -1,0 +1,100 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest:
+INSTRUMENTATION_STATUS: test=coldChildrenRequireTheExactOldStateAndTrainFromZero
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"23688ea6893422fa332c4963f278a8cdef166b35","sourceTree":"d83ed921f9d7033a5aecd40eafc828692a057773","apkSha256":"5d82339b496536f224d565e09b106770ac9fe0d8c8b4591dd30b407969bc48ce","run":"46933462135","batch":"B05","case":"cold-lineage","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R26_R34_COLD_REBIRTH_RETRY|category=DEPENDENCY|phase=END|commitOutcome=ROLLED_BACK
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1007)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1225)
+	at com.ethk3.novaonepro.strategyv2.ColdRebirthR34.retry(ColdRebirthR34.java:198)
+	at com.ethk3.novaonepro.strategyv2.ColdRebirthR34.step(ColdRebirthR34.java:233)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest.coldStep(R343TypedRuleDonorAndroidTest.java:311)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest.lambda$coldChildrenRequireTheExactOldStateAndTrainFromZero$6(R343TypedRuleDonorAndroidTest.java:279)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest$$ExternalSyntheticLambda14.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest.coldChildrenRequireTheExactOldStateAndTrainFromZero(R343TypedRuleDonorAndroidTest.java:226)
+	... 32 trimmed
+Caused by: com.ethk3.novaonepro.strategyv2.ModelPublicationR31$PublicationDependencyR31: R31_MODEL_PUBLICATION_DEPENDENCY:R34_COLD_PARENT_CHANGED
+	at com.ethk3.novaonepro.strategyv2.ColdRebirthR34.requireParent(ColdRebirthR34.java:150)
+	at com.ethk3.novaonepro.strategyv2.ColdRebirthR34.lambda$retry$0(ColdRebirthR34.java:199)
+	at com.ethk3.novaonepro.strategyv2.ColdRebirthR34$$ExternalSyntheticLambda3.call(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.DatabaseCoordinator.lambda$atomicCallableF01$15(DatabaseCoordinator.java:1251)
+	at com.ethk3.novaonepro.DatabaseCoordinator$$ExternalSyntheticLambda16.call(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.DatabaseCoordinator.lambda$runWriteOrThrowF01$3(DatabaseCoordinator.java:1004)
+	at com.ethk3.novaonepro.DatabaseCoordinator$$ExternalSyntheticLambda18.call(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1140)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+	... 42 more
+
+INSTRUMENTATION_STATUS: stream=
+Error in coldChildrenRequireTheExactOldStateAndTrainFromZero(com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest):
+com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R26_R34_COLD_REBIRTH_RETRY|category=DEPENDENCY|phase=END|commitOutcome=ROLLED_BACK
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1007)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1225)
+	at com.ethk3.novaonepro.strategyv2.ColdRebirthR34.retry(ColdRebirthR34.java:198)
+	at com.ethk3.novaonepro.strategyv2.ColdRebirthR34.step(ColdRebirthR34.java:233)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest.coldStep(R343TypedRuleDonorAndroidTest.java:311)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest.lambda$coldChildrenRequireTheExactOldStateAndTrainFromZero$6(R343TypedRuleDonorAndroidTest.java:279)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest$$ExternalSyntheticLambda14.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest.coldChildrenRequireTheExactOldStateAndTrainFromZero(R343TypedRuleDonorAndroidTest.java:226)
+	... 32 trimmed
+Caused by: com.ethk3.novaonepro.strategyv2.ModelPublicationR31$PublicationDependencyR31: R31_MODEL_PUBLICATION_DEPENDENCY:R34_COLD_PARENT_CHANGED
+	at com.ethk3.novaonepro.strategyv2.ColdRebirthR34.requireParent(ColdRebirthR34.java:150)
+	at com.ethk3.novaonepro.strategyv2.ColdRebirthR34.lambda$retry$0(ColdRebirthR34.java:199)
+	at com.ethk3.novaonepro.strategyv2.ColdRebirthR34$$ExternalSyntheticLambda3.call(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.DatabaseCoordinator.lambda$atomicCallableF01$15(DatabaseCoordinator.java:1251)
+	at com.ethk3.novaonepro.DatabaseCoordinator$$ExternalSyntheticLambda16.call(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.DatabaseCoordinator.lambda$runWriteOrThrowF01$3(DatabaseCoordinator.java:1004)
+	at com.ethk3.novaonepro.DatabaseCoordinator$$ExternalSyntheticLambda18.call(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1140)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+	... 42 more
+
+INSTRUMENTATION_STATUS: test=coldChildrenRequireTheExactOldStateAndTrainFromZero
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 77.34
+There was 1 failure:
+1) coldChildrenRequireTheExactOldStateAndTrainFromZero(com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest)
+com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R26_R34_COLD_REBIRTH_RETRY|category=DEPENDENCY|phase=END|commitOutcome=ROLLED_BACK
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1007)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1225)
+	at com.ethk3.novaonepro.strategyv2.ColdRebirthR34.retry(ColdRebirthR34.java:198)
+	at com.ethk3.novaonepro.strategyv2.ColdRebirthR34.step(ColdRebirthR34.java:233)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest.coldStep(R343TypedRuleDonorAndroidTest.java:311)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest.lambda$coldChildrenRequireTheExactOldStateAndTrainFromZero$6(R343TypedRuleDonorAndroidTest.java:279)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest$$ExternalSyntheticLambda14.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest.coldChildrenRequireTheExactOldStateAndTrainFromZero(R343TypedRuleDonorAndroidTest.java:226)
+	... 32 trimmed
+Caused by: com.ethk3.novaonepro.strategyv2.ModelPublicationR31$PublicationDependencyR31: R31_MODEL_PUBLICATION_DEPENDENCY:R34_COLD_PARENT_CHANGED
+	at com.ethk3.novaonepro.strategyv2.ColdRebirthR34.requireParent(ColdRebirthR34.java:150)
+	at com.ethk3.novaonepro.strategyv2.ColdRebirthR34.lambda$retry$0(ColdRebirthR34.java:199)
+	at com.ethk3.novaonepro.strategyv2.ColdRebirthR34$$ExternalSyntheticLambda3.call(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.DatabaseCoordinator.lambda$atomicCallableF01$15(DatabaseCoordinator.java:1251)
+	at com.ethk3.novaonepro.DatabaseCoordinator$$ExternalSyntheticLambda16.call(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.DatabaseCoordinator.lambda$runWriteOrThrowF01$3(DatabaseCoordinator.java:1004)
+	at com.ethk3.novaonepro.DatabaseCoordinator$$ExternalSyntheticLambda18.call(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1140)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+	... 42 more
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

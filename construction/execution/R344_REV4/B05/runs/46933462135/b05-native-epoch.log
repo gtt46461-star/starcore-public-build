@@ -1,0 +1,29 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B05CheckpointNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.R344B05CheckpointNativeTest:
+INSTRUMENTATION_STATUS: test=lateCanonicalStartsANewEpochAndRefusesStalePreparation
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"23688ea6893422fa332c4963f278a8cdef166b35","sourceTree":"d83ed921f9d7033a5aecd40eafc828692a057773","apkSha256":"5d82339b496536f224d565e09b106770ac9fe0d8c8b4591dd30b407969bc48ce","run":"46933462135","batch":"B05","case":"epoch","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Readback={"sourceCommit":"23688ea6893422fa332c4963f278a8cdef166b35","sourceTree":"d83ed921f9d7033a5aecd40eafc828692a057773","apkSha256":"5d82339b496536f224d565e09b106770ac9fe0d8c8b4591dd30b407969bc48ce","run":"46933462135","batch":"B05","case":"epoch","dataScope":{"role":"ENGINEERING_SYNTHETIC","target":null,"cutoff":null,"databaseIdentity":"4b34e6bf-ac3f-45ea-adb2-47e465a83c3c","notApplicableReason":"Historical summary has no live action target"},"readback":{"epochs":{"actualSupport":6,"late":"c1df67b87b99c7c0ce4cb4cef9add9dd3cdeece6f11496de29ebe64180fa7716","old":"73a2f8b809b67fc3dde4487ad0c310a26189c403eeef4fab27f09451f426ad0e","gap":"SOURCE_GAP:202611250002:202611250004:EXPECTED=202611250003","sourceTokenRefusal":"F01_WRITE_FAILED|operation=LONG_SUMMARY_R80|category=BUG|phase=END|commitOutcome=ROLLED_BACK|LONG_PREDECESSOR_CAS|","suffix":"dee6be81e363773e29761b87a54a3cbe9d12881e6eef0073e7d2154913600458","lateArrival":1796234462076,"storedAvailableAt":1796234462076,"sourcePeriod":["202611250001","202611250006"]}}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"23688ea6893422fa332c4963f278a8cdef166b35","sourceTree":"d83ed921f9d7033a5aecd40eafc828692a057773","apkSha256":"5d82339b496536f224d565e09b106770ac9fe0d8c8b4591dd30b407969bc48ce","run":"46933462135","batch":"B05","case":"epoch","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":22,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B05CheckpointNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=lateCanonicalStartsANewEpochAndRefusesStalePreparation
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 74.302
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1

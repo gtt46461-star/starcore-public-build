@@ -1,0 +1,76 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B05CheckpointNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.R344B05CheckpointNativeTest:
+INSTRUMENTATION_STATUS: test=stageFamilyProposalAndTerminateBeforeItRegisters
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"23688ea6893422fa332c4963f278a8cdef166b35","sourceTree":"d83ed921f9d7033a5aecd40eafc828692a057773","apkSha256":"5d82339b496536f224d565e09b106770ac9fe0d8c8b4591dd30b407969bc48ce","run":"46933462135","batch":"B05","case":"family-killed","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B05CheckpointNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=CP12_ATOM_CATALOG_IMPORT|category=RESOURCE_QUEUE|phase=ADMISSION|commitOutcome=ROLLED_BACK
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1087)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1225)
+	at com.ethk3.novaonepro.r952.AtomCatalogImportCP12.drainOneCP12(AtomCatalogImportCP12.java:33)
+	at com.ethk3.novaonepro.R344B05CheckpointNativeTest.stageFamily(R344B05CheckpointNativeTest.java:306)
+	at com.ethk3.novaonepro.R344B05CheckpointNativeTest.stageFamily(R344B05CheckpointNativeTest.java:299)
+	at com.ethk3.novaonepro.R344B05CheckpointNativeTest.lambda$stageFamilyProposalAndTerminateBeforeItRegisters$4(R344B05CheckpointNativeTest.java:178)
+	at com.ethk3.novaonepro.R344B05CheckpointNativeTest$$ExternalSyntheticLambda3.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.R344B05CheckpointNativeTest.stageFamilyProposalAndTerminateBeforeItRegisters(R344B05CheckpointNativeTest.java:175)
+	... 31 trimmed
+Caused by: java.lang.IllegalStateException: R31_WRITER_HOLD_FAULT_BACKLOG_PENDING_DURABLE_DRAIN
+	... 43 more
+
+INSTRUMENTATION_STATUS: stream=
+Error in stageFamilyProposalAndTerminateBeforeItRegisters(com.ethk3.novaonepro.R344B05CheckpointNativeTest):
+com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=CP12_ATOM_CATALOG_IMPORT|category=RESOURCE_QUEUE|phase=ADMISSION|commitOutcome=ROLLED_BACK
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1087)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1225)
+	at com.ethk3.novaonepro.r952.AtomCatalogImportCP12.drainOneCP12(AtomCatalogImportCP12.java:33)
+	at com.ethk3.novaonepro.R344B05CheckpointNativeTest.stageFamily(R344B05CheckpointNativeTest.java:306)
+	at com.ethk3.novaonepro.R344B05CheckpointNativeTest.stageFamily(R344B05CheckpointNativeTest.java:299)
+	at com.ethk3.novaonepro.R344B05CheckpointNativeTest.lambda$stageFamilyProposalAndTerminateBeforeItRegisters$4(R344B05CheckpointNativeTest.java:178)
+	at com.ethk3.novaonepro.R344B05CheckpointNativeTest$$ExternalSyntheticLambda3.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.R344B05CheckpointNativeTest.stageFamilyProposalAndTerminateBeforeItRegisters(R344B05CheckpointNativeTest.java:175)
+	... 31 trimmed
+Caused by: java.lang.IllegalStateException: R31_WRITER_HOLD_FAULT_BACKLOG_PENDING_DURABLE_DRAIN
+	... 43 more
+
+INSTRUMENTATION_STATUS: test=stageFamilyProposalAndTerminateBeforeItRegisters
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 84.974
+There was 1 failure:
+1) stageFamilyProposalAndTerminateBeforeItRegisters(com.ethk3.novaonepro.R344B05CheckpointNativeTest)
+com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=CP12_ATOM_CATALOG_IMPORT|category=RESOURCE_QUEUE|phase=ADMISSION|commitOutcome=ROLLED_BACK
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1087)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1225)
+	at com.ethk3.novaonepro.r952.AtomCatalogImportCP12.drainOneCP12(AtomCatalogImportCP12.java:33)
+	at com.ethk3.novaonepro.R344B05CheckpointNativeTest.stageFamily(R344B05CheckpointNativeTest.java:306)
+	at com.ethk3.novaonepro.R344B05CheckpointNativeTest.stageFamily(R344B05CheckpointNativeTest.java:299)
+	at com.ethk3.novaonepro.R344B05CheckpointNativeTest.lambda$stageFamilyProposalAndTerminateBeforeItRegisters$4(R344B05CheckpointNativeTest.java:178)
+	at com.ethk3.novaonepro.R344B05CheckpointNativeTest$$ExternalSyntheticLambda3.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.R344B05CheckpointNativeTest.stageFamilyProposalAndTerminateBeforeItRegisters(R344B05CheckpointNativeTest.java:175)
+	... 31 trimmed
+Caused by: java.lang.IllegalStateException: R31_WRITER_HOLD_FAULT_BACKLOG_PENDING_DURABLE_DRAIN
+	... 43 more
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

@@ -1,0 +1,103 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B05CheckpointNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.R344B05CheckpointNativeTest:
+INSTRUMENTATION_STATUS: test=recoversOnlyTheExactCurrentCheckpointClosure
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"23688ea6893422fa332c4963f278a8cdef166b35","sourceTree":"d83ed921f9d7033a5aecd40eafc828692a057773","apkSha256":"5d82339b496536f224d565e09b106770ac9fe0d8c8b4591dd30b407969bc48ce","run":"46933462135","batch":"B05","case":"checkpoint","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B05CheckpointNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R31_GC_REGISTER_PREPARED|category=RESOURCE_QUEUE|phase=ADMISSION|commitOutcome=ROLLED_BACK
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1087)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+	at com.ethk3.novaonepro.strategyv2.CheckpointArtifactsR26.lambda$forStore$0(CheckpointArtifactsR26.java:54)
+	at com.ethk3.novaonepro.strategyv2.CheckpointArtifactsR26$$ExternalSyntheticLambda5.write(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.strategyv2.CheckpointArtifactsR26.prepareLease(CheckpointArtifactsR26.java:123)
+	at com.ethk3.novaonepro.strategyv2.CheckpointArtifactsR26$3.put(CheckpointArtifactsR26.java:185)
+	at com.ethk3.novaonepro.strategyv2.ChunkedCheckpointR26$1ChunkOutput.flushPart(ChunkedCheckpointR26.java:38)
+	at com.ethk3.novaonepro.strategyv2.ChunkedCheckpointR26$1ChunkOutput.write(ChunkedCheckpointR26.java:35)
+	at com.ethk3.novaonepro.strategyv2.ChunkedCheckpointR26$1ChunkOutput.write(ChunkedCheckpointR26.java:37)
+	at java.io.DataOutputStream.write(DataOutputStream.java:107)
+	at java.io.FilterOutputStream.write(FilterOutputStream.java:108)
+	at com.ethk3.novaonepro.R344B05CheckpointNativeTest.lambda$recoversOnlyTheExactCurrentCheckpointClosure$0(R344B05CheckpointNativeTest.java:59)
+	at com.ethk3.novaonepro.R344B05CheckpointNativeTest$$ExternalSyntheticLambda6.write(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.strategyv2.ChunkedCheckpointR26.write(ChunkedCheckpointR26.java:40)
+	at com.ethk3.novaonepro.strategyv2.CheckpointArtifactsR26.prepareState(CheckpointArtifactsR26.java:184)
+	at com.ethk3.novaonepro.R344B05CheckpointNativeTest.lambda$recoversOnlyTheExactCurrentCheckpointClosure$1(R344B05CheckpointNativeTest.java:59)
+	at com.ethk3.novaonepro.R344B05CheckpointNativeTest$$ExternalSyntheticLambda7.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.R344B05CheckpointNativeTest.recoversOnlyTheExactCurrentCheckpointClosure(R344B05CheckpointNativeTest.java:45)
+	... 31 trimmed
+Caused by: java.lang.IllegalStateException: R31_WRITER_HOLD_FAULT_BACKLOG_PENDING_DURABLE_DRAIN
+	... 52 more
+
+INSTRUMENTATION_STATUS: stream=
+Error in recoversOnlyTheExactCurrentCheckpointClosure(com.ethk3.novaonepro.R344B05CheckpointNativeTest):
+com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R31_GC_REGISTER_PREPARED|category=RESOURCE_QUEUE|phase=ADMISSION|commitOutcome=ROLLED_BACK
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1087)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+	at com.ethk3.novaonepro.strategyv2.CheckpointArtifactsR26.lambda$forStore$0(CheckpointArtifactsR26.java:54)
+	at com.ethk3.novaonepro.strategyv2.CheckpointArtifactsR26$$ExternalSyntheticLambda5.write(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.strategyv2.CheckpointArtifactsR26.prepareLease(CheckpointArtifactsR26.java:123)
+	at com.ethk3.novaonepro.strategyv2.CheckpointArtifactsR26$3.put(CheckpointArtifactsR26.java:185)
+	at com.ethk3.novaonepro.strategyv2.ChunkedCheckpointR26$1ChunkOutput.flushPart(ChunkedCheckpointR26.java:38)
+	at com.ethk3.novaonepro.strategyv2.ChunkedCheckpointR26$1ChunkOutput.write(ChunkedCheckpointR26.java:35)
+	at com.ethk3.novaonepro.strategyv2.ChunkedCheckpointR26$1ChunkOutput.write(ChunkedCheckpointR26.java:37)
+	at java.io.DataOutputStream.write(DataOutputStream.java:107)
+	at java.io.FilterOutputStream.write(FilterOutputStream.java:108)
+	at com.ethk3.novaonepro.R344B05CheckpointNativeTest.lambda$recoversOnlyTheExactCurrentCheckpointClosure$0(R344B05CheckpointNativeTest.java:59)
+	at com.ethk3.novaonepro.R344B05CheckpointNativeTest$$ExternalSyntheticLambda6.write(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.strategyv2.ChunkedCheckpointR26.write(ChunkedCheckpointR26.java:40)
+	at com.ethk3.novaonepro.strategyv2.CheckpointArtifactsR26.prepareState(CheckpointArtifactsR26.java:184)
+	at com.ethk3.novaonepro.R344B05CheckpointNativeTest.lambda$recoversOnlyTheExactCurrentCheckpointClosure$1(R344B05CheckpointNativeTest.java:59)
+	at com.ethk3.novaonepro.R344B05CheckpointNativeTest$$ExternalSyntheticLambda7.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.R344B05CheckpointNativeTest.recoversOnlyTheExactCurrentCheckpointClosure(R344B05CheckpointNativeTest.java:45)
+	... 31 trimmed
+Caused by: java.lang.IllegalStateException: R31_WRITER_HOLD_FAULT_BACKLOG_PENDING_DURABLE_DRAIN
+	... 52 more
+
+INSTRUMENTATION_STATUS: test=recoversOnlyTheExactCurrentCheckpointClosure
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 83.971
+There was 1 failure:
+1) recoversOnlyTheExactCurrentCheckpointClosure(com.ethk3.novaonepro.R344B05CheckpointNativeTest)
+com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R31_GC_REGISTER_PREPARED|category=RESOURCE_QUEUE|phase=ADMISSION|commitOutcome=ROLLED_BACK
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1087)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+	at com.ethk3.novaonepro.strategyv2.CheckpointArtifactsR26.lambda$forStore$0(CheckpointArtifactsR26.java:54)
+	at com.ethk3.novaonepro.strategyv2.CheckpointArtifactsR26$$ExternalSyntheticLambda5.write(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.strategyv2.CheckpointArtifactsR26.prepareLease(CheckpointArtifactsR26.java:123)
+	at com.ethk3.novaonepro.strategyv2.CheckpointArtifactsR26$3.put(CheckpointArtifactsR26.java:185)
+	at com.ethk3.novaonepro.strategyv2.ChunkedCheckpointR26$1ChunkOutput.flushPart(ChunkedCheckpointR26.java:38)
+	at com.ethk3.novaonepro.strategyv2.ChunkedCheckpointR26$1ChunkOutput.write(ChunkedCheckpointR26.java:35)
+	at com.ethk3.novaonepro.strategyv2.ChunkedCheckpointR26$1ChunkOutput.write(ChunkedCheckpointR26.java:37)
+	at java.io.DataOutputStream.write(DataOutputStream.java:107)
+	at java.io.FilterOutputStream.write(FilterOutputStream.java:108)
+	at com.ethk3.novaonepro.R344B05CheckpointNativeTest.lambda$recoversOnlyTheExactCurrentCheckpointClosure$0(R344B05CheckpointNativeTest.java:59)
+	at com.ethk3.novaonepro.R344B05CheckpointNativeTest$$ExternalSyntheticLambda6.write(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.strategyv2.ChunkedCheckpointR26.write(ChunkedCheckpointR26.java:40)
+	at com.ethk3.novaonepro.strategyv2.CheckpointArtifactsR26.prepareState(CheckpointArtifactsR26.java:184)
+	at com.ethk3.novaonepro.R344B05CheckpointNativeTest.lambda$recoversOnlyTheExactCurrentCheckpointClosure$1(R344B05CheckpointNativeTest.java:59)
+	at com.ethk3.novaonepro.R344B05CheckpointNativeTest$$ExternalSyntheticLambda7.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.R344B05CheckpointNativeTest.recoversOnlyTheExactCurrentCheckpointClosure(R344B05CheckpointNativeTest.java:45)
+	... 31 trimmed
+Caused by: java.lang.IllegalStateException: R31_WRITER_HOLD_FAULT_BACKLOG_PENDING_DURABLE_DRAIN
+	... 52 more
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1
