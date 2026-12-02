@@ -1,0 +1,5263 @@
+{
+  "schema": "R344_BATCH_REVIEW_4",
+  "templateOnly": false,
+  "batch": "B03",
+  "sourceCommit": "3250913a6a89e7e5481a3dcabc854cbb18501a09",
+  "policySha256": "22219aa03462a3920b47b7f1cfce93d2a8feed444803abce46aff3cfcc7c7d98",
+  "previousAcceptanceSha256": "b18589ee45b66d978bb979acaf0e0dba618faea69ba6b33774258017d644de6e",
+  "issues": {
+    "R344-014": {
+      "originIds": [
+        "RT08"
+      ],
+      "observedChange": "逐单元读回检查点与原始内容，用当前 schema 修订重置退避，独立记录准备、排队及 SQL 耗时。",
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java::prepareStartupSchemaR34",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java::startupDependencyRevisionR342",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java::publishStartupR342",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RetentionMigrationR34.java::step",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RetentionMigrationR34.java::advance",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RetentionMigrationR34.java::prepare",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RetentionMigrationR34.java::unitTimingR344"
+      ],
+      "engineering": "PASS",
+      "disposition": "FIXED_AND_VERIFIED",
+      "positive": [
+        "b03-unit-kills.jsonl",
+        "b03-cold-ready.jsonl",
+        "b03-upgrade-startup.json",
+        "b03-legacy-size.json",
+        "b02-field211-predecessor-upgrade.json"
+      ],
+      "negative": [
+        "b03-startup.log",
+        "b02-upgrade-checksum-rejected.json"
+      ],
+      "originalHashes": {
+        "b03-native.json": "2ccfbb1bb3d9f0a6a0b0ba5e7a07f39664a1eebff86d7af4cfdde6a67c3a5bfb",
+        "b03-startup.log": "becd3a5a6138cb64a4ee8c2e98ab1167ed37b88a7764c7d0caa6ccbe36e63993",
+        "b03-legacy-size.json": "947b0200065cf56d429181f8f390c89aff2bc11b289187e9ba2db9e5efe4fe51",
+        "b03-legacy-size.log": "64e03717c4c09c9e1fddf42c97e3f82309c52cd36f19da72e584fb9370599ee6",
+        "b03-unit-kills.jsonl": "7df9cba65c1fe705f50bd7a82d05b2d03f0b79468626d83ada4069b738623f8a",
+        "b03-cold-ready.jsonl": "1a749eb5c7568e027531fcc6543134968beac5bcc6c216485fd06b1124d76096",
+        "b03-upgrade-startup.json": "317488533c21eb07e51f86ff68143b8d6e21158a609f05bf3630f2cff6436bcc",
+        "b02-field211-predecessor-upgrade.json": "27224bd4713d5a6872015f4b9285d1f36d252ab53ec175e69c0f4bede157f0b3",
+        "b02-upgrade-checksum-rejected.json": "302942e2baf4dee6a03bc3c1cc764e58733f348bfa7388ca96990b81aa7d3790"
+      },
+      "executedNativeCommands": {
+        "startup": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.R344B03SchedulerNativeTest#rejectsChangedStartupProof",
+            "-e",
+            "r30Sandbox",
+            "R344-b03-131ed33df68a42a7ac2e3a63f8d57394",
+            "-e",
+            "field173Context",
+            "eyJzb3VyY2VDb21taXQiOiAiMzI1MDkxM2E2YTg5ZTdlNTQ4MWEzZGNhYmM4NTRjYmIxODUwMWEwOSIsICJzb3VyY2VUcmVlIjogIjY2MTMyNDcyZWQ4YjJkMzkyOWM4MzYxN2M4MDZkOTYxODUwMGE1ODMiLCAiYXBrU2hhMjU2IjogIjgxZDMzY2I5MWFiMmY1ZTc3ZGQ5YWU0NDlkMzVmNmVhYjNiOTcyM2UyYjNiZWRhMGMwNWFiNzc0OWNlMzc5M2YiLCAicnVuIjogIjQ2ODMwOTQ5Mjc4IiwgImJhdGNoIjogIkIwMyIsICJjYXNlIjogInN0YXJ0dXAifQ==",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "sha256": "becd3a5a6138cb64a4ee8c2e98ab1167ed37b88a7764c7d0caa6ccbe36e63993"
+        },
+        "seed": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.R344B03SchedulerNativeTest#seedLegacySize",
+            "-e",
+            "r30Sandbox",
+            "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "sha256": "64e03717c4c09c9e1fddf42c97e3f82309c52cd36f19da72e584fb9370599ee6"
+        },
+        "b03-unit-kills.jsonl": [
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "0",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "c3d1ab552d8f1c6bafcd4c9b552f1186cac9acdb90e3d7ac6bfef7e329d6a957"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "1",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "5b0a013ddafdd57cea358391834e0872dfdb0cb0a0845efd98685e2fe2dadd37"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "2",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "b8a47ff2a1b8dadf7986d4317bd3a84000c55202660fe9c6c04bcd26e571278e"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "3",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "0ce750aacea8bd0755e8d8756c5d37b86d5149910600ef4254c7ce0772f66a50"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "4",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "db50a11cec6f9a2faef169c75716fd1c4af64afeebabb0a11b8a5c4f7b09695d"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "5",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "66c6089c78eae044a1a9d2abe652cb9520b1d321d9ff24756fca5293062b4fda"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "6",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "9b458b8d0281c6d9f248408aaebfc9758c7439f83856958a392c5071d705f79a"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "7",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "898e36d3c56b6329be5bb901fe0fe7718efd042e62b1a32b62ce55ee727e5128"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "8",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "be67239a6ffcc8fec755f5fdabdcf96e18c16ca6bd03a6c34fae5476e252d79a"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "9",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "b434f169fd71cacdb86445948e39b4873a69bdb1159753c5d67ba2c4b4b6e092"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "10",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "213443ae98c53080869f57408b060d1a0e67beae2f9c3172c50be3d4d5c2df51"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "11",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "ddd6afbe677fd7d3f56eb9855cf12c434ba103eb37f9bec176e46d4ed057485d"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "12",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "b842d0c2c791f37ac6671233ef92c67be9728fe0f5d7d216d46a0addef32a97d"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "13",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "d7dce21a654f4ce7e49b9c2286ed07255eef36affec349175acd3d0ee5d97cf2"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "14",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "db9fae9d20faf7a55a79f09f72771e1c18bd5aa648aa0e57e8ede21802fa15c8"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "15",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "b79c1649dd1b14d075c599520648f2905a21102be42fec2345f6692899574bcf"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "16",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "26e4afc545d554dc58e77c6020e11a040819718825680dfc43d963f2d5f0cef7"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "17",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "feee7043731741126048cf87a2a1c4a4b8c8d0c82ce1e868bd629630b6419cd7"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "18",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "c911459d5dce32a5070bb8b31f3cd62695504fdec900f8a099781615b84aeafc"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "19",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "c6e9d005ed07a405468bfbaffd67ae144a744fbe98f59d0182bca76dca262185"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "20",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "d618031c0f5538541ff6812339742ea542863c3960f054fc98e1ab50f2b9c688"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "21",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "4e791ade22ee1711a75136e12518fa51288eb5f112c3bc315a0166a59869ad8e"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "22",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "f10d845c7e6a0c51d12447126d26fa3adcc98e3692eb6386710d28062cfa10a8"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "23",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "7d8c39b86fea35d9a34d84f307de0c379cf90c01fc6abfea73646e74d788ea40"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "24",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "27ca18b7bec42d55cf9103f52cf7e6529bd8a6b7ced72c9e55507122fe1516d9"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "25",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "86e86af3765f94aad0d1ceef633c570af8d51485b04249e3cfc6864649462f39"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "26",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "a4778559f5dd63848358382f33a4014c71e492db638d723f8505d3e893b16525"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "27",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "9c6b89ad115abc686aa8d66c067a9ca343699ad100c405a2a945ee90f65027fc"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "28",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "28e0e597de6961dca145bb177afd11d13ba7eb40bc5c738887b5c9dbad738e35"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "29",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "5cf00715864af007951b735f765950a541412aaafde843fb60673cde0081b25e"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "30",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "9fc6be4fbd17b20823d75ce171a04866e459ac4be7508670043f9ca5b6806740"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "31",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "935c365182844019bbade23dff0eae365347b89e9903e2dd492e8b1a61196a17"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "32",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "3d58f3ebcad1dd309e8fd59362a3dbd84e6d9a61f43a7acdeceb84cf07f69b9c"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "33",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "bb29f10fe2849c868f82a391f5af3e283ad9a1b9e397ea837c010566e68a79cd"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "34",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "217d0d85aa314042c08fd421dd1c91a125b2ad27fd67fdbed6cc116295b1af24"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "35",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "1f78d2848566ec3507a8160bc5eb6926e2b4118273666e3a24d1e3d5564c08bb"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "36",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "3940d32b73a3954d3dfac702dfc40ebd04e59766831630dba88d7ee6e0b529d8"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "37",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "99bd8f7e6f331630eda3e0c64a4fe7c4e137f53debd91ab7700076b6d7210979"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "38",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "7af1638200ca85bc168081ff9bc8cb0c92233d4c3f5cf4f1bceffec6efc9f113"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "39",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "280cf57b82b9f126a32a90e1dc52568c4fceb189214ca3a26bef8ad005e029f4"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "40",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "0e11162bfa5bd015d06fcf3a8ca160f5bf28815de8b3f826b815d7a44795fd02"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "41",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "33bd68e113ad35cbb96d74ee895f5f8d8d51d849482c57149b8ad3ef5cf1aef8"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "42",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "20d4aa2e15bf88026af59753e0dc193c64d153c91398ada4d94cca56a91d2d57"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "43",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "e4b77899bc2d13adcd8f9d918e579524b7a6ac37c3426930b9f76db3a47b38f0"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "44",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "ff511636f9729b0c082c41ee8d38009a1745254e05153e2d92aca6761b7d4980"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "45",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "27739774ea1bba71317ee50bc6cd2a80e750aa45cfeee87df55bb134d774e343"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "46",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "8e3f97fbe22dc37ec55cfcf2b276cfc07216bc6d715dff7ad0d21e2c16617171"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "47",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "4176f1172aacabf6168ef7a16a86a42353df4d017c4ea85dcc3649d717920645"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "48",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "889359d89e96420d3b79b063c837f61f6051f1b38bd4f097050d3d2aa979fdab"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "49",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "50672e2d8c27b93f9c5c70b56e733e56dbabb4c845d5e4389131bdf89a9622a6"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "50",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "e5ee65f74a4c85f6f5ae4b8ddbd217338bcd3aea22a5103883c67996f4d80a99"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "51",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "3ed1ffefcf1d4fcf99820ef1984c6617fcd28554b95fe2911d6d4d4250b91fc5"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "52",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "0b99810d488c71db5c0d035e9df8c2a71e0c7f55bb32ff2ee1943063e56ea5f0"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "53",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "fb48aea86f4df6fa709809005bcbb0533020985043d97f238d97f5944c483379"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "54",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "a894db3776a1fa66feb0042c48a05d3c9a0cc72d45b0841c8e66cc2d76021e33"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "55",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "a6d19703080215830704c8bbaa63d46edd7f34ea9b8733b0b753a01ebfc437ed"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "56",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "f12062cd1f9fe200c56ec026981a95d739f23f1d0e4827bc728a0e201b8946eb"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "57",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "7b7952a0ec7be0322b1adf18524b929143104350e255d26034d915abd5832322"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "58",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "ca38a23fe2ad7b913d0b6e1a6b23095d6a9b1aa4a8bec4ae46fce58b658067cf"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "59",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "c30fca38fb5153b4f09d0e002d9b0d26ef02b6c5b3f87434273ec54394017e22"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "60",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "1be10a28d4002934f2f72c0750ac6ecfcd0324b91f714520454aed11fffe3b76"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "61",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "fe1fb8fdbe0fbe1e133ad524ac94da21db7b2d7a83703d136158e7be424f9000"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "62",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "fde68633bc5ee88c8973fca0e69b7a27111813c5bc8b5ab6f3c5dcc79ba1bbae"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "63",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "6cf079936eb4bf47856759fd183d5c63750f5f94968bf297d7d4b9d400e826d2"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "64",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "1f49af73597e5138a563f726c375f55ab4ec29d177dbe0b27ab78673b15d02d5"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "65",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "bccfec6ddb288c87b5bd20b258c9ce2bdd9505922c22a96e0927443e6ad98a40"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "66",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "ad7462710bd513f8036703b2faff9300684ea312ff731a215a04eef9c08c96f9"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "67",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "305545bb29fc3f658d1b5f09e77f7cb3cee996477737af3b40e580dcef259e9a"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "68",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "26e8b639edf54b8e242bbe2467c9314e17631cdf4dc374cc9845f76d423fce71"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "69",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "926fe6159302602a22020bcabe36a0ee428e4e7b2cf50f00bdb25b5074e1d750"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "70",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "a974ab1a5e5c2c1e3abf5b58914a7dc76bbe8cd8532517038fd232f35c5c9bb0"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "71",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "54be37ec94fb3efc5dc96edfc8e3e3ee27c43e6dfca00742d57474114c05109b"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "72",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "7218ff9a8a5658f937f8e5d7042255545ecde2023f9cf00401d4933ad18a28aa"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "73",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "0dbdda51b1abeb797488e7fcc9d56247e7d64d596189c6acaa2197d774b8e2e6"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "74",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "ffb3e8c5efe5f7a97bbf826d7d487cbec97f8c9631cee2d0ef11872dc82ca926"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "75",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "b85489244f3519198b4ba35956a73a676c55d6f50e0af2c425e5b0bccd2609dd"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "76",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "07fe5fec0a68b73cfdcc18ae6f45b37804280f708a774243ab798c706bdd3c34"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "77",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "2438b8eb05953271295478287c156cadc94709b0a24e45bed7a1926f96caa52c"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "78",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "c6b0aafc278e5943c1df4aadf859f936d82e6803c8fb1c2b05a1d7567c191e84"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "79",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "b4b7a2caf1a68223c2bd22a95e0d3262163c2bdd8a1890d033d0990cae6ead3d"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "80",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "c58f56fd47f67af4c68e9ed559d05a5dd115c07aa1ab904a67600a3754c77f4d"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "81",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "83401769faac4ff846405cfbc6f13d57aa56049c3e9781be4c3ca69e6169f5d5"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "82",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "e9c26d4f84f347d5b786016b7838f9cd3ecbd96e2217536c1983b7fbc6707e49"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "83",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "ec9390c65d0149e083729b5ab8c9c5350906edfcd852282a9ff82bfeababab2c"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "84",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "51eb96bfc80fcf08609b720feba79d3fc69dc359ade14152a2c35edc435e5b13"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "85",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "b7cc1796e2b871f37864b241d63c62488866aa4dcee2d885628fe8da931e9759"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "86",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "f1621a67ddcc47a5c44aab0fe537557a48e9c6b8d905ecf53a5e14edf2e95150"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "87",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "dbc4fdf2ad5896ada09c0103f6722ed594ac713fbb327becb770accc20a4eb08"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "88",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "c4b5fea67d0381fc3012b4b3594874585c833fa2898d76e647cd07c6cf866b5e"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "89",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "ce1243ca18aa0a22b6e9b045d310e1d680aa39d5f3dd3ce84890fe60d2bf9529"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "90",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "03ae7e4f4337a9ce3998889908565525b2a11a02ecd089e2fb5b37f2ea68abf8"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "91",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "82c1b5178daf5e86aa5fee1f5b990ebe5924cfec59b26cffabbcae4c2d1d1298"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "92",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "28f476a65b7b9173ed662794858fd8bda6b1e6096a13550643791c5f9991fd63"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "93",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "c112700f1e9b8052ede571a0199a9a5e4149d56efdb212c08f7638d07b64bc41"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "94",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "a254014725e04ae578bf775135e569cbd988e8d0a5185d43f1294e6cbeaef1c8"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "95",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "80b2317d9d9d6cd4cc0013006e4cd008f300e07ab338d9799d409fe44e64fa48"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "96",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "67af9aac91e961a94b116334c82be3601eb07d38f8b7a298d48ef32abe9e948e"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "97",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "7c0dba74a8d45a1c8830f6b2d65e9f351cde75fa2bdb2c576907db1f73d987eb"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "98",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "11968821f18922c80d0dc38b988034d5aca8c4ac88ae7108975fb94d04611116"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "99",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "f96d0e23525237b78de490c0fda7fbddbbdb798caf649a973c3d292c02498368"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "100",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "4c9cd92974719bfd4845b13b98bc5eefc3724de677bd4145e0e2b79e32c69dd1"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "101",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "8b20bbe74c7f869a828e52130f3c55ca690e4436f333d3bb3ab74f83d4f420f5"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "102",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "090268e81361ff2dec7815b9c625c4e42b36588a71040c31de10c43d3d01d506"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "103",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "2a0531f6fed7c4ad99830f754827589c9f4a109c331fe73fe59f38fdea3406c2"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "104",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "8ecec3479ff805fd3b9b67b59c8b1d39fae342cb68195979751d129527f3fd40"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "105",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "1b0d6b3bc1fa1fd8fa65aaddd032e378f2b143d4209fd4bfde99a403495ba89c"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "106",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "8d25262519097a4bbd5d54fda2e5943035071a52a8a87eec85ae88394d5b5030"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "107",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "5f6cd2fbe26fea66cc3b0cde4f068e5cc5e13b64a911d236522e296e425f545f"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "108",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "d19d43d9345f4565c6f5e8c986576f0883583ca38a17533f793e50ec4173b298"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "109",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "0a1b12dab143d7792720ed1e4d8aa0dee9b9c25832946d2a63694581bc6eae08"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "110",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "e1ac8302fb46cab925ac221443d0d2e549f92b865df66421889d4e0366f98497"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "111",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "9ce76d4e6ba682d3fc3a59052a761e9085598b80246eb7a83058442b9bbdcadf"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "112",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "0814b6aa2bf6029e931b91a566c2850768bcf1ac86e97ba14d7932c2d7dacd45"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "113",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "0f0b6113d579b0721e3487d815f729f0cf1c2cc1c99cedfbb71dfd7fc766e76e"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "114",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "41e5cccded70b63af21775d2d842833497b2e776c6994deab6cdec9739428405"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#stopAfterCommittedUnit",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "-e",
+              "r344BeforeCount",
+              "115",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "01c51dcc4744762dd1c73ffe8744d62f282df947feea056f17e66cd15e146467"
+          }
+        ],
+        "b03-cold-ready.jsonl": [
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#observeColdReady",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "b3a519d941b15020e554d01188a1c3d4318dd51d4cb5d232c0f3c0213d655d41"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#observeColdReady",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "da186c4732564a3195ab4bf3a29234cdbf6eb3d746e0a062e79a2d5bfbc67bd0"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#observeColdReady",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "caa9e3722b65d3eca60dbf6c746e48e9538c9db98b17e55f54d670e7fe1f0529"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#observeColdReady",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "6515be05e1809840cbfb2adea595d634e80d1bf2fda0bcf36a587ea7333e162a"
+          },
+          {
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "instrument",
+              "-w",
+              "-r",
+              "-e",
+              "class",
+              "com.ethk3.novaonepro.R344B03SchedulerNativeTest#observeColdReady",
+              "-e",
+              "r30Sandbox",
+              "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+              "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+            ],
+            "exitCode": 0,
+            "stopCommand": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "stopExitCode": 0,
+            "sha256": "6b568d97608e701521d6fa60ada51446a975707a2f815b183f81953502d6458f"
+          }
+        ]
+      },
+      "reopenedMeasurements": {
+        "startup": {
+          "afterRevision": "b1618cd854c7dca36f4b97098e1502cddfff4e5ccea0a6ad3681d07e583ee484",
+          "beforeRevision": "3950bd2b182d6a7fc6e0c6e5c6159bbb12bf81f62032d66b780f6a197cd8b319",
+          "receiptsAfterReject": 2
+        },
+        "cover": {
+          "apkSha256": "81d33cb91ab2f5e77dd9ae449d35f6eab3b9723e2b3beda0c05ab7749ce3793f",
+          "batch": "B03",
+          "mainReadyP95Ns": 152284160,
+          "predecessor": {
+            "apkSha256": "0ee5c1ecb20c768dfa3612662381d813c4ca20cae409b21737d06fc9ed7cdf5b",
+            "ciRun": "46786133341",
+            "sourceCommit": "2dee8485f564198ce3e99e027ff2bc3949b91628",
+            "sourceTree": "f08ed61e8039d930a3b6aade4ba4c6e3a49a79b5",
+            "versionCode": 577311238
+          },
+          "researchReadyP95Ns": 2905643099,
+          "run": "46830949278",
+          "samples": 5,
+          "scope": "R344-b03-cover-9b0a9380b5024bf2858a95cc942c6e22",
+          "sourceCommit": "3250913a6a89e7e5481a3dcabc854cbb18501a09",
+          "sourceTree": "66132472ed8b2d3929c83617c806d9618500a583",
+          "units": 116
+        },
+        "coldSamples": [
+          {
+            "fixture": "DISPOSABLE_SQLITE_SIZE_FIXTURE",
+            "rows": 597,
+            "logicalPayloadBytes": 5007998976,
+            "databaseFileBytes": 5030350848,
+            "schemaVersion": 36,
+            "verifiedSentinels": 3,
+            "mainReadyNs": 152284160,
+            "researchReadyNs": 2905643099,
+            "source": "3250913a6a89e7e5481a3dcabc854cbb18501a09",
+            "pid": 11757,
+            "epoch": "69d6ecc8fa4a460374c1e143",
+            "owner": "8d014583-5211-4f95-bb02-90343c9a3eb9",
+            "ownerReady": "VERIFIED"
+          },
+          {
+            "fixture": "DISPOSABLE_SQLITE_SIZE_FIXTURE",
+            "rows": 597,
+            "logicalPayloadBytes": 5007998976,
+            "databaseFileBytes": 5030383616,
+            "schemaVersion": 36,
+            "verifiedSentinels": 3,
+            "mainReadyNs": 143958143,
+            "researchReadyNs": 2334108538,
+            "source": "3250913a6a89e7e5481a3dcabc854cbb18501a09",
+            "pid": 11812,
+            "epoch": "17948b74ae6b91b445feb2b7",
+            "owner": "e838529a-858e-4984-a4cc-f3da2462e810",
+            "ownerReady": "VERIFIED"
+          },
+          {
+            "fixture": "DISPOSABLE_SQLITE_SIZE_FIXTURE",
+            "rows": 597,
+            "logicalPayloadBytes": 5007998976,
+            "databaseFileBytes": 5030391808,
+            "schemaVersion": 36,
+            "verifiedSentinels": 3,
+            "mainReadyNs": 143271196,
+            "researchReadyNs": 615689317,
+            "source": "3250913a6a89e7e5481a3dcabc854cbb18501a09",
+            "pid": 11865,
+            "epoch": "ad02527111b9044407d6069e",
+            "owner": "0b4d29e9-5830-419c-a39f-055d837333c7",
+            "ownerReady": "VERIFIED"
+          },
+          {
+            "fixture": "DISPOSABLE_SQLITE_SIZE_FIXTURE",
+            "rows": 597,
+            "logicalPayloadBytes": 5007998976,
+            "databaseFileBytes": 5030391808,
+            "schemaVersion": 36,
+            "verifiedSentinels": 3,
+            "mainReadyNs": 146270827,
+            "researchReadyNs": 655506050,
+            "source": "3250913a6a89e7e5481a3dcabc854cbb18501a09",
+            "pid": 11919,
+            "epoch": "a86b4c662fa312a415f46656",
+            "owner": "ecfb3a26-18a8-40e6-a34d-d6225b0ccef1",
+            "ownerReady": "VERIFIED"
+          },
+          {
+            "fixture": "DISPOSABLE_SQLITE_SIZE_FIXTURE",
+            "rows": 597,
+            "logicalPayloadBytes": 5007998976,
+            "databaseFileBytes": 5030391808,
+            "schemaVersion": 36,
+            "verifiedSentinels": 3,
+            "mainReadyNs": 149940730,
+            "researchReadyNs": 660232928,
+            "source": "3250913a6a89e7e5481a3dcabc854cbb18501a09",
+            "pid": 11975,
+            "epoch": "f2fc702702c90e6736ca029b",
+            "owner": "981b6929-812f-4aad-a35b-10a5a3307888",
+            "ownerReady": "VERIFIED"
+          }
+        ]
+      },
+      "contentVerifier": {
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3",
+          "-B",
+          "tools/r342/release_delivery.py",
+          "--candidate",
+          "/home/runner/work/_temp/candidate",
+          "--source",
+          "3250913a6a89e7e5481a3dcabc854cbb18501a09",
+          "--stage",
+          "B04",
+          "--sdk-tools",
+          "/usr/local/lib/android/sdk/build-tools/36.0.0",
+          "--index",
+          "/home/runner/work/_temp/b01-review-verified-assets.json"
+        ],
+        "exitCode": 0
+      },
+      "run": "46830949278",
+      "apkSha256": "81d33cb91ab2f5e77dd9ae449d35f6eab3b9723e2b3beda0c05ab7749ce3793f"
+    },
+    "R344-015": {
+      "originIds": [
+        "ST02"
+      ],
+      "observedChange": "仅原 backlog 退回的 ADMISSION/ROLLED_BACK 可重用同一冻结批，未知提交仍重开已有收据。",
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java::writerBusy",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java::submitAttemptR31",
+        "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java::runIdempotentAtomicWriteR31",
+        "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java::resolveCommitReceiptR31",
+        "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java::runR36Transaction",
+        "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java::runDeferredTransactionR36"
+      ],
+      "engineering": "PASS",
+      "disposition": "FIXED_AND_VERIFIED",
+      "positive": [
+        "b03-retry.log",
+        "b03-native.json"
+      ],
+      "negative": [
+        "b03-retry.log",
+        "b03-fair.log"
+      ],
+      "originalHashes": {
+        "b03-native.json": "2ccfbb1bb3d9f0a6a0b0ba5e7a07f39664a1eebff86d7af4cfdde6a67c3a5bfb",
+        "b03-retry.log": "a1f21a73161517dea5b43141e029c42cad276a0de64de4f4ba04230e39439e58",
+        "b03-fair.log": "b3a8263e72dca24d67f47184bf867009db9fea8a5f78e0bc786061f538f83cf3"
+      },
+      "executedNativeCommands": {
+        "fair": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.strategyv2.R344PreparedDatasetTest#agedPreparedPageGetsOneRealWriterTurn",
+            "-e",
+            "r30Sandbox",
+            "R344-b03-e727f6c606ce431c8422a26e9c1a447c",
+            "-e",
+            "field173Context",
+            "eyJzb3VyY2VDb21taXQiOiAiMzI1MDkxM2E2YTg5ZTdlNTQ4MWEzZGNhYmM4NTRjYmIxODUwMWEwOSIsICJzb3VyY2VUcmVlIjogIjY2MTMyNDcyZWQ4YjJkMzkyOWM4MzYxN2M4MDZkOTYxODUwMGE1ODMiLCAiYXBrU2hhMjU2IjogIjgxZDMzY2I5MWFiMmY1ZTc3ZGQ5YWU0NDlkMzVmNmVhYjNiOTcyM2UyYjNiZWRhMGMwNWFiNzc0OWNlMzc5M2YiLCAicnVuIjogIjQ2ODMwOTQ5Mjc4IiwgImJhdGNoIjogIkIwMyIsICJjYXNlIjogImZhaXIifQ==",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "sha256": "b3a8263e72dca24d67f47184bf867009db9fea8a5f78e0bc786061f538f83cf3"
+        },
+        "retry": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.R344B03SchedulerNativeTest#retriesSamePreparedCursor",
+            "-e",
+            "r30Sandbox",
+            "R344-b03-f896088b53a94bf39efb0722c65fb937",
+            "-e",
+            "field173Context",
+            "eyJzb3VyY2VDb21taXQiOiAiMzI1MDkxM2E2YTg5ZTdlNTQ4MWEzZGNhYmM4NTRjYmIxODUwMWEwOSIsICJzb3VyY2VUcmVlIjogIjY2MTMyNDcyZWQ4YjJkMzkyOWM4MzYxN2M4MDZkOTYxODUwMGE1ODMiLCAiYXBrU2hhMjU2IjogIjgxZDMzY2I5MWFiMmY1ZTc3ZGQ5YWU0NDlkMzVmNmVhYjNiOTcyM2UyYjNiZWRhMGMwNWFiNzc0OWNlMzc5M2YiLCAicnVuIjogIjQ2ODMwOTQ5Mjc4IiwgImJhdGNoIjogIkIwMyIsICJjYXNlIjogInJldHJ5In0=",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "sha256": "a1f21a73161517dea5b43141e029c42cad276a0de64de4f4ba04230e39439e58"
+        }
+      },
+      "reopenedMeasurements": {
+        "fair": {
+          "continuousPressureMs": 30434,
+          "fence": 1,
+          "inputSnapshot": "76026f5881a25855f13a233e8673eeb311d23d83b0487c76a1810ba3674b752d",
+          "owner": "engineering-r344-dataset",
+          "pageCommit": "67565162152ddfdae11a6a9842c73b7b6dec8112e173a95150b93ae61634141b",
+          "pagePayload": "5de8448008dbbaa2d135ddd4bd7a1747ba8534ebb0555880b19b11b5bd8fdfee"
+        },
+        "retry": {
+          "commitKey": "1b68b2a6c382b9af11e061430dcf81bc1a4f116e4637a9db9706c3e427a74a39",
+          "competingCommit": "d7aa57ad26a3cf42e5d6c454297fe8e7b35636089285c9ed1a99dbeb9cd8288f",
+          "cursor": 1,
+          "input": "a4828bd6f59e2ee31a206a4a990d9f711699dbe0dad6c4e0e2bccb3ab0c0fb90",
+          "payloadHash": "e99cbf47c12a05e567cb44b6435d8a71134b9a40d1051c20f119271a709a5654",
+          "pendingBefore": 35,
+          "refusals": [
+            "DEPENDENCY/ADMISSION/UNKNOWN/R31_WRITER_HOLD_FAULT_BACKLOG_PENDING_DURABLE_DRAIN",
+            "DEPENDENCY/ADMISSION/COMMITTED/R31_WRITER_HOLD_FAULT_BACKLOG_PENDING_DURABLE_DRAIN",
+            "DEPENDENCY/BUSINESS/ROLLED_BACK/R31_WRITER_HOLD_FAULT_BACKLOG_PENDING_DURABLE_DRAIN",
+            "DEPENDENCY/ADMISSION/ROLLED_BACK/OTHER_RESOURCE",
+            "RESOURCE_QUEUE/ADMISSION/UNKNOWN/R31_WRITER_HOLD_FAULT_BACKLOG_PENDING_DURABLE_DRAIN",
+            "RESOURCE_QUEUE/ADMISSION/COMMITTED/R31_WRITER_HOLD_FAULT_BACKLOG_PENDING_DURABLE_DRAIN",
+            "RESOURCE_QUEUE/BUSINESS/ROLLED_BACK/R31_WRITER_HOLD_FAULT_BACKLOG_PENDING_DURABLE_DRAIN",
+            "RESOURCE_QUEUE/ADMISSION/ROLLED_BACK/OTHER_RESOURCE"
+          ],
+          "rejection": "RESOURCE_QUEUE/ADMISSION/ROLLED_BACK/R31_WRITER_HOLD_FAULT_BACKLOG_PENDING_DURABLE_DRAIN",
+          "resolved": "COMMITTED"
+        }
+      },
+      "contentVerifier": {
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3",
+          "-B",
+          "tools/r342/release_delivery.py",
+          "--candidate",
+          "/home/runner/work/_temp/candidate",
+          "--source",
+          "3250913a6a89e7e5481a3dcabc854cbb18501a09",
+          "--stage",
+          "B04",
+          "--sdk-tools",
+          "/usr/local/lib/android/sdk/build-tools/36.0.0",
+          "--index",
+          "/home/runner/work/_temp/b01-review-verified-assets.json"
+        ],
+        "exitCode": 0
+      },
+      "run": "46830949278",
+      "apkSha256": "81d33cb91ab2f5e77dd9ae449d35f6eab3b9723e2b3beda0c05ab7749ce3793f"
+    },
+    "R344-016": {
+      "originIds": [
+        "ST03"
+      ],
+      "observedChange": "绑定六种真实准备阶段、owner、fence、输入、负载、commitKey；保留冻结、结算及到期门槛。",
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java::prepareReplayDatasetR344",
+        "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java::withPreparedReplayR344",
+        "app/src/main/java/com/ethk3/novaonepro/WriteBudgetR341.java::ready",
+        "app/src/main/java/com/ethk3/novaonepro/WriteBudgetR341.java::due",
+        "app/src/main/java/com/ethk3/novaonepro/WriteBudgetR341.java::isTurn",
+        "app/src/main/java/com/ethk3/novaonepro/WriteBudgetR341.java::release",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java::submit",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java::submit",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java::submitAttemptR31"
+      ],
+      "engineering": "PASS",
+      "disposition": "FIXED_AND_VERIFIED",
+      "positive": [
+        "b03-fair.log",
+        "b03-funnel.log"
+      ],
+      "negative": [
+        "b03-fair.log",
+        "b03-scheduler-junit.xml"
+      ],
+      "originalHashes": {
+        "b03-native.json": "2ccfbb1bb3d9f0a6a0b0ba5e7a07f39664a1eebff86d7af4cfdde6a67c3a5bfb",
+        "b03-fair.log": "b3a8263e72dca24d67f47184bf867009db9fea8a5f78e0bc786061f538f83cf3",
+        "b03-funnel.log": "3f14229877b94d6a2b986d4512499cf39e7635fbffb9c5d322b888fd8be4e22c",
+        "b03-scheduler-junit.xml": "dca8769b76b7fc7dba1ff24c56624b8d9c39c34acdcf82a40804e2349a0e5be4"
+      },
+      "executedNativeCommands": {
+        "fair": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.strategyv2.R344PreparedDatasetTest#agedPreparedPageGetsOneRealWriterTurn",
+            "-e",
+            "r30Sandbox",
+            "R344-b03-e727f6c606ce431c8422a26e9c1a447c",
+            "-e",
+            "field173Context",
+            "eyJzb3VyY2VDb21taXQiOiAiMzI1MDkxM2E2YTg5ZTdlNTQ4MWEzZGNhYmM4NTRjYmIxODUwMWEwOSIsICJzb3VyY2VUcmVlIjogIjY2MTMyNDcyZWQ4YjJkMzkyOWM4MzYxN2M4MDZkOTYxODUwMGE1ODMiLCAiYXBrU2hhMjU2IjogIjgxZDMzY2I5MWFiMmY1ZTc3ZGQ5YWU0NDlkMzVmNmVhYjNiOTcyM2UyYjNiZWRhMGMwNWFiNzc0OWNlMzc5M2YiLCAicnVuIjogIjQ2ODMwOTQ5Mjc4IiwgImJhdGNoIjogIkIwMyIsICJjYXNlIjogImZhaXIifQ==",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "sha256": "b3a8263e72dca24d67f47184bf867009db9fea8a5f78e0bc786061f538f83cf3"
+        },
+        "funnel": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.R344B03SchedulerNativeTest#joinsOwnedOriginalAndReceipt",
+            "-e",
+            "r30Sandbox",
+            "R344-b03-8e2f5176030f400792b88c65803f3d5f",
+            "-e",
+            "field173Context",
+            "eyJzb3VyY2VDb21taXQiOiAiMzI1MDkxM2E2YTg5ZTdlNTQ4MWEzZGNhYmM4NTRjYmIxODUwMWEwOSIsICJzb3VyY2VUcmVlIjogIjY2MTMyNDcyZWQ4YjJkMzkyOWM4MzYxN2M4MDZkOTYxODUwMGE1ODMiLCAiYXBrU2hhMjU2IjogIjgxZDMzY2I5MWFiMmY1ZTc3ZGQ5YWU0NDlkMzVmNmVhYjNiOTcyM2UyYjNiZWRhMGMwNWFiNzc0OWNlMzc5M2YiLCAicnVuIjogIjQ2ODMwOTQ5Mjc4IiwgImJhdGNoIjogIkIwMyIsICJjYXNlIjogImZ1bm5lbCJ9",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "sha256": "3f14229877b94d6a2b986d4512499cf39e7635fbffb9c5d322b888fd8be4e22c"
+        }
+      },
+      "reopenedMeasurements": {
+        "fair": {
+          "continuousPressureMs": 30434,
+          "fence": 1,
+          "inputSnapshot": "76026f5881a25855f13a233e8673eeb311d23d83b0487c76a1810ba3674b752d",
+          "owner": "engineering-r344-dataset",
+          "pageCommit": "67565162152ddfdae11a6a9842c73b7b6dec8112e173a95150b93ae61634141b",
+          "pagePayload": "5de8448008dbbaa2d135ddd4bd7a1747ba8534ebb0555880b19b11b5bd8fdfee"
+        },
+        "funnel": {
+          "after": {
+            "admitted": 1,
+            "artifactCommitted": 1,
+            "artifactWindowLimit": 32,
+            "attempt": 102,
+            "claim": 1,
+            "commitKey": "92af75e9391396daa0184e676f8b76b17d32464911617b0e6ea9eb5d676aa637",
+            "consumed": 0,
+            "control": 1,
+            "fence": 2,
+            "inputSnapshot": "4df447761abd63c2cc84e805a9ade85b6edb2295ea91eb781122519aedb73cd7",
+            "lastArtifactHash": "224b6b0bc421c97af210f6100195b66b0a56b2277bdea5e22e3da9d905173435",
+            "noNewEvent": 1,
+            "prepared": 1,
+            "recordedAt": 1796197142703,
+            "runId": "34aa7396e54a847b80dd6f8e4ec6bf2963f185bb013aed3dcfbbd9c819239e01",
+            "sourceCommit": "3250913a6a89e7e5481a3dcabc854cbb18501a09",
+            "throughOrdinal": 3628901,
+            "unverified": 0,
+            "wait": 99
+          },
+          "before": {
+            "admitted": 0,
+            "artifactCommitted": 0,
+            "artifactWindowLimit": 32,
+            "attempt": 100,
+            "claim": 0,
+            "consumed": 0,
+            "control": 0,
+            "noNewEvent": 1,
+            "prepared": 0,
+            "sourceCommit": "3250913a6a89e7e5481a3dcabc854cbb18501a09",
+            "unverified": 0,
+            "wait": 99
+          },
+          "broadPressureMs": 30726,
+          "corrupt": {
+            "admitted": 1,
+            "artifactCommitted": 0,
+            "artifactWindowLimit": 32,
+            "attempt": 102,
+            "claim": 1,
+            "consumed": 0,
+            "control": 1,
+            "noNewEvent": 1,
+            "prepared": 1,
+            "sourceCommit": "3250913a6a89e7e5481a3dcabc854cbb18501a09",
+            "unverified": 2,
+            "wait": 99
+          },
+          "crossSource": {
+            "admitted": 1,
+            "artifactCommitted": 0,
+            "artifactWindowLimit": 32,
+            "attempt": 102,
+            "claim": 1,
+            "consumed": 0,
+            "control": 1,
+            "noNewEvent": 1,
+            "prepared": 1,
+            "sourceCommit": "3250913a6a89e7e5481a3dcabc854cbb18501a09",
+            "unverified": 1,
+            "wait": 99
+          },
+          "dataRows": 2,
+          "mixed": {
+            "admitted": 1,
+            "artifactCommitted": 1,
+            "artifactWindowLimit": 32,
+            "attempt": 102,
+            "claim": 1,
+            "commitKey": "92af75e9391396daa0184e676f8b76b17d32464911617b0e6ea9eb5d676aa637",
+            "consumed": 0,
+            "control": 1,
+            "fence": 2,
+            "inputSnapshot": "4df447761abd63c2cc84e805a9ade85b6edb2295ea91eb781122519aedb73cd7",
+            "lastArtifactHash": "224b6b0bc421c97af210f6100195b66b0a56b2277bdea5e22e3da9d905173435",
+            "noNewEvent": 1,
+            "prepared": 1,
+            "recordedAt": 1796197142703,
+            "runId": "34aa7396e54a847b80dd6f8e4ec6bf2963f185bb013aed3dcfbbd9c819239e01",
+            "sourceCommit": "3250913a6a89e7e5481a3dcabc854cbb18501a09",
+            "throughOrdinal": 3628901,
+            "unverified": 1,
+            "wait": 99
+          },
+          "payloadHash": "05b4a68f670f4104b3cffbde587cecd30a282de5ddd07c94b3b78d1c8bf7bb9c",
+          "settlementStatus": "SATURATED_ACTIVE_SETTLEMENT",
+          "source": "3250913a6a89e7e5481a3dcabc854cbb18501a09",
+          "wrongPhase": "DATASET_SERVICE_PREPARED_PHASE_MISMATCH"
+        }
+      },
+      "contentVerifier": {
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3",
+          "-B",
+          "tools/r342/release_delivery.py",
+          "--candidate",
+          "/home/runner/work/_temp/candidate",
+          "--source",
+          "3250913a6a89e7e5481a3dcabc854cbb18501a09",
+          "--stage",
+          "B04",
+          "--sdk-tools",
+          "/usr/local/lib/android/sdk/build-tools/36.0.0",
+          "--index",
+          "/home/runner/work/_temp/b01-review-verified-assets.json"
+        ],
+        "exitCode": 0
+      },
+      "run": "46830949278",
+      "apkSha256": "81d33cb91ab2f5e77dd9ae449d35f6eab3b9723e2b3beda0c05ab7749ce3793f"
+    },
+    "R344-017": {
+      "originIds": [
+        "ST13"
+      ],
+      "observedChange": "从成功写入的研究原件经原始 commit receipt 联结当前 owner/source；真实 R03 产物、分组 BORN 消费与原 writer 回执联结，旧输入拒绝归档在同事务内保全，分开计数等待与准备。",
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java::prepareEvolutionPublicationR344",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java::rejectedBirthInputsR344",
+        "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java::activeCommitIdentityR344",
+        "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java::runIdempotentAtomicWriteR31",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java::recordOwnedArtifactR344",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java::observeWorkR344",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java::ownedWorkR344",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java::reopenProducerR344",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java::verifiedConsumerR344",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java::paired",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java::consume",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java::execute",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java::prepareR31",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchPoolR27.java::record",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchPoolR27.java::observeAttemptR31",
+        "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java::prepareResearchFunnelR344",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java::captureHealthSnapshotR31"
+      ],
+      "engineering": "PASS",
+      "disposition": "FIXED_AND_VERIFIED",
+      "positive": [
+        "b03-funnel.log",
+        "b03-consumer.log",
+        "b03-native.json"
+      ],
+      "negative": [
+        "b03-placeholder.log",
+        "b03-consumer.log",
+        "b03-scheduler-junit.xml"
+      ],
+      "originalHashes": {
+        "b03-native.json": "2ccfbb1bb3d9f0a6a0b0ba5e7a07f39664a1eebff86d7af4cfdde6a67c3a5bfb",
+        "b03-funnel.log": "3f14229877b94d6a2b986d4512499cf39e7635fbffb9c5d322b888fd8be4e22c",
+        "b03-consumer.log": "62f9fc205da89d65cd9fbe90caf8902bde9826433b2f157f3cae077ea3a56d9f",
+        "b03-placeholder.log": "dc81f6fbdecae93010ee362e84214577ac70a27cf4af911cee809e7a4a5e066f",
+        "b03-scheduler-junit.xml": "dca8769b76b7fc7dba1ff24c56624b8d9c39c34acdcf82a40804e2349a0e5be4"
+      },
+      "executedNativeCommands": {
+        "consumer": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.R344B03SchedulerNativeTest#joinsGroupedConsumption",
+            "-e",
+            "r30Sandbox",
+            "R344-b03-38c4ed70afad4e7ca406aedafa698018",
+            "-e",
+            "field173Context",
+            "eyJzb3VyY2VDb21taXQiOiAiMzI1MDkxM2E2YTg5ZTdlNTQ4MWEzZGNhYmM4NTRjYmIxODUwMWEwOSIsICJzb3VyY2VUcmVlIjogIjY2MTMyNDcyZWQ4YjJkMzkyOWM4MzYxN2M4MDZkOTYxODUwMGE1ODMiLCAiYXBrU2hhMjU2IjogIjgxZDMzY2I5MWFiMmY1ZTc3ZGQ5YWU0NDlkMzVmNmVhYjNiOTcyM2UyYjNiZWRhMGMwNWFiNzc0OWNlMzc5M2YiLCAicnVuIjogIjQ2ODMwOTQ5Mjc4IiwgImJhdGNoIjogIkIwMyIsICJjYXNlIjogImNvbnN1bWVyIn0=",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "sha256": "62f9fc205da89d65cd9fbe90caf8902bde9826433b2f157f3cae077ea3a56d9f"
+        },
+        "funnel": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.R344B03SchedulerNativeTest#joinsOwnedOriginalAndReceipt",
+            "-e",
+            "r30Sandbox",
+            "R344-b03-8e2f5176030f400792b88c65803f3d5f",
+            "-e",
+            "field173Context",
+            "eyJzb3VyY2VDb21taXQiOiAiMzI1MDkxM2E2YTg5ZTdlNTQ4MWEzZGNhYmM4NTRjYmIxODUwMWEwOSIsICJzb3VyY2VUcmVlIjogIjY2MTMyNDcyZWQ4YjJkMzkyOWM4MzYxN2M4MDZkOTYxODUwMGE1ODMiLCAiYXBrU2hhMjU2IjogIjgxZDMzY2I5MWFiMmY1ZTc3ZGQ5YWU0NDlkMzVmNmVhYjNiOTcyM2UyYjNiZWRhMGMwNWFiNzc0OWNlMzc5M2YiLCAicnVuIjogIjQ2ODMwOTQ5Mjc4IiwgImJhdGNoIjogIkIwMyIsICJjYXNlIjogImZ1bm5lbCJ9",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "sha256": "3f14229877b94d6a2b986d4512499cf39e7635fbffb9c5d322b888fd8be4e22c"
+        },
+        "placeholder": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.R344B03SchedulerNativeTest#excludesEmptyResearchAndForeignFault",
+            "-e",
+            "r30Sandbox",
+            "R344-b03-7da7cb57e1ed42bda8ee469223f04415",
+            "-e",
+            "field173Context",
+            "eyJzb3VyY2VDb21taXQiOiAiMzI1MDkxM2E2YTg5ZTdlNTQ4MWEzZGNhYmM4NTRjYmIxODUwMWEwOSIsICJzb3VyY2VUcmVlIjogIjY2MTMyNDcyZWQ4YjJkMzkyOWM4MzYxN2M4MDZkOTYxODUwMGE1ODMiLCAiYXBrU2hhMjU2IjogIjgxZDMzY2I5MWFiMmY1ZTc3ZGQ5YWU0NDlkMzVmNmVhYjNiOTcyM2UyYjNiZWRhMGMwNWFiNzc0OWNlMzc5M2YiLCAicnVuIjogIjQ2ODMwOTQ5Mjc4IiwgImJhdGNoIjogIkIwMyIsICJjYXNlIjogInBsYWNlaG9sZGVyIn0=",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "sha256": "dc81f6fbdecae93010ee362e84214577ac70a27cf4af911cee809e7a4a5e066f"
+        }
+      },
+      "reopenedMeasurements": {
+        "consumer": {
+          "archivedPriorRejection": 1,
+          "childHash": "9a3f9601f325ce22822981446213947e33980a4fea0d442f92094749f6dc99cb",
+          "consumedAfterStale": 0,
+          "consumerCommitKey": "2ba3a8d5b84a9b6769a78eef06282fe6525fc4cdabda3183bb6f1be46efdac74",
+          "consumerPayloadHash": "6aa65c0420bb096c209d1c7c19181d5e2ef3469f223b567c77a4eb4ab647b12e",
+          "proposal": "6d80f24ccc7aa0e30df52d6d73e8b2e824f4179aab10e9b3231b9db1478b0a20",
+          "receipt": "9fe4e3c99ad974b63e0ca9655289fa1af173504cef0bb60fbeed40c1a3498984",
+          "receiptsAfterReplay": 1,
+          "report": {
+            "admitted": 1,
+            "artifactCommitted": 1,
+            "artifactWindowLimit": 32,
+            "attempt": 1,
+            "claim": 1,
+            "commitKey": "d0931ffaebd5a6af59be15d3bc91a008bce60d8df6b8d14fbb8db7e9e3dd099b",
+            "consumed": 1,
+            "consumerReceiptHash": "9fe4e3c99ad974b63e0ca9655289fa1af173504cef0bb60fbeed40c1a3498984",
+            "control": 0,
+            "fence": 1,
+            "inputSnapshot": "ff3fcc904b9d8df819947ac77d64d2b4b65015f274f37ea6b1b8ee34e0ac161e",
+            "lastArtifactHash": "ac6c2876ae9d491b70e4a43c07a2b0552e077313a7c5e3002b3c57bac2a23ece",
+            "noNewEvent": 0,
+            "prepared": 1,
+            "recordedAt": 1796197214598,
+            "runId": "a7d585557ebebf5d75d7fe3082ec3b657ee03fe90d06a26f64d1746da9961fd6",
+            "sourceCommit": "3250913a6a89e7e5481a3dcabc854cbb18501a09",
+            "throughOrdinal": 3586319,
+            "unverified": 0,
+            "wait": 0
+          },
+          "rowsAfterAbort": 0,
+          "runId": "a7d585557ebebf5d75d7fe3082ec3b657ee03fe90d06a26f64d1746da9961fd6",
+          "source": "3250913a6a89e7e5481a3dcabc854cbb18501a09"
+        },
+        "funnel": {
+          "after": {
+            "admitted": 1,
+            "artifactCommitted": 1,
+            "artifactWindowLimit": 32,
+            "attempt": 102,
+            "claim": 1,
+            "commitKey": "92af75e9391396daa0184e676f8b76b17d32464911617b0e6ea9eb5d676aa637",
+            "consumed": 0,
+            "control": 1,
+            "fence": 2,
+            "inputSnapshot": "4df447761abd63c2cc84e805a9ade85b6edb2295ea91eb781122519aedb73cd7",
+            "lastArtifactHash": "224b6b0bc421c97af210f6100195b66b0a56b2277bdea5e22e3da9d905173435",
+            "noNewEvent": 1,
+            "prepared": 1,
+            "recordedAt": 1796197142703,
+            "runId": "34aa7396e54a847b80dd6f8e4ec6bf2963f185bb013aed3dcfbbd9c819239e01",
+            "sourceCommit": "3250913a6a89e7e5481a3dcabc854cbb18501a09",
+            "throughOrdinal": 3628901,
+            "unverified": 0,
+            "wait": 99
+          },
+          "before": {
+            "admitted": 0,
+            "artifactCommitted": 0,
+            "artifactWindowLimit": 32,
+            "attempt": 100,
+            "claim": 0,
+            "consumed": 0,
+            "control": 0,
+            "noNewEvent": 1,
+            "prepared": 0,
+            "sourceCommit": "3250913a6a89e7e5481a3dcabc854cbb18501a09",
+            "unverified": 0,
+            "wait": 99
+          },
+          "broadPressureMs": 30726,
+          "corrupt": {
+            "admitted": 1,
+            "artifactCommitted": 0,
+            "artifactWindowLimit": 32,
+            "attempt": 102,
+            "claim": 1,
+            "consumed": 0,
+            "control": 1,
+            "noNewEvent": 1,
+            "prepared": 1,
+            "sourceCommit": "3250913a6a89e7e5481a3dcabc854cbb18501a09",
+            "unverified": 2,
+            "wait": 99
+          },
+          "crossSource": {
+            "admitted": 1,
+            "artifactCommitted": 0,
+            "artifactWindowLimit": 32,
+            "attempt": 102,
+            "claim": 1,
+            "consumed": 0,
+            "control": 1,
+            "noNewEvent": 1,
+            "prepared": 1,
+            "sourceCommit": "3250913a6a89e7e5481a3dcabc854cbb18501a09",
+            "unverified": 1,
+            "wait": 99
+          },
+          "dataRows": 2,
+          "mixed": {
+            "admitted": 1,
+            "artifactCommitted": 1,
+            "artifactWindowLimit": 32,
+            "attempt": 102,
+            "claim": 1,
+            "commitKey": "92af75e9391396daa0184e676f8b76b17d32464911617b0e6ea9eb5d676aa637",
+            "consumed": 0,
+            "control": 1,
+            "fence": 2,
+            "inputSnapshot": "4df447761abd63c2cc84e805a9ade85b6edb2295ea91eb781122519aedb73cd7",
+            "lastArtifactHash": "224b6b0bc421c97af210f6100195b66b0a56b2277bdea5e22e3da9d905173435",
+            "noNewEvent": 1,
+            "prepared": 1,
+            "recordedAt": 1796197142703,
+            "runId": "34aa7396e54a847b80dd6f8e4ec6bf2963f185bb013aed3dcfbbd9c819239e01",
+            "sourceCommit": "3250913a6a89e7e5481a3dcabc854cbb18501a09",
+            "throughOrdinal": 3628901,
+            "unverified": 1,
+            "wait": 99
+          },
+          "payloadHash": "05b4a68f670f4104b3cffbde587cecd30a282de5ddd07c94b3b78d1c8bf7bb9c",
+          "settlementStatus": "SATURATED_ACTIVE_SETTLEMENT",
+          "source": "3250913a6a89e7e5481a3dcabc854cbb18501a09",
+          "wrongPhase": "DATASET_SERVICE_PREPARED_PHASE_MISMATCH"
+        },
+        "placeholder": {
+          "commitKey": "79919097545b174392253e5cc3c1b96dff7b6f473b4af1c35aa3553680f51647",
+          "foreignOwnerFaults": 1,
+          "hasArtifactUnknown": true,
+          "placeholder": {
+            "admitted": 0,
+            "artifactCommitted": 0,
+            "artifactWindowLimit": 32,
+            "attempt": 0,
+            "claim": 0,
+            "consumed": 0,
+            "control": 0,
+            "noNewEvent": 0,
+            "prepared": 0,
+            "sourceCommit": "3250913a6a89e7e5481a3dcabc854cbb18501a09",
+            "unverified": 1,
+            "wait": 0
+          },
+          "runId": "f646d09dd2666ec68b3e7cb9bc08b96ec39537daf7691e41d62c923b67ae658b",
+          "truncated": {
+            "admitted": 0,
+            "artifactCommitted": 0,
+            "artifactWindowLimit": 32,
+            "attempt": 0,
+            "claim": 0,
+            "consumed": 0,
+            "control": 0,
+            "noNewEvent": 0,
+            "prepared": 0,
+            "sourceCommit": "3250913a6a89e7e5481a3dcabc854cbb18501a09",
+            "unverified": 2,
+            "wait": 0
+          }
+        }
+      },
+      "contentVerifier": {
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3",
+          "-B",
+          "tools/r342/release_delivery.py",
+          "--candidate",
+          "/home/runner/work/_temp/candidate",
+          "--source",
+          "3250913a6a89e7e5481a3dcabc854cbb18501a09",
+          "--stage",
+          "B04",
+          "--sdk-tools",
+          "/usr/local/lib/android/sdk/build-tools/36.0.0",
+          "--index",
+          "/home/runner/work/_temp/b01-review-verified-assets.json"
+        ],
+        "exitCode": 0
+      },
+      "run": "46830949278",
+      "apkSha256": "81d33cb91ab2f5e77dd9ae449d35f6eab3b9723e2b3beda0c05ab7749ce3793f"
+    }
+  },
+  "fileMap": {
+    "app/build/generated/r967/semantic_manifest.json": {
+      "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
+      "issueIds": [
+        "R344-014",
+        "R344-015",
+        "R344-016",
+        "R344-017"
+      ],
+      "blob": "711d3fa27820ec4548ac44e7f2e104e319a3371d"
+    },
+    "app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java": {
+      "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
+      "issueIds": [
+        "R344-014",
+        "R344-015",
+        "R344-016",
+        "R344-017"
+      ],
+      "blob": "76e7609ee852cbdf106faa582fe1a5a92517908d"
+    },
+    "app/src/androidTest/java/com/ethk3/novaonepro/R344B03SchedulerNativeTest.java": {
+      "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
+      "issueIds": [
+        "R344-014",
+        "R344-015",
+        "R344-016",
+        "R344-017"
+      ],
+      "blob": "6aaeacebbcde0dd2bb240233adcd2584dc1e263a"
+    },
+    "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R335PreparedWriterRetryTest.java": {
+      "reason": "仅原 backlog 退回的 ADMISSION/ROLLED_BACK 可重用同一冻结批，未知提交仍重开已有收据。",
+      "issueIds": [
+        "R344-015"
+      ],
+      "blob": "1b3e770c0668c70f04b60ea36a737c06d70e7d37"
+    },
+    "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R344PreparedDatasetTest.java": {
+      "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
+      "issueIds": [
+        "R344-014",
+        "R344-015",
+        "R344-016",
+        "R344-017"
+      ],
+      "blob": "9c165bb80550559c9022a3691a73480e5d7e251c"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java": {
+      "reason": "仅原 backlog 退回的 ADMISSION/ROLLED_BACK 可重用同一冻结批，未知提交仍重开已有收据。 / 绑定六种真实准备阶段、owner、fence、输入、负载、commitKey；保留冻结、结算及到期门槛。 / 从成功写入的研究原件经原始 commit receipt 联结当前 owner/source；真实 R03 产物、分组 BORN 消费与原 writer 回执联结，旧输入拒绝归档在同事务内保全，分开计数等待与准备。",
+      "issueIds": [
+        "R344-015",
+        "R344-016",
+        "R344-017"
+      ],
+      "blob": "c99fc51c34bef5882be8986555cc3142d64847e0"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ReleaseManifestR926.java": {
+      "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
+      "issueIds": [
+        "R344-014",
+        "R344-015",
+        "R344-016",
+        "R344-017"
+      ],
+      "blob": "07aa2dd69be628c5030408943852eabf0e64c36c"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java": {
+      "reason": "从成功写入的研究原件经原始 commit receipt 联结当前 owner/source；真实 R03 产物、分组 BORN 消费与原 writer 回执联结，旧输入拒绝归档在同事务内保全，分开计数等待与准备。",
+      "issueIds": [
+        "R344-017"
+      ],
+      "blob": "cfdb44e1046d77949190d5ccedb530c1a5127c2a"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/WriteBudgetR341.java": {
+      "reason": "绑定六种真实准备阶段、owner、fence、输入、负载、commitKey；保留冻结、结算及到期门槛。",
+      "issueIds": [
+        "R344-016"
+      ],
+      "blob": "d281b46e3ffbf2e511ad69802690a98975194aa3"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchPoolR27.java": {
+      "reason": "从成功写入的研究原件经原始 commit receipt 联结当前 owner/source；真实 R03 产物、分组 BORN 消费与原 writer 回执联结，旧输入拒绝归档在同事务内保全，分开计数等待与准备。",
+      "issueIds": [
+        "R344-017"
+      ],
+      "blob": "4b2d0ff7a4bdf7d1b1b7c994ec35945f10161c3f"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java": {
+      "reason": "从成功写入的研究原件经原始 commit receipt 联结当前 owner/source；真实 R03 产物、分组 BORN 消费与原 writer 回执联结，旧输入拒绝归档在同事务内保全，分开计数等待与准备。",
+      "issueIds": [
+        "R344-017"
+      ],
+      "blob": "17a51d10a1fb20adb0da5899248e2f810e9f8397"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java": {
+      "reason": "仅原 backlog 退回的 ADMISSION/ROLLED_BACK 可重用同一冻结批，未知提交仍重开已有收据。 / 绑定六种真实准备阶段、owner、fence、输入、负载、commitKey；保留冻结、结算及到期门槛。 / 从成功写入的研究原件经原始 commit receipt 联结当前 owner/source；真实 R03 产物、分组 BORN 消费与原 writer 回执联结，旧输入拒绝归档在同事务内保全，分开计数等待与准备。",
+      "issueIds": [
+        "R344-015",
+        "R344-016",
+        "R344-017"
+      ],
+      "blob": "ff360a0aaf588a9acad3f8064bfea1192818ee70"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/RetentionMigrationR34.java": {
+      "reason": "逐单元读回检查点与原始内容，用当前 schema 修订重置退避，独立记录准备、排队及 SQL 耗时。",
+      "issueIds": [
+        "R344-014"
+      ],
+      "blob": "43189e1b4c06d39f001240adaf83a585d1d3494f"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java": {
+      "reason": "逐单元读回检查点与原始内容，用当前 schema 修订重置退避，独立记录准备、排队及 SQL 耗时。 / 从成功写入的研究原件经原始 commit receipt 联结当前 owner/source；真实 R03 产物、分组 BORN 消费与原 writer 回执联结，旧输入拒绝归档在同事务内保全，分开计数等待与准备。",
+      "issueIds": [
+        "R344-014",
+        "R344-017"
+      ],
+      "blob": "98a80ee48466289548976c01964228b3311df0ce"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java": {
+      "reason": "绑定六种真实准备阶段、owner、fence、输入、负载、commitKey；保留冻结、结算及到期门槛。 / 从成功写入的研究原件经原始 commit receipt 联结当前 owner/source；真实 R03 产物、分组 BORN 消费与原 writer 回执联结，旧输入拒绝归档在同事务内保全，分开计数等待与准备。",
+      "issueIds": [
+        "R344-016",
+        "R344-017"
+      ],
+      "blob": "182ad43c954be78a2a0b20ef087ec8efe22f245f"
+    },
+    "app/src/test/java/com/ethk3/novaonepro/R344B03SchedulerContractTest.java": {
+      "reason": "逐单元读回检查点与原始内容，用当前 schema 修订重置退避，独立记录准备、排队及 SQL 耗时。 / 绑定六种真实准备阶段、owner、fence、输入、负载、commitKey；保留冻结、结算及到期门槛。",
+      "issueIds": [
+        "R344-014",
+        "R344-016"
+      ],
+      "blob": "b8c77063402c824459961cb48ccf445c9d121bc7"
+    },
+    "app/src/test/java/com/ethk3/novaonepro/strategyv2/R31PreparedWriteContractTest.java": {
+      "reason": "仅原 backlog 退回的 ADMISSION/ROLLED_BACK 可重用同一冻结批，未知提交仍重开已有收据。",
+      "issueIds": [
+        "R344-015"
+      ],
+      "blob": "29a6a2582b3201851da124b73b41de4d513d9cd5"
+    },
+    "release/field211_execution_policy.json": {
+      "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
+      "issueIds": [
+        "R344-014",
+        "R344-015",
+        "R344-016",
+        "R344-017"
+      ],
+      "blob": "1355fc51c3c817e387e9c6bca6b0d5e8b56e7fee"
+    },
+    "release/field211_plan_binding.json": {
+      "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
+      "issueIds": [
+        "R344-014",
+        "R344-015",
+        "R344-016",
+        "R344-017"
+      ],
+      "blob": "3975ad7189e9944de9fc84753e5aa6de78a8edc6"
+    },
+    "release/r82_training_invalidation.json": {
+      "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
+      "issueIds": [
+        "R344-014",
+        "R344-015",
+        "R344-016",
+        "R344-017"
+      ],
+      "blob": "b03675ea8f825e3dd5d153361ceaf3820f6f65ee"
+    },
+    "release/release_identity.properties": {
+      "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
+      "issueIds": [
+        "R344-014",
+        "R344-015",
+        "R344-016",
+        "R344-017"
+      ],
+      "blob": "985b23b472c0bfdeb5a0364f9e35f1fb4eb83957"
+    },
+    "release/release_manifest.json": {
+      "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
+      "issueIds": [
+        "R344-014",
+        "R344-015",
+        "R344-016",
+        "R344-017"
+      ],
+      "blob": "1c8d92e1e8147cb6a5db207d40f37bc1c689af6f"
+    },
+    "release/research_dependencies_r967.json": {
+      "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
+      "issueIds": [
+        "R344-014",
+        "R344-015",
+        "R344-016",
+        "R344-017"
+      ],
+      "blob": "1585dc8e6318ac9045bcbea635835368f19f0058"
+    },
+    "tools/r342/ci_candidate_tests.py": {
+      "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
+      "issueIds": [
+        "R344-014",
+        "R344-015",
+        "R344-016",
+        "R344-017"
+      ],
+      "blob": "6af336dc98a38f1c1a7cb8a6003c64af54bf78bb"
+    },
+    "tools/r344/b03_scheduler_cases.py": {
+      "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
+      "issueIds": [
+        "R344-014",
+        "R344-015",
+        "R344-016",
+        "R344-017"
+      ],
+      "blob": "a1d257e949e93a4fa96da973be7a0295527e714a"
+    },
+    "tools/r344/build_identity.py": {
+      "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
+      "issueIds": [
+        "R344-014",
+        "R344-015",
+        "R344-016",
+        "R344-017"
+      ],
+      "blob": "2377ba6ffbf7409cd9250bb1e1ead523014ee3f4"
+    },
+    "tools/r344/case_catalog.py": {
+      "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
+      "issueIds": [
+        "R344-014",
+        "R344-015",
+        "R344-016",
+        "R344-017"
+      ],
+      "blob": "e22679de1bedf7d3b27f05a6f26dc996b6f82d8f"
+    },
+    "verification/r36-stubs/com/ethk3/novaonepro/BuildConfig.java": {
+      "reason": "B03 签名候选、独立原件复核、覆盖升级和正式调度身份一致。",
+      "issueIds": [
+        "R344-014",
+        "R344-015",
+        "R344-016",
+        "R344-017"
+      ],
+      "blob": "29f81e1929d580228909d52cdf99c2080f1a6b55"
+    }
+  },
+  "controls": {
+    "CTRL-01": {
+      "status": "PASS",
+      "originals": {
+        "engineering-originals.zip::rev4-dispatch.json": "836399648b27f3b1e46555a55c6857bd036780523265d2a6f1d1239224b99c94",
+        "engineering-originals.zip::guard-regressions.json": "5536c40c26abcfe891298be588caae3c2a676358efec51caa09390f9238b987c"
+      }
+    },
+    "CTRL-02": {
+      "status": "PASS",
+      "originals": {
+        "engineering-originals.zip::field211-case-catalog.json": "5950fe91bb90dfdf51cf8fbc35cccc6f3b6d2bd4b72dd994941f718d914a445d",
+        "engineering-originals.zip::guard-regressions.json": "5536c40c26abcfe891298be588caae3c2a676358efec51caa09390f9238b987c"
+      }
+    },
+    "CTRL-03": {
+      "status": "PASS",
+      "originals": {
+        "engineering-originals.zip::field211-cases.json": "f4d3e558d56d645f3b068691d2e8e25c5bb17b927b85ca376dcd4136be66b7af",
+        "engineering-originals.zip::batch-receipt.json": "46c5b9be268adc8d3b4594f14d7837a9e1366c2a5dfc65489a984093672e649f",
+        "engineering-originals.zip::b03-jdbc-readback.json": "6cd655d833f295d696c380df83671c3d2c5410f2198ea4b742bc305ad43c759b"
+      }
+    },
+    "CTRL-04": {
+      "status": "PASS",
+      "originals": {
+        "engineering-originals.zip::rev4-dispatch.json": "836399648b27f3b1e46555a55c6857bd036780523265d2a6f1d1239224b99c94",
+        "engineering-originals.zip::b02-field211-predecessor-upgrade.json": "27224bd4713d5a6872015f4b9285d1f36d252ab53ec175e69c0f4bede157f0b3",
+        "engineering-originals.zip::b02-upgrade-checksum-rejected.json": "302942e2baf4dee6a03bc3c1cc764e58733f348bfa7388ca96990b81aa7d3790"
+      }
+    },
+    "CTRL-05": {
+      "status": "PASS",
+      "originals": {
+        "engineering-originals.zip::batch-receipt.json": "46c5b9be268adc8d3b4594f14d7837a9e1366c2a5dfc65489a984093672e649f",
+        "engineering-originals.zip::field211-b01-pressure.json": "bb390f449a3b9287e3f523e6860c44d7563c4db0c3b366bcb88f509801a5a98c"
+      }
+    },
+    "CTRL-06": {
+      "status": "PASS",
+      "originals": {
+        "engineering-originals.zip::dispatch-recovery.json": "185b3b0dc58bb6ac59c1b21082d75d891f3e63a42955163d756de51f3e20cfd7",
+        "engineering-originals.zip::rev4-dispatch.json": "836399648b27f3b1e46555a55c6857bd036780523265d2a6f1d1239224b99c94",
+        "engineering-originals.zip::guard-regressions.json": "5536c40c26abcfe891298be588caae3c2a676358efec51caa09390f9238b987c"
+      }
+    }
+  },
+  "remainingEngineeringBlockers": [],
+  "userReportReview": "PENDING_USER_REPORT",
+  "naturalQuality": "NOT_PROVEN",
+  "sourceTree": "66132472ed8b2d3929c83617c806d9618500a583",
+  "formalRun": "46830949278",
+  "dispatchCommit": "ea17aea51f3dda06eb8655c7a6432681b3a62be6"
+}

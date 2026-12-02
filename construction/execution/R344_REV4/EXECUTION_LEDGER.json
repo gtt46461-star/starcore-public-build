@@ -267,6 +267,7 @@
         ],
         "reason": "R344-015: original oversized deferred ingress correctly rolls back, but its legacy TransactionResult reports generic coordination failure instead of the resource classification the inherited caller requires."
       },
+      "checkedCandidateSha256": "017d6e6286d35a501f509f913b22679cb1f58b901867c50f65a8406e7b87a1a5",
       "openedAt": "2026-12-02T02:09:15.620445+00:00",
       "previousAcceptanceSha256": "b18589ee45b66d978bb979acaf0e0dba618faea69ba6b33774258017d644de6e",
       "sourceAtBegin": "2dee8485f564198ce3e99e027ff2bc3949b91628",
@@ -531,6 +532,12 @@
       "at": "2026-12-02T07:12:12.090080+00:00",
       "batch": "B03",
       "operation": "RESUME"
+    },
+    {
+      "at": "2026-12-02T08:19:13.694013+00:00",
+      "batch": "B03",
+      "candidateSha256": "017d6e6286d35a501f509f913b22679cb1f58b901867c50f65a8406e7b87a1a5",
+      "operation": "CHECK"
     }
   ],
   "naturalQuality": "NOT_PROVEN",
