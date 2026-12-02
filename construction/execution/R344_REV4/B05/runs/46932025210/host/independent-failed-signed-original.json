@@ -1,0 +1,16 @@
+{
+  "sourceCommit": "23688ea6893422fa332c4963f278a8cdef166b35",
+  "dispatchCommit": "bf3af18817468e0240f8c59aedcdb34f16c87f2f",
+  "run": "46932025210",
+  "batch": "B05",
+  "apkSha256": "782d89e6d33f7d2dee6fd6566ca12890ce8f4f212d63373932a00ae48cf64192",
+  "apkBytes": 30049318,
+  "signedArtifactId": 15635786149,
+  "signedArchiveSha256": "a5fba95afb591ded2be7bbee3776ffa0ac50fae4ff0e2f76a7f3584528375460",
+  "diagnosticArtifactId": 15635480620,
+  "diagnosticArchiveSha256": "5fa431b4067cce5359fc7f5c7d8e3188297600a899edcd7882a6f6dedb0158a7",
+  "publishJob": "SKIPPED",
+  "failedControl": "b02-cancel-campaign-entry.log",
+  "failedControlExitCode": 1,
+  "failureOriginalSha256": "f8f9103a4f7c74d6835dc87be22c8fe7e06e20204079ba49c8b82334cb4c64ff"
+}
