@@ -93,7 +93,7 @@ def writer_restart(serial, source, output):
 
 # The package opens these exact originals again before CHECK and after download.
 REFS={
-    "R344-009":("b02-storage-suite.json","b02-custody.log","b02-snapshot.log","b02-full-raw-replacement.json","b02-full-raw-replacement.log",
+    "R344-009":("b02-storage-suite.json","b02-cancel-readback.json","field211-cancel.json","b02-custody.log","b02-snapshot.log","b02-full-raw-replacement.json","b02-full-raw-replacement.log",
                 "signed-report-readbacks.json","field211-b01-five-exports.json","b02-field211-predecessor-upgrade.json"),
     "R344-010":("b02-storage-suite.json","b02-retention.log","b02-table-growth.json","b02-deferred-replay.json","b02-deferred.log","b02-compaction.log","b02-compaction-logcat.txt","b02-compaction-readback.json"),
     "R344-011":("b02-storage-suite.json","b02-inherited-writer.json","R341-B02-01-T02-native.log","R341-B02-01-T02-events.json","R341-B02-01-T02-argv.json","b02-overflow.log","b02-mutable-revision.json","b02-mutable.log","b02-research-after-drain.json"),
@@ -103,12 +103,25 @@ REFS={
 }
 
 
-def verify(current,get_bytes,apk,run,verify_native_log):
+def verify(current,get_bytes,apk,run,verify_native_log,active_report_stages):
     report=json.loads(get_bytes("b02-storage-suite.json"))
     if (report["sourceCommit"]!=current["sourceCommit"] or report["sourceTree"]!=current["sourceTree"]
             or report["run"]!=str(run) or report["apkSha256"]!=apk or report["failures"]
             or set(report["cases"])!=set(DEVICE_METHODS)):
         raise ValueError("B02_SIGNED_NATIVE_SUITE")
+    cancel = json.loads(get_bytes("b02-cancel-readback.json"))
+    common = json.loads(get_bytes("field211-cancel.json"))
+    before, ack, terminal, released = (cancel[k] for k in ("observed","ack","terminal","release"))
+    job = before["jobId"]
+    if (cancel["sourceCommit"]!=current["sourceCommit"] or cancel["apkSha256"]!=apk or cancel["run"]!=str(run)
+            or not re.fullmatch("[a-f0-9]{64}",job) or before["stage"] not in active_report_stages or common["stageBeforeCancellation"]!=before["stage"]
+            or any(row["jobId"]!=job for row in (ack,terminal,released,common))
+            or any(row["requestId"]!=job or row["stage"]!="CANCELLED" for row in (ack,terminal))
+            or ack["revision"]<=before["revision"] or terminal["revision"]<ack["revision"]
+            or released["resourcesReleased"] is not True or released["privateTemporaryFilesCleaned"] is not True
+            or common["releaseReceipt"]!=released or cancel["published"] is not False or common["published"] is not False
+            or common["terminal"]!="CANCELLED" or terminal["mode"]!="FULL_REPORT"):
+        raise ValueError("B02_CANCEL_DURABLE_USER_CONTROL")
     writer_case = "R341-B02-01-T02"
     admission = json.loads(get_bytes("b02-inherited-writer.json"))
     if (admission["case"] != writer_case or admission["sourceCommit"] != current["sourceCommit"]
@@ -357,6 +370,79 @@ def compaction_rows(raw,scope):
                 or r["original"]==r["rebuilt"] for r in rows)):
         raise ValueError("B02_OFFLINE_COMPACTION_READBACK")
     return rows
+
+
+def cancel_with_release_readback(driver, entry, build, originals):
+    """Read the same UI cancellation after its owner consumes the transient command marker."""
+    from report_interactions import ACTIVE_REPORT, ROOT, await_json, cancel_fresh
+    observed = {}
+    action = "取消未完成的完整报告"
+
+    def document(path):
+        return json.loads(driver.adb("shell", "cat", path))
+
+    def observe_entry(label=None, *, launch):
+        if label != action:
+            return entry(launch=launch) if label is None else entry(label,launch=launch)
+        pointer = document(ROOT+"/current-job.json")
+        job = pointer["jobId"]
+        if not re.fullmatch("[a-f0-9]{64}",job) or pointer["requestId"] != job:
+            raise ValueError("B02_CANCEL_POINTER")
+        state = document(ROOT+"/jobs/"+job+"/job.json")
+        if state["jobId"] != job or state["requestId"] != job or state["mode"] != "FULL_REPORT" or state["stage"] not in ACTIVE_REPORT:
+            raise ValueError("B02_CANCEL_ACTIVE_IDENTITY")
+        pid = driver.adb("shell","pidof","com.starcore.research.r13:diagnostics").strip()
+        if not re.fullmatch("[1-9][0-9]*",pid):
+            raise ValueError("B02_CANCEL_WORKER")
+        observed.update(jobId=job,stage=state["stage"],revision=state["revision"])
+        try:
+            return entry(label,launch=launch)
+        finally:
+            # The Activity may need the diagnostics owner's queue lock to persist its command.
+            # Resume immediately after the actual UI action, before observing the acknowledgement.
+            driver.adb("shell","kill","-CONT",pid,check=False)
+
+    marker = None
+    try:
+        cancelled = cancel_fresh(driver,observe_entry)
+        marker = cancelled["cancelMarker"]
+    except RuntimeError as error:
+        if not observed or str(error) != "Timed out waiting for "+ROOT+"/control-r69/cancel-"+observed["jobId"]+".json":
+            raise
+    job = observed["jobId"]
+    directory = ROOT+"/jobs/"+job
+    def cancelled_ack(row):
+        return row.get("requestId")==job and row.get("jobId")==job and row.get("stage")=="CANCELLED"
+    ack_path = ROOT+"/requests/"+job+".ack.json"
+    try:
+        ack = await_json(driver,ack_path,cancelled_ack,12)
+    except RuntimeError:
+        # A lost UI action may be retried only against the same still-active report.
+        state = document(directory+"/job.json")
+        if document(ROOT+"/current-job.json").get("jobId")!=job or state["jobId"]!=job or state["stage"] not in ACTIVE_REPORT:
+            raise
+        entry(action,launch=False)
+        ack = await_json(driver,ack_path,cancelled_ack,120)
+    release = await_json(driver,directory+"/cancel-receipt-r30.json",
+                         lambda r:r.get("jobId")==job and r.get("resourcesReleased") is True,60)
+    final = document(directory+"/job.json")
+    if final["stage"]!="CANCELLED" or final["jobId"]!=job or final["requestId"]!=job or not release["privateTemporaryFilesCleaned"]:
+        raise ValueError("B02_CANCEL_TERMINAL_READBACK")
+    published=driver.adb("shell","if [ -e "+directory+"/delivery/index.json ] || [ -e "+directory+"/published.json ]; then echo YES; else echo NO; fi").strip()
+    if published!="NO":
+        raise ValueError("B02_CANCEL_UNEXPECTED_PUBLICATION")
+    proof={"sourceCommit":build["sourceCommit"],"apkSha256":build["apkSha256"],"run":str(build["ciRun"]),
+           "observed":observed,"ack":{k:ack[k] for k in ("jobId","requestId","stage","revision","reason")},
+           "terminal":{k:final[k] for k in ("jobId","requestId","mode","stage","revision","lastReason")},
+           "release":release,"uiAction":action,"published":False}
+    if marker is not None:
+        proof["observedMarker"]=marker
+    write(originals/"b02-cancel-readback.json",proof)
+    result={"jobId":job,"terminal":ack["stage"],"published":False,"stageBeforeCancellation":observed["stage"],
+            "releaseReceipt":release}
+    if marker is not None:
+        result["cancelMarker"]=marker
+    return result
 
 
 def run_device(serial, build, output):

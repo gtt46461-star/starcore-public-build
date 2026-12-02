@@ -206,7 +206,12 @@ def signed_report_campaign(serial, originals, apk_sha, baseline_apk_sha=BASELINE
             if active211 and name == 'candidate-cancel':
                 from functools import partial
                 entry = partial(report_interactions.open_report,driver) if b01 else driver.report_entry
-                write_json(originals/'field211-cancel.json', report_interactions.cancel_fresh(driver,entry))
+                if build.get('fieldRepair211',{}).get('repairBatch') == 'B02':
+                    from b02_storage_cases import cancel_with_release_readback
+                    cancelled = cancel_with_release_readback(driver,entry,build,originals)
+                else:
+                    cancelled = report_interactions.cancel_fresh(driver,entry)
+                write_json(originals/'field211-cancel.json', cancelled)
                 return
             startup_seed=None
             if name=="candidate-2" and field_pin.is_file() and read(field_pin)["repairBatch"]=="B02":
