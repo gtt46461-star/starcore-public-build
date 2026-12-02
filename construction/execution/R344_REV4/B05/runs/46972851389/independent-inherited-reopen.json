@@ -1,0 +1,26 @@
+{
+  "scenarioOutcomes": {
+    "budget": {
+      "completed": true
+    },
+    "fiveExports": {
+      "completed": true
+    },
+    "lowSpace": {
+      "completed": true
+    },
+    "nativePressure": {
+      "completed": true
+    },
+    "zip": {
+      "completed": true
+    }
+  },
+  "pressureOutput": "READY_TO_SHARE",
+  "queueBefore": 32,
+  "queueAfter": 32,
+  "retainedOriginalReportSha256": "4781c1a6b9ec6842af7354746ccbd63e01ea84fadd6ca4330da5781977ff61b4",
+  "predecessorBefore": "2e844c04b3fc9a0133947cf2c76fec9771c634462d4483725a2be9601ef550ef",
+  "sameCandidateAfter": "6da7dd41b4c27354d00d9cd0d10b15fdce8487f8e8df29a29a1a75da6a0a6587",
+  "preservedTables": 7
+}

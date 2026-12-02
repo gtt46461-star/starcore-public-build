@@ -1,0 +1,80 @@
+{
+  "batch": "B05",
+  "run": "46972851389",
+  "sourceCommit": "9b42643780d0b03c90306eda522be5fa26267037",
+  "sourceTree": "554a69bb5ed09bf3bf6c87981c4fcb991bb20356",
+  "versionCode": 577311255,
+  "apkBytes": 30049412,
+  "apkSha256": "6da7dd41b4c27354d00d9cd0d10b15fdce8487f8e8df29a29a1a75da6a0a6587",
+  "signerSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+  "package": "package: name='com.starcore.research.r13' versionCode='577311255' versionName='R34.2-B06-2026-12-03-577311255' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
+  "signedArchive": {
+    "id": 15663300929,
+    "name": "r343-signed-build-original-B06-9b42643780d0b03c90306eda522be5fa26267037",
+    "size_in_bytes": 30056277,
+    "digest": "sha256:ab6271a95959fbfd09d5ea7718af91c65d419714fe9b3cba516a353b901f7c15"
+  },
+  "observationsArchive": {
+    "id": 15662966121,
+    "name": "b01-current-observations-46972851389",
+    "size_in_bytes": 271400,
+    "digest": "sha256:d6b9c20f6ecfd729ed5cf5f06b15957c94499b4fbe58f9ba13bc40fe68d598a0"
+  },
+  "nativeReceiptSha256": "2a5bd16ff950cddf37ca38c03847cf921671384fe2187ab0e80ad5153b704a8e",
+  "nativeCaseCount": 13,
+  "nativeFailures": {},
+  "verifiedCases": {
+    "audit-pages": {
+      "sha256": "106fa3041c7e0913f998e5cad2ef8b11caa7ede3298b78b54592ba7bc75a82db",
+      "exitCode": 0
+    },
+    "checkpoint": {
+      "sha256": "5881e7112438eb88ca4074caf256c5fcef4f24a0c9978790105e4edbbaf1cf63",
+      "exitCode": 0
+    },
+    "cold-lineage": {
+      "sha256": "31e5a8bb184936e564b7cb0ef3d6cd273766e0b6395316f96fe70443f5908182",
+      "exitCode": 0
+    },
+    "current": {
+      "sha256": "893b42d6c364a550bfef8962b36b00ac244ece2148555d50c6998e20368cbe94",
+      "exitCode": 0
+    },
+    "epoch": {
+      "sha256": "109b6d9c46cff536c6fbe7fce444b9e56f4e76b4d8a61dee295821f276b66078",
+      "exitCode": 0
+    },
+    "family-killed": {
+      "sha256": "32c735453657978015cb760a583053996bec25664ed4a375ea2a86e8e94f4048",
+      "exitCode": 0
+    },
+    "family-refused": {
+      "sha256": "ad407ab70555b0edb60b3a0fc566cd0b2201ab55a7fc685cbd6f30eec1cddf61",
+      "exitCode": 0
+    },
+    "family-resumed": {
+      "sha256": "87c47b837d92bc998e5ce18b915c998668f41600e8cbd963bd5811039fc5221a",
+      "exitCode": 0
+    },
+    "fetch-writer": {
+      "sha256": "d7b73c699a4f2351804ebff8aa2b08c9fc572b3d4c3cf4e7d54c2e2acff2b421",
+      "exitCode": 0
+    },
+    "independent-train": {
+      "sha256": "1d0561aa50a90b111b23cf2792d021419686cd4793ae981ae73756c527846069",
+      "exitCode": 0
+    },
+    "pin": {
+      "sha256": "5820193c0085373dca80fc913230e64491466f93c9b147ecb4f25ce4cffb10aa",
+      "exitCode": 0
+    },
+    "pin-refused": {
+      "sha256": "37ef4707577012b7b5d3acb360ed4a497e7a779014fee13b73c3db627a77606a",
+      "exitCode": 0
+    },
+    "rolling": {
+      "sha256": "960fedc1d5d37097ae38ac2530167cfe24ae86fed665f2777dcb387ce15be576",
+      "exitCode": 0
+    }
+  }
+}
