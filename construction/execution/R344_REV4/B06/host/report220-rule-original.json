@@ -9,7 +9,7 @@
     "FILE_STATE.jsonl"
   ],
   "sourcePlanCommit": "451bba4b787c538b928247bc13d29fdd9777b622",
-  "historicalStatus": "ORIGINAL_CAS_BYTES_REQUIRED_ON_FIELD_DEVICE",
+  "historicalStatus": "INPUT_BYTES_RECONSTRUCTED_WITH_EXACT_ORIGINAL_SHA256",
   "observations": [
     {
       "table": "research_training_input_v2",
@@ -220,5 +220,6 @@
       "created_at": "1795790553740",
       "updated_at": "1795790553740"
     }
-  ]
+  ],
+  "byteRecoveryOriginal": "reopened-rule-input.json"
 }
