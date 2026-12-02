@@ -43,6 +43,11 @@ public final class R344LiveCacheInstrumentedTest {
                 double[] priorRepeat=finiteLeaf(expanded,"repeat",5,0,0);
                 checks.require(priorCross.length==50010 && priorRepeat.length==50010,
                         "Previous immutable finite-lag leaves were available");
+                try(FeatureCacheR27 appendedReference=new FeatureCacheR27(expanded.data)){
+                    checks.require(Arrays.equals(priorCross,appendedReference.leaf("cross",0,3,2))
+                                    && Arrays.equals(priorRepeat,appendedReference.leaf("repeat",5,0,0)),
+                            "Every finite-lag value from 4999 to 5000 equalled a full causal rebuild");
+                }
                 maxSampledHeap=Math.max(maxSampledHeap,sampleStorageR344(expanded,checks));
                 insert(db,supply,start,5000);
                 FeatureCacheR27 rolled=runtime.liveCacheWithPlaceholder(worker,start+5000,3,1);

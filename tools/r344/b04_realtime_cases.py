@@ -255,7 +255,7 @@ def read_native(raw, case, identity, verify_native_log, case_readback):
                 and result["canonicalCount"]==0 and re.fullmatch("[0-9a-f]{64}",result["drawHash"]),
                 "RANK_AT_ACTUAL_REVEAL_BOUNDARY")
     elif case in ("rank-deadline", "rank-source-hash"):
-        reason = "F01_TARGET_DEADLINE_EXPIRED" if case == "rank-deadline" else "R36_ORCHESTRATOR_INPUT_INVALID"
+        reason = "F01_TARGET_DEADLINE_EXPIRED" if case == "rank-deadline" else "R815_DISPATCH_REQUEST_INVALID"
         require(result["earliestFailure"] == reason and result["canonicalCount"] == 0, "RANK_REJECTED_" + case)
         if case == "rank-source-hash":
             require(result["originalHash"] != result["changedHash"] and

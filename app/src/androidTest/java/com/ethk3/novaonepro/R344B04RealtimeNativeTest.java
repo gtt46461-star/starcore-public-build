@@ -138,7 +138,12 @@ public final class R344B04RealtimeNativeTest {
             DbStore store=new DbStore(app);
             try{
                 Field173NativeEvidence.prepareResearchSchema(store);
-                ResearchEvolutionStoreR930.ensureSchema(store);
+                store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
+                        DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.MIGRATION,"R344_WRITER_ORIGINAL_SCHEMA"),db->{
+                            com.ethk3.novaonepro.strategyv2.RuntimeSchemaR26.ensure(db);
+                            com.ethk3.novaonepro.strategyv2.SchemaR27.ensure(db);
+                            return null;
+                        });
                 SQLiteDatabase db=store.readable();
                 dbId=RuntimeObservationScopeR341.databaseIdentity(db);
                 String envelope=MainWriterFaultProjectionR342.capture(app,db,null);
@@ -253,11 +258,13 @@ public final class R344B04RealtimeNativeTest {
                     long ordinal=base+offset;
                     Models.Draw row=new Models.Draw();
                     row.issue=TargetIssueResolver.fromSequenceOrdinalSU1(ordinal);
-                    row.openTime=opened+offset*60000L;row.fetchTime=row.openTime;row.sourceLine="R344_CONTROLLED_PRIOR_SOURCE";
+                    row.openTime=opened+offset*60000L;row.fetchTime=row.openTime;row.sourceLine=AppConfig.API_LINE_PRIMARY;
                     for(int i=0;i<10;i++)row.numbers[i]=(int)((ordinal+i)%10)+1;
                     history.add(row);
                 }
                 checks.equal(240,store.saveDraws(history),"The existing writer retained the controlled original history");
+                checks.require(new DataGuard().checkHistory(history,AppConfig.R815_MIN_CANONICAL_HISTORY).ok,
+                        "The original history passed the production source and continuity checks");
                 try(java.net.Socket control=new java.net.Socket("127.0.0.1",port)){
                     control.setSoTimeout(8000);
                     control.getOutputStream().write(("R344 "+token+" "+base+" "+opened+"\n")
@@ -298,13 +305,27 @@ public final class R344B04RealtimeNativeTest {
                     String taskStatus=scalar(db,"SELECT status FROM "+TASKS+" WHERE target_issue=?",issue);
                     if(!"COMPLETED".equals(taskStatus)){
                         android.os.Bundle diagnostic=new android.os.Bundle();
+                        org.json.JSONObject observed=new org.json.JSONObject(heartbeat.fetchCadenceJsonR31());
+                        var transport=ApiClient.tianshuTransportSnapshot();
+                        String writerError=store.getState("draw_save_error","");
+                        java.util.regex.Matcher writerCodes=java.util.regex.Pattern.compile("(?:HTTP|R31|R34|R48|R50|CP[0-9]+)_[A-Z0-9_]+").matcher(writerError);
+                        java.util.Set<String> writeCodes=new java.util.LinkedHashSet<>();
+                        while(writerCodes.find()&&writeCodes.size()<8)writeCodes.add(writerCodes.group());
+                        org.json.JSONArray receipts=new org.json.JSONArray();
+                        try(Cursor raw=db.rawQuery("SELECT status,latest_issue,error_code FROM "+SchemaRevisionR925.TABLE_FETCH_LEDGER
+                                +" WHERE request_at>CAST(? AS INTEGER) ORDER BY request_at DESC LIMIT 10",new String[]{Long.toString(opened)})){
+                            while(raw.moveToNext())receipts.put(new org.json.JSONObject().put("status",raw.getString(0))
+                                    .put("issue",raw.getString(1)).put("error",raw.getString(2)));
+                        }
                         diagnostic.putString("r344BackgroundStages", new org.json.JSONObject()
                                 .put("activityStopped",hiddenSince.get()>0)
                                 .put("serviceState",heartbeat.runtimeTruthState())
                                 .put("drawRows",scalar(db,"SELECT count(*) FROM draws WHERE issue=?",issue))
                                 .put("frozenRows",scalar(db,"SELECT count(*) FROM "+DbHelper.TABLE_R35_SHADOW_OBSERVATION
                                         +" WHERE target_issue=? AND pre_draw_frozen=1",issue))
-                                .put("taskState",taskStatus).toString());
+                                .put("taskState",taskStatus).put("lastProviderAcceptedIssue",transport.lastSuccessfulIssue)
+                                .put("roundOutcomes",observed.optJSONObject("roundOutcomes"))
+                                .put("writerCodes",new org.json.JSONArray(writeCodes)).put("fetchReceipts",receipts).toString());
                         instrument.sendStatus(2,diagnostic);
                     }
                     checks.equal("COMPLETED",taskStatus,
@@ -643,17 +664,25 @@ public final class R344B04RealtimeNativeTest {
                     AnalysisSingleFlightR36.Request claimed=requests.claim(pending,lease.ownerId,System.currentTimeMillis());
                     checks.require(claimed!=null,"The actual owner claimed its immutable reservation");
                     V51RuntimeInputR36 input=V51RuntimeInputR36.freeze(f.history,claimed);
-                    requests.bindHistoryHash(claimed,input.historyHash,lease.ownerId);
-                    String altered=V51ChecksumEngine.sha256("changed history|"+input.historyHash);
+                    AnalysisSingleFlightR36.Request bound=requests.bindHistoryHash(claimed,input.historyHash,lease.ownerId);
+                    checks.require(bound!=null,"The original frozen source was persisted against its lease");
+                    java.util.List<Models.Draw> changedHistory=new java.util.ArrayList<>(f.history);
+                    int tail=changedHistory.size()-1;
+                    Models.Draw changedDraw=changedHistory.get(tail).copy();
+                    int first=changedDraw.numbers[0];
+                    changedDraw.numbers[0]=changedDraw.numbers[1];changedDraw.numbers[1]=first;
+                    changedHistory.set(tail,changedDraw);
+                    V51RuntimeInputR36 altered=V51RuntimeInputR36.freeze(changedHistory,bound);
+                    checks.require(!input.historyHash.equals(altered.historyHash),"A real input change changed the frozen hash");
                     String reject="";
-                    try{V51AutoFetchBridge.runR36(f.store,input,claimed.withHistoryHash(altered),lease);}
+                    try{V51AutoFetchBridge.runR36(f.store,altered,bound,lease);}
                     catch(IllegalArgumentException denied){reject=denied.getMessage();}
-                    checks.equal("R36_ORCHESTRATOR_INPUT_INVALID",reject,"Production ranking rejected differing source inputs at entry");
+                    checks.equal("R815_DISPATCH_REQUEST_INVALID",reject,"The production dispatcher rejected the original lease with changed source input");
                     checks.equal("0",scalar(f.db,"SELECT count(*) FROM "+SHADOWS+" WHERE target_issue=?",f.target),
                             "Changing the submitted hash did not create a canonical row");
                     checks.database("ENGINEERING_SYNTHETIC",f.target,claimed.deadlineAt,RuntimeObservationScopeR341.databaseIdentity(f.db));
                     checks.record("earliestFailure",reject);checks.record("originalHash",input.historyHash);
-                    checks.record("changedHash",altered);checks.record("canonicalCount",0);
+                    checks.record("changedHash",altered.historyHash);checks.record("canonicalCount",0);
                 }finally{AnalysisSingleFlightR36.shared().releaseAndTakeNext(lease);}
             }
         });
