@@ -1,0 +1,40 @@
+{
+  "originalRun": 46873460522,
+  "independentReadbackRun": 46878578595,
+  "independentReadbackJob": 143451230230,
+  "sourceCommit": "d845c2831e461e84e2f35d252696b3954ff1d0ae",
+  "apkSha256": "3d3b2be236e81f913a23c4710a45afd16f62c5a5dec1f560ba5f538dba5b64ea",
+  "nativeIndexSha256": "c82556ff7583a53c354821f2b1da26cff9c41bfe9db4f27f748e693ab1f65c7b",
+  "failures": {
+    "activity-stopped": {
+      "actualAssertions": [
+        ""
+      ],
+      "sqliteSchemaError": null,
+      "originalSha256": "441f1a5631013cb939fd60b7b5078cf8d54399445ccb15699e17dfd3dce2d4ab"
+    },
+    "source-invalid": {
+      "actualAssertions": [
+        "RUNNING|6|8"
+      ],
+      "sqliteSchemaError": null,
+      "originalSha256": "c7c7ca038af72c678b85958c67a7d7838467513b497a607979031aaae26e0a45"
+    },
+    "writer-window": {
+      "actualAssertions": [],
+      "sqliteSchemaError": [
+        "no such table",
+        "r30_writer_hold"
+      ],
+      "originalSha256": "4ae7de7a9a8d90a85efe5faf5134a2da4e1aed33a3fd8b5cad148d3de8c46956"
+    }
+  },
+  "drawConflict": {
+    "appStack": [],
+    "drawConflictTypedMarker": false,
+    "junitSuccess": true,
+    "killPoint": false,
+    "originalSha256": "2b9647884e4ae78b58334434a74f471dbdae7e11c47884a5780c7a1b52370153",
+    "passMarker": true
+  }
+}
