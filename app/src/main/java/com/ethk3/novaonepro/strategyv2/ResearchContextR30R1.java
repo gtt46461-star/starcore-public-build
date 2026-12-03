@@ -10,6 +10,9 @@ public final class ResearchContextR30R1 {
  private final Map<String,String> sourceInputsR31=new LinkedHashMap<>();
  private final Map<String,Map<String,Object>> ablationRecipesR31=new LinkedHashMap<>();
  private final Map<String,TypedGenerationRuleR342> ruleByChildR342=new LinkedHashMap<>();
+ private List<PolicySpecR27> generatedVariantsR344 = Collections.emptyList();
+ private boolean rawChildJournalReadyR344;
+ private int generatedAtR344 = -1;
  private List<TypedGenerationRuleR342> typedRulesR342=Collections.emptyList();
  private long actionOrdinalR335;private ResearchContextR30R1(String dataset,long revision){datasetHash=dataset;this.revision=revision;}
  /** Bounded real generator counterfactual. Its private RNG never changes the original birth stream. */
@@ -69,16 +72,20 @@ public final class ResearchContextR30R1 {
   if(context.split.selectTo>context.split.trainFrom){
    long start=context.data.ordinals[context.split.trainFrom];
    result.typedRulesR342=AtomPublicationStoreR31.readRulesR342(db,context.data.datasetHash,start);
+   result.rawChildJournalReadyR344 = !result.typedRulesR342.isEmpty() && SchemaR27.tableExists(db,"r344_typed_raw_child");
   }
   return result;
  }
 
  List<PolicySpecR27> proposeRuleR342(EvalContextR27 context,int generation,int capacity){
+  generatedVariantsR344 = Collections.emptyList();
+  generatedAtR344 = generation;
   if(capacity<2||typedRulesR342.isEmpty()||context.split.selectTo<=context.split.trainFrom)return Collections.emptyList();
   long from=context.data.ordinals[context.split.trainFrom], through=context.data.ordinals[context.split.selectTo-1];
   TypedGenerationRuleR342 rule=typedRulesR342.get(0);
   List<PolicySpecR27> variants=rule.instantiate(datasetHash,from,through,generation);
   for(PolicySpecR27 variant:variants)ruleByChildR342.put(variant.policyHash(),rule);
+  generatedVariantsR344 = variants;
   return variants;
  }
 
@@ -161,6 +168,20 @@ public final class ResearchContextR30R1 {
   double pick=rng.nextDouble(),sum=0;for(Map.Entry<String,Double> e:expertWeightsR335.entrySet()){sum+=e.getValue();if(pick<sum)return e.getKey();}return expertWeightsR335.keySet().iterator().next();
  }
  public void appendBudgetReceipt(ResearchWriteQueueR27.Batch b,int generation,long from,long through){
+  if (rawChildJournalReadyR344 && generation == generatedAtR344 && !generatedVariantsR344.isEmpty()) {
+   TypedGenerationRuleR342 rule = typedRulesR342.get(0);
+   b.guardBefore(db -> {
+    if (ResearchInputPinR30R1.admittedRevisionR341(db, datasetHash) != revision
+        || ResearchInputPinR30R1.admittedRevisionR341(db, rule.dataset) != rule.revision)
+     throw new ResearchStoreR30R1.StaleResearch();
+    return 0;
+   });
+   for (PolicySpecR27 child : generatedVariantsR344) {
+    b.add("INSERT OR IGNORE INTO r344_typed_raw_child(source_commit,abi,rule_id,dataset_hash,revision,generation,child_hash,structure_hash) VALUES(?,?,?,?,?,?,?,?)",
+      BuildConfig.SOURCE_COMMIT_R26, rule.abi, rule.ruleId, datasetHash, revision, generation,
+      child.policyHash(), FormulaIdentityR341.structure(child));
+   }
+  }
   if(budgetReceipt!=null){String run=(String)budgetReceipt.get("sourceRun");b.guardBefore(db->{ResearchInputPinR30R1.require(db,datasetHash,revision);return 0;});b.add("INSERT OR IGNORE INTO r30r1_research_measure VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",run,"BUDGET_APPLIED_GENERATION:"+generation,"RESEARCH_BUDGET",StatsR27.sha256("ORIGINAL_EVOLUTION_BUDGET"),"ORIGINAL_EVOLUTION_CURSOR_SAME_TRANSACTION",from,through,0,null,null,null,JsonR27.write(budgetReceipt));appendAppliedR335(b,generation,through,viewForRunR335(run),"OP_WEIGHTS",budgetReceipt.get("beforeWeights"),budgetReceipt.get("afterWeights"));}
   if(familyBudgetR335!=null)appendAppliedR335(b,generation,through,"R08","FAMILY_ALLOCATION",familyBudgetR335.get("before"),familyBudgetR335.get("after"));
   if(expertBudgetR335!=null)appendAppliedR335(b,generation,through,"R09","EXPERT_WEIGHTS",expertBudgetR335.get("before"),expertBudgetR335.get("after"));

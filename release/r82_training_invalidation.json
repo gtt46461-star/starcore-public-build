@@ -2805,7 +2805,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "96f26e55a9ec861bec62a7a30736a424efe073d315cf0c348bbf1961ae32cc8c",
+      "after_sha256": "26c96a8ea6ebb8e78f44049bac83667470da88bc43e7870f3ceaee7bc2423e15",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomPublicationStoreR31.java",
@@ -5640,7 +5640,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3885cc5bffe44f2bfca1902b700488119b3f474a6ff8b43c7a27db23ea3f4648",
+      "after_sha256": "a0ebb32dff584578a4d1ffa876cc583c12aeddbed6bfa28f8589da5c0e8449c8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchConsumptionStoreR31.java",
@@ -5649,12 +5649,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1db05020fa3ef84584baef09133d473943567512e1069cc967ce8a9e75dc4c3b",
+      "after_sha256": "47077c2218435225b9795774ab18aeae8518285c029300f11ddd0f50d66fa24c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java",
-      "rationale": "Bind independent later development input and stage a rule transfer into the original proposal and gated birth chain without reusing prior labels.",
-      "reviewer": "STARCORE R34.2 B07 source review"
+      "rationale": "Bind independent later development input and stage a rule transfer into the original proposal and gated birth chain without reusing prior labels. R344-033 record actual raw generator outputs alongside the original generation cursor, before selection or consumption.",
+      "reviewer": "STARCORE B07 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "65adc153ff56e07acb76ad26ed89f379fa9a7aae42fe9d818751be3f75510519",
+  "reviewed_input_provenance_sha256": "0b6b738844fe8e29e7b35e2cb07b1e7b4678d8f63aef4de062c526d6046aa1c5",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

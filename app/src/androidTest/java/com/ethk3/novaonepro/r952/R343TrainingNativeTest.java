@@ -13,6 +13,10 @@ import com.ethk3.novaonepro.DbStore;
 import com.ethk3.novaonepro.Field173NativeEvidence;
 import com.ethk3.novaonepro.Models;
 import com.ethk3.novaonepro.ResearchEvaluationRunR967;
+import com.ethk3.novaonepro.R344B05CheckpointNativeTest;
+import com.ethk3.novaonepro.ResearchPlatformStoreR929;
+import com.ethk3.novaonepro.SettlementTaskStoreR36;
+import com.ethk3.novaonepro.ResearchWorkBudgetR927;
 import com.ethk3.novaonepro.ResearchSchemaCoordinatorR926;
 import com.ethk3.novaonepro.ResearchTaskQueueR967;
 import com.ethk3.novaonepro.RuntimeObservationScopeR341;
@@ -281,6 +285,196 @@ public final class R343TrainingNativeTest {
                 store.close();
             }
         });
+    }
+
+    @Test public void learnedFamilyRollsAfterAnOwnedPredictAndSettleCycle() throws Exception {
+        Field173NativeEvidence.run((app, checks) -> {
+            DbStore store = open(app);
+            try {
+                String learner = provisionIndependentLinear(store, checks);
+                finishIndependentLinear(store, checks, learner);
+                verifyRollingAfterOwnedSettlement(store, learner, checks);
+                database(checks, store.readable(), store.getLatestDrawIssue());
+            } finally { store.close(); }
+        });
+    }
+
+    private static String provisionIndependentLinear(DbStore store, Field173NativeEvidence.Checks checks) throws Exception {
+        SQLiteDatabase db = store.readable();
+        long catalogDeadline = System.nanoTime() + 180_000_000_000L;
+        while (!AtomCatalogImportCP12.completeCP12(db)) {
+            checks.require(System.nanoTime() < catalogDeadline, "Verified atom catalog before registration");
+            R344B05CheckpointNativeTest.drainWriter(store);
+            AtomCatalogImportCP12.drainOneCP12(store, catalogDeadline);
+        }
+        long catalogEnd = SystemClock.elapsedRealtime()+240_000L;
+        while (ModernSeedFactoryCP12.verifiedMaterializedCountR343(db) == 0
+                || R343RollingNativeTest.scalar(db,"SELECT count(*) FROM research_molecule_seed_v2"
+                    + " WHERE state='VALIDATED' AND position=1",null)==0L) {
+            checks.require(SystemClock.elapsedRealtime()<catalogEnd,"Verified catalog must materialize a real seed");
+            R344B05CheckpointNativeTest.drainWriter(store);
+            store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("CP12_FAMILY_WHEEL", writer -> {
+                writer.execSQL("UPDATE " + ModernFamilyFactoryCP12.WHEEL + " SET next_family=? WHERE singleton=1",
+                        new Object[]{CandidateAstR952.Family.EXPERT.ordinal()});
+                return 0;
+            });
+            ModernSeedFactoryCP12.maintain(store,System.nanoTime()+850_000_000L);
+        }
+        List<Models.Draw> history = new ArrayList<>();
+        long first = TargetIssueResolver.sequenceOrdinalSU1("202611270001");
+        long latest = System.currentTimeMillis() - 6000L;
+        for (int i = 0; i < 1050; i++) {
+            Models.Draw draw = draw(TargetIssueResolver.fromSequenceOrdinalSU1(first + i), i);
+            draw.openTime = latest - 60_000L * (1049 - i);
+            draw.fetchTime = draw.openTime + 100L;
+            history.add(draw);
+        }
+        checks.equal(history.size(), R344B05CheckpointNativeTest.saveHistory(store, history), "Persist chronological canonical inputs");
+        for (int page=0;page<4;page++) {
+            R344B05CheckpointNativeTest.drainWriter(store);
+            SettlementTaskStoreR36.terminalizeAuditedNoPredrawBacklog(store,500);
+        }
+        checks.equal(0L,R343RollingNativeTest.scalar(db,"SELECT count(*) FROM "+DbHelper.TABLE_R36_SETTLEMENT_TASK
+                + " WHERE status<>'NO_PREDRAW_CANONICAL_TERMINAL'",null),"No fixture predicted draw counted as settled");
+        checks.equal(0L,R343RollingNativeTest.scalar(db,"SELECT count(*) FROM "+ResearchEvaluationRunR967.EVAL,null),
+                "No frozen teacher is available before this candidate trains");
+        checks.equal(0L,R343RollingNativeTest.scalar(db,"SELECT count(*) FROM "+ResearchPlatformStoreR929.TABLE_CERTIFICATE,null),
+                "Calibration and certificates are unnecessary for independent DEV");
+
+        // Select the LINEAR slot in this isolated test. The original owner still selects,
+        // verifies and compiles the stored seed and commits the only native training task.
+        store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R344_TEST_LINEAR_SLOT", w -> {
+            w.execSQL("UPDATE "+ModernFamilyFactoryCP12.WHEEL+" SET next_family=? WHERE singleton=1",
+                    new Object[]{CandidateAstR952.Family.LINEAR.ordinal()});
+            return null;
+        });
+        SystemClock.sleep(5_100L); // The original family wait receipt uses its normal retry delay.
+        String registration=ModernFamilyFactoryCP12.maintain(store,System.nanoTime()+12_000_000_000L);
+        checks.require(registration.matches("[a-f0-9]{64}"),"The linear family must register: "+registration);
+        String learner;
+        try (Cursor created=db.rawQuery("SELECT candidate_id FROM "+ModernFamilyFactoryCP12.CREATION
+                + " WHERE family='LINEAR' AND state='REGISTERED'",null)) {
+            checks.require(created.moveToFirst(),"Actual registered linear learner");
+            learner=created.getString(0);
+        }
+        return learner;
+    }
+
+    private static void finishIndependentLinear(DbStore store, Field173NativeEvidence.Checks checks, String learner) throws Exception {
+        SQLiteDatabase db = store.readable();
+        long runEnd=SystemClock.elapsedRealtime()+300_000L;
+        String taskState="";
+        while (SystemClock.elapsedRealtime()<runEnd) {
+            R344B05CheckpointNativeTest.drainWriter(store);
+            store.setState("cp11_training_subslot", "1");
+            ResearchWorkBudgetR927.Scope scope=ResearchWorkBudgetR927.enter(1700);
+            try { ResearchTrainingHookRegistryR952.drainTrainingSlotCP11(store,System.nanoTime()+1_700_000_000L); }
+            finally { ResearchWorkBudgetR927.leave(scope); }
+            try (Cursor task=db.rawQuery("SELECT status,cursor,last_error FROM "+ResearchTaskQueueR967.TABLE
+                    + " WHERE candidate_id=? AND kind='TRAIN_CANDIDATE'",new String[]{learner})) {
+                checks.require(task.moveToFirst(),"The same TRAIN task remains readable");
+                taskState=task.getString(0)+"|"+task.getString(1)+"|"+task.getString(2);
+                if ("COMPLETED".equals(task.getString(0))||"FAILED_TERMINAL".equals(task.getString(0)))break;
+            }
+            SystemClock.sleep(220L);
+        }
+        checks.require(taskState.startsWith("COMPLETED|"),"Original LINEAR task must commit: "+taskState);
+        try (Cursor row=db.rawQuery("SELECT a.artifact_hash,a.payload_hash,a.validation_sample_n,d.receipt_hash,"
+                + "d.validation_hash,d.receipt_json,c.future_n,c.may_create_real FROM r952_artifact a"
+                + " JOIN research_development_receipt_v2 d ON d.artifact_hash=a.artifact_hash"
+                + " JOIN r952_candidate c ON c.candidate_id=a.candidate_id"
+                + " WHERE a.candidate_id=? AND a.training_kind='DEVELOPMENT_AST3'",new String[]{learner})) {
+            checks.require(row.moveToFirst(),"The original trainer emits a model and a receipt");
+            org.json.JSONObject receipt=new org.json.JSONObject(row.getString(5));
+            checks.require(receipt.getLong("optimizerSteps")>0L,"A real learned result commits optimizer steps");
+            checks.equal(120,row.getInt(2),"Keep the original validation split");
+            checks.equal(0,row.getInt(6),"DEV does not create independent Future samples");
+            checks.equal(0,row.getInt(7),"DEV cannot confer REAL eligibility");
+            checks.record("artifactHash",row.getString(0));
+            checks.record("modelHash",row.getString(1));
+            checks.record("developmentReceipt",row.getString(3));
+            checks.record("validationHash",row.getString(4));
+            checks.record("optimizerSteps",receipt.getLong("optimizerSteps"));
+            checks.record("learner",learner);
+        }
+        checks.equal(0L,R343RollingNativeTest.scalar(db,"SELECT count(*) FROM "+DbHelper.TABLE_REAL_TRADE_LEDGER,null),
+                "No real trades are granted by the fixture");
+    }
+
+    private static void verifyRollingAfterOwnedSettlement(DbStore store, String learner,
+                                                           Field173NativeEvidence.Checks checks) throws Exception {
+        String target = com.ethk3.novaonepro.ShadowCycleAndroidTest.settleNextEngineeringShadowAfterLearning(store);
+        SQLiteDatabase db = store.readable();
+        long deadline = SystemClock.elapsedRealtime() + 300_000L;
+        String progress = "";
+        while (SystemClock.elapsedRealtime() < deadline) {
+            R344B05CheckpointNativeTest.drainWriter(store);
+            ResearchWorkBudgetR927.Scope scope = ResearchWorkBudgetR927.enter(1700);
+            try { ResearchTrainingHookRegistryR952.drainTrainingSlotCP11(store, System.nanoTime() + 1_700_000_000L); }
+            finally { ResearchWorkBudgetR927.leave(scope); }
+            try (Cursor row = db.rawQuery("SELECT v.state,v.next_index,v.version_id,COALESCE(t.last_error,'')"
+                    + " FROM " + RollingLearnerR343.VERSION + " v LEFT JOIN " + ResearchTaskQueueR967.TABLE
+                    + " t ON t.authority_ref=v.version_id AND t.kind=? WHERE v.candidate_id=? AND v.cutoff_issue=?",
+                    new String[]{RollingLearnerR343.KIND, learner, target})) {
+                if (row.moveToFirst()) {
+                    progress = row.getString(0) + "|" + row.getInt(1) + "|" + row.getString(2) + "|" + row.getString(3);
+                    if ("COMPLETE".equals(row.getString(0)) || "FAILED".equals(row.getString(0))
+                            || "DEPENDENCY_GAP".equals(row.getString(0))) break;
+                }
+            }
+            SystemClock.sleep(230);
+        }
+        checks.require(progress.startsWith("COMPLETE|"), "Original rolling numerical work must commit: " + progress);
+        try (Cursor row = db.rawQuery("SELECT v.version_id,v.protocol_hash,v.input_hash,v.model_hash,v.receipt_hash,"
+                + "v.optimizer_steps,h.generation,e.receipt_hash,o.receipt_hash,v.receipt_json,t.status"
+                + " FROM " + RollingLearnerR343.VERSION + " v JOIN " + RollingLearnerR343.HEAD + " h ON h.version_id=v.version_id"
+                + " JOIN " + RollingLearnerR343.EVENT + " e ON e.target_issue=v.cutoff_issue"
+                + " JOIN " + RollingLearnerR343.OFFER + " o ON o.version_id=v.version_id"
+                + " JOIN " + ResearchTaskQueueR967.TABLE + " t ON t.kind=? AND t.authority_ref=v.version_id"
+                + " WHERE v.candidate_id=? AND v.cutoff_issue=?",
+                new String[]{RollingLearnerR343.KIND, learner, target})) {
+            checks.require(row.moveToFirst(), "Read the same version, committed task, head, settlement and publication offer");
+            checks.equal("COMPLETED", row.getString(10), "No rolling task left unfinished");
+            checks.equal(row.getString(4), row.getString(8), "The original offer references the numerical receipt");
+            checks.equal(row.getString(4), V51ChecksumEngine.sha256(row.getString(9)), "Exact rolling receipt bytes");
+            checks.require(row.getLong(5) > 0, "The learned rolling strategy has real optimizer updates");
+            checks.equal(1L, row.getLong(6), "This learner publishes a first rolling head once");
+            org.json.JSONObject receipt = new org.json.JSONObject(row.getString(9));
+            checks.equal(0, receipt.getInt("formalFutureCount"), "Rolling input cannot qualify as Future");
+            checks.equal(false, receipt.getBoolean("realAuthority"), "Rolling input cannot grant REAL authority");
+            checks.record("rollingVersion", row.getString(0));
+            checks.record("rollingProtocol", row.getString(1));
+            checks.record("rollingInput", row.getString(2));
+            checks.record("rollingModel", row.getString(3));
+            checks.record("rollingReceipt", row.getString(4));
+            checks.record("rollingOptimizerSteps", row.getLong(5));
+            checks.record("settledEvent", row.getString(7));
+            checks.require(!row.moveToNext(), "Target identity is unique");
+        }
+        String published = "SELECT p.frozen_id,p.publication_json,p.publication_hash,p.model_hash,"
+                + "v.model_hash,p.input_hash,v.input_hash,p.training_receipt_hash,v.receipt_hash"
+                + " FROM " + RollingFrozenPublisherR343.TABLE + " p JOIN " + RollingLearnerR343.VERSION
+                + " v ON v.version_id=p.version_id JOIN " + ResearchEvaluationRunR967.EVAL
+                + " f ON f.candidate_id=p.frozen_id AND f.model_hash=p.model_hash"
+                + " WHERE p.learner_id=? AND v.cutoff_issue=?";
+        long freezeEnd = SystemClock.elapsedRealtime() + 180_000L;
+        while (true) {
+            try (Cursor row = db.rawQuery(published, new String[]{learner, target})) {
+                if (row.moveToFirst()) {
+                    checks.equal(hash(row.getString(1)), row.getString(2), "Immutable publication original");
+                    for (int i = 3; i < 9; i += 2)
+                        checks.equal(row.getString(i), row.getString(i + 1), "Reopened frozen source binding");
+                    checks.record("frozenEvaluation", row.getString(0));
+                    checks.record("publicationHash", row.getString(2));
+                    checks.require(!row.moveToNext(), "Single frozen publication for the rolling version");
+                    break;
+                }
+            }
+            checks.require(SystemClock.elapsedRealtime() < freezeEnd, "Original frozen publisher must finish");
+            R344B05CheckpointNativeTest.drainWriter(store);
+            RollingFrozenPublisherR343.drainOne(store, System.nanoTime() + 1_700_000_000L);
+            SystemClock.sleep(100);
+        }
     }
 
     private static RuntimeException rejection(String type, DatabaseCoordinator.CommitOutcome outcome, Throwable cause) {

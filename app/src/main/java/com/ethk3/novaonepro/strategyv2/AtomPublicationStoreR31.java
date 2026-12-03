@@ -12,10 +12,17 @@ public final class AtomPublicationStoreR31 {
     static final String RULE_USES_R342 = "r342_typed_generation_rule_use";
     static final String RULE_PAIRS_R344 = "r344_typed_rule_pair";
     public static String[] ruleDdlR342() {
-        return new String[]{
-            "CREATE TABLE IF NOT EXISTS r342_typed_generation_rule(rule_id TEXT PRIMARY KEY CHECK(length(rule_id)=64),shape_hash TEXT NOT NULL CHECK(length(shape_hash)=64),dataset_hash TEXT NOT NULL CHECK(length(dataset_hash)=64),source_revision INTEGER NOT NULL,abi TEXT NOT NULL,from_ordinal INTEGER NOT NULL,through_ordinal INTEGER NOT NULL,canonical TEXT NOT NULL CHECK(length(CAST(canonical AS BLOB))<=16384),created_at INTEGER NOT NULL,CHECK(through_ordinal>=from_ordinal))",
+        List<String> definitions = new ArrayList<>(Arrays.asList(catalogDdlR342()));
+        Collections.addAll(definitions,
             "CREATE TABLE IF NOT EXISTS r344_typed_rule_pair(attempt_id TEXT PRIMARY KEY,source_commit TEXT NOT NULL,abi TEXT NOT NULL,dataset_hash TEXT NOT NULL,source_revision INTEGER NOT NULL,from_ordinal INTEGER NOT NULL,through_ordinal INTEGER NOT NULL,first_policy TEXT NOT NULL,first_proof TEXT NOT NULL,second_policy TEXT NOT NULL,second_proof TEXT NOT NULL,outcome TEXT NOT NULL,rule_id TEXT, CHECK((outcome='INDUCTED' AND rule_id IS NOT NULL) OR (outcome IN ('POSITION_MISMATCH','INCOMPATIBLE_TYPED_SLOTS') AND rule_id IS NULL)))",
             "CREATE INDEX IF NOT EXISTS r344_rule_pair_source ON r344_typed_rule_pair(source_commit,abi,outcome)",
+            "CREATE TABLE IF NOT EXISTS r344_typed_raw_child(source_commit TEXT NOT NULL,abi TEXT NOT NULL,rule_id TEXT NOT NULL REFERENCES r342_typed_generation_rule(rule_id),dataset_hash TEXT NOT NULL,revision INTEGER NOT NULL,generation INTEGER NOT NULL,child_hash TEXT NOT NULL,structure_hash TEXT NOT NULL,PRIMARY KEY(source_commit,abi,rule_id,dataset_hash,revision,generation,child_hash))");
+        return definitions.toArray(new String[0]);
+    }
+
+    static String[] catalogDdlR342() {
+        return new String[]{
+            "CREATE TABLE IF NOT EXISTS r342_typed_generation_rule(rule_id TEXT PRIMARY KEY CHECK(length(rule_id)=64),shape_hash TEXT NOT NULL CHECK(length(shape_hash)=64),dataset_hash TEXT NOT NULL CHECK(length(dataset_hash)=64),source_revision INTEGER NOT NULL,abi TEXT NOT NULL,from_ordinal INTEGER NOT NULL,through_ordinal INTEGER NOT NULL,canonical TEXT NOT NULL CHECK(length(CAST(canonical AS BLOB))<=16384),created_at INTEGER NOT NULL,CHECK(through_ordinal>=from_ordinal))",
             "CREATE INDEX IF NOT EXISTS r342_rule_selection ON r342_typed_generation_rule(abi,through_ordinal,created_at)",
             "CREATE TRIGGER IF NOT EXISTS r342_rule_no_update BEFORE UPDATE ON r342_typed_generation_rule BEGIN SELECT RAISE(ABORT,'R342_RULE_IMMUTABLE'); END",
             "CREATE TRIGGER IF NOT EXISTS r342_rule_no_delete BEFORE DELETE ON r342_typed_generation_rule BEGIN SELECT RAISE(ABORT,'R342_RULE_IMMUTABLE'); END",
@@ -27,9 +34,9 @@ public final class AtomPublicationStoreR31 {
         };
     }
 
-    private static boolean ruleSchemaReadyR342(SQLiteDatabase database) {
+    private static boolean ruleSchemaReadyR342(SQLiteDatabase database, String[] definitions) {
         try {
-            com.ethk3.novaonepro.LifecycleSchemaR31.requireDefinitions(database,ruleDdlR342(),"R342_TYPED_RULE");
+            com.ethk3.novaonepro.LifecycleSchemaR31.requireDefinitions(database,definitions,"R342_TYPED_RULE");
             return true;
         } catch (com.ethk3.novaonepro.DatabaseCoordinator.SchemaPendingR31 missing) {
             return false;
@@ -90,7 +97,7 @@ public final class AtomPublicationStoreR31 {
     }
 
     static RuleScan scanRules(SQLiteDatabase db, EvalContextR27 context, boolean skipRecorded) {
-        if (!ruleSchemaReadyR342(db) || context.split.selectTo <= context.split.selectFrom) return null;
+        if (!ruleSchemaReadyR342(db, ruleDdlR342()) || context.split.selectTo <= context.split.selectFrom) return null;
         ReplayDatasetR27 data = context.data;
         final long revision;
         try {
@@ -195,7 +202,7 @@ public final class AtomPublicationStoreR31 {
     }
 
     static List<TypedGenerationRuleR342> readRulesR342(SQLiteDatabase db, String target, long from) {
-        if (!ruleSchemaReadyR342(db)) return java.util.Collections.emptyList();
+        if (!ruleSchemaReadyR342(db, catalogDdlR342())) return java.util.Collections.emptyList();
         List<TypedGenerationRuleR342> rules = new ArrayList<>();
         try (Cursor rows = db.rawQuery("SELECT rule_id,canonical FROM "+RULES_R342
                 +" WHERE abi=? AND dataset_hash<>? AND through_ordinal<?"

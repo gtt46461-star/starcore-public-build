@@ -183,12 +183,18 @@ public final class ResearchConsumptionStoreR31 {
         result.put("stages", stages);
         boolean ready = false;
         try {
-            LifecycleSchemaR31.requireDefinitions(db, AtomPublicationStoreR31.ruleDdlR342(), "R342_TYPED_RULE");
+            LifecycleSchemaR31.requireDefinitions(db, AtomPublicationStoreR31.catalogDdlR342(), "R342_TYPED_RULE");
             ready = true;
         } catch (DatabaseCoordinator.SchemaPendingR31 missing) {
             // An incomplete schema cannot prove an observed empty set.
         }
         if (ready) {
+            try (Cursor observed = db.rawQuery("SELECT count(*) FROM r344_typed_raw_child WHERE source_commit=? AND abi=? HAVING count(*)>0",
+                    new String[]{BuildConfig.SOURCE_COMMIT_R26,FrozenConfirmationR30.currentSemantics()})) {
+                if (observed.moveToFirst()) stages.put("rawChildProposals", typedRuleStageR343(observed.getLong(0), null));
+            } catch (SQLiteException unavailable) {
+                stages.put("rawChildProposals", typedRuleStageR343(null, "PRE_STAGE_GENERATOR_OUTPUT_NOT_PERSISTED"));
+            }
             // A pre-upgrade database has no observed attempts for this source. Preserve UNKNOWN.
             try (Cursor pairs = db.rawQuery("SELECT count(*),sum(CASE WHEN outcome IN "
                     + "('POSITION_MISMATCH','INCOMPATIBLE_TYPED_SLOTS') THEN 1 ELSE 0 END) FROM "
