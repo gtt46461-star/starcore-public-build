@@ -10,7 +10,10 @@ import com.ethk3.novaonepro.R344B05CheckpointNativeTest;
 import com.ethk3.novaonepro.strategyv2.RuntimeSchemaR26;
 import com.ethk3.novaonepro.strategyv2.SchemaR27;
 import com.ethk3.novaonepro.Field173NativeEvidence;
+import com.ethk3.novaonepro.FrozenCandidateAdapterR958;
+import com.ethk3.novaonepro.ResearchEvaluationRunR967;
 import com.ethk3.novaonepro.ResearchTaskQueueR967;
+import com.ethk3.novaonepro.SettlementTaskStoreR36;
 import com.ethk3.novaonepro.ResearchWorkBudgetR927;
 import com.ethk3.novaonepro.RuntimeObservationScopeR341;
 import com.ethk3.novaonepro.TargetIssueResolver;
@@ -46,18 +49,10 @@ public final class R344EvolutionNativeTest {
                     SchemaR27.ensure(tx);
                     return 0;
                 });
+                String cutoff=store.getLatestDrawIssue(), boundary=TargetIssueResolver.next(cutoff).targetIssue;
+                String lifetime=engineeringParentCheckpoint(store,parentId,parent,boundary,checks);
                 checks.record("eligibleRoster", populateUnrelatedAtoms(store,parent.position));
-                String cutoff = store.getLatestDrawIssue();
-                String boundary = TargetIssueResolver.next(cutoff).targetIssue;
-                String evidence = V51ChecksumEngine.sha256("R344 independent graph mutation fixture");
-                String lifetime;
-                try (Cursor row = db.rawQuery("SELECT l.lifetime_id FROM research_cp4_frozen_lifetime l"
-                        + " JOIN r967_frozen_candidate_all f ON l.candidate_key='algorithm:'||f.candidate_id"
-                        + " WHERE f.learner_id=? AND l.first_issue<=? ORDER BY l.first_issue,l.lifetime_id LIMIT 1",
-                        new String[]{parentId,cutoff})) {
-                    assertTrue("An original registered CP4 parent lifetime is required for this action",row.moveToFirst());
-                    lifetime=row.getString(0);
-                }
+                String evidence=V51ChecksumEngine.sha256("R344 independent graph mutation fixture");
                 String action=enqueueMutation(store,parentId,parent,lifetime,cutoff,boundary,evidence);
                 String protocol;
                 try (Cursor row=db.rawQuery("SELECT protocol_hash FROM research_action_v2 WHERE action_id=?",new String[]{action})) {
@@ -142,6 +137,65 @@ public final class R344EvolutionNativeTest {
                 store.close();
             }
         });
+    }
+
+    /** Replays the isolated input boundary specified by B07_GRAPH_TEST at 7e3675f8. */
+    private static String engineeringParentCheckpoint(DbStore store,String learner,CandidateAstR952 parent,
+            String boundary,Field173NativeEvidence.Checks checks) throws Exception {
+        SQLiteDatabase db=store.readable();
+        for (int page=0;page<3;page++) {
+            R344B05CheckpointNativeTest.drainWriter(store);
+            SettlementTaskStoreR36.terminalizeAuditedNoPredrawBacklog(store,500);
+        }
+        long deadline=SystemClock.elapsedRealtime()+240_000L;
+        while (SystemClock.elapsedRealtime()<deadline) {
+            try (Cursor row=db.rawQuery("SELECT f.candidate_id,f.model_hash,t.task_id,t.input_hash,t.stream_seq,"
+                    +"d.artifact_hash,d.receipt_hash,d.receipt_json,a.numeric_updates,a.validation_sample_n"
+                    +" FROM "+ResearchEvaluationRunR967.EVAL+" f JOIN r952_artifact a ON a.artifact_hash=f.source_artifact"
+                    +" AND a.candidate_id=f.learner_id AND a.payload_hash=f.model_hash"
+                    +" JOIN research_development_receipt_v2 d ON d.artifact_hash=a.artifact_hash"
+                    +" JOIN "+ResearchTaskQueueR967.TABLE+" t ON t.result_hash=a.artifact_hash AND t.candidate_id=f.learner_id"
+                    +" AND t.kind='TRAIN_CANDIDATE' AND t.status='COMPLETED' AND t.stream_seq=d.protocol_hash"
+                    +" WHERE f.learner_id=? ORDER BY f.created_issue,f.candidate_id LIMIT 1",new String[]{learner})) {
+                if(row.moveToFirst()){
+                    String frozen=row.getString(0), model=row.getString(1), receipt=row.getString(6);
+                    FrozenCandidateAdapterR958.Frozen loaded=FrozenCandidateAdapterR958.load(db,frozen);
+                    assertNotNull("Reopen the numerical parent",loaded);
+                    assertEquals(parent.structuralHash,loaded.ast.structuralHash);
+                    assertEquals(model,loaded.modelHash);
+                    assertEquals(receipt,V51ChecksumEngine.sha256(row.getString(7)));
+                    org.json.JSONObject body=new org.json.JSONObject(row.getString(7));
+                    assertEquals(row.getString(3),body.getString("inputHash"));
+                    assertEquals(row.getString(4),body.getString("protocolHash"));
+                    assertTrue(row.getInt(8)>0);
+                    assertEquals(120,row.getInt(9));
+                    Map<String,Object> source=new TreeMap<>();
+                    source.put("role","ENGINEERING_HANDOFF_NO_FORMAL_AUTHORITY");
+                    source.put("freeze",frozen); source.put("model",model); source.put("receipt",receipt);
+                    source.put("task",row.getString(2)); source.put("artifact",row.getString(5));
+                    source.put("updates",row.getInt(8)); source.put("learner",learner);
+                    String context=StrictCanonicalJson.writeContext(source), hash=V51ChecksumEngine.sha256(context);
+                    String lifetime=V51ChecksumEngine.sha256("R344 isolated parent lifetime|"+frozen);
+                    // This isolated row is the engineering action input. It has no window, alpha allocation,
+                    // observation or certificate. Its fields are never submitted as formal calibration evidence.
+                    store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R344_ISOLATED_ACTION_PARENT",tx->{
+                        tx.execSQL("INSERT INTO research_cp4_frozen_lifetime VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+                                new Object[]{lifetime,"algorithm:"+frozen,"R344_ENGINEERING",hash,context,
+                                        hash,context,lifetime,context,boundary,boundary,System.currentTimeMillis()});
+                        return 0;
+                    });
+                    checks.equal(0L,android.database.DatabaseUtils.longForQuery(db,
+                            "SELECT COUNT(*) FROM research_cp4_window_binding WHERE lifetime_id=?",new String[]{lifetime}),
+                            "Isolated input has no formal observation window");
+                    checks.record("parentCheckpoint",source);
+                    return lifetime;
+                }
+            }
+            R344B05CheckpointNativeTest.drainWriter(store);
+            ResearchTrainingHookRegistryR952.drainTrainingSlotCP11(store,System.nanoTime()+1_700_000_000L);
+            SystemClock.sleep(75L);
+        }
+        throw new AssertionError("The development task, numerical artifact, receipt and frozen parent must reopen together");
     }
 
     @Test public void refusesLearnerIdUsedAsAnUnregisteredFrozenLifetime() throws Exception {

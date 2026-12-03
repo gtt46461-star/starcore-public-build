@@ -86,6 +86,12 @@ def stages(case, values):
         require(values["eligibleRoster"] > 4096, "GRAPH_REFERENCED_ATOMS_ONLY")
         require(values["parentManifestRefusal"] == values["secondaryManifestRefusal"] == "ATOM_SPEC_HASH_MISMATCH",
                 "ORIGINAL_PARENT_MANIFEST_REQUIRED")
+        checkpoint=values["parentCheckpoint"]
+        require(checkpoint["role"]=="ENGINEERING_HANDOFF_NO_FORMAL_AUTHORITY"
+                and checkpoint["freeze"].startswith("R958-F-") and checkpoint["updates"]>0
+                and all(checked(checkpoint[k]) for k in ("model","receipt","task","artifact"))
+                and digest(("R344 isolated parent lifetime|"+checkpoint["freeze"]).encode())==values["parentLifetime"],
+                "REOPEN_ENGINEERING_PARENT_CHECKPOINT")
         c = values["classification"]
         parameter=values["parameterControl"]
         require(parameter["variation_class"]=="PARAMETER_OR_SOURCE_ITERATION"
