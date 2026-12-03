@@ -57,7 +57,7 @@ public final class R344ConfirmationProjectionTest {
     }
 
     public static void verifyElectedMatrix(DbStore store,Field173NativeEvidence.Checks checks)throws Exception {
-        final int training=920, startMeta=720, validation=840;
+        final int training=3400, startMeta=1500, validation=2800;
         long until=android.os.SystemClock.elapsedRealtime()+180000L;
         while(!StrategySchemaSU1.ready(store.readable())){
             com.ethk3.novaonepro.ResearchSchemaCoordinatorR926.StepResult step=
@@ -71,10 +71,18 @@ public final class R344ConfirmationProjectionTest {
             return 0;
         });
         long first=com.ethk3.novaonepro.TargetIssueResolver.sequenceOrdinalSU1("202610240001");
-        ReplayDatasetR27 supply=ReplayDatasetR27.synthetic(training+400,344038,new int[0]);
+        ReplayDatasetR27 random=ReplayDatasetR27.synthetic(training+400,344038,new int[0]);
+        int[][] supply=new int[random.size()][];
+        for(int i=0;i<random.size();i++){
+            supply[i]=random.draws[i].clone();
+            // Declared engineering signal, with the real calibration warmup and action threshold.
+            if(i%5!=0)for(int j=0;j<10;j++)if(supply[i][j]==1){
+                supply[i][j]=supply[i][0];supply[i][0]=1;break;
+            }
+        }
         List<Models.Draw> canonical=new ArrayList<>();
         long past=System.currentTimeMillis()-60000L*(training+1);
-        for(int t=0;t<training;t++)canonical.add(matrixDraw(supply.draws[t],first+t,past+t*60000L));
+        for(int t=0;t<training;t++)canonical.add(matrixDraw(supply[t],first+t,past+t*60000L));
         checks.equal(training,R344B05CheckpointNativeTest.saveHistory(store,canonical),"canonical training window");
         FoundryCampaignR26.Snapshot snap=FoundryCampaignR26.capture(store);
         checks.require(snap!=null && snap.draws.length==training,"original frozen campaign snapshot");
@@ -87,15 +95,16 @@ public final class R344ConfirmationProjectionTest {
         ModelGenomeSU2 seed=new ModelGenomeSU2(java.util.Collections.singletonList(ModelEvolutionSU2.defaultAtomNet()),
                 "STATIC",false,"MASS",.15,.2,true);
         state.population.add(new ModelEvolutionSU2.Ranked(seed,"bounded engineering starting population","",""));
-        ModelEvolutionSU2 evolution=new ModelEvolutionSU2(library,344038,startMeta,200,25,true);
+        ModelEvolutionSU2 evolution=new ModelEvolutionSU2(library,344038,startMeta,2500,250,true);
         evolution.campaign(state,new ModelEvolutionSU2.Eras(startMeta,validation,validation,training),1,1,1);
+        LegacyGenerationR26.bind(state,library,new HashMap<>());
         CommitteeSU2 committee=state.committees.get("F15");
         checks.require(committee!=null,"original campaign elected the F15 committee");
         checks.equal(null,MatrixSnapshotSU2.completedF15(false,state,library,snap.through),"unfinished campaign rejected");
         MatrixSnapshotSU2.Data matrix=MatrixSnapshotSU2.completedF15(true,state,library,snap.through);
         org.json.JSONObject explanation=new org.json.JSONObject(matrix.json).getJSONObject("atomic_explanation");
-        checks.equal("WAIT_DISTILLATION_ROWS_AFTER_WARMUP",explanation.getString("status"),"short source preserves missing explanation");
-        checks.require(!explanation.has("r2"),"missing optional explanation has no fit");
+        checks.require(explanation.has("r2") && Double.isFinite(explanation.getDouble("r2")),
+                "the full calibration window supplies the original numerical explanation");
         String genome=committee.key(), publication=campaign+"-matrix";
         long now=System.currentTimeMillis();
         SQLiteDatabase db=store.readable();
@@ -126,11 +135,11 @@ public final class R344ConfirmationProjectionTest {
                 new String[]{publication}),"exact published F15 initially lacks post-commit observation");
         MatrixStoreSU2.markAvailable(store,genome,snap.through,System.currentTimeMillis());
         ModelLiveSU2.Hub hub=new ModelLiveSU2.Hub();
-        CommitteeLiveSU2 live=new CommitteeLiveSU2(committee,hub,startMeta,200,25);
+        CommitteeLiveSU2 live=new CommitteeLiveSU2(committee,hub,startMeta,2500,250);
         for(int[] draw:snap.draws){live.decide();live.settle(draw);hub.update(draw);}
         long acted=-1; String pending=null,settled=null;
         List<Models.Draw> forward=new ArrayList<>();
-        for(int t=training;t<supply.size();t++){
+        for(int t=training;t<supply.length;t++){
             ModelLiveSU2.Decision action=live.decide();
             long sequence=first+t, freeze=System.currentTimeMillis(), open=freeze+2;
             if(action.act) {
@@ -141,15 +150,15 @@ public final class R344ConfirmationProjectionTest {
                 });
             }
             android.os.SystemClock.sleep(3);
-            forward.add(matrixDraw(supply.draws[t],sequence,open));
-            live.settle(supply.draws[t]);hub.update(supply.draws[t]);
+            forward.add(matrixDraw(supply[t],sequence,open));
+            live.settle(supply[t]);hub.update(supply[t]);
             if(action.act){
                 checks.equal(forward.size(),R344B05CheckpointNativeTest.saveHistory(store,forward),"canonical post-freeze inputs");
                 String target=com.ethk3.novaonepro.TargetIssueResolver.fromSequenceOrdinalSU1(sequence+1);
                 for(int i=0;i<10;i++){pending=MatrixStoreSU2.maintain(store,target);if(!pending.startsWith("SU2_MATRIX_GRADED"))break;}
                 checks.equal(sequence-1,android.database.DatabaseUtils.longForQuery(db,
                         "SELECT graded_through FROM su2_matrix_snapshot WHERE genome_key=?",new String[]{genome}),"pending original blocks cursor");
-                int[] original=supply.draws[t];
+                int[] original=supply[t];
                 int graded=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("B08_SU2_SETTLE_ORIGINAL",
                         w->ModelStoreSU2.settle(w,sequence,original,System.currentTimeMillis()));
                 checks.equal(2,graded,"settled both distinct genome inputs");
