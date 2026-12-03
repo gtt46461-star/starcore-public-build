@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "d12528c4d1d597e74d6bb41f6ad7adfa96bb5bb1",
+  "sourceCommit": "97f50572cdbd716eba5c5b888ddefdb4bb5973fe",
   "mode": "RELEASE",
   "issues": {
     "R344-032": {
@@ -10,8 +10,10 @@
       "productionMethods": [
         "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java::drainActionCP12",
         "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java::registry",
+        "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java::exactRegistry",
         "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java::readProposal",
         "app/src/main/java/com/ethk3/novaonepro/r952/MutationGraphCP12.java::propose",
+        "app/src/main/java/com/ethk3/novaonepro/r952/MutationGraphCP12.java::verifyParentGraphs",
         "app/src/main/java/com/ethk3/novaonepro/r952/CandidateCompilerR952.java::compile",
         "app/src/main/java/com/ethk3/novaonepro/r952/CreationChangeKindR343.java::receipt",
         "app/src/main/java/com/ethk3/novaonepro/r952/CreationChangeKindR343.java::shapeObject"
@@ -82,7 +84,7 @@
         "R344-034",
         "R344-035"
       ],
-      "blob": "d7113c3db597ed91365980835d7e0bf4cfd58241"
+      "blob": "6382a6e75552218303eb09a9c91afa81e6c23ebb"
     },
     "app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -92,7 +94,7 @@
         "R344-034",
         "R344-035"
       ],
-      "blob": "784ce5a33fb400188a1e0f80c292ffe6bbfe9cfb"
+      "blob": "98eb9a3f4711264a76f1228e6ff1c8d535b4df1b"
     },
     "app/src/androidTest/java/com/ethk3/novaonepro/R344B07EvolutionNativeTest.java": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -132,7 +134,7 @@
         "R344-034",
         "R344-035"
       ],
-      "blob": "4f5826b38a090ad1ff877dc5b30c54482da2f50a"
+      "blob": "4d5168bbebb7eaf826ba394f7e8b895bd3f031d1"
     },
     "app/src/main/java/com/ethk3/novaonepro/ReleaseManifestR926.java": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -142,14 +144,21 @@
         "R344-034",
         "R344-035"
       ],
-      "blob": "33cfa85d3a7b822f2156bcf5241de98591b1f76e"
+      "blob": "9bd4d148b5caa675e3093a461c2262f14ef3e923"
     },
     "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java": {
       "reason": "图变异先读取持久提案，仅载入父图、次父图和提案引用的注册原子；保留原 Director 对结构、来源、训练入队和分类收据的事务。",
       "issueIds": [
         "R344-032"
       ],
-      "blob": "41ea96a178f6ea59d629c1ebf5ab3d485105b438"
+      "blob": "0083ff7d1988fb54005b53666275c1a8343d0876"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/r952/MutationGraphCP12.java": {
+      "reason": "图变异先读取持久提案，仅载入父图、次父图和提案引用的注册原子；保留原 Director 对结构、来源、训练入队和分类收据的事务。",
+      "issueIds": [
+        "R344-032"
+      ],
+      "blob": "88b27c74ab5fd26815aab565327f4c32a0c2bdc6"
     },
     "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java": {
       "reason": "复用已签收的数值提交预算，真实结算为滚动版本输入。保留现有任务租约、特征前缀、优化器检查点、冻结评价发布与唯一结算入口。",
@@ -245,7 +254,7 @@
         "R344-034",
         "R344-035"
       ],
-      "blob": "a02ebe3f50c3d7a2d49d4eeba6e2de8e4fe0a933"
+      "blob": "041a201790329fc5a96741b3c1f7283b1114875b"
     },
     "release/release_identity.properties": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -255,7 +264,7 @@
         "R344-034",
         "R344-035"
       ],
-      "blob": "d06f01fa176a06acf0ad030956c61d720e358bdc"
+      "blob": "54c43ebd69786b4ba0d90b885e3056a8034f228a"
     },
     "release/release_manifest.json": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -265,7 +274,7 @@
         "R344-034",
         "R344-035"
       ],
-      "blob": "9201f3c47f0065db2319fc178c276115bb184711"
+      "blob": "3640ba430e623fca30e70fc520a4ac3f808687a7"
     },
     "tools/r342/ci_candidate_tests.py": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -285,7 +294,7 @@
         "R344-034",
         "R344-035"
       ],
-      "blob": "6ffd5a756bbe07615241321f5d9b600dcbe88e38"
+      "blob": "e9ec3cc20b5b97933151683d604afa8564911f40"
     },
     "tools/r344/build_identity.py": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -315,7 +324,7 @@
         "R344-034",
         "R344-035"
       ],
-      "blob": "9ea2b904ccce1fb51d8411dbc4943bf1e18450b6"
+      "blob": "66c7283762204ebbe2e6fff73958576ba96ad65a"
     }
   }
 }
