@@ -151,7 +151,7 @@ public final class R344B06TrainingNativeTest {
                     }
                     if (now >= nextObservation) {
                         nextObservation = now + 30_000L;
-                        reportOwnerState(store, tasks);
+                        reportOwnerState(store, runtime, tasks);
                         // After observing competition, exercise the resource-available
                         // phase without replacing the R26 worker or any TRAIN lease.
                         // Only this isolated test's unrelated R27 pool is drained.
@@ -179,7 +179,7 @@ public final class R344B06TrainingNativeTest {
                     if (tasks.values().stream().allMatch(id -> frozen(db, id))) break;
                     SystemClock.sleep(500L);
                 }
-                reportOwnerState(store, tasks);
+                reportOwnerState(store, runtime, tasks);
                 String outerStatus = store.getState("r912_research_continuity_status", "");
                 String runtimeAdmission = store.getState("r344_runtime_training_admission", "");
                 String laneAdmission = store.getState("r344_lane13_training_admission", "");
@@ -502,10 +502,14 @@ public final class R344B06TrainingNativeTest {
         checks.record("claimObserverSchema", Map.of("before", before, "after", after));
     }
 
-    private static void reportOwnerState(DbStore store, Map<Family, String> tasks) throws Exception {
+    private static void reportOwnerState(DbStore store, RuntimeCoordinatorR26 runtime,
+                                         Map<Family, String> tasks) throws Exception {
         SQLiteDatabase db = store.readable();
         org.json.JSONObject snapshot = new org.json.JSONObject();
-        snapshot.put("runtimeHealth", new org.json.JSONObject(RuntimeCoordinatorR26.activeHealthObservationR31()));
+        RuntimeCoordinatorR26.RuntimeHealthSnapshot health = runtime.healthSnapshotR31();
+        snapshot.put("runtimeProcess", health.processLiveness);
+        snapshot.put("runtimeHealth", health.researchHealth);
+        snapshot.put("runtimeReason", health.reason);
         for (String key : List.of("r344_runtime_training_admission", "r344_lane13_training_admission",
                 "r344_director_train_admission", "r344_development_admission", "r912_research_continuity_status")) {
             snapshot.put(key, store.getState(key, ""));
