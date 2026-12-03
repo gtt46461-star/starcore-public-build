@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ethk3.novaonepro.strategyv2.R344B07EvolutionContractTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-03T13:59:14.183Z" hostname="ca2fe46416ae" time="0.002">
+  <properties/>
+  <testcase name="distinctCrossedProgramsSurviveCanonicalReopenAndRequireLaterInput" classname="com.ethk3.novaonepro.strategyv2.R344B07EvolutionContractTest" time="0.001"/>
+  <testcase name="missingProofWrongPositionAndUnchangedStructureAreRefused" classname="com.ethk3.novaonepro.strategyv2.R344B07EvolutionContractTest" time="0.001"/>
+  <testcase name="missingTeacherAndStaticDefinitionGiveNoTrainedArtifactOrEffect" classname="com.ethk3.novaonepro.strategyv2.R344B07EvolutionContractTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

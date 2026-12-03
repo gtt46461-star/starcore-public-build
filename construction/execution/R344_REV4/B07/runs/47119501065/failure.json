@@ -1,0 +1,26 @@
+{
+  "batch": "B07",
+  "run": 47119501065,
+  "ci": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/47119501065",
+  "source": "d12528c4d1d597e74d6bb41f6ad7adfa96bb5bb1",
+  "apkSha256": "36e96bea88528efdec5b856f3151908de23d9bcfe7f6122185a74a2ae81da71c",
+  "stage": "PRE_DEVICE_HOST_CONTROL",
+  "reason": "Inherited cancellation UI entry probe still required B06 instead of B07. Exact change replayed against original CI_BUILD_RECEIPT.",
+  "exitCode": 1,
+  "published": false,
+  "deviceCases": 0,
+  "recoveryLog": "cancel-probe-replay.log",
+  "localFullSuite": {
+    "tests": 743,
+    "skipped": 0,
+    "errors": 0,
+    "failures": 0
+  },
+  "receivedOriginals": {
+    "cancel-probe-replay.log": "6a4914062e71f848e1ab449347d24d076d3922857ce8c4674b259a28fab15494",
+    "rev4-dispatch.json": "0dd31442c2964faf43c9662ffb9c07c6ed5fc9847149fce03404df5e3fe38051",
+    "lint-release-receipt.json": "00b29b09528e072692621d70772300864c1f6870f80dcae418eb15a2152e26cc",
+    "b02-cancel-campaign-entry.log": "7ad83ff9745efc335e586d67192974df86e15e2b7b7ea93e288e46546703bfef",
+    "CI_BUILD_RECEIPT.json": "30407b56b7eddb9ca52e8e51c775e769630d1fdc2db1f917d995813dfffbe688"
+  }
+}
