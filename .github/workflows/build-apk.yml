@@ -1,7 +1,7 @@
-name: B06 signed 260 disposable writer contention thread readback
+name: Read two ART stacks for the signed B06 260 writer
 on:
   push:
-    branches: [diagnostic/r344-b06-writer-260]
+    branches: [diagnostic/r344-b06-writer-stack-260]
     paths: [.github/workflows/build-apk.yml]
 permissions:
   contents: read
@@ -83,22 +83,27 @@ jobs:
             adb shell "sqlite3 -readonly '$target/databases/binance_k3_nova_one_pro_v57.db' 'select task_id,status,steps,blocked_reason from r26_task where task_id in (\"schema\",\"modern-research-continuity\");'" >> evidence/live.log 2>&1 || true
             tick=$((tick+1))
             case "$tick" in
-              8|16|24|32)
+              8|14)
                 pid=$(adb shell pidof -s "$package" | tr -d '\r')
                 if [[ "$pid" =~ ^[0-9]+$ ]]; then
                   date -u >> evidence/writer-threads.log
-                  adb shell kill -QUIT "$pid"
-                  sleep 4
-                  trace=$(adb shell 'ls -1t /data/anr/anr_* 2>/dev/null | head -1' | tr -d '\r')
-                  if [[ "$trace" == /data/anr/anr_* ]]; then
-                    adb exec-out cat "$trace" | python filter-trace.py >> evidence/writer-threads.log
+                  adb shell "ps -T -p $pid" | head -120 >> evidence/thread-names.log || true
+                  timeout 40 adb shell debuggerd -j "$pid" > vm-snapshot.txt 2>&1 || true
+                  wc -c vm-snapshot.txt >> evidence/writer-threads.log
+                  python filter-trace.py < vm-snapshot.txt >> evidence/writer-threads.log
+                  if ! grep -q 'com.ethk3.novaonepro' evidence/writer-threads.log; then
+                    head -c 400 vm-snapshot.txt >> evidence/writer-threads.log
                   fi
                 fi
-
                 adb logcat -d -s STARCORE_R26 STARCORE_R31 AndroidRuntime > evidence/runtime.log
                 node snapshot.cjs "$tick" || true ;;
 
             esac
+            if [[ "$tick" -ge 14 ]]; then
+              echo "End of the scoped thread sampling interval" >> evidence/live.log
+              adb shell am force-stop "$package"
+              break
+            fi
           done
           wait "$client" || true
           adb logcat -d -s STARCORE_R26 STARCORE_R31 AndroidRuntime > evidence/runtime.log
@@ -140,5 +145,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: b06-writer-260-scoped-readback
+          name: b06-writer-stack-260-readback
           path: evidence/
