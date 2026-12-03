@@ -1,0 +1,29 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.strategyv2.R344SettlementProjectionTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.strategyv2.R344SettlementProjectionTest:
+INSTRUMENTATION_STATUS: test=actualSqlAndReadOnlyGraphKeepDistinctSettlementStates
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"1150626485cf17988e890051817f3b739b350b20","sourceTree":"feb3ffa822d17a5c148e055017789a39d086a6e8","apkSha256":"b91d8ea4edf16bcc7c9e57adf09c53e9b6868f4dc8187744899e47517418a56a","run":"47205381040","batch":"B08","case":"r18","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Readback={"sourceCommit":"1150626485cf17988e890051817f3b739b350b20","sourceTree":"feb3ffa822d17a5c148e055017789a39d086a6e8","apkSha256":"b91d8ea4edf16bcc7c9e57adf09c53e9b6868f4dc8187744899e47517418a56a","run":"47205381040","batch":"B08","case":"r18","dataScope":{"role":"ENGINEERING_SYNTHETIC","target":"202611270881","cutoff":1000,"databaseIdentity":"70adfb12e751b77ec731efb671f6b1a830c1c02e8b0d734e19b6446443106e37","notApplicableReason":""},"readback":{"states":{"loss":{"label":"1 REAL结算","value":0,"n":-1,"details":"settlementHash=f00c7850e3b423a927a5aacba545271cb77685583ed499d372cbd898784b5298; tradeId=42; targetIssue=202611270881; pnl=-1.0; state=SETTLED_EXACT; 单次真实结算不代表统计优势"},"win":{"label":"1 REAL结算","value":1,"n":-1,"details":"settlementHash=d0c84abfd67939a9bdda27778d264890025786779288aedacf1f3e5c14f939b7; tradeId=42; targetIssue=202611270881; pnl=1.0; state=SETTLED_EXACT; 单次真实结算不代表统计优势"},"awaiting":{"label":"1 REAL待结算","value":null,"n":-1,"details":"state=BET_AWAITING_SETTLEMENT; settlement requires verified original terminal receipt"},"wrongTerminal":{"label":"1 REAL结算未验证","value":null,"n":-1,"details":"state=SETTLEMENT_IDENTITY_UNKNOWN; settlement requires verified original terminal receipt"},"lateFreeze":{"label":"1 REAL结算未验证","value":null,"n":-1,"details":"state=SETTLEMENT_IDENTITY_UNKNOWN; settlement requires verified original terminal receipt"},"wrongExperiment":{"label":"1 REAL缺证","value":null,"n":-1,"details":"NO_EXACT_ORIGINAL_POLICY_AUTHORIZATION_AND_SETTLEMENT_KEY"},"wrongAuthorization":{"label":"1 REAL缺证","value":null,"n":-1,"details":"NO_EXACT_ORIGINAL_POLICY_AUTHORIZATION_AND_SETTLEMENT_KEY"},"missing":{"label":"1 REAL缺证","value":null,"n":-1,"details":"NO_EXACT_ORIGINAL_POLICY_AUTHORIZATION_AND_SETTLEMENT_KEY"}}}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"1150626485cf17988e890051817f3b739b350b20","sourceTree":"feb3ffa822d17a5c148e055017789a39d086a6e8","apkSha256":"b91d8ea4edf16bcc7c9e57adf09c53e9b6868f4dc8187744899e47517418a56a","run":"47205381040","batch":"B08","case":"r18","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":1,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.strategyv2.R344SettlementProjectionTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=actualSqlAndReadOnlyGraphKeepDistinctSettlementStates
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 0.145
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1
