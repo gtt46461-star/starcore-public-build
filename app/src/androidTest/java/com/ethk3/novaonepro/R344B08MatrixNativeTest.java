@@ -327,8 +327,12 @@ public final class R344B08MatrixNativeTest {
                 ReplayDatasetR27 random=ReplayDatasetR27.synthetic(1600,344037,new int[0]);
                 long first=TargetIssueResolver.sequenceOrdinalSU1("202610240001");
                 List<ReplayDatasetR27.Row> rows=new ArrayList<>();
-                for(int t=0;t<random.size();t++) rows.add(new ReplayDatasetR27.Row(
-                        TargetIssueResolver.fromSequenceOrdinalSU1(first+t),first+t,random.draws[t]));
+                for(int t=0;t<random.size();t++) {
+                    int[] draw=random.draws[t].clone();
+                    // A known frequency signal on position 1 gives two testable directions on held-out SELECT rows.
+                    if(t%5!=0)for(int j=0;j<10;j++)if(draw[j]==1){draw[j]=draw[0];draw[0]=1;break;}
+                    rows.add(new ReplayDatasetR27.Row(TargetIssueResolver.fromSequenceOrdinalSU1(first+t),first+t,draw));
+                }
                 ReplayDatasetR27 data=ReplayDatasetR27.of(rows);
                 SQLiteDatabase db=store.readable();
                 long revision=ResearchInputPinR30R1.revision(db,data.datasetHash);
@@ -347,6 +351,8 @@ public final class R344B08MatrixNativeTest {
                     Map<String,Object> frame=ResearchObservatoryR30R1.compute("R08",loop.context(),parents,revision);
                     assertTrue(queue.submit("RESEARCH_OBSERVATORY",ResearchObservatoryR30R1.product("R08","BEHAVIOR_DIVERSITY",
                             loop.context(),revision,frame,0,System.currentTimeMillis()),()->false));
+                    com.ethk3.novaonepro.strategyv2.R344ConfirmationProjectionTest.seedExpertComparisons(
+                            db,loop.context(),revision,queue,checks);
                     ResearchContextR30R1 source=ResearchContextR30R1.read(db,loop.context());
                     checks.require(source.mechanismCreditR335("I09")>0,"real R08 signatures produced bounded guidance");
                     java.lang.reflect.Field context=EvolutionLoopR27.class.getDeclaredField("researchContext");
@@ -382,6 +388,21 @@ public final class R344B08MatrixNativeTest {
                         checks.equal("TRAIN",q.getString(5),"development role");
                         checks.record("nextUse",next);
                         checks.require(!q.moveToNext(),"one changed action consumed in its next generation");
+                    }
+                    try(Cursor q=db.rawQuery(sql.replace("a.view_id='R08'","a.view_id='R09'"),null)){
+                        checks.require(q.moveToFirst(),"next generation used original R09 expert weights");
+                        Map<?,?> next=(Map<?,?>)JsonR27.parse(q.getString(0));
+                        Map<?,?> weights=(Map<?,?>)next.get("actualAllocation");
+                        double improved=((Number)weights.get("E03")).doubleValue();
+                        double control=((Number)weights.get("E01")).doubleValue();
+                        double harmed=((Number)weights.get("E04")).doubleValue();
+                        checks.require(improved>control && control>harmed && harmed>0,"positive and negative expert effects with exploration");
+                        Map<?,?> invoked=(Map<?,?>)next.get("actualInvocations");
+                        checks.require(!invoked.isEmpty()&&weights.keySet().containsAll(invoked.keySet()),"next original expert draws");
+                        checks.equal(weights,JsonR27.parse(q.getString(1)),"expert weights persisted");
+                        checks.equal(q.getString(4),next.get("sourceRun"),"expert run matched");
+                        checks.record("expertNextUse",next);
+                        checks.require(!q.moveToNext(),"same original expert run and generation credited once");
                     }
                     for(String mutation:new String[]{"UPDATE r30r1_analysis_run SET role='CONFIRM' WHERE role='TRAIN'",
                             "UPDATE r30r1_research_measure SET payload_json='{}' WHERE measure_key='R08'"}) {

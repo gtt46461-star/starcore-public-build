@@ -90,6 +90,11 @@ def verify_projection(raw, case, identity):
                 and all(len(row["pixelSha256"])==64 for row in frames.values())
                 and values["lastGroupFirstId"]=="R13", "B08_NATIVE_GEOMETRY_SCOPE")
     elif case == "allocation":
+        expert=values["expertNextUse"]
+        weights=expert["actualAllocation"]
+        require(expert["view"]=="R09" and expert["role"]=="SELECT" and len(expert["actionReceipt"])==64
+                and weights["E03"]>weights["E01"]>weights["E04"]>0 and sum(expert["actualInvocations"].values())>0
+                and values["expertComparisons"]["E03"]["lower"]>0>values["expertComparisons"]["E04"]["upper"],"B08_EXPERT_NEXT_USE")
         actual=values["nextUse"]
         require(actual["view"]=="R08" and actual["role"]=="TRAIN" and actual["beforeHash"]!=actual["afterHash"]
                 and actual["actualAllocation"]==actual["actualInvocations"] and len(actual["actionReceipt"])==64
@@ -228,7 +233,7 @@ def observe_projections(serial, build, output):
             if case == "allocation":
                 result_data=cases[case]["readback"]
                 binding=dict(expected, logSha256=cases[case]["logSha256"])
-                write_json(output/"field211-b08-next-use-valid.json",dict(binding, nextUse=result_data["nextUse"]))
+                write_json(output/"field211-b08-next-use-valid.json",dict(binding, **{k:result_data[k] for k in ("nextUse","expertNextUse","expertComparisons")}))
                 write_json(output/"field211-b08-next-use-reject.json",dict(binding, confirmCredit=result_data["confirmCredit"],
                                                                           substitutedCredit=result_data["substitutedCredit"]))
             if case == "table":
@@ -303,7 +308,7 @@ def project_formal_originals(current, get, apk, run):
         row=json.loads(get(name))
         require(all(row[k]==v for k,v in binding.items()) and row["executionId"]==allocation["executionId"]
                 and row["logSha256"]==allocation["sha256"] and
-                all(row[k]==allocation["readback"][k] for k in (("nextUse",) if "valid" in name else ("confirmCredit","substitutedCredit"))),
+                all(row[k]==allocation["readback"][k] for k in (("nextUse","expertNextUse","expertComparisons") if "valid" in name else ("confirmCredit","substitutedCredit"))),
                 "B08_REOPEN_ALLOCATION:"+name)
     return {REFS[card][0]:dict(binding,card=card,cases={case:verified[case] for case in cases},
                                files={name:hashlib.sha256(get(name)).hexdigest() for name in CARD_FILES.get(card,())})

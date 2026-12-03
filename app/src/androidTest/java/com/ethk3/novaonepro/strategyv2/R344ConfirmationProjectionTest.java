@@ -20,6 +20,42 @@ public final class R344ConfirmationProjectionTest {
     private static final String PARENT = StatsR27.sha256("R11 parent");
     private static final String CHILD = StatsR27.sha256("R11 child");
 
+    public static void seedExpertComparisons(SQLiteDatabase db,EvalContextR27 eval,long revision,
+            ResearchWriteQueueR27 queue,Field173NativeEvidence.Checks checks)throws Exception {
+        PolicyAstR27.Node freq=PolicyAstR27.leaf("freq",1,32);
+        PolicySpecR27 parent=expertPolicy(PolicyAstR27.op("sub",freq,freq));
+        PolicySpecR27 better=expertPolicy(freq);
+        PolicySpecR27 worse=expertPolicy(PolicyAstR27.op("neg",freq));
+        StoreR27.EvolutionSink records=new StoreR27.EvolutionSink(RuntimeR27.LOOP,eval.data.issues[0]);
+        for(PolicySpecR27 spec:new PolicySpecR27[]{parent,better,worse})
+            records.policy(spec,"ENGINEERING_REPLAY_INPUT","bounded SELECT comparison",0,eval.data.datasetHash);
+        for(PolicySpecR27 child:new PolicySpecR27[]{better,worse}){
+            String expert=child==better?"E03":"E04";
+            records.lineage(child.policyHash(),parent.policyHash(),"PARENT","ENGINEERING_VARIANT",0);
+            records.expert(new ExpertProposalsR27.Proposal(expert,"KNOWN_FREQUENCY","held-out comparison",
+                    child.ast.toString(),"frequency","no supported loss interval",child),0);
+        }
+        checks.require(queue.submit("B08_ORIGINAL_EXPERT_INPUTS",records.batch,()->false),"expert input persisted using existing owners");
+        Map<String,Object> frame=ResearchObservatoryR30R1.stored("R09",eval,db,null);
+        Map<String,Object> direction=new LinkedHashMap<>();
+        for(Object value:ResearchObservatoryR30R1.points(frame)){
+            Map<?,?> point=(Map<?,?>)value;
+            direction.put((String)point.get("expert"),point);
+        }
+        checks.equal(2,direction.size(),"paired SELECT read both original expert inputs");
+        checks.require(((Number)((Map<?,?>)direction.get("E03")).get("lower")).doubleValue()>0
+                &&((Number)((Map<?,?>)direction.get("E04")).get("upper")).doubleValue()<0,"measured improvements have opposite directions");
+        checks.record("expertComparisons",direction);
+        String measure=ResearchMeasureKindR31.EXPERT_EXECUTABLE_CREDIT.name();
+        checks.require(queue.submit("RESEARCH_OBSERVATORY",ResearchObservatoryR30R1.product(
+                "R09",measure,eval,revision,frame,0,System.currentTimeMillis()),()->false),"expert projection committed with original measure");
+    }
+
+    private static PolicySpecR27 expertPolicy(PolicyAstR27.Node node){
+        return new PolicySpecR27(node,1,PolicySpecR27.Rule.ALWAYS,0,1,1,false,0,0,
+                IdeaFamilyR27.meta("I09","ENGINEERING_VARIANT",0,344037,"known-input research comparison"));
+    }
+
     public static void verifyElectedMatrix(DbStore store,Field173NativeEvidence.Checks checks)throws Exception {
         final int training=200;
         long first=com.ethk3.novaonepro.TargetIssueResolver.sequenceOrdinalSU1("202610240001");
