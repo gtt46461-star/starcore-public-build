@@ -787,7 +787,15 @@ jobs:
             for (const result of results) if (result.status === 'rejected') console.error(result.reason.message);
           });
           JS
-          nohup node observe.cjs > progress.log 2>&1 < /dev/null &
+          cat > with-progress.sh <<'SH'
+          # Run the observer in the same action environment as the signed device suite.
+          set -eu
+          progress="$RUNNER_TEMP/b06-progress"
+          (cd "$progress" && exec node observe.cjs) > "$progress/progress.log" 2>&1 &
+          observer=$!
+          trap 'kill "$observer" 2>/dev/null || true' EXIT
+          "$@"
+          SH
       - name: Verify cover upgrade, Android cases, and report exports on the same APK
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -799,7 +807,7 @@ jobs:
           ram-size: 4096M
           script: |
             set -e
-            python3 -B app-source/tools/r342/ci_candidate_tests.py
+            if [ -f "$RUNNER_TEMP/b06-progress/with-progress.sh" ]; then bash "$RUNNER_TEMP/b06-progress/with-progress.sh" python3 -B app-source/tools/r342/ci_candidate_tests.py; else python3 -B app-source/tools/r342/ci_candidate_tests.py; fi
             if [ "$STAGE" = B12 ] && [ -f app-source/release/field173_plan_binding.json ]; then python3 -B dispatch/.github/scripts/r343-integration-probes.py; fi
       - name: Build exact source, restorable history and test evidence packages
         if: steps.rev4.outputs.preflight != 'true'
