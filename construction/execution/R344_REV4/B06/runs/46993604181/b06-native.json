@@ -1,0 +1,245 @@
+{
+  "sourceCommit": "7923981da97cc4035c3cf73e0e1f8450f40ceb20",
+  "sourceTree": "bda535a87518172f438fe3663a083ac89f7bc2a5",
+  "apkSha256": "306ac1e5a64243421fc32bbaa2a5db4707f3cbdc2ae4d463ebd1742b824a1bcd",
+  "run": "46993604181",
+  "batch": "B06",
+  "cases": {
+    "lineage-refusals": {
+      "scope": {
+        "role": "ENGINEERING_SYNTHETIC",
+        "target": null,
+        "cutoff": null,
+        "databaseIdentity": "af5128ae-ab01-4922-b7c4-03aa2232f41e",
+        "notApplicableReason": "Original queue and training refusal with independent engineering inputs"
+      },
+      "readback": {
+        "lineageRefusal": {
+          "receipts": 0,
+          "task": "e6f6347fc364dd28bf68376555956cb539cdc07ce70654305f30397d91c81262",
+          "postStatus": "PENDING",
+          "protocolReason": "TRAIN_PROTOCOL_CAS",
+          "staleReason": "R967_STALE_TASK_LEASE",
+          "inputReason": "TRAIN_PROTOCOL_CAS",
+          "staleFence": 1,
+          "currentFence": 2,
+          "artifacts": 0
+        }
+      },
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.r952.R344B06TrainingNativeTest#changingInputProtocolOrFenceCannotPublishTraining",
+        "-e",
+        "r30Sandbox",
+        "R344-b06-c5c1b04d9d634ec781fe445ec34579f6",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiNzkyMzk4MWRhOTdjYzQwMzVjM2NmNzNlMGUxZjg0NTBmNDBjZWIyMCIsICJzb3VyY2VUcmVlIjogImJkYTUzNWE4NzUxODE3MmY0MzhmZTM2NjNhMDgzYWM4OWY3YmMyYTUiLCAiYXBrU2hhMjU2IjogIjMwNmFjMWU1YTY0MjQzNDIxZmMzMmJiYWEyYTVkYjQ3MDdmM2NiZGMyYWU0ZDQ2M2ViZDE3NDJiODI0YTFiY2QiLCAicnVuIjogIjQ2OTkzNjA0MTgxIiwgImJhdGNoIjogIkIwNiIsICJjYXNlIjogImxpbmVhZ2UtcmVmdXNhbHMifQ==",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "logSha256": "769720a681fc8c7c991ad9fd56d788fe0c6adc520a6a0fdf597f23e3f714ed70"
+    },
+    "restart": {
+      "scope": {
+        "role": "ENGINEERING_SYNTHETIC",
+        "target": null,
+        "cutoff": null,
+        "databaseIdentity": "c0f74caf-87c4-4afd-bbbb-954d9c09911f",
+        "notApplicableReason": "Reopen the original model and development receipt after real process death"
+      },
+      "readback": {
+        "finishedAfterDeath": {
+          "cursor": "FEATURES|64|69ba525783cd5a1a6a992c4320d5ca0d0f4ee2ee32e8abd25b82e4eac7cf5a5a",
+          "generation": 1,
+          "result": {
+            "kind": "FIXED_GRAPH",
+            "optimizerSteps": 0,
+            "trainRows": 529,
+            "freezeTarget": "202611270701",
+            "weights": "5b5d949c2919615684c6fca07becb05455d38c1fac7d0a7d262eb5f30114150c",
+            "trainedUntil": "202611270700",
+            "artifact": "cf997aa82c8d6c3c3bc8a2a6dbda1c14e7af41f656db5c6e560bab4ae4cf8027",
+            "input": "aa9cc44cc0f00548383fb0d3a713b20a18a5e8f653e9d85bc1824a8d91bf462f",
+            "protocol": "13931a65cc19a560041b7a9fa67b0d2ba380af46282555445ad4ff072161960f",
+            "task": "e6f6347fc364dd28bf68376555956cb539cdc07ce70654305f30397d91c81262",
+            "freeze": "R958-F-V3-d2038ade93af64512a30dfc6",
+            "tape": "aa06299ebb61d534392b7eaca7e8d3600e8db10e71a5e7ebd8dfad87089eec6c",
+            "learner": "CP12-FAMILY-872002fb10d1f206e96eae54",
+            "model": "4a9e261b4c2e7a6ada6b28ee3b3106b14e97f7601c473be716edd31f5024ceff",
+            "receipt": "eebdc545aac95b31c7b191511995ca2f5d1e2bf9067d22b5573ae00d978265be",
+            "validation": "507a310d1d27b806fc418ec4b964261b75d5fc7bdf301ab45453678470428d90",
+            "attempts": 12
+          },
+          "pid": 2693,
+          "rows": 64
+        }
+      },
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.r952.R344B06TrainingNativeTest#resumeTheCommittedFeaturePageAndFinishOriginalModel",
+        "-e",
+        "r30Sandbox",
+        "R344-b06-restart-f5377b0efb9e4eaaa6a7bd0024fa69d7",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiNzkyMzk4MWRhOTdjYzQwMzVjM2NmNzNlMGUxZjg0NTBmNDBjZWIyMCIsICJzb3VyY2VUcmVlIjogImJkYTUzNWE4NzUxODE3MmY0MzhmZTM2NjNhMDgzYWM4OWY3YmMyYTUiLCAiYXBrU2hhMjU2IjogIjMwNmFjMWU1YTY0MjQzNDIxZmMzMmJiYWEyYTVkYjQ3MDdmM2NiZGMyYWU0ZDQ2M2ViZDE3NDJiODI0YTFiY2QiLCAicnVuIjogIjQ2OTkzNjA0MTgxIiwgImJhdGNoIjogIkIwNiIsICJjYXNlIjogInJlc3RhcnQifQ==",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "logSha256": "39ba5539b73f6d38cfce48078aa6d22d6f56c4f557f83d6ca950bd9635dadc55"
+    },
+    "continuous": {
+      "scope": {
+        "role": "ENGINEERING_SYNTHETIC",
+        "target": null,
+        "cutoff": null,
+        "databaseIdentity": "eaf3db6c-ddbc-4e6f-bef7-c22bef5032cc",
+        "notApplicableReason": "Independent continuous control on the same deterministic frozen input"
+      },
+      "readback": {
+        "finishedContinuously": {
+          "kind": "FIXED_GRAPH",
+          "optimizerSteps": 0,
+          "trainRows": 529,
+          "freezeTarget": "202611270701",
+          "weights": "5b5d949c2919615684c6fca07becb05455d38c1fac7d0a7d262eb5f30114150c",
+          "trainedUntil": "202611270700",
+          "artifact": "cf997aa82c8d6c3c3bc8a2a6dbda1c14e7af41f656db5c6e560bab4ae4cf8027",
+          "input": "aa9cc44cc0f00548383fb0d3a713b20a18a5e8f653e9d85bc1824a8d91bf462f",
+          "protocol": "13931a65cc19a560041b7a9fa67b0d2ba380af46282555445ad4ff072161960f",
+          "task": "e6f6347fc364dd28bf68376555956cb539cdc07ce70654305f30397d91c81262",
+          "freeze": "R958-F-V3-d2038ade93af64512a30dfc6",
+          "tape": "aa06299ebb61d534392b7eaca7e8d3600e8db10e71a5e7ebd8dfad87089eec6c",
+          "learner": "CP12-FAMILY-872002fb10d1f206e96eae54",
+          "model": "4a9e261b4c2e7a6ada6b28ee3b3106b14e97f7601c473be716edd31f5024ceff",
+          "receipt": "eebdc545aac95b31c7b191511995ca2f5d1e2bf9067d22b5573ae00d978265be",
+          "validation": "507a310d1d27b806fc418ec4b964261b75d5fc7bdf301ab45453678470428d90",
+          "attempts": 12
+        }
+      },
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.r952.R344B06TrainingNativeTest#finishTheSameFrozenInputWithoutInterruption",
+        "-e",
+        "r30Sandbox",
+        "R344-b06-4e2c5a94cea141edbb7349d2e7da2c72",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiNzkyMzk4MWRhOTdjYzQwMzVjM2NmNzNlMGUxZjg0NTBmNDBjZWIyMCIsICJzb3VyY2VUcmVlIjogImJkYTUzNWE4NzUxODE3MmY0MzhmZTM2NjNhMDgzYWM4OWY3YmMyYTUiLCAiYXBrU2hhMjU2IjogIjMwNmFjMWU1YTY0MjQzNDIxZmMzMmJiYWEyYTVkYjQ3MDdmM2NiZGMyYWU0ZDQ2M2ViZDE3NDJiODI0YTFiY2QiLCAicnVuIjogIjQ2OTkzNjA0MTgxIiwgImJhdGNoIjogIkIwNiIsICJjYXNlIjogImNvbnRpbnVvdXMifQ==",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "logSha256": "10aa2dc9071097d8689e8d49c6a3b05c2de8200a65a722ef20a9ed84783a3b56"
+    },
+    "rule": {
+      "scope": {
+        "role": "ARCHIVED_INPUT_REPLAY",
+        "target": null,
+        "cutoff": null,
+        "databaseIdentity": "da95986a-ec8c-4de4-bda8-06915f9ef69c",
+        "notApplicableReason": "Exact archived task, protocol and CAS input on isolated SQLite; unexported finding is a fixture row"
+      },
+      "readback": {
+        "frozenBoundary": {
+          "refusal": "TRAIN_RAW_ATOM_NOT_PIT",
+          "input": "129c749b58ccfe9884070607d83b7ec51e2f742481495c0d24d2050c7b012f01",
+          "after": "7668559bd0ed4dd18d91357d7f774a709810535ba917f8a709a5bd1fe351ccbe",
+          "later": "202611260100",
+          "before": "7668559bd0ed4dd18d91357d7f774a709810535ba917f8a709a5bd1fe351ccbe",
+          "target": "202611250218"
+        },
+        "originalRule": {
+          "input": "129c749b58ccfe9884070607d83b7ec51e2f742481495c0d24d2050c7b012f01",
+          "task": "678d059b7207c6f2ec712c0cdd906dbc201357a61632236b8019af0c67ce740f",
+          "successor": "4ee83cae83fa28ff8d6c634645649d3c631ff83d5d00f251c6329fd99ab2bfc4",
+          "refused": {
+            "missing": "1796255102131|ORIGINAL_CAS_VERIFICATION_FAILED:TRAIN_CAS_MISSING",
+            "corrupt": "1796255162236|ORIGINAL_CAS_VERIFICATION_FAILED:TRAIN_CAS_HASH"
+          },
+          "bytes": 105547,
+          "oldCursor": "FEATURES|884|16c69ec74bd98b4b3cd6ce6cc680b3743fe3b7187ac832db4160c9f515f4f878",
+          "recoveryReceipt": "1e2577f184a94a552db9cc345eda96854a684b1a9c98ceec32fdedb7bab2dcab",
+          "historicalDatabaseReplayed": false,
+          "oldGeneration": 24,
+          "outcome": {
+            "kind": "FIXED_GRAPH",
+            "optimizerSteps": 0,
+            "trainRows": 1200,
+            "freezeTarget": "202611260100",
+            "weights": "5b5d949c2919615684c6fca07becb05455d38c1fac7d0a7d262eb5f30114150c",
+            "trainedUntil": "202611260098",
+            "artifact": "e6a92c6a9192122e38171d83f94334acb13ac29ccc90a5ba965b21c03e2f397c",
+            "input": "129c749b58ccfe9884070607d83b7ec51e2f742481495c0d24d2050c7b012f01",
+            "protocol": "ab1473934a4326bf05eeef4ed8e5dd015a0b4dddff7aeed7791e52e6dc5594da",
+            "task": "4ee83cae83fa28ff8d6c634645649d3c631ff83d5d00f251c6329fd99ab2bfc4",
+            "freeze": "R958-F-V3-bc3c867e96d6483b920172b9",
+            "tape": "54c6d4de89fff28186e304ebb68d025910f4a91020658c88a5b1c71960400d8e",
+            "learner": "CP12-FAMILY-ebfcc38e32ef9155cf4cbae7",
+            "model": "123a903737630705a0b157b20942ccbb525bf2c65e1170c1024b157e9d1e7342",
+            "receipt": "ead22b371134986b3edc95ee6b8d1f217b85d00690fb3e170b139c65b78672d1",
+            "validation": "49241e1e469ca234a5d03afa2fd249241a41bbce8ccd62c02f967747c75b8d04",
+            "attempts": 22
+          },
+          "recoveries": 1
+        }
+      },
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.r952.R344B06TrainingNativeTest#originalRuleRejectsMissingAndCorruptBytesThenTrainsOneExactSuccessor",
+        "-e",
+        "r30Sandbox",
+        "R344-b06-6b3fe82144fc400e93c2c4b2c20c0979",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiNzkyMzk4MWRhOTdjYzQwMzVjM2NmNzNlMGUxZjg0NTBmNDBjZWIyMCIsICJzb3VyY2VUcmVlIjogImJkYTUzNWE4NzUxODE3MmY0MzhmZTM2NjNhMDgzYWM4OWY3YmMyYTUiLCAiYXBrU2hhMjU2IjogIjMwNmFjMWU1YTY0MjQzNDIxZmMzMmJiYWEyYTVkYjQ3MDdmM2NiZGMyYWU0ZDQ2M2ViZDE3NDJiODI0YTFiY2QiLCAicnVuIjogIjQ2OTkzNjA0MTgxIiwgImJhdGNoIjogIkIwNiIsICJjYXNlIjogInJ1bGUifQ==",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "logSha256": "d8080a10cbdba0913519f6c5ce8984509eb6f21b96f3f3e38ef20c41ce8ebe31"
+    }
+  },
+  "failures": {
+    "kernels": "FIELD211_B01_INSTRUMENTATION_FAILED",
+    "owner": "FIELD211_B01_INSTRUMENTATION_FAILED",
+    "expert": "FIELD211_B01_INSTRUMENTATION_FAILED",
+    "kill-before": "R344_B06_EXPECTED_DEATH_kill-before",
+    "kill-after": "R344_B06_EXPECTED_DEATH_kill-after"
+  }
+}

@@ -1,0 +1,41 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R344B06TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.r952.R344B06TrainingNativeTest:
+INSTRUMENTATION_STATUS: test=stageAndKillInsideOriginalFeatureTransaction
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"7923981da97cc4035c3cf73e0e1f8450f40ceb20","sourceTree":"bda535a87518172f438fe3663a083ac89f7bc2a5","apkSha256":"306ac1e5a64243421fc32bbaa2a5db4707f3cbdc2ae4d463ebd1742b824a1bcd","run":"46993604181","batch":"B06","case":"kill-before","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Readback={"sourceCommit":"7923981da97cc4035c3cf73e0e1f8450f40ceb20","sourceTree":"bda535a87518172f438fe3663a083ac89f7bc2a5","apkSha256":"306ac1e5a64243421fc32bbaa2a5db4707f3cbdc2ae4d463ebd1742b824a1bcd","run":"46993604181","batch":"B06","case":"kill-before","dataScope":{"role":"ENGINEERING_SYNTHETIC","target":null,"cutoff":null,"databaseIdentity":"c0f74caf-87c4-4afd-bbbb-954d9c09911f","notApplicableReason":"Initial feature state before transaction fault injection"},"readback":{"beforeDeath":{"cursor":"","pid":2602,"durableRows":0,"task":"e6f6347fc364dd28bf68376555956cb539cdc07ce70654305f30397d91c81262"}}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"7923981da97cc4035c3cf73e0e1f8450f40ceb20","sourceTree":"bda535a87518172f438fe3663a083ac89f7bc2a5","apkSha256":"306ac1e5a64243421fc32bbaa2a5db4707f3cbdc2ae4d463ebd1742b824a1bcd","run":"46993604181","batch":"B06","case":"kill-before","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":268,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R344B06TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Original feature commit hook was not reached
+	at com.ethk3.novaonepro.r952.R344B06TrainingNativeTest.stageAndKillInsideOriginalFeatureTransaction(R344B06TrainingNativeTest.java:711)
+
+INSTRUMENTATION_STATUS: stream=
+Error in stageAndKillInsideOriginalFeatureTransaction(com.ethk3.novaonepro.r952.R344B06TrainingNativeTest):
+java.lang.AssertionError: Original feature commit hook was not reached
+	at com.ethk3.novaonepro.r952.R344B06TrainingNativeTest.stageAndKillInsideOriginalFeatureTransaction(R344B06TrainingNativeTest.java:711)
+
+INSTRUMENTATION_STATUS: test=stageAndKillInsideOriginalFeatureTransaction
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 66.781
+There was 1 failure:
+1) stageAndKillInsideOriginalFeatureTransaction(com.ethk3.novaonepro.r952.R344B06TrainingNativeTest)
+java.lang.AssertionError: Original feature commit hook was not reached
+	at com.ethk3.novaonepro.r952.R344B06TrainingNativeTest.stageAndKillInsideOriginalFeatureTransaction(R344B06TrainingNativeTest.java:711)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

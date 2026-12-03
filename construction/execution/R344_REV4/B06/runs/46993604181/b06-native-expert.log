@@ -1,0 +1,55 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R344B06TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.r952.R344B06TrainingNativeTest:
+INSTRUMENTATION_STATUS: test=expertTrainsFromExactFrozenTeacherContexts
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"7923981da97cc4035c3cf73e0e1f8450f40ceb20","sourceTree":"bda535a87518172f438fe3663a083ac89f7bc2a5","apkSha256":"306ac1e5a64243421fc32bbaa2a5db4707f3cbdc2ae4d463ebd1742b824a1bcd","run":"46993604181","batch":"B06","case":"expert","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R344B06TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: No rolling event substituted for training: expected 0, got 1
+	at com.ethk3.novaonepro.Field173NativeEvidence$Checks.require(Field173NativeEvidence.java:43)
+	at com.ethk3.novaonepro.Field173NativeEvidence$Checks.equal(Field173NativeEvidence.java:48)
+	at com.ethk3.novaonepro.r952.R344B06TrainingNativeTest.requireNoAuthority(R344B06TrainingNativeTest.java:921)
+	at com.ethk3.novaonepro.r952.R344B06TrainingNativeTest.lambda$expertTrainsFromExactFrozenTeacherContexts$15(R344B06TrainingNativeTest.java:376)
+	at com.ethk3.novaonepro.r952.R344B06TrainingNativeTest$$ExternalSyntheticLambda23.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.r952.R344B06TrainingNativeTest.expertTrainsFromExactFrozenTeacherContexts(R344B06TrainingNativeTest.java:272)
+
+INSTRUMENTATION_STATUS: stream=
+Error in expertTrainsFromExactFrozenTeacherContexts(com.ethk3.novaonepro.r952.R344B06TrainingNativeTest):
+java.lang.AssertionError: No rolling event substituted for training: expected 0, got 1
+	at com.ethk3.novaonepro.Field173NativeEvidence$Checks.require(Field173NativeEvidence.java:43)
+	at com.ethk3.novaonepro.Field173NativeEvidence$Checks.equal(Field173NativeEvidence.java:48)
+	at com.ethk3.novaonepro.r952.R344B06TrainingNativeTest.requireNoAuthority(R344B06TrainingNativeTest.java:921)
+	at com.ethk3.novaonepro.r952.R344B06TrainingNativeTest.lambda$expertTrainsFromExactFrozenTeacherContexts$15(R344B06TrainingNativeTest.java:376)
+	at com.ethk3.novaonepro.r952.R344B06TrainingNativeTest$$ExternalSyntheticLambda23.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.r952.R344B06TrainingNativeTest.expertTrainsFromExactFrozenTeacherContexts(R344B06TrainingNativeTest.java:272)
+
+INSTRUMENTATION_STATUS: test=expertTrainsFromExactFrozenTeacherContexts
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 124.742
+There was 1 failure:
+1) expertTrainsFromExactFrozenTeacherContexts(com.ethk3.novaonepro.r952.R344B06TrainingNativeTest)
+java.lang.AssertionError: No rolling event substituted for training: expected 0, got 1
+	at com.ethk3.novaonepro.Field173NativeEvidence$Checks.require(Field173NativeEvidence.java:43)
+	at com.ethk3.novaonepro.Field173NativeEvidence$Checks.equal(Field173NativeEvidence.java:48)
+	at com.ethk3.novaonepro.r952.R344B06TrainingNativeTest.requireNoAuthority(R344B06TrainingNativeTest.java:921)
+	at com.ethk3.novaonepro.r952.R344B06TrainingNativeTest.lambda$expertTrainsFromExactFrozenTeacherContexts$15(R344B06TrainingNativeTest.java:376)
+	at com.ethk3.novaonepro.r952.R344B06TrainingNativeTest$$ExternalSyntheticLambda23.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.r952.R344B06TrainingNativeTest.expertTrainsFromExactFrozenTeacherContexts(R344B06TrainingNativeTest.java:272)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

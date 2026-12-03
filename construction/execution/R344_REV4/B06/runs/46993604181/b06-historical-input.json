@@ -1,0 +1,70 @@
+{
+  "task": "678d059b7207c6f2ec712c0cdd906dbc201357a61632236b8019af0c67ce740f",
+  "input": "129c749b58ccfe9884070607d83b7ec51e2f742481495c0d24d2050c7b012f01",
+  "bytes": 105547,
+  "rows": 1671,
+  "overlappingRows": 1664,
+  "olderOnlyRows": 7,
+  "report211": {
+    "archive": "e0e3ffdb5a58a33175d6ee305d788bfaea3bd6186495c1828a0e1edddb6112b0",
+    "nested": "7a1bfecfb1499e511d1dabf7d01bc70d291464da07d17433f477672faae73f94",
+    "scope": "86d78bee1a481203f118bc26d155813793b3f5715e41dff59e20a39bf1fcb706"
+  },
+  "report220": {
+    "archive": "adbeffd5ebae9305cfbd2057589d882448bbf04a94e11e984eecf71bd3ca30bf",
+    "nested": "2d4307857cc0a544b4976487bdb43c0ed72ae08413dd80bfe0dc2065276ba1ac",
+    "scope": "87aec7f49b29270690241d184c0df7e65bc95361da45df0d501a4efff17b93cc"
+  },
+  "fileState": {
+    "kind": "file",
+    "path": "files/research-input-v2/129c749b58ccfe9884070607d83b7ec51e2f742481495c0d24d2050c7b012f01.scdev",
+    "state": "FILE_PRESENT",
+    "bytes": 105547,
+    "modifiedWallMs": 1795657110984,
+    "readable": true
+  },
+  "oldCursor": "FEATURES|884|16c69ec74bd98b4b3cd6ce6cc680b3743fe3b7187ac832db4160c9f515f4f878",
+  "oldGeneration": 24,
+  "candidate": "CP12-FAMILY-ebfcc38e32ef9155cf4cbae7",
+  "protocol": "ab1473934a4326bf05eeef4ed8e5dd015a0b4dddff7aeed7791e52e6dc5594da",
+  "action": "1b75dcb6745bbff2bbc0d669159523e34fae306e1f2ce6b1304cfa8c9eb1370d",
+  "findingRawRowIncluded": false,
+  "fieldPhoneFileReadAgain": false,
+  "signedDeviceTransfer": [
+    {
+      "case": "rule-input-0",
+      "exitCode": 0,
+      "chunkSha256": "46af1c760720816a41d4821d67f2a2e3ba32414254d24c89fdbaadb7f34247db",
+      "logSha256": "77f629e812e34e4bc180c2d156ac50ddca3dc9307f44eabd40f620317a1d8dcb",
+      "chunkBytes": 18000
+    },
+    {
+      "case": "rule-input-1",
+      "exitCode": 0,
+      "chunkSha256": "3f16b5d57976637cbb1049cbb25d5c6af04e60f222f945c75ca6d914aa0a8218",
+      "logSha256": "cd44818616335e9e7bd1940416ad35aab331cb8c244e714dd699d33c262602ec",
+      "chunkBytes": 18000
+    },
+    {
+      "case": "rule-input-2",
+      "exitCode": 0,
+      "chunkSha256": "f4f89ac83dc9c86af44ae8f2d4248b3ba128755b628d8550f3df35f7f89bdef2",
+      "logSha256": "5eb443b31f90a4b8545fb536829503853473fd78c86a85b3e5bb2cf38d29810e",
+      "chunkBytes": 18000
+    },
+    {
+      "case": "rule-input-3",
+      "exitCode": 0,
+      "chunkSha256": "5540d7805ea18ec5973f6f1d3151cc80bc6538836efd20d11c829f23158ea916",
+      "logSha256": "a8a4497065541ad41e7a136fe3e84d0365713a0d4ad427d435c8f8c443809bfa",
+      "chunkBytes": 18000
+    },
+    {
+      "case": "rule-input-4",
+      "exitCode": 0,
+      "chunkSha256": "d082775fc7c0b614919c54df62e21078a5ac8bd4c2a006de59edf7305cf73894",
+      "logSha256": "e3b93199ae9c709583cae8e8611b27d695c87f5ccf3635cb0056bedef23ebc69",
+      "chunkBytes": 16539
+    }
+  ]
+}

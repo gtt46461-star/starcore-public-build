@@ -1,0 +1,29 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R344B06TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.r952.R344B06TrainingNativeTest:
+INSTRUMENTATION_STATUS: test=stageExactRuleArchiveChunk
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"7923981da97cc4035c3cf73e0e1f8450f40ceb20","sourceTree":"bda535a87518172f438fe3663a083ac89f7bc2a5","apkSha256":"306ac1e5a64243421fc32bbaa2a5db4707f3cbdc2ae4d463ebd1742b824a1bcd","run":"46993604181","batch":"B06","case":"rule-input-4","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Readback={"sourceCommit":"7923981da97cc4035c3cf73e0e1f8450f40ceb20","sourceTree":"bda535a87518172f438fe3663a083ac89f7bc2a5","apkSha256":"306ac1e5a64243421fc32bbaa2a5db4707f3cbdc2ae4d463ebd1742b824a1bcd","run":"46993604181","batch":"B06","case":"rule-input-4","dataScope":{"role":"ENGINEERING_SYNTHETIC","target":null,"cutoff":null,"databaseIdentity":null,"notApplicableReason":"Transfer only within the isolated signed test scope"},"readback":{"archiveChunk":{"count":5,"index":4,"sha256":"d082775fc7c0b614919c54df62e21078a5ac8bd4c2a006de59edf7305cf73894","bytes":16539}}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"7923981da97cc4035c3cf73e0e1f8450f40ceb20","sourceTree":"bda535a87518172f438fe3663a083ac89f7bc2a5","apkSha256":"306ac1e5a64243421fc32bbaa2a5db4707f3cbdc2ae4d463ebd1742b824a1bcd","run":"46993604181","batch":"B06","case":"rule-input-4","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":3,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R344B06TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=stageExactRuleArchiveChunk
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 0.006
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1

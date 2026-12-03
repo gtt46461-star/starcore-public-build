@@ -1,0 +1,77 @@
+{
+  "batch": "B06",
+  "run": 46993604181,
+  "buildJob": 143866919158,
+  "publishJob": 143904908486,
+  "source": "7923981da97cc4035c3cf73e0e1f8450f40ceb20",
+  "dispatch": "86f7920ab410ccc729f8c5e7c96779e356fb5971",
+  "buildStatus": "FAILURE_ANDROID_NATIVE",
+  "publicationStatus": "SKIPPED",
+  "accepted": false,
+  "signedOriginalArtifact": 15669848870,
+  "signedOriginalReopened": true,
+  "deviceObservationsArtifact": 15669359912,
+  "apkVersionCode": 577311256,
+  "apkBytes": 30051689,
+  "apkSha256": "306ac1e5a64243421fc32bbaa2a5db4707f3cbdc2ae4d463ebd1742b824a1bcd",
+  "certificateSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+  "upgrade": {
+    "tableReadbackCount": 7,
+    "previous": {
+      "apkSha256": "6da7dd41b4c27354d00d9cd0d10b15fdce8487f8e8df29a29a1a75da6a0a6587",
+      "uid": 10145,
+      "versionCode": 577311255
+    },
+    "observed": {
+      "apkSha256": "306ac1e5a64243421fc32bbaa2a5db4707f3cbdc2ae4d463ebd1742b824a1bcd",
+      "uid": 10145,
+      "versionCode": 577311256
+    }
+  },
+  "nativeVerified": [
+    "continuous",
+    "lineage-refusals",
+    "restart",
+    "rule"
+  ],
+  "nativeFailures": {
+    "kernels": "FIELD211_B01_INSTRUMENTATION_FAILED",
+    "owner": "FIELD211_B01_INSTRUMENTATION_FAILED",
+    "expert": "FIELD211_B01_INSTRUMENTATION_FAILED",
+    "kill-before": "R344_B06_EXPECTED_DEATH_kill-before",
+    "kill-after": "R344_B06_EXPECTED_DEATH_kill-after"
+  },
+  "actualFailureOriginals": {
+    "kernels": "b06-native-kernels.log:15 signed DEX library Optional method absent",
+    "owner": "b06-native-owner.log:15 initial suite fixture filled the unchanged TRAIN queue",
+    "expert": "b06-native-expert.log:15 unrelated durable rolling event observed after original development model readback",
+    "kill-before": "b06-native-kill-before.log:19 fault callback branch did not execute",
+    "kill-after": "b06-native-kill-after.log:15 real completed feature row at restart, before-commit interruption was not triggered"
+  },
+  "originals": {
+    "CI_BUILD_RECEIPT.json": "9a84cb333da4b1bd01cd4c22bcf5d5f82c2964d61d86a1ade962cbadb07c6f70",
+    "b01-scenario-outcomes.json": "cc9d127beb4cf20b17a6dd0b318d799639c611d17a01a0307f395deb9b34fc23",
+    "b02-field211-predecessor-upgrade.json": "330b007a523ca67cca2d82982d3ebd2da130857df1ecf20e8a783eff23b0c4de",
+    "b06-b05-signed-regression.json": "81d744c51a5d70ac075de8d209887a068fff9b0f424d979e656ca9b3de457548",
+    "b06-historical-input.json": "535e42e8577dabdb94f3ff04264a37682d477abdde34ecfdd003be861d968c57",
+    "b06-native-continuous.log": "10aa2dc9071097d8689e8d49c6a3b05c2de8200a65a722ef20a9ed84783a3b56",
+    "b06-native-expert.log": "3fb5d37a5af704462fee214e8db05a732484525b778cb42c3e06b30d16f4c6c8",
+    "b06-native-kernels.log": "cca9f8d56a3c577ff0d1aa5d330436ee08bf8815ae9f271f1e7dc64824e786d2",
+    "b06-native-kill-after.log": "efd597c760f630f670a5170e188ec0301fa4ac1cf6a847cd171e8ab6a16041c1",
+    "b06-native-kill-before.log": "153e02bfcb72b33f1d9bc59125bacf93b86cc2adfc94cdfbb94ca6be9b72ca52",
+    "b06-native-lineage-refusals.log": "769720a681fc8c7c991ad9fd56d788fe0c6adc520a6a0fdf597f23e3f714ed70",
+    "b06-native-owner.log": "65c2bd56eff272f2b560989aa8dc829914c5b8033f7ed9a0333d622bf584cffb",
+    "b06-native-restart.log": "39ba5539b73f6d38cfce48078aa6d22d6f56c4f557f83d6ca950bd9635dadc55",
+    "b06-native-rule-input-0.log": "77f629e812e34e4bc180c2d156ac50ddca3dc9307f44eabd40f620317a1d8dcb",
+    "b06-native-rule-input-1.log": "cd44818616335e9e7bd1940416ad35aab331cb8c244e714dd699d33c262602ec",
+    "b06-native-rule-input-2.log": "5eb443b31f90a4b8545fb536829503853473fd78c86a85b3e5bb2cf38d29810e",
+    "b06-native-rule-input-3.log": "a8a4497065541ad41e7a136fe3e84d0365713a0d4ad427d435c8f8c443809bfa",
+    "b06-native-rule-input-4.log": "e3b93199ae9c709583cae8e8611b27d695c87f5ccf3635cb0056bedef23ebc69",
+    "b06-native-rule.log": "d8080a10cbdba0913519f6c5ce8984509eb6f21b96f3f3e38ef20c41ce8ebe31",
+    "b06-native.json": "f2e0ed900a3a68595e41d41159e5cde8edfb46bb1be9559ea5db105902938a09",
+    "independent-apksigner.txt": "6f9947fe7165ca174f7c6fe49f76537c4e975e65cf5f27cc351ff89aa6daafc9",
+    "independent-package.txt": "43f70a2f83a398c1a86a03a94eb25b4a68ab3f34d35f8ecb128c0c635329c65b",
+    "original-apksigner.txt": "6f9947fe7165ca174f7c6fe49f76537c4e975e65cf5f27cc351ff89aa6daafc9",
+    "original-package.txt": "88eb6b99d09a9dd2150496e3678263f73faa26103e3c890514bb58d678c1ecbe"
+  }
+}
