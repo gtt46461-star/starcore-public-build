@@ -154,9 +154,10 @@ public final class R344B06TrainingNativeTest {
                         // After observing competition, exercise the resource-available
                         // phase without replacing the R26 worker or any TRAIN lease.
                         // Only this isolated test's unrelated R27 pool is drained.
+                        Map<String,Object> writer = WriterHoldFaultsR31.snapshot();
                         if (competitionReleasedAt < 0 && now - sessionStart >= 120_000L && runtime.r27() != null
-                                && WriterHoldFaultsR31.deferResearch()) {
-                            pressureAtRelease.put("writer", WriterHoldFaultsR31.snapshot());
+                                && Boolean.TRUE.equals(writer.get("researchDeferred"))) {
+                            pressureAtRelease.put("writer", writer);
                             pressureAtRelease.put("elapsedMs", now - sessionStart);
                             runtime.r27().pool().close();
                             checks.require(runtime.r27().pool().awaitResourcesTerminatedR31(45_000L),
