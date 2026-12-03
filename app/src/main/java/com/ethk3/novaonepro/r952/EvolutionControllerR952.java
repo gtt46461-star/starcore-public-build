@@ -43,6 +43,15 @@ public final class EvolutionControllerR952 {
             }
             if(action.type.equals("HOLD"))return terminal(store,lease,action,"WAIT_FUTURE",null,action.reason);
             CandidateAstR952 parent=readParent(store.readable(),action.parent,action.parentHash),secondary=action.secondary.isEmpty()?null:readParent(store.readable(),action.secondary,action.secondaryHash);
+            // The proposal and later comparison both refer to the original frozen learner.
+            try (Cursor binding = store.readable().rawQuery(
+                    "SELECT 1 FROM research_cp4_frozen_lifetime l JOIN r967_frozen_candidate_all f"
+                    + " ON l.candidate_key='algorithm:'||f.candidate_id"
+                    + " WHERE l.lifetime_id=? AND f.learner_id=? LIMIT 1",
+                    new String[]{action.parentLife, action.parent})) {
+                if (!binding.moveToFirst())
+                    return terminal(store,lease,action,"REJECTED",null,"EVOLUTION_PARENT_LIFETIME_UNBOUND");
+            }
             MutationGraphCP12.Proposal stored=readProposal(store.readable(),action);
             List<AtomSpecCP4> registry;
             if (stored != null || parent.formatVersion == 3 && GRAPH_ONLY_OPERATORS.contains(action.operator)) {

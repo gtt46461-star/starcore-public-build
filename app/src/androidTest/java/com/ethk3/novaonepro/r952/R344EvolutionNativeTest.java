@@ -50,37 +50,21 @@ public final class R344EvolutionNativeTest {
                 String cutoff = store.getLatestDrawIssue();
                 String boundary = TargetIssueResolver.next(cutoff).targetIssue;
                 String evidence = V51ChecksumEngine.sha256("R344 independent graph mutation fixture");
-                String finding = V51ChecksumEngine.sha256(parentId + "|" + evidence);
-                Map<String, Object> input = new TreeMap<>();
-                input.put("parent_lifetime", parentId);
-                input.put("parent_id", parentId);
-                input.put("parent_hash", parent.structuralHash);
-                input.put("secondary_id", "");
-                input.put("secondary_hash", "");
-                input.put("reason", "R344_ENGINEERING_SUBTREE");
-                input.put("new_family", "");
-                input.put("train_std_by_node", Collections.emptyMap());
-                input.put("experts", Collections.emptyList());
-                String json = StrictCanonicalJson.writeContext(input);
-                String protocol = V51ChecksumEngine.sha256(json);
-                long seed = Long.parseUnsignedLong(protocol.substring(0, 16), 16);
-                String action = V51ChecksumEngine.sha256("RESEARCH_ACTION_CP12|" + finding + "|" + protocol + "|" + seed);
-                String identity = V51ChecksumEngine.sha256("CP12_ACTION_BOUNDARY|" + action + "|" + cutoff + "|"
-                        + boundary + "|" + evidence);
-                store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R344_MUTATION_FIXTURE", w -> {
-                    w.execSQL("INSERT INTO research_finding_v2 VALUES(?,'PK10',?,?,?,'R344_FIXTURE','P2',?,'{}',"
-                            + "'Engineering structure probe','Independent fixture','PLANNED',1,1)",
-                            new Object[]{finding, parentId, cutoff, cutoff, evidence});
-                    w.execSQL("INSERT INTO research_action_v2(action_id,finding_id,action_type,operator,"
-                            + "proposal_json,evidence_hash,seed,parent_hashes_json,protocol_hash,planned_endpoint,alpha_identity,state)"
-                            + " VALUES(?,?,'MUTATE','SUBTREE_MUTATION',?,?,?,?,?,360,'','PROPOSED')",
-                            new Object[]{action, finding, json, evidence, seed,
-                                    StrictCanonicalJson.writeContext(Collections.singletonList(parent.structuralHash)), protocol});
-                    w.execSQL("INSERT INTO research_action_input_boundary_cp12 VALUES(?,?,?,?,?,1)",
-                            new Object[]{action, cutoff, boundary, evidence, identity});
-                    ResearchTaskQueueR967.enqueue(w, "RESEARCH_ACTION", action, cutoff, protocol, protocol, action);
-                    return 0;
-                });
+                String lifetime;
+                try (Cursor row = db.rawQuery("SELECT l.lifetime_id FROM research_cp4_frozen_lifetime l"
+                        + " JOIN r967_frozen_candidate_all f ON l.candidate_key='algorithm:'||f.candidate_id"
+                        + " WHERE f.learner_id=? AND l.first_issue<=? ORDER BY l.first_issue,l.lifetime_id LIMIT 1",
+                        new String[]{parentId,cutoff})) {
+                    assertTrue("An original registered CP4 parent lifetime is required for this action",row.moveToFirst());
+                    lifetime=row.getString(0);
+                }
+                String action=enqueueMutation(store,parentId,parent,lifetime,cutoff,boundary,evidence);
+                String protocol;
+                try (Cursor row=db.rawQuery("SELECT protocol_hash FROM research_action_v2 WHERE action_id=?",new String[]{action})) {
+                    assertTrue(row.moveToFirst());
+                    protocol=row.getString(0);
+                }
+                checks.record("parentLifetime",lifetime);
                 String astHash, canonical;
                 awaitEvolution(store,action,false);
                 try (Cursor proposal = db.rawQuery("SELECT ast_hash,ast_json FROM research_action_proposal_cp12"
@@ -158,6 +142,77 @@ public final class R344EvolutionNativeTest {
                 store.close();
             }
         });
+    }
+
+    @Test public void refusesLearnerIdUsedAsAnUnregisteredFrozenLifetime() throws Exception {
+        Field173NativeEvidence.run((app,checks)->{
+            R342DevelopmentTestCases.independentFamilyRegistration(app);
+            DbStore store=new DbStore(app);
+            try {
+                SQLiteDatabase db=store.readable();
+                String id;
+                CandidateAstR952 parent;
+                try (Cursor row=db.rawQuery("SELECT candidate_id,ast FROM r952_candidate WHERE candidate_id LIKE 'CP12-FAMILY-%'",null)) {
+                    assertTrue(row.moveToFirst());
+                    id=row.getString(0);
+                    parent=CandidateAstR952.parse(row.getString(1));
+                }
+                String cutoff=store.getLatestDrawIssue(), boundary=TargetIssueResolver.next(cutoff).targetIssue;
+                String action=enqueueMutation(store,id,parent,id,cutoff,boundary,V51ChecksumEngine.sha256("R344 unregistered parent lifetime"));
+                long until=SystemClock.elapsedRealtime()+60_000;
+                String reason="";
+                do {
+                    R344B05CheckpointNativeTest.drainWriter(store);
+                    EvolutionControllerR952.drainActionCP12(store,System.nanoTime()+2_000_000_000L);
+                    try (Cursor row=db.rawQuery("SELECT last_error FROM research_action_v2 WHERE action_id=? AND state='REJECTED'",new String[]{action})) {
+                        if (row.moveToFirst()) { reason=row.getString(0); break; }
+                    }
+                    SystemClock.sleep(100);
+                } while (SystemClock.elapsedRealtime()<until);
+                checks.equal("EVOLUTION_PARENT_LIFETIME_UNBOUND",reason,"Original action owner rejects the unresolved parent");
+                checks.equal(0L,android.database.DatabaseUtils.longForQuery(db,"SELECT COUNT(*) FROM research_action_proposal_cp12 WHERE action_id=?",new String[]{action}),"Refused action has no proposal");
+                checks.equal(0L,android.database.DatabaseUtils.longForQuery(db,"SELECT COUNT(*) FROM "+ResearchTaskQueueR967.TABLE+" WHERE kind='TRAIN_CANDIDATE' AND authority_ref=?",new String[]{action}),"Refused action has no child training task");
+                checks.record("action",action);
+                checks.record("reason",reason);
+                checks.database("ENGINEERING_SYNTHETIC",boundary,store.getDrawByIssue(cutoff).openTime,RuntimeObservationScopeR341.databaseIdentity(db));
+            } finally {store.close();}
+        });
+    }
+
+    private static String enqueueMutation(DbStore store,String parentId,CandidateAstR952 parent,String lifetime,
+            String cutoff,String boundary,String evidence) {
+        String finding = V51ChecksumEngine.sha256(lifetime + "|" + parentId + "|" + evidence);
+        Map<String, Object> input = new TreeMap<>();
+        input.put("parent_lifetime", lifetime);
+        input.put("parent_id", parentId);
+        input.put("parent_hash", parent.structuralHash);
+        input.put("secondary_id", "");
+        input.put("secondary_hash", "");
+        input.put("reason", "R344_ENGINEERING_SUBTREE");
+        input.put("new_family", "");
+        input.put("train_std_by_node", Collections.emptyMap());
+        input.put("experts", Collections.emptyList());
+        String json = StrictCanonicalJson.writeContext(input);
+        String protocol = V51ChecksumEngine.sha256(json);
+        long seed = Long.parseUnsignedLong(protocol.substring(0, 16), 16);
+        String action = V51ChecksumEngine.sha256("RESEARCH_ACTION_CP12|" + finding + "|" + protocol + "|" + seed);
+        String identity = V51ChecksumEngine.sha256("CP12_ACTION_BOUNDARY|" + action + "|" + cutoff + "|"
+                + boundary + "|" + evidence);
+        store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R344_MUTATION_FIXTURE", w -> {
+            w.execSQL("INSERT INTO research_finding_v2 VALUES(?,'PK10',?,?,?,'R344_FIXTURE','P2',?,'{}',"
+                    + "'Engineering structure probe','Independent fixture','PLANNED',1,1)",
+                    new Object[]{finding, lifetime, cutoff, cutoff, evidence});
+            w.execSQL("INSERT INTO research_action_v2(action_id,finding_id,action_type,operator,"
+                    + "proposal_json,evidence_hash,seed,parent_hashes_json,protocol_hash,planned_endpoint,alpha_identity,state)"
+                    + " VALUES(?,?,'MUTATE','SUBTREE_MUTATION',?,?,?,?,?,360,'','PROPOSED')",
+                    new Object[]{action, finding, json, evidence, seed,
+                            StrictCanonicalJson.writeContext(Collections.singletonList(parent.structuralHash)), protocol});
+            w.execSQL("INSERT INTO research_action_input_boundary_cp12 VALUES(?,?,?,?,?,1)",
+                    new Object[]{action, cutoff, boundary, evidence, identity});
+            ResearchTaskQueueR967.enqueue(w, "RESEARCH_ACTION", action, cutoff, protocol, protocol, action);
+            return 0;
+        });
+        return action;
     }
 
     private static long populateUnrelatedAtoms(DbStore store,int position) {
