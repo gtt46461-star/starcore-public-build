@@ -77,7 +77,7 @@ public final class R344B06TrainingNativeTest {
             RuntimeCoordinatorR26 runtime = null;
             try {
                 SQLiteDatabase db = store.readable();
-                List<Models.Draw> history = history(1500);
+                List<Models.Draw> history = history(1500, System.currentTimeMillis() - 2_000L);
                 checks.equal(history.size(), R344B05CheckpointNativeTest.saveHistory(store, history),
                         "The real history owner commits the chronological engineering observations");
                 for (int page = 0; page < 4; page++) {
@@ -132,7 +132,8 @@ public final class R344B06TrainingNativeTest {
                 while (SystemClock.elapsedRealtime() < end && runtime.isRunning()) {
                     long now = SystemClock.elapsedRealtime();
                     if (now >= nextHealth) {
-                        nextHealth = now + 2000L;
+                        nextHealth = now + 5000L;
+                        store.requestLegacySchemaMigrationR31();
                         WriterHoldFaultsR31.drainControlSliceR32(store);
                     }
                     String observed = store.getState(ResearchTrainingHookRegistryR952.DEVELOPMENT_CLAIM_OBSERVATION_R344, "");
@@ -933,8 +934,11 @@ public final class R344B06TrainingNativeTest {
     }
 
     private static List<Models.Draw> history(int count) {
+        return history(count, 1_795_900_000_000L);
+    }
+
+    private static List<Models.Draw> history(int count, long latestOpen) {
         long first = TargetIssueResolver.sequenceOrdinalSU1("202611270001");
-        long latestOpen = 1_795_900_000_000L;
         List<Models.Draw> result = new ArrayList<>(count);
         for (int index = 0; index < count; index++) {
             Models.Draw draw = R343TrainingNativeTest.draw(TargetIssueResolver.fromSequenceOrdinalSU1(first + index), index);
