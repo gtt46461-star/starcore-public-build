@@ -1,0 +1,5 @@
+R344-032, candidate d12528c4d1d597e74d6bb41f6ad7adfa96bb5bb1. Replay against immutable candidate debug bytecode.
+An original 220 FREQUENCY graph passes its compiler. A copy with one changed original manifest spec hash is rejected by the same compiler, but the original SUBTREE_MUTATION proposer rebuilds its manifest and stages a valid-looking changed child. The current owner checks only the staged child and does not compile the archived parents. Correct both fresh and resumed action paths before acceptance. Native parameter control also attempted to mutate an immutable parsed node map.
+Command (from the directory containing the extracted FREQUENCY.ast and FREQUENCY.spec):
+java -cp ".:$src_classes:$sdk_api" com.ethk3.novaonepro.r952.ParentManifestProbe
+Exit 0 indicates that the controlled inconsistency was reproduced, not successful engineering acceptance.
