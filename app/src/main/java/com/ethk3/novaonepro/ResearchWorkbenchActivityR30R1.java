@@ -54,7 +54,7 @@ public final class ResearchWorkbenchActivityR30R1 extends Activity {
                         ui.post(() -> {
                             if (request != epoch || isFinishing()) return;
                             if (shown == 1) content.removeAllViews();
-                            try { addPanel(panel); }
+                            try { addPanel(spec.id,panel); }
                             catch (RuntimeException failure) {
                                 content.addView(text(panel.title + " 本图显示失败 " + failure.getClass().getSimpleName(), 13));
                             }
@@ -74,13 +74,13 @@ public final class ResearchWorkbenchActivityR30R1 extends Activity {
         ui.post(() -> { if (request == epoch && !isFinishing()) status.setText(message); });
     }
 
-    private void addPanel(Panel panel) {
+    private void addPanel(String id,Panel panel) {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setTag(panel.title.substring(0, 3));
+        card.setTag(id);
         card.addView(text(panel.title, 17));
         card.addView(text(stateText(panel.status) + (panel.reasonCode.isEmpty()?"":" · "+panel.reasonCode) + "\n" + panel.window, 12));
-        if (!"STATUS".equals(panel.kind)&&"HAS_DATA".equals(panel.displayState)) card.addView(new ResearchChartViewR82(this, panel));
+        if (panel.canDraw()) card.addView(new ResearchChartViewR82(this, panel));
         Button source = new Button(this);
         source.setText("查看来源与分析口径");
         source.setOnClickListener(v -> showDetails(panel));

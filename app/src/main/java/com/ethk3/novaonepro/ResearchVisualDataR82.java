@@ -37,6 +37,7 @@ public final class ResearchVisualDataR82 {
     public static final class Panel {
         public final String page,title,kind,source,window,note,status;
         public final String displayState,reasonCode,sourceScope;
+        public final int finitePointCount, drawableNodes, drawableEdges;
         public final List<String> matrixRows,matrixColumns;
         public final List<Point> points;
         public final List<Edge> edges;
@@ -48,7 +49,18 @@ public final class ResearchVisualDataR82 {
             this.window=safe(window);this.note=safe(note);this.status=safe(status);
             this.points=bounded(points,MAX_POINTS);this.edges=bounded(edges,MAX_EDGES);this.refs=bounded(refs,8);this.series=bounded(series,12);
             String reason=ReportSourceStateR341.reason(this.status);
-            boolean data=hasMeasurements(this.points,this.edges)&&!java.util.Arrays.asList("STALE","SOURCE_ERROR",
+            int samples=0;
+            java.util.Set<String> nodes=new java.util.LinkedHashSet<>();
+            for(Point point:this.points){
+                if("GRAPH".equals(this.kind)) nodes.add(point.label);
+                else if(drawableSample(this.kind,point)) samples++;
+            }
+            int links=0;
+            for(Edge edge:this.edges) if(nodes.contains(edge.from)&&nodes.contains(edge.to)) links++;
+            finitePointCount=samples;
+            drawableNodes=nodes.size();
+            drawableEdges=links;
+            boolean data=(samples>0||drawableNodes>0)&&!java.util.Arrays.asList("STALE","SOURCE_ERROR",
                     "WAITING_SOURCE","CANCELLED","TIMED_OUT","PERMISSION_DENIED").contains(reason);
             displayState=data?"HAS_DATA":reason.isEmpty()||"OBSERVED_EMPTY".equals(reason)?"EMPTY":"UNAVAILABLE";
             reasonCode=data&&reason.isEmpty()?"":reason.isEmpty()?"OBSERVED_EMPTY":reason;
@@ -60,15 +72,37 @@ public final class ResearchVisualDataR82 {
         public Panel(String page,String title,String kind,String source,String window,String note,String status,List<Point> points,List<Edge> edges) {
             this(page,title,kind,source,window,note,status,points,edges,null,null);
         }
-        public Panel(Panel p,List<String> rows,List<String> columns){this.page=p.page;this.title=p.title;this.kind=p.kind;this.source=p.source;this.window=p.window;this.note=p.note;this.status=p.status;this.displayState=p.displayState;this.reasonCode=p.reasonCode;this.sourceScope=p.sourceScope;this.points=p.points;this.edges=p.edges;this.refs=p.refs;this.series=p.series;this.matrixRows=bounded(rows,120);this.matrixColumns=bounded(columns,120);if(!matrixRows.isEmpty()&&!matrixColumns.isEmpty()&&matrixRows.size()*matrixColumns.size()!=points.size())throw new IllegalArgumentException("MATRIX_AXIS_CELL_SHAPE");}
+        public Panel(Panel p,List<String> rows,List<String> columns){this.page=p.page;this.title=p.title;this.kind=p.kind;this.source=p.source;this.window=p.window;this.note=p.note;this.status=p.status;this.finitePointCount=p.finitePointCount;this.drawableNodes=p.drawableNodes;this.drawableEdges=p.drawableEdges;this.displayState=p.displayState;this.reasonCode=p.reasonCode;this.sourceScope=p.sourceScope;this.points=p.points;this.edges=p.edges;this.refs=p.refs;this.series=p.series;this.matrixRows=bounded(rows,120);this.matrixColumns=bounded(columns,120);if(!matrixRows.isEmpty()&&!matrixColumns.isEmpty()&&matrixRows.size()*matrixColumns.size()!=points.size())throw new IllegalArgumentException("MATRIX_AXIS_CELL_SHAPE");}
 
-        private static boolean hasMeasurements(List<Point> points,List<Edge> edges){
-            if(!edges.isEmpty())return true;
-            for(Point point:points){
-                if(Double.isFinite(point.value)||Double.isFinite(point.lower)||Double.isFinite(point.upper)||Double.isFinite(point.open))return true;
-                if(point.stack!=null)for(double value:point.stack)if(Double.isFinite(value))return true;
+        public boolean canDraw() {
+            return "HAS_DATA".equals(displayState) && !"STATUS".equals(kind);
+        }
+
+        private static boolean drawableSample(String kind, Point p) {
+            switch(kind) {
+                case "STATUS": return false;
+                case "CANDLE": return Double.isFinite(p.value) && Double.isFinite(p.open)
+                        && Double.isFinite(p.lower) && Double.isFinite(p.upper);
+                case "LINE3":
+                case "TRIPLE": return Double.isFinite(p.value) || Double.isFinite(p.open) || Double.isFinite(p.expected);
+                case "STACK":
+                case "LINES":
+                    if(p.stack!=null) for(double v:p.stack)
+                        if(Double.isFinite(v) && (!"STACK".equals(kind) || v>0)) return true;
+                    return false;
+                case "RELIABILITY": return Double.isFinite(p.value) && Double.isFinite(reliabilityPrediction(p));
+                default: return Double.isFinite(p.value);
             }
-            return false;
+        }
+
+        public static double reliabilityPrediction(Point p) {
+            if(Double.isFinite(p.expected) && p.expected>=0 && p.expected<=1) return p.expected;
+            try {
+                double x=Double.parseDouble(p.label.substring(p.label.indexOf(':')+1));
+                return x>=0 && x<=1 ? x : Double.NaN;
+            } catch(NumberFormatException invalid) {
+                return Double.NaN;
+            }
         }
     }
     public static final class Dashboard {

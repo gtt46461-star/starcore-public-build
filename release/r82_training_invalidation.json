@@ -330,12 +330,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "13beab90c887cd6c8c21f083df2b58ee23cb745ffdc80a6a80e62c4991f62b30",
+      "after_sha256": "b807fc8ba16d99f514ebe2ffbe1bc4e08e3a98d6b0c10289d1204ece1f1c92f8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ChartsActivityR83.java",
-      "rationale": "Render only observed finite chart data and show the individual source absence stale or read problem.",
-      "reviewer": "R34.1 B11 observed scope and compressed delivery round-trip review"
+      "rationale": "Render only observed finite chart data and show the individual source absence stale or read problem. R344-039 count drawable accepted UI panels by registry identifier.",
+      "reviewer": "STARCORE B08 REV4"
     },
     {
       "after_role": "PRESENTATION",
@@ -1590,12 +1590,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "5d2eea2e54eccb9035036acedda82f87d4fdadeb6f37507dc14342d2f3a029ee",
+      "after_sha256": "e1c633deebf47b5bc8009d767a46ec25c5aa8c39bcf4f308da8d02ce70f49cdb",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchTablesActivityR31.java",
-      "rationale": "R335 B05 精确源码复核：ResearchTablesActivityR31.java。查size+1确定真实hasMore；独立COUNT匹配过滤；读取期间data_version变更返回RETRY；byte截断使用实际shown前进；UI保存view/role/offset并在onStart恢复，epoch/超时清理防旧响应覆盖。 旧SQLite空PRAGMA按能力不可用明示，维持实时读页，不假0不抛缺版本阻断全部表。 保留旧证据与DEV原件；本次采用原R82失效机制，新规则不继承任何旧资格、证书或自然成绩。",
-      "reviewer": "R335 collaborative source audit (AI-assisted; not a device or qualification sign-off)"
+      "rationale": "R335 B05 精确源码复核：ResearchTablesActivityR31.java。查size+1确定真实hasMore；独立COUNT匹配过滤；读取期间data_version变更返回RETRY；byte截断使用实际shown前进；UI保存view/role/offset并在onStart恢复，epoch/超时清理防旧响应覆盖。 旧SQLite空PRAGMA按能力不可用明示，维持实时读页，不假0不抛缺版本阻断全部表。 保留旧证据与DEV原件；本次采用原R82失效机制，新规则不继承任何旧资格、证书或自然成绩。 R344-039 remember the page boundaries returned for the selected query.",
+      "reviewer": "STARCORE B08 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -1608,12 +1608,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "aafd05fcffead0af2e2791fce40e14faa00596fbc704b5242ff2838936d053b0",
+      "after_sha256": "5d794fc9a83292b91d21749bf8662693ceee23bf98e6f4ad92c1775dbf05f61c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchVisualDataR82.java",
-      "rationale": "Represent panel data empty and unavailable states with explicit staleness and deadline reasons while preserving genuine zero.",
-      "reviewer": "R34.1 B11 observed scope and compressed delivery round-trip review"
+      "rationale": "Represent panel data empty and unavailable states with explicit staleness and deadline reasons while preserving genuine zero. R344-039 classify finite input using the existing plotting semantics for each kind.",
+      "reviewer": "STARCORE B08 REV4"
     },
     {
       "after_role": "PRESENTATION",
@@ -1635,12 +1635,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f63128fed58df29d14719020c056bd9398a3c2e0bc745787545fae9771184476",
+      "after_sha256": "3864d0a0bbf947ec978155bf85ab3104e7e6867e56bbbbc10fecc5bc53b29104",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchActivityR30R1.java",
-      "rationale": "Present chart source state per recorded panel without drawing unknown or stale series as valid current data.",
-      "reviewer": "R34.1 B11 observed scope and compressed delivery round-trip review"
+      "rationale": "Present chart source state per recorded panel without drawing unknown or stale series as valid current data. R344-039 use the registered research view identity and shared drawable predicate.",
+      "reviewer": "STARCORE B08 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -2553,12 +2553,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "6f6aa326b447bb1f98858849e74cbd31c9e96348b3894b378a5ee85919d43e80",
+      "after_sha256": "2e7a4eb513aa35d24a71c1424bae6d6e298c162e3aa2e9345ea6b2f2d4b5a351",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchChartViewR82.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification. R344-039 share eligibility and reliability coordinates between rendering and selection.",
+      "reviewer": "STARCORE B08 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -5784,12 +5784,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3b9bed7d11a7d3c9d0316f6365d8fb878bce3e22a105ef1b78b8485c68db3758",
+      "after_sha256": "3821ea362587c86b54b720621b05a9690e929b9d0eca3e3e46b64c20023bce6a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
-      "rationale": "Signed Android chart execution found that the R18 overview queries the exact REAL receipt table before that optional source is installed. Preserve the explicit missing-source reason and available lineage, refresh when the source appears, and retain the exact attribution joins when the source is installed.",
-      "reviewer": "STARCORE R34.3-173 construction correction R343-040"
+      "rationale": "Signed Android chart execution found that the R18 overview queries the exact REAL receipt table before that optional source is installed. Preserve the explicit missing-source reason and available lineage, refresh when the source appears, and retain the exact attribution joins when the source is installed. R344-042 display only original verified historical pair values and recorded bounds.",
+      "reviewer": "STARCORE B08 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -5811,12 +5811,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c067b8ff3280c2e5749f1358fc8e637482651a7ce81e694209638c9a68adbed4",
+      "after_sha256": "fe30790de82bc1dce72bf6767d59ae1166794d6e3a74c767a10a5dbb1be04d0a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchProvenanceGraphR30R1.java",
-      "rationale": "Bind actual gradient transition originals to exact checkpoint, input, role and model version read by the strategy.",
-      "reviewer": "STARCORE R34.2 B08 source review"
+      "rationale": "Bind actual gradient transition originals to exact checkpoint, input, role and model version read by the strategy. R344-040 read the exact authorized trade and settlement in the existing research graph.",
+      "reviewer": "STARCORE B08 REV4"
     },
     {
       "after_role": "POLICY",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "5485f7cf5d5b13a989644dc3513aa5e5338a94a50272e961c275e08a947b5d9f",
+  "reviewed_input_provenance_sha256": "e715dc4ed6339648e6eff09f8fb9efcd0d90a7452c6785aa3488871e4cad6e59",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

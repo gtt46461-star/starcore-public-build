@@ -32,6 +32,7 @@ public final class ChartsActivityR83 extends Activity {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private LinearLayout charts;
     private TextView status;
+    private int drawablePanels;
     private TextView actionStatus;
     private Future<?> future;
     private final java.util.concurrent.atomic.AtomicBoolean historyImportBusyR31 = new java.util.concurrent.atomic.AtomicBoolean();
@@ -133,7 +134,6 @@ public final class ChartsActivityR83 extends Activity {
                      SQLiteDatabase db = SQLiteDatabase.openDatabase(file.getAbsolutePath(), null, SQLiteDatabase.OPEN_READONLY)) {
                     ChartsRepositoryR27.Page page = new ChartsRepositoryR27.Page(db);
                     int count = 0;
-                    int withData = 0;
                     int timeouts = 0;
                     for (String id : ids) {
                         ChartRegistryR31.Entry source = ChartRegistryR31.find(id);
@@ -141,17 +141,22 @@ public final class ChartsActivityR83 extends Activity {
                                 "本图读取超时，可点刷新重试。", "READ_TIMEOUT", null, null);
                         Panel panel = ChartPageReadR34.panel(cancel, ui, READ_TIMEOUT_MS,
                                 item -> page.read(id, item), timedOut);
-                        if (!panel.points.isEmpty() || !panel.edges.isEmpty() || !panel.matrixRows.isEmpty()) withData++;
                         if ("READ_TIMEOUT".equals(panel.status)) timeouts++;
-                        final int n = ++count, data = withData, late = timeouts;
+                        final int n = ++count, late = timeouts;
                         ui.post(() -> {
                             if (epoch != generation || isFinishing()) return;
-                            if (n == 1) charts.removeAllViews();
-                            try { addPanel(panel); }
+                            if (n == 1) {
+                                charts.removeAllViews();
+                                drawablePanels = 0;
+                            }
+                            try {
+                                addPanel(id, panel);
+                                if (panel.canDraw()) drawablePanels++;
+                            }
                             catch (RuntimeException failure) {
                                 charts.addView(text(panel.title + " 本图显示失败 " + failure.getClass().getSimpleName(), 13, muted));
                             }
-                            status.setText("已读取 " + n + "/" + ids.size() + " 张图，有绘图数据 " + data + " 张，读取超时 " + late + " 张。");
+                            status.setText("已读取 " + n + "/" + ids.size() + " 张图，有绘图数据 " + drawablePanels + " 张，读取超时 " + late + " 张。");
                         });
                     }
                 }
@@ -173,10 +178,11 @@ public final class ChartsActivityR83 extends Activity {
         });
     }
 
-    private void addPanel(Panel panel) {
+    private void addPanel(String id, Panel panel) {
         {
             LinearLayout card = new LinearLayout(this);
             card.setOrientation(LinearLayout.VERTICAL);
+            card.setTag(id);
             GradientDrawable bg = new GradientDrawable();
             bg.setColor(Color.rgb(19, 34, 53));
             bg.setCornerRadius(dp(12));
@@ -187,7 +193,7 @@ public final class ChartsActivityR83 extends Activity {
             head.setTypeface(null, Typeface.BOLD);
             card.addView(head);
             card.addView(text(panel.window + (panel.reasonCode.isEmpty()?"":"｜"+statusText(panel.status)+" · "+panel.reasonCode), 12, muted));
-            if (!"STATUS".equals(panel.kind)&&"HAS_DATA".equals(panel.displayState)) card.addView(new ResearchChartViewR82(this, panel));
+            if (panel.canDraw()) card.addView(new ResearchChartViewR82(this, panel));
             card.addView(text("怎么看：" + panel.note, 12, muted));
             charts.addView(card, params);
         }
