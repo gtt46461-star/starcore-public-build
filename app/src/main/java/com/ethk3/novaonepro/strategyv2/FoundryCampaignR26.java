@@ -170,7 +170,8 @@ public final class FoundryCampaignR26 {
             if (!"R26F23".equals(member.kind)) continue;
             String dependency = FamilyRegistryR26.originalTeacherDependencyR344(member.params);
             if (!dependency.isEmpty()) throw new IllegalArgumentException(dependency);
-            if (!member.params.equals(FamilyRegistryR26.legacyBinding())) {
+            // The legal birth snapshot and cutoff belong to the candidate. The registry binds the teacher only.
+            if (!FamilyRegistryR26.originalTeacherDependencyR344(FamilyRegistryR26.legacyBinding()).isEmpty()) {
                 claims.get().reason("F23_ORIGINAL_TEACHER_NOT_BOUND");
                 return 0;
             }

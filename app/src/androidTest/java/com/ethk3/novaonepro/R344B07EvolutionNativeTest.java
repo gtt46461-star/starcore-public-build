@@ -200,6 +200,9 @@ public final class R344B07EvolutionNativeTest {
             LegacyTeacherOwnerR26.register(app);
             Map<String,String> binding = FamilyRegistryR26.legacyBinding();
             checks.equal("", FamilyRegistryR26.originalTeacherDependencyR344(binding), "Official archived bytes, teacher, ABI and state");
+            ModelGenomeSU2 born = FamilyRegistryR26.genome("F23").bindBirth(StatsR27.sha256("frozen numerical research input"), 123L);
+            checks.require(born.members.get(0).params.containsKey("_birth_snapshot"),"Teacher-bound candidate retains its own birth metadata");
+            checks.equal("",FamilyRegistryR26.originalTeacherDependencyR344(born.members.get(0).params),"Birth metadata preserves the original teacher identity");
             String[][] faults = {{"abi","F23_BINDING_ABI"},{"scope","F23_BINDING_ROLE"},
                     {"asset","F23_ORIGINAL_ARCHIVE_SHA256"},{"teacher","F23_ORIGINAL_TEACHER_HASH"},
                     {"state","F23_ORIGINAL_STATE_DIGEST"}};
@@ -261,4 +264,78 @@ public final class R344B07EvolutionNativeTest {
             checks.noDatabase("ENGINEERING_SYNTHETIC", "Instrumented original asset VM, temporal frame and model serialization");
         });
     }
+    @Test public void foundryReopensModelBoundToTheOriginalTeacherCheckpoint() throws Exception {
+        Field173NativeEvidence.run((app,checks)->{
+            DbStore store=new DbStore(app);
+            try {
+                initialize(store);
+                LegacyTeacherOwnerR26.register(app);
+                RuntimeCoordinatorR26.Claim claim = new RuntimeCoordinatorR26.Claim("b07-engineering-foundry","B07_ENG",1,0);
+                store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(DatabaseCoordinator.WriteContext.of(
+                        DatabaseCoordinator.WriteClass.MIGRATION,"B07_FOUNDRY_SCHEMA"),db->{
+                    com.ethk3.novaonepro.R31FixtureSchemaOwners.installSu1WithinWriterR31(db);
+                    StrategySchemaSU2.ensure(db);
+                    HypothesisStoreR31.installWithinMigrationR31(db);
+                    for(String ddl:ColdRebirthSchemaR34.DDL)db.execSQL(ddl);
+                    long now=System.currentTimeMillis();
+                    String boot=IssueTimelineWriterR30.bootId();
+                    db.execSQL("INSERT INTO r26_session VALUES('B07_ENG',1,?,'RUNNING',?,0)",new Object[]{boot,now});
+                    db.execSQL("INSERT INTO r26_task(task_id,lane,mechanism,fence,lease_until,owner,status) VALUES(?,'P2','test',1,?,'B07_ENG','RUNNING')",
+                            new Object[]{claim.task,now+600000});
+                    db.execSQL("INSERT INTO r31_task_lease VALUES(?,'B07_ENG',1,?,?,0)",
+                            new Object[]{claim.task,boot,android.os.SystemClock.elapsedRealtime()+600000L});
+                    RuntimeCoordinatorR26.requireFence(db,claim);
+                    return 0;
+                });
+                List<com.ethk3.novaonepro.Models.Draw> rows=new ArrayList<>();
+                long latest=System.currentTimeMillis()-5000;
+                long first=TargetIssueResolver.sequenceOrdinalSU1("202610270001");
+                for(int i=0;i<80;i++){
+                    com.ethk3.novaonepro.Models.Draw draw=new com.ethk3.novaonepro.Models.Draw();
+                    draw.issue=TargetIssueResolver.fromSequenceOrdinalSU1(first+i);
+                    draw.openTime=latest-(79-i)*60_000L;draw.fetchTime=draw.openTime+100L;draw.numbers=new int[10];
+                    for(int pos=0;pos<10;pos++)draw.numbers[pos]=(i+pos)%10+1;
+                    rows.add(draw);
+                }
+                checks.equal(rows.size(),com.ethk3.novaonepro.R344B05CheckpointNativeTest.saveHistory(store,rows),"Original research input");
+                FoundryCampaignR26.Snapshot original=FoundryCampaignR26.capture(store);
+                checks.require(original!=null,"Original history capture");
+                byte[] bytes=original.encode();
+                String source=LiveStateR26.hash(bytes), campaign="B07_ENG:"+source;
+                ModelGenomeSU2 model=FamilyRegistryR26.genome("F23").bindBirth(source,original.through);
+                store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("B07_ENGINEERING_FOUNDRY_INPUT",db->{
+                    db.execSQL("INSERT INTO r26_foundry VALUES(?,?,?,?,'RUNNING',?,?,?)",new Object[]{campaign,source,original.through,
+                            bytes,System.currentTimeMillis(),com.ethk3.novaonepro.ResearchSemanticsGeneratedR967.TRAINING_RULE_SHA256,original.ordinal[0]});
+                    db.execSQL("INSERT INTO r26_candidate(campaign_id,policy_hash,canonical_text,cursor,state_hash,checkpoint_hash,status,operation,service_cpu_ms) VALUES(?,?,?,0,'',?,'READY','REGISTERED_SEED',0)",
+                            new Object[]{campaign,model.key(),model.text(),"B07_ENG:"+model.key()});
+                    return 0;
+                });
+                SQLiteDatabase db=store.readable();
+                long until=android.os.SystemClock.elapsedRealtime()+360_000L;
+                while(android.database.DatabaseUtils.longForQuery(db,"SELECT cursor FROM r26_candidate WHERE policy_hash=?",
+                        new String[]{model.key()})<40){
+                    checks.require(android.os.SystemClock.elapsedRealtime()<until,"F23 must commit samples after causal VM warmup");
+                    com.ethk3.novaonepro.R344B05CheckpointNativeTest.drainWriter(store);
+                    FoundryCampaignR26.step(store,()->claim,new BudgetTokenSU1(30_000,100_000_000,()->false));
+                }
+                try(Cursor c=db.rawQuery("SELECT c.cursor,c.state,c.state_hash,c.checkpoint_hash,s.source_hash,s.batch_checkpoint,s.kernel_update"
+                        +" FROM r26_candidate c JOIN r26_training_step s ON s.policy_hash=c.policy_hash AND s.batch_checkpoint=c.checkpoint_hash"
+                        +" JOIN r26_checkpoint_artifact a ON a.checkpoint_hash=s.batch_checkpoint AND a.policy_hash=c.policy_hash"
+                        +" WHERE c.policy_hash=? ORDER BY s.kernel_update DESC LIMIT 1",new String[]{model.key()})){
+                    checks.require(c.moveToFirst(),"The original candidate, training step and retained checkpoint join");
+                    LiveStateR26 restored=LiveStateR26.decode(model.text(),CheckpointArtifactsR26.resolve(store,c.getBlob(1)),c.getString(2));
+                    OnlineModelsSU2.Model student=restored.hub.models.values().iterator().next();
+                    checks.require(student instanceof DistillationFamilyR26,"Reopened exact legacy-teacher student");
+                    checks.equal(c.getLong(6),((TrainingDiagnosticsR26)student).completedTrainingUpdates(),"Reopened numerical counter");
+                    checks.equal(source,c.getString(4),"Actual frozen source digest");
+                    checks.require(TrainingStepStoreR26.verify(db),"Durable numerical receipts validate");
+                    checks.record("checkpoint",c.getString(5)); checks.record("state",c.getString(2));
+                    checks.record("trainingSteps",c.getLong(6));checks.record("cursor",c.getInt(0));
+                    checks.record("source",source);checks.record("student",model.key());checks.record("binding",FamilyRegistryR26.legacyBinding());
+                }
+                checks.database("ENGINEERING_SYNTHETIC",rows.get(rows.size()-1).issue,latest,RuntimeObservationScopeR341.databaseIdentity(db));
+            } finally {store.close();}
+        });
+    }
+
 }

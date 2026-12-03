@@ -13,6 +13,7 @@ import uuid
 METHODS = {
     "graph": "r952.R344EvolutionNativeTest#durableGraphMutationReachesDirectorWithAnOversizedUnrelatedRoster",
     "transfer": "strategyv2.R344B07EvolutionNativeTest#transfersObservedRuleAndReopensTheBornChildAndScore",
+    "foundry": "strategyv2.R344B07EvolutionNativeTest#foundryReopensModelBoundToTheOriginalTeacherCheckpoint",
     "teacher": "strategyv2.R344B07EvolutionNativeTest#originalTeacherTrainsAndRejectsWrongDependenciesAndLateInputs",
     "rolling": "r952.R343TrainingNativeTest#learnedFamilyRollsAfterAnOwnedPredictAndSettleCycle",
 }
@@ -27,7 +28,7 @@ FORMAL = {
     "R344-032": ("field211-b07-creation-routes-valid.json", "field211-b07-creation-routes-reject.json", ("graph","transfer")),
     "R344-033": ("b07-typed-transfer-valid.json", "b07-typed-transfer-reject.json", ("transfer",)),
     "R344-034": ("b07-rolling-valid.json", "b07-rolling-reject.json", ("rolling","roll-input","roll-control-copy",*PHASES,"roll-reopen","roll-control")),
-    "R344-035": ("b07-original-teacher-valid.json", "b07-original-teacher-reject.json", ("teacher",)),
+    "R344-035": ("b07-original-teacher-valid.json", "b07-original-teacher-reject.json", ("teacher","foundry")),
 }
 
 
@@ -105,6 +106,9 @@ def stages(case, values):
                     "rollingProtocol","rollingInput","rollingModel","rollingReceipt","settledEvent","publicationHash"))
                 and values["optimizerSteps"] > 0 and values["rollingOptimizerSteps"] > 0
                 and values["learner"] != values["frozenEvaluation"], "ROLLING_PUBLICATION")
+    elif case == "foundry":
+        require(values["trainingSteps"]>0 and values["cursor"]>=40 and all(checked(values[k]) for k in ("checkpoint","state","source","student"))
+                and values["binding"]["teacher"]=="036321b4cc3a9848bbf2fbcdc4604177d61887353c2aa52531264b941f73fae0","DURABLE_ORIGINAL_STUDENT")
     elif case == "teacher":
         audit = values["teacherAudit"]
         require(values["binding"]["asset"] == "3697570b8db5ad0b14285685e7c2c12712dd02433d7efa6019e123838100ef80"

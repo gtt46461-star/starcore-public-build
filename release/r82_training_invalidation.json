@@ -3930,7 +3930,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6d092b404792a7da0857164b4cc6fc7b89b0962152de904a75c2dcba4de9dc73",
+      "after_sha256": "68b381062422fe1f9ff85fe99887093d33671292d8b2da9753ffe934317d0c8e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FoundryCampaignR26.java",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "0b6b738844fe8e29e7b35e2cb07b1e7b4678d8f63aef4de062c526d6046aa1c5",
+  "reviewed_input_provenance_sha256": "3e9d521e8bf700ca14099b0af7e0f7148f5d73b8b36b4e629be8953fce48112f",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
