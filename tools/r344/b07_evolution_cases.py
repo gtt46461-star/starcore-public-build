@@ -12,6 +12,7 @@ import uuid
 
 METHODS = {
     "graph": "r952.R344EvolutionNativeTest#durableGraphMutationReachesDirectorWithAnOversizedUnrelatedRoster",
+    "graph-refusal": "r952.R344EvolutionNativeTest#refusesLearnerIdUsedAsAnUnregisteredFrozenLifetime",
     "transfer": "strategyv2.R344B07EvolutionNativeTest#transfersObservedRuleAndReopensTheBornChildAndScore",
     "foundry": "strategyv2.R344B07EvolutionNativeTest#foundryReopensModelBoundToTheOriginalTeacherCheckpoint",
     "teacher": "strategyv2.R344B07EvolutionNativeTest#originalTeacherTrainsAndRejectsWrongDependenciesAndLateInputs",
@@ -25,7 +26,7 @@ METHODS.update({"roll-input":ROLLING+"prepareIdenticalRollingRecoveryInputs",
                 "roll-reopen":ROLLING+"finishRollingAfterRestartOrOnContinuousControl",
                 "roll-control":ROLLING+"finishRollingAfterRestartOrOnContinuousControl"})
 FORMAL = {
-    "R344-032": ("field211-b07-creation-routes-valid.json", "field211-b07-creation-routes-reject.json", ("graph","transfer")),
+    "R344-032": ("field211-b07-creation-routes-valid.json", "field211-b07-creation-routes-reject.json", ("graph","graph-refusal","transfer")),
     "R344-033": ("b07-typed-transfer-valid.json", "b07-typed-transfer-reject.json", ("transfer",)),
     "R344-034": ("b07-rolling-valid.json", "b07-rolling-reject.json", ("rolling","roll-input","roll-control-copy",*PHASES,"roll-reopen","roll-control")),
     "R344-035": ("b07-original-teacher-valid.json", "b07-original-teacher-reject.json", ("teacher","foundry")),
@@ -90,12 +91,14 @@ def stages(case, values):
         require(parameter["variation_class"]=="PARAMETER_OR_SOURCE_ITERATION"
                 and parameter["parent_shape_hash"]==parameter["child_shape_hash"] and parameter["parent_ast_hash"]!=parameter["child_ast_hash"]
                 and values["identicalGraph"]=="NO_OP" and values["originalAtoms"],"GRAPH_PARAMETER_CONTROL")
-        require(all(checked(values[key]) for key in ("action","parentAst","childAst","trainingInput","developmentReceipt","duplicateActionTask"))
+        require(all(checked(values[key]) for key in ("action","parentAst","childAst","parentLifetime","trainingInput","developmentReceipt","duplicateActionTask"))
                 and values["parentAst"] != values["childAst"] and values["numericUpdates"] > 0
                 and c["action_id"] == values["action"] and c["child_ast_hash"] == values["childAst"]
                 and c["parent_ast_hash"] == values["parentAst"] and c["parent_shape_hash"] != c["child_shape_hash"]
                 and c["variation_class"] == "STRUCTURE_CHANGE_UNVALIDATED" and c["quality_status"] == "NOT_EVALUATED"
                 and "UNKNOWN_ATOM" in values["missingAtom"], "GRAPH_ORIGINAL")
+    elif case == "graph-refusal":
+        require(checked(values["action"]) and values["reason"] == "EVOLUTION_PARENT_LIFETIME_UNBOUND", "ORIGINAL_PARENT_LIFETIME_REFUSAL")
     elif case == "transfer":
         children = values["children"]
         require(checked(values["donorDataset"]) and checked(values["targetDataset"])

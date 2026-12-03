@@ -592,7 +592,13 @@ public final class R343TrainingNativeTest {
                 if (!java.nio.file.Files.isDirectory(from)) continue;
                 try (java.util.stream.Stream<java.nio.file.Path> entries=java.nio.file.Files.walk(from)) {
                     for (java.util.Iterator<java.nio.file.Path> it=entries.iterator();it.hasNext();) {
-                        java.nio.file.Path item=it.next(), local=dest.resolve(dir).resolve(from.relativize(item));
+                        java.nio.file.Path item=it.next();
+                        java.nio.file.Path relative=from.relativize(item);
+                        // These files identify the live process and its scheduling pressure.
+                        // Each instrumentation process already owns its own session.
+                        if ("files".equals(dir) && ("r981_reports/runtime-session.json".equals(relative.toString())
+                                || "r981_reports/realtime-pressure.json".equals(relative.toString()))) continue;
+                        java.nio.file.Path local=dest.resolve(dir).resolve(relative);
                         checks.require(!java.nio.file.Files.isSymbolicLink(item),"No symlinks in control copy");
                         if(java.nio.file.Files.isDirectory(item)) java.nio.file.Files.createDirectories(local);
                         else {
