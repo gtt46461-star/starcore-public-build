@@ -4371,12 +4371,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ae6c9aa19aff3a66d97df34d2eed4ac929b2c0a7db91d255e1803c6280ad754b",
+      "after_sha256": "7922f11fc0b7867927373af2fa83216c91b9ba9e57688a6a022df78473884c47",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LegacyGenerationR26.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification. R344-038 share the original finished F15 gate with bounded signed device coverage.",
+      "reviewer": "STARCORE B08 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -4641,16 +4641,16 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fad6ea58922c483f088aba0e8398bfa57d8dd5ffbc7580db1473b4d1197133fc",
+      "after_sha256": "36e25c965768a4b96de7ab17504862b174c42f73b5c443cfdc0a2c231ade689b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixSnapshotSU2.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification. R344-038 select an actually elected F15 committee only on a finished campaign for the original matrix capture.",
+      "reviewer": "STARCORE B08 REV4"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4af379a828e4282782787afbdaf36df245900e34085ca8b6181a7b4c550725ee",
+      "after_sha256": "99628d00d9fea9f8a8907b7955074a73fffec1199ffafc1591b58a51bfd33c72",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixStoreSU2.java",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "58c463134904e188441aaa810f2713cfd47b836fb92b187c893e79a568084bb0",
+  "reviewed_input_provenance_sha256": "49f932f96ecd1b1ac14c5b1fda227b6a230e18ba35d8e3b0ada6a1029d50394b",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

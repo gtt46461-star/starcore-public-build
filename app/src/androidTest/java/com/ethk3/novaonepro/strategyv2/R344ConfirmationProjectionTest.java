@@ -20,6 +20,112 @@ public final class R344ConfirmationProjectionTest {
     private static final String PARENT = StatsR27.sha256("R11 parent");
     private static final String CHILD = StatsR27.sha256("R11 child");
 
+    public static void verifyElectedMatrix(DbStore store,Field173NativeEvidence.Checks checks)throws Exception {
+        final int training=200;
+        long first=com.ethk3.novaonepro.TargetIssueResolver.sequenceOrdinalSU1("202610240001");
+        ReplayDatasetR27 supply=ReplayDatasetR27.synthetic(training+400,344038,new int[0]);
+        List<Models.Draw> canonical=new ArrayList<>();
+        long past=System.currentTimeMillis()-60000L*(training+1);
+        for(int t=0;t<training;t++)canonical.add(matrixDraw(supply.draws[t],first+t,past+t*60000L));
+        checks.equal(training,R344B05CheckpointNativeTest.saveHistory(store,canonical),"canonical training window");
+        FoundryCampaignR26.Snapshot snap=FoundryCampaignR26.capture(store);
+        checks.require(snap!=null && snap.draws.length==training,"original frozen campaign snapshot");
+        byte[] bytes=snap.encode();
+        String source=LiveStateR26.hash(bytes), campaign="B08-"+source.substring(0,20), owner="B08-SU2-owner";
+        String abi=com.ethk3.novaonepro.ResearchSemanticsGeneratedR967.TRAINING_RULE_SHA256;
+        ModelReplaySU2.Library library=new ModelReplaySU2.Library(snap.draws,12L<<20,source,snap.through,null);
+        ModelEvolutionSU2.State state=new ModelEvolutionSU2.State();
+        checks.equal(null,MatrixSnapshotSU2.completedF15(true,state,library,snap.through),"no F15 has no snapshot");
+        ModelGenomeSU2 seed=new ModelGenomeSU2(java.util.Collections.singletonList(ModelEvolutionSU2.defaultAtomNet()),
+                "STATIC",false,"MASS",.15,.2,true);
+        state.population.add(new ModelEvolutionSU2.Ranked(seed,"bounded engineering starting population","",""));
+        ModelEvolutionSU2 evolution=new ModelEvolutionSU2(library,344038,20,80,25,true);
+        evolution.campaign(state,new ModelEvolutionSU2.Eras(20,140,140,training),1,1,1);
+        CommitteeSU2 committee=state.committees.get("F15");
+        checks.require(committee!=null,"original campaign elected the F15 committee");
+        checks.equal(null,MatrixSnapshotSU2.completedF15(false,state,library,snap.through),"unfinished campaign rejected");
+        MatrixSnapshotSU2.Data matrix=MatrixSnapshotSU2.completedF15(true,state,library,snap.through);
+        String genome=committee.key(), publication=campaign+"-matrix";
+        long now=System.currentTimeMillis();
+        SQLiteDatabase db=store.readable();
+        RuntimeCoordinatorR26.Claim claim=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
+            RuntimeCoordinatorR26.controlContextR31("B08_SU2_BOUNDED_CAMPAIGN"),w->{
+                w.execSQL("INSERT INTO r26_legacy_campaign(campaign_id,snapshot_hash,snapshot,source_through,source_first,numerical_abi,updated_at) VALUES(?,?,?,?,?,?,?)",
+                        new Object[]{campaign,source,bytes,snap.through,first,abi,now});
+                w.execSQL("INSERT INTO su2_campaign(campaign_id,through_sequence,dev_start,dev_end,val_start,val_end,generations,population,status,started_at) VALUES(?,?,20,140,140,?,1,1,'RUNNING',?)",
+                        new Object[]{campaign,snap.through,training,now});
+                w.execSQL("INSERT OR IGNORE INTO r26_session(session_id,user_enabled,boot_id,state,heartbeat,actual_progress) VALUES(?,1,?,'RUNNING',?,0)",
+                        new Object[]{owner,IssueTimelineWriterR30.bootId(),now});
+                w.execSQL("INSERT OR IGNORE INTO r26_task(task_id,lane,mechanism,status) VALUES('legacy-generation','P2','REPLAY','READY')");
+                return RuntimeCoordinatorR26.claimWithinR31(w,"legacy-generation",owner,"R26",null);
+            });
+        checks.require(claim!=null,"durable bounded campaign writer claim");
+        try(ModelPublicationR31.Plan plan=new ModelPublicationR31.Plan(publication,"LEGACY",source,
+                EventFrameBuilderSU1.generation(db),ModelPublicationR31.evolutionVersion(db),now)){
+            ModelStoreSU2.prepareCommitteeR31(plan,committee,"F15",campaign,snap.through,state.committeeJudge);
+            ModelStoreSU2.prepareEvolutionR31(plan,campaign,state,null);
+            MatrixStoreSU2.prepareR31(plan,genome,snap.through,matrix);
+            plan.put("LEGACY_META","1",campaign,0,1L,state.population.size(),state.effectiveGenerations,abi);
+            ModelPublicationR31.stageAndPublish(store,claim,plan);
+        }
+        checks.equal(1L,android.database.DatabaseUtils.longForQuery(db,
+                "SELECT count(*) FROM su2_matrix_snapshot s JOIN su2_model_genome g ON g.genome_key=s.genome_key "
+                +"JOIN r26_legacy_campaign c ON c.campaign_id=g.born_campaign JOIN r31_model_publication p ON p.source_hash=c.snapshot_hash "
+                +"WHERE c.status='DONE' AND p.status='PUBLISHED' AND p.publication_id=? AND s.available_at IS NULL AND g.tier='F15'",
+                new String[]{publication}),"exact published F15 initially lacks post-commit observation");
+        MatrixStoreSU2.markAvailable(store,genome,snap.through,System.currentTimeMillis());
+        ModelLiveSU2.Hub hub=new ModelLiveSU2.Hub();
+        CommitteeLiveSU2 live=new CommitteeLiveSU2(committee,hub,20,80,25);
+        for(int[] draw:snap.draws){live.decide();live.settle(draw);hub.update(draw);}
+        long acted=-1; String pending=null,settled=null;
+        List<Models.Draw> forward=new ArrayList<>();
+        for(int t=training;t<supply.size();t++){
+            ModelLiveSU2.Decision action=live.decide();
+            long sequence=first+t, freeze=System.currentTimeMillis(), open=freeze+2;
+            if(action.act) {
+                store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("B08_SU2_FROZEN_ACTION",w->{
+                    ModelStoreSU2.insertDecision(w,genome,sequence,action,freeze,open);
+                    ModelStoreSU2.insertDecision(w,state.committees.get("F30").key(),sequence,action,freeze,open);
+                    return 0;
+                });
+            }
+            android.os.SystemClock.sleep(3);
+            forward.add(matrixDraw(supply.draws[t],sequence,open));
+            live.settle(supply.draws[t]);hub.update(supply.draws[t]);
+            if(action.act){
+                checks.equal(forward.size(),R344B05CheckpointNativeTest.saveHistory(store,forward),"canonical post-freeze inputs");
+                String target=com.ethk3.novaonepro.TargetIssueResolver.fromSequenceOrdinalSU1(sequence+1);
+                for(int i=0;i<10;i++){pending=MatrixStoreSU2.maintain(store,target);if(!pending.startsWith("SU2_MATRIX_GRADED"))break;}
+                checks.equal(sequence-1,android.database.DatabaseUtils.longForQuery(db,
+                        "SELECT graded_through FROM su2_matrix_snapshot WHERE genome_key=?",new String[]{genome}),"pending original blocks cursor");
+                int[] original=supply.draws[t];
+                int graded=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("B08_SU2_SETTLE_ORIGINAL",
+                        w->ModelStoreSU2.settle(w,sequence,original,System.currentTimeMillis()));
+                checks.equal(2,graded,"settled both distinct genome inputs");
+                settled=MatrixStoreSU2.maintain(store,target);
+                checks.equal("SU2_MATRIX_GRADED:1",settled,"only published matching genome consumed");
+                checks.equal("SU2_MATRIX_UP_TO_DATE",MatrixStoreSU2.maintain(store,target),"duplicate maintenance");
+                acted=sequence;break;
+            }
+        }
+        checks.require(acted>snap.through,"committee issued a forward action in the bounded window");
+        checks.equal(1L,android.database.DatabaseUtils.longForQuery(db,
+                "SELECT consumed_actions FROM su2_matrix_snapshot WHERE genome_key=? AND checkpoint_sequence=?",
+                new String[]{genome,Long.toString(snap.through)}),"one actual original action");
+        checks.record("source",source);checks.record("genome",genome);checks.record("publication",publication);
+        checks.record("through",snap.through);checks.record("action",acted);checks.record("beforeSettlement",pending);
+        checks.record("afterSettlement",settled);checks.record("consumed",1);
+        checks.record("matrixSha256",StatsR27.sha256(matrix.json));
+        checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",source,"bounded original campaign, committee, publication and settled action");
+    }
+
+    private static Models.Draw matrixDraw(int[] values,long ordinal,long open){
+        Models.Draw draw=new Models.Draw();
+        draw.issue=com.ethk3.novaonepro.TargetIssueResolver.fromSequenceOrdinalSU1(ordinal);
+        draw.openTime=open;draw.fetchTime=open+1;System.arraycopy(values,0,draw.numbers,0,10);
+        return draw;
+    }
+
     /** Enter the existing pre-draw freeze owner on an isolated, device-written history. */
     public static void verifyModelFreezes(DbStore store, FeatureCacheR27 archive,
             ModelSurfaceProviderR30.FrozenModelRef ref, Field173NativeEvidence.Checks checks) throws Exception {

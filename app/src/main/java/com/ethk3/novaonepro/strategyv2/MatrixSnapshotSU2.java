@@ -38,6 +38,10 @@ public final class MatrixSnapshotSU2 {
         if(net.group)for(int g=0;g<AtomStreamSU2.N_GROUP;g++)out.add(new Factor(3,g,0,"GROUP["+g+"]",weights(net,f++)));
         return out;
     }
+    static Data completedF15(boolean finished, ModelEvolutionSU2.State state, ModelReplaySU2.Library lib, long through) {
+        CommitteeSU2 chosen=state.committees.get("F15");
+        return finished && chosen!=null ? capture(chosen,lib,through) : null;
+    }
     public static Data capture(CommitteeSU2 committee,ModelReplaySU2.Library lib,long through){
         Map<String,Object> root=new LinkedHashMap<>();root.put("schema","SU2_MATRICES_V1");root.put("matrix_registry_id",MatrixRegistryR30.SU2_ID);root.put("genome_key",committee.key());root.put("checkpoint_sequence",through);root.put("periodKind","SU2_CHECKPOINT_SEQUENCE");root.put("inputThroughOrdinal",through);root.put("inputThroughIssue",com.ethk3.novaonepro.TargetIssueResolver.fromSequenceOrdinalSU1(through));root.put("availableAt",null);root.put("availabilitySource","POST_COMMIT_OBSERVATION_IN_ORIGINAL_SU2_STORE");root.put("effectivenessScope","ASSOCIATION_ONLY_NEEDS_PAIRED_FORWARD_VALIDATION");root.put("formula",committee.formula());
         List<Factor> all=new ArrayList<>();List<Object> visible=new ArrayList<>(),teachers=new ArrayList<>();Set<String> seen=new HashSet<>();int[][] draws=lib.draws();

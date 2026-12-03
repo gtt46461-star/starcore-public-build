@@ -22,6 +22,7 @@ METHODS = {
     "allocation": "R344B08MatrixNativeTest#appliedFamilyGuidanceIsUsedByTheNextOriginalBirthStep",
     "atom": "R344B08MatrixNativeTest#trainedTenPositionSessionReopensItsOwnModelAndSurfaces",
     "matrices": "R344B08MatrixNativeTest#exactResearchRunsAndRegisteredMatrixProducersReopenInSQLite",
+    "su2": "R344B08MatrixNativeTest#electedF15ConsumesOnlyItsOwnSettledCheckpoint",
     "cost": "R344B08MatrixNativeTest#objectCostsKeepWorkerAndAttemptIdentityAcrossRetry",
     "table": "R344B08MatrixNativeTest#tableNavigationFollowsActualBoundariesAndReopensFilter",
     "r11": "strategyv2.R344ConfirmationProjectionTest#plotsOriginalGainsAndKeepsVerificationSeparate",
@@ -80,6 +81,10 @@ def verify_projection(raw, case, identity):
                 and values["pretrainSamples"] > 0 and values["epoch"] > 0
                 and values["optimizerCheckpoint"] != values["finalStateHash"]
                 and values["wrongPosition"].endswith("FEATURE_POSITION_MISMATCH"), "B08_TEN_POSITION_MODEL")
+    elif case == "su2":
+        require(values["action"]>values["through"] and values["consumed"]==1
+                and values["afterSettlement"]=="SU2_MATRIX_GRADED:1" and len(values["source"])==64
+                and len(values["matrixSha256"])==64, "B08_ORIGINAL_F15_CONSUMPTION")
     elif case == "matrices":
         views, ordinary = values["views"], values["ordinary"]
         require(set(views) == {"R%02d" % k for k in range(1,19)} and len(ordinary) == 18,

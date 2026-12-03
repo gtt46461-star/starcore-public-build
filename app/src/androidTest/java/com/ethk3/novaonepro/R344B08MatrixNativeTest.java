@@ -510,6 +510,17 @@ public final class R344B08MatrixNativeTest {
         }
     }
 
+    @Test public void electedF15ConsumesOnlyItsOwnSettledCheckpoint() throws Exception {
+        Field173NativeEvidence.run((app,checks)->{
+            DbStore store=new DbStore(app);
+            try {
+                Field173NativeEvidence.prepareResearchSchema(store);
+                ensureLifecycle(store);
+                com.ethk3.novaonepro.strategyv2.R344ConfirmationProjectionTest.verifyElectedMatrix(store,checks);
+            } finally {store.close();}
+        });
+    }
+
     @Test public void exactResearchRunsAndRegisteredMatrixProducersReopenInSQLite() throws Exception {
         Field173NativeEvidence.run((app,checks)->{
             DbStore store=new DbStore(app);
