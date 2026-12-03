@@ -77,7 +77,7 @@ public final class R344B06TrainingNativeTest {
             RuntimeCoordinatorR26 runtime = null;
             try {
                 SQLiteDatabase db = store.readable();
-                List<Models.Draw> history = history(700, System.currentTimeMillis() - 2_000L);
+                List<Models.Draw> history = history(1500, System.currentTimeMillis() - 2_000L);
                 checks.equal(history.size(), R344B05CheckpointNativeTest.saveHistory(store, history),
                         "The real history owner commits the chronological engineering observations");
                 for (int page = 0; page < 4; page++) {
