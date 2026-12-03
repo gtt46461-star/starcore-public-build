@@ -502,7 +502,7 @@ jobs:
   r342-candidate-build:
     if: ${{ github.repository == 'gtt46461-star/starcore-public-build' && github.ref == 'refs/heads/construction/r27-20261028' && !contains(github.event.head_commit.message, '[B04 reopen signed preflight]') && !contains(github.event.head_commit.message, '[B01 report navigation]') && !contains(github.event.head_commit.message, '[B01 resume signed candidate]') && !contains(github.event.head_commit.message, '[B07 resume signed candidate]') && (github.event_name == 'push' || inputs.r342_batch != '') }}
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ contains(github.event.head_commit.message, '[B07 evolution]') && 300 || contains(github.event.head_commit.message, '[B06 training]') && 175 || 100 }}
+    timeout-minutes: ${{ (contains(github.event.head_commit.message, '[B07 evolution]') || contains(github.event.head_commit.message, '[B08 research]')) && 300 || contains(github.event.head_commit.message, '[B06 training]') && 175 || 100 }}
     permissions:
       actions: read
       contents: read
@@ -750,7 +750,7 @@ jobs:
           script: |
             if [ -f app-source/release/field173_plan_binding.json ]; then python3 -B dispatch/.github/scripts/r343-integration-probes.py --startup-first; fi
       - name: Expose closed device logs while the signed suite continues
-        if: contains(github.event.head_commit.message, '[B06 training]') || contains(github.event.head_commit.message, '[B07 evolution]')
+        if: contains(github.event.head_commit.message, '[B06 training]') || contains(github.event.head_commit.message, '[B07 evolution]') || contains(github.event.head_commit.message, '[B08 research]')
         continue-on-error: true
         run: |
           set -eu
@@ -765,7 +765,9 @@ jobs:
           const { setTimeout: delay } = require('node:timers/promises');
           const inputDir = path.join(process.env.RUNNER_TEMP, 'engineering');
           const client = new DefaultArtifactClient();
-          const files = process.env.R344_BATCH === 'B07'
+          const files = process.env.R344_BATCH === 'B08'
+            ? ['gallery-current','gallery-rejected','chart-kinds','allocation','atom','matrices','su2','cost','table','r11','r18'].map(k => 'b08-native-' + k + '.log')
+            : process.env.R344_BATCH === 'B07'
             ? ['graph','transfer','foundry','teacher','rolling','roll-input','roll-control-copy','roll-reopen','roll-control','b06-owner'].map(k => 'b07-native-' + k + '.log')
             : ['b06-native-kernels.log', 'b06-native-owner.log', 'b06-native.json', 'b06-b05-signed-regression.json'];
           async function uploadWhenClosed(name) {
