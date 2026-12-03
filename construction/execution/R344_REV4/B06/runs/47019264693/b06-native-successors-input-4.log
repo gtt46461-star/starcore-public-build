@@ -1,0 +1,29 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R344B06TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.r952.R344B06TrainingNativeTest:
+INSTRUMENTATION_STATUS: test=stageExactRuleArchiveChunk
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"4df2d269f794f9c53a98852cf75c3d4f57fe1b10","sourceTree":"41881e76ce9f8fbf9a39dd719923b9e10f874c96","apkSha256":"efe0928ee58d692d0d3027355c8e08fe35c87cf2e38ffc234c95b48e3d0f5381","run":"47019264693","batch":"B06","case":"successors-input-4","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Readback={"sourceCommit":"4df2d269f794f9c53a98852cf75c3d4f57fe1b10","sourceTree":"41881e76ce9f8fbf9a39dd719923b9e10f874c96","apkSha256":"efe0928ee58d692d0d3027355c8e08fe35c87cf2e38ffc234c95b48e3d0f5381","run":"47019264693","batch":"B06","case":"successors-input-4","dataScope":{"role":"ENGINEERING_SYNTHETIC","target":null,"cutoff":null,"databaseIdentity":null,"notApplicableReason":"Transfer only within the isolated signed test scope"},"readback":{"archiveChunk":{"count":10,"index":4,"sha256":"03ab5f49703263ec3e44ec358128205a9b92a14f50d158ebdd0a18f12eba7b59","bytes":18000}}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"4df2d269f794f9c53a98852cf75c3d4f57fe1b10","sourceTree":"41881e76ce9f8fbf9a39dd719923b9e10f874c96","apkSha256":"efe0928ee58d692d0d3027355c8e08fe35c87cf2e38ffc234c95b48e3d0f5381","run":"47019264693","batch":"B06","case":"successors-input-4","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":3,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R344B06TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=stageExactRuleArchiveChunk
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 0.005
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1

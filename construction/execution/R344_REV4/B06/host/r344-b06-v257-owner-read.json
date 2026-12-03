@@ -1,0 +1,54 @@
+{
+  "sourceCommit": "4df2d269f794f9c53a98852cf75c3d4f57fe1b10",
+  "file": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingRecoveryR343.java",
+  "method": "read",
+  "execution": "Host SQLite admission query from the exact source; isolated historical projection",
+  "sqlSha256": "390bdad6927a3fb15a8be542ce45c1ff62d77c9f0fbcc3bd574fd87623595e10",
+  "sqlite": "3.53.1",
+  "report220": "adbeffd5ebae9305cfbd2057589d882448bbf04a94e11e984eecf71bd3ca30bf",
+  "task": "678d059b7207c6f2ec712c0cdd906dbc201357a61632236b8019af0c67ce740f",
+  "observed": [
+    {
+      "challenge": "existingArtifact",
+      "affected": 1,
+      "admittedAfterChange": 0,
+      "admittedAfterRollback": 1
+    },
+    {
+      "challenge": "existingLearningCursor",
+      "affected": 1,
+      "admittedAfterChange": 0,
+      "admittedAfterRollback": 1
+    },
+    {
+      "challenge": "priorFuture",
+      "affected": 1,
+      "admittedAfterChange": 0,
+      "admittedAfterRollback": 1
+    },
+    {
+      "challenge": "priorRealAuthority",
+      "affected": 1,
+      "admittedAfterChange": 0,
+      "admittedAfterRollback": 1
+    },
+    {
+      "challenge": "existingRecovery",
+      "affected": 1,
+      "admittedAfterChange": 0,
+      "admittedAfterRollback": 1
+    },
+    {
+      "challenge": "anotherTrainingTask",
+      "affected": 1,
+      "admittedAfterChange": 0,
+      "admittedAfterRollback": 1
+    },
+    {
+      "challenge": "anotherFreezeTask",
+      "affected": 1,
+      "admittedAfterChange": 0,
+      "admittedAfterRollback": 1
+    }
+  ]
+}

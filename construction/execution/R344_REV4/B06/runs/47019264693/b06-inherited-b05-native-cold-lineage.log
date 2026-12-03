@@ -1,0 +1,29 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest:
+INSTRUMENTATION_STATUS: test=coldChildrenRequireTheExactOldStateAndTrainFromZero
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"4df2d269f794f9c53a98852cf75c3d4f57fe1b10","sourceTree":"41881e76ce9f8fbf9a39dd719923b9e10f874c96","apkSha256":"efe0928ee58d692d0d3027355c8e08fe35c87cf2e38ffc234c95b48e3d0f5381","run":"47019264693","batch":"B06","case":"cold-lineage","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Readback={"sourceCommit":"4df2d269f794f9c53a98852cf75c3d4f57fe1b10","sourceTree":"41881e76ce9f8fbf9a39dd719923b9e10f874c96","apkSha256":"efe0928ee58d692d0d3027355c8e08fe35c87cf2e38ffc234c95b48e3d0f5381","run":"47019264693","batch":"B06","case":"cold-lineage","dataScope":{"role":"ENGINEERING_SYNTHETIC","target":null,"cutoff":null,"databaseIdentity":"34409ab8-9ece-48ca-9ad1-5d883b8fc8cc","notApplicableReason":"Retained training-state continuation and exact cold lineage are engineering cases"},"readback":{"cold":{"parent":"c2bff50788df720b5d7fa1d19fd28ba9b69a7b6fa878173ffab3a5ed387dfea1","duplicates":0,"continuedStateSha256":"b5f4de6fd2943a9526365016cabf6a87061c75a084529be0f1049f77166805fb","oldStateSha256":"ec97413a5700651429698331ba10b7fe93141a42b9f601281030d27643045e90","validReceipts":1,"missing":"FileNotFoundException:R26_ARTIFACT_UNAVAILABLE|R324_CHECKPOINT_ORIGINAL_UNAVAILABLE|hot=\/data\/user\/0\/com.starcore.research.r13\/no_backup\/r30-instrumentation\/R344-b06-inherited-73e205c237ad46089fcb2d0dce6b4e07\/com.starcore.research.r13\/files\/r26-checkpoints\/5d7eb4231903b5c35c22c220386b09f98a0c1b53203f95ec1172b0b3254080e4.bin|cold=\/data\/user\/0\/com.starcore.research.r13\/no_backup\/r30-instrumentation\/R344-b06-inherited-73e205c237ad46089fcb2d0dce6b4e07\/com.starcore.research.r13\/files\/r26-checkpoints-cold-r324\/5d","newCursor":0,"child":"8990ec6c815fcee3b958d0bb3358ba15145c20039d3b3ea5cfb6cfc054382ace","wrong":"IOException:R34_COLD_PARENT_ORIGINAL_STATE_HASH_MISMATCH"}}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"4df2d269f794f9c53a98852cf75c3d4f57fe1b10","sourceTree":"41881e76ce9f8fbf9a39dd719923b9e10f874c96","apkSha256":"efe0928ee58d692d0d3027355c8e08fe35c87cf2e38ffc234c95b48e3d0f5381","run":"47019264693","batch":"B06","case":"cold-lineage","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":11,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=coldChildrenRequireTheExactOldStateAndTrainFromZero
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 55.739
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1

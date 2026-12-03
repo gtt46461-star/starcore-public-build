@@ -1,0 +1,23 @@
+{
+  "artifactId": 15678614392,
+  "run": 47019264693,
+  "targetSourceCommit": "4df2d269f794f9c53a98852cf75c3d4f57fe1b10",
+  "testApkBytes": 3010103,
+  "testApkSha256": "1fe57a2ba38bdf66ab64fab563ee479c7243a72cbb8138a4a798d38d8624678c",
+  "archiveSha256": "ce76f7b5ef826df71c7e4b15aca2a006daf4b879f9e295e83a5f8f0e40b091c4",
+  "testApkCertificateSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+  "deviceExecutionStatus": "RUNNING_IN_HOSTED_CI",
+  "actualDexSelectors": [
+    "originalKernelsRecoverIdenticalNumericalStatesAndValidation",
+    "runtimeOwnerTrainsAndFreezesIndependentFamilies",
+    "expertTrainsFromExactFrozenTeacherContexts",
+    "changingInputProtocolOrFenceCannotPublishTraining",
+    "stageAndKillInsideOriginalFeatureTransaction",
+    "reopenRollbackCommitAndKillAfterFeaturePage",
+    "resumeTheCommittedFeaturePageAndFinishOriginalModel",
+    "finishTheSameFrozenInputWithoutInterruption",
+    "originalRuleRejectsMissingAndCorruptBytesThenTrainsOneExactSuccessor",
+    "originalPendingSuccessorsClaimAndProduceTheirOwnDevelopmentReceipts"
+  ],
+  "phase": "ARTIFACT_CONTENT_AND_CERTIFICATE_VERIFIED"
+}
