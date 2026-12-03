@@ -1,0 +1,40 @@
+{
+  "argv": [
+    "bash",
+    "gradlew",
+    "--offline",
+    "--no-daemon",
+    "--max-workers=2",
+    "-I",
+    "/tmp/r344-host-test-heap.gradle",
+    ":app:compileDebugAndroidTestJavaWithJavac",
+    ":app:lintRelease",
+    ":app:testDebugUnitTest"
+  ],
+  "sourceCommit": "0799c17757ad6536f5d862f839abd30ba0f80238",
+  "sourceTree": "d04836a9bf6292b4a59cfe302962624b20b16960",
+  "versionCode": 577311259,
+  "exitCode": 0,
+  "suites": 193,
+  "tests": {
+    "tests": 740,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "lint": [
+    {
+      "id": "LintBaseline",
+      "severity": "Hint"
+    },
+    {
+      "id": "LintBaselineFixed",
+      "severity": "Hint"
+    }
+  ],
+  "originals": {
+    "full-0799c177-host.log": "39b2c73d899def25313ec2ca5f231aa129d325a24427d89d77d31427c4de75fc",
+    "full-0799c177-lint.xml": "0e821d893129f9e00d18be508f307e839cf31f36d54b89a41908a60d05c6b986",
+    "focused-0799c177.xml": "0e45f2a468797d783b7c5ccf0c982c3e7d13202ef8596c705babcf031711b642"
+  }
+}

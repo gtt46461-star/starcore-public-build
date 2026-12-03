@@ -1,0 +1,45 @@
+{
+  "source": "0799c17757ad6536f5d862f839abd30ba0f80238",
+  "report211": {
+    "archive": "e0e3ffdb5a58a33175d6ee305d788bfaea3bd6186495c1828a0e1edddb6112b0",
+    "nested": "7a1bfecfb1499e511d1dabf7d01bc70d291464da07d17433f477672faae73f94",
+    "scope": "86d78bee1a481203f118bc26d155813793b3f5715e41dff59e20a39bf1fcb706"
+  },
+  "report220": {
+    "archive": "adbeffd5ebae9305cfbd2057589d882448bbf04a94e11e984eecf71bd3ca30bf",
+    "nested": "2d4307857cc0a544b4976487bdb43c0ed72ae08413dd80bfe0dc2065276ba1ac",
+    "scope": "87aec7f49b29270690241d184c0df7e65bc95361da45df0d501a4efff17b93cc"
+  },
+  "originalHostRoundTrip": {
+    "129c749b58ccfe9884070607d83b7ec51e2f742481495c0d24d2050c7b012f01": {
+      "rows": 1671,
+      "overlappingRows": 1664,
+      "bytes": 105547,
+      "independentlyReopenedSha256": "129c749b58ccfe9884070607d83b7ec51e2f742481495c0d24d2050c7b012f01",
+      "observedRefusals": {
+        "overlapOpenTimeChanged": "R344_B06_ARCHIVED_DRAW_DISAGREEMENT",
+        "oneOldOnlyRowRemoved": "R344_B06_EXACT_ORIGINAL_SCDEV_REQUIRED"
+      }
+    },
+    "2bac10f86871fbee7b0c7eae5111b48499f7b1fe6714fe0f122e8efb720cf004": {
+      "rows": 1671,
+      "overlappingRows": 1657,
+      "bytes": 105547,
+      "independentlyReopenedSha256": "2bac10f86871fbee7b0c7eae5111b48499f7b1fe6714fe0f122e8efb720cf004",
+      "observedRefusals": {
+        "overlapOpenTimeChanged": "R344_B06_ARCHIVED_DRAW_DISAGREEMENT",
+        "oneOldOnlyRowRemoved": "R344_B06_EXACT_ORIGINAL_SCDEV_REQUIRED"
+      }
+    },
+    "735ed22d0d458606994911222372c46d6021cc6c7fa40e84351102316e4f5aa7": {
+      "rows": 1672,
+      "overlappingRows": 1657,
+      "bytes": 105610,
+      "independentlyReopenedSha256": "735ed22d0d458606994911222372c46d6021cc6c7fa40e84351102316e4f5aa7",
+      "observedRefusals": {
+        "overlapOpenTimeChanged": "R344_B06_ARCHIVED_DRAW_DISAGREEMENT",
+        "oneOldOnlyRowRemoved": "R344_B06_EXACT_ORIGINAL_SCDEV_REQUIRED"
+      }
+    }
+  }
+}

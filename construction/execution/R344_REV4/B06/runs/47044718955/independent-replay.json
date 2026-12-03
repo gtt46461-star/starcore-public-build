@@ -1,0 +1,40 @@
+{
+  "scope": "READ_ONLY_SIGNED_ENGINEERING_REPLAY",
+  "run": 47044718955,
+  "officialRun": 47042485842,
+  "job": 144041529046,
+  "artifact": 15691928299,
+  "diagnosticCommit": "eada6d33b9f3e9cd0d884080bc117ca0c577bd2f",
+  "source": "0799c17757ad6536f5d862f839abd30ba0f80238",
+  "apk": "5eaa2f96cc93c94e7c547d59d0d546c5fb54a19277ce62bfa9eb1aa3ed0840d1",
+  "testApk": "40b2880efc046540fc9eafebf440fa1c1321dbba4ea30bd9bfd21f75b1fe0b25",
+  "candidateAccepted": false,
+  "deviceMethod": "runtimeOwnerTrainsAndFreezesIndependentFamilies",
+  "deviceMethodResult": "ASSERTION_FAILED",
+  "statusSamples": 61,
+  "productionReason": "SCHEMA_PENDING:R31_RUNTIME_BASE:UNTRUSTED_CRITICAL:FINGERPRINT_MISMATCH",
+  "rollbacks": 229,
+  "first": "12-03 05:46:42.232  2276  2387 W STARCORE_R26: initialization WAIT_DEPENDENCY DEPENDENCY R34_RUNTIME_BASE/END [{\"category\":\"FAULT\",\"class\":\"com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31\",\"message\":\"F01_WRITE_FAILED|operation=R34_RUNTIME_BASE|category=DEPENDENCY|phase=END|commitOutcome=ROLLED_BACK\"},{\"category\":\"DEPENDENCY\",\"class\":\"com.ethk3.novaonepro.DatabaseCoordinator$SchemaPendingR31\",\"message\":\"SCHEMA_PENDING:R31_RUNTIME_BASE:UNTRUSTED_CRITICAL:FINGERPRINT_MISMATCH\"}]",
+  "last": "12-03 06:16:41.060  2276  2387 W STARCORE_R26: initialization WAIT_DEPENDENCY DEPENDENCY R34_RUNTIME_BASE/END [{\"category\":\"FAULT\",\"class\":\"com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31\",\"message\":\"F01_WRITE_FAILED|operation=R34_RUNTIME_BASE|category=DEPENDENCY|phase=END|commitOutcome=ROLLED_BACK\"},{\"category\":\"DEPENDENCY\",\"class\":\"com.ethk3.novaonepro.DatabaseCoordinator$SchemaPendingR31\",\"message\":\"SCHEMA_PENDING:R31_RUNTIME_BASE:UNTRUSTED_CRITICAL:FINGERPRINT_MISMATCH\"}]",
+  "lastSample": {
+    "r344_runtime_training_admission": "",
+    "r344_lane13_training_admission": "",
+    "r344_director_train_admission": "",
+    "r344_development_admission": "{\"budgetBeforeMs\":174,\"minimumMs\":250,\"result\":\"YIELD_BEFORE_CLAIM\",\"slot\":\"TRAIN_CANDIDATE\",\"sourceCommit\":\"0799c17757ad6536f5d862f839abd30ba0f80238\"}",
+    "r912_research_continuity_status": "",
+    "FREQUENCY": "PENDING|0||",
+    "LINEAR": "PENDING|0||",
+    "LOGISTIC": "PENDING|0||",
+    "TREE": "PENDING|0||",
+    "NEURAL": "PENDING|0||"
+  },
+  "reopenedSessionResult": {
+    "error": "no such table: r26_session"
+  },
+  "originalSha256": {
+    "live.log": "bb177a7c62e32c74c0b4121826975b20ad013ed697aa8794d20865480dd6be4e",
+    "runtime.log": "0e6bebf59f274580ce85c2e19be6766d45ad265f7f7f07295843f4ed0c71237c",
+    "instrument.log": "0cd0f8c813f447fda76e41e10030a93b4f4b19af8f5f5313b9d4f1308c547877",
+    "owner-rows.json": "3d692c5a24907900735eb1a5526ac5691bd8a8e5f55b055c28bffb321fd5c933"
+  }
+}

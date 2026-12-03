@@ -1,0 +1,105 @@
+{
+  "build": "6b52b721af6f72ef7af9dd2d0275f7329fbe433a",
+  "run": "47032483409",
+  "originalAPK": "7d1acd7ccc47798b08f6a9839da97ead05506e413dffd5a96b9ab91c3714ae71",
+  "parsedSignedOriginals": [
+    "archived-successors",
+    "continuous",
+    "expert",
+    "kernels",
+    "kill-after",
+    "kill-before",
+    "lineage-refusals",
+    "restart",
+    "rule"
+  ],
+  "inherited": 13,
+  "upgradeTables": {
+    "draws": {
+      "columns": [
+        "issue",
+        "open_time",
+        "draw_hash_v2"
+      ],
+      "missingRows": 0,
+      "originalRows": 1,
+      "sampleSha256": "436cf5b9d6736625cce617bc249199d5fc0057910a459d869ebbd103f4c3b4f8",
+      "scope": "ORIGINAL_ROWS_READ_BACK"
+    },
+    "r26_certificate_protocol": {
+      "columns": [
+        "certificate_id",
+        "protocol",
+        "evidence_digest"
+      ],
+      "missingRows": 0,
+      "originalRows": 1,
+      "sampleSha256": "c59d3ed2ba7688738906ae326708af77fd458bcfefbb22530497527256b7cc9e",
+      "scope": "ORIGINAL_ROWS_READ_BACK"
+    },
+    "r26_certificate_revocation": {
+      "columns": [
+        "certificate_id",
+        "reason",
+        "revoked_at"
+      ],
+      "missingRows": 0,
+      "originalRows": 1,
+      "sampleSha256": "f40f8f0785f6f1b3f1bf79278a3cc3348528e0aa7aded3efc061619fc993f6fe",
+      "scope": "ORIGINAL_ROWS_READ_BACK"
+    },
+    "r27_holdout_exposure": {
+      "columns": [
+        "block_id",
+        "policy_hash",
+        "looked_at"
+      ],
+      "missingRows": 0,
+      "originalRows": 1,
+      "sampleSha256": "070f42ef2bd544bc897d91727e17a0c796fbff951c1ca5166e6f8b5d676874c6",
+      "scope": "ORIGINAL_ROWS_READ_BACK"
+    },
+    "r341_observation_database": {
+      "columns": [
+        "singleton",
+        "identity"
+      ],
+      "missingRows": 0,
+      "originalRows": 1,
+      "sampleSha256": "48ee3fb44add6efe1bb7773bc100f19888eb04e8fa1183dad4b1c4498961b4d9",
+      "scope": "ORIGINAL_ROWS_READ_BACK"
+    },
+    "v48_model_artifact": {
+      "columns": [
+        "model_id",
+        "checksum"
+      ],
+      "missingRows": 0,
+      "originalRows": 1,
+      "sampleSha256": "2be0a65117ff84f537c5f67e0cc415377d2289a1780f30f90ffab54fb5735ae1",
+      "scope": "ORIGINAL_ROWS_READ_BACK"
+    },
+    "v57_batch34_alpha_ledger_r930": {
+      "missingOrRegressed": 0,
+      "originalRows": 1,
+      "scope": "FAMILY_INITIAL_ALPHA_AND_MONOTONE_INDEX"
+    }
+  },
+  "pids": [
+    2613,
+    2659,
+    2703
+  ],
+  "committedRows": 64,
+  "rollbackRows": 0,
+  "recoveredModelParity": {
+    "input": "60edb44b259b34ef1253f3f2090361351a9236601db461ce1b4393f92144cb50",
+    "protocol": "e9a2e481b4b263c07e68adf52b5d041f3e1e663237cd99454f3b852e84a653e2",
+    "artifact": "dc1967a29979e78d02516d43b867303057484b8e6b1e23d67a4ec75abe32b3a3",
+    "model": "bdc5b5caaeabcae389a7fc3d6af6738c59b82fd395b2a34901963359699c7319",
+    "receipt": "b0eefa823104bdaea566691d53a29bb3861577d8bf96608c4e029d19719efdae",
+    "weights": "5b5d949c2919615684c6fca07becb05455d38c1fac7d0a7d262eb5f30114150c",
+    "tape": "d21f85d2c3ffdd7d76e5a692763c800c012c3596361ec0597ee1d6f625b31c6f"
+  },
+  "observedReleaseRefusal": "R344_B06_ORIGINAL_TEST_SET"
+}

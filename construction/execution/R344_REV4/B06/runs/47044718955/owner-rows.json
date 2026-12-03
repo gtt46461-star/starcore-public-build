@@ -1,0 +1,94 @@
+{
+  "session": {
+    "error": "no such table: r26_session"
+  },
+  "tasks": {
+    "error": "no such table: r26_task"
+  },
+  "claim": [
+    {
+      "state_key": "cp11_training_subslot",
+      "value": "1"
+    },
+    {
+      "state_key": "r344_development_admission",
+      "value": "{\"budgetBeforeMs\":174,\"minimumMs\":250,\"result\":\"YIELD_BEFORE_CLAIM\",\"slot\":\"TRAIN_CANDIDATE\",\"sourceCommit\":\"0799c17757ad6536f5d862f839abd30ba0f80238\"}"
+    }
+  ],
+  "train": [
+    {
+      "kind": "TRAIN_CANDIDATE",
+      "candidate_id": "CP12-FAMILY-872002fb10d1f206e96eae54",
+      "status": "PENDING",
+      "attempt_count": 0,
+      "generation": 0,
+      "cursor": "",
+      "error": ""
+    },
+    {
+      "kind": "TRAIN_CANDIDATE",
+      "candidate_id": "CP12-FAMILY-53ed50b1523d35543fa0d742",
+      "status": "PENDING",
+      "attempt_count": 0,
+      "generation": 0,
+      "cursor": "",
+      "error": ""
+    },
+    {
+      "kind": "TRAIN_CANDIDATE",
+      "candidate_id": "CP12-FAMILY-364bda9c1c0dd497fb772528",
+      "status": "PENDING",
+      "attempt_count": 0,
+      "generation": 0,
+      "cursor": "",
+      "error": ""
+    },
+    {
+      "kind": "TRAIN_CANDIDATE",
+      "candidate_id": "CP12-FAMILY-1993d833a4dc6c7fec31deeb",
+      "status": "PENDING",
+      "attempt_count": 0,
+      "generation": 0,
+      "cursor": "",
+      "error": ""
+    },
+    {
+      "kind": "TRAIN_CANDIDATE",
+      "candidate_id": "CP12-FAMILY-46e9385a671799e85d0faa45",
+      "status": "PENDING",
+      "attempt_count": 0,
+      "generation": 0,
+      "cursor": "",
+      "error": ""
+    }
+  ],
+  "schema": [
+    {
+      "name": "b03_schema_meta"
+    },
+    {
+      "name": "v50_schema_meta"
+    },
+    {
+      "name": "v57_schema_domain_r926"
+    },
+    {
+      "name": "v57_schema_migration_journal_r926"
+    },
+    {
+      "name": "research_atom_schema_v41_r335_pending"
+    },
+    {
+      "name": "research_atom_schema_v41"
+    },
+    {
+      "name": "v57_batch34_schema_meta_r930"
+    },
+    {
+      "name": "su1_schema_revision"
+    }
+  ],
+  "lease": {
+    "error": "no such table: r31_task_lease"
+  }
+}
