@@ -3,6 +3,7 @@ package com.ethk3.novaonepro.r952;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.SystemClock;
+import com.ethk3.novaonepro.DatabaseCoordinator;
 import com.ethk3.novaonepro.DbHelper;
 import com.ethk3.novaonepro.DbStore;
 import com.ethk3.novaonepro.Models;
@@ -16,6 +17,8 @@ import com.ethk3.novaonepro.ServiceHeartbeatStore;
 import com.ethk3.novaonepro.SchemaDomainCoordinatorR926;
 import com.ethk3.novaonepro.SettlementTaskStoreR36;
 import com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26;
+import com.ethk3.novaonepro.strategyv2.RuntimeSchemaR26;
+import com.ethk3.novaonepro.strategyv2.SchemaR27;
 import com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31;
 import com.ethk3.novaonepro.Field173NativeEvidence;
 import com.ethk3.novaonepro.RuntimeObservationScopeR341;
@@ -510,8 +513,21 @@ public final class R344B06TrainingNativeTest {
     /** Use the dedicated migration writer and reopen its committed evidence before timing TRAIN. */
     private static void awaitOwnerSchema(DbStore store, Field173NativeEvidence.Checks checks) throws Exception {
         long started = SystemClock.elapsedRealtime();
+        // Cold legacy DDL can itself produce writer-hold faults. Its Health consumer needs
+        // the same fault/receipt schema that the normal R26 runtime-base owner installs.
+        DatabaseCoordinator writer = store.coordinatorForResearchR952();
+        writer.runAtomicWriteOrThrowF01(DatabaseCoordinator.WriteContext.of(
+                DatabaseCoordinator.WriteClass.MIGRATION, "R344_B06_RUNTIME_BASE_PREPARATION"), tx -> {
+            RuntimeSchemaR26.ensure(tx);
+            SchemaR27.ensure(tx);
+            return 0;
+        });
+        DatabaseCoordinator.requireSchemaObjectsR31(store.readable(), "R344_B06_HEALTH_DEPENDENCIES",
+                new String[][] {{"r31_runtime_fault", "event_id,operation,phase,category,stack_hash"},
+                        {"r31_commit_receipt", "commit_key,payload_hash,operation,committed_at"}},
+                new String[0][]);
         long nextSample = started;
-        while (!store.coordinatorForResearchR952().isLegacyRuntimeSchemaReady()) {
+        while (!writer.isLegacyRuntimeSchemaReady()) {
             long now = SystemClock.elapsedRealtime();
             if (now >= nextSample) {
                 emitOwnerSignal("r344B06SchemaPreparation", new org.json.JSONObject()
@@ -538,7 +554,9 @@ public final class R344B06TrainingNativeTest {
         Map<String, Object> record = Map.of("domain", legacy.domain, "revision", legacy.revision,
                 "step", LegacySchemaCoordinatorR926.MAIN_CHAIN_STEP_R31, "status", status,
                 "schemaHash", SchemaDomainCoordinatorR926.fingerprint(db, legacy),
-                "elapsedMs", SystemClock.elapsedRealtime() - started);
+                "elapsedMs", SystemClock.elapsedRealtime() - started,
+                "faultRows", count(db, "SELECT count(*) FROM r31_runtime_fault"),
+                "writerReceiptRows", count(db, "SELECT count(*) FROM r31_commit_receipt"));
         checks.record("legacySchemaPreparation", record);
         emitOwnerSignal("r344B06SchemaCommitted", new org.json.JSONObject(record));
     }

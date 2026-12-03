@@ -381,6 +381,9 @@ def project_formal_originals(current, get, apk, run):
     require(schema_prep["step"] == "LEGACY_MAIN_CHAIN_R31_V1" and schema_prep["status"] == "COMPLETED"
             and schema_prep["domain"] and schema_prep["revision"] > 0 and schema_prep["elapsedMs"] >= 0
             and re.fullmatch("[0-9a-f]{64}", schema_prep["schemaHash"]), "LEGACY_SCHEMA_ORIGINAL_READBACK")
+    for field in ("faultRows", "writerReceiptRows"):
+        count = schema_prep.get(field)
+        require(type(count) is int and count >= 0, "RUNTIME_BASE_SCHEMA_READBACK_" + field)
     release_ms = resource_window["competingPoolReleasedAtMs"]
     pressure = resource_window["pressureAtRelease"]
     require(resource_window["entry"] == "RuntimeCoordinatorR26" and resource_window["runtimeRemainedActive"]
