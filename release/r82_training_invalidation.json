@@ -2751,12 +2751,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "dc68da1991f60facecffe1c1b6a6fd70e6cd496fa0c3cef4c6f4f3e65422db3f",
+      "after_sha256": "f00f6d7cc2ddb6eba7d26d4ffcf1b7cec30dd8f2dc9d5290ba20d3c3f75feb07",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetRuntimeR30.java",
-      "rationale": "Publish exact parameter transitions on the same transaction as their true optimizer and checkpoint records.",
-      "reviewer": "STARCORE R34.2 B08 source review"
+      "rationale": "Publish exact parameter transitions on the same transaction as their true optimizer and checkpoint records. R344-036 preserve the session-owned ten-position replay materialization and optimizer receipt in the publication transaction; reopen both through the signed fixture.",
+      "reviewer": "STARCORE B08 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "aec93d0b398739902f6f850e9f16b926d022d42b9464339bec10acd1752ee75c",
+  "reviewed_input_provenance_sha256": "f75a5a2e6733d64c040487a4fd50b723e67ddbd3955a07e2b81c2e07ef3ca294",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -18,6 +18,7 @@ GALLERIES = {
 }
 METHODS = {
     **{case: "R344B08MatrixNativeTest#" + method for case, method in GALLERIES.items()},
+    "atom": "R344B08MatrixNativeTest#trainedTenPositionSessionReopensItsOwnModelAndSurfaces",
     "matrices": "R344B08MatrixNativeTest#exactResearchRunsAndRegisteredMatrixProducersReopenInSQLite",
     "cost": "R344B08MatrixNativeTest#objectCostsKeepWorkerAndAttemptIdentityAcrossRetry",
     "table": "R344B08MatrixNativeTest#tableNavigationFollowsActualBoundariesAndReopensFilter",
@@ -54,6 +55,12 @@ def verify_projection(raw, case, identity):
                    "wrongExperiment":"REAL缺证", "wrongAuthorization":"REAL缺证", "missing":"REAL缺证"}
         require(all(states[k]["label"] == "1 "+reason and states[k].get("value") is None
                     for k, reason in reasons.items()), "B08_R18_TERMINAL_REFUSALS")
+    elif case == "atom":
+        require(set(values["positions"]) == {str(pos) for pos in range(1,11)}
+                and all(len(v) == 64 for v in values["positions"].values())
+                and values["pretrainSamples"] > 0 and values["epoch"] > 0
+                and values["optimizerCheckpoint"] != values["finalStateHash"]
+                and values["wrongPosition"].endswith("FEATURE_POSITION_MISMATCH"), "B08_TEN_POSITION_MODEL")
     elif case == "matrices":
         views, ordinary = values["views"], values["ordinary"]
         require(set(views) == {"R%02d" % k for k in range(1,19)} and len(ordinary) == 18,

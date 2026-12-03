@@ -25,6 +25,14 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import com.ethk3.novaonepro.strategyv2.JsonR27;
 import com.ethk3.novaonepro.strategyv2.StatsR27;
+import com.ethk3.novaonepro.strategyv2.AtomNetRuntimeR30;
+import com.ethk3.novaonepro.strategyv2.AtomNetSessionR30;
+import com.ethk3.novaonepro.strategyv2.AtomNetStoreR30;
+import com.ethk3.novaonepro.strategyv2.AtomNetPublicationR31;
+import com.ethk3.novaonepro.strategyv2.AtomNetR27;
+import com.ethk3.novaonepro.strategyv2.ReplayDatasetR27;
+import com.ethk3.novaonepro.strategyv2.ModelSurfaceProviderR30;
+import com.ethk3.novaonepro.strategyv2.ModelSurfaceStoreR30;
 import com.ethk3.novaonepro.strategyv2.MatrixResearchR30R1;
 import com.ethk3.novaonepro.strategyv2.MatrixTensorR30R1;
 import com.ethk3.novaonepro.strategyv2.MatrixRegistryR30;
@@ -207,6 +215,114 @@ public final class R344B08MatrixNativeTest {
                 store.close();
             }
         });
+    }
+
+    @Test public void trainedTenPositionSessionReopensItsOwnModelAndSurfaces() throws Exception {
+        Field173NativeEvidence.run((app,checks)->{
+            DbStore store=new DbStore(app);
+            try {
+                Field173NativeEvidence.prepareResearchSchema(store);
+                store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
+                        DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.MIGRATION,"B08_ATOMNET_FIXTURE_SCHEMA"), db->{
+                            com.ethk3.novaonepro.strategyv2.RuntimeSchemaR26.ensure(db);
+                            com.ethk3.novaonepro.strategyv2.SchemaR27.ensure(db);
+                            AtomNetPublicationR31.ensureSchemaR31(db);
+                            return 0;
+                        });
+                int first=AtomReplayR27.MIN_ROWS,end=first+10;
+                ReplayDatasetR27 sample=ReplayDatasetR27.synthetic(300,344036,new int[0]);
+                long ordinal=TargetIssueResolver.sequenceOrdinalSU1("202610240001");
+                long clock=System.currentTimeMillis()-600000;
+                List<ReplayDatasetR27.Row> rows=new ArrayList<>();
+                for(int i=0;i<sample.size();i++) {
+                    rows.add(new ReplayDatasetR27.Row(TargetIssueResolver.fromSequenceOrdinalSU1(ordinal+i),
+                            ordinal+i,sample.draws[i],clock+i*1000,clock+i*1000+100,
+                            ReplayDatasetR27.READER_ABI_R31,"DRAW_FIRST_SEEN"));
+                }
+                ReplayDatasetR27 training=ReplayDatasetR27.of(rows.subList(0,end));
+                AtomNetSessionR30 state=new AtomNetSessionR30(training.datasetHash,training.issues[end-1],
+                        training.ordinals[end-1],7+AtomReplayR27.eligible().length+10,80,20,0);
+                ResearchWriteQueueR27 queue=new ResearchWriteQueueR27(store);
+                ResearchWriteQueueR27.Batch material=new ResearchWriteQueueR27.Batch();
+                AtomNetStoreR30.dataset(material,training,System.currentTimeMillis());
+                while(state.cachePeriod<end){
+                    state.materializedSamples+=AtomNetRuntimeR30.appendPositionInputs(material,training,state);
+                    state.cachePeriod++;
+                }
+                String checkpoint=publishAtom(store,queue,state,material,"",null);
+                state=AtomNetStoreR30.restore(store.readable());
+                checks.equal(100L,state.materializedSamples,"100 published original position inputs");
+                checks.equal(null,AtomNetStoreR30.publicationModelR31(store.readable(),state),"materials alone have no model");
+                String before=StatsR27.sha256(state.trainer.net.encode());
+                state.work(AtomNetStoreR30.samples(store.readable(),state));
+                checks.require(!before.equals(StatsR27.sha256(state.trainer.net.encode())),"original optimizer changed weights");
+                checkpoint=publishAtom(store,queue,state,new ResearchWriteQueueR27.Batch(),checkpoint,"H_TRAIN|0|0");
+                state=AtomNetStoreR30.restore(store.readable());
+                for(int step=0;step<320&&!state.consumableR31();step++)state.work(AtomNetStoreR30.samples(store.readable(),state));
+                checks.require(state.consumableR31(),"completed own epochs and selected a model");
+                String finalState=publishAtom(store,queue,state,new ResearchWriteQueueR27.Batch(),checkpoint,null);
+                state=AtomNetStoreR30.restore(store.readable());
+                ModelSurfaceProviderR30.FrozenModelRef ref=AtomNetStoreR30.publicationModelR31(store.readable(),state);
+                assertNotNull(ref);
+                checks.equal(StatsR27.sha256(state.trainer.net.encode()),ref.weightsHash,"restored model weight bytes");
+                checks.equal(training.ordinals[end-1],ref.trainedThroughOrdinal,"complete training input watermark");
+                checks.equal(1L,DatabaseUtils.longForQuery(store.readable(),"SELECT count(*) FROM r34_atomnet_optimizer_step WHERE dataset_hash=? AND state_hash=? AND parameter_change>0",
+                        new String[]{training.datasetHash,checkpoint}),"committed optimizer step joins to checkpoint");
+                ReplayDatasetR27 replay=ReplayDatasetR27.of(rows);
+                int target=SplitR27.of(replay,null).selectTo-1;
+                long frozen=System.currentTimeMillis(),deadline=frozen+60000;
+                AtomReplayR27.VisibleFrame visible=AtomReplayR27.buildAsOf(replay,target,frozen);
+                assertNotNull(visible);
+                ResearchWriteQueueR27.Batch surfaces=new ResearchWriteQueueR27.Batch();
+                Map<String,Object> positionResults=new LinkedHashMap<>();
+                for(int pos=1;pos<=10;pos++){
+                    double[] x=AtomNetR27.positionedInput(AtomReplayR27.features(visible.frame.values[pos-1],
+                            visible.frame.present[pos-1],true),pos);
+                    ModelSurfaceProviderR30.Pit pit=new ModelSurfaceProviderR30.Pit(replay.ordinals[target],
+                            replay.ordinals[target-1],pos,visible.historyHash,x,visible.lastKnownAt,frozen,frozen,deadline);
+                    ModelSurfaceProviderR30.Surface surface=ModelSurfaceProviderR30.predict(pit,ref);
+                    ModelSurfaceStoreR30.surface(surfaces,surface,pos==1?ref:null);
+                    positionResults.put(Integer.toString(pos),surface.probabilityHash);
+                    if(pos==1){
+                        try{
+                            ModelSurfaceProviderR30.predict(new ModelSurfaceProviderR30.Pit(replay.ordinals[target],
+                                    replay.ordinals[target-1],2,visible.historyHash,x,visible.lastKnownAt,frozen,frozen,deadline),ref);
+                            throw new AssertionError("Swapped position accepted");
+                        }catch(ModelSurfaceProviderR30.Blocked denied){
+                            checks.require(denied.getMessage().contains("FEATURE_POSITION_MISMATCH"),"wrong model position");
+                            checks.record("wrongPosition",denied.getMessage());
+                        }
+                    }
+                }
+                assertTrue(queue.submit("B08_ENGINEERING_PREDRAW_SURFACES",surfaces,()->false));
+                try(FeatureCacheR27 cache=new FeatureCacheR27(replay)){
+                    ModelSurfaceStoreR30.bindHistorical(store.readable(),cache);
+                    for(int pos=1;pos<=10;pos++){
+                        ModelSurfaceProviderR30.Surface actual=cache.modelSurface(target,pos);
+                        assertNotNull("archived position "+pos,actual);
+                        checks.equal(ref.modelHash,actual.modelHash,"position model hash "+pos);
+                        checks.equal(positionResults.get(Integer.toString(pos)),actual.probabilityHash,"reopened probabilities "+pos);
+                    }
+                }
+                checks.record("positions",positionResults);checks.record("weightsHash",ref.weightsHash);
+                checks.record("modelHash",ref.modelHash);checks.record("trainedThrough",ref.trainedThroughOrdinal);
+                checks.record("optimizerCheckpoint",checkpoint);checks.record("finalStateHash",finalState);
+                checks.record("pretrainSamples",state.pretrainSamples);checks.record("epoch",state.epoch);
+                checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",training.datasetHash,"isolated ten-position engineering replay");
+            } finally {store.close();}
+        });
+    }
+
+    private static String publishAtom(DbStore store,ResearchWriteQueueR27 queue,AtomNetSessionR30 state,
+                                      ResearchWriteQueueR27.Batch batch,String expected,String trainingSource)throws Exception{
+        long now=System.currentTimeMillis();
+        try(AtomNetPublicationR31.Prepared publication=AtomNetPublicationR31.prepare(store,store.readable(),batch,state,now,expected)){
+            for(ResearchWriteQueueR27.Batch stage:publication.stagingBatches())assertTrue(queue.submit("ATOMNET_R31_STAGE",stage,()->false));
+            publication.verifyPrepared(store.readable());
+            if(trainingSource!=null)AtomNetRuntimeR30.appendOptimizer(batch,state,publication,expected,trainingSource,null,now);
+            assertTrue(queue.submit("ATOMNET_R30_SLICE",publication.publicationBatch(batch,state),()->false));
+            return publication.stateHash;
+        }
     }
 
     @Test public void exactResearchRunsAndRegisteredMatrixProducersReopenInSQLite() throws Exception {

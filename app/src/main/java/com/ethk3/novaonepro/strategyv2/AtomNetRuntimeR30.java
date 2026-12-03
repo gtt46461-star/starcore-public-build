@@ -66,12 +66,7 @@ public final class AtomNetRuntimeR30 {
         if(next.cachePeriod<end){
             long begin=System.nanoTime();int from=next.cachePeriod;
             while(next.cachePeriod<end&&next.cachePeriod<from+12){
-                int t=next.cachePeriod;AtomReplayR27.Frame frame=AtomReplayR27.build(d,t,t+1);
-                for(int p=0;p<10;p++){
-                    if(frame.values[p]==null)throw new IllegalStateException("R30_POSITION_MISSING_INPUT:"+t+":"+(p+1));
-                    double[] x=AtomNetR27.positionedInput(AtomReplayR27.features(frame.values[p],frame.present[p],true),p+1);
-                    AtomNetStoreR30.sample(b,next.datasetHash,(t-AtomReplayR27.MIN_ROWS)*10+p,d.issues[t],p+1,x,frame.hit[p],frame.actual[p]-1);n++;
-                }
+                n+=appendPositionInputs(b,d,next);
                 next.cachePeriod++;if((System.nanoTime()-begin)/1_000_000L>=100)break;
             }
             next.materializedSamples+=n;next.materializeMs+=(System.nanoTime()-begin)/1_000_000L;
@@ -118,6 +113,30 @@ public final class AtomNetRuntimeR30 {
         AtomNetProgressR33.validate(progressBeforeR33,progressFrameR33(next),n);
         try(AtomNetPublicationR31.Prepared publication=AtomNetPublicationR31.prepare(w.store(),w.ro,b,next,System.currentTimeMillis(),expectedCheckpointR31)){
             stage(w,publication);publication.verifyPrepared(w.ro);ModelReplayStudyR30R1.recordReplayDecision(b,next,replayDecision,publication.stateHash);
+            appendOptimizer(b,next,publication,expectedCheckpointR31,trainingSource,onlineWindow,now);
+            try{RuntimeR27.submit(w,"ATOMNET_R30_SLICE",publication.publicationBatch(b,next),false,publication.id);}catch(IllegalStateException changed){if(QualificationInboxR29.precondition(changed))return ResearchPoolR27.Outcome.idle("DEPENDENCY(NEURAL_SOURCE_CHANGED_PREPARED_RETRY)",saved.trainer.onlineSteps,-1);throw changed;}
+            rt.publishAtomStateR31(next,publication.model);
+        }
+        if(forecastModelR32(rt,next)!=null)forecast(rt,w,next,StoreR27.loadDataset(w.ro,AtomReplayR27.HISTORY+64));
+        return ResearchPoolR27.Outcome.progress(n,++rt.atomUnitsR30);
+        }
+    }
+    /** Materialize exactly the ten position-bound inputs from the unmodified replay frame. */
+    public static int appendPositionInputs(ResearchWriteQueueR27.Batch batch,ReplayDatasetR27 data,AtomNetSessionR30 state){
+        if(!state.datasetHash.equals(data.datasetHash))throw new IllegalArgumentException("ATOMNET_DATASET_SUBSTITUTION");
+        int row=state.cachePeriod;
+        AtomReplayR27.Frame frame=AtomReplayR27.build(data,row,row+1);
+        for(int pos=0;pos<10;pos++){
+            if(frame.values[pos]==null)throw new IllegalStateException("R30_POSITION_MISSING_INPUT:"+row+":"+(pos+1));
+            double[] inputs=AtomNetR27.positionedInput(AtomReplayR27.features(frame.values[pos],frame.present[pos],true),pos+1);
+            AtomNetStoreR30.sample(batch,state.datasetHash,(row-AtomReplayR27.MIN_ROWS)*10+pos,data.issues[row],
+                    pos+1,inputs,frame.hit[pos],frame.actual[pos]-1);
+        }
+        return 10;
+    }
+
+    public static void appendOptimizer(ResearchWriteQueueR27.Batch b,AtomNetSessionR30 next,AtomNetPublicationR31.Prepared publication,
+                                       String expectedCheckpointR31,String trainingSource,String onlineWindow,long now){
             AtomNetR27.OptimizerStep optimizer=next.trainer.net.lastStep();
             if(optimizer!=null){
                 String input=onlineWindow==null?optimizer.inputHash:HashingSU1.fields(optimizer.inputHash,onlineWindow);
@@ -131,13 +150,8 @@ public final class AtomNetRuntimeR30 {
                 if(onlineWindow!=null)ResearchProvenanceGraphR30R1.onlineInputsR341(b,next,publication.id,
                     publication.stateHash,onlineWindow,trainingSource,input,now);
             }
-            try{RuntimeR27.submit(w,"ATOMNET_R30_SLICE",publication.publicationBatch(b,next),false,publication.id);}catch(IllegalStateException changed){if(QualificationInboxR29.precondition(changed))return ResearchPoolR27.Outcome.idle("DEPENDENCY(NEURAL_SOURCE_CHANGED_PREPARED_RETRY)",saved.trainer.onlineSteps,-1);throw changed;}
-            rt.publishAtomStateR31(next,publication.model);
-        }
-        if(forecastModelR32(rt,next)!=null)forecast(rt,w,next,StoreR27.loadDataset(w.ro,AtomReplayR27.HISTORY+64));
-        return ResearchPoolR27.Outcome.progress(n,++rt.atomUnitsR30);
-        }
     }
+
     private static ResearchPoolR27.Outcome recoverUnboundPartialR341(RuntimeR27 rt,ResearchPoolR27.Worker worker,
             AtomNetSessionR30 prior,String expected)throws Exception {
         AtomNetSessionR30 base=AtomNetStoreR30.legacyPartialBaseR341(worker.ro,prior,expected);
