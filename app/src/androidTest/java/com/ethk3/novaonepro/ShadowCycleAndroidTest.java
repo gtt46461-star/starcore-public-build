@@ -76,7 +76,9 @@ public final class ShadowCycleAndroidTest {
         assertEquals(1, store.saveDraws(Collections.singletonList(base)));
         String target = TargetIssueResolver.next(baseIssue).targetIssue;
         ArrayList<Models.Draw> history = new ArrayList<>(store.getDrawsBeforeIssue(target, 1100));
-        Collections.reverse(history);
+        assertFalse(history.isEmpty());
+        assertEquals("The production history reader ends at the exact pre-draw base", baseIssue,
+                history.get(history.size()-1).issue);
         predict(store, history, target);
         assertEquals(1, count(store, DbHelper.TABLE_R35_SHADOW_OBSERVATION, target));
         assertEquals(0, count(store, DbHelper.TABLE_R35_OOS_LABEL, target));

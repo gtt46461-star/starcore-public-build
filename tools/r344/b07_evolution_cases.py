@@ -82,6 +82,7 @@ def checked(row):
 
 def stages(case, values):
     if case == "graph":
+        require(values["eligibleRoster"] > 4096, "GRAPH_REFERENCED_ATOMS_ONLY")
         require(values["parentManifestRefusal"] == values["secondaryManifestRefusal"] == "ATOM_SPEC_HASH_MISMATCH",
                 "ORIGINAL_PARENT_MANIFEST_REQUIRED")
         c = values["classification"]

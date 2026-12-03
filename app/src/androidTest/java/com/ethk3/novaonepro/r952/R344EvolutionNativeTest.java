@@ -4,14 +4,20 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.SystemClock;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
+import com.ethk3.novaonepro.DatabaseCoordinator;
 import com.ethk3.novaonepro.DbStore;
+import com.ethk3.novaonepro.R344B05CheckpointNativeTest;
+import com.ethk3.novaonepro.strategyv2.RuntimeSchemaR26;
+import com.ethk3.novaonepro.strategyv2.SchemaR27;
 import com.ethk3.novaonepro.Field173NativeEvidence;
 import com.ethk3.novaonepro.ResearchTaskQueueR967;
 import com.ethk3.novaonepro.ResearchWorkBudgetR927;
 import com.ethk3.novaonepro.RuntimeObservationScopeR341;
 import com.ethk3.novaonepro.TargetIssueResolver;
 import com.ethk3.novaonepro.V51ChecksumEngine;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import org.junit.Test;
@@ -34,6 +40,13 @@ public final class R344EvolutionNativeTest {
                     parentId = row.getString(0);
                     parent = CandidateAstR952.parse(row.getString(1));
                 }
+                store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(DatabaseCoordinator.WriteContext.of(
+                        DatabaseCoordinator.WriteClass.MIGRATION,"B07_COLD_HEALTH_SCHEMA"),tx -> {
+                    RuntimeSchemaR26.ensure(tx);
+                    SchemaR27.ensure(tx);
+                    return 0;
+                });
+                checks.record("eligibleRoster", populateUnrelatedAtoms(store,parent.position));
                 String cutoff = store.getLatestDrawIssue();
                 String boundary = TargetIssueResolver.next(cutoff).targetIssue;
                 String evidence = V51ChecksumEngine.sha256("R344 independent graph mutation fixture");
@@ -66,14 +79,10 @@ public final class R344EvolutionNativeTest {
                     w.execSQL("INSERT INTO research_action_input_boundary_cp12 VALUES(?,?,?,?,?,1)",
                             new Object[]{action, cutoff, boundary, evidence, identity});
                     ResearchTaskQueueR967.enqueue(w, "RESEARCH_ACTION", action, cutoff, protocol, protocol, action);
-                    w.execSQL("WITH RECURSIVE n(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM n WHERE i<4100)"
-                            + " INSERT INTO research_atom_spec_v2 SELECT printf('zz-r344-unrelated-%05d',i),"
-                            + " 'FREQUENCY','R344_FIXTURE','{}',?,'SCALAR',1,printf('f%063x',i),'MASK','DISCOVERED' FROM n",
-                            new Object[]{parent.position});
                     return 0;
                 });
                 String astHash, canonical;
-                assertTrue(EvolutionControllerR952.drainActionCP12(store, System.nanoTime() + 10_000_000_000L));
+                awaitEvolution(store,action,false);
                 try (Cursor proposal = db.rawQuery("SELECT ast_hash,ast_json FROM research_action_proposal_cp12"
                         + " WHERE action_id=?", new String[]{action})) {
                     assertTrue("The original action must durably stage a compiled graph", proposal.moveToFirst());
@@ -85,7 +94,7 @@ public final class R344EvolutionNativeTest {
                 checks.require(!child.semanticHashCP12.equals(parent.semanticHashCP12)
                         && child.graphSpec.nodes.size() == parent.graphSpec.nodes.size() + 1,
                         "A changed operator is present on an existing output path");
-                assertTrue(EvolutionControllerR952.drainActionCP12(store, System.nanoTime() + 10_000_000_000L));
+                awaitEvolution(store,action,true);
                 String childId;
                 try (Cursor row = db.rawQuery("SELECT a.state,a.last_error,c.candidate_id,c.parent_id,c.ast,c.future_n,c.may_create_real,"
                         + " t.input_hash,t.authority_ref FROM research_action_v2 a LEFT JOIN r952_candidate c ON c.candidate_id=a.child_id"
@@ -149,6 +158,57 @@ public final class R344EvolutionNativeTest {
                 store.close();
             }
         });
+    }
+
+    private static long populateUnrelatedAtoms(DbStore store,int position) {
+        // Use real, independently hash-checked frequency formulas. Keep the writer slices bounded.
+        for (int start=1;start<=4100;start+=64) {
+            List<AtomSpecCP4> page=new ArrayList<>();
+            for (int window=start;window<start+64 && window<=4100;window++) {
+                String spec=StrictCanonicalJson.writeAtom(Map.of("family","FREQUENCY","context","PIT_DRAW",
+                        "params",Map.of("digit",0,"window",window),"position",position,"version","CP2",
+                        "regime","ALL","transform","IDENTITY"));
+                String hash=V51ChecksumEngine.sha256(spec);
+                page.add(AtomSpecCP4.fromRegistry("ATOM2-"+hash.substring(0,24),hash,spec,"SCALAR",window,
+                        "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO","DISCOVERED"));
+            }
+            R344B05CheckpointNativeTest.drainWriter(store);
+            store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("B07_ENGINEERING_ATOM_PAGE",tx -> {
+                for (AtomSpecCP4 spec:page)
+                    tx.execSQL("INSERT OR IGNORE INTO research_atom_spec_v2(atom_id,family,spec_version,params_json,"
+                            +"position,output_type,min_history,spec_hash,missing_policy,state) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                            new Object[]{spec.atomId,spec.family,spec.version,spec.canonicalSpec,spec.position,
+                                    spec.outputType,spec.minimumHistory,spec.specHash,spec.missingPolicy,spec.state});
+                return 0;
+            });
+        }
+        long count=android.database.DatabaseUtils.longForQuery(store.readable(),
+                "SELECT count(*) FROM research_atom_spec_v2 WHERE position=? AND spec_version='CP2'"
+                +" AND state IN ('DISCOVERED','OBSERVING','VALIDATED','ACTIVE','DOWNWEIGHTED')",
+                new String[]{Integer.toString(position)});
+        assertTrue("The exact graph must be usable beyond the broad registry limit",count>4096);
+        return count;
+    }
+
+    private static void awaitEvolution(DbStore store,String action,boolean commit) {
+        long end=SystemClock.elapsedRealtime()+90_000L;
+        String state="";
+        do {
+            R344B05CheckpointNativeTest.drainWriter(store);
+            EvolutionControllerR952.drainActionCP12(store,System.nanoTime()+10_000_000_000L);
+            try (Cursor row=store.readable().rawQuery("SELECT a.state,t.status,t.generation,"
+                    +"EXISTS(SELECT 1 FROM research_action_proposal_cp12 p WHERE p.action_id=a.action_id),"
+                    +"EXISTS(SELECT 1 FROM r952_candidate c WHERE c.candidate_id=a.child_id) FROM research_action_v2 a "
+                    +"JOIN "+ResearchTaskQueueR967.TABLE+" t ON t.authority_ref=a.action_id AND t.kind='RESEARCH_ACTION' "
+                    +"WHERE a.action_id=?",new String[]{action})) {
+                assertTrue("The original action and queue task must remain bound",row.moveToFirst());
+                state=row.getString(0)+"/"+row.getString(1)+"/"+row.getLong(2);
+                if (row.getInt(3)==1 && (!commit || row.getInt(4)==1)) return;
+                assertEquals("Unexpected terminal action at "+state,"PROPOSED",row.getString(0));
+            }
+            SystemClock.sleep(150L);
+        } while (SystemClock.elapsedRealtime()<end);
+        fail("No committed "+(commit?"child":"proposal")+" at "+state);
     }
 
     @SuppressWarnings("unchecked")
