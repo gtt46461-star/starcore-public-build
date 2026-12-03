@@ -64,6 +64,11 @@ jobs:
           package=com.starcore.research.r13
           scope=R344-b06-owner-replay-261
           target=/data/user/0/$package/no_backup/r30-instrumentation/$scope/$package
+          adb shell am instrument -w -r -e class 'com.ethk3.novaonepro.R31RuntimeProtocolInstrumentedTest#successfulNullIsNotAWriteFailure' -e r30Sandbox "$scope" "$package.test/com.ethk3.novaonepro.R30FaultAndroidRunner" > evidence/protocol-preparation.log
+          grep -F 'OK (1 test)' evidence/protocol-preparation.log
+          adb shell "sqlite3 -readonly '$target/databases/binance_k3_nova_one_pro_v57.db' \"select name from sqlite_master where name in ('r31_runtime_fault','r31_commit_receipt') order by name;\"" > evidence/protocol-schema.txt
+          grep -Fx r31_runtime_fault evidence/protocol-schema.txt
+          grep -Fx r31_commit_receipt evidence/protocol-schema.txt
           adb shell am instrument -w -r -e class 'com.ethk3.novaonepro.r952.R344B06TrainingNativeTest#runtimeOwnerTrainsAndFreezesIndependentFamilies' -e r30Sandbox "$scope" -e field173Context "$identity" "$package.test/com.ethk3.novaonepro.R30FaultAndroidRunner" > evidence/instrument.log 2>&1 &
           client=$!
           tick=0
