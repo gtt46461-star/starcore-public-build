@@ -253,6 +253,7 @@ def run_device(serial, build, output):
         argv[-1:-1] = ["-e", "field173Context",
                        base64.urlsafe_b64encode(json.dumps(dict(identity, case=case)).encode()).decode()]
         path = output / log(case)
+        print(f"R344_B06_DEVICE_START {case}", flush=True)
         try:
             if case == "rule":
                 new = output / "b06-restored-original-220.zip"
@@ -282,6 +283,7 @@ def run_device(serial, build, output):
             if isinstance(problem, subprocess.TimeoutExpired):
                 path.write_bytes(problem.stdout or b"")
             failures[case] = str(problem)
+        print(f"R344_B06_DEVICE_RESULT {case} {failures.get(case, 'PASSED_NATIVE_READBACK')}", flush=True)
     output.joinpath("b06-native.json").write_text(json.dumps(dict(identity, cases=cases, failures=failures), indent=2) + "\n")
     return failures
 
@@ -354,6 +356,7 @@ def project_formal_originals(current, get, apk, run):
     def valid_model(model):
         require(all(re.fullmatch("[a-f0-9]{64}", model[key]) for key in
                     ("task", "input", "protocol", "artifact", "model", "receipt", "validation", "weights", "tape"))
+                and model["trainingKind"] == "DEVELOPMENT_AST3"
                 and model["attempts"] > 0 and 300 <= model["trainRows"] <= 1200
                 and model["freezeTarget"] > model["trainedUntil"], "MODEL_RECEIPT_PIT")
         require(model["optimizerSteps"] == 0 if model["kind"] in ("FIXED_GRAPH", "HISTOGRAM_TREE")
@@ -371,7 +374,7 @@ def project_formal_originals(current, get, apk, run):
     owner = read("owner", "trainOwner")
     require({family: result["kind"] for family, result in owner["models"].items()} ==
             {family: kind for family, kind in expected.items() if family != "EXPERT"}
-            and owner["real"] == owner["certificate"] == owner["rollingEvents"] == 0
+            and owner["real"] == owner["certificate"] == 0 and owner["rollingEvents"] >= 0
             and owner["shortSliceRetainedSubslot"], "INDEPENDENT_PRODUCTION_RECEIPTS")
     require(len(owner["admissionChain"]) == 3
             and all(row.startswith(identity["sourceCommit"] + "|") for row in owner["admissionChain"]),

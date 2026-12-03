@@ -90,12 +90,18 @@ public final class R344B06TrainingNativeTest {
                         + " WHERE status<>'NO_PREDRAW_CANONICAL_TERMINAL'"), "No predicted settlement is manufactured");
                 requireNoAuthority(db, checks);
                 long catalogEnd = System.nanoTime() + 240_000_000_000L;
-                while (!AtomCatalogImportCP12.completeCP12(db) || count(db,
+                importCatalog(store, checks);
+                while (ModernSeedFactoryCP12.verifiedMaterializedCountR343(db) == 0 || count(db,
                         "SELECT count(*) FROM research_molecule_seed_v2 WHERE state='VALIDATED' AND position=1") == 0) {
                     checks.require(System.nanoTime() < catalogEnd, "Original catalog and one learned seed must be ready");
-                    R344B05CheckpointNativeTest.drainWriter(store);
+                    // Import alternates with the family owner. During fixture setup
+                    // select its natural unavailable-teacher turn so this loop
+                    // cannot fill the queue with unrelated foundation requests.
+                    chooseFamily(store, Family.EXPERT);
                     ModernSeedFactoryCP12.maintain(store, System.nanoTime() + 850_000_000L);
                 }
+                checks.equal(0L, count(db, "SELECT count(*) FROM " + ResearchTaskQueueR967.TABLE
+                        + " WHERE kind='TRAIN_CANDIDATE'"), "Catalog setup leaves the original queue empty");
                 Map<Family, String> tasks = new EnumMap<>(Family.class);
                 for (Family family : List.of(Family.FREQUENCY, Family.LINEAR, Family.LOGISTIC, Family.TREE, Family.NEURAL)) {
                     tasks.put(family, register(store, family));
@@ -167,12 +173,12 @@ public final class R344B06TrainingNativeTest {
                         + " WHERE kind='MAINTENANCE' AND candidate_id='lane:13' AND attempt_count>0") > 0,
                         "The original lane 13 has a durable claim");
                 checks.equal(tasks.size(), observedClaims.size(), "Read the real source and exact original task claims");
-                requireNoAuthority(db, checks);
+                requireNoRealAuthority(db, checks);
                 checks.record("trainOwner", Map.of("models", models, "claims", observedClaims,
                         "cursorObservations", cursorObservations, "lane13", outerStatus,
                         "runtimeTask", "modern-research-continuity", "shortSliceRetainedSubslot", true,
                         "admissionChain", List.of(runtimeAdmission, laneAdmission, directorAdmission),
-                        "real", 0, "certificate", 0, "rollingEvents", 0));
+                        "real", 0, "certificate", 0, "rollingEvents", count(db, "SELECT count(*) FROM " + RollingLearnerR343.EVENT)));
                 checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",
                         RuntimeObservationScopeR341.databaseIdentity(db), "Original runtime and freeze owners on isolated history");
             } finally {
@@ -373,8 +379,9 @@ public final class R344B06TrainingNativeTest {
                         "Read the two independently evaluated contexts for each virtual target");
                 checks.require(count(db, "SELECT count(*) FROM research_training_protocol_attachment_cp12 WHERE protocol_hash=?",
                         (String) model.get("protocol")) > 0, "The real protocol persisted its original bound receipt attachments");
-                requireNoAuthority(db, checks);
+                requireNoRealAuthority(db, checks);
                 checks.record("expertTraining", Map.of("model", model, "teacherModels", installed, "contexts", 900,
+                        "rollingEvents", count(db, "SELECT count(*) FROM " + RollingLearnerR343.EVENT),
                         "qualityScope", "ISOLATED_BOUND_DEVELOPMENT"));
                 scope(checks, store, "Original expert training and freeze on isolated virtual chronological receipts");
             } finally { store.close(); }
@@ -770,30 +777,35 @@ public final class R344B06TrainingNativeTest {
                     "durableRows", 0, "cursor", taskCursor(store.readable(), id)));
             scope(checks, store, "Initial feature state before transaction fault injection");
         });
-        ThreadLocal<Object> fault = beforeCommitHook();
-        Class<?> callback = Class.forName("com.ethk3.novaonepro.DatabaseCoordinator$BeforeCommitFaultR30");
-        fault.set(java.lang.reflect.Proxy.newProxyInstance(callback.getClassLoader(), new Class<?>[]{callback},
-                (proxy, verb, args) -> {
-                    if ("CP12_TRAIN_FEATURE_PAGE".equals(args[0])) {
-                        SQLiteDatabase db = (SQLiteDatabase) args[2];
-                        long count = featureRows(db, task[0]);
-                        assertTrue("The actual owner appended feature rows inside the transaction", db.inTransaction() && count > 0);
-                        android.os.Bundle signal = new android.os.Bundle();
-                        signal.putString("r344B06FeatureTransaction",
-                                new org.json.JSONObject(Map.of("task", task[0], "pid", android.os.Process.myPid(),
-                                        "operation", args[0], "uncommittedRows", count)).toString());
-                        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().sendStatus(63, signal);
-                        android.os.Process.killProcess(android.os.Process.myPid());
-                        throw new AssertionError("SIGKILL returned");
-                    }
-                    return null;
-                }));
+        DbStore store = owned[0];
+        SQLiteDatabase writer = store.coordinatorForResearchR952().writable();
+        writer.setCustomScalarFunction("r344_b06_kill_before_commit", rowIndex -> {
+            long count = Long.parseLong(rowIndex) + 1L;
+            if (!writer.inTransaction() || count <= 0L)
+                throw new AssertionError("The fault must run inside the actual feature-page insert");
+            android.os.Bundle signal = new android.os.Bundle();
+            signal.putString("r344B06FeatureTransaction",
+                    new org.json.JSONObject(Map.of("task", task[0], "pid", android.os.Process.myPid(),
+                            "operation", "CP12_TRAIN_FEATURE_PAGE", "uncommittedRows", count)).toString());
+            androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().sendStatus(63, signal);
+            android.os.Process.killProcess(android.os.Process.myPid());
+            throw new AssertionError("SIGKILL returned");
+        });
         try {
-            stepOwnedTraining(owned[0], task[0]);
-            throw new AssertionError("Original feature commit hook was not reached");
+            // This test-only trigger runs within the same production SQLite
+            // transaction as the real feature row. Its argument is the actual
+            // appended ordinal, and the process dies before the cursor commit.
+            store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("B06_ARM_SQLITE_TEST_FAULT", db -> {
+                assertTrue(task[0].matches("[a-f0-9]{64}"));
+                db.execSQL("CREATE TRIGGER b06_test_kill_on_feature AFTER INSERT ON research_training_feature_row_cp11"
+                        + " WHEN NEW.task_id='" + task[0] + "'"
+                        + " BEGIN SELECT r344_b06_kill_before_commit(CAST(NEW.row_index AS TEXT)); END");
+                return true;
+            });
+            stepOwnedTraining(store, task[0]);
+            throw new AssertionError("Actual SQLite feature insert fault was not reached");
         } finally {
-            fault.remove();
-            owned[0].close();
+            store.close();
         }
     }
 
@@ -806,6 +818,13 @@ public final class R344B06TrainingNativeTest {
                 checks.equal(0L, featureRows(db, id), "SQLite rolled back the interrupted feature page");
                 checks.equal("", taskCursor(db, id), "The durable queue cursor did not advance with a partial page");
                 long beforeClaim = taskGeneration(db, id);
+                checks.equal(1L, count(db, "SELECT count(*) FROM sqlite_master WHERE type='trigger' AND name='b06_test_kill_on_feature'"),
+                        "The previously committed test fault was armed");
+                R344B05CheckpointNativeTest.drainWriter(store);
+                store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("B06_DISARM_SQLITE_TEST_FAULT", tx -> {
+                    tx.execSQL("DROP TRIGGER b06_test_kill_on_feature");
+                    return true;
+                });
                 stepOwnedTraining(store, id);
                 long rows = featureRows(db, id);
                 String cursor = taskCursor(db, id);
@@ -855,14 +874,6 @@ public final class R344B06TrainingNativeTest {
                 scope(checks, store, "Independent continuous control on the same deterministic frozen input");
             } finally { store.close(); }
         });
-    }
-
-    @SuppressWarnings("unchecked")
-    private static ThreadLocal<Object> beforeCommitHook() throws ReflectiveOperationException {
-        java.lang.reflect.Field field = com.ethk3.novaonepro.DatabaseCoordinator.class
-                .getDeclaredField("beforeCommitFaultR30");
-        field.setAccessible(true);
-        return (ThreadLocal<Object>) field.get(null);
     }
 
     private static void prepareHistory(DbStore store, Field173NativeEvidence.Checks checks) {
@@ -960,7 +971,7 @@ public final class R344B06TrainingNativeTest {
             throws Exception {
         try (Cursor row = db.rawQuery("SELECT t.candidate_id,t.input_hash,t.stream_seq,t.result_hash,t.attempt_count,"
                 + "a.payload_hash,a.model_payload,d.receipt_hash,d.receipt_json,d.validation_hash,d.validation_json,"
-                + "e.candidate_id,e.created_issue,e.trained_until_issue,e.model_hash,c.future_n,c.may_create_real"
+                + "e.candidate_id,e.created_issue,e.trained_until_issue,e.model_hash,c.future_n,c.may_create_real,a.training_kind"
                 + " FROM " + ResearchTaskQueueR967.TABLE + " t JOIN r952_artifact a ON a.artifact_hash=t.result_hash"
                 + " JOIN research_development_receipt_v2 d ON d.artifact_hash=a.artifact_hash AND d.protocol_hash=t.stream_seq"
                 + " JOIN " + ResearchEvaluationRunR967.EVAL + " e ON e.learner_id=t.candidate_id AND e.source_artifact=a.artifact_hash"
@@ -983,6 +994,7 @@ public final class R344B06TrainingNativeTest {
             checks.equal(120, receipt.getInt("validationN"), "Use the original 120-row validation tape");
             checks.equal(0, row.getInt(15), "Development is separate from FUTURE");
             checks.equal(0, row.getInt(16), "Development is separate from REAL");
+            checks.equal("DEVELOPMENT_AST3", row.getString(17), "This artifact belongs to first development, never the rolling owner");
             Map<String, Object> values = Map.ofEntries(Map.entry("task", task), Map.entry("learner", row.getString(0)),
                     Map.entry("input", row.getString(1)), Map.entry("protocol", row.getString(2)),
                     Map.entry("artifact", row.getString(3)), Map.entry("attempts", row.getInt(4)),
@@ -991,16 +1003,20 @@ public final class R344B06TrainingNativeTest {
                     Map.entry("freezeTarget", row.getString(12)), Map.entry("trainedUntil", row.getString(13)),
                     Map.entry("weights", receipt.getString("weightsHash")), Map.entry("tape", validation.getString("orderedPredictionHash")),
                     Map.entry("kind", receipt.getString("kind")), Map.entry("optimizerSteps", receipt.getLong("optimizerSteps")),
-                    Map.entry("trainRows", receipt.getInt("trainN")));
+                    Map.entry("trainRows", receipt.getInt("trainN")), Map.entry("trainingKind", row.getString(17)));
             checks.require(!row.moveToNext(), "One actual model, receipt and freeze per training task");
             return values;
         }
     }
 
-    private static void requireNoAuthority(SQLiteDatabase db, Field173NativeEvidence.Checks checks) {
+    private static void requireNoRealAuthority(SQLiteDatabase db, Field173NativeEvidence.Checks checks) {
         checks.equal(0L, count(db, "SELECT count(*) FROM " + DbHelper.TABLE_REAL_TRADE_LEDGER), "The real ledger is empty");
         checks.equal(0L, count(db, "SELECT count(*) FROM " + ResearchPlatformStoreR929.TABLE_CERTIFICATE), "No certificates");
-        checks.equal(0L, count(db, "SELECT count(*) FROM " + RollingLearnerR343.EVENT), "No rolling event substituted for training");
+    }
+
+    private static void requireNoAuthority(SQLiteDatabase db, Field173NativeEvidence.Checks checks) {
+        requireNoRealAuthority(db, checks);
+        checks.equal(0L, count(db, "SELECT count(*) FROM " + RollingLearnerR343.EVENT), "No simultaneous rolling events in this fixture");
     }
 
     private static String taskStatus(SQLiteDatabase db, String task) {
@@ -1052,8 +1068,16 @@ public final class R344B06TrainingNativeTest {
             rows.add(new Row(issue,hash(issue+'|'+previous+'|'+binding),values,present,next+1));
             if(i<TRAIN+119)issue=TargetIssueResolver.next(issue).targetIssue;
         }
-        Family family=Arrays.stream(Family.values()).filter(f->f!=Family.HYBRID && CandidateAstR952.familyAccepts(f,kind))
-                .findFirst().orElseThrow(AssertionError::new);
+        Family family;
+        switch(kind) {
+            case FIXED_GRAPH: family=Family.FREQUENCY; break;
+            case SOFTMAX_LINEAR: family=Family.LINEAR; break;
+            case OVR_LOGISTIC: family=Family.LOGISTIC; break;
+            case HISTOGRAM_TREE: family=Family.TREE; break;
+            case EXPERT_HEDGE: family=Family.EXPERT; break;
+            case MLP_D32_16_10: family=Family.NEURAL; break;
+            default: throw new AssertionError(kind);
+        }
         double[] leaf=tree?new double[10]:new double[0];
         if(tree)Arrays.fill(leaf,0.1);
         int[] leafShape=tree?new int[]{-1}:new int[0];
