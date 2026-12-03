@@ -502,7 +502,7 @@ jobs:
   r342-candidate-build:
     if: ${{ github.repository == 'gtt46461-star/starcore-public-build' && github.ref == 'refs/heads/construction/r27-20261028' && !contains(github.event.head_commit.message, '[B04 reopen signed preflight]') && !contains(github.event.head_commit.message, '[B01 report navigation]') && !contains(github.event.head_commit.message, '[B01 resume signed candidate]') && (github.event_name == 'push' || inputs.r342_batch != '') }}
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ contains(github.event.head_commit.message, '[B06 training]') && 140 || 100 }}
+    timeout-minutes: ${{ contains(github.event.head_commit.message, '[B06 training]') && 175 || 100 }}
     permissions:
       actions: read
       contents: read
@@ -749,6 +749,45 @@ jobs:
           ram-size: 4096M
           script: |
             if [ -f app-source/release/field173_plan_binding.json ]; then python3 -B dispatch/.github/scripts/r343-integration-probes.py --startup-first; fi
+      - name: Expose completed B06 native originals while the same device continues its suite
+        if: contains(github.event.head_commit.message, '[B06 training]')
+        continue-on-error: true
+        run: |
+          set -eu
+          progress="$RUNNER_TEMP/b06-progress"
+          mkdir -p "$progress"
+          cd "$progress"
+          npm install --ignore-scripts --no-audit --no-fund --no-save @actions/artifact@2.3.2
+          cat > observe.cjs <<'JS'
+          const { DefaultArtifactClient } = require('@actions/artifact');
+          const fs = require('node:fs/promises');
+          const path = require('node:path');
+          const { setTimeout: delay } = require('node:timers/promises');
+          const inputDir = path.join(process.env.RUNNER_TEMP, 'engineering');
+          const client = new DefaultArtifactClient();
+          const files = ['b06-native-kernels.log', 'b06-native-owner.log', 'b06-native.json', 'b06-b05-signed-regression.json'];
+          async function uploadWhenClosed(name) {
+            for (;;) {
+              let data;
+              try {
+                data = await fs.readFile(path.join(inputDir, name));
+                if (name.endsWith('.json')) JSON.parse(data.toString());
+                else if (!data.includes('INSTRUMENTATION_CODE:')) throw new Error('Native log is still open');
+              } catch {
+                await delay(15000);
+                continue;
+              }
+              const file = path.resolve(name);
+              await fs.writeFile(file, data);
+              await client.uploadArtifact(name + '-' + process.env.GITHUB_RUN_ID, [file], process.cwd());
+              return;
+            }
+          }
+          Promise.allSettled(files.map(uploadWhenClosed)).then(results => {
+            for (const result of results) if (result.status === 'rejected') console.error(result.reason.message);
+          });
+          JS
+          nohup node observe.cjs > progress.log 2>&1 < /dev/null &
       - name: Verify cover upgrade, Android cases, and report exports on the same APK
         uses: reactivecircus/android-emulator-runner@v2
         with:
