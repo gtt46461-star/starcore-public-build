@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "6b52b721af6f72ef7af9dd2d0275f7329fbe433a",
+  "sourceCommit": "0799c17757ad6536f5d862f839abd30ba0f80238",
   "mode": "RELEASE",
   "issues": {
     "R344-030": {
@@ -68,7 +68,7 @@
         "R344-030",
         "R344-031"
       ],
-      "blob": "c280c275ba23738b59a41176ffaadbc45f37d1f7"
+      "blob": "f5e45400dd58abaafa7d37c7a593b375a281e018"
     },
     "app/src/main/java/com/ethk3/novaonepro/ReleaseManifestR926.java": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -76,7 +76,7 @@
         "R344-030",
         "R344-031"
       ],
-      "blob": "a25d003ea45fdb8e704eafdbf1cfa10c19d575d8"
+      "blob": "47890e6fdc1aa57dab6ff05f5bfbed34f2de54c7"
     },
     "app/src/main/java/com/ethk3/novaonepro/ResearchLearningContinuityR912.java": {
       "reason": "保留原调度层及首冻结路径。为 checkpoint 提交预留150ms，复用同一前缀，记录真实 writer 准入、原 owner 与 fence。正式 257 与独立重放记录队列回滚和租约超时。258 只在实际页、数值或首次冻结提交后向本次 R26 租约报告工作；新 fence 拒绝旧等待回执，Director 保留暂时写入拒绝原因。在隔离资源测试中记录竞争及其他线程池释放时点，R26 持续执行原训练链。",
@@ -151,7 +151,7 @@
         "R344-030",
         "R344-031"
       ],
-      "blob": "08cd214c1137355023003dbb2f43252e475c639e"
+      "blob": "107591ab02382b560dbc3da911e001bee7d6c6e9"
     },
     "release/release_manifest.json": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -159,7 +159,7 @@
         "R344-030",
         "R344-031"
       ],
-      "blob": "54d992ad79e37be52a6708eac4f9c9ab05f30a0a"
+      "blob": "7d3b60b1934cb2d08c18c107824b35ecec36ecc3"
     },
     "tools/r342/ci_candidate_tests.py": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -199,7 +199,7 @@
         "R344-030",
         "R344-031"
       ],
-      "blob": "54287948e0754d5e7d0c96cab2f77ea9d6bdfead"
+      "blob": "e1ad551c1d37e8fac517bf2074c320cac7414130"
     }
   }
 }
