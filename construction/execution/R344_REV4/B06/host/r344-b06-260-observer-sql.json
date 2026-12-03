@@ -1,0 +1,17 @@
+{
+  "scope": "HOST_SQLITE_OBSERVER_REGRESSION",
+  "sqlite": "3.53.1",
+  "sourceFileSha256": "831f4593a56a89d990e1c7af3d2fcf6a0fd6c50683c49764e09491519d58c9fa",
+  "sql": "CREATE TEMP TRIGGER b06_test_claim_observer AFTER INSERT ON main.app_state WHEN NEW.state_key='r344_development_claim' BEGIN INSERT INTO app_state(state_key,state_value,updated_at) SELECT 'b06_test_first_claim_' || json_extract(NEW.state_value,'$.task'),NEW.state_value,NEW.updated_at WHERE NOT EXISTS(SELECT 1 FROM app_state WHERE state_key=('b06_test_first_claim_' || json_extract(NEW.state_value,'$.task'))); END",
+  "fingerprintBefore": "ec5a933ea15760af3a764305d9a142d4cbc2b95885f70432659b56ed360e6e12",
+  "fingerprintAfterReopen": "ec5a933ea15760af3a764305d9a142d4cbc2b95885f70432659b56ed360e6e12",
+  "mainRevisionPreserved": 3,
+  "oldMainTriggerChangedFingerprint": true,
+  "readerNeverSawTempTrigger": true,
+  "rolledBackClaimRead": null,
+  "durableFirstFences": {
+    "alpha": 1,
+    "beta": 1
+  },
+  "reopenTempObjects": 0
+}

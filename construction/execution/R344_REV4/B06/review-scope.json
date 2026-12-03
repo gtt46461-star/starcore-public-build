@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "0799c17757ad6536f5d862f839abd30ba0f80238",
+  "sourceCommit": "83359b51430446a8eb97d630c2babe8e8d68cc4b",
   "mode": "RELEASE",
   "issues": {
     "R344-030": {
@@ -20,7 +20,7 @@
       "originIds": [
         "ST07"
       ],
-      "observedChange": "保留原调度层及首冻结路径。为 checkpoint 提交预留150ms，复用同一前缀，记录真实 writer 准入、原 owner 与 fence。正式 257 与独立重放记录队列回滚和租约超时。258 只在实际页、数值或首次冻结提交后向本次 R26 租约报告工作；新 fence 拒绝旧等待回执，Director 保留暂时写入拒绝原因。在隔离资源测试中记录竞争及其他线程池释放时点，R26 持续执行原训练链。",
+      "observedChange": "保留原调度层及首冻结路径。为 checkpoint 提交预留150ms，复用同一前缀，记录真实 writer 准入、原 owner 与 fence。正式 257 与独立重放记录队列回滚和租约超时。258 只在实际页、数值或首次冻结提交后向本次 R26 租约报告工作；新 fence 拒绝旧等待回执，Director 保留暂时写入拒绝原因。在隔离资源测试中记录竞争及其他线程池释放时点，R26 持续执行原训练链。259 的测试观察器改变关键指纹，正式设备及同字节独立重放真实拒绝。260 用写连接的 TEMP 触发器在真实事务提交时保存首次领取，验证主库结构版本、原关键指纹、回滚及重开。",
       "productionMethods": [
         "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java::prepareBatch",
         "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java::numericalComputeDeadlineCP12",
@@ -68,7 +68,7 @@
         "R344-030",
         "R344-031"
       ],
-      "blob": "f5e45400dd58abaafa7d37c7a593b375a281e018"
+      "blob": "5557af3506fd4b24ed89576139cbadfe17e12ee7"
     },
     "app/src/main/java/com/ethk3/novaonepro/ReleaseManifestR926.java": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -76,38 +76,38 @@
         "R344-030",
         "R344-031"
       ],
-      "blob": "47890e6fdc1aa57dab6ff05f5bfbed34f2de54c7"
+      "blob": "d80a133d2a14bb7bd4e1c53a3ac0cee24fc525cd"
     },
     "app/src/main/java/com/ethk3/novaonepro/ResearchLearningContinuityR912.java": {
-      "reason": "保留原调度层及首冻结路径。为 checkpoint 提交预留150ms，复用同一前缀，记录真实 writer 准入、原 owner 与 fence。正式 257 与独立重放记录队列回滚和租约超时。258 只在实际页、数值或首次冻结提交后向本次 R26 租约报告工作；新 fence 拒绝旧等待回执，Director 保留暂时写入拒绝原因。在隔离资源测试中记录竞争及其他线程池释放时点，R26 持续执行原训练链。",
+      "reason": "保留原调度层及首冻结路径。为 checkpoint 提交预留150ms，复用同一前缀，记录真实 writer 准入、原 owner 与 fence。正式 257 与独立重放记录队列回滚和租约超时。258 只在实际页、数值或首次冻结提交后向本次 R26 租约报告工作；新 fence 拒绝旧等待回执，Director 保留暂时写入拒绝原因。在隔离资源测试中记录竞争及其他线程池释放时点，R26 持续执行原训练链。259 的测试观察器改变关键指纹，正式设备及同字节独立重放真实拒绝。260 用写连接的 TEMP 触发器在真实事务提交时保存首次领取，验证主库结构版本、原关键指纹、回滚及重开。",
       "issueIds": [
         "R344-031"
       ],
       "blob": "0dd5c679d7d8653047790a1f82e866603c4afbfe"
     },
     "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java": {
-      "reason": "保留原调度层及首冻结路径。为 checkpoint 提交预留150ms，复用同一前缀，记录真实 writer 准入、原 owner 与 fence。正式 257 与独立重放记录队列回滚和租约超时。258 只在实际页、数值或首次冻结提交后向本次 R26 租约报告工作；新 fence 拒绝旧等待回执，Director 保留暂时写入拒绝原因。在隔离资源测试中记录竞争及其他线程池释放时点，R26 持续执行原训练链。",
+      "reason": "保留原调度层及首冻结路径。为 checkpoint 提交预留150ms，复用同一前缀，记录真实 writer 准入、原 owner 与 fence。正式 257 与独立重放记录队列回滚和租约超时。258 只在实际页、数值或首次冻结提交后向本次 R26 租约报告工作；新 fence 拒绝旧等待回执，Director 保留暂时写入拒绝原因。在隔离资源测试中记录竞争及其他线程池释放时点，R26 持续执行原训练链。259 的测试观察器改变关键指纹，正式设备及同字节独立重放真实拒绝。260 用写连接的 TEMP 触发器在真实事务提交时保存首次领取，验证主库结构版本、原关键指纹、回滚及重开。",
       "issueIds": [
         "R344-031"
       ],
       "blob": "f30f0fdc775f2f23e2321101f11ff4e8cd5593a0"
     },
     "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java": {
-      "reason": "保留原调度层及首冻结路径。为 checkpoint 提交预留150ms，复用同一前缀，记录真实 writer 准入、原 owner 与 fence。正式 257 与独立重放记录队列回滚和租约超时。258 只在实际页、数值或首次冻结提交后向本次 R26 租约报告工作；新 fence 拒绝旧等待回执，Director 保留暂时写入拒绝原因。在隔离资源测试中记录竞争及其他线程池释放时点，R26 持续执行原训练链。",
+      "reason": "保留原调度层及首冻结路径。为 checkpoint 提交预留150ms，复用同一前缀，记录真实 writer 准入、原 owner 与 fence。正式 257 与独立重放记录队列回滚和租约超时。258 只在实际页、数值或首次冻结提交后向本次 R26 租约报告工作；新 fence 拒绝旧等待回执，Director 保留暂时写入拒绝原因。在隔离资源测试中记录竞争及其他线程池释放时点，R26 持续执行原训练链。259 的测试观察器改变关键指纹，正式设备及同字节独立重放真实拒绝。260 用写连接的 TEMP 触发器在真实事务提交时保存首次领取，验证主库结构版本、原关键指纹、回滚及重开。",
       "issueIds": [
         "R344-031"
       ],
       "blob": "0ef6183fee285e7f915e7404d80016ddbb2a3ab3"
     },
     "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java": {
-      "reason": "保留原调度层及首冻结路径。为 checkpoint 提交预留150ms，复用同一前缀，记录真实 writer 准入、原 owner 与 fence。正式 257 与独立重放记录队列回滚和租约超时。258 只在实际页、数值或首次冻结提交后向本次 R26 租约报告工作；新 fence 拒绝旧等待回执，Director 保留暂时写入拒绝原因。在隔离资源测试中记录竞争及其他线程池释放时点，R26 持续执行原训练链。",
+      "reason": "保留原调度层及首冻结路径。为 checkpoint 提交预留150ms，复用同一前缀，记录真实 writer 准入、原 owner 与 fence。正式 257 与独立重放记录队列回滚和租约超时。258 只在实际页、数值或首次冻结提交后向本次 R26 租约报告工作；新 fence 拒绝旧等待回执，Director 保留暂时写入拒绝原因。在隔离资源测试中记录竞争及其他线程池释放时点，R26 持续执行原训练链。259 的测试观察器改变关键指纹，正式设备及同字节独立重放真实拒绝。260 用写连接的 TEMP 触发器在真实事务提交时保存首次领取，验证主库结构版本、原关键指纹、回滚及重开。",
       "issueIds": [
         "R344-031"
       ],
       "blob": "a3d1548d3f172787dee413f78cff44d4f07a47d1"
     },
     "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java": {
-      "reason": "保留原调度层及首冻结路径。为 checkpoint 提交预留150ms，复用同一前缀，记录真实 writer 准入、原 owner 与 fence。正式 257 与独立重放记录队列回滚和租约超时。258 只在实际页、数值或首次冻结提交后向本次 R26 租约报告工作；新 fence 拒绝旧等待回执，Director 保留暂时写入拒绝原因。在隔离资源测试中记录竞争及其他线程池释放时点，R26 持续执行原训练链。",
+      "reason": "保留原调度层及首冻结路径。为 checkpoint 提交预留150ms，复用同一前缀，记录真实 writer 准入、原 owner 与 fence。正式 257 与独立重放记录队列回滚和租约超时。258 只在实际页、数值或首次冻结提交后向本次 R26 租约报告工作；新 fence 拒绝旧等待回执，Director 保留暂时写入拒绝原因。在隔离资源测试中记录竞争及其他线程池释放时点，R26 持续执行原训练链。259 的测试观察器改变关键指纹，正式设备及同字节独立重放真实拒绝。260 用写连接的 TEMP 触发器在真实事务提交时保存首次领取，验证主库结构版本、原关键指纹、回滚及重开。",
       "issueIds": [
         "R344-031"
       ],
@@ -151,7 +151,7 @@
         "R344-030",
         "R344-031"
       ],
-      "blob": "107591ab02382b560dbc3da911e001bee7d6c6e9"
+      "blob": "2bff67c27ee761c1b6dc479442a03fc6192c4bd9"
     },
     "release/release_manifest.json": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -159,7 +159,7 @@
         "R344-030",
         "R344-031"
       ],
-      "blob": "7d3b60b1934cb2d08c18c107824b35ecec36ecc3"
+      "blob": "6c9fbe2c71cbaeb41faaa2b1a231680f41d2e57e"
     },
     "tools/r342/ci_candidate_tests.py": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -175,7 +175,7 @@
         "R344-030",
         "R344-031"
       ],
-      "blob": "15daca9316ed12c95391e14f6598aae7824fe33a"
+      "blob": "e22d6a34ca62ca1cd99a4b2d9839bb8d5bf75a51"
     },
     "tools/r344/build_identity.py": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -199,7 +199,7 @@
         "R344-030",
         "R344-031"
       ],
-      "blob": "e1ad551c1d37e8fac517bf2074c320cac7414130"
+      "blob": "5b50e15191710e7b53099a8d7cd3ccfcee2f60ce"
     }
   }
 }
