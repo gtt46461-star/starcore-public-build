@@ -1,7 +1,7 @@
-name: B06 replay signed 259 training owner and inspect its scoped database
+name: B06 replay signed 260 training owner and inspect its scoped database
 on:
   push:
-    branches: [diagnostic/r344-b06-owner-259]
+    branches: [diagnostic/r344-b06-owner-260]
     paths: [.github/workflows/build-apk.yml]
 permissions:
   contents: read
@@ -13,14 +13,14 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: '15689197511'
-          run-id: '47042485842'
+          artifact-ids: '15696212954'
+          run-id: '47056363128'
           github-token: ${{ github.token }}
           path: original
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: '15688737977'
-          run-id: '47042485842'
+          artifact-ids: '15696567380'
+          run-id: '47056363128'
           github-token: ${{ github.token }}
           path: tests
       - name: Bind original product and test bytes and prepare emulator readback
@@ -29,8 +29,8 @@ jobs:
           mkdir evidence
           cp "$(find original -type f -name '*.apk')" original.apk
           cp "$(find tests -type f -name '*.apk')" tests.apk
-          echo '5eaa2f96cc93c94e7c547d59d0d546c5fb54a19277ce62bfa9eb1aa3ed0840d1  original.apk' | sha256sum -c
-          echo '40b2880efc046540fc9eafebf440fa1c1321dbba4ea30bd9bfd21f75b1fe0b25  tests.apk' | sha256sum -c
+          echo '84e2918401aeda37223a563908c6ff5889e41bd1270a32ded27d99fef2544956  original.apk' | sha256sum -c
+          echo 'a3b0116b426af64b11fe21fe63ce32a842dfad7444ce1c2c97ec12011a21266a  tests.apk' | sha256sum -c
           for apk in original.apk tests.apk; do
             signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
             "$signer" verify --print-certs "$apk" | grep -F "certificate SHA-256 digest: d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7"
@@ -42,7 +42,7 @@ jobs:
           async function main() {
             const name = 'owner-snapshot-' + process.argv[2];
             fs.mkdirSync(name, {recursive:true});
-            const files = ['instrument.log','live.log'].map(file => {
+            const files = ['instrument.log','live.log','runtime.log'].map(file => {
               const target = name + '/' + file;
               fs.copyFileSync('evidence/' + file, target);
               return target;
@@ -60,9 +60,9 @@ jobs:
           adb wait-for-device
           adb install original.apk
           adb install tests.apk
-          identity=$(printf '%s' '{"sourceCommit":"0799c17757ad6536f5d862f839abd30ba0f80238","sourceTree":"d04836a9bf6292b4a59cfe302962624b20b16960","apkSha256":"5eaa2f96cc93c94e7c547d59d0d546c5fb54a19277ce62bfa9eb1aa3ed0840d1","run":"47042485842","batch":"B06","case":"owner"}' | base64 -w0)
+          identity=$(printf '%s' '{"sourceCommit":"83359b51430446a8eb97d630c2babe8e8d68cc4b","sourceTree":"cd64dad9f099239610dcc4ac6c9ac139240ad7f5","apkSha256":"84e2918401aeda37223a563908c6ff5889e41bd1270a32ded27d99fef2544956","run":"47056363128","batch":"B06","case":"owner"}' | base64 -w0)
           package=com.starcore.research.r13
-          scope=R344-b06-owner-replay-259
+          scope=R344-b06-owner-replay-260
           target=/data/user/0/$package/no_backup/r30-instrumentation/$scope/$package
           adb shell am instrument -w -r -e class 'com.ethk3.novaonepro.r952.R344B06TrainingNativeTest#runtimeOwnerTrainsAndFreezesIndependentFamilies' -e r30Sandbox "$scope" -e field173Context "$identity" "$package.test/com.ethk3.novaonepro.R30FaultAndroidRunner" > evidence/instrument.log 2>&1 &
           client=$!
@@ -73,7 +73,10 @@ jobs:
             adb shell "sqlite3 -readonly '$target/databases/binance_k3_nova_one_pro_v57.db' 'select task_id,status,steps,blocked_reason from r26_task where task_id in (\"schema\",\"modern-research-continuity\");'" >> evidence/live.log 2>&1 || true
             tick=$((tick+1))
             case "$tick" in
-              8|24|48|68) node snapshot.cjs "$tick" || true ;;
+              6|16|36|58|68)
+                adb logcat -d -s STARCORE_R26 STARCORE_R31 AndroidRuntime > evidence/runtime.log
+                node snapshot.cjs "$tick" || true ;;
+
             esac
           done
           wait "$client" || true
@@ -101,7 +104,7 @@ jobs:
           queries={
             'session':'select * from r26_session limit 4',
             'tasks':"select task_id,status,steps,blocked_reason,wait_kind,wait_detail,fence,last_progress from r26_task order by task_id",
-            'claim':"select state_key,substr(state_value,1,1500) value from app_state where state_key like 'r344_%' or state_key like 'r912_research_continuity%' or state_key like '%sql_gate%' or state_key like 'r342_director_wait_%' or state_key like 'cp11_training_subslot%'",
+            'claim':"select state_key,substr(state_value,1,1500) value from app_state where state_key like 'b06_test_first_claim_%' or state_key like 'r344_%' or state_key like 'r912_research_continuity%' or state_key like '%sql_gate%' or state_key like 'r342_director_wait_%' or state_key like 'cp11_training_subslot%'",
             'train':"select kind,candidate_id,status,attempt_count,generation,substr(cursor,1,120) cursor,substr(last_error,1,320) error from v57_research_task_r967 where kind='TRAIN_CANDIDATE' or candidate_id='lane:13'",
             'schema':"select name from sqlite_master where type='table' and (name like '%startup%' or name like '%schema%' or name like '%fault%')",
             'lease':"select * from r31_task_lease where task_id in ('schema','modern-research-continuity')",
@@ -116,5 +119,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: b06-owner-259-scoped-readback
+          name: b06-owner-260-scoped-readback
           path: evidence/
