@@ -1,0 +1,321 @@
+{
+  "sourceCommit": "0d28b5d1173ace680ec15a317f0adad4f96fd32f",
+  "mode": "RELEASE",
+  "issues": {
+    "R344-032": {
+      "originIds": [
+        "ST08"
+      ],
+      "observedChange": "图变异先读取持久提案，仅载入父图、次父图和提案引用的注册原子；保留原 Director 对结构、来源、训练入队和分类收据的事务。",
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java::drainActionCP12",
+        "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java::registry",
+        "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java::readProposal",
+        "app/src/main/java/com/ethk3/novaonepro/r952/MutationGraphCP12.java::propose",
+        "app/src/main/java/com/ethk3/novaonepro/r952/CandidateCompilerR952.java::compile",
+        "app/src/main/java/com/ethk3/novaonepro/r952/CreationChangeKindR343.java::receipt",
+        "app/src/main/java/com/ethk3/novaonepro/r952/CreationChangeKindR343.java::shapeObject"
+      ]
+    },
+    "R344-033": {
+      "originIds": [
+        "ST09"
+      ],
+      "observedChange": "原供体扫描保留两个 H_SELECT 证明、数据版本、ABI、接受或拒绝原因；按原生成事务记录实际子代，原出生事务关联严格更晚输入的开发评分。",
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomPublicationStoreR31.java::scanRules",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomPublicationStoreR31.java::prepareRuleWrite",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomPublicationStoreR31.java::publishRuleR342",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomPublicationStoreR31.java::readRulesR342",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomWorldR27.java::publishRuleR342",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/TypedGenerationRuleR342.java::induct",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/TypedGenerationRuleR342.java::instantiate",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java::proposeRuleR342",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java::appendBudgetReceipt",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java::stageRuleTransferR342",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchConsumptionStoreR31.java::completeRuleUseWithinR342",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchConsumptionStoreR31.java::typedRuleReportR343"
+      ]
+    },
+    "R344-034": {
+      "originIds": [
+        "ST10"
+      ],
+      "observedChange": "复用已签收的数值提交预算，真实结算为滚动版本输入。保留现有任务租约、特征前缀、优化器检查点、冻结评价发布与唯一结算入口。",
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java::settled",
+        "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java::planCandidate",
+        "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java::trainSlice",
+        "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java::verifySourceR343",
+        "app/src/main/java/com/ethk3/novaonepro/r952/RollingFrozenPublisherR343.java::planOne",
+        "app/src/main/java/com/ethk3/novaonepro/r952/RollingFrozenPublisherR343.java::prepare",
+        "app/src/main/java/com/ethk3/novaonepro/r952/RollingFrozenPublisherR343.java::commit",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchTaskQueueR967.java::claimFor",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchTaskQueueR967.java::owns",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchTaskQueueR967.java::complete"
+      ]
+    },
+    "R344-035": {
+      "originIds": [
+        "CV03"
+      ],
+      "observedChange": "原始归档教师身份、版本、角色和状态逐项校验；保留独立候选的合法出生元数据。报告逐能力区分可调用、输入、训练、原件、消费及效果。",
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/FamilyRegistryR26.java::bindLegacyTeacher",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/FamilyRegistryR26.java::originalTeacherDependencyR344",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/FamilyRegistryR26.java::originalTeacherEvidenceR344",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/FoundryCampaignR26.java::step",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportObjectIndexR30.java::buildProductionR31",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportObjectIndexR30.java::capabilityStagesR344",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/CapabilityNeedDiagnosticsR335.java::assess",
+        "app/src/main/java/com/ethk3/novaonepro/LegacyTeacherOwnerR26.java::register",
+        "app/src/main/java/com/ethk3/novaonepro/LegacyTeacherOwnerR26.java::auditCurrentFrame"
+      ]
+    }
+  },
+  "fileMap": {
+    "app/build/generated/r967/semantic_manifest.json": {
+      "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
+      "issueIds": [
+        "R344-032",
+        "R344-033",
+        "R344-034",
+        "R344-035"
+      ],
+      "blob": "d7113c3db597ed91365980835d7e0bf4cfd58241"
+    },
+    "app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java": {
+      "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
+      "issueIds": [
+        "R344-032",
+        "R344-033",
+        "R344-034",
+        "R344-035"
+      ],
+      "blob": "784ce5a33fb400188a1e0f80c292ffe6bbfe9cfb"
+    },
+    "app/src/androidTest/java/com/ethk3/novaonepro/R344B07EvolutionNativeTest.java": {
+      "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
+      "issueIds": [
+        "R344-032",
+        "R344-033",
+        "R344-034",
+        "R344-035"
+      ],
+      "blob": "71b1833704087e3e8179e56353e0aa23b3453ddd"
+    },
+    "app/src/androidTest/java/com/ethk3/novaonepro/ShadowCycleAndroidTest.java": {
+      "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
+      "issueIds": [
+        "R344-032",
+        "R344-033",
+        "R344-034",
+        "R344-035"
+      ],
+      "blob": "25d66fd44ff8d03a93e5747f32c07a73ec832cd9"
+    },
+    "app/src/androidTest/java/com/ethk3/novaonepro/r952/R343TrainingNativeTest.java": {
+      "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
+      "issueIds": [
+        "R344-032",
+        "R344-033",
+        "R344-034",
+        "R344-035"
+      ],
+      "blob": "430ca35de8737b00def2792dae47341cb6b75a9a"
+    },
+    "app/src/androidTest/java/com/ethk3/novaonepro/r952/R344EvolutionNativeTest.java": {
+      "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
+      "issueIds": [
+        "R344-032",
+        "R344-033",
+        "R344-034",
+        "R344-035"
+      ],
+      "blob": "dfd5abf871251fa3c4a61b0746a6ad38e9f03c0e"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ReleaseManifestR926.java": {
+      "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
+      "issueIds": [
+        "R344-032",
+        "R344-033",
+        "R344-034",
+        "R344-035"
+      ],
+      "blob": "33cfa85d3a7b822f2156bcf5241de98591b1f76e"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java": {
+      "reason": "图变异先读取持久提案，仅载入父图、次父图和提案引用的注册原子；保留原 Director 对结构、来源、训练入队和分类收据的事务。",
+      "issueIds": [
+        "R344-032"
+      ],
+      "blob": "41ea96a178f6ea59d629c1ebf5ab3d485105b438"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java": {
+      "reason": "复用已签收的数值提交预算，真实结算为滚动版本输入。保留现有任务租约、特征前缀、优化器检查点、冻结评价发布与唯一结算入口。",
+      "issueIds": [
+        "R344-034"
+      ],
+      "blob": "0c38922edbf53a99bbec45c60137ce194751b977"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomPublicationStoreR31.java": {
+      "reason": "原供体扫描保留两个 H_SELECT 证明、数据版本、ABI、接受或拒绝原因；按原生成事务记录实际子代，原出生事务关联严格更晚输入的开发评分。",
+      "issueIds": [
+        "R344-033"
+      ],
+      "blob": "a7e4127b11bf904826a96e70e3fd564cda46317e"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomWorldR27.java": {
+      "reason": "原供体扫描保留两个 H_SELECT 证明、数据版本、ABI、接受或拒绝原因；按原生成事务记录实际子代，原出生事务关联严格更晚输入的开发评分。",
+      "issueIds": [
+        "R344-033"
+      ],
+      "blob": "949f8b975d8ee495390b76bb2ecb522943bb8f27"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/FamilyRegistryR26.java": {
+      "reason": "原始归档教师身份、版本、角色和状态逐项校验；保留独立候选的合法出生元数据。报告逐能力区分可调用、输入、训练、原件、消费及效果。",
+      "issueIds": [
+        "R344-035"
+      ],
+      "blob": "9b67aaa3becf451be72d6d667a3df1b0b9cb0319"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/FoundryCampaignR26.java": {
+      "reason": "原始归档教师身份、版本、角色和状态逐项校验；保留独立候选的合法出生元数据。报告逐能力区分可调用、输入、训练、原件、消费及效果。",
+      "issueIds": [
+        "R344-035"
+      ],
+      "blob": "777129b3e8e4d158fd197b6207ffdc583fcbf83f"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportObjectIndexR30.java": {
+      "reason": "原始归档教师身份、版本、角色和状态逐项校验；保留独立候选的合法出生元数据。报告逐能力区分可调用、输入、训练、原件、消费及效果。",
+      "issueIds": [
+        "R344-035"
+      ],
+      "blob": "709905dd51c5d2aeae8c976de980daf116adc7ed"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchConsumptionStoreR31.java": {
+      "reason": "原供体扫描保留两个 H_SELECT 证明、数据版本、ABI、接受或拒绝原因；按原生成事务记录实际子代，原出生事务关联严格更晚输入的开发评分。",
+      "issueIds": [
+        "R344-033"
+      ],
+      "blob": "4feb54e250ea175d6ca96b66451e5bb6c6e082e5"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java": {
+      "reason": "原供体扫描保留两个 H_SELECT 证明、数据版本、ABI、接受或拒绝原因；按原生成事务记录实际子代，原出生事务关联严格更晚输入的开发评分。",
+      "issueIds": [
+        "R344-033"
+      ],
+      "blob": "d94559c1d5821e42eda056b9964f88e531b934ea"
+    },
+    "app/src/test/java/com/ethk3/novaonepro/R344B07EvolutionContractTest.java": {
+      "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
+      "issueIds": [
+        "R344-032",
+        "R344-033",
+        "R344-034",
+        "R344-035"
+      ],
+      "blob": "fecc1e434daae3e4d5f8a39eb0565df21a51ed3a"
+    },
+    "release/field211_execution_policy.json": {
+      "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
+      "issueIds": [
+        "R344-032",
+        "R344-033",
+        "R344-034",
+        "R344-035"
+      ],
+      "blob": "19b307427e244a56761849fdea7659ca23e445fb"
+    },
+    "release/field211_plan_binding.json": {
+      "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
+      "issueIds": [
+        "R344-032",
+        "R344-033",
+        "R344-034",
+        "R344-035"
+      ],
+      "blob": "92ca7667cb8ce20d5aeec208ed0cc7646c963588"
+    },
+    "release/r82_training_invalidation.json": {
+      "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
+      "issueIds": [
+        "R344-032",
+        "R344-033",
+        "R344-034",
+        "R344-035"
+      ],
+      "blob": "a02ebe3f50c3d7a2d49d4eeba6e2de8e4fe0a933"
+    },
+    "release/release_identity.properties": {
+      "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
+      "issueIds": [
+        "R344-032",
+        "R344-033",
+        "R344-034",
+        "R344-035"
+      ],
+      "blob": "d06f01fa176a06acf0ad030956c61d720e358bdc"
+    },
+    "release/release_manifest.json": {
+      "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
+      "issueIds": [
+        "R344-032",
+        "R344-033",
+        "R344-034",
+        "R344-035"
+      ],
+      "blob": "9201f3c47f0065db2319fc178c276115bb184711"
+    },
+    "tools/r342/ci_candidate_tests.py": {
+      "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
+      "issueIds": [
+        "R344-032",
+        "R344-033",
+        "R344-034",
+        "R344-035"
+      ],
+      "blob": "dbc060d4cac9bf42405c288f53c15baea106bfc6"
+    },
+    "tools/r344/b07_evolution_cases.py": {
+      "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
+      "issueIds": [
+        "R344-032",
+        "R344-033",
+        "R344-034",
+        "R344-035"
+      ],
+      "blob": "d8fb29a338fed0c7f0d5d2a3440c0cd3f943f900"
+    },
+    "tools/r344/build_identity.py": {
+      "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
+      "issueIds": [
+        "R344-032",
+        "R344-033",
+        "R344-034",
+        "R344-035"
+      ],
+      "blob": "dab20e6aa1b1b69a93c70ec2b4ede3fab68c766f"
+    },
+    "tools/r344/case_catalog.py": {
+      "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
+      "issueIds": [
+        "R344-032",
+        "R344-033",
+        "R344-034",
+        "R344-035"
+      ],
+      "blob": "bb76bb817eb1e6c10f66a732ca540ddb8b8e025f"
+    },
+    "verification/r36-stubs/com/ethk3/novaonepro/BuildConfig.java": {
+      "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
+      "issueIds": [
+        "R344-032",
+        "R344-033",
+        "R344-034",
+        "R344-035"
+      ],
+      "blob": "9ea2b904ccce1fb51d8411dbc4943bf1e18450b6"
+    }
+  }
+}
