@@ -73,6 +73,10 @@ def verify_projection(raw, case, identity):
     elif case == "atom":
         require(set(values["positions"]) == {str(pos) for pos in range(1,11)}
                 and all(len(v) == 64 for v in values["positions"].values())
+                and set(values["positions"]) == set(values["frozenCalls"])
+                and all(v["modelHash"] == values["modelHash"] and len(v["policy"]) == 64
+                        and len(v["probabilityHash"]) == 64 and v["frozenAt"]<v["deadline"]
+                        for v in values["frozenCalls"].values())
                 and values["pretrainSamples"] > 0 and values["epoch"] > 0
                 and values["optimizerCheckpoint"] != values["finalStateHash"]
                 and values["wrongPosition"].endswith("FEATURE_POSITION_MISMATCH"), "B08_TEN_POSITION_MODEL")

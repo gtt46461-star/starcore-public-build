@@ -412,6 +412,7 @@ public final class R344B08MatrixNativeTest {
                             AtomNetPublicationR31.ensureSchemaR31(db);
                             return 0;
                         });
+                ensureLifecycle(store);
                 int first=AtomReplayR27.MIN_ROWS,end=first+10;
                 ReplayDatasetR27 sample=ReplayDatasetR27.synthetic(300,344036,new int[0]);
                 long ordinal=TargetIssueResolver.sequenceOrdinalSU1("202610240001");
@@ -486,6 +487,7 @@ public final class R344B08MatrixNativeTest {
                         checks.equal(ref.modelHash,actual.modelHash,"position model hash "+pos);
                         checks.equal(positionResults.get(Integer.toString(pos)),actual.probabilityHash,"reopened probabilities "+pos);
                     }
+                    com.ethk3.novaonepro.strategyv2.R344ConfirmationProjectionTest.verifyModelFreezes(store,cache,ref,checks);
                 }
                 checks.record("positions",positionResults);checks.record("weightsHash",ref.weightsHash);
                 checks.record("modelHash",ref.modelHash);checks.record("trainedThrough",ref.trainedThroughOrdinal);
@@ -659,13 +661,17 @@ public final class R344B08MatrixNativeTest {
         assertTrue(queue.submit("RESEARCH_STUDY_COST_ATTEMPT",open,()->false));
         ResearchWriteQueueR27.Batch measured=new ResearchWriteQueueR27.Batch();
         attempt.startClock();
-        if(busy) {
-            long stop=SystemClock.currentThreadTimeMillis()+65;
-            while(SystemClock.currentThreadTimeMillis()<stop) Math.hypot(stop,SystemClock.elapsedRealtime());
-        } else {
-            SystemClock.sleep(200);
-        }
-        attempt.finish(measured,computed);
+        boolean finished=false;
+        try {
+            if(!computed) throw new IllegalArgumentException("B08_REJECTED_OPERATOR_INPUT");
+            if(busy) {
+                long stop=SystemClock.currentThreadTimeMillis()+65;
+                while(SystemClock.currentThreadTimeMillis()<stop) Math.hypot(stop,SystemClock.elapsedRealtime());
+            } else SystemClock.sleep(200);
+            finished=true;
+        } catch(IllegalArgumentException failure) {
+            if(computed || !"B08_REJECTED_OPERATOR_INPUT".equals(failure.getMessage()))throw failure;
+        } finally {attempt.finish(measured,finished);}
         assertTrue(queue.submit("RESEARCH_STUDY_COST_MEASURED",measured,()->false));
         if(computed) {
             ResearchWriteQueueR27.Batch checkpoint=new ResearchWriteQueueR27.Batch();

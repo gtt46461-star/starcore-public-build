@@ -4,6 +4,10 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import com.ethk3.novaonepro.Field173NativeEvidence;
+import com.ethk3.novaonepro.DbStore;
+import com.ethk3.novaonepro.Models;
+import com.ethk3.novaonepro.R344B05CheckpointNativeTest;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -15,6 +19,89 @@ import org.junit.runner.RunWith;
 public final class R344ConfirmationProjectionTest {
     private static final String PARENT = StatsR27.sha256("R11 parent");
     private static final String CHILD = StatsR27.sha256("R11 child");
+
+    /** Enter the existing pre-draw freeze owner on an isolated, device-written history. */
+    public static void verifyModelFreezes(DbStore store, FeatureCacheR27 archive,
+            ModelSurfaceProviderR30.FrozenModelRef ref, Field173NativeEvidence.Checks checks) throws Exception {
+        ReplayDatasetR27 data=archive.data;
+        long target=data.ordinals[data.size()-1]+1;
+        Map<Integer,PolicySpecR27> specs=new LinkedHashMap<>();
+        IdeaI08NeuralRepresentationR27 family=new IdeaI08NeuralRepresentationR27();
+        try(EvalContextR27 eval=new EvalContextR27(archive,SplitR27.of(data,null),null)){
+            IdeaFamilyR27.Context ctx=new IdeaFamilyR27.Context();
+            ctx.evaluation=eval;
+            StatsR27.SplitMix rng=new StatsR27.SplitMix(344036);
+            for(int i=0;i<4000 && specs.size()<10;i++){
+                PolicySpecR27 spec=family.generate(rng,ctx);
+                if(spec.ast.modelPositions==(1<<(spec.position-1)) && "zscore".equals(spec.ast.op))
+                    specs.putIfAbsent(spec.position,spec);
+            }
+        }
+        checks.equal(10,specs.size(),"I08 generated a policy using every available position");
+        SQLiteDatabase db=store.readable();
+        String owner="B08-I08-PIT-owner", task="r27-live";
+        List<Models.Draw> history=new ArrayList<>();
+        long anchor=System.currentTimeMillis()-60000L*data.size();
+        for(int i=0;i<data.size();i++){
+            Models.Draw draw=new Models.Draw();
+            draw.issue=data.issues[i];draw.openTime=anchor+i*60000L;draw.fetchTime=draw.openTime+1;
+            System.arraycopy(data.draws[i],0,draw.numbers,0,10);
+            history.add(draw);
+        }
+        checks.equal(history.size()-1,R344B05CheckpointNativeTest.saveHistory(store,history.subList(0,history.size()-1)),
+                "canonical engineering history");
+        RuntimeCoordinatorR26.Claim claim=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
+            RuntimeCoordinatorR26.controlContextR31("B08_MODEL_FREEZE_LEASE"),w->{
+                w.execSQL("INSERT OR IGNORE INTO r26_session(session_id,user_enabled,boot_id,state,heartbeat,actual_progress) VALUES(?,1,?,'RUNNING',?,0)",
+                        new Object[]{owner,IssueTimelineWriterR30.bootId(),System.currentTimeMillis()});
+                w.execSQL("INSERT OR IGNORE INTO r26_task(task_id,lane,mechanism,status) VALUES(?,'P2','REPLAY','READY')",new Object[]{task});
+                for(PolicySpecR27 spec:specs.values()){
+                    long now=System.currentTimeMillis();
+                    if(!FutureModelRegistrationR34.register(w,spec.policyHash(),ref,now))
+                        throw new IllegalStateException("B08_MISSING_PREREGISTERED_MODEL");
+                    w.execSQL("INSERT INTO r27_live_shadow(policy_hash,spec_json,temperature,bias,global_index,status,reason,promoted_at,updated_at)"
+                            +" VALUES(?,?,?,?,?,'OBSERVE','ISOLATED_ENGINEERING_INPUT',?,?)",
+                            new Object[]{spec.policyHash(),spec.fullJson(),spec.temperature,StoreR27.pack(new double[10]),spec.position,now,now});
+                    w.execSQL("INSERT INTO r29_qual_calendar VALUES(?,?,?,'ENGINEERING_SYNTHETIC')",
+                            new Object[]{spec.policyHash(),target,now});
+                }
+                return RuntimeCoordinatorR26.claimWithinR31(w,task,owner,"R27",null);
+            });
+        checks.require(claim!=null,"original writer granted the freeze lease");
+        Models.Draw head=history.get(history.size()-1);
+        head.openTime=System.currentTimeMillis()-1000;head.fetchTime=head.openTime+1;
+        checks.equal(1,R344B05CheckpointNativeTest.saveHistory(store,java.util.Collections.singletonList(head)),"canonical pre-draw head");
+        try(RuntimeR27 runtime=new RuntimeR27(store,owner)){
+            ResearchPoolR27.Worker worker=runtime.pool().new Worker(db,owner);
+            RuntimeCoordinatorR26.bindBackgroundClaim(claim);
+            try{
+                checks.equal(10L,LiveShadowsR27.freeze(runtime,worker,head.issue,target-1,head.openTime+60000,"('OBSERVE')",true),
+                        "original freeze processed ten preregistered observers");
+                checks.equal(0L,LiveShadowsR27.freeze(runtime,worker,head.issue,target-1,head.openTime+60000,"('OBSERVE')",true),
+                        "same original freeze is idempotent");
+            }finally{RuntimeCoordinatorR26.unbindBackgroundClaimR31();}
+        }
+        Map<String,Object> frozen=new LinkedHashMap<>();
+        String sql="SELECT c.position,c.policy_hash,c.probability_hash,s.trained_through_ordinal,f.frozen_at,f.deadline_at "
+                +"FROM r30_model_call c JOIN r30_model_surface s ON s.model_hash=c.model_hash AND s.position=c.position "
+                +"AND s.target_ordinal=c.target_ordinal AND s.probability_hash=c.probability_hash "
+                +"JOIN r27_live_frozen f ON f.policy_hash=c.policy_hash AND f.target_ordinal=c.target_ordinal AND f.frozen_at=c.frozen_at "
+                +"JOIN r34_r27_future_model m ON m.experiment_id=f.policy_hash AND m.model_hash=s.model_hash "
+                +"WHERE c.target_ordinal=? AND c.model_hash=? AND c.status='MATCHED' AND f.status='FROZEN'";
+        try(Cursor cur=db.rawQuery(sql,new String[]{Long.toString(target),ref.modelHash})){
+            while(cur.moveToNext()){
+                int pos=cur.getInt(0);
+                checks.equal(specs.get(pos).policyHash(),cur.getString(1),"original I08 policy "+pos);
+                checks.equal(ref.trainedThroughOrdinal,cur.getLong(3),"frozen model training watermark "+pos);
+                checks.require(cur.getLong(4)<cur.getLong(5),"original freeze before deadline");
+                checks.require(frozen.put(Integer.toString(pos),Map.of("policy",cur.getString(1),"probabilityHash",cur.getString(2),
+                        "target",target,"frozenAt",cur.getLong(4),"deadline",cur.getLong(5),"modelHash",ref.modelHash))==null,
+                        "one original for position "+pos);
+            }
+        }
+        checks.equal(10,frozen.size(),"ten exact original model calls joined to frozen actions");
+        checks.record("frozenCalls",frozen);
+    }
 
     @Test public void plotsOriginalGainsAndKeepsVerificationSeparate() throws Exception {
         Field173NativeEvidence.run((app, checks) -> {
