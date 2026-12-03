@@ -1,0 +1,29 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest:
+INSTRUMENTATION_STATUS: test=fixedInputRefusalsRetainCursorAndDoNotPublish
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"0799c17757ad6536f5d862f839abd30ba0f80238","sourceTree":"d04836a9bf6292b4a59cfe302962624b20b16960","apkSha256":"5eaa2f96cc93c94e7c547d59d0d546c5fb54a19277ce62bfa9eb1aa3ed0840d1","run":"47042485842","batch":"B06","case":"pin-refused","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Readback={"sourceCommit":"0799c17757ad6536f5d862f839abd30ba0f80238","sourceTree":"d04836a9bf6292b4a59cfe302962624b20b16960","apkSha256":"5eaa2f96cc93c94e7c547d59d0d546c5fb54a19277ce62bfa9eb1aa3ed0840d1","run":"47042485842","batch":"B06","case":"pin-refused","dataScope":{"role":"ENGINEERING_SYNTHETIC","target":null,"cutoff":null,"databaseIdentity":"e0f157fb-7e0f-4a82-b2eb-9463e2eef011","notApplicableReason":"Actual Android source changes and lease refusals in the isolated replay owner"},"readback":{"refused":{"withheldPinRun":"ad1159d22318c9a014b22ce6962fa343fe824c6e5e3614dc90b1773f2ce8129c","corrupt":"PIN_PAYLOAD_HASH_OR_BOUNDS|","missing":"PIN_NOT_FOUND","changedRevision":"SOURCE_INVALIDATED","finalCursorHash":"240acdac8ddf9e118d57d13807d6f712e49997adf9608f40ae8d2da975dd795f","preservedSourceFence":"2224","projectedWrites":0,"initialCursorHash":"240acdac8ddf9e118d57d13807d6f712e49997adf9608f40ae8d2da975dd795f","staleFence":"R26_STALE_FENCE_OR_LEASE_OR_SESSION|"}}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"0799c17757ad6536f5d862f839abd30ba0f80238","sourceTree":"d04836a9bf6292b4a59cfe302962624b20b16960","apkSha256":"5eaa2f96cc93c94e7c547d59d0d546c5fb54a19277ce62bfa9eb1aa3ed0840d1","run":"47042485842","batch":"B06","case":"pin-refused","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":11,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=fixedInputRefusalsRetainCursorAndDoNotPublish
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 67.4
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1

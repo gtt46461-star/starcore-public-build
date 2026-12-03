@@ -1,0 +1,121 @@
+{
+  "afterApk": "5eaa2f96cc93c94e7c547d59d0d546c5fb54a19277ce62bfa9eb1aa3ed0840d1",
+  "afterInstall": {
+    "apkSha256": "5eaa2f96cc93c94e7c547d59d0d546c5fb54a19277ce62bfa9eb1aa3ed0840d1",
+    "uid": 10145,
+    "versionCode": 577311259
+  },
+  "beforeApk": "6da7dd41b4c27354d00d9cd0d10b15fdce8487f8e8df29a29a1a75da6a0a6587",
+  "beforeInstall": {
+    "apkSha256": "6da7dd41b4c27354d00d9cd0d10b15fdce8487f8e8df29a29a1a75da6a0a6587",
+    "uid": 10145,
+    "versionCode": 577311255
+  },
+  "databaseIdentity": "c6053de6-03b0-4540-9937-01d4470aaa44",
+  "fixture": {
+    "argv": [
+      "adb",
+      "-s",
+      "emulator-5554",
+      "shell",
+      "am",
+      "instrument",
+      "-w",
+      "-r",
+      "-e",
+      "class",
+      "com.ethk3.novaonepro.R344B02StorageNativeTest#seedAcceptedPredecessorRows",
+      "-e",
+      "r30Sandbox",
+      "R344-b01-upgrade-1c844008d72b467d9ef3",
+      "-e",
+      "r31qRealService",
+      "true",
+      "-e",
+      "acceptedVersion",
+      "577311255",
+      "-e",
+      "acceptedApkSha256",
+      "6da7dd41b4c27354d00d9cd0d10b15fdce8487f8e8df29a29a1a75da6a0a6587",
+      "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+    ],
+    "exitCode": 0,
+    "name": "R344-b01-upgrade-1c844008d72b467d9ef3",
+    "scope": "DISPOSABLE_INJECTED_HISTORICAL_ROWS"
+  },
+  "previousDownload": "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B06-9b42643780d0/STARCORE-R342-577311255-9b42643780d0-release.apk",
+  "scope": "STOPPED_DISPOSABLE_API34_DATA_WITH_WAL",
+  "sourceAfter": "0799c17757ad6536f5d862f839abd30ba0f80238",
+  "sourceBefore": "9b42643780d0b03c90306eda522be5fa26267037",
+  "tables": {
+    "draws": {
+      "columns": [
+        "issue",
+        "open_time",
+        "draw_hash_v2"
+      ],
+      "missingRows": 0,
+      "originalRows": 1,
+      "sampleSha256": "1995e9cd630c56cafeee48c887c06f21615a1fdf93d46074aaaf23be1802ecbf",
+      "scope": "ORIGINAL_ROWS_READ_BACK"
+    },
+    "r26_certificate_protocol": {
+      "columns": [
+        "certificate_id",
+        "protocol",
+        "evidence_digest"
+      ],
+      "missingRows": 0,
+      "originalRows": 1,
+      "sampleSha256": "c50f39d1c275a31251783800c57eb22693da6e841570b59669ded75285a24496",
+      "scope": "ORIGINAL_ROWS_READ_BACK"
+    },
+    "r26_certificate_revocation": {
+      "columns": [
+        "certificate_id",
+        "reason",
+        "revoked_at"
+      ],
+      "missingRows": 0,
+      "originalRows": 1,
+      "sampleSha256": "dc8e11bd0351cf70c6317fb268b061fe0439db39a420b0551ceb6152339f28e6",
+      "scope": "ORIGINAL_ROWS_READ_BACK"
+    },
+    "r27_holdout_exposure": {
+      "columns": [
+        "block_id",
+        "policy_hash",
+        "looked_at"
+      ],
+      "missingRows": 0,
+      "originalRows": 1,
+      "sampleSha256": "791bb0487a05c93fe7a29de9afdf395921081f1cbc6fe722c4890df43bf86f18",
+      "scope": "ORIGINAL_ROWS_READ_BACK"
+    },
+    "r341_observation_database": {
+      "columns": [
+        "singleton",
+        "identity"
+      ],
+      "missingRows": 0,
+      "originalRows": 1,
+      "sampleSha256": "4830f3d282147e4b6f9f78cee953f4cd35f85088af38c6d4f49b610fe26b2c0e",
+      "scope": "ORIGINAL_ROWS_READ_BACK"
+    },
+    "v48_model_artifact": {
+      "columns": [
+        "model_id",
+        "checksum"
+      ],
+      "missingRows": 0,
+      "originalRows": 1,
+      "sampleSha256": "df57c0251218b615e864e5a69ecd972b49bd6dd0379891ef5c9830ca6408747e",
+      "scope": "ORIGINAL_ROWS_READ_BACK"
+    },
+    "v57_batch34_alpha_ledger_r930": {
+      "missingOrRegressed": 0,
+      "originalRows": 1,
+      "scope": "FAMILY_INITIAL_ALPHA_AND_MONOTONE_INDEX"
+    }
+  }
+}

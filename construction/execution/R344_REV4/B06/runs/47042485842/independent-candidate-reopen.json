@@ -1,0 +1,133 @@
+{
+  "batch": "B06",
+  "run": 47042485842,
+  "buildJob": 144034032332,
+  "publishJob": 144079200448,
+  "source": "0799c17757ad6536f5d862f839abd30ba0f80238",
+  "dispatch": "1ca5e99372d90d9cce30f9a9ed0b9f897623c7d3",
+  "buildStatus": "FAILURE_ANDROID_NATIVE",
+  "publicationStatus": "SKIPPED",
+  "accepted": false,
+  "signedOriginalArtifact": 15694614500,
+  "signedOriginalReopened": true,
+  "deviceObservationsArtifact": 15694589529,
+  "apkBytes": 30052465,
+  "apkSha256": "5eaa2f96cc93c94e7c547d59d0d546c5fb54a19277ce62bfa9eb1aa3ed0840d1",
+  "apkVersionCode": 577311259,
+  "certificateSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+  "upgrade": {
+    "previous": {
+      "apkSha256": "6da7dd41b4c27354d00d9cd0d10b15fdce8487f8e8df29a29a1a75da6a0a6587",
+      "uid": 10145,
+      "versionCode": 577311255
+    },
+    "observed": {
+      "apkSha256": "5eaa2f96cc93c94e7c547d59d0d546c5fb54a19277ce62bfa9eb1aa3ed0840d1",
+      "uid": 10145,
+      "versionCode": 577311259
+    }
+  },
+  "nativeVerified": [
+    "archived-successors",
+    "continuous",
+    "expert",
+    "kernels",
+    "kill-after",
+    "kill-before",
+    "lineage-refusals",
+    "restart",
+    "rule"
+  ],
+  "nativeFailures": {
+    "owner": "FIELD211_B01_INSTRUMENTATION_FAILED"
+  },
+  "failureEvidence": "b06-native-owner.log",
+  "replayRun": 47044718955,
+  "replayObservedReason": "SCHEMA_PENDING:R31_RUNTIME_BASE:UNTRUSTED_CRITICAL:FINGERPRINT_MISMATCH",
+  "inheritedVerified": [
+    "audit-pages",
+    "checkpoint",
+    "cold-lineage",
+    "current",
+    "epoch",
+    "family-killed",
+    "family-refused",
+    "family-resumed",
+    "fetch-writer",
+    "independent-train",
+    "pin",
+    "pin-refused",
+    "rolling"
+  ],
+  "commonReport": {
+    "budget": {
+      "completed": true
+    },
+    "fiveExports": {
+      "completed": true
+    },
+    "lowSpace": {
+      "completed": true
+    },
+    "nativePressure": {
+      "completed": true
+    },
+    "zip": {
+      "completed": true
+    }
+  },
+  "originalHashes": {
+    "CI_BUILD_RECEIPT.json": "e44ede71d960ba1ba0e48db30351529a0707fb00c07c7638d9ce956ca420ff35",
+    "b01-scenario-outcomes.json": "7f469cd07cdd25061670352a48b6fda73c72bb303086f00d33a724554a830c3d",
+    "b02-field211-predecessor-upgrade.json": "11f528ce5366feb99622acac77a2bcaabffa288dafef0c8e93a46f8e6aaf40fb",
+    "b06-b05-signed-regression.json": "f69f4223581d9033a188f261f07ed10de1032d81decdb4f5d817475e9a5cf37a",
+    "b06-historical-input.json": "dc5c9bf6714c035b28109915cd1aaaac42a34a7f2d46aafb593080e06d5bb258",
+    "b06-historical-successors.json": "2491d914da796106b4a7abe9cba3317c1f95e2f05b3c07ab59b99613339b9b0e",
+    "b06-inherited-b05-native-audit-pages.log": "478b74abb16259bc4052074dd1fcc913db780064feaed51e1105eee06b5a2fa9",
+    "b06-inherited-b05-native-checkpoint.log": "cbf11d10b3ac592027bd9255718b42742eb7168328359a6095512267ea08d5e4",
+    "b06-inherited-b05-native-cold-lineage.log": "c67f28a7ddebfcf7699baa0efb438315737c19f02edee8f701d24036f0a99445",
+    "b06-inherited-b05-native-current.log": "25cfc469c56eaca2e83380084b919c88226366b6bcf52a7c5b5504adff7ed5bc",
+    "b06-inherited-b05-native-epoch.log": "b931a9570ae85c8c02bfa23e977fe80b5ae8494e80fb353a432f50dd093be23d",
+    "b06-inherited-b05-native-family-killed.log": "1a2a27bea165d4d20b5899889c728831c5804f825a7215c3e7a524af71625a6e",
+    "b06-inherited-b05-native-family-refused.log": "7734aea6eeb008d01a8bc446377e07b6cc2b67fefaf48a76de877b95fc0c6d81",
+    "b06-inherited-b05-native-family-resumed.log": "423dea58c91715c39067345aa47d1b66618b013bb2e384acaedbedf930d695f8",
+    "b06-inherited-b05-native-fetch-writer.log": "fb2e2681986fb90d781c52f996a8267efcab1072abb171d6e8252ff6a9fa7237",
+    "b06-inherited-b05-native-independent-train.log": "11d965151fb669b1ae8ffed7b0faa66e58191a6f149a06d45dbeb067f4badbda",
+    "b06-inherited-b05-native-pin-refused.log": "98521d7c61038835eaf233c0dc0aa1fa87cfb80377f89b31e0b2a3f973f19e32",
+    "b06-inherited-b05-native-pin.log": "182f83e5c2a30107db46db73936a1ec68670928de8bd113653d91dda6d92ec9e",
+    "b06-inherited-b05-native-rolling.log": "da12704c82f8ba4a5769f83c0cb6820ab74dfa5d9af19989442f6de0f0aaf8b6",
+    "b06-native-archived-successors.log": "927ecd510c109ae2604eee6376dab1c6bff8f5d005e205a9cf1800f76acde9d9",
+    "b06-native-continuous.log": "35bf26216f3602facf5137c0af0ecf91bf9b41b007ac7d68905402a70e2b5a11",
+    "b06-native-expert.log": "e98e8c905371effcc2cbb6ba48accedecc78c262a015dc855c3bdd5f0710144a",
+    "b06-native-kernels.log": "de87cf2983a7e7ed5adf0f57aa3961f5da9c4ddb08c84f6cf1d6b3d1d35ff117",
+    "b06-native-kill-after.log": "05ddd3b9d46091c824c1e143e35e5ce5b97111f51d96e817f3959d6aa58bc288",
+    "b06-native-kill-before.log": "c7eafd15cbb349f97ef73b4e94f1a65f96d99c36cb56ee9f34c4f9e90b8e9ed3",
+    "b06-native-lineage-refusals.log": "ca3d6beb90a8b4866e904f35a0c4518986d78dda8da6eb0c22dd60ae6908d3d6",
+    "b06-native-owner.log": "31ea288c73467d885da9bb6f52407183225cedb30df8cff585922119e82f0c0c",
+    "b06-native-restart.log": "db7d7d5c58cda559ca37693228d2c36afbcbc0054720b36795031c6c415a7e19",
+    "b06-native-rule-input-0.log": "f3efa8be7e9183446a71077eb1ee43959ec683bbdfe6344d85f68ebbeb19cf55",
+    "b06-native-rule-input-1.log": "5cd17351b44f075202638a2772c05d8ce8a5f142448a9a42604c6decee941551",
+    "b06-native-rule-input-2.log": "31e00a015680830d0e87d523015104031e1412de9b7861ddce25079c12f30763",
+    "b06-native-rule-input-3.log": "850196c03a107a97a1fd006ea9b6ea126666c0f87774681bc97d1db04a234ac7",
+    "b06-native-rule-input-4.log": "99aede829d60c30186c0e13d053364580998aa8160c7ecbba5056fbc908a5f47",
+    "b06-native-rule.log": "a444fcbc8e1e0be450e98fa76c61e6dd86a06b5be44c8ed659ebfcaae5fb6f9d",
+    "b06-native-successors-input-0.log": "23494a3c7affcf30c98cf75d9082fc1255be64542f599dff87d358d002acc188",
+    "b06-native-successors-input-1.log": "184cd5b9290c446b4868981466fc3b078a4860e62ee370ba5de7ab676933c30b",
+    "b06-native-successors-input-2.log": "e76784c36e4db420c3d9a20fe851b71aabc87cc1f7aebfdea2cdaf36a2471bdd",
+    "b06-native-successors-input-3.log": "78692da0c82440f25776c00fa771d6d23def0a1dfcbf956050febd7d18e19115",
+    "b06-native-successors-input-4.log": "bcaec1e8316f63b2c64819c7d1d1f9166033c1f4191bb29ac4c4c80cd5ef36e7",
+    "b06-native-successors-input-5.log": "190fb5ef0bfcc1f7ce4b3f8d8dffe5add011962de3372c8813129a63d581a1cf",
+    "b06-native-successors-input-6.log": "f3699fdf10dd234a35110af81fa3cb98a7570351b76b4bfa2f8c77679c2e953d",
+    "b06-native-successors-input-7.log": "69357f1a4cd73a61469532e9ed6d696e9cc85cc3ae32ee5563ba782b3ffd18b5",
+    "b06-native-successors-input-8.log": "9e34a02ffd04f82dd3d0fdc0573baeb8a087157d13ab5f64a3bc3bd5e0929a2e",
+    "b06-native-successors-input-9.log": "1446e75fbdfebc51c6716cd4bd5fe6f2bf294fa434a4fbc37e563c464130e0fc",
+    "b06-native.json": "f8921b553f2aec94bcf3f7cb8b3129113aa7ede594f78e3dc6967ddf5addc1c9",
+    "b06-training-junit.log": "a6138c66d39e13841c06dc0b350f31fd1fef24cc8ec0eedaf53afe12e4b4ab11",
+    "b06-training-junit.xml": "9dd7196b769ab16fe7cf128ed6946e7e2e2f1730690b014aab5a3291ad2535dc",
+    "independent-apksigner.txt": "6f9947fe7165ca174f7c6fe49f76537c4e975e65cf5f27cc351ff89aa6daafc9",
+    "independent-package.txt": "234d45263680ce1f0d0744b5bc3f650e339bb0e563b9dcbc75c1aa9ad0b195b1",
+    "independent-signed-case-content.json": "5be9a8652d055d8787705cdf2aa4d8e9d91424f878a5bb568803dfb8a0e31424",
+    "original-apksigner.txt": "6f9947fe7165ca174f7c6fe49f76537c4e975e65cf5f27cc351ff89aa6daafc9",
+    "original-package.txt": "346e5cf52c545b8f60df7a20a245febe2b334c8efb896908fb44e21405eb6307"
+  }
+}

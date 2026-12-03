@@ -1,0 +1,29 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest:
+INSTRUMENTATION_STATUS: test=exactPinReopensAndGenerationContinuesOnTheOriginalInput
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"0799c17757ad6536f5d862f839abd30ba0f80238","sourceTree":"d04836a9bf6292b4a59cfe302962624b20b16960","apkSha256":"5eaa2f96cc93c94e7c547d59d0d546c5fb54a19277ce62bfa9eb1aa3ed0840d1","run":"47042485842","batch":"B06","case":"pin","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Readback={"sourceCommit":"0799c17757ad6536f5d862f839abd30ba0f80238","sourceTree":"d04836a9bf6292b4a59cfe302962624b20b16960","apkSha256":"5eaa2f96cc93c94e7c547d59d0d546c5fb54a19277ce62bfa9eb1aa3ed0840d1","run":"47042485842","batch":"B06","case":"pin","dataScope":{"role":"ENGINEERING_SYNTHETIC","target":null,"cutoff":null,"databaseIdentity":"c255596f-e5ea-41e3-9dc4-7ad889118c90","notApplicableReason":"Pinned foundation replay uses the original historical engineering rows"},"readback":{"pin":{"lineage":8,"generationDataset":"905ee9e71a5e0357489ae6bba844dd6dac6b5cbc1082368b2d84998332b3457e","pinRecordedAt":1796279466741,"snapshotHash":"8ed6facb803b50560366110abd0903a703d5501fae14b9f74f5181b1069b6cc2","generations":1,"projectionRecordedAt":1796279466741,"policies":122,"recoveredDataset":"905ee9e71a5e0357489ae6bba844dd6dac6b5cbc1082368b2d84998332b3457e","exactRepeatWrites":0,"replays":7,"firstRecoveryWrites":1,"dataset":"905ee9e71a5e0357489ae6bba844dd6dac6b5cbc1082368b2d84998332b3457e","nonmatchingWrites":4}}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"0799c17757ad6536f5d862f839abd30ba0f80238","sourceTree":"d04836a9bf6292b4a59cfe302962624b20b16960","apkSha256":"5eaa2f96cc93c94e7c547d59d0d546c5fb54a19277ce62bfa9eb1aa3ed0840d1","run":"47042485842","batch":"B06","case":"pin","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":17,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=exactPinReopensAndGenerationContinuesOnTheOriginalInput
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 72.492
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1
