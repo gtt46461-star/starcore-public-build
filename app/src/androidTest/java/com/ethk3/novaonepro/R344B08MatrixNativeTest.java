@@ -2,6 +2,7 @@ package com.ethk3.novaonepro;
 
 import android.app.Instrumentation;
 import android.content.Intent;
+import android.database.Cursor;
 import android.database.DatabaseUtils;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.SystemClock;
@@ -14,6 +15,17 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import com.ethk3.novaonepro.strategyv2.JsonR27;
 import com.ethk3.novaonepro.strategyv2.StatsR27;
+import com.ethk3.novaonepro.strategyv2.MatrixResearchR30R1;
+import com.ethk3.novaonepro.strategyv2.MatrixTensorR30R1;
+import com.ethk3.novaonepro.strategyv2.MatrixRegistryR30;
+import com.ethk3.novaonepro.strategyv2.ResearchInputPinR30R1;
+import com.ethk3.novaonepro.strategyv2.EvalContextR27;
+import com.ethk3.novaonepro.strategyv2.FeatureCacheR27;
+import com.ethk3.novaonepro.strategyv2.SplitR27;
+import com.ethk3.novaonepro.strategyv2.PolicySpecR27;
+import com.ethk3.novaonepro.strategyv2.PolicyAstR27;
+import com.ethk3.novaonepro.strategyv2.IdeaFamilyR27;
+import com.ethk3.novaonepro.strategyv2.RepairAnalysisAndroidFixture;
 import com.ethk3.novaonepro.strategyv2.ImprovementStoreR31;
 import com.ethk3.novaonepro.strategyv2.ResearchContractR30R1;
 import com.ethk3.novaonepro.strategyv2.ResearchWriteQueueR27;
@@ -95,6 +107,104 @@ public final class R344B08MatrixNativeTest {
                 checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",dataset,"read-only paginated fixture");
                 checks.record("pages",observations);
                 checks.record("preserved",actual);
+            } finally {
+                store.close();
+            }
+        });
+    }
+
+    @Test public void exactResearchRunsAndRegisteredMatrixProducersReopenInSQLite() throws Exception {
+        Field173NativeEvidence.run((app,checks)->{
+            DbStore store=new DbStore(app);
+            try {
+                Field173NativeEvidence.prepareResearchSchema(store);
+                Map<String,String> produced=RepairAnalysisAndroidFixture.create(store);
+                SQLiteDatabase read=store.readable();
+                Map<String,Object> views=new LinkedHashMap<>();
+                String dataset=null;
+                String frames="SELECT f.view_id,f.run_id,f.payload_json,f.payload_hash,r.dataset_hash,r.source_commit,r.role,"
+                        +"r.source_revision,r.summary_json FROM r30r1_chart_cache f JOIN r30r1_analysis_run r ON f.run_id=r.run_id "
+                        +"WHERE r.status='COMMITTED' ORDER BY f.view_id";
+                try(Cursor q=read.rawQuery(frames,null)) {
+                    while(q.moveToNext()) {
+                        String view=q.getString(0),run=q.getString(1),body=q.getString(2);
+                        dataset=q.getString(4);
+                        checks.equal(BuildConfig.SOURCE_COMMIT_R26,q.getString(5),"current producer "+view);
+                        checks.equal(StatsR27.sha256(body),q.getString(3),"original frame "+view);
+                        checks.require(DatabaseUtils.longForQuery(read,"SELECT count(*) FROM r30r1_research_measure WHERE run_id=?",
+                                new String[]{run})>0,"same run has original measures "+view);
+                        Map<?,?> original=(Map<?,?>)JsonR27.parse(body);
+                        Map<String,Object> entry=new LinkedHashMap<>();
+                        entry.put("run",run);entry.put("frameHash",q.getString(3));
+                        entry.put("originalHash",StatsR27.sha256(q.getString(8)));
+                        entry.put("dataset",dataset);entry.put("revision",q.getLong(7));entry.put("role",q.getString(6));
+                        entry.put("status",original.get("status"));entry.put("reason",original.get("reason"));
+                        views.put(view,entry);
+                    }
+                }
+                checks.equal(18,views.size(),"registered views with original runs");
+                checks.equal(produced.keySet(),views.keySet(),"frame IDs from original producers");
+                ResearchInputPinR30R1.Pin pin=ResearchInputPinR30R1.loadCurrent(read,dataset);
+                assertNotNull(pin);
+                List<PolicySpecR27> candidates=new ArrayList<>();
+                for(int window:new int[]{32,128}) {
+                    candidates.add(new PolicySpecR27(PolicyAstR27.op("zscore",PolicyAstR27.leaf("freq",1,window)),
+                            1,PolicySpecR27.Rule.ALWAYS,0,1,1,false,.01,0,
+                            IdeaFamilyR27.meta("I09","B08_REPLAY",0,1,"isolated original matrix observations")));
+                }
+                Map<String,Object> ordinary=new LinkedHashMap<>();
+                ResearchWriteQueueR27 queue=new ResearchWriteQueueR27(store);
+                try(EvalContextR27 eval=new EvalContextR27(new FeatureCacheR27(pin.data),SplitR27.of(pin.data,null),null)) {
+                    for(MatrixRegistryR30.Definition def:MatrixRegistryR30.all()) {
+                        if(!def.namespace.equals("R930")||def.kind.equals("COUNTERFACTUAL"))continue;
+                        MatrixResearchR30R1.OutcomeR31 outcome=MatrixResearchR30R1.produceOrdinary(def.kind,eval,candidates,pin.revision,read,null);
+                        Map<String,Object> row=new LinkedHashMap<>();
+                        row.put("id",def.id);row.put("status",outcome.status.name());row.put("reason",outcome.reason);
+                        if(outcome.tensor!=null) {
+                            MatrixTensorR30R1.Tensor t=outcome.tensor;
+                            ResearchWriteQueueR27.Batch batch=new ResearchWriteQueueR27.Batch();
+                            MatrixTensorR30R1.append(batch,t,1);
+                            assertTrue(queue.submit("MATRIX_TYPED",batch,()->false));
+                            assertTrue(queue.submit("MATRIX_TYPED",batch,()->false));
+                            try(Cursor q=read.rawQuery("SELECT a.payload_json,a.matrix_hash,a.bundle_hash,r.summary_json,m.payload_json,"
+                                    +"r.source_commit,r.role,r.source_revision FROM research_matrix_snapshot_r930 a "
+                                    +"JOIN r30r1_analysis_run r ON r.run_id=? JOIN r30r1_research_measure m ON m.run_id=r.run_id "
+                                    +"WHERE a.matrix_hash=? AND m.measure_key=?",new String[]{MatrixTensorR30R1.researchRun(t),t.hash,"MATRIX:"+def.kind})) {
+                                checks.require(q.moveToFirst(),"durable native tensor "+def.id);
+                                checks.equal(t.hash,StatsR27.sha256(q.getString(0)),"tensor hash "+def.id);
+                                checks.equal(q.getString(3),q.getString(4),"run/measure original "+def.id);
+                                checks.equal(t.hash,((Map<?,?>)JsonR27.parse(q.getString(3))).get("matrixHash"),"run binds native hash");
+                                checks.equal(dataset,q.getString(2),"matrix dataset");
+                                checks.equal(BuildConfig.SOURCE_COMMIT_R26,q.getString(5),"matrix source");
+                                checks.equal(pin.revision,q.getLong(7),"pinned matrix revision");
+                                Map<?,?> payload=(Map<?,?>)JsonR27.parse(q.getString(0));
+                                row.put("rows",((List<?>)payload.get("rows")).size());
+                                row.put("columns",((List<?>)payload.get("columns")).size());
+                                row.put("hash",t.hash);row.put("role",q.getString(6));row.put("inputHash",t.inputHash);
+                                checks.require(!q.moveToNext(),"idempotent original "+def.id);
+                            }
+                        } else checks.require(!outcome.reason.isEmpty(),"missing input has local reason "+def.id);
+                        ordinary.put(def.id,row);
+                    }
+                    MatrixResearchR30R1.OutcomeR31 absent=MatrixResearchR30R1.produceOrdinary("STUDENT_ERROR",eval,
+                            java.util.Collections.emptyList(),pin.revision,read,null);
+                    checks.equal(MatrixResearchR30R1.StatusR31.WAITING_STUDENT,absent.status,"missing student isolated");
+                    checks.record("missingStudent",absent.reason);
+                }
+                checks.equal(18,ordinary.size(),"ordinary matrix ID count");
+                try(Cursor q=read.rawQuery("SELECT a.matrix_hash,a.payload_json,a.analysis_run_id,r.summary_json FROM research_matrix_snapshot_r930 a "
+                        +"JOIN r30r1_analysis_run r ON a.analysis_run_id=r.run_id WHERE a.kind='COUNTERFACTUAL' AND a.bundle_hash=? AND r.role='SELECT'",
+                        new String[]{dataset})){
+                    checks.require(q.moveToFirst(),"completed component-removal replay committed its original matrix");
+                    String hash=q.getString(0),payload=q.getString(1);
+                    checks.equal(hash,StatsR27.sha256(payload),"counterfactual payload SHA");
+                    Map<?,?> original=(Map<?,?>)JsonR27.parse(q.getString(3));
+                    checks.require(original.get("counterfactualHash") instanceof String,"parent run names its counterfactual");
+                    checks.record("counterfactual",Map.of("matrixHash",hash,"analysisRun",q.getString(2),
+                            "childHash",original.get("counterfactualHash")));
+                }
+                checks.record("ordinary",ordinary);checks.record("views",views);
+                checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",dataset,"original chronological synthetic replay");
             } finally {
                 store.close();
             }

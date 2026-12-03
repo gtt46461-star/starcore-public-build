@@ -138,6 +138,19 @@ public final class MatrixResearchR30R1 {
         more.put("consumersR31",MatrixRegistryR30.typedConsumers(kind));more.put("pairedAblationR31","NOT_RUN_UNTIL_A_CONSUMER_ABLATION_RECEIPT");more.put("mainChainPermissionR31",false);
         return new MatrixTensorR30R1.Tensor(kind,"SELECT",d.datasetHash,policy==null?StatsR27.sha256("SOURCE_ONLY"):policy.policyHash(),through,target,revision,rows,cols,v,n,more);
     }
+    /** One registered ordinary producer, shared with the scheduler's per-kind transaction. */
+    public static OutcomeR31 produceOrdinary(String kind,EvalContextR27 ctx,List<PolicySpecR27> candidates,
+                                              long revision,android.database.sqlite.SQLiteDatabase read,RuntimeR27 runtime)throws Exception {
+        MatrixRegistryR30.require("R930:"+kind);
+        if("COUNTERFACTUAL".equals(kind))throw new IllegalArgumentException("PAIRED_RUNNER_REQUIRED");
+        PolicySpecR27 student=candidates.isEmpty()||SOURCE_ONLY_KINDS_R31.contains(kind)?null:candidates.get(0);
+        return produceR31(kind,student!=null,ctx.data.datasetHash,revision,()->{
+            MatrixTensorR30R1.Tensor tensor=build(kind,ctx,student,revision);
+            if(tensor==null)tensor=MatrixEvidenceR30R1.compute(kind,ctx,candidates,revision);
+            if(tensor==null)tensor=MatrixEvidenceR30R1.stored(kind,read,ctx,revision,runtime);
+            return tensor;
+        });
+    }
     static ResearchPoolR27.Outcome step(RuntimeR27 rt,ResearchPoolR27.Worker w)throws Exception{
         if(rt.evoData==null && rt.pendingData==null)return ResearchPoolR27.Outcome.idle("DEPENDENCY(IMMUTABLE_REPLAY_DATASET)",0,-1);
         List<MatrixRegistryR30.Definition> definitions=new ArrayList<>();
@@ -156,7 +169,7 @@ public final class MatrixResearchR30R1 {
             }
             try(ResearchInputContextR33 owned=ResearchInputContextR33.acquire(rt,w,"MATRICES:"+def.kind,!sourceOnly)){
             EvalContextR27 ctx=owned.context;long revision=owned.revision;
-        List<PolicySpecR27> policies=owned.policies;PolicySpecR27 policy=policies.isEmpty()?null:policies.get(0);
+        List<PolicySpecR27> policies=owned.policies;
         StringBuilder policyIdentity=new StringBuilder();for(PolicySpecR27 p:policies)policyIdentity.append(p.policyHash());
         long measuredVersion=0;try(Cursor q=w.ro.rawQuery("SELECT coalesce(max(rowid),0) FROM r30r1_research_measure WHERE kind IN ('ATOM_PAIRED_GAIN','OPERATOR_GAIN_COST','MODEL_PAIR_FROZEN','MODEL_PAIR_SETTLED')",null)){if(q.moveToFirst())measuredVersion=q.getLong(0);}
         String baseInput=ctx.data.datasetHash+"|"+revision+"|"+com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26;
@@ -173,8 +186,8 @@ public final class MatrixResearchR30R1 {
                 cursor.scan(w,owned,(index+1)%definitions.size(),null,null);
                 return ResearchPoolR27.Outcome.idle("WAITING_NEW_MATRIX_SOURCE_PAGE",0,-1);
             }
-            long started=System.nanoTime();final PolicySpecR27 student=sourceOnly?null:policy;
-            OutcomeR31 outcome=produceR31(def.kind,policy!=null,ctx.data.datasetHash,revision,()->{MatrixTensorR30R1.Tensor t=build(def.kind,ctx,student,revision);if(t==null)t=MatrixEvidenceR30R1.compute(def.kind,ctx,policies,revision);if(t==null)t=MatrixEvidenceR30R1.stored(def.kind,w.ro,ctx,revision,rt);return t;});
+            long started=System.nanoTime();
+            OutcomeR31 outcome=produceOrdinary(def.kind,ctx,policies,revision,w.ro,rt);
             MatrixTensorR30R1.Tensor tensor=outcome.tensor;long now=System.currentTimeMillis();Map<String,Object> receipt=receiptR31(def.id,input,ctx.data.datasetHash,revision,outcome,previous,System.nanoTime()-started);
             ResearchWriteQueueR27.Batch b=new ResearchWriteQueueR27.Batch();if(tensor!=null)MatrixTensorR30R1.append(b,tensor,now);
             b.add("INSERT OR REPLACE INTO r27_chart_cache VALUES(?,?,?,?)",PANEL,def.kind,JsonR27.write(receipt),now);

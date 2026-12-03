@@ -17,6 +17,7 @@ GALLERIES = {
 }
 METHODS = {
     **{case: "Field173ChartGalleryCapture#" + method for case, method in GALLERIES.items()},
+    "matrices": "R344B08MatrixNativeTest#exactResearchRunsAndRegisteredMatrixProducersReopenInSQLite",
     "cost": "R344B08MatrixNativeTest#objectCostsKeepWorkerAndAttemptIdentityAcrossRetry",
     "table": "R344B08MatrixNativeTest#tableNavigationFollowsActualBoundariesAndReopensFilter",
     "r11": "strategyv2.R344ConfirmationProjectionTest#plotsOriginalGainsAndKeepsVerificationSeparate",
@@ -52,6 +53,20 @@ def verify_projection(raw, case, identity):
                    "wrongExperiment":"REAL缺证", "wrongAuthorization":"REAL缺证", "missing":"REAL缺证"}
         require(all(states[k]["label"] == "1 "+reason and states[k].get("value") is None
                     for k, reason in reasons.items()), "B08_R18_TERMINAL_REFUSALS")
+    elif case == "matrices":
+        views, ordinary = values["views"], values["ordinary"]
+        require(set(views) == {"R%02d" % k for k in range(1,19)} and len(ordinary) == 18,
+                "B08_RESEARCH_ORIGINALS")
+        require(len({v["dataset"] for v in views.values()}) == 1
+                and all(len(v["run"]) == len(v["frameHash"]) == len(v["originalHash"]) == 64 for v in views.values()),
+                "B08_SOURCE_JOIN")
+        for kind, shape in (("NUMBER_POSITION_COMPATIBILITY",(10,10)),("CROSS_POSITION_FLOW",(10,40))):
+            tensor=ordinary["R930:"+kind]
+            require(tensor["role"] == "SELECT" and (tensor["rows"],tensor["columns"]) == shape
+                    and tensor["status"] == "PRODUCED", "B08_SOURCE_MATRIX:"+kind)
+        require(all(row["status"] == "PRODUCED" or row["reason"] for row in ordinary.values())
+                and values["missingStudent"] == "MATRIX_ORIGINAL_STUDENT_UNAVAILABLE"
+                and len(values["counterfactual"]["matrixHash"]) == 64, "B08_MATRIX_DEPENDENCIES")
     elif case == "cost":
         busy, sleeping = values["busy"], values["sleep"]
         require(busy["committedAttempts"] == sleeping["committedAttempts"] == 1
