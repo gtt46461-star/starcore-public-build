@@ -7,6 +7,8 @@ import com.ethk3.novaonepro.ResearchMainlineContributionAuditR922;
 import com.ethk3.novaonepro.V51ChecksumEngine;
 import com.ethk3.novaonepro.V51Repository;
 import java.util.List;
+import java.util.LinkedHashMap;
+import com.ethk3.novaonepro.Field173NativeEvidence;
 import java.util.Map;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -22,32 +24,43 @@ public final class R344SettlementProjectionTest {
     private static final String TRADE = DbHelper.TABLE_TRADES;
     private static final String SETTLEMENT = DbHelper.TABLE_R36_SETTLEMENT_TASK;
 
-    @Test public void actualSqlAndReadOnlyGraphKeepDistinctSettlementStates() {
+    @Test public void actualSqlAndReadOnlyGraphKeepDistinctSettlementStates() throws Exception {
+        Field173NativeEvidence.run((app, checks) -> {
+        Map<String,Object> observations=new LinkedHashMap<>();
         ReplayDatasetR27 rows = ReplayDatasetR27.synthetic(5000, 440, new int[0]);
         EvalContextR27 context = new EvalContextR27(new FeatureCacheR27(rows), SplitR27.of(rows, null), null);
         try (SQLiteDatabase db = SQLiteDatabase.create(null)) {
             prepareRows(db);
-            assertState(db, context, "REAL结算", 0, true);
+            observations.put("loss", assertState(db, context, "REAL结算", 0, true));
+            db.execSQL("UPDATE " + TRADE + " SET hit=1,actual_number=1,pnl=1,result='WIN'");
+            db.execSQL("UPDATE " + SETTLEMENT + " SET settlement_hash=?",new Object[]{terminal(1,1)});
+            observations.put("win", assertState(db, context, "REAL结算", 1, true));
+            db.execSQL("UPDATE " + TRADE + " SET hit=0,actual_number=9,pnl=-1,result='LOSS'");
+            db.execSQL("UPDATE " + SETTLEMENT + " SET settlement_hash=?",new Object[]{terminal(9,0)});
             db.execSQL("UPDATE " + TRADE + " SET settled=0");
-            assertState(db, context, "REAL待结算", null, false);
+            observations.put("awaiting", assertState(db, context, "REAL待结算", null, false));
             db.execSQL("UPDATE " + TRADE + " SET settled=1");
             db.execSQL("UPDATE " + SETTLEMENT + " SET settlement_hash='mismatched'");
-            assertState(db, context, "REAL结算未验证", null, false);
-            db.execSQL("UPDATE " + SETTLEMENT + " SET settlement_hash=?", new Object[]{terminal()});
+            observations.put("wrongTerminal", assertState(db, context, "REAL结算未验证", null, false));
+            db.execSQL("UPDATE " + SETTLEMENT + " SET settlement_hash=?", new Object[]{terminal(9,0)});
             db.execSQL("UPDATE draws SET open_time=1000");
-            assertState(db, context, "REAL结算未验证", null, false);
+            observations.put("lateFreeze", assertState(db, context, "REAL结算未验证", null, false));
             db.execSQL("UPDATE draws SET open_time=2000");
             db.execSQL("UPDATE r30_frozen_confirm SET registration_experiment_id='wrong'");
-            assertState(db, context, "REAL缺证", null, false);
+            observations.put("wrongExperiment", assertState(db, context, "REAL缺证", null, false));
             db.execSQL("UPDATE r30_frozen_confirm SET registration_experiment_id=?", new Object[]{EXPERIMENT});
             db.execSQL("UPDATE r974_exact_real_receipt SET authorization_hash='wrong'");
-            assertState(db, context, "REAL缺证", null, false);
+            observations.put("wrongAuthorization", assertState(db, context, "REAL缺证", null, false));
             db.execSQL("DELETE FROM r974_exact_real_receipt");
-            assertState(db, context, "REAL缺证", null, false);
+            observations.put("missing", assertState(db, context, "REAL缺证", null, false));
         }
+        checks.require(observations.size()==8,"all original states were queried");
+        checks.record("states",observations);
+        checks.database("ENGINEERING_SYNTHETIC",ISSUE,1000,rows.datasetHash);
+        });
     }
 
-    private static void assertState(SQLiteDatabase db, EvalContextR27 context, String label,
+    private static Map<?,?> assertState(SQLiteDatabase db, EvalContextR27 context, String label,
             Object value, boolean terminal) {
         db.execSQL("PRAGMA query_only=ON");
         try {
@@ -63,6 +76,7 @@ public final class R344SettlementProjectionTest {
             boolean hasTerminal = ((List<?>) frame.get("edges")).stream().anyMatch(raw ->
                     "EXACT_AUTHORITATIVE_SETTLEMENT_RECEIPT".equals(((Map<?, ?>) raw).get("label")));
             assertEquals(terminal, hasTerminal);
+            return node;
         } finally {
             db.execSQL("PRAGMA query_only=OFF");
         }
@@ -70,10 +84,10 @@ public final class R344SettlementProjectionTest {
 
     private static String sha(String value) { return V51ChecksumEngine.sha256(value); }
 
-    private static String terminal() {
+    private static String terminal(int actual,int hit) {
         String draw = sha("fixture-draw"), result = sha("fixture-label");
         return sha("R36_SETTLEMENT|" + draw + "|" + result + "|"
-                + sha("R36_REAL|42|" + draw + "|9|0") + "|COMPLETED");
+                + sha("R36_REAL|42|" + draw + "|" + actual + "|" + hit) + "|COMPLETED");
     }
 
     private static void prepareRows(SQLiteDatabase db) {
@@ -100,7 +114,7 @@ public final class R344SettlementProjectionTest {
         db.execSQL("INSERT INTO " + ResearchMainlineContributionAuditR922.TABLE + " VALUES(?,?,'rank',1)",
                 new Object[]{ISSUE, POLICY});
         db.execSQL("INSERT INTO " + SETTLEMENT + " VALUES(?,'COMPLETED',?,?)",
-                new Object[]{ISSUE, sha("fixture-draw"), terminal()});
+                new Object[]{ISSUE, sha("fixture-draw"), terminal(9,0)});
         db.execSQL("INSERT INTO draws VALUES(?,0,2000,3000)", new Object[]{ISSUE});
         db.execSQL("INSERT INTO r30r1_proposal VALUES('run','proposal',1)");
         db.execSQL("INSERT INTO r30r1_consume VALUES('proposal','child')");

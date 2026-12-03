@@ -66,6 +66,7 @@ public final class R344ConfirmationProjectionTest {
                 checks.record("pairedResultHashes", List.of(StatsR27.sha256(positive), StatsR27.sha256(negative),
                         StatsR27.sha256(uncertain)));
                 checks.record("formalRole", frame.get("role"));
+                checks.record("points", points);
             }
         });
     }

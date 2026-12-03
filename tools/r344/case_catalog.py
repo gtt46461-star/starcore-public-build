@@ -107,6 +107,11 @@ def catalog(plan, repo):
                          "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/ReportMetadataExportDeviceTest.java"]
     runner_files += [p.relative_to(repo).as_posix() for p in sorted((repo/"tools/r344/share-reader").rglob('*'))
                      if p.is_file() and p.suffix in (".java",".xml")]
+    if pin["repairBatch"] == "B08":
+        runner_files += ["tools/r344/b08_matrix_cases.py",
+                         "app/src/test/java/com/ethk3/novaonepro/R344B08MatrixContractTest.java",
+                         "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R344ConfirmationProjectionTest.java",
+                         "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R344SettlementProjectionTest.java"]
     checks = []
     for issue in issues:
         card, batch = issue["id"],issue["batch"]
