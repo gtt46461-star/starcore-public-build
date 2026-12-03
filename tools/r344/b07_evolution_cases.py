@@ -83,6 +83,10 @@ def checked(row):
 def stages(case, values):
     if case == "graph":
         c = values["classification"]
+        parameter=values["parameterControl"]
+        require(parameter["variation_class"]=="PARAMETER_OR_SOURCE_ITERATION"
+                and parameter["parent_shape_hash"]==parameter["child_shape_hash"] and parameter["parent_ast_hash"]!=parameter["child_ast_hash"]
+                and values["identicalGraph"]=="NO_OP" and values["originalAtoms"],"GRAPH_PARAMETER_CONTROL")
         require(all(checked(values[key]) for key in ("action","parentAst","childAst","trainingInput","developmentReceipt","duplicateActionTask"))
                 and values["parentAst"] != values["childAst"] and values["numericUpdates"] > 0
                 and c["action_id"] == values["action"] and c["child_ast_hash"] == values["childAst"]

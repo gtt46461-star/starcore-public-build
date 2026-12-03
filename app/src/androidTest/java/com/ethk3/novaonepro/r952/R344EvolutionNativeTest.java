@@ -112,6 +112,7 @@ public final class R344EvolutionNativeTest {
                     checks.equal("NOT_EVALUATED",classified.get("quality_status"),"No natural quality from construction");
                     checks.record("classification",classified);
                 }
+                compareParameterAndSourceRefusals(db,child,action,evidence,checks);
                 String repeated = store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R344_REPLAY_ACTION", tx ->
                         ResearchTaskQueueR967.enqueue(tx, "RESEARCH_ACTION", action, cutoff, protocol, protocol, action));
                 checks.require(repeated.matches("[a-f0-9]{64}"),"Original queue resolves the action identity");
@@ -148,6 +149,44 @@ public final class R344EvolutionNativeTest {
                 store.close();
             }
         });
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void compareParameterAndSourceRefusals(SQLiteDatabase db, CandidateAstR952 child,String action,String evidence,
+            Field173NativeEvidence.Checks checks) throws Exception {
+        java.util.List<AtomSpecCP4> registry=new java.util.ArrayList<>();
+        java.util.Set<String> ids=new java.util.TreeSet<>();
+        for(com.ethk3.novaonepro.TypedAtomMoleculeGraphR930.NodeSpec n:child.graphSpec.nodes)
+            if(n.kind==com.ethk3.novaonepro.TypedAtomMoleculeGraphR930.NodeKind.ATOM)ids.add(n.source);
+        for(String id:ids)try(Cursor r=db.rawQuery("SELECT atom_id,spec_hash,params_json,output_type,min_history,missing_policy,state FROM research_atom_spec_v2 WHERE atom_id=?",new String[]{id})){
+            checks.require(r.moveToFirst(),"Read the original referenced atom row");
+            registry.add(AtomSpecCP4.fromRegistry(r.getString(0),r.getString(1),r.getString(2),r.getString(3),r.getInt(4),r.getString(5),r.getString(6)));
+            try{
+                AtomSpecCP4.fromRegistry(r.getString(0),V51ChecksumEngine.sha256("wrong spec"),r.getString(2),r.getString(3),r.getInt(4),r.getString(5),r.getString(6));
+                throw new AssertionError("Wrong atom digest accepted");
+            }catch(IllegalArgumentException expected){checks.require(expected.getMessage().contains("ATOM_SPEC_HASH_MISMATCH"),"Reject substituted spec");}
+        }
+        Map<String,Object> graph=child.graphSpec.canonicalObject();
+        java.util.List<Map<String,Object>> nodes=(java.util.List<Map<String,Object>>)graph.get("nodes");
+        Map<String,Object> clip=nodes.get(nodes.size()-1);
+        checks.equal("CLIP",clip.get("operator"),"Fixed graph mutation adds a typed score clip");
+        java.util.List<String> params=new java.util.ArrayList<>((java.util.List<String>)clip.get("parameters"));
+        double prior=Double.valueOf(params.get(1));
+        params.set(1,Double.toHexString(prior==0.5?0.75:0.5));
+        clip.put("parameters",params);
+        CandidateAstR952 parameter=CandidateAstR952.parse("AST3:"+StrictCanonicalJson.write(graph));
+        CandidateCompilerR952.compile(parameter,parameter.graphSpec.manifest,registry);
+        Map<String,Object> classification=StrictCanonicalJson.readContextObject(CreationChangeKindR343.receipt(child,parameter,null,
+                action,"THRESHOLD_MUTATION",evidence,registry));
+        checks.equal("PARAMETER_OR_SOURCE_ITERATION",classification.get("variation_class"),"Changed numerical clip is a parameter control");
+        checks.equal(classification.get("parent_shape_hash"),classification.get("child_shape_hash"),"Same mathematical structure");
+        checks.require(!child.structuralHash.equals(parameter.structuralHash),"The parameter control has different original bytes");
+        Map<String,Object> noChange=StrictCanonicalJson.readContextObject(CreationChangeKindR343.receipt(child,child,null,
+                action,"SUBTREE_MUTATION",evidence,registry));
+        checks.equal("NO_OP",noChange.get("variation_class"),"Identical parent remains a no-op");
+        checks.record("parameterControl",classification);
+        checks.record("identicalGraph",noChange.get("variation_class"));
+        checks.record("originalAtoms",ids);
     }
 
     private static boolean developmentReceipt(SQLiteDatabase db, String child, Field173NativeEvidence.Checks checks)
