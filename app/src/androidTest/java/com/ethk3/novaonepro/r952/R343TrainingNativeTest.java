@@ -5,9 +5,15 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteConstraintException;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.SystemClock;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
+import com.ethk3.novaonepro.AppConfig;
+import com.ethk3.novaonepro.DatabaseBackupManifestR926;
 import com.ethk3.novaonepro.DatabaseCoordinator;
 import com.ethk3.novaonepro.DbHelper;
 import com.ethk3.novaonepro.DbStore;
@@ -586,28 +592,7 @@ public final class R343TrainingNativeTest {
             java.nio.file.Path base=dest.getParent().getParent();
             checks.equal("r30-instrumentation",base.getFileName().toString(),"Test-scoped root");
             java.nio.file.Path old=base.resolve(source).resolve(app.getPackageName());
-            int files=0;
-            for (String dir:new String[]{"databases","files","no_backup"}) {
-                java.nio.file.Path from=old.resolve(dir);
-                if (!java.nio.file.Files.isDirectory(from)) continue;
-                try (java.util.stream.Stream<java.nio.file.Path> entries=java.nio.file.Files.walk(from)) {
-                    for (java.util.Iterator<java.nio.file.Path> it=entries.iterator();it.hasNext();) {
-                        java.nio.file.Path item=it.next();
-                        java.nio.file.Path relative=from.relativize(item);
-                        // These files identify the live process and its scheduling pressure.
-                        // Each instrumentation process already owns its own session.
-                        if ("files".equals(dir) && ("r981_reports/runtime-session.json".equals(relative.toString())
-                                || "r981_reports/realtime-pressure.json".equals(relative.toString()))) continue;
-                        java.nio.file.Path local=dest.resolve(dir).resolve(relative);
-                        checks.require(!java.nio.file.Files.isSymbolicLink(item),"No symlinks in control copy");
-                        if(java.nio.file.Files.isDirectory(item)) java.nio.file.Files.createDirectories(local);
-                        else {
-                            java.nio.file.Files.copy(item,local);
-                            files++;
-                        }
-                    }
-                }
-            }
+            int files=copyClosedRollingInput(old,dest);
             DbStore store=open(app);
             try {
                 checks.require(files>0,"Read actual closed input files");
@@ -616,6 +601,52 @@ public final class R343TrainingNativeTest {
                 database(checks,store.readable(),store.getLatestDrawIssue());
             } finally {store.close();}
         });
+    }
+
+    static int copyClosedRollingInput(Path source,Path target) throws Exception {
+        Path database=source.resolve("databases").resolve(AppConfig.DB_NAME);
+        Path copy=target.resolve("databases").resolve(AppConfig.DB_NAME);
+        copyRollingFile(database,copy);
+        int files=1;
+        for(String suffix:new String[]{"-wal","-journal"}) {
+            Path sidecar=database.resolveSibling(AppConfig.DB_NAME+suffix);
+            if(Files.exists(sidecar,LinkOption.NOFOLLOW_LINKS)) {
+                copyRollingFile(sidecar,copy.resolveSibling(AppConfig.DB_NAME+suffix));
+                files++;
+            }
+        }
+        // DbStore.researchInputRootCP11 owns the immutable input and bound-feature files.
+        Path cas=source.resolve("files/research-input-v2");
+        if(!Files.isDirectory(cas,LinkOption.NOFOLLOW_LINKS)) throw new java.io.IOException("Missing training input directory");
+        try(DirectoryStream<Path> entries=Files.newDirectoryStream(cas)) {
+            for(Path item:entries) {
+                String name=item.getFileName().toString();
+                if(!name.matches("[0-9a-f]{64}\\.(scdev|scbind)")) continue;
+                Path to=target.resolve("files/research-input-v2").resolve(name);
+                copyRollingFile(item,to);
+                TrainingCasCP12.verify(to.toFile(),name.substring(0,64));
+                files++;
+            }
+        }
+        return files;
+    }
+
+    private static void copyRollingFile(Path from,Path to) throws Exception {
+        if(!Files.isRegularFile(from,LinkOption.NOFOLLOW_LINKS)) throw new java.io.IOException("Invalid closed input "+from.getFileName());
+        Files.createDirectories(to.getParent());
+        String expected=DatabaseBackupManifestR926.sha256File(from.toFile());
+        if(!Files.exists(to,LinkOption.NOFOLLOW_LINKS)) {
+            Path staging=Files.createTempFile(to.getParent(),"rolling-input-",".tmp");
+            try {
+                Files.copy(from,staging,java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                if(!expected.equals(DatabaseBackupManifestR926.sha256File(staging.toFile())))
+                    throw new java.io.IOException("Closed input changed during copy");
+                Files.move(staging,to);
+            } finally {Files.deleteIfExists(staging);}
+        }
+        if(!Files.isRegularFile(to,LinkOption.NOFOLLOW_LINKS)
+                || !expected.equals(DatabaseBackupManifestR926.sha256File(to.toFile())))
+            throw new java.io.IOException("Conflicting closed input "+to.getFileName());
     }
 
     private static final String FAULT_TRIGGER="r344_b07_rolling_fault";
