@@ -122,11 +122,13 @@ public final class R344B06TrainingNativeTest {
                 checks.equal("PENDING|0", text(db, "SELECT status||'|'||attempt_count FROM "
                         + ResearchTaskQueueR967.TABLE + " WHERE task_id=?", fixed), "A refused slice claims no task");
 
+                observeProductionClaims(store);
                 enabled.setUserEnabled(true);
                 store.requestLegacySchemaMigrationR31();
                 runtime = new RuntimeCoordinatorR26(store);
                 final long end = SystemClock.elapsedRealtime() + 490_000L;
                 long nextHealth = 0L;
+                long nextObservation = 0L;
                 Map<String, Object> observedClaims = new LinkedHashMap<>();
                 Map<String, Object> cursorObservations = new LinkedHashMap<>();
                 while (SystemClock.elapsedRealtime() < end && runtime.isRunning()) {
@@ -136,11 +138,9 @@ public final class R344B06TrainingNativeTest {
                         store.requestLegacySchemaMigrationR31();
                         WriterHoldFaultsR31.drainControlSliceR32(store);
                     }
-                    String observed = store.getState(ResearchTrainingHookRegistryR952.DEVELOPMENT_CLAIM_OBSERVATION_R344, "");
-                    if (!observed.isEmpty()) {
-                        org.json.JSONObject claim = new org.json.JSONObject(observed);
-                        String id = claim.optString("task");
-                        if (tasks.containsValue(id)) observedClaims.putIfAbsent(id, claim);
+                    if (now >= nextObservation) {
+                        nextObservation = now + 30_000L;
+                        reportOwnerState(store, tasks);
                     }
                     for (String id : tasks.values()) {
                         try (Cursor row = db.rawQuery("SELECT cursor FROM " + ResearchTaskQueueR967.TABLE
@@ -153,8 +153,9 @@ public final class R344B06TrainingNativeTest {
                         }
                     }
                     if (tasks.values().stream().allMatch(id -> frozen(db, id))) break;
-                    SystemClock.sleep(80L);
+                    SystemClock.sleep(500L);
                 }
+                reportOwnerState(store, tasks);
                 String outerStatus = store.getState("r912_research_continuity_status", "");
                 String runtimeAdmission = store.getState("r344_runtime_training_admission", "");
                 String laneAdmission = store.getState("r344_lane13_training_admission", "");
@@ -167,6 +168,10 @@ public final class R344B06TrainingNativeTest {
                     checks.require(frozen(db, id), "Owner chain must yield a model and freeze for " + entry.getKey() + ": "
                             + taskStatus(db, id) + " / " + outerStatus + " / " + store.getState("r344_development_admission", ""));
                     models.put(entry.getKey().name(), modelReceipt(db, id, checks));
+                    String first = text(db, "SELECT payload FROM b06_test_claim_observation"
+                            + " WHERE json_extract(payload,'$.task')=? ORDER BY seq LIMIT 1", id);
+                    checks.require(!first.isEmpty(), "Read the first committed production claim for " + id);
+                    observedClaims.put(id, new org.json.JSONObject(first));
                 }
                 checks.require(count(db, "SELECT steps FROM r26_task WHERE task_id='modern-research-continuity'") > 0,
                         "The normal RuntimeCoordinator advanced the owned continuity lane");
@@ -436,6 +441,40 @@ public final class R344B06TrainingNativeTest {
         });
     }
 
+    private static void observeProductionClaims(DbStore store) {
+        R344B05CheckpointNativeTest.drainWriter(store);
+        store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("B06_OBSERVE_TRAIN_CLAIM", tx -> {
+            tx.execSQL("CREATE TABLE b06_test_claim_observation(seq INTEGER PRIMARY KEY, payload TEXT NOT NULL)");
+            tx.execSQL("CREATE TRIGGER b06_test_claim_observation_insert AFTER INSERT ON app_state"
+                    + " WHEN NEW.state_key='r344_development_claim' BEGIN"
+                    + " INSERT INTO b06_test_claim_observation(payload) VALUES(NEW.state_value); END");
+            return true;
+        });
+    }
+
+    private static void reportOwnerState(DbStore store, Map<Family, String> tasks) throws Exception {
+        SQLiteDatabase db = store.readable();
+        org.json.JSONObject snapshot = new org.json.JSONObject();
+        for (String key : List.of("r344_runtime_training_admission", "r344_lane13_training_admission",
+                "r344_director_train_admission", "r344_development_admission", "r912_research_continuity_status")) {
+            snapshot.put(key, store.getState(key, ""));
+        }
+        if (count(db, "SELECT count(*) FROM sqlite_master WHERE type='table' AND name='r26_task'") > 0) {
+            try (Cursor row = db.rawQuery("SELECT task_id,status,steps,coalesce(blocked_reason,'') FROM r26_task"
+                    + " WHERE task_id IN ('schema','schema-base','modern-research-continuity')", null)) {
+                while (row.moveToNext()) {
+                    snapshot.put(row.getString(0), row.getString(1) + "|" + row.getLong(2) + "|" + row.getString(3));
+                }
+            }
+        }
+        for (Map.Entry<Family, String> task : tasks.entrySet()) {
+            snapshot.put(task.getKey().name(), taskStatus(db, task.getValue()));
+        }
+        android.os.Bundle signal = new android.os.Bundle();
+        signal.putString("r344B06OwnerState", snapshot.toString());
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().sendStatus(63, signal);
+    }
+
     @Test public void originalPendingSuccessorsClaimAndProduceTheirOwnDevelopmentReceipts() throws Exception {
         Field173NativeEvidence.run((app, checks) -> {
             DbStore store = R343TrainingNativeTest.open(app);
@@ -444,14 +483,7 @@ public final class R344B06TrainingNativeTest {
                 stageOriginalAnchor(store, archive.getJSONObject("anchor"), checks);
                 org.json.JSONArray originals = archive.getJSONArray("originals");
                 checks.equal(2, originals.length(), "Both already recovered historical successors are present");
-                R344B05CheckpointNativeTest.drainWriter(store);
-                store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("B06_OBSERVE_ARCHIVED_CLAIM", tx -> {
-                    tx.execSQL("CREATE TABLE b06_test_claim_observation(seq INTEGER PRIMARY KEY, payload TEXT NOT NULL)");
-                    tx.execSQL("CREATE TRIGGER b06_test_claim_observation_insert AFTER INSERT ON app_state"
-                            + " WHEN NEW.state_key='r344_development_claim' BEGIN"
-                            + " INSERT INTO b06_test_claim_observation(payload) VALUES(NEW.state_value); END");
-                    return true;
-                });
+                observeProductionClaims(store);
                 SQLiteDatabase db = store.readable();
                 Map<String, Object> outcomes = new LinkedHashMap<>();
                 for (int index = 0; index < originals.length(); index++) {
