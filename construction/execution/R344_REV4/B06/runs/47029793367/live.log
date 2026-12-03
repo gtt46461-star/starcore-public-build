@@ -1,0 +1,65 @@
+Thu Dec  3 03:45:03 UTC 2026
+Error: in prepare, no such table: r26_task
+Thu Dec  3 03:45:28 UTC 2026
+Error: in prepare, no such table: r26_task
+Thu Dec  3 03:45:53 UTC 2026
+Thu Dec  3 03:46:18 UTC 2026
+modern-research-continuity|RUNNING|3|COOPERATIVE_PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=3/22|lane=6|outcome=FIXED_WINDOWS_REVIEWED|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|YIELDED|2|
+Thu Dec  3 03:46:44 UTC 2026
+modern-research-continuity|RUNNING|3|COOPERATIVE_PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=3/22|lane=6|outcome=FIXED_WINDOWS_REVIEWED|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|YIELDED|2|
+Thu Dec  3 03:47:09 UTC 2026
+modern-research-continuity|RUNNING|3|COOPERATIVE_PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=3/22|lane=6|outcome=FIXED_WINDOWS_REVIEWED|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|YIELDED|2|
+Thu Dec  3 03:47:34 UTC 2026
+modern-research-continuity|RUNNING|3|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=4/22|lane=3|outcome=YIELD_OR_ERROR:WriteRejectedR31:F01_WRITE_FAILED|operation=R963_CREATION_INGEST|category=RESOURCE_QUEUE|phase=ADMISSION|commitOutcome=ROLLED_BACK|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|YIELDED|2|
+Thu Dec  3 03:47:59 UTC 2026
+modern-research-continuity|RUNNING|3|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=4/22|lane=3|outcome=YIELD_OR_ERROR:WriteRejectedR31:F01_WRITE_FAILED|operation=R963_CREATION_INGEST|category=RESOURCE_QUEUE|phase=ADMISSION|commitOutcome=ROLLED_BACK|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|YIELDED|2|
+Thu Dec  3 03:48:24 UTC 2026
+modern-research-continuity|YIELDED|6|COOPERATIVE_PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=7/22|lane=18|outcome=IDLE_NO_UNTRAINED_REGISTERED_ALGORITHM|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|BLOCKED|2|NO_NEW_EVENT:NO_OUTPUT;cursor=2,latest=3633180
+Thu Dec  3 03:48:49 UTC 2026
+modern-research-continuity|RUNNING|7|COOPERATIVE_PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=8/22|lane=7|outcome=WAIT_FROZEN_MODULE_INPUT|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|BLOCKED|2|NO_NEW_EVENT:NO_OUTPUT;cursor=2,latest=3633180
+Thu Dec  3 03:49:14 UTC 2026
+modern-research-continuity|RUNNING|7|COOPERATIVE_PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=8/22|lane=7|outcome=WAIT_FROZEN_MODULE_INPUT|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|BLOCKED|2|NO_NEW_EVENT:NO_OUTPUT;cursor=2,latest=3633180
+Thu Dec  3 03:49:39 UTC 2026
+modern-research-continuity|RUNNING|8|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=9/22|lane=9|outcome=ERROR:WriteRejectedR31:F01_WRITE_FAILED|operation=R932_WINDOW_AUDIT_PUBLICATION|category=RESOURCE_QUEUE|phase=ADMISSION|commitOutcome=ROLLED_BACK|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|BLOCKED|2|NO_NEW_EVENT:NO_OUTPUT;cursor=2,latest=3633180
+Thu Dec  3 03:50:04 UTC 2026
+modern-research-continuity|RUNNING|8|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=9/22|lane=9|outcome=ERROR:WriteRejectedR31:F01_WRITE_FAILED|operation=R932_WINDOW_AUDIT_PUBLICATION|category=RESOURCE_QUEUE|phase=ADMISSION|commitOutcome=ROLLED_BACK|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|BLOCKED|2|NO_NEW_EVENT:NO_OUTPUT;cursor=2,latest=3633180
+Thu Dec  3 03:50:29 UTC 2026
+modern-research-continuity|BLOCKED|9|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=10/22|lane=13|outcome=ERROR:WriteRejectedR31:F01_WRITE_FAILED|operation=R75_MATRIX_REGISTER|category=RESOURCE_QUEUE|phase=ADMISSION|commitOutcome=ROLLED_BACK|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|BLOCKED|2|NO_NEW_EVENT:NO_OUTPUT;cursor=2,latest=3633180
+Thu Dec  3 03:50:54 UTC 2026
+modern-research-continuity|RUNNING|11|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=12/22|lane=15|outcome=YIELD:E02A_RESEARCH_YIELD:MONOTONIC_SLICE_EXHAUSTED|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|BLOCKED|2|NO_NEW_EVENT:NO_OUTPUT;cursor=2,latest=3633180
+Thu Dec  3 03:51:19 UTC 2026
+modern-research-continuity|RUNNING|11|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=12/22|lane=15|outcome=YIELD:E02A_RESEARCH_YIELD:MONOTONIC_SLICE_EXHAUSTED|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|BLOCKED|2|NO_NEW_EVENT:NO_OUTPUT;cursor=2,latest=3633180
+Thu Dec  3 03:51:44 UTC 2026
+modern-research-continuity|RUNNING|11|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=12/22|lane=9|outcome=ERROR:WriteRejectedR31:F01_WRITE_FAILED|operation=R932_WINDOW_AUDIT_PUBLICATION|category=RESOURCE_QUEUE|phase=ADMISSION|commitOutcome=ROLLED_BACK|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|BLOCKED|2|NO_NEW_EVENT:NO_OUTPUT;cursor=2,latest=3633180
+Thu Dec  3 03:52:09 UTC 2026
+modern-research-continuity|RUNNING|11|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=12/22|lane=13|outcome=ERROR:WriteRejectedR31:F01_WRITE_FAILED|operation=R343_ROLLING_FREEZE_PLAN|category=RESOURCE_QUEUE|phase=ADMISSION|commitOutcome=ROLLED_BACK|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|BLOCKED|2|NO_NEW_EVENT:NO_OUTPUT;cursor=2,latest=3633180
+Thu Dec  3 03:52:34 UTC 2026
+modern-research-continuity|RUNNING|11|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=12/22|lane=13|outcome=ERROR:WriteRejectedR31:F01_WRITE_FAILED|operation=R343_ROLLING_FREEZE_PLAN|category=RESOURCE_QUEUE|phase=ADMISSION|commitOutcome=ROLLED_BACK|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|BLOCKED|2|NO_NEW_EVENT:NO_OUTPUT;cursor=2,latest=3633180
+Thu Dec  3 03:52:59 UTC 2026
+modern-research-continuity|RUNNING|13|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=14/22|lane=13|outcome=ERROR:WriteRejectedR31:F01_WRITE_FAILED|operation=R975_POST_PROJECT_ATOMIC|category=RESOURCE_QUEUE|phase=ADMISSION|commitOutcome=ROLLED_BACK|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|BLOCKED|2|NO_NEW_EVENT:NO_OUTPUT;cursor=2,latest=3633180
+Thu Dec  3 03:53:25 UTC 2026
+modern-research-continuity|RUNNING|13|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=14/22|lane=13|outcome=ERROR:WriteRejectedR31:F01_WRITE_FAILED|operation=R975_POST_PROJECT_ATOMIC|category=RESOURCE_QUEUE|phase=ADMISSION|commitOutcome=ROLLED_BACK|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|BLOCKED|2|NO_NEW_EVENT:NO_OUTPUT;cursor=2,latest=3633180
+Thu Dec  3 03:53:50 UTC 2026
+modern-research-continuity|RUNNING|13|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=14/22|lane=13|outcome=ERROR:WriteRejectedR31:F01_WRITE_FAILED|operation=R975_POST_PROJECT_ATOMIC|category=RESOURCE_QUEUE|phase=ADMISSION|commitOutcome=ROLLED_BACK|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|BLOCKED|2|NO_NEW_EVENT:NO_OUTPUT;cursor=2,latest=3633180
+Thu Dec  3 03:54:15 UTC 2026
+modern-research-continuity|RUNNING|13|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=14/22|lane=13|outcome=ERROR:WriteRejectedR31:F01_WRITE_FAILED|operation=R975_POST_PROJECT_ATOMIC|category=RESOURCE_QUEUE|phase=ADMISSION|commitOutcome=ROLLED_BACK|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|BLOCKED|2|NO_NEW_EVENT:NO_OUTPUT;cursor=2,latest=3633180

@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "4df2d269f794f9c53a98852cf75c3d4f57fe1b10",
+  "sourceCommit": "6b52b721af6f72ef7af9dd2d0275f7329fbe433a",
   "mode": "RELEASE",
   "issues": {
     "R344-030": {
@@ -20,7 +20,7 @@
       "originIds": [
         "ST07"
       ],
-      "observedChange": "保留原调度层及首冻结路径。为 checkpoint 提交预留150ms，复用同一前缀，记录真实 writer 准入、原 owner 与 fence。沿六数值 kernel 重开模型、开发收据、验证 tape 和首次冻结。",
+      "observedChange": "保留原调度层及首冻结路径。为 checkpoint 提交预留150ms，复用同一前缀，记录真实 writer 准入、原 owner 与 fence。正式 257 与独立重放记录队列回滚和租约超时。258 只在实际页、数值或首次冻结提交后向本次 R26 租约报告工作；新 fence 拒绝旧等待回执，Director 保留暂时写入拒绝原因。在隔离资源测试中记录竞争及其他线程池释放时点，R26 持续执行原训练链。",
       "productionMethods": [
         "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java::prepareBatch",
         "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java::numericalComputeDeadlineCP12",
@@ -29,12 +29,14 @@
         "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java::drainTrainingKindR65",
         "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java::claimDevelopmentR344",
         "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java::advanceTrainingSlotCP11",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java::retryInfrastructureCP12",
         "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java::pulse",
         "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java::advanceDirectorSlotCP12",
         "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java::commitCandidateBatchCP11",
         "app/src/main/java/com/ethk3/novaonepro/ResearchLearningContinuityR912.java::pulse",
         "app/src/main/java/com/ethk3/novaonepro/ResearchLearningContinuityR912.java::runLane",
         "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java::runModernContinuity",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java::observeCommittedDevelopmentR344",
         "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java::prepareDevelopmentFreezeCP8",
         "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java::commitDevelopmentFreezeCP8",
         "app/src/main/java/com/ethk3/novaonepro/ResearchEvaluationRunR967.java::registerDevelopmentCP8",
@@ -50,7 +52,7 @@
         "R344-030",
         "R344-031"
       ],
-      "blob": "14ec769cbc9c787072a5d09b1f51ba74abd20108"
+      "blob": "d8878c7272e212c162147385e0b6b4bbed342f4f"
     },
     "app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -58,7 +60,7 @@
         "R344-030",
         "R344-031"
       ],
-      "blob": "8b9e2272b769772c8e70ad51718f1e40f2ce6bb8"
+      "blob": "f082a9b4459ebe40844a1b5870ac2c0ee14312ca"
     },
     "app/src/androidTest/java/com/ethk3/novaonepro/R344B06TrainingNativeTest.java": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -66,7 +68,7 @@
         "R344-030",
         "R344-031"
       ],
-      "blob": "c50ca4b897d61bdef2e15e3d8433c8b7ccef475d"
+      "blob": "c280c275ba23738b59a41176ffaadbc45f37d1f7"
     },
     "app/src/main/java/com/ethk3/novaonepro/ReleaseManifestR926.java": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -74,42 +76,42 @@
         "R344-030",
         "R344-031"
       ],
-      "blob": "641c628294e9798b5c6d4a289bb3abccf1b4f34c"
+      "blob": "a25d003ea45fdb8e704eafdbf1cfa10c19d575d8"
     },
     "app/src/main/java/com/ethk3/novaonepro/ResearchLearningContinuityR912.java": {
-      "reason": "保留原调度层及首冻结路径。为 checkpoint 提交预留150ms，复用同一前缀，记录真实 writer 准入、原 owner 与 fence。沿六数值 kernel 重开模型、开发收据、验证 tape 和首次冻结。",
+      "reason": "保留原调度层及首冻结路径。为 checkpoint 提交预留150ms，复用同一前缀，记录真实 writer 准入、原 owner 与 fence。正式 257 与独立重放记录队列回滚和租约超时。258 只在实际页、数值或首次冻结提交后向本次 R26 租约报告工作；新 fence 拒绝旧等待回执，Director 保留暂时写入拒绝原因。在隔离资源测试中记录竞争及其他线程池释放时点，R26 持续执行原训练链。",
       "issueIds": [
         "R344-031"
       ],
       "blob": "0dd5c679d7d8653047790a1f82e866603c4afbfe"
     },
     "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java": {
-      "reason": "保留原调度层及首冻结路径。为 checkpoint 提交预留150ms，复用同一前缀，记录真实 writer 准入、原 owner 与 fence。沿六数值 kernel 重开模型、开发收据、验证 tape 和首次冻结。",
+      "reason": "保留原调度层及首冻结路径。为 checkpoint 提交预留150ms，复用同一前缀，记录真实 writer 准入、原 owner 与 fence。正式 257 与独立重放记录队列回滚和租约超时。258 只在实际页、数值或首次冻结提交后向本次 R26 租约报告工作；新 fence 拒绝旧等待回执，Director 保留暂时写入拒绝原因。在隔离资源测试中记录竞争及其他线程池释放时点，R26 持续执行原训练链。",
       "issueIds": [
         "R344-031"
       ],
       "blob": "f30f0fdc775f2f23e2321101f11ff4e8cd5593a0"
     },
     "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java": {
-      "reason": "保留原调度层及首冻结路径。为 checkpoint 提交预留150ms，复用同一前缀，记录真实 writer 准入、原 owner 与 fence。沿六数值 kernel 重开模型、开发收据、验证 tape 和首次冻结。",
+      "reason": "保留原调度层及首冻结路径。为 checkpoint 提交预留150ms，复用同一前缀，记录真实 writer 准入、原 owner 与 fence。正式 257 与独立重放记录队列回滚和租约超时。258 只在实际页、数值或首次冻结提交后向本次 R26 租约报告工作；新 fence 拒绝旧等待回执，Director 保留暂时写入拒绝原因。在隔离资源测试中记录竞争及其他线程池释放时点，R26 持续执行原训练链。",
       "issueIds": [
         "R344-031"
       ],
-      "blob": "20ebea8d180a53a21cc5a5ed53220a071b066353"
+      "blob": "0ef6183fee285e7f915e7404d80016ddbb2a3ab3"
     },
     "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java": {
-      "reason": "保留原调度层及首冻结路径。为 checkpoint 提交预留150ms，复用同一前缀，记录真实 writer 准入、原 owner 与 fence。沿六数值 kernel 重开模型、开发收据、验证 tape 和首次冻结。",
+      "reason": "保留原调度层及首冻结路径。为 checkpoint 提交预留150ms，复用同一前缀，记录真实 writer 准入、原 owner 与 fence。正式 257 与独立重放记录队列回滚和租约超时。258 只在实际页、数值或首次冻结提交后向本次 R26 租约报告工作；新 fence 拒绝旧等待回执，Director 保留暂时写入拒绝原因。在隔离资源测试中记录竞争及其他线程池释放时点，R26 持续执行原训练链。",
       "issueIds": [
         "R344-031"
       ],
-      "blob": "59ed289c615540f3cb63ef18f9c6df61adddf017"
+      "blob": "a3d1548d3f172787dee413f78cff44d4f07a47d1"
     },
     "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java": {
-      "reason": "保留原调度层及首冻结路径。为 checkpoint 提交预留150ms，复用同一前缀，记录真实 writer 准入、原 owner 与 fence。沿六数值 kernel 重开模型、开发收据、验证 tape 和首次冻结。",
+      "reason": "保留原调度层及首冻结路径。为 checkpoint 提交预留150ms，复用同一前缀，记录真实 writer 准入、原 owner 与 fence。正式 257 与独立重放记录队列回滚和租约超时。258 只在实际页、数值或首次冻结提交后向本次 R26 租约报告工作；新 fence 拒绝旧等待回执，Director 保留暂时写入拒绝原因。在隔离资源测试中记录竞争及其他线程池释放时点，R26 持续执行原训练链。",
       "issueIds": [
         "R344-031"
       ],
-      "blob": "77b3288a8263c7b102e525b79bcbb75eb7bcc9f7"
+      "blob": "36736c8b27b499e87d22eb25a7feb8e78a8792b0"
     },
     "app/src/test/java/com/ethk3/novaonepro/R344B06TrainingContractTest.java": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -141,7 +143,7 @@
         "R344-030",
         "R344-031"
       ],
-      "blob": "429c2602e30cf743dc703ccb71be84a3dfc0111f"
+      "blob": "955a250ebf5a9d6976baa54ea250ef094b2d5769"
     },
     "release/release_identity.properties": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -149,7 +151,7 @@
         "R344-030",
         "R344-031"
       ],
-      "blob": "13e680d7ff72a35f4084538a4304c339ccee7f3a"
+      "blob": "08cd214c1137355023003dbb2f43252e475c639e"
     },
     "release/release_manifest.json": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -157,7 +159,7 @@
         "R344-030",
         "R344-031"
       ],
-      "blob": "14ac7572879cbc1b5be2ba28a3c65cf638868664"
+      "blob": "54d992ad79e37be52a6708eac4f9c9ab05f30a0a"
     },
     "tools/r342/ci_candidate_tests.py": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -173,7 +175,7 @@
         "R344-030",
         "R344-031"
       ],
-      "blob": "f87df8d419b780ea480bdcfea4ff9dab7519c62f"
+      "blob": "15daca9316ed12c95391e14f6598aae7824fe33a"
     },
     "tools/r344/build_identity.py": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -197,7 +199,7 @@
         "R344-030",
         "R344-031"
       ],
-      "blob": "2ce136b74143bc8c4fae6fc942caf45ce3208724"
+      "blob": "54287948e0754d5e7d0c96cab2f77ea9d6bdfead"
     }
   }
 }
