@@ -501,6 +501,24 @@ public final class R344B08MatrixNativeTest {
                     }
                 }
                 assertTrue(queue.submit("B08_ENGINEERING_PREDRAW_SURFACES",surfaces,()->false));
+                Map<String,String> rejected=new LinkedHashMap<>();
+                SQLiteDatabase writer=store.writable();
+                String[] corruptions={
+                    "UPDATE r30_model_artifact SET feature_abi='INCOMPATIBLE_ENGINEERING_ABI' WHERE model_hash=?",
+                    "UPDATE r30_model_surface SET trained_through_ordinal=trained_through_ordinal+1 WHERE model_hash=?"};
+                String[] reasons={"ARCHIVED_FEATURE_ABI","ARCHIVED_ARTIFACT_BOUNDARY_MISMATCH"};
+                for(int i=0;i<corruptions.length;i++){
+                    writer.beginTransaction();
+                    try(FeatureCacheR27 damaged=new FeatureCacheR27(replay)){
+                        writer.execSQL(corruptions[i],new Object[]{ref.modelHash});
+                        ModelSurfaceStoreR30.bindHistorical(writer,damaged);
+                        checks.equal(null,damaged.modelSurface(target,1),"damaged archived model declined");
+                        String reason=damaged.modelBlockReason(target,1);
+                        checks.require(reason!=null && reason.contains(reasons[i]),"reader identifies "+reasons[i]);
+                        rejected.put(reasons[i],reason);
+                    } finally {writer.endTransaction();}
+                }
+                checks.record("rejectedArchivedModels",rejected);
                 try(FeatureCacheR27 cache=new FeatureCacheR27(replay)){
                     ModelSurfaceStoreR30.bindHistorical(store.readable(),cache);
                     for(int pos=1;pos<=10;pos++){
