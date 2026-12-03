@@ -32,6 +32,8 @@ public final class RuntimeCoordinatorR26 implements AutoCloseable {
     public static final class Claim {
         public final String task,owner,lane;public final long fence,cursor;private long completedEventCursor=-1,workerCpuMillis;private String reason;
         private long commitChunkR31;
+        private int committedDevelopmentUnits;
+        private String lastCommittedDevelopment = "";
         final java.util.concurrent.atomic.AtomicLong preparedR344=new java.util.concurrent.atomic.AtomicLong();
         final java.util.concurrent.atomic.AtomicLong admittedR344=new java.util.concurrent.atomic.AtomicLong();
         String artifactAtClaimR31;
@@ -1054,6 +1056,14 @@ public final class RuntimeCoordinatorR26 implements AutoCloseable {
         c.completedEventCursor=seq;return 1;
     }
 
+    /** The original writer calls this only after its transaction returns committed. */
+    public static void observeCommittedDevelopmentR344(ResearchTaskQueueR967.Lease lease, String stage) {
+        Claim outer=WRITING_CLAIM.get();
+        if(outer==null || !MODERN_CONTINUITY_TASK.equals(outer.task))return;
+        outer.committedDevelopmentUnits++;
+        outer.lastCommittedDevelopment=stage+"|"+lease.id+"|"+lease.generation;
+    }
+
     private long runModernContinuity(Claim claim, BudgetTokenSU1 budget) {
         nextModernContinuityTurnElapsed = SystemClock.elapsedRealtime() + 1000L;
         if (!store.coordinatorForResearchR952().isR811ResearchSchemaReady()) {
@@ -1071,10 +1081,18 @@ public final class RuntimeCoordinatorR26 implements AutoCloseable {
         long started=System.nanoTime();
         ResearchLearningContinuityR912.Result review = ResearchLearningContinuityR912.pulse(store, slice);
         long left=Math.max(0L,slice-(System.nanoTime()-started)/1_000_000L);
-        claim.reason((review.completedLanes > 0 ? "COOPERATIVE_" : "") + review.status);
+        // A lane can stay pending across many real pages. Only an observed commit
+        // on this exact outer claim can credit that work before the lane closes.
+        int units=Math.max(review.completedLanes,claim.committedDevelopmentUnits);
+        String detail=review.status;
+        if(claim.committedDevelopmentUnits>0){
+            detail+="|developmentCommitted="+claim.lastCommittedDevelopment;
+            nextModernContinuityTurnElapsed=SystemClock.elapsedRealtime()+250L;
+        }
+        claim.reason((units > 0 ? "COOPERATIVE_" : "") + detail);
         store.trySetTelemetryStatesR77(Collections.singletonMap("r344_runtime_training_admission",
-                BuildConfig.SOURCE_COMMIT_R26+"|"+claim.task+'|'+owner+'|'+claim.fence+'|'+slice+'|'+left+'|'+review.status));
-        return review.completedLanes;
+                BuildConfig.SOURCE_COMMIT_R26+"|"+claim.task+'|'+owner+'|'+claim.fence+'|'+slice+'|'+left+'|'+detail));
+        return units;
     }
     /** One recoverable maintenance phase per service slice, never all old maintenance inside one writer. */
     private long retentionStepR30(Claim claim,BudgetTokenSU1 budget,long latest)throws Exception{

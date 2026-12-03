@@ -4,6 +4,7 @@ import com.ethk3.novaonepro.BuildConfig;
 import com.ethk3.novaonepro.DatabaseCoordinator;
 import com.ethk3.novaonepro.DbStore;
 import com.ethk3.novaonepro.ResearchTaskQueueR967;
+import com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -168,10 +169,15 @@ public final class ResearchTrainingHookRegistryR952 {
         try {
             if("TRAIN_CANDIDATE".equals(kind)) {
                 DevelopmentBatchCP11 batch=prepareCandidateBatchCP11(store,lease,endNs);
-                if(batch==null)return true; // feature page and queue yield already committed together.
+                if(batch==null){
+                    RuntimeCoordinatorR26.observeCommittedDevelopmentR344(lease,"FEATURE_PAGE");
+                    return true;
+                }
                 final RuntimeException[] writeFailure=new RuntimeException[1];
                 String result=store.coordinatorForResearchR952().runAtomicWrite("CP12_TRAIN_COMMIT",db->{try{return ResearchDirectorR952.commitCandidateBatchCP11(db,lease,batch);}catch(RuntimeException e){writeFailure[0]=e;throw e;}},null);
-                if(result==null)throw new DevelopmentProductionCP12.Wait(commitFailureReasonCP12(writeFailure[0],"TRAIN_COMMIT_FAILED"));return true;
+                if(result==null)throw new DevelopmentProductionCP12.Wait(commitFailureReasonCP12(writeFailure[0],"TRAIN_COMMIT_FAILED"));
+                RuntimeCoordinatorR26.observeCommittedDevelopmentR344(lease,"NUMERICAL");
+                return true;
             }
             String latest=store.getLatestDrawIssue();if(!com.ethk3.novaonepro.TargetIssueResolver.isValid(latest))throw new DevelopmentProductionCP12.Wait("WAIT_HISTORY");
             String target=com.ethk3.novaonepro.TargetIssueResolver.next(latest).targetIssue;
@@ -179,7 +185,9 @@ public final class ResearchTrainingHookRegistryR952 {
                     com.ethk3.novaonepro.FrozenCandidateAdapterR958.prepareDevelopmentFreezeCP8(store,lease,target)) {
                 final RuntimeException[] writeFailure=new RuntimeException[1];
                 String frozen=store.coordinatorForResearchR952().runAtomicWrite("CP12_FREEZE_COMMIT",db->{try{return com.ethk3.novaonepro.FrozenCandidateAdapterR958.commitDevelopmentFreezeCP8(db,lease,prepared);}catch(RuntimeException e){writeFailure[0]=e;throw e;}},null);
-                if(frozen==null)throw new DevelopmentProductionCP12.Wait(commitFailureReasonCP12(writeFailure[0],"FREEZE_COMMIT_FAILED"));return true;
+                if(frozen==null)throw new DevelopmentProductionCP12.Wait(commitFailureReasonCP12(writeFailure[0],"FREEZE_COMMIT_FAILED"));
+                RuntimeCoordinatorR26.observeCommittedDevelopmentR344(lease,"FIRST_FREEZE");
+                return true;
             }
         }catch(com.ethk3.novaonepro.ResearchWorkBudgetR927.Yield|com.ethk3.novaonepro.RuntimeResourceAuditR927.BudgetExceeded yielded) {
             yieldUnchangedCP12(store,lease,"REALTIME_PRIORITY",250);return true;
@@ -317,10 +325,12 @@ public final class ResearchTrainingHookRegistryR952 {
         final boolean slowStorage=reason.equals("INFRA_STORAGE_FULL")||reason.equals("INFRA_DB_IO")
                 ||reason.equals("INFRA_DB_OPEN")||reason.equals("INFRA_DB_READ_ONLY")||reason.equals("INFRA_MISSING_SOURCE");
         final long delay="INFRA_CANCELLED".equals(reason)?250L:slowStorage?60000L:1000L;
-        com.ethk3.novaonepro.ResearchWorkBudgetR927.finishLeaseReceiptR66(() ->
-            store.coordinatorForResearchR952().runAtomicWrite("CP12_INFRASTRUCTURE_WAIT",db->
+        Boolean recorded=com.ethk3.novaonepro.ResearchWorkBudgetR927.finishLeaseReceiptR66(() ->
+            store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("CP12_INFRASTRUCTURE_WAIT",db->
                 wait?com.ethk3.novaonepro.ResearchTaskQueueR967.waitInputCP12(db,lease,reason,delay)
-                    :com.ethk3.novaonepro.ResearchTaskQueueR967.yield(db,lease,lease.cursor,reason,delay),false));
+                    :com.ethk3.novaonepro.ResearchTaskQueueR967.yield(db,lease,lease.cursor,reason,delay)));
+        if(!Boolean.TRUE.equals(recorded))
+            throw new DevelopmentProductionCP12.Wait("TRAIN_INFRASTRUCTURE_RECEIPT_LEASE_CHANGED",failure);
         return true;
     }
     static String commitFailureReasonCP12(Throwable failure,String fallback){

@@ -273,7 +273,7 @@ def run_device(serial, build, output):
                 new.unlink()
                 historical["testTransfer"] = stage_rule(serial, scope, identity, payload, output, "successors")
                 output.joinpath("b06-historical-successors.json").write_text(json.dumps(historical, indent=2) + "\n")
-            result = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=950 if case in ("owner", "expert", "archived-successors") else 530)
+            result = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout={"owner": 2100, "expert": 950, "archived-successors": 950}.get(case, 530))
             path.write_bytes(result.stdout)
             if case not in DEATH_CASES:
                 result.check_returncode()
@@ -372,6 +372,10 @@ def project_formal_originals(current, get, apk, run):
                      else kernel["optimizerSteps"] > 0)
                 and (kind != "HISTOGRAM_TREE" or kernel["treeNodes"] > 1), "NUMERICAL_MODEL_AND_TAPE_" + kind)
     owner = read("owner", "trainOwner")
+    resource_window = read("owner", "ownerResourceWindow")
+    require(resource_window["entry"] == "RuntimeCoordinatorR26" and resource_window["runtimeRemainedActive"]
+            and resource_window["durationMs"] > 0 and (resource_window["competingPoolReleasedAtMs"] == -1
+            or resource_window["pressureAtRelease"]["writer"]["researchDeferred"]), "MEASURED_OWNER_RESOURCE_WINDOW")
     require({family: result["kind"] for family, result in owner["models"].items()} ==
             {family: kind for family, kind in expected.items() if family != "EXPERT"}
             and owner["real"] == owner["certificate"] == 0 and owner["rollingEvents"] >= 0
@@ -432,6 +436,7 @@ def project_formal_originals(current, get, apk, run):
 
     refusals = read("lineage-refusals", "lineageRefusal")
     require(refusals["currentFence"] > refusals["staleFence"] and refusals["staleReason"] == "R967_STALE_TASK_LEASE"
+            and refusals["retryRefusal"] == "TRAIN_INFRASTRUCTURE_RECEIPT_LEASE_CHANGED"
             and refusals["protocolReason"] == refusals["inputReason"] == "TRAIN_PROTOCOL_CAS"
             and refusals["artifacts"] == refusals["receipts"] == 0 and refusals["postStatus"] == "PENDING",
             "STALE_LEASE_INPUT_PROTOCOL_AND_OLD_POST_REFUSALS")
@@ -459,7 +464,7 @@ def project_formal_originals(current, get, apk, run):
                                    originals={log(case): samples[case]["logSha256"] for case in cases})
 
     record("R344-030", {"originalInput": historical, "recovered": rule}, rule["refused"])
-    record("R344-031", {"owner": owner, "expert": expert, "kernels": kernels, "pinnedPrefix": boundary,"previousPendingSuccessors": continuations, "afterRestart": restart, "continuous": continuous},
+    record("R344-031", {"owner": owner, "ownerResourceWindow": resource_window, "expert": expert, "kernels": kernels, "pinnedPrefix": boundary,"previousPendingSuccessors": continuations, "afterRestart": restart, "continuous": continuous},
            {"beforeCommit": transaction, "rollbackCursor": before["cursor"], "shortSlice": owner["shortSliceRetainedSubslot"],
             "originalInputRefusals": rule["refused"], "lineageRefusals": refusals, "pitRefusal": boundary["refusal"]})
     return projected

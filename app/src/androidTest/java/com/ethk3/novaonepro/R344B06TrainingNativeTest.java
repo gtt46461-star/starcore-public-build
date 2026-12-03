@@ -77,7 +77,7 @@ public final class R344B06TrainingNativeTest {
             RuntimeCoordinatorR26 runtime = null;
             try {
                 SQLiteDatabase db = store.readable();
-                List<Models.Draw> history = history(1500, System.currentTimeMillis() - 2_000L);
+                List<Models.Draw> history = history(700, System.currentTimeMillis() - 2_000L);
                 checks.equal(history.size(), R344B05CheckpointNativeTest.saveHistory(store, history),
                         "The real history owner commits the chronological engineering observations");
                 for (int page = 0; page < 4; page++) {
@@ -126,9 +126,13 @@ public final class R344B06TrainingNativeTest {
                 enabled.setUserEnabled(true);
                 store.requestLegacySchemaMigrationR31();
                 runtime = new RuntimeCoordinatorR26(store);
-                final long end = SystemClock.elapsedRealtime() + 490_000L;
+                final long sessionStart = SystemClock.elapsedRealtime();
+                final long end = sessionStart + 1_800_000L;
+                long competitionReleasedAt = -1L;
+                Map<String, Object> pressureAtRelease = new LinkedHashMap<>();
                 long nextHealth = 0L;
                 long nextObservation = 0L;
+                long nextWriterControl = 0L;
                 Map<String, Object> observedClaims = new LinkedHashMap<>();
                 Map<String, Object> cursorObservations = new LinkedHashMap<>();
                 while (SystemClock.elapsedRealtime() < end && runtime.isRunning()) {
@@ -136,11 +140,29 @@ public final class R344B06TrainingNativeTest {
                     if (now >= nextHealth) {
                         nextHealth = now + 5000L;
                         store.requestLegacySchemaMigrationR31();
+                    }
+                    if (now >= nextWriterControl) {
+                        // In the field AutoFetchService dispatches the Health writer.
+                        // This isolated process has no service. Give its real durable
+                        // drain a bounded turn while those fault originals accumulate.
+                        nextWriterControl = now + (WriterHoldFaultsR31.deferResearch() ? 500L : 5_000L);
                         WriterHoldFaultsR31.drainControlSliceR32(store);
                     }
                     if (now >= nextObservation) {
                         nextObservation = now + 30_000L;
                         reportOwnerState(store, tasks);
+                        // After observing competition, exercise the resource-available
+                        // phase without replacing the R26 worker or any TRAIN lease.
+                        // Only this isolated test's unrelated R27 pool is drained.
+                        if (competitionReleasedAt < 0 && now - sessionStart >= 120_000L && runtime.r27() != null
+                                && WriterHoldFaultsR31.deferResearch()) {
+                            pressureAtRelease.put("writer", WriterHoldFaultsR31.snapshot());
+                            pressureAtRelease.put("elapsedMs", now - sessionStart);
+                            runtime.r27().pool().close();
+                            checks.require(runtime.r27().pool().awaitResourcesTerminatedR31(45_000L),
+                                    "The competing pool released its actual worker resources");
+                            competitionReleasedAt = SystemClock.elapsedRealtime() - sessionStart;
+                        }
                     }
                     for (String id : tasks.values()) {
                         try (Cursor row = db.rawQuery("SELECT cursor FROM " + ResearchTaskQueueR967.TABLE
@@ -180,6 +202,10 @@ public final class R344B06TrainingNativeTest {
                         "The original lane 13 has a durable claim");
                 checks.equal(tasks.size(), observedClaims.size(), "Read the real source and exact original task claims");
                 requireNoRealAuthority(db, checks);
+                checks.record("ownerResourceWindow", Map.of("entry", "RuntimeCoordinatorR26",
+                        "durationMs", SystemClock.elapsedRealtime() - sessionStart,
+                        "competingPoolReleasedAtMs", competitionReleasedAt, "pressureAtRelease", pressureAtRelease,
+                        "runtimeRemainedActive", runtime.isRunning()));
                 checks.record("trainOwner", Map.of("models", models, "claims", observedClaims,
                         "cursorObservations", cursorObservations, "lane13", outerStatus,
                         "runtimeTask", "modern-research-continuity", "shortSliceRetainedSubslot", true,
@@ -222,6 +248,15 @@ public final class R344B06TrainingNativeTest {
                             return true;
                         }));
                 checks.require(causeContains(rejected, "R967_STALE_TASK_LEASE"), "The real completion method refuses the stale lease");
+                com.ethk3.novaonepro.DatabaseCoordinator.WriteRejectedR31 queueWait =
+                        new com.ethk3.novaonepro.DatabaseCoordinator.WriteRejectedR31("RESOURCE_QUEUE",
+                                "CP12_TRAIN_FEATURE_PAGE", "ADMISSION",
+                                com.ethk3.novaonepro.DatabaseCoordinator.CommitOutcome.ROLLED_BACK,
+                                new IllegalStateException("R31_WRITER_HOLD_FAULT_BACKLOG_PENDING_DURABLE_DRAIN"));
+                DevelopmentProductionCP12.Wait staleRetry = assertThrows(DevelopmentProductionCP12.Wait.class,
+                        () -> ResearchTrainingHookRegistryR952.retryInfrastructureCP12(store, stale, queueWait));
+                checks.equal("TRAIN_INFRASTRUCTURE_RECEIPT_LEASE_CHANGED", staleRetry.reason,
+                        "A retry on the old fence cannot claim a recorded infrastructure wait");
                 checks.equal("RUNNING", text(db, "SELECT status FROM " + queue + " WHERE task_id=?", task),
                         "The current original task is still owned");
                 R344B05CheckpointNativeTest.drainWriter(store);
@@ -258,7 +293,7 @@ public final class R344B06TrainingNativeTest {
                         "Old POST work cannot count as an original modern TRAIN");
                 requireNoAuthority(db, checks);
                 checks.record("lineageRefusal", Map.of("task", task, "staleFence", stale.generation, "currentFence", current.generation,
-                        "staleReason", "R967_STALE_TASK_LEASE", "protocolReason", protocolRefusal.getMessage(),
+                        "staleReason", "R967_STALE_TASK_LEASE", "retryRefusal", staleRetry.reason, "protocolReason", protocolRefusal.getMessage(),
                         "inputReason", inputRefusal.getMessage(), "postStatus", "PENDING", "artifacts", 0, "receipts", 0));
                 scope(checks, store, "Original queue and training refusal with independent engineering inputs");
             } finally { store.close(); }

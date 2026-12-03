@@ -334,6 +334,15 @@ public final class ResearchDirectorR952 {
                 // input and let another eligible slot use the current time budget.
                 store.trySetTelemetryStatesR77(java.util.Collections.singletonMap("r342_director_wait_" + slot,
                         BuildConfig.SOURCE_COMMIT_R26 + "|" + pending.reason));
+            } catch (DatabaseCoordinator.WriteRejectedR31 refused) {
+                String reason=ResearchTrainingHookRegistryR952.infrastructureWaitReasonCP12(refused);
+                if (reason.isEmpty() || refused.commitOutcome!=DatabaseCoordinator.CommitOutcome.ROLLED_BACK)
+                    throw refused;
+                // This slot already owns its retry state. A rejected POST or MATRIX
+                // write must not discard the rest of a legal Director quantum.
+                store.trySetTelemetryStatesR77(java.util.Collections.singletonMap("r342_director_wait_" + slot,
+                        BuildConfig.SOURCE_COMMIT_R26 + "|" + reason + "|" + refused.operation + "|"
+                                + refused.phase + "|" + refused.commitOutcome));
             }
         }
         return total;

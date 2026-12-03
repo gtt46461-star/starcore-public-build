@@ -2562,7 +2562,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e4d869ae64a0bfd5035a070241939dbd9dd974abcc9f5f1f661d362134e91735",
+      "after_sha256": "1e330f4184950be9c7f879698c36a43040b708a7c34116c9c97b6fca6458cda4",
       "before_role": "NUMERIC",
       "before_sha256": "06728a0fe86772ce81d561cfa326186be9a89e6dfd67ddc353c277af57ff7c2c",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java",
@@ -2598,7 +2598,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9b4c5f22b7774b821e49c95da051165c1cc962ccf842784d2cc7e9f019a3b508",
+      "after_sha256": "608ea8d6b4a61aeea43dd4d8738cf9fdf8ebe19038deac169f7aff4ea0d65c3a",
       "before_role": "NUMERIC",
       "before_sha256": "2c96882963d15d6c8c171977d4b8ac2aee7329a7dafa801043e0e7e961840323",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java",
@@ -5964,7 +5964,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "cac32a36a6d36405dff2bed620c4abf64b89e852046af149928e8c391a1c91ae",
+      "after_sha256": "813caeec6b4c989eda7857da906c97e2500e46b745e8f79db463d4f335d39dab",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "162359041e97a5bae9598bad94347afe1d34b3f9b35f309c719595d564c016d2",
+  "reviewed_input_provenance_sha256": "b889853c75c1ba85a411af87cea453ceb4256ea0970223d283d3a1e2f5628bef",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
