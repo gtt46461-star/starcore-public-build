@@ -2400,7 +2400,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "cd1a18e9d87582018a726e51e50695b263ec706df20bce230899818c141dfbcb",
+      "after_sha256": "84d3cc53623dbc55b35080f1356dfa0ce72952ee3b9a9ce76625d3461c4e9bff",
       "before_role": "NUMERIC",
       "before_sha256": "582615ddc093a226a55057c4a14a3a1f80143b24e3f8f38fc94c835c0536c5a7",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java",
@@ -2535,12 +2535,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "46e7a3a046aa4772e43a7612c0c43547adf44d5c28e345dfee0de7c58314ca1f",
+      "after_sha256": "5f5d8be8ef4671c96564358dc84582dcb82412e4a6458e7269b75115a5af4d20",
       "before_role": "NUMERIC",
       "before_sha256": "9ed222f60471bfcff420fd136ebaaf8a174df2c35dcee410276cfeb1be70dc81",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/MutationGraphCP12.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification. R344-032 validate original primary and secondary manifests against their own registered closure before building the child manifest and on staged proposal replay.",
+      "reviewer": "STARCORE B07 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "3e9d521e8bf700ca14099b0af7e0f7148f5d73b8b36b4e629be8953fce48112f",
+  "reviewed_input_provenance_sha256": "588c4f87d13ad0ccd0934bae8249395aa2c29ac9d02f274923faa087304edbcb",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

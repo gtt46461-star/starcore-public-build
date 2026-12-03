@@ -82,6 +82,8 @@ def checked(row):
 
 def stages(case, values):
     if case == "graph":
+        require(values["parentManifestRefusal"] == values["secondaryManifestRefusal"] == "ATOM_SPEC_HASH_MISMATCH",
+                "ORIGINAL_PARENT_MANIFEST_REQUIRED")
         c = values["classification"]
         parameter=values["parameterControl"]
         require(parameter["variation_class"]=="PARAMETER_OR_SOURCE_ITERATION"

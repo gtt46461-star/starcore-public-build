@@ -21,6 +21,7 @@ public final class MutationGraphCP12 {
     public static Proposal propose(CandidateAstR952 parent,CandidateAstR952 secondary,String actionId,String operator,List<AtomSpecCP4> registry,Set<String> occupied,List<ExpertRef> frozenParents,CandidateAstR952.Family requestedFamily,long deadlineNs,Map<String,Double> frozenTrainStd,List<String> preferredSubtreeNodes) {
         if(parent==null||actionId==null||operator==null||registry==null||occupied==null||preferredSubtreeNodes==null||preferredSubtreeNodes.size()>32)throw new IllegalArgumentException("MUTATION_INPUT");
         List<AtomSpecCP4> ordered=new ArrayList<>(registry);Collections.sort(ordered,(a,b)->a.atomId.compareTo(b.atomId));
+        verifyParentGraphs(parent, secondary, ordered);
         CandidateAstR952 modern=parent.formatVersion==3?parent:legacyGraph(parent,ordered);
         String last="NO_LEGAL_CHANGED_GRAPH";
         for(int attempt=0;attempt<32;attempt++) {
@@ -52,6 +53,15 @@ public final class MutationGraphCP12 {
             }catch(IllegalArgumentException|IllegalStateException invalid){last=String.valueOf(invalid.getMessage());}
         }
         return new Proposal(null,32,"NO_OP_32_ATTEMPTS:"+last);
+    }
+    // Rebuilding a child manifest must never repair an invalid source graph implicitly.
+    static void verifyParentGraphs(CandidateAstR952 parent, CandidateAstR952 secondary, List<AtomSpecCP4> registry) {
+        if (parent.formatVersion == 3)
+            CandidateCompilerR952.compile(parent, parent.graphSpec.manifest, usedSpecs(parent, registry));
+        if (secondary != null && secondary.formatVersion == 3) {
+            if (secondary.position != parent.position) throw new IllegalArgumentException("CROSSOVER_PARENT_POSITION");
+            CandidateCompilerR952.compile(secondary, secondary.graphSpec.manifest, usedSpecs(secondary, registry));
+        }
     }
     public static String semanticHash(CandidateAstR952 ast){Map<String,Object> r=ast.graphSpec.canonicalObject();Map<String,String> hashes=new HashMap<>();for(Object o:nodes(r)){Map<String,Object> n=map(o);Map<String,Object> value=new TreeMap<>(n);value.remove("id");List<String> dependencies=new ArrayList<>();for(Object parent:list(n.get("parents")))dependencies.add(hashes.get((String)parent));value.put("parents",dependencies);hashes.put((String)n.get("id"),V51ChecksumEngine.sha256(StrictCanonicalJson.write(value)));}Map<String,Object> kernel=new TreeMap<>();kernel.put("modelKind",r.get("modelKind"));kernel.put("position",r.get("position"));kernel.put("experts",r.get("experts"));kernel.put("normalizerPolicy",r.get("normalizerPolicy"));kernel.put("inputDimension",r.get("inputDimension"));List<String> features=new ArrayList<>();for(Object id:list(r.get("featureOutputIds")))features.add(hashes.get((String)id));kernel.put("features",features);kernel.put("output",String.valueOf(r.get("outputId")).equals("@MODEL")?"@MODEL":hashes.get((String)r.get("outputId")));Map<String,Object> manifest=map(r.get("featureManifest"));kernel.put("bindingHashes",manifest.get("bindingHashes"));kernel.put("matrixSpecRefs",manifest.get("matrixSpecRefs"));kernel.put("missingPolicies",manifest.get("missingPolicyPerFeature"));if(!ast.graphSpec.manifest.summarySpecRefs.isEmpty()){List<String> sources=new ArrayList<>();for(LongSummaryBindingsR80.Ref ref:ast.graphSpec.manifest.summarySpecRefs){Map<String,Object> identity=new TreeMap<>(ref.canonicalObject());identity.remove("nodeId");identity.put("nodeKernelHash",hashes.get(ref.nodeId));sources.add(StrictCanonicalJson.write(identity));}Collections.sort(sources);kernel.put("summarySources",sources);}return V51ChecksumEngine.sha256(StrictCanonicalJson.write(kernel));}
     private static CandidateAstR952 legacyGraph(CandidateAstR952 parent,List<AtomSpecCP4> specs) {

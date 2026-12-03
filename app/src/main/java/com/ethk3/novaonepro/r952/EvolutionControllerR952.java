@@ -66,6 +66,7 @@ public final class EvolutionControllerR952 {
                     if(teacherBinding!=null)EvolutionTeachersCP12.insertCP12(db,teacherBinding,proposal.ast);
                     db.execSQL("INSERT INTO research_action_proposal_cp12(action_id,parent_lifetime_id,ast_hash,ast_json,attempt,proposal_hash,created_at) VALUES(?,?,?,?,?,?,?)",new Object[]{action.id,action.parentLife,proposal.ast.structuralHash,proposal.ast.canonical,proposal.attempt,proposalHash(action,proposal),System.currentTimeMillis()});if(!ResearchTaskQueueR967.yield(db,lease,"PROPOSAL|"+proposal.ast.structuralHash,"PROPOSAL_READY",0))throw new IllegalStateException("PROPOSAL_QUEUE_CAS");return true;},false);return Boolean.TRUE.equals(saved);
             }
+            MutationGraphCP12.verifyParentGraphs(parent, secondary, registry);
             proposal=stored;CandidateCompilerR952.compile(proposal.ast,proposal.ast.graphSpec.manifest,MutationGraphCP12.usedSpecs(proposal.ast,registry));
             if(!lease.cursor.equals("PROPOSAL|"+proposal.ast.structuralHash))throw new IllegalStateException("PROPOSAL_CURSOR_MISMATCH");
             check(deadlineNs);final String childId="CP12-C-"+proposal.ast.structuralHash;
@@ -153,7 +154,7 @@ public final class EvolutionControllerR952 {
             check(deadline);
             try (Cursor row = db.rawQuery(ELIGIBLE_ATOMS + " AND a.atom_id=?",
                     new String[]{Integer.toString(position), id})) {
-                if (!row.moveToFirst()) continue;
+                if (!row.moveToFirst()) throw new IllegalArgumentException("MISSING_ELIGIBLE_ATOM_SPEC:" + id);
                 bytes += row.getString(2).length() * 2L + 512;
                 if (bytes > byteLimit) throw new DevelopmentProductionCP12.Wait("ATOM_REGISTRY_CAPACITY");
                 result.add(atomSpec(row));

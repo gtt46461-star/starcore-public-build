@@ -166,14 +166,18 @@ public final class R344EvolutionNativeTest {
                 throw new AssertionError("Wrong atom digest accepted");
             }catch(IllegalArgumentException expected){checks.require(expected.getMessage().contains("ATOM_SPEC_HASH_MISMATCH"),"Reject substituted spec");}
         }
-        Map<String,Object> graph=child.graphSpec.canonicalObject();
-        java.util.List<Map<String,Object>> nodes=(java.util.List<Map<String,Object>>)graph.get("nodes");
-        Map<String,Object> clip=nodes.get(nodes.size()-1);
+        Map<String,Object> graph=new TreeMap<>(child.graphSpec.canonicalObject());
+        java.util.List<Map<String,Object>> nodes=new java.util.ArrayList<>((java.util.List<Map<String,Object>>)graph.get("nodes"));
+        Map<String,Object> clip=new TreeMap<>(nodes.get(nodes.size()-1));
+        nodes.set(nodes.size()-1,clip);
+        graph.put("nodes",nodes);
         checks.equal("CLIP",clip.get("operator"),"Fixed graph mutation adds a typed score clip");
         java.util.List<String> params=new java.util.ArrayList<>((java.util.List<String>)clip.get("parameters"));
         double prior=Double.valueOf(params.get(1));
         params.set(1,Double.toHexString(prior==0.5?0.75:0.5));
         clip.put("parameters",params);
+        graph.put("featureManifest",new TreeMap<>((Map<String,Object>)graph.get("featureManifest")));
+        MutationGraphCP12.rebuildManifest(graph,registry);
         CandidateAstR952 parameter=CandidateAstR952.parse("AST3:"+StrictCanonicalJson.write(graph));
         CandidateCompilerR952.compile(parameter,parameter.graphSpec.manifest,registry);
         Map<String,Object> classification=StrictCanonicalJson.readContextObject(CreationChangeKindR343.receipt(child,parameter,null,
@@ -187,6 +191,25 @@ public final class R344EvolutionNativeTest {
         checks.record("parameterControl",classification);
         checks.record("identicalGraph",noChange.get("variation_class"));
         checks.record("originalAtoms",ids);
+        Map<String,Object> badRoot=new TreeMap<>(child.graphSpec.canonicalObject());
+        Map<String,Object> badManifest=new TreeMap<>((Map<String,Object>)badRoot.get("featureManifest"));
+        java.util.List<String> hashes=new java.util.ArrayList<>(child.graphSpec.manifest.atomSpecHashes);
+        hashes.set(0,V51ChecksumEngine.sha256("R344 isolated negative parent binding"));
+        Collections.sort(hashes);
+        badManifest.put("atomSpecHashes",hashes);
+        badRoot.put("featureManifest",badManifest);
+        CandidateAstR952 badParent=CandidateAstR952.parse("AST3:"+StrictCanonicalJson.write(badRoot));
+        for (boolean asSecondary : new boolean[]{false,true}) {
+            try {
+                MutationGraphCP12.propose(asSecondary ? child : badParent, asSecondary ? badParent : null,
+                        action, asSecondary ? "CROSSOVER_SAME_TYPE" : "SUBTREE_MUTATION", registry,
+                        Collections.emptySet(), Collections.emptyList(), null, System.nanoTime()+2_000_000_000L);
+                throw new AssertionError("A changed input manifest reached child generation");
+            } catch (IllegalArgumentException expected) {
+                checks.equal("ATOM_SPEC_HASH_MISMATCH",expected.getMessage(),"Original parent manifest is required");
+                checks.record(asSecondary ? "secondaryManifestRefusal" : "parentManifestRefusal",expected.getMessage());
+            }
+        }
     }
 
     private static boolean developmentReceipt(SQLiteDatabase db, String child, Field173NativeEvidence.Checks checks)
