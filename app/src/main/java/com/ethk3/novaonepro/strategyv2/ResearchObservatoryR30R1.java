@@ -82,7 +82,21 @@ public final class ResearchObservatoryR30R1 {
   }else if(view.equals("R17")){
    String kind=view.equals("R17")?"FAILURE_MEMORY":"ATOM_PAIRED_GAIN";try(Cursor q=db.rawQuery("SELECT m.parent_hash,m.measure_key,m.mean_gain,m.lower95,m.upper95,m.evaluated_calendar_issues,m.payload_json,r.run_id FROM r30r1_research_measure m JOIN r30r1_analysis_run r ON r.run_id=m.run_id WHERE m.kind=? AND r.role='SELECT' AND r.dataset_hash=? AND r.source_commit=? ORDER BY r.recorded_at DESC LIMIT 80",new String[]{kind,c.data.datasetHash,BuildConfig.SOURCE_COMMIT_R26})){while(q.moveToNext()){Map<String,Object> row=point(q.getString(0)+":"+q.getString(1),q.isNull(2)?null:q.getDouble(2),q.getLong(5),q.getString(6));row.put("lower",q.isNull(3)?null:q.getDouble(3));row.put("upper",q.isNull(4)?null:q.getDouble(4));row.put("runId",q.getString(7));row.put("parentHash",q.getString(0));row.put("negativeContribution",JsonR27.parse(q.getString(6)));row.put("perObjectCpuNs",null);row.put("costReason","NO_OBJECT_CPU_RECEIPT_WHOLE_POOL_CPU_NOT_SUBSTITUTED");points(f).add(row);}}f.put("explorationFloor",.25);f.put("familyPermanentlyDisabled",false);
   }else if(view.equals("R11")){
-   f.put("role","CONFIRM");f.put("formalReadOnly",true);try(Cursor q=db.rawQuery("SELECT task_key,policy_hash,state,verified,registration_state,registration_experiment_id,result_json FROM r30_frozen_confirm ORDER BY completed_at DESC,created_at DESC LIMIT 80",null)){while(q.moveToNext()){Map<String,Object> row=point(q.getString(0),q.getInt(3),1,"独立冻结确认；verified=0为合法终态，不反馈共享选择");row.put("childHash",q.getString(1));row.put("state",q.getString(2));row.put("registration",q.getString(4));row.put("experimentId",q.getString(5));row.put("result",q.isNull(6)?null:JsonR27.parse(q.getString(6)));points(f).add(row);}}
+   f.put("role","CONFIRM");
+   f.put("formalReadOnly",true);
+   f.put("series",Collections.singletonList("历史CONFIRM同期父子收益"));
+   try(Cursor q=db.rawQuery("SELECT task_key,policy_hash,state,verified,registration_state,registration_experiment_id,result_json,dataset_hash FROM r30_frozen_confirm ORDER BY completed_at DESC,created_at DESC,task_key LIMIT 80",null)){
+    boolean hasPair=false;
+    while(q.moveToNext()){
+     Map<String,Object> row=confirmationPointR11(q);
+     hasPair|=row.get("value")!=null;
+     points(f).add(row);
+    }
+    if(!hasPair&&!points(f).isEmpty()){
+     f.put("status","INSUFFICIENT");
+     f.put("reason","NO_ORIGINAL_HISTORICAL_PAIRED_VALUE");
+    }
+   }
   }else if(view.equals("R14")){
    f.put("role","FUTURE");f.put("formalReadOnly",true);f.put("consumption",ModelSurfaceStoreR30.report(db));
    try(Cursor q=db.rawQuery("SELECT g.publication_id,g.source_key,g.role,g.gradient_norm,g.parameter_change,g.state_hash,p.model_hash"
@@ -129,6 +143,62 @@ public final class ResearchObservatoryR30R1 {
    f.put("reason", MISSING_REAL_RECEIPT_SOURCE);
   }
   return f;
+ }
+ private static Map<String,Object> confirmationPointR11(Cursor q){
+  String task=q.getString(0),child=q.getString(1),state=q.getString(2),experiment=q.getString(5),raw=q.getString(6);
+  String dataset=q.getString(7);
+  Map<String,Object> row=point(task,null,-1,"");
+  row.put("childHash",child);
+  row.put("state",state);
+  row.put("verified",q.getInt(3)!=0);
+  row.put("registration",q.getString(4));
+  row.put("experimentId",experiment);
+  row.put("datasetHash",dataset);
+  row.put("resultSha256",raw==null?null:StatsR27.sha256(raw));
+  row.put("evidenceRole","HISTORICAL_CONFIRM_READ_ONLY");
+  Map<?,?> result=Collections.emptyMap();
+  String projection="UNKNOWN_ORIGINAL_PAIR";
+  if(raw!=null){
+   try{result=objectR11(JsonR27.parse(raw));}
+   catch(IllegalArgumentException|IndexOutOfBoundsException|ClassCastException malformed){projection="UNKNOWN_RESULT_FORMAT";}
+  }
+  row.put("result",result.isEmpty()?null:result);
+  Map<?,?> receipt=objectR11(result.get("pairedImprovementR31"));
+  Map<?,?> paired=objectR11(receipt.get("pairedSelectCompatibleDescription"));
+  Object parent=receipt.get("parentHash");
+  if("DONE".equals(state)&&"COMPLETED".equals(result.get("status"))
+          &&task.equals(result.get("taskKey"))&&task.equals(receipt.get("taskKey"))
+          &&dataset.equals(result.get("datasetHash"))&&dataset.equals(receipt.get("datasetHash"))
+          &&"INDEPENDENT_HISTORICAL_CONFIRM_NOT_PROSPECTIVE".equals(receipt.get("evidenceRole"))
+          &&child.equals(receipt.get("childHash"))&&child.equals(paired.get("childHash"))
+          &&parent instanceof String&&!((String)parent).isEmpty()&&parent.equals(paired.get("parentHash"))
+          &&VerifiedImprovementR31.METRIC.equals(paired.get("metric"))
+          &&"PROVISIONAL".equals(paired.get("status"))){
+   row.put("parentHash",parent);
+   row.put("windowFrom",receipt.get("windowFrom"));
+   row.put("windowTo",receipt.get("windowTo"));
+   row.put("metric",paired.get("metric"));
+   Object mean=finiteR11(paired.get("meanDifference"));
+   Object support=paired.get("opportunities");
+   if(mean!=null&&support instanceof Number&&((Number)support).longValue()>0){
+    row.put("value",mean);
+    row.put("lower",finiteR11(paired.get("lowerBound")));
+    row.put("upper",finiteR11(paired.get("upperBound")));
+    row.put("n",((Number)support).longValue());
+    projection="ORIGINAL_HISTORICAL_PAIR";
+   }
+  }
+  row.put("pairStatus",projection);
+  row.put("details","历史CONFIRM只读："+projection+"，确认="+row.get("verified")+"，任务="+task
+          +"，实验="+experiment+"，父代="+row.get("parentHash")+"，子代="+child
+          +"，原历序="+row.get("windowFrom")+"…"+row.get("windowTo")+"，原结果SHA256="+row.get("resultSha256")
+          +"，确认门原下界（父代/I00/随机标签）="+finiteR11(result.get("pairedLcbVsPrevious"))
+          +"/"+finiteR11(result.get("pairedLcbVsI00"))+"/"+finiteR11(result.get("pairedLcbVsNull")));
+  return row;
+ }
+ private static Map<?,?> objectR11(Object value){return value instanceof Map?(Map<?,?>)value:Collections.emptyMap();}
+ private static Number finiteR11(Object value){
+  return value instanceof Number&&Double.isFinite(((Number)value).doubleValue())?(Number)value:null;
  }
  public static ResearchWriteQueueR27.Batch product(String view,String measure,EvalContextR27 c,long revision,Map<String,Object> frame,long costNs,long now){
   classifyFrameR335(frame);String policy=StatsR27.sha256("RESEARCH_OBSERVATORY_SOURCE_ONLY"),input=StatsR27.sha256(JsonR27.write(frame));ResearchContractR30R1.Role role=ResearchContractR30R1.Role.valueOf(String.valueOf(frame.get("role")));ResearchContractR30R1 contract=new ResearchContractR30R1(c.data.datasetHash,policy,FrozenConfirmationR30.currentSemantics(),BuildConfig.SOURCE_COMMIT_R26,input,role,((Number)frame.get("fromOrdinal")).longValue(),((Number)frame.get("throughOrdinal")).longValue(),now,revision);String run=StatsR27.sha256(VERSION+"|R335|"+view+'|'+revision+'|'+input+'|'+BuildConfig.SOURCE_COMMIT_R26);
