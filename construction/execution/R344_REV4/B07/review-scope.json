@@ -1,12 +1,12 @@
 {
-  "sourceCommit": "c2db6da51d48ee9c8d680e35a702f78f7282268e",
+  "sourceCommit": "f77d38c25f016caf82ca75c4c7c68a1e12e948e8",
   "mode": "RELEASE",
   "issues": {
     "R344-032": {
       "originIds": [
         "ST08"
       ],
-      "observedChange": "图变异先读取持久提案，校验原生命周期对应的冻结学习器，并仅载入父图、次父图和提案引用的注册原子；保留原 Director 对结构、来源、训练入队和分类收据的事务。",
+      "observedChange": "图变异先读取持久提案，回读真实父 TRAIN、数值模型、开发收据和冻结身份，并按合同 7e3675f8 在隔离库建立变异输入，校验冻结学习器，并仅载入父图、次父图和提案引用的注册原子；保留原 Director 对结构、来源、训练入队和分类收据的事务。",
       "productionMethods": [
         "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java::drainActionCP12",
         "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java::registry",
@@ -134,7 +134,7 @@
         "R344-034",
         "R344-035"
       ],
-      "blob": "e2521478d66faf962d479648a3dd53c0b7943a67"
+      "blob": "49b80df7894f784a0767d2dd9aacb1f4bf9d7a35"
     },
     "app/src/main/java/com/ethk3/novaonepro/ReleaseManifestR926.java": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -144,17 +144,17 @@
         "R344-034",
         "R344-035"
       ],
-      "blob": "f0fb7efa2d439ad1d9df2054b9662ace2d3b24ed"
+      "blob": "bde524d9bb31c3554b38b00a61b0616596cbddcf"
     },
     "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java": {
-      "reason": "图变异先读取持久提案，校验原生命周期对应的冻结学习器，并仅载入父图、次父图和提案引用的注册原子；保留原 Director 对结构、来源、训练入队和分类收据的事务。",
+      "reason": "图变异先读取持久提案，回读真实父 TRAIN、数值模型、开发收据和冻结身份，并按合同 7e3675f8 在隔离库建立变异输入，校验冻结学习器，并仅载入父图、次父图和提案引用的注册原子；保留原 Director 对结构、来源、训练入队和分类收据的事务。",
       "issueIds": [
         "R344-032"
       ],
       "blob": "12014f5ed6a75075c94c2b767582f5bfb41f8054"
     },
     "app/src/main/java/com/ethk3/novaonepro/r952/MutationGraphCP12.java": {
-      "reason": "图变异先读取持久提案，校验原生命周期对应的冻结学习器，并仅载入父图、次父图和提案引用的注册原子；保留原 Director 对结构、来源、训练入队和分类收据的事务。",
+      "reason": "图变异先读取持久提案，回读真实父 TRAIN、数值模型、开发收据和冻结身份，并按合同 7e3675f8 在隔离库建立变异输入，校验冻结学习器，并仅载入父图、次父图和提案引用的注册原子；保留原 Director 对结构、来源、训练入队和分类收据的事务。",
       "issueIds": [
         "R344-032"
       ],
@@ -264,7 +264,7 @@
         "R344-034",
         "R344-035"
       ],
-      "blob": "6b8be4bddb41be26040608a3e6528d11a5222b9e"
+      "blob": "b9f044481a8e7539522e22c564626e52d64112e6"
     },
     "release/release_manifest.json": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -274,7 +274,7 @@
         "R344-034",
         "R344-035"
       ],
-      "blob": "53b64efc4b1cbb977a368046773884cd0abfcba2"
+      "blob": "90000d9cde750159bf3bfdc37d8d035e2f52fc25"
     },
     "tools/r342/ci_candidate_tests.py": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -294,7 +294,7 @@
         "R344-034",
         "R344-035"
       ],
-      "blob": "62e27461a6759795c25a865829801edbfc453345"
+      "blob": "ce8cfc13f067b57f4f90188c71bcaef542cc4d73"
     },
     "tools/r344/build_identity.py": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -324,7 +324,7 @@
         "R344-034",
         "R344-035"
       ],
-      "blob": "f47730de3ef6116e6e445b279fd0c42454bb6757"
+      "blob": "2d7a5cf15beed6a6d647550ea4701f61413b703c"
     }
   }
 }

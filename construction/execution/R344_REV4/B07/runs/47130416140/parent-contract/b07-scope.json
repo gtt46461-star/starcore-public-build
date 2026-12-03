@@ -1,0 +1,12 @@
+{
+  "batch": "B07",
+  "issue": "R344-032",
+  "contractCommit": "451bba4b787c538b928247bc13d29fdd9777b622",
+  "namedEngineeringOriginal": "7e3675f829a9b06cb6adb330066631c40de7804e",
+  "applicationCommit": "f77d38c25f016caf82ca75c4c7c68a1e12e948e8",
+  "input": "Original completed training task, numerical artifact, development receipt, R958 model and first freeze. An explicitly isolated instrumented engineering checkpoint joins these to the mutation action.",
+  "formalQualification": "No formal window, alpha allocation, certificate or natural quality is inferred from the checkpoint.",
+  "calibrationReproduction": "producer-consumer.log",
+  "owningBatchForFormalQualification": "B09",
+  "state": "SAME_BATCH_DEVICE_VERIFICATION_REQUIRED"
+}
