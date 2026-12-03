@@ -6,6 +6,7 @@ import android.os.SystemClock;
 import com.ethk3.novaonepro.DbHelper;
 import com.ethk3.novaonepro.DbStore;
 import com.ethk3.novaonepro.Models;
+import com.ethk3.novaonepro.LegacySchemaCoordinatorR926;
 import com.ethk3.novaonepro.FrozenCandidateAdapterR958;
 import com.ethk3.novaonepro.R344B05CheckpointNativeTest;
 import com.ethk3.novaonepro.ResearchEvaluationRunR967;
@@ -78,6 +79,7 @@ public final class R344B06TrainingNativeTest {
             RuntimeCoordinatorR26 runtime = null;
             try {
                 SQLiteDatabase db = store.readable();
+                awaitOwnerSchema(store, checks);
                 List<Models.Draw> history = history(1500, System.currentTimeMillis() - 2_000L);
                 checks.equal(history.size(), R344B05CheckpointNativeTest.saveHistory(store, history),
                         "The real history owner commits the chronological engineering observations");
@@ -125,7 +127,6 @@ public final class R344B06TrainingNativeTest {
 
                 observeProductionClaims(store, checks);
                 enabled.setUserEnabled(true);
-                store.requestLegacySchemaMigrationR31();
                 runtime = new RuntimeCoordinatorR26(store);
                 final long sessionStart = SystemClock.elapsedRealtime();
                 final long end = sessionStart + 1_800_000L;
@@ -140,7 +141,9 @@ public final class R344B06TrainingNativeTest {
                     long now = SystemClock.elapsedRealtime();
                     if (now >= nextHealth) {
                         nextHealth = now + 5000L;
-                        store.requestLegacySchemaMigrationR31();
+                        if (!store.coordinatorForResearchR952().isLegacyRuntimeSchemaReady()) {
+                            store.requestLegacySchemaMigrationR31();
+                        }
                     }
                     if (now >= nextWriterControl) {
                         // In the field AutoFetchService dispatches the Health writer.
@@ -156,14 +159,16 @@ public final class R344B06TrainingNativeTest {
                         // phase without replacing the R26 worker or any TRAIN lease.
                         // Only this isolated test's unrelated R27 pool is drained.
                         Map<String,Object> writer = WriterHoldFaultsR31.snapshot();
-                        if (competitionReleasedAt < 0 && now - sessionStart >= 120_000L && runtime.r27() != null
-                                && Boolean.TRUE.equals(writer.get("researchDeferred"))) {
+                        if (competitionReleasedAt < 0 && now - sessionStart >= 120_000L && runtime.r27() != null) {
+                            pressureAtRelease.put("poolBefore", runtime.r27().pool().shutdownStateR31());
                             pressureAtRelease.put("writer", writer);
                             pressureAtRelease.put("elapsedMs", now - sessionStart);
                             runtime.r27().pool().close();
                             checks.require(runtime.r27().pool().awaitResourcesTerminatedR31(45_000L),
                                     "The competing pool released its actual worker resources");
                             competitionReleasedAt = SystemClock.elapsedRealtime() - sessionStart;
+                            pressureAtRelease.put("poolAfter", runtime.r27().pool().shutdownStateR31());
+                            emitOwnerSignal("r344B06Competition", new org.json.JSONObject(pressureAtRelease));
                         }
                     }
                     for (String id : tasks.values()) {
@@ -502,11 +507,49 @@ public final class R344B06TrainingNativeTest {
         checks.record("claimObserverSchema", Map.of("before", before, "after", after));
     }
 
+    /** Use the dedicated migration writer and reopen its committed evidence before timing TRAIN. */
+    private static void awaitOwnerSchema(DbStore store, Field173NativeEvidence.Checks checks) throws Exception {
+        long started = SystemClock.elapsedRealtime();
+        long nextSample = started;
+        while (!store.coordinatorForResearchR952().isLegacyRuntimeSchemaReady()) {
+            long now = SystemClock.elapsedRealtime();
+            if (now >= nextSample) {
+                emitOwnerSignal("r344B06SchemaPreparation", new org.json.JSONObject()
+                        .put("elapsedMs", now - started)
+                        .put("state", store.coordinatorForResearchR952().startupSchemaSummary()));
+                nextSample = now + 30_000L;
+            }
+            if (now - started >= 1_500_000L) {
+                throw new AssertionError("Legacy migration did not complete: "
+                        + store.coordinatorForResearchR952().startupSchemaSummary());
+            }
+            store.requestLegacySchemaMigrationR31();
+            if (WriterHoldFaultsR31.deferResearch()) WriterHoldFaultsR31.drainControlSliceR32(store);
+            SystemClock.sleep(1000L);
+        }
+        SQLiteDatabase db = store.readable();
+        SchemaDomainCoordinatorR926.Contract legacy = SchemaDomainCoordinatorR926.legacyContract();
+        LegacySchemaCoordinatorR926.requireMainChainClosedLoopReadyR31(db);
+        checks.require(SchemaDomainCoordinatorR926.matches(db, legacy), "Reopen the complete legacy domain");
+        String status = text(db, "SELECT status FROM " + SchemaDomainCoordinatorR926.TABLE_JOURNAL
+                + " WHERE domain=? AND revision=? AND step_id=?", legacy.domain, String.valueOf(legacy.revision),
+                LegacySchemaCoordinatorR926.MAIN_CHAIN_STEP_R31);
+        checks.equal("COMPLETED", status, "Dedicated migration owner committed the main-chain journal");
+        Map<String, Object> record = Map.of("domain", legacy.domain, "revision", legacy.revision,
+                "step", LegacySchemaCoordinatorR926.MAIN_CHAIN_STEP_R31, "status", status,
+                "schemaHash", SchemaDomainCoordinatorR926.fingerprint(db, legacy),
+                "elapsedMs", SystemClock.elapsedRealtime() - started);
+        checks.record("legacySchemaPreparation", record);
+        emitOwnerSignal("r344B06SchemaCommitted", new org.json.JSONObject(record));
+    }
+
     private static void reportOwnerState(DbStore store, RuntimeCoordinatorR26 runtime,
                                          Map<Family, String> tasks) throws Exception {
         SQLiteDatabase db = store.readable();
         org.json.JSONObject snapshot = new org.json.JSONObject();
         RuntimeCoordinatorR26.RuntimeHealthSnapshot health = runtime.healthSnapshotR31();
+        snapshot.put("schemaStatus", store.coordinatorForResearchR952().startupSchemaSummary());
+        snapshot.put("writer", new org.json.JSONObject(WriterHoldFaultsR31.snapshot()));
         snapshot.put("runtimeProcess", health.processLiveness);
         snapshot.put("runtimeHealth", health.researchHealth);
         snapshot.put("runtimeReason", health.reason);
@@ -525,8 +568,12 @@ public final class R344B06TrainingNativeTest {
         for (Map.Entry<Family, String> task : tasks.entrySet()) {
             snapshot.put(task.getKey().name(), taskStatus(db, task.getValue()));
         }
+        emitOwnerSignal("r344B06OwnerState", snapshot);
+    }
+
+    private static void emitOwnerSignal(String name, org.json.JSONObject snapshot) {
         android.os.Bundle signal = new android.os.Bundle();
-        signal.putString("r344B06OwnerState", snapshot.toString());
+        signal.putString(name, snapshot.toString());
         androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().sendStatus(63, signal);
     }
 

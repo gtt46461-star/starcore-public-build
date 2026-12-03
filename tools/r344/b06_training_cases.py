@@ -273,7 +273,7 @@ def run_device(serial, build, output):
                 new.unlink()
                 historical["testTransfer"] = stage_rule(serial, scope, identity, payload, output, "successors")
                 output.joinpath("b06-historical-successors.json").write_text(json.dumps(historical, indent=2) + "\n")
-            result = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout={"owner": 2100, "expert": 950, "archived-successors": 950}.get(case, 530))
+            result = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout={"owner": 3900, "expert": 950, "archived-successors": 950}.get(case, 530))
             path.write_bytes(result.stdout)
             if case not in DEATH_CASES:
                 result.check_returncode()
@@ -377,9 +377,17 @@ def project_formal_originals(current, get, apk, run):
                 "UNCHANGED_CRITICAL_SCHEMA_" + case)
     owner = read("owner", "trainOwner")
     resource_window = read("owner", "ownerResourceWindow")
+    schema_prep = read("owner", "legacySchemaPreparation")
+    require(schema_prep["step"] == "LEGACY_MAIN_CHAIN_R31_V1" and schema_prep["status"] == "COMPLETED"
+            and schema_prep["domain"] and schema_prep["revision"] > 0 and schema_prep["elapsedMs"] >= 0
+            and re.fullmatch("[0-9a-f]{64}", schema_prep["schemaHash"]), "LEGACY_SCHEMA_ORIGINAL_READBACK")
+    release_ms = resource_window["competingPoolReleasedAtMs"]
+    pressure = resource_window["pressureAtRelease"]
     require(resource_window["entry"] == "RuntimeCoordinatorR26" and resource_window["runtimeRemainedActive"]
-            and resource_window["durationMs"] > 0 and (resource_window["competingPoolReleasedAtMs"] == -1
-            or resource_window["pressureAtRelease"]["writer"]["researchDeferred"]), "MEASURED_OWNER_RESOURCE_WINDOW")
+            and resource_window["durationMs"] > 0 and (release_ms == -1 or
+            (120_000 <= pressure["elapsedMs"] <= release_ms <= resource_window["durationMs"]
+             and pressure["poolBefore"] != "TERMINATED" and pressure["poolAfter"] == "TERMINATED"
+             and isinstance(pressure["writer"]["researchDeferred"], bool))), "MEASURED_OWNER_RESOURCE_WINDOW")
     require({family: result["kind"] for family, result in owner["models"].items()} ==
             {family: kind for family, kind in expected.items() if family != "EXPERT"}
             and owner["real"] == owner["certificate"] == 0 and owner["rollingEvents"] >= 0
@@ -468,7 +476,7 @@ def project_formal_originals(current, get, apk, run):
                                    originals={log(case): samples[case]["logSha256"] for case in cases})
 
     record("R344-030", {"originalInput": historical, "recovered": rule}, rule["refused"])
-    record("R344-031", {"owner": owner, "ownerResourceWindow": resource_window, "expert": expert, "kernels": kernels, "pinnedPrefix": boundary,"previousPendingSuccessors": continuations, "afterRestart": restart, "continuous": continuous},
+    record("R344-031", {"owner": owner, "ownerResourceWindow": resource_window, "legacySchemaPreparation": schema_prep, "expert": expert, "kernels": kernels, "pinnedPrefix": boundary,"previousPendingSuccessors": continuations, "afterRestart": restart, "continuous": continuous},
            {"beforeCommit": transaction, "rollbackCursor": before["cursor"], "shortSlice": owner["shortSliceRetainedSubslot"],
             "originalInputRefusals": rule["refused"], "lineageRefusals": refusals, "pitRefusal": boundary["refusal"]})
     return projected
