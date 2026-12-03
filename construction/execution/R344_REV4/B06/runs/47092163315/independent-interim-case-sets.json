@@ -1,0 +1,43 @@
+{
+  "b06-native.json": {
+    "sha256": "7545433050b726867d4d866946bb799dcff22f9aa7b9f7ab608ab9180dfa9280",
+    "cases": [
+      "archived-successors",
+      "continuous",
+      "expert",
+      "kernels",
+      "kill-after",
+      "kill-before",
+      "lineage-refusals",
+      "owner",
+      "restart",
+      "rule"
+    ],
+    "failures": {},
+    "source": "26ce7a21062e3b5e2b7755317184db90d716713a",
+    "apk": "ebb0d5b5ae5544945133b6c52f919b8980ef46c1ebb223cec9b7a678612be3e6",
+    "run": "47092163315"
+  },
+  "b06-b05-signed-regression.json": {
+    "sha256": "a6259389786b8291b6bb0f6d5ea64f5d5bb76c0bf0f5fbe83dba9a6f2451a805",
+    "cases": [
+      "audit-pages",
+      "checkpoint",
+      "cold-lineage",
+      "current",
+      "epoch",
+      "family-killed",
+      "family-refused",
+      "family-resumed",
+      "fetch-writer",
+      "independent-train",
+      "pin",
+      "pin-refused",
+      "rolling"
+    ],
+    "failures": {},
+    "source": "26ce7a21062e3b5e2b7755317184db90d716713a",
+    "apk": "ebb0d5b5ae5544945133b6c52f919b8980ef46c1ebb223cec9b7a678612be3e6",
+    "run": "47092163315"
+  }
+}

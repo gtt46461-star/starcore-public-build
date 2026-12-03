@@ -1,0 +1,239 @@
+{
+  "run": 47096050368,
+  "scope": "Fresh independent device",
+  "sha256": "ebb0d5b5ae5544945133b6c52f919b8980ef46c1ebb223cec9b7a678612be3e6",
+  "source": "26ce7a21062e3b5e2b7755317184db90d716713a",
+  "schema": {
+    "schemaHash": "124e5f6f5f0145c8f7728b876e40586d9d02176b5e6f0d877b89e4d2d50d1b76",
+    "domain": "LEGACY",
+    "step": "LEGACY_MAIN_CHAIN_R31_V1",
+    "writerReceiptRows": 7,
+    "revision": 2,
+    "status": "COMPLETED",
+    "elapsedMs": 382965,
+    "faultRows": 28
+  },
+  "finalFaultRows": [
+    {
+      "n": 370
+    }
+  ],
+  "finalWriterReceipts": [
+    {
+      "n": 168
+    }
+  ],
+  "models": {
+    "FREQUENCY": {
+      "row": {
+        "task_id": "1edbe4bc96e3528f8a74dcacb4f135336a9a95413aeb77ac0f89ce670eaf8cf9",
+        "kind": "TRAIN_CANDIDATE",
+        "candidate_id": "CP12-FAMILY-872002fb10d1f206e96eae54",
+        "status": "COMPLETED",
+        "attempt_count": 26,
+        "generation": 26,
+        "cursor": "FEATURES|1320|e9f1f3f1694a14ba00673e960f7162fde35e086341d2170759f1b7024195523b",
+        "error": ""
+      },
+      "model": {
+        "trainingKind": "DEVELOPMENT_AST3",
+        "kind": "FIXED_GRAPH",
+        "optimizerSteps": 0,
+        "trainRows": 1200,
+        "freezeTarget": "202611280061",
+        "weights": "5b5d949c2919615684c6fca07becb05455d38c1fac7d0a7d262eb5f30114150c",
+        "trainedUntil": "202611280060",
+        "artifact": "8e21a8a9feb508e782973438e6a910c881239f4e7540fff8b1b4940125646ae4",
+        "input": "2d0dcad8cdc81c761f99545e17924a420ac54503e2fccf0dd772d5c566dd0b61",
+        "protocol": "d8451e1ec10c0eb56b5fe5ae654a31aed2cf3b1cd3c4d1a2a84a6de67cff5ca9",
+        "task": "1edbe4bc96e3528f8a74dcacb4f135336a9a95413aeb77ac0f89ce670eaf8cf9",
+        "freeze": "R958-F-V3-8f5ad74fd16cf519d1c4cf6e",
+        "tape": "09a9b97bd4b21976e2c88f0c18dc2c6eb0fc14f7b37adc6e85d48f9f93b8d53c",
+        "learner": "CP12-FAMILY-872002fb10d1f206e96eae54",
+        "model": "7a88b9242faf0befd362312b6f94f017ba9e10142b3d44e1008cdc2371f9ad96",
+        "receipt": "3c33a1da548589ab5f7aacc7da31d449fad4266eeb2bb0c66f4cd1b8739cc010",
+        "validation": "1dc82d636ae01b40c31ebc5e6d4ec68f20b83c4b348c0fa677b8d98d07974793",
+        "attempts": 26
+      },
+      "claim": {
+        "budgetAfterMs": 518,
+        "budgetBeforeMs": 518,
+        "fence": 1,
+        "owner": "c7942b8c-0ecf-4e10-9be2-cf3c5481359d",
+        "result": "CLAIMED",
+        "slot": "TRAIN_CANDIDATE",
+        "sourceCommit": "26ce7a21062e3b5e2b7755317184db90d716713a",
+        "task": "1edbe4bc96e3528f8a74dcacb4f135336a9a95413aeb77ac0f89ce670eaf8cf9"
+      }
+    },
+    "LINEAR": {
+      "row": {
+        "task_id": "50c091bece771df813cc51044f1443f39e99443aa0c030d9d7fc863f07aa7229",
+        "kind": "TRAIN_CANDIDATE",
+        "candidate_id": "CP12-FAMILY-53ed50b1523d35543fa0d742",
+        "status": "COMPLETED",
+        "attempt_count": 23,
+        "generation": 23,
+        "cursor": "TRAIN|18|760|00dd649794958b2a1b138a348dee3a586f86cd77a8de717857527553aa926160",
+        "error": ""
+      },
+      "model": {
+        "trainingKind": "DEVELOPMENT_AST3",
+        "kind": "SOFTMAX_LINEAR",
+        "optimizerSteps": 560,
+        "trainRows": 879,
+        "freezeTarget": "202611280061",
+        "weights": "fe465576486a53f267a99951acf68c68ec956e044e1ff6db6d71df2e49b37109",
+        "trainedUntil": "202611280060",
+        "artifact": "89e19ca4e24fa8fa158a00ac001e905eddd296845cfa07238588fd16584d3b65",
+        "input": "2d0dcad8cdc81c761f99545e17924a420ac54503e2fccf0dd772d5c566dd0b61",
+        "protocol": "76a973ce407538b6699dfa1f8fc459442795651a1544a28e688213c61d823751",
+        "task": "50c091bece771df813cc51044f1443f39e99443aa0c030d9d7fc863f07aa7229",
+        "freeze": "R958-F-V3-44626cf379ce8c4b99b6be19",
+        "tape": "1885fceca26180dc0e35be1f28dfd7dfee91b55804cf36c655a9cfa3dfea35ae",
+        "learner": "CP12-FAMILY-53ed50b1523d35543fa0d742",
+        "model": "8b340ca409b22f33eb02fa26594aab2da2cd3d246b6f16217ba6c079fd9d99f4",
+        "receipt": "6cddb552ea8c5d50a57c08819d262ede00ef3a65f87860a66bd987e3d9bf764d",
+        "validation": "97cdd367fb393b587daaeb0bae598af5191cbfef39fc0bec8d7d2e7d5e207b59",
+        "attempts": 23
+      },
+      "claim": {
+        "budgetAfterMs": 418,
+        "budgetBeforeMs": 418,
+        "fence": 1,
+        "owner": "c7942b8c-0ecf-4e10-9be2-cf3c5481359d",
+        "result": "CLAIMED",
+        "slot": "TRAIN_CANDIDATE",
+        "sourceCommit": "26ce7a21062e3b5e2b7755317184db90d716713a",
+        "task": "50c091bece771df813cc51044f1443f39e99443aa0c030d9d7fc863f07aa7229"
+      }
+    },
+    "LOGISTIC": {
+      "row": {
+        "task_id": "e2e0b4ace540b36a24c5a3dd24c8743fc0b14b5a3190bd6b76be73de2e754353",
+        "kind": "TRAIN_CANDIDATE",
+        "candidate_id": "CP12-FAMILY-364bda9c1c0dd497fb772528",
+        "status": "COMPLETED",
+        "attempt_count": 23,
+        "generation": 23,
+        "cursor": "TRAIN|19|626|4912d9415a85710637abb6f78e296cc8e48133267fffed0edc99f4ca7e657327",
+        "error": ""
+      },
+      "model": {
+        "trainingKind": "DEVELOPMENT_AST3",
+        "kind": "OVR_LOGISTIC",
+        "optimizerSteps": 560,
+        "trainRows": 879,
+        "freezeTarget": "202611280061",
+        "weights": "4d7539cb12075f2f09d0134167bcaaed470e27a962f8d61731099cdd2d2c3b33",
+        "trainedUntil": "202611280060",
+        "artifact": "87e5e88955bcaad09857fabfa0800eb6c13b2e49df41ba4dcbf5e50a021e39f4",
+        "input": "2d0dcad8cdc81c761f99545e17924a420ac54503e2fccf0dd772d5c566dd0b61",
+        "protocol": "47a6cf7692d06375886c6921560ce8a9e89b4f466907a7bc38e7f30999489283",
+        "task": "e2e0b4ace540b36a24c5a3dd24c8743fc0b14b5a3190bd6b76be73de2e754353",
+        "freeze": "R958-F-V3-7f97699bcdab6a176296fee4",
+        "tape": "f5b833c707b93f275cd44d58b5f4bcf1f546515d30ff075cd3cf89484bd583b0",
+        "learner": "CP12-FAMILY-364bda9c1c0dd497fb772528",
+        "model": "4b9af6c769f49088dd9a67a94b57bc5506f678b5c2a53246ab3535ff0a371e5c",
+        "receipt": "f884d27b0932d31f60b4d3799932c6b2d70676f04676e6ef783bbd339ecef97a",
+        "validation": "e752c2ba9312dc3d119963f965ae507fff4697781beeffeea1e0aa73dcaa9ed3",
+        "attempts": 23
+      },
+      "claim": {
+        "budgetAfterMs": 329,
+        "budgetBeforeMs": 329,
+        "fence": 1,
+        "owner": "c7942b8c-0ecf-4e10-9be2-cf3c5481359d",
+        "result": "CLAIMED",
+        "slot": "TRAIN_CANDIDATE",
+        "sourceCommit": "26ce7a21062e3b5e2b7755317184db90d716713a",
+        "task": "e2e0b4ace540b36a24c5a3dd24c8743fc0b14b5a3190bd6b76be73de2e754353"
+      }
+    },
+    "TREE": {
+      "row": {
+        "task_id": "3aa93afa8ea39ff7c347ec7bba31dac9f861ae78b57ab7e9cf58df6779aa3311",
+        "kind": "TRAIN_CANDIDATE",
+        "candidate_id": "CP12-FAMILY-1993d833a4dc6c7fec31deeb",
+        "status": "COMPLETED",
+        "attempt_count": 20,
+        "generation": 20,
+        "cursor": "FEATURES|999|4ea8ef55dc0bf8175e5b17bb987314c58ec49deea4c4022cc74ab12ffa8a031f",
+        "error": ""
+      },
+      "model": {
+        "trainingKind": "DEVELOPMENT_AST3",
+        "kind": "HISTOGRAM_TREE",
+        "optimizerSteps": 0,
+        "trainRows": 879,
+        "freezeTarget": "202611280061",
+        "weights": "da7225cd5a7546a55692e5729901c7da02b4f19272f9e893335bfd2c4d0ebb61",
+        "trainedUntil": "202611280060",
+        "artifact": "39f51607829a10fcdb97882b1bfb09cbea4d392724ad58a86fb6b52cb25cbbc9",
+        "input": "2d0dcad8cdc81c761f99545e17924a420ac54503e2fccf0dd772d5c566dd0b61",
+        "protocol": "8439a4000d6d8d8c1771dd017949429bd3c5bc13fd3441286e2f7ae2aa6f5acc",
+        "task": "3aa93afa8ea39ff7c347ec7bba31dac9f861ae78b57ab7e9cf58df6779aa3311",
+        "freeze": "R958-F-V3-42d59a4f899ce5d8f21b6f86",
+        "tape": "699b08299080dc42d3f533758d2681b607d3b8f3317c2078c54076b1527adfdc",
+        "learner": "CP12-FAMILY-1993d833a4dc6c7fec31deeb",
+        "model": "7b988805125f48e9216193bef3542d055b9939fd60773899845b101657e7d8e1",
+        "receipt": "3119abf7f4292b1fc8251b9d8a11b0c9251e7921fa4d73e172c0617873e02518",
+        "validation": "557c24ade033006cbaab4211f5de51a5fa5b7f137251a793487b445347e05ab3",
+        "attempts": 20
+      },
+      "claim": {
+        "budgetAfterMs": 252,
+        "budgetBeforeMs": 253,
+        "fence": 1,
+        "owner": "c7942b8c-0ecf-4e10-9be2-cf3c5481359d",
+        "result": "CLAIMED",
+        "slot": "TRAIN_CANDIDATE",
+        "sourceCommit": "26ce7a21062e3b5e2b7755317184db90d716713a",
+        "task": "3aa93afa8ea39ff7c347ec7bba31dac9f861ae78b57ab7e9cf58df6779aa3311"
+      }
+    },
+    "NEURAL": {
+      "row": {
+        "task_id": "ed78e1156caafa2107c9a1b18133dc9c3e5bb4756d8d2ec5111193d7de7f1d8b",
+        "kind": "TRAIN_CANDIDATE",
+        "candidate_id": "CP12-FAMILY-46e9385a671799e85d0faa45",
+        "status": "COMPLETED",
+        "attempt_count": 23,
+        "generation": 23,
+        "cursor": "TRAIN|16|855|1b6ece9976b23e06e53b91fcc0ecaf8a0300f3a099f564be9f40139a84718836",
+        "error": ""
+      },
+      "model": {
+        "trainingKind": "DEVELOPMENT_AST3",
+        "kind": "MLP_D32_16_10",
+        "optimizerSteps": 560,
+        "trainRows": 879,
+        "freezeTarget": "202611280061",
+        "weights": "8cf288d77279c6ea95a63ff88dec62e8199db15c6badfc5db1e81b032eb814d0",
+        "trainedUntil": "202611280060",
+        "artifact": "a84fc531aa44247004b97d05201bc51205486f86cb55d6c0a70010872e87a49f",
+        "input": "2d0dcad8cdc81c761f99545e17924a420ac54503e2fccf0dd772d5c566dd0b61",
+        "protocol": "10e10f44481ffafab8526d826489f35fefe4018a18f87c8cb375a1702a3c52e2",
+        "task": "ed78e1156caafa2107c9a1b18133dc9c3e5bb4756d8d2ec5111193d7de7f1d8b",
+        "freeze": "R958-F-V3-07a6a1dc1eec59fa81a4c671",
+        "tape": "8ee6c76351447c51f761c05e2e9df0487c52e16d2cddb86ef1c605d2f2175217",
+        "learner": "CP12-FAMILY-46e9385a671799e85d0faa45",
+        "model": "ec11b4acf66775313ab77daac25e71ab37d2d654a3244d9e74ef17fa31555b7b",
+        "receipt": "7edfa3a7e6ce6da9f3f1946c6ffb0509df2e10e06a65721e4f500cd27da239e9",
+        "validation": "33af83564ff1e74526560da2b72dfd94360f363cbc37fe5e883e698550e8cc88",
+        "attempts": 23
+      },
+      "claim": {
+        "budgetAfterMs": 561,
+        "budgetBeforeMs": 561,
+        "fence": 1,
+        "owner": "c7942b8c-0ecf-4e10-9be2-cf3c5481359d",
+        "result": "CLAIMED",
+        "slot": "TRAIN_CANDIDATE",
+        "sourceCommit": "26ce7a21062e3b5e2b7755317184db90d716713a",
+        "task": "ed78e1156caafa2107c9a1b18133dc9c3e5bb4756d8d2ec5111193d7de7f1d8b"
+      }
+    }
+  },
+  "durationMs": 176238
+}

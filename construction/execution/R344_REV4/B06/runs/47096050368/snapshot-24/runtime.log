@@ -1,0 +1,36 @@
+--------- beginning of main
+12-03 11:28:21.676   898   898 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-03 11:28:28.322  2266  2266 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-03 11:28:28.324  2266  2266 I AndroidRuntime: Using default boot image
+12-03 11:28:28.324  2266  2266 I AndroidRuntime: Leaving lock profiling enabled
+12-03 11:28:28.380  2266  2266 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-03 11:35:54.072  2278  2473 W STARCORE_R31: task receipt deferred r27-abi:WriteRejectedR31
+12-03 11:36:16.134  2278  2473 W STARCORE_R31: task receipt deferred r27-evolution:WriteRejectedR31
+12-03 11:36:22.853  2278  2473 W STARCORE_R31: task receipt deferred r27-observatory-r1:WriteRejectedR31
+12-03 11:36:30.899  2278  2473 W STARCORE_R31: task receipt deferred r27-replay-dataset:WriteRejectedR31
+12-03 11:36:33.515  2278  2473 W STARCORE_R31: task receipt deferred r27-health:WriteRejectedR31
+12-03 11:36:46.540  2278  2473 W STARCORE_R31: task receipt deferred r27-live:WriteRejectedR31
+12-03 11:36:46.909  2278  2473 W STARCORE_R31: task receipt deferred r27-atomnet:WriteRejectedR31
+12-03 11:36:48.440  2278  2473 W STARCORE_R31: task receipt deferred r27-matrices-r1:WriteRejectedR31
+12-03 11:36:49.619  2278  2473 W STARCORE_R31: task receipt deferred r27-chart-cache:WriteRejectedR31
+12-03 11:36:50.009  2278  2473 W STARCORE_R31: task receipt deferred r27-abi:WriteRejectedR31
+12-03 11:36:52.319  2278  2473 W STARCORE_R31: runtime observation incomplete task=r27-matrices-r1 class=WriteRejectedR31
+12-03 11:36:53.640  2278  2473 W STARCORE_R31: task receipt deferred r27-observatory-r1:WriteRejectedR31
+12-03 11:36:54.003  2278  2473 W STARCORE_R31: task receipt deferred r27-study-r1:WriteRejectedR31
+12-03 11:36:56.980  2278  2473 W STARCORE_R31: task receipt deferred r27-evolution:WriteRejectedR31
+12-03 11:37:08.936  2278  2473 W STARCORE_R31: task receipt deferred r27-atomnet-archive:WriteRejectedR31
+12-03 11:37:10.492  2278  2473 W STARCORE_R31: task receipt deferred r27-calibration:WriteRejectedR31
+12-03 11:37:12.137  2278  2473 W STARCORE_R31: task receipt deferred r27-legacy-export:WriteRejectedR31
+12-03 11:37:22.644  2278  2473 W STARCORE_R31: task receipt deferred r27-health:WriteRejectedR31
+12-03 11:37:25.762  2278  2473 W STARCORE_R31: task receipt deferred r27-atomnet:WriteRejectedR31
+12-03 11:37:27.308  2278  2473 W STARCORE_R31: task receipt deferred r27-abi:WriteRejectedR31
+12-03 11:37:28.510  2278  2473 W STARCORE_R31: task receipt deferred r27-replay-dataset:WriteRejectedR31
+12-03 11:37:28.874  2278  2473 W STARCORE_R31: task receipt deferred r27-observatory-r1:WriteRejectedR31
+12-03 11:37:31.825  2278  2473 W STARCORE_R31: task receipt deferred r27-evolution:WriteRejectedR31
+12-03 11:37:34.369  2278  2473 W STARCORE_R31: task receipt deferred r27-live:WriteRejectedR31
+12-03 11:37:35.628  2278  2473 W STARCORE_R31: runtime observation incomplete task=r27-legacy-export class=WriteRejectedR31
+12-03 11:37:39.719  2278  2473 W STARCORE_R31: task receipt deferred r27-atomnet-archive:WriteRejectedR31
+12-03 11:37:41.257  2278  2473 W STARCORE_R31: runtime observation incomplete task=r27-atoms class=WriteRejectedR31
+12-03 11:37:41.705  2278  2473 W STARCORE_R31: task receipt deferred r27-calibration:WriteRejectedR31
+12-03 11:37:44.564  2278  2473 W STARCORE_R31: task receipt deferred r27-matrices-r1:WriteRejectedR31
+12-03 11:37:48.095  2278  2473 W STARCORE_R31: runtime observation incomplete task=r27-abi class=WriteRejectedR31

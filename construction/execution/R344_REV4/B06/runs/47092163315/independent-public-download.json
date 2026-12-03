@@ -1,0 +1,18 @@
+{
+  "batch": "B06",
+  "sourceCommit": "26ce7a21062e3b5e2b7755317184db90d716713a",
+  "dispatchCommit": "d119ac9d54cbe3c890ad9b43c3364269d63686c1",
+  "originalBuildRun": "47092163315",
+  "publicTag": "r34.2-B07-26ce7a21062e",
+  "url": "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B07-26ce7a21062e/STARCORE-R342-577311262-26ce7a21062e-release.apk",
+  "assetId": "RA_kwDOVTGgAs4xTfjs",
+  "bytes": 30052496,
+  "sha256": "ebb0d5b5ae5544945133b6c52f919b8980ef46c1ebb223cec9b7a678612be3e6",
+  "signer": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+  "versionCode": 577311262,
+  "package": "package: name='com.starcore.research.r13' versionCode='577311262' versionName='R34.2-B07-2026-12-03-577311262' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
+  "acceptanceSha256": "05958ec4e512abb1bc068e95e816aa2d34c668ae59a59fe41cc1ad132ad89ad2",
+  "reviewSha256": "1666556a1e09e7a9f56455b2a869fb11e21acbeaf3f941cd8f1354c4e910522c",
+  "prepublicationCandidateSha256": "8e77f5cab75eabd002eae38a143bb9f5c103ca66a716e666dda429c372ac96bf",
+  "received": "2026-12-03T13:04:08Z"
+}

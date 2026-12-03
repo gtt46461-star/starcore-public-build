@@ -1,0 +1,15 @@
+{
+  "apkSha256": "ebb0d5b5ae5544945133b6c52f919b8980ef46c1ebb223cec9b7a678612be3e6",
+  "batch": "B06",
+  "card": "R344-030",
+  "originals": {
+    "b06-native-rule.log": "b440eda125c6d1234076b07e5e2867a70013c4643e8d0fde63c488593c6c7e44"
+  },
+  "result": {
+    "corrupt": "1796298830731|ORIGINAL_CAS_VERIFICATION_FAILED:TRAIN_CAS_HASH",
+    "missing": "1796298770625|ORIGINAL_CAS_VERIFICATION_FAILED:TRAIN_CAS_MISSING"
+  },
+  "run": "47092163315",
+  "sourceCommit": "26ce7a21062e3b5e2b7755317184db90d716713a",
+  "sourceTree": "4bb126f2fa342c5fa2accf786e897e23b9abd4fa"
+}

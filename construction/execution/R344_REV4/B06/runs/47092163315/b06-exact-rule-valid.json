@@ -1,0 +1,118 @@
+{
+  "apkSha256": "ebb0d5b5ae5544945133b6c52f919b8980ef46c1ebb223cec9b7a678612be3e6",
+  "batch": "B06",
+  "card": "R344-030",
+  "originals": {
+    "b06-native-rule.log": "b440eda125c6d1234076b07e5e2867a70013c4643e8d0fde63c488593c6c7e44"
+  },
+  "result": {
+    "originalInput": {
+      "action": "1b75dcb6745bbff2bbc0d669159523e34fae306e1f2ce6b1304cfa8c9eb1370d",
+      "bytes": 105547,
+      "candidate": "CP12-FAMILY-ebfcc38e32ef9155cf4cbae7",
+      "fieldPhoneFileReadAgain": false,
+      "fileState": {
+        "bytes": 105547,
+        "kind": "file",
+        "modifiedWallMs": 1795657110984,
+        "path": "files/research-input-v2/129c749b58ccfe9884070607d83b7ec51e2f742481495c0d24d2050c7b012f01.scdev",
+        "readable": true,
+        "state": "FILE_PRESENT"
+      },
+      "findingRawRowIncluded": false,
+      "input": "129c749b58ccfe9884070607d83b7ec51e2f742481495c0d24d2050c7b012f01",
+      "oldCursor": "FEATURES|884|16c69ec74bd98b4b3cd6ce6cc680b3743fe3b7187ac832db4160c9f515f4f878",
+      "oldGeneration": 24,
+      "olderOnlyRows": 7,
+      "overlappingRows": 1664,
+      "protocol": "ab1473934a4326bf05eeef4ed8e5dd015a0b4dddff7aeed7791e52e6dc5594da",
+      "report211": {
+        "archive": "e0e3ffdb5a58a33175d6ee305d788bfaea3bd6186495c1828a0e1edddb6112b0",
+        "nested": "7a1bfecfb1499e511d1dabf7d01bc70d291464da07d17433f477672faae73f94",
+        "scope": "86d78bee1a481203f118bc26d155813793b3f5715e41dff59e20a39bf1fcb706"
+      },
+      "report220": {
+        "archive": "adbeffd5ebae9305cfbd2057589d882448bbf04a94e11e984eecf71bd3ca30bf",
+        "nested": "2d4307857cc0a544b4976487bdb43c0ed72ae08413dd80bfe0dc2065276ba1ac",
+        "scope": "87aec7f49b29270690241d184c0df7e65bc95361da45df0d501a4efff17b93cc"
+      },
+      "rows": 1671,
+      "signedDeviceTransfer": [
+        {
+          "case": "rule-input-0",
+          "chunkBytes": 18000,
+          "chunkSha256": "46af1c760720816a41d4821d67f2a2e3ba32414254d24c89fdbaadb7f34247db",
+          "exitCode": 0,
+          "logSha256": "e1920150707a0bdbc7683b9dd023a8947fbd64bf46768cd0570d44aea73bcfba"
+        },
+        {
+          "case": "rule-input-1",
+          "chunkBytes": 18000,
+          "chunkSha256": "3f16b5d57976637cbb1049cbb25d5c6af04e60f222f945c75ca6d914aa0a8218",
+          "exitCode": 0,
+          "logSha256": "b52c38f85acf9b6383ad1a69d02b566f839a487351c75081b53b83c3b1e3325b"
+        },
+        {
+          "case": "rule-input-2",
+          "chunkBytes": 18000,
+          "chunkSha256": "f4f89ac83dc9c86af44ae8f2d4248b3ba128755b628d8550f3df35f7f89bdef2",
+          "exitCode": 0,
+          "logSha256": "a47eb362153de219165f214d5b77b582017815ff9df899ab78cde6f9d8fbe244"
+        },
+        {
+          "case": "rule-input-3",
+          "chunkBytes": 18000,
+          "chunkSha256": "5540d7805ea18ec5973f6f1d3151cc80bc6538836efd20d11c829f23158ea916",
+          "exitCode": 0,
+          "logSha256": "2113958bf71e5355b19e84ed86e586b4a068aefed655022609837c957774f1b9"
+        },
+        {
+          "case": "rule-input-4",
+          "chunkBytes": 16539,
+          "chunkSha256": "d082775fc7c0b614919c54df62e21078a5ac8bd4c2a006de59edf7305cf73894",
+          "exitCode": 0,
+          "logSha256": "571081ef738a3d7ab9264408955cc555741fe82d0e3e899a3c8b896e0d9cd6d6"
+        }
+      ],
+      "task": "678d059b7207c6f2ec712c0cdd906dbc201357a61632236b8019af0c67ce740f"
+    },
+    "recovered": {
+      "bytes": 105547,
+      "historicalDatabaseReplayed": false,
+      "input": "129c749b58ccfe9884070607d83b7ec51e2f742481495c0d24d2050c7b012f01",
+      "oldCursor": "FEATURES|884|16c69ec74bd98b4b3cd6ce6cc680b3743fe3b7187ac832db4160c9f515f4f878",
+      "oldGeneration": 24,
+      "outcome": {
+        "artifact": "e6a92c6a9192122e38171d83f94334acb13ac29ccc90a5ba965b21c03e2f397c",
+        "attempts": 22,
+        "freeze": "R958-F-V3-a98456ca4f00f2af2890cc12",
+        "freezeTarget": "202611260100",
+        "input": "129c749b58ccfe9884070607d83b7ec51e2f742481495c0d24d2050c7b012f01",
+        "kind": "FIXED_GRAPH",
+        "learner": "CP12-FAMILY-ebfcc38e32ef9155cf4cbae7",
+        "model": "123a903737630705a0b157b20942ccbb525bf2c65e1170c1024b157e9d1e7342",
+        "optimizerSteps": 0,
+        "protocol": "ab1473934a4326bf05eeef4ed8e5dd015a0b4dddff7aeed7791e52e6dc5594da",
+        "receipt": "ead22b371134986b3edc95ee6b8d1f217b85d00690fb3e170b139c65b78672d1",
+        "tape": "54c6d4de89fff28186e304ebb68d025910f4a91020658c88a5b1c71960400d8e",
+        "task": "4ee83cae83fa28ff8d6c634645649d3c631ff83d5d00f251c6329fd99ab2bfc4",
+        "trainRows": 1200,
+        "trainedUntil": "202611260098",
+        "trainingKind": "DEVELOPMENT_AST3",
+        "validation": "49241e1e469ca234a5d03afa2fd249241a41bbce8ccd62c02f967747c75b8d04",
+        "weights": "5b5d949c2919615684c6fca07becb05455d38c1fac7d0a7d262eb5f30114150c"
+      },
+      "recoveries": 1,
+      "recoveryReceipt": "1e2577f184a94a552db9cc345eda96854a684b1a9c98ceec32fdedb7bab2dcab",
+      "refused": {
+        "corrupt": "1796298830731|ORIGINAL_CAS_VERIFICATION_FAILED:TRAIN_CAS_HASH",
+        "missing": "1796298770625|ORIGINAL_CAS_VERIFICATION_FAILED:TRAIN_CAS_MISSING"
+      },
+      "successor": "4ee83cae83fa28ff8d6c634645649d3c631ff83d5d00f251c6329fd99ab2bfc4",
+      "task": "678d059b7207c6f2ec712c0cdd906dbc201357a61632236b8019af0c67ce740f"
+    }
+  },
+  "run": "47092163315",
+  "sourceCommit": "26ce7a21062e3b5e2b7755317184db90d716713a",
+  "sourceTree": "4bb126f2fa342c5fa2accf786e897e23b9abd4fa"
+}

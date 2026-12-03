@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ethk3.novaonepro.r952.R344B06TrainingContractTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-03T11:22:12.844Z" hostname="runnervm3lb7s" time="0.005">
+  <properties/>
+  <testcase name="onlyOriginalRuleTaskCanEnterFileVerification" classname="com.ethk3.novaonepro.r952.R344B06TrainingContractTest" time="0.002"/>
+  <testcase name="numericalDeadlineLeavesAnExactWriterRunway" classname="com.ethk3.novaonepro.r952.R344B06TrainingContractTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

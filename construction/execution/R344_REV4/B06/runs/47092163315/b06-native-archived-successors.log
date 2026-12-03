@@ -1,0 +1,29 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R344B06TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.r952.R344B06TrainingNativeTest:
+INSTRUMENTATION_STATUS: test=originalPendingSuccessorsClaimAndProduceTheirOwnDevelopmentReceipts
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"26ce7a21062e3b5e2b7755317184db90d716713a","sourceTree":"4bb126f2fa342c5fa2accf786e897e23b9abd4fa","apkSha256":"ebb0d5b5ae5544945133b6c52f919b8980ef46c1ebb223cec9b7a678612be3e6","run":"47092163315","batch":"B06","case":"archived-successors","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Readback={"sourceCommit":"26ce7a21062e3b5e2b7755317184db90d716713a","sourceTree":"4bb126f2fa342c5fa2accf786e897e23b9abd4fa","apkSha256":"ebb0d5b5ae5544945133b6c52f919b8980ef46c1ebb223cec9b7a678612be3e6","run":"47092163315","batch":"B06","case":"archived-successors","dataScope":{"role":"ARCHIVED_INPUT_REPLAY","target":null,"cutoff":null,"databaseIdentity":"0e7d7405-cac3-4879-88a1-8dcfb47d84ef","notApplicableReason":"Two original pending successor queues and original recovery receipts replay in an isolated SQLite database"},"readback":{"claimObserverSchema":{"before":"91dcc5f027ed03da6db5117cc3d631767d025fb5eac21bba8ed508a1920d0b7c","after":"91dcc5f027ed03da6db5117cc3d631767d025fb5eac21bba8ed508a1920d0b7c"},"originalPendingSuccessors":{"247e79ceb34ef207b068d57e81d875a0275adcf688ae6299bc8919c038b18e08":{"firstClaim":{"budgetAfterMs":1698,"budgetBeforeMs":1699,"fence":1,"owner":"6f3222a5-7b77-4d35-b82a-72e8a25b0723","result":"CLAIMED","slot":"TRAIN_CANDIDATE","sourceCommit":"26ce7a21062e3b5e2b7755317184db90d716713a","task":"247e79ceb34ef207b068d57e81d875a0275adcf688ae6299bc8919c038b18e08"},"oldCursor":"","model":{"trainingKind":"DEVELOPMENT_AST3","kind":"FIXED_GRAPH","optimizerSteps":0,"trainRows":1200,"freezeTarget":"202611270884","weights":"5b5d949c2919615684c6fca07becb05455d38c1fac7d0a7d262eb5f30114150c","trainedUntil":"202611260091","artifact":"a72a7f82b1bd29d330f698341c7fb2ebb196fa9fe914173644beb5c1e3dc42b1","input":"2bac10f86871fbee7b0c7eae5111b48499f7b1fe6714fe0f122e8efb720cf004","protocol":"68d2ab3bb4937fa695f7e25fbedd42b3153e7f8be7691167c405e234184128d5","task":"247e79ceb34ef207b068d57e81d875a0275adcf688ae6299bc8919c038b18e08","freeze":"R958-F-V3-3a83867245568f7877008cfe","tape":"7ff37f596ae9ab49ac10e4c69d0af3cf68b1ad0ba8b3a9d38d5548d8b36ebb84","learner":"CP12-FAMILY-872002fb10d1f206e96eae54","model":"9af8f391dd107ebd6fd24d87be5623127dce115fd0ed5d02a81aa970576a89e1","receipt":"ecb435fe9e64eda3516cc760f052ef94a6039445e1437c68cb976d45dcb37b7e","validation":"8e25d18d59ee42a6723ef8d147bd38fc69d07700ec14bcca416e594d97f84c0c","attempts":22},"recoveryReceipt":"c622e31aa17a4caf3a6dd36491d364b360cade07b83e920e8a4f251349812716"},"3115a686b9372778711bb59b62db114f9d5e850f34a2aacfa33122f96d3bcceb":{"firstClaim":{"budgetAfterMs":1699,"budgetBeforeMs":1699,"fence":1,"owner":"6f3222a5-7b77-4d35-b82a-72e8a25b0723","result":"CLAIMED","slot":"TRAIN_CANDIDATE","sourceCommit":"26ce7a21062e3b5e2b7755317184db90d716713a","task":"3115a686b9372778711bb59b62db114f9d5e850f34a2aacfa33122f96d3bcceb"},"oldCursor":"FEATURES|128|f0c38c4930fc6b2a47991b19c77a8b819212bd516dadb7a81821a50a5279de91","model":{"trainingKind":"DEVELOPMENT_AST3","kind":"FIXED_GRAPH","optimizerSteps":0,"trainRows":1200,"freezeTarget":"202611270884","weights":"5b5d949c2919615684c6fca07becb05455d38c1fac7d0a7d262eb5f30114150c","trainedUntil":"202611260091","artifact":"a1ef385a8f1bed54b5d6a3e50b4466ad90efe0ffde50cdbbb7a73cffc51a483d","input":"735ed22d0d458606994911222372c46d6021cc6c7fa40e84351102316e4f5aa7","protocol":"b615b8587cb245d475cf973bf57b9dedfa7a3f345102d4f782456f64dcd20218","task":"3115a686b9372778711bb59b62db114f9d5e850f34a2aacfa33122f96d3bcceb","freeze":"R958-F-V3-ec73c99202d7aeddfc8d9c01","tape":"eb734311af5c1b4dfa9ef4cf0ddfcc6f10602415f129fc0669160b2cb14b65db","learner":"CP12-FAMILY-f0f49290b8fcab8188deb631","model":"2d3780e182b97971799839d338d429f95f107bfd82e3cab6d85f0f135d868abf","receipt":"c5a809123761888e658dfc862865af5414a33be69becac0cb331b88ce847fd7f","validation":"264b1d37f7a05cacbc919e9a9b6c64370c7df416077804dcbe3fd03d4f136deb","attempts":22},"recoveryReceipt":"51850a621bf8ff3d2f5203787020a1ad4ba302af7c7ae85b81d86a7903bcff97"}}}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"26ce7a21062e3b5e2b7755317184db90d716713a","sourceTree":"4bb126f2fa342c5fa2accf786e897e23b9abd4fa","apkSha256":"ebb0d5b5ae5544945133b6c52f919b8980ef46c1ebb223cec9b7a678612be3e6","run":"47092163315","batch":"B06","case":"archived-successors","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":65,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R344B06TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=originalPendingSuccessorsClaimAndProduceTheirOwnDevelopmentReceipts
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 96.595
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1

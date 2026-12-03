@@ -1,0 +1,29 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B05CheckpointNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.R344B05CheckpointNativeTest:
+INSTRUMENTATION_STATUS: test=resumeOriginalFamilyProposalAndRegisterOneTrainTask
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"26ce7a21062e3b5e2b7755317184db90d716713a","sourceTree":"4bb126f2fa342c5fa2accf786e897e23b9abd4fa","apkSha256":"ebb0d5b5ae5544945133b6c52f919b8980ef46c1ebb223cec9b7a678612be3e6","run":"47092163315","batch":"B06","case":"family-resumed","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Readback={"sourceCommit":"26ce7a21062e3b5e2b7755317184db90d716713a","sourceTree":"4bb126f2fa342c5fa2accf786e897e23b9abd4fa","apkSha256":"ebb0d5b5ae5544945133b6c52f919b8980ef46c1ebb223cec9b7a678612be3e6","run":"47092163315","batch":"B06","case":"family-resumed","dataScope":{"role":"ENGINEERING_SYNTHETIC","target":null,"cutoff":null,"databaseIdentity":"df398a1c-c6f4-4166-9ed2-c4e1fa8ccc55","notApplicableReason":"The existing Director committed an independent research candidate"},"readback":{"train":{"inputHash":"e29aff891b69e268537d1e276cd4e69496c32b63e20ec6c6f207b16a2f4487b1","parent":"","task":"b533f062eb3403c286bf16d38709d5d681f8dfadc2dc5257736046e51967e596","state":"PENDING","realAuthority":0,"futureN":0},"registered":{"sourceHash":"681b83ce6808d5740bdb278ca963e30421dff9d7da5d83235e9df7d5ca68defe","actionId":"1f60e3a7e4f9491351ae8b74ffc7cb55891c5c449e39646dcd20f474189ee5cd","astBodyHash":"872002fb10d1f206e96eae54ab07120e723d698f008577e9de80ef32ff38fb32","state":"REGISTERED","candidateId":"CP12-FAMILY-872002fb10d1f206e96eae54","astHash":"872002fb10d1f206e96eae54ab07120e723d698f008577e9de80ef32ff38fb32","selectionBoundary":"202611250521","pid":4909}}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"26ce7a21062e3b5e2b7755317184db90d716713a","sourceTree":"4bb126f2fa342c5fa2accf786e897e23b9abd4fa","apkSha256":"ebb0d5b5ae5544945133b6c52f919b8980ef46c1ebb223cec9b7a678612be3e6","run":"47092163315","batch":"B06","case":"family-resumed","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":19,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B05CheckpointNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=resumeOriginalFamilyProposalAndRegisterOneTrainTask
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 0.271
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1

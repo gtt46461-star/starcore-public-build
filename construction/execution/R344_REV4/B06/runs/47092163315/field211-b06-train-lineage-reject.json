@@ -1,0 +1,47 @@
+{
+  "apkSha256": "ebb0d5b5ae5544945133b6c52f919b8980ef46c1ebb223cec9b7a678612be3e6",
+  "batch": "B06",
+  "card": "R344-031",
+  "originals": {
+    "b06-native-archived-successors.log": "9847d753ad6dbd4b4d037f18b2ffffddcf8ac048a30f1ab01fedcc513335ebfc",
+    "b06-native-continuous.log": "b9d6616942a313dadd42a000e0ccafab4f7ffc971b75ca84f6965c6346997b4f",
+    "b06-native-expert.log": "a35629dfe4ae38f9b43d25e8cdcd40ab8d889aa055b429e0ffdbc611aeedd8de",
+    "b06-native-kernels.log": "9e57e1b995fa0d1aa538e06ca225d7f8ef731e4e9003cd4e330094f068673e54",
+    "b06-native-kill-after.log": "08e9ab64b6027a1a3852ee087038ad319ffe389682fa890be4ce5e710f7224ab",
+    "b06-native-kill-before.log": "17a10175c0caf3b3c6817a434b36ff823cb4f2cd9ddcc86258063864874d6e72",
+    "b06-native-lineage-refusals.log": "81d2d3ee1009646972544e99aa8c4029467b9ecc90e71162b374b6e512af6141",
+    "b06-native-owner.log": "5bad04140fecf7312372d5ecaa6b2794d9c5182ff3362c7fc1a1c66f1b45201b",
+    "b06-native-restart.log": "97250949078ff231cd6f8673029d5ea1a47bf769b771f65976d68abfb64870b3",
+    "b06-native-rule.log": "b440eda125c6d1234076b07e5e2867a70013c4643e8d0fde63c488593c6c7e44"
+  },
+  "result": {
+    "beforeCommit": {
+      "operation": "CP12_TRAIN_FEATURE_PAGE",
+      "pid": 3693,
+      "task": "27ca812ee92ea7d659b555d0cdab1cf41e0ed6ceea6ff0754378a0fc3568af6f",
+      "uncommittedRows": 1
+    },
+    "lineageRefusals": {
+      "artifacts": 0,
+      "currentFence": 2,
+      "inputReason": "TRAIN_PROTOCOL_CAS",
+      "postStatus": "PENDING",
+      "protocolReason": "TRAIN_PROTOCOL_CAS",
+      "receipts": 0,
+      "retryRefusal": "TRAIN_INFRASTRUCTURE_RECEIPT_LEASE_CHANGED",
+      "staleFence": 1,
+      "staleReason": "R967_STALE_TASK_LEASE",
+      "task": "27ca812ee92ea7d659b555d0cdab1cf41e0ed6ceea6ff0754378a0fc3568af6f"
+    },
+    "originalInputRefusals": {
+      "corrupt": "1796298830731|ORIGINAL_CAS_VERIFICATION_FAILED:TRAIN_CAS_HASH",
+      "missing": "1796298770625|ORIGINAL_CAS_VERIFICATION_FAILED:TRAIN_CAS_MISSING"
+    },
+    "pitRefusal": "TRAIN_RAW_ATOM_NOT_PIT",
+    "rollbackCursor": "",
+    "shortSlice": true
+  },
+  "run": "47092163315",
+  "sourceCommit": "26ce7a21062e3b5e2b7755317184db90d716713a",
+  "sourceTree": "4bb126f2fa342c5fa2accf786e897e23b9abd4fa"
+}

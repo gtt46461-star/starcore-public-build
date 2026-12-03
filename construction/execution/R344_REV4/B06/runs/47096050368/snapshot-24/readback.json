@@ -1,0 +1,136 @@
+{
+  "artifact": 15715345156,
+  "zipSha256": "b0ad5c625f85237e7ad39bfcc507aae62dcbebcd645e89a46a1af12b8402a08f",
+  "run": 47096050368,
+  "formalRun": 47092163315,
+  "observedSource": {
+    "sourceCommit": "26ce7a21062e3b5e2b7755317184db90d716713a",
+    "sourceTree": "4bb126f2fa342c5fa2accf786e897e23b9abd4fa",
+    "apkSha256": "ebb0d5b5ae5544945133b6c52f919b8980ef46c1ebb223cec9b7a678612be3e6",
+    "run": "47092163315",
+    "batch": "B06",
+    "case": "owner",
+    "event": "CASE_ENTER"
+  },
+  "latestSchema": [
+    {
+      "elapsedMs": 360822,
+      "state": "critical=READY@11080ms/error=|criticalStamp=STAMP_MISSING|research=READY|researchOwnerError=|legacy=LEGACY_SCHEMA_RECONCILE@0ms/error="
+    }
+  ],
+  "latestJournal": [
+    "LEGACY|COMPLETED|86",
+    "LEGACY|COMPLETED|86"
+  ],
+  "committedSchema": [
+    {
+      "schemaHash": "124e5f6f5f0145c8f7728b876e40586d9d02176b5e6f0d877b89e4d2d50d1b76",
+      "domain": "LEGACY",
+      "step": "LEGACY_MAIN_CHAIN_R31_V1",
+      "writerReceiptRows": 7,
+      "revision": 2,
+      "status": "COMPLETED",
+      "elapsedMs": 382965,
+      "faultRows": 28
+    }
+  ],
+  "competition": [
+    {
+      "poolBefore": "RUNNING",
+      "writer": {
+        "faultArchiveRequestGeneration": 0,
+        "faultArchiveLastDetail": "STARTUP_SCAN",
+        "checkpointRecoveryR335": {
+          "pendingSignals": 0,
+          "droppedSignals": 0,
+          "lastState": "STARTUP_WAIT",
+          "scope": "CURRENT_PROCESS_DIAGNOSTIC; DURABLE_COUNTS_ARE_SEPARATE"
+        },
+        "faultArchiveState": "STARTUP_SCAN",
+        "faultArchiveObservedElapsedMs": 0,
+        "faultArchiveNextElapsedMs": 0,
+        "faultArchiveRetiredThisPage": 0,
+        "faultArchiveSignalAck": 0,
+        "observerPid": 2278,
+        "observerProcessSession": "4590b960-3a96-40e3-bed5-2792ec0464d6",
+        "observationWallMs": 1796297868095,
+        "lastDrainWallMs": 1796297868088,
+        "lastDrainMs": 89,
+        "lastControlTickWallMs": 1796297867998,
+        "drainAttempts": 737,
+        "drainActive": false,
+        "drainPhase": "COMPLETED",
+        "drainPhaseDurationsMs": {
+          "READ_OUTBOX": 0,
+          "SELECT_QUEUE": 0,
+          "BOUND_BIND_BYTES": 0,
+          "WRITE_OUTBOX": 1,
+          "VERIFY_SCHEMA": 81,
+          "RESOLVE_RECEIPT": 0,
+          "WRITE_RECEIPT": 5,
+          "READ_BACK_EVENTS": 0,
+          "VALIDATE_QUEUE": 0,
+          "RETIRE_OUTBOX": 0,
+          "RELEASE_MEMORY": 0,
+          "COMPLETED": 0
+        },
+        "activePhaseElapsedMs": null,
+        "lastDrainFailurePhase": "",
+        "lastDrainFailureCategory": "",
+        "attemptedRows": 4,
+        "readBackRows": 4,
+        "maximumDrainRows": 4,
+        "drainTimingContract": "ATTEMPT_ONLY; COOLDOWN_TICKS_DO_NOT_REFRESH_LAST_DRAIN; NO_HARD_REALTIME_CLAIM",
+        "oldestPendingWallMs": null,
+        "oldestPendingAgeMs": 0,
+        "drainStatus": "COMMITTED_READ_BACK",
+        "nextDrainElapsedMs": 0,
+        "droppedFirstSequence": 0,
+        "droppedLastSequence": 0,
+        "observedOver200ms": 310,
+        "pending": 0,
+        "pendingMemory": 0,
+        "totalPendingOriginals": 24,
+        "spoolReadFailure": "",
+        "spooledOriginals": 24,
+        "maxSpooledOriginals": 2048,
+        "spoolLossCount": 0,
+        "spoolLossRanges": "[]",
+        "spoolLossReceipt": "EXACT_RETAINED_RANGES",
+        "persistedFaultReceipts": 286,
+        "capacityLoss": 0,
+        "drainFailures": 2,
+        "lastDrainFailure": "",
+        "lastDrainCommitOutcome": "COMMITTED",
+        "maxPending": 32,
+        "durableInFlightRows": 0,
+        "durableInFlightHash": null,
+        "recoveredDifferentProcess": false,
+        "lastBatchReceiptKey": "R33_WRITER_HOLD_BATCH:a84cbb1030d3af0aa4b86f662b2554931d12537fd5acf51d40377ccf5e7071d1",
+        "lastBatchPayloadSha256": "8b46a8538ce6b8bd12db7b0cac91d70480dc204244395ab3f4c9bff29c315b4d",
+        "lastBatchRows": 4,
+        "admitting": 0,
+        "researchBackpressureAt": 24,
+        "researchDeferred": true,
+        "researchResumeCondition": "pending+admitting < 24 after actual durable drain; Critical and telemetry remain admitted",
+        "declaredQueueBytes": 0,
+        "state": "PENDING_DURABLE_FAULT_RECEIPTS",
+        "heapReleaseClaim": false,
+        "processDeathBeforeDrain": "PRODUCTION_SPOOL_AND_INFLIGHT_RECOVERABLE; LEGACY_UNSTAGED_MEMORY_UNKNOWN",
+        "timingAttribution": "UNKNOWN_UNLESS_SEPARATELY_MEASURED"
+      },
+      "elapsedMs": 120869,
+      "poolAfter": "TERMINATED"
+    }
+  ],
+  "ownerSamples": 6,
+  "progress": {
+    "FREQUENCY": "YIELDED|22|FEATURES|1152|edcf718607011bddd75e2475ff1c1f1a349c31e9d3722517644dfaa6cdef015c|TRAIN_FEATURE_PAGE",
+    "LINEAR": "YIELDED|22|TRAIN|18|760|00dd649794958b2a1b138a348dee3a586f86cd77a8de717857527553aa926160|TRAIN_SLICE",
+    "LOGISTIC": "YIELDED|21|VALIDATE|12|879|4e3c1475d6e76d908ab2afe2c626f7271a88d3a661ffb56a2dc341675d0f2291|TRAIN_SLICE",
+    "TREE": "COMPLETED|20|FEATURES|999|4ea8ef55dc0bf8175e5b17bb987314c58ec49deea4c4022cc74ab12ffa8a031f|",
+    "NEURAL": "YIELDED|21|TRAIN|10|820|6c4158f8b0a086e3f9e5e4cfaa2a17aab41033fc8f55257d524b80e4dfc46e80|TRAIN_SLICE"
+  },
+  "nativePass": false,
+  "errors": []
+}

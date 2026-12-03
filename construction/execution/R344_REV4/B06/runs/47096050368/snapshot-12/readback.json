@@ -1,0 +1,31 @@
+{
+  "artifact": 15713373483,
+  "zipSha256": "63480bca30b83853e62f0f07d67aa306d8e0458da9d47094ca974d8e41eed313",
+  "run": 47096050368,
+  "formalRun": 47092163315,
+  "observedSource": {
+    "sourceCommit": "26ce7a21062e3b5e2b7755317184db90d716713a",
+    "sourceTree": "4bb126f2fa342c5fa2accf786e897e23b9abd4fa",
+    "apkSha256": "ebb0d5b5ae5544945133b6c52f919b8980ef46c1ebb223cec9b7a678612be3e6",
+    "run": "47092163315",
+    "batch": "B06",
+    "case": "owner",
+    "event": "CASE_ENTER"
+  },
+  "latestSchema": [
+    {
+      "elapsedMs": 240800,
+      "state": "critical=READY@11080ms/error=|criticalStamp=STAMP_MISSING|research=READY|researchOwnerError=|legacy=LEGACY_SCHEMA_RECONCILE@0ms/error="
+    }
+  ],
+  "latestJournal": [
+    "LEGACY|COMPLETED|41",
+    "LEGACY|PENDING|1"
+  ],
+  "committedSchema": [],
+  "competition": [],
+  "ownerSamples": 0,
+  "progress": {},
+  "nativePass": false,
+  "errors": []
+}
