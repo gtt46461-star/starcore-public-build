@@ -1,0 +1,1174 @@
+{
+  "session": [
+    {
+      "session_id": "06a65bf9-7ecc-47a8-a38d-119c51441efb",
+      "user_enabled": 0,
+      "boot_id": "KERNEL_BOOT:b43fb3e4-7947-4810-9745-71f7f6224604",
+      "state": "DRAINING",
+      "heartbeat": 1796293676010,
+      "actual_progress": 768
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "ablation",
+      "status": "BLOCKED",
+      "steps": 0,
+      "blocked_reason": "NO_NEW_EVENT:NO_OUTPUT;cursor=0,latest=3633180",
+      "wait_kind": "NO_NEW_EVENT",
+      "wait_detail": "NO_OUTPUT;cursor=0,latest=3633180",
+      "fence": 33,
+      "last_progress": 0
+    },
+    {
+      "task_id": "aggregate-evidence",
+      "status": "BLOCKED",
+      "steps": 0,
+      "blocked_reason": "NO_NEW_EVENT:NO_OUTPUT;cursor=0,latest=3633180",
+      "wait_kind": "NO_NEW_EVENT",
+      "wait_detail": "NO_OUTPUT;cursor=0,latest=3633180",
+      "fence": 13,
+      "last_progress": 0
+    },
+    {
+      "task_id": "archive",
+      "status": "BLOCKED",
+      "steps": 1,
+      "blocked_reason": "NO_NEW_EVENT:cursor=3633180,latest=3633180",
+      "wait_kind": "NO_NEW_EVENT",
+      "wait_detail": "cursor=3633180,latest=3633180",
+      "fence": 38,
+      "last_progress": 1796293443253
+    },
+    {
+      "task_id": "artifact-retention",
+      "status": "BLOCKED",
+      "steps": 0,
+      "blocked_reason": "SLICE_BUDGET",
+      "wait_kind": "PROGRESS",
+      "wait_detail": "SLICE_BUDGET",
+      "fence": 37,
+      "last_progress": 0
+    },
+    {
+      "task_id": "calibration",
+      "status": "BLOCKED",
+      "steps": 1,
+      "blocked_reason": "NO_NEW_EVENT:cursor=3633180,latest=3633180",
+      "wait_kind": "NO_NEW_EVENT",
+      "wait_detail": "cursor=3633180,latest=3633180",
+      "fence": 33,
+      "last_progress": 1796293568364
+    },
+    {
+      "task_id": "campaign-audit",
+      "status": "BLOCKED",
+      "steps": 0,
+      "blocked_reason": "NO_NEW_EVENT:NO_OUTPUT;cursor=0,latest=3633180",
+      "wait_kind": "NO_NEW_EVENT",
+      "wait_detail": "NO_OUTPUT;cursor=0,latest=3633180",
+      "fence": 33,
+      "last_progress": 0
+    },
+    {
+      "task_id": "cold-rebirth-r34",
+      "status": "BLOCKED",
+      "steps": 0,
+      "blocked_reason": "DEPENDENCY(R34_COLD_NO_DUE_PRESERVED_PARENT)",
+      "wait_kind": "DEPENDENCY",
+      "wait_detail": "DEPENDENCY(DEPENDENCY(R34_COLD_NO_DUE_PRESERVED_PARENT))",
+      "fence": 7,
+      "last_progress": 0
+    },
+    {
+      "task_id": "daily-close",
+      "status": "BLOCKED",
+      "steps": 1,
+      "blocked_reason": "NO_NEW_EVENT:cursor=3633180,latest=3633180",
+      "wait_kind": "NO_NEW_EVENT",
+      "wait_detail": "cursor=3633180,latest=3633180",
+      "fence": 37,
+      "last_progress": 1796293529321
+    },
+    {
+      "task_id": "diagnosis",
+      "status": "BLOCKED",
+      "steps": 1,
+      "blocked_reason": "NO_NEW_EVENT:cursor=3633180,latest=3633180",
+      "wait_kind": "NO_NEW_EVENT",
+      "wait_detail": "cursor=3633180,latest=3633180",
+      "fence": 37,
+      "last_progress": 1796293531270
+    },
+    {
+      "task_id": "evidence-quality",
+      "status": "BLOCKED",
+      "steps": 1,
+      "blocked_reason": "NO_NEW_EVENT:cursor=3633180,latest=3633180",
+      "wait_kind": "NO_NEW_EVENT",
+      "wait_detail": "cursor=3633180,latest=3633180",
+      "fence": 13,
+      "last_progress": 1796293527429
+    },
+    {
+      "task_id": "evidence-recover",
+      "status": "BLOCKED",
+      "steps": 1,
+      "blocked_reason": "NO_NEW_EVENT:cursor=3633180,latest=3633180",
+      "wait_kind": "NO_NEW_EVENT",
+      "wait_detail": "cursor=3633180,latest=3633180",
+      "fence": 13,
+      "last_progress": 1796293529494
+    },
+    {
+      "task_id": "expert-E01",
+      "status": "BLOCKED",
+      "steps": 1,
+      "blocked_reason": "NO_NEW_EVENT:NO_OUTPUT;cursor=1,latest=3633180",
+      "wait_kind": "NO_NEW_EVENT",
+      "wait_detail": "NO_OUTPUT;cursor=1,latest=3633180",
+      "fence": 32,
+      "last_progress": 1796293441152
+    },
+    {
+      "task_id": "expert-E02",
+      "status": "YIELDED",
+      "steps": 1,
+      "blocked_reason": null,
+      "wait_kind": "PROGRESS",
+      "wait_detail": "units=1",
+      "fence": 2,
+      "last_progress": 1796293560280
+    },
+    {
+      "task_id": "expert-E03",
+      "status": "YIELDED",
+      "steps": 2,
+      "blocked_reason": null,
+      "wait_kind": "PROGRESS",
+      "wait_detail": "units=1",
+      "fence": 14,
+      "last_progress": 1796293566560
+    },
+    {
+      "task_id": "expert-E04",
+      "status": "YIELDED",
+      "steps": 2,
+      "blocked_reason": null,
+      "wait_kind": "PROGRESS",
+      "wait_detail": "units=1",
+      "fence": 10,
+      "last_progress": 1796293544915
+    },
+    {
+      "task_id": "expert-E05",
+      "status": "YIELDED",
+      "steps": 2,
+      "blocked_reason": null,
+      "wait_kind": "PROGRESS",
+      "wait_detail": "units=1",
+      "fence": 11,
+      "last_progress": 1796293560269
+    },
+    {
+      "task_id": "expert-E06",
+      "status": "YIELDED",
+      "steps": 2,
+      "blocked_reason": null,
+      "wait_kind": "PROGRESS",
+      "wait_detail": "units=1",
+      "fence": 10,
+      "last_progress": 1796293543202
+    },
+    {
+      "task_id": "expert-E07",
+      "status": "YIELDED",
+      "steps": 2,
+      "blocked_reason": null,
+      "wait_kind": "PROGRESS",
+      "wait_detail": "units=1",
+      "fence": 14,
+      "last_progress": 1796293550348
+    },
+    {
+      "task_id": "expert-E08",
+      "status": "YIELDED",
+      "steps": 2,
+      "blocked_reason": null,
+      "wait_kind": "PROGRESS",
+      "wait_detail": "units=1",
+      "fence": 15,
+      "last_progress": 1796293566523
+    },
+    {
+      "task_id": "expert-E09",
+      "status": "YIELDED",
+      "steps": 2,
+      "blocked_reason": null,
+      "wait_kind": "PROGRESS",
+      "wait_detail": "units=1",
+      "fence": 17,
+      "last_progress": 1796293557541
+    },
+    {
+      "task_id": "expert-E10",
+      "status": "YIELDED",
+      "steps": 2,
+      "blocked_reason": null,
+      "wait_kind": "PROGRESS",
+      "wait_detail": "units=1",
+      "fence": 17,
+      "last_progress": 1796293565143
+    },
+    {
+      "task_id": "expert-E11",
+      "status": "YIELDED",
+      "steps": 2,
+      "blocked_reason": null,
+      "wait_kind": "PROGRESS",
+      "wait_detail": "units=1",
+      "fence": 15,
+      "last_progress": 1796293563849
+    },
+    {
+      "task_id": "expert-E12",
+      "status": "YIELDED",
+      "steps": 2,
+      "blocked_reason": null,
+      "wait_kind": "PROGRESS",
+      "wait_detail": "units=1",
+      "fence": 12,
+      "last_progress": 1796293565187
+    },
+    {
+      "task_id": "expert-E13",
+      "status": "YIELDED",
+      "steps": 2,
+      "blocked_reason": null,
+      "wait_kind": "PROGRESS",
+      "wait_detail": "units=1",
+      "fence": 10,
+      "last_progress": 1796293512848
+    },
+    {
+      "task_id": "expert-E14",
+      "status": "YIELDED",
+      "steps": 2,
+      "blocked_reason": null,
+      "wait_kind": "PROGRESS",
+      "wait_detail": "units=1",
+      "fence": 11,
+      "last_progress": 1796293559288
+    },
+    {
+      "task_id": "expert-E15",
+      "status": "BLOCKED",
+      "steps": 1,
+      "blocked_reason": "NO_NEW_EVENT:NO_OUTPUT;cursor=1,latest=3633180",
+      "wait_kind": "NO_NEW_EVENT",
+      "wait_detail": "NO_OUTPUT;cursor=1,latest=3633180",
+      "fence": 32,
+      "last_progress": 1796293447775
+    },
+    {
+      "task_id": "expert-E16",
+      "status": "BLOCKED",
+      "steps": 1,
+      "blocked_reason": "NO_NEW_EVENT:NO_OUTPUT;cursor=1,latest=3633180",
+      "wait_kind": "NO_NEW_EVENT",
+      "wait_detail": "NO_OUTPUT;cursor=1,latest=3633180",
+      "fence": 32,
+      "last_progress": 1796293447779
+    },
+    {
+      "task_id": "feedback",
+      "status": "BLOCKED",
+      "steps": 11,
+      "blocked_reason": "FEEDBACK_DISPATCH_NOT_MODEL_TRAINING:bridge=8,legacyConsumption=0",
+      "wait_kind": "PROGRESS",
+      "wait_detail": "units=8",
+      "fence": 12,
+      "last_progress": 1796293666869
+    },
+    {
+      "task_id": "foundry-su1",
+      "status": "BLOCKED",
+      "steps": 0,
+      "blocked_reason": "NO_NEW_EVENT:NO_OUTPUT;cursor=0,latest=3633180",
+      "wait_kind": "NO_NEW_EVENT",
+      "wait_detail": "NO_OUTPUT;cursor=0,latest=3633180",
+      "fence": 9,
+      "last_progress": 0
+    },
+    {
+      "task_id": "foundry-su2",
+      "status": "YIELDED",
+      "steps": 26,
+      "blocked_reason": null,
+      "wait_kind": "PROGRESS",
+      "wait_detail": "units=16",
+      "fence": 64,
+      "last_progress": 1796293613523
+    },
+    {
+      "task_id": "incumbent-forecast",
+      "status": "BLOCKED",
+      "steps": 0,
+      "blocked_reason": "INCUMBENT_MISSING_AFTER_OPEN",
+      "wait_kind": "DEADLINE_MISSED",
+      "wait_detail": "INCUMBENT_MISSING_AFTER_OPEN",
+      "fence": 13,
+      "last_progress": 0
+    },
+    {
+      "task_id": "kernel",
+      "status": "BLOCKED",
+      "steps": 1,
+      "blocked_reason": "NO_NEW_EVENT:cursor=3633180,latest=3633180",
+      "wait_kind": "NO_NEW_EVENT",
+      "wait_detail": "cursor=3633180,latest=3633180",
+      "fence": 12,
+      "last_progress": 1796293587073
+    },
+    {
+      "task_id": "legacy-generation",
+      "status": "BLOCKED",
+      "steps": 0,
+      "blocked_reason": "LEGACY_GENERATION_HISTORY_LT_3400",
+      "wait_kind": "DEPENDENCY",
+      "wait_detail": "DEPENDENCY(LEGACY_GENERATION_HISTORY_LT_3400)",
+      "fence": 5,
+      "last_progress": 0
+    },
+    {
+      "task_id": "legacy-replay",
+      "status": "BLOCKED",
+      "steps": 0,
+      "blocked_reason": "NO_NEW_EVENT:NO_OUTPUT;cursor=0,latest=3633180",
+      "wait_kind": "NO_NEW_EVENT",
+      "wait_detail": "NO_OUTPUT;cursor=0,latest=3633180",
+      "fence": 30,
+      "last_progress": 0
+    },
+    {
+      "task_id": "lifecycle-schema",
+      "status": "BLOCKED",
+      "steps": 103,
+      "blocked_reason": "WAITING_NEW_LIFECYCLE_SCHEMA_OBJECTS",
+      "wait_kind": "DEPENDENCY",
+      "wait_detail": "DEPENDENCY(WAITING_NEW_LIFECYCLE_SCHEMA_OBJECTS)",
+      "fence": 114,
+      "last_progress": 1796293585466
+    },
+    {
+      "task_id": "live-forecast-preparation",
+      "status": "BLOCKED",
+      "steps": 0,
+      "blocked_reason": "NO_NEW_EVENT:NO_OUTPUT;cursor=0,latest=3633180",
+      "wait_kind": "NO_NEW_EVENT",
+      "wait_detail": "NO_OUTPUT;cursor=0,latest=3633180",
+      "fence": 33,
+      "last_progress": 0
+    },
+    {
+      "task_id": "live-model-training",
+      "status": "BLOCKED",
+      "steps": 0,
+      "blocked_reason": "NO_NEW_EVENT:NO_OUTPUT;cursor=0,latest=3633180",
+      "wait_kind": "NO_NEW_EVENT",
+      "wait_detail": "NO_OUTPUT;cursor=0,latest=3633180",
+      "fence": 33,
+      "last_progress": 0
+    },
+    {
+      "task_id": "modern-research-continuity",
+      "status": "CANCELLING",
+      "steps": 112,
+      "blocked_reason": "COOPERATIVE_PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=21/22|lane=13|outcome=R952_PENDING|advanced=4|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0|developmentCommitted=NUMERICAL|ad9d055a709d5fd9bdfb2ca58276e4315a287f43c9ef9f6639ca1e9e91b893ef|27",
+      "wait_kind": "PROGRESS",
+      "wait_detail": "COOPERATIVE_PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=21/22|lane=13|outcome=R952_PENDING|advanced=4|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0|developmentCommitted=NUMERICAL|ad9d055a709d5fd9bdfb2ca58276e4315a287f43c9ef9f6639ca1e9e91b893ef|27;units=1",
+      "fence": 161,
+      "last_progress": 1796293674466
+    },
+    {
+      "task_id": "publish-models",
+      "status": "BLOCKED",
+      "steps": 0,
+      "blocked_reason": "NO_NEW_EVENT:NO_OUTPUT;cursor=0,latest=3633180",
+      "wait_kind": "NO_NEW_EVENT",
+      "wait_detail": "NO_OUTPUT;cursor=0,latest=3633180",
+      "fence": 27,
+      "last_progress": 0
+    },
+    {
+      "task_id": "qualification",
+      "status": "BLOCKED",
+      "steps": 0,
+      "blocked_reason": "NO_NEW_EVENT:NO_OUTPUT;cursor=0,latest=3633180",
+      "wait_kind": "NO_NEW_EVENT",
+      "wait_detail": "NO_OUTPUT;cursor=0,latest=3633180",
+      "fence": 12,
+      "last_progress": 0
+    },
+    {
+      "task_id": "r27-abi",
+      "status": "CANCELLING",
+      "steps": 0,
+      "blocked_reason": null,
+      "wait_kind": "PROGRESS",
+      "wait_detail": "COOPERATIVE_PREPARED_STEP",
+      "fence": 5,
+      "last_progress": 0
+    },
+    {
+      "task_id": "r27-atomnet",
+      "status": "CANCELLING",
+      "steps": 0,
+      "blocked_reason": "DEPENDENCY:DEPENDENCY(DEPENDENCY(r27-replay-dataset))",
+      "wait_kind": "DEPENDENCY",
+      "wait_detail": "DEPENDENCY(DEPENDENCY(r27-replay-dataset))",
+      "fence": 23,
+      "last_progress": 0
+    },
+    {
+      "task_id": "r27-atomnet-archive",
+      "status": "CANCELLING",
+      "steps": 0,
+      "blocked_reason": "NO_NEW_EVENT:NO_NEW_EVENT:ARCHIVE_WAITING_DUE_OR_NO_OLD_SEGMENT;cursor=0,latest=-1",
+      "wait_kind": "NO_NEW_EVENT",
+      "wait_detail": "NO_NEW_EVENT:ARCHIVE_WAITING_DUE_OR_NO_OLD_SEGMENT;cursor=0,latest=-1",
+      "fence": 25,
+      "last_progress": 0
+    },
+    {
+      "task_id": "r27-atoms",
+      "status": "CANCELLING",
+      "steps": 0,
+      "blocked_reason": "DEPENDENCY:DEPENDENCY(DEPENDENCY(r27-evolution))",
+      "wait_kind": "DEPENDENCY",
+      "wait_detail": "DEPENDENCY(DEPENDENCY(r27-evolution))",
+      "fence": 81,
+      "last_progress": 0
+    },
+    {
+      "task_id": "r27-calibration",
+      "status": "BLOCKED",
+      "steps": 0,
+      "blocked_reason": "DEPENDENCY:DEPENDENCY(DEPENDENCY(r27-evolution))",
+      "wait_kind": "DEPENDENCY",
+      "wait_detail": "DEPENDENCY(DEPENDENCY(r27-evolution))",
+      "fence": 83,
+      "last_progress": 0
+    },
+    {
+      "task_id": "r27-chart-cache",
+      "status": "BLOCKED",
+      "steps": 4,
+      "blocked_reason": "NO_NEW_EVENT:NO_NEW_EVENT;cursor=0,latest=0",
+      "wait_kind": "NO_NEW_EVENT",
+      "wait_detail": "NO_NEW_EVENT;cursor=0,latest=0",
+      "fence": 61,
+      "last_progress": 1796293543271
+    },
+    {
+      "task_id": "r27-evolution",
+      "status": "CANCELLING",
+      "steps": 0,
+      "blocked_reason": "DEPENDENCY:DEPENDENCY(DEPENDENCY(r27-replay-dataset)|expectedPin=|pinSourceState=WAIT_FIRST_PUBLICATION)",
+      "wait_kind": "DEPENDENCY",
+      "wait_detail": "DEPENDENCY(DEPENDENCY(r27-replay-dataset)|expectedPin=|pinSourceState=WAIT_FIRST_PUBLICATION)",
+      "fence": 22,
+      "last_progress": 0
+    },
+    {
+      "task_id": "r27-health",
+      "status": "CANCELLING",
+      "steps": 2,
+      "blocked_reason": "NO_NEW_EVENT:NO_NEW_EVENT;cursor=0,latest=0",
+      "wait_kind": "NO_NEW_EVENT",
+      "wait_detail": "NO_NEW_EVENT;cursor=0,latest=0",
+      "fence": 43,
+      "last_progress": 1796293520393
+    },
+    {
+      "task_id": "r27-legacy-export",
+      "status": "BLOCKED",
+      "steps": 0,
+      "blocked_reason": "NO_NEW_EVENT:NO_NEW_EVENT:export complete;cursor=1,latest=1",
+      "wait_kind": "NO_NEW_EVENT",
+      "wait_detail": "NO_NEW_EVENT:export complete;cursor=1,latest=1",
+      "fence": 59,
+      "last_progress": 0
+    },
+    {
+      "task_id": "r27-live",
+      "status": "CANCELLING",
+      "steps": 0,
+      "blocked_reason": "NO_NEW_EVENT:NO_NEW_EVENT;cursor=3633180,latest=3633180",
+      "wait_kind": "NO_NEW_EVENT",
+      "wait_detail": "NO_NEW_EVENT;cursor=3633180,latest=3633180",
+      "fence": 12,
+      "last_progress": 0
+    },
+    {
+      "task_id": "r27-matrices-r1",
+      "status": "CANCELLING",
+      "steps": 0,
+      "blocked_reason": "DEPENDENCY:DEPENDENCY(DEPENDENCY(IMMUTABLE_REPLAY_DATASET))",
+      "wait_kind": "DEPENDENCY",
+      "wait_detail": "DEPENDENCY(DEPENDENCY(IMMUTABLE_REPLAY_DATASET))",
+      "fence": 63,
+      "last_progress": 0
+    },
+    {
+      "task_id": "r27-observatory-r1",
+      "status": "CANCELLING",
+      "steps": 0,
+      "blocked_reason": "DEPENDENCY:DEPENDENCY(DEPENDENCY(IMMUTABLE_REPLAY_DATASET))",
+      "wait_kind": "DEPENDENCY",
+      "wait_detail": "DEPENDENCY(DEPENDENCY(IMMUTABLE_REPLAY_DATASET))",
+      "fence": 28,
+      "last_progress": 0
+    },
+    {
+      "task_id": "r27-replay-dataset",
+      "status": "CANCELLING",
+      "steps": 0,
+      "blocked_reason": null,
+      "wait_kind": "PROGRESS",
+      "wait_detail": "COOPERATIVE_PREPARED_STEP",
+      "fence": 17,
+      "last_progress": 0
+    },
+    {
+      "task_id": "r27-study-r1",
+      "status": "CANCELLING",
+      "steps": 0,
+      "blocked_reason": "DEPENDENCY:DEPENDENCY(DEPENDENCY(r27-evolution))",
+      "wait_kind": "DEPENDENCY",
+      "wait_detail": "DEPENDENCY(DEPENDENCY(r27-evolution))",
+      "fence": 82,
+      "last_progress": 0
+    },
+    {
+      "task_id": "retention",
+      "status": "YIELDED",
+      "steps": 44,
+      "blocked_reason": "COOPERATIVE_KEEP_LIFECYCLE_COMMITTED_UNIT:R31_KEEP_ORIGINAL_UNIT:r30_keep_r30r1_consume:VERIFY_HASH",
+      "wait_kind": "PROGRESS",
+      "wait_detail": "COOPERATIVE_KEEP_LIFECYCLE_COMMITTED_UNIT:R31_KEEP_ORIGINAL_UNIT:r30_keep_r30r1_consume:VERIFY_HASH;units=1",
+      "fence": 44,
+      "last_progress": 1796293672180
+    },
+    {
+      "task_id": "schema",
+      "status": "BLOCKED",
+      "steps": 2,
+      "blocked_reason": "NO_NEW_EVENT:NO_OUTPUT;cursor=2,latest=3633180",
+      "wait_kind": "NO_NEW_EVENT",
+      "wait_detail": "NO_OUTPUT;cursor=2,latest=3633180",
+      "fence": 14,
+      "last_progress": 1796293441016
+    },
+    {
+      "task_id": "schema-base",
+      "status": "BLOCKED",
+      "steps": 0,
+      "blocked_reason": "NO_NEW_EVENT:NO_OUTPUT;cursor=0,latest=3633180",
+      "wait_kind": "NO_NEW_EVENT",
+      "wait_detail": "NO_OUTPUT;cursor=0,latest=3633180",
+      "fence": 12,
+      "last_progress": 0
+    },
+    {
+      "task_id": "sealed-planner",
+      "status": "BLOCKED",
+      "steps": 1,
+      "blocked_reason": "NO_NEW_EVENT:cursor=3633180,latest=3633180",
+      "wait_kind": "NO_NEW_EVENT",
+      "wait_detail": "cursor=3633180,latest=3633180",
+      "fence": 12,
+      "last_progress": 1796293540046
+    },
+    {
+      "task_id": "seed-incumbent",
+      "status": "YIELDED",
+      "steps": 10,
+      "blocked_reason": null,
+      "wait_kind": "PROGRESS",
+      "wait_detail": "units=1",
+      "fence": 12,
+      "last_progress": 1796293669443
+    },
+    {
+      "task_id": "shadow-recover",
+      "status": "BLOCKED",
+      "steps": 1,
+      "blocked_reason": "NO_NEW_EVENT:cursor=3633180,latest=3633180",
+      "wait_kind": "NO_NEW_EVENT",
+      "wait_detail": "cursor=3633180,latest=3633180",
+      "fence": 12,
+      "last_progress": 1796293544781
+    },
+    {
+      "task_id": "su1-certificate",
+      "status": "BLOCKED",
+      "steps": 1,
+      "blocked_reason": "NO_NEW_EVENT:cursor=3633180,latest=3633180",
+      "wait_kind": "NO_NEW_EVENT",
+      "wait_detail": "cursor=3633180,latest=3633180",
+      "fence": 12,
+      "last_progress": 1796293546505
+    },
+    {
+      "task_id": "su2-certificate",
+      "status": "BLOCKED",
+      "steps": 1,
+      "blocked_reason": "NO_NEW_EVENT:cursor=3633180,latest=3633180",
+      "wait_kind": "NO_NEW_EVENT",
+      "wait_detail": "cursor=3633180,latest=3633180",
+      "fence": 12,
+      "last_progress": 1796293547826
+    },
+    {
+      "task_id": "su2-mainline",
+      "status": "BLOCKED",
+      "steps": 1,
+      "blocked_reason": "NO_NEW_EVENT:cursor=3633180,latest=3633180",
+      "wait_kind": "NO_NEW_EVENT",
+      "wait_detail": "cursor=3633180,latest=3633180",
+      "fence": 12,
+      "last_progress": 1796293550269
+    },
+    {
+      "task_id": "warm-candidates",
+      "status": "BLOCKED",
+      "steps": 0,
+      "blocked_reason": "NO_NEW_EVENT:NO_OUTPUT;cursor=0,latest=3633180",
+      "wait_kind": "NO_NEW_EVENT",
+      "wait_detail": "NO_OUTPUT;cursor=0,latest=3633180",
+      "fence": 3,
+      "last_progress": 0
+    }
+  ],
+  "claim": [
+    {
+      "state_key": "b06_test_first_claim_d27fc8aafa5c6c039fcaea50683ff29b373e79acfb34bd52ec6ec596606dc378",
+      "value": "{\"budgetAfterMs\":580,\"budgetBeforeMs\":582,\"fence\":1,\"owner\":\"4b5f30d2-46c7-4646-8854-47e64a78d8a6\",\"result\":\"CLAIMED\",\"slot\":\"TRAIN_CANDIDATE\",\"sourceCommit\":\"05e09c2bf3319f0bd67704c9abd671f905086714\",\"task\":\"d27fc8aafa5c6c039fcaea50683ff29b373e79acfb34bd52ec6ec596606dc378\"}"
+    },
+    {
+      "state_key": "b06_test_first_claim_ad9d055a709d5fd9bdfb2ca58276e4315a287f43c9ef9f6639ca1e9e91b893ef",
+      "value": "{\"budgetAfterMs\":434,\"budgetBeforeMs\":435,\"fence\":1,\"owner\":\"4b5f30d2-46c7-4646-8854-47e64a78d8a6\",\"result\":\"CLAIMED\",\"slot\":\"TRAIN_CANDIDATE\",\"sourceCommit\":\"05e09c2bf3319f0bd67704c9abd671f905086714\",\"task\":\"ad9d055a709d5fd9bdfb2ca58276e4315a287f43c9ef9f6639ca1e9e91b893ef\"}"
+    },
+    {
+      "state_key": "b06_test_first_claim_7c8b3c24df782b2440298729957975f82992f68e6f5e0b9685285b772e37b573",
+      "value": "{\"budgetAfterMs\":307,\"budgetBeforeMs\":308,\"fence\":1,\"owner\":\"4b5f30d2-46c7-4646-8854-47e64a78d8a6\",\"result\":\"CLAIMED\",\"slot\":\"TRAIN_CANDIDATE\",\"sourceCommit\":\"05e09c2bf3319f0bd67704c9abd671f905086714\",\"task\":\"7c8b3c24df782b2440298729957975f82992f68e6f5e0b9685285b772e37b573\"}"
+    },
+    {
+      "state_key": "b06_test_first_claim_61f0f09c839d15d5ea275446b205d2c5e1c7b1d6e3923714452e19eecd3f0dab",
+      "value": "{\"budgetAfterMs\":500,\"budgetBeforeMs\":503,\"fence\":1,\"owner\":\"4b5f30d2-46c7-4646-8854-47e64a78d8a6\",\"result\":\"CLAIMED\",\"slot\":\"TRAIN_CANDIDATE\",\"sourceCommit\":\"05e09c2bf3319f0bd67704c9abd671f905086714\",\"task\":\"61f0f09c839d15d5ea275446b205d2c5e1c7b1d6e3923714452e19eecd3f0dab\"}"
+    },
+    {
+      "state_key": "b06_test_first_claim_1911712d3bd74a928fd22efa60a6c9c2b5d40d29c029966225ca0e78f44edc15",
+      "value": "{\"budgetAfterMs\":398,\"budgetBeforeMs\":398,\"fence\":1,\"owner\":\"4b5f30d2-46c7-4646-8854-47e64a78d8a6\",\"result\":\"CLAIMED\",\"slot\":\"TRAIN_CANDIDATE\",\"sourceCommit\":\"05e09c2bf3319f0bd67704c9abd671f905086714\",\"task\":\"1911712d3bd74a928fd22efa60a6c9c2b5d40d29c029966225ca0e78f44edc15\"}"
+    },
+    {
+      "state_key": "b06_test_first_claim_8754cb1ff5bb90bd5993a8a14d13852f2376515d8d243f0e381c6f50e8d4b0be",
+      "value": "{\"budgetAfterMs\":439,\"budgetBeforeMs\":440,\"fence\":1,\"owner\":\"4b5f30d2-46c7-4646-8854-47e64a78d8a6\",\"result\":\"CLAIMED\",\"slot\":\"TRAIN_CANDIDATE\",\"sourceCommit\":\"05e09c2bf3319f0bd67704c9abd671f905086714\",\"task\":\"8754cb1ff5bb90bd5993a8a14d13852f2376515d8d243f0e381c6f50e8d4b0be\"}"
+    },
+    {
+      "state_key": "b06_test_first_claim_04d96fa7988b0c78eaff762fc944394dc662a2425dba277aad4bb993067ed212",
+      "value": "{\"budgetAfterMs\":314,\"budgetBeforeMs\":315,\"fence\":1,\"owner\":\"4b5f30d2-46c7-4646-8854-47e64a78d8a6\",\"result\":\"CLAIMED\",\"slot\":\"TRAIN_CANDIDATE\",\"sourceCommit\":\"05e09c2bf3319f0bd67704c9abd671f905086714\",\"task\":\"04d96fa7988b0c78eaff762fc944394dc662a2425dba277aad4bb993067ed212\"}"
+    },
+    {
+      "state_key": "b06_test_first_claim_b7846c7f8d34bebd533cb045180925597e5d629601b97190493ab7d43b52f7e0",
+      "value": "{\"budgetAfterMs\":398,\"budgetBeforeMs\":400,\"fence\":1,\"owner\":\"4b5f30d2-46c7-4646-8854-47e64a78d8a6\",\"result\":\"CLAIMED\",\"slot\":\"TRAIN_CANDIDATE\",\"sourceCommit\":\"05e09c2bf3319f0bd67704c9abd671f905086714\",\"task\":\"b7846c7f8d34bebd533cb045180925597e5d629601b97190493ab7d43b52f7e0\"}"
+    },
+    {
+      "state_key": "b06_test_first_claim_d488f983d335cac4f53ed227081aa1c51552be31bb8174a94b3bb2d6db39803b",
+      "value": "{\"budgetAfterMs\":483,\"budgetBeforeMs\":484,\"fence\":1,\"owner\":\"4b5f30d2-46c7-4646-8854-47e64a78d8a6\",\"result\":\"CLAIMED\",\"slot\":\"TRAIN_CANDIDATE\",\"sourceCommit\":\"05e09c2bf3319f0bd67704c9abd671f905086714\",\"task\":\"d488f983d335cac4f53ed227081aa1c51552be31bb8174a94b3bb2d6db39803b\"}"
+    },
+    {
+      "state_key": "b06_test_first_claim_cdd5a72dc5f5956635c87426302168cafd72e0d05780954b1c486b8dc3d6f633",
+      "value": "{\"budgetAfterMs\":395,\"budgetBeforeMs\":395,\"fence\":1,\"owner\":\"4b5f30d2-46c7-4646-8854-47e64a78d8a6\",\"result\":\"CLAIMED\",\"slot\":\"TRAIN_CANDIDATE\",\"sourceCommit\":\"05e09c2bf3319f0bd67704c9abd671f905086714\",\"task\":\"cdd5a72dc5f5956635c87426302168cafd72e0d05780954b1c486b8dc3d6f633\"}"
+    },
+    {
+      "state_key": "b06_test_first_claim_1fe12ba1788be81458dfa231155f823c0e3732eaa4add63d230abc632bc3e0fe",
+      "value": "{\"budgetAfterMs\":487,\"budgetBeforeMs\":487,\"fence\":1,\"owner\":\"4b5f30d2-46c7-4646-8854-47e64a78d8a6\",\"result\":\"CLAIMED\",\"slot\":\"TRAIN_CANDIDATE\",\"sourceCommit\":\"05e09c2bf3319f0bd67704c9abd671f905086714\",\"task\":\"1fe12ba1788be81458dfa231155f823c0e3732eaa4add63d230abc632bc3e0fe\"}"
+    },
+    {
+      "state_key": "r342_director_wait_POST",
+      "value": "05e09c2bf3319f0bd67704c9abd671f905086714|INFRA_QUEUE|R975_POST_PROJECT_ATOMIC|ADMISSION|ROLLED_BACK"
+    },
+    {
+      "state_key": "r342_director_wait_MATRIX",
+      "value": "05e09c2bf3319f0bd67704c9abd671f905086714|INFRA_QUEUE|CP12_MATRIX_EXPIRE|ADMISSION|ROLLED_BACK"
+    },
+    {
+      "state_key": "r911_research_sql_gate",
+      "value": "PASS"
+    },
+    {
+      "state_key": "r911_research_sql_gate_at",
+      "value": "1796293573507"
+    },
+    {
+      "state_key": "r342_director_wait_IMPORT",
+      "value": "05e09c2bf3319f0bd67704c9abd671f905086714|INFRA_QUEUE|CP12_FAMILY_WHEEL|ADMISSION|ROLLED_BACK"
+    },
+    {
+      "state_key": "r342_director_wait_TRAIN",
+      "value": "05e09c2bf3319f0bd67704c9abd671f905086714|INFRA_QUEUE|R343_ROLLING_FREEZE_PLAN|ADMISSION|ROLLED_BACK"
+    },
+    {
+      "state_key": "b06_test_first_claim_bad73984ec339fb87f163dba162351df10c3a49a910f149d14447fb8e01eedb7",
+      "value": "{\"budgetAfterMs\":296,\"budgetBeforeMs\":297,\"fence\":1,\"owner\":\"4b5f30d2-46c7-4646-8854-47e64a78d8a6\",\"result\":\"CLAIMED\",\"slot\":\"TRAIN_CANDIDATE\",\"sourceCommit\":\"05e09c2bf3319f0bd67704c9abd671f905086714\",\"task\":\"bad73984ec339fb87f163dba162351df10c3a49a910f149d14447fb8e01eedb7\"}"
+    },
+    {
+      "state_key": "b06_test_first_claim_c31349b6c809f126cb9c32a0da18feded135a9d9de8072c1d17f8582446dce93",
+      "value": "{\"budgetAfterMs\":270,\"budgetBeforeMs\":270,\"fence\":1,\"owner\":\"4b5f30d2-46c7-4646-8854-47e64a78d8a6\",\"result\":\"CLAIMED\",\"slot\":\"TRAIN_CANDIDATE\",\"sourceCommit\":\"05e09c2bf3319f0bd67704c9abd671f905086714\",\"task\":\"c31349b6c809f126cb9c32a0da18feded135a9d9de8072c1d17f8582446dce93\"}"
+    },
+    {
+      "state_key": "b06_test_first_claim_2b109c8ed2fd43cd9092986556ad8b1397e8aabe851f7f6d8035a4932914c88f",
+      "value": "{\"budgetAfterMs\":605,\"budgetBeforeMs\":605,\"fence\":1,\"owner\":\"4b5f30d2-46c7-4646-8854-47e64a78d8a6\",\"result\":\"CLAIMED\",\"slot\":\"TRAIN_CANDIDATE\",\"sourceCommit\":\"05e09c2bf3319f0bd67704c9abd671f905086714\",\"task\":\"2b109c8ed2fd43cd9092986556ad8b1397e8aabe851f7f6d8035a4932914c88f\"}"
+    },
+    {
+      "state_key": "b06_test_first_claim_a4c61361beddbcd46415bdcd5b36a1ab7f6bac4f8c5dc0ba9f3bfcb49078cdee",
+      "value": "{\"budgetAfterMs\":396,\"budgetBeforeMs\":396,\"fence\":1,\"owner\":\"4b5f30d2-46c7-4646-8854-47e64a78d8a6\",\"result\":\"CLAIMED\",\"slot\":\"TRAIN_CANDIDATE\",\"sourceCommit\":\"05e09c2bf3319f0bd67704c9abd671f905086714\",\"task\":\"a4c61361beddbcd46415bdcd5b36a1ab7f6bac4f8c5dc0ba9f3bfcb49078cdee\"}"
+    },
+    {
+      "state_key": "b06_test_first_claim_3effbacca1d96e0dec36501044dd21a0fb2b919f21c06af031f57538afe6c922",
+      "value": "{\"budgetAfterMs\":596,\"budgetBeforeMs\":597,\"fence\":1,\"owner\":\"4b5f30d2-46c7-4646-8854-47e64a78d8a6\",\"result\":\"CLAIMED\",\"slot\":\"TRAIN_CANDIDATE\",\"sourceCommit\":\"05e09c2bf3319f0bd67704c9abd671f905086714\",\"task\":\"3effbacca1d96e0dec36501044dd21a0fb2b919f21c06af031f57538afe6c922\"}"
+    },
+    {
+      "state_key": "b06_test_first_claim_726ffaebfb512bfc2f670846b78fe7e88874ff07dda92a95d4755a90436a16e5",
+      "value": "{\"budgetAfterMs\":431,\"budgetBeforeMs\":432,\"fence\":1,\"owner\":\"4b5f30d2-46c7-4646-8854-47e64a78d8a6\",\"result\":\"CLAIMED\",\"slot\":\"TRAIN_CANDIDATE\",\"sourceCommit\":\"05e09c2bf3319f0bd67704c9abd671f905086714\",\"task\":\"726ffaebfb512bfc2f670846b78fe7e88874ff07dda92a95d4755a90436a16e5\"}"
+    },
+    {
+      "state_key": "r344_development_admission",
+      "value": "{\"budgetBeforeMs\":242,\"minimumMs\":250,\"result\":\"YIELD_BEFORE_CLAIM\",\"slot\":\"TRAIN_CANDIDATE\",\"sourceCommit\":\"05e09c2bf3319f0bd67704c9abd671f905086714\"}"
+    },
+    {
+      "state_key": "b06_test_first_claim_3973b85763a1a6c43abe0eeab3cf8910d8078c9c1cac00454a353b2effca4291",
+      "value": "{\"budgetAfterMs\":516,\"budgetBeforeMs\":517,\"fence\":1,\"owner\":\"4b5f30d2-46c7-4646-8854-47e64a78d8a6\",\"result\":\"CLAIMED\",\"slot\":\"TRAIN_CANDIDATE\",\"sourceCommit\":\"05e09c2bf3319f0bd67704c9abd671f905086714\",\"task\":\"3973b85763a1a6c43abe0eeab3cf8910d8078c9c1cac00454a353b2effca4291\"}"
+    },
+    {
+      "state_key": "b06_test_first_claim_c8e4c0fb6864f7f582071a762c79cf2e549e959797222714bbce2111f0b39c7e",
+      "value": "{\"budgetAfterMs\":312,\"budgetBeforeMs\":312,\"fence\":1,\"owner\":\"4b5f30d2-46c7-4646-8854-47e64a78d8a6\",\"result\":\"CLAIMED\",\"slot\":\"TRAIN_CANDIDATE\",\"sourceCommit\":\"05e09c2bf3319f0bd67704c9abd671f905086714\",\"task\":\"c8e4c0fb6864f7f582071a762c79cf2e549e959797222714bbce2111f0b39c7e\"}"
+    },
+    {
+      "state_key": "r344_director_train_admission",
+      "value": "05e09c2bf3319f0bd67704c9abd671f905086714|TRAIN|515|183|1"
+    },
+    {
+      "state_key": "r912_research_continuity_status",
+      "value": "PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=21/22|lane=13|outcome=R952_PENDING|advanced=4|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0"
+    },
+    {
+      "state_key": "r912_research_continuity_at",
+      "value": "1796293674465"
+    },
+    {
+      "state_key": "r344_lane13_training_admission",
+      "value": "05e09c2bf3319f0bd67704c9abd671f905086714|94ef0651640d7b831986b1cf86c84c5b11eb549eb64ce239fe7aa0441777d832|4b5f30d2-46c7-4646-8854-47e64a78d8a6|112|850|843|693|R952_PENDING|advanced=4"
+    },
+    {
+      "state_key": "r344_runtime_training_admission",
+      "value": "05e09c2bf3319f0bd67704c9abd671f905086714|modern-research-continuity|06a65bf9-7ecc-47a8-a38d-119c51441efb|159|850|403|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=21/22|lane=13|outcome=R952_PENDING|advanced=4|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0|developmentCommitted=NUMERICAL|ad9d055a709d5fd9bdfb2ca58276e4315a287f43c9ef9f6639ca1e9e91b893ef|27"
+    },
+    {
+      "state_key": "cp11_training_subslot",
+      "value": "2"
+    },
+    {
+      "state_key": "r344_development_claim",
+      "value": "{\"budgetAfterMs\":317,\"budgetBeforeMs\":318,\"fence\":22,\"owner\":\"4b5f30d2-46c7-4646-8854-47e64a78d8a6\",\"result\":\"CLAIMED\",\"slot\":\"TRAIN_CANDIDATE\",\"sourceCommit\":\"05e09c2bf3319f0bd67704c9abd671f905086714\",\"task\":\"04d96fa7988b0c78eaff762fc944394dc662a2425dba277aad4bb993067ed212\"}"
+    }
+  ],
+  "train": [
+    {
+      "kind": "TRAIN_CANDIDATE",
+      "candidate_id": "CP12-FAMILY-872002fb10d1f206e96eae54",
+      "status": "COMPLETED",
+      "attempt_count": 25,
+      "generation": 25,
+      "cursor": "FEATURES|1320|a3cd1d7b9ba1e36922a4eb02cd216052317f0db4df8ca6b25a383ba341b55d4f",
+      "error": ""
+    },
+    {
+      "kind": "TRAIN_CANDIDATE",
+      "candidate_id": "CP12-FAMILY-53ed50b1523d35543fa0d742",
+      "status": "COMPLETED",
+      "attempt_count": 27,
+      "generation": 27,
+      "cursor": "TRAIN|16|755|93eee07335e9211492e5648e4a99b71e0acd18477630b85b2686be57ed46eb8a",
+      "error": ""
+    },
+    {
+      "kind": "TRAIN_CANDIDATE",
+      "candidate_id": "CP12-FAMILY-364bda9c1c0dd497fb772528",
+      "status": "COMPLETED",
+      "attempt_count": 24,
+      "generation": 24,
+      "cursor": "VALIDATE|17|879|a2a0f7fc402833fd5b2ce7f1f79e7b23493b4cb841b81997bd35368ce4b6559a",
+      "error": ""
+    },
+    {
+      "kind": "TRAIN_CANDIDATE",
+      "candidate_id": "CP12-FAMILY-1993d833a4dc6c7fec31deeb",
+      "status": "COMPLETED",
+      "attempt_count": 21,
+      "generation": 21,
+      "cursor": "FEATURES|999|4d664853073c28207996bd17e7ea475202cf8550a90afa0a7659535286b1b737",
+      "error": ""
+    },
+    {
+      "kind": "TRAIN_CANDIDATE",
+      "candidate_id": "CP12-FAMILY-46e9385a671799e85d0faa45",
+      "status": "COMPLETED",
+      "attempt_count": 26,
+      "generation": 26,
+      "cursor": "TRAIN|16|346|29756f15d291944392266b58bdb229532a8a6c4088985288ad0b67dd17c8ded8",
+      "error": ""
+    },
+    {
+      "kind": "MAINTENANCE",
+      "candidate_id": "lane:13",
+      "status": "RUNNING",
+      "attempt_count": 113,
+      "generation": 113,
+      "cursor": "",
+      "error": "R952_PENDING|advanced=4"
+    },
+    {
+      "kind": "TRAIN_CANDIDATE",
+      "candidate_id": "CP12-FAMILY-9b36309c793350ed32aa1aa3",
+      "status": "YIELDED",
+      "attempt_count": 23,
+      "generation": 23,
+      "cursor": "FEATURES|1216|007ed05800e594c6a3fad9c1e7d0785f1e7767f778d811bd9d6afb9853f4fa59",
+      "error": "TRAIN_FEATURE_PAGE"
+    },
+    {
+      "kind": "TRAIN_CANDIDATE",
+      "candidate_id": "CP12-FAMILY-f0f49290b8fcab8188deb631",
+      "status": "RUNNING",
+      "attempt_count": 22,
+      "generation": 22,
+      "cursor": "FEATURES|896|e2bb8dff470442cc4210a41929e2173cad69dd9cf074b47bce3778488655c365",
+      "error": "TRAIN_FEATURE_PAGE"
+    },
+    {
+      "kind": "TRAIN_CANDIDATE",
+      "candidate_id": "CP12-FAMILY-01fccfc03253031d24dadbc6",
+      "status": "YIELDED",
+      "attempt_count": 16,
+      "generation": 16,
+      "cursor": "FEATURES|405|009cac4fab0dcc11e1e534e1966723d14ff2d0dfcc478798b48b5946c89895e3",
+      "error": "TRAIN_FEATURE_PAGE"
+    },
+    {
+      "kind": "TRAIN_CANDIDATE",
+      "candidate_id": "CP12-FAMILY-b1adc4c5c8d1977aa05280a0",
+      "status": "YIELDED",
+      "attempt_count": 14,
+      "generation": 14,
+      "cursor": "FEATURES|896|69952c74bd9193beb32a680527b29174f189aae7ddde88f11a93d66e7984d2af",
+      "error": "TRAIN_FEATURE_PAGE"
+    },
+    {
+      "kind": "TRAIN_CANDIDATE",
+      "candidate_id": "CP12-FAMILY-254ea29661040991e369f9d1",
+      "status": "YIELDED",
+      "attempt_count": 14,
+      "generation": 14,
+      "cursor": "FEATURES|896|bf2ac24a59fb834d7a3d8f9d16638f57816330c494ed8e88b0fdc0c227462de1",
+      "error": "TRAIN_FEATURE_PAGE"
+    },
+    {
+      "kind": "TRAIN_CANDIDATE",
+      "candidate_id": "CP12-FAMILY-ebfcc38e32ef9155cf4cbae7",
+      "status": "YIELDED",
+      "attempt_count": 14,
+      "generation": 14,
+      "cursor": "FEATURES|896|c58c4716b9ed1048d0d6954945c1bff6a54365b3548c225544129f7f216b0677",
+      "error": "TRAIN_FEATURE_PAGE"
+    },
+    {
+      "kind": "TRAIN_CANDIDATE",
+      "candidate_id": "CP12-FAMILY-007b63200d89240e212d5198",
+      "status": "YIELDED",
+      "attempt_count": 10,
+      "generation": 10,
+      "cursor": "FEATURES|640|1a356395962ffbb9528245ea9e6d0815dbaab4e7a4c808cb01524a41b525a759",
+      "error": "TRAIN_FEATURE_PAGE"
+    },
+    {
+      "kind": "TRAIN_CANDIDATE",
+      "candidate_id": "CP12-FAMILY-0d97f4fef6660ed98f40cdb2",
+      "status": "YIELDED",
+      "attempt_count": 9,
+      "generation": 9,
+      "cursor": "FEATURES|576|3b56422214f232793e4c26e5e0a1f912326be8a283088c379c96a55997c28ebf",
+      "error": "TRAIN_FEATURE_PAGE"
+    },
+    {
+      "kind": "TRAIN_CANDIDATE",
+      "candidate_id": "CP12-FAMILY-6e8c1dc1637d77b115634ff0",
+      "status": "YIELDED",
+      "attempt_count": 9,
+      "generation": 9,
+      "cursor": "FEATURES|576|5b13338606119b85cde04241280020b563c075ee751e8f7c9172ad26a8614fa3",
+      "error": "TRAIN_FEATURE_PAGE"
+    },
+    {
+      "kind": "TRAIN_CANDIDATE",
+      "candidate_id": "CP12-FAMILY-7f3e4de4671052c0993e724a",
+      "status": "YIELDED",
+      "attempt_count": 8,
+      "generation": 8,
+      "cursor": "FEATURES|512|8c054ca5e2fa92d38c13268e4f0ceafc489b71e9a2d47f56a3650acc3994b37f",
+      "error": "TRAIN_FEATURE_PAGE"
+    },
+    {
+      "kind": "TRAIN_CANDIDATE",
+      "candidate_id": "CP12-FAMILY-c997d2a20fe7adf2fd25ea01",
+      "status": "YIELDED",
+      "attempt_count": 8,
+      "generation": 8,
+      "cursor": "FEATURES|512|8a3c07dbf6046aac615730c1baa8171598c7f600dad6b3f58453876fc9fa954f",
+      "error": "TRAIN_FEATURE_PAGE"
+    },
+    {
+      "kind": "TRAIN_CANDIDATE",
+      "candidate_id": "CP12-FAMILY-5cf823977a24cef2b339f9d6",
+      "status": "YIELDED",
+      "attempt_count": 5,
+      "generation": 5,
+      "cursor": "FEATURES|288|ceffdda499ad2fe973919604fd4a7a66e7d9f9a139294bef2f5d23ce35c49fcb",
+      "error": "TRAIN_FEATURE_PAGE"
+    },
+    {
+      "kind": "TRAIN_CANDIDATE",
+      "candidate_id": "CP12-FAMILY-3df5c0a347965ee5d558bf6a",
+      "status": "YIELDED",
+      "attempt_count": 2,
+      "generation": 2,
+      "cursor": "FEATURES|128|fbd140c421b30bc626fb9ae5c0a5e7c21a2c1d0f69774ebc0e158242eb203d56",
+      "error": "TRAIN_FEATURE_PAGE"
+    },
+    {
+      "kind": "TRAIN_CANDIDATE",
+      "candidate_id": "CP12-FAMILY-a19ef7174160d67beaf75a69",
+      "status": "YIELDED",
+      "attempt_count": 2,
+      "generation": 2,
+      "cursor": "FEATURES|38|42b47e5b2e89e0d9c12d5be50f8b17ba13c163fc58c65dcbf3744485651a10a9",
+      "error": "TRAIN_FEATURE_PAGE"
+    },
+    {
+      "kind": "TRAIN_CANDIDATE",
+      "candidate_id": "CP12-FAMILY-38669f5f8d2389dcbe06163e",
+      "status": "PENDING",
+      "attempt_count": 0,
+      "generation": 0,
+      "cursor": "",
+      "error": ""
+    }
+  ],
+  "legacyJournal": [
+    {
+      "domain": "CRITICAL",
+      "status": "COMPLETED",
+      "n": 204
+    },
+    {
+      "domain": "LEGACY",
+      "status": "COMPLETED",
+      "n": 86
+    },
+    {
+      "domain": "R31_UPGRADE:R26_RUNTIME_SCHEMA:428b7902f104478c",
+      "status": "COMPLETED",
+      "n": 6
+    },
+    {
+      "domain": "R341_ANALYSIS_INPUT",
+      "status": "COMPLETED",
+      "n": 1
+    },
+    {
+      "domain": "R341_OBSERVATION_SCOPE",
+      "status": "COMPLETED",
+      "n": 1
+    },
+    {
+      "domain": "REALTIME_R31_TIMING",
+      "status": "COMPLETED",
+      "n": 1
+    },
+    {
+      "domain": "RESEARCH",
+      "status": "COMPLETED",
+      "n": 233
+    },
+    {
+      "domain": "RESEARCH_R31_ATOMNET_PUBLICATION",
+      "status": "COMPLETED",
+      "n": 2
+    },
+    {
+      "domain": "RESEARCH_R31_ATOM_PUBLICATION",
+      "status": "COMPLETED",
+      "n": 1
+    },
+    {
+      "domain": "RESEARCH_R31_EVOLUTION_PUBLICATION",
+      "status": "COMPLETED",
+      "n": 1
+    },
+    {
+      "domain": "RESEARCH_R31_FEEDBACK",
+      "status": "COMPLETED",
+      "n": 1
+    },
+    {
+      "domain": "RESEARCH_R31_HISTORY_IMPORT",
+      "status": "COMPLETED",
+      "n": 1
+    },
+    {
+      "domain": "RESEARCH_R31_LIFECYCLE",
+      "status": "COMPLETED",
+      "n": 253
+    },
+    {
+      "domain": "RESEARCH_R31_MAINLINE_CHOICE",
+      "status": "COMPLETED",
+      "n": 3
+    },
+    {
+      "domain": "RESEARCH_R31_MODEL_PUBLICATION",
+      "status": "COMPLETED",
+      "n": 2
+    },
+    {
+      "domain": "RESEARCH_R31_OBSERVATION",
+      "status": "COMPLETED",
+      "n": 1
+    },
+    {
+      "domain": "RESEARCH_R31_PLATFORM_PREREQUISITES",
+      "status": "COMPLETED",
+      "n": 1
+    },
+    {
+      "domain": "RESEARCH_R31_QUALIFICATION_RECEIPT",
+      "status": "COMPLETED",
+      "n": 1
+    },
+    {
+      "domain": "RESEARCH_R31_SOURCE_JOURNAL",
+      "status": "COMPLETED",
+      "n": 1
+    },
+    {
+      "domain": "RESEARCH_R31_WARM_PUBLICATION",
+      "status": "COMPLETED",
+      "n": 1
+    },
+    {
+      "domain": "RESEARCH_R31_WRITE",
+      "status": "COMPLETED",
+      "n": 1
+    },
+    {
+      "domain": "RESEARCH_R335_CHECKPOINT_RECOVERY",
+      "status": "COMPLETED",
+      "n": 1
+    },
+    {
+      "domain": "RESEARCH_R335_FAULT_ORIGINAL",
+      "status": "COMPLETED",
+      "n": 1
+    },
+    {
+      "domain": "RESEARCH_R342_COLD_REBIRTH",
+      "status": "COMPLETED",
+      "n": 7
+    },
+    {
+      "domain": "RESEARCH_R342_TYPED_RULE",
+      "status": "COMPLETED",
+      "n": 9
+    }
+  ],
+  "schema": [
+    {
+      "name": "b03_schema_meta"
+    },
+    {
+      "name": "v50_schema_meta"
+    },
+    {
+      "name": "v57_schema_domain_r926"
+    },
+    {
+      "name": "v57_schema_migration_journal_r926"
+    },
+    {
+      "name": "r31_runtime_fault"
+    },
+    {
+      "name": "r335_fault_original"
+    },
+    {
+      "name": "r335_fault_archive_work"
+    },
+    {
+      "name": "research_atom_schema_v41_r335_pending"
+    },
+    {
+      "name": "research_atom_schema_v41"
+    },
+    {
+      "name": "v57_batch34_schema_meta_r930"
+    },
+    {
+      "name": "su1_schema_revision"
+    },
+    {
+      "name": "r34_schema_unit_run"
+    },
+    {
+      "name": "r34_schema_unit_receipt"
+    },
+    {
+      "name": "r34_runtime_startup_seal"
+    },
+    {
+      "name": "r31_startup_checkpoint_source"
+    },
+    {
+      "name": "r31_startup_checkpoint_receipt"
+    }
+  ],
+  "lease": [
+    {
+      "task_id": "modern-research-continuity",
+      "owner_epoch": "06a65bf9-7ecc-47a8-a38d-119c51441efb",
+      "fence": 160,
+      "boot_id": "KERNEL_BOOT:b43fb3e4-7947-4810-9745-71f7f6224604",
+      "deadline_elapsed_ms": 0,
+      "next_elapsed_ms": 0
+    },
+    {
+      "task_id": "schema",
+      "owner_epoch": "06a65bf9-7ecc-47a8-a38d-119c51441efb",
+      "fence": 14,
+      "boot_id": "KERNEL_BOOT:b43fb3e4-7947-4810-9745-71f7f6224604",
+      "deadline_elapsed_ms": 0,
+      "next_elapsed_ms": 699333
+    }
+  ]
+}

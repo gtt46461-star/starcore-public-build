@@ -1,0 +1,42 @@
+{
+  "artifact": 15707381461,
+  "zipSha256": "e36599221f3510fa90b7b4f49e97894a45b33ce4c6696ed4ef8d0ae75fe6de3d",
+  "run": 47081555455,
+  "formalRun": 47078168447,
+  "observedSource": {
+    "sourceCommit": "05e09c2bf3319f0bd67704c9abd671f905086714",
+    "sourceTree": "00960477e8e6d48ea3ccc7a2e6c4bcd638a31f9d",
+    "apkSha256": "874410e72eb52046f52619f9096b339e81f5e32db1a2d6d3213b6dcd5c2a9e70",
+    "run": "47078168447",
+    "batch": "B06",
+    "case": "owner",
+    "event": "CASE_ENTER"
+  },
+  "latestSchema": [
+    {
+      "elapsedMs": 330056,
+      "state": "critical=READY@12991ms/error=|criticalStamp=STAMP_MISSING|research=READY|researchOwnerError=|legacy=LEGACY_SCHEMA_RECONCILE@0ms/error="
+    }
+  ],
+  "latestJournal": [
+    "LEGACY|COMPLETED|75",
+    "LEGACY|COMPLETED|86"
+  ],
+  "committedSchema": [
+    {
+      "step": "LEGACY_MAIN_CHAIN_R31_V1",
+      "schemaHash": "124e5f6f5f0145c8f7728b876e40586d9d02176b5e6f0d877b89e4d2d50d1b76",
+      "domain": "LEGACY",
+      "revision": 2,
+      "status": "COMPLETED",
+      "elapsedMs": 351562
+    }
+  ],
+  "competition": [],
+  "ownerSamples": 0,
+  "progress": {},
+  "nativePass": false,
+  "errors": [
+    "java.lang.AssertionError: Original Health writer could not admit research: {faultArchiveRequestGeneration=0, faultArchiveLastDetail=STARTUP_SCAN, checkpointRecoveryR335={pendingSignals=0, droppedSignals=0, lastState=STARTUP_WAIT, scope=CURRENT_PROCESS_DIAGNOSTIC; DURABLE_COUNTS_ARE_SEPARATE}, faultArchiveState=STARTUP_SCAN, faultArchiveObservedElapsedMs=0, faultArchiveNextElapsedMs=0, faultArchiveRetiredThisPage=0, faultArchiveSignalAck=0, observerPid=2292, observerProcessSession=67108fb1-6e5b-4"
+  ]
+}

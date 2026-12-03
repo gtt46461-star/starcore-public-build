@@ -1,0 +1,39 @@
+{
+  "product": {
+    "sourceCommit": "05e09c2bf3319f0bd67704c9abd671f905086714",
+    "run": 47078168447,
+    "archiveId": 15706676255,
+    "zipSha256": "c975c54bd3e057ff51734256d742570b5c8be53f64dde43fe56291460a852222",
+    "apkBytes": 30052463,
+    "apkSha256": "874410e72eb52046f52619f9096b339e81f5e32db1a2d6d3213b6dcd5c2a9e70",
+    "certificateSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+    "package": "com.starcore.research.r13",
+    "versionCode": 577311261,
+    "buildReceiptSha256": "369a9a62894f34b18057627a57fa07ff95910a5351ffe4e2b0bac2e119961f89"
+  },
+  "instrumentation": {
+    "sourceCommit": "05e09c2bf3319f0bd67704c9abd671f905086714",
+    "run": 47078168447,
+    "archiveId": 15705882252,
+    "zipSha256": "ae2ca64ae1c8f0f5bd59f5b7771ce5f5b89bd8b2f388d10c08387c1333303b6f",
+    "apkBytes": 3012955,
+    "apkSha256": "557e47d4e82a6e1e2d23d5a81a9d037f6cac0ed109338012ecd4cfec02c1a84e",
+    "certificateSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+    "package": "com.starcore.research.r13.test",
+    "dexSymbols": [
+      "originalKernelsRecoverIdenticalNumericalStatesAndValidation",
+      "runtimeOwnerTrainsAndFreezesIndependentFamilies",
+      "expertTrainsFromExactFrozenTeacherContexts",
+      "changingInputProtocolOrFenceCannotPublishTraining",
+      "stageAndKillInsideOriginalFeatureTransaction",
+      "reopenRollbackCommitAndKillAfterFeaturePage",
+      "resumeTheCommittedFeaturePageAndFinishOriginalModel",
+      "finishTheSameFrozenInputWithoutInterruption",
+      "originalRuleRejectsMissingAndCorruptBytesThenTrainsOneExactSuccessor",
+      "originalPendingSuccessorsClaimAndProduceTheirOwnDevelopmentReceipts",
+      "r344B06OwnerState",
+      "ownerResourceWindow",
+      "TRAIN_INFRASTRUCTURE_RECEIPT_LEASE_CHANGED"
+    ]
+  }
+}

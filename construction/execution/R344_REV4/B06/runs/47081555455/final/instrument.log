@@ -1,0 +1,78 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R344B06TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.r952.R344B06TrainingNativeTest:
+INSTRUMENTATION_STATUS: test=runtimeOwnerTrainsAndFreezesIndependentFamilies
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"05e09c2bf3319f0bd67704c9abd671f905086714","sourceTree":"00960477e8e6d48ea3ccc7a2e6c4bcd638a31f9d","apkSha256":"874410e72eb52046f52619f9096b339e81f5e32db1a2d6d3213b6dcd5c2a9e70","run":"47078168447","batch":"B06","case":"owner","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: r344B06SchemaPreparation={"elapsedMs":0,"state":"critical=READY@12991ms\/error=|criticalStamp=STAMP_MISSING|research=READY|researchOwnerError=|legacy=NOT_STARTED@0ms\/error="}
+INSTRUMENTATION_STATUS_CODE: 63
+INSTRUMENTATION_STATUS: r344B06SchemaPreparation={"elapsedMs":30007,"state":"critical=READY@12991ms\/error=|criticalStamp=STAMP_MISSING|research=READY|researchOwnerError=|legacy=LEGACY_SCHEMA_RECONCILE@0ms\/error="}
+INSTRUMENTATION_STATUS_CODE: 63
+INSTRUMENTATION_STATUS: r344B06SchemaPreparation={"elapsedMs":60011,"state":"critical=READY@12991ms\/error=|criticalStamp=STAMP_MISSING|research=READY|researchOwnerError=|legacy=LEGACY_SCHEMA_RECONCILE@0ms\/error="}
+INSTRUMENTATION_STATUS_CODE: 63
+INSTRUMENTATION_STATUS: r344B06SchemaPreparation={"elapsedMs":90017,"state":"critical=READY@12991ms\/error=|criticalStamp=STAMP_MISSING|research=READY|researchOwnerError=|legacy=INITIALIZING:LEGACY_RUNTIME_UNIT_COMMITTED@106ms\/error="}
+INSTRUMENTATION_STATUS_CODE: 63
+INSTRUMENTATION_STATUS: r344B06SchemaPreparation={"elapsedMs":120022,"state":"critical=READY@12991ms\/error=|criticalStamp=STAMP_MISSING|research=READY|researchOwnerError=|legacy=LEGACY_SCHEMA_RECONCILE@0ms\/error="}
+INSTRUMENTATION_STATUS_CODE: 63
+INSTRUMENTATION_STATUS: r344B06SchemaPreparation={"elapsedMs":150027,"state":"critical=READY@12991ms\/error=|criticalStamp=STAMP_MISSING|research=READY|researchOwnerError=|legacy=INITIALIZING:LEGACY_RUNTIME_UNIT_COMMITTED@115ms\/error="}
+INSTRUMENTATION_STATUS_CODE: 63
+INSTRUMENTATION_STATUS: r344B06SchemaPreparation={"elapsedMs":180033,"state":"critical=READY@12991ms\/error=|criticalStamp=STAMP_MISSING|research=READY|researchOwnerError=|legacy=INITIALIZING:LEGACY_RUNTIME_UNIT_COMMITTED@105ms\/error="}
+INSTRUMENTATION_STATUS_CODE: 63
+INSTRUMENTATION_STATUS: r344B06SchemaPreparation={"elapsedMs":210038,"state":"critical=READY@12991ms\/error=|criticalStamp=STAMP_MISSING|research=READY|researchOwnerError=|legacy=LEGACY_SCHEMA_RECONCILE@0ms\/error="}
+INSTRUMENTATION_STATUS_CODE: 63
+INSTRUMENTATION_STATUS: r344B06SchemaPreparation={"elapsedMs":240044,"state":"critical=READY@12991ms\/error=|criticalStamp=STAMP_MISSING|research=READY|researchOwnerError=|legacy=LEGACY_SCHEMA_RECONCILE@0ms\/error="}
+INSTRUMENTATION_STATUS_CODE: 63
+INSTRUMENTATION_STATUS: r344B06SchemaPreparation={"elapsedMs":270048,"state":"critical=READY@12991ms\/error=|criticalStamp=STAMP_MISSING|research=READY|researchOwnerError=|legacy=INITIALIZING:LEGACY_RUNTIME_UNIT_COMMITTED@100ms\/error="}
+INSTRUMENTATION_STATUS_CODE: 63
+INSTRUMENTATION_STATUS: r344B06SchemaPreparation={"elapsedMs":300052,"state":"critical=READY@12991ms\/error=|criticalStamp=STAMP_MISSING|research=READY|researchOwnerError=|legacy=LEGACY_SCHEMA_RECONCILE@0ms\/error="}
+INSTRUMENTATION_STATUS_CODE: 63
+INSTRUMENTATION_STATUS: r344B06SchemaPreparation={"elapsedMs":330056,"state":"critical=READY@12991ms\/error=|criticalStamp=STAMP_MISSING|research=READY|researchOwnerError=|legacy=LEGACY_SCHEMA_RECONCILE@0ms\/error="}
+INSTRUMENTATION_STATUS_CODE: 63
+INSTRUMENTATION_STATUS: r344B06SchemaCommitted={"step":"LEGACY_MAIN_CHAIN_R31_V1","schemaHash":"124e5f6f5f0145c8f7728b876e40586d9d02176b5e6f0d877b89e4d2d50d1b76","domain":"LEGACY","revision":2,"status":"COMPLETED","elapsedMs":351562}
+INSTRUMENTATION_STATUS_CODE: 63
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R344B06TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Original Health writer could not admit research: {faultArchiveRequestGeneration=0, faultArchiveLastDetail=STARTUP_SCAN, checkpointRecoveryR335={pendingSignals=0, droppedSignals=0, lastState=STARTUP_WAIT, scope=CURRENT_PROCESS_DIAGNOSTIC; DURABLE_COUNTS_ARE_SEPARATE}, faultArchiveState=STARTUP_SCAN, faultArchiveObservedElapsedMs=0, faultArchiveNextElapsedMs=0, faultArchiveRetiredThisPage=0, faultArchiveSignalAck=0, observerPid=2292, observerProcessSession=67108fb1-6e5b-4aa9-a24a-882a36a00db6, observationWallMs=1796292494588, lastDrainWallMs=1796292494347, lastDrainMs=2, lastControlTickWallMs=1796292494508, drainAttempts=13, drainActive=false, drainPhase=VERIFY_SCHEMA, drainPhaseDurationsMs={READ_OUTBOX=0, SELECT_QUEUE=0, BOUND_BIND_BYTES=0, VERIFY_SCHEMA=0}, activePhaseElapsedMs=null, lastDrainFailurePhase=VERIFY_SCHEMA, lastDrainFailureCategory=DEPENDENCY, attemptedRows=4, readBackRows=0, maximumDrainRows=4, drainTimingContract=ATTEMPT_ONLY; COOLDOWN_TICKS_DO_NOT_REFRESH_LAST_DRAIN; NO_HARD_REALTIME_CLAIM, oldestPendingWallMs=null, oldestPendingAgeMs=0, drainStatus=MIGRATION_REQUIRED, nextDrainElapsedMs=456683, droppedFirstSequence=0, droppedLastSequence=0, observedOver200ms=56, pending=0, pendingMemory=0, totalPendingOriginals=56, spoolReadFailure=, spooledOriginals=56, maxSpooledOriginals=2048, spoolLossCount=0, spoolLossRanges=[], spoolLossReceipt=EXACT_RETAINED_RANGES, persistedFaultReceipts=0, capacityLoss=0, drainFailures=13, lastDrainFailure=com.ethk3.novaonepro.DatabaseCoordinator$SchemaPendingR31:SCHEMA_PENDING:R31_WRITER_HOLD_FAULT:MISSING_OR_WRONG_OBJECT:r31_runtime_fault, lastDrainCommitOutcome=NOT_RUN, maxPending=32, durableInFlightRows=4, durableInFlightHash=7c151208673da10377cbf0028a1a47e69363779b0fd6b13ec2b7ddfc3c3f1b6b, recoveredDifferentProcess=false, lastBatchReceiptKey=null, lastBatchPayloadSha256=null, lastBatchRows=0, admitting=0, researchBackpressureAt=24, researchDeferred=true, researchResumeCondition=pending+admitting < 24 after actual durable drain; Critical and telemetry remain admitted, declaredQueueBytes=0, state=PENDING_DURABLE_FAULT_RECEIPTS, heapReleaseClaim=false, processDeathBeforeDrain=PRODUCTION_SPOOL_AND_INFLIGHT_RECOVERABLE; LEGACY_UNSTAGED_MEMORY_UNKNOWN, timingAttribution=UNKNOWN_UNLESS_SEPARATELY_MEASURED}
+	at com.ethk3.novaonepro.R344B05CheckpointNativeTest.drainWriter(R344B05CheckpointNativeTest.java:364)
+	at com.ethk3.novaonepro.R344B05CheckpointNativeTest.saveHistory(R344B05CheckpointNativeTest.java:370)
+	at com.ethk3.novaonepro.r952.R344B06TrainingNativeTest.lambda$runtimeOwnerTrainsAndFreezesIndependentFamilies$2(R344B06TrainingNativeTest.java:84)
+	at com.ethk3.novaonepro.r952.R344B06TrainingNativeTest$$ExternalSyntheticLambda35.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.r952.R344B06TrainingNativeTest.runtimeOwnerTrainsAndFreezesIndependentFamilies(R344B06TrainingNativeTest.java:76)
+
+INSTRUMENTATION_STATUS: stream=
+Error in runtimeOwnerTrainsAndFreezesIndependentFamilies(com.ethk3.novaonepro.r952.R344B06TrainingNativeTest):
+java.lang.AssertionError: Original Health writer could not admit research: {faultArchiveRequestGeneration=0, faultArchiveLastDetail=STARTUP_SCAN, checkpointRecoveryR335={pendingSignals=0, droppedSignals=0, lastState=STARTUP_WAIT, scope=CURRENT_PROCESS_DIAGNOSTIC; DURABLE_COUNTS_ARE_SEPARATE}, faultArchiveState=STARTUP_SCAN, faultArchiveObservedElapsedMs=0, faultArchiveNextElapsedMs=0, faultArchiveRetiredThisPage=0, faultArchiveSignalAck=0, observerPid=2292, observerProcessSession=67108fb1-6e5b-4aa9-a24a-882a36a00db6, observationWallMs=1796292494588, lastDrainWallMs=1796292494347, lastDrainMs=2, lastControlTickWallMs=1796292494508, drainAttempts=13, drainActive=false, drainPhase=VERIFY_SCHEMA, drainPhaseDurationsMs={READ_OUTBOX=0, SELECT_QUEUE=0, BOUND_BIND_BYTES=0, VERIFY_SCHEMA=0}, activePhaseElapsedMs=null, lastDrainFailurePhase=VERIFY_SCHEMA, lastDrainFailureCategory=DEPENDENCY, attemptedRows=4, readBackRows=0, maximumDrainRows=4, drainTimingContract=ATTEMPT_ONLY; COOLDOWN_TICKS_DO_NOT_REFRESH_LAST_DRAIN; NO_HARD_REALTIME_CLAIM, oldestPendingWallMs=null, oldestPendingAgeMs=0, drainStatus=MIGRATION_REQUIRED, nextDrainElapsedMs=456683, droppedFirstSequence=0, droppedLastSequence=0, observedOver200ms=56, pending=0, pendingMemory=0, totalPendingOriginals=56, spoolReadFailure=, spooledOriginals=56, maxSpooledOriginals=2048, spoolLossCount=0, spoolLossRanges=[], spoolLossReceipt=EXACT_RETAINED_RANGES, persistedFaultReceipts=0, capacityLoss=0, drainFailures=13, lastDrainFailure=com.ethk3.novaonepro.DatabaseCoordinator$SchemaPendingR31:SCHEMA_PENDING:R31_WRITER_HOLD_FAULT:MISSING_OR_WRONG_OBJECT:r31_runtime_fault, lastDrainCommitOutcome=NOT_RUN, maxPending=32, durableInFlightRows=4, durableInFlightHash=7c151208673da10377cbf0028a1a47e69363779b0fd6b13ec2b7ddfc3c3f1b6b, recoveredDifferentProcess=false, lastBatchReceiptKey=null, lastBatchPayloadSha256=null, lastBatchRows=0, admitting=0, researchBackpressureAt=24, researchDeferred=true, researchResumeCondition=pending+admitting < 24 after actual durable drain; Critical and telemetry remain admitted, declaredQueueBytes=0, state=PENDING_DURABLE_FAULT_RECEIPTS, heapReleaseClaim=false, processDeathBeforeDrain=PRODUCTION_SPOOL_AND_INFLIGHT_RECOVERABLE; LEGACY_UNSTAGED_MEMORY_UNKNOWN, timingAttribution=UNKNOWN_UNLESS_SEPARATELY_MEASURED}
+	at com.ethk3.novaonepro.R344B05CheckpointNativeTest.drainWriter(R344B05CheckpointNativeTest.java:364)
+	at com.ethk3.novaonepro.R344B05CheckpointNativeTest.saveHistory(R344B05CheckpointNativeTest.java:370)
+	at com.ethk3.novaonepro.r952.R344B06TrainingNativeTest.lambda$runtimeOwnerTrainsAndFreezesIndependentFamilies$2(R344B06TrainingNativeTest.java:84)
+	at com.ethk3.novaonepro.r952.R344B06TrainingNativeTest$$ExternalSyntheticLambda35.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.r952.R344B06TrainingNativeTest.runtimeOwnerTrainsAndFreezesIndependentFamilies(R344B06TrainingNativeTest.java:76)
+
+INSTRUMENTATION_STATUS: test=runtimeOwnerTrainsAndFreezesIndependentFamilies
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 426.091
+There was 1 failure:
+1) runtimeOwnerTrainsAndFreezesIndependentFamilies(com.ethk3.novaonepro.r952.R344B06TrainingNativeTest)
+java.lang.AssertionError: Original Health writer could not admit research: {faultArchiveRequestGeneration=0, faultArchiveLastDetail=STARTUP_SCAN, checkpointRecoveryR335={pendingSignals=0, droppedSignals=0, lastState=STARTUP_WAIT, scope=CURRENT_PROCESS_DIAGNOSTIC; DURABLE_COUNTS_ARE_SEPARATE}, faultArchiveState=STARTUP_SCAN, faultArchiveObservedElapsedMs=0, faultArchiveNextElapsedMs=0, faultArchiveRetiredThisPage=0, faultArchiveSignalAck=0, observerPid=2292, observerProcessSession=67108fb1-6e5b-4aa9-a24a-882a36a00db6, observationWallMs=1796292494588, lastDrainWallMs=1796292494347, lastDrainMs=2, lastControlTickWallMs=1796292494508, drainAttempts=13, drainActive=false, drainPhase=VERIFY_SCHEMA, drainPhaseDurationsMs={READ_OUTBOX=0, SELECT_QUEUE=0, BOUND_BIND_BYTES=0, VERIFY_SCHEMA=0}, activePhaseElapsedMs=null, lastDrainFailurePhase=VERIFY_SCHEMA, lastDrainFailureCategory=DEPENDENCY, attemptedRows=4, readBackRows=0, maximumDrainRows=4, drainTimingContract=ATTEMPT_ONLY; COOLDOWN_TICKS_DO_NOT_REFRESH_LAST_DRAIN; NO_HARD_REALTIME_CLAIM, oldestPendingWallMs=null, oldestPendingAgeMs=0, drainStatus=MIGRATION_REQUIRED, nextDrainElapsedMs=456683, droppedFirstSequence=0, droppedLastSequence=0, observedOver200ms=56, pending=0, pendingMemory=0, totalPendingOriginals=56, spoolReadFailure=, spooledOriginals=56, maxSpooledOriginals=2048, spoolLossCount=0, spoolLossRanges=[], spoolLossReceipt=EXACT_RETAINED_RANGES, persistedFaultReceipts=0, capacityLoss=0, drainFailures=13, lastDrainFailure=com.ethk3.novaonepro.DatabaseCoordinator$SchemaPendingR31:SCHEMA_PENDING:R31_WRITER_HOLD_FAULT:MISSING_OR_WRONG_OBJECT:r31_runtime_fault, lastDrainCommitOutcome=NOT_RUN, maxPending=32, durableInFlightRows=4, durableInFlightHash=7c151208673da10377cbf0028a1a47e69363779b0fd6b13ec2b7ddfc3c3f1b6b, recoveredDifferentProcess=false, lastBatchReceiptKey=null, lastBatchPayloadSha256=null, lastBatchRows=0, admitting=0, researchBackpressureAt=24, researchDeferred=true, researchResumeCondition=pending+admitting < 24 after actual durable drain; Critical and telemetry remain admitted, declaredQueueBytes=0, state=PENDING_DURABLE_FAULT_RECEIPTS, heapReleaseClaim=false, processDeathBeforeDrain=PRODUCTION_SPOOL_AND_INFLIGHT_RECOVERABLE; LEGACY_UNSTAGED_MEMORY_UNKNOWN, timingAttribution=UNKNOWN_UNLESS_SEPARATELY_MEASURED}
+	at com.ethk3.novaonepro.R344B05CheckpointNativeTest.drainWriter(R344B05CheckpointNativeTest.java:364)
+	at com.ethk3.novaonepro.R344B05CheckpointNativeTest.saveHistory(R344B05CheckpointNativeTest.java:370)
+	at com.ethk3.novaonepro.r952.R344B06TrainingNativeTest.lambda$runtimeOwnerTrainsAndFreezesIndependentFamilies$2(R344B06TrainingNativeTest.java:84)
+	at com.ethk3.novaonepro.r952.R344B06TrainingNativeTest$$ExternalSyntheticLambda35.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.r952.R344B06TrainingNativeTest.runtimeOwnerTrainsAndFreezesIndependentFamilies(R344B06TrainingNativeTest.java:76)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

@@ -1,0 +1,120 @@
+{
+  "source": "05e09c2bf3319f0bd67704c9abd671f905086714",
+  "scope": "ARCHIVED_DEVELOPMENT_VALIDATION",
+  "quality": "NATURAL_FUTURE_NOT_ASSESSED",
+  "naturalFutureCount": null,
+  "units": "Each strategy has a separate 120-issue chronological development window",
+  "distinctHistoricalIssues": 127,
+  "overlapAcrossAll": 113,
+  "csvSha256": "b36da7862b22402db988ecf7330bd4ce4733a5124a4c1c10d6cffc53a348725a",
+  "models": {
+    "RULE": {
+      "tape": "54c6d4de89fff28186e304ebb68d025910f4a91020658c88a5b1c71960400d8e",
+      "input": "129c749b58ccfe9884070607d83b7ec51e2f742481495c0d24d2050c7b012f01",
+      "protocol": "ab1473934a4326bf05eeef4ed8e5dd015a0b4dddff7aeed7791e52e6dc5594da",
+      "validationRows": 120,
+      "hits": 37,
+      "top3Rate": 0.30833333333333335,
+      "crossEntropy": 3.9085754898200227,
+      "brier": 0.10473057147902608,
+      "blocks": [
+        {
+          "first": "202611251419",
+          "last": "202611260008",
+          "n": 30,
+          "hits": 11
+        },
+        {
+          "first": "202611260009",
+          "last": "202611260038",
+          "n": 30,
+          "hits": 11
+        },
+        {
+          "first": "202611260039",
+          "last": "202611260068",
+          "n": 30,
+          "hits": 6
+        },
+        {
+          "first": "202611260069",
+          "last": "202611260098",
+          "n": 30,
+          "hits": 9
+        }
+      ]
+    },
+    "FREQUENCY": {
+      "tape": "7ff37f596ae9ab49ac10e4c69d0af3cf68b1ad0ba8b3a9d38d5548d8b36ebb84",
+      "input": "2bac10f86871fbee7b0c7eae5111b48499f7b1fe6714fe0f122e8efb720cf004",
+      "protocol": "68d2ab3bb4937fa695f7e25fbedd42b3153e7f8be7691167c405e234184128d5",
+      "validationRows": 120,
+      "hits": 32,
+      "top3Rate": 0.26666666666666666,
+      "crossEntropy": 2.430294520163303,
+      "brier": 0.09221599993669334,
+      "blocks": [
+        {
+          "first": "202611251412",
+          "last": "202611260001",
+          "n": 30,
+          "hits": 9
+        },
+        {
+          "first": "202611260002",
+          "last": "202611260031",
+          "n": 30,
+          "hits": 8
+        },
+        {
+          "first": "202611260032",
+          "last": "202611260061",
+          "n": 30,
+          "hits": 9
+        },
+        {
+          "first": "202611260062",
+          "last": "202611260091",
+          "n": 30,
+          "hits": 6
+        }
+      ]
+    },
+    "MARKOV": {
+      "tape": "eb734311af5c1b4dfa9ef4cf0ddfcc6f10602415f129fc0669160b2cb14b65db",
+      "input": "735ed22d0d458606994911222372c46d6021cc6c7fa40e84351102316e4f5aa7",
+      "protocol": "b615b8587cb245d475cf973bf57b9dedfa7a3f345102d4f782456f64dcd20218",
+      "validationRows": 120,
+      "hits": 32,
+      "top3Rate": 0.26666666666666666,
+      "crossEntropy": 2.5439425743966035,
+      "brier": 0.09525078367782777,
+      "blocks": [
+        {
+          "first": "202611251412",
+          "last": "202611260001",
+          "n": 30,
+          "hits": 8
+        },
+        {
+          "first": "202611260002",
+          "last": "202611260031",
+          "n": 30,
+          "hits": 8
+        },
+        {
+          "first": "202611260032",
+          "last": "202611260061",
+          "n": 30,
+          "hits": 7
+        },
+        {
+          "first": "202611260062",
+          "last": "202611260091",
+          "n": 30,
+          "hits": 9
+        }
+      ]
+    }
+  }
+}

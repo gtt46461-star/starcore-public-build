@@ -1,0 +1,76 @@
+{
+  "session": {
+    "error": "no such table: r26_session"
+  },
+  "tasks": {
+    "error": "no such table: r26_task"
+  },
+  "claim": [],
+  "train": [],
+  "legacyJournal": [
+    {
+      "domain": "CRITICAL",
+      "status": "COMPLETED",
+      "n": 197
+    },
+    {
+      "domain": "LEGACY",
+      "status": "COMPLETED",
+      "n": 86
+    },
+    {
+      "domain": "R341_ANALYSIS_INPUT",
+      "status": "COMPLETED",
+      "n": 1
+    },
+    {
+      "domain": "R341_OBSERVATION_SCOPE",
+      "status": "COMPLETED",
+      "n": 1
+    },
+    {
+      "domain": "REALTIME_R31_TIMING",
+      "status": "COMPLETED",
+      "n": 1
+    },
+    {
+      "domain": "RESEARCH",
+      "status": "COMPLETED",
+      "n": 233
+    },
+    {
+      "domain": "RESEARCH_R31_PLATFORM_PREREQUISITES",
+      "status": "COMPLETED",
+      "n": 1
+    }
+  ],
+  "schema": [
+    {
+      "name": "b03_schema_meta"
+    },
+    {
+      "name": "v50_schema_meta"
+    },
+    {
+      "name": "v57_schema_domain_r926"
+    },
+    {
+      "name": "v57_schema_migration_journal_r926"
+    },
+    {
+      "name": "research_atom_schema_v41_r335_pending"
+    },
+    {
+      "name": "research_atom_schema_v41"
+    },
+    {
+      "name": "v57_batch34_schema_meta_r930"
+    },
+    {
+      "name": "su1_schema_revision"
+    }
+  ],
+  "lease": {
+    "error": "no such table: r31_task_lease"
+  }
+}

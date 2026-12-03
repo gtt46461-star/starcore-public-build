@@ -1,0 +1,33 @@
+{
+  "run": 47081555455,
+  "originalApk": {
+    "sourceCommit": "05e09c2bf3319f0bd67704c9abd671f905086714",
+    "sourceTree": "00960477e8e6d48ea3ccc7a2e6c4bcd638a31f9d",
+    "apkSha256": "874410e72eb52046f52619f9096b339e81f5e32db1a2d6d3213b6dcd5c2a9e70",
+    "run": "47078168447",
+    "batch": "B06",
+    "case": "owner",
+    "event": "CASE_ENTER"
+  },
+  "instrumentSha256": "124ec4ba9d90f6695e3268073adae4b76e2e7d0a4a42190744fb6dd4dc0c4fc3",
+  "databaseReadbackSha256": "c43049086ea2ce94943929e2783791a91cd6c877f3a20d13129ea24e9e7a5549",
+  "legacy": {
+    "step": "LEGACY_MAIN_CHAIN_R31_V1",
+    "schemaHash": "124e5f6f5f0145c8f7728b876e40586d9d02176b5e6f0d877b89e4d2d50d1b76",
+    "domain": "LEGACY",
+    "revision": 2,
+    "status": "COMPLETED",
+    "elapsedMs": 351562
+  },
+  "reopenedTrainingTasks": [],
+  "healthWriter": {
+    "lastDrainFailure": "com.ethk3.novaonepro.DatabaseCoordinator$SchemaPendingR31:SCHEMA_PENDING:R31_WRITER_HOLD_FAULT:MISSING_OR_WRONG_OBJECT:r31_runtime_fault",
+    "lastDrainFailurePhase": "VERIFY_SCHEMA",
+    "lastDrainFailureCategory": "DEPENDENCY",
+    "drainAttempts": "13",
+    "totalPendingOriginals": "56",
+    "persistedFaultReceipts": "0",
+    "researchDeferred": "true"
+  },
+  "scope": "Independent same-byte device reproduction, before the first training claim. Official release decision remains with its own signed run."
+}

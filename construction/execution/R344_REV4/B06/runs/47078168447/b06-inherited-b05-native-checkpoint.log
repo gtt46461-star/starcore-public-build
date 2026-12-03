@@ -1,0 +1,29 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B05CheckpointNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.R344B05CheckpointNativeTest:
+INSTRUMENTATION_STATUS: test=recoversOnlyTheExactCurrentCheckpointClosure
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"05e09c2bf3319f0bd67704c9abd671f905086714","sourceTree":"00960477e8e6d48ea3ccc7a2e6c4bcd638a31f9d","apkSha256":"874410e72eb52046f52619f9096b339e81f5e32db1a2d6d3213b6dcd5c2a9e70","run":"47078168447","batch":"B06","case":"checkpoint","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Readback={"sourceCommit":"05e09c2bf3319f0bd67704c9abd671f905086714","sourceTree":"00960477e8e6d48ea3ccc7a2e6c4bcd638a31f9d","apkSha256":"874410e72eb52046f52619f9096b339e81f5e32db1a2d6d3213b6dcd5c2a9e70","run":"47078168447","batch":"B06","case":"checkpoint","dataScope":{"role":"ENGINEERING_SYNTHETIC","target":null,"cutoff":null,"databaseIdentity":"8737a4e6-fa7b-4805-9914-537313852f5f","notApplicableReason":"Exact checkpoint identity requires no prediction target"},"readback":{"checkpoint":{"restoredChildCount":62,"currentClosureReason":"CURRENT_CLOSURE_INVALID:R324_COLD_OR_HOT_HASH_MISMATCH","firstPage":16,"children":62,"absentReason":"NO_EXACT_BYTES_IN_HOT_COLD_OR_RECOVERY_INTAKE; OLD_IDENTITY_PRESERVED","rootState":"BYTES_RESTORED_NOT_MODEL_ACCEPTED","root":"b7fd170acd0fbbdb03eab3b95ba1c6f83520be228d8df5d3c082fdbdb2c229da","verifiedReceipts":1,"wrongRootReason":"EXACT_OLD_HASH_MISMATCH; SOURCE_RETAINED","originalSha256":"ae5fe43afcd6bbd7f881472b3b09816a42128171066fda472488208f7863f8f6","restoredSha256":"ae5fe43afcd6bbd7f881472b3b09816a42128171066fda472488208f7863f8f6"}}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"05e09c2bf3319f0bd67704c9abd671f905086714","sourceTree":"00960477e8e6d48ea3ccc7a2e6c4bcd638a31f9d","apkSha256":"874410e72eb52046f52619f9096b339e81f5e32db1a2d6d3213b6dcd5c2a9e70","run":"47078168447","batch":"B06","case":"checkpoint","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":14,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B05CheckpointNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=recoversOnlyTheExactCurrentCheckpointClosure
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 70.904
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1

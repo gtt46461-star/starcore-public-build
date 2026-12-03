@@ -1,0 +1,24 @@
+{
+  "run": "47078168447",
+  "source": "05e09c2bf3319f0bd67704c9abd671f905086714",
+  "apk": "874410e72eb52046f52619f9096b339e81f5e32db1a2d6d3213b6dcd5c2a9e70",
+  "observationArtifact": 15710154505,
+  "observationZipSha256": "477754f794104bea283362194a4836a626425d22fe80d11e130b86dd5c3374cb",
+  "nativePass": 9,
+  "nativeFail": {
+    "owner": "FIELD211_B01_INSTRUMENTATION_FAILED"
+  },
+  "regressionPass": 13,
+  "upgradeTables": 7,
+  "formalRefusal": "R344_B06_ORIGINAL_TEST_SET",
+  "publication": "SKIPPED",
+  "health": {
+    "lastDrainFailure": "com.ethk3.novaonepro.DatabaseCoordinator$SchemaPendingR31:SCHEMA_PENDING:R31_WRITER_HOLD_FAULT:MISSING_OR_WRONG_OBJECT:r31_runtime_fault",
+    "totalPendingOriginals": "51",
+    "persistedFaultReceipts": "0",
+    "researchDeferred": "true",
+    "drainAttempts": "12"
+  },
+  "sameBytesIndependentColdRun": 47081555455,
+  "sameBytesIndependentPreparedRun": 47084172837
+}
