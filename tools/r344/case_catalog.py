@@ -47,8 +47,8 @@ def catalog(plan, repo):
     b01 = pin["repairBatch"] != "B00"
     b01_runner = "tools/r344/b01_report_cases.py"
     b01_coverage = "tools/r344/test_coverage_query.py"
-    b02=pin["repairBatch"] in ("B02","B03","B04","B05","B06","B07")
-    b03=pin["repairBatch"] in ("B03","B04","B05","B06","B07")
+    b02=pin["repairBatch"] in ("B02","B03","B04","B05","B06","B07","B08")
+    b03=pin["repairBatch"] in ("B03","B04","B05","B06","B07","B08")
     b04=pin["repairBatch"]=="B04"
     b05=pin["repairBatch"]=="B05"
     b06=pin["repairBatch"]=="B06"
@@ -107,7 +107,9 @@ def catalog(plan, repo):
                          "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/ReportMetadataExportDeviceTest.java"]
     runner_files += [p.relative_to(repo).as_posix() for p in sorted((repo/"tools/r344/share-reader").rglob('*'))
                      if p.is_file() and p.suffix in (".java",".xml")]
-    if pin["repairBatch"] == "B08":
+    b08=pin["repairBatch"] == "B08"
+    matrix_runner="tools/r344/b08_matrix_cases.py"
+    if b08:
         runner_files += ["tools/r344/b08_matrix_cases.py",
                          "app/src/test/java/com/ethk3/novaonepro/R344B08MatrixContractTest.java",
                          "app/src/androidTest/java/com/ethk3/novaonepro/R344B08MatrixNativeTest.java",
@@ -122,8 +124,8 @@ def catalog(plan, repo):
         b01_case = b01 and batch=="B01"
         checks.append({"caseId":card,"issueId":card,"batch":batch,"requirements":row["acceptance"],
                        "sourceFiles":issue["source_files"],"host":host if batch=="B00" else b01_coverage if b01_case and card=="R344-003" else None,
-                       "signedAndroid":android if card=="R344-001" or b01_case else storage_runner if b02 and batch=="B02" else scheduler_runner if b03 and batch=="B03" else realtime_runner if b04 and batch=="B04" else checkpoint_runner if b05 and batch=="B05" else training_runner if (b06 or b07) and batch=="B06" else evolution_runner if b07 and batch=="B07" else None,
-                       "runnerStatus":"REGISTERED" if batch=="B00" or b01_case or (b02 and batch=="B02") or (b03 and batch=="B03") or (b04 and batch=="B04") or (b05 and batch=="B05") or ((b06 or b07) and batch=="B06") or (b07 and batch=="B07") else "PENDING_IMPLEMENTATION",
+                       "signedAndroid":android if card=="R344-001" or b01_case else storage_runner if b02 and batch=="B02" else scheduler_runner if b03 and batch=="B03" else realtime_runner if b04 and batch=="B04" else checkpoint_runner if b05 and batch=="B05" else training_runner if (b06 or b07) and batch=="B06" else evolution_runner if b07 and batch=="B07" else matrix_runner if b08 and batch=="B08" else None,
+                       "runnerStatus":"REGISTERED" if batch=="B00" or b01_case or (b02 and batch=="B02") or (b03 and batch=="B03") or (b04 and batch=="B04") or (b05 and batch=="B05") or ((b06 or b07) and batch=="B06") or (b07 and batch=="B07") or (b08 and batch=="B08") else "PENDING_IMPLEMENTATION",
                        "field":"SEPARATE_DEVICE_EVIDENCE","natural":"SEPARATE_NATURAL_EVIDENCE"})
     result = {"schema":"R344_CASE_CATALOG_1","cases":checks,
             "runners":{
@@ -147,6 +149,11 @@ def catalog(plan, repo):
                                         "signed-report-resume-raw.zip.cms"]}},
             "runnerSourceSha256":{p:digest((repo/p).read_bytes()) for p in runner_files},
             "originalInventories":contract_inventory(plan)}
+    if b08:
+        result["runners"][matrix_runner]={"layer":"DISPOSABLE_API34_INSTALLED_SIGNED_APK","entry":android,
+            "outputs":["b08-projections.json","chart-ui-frames.jsonl","table-page-navigation.jsonl",
+                       "chart-ui-frames-rejections.json","field211-b08-next-use-valid.json","field211-b08-next-use-reject.json",
+                       *[f"b08-r344-{i:03d}-originals.json" for i in range(36,43)]]}
     if b07:
         spec = importlib.util.spec_from_file_location("r344_b07_evolution_cases", repo / evolution_runner)
         evolution = importlib.util.module_from_spec(spec)

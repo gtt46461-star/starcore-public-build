@@ -390,6 +390,13 @@ def observe_isolated_b01_cases(serial, apk, build, originals):
             checkpoint_failures = run_checkpoints(serial, build, originals)
             require(installed(serial, output / 'after-checkpoint-install.txt') == identity,
                     'B05_CHECKPOINT_INSTALL_CHANGED')
+        if build['fieldRepair211']['repairBatch'] == 'B08':
+            from b08_matrix_cases import observe_projections
+            try:
+                observe_projections(serial,build,originals)
+            except (ValueError,OSError,subprocess.SubprocessError) as error:
+                checkpoint_failures['b08-device'] = str(error)
+            require(installed(serial, output / 'after-matrix-install.txt') == identity,'B08_MATRIX_INSTALL_CHANGED')
         if build['fieldRepair211']['repairBatch'] == 'B07':
             from b07_evolution_cases import run_device as run_evolution
             checkpoint_failures = run_evolution(serial, build, originals)

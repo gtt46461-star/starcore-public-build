@@ -8,8 +8,18 @@ import subprocess
 import sys
 import uuid
 
-from b01_report_cases import instrument_command, verify_native_log
-from b03_scheduler_cases import case_readback, disposable
+from importlib.util import spec_from_file_location, module_from_spec
+
+def sibling(name):
+    spec=spec_from_file_location("r344_b08_"+name,Path(__file__).with_name(name+".py"))
+    module=module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+report=sibling("b01_report_cases")
+instrument_command,verify_native_log=report.instrument_command,report.verify_native_log
+scheduler=sibling("b03_scheduler_cases")
+case_readback,disposable=scheduler.case_readback,scheduler.disposable
 from verify_plan_binding import require, write_json
 
 GALLERIES = {
@@ -29,6 +39,19 @@ METHODS = {
     "r18": "strategyv2.R344SettlementProjectionTest#actualSqlAndReadOnlyGraphKeepDistinctSettlementStates",
 }
 
+
+CARD_CASES={
+    "R344-036":("atom","matrices"), "R344-037":("allocation",),
+    "R344-038":("matrices","su2"), "R344-039":("gallery-current","gallery-rejected","chart-kinds","table"),
+    "R344-040":("r18",), "R344-041":("cost",), "R344-042":("r11",)
+}
+CARD_FILES={
+    "R344-037":("field211-b08-next-use-valid.json","field211-b08-next-use-reject.json"),
+    "R344-039":("chart-ui-frames.jsonl","chart-ui-frames-historical.jsonl","chart-ui-frames-rejections.json","table-page-navigation.jsonl")
+}
+REFS={card:(f"b08-{card.lower()}-originals.json","b08-projections.json",
+            *CARD_FILES.get(card,()),*("b08-native-"+case+".log" for case in cases))
+      for card,cases in CARD_CASES.items()}
 
 def verify_projection(raw, case, identity):
     verify_native_log(raw)
@@ -219,3 +242,74 @@ def observe_projections(serial, build, output):
             failures[case] = dict(error=str(error), argv=argv, exitCode=getattr(error,"returncode",None))
         write_json(output/"b08-projections.json", dict(identity,cases=cases,failures=failures))
     require(not failures, "B08_PROJECTION_CASES:"+",".join(failures))
+
+
+def project_formal_originals(current, get, apk, run):
+    binding=dict(sourceCommit=current["sourceCommit"],sourceTree=current["sourceTree"],apkSha256=apk,run=str(run),batch="B08")
+    index=json.loads(get("b08-projections.json"))
+    require(all(index.get(k)==v for k,v in binding.items()) and index["failures"]=={}
+            and set(index["cases"])==set(METHODS),"B08_FORMAL_DEVICE_SET")
+    sessions=set()
+    verified={}
+    for case,method in METHODS.items():
+        row=index["cases"][case]
+        argv=row["argv"]
+        require(argv[:2]==["adb","-s"] and re.fullmatch(r"emulator-[0-9]+",argv[2])
+                and argv[3:10]==["shell","am","instrument","-w","-r","-e","class"]
+                and argv[10]=="com.ethk3.novaonepro."+method and argv[-3]=="field173Context","B08_NATIVE_ARGV:"+case)
+        expected=json.loads(base64.urlsafe_b64decode(argv[-2]))
+        execution=expected["executionId"]
+        require(re.fullmatch(r"[0-9a-f]{32}",execution) and execution not in sessions and
+                expected==dict(binding,case=case,executionId=execution,caseId="B08-"+case),"B08_NATIVE_SESSION:"+case)
+        sessions.add(execution)
+        name="b08-native-"+case+".log"
+        raw=get(name)
+        values=verify_projection(raw,case,expected)
+        require(row["log"]==name and row["exitCode"]==0 and hashlib.sha256(raw).hexdigest()==row["logSha256"]
+                and row["readback"]==values,"B08_NATIVE_REOPEN:"+case)
+        verified[case]=dict(original=name,sha256=row["logSha256"],executionId=execution,argv=argv,exitCode=0,readback=values)
+        if case in GALLERIES:
+            refs=row["originals"]
+            require(len(refs)==49 and len({r["file"] for r in refs})==49,"B08_GALLERY_ORIGINAL_COUNT")
+            for ref in refs:
+                name=ref["file"]
+                require(Path(name).name==name and hashlib.sha256(get(name)).hexdigest()==ref["sha256"],"B08_GALLERY_CHANGED:"+name)
+            manifest=json.loads(get(refs[0]["file"]))
+            geometry={r["id"]:r for r in json.loads(get(refs[-1]["file"]))}
+            require(refs[0]["sha256"]==values["gallerySha256"] and refs[-1]["sha256"].encode() in raw
+                    and len(geometry)==47,"B08_REOPEN_GALLERY_GEOMETRY")
+            frame_file="chart-ui-frames.jsonl" if case=="gallery-current" else "chart-ui-frames-historical.jsonl"
+            frames=[json.loads(line) for line in get(frame_file).splitlines()]
+            require(len(frames)==len(manifest["charts"])==47,"B08_REOPEN_FRAME_COUNT")
+            for frame,chart in zip(frames,manifest["charts"]):
+                png=get(frame["screenshotFile"])
+                require(frame["chart"]==chart and frame["geometry"]==geometry[chart["id"]]
+                        and frame["sourceCommit"]==binding["sourceCommit"] and frame["apkSha256"]==apk and frame["run"]==str(run)
+                        and frame["manifestSha256"]==refs[0]["sha256"] and png.startswith(b"\x89PNG\r\n\x1a\n")
+                        and hashlib.sha256(png).hexdigest()==chart["screenshotSha256"],"B08_REOPEN_FRAME:"+chart["id"])
+            verified[case]["originals"]=refs
+    pages=[json.loads(line) for line in get("table-page-navigation.jsonl").splitlines()]
+    require([row["page"] for row in pages]==verified["table"]["readback"]["pages"]
+            and all(row["nativeLogSha256"]==verified["table"]["sha256"] and all(row[k]==v for k,v in binding.items()) for row in pages),
+            "B08_REOPEN_TABLE_NAVIGATION")
+    rejection=json.loads(get("chart-ui-frames-rejections.json"))
+    geometry=verified["chart-kinds"]["readback"]["frames"]
+    require(rejection["geometryLogSha256"]==verified["chart-kinds"]["sha256"]
+            and [r["observation"] for r in rejection["geometryCases"]]==geometry
+            and all(r["observationSha256"]==hashlib.sha256(json.dumps(r["observation"],sort_keys=True,ensure_ascii=False).encode()).hexdigest()
+                    for r in rejection["geometryCases"]),"B08_REOPEN_GEOMETRY_REFUSALS")
+    allocation=verified["allocation"]
+    for name in CARD_FILES["R344-037"]:
+        row=json.loads(get(name))
+        require(all(row[k]==v for k,v in binding.items()) and row["executionId"]==allocation["executionId"]
+                and row["logSha256"]==allocation["sha256"] and
+                all(row[k]==allocation["readback"][k] for k in (("nextUse",) if "valid" in name else ("confirmCredit","substitutedCredit"))),
+                "B08_REOPEN_ALLOCATION:"+name)
+    return {REFS[card][0]:dict(binding,card=card,cases={case:verified[case] for case in cases},
+                               files={name:hashlib.sha256(get(name)).hexdigest() for name in CARD_FILES.get(card,())})
+            for card,cases in CARD_CASES.items()}
+
+
+def verify(current,get,apk,run):
+    for name,expected in project_formal_originals(current,get,apk,run).items():
+        require(json.loads(get(name))==expected,"B08_FORMAL_CARD:"+name)
