@@ -1,0 +1,29 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.strategyv2.R344B07EvolutionNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.strategyv2.R344B07EvolutionNativeTest:
+INSTRUMENTATION_STATUS: test=transfersObservedRuleAndReopensTheBornChildAndScore
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"f77d38c25f016caf82ca75c4c7c68a1e12e948e8","sourceTree":"1606b4810e798737c17d49224c3bdecc6f959071","apkSha256":"e719d7908e5f1459a87fb958a8919fdcf676226de6d33e28fa8082e1721bbf51","run":"47140688816","batch":"B07","case":"transfer","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Readback={"sourceCommit":"f77d38c25f016caf82ca75c4c7c68a1e12e948e8","sourceTree":"1606b4810e798737c17d49224c3bdecc6f959071","apkSha256":"e719d7908e5f1459a87fb958a8919fdcf676226de6d33e28fa8082e1721bbf51","run":"47140688816","batch":"B07","case":"transfer","dataScope":{"role":"ENGINEERING_SYNTHETIC","target":"202611250300","cutoff":3629100,"databaseIdentity":"0f17ac00-004d-4381-a45e-0755ff5751ba","notApplicableReason":""},"readback":{"donorDataset":"dff2b4d633b8774cfce186cb7df6dbc520fe64d06704aa45e9da172e2cc30ffe","targetDataset":"449a4324ebcd716d23bc3b929a2002d2b5cf9816efadac70c1c42cca2f8b452e","children":[{"proposal":"6fe959923e9dee9490d0e677fc08ebd3ac50ca75135df95c895a68bfe708de62","useReceipt":"c7294084f349e601ebf43332d73a240616aad3b28ef5a158b16673125633c341","sourceRun":"3761af62b7ad7dc65c39da127ac82d9da8534999ae310b68fbf2676e37a89802","rule":"a129974f879cb0efc5e75b8f04b38f298cad99ff999385428d2b18c8779c1d14","developmentScore":{"split":"H_SELECT","nSched":90,"nAct":15,"hits":5,"skippedGap":0,"hitRate":0.3333333333333333,"wilsonLow":0.1517632443971473,"wilsonHigh":0.5828645226148023,"brier":0.3254940561006725,"logloss":2.6199713404806975,"ece":0.2907689927290819,"worstBlockHr":null,"maxLosingStreak":5,"pairedUMean":0.005555555555555556,"pairedULcb":-0.028068745991448346},"structure":"3bb49b6eeefdf1b924d2cfd88a9de8a5d100cc155a154faf65e762780a374823","child":"47ed46f577e52beda825ad89abc3f3a2bd1d8cda9f3a90806ea5d759425602f7"},{"proposal":"da7a8baa2df7f687678c14bca0543d45c4a8f908f76b4f94495257fbff145e0e","useReceipt":"00ca32de25173f3a25b5537bfd12e9a10227facc1c5acc2e5864857afc729741","sourceRun":"3761af62b7ad7dc65c39da127ac82d9da8534999ae310b68fbf2676e37a89802","rule":"a129974f879cb0efc5e75b8f04b38f298cad99ff999385428d2b18c8779c1d14","developmentScore":{"split":"H_SELECT","nSched":90,"nAct":12,"hits":5,"skippedGap":0,"hitRate":0.4166666666666667,"wilsonLow":0.19326031365875665,"wilsonHigh":0.6804886874504503,"brier":0.3462162469882176,"logloss":2.6961040471530744,"ece":0.31793476905061197,"worstBlockHr":null,"maxLosingStreak":2,"pairedUMean":0.015555555555555557,"pairedULcb":-0.01658441826080996},"structure":"4d0533f6fa43e4f2933a6c8e063c7663e99504dfa7433d397a1f6469648f2e13","child":"c3e9b961f3a74e2f17578caadcdbeccf2eb5ca9d7be25e3c9c27f4fa6317f1c5"}],"stages":{"eligibleDonorPairs":{"count":3,"status":"OBSERVED_RETAINED_ROWS"},"incompatibleTypedSlotPairs":{"count":2,"status":"OBSERVED_RETAINED_ROWS"},"rawChildProposals":{"count":2,"status":"OBSERVED_RETAINED_ROWS"},"independentFutureResults":{"count":null,"status":"UNKNOWN","reason":"NO_RULE_USE_TO_INDEPENDENT_FUTURE_BINDING"},"retainedRulesAllSources":{"count":1,"status":"OBSERVED_RETAINED_ROWS"},"retainedRulesCurrentAbi":{"count":1,"status":"OBSERVED_RETAINED_ROWS"},"persistedTransferProposals":{"count":2,"status":"OBSERVED_RETAINED_ROWS"},"distinctTransferDatasets":{"count":1,"status":"OBSERVED_RETAINED_ROWS"},"exactConsumedChildren":{"count":2,"status":"OBSERVED_RETAINED_ROWS"},"childrenWithRetainedDevScores":{"count":2,"status":"OBSERVED_RETAINED_ROWS"}}}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"f77d38c25f016caf82ca75c4c7c68a1e12e948e8","sourceTree":"1606b4810e798737c17d49224c3bdecc6f959071","apkSha256":"e719d7908e5f1459a87fb958a8919fdcf676226de6d33e28fa8082e1721bbf51","run":"47140688816","batch":"B07","case":"transfer","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":19,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.strategyv2.R344B07EvolutionNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=transfersObservedRuleAndReopensTheBornChildAndScore
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 59.424
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1

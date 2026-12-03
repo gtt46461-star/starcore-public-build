@@ -1,0 +1,53 @@
+{
+  "sourceCommit": "f77d38c25f016caf82ca75c4c7c68a1e12e948e8",
+  "sourceTree": "1606b4810e798737c17d49224c3bdecc6f959071",
+  "apkSha256": "e719d7908e5f1459a87fb958a8919fdcf676226de6d33e28fa8082e1721bbf51",
+  "run": "47140688816",
+  "batch": "B07",
+  "deviceReadbacks": {
+    "graph": "3eeab57fcc348c8f332d7b8069649277d3f0afbd57369f306d280787db41ea4a",
+    "graph-refusal": "5c7856fe69b04c5c3830d63ebb8033158488be39b7a031535915e8bac3260e1c",
+    "transfer": "7f9772720803f8aff4296ac02e81d9442fa0bfbf5cf368487e38e74bff25ca45",
+    "foundry": "d12fb8b8dad7cd3b37ff5524edb35be7d671a62b26e05d3fecdeb6fe801ca98e",
+    "teacher": "1a8fe338b8c0d3a42508141549df3c5dce0c3fb2431c78d65cc3bd0412cda292",
+    "rolling": "727b51645ad688076634926b6eb7a68c9fcd363f3a070eaf306a0a00cba0823c",
+    "roll-input": "1cf530da943152ef95d479e8c31f0986cbbe0483faa3b3faf299faf8ee11b9c9",
+    "feature-prepared": "0498f3057f8305dd00171e272561996d7abe2ad52132e4e224fc5adda455ca52",
+    "feature-precommit": "c2e0a6afb86f49d4995df5ecca36f102d5cc6cd499a0775c769dddcc80489ecc",
+    "feature-committed": "938415288a8836fca7d24c3aab7e346603ccd8dd546a3a62220f138092296570",
+    "training-prepared": "f9961fb54415c8404cfb532a69719fb7deed74ef5f24df1f50af1a4bfcb1c304",
+    "training-precommit": "3ab883d5cc5c8fa126ba17b555f52e010970553819165d322e1939c2c0dd5cbe",
+    "training-committed": "e06ac26945ccb1b86d087dac273c0c5eb4010bb4cc829136ff206acbea3de825",
+    "roll-reopen": "6749522d66c6ec48128b3cbe977bb3c5385fb81a969bce82585a6ffb49747f6c",
+    "roll-control": "166a7d275f8300d09afa4117ed9604c63cd4683ab9bb117f1c4304bc6043e33d",
+    "b06-kernels": "454215fdd1524af3b6969d446c52e99f318ca75f82e1975445c91893e06dd3ff",
+    "b06-owner": "f11186c7e1e5ef2be919f3cc272590ded4b6e8f0095d80d7338a04178c27534b",
+    "b06-expert": "429b8ecdaf861b68de1f2550ac9f2a8dcc3d175098971a0188dada62b298e182",
+    "b06-lineage-refusals": "8038962ea261fee57a3ef9343e7946658ab74794ace488fc9e78a606fe45caf0",
+    "b06-kill-before": "f87b43b1712f73d5277b01222cf6fed6e5ccebb60389d5bbabe72e61430dfb5f",
+    "b06-kill-after": "8a9fd2b962375daefa2db32fc54f2ab883913583add103066e7df7557888cdcd",
+    "b06-restart": "66d18cd7a4dcb8500652b372ce8fdcef00b5473f9a4c2d41990e7c51184b7bc6",
+    "b06-continuous": "5a61db271ab3cabf4ea627870d64115c5fd2146e05b7b8a80869aa76ceba8e8b",
+    "b06-rule": "aed3948c5ee5c37a7c7242c5163f8cabde49734fd37ab5a8986890d1f662e7c3",
+    "b06-archived-successors": "f3bcb017ef1d06e916ec0587d165d521e0f198ee166d4a1f5541ef00a50484a6"
+  },
+  "failed": {
+    "roll-control-copy": "FIELD211_B01_INSTRUMENTATION_FAILED"
+  },
+  "equalFinalFields": [
+    "version_id",
+    "candidate_id",
+    "protocol_hash",
+    "input_hash",
+    "task_id",
+    "receipt_hash",
+    "receipt_json",
+    "model_hash",
+    "optimizer_steps",
+    "prefix_hash"
+  ],
+  "model": "e82ca4aac8d413af9d8e1bb0fb09b18da5dc4a85ce615d5b13a30a8a7032e136",
+  "updates": 200,
+  "releaseStatus": "NOT_PUBLISHED",
+  "rawArtifacts": "https://github.com/gtt46461-star/starcore-public-build/actions/runs/47140688816/artifacts/15750924792"
+}

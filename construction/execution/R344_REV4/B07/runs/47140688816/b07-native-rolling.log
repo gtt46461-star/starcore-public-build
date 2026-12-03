@@ -1,0 +1,29 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R343TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.r952.R343TrainingNativeTest:
+INSTRUMENTATION_STATUS: test=learnedFamilyRollsAfterAnOwnedPredictAndSettleCycle
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"f77d38c25f016caf82ca75c4c7c68a1e12e948e8","sourceTree":"1606b4810e798737c17d49224c3bdecc6f959071","apkSha256":"e719d7908e5f1459a87fb958a8919fdcf676226de6d33e28fa8082e1721bbf51","run":"47140688816","batch":"B07","case":"rolling","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Readback={"sourceCommit":"f77d38c25f016caf82ca75c4c7c68a1e12e948e8","sourceTree":"1606b4810e798737c17d49224c3bdecc6f959071","apkSha256":"e719d7908e5f1459a87fb958a8919fdcf676226de6d33e28fa8082e1721bbf51","run":"47140688816","batch":"B07","case":"rolling","dataScope":{"role":"ENGINEERING_SYNTHETIC","target":"202611271052","cutoff":1795651200000,"databaseIdentity":"3ca20548-2657-4919-9496-103984c39c9d","notApplicableReason":""},"readback":{"artifactHash":"d877642ab758fba9ef6f7ac7d68e22f226857c0316f8396b354f481517eb081c","modelHash":"0907645f58d636bccb76fdf2882947b048d7bc8d2f1a654ebfe1800ed25bade3","developmentReceipt":"e7a89ee45b3ab4b4145dbf42107ac948a3e0a454d5fc317432bcef080e309f55","validationHash":"2e4ad7cd0d89491340676be84259aafaf7605512ed0c230bd1264d805a8b4e7b","optimizerSteps":280,"learner":"CP12-FAMILY-53ed50b1523d35543fa0d742","rollingVersion":"9cfc111ee71e5bbf524b2729f836b949916010f1b64310840e1ddf5dc4cd4c8a","rollingProtocol":"f16231d59aa0270acb30e382c062cbb8eb17c4094107e7f519e8265e7b47a496","rollingInput":"561c8ec85c37270a7dd7538ba32f9e090869baaf06561fbe16537ec9b218d168","rollingModel":"aab1abd2f91492acea43d5c5bb915161ae68f558cdf87710811a011363f2e047","rollingReceipt":"5e1d744dc4ca215ff108be72b1b17486a7bab7d7c566000da51c10b90939a5ee","rollingOptimizerSteps":200,"settledEvent":"5fb931d14c781302a4cc5250b786661b45cd9cb962ccf1947442b9af1863c5fe","frozenEvaluation":"R958-F-V3-de597365edda8f188c443b5c","publicationHash":"2dbc78c2c10c528cf9e6d2eac990bbc2390bf84d9240287e415efb9bbad19ec4"}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"f77d38c25f016caf82ca75c4c7c68a1e12e948e8","sourceTree":"1606b4810e798737c17d49224c3bdecc6f959071","apkSha256":"e719d7908e5f1459a87fb958a8919fdcf676226de6d33e28fa8082e1721bbf51","run":"47140688816","batch":"B07","case":"rolling","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":694,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R343TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=learnedFamilyRollsAfterAnOwnedPredictAndSettleCycle
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 80.087
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1

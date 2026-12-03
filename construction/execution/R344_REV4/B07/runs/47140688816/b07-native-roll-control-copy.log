@@ -1,0 +1,55 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R343TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.r952.R343TrainingNativeTest:
+INSTRUMENTATION_STATUS: test=cloneClosedRollingControlInput
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"f77d38c25f016caf82ca75c4c7c68a1e12e948e8","sourceTree":"1606b4810e798737c17d49224c3bdecc6f959071","apkSha256":"e719d7908e5f1459a87fb958a8919fdcf676226de6d33e28fa8082e1721bbf51","run":"47140688816","batch":"B07","case":"roll-control-copy","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R343TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.nio.file.FileAlreadyExistsException: /data/user/0/com.starcore.research.r13/no_backup/r30-instrumentation/R344-b07-roll-a6bdc6789800403f83093fa54f73fe5e-control/com.starcore.research.r13/no_backup/starcore-api-credential-cp12.lock
+	at sun.nio.fs.UnixCopyFile.copy(UnixCopyFile.java:551)
+	at sun.nio.fs.UnixFileSystemProvider.copy(UnixFileSystemProvider.java:259)
+	at java.nio.file.Files.copy(Files.java:1274)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.lambda$cloneClosedRollingControlInput$17(R343TrainingNativeTest.java:605)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest$$ExternalSyntheticLambda3.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.cloneClosedRollingControlInput(R343TrainingNativeTest.java:580)
+
+INSTRUMENTATION_STATUS: stream=
+Error in cloneClosedRollingControlInput(com.ethk3.novaonepro.r952.R343TrainingNativeTest):
+java.nio.file.FileAlreadyExistsException: /data/user/0/com.starcore.research.r13/no_backup/r30-instrumentation/R344-b07-roll-a6bdc6789800403f83093fa54f73fe5e-control/com.starcore.research.r13/no_backup/starcore-api-credential-cp12.lock
+	at sun.nio.fs.UnixCopyFile.copy(UnixCopyFile.java:551)
+	at sun.nio.fs.UnixFileSystemProvider.copy(UnixFileSystemProvider.java:259)
+	at java.nio.file.Files.copy(Files.java:1274)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.lambda$cloneClosedRollingControlInput$17(R343TrainingNativeTest.java:605)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest$$ExternalSyntheticLambda3.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.cloneClosedRollingControlInput(R343TrainingNativeTest.java:580)
+
+INSTRUMENTATION_STATUS: test=cloneClosedRollingControlInput
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 0.028
+There was 1 failure:
+1) cloneClosedRollingControlInput(com.ethk3.novaonepro.r952.R343TrainingNativeTest)
+java.nio.file.FileAlreadyExistsException: /data/user/0/com.starcore.research.r13/no_backup/r30-instrumentation/R344-b07-roll-a6bdc6789800403f83093fa54f73fe5e-control/com.starcore.research.r13/no_backup/starcore-api-credential-cp12.lock
+	at sun.nio.fs.UnixCopyFile.copy(UnixCopyFile.java:551)
+	at sun.nio.fs.UnixFileSystemProvider.copy(UnixFileSystemProvider.java:259)
+	at java.nio.file.Files.copy(Files.java:1274)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.lambda$cloneClosedRollingControlInput$17(R343TrainingNativeTest.java:605)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest$$ExternalSyntheticLambda3.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.cloneClosedRollingControlInput(R343TrainingNativeTest.java:580)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1
