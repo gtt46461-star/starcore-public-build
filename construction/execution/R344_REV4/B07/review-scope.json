@@ -1,12 +1,12 @@
 {
-  "sourceCommit": "fa6a089163fc1b593a2b5d429afe38d54a1e9d80",
+  "sourceCommit": "c2db6da51d48ee9c8d680e35a702f78f7282268e",
   "mode": "RELEASE",
   "issues": {
     "R344-032": {
       "originIds": [
         "ST08"
       ],
-      "observedChange": "图变异先读取持久提案，仅载入父图、次父图和提案引用的注册原子；保留原 Director 对结构、来源、训练入队和分类收据的事务。",
+      "observedChange": "图变异先读取持久提案，校验原生命周期对应的冻结学习器，并仅载入父图、次父图和提案引用的注册原子；保留原 Director 对结构、来源、训练入队和分类收据的事务。",
       "productionMethods": [
         "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java::drainActionCP12",
         "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java::registry",
@@ -43,7 +43,7 @@
       "originIds": [
         "ST10"
       ],
-      "observedChange": "复用已签收的数值提交预算，真实结算为滚动版本输入。保留现有任务租约、特征前缀、优化器检查点、冻结评价发布与唯一结算入口。",
+      "observedChange": "复用已签收的数值提交预算，真实结算为滚动版本输入。中断恢复对照保留各进程自己的会话和压力文件。保留现有任务租约、特征前缀、优化器检查点、冻结评价发布与唯一结算入口。",
       "productionMethods": [
         "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java::settled",
         "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java::planCandidate",
@@ -84,7 +84,7 @@
         "R344-034",
         "R344-035"
       ],
-      "blob": "6382a6e75552218303eb09a9c91afa81e6c23ebb"
+      "blob": "d3a2eb495547bb50035d02f587d289f1a0d84434"
     },
     "app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -94,7 +94,7 @@
         "R344-034",
         "R344-035"
       ],
-      "blob": "98eb9a3f4711264a76f1228e6ff1c8d535b4df1b"
+      "blob": "ff9348b3b83eb760047b98c58fcf409f434b19a9"
     },
     "app/src/androidTest/java/com/ethk3/novaonepro/R344B07EvolutionNativeTest.java": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -124,7 +124,7 @@
         "R344-034",
         "R344-035"
       ],
-      "blob": "430ca35de8737b00def2792dae47341cb6b75a9a"
+      "blob": "9c93fc4ee5ad96c9a5510673b4092bf79218f1fc"
     },
     "app/src/androidTest/java/com/ethk3/novaonepro/r952/R344EvolutionNativeTest.java": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -134,7 +134,7 @@
         "R344-034",
         "R344-035"
       ],
-      "blob": "74d98db22b8f4650d7b2188f0ba6d6737af13b83"
+      "blob": "e2521478d66faf962d479648a3dd53c0b7943a67"
     },
     "app/src/main/java/com/ethk3/novaonepro/ReleaseManifestR926.java": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -144,24 +144,24 @@
         "R344-034",
         "R344-035"
       ],
-      "blob": "b0fe6bbc11d59f582472443e0136565bf388c69f"
+      "blob": "f0fb7efa2d439ad1d9df2054b9662ace2d3b24ed"
     },
     "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java": {
-      "reason": "图变异先读取持久提案，仅载入父图、次父图和提案引用的注册原子；保留原 Director 对结构、来源、训练入队和分类收据的事务。",
+      "reason": "图变异先读取持久提案，校验原生命周期对应的冻结学习器，并仅载入父图、次父图和提案引用的注册原子；保留原 Director 对结构、来源、训练入队和分类收据的事务。",
       "issueIds": [
         "R344-032"
       ],
-      "blob": "0083ff7d1988fb54005b53666275c1a8343d0876"
+      "blob": "12014f5ed6a75075c94c2b767582f5bfb41f8054"
     },
     "app/src/main/java/com/ethk3/novaonepro/r952/MutationGraphCP12.java": {
-      "reason": "图变异先读取持久提案，仅载入父图、次父图和提案引用的注册原子；保留原 Director 对结构、来源、训练入队和分类收据的事务。",
+      "reason": "图变异先读取持久提案，校验原生命周期对应的冻结学习器，并仅载入父图、次父图和提案引用的注册原子；保留原 Director 对结构、来源、训练入队和分类收据的事务。",
       "issueIds": [
         "R344-032"
       ],
       "blob": "88b27c74ab5fd26815aab565327f4c32a0c2bdc6"
     },
     "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java": {
-      "reason": "复用已签收的数值提交预算，真实结算为滚动版本输入。保留现有任务租约、特征前缀、优化器检查点、冻结评价发布与唯一结算入口。",
+      "reason": "复用已签收的数值提交预算，真实结算为滚动版本输入。中断恢复对照保留各进程自己的会话和压力文件。保留现有任务租约、特征前缀、优化器检查点、冻结评价发布与唯一结算入口。",
       "issueIds": [
         "R344-034"
       ],
@@ -254,7 +254,7 @@
         "R344-034",
         "R344-035"
       ],
-      "blob": "041a201790329fc5a96741b3c1f7283b1114875b"
+      "blob": "101bf9ce57498575905daf5626b89e5261950935"
     },
     "release/release_identity.properties": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -264,7 +264,7 @@
         "R344-034",
         "R344-035"
       ],
-      "blob": "c6c050013c1ee742eb151fea8d236f38d131e2c3"
+      "blob": "6b8be4bddb41be26040608a3e6528d11a5222b9e"
     },
     "release/release_manifest.json": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -274,7 +274,7 @@
         "R344-034",
         "R344-035"
       ],
-      "blob": "f90b6b16a7c7679b44ee67408d625b1cfc3cdb45"
+      "blob": "53b64efc4b1cbb977a368046773884cd0abfcba2"
     },
     "tools/r342/ci_candidate_tests.py": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -294,7 +294,7 @@
         "R344-034",
         "R344-035"
       ],
-      "blob": "9f0177ac6fd2f5df086feaeffc496a4f8df1f03f"
+      "blob": "62e27461a6759795c25a865829801edbfc453345"
     },
     "tools/r344/build_identity.py": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -324,7 +324,7 @@
         "R344-034",
         "R344-035"
       ],
-      "blob": "2bd8af17955249862b9176721b0260379f55f3ba"
+      "blob": "f47730de3ef6116e6e445b279fd0c42454bb6757"
     }
   }
 }
