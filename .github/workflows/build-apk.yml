@@ -70,6 +70,7 @@ jobs:
           failed = []
           for case in group:
               scope_name = scope + ("-control" if case in ("roll-control-copy","roll-control") else "")
+              if lane != "rolling": scope_name = "R344-b07-"+uuid.uuid4().hex
               argv = b01_report_cases.instrument_command(serial,cases.METHODS[case],scope_name)
               identity = base64.urlsafe_b64encode(json.dumps(dict(binding,case=case)).encode()).decode()
               argv[-1:-1] = ["-e","field173Context",identity]
