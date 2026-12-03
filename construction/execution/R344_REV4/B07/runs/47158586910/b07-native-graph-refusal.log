@@ -1,0 +1,29 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R344EvolutionNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.r952.R344EvolutionNativeTest:
+INSTRUMENTATION_STATUS: test=refusesLearnerIdUsedAsAnUnregisteredFrozenLifetime
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"15c268b6f8a4fbb2325d725c6c38e20440d928f2","sourceTree":"9a183e7bab421b1739235b845dc0a61d94de79d6","apkSha256":"770fbe4d11726a348d52e04e1bd02ba52dc8b5b8bef9c094a32e3822a5b0c27f","run":"47158586910","batch":"B07","case":"graph-refusal","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Readback={"sourceCommit":"15c268b6f8a4fbb2325d725c6c38e20440d928f2","sourceTree":"9a183e7bab421b1739235b845dc0a61d94de79d6","apkSha256":"770fbe4d11726a348d52e04e1bd02ba52dc8b5b8bef9c094a32e3822a5b0c27f","run":"47158586910","batch":"B07","case":"graph-refusal","dataScope":{"role":"ENGINEERING_SYNTHETIC","target":"202611250521","cutoff":1796319179704,"databaseIdentity":"5eaf20dc-a75d-4ada-911f-ff32f63c81c6","notApplicableReason":""},"readback":{"action":"82815a32a349ce5c44b9375cf424729fa6be5eea7ec45752a08375dacc20a590","reason":"EVOLUTION_PARENT_LIFETIME_UNBOUND"}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"15c268b6f8a4fbb2325d725c6c38e20440d928f2","sourceTree":"9a183e7bab421b1739235b845dc0a61d94de79d6","apkSha256":"770fbe4d11726a348d52e04e1bd02ba52dc8b5b8bef9c094a32e3822a5b0c27f","run":"47158586910","batch":"B07","case":"graph-refusal","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":3,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R344EvolutionNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=refusesLearnerIdUsedAsAnUnregisteredFrozenLifetime
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 70.37
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1

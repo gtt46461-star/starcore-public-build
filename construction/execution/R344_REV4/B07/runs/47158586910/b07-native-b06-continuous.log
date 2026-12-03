@@ -1,0 +1,29 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R344B06TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.r952.R344B06TrainingNativeTest:
+INSTRUMENTATION_STATUS: test=finishTheSameFrozenInputWithoutInterruption
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"15c268b6f8a4fbb2325d725c6c38e20440d928f2","sourceTree":"9a183e7bab421b1739235b845dc0a61d94de79d6","apkSha256":"770fbe4d11726a348d52e04e1bd02ba52dc8b5b8bef9c094a32e3822a5b0c27f","run":"47158586910","batch":"B07","case":"continuous","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Readback={"sourceCommit":"15c268b6f8a4fbb2325d725c6c38e20440d928f2","sourceTree":"9a183e7bab421b1739235b845dc0a61d94de79d6","apkSha256":"770fbe4d11726a348d52e04e1bd02ba52dc8b5b8bef9c094a32e3822a5b0c27f","run":"47158586910","batch":"B07","case":"continuous","dataScope":{"role":"ENGINEERING_SYNTHETIC","target":null,"cutoff":null,"databaseIdentity":"76cc1f2a-9039-4ad6-8cb3-87ed972f0196","notApplicableReason":"Independent continuous control on the same deterministic frozen input"},"readback":{"finishedContinuously":{"trainingKind":"DEVELOPMENT_AST3","kind":"FIXED_GRAPH","optimizerSteps":0,"trainRows":529,"freezeTarget":"202611270701","weights":"5b5d949c2919615684c6fca07becb05455d38c1fac7d0a7d262eb5f30114150c","trainedUntil":"202611270700","artifact":"605f4c534a2a7d20615954dc79bd81791dd28bfc708861225a0de4bd50e098b4","input":"25b19a08b5170a5e18a99a4088a07c220244b5182b13a769f64162b5aed6b342","protocol":"0fffefe76a64fc53494f311251fde0a877a12877dd96d57d46be964958cbf88f","task":"d960c124812913d73a7c03877c5203b3a63782b967f97a8063f5921f103a2c49","freeze":"R958-F-V3-3df06c594128aaa3356690ff","tape":"a5a3494521cec248e19c95a3f0a4cb30185b2b3655a949df6efd5a4ba5806ab4","learner":"CP12-FAMILY-872002fb10d1f206e96eae54","model":"0ca567edccd17b3242e6aa0971d468536f70840beea00fdef46023ffe9bbff6b","receipt":"4fe4e93de9e29db3d86d150dee798584000c3f4598956e75e5775c1b43354d9e","validation":"e49c42bfed47a564f89bccb3a7c1029d547686a917540a1906cce597712c3bf1","attempts":12}}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"15c268b6f8a4fbb2325d725c6c38e20440d928f2","sourceTree":"9a183e7bab421b1739235b845dc0a61d94de79d6","apkSha256":"770fbe4d11726a348d52e04e1bd02ba52dc8b5b8bef9c094a32e3822a5b0c27f","run":"47158586910","batch":"B07","case":"continuous","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":285,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R344B06TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=finishTheSameFrozenInputWithoutInterruption
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 75.12
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1

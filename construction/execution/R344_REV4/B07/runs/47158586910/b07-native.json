@@ -1,0 +1,2161 @@
+{
+  "sourceCommit": "15c268b6f8a4fbb2325d725c6c38e20440d928f2",
+  "sourceTree": "9a183e7bab421b1739235b845dc0a61d94de79d6",
+  "apkSha256": "770fbe4d11726a348d52e04e1bd02ba52dc8b5b8bef9c094a32e3822a5b0c27f",
+  "run": "47158586910",
+  "batch": "B07",
+  "cases": {
+    "graph": {
+      "scope": {
+        "role": "ENGINEERING_SYNTHETIC",
+        "target": "202611250521",
+        "cutoff": 1796319099562,
+        "databaseIdentity": "b6e063bc-d4bd-40dd-939b-0b2fbbd9d006",
+        "notApplicableReason": ""
+      },
+      "readback": {
+        "parentCheckpoint": {
+          "artifact": "7146fba9991ab26ee4ff35c59dfae7cf9705ffbb7e46386f71e20a8942bba1c8",
+          "freeze": "R958-F-V3-e0dd64f07004633eff19f3ef",
+          "learner": "CP12-FAMILY-872002fb10d1f206e96eae54",
+          "model": "e1f03889d920a2bdc33c050c1f1f30196bc942234f0131f7446b5e720be78019",
+          "receipt": "0e71cba5418112e6213d811067c4f8a532ad83429b979b6ad79a6bf515602043",
+          "role": "ENGINEERING_HANDOFF_NO_FORMAL_AUTHORITY",
+          "task": "24a1667ed158ab6638003874e029fa238f760c8922e1fc27d084be4939440e79",
+          "updates": 349
+        },
+        "eligibleRoster": 6612,
+        "parentLifetime": "0213ac04633fb460a0e99c21f6134cf754aa27ed04f111313a8613c5abb9e04f",
+        "trainingInput": "7155a343e0e3e5560caa091e7c0a3d71f2312383c36d034b5caaf044d682c7f2",
+        "classification": {
+          "action_id": "d90daeeedff9658f6eacea8ed6b3f268dbde286658d74eb26862a3b766c0f66c",
+          "child_ast_hash": "9f0421f89567e3cdf9451938e15a6b542d617dce3ee5f8e868c6338513e82520",
+          "child_family": "FREQUENCY",
+          "child_shape_hash": "adf1106de72268182ce9a7a75a54d2fb4e2572a89caa8da093e83466d9281e07",
+          "evidence_hash": "8f3ff902c416d8cf6152dc3e9c42d0073e2ca53432ce38f8074aad73ba676ed2",
+          "generation_count_authority": "EXISTING_DIRECTOR_ONLY",
+          "novel_mechanism_status": "NOT_EVALUATED",
+          "operator": "SUBTREE_MUTATION",
+          "parent_ast_hash": "872002fb10d1f206e96eae54ab07120e723d698f008577e9de80ef32ff38fb32",
+          "parent_family": "FREQUENCY",
+          "parent_shape_hash": "deb186252f5529a26581d94c325242dbfe07498207ed30d4ae57ab42406749ae",
+          "quality_status": "NOT_EVALUATED",
+          "schema": "R343_CREATION_CLASSIFICATION_1",
+          "secondary_ast_hash": "",
+          "shape_scope": "TYPED_OPERATOR_TOPOLOGY_AND_PRIMITIVE_FAMILY_V1",
+          "variation_class": "STRUCTURE_CHANGE_UNVALIDATED"
+        },
+        "parameterControl": {
+          "action_id": "d90daeeedff9658f6eacea8ed6b3f268dbde286658d74eb26862a3b766c0f66c",
+          "child_ast_hash": "50727d92f2de7dfa42ea2eac3e44d2e8d920b3f50265708d56af5b4e4d9d01fd",
+          "child_family": "FREQUENCY",
+          "child_shape_hash": "adf1106de72268182ce9a7a75a54d2fb4e2572a89caa8da093e83466d9281e07",
+          "evidence_hash": "8f3ff902c416d8cf6152dc3e9c42d0073e2ca53432ce38f8074aad73ba676ed2",
+          "generation_count_authority": "EXISTING_DIRECTOR_ONLY",
+          "novel_mechanism_status": "NOT_EVALUATED",
+          "operator": "THRESHOLD_MUTATION",
+          "parent_ast_hash": "9f0421f89567e3cdf9451938e15a6b542d617dce3ee5f8e868c6338513e82520",
+          "parent_family": "FREQUENCY",
+          "parent_shape_hash": "adf1106de72268182ce9a7a75a54d2fb4e2572a89caa8da093e83466d9281e07",
+          "quality_status": "NOT_EVALUATED",
+          "schema": "R343_CREATION_CLASSIFICATION_1",
+          "secondary_ast_hash": "",
+          "shape_scope": "TYPED_OPERATOR_TOPOLOGY_AND_PRIMITIVE_FAMILY_V1",
+          "variation_class": "PARAMETER_OR_SOURCE_ITERATION"
+        },
+        "identicalGraph": "NO_OP",
+        "originalAtoms": [
+          "ATOM2-1235cabbced91de047bbab48",
+          "ATOM2-44fc807d4bc01d7bc4cb6faa",
+          "ATOM2-613f077c4d485b757cb78510",
+          "ATOM2-9029f8380f66012a00ed67b3",
+          "ATOM2-981dd3a99c98faf9a98ddfa5",
+          "ATOM2-a86cc0e21c69c47fcad160b7",
+          "ATOM2-bd3f2f14d570abbadaa113d6",
+          "ATOM2-c9a06e8cb6d79f09b006140d",
+          "ATOM2-ca87dd5ae7f94d825bf4bc1c",
+          "ATOM2-f2bba0d4b5be1cd6f8249c3c"
+        ],
+        "parentManifestRefusal": "ATOM_SPEC_HASH_MISMATCH",
+        "secondaryManifestRefusal": "ATOM_SPEC_HASH_MISMATCH",
+        "duplicateActionTask": "35521479fa8fca797ee89ea7208500b66494fbea9359dacdc301a8f139811673",
+        "missingAtom": "UNKNOWN_ATOM",
+        "developmentReceipt": "d9e2d5af757cc286d9a181b353b5c1f009ba4ae0af0c6b5ad3aad0a6d31637c8",
+        "numericUpdates": 349,
+        "parentAst": "872002fb10d1f206e96eae54ab07120e723d698f008577e9de80ef32ff38fb32",
+        "childAst": "9f0421f89567e3cdf9451938e15a6b542d617dce3ee5f8e868c6338513e82520",
+        "action": "d90daeeedff9658f6eacea8ed6b3f268dbde286658d74eb26862a3b766c0f66c"
+      },
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.r952.R344EvolutionNativeTest#durableGraphMutationReachesDirectorWithAnOversizedUnrelatedRoster",
+        "-e",
+        "r30Sandbox",
+        "R344-b07-eb3ab125eb6f41fa86253c59193d090f",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiMTVjMjY4YjZmOGE0ZmJiMjMyNWQ3MjVjNmMzOGUyMDQ0MGQ5MjhmMiIsICJzb3VyY2VUcmVlIjogIjlhMTgzZTdiYWI0MjFiMTczOTIzNWI4NDVkYzBhNjFkOTRkZTc5ZDYiLCAiYXBrU2hhMjU2IjogIjc3MGZiZTRkMTE3MjZhMzQ4ZDUyZTA0ZTFiZDAyYmE1MmRjOGI1YjhiZWY5YzA5NGEzMmUzODIyYTViMGMyN2YiLCAicnVuIjogIjQ3MTU4NTg2OTEwIiwgImJhdGNoIjogIkIwNyIsICJjYXNlIjogImdyYXBoIn0=",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "logSha256": "7a6a67d6494a28d29014e274394c4c7ab6b559d08824ed6cd95e88f1c8e22af4"
+    },
+    "graph-refusal": {
+      "scope": {
+        "role": "ENGINEERING_SYNTHETIC",
+        "target": "202611250521",
+        "cutoff": 1796319179704,
+        "databaseIdentity": "5eaf20dc-a75d-4ada-911f-ff32f63c81c6",
+        "notApplicableReason": ""
+      },
+      "readback": {
+        "action": "82815a32a349ce5c44b9375cf424729fa6be5eea7ec45752a08375dacc20a590",
+        "reason": "EVOLUTION_PARENT_LIFETIME_UNBOUND"
+      },
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.r952.R344EvolutionNativeTest#refusesLearnerIdUsedAsAnUnregisteredFrozenLifetime",
+        "-e",
+        "r30Sandbox",
+        "R344-b07-02c097ba213c462fb62024d428a93089",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiMTVjMjY4YjZmOGE0ZmJiMjMyNWQ3MjVjNmMzOGUyMDQ0MGQ5MjhmMiIsICJzb3VyY2VUcmVlIjogIjlhMTgzZTdiYWI0MjFiMTczOTIzNWI4NDVkYzBhNjFkOTRkZTc5ZDYiLCAiYXBrU2hhMjU2IjogIjc3MGZiZTRkMTE3MjZhMzQ4ZDUyZTA0ZTFiZDAyYmE1MmRjOGI1YjhiZWY5YzA5NGEzMmUzODIyYTViMGMyN2YiLCAicnVuIjogIjQ3MTU4NTg2OTEwIiwgImJhdGNoIjogIkIwNyIsICJjYXNlIjogImdyYXBoLXJlZnVzYWwifQ==",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "logSha256": "53c3663dcb84f5896577f42efc9166ce93915d6a20f8a2f9b1d2d1b006c2cf10"
+    },
+    "transfer": {
+      "scope": {
+        "role": "ENGINEERING_SYNTHETIC",
+        "target": "202611250300",
+        "cutoff": 3629100,
+        "databaseIdentity": "0a1d469f-7496-4b32-b359-eb902ac4811f",
+        "notApplicableReason": ""
+      },
+      "readback": {
+        "donorDataset": "dff2b4d633b8774cfce186cb7df6dbc520fe64d06704aa45e9da172e2cc30ffe",
+        "targetDataset": "449a4324ebcd716d23bc3b929a2002d2b5cf9816efadac70c1c42cca2f8b452e",
+        "children": [
+          {
+            "proposal": "3a5b6a2a57002ce2d07426b2fd23cd24a87551215d2035caab396ff86264a453",
+            "useReceipt": "585037018936ea37da1f6db72199621d3c44467baf09a25e31d9e0dbaff64739",
+            "sourceRun": "5dcba9eb8f29a5de3433f7b3d7afce5767a9decb2c07aa32064da357927d0f8d",
+            "rule": "a129974f879cb0efc5e75b8f04b38f298cad99ff999385428d2b18c8779c1d14",
+            "developmentScore": {
+              "split": "H_SELECT",
+              "nSched": 90,
+              "nAct": 15,
+              "hits": 5,
+              "skippedGap": 0,
+              "hitRate": 0.3333333333333333,
+              "wilsonLow": 0.1517632443971473,
+              "wilsonHigh": 0.5828645226148023,
+              "brier": 0.3254940561006725,
+              "logloss": 2.6199713404806975,
+              "ece": 0.2907689927290819,
+              "worstBlockHr": null,
+              "maxLosingStreak": 5,
+              "pairedUMean": 0.005555555555555556,
+              "pairedULcb": -0.028068745991448346
+            },
+            "structure": "3bb49b6eeefdf1b924d2cfd88a9de8a5d100cc155a154faf65e762780a374823",
+            "child": "47ed46f577e52beda825ad89abc3f3a2bd1d8cda9f3a90806ea5d759425602f7"
+          },
+          {
+            "proposal": "c4c771f5031d8b5c1b75601e1db44a3cf710714bd30119ba4cb4650fe9049f73",
+            "useReceipt": "c1b55ef4f03f7b7ed4f2cf56bdb06b1690bad0f9c084a67829d7d9859b9645d0",
+            "sourceRun": "5dcba9eb8f29a5de3433f7b3d7afce5767a9decb2c07aa32064da357927d0f8d",
+            "rule": "a129974f879cb0efc5e75b8f04b38f298cad99ff999385428d2b18c8779c1d14",
+            "developmentScore": {
+              "split": "H_SELECT",
+              "nSched": 90,
+              "nAct": 12,
+              "hits": 5,
+              "skippedGap": 0,
+              "hitRate": 0.4166666666666667,
+              "wilsonLow": 0.19326031365875665,
+              "wilsonHigh": 0.6804886874504503,
+              "brier": 0.3462162469882176,
+              "logloss": 2.6961040471530744,
+              "ece": 0.31793476905061197,
+              "worstBlockHr": null,
+              "maxLosingStreak": 2,
+              "pairedUMean": 0.015555555555555557,
+              "pairedULcb": -0.01658441826080996
+            },
+            "structure": "4d0533f6fa43e4f2933a6c8e063c7663e99504dfa7433d397a1f6469648f2e13",
+            "child": "c3e9b961f3a74e2f17578caadcdbeccf2eb5ca9d7be25e3c9c27f4fa6317f1c5"
+          }
+        ],
+        "stages": {
+          "eligibleDonorPairs": {
+            "count": 3,
+            "status": "OBSERVED_RETAINED_ROWS"
+          },
+          "incompatibleTypedSlotPairs": {
+            "count": 2,
+            "status": "OBSERVED_RETAINED_ROWS"
+          },
+          "rawChildProposals": {
+            "count": 2,
+            "status": "OBSERVED_RETAINED_ROWS"
+          },
+          "independentFutureResults": {
+            "count": null,
+            "status": "UNKNOWN",
+            "reason": "NO_RULE_USE_TO_INDEPENDENT_FUTURE_BINDING"
+          },
+          "retainedRulesAllSources": {
+            "count": 1,
+            "status": "OBSERVED_RETAINED_ROWS"
+          },
+          "retainedRulesCurrentAbi": {
+            "count": 1,
+            "status": "OBSERVED_RETAINED_ROWS"
+          },
+          "persistedTransferProposals": {
+            "count": 2,
+            "status": "OBSERVED_RETAINED_ROWS"
+          },
+          "distinctTransferDatasets": {
+            "count": 1,
+            "status": "OBSERVED_RETAINED_ROWS"
+          },
+          "exactConsumedChildren": {
+            "count": 2,
+            "status": "OBSERVED_RETAINED_ROWS"
+          },
+          "childrenWithRetainedDevScores": {
+            "count": 2,
+            "status": "OBSERVED_RETAINED_ROWS"
+          }
+        }
+      },
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.strategyv2.R344B07EvolutionNativeTest#transfersObservedRuleAndReopensTheBornChildAndScore",
+        "-e",
+        "r30Sandbox",
+        "R344-b07-67e18df20e964ddeab245eb343f77f19",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiMTVjMjY4YjZmOGE0ZmJiMjMyNWQ3MjVjNmMzOGUyMDQ0MGQ5MjhmMiIsICJzb3VyY2VUcmVlIjogIjlhMTgzZTdiYWI0MjFiMTczOTIzNWI4NDVkYzBhNjFkOTRkZTc5ZDYiLCAiYXBrU2hhMjU2IjogIjc3MGZiZTRkMTE3MjZhMzQ4ZDUyZTA0ZTFiZDAyYmE1MmRjOGI1YjhiZWY5YzA5NGEzMmUzODIyYTViMGMyN2YiLCAicnVuIjogIjQ3MTU4NTg2OTEwIiwgImJhdGNoIjogIkIwNyIsICJjYXNlIjogInRyYW5zZmVyIn0=",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "logSha256": "675ffd24aaa4474abe8005534af71adfdc69d61af438fe27443f49af047f2e60"
+    },
+    "foundry": {
+      "scope": {
+        "role": "ENGINEERING_SYNTHETIC",
+        "target": "202610270080",
+        "cutoff": 1796319312960,
+        "databaseIdentity": "d20cbd9e-3657-4c3e-b552-432d0bafe5da",
+        "notApplicableReason": ""
+      },
+      "readback": {
+        "checkpoint": "ed271280ed43caf787ac480b4eb1b06958e54db9417b1f38a7cf67f848d0f155",
+        "state": "e8ee010ec95292fbc412f6dfac804e89b7795ad818a82b3dd8cc50e633308d6e",
+        "trainingSteps": 40,
+        "cursor": 40,
+        "source": "3eebaec8d5426837905add07c19712f0ef2c78cd34e7a5d68cbc8ddd02d1b89e",
+        "student": "79a8a67a692741452ad8dbd4f7829181a8f2e026dcaf41811298ef84cbe6a4d4",
+        "binding": {
+          "abi": "1",
+          "asset": "3697570b8db5ad0b14285685e7c2c12712dd02433d7efa6019e123838100ef80",
+          "scope": "LEGACY_REPORTED_PREFERENCE_PROJECTION_V1",
+          "state": "94c456683399bdabaae2a0c6631f88039e16f8af10c15325b9733468976fc812",
+          "teacher": "036321b4cc3a9848bbf2fbcdc4604177d61887353c2aa52531264b941f73fae0"
+        }
+      },
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.strategyv2.R344B07EvolutionNativeTest#foundryReopensModelBoundToTheOriginalTeacherCheckpoint",
+        "-e",
+        "r30Sandbox",
+        "R344-b07-718aa8c0e99b46c2a8f1b2b5ed841f8f",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiMTVjMjY4YjZmOGE0ZmJiMjMyNWQ3MjVjNmMzOGUyMDQ0MGQ5MjhmMiIsICJzb3VyY2VUcmVlIjogIjlhMTgzZTdiYWI0MjFiMTczOTIzNWI4NDVkYzBhNjFkOTRkZTc5ZDYiLCAiYXBrU2hhMjU2IjogIjc3MGZiZTRkMTE3MjZhMzQ4ZDUyZTA0ZTFiZDAyYmE1MmRjOGI1YjhiZWY5YzA5NGEzMmUzODIyYTViMGMyN2YiLCAicnVuIjogIjQ3MTU4NTg2OTEwIiwgImJhdGNoIjogIkIwNyIsICJjYXNlIjogImZvdW5kcnkifQ==",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "logSha256": "6e9347eea4b81826671eac310e047e241f3f80f966f5db05886ce88b38451431"
+    },
+    "teacher": {
+      "scope": {
+        "role": "ENGINEERING_SYNTHETIC",
+        "target": null,
+        "cutoff": null,
+        "databaseIdentity": null,
+        "notApplicableReason": "Instrumented original asset VM, temporal frame and model serialization"
+      },
+      "readback": {
+        "binding": {
+          "abi": "1",
+          "asset": "3697570b8db5ad0b14285685e7c2c12712dd02433d7efa6019e123838100ef80",
+          "scope": "LEGACY_REPORTED_PREFERENCE_PROJECTION_V1",
+          "state": "94c456683399bdabaae2a0c6631f88039e16f8af10c15325b9733468976fc812",
+          "teacher": "036321b4cc3a9848bbf2fbcdc4604177d61887353c2aa52531264b941f73fae0"
+        },
+        "teacherAudit": {
+          "availability": "ORIGINAL_VM_EXECUTED",
+          "naturalQualification": false,
+          "originalStateDigest": "94c456683399bdabaae2a0c6631f88039e16f8af10c15325b9733468976fc812",
+          "originalVMActionDigest": "93bc5b5824dabfb07033523a8fc75a3917682e7cafb47cd677fbb4a627152d9e",
+          "originalVMInputDigest": "90f4497af060e9f651d35598c794a43b0e5899f9c6abd630be2fc8eeec4b26d6",
+          "preferenceProjectionDigest": "4956c568a564b22a2ebfb1e501b99f4c7ea41ca1fce8d38eb994c1bb8b984400",
+          "teacherIdentity": "9422de12980f5c72201ca90cb932842381d6bfeda533b5bc5c424b100a30cef2",
+          "trainedUntil": "202609041421"
+        },
+        "inputRejections": {
+          "teacher": "F23_ORIGINAL_TEACHER_HASH",
+          "scope": "F23_BINDING_ROLE",
+          "abi": "F23_BINDING_ABI",
+          "state": "F23_ORIGINAL_STATE_DIGEST",
+          "asset": "F23_ORIGINAL_ARCHIVE_SHA256"
+        },
+        "independentKernelState": "6eb43ffd7b975f0d4120c951efd4379844b013dc46382c9d848f32ddb2a7880c",
+        "studentCheckpoint": "1463ebe55f46aad3aeba464be593ffc8a0b29a44eb5180eb17a6c8b0e45fdeda",
+        "capabilities": 82,
+        "staticTraining": 0
+      },
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.strategyv2.R344B07EvolutionNativeTest#originalTeacherTrainsAndRejectsWrongDependenciesAndLateInputs",
+        "-e",
+        "r30Sandbox",
+        "R344-b07-b15af6b70e3646f5ade4c368b0c108fa",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiMTVjMjY4YjZmOGE0ZmJiMjMyNWQ3MjVjNmMzOGUyMDQ0MGQ5MjhmMiIsICJzb3VyY2VUcmVlIjogIjlhMTgzZTdiYWI0MjFiMTczOTIzNWI4NDVkYzBhNjFkOTRkZTc5ZDYiLCAiYXBrU2hhMjU2IjogIjc3MGZiZTRkMTE3MjZhMzQ4ZDUyZTA0ZTFiZDAyYmE1MmRjOGI1YjhiZWY5YzA5NGEzMmUzODIyYTViMGMyN2YiLCAicnVuIjogIjQ3MTU4NTg2OTEwIiwgImJhdGNoIjogIkIwNyIsICJjYXNlIjogInRlYWNoZXIifQ==",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "logSha256": "73bbf3c72f911e69c41fff741d7ecc5aaf7bffbcc6de9801bb6aec530923c491"
+    },
+    "rolling": {
+      "scope": {
+        "role": "ENGINEERING_SYNTHETIC",
+        "target": "202611271052",
+        "cutoff": 1795651200000,
+        "databaseIdentity": "20b133a7-8f53-4fdb-aea8-909bf740424e",
+        "notApplicableReason": ""
+      },
+      "readback": {
+        "artifactHash": "b791be40960a194c7d54ed0d80ee1443952f2e5a515a450f4f1250aafe653a94",
+        "modelHash": "56cca422e3b91cc66adafe0294479c222ac20020129d7062c6e01b299535b238",
+        "developmentReceipt": "447445b3673bb50a11ba0373ede88bb76dd15103ee22b8b4dd7f178a6eb5059b",
+        "validationHash": "768ffa1878b24693633f2f82e17ecfe506ae7870087cf50ad752be0da180cef4",
+        "optimizerSteps": 280,
+        "learner": "CP12-FAMILY-53ed50b1523d35543fa0d742",
+        "rollingVersion": "d46adb822f986d93f0c184d04e2320276b0dd163cb3a8c525e9c90bb39e7413d",
+        "rollingProtocol": "3d01314298ae8775078661aa9c1a6a505c2cd383cdfafb79bc059ad6a9a65a0a",
+        "rollingInput": "9390b8408b00aa9890c6911f6d056506b9c4729973f4e0600b093fa8baa8521a",
+        "rollingModel": "4ea4ca3d897d5bb8e45e4b7c55046922a3008eac02003c8510b523de68b2cc35",
+        "rollingReceipt": "853c16f4adb5acffd19e433bccf262e152e09644eb5e5036342d088ac574f70e",
+        "rollingOptimizerSteps": 200,
+        "settledEvent": "e8d6e642ae67fa1a09c2ab89989f18dba5172347dceb062400806b3dddbc4750",
+        "frozenEvaluation": "R958-F-V3-8666c5ca2e8fb775e63b3afb",
+        "publicationHash": "97500598a3413ee638d46465c043cf09d11c7f015c4ff2a1035ff99b87cc72f1"
+      },
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.r952.R343TrainingNativeTest#learnedFamilyRollsAfterAnOwnedPredictAndSettleCycle",
+        "-e",
+        "r30Sandbox",
+        "R344-b07-f8e826f299834af397da1ec9ba348561",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiMTVjMjY4YjZmOGE0ZmJiMjMyNWQ3MjVjNmMzOGUyMDQ0MGQ5MjhmMiIsICJzb3VyY2VUcmVlIjogIjlhMTgzZTdiYWI0MjFiMTczOTIzNWI4NDVkYzBhNjFkOTRkZTc5ZDYiLCAiYXBrU2hhMjU2IjogIjc3MGZiZTRkMTE3MjZhMzQ4ZDUyZTA0ZTFiZDAyYmE1MmRjOGI1YjhiZWY5YzA5NGEzMmUzODIyYTViMGMyN2YiLCAicnVuIjogIjQ3MTU4NTg2OTEwIiwgImJhdGNoIjogIkIwNyIsICJjYXNlIjogInJvbGxpbmcifQ==",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "logSha256": "4b0a59699641ea7c4aa13c6d804c4eff51c715d44c7e18fd8d75b81e924af1ed"
+    },
+    "roll-input": {
+      "scope": {
+        "role": "ENGINEERING_SYNTHETIC",
+        "target": "202611271052",
+        "cutoff": 1795651200000,
+        "databaseIdentity": "6c52f818-b143-45d9-becf-dc24c94039d5",
+        "notApplicableReason": ""
+      },
+      "readback": {
+        "artifactHash": "d351e91524f785d89a6e35502b2deb6c9a0656aa7022100e21958c4b61c9a516",
+        "modelHash": "ecadb54750782bbb0b454f9a988cee9e49dd0fac99e2e1e8022b19475e34a531",
+        "developmentReceipt": "484f605457e79e18c8fb08c81f6212c76ed66e03bdb8ec83a0f484d5eefca0dd",
+        "validationHash": "98b050b09de68fffd093ce2820341ccac498337b08a6b233ba0bc3897b2a5cf3",
+        "optimizerSteps": 280,
+        "learner": "CP12-FAMILY-53ed50b1523d35543fa0d742",
+        "changedDraw": "ROLLING_EVENT_REPLAY_DRIFT",
+        "staleLease": "R967_STALE_TASK_LEASE",
+        "initial": {
+          "version_id": "a92e159a42491bcd2fd37fdfb3a5464dae28249efbe6985d9b72b4c7b47e0751",
+          "candidate_id": "CP12-FAMILY-53ed50b1523d35543fa0d742",
+          "protocol_hash": "0aab6204cd80112b191773c0567522549b314ddc97c57f07519e0553bb583479",
+          "input_hash": "ee565183281fd0fa24a59074fda7d5c5a077ec6546fc4952771d7d949c226817",
+          "state": "FEATURES",
+          "next_index": 0,
+          "prefix_hash": "a7c3467a5e04b18b356e22ef126b0179693a9a30a1aa96d0526a96b15caaf384",
+          "checkpoint_generation": 0,
+          "checkpoint_hash": "",
+          "model_hash": "",
+          "receipt_hash": "",
+          "optimizer_steps": 0,
+          "receipt_json": "",
+          "task_id": "d4f99f4fb5c3cad1964a59589cd88cfcf9e731a75da3af34584f160a8a15e335",
+          "generation": 2,
+          "cursor": "",
+          "lease_owner": "",
+          "status": "YIELDED",
+          "pid": 2687,
+          "featureRows": 0
+        }
+      },
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.r952.R343TrainingNativeTest#prepareIdenticalRollingRecoveryInputs",
+        "-e",
+        "r30Sandbox",
+        "R344-b07-roll-5e1689e76d834a22bdaa8aadd3f79def",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiMTVjMjY4YjZmOGE0ZmJiMjMyNWQ3MjVjNmMzOGUyMDQ0MGQ5MjhmMiIsICJzb3VyY2VUcmVlIjogIjlhMTgzZTdiYWI0MjFiMTczOTIzNWI4NDVkYzBhNjFkOTRkZTc5ZDYiLCAiYXBrU2hhMjU2IjogIjc3MGZiZTRkMTE3MjZhMzQ4ZDUyZTA0ZTFiZDAyYmE1MmRjOGI1YjhiZWY5YzA5NGEzMmUzODIyYTViMGMyN2YiLCAicnVuIjogIjQ3MTU4NTg2OTEwIiwgImJhdGNoIjogIkIwNyIsICJjYXNlIjogInJvbGwtaW5wdXQifQ==",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "logSha256": "6287eb95880dad50c5ef423a6bc0ebb3afe07c284cf2a00d2be0746dda4d5614"
+    },
+    "roll-control-copy": {
+      "scope": {
+        "role": "ENGINEERING_SYNTHETIC",
+        "target": "202611271052",
+        "cutoff": 1795651200000,
+        "databaseIdentity": "6c52f818-b143-45d9-becf-dc24c94039d5",
+        "notApplicableReason": ""
+      },
+      "readback": {
+        "initial": {
+          "version_id": "a92e159a42491bcd2fd37fdfb3a5464dae28249efbe6985d9b72b4c7b47e0751",
+          "candidate_id": "CP12-FAMILY-53ed50b1523d35543fa0d742",
+          "protocol_hash": "0aab6204cd80112b191773c0567522549b314ddc97c57f07519e0553bb583479",
+          "input_hash": "ee565183281fd0fa24a59074fda7d5c5a077ec6546fc4952771d7d949c226817",
+          "state": "FEATURES",
+          "next_index": 0,
+          "prefix_hash": "a7c3467a5e04b18b356e22ef126b0179693a9a30a1aa96d0526a96b15caaf384",
+          "checkpoint_generation": 0,
+          "checkpoint_hash": "",
+          "model_hash": "",
+          "receipt_hash": "",
+          "optimizer_steps": 0,
+          "receipt_json": "",
+          "task_id": "d4f99f4fb5c3cad1964a59589cd88cfcf9e731a75da3af34584f160a8a15e335",
+          "generation": 2,
+          "cursor": "",
+          "lease_owner": "",
+          "status": "YIELDED",
+          "pid": 2731,
+          "featureRows": 0
+        },
+        "files": 3
+      },
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.r952.R343TrainingNativeTest#cloneClosedRollingControlInput",
+        "-e",
+        "r30Sandbox",
+        "R344-b07-roll-5e1689e76d834a22bdaa8aadd3f79def-control",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiMTVjMjY4YjZmOGE0ZmJiMjMyNWQ3MjVjNmMzOGUyMDQ0MGQ5MjhmMiIsICJzb3VyY2VUcmVlIjogIjlhMTgzZTdiYWI0MjFiMTczOTIzNWI4NDVkYzBhNjFkOTRkZTc5ZDYiLCAiYXBrU2hhMjU2IjogIjc3MGZiZTRkMTE3MjZhMzQ4ZDUyZTA0ZTFiZDAyYmE1MmRjOGI1YjhiZWY5YzA5NGEzMmUzODIyYTViMGMyN2YiLCAicnVuIjogIjQ3MTU4NTg2OTEwIiwgImJhdGNoIjogIkIwNyIsICJjYXNlIjogInJvbGwtY29udHJvbC1jb3B5In0=",
+        "-e",
+        "b07ControlSource",
+        "R344-b07-roll-5e1689e76d834a22bdaa8aadd3f79def",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "logSha256": "c6f7f8d6b6e6d22e94bd3156e940a39a4b9298436a2c4ed6dfae2088fe33dd8d"
+    },
+    "feature-prepared": {
+      "scope": {
+        "role": "ENGINEERING_SYNTHETIC",
+        "target": "202611271052",
+        "cutoff": 1795651200000,
+        "databaseIdentity": "6c52f818-b143-45d9-becf-dc24c94039d5",
+        "notApplicableReason": ""
+      },
+      "readback": {
+        "before": {
+          "version_id": "a92e159a42491bcd2fd37fdfb3a5464dae28249efbe6985d9b72b4c7b47e0751",
+          "candidate_id": "CP12-FAMILY-53ed50b1523d35543fa0d742",
+          "protocol_hash": "0aab6204cd80112b191773c0567522549b314ddc97c57f07519e0553bb583479",
+          "input_hash": "ee565183281fd0fa24a59074fda7d5c5a077ec6546fc4952771d7d949c226817",
+          "state": "FEATURES",
+          "next_index": 0,
+          "prefix_hash": "a7c3467a5e04b18b356e22ef126b0179693a9a30a1aa96d0526a96b15caaf384",
+          "checkpoint_generation": 0,
+          "checkpoint_hash": "",
+          "model_hash": "",
+          "receipt_hash": "",
+          "optimizer_steps": 0,
+          "receipt_json": "",
+          "task_id": "d4f99f4fb5c3cad1964a59589cd88cfcf9e731a75da3af34584f160a8a15e335",
+          "generation": 2,
+          "cursor": "",
+          "lease_owner": "",
+          "status": "YIELDED",
+          "pid": 2773,
+          "featureRows": 0
+        },
+        "phase": "feature-prepared",
+        "transaction": {
+          "phase": "feature-prepared",
+          "task": "d4f99f4fb5c3cad1964a59589cd88cfcf9e731a75da3af34584f160a8a15e335",
+          "owner": "e53fdaa2-ecef-4ee2-adea-9be076f2392d",
+          "generation": 3,
+          "pid": 2773
+        }
+      },
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.r952.R343TrainingNativeTest#interruptOriginalRollingTransaction",
+        "-e",
+        "r30Sandbox",
+        "R344-b07-roll-5e1689e76d834a22bdaa8aadd3f79def",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiMTVjMjY4YjZmOGE0ZmJiMjMyNWQ3MjVjNmMzOGUyMDQ0MGQ5MjhmMiIsICJzb3VyY2VUcmVlIjogIjlhMTgzZTdiYWI0MjFiMTczOTIzNWI4NDVkYzBhNjFkOTRkZTc5ZDYiLCAiYXBrU2hhMjU2IjogIjc3MGZiZTRkMTE3MjZhMzQ4ZDUyZTA0ZTFiZDAyYmE1MmRjOGI1YjhiZWY5YzA5NGEzMmUzODIyYTViMGMyN2YiLCAicnVuIjogIjQ3MTU4NTg2OTEwIiwgImJhdGNoIjogIkIwNyIsICJjYXNlIjogImZlYXR1cmUtcHJlcGFyZWQifQ==",
+        "-e",
+        "b07Phase",
+        "feature-prepared",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "logSha256": "e0eab68eb2519800e52fc9ad2f7b8d43470968a911df51b6e987887d8bec9117"
+    },
+    "feature-precommit": {
+      "scope": {
+        "role": "ENGINEERING_SYNTHETIC",
+        "target": "202611271052",
+        "cutoff": 1795651200000,
+        "databaseIdentity": "6c52f818-b143-45d9-becf-dc24c94039d5",
+        "notApplicableReason": ""
+      },
+      "readback": {
+        "before": {
+          "version_id": "a92e159a42491bcd2fd37fdfb3a5464dae28249efbe6985d9b72b4c7b47e0751",
+          "candidate_id": "CP12-FAMILY-53ed50b1523d35543fa0d742",
+          "protocol_hash": "0aab6204cd80112b191773c0567522549b314ddc97c57f07519e0553bb583479",
+          "input_hash": "ee565183281fd0fa24a59074fda7d5c5a077ec6546fc4952771d7d949c226817",
+          "state": "FEATURES",
+          "next_index": 0,
+          "prefix_hash": "a7c3467a5e04b18b356e22ef126b0179693a9a30a1aa96d0526a96b15caaf384",
+          "checkpoint_generation": 0,
+          "checkpoint_hash": "",
+          "model_hash": "",
+          "receipt_hash": "",
+          "optimizer_steps": 0,
+          "receipt_json": "",
+          "task_id": "d4f99f4fb5c3cad1964a59589cd88cfcf9e731a75da3af34584f160a8a15e335",
+          "generation": 3,
+          "cursor": "",
+          "lease_owner": "e53fdaa2-ecef-4ee2-adea-9be076f2392d",
+          "status": "RUNNING",
+          "pid": 2816,
+          "featureRows": 0
+        },
+        "phase": "feature-precommit",
+        "transaction": {
+          "phase": "feature-precommit",
+          "task": "d4f99f4fb5c3cad1964a59589cd88cfcf9e731a75da3af34584f160a8a15e335",
+          "owner": "019457c0-1f13-4b75-b452-efd5de25c6e5",
+          "generation": 4,
+          "pid": 2816
+        }
+      },
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.r952.R343TrainingNativeTest#interruptOriginalRollingTransaction",
+        "-e",
+        "r30Sandbox",
+        "R344-b07-roll-5e1689e76d834a22bdaa8aadd3f79def",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiMTVjMjY4YjZmOGE0ZmJiMjMyNWQ3MjVjNmMzOGUyMDQ0MGQ5MjhmMiIsICJzb3VyY2VUcmVlIjogIjlhMTgzZTdiYWI0MjFiMTczOTIzNWI4NDVkYzBhNjFkOTRkZTc5ZDYiLCAiYXBrU2hhMjU2IjogIjc3MGZiZTRkMTE3MjZhMzQ4ZDUyZTA0ZTFiZDAyYmE1MmRjOGI1YjhiZWY5YzA5NGEzMmUzODIyYTViMGMyN2YiLCAicnVuIjogIjQ3MTU4NTg2OTEwIiwgImJhdGNoIjogIkIwNyIsICJjYXNlIjogImZlYXR1cmUtcHJlY29tbWl0In0=",
+        "-e",
+        "b07Phase",
+        "feature-precommit",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "logSha256": "cca2f34130b621773a7ff687e451b33b871dd672956372b18beae90fefb2a555"
+    },
+    "feature-committed": {
+      "scope": {
+        "role": "ENGINEERING_SYNTHETIC",
+        "target": "202611271052",
+        "cutoff": 1795651200000,
+        "databaseIdentity": "6c52f818-b143-45d9-becf-dc24c94039d5",
+        "notApplicableReason": ""
+      },
+      "readback": {
+        "before": {
+          "version_id": "a92e159a42491bcd2fd37fdfb3a5464dae28249efbe6985d9b72b4c7b47e0751",
+          "candidate_id": "CP12-FAMILY-53ed50b1523d35543fa0d742",
+          "protocol_hash": "0aab6204cd80112b191773c0567522549b314ddc97c57f07519e0553bb583479",
+          "input_hash": "ee565183281fd0fa24a59074fda7d5c5a077ec6546fc4952771d7d949c226817",
+          "state": "FEATURES",
+          "next_index": 0,
+          "prefix_hash": "a7c3467a5e04b18b356e22ef126b0179693a9a30a1aa96d0526a96b15caaf384",
+          "checkpoint_generation": 0,
+          "checkpoint_hash": "",
+          "model_hash": "",
+          "receipt_hash": "",
+          "optimizer_steps": 0,
+          "receipt_json": "",
+          "task_id": "d4f99f4fb5c3cad1964a59589cd88cfcf9e731a75da3af34584f160a8a15e335",
+          "generation": 4,
+          "cursor": "",
+          "lease_owner": "019457c0-1f13-4b75-b452-efd5de25c6e5",
+          "status": "RUNNING",
+          "pid": 2858,
+          "featureRows": 0
+        },
+        "phase": "feature-committed",
+        "after": {
+          "version_id": "a92e159a42491bcd2fd37fdfb3a5464dae28249efbe6985d9b72b4c7b47e0751",
+          "candidate_id": "CP12-FAMILY-53ed50b1523d35543fa0d742",
+          "protocol_hash": "0aab6204cd80112b191773c0567522549b314ddc97c57f07519e0553bb583479",
+          "input_hash": "ee565183281fd0fa24a59074fda7d5c5a077ec6546fc4952771d7d949c226817",
+          "state": "FEATURES",
+          "next_index": 32,
+          "prefix_hash": "232436d444411b2a7a69ebad559cc657e0dc9f3eb86905c56a74e6de2d6caeb1",
+          "checkpoint_generation": 0,
+          "checkpoint_hash": "",
+          "model_hash": "",
+          "receipt_hash": "",
+          "optimizer_steps": 0,
+          "receipt_json": "",
+          "task_id": "d4f99f4fb5c3cad1964a59589cd88cfcf9e731a75da3af34584f160a8a15e335",
+          "generation": 5,
+          "cursor": "FEATURES|32|232436d444411b2a7a69ebad559cc657e0dc9f3eb86905c56a74e6de2d6caeb1",
+          "lease_owner": "",
+          "status": "YIELDED",
+          "pid": 2858,
+          "featureRows": 32
+        }
+      },
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.r952.R343TrainingNativeTest#interruptOriginalRollingTransaction",
+        "-e",
+        "r30Sandbox",
+        "R344-b07-roll-5e1689e76d834a22bdaa8aadd3f79def",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiMTVjMjY4YjZmOGE0ZmJiMjMyNWQ3MjVjNmMzOGUyMDQ0MGQ5MjhmMiIsICJzb3VyY2VUcmVlIjogIjlhMTgzZTdiYWI0MjFiMTczOTIzNWI4NDVkYzBhNjFkOTRkZTc5ZDYiLCAiYXBrU2hhMjU2IjogIjc3MGZiZTRkMTE3MjZhMzQ4ZDUyZTA0ZTFiZDAyYmE1MmRjOGI1YjhiZWY5YzA5NGEzMmUzODIyYTViMGMyN2YiLCAicnVuIjogIjQ3MTU4NTg2OTEwIiwgImJhdGNoIjogIkIwNyIsICJjYXNlIjogImZlYXR1cmUtY29tbWl0dGVkIn0=",
+        "-e",
+        "b07Phase",
+        "feature-committed",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "logSha256": "9c845f4aced9a278ff36a84c1f49334b0b63996e8851318ffd34682bdbf32e79"
+    },
+    "training-prepared": {
+      "scope": {
+        "role": "ENGINEERING_SYNTHETIC",
+        "target": "202611271052",
+        "cutoff": 1795651200000,
+        "databaseIdentity": "6c52f818-b143-45d9-becf-dc24c94039d5",
+        "notApplicableReason": ""
+      },
+      "readback": {
+        "before": {
+          "version_id": "a92e159a42491bcd2fd37fdfb3a5464dae28249efbe6985d9b72b4c7b47e0751",
+          "candidate_id": "CP12-FAMILY-53ed50b1523d35543fa0d742",
+          "protocol_hash": "0aab6204cd80112b191773c0567522549b314ddc97c57f07519e0553bb583479",
+          "input_hash": "ee565183281fd0fa24a59074fda7d5c5a077ec6546fc4952771d7d949c226817",
+          "state": "TRAINING",
+          "next_index": 420,
+          "prefix_hash": "654f18f502ef1bad489fc20beb3e1b7bec177204f499f2cf9d6ae5ba2b23bf5f",
+          "checkpoint_generation": 0,
+          "checkpoint_hash": "",
+          "model_hash": "",
+          "receipt_hash": "",
+          "optimizer_steps": 0,
+          "receipt_json": "",
+          "task_id": "d4f99f4fb5c3cad1964a59589cd88cfcf9e731a75da3af34584f160a8a15e335",
+          "generation": 18,
+          "cursor": "FEATURES|420|654f18f502ef1bad489fc20beb3e1b7bec177204f499f2cf9d6ae5ba2b23bf5f",
+          "lease_owner": "",
+          "status": "YIELDED",
+          "pid": 2901,
+          "featureRows": 420
+        },
+        "phase": "training-prepared",
+        "transaction": {
+          "phase": "training-prepared",
+          "task": "d4f99f4fb5c3cad1964a59589cd88cfcf9e731a75da3af34584f160a8a15e335",
+          "owner": "94bd31ff-937b-45fb-8843-7ecc62c8703a",
+          "generation": 19,
+          "pid": 2901
+        }
+      },
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.r952.R343TrainingNativeTest#interruptOriginalRollingTransaction",
+        "-e",
+        "r30Sandbox",
+        "R344-b07-roll-5e1689e76d834a22bdaa8aadd3f79def",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiMTVjMjY4YjZmOGE0ZmJiMjMyNWQ3MjVjNmMzOGUyMDQ0MGQ5MjhmMiIsICJzb3VyY2VUcmVlIjogIjlhMTgzZTdiYWI0MjFiMTczOTIzNWI4NDVkYzBhNjFkOTRkZTc5ZDYiLCAiYXBrU2hhMjU2IjogIjc3MGZiZTRkMTE3MjZhMzQ4ZDUyZTA0ZTFiZDAyYmE1MmRjOGI1YjhiZWY5YzA5NGEzMmUzODIyYTViMGMyN2YiLCAicnVuIjogIjQ3MTU4NTg2OTEwIiwgImJhdGNoIjogIkIwNyIsICJjYXNlIjogInRyYWluaW5nLXByZXBhcmVkIn0=",
+        "-e",
+        "b07Phase",
+        "training-prepared",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "logSha256": "7636343ee360618f177a224b4a8e790457b17fa53c5d05beb2d48104d3f646b6"
+    },
+    "training-precommit": {
+      "scope": {
+        "role": "ENGINEERING_SYNTHETIC",
+        "target": "202611271052",
+        "cutoff": 1795651200000,
+        "databaseIdentity": "6c52f818-b143-45d9-becf-dc24c94039d5",
+        "notApplicableReason": ""
+      },
+      "readback": {
+        "before": {
+          "version_id": "a92e159a42491bcd2fd37fdfb3a5464dae28249efbe6985d9b72b4c7b47e0751",
+          "candidate_id": "CP12-FAMILY-53ed50b1523d35543fa0d742",
+          "protocol_hash": "0aab6204cd80112b191773c0567522549b314ddc97c57f07519e0553bb583479",
+          "input_hash": "ee565183281fd0fa24a59074fda7d5c5a077ec6546fc4952771d7d949c226817",
+          "state": "TRAINING",
+          "next_index": 420,
+          "prefix_hash": "654f18f502ef1bad489fc20beb3e1b7bec177204f499f2cf9d6ae5ba2b23bf5f",
+          "checkpoint_generation": 0,
+          "checkpoint_hash": "",
+          "model_hash": "",
+          "receipt_hash": "",
+          "optimizer_steps": 0,
+          "receipt_json": "",
+          "task_id": "d4f99f4fb5c3cad1964a59589cd88cfcf9e731a75da3af34584f160a8a15e335",
+          "generation": 19,
+          "cursor": "FEATURES|420|654f18f502ef1bad489fc20beb3e1b7bec177204f499f2cf9d6ae5ba2b23bf5f",
+          "lease_owner": "94bd31ff-937b-45fb-8843-7ecc62c8703a",
+          "status": "RUNNING",
+          "pid": 2944,
+          "featureRows": 420
+        },
+        "phase": "training-precommit",
+        "transaction": {
+          "phase": "training-precommit",
+          "task": "d4f99f4fb5c3cad1964a59589cd88cfcf9e731a75da3af34584f160a8a15e335",
+          "owner": "59b1f2c8-4ef2-4b5a-9fe8-3f0602c300b8",
+          "generation": 20,
+          "pid": 2944
+        }
+      },
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.r952.R343TrainingNativeTest#interruptOriginalRollingTransaction",
+        "-e",
+        "r30Sandbox",
+        "R344-b07-roll-5e1689e76d834a22bdaa8aadd3f79def",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiMTVjMjY4YjZmOGE0ZmJiMjMyNWQ3MjVjNmMzOGUyMDQ0MGQ5MjhmMiIsICJzb3VyY2VUcmVlIjogIjlhMTgzZTdiYWI0MjFiMTczOTIzNWI4NDVkYzBhNjFkOTRkZTc5ZDYiLCAiYXBrU2hhMjU2IjogIjc3MGZiZTRkMTE3MjZhMzQ4ZDUyZTA0ZTFiZDAyYmE1MmRjOGI1YjhiZWY5YzA5NGEzMmUzODIyYTViMGMyN2YiLCAicnVuIjogIjQ3MTU4NTg2OTEwIiwgImJhdGNoIjogIkIwNyIsICJjYXNlIjogInRyYWluaW5nLXByZWNvbW1pdCJ9",
+        "-e",
+        "b07Phase",
+        "training-precommit",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "logSha256": "65e096a5e55e72f7aa16f4977a30f804327ca46684781354497c0fc835d1e8d4"
+    },
+    "training-committed": {
+      "scope": {
+        "role": "ENGINEERING_SYNTHETIC",
+        "target": "202611271052",
+        "cutoff": 1795651200000,
+        "databaseIdentity": "6c52f818-b143-45d9-becf-dc24c94039d5",
+        "notApplicableReason": ""
+      },
+      "readback": {
+        "before": {
+          "version_id": "a92e159a42491bcd2fd37fdfb3a5464dae28249efbe6985d9b72b4c7b47e0751",
+          "candidate_id": "CP12-FAMILY-53ed50b1523d35543fa0d742",
+          "protocol_hash": "0aab6204cd80112b191773c0567522549b314ddc97c57f07519e0553bb583479",
+          "input_hash": "ee565183281fd0fa24a59074fda7d5c5a077ec6546fc4952771d7d949c226817",
+          "state": "TRAINING",
+          "next_index": 420,
+          "prefix_hash": "654f18f502ef1bad489fc20beb3e1b7bec177204f499f2cf9d6ae5ba2b23bf5f",
+          "checkpoint_generation": 0,
+          "checkpoint_hash": "",
+          "model_hash": "",
+          "receipt_hash": "",
+          "optimizer_steps": 0,
+          "receipt_json": "",
+          "task_id": "d4f99f4fb5c3cad1964a59589cd88cfcf9e731a75da3af34584f160a8a15e335",
+          "generation": 20,
+          "cursor": "FEATURES|420|654f18f502ef1bad489fc20beb3e1b7bec177204f499f2cf9d6ae5ba2b23bf5f",
+          "lease_owner": "59b1f2c8-4ef2-4b5a-9fe8-3f0602c300b8",
+          "status": "RUNNING",
+          "pid": 2986,
+          "featureRows": 420
+        },
+        "phase": "training-committed",
+        "after": {
+          "version_id": "a92e159a42491bcd2fd37fdfb3a5464dae28249efbe6985d9b72b4c7b47e0751",
+          "candidate_id": "CP12-FAMILY-53ed50b1523d35543fa0d742",
+          "protocol_hash": "0aab6204cd80112b191773c0567522549b314ddc97c57f07519e0553bb583479",
+          "input_hash": "ee565183281fd0fa24a59074fda7d5c5a077ec6546fc4952771d7d949c226817",
+          "state": "COMPLETE",
+          "next_index": 420,
+          "prefix_hash": "654f18f502ef1bad489fc20beb3e1b7bec177204f499f2cf9d6ae5ba2b23bf5f",
+          "checkpoint_generation": 21,
+          "checkpoint_hash": "3235f16e36a92e521e231ae42a202a3a98661b9be7613816823175353f758777",
+          "model_hash": "85a82948e887f9a025d6877fe65a6044ab5a4161089f9f0f92f4ba59acbe4efe",
+          "receipt_hash": "74dd97cdde796f6ba5d05aa39ea1567604418cb228eeea2a2091041e3e84f63e",
+          "optimizer_steps": 200,
+          "receipt_json": "{\"ast\":\"53ed50b1523d35543fa0d7420cc07f890331de20db177a5eacb6a7a725d8951c\",\"brier\":\"0x1.620d4c760028ep-4\",\"candidate\":\"CP12-FAMILY-53ed50b1523d35543fa0d742\",\"canonicalRangeHash\":\"e818b70da5c6c006f85fc65def792ee15460723b582a4c9e207b7cc46d228755\",\"ce\":\"0x1.117508fad9adfp1\",\"changeKind\":\"NUMERICAL_UPDATE\",\"codeRevision\":\"73d129f4c30db6a931fa0e0a3485c20f2790075e9ac28b782227a7bc27f41717\",\"cutoff\":\"202611271052\",\"epochs\":20,\"formalFutureCount\":0,\"input\":\"ee565183281fd0fa24a59074fda7d5c5a077ec6546fc4952771d7d949c226817\",\"manifestHash\":\"b2c923eabb6793d56b81f3b02804d65447f4a207dd5cc4171b90dae52c88684a\",\"modelKind\":\"SOFTMAX_LINEAR\",\"newStrategyCount\":0,\"normalizerHash\":\"f733da48f592e6efec4776dd2f2e2d68e8e79cb998b718e9d2b3f2aa80ae847e\",\"optimizerSteps\":200,\"predictionHash\":\"24e5dfd27e3dc0544006970771b989ff4e9956716064fd5b0622cc51ee537c1b\",\"protocol\":\"0aab6204cd80112b191773c0567522549b314ddc97c57f07519e0553bb583479\",\"realAuthority\":false,\"revision\":\"R343_ROLLING_DEV_RESULT_1\",\"selectedEpoch\":20,\"trainFirst\":\"202611270632\",\"trainLast\":\"202611270931\",\"trainN\":300,\"validationFirst\":\"202611270933\",\"validationLast\":\"202611271052\",\"validationN\":120,\"version\":\"a92e159a42491bcd2fd37fdfb3a5464dae28249efbe6985d9b72b4c7b47e0751\",\"weightsHash\":\"0d0236940c003ebc8c75240896f85e2dcfea3c72800d291871636cd11c7d8877\"}",
+          "task_id": "d4f99f4fb5c3cad1964a59589cd88cfcf9e731a75da3af34584f160a8a15e335",
+          "generation": 21,
+          "cursor": "FEATURES|420|654f18f502ef1bad489fc20beb3e1b7bec177204f499f2cf9d6ae5ba2b23bf5f",
+          "lease_owner": "",
+          "status": "COMPLETED",
+          "pid": 2986,
+          "featureRows": 420
+        }
+      },
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.r952.R343TrainingNativeTest#interruptOriginalRollingTransaction",
+        "-e",
+        "r30Sandbox",
+        "R344-b07-roll-5e1689e76d834a22bdaa8aadd3f79def",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiMTVjMjY4YjZmOGE0ZmJiMjMyNWQ3MjVjNmMzOGUyMDQ0MGQ5MjhmMiIsICJzb3VyY2VUcmVlIjogIjlhMTgzZTdiYWI0MjFiMTczOTIzNWI4NDVkYzBhNjFkOTRkZTc5ZDYiLCAiYXBrU2hhMjU2IjogIjc3MGZiZTRkMTE3MjZhMzQ4ZDUyZTA0ZTFiZDAyYmE1MmRjOGI1YjhiZWY5YzA5NGEzMmUzODIyYTViMGMyN2YiLCAicnVuIjogIjQ3MTU4NTg2OTEwIiwgImJhdGNoIjogIkIwNyIsICJjYXNlIjogInRyYWluaW5nLWNvbW1pdHRlZCJ9",
+        "-e",
+        "b07Phase",
+        "training-committed",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "logSha256": "44b3ff98689c79529f4a4a092d9f47961e865f56902b08085ca37d7e8dc1b87d"
+    },
+    "roll-reopen": {
+      "scope": {
+        "role": "ENGINEERING_SYNTHETIC",
+        "target": "202611271052",
+        "cutoff": 1795651200000,
+        "databaseIdentity": "6c52f818-b143-45d9-becf-dc24c94039d5",
+        "notApplicableReason": ""
+      },
+      "readback": {
+        "before": {
+          "version_id": "a92e159a42491bcd2fd37fdfb3a5464dae28249efbe6985d9b72b4c7b47e0751",
+          "candidate_id": "CP12-FAMILY-53ed50b1523d35543fa0d742",
+          "protocol_hash": "0aab6204cd80112b191773c0567522549b314ddc97c57f07519e0553bb583479",
+          "input_hash": "ee565183281fd0fa24a59074fda7d5c5a077ec6546fc4952771d7d949c226817",
+          "state": "COMPLETE",
+          "next_index": 420,
+          "prefix_hash": "654f18f502ef1bad489fc20beb3e1b7bec177204f499f2cf9d6ae5ba2b23bf5f",
+          "checkpoint_generation": 21,
+          "checkpoint_hash": "3235f16e36a92e521e231ae42a202a3a98661b9be7613816823175353f758777",
+          "model_hash": "85a82948e887f9a025d6877fe65a6044ab5a4161089f9f0f92f4ba59acbe4efe",
+          "receipt_hash": "74dd97cdde796f6ba5d05aa39ea1567604418cb228eeea2a2091041e3e84f63e",
+          "optimizer_steps": 200,
+          "receipt_json": "{\"ast\":\"53ed50b1523d35543fa0d7420cc07f890331de20db177a5eacb6a7a725d8951c\",\"brier\":\"0x1.620d4c760028ep-4\",\"candidate\":\"CP12-FAMILY-53ed50b1523d35543fa0d742\",\"canonicalRangeHash\":\"e818b70da5c6c006f85fc65def792ee15460723b582a4c9e207b7cc46d228755\",\"ce\":\"0x1.117508fad9adfp1\",\"changeKind\":\"NUMERICAL_UPDATE\",\"codeRevision\":\"73d129f4c30db6a931fa0e0a3485c20f2790075e9ac28b782227a7bc27f41717\",\"cutoff\":\"202611271052\",\"epochs\":20,\"formalFutureCount\":0,\"input\":\"ee565183281fd0fa24a59074fda7d5c5a077ec6546fc4952771d7d949c226817\",\"manifestHash\":\"b2c923eabb6793d56b81f3b02804d65447f4a207dd5cc4171b90dae52c88684a\",\"modelKind\":\"SOFTMAX_LINEAR\",\"newStrategyCount\":0,\"normalizerHash\":\"f733da48f592e6efec4776dd2f2e2d68e8e79cb998b718e9d2b3f2aa80ae847e\",\"optimizerSteps\":200,\"predictionHash\":\"24e5dfd27e3dc0544006970771b989ff4e9956716064fd5b0622cc51ee537c1b\",\"protocol\":\"0aab6204cd80112b191773c0567522549b314ddc97c57f07519e0553bb583479\",\"realAuthority\":false,\"revision\":\"R343_ROLLING_DEV_RESULT_1\",\"selectedEpoch\":20,\"trainFirst\":\"202611270632\",\"trainLast\":\"202611270931\",\"trainN\":300,\"validationFirst\":\"202611270933\",\"validationLast\":\"202611271052\",\"validationN\":120,\"version\":\"a92e159a42491bcd2fd37fdfb3a5464dae28249efbe6985d9b72b4c7b47e0751\",\"weightsHash\":\"0d0236940c003ebc8c75240896f85e2dcfea3c72800d291871636cd11c7d8877\"}",
+          "task_id": "d4f99f4fb5c3cad1964a59589cd88cfcf9e731a75da3af34584f160a8a15e335",
+          "generation": 21,
+          "cursor": "FEATURES|420|654f18f502ef1bad489fc20beb3e1b7bec177204f499f2cf9d6ae5ba2b23bf5f",
+          "lease_owner": "",
+          "status": "COMPLETED",
+          "pid": 3029,
+          "featureRows": 420
+        },
+        "end": {
+          "version_id": "a92e159a42491bcd2fd37fdfb3a5464dae28249efbe6985d9b72b4c7b47e0751",
+          "candidate_id": "CP12-FAMILY-53ed50b1523d35543fa0d742",
+          "protocol_hash": "0aab6204cd80112b191773c0567522549b314ddc97c57f07519e0553bb583479",
+          "input_hash": "ee565183281fd0fa24a59074fda7d5c5a077ec6546fc4952771d7d949c226817",
+          "state": "COMPLETE",
+          "next_index": 420,
+          "prefix_hash": "654f18f502ef1bad489fc20beb3e1b7bec177204f499f2cf9d6ae5ba2b23bf5f",
+          "checkpoint_generation": 21,
+          "checkpoint_hash": "3235f16e36a92e521e231ae42a202a3a98661b9be7613816823175353f758777",
+          "model_hash": "85a82948e887f9a025d6877fe65a6044ab5a4161089f9f0f92f4ba59acbe4efe",
+          "receipt_hash": "74dd97cdde796f6ba5d05aa39ea1567604418cb228eeea2a2091041e3e84f63e",
+          "optimizer_steps": 200,
+          "receipt_json": "{\"ast\":\"53ed50b1523d35543fa0d7420cc07f890331de20db177a5eacb6a7a725d8951c\",\"brier\":\"0x1.620d4c760028ep-4\",\"candidate\":\"CP12-FAMILY-53ed50b1523d35543fa0d742\",\"canonicalRangeHash\":\"e818b70da5c6c006f85fc65def792ee15460723b582a4c9e207b7cc46d228755\",\"ce\":\"0x1.117508fad9adfp1\",\"changeKind\":\"NUMERICAL_UPDATE\",\"codeRevision\":\"73d129f4c30db6a931fa0e0a3485c20f2790075e9ac28b782227a7bc27f41717\",\"cutoff\":\"202611271052\",\"epochs\":20,\"formalFutureCount\":0,\"input\":\"ee565183281fd0fa24a59074fda7d5c5a077ec6546fc4952771d7d949c226817\",\"manifestHash\":\"b2c923eabb6793d56b81f3b02804d65447f4a207dd5cc4171b90dae52c88684a\",\"modelKind\":\"SOFTMAX_LINEAR\",\"newStrategyCount\":0,\"normalizerHash\":\"f733da48f592e6efec4776dd2f2e2d68e8e79cb998b718e9d2b3f2aa80ae847e\",\"optimizerSteps\":200,\"predictionHash\":\"24e5dfd27e3dc0544006970771b989ff4e9956716064fd5b0622cc51ee537c1b\",\"protocol\":\"0aab6204cd80112b191773c0567522549b314ddc97c57f07519e0553bb583479\",\"realAuthority\":false,\"revision\":\"R343_ROLLING_DEV_RESULT_1\",\"selectedEpoch\":20,\"trainFirst\":\"202611270632\",\"trainLast\":\"202611270931\",\"trainN\":300,\"validationFirst\":\"202611270933\",\"validationLast\":\"202611271052\",\"validationN\":120,\"version\":\"a92e159a42491bcd2fd37fdfb3a5464dae28249efbe6985d9b72b4c7b47e0751\",\"weightsHash\":\"0d0236940c003ebc8c75240896f85e2dcfea3c72800d291871636cd11c7d8877\"}",
+          "task_id": "d4f99f4fb5c3cad1964a59589cd88cfcf9e731a75da3af34584f160a8a15e335",
+          "generation": 21,
+          "cursor": "FEATURES|420|654f18f502ef1bad489fc20beb3e1b7bec177204f499f2cf9d6ae5ba2b23bf5f",
+          "lease_owner": "",
+          "status": "COMPLETED",
+          "pid": 3029,
+          "featureRows": 420
+        }
+      },
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.r952.R343TrainingNativeTest#finishRollingAfterRestartOrOnContinuousControl",
+        "-e",
+        "r30Sandbox",
+        "R344-b07-roll-5e1689e76d834a22bdaa8aadd3f79def",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiMTVjMjY4YjZmOGE0ZmJiMjMyNWQ3MjVjNmMzOGUyMDQ0MGQ5MjhmMiIsICJzb3VyY2VUcmVlIjogIjlhMTgzZTdiYWI0MjFiMTczOTIzNWI4NDVkYzBhNjFkOTRkZTc5ZDYiLCAiYXBrU2hhMjU2IjogIjc3MGZiZTRkMTE3MjZhMzQ4ZDUyZTA0ZTFiZDAyYmE1MmRjOGI1YjhiZWY5YzA5NGEzMmUzODIyYTViMGMyN2YiLCAicnVuIjogIjQ3MTU4NTg2OTEwIiwgImJhdGNoIjogIkIwNyIsICJjYXNlIjogInJvbGwtcmVvcGVuIn0=",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "logSha256": "64d6e92ea49db72f5ac3c0aee9c0dc07b826c1d582c59d3fc7b6b49e5ae4da5d"
+    },
+    "roll-control": {
+      "scope": {
+        "role": "ENGINEERING_SYNTHETIC",
+        "target": "202611271052",
+        "cutoff": 1795651200000,
+        "databaseIdentity": "6c52f818-b143-45d9-becf-dc24c94039d5",
+        "notApplicableReason": ""
+      },
+      "readback": {
+        "before": {
+          "version_id": "a92e159a42491bcd2fd37fdfb3a5464dae28249efbe6985d9b72b4c7b47e0751",
+          "candidate_id": "CP12-FAMILY-53ed50b1523d35543fa0d742",
+          "protocol_hash": "0aab6204cd80112b191773c0567522549b314ddc97c57f07519e0553bb583479",
+          "input_hash": "ee565183281fd0fa24a59074fda7d5c5a077ec6546fc4952771d7d949c226817",
+          "state": "FEATURES",
+          "next_index": 0,
+          "prefix_hash": "a7c3467a5e04b18b356e22ef126b0179693a9a30a1aa96d0526a96b15caaf384",
+          "checkpoint_generation": 0,
+          "checkpoint_hash": "",
+          "model_hash": "",
+          "receipt_hash": "",
+          "optimizer_steps": 0,
+          "receipt_json": "",
+          "task_id": "d4f99f4fb5c3cad1964a59589cd88cfcf9e731a75da3af34584f160a8a15e335",
+          "generation": 2,
+          "cursor": "",
+          "lease_owner": "",
+          "status": "YIELDED",
+          "pid": 3073,
+          "featureRows": 0
+        },
+        "end": {
+          "version_id": "a92e159a42491bcd2fd37fdfb3a5464dae28249efbe6985d9b72b4c7b47e0751",
+          "candidate_id": "CP12-FAMILY-53ed50b1523d35543fa0d742",
+          "protocol_hash": "0aab6204cd80112b191773c0567522549b314ddc97c57f07519e0553bb583479",
+          "input_hash": "ee565183281fd0fa24a59074fda7d5c5a077ec6546fc4952771d7d949c226817",
+          "state": "COMPLETE",
+          "next_index": 420,
+          "prefix_hash": "654f18f502ef1bad489fc20beb3e1b7bec177204f499f2cf9d6ae5ba2b23bf5f",
+          "checkpoint_generation": 17,
+          "checkpoint_hash": "3235f16e36a92e521e231ae42a202a3a98661b9be7613816823175353f758777",
+          "model_hash": "85a82948e887f9a025d6877fe65a6044ab5a4161089f9f0f92f4ba59acbe4efe",
+          "receipt_hash": "74dd97cdde796f6ba5d05aa39ea1567604418cb228eeea2a2091041e3e84f63e",
+          "optimizer_steps": 200,
+          "receipt_json": "{\"ast\":\"53ed50b1523d35543fa0d7420cc07f890331de20db177a5eacb6a7a725d8951c\",\"brier\":\"0x1.620d4c760028ep-4\",\"candidate\":\"CP12-FAMILY-53ed50b1523d35543fa0d742\",\"canonicalRangeHash\":\"e818b70da5c6c006f85fc65def792ee15460723b582a4c9e207b7cc46d228755\",\"ce\":\"0x1.117508fad9adfp1\",\"changeKind\":\"NUMERICAL_UPDATE\",\"codeRevision\":\"73d129f4c30db6a931fa0e0a3485c20f2790075e9ac28b782227a7bc27f41717\",\"cutoff\":\"202611271052\",\"epochs\":20,\"formalFutureCount\":0,\"input\":\"ee565183281fd0fa24a59074fda7d5c5a077ec6546fc4952771d7d949c226817\",\"manifestHash\":\"b2c923eabb6793d56b81f3b02804d65447f4a207dd5cc4171b90dae52c88684a\",\"modelKind\":\"SOFTMAX_LINEAR\",\"newStrategyCount\":0,\"normalizerHash\":\"f733da48f592e6efec4776dd2f2e2d68e8e79cb998b718e9d2b3f2aa80ae847e\",\"optimizerSteps\":200,\"predictionHash\":\"24e5dfd27e3dc0544006970771b989ff4e9956716064fd5b0622cc51ee537c1b\",\"protocol\":\"0aab6204cd80112b191773c0567522549b314ddc97c57f07519e0553bb583479\",\"realAuthority\":false,\"revision\":\"R343_ROLLING_DEV_RESULT_1\",\"selectedEpoch\":20,\"trainFirst\":\"202611270632\",\"trainLast\":\"202611270931\",\"trainN\":300,\"validationFirst\":\"202611270933\",\"validationLast\":\"202611271052\",\"validationN\":120,\"version\":\"a92e159a42491bcd2fd37fdfb3a5464dae28249efbe6985d9b72b4c7b47e0751\",\"weightsHash\":\"0d0236940c003ebc8c75240896f85e2dcfea3c72800d291871636cd11c7d8877\"}",
+          "task_id": "d4f99f4fb5c3cad1964a59589cd88cfcf9e731a75da3af34584f160a8a15e335",
+          "generation": 17,
+          "cursor": "FEATURES|420|654f18f502ef1bad489fc20beb3e1b7bec177204f499f2cf9d6ae5ba2b23bf5f",
+          "lease_owner": "",
+          "status": "COMPLETED",
+          "pid": 3073,
+          "featureRows": 420
+        }
+      },
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.r952.R343TrainingNativeTest#finishRollingAfterRestartOrOnContinuousControl",
+        "-e",
+        "r30Sandbox",
+        "R344-b07-roll-5e1689e76d834a22bdaa8aadd3f79def-control",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiMTVjMjY4YjZmOGE0ZmJiMjMyNWQ3MjVjNmMzOGUyMDQ0MGQ5MjhmMiIsICJzb3VyY2VUcmVlIjogIjlhMTgzZTdiYWI0MjFiMTczOTIzNWI4NDVkYzBhNjFkOTRkZTc5ZDYiLCAiYXBrU2hhMjU2IjogIjc3MGZiZTRkMTE3MjZhMzQ4ZDUyZTA0ZTFiZDAyYmE1MmRjOGI1YjhiZWY5YzA5NGEzMmUzODIyYTViMGMyN2YiLCAicnVuIjogIjQ3MTU4NTg2OTEwIiwgImJhdGNoIjogIkIwNyIsICJjYXNlIjogInJvbGwtY29udHJvbCJ9",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "logSha256": "76eb7fa81391957511bc86632d124609a1a1df2bf5c61149328b9f77de417724"
+    },
+    "b06-kernels": {
+      "scope": {
+        "role": "ENGINEERING_SYNTHETIC",
+        "target": null,
+        "cutoff": null,
+        "databaseIdentity": "a642f218-3bc7-49de-b213-50c6e5419b93",
+        "notApplicableReason": "Numerical replay on isolated chronological engineering input"
+      },
+      "readback": {
+        "numericalCheckpointParity": {
+          "FIXED_GRAPH": {
+            "tape": "757d579101b055914897701f673883c166b1eb1011acaaae85f607f68421d161",
+            "treeNodes": 0,
+            "optimizerSteps": 0,
+            "model": "5170b9b2693ad2744cf3439dc8503adc85c013d29b8be243d03e800054498d61",
+            "truncatedCheckpointRejected": true,
+            "stateSha256": "d6726c335996456eec680f878e7adfc1ad32d5fcbf77acb5030f80459f76c659",
+            "selectedEpoch": 0,
+            "resumedPhases": {
+              "TRAIN": {
+                "checkpoint": "964f0104f0d588779c81d5adae2737d855294697e5ff3f767efbcc99f935923c",
+                "epoch": 0,
+                "pendingRows": 0,
+                "row": 47,
+                "optimizerSteps": 0
+              },
+              "VALIDATE": {
+                "checkpoint": "5cd315e540558e2ea05c955560a2d03be8181864927130faf04b0e205ab45115",
+                "epoch": 0,
+                "pendingRows": 0,
+                "row": 300,
+                "optimizerSteps": 0
+              }
+            }
+          },
+          "SOFTMAX_LINEAR": {
+            "tape": "ebfedd6a4252b6a92558075a1110d8f14108eeadbd83d2ff929e3431ac5e93fc",
+            "treeNodes": 0,
+            "optimizerSteps": 200,
+            "model": "a715e30b78d278f877f8d7438ae1522d9d53f5f6f80a0efabc6e8ef0eba1f57d",
+            "truncatedCheckpointRejected": true,
+            "stateSha256": "968174f9ac397ba4cdd7c1a99f49353b75dacfa3ffddd6eefe8ab7dc7e8da3e5",
+            "selectedEpoch": 19,
+            "resumedPhases": {
+              "NORMALIZER": {
+                "checkpoint": "28953ef1c888033d07d98efb5e3a369db329c6cca3ff0657c98c154ac6a33380",
+                "epoch": 0,
+                "pendingRows": 0,
+                "row": 39,
+                "optimizerSteps": 0
+              },
+              "TRAIN": {
+                "checkpoint": "3ca6a30d8858ce419584c4bd2a9212b3ce724fb4fb1074a6c346af01043c0aa6",
+                "epoch": 0,
+                "pendingRows": 15,
+                "row": 47,
+                "optimizerSteps": 1
+              },
+              "VALIDATE": {
+                "checkpoint": "1b13bacc7c634645f4f7b48b856204d21e79ea53ad56a117245b625713f11f99",
+                "epoch": 0,
+                "pendingRows": 0,
+                "row": 300,
+                "optimizerSteps": 10
+              }
+            }
+          },
+          "OVR_LOGISTIC": {
+            "tape": "849a744fbfc6efe851aeeaa71334698e067f1cee6783837349eb58f59c5e2376",
+            "treeNodes": 0,
+            "optimizerSteps": 200,
+            "model": "d2de24c1ca4c4f4cfb1d62bd5fc2ea20e57431c70c6f7d575d37d3f9fd96d570",
+            "truncatedCheckpointRejected": true,
+            "stateSha256": "e767728a9913d97002a3cedcb7fb1cfc5b7792d3b55467f404c861308e4a7443",
+            "selectedEpoch": 19,
+            "resumedPhases": {
+              "NORMALIZER": {
+                "checkpoint": "72435274dbcf60db75d020743afc9d2a78545c7770e8cb33f3abac4ff96cead0",
+                "epoch": 0,
+                "pendingRows": 0,
+                "row": 39,
+                "optimizerSteps": 0
+              },
+              "TRAIN": {
+                "checkpoint": "8bdb648b7ab6858fb380ab902068211422ca1c4a05072ad9759192fd21e6907b",
+                "epoch": 0,
+                "pendingRows": 15,
+                "row": 47,
+                "optimizerSteps": 1
+              },
+              "VALIDATE": {
+                "checkpoint": "c11d6170243c45390d18b9351932e352c590b0b754a9f21f496faf97adea4dc8",
+                "epoch": 0,
+                "pendingRows": 0,
+                "row": 300,
+                "optimizerSteps": 10
+              }
+            }
+          },
+          "HISTOGRAM_TREE": {
+            "tape": "5ae2e3ff0c13df2efbfc576c5d62f776cf535c586ac880649d625d3f0eb39370",
+            "treeNodes": 9,
+            "optimizerSteps": 0,
+            "model": "0e0702b5f1037c349bfed0ad7b247386d7bd557274f8a54ef0f265ce3235cd98",
+            "truncatedCheckpointRejected": true,
+            "stateSha256": "98b44a44a93f33cd4a3161bd8f0d24cdbe5c5e01c002d64e2db89673b3b59cab",
+            "selectedEpoch": 0,
+            "resumedPhases": {
+              "NORMALIZER": {
+                "checkpoint": "2d02e7cef515999cf15677a2b54d1844c34b2a60cf40cf712cb70a298d1ab145",
+                "epoch": 0,
+                "pendingRows": 0,
+                "row": 39,
+                "optimizerSteps": 0
+              },
+              "TREE_QUANTILES": {
+                "checkpoint": "9d36c2b433c55c1c42c75d459c3a9bb1f0fa3f2e0752e4fdb76ce425c078e2d5",
+                "epoch": 0,
+                "pendingRows": 0,
+                "row": 0,
+                "optimizerSteps": 0
+              },
+              "TREE_SCAN": {
+                "checkpoint": "f937ceac325c42e3cc61cf68104b516f4811fcd6474480d6a6f85f95dca57d51",
+                "epoch": 0,
+                "pendingRows": 0,
+                "row": 0,
+                "optimizerSteps": 0
+              },
+              "VALIDATE": {
+                "checkpoint": "7321d4a2570f97bcf8a868264c41add0db4a64385d3432de77f881773bbc0f41",
+                "epoch": 0,
+                "pendingRows": 0,
+                "row": 0,
+                "optimizerSteps": 0
+              }
+            }
+          },
+          "MLP_D32_16_10": {
+            "tape": "fa42a833b7f7f55c0b8ce3c3a446fe00ba4fc562993bfa633e1e1fd198756990",
+            "treeNodes": 0,
+            "optimizerSteps": 200,
+            "model": "57faa847d740737e6f430163f222b14f38daba884bacf7a19bc947028a26ab16",
+            "truncatedCheckpointRejected": true,
+            "stateSha256": "5be842188d44e167e8ec3678296c4d1622a5ba6956c69cfcffb672356a9a873f",
+            "selectedEpoch": 19,
+            "resumedPhases": {
+              "NORMALIZER": {
+                "checkpoint": "d30130676b18002cdddec68ec9552920dd10d8a39ee372b3516ee62d97911296",
+                "epoch": 0,
+                "pendingRows": 0,
+                "row": 39,
+                "optimizerSteps": 0
+              },
+              "TRAIN": {
+                "checkpoint": "4607b728c7003e925567a1d3f92e1db04708eff9663dc2cdeb9ea2ef850adf4a",
+                "epoch": 0,
+                "pendingRows": 15,
+                "row": 47,
+                "optimizerSteps": 1
+              },
+              "VALIDATE": {
+                "checkpoint": "7d666db8a406d8d020871bc2a5aba1961564bfcf6bd9447db11ff4955e88a61d",
+                "epoch": 0,
+                "pendingRows": 0,
+                "row": 300,
+                "optimizerSteps": 10
+              }
+            }
+          },
+          "EXPERT_HEDGE": {
+            "tape": "46033ea92ec2c7302845d4f8a4508a51d0026729f47b7b313d443e6c16a73069",
+            "treeNodes": 0,
+            "optimizerSteps": 300,
+            "model": "14e0c889cd12b579128d9e63a35aaa992ce6c9f3f91075f0f4d3ff18cf39bc5d",
+            "truncatedCheckpointRejected": true,
+            "stateSha256": "6117716489c09b790692c5806c5573d94b5d46732c98a5c5cbe45dab8c038f37",
+            "selectedEpoch": 0,
+            "resumedPhases": {
+              "TRAIN": {
+                "checkpoint": "5109aed1f3582bdb91a5bf0a0906d96b7e2afe75d222d84c1c24f6c8f547b082",
+                "epoch": 0,
+                "pendingRows": 0,
+                "row": 47,
+                "optimizerSteps": 47
+              },
+              "VALIDATE": {
+                "checkpoint": "ec85660938b9f8589baf82acf11ee3ee835f6f2527d999661abbea45c3f117e3",
+                "epoch": 0,
+                "pendingRows": 0,
+                "row": 300,
+                "optimizerSteps": 300
+              }
+            }
+          }
+        }
+      },
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.r952.R344B06TrainingNativeTest#originalKernelsRecoverIdenticalNumericalStatesAndValidation",
+        "-e",
+        "r30Sandbox",
+        "R344-b07-e502096dedf947edb4e95c2df4281a3d",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiMTVjMjY4YjZmOGE0ZmJiMjMyNWQ3MjVjNmMzOGUyMDQ0MGQ5MjhmMiIsICJzb3VyY2VUcmVlIjogIjlhMTgzZTdiYWI0MjFiMTczOTIzNWI4NDVkYzBhNjFkOTRkZTc5ZDYiLCAiYXBrU2hhMjU2IjogIjc3MGZiZTRkMTE3MjZhMzQ4ZDUyZTA0ZTFiZDAyYmE1MmRjOGI1YjhiZWY5YzA5NGEzMmUzODIyYTViMGMyN2YiLCAicnVuIjogIjQ3MTU4NTg2OTEwIiwgImJhdGNoIjogIkIwNyIsICJjYXNlIjogImtlcm5lbHMifQ==",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "logSha256": "62589fddcd8dc275c30a396cf19228d5ce33e093d3e6896e073b141d35a37bf7"
+    },
+    "b06-owner": {
+      "scope": {
+        "role": "ENGINEERING_SYNTHETIC",
+        "target": null,
+        "cutoff": null,
+        "databaseIdentity": "8bbee0de-5989-4b19-b3e0-4bb7fdd99c52",
+        "notApplicableReason": "Original runtime and freeze owners on isolated history"
+      },
+      "readback": {
+        "legacySchemaPreparation": {
+          "schemaHash": "124e5f6f5f0145c8f7728b876e40586d9d02176b5e6f0d877b89e4d2d50d1b76",
+          "domain": "LEGACY",
+          "step": "LEGACY_MAIN_CHAIN_R31_V1",
+          "writerReceiptRows": 8,
+          "revision": 2,
+          "status": "COMPLETED",
+          "elapsedMs": 421559,
+          "faultRows": 32
+        },
+        "claimObserverSchema": {
+          "before": "eda69b1a5f22568800b9ee59da113904d22b6506f8699c9e0bfe123a2daca648",
+          "after": "eda69b1a5f22568800b9ee59da113904d22b6506f8699c9e0bfe123a2daca648"
+        },
+        "ownerResourceWindow": {
+          "entry": "RuntimeCoordinatorR26",
+          "runtimeRemainedActive": true,
+          "durationMs": 292949,
+          "competingPoolReleasedAtMs": 121406,
+          "pressureAtRelease": {
+            "poolBefore": "RUNNING",
+            "writer": {
+              "faultArchiveRequestGeneration": 0,
+              "faultArchiveLastDetail": "STARTUP_SCAN",
+              "checkpointRecoveryR335": {
+                "pendingSignals": 0,
+                "droppedSignals": 0,
+                "lastState": "STARTUP_WAIT",
+                "scope": "CURRENT_PROCESS_DIAGNOSTIC; DURABLE_COUNTS_ARE_SEPARATE"
+              },
+              "faultArchiveState": "STARTUP_SCAN",
+              "faultArchiveObservedElapsedMs": 0,
+              "faultArchiveNextElapsedMs": 0,
+              "faultArchiveRetiredThisPage": 0,
+              "faultArchiveSignalAck": 0,
+              "observerPid": 3160,
+              "observerProcessSession": "d42127a8-bb5d-437d-be6d-9d0ebd30448d",
+              "observationWallMs": 1796320208385,
+              "lastDrainWallMs": 1796320208142,
+              "lastDrainMs": 537,
+              "lastControlTickWallMs": 1796320207605,
+              "drainAttempts": 727,
+              "drainActive": false,
+              "drainPhase": "COMPLETED",
+              "drainPhaseDurationsMs": {
+                "READ_OUTBOX": 0,
+                "SELECT_QUEUE": 0,
+                "BOUND_BIND_BYTES": 0,
+                "WRITE_OUTBOX": 1,
+                "VERIFY_SCHEMA": 531,
+                "RESOLVE_RECEIPT": 0,
+                "WRITE_RECEIPT": 3,
+                "READ_BACK_EVENTS": 0,
+                "VALIDATE_QUEUE": 0,
+                "RETIRE_OUTBOX": 0,
+                "RELEASE_MEMORY": 0,
+                "COMPLETED": 0
+              },
+              "activePhaseElapsedMs": null,
+              "lastDrainFailurePhase": "",
+              "lastDrainFailureCategory": "",
+              "attemptedRows": 1,
+              "readBackRows": 1,
+              "maximumDrainRows": 4,
+              "drainTimingContract": "ATTEMPT_ONLY; COOLDOWN_TICKS_DO_NOT_REFRESH_LAST_DRAIN; NO_HARD_REALTIME_CLAIM",
+              "oldestPendingWallMs": null,
+              "oldestPendingAgeMs": 0,
+              "drainStatus": "COMMITTED_READ_BACK",
+              "nextDrainElapsedMs": 0,
+              "droppedFirstSequence": 0,
+              "droppedLastSequence": 0,
+              "observedOver200ms": 255,
+              "pending": 0,
+              "pendingMemory": 0,
+              "totalPendingOriginals": 21,
+              "spoolReadFailure": "",
+              "spooledOriginals": 21,
+              "maxSpooledOriginals": 2048,
+              "spoolLossCount": 0,
+              "spoolLossRanges": "[]",
+              "spoolLossReceipt": "EXACT_RETAINED_RANGES",
+              "persistedFaultReceipts": 234,
+              "capacityLoss": 0,
+              "drainFailures": 7,
+              "lastDrainFailure": "",
+              "lastDrainCommitOutcome": "COMMITTED",
+              "maxPending": 32,
+              "durableInFlightRows": 0,
+              "durableInFlightHash": null,
+              "recoveredDifferentProcess": false,
+              "lastBatchReceiptKey": "R33_WRITER_HOLD_BATCH:a5b2cd4cfd3dddfa3375f5a4e4eb02157eacdee45f3b977e024302a82880952d",
+              "lastBatchPayloadSha256": "ba33ff1f800cdc7d7e47653cf7fc5b81f57b26f8c883eadb1dee346a7d5398a8",
+              "lastBatchRows": 1,
+              "admitting": 0,
+              "researchBackpressureAt": 24,
+              "researchDeferred": false,
+              "researchResumeCondition": "pending+admitting < 24 after actual durable drain; Critical and telemetry remain admitted",
+              "declaredQueueBytes": 0,
+              "state": "PENDING_DURABLE_FAULT_RECEIPTS",
+              "heapReleaseClaim": false,
+              "processDeathBeforeDrain": "PRODUCTION_SPOOL_AND_INFLIGHT_RECOVERABLE; LEGACY_UNSTAGED_MEMORY_UNKNOWN",
+              "timingAttribution": "UNKNOWN_UNLESS_SEPARATELY_MEASURED"
+            },
+            "elapsedMs": 121330,
+            "poolAfter": "TERMINATED"
+          }
+        },
+        "trainOwner": {
+          "runtimeTask": "modern-research-continuity",
+          "models": {
+            "FREQUENCY": {
+              "trainingKind": "DEVELOPMENT_AST3",
+              "kind": "FIXED_GRAPH",
+              "optimizerSteps": 0,
+              "trainRows": 1200,
+              "freezeTarget": "202611280061",
+              "weights": "5b5d949c2919615684c6fca07becb05455d38c1fac7d0a7d262eb5f30114150c",
+              "trainedUntil": "202611280060",
+              "artifact": "a6c96d4d669e53c179526b8386894a6c0b9fe60a44403c7730ce09e9e329e057",
+              "input": "bc496f58f894a5e80d3a1ee40a305fabdf8b2d69d45116bde830b0b4085f19db",
+              "protocol": "e013c2c7f3ac4ae913c3166565b94d9849f8dd0bf19829d44a04952c0e5bd41b",
+              "task": "3fd551b88c5f73567bdd1033692a5c569f68cf669be5dc6ff24d835ef97425d9",
+              "freeze": "R958-F-V3-9cea0097d15f2a28ecf8730f",
+              "tape": "2807986ab58383901307e1211e685f5048da267ba09aa3b3bf9b4d4a6d4c4f6e",
+              "learner": "CP12-FAMILY-872002fb10d1f206e96eae54",
+              "model": "0b1fa9d7d5b4de0bfdebe05fcff6ea4daeb1758bf75b5895219e65d4301c1257",
+              "receipt": "f66a05e734860e1173b0b33e4273dc9eb16a18f807eea06173042aeed0fb6275",
+              "validation": "748b9b518ebfcead71b9b76210575e3c01ea346f508b5e76720ca0c9a31b3bad",
+              "attempts": 23
+            },
+            "LINEAR": {
+              "trainingKind": "DEVELOPMENT_AST3",
+              "kind": "SOFTMAX_LINEAR",
+              "optimizerSteps": 560,
+              "trainRows": 879,
+              "freezeTarget": "202611280061",
+              "weights": "fe465576486a53f267a99951acf68c68ec956e044e1ff6db6d71df2e49b37109",
+              "trainedUntil": "202611280060",
+              "artifact": "fe8f27e463a19350aab1595fe3a085a8b1f51e4786f0be9fd6f1c4468ae54f7b",
+              "input": "bc496f58f894a5e80d3a1ee40a305fabdf8b2d69d45116bde830b0b4085f19db",
+              "protocol": "058e9ac2370385bea3d523e6748290e0006a6583c3e497364794aa66c8f39a28",
+              "task": "b44ab2c15774a0ae362ddb2d70d7edbdb9db791fed5854c6611d5390b0016bf0",
+              "freeze": "R958-F-V3-f80f0577e0840e1575cb2d2b",
+              "tape": "f5347820765f67c847ea155db5a607ca9c00c266c15b3a7e0ccf088b4b9b5b04",
+              "learner": "CP12-FAMILY-53ed50b1523d35543fa0d742",
+              "model": "d34aeb30e5fe1a4c1f06c2129b798eebaae192b7954d137a33391ee2bc2198f1",
+              "receipt": "3bdc3d90e40066b9889aa9aa98f78cc9121630c2d8c74d14f3498943eb22fc92",
+              "validation": "4e51bd02f3a600a77ed78154b29a01ca9c0a9c95a4d3f0e2abe9567bc7c0220b",
+              "attempts": 25
+            },
+            "LOGISTIC": {
+              "trainingKind": "DEVELOPMENT_AST3",
+              "kind": "OVR_LOGISTIC",
+              "optimizerSteps": 560,
+              "trainRows": 879,
+              "freezeTarget": "202611280061",
+              "weights": "4d7539cb12075f2f09d0134167bcaaed470e27a962f8d61731099cdd2d2c3b33",
+              "trainedUntil": "202611280060",
+              "artifact": "cd6ee1704fedb00a44feb1641d56b8a0b170592d3fc07101b492c2d4ec17f690",
+              "input": "bc496f58f894a5e80d3a1ee40a305fabdf8b2d69d45116bde830b0b4085f19db",
+              "protocol": "f65c48677263491e090f1f20012f4d13c91aeea6789e436e3019e8c0594228fb",
+              "task": "32d5af367d47dea80449a365f4e4be2640f16270b5bec36a746b6f6a2db2bffc",
+              "freeze": "R958-F-V3-8f811b109ac7f70cad5629fb",
+              "tape": "861f7e24532f82a3c8064eb75505086cd5950f9f77460e683af62673c4abb316",
+              "learner": "CP12-FAMILY-364bda9c1c0dd497fb772528",
+              "model": "d5480c474458e557ba69b63a28385d4ff97ad6b5a01c0434b36bcf238d57c0f8",
+              "receipt": "a72a462f0449e764b1fd44e8b370da544cf7cd5d60445919ece8309f118d3e64",
+              "validation": "7959968d783f6ea364f70f6fabd5fef555bdaa86ade85b162074991b5a0f4c8c",
+              "attempts": 25
+            },
+            "TREE": {
+              "trainingKind": "DEVELOPMENT_AST3",
+              "kind": "HISTOGRAM_TREE",
+              "optimizerSteps": 0,
+              "trainRows": 879,
+              "freezeTarget": "202611280061",
+              "weights": "da7225cd5a7546a55692e5729901c7da02b4f19272f9e893335bfd2c4d0ebb61",
+              "trainedUntil": "202611280060",
+              "artifact": "438c47678239039c539e261700a6032c75ce5c54959847b6a467e56485c7d924",
+              "input": "bc496f58f894a5e80d3a1ee40a305fabdf8b2d69d45116bde830b0b4085f19db",
+              "protocol": "4622a6f9f5de91a54ba485d5c337059c735ab48e9704937b485d826d04e252fe",
+              "task": "eb78c7adf14347c5934a172a94d9b531a4a7b556532aedb6f88b6c9d7663149d",
+              "freeze": "R958-F-V3-8e962eadd33b918640ae92d0",
+              "tape": "ca36e9eaef1670c3ae18359009770392816dd98acc3c6cb81ef7f5fdd8141620",
+              "learner": "CP12-FAMILY-1993d833a4dc6c7fec31deeb",
+              "model": "9ae44e549b2ea4f3f95b4a35def797ba6c0aee48a41db8fc3a418ed1bc72ceee",
+              "receipt": "78f51cf897f4e9e598fd7967f1ce2d4d683e6eba1c080a0dedbb6f1d7b685cd8",
+              "validation": "2c7fc6b66f9a785b86731d0d8fc2a9c10b90758912154f184f3d0c1683d3f34c",
+              "attempts": 18
+            },
+            "NEURAL": {
+              "trainingKind": "DEVELOPMENT_AST3",
+              "kind": "MLP_D32_16_10",
+              "optimizerSteps": 560,
+              "trainRows": 879,
+              "freezeTarget": "202611280061",
+              "weights": "b96b404d7b5dc65cc65b781b7e55a0be7d3cf1af08a35bc66e1dd1ae76f0d7f8",
+              "trainedUntil": "202611280060",
+              "artifact": "c7eaa89564ba57a12c754c77e482285076a77cd4e9268c40c7b7ee04fe7025d0",
+              "input": "bc496f58f894a5e80d3a1ee40a305fabdf8b2d69d45116bde830b0b4085f19db",
+              "protocol": "a2f17f3c9a5ad8316696eedf8f9d5d5669ff6b856f410e3ce6cc394e5aafd691",
+              "task": "1cae16279c2db196848ecbbb02e91a7d1d9d756a6c5591fefd5cb68d9cf1372e",
+              "freeze": "R958-F-V3-5ba4eced911e6cb7c2c6ae0e",
+              "tape": "25c45dee3e8afdf3213d53b952923752847c822c2bddde88421302d6f0691b3c",
+              "learner": "CP12-FAMILY-46e9385a671799e85d0faa45",
+              "model": "4f3f306a79e45c0acc91d372ca878c0b6fb4fde7a9427af5e9c96fb741b567be",
+              "receipt": "299246e4a2086abe033ff505e5e78f64f1c84e22c12dac18db6ba0d07e05c5bd",
+              "validation": "350e358e93b8d95c615d2d28c9d1e837c257fcf6b1f69e9dd10201cd20b7c6ee",
+              "attempts": 24
+            }
+          },
+          "admissionChain": [
+            "15c268b6f8a4fbb2325d725c6c38e20440d928f2|modern-research-continuity|d7b8d90d-0b67-4e68-8913-fdcbf5febaa2|192|850|425|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=21/22|lane=13|outcome=R952_PENDING|advanced=3|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0|developmentCommitted=NUMERICAL|32d5af367d47dea80449a365f4e4be2640f16270b5bec36a746b6f6a2db2bffc|25",
+            "15c268b6f8a4fbb2325d725c6c38e20440d928f2|94ef0651640d7b831986b1cf86c84c5b11eb549eb64ce239fe7aa0441777d832|66eda93f-96e9-4847-8a33-bbf6ebb57f94|147|850|843|693|R952_PENDING|advanced=3",
+            "15c268b6f8a4fbb2325d725c6c38e20440d928f2|TRAIN|362|206|1"
+          ],
+          "rollingEvents": 0,
+          "claims": {
+            "3fd551b88c5f73567bdd1033692a5c569f68cf669be5dc6ff24d835ef97425d9": {
+              "budgetAfterMs": 549,
+              "budgetBeforeMs": 551,
+              "fence": 1,
+              "owner": "66eda93f-96e9-4847-8a33-bbf6ebb57f94",
+              "result": "CLAIMED",
+              "slot": "TRAIN_CANDIDATE",
+              "sourceCommit": "15c268b6f8a4fbb2325d725c6c38e20440d928f2",
+              "task": "3fd551b88c5f73567bdd1033692a5c569f68cf669be5dc6ff24d835ef97425d9"
+            },
+            "b44ab2c15774a0ae362ddb2d70d7edbdb9db791fed5854c6611d5390b0016bf0": {
+              "budgetAfterMs": 362,
+              "budgetBeforeMs": 362,
+              "fence": 1,
+              "owner": "66eda93f-96e9-4847-8a33-bbf6ebb57f94",
+              "result": "CLAIMED",
+              "slot": "TRAIN_CANDIDATE",
+              "sourceCommit": "15c268b6f8a4fbb2325d725c6c38e20440d928f2",
+              "task": "b44ab2c15774a0ae362ddb2d70d7edbdb9db791fed5854c6611d5390b0016bf0"
+            },
+            "32d5af367d47dea80449a365f4e4be2640f16270b5bec36a746b6f6a2db2bffc": {
+              "budgetAfterMs": 481,
+              "budgetBeforeMs": 483,
+              "fence": 1,
+              "owner": "66eda93f-96e9-4847-8a33-bbf6ebb57f94",
+              "result": "CLAIMED",
+              "slot": "TRAIN_CANDIDATE",
+              "sourceCommit": "15c268b6f8a4fbb2325d725c6c38e20440d928f2",
+              "task": "32d5af367d47dea80449a365f4e4be2640f16270b5bec36a746b6f6a2db2bffc"
+            },
+            "eb78c7adf14347c5934a172a94d9b531a4a7b556532aedb6f88b6c9d7663149d": {
+              "budgetAfterMs": 353,
+              "budgetBeforeMs": 353,
+              "fence": 1,
+              "owner": "66eda93f-96e9-4847-8a33-bbf6ebb57f94",
+              "result": "CLAIMED",
+              "slot": "TRAIN_CANDIDATE",
+              "sourceCommit": "15c268b6f8a4fbb2325d725c6c38e20440d928f2",
+              "task": "eb78c7adf14347c5934a172a94d9b531a4a7b556532aedb6f88b6c9d7663149d"
+            },
+            "1cae16279c2db196848ecbbb02e91a7d1d9d756a6c5591fefd5cb68d9cf1372e": {
+              "budgetAfterMs": 483,
+              "budgetBeforeMs": 484,
+              "fence": 1,
+              "owner": "66eda93f-96e9-4847-8a33-bbf6ebb57f94",
+              "result": "CLAIMED",
+              "slot": "TRAIN_CANDIDATE",
+              "sourceCommit": "15c268b6f8a4fbb2325d725c6c38e20440d928f2",
+              "task": "1cae16279c2db196848ecbbb02e91a7d1d9d756a6c5591fefd5cb68d9cf1372e"
+            }
+          },
+          "certificate": 0,
+          "shortSliceRetainedSubslot": true,
+          "lane13": "PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=21/22|lane=13|outcome=R952_PENDING|advanced=3|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0",
+          "real": 0,
+          "cursorObservations": {
+            "3fd551b88c5f73567bdd1033692a5c569f68cf669be5dc6ff24d835ef97425d9|feature": "FEATURES|64|e3ea2f0b6810232ad302cac7ef22808b289092d887b93b629fc79cbe2127a451",
+            "b44ab2c15774a0ae362ddb2d70d7edbdb9db791fed5854c6611d5390b0016bf0|feature": "FEATURES|64|a6f8ebc03a3526d76502ed4aaf7a1dfad01bd899b961670c78c2f643cc4a1736",
+            "32d5af367d47dea80449a365f4e4be2640f16270b5bec36a746b6f6a2db2bffc|feature": "FEATURES|64|c4935d49d99a104196592ce6ec9d47d4efbdcfc43ebc6501a871362cea2bf0ef",
+            "eb78c7adf14347c5934a172a94d9b531a4a7b556532aedb6f88b6c9d7663149d|feature": "FEATURES|64|7d61763a19c8cf72b90241f8a2a247f63fba2a960a88a419b1d84542305014fe",
+            "1cae16279c2db196848ecbbb02e91a7d1d9d756a6c5591fefd5cb68d9cf1372e|feature": "FEATURES|64|4cbce53af47cbf6533a10399d13b8e2081135eb518bc43a7ad596d464011eacd",
+            "b44ab2c15774a0ae362ddb2d70d7edbdb9db791fed5854c6611d5390b0016bf0|numerical": "VALIDATE|0|879|c4f4e4724c192f172f895115c348dfe4da96df84c9700f9b0bd6e0d2716f9353",
+            "32d5af367d47dea80449a365f4e4be2640f16270b5bec36a746b6f6a2db2bffc|numerical": "TRAIN|0|836|b543bc3625e10dd008bd9599b7c6a0162ab460ae7bf68d4f95d9457260c8b778",
+            "1cae16279c2db196848ecbbb02e91a7d1d9d756a6c5591fefd5cb68d9cf1372e|numerical": "TRAIN|3|106|6cba4c5a29f83a5670ace66156bf774274db985cbc29b6c1101482cbbfc1c086"
+          }
+        }
+      },
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.r952.R344B06TrainingNativeTest#runtimeOwnerTrainsAndFreezesIndependentFamilies",
+        "-e",
+        "r30Sandbox",
+        "R344-b07-a910d8185a6b45f2a50189582d300d4e",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiMTVjMjY4YjZmOGE0ZmJiMjMyNWQ3MjVjNmMzOGUyMDQ0MGQ5MjhmMiIsICJzb3VyY2VUcmVlIjogIjlhMTgzZTdiYWI0MjFiMTczOTIzNWI4NDVkYzBhNjFkOTRkZTc5ZDYiLCAiYXBrU2hhMjU2IjogIjc3MGZiZTRkMTE3MjZhMzQ4ZDUyZTA0ZTFiZDAyYmE1MmRjOGI1YjhiZWY5YzA5NGEzMmUzODIyYTViMGMyN2YiLCAicnVuIjogIjQ3MTU4NTg2OTEwIiwgImJhdGNoIjogIkIwNyIsICJjYXNlIjogIm93bmVyIn0=",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "logSha256": "225aefa334b3fd81c32853ecd8f86b8a1de5a90b62e6ce38ad782d56c9ab09fb"
+    },
+    "b06-expert": {
+      "scope": {
+        "role": "ENGINEERING_SYNTHETIC",
+        "target": null,
+        "cutoff": null,
+        "databaseIdentity": "1744263f-a405-4d88-8ad5-f0281e562051",
+        "notApplicableReason": "Original expert training and freeze on isolated virtual chronological receipts"
+      },
+      "readback": {
+        "expertTraining": {
+          "model": {
+            "trainingKind": "DEVELOPMENT_AST3",
+            "kind": "EXPERT_HEDGE",
+            "optimizerSteps": 300,
+            "trainRows": 300,
+            "freezeTarget": "202611280061",
+            "weights": "bad2e2f033cb884f27c1ae83ec689e52e9fdceee673ccc211cc601ad345f4b70",
+            "trainedUntil": "202611280060",
+            "artifact": "340094d92dc927f89b1ef0a8d793d9ba18dd5ac776bd51dec0938010402261e9",
+            "input": "52746fbcf0e21bb7731756085653bd19fea53a23e3b5b6db4696d1b4d06aa313",
+            "protocol": "8d21e95dfa4847dc2735c18961659f6d327ef7c06aa46ad5203cec6493efd156",
+            "task": "fbccf5cbc4568bbab5badc58d9498f9bbdb8d5840366fd540580e5b91c32c737",
+            "freeze": "R958-F-V3-8c13db5f68d6a11cbf81371e",
+            "tape": "def92e5ff03dccd1260aa22404937227e6d48021e400655532eda3cf36416f4f",
+            "learner": "CP12-FAMILY-e39d4f5258eb30a31fbcb962",
+            "model": "42b8411db72a37cb198bb10bf0526f7da1e2e1a06b71505b257353e6dc1a6ae8",
+            "receipt": "4eb9c4a7df17b9392c926fa892b3af1c17bc1f8ca9b63ddbd398e3024b25640b",
+            "validation": "7d520cd8797acf86bb1ffb493ce69c169ed71fb8032c2aa99f911987ecfb0eba",
+            "attempts": 8
+          },
+          "teacherModels": {
+            "f86acbde84ef61686f055d1864ada44d2bb5083fb3196ef3d04e4e6ec3a0c8ee": "76f5c602853c3892a40c13b9d52d3a8b7dc8a43d76eee5c9687cdb31d9b08088",
+            "a172d4e298305565e0f6a18e77b2ecf3077795c7b1f3af4bed26deb4156dd34b": "c4da5c41d095466886bd85243e128904d10d415a1ddfb47086fa5d4ca0150357"
+          },
+          "contexts": 900,
+          "rollingEvents": 1,
+          "qualityScope": "ISOLATED_BOUND_DEVELOPMENT"
+        }
+      },
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.r952.R344B06TrainingNativeTest#expertTrainsFromExactFrozenTeacherContexts",
+        "-e",
+        "r30Sandbox",
+        "R344-b07-524da4c812e84d11bedafc94af7b27d0",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiMTVjMjY4YjZmOGE0ZmJiMjMyNWQ3MjVjNmMzOGUyMDQ0MGQ5MjhmMiIsICJzb3VyY2VUcmVlIjogIjlhMTgzZTdiYWI0MjFiMTczOTIzNWI4NDVkYzBhNjFkOTRkZTc5ZDYiLCAiYXBrU2hhMjU2IjogIjc3MGZiZTRkMTE3MjZhMzQ4ZDUyZTA0ZTFiZDAyYmE1MmRjOGI1YjhiZWY5YzA5NGEzMmUzODIyYTViMGMyN2YiLCAicnVuIjogIjQ3MTU4NTg2OTEwIiwgImJhdGNoIjogIkIwNyIsICJjYXNlIjogImV4cGVydCJ9",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "logSha256": "876888ad13b5395a0ad60302390dccaf8592967304ef16af4a18e0faca47aee0"
+    },
+    "b06-lineage-refusals": {
+      "scope": {
+        "role": "ENGINEERING_SYNTHETIC",
+        "target": null,
+        "cutoff": null,
+        "databaseIdentity": "aeecc81b-1ed4-40d3-9a0e-92586e126256",
+        "notApplicableReason": "Original queue and training refusal with independent engineering inputs"
+      },
+      "readback": {
+        "lineageRefusal": {
+          "receipts": 0,
+          "task": "d960c124812913d73a7c03877c5203b3a63782b967f97a8063f5921f103a2c49",
+          "retryRefusal": "TRAIN_INFRASTRUCTURE_RECEIPT_LEASE_CHANGED",
+          "postStatus": "PENDING",
+          "protocolReason": "TRAIN_PROTOCOL_CAS",
+          "staleReason": "R967_STALE_TASK_LEASE",
+          "inputReason": "TRAIN_PROTOCOL_CAS",
+          "staleFence": 1,
+          "currentFence": 2,
+          "artifacts": 0
+        }
+      },
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.r952.R344B06TrainingNativeTest#changingInputProtocolOrFenceCannotPublishTraining",
+        "-e",
+        "r30Sandbox",
+        "R344-b07-6ea31cf37ca14852a238b9d14a006d7c",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiMTVjMjY4YjZmOGE0ZmJiMjMyNWQ3MjVjNmMzOGUyMDQ0MGQ5MjhmMiIsICJzb3VyY2VUcmVlIjogIjlhMTgzZTdiYWI0MjFiMTczOTIzNWI4NDVkYzBhNjFkOTRkZTc5ZDYiLCAiYXBrU2hhMjU2IjogIjc3MGZiZTRkMTE3MjZhMzQ4ZDUyZTA0ZTFiZDAyYmE1MmRjOGI1YjhiZWY5YzA5NGEzMmUzODIyYTViMGMyN2YiLCAicnVuIjogIjQ3MTU4NTg2OTEwIiwgImJhdGNoIjogIkIwNyIsICJjYXNlIjogImxpbmVhZ2UtcmVmdXNhbHMifQ==",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "logSha256": "2cc8b73374666474b50395b500926b9a13c4f08df1d14dd8a7fb3b82e686bcf5"
+    },
+    "b06-kill-before": {
+      "scope": {
+        "role": "ENGINEERING_SYNTHETIC",
+        "target": null,
+        "cutoff": null,
+        "databaseIdentity": "c9777025-f846-490d-91dc-37fdc486a6b2",
+        "notApplicableReason": "Initial feature state before transaction fault injection"
+      },
+      "readback": {
+        "beforeDeath": {
+          "cursor": "",
+          "pid": 4284,
+          "durableRows": 0,
+          "task": "d960c124812913d73a7c03877c5203b3a63782b967f97a8063f5921f103a2c49"
+        },
+        "transaction": {
+          "pid": 4284,
+          "task": "d960c124812913d73a7c03877c5203b3a63782b967f97a8063f5921f103a2c49",
+          "operation": "CP12_TRAIN_FEATURE_PAGE",
+          "uncommittedRows": 1
+        }
+      },
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.r952.R344B06TrainingNativeTest#stageAndKillInsideOriginalFeatureTransaction",
+        "-e",
+        "r30Sandbox",
+        "R344-b07-restart-476c96f43b8b4a3497413ff87255f66a",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiMTVjMjY4YjZmOGE0ZmJiMjMyNWQ3MjVjNmMzOGUyMDQ0MGQ5MjhmMiIsICJzb3VyY2VUcmVlIjogIjlhMTgzZTdiYWI0MjFiMTczOTIzNWI4NDVkYzBhNjFkOTRkZTc5ZDYiLCAiYXBrU2hhMjU2IjogIjc3MGZiZTRkMTE3MjZhMzQ4ZDUyZTA0ZTFiZDAyYmE1MmRjOGI1YjhiZWY5YzA5NGEzMmUzODIyYTViMGMyN2YiLCAicnVuIjogIjQ3MTU4NTg2OTEwIiwgImJhdGNoIjogIkIwNyIsICJjYXNlIjogImtpbGwtYmVmb3JlIn0=",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "logSha256": "5ef5af52912f0137b0db5a06c57211281a6cc0acb3ed18fa5a0c288f5bcf5a37"
+    },
+    "b06-kill-after": {
+      "scope": {
+        "role": "ENGINEERING_SYNTHETIC",
+        "target": null,
+        "cutoff": null,
+        "databaseIdentity": "c9777025-f846-490d-91dc-37fdc486a6b2",
+        "notApplicableReason": "Feature state reopened after rollback and committed before the second process death"
+      },
+      "readback": {
+        "afterCommit": {
+          "cursor": "FEATURES|64|046186dbe6c37c8438ecfeadbfa35961ecbc794668f78b0302cc97c7ab81b052",
+          "generation": 2,
+          "previousGeneration": 1,
+          "pid": 4328,
+          "task": "d960c124812913d73a7c03877c5203b3a63782b967f97a8063f5921f103a2c49",
+          "rows": 64
+        }
+      },
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.r952.R344B06TrainingNativeTest#reopenRollbackCommitAndKillAfterFeaturePage",
+        "-e",
+        "r30Sandbox",
+        "R344-b07-restart-476c96f43b8b4a3497413ff87255f66a",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiMTVjMjY4YjZmOGE0ZmJiMjMyNWQ3MjVjNmMzOGUyMDQ0MGQ5MjhmMiIsICJzb3VyY2VUcmVlIjogIjlhMTgzZTdiYWI0MjFiMTczOTIzNWI4NDVkYzBhNjFkOTRkZTc5ZDYiLCAiYXBrU2hhMjU2IjogIjc3MGZiZTRkMTE3MjZhMzQ4ZDUyZTA0ZTFiZDAyYmE1MmRjOGI1YjhiZWY5YzA5NGEzMmUzODIyYTViMGMyN2YiLCAicnVuIjogIjQ3MTU4NTg2OTEwIiwgImJhdGNoIjogIkIwNyIsICJjYXNlIjogImtpbGwtYWZ0ZXIifQ==",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "logSha256": "30c7eb822ca0513146c4e5b3cbe1f83fc1ad1697f749416870106e9de4391942"
+    },
+    "b06-restart": {
+      "scope": {
+        "role": "ENGINEERING_SYNTHETIC",
+        "target": null,
+        "cutoff": null,
+        "databaseIdentity": "c9777025-f846-490d-91dc-37fdc486a6b2",
+        "notApplicableReason": "Reopen the original model and development receipt after real process death"
+      },
+      "readback": {
+        "finishedAfterDeath": {
+          "cursor": "FEATURES|64|046186dbe6c37c8438ecfeadbfa35961ecbc794668f78b0302cc97c7ab81b052",
+          "generation": 2,
+          "result": {
+            "trainingKind": "DEVELOPMENT_AST3",
+            "kind": "FIXED_GRAPH",
+            "optimizerSteps": 0,
+            "trainRows": 529,
+            "freezeTarget": "202611270701",
+            "weights": "5b5d949c2919615684c6fca07becb05455d38c1fac7d0a7d262eb5f30114150c",
+            "trainedUntil": "202611270700",
+            "artifact": "605f4c534a2a7d20615954dc79bd81791dd28bfc708861225a0de4bd50e098b4",
+            "input": "25b19a08b5170a5e18a99a4088a07c220244b5182b13a769f64162b5aed6b342",
+            "protocol": "0fffefe76a64fc53494f311251fde0a877a12877dd96d57d46be964958cbf88f",
+            "task": "d960c124812913d73a7c03877c5203b3a63782b967f97a8063f5921f103a2c49",
+            "freeze": "R958-F-V3-3df06c594128aaa3356690ff",
+            "tape": "a5a3494521cec248e19c95a3f0a4cb30185b2b3655a949df6efd5a4ba5806ab4",
+            "learner": "CP12-FAMILY-872002fb10d1f206e96eae54",
+            "model": "0ca567edccd17b3242e6aa0971d468536f70840beea00fdef46023ffe9bbff6b",
+            "receipt": "4fe4e93de9e29db3d86d150dee798584000c3f4598956e75e5775c1b43354d9e",
+            "validation": "e49c42bfed47a564f89bccb3a7c1029d547686a917540a1906cce597712c3bf1",
+            "attempts": 13
+          },
+          "pid": 4372,
+          "rows": 64
+        }
+      },
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.r952.R344B06TrainingNativeTest#resumeTheCommittedFeaturePageAndFinishOriginalModel",
+        "-e",
+        "r30Sandbox",
+        "R344-b07-restart-476c96f43b8b4a3497413ff87255f66a",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiMTVjMjY4YjZmOGE0ZmJiMjMyNWQ3MjVjNmMzOGUyMDQ0MGQ5MjhmMiIsICJzb3VyY2VUcmVlIjogIjlhMTgzZTdiYWI0MjFiMTczOTIzNWI4NDVkYzBhNjFkOTRkZTc5ZDYiLCAiYXBrU2hhMjU2IjogIjc3MGZiZTRkMTE3MjZhMzQ4ZDUyZTA0ZTFiZDAyYmE1MmRjOGI1YjhiZWY5YzA5NGEzMmUzODIyYTViMGMyN2YiLCAicnVuIjogIjQ3MTU4NTg2OTEwIiwgImJhdGNoIjogIkIwNyIsICJjYXNlIjogInJlc3RhcnQifQ==",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "logSha256": "dc91b5f79a8862d045711d89800f18598e8dcf473cbef37b9f4a0d4bf7ca52ae"
+    },
+    "b06-continuous": {
+      "scope": {
+        "role": "ENGINEERING_SYNTHETIC",
+        "target": null,
+        "cutoff": null,
+        "databaseIdentity": "76cc1f2a-9039-4ad6-8cb3-87ed972f0196",
+        "notApplicableReason": "Independent continuous control on the same deterministic frozen input"
+      },
+      "readback": {
+        "finishedContinuously": {
+          "trainingKind": "DEVELOPMENT_AST3",
+          "kind": "FIXED_GRAPH",
+          "optimizerSteps": 0,
+          "trainRows": 529,
+          "freezeTarget": "202611270701",
+          "weights": "5b5d949c2919615684c6fca07becb05455d38c1fac7d0a7d262eb5f30114150c",
+          "trainedUntil": "202611270700",
+          "artifact": "605f4c534a2a7d20615954dc79bd81791dd28bfc708861225a0de4bd50e098b4",
+          "input": "25b19a08b5170a5e18a99a4088a07c220244b5182b13a769f64162b5aed6b342",
+          "protocol": "0fffefe76a64fc53494f311251fde0a877a12877dd96d57d46be964958cbf88f",
+          "task": "d960c124812913d73a7c03877c5203b3a63782b967f97a8063f5921f103a2c49",
+          "freeze": "R958-F-V3-3df06c594128aaa3356690ff",
+          "tape": "a5a3494521cec248e19c95a3f0a4cb30185b2b3655a949df6efd5a4ba5806ab4",
+          "learner": "CP12-FAMILY-872002fb10d1f206e96eae54",
+          "model": "0ca567edccd17b3242e6aa0971d468536f70840beea00fdef46023ffe9bbff6b",
+          "receipt": "4fe4e93de9e29db3d86d150dee798584000c3f4598956e75e5775c1b43354d9e",
+          "validation": "e49c42bfed47a564f89bccb3a7c1029d547686a917540a1906cce597712c3bf1",
+          "attempts": 12
+        }
+      },
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.r952.R344B06TrainingNativeTest#finishTheSameFrozenInputWithoutInterruption",
+        "-e",
+        "r30Sandbox",
+        "R344-b07-d80f8f9c06964855acf3c53a6fbe4dc0",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiMTVjMjY4YjZmOGE0ZmJiMjMyNWQ3MjVjNmMzOGUyMDQ0MGQ5MjhmMiIsICJzb3VyY2VUcmVlIjogIjlhMTgzZTdiYWI0MjFiMTczOTIzNWI4NDVkYzBhNjFkOTRkZTc5ZDYiLCAiYXBrU2hhMjU2IjogIjc3MGZiZTRkMTE3MjZhMzQ4ZDUyZTA0ZTFiZDAyYmE1MmRjOGI1YjhiZWY5YzA5NGEzMmUzODIyYTViMGMyN2YiLCAicnVuIjogIjQ3MTU4NTg2OTEwIiwgImJhdGNoIjogIkIwNyIsICJjYXNlIjogImNvbnRpbnVvdXMifQ==",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "logSha256": "7df0454d3858ff8ba2efa198941809283efe27af0c7698548082616ff46519fc"
+    },
+    "b06-rule": {
+      "scope": {
+        "role": "ARCHIVED_INPUT_REPLAY",
+        "target": null,
+        "cutoff": null,
+        "databaseIdentity": "21cdf497-791f-447b-b7be-9a96cd5688d6",
+        "notApplicableReason": "Exact archived task, protocol and CAS input on isolated SQLite; unexported finding is a fixture row"
+      },
+      "readback": {
+        "frozenBoundary": {
+          "refusal": "TRAIN_RAW_ATOM_NOT_PIT",
+          "input": "129c749b58ccfe9884070607d83b7ec51e2f742481495c0d24d2050c7b012f01",
+          "after": "7668559bd0ed4dd18d91357d7f774a709810535ba917f8a709a5bd1fe351ccbe",
+          "later": "202611260100",
+          "before": "7668559bd0ed4dd18d91357d7f774a709810535ba917f8a709a5bd1fe351ccbe",
+          "target": "202611250218"
+        },
+        "originalRule": {
+          "input": "129c749b58ccfe9884070607d83b7ec51e2f742481495c0d24d2050c7b012f01",
+          "task": "678d059b7207c6f2ec712c0cdd906dbc201357a61632236b8019af0c67ce740f",
+          "successor": "4ee83cae83fa28ff8d6c634645649d3c631ff83d5d00f251c6329fd99ab2bfc4",
+          "refused": {
+            "missing": "1796320851443|ORIGINAL_CAS_VERIFICATION_FAILED:TRAIN_CAS_MISSING",
+            "corrupt": "1796320911538|ORIGINAL_CAS_VERIFICATION_FAILED:TRAIN_CAS_HASH"
+          },
+          "bytes": 105547,
+          "oldCursor": "FEATURES|884|16c69ec74bd98b4b3cd6ce6cc680b3743fe3b7187ac832db4160c9f515f4f878",
+          "recoveryReceipt": "1e2577f184a94a552db9cc345eda96854a684b1a9c98ceec32fdedb7bab2dcab",
+          "historicalDatabaseReplayed": false,
+          "oldGeneration": 24,
+          "outcome": {
+            "trainingKind": "DEVELOPMENT_AST3",
+            "kind": "FIXED_GRAPH",
+            "optimizerSteps": 0,
+            "trainRows": 1200,
+            "freezeTarget": "202611260100",
+            "weights": "5b5d949c2919615684c6fca07becb05455d38c1fac7d0a7d262eb5f30114150c",
+            "trainedUntil": "202611260098",
+            "artifact": "e6a92c6a9192122e38171d83f94334acb13ac29ccc90a5ba965b21c03e2f397c",
+            "input": "129c749b58ccfe9884070607d83b7ec51e2f742481495c0d24d2050c7b012f01",
+            "protocol": "ab1473934a4326bf05eeef4ed8e5dd015a0b4dddff7aeed7791e52e6dc5594da",
+            "task": "4ee83cae83fa28ff8d6c634645649d3c631ff83d5d00f251c6329fd99ab2bfc4",
+            "freeze": "R958-F-V3-dd304ed11b074d9b4af68037",
+            "tape": "54c6d4de89fff28186e304ebb68d025910f4a91020658c88a5b1c71960400d8e",
+            "learner": "CP12-FAMILY-ebfcc38e32ef9155cf4cbae7",
+            "model": "123a903737630705a0b157b20942ccbb525bf2c65e1170c1024b157e9d1e7342",
+            "receipt": "ead22b371134986b3edc95ee6b8d1f217b85d00690fb3e170b139c65b78672d1",
+            "validation": "49241e1e469ca234a5d03afa2fd249241a41bbce8ccd62c02f967747c75b8d04",
+            "attempts": 22
+          },
+          "recoveries": 1
+        }
+      },
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.r952.R344B06TrainingNativeTest#originalRuleRejectsMissingAndCorruptBytesThenTrainsOneExactSuccessor",
+        "-e",
+        "r30Sandbox",
+        "R344-b07-29cf3cd95803413887587e469bfe79d0",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiMTVjMjY4YjZmOGE0ZmJiMjMyNWQ3MjVjNmMzOGUyMDQ0MGQ5MjhmMiIsICJzb3VyY2VUcmVlIjogIjlhMTgzZTdiYWI0MjFiMTczOTIzNWI4NDVkYzBhNjFkOTRkZTc5ZDYiLCAiYXBrU2hhMjU2IjogIjc3MGZiZTRkMTE3MjZhMzQ4ZDUyZTA0ZTFiZDAyYmE1MmRjOGI1YjhiZWY5YzA5NGEzMmUzODIyYTViMGMyN2YiLCAicnVuIjogIjQ3MTU4NTg2OTEwIiwgImJhdGNoIjogIkIwNyIsICJjYXNlIjogInJ1bGUifQ==",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "logSha256": "fedda93d169301856abd4f2176cddefcc8f604c3c73913f19fb569126f5e0cea"
+    },
+    "b06-archived-successors": {
+      "scope": {
+        "role": "ARCHIVED_INPUT_REPLAY",
+        "target": null,
+        "cutoff": null,
+        "databaseIdentity": "4830ae15-c46d-4fde-8bd6-8a4a9c0f154f",
+        "notApplicableReason": "Two original pending successor queues and original recovery receipts replay in an isolated SQLite database"
+      },
+      "readback": {
+        "claimObserverSchema": {
+          "before": "91dcc5f027ed03da6db5117cc3d631767d025fb5eac21bba8ed508a1920d0b7c",
+          "after": "91dcc5f027ed03da6db5117cc3d631767d025fb5eac21bba8ed508a1920d0b7c"
+        },
+        "originalPendingSuccessors": {
+          "247e79ceb34ef207b068d57e81d875a0275adcf688ae6299bc8919c038b18e08": {
+            "firstClaim": {
+              "budgetAfterMs": 1698,
+              "budgetBeforeMs": 1699,
+              "fence": 1,
+              "owner": "7aca6c3e-ca43-43db-b6f6-39dbf961ef67",
+              "result": "CLAIMED",
+              "slot": "TRAIN_CANDIDATE",
+              "sourceCommit": "15c268b6f8a4fbb2325d725c6c38e20440d928f2",
+              "task": "247e79ceb34ef207b068d57e81d875a0275adcf688ae6299bc8919c038b18e08"
+            },
+            "oldCursor": "",
+            "model": {
+              "trainingKind": "DEVELOPMENT_AST3",
+              "kind": "FIXED_GRAPH",
+              "optimizerSteps": 0,
+              "trainRows": 1200,
+              "freezeTarget": "202611270884",
+              "weights": "5b5d949c2919615684c6fca07becb05455d38c1fac7d0a7d262eb5f30114150c",
+              "trainedUntil": "202611260091",
+              "artifact": "a72a7f82b1bd29d330f698341c7fb2ebb196fa9fe914173644beb5c1e3dc42b1",
+              "input": "2bac10f86871fbee7b0c7eae5111b48499f7b1fe6714fe0f122e8efb720cf004",
+              "protocol": "68d2ab3bb4937fa695f7e25fbedd42b3153e7f8be7691167c405e234184128d5",
+              "task": "247e79ceb34ef207b068d57e81d875a0275adcf688ae6299bc8919c038b18e08",
+              "freeze": "R958-F-V3-b9442e12b46a0d6fcbec547c",
+              "tape": "7ff37f596ae9ab49ac10e4c69d0af3cf68b1ad0ba8b3a9d38d5548d8b36ebb84",
+              "learner": "CP12-FAMILY-872002fb10d1f206e96eae54",
+              "model": "9af8f391dd107ebd6fd24d87be5623127dce115fd0ed5d02a81aa970576a89e1",
+              "receipt": "ecb435fe9e64eda3516cc760f052ef94a6039445e1437c68cb976d45dcb37b7e",
+              "validation": "8e25d18d59ee42a6723ef8d147bd38fc69d07700ec14bcca416e594d97f84c0c",
+              "attempts": 22
+            },
+            "recoveryReceipt": "c622e31aa17a4caf3a6dd36491d364b360cade07b83e920e8a4f251349812716"
+          },
+          "3115a686b9372778711bb59b62db114f9d5e850f34a2aacfa33122f96d3bcceb": {
+            "firstClaim": {
+              "budgetAfterMs": 1699,
+              "budgetBeforeMs": 1699,
+              "fence": 1,
+              "owner": "7aca6c3e-ca43-43db-b6f6-39dbf961ef67",
+              "result": "CLAIMED",
+              "slot": "TRAIN_CANDIDATE",
+              "sourceCommit": "15c268b6f8a4fbb2325d725c6c38e20440d928f2",
+              "task": "3115a686b9372778711bb59b62db114f9d5e850f34a2aacfa33122f96d3bcceb"
+            },
+            "oldCursor": "FEATURES|128|f0c38c4930fc6b2a47991b19c77a8b819212bd516dadb7a81821a50a5279de91",
+            "model": {
+              "trainingKind": "DEVELOPMENT_AST3",
+              "kind": "FIXED_GRAPH",
+              "optimizerSteps": 0,
+              "trainRows": 1200,
+              "freezeTarget": "202611270884",
+              "weights": "5b5d949c2919615684c6fca07becb05455d38c1fac7d0a7d262eb5f30114150c",
+              "trainedUntil": "202611260091",
+              "artifact": "a1ef385a8f1bed54b5d6a3e50b4466ad90efe0ffde50cdbbb7a73cffc51a483d",
+              "input": "735ed22d0d458606994911222372c46d6021cc6c7fa40e84351102316e4f5aa7",
+              "protocol": "b615b8587cb245d475cf973bf57b9dedfa7a3f345102d4f782456f64dcd20218",
+              "task": "3115a686b9372778711bb59b62db114f9d5e850f34a2aacfa33122f96d3bcceb",
+              "freeze": "R958-F-V3-a196ad1e777f918b7190b3a2",
+              "tape": "eb734311af5c1b4dfa9ef4cf0ddfcc6f10602415f129fc0669160b2cb14b65db",
+              "learner": "CP12-FAMILY-f0f49290b8fcab8188deb631",
+              "model": "2d3780e182b97971799839d338d429f95f107bfd82e3cab6d85f0f135d868abf",
+              "receipt": "c5a809123761888e658dfc862865af5414a33be69becac0cb331b88ce847fd7f",
+              "validation": "264b1d37f7a05cacbc919e9a9b6c64370c7df416077804dcbe3fd03d4f136deb",
+              "attempts": 22
+            },
+            "recoveryReceipt": "51850a621bf8ff3d2f5203787020a1ad4ba302af7c7ae85b81d86a7903bcff97"
+          }
+        }
+      },
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.r952.R344B06TrainingNativeTest#originalPendingSuccessorsClaimAndProduceTheirOwnDevelopmentReceipts",
+        "-e",
+        "r30Sandbox",
+        "R344-b07-2b32061fae33492b9076fc2b68420921",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiMTVjMjY4YjZmOGE0ZmJiMjMyNWQ3MjVjNmMzOGUyMDQ0MGQ5MjhmMiIsICJzb3VyY2VUcmVlIjogIjlhMTgzZTdiYWI0MjFiMTczOTIzNWI4NDVkYzBhNjFkOTRkZTc5ZDYiLCAiYXBrU2hhMjU2IjogIjc3MGZiZTRkMTE3MjZhMzQ4ZDUyZTA0ZTFiZDAyYmE1MmRjOGI1YjhiZWY5YzA5NGEzMmUzODIyYTViMGMyN2YiLCAicnVuIjogIjQ3MTU4NTg2OTEwIiwgImJhdGNoIjogIkIwNyIsICJjYXNlIjogImFyY2hpdmVkLXN1Y2Nlc3NvcnMifQ==",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "logSha256": "51110d8cc6f889e785e7e90b302f1904a05d686ba648eed4f2a722e28ddec914"
+    }
+  },
+  "failures": {}
+}

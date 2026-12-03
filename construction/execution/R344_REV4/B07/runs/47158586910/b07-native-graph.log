@@ -1,0 +1,29 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R344EvolutionNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.r952.R344EvolutionNativeTest:
+INSTRUMENTATION_STATUS: test=durableGraphMutationReachesDirectorWithAnOversizedUnrelatedRoster
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"15c268b6f8a4fbb2325d725c6c38e20440d928f2","sourceTree":"9a183e7bab421b1739235b845dc0a61d94de79d6","apkSha256":"770fbe4d11726a348d52e04e1bd02ba52dc8b5b8bef9c094a32e3822a5b0c27f","run":"47158586910","batch":"B07","case":"graph","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Readback={"sourceCommit":"15c268b6f8a4fbb2325d725c6c38e20440d928f2","sourceTree":"9a183e7bab421b1739235b845dc0a61d94de79d6","apkSha256":"770fbe4d11726a348d52e04e1bd02ba52dc8b5b8bef9c094a32e3822a5b0c27f","run":"47158586910","batch":"B07","case":"graph","dataScope":{"role":"ENGINEERING_SYNTHETIC","target":"202611250521","cutoff":1796319099562,"databaseIdentity":"b6e063bc-d4bd-40dd-939b-0b2fbbd9d006","notApplicableReason":""},"readback":{"parentCheckpoint":{"artifact":"7146fba9991ab26ee4ff35c59dfae7cf9705ffbb7e46386f71e20a8942bba1c8","freeze":"R958-F-V3-e0dd64f07004633eff19f3ef","learner":"CP12-FAMILY-872002fb10d1f206e96eae54","model":"e1f03889d920a2bdc33c050c1f1f30196bc942234f0131f7446b5e720be78019","receipt":"0e71cba5418112e6213d811067c4f8a532ad83429b979b6ad79a6bf515602043","role":"ENGINEERING_HANDOFF_NO_FORMAL_AUTHORITY","task":"24a1667ed158ab6638003874e029fa238f760c8922e1fc27d084be4939440e79","updates":349},"eligibleRoster":6612,"parentLifetime":"0213ac04633fb460a0e99c21f6134cf754aa27ed04f111313a8613c5abb9e04f","trainingInput":"7155a343e0e3e5560caa091e7c0a3d71f2312383c36d034b5caaf044d682c7f2","classification":{"action_id":"d90daeeedff9658f6eacea8ed6b3f268dbde286658d74eb26862a3b766c0f66c","child_ast_hash":"9f0421f89567e3cdf9451938e15a6b542d617dce3ee5f8e868c6338513e82520","child_family":"FREQUENCY","child_shape_hash":"adf1106de72268182ce9a7a75a54d2fb4e2572a89caa8da093e83466d9281e07","evidence_hash":"8f3ff902c416d8cf6152dc3e9c42d0073e2ca53432ce38f8074aad73ba676ed2","generation_count_authority":"EXISTING_DIRECTOR_ONLY","novel_mechanism_status":"NOT_EVALUATED","operator":"SUBTREE_MUTATION","parent_ast_hash":"872002fb10d1f206e96eae54ab07120e723d698f008577e9de80ef32ff38fb32","parent_family":"FREQUENCY","parent_shape_hash":"deb186252f5529a26581d94c325242dbfe07498207ed30d4ae57ab42406749ae","quality_status":"NOT_EVALUATED","schema":"R343_CREATION_CLASSIFICATION_1","secondary_ast_hash":"","shape_scope":"TYPED_OPERATOR_TOPOLOGY_AND_PRIMITIVE_FAMILY_V1","variation_class":"STRUCTURE_CHANGE_UNVALIDATED"},"parameterControl":{"action_id":"d90daeeedff9658f6eacea8ed6b3f268dbde286658d74eb26862a3b766c0f66c","child_ast_hash":"50727d92f2de7dfa42ea2eac3e44d2e8d920b3f50265708d56af5b4e4d9d01fd","child_family":"FREQUENCY","child_shape_hash":"adf1106de72268182ce9a7a75a54d2fb4e2572a89caa8da093e83466d9281e07","evidence_hash":"8f3ff902c416d8cf6152dc3e9c42d0073e2ca53432ce38f8074aad73ba676ed2","generation_count_authority":"EXISTING_DIRECTOR_ONLY","novel_mechanism_status":"NOT_EVALUATED","operator":"THRESHOLD_MUTATION","parent_ast_hash":"9f0421f89567e3cdf9451938e15a6b542d617dce3ee5f8e868c6338513e82520","parent_family":"FREQUENCY","parent_shape_hash":"adf1106de72268182ce9a7a75a54d2fb4e2572a89caa8da093e83466d9281e07","quality_status":"NOT_EVALUATED","schema":"R343_CREATION_CLASSIFICATION_1","secondary_ast_hash":"","shape_scope":"TYPED_OPERATOR_TOPOLOGY_AND_PRIMITIVE_FAMILY_V1","variation_class":"PARAMETER_OR_SOURCE_ITERATION"},"identicalGraph":"NO_OP","originalAtoms":["ATOM2-1235cabbced91de047bbab48","ATOM2-44fc807d4bc01d7bc4cb6faa","ATOM2-613f077c4d485b757cb78510","ATOM2-9029f8380f66012a00ed67b3","ATOM2-981dd3a99c98faf9a98ddfa5","ATOM2-a86cc0e21c69c47fcad160b7","ATOM2-bd3f2f14d570abbadaa113d6","ATOM2-c9a06e8cb6d79f09b006140d","ATOM2-ca87dd5ae7f94d825bf4bc1c","ATOM2-f2bba0d4b5be1cd6f8249c3c"],"parentManifestRefusal":"ATOM_SPEC_HASH_MISMATCH","secondaryManifestRefusal":"ATOM_SPEC_HASH_MISMATCH","duplicateActionTask":"35521479fa8fca797ee89ea7208500b66494fbea9359dacdc301a8f139811673","missingAtom":"UNKNOWN_ATOM","developmentReceipt":"d9e2d5af757cc286d9a181b353b5c1f009ba4ae0af0c6b5ad3aad0a6d31637c8","numericUpdates":349,"parentAst":"872002fb10d1f206e96eae54ab07120e723d698f008577e9de80ef32ff38fb32","childAst":"9f0421f89567e3cdf9451938e15a6b542d617dce3ee5f8e868c6338513e82520","action":"d90daeeedff9658f6eacea8ed6b3f268dbde286658d74eb26862a3b766c0f66c"}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"15c268b6f8a4fbb2325d725c6c38e20440d928f2","sourceTree":"9a183e7bab421b1739235b845dc0a61d94de79d6","apkSha256":"770fbe4d11726a348d52e04e1bd02ba52dc8b5b8bef9c094a32e3822a5b0c27f","run":"47158586910","batch":"B07","case":"graph","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":44,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R344EvolutionNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=durableGraphMutationReachesDirectorWithAnOversizedUnrelatedRoster
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 83.344
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1

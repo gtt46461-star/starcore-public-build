@@ -1,0 +1,18 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R344B06TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.r952.R344B06TrainingNativeTest:
+INSTRUMENTATION_STATUS: test=stageAndKillInsideOriginalFeatureTransaction
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"15c268b6f8a4fbb2325d725c6c38e20440d928f2","sourceTree":"9a183e7bab421b1739235b845dc0a61d94de79d6","apkSha256":"770fbe4d11726a348d52e04e1bd02ba52dc8b5b8bef9c094a32e3822a5b0c27f","run":"47158586910","batch":"B07","case":"kill-before","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Readback={"sourceCommit":"15c268b6f8a4fbb2325d725c6c38e20440d928f2","sourceTree":"9a183e7bab421b1739235b845dc0a61d94de79d6","apkSha256":"770fbe4d11726a348d52e04e1bd02ba52dc8b5b8bef9c094a32e3822a5b0c27f","run":"47158586910","batch":"B07","case":"kill-before","dataScope":{"role":"ENGINEERING_SYNTHETIC","target":null,"cutoff":null,"databaseIdentity":"c9777025-f846-490d-91dc-37fdc486a6b2","notApplicableReason":"Initial feature state before transaction fault injection"},"readback":{"beforeDeath":{"cursor":"","pid":4284,"durableRows":0,"task":"d960c124812913d73a7c03877c5203b3a63782b967f97a8063f5921f103a2c49"}}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"15c268b6f8a4fbb2325d725c6c38e20440d928f2","sourceTree":"9a183e7bab421b1739235b845dc0a61d94de79d6","apkSha256":"770fbe4d11726a348d52e04e1bd02ba52dc8b5b8bef9c094a32e3822a5b0c27f","run":"47158586910","batch":"B07","case":"kill-before","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":268,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: r344B06FeatureTransaction={"pid":4284,"task":"d960c124812913d73a7c03877c5203b3a63782b967f97a8063f5921f103a2c49","operation":"CP12_TRAIN_FEATURE_PAGE","uncommittedRows":1}
+INSTRUMENTATION_STATUS_CODE: 63
+INSTRUMENTATION_RESULT: shortMsg=Process crashed.
+INSTRUMENTATION_CODE: 0

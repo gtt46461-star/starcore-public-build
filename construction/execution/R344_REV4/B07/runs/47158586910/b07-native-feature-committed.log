@@ -1,0 +1,16 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R343TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.r952.R343TrainingNativeTest:
+INSTRUMENTATION_STATUS: test=interruptOriginalRollingTransaction
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"15c268b6f8a4fbb2325d725c6c38e20440d928f2","sourceTree":"9a183e7bab421b1739235b845dc0a61d94de79d6","apkSha256":"770fbe4d11726a348d52e04e1bd02ba52dc8b5b8bef9c094a32e3822a5b0c27f","run":"47158586910","batch":"B07","case":"feature-committed","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Readback={"sourceCommit":"15c268b6f8a4fbb2325d725c6c38e20440d928f2","sourceTree":"9a183e7bab421b1739235b845dc0a61d94de79d6","apkSha256":"770fbe4d11726a348d52e04e1bd02ba52dc8b5b8bef9c094a32e3822a5b0c27f","run":"47158586910","batch":"B07","case":"feature-committed","dataScope":{"role":"ENGINEERING_SYNTHETIC","target":"202611271052","cutoff":1795651200000,"databaseIdentity":"6c52f818-b143-45d9-becf-dc24c94039d5","notApplicableReason":""},"readback":{"before":{"version_id":"a92e159a42491bcd2fd37fdfb3a5464dae28249efbe6985d9b72b4c7b47e0751","candidate_id":"CP12-FAMILY-53ed50b1523d35543fa0d742","protocol_hash":"0aab6204cd80112b191773c0567522549b314ddc97c57f07519e0553bb583479","input_hash":"ee565183281fd0fa24a59074fda7d5c5a077ec6546fc4952771d7d949c226817","state":"FEATURES","next_index":0,"prefix_hash":"a7c3467a5e04b18b356e22ef126b0179693a9a30a1aa96d0526a96b15caaf384","checkpoint_generation":0,"checkpoint_hash":"","model_hash":"","receipt_hash":"","optimizer_steps":0,"receipt_json":"","task_id":"d4f99f4fb5c3cad1964a59589cd88cfcf9e731a75da3af34584f160a8a15e335","generation":4,"cursor":"","lease_owner":"019457c0-1f13-4b75-b452-efd5de25c6e5","status":"RUNNING","pid":2858,"featureRows":0},"phase":"feature-committed","after":{"version_id":"a92e159a42491bcd2fd37fdfb3a5464dae28249efbe6985d9b72b4c7b47e0751","candidate_id":"CP12-FAMILY-53ed50b1523d35543fa0d742","protocol_hash":"0aab6204cd80112b191773c0567522549b314ddc97c57f07519e0553bb583479","input_hash":"ee565183281fd0fa24a59074fda7d5c5a077ec6546fc4952771d7d949c226817","state":"FEATURES","next_index":32,"prefix_hash":"232436d444411b2a7a69ebad559cc657e0dc9f3eb86905c56a74e6de2d6caeb1","checkpoint_generation":0,"checkpoint_hash":"","model_hash":"","receipt_hash":"","optimizer_steps":0,"receipt_json":"","task_id":"d4f99f4fb5c3cad1964a59589cd88cfcf9e731a75da3af34584f160a8a15e335","generation":5,"cursor":"FEATURES|32|232436d444411b2a7a69ebad559cc657e0dc9f3eb86905c56a74e6de2d6caeb1","lease_owner":"","status":"YIELDED","pid":2858,"featureRows":32}}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"15c268b6f8a4fbb2325d725c6c38e20440d928f2","sourceTree":"9a183e7bab421b1739235b845dc0a61d94de79d6","apkSha256":"770fbe4d11726a348d52e04e1bd02ba52dc8b5b8bef9c094a32e3822a5b0c27f","run":"47158586910","batch":"B07","case":"feature-committed","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":5,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_RESULT: shortMsg=Process crashed.
+INSTRUMENTATION_CODE: 0

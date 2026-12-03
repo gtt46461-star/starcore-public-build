@@ -1,0 +1,23 @@
+{
+  "originalLedgerCommit": "61b149037eec8a488e4956f715a8f749c18dde68",
+  "buildDispatchCommit": "d4591217e369e5f9c3044212a82b40142ebfb50b",
+  "originalBuildRun": "47158586910",
+  "sourceCommit": "15c268b6f8a4fbb2325d725c6c38e20440d928f2",
+  "sourceTree": "9a183e7bab421b1739235b845dc0a61d94de79d6",
+  "originalLedgerSha256": "081a6dab90e8b27f324c6f1e8f0152889b468b86f6c7637e5b2f465ede5d0d4a",
+  "originalReviewScopeSha256": "e543c05db55996cdcb54aa9796db9b399717debbf9a73b479f36cdbbe38251c1",
+  "correctedReviewScopeSha256": "d2e168bdd305141347c851ac82faa340a6412e60a936f96032c09bdf98a4b743",
+  "apkSha256": "770fbe4d11726a348d52e04e1bd02ba52dc8b5b8bef9c094a32e3822a5b0c27f",
+  "candidateArtifactId": 15760399659,
+  "candidateArtifactDigest": "sha256:01a3fb8fd2c7d7e3c266d868a7a6ed9455a04d6a0aea0e457c6b85ec49d7ae4e",
+  "originalRejection": {
+    "job": "144507628550",
+    "exitCode": 2,
+    "error": "BAD_PRODUCTION_METHOD:R344-035"
+  },
+  "unchangedDependencyMethods": [
+    "app/src/main/java/com/ethk3/novaonepro/LegacyTeacherOwnerR26.java::register",
+    "app/src/main/java/com/ethk3/novaonepro/LegacyTeacherOwnerR26.java::auditCurrentFrame"
+  ],
+  "unchangedDependencyBlob": "b88606fadf3cc5492c59cd6d57a9089a3b41c9b5"
+}

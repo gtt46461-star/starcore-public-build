@@ -1,0 +1,283 @@
+{
+  "apkSha256": "770fbe4d11726a348d52e04e1bd02ba52dc8b5b8bef9c094a32e3822a5b0c27f",
+  "batch": "B07",
+  "card": "R344-032",
+  "originals": {
+    "graph": {
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.r952.R344EvolutionNativeTest#durableGraphMutationReachesDirectorWithAnOversizedUnrelatedRoster",
+        "-e",
+        "r30Sandbox",
+        "R344-b07-eb3ab125eb6f41fa86253c59193d090f",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiMTVjMjY4YjZmOGE0ZmJiMjMyNWQ3MjVjNmMzOGUyMDQ0MGQ5MjhmMiIsICJzb3VyY2VUcmVlIjogIjlhMTgzZTdiYWI0MjFiMTczOTIzNWI4NDVkYzBhNjFkOTRkZTc5ZDYiLCAiYXBrU2hhMjU2IjogIjc3MGZiZTRkMTE3MjZhMzQ4ZDUyZTA0ZTFiZDAyYmE1MmRjOGI1YjhiZWY5YzA5NGEzMmUzODIyYTViMGMyN2YiLCAicnVuIjogIjQ3MTU4NTg2OTEwIiwgImJhdGNoIjogIkIwNyIsICJjYXNlIjogImdyYXBoIn0=",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "log": "b07-native-graph.log",
+      "logSha256": "7a6a67d6494a28d29014e274394c4c7ab6b559d08824ed6cd95e88f1c8e22af4",
+      "readback": {
+        "action": "d90daeeedff9658f6eacea8ed6b3f268dbde286658d74eb26862a3b766c0f66c",
+        "childAst": "9f0421f89567e3cdf9451938e15a6b542d617dce3ee5f8e868c6338513e82520",
+        "classification": {
+          "action_id": "d90daeeedff9658f6eacea8ed6b3f268dbde286658d74eb26862a3b766c0f66c",
+          "child_ast_hash": "9f0421f89567e3cdf9451938e15a6b542d617dce3ee5f8e868c6338513e82520",
+          "child_family": "FREQUENCY",
+          "child_shape_hash": "adf1106de72268182ce9a7a75a54d2fb4e2572a89caa8da093e83466d9281e07",
+          "evidence_hash": "8f3ff902c416d8cf6152dc3e9c42d0073e2ca53432ce38f8074aad73ba676ed2",
+          "generation_count_authority": "EXISTING_DIRECTOR_ONLY",
+          "novel_mechanism_status": "NOT_EVALUATED",
+          "operator": "SUBTREE_MUTATION",
+          "parent_ast_hash": "872002fb10d1f206e96eae54ab07120e723d698f008577e9de80ef32ff38fb32",
+          "parent_family": "FREQUENCY",
+          "parent_shape_hash": "deb186252f5529a26581d94c325242dbfe07498207ed30d4ae57ab42406749ae",
+          "quality_status": "NOT_EVALUATED",
+          "schema": "R343_CREATION_CLASSIFICATION_1",
+          "secondary_ast_hash": "",
+          "shape_scope": "TYPED_OPERATOR_TOPOLOGY_AND_PRIMITIVE_FAMILY_V1",
+          "variation_class": "STRUCTURE_CHANGE_UNVALIDATED"
+        },
+        "developmentReceipt": "d9e2d5af757cc286d9a181b353b5c1f009ba4ae0af0c6b5ad3aad0a6d31637c8",
+        "duplicateActionTask": "35521479fa8fca797ee89ea7208500b66494fbea9359dacdc301a8f139811673",
+        "eligibleRoster": 6612,
+        "identicalGraph": "NO_OP",
+        "missingAtom": "UNKNOWN_ATOM",
+        "numericUpdates": 349,
+        "originalAtoms": [
+          "ATOM2-1235cabbced91de047bbab48",
+          "ATOM2-44fc807d4bc01d7bc4cb6faa",
+          "ATOM2-613f077c4d485b757cb78510",
+          "ATOM2-9029f8380f66012a00ed67b3",
+          "ATOM2-981dd3a99c98faf9a98ddfa5",
+          "ATOM2-a86cc0e21c69c47fcad160b7",
+          "ATOM2-bd3f2f14d570abbadaa113d6",
+          "ATOM2-c9a06e8cb6d79f09b006140d",
+          "ATOM2-ca87dd5ae7f94d825bf4bc1c",
+          "ATOM2-f2bba0d4b5be1cd6f8249c3c"
+        ],
+        "parameterControl": {
+          "action_id": "d90daeeedff9658f6eacea8ed6b3f268dbde286658d74eb26862a3b766c0f66c",
+          "child_ast_hash": "50727d92f2de7dfa42ea2eac3e44d2e8d920b3f50265708d56af5b4e4d9d01fd",
+          "child_family": "FREQUENCY",
+          "child_shape_hash": "adf1106de72268182ce9a7a75a54d2fb4e2572a89caa8da093e83466d9281e07",
+          "evidence_hash": "8f3ff902c416d8cf6152dc3e9c42d0073e2ca53432ce38f8074aad73ba676ed2",
+          "generation_count_authority": "EXISTING_DIRECTOR_ONLY",
+          "novel_mechanism_status": "NOT_EVALUATED",
+          "operator": "THRESHOLD_MUTATION",
+          "parent_ast_hash": "9f0421f89567e3cdf9451938e15a6b542d617dce3ee5f8e868c6338513e82520",
+          "parent_family": "FREQUENCY",
+          "parent_shape_hash": "adf1106de72268182ce9a7a75a54d2fb4e2572a89caa8da093e83466d9281e07",
+          "quality_status": "NOT_EVALUATED",
+          "schema": "R343_CREATION_CLASSIFICATION_1",
+          "secondary_ast_hash": "",
+          "shape_scope": "TYPED_OPERATOR_TOPOLOGY_AND_PRIMITIVE_FAMILY_V1",
+          "variation_class": "PARAMETER_OR_SOURCE_ITERATION"
+        },
+        "parentAst": "872002fb10d1f206e96eae54ab07120e723d698f008577e9de80ef32ff38fb32",
+        "parentCheckpoint": {
+          "artifact": "7146fba9991ab26ee4ff35c59dfae7cf9705ffbb7e46386f71e20a8942bba1c8",
+          "freeze": "R958-F-V3-e0dd64f07004633eff19f3ef",
+          "learner": "CP12-FAMILY-872002fb10d1f206e96eae54",
+          "model": "e1f03889d920a2bdc33c050c1f1f30196bc942234f0131f7446b5e720be78019",
+          "receipt": "0e71cba5418112e6213d811067c4f8a532ad83429b979b6ad79a6bf515602043",
+          "role": "ENGINEERING_HANDOFF_NO_FORMAL_AUTHORITY",
+          "task": "24a1667ed158ab6638003874e029fa238f760c8922e1fc27d084be4939440e79",
+          "updates": 349
+        },
+        "parentLifetime": "0213ac04633fb460a0e99c21f6134cf754aa27ed04f111313a8613c5abb9e04f",
+        "parentManifestRefusal": "ATOM_SPEC_HASH_MISMATCH",
+        "secondaryManifestRefusal": "ATOM_SPEC_HASH_MISMATCH",
+        "trainingInput": "7155a343e0e3e5560caa091e7c0a3d71f2312383c36d034b5caaf044d682c7f2"
+      },
+      "scope": {
+        "cutoff": 1796319099562,
+        "databaseIdentity": "b6e063bc-d4bd-40dd-939b-0b2fbbd9d006",
+        "notApplicableReason": "",
+        "role": "ENGINEERING_SYNTHETIC",
+        "target": "202611250521"
+      }
+    },
+    "graph-refusal": {
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.r952.R344EvolutionNativeTest#refusesLearnerIdUsedAsAnUnregisteredFrozenLifetime",
+        "-e",
+        "r30Sandbox",
+        "R344-b07-02c097ba213c462fb62024d428a93089",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiMTVjMjY4YjZmOGE0ZmJiMjMyNWQ3MjVjNmMzOGUyMDQ0MGQ5MjhmMiIsICJzb3VyY2VUcmVlIjogIjlhMTgzZTdiYWI0MjFiMTczOTIzNWI4NDVkYzBhNjFkOTRkZTc5ZDYiLCAiYXBrU2hhMjU2IjogIjc3MGZiZTRkMTE3MjZhMzQ4ZDUyZTA0ZTFiZDAyYmE1MmRjOGI1YjhiZWY5YzA5NGEzMmUzODIyYTViMGMyN2YiLCAicnVuIjogIjQ3MTU4NTg2OTEwIiwgImJhdGNoIjogIkIwNyIsICJjYXNlIjogImdyYXBoLXJlZnVzYWwifQ==",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "log": "b07-native-graph-refusal.log",
+      "logSha256": "53c3663dcb84f5896577f42efc9166ce93915d6a20f8a2f9b1d2d1b006c2cf10",
+      "readback": {
+        "action": "82815a32a349ce5c44b9375cf424729fa6be5eea7ec45752a08375dacc20a590",
+        "reason": "EVOLUTION_PARENT_LIFETIME_UNBOUND"
+      },
+      "scope": {
+        "cutoff": 1796319179704,
+        "databaseIdentity": "5eaf20dc-a75d-4ada-911f-ff32f63c81c6",
+        "notApplicableReason": "",
+        "role": "ENGINEERING_SYNTHETIC",
+        "target": "202611250521"
+      }
+    },
+    "transfer": {
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.strategyv2.R344B07EvolutionNativeTest#transfersObservedRuleAndReopensTheBornChildAndScore",
+        "-e",
+        "r30Sandbox",
+        "R344-b07-67e18df20e964ddeab245eb343f77f19",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiMTVjMjY4YjZmOGE0ZmJiMjMyNWQ3MjVjNmMzOGUyMDQ0MGQ5MjhmMiIsICJzb3VyY2VUcmVlIjogIjlhMTgzZTdiYWI0MjFiMTczOTIzNWI4NDVkYzBhNjFkOTRkZTc5ZDYiLCAiYXBrU2hhMjU2IjogIjc3MGZiZTRkMTE3MjZhMzQ4ZDUyZTA0ZTFiZDAyYmE1MmRjOGI1YjhiZWY5YzA5NGEzMmUzODIyYTViMGMyN2YiLCAicnVuIjogIjQ3MTU4NTg2OTEwIiwgImJhdGNoIjogIkIwNyIsICJjYXNlIjogInRyYW5zZmVyIn0=",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "log": "b07-native-transfer.log",
+      "logSha256": "675ffd24aaa4474abe8005534af71adfdc69d61af438fe27443f49af047f2e60",
+      "readback": {
+        "children": [
+          {
+            "child": "47ed46f577e52beda825ad89abc3f3a2bd1d8cda9f3a90806ea5d759425602f7",
+            "developmentScore": {
+              "brier": 0.3254940561006725,
+              "ece": 0.2907689927290819,
+              "hitRate": 0.3333333333333333,
+              "hits": 5,
+              "logloss": 2.6199713404806975,
+              "maxLosingStreak": 5,
+              "nAct": 15,
+              "nSched": 90,
+              "pairedULcb": -0.028068745991448346,
+              "pairedUMean": 0.005555555555555556,
+              "skippedGap": 0,
+              "split": "H_SELECT",
+              "wilsonHigh": 0.5828645226148023,
+              "wilsonLow": 0.1517632443971473,
+              "worstBlockHr": null
+            },
+            "proposal": "3a5b6a2a57002ce2d07426b2fd23cd24a87551215d2035caab396ff86264a453",
+            "rule": "a129974f879cb0efc5e75b8f04b38f298cad99ff999385428d2b18c8779c1d14",
+            "sourceRun": "5dcba9eb8f29a5de3433f7b3d7afce5767a9decb2c07aa32064da357927d0f8d",
+            "structure": "3bb49b6eeefdf1b924d2cfd88a9de8a5d100cc155a154faf65e762780a374823",
+            "useReceipt": "585037018936ea37da1f6db72199621d3c44467baf09a25e31d9e0dbaff64739"
+          },
+          {
+            "child": "c3e9b961f3a74e2f17578caadcdbeccf2eb5ca9d7be25e3c9c27f4fa6317f1c5",
+            "developmentScore": {
+              "brier": 0.3462162469882176,
+              "ece": 0.31793476905061197,
+              "hitRate": 0.4166666666666667,
+              "hits": 5,
+              "logloss": 2.6961040471530744,
+              "maxLosingStreak": 2,
+              "nAct": 12,
+              "nSched": 90,
+              "pairedULcb": -0.01658441826080996,
+              "pairedUMean": 0.015555555555555557,
+              "skippedGap": 0,
+              "split": "H_SELECT",
+              "wilsonHigh": 0.6804886874504503,
+              "wilsonLow": 0.19326031365875665,
+              "worstBlockHr": null
+            },
+            "proposal": "c4c771f5031d8b5c1b75601e1db44a3cf710714bd30119ba4cb4650fe9049f73",
+            "rule": "a129974f879cb0efc5e75b8f04b38f298cad99ff999385428d2b18c8779c1d14",
+            "sourceRun": "5dcba9eb8f29a5de3433f7b3d7afce5767a9decb2c07aa32064da357927d0f8d",
+            "structure": "4d0533f6fa43e4f2933a6c8e063c7663e99504dfa7433d397a1f6469648f2e13",
+            "useReceipt": "c1b55ef4f03f7b7ed4f2cf56bdb06b1690bad0f9c084a67829d7d9859b9645d0"
+          }
+        ],
+        "donorDataset": "dff2b4d633b8774cfce186cb7df6dbc520fe64d06704aa45e9da172e2cc30ffe",
+        "stages": {
+          "childrenWithRetainedDevScores": {
+            "count": 2,
+            "status": "OBSERVED_RETAINED_ROWS"
+          },
+          "distinctTransferDatasets": {
+            "count": 1,
+            "status": "OBSERVED_RETAINED_ROWS"
+          },
+          "eligibleDonorPairs": {
+            "count": 3,
+            "status": "OBSERVED_RETAINED_ROWS"
+          },
+          "exactConsumedChildren": {
+            "count": 2,
+            "status": "OBSERVED_RETAINED_ROWS"
+          },
+          "incompatibleTypedSlotPairs": {
+            "count": 2,
+            "status": "OBSERVED_RETAINED_ROWS"
+          },
+          "independentFutureResults": {
+            "count": null,
+            "reason": "NO_RULE_USE_TO_INDEPENDENT_FUTURE_BINDING",
+            "status": "UNKNOWN"
+          },
+          "persistedTransferProposals": {
+            "count": 2,
+            "status": "OBSERVED_RETAINED_ROWS"
+          },
+          "rawChildProposals": {
+            "count": 2,
+            "status": "OBSERVED_RETAINED_ROWS"
+          },
+          "retainedRulesAllSources": {
+            "count": 1,
+            "status": "OBSERVED_RETAINED_ROWS"
+          },
+          "retainedRulesCurrentAbi": {
+            "count": 1,
+            "status": "OBSERVED_RETAINED_ROWS"
+          }
+        },
+        "targetDataset": "449a4324ebcd716d23bc3b929a2002d2b5cf9816efadac70c1c42cca2f8b452e"
+      },
+      "scope": {
+        "cutoff": 3629100,
+        "databaseIdentity": "0a1d469f-7496-4b32-b359-eb902ac4811f",
+        "notApplicableReason": "",
+        "role": "ENGINEERING_SYNTHETIC",
+        "target": "202611250300"
+      }
+    }
+  },
+  "polarity": "positive",
+  "run": "47158586910",
+  "sourceCommit": "15c268b6f8a4fbb2325d725c6c38e20440d928f2",
+  "sourceTree": "9a183e7bab421b1739235b845dc0a61d94de79d6"
+}
