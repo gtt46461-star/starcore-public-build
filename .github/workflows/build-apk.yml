@@ -500,7 +500,7 @@ jobs:
           if-no-files-found: error
 
   r342-candidate-build:
-    if: ${{ github.repository == 'gtt46461-star/starcore-public-build' && github.ref == 'refs/heads/construction/r27-20261028' && !contains(github.event.head_commit.message, '[B04 reopen signed preflight]') && !contains(github.event.head_commit.message, '[B01 report navigation]') && !contains(github.event.head_commit.message, '[B01 resume signed candidate]') && (github.event_name == 'push' || inputs.r342_batch != '') }}
+    if: ${{ github.repository == 'gtt46461-star/starcore-public-build' && github.ref == 'refs/heads/construction/r27-20261028' && !contains(github.event.head_commit.message, '[B04 reopen signed preflight]') && !contains(github.event.head_commit.message, '[B01 report navigation]') && !contains(github.event.head_commit.message, '[B01 resume signed candidate]') && !contains(github.event.head_commit.message, '[B07 resume signed candidate]') && (github.event_name == 'push' || inputs.r342_batch != '') }}
     runs-on: ubuntu-latest
     timeout-minutes: ${{ contains(github.event.head_commit.message, '[B07 evolution]') && 300 || contains(github.event.head_commit.message, '[B06 training]') && 175 || 100 }}
     permissions:
@@ -880,7 +880,7 @@ jobs:
           if-no-files-found: ignore
 
   b01-recover-request:
-    if: ${{ github.repository == 'gtt46461-star/starcore-public-build' && github.ref == 'refs/heads/construction/r27-20261028' && github.event_name == 'push' && contains(github.event.head_commit.message, '[B01 resume signed candidate]') }}
+    if: ${{ github.repository == 'gtt46461-star/starcore-public-build' && github.ref == 'refs/heads/construction/r27-20261028' && github.event_name == 'push' && (contains(github.event.head_commit.message, '[B01 resume signed candidate]') || contains(github.event.head_commit.message, '[B07 resume signed candidate]')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -899,7 +899,7 @@ jobs:
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - id: pin
-        name: Authorize the same original candidate after a real stale dispatch refusal
+        name: Verify original build, rejected publication and ledger identity
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -907,28 +907,45 @@ jobs:
           req=.github/r342-release-request.json
           build=$(jq -er .recoveryBuild "$req"); ledger=$(jq -er .ledgerCommit "$req"); source=$(jq -er .source "$req")
           [[ "$build" =~ ^[0-9]+$ && "$ledger" =~ ^[0-9a-f]{40}$ && "$source" =~ ^[0-9a-f]{40}$ ]]
-          jq -e '.batch=="B02" and .repairBatch=="B01"' "$req"
+          repair=$(jq -er .repairBatch "$req"); stage=$(jq -er .batch "$req")
+          if [[ "$repair/$stage" == B01/B02 ]]; then
+            recovery=hosted-recovery-request.json
+          else
+            [[ "$repair/$stage" == B07/B08 && "$build" == 47158586910 ]]
+            recovery=review-recovery-request.json
+          fi
           state=construction/execution/R344_REV4
           url="https://github.com/$GITHUB_REPOSITORY.git"
           git fetch --no-tags "$url" "$ledger"
-          git show "$ledger:$state/B01/runs/$build/hosted-recovery-request.json" > "$RUNNER_TEMP/recovery.json"
+          git show "$ledger:$state/$repair/runs/$build/$recovery" > "$RUNNER_TEMP/recovery.json"
           old=$(jq -er .originalLedgerCommit "$RUNNER_TEMP/recovery.json")
           dispatch=$(jq -er .buildDispatchCommit "$RUNNER_TEMP/recovery.json")
           [[ "$old" =~ ^[0-9a-f]{40}$ && "$dispatch" =~ ^[0-9a-f]{40}$ ]]
           git fetch --no-tags "$url" "$old" "$dispatch"
           git merge-base --is-ancestor "$old" "$ledger"
           jq -e --arg source "$source" --arg build "$build" '.sourceCommit==$source and .originalBuildRun==$build' "$RUNNER_TEMP/recovery.json"
-          for f in EXECUTION_LEDGER.json B01/authorized-source.json; do
+          for f in EXECUTION_LEDGER.json "$repair/authorized-source.json"; do
             [[ "$(git rev-parse "$old:$state/$f")" == "$(git rev-parse "$ledger:$state/$f")" ]]
           done
           git show "$ledger:$state/EXECUTION_LEDGER.json" | sha256sum | cut -d' ' -f1 | grep -Fx "$(jq -r .originalLedgerSha256 "$RUNNER_TEMP/recovery.json")"
-          git show "$ledger:$state/B01/probes/hosted_recovery.py" | sha256sum | cut -d' ' -f1 | grep -Fx "$(jq -r .probeSha256 "$RUNNER_TEMP/recovery.json")"
-          git show "$dispatch:.github/r342-release-request.json" | jq -e --arg old "$old" --arg s "$source" '.ledgerCommit==$old and .source==$s and .repairBatch=="B01"'
+          if [[ "$repair" == B01 ]]; then
+            git show "$ledger:$state/B01/probes/hosted_recovery.py" | sha256sum | cut -d' ' -f1 | grep -Fx "$(jq -r .probeSha256 "$RUNNER_TEMP/recovery.json")"
+          else
+            manifest="$RUNNER_TEMP/recovery.json"
+            [[ "$ledger" == "$(git ls-remote "$url" refs/heads/verification/r344-rev4-state | cut -f1)" ]]
+            for v in original corrected; do
+              ref="$old"; [[ "$v" == original ]] || ref="$ledger"
+              git show "$ref:$state/B07/review-scope.json" | sha256sum | cut -d' ' -f1 | grep -Fx "$(jq -er --arg k "${v}ReviewScopeSha256" '.[$k]' "$manifest")"
+            done
+            asset=$(jq -er .candidateArtifactId "$manifest")
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$asset" | jq -e --arg sha "$(jq -er .candidateArtifactDigest "$manifest")" --arg name "r342-candidate-$stage-$source" --arg build "$build" '.digest==$sha and .name==$name and (.expired|not) and (.workflow_run.id|tostring)==$build'
+          fi
+          git show "$dispatch:.github/r342-release-request.json" | jq -e --arg old "$old" --arg s "$source" --arg b "$repair" --arg st "$stage" --arg policy "$(jq -er .policyCommit "$req")" '.ledgerCommit==$old and .source==$s and .repairBatch==$b and .batch==$st and .policyCommit==$policy'
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$build" > "$RUNNER_TEMP/original-build.json"
           jq -e --arg sha "$dispatch" '.head_sha==$sha and .head_branch=="construction/r27-20261028" and .path==".github/workflows/build-apk.yml" and .event=="push" and .status=="completed"' "$RUNNER_TEMP/original-build.json"
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$build/jobs?per_page=100" > "$RUNNER_TEMP/original-jobs.json"
           jq -e 'any(.jobs[]; .name=="r342-candidate-build" and .conclusion=="success") and any(.jobs[]; .name=="r342-publish" and .conclusion=="failure")' "$RUNNER_TEMP/original-jobs.json"
-          printf 'source=%s\nstage=B02\nledger=%s\nbuild=%s\n' "$source" "$ledger" "$build" >> "$GITHUB_OUTPUT"
+          printf 'source=%s\nstage=%s\nledger=%s\nbuild=%s\n' "$source" "$stage" "$ledger" "$build" >> "$GITHUB_OUTPUT"
 
   r342-publish:
     needs: [r342-candidate-build, b01-recover-request]
@@ -940,7 +957,8 @@ jobs:
       contents: write
     env:
       R344_ORIGINAL_BUILD_RUN: ${{ needs.b01-recover-request.outputs.build || github.run_id }}
-      R344_LIVE_RECOVERY: ${{ needs.b01-recover-request.result == 'success' }}
+      R344_LIVE_RECOVERY: ${{ needs.b01-recover-request.outputs.stage == 'B02' }}
+      R344_REVIEW_RECOVERY: ${{ needs.b01-recover-request.outputs.stage == 'B08' }}
       SOURCE: ${{ (needs.r342-candidate-build.outputs.source || needs.b01-recover-request.outputs.source) }}
       STAGE: ${{ (needs.r342-candidate-build.outputs.stage || needs.b01-recover-request.outputs.stage) }}
     steps:
@@ -1035,6 +1053,47 @@ jobs:
             mkdir -p "$state_repo/$checkpoint"
             if [[ ! -f "$candidate/batch-review.json" && -f "$state_repo/$checkpoint/batch-review.json" ]]; then
               cp "$state_repo/$checkpoint/batch-review.json" "$candidate/batch-review.json"
+            fi
+            if [[ "$R344_REVIEW_RECOVERY" == true ]]; then
+              [[ "$repair" == B07 && "$R344_ORIGINAL_BUILD_RUN" == 47158586910 ]]
+              python3 -B - "$candidate" "$state_repo/$d/B07/review-scope.json" "$state_repo/$checkpoint" <<'PYREVIEW'
+          import hashlib
+          import json
+          from pathlib import Path
+          import sys
+
+          candidate, scope_path, checkpoint = map(Path, sys.argv[1:])
+          read = lambda p: json.loads(p.read_bytes())
+          recovery = read(checkpoint / 'review-recovery-request.json')
+          scope = read(scope_path)
+          build = read(candidate / 'CI_BUILD_RECEIPT.json')
+          review_path = candidate / 'batch-review.json'
+          original = review_path.read_bytes()
+          review = json.loads(original)
+          assert build['ciRun'] == review['formalRun'] == recovery['originalBuildRun']
+          assert build['sourceCommit'] == review['sourceCommit'] == scope['sourceCommit'] == recovery['sourceCommit']
+          assert build['sourceTree'] == review['sourceTree'] == recovery['sourceTree']
+          assert build['apkSha256'] == recovery['apkSha256']
+          assert hashlib.sha256(scope_path.read_bytes()).hexdigest() == recovery['correctedReviewScopeSha256']
+          assert review['dispatchCommit'] == recovery['buildDispatchCommit'] and review['fileMap'] == scope['fileMap']
+          assert set(review['issues']) == set(scope['issues'])
+          legacy = 'app/src/main/java/com/ethk3/novaonepro/LegacyTeacherOwnerR26.java::'
+          preserved = [legacy + name for name in ('register', 'auditCurrentFrame')]
+          assert preserved == recovery['unchangedDependencyMethods']
+          for card, fields in scope['issues'].items():
+              for key, value in fields.items():
+                  if (card, key) == ('R344-035', 'productionMethods'):
+                      assert review['issues'][card][key] == value + preserved
+                  else:
+                      assert review['issues'][card][key] == value
+          review['issues']['R344-035']['productionMethods'] = scope['issues']['R344-035']['productionMethods']
+          encoded = (json.dumps(review, ensure_ascii=False, indent=2) + '\n').encode()
+          # Demand the original byte serialization with exactly two method references removed.
+          fragment = b''.join(b',\n        ' + json.dumps(name).encode() for name in preserved)
+          assert original.count(fragment) == 1 and original.replace(fragment, b'') == encoded
+          (checkpoint / 'rejected-review.sha256').write_text(hashlib.sha256(original).hexdigest() + '\n')
+          review_path.write_bytes(encoded)
+          PYREVIEW
             fi
             cp "$candidate/batch-review.json" "$state_repo/$checkpoint/"
             python3 -B "$R344_PLAN/tools/batch_guard.py" check "${guard[@]}" > "$RUNNER_TEMP/guard-check.json"
