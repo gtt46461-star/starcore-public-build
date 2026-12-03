@@ -14,6 +14,13 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import com.ethk3.novaonepro.strategyv2.JsonR27;
 import com.ethk3.novaonepro.strategyv2.StatsR27;
+import com.ethk3.novaonepro.strategyv2.ImprovementStoreR31;
+import com.ethk3.novaonepro.strategyv2.ResearchContractR30R1;
+import com.ethk3.novaonepro.strategyv2.ResearchWriteQueueR27;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -92,6 +99,85 @@ public final class R344B08MatrixNativeTest {
                 store.close();
             }
         });
+    }
+
+    @Test public void objectCostsKeepWorkerAndAttemptIdentityAcrossRetry() throws Exception {
+        Field173NativeEvidence.run((app,checks)-> {
+            DbStore store=new DbStore(app);
+            ExecutorService workers=Executors.newFixedThreadPool(2);
+            try {
+                Field173NativeEvidence.prepareResearchSchema(store);
+                // The lifecycle migration normally runs asynchronously. Use its original step in the isolated database.
+                DatabaseCoordinator.WriteContext migration=DatabaseCoordinator.WriteContext.of(
+                        DatabaseCoordinator.WriteClass.MIGRATION,"B08_OPERATOR_COST_SCHEMA");
+                DatabaseCoordinator owner=store.coordinatorForResearchR952();
+                owner.runAtomicWriteOrThrowF01(migration,db->{
+                    com.ethk3.novaonepro.strategyv2.RuntimeSchemaR26.ensure(db);
+                    com.ethk3.novaonepro.strategyv2.SchemaR27.ensure(db);
+                    return 0;
+                });
+                for(int i=0;i<300;i++) {
+                    if(owner.runAtomicWriteOrThrowF01(migration,db->LifecycleSchemaR31.advanceWithinMigration(db).ready))break;
+                }
+                assertTrue(LifecycleSchemaR31.ready(store.readable()));
+                String parent=StatsR27.sha256("cost-parent"), dataset=StatsR27.sha256("isolated-dataset");
+                String busyChild=StatsR27.sha256("busy"),sleepChild=StatsR27.sha256("sleep");
+                ResearchContractR30R1 source=new ResearchContractR30R1(dataset,parent,"B08_TEST",
+                        BuildConfig.SOURCE_COMMIT_R26,StatsR27.sha256("isolated-input"),
+                        ResearchContractR30R1.Role.SELECT,1,500,1,1);
+                ResearchWriteQueueR27 queue=new ResearchWriteQueueR27(store);
+                Future<?> busy=workers.submit(()->costAttempt(queue,source,busyChild,true,true));
+                Future<?> sleep=workers.submit(()->costAttempt(queue,source,sleepChild,false,true));
+                busy.get(60,TimeUnit.SECONDS);
+                sleep.get(60,TimeUnit.SECONDS);
+                costAttempt(queue,source,busyChild,true,true);
+                costAttempt(queue,source,busyChild,false,false);
+                Map<String,Object> costBusy=new LinkedHashMap<>(),costSleep=new LinkedHashMap<>(),wrong=new LinkedHashMap<>();
+                SQLiteDatabase db=store.readable();
+                ImprovementStoreR31.readOperatorCost(db,costBusy,parent,busyChild,dataset,1,source.inputHash);
+                ImprovementStoreR31.readOperatorCost(db,costSleep,parent,sleepChild,dataset,1,source.inputHash);
+                ImprovementStoreR31.readOperatorCost(db,wrong,parent,busyChild,dataset,1,StatsR27.sha256("other-input"));
+                long measured=((Number)costBusy.get("perObjectCpuNs")).longValue();
+                long idle=((Number)costSleep.get("perObjectCpuNs")).longValue();
+                checks.require(measured>=50000000L && idle<measured/2,"busy and sleeping workers' own CPU");
+                checks.require(((Number)costSleep.get("committedMeasuredWallNs")).longValue()>=180000000L,
+                        "sleeping worker's monotonic wall interval");
+                checks.equal(1L,costBusy.get("committedAttempts"),"duplicate slice has one committed cost");
+                checks.equal(2L,costBusy.get("uncommittedAttempts"),"failed attempt and duplicate measured separately");
+                checks.equal(null,wrong.get("perObjectCpuNs"),"wrong input stays unknown");
+                checks.equal(1L,DatabaseUtils.longForQuery(db,"SELECT count(*) FROM r31_improvement_operator_attempt WHERE attempt_state='FAILED'",null),
+                        "failed computation preserved");
+                checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",dataset,"isolated worker timing");
+                checks.record("busy",costBusy);checks.record("sleep",costSleep);checks.record("wrongInput",wrong);
+            } finally {
+                workers.shutdownNow();
+                store.close();
+            }
+        });
+    }
+
+    private static void costAttempt(ResearchWriteQueueR27 queue,ResearchContractR30R1 contract,String child,
+                                    boolean busy,boolean computed) {
+        ImprovementStoreR31.OperatorAttempt attempt=new ImprovementStoreR31.OperatorAttempt(contract,child,
+                "RETRAIN_REMOVED","native-paired-worker",0);
+        ResearchWriteQueueR27.Batch open=new ResearchWriteQueueR27.Batch();
+        attempt.open(open);
+        assertTrue(queue.submit("RESEARCH_STUDY_COST_ATTEMPT",open,()->false));
+        ResearchWriteQueueR27.Batch measured=new ResearchWriteQueueR27.Batch();
+        attempt.startClock();
+        if(busy) {
+            long stop=SystemClock.currentThreadTimeMillis()+65;
+            while(SystemClock.currentThreadTimeMillis()<stop) Math.hypot(stop,SystemClock.elapsedRealtime());
+        } else {
+            SystemClock.sleep(200);
+        }
+        attempt.finish(measured,computed);
+        assertTrue(queue.submit("RESEARCH_STUDY_COST_MEASURED",measured,()->false));
+        if(computed) {
+            ResearchWriteQueueR27.Batch checkpoint=new ResearchWriteQueueR27.Batch();
+            attempt.commitWithCheckpoint(checkpoint);
+            assertTrue(queue.submit("RESEARCH_STUDY",checkpoint,()->false));
+        }
     }
 
     private static void click(Instrumentation ui,View root,String title) {

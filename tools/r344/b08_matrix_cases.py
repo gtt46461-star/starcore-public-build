@@ -4,13 +4,20 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import sys
 import uuid
 
 from b01_report_cases import instrument_command, verify_native_log
 from b03_scheduler_cases import case_readback, disposable
 from verify_plan_binding import require, write_json
 
+GALLERIES = {
+    "gallery-current": "collectGalleryAndPagedSqlFromActualAndroidOwners",
+    "gallery-rejected": "staleFrameAndMissingTableRemainExplicitInNativeGallery",
+}
 METHODS = {
+    **{case: "Field173ChartGalleryCapture#" + method for case, method in GALLERIES.items()},
+    "cost": "R344B08MatrixNativeTest#objectCostsKeepWorkerAndAttemptIdentityAcrossRetry",
     "table": "R344B08MatrixNativeTest#tableNavigationFollowsActualBoundariesAndReopensFilter",
     "r11": "strategyv2.R344ConfirmationProjectionTest#plotsOriginalGainsAndKeepsVerificationSeparate",
     "r18": "strategyv2.R344SettlementProjectionTest#actualSqlAndReadOnlyGraphKeepDistinctSettlementStates",
@@ -20,6 +27,10 @@ METHODS = {
 def verify_projection(raw, case, identity):
     verify_native_log(raw)
     result = case_readback(raw, case, identity)
+    if case in GALLERIES:
+        require(result["dataScope"]["role"] == "SYNTHETIC" and result["readback"]["chartCount"] == 47
+                and result["readback"]["logicalTableCount"] == 16, "B08_GALLERY_DENOMINATORS")
+        return result["readback"]
     require(result["dataScope"]["role"] == "ENGINEERING_SYNTHETIC", "B08_ENGINEERING_SCOPE")
     values = result["readback"]
     if case == "r11":
@@ -41,6 +52,13 @@ def verify_projection(raw, case, identity):
                    "wrongExperiment":"REAL缺证", "wrongAuthorization":"REAL缺证", "missing":"REAL缺证"}
         require(all(states[k]["label"] == "1 "+reason and states[k].get("value") is None
                     for k, reason in reasons.items()), "B08_R18_TERMINAL_REFUSALS")
+    elif case == "cost":
+        busy, sleeping = values["busy"], values["sleep"]
+        require(busy["committedAttempts"] == sleeping["committedAttempts"] == 1
+                and busy["uncommittedAttempts"] == 2 and busy["committedCpuUnknown"] == 0
+                and busy["perObjectCpuNs"] >= 50000000 and sleeping["perObjectCpuNs"] < busy["perObjectCpuNs"]/2
+                and sleeping["committedMeasuredWallNs"] >= 180000000
+                and values["wrongInput"].get("perObjectCpuNs") is None, "B08_OBJECT_COST_SCOPE")
     elif case == "table":
         pages = values["pages"]
         require([p["offset"] for p in pages] == [0,7,11,7,0,12,13,0]
@@ -55,6 +73,44 @@ def verify_projection(raw, case, identity):
     return values
 
 
+def preserve_gallery(serial, output, expected, observed):
+    # Reopen exactly the named synthetic directory and verify every native PNG against its manifest.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "r343"))
+    try:
+        from collect_field173_gallery import collect
+        refs = collect(expected, serial, output, observed)
+    finally:
+        sys.path.pop(0)
+    manifest = json.loads((output / refs[0]["file"]).read_bytes())
+    lines = []
+    for chart in manifest["charts"]:
+        native = chart["capture"]["nativeDrawing"]
+        if native is not None:
+            require(native["drawCount"] > 0 and native["lastDrawingFailure"] is None,
+                    "B08_NATIVE_DRAW:" + chart["id"])
+        lines.append(json.dumps(dict(sourceCommit=expected["sourceCommit"], apkSha256=expected["apkSha256"],
+                                     run=expected["run"], manifestSha256=refs[0]["sha256"],
+                                     screenshotFile="field173-" + expected["caseId"] + "-" + chart["id"] + ".png",
+                                     chart=chart), ensure_ascii=False, sort_keys=True))
+    if expected["case"] == "gallery-current":
+        (output / "chart-ui-frames.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    else:
+        by_id = {chart["id"]: (chart, line) for chart, line in zip(manifest["charts"], lines)}
+        rejected = []
+        for chart_id in ("p01_three_scores", "p13_runtime_health"):
+            chart, line = by_id[chart_id]
+            require(chart["status"] == "HISTORICAL_FRAME", "B08_STALE_GRAPH:" + chart_id)
+            rejected.append(dict(id=chart_id, expected="HISTORICAL_FRAME", actual=chart["status"],
+                                 input=chart["sourceTrace"], observationSha256=hashlib.sha256(line.encode()).hexdigest()))
+        missing = next(t["receipt"] for t in manifest["logicalTables"] if t["id"] == "T08")
+        require(missing["status"] == "READ_ERROR" and missing["totalMatchingRows"] is None
+                and "r27_expert_proposal" in missing["reason"], "B08_MISSING_TABLE")
+        (output / "chart-ui-frames-historical.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        write_json(output / "chart-ui-frames-rejections.json",
+                   dict(expected, cases=rejected, missingTable=missing, manifestSha256=refs[0]["sha256"]))
+    return refs
+
+
 def observe_projections(serial, build, output):
     disposable(serial)
     require(build["fieldRepair211"]["repairBatch"] == "B08", "B08_BUILD")
@@ -62,8 +118,11 @@ def observe_projections(serial, build, output):
                     apkSha256=build["apkSha256"], run=str(build["ciRun"]), batch="B08")
     cases, failures = {}, {}
     for case, method in METHODS.items():
-        argv = instrument_command(serial, method, "R344-b08-"+uuid.uuid4().hex)
-        encoded = base64.urlsafe_b64encode(json.dumps(dict(identity, case=case)).encode()).decode()
+        execution_id = uuid.uuid4().hex
+        scope = ("R343_" if case in GALLERIES else "R344-b08-") + execution_id
+        expected = dict(identity, case=case, executionId=execution_id, caseId="B08-" + case)
+        argv = instrument_command(serial, method, scope)
+        encoded = base64.urlsafe_b64encode(json.dumps(expected).encode()).decode()
         argv[-1:-1] = ["-e","field173Context",encoded]
         name = "b08-native-"+case+".log"
         try:
@@ -72,6 +131,9 @@ def observe_projections(serial, build, output):
             result.check_returncode()
             cases[case] = dict(readback=verify_projection(result.stdout,case,identity), argv=argv,
                                exitCode=result.returncode, log=name, logSha256=hashlib.sha256(result.stdout).hexdigest())
+            if case in GALLERIES:
+                observed = case_readback(result.stdout, case, expected)
+                cases[case]["originals"] = preserve_gallery(serial, output, expected, observed)
             if case == "table":
                 with (output/"table-page-navigation.jsonl").open("w", encoding="utf-8") as stream:
                     for page in cases[case]["readback"]["pages"]:

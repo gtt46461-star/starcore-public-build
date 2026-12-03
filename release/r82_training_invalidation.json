@@ -4236,12 +4236,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ee8e5096624c2936a0cb285f098fbb7ee73343f6f4e1df508ea93252f79b5909",
+      "after_sha256": "cd51c8fff18e2147e6d1244e5328c8b77079c660898f2ec7af0fede983289550",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ImprovementStoreR31.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification. R344-041 additive lifecycle-managed ledger for measured per-worker attempt costs and jointly committed paired-replay slices.",
+      "reviewer": "STARCORE B08 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -5784,11 +5784,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e2a0872b500d8d696f5f2ae02ae5ab4a9c0e68daa599c40715e7c3c11ec9f224",
+      "after_sha256": "8f82a4f8d3b177c6e6ff3bab7f24b41fc18b5a0dc3dfdd30102374ec2b7ad7f8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
-      "rationale": "Signed Android chart execution found that the R18 overview queries the exact REAL receipt table before that optional source is installed. Preserve the explicit missing-source reason and available lineage, refresh when the source appears, and retain the exact attribution joins when the source is installed. R344-042 display only original verified historical pair values and recorded bounds; R344-036 isolate student waits in the observatory rotation.",
+      "rationale": "Signed Android chart execution found that the R18 overview queries the exact REAL receipt table before that optional source is installed. Preserve the explicit missing-source reason and available lineage, refresh when the source appears, and retain the exact attribution joins when the source is installed. R344-042 display only original verified historical pair values and recorded bounds; R344-036 isolate student waits in the observatory rotation; R344-041 read exact paired operator costs without changing AST or natural metrics.",
       "reviewer": "STARCORE B08 REV4"
     },
     {
@@ -5883,12 +5883,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5d9f0fa99aa72899be635a62463bf391fc9e36408efaf3e2c8b37a63318486c5",
+      "after_sha256": "9d39fa1a761ea62d7dbfdb061b0b1bc3ef55bbac996f6bda32cbdd1b3b00f0eb",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStudyTaskR30R1.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification. R344-041 sample the worker executing the bounded paired replay and preserve its own attempts before the original checkpoint.",
+      "reviewer": "STARCORE B08 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "896cb16a4976a8b3c78598d11915957a01e9d4c483dbb6a7136a2635d9aa50eb",
+  "reviewed_input_provenance_sha256": "3a40da5b36cd44157f400d0b4ccfbdf452c710a3246dc28a3b8f40cad147e43c",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

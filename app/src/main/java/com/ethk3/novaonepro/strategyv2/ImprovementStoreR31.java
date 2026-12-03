@@ -29,8 +29,89 @@ public final class ImprovementStoreR31 {
             sql.add("CREATE TRIGGER IF NOT EXISTS "+table+"_admit BEFORE INSERT ON "+table+" BEGIN SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM r31_improvement_quota WHERE singleton=1 AND used_bytes+"+charge+"<=33554432) THEN RAISE(ABORT,'R31_IMPROVEMENT_RESOURCE_WAIT') END; END");
             sql.add("CREATE TRIGGER IF NOT EXISTS "+table+"_account AFTER INSERT ON "+table+" BEGIN UPDATE r31_improvement_quota SET used_bytes=used_bytes+"+charge+",source_revision=source_revision+1 WHERE singleton=1; END");
         }
+        sql.add("CREATE TABLE IF NOT EXISTS r31_improvement_operator_attempt(attempt_id TEXT PRIMARY KEY,work_id TEXT NOT NULL,slice_start INTEGER NOT NULL,operation TEXT NOT NULL,owner TEXT NOT NULL,worker_id INTEGER NOT NULL,parent_hash TEXT NOT NULL,child_hash TEXT NOT NULL,dataset_hash TEXT NOT NULL,source_commit TEXT NOT NULL,source_revision INTEGER NOT NULL,input_hash TEXT NOT NULL,role TEXT NOT NULL CHECK(role='SELECT'),cpu_ns INTEGER,wall_ns INTEGER,attempt_state TEXT NOT NULL)");
+        sql.add("CREATE TABLE IF NOT EXISTS r31_improvement_operator_slice(work_id TEXT NOT NULL,slice_start INTEGER NOT NULL,attempt_id TEXT NOT NULL UNIQUE,PRIMARY KEY(work_id,slice_start),FOREIGN KEY(attempt_id) REFERENCES r31_improvement_operator_attempt(attempt_id))");
+        sql.add("CREATE INDEX IF NOT EXISTS idx_r31_improvement_operator_object ON r31_improvement_operator_attempt(parent_hash,child_hash,dataset_hash,source_commit,source_revision,operation,input_hash)");
         DDL=sql.toArray(new String[0]);
     }
+    /** Named worker attempt. The paired replay checkpoint transaction alone can commit its slice. */
+    public static final class OperatorAttempt {
+        private final String attempt = UUID.randomUUID().toString();
+        private final String work, operation, owner, child;
+        private final int start;
+        private final long thread;
+        private final ResearchContractR30R1 contract;
+        private long cpuStart, wallStart;
+
+        public OperatorAttempt(ResearchContractR30R1 contract,String child,String operation,String owner,int start) {
+            if(contract.role!=ResearchContractR30R1.Role.SELECT || start<0 || owner.isEmpty())
+                throw new IllegalArgumentException("OPERATOR_COST_SCOPE");
+            this.contract=contract;
+            this.child=ResearchContractR30R1.sha(child);
+            this.operation=PairedReplayRunnerR30R1.Protocol.valueOf(operation).name();
+            this.owner=owner;
+            this.start=start;
+            thread=Thread.currentThread().getId();
+            work=StatsR27.sha256(JsonR27.write(Arrays.asList(contract.inputHash,contract.sourceCommit,
+                    contract.datasetHash,contract.sourceRevision,contract.policyHash,child,contract.abi,operation)));
+        }
+
+        public void open(ResearchWriteQueueR27.Batch batch) {
+            batch.add("INSERT OR IGNORE INTO r31_improvement_operator_attempt VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    attempt,work,start,operation,owner,thread,contract.policyHash,child,contract.datasetHash,
+                    contract.sourceCommit,contract.sourceRevision,contract.inputHash,"SELECT",null,null,"STARTED");
+        }
+
+        public void startClock() {
+            if(thread!=Thread.currentThread().getId()) throw new IllegalStateException("OPERATOR_COST_THREAD");
+            wallStart=android.os.SystemClock.elapsedRealtimeNanos();
+            cpuStart=android.os.Debug.threadCpuTimeNanos();
+        }
+
+        public void finish(ResearchWriteQueueR27.Batch batch,boolean computed) {
+            long cpu=android.os.Debug.threadCpuTimeNanos(),wall=android.os.SystemClock.elapsedRealtimeNanos();
+            if(thread!=Thread.currentThread().getId() || wallStart==0) throw new IllegalStateException("OPERATOR_COST_THREAD");
+            Long measured=cpuStart>=0 && cpu>=cpuStart ? cpu-cpuStart : null;
+            batch.add("UPDATE r31_improvement_operator_attempt SET cpu_ns=?,wall_ns=?,attempt_state=? WHERE attempt_id=? AND attempt_state='STARTED'",
+                    measured,wall-wallStart,computed?"COMPUTED":"FAILED",attempt);
+            wallStart=0;
+        }
+
+        public void commitWithCheckpoint(ResearchWriteQueueR27.Batch checkpoint) {
+            checkpoint.add("INSERT OR IGNORE INTO r31_improvement_operator_slice SELECT work_id,slice_start,attempt_id FROM r31_improvement_operator_attempt WHERE attempt_id=? AND attempt_state='COMPUTED'",attempt);
+        }
+    }
+
+    public static void readOperatorCost(SQLiteDatabase db,Map<String,Object> row,String parent,String child,
+                                        String dataset,long revision,String input) {
+        row.put("perObjectCpuNs",null);
+        row.put("costScope","RETRAIN_REMOVED_PAIRED_WORKER_SLICES");
+        row.put("costReason","NO_MATCHING_COMMITTED_SLICE");
+        if(child==null || !SchemaR27.tableExists(db,"r31_improvement_operator_attempt")
+                || !SchemaR27.tableExists(db,"r31_improvement_operator_slice"))return;
+        List<String> args=new ArrayList<>(Arrays.asList(parent,child,dataset,BuildConfig.SOURCE_COMMIT_R26,Long.toString(revision)));
+        String filter=" WHERE a.parent_hash=? AND a.child_hash=? AND a.dataset_hash=? AND a.source_commit=? AND a.source_revision=? AND a.role='SELECT' AND a.operation='RETRAIN_REMOVED'";
+        if(input!=null){filter+=" AND a.input_hash=?";args.add(input);}
+        String sql="SELECT s.attempt_id IS NOT NULL,count(*),count(a.cpu_ns),sum(a.cpu_ns),sum(a.wall_ns) "
+                +"FROM r31_improvement_operator_attempt a LEFT JOIN r31_improvement_operator_slice s ON a.attempt_id=s.attempt_id "
+                +filter+" GROUP BY s.attempt_id IS NOT NULL";
+        try(Cursor c=db.rawQuery(sql,args.toArray(new String[0]))) {
+            while(c.moveToNext()) {
+                boolean committed=c.getInt(0)!=0;
+                String prefix=committed?"committed":"uncommitted";
+                long count=c.getLong(1),measured=c.getLong(2);
+                row.put(prefix+"Attempts",count);
+                row.put(prefix+"CpuUnknown",count-measured);
+                row.put(prefix+"MeasuredCpuNs",c.isNull(3)?null:c.getLong(3));
+                row.put(prefix+"MeasuredWallNs",c.isNull(4)?null:c.getLong(4));
+                if(committed && measured==count) {
+                    row.put("perObjectCpuNs",c.getLong(3));
+                    row.put("costReason","MEASURED_COMMITTED_SLICES");
+                }
+            }
+        }
+    }
+
     public static boolean ready(SQLiteDatabase db){
         Map<String,String> expected=new LinkedHashMap<>();StringBuilder names=new StringBuilder();
         List<String> required=new ArrayList<>(Arrays.asList(DDL));Collections.addAll(required,sourceGuardsR31(db));
