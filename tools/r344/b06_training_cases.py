@@ -371,6 +371,10 @@ def project_formal_originals(current, get, apk, run):
                 and (kernel["optimizerSteps"] == 0 if kind in ("FIXED_GRAPH", "HISTOGRAM_TREE")
                      else kernel["optimizerSteps"] > 0)
                 and (kind != "HISTOGRAM_TREE" or kernel["treeNodes"] > 1), "NUMERICAL_MODEL_AND_TAPE_" + kind)
+    for case in ("owner", "archived-successors"):
+        schema = read(case, "claimObserverSchema")
+        require(re.fullmatch("[0-9a-f]{64}", schema["before"]) and schema["before"] == schema["after"],
+                "UNCHANGED_CRITICAL_SCHEMA_" + case)
     owner = read("owner", "trainOwner")
     resource_window = read("owner", "ownerResourceWindow")
     require(resource_window["entry"] == "RuntimeCoordinatorR26" and resource_window["runtimeRemainedActive"]

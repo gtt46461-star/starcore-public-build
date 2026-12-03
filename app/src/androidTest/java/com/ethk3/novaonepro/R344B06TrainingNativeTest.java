@@ -12,6 +12,7 @@ import com.ethk3.novaonepro.ResearchEvaluationRunR967;
 import com.ethk3.novaonepro.ResearchPlatformStoreR929;
 import com.ethk3.novaonepro.ResearchTaskQueueR967;
 import com.ethk3.novaonepro.ServiceHeartbeatStore;
+import com.ethk3.novaonepro.SchemaDomainCoordinatorR926;
 import com.ethk3.novaonepro.SettlementTaskStoreR36;
 import com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26;
 import com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31;
@@ -122,7 +123,7 @@ public final class R344B06TrainingNativeTest {
                 checks.equal("PENDING|0", text(db, "SELECT status||'|'||attempt_count FROM "
                         + ResearchTaskQueueR967.TABLE + " WHERE task_id=?", fixed), "A refused slice claims no task");
 
-                observeProductionClaims(store);
+                observeProductionClaims(store, checks);
                 enabled.setUserEnabled(true);
                 store.requestLegacySchemaMigrationR31();
                 runtime = new RuntimeCoordinatorR26(store);
@@ -191,8 +192,7 @@ public final class R344B06TrainingNativeTest {
                     checks.require(frozen(db, id), "Owner chain must yield a model and freeze for " + entry.getKey() + ": "
                             + taskStatus(db, id) + " / " + outerStatus + " / " + store.getState("r344_development_admission", ""));
                     models.put(entry.getKey().name(), modelReceipt(db, id, checks));
-                    String first = text(db, "SELECT payload FROM b06_test_claim_observation"
-                            + " WHERE json_extract(payload,'$.task')=? ORDER BY seq LIMIT 1", id);
+                    String first = store.getState(FIRST_CLAIM_KEY + id, "");
                     checks.require(!first.isEmpty(), "Read the first committed production claim for " + id);
                     observedClaims.put(id, new org.json.JSONObject(first));
                 }
@@ -477,20 +477,35 @@ public final class R344B06TrainingNativeTest {
         });
     }
 
-    private static void observeProductionClaims(DbStore store) {
+    private static final String FIRST_CLAIM_KEY = "b06_test_first_claim_";
+
+    private static void observeProductionClaims(DbStore store, Field173NativeEvidence.Checks checks) throws Exception {
         R344B05CheckpointNativeTest.drainWriter(store);
+        SQLiteDatabase db = store.readable();
+        SchemaDomainCoordinatorR926.Contract critical = SchemaDomainCoordinatorR926.criticalContract();
+        String before = SchemaDomainCoordinatorR926.fingerprint(db, critical);
+        // Capture the original claim in its own transaction. The disposable writer's
+        // TEMP trigger is invisible to the main schema fingerprint and to other handles.
         store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("B06_OBSERVE_TRAIN_CLAIM", tx -> {
-            tx.execSQL("CREATE TABLE b06_test_claim_observation(seq INTEGER PRIMARY KEY, payload TEXT NOT NULL)");
-            tx.execSQL("CREATE TRIGGER b06_test_claim_observation_insert AFTER INSERT ON app_state"
+            long revision = count(tx, "PRAGMA main.schema_version");
+            String key = "'" + FIRST_CLAIM_KEY + "' || json_extract(NEW.state_value,'$.task')";
+            tx.execSQL("CREATE TEMP TRIGGER b06_test_claim_observer AFTER INSERT ON main.app_state"
                     + " WHEN NEW.state_key='r344_development_claim' BEGIN"
-                    + " INSERT INTO b06_test_claim_observation(payload) VALUES(NEW.state_value); END");
+                    + " INSERT INTO app_state(state_key,state_value,updated_at)"
+                    + " SELECT " + key + ",NEW.state_value,NEW.updated_at"
+                    + " WHERE NOT EXISTS(SELECT 1 FROM app_state WHERE state_key=(" + key + ")); END");
+            assertEquals(revision, count(tx, "PRAGMA main.schema_version"));
             return true;
         });
+        String after = SchemaDomainCoordinatorR926.fingerprint(db, critical);
+        checks.equal(before, after, "The claim observer preserves the production critical schema fingerprint");
+        checks.record("claimObserverSchema", Map.of("before", before, "after", after));
     }
 
     private static void reportOwnerState(DbStore store, Map<Family, String> tasks) throws Exception {
         SQLiteDatabase db = store.readable();
         org.json.JSONObject snapshot = new org.json.JSONObject();
+        snapshot.put("runtimeHealth", new org.json.JSONObject(RuntimeCoordinatorR26.activeHealthObservationR31()));
         for (String key : List.of("r344_runtime_training_admission", "r344_lane13_training_admission",
                 "r344_director_train_admission", "r344_development_admission", "r912_research_continuity_status")) {
             snapshot.put(key, store.getState(key, ""));
@@ -519,7 +534,7 @@ public final class R344B06TrainingNativeTest {
                 stageOriginalAnchor(store, archive.getJSONObject("anchor"), checks);
                 org.json.JSONArray originals = archive.getJSONArray("originals");
                 checks.equal(2, originals.length(), "Both already recovered historical successors are present");
-                observeProductionClaims(store);
+                observeProductionClaims(store, checks);
                 SQLiteDatabase db = store.readable();
                 Map<String, Object> outcomes = new LinkedHashMap<>();
                 for (int index = 0; index < originals.length(); index++) {
@@ -552,12 +567,8 @@ public final class R344B06TrainingNativeTest {
                     checks.equal("PENDING|0", text(db, "SELECT status||'|'||attempt_count FROM "
                             + ResearchTaskQueueR967.TABLE + " WHERE task_id=?", successor), "The next legal opportunity remains available");
                     finishOwnedTraining(store, successor);
-                    String captured;
-                    try (Cursor first = db.rawQuery("SELECT payload FROM b06_test_claim_observation"
-                            + " WHERE json_extract(payload,'$.task')=? ORDER BY seq LIMIT 1", new String[]{successor})) {
-                        checks.require(first.moveToFirst(), "Read the first actual claim publication from the original writer");
-                        captured = first.getString(0);
-                    }
+                    String captured = store.getState(FIRST_CLAIM_KEY + successor, "");
+                    checks.require(!captured.isEmpty(), "Read the first committed claim from the original writer");
                     org.json.JSONObject first = new org.json.JSONObject(captured);
                     checks.equal(1L, first.getLong("fence"), "First actual claim advances from generation zero");
                     checks.equal(successor, first.getString("task"), "The original successor is claimed");
