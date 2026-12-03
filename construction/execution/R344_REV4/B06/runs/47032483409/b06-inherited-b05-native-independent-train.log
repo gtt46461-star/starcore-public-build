@@ -1,0 +1,29 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B05CheckpointNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.R344B05CheckpointNativeTest:
+INSTRUMENTATION_STATUS: test=independentTrainingUsesNewHistoryWhileTheOldCheckpointIsMissing
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"6b52b721af6f72ef7af9dd2d0275f7329fbe433a","sourceTree":"bfea35d46b4de397d82440051e255e7c23cf39c4","apkSha256":"7d1acd7ccc47798b08f6a9839da97ead05506e413dffd5a96b9ab91c3714ae71","run":"47032483409","batch":"B06","case":"independent-train","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Readback={"sourceCommit":"6b52b721af6f72ef7af9dd2d0275f7329fbe433a","sourceTree":"bfea35d46b4de397d82440051e255e7c23cf39c4","apkSha256":"7d1acd7ccc47798b08f6a9839da97ead05506e413dffd5a96b9ab91c3714ae71","run":"47032483409","batch":"B06","case":"independent-train","dataScope":{"role":"ENGINEERING_SYNTHETIC","target":null,"cutoff":null,"databaseIdentity":"ffd65f60-0bcd-4f6f-ab0b-721d54c811b4","notApplicableReason":"Actual training uses new engineering history and independent development evidence"},"readback":{"independentTrain":{"artifact":"665da1529e5bf3a190503fd8692b53a33a2663cd2c7eec9d534b737524ad065f","input":"34469a1de944889f8ce34a5cb3dad79ad7f4beb766d8cdf884e339686c9fb5c5","candidate":"CP12-FAMILY-872002fb10d1f206e96eae54","task":"9fe1ad112e1b26b3b122849d8b63a2367975b5ccdf01955c808eefa59ebee6c2","trainRows":1200,"futureN":0,"model":"9e007567c1b94a5a9a70676f922a5f2a9df6bf3df238dffc4c097fd9ec54ee65","receipt":"6be8dd4e9e46be3559ba7894dec604fe24c1bb3e242adc6af4c1319492341799","state":"COMPLETED","real":0}}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"6b52b721af6f72ef7af9dd2d0275f7329fbe433a","sourceTree":"bfea35d46b4de397d82440051e255e7c23cf39c4","apkSha256":"7d1acd7ccc47798b08f6a9839da97ead05506e413dffd5a96b9ab91c3714ae71","run":"47032483409","batch":"B06","case":"independent-train","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":17,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B05CheckpointNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=independentTrainingUsesNewHistoryWhileTheOldCheckpointIsMissing
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 89.174
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1

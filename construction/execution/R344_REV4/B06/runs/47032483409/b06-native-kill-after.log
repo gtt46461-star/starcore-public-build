@@ -1,0 +1,16 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R344B06TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.r952.R344B06TrainingNativeTest:
+INSTRUMENTATION_STATUS: test=reopenRollbackCommitAndKillAfterFeaturePage
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"6b52b721af6f72ef7af9dd2d0275f7329fbe433a","sourceTree":"bfea35d46b4de397d82440051e255e7c23cf39c4","apkSha256":"7d1acd7ccc47798b08f6a9839da97ead05506e413dffd5a96b9ab91c3714ae71","run":"47032483409","batch":"B06","case":"kill-after","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Readback={"sourceCommit":"6b52b721af6f72ef7af9dd2d0275f7329fbe433a","sourceTree":"bfea35d46b4de397d82440051e255e7c23cf39c4","apkSha256":"7d1acd7ccc47798b08f6a9839da97ead05506e413dffd5a96b9ab91c3714ae71","run":"47032483409","batch":"B06","case":"kill-after","dataScope":{"role":"ENGINEERING_SYNTHETIC","target":null,"cutoff":null,"databaseIdentity":"ab2ae732-a203-4b08-ac9c-a4be6b48c258","notApplicableReason":"Feature state reopened after rollback and committed before the second process death"},"readback":{"afterCommit":{"cursor":"FEATURES|64|700f8e3fc90ed735db8de48b0330937efe686a9cec2ecdfdb27b3277770b753a","generation":2,"previousGeneration":1,"pid":2659,"task":"2720aa9a3dff4820d6acc624fe9e23950adb90a36373a9040c554521a6f57c49","rows":64}}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"6b52b721af6f72ef7af9dd2d0275f7329fbe433a","sourceTree":"bfea35d46b4de397d82440051e255e7c23cf39c4","apkSha256":"7d1acd7ccc47798b08f6a9839da97ead05506e413dffd5a96b9ab91c3714ae71","run":"47032483409","batch":"B06","case":"kill-after","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":5,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_RESULT: shortMsg=Process crashed.
+INSTRUMENTATION_CODE: 0

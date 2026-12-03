@@ -1,0 +1,55 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R344B06TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.r952.R344B06TrainingNativeTest:
+INSTRUMENTATION_STATUS: test=runtimeOwnerTrainsAndFreezesIndependentFamilies
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"6b52b721af6f72ef7af9dd2d0275f7329fbe433a","sourceTree":"bfea35d46b4de397d82440051e255e7c23cf39c4","apkSha256":"7d1acd7ccc47798b08f6a9839da97ead05506e413dffd5a96b9ab91c3714ae71","run":"47032483409","batch":"B06","case":"owner","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R344B06TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Factory must enqueue LINEAR: HELD:LINEAR:WAIT_HISTORY|required=921|actual=700|oldest=202611270001|cutoff=202611270700
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.ethk3.novaonepro.r952.R344B06TrainingNativeTest.register(R344B06TrainingNativeTest.java:1032)
+	at com.ethk3.novaonepro.r952.R344B06TrainingNativeTest.lambda$runtimeOwnerTrainsAndFreezesIndependentFamilies$2(R344B06TrainingNativeTest.java:107)
+	at com.ethk3.novaonepro.r952.R344B06TrainingNativeTest$$ExternalSyntheticLambda35.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.r952.R344B06TrainingNativeTest.runtimeOwnerTrainsAndFreezesIndependentFamilies(R344B06TrainingNativeTest.java:74)
+
+INSTRUMENTATION_STATUS: stream=
+Error in runtimeOwnerTrainsAndFreezesIndependentFamilies(com.ethk3.novaonepro.r952.R344B06TrainingNativeTest):
+java.lang.AssertionError: Factory must enqueue LINEAR: HELD:LINEAR:WAIT_HISTORY|required=921|actual=700|oldest=202611270001|cutoff=202611270700
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.ethk3.novaonepro.r952.R344B06TrainingNativeTest.register(R344B06TrainingNativeTest.java:1032)
+	at com.ethk3.novaonepro.r952.R344B06TrainingNativeTest.lambda$runtimeOwnerTrainsAndFreezesIndependentFamilies$2(R344B06TrainingNativeTest.java:107)
+	at com.ethk3.novaonepro.r952.R344B06TrainingNativeTest$$ExternalSyntheticLambda35.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.r952.R344B06TrainingNativeTest.runtimeOwnerTrainsAndFreezesIndependentFamilies(R344B06TrainingNativeTest.java:74)
+
+INSTRUMENTATION_STATUS: test=runtimeOwnerTrainsAndFreezesIndependentFamilies
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 65.385
+There was 1 failure:
+1) runtimeOwnerTrainsAndFreezesIndependentFamilies(com.ethk3.novaonepro.r952.R344B06TrainingNativeTest)
+java.lang.AssertionError: Factory must enqueue LINEAR: HELD:LINEAR:WAIT_HISTORY|required=921|actual=700|oldest=202611270001|cutoff=202611270700
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.ethk3.novaonepro.r952.R344B06TrainingNativeTest.register(R344B06TrainingNativeTest.java:1032)
+	at com.ethk3.novaonepro.r952.R344B06TrainingNativeTest.lambda$runtimeOwnerTrainsAndFreezesIndependentFamilies$2(R344B06TrainingNativeTest.java:107)
+	at com.ethk3.novaonepro.r952.R344B06TrainingNativeTest$$ExternalSyntheticLambda35.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.r952.R344B06TrainingNativeTest.runtimeOwnerTrainsAndFreezesIndependentFamilies(R344B06TrainingNativeTest.java:74)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

@@ -1,0 +1,26 @@
+{
+  "sourceCommit": "6b52b721af6f72ef7af9dd2d0275f7329fbe433a",
+  "batch": "B06",
+  "run": 47032483409,
+  "artifactId": 15685188256,
+  "zipBytes": 2982348,
+  "zipSha256": "cdda6444938829b12938fde92c1c96c3242e390954eafd99b7883c7202dd28c4",
+  "testApkBytes": 3011686,
+  "testApkSha256": "372a0bb35fc370860b693ba7faaca65de1df91059ed82d5a9a292a30c6b4e82a",
+  "certificateSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+  "dexSymbols": [
+    "originalKernelsRecoverIdenticalNumericalStatesAndValidation",
+    "runtimeOwnerTrainsAndFreezesIndependentFamilies",
+    "expertTrainsFromExactFrozenTeacherContexts",
+    "changingInputProtocolOrFenceCannotPublishTraining",
+    "stageAndKillInsideOriginalFeatureTransaction",
+    "reopenRollbackCommitAndKillAfterFeaturePage",
+    "resumeTheCommittedFeaturePageAndFinishOriginalModel",
+    "finishTheSameFrozenInputWithoutInterruption",
+    "originalRuleRejectsMissingAndCorruptBytesThenTrainsOneExactSuccessor",
+    "originalPendingSuccessorsClaimAndProduceTheirOwnDevelopmentReceipts",
+    "r344B06OwnerState",
+    "ownerResourceWindow",
+    "TRAIN_INFRASTRUCTURE_RECEIPT_LEASE_CHANGED"
+  ]
+}
