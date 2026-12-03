@@ -37,6 +37,12 @@ import com.ethk3.novaonepro.strategyv2.MatrixResearchR30R1;
 import com.ethk3.novaonepro.strategyv2.MatrixTensorR30R1;
 import com.ethk3.novaonepro.strategyv2.MatrixRegistryR30;
 import com.ethk3.novaonepro.strategyv2.ResearchInputPinR30R1;
+import com.ethk3.novaonepro.strategyv2.EvolutionLoopR27;
+import com.ethk3.novaonepro.strategyv2.StoreR27;
+import com.ethk3.novaonepro.strategyv2.RuntimeR27;
+import com.ethk3.novaonepro.strategyv2.ResearchContextR30R1;
+import com.ethk3.novaonepro.strategyv2.ResearchObservatoryR30R1;
+import com.ethk3.novaonepro.strategyv2.SchemaR27;
 import com.ethk3.novaonepro.strategyv2.EvalContextR27;
 import com.ethk3.novaonepro.strategyv2.FeatureCacheR27;
 import com.ethk3.novaonepro.strategyv2.SplitR27;
@@ -214,6 +220,103 @@ public final class R344B08MatrixNativeTest {
             } finally {
                 store.close();
             }
+        });
+    }
+
+    private static void ensureLifecycle(DbStore store) {
+                DatabaseCoordinator.WriteContext migration=DatabaseCoordinator.WriteContext.of(
+                        DatabaseCoordinator.WriteClass.MIGRATION,"B08_RESEARCH_SCHEMA");
+                DatabaseCoordinator owner=store.coordinatorForResearchR952();
+                owner.runAtomicWriteOrThrowF01(migration,db->{
+                    com.ethk3.novaonepro.strategyv2.RuntimeSchemaR26.ensure(db);
+                    com.ethk3.novaonepro.strategyv2.SchemaR27.ensure(db);
+                    return 0;
+                });
+                for(int i=0;i<300;i++) {
+                    if(owner.runAtomicWriteOrThrowF01(migration,db->LifecycleSchemaR31.advanceWithinMigration(db).ready))break;
+                }
+                assertTrue(LifecycleSchemaR31.ready(store.readable()));
+    }
+
+    @Test public void appliedFamilyGuidanceIsUsedByTheNextOriginalBirthStep() throws Exception {
+        Field173NativeEvidence.run((app,checks)->{
+            DbStore store=new DbStore(app);
+            try {
+                Field173NativeEvidence.prepareResearchSchema(store);
+                ensureLifecycle(store);
+                ReplayDatasetR27 random=ReplayDatasetR27.synthetic(1600,344037,new int[0]);
+                long first=TargetIssueResolver.sequenceOrdinalSU1("202610240001");
+                List<ReplayDatasetR27.Row> rows=new ArrayList<>();
+                for(int t=0;t<random.size();t++) rows.add(new ReplayDatasetR27.Row(
+                        TargetIssueResolver.fromSequenceOrdinalSU1(first+t),first+t,random.draws[t]));
+                ReplayDatasetR27 data=ReplayDatasetR27.of(rows);
+                SQLiteDatabase db=store.readable();
+                long revision=SchemaR27.liveSourceRevision(db);
+                ResearchWriteQueueR27 queue=new ResearchWriteQueueR27(store);
+                ResearchWriteQueueR27.Batch pin=new ResearchWriteQueueR27.Batch();
+                ResearchInputPinR30R1.append(pin,data,revision,System.currentTimeMillis());
+                assertTrue(queue.submit("RESEARCH_INPUT_PIN",pin,()->false));
+                EvolutionLoopR27.Config cfg=new EvolutionLoopR27.Config();
+                cfg.births=48;cfg.minPerFamily=1;cfg.i00PerGeneration=1;cfg.populationCap=8;
+                try(FeatureCacheR27 cache=new FeatureCacheR27(data);
+                    EvolutionLoopR27 loop=new EvolutionLoopR27(cfg,cache,new StoreR27.EvolutionSink(RuntimeR27.LOOP,""),System::currentTimeMillis)){
+                    List<PolicySpecR27> parents=new ArrayList<>();
+                    for(int window:new int[]{32,64,128})parents.add(new PolicySpecR27(
+                            PolicyAstR27.op("zscore",PolicyAstR27.leaf("freq",1,window)),1,PolicySpecR27.Rule.QUANTILE,
+                            0,.15,1,false,.01,0,IdeaFamilyR27.meta("I09","B08_TRAIN_PROBE",0,window,"fixed TRAIN probe")));
+                    Map<String,Object> frame=ResearchObservatoryR30R1.compute("R08",loop.context(),parents,revision);
+                    assertTrue(queue.submit("RESEARCH_OBSERVATORY",ResearchObservatoryR30R1.product("R08","BEHAVIOR_DIVERSITY",
+                            loop.context(),revision,frame,0,System.currentTimeMillis()),()->false));
+                    ResearchContextR30R1 source=ResearchContextR30R1.read(db,loop.context());
+                    checks.require(source.mechanismCreditR335("I09")>0,"real R08 signatures produced bounded guidance");
+                    java.lang.reflect.Field context=EvolutionLoopR27.class.getDeclaredField("researchContext");
+                    context.setAccessible(true);
+                    java.lang.reflect.Method stage=EvolutionLoopR27.class.getDeclaredMethod("stageResearchHypotheses",ResearchWriteQueueR27.Batch.class,long.class);
+                    java.lang.reflect.Method admit=EvolutionLoopR27.class.getDeclaredMethod("commitResearchAdmissions",ResearchWriteQueueR27.Batch.class,long.class);
+                    java.lang.reflect.Method validate=EvolutionLoopR27.class.getDeclaredMethod("revalidateResearchAdmissions",SQLiteDatabase.class);
+                    stage.setAccessible(true);admit.setAccessible(true);validate.setAccessible(true);
+                    for(int n=0;n<11;n++) {
+                        int current=loop.step;
+                        StoreR27.EvolutionSink sink=new StoreR27.EvolutionSink(RuntimeR27.LOOP,data.issues[data.size()-1]);
+                        loop.setSink(sink);
+                        if(current==2)context.set(loop,ResearchContextR30R1.read(db,loop.context()));
+                        if(current==3)validate.invoke(loop,db);
+                        loop.step();
+                        long now=System.currentTimeMillis();
+                        if(current==2)stage.invoke(loop,sink.batch,now);
+                        if(current==3)admit.invoke(loop,sink.batch,now);
+                        sink.batch.add("INSERT OR REPLACE INTO r27_evolution_cursor VALUES(?,?,?,?,?,?,?)",RuntimeR27.LOOP,
+                                loop.generation,loop.step,data.datasetHash,loop.rng.state,loop.snapshot(),now);
+                        assertTrue(queue.submit("EVOLUTION_STEP",sink.batch,()->false));
+                    }
+                    String sql="SELECT m.payload_json,a.applied_json,a.before_hash,a.after_hash,a.source_run,a.role "
+                            +"FROM r30r1_research_measure m JOIN r33_research_applied a ON a.source_run=m.run_id "
+                            +"AND a.consume_key=m.parent_hash WHERE m.kind='NEXT_GENERATION_ALLOCATION' AND a.view_id='R08'";
+                    try(Cursor q=db.rawQuery(sql,null)) {
+                        checks.require(q.moveToFirst(),"original next-generation allocation receipt");
+                        Map<?,?> next=(Map<?,?>)JsonR27.parse(q.getString(0));
+                        checks.equal(JsonR27.parse(q.getString(1)),next.get("actualInvocations"),"actual family invocation vector");
+                        checks.equal(StatsR27.sha256(q.getString(1)),q.getString(3),"allocation SHA");
+                        checks.require(!q.getString(2).equals(q.getString(3)),"action changed the canonical allocation");
+                        checks.equal(q.getString(4),next.get("sourceRun"),"same source run");
+                        checks.equal("TRAIN",q.getString(5),"development role");
+                        checks.record("nextUse",next);
+                        checks.require(!q.moveToNext(),"one changed action consumed in its next generation");
+                    }
+                    for(String mutation:new String[]{"UPDATE r30r1_analysis_run SET role='CONFIRM' WHERE role='TRAIN'",
+                            "UPDATE r30r1_research_measure SET payload_json='{}' WHERE measure_key='R08'"}) {
+                        SQLiteDatabase write=store.writable();
+                        write.beginTransaction();
+                        try {
+                            write.execSQL(mutation);
+                            checks.equal(0,ResearchContextR30R1.read(write,loop.context()).mechanismCreditR335("I09"),
+                                    "forbidden or substituted original refused");
+                            checks.record(mutation.contains("CONFIRM")?"confirmCredit":"substitutedCredit",0);
+                        } finally {write.endTransaction();}
+                    }
+                }
+                checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",data.datasetHash,"original bounded family allocation and invocation");
+            } finally {store.close();}
         });
     }
 
@@ -430,18 +533,7 @@ public final class R344B08MatrixNativeTest {
             try {
                 Field173NativeEvidence.prepareResearchSchema(store);
                 // The lifecycle migration normally runs asynchronously. Use its original step in the isolated database.
-                DatabaseCoordinator.WriteContext migration=DatabaseCoordinator.WriteContext.of(
-                        DatabaseCoordinator.WriteClass.MIGRATION,"B08_OPERATOR_COST_SCHEMA");
-                DatabaseCoordinator owner=store.coordinatorForResearchR952();
-                owner.runAtomicWriteOrThrowF01(migration,db->{
-                    com.ethk3.novaonepro.strategyv2.RuntimeSchemaR26.ensure(db);
-                    com.ethk3.novaonepro.strategyv2.SchemaR27.ensure(db);
-                    return 0;
-                });
-                for(int i=0;i<300;i++) {
-                    if(owner.runAtomicWriteOrThrowF01(migration,db->LifecycleSchemaR31.advanceWithinMigration(db).ready))break;
-                }
-                assertTrue(LifecycleSchemaR31.ready(store.readable()));
+                ensureLifecycle(store);
                 String parent=StatsR27.sha256("cost-parent"), dataset=StatsR27.sha256("isolated-dataset");
                 String busyChild=StatsR27.sha256("busy"),sleepChild=StatsR27.sha256("sleep");
                 ResearchContractR30R1 source=new ResearchContractR30R1(dataset,parent,"B08_TEST",

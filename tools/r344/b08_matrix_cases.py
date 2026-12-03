@@ -18,6 +18,7 @@ GALLERIES = {
 }
 METHODS = {
     **{case: "R344B08MatrixNativeTest#" + method for case, method in GALLERIES.items()},
+    "allocation": "R344B08MatrixNativeTest#appliedFamilyGuidanceIsUsedByTheNextOriginalBirthStep",
     "atom": "R344B08MatrixNativeTest#trainedTenPositionSessionReopensItsOwnModelAndSurfaces",
     "matrices": "R344B08MatrixNativeTest#exactResearchRunsAndRegisteredMatrixProducersReopenInSQLite",
     "cost": "R344B08MatrixNativeTest#objectCostsKeepWorkerAndAttemptIdentityAcrossRetry",
@@ -55,6 +56,11 @@ def verify_projection(raw, case, identity):
                    "wrongExperiment":"REAL缺证", "wrongAuthorization":"REAL缺证", "missing":"REAL缺证"}
         require(all(states[k]["label"] == "1 "+reason and states[k].get("value") is None
                     for k, reason in reasons.items()), "B08_R18_TERMINAL_REFUSALS")
+    elif case == "allocation":
+        actual=values["nextUse"]
+        require(actual["view"]=="R08" and actual["role"]=="TRAIN" and actual["beforeHash"]!=actual["afterHash"]
+                and actual["actualAllocation"]==actual["actualInvocations"] and len(actual["actionReceipt"])==64
+                and values["confirmCredit"]==values["substitutedCredit"]==0, "B08_NEXT_USE")
     elif case == "atom":
         require(set(values["positions"]) == {str(pos) for pos in range(1,11)}
                 and all(len(v) == 64 for v in values["positions"].values())
@@ -170,6 +176,12 @@ def observe_projections(serial, build, output):
             if case in GALLERIES:
                 observed = case_readback(result.stdout, case, expected)
                 cases[case]["originals"] = preserve_gallery(serial, output, expected, observed, result.stdout)
+            if case == "allocation":
+                result_data=cases[case]["readback"]
+                binding=dict(expected, logSha256=cases[case]["logSha256"])
+                write_json(output/"field211-b08-next-use-valid.json",dict(binding, nextUse=result_data["nextUse"]))
+                write_json(output/"field211-b08-next-use-reject.json",dict(binding, confirmCredit=result_data["confirmCredit"],
+                                                                          substitutedCredit=result_data["substitutedCredit"]))
             if case == "table":
                 with (output/"table-page-navigation.jsonl").open("w", encoding="utf-8") as stream:
                     for page in cases[case]["readback"]["pages"]:
