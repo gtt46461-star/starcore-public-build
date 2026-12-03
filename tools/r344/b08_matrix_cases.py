@@ -49,8 +49,12 @@ CARD_FILES={
     "R344-037":("field211-b08-next-use-valid.json","field211-b08-next-use-reject.json"),
     "R344-039":("chart-ui-frames.jsonl","chart-ui-frames-historical.jsonl","chart-ui-frames-rejections.json","table-page-navigation.jsonl")
 }
-REFS={card:(f"b08-{card.lower()}-originals.json","b08-projections.json",
-            *CARD_FILES.get(card,()),*("b08-native-"+case+".log" for case in cases))
+POLARITY={card:((["field211-b08-next-use-valid.json"],["field211-b08-next-use-reject.json"]) if card=="R344-037" else
+                (["chart-ui-frames.jsonl","table-page-navigation.jsonl"],["chart-ui-frames-rejections.json"]) if card=="R344-039" else
+                ([f"b08-{card.lower()}-valid.json"],[f"b08-{card.lower()}-reject.json"])) for card in CARD_CASES}
+REFS={card:tuple(dict.fromkeys((f"b08-{card.lower()}-originals.json","b08-projections.json",
+            *POLARITY[card][0],*POLARITY[card][1],
+            *CARD_FILES.get(card,()),*("b08-native-"+case+".log" for case in cases))))
       for card,cases in CARD_CASES.items()}
 
 def verify_projection(raw, case, identity):
@@ -310,9 +314,26 @@ def project_formal_originals(current, get, apk, run):
                 and row["logSha256"]==allocation["sha256"] and
                 all(row[k]==allocation["readback"][k] for k in (("nextUse","expertNextUse","expertComparisons") if "valid" in name else ("confirmCredit","substitutedCredit"))),
                 "B08_REOPEN_ALLOCATION:"+name)
-    return {REFS[card][0]:dict(binding,card=card,cases={case:verified[case] for case in cases},
+    documents={REFS[card][0]:dict(binding,card=card,cases={case:verified[case] for case in cases},
                                files={name:hashlib.sha256(get(name)).hexdigest() for name in CARD_FILES.get(card,())})
             for card,cases in CARD_CASES.items()}
+    readback={case:r["readback"] for case,r in verified.items()}
+    def select(case,keys,member=None):
+        values=readback[case] if member is None else readback[case][member]
+        return {k:values[k] for k in keys}
+    for card,(success,refusal) in {
+        "R344-036":(select("atom",["frozenCalls","modelHash","epoch","trainedThrough","optimizerCheckpoint"]),
+                    dict(**select("atom",["wrongPosition"]),**select("matrices",["missingStudent"]))),
+        "R344-038":(dict(**select("matrices",["ordinary","counterfactual"]),**select("su2",["source","publication","genome","action","consumed"])),
+                    dict(**select("matrices",["missingStudent"]),**select("su2",["beforeSettlement","afterSettlement"]))),
+        "R344-040":(select("r18",["win","loss"],"states"),select("r18",["awaiting","wrongTerminal","lateFreeze","wrongExperiment","wrongAuthorization","missing"],"states")),
+        "R344-041":(select("cost",["busy","sleep"]),dict(wrongInput=readback["cost"]["wrongInput"],uncommitted=readback["cost"]["busy"]["uncommittedAttempts"])),
+        "R344-042":(select("r11",["positive","negative","cross-zero"],"points"),select("r11",["wrong-child","malformed","legacy"],"points"))
+    }.items():
+        for polarity,filename,observed in (("positive",POLARITY[card][0][0],success),("negative",POLARITY[card][1][0],refusal)):
+            documents[filename]=dict(binding,card=card,polarity=polarity,measurements=observed,
+                                    nativeLogs={case:verified[case]["sha256"] for case in CARD_CASES[card]})
+    return documents
 
 
 def verify(current,get,apk,run):
