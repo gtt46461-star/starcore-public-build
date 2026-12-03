@@ -1,6 +1,16 @@
 package com.ethk3.novaonepro;
 
+import android.app.Activity;
 import android.app.Instrumentation;
+import android.graphics.Rect;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import java.io.File;
+import java.nio.file.Files;
+import java.nio.charset.StandardCharsets;
+import android.app.Application;
+import com.ethk3.novaonepro.r952.ResearchChartViewR82;
 import android.content.Intent;
 import android.database.Cursor;
 import android.database.DatabaseUtils;
@@ -45,6 +55,92 @@ import static org.junit.Assert.*;
 
 @RunWith(AndroidJUnit4.class)
 public final class R344B08MatrixNativeTest {
+    @Test public void currentGalleryRetainsDrawnGeometry() throws Exception {
+        captureGalleryGeometry(false);
+    }
+    @Test public void historicalGalleryRetainsDrawnGeometry() throws Exception {
+        captureGalleryGeometry(true);
+    }
+
+    private static void captureGalleryGeometry(boolean historical) throws Exception {
+        Instrumentation ui=InstrumentationRegistry.getInstrumentation();
+        Handler main=new Handler(Looper.getMainLooper());
+        Map<String,Map<String,Object>> samples=new LinkedHashMap<>();
+        Application app=(Application)ui.getTargetContext().getApplicationContext();
+        AtomicReference<Activity> visible=new AtomicReference<>();
+        Application.ActivityLifecycleCallbacks listener=new Application.ActivityLifecycleCallbacks(){
+            public void onActivityResumed(Activity activity){visible.set(activity);}
+            public void onActivityPaused(Activity activity){visible.compareAndSet(activity,null);}
+            public void onActivityCreated(Activity activity,Bundle state){}
+            public void onActivityStarted(Activity activity){}
+            public void onActivityStopped(Activity activity){}
+            public void onActivityDestroyed(Activity activity){}
+            public void onActivitySaveInstanceState(Activity activity,Bundle state){}
+        };
+        app.registerActivityLifecycleCallbacks(listener);
+        Runnable observe=new Runnable(){
+            @Override public void run(){
+                Activity activity=visible.get();
+                if(activity instanceof ChartsActivityR83 || activity instanceof ResearchWorkbenchActivityR30R1)
+                    observeVisible(activity.getWindow().getDecorView(),samples);
+                main.postDelayed(this,80);
+            }
+        };
+        main.post(observe);
+        try {
+            Field173ChartGalleryCapture gallery=new Field173ChartGalleryCapture();
+            if(historical)gallery.staleFrameAndMissingTableRemainExplicitInNativeGallery();
+            else gallery.collectGalleryAndPagedSqlFromActualAndroidOwners();
+        } finally {
+            ui.runOnMainSync(()->main.removeCallbacks(observe));
+            app.unregisterActivityLifecycleCallbacks(listener);
+        }
+        String scope=InstrumentationRegistry.getArguments().getString("r30Sandbox");
+        File dir=new File(ui.getTargetContext().getApplicationContext().getExternalFilesDir("field173-galleries"),scope);
+        Map<?,?> manifest=(Map<?,?>)JsonR27.parse(new String(Files.readAllBytes(new File(dir,"gallery.json").toPath()),StandardCharsets.UTF_8));
+        List<Map<String,Object>> observed=new ArrayList<>();
+        for(Object item:(List<?>)manifest.get("charts")){
+            Map<?,?> chart=(Map<?,?>)item;
+            String id=(String)chart.get("id");
+            Map<String,Object> row=new LinkedHashMap<>();
+            row.put("id",id);row.put("screenshotSha256",chart.get("screenshotSha256"));
+            row.put("originalFrameHash",((Map<?,?>)chart.get("sourceTrace")).get("frameHash"));
+            if(((Map<?,?>)chart.get("capture")).get("nativeDrawing")!=null) {
+                Map<String,Object> sample=samples.get(id);
+                assertNotNull("visible drawn owner "+id,sample);
+                assertEquals(chart.get("source"),sample.get("source"));
+                assertTrue("onDraw produced a data mark "+id,((Number)sample.get("drawnDataElements")).intValue()>0);
+                row.putAll(sample);
+            } else {
+                row.put("drawnDataElements",null);
+            }
+            observed.add(row);
+        }
+        byte[] data=JsonR27.write(observed).getBytes(StandardCharsets.UTF_8);
+        Files.write(new File(dir,"b08-geometry.json").toPath(),data,java.nio.file.StandardOpenOption.CREATE_NEW);
+        Bundle status=new Bundle();
+        status.putString("b08GeometrySha256",StatsR27.sha256(data));
+        ui.sendStatus(2,status);
+    }
+
+    private static void observeVisible(View view,Map<String,Map<String,Object>> observed) {
+        if(view instanceof ResearchChartViewR82 && view.getParent() instanceof View) {
+            ResearchChartViewR82 chart=(ResearchChartViewR82)view;
+            Object tag=((View)view.getParent()).getTag();
+            if(tag instanceof String && chart.drawnDataElements()>0 && chart.getGlobalVisibleRect(new Rect())) {
+                ResearchVisualDataR82.Panel panel=(ResearchVisualDataR82.Panel)R30RepairChartsAndroidTest.field(chart,"panel");
+                Map<String,Object> row=new LinkedHashMap<>();
+                row.put("source",panel.source);row.put("kind",panel.kind);row.put("window",panel.window);
+                row.put("finitePointCount",panel.finitePointCount);row.put("drawableNodes",panel.drawableNodes);
+                row.put("drawableEdges",panel.drawableEdges);row.put("drawnDataElements",chart.drawnDataElements());
+                observed.put((String)tag,row);
+            }
+        } else if(view instanceof ViewGroup) {
+            ViewGroup group=(ViewGroup)view;
+            for(int i=0;i<group.getChildCount();i++)observeVisible(group.getChildAt(i),observed);
+        }
+    }
+
     @Test public void tableNavigationFollowsActualBoundariesAndReopensFilter() throws Exception {
         Field173NativeEvidence.run((app, checks) -> {
             DbStore store = new DbStore(app);

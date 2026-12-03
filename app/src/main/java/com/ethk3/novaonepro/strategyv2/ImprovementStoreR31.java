@@ -82,13 +82,17 @@ public final class ImprovementStoreR31 {
         }
     }
 
+    static boolean operatorCostsReady(SQLiteDatabase db) {
+        return SchemaR27.tableExists(db,"r31_improvement_operator_attempt")
+                && SchemaR27.tableExists(db,"r31_improvement_operator_slice");
+    }
+
     public static void readOperatorCost(SQLiteDatabase db,Map<String,Object> row,String parent,String child,
                                         String dataset,long revision,String input) {
         row.put("perObjectCpuNs",null);
         row.put("costScope","RETRAIN_REMOVED_PAIRED_WORKER_SLICES");
         row.put("costReason","NO_MATCHING_COMMITTED_SLICE");
-        if(child==null || !SchemaR27.tableExists(db,"r31_improvement_operator_attempt")
-                || !SchemaR27.tableExists(db,"r31_improvement_operator_slice"))return;
+        if(child==null || !operatorCostsReady(db))return;
         List<String> args=new ArrayList<>(Arrays.asList(parent,child,dataset,BuildConfig.SOURCE_COMMIT_R26,Long.toString(revision)));
         String filter=" WHERE a.parent_hash=? AND a.child_hash=? AND a.dataset_hash=? AND a.source_commit=? AND a.source_revision=? AND a.role='SELECT' AND a.operation='RETRAIN_REMOVED'";
         if(input!=null){filter+=" AND a.input_hash=?";args.add(input);}

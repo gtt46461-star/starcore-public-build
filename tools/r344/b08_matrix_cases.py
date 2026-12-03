@@ -2,6 +2,7 @@
 import base64
 import hashlib
 import json
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -12,11 +13,11 @@ from b03_scheduler_cases import case_readback, disposable
 from verify_plan_binding import require, write_json
 
 GALLERIES = {
-    "gallery-current": "collectGalleryAndPagedSqlFromActualAndroidOwners",
-    "gallery-rejected": "staleFrameAndMissingTableRemainExplicitInNativeGallery",
+    "gallery-current": "currentGalleryRetainsDrawnGeometry",
+    "gallery-rejected": "historicalGalleryRetainsDrawnGeometry",
 }
 METHODS = {
-    **{case: "Field173ChartGalleryCapture#" + method for case, method in GALLERIES.items()},
+    **{case: "R344B08MatrixNativeTest#" + method for case, method in GALLERIES.items()},
     "matrices": "R344B08MatrixNativeTest#exactResearchRunsAndRegisteredMatrixProducersReopenInSQLite",
     "cost": "R344B08MatrixNativeTest#objectCostsKeepWorkerAndAttemptIdentityAcrossRetry",
     "table": "R344B08MatrixNativeTest#tableNavigationFollowsActualBoundariesAndReopensFilter",
@@ -88,25 +89,38 @@ def verify_projection(raw, case, identity):
     return values
 
 
-def preserve_gallery(serial, output, expected, observed):
+def preserve_gallery(serial, output, expected, observed, raw):
     # Reopen exactly the named synthetic directory and verify every native PNG against its manifest.
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "r343"))
     try:
-        from collect_field173_gallery import collect
+        from collect_field173_gallery import collect, read_device
         refs = collect(expected, serial, output, observed)
+        geometry = read_device(serial, observed["readback"]["galleryDirectory"] + "/b08-geometry.json", 1 << 20)
+        recorded = re.findall(rb"^INSTRUMENTATION_STATUS: b08GeometrySha256=([a-f0-9]{64})\s*$", raw, re.M)
+        digest=hashlib.sha256(geometry).hexdigest()
+        require(recorded == [digest.encode()], "B08_GEOMETRY_ORIGINAL_HASH")
+        name=expected["caseId"] + "-geometry.json"
+        (output/name).write_bytes(geometry)
+        refs.append(dict(file=name, sha256=digest, kind="READBACK"))
     finally:
         sys.path.pop(0)
     manifest = json.loads((output / refs[0]["file"]).read_bytes())
+    drawn={row["id"]:row for row in json.loads(geometry)}
+    require(len(drawn)==47, "B08_GEOMETRY_CHART_SET")
     lines = []
     for chart in manifest["charts"]:
         native = chart["capture"]["nativeDrawing"]
+        actual=drawn[chart["id"]]
+        require(actual["screenshotSha256"]==chart["screenshotSha256"]
+                and actual["originalFrameHash"]==chart["sourceTrace"].get("frameHash"),"B08_DRAW_FRAME_BINDING")
         if native is not None:
+            require(actual["drawnDataElements"]>0, "B08_DRAW_EMPTY:"+chart["id"])
             require(native["drawCount"] > 0 and native["lastDrawingFailure"] is None,
                     "B08_NATIVE_DRAW:" + chart["id"])
         lines.append(json.dumps(dict(sourceCommit=expected["sourceCommit"], apkSha256=expected["apkSha256"],
                                      run=expected["run"], manifestSha256=refs[0]["sha256"],
                                      screenshotFile="field173-" + expected["caseId"] + "-" + chart["id"] + ".png",
-                                     chart=chart), ensure_ascii=False, sort_keys=True))
+                                     chart=chart, geometry=actual), ensure_ascii=False, sort_keys=True))
     if expected["case"] == "gallery-current":
         (output / "chart-ui-frames.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
     else:
@@ -148,7 +162,7 @@ def observe_projections(serial, build, output):
                                exitCode=result.returncode, log=name, logSha256=hashlib.sha256(result.stdout).hexdigest())
             if case in GALLERIES:
                 observed = case_readback(result.stdout, case, expected)
-                cases[case]["originals"] = preserve_gallery(serial, output, expected, observed)
+                cases[case]["originals"] = preserve_gallery(serial, output, expected, observed, result.stdout)
             if case == "table":
                 with (output/"table-page-navigation.jsonl").open("w", encoding="utf-8") as stream:
                     for page in cases[case]["readback"]["pages"]:

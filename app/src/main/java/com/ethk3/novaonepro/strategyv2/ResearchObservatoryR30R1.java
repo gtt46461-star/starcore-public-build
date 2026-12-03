@@ -304,7 +304,14 @@ public final class ResearchObservatoryR30R1 {
    case "R17":sql="SELECT count(*)||':'||coalesce(max(rowid),0) FROM r30r1_research_measure WHERE kind='FAILURE_MEMORY'";break;
    default:return Arrays.asList("R01","R02","R03","R04","R05","R07","R08","R12","R13","R15").contains(view)?"DATASET_AND_POLICIES":Long.toString(Math.floorDiv(ResearchStoreR30R1.calendar(db),64));
   }
-  try(Cursor q=db.rawQuery(sql,null)){return (q.moveToFirst()?q.getString(0):"EMPTY")+":"+Math.floorDiv(ResearchStoreR30R1.calendar(db),64);}
+  String costWatermark="";
+  if((view.equals("R10")||view.equals("R17")) && ImprovementStoreR31.operatorCostsReady(db)){
+   try(Cursor costs=db.rawQuery("SELECT (SELECT coalesce(max(rowid),0) FROM r31_improvement_operator_slice),"
+           +"(SELECT coalesce(max(rowid),0) FROM r31_improvement_operator_attempt)",null)){
+    if(costs.moveToFirst())costWatermark=":COST:"+costs.getLong(0)+":"+costs.getLong(1);
+   }
+  }
+  try(Cursor q=db.rawQuery(sql,null)){return (q.moveToFirst()?q.getString(0):"EMPTY")+":"+Math.floorDiv(ResearchStoreR30R1.calendar(db),64)+costWatermark;}
  }
  static ResearchPoolR27.Outcome step(RuntimeR27 rt,ResearchPoolR27.Worker w)throws Exception{
   if(rt.nextModelStudyTurnR335() || (rt.evoData==null && rt.pendingData==null)){

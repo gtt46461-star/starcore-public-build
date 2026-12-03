@@ -2553,7 +2553,7 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "2e7a4eb513aa35d24a71c1424bae6d6e298c162e3aa2e9345ea6b2f2d4b5a351",
+      "after_sha256": "e175e981204697f35b51003ec042e476f9292b35c3797f46ca1fa4833612cc8d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchChartViewR82.java",
@@ -4236,7 +4236,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "cd51c8fff18e2147e6d1244e5328c8b77079c660898f2ec7af0fede983289550",
+      "after_sha256": "750f79d098b2b13219d930436c196b7ce91556fafcafb34e232963b1ba09b9a4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ImprovementStoreR31.java",
@@ -5784,7 +5784,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8f82a4f8d3b177c6e6ff3bab7f24b41fc18b5a0dc3dfdd30102374ec2b7ad7f8",
+      "after_sha256": "25a98a6ea92e3bc248ac035039540f53fdbb11e1473ecf65dcafd0caaf2a7ff5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
@@ -5883,7 +5883,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9d39fa1a761ea62d7dbfdb061b0b1bc3ef55bbac996f6bda32cbdd1b3b00f0eb",
+      "after_sha256": "17da499c4d7c21c4e03055ecc6a5142afa3da6f2bf51b15ba5e2ea9115cde27d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStudyTaskR30R1.java",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "c1f067fede4728813e8464d38de4fdb61424ae0312398b36abbb60d2d0e327f5",
+  "reviewed_input_provenance_sha256": "aec93d0b398739902f6f850e9f16b926d022d42b9464339bec10acd1752ee75c",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
