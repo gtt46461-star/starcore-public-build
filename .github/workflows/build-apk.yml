@@ -1,7 +1,7 @@
-name: B06 replay signed 257 training owner and inspect its scoped database
+name: B06 replay signed 259 training owner and inspect its scoped database
 on:
   push:
-    branches: [diagnostic/r344-b06-owner-257]
+    branches: [diagnostic/r344-b06-owner-259]
     paths: [.github/workflows/build-apk.yml]
 permissions:
   contents: read
@@ -9,18 +9,18 @@ permissions:
 jobs:
   observe:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 50
     steps:
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: '15682042827'
-          run-id: '47019264693'
+          artifact-ids: '15689197511'
+          run-id: '47042485842'
           github-token: ${{ github.token }}
           path: original
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: '15678614392'
-          run-id: '47019264693'
+          artifact-ids: '15688737977'
+          run-id: '47042485842'
           github-token: ${{ github.token }}
           path: tests
       - name: Bind original product and test bytes and prepare emulator readback
@@ -29,8 +29,28 @@ jobs:
           mkdir evidence
           cp "$(find original -type f -name '*.apk')" original.apk
           cp "$(find tests -type f -name '*.apk')" tests.apk
-          echo 'efe0928ee58d692d0d3027355c8e08fe35c87cf2e38ffc234c95b48e3d0f5381  original.apk' | sha256sum -c
-          echo '1fe57a2ba38bdf66ab64fab563ee479c7243a72cbb8138a4a798d38d8624678c  tests.apk' | sha256sum -c
+          echo '5eaa2f96cc93c94e7c547d59d0d546c5fb54a19277ce62bfa9eb1aa3ed0840d1  original.apk' | sha256sum -c
+          echo '40b2880efc046540fc9eafebf440fa1c1321dbba4ea30bd9bfd21f75b1fe0b25  tests.apk' | sha256sum -c
+          for apk in original.apk tests.apk; do
+            signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+            "$signer" verify --print-certs "$apk" | grep -F "certificate SHA-256 digest: d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7"
+          done
+          npm install --no-audit --no-fund --no-save @actions/artifact@2.3.2 || echo "Intermediate snapshot upload unavailable"
+          cat > snapshot.cjs <<'JS'
+          const {DefaultArtifactClient} = require('@actions/artifact');
+          const fs = require('node:fs');
+          async function main() {
+            const name = 'owner-snapshot-' + process.argv[2];
+            fs.mkdirSync(name, {recursive:true});
+            const files = ['instrument.log','live.log'].map(file => {
+              const target = name + '/' + file;
+              fs.copyFileSync('evidence/' + file, target);
+              return target;
+            });
+            await new DefaultArtifactClient().uploadArtifact(name, files, name);
+          }
+          main().catch(error => {console.error(error.message);process.exitCode = 1;});
+          JS
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
@@ -40,16 +60,21 @@ jobs:
           adb wait-for-device
           adb install original.apk
           adb install tests.apk
-          identity=$(printf '%s' '{"sourceCommit":"4df2d269f794f9c53a98852cf75c3d4f57fe1b10","sourceTree":"41881e76ce9f8fbf9a39dd719923b9e10f874c96","apkSha256":"efe0928ee58d692d0d3027355c8e08fe35c87cf2e38ffc234c95b48e3d0f5381","run":"47019264693","batch":"B06","case":"owner"}' | base64 -w0)
+          identity=$(printf '%s' '{"sourceCommit":"0799c17757ad6536f5d862f839abd30ba0f80238","sourceTree":"d04836a9bf6292b4a59cfe302962624b20b16960","apkSha256":"5eaa2f96cc93c94e7c547d59d0d546c5fb54a19277ce62bfa9eb1aa3ed0840d1","run":"47042485842","batch":"B06","case":"owner"}' | base64 -w0)
           package=com.starcore.research.r13
-          scope=R344-b06-owner-replay-257
+          scope=R344-b06-owner-replay-259
           target=/data/user/0/$package/no_backup/r30-instrumentation/$scope/$package
           adb shell am instrument -w -r -e class 'com.ethk3.novaonepro.r952.R344B06TrainingNativeTest#runtimeOwnerTrainsAndFreezesIndependentFamilies' -e r30Sandbox "$scope" -e field173Context "$identity" "$package.test/com.ethk3.novaonepro.R30FaultAndroidRunner" > evidence/instrument.log 2>&1 &
           client=$!
+          tick=0
           while kill -0 "$client" 2>/dev/null; do
             sleep 25
             date -u >> evidence/live.log
             adb shell "sqlite3 -readonly '$target/databases/binance_k3_nova_one_pro_v57.db' 'select task_id,status,steps,blocked_reason from r26_task where task_id in (\"schema\",\"modern-research-continuity\");'" >> evidence/live.log 2>&1 || true
+            tick=$((tick+1))
+            case "$tick" in
+              8|24|48|68) node snapshot.cjs "$tick" || true ;;
+            esac
           done
           wait "$client" || true
           adb logcat -d -s STARCORE_R26 STARCORE_R31 AndroidRuntime > evidence/runtime.log
@@ -91,5 +116,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: b06-owner-257-scoped-readback
+          name: b06-owner-259-scoped-readback
           path: evidence/
