@@ -10,9 +10,12 @@ import java.util.*;
 public final class AtomPublicationStoreR31 {
     static final String RULES_R342 = "r342_typed_generation_rule";
     static final String RULE_USES_R342 = "r342_typed_generation_rule_use";
+    static final String RULE_PAIRS_R344 = "r344_typed_rule_pair";
     public static String[] ruleDdlR342() {
         return new String[]{
             "CREATE TABLE IF NOT EXISTS r342_typed_generation_rule(rule_id TEXT PRIMARY KEY CHECK(length(rule_id)=64),shape_hash TEXT NOT NULL CHECK(length(shape_hash)=64),dataset_hash TEXT NOT NULL CHECK(length(dataset_hash)=64),source_revision INTEGER NOT NULL,abi TEXT NOT NULL,from_ordinal INTEGER NOT NULL,through_ordinal INTEGER NOT NULL,canonical TEXT NOT NULL CHECK(length(CAST(canonical AS BLOB))<=16384),created_at INTEGER NOT NULL,CHECK(through_ordinal>=from_ordinal))",
+            "CREATE TABLE IF NOT EXISTS r344_typed_rule_pair(attempt_id TEXT PRIMARY KEY,source_commit TEXT NOT NULL,abi TEXT NOT NULL,dataset_hash TEXT NOT NULL,source_revision INTEGER NOT NULL,from_ordinal INTEGER NOT NULL,through_ordinal INTEGER NOT NULL,first_policy TEXT NOT NULL,first_proof TEXT NOT NULL,second_policy TEXT NOT NULL,second_proof TEXT NOT NULL,outcome TEXT NOT NULL,rule_id TEXT, CHECK((outcome='INDUCTED' AND rule_id IS NOT NULL) OR (outcome IN ('POSITION_MISMATCH','INCOMPATIBLE_TYPED_SLOTS') AND rule_id IS NULL)))",
+            "CREATE INDEX IF NOT EXISTS r344_rule_pair_source ON r344_typed_rule_pair(source_commit,abi,outcome)",
             "CREATE INDEX IF NOT EXISTS r342_rule_selection ON r342_typed_generation_rule(abi,through_ordinal,created_at)",
             "CREATE TRIGGER IF NOT EXISTS r342_rule_no_update BEFORE UPDATE ON r342_typed_generation_rule BEGIN SELECT RAISE(ABORT,'R342_RULE_IMMUTABLE'); END",
             "CREATE TRIGGER IF NOT EXISTS r342_rule_no_delete BEFORE DELETE ON r342_typed_generation_rule BEGIN SELECT RAISE(ABORT,'R342_RULE_IMMUTABLE'); END",
@@ -51,64 +54,143 @@ public final class AtomPublicationStoreR31 {
             + "JOIN r27_policy p ON p.policy_hash=s.policy_hash WHERE s.split='"+SplitR27.SELECT+"' "
             + "AND s.dataset_hash=? AND s.n_sched>=30 AND s.n_act>0 AND s.paired_u_lcb>0 ";
 
+    static final class RuleScan {
+        final String dataset, abi;
+        final long revision, from, through;
+        final List<PairAttempt> attempts = new ArrayList<>();
+        TypedGenerationRuleR342 rule;
+
+        RuleScan(String dataset, long revision, long from, long through) {
+            this.dataset = dataset;
+            this.revision = revision;
+            this.from = from;
+            this.through = through;
+            this.abi = FrozenConfirmationR30.currentSemantics();
+        }
+    }
+
+    static final class PairAttempt {
+        final RuleDonorR342 first, second;
+        final String key;
+        String outcome;
+
+        PairAttempt(RuleScan scan, RuleDonorR342 a, RuleDonorR342 b) {
+            boolean ordered = a.policy.policyHash().compareTo(b.policy.policyHash()) < 0;
+            first = ordered ? a : b;
+            second = ordered ? b : a;
+            key = HashingSU1.fields("R344_TYPED_DONOR_PAIR", BuildConfig.SOURCE_COMMIT_R26,
+                    scan.abi, scan.dataset, Long.toString(scan.revision), Long.toString(scan.from),
+                    Long.toString(scan.through), first.proof, second.proof);
+        }
+    }
+
     static TypedGenerationRuleR342 prepareRuleR342(SQLiteDatabase db, EvalContextR27 context) {
+        RuleScan scan = scanRules(db, context, false);
+        return scan == null ? null : scan.rule;
+    }
+
+    static RuleScan scanRules(SQLiteDatabase db, EvalContextR27 context, boolean skipRecorded) {
         if (!ruleSchemaReadyR342(db) || context.split.selectTo <= context.split.selectFrom) return null;
         ReplayDatasetR27 data = context.data;
         final long revision;
         try {
-            revision = ResearchInputPinR30R1.admittedRevisionR341(db,data.datasetHash);
+            revision = ResearchInputPinR30R1.admittedRevisionR341(db, data.datasetHash);
         } catch (ResearchStoreR30R1.StaleResearch inactivePin) {
-            // Rule discovery is optional for a preserved generation; it cannot hold the atom/molecule producer.
             return null;
         }
-        long from = data.ordinals[context.split.trainFrom];
-        long through = data.ordinals[context.split.selectTo - 1];
+        RuleScan scan = new RuleScan(data.datasetHash, revision, data.ordinals[context.split.trainFrom],
+                data.ordinals[context.split.selectTo - 1]);
         List<RuleDonorR342> donors = new ArrayList<>();
         try (Cursor rows = db.rawQuery(RULE_DONOR_SQL + " ORDER BY s.computed_at DESC,p.policy_hash LIMIT 8",
                 new String[]{data.datasetHash})) {
             while (rows.moveToNext()) donors.add(new RuleDonorR342(rows));
         }
         for (int i = 0; i < donors.size(); i++) {
-            RuleDonorR342 first = donors.get(i);
-            for (int j = i+1; j < donors.size(); j++) {
-                RuleDonorR342 second = donors.get(j);
-                if (first.policy.position != second.policy.position) continue;
+            for (int j = i + 1; j < donors.size(); j++) {
+                PairAttempt pair = new PairAttempt(scan, donors.get(i), donors.get(j));
+                if (skipRecorded) {
+                    try (Cursor row = db.rawQuery("SELECT 1 FROM " + RULE_PAIRS_R344 + " WHERE attempt_id=?",
+                            new String[]{pair.key})) {
+                        if (row.moveToFirst()) continue;
+                    }
+                }
+                scan.attempts.add(pair);
+                if (pair.first.policy.position != pair.second.policy.position) {
+                    pair.outcome = "POSITION_MISMATCH";
+                    continue;
+                }
                 try {
-                    return TypedGenerationRuleR342.induct(first.policy,first.proof,second.policy,second.proof,
-                            data.datasetHash,revision,from,through,FrozenConfirmationR30.currentSemantics());
-                } catch (IllegalArgumentException incompatibleStructure) {
-                    if (!"R342_TYPED_RULE_CONTRACT".equals(incompatibleStructure.getMessage())) throw incompatibleStructure;
+                    scan.rule = TypedGenerationRuleR342.induct(pair.first.policy, pair.first.proof,
+                            pair.second.policy, pair.second.proof, scan.dataset, scan.revision,
+                            scan.from, scan.through, scan.abi);
+                    pair.outcome = "INDUCTED";
+                    return scan;
+                } catch (IllegalArgumentException incompatible) {
+                    if (!"R342_TYPED_RULE_CONTRACT".equals(incompatible.getMessage())) throw incompatible;
+                    pair.outcome = "INCOMPATIBLE_TYPED_SLOTS";
                 }
             }
         }
-        return null;
+        return scan;
     }
 
-    static boolean publishRuleR342(ResearchPoolR27.Worker worker, TypedGenerationRuleR342 rule) throws InterruptedException {
-        if (rule == null) return false;
-        try (Cursor existing = worker.ro.rawQuery("SELECT 1 FROM "+RULES_R342+" WHERE rule_id=?",new String[]{rule.ruleId})) {
-            if (existing.moveToFirst()) return false;
-        }
+    static ResearchWriteQueueR27.Batch prepareRuleWrite(RuleScan scan) {
         ResearchWriteQueueR27.Batch batch = new ResearchWriteQueueR27.Batch();
+        Map<String,RuleDonorR342> donors = new TreeMap<>();
+        for (PairAttempt pair : scan.attempts) {
+            donors.put(pair.first.policy.policyHash(), pair.first);
+            donors.put(pair.second.policy.policyHash(), pair.second);
+            String ruleId = "INDUCTED".equals(pair.outcome) ? scan.rule.ruleId : null;
+            batch.add("INSERT INTO " + RULE_PAIRS_R344 + " SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?"
+                            + " WHERE NOT EXISTS(SELECT 1 FROM " + RULE_PAIRS_R344 + " WHERE attempt_id=?)",
+                    pair.key, BuildConfig.SOURCE_COMMIT_R26, scan.abi, scan.dataset, scan.revision,
+                    scan.from, scan.through, pair.first.policy.policyHash(), pair.first.proof,
+                    pair.second.policy.policyHash(), pair.second.proof, pair.outcome, ruleId, pair.key);
+        }
         batch.guardBefore(db -> {
-            ResearchInputPinR30R1.require(db,rule.dataset,rule.revision);
-            List<String> parents=rule.parents();
-            for (int i=0;i<2;i++) {
-                try (Cursor current=db.rawQuery(RULE_DONOR_SQL+" AND p.policy_hash=?",
-                        new String[]{rule.dataset,parents.get(i)})) {
-                    String proof=i==0?rule.firstProof:rule.secondProof;
-                    if (!current.moveToFirst() || !proof.equals(new RuleDonorR342(current).proof)) {
+            ResearchInputPinR30R1.require(db, scan.dataset, scan.revision);
+            for (Map.Entry<String,RuleDonorR342> donor : donors.entrySet()) {
+                try (Cursor row = db.rawQuery(RULE_DONOR_SQL + " AND p.policy_hash=?",
+                        new String[]{scan.dataset, donor.getKey()})) {
+                    if (!row.moveToFirst() || !donor.getValue().proof.equals(new RuleDonorR342(row).proof)) {
                         throw new ResearchStoreR30R1.StaleResearch();
                     }
                 }
             }
             return 0;
         });
-        batch.add("INSERT INTO "+RULES_R342+" SELECT ?,?,?,?,?,?,?,?,? WHERE NOT EXISTS"
-                        +"(SELECT 1 FROM "+RULES_R342+" WHERE rule_id=?)",
-                rule.ruleId,rule.shapeHash,rule.dataset,rule.revision,rule.abi,rule.from,rule.through,
-                rule.encodeCanonical(),System.currentTimeMillis(),rule.ruleId);
-        commit(worker,"ATOM_RULE_R342",rule.ruleId,rule.dataset,0L,batch);
+        TypedGenerationRuleR342 rule = scan.rule;
+        if (rule != null) {
+            batch.add("INSERT INTO " + RULES_R342 + " SELECT ?,?,?,?,?,?,?,?,CAST(strftime('%s','now') AS INTEGER)*1000 WHERE NOT EXISTS"
+                            + "(SELECT 1 FROM " + RULES_R342 + " WHERE rule_id=?)",
+                    rule.ruleId, rule.shapeHash, rule.dataset, rule.revision, rule.abi, rule.from,
+                    rule.through, rule.encodeCanonical(), rule.ruleId);
+        }
+        batch.guardAfter(db -> {
+            for (PairAttempt pair : scan.attempts) {
+                try (Cursor row = db.rawQuery("SELECT outcome,rule_id,first_proof,second_proof FROM "
+                        + RULE_PAIRS_R344 + " WHERE attempt_id=?", new String[]{pair.key})) {
+                    String ruleId = "INDUCTED".equals(pair.outcome) ? scan.rule.ruleId : null;
+                    if (!row.moveToFirst() || !pair.outcome.equals(row.getString(0))
+                            || !Objects.equals(ruleId,row.getString(1)) || !pair.first.proof.equals(row.getString(2))
+                            || !pair.second.proof.equals(row.getString(3))) {
+                        throw new IllegalStateException("R344_TYPED_RULE_ATTEMPT_CONFLICT");
+                    }
+                }
+            }
+            return 0;
+        });
+        return batch;
+    }
+
+    static boolean publishRuleR342(ResearchPoolR27.Worker worker, EvalContextR27 context) throws InterruptedException {
+        RuleScan scan = scanRules(worker.ro, context, true);
+        if (scan == null || scan.attempts.isEmpty()) return false;
+        List<String> keys = new ArrayList<>();
+        for (PairAttempt pair : scan.attempts) keys.add(pair.key);
+        Collections.sort(keys);
+        String key = HashingSU1.fields("R344_TYPED_SCAN", JsonR27.write(keys));
+        commit(worker, "ATOM_RULE_R342", key, scan.dataset, 0L, prepareRuleWrite(scan));
         return true;
     }
 

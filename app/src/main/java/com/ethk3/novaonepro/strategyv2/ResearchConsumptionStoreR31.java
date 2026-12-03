@@ -188,6 +188,21 @@ public final class ResearchConsumptionStoreR31 {
         } catch (DatabaseCoordinator.SchemaPendingR31 missing) {
             // An incomplete schema cannot prove an observed empty set.
         }
+        if (ready) {
+            // A pre-upgrade database has no observed attempts for this source. Preserve UNKNOWN.
+            try (Cursor pairs = db.rawQuery("SELECT count(*),sum(CASE WHEN outcome IN "
+                    + "('POSITION_MISMATCH','INCOMPATIBLE_TYPED_SLOTS') THEN 1 ELSE 0 END) FROM "
+                    + AtomPublicationStoreR31.RULE_PAIRS_R344 + " WHERE source_commit=? AND abi=? HAVING count(*)>0",
+                    new String[]{BuildConfig.SOURCE_COMMIT_R26,FrozenConfirmationR30.currentSemantics()})) {
+                if (pairs.moveToFirst()) {
+                    stages.put("eligibleDonorPairs", typedRuleStageR343(pairs.getLong(0), null));
+                    stages.put("incompatibleTypedSlotPairs", typedRuleStageR343(pairs.getLong(1), null));
+                }
+            } catch (SQLiteException unavailable) {
+                stages.put("eligibleDonorPairs", typedRuleStageR343(null, "DONOR_PAIR_READ_FAILED"));
+                stages.put("incompatibleTypedSlotPairs", typedRuleStageR343(null, "DONOR_PAIR_READ_FAILED"));
+            }
+        }
         readTypedRuleStagesR343(db, ready, stages, TYPED_RULE_CATALOG_R343,
                 new String[]{FrozenConfirmationR30.currentSemantics()}, "retainedRulesAllSources", "retainedRulesCurrentAbi");
         readTypedRuleStagesR343(db, ready, stages, TYPED_RULE_PROPOSALS_R343,

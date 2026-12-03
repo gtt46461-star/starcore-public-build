@@ -54,8 +54,7 @@ public final class AtomWorldR27 {
         }
         long units = 0;
         if (!d.datasetHash.equals(publication.ruleDataset) || evo.generation != publication.ruleGeneration) {
-            TypedGenerationRuleR342 rule = AtomPublicationStoreR31.prepareRuleR342(w.ro,evo.context());
-            if (AtomPublicationStoreR31.publishRuleR342(w,rule)) units++;
+            if (AtomPublicationStoreR31.publishRuleR342(w, evo.context())) units++;
             publication.ruleDataset=d.datasetHash;
             publication.ruleGeneration=evo.generation;
         }

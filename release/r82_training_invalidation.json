@@ -2400,12 +2400,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "30aec42498ffe8c5a5c71b75a5eeb01643b5d5c8b7c677210e8384a15b2c68aa",
+      "after_sha256": "cd1a18e9d87582018a726e51e50695b263ec706df20bce230899818c141dfbcb",
       "before_role": "NUMERIC",
       "before_sha256": "582615ddc093a226a55057c4a14a3a1f80143b24e3f8f38fc94c835c0536c5a7",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java",
-      "rationale": "Original evolution child transaction records typed structural change kind and retained lineage while preserving existing executable child admission.",
-      "reviewer": "STARCORE R34.3-173 exact PATCHSET review"
+      "rationale": "Original evolution child transaction records typed structural change kind and retained lineage while preserving existing executable child admission. R344-032 use exact referenced atom identities when compiling a graph-only proposal and preserve the broad registry for search operators.",
+      "reviewer": "STARCORE B07 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -2625,12 +2625,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7f1303315c673d3c04b2abad88c2114e777a98b8e71f521a7dc3df75651a7737",
+      "after_sha256": "ecacc61dacaccbe86e7cccf09ccb17f425dce8a0e33d67b50c90244ff879b471",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java",
-      "rationale": "Preserve an old rolling checkpoint across a numerical rule mismatch. Retain the existing dependency role and invalidate prior numerical qualification.",
-      "reviewer": "STARCORE R34.4 exact 211 source review"
+      "rationale": "Preserve an old rolling checkpoint across a numerical rule mismatch. Retain the existing dependency role and invalidate prior numerical qualification. R344-034 reserve the existing B06 numerical compute-to-commit interval for rolling checkpoints.",
+      "reviewer": "STARCORE B07 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -2805,12 +2805,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f56e7cdc01522ec52b9bb518bf34851ac7af9470782e0503cfd2ba2292d3e8c5",
+      "after_sha256": "96f26e55a9ec861bec62a7a30736a424efe073d315cf0c348bbf1961ae32cc8c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomPublicationStoreR31.java",
-      "rationale": "Read the H_SELECT value defined by the production schema and split owner. The previous literal SELECT rejects valid donors before induction and permits no legal typed rule. Preserve minimum samples, authority and developer-data partition.",
-      "reviewer": "STARCORE R34.3-173 construction correction R343-028"
+      "rationale": "Read the H_SELECT value defined by the production schema and split owner. The previous literal SELECT rejects valid donors before induction and permits no legal typed rule. Preserve minimum samples, authority and developer-data partition. R344-033 persist bounded typed donor comparisons and original proof identities in the rule publication transaction.",
+      "reviewer": "STARCORE B07 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -2832,12 +2832,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "74fd1e0f932edcb49005115715780623ad6e9ff667fa2764dd72af71398cd244",
+      "after_sha256": "aff64289448585a14cb581edce3c6aee4a531d20fb8066b4baaa28c0d86975b3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomWorldR27.java",
-      "rationale": "Run typed rule induction in a single atom generation and leave time-dependent cancellation out of permanent molecule quality outcomes.",
-      "reviewer": "STARCORE R34.2 B07 source review"
+      "rationale": "Run typed rule induction in a single atom generation and leave time-dependent cancellation out of permanent molecule quality outcomes. R344-033 publish the observed comparisons through the original AtomWorld worker and guarded writer.",
+      "reviewer": "STARCORE B07 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -5640,12 +5640,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "52c997bb42ff5f86a598b49077473057b1e34fe2c35d127b3cc686706a2acbb7",
+      "after_sha256": "3885cc5bffe44f2bfca1902b700488119b3f474a6ff8b43c7a27db23ea3f4648",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchConsumptionStoreR31.java",
-      "rationale": "Read typed discovery, transfer, exact birth/consumption and DEV evidence from existing durable owners. Retain UNKNOWN for attempts with no original producer and for future evidence without candidate alignment.",
-      "reviewer": "STARCORE R34.3-173 construction correction R343-028"
+      "rationale": "Read typed discovery, transfer, exact birth/consumption and DEV evidence from existing durable owners. Retain UNKNOWN for attempts with no original producer and for future evidence without candidate alignment. R344-033 distinguish actual source- and ABI-bound comparisons and retained rejection from unobserved comparisons.",
+      "reviewer": "STARCORE B07 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "b889853c75c1ba85a411af87cea453ceb4256ea0970223d283d3a1e2f5628bef",
+  "reviewed_input_provenance_sha256": "d566314dd4ad93a5c00ed6f9673f20e36a65971eba9928d99c2de29fe64bb9b5",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
