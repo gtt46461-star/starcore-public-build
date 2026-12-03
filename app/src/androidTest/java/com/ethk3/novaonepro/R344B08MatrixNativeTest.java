@@ -42,7 +42,6 @@ import com.ethk3.novaonepro.strategyv2.StoreR27;
 import com.ethk3.novaonepro.strategyv2.RuntimeR27;
 import com.ethk3.novaonepro.strategyv2.ResearchContextR30R1;
 import com.ethk3.novaonepro.strategyv2.ResearchObservatoryR30R1;
-import com.ethk3.novaonepro.strategyv2.SchemaR27;
 import com.ethk3.novaonepro.strategyv2.EvalContextR27;
 import com.ethk3.novaonepro.strategyv2.FeatureCacheR27;
 import com.ethk3.novaonepro.strategyv2.SplitR27;
@@ -251,7 +250,7 @@ public final class R344B08MatrixNativeTest {
                         TargetIssueResolver.fromSequenceOrdinalSU1(first+t),first+t,random.draws[t]));
                 ReplayDatasetR27 data=ReplayDatasetR27.of(rows);
                 SQLiteDatabase db=store.readable();
-                long revision=SchemaR27.liveSourceRevision(db);
+                long revision=ResearchInputPinR30R1.revision(db,data.datasetHash);
                 ResearchWriteQueueR27 queue=new ResearchWriteQueueR27(store);
                 ResearchWriteQueueR27.Batch pin=new ResearchWriteQueueR27.Batch();
                 ResearchInputPinR30R1.append(pin,data,revision,System.currentTimeMillis());

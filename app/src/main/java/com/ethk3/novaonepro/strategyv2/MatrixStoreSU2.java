@@ -35,17 +35,32 @@ public final class MatrixStoreSU2 {
             EventFrameSU1 frame=EventFrameBuilderSU1.capture(store,target);int[][] history=frame.history();
             long first=TargetIssueResolver.sequenceOrdinalSU1(String.valueOf(frame.issue(0))),last=first+history.length-1;
             List<Row> rows=new ArrayList<>();
-            try(Cursor c=db.rawQuery("SELECT genome_key,checkpoint_sequence,snapshot_json,factors_blob,reason_state,stats_json,graded_through FROM su2_matrix_snapshot ORDER BY checkpoint_sequence DESC LIMIT 8",null)){
+            try(Cursor c=db.rawQuery("SELECT genome_key,checkpoint_sequence,snapshot_json,factors_blob,reason_state,stats_json,graded_through FROM su2_matrix_snapshot WHERE available_at IS NOT NULL ORDER BY checkpoint_sequence DESC LIMIT 8",null)){
                 while(c.moveToNext()){Row r=new Row();r.key=c.getString(0);r.checkpoint=c.getLong(1);r.json=ModelPublicationR31.resolveText(db,c.getString(2));r.factors=ModelPublicationR31.resolve(db,c.getBlob(3));r.state=ModelPublicationR31.resolve(db,c.getBlob(4));r.stats=c.getString(5);r.graded=c.getLong(6);r.end=last;rows.add(r);}
             }
             for(Row r:rows){
-                for(Row later:rows)if(later.key.equals(r.key)&&later.checkpoint>r.checkpoint)r.end=Math.min(r.end,later.checkpoint);
                 if(r.graded>=r.end)continue;
+                // Reopen the checkpoint that was already visible when this genome froze the action.
+                // A later publication must never redirect an old decision to its own factors.
+                String selected=" FROM su2_live_decision d WHERE d.genome_key=? AND d.sequence_ordinal>? "
+                        +"AND d.sequence_ordinal<=? AND d.act=1 AND d.frozen_at<d.target_open_time AND ?="
+                        +"(SELECT max(s.checkpoint_sequence) FROM su2_matrix_snapshot s WHERE s.genome_key=d.genome_key "
+                        +"AND s.checkpoint_sequence<d.sequence_ordinal AND s.available_at<=d.frozen_at)";
+                long from=Math.max(r.graded,first-1);
+                String[] bounds={r.key,Long.toString(from),Long.toString(r.end),Long.toString(r.checkpoint)};
+                long end=r.end;
+                try(Cursor pending=db.rawQuery("SELECT min(d.sequence_ordinal)"+selected
+                        +" AND (d.hit IS NULL OR d.settled_at IS NULL OR d.settled_at<d.target_open_time)",bounds)){
+                    if(pending.moveToFirst()&&!pending.isNull(0))end=pending.getLong(0)-1;
+                }
+                if(end<=r.graded)continue;
+                bounds[2]=Long.toString(end);
                 SortedMap<Long,int[]> decisions=new TreeMap<>();
-                try(Cursor c=db.rawQuery("SELECT sequence_ordinal,position,number_mask,hit FROM su2_live_decision WHERE genome_key=? AND sequence_ordinal>? AND sequence_ordinal<=? AND act=1 AND hit IS NOT NULL ORDER BY sequence_ordinal LIMIT 64",new String[]{r.key,String.valueOf(r.graded),String.valueOf(r.end)})){
+                try(Cursor c=db.rawQuery("SELECT d.sequence_ordinal,d.position,d.number_mask,d.hit"+selected
+                        +" AND d.hit IN (0,1) AND d.settled_at>=d.target_open_time ORDER BY d.sequence_ordinal LIMIT 64",bounds)){
                     while(c.moveToNext())decisions.put(c.getLong(0),new int[]{c.getInt(1),c.getInt(2),c.getInt(3)});
                 }
-                long end=decisions.size()==64?decisions.lastKey():r.end;
+                if(decisions.size()==64)end=decisions.lastKey();
                 Map<String,long[]> stats=readStats(r.stats);List<MatrixSnapshotSU2.Factor> factors=MatrixSnapshotSU2.decode(r.factors);AtomStreamSU2 stream=new AtomStreamSU2();
                 long missing=Math.max(0,first-r.graded-1);
                 if(missing==0)stream.read(new java.io.DataInputStream(new java.io.ByteArrayInputStream(r.state)));
