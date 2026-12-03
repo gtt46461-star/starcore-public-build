@@ -711,11 +711,11 @@ jobs:
           path: app-source/app/build/outputs/apk/androidTest/debug/*.apk
           if-no-files-found: error
       - name: Retain the signed original for concurrent device readback
-        if: ${{ (env.R344_BATCH == 'B06' || env.R344_BATCH == 'B07') && steps.rev4.outputs.ledger != '' }}
+        if: ${{ (env.R344_BATCH == 'B06' || env.R344_BATCH == 'B07' || env.R344_BATCH == 'B08') && steps.rev4.outputs.ledger != '' }}
         uses: actions/upload-artifact@v4
         continue-on-error: true
         with:
-          name: ${{ env.R344_BATCH == 'B07' && 'b07' || 'b06' }}-pre-device-original-${{ github.run_id }}
+          name: ${{ env.R344_BATCH == 'B08' && 'b08' || env.R344_BATCH == 'B07' && 'b07' || 'b06' }}-pre-device-original-${{ github.run_id }}
           path: |
             ${{ runner.temp }}/build/CI_BUILD_RECEIPT.json
             app-source/app/build/outputs/apk/release/*.apk
