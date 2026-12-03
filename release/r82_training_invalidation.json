@@ -5892,12 +5892,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ccc8f09dd170db84026204cbe64e4af101ef4509790ea0eff82928f01f3497b9",
+      "after_sha256": "5652421532a309b1cacd303ed7e1d4a6f4926c878c6ddc0125af899636301ca7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchTableAdaptersR30R1.java",
-      "rationale": "Expose same-statement page and count, offset, filter digest and unknown denominator states on real SQL read failures.",
-      "reviewer": "R34.1 B11 observed scope and compressed delivery round-trip review"
+      "rationale": "Expose same-statement page and count, offset, filter digest and unknown denominator states on real SQL read failures. R344-039 distinguish retained logical rows, directly attributable build sources, filtered total and returned rows on the same SQLite statement. Sources without an original build key remain unknown.",
+      "reviewer": "STARCORE B08 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "aac92941bb40a1839de3d4e440bb5f77dbb8cc774d443e84205aa16fcb04d4c1",
+  "reviewed_input_provenance_sha256": "4fad6522c8ff601ae7f6d151a7696daeec81d98bf22d3c4c6007df0e60949b0d",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

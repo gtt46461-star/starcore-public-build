@@ -147,6 +147,9 @@ def verify_projection(raw, case, identity):
         require(all(p["id"] == "T01" and p["role"] == "SYNTHETIC" and p["totalMatchingRows"] == 14
                     for p in pages[:-1]) and pages[-1]["role"] == "FUTURE"
                 and pages[-1]["filterHash"] != pages[0]["filterHash"], "B08_TABLE_FILTER")
+        require(all(row["totalRetained"]==14 and row["currentSourceRows"]==13 and row["returnedRows"]==row["shown"]
+                    and row["pageScope"]=="ONE_READ_ONLY_SQL_STATEMENT_FOR_THIS_OFFSET_AND_FILTER" for row in pages)
+                and pages[-1]["totalMatchingRows"]==pages[-1]["returnedRows"]==0,"B08_DISTINCT_TABLE_DENOMINATORS")
         require(pages[0]["shown"] == 7 and pages[1]["shown"] == 4 and pages[5]["status"] == "READ_ERROR"
                 and pages[5]["nextOffset"] == 13 and pages[6]["shown"] == 1, "B08_TABLE_OVERSIZED")
     else:

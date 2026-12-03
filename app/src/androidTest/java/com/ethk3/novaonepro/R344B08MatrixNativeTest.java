@@ -251,7 +251,7 @@ public final class R344B08MatrixNativeTest {
                         Arrays.fill(summary,'a');
                         String run = StatsR27.sha256(dataset + i);
                         db.execSQL("INSERT INTO r30r1_analysis_run VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
-                                new Object[]{run,dataset,run,"SYNTHETIC",BuildConfig.SOURCE_COMMIT_R26,1,0,1,
+                                new Object[]{run,dataset,run,"SYNTHETIC",i==13?StatsR27.sha256("B08 prior source"):BuildConfig.SOURCE_COMMIT_R26,1,0,1,
                                         StatsR27.sha256(new String(summary)),"COMMITTED",new String(summary),9000-i});
                     }
                     db.setTransactionSuccessful();
@@ -781,7 +781,7 @@ public final class R344B08MatrixNativeTest {
                     if(total!=null) assertEquals(total.longValue(),((Number)actual.get("totalMatchingRows")).longValue());
                     Map<String,Object> result=new LinkedHashMap<>();
                     for(String key:Arrays.asList("id","offset","nextOffset","shown","hasMore","status","reason",
-                            "totalMatchingRows","paginationConsistency","filterHash","readSourceVersion"))
+                            "totalMatchingRows","totalRetained","currentSourceRows","returnedRows","pageScope","paginationConsistency","filterHash","readSourceVersion"))
                         result.put(key,actual.get(key));
                     result.put("role",role);
                     return result;

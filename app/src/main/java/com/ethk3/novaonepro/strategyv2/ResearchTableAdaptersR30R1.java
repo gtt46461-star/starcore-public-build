@@ -50,15 +50,40 @@ public final class ResearchTableAdaptersR30R1 {
   String countSource=base.substring(0,base.lastIndexOf(" ORDER BY "));
   String countSql=query.sql.substring(0,pageLimit).replace("("+base+")","("+countSource+")");
   String rowSql="SELECT 1 AS page_present,"+query.sql.substring("SELECT ".length());
-  String together="SELECT n.total,p.* FROM (SELECT count(*) AS total FROM ("+countSql+")) n LEFT JOIN ("+rowSql+") p ON 1";
+  // Count retained logical rows independently of the active filter. Only an original
+  // run/build key can attribute a row to this APK; other views keep that field unknown.
+  String evidence;
+  switch(id){
+   case "T01": evidence="retained_row.source_commit=?";break;
+   case "T04": case "T05": case "T06": case "T09": case "T10": case "T15":
+    evidence="EXISTS(SELECT 1 FROM r30r1_analysis_run origin WHERE origin.run_id=retained_row.run_id AND origin.source_commit=?)";break;
+   default:evidence=null;
+  }
   int filterCount=query.args.length-2;
-  String[] bindings=Arrays.copyOf(query.args,filterCount+query.args.length);
-  System.arraycopy(query.args,0,bindings,filterCount,query.args.length);
+  List<String> args=new ArrayList<>();
+  String current="NULL";
+  if(evidence!=null){
+   current="count(CASE WHEN "+evidence+" THEN 1 END)";
+   args.add(com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26);
+  }
+  String retained="(SELECT count(*) AS total,"+current+" AS current_rows FROM ("+countSource+") retained_row) r";
+  String filtered=filterCount==0?"":" CROSS JOIN (SELECT count(*) AS total FROM ("+countSql+")) n";
+  if(filterCount>0)args.addAll(Arrays.asList(query.args).subList(0,filterCount));
+  Collections.addAll(args,query.args);
+  String together="SELECT "+(filterCount==0?"r.total":"n.total")+",p.*,r.total AS all_retained,r.current_rows "
+      +"FROM "+retained+filtered+" LEFT JOIN ("+rowSql+") p ON 1";
+  String[] bindings=args.toArray(new String[0]);
+  out.put("totalRetained",null);out.put("currentSourceRows",null);
+  out.put("currentSourceRowsScope",evidence==null?"NO_ORIGINAL_BUILD_KEY":"RETAINED_LOGICAL_ROWS_WITH_EXACT_SOURCE_COMMIT");
+  out.put("pageScope","ONE_READ_ONLY_SQL_STATEMENT_FOR_THIS_OFFSET_AND_FILTER");
   try(android.database.Cursor cursor=db.rawQuery(together,bindings,cancellation)) {
    while(cursor.moveToNext()) {
     if(cancellation!=null)cancellation.throwIfCanceled();
     if(rows.isEmpty()){
      out.put("totalMatchingRows",cursor.getLong(0));
+     int retainedColumn=cursor.getColumnCount()-2;
+     out.put("totalRetained",cursor.getLong(retainedColumn));
+     out.put("currentSourceRows",cursor.isNull(retainedColumn+1)?null:Long.valueOf(cursor.getLong(retainedColumn+1)));
      out.put("totalCountObservedAt",System.currentTimeMillis());
      out.put("readSourceVersion",before);
      out.put("sourceVersionStatus","SQL_STATEMENT_SNAPSHOT");
@@ -68,7 +93,7 @@ public final class ResearchTableAdaptersR30R1 {
     if(rows.size()==size){more=true;break;}
     Map<String,Object> row=new LinkedHashMap<>();
     String oversizedColumn=null;
-    for(int column=2;column<cursor.getColumnCount();column++) {
+    for(int column=2;column<cursor.getColumnCount()-2;column++) {
      String name=cursor.getColumnName(column);Object value=null;
      if(!cursor.isNull(column))switch(cursor.getType(column)) {
       case android.database.Cursor.FIELD_TYPE_INTEGER:value=cursor.getLong(column);break;
@@ -119,7 +144,7 @@ public final class ResearchTableAdaptersR30R1 {
   long nextOffset=Math.addExact(offset,blockedAtStart?1L:rows.size());
   out.put("paginationConsistency","LIVE_OFFSET_PAGES_REFRESH_ON_SOURCE_CHANGE; NO_CROSS_REQUEST_SNAPSHOT_CLAIM");out.put("nextOffset",nextOffset);out.put("rows",rows);out.put("shown",rows.size());out.put("hasMore",more);out.put("bytes",bytes);out.put("readFinishedAt",System.currentTimeMillis());
   out.put("filterHash",StatsR27.sha256(JsonR27.write(filters==null?Collections.emptyMap():new TreeMap<>(filters))));
-  out.put("pageRows",rows.size());out.put("pageOffset",offset);out.put("totalKnown",out.get("totalMatchingRows") instanceof Number);
+  out.put("returnedRows",rows.size());out.put("pageRows",rows.size());out.put("pageOffset",offset);out.put("totalKnown",out.get("totalMatchingRows") instanceof Number);
   out.put("totalRows",out.get("totalMatchingRows"));out.put("displayIsFullDenominator",false);
   String detail=String.valueOf(out.getOrDefault("reason",out.getOrDefault("truncatedReason","")));
   out.put("sourceObservationR341",com.ethk3.novaonepro.ReportSourceStateR341.observation(id,"PAGED_SQLITE_STATEMENT",String.valueOf(out.get("status")),detail,rows.size(),out.get("totalMatchingRows") instanceof Number?((Number)out.get("totalMatchingRows")).longValue():null));
