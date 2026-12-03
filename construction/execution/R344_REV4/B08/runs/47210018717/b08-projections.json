@@ -1,0 +1,941 @@
+{
+  "apkSha256": "2354f0d1459ebb4f9634b877fb3ffeb0695d493ef4fb511271e929888a07eeec",
+  "batch": "B08",
+  "cases": {
+    "gallery-current": {
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.Field173ChartGalleryCapture#collectGalleryAndPagedSqlFromActualAndroidOwners",
+        "-e",
+        "r30Sandbox",
+        "R343_950335bd9a444d838d30e410b5eacf65",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiZWM0ZTAwMDQ2ODJjMGU2ZjkwMmMyNDYzYjMzMGRiYTY3YjZhMjk1ZCIsICJzb3VyY2VUcmVlIjogIjc3MDk5MTI3MzU4YTM0ZDA1YjNiYTlhM2M1ZmVmODc0ZmY4YjI0YmQiLCAiYXBrU2hhMjU2IjogIjIzNTRmMGQxNDU5ZWJiNGY5NjM0Yjg3N2ZiM2ZmZWIwNjk1ZDQ5M2VmNGZiNTExMjcxZTkyOTg4OGEwN2VlZWMiLCAicnVuIjogIjQ3MjEwMDE4NzE3IiwgImJhdGNoIjogIkIwOCIsICJjYXNlIjogImdhbGxlcnktY3VycmVudCIsICJleGVjdXRpb25JZCI6ICI5NTAzMzViZDlhNDQ0ZDgzOGQzMGU0MTBiNWVhY2Y2NSIsICJjYXNlSWQiOiAiQjA4LWdhbGxlcnktY3VycmVudCJ9",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "log": "b08-native-gallery-current.log",
+      "logSha256": "6fe33c2bf6279c7b6f12b1c2ba01a52912f9a6787269c5bb858874269732e873",
+      "originals": [
+        {
+          "file": "field173-B08-gallery-current-gallery.json",
+          "kind": "READBACK",
+          "sha256": "8adeaed41d857dde044fb80bd7bd02dce153da7ef021ec5797d079905533aa2c"
+        },
+        {
+          "file": "field173-B08-gallery-current-status.png",
+          "kind": "READBACK",
+          "sha256": "2a9201a89a9fc73e2347e74ad740d125717730a244726f65777842b784e15ffb"
+        },
+        {
+          "file": "field173-B08-gallery-current-p01_three_scores.png",
+          "kind": "READBACK",
+          "sha256": "870648712cc77051c0a78f2ba9d08db1523114dd1b095ff2b71fa9ca1a0b7c7f"
+        },
+        {
+          "file": "field173-B08-gallery-current-p02_generation_holdout.png",
+          "kind": "READBACK",
+          "sha256": "7a65a184f82ad5782387e44dc624c29f87580a1792abbdc1635ce34ecceb75ad"
+        },
+        {
+          "file": "field173-B08-gallery-current-p03_evolution_events.png",
+          "kind": "READBACK",
+          "sha256": "a07e816a28de1a81ad3ac606491a8c9602d7579321011c80c852c17364807469"
+        },
+        {
+          "file": "field173-B08-gallery-current-p04_seven_counters.png",
+          "kind": "READBACK",
+          "sha256": "caa8da6bb4bc1132bc4aaa52896e3c12fa5858819908c849cd2b9fdab7db726a"
+        },
+        {
+          "file": "field173-B08-gallery-current-p05_lineage.png",
+          "kind": "READBACK",
+          "sha256": "56f86cd7a3f4c889dad7a7fd45a1ddbad15477c0f41904c81d0ec47f2c8f85aa"
+        },
+        {
+          "file": "field173-B08-gallery-current-p06_idea_survival.png",
+          "kind": "READBACK",
+          "sha256": "648544e548c4f781eb496368fd0929603126ef6b7216c2c83da1b1da3ceb044f"
+        },
+        {
+          "file": "field173-B08-gallery-current-p07_funnel.png",
+          "kind": "READBACK",
+          "sha256": "b5f900017763cb8e8268c6d9ada3b0389ad490b90b34e754de71344745230bf1"
+        },
+        {
+          "file": "field173-B08-gallery-current-p08_bss.png",
+          "kind": "READBACK",
+          "sha256": "dc423a22ce227e7499d56c32385ec0811141edb78d0465bc55fc63a0c7c58cef"
+        },
+        {
+          "file": "field173-B08-gallery-current-p09_rolling200.png",
+          "kind": "READBACK",
+          "sha256": "bfcaa53f040389f603867112aaaccf531a6181ec36d16df66aea3698ba1f837d"
+        },
+        {
+          "file": "field173-B08-gallery-current-p10_train_holdout_loss.png",
+          "kind": "READBACK",
+          "sha256": "7bbe3da8bfcee6e4571a1bc045bfffcbe265d3b9c901c350380173beb31d3446"
+        },
+        {
+          "file": "field173-B08-gallery-current-p11_eprocess.png",
+          "kind": "READBACK",
+          "sha256": "963206038de90db727231aa25c05eabe34b79863ea720b3e17f0cfacf17b93e2"
+        },
+        {
+          "file": "field173-B08-gallery-current-p12_mainline_weight.png",
+          "kind": "READBACK",
+          "sha256": "264c2aaecfbe4cfb8dc6d452f5544eb63d4d921b75d57baf8c82b4bc30546ef6"
+        },
+        {
+          "file": "field173-B08-gallery-current-p13_runtime_health.png",
+          "kind": "READBACK",
+          "sha256": "4f33b955fdfa18b14afa7e7586887fd878171d60a256ce84defe7387889dff28"
+        },
+        {
+          "file": "field173-B08-gallery-current-p14_atom_scores.png",
+          "kind": "READBACK",
+          "sha256": "df70c5aab3b1ef4a5eb6a2e347628112ad4712a36fbf4b639706db549cbacce1"
+        },
+        {
+          "file": "field173-B08-gallery-current-p15_paired_improvement_r30.png",
+          "kind": "READBACK",
+          "sha256": "32c636799212216fec36e2bd88fbd0a41aa0662f183a519780e94873528cbe84"
+        },
+        {
+          "file": "field173-B08-gallery-current-p16_capability_coverage_r30.png",
+          "kind": "READBACK",
+          "sha256": "61ffb23026c884875fe99b5bcda45ab5dce4bfaecb75ecd59b9fb48d2e3de6af"
+        },
+        {
+          "file": "field173-B08-gallery-current-r83_algorithm_all.png",
+          "kind": "READBACK",
+          "sha256": "2f6ccd58c04321cf9f1ce943090497a940abb6a6396a2a01a1d14c8153d9fbd5"
+        },
+        {
+          "file": "field173-B08-gallery-current-r83_algorithm_rank.png",
+          "kind": "READBACK",
+          "sha256": "42f004c93c2333c5611793b579e3e0c637c5b090b6507d5899ce9ef1ec3026ba"
+        },
+        {
+          "file": "field173-B08-gallery-current-r83_best_curve.png",
+          "kind": "READBACK",
+          "sha256": "5967d02923e8e2b7e7b786a9b99466c084268b6798f22aed341869b5c98c903a"
+        },
+        {
+          "file": "field173-B08-gallery-current-r83_action_candles.png",
+          "kind": "READBACK",
+          "sha256": "8be6350513de6b3fdfd264d9c686f5c3cbd8b0705646fdce4d0383063c2a3da1"
+        },
+        {
+          "file": "field173-B08-gallery-current-r83_all_hit.png",
+          "kind": "READBACK",
+          "sha256": "a24f28151192ff2b770ef6f8e428971ab06202f892cfbd7b26c5add30b20104f"
+        },
+        {
+          "file": "field173-B08-gallery-current-r83_act_hit.png",
+          "kind": "READBACK",
+          "sha256": "4a4a8144900f318e89432d3760fdce2a7ccd720adbb6954c7e2a83ea61d72ee9"
+        },
+        {
+          "file": "field173-B08-gallery-current-r83_number_candles.png",
+          "kind": "READBACK",
+          "sha256": "4281b7df3b9bc1437acd3039696ae63141c3b85c7cceb4ef9ce2d3db1a65c5fa"
+        },
+        {
+          "file": "field173-B08-gallery-current-r83_number_line.png",
+          "kind": "READBACK",
+          "sha256": "6e25554468ebcc22ae2cfaa9b68e159674471cc127f7fa7cc82a3fa41e1d54d2"
+        },
+        {
+          "file": "field173-B08-gallery-current-r83_omission_heat.png",
+          "kind": "READBACK",
+          "sha256": "ff8a132ea6306ec6aabfb76f4029282dbac48bd5bc657945cbd36bd04f9b042a"
+        },
+        {
+          "file": "field173-B08-gallery-current-r83_hot_cold.png",
+          "kind": "READBACK",
+          "sha256": "f999e41b85750fd9f358429efbc29a8188e96153a9f49b8491d8e68f8bdb98d8"
+        },
+        {
+          "file": "field173-B08-gallery-current-r83_calibration.png",
+          "kind": "READBACK",
+          "sha256": "cba9579b7975d062e1aea897778fe3a5321d1904e5b3e8a9e2fe9e4d19ef4fd8"
+        },
+        {
+          "file": "field173-B08-gallery-current-r83_brier20.png",
+          "kind": "READBACK",
+          "sha256": "c7dacb3462f9fbbab5a1fc10eb9b95277bdb0b36536329b96389004f9c366b49"
+        },
+        {
+          "file": "field173-B08-gallery-current-R01.png",
+          "kind": "READBACK",
+          "sha256": "10d1f540a8ca862cc9537dc01bbd8f953217bbcdc2c1489190c37192bf5c4cd8"
+        },
+        {
+          "file": "field173-B08-gallery-current-R02.png",
+          "kind": "READBACK",
+          "sha256": "cf6b0fd895187af2f2f08bbe00c8a1d8db3806d3bcf3e7fde16ca8655709ce8c"
+        },
+        {
+          "file": "field173-B08-gallery-current-R03.png",
+          "kind": "READBACK",
+          "sha256": "47d4acfe4b7714f558190f84a51f8c69e4afb7c7cccec2db22ed601d5450fe0f"
+        },
+        {
+          "file": "field173-B08-gallery-current-R04.png",
+          "kind": "READBACK",
+          "sha256": "d69ab48abbc2d594c7b7c7d51d45ef076429615e56144d5d5b708cf23d0b54b5"
+        },
+        {
+          "file": "field173-B08-gallery-current-R05.png",
+          "kind": "READBACK",
+          "sha256": "a8c9fb9882da43ab6a7ce99598e0b1e34d997478852987853ec5da053fcb9be1"
+        },
+        {
+          "file": "field173-B08-gallery-current-R06.png",
+          "kind": "READBACK",
+          "sha256": "02ff28b5a8ea732807cf7b023113d6c82433793054c1bf3f9f9b33c426a91697"
+        },
+        {
+          "file": "field173-B08-gallery-current-R07.png",
+          "kind": "READBACK",
+          "sha256": "ec4aaadd2b4050bc62a74110383d39d2ac453688ef7bb355d0d75ebfc536b1a5"
+        },
+        {
+          "file": "field173-B08-gallery-current-R08.png",
+          "kind": "READBACK",
+          "sha256": "6eabe469cf20fa35fe6b3a9bf00c84707d02662a6edb366d0ec1a2648462d952"
+        },
+        {
+          "file": "field173-B08-gallery-current-R09.png",
+          "kind": "READBACK",
+          "sha256": "34159662ecd5749ed5f5a0c8913e3cff6c767a514f325d3870e3827a82aa0b94"
+        },
+        {
+          "file": "field173-B08-gallery-current-R10.png",
+          "kind": "READBACK",
+          "sha256": "3a710ebdc4cb30eb95e58d4f9013d3c5cc7c1e2745afc106b8648c72eaad962a"
+        },
+        {
+          "file": "field173-B08-gallery-current-R11.png",
+          "kind": "READBACK",
+          "sha256": "aa49f3d0250a21022f23994763dc06f6a9aff47caa7cda549696fa2e753adfc1"
+        },
+        {
+          "file": "field173-B08-gallery-current-R12.png",
+          "kind": "READBACK",
+          "sha256": "6714c0dd88e8c8861fbfc5c709d8da9ee7e3a60a49c5e8fbbcd2f959c383d41c"
+        },
+        {
+          "file": "field173-B08-gallery-current-R13.png",
+          "kind": "READBACK",
+          "sha256": "bd442284b17ac143cf56a540921b0cce4dda3fa6e1e9909bdcc5e837be319e1c"
+        },
+        {
+          "file": "field173-B08-gallery-current-R14.png",
+          "kind": "READBACK",
+          "sha256": "65cc7f65ca8247cf3c1c45340f91aa612d7dfa905e3f341d19e3d95fd172d512"
+        },
+        {
+          "file": "field173-B08-gallery-current-R15.png",
+          "kind": "READBACK",
+          "sha256": "0127132118cfaf240a6703248d6e5c60931042f3d1a95f2ba7e09698f8cd3fb4"
+        },
+        {
+          "file": "field173-B08-gallery-current-R16.png",
+          "kind": "READBACK",
+          "sha256": "553d84503a2face9d6a9595d9a7b904afcb9507b4af04dcc911462cd147d1194"
+        },
+        {
+          "file": "field173-B08-gallery-current-R17.png",
+          "kind": "READBACK",
+          "sha256": "d16599c642f3835d036a9579fdee61649f87bed1ce2dd48d87e1113d4768ac50"
+        },
+        {
+          "file": "field173-B08-gallery-current-R18.png",
+          "kind": "READBACK",
+          "sha256": "cf46bb4b812ce930df7848543ff15711d7678025e588b2c912c504cd33f21c85"
+        }
+      ],
+      "readback": {
+        "chartCount": 47,
+        "galleryDirectory": "/storage/emulated/0/Android/data/com.starcore.research.r13/files/field173-galleries/R343_950335bd9a444d838d30e410b5eacf65",
+        "gallerySha256": "8adeaed41d857dde044fb80bd7bd02dce153da7ef021ec5797d079905533aa2c",
+        "logicalTableCount": 16,
+        "r18ExactRealReceiptTablePresent": false,
+        "scenario": "CURRENT",
+        "scope": "SYNTHETIC_ANDROID_GALLERY_COLLECTION"
+      }
+    },
+    "gallery-rejected": {
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.Field173ChartGalleryCapture#staleFrameAndMissingTableRemainExplicitInNativeGallery",
+        "-e",
+        "r30Sandbox",
+        "R343_7b5cb1e6dd0b49c29b252dbd674036bb",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiZWM0ZTAwMDQ2ODJjMGU2ZjkwMmMyNDYzYjMzMGRiYTY3YjZhMjk1ZCIsICJzb3VyY2VUcmVlIjogIjc3MDk5MTI3MzU4YTM0ZDA1YjNiYTlhM2M1ZmVmODc0ZmY4YjI0YmQiLCAiYXBrU2hhMjU2IjogIjIzNTRmMGQxNDU5ZWJiNGY5NjM0Yjg3N2ZiM2ZmZWIwNjk1ZDQ5M2VmNGZiNTExMjcxZTkyOTg4OGEwN2VlZWMiLCAicnVuIjogIjQ3MjEwMDE4NzE3IiwgImJhdGNoIjogIkIwOCIsICJjYXNlIjogImdhbGxlcnktcmVqZWN0ZWQiLCAiZXhlY3V0aW9uSWQiOiAiN2I1Y2IxZTZkZDBiNDljMjliMjUyZGJkNjc0MDM2YmIiLCAiY2FzZUlkIjogIkIwOC1nYWxsZXJ5LXJlamVjdGVkIn0=",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "log": "b08-native-gallery-rejected.log",
+      "logSha256": "2ec83082e7f5d8ce11640d4895d15a757f9348839731f4a46a4f4a5a578126ec",
+      "originals": [
+        {
+          "file": "field173-B08-gallery-rejected-gallery.json",
+          "kind": "READBACK",
+          "sha256": "dee225955826bcd24fcc13dc2c65fa58a545fb409aa8c403a69de8e74555906b"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-status.png",
+          "kind": "READBACK",
+          "sha256": "c0f55bdae40bc3639de415952c08f645d497066c7ffab138a625c18f5f3d6222"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-p01_three_scores.png",
+          "kind": "READBACK",
+          "sha256": "1779a8ade9a707c4bf560defb68c4acd0f01d3c5f1d2cbc12170550a94532a7d"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-p02_generation_holdout.png",
+          "kind": "READBACK",
+          "sha256": "d7cec77113f37e9510c7533d9fb3d7cf786370b22485ea0174017c87868c6d3f"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-p03_evolution_events.png",
+          "kind": "READBACK",
+          "sha256": "be5d6fe2eb4fff6129304aaa0f880c6a7e3996cefb179e728db9a1c31e8355af"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-p04_seven_counters.png",
+          "kind": "READBACK",
+          "sha256": "5568e283c76f756dc6abd1e03509cee4196136c0c76759ce9eee3e4232700707"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-p05_lineage.png",
+          "kind": "READBACK",
+          "sha256": "22c207fd338a15e3f8c7988723e7bcbff853901cc3edfe69cd4967bb11201a1d"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-p06_idea_survival.png",
+          "kind": "READBACK",
+          "sha256": "087453bc03c3416fcfa7d4d79b8cb8189277f98eed23b8fac0d2a95eda46de67"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-p07_funnel.png",
+          "kind": "READBACK",
+          "sha256": "70eb8cc1d342ccf54847553fd6cadba1d53cfcd8ac7772be91b474009096af59"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-p08_bss.png",
+          "kind": "READBACK",
+          "sha256": "e96030d08e95149ef6cf1a0cde696563704fed086d92a5d8249c3eff64769183"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-p09_rolling200.png",
+          "kind": "READBACK",
+          "sha256": "fb296dd0ae8c8a3649f8dd94e3b1f99467224ab9c340fd1ce14458232b1be180"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-p10_train_holdout_loss.png",
+          "kind": "READBACK",
+          "sha256": "a5c38a86f72494ce7a4ff28198927b9310ba6b2b7c400c57cfc8dc1e396f6a0a"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-p11_eprocess.png",
+          "kind": "READBACK",
+          "sha256": "0d5e2a636598e6b32594a3eee0a472f2ec27f1ccc3dab88c9e6b83c1ebfc169c"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-p12_mainline_weight.png",
+          "kind": "READBACK",
+          "sha256": "135050b47055965e52c2dd6ad0bf3ad1ce7e41746afb66cd797848e2e297574f"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-p13_runtime_health.png",
+          "kind": "READBACK",
+          "sha256": "c24547e6210f3dacfb359157abbaf501234e9e8cf57b93f9db6ef2644538e693"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-p14_atom_scores.png",
+          "kind": "READBACK",
+          "sha256": "7da918a4720af2c94b76d9b72fbed2edf9a9a42951445de59676868b2756b939"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-p15_paired_improvement_r30.png",
+          "kind": "READBACK",
+          "sha256": "5b2801934b4a8371ad586ed7ac65719937c09175b8c8782fcfbfa4ca26ca162a"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-p16_capability_coverage_r30.png",
+          "kind": "READBACK",
+          "sha256": "b857e48a2b8e30c7d2e15b7b03f5032305fa72c31cd241080f0913bcd0fe084c"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-r83_algorithm_all.png",
+          "kind": "READBACK",
+          "sha256": "9b4acb66ae31b42e16083ef3054a26678e6b91c0f035a2048d44e05e2e396cd5"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-r83_algorithm_rank.png",
+          "kind": "READBACK",
+          "sha256": "28657b4c7b943e9357df7d34780e3d51a67e2a3bf60041deb76e2275972201b7"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-r83_best_curve.png",
+          "kind": "READBACK",
+          "sha256": "5c250c0384a8f6ed4244ef6908173c0837d98e7bfc9ebdc1669effdadf68cfeb"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-r83_action_candles.png",
+          "kind": "READBACK",
+          "sha256": "77494fbb3790c8b42f3e7cbe7ea0db2e71df9b4216b1e4f19756365d2380dab6"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-r83_all_hit.png",
+          "kind": "READBACK",
+          "sha256": "72a75d669008ab5c1b13101b12a2ef4c8bc819f05fd9de4cfccc4cf27befc83a"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-r83_act_hit.png",
+          "kind": "READBACK",
+          "sha256": "ed5ec8c2a265ddd427994b99f4803f918f08dfe0c498719c0498123436f767a2"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-r83_number_candles.png",
+          "kind": "READBACK",
+          "sha256": "5184d8dfe454304695a4cd7a6bdf1191a6adc3ead274b37fe60820468e24e2e3"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-r83_number_line.png",
+          "kind": "READBACK",
+          "sha256": "2433152cad65f4370718e118a658931a3909b25c153b69a1d6d6cb5105608a41"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-r83_omission_heat.png",
+          "kind": "READBACK",
+          "sha256": "907a554930d6a233b30f09c70ae92f8782246e5923b9bdd5797ecea0415c6cf7"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-r83_hot_cold.png",
+          "kind": "READBACK",
+          "sha256": "55e84359c0118848e437ee300881384bb4e11f8c2e7ff89047f978877f383ca2"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-r83_calibration.png",
+          "kind": "READBACK",
+          "sha256": "b08fceb75d1fb59b75e9bb920461a3c4c1298135d1514b04dd33362c28d58842"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-r83_brier20.png",
+          "kind": "READBACK",
+          "sha256": "e0a4e32e7952c249261b9e6c60e818a6bd35405ef04423ce1ae53d1c65cdb24f"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-R01.png",
+          "kind": "READBACK",
+          "sha256": "10d1f540a8ca862cc9537dc01bbd8f953217bbcdc2c1489190c37192bf5c4cd8"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-R02.png",
+          "kind": "READBACK",
+          "sha256": "cf6b0fd895187af2f2f08bbe00c8a1d8db3806d3bcf3e7fde16ca8655709ce8c"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-R03.png",
+          "kind": "READBACK",
+          "sha256": "47d4acfe4b7714f558190f84a51f8c69e4afb7c7cccec2db22ed601d5450fe0f"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-R04.png",
+          "kind": "READBACK",
+          "sha256": "d69ab48abbc2d594c7b7c7d51d45ef076429615e56144d5d5b708cf23d0b54b5"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-R05.png",
+          "kind": "READBACK",
+          "sha256": "a8c9fb9882da43ab6a7ce99598e0b1e34d997478852987853ec5da053fcb9be1"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-R06.png",
+          "kind": "READBACK",
+          "sha256": "02ff28b5a8ea732807cf7b023113d6c82433793054c1bf3f9f9b33c426a91697"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-R07.png",
+          "kind": "READBACK",
+          "sha256": "ec4aaadd2b4050bc62a74110383d39d2ac453688ef7bb355d0d75ebfc536b1a5"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-R08.png",
+          "kind": "READBACK",
+          "sha256": "6eabe469cf20fa35fe6b3a9bf00c84707d02662a6edb366d0ec1a2648462d952"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-R09.png",
+          "kind": "READBACK",
+          "sha256": "34159662ecd5749ed5f5a0c8913e3cff6c767a514f325d3870e3827a82aa0b94"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-R10.png",
+          "kind": "READBACK",
+          "sha256": "3a710ebdc4cb30eb95e58d4f9013d3c5cc7c1e2745afc106b8648c72eaad962a"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-R11.png",
+          "kind": "READBACK",
+          "sha256": "aa49f3d0250a21022f23994763dc06f6a9aff47caa7cda549696fa2e753adfc1"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-R12.png",
+          "kind": "READBACK",
+          "sha256": "6714c0dd88e8c8861fbfc5c709d8da9ee7e3a60a49c5e8fbbcd2f959c383d41c"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-R13.png",
+          "kind": "READBACK",
+          "sha256": "bd442284b17ac143cf56a540921b0cce4dda3fa6e1e9909bdcc5e837be319e1c"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-R14.png",
+          "kind": "READBACK",
+          "sha256": "65cc7f65ca8247cf3c1c45340f91aa612d7dfa905e3f341d19e3d95fd172d512"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-R15.png",
+          "kind": "READBACK",
+          "sha256": "0127132118cfaf240a6703248d6e5c60931042f3d1a95f2ba7e09698f8cd3fb4"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-R16.png",
+          "kind": "READBACK",
+          "sha256": "553d84503a2face9d6a9595d9a7b904afcb9507b4af04dcc911462cd147d1194"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-R17.png",
+          "kind": "READBACK",
+          "sha256": "d16599c642f3835d036a9579fdee61649f87bed1ce2dd48d87e1113d4768ac50"
+        },
+        {
+          "file": "field173-B08-gallery-rejected-R18.png",
+          "kind": "READBACK",
+          "sha256": "d068220546bb1e3b97c80a1f492c1165972f92521220d7456eedfa16010355c6"
+        }
+      ],
+      "readback": {
+        "chartCount": 47,
+        "galleryDirectory": "/storage/emulated/0/Android/data/com.starcore.research.r13/files/field173-galleries/R343_7b5cb1e6dd0b49c29b252dbd674036bb",
+        "gallerySha256": "dee225955826bcd24fcc13dc2c65fa58a545fb409aa8c403a69de8e74555906b",
+        "logicalTableCount": 16,
+        "r18ExactRealReceiptTablePresent": false,
+        "scenario": "STALE_AND_MISSING",
+        "scope": "SYNTHETIC_ANDROID_GALLERY_COLLECTION"
+      }
+    },
+    "r11": {
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.strategyv2.R344ConfirmationProjectionTest#plotsOriginalGainsAndKeepsVerificationSeparate",
+        "-e",
+        "r30Sandbox",
+        "R344-b08-331141cc76f44455a79f298c6bf67b7a",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiZWM0ZTAwMDQ2ODJjMGU2ZjkwMmMyNDYzYjMzMGRiYTY3YjZhMjk1ZCIsICJzb3VyY2VUcmVlIjogIjc3MDk5MTI3MzU4YTM0ZDA1YjNiYTlhM2M1ZmVmODc0ZmY4YjI0YmQiLCAiYXBrU2hhMjU2IjogIjIzNTRmMGQxNDU5ZWJiNGY5NjM0Yjg3N2ZiM2ZmZWIwNjk1ZDQ5M2VmNGZiNTExMjcxZTkyOTg4OGEwN2VlZWMiLCAicnVuIjogIjQ3MjEwMDE4NzE3IiwgImJhdGNoIjogIkIwOCIsICJjYXNlIjogInIxMSIsICJleGVjdXRpb25JZCI6ICIzMzExNDFjYzc2ZjQ0NDU1YTc5ZjI5OGM2YmY2N2I3YSIsICJjYXNlSWQiOiAiQjA4LXIxMSJ9",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "log": "b08-native-r11.log",
+      "logSha256": "a892d9c48d793796cea5ec99e73da09ecddef8ab94126747aec7b9fa722266e4",
+      "readback": {
+        "formalRole": "CONFIRM",
+        "pairedResultHashes": [
+          "d2a6eb37bf9b6557b6d0fc3e81b07bf19911cb19a7c4120bd1d922849691a507",
+          "4afaa57e849c0cd31eb96f02e4a843ff66264d4a330410659d7dd3e41f1ddb00",
+          "fc850981225071749cac64b3bf62699e75b97bd4c9756e40c0171f4378bac711"
+        ],
+        "points": {
+          "cross-zero": {
+            "childHash": "d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c",
+            "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+            "details": "历史CONFIRM只读：ORIGINAL_HISTORICAL_PAIR，确认=false，任务=cross-zero，实验=experiment-cross-zero，父代=fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e，子代=d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c，原历序=100…163，原结果SHA256=fc850981225071749cac64b3bf62699e75b97bd4c9756e40c0171f4378bac711，确认门原下界（父代/I00/随机标签）=0.31/null/null",
+            "evidenceRole": "HISTORICAL_CONFIRM_READ_ONLY",
+            "experimentId": "experiment-cross-zero",
+            "label": "cross-zero",
+            "lower": -0.03,
+            "metric": "PAIRED_ACT_UTILITY_MINUS_BASE",
+            "n": 64,
+            "pairStatus": "ORIGINAL_HISTORICAL_PAIR",
+            "parentHash": "fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e",
+            "registration": "PENDING",
+            "result": {
+              "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+              "pairedImprovementR31": {
+                "childHash": "d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c",
+                "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+                "evidenceRole": "INDEPENDENT_HISTORICAL_CONFIRM_NOT_PROSPECTIVE",
+                "pairedSelectCompatibleDescription": {
+                  "childHash": "d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c",
+                  "lowerBound": -0.03,
+                  "meanDifference": 0.02,
+                  "metric": "PAIRED_ACT_UTILITY_MINUS_BASE",
+                  "opportunities": 64,
+                  "parentHash": "fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e",
+                  "status": "PROVISIONAL",
+                  "upperBound": 0.07
+                },
+                "parentHash": "fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e",
+                "taskKey": "cross-zero",
+                "windowFrom": 100,
+                "windowTo": 163
+              },
+              "pairedLcbVsPrevious": 0.31,
+              "status": "COMPLETED",
+              "taskKey": "cross-zero",
+              "verified": false
+            },
+            "resultSha256": "fc850981225071749cac64b3bf62699e75b97bd4c9756e40c0171f4378bac711",
+            "state": "DONE",
+            "upper": 0.07,
+            "value": 0.02,
+            "verified": false,
+            "windowFrom": 100,
+            "windowTo": 163
+          },
+          "legacy": {
+            "childHash": "d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c",
+            "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+            "details": "历史CONFIRM只读：UNKNOWN_ORIGINAL_PAIR，确认=true，任务=legacy，实验=experiment-legacy，父代=null，子代=d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c，原历序=null…null，原结果SHA256=6ffbf6983ab36f8e3cb6036b966689e3228809ce76f7bb8c2ff0491a66c938e3，确认门原下界（父代/I00/随机标签）=0.31/null/null",
+            "evidenceRole": "HISTORICAL_CONFIRM_READ_ONLY",
+            "experimentId": "experiment-legacy",
+            "label": "legacy",
+            "n": -1,
+            "pairStatus": "UNKNOWN_ORIGINAL_PAIR",
+            "registration": "PENDING",
+            "result": {
+              "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+              "pairedLcbVsPrevious": 0.31,
+              "status": "COMPLETED",
+              "taskKey": "legacy"
+            },
+            "resultSha256": "6ffbf6983ab36f8e3cb6036b966689e3228809ce76f7bb8c2ff0491a66c938e3",
+            "state": "DONE",
+            "value": null,
+            "verified": true
+          },
+          "malformed": {
+            "childHash": "d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c",
+            "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+            "details": "历史CONFIRM只读：UNKNOWN_RESULT_FORMAT，确认=false，任务=malformed，实验=experiment-malformed，父代=null，子代=d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c，原历序=null…null，原结果SHA256=021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96，确认门原下界（父代/I00/随机标签）=null/null/null",
+            "evidenceRole": "HISTORICAL_CONFIRM_READ_ONLY",
+            "experimentId": "experiment-malformed",
+            "label": "malformed",
+            "n": -1,
+            "pairStatus": "UNKNOWN_RESULT_FORMAT",
+            "registration": "PENDING",
+            "result": null,
+            "resultSha256": "021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96",
+            "state": "DONE",
+            "value": null,
+            "verified": false
+          },
+          "negative": {
+            "childHash": "d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c",
+            "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+            "details": "历史CONFIRM只读：ORIGINAL_HISTORICAL_PAIR，确认=false，任务=negative，实验=experiment-negative，父代=fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e，子代=d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c，原历序=100…163，原结果SHA256=4afaa57e849c0cd31eb96f02e4a843ff66264d4a330410659d7dd3e41f1ddb00，确认门原下界（父代/I00/随机标签）=0.31/null/null",
+            "evidenceRole": "HISTORICAL_CONFIRM_READ_ONLY",
+            "experimentId": "experiment-negative",
+            "label": "negative",
+            "lower": -0.12,
+            "metric": "PAIRED_ACT_UTILITY_MINUS_BASE",
+            "n": 64,
+            "pairStatus": "ORIGINAL_HISTORICAL_PAIR",
+            "parentHash": "fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e",
+            "registration": "PENDING",
+            "result": {
+              "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+              "pairedImprovementR31": {
+                "childHash": "d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c",
+                "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+                "evidenceRole": "INDEPENDENT_HISTORICAL_CONFIRM_NOT_PROSPECTIVE",
+                "pairedSelectCompatibleDescription": {
+                  "childHash": "d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c",
+                  "lowerBound": -0.12,
+                  "meanDifference": -0.06,
+                  "metric": "PAIRED_ACT_UTILITY_MINUS_BASE",
+                  "opportunities": 64,
+                  "parentHash": "fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e",
+                  "status": "PROVISIONAL",
+                  "upperBound": -0.02
+                },
+                "parentHash": "fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e",
+                "taskKey": "negative",
+                "windowFrom": 100,
+                "windowTo": 163
+              },
+              "pairedLcbVsPrevious": 0.31,
+              "status": "COMPLETED",
+              "taskKey": "negative",
+              "verified": false
+            },
+            "resultSha256": "4afaa57e849c0cd31eb96f02e4a843ff66264d4a330410659d7dd3e41f1ddb00",
+            "state": "DONE",
+            "upper": -0.02,
+            "value": -0.06,
+            "verified": false,
+            "windowFrom": 100,
+            "windowTo": 163
+          },
+          "positive": {
+            "childHash": "d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c",
+            "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+            "details": "历史CONFIRM只读：ORIGINAL_HISTORICAL_PAIR，确认=true，任务=positive，实验=experiment-positive，父代=fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e，子代=d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c，原历序=100…163，原结果SHA256=d2a6eb37bf9b6557b6d0fc3e81b07bf19911cb19a7c4120bd1d922849691a507，确认门原下界（父代/I00/随机标签）=0.31/null/null",
+            "evidenceRole": "HISTORICAL_CONFIRM_READ_ONLY",
+            "experimentId": "experiment-positive",
+            "label": "positive",
+            "lower": 0.04,
+            "metric": "PAIRED_ACT_UTILITY_MINUS_BASE",
+            "n": 64,
+            "pairStatus": "ORIGINAL_HISTORICAL_PAIR",
+            "parentHash": "fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e",
+            "registration": "PENDING",
+            "result": {
+              "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+              "pairedImprovementR31": {
+                "childHash": "d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c",
+                "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+                "evidenceRole": "INDEPENDENT_HISTORICAL_CONFIRM_NOT_PROSPECTIVE",
+                "pairedSelectCompatibleDescription": {
+                  "childHash": "d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c",
+                  "lowerBound": 0.04,
+                  "meanDifference": 0.09,
+                  "metric": "PAIRED_ACT_UTILITY_MINUS_BASE",
+                  "opportunities": 64,
+                  "parentHash": "fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e",
+                  "status": "PROVISIONAL"
+                },
+                "parentHash": "fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e",
+                "taskKey": "positive",
+                "windowFrom": 100,
+                "windowTo": 163
+              },
+              "pairedLcbVsPrevious": 0.31,
+              "status": "COMPLETED",
+              "taskKey": "positive",
+              "verified": true
+            },
+            "resultSha256": "d2a6eb37bf9b6557b6d0fc3e81b07bf19911cb19a7c4120bd1d922849691a507",
+            "state": "DONE",
+            "upper": null,
+            "value": 0.09,
+            "verified": true,
+            "windowFrom": 100,
+            "windowTo": 163
+          },
+          "wrong-child": {
+            "childHash": "d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c",
+            "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+            "details": "历史CONFIRM只读：UNKNOWN_ORIGINAL_PAIR，确认=true，任务=wrong-child，实验=experiment-wrong-child，父代=null，子代=d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c，原历序=null…null，原结果SHA256=66a476a2e64beeb90e8e3caeb9d2103102a7baa7e457afa284bbf2f26cbc4e01，确认门原下界（父代/I00/随机标签）=0.31/null/null",
+            "evidenceRole": "HISTORICAL_CONFIRM_READ_ONLY",
+            "experimentId": "experiment-wrong-child",
+            "label": "wrong-child",
+            "n": -1,
+            "pairStatus": "UNKNOWN_ORIGINAL_PAIR",
+            "registration": "PENDING",
+            "result": {
+              "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+              "pairedImprovementR31": {
+                "childHash": "fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e",
+                "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+                "evidenceRole": "INDEPENDENT_HISTORICAL_CONFIRM_NOT_PROSPECTIVE",
+                "pairedSelectCompatibleDescription": {
+                  "childHash": "fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e",
+                  "lowerBound": 0.6,
+                  "meanDifference": 0.7,
+                  "metric": "PAIRED_ACT_UTILITY_MINUS_BASE",
+                  "opportunities": 64,
+                  "parentHash": "fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e",
+                  "status": "PROVISIONAL",
+                  "upperBound": 0.8
+                },
+                "parentHash": "fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e",
+                "taskKey": "wrong-child",
+                "windowFrom": 100,
+                "windowTo": 163
+              },
+              "pairedLcbVsPrevious": 0.31,
+              "status": "COMPLETED",
+              "taskKey": "wrong-child",
+              "verified": true
+            },
+            "resultSha256": "66a476a2e64beeb90e8e3caeb9d2103102a7baa7e457afa284bbf2f26cbc4e01",
+            "state": "DONE",
+            "value": null,
+            "verified": true
+          }
+        }
+      }
+    },
+    "r18": {
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.strategyv2.R344SettlementProjectionTest#actualSqlAndReadOnlyGraphKeepDistinctSettlementStates",
+        "-e",
+        "r30Sandbox",
+        "R344-b08-fbb0185528d84565bc831aed6f5066ee",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiZWM0ZTAwMDQ2ODJjMGU2ZjkwMmMyNDYzYjMzMGRiYTY3YjZhMjk1ZCIsICJzb3VyY2VUcmVlIjogIjc3MDk5MTI3MzU4YTM0ZDA1YjNiYTlhM2M1ZmVmODc0ZmY4YjI0YmQiLCAiYXBrU2hhMjU2IjogIjIzNTRmMGQxNDU5ZWJiNGY5NjM0Yjg3N2ZiM2ZmZWIwNjk1ZDQ5M2VmNGZiNTExMjcxZTkyOTg4OGEwN2VlZWMiLCAicnVuIjogIjQ3MjEwMDE4NzE3IiwgImJhdGNoIjogIkIwOCIsICJjYXNlIjogInIxOCIsICJleGVjdXRpb25JZCI6ICJmYmIwMTg1NTI4ZDg0NTY1YmM4MzFhZWQ2ZjUwNjZlZSIsICJjYXNlSWQiOiAiQjA4LXIxOCJ9",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "exitCode": 0,
+      "log": "b08-native-r18.log",
+      "logSha256": "f098842d69106f9584f099b553fa4fce05c5dc13ab9e8a2f6370af5ee205d914",
+      "readback": {
+        "states": {
+          "awaiting": {
+            "details": "state=BET_AWAITING_SETTLEMENT; settlement requires verified original terminal receipt",
+            "label": "1 REAL待结算",
+            "n": -1,
+            "value": null
+          },
+          "lateFreeze": {
+            "details": "state=SETTLEMENT_IDENTITY_UNKNOWN; settlement requires verified original terminal receipt",
+            "label": "1 REAL结算未验证",
+            "n": -1,
+            "value": null
+          },
+          "loss": {
+            "details": "settlementHash=f00c7850e3b423a927a5aacba545271cb77685583ed499d372cbd898784b5298; tradeId=42; targetIssue=202611270881; pnl=-1.0; state=SETTLED_EXACT; 单次真实结算不代表统计优势",
+            "label": "1 REAL结算",
+            "n": -1,
+            "value": 0
+          },
+          "missing": {
+            "details": "NO_EXACT_ORIGINAL_POLICY_AUTHORIZATION_AND_SETTLEMENT_KEY",
+            "label": "1 REAL缺证",
+            "n": -1,
+            "value": null
+          },
+          "win": {
+            "details": "settlementHash=d0c84abfd67939a9bdda27778d264890025786779288aedacf1f3e5c14f939b7; tradeId=42; targetIssue=202611270881; pnl=1.0; state=SETTLED_EXACT; 单次真实结算不代表统计优势",
+            "label": "1 REAL结算",
+            "n": -1,
+            "value": 1
+          },
+          "wrongAuthorization": {
+            "details": "NO_EXACT_ORIGINAL_POLICY_AUTHORIZATION_AND_SETTLEMENT_KEY",
+            "label": "1 REAL缺证",
+            "n": -1,
+            "value": null
+          },
+          "wrongExperiment": {
+            "details": "NO_EXACT_ORIGINAL_POLICY_AUTHORIZATION_AND_SETTLEMENT_KEY",
+            "label": "1 REAL缺证",
+            "n": -1,
+            "value": null
+          },
+          "wrongTerminal": {
+            "details": "state=SETTLEMENT_IDENTITY_UNKNOWN; settlement requires verified original terminal receipt",
+            "label": "1 REAL结算未验证",
+            "n": -1,
+            "value": null
+          }
+        }
+      }
+    }
+  },
+  "failures": {
+    "cost": {
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.R344B08MatrixNativeTest#objectCostsKeepWorkerAndAttemptIdentityAcrossRetry",
+        "-e",
+        "r30Sandbox",
+        "R344-b08-d5403e78916745d2bf8149e8256e684c",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiZWM0ZTAwMDQ2ODJjMGU2ZjkwMmMyNDYzYjMzMGRiYTY3YjZhMjk1ZCIsICJzb3VyY2VUcmVlIjogIjc3MDk5MTI3MzU4YTM0ZDA1YjNiYTlhM2M1ZmVmODc0ZmY4YjI0YmQiLCAiYXBrU2hhMjU2IjogIjIzNTRmMGQxNDU5ZWJiNGY5NjM0Yjg3N2ZiM2ZmZWIwNjk1ZDQ5M2VmNGZiNTExMjcxZTkyOTg4OGEwN2VlZWMiLCAicnVuIjogIjQ3MjEwMDE4NzE3IiwgImJhdGNoIjogIkIwOCIsICJjYXNlIjogImNvc3QiLCAiZXhlY3V0aW9uSWQiOiAiZDU0MDNlNzg5MTY3NDVkMmJmODE0OWU4MjU2ZTY4NGMiLCAiY2FzZUlkIjogIkIwOC1jb3N0In0=",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "error": "FIELD211_B01_INSTRUMENTATION_FAILED",
+      "exitCode": null
+    },
+    "table": {
+      "argv": [
+        "adb",
+        "-s",
+        "emulator-5554",
+        "shell",
+        "am",
+        "instrument",
+        "-w",
+        "-r",
+        "-e",
+        "class",
+        "com.ethk3.novaonepro.R344B08MatrixNativeTest#tableNavigationFollowsActualBoundariesAndReopensFilter",
+        "-e",
+        "r30Sandbox",
+        "R344-b08-8548dd377a8a4f1da7dae86cc0ac1237",
+        "-e",
+        "field173Context",
+        "eyJzb3VyY2VDb21taXQiOiAiZWM0ZTAwMDQ2ODJjMGU2ZjkwMmMyNDYzYjMzMGRiYTY3YjZhMjk1ZCIsICJzb3VyY2VUcmVlIjogIjc3MDk5MTI3MzU4YTM0ZDA1YjNiYTlhM2M1ZmVmODc0ZmY4YjI0YmQiLCAiYXBrU2hhMjU2IjogIjIzNTRmMGQxNDU5ZWJiNGY5NjM0Yjg3N2ZiM2ZmZWIwNjk1ZDQ5M2VmNGZiNTExMjcxZTkyOTg4OGEwN2VlZWMiLCAicnVuIjogIjQ3MjEwMDE4NzE3IiwgImJhdGNoIjogIkIwOCIsICJjYXNlIjogInRhYmxlIiwgImV4ZWN1dGlvbklkIjogIjg1NDhkZDM3N2E4YTRmMWRhN2RhZTg2Y2MwYWMxMjM3IiwgImNhc2VJZCI6ICJCMDgtdGFibGUifQ==",
+        "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+      ],
+      "error": "FIELD211_B01_INSTRUMENTATION_FAILED",
+      "exitCode": null
+    }
+  },
+  "run": "47210018717",
+  "sourceCommit": "ec4e0004682c0e6f902c2463b330dba67b6a295d",
+  "sourceTree": "77099127358a34d05b3ba9a3c5fef874ff8b24bd"
+}

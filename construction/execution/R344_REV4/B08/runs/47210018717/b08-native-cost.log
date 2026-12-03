@@ -1,0 +1,91 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B08MatrixNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.R344B08MatrixNativeTest:
+INSTRUMENTATION_STATUS: test=objectCostsKeepWorkerAndAttemptIdentityAcrossRetry
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"ec4e0004682c0e6f902c2463b330dba67b6a295d","sourceTree":"77099127358a34d05b3ba9a3c5fef874ff8b24bd","apkSha256":"2354f0d1459ebb4f9634b877fb3ffeb0695d493ef4fb511271e929888a07eeec","run":"47210018717","batch":"B08","case":"cost","executionId":"d5403e78916745d2bf8149e8256e684c","caseId":"B08-cost","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B08MatrixNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.util.concurrent.ExecutionException: java.lang.AssertionError
+	at java.util.concurrent.FutureTask.report(FutureTask.java:122)
+	at java.util.concurrent.FutureTask.get(FutureTask.java:205)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest.lambda$objectCostsKeepWorkerAndAttemptIdentityAcrossRetry$7(R344B08MatrixNativeTest.java:131)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest$$ExternalSyntheticLambda4.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest.objectCostsKeepWorkerAndAttemptIdentityAcrossRetry(R344B08MatrixNativeTest.java:105)
+	... 32 trimmed
+Caused by: java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest.costAttempt(R344B08MatrixNativeTest.java:175)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest.lambda$objectCostsKeepWorkerAndAttemptIdentityAcrossRetry$5(R344B08MatrixNativeTest.java:129)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest$$ExternalSyntheticLambda9.run(D8$$SyntheticClass:0)
+	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+	at java.lang.Thread.run(Thread.java:1012)
+
+INSTRUMENTATION_STATUS: stream=
+Error in objectCostsKeepWorkerAndAttemptIdentityAcrossRetry(com.ethk3.novaonepro.R344B08MatrixNativeTest):
+java.util.concurrent.ExecutionException: java.lang.AssertionError
+	at java.util.concurrent.FutureTask.report(FutureTask.java:122)
+	at java.util.concurrent.FutureTask.get(FutureTask.java:205)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest.lambda$objectCostsKeepWorkerAndAttemptIdentityAcrossRetry$7(R344B08MatrixNativeTest.java:131)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest$$ExternalSyntheticLambda4.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest.objectCostsKeepWorkerAndAttemptIdentityAcrossRetry(R344B08MatrixNativeTest.java:105)
+	... 32 trimmed
+Caused by: java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest.costAttempt(R344B08MatrixNativeTest.java:175)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest.lambda$objectCostsKeepWorkerAndAttemptIdentityAcrossRetry$5(R344B08MatrixNativeTest.java:129)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest$$ExternalSyntheticLambda9.run(D8$$SyntheticClass:0)
+	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+	at java.lang.Thread.run(Thread.java:1012)
+
+INSTRUMENTATION_STATUS: test=objectCostsKeepWorkerAndAttemptIdentityAcrossRetry
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 117.669
+There was 1 failure:
+1) objectCostsKeepWorkerAndAttemptIdentityAcrossRetry(com.ethk3.novaonepro.R344B08MatrixNativeTest)
+java.util.concurrent.ExecutionException: java.lang.AssertionError
+	at java.util.concurrent.FutureTask.report(FutureTask.java:122)
+	at java.util.concurrent.FutureTask.get(FutureTask.java:205)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest.lambda$objectCostsKeepWorkerAndAttemptIdentityAcrossRetry$7(R344B08MatrixNativeTest.java:131)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest$$ExternalSyntheticLambda4.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest.objectCostsKeepWorkerAndAttemptIdentityAcrossRetry(R344B08MatrixNativeTest.java:105)
+	... 32 trimmed
+Caused by: java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest.costAttempt(R344B08MatrixNativeTest.java:175)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest.lambda$objectCostsKeepWorkerAndAttemptIdentityAcrossRetry$5(R344B08MatrixNativeTest.java:129)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest$$ExternalSyntheticLambda9.run(D8$$SyntheticClass:0)
+	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+	at java.lang.Thread.run(Thread.java:1012)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

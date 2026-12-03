@@ -1,28 +1,442 @@
 {
-  "batch": "B08",
-  "mode": "ENGINEERING_PREFLIGHT",
-  "sourceCommit": "ec4e0004682c0e6f902c2463b330dba67b6a295d",
-  "sourceTree": "77099127358a34d05b3ba9a3c5fef874ff8b24bd",
-  "policyCommit": "7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6",
-  "versionCode": 577311270,
-  "scope": "Original-signed device preflight for gallery, paging and worker timing, plus R11 and R18 regressions.",
-  "deviceCases": {
-    "R344-039": [
-      "gallery-current",
-      "gallery-rejected",
-      "table"
-    ],
-    "R344-040": [
-      "r18"
-    ],
-    "R344-041": [
-      "cost"
-    ],
-    "R344-042": [
-      "r11"
-    ]
+  "sourceCommit": "b81984dfa4a228ebff3249d75ebbbdc5d5c25f63",
+  "mode": "RELEASE",
+  "issues": {
+    "R344-036": {
+      "originIds": [
+        "ST11",
+        "CV04"
+      ],
+      "observedChange": "沿研究输入 pin 重开同版数据与18个原研究帧。十位置训练重开采样、优化、检查点、模型及概率面，再从原预登记模型查赛前冻结调用。",
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputContextR33.java::acquire",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetRuntimeR30.java::step",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetRuntimeR30.java::appendPositionInputs",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetRuntimeR30.java::appendOptimizer",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetStoreR30.java::publicationModelR31",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelSurfaceStoreR30.java::prepareLive",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelSurfaceStoreR30.java::calls",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java::step"
+      ]
+    },
+    "R344-037": {
+      "originIds": [
+        "CV05"
+      ],
+      "observedChange": "在原演化预算事务关联前一代 R08/R09 的来源与下一代实际家族调用和专家选择，按运行、角色、数据、版本和动作原件核对。",
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java::stepBirth",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java::appendNextUseR344",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java::appendAppliedR335",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java::allocationReadbackR335"
+      ]
+    },
+    "R344-038": {
+      "originIds": [
+        "CV06"
+      ],
+      "observedChange": "普通矩阵在可用依赖上按注册轮转。保留反事实原配对入口。SU2 完成的 F15 按提交后实际可见时间绑定同一 genome，未结算时保留游标，并行更新核对原游标。",
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixResearchR30R1.java::produceOrdinary",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixResearchR30R1.java::step",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixTensorR30R1.java::append",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixStoreSU2.java::maintain",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixSnapshotSU2.java::completedF15",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/LegacyGenerationR26.java::compute",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java::paired"
+      ]
+    },
+    "R344-039": {
+      "originIds": [
+        "CV07",
+        "CV12"
+      ],
+      "observedChange": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。表页按过滤条件保存实际页起点。保留原两页、图表 ID 和逐项历史状态。",
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/ChartsActivityR83.java::load",
+        "app/src/main/java/com/ethk3/novaonepro/ChartsActivityR83.java::addPanel",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchTablesActivityR31.java::onCreate",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchVisualDataR82.java::canDraw",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchVisualDataR82.java::drawableSample",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchActivityR30R1.java::addPanel",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ResearchChartViewR82.java::onDraw",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ResearchChartViewR82.java::drawnDataElements"
+      ]
+    },
+    "R344-040": {
+      "originIds": [
+        "CV08"
+      ],
+      "observedChange": "R18 从正式授权、唯一冻结和原结算键回读，保留缺证、等待、赢和亏的不同原因。",
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchProvenanceGraphR30R1.java::appendRealAttributionR343"
+      ]
+    },
+    "R344-041": {
+      "originIds": [
+        "CV09"
+      ],
+      "observedChange": "在原配对回放 worker 单独测量线程 CPU 和单调墙钟，把切片成本和检查点一同提交。重试和失败按原对象单列，投影缺证保留未知。",
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStudyTaskR30R1.java::advanceWithCost",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ImprovementStoreR31.java::commitWithCheckpoint",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ImprovementStoreR31.java::startClock",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java::stored"
+      ]
+    },
+    "R344-042": {
+      "originIds": [
+        "CV13"
+      ],
+      "observedChange": "R11 从原冻结确认结果读取真实配对收益、上下界以及独立验证标记；错子代、旧格式和残缺原件保留原因。",
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java::confirmationPointR11",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java::stored"
+      ]
+    }
   },
-  "hostCases": [
-    "R344-039"
-  ]
+  "fileMap": {
+    "app/build/generated/r967/semantic_manifest.json": {
+      "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
+      "issueIds": [
+        "R344-036",
+        "R344-037",
+        "R344-038",
+        "R344-039",
+        "R344-040",
+        "R344-041",
+        "R344-042"
+      ],
+      "blob": "f118f978c361cfb89f7ed024aee090c5cdf2d4aa"
+    },
+    "app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java": {
+      "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
+      "issueIds": [
+        "R344-036",
+        "R344-037",
+        "R344-038",
+        "R344-039",
+        "R344-040",
+        "R344-041",
+        "R344-042"
+      ],
+      "blob": "e51b7e16ceef865f6d579b0d9c3eb344cf9cb04c"
+    },
+    "app/src/androidTest/java/com/ethk3/novaonepro/R344B08MatrixNativeTest.java": {
+      "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
+      "issueIds": [
+        "R344-036",
+        "R344-037",
+        "R344-038",
+        "R344-039",
+        "R344-040",
+        "R344-041",
+        "R344-042"
+      ],
+      "blob": "8fef251b838e7d5983a12fb83f2c1eb31ad92bb4"
+    },
+    "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R344ConfirmationProjectionTest.java": {
+      "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
+      "issueIds": [
+        "R344-036",
+        "R344-037",
+        "R344-038",
+        "R344-039",
+        "R344-040",
+        "R344-041",
+        "R344-042"
+      ],
+      "blob": "45bea121a9e2d8698794bf636ad0067641dc12ee"
+    },
+    "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R344SettlementProjectionTest.java": {
+      "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
+      "issueIds": [
+        "R344-036",
+        "R344-037",
+        "R344-038",
+        "R344-039",
+        "R344-040",
+        "R344-041",
+        "R344-042"
+      ],
+      "blob": "d20f88f8f60ee43fa13b4fbb40c6b9ea30984147"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ChartsActivityR83.java": {
+      "reason": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。表页按过滤条件保存实际页起点。保留原两页、图表 ID 和逐项历史状态。",
+      "issueIds": [
+        "R344-039"
+      ],
+      "blob": "bdcf9116d08ff952d8da9a91993a6ce2e3dbb35a"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ReleaseManifestR926.java": {
+      "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
+      "issueIds": [
+        "R344-036",
+        "R344-037",
+        "R344-038",
+        "R344-039",
+        "R344-040",
+        "R344-041",
+        "R344-042"
+      ],
+      "blob": "c96cfee9c79cac5d93ceb98daa1a4e92c51d25fd"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ResearchTablesActivityR31.java": {
+      "reason": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。表页按过滤条件保存实际页起点。保留原两页、图表 ID 和逐项历史状态。",
+      "issueIds": [
+        "R344-039"
+      ],
+      "blob": "03a06d3a7fd3e8f39970c3d31d72d40fa2992284"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ResearchVisualDataR82.java": {
+      "reason": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。表页按过滤条件保存实际页起点。保留原两页、图表 ID 和逐项历史状态。",
+      "issueIds": [
+        "R344-039"
+      ],
+      "blob": "12d97c5954fe246089fdd99e155483f53156a833"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchActivityR30R1.java": {
+      "reason": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。表页按过滤条件保存实际页起点。保留原两页、图表 ID 和逐项历史状态。",
+      "issueIds": [
+        "R344-039"
+      ],
+      "blob": "8bfc142613d419e6171c6ad3996e9f4258534045"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/r952/ResearchChartViewR82.java": {
+      "reason": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。表页按过滤条件保存实际页起点。保留原两页、图表 ID 和逐项历史状态。",
+      "issueIds": [
+        "R344-039"
+      ],
+      "blob": "c20db259292e76e8a4863cdf31b15b701e5467d6"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetRuntimeR30.java": {
+      "reason": "沿研究输入 pin 重开同版数据与18个原研究帧。十位置训练重开采样、优化、检查点、模型及概率面，再从原预登记模型查赛前冻结调用。",
+      "issueIds": [
+        "R344-036"
+      ],
+      "blob": "9ac64ef567c717594afa43d46659a568814478c5"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java": {
+      "reason": "在原演化预算事务关联前一代 R08/R09 的来源与下一代实际家族调用和专家选择，按运行、角色、数据、版本和动作原件核对。",
+      "issueIds": [
+        "R344-037"
+      ],
+      "blob": "9737683c4d50f27fb09787a31eb0427fb038219e"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ImprovementStoreR31.java": {
+      "reason": "在原配对回放 worker 单独测量线程 CPU 和单调墙钟，把切片成本和检查点一同提交。重试和失败按原对象单列，投影缺证保留未知。",
+      "issueIds": [
+        "R344-041"
+      ],
+      "blob": "a1e3e4a1af5160b891ddc7ec0de8fc42bf300e61"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/LegacyGenerationR26.java": {
+      "reason": "普通矩阵在可用依赖上按注册轮转。保留反事实原配对入口。SU2 完成的 F15 按提交后实际可见时间绑定同一 genome，未结算时保留游标，并行更新核对原游标。",
+      "issueIds": [
+        "R344-038"
+      ],
+      "blob": "dd74349403173a1756ca371d2fe46156e5255b5e"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixResearchR30R1.java": {
+      "reason": "普通矩阵在可用依赖上按注册轮转。保留反事实原配对入口。SU2 完成的 F15 按提交后实际可见时间绑定同一 genome，未结算时保留游标，并行更新核对原游标。",
+      "issueIds": [
+        "R344-038"
+      ],
+      "blob": "c5367ebd7dbec897a625a179a3d4a90468203007"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixSnapshotSU2.java": {
+      "reason": "普通矩阵在可用依赖上按注册轮转。保留反事实原配对入口。SU2 完成的 F15 按提交后实际可见时间绑定同一 genome，未结算时保留游标，并行更新核对原游标。",
+      "issueIds": [
+        "R344-038"
+      ],
+      "blob": "afebe5dd78bbbaa948ff6969a945d2c435018557"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixStoreSU2.java": {
+      "reason": "普通矩阵在可用依赖上按注册轮转。保留反事实原配对入口。SU2 完成的 F15 按提交后实际可见时间绑定同一 genome，未结算时保留游标，并行更新核对原游标。",
+      "issueIds": [
+        "R344-038"
+      ],
+      "blob": "cace9c25a332e3e60567c31f05491ef73315f2c6"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java": {
+      "reason": "在原演化预算事务关联前一代 R08/R09 的来源与下一代实际家族调用和专家选择，按运行、角色、数据、版本和动作原件核对。",
+      "issueIds": [
+        "R344-037"
+      ],
+      "blob": "1b649df7d25c646f41206e6d8304d56bcd5bb5b4"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputContextR33.java": {
+      "reason": "沿研究输入 pin 重开同版数据与18个原研究帧。十位置训练重开采样、优化、检查点、模型及概率面，再从原预登记模型查赛前冻结调用。",
+      "issueIds": [
+        "R344-036"
+      ],
+      "blob": "6c9295871875df563e324f87c00705601799a9b6"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java": {
+      "reason": "沿研究输入 pin 重开同版数据与18个原研究帧。十位置训练重开采样、优化、检查点、模型及概率面，再从原预登记模型查赛前冻结调用。 在原配对回放 worker 单独测量线程 CPU 和单调墙钟，把切片成本和检查点一同提交。重试和失败按原对象单列，投影缺证保留未知。 R11 从原冻结确认结果读取真实配对收益、上下界以及独立验证标记；错子代、旧格式和残缺原件保留原因。",
+      "issueIds": [
+        "R344-036",
+        "R344-041",
+        "R344-042"
+      ],
+      "blob": "077248a527c8fecfc1f5fba984034b93d6b25b46"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchProvenanceGraphR30R1.java": {
+      "reason": "R18 从正式授权、唯一冻结和原结算键回读，保留缺证、等待、赢和亏的不同原因。",
+      "issueIds": [
+        "R344-040"
+      ],
+      "blob": "bf5494cc73bea3c9041b4b6ae5add264c988b986"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStudyTaskR30R1.java": {
+      "reason": "在原配对回放 worker 单独测量线程 CPU 和单调墙钟，把切片成本和检查点一同提交。重试和失败按原对象单列，投影缺证保留未知。",
+      "issueIds": [
+        "R344-041"
+      ],
+      "blob": "36292aae9f7727ec0553735612d4d742973e396e"
+    },
+    "app/src/test/java/com/ethk3/novaonepro/R344B08MatrixContractTest.java": {
+      "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
+      "issueIds": [
+        "R344-036",
+        "R344-037",
+        "R344-038",
+        "R344-039",
+        "R344-040",
+        "R344-041",
+        "R344-042"
+      ],
+      "blob": "1d72465ad579e4008668d782c3fa93c03077e6bf"
+    },
+    "release/field211_execution_policy.json": {
+      "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
+      "issueIds": [
+        "R344-036",
+        "R344-037",
+        "R344-038",
+        "R344-039",
+        "R344-040",
+        "R344-041",
+        "R344-042"
+      ],
+      "blob": "b8846673223c0d59a8b864b433eafcdc8ff1c4a2"
+    },
+    "release/field211_plan_binding.json": {
+      "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
+      "issueIds": [
+        "R344-036",
+        "R344-037",
+        "R344-038",
+        "R344-039",
+        "R344-040",
+        "R344-041",
+        "R344-042"
+      ],
+      "blob": "7a48e4231d52bfed2df5f699b3f6a78ff768cbff"
+    },
+    "release/r82_training_invalidation.json": {
+      "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
+      "issueIds": [
+        "R344-036",
+        "R344-037",
+        "R344-038",
+        "R344-039",
+        "R344-040",
+        "R344-041",
+        "R344-042"
+      ],
+      "blob": "6ac6dbf338b613bd22af5659bbaeda24abfeceba"
+    },
+    "release/release_identity.properties": {
+      "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
+      "issueIds": [
+        "R344-036",
+        "R344-037",
+        "R344-038",
+        "R344-039",
+        "R344-040",
+        "R344-041",
+        "R344-042"
+      ],
+      "blob": "0af79b71325456da1f95eff98dbffddb2195fbb8"
+    },
+    "release/release_manifest.json": {
+      "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
+      "issueIds": [
+        "R344-036",
+        "R344-037",
+        "R344-038",
+        "R344-039",
+        "R344-040",
+        "R344-041",
+        "R344-042"
+      ],
+      "blob": "d3d050047f8bdbb7a673c4fe1647c0cfd9046913"
+    },
+    "tools/r342/ci_candidate_tests.py": {
+      "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
+      "issueIds": [
+        "R344-036",
+        "R344-037",
+        "R344-038",
+        "R344-039",
+        "R344-040",
+        "R344-041",
+        "R344-042"
+      ],
+      "blob": "08aae4c4de78ae3b9ebaf257139a6146c5fbd329"
+    },
+    "tools/r344/b08_matrix_cases.py": {
+      "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
+      "issueIds": [
+        "R344-036",
+        "R344-037",
+        "R344-038",
+        "R344-039",
+        "R344-040",
+        "R344-041",
+        "R344-042"
+      ],
+      "blob": "ae56e25b99924e8780da348d714a220d26ad0ca6"
+    },
+    "tools/r344/build_identity.py": {
+      "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
+      "issueIds": [
+        "R344-036",
+        "R344-037",
+        "R344-038",
+        "R344-039",
+        "R344-040",
+        "R344-041",
+        "R344-042"
+      ],
+      "blob": "d719470d258cca25c1024028aa187a308fbf86a2"
+    },
+    "tools/r344/case_catalog.py": {
+      "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
+      "issueIds": [
+        "R344-036",
+        "R344-037",
+        "R344-038",
+        "R344-039",
+        "R344-040",
+        "R344-041",
+        "R344-042"
+      ],
+      "blob": "eaa3bf95ef4ad911ddc71095e5e4ee9bacb9340f"
+    },
+    "verification/r36-stubs/com/ethk3/novaonepro/BuildConfig.java": {
+      "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
+      "issueIds": [
+        "R344-036",
+        "R344-037",
+        "R344-038",
+        "R344-039",
+        "R344-040",
+        "R344-041",
+        "R344-042"
+      ],
+      "blob": "31d3847fafb3476f41db42488b71deb4383f6306"
+    }
+  }
 }

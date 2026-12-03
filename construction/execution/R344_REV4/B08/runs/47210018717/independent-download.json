@@ -1,0 +1,31 @@
+{
+  "source": "ec4e0004682c0e6f902c2463b330dba67b6a295d",
+  "run": "47210018717",
+  "versionCode": 577311270,
+  "apkSha256": "2354f0d1459ebb4f9634b877fb3ffeb0695d493ef4fb511271e929888a07eeec",
+  "bytes": 30072869,
+  "originalsZipSha256": "780679f342979c52adf3e809f43bb2021c50ed629a7baf202cc2353786282e53",
+  "signedBuildArchiveSha256": "93a246163ae36b9b1ba9fcceb5e1d139d72e16299131698f9b91f9610f5f89fe",
+  "passed": [
+    "gallery-current",
+    "gallery-rejected",
+    "r11",
+    "r18"
+  ],
+  "failed": {
+    "cost": "FIELD211_B01_INSTRUMENTATION_FAILED",
+    "table": "FIELD211_B01_INSTRUMENTATION_FAILED"
+  },
+  "galleries": {
+    "gallery-current": {
+      "verifiedScreenshotFiles": 47,
+      "tableReceipts": 16,
+      "manifestSha256": "8adeaed41d857dde044fb80bd7bd02dce153da7ef021ec5797d079905533aa2c"
+    },
+    "gallery-rejected": {
+      "verifiedScreenshotFiles": 47,
+      "tableReceipts": 16,
+      "manifestSha256": "dee225955826bcd24fcc13dc2c65fa58a545fb409aa8c403a69de8e74555906b"
+    }
+  }
+}

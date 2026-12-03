@@ -1,0 +1,32 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.Field173ChartGalleryCapture
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.Field173ChartGalleryCapture:
+INSTRUMENTATION_STATUS: test=collectGalleryAndPagedSqlFromActualAndroidOwners
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"ec4e0004682c0e6f902c2463b330dba67b6a295d","sourceTree":"77099127358a34d05b3ba9a3c5fef874ff8b24bd","apkSha256":"2354f0d1459ebb4f9634b877fb3ffeb0695d493ef4fb511271e929888a07eeec","run":"47210018717","batch":"B08","case":"gallery-current","executionId":"950335bd9a444d838d30e410b5eacf65","caseId":"B08-gallery-current","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+INSTRUMENTATION_STATUS: field173Readback={"sourceCommit":"ec4e0004682c0e6f902c2463b330dba67b6a295d","sourceTree":"77099127358a34d05b3ba9a3c5fef874ff8b24bd","apkSha256":"2354f0d1459ebb4f9634b877fb3ffeb0695d493ef4fb511271e929888a07eeec","run":"47210018717","batch":"B08","case":"gallery-current","executionId":"950335bd9a444d838d30e410b5eacf65","caseId":"B08-gallery-current","dataScope":{"role":"SYNTHETIC","target":"202610240025","cutoff":1792772640000,"databaseIdentity":"d9bcab11-8377-4bc0-97da-95f48a2f27a7","notApplicableReason":""},"readback":{"r18ExactRealReceiptTablePresent":false,"gallerySha256":"8adeaed41d857dde044fb80bd7bd02dce153da7ef021ec5797d079905533aa2c","galleryDirectory":"\/storage\/emulated\/0\/Android\/data\/com.starcore.research.r13\/files\/field173-galleries\/R343_950335bd9a444d838d30e410b5eacf65","chartCount":47,"logicalTableCount":16,"scope":"SYNTHETIC_ANDROID_GALLERY_COLLECTION","scenario":"CURRENT"}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"ec4e0004682c0e6f902c2463b330dba67b6a295d","sourceTree":"77099127358a34d05b3ba9a3c5fef874ff8b24bd","apkSha256":"2354f0d1459ebb4f9634b877fb3ffeb0695d493ef4fb511271e929888a07eeec","run":"47210018717","batch":"B08","case":"gallery-current","executionId":"950335bd9a444d838d30e410b5eacf65","caseId":"B08-gallery-current","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":307,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.Field173ChartGalleryCapture
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=collectGalleryAndPagedSqlFromActualAndroidOwners
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 40.496
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1

@@ -1,0 +1,70 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B08MatrixNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.R344B08MatrixNativeTest:
+INSTRUMENTATION_STATUS: test=tableNavigationFollowsActualBoundariesAndReopensFilter
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"ec4e0004682c0e6f902c2463b330dba67b6a295d","sourceTree":"77099127358a34d05b3ba9a3c5fef874ff8b24bd","apkSha256":"2354f0d1459ebb4f9634b877fb3ffeb0695d493ef4fb511271e929888a07eeec","run":"47210018717","batch":"B08","case":"table","executionId":"8548dd377a8a4f1da7dae86cc0ac1237","caseId":"B08-table","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B08MatrixNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=android.database.sqlite.SQLiteException: no such table: r30r1_analysis_run (code 1 SQLITE_ERROR): , while compiling: INSERT INTO r30r1_analysis_run VALUES(?,?,?,?,?,?,?,?,?,?,?,?)
+	at android.database.sqlite.SQLiteConnection.nativePrepareStatement(Native Method)
+	at android.database.sqlite.SQLiteConnection.acquirePreparedStatement(SQLiteConnection.java:1069)
+	at android.database.sqlite.SQLiteConnection.prepare(SQLiteConnection.java:673)
+	at android.database.sqlite.SQLiteSession.prepare(SQLiteSession.java:590)
+	at android.database.sqlite.SQLiteProgram.<init>(SQLiteProgram.java:62)
+	at android.database.sqlite.SQLiteStatement.<init>(SQLiteStatement.java:34)
+	at android.database.sqlite.SQLiteDatabase.executeSql(SQLiteDatabase.java:2088)
+	at android.database.sqlite.SQLiteDatabase.execSQL(SQLiteDatabase.java:2066)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest.lambda$tableNavigationFollowsActualBoundariesAndReopensFilter$2(R344B08MatrixNativeTest.java:50)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest.tableNavigationFollowsActualBoundariesAndReopensFilter(R344B08MatrixNativeTest.java:37)
+
+INSTRUMENTATION_STATUS: stream=
+Error in tableNavigationFollowsActualBoundariesAndReopensFilter(com.ethk3.novaonepro.R344B08MatrixNativeTest):
+android.database.sqlite.SQLiteException: no such table: r30r1_analysis_run (code 1 SQLITE_ERROR): , while compiling: INSERT INTO r30r1_analysis_run VALUES(?,?,?,?,?,?,?,?,?,?,?,?)
+	at android.database.sqlite.SQLiteConnection.nativePrepareStatement(Native Method)
+	at android.database.sqlite.SQLiteConnection.acquirePreparedStatement(SQLiteConnection.java:1069)
+	at android.database.sqlite.SQLiteConnection.prepare(SQLiteConnection.java:673)
+	at android.database.sqlite.SQLiteSession.prepare(SQLiteSession.java:590)
+	at android.database.sqlite.SQLiteProgram.<init>(SQLiteProgram.java:62)
+	at android.database.sqlite.SQLiteStatement.<init>(SQLiteStatement.java:34)
+	at android.database.sqlite.SQLiteDatabase.executeSql(SQLiteDatabase.java:2088)
+	at android.database.sqlite.SQLiteDatabase.execSQL(SQLiteDatabase.java:2066)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest.lambda$tableNavigationFollowsActualBoundariesAndReopensFilter$2(R344B08MatrixNativeTest.java:50)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest.tableNavigationFollowsActualBoundariesAndReopensFilter(R344B08MatrixNativeTest.java:37)
+
+INSTRUMENTATION_STATUS: test=tableNavigationFollowsActualBoundariesAndReopensFilter
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 83.731
+There was 1 failure:
+1) tableNavigationFollowsActualBoundariesAndReopensFilter(com.ethk3.novaonepro.R344B08MatrixNativeTest)
+android.database.sqlite.SQLiteException: no such table: r30r1_analysis_run (code 1 SQLITE_ERROR): , while compiling: INSERT INTO r30r1_analysis_run VALUES(?,?,?,?,?,?,?,?,?,?,?,?)
+	at android.database.sqlite.SQLiteConnection.nativePrepareStatement(Native Method)
+	at android.database.sqlite.SQLiteConnection.acquirePreparedStatement(SQLiteConnection.java:1069)
+	at android.database.sqlite.SQLiteConnection.prepare(SQLiteConnection.java:673)
+	at android.database.sqlite.SQLiteSession.prepare(SQLiteSession.java:590)
+	at android.database.sqlite.SQLiteProgram.<init>(SQLiteProgram.java:62)
+	at android.database.sqlite.SQLiteStatement.<init>(SQLiteStatement.java:34)
+	at android.database.sqlite.SQLiteDatabase.executeSql(SQLiteDatabase.java:2088)
+	at android.database.sqlite.SQLiteDatabase.execSQL(SQLiteDatabase.java:2066)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest.lambda$tableNavigationFollowsActualBoundariesAndReopensFilter$2(R344B08MatrixNativeTest.java:50)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest.tableNavigationFollowsActualBoundariesAndReopensFilter(R344B08MatrixNativeTest.java:37)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1
