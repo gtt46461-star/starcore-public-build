@@ -478,6 +478,230 @@ public final class R343TrainingNativeTest {
         }
     }
 
+    private static final String ROLL_SNAPSHOT = "r344_b07_version";
+
+    private static org.json.JSONObject snapshot(DbStore store) throws Exception {
+        String sql = "SELECT v.version_id,v.candidate_id,v.protocol_hash,v.input_hash,v.state,v.next_index,v.prefix_hash,"
+                + "v.checkpoint_generation,v.checkpoint_hash,v.model_hash,v.receipt_hash,v.optimizer_steps,v.receipt_json,"
+                + "t.task_id,t.generation,t.cursor,t.lease_owner,t.status FROM " + RollingLearnerR343.VERSION
+                + " v JOIN " + ResearchTaskQueueR967.TABLE + " t ON t.authority_ref=v.version_id AND t.kind=? WHERE v.version_id=?";
+        try (Cursor c = store.readable().rawQuery(sql, new String[]{RollingLearnerR343.KIND,store.getState(ROLL_SNAPSHOT,"")})) {
+            if (!c.moveToFirst()) throw new AssertionError("Original rolling task and version not found");
+            org.json.JSONObject out = new org.json.JSONObject();
+            for (int i = 0; i < c.getColumnCount(); i++) {
+                out.put(c.getColumnName(i), c.getType(i)==Cursor.FIELD_TYPE_INTEGER ? (Object)c.getLong(i) : c.getString(i));
+            }
+            out.put("pid",android.os.Process.myPid());
+            out.put("featureRows",R343RollingNativeTest.scalar(store.readable(),"SELECT count(*) FROM "
+                    + RollingLearnerR343.FEATURE + " WHERE version_id=?",new String[]{c.getString(0)}));
+            return out;
+        }
+    }
+
+    private static void rollingTick(DbStore store) {
+        R344B05CheckpointNativeTest.drainWriter(store);
+        ResearchWorkBudgetR927.Scope budget = ResearchWorkBudgetR927.enter(1300);
+        try { RollingLearnerR343.drainOne(store, System.nanoTime()+1_300_000_000L); }
+        finally { ResearchWorkBudgetR927.leave(budget); }
+        SystemClock.sleep(260L);
+    }
+
+    @Test public void prepareIdenticalRollingRecoveryInputs() throws Exception {
+        Field173NativeEvidence.run((app, checks) -> {
+            DbStore store = open(app);
+            try {
+                String learner = provisionIndependentLinear(store, checks);
+                finishIndependentLinear(store, checks, learner);
+                String target = com.ethk3.novaonepro.ShadowCycleAndroidTest.settleNextEngineeringShadowAfterLearning(store);
+                SQLiteDatabase db = store.readable();
+                long end = SystemClock.elapsedRealtime()+180_000L;
+                for (;;) {
+                    try (Cursor c = db.rawQuery("SELECT version_id,state,next_index FROM " + RollingLearnerR343.VERSION
+                            + " WHERE candidate_id=? AND cutoff_issue=?",new String[]{learner,target})) {
+                        if (c.moveToFirst()) {
+                            checks.equal("FEATURES",c.getString(1),"Prepared rolling version at the durable feature boundary");
+                            checks.equal(0,c.getInt(2),"Initial feature prefix is empty");
+                            store.setState(ROLL_SNAPSHOT,c.getString(0));
+                            break;
+                        }
+                    }
+                    checks.require(SystemClock.elapsedRealtime()<end,"Same learner must bind the completed settlement");
+                    rollingTick(store);
+                }
+                // Replaying the exact observation verifies the existing event. Altering its draw must fail.
+                String settlement;
+                long completed;
+                try (Cursor c=db.rawQuery("SELECT settlement_hash,completed_at FROM "+RollingLearnerR343.EVENT+" WHERE target_issue=?",
+                        new String[]{target})) {
+                    checks.require(c.moveToFirst(),"Original completed event");
+                    settlement=c.getString(0); completed=c.getLong(1);
+                }
+                Models.Draw observed=store.getDrawByIssue(target);
+                store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("B07_REPEAT_EVENT",tx->{
+                    RollingLearnerR343.settled(tx,observed,settlement,completed);
+                    return 0;
+                });
+                checks.equal(1L,R343RollingNativeTest.scalar(db,"SELECT count(*) FROM "+RollingLearnerR343.EVENT+" WHERE target_issue=?",new String[]{target}),"Repeat produced one event");
+                int tmp=observed.numbers[0];observed.numbers[0]=observed.numbers[1];observed.numbers[1]=tmp;
+                try {
+                    store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("B07_CHANGED_EVENT",tx->{
+                        RollingLearnerR343.settled(tx,observed,settlement,completed);return 0;
+                    });
+                    throw new AssertionError("Changed observation should fail");
+                } catch (RuntimeException expected) {
+                    Throwable cause=expected;
+                    while(cause!=null&&!String.valueOf(cause.getMessage()).contains("ROLLING_EVENT_REPLAY_DRIFT"))cause=cause.getCause();
+                    checks.require(cause!=null,"Same-issue different hash must trigger the original drift refusal");
+                    checks.record("changedDraw",cause.getMessage());
+                }
+                String version=store.getState(ROLL_SNAPSHOT,"");
+                String rejected=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("B07_PRIOR_ROLLING_LEASE",tx->{
+                    ResearchTaskQueueR967.Lease first=ResearchTaskQueueR967.claimFor(tx,RollingLearnerR343.KIND,version,System.currentTimeMillis());
+                    if(first==null || !ResearchTaskQueueR967.yield(tx,first,first.cursor,"B07_ENGINEERING_YIELD",0))throw new AssertionError("First original claim");
+                    ResearchTaskQueueR967.Lease second=ResearchTaskQueueR967.claimFor(tx,RollingLearnerR343.KIND,version,System.currentTimeMillis());
+                    if(second==null || first.generation>=second.generation)throw new AssertionError("Reclaimed queue generation");
+                    String reason;
+                    try{ResearchTaskQueueR967.complete(tx,first,hash("late writer"));throw new AssertionError("Stale owner completed");}
+                    catch(IllegalStateException stale){reason=stale.getMessage();}
+                    if(!ResearchTaskQueueR967.owns(tx,second) || !ResearchTaskQueueR967.yield(tx,second,second.cursor,"B07_RELEASE_VALID_LEASE",0))
+                        throw new AssertionError("Late owner changed the new claim");
+                    return reason;
+                });
+                checks.equal("R967_STALE_TASK_LEASE",rejected,"Previous generation cannot commit");
+                checks.record("staleLease",rejected);
+                checks.record("initial",snapshot(store));
+                database(checks,db,target);
+            } finally { store.close(); }
+        });
+    }
+
+    /** Copy only the closed engineering input before either run consumes it. Both tasks retain their original identities. */
+    @Test public void cloneClosedRollingControlInput() throws Exception {
+        Field173NativeEvidence.run((app,checks)->{
+            String source=androidx.test.platform.app.InstrumentationRegistry.getArguments().getString("b07ControlSource","");
+            String target=androidx.test.platform.app.InstrumentationRegistry.getArguments().getString("r30Sandbox","");
+            checks.require(source.matches("R344-b07-roll-[a-f0-9]{32}") && target.equals(source+"-control"),
+                    "Source and target must be separate isolated rolling test scopes");
+            java.nio.file.Path dest=new java.io.File(app.getApplicationInfo().dataDir).getCanonicalFile().toPath();
+            java.nio.file.Path base=dest.getParent().getParent();
+            checks.equal("r30-instrumentation",base.getFileName().toString(),"Test-scoped root");
+            java.nio.file.Path old=base.resolve(source).resolve(app.getPackageName());
+            int files=0;
+            for (String dir:new String[]{"databases","files","no_backup"}) {
+                java.nio.file.Path from=old.resolve(dir);
+                if (!java.nio.file.Files.isDirectory(from)) continue;
+                try (java.util.stream.Stream<java.nio.file.Path> entries=java.nio.file.Files.walk(from)) {
+                    for (java.util.Iterator<java.nio.file.Path> it=entries.iterator();it.hasNext();) {
+                        java.nio.file.Path item=it.next(), local=dest.resolve(dir).resolve(from.relativize(item));
+                        checks.require(!java.nio.file.Files.isSymbolicLink(item),"No symlinks in control copy");
+                        if(java.nio.file.Files.isDirectory(item)) java.nio.file.Files.createDirectories(local);
+                        else {
+                            java.nio.file.Files.copy(item,local);
+                            files++;
+                        }
+                    }
+                }
+            }
+            DbStore store=open(app);
+            try {
+                checks.require(files>0,"Read actual closed input files");
+                checks.record("initial",snapshot(store));
+                checks.record("files",files);
+                database(checks,store.readable(),store.getLatestDrawIssue());
+            } finally {store.close();}
+        });
+    }
+
+    private static final String FAULT_TRIGGER="r344_b07_rolling_fault";
+
+    @Test public void interruptOriginalRollingTransaction() throws Exception {
+        String phase=androidx.test.platform.app.InstrumentationRegistry.getArguments().getString("b07Phase","");
+        boolean feature=phase.startsWith("feature-");
+        boolean committed=phase.endsWith("-committed");
+        java.util.Set<String> allowed=new java.util.HashSet<>();
+        for(String lane:new String[]{"feature","training"})for(String point:new String[]{"prepared","precommit","committed"})
+            allowed.add(lane+"-"+point);
+        if(!allowed.contains(phase))throw new AssertionError("Unknown fault boundary");
+        final DbStore[] owner=new DbStore[1];
+        final org.json.JSONObject[] before=new org.json.JSONObject[1];
+        Field173NativeEvidence.run((app,checks)->{
+            DbStore store=open(app);owner[0]=store;
+            store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("B07_DISARM_REOPENED_FAULT",db->{db.execSQL("DROP TRIGGER IF EXISTS "+FAULT_TRIGGER);return 0;});
+            long end=SystemClock.elapsedRealtime()+210_000L;
+            org.json.JSONObject v=snapshot(store);
+            while (!feature && "FEATURES".equals(v.getString("state")) && SystemClock.elapsedRealtime()<end) {
+                rollingTick(store);v=snapshot(store);
+            }
+            checks.equal(feature?"FEATURES":"TRAINING",v.getString("state"),"Reopen the requested phase on the same version");
+            checks.equal(v.getLong("next_index"),v.getLong("featureRows"),"Prefix and actual persisted feature pages");
+            before[0]=v;
+            checks.record("before",v);
+            checks.record("phase",phase);
+            if(committed){
+                for(;;){
+                    checks.require(SystemClock.elapsedRealtime()<end,"Fresh owner must commit the next rolling page");
+                    rollingTick(store);
+                    org.json.JSONObject now=snapshot(store);
+                    String column=feature?"next_index":"checkpoint_generation";
+                    if(now.getLong(column)>v.getLong(column)){
+                        checks.require(now.getLong("generation")>v.getLong("generation"),"Renewed task generation");
+                        checks.record("after",now);break;
+                    }
+                }
+            }
+            database(checks,store.readable(),store.getLatestDrawIssue());
+        });
+        DbStore store=owner[0];
+        if(committed){store.close();android.os.Process.killProcess(android.os.Process.myPid());throw new AssertionError("SIGKILL returned");}
+        SQLiteDatabase writer=store.coordinatorForResearchR952().writable();
+        writer.setCustomScalarFunction("r344_b07_kill", state->{
+            if(!writer.inTransaction())throw new AssertionError("Must be inside the real rolling writer");
+            android.os.Bundle signal=new android.os.Bundle();
+            signal.putString("b07RollingFault",state);
+            androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().sendStatus(63,signal);
+            android.os.Process.killProcess(android.os.Process.myPid());
+            throw new AssertionError("SIGKILL returned");
+        });
+        String version=before[0].getString("version_id");
+        if(!version.matches("[a-f0-9]{64}"))throw new AssertionError("Invalid original rolling identity");
+        String clause;
+        if(feature && phase.endsWith("-prepared"))clause="BEFORE INSERT ON "+RollingLearnerR343.FEATURE;
+        else if(feature)clause="AFTER UPDATE OF next_index ON "+RollingLearnerR343.VERSION;
+        else clause=(phase.endsWith("-prepared")?"BEFORE":"AFTER")+" UPDATE OF checkpoint_generation ON "+RollingLearnerR343.VERSION;
+        store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("B07_ARM_ROLLING_FAULT",tx->{
+            tx.execSQL("CREATE TRIGGER "+FAULT_TRIGGER+" "+clause+" WHEN NEW.version_id='"+version+"' BEGIN SELECT r344_b07_kill("
+                    +"(SELECT json_object('phase','"+phase+"','task',task_id,'owner',lease_owner,'generation',generation,'pid',"+android.os.Process.myPid()+") FROM "
+                    +ResearchTaskQueueR967.TABLE+" WHERE authority_ref=NEW.version_id AND kind='"+RollingLearnerR343.KIND+"')); END");
+            return 0;
+        });
+        long end=SystemClock.elapsedRealtime()+120_000L;
+        while(SystemClock.elapsedRealtime()<end)rollingTick(store);
+        throw new AssertionError("Rolling writer did not reach the requested commit boundary");
+    }
+
+    @Test public void finishRollingAfterRestartOrOnContinuousControl() throws Exception {
+        Field173NativeEvidence.run((app,checks)->{
+            DbStore store=open(app);
+            try {
+                org.json.JSONObject before=snapshot(store);
+                checks.record("before",before);
+                long end=SystemClock.elapsedRealtime()+290_000L;
+                org.json.JSONObject next=before;
+                while(!"COMPLETE".equals(next.getString("state"))&&SystemClock.elapsedRealtime()<end){
+                    rollingTick(store);next=snapshot(store);
+                }
+                checks.equal("COMPLETE",next.getString("state"),"Finished numerical rolling task");
+                org.json.JSONObject receipt=new org.json.JSONObject(next.getString("receipt_json"));
+                checks.equal(120,receipt.getInt("validationN"),"Exact validation tape");
+                checks.equal(0,receipt.getInt("formalFutureCount"),"No independent evaluations claimed");
+                checks.require(receipt.getLong("optimizerSteps")>0,"Actual optimizer work");
+                checks.equal(hash(next.getString("receipt_json")),next.getString("receipt_hash"),"Actual receipt hash");
+                checks.record("end",next);
+                database(checks,store.readable(),store.getLatestDrawIssue());
+            } finally {store.close();}
+        });
+    }
+
     private static RuntimeException rejection(String type, DatabaseCoordinator.CommitOutcome outcome, Throwable cause) {
         return new DatabaseCoordinator.WriteRejectedR31(type, "CP12_TRAIN_FEATURE_PAGE", "ADMISSION", outcome, cause);
     }

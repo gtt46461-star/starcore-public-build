@@ -16,10 +16,17 @@ METHODS = {
     "teacher": "strategyv2.R344B07EvolutionNativeTest#originalTeacherTrainsAndRejectsWrongDependenciesAndLateInputs",
     "rolling": "r952.R343TrainingNativeTest#learnedFamilyRollsAfterAnOwnedPredictAndSettleCycle",
 }
+PHASES = [lane + "-" + point for lane in ("feature","training") for point in ("prepared","precommit","committed")]
+ROLLING = "r952.R343TrainingNativeTest#"
+METHODS.update({"roll-input":ROLLING+"prepareIdenticalRollingRecoveryInputs",
+                "roll-control-copy":ROLLING+"cloneClosedRollingControlInput",
+                **{phase:ROLLING+"interruptOriginalRollingTransaction" for phase in PHASES},
+                "roll-reopen":ROLLING+"finishRollingAfterRestartOrOnContinuousControl",
+                "roll-control":ROLLING+"finishRollingAfterRestartOrOnContinuousControl"})
 FORMAL = {
     "R344-032": ("field211-b07-creation-routes-valid.json", "field211-b07-creation-routes-reject.json", ("graph","transfer")),
     "R344-033": ("b07-typed-transfer-valid.json", "b07-typed-transfer-reject.json", ("transfer",)),
-    "R344-034": ("b07-rolling-valid.json", "b07-rolling-reject.json", ("rolling",)),
+    "R344-034": ("b07-rolling-valid.json", "b07-rolling-reject.json", ("rolling","roll-input","roll-control-copy",*PHASES,"roll-reopen","roll-control")),
     "R344-035": ("b07-original-teacher-valid.json", "b07-original-teacher-reject.json", ("teacher",)),
 }
 
@@ -57,9 +64,14 @@ def stored(path, value):
 
 
 def original(raw, case, binding):
-    adjacent("b01_report_cases").verify_native_log(raw)
+    if case in PHASES:
+        require(re.search(rb"Process crashed|process died",raw,re.I) and b"SIGKILL returned" not in raw and b"FAILURES!!!" not in raw,"INTERRUPTION_"+case)
+    else:
+        adjacent("b01_report_cases").verify_native_log(raw)
     sample = adjacent("b03_scheduler_cases").case_readback(raw, case, binding)
     require(sample["dataScope"]["role"] == "ENGINEERING_SYNTHETIC", "SCOPE_" + case)
+    if case in PHASES and not case.endswith("-committed"):
+        sample["readback"]["transaction"] = adjacent("b03_scheduler_cases").status(raw,"b07RollingFault")
     return {"scope":sample["dataScope"],"readback":sample["readback"]}
 
 
@@ -129,14 +141,23 @@ def run_device(serial, build, output):
     training = adjacent("b06_training_cases")
     inherited = {"b06-" + key:training.TEST_CLASS + method for key,method in training.METHODS.items()}
     shared = "R344-b07-restart-" + uuid.uuid4().hex
+    rolling_scope = "R344-b07-roll-" + uuid.uuid4().hex
     cases, failures = {}, {}
     for case, method in {**METHODS, **inherited}.items():
         prior = case.removeprefix("b06-")
         previous = case in inherited
         scope = shared if previous and prior in (*training.DEATH_CASES, "restart") else "R344-b07-" + uuid.uuid4().hex
+        if case in PHASES or case in ("roll-input","roll-reopen"):
+            scope = rolling_scope
+        elif case in ("roll-control","roll-control-copy"):
+            scope = rolling_scope + "-control"
         event_name = prior if previous else case
         argv = instrument_command(serial,method,scope)
         argv[-1:-1] = ["-e","field173Context",base64.urlsafe_b64encode(json.dumps(dict(binding,case=event_name)).encode()).decode()]
+        if case == "roll-control-copy":
+            argv[-1:-1] = ["-e","b07ControlSource",rolling_scope]
+        elif case in PHASES:
+            argv[-1:-1] = ["-e","b07Phase",case]
         try:
             if previous:
                 archive_input(serial,output,prior,scope,binding,training)
@@ -144,7 +165,7 @@ def run_device(serial, build, output):
             result = subprocess.run(argv,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,
                                     timeout=3900 if prior=="owner" else 1500)
             (output / log(case)).write_bytes(result.stdout)
-            if not previous or prior not in training.DEATH_CASES:
+            if case not in PHASES and (not previous or prior not in training.DEATH_CASES):
                 result.check_returncode()
             observed = training.read_case(result.stdout,prior,binding) if previous else original(result.stdout,case,binding)
             cases[case] = dict(observed,argv=argv,exitCode=result.returncode,logSha256=digest(result.stdout))
@@ -173,9 +194,43 @@ def project_formal_originals(current,get,apk,run):
         method = training.TEST_CLASS + training.METHODS[prior] if inherited else METHODS[case]
         require(all(sample[k] == v for k,v in parsed.items()) and sample["logSha256"] == digest(raw)
                 and sample["argv"][3:6] == ["shell","am","instrument"] and "com.ethk3.novaonepro."+method in sample["argv"]
-                and (sample["exitCode"] == 0 or inherited and prior in training.DEATH_CASES), "COMMAND_" + case)
+                and (sample["exitCode"] == 0 or case in PHASES or inherited and prior in training.DEATH_CASES), "COMMAND_" + case)
         if not inherited:
             stages(case,parsed["readback"])
+    def witness(case, key):
+        return native["cases"][case]["readback"][key]
+    initial = witness("roll-input","initial")
+    clone = witness("roll-control-copy","initial")
+    require(witness("roll-input","staleLease")=="R967_STALE_TASK_LEASE" and
+            "ROLLING_EVENT_REPLAY_DRIFT" in witness("roll-input","changedDraw"),"ORIGINAL_REFUSALS")
+    identifiers = ("version_id","candidate_id","protocol_hash","input_hash","task_id")
+    content = ("state","next_index","featureRows","prefix_hash","checkpoint_generation","checkpoint_hash","cursor")
+    require(all(initial[k]==clone[k] for k in identifiers+content), "IDENTICAL_COLD_INPUTS")
+    pids = set()
+    prior = initial
+    for phase in PHASES:
+        before = witness(phase,"before")
+        require(before["pid"] not in pids and all(before[k]==initial[k] for k in identifiers),"NEW_PROCESS_SAME_BINDINGS_"+phase)
+        pids.add(before["pid"])
+        if phase != "training-prepared":
+            require(all(before[k]==prior[k] for k in content), "DURABLE_BOUNDARY_"+phase)
+        if phase.endswith("-committed"):
+            after=witness(phase,"after")
+            field="next_index" if phase.startswith("feature-") else "checkpoint_generation"
+            require(after[field]>before[field] and after["generation"]>before["generation"],"COMMIT_WITH_NEW_LEASE_"+phase)
+            prior=after
+        else:
+            tx=witness(phase,"transaction")
+            require(tx["task"]==before["task_id"] and tx["generation"]>before["generation"]
+                    and tx["phase"]==phase and tx["pid"]==before["pid"] and tx["owner"],"ACTUAL_WRITER_DEATH_"+phase)
+            prior=before
+    reopened=witness("roll-reopen","before")
+    require(reopened["pid"] not in pids and all(reopened[k]==prior[k] for k in identifiers+content),"FINAL_REOPEN")
+    completed=witness("roll-reopen","end")
+    control=witness("roll-control","end")
+    require(all(completed[k]==control[k] for k in identifiers+("receipt_hash","receipt_json","model_hash","optimizer_steps","prefix_hash")) and
+            completed["state"]==control["state"]=="COMPLETE" and completed["optimizer_steps"]>0 and
+            checked(json.loads(completed["receipt_json"])["predictionHash"]), "CONTINUOUS_AND_RECOVERED_IDENTICAL")
     results = {}
     for card,(positive,negative,cases) in FORMAL.items():
         for polarity,filename in (("positive",positive),("negative",negative)):
