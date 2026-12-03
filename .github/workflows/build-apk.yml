@@ -1,7 +1,7 @@
-name: B06 replay signed 260 training owner and inspect its scoped database
+name: B06 signed 260 disposable writer contention thread readback
 on:
   push:
-    branches: [diagnostic/r344-b06-owner-260]
+    branches: [diagnostic/r344-b06-writer-260]
     paths: [.github/workflows/build-apk.yml]
 permissions:
   contents: read
@@ -42,7 +42,7 @@ jobs:
           async function main() {
             const name = 'owner-snapshot-' + process.argv[2];
             fs.mkdirSync(name, {recursive:true});
-            const files = ['instrument.log','live.log','runtime.log'].map(file => {
+            const files = ['instrument.log','live.log','runtime.log','writer-threads.log'].map(file => {
               const target = name + '/' + file;
               fs.copyFileSync('evidence/' + file, target);
               return target;
@@ -54,6 +54,15 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+          cat > filter-trace.py <<'PYTHON'
+          import re,sys
+          data=sys.stdin.read()
+          parts=re.split(r'(?m)(?=^"[^"\n]+".*\btid=)',data)
+          for part in parts:
+              if part.startswith('"') and 'com.ethk3.novaonepro' in part and any(tag in part for tag in
+                      ('DatabaseCoordinator','ResearchPoolR27','RuntimeCoordinatorR26','ResearchSchemaCoordinator','SQLiteConnection')):
+                  print('\n'.join(part.splitlines()[:48]))
+          PYTHON
           cat > scoped-read.sh <<'SH'
           set -eu
           adb root
@@ -62,10 +71,11 @@ jobs:
           adb install tests.apk
           identity=$(printf '%s' '{"sourceCommit":"83359b51430446a8eb97d630c2babe8e8d68cc4b","sourceTree":"cd64dad9f099239610dcc4ac6c9ac139240ad7f5","apkSha256":"84e2918401aeda37223a563908c6ff5889e41bd1270a32ded27d99fef2544956","run":"47056363128","batch":"B06","case":"owner"}' | base64 -w0)
           package=com.starcore.research.r13
-          scope=R344-b06-owner-replay-260
+          scope=R344-b06-writer-replay-260
           target=/data/user/0/$package/no_backup/r30-instrumentation/$scope/$package
           adb shell am instrument -w -r -e class 'com.ethk3.novaonepro.r952.R344B06TrainingNativeTest#runtimeOwnerTrainsAndFreezesIndependentFamilies' -e r30Sandbox "$scope" -e field173Context "$identity" "$package.test/com.ethk3.novaonepro.R30FaultAndroidRunner" > evidence/instrument.log 2>&1 &
           client=$!
+          touch evidence/writer-threads.log
           tick=0
           while kill -0 "$client" 2>/dev/null; do
             sleep 25
@@ -73,7 +83,18 @@ jobs:
             adb shell "sqlite3 -readonly '$target/databases/binance_k3_nova_one_pro_v57.db' 'select task_id,status,steps,blocked_reason from r26_task where task_id in (\"schema\",\"modern-research-continuity\");'" >> evidence/live.log 2>&1 || true
             tick=$((tick+1))
             case "$tick" in
-              6|16|36|58|68)
+              8|16|24|32)
+                pid=$(adb shell pidof -s "$package" | tr -d '\r')
+                if [[ "$pid" =~ ^[0-9]+$ ]]; then
+                  date -u >> evidence/writer-threads.log
+                  adb shell kill -QUIT "$pid"
+                  sleep 4
+                  trace=$(adb shell 'ls -1t /data/anr/anr_* 2>/dev/null | head -1' | tr -d '\r')
+                  if [[ "$trace" == /data/anr/anr_* ]]; then
+                    adb exec-out cat "$trace" | python filter-trace.py >> evidence/writer-threads.log
+                  fi
+                fi
+
                 adb logcat -d -s STARCORE_R26 STARCORE_R31 AndroidRuntime > evidence/runtime.log
                 node snapshot.cjs "$tick" || true ;;
 
@@ -119,5 +140,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: b06-owner-260-scoped-readback
+          name: b06-writer-260-scoped-readback
           path: evidence/
