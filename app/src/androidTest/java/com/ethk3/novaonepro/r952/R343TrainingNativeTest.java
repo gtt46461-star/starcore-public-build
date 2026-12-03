@@ -9,6 +9,7 @@ import android.os.SystemClock;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import com.ethk3.novaonepro.DatabaseCoordinator;
+import com.ethk3.novaonepro.DbHelper;
 import com.ethk3.novaonepro.DbStore;
 import com.ethk3.novaonepro.Field173NativeEvidence;
 import com.ethk3.novaonepro.Models;
