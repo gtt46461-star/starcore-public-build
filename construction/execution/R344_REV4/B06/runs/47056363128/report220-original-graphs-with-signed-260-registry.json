@@ -1,0 +1,2783 @@
+{
+  "scope": "三项历史策略。算法图来自原报告，原子定义取自候选 APK，主机重算来自 260。自然未来胜率、证书与在线稳定性待证。",
+  "source": "83359b51430446a8eb97d630c2babe8e8d68cc4b",
+  "ciRun": "47056363128",
+  "apkSha256": "84e2918401aeda37223a563908c6ff5889e41bd1270a32ded27d99fef2544956",
+  "report220": {
+    "archive": "adbeffd5ebae9305cfbd2057589d882448bbf04a94e11e984eecf71bd3ca30bf",
+    "nested": "2d4307857cc0a544b4976487bdb43c0ed72ae08413dd80bfe0dc2065276ba1ac",
+    "scope": "87aec7f49b29270690241d184c0df7e65bc95361da45df0d501a4efff17b93cc"
+  },
+  "registrySha256": "57673f6000cd5db5ae4be162430086753c879b8c63d5ef1d2bb521169cdcdefe",
+  "strategies": [
+    {
+      "family": "RULE",
+      "candidate": "CP12-FAMILY-ebfcc38e32ef9155cf4cbae7",
+      "archivedTask": "678d059b7207c6f2ec712c0cdd906dbc201357a61632236b8019af0c67ce740f",
+      "archivedState": "FAILED_TERMINAL",
+      "structuralHash": "ebfcc38e32ef9155cf4cbae79304a28522d6cc65c8a0d7a04cdbf079f3b61161",
+      "protocolHash": "ab1473934a4326bf05eeef4ed8e5dd015a0b4dddff7aeed7791e52e6dc5594da",
+      "inputSha256": "129c749b58ccfe9884070607d83b7ec51e2f742481495c0d24d2050c7b012f01",
+      "nodes": 64,
+      "operatorCounts": {
+        "CONSTANT": 2,
+        "ATOM": 20,
+        "MINIMUM": 10,
+        "LOG1P_ABS": 10,
+        "THRESHOLD_GE": 10,
+        "CONDITIONAL": 10,
+        "PACK10": 1,
+        "NORMALIZE_POSITIVE": 1
+      },
+      "originalAst": "AST3:{\"compilerRevision\":\"AST3_CP4_1\",\"experts\":[],\"family\":\"RULE\",\"featureManifest\":{\"atomSpecHashes\":[\"1235cabbced91de047bbab48806d9e3d6a325b6dbc7d301cb9ce2bb3ddf9bfa8\",\"149e865080fa8b2018de77ce60bc65693366c82f93ffa0a659f87eb55a0f47cd\",\"21cc05d8345e65eacd1017a7c1045f53dfb8a44fc6eaa031c2eb43a6b93f0399\",\"44fc807d4bc01d7bc4cb6faacb00c1d60f1a81a505703b349f2d284f3158a105\",\"4ded18f269a2e129b612539a7941b0d90ece72fc827aed8d9c351a6fd65265a9\",\"613f077c4d485b757cb78510c89fc5ff35d8790e6e6aa963cd2eaa1da9d84a6f\",\"7d5eda0813d01fd597ee140ecc0a1fcebeb9d4c01fdf23ecb4a85d89ddda5ff0\",\"9029f8380f66012a00ed67b347343dd5ff3eb4aa9844bf8a02a9d142b9eb4df2\",\"981dd3a99c98faf9a98ddfa5b16a47777aa4518691d71ed4fd337a9ef7e59f83\",\"a7923561d8aaea08882785dce1b532372a5c6af22418809c4ba9e8c5a882af92\",\"a86cc0e21c69c47fcad160b746b10d85fcb41aa36e0d4d0fe18d86c4cffbec4c\",\"b42cc2cd26175ffe45057628ac012ae6e5e30c35415a514819a8aa700762721e\",\"bd3f2f14d570abbadaa113d6e48e7025dee97f312926cb53260af1857bd051de\",\"c0ba006e69480d8b9487d3ddcda32b065e859c01eb0def3cc2bf1ede951ed696\",\"c5ad47792b6b98c4905a295693dd5a3183cd2050e711f386e9382cc21ef3a329\",\"c9a06e8cb6d79f09b006140d001cf1a1dcf2adfcd131ef1564c9ecf25c67e35c\",\"ca87dd5ae7f94d825bf4bc1c9c194af2ef3340a248b3afd88f6f94791a90c0a2\",\"cb394eb5fa0684e6336417e3e36fc2f69ef60aff8ede6776bebbca1fd2c224a0\",\"d8bed00f6f23b69ddd44cf32d1ee437a5ac17fc1becd1a7839f7a5233b4f0c3a\",\"f2bba0d4b5be1cd6f8249c3c2aac705b74eec0f51b1cfbea31dc1d6ac1d45785\"],\"bindingHashes\":[],\"estimatedStateBytes\":8388608,\"featureMetadataR82\":{\"dimensionBudget\":10,\"dimensions\":[[0,1,2,3,1,50,4,5,6,7],[8,9,2,3,1,50,4,5,6,7],[10,11,2,3,1,50,4,5,6,7],[12,13,2,3,1,50,4,5,6,7],[14,15,2,3,1,50,4,5,6,7],[16,17,2,3,1,50,4,5,6,7],[18,19,2,3,1,50,4,5,6,7],[20,21,2,3,1,50,4,5,6,7],[22,23,2,3,1,50,4,5,6,7],[24,25,2,3,1,50,4,5,6,7]],\"revision\":\"R82_PHYSICAL_FEATURE_METADATA_2\",\"strings\":[\"n63:digit:0\",\"fixed graph digit 0\",\"probability\",\"[0,1]\",\"[\\\"atom:ATOM2-1235cabbced91de047bbab48|spec:1235cabbced91de047bbab48806d9e3d6a325b6dbc7d301cb9ce2bb3ddf9bfa8|context:PIT_DRAW|source_issue<target_issue\\\",\\\"atom:ATOM2-149e865080fa8b2018de77ce|spec:149e865080fa8b2018de77ce60bc65693366c82f93ffa0a659f87eb55a0f47cd|context:PIT_DRAW|source_issue<target_issue\\\",\\\"atom:ATOM2-21cc05d8345e65eacd1017a7|spec:21cc05d8345e65eacd1017a7c1045f53dfb8a44fc6eaa031c2eb43a6b93f0399|context:PIT_DRAW|source_issue<target_issue\\\",\\\"atom:ATOM2-44fc807d4bc01d7bc4cb6faa|spec:44fc807d4bc01d7bc4cb6faacb00c1d60f1a81a505703b349f2d284f3158a105|context:PIT_DRAW|source_issue<target_issue\\\",\\\"atom:ATOM2-4ded18f269a2e129b612539a|spec:4ded18f269a2e129b612539a7941b0d90ece72fc827aed8d9c351a6fd65265a9|context:PIT_DRAW|source_issue<target_issue\\\",\\\"atom:ATOM2-613f077c4d485b757cb78510|spec:613f077c4d485b757cb78510c89fc5ff35d8790e6e6aa963cd2eaa1da9d84a6f|context:PIT_DRAW|source_issue<target_issue\\\",\\\"atom:ATOM2-7d5eda0813d01fd597ee140e|spec:7d5eda0813d01fd597ee140ecc0a1fcebeb9d4c01fdf23ecb4a85d89ddda5ff0|context:PIT_DRAW|source_issue<target_issue\\\",\\\"atom:ATOM2-9029f8380f66012a00ed67b3|spec:9029f8380f66012a00ed67b347343dd5ff3eb4aa9844bf8a02a9d142b9eb4df2|context:PIT_DRAW|source_issue<target_issue\\\",\\\"atom:ATOM2-981dd3a99c98faf9a98ddfa5|spec:981dd3a99c98faf9a98ddfa5b16a47777aa4518691d71ed4fd337a9ef7e59f83|context:PIT_DRAW|source_issue<target_issue\\\",\\\"atom:ATOM2-a7923561d8aaea08882785dc|spec:a7923561d8aaea08882785dce1b532372a5c6af22418809c4ba9e8c5a882af92|context:PIT_DRAW|source_issue<target_issue\\\",\\\"atom:ATOM2-a86cc0e21c69c47fcad160b7|spec:a86cc0e21c69c47fcad160b746b10d85fcb41aa36e0d4d0fe18d86c4cffbec4c|context:PIT_DRAW|source_issue<target_issue\\\",\\\"atom:ATOM2-b42cc2cd26175ffe45057628|spec:b42cc2cd26175ffe45057628ac012ae6e5e30c35415a514819a8aa700762721e|context:PIT_DRAW|source_issue<target_issue\\\",\\\"atom:ATOM2-bd3f2f14d570abbadaa113d6|spec:bd3f2f14d570abbadaa113d6e48e7025dee97f312926cb53260af1857bd051de|context:PIT_DRAW|source_issue<target_issue\\\",\\\"atom:ATOM2-c0ba006e69480d8b9487d3dd|spec:c0ba006e69480d8b9487d3ddcda32b065e859c01eb0def3cc2bf1ede951ed696|context:PIT_DRAW|source_issue<target_issue\\\",\\\"atom:ATOM2-c5ad47792b6b98c4905a2956|spec:c5ad47792b6b98c4905a295693dd5a3183cd2050e711f386e9382cc21ef3a329|context:PIT_DRAW|source_issue<target_issue\\\",\\\"atom:ATOM2-c9a06e8cb6d79f09b006140d|spec:c9a06e8cb6d79f09b006140d001cf1a1dcf2adfcd131ef1564c9ecf25c67e35c|context:PIT_DRAW|source_issue<target_issue\\\",\\\"atom:ATOM2-ca87dd5ae7f94d825bf4bc1c|spec:ca87dd5ae7f94d825bf4bc1c9c194af2ef3340a248b3afd88f6f94791a90c0a2|context:PIT_DRAW|source_issue<target_issue\\\",\\\"atom:ATOM2-cb394eb5fa0684e6336417e3|spec:cb394eb5fa0684e6336417e3e36fc2f69ef60aff8ede6776bebbca1fd2c224a0|context:PIT_DRAW|source_issue<target_issue\\\",\\\"atom:ATOM2-d8bed00f6f23b69ddd44cf32|spec:d8bed00f6f23b69ddd44cf32d1ee437a5ac17fc1becd1a7839f7a5233b4f0c3a|context:PIT_DRAW|source_issue<target_issue\\\",\\\"atom:ATOM2-f2bba0d4b5be1cd6f8249c3c|spec:f2bba0d4b5be1cd6f8249c3c2aac705b74eec0f51b1cfbea31dc1d6ac1d45785|context:PIT_DRAW|source_issue<target_issue\\\",\\\"constant:[0x1.999999999999ap-4]\\\",\\\"constant:[0x1.9p5]\\\"]\",\"REJECT_OR_MASK_PER_FROZEN_GRAPH\",\"ancestor_nodes=64;source_window_issues=50;shared_state_cap_bytes=8388608;device_ms=UNMEASURED\",\"R82_PHYSICAL_FEATURE_METADATA_2\",\"n63:digit:1\",\"fixed graph digit 1\",\"n63:digit:2\",\"fixed graph digit 2\",\"n63:digit:3\",\"fixed graph digit 3\",\"n63:digit:4\",\"fixed graph digit 4\",\"n63:digit:5\",\"fixed graph digit 5\",\"n63:digit:6\",\"fixed graph digit 6\",\"n63:digit:7\",\"fixed graph digit 7\",\"n63:digit:8\",\"fixed graph digit 8\",\"n63:digit:9\",\"fixed graph digit 9\"]},\"featureTypes\":[],\"graphHash\":\"0602f4287c8cb51d234b1c7c1a62b00fc3af6a2b471a49c7793d311c7b61b622\",\"inputDimension\":10,\"matrixSpecRefs\":[],\"missingPolicyPerFeature\":[],\"normalizerPolicy\":\"TRAIN_ONLY_ZSCORE_V1\",\"orderedFeatureIds\":[],\"requiredHistory\":50,\"revision\":\"CP4_FEATURE_1\"},\"featureOutputIds\":[],\"game\":\"Binance1-PK10\",\"inputDimension\":10,\"modelKind\":\"FIXED_GRAPH\",\"nodes\":[{\"atomId\":\"\",\"id\":\"n0\",\"operator\":\"CONSTANT\",\"outputType\":\"DOUBLE\",\"parameters\":[\"0x1.999999999999ap-4\"],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"ATOM2-981dd3a99c98faf9a98ddfa5\",\"id\":\"n1\",\"operator\":\"ATOM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"ATOM2-c5ad47792b6b98c4905a2956\",\"id\":\"n2\",\"operator\":\"ATOM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n3\",\"operator\":\"CONSTANT\",\"outputType\":\"DOUBLE\",\"parameters\":[\"0x1.9p5\"],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n4\",\"operator\":\"MINIMUM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n2\",\"n3\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n5\",\"operator\":\"LOG1P_ABS\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n4\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n6\",\"operator\":\"THRESHOLD_GE\",\"outputType\":\"BOOLEAN\",\"parameters\":[],\"parents\":[\"n1\",\"n0\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n7\",\"operator\":\"CONDITIONAL\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n6\",\"n1\",\"n5\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"ATOM2-613f077c4d485b757cb78510\",\"id\":\"n8\",\"operator\":\"ATOM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"ATOM2-7d5eda0813d01fd597ee140e\",\"id\":\"n9\",\"operator\":\"ATOM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n10\",\"operator\":\"MINIMUM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n9\",\"n3\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n11\",\"operator\":\"LOG1P_ABS\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n10\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n12\",\"operator\":\"THRESHOLD_GE\",\"outputType\":\"BOOLEAN\",\"parameters\":[],\"parents\":[\"n8\",\"n0\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n13\",\"operator\":\"CONDITIONAL\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n12\",\"n8\",\"n11\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"ATOM2-a86cc0e21c69c47fcad160b7\",\"id\":\"n14\",\"operator\":\"ATOM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"ATOM2-21cc05d8345e65eacd1017a7\",\"id\":\"n15\",\"operator\":\"ATOM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n16\",\"operator\":\"MINIMUM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n15\",\"n3\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n17\",\"operator\":\"LOG1P_ABS\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n16\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n18\",\"operator\":\"THRESHOLD_GE\",\"outputType\":\"BOOLEAN\",\"parameters\":[],\"parents\":[\"n14\",\"n0\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n19\",\"operator\":\"CONDITIONAL\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n18\",\"n14\",\"n17\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"ATOM2-9029f8380f66012a00ed67b3\",\"id\":\"n20\",\"operator\":\"ATOM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"ATOM2-149e865080fa8b2018de77ce\",\"id\":\"n21\",\"operator\":\"ATOM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n22\",\"operator\":\"MINIMUM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n21\",\"n3\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n23\",\"operator\":\"LOG1P_ABS\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n22\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n24\",\"operator\":\"THRESHOLD_GE\",\"outputType\":\"BOOLEAN\",\"parameters\":[],\"parents\":[\"n20\",\"n0\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n25\",\"operator\":\"CONDITIONAL\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n24\",\"n20\",\"n23\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"ATOM2-1235cabbced91de047bbab48\",\"id\":\"n26\",\"operator\":\"ATOM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"ATOM2-d8bed00f6f23b69ddd44cf32\",\"id\":\"n27\",\"operator\":\"ATOM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n28\",\"operator\":\"MINIMUM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n27\",\"n3\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n29\",\"operator\":\"LOG1P_ABS\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n28\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n30\",\"operator\":\"THRESHOLD_GE\",\"outputType\":\"BOOLEAN\",\"parameters\":[],\"parents\":[\"n26\",\"n0\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n31\",\"operator\":\"CONDITIONAL\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n30\",\"n26\",\"n29\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"ATOM2-44fc807d4bc01d7bc4cb6faa\",\"id\":\"n32\",\"operator\":\"ATOM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"ATOM2-cb394eb5fa0684e6336417e3\",\"id\":\"n33\",\"operator\":\"ATOM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n34\",\"operator\":\"MINIMUM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n33\",\"n3\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n35\",\"operator\":\"LOG1P_ABS\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n34\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n36\",\"operator\":\"THRESHOLD_GE\",\"outputType\":\"BOOLEAN\",\"parameters\":[],\"parents\":[\"n32\",\"n0\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n37\",\"operator\":\"CONDITIONAL\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n36\",\"n32\",\"n35\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"ATOM2-ca87dd5ae7f94d825bf4bc1c\",\"id\":\"n38\",\"operator\":\"ATOM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"ATOM2-a7923561d8aaea08882785dc\",\"id\":\"n39\",\"operator\":\"ATOM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n40\",\"operator\":\"MINIMUM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n39\",\"n3\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n41\",\"operator\":\"LOG1P_ABS\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n40\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n42\",\"operator\":\"THRESHOLD_GE\",\"outputType\":\"BOOLEAN\",\"parameters\":[],\"parents\":[\"n38\",\"n0\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n43\",\"operator\":\"CONDITIONAL\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n42\",\"n38\",\"n41\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"ATOM2-bd3f2f14d570abbadaa113d6\",\"id\":\"n44\",\"operator\":\"ATOM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"ATOM2-4ded18f269a2e129b612539a\",\"id\":\"n45\",\"operator\":\"ATOM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n46\",\"operator\":\"MINIMUM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n45\",\"n3\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n47\",\"operator\":\"LOG1P_ABS\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n46\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n48\",\"operator\":\"THRESHOLD_GE\",\"outputType\":\"BOOLEAN\",\"parameters\":[],\"parents\":[\"n44\",\"n0\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n49\",\"operator\":\"CONDITIONAL\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n48\",\"n44\",\"n47\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"ATOM2-f2bba0d4b5be1cd6f8249c3c\",\"id\":\"n50\",\"operator\":\"ATOM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"ATOM2-c0ba006e69480d8b9487d3dd\",\"id\":\"n51\",\"operator\":\"ATOM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n52\",\"operator\":\"MINIMUM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n51\",\"n3\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n53\",\"operator\":\"LOG1P_ABS\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n52\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n54\",\"operator\":\"THRESHOLD_GE\",\"outputType\":\"BOOLEAN\",\"parameters\":[],\"parents\":[\"n50\",\"n0\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n55\",\"operator\":\"CONDITIONAL\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n54\",\"n50\",\"n53\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"ATOM2-c9a06e8cb6d79f09b006140d\",\"id\":\"n56\",\"operator\":\"ATOM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"ATOM2-b42cc2cd26175ffe45057628\",\"id\":\"n57\",\"operator\":\"ATOM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n58\",\"operator\":\"MINIMUM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n57\",\"n3\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n59\",\"operator\":\"LOG1P_ABS\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n58\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n60\",\"operator\":\"THRESHOLD_GE\",\"outputType\":\"BOOLEAN\",\"parameters\":[],\"parents\":[\"n56\",\"n0\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n61\",\"operator\":\"CONDITIONAL\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n60\",\"n56\",\"n59\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n62\",\"operator\":\"PACK10\",\"outputType\":\"SCORE_VECTOR10\",\"parameters\":[],\"parents\":[\"n7\",\"n13\",\"n19\",\"n25\",\"n31\",\"n37\",\"n43\",\"n49\",\"n55\",\"n61\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n63\",\"operator\":\"NORMALIZE_POSITIVE\",\"outputType\":\"SCORE_VECTOR10\",\"parameters\":[],\"parents\":[\"n62\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"}],\"normalizerPolicy\":\"TRAIN_ONLY_ZSCORE_V1\",\"outputId\":\"n63\",\"position\":1,\"version\":3}",
+      "graph": {
+        "compilerRevision": "AST3_CP4_1",
+        "experts": [],
+        "family": "RULE",
+        "featureManifest": {
+          "atomSpecHashes": [
+            "1235cabbced91de047bbab48806d9e3d6a325b6dbc7d301cb9ce2bb3ddf9bfa8",
+            "149e865080fa8b2018de77ce60bc65693366c82f93ffa0a659f87eb55a0f47cd",
+            "21cc05d8345e65eacd1017a7c1045f53dfb8a44fc6eaa031c2eb43a6b93f0399",
+            "44fc807d4bc01d7bc4cb6faacb00c1d60f1a81a505703b349f2d284f3158a105",
+            "4ded18f269a2e129b612539a7941b0d90ece72fc827aed8d9c351a6fd65265a9",
+            "613f077c4d485b757cb78510c89fc5ff35d8790e6e6aa963cd2eaa1da9d84a6f",
+            "7d5eda0813d01fd597ee140ecc0a1fcebeb9d4c01fdf23ecb4a85d89ddda5ff0",
+            "9029f8380f66012a00ed67b347343dd5ff3eb4aa9844bf8a02a9d142b9eb4df2",
+            "981dd3a99c98faf9a98ddfa5b16a47777aa4518691d71ed4fd337a9ef7e59f83",
+            "a7923561d8aaea08882785dce1b532372a5c6af22418809c4ba9e8c5a882af92",
+            "a86cc0e21c69c47fcad160b746b10d85fcb41aa36e0d4d0fe18d86c4cffbec4c",
+            "b42cc2cd26175ffe45057628ac012ae6e5e30c35415a514819a8aa700762721e",
+            "bd3f2f14d570abbadaa113d6e48e7025dee97f312926cb53260af1857bd051de",
+            "c0ba006e69480d8b9487d3ddcda32b065e859c01eb0def3cc2bf1ede951ed696",
+            "c5ad47792b6b98c4905a295693dd5a3183cd2050e711f386e9382cc21ef3a329",
+            "c9a06e8cb6d79f09b006140d001cf1a1dcf2adfcd131ef1564c9ecf25c67e35c",
+            "ca87dd5ae7f94d825bf4bc1c9c194af2ef3340a248b3afd88f6f94791a90c0a2",
+            "cb394eb5fa0684e6336417e3e36fc2f69ef60aff8ede6776bebbca1fd2c224a0",
+            "d8bed00f6f23b69ddd44cf32d1ee437a5ac17fc1becd1a7839f7a5233b4f0c3a",
+            "f2bba0d4b5be1cd6f8249c3c2aac705b74eec0f51b1cfbea31dc1d6ac1d45785"
+          ],
+          "bindingHashes": [],
+          "estimatedStateBytes": 8388608,
+          "featureMetadataR82": {
+            "dimensionBudget": 10,
+            "dimensions": [
+              [
+                0,
+                1,
+                2,
+                3,
+                1,
+                50,
+                4,
+                5,
+                6,
+                7
+              ],
+              [
+                8,
+                9,
+                2,
+                3,
+                1,
+                50,
+                4,
+                5,
+                6,
+                7
+              ],
+              [
+                10,
+                11,
+                2,
+                3,
+                1,
+                50,
+                4,
+                5,
+                6,
+                7
+              ],
+              [
+                12,
+                13,
+                2,
+                3,
+                1,
+                50,
+                4,
+                5,
+                6,
+                7
+              ],
+              [
+                14,
+                15,
+                2,
+                3,
+                1,
+                50,
+                4,
+                5,
+                6,
+                7
+              ],
+              [
+                16,
+                17,
+                2,
+                3,
+                1,
+                50,
+                4,
+                5,
+                6,
+                7
+              ],
+              [
+                18,
+                19,
+                2,
+                3,
+                1,
+                50,
+                4,
+                5,
+                6,
+                7
+              ],
+              [
+                20,
+                21,
+                2,
+                3,
+                1,
+                50,
+                4,
+                5,
+                6,
+                7
+              ],
+              [
+                22,
+                23,
+                2,
+                3,
+                1,
+                50,
+                4,
+                5,
+                6,
+                7
+              ],
+              [
+                24,
+                25,
+                2,
+                3,
+                1,
+                50,
+                4,
+                5,
+                6,
+                7
+              ]
+            ],
+            "revision": "R82_PHYSICAL_FEATURE_METADATA_2",
+            "strings": [
+              "n63:digit:0",
+              "fixed graph digit 0",
+              "probability",
+              "[0,1]",
+              "[\"atom:ATOM2-1235cabbced91de047bbab48|spec:1235cabbced91de047bbab48806d9e3d6a325b6dbc7d301cb9ce2bb3ddf9bfa8|context:PIT_DRAW|source_issue<target_issue\",\"atom:ATOM2-149e865080fa8b2018de77ce|spec:149e865080fa8b2018de77ce60bc65693366c82f93ffa0a659f87eb55a0f47cd|context:PIT_DRAW|source_issue<target_issue\",\"atom:ATOM2-21cc05d8345e65eacd1017a7|spec:21cc05d8345e65eacd1017a7c1045f53dfb8a44fc6eaa031c2eb43a6b93f0399|context:PIT_DRAW|source_issue<target_issue\",\"atom:ATOM2-44fc807d4bc01d7bc4cb6faa|spec:44fc807d4bc01d7bc4cb6faacb00c1d60f1a81a505703b349f2d284f3158a105|context:PIT_DRAW|source_issue<target_issue\",\"atom:ATOM2-4ded18f269a2e129b612539a|spec:4ded18f269a2e129b612539a7941b0d90ece72fc827aed8d9c351a6fd65265a9|context:PIT_DRAW|source_issue<target_issue\",\"atom:ATOM2-613f077c4d485b757cb78510|spec:613f077c4d485b757cb78510c89fc5ff35d8790e6e6aa963cd2eaa1da9d84a6f|context:PIT_DRAW|source_issue<target_issue\",\"atom:ATOM2-7d5eda0813d01fd597ee140e|spec:7d5eda0813d01fd597ee140ecc0a1fcebeb9d4c01fdf23ecb4a85d89ddda5ff0|context:PIT_DRAW|source_issue<target_issue\",\"atom:ATOM2-9029f8380f66012a00ed67b3|spec:9029f8380f66012a00ed67b347343dd5ff3eb4aa9844bf8a02a9d142b9eb4df2|context:PIT_DRAW|source_issue<target_issue\",\"atom:ATOM2-981dd3a99c98faf9a98ddfa5|spec:981dd3a99c98faf9a98ddfa5b16a47777aa4518691d71ed4fd337a9ef7e59f83|context:PIT_DRAW|source_issue<target_issue\",\"atom:ATOM2-a7923561d8aaea08882785dc|spec:a7923561d8aaea08882785dce1b532372a5c6af22418809c4ba9e8c5a882af92|context:PIT_DRAW|source_issue<target_issue\",\"atom:ATOM2-a86cc0e21c69c47fcad160b7|spec:a86cc0e21c69c47fcad160b746b10d85fcb41aa36e0d4d0fe18d86c4cffbec4c|context:PIT_DRAW|source_issue<target_issue\",\"atom:ATOM2-b42cc2cd26175ffe45057628|spec:b42cc2cd26175ffe45057628ac012ae6e5e30c35415a514819a8aa700762721e|context:PIT_DRAW|source_issue<target_issue\",\"atom:ATOM2-bd3f2f14d570abbadaa113d6|spec:bd3f2f14d570abbadaa113d6e48e7025dee97f312926cb53260af1857bd051de|context:PIT_DRAW|source_issue<target_issue\",\"atom:ATOM2-c0ba006e69480d8b9487d3dd|spec:c0ba006e69480d8b9487d3ddcda32b065e859c01eb0def3cc2bf1ede951ed696|context:PIT_DRAW|source_issue<target_issue\",\"atom:ATOM2-c5ad47792b6b98c4905a2956|spec:c5ad47792b6b98c4905a295693dd5a3183cd2050e711f386e9382cc21ef3a329|context:PIT_DRAW|source_issue<target_issue\",\"atom:ATOM2-c9a06e8cb6d79f09b006140d|spec:c9a06e8cb6d79f09b006140d001cf1a1dcf2adfcd131ef1564c9ecf25c67e35c|context:PIT_DRAW|source_issue<target_issue\",\"atom:ATOM2-ca87dd5ae7f94d825bf4bc1c|spec:ca87dd5ae7f94d825bf4bc1c9c194af2ef3340a248b3afd88f6f94791a90c0a2|context:PIT_DRAW|source_issue<target_issue\",\"atom:ATOM2-cb394eb5fa0684e6336417e3|spec:cb394eb5fa0684e6336417e3e36fc2f69ef60aff8ede6776bebbca1fd2c224a0|context:PIT_DRAW|source_issue<target_issue\",\"atom:ATOM2-d8bed00f6f23b69ddd44cf32|spec:d8bed00f6f23b69ddd44cf32d1ee437a5ac17fc1becd1a7839f7a5233b4f0c3a|context:PIT_DRAW|source_issue<target_issue\",\"atom:ATOM2-f2bba0d4b5be1cd6f8249c3c|spec:f2bba0d4b5be1cd6f8249c3c2aac705b74eec0f51b1cfbea31dc1d6ac1d45785|context:PIT_DRAW|source_issue<target_issue\",\"constant:[0x1.999999999999ap-4]\",\"constant:[0x1.9p5]\"]",
+              "REJECT_OR_MASK_PER_FROZEN_GRAPH",
+              "ancestor_nodes=64;source_window_issues=50;shared_state_cap_bytes=8388608;device_ms=UNMEASURED",
+              "R82_PHYSICAL_FEATURE_METADATA_2",
+              "n63:digit:1",
+              "fixed graph digit 1",
+              "n63:digit:2",
+              "fixed graph digit 2",
+              "n63:digit:3",
+              "fixed graph digit 3",
+              "n63:digit:4",
+              "fixed graph digit 4",
+              "n63:digit:5",
+              "fixed graph digit 5",
+              "n63:digit:6",
+              "fixed graph digit 6",
+              "n63:digit:7",
+              "fixed graph digit 7",
+              "n63:digit:8",
+              "fixed graph digit 8",
+              "n63:digit:9",
+              "fixed graph digit 9"
+            ]
+          },
+          "featureTypes": [],
+          "graphHash": "0602f4287c8cb51d234b1c7c1a62b00fc3af6a2b471a49c7793d311c7b61b622",
+          "inputDimension": 10,
+          "matrixSpecRefs": [],
+          "missingPolicyPerFeature": [],
+          "normalizerPolicy": "TRAIN_ONLY_ZSCORE_V1",
+          "orderedFeatureIds": [],
+          "requiredHistory": 50,
+          "revision": "CP4_FEATURE_1"
+        },
+        "featureOutputIds": [],
+        "game": "Binance1-PK10",
+        "inputDimension": 10,
+        "modelKind": "FIXED_GRAPH",
+        "nodes": [
+          {
+            "atomId": "",
+            "id": "n0",
+            "operator": "CONSTANT",
+            "outputType": "DOUBLE",
+            "parameters": [
+              "0x1.999999999999ap-4"
+            ],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "ATOM2-981dd3a99c98faf9a98ddfa5",
+            "id": "n1",
+            "operator": "ATOM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "ATOM2-c5ad47792b6b98c4905a2956",
+            "id": "n2",
+            "operator": "ATOM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n3",
+            "operator": "CONSTANT",
+            "outputType": "DOUBLE",
+            "parameters": [
+              "0x1.9p5"
+            ],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n4",
+            "operator": "MINIMUM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n2",
+              "n3"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n5",
+            "operator": "LOG1P_ABS",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n4"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n6",
+            "operator": "THRESHOLD_GE",
+            "outputType": "BOOLEAN",
+            "parameters": [],
+            "parents": [
+              "n1",
+              "n0"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n7",
+            "operator": "CONDITIONAL",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n6",
+              "n1",
+              "n5"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "ATOM2-613f077c4d485b757cb78510",
+            "id": "n8",
+            "operator": "ATOM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "ATOM2-7d5eda0813d01fd597ee140e",
+            "id": "n9",
+            "operator": "ATOM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n10",
+            "operator": "MINIMUM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n9",
+              "n3"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n11",
+            "operator": "LOG1P_ABS",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n10"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n12",
+            "operator": "THRESHOLD_GE",
+            "outputType": "BOOLEAN",
+            "parameters": [],
+            "parents": [
+              "n8",
+              "n0"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n13",
+            "operator": "CONDITIONAL",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n12",
+              "n8",
+              "n11"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "ATOM2-a86cc0e21c69c47fcad160b7",
+            "id": "n14",
+            "operator": "ATOM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "ATOM2-21cc05d8345e65eacd1017a7",
+            "id": "n15",
+            "operator": "ATOM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n16",
+            "operator": "MINIMUM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n15",
+              "n3"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n17",
+            "operator": "LOG1P_ABS",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n16"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n18",
+            "operator": "THRESHOLD_GE",
+            "outputType": "BOOLEAN",
+            "parameters": [],
+            "parents": [
+              "n14",
+              "n0"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n19",
+            "operator": "CONDITIONAL",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n18",
+              "n14",
+              "n17"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "ATOM2-9029f8380f66012a00ed67b3",
+            "id": "n20",
+            "operator": "ATOM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "ATOM2-149e865080fa8b2018de77ce",
+            "id": "n21",
+            "operator": "ATOM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n22",
+            "operator": "MINIMUM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n21",
+              "n3"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n23",
+            "operator": "LOG1P_ABS",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n22"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n24",
+            "operator": "THRESHOLD_GE",
+            "outputType": "BOOLEAN",
+            "parameters": [],
+            "parents": [
+              "n20",
+              "n0"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n25",
+            "operator": "CONDITIONAL",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n24",
+              "n20",
+              "n23"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "ATOM2-1235cabbced91de047bbab48",
+            "id": "n26",
+            "operator": "ATOM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "ATOM2-d8bed00f6f23b69ddd44cf32",
+            "id": "n27",
+            "operator": "ATOM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n28",
+            "operator": "MINIMUM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n27",
+              "n3"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n29",
+            "operator": "LOG1P_ABS",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n28"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n30",
+            "operator": "THRESHOLD_GE",
+            "outputType": "BOOLEAN",
+            "parameters": [],
+            "parents": [
+              "n26",
+              "n0"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n31",
+            "operator": "CONDITIONAL",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n30",
+              "n26",
+              "n29"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "ATOM2-44fc807d4bc01d7bc4cb6faa",
+            "id": "n32",
+            "operator": "ATOM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "ATOM2-cb394eb5fa0684e6336417e3",
+            "id": "n33",
+            "operator": "ATOM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n34",
+            "operator": "MINIMUM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n33",
+              "n3"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n35",
+            "operator": "LOG1P_ABS",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n34"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n36",
+            "operator": "THRESHOLD_GE",
+            "outputType": "BOOLEAN",
+            "parameters": [],
+            "parents": [
+              "n32",
+              "n0"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n37",
+            "operator": "CONDITIONAL",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n36",
+              "n32",
+              "n35"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "ATOM2-ca87dd5ae7f94d825bf4bc1c",
+            "id": "n38",
+            "operator": "ATOM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "ATOM2-a7923561d8aaea08882785dc",
+            "id": "n39",
+            "operator": "ATOM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n40",
+            "operator": "MINIMUM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n39",
+              "n3"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n41",
+            "operator": "LOG1P_ABS",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n40"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n42",
+            "operator": "THRESHOLD_GE",
+            "outputType": "BOOLEAN",
+            "parameters": [],
+            "parents": [
+              "n38",
+              "n0"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n43",
+            "operator": "CONDITIONAL",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n42",
+              "n38",
+              "n41"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "ATOM2-bd3f2f14d570abbadaa113d6",
+            "id": "n44",
+            "operator": "ATOM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "ATOM2-4ded18f269a2e129b612539a",
+            "id": "n45",
+            "operator": "ATOM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n46",
+            "operator": "MINIMUM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n45",
+              "n3"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n47",
+            "operator": "LOG1P_ABS",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n46"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n48",
+            "operator": "THRESHOLD_GE",
+            "outputType": "BOOLEAN",
+            "parameters": [],
+            "parents": [
+              "n44",
+              "n0"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n49",
+            "operator": "CONDITIONAL",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n48",
+              "n44",
+              "n47"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "ATOM2-f2bba0d4b5be1cd6f8249c3c",
+            "id": "n50",
+            "operator": "ATOM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "ATOM2-c0ba006e69480d8b9487d3dd",
+            "id": "n51",
+            "operator": "ATOM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n52",
+            "operator": "MINIMUM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n51",
+              "n3"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n53",
+            "operator": "LOG1P_ABS",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n52"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n54",
+            "operator": "THRESHOLD_GE",
+            "outputType": "BOOLEAN",
+            "parameters": [],
+            "parents": [
+              "n50",
+              "n0"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n55",
+            "operator": "CONDITIONAL",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n54",
+              "n50",
+              "n53"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "ATOM2-c9a06e8cb6d79f09b006140d",
+            "id": "n56",
+            "operator": "ATOM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "ATOM2-b42cc2cd26175ffe45057628",
+            "id": "n57",
+            "operator": "ATOM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n58",
+            "operator": "MINIMUM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n57",
+              "n3"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n59",
+            "operator": "LOG1P_ABS",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n58"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n60",
+            "operator": "THRESHOLD_GE",
+            "outputType": "BOOLEAN",
+            "parameters": [],
+            "parents": [
+              "n56",
+              "n0"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n61",
+            "operator": "CONDITIONAL",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n60",
+              "n56",
+              "n59"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n62",
+            "operator": "PACK10",
+            "outputType": "SCORE_VECTOR10",
+            "parameters": [],
+            "parents": [
+              "n7",
+              "n13",
+              "n19",
+              "n25",
+              "n31",
+              "n37",
+              "n43",
+              "n49",
+              "n55",
+              "n61"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n63",
+            "operator": "NORMALIZE_POSITIVE",
+            "outputType": "SCORE_VECTOR10",
+            "parameters": [],
+            "parents": [
+              "n62"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          }
+        ],
+        "normalizerPolicy": "TRAIN_ONLY_ZSCORE_V1",
+        "outputId": "n63",
+        "position": 1,
+        "version": 3
+      },
+      "atomSpecs": {
+        "ATOM2-1235cabbced91de047bbab48": {
+          "atomId": "ATOM2-1235cabbced91de047bbab48",
+          "minimumHistory": 50,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "SCALAR",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "FREQUENCY",
+            "params": {
+              "digit": 4,
+              "window": 50
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "1235cabbced91de047bbab48806d9e3d6a325b6dbc7d301cb9ce2bb3ddf9bfa8",
+          "state": "DISCOVERED"
+        },
+        "ATOM2-149e865080fa8b2018de77ce": {
+          "atomId": "ATOM2-149e865080fa8b2018de77ce",
+          "minimumHistory": 2,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "SCALAR",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "OMISSION",
+            "params": {
+              "digit": 3
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "149e865080fa8b2018de77ce60bc65693366c82f93ffa0a659f87eb55a0f47cd",
+          "state": "DISCOVERED"
+        },
+        "ATOM2-21cc05d8345e65eacd1017a7": {
+          "atomId": "ATOM2-21cc05d8345e65eacd1017a7",
+          "minimumHistory": 2,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "SCALAR",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "OMISSION",
+            "params": {
+              "digit": 2
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "21cc05d8345e65eacd1017a7c1045f53dfb8a44fc6eaa031c2eb43a6b93f0399",
+          "state": "DISCOVERED"
+        },
+        "ATOM2-44fc807d4bc01d7bc4cb6faa": {
+          "atomId": "ATOM2-44fc807d4bc01d7bc4cb6faa",
+          "minimumHistory": 50,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "SCALAR",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "FREQUENCY",
+            "params": {
+              "digit": 5,
+              "window": 50
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "44fc807d4bc01d7bc4cb6faacb00c1d60f1a81a505703b349f2d284f3158a105",
+          "state": "DISCOVERED"
+        },
+        "ATOM2-4ded18f269a2e129b612539a": {
+          "atomId": "ATOM2-4ded18f269a2e129b612539a",
+          "minimumHistory": 2,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "SCALAR",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "OMISSION",
+            "params": {
+              "digit": 7
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "4ded18f269a2e129b612539a7941b0d90ece72fc827aed8d9c351a6fd65265a9",
+          "state": "DISCOVERED"
+        },
+        "ATOM2-613f077c4d485b757cb78510": {
+          "atomId": "ATOM2-613f077c4d485b757cb78510",
+          "minimumHistory": 50,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "SCALAR",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "FREQUENCY",
+            "params": {
+              "digit": 1,
+              "window": 50
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "613f077c4d485b757cb78510c89fc5ff35d8790e6e6aa963cd2eaa1da9d84a6f",
+          "state": "DISCOVERED"
+        },
+        "ATOM2-7d5eda0813d01fd597ee140e": {
+          "atomId": "ATOM2-7d5eda0813d01fd597ee140e",
+          "minimumHistory": 2,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "SCALAR",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "OMISSION",
+            "params": {
+              "digit": 1
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "7d5eda0813d01fd597ee140ecc0a1fcebeb9d4c01fdf23ecb4a85d89ddda5ff0",
+          "state": "DISCOVERED"
+        },
+        "ATOM2-9029f8380f66012a00ed67b3": {
+          "atomId": "ATOM2-9029f8380f66012a00ed67b3",
+          "minimumHistory": 50,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "SCALAR",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "FREQUENCY",
+            "params": {
+              "digit": 3,
+              "window": 50
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "9029f8380f66012a00ed67b347343dd5ff3eb4aa9844bf8a02a9d142b9eb4df2",
+          "state": "DISCOVERED"
+        },
+        "ATOM2-981dd3a99c98faf9a98ddfa5": {
+          "atomId": "ATOM2-981dd3a99c98faf9a98ddfa5",
+          "minimumHistory": 50,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "SCALAR",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "FREQUENCY",
+            "params": {
+              "digit": 0,
+              "window": 50
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "981dd3a99c98faf9a98ddfa5b16a47777aa4518691d71ed4fd337a9ef7e59f83",
+          "state": "DISCOVERED"
+        },
+        "ATOM2-a7923561d8aaea08882785dc": {
+          "atomId": "ATOM2-a7923561d8aaea08882785dc",
+          "minimumHistory": 2,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "SCALAR",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "OMISSION",
+            "params": {
+              "digit": 6
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "a7923561d8aaea08882785dce1b532372a5c6af22418809c4ba9e8c5a882af92",
+          "state": "DISCOVERED"
+        },
+        "ATOM2-a86cc0e21c69c47fcad160b7": {
+          "atomId": "ATOM2-a86cc0e21c69c47fcad160b7",
+          "minimumHistory": 50,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "SCALAR",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "FREQUENCY",
+            "params": {
+              "digit": 2,
+              "window": 50
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "a86cc0e21c69c47fcad160b746b10d85fcb41aa36e0d4d0fe18d86c4cffbec4c",
+          "state": "DISCOVERED"
+        },
+        "ATOM2-b42cc2cd26175ffe45057628": {
+          "atomId": "ATOM2-b42cc2cd26175ffe45057628",
+          "minimumHistory": 2,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "SCALAR",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "OMISSION",
+            "params": {
+              "digit": 9
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "b42cc2cd26175ffe45057628ac012ae6e5e30c35415a514819a8aa700762721e",
+          "state": "DISCOVERED"
+        },
+        "ATOM2-bd3f2f14d570abbadaa113d6": {
+          "atomId": "ATOM2-bd3f2f14d570abbadaa113d6",
+          "minimumHistory": 50,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "SCALAR",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "FREQUENCY",
+            "params": {
+              "digit": 7,
+              "window": 50
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "bd3f2f14d570abbadaa113d6e48e7025dee97f312926cb53260af1857bd051de",
+          "state": "DISCOVERED"
+        },
+        "ATOM2-c0ba006e69480d8b9487d3dd": {
+          "atomId": "ATOM2-c0ba006e69480d8b9487d3dd",
+          "minimumHistory": 2,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "SCALAR",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "OMISSION",
+            "params": {
+              "digit": 8
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "c0ba006e69480d8b9487d3ddcda32b065e859c01eb0def3cc2bf1ede951ed696",
+          "state": "DISCOVERED"
+        },
+        "ATOM2-c5ad47792b6b98c4905a2956": {
+          "atomId": "ATOM2-c5ad47792b6b98c4905a2956",
+          "minimumHistory": 2,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "SCALAR",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "OMISSION",
+            "params": {
+              "digit": 0
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "c5ad47792b6b98c4905a295693dd5a3183cd2050e711f386e9382cc21ef3a329",
+          "state": "DISCOVERED"
+        },
+        "ATOM2-c9a06e8cb6d79f09b006140d": {
+          "atomId": "ATOM2-c9a06e8cb6d79f09b006140d",
+          "minimumHistory": 50,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "SCALAR",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "FREQUENCY",
+            "params": {
+              "digit": 9,
+              "window": 50
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "c9a06e8cb6d79f09b006140d001cf1a1dcf2adfcd131ef1564c9ecf25c67e35c",
+          "state": "DISCOVERED"
+        },
+        "ATOM2-ca87dd5ae7f94d825bf4bc1c": {
+          "atomId": "ATOM2-ca87dd5ae7f94d825bf4bc1c",
+          "minimumHistory": 50,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "SCALAR",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "FREQUENCY",
+            "params": {
+              "digit": 6,
+              "window": 50
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "ca87dd5ae7f94d825bf4bc1c9c194af2ef3340a248b3afd88f6f94791a90c0a2",
+          "state": "DISCOVERED"
+        },
+        "ATOM2-cb394eb5fa0684e6336417e3": {
+          "atomId": "ATOM2-cb394eb5fa0684e6336417e3",
+          "minimumHistory": 2,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "SCALAR",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "OMISSION",
+            "params": {
+              "digit": 5
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "cb394eb5fa0684e6336417e3e36fc2f69ef60aff8ede6776bebbca1fd2c224a0",
+          "state": "DISCOVERED"
+        },
+        "ATOM2-d8bed00f6f23b69ddd44cf32": {
+          "atomId": "ATOM2-d8bed00f6f23b69ddd44cf32",
+          "minimumHistory": 2,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "SCALAR",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "OMISSION",
+            "params": {
+              "digit": 4
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "d8bed00f6f23b69ddd44cf32d1ee437a5ac17fc1becd1a7839f7a5233b4f0c3a",
+          "state": "DISCOVERED"
+        },
+        "ATOM2-f2bba0d4b5be1cd6f8249c3c": {
+          "atomId": "ATOM2-f2bba0d4b5be1cd6f8249c3c",
+          "minimumHistory": 50,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "SCALAR",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "FREQUENCY",
+            "params": {
+              "digit": 8,
+              "window": 50
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "f2bba0d4b5be1cd6f8249c3c2aac705b74eec0f51b1cfbea31dc1d6ac1d45785",
+          "state": "DISCOVERED"
+        }
+      },
+      "protocol": {
+        "astHash": "ebfcc38e32ef9155cf4cbae79304a28522d6cc65c8a0d7a04cdbf079f3b61161",
+        "baseline": "UNIFORM_K3_OF_10",
+        "batch": 32,
+        "boundFiles": [],
+        "codeRevision": "CP12_WITH_SCCK2",
+        "embargoIndex": 1550,
+        "embargoIssue": "202611251418",
+        "epochs": 20,
+        "featureIds": [],
+        "header": "{\"bindings\":[],\"build\":\"R34.2-B12-2026-11-26-577311173\",\"game\":\"PK10\",\"revision\":\"SCDEV1\",\"scheduleRevision\":\"TARGET_ISSUE_RESOLVER_R980\",\"sourceManifestHash\":\"e14c788a59819963006857f4f2039d92345bc0474dddb38a9ff0b279d0b3fef5\"}",
+        "inputHash": "129c749b58ccfe9884070607d83b7ec51e2f742481495c0d24d2050c7b012f01",
+        "inputSelectionPolicy": "DATA_UP_TO1200",
+        "manifestHash": "04ab26f8125eb8787936bb1fc2cbeb66f997d9056653e407bdeb780871495900",
+        "missingPolicies": [],
+        "modelKind": "FIXED_GRAPH",
+        "optimizer": "KIND_SPECIFIC_CP9",
+        "patience": 3,
+        "revision": "CP12_TRAIN_PROTOCOL_1",
+        "seed": 256671770918295928,
+        "selectionBoundary": "202611260099",
+        "sourceIssue": "202611260098",
+        "trainEndIndex": 1550,
+        "trainFirst": "202611250218",
+        "trainFirstIndex": 350,
+        "trainLast": "202611251417",
+        "treeDepth": 4,
+        "validationEndIndex": 1671,
+        "validationFirst": "202611251419",
+        "validationFirstIndex": 1551,
+        "validationLast": "202611260098"
+      },
+      "hostRun": {
+        "source": "83359b51430446a8eb97d630c2babe8e8d68cc4b",
+        "decoded": "1320",
+        "train": "1200",
+        "validation": "120",
+        "rows": "71e60694494e14545d7fcde9b26b281de3137ee57246d21499c8207d0b9050da",
+        "checkpoint": "7e79a042020d5975ac35d893c51535ba8e258a0475fc39165301df1cd7d94e47",
+        "validationTape": "54c6d4de89fff28186e304ebb68d025910f4a91020658c88a5b1c71960400d8e",
+        "optimizerSteps": "0",
+        "hostIndependent": "1",
+        "sqlite": "0",
+        "signedAndroid": "0",
+        "quality": "NOT_ASSESSED"
+      },
+      "hostLogSha256": "5f2f7d5bc84d47d7abc937f7b1e3e2b60a78b824c6349f08d138d254c01bec24",
+      "naturalQuality": "NOT_PROVEN"
+    },
+    {
+      "family": "FREQUENCY",
+      "candidate": "CP12-FAMILY-872002fb10d1f206e96eae54",
+      "archivedTask": "247e79ceb34ef207b068d57e81d875a0275adcf688ae6299bc8919c038b18e08",
+      "archivedState": "PENDING",
+      "structuralHash": "872002fb10d1f206e96eae54ab07120e723d698f008577e9de80ef32ff38fb32",
+      "protocolHash": "68d2ab3bb4937fa695f7e25fbedd42b3153e7f8be7691167c405e234184128d5",
+      "inputSha256": "2bac10f86871fbee7b0c7eae5111b48499f7b1fe6714fe0f122e8efb720cf004",
+      "nodes": 12,
+      "operatorCounts": {
+        "ATOM": 10,
+        "PACK10": 1,
+        "NORMALIZE_POSITIVE": 1
+      },
+      "originalAst": "AST3:{\"compilerRevision\":\"AST3_CP4_1\",\"experts\":[],\"family\":\"FREQUENCY\",\"featureManifest\":{\"atomSpecHashes\":[\"1235cabbced91de047bbab48806d9e3d6a325b6dbc7d301cb9ce2bb3ddf9bfa8\",\"44fc807d4bc01d7bc4cb6faacb00c1d60f1a81a505703b349f2d284f3158a105\",\"613f077c4d485b757cb78510c89fc5ff35d8790e6e6aa963cd2eaa1da9d84a6f\",\"9029f8380f66012a00ed67b347343dd5ff3eb4aa9844bf8a02a9d142b9eb4df2\",\"981dd3a99c98faf9a98ddfa5b16a47777aa4518691d71ed4fd337a9ef7e59f83\",\"a86cc0e21c69c47fcad160b746b10d85fcb41aa36e0d4d0fe18d86c4cffbec4c\",\"bd3f2f14d570abbadaa113d6e48e7025dee97f312926cb53260af1857bd051de\",\"c9a06e8cb6d79f09b006140d001cf1a1dcf2adfcd131ef1564c9ecf25c67e35c\",\"ca87dd5ae7f94d825bf4bc1c9c194af2ef3340a248b3afd88f6f94791a90c0a2\",\"f2bba0d4b5be1cd6f8249c3c2aac705b74eec0f51b1cfbea31dc1d6ac1d45785\"],\"bindingHashes\":[],\"estimatedStateBytes\":8388608,\"featureMetadataR82\":{\"dimensionBudget\":10,\"dimensions\":[[0,1,2,3,1,50,4,5,6,7],[8,9,2,3,1,50,4,5,6,7],[10,11,2,3,1,50,4,5,6,7],[12,13,2,3,1,50,4,5,6,7],[14,15,2,3,1,50,4,5,6,7],[16,17,2,3,1,50,4,5,6,7],[18,19,2,3,1,50,4,5,6,7],[20,21,2,3,1,50,4,5,6,7],[22,23,2,3,1,50,4,5,6,7],[24,25,2,3,1,50,4,5,6,7]],\"revision\":\"R82_PHYSICAL_FEATURE_METADATA_2\",\"strings\":[\"n11:digit:0\",\"fixed graph digit 0\",\"probability\",\"[0,1]\",\"[\\\"atom:ATOM2-1235cabbced91de047bbab48|spec:1235cabbced91de047bbab48806d9e3d6a325b6dbc7d301cb9ce2bb3ddf9bfa8|context:PIT_DRAW|source_issue<target_issue\\\",\\\"atom:ATOM2-44fc807d4bc01d7bc4cb6faa|spec:44fc807d4bc01d7bc4cb6faacb00c1d60f1a81a505703b349f2d284f3158a105|context:PIT_DRAW|source_issue<target_issue\\\",\\\"atom:ATOM2-613f077c4d485b757cb78510|spec:613f077c4d485b757cb78510c89fc5ff35d8790e6e6aa963cd2eaa1da9d84a6f|context:PIT_DRAW|source_issue<target_issue\\\",\\\"atom:ATOM2-9029f8380f66012a00ed67b3|spec:9029f8380f66012a00ed67b347343dd5ff3eb4aa9844bf8a02a9d142b9eb4df2|context:PIT_DRAW|source_issue<target_issue\\\",\\\"atom:ATOM2-981dd3a99c98faf9a98ddfa5|spec:981dd3a99c98faf9a98ddfa5b16a47777aa4518691d71ed4fd337a9ef7e59f83|context:PIT_DRAW|source_issue<target_issue\\\",\\\"atom:ATOM2-a86cc0e21c69c47fcad160b7|spec:a86cc0e21c69c47fcad160b746b10d85fcb41aa36e0d4d0fe18d86c4cffbec4c|context:PIT_DRAW|source_issue<target_issue\\\",\\\"atom:ATOM2-bd3f2f14d570abbadaa113d6|spec:bd3f2f14d570abbadaa113d6e48e7025dee97f312926cb53260af1857bd051de|context:PIT_DRAW|source_issue<target_issue\\\",\\\"atom:ATOM2-c9a06e8cb6d79f09b006140d|spec:c9a06e8cb6d79f09b006140d001cf1a1dcf2adfcd131ef1564c9ecf25c67e35c|context:PIT_DRAW|source_issue<target_issue\\\",\\\"atom:ATOM2-ca87dd5ae7f94d825bf4bc1c|spec:ca87dd5ae7f94d825bf4bc1c9c194af2ef3340a248b3afd88f6f94791a90c0a2|context:PIT_DRAW|source_issue<target_issue\\\",\\\"atom:ATOM2-f2bba0d4b5be1cd6f8249c3c|spec:f2bba0d4b5be1cd6f8249c3c2aac705b74eec0f51b1cfbea31dc1d6ac1d45785|context:PIT_DRAW|source_issue<target_issue\\\"]\",\"REJECT_OR_MASK_PER_FROZEN_GRAPH\",\"ancestor_nodes=12;source_window_issues=50;shared_state_cap_bytes=8388608;device_ms=UNMEASURED\",\"R82_PHYSICAL_FEATURE_METADATA_2\",\"n11:digit:1\",\"fixed graph digit 1\",\"n11:digit:2\",\"fixed graph digit 2\",\"n11:digit:3\",\"fixed graph digit 3\",\"n11:digit:4\",\"fixed graph digit 4\",\"n11:digit:5\",\"fixed graph digit 5\",\"n11:digit:6\",\"fixed graph digit 6\",\"n11:digit:7\",\"fixed graph digit 7\",\"n11:digit:8\",\"fixed graph digit 8\",\"n11:digit:9\",\"fixed graph digit 9\"]},\"featureTypes\":[],\"graphHash\":\"0c4d4fd215272b0f86ce1562f622cc4c86f86bb916cabc8fe0e83966f46e7801\",\"inputDimension\":10,\"matrixSpecRefs\":[],\"missingPolicyPerFeature\":[],\"normalizerPolicy\":\"TRAIN_ONLY_ZSCORE_V1\",\"orderedFeatureIds\":[],\"requiredHistory\":50,\"revision\":\"CP4_FEATURE_1\"},\"featureOutputIds\":[],\"game\":\"Binance1-PK10\",\"inputDimension\":10,\"modelKind\":\"FIXED_GRAPH\",\"nodes\":[{\"atomId\":\"ATOM2-981dd3a99c98faf9a98ddfa5\",\"id\":\"n0\",\"operator\":\"ATOM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"ATOM2-613f077c4d485b757cb78510\",\"id\":\"n1\",\"operator\":\"ATOM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"ATOM2-a86cc0e21c69c47fcad160b7\",\"id\":\"n2\",\"operator\":\"ATOM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"ATOM2-9029f8380f66012a00ed67b3\",\"id\":\"n3\",\"operator\":\"ATOM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"ATOM2-1235cabbced91de047bbab48\",\"id\":\"n4\",\"operator\":\"ATOM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"ATOM2-44fc807d4bc01d7bc4cb6faa\",\"id\":\"n5\",\"operator\":\"ATOM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"ATOM2-ca87dd5ae7f94d825bf4bc1c\",\"id\":\"n6\",\"operator\":\"ATOM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"ATOM2-bd3f2f14d570abbadaa113d6\",\"id\":\"n7\",\"operator\":\"ATOM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"ATOM2-f2bba0d4b5be1cd6f8249c3c\",\"id\":\"n8\",\"operator\":\"ATOM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"ATOM2-c9a06e8cb6d79f09b006140d\",\"id\":\"n9\",\"operator\":\"ATOM\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n10\",\"operator\":\"PACK10\",\"outputType\":\"SCORE_VECTOR10\",\"parameters\":[],\"parents\":[\"n0\",\"n1\",\"n2\",\"n3\",\"n4\",\"n5\",\"n6\",\"n7\",\"n8\",\"n9\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n11\",\"operator\":\"NORMALIZE_POSITIVE\",\"outputType\":\"SCORE_VECTOR10\",\"parameters\":[],\"parents\":[\"n10\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"}],\"normalizerPolicy\":\"TRAIN_ONLY_ZSCORE_V1\",\"outputId\":\"n11\",\"position\":1,\"version\":3}",
+      "graph": {
+        "compilerRevision": "AST3_CP4_1",
+        "experts": [],
+        "family": "FREQUENCY",
+        "featureManifest": {
+          "atomSpecHashes": [
+            "1235cabbced91de047bbab48806d9e3d6a325b6dbc7d301cb9ce2bb3ddf9bfa8",
+            "44fc807d4bc01d7bc4cb6faacb00c1d60f1a81a505703b349f2d284f3158a105",
+            "613f077c4d485b757cb78510c89fc5ff35d8790e6e6aa963cd2eaa1da9d84a6f",
+            "9029f8380f66012a00ed67b347343dd5ff3eb4aa9844bf8a02a9d142b9eb4df2",
+            "981dd3a99c98faf9a98ddfa5b16a47777aa4518691d71ed4fd337a9ef7e59f83",
+            "a86cc0e21c69c47fcad160b746b10d85fcb41aa36e0d4d0fe18d86c4cffbec4c",
+            "bd3f2f14d570abbadaa113d6e48e7025dee97f312926cb53260af1857bd051de",
+            "c9a06e8cb6d79f09b006140d001cf1a1dcf2adfcd131ef1564c9ecf25c67e35c",
+            "ca87dd5ae7f94d825bf4bc1c9c194af2ef3340a248b3afd88f6f94791a90c0a2",
+            "f2bba0d4b5be1cd6f8249c3c2aac705b74eec0f51b1cfbea31dc1d6ac1d45785"
+          ],
+          "bindingHashes": [],
+          "estimatedStateBytes": 8388608,
+          "featureMetadataR82": {
+            "dimensionBudget": 10,
+            "dimensions": [
+              [
+                0,
+                1,
+                2,
+                3,
+                1,
+                50,
+                4,
+                5,
+                6,
+                7
+              ],
+              [
+                8,
+                9,
+                2,
+                3,
+                1,
+                50,
+                4,
+                5,
+                6,
+                7
+              ],
+              [
+                10,
+                11,
+                2,
+                3,
+                1,
+                50,
+                4,
+                5,
+                6,
+                7
+              ],
+              [
+                12,
+                13,
+                2,
+                3,
+                1,
+                50,
+                4,
+                5,
+                6,
+                7
+              ],
+              [
+                14,
+                15,
+                2,
+                3,
+                1,
+                50,
+                4,
+                5,
+                6,
+                7
+              ],
+              [
+                16,
+                17,
+                2,
+                3,
+                1,
+                50,
+                4,
+                5,
+                6,
+                7
+              ],
+              [
+                18,
+                19,
+                2,
+                3,
+                1,
+                50,
+                4,
+                5,
+                6,
+                7
+              ],
+              [
+                20,
+                21,
+                2,
+                3,
+                1,
+                50,
+                4,
+                5,
+                6,
+                7
+              ],
+              [
+                22,
+                23,
+                2,
+                3,
+                1,
+                50,
+                4,
+                5,
+                6,
+                7
+              ],
+              [
+                24,
+                25,
+                2,
+                3,
+                1,
+                50,
+                4,
+                5,
+                6,
+                7
+              ]
+            ],
+            "revision": "R82_PHYSICAL_FEATURE_METADATA_2",
+            "strings": [
+              "n11:digit:0",
+              "fixed graph digit 0",
+              "probability",
+              "[0,1]",
+              "[\"atom:ATOM2-1235cabbced91de047bbab48|spec:1235cabbced91de047bbab48806d9e3d6a325b6dbc7d301cb9ce2bb3ddf9bfa8|context:PIT_DRAW|source_issue<target_issue\",\"atom:ATOM2-44fc807d4bc01d7bc4cb6faa|spec:44fc807d4bc01d7bc4cb6faacb00c1d60f1a81a505703b349f2d284f3158a105|context:PIT_DRAW|source_issue<target_issue\",\"atom:ATOM2-613f077c4d485b757cb78510|spec:613f077c4d485b757cb78510c89fc5ff35d8790e6e6aa963cd2eaa1da9d84a6f|context:PIT_DRAW|source_issue<target_issue\",\"atom:ATOM2-9029f8380f66012a00ed67b3|spec:9029f8380f66012a00ed67b347343dd5ff3eb4aa9844bf8a02a9d142b9eb4df2|context:PIT_DRAW|source_issue<target_issue\",\"atom:ATOM2-981dd3a99c98faf9a98ddfa5|spec:981dd3a99c98faf9a98ddfa5b16a47777aa4518691d71ed4fd337a9ef7e59f83|context:PIT_DRAW|source_issue<target_issue\",\"atom:ATOM2-a86cc0e21c69c47fcad160b7|spec:a86cc0e21c69c47fcad160b746b10d85fcb41aa36e0d4d0fe18d86c4cffbec4c|context:PIT_DRAW|source_issue<target_issue\",\"atom:ATOM2-bd3f2f14d570abbadaa113d6|spec:bd3f2f14d570abbadaa113d6e48e7025dee97f312926cb53260af1857bd051de|context:PIT_DRAW|source_issue<target_issue\",\"atom:ATOM2-c9a06e8cb6d79f09b006140d|spec:c9a06e8cb6d79f09b006140d001cf1a1dcf2adfcd131ef1564c9ecf25c67e35c|context:PIT_DRAW|source_issue<target_issue\",\"atom:ATOM2-ca87dd5ae7f94d825bf4bc1c|spec:ca87dd5ae7f94d825bf4bc1c9c194af2ef3340a248b3afd88f6f94791a90c0a2|context:PIT_DRAW|source_issue<target_issue\",\"atom:ATOM2-f2bba0d4b5be1cd6f8249c3c|spec:f2bba0d4b5be1cd6f8249c3c2aac705b74eec0f51b1cfbea31dc1d6ac1d45785|context:PIT_DRAW|source_issue<target_issue\"]",
+              "REJECT_OR_MASK_PER_FROZEN_GRAPH",
+              "ancestor_nodes=12;source_window_issues=50;shared_state_cap_bytes=8388608;device_ms=UNMEASURED",
+              "R82_PHYSICAL_FEATURE_METADATA_2",
+              "n11:digit:1",
+              "fixed graph digit 1",
+              "n11:digit:2",
+              "fixed graph digit 2",
+              "n11:digit:3",
+              "fixed graph digit 3",
+              "n11:digit:4",
+              "fixed graph digit 4",
+              "n11:digit:5",
+              "fixed graph digit 5",
+              "n11:digit:6",
+              "fixed graph digit 6",
+              "n11:digit:7",
+              "fixed graph digit 7",
+              "n11:digit:8",
+              "fixed graph digit 8",
+              "n11:digit:9",
+              "fixed graph digit 9"
+            ]
+          },
+          "featureTypes": [],
+          "graphHash": "0c4d4fd215272b0f86ce1562f622cc4c86f86bb916cabc8fe0e83966f46e7801",
+          "inputDimension": 10,
+          "matrixSpecRefs": [],
+          "missingPolicyPerFeature": [],
+          "normalizerPolicy": "TRAIN_ONLY_ZSCORE_V1",
+          "orderedFeatureIds": [],
+          "requiredHistory": 50,
+          "revision": "CP4_FEATURE_1"
+        },
+        "featureOutputIds": [],
+        "game": "Binance1-PK10",
+        "inputDimension": 10,
+        "modelKind": "FIXED_GRAPH",
+        "nodes": [
+          {
+            "atomId": "ATOM2-981dd3a99c98faf9a98ddfa5",
+            "id": "n0",
+            "operator": "ATOM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "ATOM2-613f077c4d485b757cb78510",
+            "id": "n1",
+            "operator": "ATOM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "ATOM2-a86cc0e21c69c47fcad160b7",
+            "id": "n2",
+            "operator": "ATOM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "ATOM2-9029f8380f66012a00ed67b3",
+            "id": "n3",
+            "operator": "ATOM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "ATOM2-1235cabbced91de047bbab48",
+            "id": "n4",
+            "operator": "ATOM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "ATOM2-44fc807d4bc01d7bc4cb6faa",
+            "id": "n5",
+            "operator": "ATOM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "ATOM2-ca87dd5ae7f94d825bf4bc1c",
+            "id": "n6",
+            "operator": "ATOM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "ATOM2-bd3f2f14d570abbadaa113d6",
+            "id": "n7",
+            "operator": "ATOM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "ATOM2-f2bba0d4b5be1cd6f8249c3c",
+            "id": "n8",
+            "operator": "ATOM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "ATOM2-c9a06e8cb6d79f09b006140d",
+            "id": "n9",
+            "operator": "ATOM",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n10",
+            "operator": "PACK10",
+            "outputType": "SCORE_VECTOR10",
+            "parameters": [],
+            "parents": [
+              "n0",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n11",
+            "operator": "NORMALIZE_POSITIVE",
+            "outputType": "SCORE_VECTOR10",
+            "parameters": [],
+            "parents": [
+              "n10"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          }
+        ],
+        "normalizerPolicy": "TRAIN_ONLY_ZSCORE_V1",
+        "outputId": "n11",
+        "position": 1,
+        "version": 3
+      },
+      "atomSpecs": {
+        "ATOM2-1235cabbced91de047bbab48": {
+          "atomId": "ATOM2-1235cabbced91de047bbab48",
+          "minimumHistory": 50,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "SCALAR",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "FREQUENCY",
+            "params": {
+              "digit": 4,
+              "window": 50
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "1235cabbced91de047bbab48806d9e3d6a325b6dbc7d301cb9ce2bb3ddf9bfa8",
+          "state": "DISCOVERED"
+        },
+        "ATOM2-44fc807d4bc01d7bc4cb6faa": {
+          "atomId": "ATOM2-44fc807d4bc01d7bc4cb6faa",
+          "minimumHistory": 50,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "SCALAR",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "FREQUENCY",
+            "params": {
+              "digit": 5,
+              "window": 50
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "44fc807d4bc01d7bc4cb6faacb00c1d60f1a81a505703b349f2d284f3158a105",
+          "state": "DISCOVERED"
+        },
+        "ATOM2-613f077c4d485b757cb78510": {
+          "atomId": "ATOM2-613f077c4d485b757cb78510",
+          "minimumHistory": 50,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "SCALAR",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "FREQUENCY",
+            "params": {
+              "digit": 1,
+              "window": 50
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "613f077c4d485b757cb78510c89fc5ff35d8790e6e6aa963cd2eaa1da9d84a6f",
+          "state": "DISCOVERED"
+        },
+        "ATOM2-9029f8380f66012a00ed67b3": {
+          "atomId": "ATOM2-9029f8380f66012a00ed67b3",
+          "minimumHistory": 50,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "SCALAR",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "FREQUENCY",
+            "params": {
+              "digit": 3,
+              "window": 50
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "9029f8380f66012a00ed67b347343dd5ff3eb4aa9844bf8a02a9d142b9eb4df2",
+          "state": "DISCOVERED"
+        },
+        "ATOM2-981dd3a99c98faf9a98ddfa5": {
+          "atomId": "ATOM2-981dd3a99c98faf9a98ddfa5",
+          "minimumHistory": 50,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "SCALAR",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "FREQUENCY",
+            "params": {
+              "digit": 0,
+              "window": 50
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "981dd3a99c98faf9a98ddfa5b16a47777aa4518691d71ed4fd337a9ef7e59f83",
+          "state": "DISCOVERED"
+        },
+        "ATOM2-a86cc0e21c69c47fcad160b7": {
+          "atomId": "ATOM2-a86cc0e21c69c47fcad160b7",
+          "minimumHistory": 50,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "SCALAR",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "FREQUENCY",
+            "params": {
+              "digit": 2,
+              "window": 50
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "a86cc0e21c69c47fcad160b746b10d85fcb41aa36e0d4d0fe18d86c4cffbec4c",
+          "state": "DISCOVERED"
+        },
+        "ATOM2-bd3f2f14d570abbadaa113d6": {
+          "atomId": "ATOM2-bd3f2f14d570abbadaa113d6",
+          "minimumHistory": 50,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "SCALAR",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "FREQUENCY",
+            "params": {
+              "digit": 7,
+              "window": 50
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "bd3f2f14d570abbadaa113d6e48e7025dee97f312926cb53260af1857bd051de",
+          "state": "DISCOVERED"
+        },
+        "ATOM2-c9a06e8cb6d79f09b006140d": {
+          "atomId": "ATOM2-c9a06e8cb6d79f09b006140d",
+          "minimumHistory": 50,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "SCALAR",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "FREQUENCY",
+            "params": {
+              "digit": 9,
+              "window": 50
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "c9a06e8cb6d79f09b006140d001cf1a1dcf2adfcd131ef1564c9ecf25c67e35c",
+          "state": "DISCOVERED"
+        },
+        "ATOM2-ca87dd5ae7f94d825bf4bc1c": {
+          "atomId": "ATOM2-ca87dd5ae7f94d825bf4bc1c",
+          "minimumHistory": 50,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "SCALAR",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "FREQUENCY",
+            "params": {
+              "digit": 6,
+              "window": 50
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "ca87dd5ae7f94d825bf4bc1c9c194af2ef3340a248b3afd88f6f94791a90c0a2",
+          "state": "DISCOVERED"
+        },
+        "ATOM2-f2bba0d4b5be1cd6f8249c3c": {
+          "atomId": "ATOM2-f2bba0d4b5be1cd6f8249c3c",
+          "minimumHistory": 50,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "SCALAR",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "FREQUENCY",
+            "params": {
+              "digit": 8,
+              "window": 50
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "f2bba0d4b5be1cd6f8249c3c2aac705b74eec0f51b1cfbea31dc1d6ac1d45785",
+          "state": "DISCOVERED"
+        }
+      },
+      "protocol": {
+        "astHash": "872002fb10d1f206e96eae54ab07120e723d698f008577e9de80ef32ff38fb32",
+        "baseline": "UNIFORM_K3_OF_10",
+        "batch": 32,
+        "boundFiles": [],
+        "codeRevision": "CP12_WITH_SCCK2",
+        "embargoIndex": 1550,
+        "embargoIssue": "202611251411",
+        "epochs": 20,
+        "featureIds": [],
+        "header": "{\"bindings\":[],\"build\":\"R34.2-B12-2026-11-26-577311173\",\"game\":\"PK10\",\"revision\":\"SCDEV1\",\"scheduleRevision\":\"TARGET_ISSUE_RESOLVER_R980\",\"sourceManifestHash\":\"e14c788a59819963006857f4f2039d92345bc0474dddb38a9ff0b279d0b3fef5\"}",
+        "inputHash": "2bac10f86871fbee7b0c7eae5111b48499f7b1fe6714fe0f122e8efb720cf004",
+        "inputSelectionPolicy": "DATA_UP_TO1200",
+        "manifestHash": "fbe32b020fe5ec2e340cee781d00bc33ae6252e14bfbc29eb1256c3471f3b237",
+        "missingPolicies": [],
+        "modelKind": "FIXED_GRAPH",
+        "optimizer": "KIND_SPECIFIC_CP9",
+        "patience": 3,
+        "revision": "CP12_TRAIN_PROTOCOL_1",
+        "seed": 2000457199375346936,
+        "selectionBoundary": "202611260092",
+        "sourceIssue": "202611260091",
+        "trainEndIndex": 1550,
+        "trainFirst": "202611250211",
+        "trainFirstIndex": 350,
+        "trainLast": "202611251410",
+        "treeDepth": 4,
+        "validationEndIndex": 1671,
+        "validationFirst": "202611251412",
+        "validationFirstIndex": 1551,
+        "validationLast": "202611260091"
+      },
+      "hostRun": {
+        "source": "83359b51430446a8eb97d630c2babe8e8d68cc4b",
+        "decoded": "1320",
+        "train": "1200",
+        "validation": "120",
+        "rows": "aee991d60fc9834639c3f40ee960cf534ea0cf7f6d6d4f83e2a449a2624a1260",
+        "checkpoint": "d71069e1a8e594a51c367c7af2916a56083961a36940fa48d03fde8cb60e144c",
+        "validationTape": "7ff37f596ae9ab49ac10e4c69d0af3cf68b1ad0ba8b3a9d38d5548d8b36ebb84",
+        "optimizerSteps": "0",
+        "hostIndependent": "1",
+        "sqlite": "0",
+        "signedAndroid": "0",
+        "quality": "NOT_ASSESSED"
+      },
+      "hostLogSha256": "21c7b7b2e648d41ff82ff8f7304227d693ba18f22fb198500d76173b2ec6467a",
+      "naturalQuality": "NOT_PROVEN"
+    },
+    {
+      "family": "MARKOV",
+      "candidate": "CP12-FAMILY-f0f49290b8fcab8188deb631",
+      "archivedTask": "3115a686b9372778711bb59b62db114f9d5e850f34a2aacfa33122f96d3bcceb",
+      "archivedState": "PENDING",
+      "structuralHash": "f0f49290b8fcab8188deb631198bd1ec6e58385a90875445f90b379fe4d87c06",
+      "protocolHash": "b615b8587cb245d475cf973bf57b9dedfa7a3f345102d4f782456f64dcd20218",
+      "inputSha256": "735ed22d0d458606994911222372c46d6021cc6c7fa40e84351102316e4f5aa7",
+      "nodes": 22,
+      "operatorCounts": {
+        "ATOM": 10,
+        "NUMERIC_TO_DOUBLE": 10,
+        "PACK10": 1,
+        "NORMALIZE_POSITIVE": 1
+      },
+      "originalAst": "AST3:{\"compilerRevision\":\"AST3_CP4_1\",\"experts\":[],\"family\":\"MARKOV\",\"featureManifest\":{\"atomSpecHashes\":[\"18f09dad4f345e1520382e046ce2c920de588af7d74b0f02c184dc76e48ce070\",\"2a8c5a94bf6655cffe003d33e0dc93184062d61b5a25b51e9c71878e946954b1\",\"3829bb7a261e7e5077a7c0385338f15690d3695d260f83f375461cdfd73fbcf5\",\"4ed4c68ca94c6c914a0418ae5db6e9e9c1f34c8bd5eef54a72067eb22e6a27dd\",\"98e55177eb681a534ccc94281a7e17ae89f40b1d54e739b48c8cd9b383cecbf3\",\"99d3df98e21eb68d313a18de381716049a42f7b04d5eba4df804a81c1ba064a7\",\"a89dc31dc9a810009d5db02132492c6b16b39c86c37de1fabfa93b90346b8e42\",\"cbf35e7ffbd72e4981cb742089986daf72f462a959528f47b7977bf720b1972d\",\"cd807d01cc9dfee3d49f31397b158f8c55cdb286351365925582fc702881e746\",\"d18587c3d98fde99d2c213bea119b96c803d3c78e08c58a859db67e25a675bf4\"],\"bindingHashes\":[],\"estimatedStateBytes\":8388608,\"featureMetadataR82\":{\"dimensionBudget\":10,\"dimensions\":[[0,1,2,3,1,51,4,5,6,7],[8,9,2,3,1,51,4,5,6,7],[10,11,2,3,1,51,4,5,6,7],[12,13,2,3,1,51,4,5,6,7],[14,15,2,3,1,51,4,5,6,7],[16,17,2,3,1,51,4,5,6,7],[18,19,2,3,1,51,4,5,6,7],[20,21,2,3,1,51,4,5,6,7],[22,23,2,3,1,51,4,5,6,7],[24,25,2,3,1,51,4,5,6,7]],\"revision\":\"R82_PHYSICAL_FEATURE_METADATA_2\",\"strings\":[\"n21:digit:0\",\"fixed graph digit 0\",\"probability\",\"[0,1]\",\"[\\\"atom:ATOM2-18f09dad4f345e1520382e04|spec:18f09dad4f345e1520382e046ce2c920de588af7d74b0f02c184dc76e48ce070|context:PIT_DRAW|source_issue<target_issue\\\",\\\"atom:ATOM2-2a8c5a94bf6655cffe003d33|spec:2a8c5a94bf6655cffe003d33e0dc93184062d61b5a25b51e9c71878e946954b1|context:PIT_DRAW|source_issue<target_issue\\\",\\\"atom:ATOM2-3829bb7a261e7e5077a7c038|spec:3829bb7a261e7e5077a7c0385338f15690d3695d260f83f375461cdfd73fbcf5|context:PIT_DRAW|source_issue<target_issue\\\",\\\"atom:ATOM2-4ed4c68ca94c6c914a0418ae|spec:4ed4c68ca94c6c914a0418ae5db6e9e9c1f34c8bd5eef54a72067eb22e6a27dd|context:PIT_DRAW|source_issue<target_issue\\\",\\\"atom:ATOM2-98e55177eb681a534ccc9428|spec:98e55177eb681a534ccc94281a7e17ae89f40b1d54e739b48c8cd9b383cecbf3|context:PIT_DRAW|source_issue<target_issue\\\",\\\"atom:ATOM2-99d3df98e21eb68d313a18de|spec:99d3df98e21eb68d313a18de381716049a42f7b04d5eba4df804a81c1ba064a7|context:PIT_DRAW|source_issue<target_issue\\\",\\\"atom:ATOM2-a89dc31dc9a810009d5db021|spec:a89dc31dc9a810009d5db02132492c6b16b39c86c37de1fabfa93b90346b8e42|context:PIT_DRAW|source_issue<target_issue\\\",\\\"atom:ATOM2-cbf35e7ffbd72e4981cb7420|spec:cbf35e7ffbd72e4981cb742089986daf72f462a959528f47b7977bf720b1972d|context:PIT_DRAW|source_issue<target_issue\\\",\\\"atom:ATOM2-cd807d01cc9dfee3d49f3139|spec:cd807d01cc9dfee3d49f31397b158f8c55cdb286351365925582fc702881e746|context:PIT_DRAW|source_issue<target_issue\\\",\\\"atom:ATOM2-d18587c3d98fde99d2c213be|spec:d18587c3d98fde99d2c213bea119b96c803d3c78e08c58a859db67e25a675bf4|context:PIT_DRAW|source_issue<target_issue\\\"]\",\"REJECT_OR_MASK_PER_FROZEN_GRAPH\",\"ancestor_nodes=22;source_window_issues=51;shared_state_cap_bytes=8388608;device_ms=UNMEASURED\",\"R82_PHYSICAL_FEATURE_METADATA_2\",\"n21:digit:1\",\"fixed graph digit 1\",\"n21:digit:2\",\"fixed graph digit 2\",\"n21:digit:3\",\"fixed graph digit 3\",\"n21:digit:4\",\"fixed graph digit 4\",\"n21:digit:5\",\"fixed graph digit 5\",\"n21:digit:6\",\"fixed graph digit 6\",\"n21:digit:7\",\"fixed graph digit 7\",\"n21:digit:8\",\"fixed graph digit 8\",\"n21:digit:9\",\"fixed graph digit 9\"]},\"featureTypes\":[],\"graphHash\":\"8abc99e2f9bfa25652a97329a06b7da236de4d0a4688fa6d6af792f9b27ba268\",\"inputDimension\":10,\"matrixSpecRefs\":[],\"missingPolicyPerFeature\":[],\"normalizerPolicy\":\"TRAIN_ONLY_ZSCORE_V1\",\"orderedFeatureIds\":[],\"requiredHistory\":51,\"revision\":\"CP4_FEATURE_1\"},\"featureOutputIds\":[],\"game\":\"Binance1-PK10\",\"inputDimension\":10,\"modelKind\":\"FIXED_GRAPH\",\"nodes\":[{\"atomId\":\"ATOM2-a89dc31dc9a810009d5db021\",\"id\":\"n0\",\"operator\":\"ATOM\",\"outputType\":\"PROBABILITY\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n1\",\"operator\":\"NUMERIC_TO_DOUBLE\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n0\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"ATOM2-2a8c5a94bf6655cffe003d33\",\"id\":\"n2\",\"operator\":\"ATOM\",\"outputType\":\"PROBABILITY\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n3\",\"operator\":\"NUMERIC_TO_DOUBLE\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n2\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"ATOM2-cbf35e7ffbd72e4981cb7420\",\"id\":\"n4\",\"operator\":\"ATOM\",\"outputType\":\"PROBABILITY\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n5\",\"operator\":\"NUMERIC_TO_DOUBLE\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n4\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"ATOM2-cd807d01cc9dfee3d49f3139\",\"id\":\"n6\",\"operator\":\"ATOM\",\"outputType\":\"PROBABILITY\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n7\",\"operator\":\"NUMERIC_TO_DOUBLE\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n6\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"ATOM2-3829bb7a261e7e5077a7c038\",\"id\":\"n8\",\"operator\":\"ATOM\",\"outputType\":\"PROBABILITY\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n9\",\"operator\":\"NUMERIC_TO_DOUBLE\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n8\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"ATOM2-d18587c3d98fde99d2c213be\",\"id\":\"n10\",\"operator\":\"ATOM\",\"outputType\":\"PROBABILITY\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n11\",\"operator\":\"NUMERIC_TO_DOUBLE\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n10\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"ATOM2-18f09dad4f345e1520382e04\",\"id\":\"n12\",\"operator\":\"ATOM\",\"outputType\":\"PROBABILITY\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n13\",\"operator\":\"NUMERIC_TO_DOUBLE\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n12\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"ATOM2-99d3df98e21eb68d313a18de\",\"id\":\"n14\",\"operator\":\"ATOM\",\"outputType\":\"PROBABILITY\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n15\",\"operator\":\"NUMERIC_TO_DOUBLE\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n14\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"ATOM2-4ed4c68ca94c6c914a0418ae\",\"id\":\"n16\",\"operator\":\"ATOM\",\"outputType\":\"PROBABILITY\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n17\",\"operator\":\"NUMERIC_TO_DOUBLE\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n16\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"ATOM2-98e55177eb681a534ccc9428\",\"id\":\"n18\",\"operator\":\"ATOM\",\"outputType\":\"PROBABILITY\",\"parameters\":[],\"parents\":[],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n19\",\"operator\":\"NUMERIC_TO_DOUBLE\",\"outputType\":\"DOUBLE\",\"parameters\":[],\"parents\":[\"n18\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n20\",\"operator\":\"PACK10\",\"outputType\":\"SCORE_VECTOR10\",\"parameters\":[],\"parents\":[\"n1\",\"n3\",\"n5\",\"n7\",\"n9\",\"n11\",\"n13\",\"n15\",\"n17\",\"n19\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"},{\"atomId\":\"\",\"id\":\"n21\",\"operator\":\"NORMALIZE_POSITIVE\",\"outputType\":\"SCORE_VECTOR10\",\"parameters\":[],\"parents\":[\"n20\"],\"stage\":\"FROZEN_PREDRAW\",\"unit\":\"dimensionless\"}],\"normalizerPolicy\":\"TRAIN_ONLY_ZSCORE_V1\",\"outputId\":\"n21\",\"position\":1,\"version\":3}",
+      "graph": {
+        "compilerRevision": "AST3_CP4_1",
+        "experts": [],
+        "family": "MARKOV",
+        "featureManifest": {
+          "atomSpecHashes": [
+            "18f09dad4f345e1520382e046ce2c920de588af7d74b0f02c184dc76e48ce070",
+            "2a8c5a94bf6655cffe003d33e0dc93184062d61b5a25b51e9c71878e946954b1",
+            "3829bb7a261e7e5077a7c0385338f15690d3695d260f83f375461cdfd73fbcf5",
+            "4ed4c68ca94c6c914a0418ae5db6e9e9c1f34c8bd5eef54a72067eb22e6a27dd",
+            "98e55177eb681a534ccc94281a7e17ae89f40b1d54e739b48c8cd9b383cecbf3",
+            "99d3df98e21eb68d313a18de381716049a42f7b04d5eba4df804a81c1ba064a7",
+            "a89dc31dc9a810009d5db02132492c6b16b39c86c37de1fabfa93b90346b8e42",
+            "cbf35e7ffbd72e4981cb742089986daf72f462a959528f47b7977bf720b1972d",
+            "cd807d01cc9dfee3d49f31397b158f8c55cdb286351365925582fc702881e746",
+            "d18587c3d98fde99d2c213bea119b96c803d3c78e08c58a859db67e25a675bf4"
+          ],
+          "bindingHashes": [],
+          "estimatedStateBytes": 8388608,
+          "featureMetadataR82": {
+            "dimensionBudget": 10,
+            "dimensions": [
+              [
+                0,
+                1,
+                2,
+                3,
+                1,
+                51,
+                4,
+                5,
+                6,
+                7
+              ],
+              [
+                8,
+                9,
+                2,
+                3,
+                1,
+                51,
+                4,
+                5,
+                6,
+                7
+              ],
+              [
+                10,
+                11,
+                2,
+                3,
+                1,
+                51,
+                4,
+                5,
+                6,
+                7
+              ],
+              [
+                12,
+                13,
+                2,
+                3,
+                1,
+                51,
+                4,
+                5,
+                6,
+                7
+              ],
+              [
+                14,
+                15,
+                2,
+                3,
+                1,
+                51,
+                4,
+                5,
+                6,
+                7
+              ],
+              [
+                16,
+                17,
+                2,
+                3,
+                1,
+                51,
+                4,
+                5,
+                6,
+                7
+              ],
+              [
+                18,
+                19,
+                2,
+                3,
+                1,
+                51,
+                4,
+                5,
+                6,
+                7
+              ],
+              [
+                20,
+                21,
+                2,
+                3,
+                1,
+                51,
+                4,
+                5,
+                6,
+                7
+              ],
+              [
+                22,
+                23,
+                2,
+                3,
+                1,
+                51,
+                4,
+                5,
+                6,
+                7
+              ],
+              [
+                24,
+                25,
+                2,
+                3,
+                1,
+                51,
+                4,
+                5,
+                6,
+                7
+              ]
+            ],
+            "revision": "R82_PHYSICAL_FEATURE_METADATA_2",
+            "strings": [
+              "n21:digit:0",
+              "fixed graph digit 0",
+              "probability",
+              "[0,1]",
+              "[\"atom:ATOM2-18f09dad4f345e1520382e04|spec:18f09dad4f345e1520382e046ce2c920de588af7d74b0f02c184dc76e48ce070|context:PIT_DRAW|source_issue<target_issue\",\"atom:ATOM2-2a8c5a94bf6655cffe003d33|spec:2a8c5a94bf6655cffe003d33e0dc93184062d61b5a25b51e9c71878e946954b1|context:PIT_DRAW|source_issue<target_issue\",\"atom:ATOM2-3829bb7a261e7e5077a7c038|spec:3829bb7a261e7e5077a7c0385338f15690d3695d260f83f375461cdfd73fbcf5|context:PIT_DRAW|source_issue<target_issue\",\"atom:ATOM2-4ed4c68ca94c6c914a0418ae|spec:4ed4c68ca94c6c914a0418ae5db6e9e9c1f34c8bd5eef54a72067eb22e6a27dd|context:PIT_DRAW|source_issue<target_issue\",\"atom:ATOM2-98e55177eb681a534ccc9428|spec:98e55177eb681a534ccc94281a7e17ae89f40b1d54e739b48c8cd9b383cecbf3|context:PIT_DRAW|source_issue<target_issue\",\"atom:ATOM2-99d3df98e21eb68d313a18de|spec:99d3df98e21eb68d313a18de381716049a42f7b04d5eba4df804a81c1ba064a7|context:PIT_DRAW|source_issue<target_issue\",\"atom:ATOM2-a89dc31dc9a810009d5db021|spec:a89dc31dc9a810009d5db02132492c6b16b39c86c37de1fabfa93b90346b8e42|context:PIT_DRAW|source_issue<target_issue\",\"atom:ATOM2-cbf35e7ffbd72e4981cb7420|spec:cbf35e7ffbd72e4981cb742089986daf72f462a959528f47b7977bf720b1972d|context:PIT_DRAW|source_issue<target_issue\",\"atom:ATOM2-cd807d01cc9dfee3d49f3139|spec:cd807d01cc9dfee3d49f31397b158f8c55cdb286351365925582fc702881e746|context:PIT_DRAW|source_issue<target_issue\",\"atom:ATOM2-d18587c3d98fde99d2c213be|spec:d18587c3d98fde99d2c213bea119b96c803d3c78e08c58a859db67e25a675bf4|context:PIT_DRAW|source_issue<target_issue\"]",
+              "REJECT_OR_MASK_PER_FROZEN_GRAPH",
+              "ancestor_nodes=22;source_window_issues=51;shared_state_cap_bytes=8388608;device_ms=UNMEASURED",
+              "R82_PHYSICAL_FEATURE_METADATA_2",
+              "n21:digit:1",
+              "fixed graph digit 1",
+              "n21:digit:2",
+              "fixed graph digit 2",
+              "n21:digit:3",
+              "fixed graph digit 3",
+              "n21:digit:4",
+              "fixed graph digit 4",
+              "n21:digit:5",
+              "fixed graph digit 5",
+              "n21:digit:6",
+              "fixed graph digit 6",
+              "n21:digit:7",
+              "fixed graph digit 7",
+              "n21:digit:8",
+              "fixed graph digit 8",
+              "n21:digit:9",
+              "fixed graph digit 9"
+            ]
+          },
+          "featureTypes": [],
+          "graphHash": "8abc99e2f9bfa25652a97329a06b7da236de4d0a4688fa6d6af792f9b27ba268",
+          "inputDimension": 10,
+          "matrixSpecRefs": [],
+          "missingPolicyPerFeature": [],
+          "normalizerPolicy": "TRAIN_ONLY_ZSCORE_V1",
+          "orderedFeatureIds": [],
+          "requiredHistory": 51,
+          "revision": "CP4_FEATURE_1"
+        },
+        "featureOutputIds": [],
+        "game": "Binance1-PK10",
+        "inputDimension": 10,
+        "modelKind": "FIXED_GRAPH",
+        "nodes": [
+          {
+            "atomId": "ATOM2-a89dc31dc9a810009d5db021",
+            "id": "n0",
+            "operator": "ATOM",
+            "outputType": "PROBABILITY",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n1",
+            "operator": "NUMERIC_TO_DOUBLE",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n0"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "ATOM2-2a8c5a94bf6655cffe003d33",
+            "id": "n2",
+            "operator": "ATOM",
+            "outputType": "PROBABILITY",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n3",
+            "operator": "NUMERIC_TO_DOUBLE",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n2"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "ATOM2-cbf35e7ffbd72e4981cb7420",
+            "id": "n4",
+            "operator": "ATOM",
+            "outputType": "PROBABILITY",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n5",
+            "operator": "NUMERIC_TO_DOUBLE",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n4"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "ATOM2-cd807d01cc9dfee3d49f3139",
+            "id": "n6",
+            "operator": "ATOM",
+            "outputType": "PROBABILITY",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n7",
+            "operator": "NUMERIC_TO_DOUBLE",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n6"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "ATOM2-3829bb7a261e7e5077a7c038",
+            "id": "n8",
+            "operator": "ATOM",
+            "outputType": "PROBABILITY",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n9",
+            "operator": "NUMERIC_TO_DOUBLE",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n8"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "ATOM2-d18587c3d98fde99d2c213be",
+            "id": "n10",
+            "operator": "ATOM",
+            "outputType": "PROBABILITY",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n11",
+            "operator": "NUMERIC_TO_DOUBLE",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n10"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "ATOM2-18f09dad4f345e1520382e04",
+            "id": "n12",
+            "operator": "ATOM",
+            "outputType": "PROBABILITY",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n13",
+            "operator": "NUMERIC_TO_DOUBLE",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n12"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "ATOM2-99d3df98e21eb68d313a18de",
+            "id": "n14",
+            "operator": "ATOM",
+            "outputType": "PROBABILITY",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n15",
+            "operator": "NUMERIC_TO_DOUBLE",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n14"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "ATOM2-4ed4c68ca94c6c914a0418ae",
+            "id": "n16",
+            "operator": "ATOM",
+            "outputType": "PROBABILITY",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n17",
+            "operator": "NUMERIC_TO_DOUBLE",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n16"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "ATOM2-98e55177eb681a534ccc9428",
+            "id": "n18",
+            "operator": "ATOM",
+            "outputType": "PROBABILITY",
+            "parameters": [],
+            "parents": [],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n19",
+            "operator": "NUMERIC_TO_DOUBLE",
+            "outputType": "DOUBLE",
+            "parameters": [],
+            "parents": [
+              "n18"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n20",
+            "operator": "PACK10",
+            "outputType": "SCORE_VECTOR10",
+            "parameters": [],
+            "parents": [
+              "n1",
+              "n3",
+              "n5",
+              "n7",
+              "n9",
+              "n11",
+              "n13",
+              "n15",
+              "n17",
+              "n19"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          },
+          {
+            "atomId": "",
+            "id": "n21",
+            "operator": "NORMALIZE_POSITIVE",
+            "outputType": "SCORE_VECTOR10",
+            "parameters": [],
+            "parents": [
+              "n20"
+            ],
+            "stage": "FROZEN_PREDRAW",
+            "unit": "dimensionless"
+          }
+        ],
+        "normalizerPolicy": "TRAIN_ONLY_ZSCORE_V1",
+        "outputId": "n21",
+        "position": 1,
+        "version": 3
+      },
+      "atomSpecs": {
+        "ATOM2-18f09dad4f345e1520382e04": {
+          "atomId": "ATOM2-18f09dad4f345e1520382e04",
+          "minimumHistory": 51,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "PROBABILITY",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "MARKOV_SCORE",
+            "params": {
+              "alpha": 0.5,
+              "digit": 6,
+              "order": 1,
+              "window": 50
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "18f09dad4f345e1520382e046ce2c920de588af7d74b0f02c184dc76e48ce070",
+          "state": "DISCOVERED"
+        },
+        "ATOM2-2a8c5a94bf6655cffe003d33": {
+          "atomId": "ATOM2-2a8c5a94bf6655cffe003d33",
+          "minimumHistory": 51,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "PROBABILITY",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "MARKOV_SCORE",
+            "params": {
+              "alpha": 0.5,
+              "digit": 1,
+              "order": 1,
+              "window": 50
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "2a8c5a94bf6655cffe003d33e0dc93184062d61b5a25b51e9c71878e946954b1",
+          "state": "DISCOVERED"
+        },
+        "ATOM2-3829bb7a261e7e5077a7c038": {
+          "atomId": "ATOM2-3829bb7a261e7e5077a7c038",
+          "minimumHistory": 51,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "PROBABILITY",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "MARKOV_SCORE",
+            "params": {
+              "alpha": 0.5,
+              "digit": 4,
+              "order": 1,
+              "window": 50
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "3829bb7a261e7e5077a7c0385338f15690d3695d260f83f375461cdfd73fbcf5",
+          "state": "DISCOVERED"
+        },
+        "ATOM2-4ed4c68ca94c6c914a0418ae": {
+          "atomId": "ATOM2-4ed4c68ca94c6c914a0418ae",
+          "minimumHistory": 51,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "PROBABILITY",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "MARKOV_SCORE",
+            "params": {
+              "alpha": 0.5,
+              "digit": 8,
+              "order": 1,
+              "window": 50
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "4ed4c68ca94c6c914a0418ae5db6e9e9c1f34c8bd5eef54a72067eb22e6a27dd",
+          "state": "DISCOVERED"
+        },
+        "ATOM2-98e55177eb681a534ccc9428": {
+          "atomId": "ATOM2-98e55177eb681a534ccc9428",
+          "minimumHistory": 51,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "PROBABILITY",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "MARKOV_SCORE",
+            "params": {
+              "alpha": 0.5,
+              "digit": 9,
+              "order": 1,
+              "window": 50
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "98e55177eb681a534ccc94281a7e17ae89f40b1d54e739b48c8cd9b383cecbf3",
+          "state": "DISCOVERED"
+        },
+        "ATOM2-99d3df98e21eb68d313a18de": {
+          "atomId": "ATOM2-99d3df98e21eb68d313a18de",
+          "minimumHistory": 51,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "PROBABILITY",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "MARKOV_SCORE",
+            "params": {
+              "alpha": 0.5,
+              "digit": 7,
+              "order": 1,
+              "window": 50
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "99d3df98e21eb68d313a18de381716049a42f7b04d5eba4df804a81c1ba064a7",
+          "state": "DISCOVERED"
+        },
+        "ATOM2-a89dc31dc9a810009d5db021": {
+          "atomId": "ATOM2-a89dc31dc9a810009d5db021",
+          "minimumHistory": 51,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "PROBABILITY",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "MARKOV_SCORE",
+            "params": {
+              "alpha": 0.5,
+              "digit": 0,
+              "order": 1,
+              "window": 50
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "a89dc31dc9a810009d5db02132492c6b16b39c86c37de1fabfa93b90346b8e42",
+          "state": "DISCOVERED"
+        },
+        "ATOM2-cbf35e7ffbd72e4981cb7420": {
+          "atomId": "ATOM2-cbf35e7ffbd72e4981cb7420",
+          "minimumHistory": 51,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "PROBABILITY",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "MARKOV_SCORE",
+            "params": {
+              "alpha": 0.5,
+              "digit": 2,
+              "order": 1,
+              "window": 50
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "cbf35e7ffbd72e4981cb742089986daf72f462a959528f47b7977bf720b1972d",
+          "state": "DISCOVERED"
+        },
+        "ATOM2-cd807d01cc9dfee3d49f3139": {
+          "atomId": "ATOM2-cd807d01cc9dfee3d49f3139",
+          "minimumHistory": 51,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "PROBABILITY",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "MARKOV_SCORE",
+            "params": {
+              "alpha": 0.5,
+              "digit": 3,
+              "order": 1,
+              "window": 50
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "cd807d01cc9dfee3d49f31397b158f8c55cdb286351365925582fc702881e746",
+          "state": "DISCOVERED"
+        },
+        "ATOM2-d18587c3d98fde99d2c213be": {
+          "atomId": "ATOM2-d18587c3d98fde99d2c213be",
+          "minimumHistory": 51,
+          "missingPolicy": "INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO",
+          "outputType": "PROBABILITY",
+          "spec": {
+            "context": "PIT_DRAW",
+            "family": "MARKOV_SCORE",
+            "params": {
+              "alpha": 0.5,
+              "digit": 5,
+              "order": 1,
+              "window": 50
+            },
+            "position": 1,
+            "regime": "ALL",
+            "transform": "IDENTITY",
+            "version": "CP2"
+          },
+          "specHash": "d18587c3d98fde99d2c213bea119b96c803d3c78e08c58a859db67e25a675bf4",
+          "state": "DISCOVERED"
+        }
+      },
+      "protocol": {
+        "astHash": "f0f49290b8fcab8188deb631198bd1ec6e58385a90875445f90b379fe4d87c06",
+        "baseline": "UNIFORM_K3_OF_10",
+        "batch": 32,
+        "boundFiles": [],
+        "codeRevision": "CP12_WITH_SCCK2",
+        "embargoIndex": 1551,
+        "embargoIssue": "202611251411",
+        "epochs": 20,
+        "featureIds": [],
+        "header": "{\"bindings\":[],\"build\":\"R34.2-B12-2026-11-26-577311173\",\"game\":\"PK10\",\"revision\":\"SCDEV1\",\"scheduleRevision\":\"TARGET_ISSUE_RESOLVER_R980\",\"sourceManifestHash\":\"e14c788a59819963006857f4f2039d92345bc0474dddb38a9ff0b279d0b3fef5\"}",
+        "inputHash": "735ed22d0d458606994911222372c46d6021cc6c7fa40e84351102316e4f5aa7",
+        "inputSelectionPolicy": "DATA_UP_TO1200",
+        "manifestHash": "bd7bf6e896ba41842503566f8e898892043fbd7f111ba3630fba8ae9a6e21b9e",
+        "missingPolicies": [],
+        "modelKind": "FIXED_GRAPH",
+        "optimizer": "KIND_SPECIFIC_CP9",
+        "patience": 3,
+        "revision": "CP12_TRAIN_PROTOCOL_1",
+        "seed": -5254983474286068664,
+        "selectionBoundary": "202611260092",
+        "sourceIssue": "202611260091",
+        "trainEndIndex": 1551,
+        "trainFirst": "202611250211",
+        "trainFirstIndex": 351,
+        "trainLast": "202611251410",
+        "treeDepth": 4,
+        "validationEndIndex": 1672,
+        "validationFirst": "202611251412",
+        "validationFirstIndex": 1552,
+        "validationLast": "202611260091"
+      },
+      "hostRun": {
+        "source": "83359b51430446a8eb97d630c2babe8e8d68cc4b",
+        "decoded": "1320",
+        "train": "1200",
+        "validation": "120",
+        "rows": "db791f584cfc00f0af78d62d1c5295888df002142da815a47e6a7ed0c421fae6",
+        "checkpoint": "28de8cb077a903526efd461e1cff85be7f5b1f3b6002ef81a364043a0ff3544a",
+        "validationTape": "eb734311af5c1b4dfa9ef4cf0ddfcc6f10602415f129fc0669160b2cb14b65db",
+        "optimizerSteps": "0",
+        "hostIndependent": "1",
+        "sqlite": "0",
+        "signedAndroid": "0",
+        "quality": "NOT_ASSESSED"
+      },
+      "hostLogSha256": "a0475c2c4900f37f66c7c2a70b63c732993b3c63aba1c975168869b9274077c5",
+      "naturalQuality": "NOT_PROVEN"
+    }
+  ]
+}
