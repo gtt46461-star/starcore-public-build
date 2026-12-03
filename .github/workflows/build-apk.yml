@@ -602,7 +602,7 @@ jobs:
           mode=$(jq -er '.mode // "RELEASE"' "$RUNNER_TEMP/rev4-source.json")
           case "$mode" in
             ENGINEERING_PREFLIGHT)
-              [[ "$repair" == B04 ]]
+              [[ "$repair" == B04 || "$repair" == B08 ]]
               echo "R344_ENGINEERING_PREFLIGHT=1" >> "$GITHUB_ENV"
               echo "preflight=true" >> "$GITHUB_OUTPUT"
               ;;
