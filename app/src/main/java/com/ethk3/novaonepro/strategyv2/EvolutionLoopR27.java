@@ -221,9 +221,11 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         Map<String,Integer> beforeAllocationR335=new java.util.TreeMap<>(creation.lastAllocation());Map<String,Integer> unguidedCreditR335=new HashMap<>();for(IdeaFamilyR27 family:FAMILIES)unguidedCreditR335.put(family.id(),researchContext==null?0:researchContext.familyCredit(family.id()));
         Map<String, Integer> allocation = creation.allocate(generation, familyIds, null, researchCredit, minTotal + bonusPool, cfg.minPerFamily, cfg.creationPressure, false);
         if(researchContext!=null){Map<String,Integer> unguidedAllocationR335=new CreationBudgetR31(creation.seed,creation.generationCostUnits,creation.sliceCostUnits).allocate(generation,familyIds,null,unguidedCreditR335,minTotal+bonusPool,cfg.minPerFamily,cfg.creationPressure,false);if(!allocation.equals(unguidedAllocationR335))researchContext.familyBudgetR335(beforeAllocationR335,allocation);}
+        Map<String,Integer> generatedByFamily=new LinkedHashMap<>();
         for (int f = 1; f < FAMILIES.length; f++) {
             int n = allocation.get(FAMILIES[f].id());
             for (int i = 0; i < n; i++) births.add(researchContext==null?FAMILIES[f].propose(rng,ic):researchContext.proposeFamilyR31(FAMILIES[f],rng,ic));
+            generatedByFamily.put(FAMILIES[f].id(),n);
             creation.record(FAMILIES[f].id(), "attempts", n);
         }
         int familyBirths = births.size();
@@ -252,10 +254,14 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             if (c != null) births.add(c);
         }
         for (int i = 0; i < fu; i++) { PolicySpecR27 c = FusionOpsR27.fuse(archive.members(), ctx, rng, generation,researchContext); if (c != null) births.add(c); }
+        Map<String,Integer> selectedExperts=new LinkedHashMap<>();
         for (int i = 0; i < ex; i++) {
             String e = researchContext==null?ExpertProposalsR27.EXPERTS[rng.nextInt(16)][0]:researchContext.expertR335(rng);
+            selectedExperts.merge(e,1,Integer::sum);
             for (ExpertProposalsR27.Proposal p : ExpertProposalsR27.propose(e, ic, rng)) { sink.expert(p, generation); if (p.spec != null) births.add(p.spec); }
         }
+        genStats.put("generatedByFamilyR344",generatedByFamily);
+        genStats.put("selectedExpertsR344",selectedExperts);
         if(researchContext!=null&&!researchContext.expertWeightsR335().isEmpty())genStats.put("expertWeightsR335",new LinkedHashMap<>(researchContext.expertWeightsR335()));
         for(ResearchStoreR30R1.Ready r:directedResearch)births.add(r.child);
         // Fill any rounding/operator shortfall from generators so every generation has the configured size.

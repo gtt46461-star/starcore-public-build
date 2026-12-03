@@ -3624,12 +3624,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "75e69b691201bf50c965c69768fa706fd485cc8f7aecbef0c998a6f88b01d7e3",
+      "after_sha256": "29902f5db814e350e8030d059bd381f23f909718043a7bf819de1b6fb2b77316",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "Allocate at most two independent typed-rule descendants in the existing birth budget and feed them to the original gate and receipt path.",
-      "reviewer": "STARCORE R34.2 B07 source review"
+      "rationale": "Allocate at most two independent typed-rule descendants in the existing birth budget and feed them to the original gate and receipt path. R344-037 retain generation-local family and expert invocation counts in the existing cursor.",
+      "reviewer": "STARCORE B08 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -4632,12 +4632,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7e48b7eb672e94a0ef44a72961fbc4654f5b7675c70f88a216ee96daeae5eaab",
+      "after_sha256": "b764a9a85004b85983f95c6acb3d8e793033df303db3a0522c800df3414c62a3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixResearchR30R1.java",
-      "rationale": "Reject a mismatched produced kind or registered shape, isolate local source faults and expose real axis and publication evidence.",
-      "reviewer": "R34.1 B08 replay, matrix and evolution path review"
+      "rationale": "Reject a mismatched produced kind or registered shape, isolate local source faults and expose real axis and publication evidence. R344-038 continue the registered matrix rotation on available source-only inputs.",
+      "reviewer": "STARCORE B08 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -5649,12 +5649,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "47077c2218435225b9795774ab18aeae8518285c029300f11ddd0f50d66fa24c",
+      "after_sha256": "1cf4bd9da2fecc72e955774dfb39ec8f57c817bea1e8f3b882572fbd4030bc12",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java",
-      "rationale": "Bind independent later development input and stage a rule transfer into the original proposal and gated birth chain without reusing prior labels. R344-033 record actual raw generator outputs alongside the original generation cursor, before selection or consumption.",
-      "reviewer": "STARCORE B07 REV4"
+      "rationale": "Bind independent later development input and stage a rule transfer into the original proposal and gated birth chain without reusing prior labels. R344-033 record actual raw generator outputs alongside the original generation cursor, before selection or consumption. R344-037 verify the same source, prior changed action and subsequent generation cursor within the existing transaction.",
+      "reviewer": "STARCORE B08 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -5748,12 +5748,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c7f2a8fd2511b44adf68491f3f09ed9eb306212443fc86210131ee90ee5c088b",
+      "after_sha256": "961f4b626784ac7b5ca03377e4b13c244239f97e5e6af1790c852cf12bc88c53",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputContextR33.java",
-      "rationale": "Acquire actual committed pin identities and allow source-only work to progress before strategy students adopt the newest dataset.",
-      "reviewer": "R34.1 B08 replay, matrix and evolution path review"
+      "rationale": "Acquire actual committed pin identities and allow source-only work to progress before strategy students adopt the newest dataset. R344-036/038 acquire only a dataset with an admitted revision, falling back from a stale pending dataset.",
+      "reviewer": "STARCORE B08 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -5784,11 +5784,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3821ea362587c86b54b720621b05a9690e929b9d0eca3e3e46b64c20023bce6a",
+      "after_sha256": "e2a0872b500d8d696f5f2ae02ae5ab4a9c0e68daa599c40715e7c3c11ec9f224",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
-      "rationale": "Signed Android chart execution found that the R18 overview queries the exact REAL receipt table before that optional source is installed. Preserve the explicit missing-source reason and available lineage, refresh when the source appears, and retain the exact attribution joins when the source is installed. R344-042 display only original verified historical pair values and recorded bounds.",
+      "rationale": "Signed Android chart execution found that the R18 overview queries the exact REAL receipt table before that optional source is installed. Preserve the explicit missing-source reason and available lineage, refresh when the source appears, and retain the exact attribution joins when the source is installed. R344-042 display only original verified historical pair values and recorded bounds; R344-036 isolate student waits in the observatory rotation.",
       "reviewer": "STARCORE B08 REV4"
     },
     {
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "e715dc4ed6339648e6eff09f8fb9efcd0d90a7452c6785aa3488871e4cad6e59",
+  "reviewed_input_provenance_sha256": "896cb16a4976a8b3c78598d11915957a01e9d4c483dbb6a7136a2635d9aa50eb",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

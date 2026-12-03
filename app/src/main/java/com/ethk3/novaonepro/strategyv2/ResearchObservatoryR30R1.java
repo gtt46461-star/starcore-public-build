@@ -300,7 +300,7 @@ public final class ResearchObservatoryR30R1 {
   try(Cursor q=db.rawQuery(sql,null)){return (q.moveToFirst()?q.getString(0):"EMPTY")+":"+Math.floorDiv(ResearchStoreR30R1.calendar(db),64);}
  }
  static ResearchPoolR27.Outcome step(RuntimeR27 rt,ResearchPoolR27.Worker w)throws Exception{
-  if(rt.nextModelStudyTurnR335() || rt.evoData==null){
+  if(rt.nextModelStudyTurnR335() || (rt.evoData==null && rt.pendingData==null)){
    try{
     if(ModelReplayStudyR30R1.settle(w))return ResearchPoolR27.Outcome.progress(1,0);
     if(rt.atomSessionR30!=null&&ModelReplayStudyR30R1.bindSelectRequestR335(rt,w,rt.atomSessionR30))return ResearchPoolR27.Outcome.progress(1,0);
@@ -311,12 +311,17 @@ public final class ResearchObservatoryR30R1 {
     study.scan(w,null,0,"MODEL_STUDY",viewFailureR341("MODEL_STUDY",reason));
    }
   }
-  if(rt.evoData==null)return ResearchPoolR27.Outcome.idle("DEPENDENCY(IMMUTABLE_REPLAY_DATASET)",0,-1);
+  if(rt.evoData==null && rt.pendingData==null)return ResearchPoolR27.Outcome.idle("DEPENDENCY(IMMUTABLE_REPLAY_DATASET)",0,-1);
   int count=ResearchGraphSpecsR30R1.ALL.size();
   ViewCursor cursor=ViewCursor.read(w.ro,"OBSERVATORY",count);
   for(int scan=0;scan<count;scan++){
    int index=(cursor.index+scan)%count;ResearchGraphSpecsR30R1.Spec spec=ResearchGraphSpecsR30R1.ALL.get(index);if(spec.id.equals("R06"))continue;
    boolean needs=Arrays.asList("R05","R07","R08","R12","R13").contains(spec.id);
+   if(needs && rt.evoData==null) {
+       String view=spec.id;
+       cursor.scan(w,null,(index+1)%count,view,ResearchObservatoryR30R1.viewFailureR341(view,"WAITING_STUDENT_DATASET"));
+       return ResearchPoolR27.Outcome.idle("DEPENDENCY(STUDENT_DATASET:"+view+")",0,-1);
+   }
    try(ResearchInputContextR33 owned=ResearchInputContextR33.acquire(rt,w,"OBSERVATORY:"+spec.id,needs)){
     EvalContextR27 c=owned.context;long revision=owned.revision;StringBuilder ids=new StringBuilder();for(PolicySpecR27 p:owned.policies)ids.append(p.policyHash());
     Map<String,Object> formal=spec.id.equals("R18")?stored(spec.id,c,w.ro,rt):null;

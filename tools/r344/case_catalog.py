@@ -110,6 +110,7 @@ def catalog(plan, repo):
     if pin["repairBatch"] == "B08":
         runner_files += ["tools/r344/b08_matrix_cases.py",
                          "app/src/test/java/com/ethk3/novaonepro/R344B08MatrixContractTest.java",
+                         "app/src/androidTest/java/com/ethk3/novaonepro/R344B08MatrixNativeTest.java",
                          "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R344ConfirmationProjectionTest.java",
                          "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R344SettlementProjectionTest.java"]
     checks = []

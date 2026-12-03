@@ -11,6 +11,7 @@ from b03_scheduler_cases import case_readback, disposable
 from verify_plan_binding import require, write_json
 
 METHODS = {
+    "table": "R344B08MatrixNativeTest#tableNavigationFollowsActualBoundariesAndReopensFilter",
     "r11": "strategyv2.R344ConfirmationProjectionTest#plotsOriginalGainsAndKeepsVerificationSeparate",
     "r18": "strategyv2.R344SettlementProjectionTest#actualSqlAndReadOnlyGraphKeepDistinctSettlementStates",
 }
@@ -40,6 +41,15 @@ def verify_projection(raw, case, identity):
                    "wrongExperiment":"REAL缺证", "wrongAuthorization":"REAL缺证", "missing":"REAL缺证"}
         require(all(states[k]["label"] == "1 "+reason and states[k].get("value") is None
                     for k, reason in reasons.items()), "B08_R18_TERMINAL_REFUSALS")
+    elif case == "table":
+        pages = values["pages"]
+        require([p["offset"] for p in pages] == [0,7,11,7,0,12,13,0]
+                and values["preserved"] == 14, "B08_TABLE_NAVIGATION")
+        require(all(p["id"] == "T01" and p["role"] == "SYNTHETIC" and p["totalMatchingRows"] == 14
+                    for p in pages[:-1]) and pages[-1]["role"] == "FUTURE"
+                and pages[-1]["filterHash"] != pages[0]["filterHash"], "B08_TABLE_FILTER")
+        require(pages[0]["shown"] == 7 and pages[1]["shown"] == 4 and pages[5]["status"] == "READ_ERROR"
+                and pages[5]["nextOffset"] == 13 and pages[6]["shown"] == 1, "B08_TABLE_OVERSIZED")
     else:
         raise ValueError("Unknown B08 projection " + case)
     return values
@@ -62,6 +72,11 @@ def observe_projections(serial, build, output):
             result.check_returncode()
             cases[case] = dict(readback=verify_projection(result.stdout,case,identity), argv=argv,
                                exitCode=result.returncode, log=name, logSha256=hashlib.sha256(result.stdout).hexdigest())
+            if case == "table":
+                with (output/"table-page-navigation.jsonl").open("w", encoding="utf-8") as stream:
+                    for page in cases[case]["readback"]["pages"]:
+                        stream.write(json.dumps(dict(identity, page=page, nativeLogSha256=cases[case]["logSha256"]),
+                                                ensure_ascii=False, sort_keys=True) + "\n")
         except (subprocess.SubprocessError, ValueError, KeyError, OSError) as error:
             if isinstance(error,subprocess.TimeoutExpired):
                 (output/name).write_bytes(error.stdout or b"")

@@ -139,7 +139,7 @@ public final class MatrixResearchR30R1 {
         return new MatrixTensorR30R1.Tensor(kind,"SELECT",d.datasetHash,policy==null?StatsR27.sha256("SOURCE_ONLY"):policy.policyHash(),through,target,revision,rows,cols,v,n,more);
     }
     static ResearchPoolR27.Outcome step(RuntimeR27 rt,ResearchPoolR27.Worker w)throws Exception{
-        if(rt.evoData==null)return ResearchPoolR27.Outcome.idle("DEPENDENCY(IMMUTABLE_REPLAY_DATASET)",0,-1);
+        if(rt.evoData==null && rt.pendingData==null)return ResearchPoolR27.Outcome.idle("DEPENDENCY(IMMUTABLE_REPLAY_DATASET)",0,-1);
         List<MatrixRegistryR30.Definition> definitions=new ArrayList<>();
         for(MatrixRegistryR30.Definition def:MatrixRegistryR30.all())
             if(def.namespace.equals("R930")&&!def.kind.equals("COUNTERFACTUAL"))definitions.add(def);
@@ -149,6 +149,11 @@ public final class MatrixResearchR30R1 {
         for(int scan=0;scan<definitions.size();scan++){
             int index=(cursor.index+scan)%definitions.size();MatrixRegistryR30.Definition def=definitions.get(index);
             boolean sourceOnly=SOURCE_ONLY_KINDS_R31.contains(def.kind);
+            if(!sourceOnly && rt.evoData==null) {
+                String view="MATRIX:"+def.kind;
+                cursor.scan(w,null,(index+1)%definitions.size(),view,ResearchObservatoryR30R1.viewFailureR341(view,"WAITING_STUDENT_DATASET"));
+                return ResearchPoolR27.Outcome.idle("DEPENDENCY(STUDENT_DATASET:"+view+")",0,-1);
+            }
             try(ResearchInputContextR33 owned=ResearchInputContextR33.acquire(rt,w,"MATRICES:"+def.kind,!sourceOnly)){
             EvalContextR27 ctx=owned.context;long revision=owned.revision;
         List<PolicySpecR27> policies=owned.policies;PolicySpecR27 policy=policies.isEmpty()?null:policies.get(0);

@@ -183,6 +183,8 @@ public final class ResearchContextR30R1 {
    }
   }
   if(budgetReceipt!=null){String run=(String)budgetReceipt.get("sourceRun");b.guardBefore(db->{ResearchInputPinR30R1.require(db,datasetHash,revision);return 0;});b.add("INSERT OR IGNORE INTO r30r1_research_measure VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",run,"BUDGET_APPLIED_GENERATION:"+generation,"RESEARCH_BUDGET",StatsR27.sha256("ORIGINAL_EVOLUTION_BUDGET"),"ORIGINAL_EVOLUTION_CURSOR_SAME_TRANSACTION",from,through,0,null,null,null,JsonR27.write(budgetReceipt));appendAppliedR335(b,generation,through,viewForRunR335(run),"OP_WEIGHTS",budgetReceipt.get("beforeWeights"),budgetReceipt.get("afterWeights"));}
+  if(familyBudgetR335!=null) appendNextUseR344(b,generation,"R08","FAMILY_ALLOCATION","generatedByFamilyR344");
+  if(expertBudgetR335!=null) appendNextUseR344(b,generation,"R09","EXPERT_WEIGHTS","selectedExpertsR344");
   if(familyBudgetR335!=null)appendAppliedR335(b,generation,through,"R08","FAMILY_ALLOCATION",familyBudgetR335.get("before"),familyBudgetR335.get("after"));
   if(expertBudgetR335!=null)appendAppliedR335(b,generation,through,"R09","EXPERT_WEIGHTS",expertBudgetR335.get("before"),expertBudgetR335.get("after"));
  }
@@ -194,15 +196,57 @@ public final class ResearchContextR30R1 {
   ResearchActionStoreR33.Plan plan=new ResearchActionStoreR33.Plan(source,"BUDGET_APPLIED",RuntimeR27.LOOP+"|GEN:"+generation+"|"+object,a,z,1,actionOrdinalR335,System.currentTimeMillis(),datasetHash,revision);
   ResearchActionStoreR33.append(batch,plan,db->allocationReadbackR335(db,object));
  }
+ /** A next-use observation refers to an earlier action only when this generation used
+  * its exact source and persisted allocation. A changed allocation remains a separate action. */
+ private void appendNextUseR344(ResearchWriteQueueR27.Batch batch,int generation,String view,String object,String countField){
+  ResearchActionPolicyR33.Source source=actionSourceR335(view);
+  if(source==null||generation<1)return;
+  String previous=RuntimeR27.LOOP+"|GEN:"+(generation-1)+"|"+object;
+  batch.guardAfter(db->{
+   try(Cursor action=db.rawQuery("SELECT consume_key,before_hash,after_hash,applied_json FROM r33_research_applied WHERE source_run=? AND view_id=? AND object_key=? AND action_kind='BUDGET_APPLIED' AND source_commit=? AND source_revision=? AND dataset_hash=? AND role=? AND input_hash=? AND product_hash=? AND source_abi=?",
+           new String[]{source.run,view,previous,source.commit,Long.toString(source.revision),source.dataset,source.role,source.inputHash,source.productHash,source.abi})){
+    if(!action.moveToFirst())return 0;
+    String key=action.getString(0),before=action.getString(1),after=action.getString(2),applied=action.getString(3);
+    if(action.moveToNext()||before.equals(after)||!after.equals(StatsR27.sha256(applied)))return 0;
+    if(!ResearchInputPinR30R1.runValid(db,source.run))return 0;
+    try(Cursor q=db.rawQuery("SELECT snapshot FROM r27_evolution_cursor WHERE loop=?",new String[]{RuntimeR27.LOOP})){
+     if(!q.moveToFirst())return 0;
+     Map<?,?> cursor=(Map<?,?>)JsonR27.parse(EvolutionPublicationStoreR31.resolveSnapshot(db,q.getString(0)));
+     if(!(cursor.get("generation") instanceof Number)||((Number)cursor.get("generation")).longValue()!=generation)return 0;
+     if(!(cursor.get("genStats") instanceof Map))return 0;
+     Map<?,?> stats=(Map<?,?>)cursor.get("genStats");
+     Object counts=stats.get(countField);
+     if(!(counts instanceof Map)||((Map<?,?>)counts).isEmpty())return 0;
+     String actual=allocationJsonR344(cursor,object);
+     if(!after.equals(StatsR27.sha256(actual)))return 0;
+     if(view.equals("R08")&&!actual.equals(JsonR27.write(counts)))return 0;
+     Map<String,Object> observation=new LinkedHashMap<>();
+     observation.put("sourceRun",source.run);observation.put("inputHash",source.inputHash);
+     observation.put("productHash",source.productHash);observation.put("actionReceipt",key);
+     observation.put("view",view);observation.put("generation",generation);observation.put("role",source.role);
+     observation.put("beforeHash",before);observation.put("afterHash",after);
+     observation.put("actualAllocation",JsonR27.parse(actual));observation.put("actualInvocations",counts);
+     db.execSQL("INSERT OR IGNORE INTO r30r1_research_measure VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+             new Object[]{source.run,"NEXT_USE:"+key+":"+generation,"NEXT_GENERATION_ALLOCATION",key,
+                     "ORIGINAL_EVOLUTION_CURSOR",source.throughOrdinal,source.throughOrdinal,0,null,null,null,JsonR27.write(observation)});
+    }
+   }
+   return 0;
+  });
+ }
  private static String allocationReadbackR335(SQLiteDatabase db,String object){
   try(Cursor q=db.rawQuery("SELECT snapshot FROM r27_evolution_cursor WHERE loop IN (?,?) ORDER BY CASE loop WHEN ? THEN 0 ELSE 1 END LIMIT 1",new String[]{RuntimeR27.LOOP,"MAIN",RuntimeR27.LOOP})){
    if(!q.moveToFirst())return JsonR27.write("OP_WEIGHTS".equals(object)?MutationOpsR27.defaultWeights():Collections.emptyMap());
-   Map<?,?> snapshot=(Map<?,?>)JsonR27.parse(EvolutionPublicationStoreR31.resolveSnapshot(db,q.getString(0)));Object value;
+   Map<?,?> snapshot=(Map<?,?>)JsonR27.parse(EvolutionPublicationStoreR31.resolveSnapshot(db,q.getString(0)));
+   return allocationJsonR344(snapshot,object);
+  }
+ }
+ private static String allocationJsonR344(Map<?,?> snapshot,String object){
+   Object value;
    if("OP_WEIGHTS".equals(object))value=snapshot.get("opWeights");
    else if("FAMILY_ALLOCATION".equals(object)){Object creation=snapshot.get("creationBudgetR31");value=creation instanceof Map?((Map<?,?>)creation).get("lastAllocation"):Collections.emptyMap();}
    else {Object stats=snapshot.get("genStats");value=stats instanceof Map?((Map<?,?>)stats).get("expertWeightsR335"):Collections.emptyMap();}
    return JsonR27.write(value==null?Collections.emptyMap():value);
-  }
  }
  @SuppressWarnings("unchecked") public PolicySpecR27 measuredPrune(PolicySpecR27 parent,int generation){Map<String,Object> matrix=frames.get("MATRIX:COUNTER_EVIDENCE");if(matrix==null||!(matrix.get("details") instanceof Map))return pruneNegativeMemoryR335(parent,generation);Object receipts=((Map<?,?>)matrix.get("details")).get("sourceReceipts");if(!(receipts instanceof List))return pruneNegativeMemoryR335(parent,generation);for(Object o:(List<?>)receipts){Map<String,Object> p=(Map<String,Object>)o;if(!(p.get("parent") instanceof String)||!(p.get("upper95") instanceof Number)||((Number)p.get("upper95")).doubleValue()>=0)continue;PolicySpecR27 measuredParent=PolicySpecR27.parse((String)p.get("parent"));if(!parent.policyHash().equals(measuredParent.policyHash()))continue;PolicySpecR27 child=DirectedResearchPolicyR30R1.counterfactualR31(parent,(String)p.get("componentPath"),generation);if(!child.policyHash().equals(p.get("counterfactualHash")))throw new IllegalStateException("COUNTER_MATRIX_CHILD_SUBSTITUTION");Map<String,Object> causal=frames.get("MATRIX:CAUSAL_SUPPORT");if(causal!=null){int row=axis(causal,"rows").indexOf(parent.policyHash()+":"+p.get("componentPath"));if(row>=0){if(cell(causal,row,0)!=1||cell(causal,row,1)!=1||cell(causal,row,2)<4)return null;use("MATRIX:CAUSAL_SUPPORT");}}use("MATRIX:COUNTER_EVIDENCE");if(p.get("sourceRun") instanceof String)used.add(ResearchContractR30R1.sha((String)p.get("sourceRun")));return annotate(child);}return pruneNegativeMemoryR335(parent,generation);}
  /** R17 reuses only the exact measured parent/component/input. The negative sign refers to the

@@ -15,10 +15,17 @@ public final class ResearchInputContextR33 implements AutoCloseable {
  }
  static ResearchInputContextR33 acquire(RuntimeR27 rt,ResearchPoolR27.Worker w){return acquire(rt,w,"SHARED",true);}
  static ResearchInputContextR33 acquire(RuntimeR27 rt,ResearchPoolR27.Worker w,String scope,boolean needStudents) {
-  ReplayDatasetR27 pending=rt.pendingData;
-  ReplayDatasetR27 data=!needStudents&&pending!=null?pending:rt.evoData;
+  ReplayDatasetR27 active=rt.evoData, pending=rt.pendingData;
+  ReplayDatasetR27 data=!needStudents&&pending!=null?pending:active;
   if(data==null)throw new IllegalStateException("R33_RESEARCH_WAITING_IMMUTABLE_REPLAY_DATASET");
-  long revision=ResearchInputPinR30R1.admittedRevisionR341(w.ro,data.datasetHash);
+  long revision;
+  try {
+   revision=ResearchInputPinR30R1.admittedRevisionR341(w.ro,data.datasetHash);
+  } catch(ResearchStoreR30R1.StaleResearch stale) {
+   if(needStudents||active==null||data==active||active.datasetHash.equals(data.datasetHash))throw stale;
+   data=active;
+   revision=ResearchInputPinR30R1.admittedRevisionR341(w.ro,data.datasetHash);
+  }
   List<PolicySpecR27> policies=new ArrayList<>();List<Map<String,Object>> rejected=new ArrayList<>();int generation=0,examined=0;String after="",last="";
   String scanKey=scope;String identity=data.datasetHash+"|"+revision;
   if(needStudents){
