@@ -57,7 +57,20 @@ public final class R344ConfirmationProjectionTest {
     }
 
     public static void verifyElectedMatrix(DbStore store,Field173NativeEvidence.Checks checks)throws Exception {
-        final int training=200;
+        final int training=920, startMeta=720, validation=840;
+        long until=android.os.SystemClock.elapsedRealtime()+180000L;
+        while(!StrategySchemaSU1.ready(store.readable())){
+            com.ethk3.novaonepro.ResearchSchemaCoordinatorR926.StepResult step=
+                com.ethk3.novaonepro.ResearchSchemaCoordinatorR926.ensureStrategyStorageOneStep(store.coordinatorForResearchR952());
+            if(step.cause!=null && !ResearchWriteQueueR27.writerBusy(step.cause))throw new IllegalStateException(step.detail,step.cause);
+            if(android.os.SystemClock.elapsedRealtime()>until)throw new AssertionError("SU1 source clock migration: "+step.detail);
+        }
+        store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(com.ethk3.novaonepro.DatabaseCoordinator.WriteContext.of(
+                com.ethk3.novaonepro.DatabaseCoordinator.WriteClass.MIGRATION,"B08_F15_SCHEMA"),w->{
+            StrategySchemaSU2.ensure(w);
+            com.ethk3.novaonepro.SchemaDomainCoordinatorR926.migrateR31ModelPublication(w);
+            return 0;
+        });
         long first=com.ethk3.novaonepro.TargetIssueResolver.sequenceOrdinalSU1("202610240001");
         ReplayDatasetR27 supply=ReplayDatasetR27.synthetic(training+400,344038,new int[0]);
         List<Models.Draw> canonical=new ArrayList<>();
@@ -75,12 +88,15 @@ public final class R344ConfirmationProjectionTest {
         ModelGenomeSU2 seed=new ModelGenomeSU2(java.util.Collections.singletonList(ModelEvolutionSU2.defaultAtomNet()),
                 "STATIC",false,"MASS",.15,.2,true);
         state.population.add(new ModelEvolutionSU2.Ranked(seed,"bounded engineering starting population","",""));
-        ModelEvolutionSU2 evolution=new ModelEvolutionSU2(library,344038,20,80,25,true);
-        evolution.campaign(state,new ModelEvolutionSU2.Eras(20,140,140,training),1,1,1);
+        ModelEvolutionSU2 evolution=new ModelEvolutionSU2(library,344038,startMeta,200,25,true);
+        evolution.campaign(state,new ModelEvolutionSU2.Eras(startMeta,validation,validation,training),1,1,1);
         CommitteeSU2 committee=state.committees.get("F15");
         checks.require(committee!=null,"original campaign elected the F15 committee");
         checks.equal(null,MatrixSnapshotSU2.completedF15(false,state,library,snap.through),"unfinished campaign rejected");
         MatrixSnapshotSU2.Data matrix=MatrixSnapshotSU2.completedF15(true,state,library,snap.through);
+        org.json.JSONObject explanation=new org.json.JSONObject(matrix.json).getJSONObject("atomic_explanation");
+        checks.equal("WAIT_DISTILLATION_ROWS_AFTER_WARMUP",explanation.getString("status"),"short source preserves missing explanation");
+        checks.require(!explanation.has("r2"),"missing optional explanation has no fit");
         String genome=committee.key(), publication=campaign+"-matrix";
         long now=System.currentTimeMillis();
         SQLiteDatabase db=store.readable();
@@ -88,8 +104,8 @@ public final class R344ConfirmationProjectionTest {
             RuntimeCoordinatorR26.controlContextR31("B08_SU2_BOUNDED_CAMPAIGN"),w->{
                 w.execSQL("INSERT INTO r26_legacy_campaign(campaign_id,snapshot_hash,snapshot,source_through,source_first,numerical_abi,updated_at) VALUES(?,?,?,?,?,?,?)",
                         new Object[]{campaign,source,bytes,snap.through,first,abi,now});
-                w.execSQL("INSERT INTO su2_campaign(campaign_id,through_sequence,dev_start,dev_end,val_start,val_end,generations,population,status,started_at) VALUES(?,?,20,140,140,?,1,1,'RUNNING',?)",
-                        new Object[]{campaign,snap.through,training,now});
+                w.execSQL("INSERT INTO su2_campaign(campaign_id,through_sequence,dev_start,dev_end,val_start,val_end,generations,population,status,started_at) VALUES(?,?,?,?,?,?,1,1,'RUNNING',?)",
+                        new Object[]{campaign,snap.through,startMeta,validation,validation,training,now});
                 w.execSQL("INSERT OR IGNORE INTO r26_session(session_id,user_enabled,boot_id,state,heartbeat,actual_progress) VALUES(?,1,?,'RUNNING',?,0)",
                         new Object[]{owner,IssueTimelineWriterR30.bootId(),now});
                 w.execSQL("INSERT OR IGNORE INTO r26_task(task_id,lane,mechanism,status) VALUES('legacy-generation','P2','REPLAY','READY')");
@@ -111,7 +127,7 @@ public final class R344ConfirmationProjectionTest {
                 new String[]{publication}),"exact published F15 initially lacks post-commit observation");
         MatrixStoreSU2.markAvailable(store,genome,snap.through,System.currentTimeMillis());
         ModelLiveSU2.Hub hub=new ModelLiveSU2.Hub();
-        CommitteeLiveSU2 live=new CommitteeLiveSU2(committee,hub,20,80,25);
+        CommitteeLiveSU2 live=new CommitteeLiveSU2(committee,hub,startMeta,200,25);
         for(int[] draw:snap.draws){live.decide();live.settle(draw);hub.update(draw);}
         long acted=-1; String pending=null,settled=null;
         List<Models.Draw> forward=new ArrayList<>();

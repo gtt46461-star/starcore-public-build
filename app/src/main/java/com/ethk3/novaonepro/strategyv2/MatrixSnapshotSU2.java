@@ -65,7 +65,20 @@ public final class MatrixSnapshotSU2 {
         root.put("factor_matrix",visible);root.put("teacher_matrix",teachers);root.put("reason_grades",Collections.emptyMap());root.put("reason_scope","WAIT_NATURAL_FROZEN_FORWARD; fixed checkpoint factors, observed associations");
         List<Integer> candidates=new ArrayList<>(atoms);if(candidates.size()>48)candidates=candidates.subList(0,48);
         ModelEvolutionSU2.Distilled explanation=ModelEvolutionSU2.distill(CommitteeSU2.table(committee,lib),draws,candidates,draws.length,8);
-        Map<String,Object> exp=new LinkedHashMap<>();exp.put("r2",explanation.r2);List<Object> members=new ArrayList<>();for(int i=0;i<explanation.atoms.length;i++){Map<String,Object> row=new LinkedHashMap<>();row.put("atom",AtomStreamSU2.CATALOG[explanation.atoms[i]].name());row.put("weight",explanation.weights[i]);members.add(row);}exp.put("atoms",members);root.put("atomic_explanation",exp);
+        Map<String,Object> exp=new LinkedHashMap<>();
+        List<Object> members=new ArrayList<>();
+        if(explanation==null) {
+            exp.put("status","WAIT_DISTILLATION_ROWS_AFTER_WARMUP");
+        } else {
+            exp.put("r2",explanation.r2);
+            for(int i=0;i<explanation.atoms.length;i++){
+                Map<String,Object> row=new LinkedHashMap<>();
+                row.put("atom",AtomStreamSU2.CATALOG[explanation.atoms[i]].name());
+                row.put("weight",explanation.weights[i]);
+                members.add(row);
+            }
+        }
+        exp.put("atoms",members);root.put("atomic_explanation",exp);
         AtomStreamSU2 state=new AtomStreamSU2();for(int[] d:draws)state.update(d);
         return new Data(json(root),all,state);
     }

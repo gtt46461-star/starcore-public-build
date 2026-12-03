@@ -4641,7 +4641,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "36e25c965768a4b96de7ab17504862b174c42f73b5c443cfdc0a2c231ade689b",
+      "after_sha256": "127efbea6f8ec4eb528b6ea89062dd5dab20faebdf2eb9151123c1f7f3cdba63",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixSnapshotSU2.java",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "49f932f96ecd1b1ac14c5b1fda227b6a230e18ba35d8e3b0ada6a1029d50394b",
+  "reviewed_input_provenance_sha256": "fc51d43801cc2faf79633b62c93017d2f4b740cda359bebdacc95cd052847137",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
