@@ -502,7 +502,7 @@ jobs:
   r342-candidate-build:
     if: ${{ github.repository == 'gtt46461-star/starcore-public-build' && github.ref == 'refs/heads/construction/r27-20261028' && !contains(github.event.head_commit.message, '[B04 reopen signed preflight]') && !contains(github.event.head_commit.message, '[B01 report navigation]') && !contains(github.event.head_commit.message, '[B01 resume signed candidate]') && (github.event_name == 'push' || inputs.r342_batch != '') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 100
+    timeout-minutes: ${{ contains(github.event.head_commit.message, '[B06 training]') && 140 || 100 }}
     permissions:
       actions: read
       contents: read
