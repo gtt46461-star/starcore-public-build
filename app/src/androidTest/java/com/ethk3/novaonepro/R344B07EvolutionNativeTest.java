@@ -131,40 +131,50 @@ public final class R344B07EvolutionNativeTest {
                     research.appendBudgetReceipt(stage, 2, later.data.ordinals[later.split.selectFrom],
                             later.data.ordinals[later.split.selectTo - 1]);
                     BirthGateR27 gate = new BirthGateR27(later.cache, later.split.selectTo);
-                    PolicySpecR27 child = null;
-                    for (PolicySpecR27 choice : variants) {
-                        if (gate.checkCandidate(choice).ok) { child = choice; break; }
+                    List<String> proposals = new ArrayList<>();
+                    for (PolicySpecR27 child : variants) {
+                        BirthGateR27.Verdict verdict = gate.checkCandidate(child);
+                        checks.require(verdict.ok, "Child must pass the original gate: " + verdict.code() + " " + verdict.detail);
+                        gate.register(child, verdict.signature);
+                        proposals.add(research.stageBoundR31(stage, child, later, 1, System.currentTimeMillis()));
                     }
-                    checks.require(child != null, "Executable child admitted at the original birth gate");
-                    String proposal = research.stageBoundR31(stage, child, later, 1, System.currentTimeMillis());
                     commit(store, stage);
                     checks.equal(2L, count(stages(db), "rawChildProposals"), "Read back pre-selection generator output");
-                    checks.equal(0L, count(stages(db), "exactConsumedChildren"), "Staged proposal alone grants no use");
-                    StoreR27.EvolutionSink born = new StoreR27.EvolutionSink(OP, later.data.issues[0]);
-                    born.policy(child, "BORN", OP, 2, later.data.datasetHash);
-                    ResearchStoreR30R1.consume(born.batch, proposal, child.policyHash(), 2,
-                            "ORIGINAL_BIRTH_GATE_R30_REPAIR1", System.currentTimeMillis());
-                    commit(store, born.batch);
-                    ReplayScoreR27 replay = ReplayEvaluatorR27.evaluate(child, later, SplitR27.SELECT, 1d, null);
-                    StoreR27.EvolutionSink scored = new StoreR27.EvolutionSink(OP, later.data.issues[0]);
-                    scored.score(child.policyHash(), later.data.datasetHash, replay);
-                    commit(store, scored.batch);
-                    Map<?,?> observed = stages(db);
-                    checks.equal(1L, count(observed, "exactConsumedChildren"), "Original BORN receipt joined to actual rule use");
-                    checks.equal(1L, count(observed, "childrenWithRetainedDevScores"), "Child joins its actual later development score");
-                    checks.equal(null, count(observed, "independentFutureResults"), "No independent Future evidence");
-                    try (Cursor row = db.rawQuery("SELECT rule_id,source_run,receipt_hash FROM r342_typed_generation_rule_use WHERE proposal_id=? AND child_hash=? AND dataset_hash=?",
-                            new String[]{proposal, child.policyHash(), later.data.datasetHash})) {
-                        checks.require(row.moveToFirst(), "Persisted original consumption identity");
-                        checks.record("rule", row.getString(0));
-                        checks.record("sourceRun", row.getString(1));
-                        checks.record("useReceipt", row.getString(2));
+                    checks.equal(0L, count(stages(db), "exactConsumedChildren"), "Staged proposals alone grant no use");
+                    List<Object> originals = new ArrayList<>();
+                    for (int i = 0; i < variants.size(); i++) {
+                        PolicySpecR27 child = variants.get(i);
+                        String proposal = proposals.get(i);
+                        StoreR27.EvolutionSink born = new StoreR27.EvolutionSink(OP, later.data.issues[0]);
+                        born.policy(child, "BORN", OP, 2, later.data.datasetHash);
+                        ResearchStoreR30R1.consume(born.batch, proposal, child.policyHash(), 2,
+                                "ORIGINAL_BIRTH_GATE_R30_REPAIR1", System.currentTimeMillis());
+                        commit(store, born.batch);
+                        ReplayScoreR27 replay = ReplayEvaluatorR27.evaluate(child, later, SplitR27.SELECT, 1d, null);
+                        StoreR27.EvolutionSink scored = new StoreR27.EvolutionSink(OP, later.data.issues[0]);
+                        scored.score(child.policyHash(), later.data.datasetHash, replay);
+                        commit(store, scored.batch);
+                        try (Cursor row = db.rawQuery("SELECT rule_id,source_run,receipt_hash FROM r342_typed_generation_rule_use WHERE proposal_id=? AND child_hash=? AND dataset_hash=?",
+                                new String[]{proposal, child.policyHash(), later.data.datasetHash})) {
+                            checks.require(row.moveToFirst(), "Persisted original consumption identity");
+                            Map<String,Object> original = new HashMap<>();
+                            original.put("rule", row.getString(0));
+                            original.put("sourceRun", row.getString(1));
+                            original.put("useReceipt", row.getString(2));
+                            original.put("proposal", proposal);
+                            original.put("child", child.policyHash());
+                            original.put("structure", FormulaIdentityR341.structure(child));
+                            original.put("developmentScore", replay.json());
+                            originals.add(original);
+                        }
                     }
+                    Map<?,?> observed = stages(db);
+                    checks.equal(2L, count(observed, "exactConsumedChildren"), "Original BORN receipts joined to both actual uses");
+                    checks.equal(2L, count(observed, "childrenWithRetainedDevScores"), "Both children join actual later development scores");
+                    checks.equal(null, count(observed, "independentFutureResults"), "No independent Future evidence");
                     checks.record("donorDataset", discovery.data.datasetHash);
                     checks.record("targetDataset", later.data.datasetHash);
-                    checks.record("proposal", proposal);
-                    checks.record("child", child.policyHash());
-                    checks.record("developmentScore", replay.json());
+                    checks.record("children", originals);
                     checks.record("stages", observed);
                     checks.database("ENGINEERING_SYNTHETIC", later.data.issues[later.split.selectTo-1],
                             later.data.ordinals[later.split.selectTo-1], RuntimeObservationScopeR341.databaseIdentity(db));

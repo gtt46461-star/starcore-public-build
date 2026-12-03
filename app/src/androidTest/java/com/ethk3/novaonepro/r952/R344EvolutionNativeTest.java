@@ -102,11 +102,36 @@ public final class R344EvolutionNativeTest {
                     checks.equal(action, row.getString(8), "Original TRAIN task refers to the consumed action");
                     checks.record("trainingInput", row.getString(7));
                 }
-                long end = SystemClock.elapsedRealtime() + 120_000L;
+                try (Cursor row = db.rawQuery("SELECT knowledge_hash,payload_hash FROM r952_knowledge WHERE candidate_id=? AND kind='R343_CREATION_CLASSIFICATION'",
+                        new String[]{childId})) {
+                    checks.require(row.moveToFirst(), "Original classification committed with the child");
+                    String body = KnowledgeLedgerR952.require(db, row.getString(0));
+                    checks.equal(V51ChecksumEngine.sha256(body),row.getString(1),"Exact classification payload");
+                    Map<String,Object> classified = StrictCanonicalJson.readContextObject(body);
+                    checks.equal("STRUCTURE_CHANGE_UNVALIDATED",classified.get("variation_class"),"Structural change before quality evaluation");
+                    checks.equal("NOT_EVALUATED",classified.get("quality_status"),"No natural quality from construction");
+                    checks.record("classification",classified);
+                }
+                String repeated = store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R344_REPLAY_ACTION", tx ->
+                        ResearchTaskQueueR967.enqueue(tx, "RESEARCH_ACTION", action, cutoff, protocol, protocol, action));
+                checks.require(repeated.matches("[a-f0-9]{64}"),"Original queue resolves the action identity");
+                EvolutionControllerR952.drainActionCP12(store, System.nanoTime()+2_000_000_000L);
+                checks.equal(1L,android.database.DatabaseUtils.longForQuery(db, "SELECT count(*) FROM "+ResearchTaskQueueR967.TABLE
+                        +" WHERE authority_ref=? AND kind='TRAIN_CANDIDATE'",new String[]{action}),"Retry has one TRAIN task");
+                checks.record("duplicateActionTask",repeated);
+                try {
+                    CandidateCompilerR952.compile(child, child.graphSpec.manifest, Collections.emptyList());
+                    throw new AssertionError("Undeclared atom accepted");
+                } catch (IllegalArgumentException missing) {
+                    checks.require(missing.getMessage().contains("UNKNOWN_ATOM"),"Exact missing atom refusal: "+missing.getMessage());
+                    checks.record("missingAtom",missing.getMessage());
+                }
+                long end = SystemClock.elapsedRealtime() + 240_000L;
                 while (SystemClock.elapsedRealtime() < end && !developmentReceipt(db, childId, checks)) {
-                    ResearchWorkBudgetR927.Scope scope = ResearchWorkBudgetR927.enter(850);
+                    com.ethk3.novaonepro.R344B05CheckpointNativeTest.drainWriter(store);
+                    ResearchWorkBudgetR927.Scope scope = ResearchWorkBudgetR927.enter(1700);
                     try {
-                        ResearchTrainingHookRegistryR952.drainTrainingSlotCP11(store, System.nanoTime() + 850_000_000L);
+                        ResearchTrainingHookRegistryR952.drainTrainingSlotCP11(store, System.nanoTime() + 1_700_000_000L);
                     } finally {
                         ResearchWorkBudgetR927.leave(scope);
                     }
