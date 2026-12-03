@@ -1,0 +1,76 @@
+{
+  "scope": "Two separate real signed-device engineering fixtures; timestamps may generate distinct input identities.",
+  "runs": [
+    47059252791,
+    47061571965
+  ],
+  "source": "83359b51430446a8eb97d630c2babe8e8d68cc4b",
+  "apk": "84e2918401aeda37223a563908c6ff5889e41bd1270a32ded27d99fef2544956",
+  "models": {
+    "FREQUENCY": {
+      "kind": "FIXED_GRAPH",
+      "trainRows": 1200,
+      "optimizerSteps": 0,
+      "firstRunModel": "83b31006c62c9ca11061808b11da6da7b71ae71a87c3f4bd3daab28aa4bff386",
+      "secondRunModel": "94a52b41eec6fd0387aabe560f975de64ac0d3be8baa95865a9421f93d898386",
+      "firstRunValidation": "d152d523bebb3a3101ec26f60951e48a02510ee4e61fba11f28d536451226ef1",
+      "secondRunValidation": "c039941f8c383b93cd23cd41ac3ed485582094855dd7e3298182a476b5a35bf9",
+      "firstRunInput": "c912a53d371f9f3e6ed84da1a4bf32162f2ceaf3e0c1f7a4b03e18c9d4bca661",
+      "secondRunInput": "30242c2c8fa16037069cb1227f6b00b5c3f8f264c91274326eb42e9ab1771aa9",
+      "firstRunReceipt": "6830d306c2a7bd7d9bd9102a53bac1f91d3356e3414d45b209711ab1b59cab85",
+      "secondRunReceipt": "506411c29342559c419a963280b275cbc1c1eff2726a25d3aad7a6e2c5149359"
+    },
+    "LINEAR": {
+      "kind": "SOFTMAX_LINEAR",
+      "trainRows": 879,
+      "optimizerSteps": 560,
+      "firstRunModel": "70c3881d5868f70626cf1bfba5204b3a2beaec110275e9c9e9cab59f3dd882c5",
+      "secondRunModel": "033ba36aaa6783057812e79c4d06d8bf5959c6d30db56a6e800c2dfd72cec393",
+      "firstRunValidation": "dfad3596ae62bc062957c164cdda2d92d3d5e313d08a109e34026617f4148551",
+      "secondRunValidation": "36a841d5bd22018c6478a1e44aa5bf3e503d3a80319ba21939a9214b3f5ca192",
+      "firstRunInput": "c912a53d371f9f3e6ed84da1a4bf32162f2ceaf3e0c1f7a4b03e18c9d4bca661",
+      "secondRunInput": "30242c2c8fa16037069cb1227f6b00b5c3f8f264c91274326eb42e9ab1771aa9",
+      "firstRunReceipt": "c96abb3665131760c025d9ed1839fb550dfe8b76f06c9f867af2a6636dd710b0",
+      "secondRunReceipt": "205520189a436252967c159249055c9e0180ebcb2b93749cb718233626363999"
+    },
+    "LOGISTIC": {
+      "kind": "OVR_LOGISTIC",
+      "trainRows": 879,
+      "optimizerSteps": 560,
+      "firstRunModel": "a65835f82c7bb5847520cea24edc13dbfc796548b79875946a66298661a5b55a",
+      "secondRunModel": "3624ad862c9b4c2e7bf8dca0a160c3655e375ded0160fc25afbff4eccb46f49b",
+      "firstRunValidation": "c3d0fab222425feab109b7ed48114523c6d3f580ebd0dc3abd55ee047e5dcf24",
+      "secondRunValidation": "b69ba77e473e928e8d8cae469a7871127febe49492f59eac2e9c269a6438596c",
+      "firstRunInput": "c912a53d371f9f3e6ed84da1a4bf32162f2ceaf3e0c1f7a4b03e18c9d4bca661",
+      "secondRunInput": "30242c2c8fa16037069cb1227f6b00b5c3f8f264c91274326eb42e9ab1771aa9",
+      "firstRunReceipt": "82d08ab7aec51159a12b01e111da22109657a207604d9a3f98ad7281ccc0e89b",
+      "secondRunReceipt": "3d5788f66afb4d0094ff44fb5a3cfc6c7f45a11a4a242fabd7769f3a95a731ec"
+    },
+    "TREE": {
+      "kind": "HISTOGRAM_TREE",
+      "trainRows": 879,
+      "optimizerSteps": 0,
+      "firstRunModel": "81e3b525bf8e3b4cb0d0a208b9561b277c50a6bcce8a3c0d7b5d1eab282a40d0",
+      "secondRunModel": "b6f5a338fef7b5af07202c8662186f6b08204c41894941da680a74bd3eff437d",
+      "firstRunValidation": "712d90cea4d6c6cdf790c7d63473eaa5850177becefda41d447f125ce4063208",
+      "secondRunValidation": "b39ebc1f4cc1c09035cab8f0ad505116b16f9703eaf62976c7f59eefcee540b2",
+      "firstRunInput": "c912a53d371f9f3e6ed84da1a4bf32162f2ceaf3e0c1f7a4b03e18c9d4bca661",
+      "secondRunInput": "30242c2c8fa16037069cb1227f6b00b5c3f8f264c91274326eb42e9ab1771aa9",
+      "firstRunReceipt": "11adb0831c9f4449bf7287841742a4d04040084a50410fd0559ce9d7c086de65",
+      "secondRunReceipt": "2d943fe2f10ae495f030828300ff21c328f9865755aa6e4279873ad2ebcb5ccc"
+    },
+    "NEURAL": {
+      "kind": "MLP_D32_16_10",
+      "trainRows": 879,
+      "optimizerSteps": 560,
+      "firstRunModel": "11b0c86b905d100cfb080a2d68deddd59cf2c71ef8b7fd06d12e01c9aaa04ca6",
+      "secondRunModel": "675d80bd32a2255344fbf919da8c6dc2c630ab4cf32177132fc35ef5d53e4c5d",
+      "firstRunValidation": "f09da263deb65f1512caae870451cb4adfff01eead0cb00533d007b8d7a45786",
+      "secondRunValidation": "d88cd209607f591b47b7bedfc244a390ffda6a39c77b9e4c29b78705fa9a94c3",
+      "firstRunInput": "c912a53d371f9f3e6ed84da1a4bf32162f2ceaf3e0c1f7a4b03e18c9d4bca661",
+      "secondRunInput": "30242c2c8fa16037069cb1227f6b00b5c3f8f264c91274326eb42e9ab1771aa9",
+      "firstRunReceipt": "6ee9ed476cba33368f580f386ed93d2691dc7545a991e8725599f5d4469ee037",
+      "secondRunReceipt": "6765d29e2f2c8e2b2b47114c69cc60adcee3690732c0b76946b9168d23fddc38"
+    }
+  }
+}

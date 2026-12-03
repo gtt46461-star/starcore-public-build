@@ -1,0 +1,16 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B05CheckpointNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.R344B05CheckpointNativeTest:
+INSTRUMENTATION_STATUS: test=stageFamilyProposalAndTerminateBeforeItRegisters
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"83359b51430446a8eb97d630c2babe8e8d68cc4b","sourceTree":"cd64dad9f099239610dcc4ac6c9ac139240ad7f5","apkSha256":"84e2918401aeda37223a563908c6ff5889e41bd1270a32ded27d99fef2544956","run":"47056363128","batch":"B06","case":"family-killed","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Readback={"sourceCommit":"83359b51430446a8eb97d630c2babe8e8d68cc4b","sourceTree":"cd64dad9f099239610dcc4ac6c9ac139240ad7f5","apkSha256":"84e2918401aeda37223a563908c6ff5889e41bd1270a32ded27d99fef2544956","run":"47056363128","batch":"B06","case":"family-killed","dataScope":{"role":"ENGINEERING_SYNTHETIC","target":null,"cutoff":null,"databaseIdentity":"16eaac74-6114-4ec4-ad23-a7df0a4adeb6","notApplicableReason":"Durable proposal was read before actual process death"},"readback":{"proposed":{"sourceHash":"681b83ce6808d5740bdb278ca963e30421dff9d7da5d83235e9df7d5ca68defe","actionId":"1f60e3a7e4f9491351ae8b74ffc7cb55891c5c449e39646dcd20f474189ee5cd","astBodyHash":"872002fb10d1f206e96eae54ab07120e723d698f008577e9de80ef32ff38fb32","state":"PROPOSED","candidateId":"CP12-FAMILY-872002fb10d1f206e96eae54","astHash":"872002fb10d1f206e96eae54ab07120e723d698f008577e9de80ef32ff38fb32","selectionBoundary":"202611250521","pid":6192}}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"83359b51430446a8eb97d630c2babe8e8d68cc4b","sourceTree":"cd64dad9f099239610dcc4ac6c9ac139240ad7f5","apkSha256":"84e2918401aeda37223a563908c6ff5889e41bd1270a32ded27d99fef2544956","run":"47056363128","batch":"B06","case":"family-killed","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":6,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_RESULT: shortMsg=Process crashed.
+INSTRUMENTATION_CODE: 0

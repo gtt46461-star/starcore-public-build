@@ -1,0 +1,56 @@
+USER           PID   TID  PPID        VSZ    RSS WCHAN            ADDR S CMD            
+u0_a141       2260  2260   327   14868976 201272 do_epoll_wait       0 S re.research.r13
+u0_a141       2260  2263   327   14868976 201272 do_sigtimedwait     0 S Signal Catcher
+u0_a141       2260  2264   327   14868976 201272 pipe_read           0 S perfetto_hprof_
+u0_a141       2260  2265   327   14868976 201272 futex_wait          0 S Jit thread pool
+u0_a141       2260  2266   327   14868976 201272 futex_wait          0 S HeapTaskDaemon
+u0_a141       2260  2267   327   14868976 201272 futex_wait          0 S ReferenceQueueD
+u0_a141       2260  2268   327   14868976 201272 futex_wait          0 S FinalizerDaemon
+u0_a141       2260  2269   327   14868976 201272 futex_wait          0 S FinalizerWatchd
+u0_a141       2260  2270   327   14868976 201272 binder_ioctl_write_read 0 S binder:2260_1
+u0_a141       2260  2271   327   14868976 201272 binder_ioctl_write_read 0 S binder:2260_2
+u0_a141       2260  2272   327   14868976 201272 binder_ioctl_write_read 0 S binder:2260_3
+u0_a141       2260  2274   327   14868976 201272 futex_wait          0 S Profile Saver
+u0_a141       2260  2278   327   14868976 201272 do_epoll_wait       0 S report-share-cl
+u0_a141       2260  2281   327   14868976 201272 futex_wait          0 S ltAndroidRunner
+u0_a141       2260  2282   327   14868976 201272 futex_wait          0 S api-credential-
+u0_a141       2260  2283   327   14868976 201272 do_epoll_wait       0 S R963-Lifecycle-
+u0_a141       2260  2286   327   14868976 201272 futex_wait          0 S CP4-recovery-ma
+u0_a141       2260  2287   327   14868976 201272 do_epoll_wait       0 S Instrumentation
+u0_a141       2260  2288   327   14868976 201272 do_epoll_wait       0 S queued-work-loo
+u0_a141       2260  2378   327   14868976 201272 0                   0 R binance_k3_b03_
+u0_a141       2260  2379   327   14868976 201272 futex_wait          0 S starcore-r31-re
+u0_a141       2260  2380   327   14868976 201272 futex_wait          0 S starcore-r26-co
+u0_a141       2260  2381   327   14868976 201272 0                   0 R starcore-r27-re
+u0_a141       2260  2383   327   14868976 201272 futex_wait          0 S starcore-r31-he
+u0_a141       2260  2397   327   14868976 201272 futex_wait          0 S starcore-r30-pr
+u0_a141       2260  2399   327   14868976 201272 futex_wait          0 S r927-sql-deadli
+u0_a141       2260  2400   327   14868976 201272 futex_wait          0 S starcore-r30-pr
+u0_a141       2260  2405   327   14868976 201272 futex_wait          0 S starcore-r26-ex
+u0_a141       2260  2424   327   14868976 201272 futex_wait          0 S starcore-r30-pr
+USER           PID   TID  PPID        VSZ    RSS WCHAN            ADDR S CMD            
+u0_a141       2260  2260   327   14865976 207328 do_epoll_wait       0 S re.research.r13
+u0_a141       2260  2263   327   14865976 207328 do_sigtimedwait     0 S Signal Catcher
+u0_a141       2260  2264   327   14865976 207328 pipe_read           0 S perfetto_hprof_
+u0_a141       2260  2265   327   14865976 207328 futex_wait          0 S Jit thread pool
+u0_a141       2260  2266   327   14865976 207328 futex_wait          0 S HeapTaskDaemon
+u0_a141       2260  2267   327   14865976 207328 futex_wait          0 S ReferenceQueueD
+u0_a141       2260  2268   327   14865976 207328 futex_wait          0 S FinalizerDaemon
+u0_a141       2260  2269   327   14865976 207328 futex_wait          0 S FinalizerWatchd
+u0_a141       2260  2270   327   14865976 207328 binder_ioctl_write_read 0 S binder:2260_1
+u0_a141       2260  2271   327   14865976 207328 binder_ioctl_write_read 0 S binder:2260_2
+u0_a141       2260  2272   327   14865976 207328 binder_ioctl_write_read 0 S binder:2260_3
+u0_a141       2260  2274   327   14865976 207328 futex_wait          0 S Profile Saver
+u0_a141       2260  2278   327   14865976 207328 do_epoll_wait       0 S report-share-cl
+u0_a141       2260  2281   327   14865976 207328 futex_wait          0 S ltAndroidRunner
+u0_a141       2260  2282   327   14865976 207328 futex_wait          0 S api-credential-
+u0_a141       2260  2283   327   14865976 207328 do_epoll_wait       0 S R963-Lifecycle-
+u0_a141       2260  2286   327   14865976 207328 futex_wait          0 S CP4-recovery-ma
+u0_a141       2260  2287   327   14865976 207328 do_epoll_wait       0 S Instrumentation
+u0_a141       2260  2288   327   14865976 207328 do_epoll_wait       0 S queued-work-loo
+u0_a141       2260  2378   327   14865976 207328 0                   0 R binance_k3_b03_
+u0_a141       2260  2379   327   14865976 207328 futex_wait          0 S starcore-r31-re
+u0_a141       2260  2380   327   14865976 207328 futex_wait          0 S starcore-r26-co
+u0_a141       2260  2383   327   14865976 207328 futex_wait          0 S starcore-r31-he
+u0_a141       2260  2399   327   14865976 207328 futex_wait          0 S r927-sql-deadli
+u0_a141       2260  2405   327   14865976 207328 futex_wait          0 S starcore-r26-ex

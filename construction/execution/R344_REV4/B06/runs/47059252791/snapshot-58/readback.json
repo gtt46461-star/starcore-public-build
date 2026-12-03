@@ -1,0 +1,190 @@
+{
+  "officialRun": 47056363128,
+  "diagnosticRun": 47059252791,
+  "artifactId": 15698730863,
+  "zipSha256": "495af9a63307f527df11862ce77e955b661239636eff20416f969cdcb5009930",
+  "entered": {
+    "sourceCommit": "83359b51430446a8eb97d630c2babe8e8d68cc4b",
+    "sourceTree": "cd64dad9f099239610dcc4ac6c9ac139240ad7f5",
+    "apkSha256": "84e2918401aeda37223a563908c6ff5889e41bd1270a32ded27d99fef2544956",
+    "run": "47056363128",
+    "batch": "B06",
+    "case": "owner",
+    "event": "CASE_ENTER"
+  },
+  "samples": 46,
+  "changes": [
+    {
+      "sample": 0,
+      "last": {
+        "FREQUENCY": "PENDING|0||",
+        "LINEAR": "PENDING|0||",
+        "LOGISTIC": "PENDING|0||",
+        "TREE": "PENDING|0||",
+        "NEURAL": "PENDING|0||",
+        "runtimeProcess": "ALIVE_OWNER_INITIALIZING",
+        "runtimeHealth": "STARTUP_STARTING",
+        "runtimeReason": "OWNER_INITIALIZATION"
+      }
+    },
+    {
+      "sample": 1,
+      "last": {
+        "FREQUENCY": "PENDING|0||",
+        "LINEAR": "PENDING|0||",
+        "LOGISTIC": "PENDING|0||",
+        "TREE": "PENDING|0||",
+        "NEURAL": "PENDING|0||",
+        "runtimeProcess": "ALIVE_OWNER_RUNNING",
+        "runtimeHealth": "UNKNOWN",
+        "runtimeReason": "CURRENT_PENDING_OR_SOURCE_EVIDENCE_MISSING",
+        "modern-research-continuity": "RUNNING|1|COOPERATIVE_PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=1/22|lane=0|outcome=NO_PENDING_PREDRAW_SURFACE|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0"
+      }
+    },
+    {
+      "sample": 36,
+      "last": {
+        "FREQUENCY": "WAIT_INPUT|4|FEATURES|64|592ce634ff851fcf70ab0fe7df7134cfc5be9016258a32865ad3e67b8e749eb3|INFRA_QUEUE",
+        "LINEAR": "WAIT_INPUT|4||INFRA_QUEUE",
+        "LOGISTIC": "WAIT_INPUT|4||INFRA_QUEUE",
+        "TREE": "WAIT_INPUT|3||INFRA_QUEUE",
+        "NEURAL": "WAIT_INPUT|3||INFRA_QUEUE",
+        "runtimeProcess": "ALIVE_OWNER_RUNNING",
+        "runtimeHealth": "UNKNOWN",
+        "runtimeReason": "CURRENT_PENDING_OR_SOURCE_EVIDENCE_MISSING",
+        "modern-research-continuity": "YIELDED|12|COOPERATIVE_PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=11/22|lane=14|outcome=ATOMIC_REVIEWED|WAIT_NEW_FROZEN_ATOM_LABEL|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0"
+      }
+    },
+    {
+      "sample": 37,
+      "last": {
+        "FREQUENCY": "WAIT_INPUT|8|FEATURES|128|a59cafe6390ea7ba6c6bb6805db4bc4b2e353b88f8224d79fab2c960587927a6|INFRA_QUEUE",
+        "LINEAR": "WAIT_INPUT|8||INFRA_QUEUE",
+        "LOGISTIC": "WAIT_INPUT|8||INFRA_QUEUE",
+        "TREE": "WAIT_INPUT|8||INFRA_QUEUE",
+        "NEURAL": "WAIT_INPUT|7||INFRA_QUEUE",
+        "runtimeProcess": "ALIVE_OWNER_RUNNING",
+        "runtimeHealth": "UNKNOWN",
+        "runtimeReason": "CURRENT_PENDING_OR_SOURCE_EVIDENCE_MISSING",
+        "modern-research-continuity": "BLOCKED|17|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=15/22|lane=13|outcome=R952_PENDING|advanced=1|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0"
+      }
+    },
+    {
+      "sample": 38,
+      "last": {
+        "FREQUENCY": "WAIT_INPUT|13|FEATURES|192|bb74169cf1e4c076f3c9213ee42c1edb56d2145183a7a4f990c7a65a1b4f2336|INFRA_QUEUE",
+        "LINEAR": "WAIT_INPUT|12||INFRA_QUEUE",
+        "LOGISTIC": "WAIT_INPUT|12||INFRA_QUEUE",
+        "TREE": "WAIT_INPUT|12||INFRA_QUEUE",
+        "NEURAL": "WAIT_INPUT|12||INFRA_QUEUE",
+        "runtimeProcess": "ALIVE_OWNER_RUNNING",
+        "runtimeHealth": "UNKNOWN",
+        "runtimeReason": "CURRENT_PENDING_OR_SOURCE_EVIDENCE_MISSING",
+        "modern-research-continuity": "BLOCKED|19|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=16/22|lane=13|outcome=R952_PENDING|advanced=1|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0"
+      }
+    },
+    {
+      "sample": 39,
+      "last": {
+        "FREQUENCY": "WAIT_INPUT|18|FEATURES|256|06f6548542610015a59340752cc774e35016de926cf1851585ecae2055161b9f|INFRA_QUEUE",
+        "LINEAR": "WAIT_INPUT|17||INFRA_QUEUE",
+        "LOGISTIC": "YIELDED|17|FEATURES|64|ad550b85dc44c0982b3f851bca7a623f6bea3432ac4c52e81c47fa11574b6df0|TRAIN_FEATURE_PAGE",
+        "TREE": "WAIT_INPUT|17||INFRA_QUEUE",
+        "NEURAL": "WAIT_INPUT|17||INFRA_QUEUE",
+        "runtimeProcess": "ALIVE_OWNER_RUNNING",
+        "runtimeHealth": "UNKNOWN",
+        "runtimeReason": "CURRENT_PENDING_OR_SOURCE_EVIDENCE_MISSING",
+        "modern-research-continuity": "BLOCKED|21|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=16/22|lane=13|outcome=R952_PENDING|advanced=0|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0"
+      }
+    },
+    {
+      "sample": 40,
+      "last": {
+        "FREQUENCY": "WAIT_INPUT|22|FEATURES|256|06f6548542610015a59340752cc774e35016de926cf1851585ecae2055161b9f|INFRA_QUEUE",
+        "LINEAR": "WAIT_INPUT|22||INFRA_QUEUE",
+        "LOGISTIC": "WAIT_INPUT|22|FEATURES|64|ad550b85dc44c0982b3f851bca7a623f6bea3432ac4c52e81c47fa11574b6df0|INFRA_QUEUE",
+        "TREE": "WAIT_INPUT|21||INFRA_QUEUE",
+        "NEURAL": "WAIT_INPUT|21||INFRA_QUEUE",
+        "runtimeProcess": "ALIVE_OWNER_RUNNING",
+        "runtimeHealth": "UNKNOWN",
+        "runtimeReason": "CURRENT_PENDING_OR_SOURCE_EVIDENCE_MISSING",
+        "modern-research-continuity": "BLOCKED|21|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=16/22|lane=13|outcome=R952_PENDING|advanced=0|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0"
+      }
+    },
+    {
+      "sample": 41,
+      "last": {
+        "FREQUENCY": "YIELDED|27|FEATURES|320|dd3431f047c64ca6fca327ce22c9984d2305b7dc923643aa4f9049ddcd0226ec|TRAIN_FEATURE_PAGE",
+        "LINEAR": "YIELDED|27|FEATURES|128|c1df66627fcbd9e63a5ed215d28735b6ebf09bcc0b053784923854c34132de43|TRAIN_FEATURE_PAGE",
+        "LOGISTIC": "YIELDED|27|FEATURES|192|a509a482f0d924661b9a1f9019d6497875495fb0f27f16df21ace80fde03b4ea|TRAIN_FEATURE_PAGE",
+        "TREE": "YIELDED|27|FEATURES|128|0d8793d29566f140044ffe05490e1152fd98f32da8a22719ebb2f1b6a0ae0b36|TRAIN_FEATURE_PAGE",
+        "NEURAL": "YIELDED|27|FEATURES|128|49942fae94602aba76233e6441509a5510d9bf00d05f281fdcd878893a0899fd|TRAIN_FEATURE_PAGE",
+        "runtimeProcess": "ALIVE_OWNER_RUNNING",
+        "runtimeHealth": "UNKNOWN",
+        "runtimeReason": "CURRENT_PENDING_OR_SOURCE_EVIDENCE_MISSING",
+        "modern-research-continuity": "BLOCKED|26|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=18/22|lane=18|outcome=DEV_ROUND_PENDING|DEV_RUNNING|parent=R908-ALG-0878222acb84ba0469f4e69d|trained=16|cursor=288/512|futureN=0|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0"
+      }
+    },
+    {
+      "sample": 42,
+      "last": {
+        "FREQUENCY": "YIELDED|33|FEATURES|704|7317621e6fb9af8ba141ad94f107e51b85d1723733e53622884a982e13cfcb80|TRAIN_FEATURE_PAGE",
+        "LINEAR": "YIELDED|33|FEATURES|512|78281f8a78c50bc3afecee61d96c102cde39e792a1fb2dbd5b5b3977da56219a|TRAIN_FEATURE_PAGE",
+        "LOGISTIC": "YIELDED|33|FEATURES|576|7ed6cf7d0d6ca8e581446c4b131c602f6a7d5d0b111e17f754370223bc14f2c0|TRAIN_FEATURE_PAGE",
+        "TREE": "YIELDED|33|FEATURES|512|991a2c0cca30e3c5817b1fb5bdbb27494e64e1eae152c3f44a1812c387ae4402|TRAIN_FEATURE_PAGE",
+        "NEURAL": "YIELDED|32|FEATURES|448|b60463a41fef72279c3f6aa1e00e215cbe0f001d8a80bc90557f74ef7483e05c|TRAIN_FEATURE_PAGE",
+        "runtimeProcess": "ALIVE_OWNER_RUNNING",
+        "runtimeHealth": "UNKNOWN",
+        "runtimeReason": "CURRENT_PENDING_OR_SOURCE_EVIDENCE_MISSING",
+        "modern-research-continuity": "BLOCKED|40|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=20/22|lane=18|outcome=DEV_ROUND_PENDING|DEV_RUNNING|parent=R908-ALG-0878222acb84ba0469f4e69d|trained=128|cursor=400/512|futureN=0|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0"
+      }
+    },
+    {
+      "sample": 43,
+      "last": {
+        "FREQUENCY": "YIELDED|36|FEATURES|896|1b09d8e7dd1ed6f045a17589bcd2d2e5bb12cbff631eca406131e0feda75fdce|TRAIN_FEATURE_PAGE",
+        "LINEAR": "YIELDED|36|FEATURES|704|eeb336349078b74e94fb594b943f59fbbafc204ada09a64f0df80aa2c757d370|TRAIN_FEATURE_PAGE",
+        "LOGISTIC": "YIELDED|36|FEATURES|768|aeeace8ef18e890ccbdf1fc18058851d229c9b2d45c8401b5e2277c8705153ce|TRAIN_FEATURE_PAGE",
+        "TREE": "YIELDED|36|FEATURES|704|82d041cef12fc936fddd670375dd711f68760a73d4e91191b191a81c4206df13|TRAIN_FEATURE_PAGE",
+        "NEURAL": "YIELDED|35|FEATURES|640|a9accc0417e430990f26f07bc3e981cd00ad223d12b64fae6ee0b5b2379c1010|TRAIN_FEATURE_PAGE",
+        "runtimeProcess": "ALIVE_OWNER_RUNNING",
+        "runtimeHealth": "UNKNOWN",
+        "runtimeReason": "CURRENT_PENDING_OR_SOURCE_EVIDENCE_MISSING",
+        "modern-research-continuity": "RUNNING|56|COOPERATIVE_PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=21/22|lane=13|outcome=R952_PENDING|advanced=1|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0|developmentCommitted=FEATURE_PAGE|8e5825feca3fc53780b5fb088a424d019313c4c98759714a272995bf25c0742d|3"
+      }
+    },
+    {
+      "sample": 44,
+      "last": {
+        "FREQUENCY": "YIELDED|40|FEATURES|1152|a8885faea4eb05c1783ecfaf6cccc1dd9128f5836c3d0bd035e968a9cff45b09|TRAIN_FEATURE_PAGE",
+        "LINEAR": "YIELDED|40|FEATURES|960|48fc48bb34160330cee8b96ac18dcd8f61d4730449a4c524978a14d5d464714b|TRAIN_FEATURE_PAGE",
+        "LOGISTIC": "YIELDED|40|FEATURES|999|0acba8eb53d31237bf7b6f220f880a257eef0ffd509ae028962615c98bb3ba7e|TRAIN_FEATURE_PAGE",
+        "TREE": "YIELDED|40|FEATURES|960|048351968bc75273f40d8a24918211e732f93f82a190dcd9a5366931adf3284e|TRAIN_FEATURE_PAGE",
+        "NEURAL": "YIELDED|39|FEATURES|896|0abf5c7110298532743ab06f5bf3263052b73eca92c5c56dbcd26830d9c7523a|TRAIN_FEATURE_PAGE",
+        "runtimeProcess": "ALIVE_OWNER_RUNNING",
+        "runtimeHealth": "UNKNOWN",
+        "runtimeReason": "CURRENT_PENDING_OR_SOURCE_EVIDENCE_MISSING",
+        "modern-research-continuity": "RUNNING|77|COOPERATIVE_PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=21/22|lane=13|outcome=R952_PENDING|advanced=2|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0|developmentCommitted=FEATURE_PAGE|8e5825feca3fc53780b5fb088a424d019313c4c98759714a272995bf25c0742d|7"
+      }
+    },
+    {
+      "sample": 45,
+      "last": {
+        "FREQUENCY": "COMPLETED|44|FEATURES|1320|9d11ce4ddd94c950acf51b317e3dd28ccd1a924b0e7f73dfae52411cfb08af58|",
+        "LINEAR": "RUNNING|44|TRAIN|5|15|d8b70af252cd1b0b109c95dcbe1774fa36b1d26edbc82165fa2d106a70dd5add|TRAIN_SLICE",
+        "LOGISTIC": "YIELDED|43|TRAIN|10|352|83cfd62099c76b751029f14275bf8a242aa187c60c1b343a273982fca47a3790|TRAIN_SLICE",
+        "TREE": "COMPLETED|42|FEATURES|999|705e15c8bb14258388dcd1f084bc0d5e75f5805d0dbd3077128e95b37bb83c05|",
+        "NEURAL": "YIELDED|43|TRAIN|6|707|b61ea29f983c1e440d985d8c68420dfc87f3408e5f6da1ef8e745bb758b13173|TRAIN_SLICE",
+        "runtimeProcess": "ALIVE_OWNER_RUNNING",
+        "runtimeHealth": "UNKNOWN",
+        "runtimeReason": "CURRENT_PENDING_OR_SOURCE_EVIDENCE_MISSING",
+        "modern-research-continuity": "RUNNING|100|COOPERATIVE_PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=21/22|lane=13|outcome=R952_PENDING|advanced=2|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0|developmentCommitted=FEATURE_PAGE|2cafcd7769b9c5b5fc403bf11ad65f92e43eb8395902106f13625605fd45fd53|6"
+      }
+    }
+  ],
+  "latestStartupRefusal": null,
+  "lastWriterSignals": [
+    "12-03 07:54:33.288  2264  2378 W STARCORE_R26: com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R26_SESSION_STATUS|category=TEMP_TIMEOUT|phase=WAIT|commitOutcome=ROLLED_BACK",
+    "12-03 07:54:33.288  2264  2378 W STARCORE_R26: Caused by: java.lang.IllegalStateException: CP3_DB_BUSY_DEADLINE"
+  ]
+}

@@ -1,0 +1,68 @@
+Thu Dec  3 07:54:32 UTC 2026
+Error: in prepare, no such table: r26_task
+Thu Dec  3 07:54:57 UTC 2026
+Error: in prepare, no such table: r26_task
+Thu Dec  3 07:55:22 UTC 2026
+Thu Dec  3 07:55:47 UTC 2026
+modern-research-continuity|BLOCKED|0|WAITING_SELF_CONTAINED_STRATEGY_STORAGE
+schema|YIELDED|1|
+Thu Dec  3 07:56:12 UTC 2026
+modern-research-continuity|YIELDED|1|COOPERATIVE_PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=1/22|lane=0|outcome=NO_PENDING_PREDRAW_SURFACE|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|YIELDED|2|
+Thu Dec  3 07:56:38 UTC 2026
+modern-research-continuity|YIELDED|7|COOPERATIVE_PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=6/22|lane=5|outcome=RETIRED_CP12_DIRECTOR_IMPORT_OWNER|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|BLOCKED|2|NO_NEW_EVENT:NO_OUTPUT;cursor=2,latest=3633180
+Thu Dec  3 07:57:03 UTC 2026
+modern-research-continuity|RUNNING|9|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=8/22|lane=13|outcome=YIELD:E02A_RESEARCH_YIELD:MONOTONIC_SLICE_EXHAUSTED|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|BLOCKED|2|NO_NEW_EVENT:NO_OUTPUT;cursor=2,latest=3633180
+Thu Dec  3 07:57:28 UTC 2026
+modern-research-continuity|RUNNING|9|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=8/22|lane=13|outcome=YIELD:E02A_RESEARCH_YIELD:MONOTONIC_SLICE_EXHAUSTED|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|BLOCKED|2|NO_NEW_EVENT:NO_OUTPUT;cursor=2,latest=3633180
+Thu Dec  3 07:57:59 UTC 2026
+modern-research-continuity|RUNNING|9|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=8/22|lane=13|outcome=YIELD:E02A_RESEARCH_YIELD:MONOTONIC_SLICE_EXHAUSTED|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|BLOCKED|2|NO_NEW_EVENT:NO_OUTPUT;cursor=2,latest=3633180
+Thu Dec  3 07:58:24 UTC 2026
+modern-research-continuity|RUNNING|9|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=8/22|lane=13|outcome=YIELD:E02A_RESEARCH_YIELD:MONOTONIC_SLICE_EXHAUSTED|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|BLOCKED|2|NO_NEW_EVENT:NO_OUTPUT;cursor=2,latest=3633180
+Thu Dec  3 07:58:49 UTC 2026
+modern-research-continuity|RUNNING|9|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=8/22|lane=13|outcome=YIELD:E02A_RESEARCH_YIELD:MONOTONIC_SLICE_EXHAUSTED|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|BLOCKED|2|NO_NEW_EVENT:NO_OUTPUT;cursor=2,latest=3633180
+Thu Dec  3 07:59:14 UTC 2026
+modern-research-continuity|RUNNING|9|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=8/22|lane=13|outcome=YIELD:E02A_RESEARCH_YIELD:MONOTONIC_SLICE_EXHAUSTED|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|BLOCKED|2|NO_NEW_EVENT:NO_OUTPUT;cursor=2,latest=3633180
+Thu Dec  3 07:59:39 UTC 2026
+modern-research-continuity|RUNNING|9|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=8/22|lane=13|outcome=YIELD:E02A_RESEARCH_YIELD:MONOTONIC_SLICE_EXHAUSTED|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|BLOCKED|2|NO_NEW_EVENT:NO_OUTPUT;cursor=2,latest=3633180
+Thu Dec  3 08:00:04 UTC 2026
+modern-research-continuity|RUNNING|9|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=8/22|lane=13|outcome=YIELD:E02A_RESEARCH_YIELD:MONOTONIC_SLICE_EXHAUSTED|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|BLOCKED|2|NO_NEW_EVENT:NO_OUTPUT;cursor=2,latest=3633180
+Thu Dec  3 08:00:29 UTC 2026
+modern-research-continuity|RUNNING|9|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=8/22|lane=13|outcome=YIELD:E02A_RESEARCH_YIELD:MONOTONIC_SLICE_EXHAUSTED|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|BLOCKED|2|NO_NEW_EVENT:NO_OUTPUT;cursor=2,latest=3633180
+Thu Dec  3 08:00:54 UTC 2026
+modern-research-continuity|RUNNING|9|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=8/22|lane=13|outcome=YIELD:E02A_RESEARCH_YIELD:MONOTONIC_SLICE_EXHAUSTED|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|BLOCKED|2|NO_NEW_EVENT:NO_OUTPUT;cursor=2,latest=3633180
+Thu Dec  3 08:01:25 UTC 2026
+modern-research-continuity|RUNNING|9|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=8/22|lane=13|outcome=YIELD:E02A_RESEARCH_YIELD:MONOTONIC_SLICE_EXHAUSTED|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|BLOCKED|2|NO_NEW_EVENT:NO_OUTPUT;cursor=2,latest=3633180
+Thu Dec  3 08:01:50 UTC 2026
+modern-research-continuity|RUNNING|9|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=8/22|lane=13|outcome=YIELD:E02A_RESEARCH_YIELD:MONOTONIC_SLICE_EXHAUSTED|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|BLOCKED|2|NO_NEW_EVENT:NO_OUTPUT;cursor=2,latest=3633180
+Thu Dec  3 08:02:15 UTC 2026
+modern-research-continuity|RUNNING|9|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=8/22|lane=13|outcome=YIELD:E02A_RESEARCH_YIELD:MONOTONIC_SLICE_EXHAUSTED|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|BLOCKED|2|NO_NEW_EVENT:NO_OUTPUT;cursor=2,latest=3633180
+Thu Dec  3 08:02:40 UTC 2026
+modern-research-continuity|RUNNING|9|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=8/22|lane=13|outcome=YIELD:E02A_RESEARCH_YIELD:MONOTONIC_SLICE_EXHAUSTED|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|BLOCKED|2|NO_NEW_EVENT:NO_OUTPUT;cursor=2,latest=3633180
+Thu Dec  3 08:03:05 UTC 2026
+modern-research-continuity|RUNNING|9|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=8/22|lane=13|outcome=YIELD:E02A_RESEARCH_YIELD:MONOTONIC_SLICE_EXHAUSTED|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|BLOCKED|2|NO_NEW_EVENT:NO_OUTPUT;cursor=2,latest=3633180
+Thu Dec  3 08:03:30 UTC 2026
+modern-research-continuity|RUNNING|9|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=8/22|lane=13|outcome=YIELD:E02A_RESEARCH_YIELD:MONOTONIC_SLICE_EXHAUSTED|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|BLOCKED|2|NO_NEW_EVENT:NO_OUTPUT;cursor=2,latest=3633180
+Thu Dec  3 08:03:55 UTC 2026
+modern-research-continuity|RUNNING|9|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=8/22|lane=13|outcome=YIELD:E02A_RESEARCH_YIELD:MONOTONIC_SLICE_EXHAUSTED|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|BLOCKED|2|NO_NEW_EVENT:NO_OUTPUT;cursor=2,latest=3633180
+Thu Dec  3 08:04:20 UTC 2026
+modern-research-continuity|RUNNING|9|PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=8/22|lane=13|outcome=YIELD:E02A_RESEARCH_YIELD:MONOTONIC_SLICE_EXHAUSTED|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0
+schema|BLOCKED|2|NO_NEW_EVENT:NO_OUTPUT;cursor=2,latest=3633180

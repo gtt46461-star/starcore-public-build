@@ -1,0 +1,499 @@
+--------- beginning of main
+12-03 07:37:17.010   325   325 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+12-03 07:37:17.015   325   325 I AndroidRuntime: Using default boot image
+12-03 07:37:17.015   325   325 I AndroidRuntime: Leaving lock profiling enabled
+12-03 07:37:29.471   920   920 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-03 07:37:38.443  2250  2250 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-03 07:37:38.447  2250  2250 I AndroidRuntime: Using default boot image
+12-03 07:37:38.448  2250  2250 I AndroidRuntime: Leaving lock profiling enabled
+12-03 07:37:38.550  2250  2250 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-03 07:39:09.177  2264  2379 W STARCORE_R31: task receipt deferred r27-abi:WriteRejectedR31
+12-03 07:39:09.428  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-abi class=WriteRejectedR31
+12-03 07:39:10.883  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-abi class=WriteRejectedR31
+12-03 07:39:11.851  2264  2378 W STARCORE_R31: runtime observation incomplete task=lifecycle-schema class=WriteRejectedR31
+12-03 07:39:12.113  2264  2378 W STARCORE_R26: session status retry
+12-03 07:39:12.113  2264  2378 W STARCORE_R26: com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R26_SESSION_STATUS|category=TEMP_TIMEOUT|phase=WAIT|commitOutcome=ROLLED_BACK
+12-03 07:39:12.113  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.WriteBudgetR341.beforeStatement(WriteBudgetR341.java:52)
+12-03 07:39:12.113  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1098)
+12-03 07:39:12.113  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+12-03 07:39:12.113  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+12-03 07:39:12.113  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.sessionBlocked(RuntimeCoordinatorR26.java:192)
+12-03 07:39:12.113  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.run(RuntimeCoordinatorR26.java:868)
+12-03 07:39:12.113  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.$r8$lambda$VjN9FcawY_8rM27fd8sL3o2yNgM(Unknown Source:0)
+12-03 07:39:12.113  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26$$ExternalSyntheticLambda36.run(D8$$SyntheticClass:0)
+12-03 07:39:12.113  2264  2378 W STARCORE_R26: 	at java.lang.Thread.run(Thread.java:1012)
+12-03 07:39:12.113  2264  2378 W STARCORE_R26: Caused by: java.lang.IllegalStateException: CP3_DB_BUSY_DEADLINE
+12-03 07:39:12.113  2264  2378 W STARCORE_R26: 	... 9 more
+12-03 07:39:12.151  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-atomnet class=WriteRejectedR31
+12-03 07:39:13.131  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-atomnet-archive class=WriteRejectedR31
+12-03 07:39:13.716  2264  2378 W STARCORE_R31: R26 task receipt deferred: WriteRejectedR31
+12-03 07:39:14.766  2264  2379 W STARCORE_R31: task receipt deferred r27-chart-cache:WriteRejectedR31
+12-03 07:39:15.140  2264  2378 W STARCORE_R31: R26 task receipt deferred: WriteRejectedR31
+12-03 07:39:15.390  2264  2378 W STARCORE_R31: runtime observation incomplete task=expert-E02 class=WriteRejectedR31
+12-03 07:39:15.646  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-observatory-r1 class=WriteRejectedR31
+12-03 07:39:15.797  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:16.382  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-study-r1 class=WriteRejectedR31
+12-03 07:39:16.667  2264  2378 W STARCORE_R26: session status retry
+12-03 07:39:16.667  2264  2378 W STARCORE_R26: com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R26_SESSION_STATUS|category=TEMP_TIMEOUT|phase=WAIT|commitOutcome=ROLLED_BACK
+12-03 07:39:16.667  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.WriteBudgetR341.beforeStatement(WriteBudgetR341.java:52)
+12-03 07:39:16.667  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1098)
+12-03 07:39:16.667  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+12-03 07:39:16.667  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+12-03 07:39:16.667  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.sessionBlocked(RuntimeCoordinatorR26.java:192)
+12-03 07:39:16.667  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.run(RuntimeCoordinatorR26.java:868)
+12-03 07:39:16.667  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.$r8$lambda$VjN9FcawY_8rM27fd8sL3o2yNgM(Unknown Source:0)
+12-03 07:39:16.667  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26$$ExternalSyntheticLambda36.run(D8$$SyntheticClass:0)
+12-03 07:39:16.667  2264  2378 W STARCORE_R26: 	at java.lang.Thread.run(Thread.java:1012)
+12-03 07:39:16.667  2264  2378 W STARCORE_R26: Caused by: java.lang.IllegalStateException: CP3_DB_BUSY_DEADLINE
+12-03 07:39:16.667  2264  2378 W STARCORE_R26: 	... 9 more
+12-03 07:39:17.047  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:17.322  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-legacy-export class=WriteRejectedR31
+12-03 07:39:17.780  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:18.392  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:18.740  2264  2379 W STARCORE_R31: task receipt deferred r27-replay-dataset:WriteRejectedR31
+12-03 07:39:18.990  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-replay-dataset class=WriteRejectedR31
+12-03 07:39:19.493  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-live class=WriteRejectedR31
+12-03 07:39:19.850  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:20.130  2264  2378 W STARCORE_R26: session status retry
+12-03 07:39:20.130  2264  2378 W STARCORE_R26: com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R26_SESSION_STATUS|category=TEMP_TIMEOUT|phase=WAIT|commitOutcome=ROLLED_BACK
+12-03 07:39:20.130  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.WriteBudgetR341.beforeStatement(WriteBudgetR341.java:52)
+12-03 07:39:20.130  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1098)
+12-03 07:39:20.130  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+12-03 07:39:20.130  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+12-03 07:39:20.130  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.sessionBlocked(RuntimeCoordinatorR26.java:192)
+12-03 07:39:20.130  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.run(RuntimeCoordinatorR26.java:868)
+12-03 07:39:20.130  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.$r8$lambda$VjN9FcawY_8rM27fd8sL3o2yNgM(Unknown Source:0)
+12-03 07:39:20.130  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26$$ExternalSyntheticLambda36.run(D8$$SyntheticClass:0)
+12-03 07:39:20.130  2264  2378 W STARCORE_R26: 	at java.lang.Thread.run(Thread.java:1012)
+12-03 07:39:20.130  2264  2378 W STARCORE_R26: Caused by: java.lang.IllegalStateException: CP3_DB_BUSY_DEADLINE
+12-03 07:39:20.130  2264  2378 W STARCORE_R26: 	... 9 more
+12-03 07:39:20.381  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:20.764  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-abi class=WriteRejectedR31
+12-03 07:39:21.233  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:21.267  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-atoms class=WriteRejectedR31
+12-03 07:39:21.733  2264  2378 W STARCORE_R26: session status retry
+12-03 07:39:21.733  2264  2378 W STARCORE_R26: com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R26_SESSION_STATUS|category=TEMP_TIMEOUT|phase=WAIT|commitOutcome=ROLLED_BACK
+12-03 07:39:21.733  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.WriteBudgetR341.beforeStatement(WriteBudgetR341.java:52)
+12-03 07:39:21.733  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1098)
+12-03 07:39:21.733  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+12-03 07:39:21.733  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+12-03 07:39:21.733  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.sessionBlocked(RuntimeCoordinatorR26.java:192)
+12-03 07:39:21.733  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.run(RuntimeCoordinatorR26.java:868)
+12-03 07:39:21.733  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.$r8$lambda$VjN9FcawY_8rM27fd8sL3o2yNgM(Unknown Source:0)
+12-03 07:39:21.733  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26$$ExternalSyntheticLambda36.run(D8$$SyntheticClass:0)
+12-03 07:39:21.733  2264  2378 W STARCORE_R26: 	at java.lang.Thread.run(Thread.java:1012)
+12-03 07:39:21.733  2264  2378 W STARCORE_R26: Caused by: java.lang.IllegalStateException: CP3_DB_BUSY_DEADLINE
+12-03 07:39:21.733  2264  2378 W STARCORE_R26: 	... 9 more
+12-03 07:39:22.408  2264  2378 W STARCORE_R31: R26 task receipt deferred: WriteRejectedR31
+12-03 07:39:22.658  2264  2378 W STARCORE_R31: runtime observation incomplete task=expert-E03 class=WriteRejectedR31
+12-03 07:39:23.093  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-atomnet-archive class=WriteRejectedR31
+12-03 07:39:23.595  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-calibration class=WriteRejectedR31
+12-03 07:39:23.737  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:25.099  2264  2378 W STARCORE_R31: R26 task receipt deferred: WriteRejectedR31
+12-03 07:39:25.351  2264  2378 W STARCORE_R31: runtime observation incomplete task=archive class=WriteRejectedR31
+12-03 07:39:25.854  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-observatory-r1 class=WriteRejectedR31
+12-03 07:39:25.929  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:26.431  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:26.920  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-study-r1 class=WriteRejectedR31
+12-03 07:39:26.983  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:27.484  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:27.633  2264  2379 W STARCORE_R31: task receipt deferred r27-matrices-r1:WriteRejectedR31
+12-03 07:39:27.884  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-matrices-r1 class=WriteRejectedR31
+12-03 07:39:28.025  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:28.354  2264  2379 W STARCORE_R31: task receipt deferred r27-legacy-export:WriteRejectedR31
+12-03 07:39:28.605  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-legacy-export class=WriteRejectedR31
+12-03 07:39:28.745  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:29.000  2264  2378 W STARCORE_R26: session status retry
+12-03 07:39:29.000  2264  2378 W STARCORE_R26: com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R26_SESSION_STATUS|category=TEMP_TIMEOUT|phase=WAIT|commitOutcome=ROLLED_BACK
+12-03 07:39:29.000  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.WriteBudgetR341.beforeStatement(WriteBudgetR341.java:52)
+12-03 07:39:29.000  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1098)
+12-03 07:39:29.000  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+12-03 07:39:29.000  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+12-03 07:39:29.000  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.sessionBlocked(RuntimeCoordinatorR26.java:192)
+12-03 07:39:29.000  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.run(RuntimeCoordinatorR26.java:868)
+12-03 07:39:29.000  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.$r8$lambda$VjN9FcawY_8rM27fd8sL3o2yNgM(Unknown Source:0)
+12-03 07:39:29.000  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26$$ExternalSyntheticLambda36.run(D8$$SyntheticClass:0)
+12-03 07:39:29.000  2264  2378 W STARCORE_R26: 	at java.lang.Thread.run(Thread.java:1012)
+12-03 07:39:29.000  2264  2378 W STARCORE_R26: Caused by: java.lang.IllegalStateException: CP3_DB_BUSY_DEADLINE
+12-03 07:39:29.000  2264  2378 W STARCORE_R26: 	... 9 more
+12-03 07:39:29.443  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:29.586  2264  2379 W STARCORE_R31: task receipt deferred r27-health:WriteRejectedR31
+12-03 07:39:29.795  2264  2378 W STARCORE_R26: session status retry
+12-03 07:39:29.795  2264  2378 W STARCORE_R26: com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R26_SESSION_STATUS|category=TEMP_TIMEOUT|phase=WAIT|commitOutcome=ROLLED_BACK
+12-03 07:39:29.795  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.WriteBudgetR341.beforeStatement(WriteBudgetR341.java:52)
+12-03 07:39:29.795  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1098)
+12-03 07:39:29.795  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+12-03 07:39:29.795  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+12-03 07:39:29.795  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.sessionBlocked(RuntimeCoordinatorR26.java:192)
+12-03 07:39:29.795  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.run(RuntimeCoordinatorR26.java:868)
+12-03 07:39:29.795  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.$r8$lambda$VjN9FcawY_8rM27fd8sL3o2yNgM(Unknown Source:0)
+12-03 07:39:29.795  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26$$ExternalSyntheticLambda36.run(D8$$SyntheticClass:0)
+12-03 07:39:29.795  2264  2378 W STARCORE_R26: 	at java.lang.Thread.run(Thread.java:1012)
+12-03 07:39:29.795  2264  2378 W STARCORE_R26: Caused by: java.lang.IllegalStateException: CP3_DB_BUSY_DEADLINE
+12-03 07:39:29.795  2264  2378 W STARCORE_R26: 	... 9 more
+12-03 07:39:29.838  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-health class=WriteRejectedR31
+12-03 07:39:30.184  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:30.430  2264  2379 W STARCORE_R31: task receipt deferred r27-replay-dataset:WriteRejectedR31
+12-03 07:39:30.680  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-replay-dataset class=WriteRejectedR31
+12-03 07:39:30.768  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:31.184  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-live class=WriteRejectedR31
+12-03 07:39:31.388  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:31.685  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-evolution class=WriteRejectedR31
+12-03 07:39:32.491  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:32.537  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-abi class=WriteRejectedR31
+12-03 07:39:33.609  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-atomnet class=WriteRejectedR31
+12-03 07:39:33.676  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:34.625  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-calibration class=WriteRejectedR31
+12-03 07:39:34.751  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:35.007  2264  2378 W STARCORE_R26: session status retry
+12-03 07:39:35.007  2264  2378 W STARCORE_R26: com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R26_SESSION_STATUS|category=TEMP_TIMEOUT|phase=WAIT|commitOutcome=ROLLED_BACK
+12-03 07:39:35.007  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.WriteBudgetR341.beforeStatement(WriteBudgetR341.java:52)
+12-03 07:39:35.007  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1098)
+12-03 07:39:35.007  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+12-03 07:39:35.007  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+12-03 07:39:35.007  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.sessionBlocked(RuntimeCoordinatorR26.java:192)
+12-03 07:39:35.007  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.run(RuntimeCoordinatorR26.java:868)
+12-03 07:39:35.007  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.$r8$lambda$VjN9FcawY_8rM27fd8sL3o2yNgM(Unknown Source:0)
+12-03 07:39:35.007  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26$$ExternalSyntheticLambda36.run(D8$$SyntheticClass:0)
+12-03 07:39:35.007  2264  2378 W STARCORE_R26: 	at java.lang.Thread.run(Thread.java:1012)
+12-03 07:39:35.007  2264  2378 W STARCORE_R26: Caused by: java.lang.IllegalStateException: CP3_DB_BUSY_DEADLINE
+12-03 07:39:35.007  2264  2378 W STARCORE_R26: 	... 9 more
+12-03 07:39:35.139  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-chart-cache class=WriteRejectedR31
+12-03 07:39:35.259  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:35.707  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-observatory-r1 class=WriteRejectedR31
+12-03 07:39:36.210  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-study-r1 class=WriteRejectedR31
+12-03 07:39:36.266  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:36.544  2264  2378 W STARCORE_R26: session status retry
+12-03 07:39:36.544  2264  2378 W STARCORE_R26: com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R26_SESSION_STATUS|category=TEMP_TIMEOUT|phase=WAIT|commitOutcome=ROLLED_BACK
+12-03 07:39:36.544  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.WriteBudgetR341.beforeStatement(WriteBudgetR341.java:52)
+12-03 07:39:36.544  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1098)
+12-03 07:39:36.544  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+12-03 07:39:36.544  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+12-03 07:39:36.544  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.sessionBlocked(RuntimeCoordinatorR26.java:192)
+12-03 07:39:36.544  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.run(RuntimeCoordinatorR26.java:868)
+12-03 07:39:36.544  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.$r8$lambda$VjN9FcawY_8rM27fd8sL3o2yNgM(Unknown Source:0)
+12-03 07:39:36.544  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26$$ExternalSyntheticLambda36.run(D8$$SyntheticClass:0)
+12-03 07:39:36.544  2264  2378 W STARCORE_R26: 	at java.lang.Thread.run(Thread.java:1012)
+12-03 07:39:36.544  2264  2378 W STARCORE_R26: Caused by: java.lang.IllegalStateException: CP3_DB_BUSY_DEADLINE
+12-03 07:39:36.544  2264  2378 W STARCORE_R26: 	... 9 more
+12-03 07:39:36.796  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:37.046  2264  2378 W STARCORE_R26: session status retry
+12-03 07:39:37.046  2264  2378 W STARCORE_R26: com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R26_SESSION_STATUS|category=TEMP_TIMEOUT|phase=WAIT|commitOutcome=ROLLED_BACK
+12-03 07:39:37.046  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.WriteBudgetR341.beforeStatement(WriteBudgetR341.java:52)
+12-03 07:39:37.046  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1098)
+12-03 07:39:37.046  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+12-03 07:39:37.046  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+12-03 07:39:37.046  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.sessionBlocked(RuntimeCoordinatorR26.java:192)
+12-03 07:39:37.046  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.run(RuntimeCoordinatorR26.java:868)
+12-03 07:39:37.046  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.$r8$lambda$VjN9FcawY_8rM27fd8sL3o2yNgM(Unknown Source:0)
+12-03 07:39:37.046  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26$$ExternalSyntheticLambda36.run(D8$$SyntheticClass:0)
+12-03 07:39:37.046  2264  2378 W STARCORE_R26: 	at java.lang.Thread.run(Thread.java:1012)
+12-03 07:39:37.046  2264  2378 W STARCORE_R26: Caused by: java.lang.IllegalStateException: CP3_DB_BUSY_DEADLINE
+12-03 07:39:37.046  2264  2378 W STARCORE_R26: 	... 9 more
+12-03 07:39:37.450  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:37.704  2264  2378 W STARCORE_R26: session status retry
+12-03 07:39:37.704  2264  2378 W STARCORE_R26: com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R26_SESSION_STATUS|category=TEMP_TIMEOUT|phase=WAIT|commitOutcome=ROLLED_BACK
+12-03 07:39:37.704  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.WriteBudgetR341.beforeStatement(WriteBudgetR341.java:52)
+12-03 07:39:37.704  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1098)
+12-03 07:39:37.704  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+12-03 07:39:37.704  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+12-03 07:39:37.704  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.sessionBlocked(RuntimeCoordinatorR26.java:192)
+12-03 07:39:37.704  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.run(RuntimeCoordinatorR26.java:868)
+12-03 07:39:37.704  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.$r8$lambda$VjN9FcawY_8rM27fd8sL3o2yNgM(Unknown Source:0)
+12-03 07:39:37.704  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26$$ExternalSyntheticLambda36.run(D8$$SyntheticClass:0)
+12-03 07:39:37.704  2264  2378 W STARCORE_R26: 	at java.lang.Thread.run(Thread.java:1012)
+12-03 07:39:37.704  2264  2378 W STARCORE_R26: Caused by: java.lang.IllegalStateException: CP3_DB_BUSY_DEADLINE
+12-03 07:39:37.704  2264  2378 W STARCORE_R26: 	... 9 more
+12-03 07:39:38.197  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:38.628  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-replay-dataset class=WriteRejectedR31
+12-03 07:39:38.807  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:39.458  2264  2378 W STARCORE_R26: session status retry
+12-03 07:39:39.458  2264  2378 W STARCORE_R26: com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R26_SESSION_STATUS|category=TEMP_TIMEOUT|phase=WAIT|commitOutcome=ROLLED_BACK
+12-03 07:39:39.458  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.WriteBudgetR341.beforeStatement(WriteBudgetR341.java:52)
+12-03 07:39:39.458  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1098)
+12-03 07:39:39.458  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+12-03 07:39:39.458  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+12-03 07:39:39.458  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.sessionBlocked(RuntimeCoordinatorR26.java:192)
+12-03 07:39:39.458  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.run(RuntimeCoordinatorR26.java:868)
+12-03 07:39:39.458  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.$r8$lambda$VjN9FcawY_8rM27fd8sL3o2yNgM(Unknown Source:0)
+12-03 07:39:39.458  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26$$ExternalSyntheticLambda36.run(D8$$SyntheticClass:0)
+12-03 07:39:39.458  2264  2378 W STARCORE_R26: 	at java.lang.Thread.run(Thread.java:1012)
+12-03 07:39:39.458  2264  2378 W STARCORE_R26: Caused by: java.lang.IllegalStateException: CP3_DB_BUSY_DEADLINE
+12-03 07:39:39.458  2264  2378 W STARCORE_R26: 	... 9 more
+12-03 07:39:39.755  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:40.006  2264  2378 W STARCORE_R26: session status retry
+12-03 07:39:40.006  2264  2378 W STARCORE_R26: com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R26_SESSION_STATUS|category=TEMP_TIMEOUT|phase=WAIT|commitOutcome=ROLLED_BACK
+12-03 07:39:40.006  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.WriteBudgetR341.beforeStatement(WriteBudgetR341.java:52)
+12-03 07:39:40.006  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1098)
+12-03 07:39:40.006  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+12-03 07:39:40.006  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+12-03 07:39:40.006  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.sessionBlocked(RuntimeCoordinatorR26.java:192)
+12-03 07:39:40.006  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.run(RuntimeCoordinatorR26.java:868)
+12-03 07:39:40.006  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.$r8$lambda$VjN9FcawY_8rM27fd8sL3o2yNgM(Unknown Source:0)
+12-03 07:39:40.006  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26$$ExternalSyntheticLambda36.run(D8$$SyntheticClass:0)
+12-03 07:39:40.006  2264  2378 W STARCORE_R26: 	at java.lang.Thread.run(Thread.java:1012)
+12-03 07:39:40.006  2264  2378 W STARCORE_R26: Caused by: java.lang.IllegalStateException: CP3_DB_BUSY_DEADLINE
+12-03 07:39:40.006  2264  2378 W STARCORE_R26: 	... 9 more
+12-03 07:39:40.214  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-live class=WriteRejectedR31
+12-03 07:39:40.699  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:41.203  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:42.368  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-abi class=WriteRejectedR31
+12-03 07:39:42.818  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:42.870  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-replay-dataset class=WriteRejectedR31
+12-03 07:39:43.575  2264  2378 W STARCORE_R26: session status retry
+12-03 07:39:43.575  2264  2378 W STARCORE_R26: com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R26_SESSION_STATUS|category=TEMP_TIMEOUT|phase=WAIT|commitOutcome=ROLLED_BACK
+12-03 07:39:43.575  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.WriteBudgetR341.beforeStatement(WriteBudgetR341.java:52)
+12-03 07:39:43.575  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1098)
+12-03 07:39:43.575  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+12-03 07:39:43.575  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+12-03 07:39:43.575  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.sessionBlocked(RuntimeCoordinatorR26.java:192)
+12-03 07:39:43.575  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.run(RuntimeCoordinatorR26.java:868)
+12-03 07:39:43.575  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.$r8$lambda$VjN9FcawY_8rM27fd8sL3o2yNgM(Unknown Source:0)
+12-03 07:39:43.575  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26$$ExternalSyntheticLambda36.run(D8$$SyntheticClass:0)
+12-03 07:39:43.575  2264  2378 W STARCORE_R26: 	at java.lang.Thread.run(Thread.java:1012)
+12-03 07:39:43.575  2264  2378 W STARCORE_R26: Caused by: java.lang.IllegalStateException: CP3_DB_BUSY_DEADLINE
+12-03 07:39:43.575  2264  2378 W STARCORE_R26: 	... 9 more
+12-03 07:39:43.596  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-live class=WriteRejectedR31
+12-03 07:39:43.949  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:44.328  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-abi class=WriteRejectedR31
+12-03 07:39:44.882  2264  2379 W STARCORE_R31: task receipt deferred r27-replay-dataset:WriteRejectedR31
+12-03 07:39:45.149  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:45.757  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:46.008  2264  2378 W STARCORE_R26: session status retry
+12-03 07:39:46.008  2264  2378 W STARCORE_R26: com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R26_SESSION_STATUS|category=TEMP_TIMEOUT|phase=WAIT|commitOutcome=ROLLED_BACK
+12-03 07:39:46.008  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.WriteBudgetR341.beforeStatement(WriteBudgetR341.java:52)
+12-03 07:39:46.008  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1098)
+12-03 07:39:46.008  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+12-03 07:39:46.008  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+12-03 07:39:46.008  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.sessionBlocked(RuntimeCoordinatorR26.java:192)
+12-03 07:39:46.008  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.run(RuntimeCoordinatorR26.java:868)
+12-03 07:39:46.008  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.$r8$lambda$VjN9FcawY_8rM27fd8sL3o2yNgM(Unknown Source:0)
+12-03 07:39:46.008  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26$$ExternalSyntheticLambda36.run(D8$$SyntheticClass:0)
+12-03 07:39:46.008  2264  2378 W STARCORE_R26: 	at java.lang.Thread.run(Thread.java:1012)
+12-03 07:39:46.008  2264  2378 W STARCORE_R26: Caused by: java.lang.IllegalStateException: CP3_DB_BUSY_DEADLINE
+12-03 07:39:46.008  2264  2378 W STARCORE_R26: 	... 9 more
+12-03 07:39:46.009  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-live class=WriteRejectedR31
+12-03 07:39:46.260  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:46.670  2264  2379 W STARCORE_R31: task receipt deferred r27-abi:WriteRejectedR31
+12-03 07:39:46.818  2264  2378 W STARCORE_R26: session status retry
+12-03 07:39:46.818  2264  2378 W STARCORE_R26: com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R26_SESSION_STATUS|category=TEMP_TIMEOUT|phase=WAIT|commitOutcome=ROLLED_BACK
+12-03 07:39:46.818  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.WriteBudgetR341.beforeStatement(WriteBudgetR341.java:52)
+12-03 07:39:46.818  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1098)
+12-03 07:39:46.818  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+12-03 07:39:46.818  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+12-03 07:39:46.818  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.sessionBlocked(RuntimeCoordinatorR26.java:192)
+12-03 07:39:46.818  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.run(RuntimeCoordinatorR26.java:868)
+12-03 07:39:46.818  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.$r8$lambda$VjN9FcawY_8rM27fd8sL3o2yNgM(Unknown Source:0)
+12-03 07:39:46.818  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26$$ExternalSyntheticLambda36.run(D8$$SyntheticClass:0)
+12-03 07:39:46.818  2264  2378 W STARCORE_R26: 	at java.lang.Thread.run(Thread.java:1012)
+12-03 07:39:46.818  2264  2378 W STARCORE_R26: Caused by: java.lang.IllegalStateException: CP3_DB_BUSY_DEADLINE
+12-03 07:39:46.818  2264  2378 W STARCORE_R26: 	... 9 more
+12-03 07:39:47.201  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:47.459  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-replay-dataset class=WriteRejectedR31
+12-03 07:39:47.963  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-live class=WriteRejectedR31
+12-03 07:39:48.351  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:48.465  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-abi class=WriteRejectedR31
+12-03 07:39:49.054  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:50.023  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:50.028  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-replay-dataset class=WriteRejectedR31
+12-03 07:39:50.364  2264  2378 W STARCORE_R26: session status retry
+12-03 07:39:50.364  2264  2378 W STARCORE_R26: com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R26_SESSION_STATUS|category=TEMP_TIMEOUT|phase=WAIT|commitOutcome=ROLLED_BACK
+12-03 07:39:50.364  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.WriteBudgetR341.beforeStatement(WriteBudgetR341.java:52)
+12-03 07:39:50.364  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1098)
+12-03 07:39:50.364  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+12-03 07:39:50.364  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+12-03 07:39:50.364  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.sessionBlocked(RuntimeCoordinatorR26.java:192)
+12-03 07:39:50.364  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.run(RuntimeCoordinatorR26.java:868)
+12-03 07:39:50.364  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.$r8$lambda$VjN9FcawY_8rM27fd8sL3o2yNgM(Unknown Source:0)
+12-03 07:39:50.364  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26$$ExternalSyntheticLambda36.run(D8$$SyntheticClass:0)
+12-03 07:39:50.364  2264  2378 W STARCORE_R26: 	at java.lang.Thread.run(Thread.java:1012)
+12-03 07:39:50.364  2264  2378 W STARCORE_R26: Caused by: java.lang.IllegalStateException: CP3_DB_BUSY_DEADLINE
+12-03 07:39:50.364  2264  2378 W STARCORE_R26: 	... 9 more
+12-03 07:39:50.660  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:50.911  2264  2378 W STARCORE_R26: session status retry
+12-03 07:39:50.911  2264  2378 W STARCORE_R26: com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R26_SESSION_STATUS|category=TEMP_TIMEOUT|phase=WAIT|commitOutcome=ROLLED_BACK
+12-03 07:39:50.911  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.WriteBudgetR341.beforeStatement(WriteBudgetR341.java:52)
+12-03 07:39:50.911  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1098)
+12-03 07:39:50.911  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+12-03 07:39:50.911  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+12-03 07:39:50.911  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.sessionBlocked(RuntimeCoordinatorR26.java:192)
+12-03 07:39:50.911  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.run(RuntimeCoordinatorR26.java:868)
+12-03 07:39:50.911  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.$r8$lambda$VjN9FcawY_8rM27fd8sL3o2yNgM(Unknown Source:0)
+12-03 07:39:50.911  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26$$ExternalSyntheticLambda36.run(D8$$SyntheticClass:0)
+12-03 07:39:50.911  2264  2378 W STARCORE_R26: 	at java.lang.Thread.run(Thread.java:1012)
+12-03 07:39:50.911  2264  2378 W STARCORE_R26: Caused by: java.lang.IllegalStateException: CP3_DB_BUSY_DEADLINE
+12-03 07:39:50.911  2264  2378 W STARCORE_R26: 	... 9 more
+12-03 07:39:51.328  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-replay-dataset class=WriteRejectedR31
+12-03 07:39:51.475  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:51.729  2264  2378 W STARCORE_R26: session status retry
+12-03 07:39:51.729  2264  2378 W STARCORE_R26: com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R26_SESSION_STATUS|category=TEMP_TIMEOUT|phase=WAIT|commitOutcome=ROLLED_BACK
+12-03 07:39:51.729  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.WriteBudgetR341.beforeStatement(WriteBudgetR341.java:52)
+12-03 07:39:51.729  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1098)
+12-03 07:39:51.729  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+12-03 07:39:51.729  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+12-03 07:39:51.729  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.sessionBlocked(RuntimeCoordinatorR26.java:192)
+12-03 07:39:51.729  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.run(RuntimeCoordinatorR26.java:868)
+12-03 07:39:51.729  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.$r8$lambda$VjN9FcawY_8rM27fd8sL3o2yNgM(Unknown Source:0)
+12-03 07:39:51.729  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26$$ExternalSyntheticLambda36.run(D8$$SyntheticClass:0)
+12-03 07:39:51.729  2264  2378 W STARCORE_R26: 	at java.lang.Thread.run(Thread.java:1012)
+12-03 07:39:51.729  2264  2378 W STARCORE_R26: Caused by: java.lang.IllegalStateException: CP3_DB_BUSY_DEADLINE
+12-03 07:39:51.729  2264  2378 W STARCORE_R26: 	... 9 more
+12-03 07:39:51.983  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:52.356  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-abi class=WriteRejectedR31
+12-03 07:39:52.860  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-replay-dataset class=WriteRejectedR31
+12-03 07:39:52.880  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:53.439  2264  2379 W STARCORE_R31: task receipt deferred r27-live:WriteRejectedR31
+12-03 07:39:53.615  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:54.825  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-abi class=WriteRejectedR31
+12-03 07:39:54.973  2264  2378 W STARCORE_R31: runtime observation incomplete task=expert-E04 class=WriteRejectedR31
+12-03 07:39:55.239  2264  2378 W STARCORE_R26: session status retry
+12-03 07:39:55.239  2264  2378 W STARCORE_R26: com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R26_SESSION_STATUS|category=TEMP_TIMEOUT|phase=WAIT|commitOutcome=ROLLED_BACK
+12-03 07:39:55.239  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.WriteBudgetR341.beforeStatement(WriteBudgetR341.java:52)
+12-03 07:39:55.239  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1098)
+12-03 07:39:55.239  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+12-03 07:39:55.239  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+12-03 07:39:55.239  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.sessionBlocked(RuntimeCoordinatorR26.java:192)
+12-03 07:39:55.239  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.run(RuntimeCoordinatorR26.java:868)
+12-03 07:39:55.239  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.$r8$lambda$VjN9FcawY_8rM27fd8sL3o2yNgM(Unknown Source:0)
+12-03 07:39:55.239  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26$$ExternalSyntheticLambda36.run(D8$$SyntheticClass:0)
+12-03 07:39:55.239  2264  2378 W STARCORE_R26: 	at java.lang.Thread.run(Thread.java:1012)
+12-03 07:39:55.239  2264  2378 W STARCORE_R26: Caused by: java.lang.IllegalStateException: CP3_DB_BUSY_DEADLINE
+12-03 07:39:55.239  2264  2378 W STARCORE_R26: 	... 9 more
+12-03 07:39:55.492  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:55.510  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-replay-dataset class=WriteRejectedR31
+12-03 07:39:56.014  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-live class=WriteRejectedR31
+12-03 07:39:56.113  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:56.616  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:56.868  2264  2378 W STARCORE_R26: session status retry
+12-03 07:39:56.868  2264  2378 W STARCORE_R26: com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R26_SESSION_STATUS|category=TEMP_TIMEOUT|phase=WAIT|commitOutcome=ROLLED_BACK
+12-03 07:39:56.868  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.WriteBudgetR341.beforeStatement(WriteBudgetR341.java:52)
+12-03 07:39:56.868  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1098)
+12-03 07:39:56.868  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+12-03 07:39:56.868  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+12-03 07:39:56.868  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.sessionBlocked(RuntimeCoordinatorR26.java:192)
+12-03 07:39:56.868  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.run(RuntimeCoordinatorR26.java:868)
+12-03 07:39:56.868  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.$r8$lambda$VjN9FcawY_8rM27fd8sL3o2yNgM(Unknown Source:0)
+12-03 07:39:56.868  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26$$ExternalSyntheticLambda36.run(D8$$SyntheticClass:0)
+12-03 07:39:56.868  2264  2378 W STARCORE_R26: 	at java.lang.Thread.run(Thread.java:1012)
+12-03 07:39:56.868  2264  2378 W STARCORE_R26: Caused by: java.lang.IllegalStateException: CP3_DB_BUSY_DEADLINE
+12-03 07:39:56.868  2264  2378 W STARCORE_R26: 	... 9 more
+12-03 07:39:57.120  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:57.161  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-abi class=WriteRejectedR31
+12-03 07:39:57.813  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-replay-dataset class=WriteRejectedR31
+12-03 07:39:57.875  2264  2378 W STARCORE_R26: session status retry
+12-03 07:39:57.875  2264  2378 W STARCORE_R26: com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R26_SESSION_STATUS|category=TEMP_TIMEOUT|phase=WAIT|commitOutcome=ROLLED_BACK
+12-03 07:39:57.875  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.WriteBudgetR341.beforeStatement(WriteBudgetR341.java:52)
+12-03 07:39:57.875  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1098)
+12-03 07:39:57.875  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+12-03 07:39:57.875  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+12-03 07:39:57.875  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.sessionBlocked(RuntimeCoordinatorR26.java:192)
+12-03 07:39:57.875  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.run(RuntimeCoordinatorR26.java:868)
+12-03 07:39:57.875  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.$r8$lambda$VjN9FcawY_8rM27fd8sL3o2yNgM(Unknown Source:0)
+12-03 07:39:57.875  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26$$ExternalSyntheticLambda36.run(D8$$SyntheticClass:0)
+12-03 07:39:57.875  2264  2378 W STARCORE_R26: 	at java.lang.Thread.run(Thread.java:1012)
+12-03 07:39:57.875  2264  2378 W STARCORE_R26: Caused by: java.lang.IllegalStateException: CP3_DB_BUSY_DEADLINE
+12-03 07:39:57.875  2264  2378 W STARCORE_R26: 	... 9 more
+12-03 07:39:58.301  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:39:58.376  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-live class=WriteRejectedR31
+12-03 07:39:59.060  2264  2378 W STARCORE_R26: session status retry
+12-03 07:39:59.060  2264  2378 W STARCORE_R26: com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R26_SESSION_STATUS|category=TEMP_TIMEOUT|phase=WAIT|commitOutcome=ROLLED_BACK
+12-03 07:39:59.060  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.WriteBudgetR341.beforeStatement(WriteBudgetR341.java:52)
+12-03 07:39:59.060  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1098)
+12-03 07:39:59.060  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+12-03 07:39:59.060  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+12-03 07:39:59.060  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.sessionBlocked(RuntimeCoordinatorR26.java:192)
+12-03 07:39:59.060  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.run(RuntimeCoordinatorR26.java:868)
+12-03 07:39:59.060  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.$r8$lambda$VjN9FcawY_8rM27fd8sL3o2yNgM(Unknown Source:0)
+12-03 07:39:59.060  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26$$ExternalSyntheticLambda36.run(D8$$SyntheticClass:0)
+12-03 07:39:59.060  2264  2378 W STARCORE_R26: 	at java.lang.Thread.run(Thread.java:1012)
+12-03 07:39:59.060  2264  2378 W STARCORE_R26: Caused by: java.lang.IllegalStateException: CP3_DB_BUSY_DEADLINE
+12-03 07:39:59.060  2264  2378 W STARCORE_R26: 	... 9 more
+12-03 07:39:59.569  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:40:00.264  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:40:00.536  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-live class=WriteRejectedR31
+12-03 07:40:01.006  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:40:01.262  2264  2378 W STARCORE_R26: session status retry
+12-03 07:40:01.262  2264  2378 W STARCORE_R26: com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R26_SESSION_STATUS|category=TEMP_TIMEOUT|phase=WAIT|commitOutcome=ROLLED_BACK
+12-03 07:40:01.262  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.WriteBudgetR341.beforeStatement(WriteBudgetR341.java:52)
+12-03 07:40:01.262  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1098)
+12-03 07:40:01.262  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+12-03 07:40:01.262  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+12-03 07:40:01.262  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.sessionBlocked(RuntimeCoordinatorR26.java:192)
+12-03 07:40:01.262  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.run(RuntimeCoordinatorR26.java:868)
+12-03 07:40:01.262  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.$r8$lambda$VjN9FcawY_8rM27fd8sL3o2yNgM(Unknown Source:0)
+12-03 07:40:01.262  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26$$ExternalSyntheticLambda36.run(D8$$SyntheticClass:0)
+12-03 07:40:01.262  2264  2378 W STARCORE_R26: 	at java.lang.Thread.run(Thread.java:1012)
+12-03 07:40:01.262  2264  2378 W STARCORE_R26: Caused by: java.lang.IllegalStateException: CP3_DB_BUSY_DEADLINE
+12-03 07:40:01.262  2264  2378 W STARCORE_R26: 	... 9 more
+12-03 07:40:01.735  2264  2379 W STARCORE_R31: task receipt deferred r27-abi:WriteRejectedR31
+12-03 07:40:02.054  2264  2378 W STARCORE_R31: R26 task receipt deferred: WriteRejectedR31
+12-03 07:40:02.304  2264  2378 W STARCORE_R31: runtime observation incomplete task=lifecycle-schema class=WriteRejectedR31
+12-03 07:40:02.715  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-evolution class=WriteRejectedR31
+12-03 07:40:02.912  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:40:03.247  2264  2379 W STARCORE_R31: task receipt deferred r27-atoms:WriteRejectedR31
+12-03 07:40:03.497  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-atoms class=WriteRejectedR31
+12-03 07:40:03.677  2264  2378 W STARCORE_R26: session status retry
+12-03 07:40:03.677  2264  2378 W STARCORE_R26: com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R26_SESSION_STATUS|category=TEMP_TIMEOUT|phase=WAIT|commitOutcome=ROLLED_BACK
+12-03 07:40:03.677  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.WriteBudgetR341.beforeStatement(WriteBudgetR341.java:52)
+12-03 07:40:03.677  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1098)
+12-03 07:40:03.677  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+12-03 07:40:03.677  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+12-03 07:40:03.677  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.sessionBlocked(RuntimeCoordinatorR26.java:192)
+12-03 07:40:03.677  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.run(RuntimeCoordinatorR26.java:868)
+12-03 07:40:03.677  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.$r8$lambda$VjN9FcawY_8rM27fd8sL3o2yNgM(Unknown Source:0)
+12-03 07:40:03.677  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26$$ExternalSyntheticLambda36.run(D8$$SyntheticClass:0)
+12-03 07:40:03.677  2264  2378 W STARCORE_R26: 	at java.lang.Thread.run(Thread.java:1012)
+12-03 07:40:03.677  2264  2378 W STARCORE_R26: Caused by: java.lang.IllegalStateException: CP3_DB_BUSY_DEADLINE
+12-03 07:40:03.677  2264  2378 W STARCORE_R26: 	... 9 more
+12-03 07:40:04.058  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:40:04.201  2264  2379 W STARCORE_R31: task receipt deferred r27-atomnet:WriteRejectedR31
+12-03 07:40:04.451  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-atomnet class=WriteRejectedR31
+12-03 07:40:04.454  2264  2378 W STARCORE_R26: session status retry
+12-03 07:40:04.454  2264  2378 W STARCORE_R26: com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R26_SESSION_STATUS|category=TEMP_TIMEOUT|phase=WAIT|commitOutcome=ROLLED_BACK
+12-03 07:40:04.454  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.WriteBudgetR341.beforeStatement(WriteBudgetR341.java:52)
+12-03 07:40:04.454  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1098)
+12-03 07:40:04.454  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+12-03 07:40:04.454  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+12-03 07:40:04.454  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.sessionBlocked(RuntimeCoordinatorR26.java:192)
+12-03 07:40:04.454  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.run(RuntimeCoordinatorR26.java:868)
+12-03 07:40:04.454  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.$r8$lambda$VjN9FcawY_8rM27fd8sL3o2yNgM(Unknown Source:0)
+12-03 07:40:04.454  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26$$ExternalSyntheticLambda36.run(D8$$SyntheticClass:0)
+12-03 07:40:04.454  2264  2378 W STARCORE_R26: 	at java.lang.Thread.run(Thread.java:1012)
+12-03 07:40:04.454  2264  2378 W STARCORE_R26: Caused by: java.lang.IllegalStateException: CP3_DB_BUSY_DEADLINE
+12-03 07:40:04.454  2264  2378 W STARCORE_R26: 	... 9 more
+12-03 07:40:04.813  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:40:05.056  2264  2379 W STARCORE_R31: task receipt deferred r27-atomnet-archive:WriteRejectedR31
+12-03 07:40:05.307  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-atomnet-archive class=WriteRejectedR31
+12-03 07:40:05.742  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:40:06.243  2264  2378 W STARCORE_R26: session status retry
+12-03 07:40:06.243  2264  2378 W STARCORE_R26: com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R26_SESSION_STATUS|category=TEMP_TIMEOUT|phase=WAIT|commitOutcome=ROLLED_BACK
+12-03 07:40:06.243  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.WriteBudgetR341.beforeStatement(WriteBudgetR341.java:52)
+12-03 07:40:06.243  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1098)
+12-03 07:40:06.243  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+12-03 07:40:06.243  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+12-03 07:40:06.243  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.sessionBlocked(RuntimeCoordinatorR26.java:192)
+12-03 07:40:06.243  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.run(RuntimeCoordinatorR26.java:868)
+12-03 07:40:06.243  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.$r8$lambda$VjN9FcawY_8rM27fd8sL3o2yNgM(Unknown Source:0)
+12-03 07:40:06.243  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26$$ExternalSyntheticLambda36.run(D8$$SyntheticClass:0)
+12-03 07:40:06.243  2264  2378 W STARCORE_R26: 	at java.lang.Thread.run(Thread.java:1012)
+12-03 07:40:06.243  2264  2378 W STARCORE_R26: Caused by: java.lang.IllegalStateException: CP3_DB_BUSY_DEADLINE
+12-03 07:40:06.243  2264  2378 W STARCORE_R26: 	... 9 more
+12-03 07:40:06.658  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT
+12-03 07:40:07.542  2264  2379 W STARCORE_R31: runtime observation incomplete task=r27-observatory-r1 class=WriteRejectedR31
+12-03 07:40:07.845  2264  2378 W STARCORE_R31: R26 task receipt deferred: WriteRejectedR31
+12-03 07:40:08.096  2264  2378 W STARCORE_R31: runtime observation incomplete task=aggregate-evidence class=WriteRejectedR31
+12-03 07:40:08.360  2264  2378 W STARCORE_R26: session status retry
+12-03 07:40:08.360  2264  2378 W STARCORE_R26: com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R26_SESSION_STATUS|category=TEMP_TIMEOUT|phase=WAIT|commitOutcome=ROLLED_BACK
+12-03 07:40:08.360  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.WriteBudgetR341.beforeStatement(WriteBudgetR341.java:52)
+12-03 07:40:08.360  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1098)
+12-03 07:40:08.360  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+12-03 07:40:08.360  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+12-03 07:40:08.360  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.sessionBlocked(RuntimeCoordinatorR26.java:192)
+12-03 07:40:08.360  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.run(RuntimeCoordinatorR26.java:868)
+12-03 07:40:08.360  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.$r8$lambda$VjN9FcawY_8rM27fd8sL3o2yNgM(Unknown Source:0)
+12-03 07:40:08.360  2264  2378 W STARCORE_R26: 	at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26$$ExternalSyntheticLambda36.run(D8$$SyntheticClass:0)
+12-03 07:40:08.360  2264  2378 W STARCORE_R26: 	at java.lang.Thread.run(Thread.java:1012)
+12-03 07:40:08.360  2264  2378 W STARCORE_R26: Caused by: java.lang.IllegalStateException: CP3_DB_BUSY_DEADLINE
+12-03 07:40:08.360  2264  2378 W STARCORE_R26: 	... 9 more
+12-03 07:40:08.450  2264  2379 W STARCORE_R31: task receipt deferred r27-study-r1:WriteRejectedR31
+12-03 07:40:08.705  2264  2378 W STARCORE_R26: dispatch waiting TEMP_TIMEOUT

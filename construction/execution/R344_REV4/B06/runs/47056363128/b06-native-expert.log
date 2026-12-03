@@ -1,0 +1,29 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R344B06TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.r952.R344B06TrainingNativeTest:
+INSTRUMENTATION_STATUS: test=expertTrainsFromExactFrozenTeacherContexts
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"83359b51430446a8eb97d630c2babe8e8d68cc4b","sourceTree":"cd64dad9f099239610dcc4ac6c9ac139240ad7f5","apkSha256":"84e2918401aeda37223a563908c6ff5889e41bd1270a32ded27d99fef2544956","run":"47056363128","batch":"B06","case":"expert","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Readback={"sourceCommit":"83359b51430446a8eb97d630c2babe8e8d68cc4b","sourceTree":"cd64dad9f099239610dcc4ac6c9ac139240ad7f5","apkSha256":"84e2918401aeda37223a563908c6ff5889e41bd1270a32ded27d99fef2544956","run":"47056363128","batch":"B06","case":"expert","dataScope":{"role":"ENGINEERING_SYNTHETIC","target":null,"cutoff":null,"databaseIdentity":"c65e4fd9-4c0a-476d-82bc-ecae842da223","notApplicableReason":"Original expert training and freeze on isolated virtual chronological receipts"},"readback":{"expertTraining":{"model":{"trainingKind":"DEVELOPMENT_AST3","kind":"EXPERT_HEDGE","optimizerSteps":300,"trainRows":300,"freezeTarget":"202611280061","weights":"2f2f7da0c6817792aa7bbb02f72b63cece2dcca3ceb5712a82b1ea7fff594c7c","trainedUntil":"202611280060","artifact":"1fd5f4bef9dcc4853037297a5e189bf8dc6f23f96a91729a07fc97d25a22b08c","input":"14c425f43efdcbf7a5f03d74b389e15c47c1405ff3fcc4406ceb349f54f5d6ac","protocol":"c2f7ee79e3a9eee98a05cda0f6e84373137851ee4db97dffd793a7c247a821b6","task":"6b635e650bdf487444f66ae13769faf346c992878b20ce1076d4e19e675e7db5","freeze":"R958-F-V3-5bbd393bb010e8f249f694b0","tape":"645b5c0886a2ae2c34072d06f3c1887a76c12cd56ce37857950446264325cc41","learner":"CP12-FAMILY-656ec6a623c57ed4dc6e9262","model":"9e6b865f41db3ea5ec9e8cff6b8dccc387bf5a87576672d7bd850912f5e84982","receipt":"e84da054bbce5503b9658346c8b568df3695368e184592b2cda2959ec347a54c","validation":"9944103e1aa0d923f645c1f9a0dfe7d019fd89a79824de083c60baf63debf25b","attempts":22},"teacherModels":{"19588280e237ed5e44266e4ac52ceeb1ae9308841c5bd262cf9ffab181b49c33":"b708a37fb198092bac24faff9496a2440b7529716743f0d229040ca7c0036aec","81ef4dae37b5e986a7053a267e11ac71b110ad82a578f745d9cfb377940e384a":"94807b9551cbd6b03a3767fd1226b040b53305d76b316513971114ea6beb51ca"},"contexts":900,"rollingEvents":1,"qualityScope":"ISOLATED_BOUND_DEVELOPMENT"}}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"83359b51430446a8eb97d630c2babe8e8d68cc4b","sourceTree":"cd64dad9f099239610dcc4ac6c9ac139240ad7f5","apkSha256":"84e2918401aeda37223a563908c6ff5889e41bd1270a32ded27d99fef2544956","run":"47056363128","batch":"B06","case":"expert","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":1220,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R344B06TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=expertTrainsFromExactFrozenTeacherContexts
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 171.887
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1

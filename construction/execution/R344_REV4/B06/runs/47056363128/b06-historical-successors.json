@@ -1,0 +1,106 @@
+{
+  "cases": {
+    "247e79ceb34ef207b068d57e81d875a0275adcf688ae6299bc8919c038b18e08": {
+      "oldTask": "e3b213d36a7ed00285d3eb1d5b3c9cdb2ed7c27da335ecc0669430e6276230af",
+      "oldCursor": "",
+      "input": "2bac10f86871fbee7b0c7eae5111b48499f7b1fe6714fe0f122e8efb720cf004",
+      "protocol": "68d2ab3bb4937fa695f7e25fbedd42b3153e7f8be7691167c405e234184128d5",
+      "bytes": 105547,
+      "rows": 1671,
+      "overlappingRows": 1657,
+      "recoveryReceipt": "c622e31aa17a4caf3a6dd36491d364b360cade07b83e920e8a4f251349812716"
+    },
+    "3115a686b9372778711bb59b62db114f9d5e850f34a2aacfa33122f96d3bcceb": {
+      "oldTask": "cb45e8fea8dcd1299fbbf07aa0d0207e523d21b98b0cc3b494bd07a3abd7fb91",
+      "oldCursor": "FEATURES|128|f0c38c4930fc6b2a47991b19c77a8b819212bd516dadb7a81821a50a5279de91",
+      "input": "735ed22d0d458606994911222372c46d6021cc6c7fa40e84351102316e4f5aa7",
+      "protocol": "b615b8587cb245d475cf973bf57b9dedfa7a3f345102d4f782456f64dcd20218",
+      "bytes": 105610,
+      "rows": 1672,
+      "overlappingRows": 1657,
+      "recoveryReceipt": "51850a621bf8ff3d2f5203787020a1ad4ba302af7c7ae85b81d86a7903bcff97"
+    }
+  },
+  "report211": {
+    "archive": "e0e3ffdb5a58a33175d6ee305d788bfaea3bd6186495c1828a0e1edddb6112b0",
+    "nested": "7a1bfecfb1499e511d1dabf7d01bc70d291464da07d17433f477672faae73f94",
+    "scope": "86d78bee1a481203f118bc26d155813793b3f5715e41dff59e20a39bf1fcb706"
+  },
+  "report220": {
+    "archive": "adbeffd5ebae9305cfbd2057589d882448bbf04a94e11e984eecf71bd3ca30bf",
+    "nested": "2d4307857cc0a544b4976487bdb43c0ed72ae08413dd80bfe0dc2065276ba1ac",
+    "scope": "87aec7f49b29270690241d184c0df7e65bc95361da45df0d501a4efff17b93cc"
+  },
+  "testTransfer": [
+    {
+      "case": "successors-input-0",
+      "exitCode": 0,
+      "chunkSha256": "53239aee89396f49d909f71f37bfebd1d5c5f027f7bc2e8fc2549e8774eb46b5",
+      "logSha256": "c01ac2690d0d5df803002a57f44d238cd04a3afe3717e5eaee34c463eccc2e23",
+      "chunkBytes": 18000
+    },
+    {
+      "case": "successors-input-1",
+      "exitCode": 0,
+      "chunkSha256": "16f54e5f47ededb39013d6764ea538e7a1ada457dd3b27e48b3e4d102ddf86b7",
+      "logSha256": "708023ef62a5a814a9b92c6ba635486d3c2c1aeed0c43b0980db5664b89cc79e",
+      "chunkBytes": 18000
+    },
+    {
+      "case": "successors-input-2",
+      "exitCode": 0,
+      "chunkSha256": "bd3d737fad229d6645eb68bb35eedc0a06e9b3d27e64c28c4ec0b239a6fbb5fb",
+      "logSha256": "a92a3fad61211c59f1639e522e1ce12e23f987cf3e5e41509500e0c0c6d9ec55",
+      "chunkBytes": 18000
+    },
+    {
+      "case": "successors-input-3",
+      "exitCode": 0,
+      "chunkSha256": "e9050fa4b1d5280ccf00a88b4feefc3f818de6133add1f2135a8525701bbe602",
+      "logSha256": "49ad021003bac7fff07670517c767d4226d1d3897dc3c33aecbce3eedde0fd16",
+      "chunkBytes": 18000
+    },
+    {
+      "case": "successors-input-4",
+      "exitCode": 0,
+      "chunkSha256": "03ab5f49703263ec3e44ec358128205a9b92a14f50d158ebdd0a18f12eba7b59",
+      "logSha256": "eaa7253971f967d5281832891c9160f91b110353d4ee3d29b85d86f64e331374",
+      "chunkBytes": 18000
+    },
+    {
+      "case": "successors-input-5",
+      "exitCode": 0,
+      "chunkSha256": "471dde67486a8b1c8ba82eff58734de4a70de5dbb5a9c61d768b6714e559d357",
+      "logSha256": "ed0370f34e01fb7ce573c9142409323894cf7005c74a421c1a62d865e4b062b8",
+      "chunkBytes": 18000
+    },
+    {
+      "case": "successors-input-6",
+      "exitCode": 0,
+      "chunkSha256": "0655f3a23174301bffed6a0d2b2aa289af9b6be2424ca77aab7d7bae80312109",
+      "logSha256": "ab8f6b861379aa11b7a1b991043729bdcba6fdf538b44ba628a117bff57e3023",
+      "chunkBytes": 18000
+    },
+    {
+      "case": "successors-input-7",
+      "exitCode": 0,
+      "chunkSha256": "2e77b092617b0342aebbe9279b2eb9090d4224a0e510eb25898c9fa6420e84ff",
+      "logSha256": "140f898f204859cdf217a98a0b6583293cec746ba3c0f6c4bb1272b2d4c31179",
+      "chunkBytes": 18000
+    },
+    {
+      "case": "successors-input-8",
+      "exitCode": 0,
+      "chunkSha256": "d512c3eee8c22e784a1e64c065152f26c1520259d98aef7d7473ff649d1a233b",
+      "logSha256": "b247a08a3a4feb2344f0a198b55ca95fa4c3f18e7f0666f294538567b04edd97",
+      "chunkBytes": 18000
+    },
+    {
+      "case": "successors-input-9",
+      "exitCode": 0,
+      "chunkSha256": "8e71c029875d6e3a2d5b8ada2146bfb58d70e5cd6afacb6916104439f5f01337",
+      "logSha256": "2f75af77bbb670f3a2ea0a0af257fe774dfe6194f9197443bfc0327e1fe1b313",
+      "chunkBytes": 12043
+    }
+  ]
+}

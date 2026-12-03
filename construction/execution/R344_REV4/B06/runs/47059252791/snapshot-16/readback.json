@@ -1,0 +1,50 @@
+{
+  "officialRun": 47056363128,
+  "diagnosticRun": 47059252791,
+  "artifactId": 15697396843,
+  "zipSha256": "73349e98b821f248dd7bb4188a8bca6c8ab973a8cad459b984fed5fb1bf93041",
+  "entered": {
+    "sourceCommit": "83359b51430446a8eb97d630c2babe8e8d68cc4b",
+    "sourceTree": "cd64dad9f099239610dcc4ac6c9ac139240ad7f5",
+    "apkSha256": "84e2918401aeda37223a563908c6ff5889e41bd1270a32ded27d99fef2544956",
+    "run": "47056363128",
+    "batch": "B06",
+    "case": "owner",
+    "event": "CASE_ENTER"
+  },
+  "samples": 11,
+  "changes": [
+    {
+      "sample": 0,
+      "last": {
+        "FREQUENCY": "PENDING|0||",
+        "LINEAR": "PENDING|0||",
+        "LOGISTIC": "PENDING|0||",
+        "TREE": "PENDING|0||",
+        "NEURAL": "PENDING|0||",
+        "runtimeProcess": "ALIVE_OWNER_INITIALIZING",
+        "runtimeHealth": "STARTUP_STARTING",
+        "runtimeReason": "OWNER_INITIALIZATION"
+      }
+    },
+    {
+      "sample": 1,
+      "last": {
+        "FREQUENCY": "PENDING|0||",
+        "LINEAR": "PENDING|0||",
+        "LOGISTIC": "PENDING|0||",
+        "TREE": "PENDING|0||",
+        "NEURAL": "PENDING|0||",
+        "runtimeProcess": "ALIVE_OWNER_RUNNING",
+        "runtimeHealth": "UNKNOWN",
+        "runtimeReason": "CURRENT_PENDING_OR_SOURCE_EVIDENCE_MISSING",
+        "modern-research-continuity": "RUNNING|1|COOPERATIVE_PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=1/22|lane=0|outcome=NO_PENDING_PREDRAW_SURFACE|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0"
+      }
+    }
+  ],
+  "latestStartupRefusal": null,
+  "lastWriterSignals": [
+    "12-03 07:44:19.927  2264  2378 W STARCORE_R26: com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R26_SESSION_STATUS|category=TEMP_TIMEOUT|phase=WAIT|commitOutcome=ROLLED_BACK",
+    "12-03 07:44:19.927  2264  2378 W STARCORE_R26: Caused by: java.lang.IllegalStateException: CP3_DB_BUSY_DEADLINE"
+  ]
+}

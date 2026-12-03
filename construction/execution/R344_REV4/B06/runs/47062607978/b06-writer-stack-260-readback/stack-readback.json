@@ -1,0 +1,18 @@
+{
+  "diagnosticRun": 47062607978,
+  "officialRun": 47056363128,
+  "artifact": 15698735949,
+  "source": "83359b51430446a8eb97d630c2babe8e8d68cc4b",
+  "apk": "84e2918401aeda37223a563908c6ff5889e41bd1270a32ded27d99fef2544956",
+  "purpose": "Two ART stack samples on the disposable candidate process; sampled interval then intentionally stopped.",
+  "trainingOutcomeAssessed": false,
+  "collectionMethod": "adb shell debuggerd -j <disposable app pid>",
+  "threadDumpSha256": "6b5cb7fa311e0a2425d3ca3edae5761167c80d4fd7159c5749f09e100bf622fd",
+  "observedWriter": [
+    "DbStore.requestLegacySchemaMigrationR31",
+    "DatabaseCoordinator.ensureRuntimeSchemaOnce",
+    "SchemaDomainCoordinatorR926.fingerprint",
+    "SQLiteConnection.nativeExecuteForCursorWindow"
+  ],
+  "observedWaiter": "RuntimeCoordinatorR26 -> DatabaseCoordinator.runWrite -> timed lock acquisition"
+}

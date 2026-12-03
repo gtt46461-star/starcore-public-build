@@ -1,0 +1,95 @@
+Thu Dec  3 08:04:56 UTC 2026
+57208 vm-snapshot.txt
+"binance_k3_b03_db_writer" prio=4 tid=3 Native
+  | group="main" sCount=1 ucsCount=0 flags=1 obj=0x13240338 self=0x7fb66518b0f0
+  | sysTid=2378 nice=10 cgrp=foreground sched=0/0 handle=0x7fb4fd43fcf0
+  | state=S schedstat=( 82255124109 1954967138 455455 ) utm=7577 stm=648 core=1 HZ=100
+  | stack=0x7fb4fd33d000-0x7fb4fd33f000 stackSize=1035KB
+  | held mutexes=
+  native: #00 pc 0005db96  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+22) (BuildId: fa337969c798946280caa45e2d71a2e7)
+  native: #01 pc 003cf3eb  /apex/com.android.art/lib64/libart.so (art::ConditionVariable::WaitHoldingLocks+107) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+  native: #02 pc 0091d90f  /apex/com.android.art/lib64/libart.so (artJniMethodEnd+431) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+  native: #03 pc 003762e7  /apex/com.android.art/lib64/libart.so (art_jni_method_end+23) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+  at android.database.sqlite.SQLiteConnection.nativeExecuteForCursorWindow(Native method)
+  at android.database.sqlite.SQLiteConnection.executeForCursorWindow(SQLiteConnection.java:1024)
+  at android.database.sqlite.SQLiteSession.executeForCursorWindow(SQLiteSession.java:838)
+  at android.database.sqlite.SQLiteQuery.fillWindow(SQLiteQuery.java:62)
+  at android.database.sqlite.SQLiteCursor.fillWindow(SQLiteCursor.java:145)
+  at android.database.sqlite.SQLiteCursor.getCount(SQLiteCursor.java:132)
+  at android.database.AbstractCursor.moveToPosition(AbstractCursor.java:238)
+  at android.database.AbstractCursor.moveToNext(AbstractCursor.java:287)
+  at com.ethk3.novaonepro.SchemaDomainCoordinatorR926.fingerprint(SchemaDomainCoordinatorR926.java:2065)
+  at com.ethk3.novaonepro.SchemaDomainCoordinatorR926.fingerprint(SchemaDomainCoordinatorR926.java:2055)
+  at com.ethk3.novaonepro.SchemaDomainCoordinatorR926.fingerprint(SchemaDomainCoordinatorR926.java:2050)
+  at com.ethk3.novaonepro.SchemaDomainCoordinatorR926.lambda$fingerprint$13(SchemaDomainCoordinatorR926.java:2042)
+  at com.ethk3.novaonepro.SchemaDomainCoordinatorR926$$ExternalSyntheticLambda7.get(D8$$SyntheticClass:0)
+  at com.ethk3.novaonepro.LegacyDdlR31.scopedFingerprint(LegacyDdlR31.java:71)
+  at com.ethk3.novaonepro.SchemaDomainCoordinatorR926.fingerprint(SchemaDomainCoordinatorR926.java:2042)
+  at com.ethk3.novaonepro.SchemaDomainCoordinatorR926.safeFingerprint(SchemaDomainCoordinatorR926.java:2139)
+  at com.ethk3.novaonepro.SchemaDomainCoordinatorR926.markState(SchemaDomainCoordinatorR926.java:1500)
+  at com.ethk3.novaonepro.LegacySchemaCoordinatorR926.advanceUnitsR31(LegacySchemaCoordinatorR926.java:37)
+  at com.ethk3.novaonepro.DbStore.advanceLegacyRuntimeSchemaR31(DbStore.java:455)
+  at com.ethk3.novaonepro.DbStore.-$$Nest$madvanceLegacyRuntimeSchemaR31(unavailable:0)
+  at com.ethk3.novaonepro.DbStore$5.advanceRuntimeR31(DbStore.java:366)
+  at com.ethk3.novaonepro.LegacySchemaCoordinatorR926.ensure(LegacySchemaCoordinatorR926.java:177)
+  at com.ethk3.novaonepro.DatabaseCoordinator.ensureRuntimeSchemaOnce(DatabaseCoordinator.java:884)
+  at com.ethk3.novaonepro.DbStore.advanceMigrationOwnedR31(DbStore.java:362)
+  at com.ethk3.novaonepro.DbStore.lambda$requestLegacySchemaMigrationR31$1(DbStore.java:172)
+  at com.ethk3.novaonepro.DbStore.$r8$lambda$BTmmhrfNwwsf1QBeqbCLpozX0MI(unavailable:0)
+  at com.ethk3.novaonepro.DbStore$$ExternalSyntheticLambda18.run(D8$$SyntheticClass:0)
+  at com.ethk3.novaonepro.DatabaseCoordinator$14.run(DatabaseCoordinator.java:1493)
+  at com.ethk3.novaonepro.DatabaseCoordinator$13.call(DatabaseCoordinator.java:1397)
+  at com.ethk3.novaonepro.DatabaseCoordinator$13.call(DatabaseCoordinator.java:1395)
+  at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1140)
+  at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1018)
+  at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1393)
+  at com.ethk3.novaonepro.DatabaseCoordinator.lambda$submitBackgroundWrite$20(DatabaseCoordinator.java:1468)
+  at com.ethk3.novaonepro.DatabaseCoordinator.$r8$lambda$SNaj3Hsjv4wlEkcqhELYiOj766Q(unavailable:0)
+  at com.ethk3.novaonepro.DatabaseCoordinator$$ExternalSyntheticLambda6.run(D8$$SyntheticClass:0)
+  at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+  at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+"starcore-r26-continuous-research" daemon prio=5 tid=18 TimedWaiting
+  | group="main" sCount=1 ucsCount=0 flags=1 obj=0x13240558 self=0x7fb6651b14d0
+  | sysTid=2380 nice=10 cgrp=foreground sched=0/0 handle=0x7fb4fd069cf0
+  | state=S schedstat=( 20424227707 2548791197 213033 ) utm=1739 stm=302 core=1 HZ=100
+  | stack=0x7fb4fcf67000-0x7fb4fcf69000 stackSize=1035KB
+  | held mutexes=
+  at jdk.internal.misc.Unsafe.park(Native method)
+  - waiting on an unknown object
+  at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:252)
+  at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(AbstractQueuedSynchronizer.java:717)
+  at java.util.concurrent.locks.AbstractQueuedSynchronizer.tryAcquireNanos(AbstractQueuedSynchronizer.java:986)
+  at java.util.concurrent.locks.ReentrantLock$Sync.tryLockNanos(ReentrantLock.java:168)
+  at java.util.concurrent.locks.ReentrantLock.tryLock(ReentrantLock.java:479)
+  at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1110)
+  at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+  at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+  at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.sessionBlocked(RuntimeCoordinatorR26.java:192)
+  at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.run(RuntimeCoordinatorR26.java:868)
+  at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.$r8$lambda$VjN9FcawY_8rM27fd8sL3o2yNgM(unavailable:0)
+  at com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26$$ExternalSyntheticLambda36.run(D8$$SyntheticClass:0)
+  at java.lang.Thread.run(Thread.java:1012)
+
+"starcore-r27-research-0" daemon prio=5 tid=23 TimedWaiting
+  | group="main" sCount=1 ucsCount=0 flags=1 obj=0x13480718 self=0x7fb6651bbbb0
+  | sysTid=2381 nice=11 cgrp=foreground sched=0/0 handle=0x7fb4fce3bcf0
+  | state=S schedstat=( 9592412700 1804942117 93044 ) utm=863 stm=96 core=1 HZ=100
+  | stack=0x7fb4fcd39000-0x7fb4fcd3b000 stackSize=1035KB
+  | held mutexes=
+  at jdk.internal.misc.Unsafe.park(Native method)
+  - waiting on an unknown object
+  at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:252)
+  at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(AbstractQueuedSynchronizer.java:717)
+  at java.util.concurrent.locks.AbstractQueuedSynchronizer.tryAcquireNanos(AbstractQueuedSynchronizer.java:986)
+  at java.util.concurrent.locks.ReentrantLock$Sync.tryLockNanos(ReentrantLock.java:168)
+  at java.util.concurrent.locks.ReentrantLock.tryLock(ReentrantLock.java:479)
+  at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1110)
+  at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+  at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+  at com.ethk3.novaonepro.strategyv2.ResearchPoolR27.recoverOneR31(ResearchPoolR27.java:413)
+  at com.ethk3.novaonepro.strategyv2.ResearchPoolR27.loop(ResearchPoolR27.java:209)
+  at com.ethk3.novaonepro.strategyv2.ResearchPoolR27.lambda$start$3(ResearchPoolR27.java:199)
+  at com.ethk3.novaonepro.strategyv2.ResearchPoolR27.$r8$lambda$ewVqDN6fV6aiEH2vL3SOrMHxjsE(unavailable:0)
+  at com.ethk3.novaonepro.strategyv2.ResearchPoolR27$$ExternalSyntheticLambda6.run(D8$$SyntheticClass:0)
+  at java.lang.Thread.run(Thread.java:1012)
+

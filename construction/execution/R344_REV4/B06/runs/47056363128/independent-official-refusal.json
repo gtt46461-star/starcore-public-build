@@ -1,0 +1,25 @@
+{
+  "source": "83359b51430446a8eb97d630c2babe8e8d68cc4b",
+  "run": "47056363128",
+  "observationArtifact": 15704401316,
+  "nativePass": 9,
+  "nativeFail": {
+    "owner": "FIELD211_B01_INSTRUMENTATION_FAILED"
+  },
+  "regressionPass": 13,
+  "upgradeTables": 7,
+  "commonPass": 5,
+  "fullReadback": "R344_B06_ORIGINAL_TEST_SET",
+  "publication": "SKIPPED",
+  "scope": "signed engineering",
+  "nativeLogSha256": "0e6e42893912eda43af17dba517005714d35d4169a619e6bee28a135c193a167",
+  "samples": 60,
+  "end": {
+    "FREQUENCY": "WAIT_INPUT|6|FEATURES|128|e87af1785fae90d868f314a03489326b3126b2dc39acff1f4600c86817af66d1|INFRA_QUEUE",
+    "LINEAR": "WAIT_INPUT|6|FEATURES|128|25c2ce5c4882052d3b90d54d8a07c08914eb6c2d30899706b197c894546b7957|INFRA_QUEUE",
+    "LOGISTIC": "WAIT_INPUT|5|FEATURES|64|4e7ac412d9042ff52b4a33b70f20b43122e554ccb1335e0f4c7604bcfb80271a|INFRA_QUEUE",
+    "TREE": "WAIT_INPUT|5|FEATURES|64|8cd9e231d2e64d081c67990c293c2c7490a87f6b3ffb98ddb43a93dbe7445060|INFRA_QUEUE",
+    "NEURAL": "YIELDED|5|FEATURES|128|1341f3404f547cdbf048bdb77a4c202b7780ba1644b600cc2d8100896fb0ba30|TRAIN_FEATURE_PAGE"
+  },
+  "reason": "java.lang.AssertionError: Owner chain must yield a model and freeze for FREQUENCY: WAIT_INPUT|6|FEATURES|128|e87af1785fae90d868f314a03489326b3126b2dc39acff1f4600c86817af66d1|INFRA_QUEUE / PERIOD_PENDING|REVIEW_ONLY|watermark=202611280060|taskWatermark=202611280060|reviewedLanes=19/22|lane=13|outcome=R952_PENDING|advanced=0|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0 / {\"budgetBeforeMs\":174,\"minimumMs\":250,\"result\":\"YIELD_BEFORE_CLAIM\",\"slot\":\"TRAIN_CANDIDATE\",\"sourceCommit\":\"83359b51430446a8eb97d630c2babe8e8d68cc4b\"}"
+}
