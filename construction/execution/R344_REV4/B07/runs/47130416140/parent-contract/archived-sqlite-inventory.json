@@ -1,0 +1,338 @@
+[
+  {
+    "file": "material/STARCORE_R33_5_20261118/B05/verification_r335/c10_actual/full_probe_export/fixture_app/databases/snapshot.db",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B05/verification_r335/c10_actual/final_run/execution/no_lease/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B05/verification_r335/c10_actual/final_run/execution/missing_schema/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B05/verification_r335/c10_actual/final_run/execution/both_receipts_missing/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B05/verification_r335/c10_actual/final_run/execution/refit_original_missing/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B05/verification_r335/c10_actual/final_run/execution/rollback_10/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B05/verification_r335/c10_actual/final_run/execution/rollback_1/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B05/verification_r335/c10_actual/final_run/execution/hash_conflict/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B05/verification_r335/c10_actual/final_run/execution/entire_ledger_case_lost/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B05/verification_r335/c10_actual/final_run/execution/rollback_9/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B05/verification_r335/c10_actual/final_run/execution/rollback_8/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B05/verification_r335/c10_actual/final_run/execution/capacity/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B05/verification_r335/c10_actual/final_run/execution/rollback_4/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B05/verification_r335/c10_actual/final_run/execution/probe_cas/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B05/verification_r335/c10_actual/final_run/execution/unknown_commit/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B05/verification_r335/c10_actual/final_run/execution/rollback_3/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B05/verification_r335/c10_actual/final_run/execution/rollback_2/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B05/verification_r335/c10_actual/final_run/execution/budget_denied/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B05/verification_r335/c10_actual/final_run/execution/rollback_5/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B05/verification_r335/c10_actual/final_run/execution/write_count/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B05/verification_r335/c10_actual/final_run/execution/missing_policy_identity/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B05/verification_r335/c10_actual/final_run/execution/wait_parent/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B05/verification_r335/c10_actual/final_run/execution/rollback_6/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B05/verification_r335/c10_actual/final_run/execution/rollback_7/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B01/tests/host_runtime/custody_cross/final_run/cases/other-db/binance_k3_nova_one_pro_v57.db",
+    "error": "DatabaseError"
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B01/tests/host_runtime/custody_cross/final_run/cases/absent-without-intent/binance_k3_nova_one_pro_v57.db",
+    "error": "DatabaseError"
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B01/tests/host_runtime/custody_cross/final_run/cases/complete/binance_k3_nova_one_pro_v57.db",
+    "error": "DatabaseError"
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B01/tests/host_runtime/custody_cross/final_run/cases/sidecar/binance_k3_nova_one_pro_v57.db",
+    "error": "DatabaseError"
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B01/tests/host_runtime/custody_cross/final_run/cases/mutation-at-final-gate/binance_k3_nova_one_pro_v57.db",
+    "error": "DatabaseError"
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B01/tests/host_runtime/custody_cross/final_run/cases/denied-owner/binance_k3_nova_one_pro_v57.db",
+    "error": "DatabaseError"
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B01/tests/host_runtime/custody_cross/final_run/cases/independent-reconcile/binance_k3_nova_one_pro_v57.db",
+    "error": "DatabaseError"
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B01/tests/host_runtime/custody_cross/final_run/cases/leases/binance_k3_nova_one_pro_v57.db",
+    "error": "DatabaseError"
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B01/tests/host_runtime/custody_cross/final_run/cases/revoke-before-commit/binance_k3_nova_one_pro_v57.db",
+    "error": "DatabaseError"
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B01/tests/host_runtime/custody_cross/final_run/cases/replacement/binance_k3_nova_one_pro_v57.db",
+    "error": "DatabaseError"
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B01/tests/host_runtime/custody_cross/final_run/cases/conflict/binance_k3_nova_one_pro_v57.db",
+    "error": "DatabaseError"
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B01/tests/host_runtime/custody_cross/final_run/cases/unknown-fsync/binance_k3_nova_one_pro_v57.db",
+    "error": "DatabaseError"
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B01/tests/host_runtime/custody_cross/historical/source_46d69604_before_sdk_guard/cases/other-db/binance_k3_nova_one_pro_v57.db",
+    "error": "DatabaseError"
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B01/tests/host_runtime/custody_cross/historical/source_46d69604_before_sdk_guard/cases/absent-without-intent/binance_k3_nova_one_pro_v57.db",
+    "error": "DatabaseError"
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B01/tests/host_runtime/custody_cross/historical/source_46d69604_before_sdk_guard/cases/complete/binance_k3_nova_one_pro_v57.db",
+    "error": "DatabaseError"
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B01/tests/host_runtime/custody_cross/historical/source_46d69604_before_sdk_guard/cases/sidecar/binance_k3_nova_one_pro_v57.db",
+    "error": "DatabaseError"
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B01/tests/host_runtime/custody_cross/historical/source_46d69604_before_sdk_guard/cases/mutation-at-final-gate/binance_k3_nova_one_pro_v57.db",
+    "error": "DatabaseError"
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B01/tests/host_runtime/custody_cross/historical/source_46d69604_before_sdk_guard/cases/denied-owner/binance_k3_nova_one_pro_v57.db",
+    "error": "DatabaseError"
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B01/tests/host_runtime/custody_cross/historical/source_46d69604_before_sdk_guard/cases/independent-reconcile/binance_k3_nova_one_pro_v57.db",
+    "error": "DatabaseError"
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B01/tests/host_runtime/custody_cross/historical/source_46d69604_before_sdk_guard/cases/leases/binance_k3_nova_one_pro_v57.db",
+    "error": "DatabaseError"
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B01/tests/host_runtime/custody_cross/historical/source_46d69604_before_sdk_guard/cases/revoke-before-commit/binance_k3_nova_one_pro_v57.db",
+    "error": "DatabaseError"
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B01/tests/host_runtime/custody_cross/historical/source_46d69604_before_sdk_guard/cases/replacement/binance_k3_nova_one_pro_v57.db",
+    "error": "DatabaseError"
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B01/tests/host_runtime/custody_cross/historical/source_46d69604_before_sdk_guard/cases/conflict/binance_k3_nova_one_pro_v57.db",
+    "error": "DatabaseError"
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B01/tests/host_runtime/custody_cross/historical/source_46d69604_before_sdk_guard/cases/unknown-fsync/binance_k3_nova_one_pro_v57.db",
+    "error": "DatabaseError"
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B06/typed_host_pre_final_identity_r335/rebirth/main.db",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B06/typed_host_pre_final_identity_r335/registered-segment/main.db",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B06/typed_host_r335/rebirth/main.db",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B06/typed_host_r335/registered-segment/main.db",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/verification/history_r335/input_e5ea7639/B07/replay_r335/evidence/sqlite_chain/mutated_database_negative.db",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/verification/history_r335/input_e5ea7639/B07/replay_r335/evidence/sqlite_chain/snapshot.db",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/verification/history_r335/input_50a3a6e5/verification/b07_numeric/sqlite_chain/mutated_database_negative.db",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/verification/history_r335/input_50a3a6e5/verification/b07_numeric/sqlite_chain/snapshot.db",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/verification/research_identity_history/37051d_5a392c/extract/fixture_app/databases/snapshot.db",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/verification/research_identity_history/37051d_5a392c/c10/execution/no_lease/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/verification/research_identity_history/37051d_5a392c/c10/execution/missing_schema/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/verification/research_identity_history/37051d_5a392c/c10/execution/both_receipts_missing/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/verification/research_identity_history/37051d_5a392c/c10/execution/refit_original_missing/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/verification/research_identity_history/37051d_5a392c/c10/execution/rollback_10/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/verification/research_identity_history/37051d_5a392c/c10/execution/rollback_1/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/verification/research_identity_history/37051d_5a392c/c10/execution/hash_conflict/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/verification/research_identity_history/37051d_5a392c/c10/execution/entire_ledger_case_lost/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/verification/research_identity_history/37051d_5a392c/c10/execution/rollback_9/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/verification/research_identity_history/37051d_5a392c/c10/execution/rollback_8/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/verification/research_identity_history/37051d_5a392c/c10/execution/capacity/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/verification/research_identity_history/37051d_5a392c/c10/execution/rollback_4/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/verification/research_identity_history/37051d_5a392c/c10/execution/probe_cas/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/verification/research_identity_history/37051d_5a392c/c10/execution/unknown_commit/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/verification/research_identity_history/37051d_5a392c/c10/execution/rollback_3/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/verification/research_identity_history/37051d_5a392c/c10/execution/rollback_2/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/verification/research_identity_history/37051d_5a392c/c10/execution/budget_denied/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/verification/research_identity_history/37051d_5a392c/c10/execution/rollback_5/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/verification/research_identity_history/37051d_5a392c/c10/execution/write_count/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/verification/research_identity_history/37051d_5a392c/c10/execution/missing_policy_identity/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/verification/research_identity_history/37051d_5a392c/c10/execution/wait_parent/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/verification/research_identity_history/37051d_5a392c/c10/execution/rollback_6/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/verification/research_identity_history/37051d_5a392c/c10/execution/rollback_7/databases/test.sqlite",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/verification/research_identity_history/37051d_5a392c/typed/rebirth/main.db",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/verification/research_identity_history/37051d_5a392c/typed/registered-segment/main.db",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B07/replay_r335/evidence/sqlite_chain/mutated_database_negative.db",
+    "rowCounts": {}
+  },
+  {
+    "file": "material/STARCORE_R33_5_20261118/B07/replay_r335/evidence/sqlite_chain/snapshot.db",
+    "rowCounts": {}
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "scope": "HOST_SCHEMA_ROLE_CONTROL",
+  "child": "47ed46f577e52beda825ad89abc3f3a2bd1d8cda9f3a90806ea5d759425602f7",
+  "sourceRun": "47124268691",
+  "roleResults": {
+    "H_SELECT": "stored in isolated role control",
+    "H_HOLDOUT": "stored in isolated role control",
+    "H_CONFIRM": "CHECK constraint failed: split IN ('H_TRAIN','H_SELECT','H_HOLDOUT')",
+    "FUTURE": "CHECK constraint failed: split IN ('H_TRAIN','H_SELECT','H_HOLDOUT')"
+  },
+  "retainedRows": 2
+}

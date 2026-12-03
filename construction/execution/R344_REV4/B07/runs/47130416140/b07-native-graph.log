@@ -1,0 +1,52 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R344EvolutionNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.r952.R344EvolutionNativeTest:
+INSTRUMENTATION_STATUS: test=durableGraphMutationReachesDirectorWithAnOversizedUnrelatedRoster
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"fa6a089163fc1b593a2b5d429afe38d54a1e9d80","sourceTree":"2a88ae6aaf9ae742206cc4db70b8d71d8a64b834","apkSha256":"537ede9be766ff754419776c4795886cefde01f44aecfcd6a3ac77e54f231488","run":"47130416140","batch":"B07","case":"graph","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R344EvolutionNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: No committed proposal at PROPOSED/RUNNING/2
+	at org.junit.Assert.fail(Assert.java:89)
+	at com.ethk3.novaonepro.r952.R344EvolutionNativeTest.awaitEvolution(R344EvolutionNativeTest.java:211)
+	at com.ethk3.novaonepro.r952.R344EvolutionNativeTest.lambda$durableGraphMutationReachesDirectorWithAnOversizedUnrelatedRoster$3(R344EvolutionNativeTest.java:85)
+	at com.ethk3.novaonepro.r952.R344EvolutionNativeTest$$ExternalSyntheticLambda7.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.r952.R344EvolutionNativeTest.durableGraphMutationReachesDirectorWithAnOversizedUnrelatedRoster(R344EvolutionNativeTest.java:30)
+
+INSTRUMENTATION_STATUS: stream=
+Error in durableGraphMutationReachesDirectorWithAnOversizedUnrelatedRoster(com.ethk3.novaonepro.r952.R344EvolutionNativeTest):
+java.lang.AssertionError: No committed proposal at PROPOSED/RUNNING/2
+	at org.junit.Assert.fail(Assert.java:89)
+	at com.ethk3.novaonepro.r952.R344EvolutionNativeTest.awaitEvolution(R344EvolutionNativeTest.java:211)
+	at com.ethk3.novaonepro.r952.R344EvolutionNativeTest.lambda$durableGraphMutationReachesDirectorWithAnOversizedUnrelatedRoster$3(R344EvolutionNativeTest.java:85)
+	at com.ethk3.novaonepro.r952.R344EvolutionNativeTest$$ExternalSyntheticLambda7.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.r952.R344EvolutionNativeTest.durableGraphMutationReachesDirectorWithAnOversizedUnrelatedRoster(R344EvolutionNativeTest.java:30)
+
+INSTRUMENTATION_STATUS: test=durableGraphMutationReachesDirectorWithAnOversizedUnrelatedRoster
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 171.193
+There was 1 failure:
+1) durableGraphMutationReachesDirectorWithAnOversizedUnrelatedRoster(com.ethk3.novaonepro.r952.R344EvolutionNativeTest)
+java.lang.AssertionError: No committed proposal at PROPOSED/RUNNING/2
+	at org.junit.Assert.fail(Assert.java:89)
+	at com.ethk3.novaonepro.r952.R344EvolutionNativeTest.awaitEvolution(R344EvolutionNativeTest.java:211)
+	at com.ethk3.novaonepro.r952.R344EvolutionNativeTest.lambda$durableGraphMutationReachesDirectorWithAnOversizedUnrelatedRoster$3(R344EvolutionNativeTest.java:85)
+	at com.ethk3.novaonepro.r952.R344EvolutionNativeTest$$ExternalSyntheticLambda7.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.r952.R344EvolutionNativeTest.durableGraphMutationReachesDirectorWithAnOversizedUnrelatedRoster(R344EvolutionNativeTest.java:30)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

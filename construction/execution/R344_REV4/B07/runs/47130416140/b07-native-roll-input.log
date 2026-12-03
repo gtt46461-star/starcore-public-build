@@ -1,0 +1,29 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R343TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.r952.R343TrainingNativeTest:
+INSTRUMENTATION_STATUS: test=prepareIdenticalRollingRecoveryInputs
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"fa6a089163fc1b593a2b5d429afe38d54a1e9d80","sourceTree":"2a88ae6aaf9ae742206cc4db70b8d71d8a64b834","apkSha256":"537ede9be766ff754419776c4795886cefde01f44aecfcd6a3ac77e54f231488","run":"47130416140","batch":"B07","case":"roll-input","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Readback={"sourceCommit":"fa6a089163fc1b593a2b5d429afe38d54a1e9d80","sourceTree":"2a88ae6aaf9ae742206cc4db70b8d71d8a64b834","apkSha256":"537ede9be766ff754419776c4795886cefde01f44aecfcd6a3ac77e54f231488","run":"47130416140","batch":"B07","case":"roll-input","dataScope":{"role":"ENGINEERING_SYNTHETIC","target":"202611271052","cutoff":1795651200000,"databaseIdentity":"96472a74-cd44-43e9-8786-0df95cd8351f","notApplicableReason":""},"readback":{"artifactHash":"e15296e44ceb09867b650c67b20243fd44697a880237fa39a2ade7378c9cf182","modelHash":"6ee6e922457470855ee4ed434ab22d893c5f0394146c2f25e84a3de9bafffd91","developmentReceipt":"186daa20e6af04beba290a462702f3b2eea8d8cfe084ded469078e5f84a97d4e","validationHash":"bff4e599647db29f69782e73eab30950cf7a35f8aa75ef28419f1b49f3031c70","optimizerSteps":280,"learner":"CP12-FAMILY-53ed50b1523d35543fa0d742","changedDraw":"ROLLING_EVENT_REPLAY_DRIFT","staleLease":"R967_STALE_TASK_LEASE","initial":{"version_id":"878607505ed2319e97892674f2d5d87c6a7bf21850e57eda9765080420f55199","candidate_id":"CP12-FAMILY-53ed50b1523d35543fa0d742","protocol_hash":"3347cdeb8dcd541408ccdcfae321864612689cf3fad21ddb1228f2e212b5e6ef","input_hash":"abd3c2c8c5a0a68c31240face409d8ef1c1608f5a9e249ef0cd877067b9e2d3f","state":"FEATURES","next_index":0,"prefix_hash":"4db20012b5c94f879911f953019c86cea76819a0a17503f7aae06e3673d5a033","checkpoint_generation":0,"checkpoint_hash":"","model_hash":"","receipt_hash":"","optimizer_steps":0,"receipt_json":"","task_id":"a9e45c7a2a280c693619320a6a391893c7dc134b291b69fe7275541976c58404","generation":2,"cursor":"","lease_owner":"","status":"YIELDED","pid":2705,"featureRows":0}}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"fa6a089163fc1b593a2b5d429afe38d54a1e9d80","sourceTree":"2a88ae6aaf9ae742206cc4db70b8d71d8a64b834","apkSha256":"537ede9be766ff754419776c4795886cefde01f44aecfcd6a3ac77e54f231488","run":"47130416140","batch":"B07","case":"roll-input","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":643,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R343TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=prepareIdenticalRollingRecoveryInputs
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 97.047
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1

@@ -1,0 +1,29 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R343TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.r952.R343TrainingNativeTest:
+INSTRUMENTATION_STATUS: test=finishRollingAfterRestartOrOnContinuousControl
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"fa6a089163fc1b593a2b5d429afe38d54a1e9d80","sourceTree":"2a88ae6aaf9ae742206cc4db70b8d71d8a64b834","apkSha256":"537ede9be766ff754419776c4795886cefde01f44aecfcd6a3ac77e54f231488","run":"47130416140","batch":"B07","case":"roll-control","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Readback={"sourceCommit":"fa6a089163fc1b593a2b5d429afe38d54a1e9d80","sourceTree":"2a88ae6aaf9ae742206cc4db70b8d71d8a64b834","apkSha256":"537ede9be766ff754419776c4795886cefde01f44aecfcd6a3ac77e54f231488","run":"47130416140","batch":"B07","case":"roll-control","dataScope":{"role":"ENGINEERING_SYNTHETIC","target":"202611271052","cutoff":1795651200000,"databaseIdentity":"96472a74-cd44-43e9-8786-0df95cd8351f","notApplicableReason":""},"readback":{"before":{"version_id":"878607505ed2319e97892674f2d5d87c6a7bf21850e57eda9765080420f55199","candidate_id":"CP12-FAMILY-53ed50b1523d35543fa0d742","protocol_hash":"3347cdeb8dcd541408ccdcfae321864612689cf3fad21ddb1228f2e212b5e6ef","input_hash":"abd3c2c8c5a0a68c31240face409d8ef1c1608f5a9e249ef0cd877067b9e2d3f","state":"FEATURES","next_index":0,"prefix_hash":"4db20012b5c94f879911f953019c86cea76819a0a17503f7aae06e3673d5a033","checkpoint_generation":0,"checkpoint_hash":"","model_hash":"","receipt_hash":"","optimizer_steps":0,"receipt_json":"","task_id":"a9e45c7a2a280c693619320a6a391893c7dc134b291b69fe7275541976c58404","generation":2,"cursor":"","lease_owner":"","status":"YIELDED","pid":3091,"featureRows":0},"end":{"version_id":"878607505ed2319e97892674f2d5d87c6a7bf21850e57eda9765080420f55199","candidate_id":"CP12-FAMILY-53ed50b1523d35543fa0d742","protocol_hash":"3347cdeb8dcd541408ccdcfae321864612689cf3fad21ddb1228f2e212b5e6ef","input_hash":"abd3c2c8c5a0a68c31240face409d8ef1c1608f5a9e249ef0cd877067b9e2d3f","state":"COMPLETE","next_index":420,"prefix_hash":"f0aa16b0ac08d46df84c84e0f1368ae64b2bcf893e10357853d130abadf723c1","checkpoint_generation":17,"checkpoint_hash":"8d290cce44bb52b382313ac2f8df99284780ac856b40f814a9768d28ce3c9d2a","model_hash":"c5a77e400def254b36ad2755ee5ffc2e601440fd5712846002148b2f19f304e3","receipt_hash":"9164801060084118bbb7b128081b127897e083f21c61c09f6b7d6a9004ec6992","optimizer_steps":200,"receipt_json":"{\"ast\":\"53ed50b1523d35543fa0d7420cc07f890331de20db177a5eacb6a7a725d8951c\",\"brier\":\"0x1.620d4c760028ep-4\",\"candidate\":\"CP12-FAMILY-53ed50b1523d35543fa0d742\",\"canonicalRangeHash\":\"d594a2195139510ad42483b4dbac4d5fa9b95c954fd88cb1da7f39f46e6f0c1d\",\"ce\":\"0x1.117508fad9adfp1\",\"changeKind\":\"NUMERICAL_UPDATE\",\"codeRevision\":\"e05b67e0a0836aeea19d9bd18479f3048406046cddee8c7a0c2c612a0fced8a3\",\"cutoff\":\"202611271052\",\"epochs\":20,\"formalFutureCount\":0,\"input\":\"abd3c2c8c5a0a68c31240face409d8ef1c1608f5a9e249ef0cd877067b9e2d3f\",\"manifestHash\":\"b2c923eabb6793d56b81f3b02804d65447f4a207dd5cc4171b90dae52c88684a\",\"modelKind\":\"SOFTMAX_LINEAR\",\"newStrategyCount\":0,\"normalizerHash\":\"f733da48f592e6efec4776dd2f2e2d68e8e79cb998b718e9d2b3f2aa80ae847e\",\"optimizerSteps\":200,\"predictionHash\":\"f1261eaa55662a366f9c803bb10946c24d6fa90f85b24e2b08264a6da13d7878\",\"protocol\":\"3347cdeb8dcd541408ccdcfae321864612689cf3fad21ddb1228f2e212b5e6ef\",\"realAuthority\":false,\"revision\":\"R343_ROLLING_DEV_RESULT_1\",\"selectedEpoch\":20,\"trainFirst\":\"202611270632\",\"trainLast\":\"202611270931\",\"trainN\":300,\"validationFirst\":\"202611270933\",\"validationLast\":\"202611271052\",\"validationN\":120,\"version\":\"878607505ed2319e97892674f2d5d87c6a7bf21850e57eda9765080420f55199\",\"weightsHash\":\"0d0236940c003ebc8c75240896f85e2dcfea3c72800d291871636cd11c7d8877\"}","task_id":"a9e45c7a2a280c693619320a6a391893c7dc134b291b69fe7275541976c58404","generation":17,"cursor":"FEATURES|420|f0aa16b0ac08d46df84c84e0f1368ae64b2bcf893e10357853d130abadf723c1","lease_owner":"","status":"COMPLETED","pid":3091,"featureRows":420}}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"fa6a089163fc1b593a2b5d429afe38d54a1e9d80","sourceTree":"2a88ae6aaf9ae742206cc4db70b8d71d8a64b834","apkSha256":"537ede9be766ff754419776c4795886cefde01f44aecfcd6a3ac77e54f231488","run":"47130416140","batch":"B07","case":"roll-control","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":6,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R343TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=finishRollingAfterRestartOrOnContinuousControl
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 6.25
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1

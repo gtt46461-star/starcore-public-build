@@ -1,0 +1,397 @@
+{
+  "sourceCommit": "fa6a089163fc1b593a2b5d429afe38d54a1e9d80",
+  "sourceTree": "2a88ae6aaf9ae742206cc4db70b8d71d8a64b834",
+  "apkSha256": "537ede9be766ff754419776c4795886cefde01f44aecfcd6a3ac77e54f231488",
+  "run": "47130416140",
+  "batch": "B07",
+  "observations": {
+    "foundry": {
+      "originalSha256": "fb6252fcdd25c931d3c4d747038e3925e4c4f993b14a27e4652dd2d6cd6443ad",
+      "status": "DEVICE_READBACK_VERIFIED",
+      "observation": {
+        "scope": {
+          "role": "ENGINEERING_SYNTHETIC",
+          "target": "202610270080",
+          "cutoff": 1796310889789,
+          "databaseIdentity": "b0b2cb71-3005-4839-ae0b-08cbee70856f",
+          "notApplicableReason": ""
+        },
+        "readback": {
+          "checkpoint": "47a8b5702c6633099820908a2533d42ff651959ff7b94e131113372cff81efd2",
+          "state": "2ce014c78c9bbabbb7fdbdfb36e7613c1806f10c50c07087e121a5a7a76bdd9a",
+          "trainingSteps": 40,
+          "cursor": 40,
+          "source": "0c9fa0776f91da78d55a412b2e386912f431502f2ae20b921566d7600da2e234",
+          "student": "5e032b1d4715d093b2740f5e60a939f8868050d1876cab984daa5f882848ee13",
+          "binding": {
+            "abi": "1",
+            "asset": "3697570b8db5ad0b14285685e7c2c12712dd02433d7efa6019e123838100ef80",
+            "scope": "LEGACY_REPORTED_PREFERENCE_PROJECTION_V1",
+            "state": "94c456683399bdabaae2a0c6631f88039e16f8af10c15325b9733468976fc812",
+            "teacher": "036321b4cc3a9848bbf2fbcdc4604177d61887353c2aa52531264b941f73fae0"
+          }
+        }
+      }
+    },
+    "graph": {
+      "originalSha256": "bd02cf952e5e39d5d6e78c94486608faeda2bf80857a76d4409bedbd8c3d125d",
+      "status": "DEVICE_REJECTED",
+      "cause": "INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: No committed proposal at PROPOSED/RUNNING/2",
+      "firstSource": "at com.ethk3.novaonepro.r952.R344EvolutionNativeTest.awaitEvolution(R344EvolutionNativeTest.java:211)"
+    },
+    "roll-control-copy": {
+      "originalSha256": "d6dcfa3b59da6dd04eff40351697492d68b607fa3fa61fb1bd4ee759bd9383c7",
+      "status": "DEVICE_REJECTED",
+      "cause": "INSTRUMENTATION_STATUS: stack=java.nio.file.FileAlreadyExistsException: /data/user/0/com.starcore.research.r13/no_backup/r30-instrumentation/R344-b07-roll-dc319c84f8d243e4bd270737fa15c3d2-control/com.starcore.research.r13/files/r981_reports/runtime-session.json",
+      "firstSource": "at com.ethk3.novaonepro.r952.R343TrainingNativeTest.lambda$cloneClosedRollingControlInput$17(R343TrainingNativeTest.java:599)"
+    },
+    "roll-control": {
+      "originalSha256": "cbf1f3e3922d05ace4b7fe3e907351f5f91fe8cc1397afb0236b04ff3ede89d9",
+      "status": "DEVICE_READBACK_VERIFIED",
+      "observation": {
+        "scope": {
+          "role": "ENGINEERING_SYNTHETIC",
+          "target": "202611271052",
+          "cutoff": 1795651200000,
+          "databaseIdentity": "96472a74-cd44-43e9-8786-0df95cd8351f",
+          "notApplicableReason": ""
+        },
+        "readback": {
+          "before": {
+            "version_id": "878607505ed2319e97892674f2d5d87c6a7bf21850e57eda9765080420f55199",
+            "candidate_id": "CP12-FAMILY-53ed50b1523d35543fa0d742",
+            "protocol_hash": "3347cdeb8dcd541408ccdcfae321864612689cf3fad21ddb1228f2e212b5e6ef",
+            "input_hash": "abd3c2c8c5a0a68c31240face409d8ef1c1608f5a9e249ef0cd877067b9e2d3f",
+            "state": "FEATURES",
+            "next_index": 0,
+            "prefix_hash": "4db20012b5c94f879911f953019c86cea76819a0a17503f7aae06e3673d5a033",
+            "checkpoint_generation": 0,
+            "checkpoint_hash": "",
+            "model_hash": "",
+            "receipt_hash": "",
+            "optimizer_steps": 0,
+            "receipt_json": "",
+            "task_id": "a9e45c7a2a280c693619320a6a391893c7dc134b291b69fe7275541976c58404",
+            "generation": 2,
+            "cursor": "",
+            "lease_owner": "",
+            "status": "YIELDED",
+            "pid": 3091,
+            "featureRows": 0
+          },
+          "end": {
+            "version_id": "878607505ed2319e97892674f2d5d87c6a7bf21850e57eda9765080420f55199",
+            "candidate_id": "CP12-FAMILY-53ed50b1523d35543fa0d742",
+            "protocol_hash": "3347cdeb8dcd541408ccdcfae321864612689cf3fad21ddb1228f2e212b5e6ef",
+            "input_hash": "abd3c2c8c5a0a68c31240face409d8ef1c1608f5a9e249ef0cd877067b9e2d3f",
+            "state": "COMPLETE",
+            "next_index": 420,
+            "prefix_hash": "f0aa16b0ac08d46df84c84e0f1368ae64b2bcf893e10357853d130abadf723c1",
+            "checkpoint_generation": 17,
+            "checkpoint_hash": "8d290cce44bb52b382313ac2f8df99284780ac856b40f814a9768d28ce3c9d2a",
+            "model_hash": "c5a77e400def254b36ad2755ee5ffc2e601440fd5712846002148b2f19f304e3",
+            "receipt_hash": "9164801060084118bbb7b128081b127897e083f21c61c09f6b7d6a9004ec6992",
+            "optimizer_steps": 200,
+            "receipt_json": "{\"ast\":\"53ed50b1523d35543fa0d7420cc07f890331de20db177a5eacb6a7a725d8951c\",\"brier\":\"0x1.620d4c760028ep-4\",\"candidate\":\"CP12-FAMILY-53ed50b1523d35543fa0d742\",\"canonicalRangeHash\":\"d594a2195139510ad42483b4dbac4d5fa9b95c954fd88cb1da7f39f46e6f0c1d\",\"ce\":\"0x1.117508fad9adfp1\",\"changeKind\":\"NUMERICAL_UPDATE\",\"codeRevision\":\"e05b67e0a0836aeea19d9bd18479f3048406046cddee8c7a0c2c612a0fced8a3\",\"cutoff\":\"202611271052\",\"epochs\":20,\"formalFutureCount\":0,\"input\":\"abd3c2c8c5a0a68c31240face409d8ef1c1608f5a9e249ef0cd877067b9e2d3f\",\"manifestHash\":\"b2c923eabb6793d56b81f3b02804d65447f4a207dd5cc4171b90dae52c88684a\",\"modelKind\":\"SOFTMAX_LINEAR\",\"newStrategyCount\":0,\"normalizerHash\":\"f733da48f592e6efec4776dd2f2e2d68e8e79cb998b718e9d2b3f2aa80ae847e\",\"optimizerSteps\":200,\"predictionHash\":\"f1261eaa55662a366f9c803bb10946c24d6fa90f85b24e2b08264a6da13d7878\",\"protocol\":\"3347cdeb8dcd541408ccdcfae321864612689cf3fad21ddb1228f2e212b5e6ef\",\"realAuthority\":false,\"revision\":\"R343_ROLLING_DEV_RESULT_1\",\"selectedEpoch\":20,\"trainFirst\":\"202611270632\",\"trainLast\":\"202611270931\",\"trainN\":300,\"validationFirst\":\"202611270933\",\"validationLast\":\"202611271052\",\"validationN\":120,\"version\":\"878607505ed2319e97892674f2d5d87c6a7bf21850e57eda9765080420f55199\",\"weightsHash\":\"0d0236940c003ebc8c75240896f85e2dcfea3c72800d291871636cd11c7d8877\"}",
+            "task_id": "a9e45c7a2a280c693619320a6a391893c7dc134b291b69fe7275541976c58404",
+            "generation": 17,
+            "cursor": "FEATURES|420|f0aa16b0ac08d46df84c84e0f1368ae64b2bcf893e10357853d130abadf723c1",
+            "lease_owner": "",
+            "status": "COMPLETED",
+            "pid": 3091,
+            "featureRows": 420
+          }
+        }
+      }
+    },
+    "roll-input": {
+      "originalSha256": "d2718c0fdab55dfe1217b440494ddde715e762d5addc721ea668c162c6358677",
+      "status": "DEVICE_READBACK_VERIFIED",
+      "observation": {
+        "scope": {
+          "role": "ENGINEERING_SYNTHETIC",
+          "target": "202611271052",
+          "cutoff": 1795651200000,
+          "databaseIdentity": "96472a74-cd44-43e9-8786-0df95cd8351f",
+          "notApplicableReason": ""
+        },
+        "readback": {
+          "artifactHash": "e15296e44ceb09867b650c67b20243fd44697a880237fa39a2ade7378c9cf182",
+          "modelHash": "6ee6e922457470855ee4ed434ab22d893c5f0394146c2f25e84a3de9bafffd91",
+          "developmentReceipt": "186daa20e6af04beba290a462702f3b2eea8d8cfe084ded469078e5f84a97d4e",
+          "validationHash": "bff4e599647db29f69782e73eab30950cf7a35f8aa75ef28419f1b49f3031c70",
+          "optimizerSteps": 280,
+          "learner": "CP12-FAMILY-53ed50b1523d35543fa0d742",
+          "changedDraw": "ROLLING_EVENT_REPLAY_DRIFT",
+          "staleLease": "R967_STALE_TASK_LEASE",
+          "initial": {
+            "version_id": "878607505ed2319e97892674f2d5d87c6a7bf21850e57eda9765080420f55199",
+            "candidate_id": "CP12-FAMILY-53ed50b1523d35543fa0d742",
+            "protocol_hash": "3347cdeb8dcd541408ccdcfae321864612689cf3fad21ddb1228f2e212b5e6ef",
+            "input_hash": "abd3c2c8c5a0a68c31240face409d8ef1c1608f5a9e249ef0cd877067b9e2d3f",
+            "state": "FEATURES",
+            "next_index": 0,
+            "prefix_hash": "4db20012b5c94f879911f953019c86cea76819a0a17503f7aae06e3673d5a033",
+            "checkpoint_generation": 0,
+            "checkpoint_hash": "",
+            "model_hash": "",
+            "receipt_hash": "",
+            "optimizer_steps": 0,
+            "receipt_json": "",
+            "task_id": "a9e45c7a2a280c693619320a6a391893c7dc134b291b69fe7275541976c58404",
+            "generation": 2,
+            "cursor": "",
+            "lease_owner": "",
+            "status": "YIELDED",
+            "pid": 2705,
+            "featureRows": 0
+          }
+        }
+      }
+    },
+    "roll-reopen": {
+      "originalSha256": "81cd69d5b39801687149d31cdf63416643977eea7b28853b1a114a2eb4a79900",
+      "status": "DEVICE_READBACK_VERIFIED",
+      "observation": {
+        "scope": {
+          "role": "ENGINEERING_SYNTHETIC",
+          "target": "202611271052",
+          "cutoff": 1795651200000,
+          "databaseIdentity": "96472a74-cd44-43e9-8786-0df95cd8351f",
+          "notApplicableReason": ""
+        },
+        "readback": {
+          "before": {
+            "version_id": "878607505ed2319e97892674f2d5d87c6a7bf21850e57eda9765080420f55199",
+            "candidate_id": "CP12-FAMILY-53ed50b1523d35543fa0d742",
+            "protocol_hash": "3347cdeb8dcd541408ccdcfae321864612689cf3fad21ddb1228f2e212b5e6ef",
+            "input_hash": "abd3c2c8c5a0a68c31240face409d8ef1c1608f5a9e249ef0cd877067b9e2d3f",
+            "state": "COMPLETE",
+            "next_index": 420,
+            "prefix_hash": "f0aa16b0ac08d46df84c84e0f1368ae64b2bcf893e10357853d130abadf723c1",
+            "checkpoint_generation": 21,
+            "checkpoint_hash": "8d290cce44bb52b382313ac2f8df99284780ac856b40f814a9768d28ce3c9d2a",
+            "model_hash": "c5a77e400def254b36ad2755ee5ffc2e601440fd5712846002148b2f19f304e3",
+            "receipt_hash": "9164801060084118bbb7b128081b127897e083f21c61c09f6b7d6a9004ec6992",
+            "optimizer_steps": 200,
+            "receipt_json": "{\"ast\":\"53ed50b1523d35543fa0d7420cc07f890331de20db177a5eacb6a7a725d8951c\",\"brier\":\"0x1.620d4c760028ep-4\",\"candidate\":\"CP12-FAMILY-53ed50b1523d35543fa0d742\",\"canonicalRangeHash\":\"d594a2195139510ad42483b4dbac4d5fa9b95c954fd88cb1da7f39f46e6f0c1d\",\"ce\":\"0x1.117508fad9adfp1\",\"changeKind\":\"NUMERICAL_UPDATE\",\"codeRevision\":\"e05b67e0a0836aeea19d9bd18479f3048406046cddee8c7a0c2c612a0fced8a3\",\"cutoff\":\"202611271052\",\"epochs\":20,\"formalFutureCount\":0,\"input\":\"abd3c2c8c5a0a68c31240face409d8ef1c1608f5a9e249ef0cd877067b9e2d3f\",\"manifestHash\":\"b2c923eabb6793d56b81f3b02804d65447f4a207dd5cc4171b90dae52c88684a\",\"modelKind\":\"SOFTMAX_LINEAR\",\"newStrategyCount\":0,\"normalizerHash\":\"f733da48f592e6efec4776dd2f2e2d68e8e79cb998b718e9d2b3f2aa80ae847e\",\"optimizerSteps\":200,\"predictionHash\":\"f1261eaa55662a366f9c803bb10946c24d6fa90f85b24e2b08264a6da13d7878\",\"protocol\":\"3347cdeb8dcd541408ccdcfae321864612689cf3fad21ddb1228f2e212b5e6ef\",\"realAuthority\":false,\"revision\":\"R343_ROLLING_DEV_RESULT_1\",\"selectedEpoch\":20,\"trainFirst\":\"202611270632\",\"trainLast\":\"202611270931\",\"trainN\":300,\"validationFirst\":\"202611270933\",\"validationLast\":\"202611271052\",\"validationN\":120,\"version\":\"878607505ed2319e97892674f2d5d87c6a7bf21850e57eda9765080420f55199\",\"weightsHash\":\"0d0236940c003ebc8c75240896f85e2dcfea3c72800d291871636cd11c7d8877\"}",
+            "task_id": "a9e45c7a2a280c693619320a6a391893c7dc134b291b69fe7275541976c58404",
+            "generation": 21,
+            "cursor": "FEATURES|420|f0aa16b0ac08d46df84c84e0f1368ae64b2bcf893e10357853d130abadf723c1",
+            "lease_owner": "",
+            "status": "COMPLETED",
+            "pid": 3049,
+            "featureRows": 420
+          },
+          "end": {
+            "version_id": "878607505ed2319e97892674f2d5d87c6a7bf21850e57eda9765080420f55199",
+            "candidate_id": "CP12-FAMILY-53ed50b1523d35543fa0d742",
+            "protocol_hash": "3347cdeb8dcd541408ccdcfae321864612689cf3fad21ddb1228f2e212b5e6ef",
+            "input_hash": "abd3c2c8c5a0a68c31240face409d8ef1c1608f5a9e249ef0cd877067b9e2d3f",
+            "state": "COMPLETE",
+            "next_index": 420,
+            "prefix_hash": "f0aa16b0ac08d46df84c84e0f1368ae64b2bcf893e10357853d130abadf723c1",
+            "checkpoint_generation": 21,
+            "checkpoint_hash": "8d290cce44bb52b382313ac2f8df99284780ac856b40f814a9768d28ce3c9d2a",
+            "model_hash": "c5a77e400def254b36ad2755ee5ffc2e601440fd5712846002148b2f19f304e3",
+            "receipt_hash": "9164801060084118bbb7b128081b127897e083f21c61c09f6b7d6a9004ec6992",
+            "optimizer_steps": 200,
+            "receipt_json": "{\"ast\":\"53ed50b1523d35543fa0d7420cc07f890331de20db177a5eacb6a7a725d8951c\",\"brier\":\"0x1.620d4c760028ep-4\",\"candidate\":\"CP12-FAMILY-53ed50b1523d35543fa0d742\",\"canonicalRangeHash\":\"d594a2195139510ad42483b4dbac4d5fa9b95c954fd88cb1da7f39f46e6f0c1d\",\"ce\":\"0x1.117508fad9adfp1\",\"changeKind\":\"NUMERICAL_UPDATE\",\"codeRevision\":\"e05b67e0a0836aeea19d9bd18479f3048406046cddee8c7a0c2c612a0fced8a3\",\"cutoff\":\"202611271052\",\"epochs\":20,\"formalFutureCount\":0,\"input\":\"abd3c2c8c5a0a68c31240face409d8ef1c1608f5a9e249ef0cd877067b9e2d3f\",\"manifestHash\":\"b2c923eabb6793d56b81f3b02804d65447f4a207dd5cc4171b90dae52c88684a\",\"modelKind\":\"SOFTMAX_LINEAR\",\"newStrategyCount\":0,\"normalizerHash\":\"f733da48f592e6efec4776dd2f2e2d68e8e79cb998b718e9d2b3f2aa80ae847e\",\"optimizerSteps\":200,\"predictionHash\":\"f1261eaa55662a366f9c803bb10946c24d6fa90f85b24e2b08264a6da13d7878\",\"protocol\":\"3347cdeb8dcd541408ccdcfae321864612689cf3fad21ddb1228f2e212b5e6ef\",\"realAuthority\":false,\"revision\":\"R343_ROLLING_DEV_RESULT_1\",\"selectedEpoch\":20,\"trainFirst\":\"202611270632\",\"trainLast\":\"202611270931\",\"trainN\":300,\"validationFirst\":\"202611270933\",\"validationLast\":\"202611271052\",\"validationN\":120,\"version\":\"878607505ed2319e97892674f2d5d87c6a7bf21850e57eda9765080420f55199\",\"weightsHash\":\"0d0236940c003ebc8c75240896f85e2dcfea3c72800d291871636cd11c7d8877\"}",
+            "task_id": "a9e45c7a2a280c693619320a6a391893c7dc134b291b69fe7275541976c58404",
+            "generation": 21,
+            "cursor": "FEATURES|420|f0aa16b0ac08d46df84c84e0f1368ae64b2bcf893e10357853d130abadf723c1",
+            "lease_owner": "",
+            "status": "COMPLETED",
+            "pid": 3049,
+            "featureRows": 420
+          }
+        }
+      }
+    },
+    "rolling": {
+      "originalSha256": "e4c7e86b7e0c326630270ac3080228daeead15bcbf14556e8a8858ec8718b3f5",
+      "status": "DEVICE_READBACK_VERIFIED",
+      "observation": {
+        "scope": {
+          "role": "ENGINEERING_SYNTHETIC",
+          "target": "202611271052",
+          "cutoff": 1795651200000,
+          "databaseIdentity": "547f9b27-f4f4-4b7d-b5af-fdefb74dcf47",
+          "notApplicableReason": ""
+        },
+        "readback": {
+          "artifactHash": "2321f2cbaa9ec1e10ab857aa6d312e3a856b0c5ba20f63cd16681045d2db26cd",
+          "modelHash": "70f91c5f3bcebdfa531a18f6fdfaac2057b31c7144fe2517e1ed2f192dc021e0",
+          "developmentReceipt": "569b6df978f3d7971fe8b32d5c27d23ff9131b34fce42012f06054f964690bfd",
+          "validationHash": "f59fb961adda422b2499a8511630c15c005ab5a0d1835f665eece6cbb1d089a4",
+          "optimizerSteps": 280,
+          "learner": "CP12-FAMILY-53ed50b1523d35543fa0d742",
+          "rollingVersion": "b7f59f7f44a740a3cb922f540da32325b3bc04de83f43c77fc3cac1c76b2fa1a",
+          "rollingProtocol": "0690c258c9f0b901897f089a80cff905bb2c6603056405ec98368e89dda1bd3a",
+          "rollingInput": "8d51e06c7f0a39235d7e114194f803025cd9f94d2c1b1e696810016bf1b47b65",
+          "rollingModel": "265ae585da9a14aa3a28708549dbb00091176a9ebebf5c05dafbe8bc548c4838",
+          "rollingReceipt": "2d267ab9b4756deb1ca0444ed59d52798877403b56d8dd9c3aeabc645c24a6cf",
+          "rollingOptimizerSteps": 200,
+          "settledEvent": "75764c14b7386fbd32fc655931f2a2bc952e78cc442e65b191419a067f1beddf",
+          "frozenEvaluation": "R958-F-V3-61bb1ea8ebe3ac42cab8a4a2",
+          "publicationHash": "b0a1cf3df3e0dd53b186288b280382c6ae0477fc2f637c733c8978220f334921"
+        }
+      }
+    },
+    "teacher": {
+      "originalSha256": "5358f89d9cc59aa7f0a4398237cc470812c19211423ab7e0b0b3451472fd5a7c",
+      "status": "DEVICE_READBACK_VERIFIED",
+      "observation": {
+        "scope": {
+          "role": "ENGINEERING_SYNTHETIC",
+          "target": null,
+          "cutoff": null,
+          "databaseIdentity": null,
+          "notApplicableReason": "Instrumented original asset VM, temporal frame and model serialization"
+        },
+        "readback": {
+          "binding": {
+            "abi": "1",
+            "asset": "3697570b8db5ad0b14285685e7c2c12712dd02433d7efa6019e123838100ef80",
+            "scope": "LEGACY_REPORTED_PREFERENCE_PROJECTION_V1",
+            "state": "94c456683399bdabaae2a0c6631f88039e16f8af10c15325b9733468976fc812",
+            "teacher": "036321b4cc3a9848bbf2fbcdc4604177d61887353c2aa52531264b941f73fae0"
+          },
+          "teacherAudit": {
+            "availability": "ORIGINAL_VM_EXECUTED",
+            "naturalQualification": false,
+            "originalStateDigest": "94c456683399bdabaae2a0c6631f88039e16f8af10c15325b9733468976fc812",
+            "originalVMActionDigest": "93bc5b5824dabfb07033523a8fc75a3917682e7cafb47cd677fbb4a627152d9e",
+            "originalVMInputDigest": "90f4497af060e9f651d35598c794a43b0e5899f9c6abd630be2fc8eeec4b26d6",
+            "preferenceProjectionDigest": "4956c568a564b22a2ebfb1e501b99f4c7ea41ca1fce8d38eb994c1bb8b984400",
+            "teacherIdentity": "9422de12980f5c72201ca90cb932842381d6bfeda533b5bc5c424b100a30cef2",
+            "trainedUntil": "202609041421"
+          },
+          "inputRejections": {
+            "teacher": "F23_ORIGINAL_TEACHER_HASH",
+            "scope": "F23_BINDING_ROLE",
+            "abi": "F23_BINDING_ABI",
+            "state": "F23_ORIGINAL_STATE_DIGEST",
+            "asset": "F23_ORIGINAL_ARCHIVE_SHA256"
+          },
+          "independentKernelState": "6eb43ffd7b975f0d4120c951efd4379844b013dc46382c9d848f32ddb2a7880c",
+          "studentCheckpoint": "1463ebe55f46aad3aeba464be593ffc8a0b29a44eb5180eb17a6c8b0e45fdeda",
+          "capabilities": 82,
+          "staticTraining": 0
+        }
+      }
+    },
+    "transfer": {
+      "originalSha256": "5cc49278186acb5ff4c7001437d95e0dd15e43f4f8774643bd84dc31301cb16b",
+      "status": "DEVICE_READBACK_VERIFIED",
+      "observation": {
+        "scope": {
+          "role": "ENGINEERING_SYNTHETIC",
+          "target": "202611250300",
+          "cutoff": 3629100,
+          "databaseIdentity": "2648a6f9-7466-491e-b414-d42937d0b352",
+          "notApplicableReason": ""
+        },
+        "readback": {
+          "donorDataset": "dff2b4d633b8774cfce186cb7df6dbc520fe64d06704aa45e9da172e2cc30ffe",
+          "targetDataset": "449a4324ebcd716d23bc3b929a2002d2b5cf9816efadac70c1c42cca2f8b452e",
+          "children": [
+            {
+              "proposal": "e91498f7cf5f4b7c556b0d37880e63367eaf5f9cc22fe3544b55c308d4d35ce0",
+              "useReceipt": "200eae61795c69a0e43a9c062ade8142ba4a1028dff620a92bcbac57ac39578d",
+              "sourceRun": "2c1a0b145199debe01fec39a0a199b6d80895b6ce7bc840866fd1b57d6a26523",
+              "rule": "22810a037db7942a317f0ceddc4974a9d80e4fea6ef1b7fc119263d2f9886f7e",
+              "developmentScore": {
+                "split": "H_SELECT",
+                "nSched": 90,
+                "nAct": 15,
+                "hits": 5,
+                "skippedGap": 0,
+                "hitRate": 0.3333333333333333,
+                "wilsonLow": 0.1517632443971473,
+                "wilsonHigh": 0.5828645226148023,
+                "brier": 0.3254940561006725,
+                "logloss": 2.6199713404806975,
+                "ece": 0.2907689927290819,
+                "worstBlockHr": null,
+                "maxLosingStreak": 5,
+                "pairedUMean": 0.005555555555555556,
+                "pairedULcb": -0.028068745991448346
+              },
+              "structure": "3bb49b6eeefdf1b924d2cfd88a9de8a5d100cc155a154faf65e762780a374823",
+              "child": "47ed46f577e52beda825ad89abc3f3a2bd1d8cda9f3a90806ea5d759425602f7"
+            },
+            {
+              "proposal": "5a78e379259e8e80a2b9c3c8d010528f3cd0f2c584965507341f0968b74daeb6",
+              "useReceipt": "f2f5ec001cdc5f969c1bb34e7941972c81e839617179df91c9ebca3b503f95e3",
+              "sourceRun": "2c1a0b145199debe01fec39a0a199b6d80895b6ce7bc840866fd1b57d6a26523",
+              "rule": "22810a037db7942a317f0ceddc4974a9d80e4fea6ef1b7fc119263d2f9886f7e",
+              "developmentScore": {
+                "split": "H_SELECT",
+                "nSched": 90,
+                "nAct": 12,
+                "hits": 5,
+                "skippedGap": 0,
+                "hitRate": 0.4166666666666667,
+                "wilsonLow": 0.19326031365875665,
+                "wilsonHigh": 0.6804886874504503,
+                "brier": 0.3462162469882176,
+                "logloss": 2.6961040471530744,
+                "ece": 0.31793476905061197,
+                "worstBlockHr": null,
+                "maxLosingStreak": 2,
+                "pairedUMean": 0.015555555555555557,
+                "pairedULcb": -0.01658441826080996
+              },
+              "structure": "4d0533f6fa43e4f2933a6c8e063c7663e99504dfa7433d397a1f6469648f2e13",
+              "child": "c3e9b961f3a74e2f17578caadcdbeccf2eb5ca9d7be25e3c9c27f4fa6317f1c5"
+            }
+          ],
+          "stages": {
+            "eligibleDonorPairs": {
+              "count": 3,
+              "status": "OBSERVED_RETAINED_ROWS"
+            },
+            "incompatibleTypedSlotPairs": {
+              "count": 2,
+              "status": "OBSERVED_RETAINED_ROWS"
+            },
+            "rawChildProposals": {
+              "count": 2,
+              "status": "OBSERVED_RETAINED_ROWS"
+            },
+            "independentFutureResults": {
+              "count": null,
+              "status": "UNKNOWN",
+              "reason": "NO_RULE_USE_TO_INDEPENDENT_FUTURE_BINDING"
+            },
+            "retainedRulesAllSources": {
+              "count": 1,
+              "status": "OBSERVED_RETAINED_ROWS"
+            },
+            "retainedRulesCurrentAbi": {
+              "count": 1,
+              "status": "OBSERVED_RETAINED_ROWS"
+            },
+            "persistedTransferProposals": {
+              "count": 2,
+              "status": "OBSERVED_RETAINED_ROWS"
+            },
+            "distinctTransferDatasets": {
+              "count": 1,
+              "status": "OBSERVED_RETAINED_ROWS"
+            },
+            "exactConsumedChildren": {
+              "count": 2,
+              "status": "OBSERVED_RETAINED_ROWS"
+            },
+            "childrenWithRetainedDevScores": {
+              "count": 2,
+              "status": "OBSERVED_RETAINED_ROWS"
+            }
+          }
+        }
+      }
+    }
+  }
+}
