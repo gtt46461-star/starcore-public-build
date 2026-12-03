@@ -240,6 +240,7 @@ public final class R344B08MatrixNativeTest {
             DbStore store = new DbStore(app);
             try {
                 Field173NativeEvidence.prepareResearchSchema(store);
+                ensureLifecycle(store);
                 String dataset = StatsR27.sha256("B08 signed pagination");
                 SQLiteDatabase db = store.writable();
                 db.beginTransaction();
@@ -690,7 +691,7 @@ public final class R344B08MatrixNativeTest {
                 "RETRAIN_REMOVED","native-paired-worker",0);
         ResearchWriteQueueR27.Batch open=new ResearchWriteQueueR27.Batch();
         attempt.open(open);
-        assertTrue(queue.submit("RESEARCH_STUDY_COST_ATTEMPT",open,()->false));
+        submitCostRecord(queue,"RESEARCH_STUDY_COST_ATTEMPT",open);
         ResearchWriteQueueR27.Batch measured=new ResearchWriteQueueR27.Batch();
         attempt.startClock();
         boolean finished=false;
@@ -704,12 +705,23 @@ public final class R344B08MatrixNativeTest {
         } catch(IllegalArgumentException failure) {
             if(computed || !"B08_REJECTED_OPERATOR_INPUT".equals(failure.getMessage()))throw failure;
         } finally {attempt.finish(measured,finished);}
-        assertTrue(queue.submit("RESEARCH_STUDY_COST_MEASURED",measured,()->false));
+        submitCostRecord(queue,"RESEARCH_STUDY_COST_MEASURED",measured);
         if(computed) {
             ResearchWriteQueueR27.Batch checkpoint=new ResearchWriteQueueR27.Batch();
             attempt.commitWithCheckpoint(checkpoint);
-            assertTrue(queue.submit("RESEARCH_STUDY",checkpoint,()->false));
+            submitCostRecord(queue,"RESEARCH_STUDY",checkpoint);
         }
+    }
+
+    private static void submitCostRecord(ResearchWriteQueueR27 queue,String operation,ResearchWriteQueueR27.Batch batch) {
+        // A concurrent writer can decline admission before COMMIT. Retry that same
+        // attempt/checkpoint without opening a new measurement or resampling its clock.
+        long deadline=SystemClock.elapsedRealtime()+20000;
+        do {
+            if(queue.submit(operation,batch,()->false))return;
+            SystemClock.sleep(25);
+        } while(SystemClock.elapsedRealtime()<deadline);
+        throw new AssertionError("Timed out waiting for original writer admission: "+operation);
     }
 
     private static void click(Instrumentation ui,View root,String title) {
