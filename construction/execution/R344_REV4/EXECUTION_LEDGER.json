@@ -503,6 +503,7 @@
       "status": "SIGNED_ENGINEERING_ACCEPTED"
     },
     "B06": {
+      "checkedCandidateSha256": "8e77f5cab75eabd002eae38a143bb9f5c103ca66a716e666dda429c372ac96bf",
       "openedAt": "2026-12-02T22:43:49.094788+00:00",
       "previousAcceptanceSha256": "72de5adce8d40b8554fc5b6135177a8bfb337d556159ac3675e675b1ab6c22d2",
       "sourceAtBegin": "9b42643780d0b03c90306eda522be5fa26267037",
@@ -806,6 +807,12 @@
       "at": "2026-12-02T22:43:49.094801+00:00",
       "batch": "B06",
       "operation": "BEGIN"
+    },
+    {
+      "at": "2026-12-03T12:55:33.820168+00:00",
+      "batch": "B06",
+      "candidateSha256": "8e77f5cab75eabd002eae38a143bb9f5c103ca66a716e666dda429c372ac96bf",
+      "operation": "CHECK"
     }
   ],
   "naturalQuality": "NOT_PROVEN",
