@@ -68,7 +68,6 @@ public final class R344ConfirmationProjectionTest {
         store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(com.ethk3.novaonepro.DatabaseCoordinator.WriteContext.of(
                 com.ethk3.novaonepro.DatabaseCoordinator.WriteClass.MIGRATION,"B08_F15_SCHEMA"),w->{
             StrategySchemaSU2.ensure(w);
-            com.ethk3.novaonepro.SchemaDomainCoordinatorR926.migrateR31ModelPublication(w);
             return 0;
         });
         long first=com.ethk3.novaonepro.TargetIssueResolver.sequenceOrdinalSU1("202610240001");
