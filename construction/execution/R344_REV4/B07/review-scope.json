@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "0d28b5d1173ace680ec15a317f0adad4f96fd32f",
+  "sourceCommit": "d12528c4d1d597e74d6bb41f6ad7adfa96bb5bb1",
   "mode": "RELEASE",
   "issues": {
     "R344-032": {
@@ -132,7 +132,7 @@
         "R344-034",
         "R344-035"
       ],
-      "blob": "dfd5abf871251fa3c4a61b0746a6ad38e9f03c0e"
+      "blob": "4f5826b38a090ad1ff877dc5b30c54482da2f50a"
     },
     "app/src/main/java/com/ethk3/novaonepro/ReleaseManifestR926.java": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -285,7 +285,7 @@
         "R344-034",
         "R344-035"
       ],
-      "blob": "d8fb29a338fed0c7f0d5d2a3440c0cd3f943f900"
+      "blob": "6ffd5a756bbe07615241321f5d9b600dcbe88e38"
     },
     "tools/r344/build_identity.py": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
