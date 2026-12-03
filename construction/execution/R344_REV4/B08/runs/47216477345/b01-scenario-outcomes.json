@@ -1,0 +1,22 @@
+{
+  "apkSha256": "4e7d83fe3b075c48e2b209011bf10844bbf81659846fade974f8c137d9224bdb",
+  "outcomes": {
+    "budget": {
+      "completed": true
+    },
+    "fiveExports": {
+      "completed": true
+    },
+    "lowSpace": {
+      "completed": true
+    },
+    "nativePressure": {
+      "completed": true
+    },
+    "zip": {
+      "completed": true
+    }
+  },
+  "run": "47216477345",
+  "sourceCommit": "b81984dfa4a228ebff3249d75ebbbdc5d5c25f63"
+}

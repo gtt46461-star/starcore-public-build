@@ -1,0 +1,29 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B08MatrixNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.R344B08MatrixNativeTest:
+INSTRUMENTATION_STATUS: test=tableNavigationFollowsActualBoundariesAndReopensFilter
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"b81984dfa4a228ebff3249d75ebbbdc5d5c25f63","sourceTree":"32a153d175211a2b352abf20b37f1bc25e39eed0","apkSha256":"4e7d83fe3b075c48e2b209011bf10844bbf81659846fade974f8c137d9224bdb","run":"47216477345","batch":"B08","case":"table","executionId":"e0e46e0eb10b48f5820ffdb880ca6647","caseId":"B08-table","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Readback={"sourceCommit":"b81984dfa4a228ebff3249d75ebbbdc5d5c25f63","sourceTree":"32a153d175211a2b352abf20b37f1bc25e39eed0","apkSha256":"4e7d83fe3b075c48e2b209011bf10844bbf81659846fade974f8c137d9224bdb","run":"47216477345","batch":"B08","case":"table","executionId":"e0e46e0eb10b48f5820ffdb880ca6647","caseId":"B08-table","dataScope":{"role":"ENGINEERING_SYNTHETIC","target":null,"cutoff":null,"databaseIdentity":"23c6683f38aa0f50f086cd9a228c785dbdf4ed1f0d52953ef3f0334c70233d82","notApplicableReason":"read-only paginated fixture"},"readback":{"pages":[{"id":"T01","offset":0,"nextOffset":7,"shown":7,"hasMore":true,"status":"READ_OK","reason":null,"totalMatchingRows":14,"paginationConsistency":"LIVE_OFFSET_PAGES_REFRESH_ON_SOURCE_CHANGE; NO_CROSS_REQUEST_SNAPSHOT_CLAIM","filterHash":"0583b2a13a985fd6c1b7ce3992124de4db0f9e89f69107f9bd22c15323a5da4b","readSourceVersion":2,"role":"SYNTHETIC"},{"id":"T01","offset":7,"nextOffset":11,"shown":4,"hasMore":true,"status":"READ_OK","reason":null,"totalMatchingRows":14,"paginationConsistency":"LIVE_OFFSET_PAGES_REFRESH_ON_SOURCE_CHANGE; NO_CROSS_REQUEST_SNAPSHOT_CLAIM","filterHash":"0583b2a13a985fd6c1b7ce3992124de4db0f9e89f69107f9bd22c15323a5da4b","readSourceVersion":2,"role":"SYNTHETIC"},{"id":"T01","offset":11,"nextOffset":12,"shown":1,"hasMore":true,"status":"READ_OK","reason":null,"totalMatchingRows":14,"paginationConsistency":"LIVE_OFFSET_PAGES_REFRESH_ON_SOURCE_CHANGE; NO_CROSS_REQUEST_SNAPSHOT_CLAIM","filterHash":"0583b2a13a985fd6c1b7ce3992124de4db0f9e89f69107f9bd22c15323a5da4b","readSourceVersion":2,"role":"SYNTHETIC"},{"id":"T01","offset":7,"nextOffset":11,"shown":4,"hasMore":true,"status":"READ_OK","reason":null,"totalMatchingRows":14,"paginationConsistency":"LIVE_OFFSET_PAGES_REFRESH_ON_SOURCE_CHANGE; NO_CROSS_REQUEST_SNAPSHOT_CLAIM","filterHash":"0583b2a13a985fd6c1b7ce3992124de4db0f9e89f69107f9bd22c15323a5da4b","readSourceVersion":2,"role":"SYNTHETIC"},{"id":"T01","offset":0,"nextOffset":7,"shown":7,"hasMore":true,"status":"READ_OK","reason":null,"totalMatchingRows":14,"paginationConsistency":"LIVE_OFFSET_PAGES_REFRESH_ON_SOURCE_CHANGE; NO_CROSS_REQUEST_SNAPSHOT_CLAIM","filterHash":"0583b2a13a985fd6c1b7ce3992124de4db0f9e89f69107f9bd22c15323a5da4b","readSourceVersion":2,"role":"SYNTHETIC"},{"id":"T01","offset":12,"nextOffset":13,"shown":0,"hasMore":true,"status":"READ_ERROR","reason":"TABLE_CELL_BYTE_BUDGET:summary_json","totalMatchingRows":14,"paginationConsistency":"LIVE_OFFSET_PAGES_REFRESH_ON_SOURCE_CHANGE; NO_CROSS_REQUEST_SNAPSHOT_CLAIM","filterHash":"0583b2a13a985fd6c1b7ce3992124de4db0f9e89f69107f9bd22c15323a5da4b","readSourceVersion":2,"role":"SYNTHETIC"},{"id":"T01","offset":13,"nextOffset":14,"shown":1,"hasMore":false,"status":"READ_OK","reason":null,"totalMatchingRows":14,"paginationConsistency":"LIVE_OFFSET_PAGES_REFRESH_ON_SOURCE_CHANGE; NO_CROSS_REQUEST_SNAPSHOT_CLAIM","filterHash":"0583b2a13a985fd6c1b7ce3992124de4db0f9e89f69107f9bd22c15323a5da4b","readSourceVersion":2,"role":"SYNTHETIC"},{"id":"T01","offset":0,"nextOffset":0,"shown":0,"hasMore":false,"status":"EMPTY_NO_ROWS","reason":null,"totalMatchingRows":0,"paginationConsistency":"LIVE_OFFSET_PAGES_REFRESH_ON_SOURCE_CHANGE; NO_CROSS_REQUEST_SNAPSHOT_CLAIM","filterHash":"9ba11a19a402b8a7ac9cffae2b6e924ceafa61cfbb85d7f1e712f00fe86ae7df","readSourceVersion":2,"role":"FUTURE"}],"preserved":14}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"b81984dfa4a228ebff3249d75ebbbdc5d5c25f63","sourceTree":"32a153d175211a2b352abf20b37f1bc25e39eed0","apkSha256":"4e7d83fe3b075c48e2b209011bf10844bbf81659846fade974f8c137d9224bdb","run":"47216477345","batch":"B08","case":"table","executionId":"e0e46e0eb10b48f5820ffdb880ca6647","caseId":"B08-table","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":3,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B08MatrixNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=tableNavigationFollowsActualBoundariesAndReopensFilter
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 325.407
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1

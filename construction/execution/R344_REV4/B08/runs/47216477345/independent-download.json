@@ -1,0 +1,55 @@
+{
+  "source": "b81984dfa4a228ebff3249d75ebbbdc5d5c25f63",
+  "run": "47216477345",
+  "scope": "SIGNED_BUILD_DOWNLOADED_NOT_RELEASED",
+  "versionCode": 577311271,
+  "apkSha256": "4e7d83fe3b075c48e2b209011bf10844bbf81659846fade974f8c137d9224bdb",
+  "bytes": 30074870,
+  "certificateSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+  "signedBuildArtifact": 15785100978,
+  "observationsArtifact": 15784831176,
+  "completeRunnerArtifact": 15785265747,
+  "passed": [
+    "allocation",
+    "atom",
+    "chart-kinds",
+    "cost",
+    "gallery-current",
+    "gallery-rejected",
+    "matrices",
+    "r11",
+    "r18",
+    "table"
+  ],
+  "failed": {
+    "su2": "ModelReplaySU2.evaluate: length=200; index=-700"
+  },
+  "previousUpgrade": {
+    "apkSha256": "770fbe4d11726a348d52e04e1bd02ba52dc8b5b8bef9c094a32e3822a5b0c27f",
+    "uid": 10145,
+    "versionCode": 577311268
+  },
+  "afterUpgrade": {
+    "apkSha256": "4e7d83fe3b075c48e2b209011bf10844bbf81659846fade974f8c137d9224bdb",
+    "uid": 10145,
+    "versionCode": 577311271
+  },
+  "tables": 7,
+  "reportOutcomes": {
+    "budget": {
+      "completed": true
+    },
+    "fiveExports": {
+      "completed": true
+    },
+    "lowSpace": {
+      "completed": true
+    },
+    "nativePressure": {
+      "completed": true
+    },
+    "zip": {
+      "completed": true
+    }
+  }
+}

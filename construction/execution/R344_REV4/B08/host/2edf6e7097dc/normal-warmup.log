@@ -1,0 +1,4 @@
+{"case":"(freq 1 32)","completeBlocks":7,"dataset":"e6f2843ad69b94a0c1f1ad7060d179e8d2299306472b0f4c2958f05137b8d279","evaluated":448,"lower95":0.2686764401320823,"mean":0.28323410374974917,"upper95":0.297791767367416}
+{"case":"(neg (freq 1 32))","completeBlocks":7,"dataset":"e6f2843ad69b94a0c1f1ad7060d179e8d2299306472b0f4c2958f05137b8d279","evaluated":448,"lower95":-0.08417955376155462,"mean":-0.08210814694870154,"upper95":-0.08003674013584847}
+ACTUAL_GATE 3400 0.821154688 threshold 0.95763568985 valid true warmup 1500 shared.t 3400 t 3400 subs 1
+{"case":"bounded F15 action","genome":"de93a7c4bd7ee0ff7c883ce870075ebaaa5c7ce073cb31e6a9b44c56e18450c3","mask":641,"matrixSha256":"ebc650cb644b46255ccb2b666376bf938fed38f1c6a797b6a2e0b611ba3febbd","position":1,"sequence":3401}

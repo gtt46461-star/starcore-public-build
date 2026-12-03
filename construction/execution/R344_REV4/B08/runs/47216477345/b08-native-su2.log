@@ -1,0 +1,91 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B08MatrixNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.R344B08MatrixNativeTest:
+INSTRUMENTATION_STATUS: test=electedF15ConsumesOnlyItsOwnSettledCheckpoint
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"b81984dfa4a228ebff3249d75ebbbdc5d5c25f63","sourceTree":"32a153d175211a2b352abf20b37f1bc25e39eed0","apkSha256":"4e7d83fe3b075c48e2b209011bf10844bbf81659846fade974f8c137d9224bdb","run":"47216477345","batch":"B08","case":"su2","executionId":"639d72d887ca4c319fad699939cd4c25","caseId":"B08-su2","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B08MatrixNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.ArrayIndexOutOfBoundsException: length=200; index=-700
+	at com.ethk3.novaonepro.strategyv2.ModelReplaySU2.evaluate(ModelReplaySU2.java:302)
+	at com.ethk3.novaonepro.strategyv2.ModelEvolutionSU2.lambda$eval$0(ModelEvolutionSU2.java:90)
+	at com.ethk3.novaonepro.strategyv2.ModelEvolutionSU2.$r8$lambda$mBcZ4ck7QBT56twwB4r5EPHkGzU(Unknown Source:0)
+	at com.ethk3.novaonepro.strategyv2.ModelEvolutionSU2$$ExternalSyntheticLambda6.apply(D8$$SyntheticClass:0)
+	at j$.util.Map$-CC.$default$computeIfAbsent(SourceFile:1003)
+	at j$.util.Map$-EL.computeIfAbsent(Unknown Source:22)
+	at com.ethk3.novaonepro.strategyv2.ModelEvolutionSU2.eval(ModelEvolutionSU2.java:90)
+	at com.ethk3.novaonepro.strategyv2.ModelEvolutionSU2.lambda$val$2(ModelEvolutionSU2.java:93)
+	at com.ethk3.novaonepro.strategyv2.ModelEvolutionSU2.$r8$lambda$JPWKhZi-D82ToXaZuAH6skNCngQ(Unknown Source:0)
+	at com.ethk3.novaonepro.strategyv2.ModelEvolutionSU2$$ExternalSyntheticLambda3.apply(D8$$SyntheticClass:0)
+	at j$.util.Map$-CC.$default$computeIfAbsent(SourceFile:1003)
+	at j$.util.Map$-EL.computeIfAbsent(Unknown Source:22)
+	at com.ethk3.novaonepro.strategyv2.ModelEvolutionSU2.val(ModelEvolutionSU2.java:93)
+	at com.ethk3.novaonepro.strategyv2.ModelEvolutionSU2.campaign(ModelEvolutionSU2.java:626)
+	at com.ethk3.novaonepro.strategyv2.R344ConfirmationProjectionTest.verifyElectedMatrix(R344ConfirmationProjectionTest.java:79)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest.lambda$electedF15ConsumesOnlyItsOwnSettledCheckpoint$20(R344B08MatrixNativeTest.java:541)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest$$ExternalSyntheticLambda12.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest.electedF15ConsumesOnlyItsOwnSettledCheckpoint(R344B08MatrixNativeTest.java:536)
+
+INSTRUMENTATION_STATUS: stream=
+Error in electedF15ConsumesOnlyItsOwnSettledCheckpoint(com.ethk3.novaonepro.R344B08MatrixNativeTest):
+java.lang.ArrayIndexOutOfBoundsException: length=200; index=-700
+	at com.ethk3.novaonepro.strategyv2.ModelReplaySU2.evaluate(ModelReplaySU2.java:302)
+	at com.ethk3.novaonepro.strategyv2.ModelEvolutionSU2.lambda$eval$0(ModelEvolutionSU2.java:90)
+	at com.ethk3.novaonepro.strategyv2.ModelEvolutionSU2.$r8$lambda$mBcZ4ck7QBT56twwB4r5EPHkGzU(Unknown Source:0)
+	at com.ethk3.novaonepro.strategyv2.ModelEvolutionSU2$$ExternalSyntheticLambda6.apply(D8$$SyntheticClass:0)
+	at j$.util.Map$-CC.$default$computeIfAbsent(SourceFile:1003)
+	at j$.util.Map$-EL.computeIfAbsent(Unknown Source:22)
+	at com.ethk3.novaonepro.strategyv2.ModelEvolutionSU2.eval(ModelEvolutionSU2.java:90)
+	at com.ethk3.novaonepro.strategyv2.ModelEvolutionSU2.lambda$val$2(ModelEvolutionSU2.java:93)
+	at com.ethk3.novaonepro.strategyv2.ModelEvolutionSU2.$r8$lambda$JPWKhZi-D82ToXaZuAH6skNCngQ(Unknown Source:0)
+	at com.ethk3.novaonepro.strategyv2.ModelEvolutionSU2$$ExternalSyntheticLambda3.apply(D8$$SyntheticClass:0)
+	at j$.util.Map$-CC.$default$computeIfAbsent(SourceFile:1003)
+	at j$.util.Map$-EL.computeIfAbsent(Unknown Source:22)
+	at com.ethk3.novaonepro.strategyv2.ModelEvolutionSU2.val(ModelEvolutionSU2.java:93)
+	at com.ethk3.novaonepro.strategyv2.ModelEvolutionSU2.campaign(ModelEvolutionSU2.java:626)
+	at com.ethk3.novaonepro.strategyv2.R344ConfirmationProjectionTest.verifyElectedMatrix(R344ConfirmationProjectionTest.java:79)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest.lambda$electedF15ConsumesOnlyItsOwnSettledCheckpoint$20(R344B08MatrixNativeTest.java:541)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest$$ExternalSyntheticLambda12.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest.electedF15ConsumesOnlyItsOwnSettledCheckpoint(R344B08MatrixNativeTest.java:536)
+
+INSTRUMENTATION_STATUS: test=electedF15ConsumesOnlyItsOwnSettledCheckpoint
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 93.018
+There was 1 failure:
+1) electedF15ConsumesOnlyItsOwnSettledCheckpoint(com.ethk3.novaonepro.R344B08MatrixNativeTest)
+java.lang.ArrayIndexOutOfBoundsException: length=200; index=-700
+	at com.ethk3.novaonepro.strategyv2.ModelReplaySU2.evaluate(ModelReplaySU2.java:302)
+	at com.ethk3.novaonepro.strategyv2.ModelEvolutionSU2.lambda$eval$0(ModelEvolutionSU2.java:90)
+	at com.ethk3.novaonepro.strategyv2.ModelEvolutionSU2.$r8$lambda$mBcZ4ck7QBT56twwB4r5EPHkGzU(Unknown Source:0)
+	at com.ethk3.novaonepro.strategyv2.ModelEvolutionSU2$$ExternalSyntheticLambda6.apply(D8$$SyntheticClass:0)
+	at j$.util.Map$-CC.$default$computeIfAbsent(SourceFile:1003)
+	at j$.util.Map$-EL.computeIfAbsent(Unknown Source:22)
+	at com.ethk3.novaonepro.strategyv2.ModelEvolutionSU2.eval(ModelEvolutionSU2.java:90)
+	at com.ethk3.novaonepro.strategyv2.ModelEvolutionSU2.lambda$val$2(ModelEvolutionSU2.java:93)
+	at com.ethk3.novaonepro.strategyv2.ModelEvolutionSU2.$r8$lambda$JPWKhZi-D82ToXaZuAH6skNCngQ(Unknown Source:0)
+	at com.ethk3.novaonepro.strategyv2.ModelEvolutionSU2$$ExternalSyntheticLambda3.apply(D8$$SyntheticClass:0)
+	at j$.util.Map$-CC.$default$computeIfAbsent(SourceFile:1003)
+	at j$.util.Map$-EL.computeIfAbsent(Unknown Source:22)
+	at com.ethk3.novaonepro.strategyv2.ModelEvolutionSU2.val(ModelEvolutionSU2.java:93)
+	at com.ethk3.novaonepro.strategyv2.ModelEvolutionSU2.campaign(ModelEvolutionSU2.java:626)
+	at com.ethk3.novaonepro.strategyv2.R344ConfirmationProjectionTest.verifyElectedMatrix(R344ConfirmationProjectionTest.java:79)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest.lambda$electedF15ConsumesOnlyItsOwnSettledCheckpoint$20(R344B08MatrixNativeTest.java:541)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest$$ExternalSyntheticLambda12.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest.electedF15ConsumesOnlyItsOwnSettledCheckpoint(R344B08MatrixNativeTest.java:536)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1
