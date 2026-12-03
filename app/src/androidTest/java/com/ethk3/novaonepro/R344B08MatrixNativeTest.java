@@ -21,6 +21,10 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
+import android.widget.LinearLayout;
+import com.ethk3.novaonepro.ResearchVisualDataR82.Panel;
+import com.ethk3.novaonepro.ResearchVisualDataR82.Point;
+import com.ethk3.novaonepro.ResearchVisualDataR82.Edge;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import com.ethk3.novaonepro.strategyv2.JsonR27;
@@ -152,6 +156,83 @@ public final class R344B08MatrixNativeTest {
             ViewGroup group=(ViewGroup)view;
             for(int i=0;i<group.getChildCount();i++)observeVisible(group.getChildAt(i),observed);
         }
+    }
+
+    @Test public void rendererDeclinesIncompletePrimitivesAndDrawsSupportedValues() throws Exception {
+        Field173NativeEvidence.run((app,checks)->{
+            DbStore store=new DbStore(app);
+            Instrumentation ui=InstrumentationRegistry.getInstrumentation();
+            try {
+                Field173NativeEvidence.prepareResearchSchema(store);
+                ResearchWorkbenchActivityR30R1 page=(ResearchWorkbenchActivityR30R1)ui.startActivitySync(
+                        new Intent(app,ResearchWorkbenchActivityR30R1.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                try {
+                    R30RepairChartsAndroidTest.ready(ui,page,0);
+                    double nan=Double.NaN;
+                    Point bounds=new Point("bounds",nan,-1,1,6,"interval only");
+                    Point zero=new Point("zero",0,nan,nan,3,"measured zero");
+                    Point negative=new Point("negative",-.5,nan,nan,5,"measured negative");
+                    Point expected=new Point("expected",nan,nan,nan,3,"expected only",nan,0);
+                    Map<String,Panel> panels=new LinkedHashMap<>();
+                    panels.put("interval",example("interval","LINE","READY",List.of(bounds),List.of()));
+                    panels.put("edges",example("edges","GRAPH","READY",List.of(),List.of(new Edge("a","b","pair"))));
+                    panels.put("candle",example("candle","CANDLE","READY",List.of(new Point("missing high",-1,-2,nan,3,"",-1)),List.of()));
+                    panels.put("timeout",example("timeout","LINE","READ_TIMEOUT",List.of(zero),List.of()));
+                    panels.put("triple",example("triple","TRIPLE","READY",List.of(expected),List.of()));
+                    panels.put("zero",example("zero","LINE","READY",List.of(zero),List.of()));
+                    panels.put("negative",example("negative","LINE","READY",List.of(negative),List.of()));
+                    panels.put("graph",example("graph","GRAPH","READY",List.of(zero,negative),
+                            List.of(new Edge("zero","negative","visible"),new Edge("zero","absent","missing endpoint"))));
+                    java.lang.reflect.Method add=page.getClass().getDeclaredMethod("addPanel",String.class,Panel.class);
+                    add.setAccessible(true);
+                    LinearLayout cards=R30RepairChartsAndroidTest.cards(page);
+                    List<Map<String,Object>> facts=new ArrayList<>();
+                    for(Map.Entry<String,Panel> entry:panels.entrySet()){
+                        String id=entry.getKey();Panel panel=entry.getValue();
+                        R30GalleryCaptureR30.onMain(ui,()->{
+                            cards.removeAllViews();
+                            try{add.invoke(page,id,panel);}catch(ReflectiveOperationException e){throw new AssertionError(e);}
+                        });
+                        R30GalleryCaptureR30.Frame frame=R30GalleryCaptureR30.capture(ui,cards,0,id,panel.title);
+                        try {
+                            Map<String,Object> row=new LinkedHashMap<>();
+                            row.put("id",id);row.put("kind",panel.kind);row.put("status",panel.displayState);
+                            row.put("reason",panel.reasonCode);row.put("pixelSha256",frame.pixelSha256);
+                            row.put("finitePointCount",panel.finitePointCount);row.put("nodes",panel.drawableNodes);
+                            row.put("edges",panel.drawableEdges);row.put("inputPointCount",panel.points.size());
+                            row.put("inputEdgeCount",panel.edges.size());row.put("inputStatus",panel.status);
+                            AtomicReference<Integer> marks=new AtomicReference<>();
+                            R30GalleryCaptureR30.onMain(ui,()->{
+                                ResearchChartViewR82 chart=R30GalleryCaptureR30.findChart(cards.getChildAt(0));
+                                if(chart!=null)marks.set(chart.drawnDataElements());
+                            });
+                            boolean supported=List.of("triple","zero","negative","graph").contains(id);
+                            checks.equal(supported,marks.get()!=null,"owner mounts expected view for "+id);
+                            if(supported)checks.require(marks.get()>0,"actual data geometry for "+id);
+                            row.put("drawnDataElements",marks.get());
+                            facts.add(row);
+                        }finally{frame.bitmap.recycle();}
+                    }
+                    R30GalleryCaptureR30.onMain(ui,()->{
+                        first(cards,Button.class,"查看来源与分析口径").performClick();
+                        android.app.AlertDialog dialog=(android.app.AlertDialog)R30RepairChartsAndroidTest.field(page,"details");
+                        assertTrue("source details displayed",dialog.isShowing());dialog.dismiss();
+                        R30RepairChartsAndroidTest.group(page,1);R30RepairChartsAndroidTest.group(page,2);
+                    });
+                    R30RepairChartsAndroidTest.ready(ui,page,2);
+                    AtomicReference<Object> accepted=new AtomicReference<>();
+                    ui.runOnMainSync(()->accepted.set(cards.getChildAt(0).getTag()));
+                    checks.equal("R13",accepted.get(),"late callback cannot replace last selected group");
+                    checks.record("frames",facts);checks.record("lastGroupFirstId",accepted.get());
+                    checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",RuntimeObservationScopeR341.databaseIdentity(store.readable()),
+                            "owner UI and captured graphics on isolated examples");
+                }finally {R30RepairChartsAndroidTest.finishAndAwait(ui,page);}
+            }finally {store.close();}
+        });
+    }
+
+    private static Panel example(String id,String kind,String status,List<Point> points,List<Edge> edges){
+        return new Panel("research",id,kind,"b08-engineering","fixed synthetic window",id,status,points,edges);
     }
 
     @Test public void tableNavigationFollowsActualBoundariesAndReopensFilter() throws Exception {

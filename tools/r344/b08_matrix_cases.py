@@ -18,6 +18,7 @@ GALLERIES = {
 }
 METHODS = {
     **{case: "R344B08MatrixNativeTest#" + method for case, method in GALLERIES.items()},
+    "chart-kinds": "R344B08MatrixNativeTest#rendererDeclinesIncompletePrimitivesAndDrawsSupportedValues",
     "allocation": "R344B08MatrixNativeTest#appliedFamilyGuidanceIsUsedByTheNextOriginalBirthStep",
     "atom": "R344B08MatrixNativeTest#trainedTenPositionSessionReopensItsOwnModelAndSurfaces",
     "matrices": "R344B08MatrixNativeTest#exactResearchRunsAndRegisteredMatrixProducersReopenInSQLite",
@@ -56,6 +57,14 @@ def verify_projection(raw, case, identity):
                    "wrongExperiment":"REAL缺证", "wrongAuthorization":"REAL缺证", "missing":"REAL缺证"}
         require(all(states[k]["label"] == "1 "+reason and states[k].get("value") is None
                     for k, reason in reasons.items()), "B08_R18_TERMINAL_REFUSALS")
+    elif case == "chart-kinds":
+        frames = {row["id"]:row for row in values["frames"]}
+        require(set(frames)=={"interval","edges","candle","timeout","triple","zero","negative","graph"}
+                and all(frames[k].get("drawnDataElements") is None for k in ("interval","edges","candle","timeout"))
+                and all(frames[k]["drawnDataElements"]>0 for k in ("triple","zero","negative","graph"))
+                and frames["graph"]["edges"]==1 and frames["graph"]["nodes"]==2
+                and all(len(row["pixelSha256"])==64 for row in frames.values())
+                and values["lastGroupFirstId"]=="R13", "B08_NATIVE_GEOMETRY_SCOPE")
     elif case == "allocation":
         actual=values["nextUse"]
         require(actual["view"]=="R08" and actual["role"]=="TRAIN" and actual["beforeHash"]!=actual["afterHash"]
@@ -176,6 +185,14 @@ def observe_projections(serial, build, output):
             if case in GALLERIES:
                 observed = case_readback(result.stdout, case, expected)
                 cases[case]["originals"] = preserve_gallery(serial, output, expected, observed, result.stdout)
+            if case == "chart-kinds":
+                path=output/"chart-ui-frames-rejections.json"
+                base=json.loads(path.read_bytes()) if path.is_file() else dict(identity)
+                rows=cases[case]["readback"]["frames"]
+                base["geometryCases"]=[dict(observation=row, observationSha256=hashlib.sha256(
+                    json.dumps(row,sort_keys=True,ensure_ascii=False).encode()).hexdigest()) for row in rows]
+                base["geometryLogSha256"]=cases[case]["logSha256"]
+                write_json(path,base)
             if case == "allocation":
                 result_data=cases[case]["readback"]
                 binding=dict(expected, logSha256=cases[case]["logSha256"])
