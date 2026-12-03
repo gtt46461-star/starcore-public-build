@@ -68,7 +68,7 @@ public final class ResearchTablesActivityR31 extends Activity {
         CancellationSignal signal=new CancellationSignal();cancellation=signal;timeout=signal::cancel;ui.postDelayed(timeout,5000);
         contents.setText(id+" · 读取第 "+(pageOffset+1)+" 行起的20行……");
         pending=worker.submit(()->{String result;Map<String,Object> page=null;
-            try{File file=getDatabasePath(AppConfig.DB_NAME);
+            try{File file=getApplicationContext().getDatabasePath(AppConfig.DB_NAME);
                 try(SourceReadLeaseR82 lease=SourceReadLeaseR82.acquire(getApplicationContext(),file,signal);SQLiteDatabase db=SQLiteDatabase.openDatabase(file.getPath(),null,SQLiteDatabase.OPEN_READONLY)) {
                     page=ResearchTableAdaptersR30R1.readPageR31(db,id,filters,pageOffset,20,signal);result=JsonR27.write(page);
                 }

@@ -47,8 +47,8 @@ public final class MatrixStoreSU2 {
                         +"(SELECT max(s.checkpoint_sequence) FROM su2_matrix_snapshot s WHERE s.genome_key=d.genome_key "
                         +"AND s.checkpoint_sequence<d.sequence_ordinal AND s.available_at<=d.frozen_at)";
                 long from=Math.max(r.graded,first-1);
-                String[] bounds={r.key,Long.toString(from),Long.toString(r.end),Long.toString(r.checkpoint)};
-                long end=r.end;
+                long end=Math.min(r.end,Math.addExact(from,64L));
+                String[] bounds={r.key,Long.toString(from),Long.toString(end),Long.toString(r.checkpoint)};
                 try(Cursor pending=db.rawQuery("SELECT min(d.sequence_ordinal)"+selected
                         +" AND (d.hit IS NULL OR d.settled_at IS NULL OR d.settled_at<d.target_open_time)",bounds)){
                     if(pending.moveToFirst()&&!pending.isNull(0))end=pending.getLong(0)-1;

@@ -1590,7 +1590,7 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "e1c633deebf47b5bc8009d767a46ec25c5aa8c39bcf4f308da8d02ce70f49cdb",
+      "after_sha256": "26ed24f7c3fb90729f6495a64ec43623925f8051f495b93a8d9663ff65ae2612",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchTablesActivityR31.java",
@@ -4650,7 +4650,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e58d4f390b4a2f9abc43b2530db4d497bcf70a9a358d7929ede9d6b154f9c22b",
+      "after_sha256": "4af379a828e4282782787afbdaf36df245900e34085ca8b6181a7b4c550725ee",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixStoreSU2.java",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "77b1615612e7623eb5807fb3bbddf14fab552a22a460cc0f4bf910f1c444303a",
+  "reviewed_input_provenance_sha256": "58c463134904e188441aaa810f2713cfd47b836fb92b187c893e79a568084bb0",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

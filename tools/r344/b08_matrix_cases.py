@@ -171,7 +171,7 @@ def observe_projections(serial, build, output):
             result = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=600)
             (output/name).write_bytes(result.stdout)
             result.check_returncode()
-            cases[case] = dict(readback=verify_projection(result.stdout,case,identity), argv=argv,
+            cases[case] = dict(readback=verify_projection(result.stdout,case,expected), argv=argv,
                                exitCode=result.returncode, log=name, logSha256=hashlib.sha256(result.stdout).hexdigest())
             if case in GALLERIES:
                 observed = case_readback(result.stdout, case, expected)
