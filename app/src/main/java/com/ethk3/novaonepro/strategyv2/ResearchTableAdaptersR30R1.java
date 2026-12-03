@@ -53,10 +53,23 @@ public final class ResearchTableAdaptersR30R1 {
   // Count retained logical rows independently of the active filter. Only an original
   // run/build key can attribute a row to this APK; other views keep that field unknown.
   String evidence;
+  String evidenceScope="NO_ORIGINAL_BUILD_KEY";
   switch(id){
    case "T01": evidence="retained_row.source_commit=?";break;
    case "T04": case "T05": case "T06": case "T09": case "T10": case "T15":
-    evidence="EXISTS(SELECT 1 FROM r30r1_analysis_run origin WHERE origin.run_id=retained_row.run_id AND origin.source_commit=?)";break;
+    evidence=null;
+    // An older database can still have readable measurement rows without the run attribution columns.
+    boolean hasRun=false,hasSource=false;
+    try(android.database.Cursor columns=db.rawQuery("PRAGMA table_info(r30r1_analysis_run)",null,cancellation)){
+     while(columns.moveToNext()){
+      String name=columns.getString(1);
+      hasRun|="run_id".equals(name);hasSource|="source_commit".equals(name);
+     }
+    }
+    if(hasRun&&hasSource)
+     evidence="EXISTS(SELECT 1 FROM r30r1_analysis_run origin WHERE origin.run_id=retained_row.run_id AND origin.source_commit=?)";
+    else evidenceScope="ORIGINAL_RUN_SOURCE_COLUMNS_UNAVAILABLE";
+    break;
    default:evidence=null;
   }
   int filterCount=query.args.length-2;
@@ -74,7 +87,7 @@ public final class ResearchTableAdaptersR30R1 {
       +"FROM "+retained+filtered+" LEFT JOIN ("+rowSql+") p ON 1";
   String[] bindings=args.toArray(new String[0]);
   out.put("totalRetained",null);out.put("currentSourceRows",null);
-  out.put("currentSourceRowsScope",evidence==null?"NO_ORIGINAL_BUILD_KEY":"RETAINED_LOGICAL_ROWS_WITH_EXACT_SOURCE_COMMIT");
+  out.put("currentSourceRowsScope",evidence==null?evidenceScope:"RETAINED_LOGICAL_ROWS_WITH_EXACT_SOURCE_COMMIT");
   out.put("pageScope","ONE_READ_ONLY_SQL_STATEMENT_FOR_THIS_OFFSET_AND_FILTER");
   try(android.database.Cursor cursor=db.rawQuery(together,bindings,cancellation)) {
    while(cursor.moveToNext()) {
