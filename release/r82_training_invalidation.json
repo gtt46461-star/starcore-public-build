@@ -3858,12 +3858,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "cdeb4d130e40fb26d448ad5b7a980ed07215876d33e5c6d344cef4de0a371eeb",
+      "after_sha256": "1953e59798d9ee99af94166e97db1dfa1290e162b5a76f0cbce0e35d86534ee2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FamilyRegistryR26.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification. R344-035 preserve the teacher ABI and distinguish verified teacher bindings from dependency waits.",
+      "reviewer": "STARCORE B07 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -3930,12 +3930,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c773d651a77661830d21c13a63764f12695d000f21d31b104bae9901d65c0cb9",
+      "after_sha256": "6d092b404792a7da0857164b4cc6fc7b89b0962152de904a75c2dcba4de9dc73",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FoundryCampaignR26.java",
-      "rationale": "Select the legal contiguous visible training tail, isolate malformed sources before publication, and protect referenced parents during cleanup.",
-      "reviewer": "R34.1 B06 implementation review"
+      "rationale": "Select the legal contiguous visible training tail, isolate malformed sources before publication, and protect referenced parents during cleanup. R344-035 validate the exact legacy teacher identity before admitting F23 training and preserving independent families.",
+      "reviewer": "STARCORE B07 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -5532,12 +5532,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "222e4b5fa9403ac5083d97bc1534f8f40e6879e0f59ad1d6ded5b6a1400d9ac7",
+      "after_sha256": "ad8d2847a3e28fc8666a10adb0819f10517e61493b1d70591596c3290c037a79",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportObjectIndexR30.java",
-      "rationale": "Original object index distinguishes real produced, consumed, applied and rendered evidence; preserve its existing conservative numeric role.",
-      "reviewer": "STARCORE R34.3-173 exact PATCHSET review"
+      "rationale": "Original object index distinguishes real produced, consumed, applied and rendered evidence; preserve its existing conservative numeric role. R344-035 project independent runtime evidence for each named capability without granting natural effectiveness.",
+      "reviewer": "STARCORE B07 REV4"
     },
     {
       "after_role": "PRESENTATION",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "d566314dd4ad93a5c00ed6f9673f20e36a65971eba9928d99c2de29fe64bb9b5",
+  "reviewed_input_provenance_sha256": "65adc153ff56e07acb76ad26ed89f379fa9a7aae42fe9d818751be3f75510519",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

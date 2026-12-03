@@ -7,9 +7,39 @@ public final class FamilyRegistryR26 {
     public static final List<String> EXECUTABLE=Collections.unmodifiableList(AVAILABLE);
     private static final class Teacher {final Map<String,String> binding;final ModelReplaySU2.Adapter adapter;Teacher(Map<String,String> b,ModelReplaySU2.Adapter a){binding=Collections.unmodifiableMap(new TreeMap<>(b));adapter=a;}}
     private static volatile Teacher teacher;
+    // The same original row selected by LegacyTeacherOwnerR26 from the sealed R908 archive.
+    private static final String ORIGINAL_TEACHER = "036321b4cc3a9848bbf2fbcdc4604177d61887353c2aa52531264b941f73fae0";
+    private static final String ORIGINAL_STATE = "94c456683399bdabaae2a0c6631f88039e16f8af10c15325b9733468976fc812";
+    private static final String ORIGINAL_TRAINED_THROUGH = "202609041421";
+
+    static String originalTeacherDependencyR344(Map<String,String> binding) {
+        if (binding == null || binding.isEmpty()) return "F23_ORIGINAL_TEACHER_NOT_BOUND";
+        if (!"1".equals(binding.get("abi"))) return "F23_BINDING_ABI";
+        if (!"LEGACY_REPORTED_PREFERENCE_PROJECTION_V1".equals(binding.get("scope"))) return "F23_BINDING_ROLE";
+        if (!com.ethk3.novaonepro.HistoricalGenomeImportR967.SOURCE_SHA.equals(binding.get("asset"))) return "F23_ORIGINAL_ARCHIVE_SHA256";
+        if (!ORIGINAL_TEACHER.equals(binding.get("teacher"))) return "F23_ORIGINAL_TEACHER_HASH";
+        if (!ORIGINAL_STATE.equals(binding.get("state"))) return "F23_ORIGINAL_STATE_DIGEST";
+        return "";
+    }
+
+    static Map<String,Object> originalTeacherEvidenceR344(Map<String,String> binding) {
+        Map<String,Object> result = new LinkedHashMap<>();
+        String blocked = originalTeacherDependencyR344(binding);
+        result.put("dependency", blocked.isEmpty() ? null : blocked);
+        result.put("binding", binding);
+        result.put("trainedThrough", blocked.isEmpty() ? ORIGINAL_TRAINED_THROUGH : null);
+        result.put("role", blocked.isEmpty() ? binding.get("scope") : null);
+        return result;
+    }
+
     public static synchronized void bindLegacyTeacher(Map<String,String> binding,ModelReplaySU2.Adapter adapter){
         if(binding==null||adapter==null||!"1".equals(binding.get("abi"))||!"LEGACY_REPORTED_PREFERENCE_PROJECTION_V1".equals(binding.get("scope")))throw new IllegalArgumentException("F23_BINDING_ABI_OR_SCOPE");
         for(String key:new String[]{"asset","teacher","state"})if(binding.get(key)==null||!binding.get(key).matches("[0-9a-f]{64}"))throw new IllegalArgumentException("F23_BINDING_HASH:"+key);
+        if (com.ethk3.novaonepro.HistoricalGenomeImportR967.SOURCE_SHA.equals(binding.get("asset"))) {
+            String original = originalTeacherDependencyR344(binding);
+            if (!original.isEmpty()) throw new IllegalArgumentException(original);
+        }
+        if (teacher != null && !teacher.binding.equals(binding)) throw new IllegalArgumentException("F23_ORIGINAL_BINDING_DRIFT");
         FeatureCacheR27.registerFamilyConstructorBudgetR31(23,DistillationFamilyR26.constructorEnvelopeR31(),"F23_STUDENT_BIAS_CONTEXT_REF_AND_DIAGNOSTICS;SHARED_VM_OWNER_SEPARATELY_ADMITTED");
         Teacher prepared=new Teacher(binding,adapter);ModelReplaySU2.ADAPTERS.put("R26F23",adapter);teacher=prepared;AVAILABLE.addIfAbsent("F23");
     }

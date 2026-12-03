@@ -39,6 +39,42 @@ public final class ReportObjectIndexR30 {
         Map<String,Object> samples=new LinkedHashMap<>();for(Object x:list(data.get("rowsetIndexes"))){Map<String,Object> row=map(x);samples.put(String.valueOf(row.get("key")),row);}out.put("boundedPayloads",samples);
         out.put("detectionExecutionRate",null);out.put("productPassRate",null);out.put("rateReason","96项检测执行率与产品通过率分开；未载入逐项检测原件不从索引覆盖率推导");return out;
     }
+    /** Project only evidence captured for this object. A retained reference is distinct from verified bytes. */
+    static Map<String,Object> capabilityStagesR344(String id, Map<String,Object> row) {
+        Map<String,Object> runtime = map(row.get("runtimeEvidenceR33"));
+        Map<String,Object> counters = map(runtime.get("counters"));
+        Map<String,Object> stages = new LinkedHashMap<>();
+        stages.put("defined", true);
+        stages.put("callable", row.get("callable"));
+        stages.put("inputReady", row.get("inputAvailable"));
+        stages.put("trained", null);
+        stages.put("artifact", runtime.get("artifactBytesVerified"));
+        stages.put("consumed", row.get("consumed"));
+        stages.put("effectiveness", runtime.get("numericalEffectValidated"));
+        stages.put("trainingEvidence", counters);
+        stages.put("attribution", runtime.get("attribution"));
+        stages.put("counterReceiptSha256", runtime.get("counterReceiptSha256"));
+        stages.put("trainingScope","Only an attributable training owner observation can establish training. Composite membership and a callable adapter do not establish training.");
+        // Some family receipts refer to a composite. Keep the reference and its scope without
+        // treating it as independent training, a verified model file, or independent performance.
+        if ("F23".equals(id)) {
+            Map<String,Object> teacher = FamilyRegistryR26.originalTeacherEvidenceR344(FamilyRegistryR26.legacyBinding());
+            stages.put("teacherBindingInReportProcess", teacher);
+            stages.put("runtimeRegistrationState",row.get("runtimeRegistrationState"));
+            stages.put("runtimeRegistrationLastProgress",row.get("runtimeRegistrationLastProgress"));
+            Number at = number(row.get("runtimeRegistrationLastProgress"));
+            if ("TRAINED".equals(row.get("runtimeRegistrationState")) && at != null && at.longValue() > 0) {
+                stages.put("trained", true);
+                stages.put("trainingScope","r26_capability.F23: Foundry committed an actual sample checkpoint for this member.");
+            }
+        } else if ("ATOMNET".equals(id)) {
+            Number samples = number(counters.get("trainingSamplesProcessed"));
+            if (samples != null) stages.put("trained", samples.longValue() > 0);
+            stages.put("trainingScope","AtomNet persisted numerical training-sample count in the captured model source.");
+        }
+        return stages;
+    }
+
     /** Production facts, original source references and six independent lifecycle layers. */
     public static Map<String,Object> buildProductionR31(Map<String,Object> facts,Map<String,Object> watermark,Map<String,Object> data) {
         Map<String,Object> out=build(facts,watermark,data);List<Object> entries=new ArrayList<>();
@@ -68,6 +104,11 @@ public final class ReportObjectIndexR30 {
                             && ResearchResultContractR31.consumptionKindOf(id)==ResearchResultContractR31.ConsumptionKind.FORMAL_READ_ONLY);
                 Map<String,Object> layers=layersR31(new ObjectFactsR31(id,kind,card,implemented,null,committed,null,consumed,null,consumerApplicable));
                 layers.put("sourceSnapshot",ReportEvidenceProjectionR33.snapshot(watermark));layers.put("originalReference",reference);layers.put("inputAvailable",row.get("inputAvailable"));layers.put("deployment",row.get("callable"));
+                if ("CAPABILITY".equals(kind)) {
+                    Map<String,Object> stages = capabilityStagesR344(id,row);
+                    row.put("capabilityStagesR344",stages);
+                    layers.put("capabilityStagesR344",stages);
+                }
                 row.put("lifecycleR31",layers);entries.add(layers);
             }
         }
