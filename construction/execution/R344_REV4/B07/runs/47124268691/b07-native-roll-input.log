@@ -1,0 +1,58 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R343TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.r952.R343TrainingNativeTest:
+INSTRUMENTATION_STATUS: test=prepareIdenticalRollingRecoveryInputs
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"97f50572cdbd716eba5c5b888ddefdb4bb5973fe","sourceTree":"6e4e758efba04915085e8d3cb6f87fa1a9c0ac94","apkSha256":"19e67f3fd02d0627662d42b8f22f53c72583184dec9c85465ebad7f7606a25d7","run":"47124268691","batch":"B07","case":"roll-input","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R343TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.IllegalArgumentException: F01_REQUEST_TARGET_MISMATCH
+	at com.ethk3.novaonepro.AnalysisRequestStoreR36.fixedDeadlineF01(AnalysisRequestStoreR36.java:483)
+	at com.ethk3.novaonepro.AnalysisRequestStoreR36.ensurePending(AnalysisRequestStoreR36.java:27)
+	at com.ethk3.novaonepro.ShadowCycleAndroidTest.predict(ShadowCycleAndroidTest.java:40)
+	at com.ethk3.novaonepro.ShadowCycleAndroidTest.settleNextEngineeringShadowAfterLearning(ShadowCycleAndroidTest.java:80)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.lambda$prepareIdenticalRollingRecoveryInputs$16(R343TrainingNativeTest.java:515)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest$$ExternalSyntheticLambda10.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.prepareIdenticalRollingRecoveryInputs(R343TrainingNativeTest.java:510)
+
+INSTRUMENTATION_STATUS: stream=
+Error in prepareIdenticalRollingRecoveryInputs(com.ethk3.novaonepro.r952.R343TrainingNativeTest):
+java.lang.IllegalArgumentException: F01_REQUEST_TARGET_MISMATCH
+	at com.ethk3.novaonepro.AnalysisRequestStoreR36.fixedDeadlineF01(AnalysisRequestStoreR36.java:483)
+	at com.ethk3.novaonepro.AnalysisRequestStoreR36.ensurePending(AnalysisRequestStoreR36.java:27)
+	at com.ethk3.novaonepro.ShadowCycleAndroidTest.predict(ShadowCycleAndroidTest.java:40)
+	at com.ethk3.novaonepro.ShadowCycleAndroidTest.settleNextEngineeringShadowAfterLearning(ShadowCycleAndroidTest.java:80)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.lambda$prepareIdenticalRollingRecoveryInputs$16(R343TrainingNativeTest.java:515)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest$$ExternalSyntheticLambda10.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.prepareIdenticalRollingRecoveryInputs(R343TrainingNativeTest.java:510)
+
+INSTRUMENTATION_STATUS: test=prepareIdenticalRollingRecoveryInputs
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 89.954
+There was 1 failure:
+1) prepareIdenticalRollingRecoveryInputs(com.ethk3.novaonepro.r952.R343TrainingNativeTest)
+java.lang.IllegalArgumentException: F01_REQUEST_TARGET_MISMATCH
+	at com.ethk3.novaonepro.AnalysisRequestStoreR36.fixedDeadlineF01(AnalysisRequestStoreR36.java:483)
+	at com.ethk3.novaonepro.AnalysisRequestStoreR36.ensurePending(AnalysisRequestStoreR36.java:27)
+	at com.ethk3.novaonepro.ShadowCycleAndroidTest.predict(ShadowCycleAndroidTest.java:40)
+	at com.ethk3.novaonepro.ShadowCycleAndroidTest.settleNextEngineeringShadowAfterLearning(ShadowCycleAndroidTest.java:80)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.lambda$prepareIdenticalRollingRecoveryInputs$16(R343TrainingNativeTest.java:515)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest$$ExternalSyntheticLambda10.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.prepareIdenticalRollingRecoveryInputs(R343TrainingNativeTest.java:510)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

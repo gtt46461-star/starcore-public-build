@@ -1,0 +1,14 @@
+{
+  "original": {
+    "apkBytes": 30060924,
+    "file": "starcore-public-build/starcore-public-build/app-source/app/build/outputs/apk/release/Starcore-Tianshu-R34.2-B08-2026-12-03-577311264-release.apk",
+    "sha256": "19e67f3fd02d0627662d42b8f22f53c72583184dec9c85465ebad7f7606a25d7",
+    "zipSha256": "106f1b5c0b4832a0808b806ddbfe86cae0d26c86a74a7514917456381fb1225c"
+  },
+  "test": {
+    "apkBytes": 3039971,
+    "file": "Starcore-Tianshu-R34.2-B08-2026-12-03-577311264-debug-androidTest.apk",
+    "sha256": "ef0f5fb08c2166471a0af01e01a84b5173fec800a2889117e5b8bdbcc7ccd8b6",
+    "zipSha256": "0bb70a4426bfa3be35a97b31979c1cdfca45343a558a03afa983e39c888032d0"
+  }
+}

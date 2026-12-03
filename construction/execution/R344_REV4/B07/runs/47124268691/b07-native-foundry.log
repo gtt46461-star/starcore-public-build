@@ -1,0 +1,29 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.strategyv2.R344B07EvolutionNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.strategyv2.R344B07EvolutionNativeTest:
+INSTRUMENTATION_STATUS: test=foundryReopensModelBoundToTheOriginalTeacherCheckpoint
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"97f50572cdbd716eba5c5b888ddefdb4bb5973fe","sourceTree":"6e4e758efba04915085e8d3cb6f87fa1a9c0ac94","apkSha256":"19e67f3fd02d0627662d42b8f22f53c72583184dec9c85465ebad7f7606a25d7","run":"47124268691","batch":"B07","case":"foundry","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Readback={"sourceCommit":"97f50572cdbd716eba5c5b888ddefdb4bb5973fe","sourceTree":"6e4e758efba04915085e8d3cb6f87fa1a9c0ac94","apkSha256":"19e67f3fd02d0627662d42b8f22f53c72583184dec9c85465ebad7f7606a25d7","run":"47124268691","batch":"B07","case":"foundry","dataScope":{"role":"ENGINEERING_SYNTHETIC","target":"202610270080","cutoff":1796308839734,"databaseIdentity":"2017b8dc-6e2e-460b-baa2-0ff895542f85","notApplicableReason":""},"readback":{"checkpoint":"3e4569b2436bf092e3db10f6bf11636e83f6b07e7429bc81e777d387de153a91","state":"4a2e2e96a45f73f4b859e76e4848afd35d0ddef87aa3ecad8cd9eca04500a595","trainingSteps":40,"cursor":40,"source":"b9bcfbf706e95ce138d9a56a966c1c095a91d19f73cc3b7e959c6a0892b8d19c","student":"0df85526d9771fce37166162bbb347ee331fadf54ae47f8da4b4f815c35ef0b0","binding":{"abi":"1","asset":"3697570b8db5ad0b14285685e7c2c12712dd02433d7efa6019e123838100ef80","scope":"LEGACY_REPORTED_PREFERENCE_PROJECTION_V1","state":"94c456683399bdabaae2a0c6631f88039e16f8af10c15325b9733468976fc812","teacher":"036321b4cc3a9848bbf2fbcdc4604177d61887353c2aa52531264b941f73fae0"}}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"97f50572cdbd716eba5c5b888ddefdb4bb5973fe","sourceTree":"6e4e758efba04915085e8d3cb6f87fa1a9c0ac94","apkSha256":"19e67f3fd02d0627662d42b8f22f53c72583184dec9c85465ebad7f7606a25d7","run":"47124268691","batch":"B07","case":"foundry","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":16,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.strategyv2.R344B07EvolutionNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=foundryReopensModelBoundToTheOriginalTeacherCheckpoint
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 74.253
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1

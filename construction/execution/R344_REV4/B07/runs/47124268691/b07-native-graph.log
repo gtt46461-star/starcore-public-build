@@ -1,0 +1,55 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R344EvolutionNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.r952.R344EvolutionNativeTest:
+INSTRUMENTATION_STATUS: test=durableGraphMutationReachesDirectorWithAnOversizedUnrelatedRoster
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"97f50572cdbd716eba5c5b888ddefdb4bb5973fe","sourceTree":"6e4e758efba04915085e8d3cb6f87fa1a9c0ac94","apkSha256":"19e67f3fd02d0627662d42b8f22f53c72583184dec9c85465ebad7f7606a25d7","run":"47124268691","batch":"B07","case":"graph","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R344EvolutionNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at com.ethk3.novaonepro.r952.R344EvolutionNativeTest.lambda$durableGraphMutationReachesDirectorWithAnOversizedUnrelatedRoster$2(R344EvolutionNativeTest.java:76)
+	at com.ethk3.novaonepro.r952.R344EvolutionNativeTest$$ExternalSyntheticLambda4.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.r952.R344EvolutionNativeTest.durableGraphMutationReachesDirectorWithAnOversizedUnrelatedRoster(R344EvolutionNativeTest.java:24)
+
+INSTRUMENTATION_STATUS: stream=
+Error in durableGraphMutationReachesDirectorWithAnOversizedUnrelatedRoster(com.ethk3.novaonepro.r952.R344EvolutionNativeTest):
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at com.ethk3.novaonepro.r952.R344EvolutionNativeTest.lambda$durableGraphMutationReachesDirectorWithAnOversizedUnrelatedRoster$2(R344EvolutionNativeTest.java:76)
+	at com.ethk3.novaonepro.r952.R344EvolutionNativeTest$$ExternalSyntheticLambda4.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.r952.R344EvolutionNativeTest.durableGraphMutationReachesDirectorWithAnOversizedUnrelatedRoster(R344EvolutionNativeTest.java:24)
+
+INSTRUMENTATION_STATUS: test=durableGraphMutationReachesDirectorWithAnOversizedUnrelatedRoster
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 72.712
+There was 1 failure:
+1) durableGraphMutationReachesDirectorWithAnOversizedUnrelatedRoster(com.ethk3.novaonepro.r952.R344EvolutionNativeTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at com.ethk3.novaonepro.r952.R344EvolutionNativeTest.lambda$durableGraphMutationReachesDirectorWithAnOversizedUnrelatedRoster$2(R344EvolutionNativeTest.java:76)
+	at com.ethk3.novaonepro.r952.R344EvolutionNativeTest$$ExternalSyntheticLambda4.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.r952.R344EvolutionNativeTest.durableGraphMutationReachesDirectorWithAnOversizedUnrelatedRoster(R344EvolutionNativeTest.java:24)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

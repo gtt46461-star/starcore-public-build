@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "97f50572cdbd716eba5c5b888ddefdb4bb5973fe",
+  "sourceCommit": "fa6a089163fc1b593a2b5d429afe38d54a1e9d80",
   "mode": "RELEASE",
   "issues": {
     "R344-032": {
@@ -114,7 +114,7 @@
         "R344-034",
         "R344-035"
       ],
-      "blob": "25d66fd44ff8d03a93e5747f32c07a73ec832cd9"
+      "blob": "8abfc0b8138360d224ec5b9ddf5f301f9b6ea72b"
     },
     "app/src/androidTest/java/com/ethk3/novaonepro/r952/R343TrainingNativeTest.java": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -134,7 +134,7 @@
         "R344-034",
         "R344-035"
       ],
-      "blob": "4d5168bbebb7eaf826ba394f7e8b895bd3f031d1"
+      "blob": "74d98db22b8f4650d7b2188f0ba6d6737af13b83"
     },
     "app/src/main/java/com/ethk3/novaonepro/ReleaseManifestR926.java": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -144,7 +144,7 @@
         "R344-034",
         "R344-035"
       ],
-      "blob": "9bd4d148b5caa675e3093a461c2262f14ef3e923"
+      "blob": "b0fe6bbc11d59f582472443e0136565bf388c69f"
     },
     "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java": {
       "reason": "图变异先读取持久提案，仅载入父图、次父图和提案引用的注册原子；保留原 Director 对结构、来源、训练入队和分类收据的事务。",
@@ -264,7 +264,7 @@
         "R344-034",
         "R344-035"
       ],
-      "blob": "54c43ebd69786b4ba0d90b885e3056a8034f228a"
+      "blob": "c6c050013c1ee742eb151fea8d236f38d131e2c3"
     },
     "release/release_manifest.json": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -274,7 +274,7 @@
         "R344-034",
         "R344-035"
       ],
-      "blob": "3640ba430e623fca30e70fc520a4ac3f808687a7"
+      "blob": "f90b6b16a7c7679b44ee67408d625b1cfc3cdb45"
     },
     "tools/r342/ci_candidate_tests.py": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -294,7 +294,7 @@
         "R344-034",
         "R344-035"
       ],
-      "blob": "e9ec3cc20b5b97933151683d604afa8564911f40"
+      "blob": "9f0177ac6fd2f5df086feaeffc496a4f8df1f03f"
     },
     "tools/r344/build_identity.py": {
       "reason": "本批版本、验收执行器、语义指纹与持久前批绑定。",
@@ -324,7 +324,7 @@
         "R344-034",
         "R344-035"
       ],
-      "blob": "66c7283762204ebbe2e6fff73958576ba96ad65a"
+      "blob": "2bd8af17955249862b9176721b0260379f55f3ba"
     }
   }
 }

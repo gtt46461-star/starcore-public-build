@@ -1,0 +1,210 @@
+{
+  "sourceCommit": "97f50572cdbd716eba5c5b888ddefdb4bb5973fe",
+  "sourceTree": "6e4e758efba04915085e8d3cb6f87fa1a9c0ac94",
+  "apkSha256": "19e67f3fd02d0627662d42b8f22f53c72583184dec9c85465ebad7f7606a25d7",
+  "run": "47124268691",
+  "batch": "B07",
+  "observations": {
+    "rolling": {
+      "originalSha256": "f562a39ca6251f55c5c7eff7410b88fa441b5be649ec9668676b90aff93350d4",
+      "status": "DEVICE_REJECTED",
+      "cause": "INSTRUMENTATION_STATUS: stack=java.lang.IllegalArgumentException: F01_REQUEST_TARGET_MISMATCH",
+      "firstSource": "at com.ethk3.novaonepro.AnalysisRequestStoreR36.fixedDeadlineF01(AnalysisRequestStoreR36.java:483)"
+    },
+    "transfer": {
+      "originalSha256": "4471fa59d419243791d20f38739f56ed2dc2a563d44fa1fd944bf9a537ef41ce",
+      "status": "DEVICE_READBACK_VERIFIED",
+      "observation": {
+        "scope": {
+          "role": "ENGINEERING_SYNTHETIC",
+          "target": "202611250300",
+          "cutoff": 3629100,
+          "databaseIdentity": "051819c6-1f99-4bc7-a09d-8653c2c3e69e",
+          "notApplicableReason": ""
+        },
+        "readback": {
+          "donorDataset": "dff2b4d633b8774cfce186cb7df6dbc520fe64d06704aa45e9da172e2cc30ffe",
+          "targetDataset": "449a4324ebcd716d23bc3b929a2002d2b5cf9816efadac70c1c42cca2f8b452e",
+          "children": [
+            {
+              "proposal": "fa1abfdc09c3b1ec5c4e969647c6714b95607aaf628e5d00ae8e42cf9af373f9",
+              "useReceipt": "41cce802c79b551af71068382ec98b825e4babd10fc19d6bb9254b079788ee29",
+              "sourceRun": "bebd1dda7bec4d859cbd17da5ae38c8673aa8ab76a5c404695c86e62072ce8bb",
+              "rule": "22810a037db7942a317f0ceddc4974a9d80e4fea6ef1b7fc119263d2f9886f7e",
+              "developmentScore": {
+                "split": "H_SELECT",
+                "nSched": 90,
+                "nAct": 15,
+                "hits": 5,
+                "skippedGap": 0,
+                "hitRate": 0.3333333333333333,
+                "wilsonLow": 0.1517632443971473,
+                "wilsonHigh": 0.5828645226148023,
+                "brier": 0.3254940561006725,
+                "logloss": 2.6199713404806975,
+                "ece": 0.2907689927290819,
+                "worstBlockHr": null,
+                "maxLosingStreak": 5,
+                "pairedUMean": 0.005555555555555556,
+                "pairedULcb": -0.028068745991448346
+              },
+              "structure": "3bb49b6eeefdf1b924d2cfd88a9de8a5d100cc155a154faf65e762780a374823",
+              "child": "47ed46f577e52beda825ad89abc3f3a2bd1d8cda9f3a90806ea5d759425602f7"
+            },
+            {
+              "proposal": "8ba44d5d975ee59f42cc2ab06ac73317e452c52ab1816f26f482758d9e354726",
+              "useReceipt": "66f306511cc561d31765ff1b99d8c4d2c2953b6616ddadca5dbb350c91b71561",
+              "sourceRun": "bebd1dda7bec4d859cbd17da5ae38c8673aa8ab76a5c404695c86e62072ce8bb",
+              "rule": "22810a037db7942a317f0ceddc4974a9d80e4fea6ef1b7fc119263d2f9886f7e",
+              "developmentScore": {
+                "split": "H_SELECT",
+                "nSched": 90,
+                "nAct": 12,
+                "hits": 5,
+                "skippedGap": 0,
+                "hitRate": 0.4166666666666667,
+                "wilsonLow": 0.19326031365875665,
+                "wilsonHigh": 0.6804886874504503,
+                "brier": 0.3462162469882176,
+                "logloss": 2.6961040471530744,
+                "ece": 0.31793476905061197,
+                "worstBlockHr": null,
+                "maxLosingStreak": 2,
+                "pairedUMean": 0.015555555555555557,
+                "pairedULcb": -0.01658441826080996
+              },
+              "structure": "4d0533f6fa43e4f2933a6c8e063c7663e99504dfa7433d397a1f6469648f2e13",
+              "child": "c3e9b961f3a74e2f17578caadcdbeccf2eb5ca9d7be25e3c9c27f4fa6317f1c5"
+            }
+          ],
+          "stages": {
+            "eligibleDonorPairs": {
+              "count": 3,
+              "status": "OBSERVED_RETAINED_ROWS"
+            },
+            "incompatibleTypedSlotPairs": {
+              "count": 2,
+              "status": "OBSERVED_RETAINED_ROWS"
+            },
+            "rawChildProposals": {
+              "count": 2,
+              "status": "OBSERVED_RETAINED_ROWS"
+            },
+            "independentFutureResults": {
+              "count": null,
+              "status": "UNKNOWN",
+              "reason": "NO_RULE_USE_TO_INDEPENDENT_FUTURE_BINDING"
+            },
+            "retainedRulesAllSources": {
+              "count": 1,
+              "status": "OBSERVED_RETAINED_ROWS"
+            },
+            "retainedRulesCurrentAbi": {
+              "count": 1,
+              "status": "OBSERVED_RETAINED_ROWS"
+            },
+            "persistedTransferProposals": {
+              "count": 2,
+              "status": "OBSERVED_RETAINED_ROWS"
+            },
+            "distinctTransferDatasets": {
+              "count": 1,
+              "status": "OBSERVED_RETAINED_ROWS"
+            },
+            "exactConsumedChildren": {
+              "count": 2,
+              "status": "OBSERVED_RETAINED_ROWS"
+            },
+            "childrenWithRetainedDevScores": {
+              "count": 2,
+              "status": "OBSERVED_RETAINED_ROWS"
+            }
+          }
+        }
+      }
+    },
+    "teacher": {
+      "originalSha256": "69776bd382ecd2b21fcd2625dc25e4bb9b0e5cfe0f204ae002167b1ecf241d5d",
+      "status": "DEVICE_READBACK_VERIFIED",
+      "observation": {
+        "scope": {
+          "role": "ENGINEERING_SYNTHETIC",
+          "target": null,
+          "cutoff": null,
+          "databaseIdentity": null,
+          "notApplicableReason": "Instrumented original asset VM, temporal frame and model serialization"
+        },
+        "readback": {
+          "binding": {
+            "abi": "1",
+            "asset": "3697570b8db5ad0b14285685e7c2c12712dd02433d7efa6019e123838100ef80",
+            "scope": "LEGACY_REPORTED_PREFERENCE_PROJECTION_V1",
+            "state": "94c456683399bdabaae2a0c6631f88039e16f8af10c15325b9733468976fc812",
+            "teacher": "036321b4cc3a9848bbf2fbcdc4604177d61887353c2aa52531264b941f73fae0"
+          },
+          "teacherAudit": {
+            "availability": "ORIGINAL_VM_EXECUTED",
+            "naturalQualification": false,
+            "originalStateDigest": "94c456683399bdabaae2a0c6631f88039e16f8af10c15325b9733468976fc812",
+            "originalVMActionDigest": "93bc5b5824dabfb07033523a8fc75a3917682e7cafb47cd677fbb4a627152d9e",
+            "originalVMInputDigest": "90f4497af060e9f651d35598c794a43b0e5899f9c6abd630be2fc8eeec4b26d6",
+            "preferenceProjectionDigest": "4956c568a564b22a2ebfb1e501b99f4c7ea41ca1fce8d38eb994c1bb8b984400",
+            "teacherIdentity": "9422de12980f5c72201ca90cb932842381d6bfeda533b5bc5c424b100a30cef2",
+            "trainedUntil": "202609041421"
+          },
+          "inputRejections": {
+            "teacher": "F23_ORIGINAL_TEACHER_HASH",
+            "scope": "F23_BINDING_ROLE",
+            "abi": "F23_BINDING_ABI",
+            "state": "F23_ORIGINAL_STATE_DIGEST",
+            "asset": "F23_ORIGINAL_ARCHIVE_SHA256"
+          },
+          "independentKernelState": "6eb43ffd7b975f0d4120c951efd4379844b013dc46382c9d848f32ddb2a7880c",
+          "studentCheckpoint": "1463ebe55f46aad3aeba464be593ffc8a0b29a44eb5180eb17a6c8b0e45fdeda",
+          "capabilities": 82,
+          "staticTraining": 0
+        }
+      }
+    },
+    "roll-input": {
+      "originalSha256": "fa1a909988b134da9c6b6ec2fd809ace1fffb593ea7c4ebda7da706a33c830c8",
+      "status": "DEVICE_REJECTED",
+      "cause": "INSTRUMENTATION_STATUS: stack=java.lang.IllegalArgumentException: F01_REQUEST_TARGET_MISMATCH",
+      "firstSource": "at com.ethk3.novaonepro.AnalysisRequestStoreR36.fixedDeadlineF01(AnalysisRequestStoreR36.java:483)"
+    },
+    "graph": {
+      "originalSha256": "34317ae0de034974ec2fe31c70f38f55b620caf8ae5d695d519b5914adcf6d43",
+      "status": "DEVICE_REJECTED",
+      "cause": "INSTRUMENTATION_STATUS: stack=java.lang.AssertionError",
+      "firstSource": "at com.ethk3.novaonepro.r952.R344EvolutionNativeTest.lambda$durableGraphMutationReachesDirectorWithAnOversizedUnrelatedRoster$2(R344EvolutionNativeTest.java:76)"
+    },
+    "foundry": {
+      "originalSha256": "6b078490e2cf5bd53b936b98692de848dfd76f2b49a200e068e6996a7508a754",
+      "status": "DEVICE_READBACK_VERIFIED",
+      "observation": {
+        "scope": {
+          "role": "ENGINEERING_SYNTHETIC",
+          "target": "202610270080",
+          "cutoff": 1796308839734,
+          "databaseIdentity": "2017b8dc-6e2e-460b-baa2-0ff895542f85",
+          "notApplicableReason": ""
+        },
+        "readback": {
+          "checkpoint": "3e4569b2436bf092e3db10f6bf11636e83f6b07e7429bc81e777d387de153a91",
+          "state": "4a2e2e96a45f73f4b859e76e4848afd35d0ddef87aa3ecad8cd9eca04500a595",
+          "trainingSteps": 40,
+          "cursor": 40,
+          "source": "b9bcfbf706e95ce138d9a56a966c1c095a91d19f73cc3b7e959c6a0892b8d19c",
+          "student": "0df85526d9771fce37166162bbb347ee331fadf54ae47f8da4b4f815c35ef0b0",
+          "binding": {
+            "abi": "1",
+            "asset": "3697570b8db5ad0b14285685e7c2c12712dd02433d7efa6019e123838100ef80",
+            "scope": "LEGACY_REPORTED_PREFERENCE_PROJECTION_V1",
+            "state": "94c456683399bdabaae2a0c6631f88039e16f8af10c15325b9733468976fc812",
+            "teacher": "036321b4cc3a9848bbf2fbcdc4604177d61887353c2aa52531264b941f73fae0"
+          }
+        }
+      }
+    }
+  }
+}

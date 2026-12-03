@@ -1,0 +1,29 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.strategyv2.R344B07EvolutionNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.strategyv2.R344B07EvolutionNativeTest:
+INSTRUMENTATION_STATUS: test=originalTeacherTrainsAndRejectsWrongDependenciesAndLateInputs
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"97f50572cdbd716eba5c5b888ddefdb4bb5973fe","sourceTree":"6e4e758efba04915085e8d3cb6f87fa1a9c0ac94","apkSha256":"19e67f3fd02d0627662d42b8f22f53c72583184dec9c85465ebad7f7606a25d7","run":"47124268691","batch":"B07","case":"teacher","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Readback={"sourceCommit":"97f50572cdbd716eba5c5b888ddefdb4bb5973fe","sourceTree":"6e4e758efba04915085e8d3cb6f87fa1a9c0ac94","apkSha256":"19e67f3fd02d0627662d42b8f22f53c72583184dec9c85465ebad7f7606a25d7","run":"47124268691","batch":"B07","case":"teacher","dataScope":{"role":"ENGINEERING_SYNTHETIC","target":null,"cutoff":null,"databaseIdentity":null,"notApplicableReason":"Instrumented original asset VM, temporal frame and model serialization"},"readback":{"binding":{"abi":"1","asset":"3697570b8db5ad0b14285685e7c2c12712dd02433d7efa6019e123838100ef80","scope":"LEGACY_REPORTED_PREFERENCE_PROJECTION_V1","state":"94c456683399bdabaae2a0c6631f88039e16f8af10c15325b9733468976fc812","teacher":"036321b4cc3a9848bbf2fbcdc4604177d61887353c2aa52531264b941f73fae0"},"teacherAudit":{"availability":"ORIGINAL_VM_EXECUTED","naturalQualification":false,"originalStateDigest":"94c456683399bdabaae2a0c6631f88039e16f8af10c15325b9733468976fc812","originalVMActionDigest":"93bc5b5824dabfb07033523a8fc75a3917682e7cafb47cd677fbb4a627152d9e","originalVMInputDigest":"90f4497af060e9f651d35598c794a43b0e5899f9c6abd630be2fc8eeec4b26d6","preferenceProjectionDigest":"4956c568a564b22a2ebfb1e501b99f4c7ea41ca1fce8d38eb994c1bb8b984400","teacherIdentity":"9422de12980f5c72201ca90cb932842381d6bfeda533b5bc5c424b100a30cef2","trainedUntil":"202609041421"},"inputRejections":{"teacher":"F23_ORIGINAL_TEACHER_HASH","scope":"F23_BINDING_ROLE","abi":"F23_BINDING_ABI","state":"F23_ORIGINAL_STATE_DIGEST","asset":"F23_ORIGINAL_ARCHIVE_SHA256"},"independentKernelState":"6eb43ffd7b975f0d4120c951efd4379844b013dc46382c9d848f32ddb2a7880c","studentCheckpoint":"1463ebe55f46aad3aeba464be593ffc8a0b29a44eb5180eb17a6c8b0e45fdeda","capabilities":82,"staticTraining":0}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"97f50572cdbd716eba5c5b888ddefdb4bb5973fe","sourceTree":"6e4e758efba04915085e8d3cb6f87fa1a9c0ac94","apkSha256":"19e67f3fd02d0627662d42b8f22f53c72583184dec9c85465ebad7f7606a25d7","run":"47124268691","batch":"B07","case":"teacher","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":755,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.strategyv2.R344B07EvolutionNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=originalTeacherTrainsAndRejectsWrongDependenciesAndLateInputs
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 0.325
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1
