@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "3fbb678dba6d83e524b1394a6ba33820daeb06e3",
+  "sourceCommit": "63b1748a560b6c256a538b7ad4b98d61d73bd295",
   "mode": "RELEASE",
   "fileMap": {
     "app/build/generated/r967/semantic_manifest.json": {
@@ -21,7 +21,7 @@
         "R344-043"
       ],
       "reason": "按原预约、固定校准、原签发和唯一决策入口运行正反例，读回实际决策、结算和拒绝。",
-      "blob": "90864a161a9012887f40b4f8d183ea11087118c3"
+      "blob": "d932fe1917e476eea2d9f79800841b731bdd89a9"
     },
     "app/src/androidTest/java/com/ethk3/novaonepro/R344B09QualificationNativeTest.java": {
       "issueIds": [
