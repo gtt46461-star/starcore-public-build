@@ -638,6 +638,23 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1'
           python3 -m pip install numpy==2.3.5 'cryptography>=41,<51'
           python3 -B "$RUNNER_TEMP/material/current-review/source/preflight_delivery.py" --repo app-source --android-sdk "$ANDROID_HOME" --baseline-apk "$RUNNER_TEMP/formal-033.apk" > "$RUNNER_TEMP/engineering/preflight.json"
+      - name: Preinstall and verify the B10 Android emulator before signing
+        if: env.R344_BATCH == 'B10'
+        shell: bash
+        run: |
+          set -euo pipefail
+          exec > >(tee "$RUNNER_TEMP/engineering/b10-emulator-sdk-install.log") 2>&1
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          for attempt in 1 2 3; do
+            echo "Android emulator SDK installation attempt $attempt"
+            if "$sdkmanager" --install emulator --channel=0 && "$ANDROID_HOME/emulator/emulator" -version; then
+              exit 0
+            fi
+            if (( attempt < 3 )); then
+              sleep 10
+            fi
+          done
+          exit 1
       - name: Verify original 211 installation and inherited source
         if: env.STARCORE_FIELD211_PLAN_ROOT != ''
         working-directory: app-source
