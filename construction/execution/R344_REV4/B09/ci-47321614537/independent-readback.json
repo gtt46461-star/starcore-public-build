@@ -1,0 +1,21 @@
+{
+  "run": "47321614537",
+  "artifactId": "15843405837",
+  "archiveSha256": "99fa09bd663c833324b184e22e79635f25019bc9f9a8c0ea827755d36970dd68",
+  "sourceCommit": "d609e61eb8992570c2c5738ee93b5ea320bea2a5",
+  "apkSha256": "a707922f50ba9414581e68e91e1f3b7a97328df1ddf95e1a15ab3351f9b36225",
+  "status": "FAILED_BEFORE_CHECK_AND_PUBLICATION",
+  "case": "A-B10-01b",
+  "reason": "Fixture models 10 MiB metadata headroom whereas current original configuration reserves 18 MiB before its 1,000,000,000 byte request.",
+  "members": {
+    "A-B10-01b-native.log": "84ac5f365a10c1600c65b827c65c77074c5dee51c3b2b202def8e425018f02c4",
+    "A-B10-01b-argv.json": "09092cff00f873a3847afe6253b9d22d3d073a369f947689224556363e72cfbc",
+    "b09-native-readbacks.json": "a55e56f2a7212c573a3c077a195755849cdfb0200c1f733e9c57ca7ba71dcc03",
+    "b02-field211-predecessor-upgrade.json": "f01153d90ae75cc7f099208bb6e15055208a7544357acccf910c3a0f463be069",
+    "field211-b01-low-space-before.json": "9c423d42b3d6238ac2287374d4b398f8061147e82e7b75cd0b7d7f082791de59",
+    "field211-b01-low-space.json": "61c4e0647caaadb3edfb9932031b6b6a1b42c9d666f981a1a1f436d79cffdc2b",
+    "b01-scenario-outcomes.json": "ce4fd1caacd6d9179a2831dc4e329999571d9e86d464a6625ed41ddde502f283",
+    "cover-install.json": "da4cb49782e481b6a34c73484d3c7b00e9d5e45d8f218c698654c97546f9e74f",
+    "b09-incumbent-process-stop.json": "d2c59f2a92df964c5e76f0dd3c2f01036854a556d52573b30a919d6b84f65ec9"
+  }
+}

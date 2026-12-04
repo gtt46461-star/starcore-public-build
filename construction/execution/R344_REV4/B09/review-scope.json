@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "d609e61eb8992570c2c5738ee93b5ea320bea2a5",
+  "sourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22",
   "mode": "RELEASE",
   "fileMap": {
     "app/build/generated/r967/semantic_manifest.json": {
@@ -28,8 +28,8 @@
         "R344-043",
         "R344-044"
       ],
-      "reason": "按原入口运行风险注册、证书拒绝、旧链交易结算和进程重启并验证工厂原件身份。",
-      "blob": "5142fd52b5193f4e390ec038ed83352786a1be2f"
+      "reason": "按原入口运行风险注册、证书拒绝、旧链交易结算和进程重启并验证工厂原件身份。 CTRL-03 保留 A-B10-01b 原生产空间预留、拒绝、文件保全和释放后再申请，夹具从现行配置读取元数据保留量。",
+      "blob": "03a8a56c6c69d70d852d9c7d6831dad6e4dfb6b4"
     },
     "app/src/androidTest/java/com/ethk3/novaonepro/r952/R343TrainingNativeTest.java": {
       "issueIds": [
@@ -50,7 +50,7 @@
         "R344-043"
       ],
       "reason": "按原版本事务和语义绑定提供本批候选身份。",
-      "blob": "004a13296137617ae9a2a1821617ec4dd77b4fd9"
+      "blob": "98a154679fde430e1d39b1babefffb2b7b3d9bb9"
     },
     "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java": {
       "issueIds": [
@@ -94,22 +94,22 @@
         "R344-043"
       ],
       "reason": "按原版本事务和语义绑定提供本批候选身份。",
-      "blob": "e370f3c930df2c0ae5e53094c351797b30b0d46b"
+      "blob": "0c2b634a248ba84156190dfceb6b28e3917fcde0"
     },
     "release/release_manifest.json": {
       "issueIds": [
         "R344-043"
       ],
       "reason": "按原版本事务和语义绑定提供本批候选身份。",
-      "blob": "af4f020a9ee7dcd83f5ac19faf1f9f43a907d333"
+      "blob": "ca9865821e1795d000ccc1ff332eae0c8c4d8d6c"
     },
     "tools/r342/ci_candidate_tests.py": {
       "issueIds": [
         "R344-043",
         "R344-044"
       ],
-      "reason": "在正式设备入口运行 B09 及共用报告、存储、调度、覆盖升级。",
-      "blob": "bf378afd7ce30a3dd7c55fdfc73be23700df34f3"
+      "reason": "在正式设备入口运行 B09 及共用报告、存储、调度、覆盖升级。 CTRL-03 在正式签名预验和累计回归中校验 A-B10-01b 原用例身份、实际选择器、写入和拒绝回执。",
+      "blob": "4ee5415d7cf1c4656c8d766a6088a641efa5daae"
     },
     "tools/r344/b09_qualification_cases.py": {
       "issueIds": [
@@ -140,7 +140,7 @@
         "R344-043"
       ],
       "reason": "按原版本事务和语义绑定提供本批候选身份。",
-      "blob": "d9d6145143219e421efb466dbc547cdefcf1311a"
+      "blob": "2585c7ca9fe3b00cd3314843c9a284b436ccfb28"
     },
     "app/src/main/java/com/ethk3/novaonepro/CandidateCalibrationR932.java": {
       "issueIds": [

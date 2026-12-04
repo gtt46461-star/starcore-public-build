@@ -1,0 +1,12 @@
+{
+  "apkSha256": "a707922f50ba9414581e68e91e1f3b7a97328df1ddf95e1a15ab3351f9b36225",
+  "attempt": 1,
+  "jobId": "1f3b2af6559cde0a92e5a70cf2628d4a79fdc52c998a915fbc079ec5797eff8e",
+  "originalJob": "371c2baf0446364c484123cb946c7ce44a0f2200290cac1d666c87a93bd016f5",
+  "prePressureKiB": 7449124,
+  "pressureKiB": 273948,
+  "reason": "REPORT_RESOURCE_WAIT|FREE_SPACE_RESERVE",
+  "revision": 1,
+  "sourceCommit": "d609e61eb8992570c2c5738ee93b5ea320bea2a5",
+  "stage": "PAUSED"
+}

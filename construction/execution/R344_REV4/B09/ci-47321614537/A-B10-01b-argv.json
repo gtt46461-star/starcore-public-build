@@ -1,0 +1,17 @@
+[
+  "adb",
+  "-s",
+  "emulator-5554",
+  "shell",
+  "am",
+  "instrument",
+  "-w",
+  "-r",
+  "-e",
+  "class",
+  "com.ethk3.novaonepro.r341.R341B10ContractTest#test_a_b10_01b",
+  "-e",
+  "r30Sandbox",
+  "r341_A_B10_01b_f30d0eee366fba072d74a68a2e4b7dda",
+  "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+]

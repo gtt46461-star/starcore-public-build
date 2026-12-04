@@ -1,0 +1,33 @@
+{
+  "schema": "STARCORE_R335_VERSION_JOURNAL_1",
+  "repo": "/workspace/r344-b09-mainline",
+  "stage": "B10",
+  "installedVersionObserved": 577311286,
+  "previousVersionCode": 577311286,
+  "versionCode": 577311287,
+  "versionName": "R34.2-B10-2026-12-04-577311287",
+  "files": [
+    {
+      "path": "release/release_manifest.json",
+      "beforeSha256": "5563f1b9cfdd39fd3a4589df5c1dccf2969bd222e654389887c053cfeaf5b62f",
+      "afterSha256": "6688f87795fabb33abd7ae0bb909ec166249e8d191ede99ca1355834e0165f3c"
+    },
+    {
+      "path": "release/release_identity.properties",
+      "beforeSha256": "73778eebb9179143f8858510942a41a7fb73f2dd106f2088f58eca9c0c4fded8",
+      "afterSha256": "278eeedc2c781160ad5fce31855a27a65b4f190078c863ff9a9bd4c5ca71ef96"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReleaseManifestR926.java",
+      "beforeSha256": "5e0a5b05287c1c0f5d617c8ec2b73aef253651e0b75f1c4b4957cc0bd717c180",
+      "afterSha256": "e5b5500c150003148423c61fac5b9fe2170bc04a6ebbe50ce99d91d80022549a"
+    },
+    {
+      "path": "verification/r36-stubs/com/ethk3/novaonepro/BuildConfig.java",
+      "beforeSha256": "3ffbb8416e623dad3d41fb04ff0b300558238dcfe3da8173ee14459af8abfa72",
+      "afterSha256": "66dd886a92e7527de8e8deb8409a55b7d6e5ffb9ee394b6acbc295931a37b25b"
+    }
+  ],
+  "scope": "VERSION_IDENTITY_ONLY_NOT_BUILD_OR_ACCEPTANCE",
+  "publishedVersionObserved": 577311286
+}

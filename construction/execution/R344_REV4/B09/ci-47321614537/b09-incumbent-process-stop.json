@@ -1,0 +1,18 @@
+{
+  "apkSha256": "a707922f50ba9414581e68e91e1f3b7a97328df1ddf95e1a15ab3351f9b36225",
+  "argv": [
+    "adb",
+    "-s",
+    "emulator-5554",
+    "shell",
+    "am",
+    "force-stop",
+    "com.starcore.research.r13"
+  ],
+  "batch": "B09",
+  "exitCode": 0,
+  "run": "47321614537",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "sourceCommit": "d609e61eb8992570c2c5738ee93b5ea320bea2a5",
+  "sourceTree": "37a36930d76bf1146e2d042f1e95def241a2aab1"
+}
