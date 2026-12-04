@@ -1,0 +1,55 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R343TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.r952.R343TrainingNativeTest:
+INSTRUMENTATION_STATUS: test=originalModernPublisherReachesTheExactRuntimeAndSettlement
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"batch":"B09","run":"47307809010","sourceCommit":"7e27efe22e61889d969524dc87ece887cc88224b","sourceTree":"bf387e05e211629af828471eda214b91e8ae114f","apkSha256":"1f7e1bdfacfb79de129159f513aa3b9925870a3d2194be00972cebfe3479ba1e","case":"modern-mainline","executionId":"0713138322924b5bb9895408a24ad0f8","caseId":"B09-modern-mainline","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R343TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: fixture adds ordered observations after the original history
+	at com.ethk3.novaonepro.Field173NativeEvidence$Checks.require(Field173NativeEvidence.java:43)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.appendPeerDevelopmentHistory(R343TrainingNativeTest.java:354)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.verifyShortPeerHistory(R343TrainingNativeTest.java:225)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.lambda$originalModernPublisherReachesTheExactRuntimeAndSettlement$7(R343TrainingNativeTest.java:199)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest$$ExternalSyntheticLambda22.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.originalModernPublisherReachesTheExactRuntimeAndSettlement(R343TrainingNativeTest.java:181)
+
+INSTRUMENTATION_STATUS: stream=
+Error in originalModernPublisherReachesTheExactRuntimeAndSettlement(com.ethk3.novaonepro.r952.R343TrainingNativeTest):
+java.lang.AssertionError: fixture adds ordered observations after the original history
+	at com.ethk3.novaonepro.Field173NativeEvidence$Checks.require(Field173NativeEvidence.java:43)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.appendPeerDevelopmentHistory(R343TrainingNativeTest.java:354)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.verifyShortPeerHistory(R343TrainingNativeTest.java:225)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.lambda$originalModernPublisherReachesTheExactRuntimeAndSettlement$7(R343TrainingNativeTest.java:199)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest$$ExternalSyntheticLambda22.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.originalModernPublisherReachesTheExactRuntimeAndSettlement(R343TrainingNativeTest.java:181)
+
+INSTRUMENTATION_STATUS: test=originalModernPublisherReachesTheExactRuntimeAndSettlement
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 78.485
+There was 1 failure:
+1) originalModernPublisherReachesTheExactRuntimeAndSettlement(com.ethk3.novaonepro.r952.R343TrainingNativeTest)
+java.lang.AssertionError: fixture adds ordered observations after the original history
+	at com.ethk3.novaonepro.Field173NativeEvidence$Checks.require(Field173NativeEvidence.java:43)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.appendPeerDevelopmentHistory(R343TrainingNativeTest.java:354)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.verifyShortPeerHistory(R343TrainingNativeTest.java:225)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.lambda$originalModernPublisherReachesTheExactRuntimeAndSettlement$7(R343TrainingNativeTest.java:199)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest$$ExternalSyntheticLambda22.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.originalModernPublisherReachesTheExactRuntimeAndSettlement(R343TrainingNativeTest.java:181)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

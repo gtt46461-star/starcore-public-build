@@ -1,0 +1,17 @@
+{
+  "run": "47307809010",
+  "artifact": 15827633223,
+  "sourceCommit": "7e27efe22e61889d969524dc87ece887cc88224b",
+  "apkSha256": "1f7e1bdfacfb79de129159f513aa3b9925870a3d2194be00972cebfe3479ba1e",
+  "scope": "DEVICE_ORIGINAL_ONLY",
+  "issue": "R344-043",
+  "failedPhase": "ENGINEERING_DEVELOPMENT_FIXTURE_CLOCK",
+  "reason": "fixture adds ordered observations after the original history",
+  "archiveSha256": "c0468295ba9070eaf9e764c558eca089fd0bb27dc5fac386e0880afbf1304619",
+  "originals": {
+    "b09-native-modern-mainline.log": "d24ebb8ee5eb84581952c7d41f956700f482b9e7d95f0c9190803bf27a074cd5",
+    "b09-native-readbacks.json": "77cf8d11821fdfff6dddff5cee7de5472c889378bde63c0cf46170d5742c673c",
+    "b09-preflight-after.txt": "55000d94d65ed254b6cecca95d8c0bc650ecde63cf7e465e66da3c159ceb178f",
+    "b09-preflight-installed.txt": "0e110cdc3b0477f7d68f2fc6ab3ec58ba3b1c13e2b3e04aa7b0d17723fdb2a16"
+  }
+}
