@@ -107,6 +107,13 @@ def catalog(plan, repo):
                          "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/ReportMetadataExportDeviceTest.java"]
     runner_files += [p.relative_to(repo).as_posix() for p in sorted((repo/"tools/r344/share-reader").rglob('*'))
                      if p.is_file() and p.suffix in (".java",".xml")]
+    b09=pin["repairBatch"] == "B09"
+    qualification_runner="tools/r344/b09_qualification_cases.py"
+    if b09:
+        runner_files += [qualification_runner,
+                         "app/src/androidTest/java/com/ethk3/novaonepro/R344B09QualificationNativeTest.java",
+                         "app/src/androidTest/java/com/ethk3/novaonepro/R342QualificationTestCases.java",
+                         "app/src/androidTest/java/com/ethk3/novaonepro/r952/R343TrainingNativeTest.java"]
     b08=pin["repairBatch"] == "B08"
     matrix_runner="tools/r344/b08_matrix_cases.py"
     if b08:
@@ -149,6 +156,9 @@ def catalog(plan, repo):
                                         "signed-report-resume-raw.zip.cms"]}},
             "runnerSourceSha256":{p:digest((repo/p).read_bytes()) for p in runner_files},
             "originalInventories":contract_inventory(plan)}
+    if b09:
+        result["runners"][qualification_runner]={"layer":"DISPOSABLE_API34_INSTALLED_SIGNED_APK","entry":android,
+            "outputs":["b09-native-readbacks.json","field211-b09-registry-valid.json","field211-b09-registry-errors.json"]}
     if b08:
         result["runners"][matrix_runner]={"layer":"DISPOSABLE_API34_INSTALLED_SIGNED_APK","entry":android,
             "outputs":["b08-projections.json","chart-ui-frames.jsonl","table-page-navigation.jsonl",

@@ -3,10 +3,13 @@ package com.ethk3.novaonepro;
 import static org.junit.Assert.*;
 import android.content.Context;
 import android.database.Cursor;
+import android.database.DatabaseUtils;
 import android.database.sqlite.SQLiteDatabase;
+import android.os.SystemClock;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 
 public final class R342QualificationTestCases {
     private R342QualificationTestCases() {}
@@ -66,26 +69,23 @@ public final class R342QualificationTestCases {
         String target = TargetIssueResolver.next(base.issue).targetIssue;
         String bundle = V51ChecksumEngine.sha256("ENGINEERING_B09_CHAMPION_BUNDLE");
         String selector = SelectionEvidenceContractR929.installedPolicy().hash;
-        String input = V51ChecksumEngine.sha256("ENGINEERING_B09_CHAMPION_INPUT|" + target);
-        String champion = V51ChecksumEngine.sha256("ENGINEERING_B09_CHAMPION|" + target + '|' + input);
         // Start at the durable champion boundary. This receipt is isolated fixture input; the
         // production allocator, score, predraw, data clock, raw CAL and advancement all run normally.
         store.coordinatorR36().runAtomicWriteOrThrowF01("ENGINEERING_B09_CHAMPION", tx -> {
             FixedResearchWindowR932.schema(tx);
             GlobalResearchScheduleR932.schema(tx);
-            tx.execSQL("INSERT INTO " + FixedResearchWindowR932.CHAMPION + " VALUES(?,?,?,?,1,1,2,3,?,?)",
-                    new Object[]{target, bundle, input, selector, champion, System.currentTimeMillis()});
+            putFixtureChampion(tx,target,bundle,selector);
+            String wrongSelector=V51ChecksumEngine.sha256("ENGINEERING_B09_WRONG_SELECTOR");
             assertEquals("CAPTURE_CHAMPION_MISSING_OR_AMBIGUOUS", assertThrows(IllegalStateException.class,
-                    () -> GlobalResearchScheduleR932.reserveUnscheduledFrozenCP11(tx, target, bundle, champion)).getMessage());
+                    () -> GlobalResearchScheduleR932.reserveUnscheduledFrozenCP11(tx, target, bundle, wrongSelector)).getMessage());
             checks.equal(1, GlobalResearchScheduleR932.reserveUnscheduledFrozenCP11(tx, target, bundle, selector),
                     "Original scheduler grants one reservation without a certificate or formal window");
             return true;
         });
-        DeferredEvidenceSnapshotR36.Snapshot snapshot = new DeferredEvidenceSnapshotR36.Snapshot(
-                target, base.issue, input, bundle, input, input, input, "", "", 0, 0,
-                0, false, false, "", List.of(), List.of(), List.of(), List.of());
+        DeferredEvidenceSnapshotR36.Snapshot snapshot = captureSnapshot(target,base.issue,bundle);
         checks.equal(1, FrozenCandidateAdapterR958.captureReservedCP12(store, snapshot), "Original capture commits");
         checks.equal(0, FrozenCandidateAdapterR958.captureReservedCP12(store, snapshot), "Reservation replay is idle");
+        String study;
         try (Cursor row = db.rawQuery(
                 "SELECT o.study_hash,o.prediction_hash,o.frozen_at,r.next_issue,o.hit,f.record_hash,s.captured_n,r.state"
                         + " FROM " + CandidateCalibrationR932.OBS + " o JOIN " + CandidateCalibrationR932.STUDY
@@ -104,7 +104,8 @@ public final class R342QualificationTestCases {
             checks.equal(CandidateCalibrationR932.QualificationState.UNFITTED,
                     CandidateCalibrationR932.qualificationForStudyCP12(db, row.getString(0)).state,
                     "First observation has no fitted or qualified model");
-            checks.record("rawStudy", row.getString(0));
+            study=row.getString(0);
+            checks.record("rawStudy", study);
             checks.record("rawPredraw", row.getString(1));
             checks.record("frozenArtifact", frozen.modelHash);
             checks.record("rawTarget", target);
@@ -120,5 +121,93 @@ public final class R342QualificationTestCases {
             }
         }
         checks.record("formalCounts",formalCounts);
+        exerciseCompleteCalibration(store,checks,study,frozen,base.issue,target,bundle,selector);
+    }
+
+    private static String championInput(String target) {
+        return V51ChecksumEngine.sha256("ENGINEERING_B09_CHAMPION_INPUT|" + target);
+    }
+
+    private static void putFixtureChampion(SQLiteDatabase tx,String target,String bundle,String selector) {
+        String input=championInput(target);
+        String champion=V51ChecksumEngine.sha256("ENGINEERING_B09_CHAMPION|" + target + '|' + input);
+        tx.execSQL("INSERT INTO " + FixedResearchWindowR932.CHAMPION + " VALUES(?,?,?,?,1,1,2,3,?,?)",
+                new Object[]{target,bundle,input,selector,champion,System.currentTimeMillis()});
+    }
+
+    private static DeferredEvidenceSnapshotR36.Snapshot captureSnapshot(String target,String base,String bundle) {
+        String input=championInput(target);
+        return new DeferredEvidenceSnapshotR36.Snapshot(target,base,input,bundle,input,input,input,"","","",0,0,
+                0,false,false,"",List.of(),List.of(),List.of(),List.of());
+    }
+
+    private static void exerciseCompleteCalibration(DbStore store,Field173NativeEvidence.Checks checks,String study,
+                                                    FrozenCandidateAdapterR958.Frozen frozen,String base,String target,
+                                                    String bundle,String selector) throws Exception {
+        SQLiteDatabase db=store.readable();
+        Random fixture=new Random(344043L);
+        for(int observation=0;observation<CandidateCalibrationR932.OBSERVATIONS;observation++){
+            if(observation>0){
+                String issue=target;
+                store.coordinatorR36().runAtomicWriteOrThrowF01("ENGINEERING_B09_NEXT_CHAMPION",tx -> {
+                    putFixtureChampion(tx,issue,bundle,selector);
+                    return 0;
+                });
+                checks.equal(1,FrozenCandidateAdapterR958.captureReservedCP12(store,captureSnapshot(issue,base,bundle)),
+                        "due original CAL capture " + observation);
+            }
+            // Draws come from a fixed seed independent of the candidate and its predictions.
+            // Their synthetic labels enter only the isolated engineering database.
+            SystemClock.sleep(5);
+            Models.Draw draw=new Models.Draw();
+            draw.issue=target;
+            draw.openTime=System.currentTimeMillis();
+            draw.fetchTime=draw.openTime+1;
+            for(int i=0;i<10;i++)draw.numbers[i]=i+1;
+            for(int i=9;i>0;i--){
+                int j=fixture.nextInt(i+1), value=draw.numbers[j];
+                draw.numbers[j]=draw.numbers[i];
+                draw.numbers[i]=value;
+            }
+            checks.equal(1,store.saveDraws(List.of(draw)),"actual original settlement input " + observation);
+            if(observation%12==11||observation==CandidateCalibrationR932.OBSERVATIONS-1)
+                FixedResearchWindowR932.maintain(store);
+            base=target;
+            target=TargetIssueResolver.next(target).targetIssue;
+        }
+        CandidateCalibrationR932.fitOne(store);
+        String calibration, modelJson;
+        try(Cursor fit=db.rawQuery("SELECT model_hash,model_json FROM " + CandidateCalibrationR932.MODEL
+                + " WHERE study_hash=?",new String[]{study})){
+            checks.require(fit.moveToFirst(),"owner published the immutable calibration model");
+            calibration=fit.getString(0);
+            modelJson=fit.getString(1);
+        }
+        checks.equal(V51ChecksumEngine.sha256(modelJson),calibration,"original model hash");
+        org.json.JSONObject model=new org.json.JSONObject(modelJson);
+        checks.require(model.getString("fit_last").compareTo(model.getString("embargo_issue"))<0,
+                "120 fitting issues finish before the embargo");
+        checks.require(model.getString("embargo_issue").compareTo(model.getString("validation_first"))<0,
+                "120 validation issues follow the embargo");
+        long exactLabels=DatabaseUtils.longForQuery(db,"SELECT count(*) FROM "+CandidateCalibrationR932.OBS
+                +" WHERE study_hash=? AND hit IN (0,1)",new String[]{study});
+        checks.equal(241L,exactLabels,"every fixed CAL label reopened from the original settlement");
+        CandidateCalibrationR932.Qualification quality=CandidateCalibrationR932.qualificationForStudyCP12(db,study);
+        checks.equal(model.getString("quality_state"),quality.state.name(),"stored fit and immutable quality agree");
+        checks.equal(0L,DatabaseUtils.longForQuery(db,"SELECT count(*) FROM "+ResearchPlatformStoreR929.TABLE_CERTIFICATE,
+                null),"a 241-row raw calibration has no automatic certificate");
+        if(!quality.qualified()){
+            assertEquals("F05_CAL_SCOPE_QUALITY",assertThrows(IllegalStateException.class,
+                    ()->CertifiedPredictionR974.prepareExactCalibrationScopeGateF05(
+                            db,frozen.id,frozen.structure,bundle,selector,frozen.modelHash,calibration)).getMessage());
+        }
+        checks.record("calibrationModel",calibration);
+        checks.record("settledCalibrationLabels",exactLabels);
+        checks.record("calibrationQualityState",quality.state.name());
+        checks.record("calibrationQualityReason",quality.reason);
+        checks.record("fitLast",model.getString("fit_last"));
+        checks.record("embargo",model.getString("embargo_issue"));
+        checks.record("validationFirst",model.getString("validation_first"));
+        checks.record("validationLast",model.getString("validation_last"));
     }
 }

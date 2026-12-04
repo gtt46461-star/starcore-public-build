@@ -71,10 +71,14 @@ def native_readback(raw, case, expected):
         require(len({v["exceptionFingerprint"] for v in errors.values()}) == len(errors),
                 "B09_REGISTRY_IDENTICAL_FAILURES")
     elif case == "raw-calibration":
-        require(all(digest(values[k]) for k in ("rawStudy", "rawPredraw", "frozenArtifact"))
+        require(all(digest(values[k]) for k in ("rawStudy", "rawPredraw", "frozenArtifact", "calibrationModel"))
                 and re.fullmatch(r"[0-9]{12}",values["rawTarget"])
                 and len(values["formalCounts"]) == 4 and set(values["formalCounts"].values()) == {0},
                 "B09_RAW_OBSERVATION_BEFORE_FORMAL")
+        require(values["settledCalibrationLabels"] == 241
+                and values["fitLast"] < values["embargo"] < values["validationFirst"] < values["validationLast"]
+                and values["calibrationQualityState"] in ("CALIBRATION_QUALIFIED","FITTED_BUT_NOT_QUALIFIED")
+                and bool(values["calibrationQualityReason"]), "B09_FULL_CALIBRATION_SPLIT")
     elif case == "incumbent-settlement":
         require(role == "ENGINEERING_INCUMBENT_SU2" and values["tradeId"] > 0 and values["terminalAt"] > 0
                 and all(digest(values[k]) for k in ("predictionProof","authorization","settlement"))

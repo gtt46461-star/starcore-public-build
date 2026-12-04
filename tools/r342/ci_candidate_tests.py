@@ -772,6 +772,19 @@ def main():
         current211 = owner211.bound(ROOT, build=build)
         baseline_identity = owner211.baseline()
     if os.environ.get("R344_ENGINEERING_PREFLIGHT") == "1":
+        if current211 is not None and current211["repairBatch"] == "B09" and stage == "B10":
+            sys.path.insert(0,str(ROOT / "tools/r344"))
+            from b09_qualification_cases import observe_native
+            require("Success" in adb(serial,"install",apk),"B09_PREFLIGHT_APK_INSTALL")
+            before=installed(serial,originals/"b09-preflight-installed.txt")
+            require(before["apkSha256"]==build["apkSha256"],"B09_PREFLIGHT_WRONG_APK")
+            tests,=(ROOT/"app/build/outputs/apk/androidTest/debug").glob("*.apk")
+            require("Success" in adb(serial,"install","-r","-t",tests),"B09_PREFLIGHT_TEST_INSTALL")
+            try:
+                observe_native(serial,build,originals)
+            finally:
+                require(installed(serial,originals/"b09-preflight-after.txt")==before,"B09_PREFLIGHT_INSTALL_CHANGED")
+            return
         if current211 is not None and current211["repairBatch"] == "B08" and stage == "B09":
             sys.path.insert(0,str(ROOT / "tools/r344"))
             from b08_matrix_cases import observe_projections
