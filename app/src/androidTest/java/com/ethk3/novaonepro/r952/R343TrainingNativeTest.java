@@ -268,7 +268,7 @@ public final class R343TrainingNativeTest {
 
     private static String registerAtomControl(DbStore store,Field173NativeEvidence.Checks checks,
                                               CandidateAstR952.Family family,int highDigit,int lowDigit,double threshold)
-            throws java.io.IOException,org.json.JSONException {
+            throws Exception {
         // Only the engineering proposal is supplied by the fixture. The existing owner
         // prepares the actual input file, registers training, then freezes its own model.
         CandidateAstR952 ast=atomControlGraph(store.readable(),family,highDigit,lowDigit,threshold);
