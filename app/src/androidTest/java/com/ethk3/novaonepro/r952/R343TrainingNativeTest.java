@@ -240,7 +240,7 @@ public final class R343TrainingNativeTest {
         AtomSpecCP4 atom=foundation.specs.stream().filter(s->s.atomId.equals(original.source)).findFirst().orElseThrow();
         java.util.Map<String,Object> root=StrictCanonicalJson.readObject(foundation.ast.canonical.substring(5));
         List<java.util.Map<String,Object>> nodes=new ArrayList<>();
-        nodes.add(controlNode("n0","ATOM",atom.outputType,atom.atomId,List.of()));
+        nodes.add(controlNode("n0","ATOM",original.valueType.name(),atom.atomId,List.of()));
         nodes.add(controlNode("n1","NUMERIC_TO_DOUBLE","DOUBLE","",List.of("n0")));
         nodes.add(controlNode("n2","CONSTANT","DOUBLE","",List.of(),1));
         nodes.add(controlNode("n3","CONSTANT","DOUBLE","",List.of(),20));
