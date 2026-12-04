@@ -238,7 +238,8 @@ public final class R343TrainingNativeTest {
                                                     int highDigit,int lowDigit,double threshold) {
         ModernFamilyFactoryCP12.Proposal foundation=ModernFamilyFactoryCP12.prepare(db,family,0);
         com.ethk3.novaonepro.TypedAtomMoleculeGraphR930.NodeSpec original=foundation.ast.graphSpec.nodes.get(0);
-        AtomSpecCP4 atom=foundation.specs.stream().filter(s->s.atomId.equals(original.source)).findFirst().orElseThrow();
+        AtomSpecCP4 atom=foundation.specs.stream().filter(s->s.atomId.equals(original.source)).findFirst()
+                .orElseThrow(() -> new IllegalStateException("B09_ORIGINAL_ATOM_SPEC_MISSING"));
         java.util.Map<String,Object> root=StrictCanonicalJson.readObject(foundation.ast.canonical.substring(5));
         List<java.util.Map<String,Object>> nodes=new ArrayList<>();
         nodes.add(controlNode("n0","ATOM",original.valueType.name(),atom.atomId,List.of()));
