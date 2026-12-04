@@ -176,6 +176,11 @@ public final class R343TrainingNativeTest {
         proveCreatedFamily(com.ethk3.novaonepro.R342QualificationTestCases::captureQualifiedEngineeringCalibration);
     }
 
+    @Test
+    public void originalModernPublisherReachesTheExactRuntimeAndSettlement() throws Exception {
+        proveCreatedFamily(com.ethk3.novaonepro.R342QualificationTestCases::exerciseModernPublisherAndMainline);
+    }
+
     @FunctionalInterface
     private interface AfterFreeze {
         void verify(DbStore store,Field173NativeEvidence.Checks checks) throws Exception;

@@ -23,6 +23,7 @@ METHODS = {
     "publisher-reject": NATIVE + "originalR27CalendarAndModernPublisherRejectMissingEvidence",
     "raw-calibration": "r952.R343TrainingNativeTest#freshlyFrozenFamilyStartsRawCalibrationWithoutAFormalWindow",
     "qualified-calibration": "r952.R343TrainingNativeTest#frozenFamilyQualifiesExactCalibrationOnPredeclaredEngineeringOutcomes",
+    "modern-mainline": "r952.R343TrainingNativeTest#originalModernPublisherReachesTheExactRuntimeAndSettlement",
     "incumbent-settlement": NATIVE + "incumbentCertifiedLaneCommitsAndSettlesItsTradeOnce",
     "incumbent-restart": NATIVE + "incumbentSettlementSurvivesRealProcessRestart",
     "factory-registered": NATIVE + "registersAllCurrentSourceFactoryOriginalsAndRefusesSubstitutions",
@@ -76,7 +77,7 @@ def native_readback(raw, case, expected):
                     and bool(value["recordLocator"]) and bool(value["stage"]), "B09_REGISTRY_DIAGNOSTIC:" + name)
         require(len({v["exceptionFingerprint"] for v in errors.values()}) == len(errors),
                 "B09_REGISTRY_IDENTICAL_FAILURES")
-    elif case in ("raw-calibration","qualified-calibration"):
+    elif case in ("raw-calibration","qualified-calibration","modern-mainline"):
         require(all(digest(values[k]) for k in ("rawStudy", "rawPredraw", "frozenArtifact", "calibrationModel"))
                 and re.fullmatch(r"[0-9]{12}",values["rawTarget"])
                 and len(values["formalCounts"]) == 4 and set(values["formalCounts"].values()) == {0},
@@ -87,10 +88,15 @@ def native_readback(raw, case, expected):
                 and quality in ("CALIBRATION_QUALIFIED","FITTED_BUT_NOT_QUALIFIED")
                 and bool(values["calibrationQualityReason"])==(quality=="FITTED_BUT_NOT_QUALIFIED"),
                 "B09_FULL_CALIBRATION_SPLIT")
-        if case=="qualified-calibration":
+        if case in ("qualified-calibration","modern-mainline"):
             require(quality=="CALIBRATION_QUALIFIED" and digest(values["exactCalibrationScope"])
                     and values["controlledOutcomeProtocol"]=="ENGINEERING_ONLY_AFTER_FREEZE_FOUR_OF_FIVE",
                     "B09_EXACT_QUALIFIED_CALIBRATION")
+        if case=="modern-mainline":
+            require(values["modernFutureDenominator"]==360 and values["modernTradeId"]>0
+                    and re.fullmatch(r"[0-9]{12}",values["modernTarget"])
+                    and all(digest(values[x]) for x in ("modernCertificate","modernPredrawProof","modernSettlement")),
+                    "B09_EXACT_MODERN_AUTHORIZATION_SETTLEMENT")
     elif case == "incumbent-settlement":
         require(role == "ENGINEERING_INCUMBENT_SU2" and values["tradeId"] > 0 and values["terminalAt"] > 0
                 and all(digest(values[k]) for k in ("predictionProof","authorization","settlement"))
@@ -165,7 +171,8 @@ def observe_native(serial, build, output, factory=None):
                 result.check_returncode()
                 write_json(output/"b09-incumbent-process-stop.json",
                            dict(candidate, argv=stop, exitCode=result.returncode, sha256=sha(result.stdout)))
-            process = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=900)
+            timeout=1800 if case=="modern-mainline" else 900
+            process = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout)
             code = process.returncode
             (output/name).write_bytes(process.stdout)
             process.check_returncode()
