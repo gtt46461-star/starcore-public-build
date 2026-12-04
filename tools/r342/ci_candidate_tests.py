@@ -382,6 +382,9 @@ def observe_b09_preview(serial, apk, build, output, *, modern_only=False):
     tests,=(ROOT/"app/build/outputs/apk/androidTest/debug").glob("*.apk")
     require("Success" in adb(serial,"install","-r","-t",tests),"B09_PREFLIGHT_TEST_INSTALL")
     try:
+        if modern_only:
+            run_inherited_android_case(serial, Path(os.environ['STARCORE_R341_PLAN_ROOT']),
+                                       build['sourceCommit'], output, 'A-B10-01b')
         observe_native(serial,build,output,modern_only=modern_only)
     finally:
         require(installed(serial,output/"b09-preflight-after.txt")==before,"B09_PREFLIGHT_INSTALL_CHANGED")
@@ -672,6 +675,22 @@ def run_inherited_android_case(serial, plan, source, originals, case):
                       check=True).stdout)
     selector = next(x.split('=', 1)[1] for x in argv if x.startswith('-Pandroid.testInstrumentationRunnerArguments.class='))
     scope = next(x.split('=', 1)[1] for x in argv if x.startswith('-Pandroid.testInstrumentationRunnerArguments.r30Sandbox='))
+    if case == 'A-B10-01b':
+        require(selector == 'com.ethk3.novaonepro.r341.R341B10ContractTest#test_a_b10_01b',
+                'INHERITED_STORAGE_SELECTOR_CHANGED')
+        compatible = ('com.ethk3.novaonepro.R344B09QualificationNativeTest'
+                      '#parallelPhysicalReservationUsesCurrentReportHeadroom')
+        row = run_android_case(serial, source, originals, case_id=case, selector=compatible, scope=scope)
+        require(row['selected_class'] + '#' + row['selected_method'] == compatible
+                and row['oldFixtureRefusal'] == row['parallelRefusal'] == 'FREE_SPACE_RESERVE'
+                and row['productionMetadataBytes'] > row['previousFixtureMetadataBytes']
+                and row['requestedBytes'] == 1_000_000_000 and row['preservedBytes'] == 8192,
+                'INHERITED_STORAGE_RESERVATION_READBACK')
+        write_json(originals / (case + '-selector-compatibility.json'),
+                   {'case': case, 'sourceCommit': source, 'planSelector': selector,
+                    'executedSelector': compatible, 'reason': 'PRODUCTION_REPORT_METADATA_HEADROOM',
+                    'readbackSha256': sha(originals / (case + '-events.json'))})
+        return
     run_android_case(serial, source, originals, case_id=case, selector=selector, scope=scope)
 
 

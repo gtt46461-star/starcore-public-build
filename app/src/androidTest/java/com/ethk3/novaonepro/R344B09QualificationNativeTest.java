@@ -1,10 +1,12 @@
 package com.ethk3.novaonepro;
 
+import android.content.Context;
 import android.database.Cursor;
 import android.database.DatabaseUtils;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.CancellationSignal;
 import android.os.SystemClock;
+import android.util.Log;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import com.ethk3.novaonepro.strategyv2.EvidenceContractStoreR31;
@@ -18,8 +20,10 @@ import com.ethk3.novaonepro.strategyv2.RuntimeSchemaR26;
 import com.ethk3.novaonepro.strategyv2.SchemaR27;
 import com.ethk3.novaonepro.strategyv2.StatsR27;
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -29,9 +33,80 @@ import java.util.zip.ZipFile;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
+
 @RunWith(AndroidJUnit4.class)
 public final class R344B09QualificationNativeTest {
     private static final String REGISTRY="r31-risk-contract";
+
+    @Test public void parallelPhysicalReservationUsesCurrentReportHeadroom() throws Exception {
+        Context app = InstrumentationRegistry.getInstrumentation().getTargetContext().getApplicationContext();
+        String scope = InstrumentationRegistry.getArguments().getString("r30Sandbox");
+        assertTrue(scope != null && app.getApplicationInfo().dataDir.endsWith(
+                "/r30-instrumentation/" + scope + "/" + app.getPackageName()));
+        Map<String, Object> event = new LinkedHashMap<>();
+        event.put("case_id", "A-B10-01b");
+        event.put("source_commit", BuildConfig.SOURCE_COMMIT_R26);
+        event.put("runner", InstrumentationRegistry.getInstrumentation().getClass().getName());
+        event.put("selected_class", getClass().getName());
+        event.put("selected_method", "parallelPhysicalReservationUsesCurrentReportHeadroom");
+        event.put("r30Sandbox", scope);
+        event.put("r31qRealService", false);
+        event.put("target_data_dir", app.getApplicationInfo().dataDir);
+        event.put("package", ReleaseManifestR926.APPLICATION_ID);
+        event.put("event", "CASE_ENTER");
+        Log.i("STARCORE_R341", "R341_INSTRUMENTATION " + JsonR27.write(event));
+
+        File root = Files.createTempDirectory(app.getCacheDir().toPath(), "r344-reservation-").toFile();
+        File saved = new File(root, "files/job-a/partial");
+        StorageBudgetR31.Config config = StorageBudgetR31.Config.production();
+        StorageBudgetR31.Category category = StorageBudgetR31.Category.REPORT_WORKSPACE;
+        long envelope = 1_000_000_000L;
+        long oldHeadroom = 10 * StorageBudgetR31.MiB;
+        long[] free = {config.freeFloor + oldHeadroom + envelope};
+        StorageBudgetR31 budget = new StorageBudgetR31(root, config, ignored -> free[0]);
+        try (StorageBudgetR31.Reservation ignored = budget.reserve("report-a", 1, category, "files/job-a", envelope, true)) {
+            fail("The superseded 10 MiB fixture must not admit the first report");
+        } catch (StorageBudgetR31.Rejected expected) {
+            assertEquals("FREE_SPACE_RESERVE", expected.reason);
+            assertEquals(config.metadataHeadroom, expected.admissionFactsB01.get("metadataHeadroomBytes"));
+            event.put("oldFixtureRefusal", expected.reason);
+        }
+
+        free[0] = config.freeFloor + config.metadataHeadroom + envelope;
+        try (StorageBudgetR31.Reservation first = budget.reserve("report-a", 1, category, "files/job-a", envelope, true)) {
+            assertEquals(envelope, first.maximumGrowthBytes());
+            first.beforeChunk(8192);
+            File partialDirectory = saved.getParentFile();
+            assertTrue(partialDirectory.isDirectory() || partialDirectory.mkdirs());
+            try (FileOutputStream output = new FileOutputStream(saved)) {
+                output.write(new byte[8192]);
+                output.getFD().sync();
+            }
+            first.reconcile();
+            try (StorageBudgetR31.Reservation ignored = budget.reserve("report-b", 2, category, "files/job-b", envelope, true)) {
+                fail("The first report's reserved growth cannot be promised to the second report");
+            } catch (StorageBudgetR31.Rejected expected) {
+                assertEquals("FREE_SPACE_RESERVE", expected.reason);
+                assertTrue(((Number) expected.admissionFactsB01.get("outstandingBytes")).longValue() > 0);
+                event.put("parallelRefusal", expected.reason);
+            }
+            assertEquals(8192, saved.length());
+            assertEquals(0, budget.recoverReservations());
+        }
+        try (StorageBudgetR31.Reservation second = budget.reserve("report-b", 2, category, "files/job-b", envelope, true)) {
+            assertEquals(envelope, second.maximumGrowthBytes());
+            assertEquals(8192, Files.readAllBytes(saved.toPath()).length);
+        }
+        event.put("productionMetadataBytes", config.metadataHeadroom);
+        event.put("previousFixtureMetadataBytes", oldHeadroom);
+        event.put("requestedBytes", envelope);
+        event.put("preservedBytes", saved.length());
+        event.put("event", "CASE_ASSERTIONS_COMPLETE");
+        Log.i("STARCORE_R341", "R341_INSTRUMENTATION " + JsonR27.write(event));
+    }
 
     @Test public void incumbentCertifiedLaneCommitsAndSettlesItsTradeOnce() throws Exception {
         Field173NativeEvidence.run((app, checks) -> {
