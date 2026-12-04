@@ -1,0 +1,13 @@
+{
+  "run": "47367468136",
+  "artifactId": "15858547638",
+  "archiveSha256": "67a8d701416a5e01e9fcaab2ac152d576aca42860ca632d859d064e1b0202343",
+  "sourceCommit": "36dfee2a00ed33e8fbee391558b404d4ab6f5026",
+  "apkSha256": "ece6ca3ca084383dd6f94ac5ee81dd66cdfc9f2a6dcd520bd459b19aa33007e8",
+  "card": "R344-045",
+  "case": "opportunities",
+  "nativeExitCode": 0,
+  "status": "READ_SNAPSHOT_BEFORE_OLDER_ANDROID_OPTIONAL_RUNTIME_REFUSAL",
+  "actualRefusal": "NO_SUCH_METHOD_DESUGARED_OPTIONAL_NOARG_OR_ELSE_THROW",
+  "logSha256": "53b001d994ff10e5dcc500271ad5b1469b297bcbc8b538ddac86f0b7646f0aff"
+}

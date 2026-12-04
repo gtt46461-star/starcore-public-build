@@ -1,0 +1,49 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B10CoverageNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.R344B10CoverageNativeTest:
+INSTRUMENTATION_STATUS: test=persistedPredictionAttemptsReconcileByTargetAndExportBothMetricLayers
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"apkSha256":"ece6ca3ca084383dd6f94ac5ee81dd66cdfc9f2a6dcd520bd459b19aa33007e8","batch":"B10","case":"opportunities","caseId":"B10-opportunities","executionId":"64df9ebd605943e6904f0ea01b694e24","run":"47367468136","sourceCommit":"36dfee2a00ed33e8fbee391558b404d4ab6f5026","sourceTree":"1f9c4b3a2825a849d3be6892a6d1d20f06e029f2","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B10CoverageNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.NoSuchMethodError: No virtual method orElseThrow()Ljava/lang/Object; in class Lj$/util/Optional; or its super classes (declaration of 'j$.util.Optional' appears in /data/app/~~uhw-_lEdis9FbO7ufKfP4w==/com.starcore.research.r13-wQFSzsFO2a_y2CC04ud1gA==/base.apk!classes2.dex)
+	at com.ethk3.novaonepro.R344B10CoverageNativeTest.metric(R344B10CoverageNativeTest.java:194)
+	at com.ethk3.novaonepro.R344B10CoverageNativeTest.lambda$persistedPredictionAttemptsReconcileByTargetAndExportBothMetricLayers$2(R344B10CoverageNativeTest.java:89)
+	at com.ethk3.novaonepro.R344B10CoverageNativeTest$$ExternalSyntheticLambda4.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.R344B10CoverageNativeTest.persistedPredictionAttemptsReconcileByTargetAndExportBothMetricLayers(R344B10CoverageNativeTest.java:37)
+
+INSTRUMENTATION_STATUS: stream=
+Error in persistedPredictionAttemptsReconcileByTargetAndExportBothMetricLayers(com.ethk3.novaonepro.R344B10CoverageNativeTest):
+java.lang.NoSuchMethodError: No virtual method orElseThrow()Ljava/lang/Object; in class Lj$/util/Optional; or its super classes (declaration of 'j$.util.Optional' appears in /data/app/~~uhw-_lEdis9FbO7ufKfP4w==/com.starcore.research.r13-wQFSzsFO2a_y2CC04ud1gA==/base.apk!classes2.dex)
+	at com.ethk3.novaonepro.R344B10CoverageNativeTest.metric(R344B10CoverageNativeTest.java:194)
+	at com.ethk3.novaonepro.R344B10CoverageNativeTest.lambda$persistedPredictionAttemptsReconcileByTargetAndExportBothMetricLayers$2(R344B10CoverageNativeTest.java:89)
+	at com.ethk3.novaonepro.R344B10CoverageNativeTest$$ExternalSyntheticLambda4.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.R344B10CoverageNativeTest.persistedPredictionAttemptsReconcileByTargetAndExportBothMetricLayers(R344B10CoverageNativeTest.java:37)
+
+INSTRUMENTATION_STATUS: test=persistedPredictionAttemptsReconcileByTargetAndExportBothMetricLayers
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 87.91
+There was 1 failure:
+1) persistedPredictionAttemptsReconcileByTargetAndExportBothMetricLayers(com.ethk3.novaonepro.R344B10CoverageNativeTest)
+java.lang.NoSuchMethodError: No virtual method orElseThrow()Ljava/lang/Object; in class Lj$/util/Optional; or its super classes (declaration of 'j$.util.Optional' appears in /data/app/~~uhw-_lEdis9FbO7ufKfP4w==/com.starcore.research.r13-wQFSzsFO2a_y2CC04ud1gA==/base.apk!classes2.dex)
+	at com.ethk3.novaonepro.R344B10CoverageNativeTest.metric(R344B10CoverageNativeTest.java:194)
+	at com.ethk3.novaonepro.R344B10CoverageNativeTest.lambda$persistedPredictionAttemptsReconcileByTargetAndExportBothMetricLayers$2(R344B10CoverageNativeTest.java:89)
+	at com.ethk3.novaonepro.R344B10CoverageNativeTest$$ExternalSyntheticLambda4.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.R344B10CoverageNativeTest.persistedPredictionAttemptsReconcileByTargetAndExportBothMetricLayers(R344B10CoverageNativeTest.java:37)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "36dfee2a00ed33e8fbee391558b404d4ab6f5026",
+  "sourceCommit": "9e1cbd3cbc126e17b43153b1f458598dad246b4e",
   "mode": "RELEASE",
   "fileMap": {
     "app/build/generated/r967/semantic_manifest.json": {
@@ -20,15 +20,15 @@
       "issueIds": [
         "R344-045"
       ],
-      "reason": "在签名隔离库经原事件写入、提交后记录及报告读取完成正反证据。 用原 R26、SU1、SU2、R27 迁移事务准备隔离库，读取原事务提交后的回执。",
-      "blob": "1c5f35575ba21c22d5f1e5029211f04830c0f9a1"
+      "reason": "在签名隔离库经原事件写入、提交后记录及报告读取完成正反证据。 用原 R26、SU1、SU2、R27 迁移事务准备隔离库，读取原事务提交后的回执。 使用签名 Android 兼容的按键逐项读取。",
+      "blob": "e0a480df30e27c74a116fcf8121834d124cc4150"
     },
     "app/src/main/java/com/ethk3/novaonepro/ReleaseManifestR926.java": {
       "issueIds": [
         "R344-045"
       ],
       "reason": "由原版本事务或语义生成器绑定本批签名候选身份。",
-      "blob": "5846b0ecc420d6968c3f53a6c1b4629aa17f088e"
+      "blob": "3467595d3a18490a606517ebe0878e8a2ba24fa6"
     },
     "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricEvaluatorR29.java": {
       "issueIds": [
@@ -77,14 +77,14 @@
         "R344-045"
       ],
       "reason": "由原版本事务或语义生成器绑定本批签名候选身份。",
-      "blob": "ac660329fe31d766b7a99d8b0e1881e85bd66fb9"
+      "blob": "0a7695226d3f5ac883f1be7949ca6a6fb074c3b9"
     },
     "release/release_manifest.json": {
       "issueIds": [
         "R344-045"
       ],
       "reason": "由原版本事务或语义生成器绑定本批签名候选身份。",
-      "blob": "95527a266ed5f22e5e4325f47c2176080c92cfab"
+      "blob": "2897b336f3e9df20ac466e3bc3587e57bb4cb557"
     },
     "tools/r342/ci_candidate_tests.py": {
       "issueIds": [
@@ -119,7 +119,7 @@
         "R344-045"
       ],
       "reason": "由原版本事务或语义生成器绑定本批签名候选身份。",
-      "blob": "ca73eb83be606139f2e49de116a03e6cfa84edac"
+      "blob": "f114828d222d80db2006085d89b286bb8ea03a27"
     }
   },
   "issues": {
