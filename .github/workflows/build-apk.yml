@@ -502,7 +502,7 @@ jobs:
   r342-candidate-build:
     if: ${{ github.repository == 'gtt46461-star/starcore-public-build' && github.ref == 'refs/heads/construction/r27-20261028' && !contains(github.event.head_commit.message, '[B04 reopen signed preflight]') && !contains(github.event.head_commit.message, '[B01 report navigation]') && !contains(github.event.head_commit.message, '[B01 resume signed candidate]') && !contains(github.event.head_commit.message, '[B07 resume signed candidate]') && (github.event_name == 'push' || inputs.r342_batch != '') }}
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ (contains(github.event.head_commit.message, '[B07 evolution]') || contains(github.event.head_commit.message, '[B08 research]') || contains(github.event.head_commit.message, '[B09 qualification]')) && 300 || (contains(github.event.head_commit.message, '[B06 training]') || contains(github.event.head_commit.message, '[B10 coverage]')) && 175 || 100 }}
+    timeout-minutes: ${{ (contains(github.event.head_commit.message, '[B07 evolution]') || contains(github.event.head_commit.message, '[B08 research]') || contains(github.event.head_commit.message, '[B09 qualification]') || contains(github.event.head_commit.message, '[B11 delivery]')) && 300 || (contains(github.event.head_commit.message, '[B06 training]') || contains(github.event.head_commit.message, '[B10 coverage]')) && 175 || 100 }}
     permissions:
       actions: read
       contents: read
@@ -638,12 +638,12 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1'
           python3 -m pip install numpy==2.3.5 'cryptography>=41,<51'
           python3 -B "$RUNNER_TEMP/material/current-review/source/preflight_delivery.py" --repo app-source --android-sdk "$ANDROID_HOME" --baseline-apk "$RUNNER_TEMP/formal-033.apk" > "$RUNNER_TEMP/engineering/preflight.json"
-      - name: Preinstall and verify the B10 Android emulator before signing
-        if: env.R344_BATCH == 'B10'
+      - name: Preinstall and verify the Android emulator before signing
+        if: ${{ env.R344_BATCH == 'B10' || env.R344_BATCH == 'B11' }}
         shell: bash
         run: |
           set -euo pipefail
-          exec > >(tee "$RUNNER_TEMP/engineering/b10-emulator-sdk-install.log") 2>&1
+          exec > >(tee "$RUNNER_TEMP/engineering/emulator-sdk-install.log") 2>&1
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends libpulse0
           sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
@@ -756,8 +756,19 @@ jobs:
             '{sourceCommit:$source,dispatchCommit:$dispatch,command:$command,exitCode:$exitCode,xmlSha256:$xmlSha256}' \
             > "$RUNNER_TEMP/engineering/lint-release-receipt.json"
           exit "$rc"
-      - name: Enable KVM for the first B09 or B10 signed check
-        if: ${{ (env.R344_BATCH == 'B09' || env.R344_BATCH == 'B10') && steps.rev4.outputs.preflight == 'false' }}
+      - name: Reopen the cumulative published APK history on the final clean source
+        if: env.R344_BATCH == 'B11'
+        working-directory: app-source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          apks=(app/build/outputs/apk/release/*.apk)
+          [[ ${#apks[@]} -eq 1 ]]
+          python3 -B tools/r344/b11_delivery_cases.py --ledger "$R344_LEDGER" +            --output "$RUNNER_TEMP/engineering" --build "$RUNNER_TEMP/build/CI_BUILD_RECEIPT.json" +            --apk "${apks[0]}" --sdk-tools "$ANDROID_HOME/build-tools/36.0.0"
+      - name: Enable KVM for the first signed native checks
+        if: ${{ (env.R344_BATCH == 'B09' || env.R344_BATCH == 'B10' || env.R344_BATCH == 'B11') && steps.rev4.outputs.preflight == 'false' }}
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
@@ -824,9 +835,35 @@ jobs:
             ${{ runner.temp }}/engineering/b10-b09-*.json
             ${{ runner.temp }}/engineering/b10-mainline-preflight-*.txt
           if-no-files-found: warn
+      - name: Verify the original certificate and settlement path on the final signed APK
+        id: b11_mainline_first
+        if: ${{ env.R344_BATCH == 'B11' && steps.rev4.outputs.preflight == 'false' }}
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: default
+          cores: 4
+          disable-animations: true
+          disk-size: 8G
+          ram-size: 4096M
+          script: python3 -B app-source/tools/r342/ci_candidate_tests.py --b11-mainline-first
+      - name: Preserve the signed B11 mainline originals
+        if: ${{ always() && (steps.b11_mainline_first.outcome == 'success' || steps.b11_mainline_first.outcome == 'failure') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: b11-mainline-first-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/engineering/b11-native-modern-mainline.log
+            ${{ runner.temp }}/engineering/b11-signed-native-cases.json
+            ${{ runner.temp }}/engineering/b11-mainline-*.txt
+            ${{ runner.temp }}/engineering/b11-mainline-installation.json
+          if-no-files-found: warn
       - name: Verify candidate-bound repair guard, dispatch, semantic, writer and lint regressions
         if: ${{ steps.rev4.outputs.ledger != '' && steps.rev4.outputs.preflightReplayRun == '' }}
         working-directory: app-source
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           python3 -m pip install PyYAML==6.0.2
           python3 -B "$R344_REVIEW_INPUTS/probes/verify_controls.py"
@@ -837,18 +874,18 @@ jobs:
           path: app-source/app/build/outputs/apk/androidTest/debug/*.apk
           if-no-files-found: error
       - name: Retain the signed original for concurrent device readback
-        if: ${{ (env.R344_BATCH == 'B06' || env.R344_BATCH == 'B07' || env.R344_BATCH == 'B08' || env.R344_BATCH == 'B09' || env.R344_BATCH == 'B10') && steps.rev4.outputs.ledger != '' }}
+        if: ${{ (env.R344_BATCH == 'B06' || env.R344_BATCH == 'B07' || env.R344_BATCH == 'B08' || env.R344_BATCH == 'B09' || env.R344_BATCH == 'B10' || env.R344_BATCH == 'B11') && steps.rev4.outputs.ledger != '' }}
         uses: actions/upload-artifact@v4
         continue-on-error: true
         with:
-          name: ${{ env.R344_BATCH == 'B10' && 'b10' || env.R344_BATCH == 'B09' && 'b09' || env.R344_BATCH == 'B08' && 'b08' || env.R344_BATCH == 'B07' && 'b07' || 'b06' }}-pre-device-original-${{ github.run_id }}
+          name: ${{ env.R344_BATCH == 'B11' && 'b11' || env.R344_BATCH == 'B10' && 'b10' || env.R344_BATCH == 'B09' && 'b09' || env.R344_BATCH == 'B08' && 'b08' || env.R344_BATCH == 'B07' && 'b07' || 'b06' }}-pre-device-original-${{ github.run_id }}
           path: |
             ${{ runner.temp }}/build/CI_BUILD_RECEIPT.json
             app-source/app/build/outputs/apk/release/*.apk
           compression-level: 0
           if-no-files-found: warn
       - name: Enable KVM for the disposable Android emulator
-        if: ${{ (env.R344_BATCH != 'B09' && env.R344_BATCH != 'B10') || steps.rev4.outputs.preflight != 'false' }}
+        if: ${{ (env.R344_BATCH != 'B09' && env.R344_BATCH != 'B10' && env.R344_BATCH != 'B11') || steps.rev4.outputs.preflight != 'false' }}
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
@@ -877,7 +914,7 @@ jobs:
           script: |
             if [ -f app-source/release/field173_plan_binding.json ]; then python3 -B dispatch/.github/scripts/r343-integration-probes.py --startup-first; fi
       - name: Expose closed device logs while the signed suite continues
-        if: contains(github.event.head_commit.message, '[B06 training]') || contains(github.event.head_commit.message, '[B07 evolution]') || contains(github.event.head_commit.message, '[B08 research]') || contains(github.event.head_commit.message, '[B09 qualification]') || contains(github.event.head_commit.message, '[B10 coverage]')
+        if: contains(github.event.head_commit.message, '[B06 training]') || contains(github.event.head_commit.message, '[B07 evolution]') || contains(github.event.head_commit.message, '[B08 research]') || contains(github.event.head_commit.message, '[B09 qualification]') || contains(github.event.head_commit.message, '[B10 coverage]') || contains(github.event.head_commit.message, '[B11 delivery]')
         continue-on-error: true
         run: |
           set -eu
@@ -892,7 +929,9 @@ jobs:
           const { setTimeout: delay } = require('node:timers/promises');
           const inputDir = path.join(process.env.RUNNER_TEMP, 'engineering');
           const client = new DefaultArtifactClient();
-          const files = process.env.R344_BATCH === 'B10'
+          const files = process.env.R344_BATCH === 'B11'
+            ? ['b11-native-installed-identity.log', 'b11-native-coverage-timeline.log', 'b11-saf-report-original.json']
+            : process.env.R344_BATCH === 'B10'
             ? ['b10-timeline-native.log', 'b10-report-coverage-originals.json']
             : process.env.R344_BATCH === 'B09'
             ? ['registry','clock','publisher-reject','raw-calibration','qualified-calibration','modern-mainline',
