@@ -1,0 +1,14 @@
+{
+  "scope": "SIGNED_ENGINEERING_PREFLIGHT_BUILD",
+  "run": "47260560513",
+  "source": "74d584766d7326b0232eca4bc6e08fd24395054d",
+  "tree": "028f9ce9d854a6b80d65e2b671ddb1480df73604",
+  "apkSha256": "232150b3d846627056428eb3af6aa3e55e3b52951c88ab3c0663c73d115a6a5f",
+  "versionCode": 577311275,
+  "bytes": 30078444,
+  "artifactId": 15807960377,
+  "hostRefusalArtifactId": 15806402857,
+  "signerSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+  "deviceAcceptance": "NOT_RUN_HOST_REFUSAL",
+  "recovery": "EXACT_ARCHIVED_BYTES_NATIVE_DIAGNOSIS"
+}
