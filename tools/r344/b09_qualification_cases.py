@@ -22,6 +22,7 @@ METHODS = {
     "clock": NATIVE + "originalCalibrationAndSettlementFencesRejectCrossedIdentity",
     "publisher-reject": NATIVE + "originalR27CalendarAndModernPublisherRejectMissingEvidence",
     "raw-calibration": "r952.R343TrainingNativeTest#freshlyFrozenFamilyStartsRawCalibrationWithoutAFormalWindow",
+    "qualified-calibration": "r952.R343TrainingNativeTest#frozenFamilyQualifiesExactCalibrationOnPredeclaredEngineeringOutcomes",
     "incumbent-settlement": NATIVE + "incumbentCertifiedLaneCommitsAndSettlesItsTradeOnce",
     "incumbent-restart": NATIVE + "incumbentSettlementSurvivesRealProcessRestart",
     "factory-registered": NATIVE + "registersAllCurrentSourceFactoryOriginalsAndRefusesSubstitutions",
@@ -75,7 +76,7 @@ def native_readback(raw, case, expected):
                     and bool(value["recordLocator"]) and bool(value["stage"]), "B09_REGISTRY_DIAGNOSTIC:" + name)
         require(len({v["exceptionFingerprint"] for v in errors.values()}) == len(errors),
                 "B09_REGISTRY_IDENTICAL_FAILURES")
-    elif case == "raw-calibration":
+    elif case in ("raw-calibration","qualified-calibration"):
         require(all(digest(values[k]) for k in ("rawStudy", "rawPredraw", "frozenArtifact", "calibrationModel"))
                 and re.fullmatch(r"[0-9]{12}",values["rawTarget"])
                 and len(values["formalCounts"]) == 4 and set(values["formalCounts"].values()) == {0},
@@ -86,6 +87,10 @@ def native_readback(raw, case, expected):
                 and quality in ("CALIBRATION_QUALIFIED","FITTED_BUT_NOT_QUALIFIED")
                 and bool(values["calibrationQualityReason"])==(quality=="FITTED_BUT_NOT_QUALIFIED"),
                 "B09_FULL_CALIBRATION_SPLIT")
+        if case=="qualified-calibration":
+            require(quality=="CALIBRATION_QUALIFIED" and digest(values["exactCalibrationScope"])
+                    and values["controlledOutcomeProtocol"]=="ENGINEERING_ONLY_AFTER_FREEZE_FOUR_OF_FIVE",
+                    "B09_EXACT_QUALIFIED_CALIBRATION")
     elif case == "incumbent-settlement":
         require(role == "ENGINEERING_INCUMBENT_SU2" and values["tradeId"] > 0 and values["terminalAt"] > 0
                 and all(digest(values[k]) for k in ("predictionProof","authorization","settlement"))

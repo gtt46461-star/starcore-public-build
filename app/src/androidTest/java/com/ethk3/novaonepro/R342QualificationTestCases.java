@@ -52,6 +52,16 @@ public final class R342QualificationTestCases {
     /** Run after the fixture produced its own numeric DEV artifact and committed the real R958 freeze. */
     public static void captureRawCalibrationFromFrozenFamily(DbStore store, Field173NativeEvidence.Checks checks)
             throws Exception {
+        captureCalibration(store,checks,false);
+    }
+
+    public static void captureQualifiedEngineeringCalibration(DbStore store,Field173NativeEvidence.Checks checks)
+            throws Exception {
+        captureCalibration(store,checks,true);
+    }
+
+    private static void captureCalibration(DbStore store,Field173NativeEvidence.Checks checks,
+                                           boolean controlledOutcomes) throws Exception {
         SQLiteDatabase db = store.readable();
         String frozenId;
         try (Cursor row = db.rawQuery("SELECT candidate_id FROM " + ResearchEvaluationRunR967.EVAL, null)) {
@@ -67,7 +77,9 @@ public final class R342QualificationTestCases {
         for (int i = 0; i < base.numbers.length; i++) base.numbers[i] = i + 1;
         checks.equal(1, store.saveDraws(List.of(base)), "Fixture advances canonical history by one real store commit");
         String target = TargetIssueResolver.next(base.issue).targetIssue;
-        String bundle = V51ChecksumEngine.sha256("ENGINEERING_B09_CHAMPION_BUNDLE");
+        String bundle = controlledOutcomes
+                ? ModelBundleRuntimeR932.current().hash
+                : V51ChecksumEngine.sha256("ENGINEERING_B09_CHAMPION_BUNDLE");
         String selector = SelectionEvidenceContractR929.installedPolicy().hash;
         // Start at the durable champion boundary. This receipt is isolated fixture input; the
         // production allocator, score, predraw, data clock, raw CAL and advancement all run normally.
@@ -121,7 +133,7 @@ public final class R342QualificationTestCases {
             }
         }
         checks.record("formalCounts",formalCounts);
-        exerciseCompleteCalibration(store,checks,study,frozen,base.issue,target,bundle,selector);
+        exerciseCompleteCalibration(store,checks,study,frozen,base.issue,target,bundle,selector,controlledOutcomes);
     }
 
     private static String championInput(String target) {
@@ -143,7 +155,7 @@ public final class R342QualificationTestCases {
 
     private static void exerciseCompleteCalibration(DbStore store,Field173NativeEvidence.Checks checks,String study,
                                                     FrozenCandidateAdapterR958.Frozen frozen,String base,String target,
-                                                    String bundle,String selector) throws Exception {
+                                                    String bundle,String selector,boolean controlledOutcomes) throws Exception {
         SQLiteDatabase db=store.readable();
         Random fixture=new Random(344043L);
         for(int observation=0;observation<CandidateCalibrationR932.OBSERVATIONS;observation++){
@@ -156,8 +168,8 @@ public final class R342QualificationTestCases {
                 checks.equal(1,FrozenCandidateAdapterR958.captureReservedCP12(store,captureSnapshot(issue,base,bundle)),
                         "due original CAL capture " + observation);
             }
-            // Draws come from a fixed seed independent of the candidate and its predictions.
-            // Their synthetic labels enter only the isolated engineering database.
+            // Both streams are confined to the isolated engineering DB. The control
+            // outcome schedule is fixed before the experiment and assigned after each freeze.
             SystemClock.sleep(5);
             Models.Draw draw=new Models.Draw();
             draw.issue=target;
@@ -169,6 +181,7 @@ public final class R342QualificationTestCases {
                 draw.numbers[j]=draw.numbers[i];
                 draw.numbers[i]=value;
             }
+            if(controlledOutcomes)applyPredeclaredOutcome(db,study,draw,observation%5!=4);
             checks.equal(1,store.saveDraws(List.of(draw)),"actual original settlement input " + observation);
             if(observation%12==11||observation==CandidateCalibrationR932.OBSERVATIONS-1)
                 FixedResearchWindowR932.maintain(store);
@@ -196,7 +209,16 @@ public final class R342QualificationTestCases {
         checks.equal(model.getString("quality_state"),quality.state.name(),"stored fit and immutable quality agree");
         checks.equal(0L,DatabaseUtils.longForQuery(db,"SELECT count(*) FROM "+ResearchPlatformStoreR929.TABLE_CERTIFICATE,
                 null),"a 241-row raw calibration has no automatic certificate");
-        if(!quality.qualified()){
+        if(controlledOutcomes) {
+            checks.require(quality.qualified(),"controlled calibration fit must qualify: "
+                    +quality.reason+" ece="+quality.ece+" brier="+quality.brier);
+            CertificateBundleServiceR929.GateObservation scope=
+                    CertifiedPredictionR974.prepareExactCalibrationScopeGateF05(
+                            db,frozen.id,frozen.structure,bundle,selector,frozen.modelHash,calibration);
+            checks.require(scope.pass,"real F05 projection accepts this original signed CAL source");
+            checks.record("exactCalibrationScope",scope.sourceHash);
+            checks.record("controlledOutcomeProtocol","ENGINEERING_ONLY_AFTER_FREEZE_FOUR_OF_FIVE");
+        } else if(!quality.qualified()){
             assertEquals("F05_CAL_SCOPE_QUALITY",assertThrows(IllegalStateException.class,
                     ()->CertifiedPredictionR974.prepareExactCalibrationScopeGateF05(
                             db,frozen.id,frozen.structure,bundle,selector,frozen.modelHash,calibration)).getMessage());
@@ -209,5 +231,24 @@ public final class R342QualificationTestCases {
         checks.record("embargo",model.getString("embargo_issue"));
         checks.record("validationFirst",model.getString("validation_first"));
         checks.record("validationLast",model.getString("validation_last"));
+    }
+
+    private static void applyPredeclaredOutcome(SQLiteDatabase db,String study,Models.Draw draw,boolean hit) {
+        try(Cursor row=db.rawQuery("SELECT position,n1,n2,n3,hit FROM "+CandidateCalibrationR932.OBS
+                +" WHERE study_hash=? AND target_issue=?",new String[]{study,draw.issue})){
+            assertTrue("fixture outcome follows a committed prediction",row.moveToFirst());
+            assertEquals(-1,row.getInt(4));
+            int target=row.getInt(0)-1;
+            int n1=row.getInt(1),n2=row.getInt(2),n3=row.getInt(3);
+            for(int i=0;i<10;i++){
+                int value=draw.numbers[i];
+                if((value==n1||value==n2||value==n3)==hit){
+                    draw.numbers[i]=draw.numbers[target];
+                    draw.numbers[target]=value;
+                    return;
+                }
+            }
+        }
+        throw new AssertionError("could not produce the predeclared controlled outcome");
     }
 }

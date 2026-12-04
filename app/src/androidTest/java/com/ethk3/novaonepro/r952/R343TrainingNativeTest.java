@@ -163,15 +163,25 @@ public final class R343TrainingNativeTest {
 
     @Test
     public void createdFamilyMakesProgressThroughTheExistingTrainingOwner() throws Exception {
-        proveCreatedFamily(false);
+        proveCreatedFamily(null);
     }
 
     @Test
     public void freshlyFrozenFamilyStartsRawCalibrationWithoutAFormalWindow() throws Exception {
-        proveCreatedFamily(true);
+        proveCreatedFamily(com.ethk3.novaonepro.R342QualificationTestCases::captureRawCalibrationFromFrozenFamily);
     }
 
-    private void proveCreatedFamily(boolean captureCalibration) throws Exception {
+    @Test
+    public void frozenFamilyQualifiesExactCalibrationOnPredeclaredEngineeringOutcomes() throws Exception {
+        proveCreatedFamily(com.ethk3.novaonepro.R342QualificationTestCases::captureQualifiedEngineeringCalibration);
+    }
+
+    @FunctionalInterface
+    private interface AfterFreeze {
+        void verify(DbStore store,Field173NativeEvidence.Checks checks) throws Exception;
+    }
+
+    private void proveCreatedFamily(AfterFreeze afterFreeze) throws Exception {
         Field173NativeEvidence.run((app, checks) -> {
             R342DevelopmentTestCases.independentFamilyRegistration(app);
             DbStore store = new DbStore(app);
@@ -248,8 +258,7 @@ public final class R343TrainingNativeTest {
                     checks.record("evaluationFreeze", evaluation.getString(0));
                     checks.require(!evaluation.moveToNext(), "The same task cannot publish a second freeze");
                 }
-                if (captureCalibration)
-                    com.ethk3.novaonepro.R342QualificationTestCases.captureRawCalibrationFromFrozenFamily(store, checks);
+                if (afterFreeze!=null) afterFreeze.verify(store,checks);
                 database(checks, store.readable(), store.getLatestDrawIssue());
             } finally {
                 store.close();
