@@ -805,7 +805,8 @@ jobs:
           const inputDir = path.join(process.env.RUNNER_TEMP, 'engineering');
           const client = new DefaultArtifactClient();
           const files = process.env.R344_BATCH === 'B09'
-            ? ['registry','clock','raw-calibration','incumbent-settlement'].map(k => 'b09-native-' + k + '.log')
+            ? ['registry','clock','publisher-reject','raw-calibration','qualified-calibration','modern-mainline',
+               'incumbent-settlement','incumbent-restart','factory-registered'].map(k => 'b09-native-' + k + '.log')
             : process.env.R344_BATCH === 'B08'
             ? ['gallery-current','gallery-rejected','chart-kinds','allocation','atom','matrices','su2','cost','table','r11','r18'].map(k => 'b08-native-' + k + '.log')
             : process.env.R344_BATCH === 'B07'
