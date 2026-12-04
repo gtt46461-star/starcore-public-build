@@ -1,0 +1,229 @@
+{
+  "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7",
+  "commands": [
+    {
+      "argv": [
+        "/workspace/starcore-environment/venv/bin/python",
+        "-B",
+        "/workspace/r344-state/construction/execution/R344_REV4/B10/probes/verify_f15_query.py",
+        "/workspace/r344-b10-coverage"
+      ],
+      "exitCode": 0,
+      "original": "b08-f15-checkpoint-sql.log"
+    },
+    {
+      "argv": [
+        "/workspace/starcore-environment/venv/bin/python",
+        "-B",
+        "/workspace/r344-state/construction/execution/R344_REV4/B10/probes/cancel_campaign_entry.py",
+        "/workspace/r344-b10-coverage",
+        "/tmp/r344-b10-291-controls/build/CI_BUILD_RECEIPT.json"
+      ],
+      "exitCode": 0,
+      "original": "b02-cancel-campaign-entry.log"
+    },
+    {
+      "argv": [
+        "/workspace/starcore-environment/venv/bin/python",
+        "-B",
+        "/workspace/r344-plan-b01b/construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4/validation/test_batch_guard.py",
+        "--result-json",
+        "/tmp/r344-b10-291-controls/engineering/guard-regressions.json"
+      ],
+      "exitCode": 0,
+      "original": "guard-regressions.log"
+    },
+    {
+      "argv": [
+        "/workspace/starcore-environment/venv/bin/python",
+        "-B",
+        "/workspace/r344-state/construction/execution/R344_REV4/B10/probes/current_semantics.py",
+        "/workspace/r344-b10-coverage",
+        "/workspace/r344-plan-b01b/construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4"
+      ],
+      "exitCode": 0,
+      "original": "current-semantics.log"
+    },
+    {
+      "argv": [
+        "/workspace/starcore-environment/venv/bin/python",
+        "-B",
+        "/workspace/r344-state/construction/execution/R344_REV4/B10/probes/dispatch_recovery.py",
+        "/workspace/r344-dispatch"
+      ],
+      "exitCode": 0,
+      "original": "dispatch-recovery.json"
+    },
+    {
+      "argv": [
+        "bash",
+        "gradlew",
+        "--no-daemon",
+        "--max-workers=4",
+        "-Pr312Development=true",
+        ":app:testDebugUnitTest",
+        "--tests",
+        "*Field173WriterFaultSnapshotScopeTest"
+      ],
+      "exitCode": 0,
+      "original": "writer-projection.log"
+    },
+    {
+      "argv": [
+        "bash",
+        "gradlew",
+        "--no-daemon",
+        "--max-workers=4",
+        "-Pr312Development=true",
+        ":app:testDebugUnitTest",
+        "--tests",
+        "*R344B02StorageContractTest"
+      ],
+      "exitCode": 0,
+      "original": "b02-storage-junit.log"
+    },
+    {
+      "argv": [
+        "bash",
+        "gradlew",
+        "--no-daemon",
+        "--max-workers=4",
+        "-Pr312Development=true",
+        ":app:testDebugUnitTest",
+        "--tests",
+        "*R344B03SchedulerContractTest",
+        "--tests",
+        "*R31PreparedWriteContractTest"
+      ],
+      "exitCode": 0,
+      "original": "b03-scheduler-junit.log"
+    },
+    {
+      "argv": [
+        "/workspace/starcore-environment/venv/bin/python",
+        "-B",
+        "/workspace/r344-state/construction/execution/R344_REV4/B10/probes/scheduler_jdbc.py",
+        "--repo",
+        "/workspace/r344-b10-coverage",
+        "--output",
+        "/tmp/r344-b10-291-controls/engineering/b03-jdbc-readback.json"
+      ],
+      "exitCode": 0,
+      "original": "b03-current-jdbc.log"
+    },
+    {
+      "argv": [
+        "bash",
+        "gradlew",
+        "--no-daemon",
+        "--max-workers=4",
+        "-Pr312Development=true",
+        ":app:testDebugUnitTest",
+        "--tests",
+        "*R344B04RealtimeContractTest"
+      ],
+      "exitCode": 0,
+      "original": "b04-realtime-junit.log"
+    },
+    {
+      "argv": [
+        "bash",
+        "gradlew",
+        "--no-daemon",
+        "--max-workers=4",
+        "-Pr312Development=true",
+        ":app:testDebugUnitTest",
+        "--tests",
+        "*R344B05CheckpointContractTest"
+      ],
+      "exitCode": 0,
+      "original": "b05-checkpoint-junit.log"
+    },
+    {
+      "argv": [
+        "bash",
+        "gradlew",
+        "--no-daemon",
+        "--max-workers=4",
+        "-Pr312Development=true",
+        ":app:testDebugUnitTest",
+        "--tests",
+        "*R344B06TrainingContractTest"
+      ],
+      "exitCode": 0,
+      "original": "b06-training-junit.log"
+    },
+    {
+      "argv": [
+        "bash",
+        "gradlew",
+        "--no-daemon",
+        "--max-workers=4",
+        "-Pr312Development=true",
+        ":app:testDebugUnitTest",
+        "--tests",
+        "*R344B07EvolutionContractTest"
+      ],
+      "exitCode": 0,
+      "original": "b07-evolution-junit.log"
+    },
+    {
+      "argv": [
+        "bash",
+        "gradlew",
+        "--no-daemon",
+        "--max-workers=4",
+        "-Pr312Development=true",
+        ":app:testDebugUnitTest",
+        "--tests",
+        "*R344B08MatrixContractTest"
+      ],
+      "exitCode": 0,
+      "original": "b08-matrix-junit.log"
+    },
+    {
+      "argv": [
+        "bash",
+        "gradlew",
+        "--no-daemon",
+        "--max-workers=4",
+        "-Pr312Development=true",
+        ":app:testDebugUnitTest",
+        "--tests",
+        "*R31FullFactoryProductionTest",
+        "--tests",
+        "*R27QualityTest",
+        "--tests",
+        "*QualificationCalendarBoundaryR34Test",
+        "--tests",
+        "*R344B09QualificationContractTest",
+        "--tests",
+        "*R344B10CoverageContractTest",
+        "--tests",
+        "*RepairIssueTimelineR30Test",
+        "--tests",
+        "*R30IssueTimelineTest"
+      ],
+      "exitCode": 0,
+      "original": "b10-coverage-junit.log"
+    },
+    {
+      "argv": [
+        "bash",
+        "gradlew",
+        "--no-daemon",
+        "--max-workers=4",
+        "-Pr312Development=true",
+        ":app:lintDebug"
+      ],
+      "exitCode": 1,
+      "original": "lint-injected.log"
+    }
+  ],
+  "lintInjectedErrors": [
+    "UnusedResources",
+    "HardcodedText"
+  ],
+  "lintRejectedExitCode": 1,
+  "fixtureSha256": "36e00d9512d205a12453edc9bae0a1a6de6ff6aac91fd7f171a1350baffa4cdb"
+}

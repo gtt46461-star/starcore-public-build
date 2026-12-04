@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/workspace/r344-state/construction/execution/R344_REV4/B10/probes/scheduler_jdbc.py", line 58, in <module>
+    run(["javac","-cp",cp,"-d",scratch,probes/"PlaceholderReadback.java"])
+  File "/workspace/r344-state/construction/execution/R344_REV4/B10/probes/scheduler_jdbc.py", line 25, in run
+    if proc.returncode!=expected:raise RuntimeError(raw[-2200:].decode(errors="replace"))
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Picked up JAVA_TOOL_OPTIONS:  -Dhttp.proxyHost=proxy -Dhttp.proxyPort=8080 -Dhttps.proxyHost=proxy -Dhttps.proxyPort=8080 -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStorePassword=changeit
+error: file not found: /workspace/r344-state/construction/execution/R344_REV4/B10/probes/PlaceholderReadback.java
+Usage: javac <options> <source files>
+use --help for a list of possible options
+

@@ -1,0 +1,18 @@
+{
+  "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7",
+  "scope": "LOCAL_HOST_CONTROL_REOPEN",
+  "commands": 17,
+  "junitTests": 69,
+  "junitSuites": 15,
+  "guardTests": 50,
+  "expectedLintExitCode": 1,
+  "observedLintErrors": [
+    "UnusedResources",
+    "HardcodedText"
+  ],
+  "historicalRows": {
+    "CARDS_CURRENT_INVENTORY": 299,
+    "REQUIREMENTS_CURRENT_INVENTORY": 1832
+  },
+  "historicalSha256": "eda7be2765bbe484468edad4f1bef5d84bc359c9fee8a17f763c8cb2c732e26a"
+}
