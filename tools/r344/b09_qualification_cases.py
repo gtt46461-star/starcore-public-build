@@ -1,6 +1,7 @@
 """Reopen qualification originals captured through the signed Android owners."""
 import base64
 import hashlib
+from importlib.util import module_from_spec, spec_from_file_location
 import io
 import json
 import math
@@ -11,10 +12,22 @@ import sys
 import uuid
 import zipfile
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "r33"))
-from b01_report_cases import instrument_command, verify_native_log
-from b03_scheduler_cases import case_readback, disposable
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "r33"))
 from verify_plan_binding import require, write_json
+
+
+def sibling(name):
+    spec=spec_from_file_location("r344_b09_"+name,Path(__file__).with_name(name+".py"))
+    module=module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+report = sibling("b01_report_cases")
+scheduler = sibling("b03_scheduler_cases")
+instrument_command,verify_native_log=report.instrument_command,report.verify_native_log
+case_readback,disposable=scheduler.case_readback,scheduler.disposable
 
 
 NATIVE = "R344B09QualificationNativeTest#"
