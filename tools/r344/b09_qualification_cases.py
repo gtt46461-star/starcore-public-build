@@ -111,8 +111,14 @@ def native_readback(raw, case, expected):
                     and all(digest(values[x]) for x in ("modernCertificate","modernPredrawProof","modernSettlement")),
                     "B09_EXACT_MODERN_AUTHORIZATION_SETTLEMENT")
     elif case == "incumbent-settlement":
+        authorization = values["authorization"].split("|")
+        authorized = (len(authorization)==8 and authorization[0]=="V51AUTH"
+                      and all(digest(authorization[i]) for i in (1,2,3,7))
+                      and authorization[4:6]==["BET","NONE"]
+                      and authorization[6].isdigit()
+                      and 0<int(authorization[6])<observed["dataScope"]["cutoff"]<values["terminalAt"])
         require(role == "ENGINEERING_INCUMBENT_SU2" and values["tradeId"] > 0 and values["terminalAt"] > 0
-                and all(digest(values[k]) for k in ("predictionProof","authorization","settlement"))
+                and authorized and all(digest(values[k]) for k in ("predictionProof","settlement"))
                 and values["settledResult"] in ("WIN","MISS") and values["duplicateDecision"] != "BET",
                 "B09_INCUMBENT_PATH_READBACK")
     elif case == "incumbent-restart":

@@ -14,6 +14,7 @@ import com.ethk3.novaonepro.strategyv2.FactoryStateCodecR31;
 import com.ethk3.novaonepro.strategyv2.JsonR27;
 import com.ethk3.novaonepro.strategyv2.ResearchWriteQueueR27;
 import com.ethk3.novaonepro.strategyv2.R341QualificationTestCases;
+import com.ethk3.novaonepro.strategyv2.RuntimeSchemaR26;
 import com.ethk3.novaonepro.strategyv2.SchemaR27;
 import com.ethk3.novaonepro.strategyv2.StatsR27;
 import java.io.File;
@@ -58,6 +59,9 @@ public final class R344B09QualificationNativeTest {
                     trade=row.getLong(0);
                     proof=row.getString(1);
                     authorization=row.getString(2);
+                    checks.require(V51AuthorizationCore.isBetEnvelope(authorization)
+                                    &&V51AuthorizationCore.authorizationTime(authorization)<fixture.deadline,
+                            "persisted predraw authorization preserves the original signed envelope");
                     checks.equal(0,row.getInt(3),"predraw trade is open");
                     checks.require(DecisionGateEngine.b12K3(row.getInt(4),row.getInt(5),row.getInt(6)),
                             "normal gate selected a legal distinct K3");
