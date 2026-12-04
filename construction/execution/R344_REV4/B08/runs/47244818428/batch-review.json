@@ -1,0 +1,4011 @@
+{
+  "schema": "R344_BATCH_REVIEW_4",
+  "templateOnly": false,
+  "batch": "B08",
+  "sourceCommit": "06c89558eae6c310cde5d1dd393a923b60a2d898",
+  "policySha256": "22219aa03462a3920b47b7f1cfce93d2a8feed444803abce46aff3cfcc7c7d98",
+  "previousAcceptanceSha256": "5f24961cb6d1401c50e05a7f8c80731fd868851310ccce089b2987c1c8482e80",
+  "issues": {
+    "R344-036": {
+      "originIds": [
+        "ST11",
+        "CV04"
+      ],
+      "observedChange": "沿研究输入 pin 重开同版数据与18个原研究帧。十位置训练重开采样、优化、检查点、模型及概率面，再从原预登记模型查赛前冻结调用。",
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputContextR33.java::acquire",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetRuntimeR30.java::step",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetRuntimeR30.java::appendPositionInputs",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetRuntimeR30.java::appendOptimizer",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetStoreR30.java::publicationModelR31",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelSurfaceStoreR30.java::prepareLive",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelSurfaceStoreR30.java::bindHistorical",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelSurfaceStoreR30.java::calls",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java::step"
+      ],
+      "engineering": "PASS",
+      "disposition": "FIXED_AND_VERIFIED",
+      "positive": [
+        "b08-r344-036-valid.json"
+      ],
+      "negative": [
+        "b08-r344-036-reject.json"
+      ],
+      "originalHashes": {
+        "b08-r344-036-originals.json": "f548b77cf2aeddd0d82579c2e1638f74c9b61b1884c107a40b8d3c40c2c18249",
+        "b08-projections.json": "0b8188f5444eb91293c52dfa0c1db13d7637277eefe8ada93feaa18540c2fab0",
+        "b08-r344-036-valid.json": "4569949a397070e95fe6bbdb3d9e7a0cbaca0187adce2ca8330b417a9aab9f8e",
+        "b08-r344-036-reject.json": "7f13c9c98684c2d969d85d87879d1395544a30a043e4231d6d43d206bdcc49e7",
+        "b08-native-atom.log": "379a0f68e2d80b8d28b69807ec56d3f47e83e3675b92cd148f4d10295919a087",
+        "b08-native-matrices.log": "38bc6a685ae63389bfd847de0f16d8d8203112b964c21cc20850af69216ca8ea"
+      },
+      "run": "47244818428",
+      "apkSha256": "d64764d99f7f8a7a4d1b2067673448ddcbad3c96cc59129db7a9d0039b0d6169",
+      "executedNativeCommands": {
+        "atom": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.R344B08MatrixNativeTest#trainedTenPositionSessionReopensItsOwnModelAndSurfaces",
+            "-e",
+            "r30Sandbox",
+            "R344-b08-6216aede68194556a22376c53a62fd59",
+            "-e",
+            "field173Context",
+            "eyJzb3VyY2VDb21taXQiOiAiMDZjODk1NThlYWU2YzMxMGNkZTVkMWRkMzkzYTkyM2I2MGEyZDg5OCIsICJzb3VyY2VUcmVlIjogImZjMjYxYTI4NTIyNTJhYTc4MDU3MTY2NWZlNWI1NmFlZWE1ODBkYzgiLCAiYXBrU2hhMjU2IjogImQ2NDc2NGQ5OWY3ZjhhN2E0ZDFiMjA2NzY3MzQ0OGRkY2JhZDNjOTZjYzU5MTI5ZGI3YTlkMDAzOWIwZDYxNjkiLCAicnVuIjogIjQ3MjQ0ODE4NDI4IiwgImJhdGNoIjogIkIwOCIsICJjYXNlIjogImF0b20iLCAiZXhlY3V0aW9uSWQiOiAiNjIxNmFlZGU2ODE5NDU1NmEyMjM3NmM1M2E2MmZkNTkiLCAiY2FzZUlkIjogIkIwOC1hdG9tIn0=",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "logSha256": "379a0f68e2d80b8d28b69807ec56d3f47e83e3675b92cd148f4d10295919a087"
+        },
+        "matrices": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.R344B08MatrixNativeTest#exactResearchRunsAndRegisteredMatrixProducersReopenInSQLite",
+            "-e",
+            "r30Sandbox",
+            "R344-b08-56c85c7b722e4a02bb6bd7fbac6041b8",
+            "-e",
+            "field173Context",
+            "eyJzb3VyY2VDb21taXQiOiAiMDZjODk1NThlYWU2YzMxMGNkZTVkMWRkMzkzYTkyM2I2MGEyZDg5OCIsICJzb3VyY2VUcmVlIjogImZjMjYxYTI4NTIyNTJhYTc4MDU3MTY2NWZlNWI1NmFlZWE1ODBkYzgiLCAiYXBrU2hhMjU2IjogImQ2NDc2NGQ5OWY3ZjhhN2E0ZDFiMjA2NzY3MzQ0OGRkY2JhZDNjOTZjYzU5MTI5ZGI3YTlkMDAzOWIwZDYxNjkiLCAicnVuIjogIjQ3MjQ0ODE4NDI4IiwgImJhdGNoIjogIkIwOCIsICJjYXNlIjogIm1hdHJpY2VzIiwgImV4ZWN1dGlvbklkIjogIjU2Yzg1YzdiNzIyZTRhMDJiYjZiZDdmYmFjNjA0MWI4IiwgImNhc2VJZCI6ICJCMDgtbWF0cmljZXMifQ==",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "logSha256": "38bc6a685ae63389bfd847de0f16d8d8203112b964c21cc20850af69216ca8ea"
+        }
+      },
+      "reopenedMeasurements": {
+        "atom": {
+          "epoch": 5,
+          "finalStateHash": "d5c45347e506393c73ac1766d74bc295b8f5a301e8763ccfee0c3b6dc086e801",
+          "frozenCalls": {
+            "1": {
+              "deadline": 1796351149103,
+              "frozenAt": 1796351090239,
+              "modelHash": "d6bb3fbeac9ff4e534372c5f2602358ea306d9540afe8155922e46d4540f4498",
+              "policy": "8a08e6d7845926b49d23ef775d4789331216b7c7a8741a307bc9db4ef1fb2b6e",
+              "probabilityHash": "494daff1de2941e68315cb73e0b9f02ce767e9c48989286ccfa892ed47ead67f",
+              "target": 3583021
+            },
+            "10": {
+              "deadline": 1796351149103,
+              "frozenAt": 1796351090240,
+              "modelHash": "d6bb3fbeac9ff4e534372c5f2602358ea306d9540afe8155922e46d4540f4498",
+              "policy": "4e2f8b891b1b4b0b608790386ea7542192894d5de5155687d2addc39d1a984fc",
+              "probabilityHash": "860151df735f23385c29b5ac32b44dcb0e5ac7534abf52d77530001e95619896",
+              "target": 3583021
+            },
+            "2": {
+              "deadline": 1796351149103,
+              "frozenAt": 1796351090239,
+              "modelHash": "d6bb3fbeac9ff4e534372c5f2602358ea306d9540afe8155922e46d4540f4498",
+              "policy": "bbcc7643e5ff056dcf702cec4d521d283aff5e80b009ed04c8a5b225953fe7b1",
+              "probabilityHash": "25a2558b334e0d6a03100f46878e33f3da9ac9de35157b926647130728c6ae06",
+              "target": 3583021
+            },
+            "3": {
+              "deadline": 1796351149103,
+              "frozenAt": 1796351090240,
+              "modelHash": "d6bb3fbeac9ff4e534372c5f2602358ea306d9540afe8155922e46d4540f4498",
+              "policy": "eb5c2fb1c45b41fb239657949fc6feeff98a8418f0e646fd12c9d7626d07fd51",
+              "probabilityHash": "3051bb9753c77d3b0096062c099dcae1e3981578244558a2d34e1cd1c513dd6b",
+              "target": 3583021
+            },
+            "4": {
+              "deadline": 1796351149103,
+              "frozenAt": 1796351090240,
+              "modelHash": "d6bb3fbeac9ff4e534372c5f2602358ea306d9540afe8155922e46d4540f4498",
+              "policy": "53cb151c9d7b447340258f9b908a85769e96fbc8e61da494db039b57c46b2101",
+              "probabilityHash": "95e472fb5eacf249884b2587c33e91252769afe276daa4107a45ab5d57acb49f",
+              "target": 3583021
+            },
+            "5": {
+              "deadline": 1796351149103,
+              "frozenAt": 1796351090240,
+              "modelHash": "d6bb3fbeac9ff4e534372c5f2602358ea306d9540afe8155922e46d4540f4498",
+              "policy": "09a5722a8ad3508885a35190594e39b268b022710d03ebd9511fcdc5239e9e7e",
+              "probabilityHash": "d695cc8929a4ee4b9c263c250ee180e5912eaeca90ef17c5c3c96a0d57e5109b",
+              "target": 3583021
+            },
+            "6": {
+              "deadline": 1796351149103,
+              "frozenAt": 1796351090240,
+              "modelHash": "d6bb3fbeac9ff4e534372c5f2602358ea306d9540afe8155922e46d4540f4498",
+              "policy": "4efeb350beb84cb5aeac87a05896bdc5af6f0b38e1626ce4d373da840f2a2587",
+              "probabilityHash": "126ec4660e17f78d7d8f06266ec7d81607d551cc18709ca6e1f48fd08700b325",
+              "target": 3583021
+            },
+            "7": {
+              "deadline": 1796351149103,
+              "frozenAt": 1796351090240,
+              "modelHash": "d6bb3fbeac9ff4e534372c5f2602358ea306d9540afe8155922e46d4540f4498",
+              "policy": "baeebfc6b68cd686857e2036f941a40f21fcd7a5ae45740753832c5de0a2e31c",
+              "probabilityHash": "9be7851e3fab558f40a9352dc9fc7dd01b8df1d1b9d697908027886b80d67d76",
+              "target": 3583021
+            },
+            "8": {
+              "deadline": 1796351149103,
+              "frozenAt": 1796351090240,
+              "modelHash": "d6bb3fbeac9ff4e534372c5f2602358ea306d9540afe8155922e46d4540f4498",
+              "policy": "8102c3de3f428dc802dd092392da62022fc1f6e9d5dbd1c3ec4c3e5ab0605361",
+              "probabilityHash": "cdb11cbd64c69535a471e2a142fa779e3844bd8e9ebd227321ed9997882b0c7a",
+              "target": 3583021
+            },
+            "9": {
+              "deadline": 1796351149103,
+              "frozenAt": 1796351090240,
+              "modelHash": "d6bb3fbeac9ff4e534372c5f2602358ea306d9540afe8155922e46d4540f4498",
+              "policy": "2ebf0dfd88305a2925b999fc9c21e7dddcbb0d8111200e16a2bfaf7d948ebcf9",
+              "probabilityHash": "ecbebeb6799be8fca70b067ce14e42172f3250762bfe41a2a9774cf136a82b35",
+              "target": 3583021
+            }
+          },
+          "modelHash": "d6bb3fbeac9ff4e534372c5f2602358ea306d9540afe8155922e46d4540f4498",
+          "optimizerCheckpoint": "19a2f71b12e79c9bedc123263b7c0e02bbc287af0b589e84b1454ffe9b2c8c84",
+          "positions": {
+            "1": "462ce9a300845762ac61dbcee88a9113a2049db01a626cd72a4aa7a7cc0cfc9e",
+            "10": "d50c1340fd68fe70bf74e0e57ed698aec8ed0a0dc176738f51e1e7e14c3f68e1",
+            "2": "64e0c1608d9d38ef465b012bd1ec61871bdd1bb90f772a63606291e5474abf68",
+            "3": "b6d5633c49f86fa0031a281311ab2bc95c86c3a549e8461f1d59e10c6ae68872",
+            "4": "049bcacee907eb66061f05fa21c94745cef994d177ac50360d2326b40699eae8",
+            "5": "38ebd6831e89d0a66dae42621a32504314488bbe2dce429e38817236c5547bd0",
+            "6": "69fef637942c88765b67fc633b8a1d5a22a7fd03532209ca8d21dc423f64f6f8",
+            "7": "9b9b259ed24a4e6d3682436ff614927af507e51e7ab2fbb928b3fba2939fce7d",
+            "8": "e81b40d563c4ab6347e41d7f313d0859f5781059fd932bb3c1c9d7045b912c37",
+            "9": "e89c2e8ba77d4d26cb261edd4ab311711f0b2933e38845cd2636db37d4a0b523"
+          },
+          "pretrainSamples": 400,
+          "rejectedArchivedModels": {
+            "ARCHIVED_ARTIFACT_BOUNDARY_MISMATCH": "INVALID_ARCHIVED_SURFACE:R30_MODEL_BLOCKED:ARCHIVED_ARTIFACT_BOUNDARY_MISMATCH",
+            "ARCHIVED_FEATURE_ABI": "INVALID_ARCHIVED_SURFACE:R30_MODEL_BLOCKED:ARCHIVED_FEATURE_ABI"
+          },
+          "trainedThrough": 3582754,
+          "weightsHash": "9abd42f870275607cf74852f1d3614b2b9348e9dde037d22470d7e632e847e43",
+          "wrongPosition": "R30_MODEL_BLOCKED:FEATURE_POSITION_MISMATCH"
+        },
+        "matrices": {
+          "counterfactual": {
+            "analysisRun": "a68e0284ac588c4efcd5784584cb1a4255ac71f7784f1ccfc0b341266231f120",
+            "childHash": "9111757c2a77f9549e5b06bc4e07c9a55df38273d1481c339f2be6905a5d6f92",
+            "matrixHash": "472886ced15c8bca9f76d499e5bcfda41f59c3e677b11235a0575cffd21ee6f0"
+          },
+          "missingStudent": "MATRIX_ORIGINAL_STUDENT_UNAVAILABLE",
+          "ordinary": {
+            "R930:ACTION_UTILITY": {
+              "columns": 3,
+              "hash": "606cdd1841260d9820b43b80a719ee57b2ce0cc8c144c17267bd706f59a51a95",
+              "id": "R930:ACTION_UTILITY",
+              "inputHash": "8499e10425997f038e83a1c931530979bc46f25fe5697af9ef4ad4b074b983ac",
+              "reason": "",
+              "role": "SELECT",
+              "rows": 2,
+              "status": "PRODUCED"
+            },
+            "R930:ALGORITHM_COMPLEMENTARITY": {
+              "columns": 2,
+              "hash": "02c56b76c83ccbff49464bcbe5b677654d60dcb2c8d8d992bd0c6350fe30d883",
+              "id": "R930:ALGORITHM_COMPLEMENTARITY",
+              "inputHash": "02eb144cfb147428697499cfbeb6d19ee48657590457cc300f0e1868b5dbfa89",
+              "reason": "",
+              "role": "SELECT",
+              "rows": 2,
+              "status": "PRODUCED"
+            },
+            "R930:CAUSAL_SUPPORT": {
+              "columns": 3,
+              "hash": "47eacfc8226ed6754a2a795013674d5ac8337b956c45863968bf1d197b55f963",
+              "id": "R930:CAUSAL_SUPPORT",
+              "inputHash": "4f12653602e8c994a4e5ea01376df4964fb69652017a4251b20cd84a328b2af2",
+              "reason": "",
+              "role": "SELECT",
+              "rows": 1,
+              "status": "PRODUCED"
+            },
+            "R930:CONTRADICTION": {
+              "columns": 3,
+              "hash": "0f6aa2ebb71af3721cb8a415b7f408eff484a85ae950d1d18d239bb1b525bdf1",
+              "id": "R930:CONTRADICTION",
+              "inputHash": "6b56683b7f093e2fdc960e3ba32c95f3370c12d99f4127d25aaadaae20af0900",
+              "reason": "",
+              "role": "SELECT",
+              "rows": 2,
+              "status": "PRODUCED"
+            },
+            "R930:COUNTER_EVIDENCE": {
+              "id": "R930:COUNTER_EVIDENCE",
+              "reason": "ORIGINAL_NEGATIVE_RESEARCH_RECEIPT_REQUIRED",
+              "status": "WAITING_SOURCE"
+            },
+            "R930:CROSS_POSITION_FLOW": {
+              "columns": 40,
+              "hash": "3a5ba6455f428be4125177c2e63acdae79bfe62c88ba4bc5cfae78023af3383c",
+              "id": "R930:CROSS_POSITION_FLOW",
+              "inputHash": "f2b8c7975955327048a09ca58869f814da4c02a1b6cffef6529beeac3ec2741a",
+              "reason": "",
+              "role": "SELECT",
+              "rows": 10,
+              "status": "PRODUCED"
+            },
+            "R930:EVIDENCE_TEACHER": {
+              "columns": 10,
+              "hash": "9c57b28041268855c7a6d9fcde93c39da49eca58c28d46671e8bbac4d7cb8baf",
+              "id": "R930:EVIDENCE_TEACHER",
+              "inputHash": "77289fb6b3b0a38c4b207bc01aba00b87f5b2ae88a09fcd25461a0ba3d1dc99e",
+              "reason": "",
+              "role": "SELECT",
+              "rows": 2,
+              "status": "PRODUCED"
+            },
+            "R930:EVOLUTION_CREDIT": {
+              "id": "R930:EVOLUTION_CREDIT",
+              "reason": "ATOMIC_PROPOSAL_CHILD_AND_PER_OPERATOR_CPU_RECEIPT_REQUIRED",
+              "status": "WAITING_SOURCE"
+            },
+            "R930:FEEDBACK": {
+              "columns": 2,
+              "hash": "6a32ea727d129c9cdd853c58d01279cce36826c9c2b3f16e85120ca71376175c",
+              "id": "R930:FEEDBACK",
+              "inputHash": "5a63c500a81fdfb086646c437a894d8ddd6e00eb05524835ad1c7637e9d3d639",
+              "reason": "",
+              "role": "SELECT",
+              "rows": 3,
+              "status": "PRODUCED"
+            },
+            "R930:FORWARD_REASONING": {
+              "columns": 3,
+              "hash": "399ff01b3f63be7bd88be3dd0f6bfa80118df68b88baf1eebe2de7033b22c53e",
+              "id": "R930:FORWARD_REASONING",
+              "inputHash": "b7cccd1b686fbf9295a01406abf6661d8fd756ab8a6825345b886b7ec8000059",
+              "reason": "",
+              "role": "SELECT",
+              "rows": 2,
+              "status": "PRODUCED"
+            },
+            "R930:INVARIANCE": {
+              "id": "R930:INVARIANCE",
+              "reason": "PREREGISTERED_SEMANTIC_PRESERVING_TRANSFORM_REQUIRED",
+              "status": "WAITING_SOURCE"
+            },
+            "R930:NUMBER_POSITION_COMPATIBILITY": {
+              "columns": 10,
+              "hash": "d78dae2549085ae6c16d8f1313aadf019d0914205625b11899bd4646f3dfc1a8",
+              "id": "R930:NUMBER_POSITION_COMPATIBILITY",
+              "inputHash": "f2b8c7975955327048a09ca58869f814da4c02a1b6cffef6529beeac3ec2741a",
+              "reason": "",
+              "role": "SELECT",
+              "rows": 10,
+              "status": "PRODUCED"
+            },
+            "R930:RESIDUAL_MECHANISM": {
+              "columns": 10,
+              "hash": "fc2f628dfcaebab0ddf2fd7d96d117b332f640907c131f2a8f9bc3dd6ffca5fc",
+              "id": "R930:RESIDUAL_MECHANISM",
+              "inputHash": "5a63c500a81fdfb086646c437a894d8ddd6e00eb05524835ad1c7637e9d3d639",
+              "reason": "",
+              "role": "SELECT",
+              "rows": 3,
+              "status": "PRODUCED"
+            },
+            "R930:RESOURCE_EFFICIENCY": {
+              "id": "R930:RESOURCE_EFFICIENCY",
+              "reason": "PER_TASK_CPU_MEMORY_QUEUE_AND_ARTIFACT_COMMIT_JOIN_REQUIRED",
+              "status": "WAITING_SOURCE"
+            },
+            "R930:REVERSE_REASONING": {
+              "columns": 10,
+              "hash": "8650a043259208de57e4144cc532294982c04742a007eef0b5c0e629bb1ea88f",
+              "id": "R930:REVERSE_REASONING",
+              "inputHash": "3faa8c235a4e562b542e3936921584d31aa67fe53cccb19940d047648b6d7848",
+              "reason": "",
+              "role": "SELECT",
+              "rows": 10,
+              "status": "PRODUCED"
+            },
+            "R930:STUDENT_ERROR": {
+              "columns": 3,
+              "hash": "09b3d2eebc02161a768c8fbb6e5041251d87becf9aee940b42989114a9c37b2e",
+              "id": "R930:STUDENT_ERROR",
+              "inputHash": "5a63c500a81fdfb086646c437a894d8ddd6e00eb05524835ad1c7637e9d3d639",
+              "reason": "",
+              "role": "SELECT",
+              "rows": 1,
+              "status": "PRODUCED"
+            },
+            "R930:TEACHER_DIVERSITY": {
+              "columns": 2,
+              "hash": "d78e7e8ed5f2ff0c4fa2547f67b11277d2a5c8c83bc2d7534451ddf1892df5bb",
+              "id": "R930:TEACHER_DIVERSITY",
+              "inputHash": "793613c96b3d079c994bf9ac406b839ef0b61f10d8638ead3e32bc5ebe02068f",
+              "reason": "",
+              "role": "SELECT",
+              "rows": 2,
+              "status": "PRODUCED"
+            },
+            "R930:TEMPORAL_PRECEDENCE": {
+              "id": "R930:TEMPORAL_PRECEDENCE",
+              "reason": "AVAILABLE_AT_AND_FROZEN_AT_SOURCE_RECEIPTS_REQUIRED",
+              "status": "WAITING_SOURCE"
+            }
+          },
+          "views": {
+            "R01": {
+              "dataset": "8aef19818e542c0af3539390341c947017ec90187f51d6011da46c50ac2cca5f",
+              "frameHash": "956cd3bb672c65ab2da8ec10a153b892d20be177c50125116bd762f8ec9c6751",
+              "originalHash": "e677c7778cec8558c66adb026195db58eb773575c32f8517ce17486fa232252f",
+              "reason": null,
+              "revision": 0,
+              "role": "SELECT",
+              "run": "9811ae2ee96bf77a437d6560460a04fdbcbd411aa6725ee659aaaf726fcbe370",
+              "status": "MEASURED_RESEARCH_ONLY"
+            },
+            "R02": {
+              "dataset": "8aef19818e542c0af3539390341c947017ec90187f51d6011da46c50ac2cca5f",
+              "frameHash": "4289aaf514bd373a2a3729f04ea19664d2cb9459925f75e97b30b48903e768db",
+              "originalHash": "635c9724dd3cf6abb3b13d95f185971a18f48580dc515b8376f85d00bb995d68",
+              "reason": null,
+              "revision": 0,
+              "role": "SELECT",
+              "run": "efa0de6aa99ad3f8922ea1024a997a4de1eb5095a8c794a01cc6ac3bd41904a9",
+              "status": "MEASURED_RESEARCH_ONLY"
+            },
+            "R03": {
+              "dataset": "8aef19818e542c0af3539390341c947017ec90187f51d6011da46c50ac2cca5f",
+              "frameHash": "820ada8fbcf0c7b3083e3fa1896d3bb7b3e39b9cc83f80451603114658f364e9",
+              "originalHash": "4db90f8f99bcec1261cdd4b375a2ff44c6a614c11d9437f1cc6f07d49998d1e1",
+              "reason": null,
+              "revision": 0,
+              "role": "SELECT",
+              "run": "a85e585e85743ae4585c55810744061bea0d0014e9b0bc74b63630777b97f899",
+              "status": "MEASURED_RESEARCH_ONLY"
+            },
+            "R04": {
+              "dataset": "8aef19818e542c0af3539390341c947017ec90187f51d6011da46c50ac2cca5f",
+              "frameHash": "56f10d46ca1891a765066870cb532ffd1871e1142cbfe5ae88f1e9390813cef4",
+              "originalHash": "ba6d917fcf602aae331cf18124da430f492420e3f97f6ed1345bf24af9045f4c",
+              "reason": null,
+              "revision": 0,
+              "role": "SELECT",
+              "run": "92f4057b9a4ee130643842db806e1f5161483aca92e80d1d2a2be67ec2afcee3",
+              "status": "MEASURED_RESEARCH_ONLY"
+            },
+            "R05": {
+              "dataset": "8aef19818e542c0af3539390341c947017ec90187f51d6011da46c50ac2cca5f",
+              "frameHash": "b09b463bf83dba0952e32bad561203a37c90dbb3f4bd90f531bd242ba99aad4f",
+              "originalHash": "46c5999ec3ab6d1bc236c4e63bfd5da17d82515755fe40d5482be440ea928a2a",
+              "reason": null,
+              "revision": 0,
+              "role": "SELECT",
+              "run": "6b9fec908384df03f55893c4684337e6c32aaf8c9d194598e091a78aedb11930",
+              "status": "MEASURED_RESEARCH_ONLY"
+            },
+            "R06": {
+              "dataset": "8aef19818e542c0af3539390341c947017ec90187f51d6011da46c50ac2cca5f",
+              "frameHash": "dca7af79aaf4688a8f5ff7b0b2b1b914fbeed0c79a1eae2cd4275ddcfa0a6249",
+              "originalHash": "9da91acb8e857fd2ed2c4fda6e36d678984432f9cc9485da77a0207951494637",
+              "reason": "RESEARCH_GAIN_ONLY_REQUIRES_NEW_INDEPENDENT_CONFIRMATION",
+              "revision": 0,
+              "role": "SELECT",
+              "run": "a68e0284ac588c4efcd5784584cb1a4255ac71f7784f1ccfc0b341266231f120",
+              "status": "DESCRIPTIVE_RESEARCH_ONLY"
+            },
+            "R07": {
+              "dataset": "8aef19818e542c0af3539390341c947017ec90187f51d6011da46c50ac2cca5f",
+              "frameHash": "8b7ba74c4243ee698c7added63b8daca0bb6010fba71881e3242fda049495b54",
+              "originalHash": "da1a83ea419955d432616c2ac720c958fdac9c64fc387996bdfe3fec8663dfe7",
+              "reason": null,
+              "revision": 0,
+              "role": "SELECT",
+              "run": "2e51d9df0f77f5b6ef7a82daa0335717eada3d2f8de06a58f8564b70a2b51db9",
+              "status": "MEASURED_RESEARCH_ONLY"
+            },
+            "R08": {
+              "dataset": "8aef19818e542c0af3539390341c947017ec90187f51d6011da46c50ac2cca5f",
+              "frameHash": "f36476dfc992eb37a99e3304bda112d554a8cd94905689a4bba00c26b3d8af62",
+              "originalHash": "fe6f5141d669e377e9219d7c53d82f8f446834c22ea041b3cec79c6e2de438b7",
+              "reason": null,
+              "revision": 0,
+              "role": "TRAIN",
+              "run": "7a76dc0e533617cbb5505bd1cb67ec900f02a9e75e593cbb5d6bb0c95ceb5df6",
+              "status": "MEASURED_RESEARCH_ONLY"
+            },
+            "R09": {
+              "dataset": "8aef19818e542c0af3539390341c947017ec90187f51d6011da46c50ac2cca5f",
+              "frameHash": "a6680c5b16985ae32b3fcc5a8c15d2be3e55ab4ecc1301f96ce3e8e75d10ab60",
+              "originalHash": "58b483afd926aaa9a0f5b816bc9eae0e8be97fb37149990f3734b36bb5376ac8",
+              "reason": "NO_ORIGINAL_RECEIPTS_YET",
+              "revision": 0,
+              "role": "SELECT",
+              "run": "0b29f1e8e9c4d58f115645b37a9e55ee8373557c4ffc049e0ab0d07060a1208c",
+              "status": "INSUFFICIENT"
+            },
+            "R10": {
+              "dataset": "8aef19818e542c0af3539390341c947017ec90187f51d6011da46c50ac2cca5f",
+              "frameHash": "04096377e72b218c9125b809b9e54f9c4612c6850604c5ccf57b4462bfa26a89",
+              "originalHash": "b979739cb90c195dff3c18e46b4696ca7c4664079784898f5d7c6d43e7d79a96",
+              "reason": "NO_ORIGINAL_RECEIPTS_YET",
+              "revision": 0,
+              "role": "SELECT",
+              "run": "ef36250161b27fef5cb839b04a7aa7a9814b9445b0af74daafc03886deb111e4",
+              "status": "INSUFFICIENT"
+            },
+            "R11": {
+              "dataset": "8aef19818e542c0af3539390341c947017ec90187f51d6011da46c50ac2cca5f",
+              "frameHash": "259060638d260b61968b001ca273844ca77539264bbf63f5ff1c207b10dadc17",
+              "originalHash": "ca71184444476c3bb0b26b2a69f4b9800cd3b301d0e9af4c10ed9e2ea677d925",
+              "reason": "NO_ORIGINAL_RECEIPTS_YET",
+              "revision": 0,
+              "role": "CONFIRM",
+              "run": "1a2dfe6cc95e4e873a22d48fe5733e3c0a56cbedbb04dae205b922a9abf9e432",
+              "status": "INSUFFICIENT"
+            },
+            "R12": {
+              "dataset": "8aef19818e542c0af3539390341c947017ec90187f51d6011da46c50ac2cca5f",
+              "frameHash": "0ddb185566529c889e11af10d5db3aa1efb6ff80f6c95ac458796d4538e25294",
+              "originalHash": "5b5c1f3dcad3ef352f22b9b417ead1642e4b3b11133bb4188f2ec11655ddea74",
+              "reason": null,
+              "revision": 0,
+              "role": "SELECT",
+              "run": "f91f28784bcdbbd1c423feddb918281f56605638dc360280fefa0cfe0944f672",
+              "status": "MEASURED_RESEARCH_ONLY"
+            },
+            "R13": {
+              "dataset": "8aef19818e542c0af3539390341c947017ec90187f51d6011da46c50ac2cca5f",
+              "frameHash": "4c83f28b3ec7b9b5d62dc5ac7b5a795edde7ff3f314c42a3ecdae2f493976195",
+              "originalHash": "556559f0a53812b9c0ba4b7f52563fee24d244d71c6ff73b71cfbbee756efadb",
+              "reason": null,
+              "revision": 0,
+              "role": "SELECT",
+              "run": "a981e7892bfd11d0a9c63950a53efe8cb91c82c53b5d32233863eb74541e4b19",
+              "status": "MEASURED_RESEARCH_ONLY"
+            },
+            "R14": {
+              "dataset": "8aef19818e542c0af3539390341c947017ec90187f51d6011da46c50ac2cca5f",
+              "frameHash": "c4b20af1472f7c12c4e286778b0159a32797ff62868c1c23c58f5159a77ff0cd",
+              "originalHash": "28cbc02ec5ef7504f37726a99ec5d8c52e3999309d155318c9b32f741ae7481a",
+              "reason": "NO_ORIGINAL_RECEIPTS_YET",
+              "revision": 0,
+              "role": "FUTURE",
+              "run": "d3a8fa2af7aa83530a0ba954dbd82be40d2f6598010234d7172d9c34bda2aab5",
+              "status": "INSUFFICIENT"
+            },
+            "R15": {
+              "dataset": "8aef19818e542c0af3539390341c947017ec90187f51d6011da46c50ac2cca5f",
+              "frameHash": "9e7376f1cec1ed1a8c2092282ce02f15d0d89223527194e784a22217cb64ee48",
+              "originalHash": "bcdae32361ac495063a0b05925a62604100ad097031c9674dbd2cdccee2d7bf7",
+              "reason": null,
+              "revision": 0,
+              "role": "SELECT",
+              "run": "fb0ff31ebff1177ba819b3b04f727e67259462894fc80d48ef8af867eeeb0824",
+              "status": "MEASURED_RESEARCH_ONLY"
+            },
+            "R16": {
+              "dataset": "8aef19818e542c0af3539390341c947017ec90187f51d6011da46c50ac2cca5f",
+              "frameHash": "face31e365446c5f0e1329447d5bd0b067160832898697e62dbf5352589f9b01",
+              "originalHash": "b0ea07d7b722b1172f5e3d62edcf35b4f6d4b2543451ce996dc1f015b8322b01",
+              "reason": "NO_ORIGINAL_RECEIPTS_YET",
+              "revision": 0,
+              "role": "SELECT",
+              "run": "7d27bbc69c3dad01d25a4b5736675cc38f71bc8b890b7b04b16b61b0c228a67e",
+              "status": "INSUFFICIENT"
+            },
+            "R17": {
+              "dataset": "8aef19818e542c0af3539390341c947017ec90187f51d6011da46c50ac2cca5f",
+              "frameHash": "6ba5a1e40dca40a1131793953dc7e99db9aaa349a4f6ede2510fa5c4bff1c3bc",
+              "originalHash": "c199d71da33a53c78dada29489f1b381cf34ee546ae7764d778f30ea2a21b06a",
+              "reason": "NO_ORIGINAL_RECEIPTS_YET",
+              "revision": 0,
+              "role": "SELECT",
+              "run": "ba95c2ece34505d5daddc47bce0e2e3df7b95f6acad2cedf7523a58603292e56",
+              "status": "INSUFFICIENT"
+            },
+            "R18": {
+              "dataset": "8aef19818e542c0af3539390341c947017ec90187f51d6011da46c50ac2cca5f",
+              "frameHash": "a152ef1801d52e4fddeae5d7c3d5335f857f56e93debf843ba06e12e4c28d9f1",
+              "originalHash": "214c4458d849703f77250d14d12f5fa744792e42cf5fde2af79007ab59409a1a",
+              "reason": "NO_ORIGINAL_RECEIPTS_YET",
+              "revision": 0,
+              "role": "FUTURE",
+              "run": "78e7feeba2d36b2d9c1b3810d22dd6900d95e68695addbaa74fc86653d5d1811",
+              "status": "INSUFFICIENT"
+            }
+          }
+        }
+      },
+      "contractReadbacks": {
+        "b08-r344-036-valid.json": {
+          "apkSha256": "d64764d99f7f8a7a4d1b2067673448ddcbad3c96cc59129db7a9d0039b0d6169",
+          "batch": "B08",
+          "card": "R344-036",
+          "measurements": {
+            "epoch": 5,
+            "frozenCalls": {
+              "1": {
+                "deadline": 1796351149103,
+                "frozenAt": 1796351090239,
+                "modelHash": "d6bb3fbeac9ff4e534372c5f2602358ea306d9540afe8155922e46d4540f4498",
+                "policy": "8a08e6d7845926b49d23ef775d4789331216b7c7a8741a307bc9db4ef1fb2b6e",
+                "probabilityHash": "494daff1de2941e68315cb73e0b9f02ce767e9c48989286ccfa892ed47ead67f",
+                "target": 3583021
+              },
+              "10": {
+                "deadline": 1796351149103,
+                "frozenAt": 1796351090240,
+                "modelHash": "d6bb3fbeac9ff4e534372c5f2602358ea306d9540afe8155922e46d4540f4498",
+                "policy": "4e2f8b891b1b4b0b608790386ea7542192894d5de5155687d2addc39d1a984fc",
+                "probabilityHash": "860151df735f23385c29b5ac32b44dcb0e5ac7534abf52d77530001e95619896",
+                "target": 3583021
+              },
+              "2": {
+                "deadline": 1796351149103,
+                "frozenAt": 1796351090239,
+                "modelHash": "d6bb3fbeac9ff4e534372c5f2602358ea306d9540afe8155922e46d4540f4498",
+                "policy": "bbcc7643e5ff056dcf702cec4d521d283aff5e80b009ed04c8a5b225953fe7b1",
+                "probabilityHash": "25a2558b334e0d6a03100f46878e33f3da9ac9de35157b926647130728c6ae06",
+                "target": 3583021
+              },
+              "3": {
+                "deadline": 1796351149103,
+                "frozenAt": 1796351090240,
+                "modelHash": "d6bb3fbeac9ff4e534372c5f2602358ea306d9540afe8155922e46d4540f4498",
+                "policy": "eb5c2fb1c45b41fb239657949fc6feeff98a8418f0e646fd12c9d7626d07fd51",
+                "probabilityHash": "3051bb9753c77d3b0096062c099dcae1e3981578244558a2d34e1cd1c513dd6b",
+                "target": 3583021
+              },
+              "4": {
+                "deadline": 1796351149103,
+                "frozenAt": 1796351090240,
+                "modelHash": "d6bb3fbeac9ff4e534372c5f2602358ea306d9540afe8155922e46d4540f4498",
+                "policy": "53cb151c9d7b447340258f9b908a85769e96fbc8e61da494db039b57c46b2101",
+                "probabilityHash": "95e472fb5eacf249884b2587c33e91252769afe276daa4107a45ab5d57acb49f",
+                "target": 3583021
+              },
+              "5": {
+                "deadline": 1796351149103,
+                "frozenAt": 1796351090240,
+                "modelHash": "d6bb3fbeac9ff4e534372c5f2602358ea306d9540afe8155922e46d4540f4498",
+                "policy": "09a5722a8ad3508885a35190594e39b268b022710d03ebd9511fcdc5239e9e7e",
+                "probabilityHash": "d695cc8929a4ee4b9c263c250ee180e5912eaeca90ef17c5c3c96a0d57e5109b",
+                "target": 3583021
+              },
+              "6": {
+                "deadline": 1796351149103,
+                "frozenAt": 1796351090240,
+                "modelHash": "d6bb3fbeac9ff4e534372c5f2602358ea306d9540afe8155922e46d4540f4498",
+                "policy": "4efeb350beb84cb5aeac87a05896bdc5af6f0b38e1626ce4d373da840f2a2587",
+                "probabilityHash": "126ec4660e17f78d7d8f06266ec7d81607d551cc18709ca6e1f48fd08700b325",
+                "target": 3583021
+              },
+              "7": {
+                "deadline": 1796351149103,
+                "frozenAt": 1796351090240,
+                "modelHash": "d6bb3fbeac9ff4e534372c5f2602358ea306d9540afe8155922e46d4540f4498",
+                "policy": "baeebfc6b68cd686857e2036f941a40f21fcd7a5ae45740753832c5de0a2e31c",
+                "probabilityHash": "9be7851e3fab558f40a9352dc9fc7dd01b8df1d1b9d697908027886b80d67d76",
+                "target": 3583021
+              },
+              "8": {
+                "deadline": 1796351149103,
+                "frozenAt": 1796351090240,
+                "modelHash": "d6bb3fbeac9ff4e534372c5f2602358ea306d9540afe8155922e46d4540f4498",
+                "policy": "8102c3de3f428dc802dd092392da62022fc1f6e9d5dbd1c3ec4c3e5ab0605361",
+                "probabilityHash": "cdb11cbd64c69535a471e2a142fa779e3844bd8e9ebd227321ed9997882b0c7a",
+                "target": 3583021
+              },
+              "9": {
+                "deadline": 1796351149103,
+                "frozenAt": 1796351090240,
+                "modelHash": "d6bb3fbeac9ff4e534372c5f2602358ea306d9540afe8155922e46d4540f4498",
+                "policy": "2ebf0dfd88305a2925b999fc9c21e7dddcbb0d8111200e16a2bfaf7d948ebcf9",
+                "probabilityHash": "ecbebeb6799be8fca70b067ce14e42172f3250762bfe41a2a9774cf136a82b35",
+                "target": 3583021
+              }
+            },
+            "modelHash": "d6bb3fbeac9ff4e534372c5f2602358ea306d9540afe8155922e46d4540f4498",
+            "optimizerCheckpoint": "19a2f71b12e79c9bedc123263b7c0e02bbc287af0b589e84b1454ffe9b2c8c84",
+            "trainedThrough": 3582754
+          },
+          "nativeLogs": {
+            "atom": "379a0f68e2d80b8d28b69807ec56d3f47e83e3675b92cd148f4d10295919a087",
+            "matrices": "38bc6a685ae63389bfd847de0f16d8d8203112b964c21cc20850af69216ca8ea"
+          },
+          "polarity": "positive",
+          "run": "47244818428",
+          "sourceCommit": "06c89558eae6c310cde5d1dd393a923b60a2d898",
+          "sourceTree": "fc261a2852252aa780571665fe5b56aeea580dc8"
+        },
+        "b08-r344-036-reject.json": {
+          "apkSha256": "d64764d99f7f8a7a4d1b2067673448ddcbad3c96cc59129db7a9d0039b0d6169",
+          "batch": "B08",
+          "card": "R344-036",
+          "measurements": {
+            "missingStudent": "MATRIX_ORIGINAL_STUDENT_UNAVAILABLE",
+            "rejectedArchivedModels": {
+              "ARCHIVED_ARTIFACT_BOUNDARY_MISMATCH": "INVALID_ARCHIVED_SURFACE:R30_MODEL_BLOCKED:ARCHIVED_ARTIFACT_BOUNDARY_MISMATCH",
+              "ARCHIVED_FEATURE_ABI": "INVALID_ARCHIVED_SURFACE:R30_MODEL_BLOCKED:ARCHIVED_FEATURE_ABI"
+            },
+            "wrongPosition": "R30_MODEL_BLOCKED:FEATURE_POSITION_MISMATCH"
+          },
+          "nativeLogs": {
+            "atom": "379a0f68e2d80b8d28b69807ec56d3f47e83e3675b92cd148f4d10295919a087",
+            "matrices": "38bc6a685ae63389bfd847de0f16d8d8203112b964c21cc20850af69216ca8ea"
+          },
+          "polarity": "negative",
+          "run": "47244818428",
+          "sourceCommit": "06c89558eae6c310cde5d1dd393a923b60a2d898",
+          "sourceTree": "fc261a2852252aa780571665fe5b56aeea580dc8"
+        }
+      },
+      "contentVerifier": {
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3",
+          "-B",
+          "tools/r342/release_delivery.py",
+          "--candidate",
+          "/home/runner/work/_temp/candidate",
+          "--source",
+          "06c89558eae6c310cde5d1dd393a923b60a2d898",
+          "--stage",
+          "B09",
+          "--index",
+          "/home/runner/work/_temp/b08-verified-delivery.json",
+          "--sdk-tools",
+          "/usr/local/lib/android/sdk/build-tools/36.0.0"
+        ],
+        "exitCode": 0
+      }
+    },
+    "R344-037": {
+      "originIds": [
+        "CV05"
+      ],
+      "observedChange": "在原演化预算事务关联前一代 R08/R09 的来源与下一代实际家族调用和专家选择，按运行、角色、数据、版本和动作原件核对。",
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java::stepBirth",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java::appendNextUseR344",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java::appendAppliedR335",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java::allocationReadbackR335"
+      ],
+      "engineering": "PASS",
+      "disposition": "FIXED_AND_VERIFIED",
+      "positive": [
+        "field211-b08-next-use-valid.json"
+      ],
+      "negative": [
+        "field211-b08-next-use-reject.json"
+      ],
+      "originalHashes": {
+        "b08-r344-037-originals.json": "1c2a012b82d30986186c9b0939e4e96070e424180c9a01e2c6ca0ffcee98c3ce",
+        "b08-projections.json": "0b8188f5444eb91293c52dfa0c1db13d7637277eefe8ada93feaa18540c2fab0",
+        "field211-b08-next-use-valid.json": "f4571b8a06179beef517c9c6bb7f261f32f9d1eafce491ae3046412c53a7cdae",
+        "field211-b08-next-use-reject.json": "f98e9eb964989a1593dee20fa79aa61013f174d59c0123aa2168140872f820c6",
+        "b08-native-allocation.log": "57662c4cd86768a9d1fef7365556930532b14766a6f14f13e0502efa95e61d9f"
+      },
+      "run": "47244818428",
+      "apkSha256": "d64764d99f7f8a7a4d1b2067673448ddcbad3c96cc59129db7a9d0039b0d6169",
+      "executedNativeCommands": {
+        "allocation": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.R344B08MatrixNativeTest#appliedFamilyGuidanceIsUsedByTheNextOriginalBirthStep",
+            "-e",
+            "r30Sandbox",
+            "R344-b08-b7c8293e56e14ad4a5d8602d7c5fe951",
+            "-e",
+            "field173Context",
+            "eyJzb3VyY2VDb21taXQiOiAiMDZjODk1NThlYWU2YzMxMGNkZTVkMWRkMzkzYTkyM2I2MGEyZDg5OCIsICJzb3VyY2VUcmVlIjogImZjMjYxYTI4NTIyNTJhYTc4MDU3MTY2NWZlNWI1NmFlZWE1ODBkYzgiLCAiYXBrU2hhMjU2IjogImQ2NDc2NGQ5OWY3ZjhhN2E0ZDFiMjA2NzY3MzQ0OGRkY2JhZDNjOTZjYzU5MTI5ZGI3YTlkMDAzOWIwZDYxNjkiLCAicnVuIjogIjQ3MjQ0ODE4NDI4IiwgImJhdGNoIjogIkIwOCIsICJjYXNlIjogImFsbG9jYXRpb24iLCAiZXhlY3V0aW9uSWQiOiAiYjdjODI5M2U1NmUxNGFkNGE1ZDg2MDJkN2M1ZmU5NTEiLCAiY2FzZUlkIjogIkIwOC1hbGxvY2F0aW9uIn0=",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "logSha256": "57662c4cd86768a9d1fef7365556930532b14766a6f14f13e0502efa95e61d9f"
+        }
+      },
+      "reopenedMeasurements": {
+        "allocation": {
+          "confirmCredit": 0,
+          "expertComparisons": {
+            "E03": {
+              "actualAst": "(freq 1 32)",
+              "analysisContractHash": "d1388e200a45cf474083f3a7ae6d6d737e66fa790396dbdecf09234e33124334",
+              "blocks": [
+                {
+                  "expectedIssues": 64,
+                  "fromOrdinal": 3583841,
+                  "included": true,
+                  "meanGain": 0.26853928062036936,
+                  "presentIssues": 64,
+                  "throughOrdinal": 3583904
+                },
+                {
+                  "expectedIssues": 64,
+                  "fromOrdinal": 3583905,
+                  "included": true,
+                  "meanGain": 0.2799163325484841,
+                  "presentIssues": 64,
+                  "throughOrdinal": 3583968
+                },
+                {
+                  "expectedIssues": 64,
+                  "fromOrdinal": 3583969,
+                  "included": true,
+                  "meanGain": 0.2913440026292532,
+                  "presentIssues": 64,
+                  "throughOrdinal": 3584032
+                },
+                {
+                  "expectedIssues": 64,
+                  "fromOrdinal": 3584033,
+                  "included": true,
+                  "meanGain": 0.3142240968101009,
+                  "presentIssues": 64,
+                  "throughOrdinal": 3584096
+                },
+                {
+                  "expectedIssues": 64,
+                  "fromOrdinal": 3584097,
+                  "included": true,
+                  "meanGain": 0.28009316947207,
+                  "presentIssues": 64,
+                  "throughOrdinal": 3584160
+                },
+                {
+                  "expectedIssues": 64,
+                  "fromOrdinal": 3584161,
+                  "included": true,
+                  "meanGain": 0.2686706492790458,
+                  "presentIssues": 64,
+                  "throughOrdinal": 3584224
+                },
+                {
+                  "expectedIssues": 64,
+                  "fromOrdinal": 3584225,
+                  "included": true,
+                  "meanGain": 0.27985119488892074,
+                  "presentIssues": 64,
+                  "throughOrdinal": 3584288
+                },
+                {
+                  "expectedIssues": 32,
+                  "fromOrdinal": 3584289,
+                  "included": false,
+                  "meanGain": 0.2798082263049482,
+                  "presentIssues": 32,
+                  "throughOrdinal": 3584320
+                }
+              ],
+              "childHash": "6d30b2bb5e57c957f877f14e0c4c1fbda5d5f9c68ad932d6dd1366a84a21052a",
+              "completeBlocks": 7,
+              "details": "Expert credit uses original same-target SELECT paired loss; proposal/birth counts confer no credit",
+              "excludedTailIssues": 32,
+              "expert": "E03",
+              "label": "E03|ddbdbbbb7930d74cabf5309341189b753a9d6e17c70beed5da4afc940a44621a|6d30b2bb5e57c957f877f14e0c4c1fbda5d5f9c68ad932d6dd1366a84a21052a",
+              "lossTarget": "MULTICLASS_BRIER_HALF",
+              "lower": 0.2686764401320823,
+              "missingIssues": 0,
+              "n": 448,
+              "parentHash": "ddbdbbbb7930d74cabf5309341189b753a9d6e17c70beed5da4afc940a44621a",
+              "position": 1,
+              "statisticScale": 1,
+              "upper": 0.297791767367416,
+              "value": 0.28323410374974917
+            },
+            "E04": {
+              "actualAst": "(neg (freq 1 32))",
+              "analysisContractHash": "d1388e200a45cf474083f3a7ae6d6d737e66fa790396dbdecf09234e33124334",
+              "blocks": [
+                {
+                  "expectedIssues": 64,
+                  "fromOrdinal": 3583841,
+                  "included": true,
+                  "meanGain": -0.07961307752261437,
+                  "presentIssues": 64,
+                  "throughOrdinal": 3583904
+                },
+                {
+                  "expectedIssues": 64,
+                  "fromOrdinal": 3583905,
+                  "included": true,
+                  "meanGain": -0.08157895856645198,
+                  "presentIssues": 64,
+                  "throughOrdinal": 3583968
+                },
+                {
+                  "expectedIssues": 64,
+                  "fromOrdinal": 3583969,
+                  "included": true,
+                  "meanGain": -0.0828351167917539,
+                  "presentIssues": 64,
+                  "throughOrdinal": 3584032
+                },
+                {
+                  "expectedIssues": 64,
+                  "fromOrdinal": 3584033,
+                  "included": true,
+                  "meanGain": -0.0866610839462724,
+                  "presentIssues": 64,
+                  "throughOrdinal": 3584096
+                },
+                {
+                  "expectedIssues": 64,
+                  "fromOrdinal": 3584097,
+                  "included": true,
+                  "meanGain": -0.08196396887290908,
+                  "presentIssues": 64,
+                  "throughOrdinal": 3584160
+                },
+                {
+                  "expectedIssues": 64,
+                  "fromOrdinal": 3584161,
+                  "included": true,
+                  "meanGain": -0.08084850038398879,
+                  "presentIssues": 64,
+                  "throughOrdinal": 3584224
+                },
+                {
+                  "expectedIssues": 64,
+                  "fromOrdinal": 3584225,
+                  "included": true,
+                  "meanGain": -0.0812563225569203,
+                  "presentIssues": 64,
+                  "throughOrdinal": 3584288
+                },
+                {
+                  "expectedIssues": 32,
+                  "fromOrdinal": 3584289,
+                  "included": false,
+                  "meanGain": -0.08058643567926474,
+                  "presentIssues": 32,
+                  "throughOrdinal": 3584320
+                }
+              ],
+              "childHash": "8254e6d7f70c542321779da6eca3a7922f4c97fe78b3a25ce0755944b2442a8f",
+              "completeBlocks": 7,
+              "details": "Expert credit uses original same-target SELECT paired loss; proposal/birth counts confer no credit",
+              "excludedTailIssues": 32,
+              "expert": "E04",
+              "label": "E04|ddbdbbbb7930d74cabf5309341189b753a9d6e17c70beed5da4afc940a44621a|8254e6d7f70c542321779da6eca3a7922f4c97fe78b3a25ce0755944b2442a8f",
+              "lossTarget": "MULTICLASS_BRIER_HALF",
+              "lower": -0.08417955376155462,
+              "missingIssues": 0,
+              "n": 448,
+              "parentHash": "ddbdbbbb7930d74cabf5309341189b753a9d6e17c70beed5da4afc940a44621a",
+              "position": 1,
+              "statisticScale": 1,
+              "upper": -0.08003674013584847,
+              "value": -0.08210814694870154
+            }
+          },
+          "expertNextUse": {
+            "actionReceipt": "6d27b47d67d7906e6355a1d3c68af1f71dce08151cb59ce25aaec1c38f45f7d4",
+            "actualAllocation": {
+              "E01": 0.06235397196261682,
+              "E02": 0.06235397196261682,
+              "E03": 0.07403621495327103,
+              "E04": 0.05300817757009346,
+              "E05": 0.06235397196261682,
+              "E06": 0.06235397196261682,
+              "E07": 0.06235397196261682,
+              "E08": 0.06235397196261682,
+              "E09": 0.06235397196261682,
+              "E10": 0.06235397196261682,
+              "E11": 0.06235397196261682,
+              "E12": 0.06235397196261682,
+              "E13": 0.06235397196261682,
+              "E14": 0.06235397196261682,
+              "E15": 0.06235397196261682,
+              "E16": 0.06235397196261682
+            },
+            "actualInvocations": {
+              "E02": 1,
+              "E03": 1,
+              "E09": 1,
+              "E11": 1
+            },
+            "afterHash": "bfa1025d0b1fd1d5100e161fafce30542be768f813deeee44ab71f172042c885",
+            "beforeHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "generation": 1,
+            "inputHash": "3880daddd813847881392750bd3199e5bfc4e36e5f8af8ea5614b2886d5612bc",
+            "productHash": "47bceb43f51f7184546e27c580cd251c1eabe22b956ba4f2ab293b64627c9ebf",
+            "role": "SELECT",
+            "sourceRun": "449bb03b3132a436f23df79387010f93161199be6f471f1300195a25a4a768f2",
+            "view": "R09"
+          },
+          "nextUse": {
+            "actionReceipt": "b070c4b6d53746112d2b0ee7c9506f4b660d9d5a0470c68a4071b4598befd9fb",
+            "actualAllocation": {
+              "I01": 1,
+              "I02": 1,
+              "I03": 1,
+              "I04": 1,
+              "I05": 1,
+              "I06": 1,
+              "I07": 1,
+              "I08": 1,
+              "I09": 5,
+              "I10": 1,
+              "I11": 1,
+              "I12": 1,
+              "I13": 1,
+              "I14": 1,
+              "I15": 1,
+              "I16": 1,
+              "I17": 1,
+              "I18": 1,
+              "I19": 1,
+              "I20": 1
+            },
+            "actualInvocations": {
+              "I01": 1,
+              "I02": 1,
+              "I03": 1,
+              "I04": 1,
+              "I05": 1,
+              "I06": 1,
+              "I07": 1,
+              "I08": 1,
+              "I09": 5,
+              "I10": 1,
+              "I11": 1,
+              "I12": 1,
+              "I13": 1,
+              "I14": 1,
+              "I15": 1,
+              "I16": 1,
+              "I17": 1,
+              "I18": 1,
+              "I19": 1,
+              "I20": 1
+            },
+            "afterHash": "84960b29a029d1bbc0124ef27c3654e212d978a38c9aab9e0a45bda334b5881e",
+            "beforeHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "generation": 1,
+            "inputHash": "291aff895c89813b4d6b1007d9c6ca53cd7f8b31b549f2d3321d133bd9e92c8a",
+            "productHash": "8fecbc9d198ef142da68d1853b7537b63e8e2bfb5162bcc2118d881d0d36b614",
+            "role": "TRAIN",
+            "sourceRun": "de2813e93c78ac077a303fc6151314c17802c5a5cca3aae45a16931b8586752f",
+            "view": "R08"
+          },
+          "substitutedCredit": 0
+        }
+      },
+      "contractReadbacks": {
+        "field211-b08-next-use-reject.json": {
+          "apkSha256": "d64764d99f7f8a7a4d1b2067673448ddcbad3c96cc59129db7a9d0039b0d6169",
+          "batch": "B08",
+          "case": "allocation",
+          "caseId": "B08-allocation",
+          "confirmCredit": 0,
+          "executionId": "b7c8293e56e14ad4a5d8602d7c5fe951",
+          "logSha256": "57662c4cd86768a9d1fef7365556930532b14766a6f14f13e0502efa95e61d9f",
+          "run": "47244818428",
+          "sourceCommit": "06c89558eae6c310cde5d1dd393a923b60a2d898",
+          "sourceTree": "fc261a2852252aa780571665fe5b56aeea580dc8",
+          "substitutedCredit": 0
+        },
+        "field211-b08-next-use-valid.json": {
+          "apkSha256": "d64764d99f7f8a7a4d1b2067673448ddcbad3c96cc59129db7a9d0039b0d6169",
+          "batch": "B08",
+          "case": "allocation",
+          "caseId": "B08-allocation",
+          "executionId": "b7c8293e56e14ad4a5d8602d7c5fe951",
+          "expertComparisons": {
+            "E03": {
+              "actualAst": "(freq 1 32)",
+              "analysisContractHash": "d1388e200a45cf474083f3a7ae6d6d737e66fa790396dbdecf09234e33124334",
+              "blocks": [
+                {
+                  "expectedIssues": 64,
+                  "fromOrdinal": 3583841,
+                  "included": true,
+                  "meanGain": 0.26853928062036936,
+                  "presentIssues": 64,
+                  "throughOrdinal": 3583904
+                },
+                {
+                  "expectedIssues": 64,
+                  "fromOrdinal": 3583905,
+                  "included": true,
+                  "meanGain": 0.2799163325484841,
+                  "presentIssues": 64,
+                  "throughOrdinal": 3583968
+                },
+                {
+                  "expectedIssues": 64,
+                  "fromOrdinal": 3583969,
+                  "included": true,
+                  "meanGain": 0.2913440026292532,
+                  "presentIssues": 64,
+                  "throughOrdinal": 3584032
+                },
+                {
+                  "expectedIssues": 64,
+                  "fromOrdinal": 3584033,
+                  "included": true,
+                  "meanGain": 0.3142240968101009,
+                  "presentIssues": 64,
+                  "throughOrdinal": 3584096
+                },
+                {
+                  "expectedIssues": 64,
+                  "fromOrdinal": 3584097,
+                  "included": true,
+                  "meanGain": 0.28009316947207,
+                  "presentIssues": 64,
+                  "throughOrdinal": 3584160
+                },
+                {
+                  "expectedIssues": 64,
+                  "fromOrdinal": 3584161,
+                  "included": true,
+                  "meanGain": 0.2686706492790458,
+                  "presentIssues": 64,
+                  "throughOrdinal": 3584224
+                },
+                {
+                  "expectedIssues": 64,
+                  "fromOrdinal": 3584225,
+                  "included": true,
+                  "meanGain": 0.27985119488892074,
+                  "presentIssues": 64,
+                  "throughOrdinal": 3584288
+                },
+                {
+                  "expectedIssues": 32,
+                  "fromOrdinal": 3584289,
+                  "included": false,
+                  "meanGain": 0.2798082263049482,
+                  "presentIssues": 32,
+                  "throughOrdinal": 3584320
+                }
+              ],
+              "childHash": "6d30b2bb5e57c957f877f14e0c4c1fbda5d5f9c68ad932d6dd1366a84a21052a",
+              "completeBlocks": 7,
+              "details": "Expert credit uses original same-target SELECT paired loss; proposal/birth counts confer no credit",
+              "excludedTailIssues": 32,
+              "expert": "E03",
+              "label": "E03|ddbdbbbb7930d74cabf5309341189b753a9d6e17c70beed5da4afc940a44621a|6d30b2bb5e57c957f877f14e0c4c1fbda5d5f9c68ad932d6dd1366a84a21052a",
+              "lossTarget": "MULTICLASS_BRIER_HALF",
+              "lower": 0.2686764401320823,
+              "missingIssues": 0,
+              "n": 448,
+              "parentHash": "ddbdbbbb7930d74cabf5309341189b753a9d6e17c70beed5da4afc940a44621a",
+              "position": 1,
+              "statisticScale": 1,
+              "upper": 0.297791767367416,
+              "value": 0.28323410374974917
+            },
+            "E04": {
+              "actualAst": "(neg (freq 1 32))",
+              "analysisContractHash": "d1388e200a45cf474083f3a7ae6d6d737e66fa790396dbdecf09234e33124334",
+              "blocks": [
+                {
+                  "expectedIssues": 64,
+                  "fromOrdinal": 3583841,
+                  "included": true,
+                  "meanGain": -0.07961307752261437,
+                  "presentIssues": 64,
+                  "throughOrdinal": 3583904
+                },
+                {
+                  "expectedIssues": 64,
+                  "fromOrdinal": 3583905,
+                  "included": true,
+                  "meanGain": -0.08157895856645198,
+                  "presentIssues": 64,
+                  "throughOrdinal": 3583968
+                },
+                {
+                  "expectedIssues": 64,
+                  "fromOrdinal": 3583969,
+                  "included": true,
+                  "meanGain": -0.0828351167917539,
+                  "presentIssues": 64,
+                  "throughOrdinal": 3584032
+                },
+                {
+                  "expectedIssues": 64,
+                  "fromOrdinal": 3584033,
+                  "included": true,
+                  "meanGain": -0.0866610839462724,
+                  "presentIssues": 64,
+                  "throughOrdinal": 3584096
+                },
+                {
+                  "expectedIssues": 64,
+                  "fromOrdinal": 3584097,
+                  "included": true,
+                  "meanGain": -0.08196396887290908,
+                  "presentIssues": 64,
+                  "throughOrdinal": 3584160
+                },
+                {
+                  "expectedIssues": 64,
+                  "fromOrdinal": 3584161,
+                  "included": true,
+                  "meanGain": -0.08084850038398879,
+                  "presentIssues": 64,
+                  "throughOrdinal": 3584224
+                },
+                {
+                  "expectedIssues": 64,
+                  "fromOrdinal": 3584225,
+                  "included": true,
+                  "meanGain": -0.0812563225569203,
+                  "presentIssues": 64,
+                  "throughOrdinal": 3584288
+                },
+                {
+                  "expectedIssues": 32,
+                  "fromOrdinal": 3584289,
+                  "included": false,
+                  "meanGain": -0.08058643567926474,
+                  "presentIssues": 32,
+                  "throughOrdinal": 3584320
+                }
+              ],
+              "childHash": "8254e6d7f70c542321779da6eca3a7922f4c97fe78b3a25ce0755944b2442a8f",
+              "completeBlocks": 7,
+              "details": "Expert credit uses original same-target SELECT paired loss; proposal/birth counts confer no credit",
+              "excludedTailIssues": 32,
+              "expert": "E04",
+              "label": "E04|ddbdbbbb7930d74cabf5309341189b753a9d6e17c70beed5da4afc940a44621a|8254e6d7f70c542321779da6eca3a7922f4c97fe78b3a25ce0755944b2442a8f",
+              "lossTarget": "MULTICLASS_BRIER_HALF",
+              "lower": -0.08417955376155462,
+              "missingIssues": 0,
+              "n": 448,
+              "parentHash": "ddbdbbbb7930d74cabf5309341189b753a9d6e17c70beed5da4afc940a44621a",
+              "position": 1,
+              "statisticScale": 1,
+              "upper": -0.08003674013584847,
+              "value": -0.08210814694870154
+            }
+          },
+          "expertNextUse": {
+            "actionReceipt": "6d27b47d67d7906e6355a1d3c68af1f71dce08151cb59ce25aaec1c38f45f7d4",
+            "actualAllocation": {
+              "E01": 0.06235397196261682,
+              "E02": 0.06235397196261682,
+              "E03": 0.07403621495327103,
+              "E04": 0.05300817757009346,
+              "E05": 0.06235397196261682,
+              "E06": 0.06235397196261682,
+              "E07": 0.06235397196261682,
+              "E08": 0.06235397196261682,
+              "E09": 0.06235397196261682,
+              "E10": 0.06235397196261682,
+              "E11": 0.06235397196261682,
+              "E12": 0.06235397196261682,
+              "E13": 0.06235397196261682,
+              "E14": 0.06235397196261682,
+              "E15": 0.06235397196261682,
+              "E16": 0.06235397196261682
+            },
+            "actualInvocations": {
+              "E02": 1,
+              "E03": 1,
+              "E09": 1,
+              "E11": 1
+            },
+            "afterHash": "bfa1025d0b1fd1d5100e161fafce30542be768f813deeee44ab71f172042c885",
+            "beforeHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "generation": 1,
+            "inputHash": "3880daddd813847881392750bd3199e5bfc4e36e5f8af8ea5614b2886d5612bc",
+            "productHash": "47bceb43f51f7184546e27c580cd251c1eabe22b956ba4f2ab293b64627c9ebf",
+            "role": "SELECT",
+            "sourceRun": "449bb03b3132a436f23df79387010f93161199be6f471f1300195a25a4a768f2",
+            "view": "R09"
+          },
+          "logSha256": "57662c4cd86768a9d1fef7365556930532b14766a6f14f13e0502efa95e61d9f",
+          "nextUse": {
+            "actionReceipt": "b070c4b6d53746112d2b0ee7c9506f4b660d9d5a0470c68a4071b4598befd9fb",
+            "actualAllocation": {
+              "I01": 1,
+              "I02": 1,
+              "I03": 1,
+              "I04": 1,
+              "I05": 1,
+              "I06": 1,
+              "I07": 1,
+              "I08": 1,
+              "I09": 5,
+              "I10": 1,
+              "I11": 1,
+              "I12": 1,
+              "I13": 1,
+              "I14": 1,
+              "I15": 1,
+              "I16": 1,
+              "I17": 1,
+              "I18": 1,
+              "I19": 1,
+              "I20": 1
+            },
+            "actualInvocations": {
+              "I01": 1,
+              "I02": 1,
+              "I03": 1,
+              "I04": 1,
+              "I05": 1,
+              "I06": 1,
+              "I07": 1,
+              "I08": 1,
+              "I09": 5,
+              "I10": 1,
+              "I11": 1,
+              "I12": 1,
+              "I13": 1,
+              "I14": 1,
+              "I15": 1,
+              "I16": 1,
+              "I17": 1,
+              "I18": 1,
+              "I19": 1,
+              "I20": 1
+            },
+            "afterHash": "84960b29a029d1bbc0124ef27c3654e212d978a38c9aab9e0a45bda334b5881e",
+            "beforeHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "generation": 1,
+            "inputHash": "291aff895c89813b4d6b1007d9c6ca53cd7f8b31b549f2d3321d133bd9e92c8a",
+            "productHash": "8fecbc9d198ef142da68d1853b7537b63e8e2bfb5162bcc2118d881d0d36b614",
+            "role": "TRAIN",
+            "sourceRun": "de2813e93c78ac077a303fc6151314c17802c5a5cca3aae45a16931b8586752f",
+            "view": "R08"
+          },
+          "run": "47244818428",
+          "sourceCommit": "06c89558eae6c310cde5d1dd393a923b60a2d898",
+          "sourceTree": "fc261a2852252aa780571665fe5b56aeea580dc8"
+        }
+      },
+      "contentVerifier": {
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3",
+          "-B",
+          "tools/r342/release_delivery.py",
+          "--candidate",
+          "/home/runner/work/_temp/candidate",
+          "--source",
+          "06c89558eae6c310cde5d1dd393a923b60a2d898",
+          "--stage",
+          "B09",
+          "--index",
+          "/home/runner/work/_temp/b08-verified-delivery.json",
+          "--sdk-tools",
+          "/usr/local/lib/android/sdk/build-tools/36.0.0"
+        ],
+        "exitCode": 0
+      }
+    },
+    "R344-038": {
+      "originIds": [
+        "CV06"
+      ],
+      "observedChange": "普通矩阵在可用依赖上按注册轮转。保留反事实原配对入口。SU2 完成的 F15 按提交后实际可见时间绑定同一 genome，未结算时保留游标，并行更新核对原游标。工程验收使用 3400 期隔离输入、1500 期校准暖机及真实的 8 个体选举。冻结查询匹配显式整数检查点，未结算状态保留等待原因，完成后读回同一模型的结算。",
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixResearchR30R1.java::produceOrdinary",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixResearchR30R1.java::step",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixTensorR30R1.java::append",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixStoreSU2.java::maintain",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixSnapshotSU2.java::completedF15",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixSnapshotSU2.java::capture",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/LegacyGenerationR26.java::compute",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/LegacyGenerationR26.java::bind",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java::paired"
+      ],
+      "engineering": "PASS",
+      "disposition": "FIXED_AND_VERIFIED",
+      "positive": [
+        "b08-r344-038-valid.json"
+      ],
+      "negative": [
+        "b08-r344-038-reject.json"
+      ],
+      "originalHashes": {
+        "b08-r344-038-originals.json": "56acd0e4e813823dacc9845e4501bbceeca5a894a3a5ae943e17809e732f4c37",
+        "b08-projections.json": "0b8188f5444eb91293c52dfa0c1db13d7637277eefe8ada93feaa18540c2fab0",
+        "b08-r344-038-valid.json": "d21e0b83538b93960bffbb41faf62fb163704c6ac1c15b4443910cb0ca4f8323",
+        "b08-r344-038-reject.json": "8c8f0b211cf929bc9b795cd00c7a042089011db3e6d17a1c25ea7387a791aa75",
+        "b08-native-matrices.log": "38bc6a685ae63389bfd847de0f16d8d8203112b964c21cc20850af69216ca8ea",
+        "b08-native-su2.log": "e94595622e65497c90ea175cd13a524da22cbe26a01ad40c4de516e4b6eaf635"
+      },
+      "run": "47244818428",
+      "apkSha256": "d64764d99f7f8a7a4d1b2067673448ddcbad3c96cc59129db7a9d0039b0d6169",
+      "executedNativeCommands": {
+        "matrices": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.R344B08MatrixNativeTest#exactResearchRunsAndRegisteredMatrixProducersReopenInSQLite",
+            "-e",
+            "r30Sandbox",
+            "R344-b08-56c85c7b722e4a02bb6bd7fbac6041b8",
+            "-e",
+            "field173Context",
+            "eyJzb3VyY2VDb21taXQiOiAiMDZjODk1NThlYWU2YzMxMGNkZTVkMWRkMzkzYTkyM2I2MGEyZDg5OCIsICJzb3VyY2VUcmVlIjogImZjMjYxYTI4NTIyNTJhYTc4MDU3MTY2NWZlNWI1NmFlZWE1ODBkYzgiLCAiYXBrU2hhMjU2IjogImQ2NDc2NGQ5OWY3ZjhhN2E0ZDFiMjA2NzY3MzQ0OGRkY2JhZDNjOTZjYzU5MTI5ZGI3YTlkMDAzOWIwZDYxNjkiLCAicnVuIjogIjQ3MjQ0ODE4NDI4IiwgImJhdGNoIjogIkIwOCIsICJjYXNlIjogIm1hdHJpY2VzIiwgImV4ZWN1dGlvbklkIjogIjU2Yzg1YzdiNzIyZTRhMDJiYjZiZDdmYmFjNjA0MWI4IiwgImNhc2VJZCI6ICJCMDgtbWF0cmljZXMifQ==",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "logSha256": "38bc6a685ae63389bfd847de0f16d8d8203112b964c21cc20850af69216ca8ea"
+        },
+        "su2": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.R344B08MatrixNativeTest#electedF15ConsumesOnlyItsOwnSettledCheckpoint",
+            "-e",
+            "r30Sandbox",
+            "R344-b08-23c9948000d54cbabb49d8dde439113b",
+            "-e",
+            "field173Context",
+            "eyJzb3VyY2VDb21taXQiOiAiMDZjODk1NThlYWU2YzMxMGNkZTVkMWRkMzkzYTkyM2I2MGEyZDg5OCIsICJzb3VyY2VUcmVlIjogImZjMjYxYTI4NTIyNTJhYTc4MDU3MTY2NWZlNWI1NmFlZWE1ODBkYzgiLCAiYXBrU2hhMjU2IjogImQ2NDc2NGQ5OWY3ZjhhN2E0ZDFiMjA2NzY3MzQ0OGRkY2JhZDNjOTZjYzU5MTI5ZGI3YTlkMDAzOWIwZDYxNjkiLCAicnVuIjogIjQ3MjQ0ODE4NDI4IiwgImJhdGNoIjogIkIwOCIsICJjYXNlIjogInN1MiIsICJleGVjdXRpb25JZCI6ICIyM2M5OTQ4MDAwZDU0Y2JhYmI0OWQ4ZGRlNDM5MTEzYiIsICJjYXNlSWQiOiAiQjA4LXN1MiJ9",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "logSha256": "e94595622e65497c90ea175cd13a524da22cbe26a01ad40c4de516e4b6eaf635"
+        }
+      },
+      "reopenedMeasurements": {
+        "matrices": {
+          "counterfactual": {
+            "analysisRun": "a68e0284ac588c4efcd5784584cb1a4255ac71f7784f1ccfc0b341266231f120",
+            "childHash": "9111757c2a77f9549e5b06bc4e07c9a55df38273d1481c339f2be6905a5d6f92",
+            "matrixHash": "472886ced15c8bca9f76d499e5bcfda41f59c3e677b11235a0575cffd21ee6f0"
+          },
+          "missingStudent": "MATRIX_ORIGINAL_STUDENT_UNAVAILABLE",
+          "ordinary": {
+            "R930:ACTION_UTILITY": {
+              "columns": 3,
+              "hash": "606cdd1841260d9820b43b80a719ee57b2ce0cc8c144c17267bd706f59a51a95",
+              "id": "R930:ACTION_UTILITY",
+              "inputHash": "8499e10425997f038e83a1c931530979bc46f25fe5697af9ef4ad4b074b983ac",
+              "reason": "",
+              "role": "SELECT",
+              "rows": 2,
+              "status": "PRODUCED"
+            },
+            "R930:ALGORITHM_COMPLEMENTARITY": {
+              "columns": 2,
+              "hash": "02c56b76c83ccbff49464bcbe5b677654d60dcb2c8d8d992bd0c6350fe30d883",
+              "id": "R930:ALGORITHM_COMPLEMENTARITY",
+              "inputHash": "02eb144cfb147428697499cfbeb6d19ee48657590457cc300f0e1868b5dbfa89",
+              "reason": "",
+              "role": "SELECT",
+              "rows": 2,
+              "status": "PRODUCED"
+            },
+            "R930:CAUSAL_SUPPORT": {
+              "columns": 3,
+              "hash": "47eacfc8226ed6754a2a795013674d5ac8337b956c45863968bf1d197b55f963",
+              "id": "R930:CAUSAL_SUPPORT",
+              "inputHash": "4f12653602e8c994a4e5ea01376df4964fb69652017a4251b20cd84a328b2af2",
+              "reason": "",
+              "role": "SELECT",
+              "rows": 1,
+              "status": "PRODUCED"
+            },
+            "R930:CONTRADICTION": {
+              "columns": 3,
+              "hash": "0f6aa2ebb71af3721cb8a415b7f408eff484a85ae950d1d18d239bb1b525bdf1",
+              "id": "R930:CONTRADICTION",
+              "inputHash": "6b56683b7f093e2fdc960e3ba32c95f3370c12d99f4127d25aaadaae20af0900",
+              "reason": "",
+              "role": "SELECT",
+              "rows": 2,
+              "status": "PRODUCED"
+            },
+            "R930:COUNTER_EVIDENCE": {
+              "id": "R930:COUNTER_EVIDENCE",
+              "reason": "ORIGINAL_NEGATIVE_RESEARCH_RECEIPT_REQUIRED",
+              "status": "WAITING_SOURCE"
+            },
+            "R930:CROSS_POSITION_FLOW": {
+              "columns": 40,
+              "hash": "3a5ba6455f428be4125177c2e63acdae79bfe62c88ba4bc5cfae78023af3383c",
+              "id": "R930:CROSS_POSITION_FLOW",
+              "inputHash": "f2b8c7975955327048a09ca58869f814da4c02a1b6cffef6529beeac3ec2741a",
+              "reason": "",
+              "role": "SELECT",
+              "rows": 10,
+              "status": "PRODUCED"
+            },
+            "R930:EVIDENCE_TEACHER": {
+              "columns": 10,
+              "hash": "9c57b28041268855c7a6d9fcde93c39da49eca58c28d46671e8bbac4d7cb8baf",
+              "id": "R930:EVIDENCE_TEACHER",
+              "inputHash": "77289fb6b3b0a38c4b207bc01aba00b87f5b2ae88a09fcd25461a0ba3d1dc99e",
+              "reason": "",
+              "role": "SELECT",
+              "rows": 2,
+              "status": "PRODUCED"
+            },
+            "R930:EVOLUTION_CREDIT": {
+              "id": "R930:EVOLUTION_CREDIT",
+              "reason": "ATOMIC_PROPOSAL_CHILD_AND_PER_OPERATOR_CPU_RECEIPT_REQUIRED",
+              "status": "WAITING_SOURCE"
+            },
+            "R930:FEEDBACK": {
+              "columns": 2,
+              "hash": "6a32ea727d129c9cdd853c58d01279cce36826c9c2b3f16e85120ca71376175c",
+              "id": "R930:FEEDBACK",
+              "inputHash": "5a63c500a81fdfb086646c437a894d8ddd6e00eb05524835ad1c7637e9d3d639",
+              "reason": "",
+              "role": "SELECT",
+              "rows": 3,
+              "status": "PRODUCED"
+            },
+            "R930:FORWARD_REASONING": {
+              "columns": 3,
+              "hash": "399ff01b3f63be7bd88be3dd0f6bfa80118df68b88baf1eebe2de7033b22c53e",
+              "id": "R930:FORWARD_REASONING",
+              "inputHash": "b7cccd1b686fbf9295a01406abf6661d8fd756ab8a6825345b886b7ec8000059",
+              "reason": "",
+              "role": "SELECT",
+              "rows": 2,
+              "status": "PRODUCED"
+            },
+            "R930:INVARIANCE": {
+              "id": "R930:INVARIANCE",
+              "reason": "PREREGISTERED_SEMANTIC_PRESERVING_TRANSFORM_REQUIRED",
+              "status": "WAITING_SOURCE"
+            },
+            "R930:NUMBER_POSITION_COMPATIBILITY": {
+              "columns": 10,
+              "hash": "d78dae2549085ae6c16d8f1313aadf019d0914205625b11899bd4646f3dfc1a8",
+              "id": "R930:NUMBER_POSITION_COMPATIBILITY",
+              "inputHash": "f2b8c7975955327048a09ca58869f814da4c02a1b6cffef6529beeac3ec2741a",
+              "reason": "",
+              "role": "SELECT",
+              "rows": 10,
+              "status": "PRODUCED"
+            },
+            "R930:RESIDUAL_MECHANISM": {
+              "columns": 10,
+              "hash": "fc2f628dfcaebab0ddf2fd7d96d117b332f640907c131f2a8f9bc3dd6ffca5fc",
+              "id": "R930:RESIDUAL_MECHANISM",
+              "inputHash": "5a63c500a81fdfb086646c437a894d8ddd6e00eb05524835ad1c7637e9d3d639",
+              "reason": "",
+              "role": "SELECT",
+              "rows": 3,
+              "status": "PRODUCED"
+            },
+            "R930:RESOURCE_EFFICIENCY": {
+              "id": "R930:RESOURCE_EFFICIENCY",
+              "reason": "PER_TASK_CPU_MEMORY_QUEUE_AND_ARTIFACT_COMMIT_JOIN_REQUIRED",
+              "status": "WAITING_SOURCE"
+            },
+            "R930:REVERSE_REASONING": {
+              "columns": 10,
+              "hash": "8650a043259208de57e4144cc532294982c04742a007eef0b5c0e629bb1ea88f",
+              "id": "R930:REVERSE_REASONING",
+              "inputHash": "3faa8c235a4e562b542e3936921584d31aa67fe53cccb19940d047648b6d7848",
+              "reason": "",
+              "role": "SELECT",
+              "rows": 10,
+              "status": "PRODUCED"
+            },
+            "R930:STUDENT_ERROR": {
+              "columns": 3,
+              "hash": "09b3d2eebc02161a768c8fbb6e5041251d87becf9aee940b42989114a9c37b2e",
+              "id": "R930:STUDENT_ERROR",
+              "inputHash": "5a63c500a81fdfb086646c437a894d8ddd6e00eb05524835ad1c7637e9d3d639",
+              "reason": "",
+              "role": "SELECT",
+              "rows": 1,
+              "status": "PRODUCED"
+            },
+            "R930:TEACHER_DIVERSITY": {
+              "columns": 2,
+              "hash": "d78e7e8ed5f2ff0c4fa2547f67b11277d2a5c8c83bc2d7534451ddf1892df5bb",
+              "id": "R930:TEACHER_DIVERSITY",
+              "inputHash": "793613c96b3d079c994bf9ac406b839ef0b61f10d8638ead3e32bc5ebe02068f",
+              "reason": "",
+              "role": "SELECT",
+              "rows": 2,
+              "status": "PRODUCED"
+            },
+            "R930:TEMPORAL_PRECEDENCE": {
+              "id": "R930:TEMPORAL_PRECEDENCE",
+              "reason": "AVAILABLE_AT_AND_FROZEN_AT_SOURCE_RECEIPTS_REQUIRED",
+              "status": "WAITING_SOURCE"
+            }
+          },
+          "views": {
+            "R01": {
+              "dataset": "8aef19818e542c0af3539390341c947017ec90187f51d6011da46c50ac2cca5f",
+              "frameHash": "956cd3bb672c65ab2da8ec10a153b892d20be177c50125116bd762f8ec9c6751",
+              "originalHash": "e677c7778cec8558c66adb026195db58eb773575c32f8517ce17486fa232252f",
+              "reason": null,
+              "revision": 0,
+              "role": "SELECT",
+              "run": "9811ae2ee96bf77a437d6560460a04fdbcbd411aa6725ee659aaaf726fcbe370",
+              "status": "MEASURED_RESEARCH_ONLY"
+            },
+            "R02": {
+              "dataset": "8aef19818e542c0af3539390341c947017ec90187f51d6011da46c50ac2cca5f",
+              "frameHash": "4289aaf514bd373a2a3729f04ea19664d2cb9459925f75e97b30b48903e768db",
+              "originalHash": "635c9724dd3cf6abb3b13d95f185971a18f48580dc515b8376f85d00bb995d68",
+              "reason": null,
+              "revision": 0,
+              "role": "SELECT",
+              "run": "efa0de6aa99ad3f8922ea1024a997a4de1eb5095a8c794a01cc6ac3bd41904a9",
+              "status": "MEASURED_RESEARCH_ONLY"
+            },
+            "R03": {
+              "dataset": "8aef19818e542c0af3539390341c947017ec90187f51d6011da46c50ac2cca5f",
+              "frameHash": "820ada8fbcf0c7b3083e3fa1896d3bb7b3e39b9cc83f80451603114658f364e9",
+              "originalHash": "4db90f8f99bcec1261cdd4b375a2ff44c6a614c11d9437f1cc6f07d49998d1e1",
+              "reason": null,
+              "revision": 0,
+              "role": "SELECT",
+              "run": "a85e585e85743ae4585c55810744061bea0d0014e9b0bc74b63630777b97f899",
+              "status": "MEASURED_RESEARCH_ONLY"
+            },
+            "R04": {
+              "dataset": "8aef19818e542c0af3539390341c947017ec90187f51d6011da46c50ac2cca5f",
+              "frameHash": "56f10d46ca1891a765066870cb532ffd1871e1142cbfe5ae88f1e9390813cef4",
+              "originalHash": "ba6d917fcf602aae331cf18124da430f492420e3f97f6ed1345bf24af9045f4c",
+              "reason": null,
+              "revision": 0,
+              "role": "SELECT",
+              "run": "92f4057b9a4ee130643842db806e1f5161483aca92e80d1d2a2be67ec2afcee3",
+              "status": "MEASURED_RESEARCH_ONLY"
+            },
+            "R05": {
+              "dataset": "8aef19818e542c0af3539390341c947017ec90187f51d6011da46c50ac2cca5f",
+              "frameHash": "b09b463bf83dba0952e32bad561203a37c90dbb3f4bd90f531bd242ba99aad4f",
+              "originalHash": "46c5999ec3ab6d1bc236c4e63bfd5da17d82515755fe40d5482be440ea928a2a",
+              "reason": null,
+              "revision": 0,
+              "role": "SELECT",
+              "run": "6b9fec908384df03f55893c4684337e6c32aaf8c9d194598e091a78aedb11930",
+              "status": "MEASURED_RESEARCH_ONLY"
+            },
+            "R06": {
+              "dataset": "8aef19818e542c0af3539390341c947017ec90187f51d6011da46c50ac2cca5f",
+              "frameHash": "dca7af79aaf4688a8f5ff7b0b2b1b914fbeed0c79a1eae2cd4275ddcfa0a6249",
+              "originalHash": "9da91acb8e857fd2ed2c4fda6e36d678984432f9cc9485da77a0207951494637",
+              "reason": "RESEARCH_GAIN_ONLY_REQUIRES_NEW_INDEPENDENT_CONFIRMATION",
+              "revision": 0,
+              "role": "SELECT",
+              "run": "a68e0284ac588c4efcd5784584cb1a4255ac71f7784f1ccfc0b341266231f120",
+              "status": "DESCRIPTIVE_RESEARCH_ONLY"
+            },
+            "R07": {
+              "dataset": "8aef19818e542c0af3539390341c947017ec90187f51d6011da46c50ac2cca5f",
+              "frameHash": "8b7ba74c4243ee698c7added63b8daca0bb6010fba71881e3242fda049495b54",
+              "originalHash": "da1a83ea419955d432616c2ac720c958fdac9c64fc387996bdfe3fec8663dfe7",
+              "reason": null,
+              "revision": 0,
+              "role": "SELECT",
+              "run": "2e51d9df0f77f5b6ef7a82daa0335717eada3d2f8de06a58f8564b70a2b51db9",
+              "status": "MEASURED_RESEARCH_ONLY"
+            },
+            "R08": {
+              "dataset": "8aef19818e542c0af3539390341c947017ec90187f51d6011da46c50ac2cca5f",
+              "frameHash": "f36476dfc992eb37a99e3304bda112d554a8cd94905689a4bba00c26b3d8af62",
+              "originalHash": "fe6f5141d669e377e9219d7c53d82f8f446834c22ea041b3cec79c6e2de438b7",
+              "reason": null,
+              "revision": 0,
+              "role": "TRAIN",
+              "run": "7a76dc0e533617cbb5505bd1cb67ec900f02a9e75e593cbb5d6bb0c95ceb5df6",
+              "status": "MEASURED_RESEARCH_ONLY"
+            },
+            "R09": {
+              "dataset": "8aef19818e542c0af3539390341c947017ec90187f51d6011da46c50ac2cca5f",
+              "frameHash": "a6680c5b16985ae32b3fcc5a8c15d2be3e55ab4ecc1301f96ce3e8e75d10ab60",
+              "originalHash": "58b483afd926aaa9a0f5b816bc9eae0e8be97fb37149990f3734b36bb5376ac8",
+              "reason": "NO_ORIGINAL_RECEIPTS_YET",
+              "revision": 0,
+              "role": "SELECT",
+              "run": "0b29f1e8e9c4d58f115645b37a9e55ee8373557c4ffc049e0ab0d07060a1208c",
+              "status": "INSUFFICIENT"
+            },
+            "R10": {
+              "dataset": "8aef19818e542c0af3539390341c947017ec90187f51d6011da46c50ac2cca5f",
+              "frameHash": "04096377e72b218c9125b809b9e54f9c4612c6850604c5ccf57b4462bfa26a89",
+              "originalHash": "b979739cb90c195dff3c18e46b4696ca7c4664079784898f5d7c6d43e7d79a96",
+              "reason": "NO_ORIGINAL_RECEIPTS_YET",
+              "revision": 0,
+              "role": "SELECT",
+              "run": "ef36250161b27fef5cb839b04a7aa7a9814b9445b0af74daafc03886deb111e4",
+              "status": "INSUFFICIENT"
+            },
+            "R11": {
+              "dataset": "8aef19818e542c0af3539390341c947017ec90187f51d6011da46c50ac2cca5f",
+              "frameHash": "259060638d260b61968b001ca273844ca77539264bbf63f5ff1c207b10dadc17",
+              "originalHash": "ca71184444476c3bb0b26b2a69f4b9800cd3b301d0e9af4c10ed9e2ea677d925",
+              "reason": "NO_ORIGINAL_RECEIPTS_YET",
+              "revision": 0,
+              "role": "CONFIRM",
+              "run": "1a2dfe6cc95e4e873a22d48fe5733e3c0a56cbedbb04dae205b922a9abf9e432",
+              "status": "INSUFFICIENT"
+            },
+            "R12": {
+              "dataset": "8aef19818e542c0af3539390341c947017ec90187f51d6011da46c50ac2cca5f",
+              "frameHash": "0ddb185566529c889e11af10d5db3aa1efb6ff80f6c95ac458796d4538e25294",
+              "originalHash": "5b5c1f3dcad3ef352f22b9b417ead1642e4b3b11133bb4188f2ec11655ddea74",
+              "reason": null,
+              "revision": 0,
+              "role": "SELECT",
+              "run": "f91f28784bcdbbd1c423feddb918281f56605638dc360280fefa0cfe0944f672",
+              "status": "MEASURED_RESEARCH_ONLY"
+            },
+            "R13": {
+              "dataset": "8aef19818e542c0af3539390341c947017ec90187f51d6011da46c50ac2cca5f",
+              "frameHash": "4c83f28b3ec7b9b5d62dc5ac7b5a795edde7ff3f314c42a3ecdae2f493976195",
+              "originalHash": "556559f0a53812b9c0ba4b7f52563fee24d244d71c6ff73b71cfbbee756efadb",
+              "reason": null,
+              "revision": 0,
+              "role": "SELECT",
+              "run": "a981e7892bfd11d0a9c63950a53efe8cb91c82c53b5d32233863eb74541e4b19",
+              "status": "MEASURED_RESEARCH_ONLY"
+            },
+            "R14": {
+              "dataset": "8aef19818e542c0af3539390341c947017ec90187f51d6011da46c50ac2cca5f",
+              "frameHash": "c4b20af1472f7c12c4e286778b0159a32797ff62868c1c23c58f5159a77ff0cd",
+              "originalHash": "28cbc02ec5ef7504f37726a99ec5d8c52e3999309d155318c9b32f741ae7481a",
+              "reason": "NO_ORIGINAL_RECEIPTS_YET",
+              "revision": 0,
+              "role": "FUTURE",
+              "run": "d3a8fa2af7aa83530a0ba954dbd82be40d2f6598010234d7172d9c34bda2aab5",
+              "status": "INSUFFICIENT"
+            },
+            "R15": {
+              "dataset": "8aef19818e542c0af3539390341c947017ec90187f51d6011da46c50ac2cca5f",
+              "frameHash": "9e7376f1cec1ed1a8c2092282ce02f15d0d89223527194e784a22217cb64ee48",
+              "originalHash": "bcdae32361ac495063a0b05925a62604100ad097031c9674dbd2cdccee2d7bf7",
+              "reason": null,
+              "revision": 0,
+              "role": "SELECT",
+              "run": "fb0ff31ebff1177ba819b3b04f727e67259462894fc80d48ef8af867eeeb0824",
+              "status": "MEASURED_RESEARCH_ONLY"
+            },
+            "R16": {
+              "dataset": "8aef19818e542c0af3539390341c947017ec90187f51d6011da46c50ac2cca5f",
+              "frameHash": "face31e365446c5f0e1329447d5bd0b067160832898697e62dbf5352589f9b01",
+              "originalHash": "b0ea07d7b722b1172f5e3d62edcf35b4f6d4b2543451ce996dc1f015b8322b01",
+              "reason": "NO_ORIGINAL_RECEIPTS_YET",
+              "revision": 0,
+              "role": "SELECT",
+              "run": "7d27bbc69c3dad01d25a4b5736675cc38f71bc8b890b7b04b16b61b0c228a67e",
+              "status": "INSUFFICIENT"
+            },
+            "R17": {
+              "dataset": "8aef19818e542c0af3539390341c947017ec90187f51d6011da46c50ac2cca5f",
+              "frameHash": "6ba5a1e40dca40a1131793953dc7e99db9aaa349a4f6ede2510fa5c4bff1c3bc",
+              "originalHash": "c199d71da33a53c78dada29489f1b381cf34ee546ae7764d778f30ea2a21b06a",
+              "reason": "NO_ORIGINAL_RECEIPTS_YET",
+              "revision": 0,
+              "role": "SELECT",
+              "run": "ba95c2ece34505d5daddc47bce0e2e3df7b95f6acad2cedf7523a58603292e56",
+              "status": "INSUFFICIENT"
+            },
+            "R18": {
+              "dataset": "8aef19818e542c0af3539390341c947017ec90187f51d6011da46c50ac2cca5f",
+              "frameHash": "a152ef1801d52e4fddeae5d7c3d5335f857f56e93debf843ba06e12e4c28d9f1",
+              "originalHash": "214c4458d849703f77250d14d12f5fa744792e42cf5fde2af79007ab59409a1a",
+              "reason": "NO_ORIGINAL_RECEIPTS_YET",
+              "revision": 0,
+              "role": "FUTURE",
+              "run": "78e7feeba2d36b2d9c1b3810d22dd6900d95e68695addbaa74fc86653d5d1811",
+              "status": "INSUFFICIENT"
+            }
+          }
+        },
+        "su2": {
+          "action": 3586122,
+          "afterSettlement": "SU2_MATRIX_GRADED:1",
+          "beforeSettlement": "SU2_MATRIX_WAITING_SETTLEMENT",
+          "consumed": 1,
+          "evaluatedPopulation": 8,
+          "genome": "3708fd2d453cdef84eea7f7615a98e31f2c7952fe1d65206dcf402e1ed5fa3e6",
+          "matrixSha256": "ee94051967cd3cba5c28680338294195e1957d713137126fece13a84acfd51b3",
+          "publication": "B08-f0d89d0fa4ef132f3880-matrix",
+          "source": "f0d89d0fa4ef132f38803ad4d59af32399159d1c69c9b7a05aa9672c68e81b72",
+          "through": 3586120
+        }
+      },
+      "contractReadbacks": {
+        "b08-r344-038-valid.json": {
+          "apkSha256": "d64764d99f7f8a7a4d1b2067673448ddcbad3c96cc59129db7a9d0039b0d6169",
+          "batch": "B08",
+          "card": "R344-038",
+          "measurements": {
+            "action": 3586122,
+            "consumed": 1,
+            "counterfactual": {
+              "analysisRun": "a68e0284ac588c4efcd5784584cb1a4255ac71f7784f1ccfc0b341266231f120",
+              "childHash": "9111757c2a77f9549e5b06bc4e07c9a55df38273d1481c339f2be6905a5d6f92",
+              "matrixHash": "472886ced15c8bca9f76d499e5bcfda41f59c3e677b11235a0575cffd21ee6f0"
+            },
+            "evaluatedPopulation": 8,
+            "genome": "3708fd2d453cdef84eea7f7615a98e31f2c7952fe1d65206dcf402e1ed5fa3e6",
+            "ordinary": {
+              "R930:ACTION_UTILITY": {
+                "columns": 3,
+                "hash": "606cdd1841260d9820b43b80a719ee57b2ce0cc8c144c17267bd706f59a51a95",
+                "id": "R930:ACTION_UTILITY",
+                "inputHash": "8499e10425997f038e83a1c931530979bc46f25fe5697af9ef4ad4b074b983ac",
+                "reason": "",
+                "role": "SELECT",
+                "rows": 2,
+                "status": "PRODUCED"
+              },
+              "R930:ALGORITHM_COMPLEMENTARITY": {
+                "columns": 2,
+                "hash": "02c56b76c83ccbff49464bcbe5b677654d60dcb2c8d8d992bd0c6350fe30d883",
+                "id": "R930:ALGORITHM_COMPLEMENTARITY",
+                "inputHash": "02eb144cfb147428697499cfbeb6d19ee48657590457cc300f0e1868b5dbfa89",
+                "reason": "",
+                "role": "SELECT",
+                "rows": 2,
+                "status": "PRODUCED"
+              },
+              "R930:CAUSAL_SUPPORT": {
+                "columns": 3,
+                "hash": "47eacfc8226ed6754a2a795013674d5ac8337b956c45863968bf1d197b55f963",
+                "id": "R930:CAUSAL_SUPPORT",
+                "inputHash": "4f12653602e8c994a4e5ea01376df4964fb69652017a4251b20cd84a328b2af2",
+                "reason": "",
+                "role": "SELECT",
+                "rows": 1,
+                "status": "PRODUCED"
+              },
+              "R930:CONTRADICTION": {
+                "columns": 3,
+                "hash": "0f6aa2ebb71af3721cb8a415b7f408eff484a85ae950d1d18d239bb1b525bdf1",
+                "id": "R930:CONTRADICTION",
+                "inputHash": "6b56683b7f093e2fdc960e3ba32c95f3370c12d99f4127d25aaadaae20af0900",
+                "reason": "",
+                "role": "SELECT",
+                "rows": 2,
+                "status": "PRODUCED"
+              },
+              "R930:COUNTER_EVIDENCE": {
+                "id": "R930:COUNTER_EVIDENCE",
+                "reason": "ORIGINAL_NEGATIVE_RESEARCH_RECEIPT_REQUIRED",
+                "status": "WAITING_SOURCE"
+              },
+              "R930:CROSS_POSITION_FLOW": {
+                "columns": 40,
+                "hash": "3a5ba6455f428be4125177c2e63acdae79bfe62c88ba4bc5cfae78023af3383c",
+                "id": "R930:CROSS_POSITION_FLOW",
+                "inputHash": "f2b8c7975955327048a09ca58869f814da4c02a1b6cffef6529beeac3ec2741a",
+                "reason": "",
+                "role": "SELECT",
+                "rows": 10,
+                "status": "PRODUCED"
+              },
+              "R930:EVIDENCE_TEACHER": {
+                "columns": 10,
+                "hash": "9c57b28041268855c7a6d9fcde93c39da49eca58c28d46671e8bbac4d7cb8baf",
+                "id": "R930:EVIDENCE_TEACHER",
+                "inputHash": "77289fb6b3b0a38c4b207bc01aba00b87f5b2ae88a09fcd25461a0ba3d1dc99e",
+                "reason": "",
+                "role": "SELECT",
+                "rows": 2,
+                "status": "PRODUCED"
+              },
+              "R930:EVOLUTION_CREDIT": {
+                "id": "R930:EVOLUTION_CREDIT",
+                "reason": "ATOMIC_PROPOSAL_CHILD_AND_PER_OPERATOR_CPU_RECEIPT_REQUIRED",
+                "status": "WAITING_SOURCE"
+              },
+              "R930:FEEDBACK": {
+                "columns": 2,
+                "hash": "6a32ea727d129c9cdd853c58d01279cce36826c9c2b3f16e85120ca71376175c",
+                "id": "R930:FEEDBACK",
+                "inputHash": "5a63c500a81fdfb086646c437a894d8ddd6e00eb05524835ad1c7637e9d3d639",
+                "reason": "",
+                "role": "SELECT",
+                "rows": 3,
+                "status": "PRODUCED"
+              },
+              "R930:FORWARD_REASONING": {
+                "columns": 3,
+                "hash": "399ff01b3f63be7bd88be3dd0f6bfa80118df68b88baf1eebe2de7033b22c53e",
+                "id": "R930:FORWARD_REASONING",
+                "inputHash": "b7cccd1b686fbf9295a01406abf6661d8fd756ab8a6825345b886b7ec8000059",
+                "reason": "",
+                "role": "SELECT",
+                "rows": 2,
+                "status": "PRODUCED"
+              },
+              "R930:INVARIANCE": {
+                "id": "R930:INVARIANCE",
+                "reason": "PREREGISTERED_SEMANTIC_PRESERVING_TRANSFORM_REQUIRED",
+                "status": "WAITING_SOURCE"
+              },
+              "R930:NUMBER_POSITION_COMPATIBILITY": {
+                "columns": 10,
+                "hash": "d78dae2549085ae6c16d8f1313aadf019d0914205625b11899bd4646f3dfc1a8",
+                "id": "R930:NUMBER_POSITION_COMPATIBILITY",
+                "inputHash": "f2b8c7975955327048a09ca58869f814da4c02a1b6cffef6529beeac3ec2741a",
+                "reason": "",
+                "role": "SELECT",
+                "rows": 10,
+                "status": "PRODUCED"
+              },
+              "R930:RESIDUAL_MECHANISM": {
+                "columns": 10,
+                "hash": "fc2f628dfcaebab0ddf2fd7d96d117b332f640907c131f2a8f9bc3dd6ffca5fc",
+                "id": "R930:RESIDUAL_MECHANISM",
+                "inputHash": "5a63c500a81fdfb086646c437a894d8ddd6e00eb05524835ad1c7637e9d3d639",
+                "reason": "",
+                "role": "SELECT",
+                "rows": 3,
+                "status": "PRODUCED"
+              },
+              "R930:RESOURCE_EFFICIENCY": {
+                "id": "R930:RESOURCE_EFFICIENCY",
+                "reason": "PER_TASK_CPU_MEMORY_QUEUE_AND_ARTIFACT_COMMIT_JOIN_REQUIRED",
+                "status": "WAITING_SOURCE"
+              },
+              "R930:REVERSE_REASONING": {
+                "columns": 10,
+                "hash": "8650a043259208de57e4144cc532294982c04742a007eef0b5c0e629bb1ea88f",
+                "id": "R930:REVERSE_REASONING",
+                "inputHash": "3faa8c235a4e562b542e3936921584d31aa67fe53cccb19940d047648b6d7848",
+                "reason": "",
+                "role": "SELECT",
+                "rows": 10,
+                "status": "PRODUCED"
+              },
+              "R930:STUDENT_ERROR": {
+                "columns": 3,
+                "hash": "09b3d2eebc02161a768c8fbb6e5041251d87becf9aee940b42989114a9c37b2e",
+                "id": "R930:STUDENT_ERROR",
+                "inputHash": "5a63c500a81fdfb086646c437a894d8ddd6e00eb05524835ad1c7637e9d3d639",
+                "reason": "",
+                "role": "SELECT",
+                "rows": 1,
+                "status": "PRODUCED"
+              },
+              "R930:TEACHER_DIVERSITY": {
+                "columns": 2,
+                "hash": "d78e7e8ed5f2ff0c4fa2547f67b11277d2a5c8c83bc2d7534451ddf1892df5bb",
+                "id": "R930:TEACHER_DIVERSITY",
+                "inputHash": "793613c96b3d079c994bf9ac406b839ef0b61f10d8638ead3e32bc5ebe02068f",
+                "reason": "",
+                "role": "SELECT",
+                "rows": 2,
+                "status": "PRODUCED"
+              },
+              "R930:TEMPORAL_PRECEDENCE": {
+                "id": "R930:TEMPORAL_PRECEDENCE",
+                "reason": "AVAILABLE_AT_AND_FROZEN_AT_SOURCE_RECEIPTS_REQUIRED",
+                "status": "WAITING_SOURCE"
+              }
+            },
+            "publication": "B08-f0d89d0fa4ef132f3880-matrix",
+            "source": "f0d89d0fa4ef132f38803ad4d59af32399159d1c69c9b7a05aa9672c68e81b72"
+          },
+          "nativeLogs": {
+            "matrices": "38bc6a685ae63389bfd847de0f16d8d8203112b964c21cc20850af69216ca8ea",
+            "su2": "e94595622e65497c90ea175cd13a524da22cbe26a01ad40c4de516e4b6eaf635"
+          },
+          "polarity": "positive",
+          "run": "47244818428",
+          "sourceCommit": "06c89558eae6c310cde5d1dd393a923b60a2d898",
+          "sourceTree": "fc261a2852252aa780571665fe5b56aeea580dc8"
+        },
+        "b08-r344-038-reject.json": {
+          "apkSha256": "d64764d99f7f8a7a4d1b2067673448ddcbad3c96cc59129db7a9d0039b0d6169",
+          "batch": "B08",
+          "card": "R344-038",
+          "measurements": {
+            "afterSettlement": "SU2_MATRIX_GRADED:1",
+            "beforeSettlement": "SU2_MATRIX_WAITING_SETTLEMENT",
+            "missingStudent": "MATRIX_ORIGINAL_STUDENT_UNAVAILABLE"
+          },
+          "nativeLogs": {
+            "matrices": "38bc6a685ae63389bfd847de0f16d8d8203112b964c21cc20850af69216ca8ea",
+            "su2": "e94595622e65497c90ea175cd13a524da22cbe26a01ad40c4de516e4b6eaf635"
+          },
+          "polarity": "negative",
+          "run": "47244818428",
+          "sourceCommit": "06c89558eae6c310cde5d1dd393a923b60a2d898",
+          "sourceTree": "fc261a2852252aa780571665fe5b56aeea580dc8"
+        }
+      },
+      "contentVerifier": {
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3",
+          "-B",
+          "tools/r342/release_delivery.py",
+          "--candidate",
+          "/home/runner/work/_temp/candidate",
+          "--source",
+          "06c89558eae6c310cde5d1dd393a923b60a2d898",
+          "--stage",
+          "B09",
+          "--index",
+          "/home/runner/work/_temp/b08-verified-delivery.json",
+          "--sdk-tools",
+          "/usr/local/lib/android/sdk/build-tools/36.0.0"
+        ],
+        "exitCode": 0
+      }
+    },
+    "R344-039": {
+      "originIds": [
+        "CV07",
+        "CV12"
+      ],
+      "observedChange": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。16 个逻辑表逐表核对保留、来源可归属、筛选匹配和实际返回行数，按实际页起点导航。长页保持原文字节，按最多 2048 个 UTF-16 单元分段绘制和选择，核对首尾实际可见 View 与每条源行的摘要哈希。保留原两页、图表 ID 和逐项历史状态。",
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/ChartsActivityR83.java::load",
+        "app/src/main/java/com/ethk3/novaonepro/ChartsActivityR83.java::addPanel",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchTablesActivityR31.java::onCreate",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchTablesActivityR31.java::load",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchTablesActivityR31.java::showContents",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchTableAdaptersR30R1.java::readPageR31",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchVisualDataR82.java::canDraw",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchVisualDataR82.java::drawableSample",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchActivityR30R1.java::addPanel",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ResearchChartViewR82.java::onDraw",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ResearchChartViewR82.java::drawnDataElements"
+      ],
+      "engineering": "PASS",
+      "disposition": "FIXED_AND_VERIFIED",
+      "positive": [
+        "chart-ui-frames.jsonl",
+        "table-page-navigation.jsonl"
+      ],
+      "negative": [
+        "chart-ui-frames-rejections.json"
+      ],
+      "originalHashes": {
+        "b08-r344-039-originals.json": "1fdeb44caf4caa05e2b4e592e1bc8866340a0c934e99ca5728f676e641b40227",
+        "b08-projections.json": "0b8188f5444eb91293c52dfa0c1db13d7637277eefe8ada93feaa18540c2fab0",
+        "chart-ui-frames.jsonl": "af06e6cc004bc4ecf07527e7ed0bcd2190a8e7af2d226496ca6a6073b85df3ae",
+        "table-page-navigation.jsonl": "7e029f5c5c818360a8fbc768aeda49b9d5d3f43ecab565053c654a3cc3b188e0",
+        "chart-ui-frames-rejections.json": "222be2627e5fffdc4a219801d4cdea3a0ec3e90f518c723d7ebf32214e55126d",
+        "chart-ui-frames-historical.jsonl": "43ca786b1550673fcd112f60a3cb96cf5489d87104182b979fee506c6769bcd1",
+        "b08-native-gallery-current.log": "3294391655e9411a47f5df834865f90ad25fa24f666a823122020d1103008f43",
+        "b08-native-gallery-rejected.log": "972776841091a5e4ad11c6eb27ebc27f2e701f38b2e60e37167fa4687bb9cb6e",
+        "b08-native-chart-kinds.log": "cd9149259b5c002df2e9103ceff0e77cd2b677fb9a69234bb2872d3e1523d5ac",
+        "b08-native-table.log": "57bc9e58f24053e30723b324a4a2ea5119c67acc57323095d82bca9a8a1118c7"
+      },
+      "run": "47244818428",
+      "apkSha256": "d64764d99f7f8a7a4d1b2067673448ddcbad3c96cc59129db7a9d0039b0d6169",
+      "executedNativeCommands": {
+        "chart-kinds": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.R344B08MatrixNativeTest#rendererDeclinesIncompletePrimitivesAndDrawsSupportedValues",
+            "-e",
+            "r30Sandbox",
+            "R344-b08-59a737996f0f406aade219284c2e4125",
+            "-e",
+            "field173Context",
+            "eyJzb3VyY2VDb21taXQiOiAiMDZjODk1NThlYWU2YzMxMGNkZTVkMWRkMzkzYTkyM2I2MGEyZDg5OCIsICJzb3VyY2VUcmVlIjogImZjMjYxYTI4NTIyNTJhYTc4MDU3MTY2NWZlNWI1NmFlZWE1ODBkYzgiLCAiYXBrU2hhMjU2IjogImQ2NDc2NGQ5OWY3ZjhhN2E0ZDFiMjA2NzY3MzQ0OGRkY2JhZDNjOTZjYzU5MTI5ZGI3YTlkMDAzOWIwZDYxNjkiLCAicnVuIjogIjQ3MjQ0ODE4NDI4IiwgImJhdGNoIjogIkIwOCIsICJjYXNlIjogImNoYXJ0LWtpbmRzIiwgImV4ZWN1dGlvbklkIjogIjU5YTczNzk5NmYwZjQwNmFhZGUyMTkyODRjMmU0MTI1IiwgImNhc2VJZCI6ICJCMDgtY2hhcnQta2luZHMifQ==",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "logSha256": "cd9149259b5c002df2e9103ceff0e77cd2b677fb9a69234bb2872d3e1523d5ac"
+        },
+        "gallery-current": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.R344B08MatrixNativeTest#currentGalleryRetainsDrawnGeometry",
+            "-e",
+            "r30Sandbox",
+            "R343_5ec29a45cb8d4f279a6a6f05e2026a80",
+            "-e",
+            "field173Context",
+            "eyJzb3VyY2VDb21taXQiOiAiMDZjODk1NThlYWU2YzMxMGNkZTVkMWRkMzkzYTkyM2I2MGEyZDg5OCIsICJzb3VyY2VUcmVlIjogImZjMjYxYTI4NTIyNTJhYTc4MDU3MTY2NWZlNWI1NmFlZWE1ODBkYzgiLCAiYXBrU2hhMjU2IjogImQ2NDc2NGQ5OWY3ZjhhN2E0ZDFiMjA2NzY3MzQ0OGRkY2JhZDNjOTZjYzU5MTI5ZGI3YTlkMDAzOWIwZDYxNjkiLCAicnVuIjogIjQ3MjQ0ODE4NDI4IiwgImJhdGNoIjogIkIwOCIsICJjYXNlIjogImdhbGxlcnktY3VycmVudCIsICJleGVjdXRpb25JZCI6ICI1ZWMyOWE0NWNiOGQ0ZjI3OWE2YTZmMDVlMjAyNmE4MCIsICJjYXNlSWQiOiAiQjA4LWdhbGxlcnktY3VycmVudCJ9",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "logSha256": "3294391655e9411a47f5df834865f90ad25fa24f666a823122020d1103008f43"
+        },
+        "gallery-rejected": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.R344B08MatrixNativeTest#historicalGalleryRetainsDrawnGeometry",
+            "-e",
+            "r30Sandbox",
+            "R343_4c967fc08b66412abb2f4952773ca8ef",
+            "-e",
+            "field173Context",
+            "eyJzb3VyY2VDb21taXQiOiAiMDZjODk1NThlYWU2YzMxMGNkZTVkMWRkMzkzYTkyM2I2MGEyZDg5OCIsICJzb3VyY2VUcmVlIjogImZjMjYxYTI4NTIyNTJhYTc4MDU3MTY2NWZlNWI1NmFlZWE1ODBkYzgiLCAiYXBrU2hhMjU2IjogImQ2NDc2NGQ5OWY3ZjhhN2E0ZDFiMjA2NzY3MzQ0OGRkY2JhZDNjOTZjYzU5MTI5ZGI3YTlkMDAzOWIwZDYxNjkiLCAicnVuIjogIjQ3MjQ0ODE4NDI4IiwgImJhdGNoIjogIkIwOCIsICJjYXNlIjogImdhbGxlcnktcmVqZWN0ZWQiLCAiZXhlY3V0aW9uSWQiOiAiNGM5NjdmYzA4YjY2NDEyYWJiMmY0OTUyNzczY2E4ZWYiLCAiY2FzZUlkIjogIkIwOC1nYWxsZXJ5LXJlamVjdGVkIn0=",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "logSha256": "972776841091a5e4ad11c6eb27ebc27f2e701f38b2e60e37167fa4687bb9cb6e"
+        },
+        "table": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.R344B08MatrixNativeTest#tableNavigationFollowsActualBoundariesAndReopensFilter",
+            "-e",
+            "r30Sandbox",
+            "R344-b08-12494551de8b468e90845b9bf4b15061",
+            "-e",
+            "field173Context",
+            "eyJzb3VyY2VDb21taXQiOiAiMDZjODk1NThlYWU2YzMxMGNkZTVkMWRkMzkzYTkyM2I2MGEyZDg5OCIsICJzb3VyY2VUcmVlIjogImZjMjYxYTI4NTIyNTJhYTc4MDU3MTY2NWZlNWI1NmFlZWE1ODBkYzgiLCAiYXBrU2hhMjU2IjogImQ2NDc2NGQ5OWY3ZjhhN2E0ZDFiMjA2NzY3MzQ0OGRkY2JhZDNjOTZjYzU5MTI5ZGI3YTlkMDAzOWIwZDYxNjkiLCAicnVuIjogIjQ3MjQ0ODE4NDI4IiwgImJhdGNoIjogIkIwOCIsICJjYXNlIjogInRhYmxlIiwgImV4ZWN1dGlvbklkIjogIjEyNDk0NTUxZGU4YjQ2OGU5MDg0NWI5YmY0YjE1MDYxIiwgImNhc2VJZCI6ICJCMDgtdGFibGUifQ==",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "logSha256": "57bc9e58f24053e30723b324a4a2ea5119c67acc57323095d82bca9a8a1118c7"
+        }
+      },
+      "reopenedMeasurements": {
+        "chart-kinds": {
+          "frames": [
+            {
+              "drawnDataElements": null,
+              "edges": 0,
+              "finitePointCount": 0,
+              "id": "interval",
+              "inputEdgeCount": 0,
+              "inputPointCount": 1,
+              "inputStatus": "READY",
+              "kind": "LINE",
+              "nodes": 0,
+              "pixelSha256": "e80dd5cfd9c36b5a49a3a100d5224960e626f443ae693797872f55e12b7cbf15",
+              "reason": "OBSERVED_EMPTY",
+              "status": "EMPTY"
+            },
+            {
+              "drawnDataElements": null,
+              "edges": 0,
+              "finitePointCount": 0,
+              "id": "edges",
+              "inputEdgeCount": 1,
+              "inputPointCount": 0,
+              "inputStatus": "READY",
+              "kind": "GRAPH",
+              "nodes": 0,
+              "pixelSha256": "12997278932c2eb52e7db17305cb7f75b73da3bd0ef0eac3f4abf4c9058c7bea",
+              "reason": "OBSERVED_EMPTY",
+              "status": "EMPTY"
+            },
+            {
+              "drawnDataElements": null,
+              "edges": 0,
+              "finitePointCount": 0,
+              "id": "candle",
+              "inputEdgeCount": 0,
+              "inputPointCount": 1,
+              "inputStatus": "READY",
+              "kind": "CANDLE",
+              "nodes": 0,
+              "pixelSha256": "b48b35e95662146c0f4ef794e08d4a998fbac553b147412eb3a146a5c6e48b6e",
+              "reason": "OBSERVED_EMPTY",
+              "status": "EMPTY"
+            },
+            {
+              "drawnDataElements": null,
+              "edges": 0,
+              "finitePointCount": 1,
+              "id": "timeout",
+              "inputEdgeCount": 0,
+              "inputPointCount": 1,
+              "inputStatus": "READ_TIMEOUT",
+              "kind": "LINE",
+              "nodes": 0,
+              "pixelSha256": "88e5265c31e897a41bb99afd4eabb4bd204ee51f1bf391c74408e789f6370eec",
+              "reason": "TIMED_OUT",
+              "status": "UNAVAILABLE"
+            },
+            {
+              "drawnDataElements": 1,
+              "edges": 0,
+              "finitePointCount": 1,
+              "id": "triple",
+              "inputEdgeCount": 0,
+              "inputPointCount": 1,
+              "inputStatus": "READY",
+              "kind": "TRIPLE",
+              "nodes": 0,
+              "pixelSha256": "dd8e4b168fe03790241a6a78b2b1e447a8a5017badc1fdab2d671dbd9cd59329",
+              "reason": "",
+              "status": "HAS_DATA"
+            },
+            {
+              "drawnDataElements": 1,
+              "edges": 0,
+              "finitePointCount": 1,
+              "id": "zero",
+              "inputEdgeCount": 0,
+              "inputPointCount": 1,
+              "inputStatus": "READY",
+              "kind": "LINE",
+              "nodes": 0,
+              "pixelSha256": "5cd83c3f102844ecfca17fc0a9982f90050cbc58f8af45ea0c015c04b03d7c57",
+              "reason": "",
+              "status": "HAS_DATA"
+            },
+            {
+              "drawnDataElements": 1,
+              "edges": 0,
+              "finitePointCount": 1,
+              "id": "negative",
+              "inputEdgeCount": 0,
+              "inputPointCount": 1,
+              "inputStatus": "READY",
+              "kind": "LINE",
+              "nodes": 0,
+              "pixelSha256": "b87eb6f181ca39c3621a0062dfcdeb4b55bbe75e18eb212c39b29a868d910d30",
+              "reason": "",
+              "status": "HAS_DATA"
+            },
+            {
+              "drawnDataElements": 3,
+              "edges": 1,
+              "finitePointCount": 0,
+              "id": "graph",
+              "inputEdgeCount": 2,
+              "inputPointCount": 2,
+              "inputStatus": "READY",
+              "kind": "GRAPH",
+              "nodes": 2,
+              "pixelSha256": "212f2a12d98aa6d9cc42f789ffe6e3293aa2b34f0cbef1ac0201d0318f2a2add",
+              "reason": "",
+              "status": "HAS_DATA"
+            }
+          ],
+          "lastGroupFirstId": "R13"
+        },
+        "gallery-current": {
+          "chartCount": 47,
+          "galleryDirectory": "/storage/emulated/0/Android/data/com.starcore.research.r13/files/field173-galleries/R343_5ec29a45cb8d4f279a6a6f05e2026a80",
+          "gallerySha256": "38cf6ac54bae4ac7288a3fcdd1ba19b8938df7e612d530de2bcf8801a8790b39",
+          "logicalTableCount": 16,
+          "r18ExactRealReceiptTablePresent": false,
+          "scenario": "CURRENT",
+          "scope": "SYNTHETIC_ANDROID_GALLERY_COLLECTION"
+        },
+        "gallery-rejected": {
+          "chartCount": 47,
+          "galleryDirectory": "/storage/emulated/0/Android/data/com.starcore.research.r13/files/field173-galleries/R343_4c967fc08b66412abb2f4952773ca8ef",
+          "gallerySha256": "6f39ecdce0e4b6ba808c2f5489897f20bc3590b581cf26ca2e406091c9df5542",
+          "logicalTableCount": 16,
+          "r18ExactRealReceiptTablePresent": false,
+          "scenario": "STALE_AND_MISSING",
+          "scope": "SYNTHETIC_ANDROID_GALLERY_COLLECTION"
+        },
+        "table": {
+          "pages": [
+            {
+              "currentSourceRows": 13,
+              "filterHash": "0583b2a13a985fd6c1b7ce3992124de4db0f9e89f69107f9bd22c15323a5da4b",
+              "hasMore": true,
+              "id": "T01",
+              "maxSectionChars": 2048,
+              "nextOffset": 7,
+              "offset": 0,
+              "pageScope": "ONE_READ_ONLY_SQL_STATEMENT_FOR_THIS_OFFSET_AND_FILTER",
+              "pageTextSha256": "28f5e0a05783d5358ec8a5833d41d90f8e7c38137569aafdd5f5bcd57e7ffbc2",
+              "paginationConsistency": "LIVE_OFFSET_PAGES_REFRESH_ON_SOURCE_CHANGE; NO_CROSS_REQUEST_SNAPSHOT_CLAIM",
+              "readSourceVersion": 2,
+              "reason": null,
+              "returnedRows": 7,
+              "role": "SYNTHETIC",
+              "shown": 7,
+              "status": "READ_OK",
+              "textSections": 242,
+              "totalMatchingRows": 14,
+              "totalRetained": 14
+            },
+            {
+              "currentSourceRows": 13,
+              "filterHash": "0583b2a13a985fd6c1b7ce3992124de4db0f9e89f69107f9bd22c15323a5da4b",
+              "hasMore": true,
+              "id": "T01",
+              "maxSectionChars": 2048,
+              "nextOffset": 11,
+              "offset": 7,
+              "pageScope": "ONE_READ_ONLY_SQL_STATEMENT_FOR_THIS_OFFSET_AND_FILTER",
+              "pageTextSha256": "9de1738c78d28fcc26c6328124d893b65be53426000f915d1eab1fd0fa859784",
+              "paginationConsistency": "LIVE_OFFSET_PAGES_REFRESH_ON_SOURCE_CHANGE; NO_CROSS_REQUEST_SNAPSHOT_CLAIM",
+              "readSourceVersion": 2,
+              "reason": null,
+              "returnedRows": 4,
+              "role": "SYNTHETIC",
+              "shown": 4,
+              "status": "READ_OK",
+              "textSections": 246,
+              "totalMatchingRows": 14,
+              "totalRetained": 14
+            },
+            {
+              "currentSourceRows": 13,
+              "filterHash": "0583b2a13a985fd6c1b7ce3992124de4db0f9e89f69107f9bd22c15323a5da4b",
+              "hasMore": true,
+              "id": "T01",
+              "maxSectionChars": 2048,
+              "nextOffset": 12,
+              "offset": 11,
+              "pageScope": "ONE_READ_ONLY_SQL_STATEMENT_FOR_THIS_OFFSET_AND_FILTER",
+              "pageTextSha256": "9d6dd78ff1eb36c0893d8c30c5f87dfbf31e42d698aa503df43f1ea9f1845f37",
+              "paginationConsistency": "LIVE_OFFSET_PAGES_REFRESH_ON_SOURCE_CHANGE; NO_CROSS_REQUEST_SNAPSHOT_CLAIM",
+              "readSourceVersion": 2,
+              "reason": null,
+              "returnedRows": 1,
+              "role": "SYNTHETIC",
+              "shown": 1,
+              "status": "READ_OK",
+              "textSections": 62,
+              "totalMatchingRows": 14,
+              "totalRetained": 14
+            },
+            {
+              "currentSourceRows": 13,
+              "filterHash": "0583b2a13a985fd6c1b7ce3992124de4db0f9e89f69107f9bd22c15323a5da4b",
+              "hasMore": true,
+              "id": "T01",
+              "maxSectionChars": 2048,
+              "nextOffset": 11,
+              "offset": 7,
+              "pageScope": "ONE_READ_ONLY_SQL_STATEMENT_FOR_THIS_OFFSET_AND_FILTER",
+              "pageTextSha256": "0216fd3c579746faf9699766e1dad389d2f1ab488f5a2a47317e992cd90b4c9d",
+              "paginationConsistency": "LIVE_OFFSET_PAGES_REFRESH_ON_SOURCE_CHANGE; NO_CROSS_REQUEST_SNAPSHOT_CLAIM",
+              "readSourceVersion": 2,
+              "reason": null,
+              "returnedRows": 4,
+              "role": "SYNTHETIC",
+              "shown": 4,
+              "status": "READ_OK",
+              "textSections": 246,
+              "totalMatchingRows": 14,
+              "totalRetained": 14
+            },
+            {
+              "currentSourceRows": 13,
+              "filterHash": "0583b2a13a985fd6c1b7ce3992124de4db0f9e89f69107f9bd22c15323a5da4b",
+              "hasMore": true,
+              "id": "T01",
+              "maxSectionChars": 2048,
+              "nextOffset": 7,
+              "offset": 0,
+              "pageScope": "ONE_READ_ONLY_SQL_STATEMENT_FOR_THIS_OFFSET_AND_FILTER",
+              "pageTextSha256": "dd876eb94f749ef278fe5439c0dfb592569a2fe8969a103264e281293d209f62",
+              "paginationConsistency": "LIVE_OFFSET_PAGES_REFRESH_ON_SOURCE_CHANGE; NO_CROSS_REQUEST_SNAPSHOT_CLAIM",
+              "readSourceVersion": 2,
+              "reason": null,
+              "returnedRows": 7,
+              "role": "SYNTHETIC",
+              "shown": 7,
+              "status": "READ_OK",
+              "textSections": 242,
+              "totalMatchingRows": 14,
+              "totalRetained": 14
+            },
+            {
+              "currentSourceRows": 13,
+              "filterHash": "0583b2a13a985fd6c1b7ce3992124de4db0f9e89f69107f9bd22c15323a5da4b",
+              "hasMore": true,
+              "id": "T01",
+              "maxSectionChars": 1436,
+              "nextOffset": 13,
+              "offset": 12,
+              "pageScope": "ONE_READ_ONLY_SQL_STATEMENT_FOR_THIS_OFFSET_AND_FILTER",
+              "pageTextSha256": "2a6cc7f5b2c45af92888a0f8fad0c30f9eba9cce806f688885909b067c037b24",
+              "paginationConsistency": "LIVE_OFFSET_PAGES_REFRESH_ON_SOURCE_CHANGE; NO_CROSS_REQUEST_SNAPSHOT_CLAIM",
+              "readSourceVersion": 2,
+              "reason": "TABLE_CELL_BYTE_BUDGET:summary_json",
+              "returnedRows": 0,
+              "role": "SYNTHETIC",
+              "shown": 0,
+              "status": "READ_ERROR",
+              "textSections": 1,
+              "totalMatchingRows": 14,
+              "totalRetained": 14
+            },
+            {
+              "currentSourceRows": 13,
+              "filterHash": "0583b2a13a985fd6c1b7ce3992124de4db0f9e89f69107f9bd22c15323a5da4b",
+              "hasMore": false,
+              "id": "T01",
+              "maxSectionChars": 1819,
+              "nextOffset": 14,
+              "offset": 13,
+              "pageScope": "ONE_READ_ONLY_SQL_STATEMENT_FOR_THIS_OFFSET_AND_FILTER",
+              "pageTextSha256": "28103a2079e91d8c877ea51d9e0935c63c8cbaa4fcbd8225bce2d29956f95b8e",
+              "paginationConsistency": "LIVE_OFFSET_PAGES_REFRESH_ON_SOURCE_CHANGE; NO_CROSS_REQUEST_SNAPSHOT_CLAIM",
+              "readSourceVersion": 2,
+              "reason": null,
+              "returnedRows": 1,
+              "role": "SYNTHETIC",
+              "shown": 1,
+              "status": "READ_OK",
+              "textSections": 1,
+              "totalMatchingRows": 14,
+              "totalRetained": 14
+            },
+            {
+              "currentSourceRows": 13,
+              "filterHash": "9ba11a19a402b8a7ac9cffae2b6e924ceafa61cfbb85d7f1e712f00fe86ae7df",
+              "hasMore": false,
+              "id": "T01",
+              "maxSectionChars": 1216,
+              "nextOffset": 0,
+              "offset": 0,
+              "pageScope": "ONE_READ_ONLY_SQL_STATEMENT_FOR_THIS_OFFSET_AND_FILTER",
+              "pageTextSha256": "802c49f6eee78e120397df2c5e1c31cef3b1b29f207cadb0ab550779bc1a3d2e",
+              "paginationConsistency": "LIVE_OFFSET_PAGES_REFRESH_ON_SOURCE_CHANGE; NO_CROSS_REQUEST_SNAPSHOT_CLAIM",
+              "readSourceVersion": 2,
+              "reason": null,
+              "returnedRows": 0,
+              "role": "FUTURE",
+              "shown": 0,
+              "status": "EMPTY_NO_ROWS",
+              "textSections": 1,
+              "totalMatchingRows": 0,
+              "totalRetained": 14
+            }
+          ],
+          "preserved": 14
+        }
+      },
+      "contractReadbacks": {
+        "chart-ui-frames-rejections.json": {
+          "apkSha256": "d64764d99f7f8a7a4d1b2067673448ddcbad3c96cc59129db7a9d0039b0d6169",
+          "batch": "B08",
+          "case": "gallery-rejected",
+          "caseId": "B08-gallery-rejected",
+          "cases": [
+            {
+              "actual": "HISTORICAL_FRAME",
+              "expected": "HISTORICAL_FRAME",
+              "id": "p01_three_scores",
+              "input": {
+                "cacheABI": "R31_CHART_FRAME_V1",
+                "declaredPayloadHash": "b80daf1c96d6765367efb42dab745a332552a81ebd0a7c872e5d153481a077d4",
+                "filterRows": 1,
+                "filterScope": "SQL_PANEL_KEY_BEFORE_ABI_HASH_AND_FRESHNESS_CHECKS",
+                "frameHash": "e62b406272c28fef873dbf607cbb0d8ef4ecaf80214454b3692c53b3fe94ff43",
+                "frameVersionCode": 577311273,
+                "repositoryStatus": "HISTORICAL_FRAME",
+                "sourceIssue": "202610240024",
+                "sourceRows": 1
+              },
+              "observationSha256": "25bada26bb6ddbfaaf25e798850a378d9d8a444a4be2bdd606e5e86424931e6c"
+            },
+            {
+              "actual": "HISTORICAL_FRAME",
+              "expected": "HISTORICAL_FRAME",
+              "id": "p13_runtime_health",
+              "input": {
+                "cacheABI": "R31_CHART_FRAME_V1",
+                "declaredPayloadHash": "0739e324884b53bf7166d24e2de996ff602749a8dbac0953ffbbb35ceef5d292",
+                "filterRows": 1,
+                "filterScope": "SQL_PANEL_KEY_BEFORE_ABI_HASH_AND_FRESHNESS_CHECKS",
+                "frameHash": "23bac827f78d87b75c51375a80859dfe12b2b09f93e0e71a56ecf8ae93d52736",
+                "frameVersionCode": 577311273,
+                "repositoryStatus": "HISTORICAL_FRAME",
+                "sourceIssue": "202610240024",
+                "sourceRows": 1
+              },
+              "observationSha256": "f2d19a44b1322d017b61f965e2fed712f7588901b40767a95948370bfb9c87c8"
+            }
+          ],
+          "executionId": "4c967fc08b66412abb2f4952773ca8ef",
+          "geometryCases": [
+            {
+              "observation": {
+                "drawnDataElements": null,
+                "edges": 0,
+                "finitePointCount": 0,
+                "id": "interval",
+                "inputEdgeCount": 0,
+                "inputPointCount": 1,
+                "inputStatus": "READY",
+                "kind": "LINE",
+                "nodes": 0,
+                "pixelSha256": "e80dd5cfd9c36b5a49a3a100d5224960e626f443ae693797872f55e12b7cbf15",
+                "reason": "OBSERVED_EMPTY",
+                "status": "EMPTY"
+              },
+              "observationSha256": "700b466db5ff3b7cfe8cd3ba646c3b525d4208b0699c3779f7481fcfd2215fdb"
+            },
+            {
+              "observation": {
+                "drawnDataElements": null,
+                "edges": 0,
+                "finitePointCount": 0,
+                "id": "edges",
+                "inputEdgeCount": 1,
+                "inputPointCount": 0,
+                "inputStatus": "READY",
+                "kind": "GRAPH",
+                "nodes": 0,
+                "pixelSha256": "12997278932c2eb52e7db17305cb7f75b73da3bd0ef0eac3f4abf4c9058c7bea",
+                "reason": "OBSERVED_EMPTY",
+                "status": "EMPTY"
+              },
+              "observationSha256": "e55783a3c4a1d3388ea4f88b8b76ce1bfeeeb2644e8dd971b44f51955cbc5d20"
+            },
+            {
+              "observation": {
+                "drawnDataElements": null,
+                "edges": 0,
+                "finitePointCount": 0,
+                "id": "candle",
+                "inputEdgeCount": 0,
+                "inputPointCount": 1,
+                "inputStatus": "READY",
+                "kind": "CANDLE",
+                "nodes": 0,
+                "pixelSha256": "b48b35e95662146c0f4ef794e08d4a998fbac553b147412eb3a146a5c6e48b6e",
+                "reason": "OBSERVED_EMPTY",
+                "status": "EMPTY"
+              },
+              "observationSha256": "4653caf3e7df4493b16d0208b43b281b9f83a72e3680a140b132124d87834256"
+            },
+            {
+              "observation": {
+                "drawnDataElements": null,
+                "edges": 0,
+                "finitePointCount": 1,
+                "id": "timeout",
+                "inputEdgeCount": 0,
+                "inputPointCount": 1,
+                "inputStatus": "READ_TIMEOUT",
+                "kind": "LINE",
+                "nodes": 0,
+                "pixelSha256": "88e5265c31e897a41bb99afd4eabb4bd204ee51f1bf391c74408e789f6370eec",
+                "reason": "TIMED_OUT",
+                "status": "UNAVAILABLE"
+              },
+              "observationSha256": "bb8ef5c416230801ca147594572c0ebde5f0ce545fd20f3cbbfe4e93284778ce"
+            },
+            {
+              "observation": {
+                "drawnDataElements": 1,
+                "edges": 0,
+                "finitePointCount": 1,
+                "id": "triple",
+                "inputEdgeCount": 0,
+                "inputPointCount": 1,
+                "inputStatus": "READY",
+                "kind": "TRIPLE",
+                "nodes": 0,
+                "pixelSha256": "dd8e4b168fe03790241a6a78b2b1e447a8a5017badc1fdab2d671dbd9cd59329",
+                "reason": "",
+                "status": "HAS_DATA"
+              },
+              "observationSha256": "84d3a3c3573ceb6998de33220adb94e7855c63de9893d7b03636d1600d5a30d4"
+            },
+            {
+              "observation": {
+                "drawnDataElements": 1,
+                "edges": 0,
+                "finitePointCount": 1,
+                "id": "zero",
+                "inputEdgeCount": 0,
+                "inputPointCount": 1,
+                "inputStatus": "READY",
+                "kind": "LINE",
+                "nodes": 0,
+                "pixelSha256": "5cd83c3f102844ecfca17fc0a9982f90050cbc58f8af45ea0c015c04b03d7c57",
+                "reason": "",
+                "status": "HAS_DATA"
+              },
+              "observationSha256": "f1db9608c07d5a009f6554e042c1209cc448d74c509567903bd9517f11a2f329"
+            },
+            {
+              "observation": {
+                "drawnDataElements": 1,
+                "edges": 0,
+                "finitePointCount": 1,
+                "id": "negative",
+                "inputEdgeCount": 0,
+                "inputPointCount": 1,
+                "inputStatus": "READY",
+                "kind": "LINE",
+                "nodes": 0,
+                "pixelSha256": "b87eb6f181ca39c3621a0062dfcdeb4b55bbe75e18eb212c39b29a868d910d30",
+                "reason": "",
+                "status": "HAS_DATA"
+              },
+              "observationSha256": "474145296c7bf24448fa3b0e4b021a0a4d9a343d5f80f42754465e7d059d8d9b"
+            },
+            {
+              "observation": {
+                "drawnDataElements": 3,
+                "edges": 1,
+                "finitePointCount": 0,
+                "id": "graph",
+                "inputEdgeCount": 2,
+                "inputPointCount": 2,
+                "inputStatus": "READY",
+                "kind": "GRAPH",
+                "nodes": 2,
+                "pixelSha256": "212f2a12d98aa6d9cc42f789ffe6e3293aa2b34f0cbef1ac0201d0318f2a2add",
+                "reason": "",
+                "status": "HAS_DATA"
+              },
+              "observationSha256": "d98145c4100713b2b62bd5f75e40735fb379c02520e085535e54edea03cfa64a"
+            }
+          ],
+          "geometryLogSha256": "cd9149259b5c002df2e9103ceff0e77cd2b677fb9a69234bb2872d3e1523d5ac",
+          "manifestSha256": "6f39ecdce0e4b6ba808c2f5489897f20bc3590b581cf26ca2e406091c9df5542",
+          "missingTable": {
+            "bytes": 0,
+            "currentSourceRows": null,
+            "currentSourceRowsScope": "NO_ORIGINAL_BUILD_KEY",
+            "displayIsFullDenominator": false,
+            "filterHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "filters": {},
+            "hasMore": false,
+            "id": "T08",
+            "nextOffset": 0,
+            "offset": 0,
+            "pageOffset": 0,
+            "pageRows": 0,
+            "pageScope": "ONE_READ_ONLY_SQL_STATEMENT_FOR_THIS_OFFSET_AND_FILTER",
+            "pageSize": 8,
+            "paginationConsistency": "LIVE_OFFSET_PAGES_REFRESH_ON_SOURCE_CHANGE; NO_CROSS_REQUEST_SNAPSHOT_CLAIM",
+            "readFinishedAt": 1796350844959,
+            "readOnly": true,
+            "readStartedAt": 1796350844959,
+            "reason": "SQLiteException:no such table: r27_expert_proposal (code 1 SQLITE_ERROR): , while compiling: SELECT r.total,p.*,r.total AS all_retained,r.current_rows FROM (SELECT count(*) AS total,NULL AS current_rows FROM (SELECT generation,expert,proposal_json,policy_hash,recorded_at FROM r27_expert_proposal) retained_row) r LEFT JOIN (SELECT 1 AS page_present,* FROM (SELECT generation,expert,proposal_json,policy_hash,recorded_at FROM r27_expert_proposal ORDER BY generation DESC,expert,policy_hash) LIMIT ? OFFSET ?) p ON 1",
+            "receiptSha256": "b15b41cac8aa6a0da44a402be1838462e49526774e370295f0640c39b08777e9",
+            "returnedRows": 0,
+            "rows": [],
+            "shown": 0,
+            "sourceObservationR341": {
+              "errorRef": "a1b2fb103d9a7e45aa82657608c010e278bc8d0e2b83476e122d474d81902a15",
+              "reason": "SQLiteException:no such table: r27_expert_proposal (code 1 SQLITE_ERROR): , while compiling: SELECT r.total,p.*,r.total AS all_retained,r.current_rows FROM (SELECT count(*) AS total,NULL AS current_rows FROM (SELECT generation,expert,proposal_json,policy_hash,recorded_at FROM r27_expert_proposal) retained_row) r LEFT JOIN (SELECT 1 AS page_present,* FROM (SELECT generation,expert,proposal_json,policy_hash,recorded_at FROM r27_expert_proposal ORDER BY generation DESC,expert,policy_hash) LIMIT ? OFFSET ?) p ON 1",
+              "reasonCode": "WAITING_SOURCE",
+              "rowsReturned": 0,
+              "scope": "PAGED_SQLITE_STATEMENT",
+              "sourceId": "T08",
+              "sourceQueryStatus": "READ_ERROR",
+              "state": "SOURCE_UNAVAILABLE",
+              "totalRows": null,
+              "totalRowsKnown": false
+            },
+            "status": "READ_ERROR",
+            "totalKnown": false,
+            "totalMatchingRows": null,
+            "totalMatchingRowsScope": "SOURCE_UNAVAILABLE",
+            "totalRetained": null,
+            "totalRows": null
+          },
+          "run": "47244818428",
+          "sourceCommit": "06c89558eae6c310cde5d1dd393a923b60a2d898",
+          "sourceTree": "fc261a2852252aa780571665fe5b56aeea580dc8"
+        }
+      },
+      "contentVerifier": {
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3",
+          "-B",
+          "tools/r342/release_delivery.py",
+          "--candidate",
+          "/home/runner/work/_temp/candidate",
+          "--source",
+          "06c89558eae6c310cde5d1dd393a923b60a2d898",
+          "--stage",
+          "B09",
+          "--index",
+          "/home/runner/work/_temp/b08-verified-delivery.json",
+          "--sdk-tools",
+          "/usr/local/lib/android/sdk/build-tools/36.0.0"
+        ],
+        "exitCode": 0
+      }
+    },
+    "R344-040": {
+      "originIds": [
+        "CV08"
+      ],
+      "observedChange": "R18 从正式授权、唯一冻结和原结算键回读，保留缺证、等待、赢和亏的不同原因。",
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchProvenanceGraphR30R1.java::appendRealAttributionR343"
+      ],
+      "engineering": "PASS",
+      "disposition": "FIXED_AND_VERIFIED",
+      "positive": [
+        "b08-r344-040-valid.json"
+      ],
+      "negative": [
+        "b08-r344-040-reject.json"
+      ],
+      "originalHashes": {
+        "b08-r344-040-originals.json": "13095fe23b99b7805189add05ac9b78bcf50b29646ef6fa5eca730757907378d",
+        "b08-projections.json": "0b8188f5444eb91293c52dfa0c1db13d7637277eefe8ada93feaa18540c2fab0",
+        "b08-r344-040-valid.json": "51e425acfa12378af11ad2417588b1dcc7549b811ba04faae6c07ad5e36ab1bb",
+        "b08-r344-040-reject.json": "5ee274d8acaab25679444b9a211e2131b46fb9c4da93346026b7b07c71f34afa",
+        "b08-native-r18.log": "82bcc1a9b5b60fa100945af9f2066a628adbae32a70f9b4967a2077f6d0faaf0"
+      },
+      "run": "47244818428",
+      "apkSha256": "d64764d99f7f8a7a4d1b2067673448ddcbad3c96cc59129db7a9d0039b0d6169",
+      "executedNativeCommands": {
+        "r18": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.strategyv2.R344SettlementProjectionTest#actualSqlAndReadOnlyGraphKeepDistinctSettlementStates",
+            "-e",
+            "r30Sandbox",
+            "R344-b08-3bebfb539f4e4693b33e2daceb7b6dc7",
+            "-e",
+            "field173Context",
+            "eyJzb3VyY2VDb21taXQiOiAiMDZjODk1NThlYWU2YzMxMGNkZTVkMWRkMzkzYTkyM2I2MGEyZDg5OCIsICJzb3VyY2VUcmVlIjogImZjMjYxYTI4NTIyNTJhYTc4MDU3MTY2NWZlNWI1NmFlZWE1ODBkYzgiLCAiYXBrU2hhMjU2IjogImQ2NDc2NGQ5OWY3ZjhhN2E0ZDFiMjA2NzY3MzQ0OGRkY2JhZDNjOTZjYzU5MTI5ZGI3YTlkMDAzOWIwZDYxNjkiLCAicnVuIjogIjQ3MjQ0ODE4NDI4IiwgImJhdGNoIjogIkIwOCIsICJjYXNlIjogInIxOCIsICJleGVjdXRpb25JZCI6ICIzYmViZmI1MzlmNGU0NjkzYjMzZTJkYWNlYjdiNmRjNyIsICJjYXNlSWQiOiAiQjA4LXIxOCJ9",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "logSha256": "82bcc1a9b5b60fa100945af9f2066a628adbae32a70f9b4967a2077f6d0faaf0"
+        }
+      },
+      "reopenedMeasurements": {
+        "r18": {
+          "states": {
+            "awaiting": {
+              "details": "state=BET_AWAITING_SETTLEMENT; settlement requires verified original terminal receipt",
+              "label": "1 REAL待结算",
+              "n": -1,
+              "value": null
+            },
+            "lateFreeze": {
+              "details": "state=SETTLEMENT_IDENTITY_UNKNOWN; settlement requires verified original terminal receipt",
+              "label": "1 REAL结算未验证",
+              "n": -1,
+              "value": null
+            },
+            "loss": {
+              "details": "settlementHash=f00c7850e3b423a927a5aacba545271cb77685583ed499d372cbd898784b5298; tradeId=42; targetIssue=202611270881; pnl=-1.0; state=SETTLED_EXACT; 单次真实结算不代表统计优势",
+              "label": "1 REAL结算",
+              "n": -1,
+              "value": 0
+            },
+            "missing": {
+              "details": "NO_EXACT_ORIGINAL_POLICY_AUTHORIZATION_AND_SETTLEMENT_KEY",
+              "label": "1 REAL缺证",
+              "n": -1,
+              "value": null
+            },
+            "win": {
+              "details": "settlementHash=d0c84abfd67939a9bdda27778d264890025786779288aedacf1f3e5c14f939b7; tradeId=42; targetIssue=202611270881; pnl=1.0; state=SETTLED_EXACT; 单次真实结算不代表统计优势",
+              "label": "1 REAL结算",
+              "n": -1,
+              "value": 1
+            },
+            "wrongAuthorization": {
+              "details": "NO_EXACT_ORIGINAL_POLICY_AUTHORIZATION_AND_SETTLEMENT_KEY",
+              "label": "1 REAL缺证",
+              "n": -1,
+              "value": null
+            },
+            "wrongExperiment": {
+              "details": "NO_EXACT_ORIGINAL_POLICY_AUTHORIZATION_AND_SETTLEMENT_KEY",
+              "label": "1 REAL缺证",
+              "n": -1,
+              "value": null
+            },
+            "wrongTerminal": {
+              "details": "state=SETTLEMENT_IDENTITY_UNKNOWN; settlement requires verified original terminal receipt",
+              "label": "1 REAL结算未验证",
+              "n": -1,
+              "value": null
+            }
+          }
+        }
+      },
+      "contractReadbacks": {
+        "b08-r344-040-reject.json": {
+          "apkSha256": "d64764d99f7f8a7a4d1b2067673448ddcbad3c96cc59129db7a9d0039b0d6169",
+          "batch": "B08",
+          "card": "R344-040",
+          "measurements": {
+            "awaiting": {
+              "details": "state=BET_AWAITING_SETTLEMENT; settlement requires verified original terminal receipt",
+              "label": "1 REAL待结算",
+              "n": -1,
+              "value": null
+            },
+            "lateFreeze": {
+              "details": "state=SETTLEMENT_IDENTITY_UNKNOWN; settlement requires verified original terminal receipt",
+              "label": "1 REAL结算未验证",
+              "n": -1,
+              "value": null
+            },
+            "missing": {
+              "details": "NO_EXACT_ORIGINAL_POLICY_AUTHORIZATION_AND_SETTLEMENT_KEY",
+              "label": "1 REAL缺证",
+              "n": -1,
+              "value": null
+            },
+            "wrongAuthorization": {
+              "details": "NO_EXACT_ORIGINAL_POLICY_AUTHORIZATION_AND_SETTLEMENT_KEY",
+              "label": "1 REAL缺证",
+              "n": -1,
+              "value": null
+            },
+            "wrongExperiment": {
+              "details": "NO_EXACT_ORIGINAL_POLICY_AUTHORIZATION_AND_SETTLEMENT_KEY",
+              "label": "1 REAL缺证",
+              "n": -1,
+              "value": null
+            },
+            "wrongTerminal": {
+              "details": "state=SETTLEMENT_IDENTITY_UNKNOWN; settlement requires verified original terminal receipt",
+              "label": "1 REAL结算未验证",
+              "n": -1,
+              "value": null
+            }
+          },
+          "nativeLogs": {
+            "r18": "82bcc1a9b5b60fa100945af9f2066a628adbae32a70f9b4967a2077f6d0faaf0"
+          },
+          "polarity": "negative",
+          "run": "47244818428",
+          "sourceCommit": "06c89558eae6c310cde5d1dd393a923b60a2d898",
+          "sourceTree": "fc261a2852252aa780571665fe5b56aeea580dc8"
+        },
+        "b08-r344-040-valid.json": {
+          "apkSha256": "d64764d99f7f8a7a4d1b2067673448ddcbad3c96cc59129db7a9d0039b0d6169",
+          "batch": "B08",
+          "card": "R344-040",
+          "measurements": {
+            "loss": {
+              "details": "settlementHash=f00c7850e3b423a927a5aacba545271cb77685583ed499d372cbd898784b5298; tradeId=42; targetIssue=202611270881; pnl=-1.0; state=SETTLED_EXACT; 单次真实结算不代表统计优势",
+              "label": "1 REAL结算",
+              "n": -1,
+              "value": 0
+            },
+            "win": {
+              "details": "settlementHash=d0c84abfd67939a9bdda27778d264890025786779288aedacf1f3e5c14f939b7; tradeId=42; targetIssue=202611270881; pnl=1.0; state=SETTLED_EXACT; 单次真实结算不代表统计优势",
+              "label": "1 REAL结算",
+              "n": -1,
+              "value": 1
+            }
+          },
+          "nativeLogs": {
+            "r18": "82bcc1a9b5b60fa100945af9f2066a628adbae32a70f9b4967a2077f6d0faaf0"
+          },
+          "polarity": "positive",
+          "run": "47244818428",
+          "sourceCommit": "06c89558eae6c310cde5d1dd393a923b60a2d898",
+          "sourceTree": "fc261a2852252aa780571665fe5b56aeea580dc8"
+        }
+      },
+      "contentVerifier": {
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3",
+          "-B",
+          "tools/r342/release_delivery.py",
+          "--candidate",
+          "/home/runner/work/_temp/candidate",
+          "--source",
+          "06c89558eae6c310cde5d1dd393a923b60a2d898",
+          "--stage",
+          "B09",
+          "--index",
+          "/home/runner/work/_temp/b08-verified-delivery.json",
+          "--sdk-tools",
+          "/usr/local/lib/android/sdk/build-tools/36.0.0"
+        ],
+        "exitCode": 0
+      }
+    },
+    "R344-041": {
+      "originIds": [
+        "CV09"
+      ],
+      "observedChange": "在原配对回放 worker 单独测量线程 CPU 和单调墙钟，把切片成本和检查点一同提交。重试和失败按原对象单列，投影缺证保留未知。",
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStudyTaskR30R1.java::advanceWithCost",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ImprovementStoreR31.java::commitWithCheckpoint",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ImprovementStoreR31.java::startClock",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java::stored"
+      ],
+      "engineering": "PASS",
+      "disposition": "FIXED_AND_VERIFIED",
+      "positive": [
+        "b08-r344-041-valid.json"
+      ],
+      "negative": [
+        "b08-r344-041-reject.json"
+      ],
+      "originalHashes": {
+        "b08-r344-041-originals.json": "4f8b7b1a4bd401396e1071583062fe067539c7eefe6f734f7bf18deee5831d92",
+        "b08-projections.json": "0b8188f5444eb91293c52dfa0c1db13d7637277eefe8ada93feaa18540c2fab0",
+        "b08-r344-041-valid.json": "06d732d5fc0d6e2032bf31ac4172be24254af7254878696afbebf8063e0c1e58",
+        "b08-r344-041-reject.json": "c26bb7d6e1c87598ca2b75e2a294ef37ca0a73a42e0d2ee500e152c14d9e960c",
+        "b08-native-cost.log": "1c93f492b81abecfb13d8d342fd5be87466b1468d591fcb09b56430840e6ccca"
+      },
+      "run": "47244818428",
+      "apkSha256": "d64764d99f7f8a7a4d1b2067673448ddcbad3c96cc59129db7a9d0039b0d6169",
+      "executedNativeCommands": {
+        "cost": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.R344B08MatrixNativeTest#objectCostsKeepWorkerAndAttemptIdentityAcrossRetry",
+            "-e",
+            "r30Sandbox",
+            "R344-b08-0d614b7ae14b4edab35a98b8f69f64ee",
+            "-e",
+            "field173Context",
+            "eyJzb3VyY2VDb21taXQiOiAiMDZjODk1NThlYWU2YzMxMGNkZTVkMWRkMzkzYTkyM2I2MGEyZDg5OCIsICJzb3VyY2VUcmVlIjogImZjMjYxYTI4NTIyNTJhYTc4MDU3MTY2NWZlNWI1NmFlZWE1ODBkYzgiLCAiYXBrU2hhMjU2IjogImQ2NDc2NGQ5OWY3ZjhhN2E0ZDFiMjA2NzY3MzQ0OGRkY2JhZDNjOTZjYzU5MTI5ZGI3YTlkMDAzOWIwZDYxNjkiLCAicnVuIjogIjQ3MjQ0ODE4NDI4IiwgImJhdGNoIjogIkIwOCIsICJjYXNlIjogImNvc3QiLCAiZXhlY3V0aW9uSWQiOiAiMGQ2MTRiN2FlMTRiNGVkYWIzNWE5OGI4ZjY5ZjY0ZWUiLCAiY2FzZUlkIjogIkIwOC1jb3N0In0=",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "logSha256": "1c93f492b81abecfb13d8d342fd5be87466b1468d591fcb09b56430840e6ccca"
+        }
+      },
+      "reopenedMeasurements": {
+        "cost": {
+          "busy": {
+            "committedAttempts": 1,
+            "committedCpuUnknown": 0,
+            "committedMeasuredCpuNs": 64198183,
+            "committedMeasuredWallNs": 64524208,
+            "costReason": "MEASURED_COMMITTED_SLICES",
+            "costScope": "RETRAIN_REMOVED_PAIRED_WORKER_SLICES",
+            "perObjectCpuNs": 64198183,
+            "uncommittedAttempts": 2,
+            "uncommittedCpuUnknown": 0,
+            "uncommittedMeasuredCpuNs": 64738586,
+            "uncommittedMeasuredWallNs": 66256918
+          },
+          "sleep": {
+            "committedAttempts": 1,
+            "committedCpuUnknown": 0,
+            "committedMeasuredCpuNs": 47271,
+            "committedMeasuredWallNs": 200155529,
+            "costReason": "MEASURED_COMMITTED_SLICES",
+            "costScope": "RETRAIN_REMOVED_PAIRED_WORKER_SLICES",
+            "perObjectCpuNs": 47271
+          },
+          "wrongInput": {
+            "costReason": "NO_MATCHING_COMMITTED_SLICE",
+            "costScope": "RETRAIN_REMOVED_PAIRED_WORKER_SLICES",
+            "perObjectCpuNs": null
+          }
+        }
+      },
+      "contractReadbacks": {
+        "b08-r344-041-reject.json": {
+          "apkSha256": "d64764d99f7f8a7a4d1b2067673448ddcbad3c96cc59129db7a9d0039b0d6169",
+          "batch": "B08",
+          "card": "R344-041",
+          "measurements": {
+            "uncommitted": 2,
+            "wrongInput": {
+              "costReason": "NO_MATCHING_COMMITTED_SLICE",
+              "costScope": "RETRAIN_REMOVED_PAIRED_WORKER_SLICES",
+              "perObjectCpuNs": null
+            }
+          },
+          "nativeLogs": {
+            "cost": "1c93f492b81abecfb13d8d342fd5be87466b1468d591fcb09b56430840e6ccca"
+          },
+          "polarity": "negative",
+          "run": "47244818428",
+          "sourceCommit": "06c89558eae6c310cde5d1dd393a923b60a2d898",
+          "sourceTree": "fc261a2852252aa780571665fe5b56aeea580dc8"
+        },
+        "b08-r344-041-valid.json": {
+          "apkSha256": "d64764d99f7f8a7a4d1b2067673448ddcbad3c96cc59129db7a9d0039b0d6169",
+          "batch": "B08",
+          "card": "R344-041",
+          "measurements": {
+            "busy": {
+              "committedAttempts": 1,
+              "committedCpuUnknown": 0,
+              "committedMeasuredCpuNs": 64198183,
+              "committedMeasuredWallNs": 64524208,
+              "costReason": "MEASURED_COMMITTED_SLICES",
+              "costScope": "RETRAIN_REMOVED_PAIRED_WORKER_SLICES",
+              "perObjectCpuNs": 64198183,
+              "uncommittedAttempts": 2,
+              "uncommittedCpuUnknown": 0,
+              "uncommittedMeasuredCpuNs": 64738586,
+              "uncommittedMeasuredWallNs": 66256918
+            },
+            "sleep": {
+              "committedAttempts": 1,
+              "committedCpuUnknown": 0,
+              "committedMeasuredCpuNs": 47271,
+              "committedMeasuredWallNs": 200155529,
+              "costReason": "MEASURED_COMMITTED_SLICES",
+              "costScope": "RETRAIN_REMOVED_PAIRED_WORKER_SLICES",
+              "perObjectCpuNs": 47271
+            }
+          },
+          "nativeLogs": {
+            "cost": "1c93f492b81abecfb13d8d342fd5be87466b1468d591fcb09b56430840e6ccca"
+          },
+          "polarity": "positive",
+          "run": "47244818428",
+          "sourceCommit": "06c89558eae6c310cde5d1dd393a923b60a2d898",
+          "sourceTree": "fc261a2852252aa780571665fe5b56aeea580dc8"
+        }
+      },
+      "contentVerifier": {
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3",
+          "-B",
+          "tools/r342/release_delivery.py",
+          "--candidate",
+          "/home/runner/work/_temp/candidate",
+          "--source",
+          "06c89558eae6c310cde5d1dd393a923b60a2d898",
+          "--stage",
+          "B09",
+          "--index",
+          "/home/runner/work/_temp/b08-verified-delivery.json",
+          "--sdk-tools",
+          "/usr/local/lib/android/sdk/build-tools/36.0.0"
+        ],
+        "exitCode": 0
+      }
+    },
+    "R344-042": {
+      "originIds": [
+        "CV13"
+      ],
+      "observedChange": "R11 从原冻结确认结果读取真实配对收益、上下界以及独立验证标记；错子代、旧格式和残缺原件保留原因。",
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java::confirmationPointR11",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java::stored"
+      ],
+      "engineering": "PASS",
+      "disposition": "FIXED_AND_VERIFIED",
+      "positive": [
+        "b08-r344-042-valid.json"
+      ],
+      "negative": [
+        "b08-r344-042-reject.json"
+      ],
+      "originalHashes": {
+        "b08-r344-042-originals.json": "94754265e34aa5e25ddf8cc009c93c497ab6700bb88442f57cb59e07da5ebb4b",
+        "b08-projections.json": "0b8188f5444eb91293c52dfa0c1db13d7637277eefe8ada93feaa18540c2fab0",
+        "b08-r344-042-valid.json": "ccc8d146f68b8192af56e442ffe464890bb40088830e6118666da911b7753bce",
+        "b08-r344-042-reject.json": "19b7509a2ff54d07c749c887822973d490d3d6c59f85eee5c86e6b7523c0b6d3",
+        "b08-native-r11.log": "44d950950db99c66a0c5c088e111f9bc24d9a34932f80f7730715f5526c8b51d"
+      },
+      "run": "47244818428",
+      "apkSha256": "d64764d99f7f8a7a4d1b2067673448ddcbad3c96cc59129db7a9d0039b0d6169",
+      "executedNativeCommands": {
+        "r11": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.strategyv2.R344ConfirmationProjectionTest#plotsOriginalGainsAndKeepsVerificationSeparate",
+            "-e",
+            "r30Sandbox",
+            "R344-b08-ee00da25da8b4135a964d0db3867ff47",
+            "-e",
+            "field173Context",
+            "eyJzb3VyY2VDb21taXQiOiAiMDZjODk1NThlYWU2YzMxMGNkZTVkMWRkMzkzYTkyM2I2MGEyZDg5OCIsICJzb3VyY2VUcmVlIjogImZjMjYxYTI4NTIyNTJhYTc4MDU3MTY2NWZlNWI1NmFlZWE1ODBkYzgiLCAiYXBrU2hhMjU2IjogImQ2NDc2NGQ5OWY3ZjhhN2E0ZDFiMjA2NzY3MzQ0OGRkY2JhZDNjOTZjYzU5MTI5ZGI3YTlkMDAzOWIwZDYxNjkiLCAicnVuIjogIjQ3MjQ0ODE4NDI4IiwgImJhdGNoIjogIkIwOCIsICJjYXNlIjogInIxMSIsICJleGVjdXRpb25JZCI6ICJlZTAwZGEyNWRhOGI0MTM1YTk2NGQwZGIzODY3ZmY0NyIsICJjYXNlSWQiOiAiQjA4LXIxMSJ9",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "logSha256": "44d950950db99c66a0c5c088e111f9bc24d9a34932f80f7730715f5526c8b51d"
+        }
+      },
+      "reopenedMeasurements": {
+        "r11": {
+          "formalRole": "CONFIRM",
+          "pairedResultHashes": [
+            "d2a6eb37bf9b6557b6d0fc3e81b07bf19911cb19a7c4120bd1d922849691a507",
+            "4afaa57e849c0cd31eb96f02e4a843ff66264d4a330410659d7dd3e41f1ddb00",
+            "fc850981225071749cac64b3bf62699e75b97bd4c9756e40c0171f4378bac711"
+          ],
+          "points": {
+            "cross-zero": {
+              "childHash": "d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c",
+              "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+              "details": "历史CONFIRM只读：ORIGINAL_HISTORICAL_PAIR，确认=false，任务=cross-zero，实验=experiment-cross-zero，父代=fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e，子代=d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c，原历序=100…163，原结果SHA256=fc850981225071749cac64b3bf62699e75b97bd4c9756e40c0171f4378bac711，确认门原下界（父代/I00/随机标签）=0.31/null/null",
+              "evidenceRole": "HISTORICAL_CONFIRM_READ_ONLY",
+              "experimentId": "experiment-cross-zero",
+              "label": "cross-zero",
+              "lower": -0.03,
+              "metric": "PAIRED_ACT_UTILITY_MINUS_BASE",
+              "n": 64,
+              "pairStatus": "ORIGINAL_HISTORICAL_PAIR",
+              "parentHash": "fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e",
+              "registration": "PENDING",
+              "result": {
+                "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+                "pairedImprovementR31": {
+                  "childHash": "d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c",
+                  "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+                  "evidenceRole": "INDEPENDENT_HISTORICAL_CONFIRM_NOT_PROSPECTIVE",
+                  "pairedSelectCompatibleDescription": {
+                    "childHash": "d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c",
+                    "lowerBound": -0.03,
+                    "meanDifference": 0.02,
+                    "metric": "PAIRED_ACT_UTILITY_MINUS_BASE",
+                    "opportunities": 64,
+                    "parentHash": "fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e",
+                    "status": "PROVISIONAL",
+                    "upperBound": 0.07
+                  },
+                  "parentHash": "fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e",
+                  "taskKey": "cross-zero",
+                  "windowFrom": 100,
+                  "windowTo": 163
+                },
+                "pairedLcbVsPrevious": 0.31,
+                "status": "COMPLETED",
+                "taskKey": "cross-zero",
+                "verified": false
+              },
+              "resultSha256": "fc850981225071749cac64b3bf62699e75b97bd4c9756e40c0171f4378bac711",
+              "state": "DONE",
+              "upper": 0.07,
+              "value": 0.02,
+              "verified": false,
+              "windowFrom": 100,
+              "windowTo": 163
+            },
+            "legacy": {
+              "childHash": "d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c",
+              "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+              "details": "历史CONFIRM只读：UNKNOWN_ORIGINAL_PAIR，确认=true，任务=legacy，实验=experiment-legacy，父代=null，子代=d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c，原历序=null…null，原结果SHA256=6ffbf6983ab36f8e3cb6036b966689e3228809ce76f7bb8c2ff0491a66c938e3，确认门原下界（父代/I00/随机标签）=0.31/null/null",
+              "evidenceRole": "HISTORICAL_CONFIRM_READ_ONLY",
+              "experimentId": "experiment-legacy",
+              "label": "legacy",
+              "n": -1,
+              "pairStatus": "UNKNOWN_ORIGINAL_PAIR",
+              "registration": "PENDING",
+              "result": {
+                "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+                "pairedLcbVsPrevious": 0.31,
+                "status": "COMPLETED",
+                "taskKey": "legacy"
+              },
+              "resultSha256": "6ffbf6983ab36f8e3cb6036b966689e3228809ce76f7bb8c2ff0491a66c938e3",
+              "state": "DONE",
+              "value": null,
+              "verified": true
+            },
+            "malformed": {
+              "childHash": "d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c",
+              "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+              "details": "历史CONFIRM只读：UNKNOWN_RESULT_FORMAT，确认=false，任务=malformed，实验=experiment-malformed，父代=null，子代=d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c，原历序=null…null，原结果SHA256=021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96，确认门原下界（父代/I00/随机标签）=null/null/null",
+              "evidenceRole": "HISTORICAL_CONFIRM_READ_ONLY",
+              "experimentId": "experiment-malformed",
+              "label": "malformed",
+              "n": -1,
+              "pairStatus": "UNKNOWN_RESULT_FORMAT",
+              "registration": "PENDING",
+              "result": null,
+              "resultSha256": "021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96",
+              "state": "DONE",
+              "value": null,
+              "verified": false
+            },
+            "negative": {
+              "childHash": "d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c",
+              "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+              "details": "历史CONFIRM只读：ORIGINAL_HISTORICAL_PAIR，确认=false，任务=negative，实验=experiment-negative，父代=fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e，子代=d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c，原历序=100…163，原结果SHA256=4afaa57e849c0cd31eb96f02e4a843ff66264d4a330410659d7dd3e41f1ddb00，确认门原下界（父代/I00/随机标签）=0.31/null/null",
+              "evidenceRole": "HISTORICAL_CONFIRM_READ_ONLY",
+              "experimentId": "experiment-negative",
+              "label": "negative",
+              "lower": -0.12,
+              "metric": "PAIRED_ACT_UTILITY_MINUS_BASE",
+              "n": 64,
+              "pairStatus": "ORIGINAL_HISTORICAL_PAIR",
+              "parentHash": "fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e",
+              "registration": "PENDING",
+              "result": {
+                "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+                "pairedImprovementR31": {
+                  "childHash": "d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c",
+                  "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+                  "evidenceRole": "INDEPENDENT_HISTORICAL_CONFIRM_NOT_PROSPECTIVE",
+                  "pairedSelectCompatibleDescription": {
+                    "childHash": "d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c",
+                    "lowerBound": -0.12,
+                    "meanDifference": -0.06,
+                    "metric": "PAIRED_ACT_UTILITY_MINUS_BASE",
+                    "opportunities": 64,
+                    "parentHash": "fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e",
+                    "status": "PROVISIONAL",
+                    "upperBound": -0.02
+                  },
+                  "parentHash": "fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e",
+                  "taskKey": "negative",
+                  "windowFrom": 100,
+                  "windowTo": 163
+                },
+                "pairedLcbVsPrevious": 0.31,
+                "status": "COMPLETED",
+                "taskKey": "negative",
+                "verified": false
+              },
+              "resultSha256": "4afaa57e849c0cd31eb96f02e4a843ff66264d4a330410659d7dd3e41f1ddb00",
+              "state": "DONE",
+              "upper": -0.02,
+              "value": -0.06,
+              "verified": false,
+              "windowFrom": 100,
+              "windowTo": 163
+            },
+            "positive": {
+              "childHash": "d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c",
+              "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+              "details": "历史CONFIRM只读：ORIGINAL_HISTORICAL_PAIR，确认=true，任务=positive，实验=experiment-positive，父代=fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e，子代=d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c，原历序=100…163，原结果SHA256=d2a6eb37bf9b6557b6d0fc3e81b07bf19911cb19a7c4120bd1d922849691a507，确认门原下界（父代/I00/随机标签）=0.31/null/null",
+              "evidenceRole": "HISTORICAL_CONFIRM_READ_ONLY",
+              "experimentId": "experiment-positive",
+              "label": "positive",
+              "lower": 0.04,
+              "metric": "PAIRED_ACT_UTILITY_MINUS_BASE",
+              "n": 64,
+              "pairStatus": "ORIGINAL_HISTORICAL_PAIR",
+              "parentHash": "fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e",
+              "registration": "PENDING",
+              "result": {
+                "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+                "pairedImprovementR31": {
+                  "childHash": "d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c",
+                  "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+                  "evidenceRole": "INDEPENDENT_HISTORICAL_CONFIRM_NOT_PROSPECTIVE",
+                  "pairedSelectCompatibleDescription": {
+                    "childHash": "d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c",
+                    "lowerBound": 0.04,
+                    "meanDifference": 0.09,
+                    "metric": "PAIRED_ACT_UTILITY_MINUS_BASE",
+                    "opportunities": 64,
+                    "parentHash": "fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e",
+                    "status": "PROVISIONAL"
+                  },
+                  "parentHash": "fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e",
+                  "taskKey": "positive",
+                  "windowFrom": 100,
+                  "windowTo": 163
+                },
+                "pairedLcbVsPrevious": 0.31,
+                "status": "COMPLETED",
+                "taskKey": "positive",
+                "verified": true
+              },
+              "resultSha256": "d2a6eb37bf9b6557b6d0fc3e81b07bf19911cb19a7c4120bd1d922849691a507",
+              "state": "DONE",
+              "upper": null,
+              "value": 0.09,
+              "verified": true,
+              "windowFrom": 100,
+              "windowTo": 163
+            },
+            "wrong-child": {
+              "childHash": "d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c",
+              "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+              "details": "历史CONFIRM只读：UNKNOWN_ORIGINAL_PAIR，确认=true，任务=wrong-child，实验=experiment-wrong-child，父代=null，子代=d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c，原历序=null…null，原结果SHA256=66a476a2e64beeb90e8e3caeb9d2103102a7baa7e457afa284bbf2f26cbc4e01，确认门原下界（父代/I00/随机标签）=0.31/null/null",
+              "evidenceRole": "HISTORICAL_CONFIRM_READ_ONLY",
+              "experimentId": "experiment-wrong-child",
+              "label": "wrong-child",
+              "n": -1,
+              "pairStatus": "UNKNOWN_ORIGINAL_PAIR",
+              "registration": "PENDING",
+              "result": {
+                "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+                "pairedImprovementR31": {
+                  "childHash": "fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e",
+                  "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+                  "evidenceRole": "INDEPENDENT_HISTORICAL_CONFIRM_NOT_PROSPECTIVE",
+                  "pairedSelectCompatibleDescription": {
+                    "childHash": "fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e",
+                    "lowerBound": 0.6,
+                    "meanDifference": 0.7,
+                    "metric": "PAIRED_ACT_UTILITY_MINUS_BASE",
+                    "opportunities": 64,
+                    "parentHash": "fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e",
+                    "status": "PROVISIONAL",
+                    "upperBound": 0.8
+                  },
+                  "parentHash": "fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e",
+                  "taskKey": "wrong-child",
+                  "windowFrom": 100,
+                  "windowTo": 163
+                },
+                "pairedLcbVsPrevious": 0.31,
+                "status": "COMPLETED",
+                "taskKey": "wrong-child",
+                "verified": true
+              },
+              "resultSha256": "66a476a2e64beeb90e8e3caeb9d2103102a7baa7e457afa284bbf2f26cbc4e01",
+              "state": "DONE",
+              "value": null,
+              "verified": true
+            }
+          }
+        }
+      },
+      "contractReadbacks": {
+        "b08-r344-042-valid.json": {
+          "apkSha256": "d64764d99f7f8a7a4d1b2067673448ddcbad3c96cc59129db7a9d0039b0d6169",
+          "batch": "B08",
+          "card": "R344-042",
+          "measurements": {
+            "cross-zero": {
+              "childHash": "d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c",
+              "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+              "details": "历史CONFIRM只读：ORIGINAL_HISTORICAL_PAIR，确认=false，任务=cross-zero，实验=experiment-cross-zero，父代=fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e，子代=d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c，原历序=100…163，原结果SHA256=fc850981225071749cac64b3bf62699e75b97bd4c9756e40c0171f4378bac711，确认门原下界（父代/I00/随机标签）=0.31/null/null",
+              "evidenceRole": "HISTORICAL_CONFIRM_READ_ONLY",
+              "experimentId": "experiment-cross-zero",
+              "label": "cross-zero",
+              "lower": -0.03,
+              "metric": "PAIRED_ACT_UTILITY_MINUS_BASE",
+              "n": 64,
+              "pairStatus": "ORIGINAL_HISTORICAL_PAIR",
+              "parentHash": "fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e",
+              "registration": "PENDING",
+              "result": {
+                "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+                "pairedImprovementR31": {
+                  "childHash": "d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c",
+                  "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+                  "evidenceRole": "INDEPENDENT_HISTORICAL_CONFIRM_NOT_PROSPECTIVE",
+                  "pairedSelectCompatibleDescription": {
+                    "childHash": "d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c",
+                    "lowerBound": -0.03,
+                    "meanDifference": 0.02,
+                    "metric": "PAIRED_ACT_UTILITY_MINUS_BASE",
+                    "opportunities": 64,
+                    "parentHash": "fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e",
+                    "status": "PROVISIONAL",
+                    "upperBound": 0.07
+                  },
+                  "parentHash": "fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e",
+                  "taskKey": "cross-zero",
+                  "windowFrom": 100,
+                  "windowTo": 163
+                },
+                "pairedLcbVsPrevious": 0.31,
+                "status": "COMPLETED",
+                "taskKey": "cross-zero",
+                "verified": false
+              },
+              "resultSha256": "fc850981225071749cac64b3bf62699e75b97bd4c9756e40c0171f4378bac711",
+              "state": "DONE",
+              "upper": 0.07,
+              "value": 0.02,
+              "verified": false,
+              "windowFrom": 100,
+              "windowTo": 163
+            },
+            "negative": {
+              "childHash": "d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c",
+              "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+              "details": "历史CONFIRM只读：ORIGINAL_HISTORICAL_PAIR，确认=false，任务=negative，实验=experiment-negative，父代=fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e，子代=d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c，原历序=100…163，原结果SHA256=4afaa57e849c0cd31eb96f02e4a843ff66264d4a330410659d7dd3e41f1ddb00，确认门原下界（父代/I00/随机标签）=0.31/null/null",
+              "evidenceRole": "HISTORICAL_CONFIRM_READ_ONLY",
+              "experimentId": "experiment-negative",
+              "label": "negative",
+              "lower": -0.12,
+              "metric": "PAIRED_ACT_UTILITY_MINUS_BASE",
+              "n": 64,
+              "pairStatus": "ORIGINAL_HISTORICAL_PAIR",
+              "parentHash": "fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e",
+              "registration": "PENDING",
+              "result": {
+                "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+                "pairedImprovementR31": {
+                  "childHash": "d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c",
+                  "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+                  "evidenceRole": "INDEPENDENT_HISTORICAL_CONFIRM_NOT_PROSPECTIVE",
+                  "pairedSelectCompatibleDescription": {
+                    "childHash": "d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c",
+                    "lowerBound": -0.12,
+                    "meanDifference": -0.06,
+                    "metric": "PAIRED_ACT_UTILITY_MINUS_BASE",
+                    "opportunities": 64,
+                    "parentHash": "fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e",
+                    "status": "PROVISIONAL",
+                    "upperBound": -0.02
+                  },
+                  "parentHash": "fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e",
+                  "taskKey": "negative",
+                  "windowFrom": 100,
+                  "windowTo": 163
+                },
+                "pairedLcbVsPrevious": 0.31,
+                "status": "COMPLETED",
+                "taskKey": "negative",
+                "verified": false
+              },
+              "resultSha256": "4afaa57e849c0cd31eb96f02e4a843ff66264d4a330410659d7dd3e41f1ddb00",
+              "state": "DONE",
+              "upper": -0.02,
+              "value": -0.06,
+              "verified": false,
+              "windowFrom": 100,
+              "windowTo": 163
+            },
+            "positive": {
+              "childHash": "d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c",
+              "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+              "details": "历史CONFIRM只读：ORIGINAL_HISTORICAL_PAIR，确认=true，任务=positive，实验=experiment-positive，父代=fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e，子代=d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c，原历序=100…163，原结果SHA256=d2a6eb37bf9b6557b6d0fc3e81b07bf19911cb19a7c4120bd1d922849691a507，确认门原下界（父代/I00/随机标签）=0.31/null/null",
+              "evidenceRole": "HISTORICAL_CONFIRM_READ_ONLY",
+              "experimentId": "experiment-positive",
+              "label": "positive",
+              "lower": 0.04,
+              "metric": "PAIRED_ACT_UTILITY_MINUS_BASE",
+              "n": 64,
+              "pairStatus": "ORIGINAL_HISTORICAL_PAIR",
+              "parentHash": "fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e",
+              "registration": "PENDING",
+              "result": {
+                "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+                "pairedImprovementR31": {
+                  "childHash": "d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c",
+                  "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+                  "evidenceRole": "INDEPENDENT_HISTORICAL_CONFIRM_NOT_PROSPECTIVE",
+                  "pairedSelectCompatibleDescription": {
+                    "childHash": "d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c",
+                    "lowerBound": 0.04,
+                    "meanDifference": 0.09,
+                    "metric": "PAIRED_ACT_UTILITY_MINUS_BASE",
+                    "opportunities": 64,
+                    "parentHash": "fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e",
+                    "status": "PROVISIONAL"
+                  },
+                  "parentHash": "fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e",
+                  "taskKey": "positive",
+                  "windowFrom": 100,
+                  "windowTo": 163
+                },
+                "pairedLcbVsPrevious": 0.31,
+                "status": "COMPLETED",
+                "taskKey": "positive",
+                "verified": true
+              },
+              "resultSha256": "d2a6eb37bf9b6557b6d0fc3e81b07bf19911cb19a7c4120bd1d922849691a507",
+              "state": "DONE",
+              "upper": null,
+              "value": 0.09,
+              "verified": true,
+              "windowFrom": 100,
+              "windowTo": 163
+            }
+          },
+          "nativeLogs": {
+            "r11": "44d950950db99c66a0c5c088e111f9bc24d9a34932f80f7730715f5526c8b51d"
+          },
+          "polarity": "positive",
+          "run": "47244818428",
+          "sourceCommit": "06c89558eae6c310cde5d1dd393a923b60a2d898",
+          "sourceTree": "fc261a2852252aa780571665fe5b56aeea580dc8"
+        },
+        "b08-r344-042-reject.json": {
+          "apkSha256": "d64764d99f7f8a7a4d1b2067673448ddcbad3c96cc59129db7a9d0039b0d6169",
+          "batch": "B08",
+          "card": "R344-042",
+          "measurements": {
+            "legacy": {
+              "childHash": "d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c",
+              "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+              "details": "历史CONFIRM只读：UNKNOWN_ORIGINAL_PAIR，确认=true，任务=legacy，实验=experiment-legacy，父代=null，子代=d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c，原历序=null…null，原结果SHA256=6ffbf6983ab36f8e3cb6036b966689e3228809ce76f7bb8c2ff0491a66c938e3，确认门原下界（父代/I00/随机标签）=0.31/null/null",
+              "evidenceRole": "HISTORICAL_CONFIRM_READ_ONLY",
+              "experimentId": "experiment-legacy",
+              "label": "legacy",
+              "n": -1,
+              "pairStatus": "UNKNOWN_ORIGINAL_PAIR",
+              "registration": "PENDING",
+              "result": {
+                "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+                "pairedLcbVsPrevious": 0.31,
+                "status": "COMPLETED",
+                "taskKey": "legacy"
+              },
+              "resultSha256": "6ffbf6983ab36f8e3cb6036b966689e3228809ce76f7bb8c2ff0491a66c938e3",
+              "state": "DONE",
+              "value": null,
+              "verified": true
+            },
+            "malformed": {
+              "childHash": "d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c",
+              "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+              "details": "历史CONFIRM只读：UNKNOWN_RESULT_FORMAT，确认=false，任务=malformed，实验=experiment-malformed，父代=null，子代=d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c，原历序=null…null，原结果SHA256=021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96，确认门原下界（父代/I00/随机标签）=null/null/null",
+              "evidenceRole": "HISTORICAL_CONFIRM_READ_ONLY",
+              "experimentId": "experiment-malformed",
+              "label": "malformed",
+              "n": -1,
+              "pairStatus": "UNKNOWN_RESULT_FORMAT",
+              "registration": "PENDING",
+              "result": null,
+              "resultSha256": "021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96",
+              "state": "DONE",
+              "value": null,
+              "verified": false
+            },
+            "wrong-child": {
+              "childHash": "d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c",
+              "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+              "details": "历史CONFIRM只读：UNKNOWN_ORIGINAL_PAIR，确认=true，任务=wrong-child，实验=experiment-wrong-child，父代=null，子代=d1edd161d3694606a6c16a3359cb25ac37f7862836d6ed562372eee94ffef29c，原历序=null…null，原结果SHA256=66a476a2e64beeb90e8e3caeb9d2103102a7baa7e457afa284bbf2f26cbc4e01，确认门原下界（父代/I00/随机标签）=0.31/null/null",
+              "evidenceRole": "HISTORICAL_CONFIRM_READ_ONLY",
+              "experimentId": "experiment-wrong-child",
+              "label": "wrong-child",
+              "n": -1,
+              "pairStatus": "UNKNOWN_ORIGINAL_PAIR",
+              "registration": "PENDING",
+              "result": {
+                "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+                "pairedImprovementR31": {
+                  "childHash": "fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e",
+                  "datasetHash": "0d11064c49180e38f6e35cf4b18dae13a35dac7cf33f53470b586344ed9bdd55",
+                  "evidenceRole": "INDEPENDENT_HISTORICAL_CONFIRM_NOT_PROSPECTIVE",
+                  "pairedSelectCompatibleDescription": {
+                    "childHash": "fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e",
+                    "lowerBound": 0.6,
+                    "meanDifference": 0.7,
+                    "metric": "PAIRED_ACT_UTILITY_MINUS_BASE",
+                    "opportunities": 64,
+                    "parentHash": "fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e",
+                    "status": "PROVISIONAL",
+                    "upperBound": 0.8
+                  },
+                  "parentHash": "fed4a69f4fa970a888708448b6c36de21df566cd0e2191004b1bea7fdb20973e",
+                  "taskKey": "wrong-child",
+                  "windowFrom": 100,
+                  "windowTo": 163
+                },
+                "pairedLcbVsPrevious": 0.31,
+                "status": "COMPLETED",
+                "taskKey": "wrong-child",
+                "verified": true
+              },
+              "resultSha256": "66a476a2e64beeb90e8e3caeb9d2103102a7baa7e457afa284bbf2f26cbc4e01",
+              "state": "DONE",
+              "value": null,
+              "verified": true
+            }
+          },
+          "nativeLogs": {
+            "r11": "44d950950db99c66a0c5c088e111f9bc24d9a34932f80f7730715f5526c8b51d"
+          },
+          "polarity": "negative",
+          "run": "47244818428",
+          "sourceCommit": "06c89558eae6c310cde5d1dd393a923b60a2d898",
+          "sourceTree": "fc261a2852252aa780571665fe5b56aeea580dc8"
+        }
+      },
+      "contentVerifier": {
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3",
+          "-B",
+          "tools/r342/release_delivery.py",
+          "--candidate",
+          "/home/runner/work/_temp/candidate",
+          "--source",
+          "06c89558eae6c310cde5d1dd393a923b60a2d898",
+          "--stage",
+          "B09",
+          "--index",
+          "/home/runner/work/_temp/b08-verified-delivery.json",
+          "--sdk-tools",
+          "/usr/local/lib/android/sdk/build-tools/36.0.0"
+        ],
+        "exitCode": 0
+      }
+    }
+  },
+  "fileMap": {
+    "app/build/generated/r967/semantic_manifest.json": {
+      "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
+      "issueIds": [
+        "R344-036",
+        "R344-037",
+        "R344-038",
+        "R344-039",
+        "R344-040",
+        "R344-041",
+        "R344-042"
+      ],
+      "blob": "a1fc836675855202dee182a22858642db2901dc8"
+    },
+    "app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java": {
+      "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
+      "issueIds": [
+        "R344-036",
+        "R344-037",
+        "R344-038",
+        "R344-039",
+        "R344-040",
+        "R344-041",
+        "R344-042"
+      ],
+      "blob": "f2cbb4dfab21f5bbef434abdae484cd0264dbd36"
+    },
+    "app/src/androidTest/java/com/ethk3/novaonepro/R344B08MatrixNativeTest.java": {
+      "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
+      "issueIds": [
+        "R344-036",
+        "R344-037",
+        "R344-038",
+        "R344-039",
+        "R344-040",
+        "R344-041",
+        "R344-042"
+      ],
+      "blob": "e63518d504a2802d02999dc75eec152c8d5c8a1d"
+    },
+    "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R344ConfirmationProjectionTest.java": {
+      "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
+      "issueIds": [
+        "R344-036",
+        "R344-037",
+        "R344-038",
+        "R344-039",
+        "R344-040",
+        "R344-041",
+        "R344-042"
+      ],
+      "blob": "1bcadfbca62f05baa676db5e29881f5aec0a1096"
+    },
+    "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R344SettlementProjectionTest.java": {
+      "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
+      "issueIds": [
+        "R344-036",
+        "R344-037",
+        "R344-038",
+        "R344-039",
+        "R344-040",
+        "R344-041",
+        "R344-042"
+      ],
+      "blob": "d20f88f8f60ee43fa13b4fbb40c6b9ea30984147"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ChartsActivityR83.java": {
+      "reason": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。16 个逻辑表逐表核对保留、来源可归属、筛选匹配和实际返回行数，按实际页起点导航。长页保持原文字节，按最多 2048 个 UTF-16 单元分段绘制和选择，核对首尾实际可见 View 与每条源行的摘要哈希。保留原两页、图表 ID 和逐项历史状态。",
+      "issueIds": [
+        "R344-039"
+      ],
+      "blob": "bdcf9116d08ff952d8da9a91993a6ce2e3dbb35a"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ReleaseManifestR926.java": {
+      "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
+      "issueIds": [
+        "R344-036",
+        "R344-037",
+        "R344-038",
+        "R344-039",
+        "R344-040",
+        "R344-041",
+        "R344-042"
+      ],
+      "blob": "ba3e615c3f42b65a59943bda5540d543bdb98eab"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ResearchTablesActivityR31.java": {
+      "reason": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。16 个逻辑表逐表核对保留、来源可归属、筛选匹配和实际返回行数，按实际页起点导航。长页保持原文字节，按最多 2048 个 UTF-16 单元分段绘制和选择，核对首尾实际可见 View 与每条源行的摘要哈希。保留原两页、图表 ID 和逐项历史状态。",
+      "issueIds": [
+        "R344-039"
+      ],
+      "blob": "21737276af0cf124e14eae20d629ac1a01bfd083"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ResearchVisualDataR82.java": {
+      "reason": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。16 个逻辑表逐表核对保留、来源可归属、筛选匹配和实际返回行数，按实际页起点导航。长页保持原文字节，按最多 2048 个 UTF-16 单元分段绘制和选择，核对首尾实际可见 View 与每条源行的摘要哈希。保留原两页、图表 ID 和逐项历史状态。",
+      "issueIds": [
+        "R344-039"
+      ],
+      "blob": "12d97c5954fe246089fdd99e155483f53156a833"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchActivityR30R1.java": {
+      "reason": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。16 个逻辑表逐表核对保留、来源可归属、筛选匹配和实际返回行数，按实际页起点导航。长页保持原文字节，按最多 2048 个 UTF-16 单元分段绘制和选择，核对首尾实际可见 View 与每条源行的摘要哈希。保留原两页、图表 ID 和逐项历史状态。",
+      "issueIds": [
+        "R344-039"
+      ],
+      "blob": "8bfc142613d419e6171c6ad3996e9f4258534045"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/r952/ResearchChartViewR82.java": {
+      "reason": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。16 个逻辑表逐表核对保留、来源可归属、筛选匹配和实际返回行数，按实际页起点导航。长页保持原文字节，按最多 2048 个 UTF-16 单元分段绘制和选择，核对首尾实际可见 View 与每条源行的摘要哈希。保留原两页、图表 ID 和逐项历史状态。",
+      "issueIds": [
+        "R344-039"
+      ],
+      "blob": "c20db259292e76e8a4863cdf31b15b701e5467d6"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetRuntimeR30.java": {
+      "reason": "沿研究输入 pin 重开同版数据与18个原研究帧。十位置训练重开采样、优化、检查点、模型及概率面，再从原预登记模型查赛前冻结调用。",
+      "issueIds": [
+        "R344-036"
+      ],
+      "blob": "9ac64ef567c717594afa43d46659a568814478c5"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java": {
+      "reason": "在原演化预算事务关联前一代 R08/R09 的来源与下一代实际家族调用和专家选择，按运行、角色、数据、版本和动作原件核对。",
+      "issueIds": [
+        "R344-037"
+      ],
+      "blob": "9737683c4d50f27fb09787a31eb0427fb038219e"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ImprovementStoreR31.java": {
+      "reason": "在原配对回放 worker 单独测量线程 CPU 和单调墙钟，把切片成本和检查点一同提交。重试和失败按原对象单列，投影缺证保留未知。",
+      "issueIds": [
+        "R344-041"
+      ],
+      "blob": "a1e3e4a1af5160b891ddc7ec0de8fc42bf300e61"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/LegacyGenerationR26.java": {
+      "reason": "普通矩阵在可用依赖上按注册轮转。保留反事实原配对入口。SU2 完成的 F15 按提交后实际可见时间绑定同一 genome，未结算时保留游标，并行更新核对原游标。工程验收使用 3400 期隔离输入、1500 期校准暖机及真实的 8 个体选举。冻结查询匹配显式整数检查点，未结算状态保留等待原因，完成后读回同一模型的结算。",
+      "issueIds": [
+        "R344-038"
+      ],
+      "blob": "a36062c60f152ef61372808570a345c903038f18"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixResearchR30R1.java": {
+      "reason": "普通矩阵在可用依赖上按注册轮转。保留反事实原配对入口。SU2 完成的 F15 按提交后实际可见时间绑定同一 genome，未结算时保留游标，并行更新核对原游标。工程验收使用 3400 期隔离输入、1500 期校准暖机及真实的 8 个体选举。冻结查询匹配显式整数检查点，未结算状态保留等待原因，完成后读回同一模型的结算。",
+      "issueIds": [
+        "R344-038"
+      ],
+      "blob": "c5367ebd7dbec897a625a179a3d4a90468203007"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixSnapshotSU2.java": {
+      "reason": "普通矩阵在可用依赖上按注册轮转。保留反事实原配对入口。SU2 完成的 F15 按提交后实际可见时间绑定同一 genome，未结算时保留游标，并行更新核对原游标。工程验收使用 3400 期隔离输入、1500 期校准暖机及真实的 8 个体选举。冻结查询匹配显式整数检查点，未结算状态保留等待原因，完成后读回同一模型的结算。",
+      "issueIds": [
+        "R344-038"
+      ],
+      "blob": "1edf9f3be7d6e3321fbb6c55ebebe2f0618c981f"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixStoreSU2.java": {
+      "reason": "普通矩阵在可用依赖上按注册轮转。保留反事实原配对入口。SU2 完成的 F15 按提交后实际可见时间绑定同一 genome，未结算时保留游标，并行更新核对原游标。工程验收使用 3400 期隔离输入、1500 期校准暖机及真实的 8 个体选举。冻结查询匹配显式整数检查点，未结算状态保留等待原因，完成后读回同一模型的结算。",
+      "issueIds": [
+        "R344-038"
+      ],
+      "blob": "216ffb1b91e69160fa47f470474d48ab5afabc33"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java": {
+      "reason": "在原演化预算事务关联前一代 R08/R09 的来源与下一代实际家族调用和专家选择，按运行、角色、数据、版本和动作原件核对。",
+      "issueIds": [
+        "R344-037"
+      ],
+      "blob": "1b649df7d25c646f41206e6d8304d56bcd5bb5b4"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputContextR33.java": {
+      "reason": "沿研究输入 pin 重开同版数据与18个原研究帧。十位置训练重开采样、优化、检查点、模型及概率面，再从原预登记模型查赛前冻结调用。",
+      "issueIds": [
+        "R344-036"
+      ],
+      "blob": "6c9295871875df563e324f87c00705601799a9b6"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java": {
+      "reason": "沿研究输入 pin 重开同版数据与18个原研究帧。十位置训练重开采样、优化、检查点、模型及概率面，再从原预登记模型查赛前冻结调用。 在原配对回放 worker 单独测量线程 CPU 和单调墙钟，把切片成本和检查点一同提交。重试和失败按原对象单列，投影缺证保留未知。 R11 从原冻结确认结果读取真实配对收益、上下界以及独立验证标记；错子代、旧格式和残缺原件保留原因。",
+      "issueIds": [
+        "R344-036",
+        "R344-041",
+        "R344-042"
+      ],
+      "blob": "077248a527c8fecfc1f5fba984034b93d6b25b46"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchProvenanceGraphR30R1.java": {
+      "reason": "R18 从正式授权、唯一冻结和原结算键回读，保留缺证、等待、赢和亏的不同原因。",
+      "issueIds": [
+        "R344-040"
+      ],
+      "blob": "bf5494cc73bea3c9041b4b6ae5add264c988b986"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStudyTaskR30R1.java": {
+      "reason": "在原配对回放 worker 单独测量线程 CPU 和单调墙钟，把切片成本和检查点一同提交。重试和失败按原对象单列，投影缺证保留未知。",
+      "issueIds": [
+        "R344-041"
+      ],
+      "blob": "36292aae9f7727ec0553735612d4d742973e396e"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchTableAdaptersR30R1.java": {
+      "reason": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。16 个逻辑表逐表核对保留、来源可归属、筛选匹配和实际返回行数，按实际页起点导航。长页保持原文字节，按最多 2048 个 UTF-16 单元分段绘制和选择，核对首尾实际可见 View 与每条源行的摘要哈希。保留原两页、图表 ID 和逐项历史状态。",
+      "issueIds": [
+        "R344-039"
+      ],
+      "blob": "feaa251e68fbf597c313016e2b17dcb61ee4c5db"
+    },
+    "app/src/test/java/com/ethk3/novaonepro/R344B08MatrixContractTest.java": {
+      "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
+      "issueIds": [
+        "R344-036",
+        "R344-037",
+        "R344-038",
+        "R344-039",
+        "R344-040",
+        "R344-041",
+        "R344-042"
+      ],
+      "blob": "1d72465ad579e4008668d782c3fa93c03077e6bf"
+    },
+    "release/field211_execution_policy.json": {
+      "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
+      "issueIds": [
+        "R344-036",
+        "R344-037",
+        "R344-038",
+        "R344-039",
+        "R344-040",
+        "R344-041",
+        "R344-042"
+      ],
+      "blob": "b8846673223c0d59a8b864b433eafcdc8ff1c4a2"
+    },
+    "release/field211_plan_binding.json": {
+      "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
+      "issueIds": [
+        "R344-036",
+        "R344-037",
+        "R344-038",
+        "R344-039",
+        "R344-040",
+        "R344-041",
+        "R344-042"
+      ],
+      "blob": "7a48e4231d52bfed2df5f699b3f6a78ff768cbff"
+    },
+    "release/r82_training_invalidation.json": {
+      "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
+      "issueIds": [
+        "R344-036",
+        "R344-037",
+        "R344-038",
+        "R344-039",
+        "R344-040",
+        "R344-041",
+        "R344-042"
+      ],
+      "blob": "b3d25f22d45536ba6a9eb43b7db64c1dfebcea46"
+    },
+    "release/release_identity.properties": {
+      "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
+      "issueIds": [
+        "R344-036",
+        "R344-037",
+        "R344-038",
+        "R344-039",
+        "R344-040",
+        "R344-041",
+        "R344-042"
+      ],
+      "blob": "6885474dcfa35c7b6f7b299b4e4eedcc320b648f"
+    },
+    "release/release_manifest.json": {
+      "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
+      "issueIds": [
+        "R344-036",
+        "R344-037",
+        "R344-038",
+        "R344-039",
+        "R344-040",
+        "R344-041",
+        "R344-042"
+      ],
+      "blob": "2c84882bcc7e5f64a71b11a699495174365f4531"
+    },
+    "tools/r342/ci_candidate_tests.py": {
+      "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
+      "issueIds": [
+        "R344-036",
+        "R344-037",
+        "R344-038",
+        "R344-039",
+        "R344-040",
+        "R344-041",
+        "R344-042"
+      ],
+      "blob": "08aae4c4de78ae3b9ebaf257139a6146c5fbd329"
+    },
+    "tools/r344/b08_matrix_cases.py": {
+      "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
+      "issueIds": [
+        "R344-036",
+        "R344-037",
+        "R344-038",
+        "R344-039",
+        "R344-040",
+        "R344-041",
+        "R344-042"
+      ],
+      "blob": "56bc7f47df747132006430dae27302b2e971894f"
+    },
+    "tools/r344/build_identity.py": {
+      "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
+      "issueIds": [
+        "R344-036",
+        "R344-037",
+        "R344-038",
+        "R344-039",
+        "R344-040",
+        "R344-041",
+        "R344-042"
+      ],
+      "blob": "d719470d258cca25c1024028aa187a308fbf86a2"
+    },
+    "tools/r344/case_catalog.py": {
+      "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
+      "issueIds": [
+        "R344-036",
+        "R344-037",
+        "R344-038",
+        "R344-039",
+        "R344-040",
+        "R344-041",
+        "R344-042"
+      ],
+      "blob": "eaa3bf95ef4ad911ddc71095e5e4ee9bacb9340f"
+    },
+    "verification/r36-stubs/com/ethk3/novaonepro/BuildConfig.java": {
+      "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
+      "issueIds": [
+        "R344-036",
+        "R344-037",
+        "R344-038",
+        "R344-039",
+        "R344-040",
+        "R344-041",
+        "R344-042"
+      ],
+      "blob": "f3d2388b9b24d2b5bb7ad373f4212ff6553fec5a"
+    }
+  },
+  "controls": {
+    "CTRL-01": {
+      "status": "PASS",
+      "originals": {
+        "engineering-originals.zip::rev4-dispatch.json": "da093544730957043d9fd46a2d6860d9d400884995dd5ef7ebe81d6becf8817f",
+        "engineering-originals.zip::guard-regressions.json": "a6ddd75dbb62280a1cc5944932d1419ba92118f8c0e755eca08e06cea3d58c1f"
+      }
+    },
+    "CTRL-02": {
+      "status": "PASS",
+      "originals": {
+        "engineering-originals.zip::field211-case-catalog.json": "19309f1233ceed17fad50bd57982420955b3ad906811721b181bd98ec23aeee6",
+        "engineering-originals.zip::guard-regressions.json": "a6ddd75dbb62280a1cc5944932d1419ba92118f8c0e755eca08e06cea3d58c1f"
+      }
+    },
+    "CTRL-03": {
+      "status": "PASS",
+      "originals": {
+        "engineering-originals.zip::field211-cases.json": "5b8c3e72ef0f5e75b8730da8417297950fe250473a3b713f50f799c7aae026e5",
+        "engineering-originals.zip::batch-receipt.json": "49bc17532a37d9ad1c9d5170c7eca7edc659fddc01caf77af79ff3142c13c45f",
+        "engineering-originals.zip::b08-projections.json": "0b8188f5444eb91293c52dfa0c1db13d7637277eefe8ada93feaa18540c2fab0",
+        "engineering-originals.zip::b08-matrix-junit.xml": "59583a4b14f44239cc6f9b950b6a67a96dbc5d67f5aa189e15671f644d9f3b96",
+        "engineering-originals.zip::b07-evolution-junit.xml": "dc3c6fb6da5be35d12b67679943ffb4cff87efe2ff8575149facb533a1b58471",
+        "engineering-originals.zip::b08-f15-checkpoint-sql.log": "1462772d7bcc785bfc076ba742102acdcb9912e16afe6aa7238f4eb5e2a04e73"
+      }
+    },
+    "CTRL-04": {
+      "status": "PASS",
+      "originals": {
+        "engineering-originals.zip::rev4-dispatch.json": "da093544730957043d9fd46a2d6860d9d400884995dd5ef7ebe81d6becf8817f",
+        "engineering-originals.zip::b02-field211-predecessor-upgrade.json": "febd03cedaefe11850722afe3f0723b269165b2cf7c25987ba635f21cffc1ba5",
+        "engineering-originals.zip::b02-upgrade-checksum-rejected.json": "a12496bd6e81faa5ad43e9b276a85b704cbd79baf61a027c0ec4e6575ba0a4ce"
+      }
+    },
+    "CTRL-05": {
+      "status": "PASS",
+      "originals": {
+        "engineering-originals.zip::batch-receipt.json": "49bc17532a37d9ad1c9d5170c7eca7edc659fddc01caf77af79ff3142c13c45f",
+        "engineering-originals.zip::field211-b01-pressure.json": "ff3416f27966a4569450bf34ec2dc6c93c58b73bc18beaf1417619679ef3d16e"
+      }
+    },
+    "CTRL-06": {
+      "status": "PASS",
+      "originals": {
+        "engineering-originals.zip::dispatch-recovery.json": "193f8377ae4d072e74f97de3d6ef76c1ad24046572ddeed05f4168607f4800fe",
+        "engineering-originals.zip::rev4-dispatch.json": "da093544730957043d9fd46a2d6860d9d400884995dd5ef7ebe81d6becf8817f",
+        "engineering-originals.zip::guard-regressions.json": "a6ddd75dbb62280a1cc5944932d1419ba92118f8c0e755eca08e06cea3d58c1f"
+      }
+    }
+  },
+  "remainingEngineeringBlockers": [],
+  "userReportReview": "PENDING_USER_REPORT",
+  "naturalQuality": "NOT_PROVEN",
+  "sourceTree": "fc261a2852252aa780571665fe5b56aeea580dc8",
+  "formalRun": "47244818428",
+  "dispatchCommit": "e15b729eb09f144fd460fab4705dbead8982d8d1"
+}
