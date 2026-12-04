@@ -904,7 +904,10 @@
       "status": "SIGNED_ENGINEERING_ACCEPTED"
     },
     "B11": {
-      "status": "NOT_STARTED"
+      "openedAt": "2026-12-04T20:07:05.778114+00:00",
+      "previousAcceptanceSha256": "c49cc9708250fdd7f2ec6d0c4cd2a46e6d9a54f707c98cc12f76063ece5b213a",
+      "sourceAtBegin": "4a6c4290d786b9e8f122982ba82d16ecdf4569b6",
+      "status": "ACTIVE"
     }
   },
   "createdAt": "2026-12-01T14:21:24.369351+00:00",
@@ -1264,6 +1267,11 @@
       "at": "2026-12-04T20:05:00.800490+00:00",
       "batch": "B10",
       "operation": "ACCEPT"
+    },
+    {
+      "at": "2026-12-04T20:07:05.778127+00:00",
+      "batch": "B11",
+      "operation": "BEGIN"
     }
   ],
   "naturalQuality": "NOT_PROVEN",

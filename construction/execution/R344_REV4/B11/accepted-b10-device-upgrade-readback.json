@@ -1,0 +1,33 @@
+{
+  "legacy220": {
+    "before": 577311220,
+    "after": 577311292,
+    "sameUid": 10142,
+    "rows": {
+      "draws": 1,
+      "r26_certificate_protocol": 1,
+      "r26_certificate_revocation": 1,
+      "r27_holdout_exposure": 1,
+      "r341_observation_database": 1,
+      "v48_model_artifact": 1,
+      "v57_batch34_alpha_ledger_r930": 1
+    }
+  },
+  "acceptedB09": {
+    "before": 577311287,
+    "after": 577311292,
+    "sameUid": 10144,
+    "rows": {
+      "draws": 1,
+      "r26_certificate_protocol": 1,
+      "r26_certificate_revocation": 1,
+      "r27_holdout_exposure": 1,
+      "r341_observation_database": 1,
+      "v48_model_artifact": 1,
+      "v57_batch34_alpha_ledger_r930": 1
+    }
+  },
+  "commonScenarios": 5,
+  "apkSha256": "a725fd3ceec058a3143824170178be7ca01723a89884a67f18ac97000b507300",
+  "run": "47399540384"
+}
