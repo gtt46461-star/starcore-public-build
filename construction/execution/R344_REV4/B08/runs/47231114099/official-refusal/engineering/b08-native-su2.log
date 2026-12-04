@@ -1,0 +1,106 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B08MatrixNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.R344B08MatrixNativeTest:
+INSTRUMENTATION_STATUS: test=electedF15ConsumesOnlyItsOwnSettledCheckpoint
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"31bf76347697e5c7d75da70dc9dda72cbdb83122","sourceTree":"1281c8d86c6e48bfe5c784826f100bc41e3c5670","apkSha256":"74883e8d953db30f90b014201c904bafa982c82ae209a45bf1f1e7986742a783","run":"47231114099","batch":"B08","case":"su2","executionId":"bf6058b636f54743b20d3f68ee52141b","caseId":"B08-su2","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B08MatrixNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=B08_SU2_BOUNDED_CAMPAIGN|category=INTEGRITY|phase=END|commitOutcome=ROLLED_BACK
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1007)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+	at com.ethk3.novaonepro.strategyv2.R344ConfirmationProjectionTest.verifyElectedMatrix(R344ConfirmationProjectionTest.java:111)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest.lambda$electedF15ConsumesOnlyItsOwnSettledCheckpoint$20(R344B08MatrixNativeTest.java:559)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest$$ExternalSyntheticLambda12.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest.electedF15ConsumesOnlyItsOwnSettledCheckpoint(R344B08MatrixNativeTest.java:554)
+	... 32 trimmed
+Caused by: android.database.sqlite.SQLiteConstraintException: CHECK constraint failed: population BETWEEN 8 AND 64 (code 275 SQLITE_CONSTRAINT_CHECK)
+	at android.database.sqlite.SQLiteConnection.nativeExecuteForChangedRowCount(Native Method)
+	at android.database.sqlite.SQLiteConnection.executeForChangedRowCount(SQLiteConnection.java:913)
+	at android.database.sqlite.SQLiteSession.executeForChangedRowCount(SQLiteSession.java:756)
+	at android.database.sqlite.SQLiteStatement.executeUpdateDelete(SQLiteStatement.java:67)
+	at android.database.sqlite.SQLiteDatabase.executeSql(SQLiteDatabase.java:2089)
+	at android.database.sqlite.SQLiteDatabase.execSQL(SQLiteDatabase.java:2066)
+	at com.ethk3.novaonepro.strategyv2.R344ConfirmationProjectionTest.lambda$verifyElectedMatrix$3(R344ConfirmationProjectionTest.java:115)
+	at com.ethk3.novaonepro.strategyv2.R344ConfirmationProjectionTest$$ExternalSyntheticLambda4.call(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.DatabaseCoordinator.lambda$atomicCallableF01$15(DatabaseCoordinator.java:1251)
+	at com.ethk3.novaonepro.DatabaseCoordinator$$ExternalSyntheticLambda16.call(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.DatabaseCoordinator.lambda$runWriteOrThrowF01$3(DatabaseCoordinator.java:1004)
+	at com.ethk3.novaonepro.DatabaseCoordinator$$ExternalSyntheticLambda18.call(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1140)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+	... 39 more
+
+INSTRUMENTATION_STATUS: stream=
+Error in electedF15ConsumesOnlyItsOwnSettledCheckpoint(com.ethk3.novaonepro.R344B08MatrixNativeTest):
+com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=B08_SU2_BOUNDED_CAMPAIGN|category=INTEGRITY|phase=END|commitOutcome=ROLLED_BACK
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1007)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+	at com.ethk3.novaonepro.strategyv2.R344ConfirmationProjectionTest.verifyElectedMatrix(R344ConfirmationProjectionTest.java:111)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest.lambda$electedF15ConsumesOnlyItsOwnSettledCheckpoint$20(R344B08MatrixNativeTest.java:559)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest$$ExternalSyntheticLambda12.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest.electedF15ConsumesOnlyItsOwnSettledCheckpoint(R344B08MatrixNativeTest.java:554)
+	... 32 trimmed
+Caused by: android.database.sqlite.SQLiteConstraintException: CHECK constraint failed: population BETWEEN 8 AND 64 (code 275 SQLITE_CONSTRAINT_CHECK)
+	at android.database.sqlite.SQLiteConnection.nativeExecuteForChangedRowCount(Native Method)
+	at android.database.sqlite.SQLiteConnection.executeForChangedRowCount(SQLiteConnection.java:913)
+	at android.database.sqlite.SQLiteSession.executeForChangedRowCount(SQLiteSession.java:756)
+	at android.database.sqlite.SQLiteStatement.executeUpdateDelete(SQLiteStatement.java:67)
+	at android.database.sqlite.SQLiteDatabase.executeSql(SQLiteDatabase.java:2089)
+	at android.database.sqlite.SQLiteDatabase.execSQL(SQLiteDatabase.java:2066)
+	at com.ethk3.novaonepro.strategyv2.R344ConfirmationProjectionTest.lambda$verifyElectedMatrix$3(R344ConfirmationProjectionTest.java:115)
+	at com.ethk3.novaonepro.strategyv2.R344ConfirmationProjectionTest$$ExternalSyntheticLambda4.call(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.DatabaseCoordinator.lambda$atomicCallableF01$15(DatabaseCoordinator.java:1251)
+	at com.ethk3.novaonepro.DatabaseCoordinator$$ExternalSyntheticLambda16.call(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.DatabaseCoordinator.lambda$runWriteOrThrowF01$3(DatabaseCoordinator.java:1004)
+	at com.ethk3.novaonepro.DatabaseCoordinator$$ExternalSyntheticLambda18.call(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1140)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+	... 39 more
+
+INSTRUMENTATION_STATUS: test=electedF15ConsumesOnlyItsOwnSettledCheckpoint
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 102.679
+There was 1 failure:
+1) electedF15ConsumesOnlyItsOwnSettledCheckpoint(com.ethk3.novaonepro.R344B08MatrixNativeTest)
+com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=B08_SU2_BOUNDED_CAMPAIGN|category=INTEGRITY|phase=END|commitOutcome=ROLLED_BACK
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1007)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+	at com.ethk3.novaonepro.strategyv2.R344ConfirmationProjectionTest.verifyElectedMatrix(R344ConfirmationProjectionTest.java:111)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest.lambda$electedF15ConsumesOnlyItsOwnSettledCheckpoint$20(R344B08MatrixNativeTest.java:559)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest$$ExternalSyntheticLambda12.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.R344B08MatrixNativeTest.electedF15ConsumesOnlyItsOwnSettledCheckpoint(R344B08MatrixNativeTest.java:554)
+	... 32 trimmed
+Caused by: android.database.sqlite.SQLiteConstraintException: CHECK constraint failed: population BETWEEN 8 AND 64 (code 275 SQLITE_CONSTRAINT_CHECK)
+	at android.database.sqlite.SQLiteConnection.nativeExecuteForChangedRowCount(Native Method)
+	at android.database.sqlite.SQLiteConnection.executeForChangedRowCount(SQLiteConnection.java:913)
+	at android.database.sqlite.SQLiteSession.executeForChangedRowCount(SQLiteSession.java:756)
+	at android.database.sqlite.SQLiteStatement.executeUpdateDelete(SQLiteStatement.java:67)
+	at android.database.sqlite.SQLiteDatabase.executeSql(SQLiteDatabase.java:2089)
+	at android.database.sqlite.SQLiteDatabase.execSQL(SQLiteDatabase.java:2066)
+	at com.ethk3.novaonepro.strategyv2.R344ConfirmationProjectionTest.lambda$verifyElectedMatrix$3(R344ConfirmationProjectionTest.java:115)
+	at com.ethk3.novaonepro.strategyv2.R344ConfirmationProjectionTest$$ExternalSyntheticLambda4.call(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.DatabaseCoordinator.lambda$atomicCallableF01$15(DatabaseCoordinator.java:1251)
+	at com.ethk3.novaonepro.DatabaseCoordinator$$ExternalSyntheticLambda16.call(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.DatabaseCoordinator.lambda$runWriteOrThrowF01$3(DatabaseCoordinator.java:1004)
+	at com.ethk3.novaonepro.DatabaseCoordinator$$ExternalSyntheticLambda18.call(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1140)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+	... 39 more
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

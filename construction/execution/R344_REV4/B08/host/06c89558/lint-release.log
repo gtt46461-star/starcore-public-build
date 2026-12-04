@@ -1,0 +1,95 @@
+Picked up JAVA_TOOL_OPTIONS:  -Dhttp.proxyHost=proxy -Dhttp.proxyPort=8080 -Dhttps.proxyHost=proxy -Dhttps.proxyPort=8080 -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStorePassword=changeit
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.6/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :app
+Unable to initialize metrics, ensure /home/agent/.android is writable, details: /home/agent/.android/analytics.settings (Read-only file system)
+
+> Task :app:generateR27BuildIdentity
+R27_BUILD_IDENTITY_WRITTEN 06c89558eae6c310cde5d1dd393a923b60a2d898 fc261a2852252aa780571665fe5b56aeea580dc8
+
+> Task :app:verifyR31Baseline
+> Task :app:generateR31BuildIdentity
+> Task :app:generateR334PlanIdentity
+
+> Task :app:generateR997ConstructionAssets
+R997_CONSTRUCTION_ASSETS_GENERATED requirements=1832 statuses_preserved=TRUE
+
+> Task :app:verifyCatalogAssetsCP12
+CATALOG_IDENTITY_PASS|atoms=25350|seeds=4200|stream_line_cap=65536
+
+> Task :app:verifyPlan1025Schema
+SU2 production DDL: reproducible and executable
+
+> Task :app:generateR967Semantics
+R967_SEMANTIC_IDENTITY_GENERATED|dd659ad4ab0cf9913ee4d1026e708163d84dcdb14543e3c7b78910b5f057445d
+
+> Task :app:verifyR967Semantics
+R967_SEMANTIC_IDENTITY_VERIFIED|dd659ad4ab0cf9913ee4d1026e708163d84dcdb14543e3c7b78910b5f057445d
+
+> Task :app:generateR815Provenance
+R817_PROVENANCE=PASS|MODE=GENERATE|SOURCE=f27ad218bff43d58da2a7fe6b99f7632c6f452dde44e56382030efcfe0212add|RESOURCE=cd23f9117a4f5b2547d33d8786795ea80d75b19239361c21995004b848a904c3|TOOLCHAIN=28b6d2c9188d8af4ccabee6776785b46ff5c675634f84b1fbc1779dd69c9212a|INPUTS=074e5d30a46f5c4bdf7e7dc78538b21b3b29e2f41c80e8b63b883ee6993de370|GENERATED_AT=2026-12-04T01:31:36Z
+
+> Task :app:verifyR815Provenance
+R817_PROVENANCE=PASS|MODE=CHECK|SOURCE=f27ad218bff43d58da2a7fe6b99f7632c6f452dde44e56382030efcfe0212add|RESOURCE=cd23f9117a4f5b2547d33d8786795ea80d75b19239361c21995004b848a904c3|TOOLCHAIN=28b6d2c9188d8af4ccabee6776785b46ff5c675634f84b1fbc1779dd69c9212a|INPUTS=074e5d30a46f5c4bdf7e7dc78538b21b3b29e2f41c80e8b63b883ee6993de370|GENERATED_AT=2026-12-04T01:31:36Z
+
+> Task :app:preBuild
+> Task :app:preReleaseBuild
+> Task :app:generateReleaseBuildConfig
+> Task :app:javaPreCompileRelease UP-TO-DATE
+> Task :app:checkReleaseAarMetadata UP-TO-DATE
+> Task :app:generateReleaseResValues UP-TO-DATE
+> Task :app:mapReleaseSourceSetPaths UP-TO-DATE
+> Task :app:generateReleaseResources UP-TO-DATE
+> Task :app:mergeReleaseResources UP-TO-DATE
+> Task :app:packageReleaseResources UP-TO-DATE
+> Task :app:parseReleaseLocalResources UP-TO-DATE
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRelease UP-TO-DATE
+> Task :app:processReleaseMainManifest
+> Task :app:processReleaseManifest
+> Task :app:extractProguardFiles UP-TO-DATE
+> Task :app:preReleaseUnitTestBuild
+> Task :app:processReleaseManifestForPackage
+> Task :app:processReleaseResources
+
+> Task :app:compileReleaseJavaWithJavac
+/workspace/r344-b08-matrix/app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentTrainerCP9.java:14: warning: [strictfp] as of release 17, all floating-point expressions are evaluated strictly and 'strictfp' is not required
+public strictfp final class DevelopmentTrainerCP9 {
+                      ^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+1 warning
+
+> Task :app:generateReleaseLintReportModel
+> Task :app:bundleReleaseClassesToCompileJar
+
+> Task :app:verifyFinalR815Provenance
+R817_PROVENANCE=PASS|MODE=CHECK|SOURCE=f27ad218bff43d58da2a7fe6b99f7632c6f452dde44e56382030efcfe0212add|RESOURCE=cd23f9117a4f5b2547d33d8786795ea80d75b19239361c21995004b848a904c3|TOOLCHAIN=28b6d2c9188d8af4ccabee6776785b46ff5c675634f84b1fbc1779dd69c9212a|INPUTS=074e5d30a46f5c4bdf7e7dc78538b21b3b29e2f41c80e8b63b883ee6993de370|GENERATED_AT=2026-12-04T01:31:36Z
+
+> Task :app:verifyFinalR967Semantics
+R967_SEMANTIC_IDENTITY_VERIFIED|dd659ad4ab0cf9913ee4d1026e708163d84dcdb14543e3c7b78910b5f057445d
+
+> Task :app:verifyFinalR334PlanIdentity
+> Task :app:verifyFinalR31BuildIdentity
+> Task :app:generateReleaseUnitTestLintModel
+
+> Task :app:lintAnalyzeReleaseUnitTest
+Warning: Unable to initialize metrics, ensure /home/agent/.android is writable, details: /home/agent/.android/analytics.settings (Read-only file system)
+
+> Task :app:lintAnalyzeRelease
+> Task :app:lintReportRelease UP-TO-DATE
+> Task :app:lintRelease
+
+[Incubating] Problems report is available at: file:///workspace/r344-b08-matrix/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14.6/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2m 10s
+39 actionable tasks: 28 executed, 11 up-to-date

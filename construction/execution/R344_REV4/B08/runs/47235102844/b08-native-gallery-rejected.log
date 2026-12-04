@@ -1,0 +1,34 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B08MatrixNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.R344B08MatrixNativeTest:
+INSTRUMENTATION_STATUS: test=historicalGalleryRetainsDrawnGeometry
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"4716a4952577121bc12e7cbfe27cdc8e5cce2604","sourceTree":"ff36fdaeba22862680275f533ee98860bfbb8bd3","apkSha256":"3a6f6be698316a447da147758565f2b9084d8ef0439b77b5dd7450f6dccdbe87","run":"47235102844","batch":"B08","case":"gallery-rejected","executionId":"d0a9789b80134810ba9d76878d2d7129","caseId":"B08-gallery-rejected","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+INSTRUMENTATION_STATUS: field173Readback={"sourceCommit":"4716a4952577121bc12e7cbfe27cdc8e5cce2604","sourceTree":"ff36fdaeba22862680275f533ee98860bfbb8bd3","apkSha256":"3a6f6be698316a447da147758565f2b9084d8ef0439b77b5dd7450f6dccdbe87","run":"47235102844","batch":"B08","case":"gallery-rejected","executionId":"d0a9789b80134810ba9d76878d2d7129","caseId":"B08-gallery-rejected","dataScope":{"role":"SYNTHETIC","target":"202610240025","cutoff":1792772640000,"databaseIdentity":"6aae1e00-1438-4b1c-baf7-252a4b22123e","notApplicableReason":""},"readback":{"r18ExactRealReceiptTablePresent":false,"gallerySha256":"b8ff31136f6a22b37a217f028e7f6f558b9aeac3afd4f992604672ff1f4dde72","galleryDirectory":"\/storage\/emulated\/0\/Android\/data\/com.starcore.research.r13\/files\/field173-galleries\/R343_d0a9789b80134810ba9d76878d2d7129","chartCount":47,"logicalTableCount":16,"scope":"SYNTHETIC_ANDROID_GALLERY_COLLECTION","scenario":"STALE_AND_MISSING"}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"4716a4952577121bc12e7cbfe27cdc8e5cce2604","sourceTree":"ff36fdaeba22862680275f533ee98860bfbb8bd3","apkSha256":"3a6f6be698316a447da147758565f2b9084d8ef0439b77b5dd7450f6dccdbe87","run":"47235102844","batch":"B08","case":"gallery-rejected","executionId":"d0a9789b80134810ba9d76878d2d7129","caseId":"B08-gallery-rejected","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":315,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: b08GeometrySha256=114850e2a422b68b490a079c30fd8da16fa5d4aa0c5a5b6f5fed86e14e3f7398
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B08MatrixNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=historicalGalleryRetainsDrawnGeometry
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 34.528
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1

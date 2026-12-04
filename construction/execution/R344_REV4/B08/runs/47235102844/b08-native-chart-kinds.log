@@ -1,0 +1,32 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B08MatrixNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.R344B08MatrixNativeTest:
+INSTRUMENTATION_STATUS: test=rendererDeclinesIncompletePrimitivesAndDrawsSupportedValues
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"4716a4952577121bc12e7cbfe27cdc8e5cce2604","sourceTree":"ff36fdaeba22862680275f533ee98860bfbb8bd3","apkSha256":"3a6f6be698316a447da147758565f2b9084d8ef0439b77b5dd7450f6dccdbe87","run":"47235102844","batch":"B08","case":"chart-kinds","executionId":"dd6c127a97264cb080974843073b49fa","caseId":"B08-chart-kinds","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+INSTRUMENTATION_STATUS: field173Readback={"sourceCommit":"4716a4952577121bc12e7cbfe27cdc8e5cce2604","sourceTree":"ff36fdaeba22862680275f533ee98860bfbb8bd3","apkSha256":"3a6f6be698316a447da147758565f2b9084d8ef0439b77b5dd7450f6dccdbe87","run":"47235102844","batch":"B08","case":"chart-kinds","executionId":"dd6c127a97264cb080974843073b49fa","caseId":"B08-chart-kinds","dataScope":{"role":"ENGINEERING_SYNTHETIC","target":null,"cutoff":null,"databaseIdentity":"858e56e3-0d64-4ada-872b-b789d26a3f13","notApplicableReason":"owner UI and captured graphics on isolated examples"},"readback":{"frames":[{"id":"interval","kind":"LINE","status":"EMPTY","reason":"OBSERVED_EMPTY","pixelSha256":"c7295741ea73bd5e9d26a205bd6704f48e3339725ed65ff9ccaed580b6bd5355","finitePointCount":0,"nodes":0,"edges":0,"inputPointCount":1,"inputEdgeCount":0,"inputStatus":"READY","drawnDataElements":null},{"id":"edges","kind":"GRAPH","status":"EMPTY","reason":"OBSERVED_EMPTY","pixelSha256":"365873d7329b69a738047c4b8bbabfff46a01039452f7a84e040237a0a03baef","finitePointCount":0,"nodes":0,"edges":0,"inputPointCount":0,"inputEdgeCount":1,"inputStatus":"READY","drawnDataElements":null},{"id":"candle","kind":"CANDLE","status":"EMPTY","reason":"OBSERVED_EMPTY","pixelSha256":"73d7b110ffefde189742e6084831aa993b7662e0015ec02099488b3585eab6f2","finitePointCount":0,"nodes":0,"edges":0,"inputPointCount":1,"inputEdgeCount":0,"inputStatus":"READY","drawnDataElements":null},{"id":"timeout","kind":"LINE","status":"UNAVAILABLE","reason":"TIMED_OUT","pixelSha256":"a64b79a7d9161f61d129a83ae26380b5f7af43669d13f370618a626a5c09b8e6","finitePointCount":1,"nodes":0,"edges":0,"inputPointCount":1,"inputEdgeCount":0,"inputStatus":"READ_TIMEOUT","drawnDataElements":null},{"id":"triple","kind":"TRIPLE","status":"HAS_DATA","reason":"","pixelSha256":"1bffe51786a8034f46494e42b360ec5d2be848b8b83f88afe5f522344730adb7","finitePointCount":1,"nodes":0,"edges":0,"inputPointCount":1,"inputEdgeCount":0,"inputStatus":"READY","drawnDataElements":1},{"id":"zero","kind":"LINE","status":"HAS_DATA","reason":"","pixelSha256":"fb7827cca5a432419dc8f333722b829786f3e8248419d0b20e0a75902e6098b0","finitePointCount":1,"nodes":0,"edges":0,"inputPointCount":1,"inputEdgeCount":0,"inputStatus":"READY","drawnDataElements":1},{"id":"negative","kind":"LINE","status":"HAS_DATA","reason":"","pixelSha256":"6788325dfc0232eee2470f1faf1f6b0539df7ae686a0a66b2efa2f347d547c77","finitePointCount":1,"nodes":0,"edges":0,"inputPointCount":1,"inputEdgeCount":0,"inputStatus":"READY","drawnDataElements":1},{"id":"graph","kind":"GRAPH","status":"HAS_DATA","reason":"","pixelSha256":"6884f2b729f1d29cee8cbefb40f314b82e8995296828544b7b1d49dc106e44c2","finitePointCount":0,"nodes":2,"edges":1,"inputPointCount":2,"inputEdgeCount":2,"inputStatus":"READY","drawnDataElements":3}],"lastGroupFirstId":"R13"}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"4716a4952577121bc12e7cbfe27cdc8e5cce2604","sourceTree":"ff36fdaeba22862680275f533ee98860bfbb8bd3","apkSha256":"3a6f6be698316a447da147758565f2b9084d8ef0439b77b5dd7450f6dccdbe87","run":"47235102844","batch":"B08","case":"chart-kinds","executionId":"dd6c127a97264cb080974843073b49fa","caseId":"B08-chart-kinds","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":13,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B08MatrixNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=rendererDeclinesIncompletePrimitivesAndDrawsSupportedValues
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 62.813
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1

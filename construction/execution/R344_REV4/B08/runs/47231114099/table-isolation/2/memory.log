@@ -1,0 +1,25 @@
+--------- beginning of system
+12-04 00:38:18.048   506   528 W ActivityManager: setHasOverlayUi called on unknown pid: 2263
+--------- beginning of main
+12-04 00:40:13.525   132   132 I lowmemorykiller: Kill 'android.process.acore' (2376), uid 10059, oom_score_adj 905 to free 61280kB rss, 41676kB swap; reason: low watermark is breached and swap is low (111136kB < 301236kB)
+12-04 00:40:13.553   132   137 W lowmemorykiller: Failed to open /proc/2376/task; errno=2: process pid(2376) might have died
+12-04 00:40:13.553   132   137 E lowmemorykiller: process_mrelease 2376 failed: No such process
+12-04 00:40:13.603   132   132 I lowmemorykiller: Kill 'com.android.launcher3' (1042), uid 10112, oom_score_adj 100 to free 71380kB rss, 55784kB swap; reason: min watermark is breached and swap is low (93280kB < 301236kB)
+12-04 00:40:14.068   506  1666 W ActivityManager: Scheduling restart of crashed service com.android.launcher3/com.android.quickstep.TouchInteractionService in 1000ms for connection
+12-04 00:40:14.106   506   528 W ActivityManager: setHasOverlayUi called on unknown pid: 1042
+12-04 00:40:14.423   132   132 I lowmemorykiller: Kill 'com.android.inputmethod.latin' (1378), uid 10109, oom_score_adj 100 to free 12404kB rss, 46528kB swap; reason: min watermark is breached and swap is low (94392kB < 301236kB)
+12-04 00:40:14.456   132   137 W lowmemorykiller: Failed to open /proc/1378/task; errno=2: process pid(1378) might have died
+12-04 00:40:14.456   132   137 E lowmemorykiller: process_mrelease 1378 failed: No such process
+12-04 00:40:14.480   506  2333 W ActivityManager: Scheduling restart of crashed service com.android.inputmethod.latin/.spellcheck.AndroidSpellCheckerService in 1000ms for connection
+12-04 00:40:14.480   506  2333 W ActivityManager: Scheduling restart of crashed service com.android.inputmethod.latin/.LatinIME in 11000ms for connection
+12-04 00:40:14.494   506   528 W ActivityManager: setHasOverlayUi called on unknown pid: 1378
+12-04 00:40:15.812   506   536 W ActivityManager: Slow operation: 94ms so far, now at startProcess: returned from zygote!
+12-04 00:40:15.812   506   536 W ActivityManager: Slow operation: 94ms so far, now at startProcess: done updating battery stats
+12-04 00:40:15.813   506   536 W ActivityManager: Slow operation: 94ms so far, now at startProcess: building log message
+12-04 00:40:15.813   506   536 W ActivityManager: Slow operation: 95ms so far, now at startProcess: starting to update pids map
+12-04 00:40:15.813   506   536 W ActivityManager: Slow operation: 95ms so far, now at startProcess: done updating pids map
+12-04 00:40:32.445   132   132 I lowmemorykiller: Kill 'android.process.acore' (2543), uid 10059, oom_score_adj 700 to free 74064kB rss, 32660kB swap; reason: low watermark is breached and swap is low (225600kB < 301236kB)
+12-04 00:40:32.461   132   136 W lowmemorykiller: Failed to open /proc/2543/task; errno=2: process pid(2543) might have died
+12-04 00:40:32.461   132   136 E lowmemorykiller: process_mrelease 2543 failed: No such process
+12-04 00:46:39.686   506   789 E ActivityManager: Unable to freeze binder for 2437: -11
+12-04 00:46:39.879   506   528 W ActivityManager: setHasOverlayUi called on unknown pid: 2437

@@ -1,0 +1,29 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B08MatrixNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.R344B08MatrixNativeTest:
+INSTRUMENTATION_STATUS: test=electedF15ConsumesOnlyItsOwnSettledCheckpoint
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"4716a4952577121bc12e7cbfe27cdc8e5cce2604","sourceTree":"ff36fdaeba22862680275f533ee98860bfbb8bd3","apkSha256":"3a6f6be698316a447da147758565f2b9084d8ef0439b77b5dd7450f6dccdbe87","run":"47235102844","batch":"B08","case":"su2","executionId":"dc637ccf0ec94d30b832268243f06245","caseId":"B08-su2","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Readback={"sourceCommit":"4716a4952577121bc12e7cbfe27cdc8e5cce2604","sourceTree":"ff36fdaeba22862680275f533ee98860bfbb8bd3","apkSha256":"3a6f6be698316a447da147758565f2b9084d8ef0439b77b5dd7450f6dccdbe87","run":"47235102844","batch":"B08","case":"su2","executionId":"dc637ccf0ec94d30b832268243f06245","caseId":"B08-su2","dataScope":{"role":"ENGINEERING_SYNTHETIC","target":null,"cutoff":null,"databaseIdentity":"f60233e66cbece486bf1fd81b6bc94adceca43926e64f5ff2e191b76d3032f87","notApplicableReason":"bounded original campaign, committee, publication and settled action"},"readback":{"source":"f60233e66cbece486bf1fd81b6bc94adceca43926e64f5ff2e191b76d3032f87","genome":"28f766b9a9795ba1830bbba6e15d51eb8658c4fcf934b96371e4f7d0d99973de","publication":"B08-f60233e66cbece486bf1-matrix","through":3586120,"action":3586122,"beforeSettlement":"SU2_MATRIX_WAITING_SETTLEMENT","evaluatedPopulation":8,"afterSettlement":"SU2_MATRIX_GRADED:1","consumed":1,"matrixSha256":"a25fdc5a6f2660548bbe983e0bb0da70daefe2cef0cb1f4a0059ab4fa0a5d0f1"}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"4716a4952577121bc12e7cbfe27cdc8e5cce2604","sourceTree":"ff36fdaeba22862680275f533ee98860bfbb8bd3","apkSha256":"3a6f6be698316a447da147758565f2b9084d8ef0439b77b5dd7450f6dccdbe87","run":"47235102844","batch":"B08","case":"su2","executionId":"dc637ccf0ec94d30b832268243f06245","caseId":"B08-su2","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":18,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B08MatrixNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=electedF15ConsumesOnlyItsOwnSettledCheckpoint
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 148.174
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1

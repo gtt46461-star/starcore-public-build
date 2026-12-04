@@ -1,0 +1,29 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B08MatrixNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.R344B08MatrixNativeTest:
+INSTRUMENTATION_STATUS: test=objectCostsKeepWorkerAndAttemptIdentityAcrossRetry
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"4716a4952577121bc12e7cbfe27cdc8e5cce2604","sourceTree":"ff36fdaeba22862680275f533ee98860bfbb8bd3","apkSha256":"3a6f6be698316a447da147758565f2b9084d8ef0439b77b5dd7450f6dccdbe87","run":"47235102844","batch":"B08","case":"cost","executionId":"6c6220a2b8694e63b81713607f850292","caseId":"B08-cost","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Readback={"sourceCommit":"4716a4952577121bc12e7cbfe27cdc8e5cce2604","sourceTree":"ff36fdaeba22862680275f533ee98860bfbb8bd3","apkSha256":"3a6f6be698316a447da147758565f2b9084d8ef0439b77b5dd7450f6dccdbe87","run":"47235102844","batch":"B08","case":"cost","executionId":"6c6220a2b8694e63b81713607f850292","caseId":"B08-cost","dataScope":{"role":"ENGINEERING_SYNTHETIC","target":null,"cutoff":null,"databaseIdentity":"804b74cb8490585b54c5530663ae69a770cf0b71651888af60752b20b95c403b","notApplicableReason":"isolated worker timing"},"readback":{"busy":{"perObjectCpuNs":64394589,"costScope":"RETRAIN_REMOVED_PAIRED_WORKER_SLICES","costReason":"MEASURED_COMMITTED_SLICES","uncommittedAttempts":2,"uncommittedCpuUnknown":0,"uncommittedMeasuredCpuNs":64747402,"uncommittedMeasuredWallNs":65075038,"committedAttempts":1,"committedCpuUnknown":0,"committedMeasuredCpuNs":64394589,"committedMeasuredWallNs":64947928},"sleep":{"perObjectCpuNs":36402,"costScope":"RETRAIN_REMOVED_PAIRED_WORKER_SLICES","costReason":"MEASURED_COMMITTED_SLICES","committedAttempts":1,"committedCpuUnknown":0,"committedMeasuredCpuNs":36402,"committedMeasuredWallNs":200221660},"wrongInput":{"perObjectCpuNs":null,"costScope":"RETRAIN_REMOVED_PAIRED_WORKER_SLICES","costReason":"NO_MATCHING_COMMITTED_SLICE"}}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"4716a4952577121bc12e7cbfe27cdc8e5cce2604","sourceTree":"ff36fdaeba22862680275f533ee98860bfbb8bd3","apkSha256":"3a6f6be698316a447da147758565f2b9084d8ef0439b77b5dd7450f6dccdbe87","run":"47235102844","batch":"B08","case":"cost","executionId":"6c6220a2b8694e63b81713607f850292","caseId":"B08-cost","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":6,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B08MatrixNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=objectCostsKeepWorkerAndAttemptIdentityAcrossRetry
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 83.289
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1

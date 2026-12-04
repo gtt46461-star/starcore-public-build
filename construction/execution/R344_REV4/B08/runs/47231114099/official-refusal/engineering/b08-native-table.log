@@ -1,0 +1,12 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B08MatrixNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.R344B08MatrixNativeTest:
+INSTRUMENTATION_STATUS: test=tableNavigationFollowsActualBoundariesAndReopensFilter
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"sourceCommit":"31bf76347697e5c7d75da70dc9dda72cbdb83122","sourceTree":"1281c8d86c6e48bfe5c784826f100bc41e3c5670","apkSha256":"74883e8d953db30f90b014201c904bafa982c82ae209a45bf1f1e7986742a783","run":"47231114099","batch":"B08","case":"table","executionId":"6544eace45f948918fd67911c79b34a0","caseId":"B08-table","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_RESULT: shortMsg=Process crashed.
+INSTRUMENTATION_CODE: 0

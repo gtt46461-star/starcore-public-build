@@ -1,0 +1,5 @@
+--------- beginning of system
+12-04 00:55:02.999   506   536 W ActivityManager: Slow operation: 89ms so far, now at startProcess: done updating pids map
+12-04 00:55:03.166   506  1690 W ActivityManager: Slow operation: 60ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-04 00:55:03.166   506  1690 W ActivityManager: Slow operation: 60ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-04 00:55:03.276   506   789 E ActivityManager: Unable to freeze binder for 2626: -11

@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "4716a4952577121bc12e7cbfe27cdc8e5cce2604",
+  "sourceCommit": "06c89558eae6c310cde5d1dd393a923b60a2d898",
   "mode": "RELEASE",
   "issues": {
     "R344-036": {
@@ -54,12 +54,13 @@
         "CV07",
         "CV12"
       ],
-      "observedChange": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。16 个逻辑表逐表核对保留、来源可归属、筛选匹配和实际返回行数，按实际页起点导航。保留原两页、图表 ID 和逐项历史状态。",
+      "observedChange": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。16 个逻辑表逐表核对保留、来源可归属、筛选匹配和实际返回行数，按实际页起点导航。长页保持原文字节，按最多 2048 个 UTF-16 单元分段绘制和选择，核对首尾实际可见 View 与每条源行的摘要哈希。保留原两页、图表 ID 和逐项历史状态。",
       "productionMethods": [
         "app/src/main/java/com/ethk3/novaonepro/ChartsActivityR83.java::load",
         "app/src/main/java/com/ethk3/novaonepro/ChartsActivityR83.java::addPanel",
         "app/src/main/java/com/ethk3/novaonepro/ResearchTablesActivityR31.java::onCreate",
         "app/src/main/java/com/ethk3/novaonepro/ResearchTablesActivityR31.java::load",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchTablesActivityR31.java::showContents",
         "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchTableAdaptersR30R1.java::readPageR31",
         "app/src/main/java/com/ethk3/novaonepro/ResearchVisualDataR82.java::canDraw",
         "app/src/main/java/com/ethk3/novaonepro/ResearchVisualDataR82.java::drawableSample",
@@ -112,7 +113,7 @@
         "R344-041",
         "R344-042"
       ],
-      "blob": "b44e6f149f46721452609ff75893b9f4f15ff426"
+      "blob": "a1fc836675855202dee182a22858642db2901dc8"
     },
     "app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java": {
       "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
@@ -125,7 +126,7 @@
         "R344-041",
         "R344-042"
       ],
-      "blob": "8319c9ea5e045c7bfde120510bdf7061c10af0fc"
+      "blob": "f2cbb4dfab21f5bbef434abdae484cd0264dbd36"
     },
     "app/src/androidTest/java/com/ethk3/novaonepro/R344B08MatrixNativeTest.java": {
       "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
@@ -138,7 +139,7 @@
         "R344-041",
         "R344-042"
       ],
-      "blob": "6df3a6f2f03edbb6a4187b36ab62028f98232599"
+      "blob": "e63518d504a2802d02999dc75eec152c8d5c8a1d"
     },
     "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R344ConfirmationProjectionTest.java": {
       "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
@@ -167,7 +168,7 @@
       "blob": "d20f88f8f60ee43fa13b4fbb40c6b9ea30984147"
     },
     "app/src/main/java/com/ethk3/novaonepro/ChartsActivityR83.java": {
-      "reason": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。16 个逻辑表逐表核对保留、来源可归属、筛选匹配和实际返回行数，按实际页起点导航。保留原两页、图表 ID 和逐项历史状态。",
+      "reason": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。16 个逻辑表逐表核对保留、来源可归属、筛选匹配和实际返回行数，按实际页起点导航。长页保持原文字节，按最多 2048 个 UTF-16 单元分段绘制和选择，核对首尾实际可见 View 与每条源行的摘要哈希。保留原两页、图表 ID 和逐项历史状态。",
       "issueIds": [
         "R344-039"
       ],
@@ -184,31 +185,31 @@
         "R344-041",
         "R344-042"
       ],
-      "blob": "7f15a181ba1ee7816865bdd67bf16ea34fca3951"
+      "blob": "ba3e615c3f42b65a59943bda5540d543bdb98eab"
     },
     "app/src/main/java/com/ethk3/novaonepro/ResearchTablesActivityR31.java": {
-      "reason": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。16 个逻辑表逐表核对保留、来源可归属、筛选匹配和实际返回行数，按实际页起点导航。保留原两页、图表 ID 和逐项历史状态。",
+      "reason": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。16 个逻辑表逐表核对保留、来源可归属、筛选匹配和实际返回行数，按实际页起点导航。长页保持原文字节，按最多 2048 个 UTF-16 单元分段绘制和选择，核对首尾实际可见 View 与每条源行的摘要哈希。保留原两页、图表 ID 和逐项历史状态。",
       "issueIds": [
         "R344-039"
       ],
-      "blob": "03a06d3a7fd3e8f39970c3d31d72d40fa2992284"
+      "blob": "21737276af0cf124e14eae20d629ac1a01bfd083"
     },
     "app/src/main/java/com/ethk3/novaonepro/ResearchVisualDataR82.java": {
-      "reason": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。16 个逻辑表逐表核对保留、来源可归属、筛选匹配和实际返回行数，按实际页起点导航。保留原两页、图表 ID 和逐项历史状态。",
+      "reason": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。16 个逻辑表逐表核对保留、来源可归属、筛选匹配和实际返回行数，按实际页起点导航。长页保持原文字节，按最多 2048 个 UTF-16 单元分段绘制和选择，核对首尾实际可见 View 与每条源行的摘要哈希。保留原两页、图表 ID 和逐项历史状态。",
       "issueIds": [
         "R344-039"
       ],
       "blob": "12d97c5954fe246089fdd99e155483f53156a833"
     },
     "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchActivityR30R1.java": {
-      "reason": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。16 个逻辑表逐表核对保留、来源可归属、筛选匹配和实际返回行数，按实际页起点导航。保留原两页、图表 ID 和逐项历史状态。",
+      "reason": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。16 个逻辑表逐表核对保留、来源可归属、筛选匹配和实际返回行数，按实际页起点导航。长页保持原文字节，按最多 2048 个 UTF-16 单元分段绘制和选择，核对首尾实际可见 View 与每条源行的摘要哈希。保留原两页、图表 ID 和逐项历史状态。",
       "issueIds": [
         "R344-039"
       ],
       "blob": "8bfc142613d419e6171c6ad3996e9f4258534045"
     },
     "app/src/main/java/com/ethk3/novaonepro/r952/ResearchChartViewR82.java": {
-      "reason": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。16 个逻辑表逐表核对保留、来源可归属、筛选匹配和实际返回行数，按实际页起点导航。保留原两页、图表 ID 和逐项历史状态。",
+      "reason": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。16 个逻辑表逐表核对保留、来源可归属、筛选匹配和实际返回行数，按实际页起点导航。长页保持原文字节，按最多 2048 个 UTF-16 单元分段绘制和选择，核对首尾实际可见 View 与每条源行的摘要哈希。保留原两页、图表 ID 和逐项历史状态。",
       "issueIds": [
         "R344-039"
       ],
@@ -301,7 +302,7 @@
       "blob": "36292aae9f7727ec0553735612d4d742973e396e"
     },
     "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchTableAdaptersR30R1.java": {
-      "reason": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。16 个逻辑表逐表核对保留、来源可归属、筛选匹配和实际返回行数，按实际页起点导航。保留原两页、图表 ID 和逐项历史状态。",
+      "reason": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。16 个逻辑表逐表核对保留、来源可归属、筛选匹配和实际返回行数，按实际页起点导航。长页保持原文字节，按最多 2048 个 UTF-16 单元分段绘制和选择，核对首尾实际可见 View 与每条源行的摘要哈希。保留原两页、图表 ID 和逐项历史状态。",
       "issueIds": [
         "R344-039"
       ],
@@ -357,7 +358,7 @@
         "R344-041",
         "R344-042"
       ],
-      "blob": "26a74030e0678200c92f783fdf91d613b05b4c2a"
+      "blob": "b3d25f22d45536ba6a9eb43b7db64c1dfebcea46"
     },
     "release/release_identity.properties": {
       "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
@@ -370,7 +371,7 @@
         "R344-041",
         "R344-042"
       ],
-      "blob": "dbbdc45186a351d08c39e464b9b6780e2b86cad0"
+      "blob": "6885474dcfa35c7b6f7b299b4e4eedcc320b648f"
     },
     "release/release_manifest.json": {
       "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
@@ -383,7 +384,7 @@
         "R344-041",
         "R344-042"
       ],
-      "blob": "9ff5505b0e90b51d194b9b0d394e7f5fd3ad090b"
+      "blob": "2c84882bcc7e5f64a71b11a699495174365f4531"
     },
     "tools/r342/ci_candidate_tests.py": {
       "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
@@ -409,7 +410,7 @@
         "R344-041",
         "R344-042"
       ],
-      "blob": "cf5f5d6b03287e7a309256420b0b69f173eead54"
+      "blob": "56bc7f47df747132006430dae27302b2e971894f"
     },
     "tools/r344/build_identity.py": {
       "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
@@ -448,7 +449,7 @@
         "R344-041",
         "R344-042"
       ],
-      "blob": "486405a23b6e21a65518970c71873567faafd7b5"
+      "blob": "f3d2388b9b24d2b5bb7ad373f4212ff6553fec5a"
     }
   }
 }

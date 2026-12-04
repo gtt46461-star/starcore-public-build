@@ -1,0 +1,77 @@
+--------- beginning of main
+12-04 00:31:52.561   132   132 I lowmemorykiller: Kill 'com.android.music' (1478), uid 10102, oom_score_adj 999 to free 49176kB rss, 2352kB swap; reason: low watermark is breached and swap is low (119300kB < 301236kB)
+12-04 00:31:52.577   132   137 E lowmemorykiller: process_mrelease 1478 failed: No such process
+12-04 00:31:52.614   132   132 I lowmemorykiller: Kill 'com.android.keychain' (1669), uid 1000, oom_score_adj 999 to free 47420kB rss, 3756kB swap; reason: low watermark is breached and swap is low (119088kB < 301236kB)
+12-04 00:31:52.637   132   136 E lowmemorykiller: process_mrelease 1669 failed: No such process
+12-04 00:31:52.641   132   132 I lowmemorykiller: Kill 'com.android.quicksearchbox' (1806), uid 10106, oom_score_adj 999 to free 48732kB rss, 3884kB swap; reason: low watermark is breached and swap is low (113748kB < 301236kB)
+12-04 00:31:52.644   132   132 I lowmemorykiller: Kill 'com.android.sdksetup' (1530), uid 10110, oom_score_adj 999 to free 46376kB rss, 5200kB swap; reason: low watermark is breached and swap is low (117296kB < 301236kB)
+12-04 00:31:52.645   132   137 E lowmemorykiller: process_mrelease 1806 failed: No such process
+12-04 00:31:52.665   132   132 I lowmemorykiller: Kill 'com.android.calendar' (1954), uid 10100, oom_score_adj 999 to free 44564kB rss, 5460kB swap; reason: low watermark is breached and swap is low (116248kB < 301236kB)
+12-04 00:31:52.690   132   132 I lowmemorykiller: Kill 'com.android.cellbroadcastreceiver' (1266), uid 10063, oom_score_adj 999 to free 45300kB rss, 5644kB swap; reason: low watermark is breached and swap is low (114836kB < 301236kB)
+12-04 00:31:52.723   132   132 I lowmemorykiller: Kill 'com.android.traceur' (1875), uid 10092, oom_score_adj 999 to free 43932kB rss, 6228kB swap; reason: low watermark is breached and swap is low (114032kB < 301236kB)
+12-04 00:31:52.741   132   137 E lowmemorykiller: process_mrelease 1875 failed: No such process
+12-04 00:31:52.741   132   132 I lowmemorykiller: Kill 'com.android.devicelockcontroller' (1430), uid 10132, oom_score_adj 999 to free 47720kB rss, 4276kB swap; reason: low watermark is breached and swap is low (115308kB < 301236kB)
+12-04 00:31:52.775   132   132 I lowmemorykiller: Kill 'com.android.localtransport' (1924), uid 1000, oom_score_adj 999 to free 43948kB rss, 6996kB swap; reason: low watermark is breached and swap is low (120008kB < 301236kB)
+12-04 00:31:52.838   132   132 I lowmemorykiller: Kill 'com.android.camera2' (1985), uid 10104, oom_score_adj 999 to free 36276kB rss, 14004kB swap; reason: low watermark is breached and swap is low (119804kB < 301236kB)
+12-04 00:31:52.841   132   136 E lowmemorykiller: process_mrelease 1985 failed: No such process
+12-04 00:31:52.854   132   132 I lowmemorykiller: Kill 'com.android.contacts' (2010), uid 10095, oom_score_adj 995 to free 33648kB rss, 15376kB swap; reason: low watermark is breached and swap is low (120780kB < 301236kB)
+12-04 00:31:52.870   132   137 E lowmemorykiller: process_mrelease 2010 failed: No such process
+12-04 00:31:52.874   132   132 I lowmemorykiller: Kill 'com.android.managedprovisioning' (1642), uid 10068, oom_score_adj 995 to free 36672kB rss, 14844kB swap; reason: low watermark is breached and swap is low (118260kB < 301236kB)
+12-04 00:31:52.878   132   136 W lowmemorykiller: Failed to open /proc/1642/task; errno=2: process pid(1642) might have died
+12-04 00:31:52.878   132   136 E lowmemorykiller: process_mrelease 1642 failed: No such process
+12-04 00:31:52.891   132   132 I lowmemorykiller: Kill 'com.android.dynsystem:dynsystem' (2056), uid 1000, oom_score_adj 985 to free 32312kB rss, 18424kB swap; reason: low watermark is breached and swap is low (120780kB < 301236kB)
+12-04 00:31:52.922   132   132 I lowmemorykiller: Kill 'com.android.dynsystem' (2031), uid 1000, oom_score_adj 985 to free 27780kB rss, 22028kB swap; reason: low watermark is breached and swap is low (120276kB < 301236kB)
+12-04 00:31:52.937   132   136 W lowmemorykiller: Failed to open /proc/2031/task; errno=2: process pid(2031) might have died
+12-04 00:31:52.937   132   136 E lowmemorykiller: process_mrelease 2031 failed: No such process
+12-04 00:31:53.118   132   132 I lowmemorykiller: Kill 'com.android.shell' (2129), uid 2000, oom_score_adj 975 to free 13460kB rss, 37072kB swap; reason: low watermark is breached and swap is low (121820kB < 301236kB)
+12-04 00:31:53.133   132   137 W lowmemorykiller: Failed to open /proc/2129/task; errno=2: process pid(2129) might have died
+12-04 00:31:53.133   132   137 E lowmemorykiller: process_mrelease 2129 failed: No such process
+12-04 00:31:53.507   132   132 I lowmemorykiller: Kill 'com.android.printspooler' (1597), uid 10081, oom_score_adj 975 to free 6688kB rss, 43492kB swap; reason: low watermark is breached and swap is low (121304kB < 301236kB)
+12-04 00:31:53.521   132   136 W lowmemorykiller: Failed to open /proc/1597/task; errno=2: process pid(1597) might have died
+12-04 00:31:53.521   132   136 E lowmemorykiller: process_mrelease 1597 failed: No such process
+12-04 00:31:53.737   132   132 I lowmemorykiller: Kill 'com.android.statementservice' (2147), uid 10057, oom_score_adj 965 to free 7524kB rss, 44060kB swap; reason: low watermark is breached and swap is low (121840kB < 301236kB)
+12-04 00:31:53.753   132   137 W lowmemorykiller: Failed to open /proc/2147/task; errno=2: process pid(2147) might have died
+12-04 00:31:53.753   132   137 E lowmemorykiller: process_mrelease 2147 failed: No such process
+12-04 00:31:53.765   132   132 I lowmemorykiller: Kill 'com.android.carrierdefaultapp' (2170), uid 10083, oom_score_adj 965 to free 7752kB rss, 43564kB swap; reason: low watermark is breached and swap is low (120832kB < 301236kB)
+12-04 00:31:53.787   132   136 E lowmemorykiller: process_mrelease 2170 failed: No such process
+12-04 00:31:53.790   132   132 I lowmemorykiller: Kill 'com.android.cellbroadcastreceiver.module' (1230), uid 10120, oom_score_adj 955 to free 8680kB rss, 44644kB swap; reason: low watermark is breached and swap is low (121848kB < 301236kB)
+12-04 00:31:53.795   132   137 W lowmemorykiller: Failed to open /proc/1230/task; errno=2: process pid(1230) might have died
+12-04 00:31:53.795   132   137 E lowmemorykiller: process_mrelease 1230 failed: No such process
+12-04 00:31:53.805   132   132 I lowmemorykiller: Kill 'com.android.messaging' (1601), uid 10108, oom_score_adj 955 to free 6948kB rss, 47004kB swap; reason: low watermark is breached and swap is low (121848kB < 301236kB)
+12-04 00:31:53.833   132   136 W lowmemorykiller: Failed to open /proc/1601/task; errno=2: process pid(1601) might have died
+12-04 00:31:53.833   132   136 E lowmemorykiller: process_mrelease 1601 failed: No such process
+12-04 00:31:53.877   132   132 I lowmemorykiller: Kill 'com.android.imsserviceentitlement' (1480), uid 10094, oom_score_adj 995 to free 7208kB rss, 43308kB swap; reason: low watermark is breached and swap is low (124368kB < 301236kB)
+12-04 00:31:53.893   132   137 W lowmemorykiller: Failed to open /proc/1480/task; errno=2: process pid(1480) might have died
+12-04 00:31:53.893   132   137 E lowmemorykiller: process_mrelease 1480 failed: No such process
+12-04 00:31:53.907   132   132 I lowmemorykiller: Kill 'com.android.rkpdapp' (2110), uid 10133, oom_score_adj 985 to free 6168kB rss, 45540kB swap; reason: low watermark is breached and swap is low (123608kB < 301236kB)
+12-04 00:31:53.928   132   132 I lowmemorykiller: Kill 'com.android.packageinstaller' (2098), uid 10066, oom_score_adj 975 to free 7364kB rss, 42956kB swap; reason: low watermark is breached and swap is low (124112kB < 301236kB)
+12-04 00:31:53.952   132   132 I lowmemorykiller: Kill 'com.android.externalstorage' (1877), uid 10070, oom_score_adj 965 to free 6528kB rss, 43448kB swap; reason: low watermark is breached and swap is low (124172kB < 301236kB)
+12-04 00:31:53.984   132   132 I lowmemorykiller: Kill 'com.android.documentsui' (1541), uid 10072, oom_score_adj 955 to free 6896kB rss, 45424kB swap; reason: low watermark is breached and swap is low (126076kB < 301236kB)
+12-04 00:31:54.001   132   137 W lowmemorykiller: Failed to open /proc/1541/task; errno=2: process pid(1541) might have died
+12-04 00:31:54.001   132   137 E lowmemorykiller: process_mrelease 1541 failed: No such process
+12-04 00:31:55.210   132   132 I lowmemorykiller: Kill 'android.process.media' (1775), uid 10065, oom_score_adj 945 to free 7980kB rss, 44104kB swap; reason: low watermark is breached and swap is low (125860kB < 301236kB)
+12-04 00:31:55.225   132   136 W lowmemorykiller: Failed to open /proc/1775/task; errno=2: process pid(1775) might have died
+12-04 00:31:55.225   132   136 E lowmemorykiller: process_mrelease 1775 failed: No such process
+12-04 00:31:56.706   132   132 I lowmemorykiller: Kill 'android.process.acore' (1514), uid 10059, oom_score_adj 935 to free 7868kB rss, 47832kB swap; reason: low watermark is breached and swap is low (126768kB < 301236kB)
+12-04 00:31:56.721   132   137 W lowmemorykiller: Failed to open /proc/1514/task; errno=2: process pid(1514) might have died
+12-04 00:31:56.721   132   137 E lowmemorykiller: process_mrelease 1514 failed: No such process
+12-04 00:31:57.474   132   132 I lowmemorykiller: Kill 'com.android.providers.calendar' (1704), uid 10062, oom_score_adj 925 to free 7260kB rss, 44064kB swap; reason: low watermark is breached and swap is low (126536kB < 301236kB)
+12-04 00:31:57.489   132   136 W lowmemorykiller: Failed to open /proc/1704/task; errno=2: process pid(1704) might have died
+12-04 00:31:57.489   132   136 E lowmemorykiller: process_mrelease 1704 failed: No such process
+12-04 00:31:58.970   132   132 I lowmemorykiller: Kill 'com.android.settings' (1009), uid 1000, oom_score_adj 915 to free 7920kB rss, 51048kB swap; reason: low watermark is breached and swap is low (126584kB < 301236kB)
+12-04 00:31:58.993   132   137 W lowmemorykiller: Failed to open /proc/1009/task; errno=2: process pid(1009) might have died
+12-04 00:31:58.993   132   137 E lowmemorykiller: process_mrelease 1009 failed: No such process
+--------- beginning of system
+12-04 00:31:59.004   506   528 W ActivityManager: setHasOverlayUi called on unknown pid: 1009
+12-04 00:32:01.191   132   132 I lowmemorykiller: Kill 'com.android.permissioncontroller' (807), uid 10135, oom_score_adj 905 to free 5772kB rss, 48848kB swap; reason: low watermark is breached and swap is low (120412kB < 301236kB)
+12-04 00:32:01.213   132   136 W lowmemorykiller: Failed to open /proc/807/task; errno=2: process pid(807) might have died
+12-04 00:32:01.213   132   136 E lowmemorykiller: process_mrelease 807 failed: No such process
+12-04 00:38:17.332   506   536 W ActivityManager: Slow operation: 62ms so far, now at startProcess: returned from zygote!
+12-04 00:38:17.338   506   536 W ActivityManager: Slow operation: 68ms so far, now at startProcess: done updating battery stats
+12-04 00:38:17.345   506   536 W ActivityManager: Slow operation: 75ms so far, now at startProcess: building log message
+12-04 00:38:17.345   506   536 W ActivityManager: Slow operation: 75ms so far, now at startProcess: starting to update pids map
+12-04 00:38:17.357   506   536 W ActivityManager: Slow operation: 87ms so far, now at startProcess: done updating pids map
+12-04 00:38:17.619   506  1055 W ActivityManager: Slow operation: 81ms so far, now at attachApplicationLocked: immediately before bindApplication
+12-04 00:38:17.623   506  1055 W ActivityManager: Slow operation: 85ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-04 00:38:17.625   506  1055 W ActivityManager: Slow operation: 87ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-04 00:38:17.747   506  2333 E ActivityManager: Unable to freeze binder for 2263: -11
