@@ -195,6 +195,7 @@ public final class R342QualificationTestCases {
                                                     FrozenCandidateAdapterR958.Frozen peer,String peerStudy) throws Exception {
         SQLiteDatabase db=store.readable();
         Random fixture=new Random(344043L);
+        EngineeringPairedOutcomes paired=peer==null?null:new EngineeringPairedOutcomes();
         for(int observation=0;observation<CandidateCalibrationR932.OBSERVATIONS;observation++){
             if(observation>0){
                 String issue=target;
@@ -205,11 +206,15 @@ public final class R342QualificationTestCases {
                 checks.equal(peer==null?1:2,FrozenCandidateAdapterR958.captureReservedCP12(store,captureSnapshot(issue,base,bundle)),
                         "due original CAL capture " + observation);
             }
-            // Both streams are confined to the isolated engineering DB. The control
-            // outcome schedule is fixed before the experiment and assigned after each freeze.
+            // These isolated engineering inputs are chosen only after the producer freezes.
             Models.Draw draw=engineeringDraw(target,fixture);
-            if(controlledOutcomes)applyPredeclaredOutcome(db,CandidateCalibrationR932.OBS,"study_hash",study,
-                    peerStudy,draw,observation);
+            if(paired!=null){
+                // Fit, embargo and validation retain separate balancing accumulators.
+                if(observation==120||observation==121)paired=new EngineeringPairedOutcomes();
+                paired.apply(db,CandidateCalibrationR932.OBS,"study_hash",study,peerStudy,draw);
+            }else if(controlledOutcomes){
+                applyPredeclaredOutcome(db,CandidateCalibrationR932.OBS,"study_hash",study,draw,observation);
+            }
             checks.equal(1,store.saveDraws(List.of(draw)),"actual original settlement input " + observation);
             if(observation%12==11||observation==CandidateCalibrationR932.OBSERVATIONS-1)
                 FixedResearchWindowR932.maintain(store);
@@ -261,7 +266,8 @@ public final class R342QualificationTestCases {
             checks.record("selectorDenied",selectorDenied);
             checks.record("modelDenied",modelDenied);
             checks.record("exactCalibrationScope",scope.sourceHash);
-            checks.record("controlledOutcomeProtocol","ENGINEERING_ONLY_AFTER_FREEZE_FOUR_OF_FIVE");
+            checks.record("controlledOutcomeProtocol",peer==null?"ENGINEERING_ONLY_AFTER_FREEZE_FOUR_OF_FIVE"
+                    :"ENGINEERING_ONLY_JOINT_FROZEN_K3_BIN_BALANCE_V1");
         } else if(!quality.qualified()){
             assertEquals("F05_CAL_SCOPE_QUALITY",assertThrows(IllegalStateException.class,
                     ()->CertifiedPredictionR974.prepareExactCalibrationScopeGateF05(
@@ -313,24 +319,79 @@ public final class R342QualificationTestCases {
     }
 
     private static void applyPredeclaredOutcome(SQLiteDatabase db,String table,String keyColumn,String key,
-                                               String peerKey,Models.Draw draw,int index) {
+                                               Models.Draw draw,int index) {
         int[] action=frozenAction(db,table,keyColumn,key,draw.issue);
-        int[] other=peerKey==null?null:frozenAction(db,table,keyColumn,peerKey,draw.issue);
-        if(other!=null) assertEquals("peer uses the same scoring position",action[0],other[0]);
         int indexToSwap=-1;
         for(int i=0;i<10;i++){
             int mask=1<<(draw.numbers[i]-1);
             if(((action[1]&mask)!=0)!=(index%5!=4))continue;
-            if(indexToSwap<0)indexToSwap=i;
-            if(other==null||((other[1]&mask)!=0)==(index%5<3)){
-                indexToSwap=i;
-                break;
-            }
+            indexToSwap=i;
+            break;
         }
         assertTrue("controlled test outcome can be expressed on the canonical permutation",indexToSwap>=0);
         int value=draw.numbers[indexToSwap];
         draw.numbers[indexToSwap]=draw.numbers[action[0]];
         draw.numbers[action[0]]=value;
+    }
+
+    private static final class EngineeringPairedOutcomes {
+        private final double[][] residual=new double[2][10];
+        private final int[] jointHits=new int[4];
+        private int distinctMasks;
+
+        void apply(SQLiteDatabase db,String table,String idColumn,String first,String second,Models.Draw draw){
+            int[] a=frozenAction(db,table,idColumn,first,draw.issue);
+            int[] b=frozenAction(db,table,idColumn,second,draw.issue);
+            assertEquals("paired control inputs use the same position",a[0],b[0]);
+            if(a[1]!=b[1])distinctMasks++;
+            // CAL inputs use a fixed 0.75 engineering reference. The later test uses
+            // the already persisted probabilities and balances each of the ten ECE bins.
+            double p=probability(db,table,idColumn,first,draw.issue);
+            double q=probability(db,table,idColumn,second,draw.issue);
+            int binA=Math.min(9,(int)(10*p)),binB=Math.min(9,(int)(10*q));
+            double beforeA=residual[0][binA]-p,beforeB=residual[1][binB]-q;
+            double best=Double.POSITIVE_INFINITY;
+            int bestIndex=-1,bestA=0,bestB=0;
+            for(int i=0;i<draw.numbers.length;i++){
+                int digit=1<<(draw.numbers[i]-1);
+                int hitA=(a[1]&digit)==0?0:1,hitB=(b[1]&digit)==0?0:1;
+                double afterA=beforeA+hitA,afterB=beforeB+hitB;
+                double loss=afterA*afterA+afterB*afterB;
+                // An available asymmetric outcome breaks residual identity. Keep the
+                // preference smaller than one label's squared calibration error.
+                if(hitA!=hitB)loss-=0.35;
+                if(loss<best){
+                    best=loss;
+                    bestIndex=i;
+                    bestA=hitA;
+                    bestB=hitB;
+                }
+            }
+            assertTrue("one canonical digit realizes the selected fixture outcome",bestIndex>=0);
+            residual[0][binA]=beforeA+bestA;
+            residual[1][binB]=beforeB+bestB;
+            jointHits[2*bestA+bestB]++;
+            int value=draw.numbers[bestIndex];
+            draw.numbers[bestIndex]=draw.numbers[a[0]];
+            draw.numbers[a[0]]=value;
+        }
+
+        private static double probability(SQLiteDatabase db,String table,String idColumn,String key,String issue){
+            if(!FixedResearchWindowR932.PAIR.equals(table))return .75;
+            try(Cursor row=db.rawQuery("SELECT selected_hit_p FROM "+table+" WHERE "+idColumn
+                    +"=? AND target_issue=?",new String[]{key,issue})){
+                assertTrue("probability was committed before the test draw",row.moveToFirst());
+                double p=row.getDouble(0);
+                assertTrue("original calibrated probability",Double.isFinite(p)&&p>=0&&p<=1);
+                assertFalse(row.moveToNext());
+                return p;
+            }
+        }
+
+        Map<String,Integer> summary(){
+            return Map.of("neither",jointHits[0],"peerOnly",jointHits[1],"primaryOnly",jointHits[2],
+                    "both",jointHits[3],"differentMasks",distinctMasks);
+        }
     }
 
     private static void exerciseFormalWindows(DbStore store,Field173NativeEvidence.Checks checks,
@@ -351,6 +412,7 @@ public final class R342QualificationTestCases {
         String key="algorithm:"+frozen.id;
         String peerKey="algorithm:"+peer.id;
         Random outcomes=new Random(344043360L);
+        EngineeringPairedOutcomes paired=new EngineeringPairedOutcomes();
         SettlementEngine settlement=new SettlementEngine();
         String first=issue;
         for(int i=0;i<360;i++) {
@@ -406,7 +468,7 @@ public final class R342QualificationTestCases {
                 androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().sendStatus(2,stage);
             }
             Models.Draw draw=engineeringDraw(target,outcomes);
-            applyPredeclaredOutcome(db,FixedResearchWindowR932.PAIR,"window_id",windows.get(key),windows.get(peerKey),draw,i);
+            paired.apply(db,FixedResearchWindowR932.PAIR,"window_id",windows.get(key),windows.get(peerKey),draw);
             checks.equal(1,store.saveDraws(List.of(draw)),"canonical formal test draw after paired freeze");
             SettlementEngine.SettlementReport settled=settlement.settleFastByLatestDraw(store,draw);
             SettlementTaskStoreR36.Terminal terminal=SettlementTaskStoreR36.terminal(store,target);
@@ -463,6 +525,10 @@ public final class R342QualificationTestCases {
             }
         }
         checks.record("modernMatrixViews",matrixViews);
+        checks.record("modernEngineeringPairedOutcomes",paired.summary());
+        android.os.Bundle outcomesStage=new android.os.Bundle();
+        outcomesStage.putString("r344ModernPhase","FORMAL_PAIRED_FIXTURE|"+new org.json.JSONObject(paired.summary()));
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().sendStatus(2,outcomesStage);
         checks.equal(360L,DatabaseUtils.longForQuery(db,"SELECT count(*) FROM "+FixedResearchWindowR932.PAIR
                 +" p JOIN "+FixedResearchWindowR932.WINDOW+" w ON w.window_id=p.window_id"
                 +" WHERE w.candidate_key=? AND p.candidate_hit IN (0,1)",new String[]{key}),

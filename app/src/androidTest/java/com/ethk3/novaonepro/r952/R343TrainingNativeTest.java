@@ -185,8 +185,8 @@ public final class R343TrainingNativeTest {
     }
 
     private static void trainSamePositionPeer(DbStore store,Field173NativeEvidence.Checks checks) throws Exception {
-        // The isolated fixture requests variant 10 of the same position, a 120-period
-        // frequency graph distinct from the original 50-period candidate.
+        // Keep the original short-history refusal, then use a different mathematical
+        // family in the same position for the prospective competition.
         store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("B09_ENGINEERING_PEER_VARIANT",db -> {
             db.execSQL("UPDATE "+ModernFamilyFactoryCP12.WHEEL+" SET next_family=? WHERE singleton=1",
                     new Object[]{CandidateAstR952.Family.FREQUENCY.ordinal()});
@@ -201,9 +201,10 @@ public final class R343TrainingNativeTest {
         long resumeAt=SystemClock.elapsedRealtime()+5_200L;
         appendPeerDevelopmentHistory(store,checks,21);
         SystemClock.sleep(Math.max(0L,resumeAt-SystemClock.elapsedRealtime()));
-        store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("B09_ENGINEERING_PEER_RETRY_TURN",db -> {
+        CandidateAstR952.Family family=CandidateAstR952.Family.MARKOV;
+        store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("B09_ENGINEERING_PEER_FAMILY",db -> {
             db.execSQL("UPDATE "+ModernFamilyFactoryCP12.WHEEL+" SET next_family=? WHERE singleton=1",
-                    new Object[]{CandidateAstR952.Family.FREQUENCY.ordinal()});
+                    new Object[]{family.ordinal()});
             return 0;
         });
         long end=SystemClock.elapsedRealtime()+150_000L;
@@ -211,8 +212,8 @@ public final class R343TrainingNativeTest {
         checks.require(registered.matches("[a-f0-9]{64}"),"original factory installed the same-position peer: "+registered);
         String peer;
         try(Cursor row=store.readable().rawQuery("SELECT candidate_id FROM "+ModernFamilyFactoryCP12.CREATION
-                +" WHERE family=? AND variant=10 AND state='REGISTERED'",
-                new String[]{CandidateAstR952.Family.FREQUENCY.name()})){
+                +" WHERE family=? AND variant=0 AND state='REGISTERED'",
+                new String[]{family.name()})){
             checks.require(row.moveToFirst(),"peer has its own original creation row");
             peer=row.getString(0);
             checks.require(!row.moveToNext(),"one peer creation");
@@ -231,6 +232,7 @@ public final class R343TrainingNativeTest {
                 if(row.moveToFirst()){
                     checks.require(row.getString(2).compareTo(row.getString(3))<0,"peer is prospectively frozen");
                     checks.record("independentPeerFreeze",row.getString(1));
+                    checks.record("modernPeerFamily",family.name());
                     checks.require(!row.moveToNext(),"peer has only one frozen model");
                     return;
                 }

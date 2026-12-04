@@ -110,15 +110,23 @@ def native_readback(raw, case, expected):
                 and bool(values["calibrationQualityReason"])==(quality=="FITTED_BUT_NOT_QUALIFIED"),
                 "B09_FULL_CALIBRATION_SPLIT")
         if case in ("qualified-calibration","modern-mainline"):
+            protocol=("ENGINEERING_ONLY_JOINT_FROZEN_K3_BIN_BALANCE_V1" if case=="modern-mainline"
+                      else "ENGINEERING_ONLY_AFTER_FREEZE_FOUR_OF_FIVE")
             require(quality=="CALIBRATION_QUALIFIED" and digest(values["exactCalibrationScope"])
-                    and values["controlledOutcomeProtocol"]=="ENGINEERING_ONLY_AFTER_FREEZE_FOUR_OF_FIVE"
+                    and values["controlledOutcomeProtocol"]==protocol
                     and values["selectorDenied"]=="F05_CAL_OBSERVATION_SELECTOR_IDENTITY"
                     and values["modelDenied"]=="F05_CAL_SCOPE_MODEL_IDENTITY",
                     "B09_EXACT_QUALIFIED_CALIBRATION")
         if case=="modern-mainline":
+            outcomes=values["modernEngineeringPairedOutcomes"]
             require(values["modernFutureDenominator"]==values["modernPeerFutureDenominator"]==360
                     and values["peerHistoryWait"].startswith("HELD:FREQUENCY:WAIT_HISTORY|required=541|actual=520|")
                     and values["peerHistoryAppended"]==21
+                    and values["modernPeerFamily"]=="MARKOV"
+                    and set(outcomes)=={"neither","peerOnly","primaryOnly","both","differentMasks"}
+                    and all(type(n) is int and 0<=n<=360 for n in outcomes.values())
+                    and sum(outcomes[k] for k in ("neither","peerOnly","primaryOnly","both"))==360
+                    and 0<outcomes["peerOnly"]+outcomes["primaryOnly"]<=outcomes["differentMasks"]
                     and values["modernComparedModelBindings"]==2
                     and values["modernShadowTerminals"]==360
                     and len(values["modernMatrixViews"])==32
