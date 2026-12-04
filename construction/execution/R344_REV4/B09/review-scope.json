@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "63b1748a560b6c256a538b7ad4b98d61d73bd295",
+  "sourceCommit": "3278136bdac4c1d5fe6c5b0de07a0005f095063d",
   "mode": "RELEASE",
   "fileMap": {
     "app/build/generated/r967/semantic_manifest.json": {
@@ -117,7 +117,7 @@
         "R344-044"
       ],
       "reason": "将实际 Android 命令、签名 APK 和 120 轮搜索账本绑定并重读结果。",
-      "blob": "73d401f9e2792416452e7adff6cfe7e1d867d811"
+      "blob": "3b2c6f48e2c6c6feadba9970b67e5c9203ac62d2"
     },
     "tools/r344/build_identity.py": {
       "issueIds": [
