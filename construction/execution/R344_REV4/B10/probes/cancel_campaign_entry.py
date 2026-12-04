@@ -23,7 +23,7 @@ exec(compile(code,str(path),"exec"),owner.__dict__)
 build=json.loads(receipt.read_bytes())
 binding=json.loads((repo/"release/field211_execution_policy.json").read_bytes())
 batch=binding["repairBatch"]
-assert batch=="B09" and os.environ.get("R344_BATCH",batch)==batch
+assert os.environ["R344_BATCH"] == batch, "R344_ACTIVE_BATCH_MISMATCH"
 assert build["fieldRepair211"]["repairBatch"]==batch and build["fieldExecutionR344"]==binding
 assert build["sourceCommit"]==subprocess.check_output(["git","-C",str(repo),"rev-parse","HEAD"],text=True).strip()
 def unknown_globals(compiled, scope):

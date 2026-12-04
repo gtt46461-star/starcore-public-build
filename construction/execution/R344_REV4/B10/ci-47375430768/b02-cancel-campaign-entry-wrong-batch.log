@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/workspace/r344-state/construction/execution/R344_REV4/B10/probes/cancel_campaign_entry.py", line 26, in <module>
+    assert os.environ["R344_BATCH"] == batch, "R344_ACTIVE_BATCH_MISMATCH"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: R344_ACTIVE_BATCH_MISMATCH

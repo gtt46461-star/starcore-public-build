@@ -1,0 +1,82 @@
+{
+  "bounded": {
+    "capturedRows": 9,
+    "coverage": "BOUNDED_CAPTURE_INCOMPLETE_OR_UNKNOWN",
+    "sourceRows": 11,
+    "omittedRows": 2
+  },
+  "opportunities": [
+    {
+      "targetIssue": "202612040101",
+      "attempts": 3,
+      "declaredDeadlines": [
+        1796402417019
+      ],
+      "status": "ON_TIME",
+      "evidenceEventId": "2241a1eb9a9f4d8fe88142990c55b7619a76a3d5aa24ace3aa82c18f4e05e0aa",
+      "durableFrozenAt": 1796402405026
+    },
+    {
+      "targetIssue": "202612040102",
+      "attempts": 1,
+      "declaredDeadlines": [
+        1796402406019
+      ],
+      "status": "LATE_OR_BELOW_MARGIN",
+      "evidenceEventId": "f068b93ccf3b6dbcad950377f95f7dc918346b310c5e80c9f441233978c8a016",
+      "durableFrozenAt": 1796402405026
+    },
+    {
+      "targetIssue": "202612040103",
+      "attempts": 2,
+      "declaredDeadlines": [
+        1796402407019
+      ],
+      "status": "UNKNOWN_DURABLE_OBSERVATION",
+      "evidenceEventId": null,
+      "durableFrozenAt": null
+    },
+    {
+      "targetIssue": "202612040104",
+      "attempts": 1,
+      "declaredDeadlines": [
+        1796402585019
+      ],
+      "status": "NOT_YET_DUE",
+      "evidenceEventId": null,
+      "durableFrozenAt": null
+    },
+    {
+      "targetIssue": "202612040105",
+      "attempts": 3,
+      "declaredDeadlines": [
+        1796402408019,
+        1796402408020,
+        1796402408021
+      ],
+      "status": "CONFLICTING_DECLARED_DEADLINES",
+      "evidenceEventId": null,
+      "durableFrozenAt": null
+    },
+    {
+      "targetIssue": "202612040106",
+      "attempts": 1,
+      "declaredDeadlines": [
+        1796402409019
+      ],
+      "status": "DURABLE_OBSERVATION_AFTER_SNAPSHOT",
+      "evidenceEventId": null,
+      "durableFrozenAt": null
+    }
+  ],
+  "metrics": {
+    "status": "DATA_CONFLICT",
+    "numerator": 1,
+    "predictionAttempts": 11,
+    "independentTargetIssues": 6,
+    "coverageLowerBound": 0.25,
+    "coverageUpperBound": 0.75,
+    "observedClosedDeadlineDenominator": 4,
+    "verifiedFullCalendarDenominator": null
+  }
+}

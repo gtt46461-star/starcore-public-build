@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/home/runner/work/_temp/rev4/construction/execution/R344_REV4/B10/probes/cancel_campaign_entry.py", line 26, in <module>
+    assert batch=="B09" and os.environ.get("R344_BATCH",batch)==batch
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
