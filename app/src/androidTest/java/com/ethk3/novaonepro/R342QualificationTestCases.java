@@ -137,7 +137,7 @@ public final class R342QualificationTestCases {
 
     private static DeferredEvidenceSnapshotR36.Snapshot captureSnapshot(String target,String base,String bundle) {
         String input=championInput(target);
-        return new DeferredEvidenceSnapshotR36.Snapshot(target,base,input,bundle,input,input,input,"","","",0,0,
+        return new DeferredEvidenceSnapshotR36.Snapshot(target,base,input,bundle,input,input,input,"","",0,0,
                 0,false,false,"",List.of(),List.of(),List.of(),List.of());
     }
 
