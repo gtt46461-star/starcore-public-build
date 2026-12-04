@@ -116,7 +116,10 @@ def native_readback(raw, case, expected):
                     "B09_EXACT_QUALIFIED_CALIBRATION")
         if case=="modern-mainline":
             require(values["modernFutureDenominator"]==values["modernPeerFutureDenominator"]==360
-                    and values["modernPublishedCertificates"] in (1,2) and values["modernTradeId"]>0
+                    and values["peerHistoryWait"].startswith("HELD:FREQUENCY:WAIT_HISTORY|required=541|actual=520|")
+                    and values["peerHistoryAppended"]==21
+                    and values["modernPublishedCertificates"]==values["modernEligibleSameTarget"]==2
+                    and values["modernTradeId"]>0
                     and values["modernChoiceCount"]==1 and values["openedReplay"]!="BET"
                     and values["outsideIssueRange"]=="CERTIFICATE_OUTSIDE_ISSUE_RANGE"
                     and values["revokedAuthority"]=="NO_UNIFIED_CERTIFICATE"

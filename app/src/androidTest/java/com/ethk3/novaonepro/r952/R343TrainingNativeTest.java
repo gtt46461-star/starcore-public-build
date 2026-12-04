@@ -194,6 +194,18 @@ public final class R343TrainingNativeTest {
                     +" WHERE family=?",new Object[]{CandidateAstR952.Family.FREQUENCY.name()});
             return 0;
         });
+        String waiting=ModernFamilyFactoryCP12.maintain(store,System.nanoTime()+60_000_000_000L);
+        checks.require(waiting.startsWith("HELD:FREQUENCY:WAIT_HISTORY|required=541|actual=520|"),
+                "original factory retains its 541-row history requirement: "+waiting);
+        checks.record("peerHistoryWait",waiting);
+        long resumeAt=SystemClock.elapsedRealtime()+5_200L;
+        appendPeerDevelopmentHistory(store,checks,21);
+        SystemClock.sleep(Math.max(0L,resumeAt-SystemClock.elapsedRealtime()));
+        store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("B09_ENGINEERING_PEER_RETRY_TURN",db -> {
+            db.execSQL("UPDATE "+ModernFamilyFactoryCP12.WHEEL+" SET next_family=? WHERE singleton=1",
+                    new Object[]{CandidateAstR952.Family.FREQUENCY.ordinal()});
+            return 0;
+        });
         long end=SystemClock.elapsedRealtime()+150_000L;
         String registered=ModernFamilyFactoryCP12.maintain(store,System.nanoTime()+60_000_000_000L);
         checks.require(registered.matches("[a-f0-9]{64}"),"original factory installed the same-position peer: "+registered);
@@ -231,6 +243,27 @@ public final class R343TrainingNativeTest {
             SystemClock.sleep(120);
         }
         throw new AssertionError("same-position peer did not freeze: "+status+"|"+reason);
+    }
+
+    private static void appendPeerDevelopmentHistory(DbStore store,Field173NativeEvidence.Checks checks,int missing)
+            throws Exception {
+        Models.Draw head=store.getLatestDraw();
+        checks.require(head!=null&&head.isValid(),"original development head");
+        long spacing=(System.currentTimeMillis()-1_000L-head.openTime)/(missing+1);
+        checks.require(spacing>100L,"fixture adds ordered observations after the original history");
+        List<Models.Draw> extension=new ArrayList<>(missing);
+        String issue=head.issue;
+        for(int i=1;i<=missing;i++){
+            issue=TargetIssueResolver.next(issue).targetIssue;
+            Models.Draw next=draw(issue,520+i);
+            next.openTime=head.openTime+i*spacing;
+            next.fetchTime=next.openTime+100L;
+            extension.add(next);
+        }
+        checks.equal(missing,R344B05CheckpointNativeTest.saveHistory(store,extension),
+                "original draw owner commits all missing development history");
+        checks.equal(issue,store.getLatestDrawIssue(),"reopen the contiguous development boundary");
+        checks.record("peerHistoryAppended",missing);
     }
 
     @FunctionalInterface

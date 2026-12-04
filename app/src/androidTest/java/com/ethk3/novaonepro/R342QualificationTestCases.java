@@ -366,7 +366,9 @@ public final class R342QualificationTestCases {
             if(i==119||i==359){
                 FixedResearchWindowR932.maintain(store);
                 drainFormalMatrices(store,i==119?128:320);
-                FixedWindowCertificatePublisherR932.maintain(store);
+                for(int publication=0;publication<8;publication++){
+                    if(!"CERTIFICATE_PENDING".equals(FixedWindowCertificatePublisherR932.maintainReviewed(store)))break;
+                }
             }
             if(i==119){
                 checks.equal(0L,DatabaseUtils.longForQuery(db,"SELECT count(*) FROM "+ResearchPlatformStoreR929.TABLE_CERTIFICATE
@@ -390,6 +392,8 @@ public final class R342QualificationTestCases {
                         "single original certificate authority per candidate");
             } while(row.moveToNext());
         }
+        checks.equal(2,certificates.size(),"two original R929 certificates enter the same competition: "
+                +FixedWindowCertificatePublisherR932.report(store));
         checks.record("modernPublishedCertificates",certificates.size());
         checks.record("modernFutureDenominator",360);
         checks.equal(360L,DatabaseUtils.longForQuery(db,"SELECT count(*) FROM "+FixedResearchWindowR932.PAIR
@@ -397,7 +401,7 @@ public final class R342QualificationTestCases {
                 +" WHERE w.candidate_key=? AND p.candidate_hit IN (0,1)",new String[]{peerKey}),
                 "same-position comparison has an independent full denominator");
         checks.record("modernPeerFutureDenominator",360);
-        exerciseAuthorizedModernTrade(store,checks,certificates,base,issue);
+        exerciseAuthorizedModernTrade(store,checks,certificates,base,issue,bundle);
     }
 
     private static void drainFormalMatrices(DbStore store,int limit){
@@ -408,7 +412,7 @@ public final class R342QualificationTestCases {
     }
 
     private static void exerciseAuthorizedModernTrade(DbStore store,Field173NativeEvidence.Checks checks,
-                                                      Map<String,String> certificates,String base,String target)
+                                                      Map<String,String> certificates,String base,String target,String bundle)
             throws Exception {
         Models.Draw latest=store.getLatestDraw();
         checks.require(latest!=null&&base.equals(latest.issue),"modern successor uses the last formal draw");
@@ -416,6 +420,19 @@ public final class R342QualificationTestCases {
         checks.require(System.currentTimeMillis()<cutoff,"the registered opportunity remains prospective");
         checks.require(BuildIdentity.isBetCompatible(BuildIdentity.verifyAndPersist(store.contextForR26(),store)),
                 "exact APK identity permits the original controlled lane");
+        CertificateBundleServiceR929.Consumer consumer=CertificateBundleServiceR929.Consumer.INVENTED_ALGORITHM;
+        try(ModelBundleRuntimeR932.Scope scope=ModelBundleRuntimeR932.forHistoricalEvidence(
+                bundle,target,System.currentTimeMillis())){
+            for(Map.Entry<String,String> competing:certificates.entrySet()){
+                FrozenCandidateAdapterR958.Frozen entrant=FrozenCandidateAdapterR958.load(store.readable(),competing.getKey());
+                checks.require(entrant!=null,"eligible competitor opens its original graph");
+                ResearchPlatformStoreR929.Authorization permission=ResearchPlatformStoreR929.authorizeCurrent(
+                        store,consumer,entrant.id,entrant.structure,target,.05);
+                checks.require(permission.authorized&&competing.getValue().equals(permission.certificateHash),
+                        "original R929 authorizes each competitor for the same target: " +permission.reason);
+            }
+        }
+        checks.record("modernEligibleSameTarget",certificates.size());
         String source=FetchLedgerR925.begin(store,"SYNTHETIC_FIXTURE","https://127.0.0.1/ENGINEERING_MODERN_PREDRAW");
         checks.require(!source.isEmpty(),"original source owner registered the isolated fixture input");
         ApiClient.RawHttpResult raw=new ApiClient.RawHttpResult();
@@ -511,7 +528,6 @@ public final class R342QualificationTestCases {
             future=TargetIssueResolver.next(range.getString(0)).targetIssue;
             certificateBundle=range.getString(1);
         }
-        CertificateBundleServiceR929.Consumer consumer=CertificateBundleServiceR929.Consumer.INVENTED_ALGORITHM;
         try(ModelBundleRuntimeR932.Scope scope=ModelBundleRuntimeR932.forHistoricalEvidence(
                 certificateBundle,future,System.currentTimeMillis())){
             ResearchPlatformStoreR929.Authorization outside=ResearchPlatformStoreR929.authorizeCurrent(
