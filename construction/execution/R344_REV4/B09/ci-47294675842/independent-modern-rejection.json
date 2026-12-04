@@ -1,0 +1,72 @@
+{
+  "run": "47294675842",
+  "artifact": 15824020897,
+  "sourceCommit": "45080e2f68cfec419de5b6460b39355d2942acfc",
+  "apkSha256": "6d9a22179339e729c0fc28205fad41cf674af512e232ad8b29bb13b5ac566b13",
+  "scope": "DEVICE_ORIGINAL_ONLY",
+  "issue": "R344-043",
+  "failedPhase": "FORMAL_QUALIFICATION",
+  "evidence": [
+    {
+      "candidate": "R958-F-V3-c3200919b1ad641aa1a47ff8",
+      "reason": "CP4_GATE_NOT_MET|ECE",
+      "future": 360,
+      "ece": 0.05539083557951974,
+      "independentWindows": 2,
+      "matrixViews": {
+        "CandidateWindowMatrix/20": "a6c47a5aec4651f1d611b6d411be1c6e81f133f5888661e83de9e1786c958bb4",
+        "CandidateWindowMatrix/50": "a4de6dc395edafed752f10644cbda871ffca0552a81cb3d2a849737eca253009",
+        "CandidateWindowMatrix/100": "03ae8736fa8779c5a20ea8c51dd48c6ea05d0f680a250d26775dbb60d6112447",
+        "CandidateWindowMatrix/300": "ccd25fe4e64c6950d71fc39a605a86ac31efe8eefc2ab9a7b63451cd3ce39ef9",
+        "CandidateErrorMatrix/20": "a3d7824b0a76db3a89ef6aff3bcd0122a658149a5a0692d78242a26d731d58ea",
+        "CandidateErrorMatrix/50": "334aeaa0f0bdf42069df06833c1db061408f85c217626d74a3d7916fff3551e5",
+        "CandidateErrorMatrix/100": "05112f8f05b118916dab7f96c7f1e4761876a6bd80826eba48feb51ceae6586a",
+        "CandidateErrorMatrix/300": "3adbb98e3f88973a3ed7b3c5fcff3dc1c13dd06767629d4b545a2b3a20061ceb",
+        "ConfidenceMatrix/20": "c8e464548a1dae48d209c04c1cacdf597867ac102642ceddaa3a34c5235f971b",
+        "ConfidenceMatrix/50": "a1a8c42b5591e7a9338de0e4f48770c6ec21a46730168f02f8e256fba616cf6c",
+        "ConfidenceMatrix/100": "5b99beaa7f39f7e9e7df15f03339e4f5da13778771d42b0e12de5ab7f3172859",
+        "ConfidenceMatrix/300": "e05db2f8bc571ad7a66eb921e40d47ece6520a2045ed2ab8700287f4d9614f8a",
+        "ResidualMatrix/20": "9a7575c0055b3af58f803981116a5947b5191777d1819527c78ec821d12b0a7e",
+        "ResidualMatrix/50": "9340dc74818b9910d77b6c83f3d226f86349b44210668c39dc6d7495d7783d1b",
+        "ResidualMatrix/100": "1339292c73a9156edee48109163d64faa683316c07dc64b97c9151951fbdc898",
+        "ResidualMatrix/300": "e70b6715459c3ea680e2f710064cde83bf9c5bf97ee513305d94702ac8083753"
+      },
+      "matrixPublicationProof": "07e639962d0e63bc74608970271cb4d60b5257dcd804d1b5f0cc4aa8b8579f0c",
+      "endpoint": "202611251143"
+    },
+    {
+      "candidate": "R958-F-V3-92f646e2de3ab3c545a7cbb3",
+      "reason": "CP4_GATE_NOT_MET|DIVERSITY",
+      "future": 360,
+      "ece": 0.0006812211960979969,
+      "independentWindows": 2,
+      "matrixViews": {
+        "CandidateWindowMatrix/20": "2eca310ecfee861ed375d5dd881730f51a24cbadc9b9be17eba08dbcc10a7e4d",
+        "CandidateWindowMatrix/50": "6e649856929ba53e718eb9ee25b03beac909c62018a3a2d4dcb6b8825de79504",
+        "CandidateWindowMatrix/100": "153acb742c870fdf8284c5568b3f3dd2ba6f088452b76e844d010e2f2504d61d",
+        "CandidateWindowMatrix/300": "77fdf6a5404bfedd14b182778871168bf8598edac5981cf3784f643b6145adfb",
+        "CandidateErrorMatrix/20": "7a2074a39c4566d1c818bd5789da061f8d2926af5f65e769d1aeed56ffa640ed",
+        "CandidateErrorMatrix/50": "f5ec1b11ec4e5922da84f2cdf6c5db73b1619b8335686b389a0d13e49c4018bf",
+        "CandidateErrorMatrix/100": "a9d5eb7b4dc4364fa70a235463d95ba52cb50cdce2e580e01411c6089073f9ee",
+        "CandidateErrorMatrix/300": "66f75b3cd8ef5accebd0cc7f5e8396792ca64fd3b4d1443eb6a60ff689d59fd8",
+        "ConfidenceMatrix/20": "55229bb231a73390ad4e89e63f1d81464eed0e71aeafc6f9ec5a405039b73560",
+        "ConfidenceMatrix/50": "12b2408b916ffa8c59ef6838d3488470fbb104beb80c8e01ae06ee941d8b09b2",
+        "ConfidenceMatrix/100": "92cb6c9e312584472a38a4e9a55f3d668dc2a528642fa9b6e52543f1e6bbb1e6",
+        "ConfidenceMatrix/300": "fcac392c33328e060bb61fbcc00a1393bfc7ee11b0d8450ed6a7a138aaef0123",
+        "ResidualMatrix/20": "bf362c75a01733d27d5dea3238a01e9bef63402831778334fa59106de8f45375",
+        "ResidualMatrix/50": "5b7bd8aea832213501b7f4d36a7e6a1f2b1d9b9432dc3c13d2f2f762e3d36c24",
+        "ResidualMatrix/100": "9c992e91ce0cf40779363fcbfbb17e6d95fc75868c8b32ae1eeed8a95b56f707",
+        "ResidualMatrix/300": "7f996480462a0cabfdd4bb9c33dffd7d4aeea6382fce533bbd28aa05640d1338"
+      },
+      "matrixPublicationProof": "8919675be4564c9af2cca490501500c2f89af96662f02a52a933ec53219810f8",
+      "endpoint": "202611251143"
+    }
+  ],
+  "archiveSha256": "afcfbf53afef2504bbf54120a1870786a3cc75964e22123a41917c7304efcd5b",
+  "originals": {
+    "b09-native-modern-mainline.log": "116a269bd1d9594512c074e8277a41a414e6d356876fff7bc3ddf6d133750f78",
+    "b09-native-readbacks.json": "fb576161e22c54d8094943e5763e95de7b05e0068d7b8d649c1f777aa2d27865",
+    "b09-preflight-after.txt": "f2c88e676d7983cce49067dfcb8d118ae527afca5716ffcb069c32bec0d984c6",
+    "b09-preflight-installed.txt": "4f5de725b5fe268c552040cce78cd0fd6fdaeea2576d99963ada071fed201bef"
+  }
+}
