@@ -190,7 +190,8 @@ public final class R343TrainingNativeTest {
                 long now=System.currentTimeMillis();
                 for(int i=1;i<=520;i++){
                     Models.Draw next=draw(String.format(java.util.Locale.ROOT,"20261125%04d",i),i);
-                    next.openTime=now-2000L-(520-i)*60_000L;
+                    // Leave room for the separate 21-row recovery even on fast runners.
+                    next.openTime=now-60_000L-(520-i)*60_000L;
                     next.fetchTime=next.openTime+100L;
                     history.add(next);
                 }
