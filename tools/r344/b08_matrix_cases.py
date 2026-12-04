@@ -117,6 +117,7 @@ def verify_projection(raw, case, identity):
                 and values["wrongPosition"].endswith("FEATURE_POSITION_MISMATCH"), "B08_TEN_POSITION_MODEL")
     elif case == "su2":
         require(values["action"]>values["through"] and values["consumed"]==1
+                and values["evaluatedPopulation"]==8 and values["beforeSettlement"]=="SU2_MATRIX_WAITING_SETTLEMENT"
                 and values["afterSettlement"]=="SU2_MATRIX_GRADED:1" and len(values["source"])==64
                 and len(values["matrixSha256"])==64, "B08_ORIGINAL_F15_CONSUMPTION")
     elif case == "matrices":
@@ -329,7 +330,7 @@ def project_formal_originals(current, get, apk, run):
     for card,(success,refusal) in {
         "R344-036":(select("atom",["frozenCalls","modelHash","epoch","trainedThrough","optimizerCheckpoint"]),
                     dict(**select("atom",["wrongPosition","rejectedArchivedModels"]),**select("matrices",["missingStudent"]))),
-        "R344-038":(dict(**select("matrices",["ordinary","counterfactual"]),**select("su2",["source","publication","genome","action","consumed"])),
+        "R344-038":(dict(**select("matrices",["ordinary","counterfactual"]),**select("su2",["source","publication","genome","action","consumed","evaluatedPopulation"])),
                     dict(**select("matrices",["missingStudent"]),**select("su2",["beforeSettlement","afterSettlement"]))),
         "R344-040":(select("r18",["win","loss"],"states"),select("r18",["awaiting","wrongTerminal","lateFreeze","wrongExperiment","wrongAuthorization","missing"],"states")),
         "R344-041":(select("cost",["busy","sleep"]),dict(wrongInput=readback["cost"]["wrongInput"],uncommitted=readback["cost"]["busy"]["uncommittedAttempts"])),

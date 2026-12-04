@@ -57,7 +57,7 @@ public final class R344ConfirmationProjectionTest {
     }
 
     public static void verifyElectedMatrix(DbStore store,Field173NativeEvidence.Checks checks)throws Exception {
-        final int training=3400, startMeta=1500, validation=2800;
+        final int training=3400, startMeta=1500, validation=2800, population=8;
         long until=android.os.SystemClock.elapsedRealtime()+180000L;
         while(!StrategySchemaSU1.ready(store.readable())){
             com.ethk3.novaonepro.ResearchSchemaCoordinatorR926.StepResult step=
@@ -96,7 +96,8 @@ public final class R344ConfirmationProjectionTest {
                 "STATIC",false,"MASS",.15,.2,true);
         state.population.add(new ModelEvolutionSU2.Ranked(seed,"bounded engineering starting population","",""));
         ModelEvolutionSU2 evolution=new ModelEvolutionSU2(library,344038,startMeta,2500,250,true);
-        evolution.campaign(state,new ModelEvolutionSU2.Eras(startMeta,validation,validation,training),1,1,1);
+        evolution.campaign(state,new ModelEvolutionSU2.Eras(startMeta,validation,validation,training),1,population,1);
+        checks.equal(population,state.population.size(),"original campaign evaluated the registered population");
         LegacyGenerationR26.bind(state,library,new HashMap<>());
         CommitteeSU2 committee=state.committees.get("F15");
         checks.require(committee!=null,"original campaign elected the F15 committee");
@@ -112,8 +113,8 @@ public final class R344ConfirmationProjectionTest {
             RuntimeCoordinatorR26.controlContextR31("B08_SU2_BOUNDED_CAMPAIGN"),w->{
                 w.execSQL("INSERT INTO r26_legacy_campaign(campaign_id,snapshot_hash,snapshot,source_through,source_first,numerical_abi,updated_at) VALUES(?,?,?,?,?,?,?)",
                         new Object[]{campaign,source,bytes,snap.through,first,abi,now});
-                w.execSQL("INSERT INTO su2_campaign(campaign_id,through_sequence,dev_start,dev_end,val_start,val_end,generations,population,status,started_at) VALUES(?,?,?,?,?,?,1,1,'RUNNING',?)",
-                        new Object[]{campaign,snap.through,startMeta,validation,validation,training,now});
+                w.execSQL("INSERT INTO su2_campaign(campaign_id,through_sequence,dev_start,dev_end,val_start,val_end,generations,population,status,started_at) VALUES(?,?,?,?,?,?,1,?,'RUNNING',?)",
+                        new Object[]{campaign,snap.through,startMeta,validation,validation,training,population,now});
                 w.execSQL("INSERT OR IGNORE INTO r26_session(session_id,user_enabled,boot_id,state,heartbeat,actual_progress) VALUES(?,1,?,'RUNNING',?,0)",
                         new Object[]{owner,IssueTimelineWriterR30.bootId(),now});
                 w.execSQL("INSERT OR IGNORE INTO r26_task(task_id,lane,mechanism,status) VALUES('legacy-generation','P2','REPLAY','READY')");
@@ -156,6 +157,7 @@ public final class R344ConfirmationProjectionTest {
                 checks.equal(forward.size(),R344B05CheckpointNativeTest.saveHistory(store,forward),"canonical post-freeze inputs");
                 String target=com.ethk3.novaonepro.TargetIssueResolver.fromSequenceOrdinalSU1(sequence+1);
                 for(int i=0;i<10;i++){pending=MatrixStoreSU2.maintain(store,target);if(!pending.startsWith("SU2_MATRIX_GRADED"))break;}
+                checks.equal("SU2_MATRIX_WAITING_SETTLEMENT",pending,"frozen action awaits its original settlement");
                 checks.equal(sequence-1,android.database.DatabaseUtils.longForQuery(db,
                         "SELECT graded_through FROM su2_matrix_snapshot WHERE genome_key=?",new String[]{genome}),"pending original blocks cursor");
                 int[] original=supply[t];
@@ -174,6 +176,11 @@ public final class R344ConfirmationProjectionTest {
                 new String[]{genome,Long.toString(snap.through)}),"one actual original action");
         checks.record("source",source);checks.record("genome",genome);checks.record("publication",publication);
         checks.record("through",snap.through);checks.record("action",acted);checks.record("beforeSettlement",pending);
+        long evaluated=android.database.DatabaseUtils.longForQuery(db,
+                "SELECT evaluated FROM su2_campaign WHERE campaign_id=? AND population=? AND status='DONE'",
+                new String[]{campaign,Integer.toString(population)});
+        checks.equal((long)population,evaluated,"published election evaluated its complete registered population");
+        checks.record("evaluatedPopulation",evaluated);
         checks.record("afterSettlement",settled);checks.record("consumed",1);
         checks.record("matrixSha256",StatsR27.sha256(matrix.json));
         checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",source,"bounded original campaign, committee, publication and settled action");

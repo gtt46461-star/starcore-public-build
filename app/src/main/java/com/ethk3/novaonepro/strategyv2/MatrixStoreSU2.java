@@ -38,12 +38,14 @@ public final class MatrixStoreSU2 {
             try(Cursor c=db.rawQuery("SELECT genome_key,checkpoint_sequence,snapshot_json,factors_blob,reason_state,stats_json,graded_through FROM su2_matrix_snapshot WHERE available_at IS NOT NULL ORDER BY checkpoint_sequence DESC LIMIT 8",null)){
                 while(c.moveToNext()){Row r=new Row();r.key=c.getString(0);r.checkpoint=c.getLong(1);r.json=ModelPublicationR31.resolveText(db,c.getString(2));r.factors=ModelPublicationR31.resolve(db,c.getBlob(3));r.state=ModelPublicationR31.resolve(db,c.getBlob(4));r.stats=c.getString(5);r.graded=c.getLong(6);r.end=last;rows.add(r);}
             }
+            boolean waitingForSettlement=false;
             for(Row r:rows){
                 if(r.graded>=r.end)continue;
                 // Reopen the checkpoint that was already visible when this genome froze the action.
                 // A later publication must never redirect an old decision to its own factors.
+                // rawQuery binds the checkpoint as text; MAX returns an integer without column affinity.
                 String selected=" FROM su2_live_decision d WHERE d.genome_key=? AND d.sequence_ordinal>? "
-                        +"AND d.sequence_ordinal<=? AND d.act=1 AND d.frozen_at<d.target_open_time AND ?="
+                        +"AND d.sequence_ordinal<=? AND d.act=1 AND d.frozen_at<d.target_open_time AND CAST(? AS INTEGER)="
                         +"(SELECT max(s.checkpoint_sequence) FROM su2_matrix_snapshot s WHERE s.genome_key=d.genome_key "
                         +"AND s.checkpoint_sequence<d.sequence_ordinal AND s.available_at<=d.frozen_at)";
                 long from=Math.max(r.graded,first-1);
@@ -51,7 +53,10 @@ public final class MatrixStoreSU2 {
                 String[] bounds={r.key,Long.toString(from),Long.toString(end),Long.toString(r.checkpoint)};
                 try(Cursor pending=db.rawQuery("SELECT min(d.sequence_ordinal)"+selected
                         +" AND (d.hit IS NULL OR d.settled_at IS NULL OR d.settled_at<d.target_open_time)",bounds)){
-                    if(pending.moveToFirst()&&!pending.isNull(0))end=pending.getLong(0)-1;
+                    if(pending.moveToFirst()&&!pending.isNull(0)){
+                        waitingForSettlement=true;
+                        end=pending.getLong(0)-1;
+                    }
                 }
                 if(end<=r.graded)continue;
                 bounds[2]=Long.toString(end);
@@ -78,7 +83,7 @@ public final class MatrixStoreSU2 {
                 if(advanced!=1)return "SU2_MATRIX_CURSOR_CHANGED";
                 return"SU2_MATRIX_GRADED:"+decisions.size(); // bounded slice: at most 64 frozen actions, one snapshot
             }
-            return"SU2_MATRIX_UP_TO_DATE";
+            return waitingForSettlement?"SU2_MATRIX_WAITING_SETTLEMENT":"SU2_MATRIX_UP_TO_DATE";
         }catch(IOException|RuntimeException|JSONException failure){return"SU2_MATRIX_FAILED:"+failure.getClass().getSimpleName();}
     }
     static Map<String,long[]> readStats(String text)throws JSONException{Map<String,long[]> out=new TreeMap<>();JSONObject j=new JSONObject(text);Iterator<String> it=j.keys();while(it.hasNext()){String key=it.next();JSONArray a=j.getJSONArray(key);out.put(key,new long[]{a.getLong(0),a.getLong(1),a.getLong(2),a.getLong(3)});}return out;}
