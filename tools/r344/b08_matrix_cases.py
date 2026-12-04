@@ -158,6 +158,35 @@ def verify_projection(raw, case, identity):
     return values
 
 
+def verify_gallery_table_counts(manifest, case):
+    receipts = {table["id"]: table["receipt"] for table in manifest["logicalTables"]}
+    require(len(manifest["logicalTables"]) == 16 and set(receipts) == {"T%02d" % n for n in range(1, 17)},
+            "B08_GALLERY_LOGICAL_TABLE_SET")
+    attributable = {"T01", "T04", "T05", "T06", "T09", "T10", "T15"}
+    for table, page in receipts.items():
+        require(page["readOnly"] is True and page["filters"] == {} and page["pageOffset"] == 0
+                and page["pageSize"] == 8 and page["pageScope"] == "ONE_READ_ONLY_SQL_STATEMENT_FOR_THIS_OFFSET_AND_FILTER",
+                "B08_GALLERY_TABLE_WINDOW:" + table)
+        shown = len(page["rows"])
+        require(page["shown"] == page["returnedRows"] == page["pageRows"] == shown <= 8,
+                "B08_GALLERY_RETURNED_ROWS:" + table)
+        retained, current = page["totalRetained"], page["currentSourceRows"]
+        if case == "gallery-rejected" and table == "T08":
+            require(page["status"] == "READ_ERROR" and retained is None and current is None
+                    and page["totalMatchingRows"] is None and shown == 0, "B08_MISSING_TABLE_TOTALS")
+            continue
+        require(type(retained) is int and retained >= shown and retained == page["totalMatchingRows"]
+                and page["status"] == ("READ_OK" if retained else "EMPTY_NO_ROWS"),
+                "B08_GALLERY_UNFILTERED_TOTAL:" + table)
+        if table in attributable:
+            require(type(current) is int and 0 <= current <= retained
+                    and page["currentSourceRowsScope"] == "RETAINED_LOGICAL_ROWS_WITH_EXACT_SOURCE_COMMIT",
+                    "B08_GALLERY_SOURCE_TOTAL:" + table)
+        else:
+            require(current is None and page["currentSourceRowsScope"] == "NO_ORIGINAL_BUILD_KEY",
+                    "B08_GALLERY_UNKNOWN_SOURCE_TOTAL:" + table)
+
+
 def preserve_gallery(serial, output, expected, observed, raw):
     # Reopen exactly the named synthetic directory and verify every native PNG against its manifest.
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "r343"))
@@ -174,6 +203,7 @@ def preserve_gallery(serial, output, expected, observed, raw):
     finally:
         sys.path.pop(0)
     manifest = json.loads((output / refs[0]["file"]).read_bytes())
+    verify_gallery_table_counts(manifest, expected["case"])
     drawn={row["id"]:row for row in json.loads(geometry)}
     require(len(drawn)==47, "B08_GEOMETRY_CHART_SET")
     lines = []
@@ -290,6 +320,7 @@ def project_formal_originals(current, get, apk, run):
                 name=ref["file"]
                 require(Path(name).name==name and hashlib.sha256(get(name)).hexdigest()==ref["sha256"],"B08_GALLERY_CHANGED:"+name)
             manifest=json.loads(get(refs[0]["file"]))
+            verify_gallery_table_counts(manifest, case)
             geometry={r["id"]:r for r in json.loads(get(refs[-1]["file"]))}
             require(refs[0]["sha256"]==values["gallerySha256"] and refs[-1]["sha256"].encode() in raw
                     and len(geometry)==47,"B08_REOPEN_GALLERY_GEOMETRY")
