@@ -1,0 +1,10 @@
+2026-12-04T21:49:29.1489001Z ##[endgroup]
+2026-12-04T21:49:29.1526199Z [command]/usr/bin/sh -c if [ "${R344_BATCH:-}" = B11 ]; then
+2026-12-04T21:49:29.1533795Z /usr/bin/sh: 1: Syntax error: end of file unexpected (expecting "fi")
+2026-12-04T21:49:29.1572651Z ##[error]The process '/usr/bin/sh' failed with exit code 2
+2026-12-04T21:49:29.1591426Z ##[group]Terminate Emulator
+2026-12-04T21:49:29.1597778Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 emu kill
+2026-12-04T21:49:29.1599926Z OK: killing emulator, bye bye
+2026-12-04T21:49:29.1600333Z OK
+2026-12-04T21:49:29.1601188Z INFO         | Wait for emulator (pid 19022) 20 seconds to shutdown gracefully before kill;you can set environment variable ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL(in seconds) to change the default value (20 seconds)
+2026-12-04T21:49:29.1605824Z ##[endgroup]

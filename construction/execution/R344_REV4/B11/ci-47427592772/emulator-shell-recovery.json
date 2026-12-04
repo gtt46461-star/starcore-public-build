@@ -1,0 +1,81 @@
+{
+  "failedRun": 47427592772,
+  "card": "R344-046",
+  "phase": "EMULATOR_COMPONENT_SHELL_DISPATCH",
+  "commands": [
+    {
+      "argv": [
+        "/usr/bin/sh",
+        "-n",
+        "-c",
+        "if [ \"${R344_BATCH:-}\" = B11 ]; then python3 -B \"$R344_REVIEW_INPUTS/probes/reopen_device_regressions.py\" report-resume; else python3 -B dispatch/.github/scripts/r343-integration-probes.py --report-resume; fi"
+      ],
+      "exitCode": 0,
+      "original": "b11-emulator-script-1-1.log",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log": ""
+    },
+    {
+      "argv": [
+        "/usr/bin/sh",
+        "-n",
+        "-c",
+        "if [ \"${R344_BATCH:-}\" = B11 ]; then python3 -B \"$R344_REVIEW_INPUTS/probes/reopen_device_regressions.py\" startup-first; elif [ -f app-source/release/field173_plan_binding.json ]; then python3 -B dispatch/.github/scripts/r343-integration-probes.py --startup-first; fi"
+      ],
+      "exitCode": 0,
+      "original": "b11-emulator-script-2-1.log",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log": ""
+    },
+    {
+      "argv": [
+        "/usr/bin/sh",
+        "-n",
+        "-c",
+        "set -e"
+      ],
+      "exitCode": 0,
+      "original": "b11-emulator-script-3-1.log",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log": ""
+    },
+    {
+      "argv": [
+        "/usr/bin/sh",
+        "-n",
+        "-c",
+        "if [ -f \"$RUNNER_TEMP/b06-progress/with-progress.sh\" ]; then bash \"$RUNNER_TEMP/b06-progress/with-progress.sh\" python3 -B app-source/tools/r342/ci_candidate_tests.py; else python3 -B app-source/tools/r342/ci_candidate_tests.py; fi"
+      ],
+      "exitCode": 0,
+      "original": "b11-emulator-script-3-2.log",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log": ""
+    },
+    {
+      "argv": [
+        "/usr/bin/sh",
+        "-n",
+        "-c",
+        "if [ \"$STAGE\" = B12 ] && [ ! -f app-source/release/field211_plan_binding.json ] && [ -f app-source/release/field173_plan_binding.json ]; then python3 -B dispatch/.github/scripts/r343-integration-probes.py; fi"
+      ],
+      "exitCode": 0,
+      "original": "b11-emulator-script-3-3.log",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log": ""
+    },
+    {
+      "argv": [
+        "/usr/bin/sh",
+        "-n",
+        "-c",
+        "if [ \"${R344_BATCH:-}\" = B11 ]; then"
+      ],
+      "exitCode": 2,
+      "original": "b11-emulator-script-split-rejected.log",
+      "logSha256": "778134b5a82aea230e073921a959967428182cf15219bfa02427586d18493adc",
+      "log": "/usr/bin/sh: 1: Syntax error: end of file unexpected (expecting \"fi\")\n"
+    }
+  ],
+  "deviceCaseReachedInFailedRun": false,
+  "applicationChanged": false
+}

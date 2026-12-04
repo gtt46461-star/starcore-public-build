@@ -1,0 +1,184 @@
+{
+  "receipt": {
+    "argv": [
+      "adb",
+      "-s",
+      "emulator-5554",
+      "shell",
+      "am",
+      "instrument",
+      "-w",
+      "-r",
+      "-e",
+      "class",
+      "com.ethk3.novaonepro.r952.R343TrainingNativeTest#originalModernPublisherReachesTheExactRuntimeAndSettlement",
+      "-e",
+      "r30Sandbox",
+      "R344-b11-bb13b448e1a246379920a052ebe674bf",
+      "-e",
+      "field173Context",
+      "eyJzb3VyY2VDb21taXQiOiAiODBlZDE4OTVjYWVlNmNmYzBiMTBiOGZjMDA0Nzg4NTgwZTJhODhlYiIsICJzb3VyY2VUcmVlIjogImJhNTg5MzBlNjg0MDc4NzY0M2M4ODIyYjJjZGJhNDMwN2IwOThkMGEiLCAiYXBrU2hhMjU2IjogImMyYWNiZWU0NWEzOTM1NTY2ODUxMjJiYzRiZTIzOWUwMTY4MjYzNGEzYWE0YzBhYWY0NWRlODU0NzU5NmJmMDUiLCAiYmF0Y2giOiAiQjExIiwgInJ1biI6ICI0NzQyNzU5Mjc3MiIsICJjYXNlIjogIm1vZGVybi1tYWlubGluZSIsICJjYXNlSWQiOiAiQjExLW1vZGVybi1tYWlubGluZSIsICJleGVjdXRpb25JZCI6ICJiYjEzYjQ0OGUxYTI0NjM3OTkyMGEwNTJlYmU2NzRiZiJ9",
+      "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+    ],
+    "exitCode": 0,
+    "identity": {
+      "apkSha256": "c2acbee45a393556685122bc4be239e01682634a3aa4c0aaf45de8547596bf05",
+      "batch": "B11",
+      "case": "modern-mainline",
+      "caseId": "B11-modern-mainline",
+      "executionId": "bb13b448e1a246379920a052ebe674bf",
+      "run": "47427592772",
+      "sourceCommit": "80ed1895caee6cfc0b10b8fc004788580e2a88eb",
+      "sourceTree": "ba58930e6840787643c8822b2cdba4307b098d0a"
+    },
+    "installed": {
+      "apkSha256": "c2acbee45a393556685122bc4be239e01682634a3aa4c0aaf45de8547596bf05",
+      "uid": 10141,
+      "versionCode": 577311293
+    },
+    "leaf": "b11-native-modern-mainline.log",
+    "logSha256": "bf7996b28143ada84dc14e35c1cd9c9d7c84ac41d11e66dd81d8cba71f778dac"
+  },
+  "readback": {
+    "peerHistoryWait": "HELD:FREQUENCY:WAIT_HISTORY|required=541|actual=520|oldest=202611250001|cutoff=202611250520",
+    "peerHistoryAppended": 21,
+    "atomControlTaskFREQUENCY": "6501c74533a269da4434fedb320edda04610bffbbda08ee95660029bdb3ba1d5",
+    "atomControlTaskMARKOV": "d652deb9159ac814eccdb71787f6afbf2ebdcbf970cfd056f2c842bc384b1d0a",
+    "independentPeerFreeze": "3f185b36f46d0fa64a1a53e019c3495c8f8a851a53f9dfeec34129ab4e7e5531",
+    "modernPeerFamily": "MARKOV",
+    "rawStudy": "3674474a05f47b1a72a8f23a09a97dc139a9194b70ae0cc1f43cec7d85381cd3",
+    "rawPredraw": "ef02d21750454766a4e9dc642beb4dac0d2c6e633d92722cfebc1d7cd9d16adf",
+    "frozenArtifact": "ce4f987bc9a11a84a4f911f1c3375d53dc02f7561d55aeb379aabdd6925e62dc",
+    "rawTarget": "202611250543",
+    "formalCounts": {
+      "research_fixed_window_r932": 0,
+      "research_fixed_pair_r932": 0,
+      "research_certificate_r929": 0,
+      "real_trade_ledger": 0
+    },
+    "calibrationRevision": "R82_CANDIDATE_CAL_COMPARE_V1",
+    "selectorDenied": "F05_CAL_OBSERVATION_SELECTOR_IDENTITY",
+    "modelDenied": "F05_CAL_SCOPE_MODEL_IDENTITY",
+    "exactCalibrationScope": "272e71d5da760316fb8952f03135d0dd0bc35e34068e63a77a6a0537a665c116",
+    "controlledOutcomeProtocol": "ENGINEERING_ONLY_JOINT_FROZEN_K3_BIN_BALANCE_V1",
+    "calibrationModel": "f6fdc6094ad0f018b9d0249625bae25c7347a8a983e50fd7b196cdd85d0d2106",
+    "settledCalibrationLabels": 241,
+    "calibrationQualityState": "CALIBRATION_QUALIFIED",
+    "calibrationQualityReason": "",
+    "fitLast": "202611250662",
+    "embargo": "202611250663",
+    "validationFirst": "202611250664",
+    "validationLast": "202611250783",
+    "peerCalibrationStudy": "8f1353bc869303849a0340c4c420ef190d707cb32579ffd20b2a2feafaa14908",
+    "modernComparedModelBindings": 2,
+    "modernAtomAdmissionOriginals": {
+      "R958-F-V3-6e8d57346b7441c37a25d489": {
+        "reason": "ATOM_BINDINGS_VALIDATED",
+        "endpoint": "202611251143",
+        "proof": "d89dc4e9fc8acb9b3dcb425a3bdce45acb8b61a6a51157ace667e711b74b09a8",
+        "nodes": [
+          {
+            "node": "CP4:n0",
+            "reason": "ATOM_BINDING_VALIDATED_AWAIT_CERTIFICATE",
+            "paired": 300,
+            "coverage": 1,
+            "lcb": 0.11013855732971763,
+            "early": 0.20175992751032645,
+            "recent": 0.1923561448773642,
+            "matrix": "94c2873dd07287b2b5731e8596c50919ce75f539544e47330a27edadf117c19e",
+            "proof": "edb2c98fafbb0cd31ff5727304fae4d71e1b6ea66036e28d4091bbaa47e8c22e"
+          }
+        ],
+        "settled": 360,
+        "eligible": true
+      },
+      "R958-F-V3-3f185b36f46d0fa64a1a53e0": {
+        "reason": "ATOM_BINDINGS_VALIDATED",
+        "endpoint": "202611251143",
+        "proof": "6db1cf551538288510e0b2c28520d5ed51374f238266757b1dd8dd7b2f09602c",
+        "nodes": [
+          {
+            "node": "CP4:n0",
+            "reason": "ATOM_BINDING_VALIDATED_AWAIT_CERTIFICATE",
+            "paired": 300,
+            "coverage": 1,
+            "lcb": 0.10958616780740907,
+            "early": 0.20332804063707974,
+            "recent": 0.1743102252228645,
+            "matrix": "41515950a5dcf1373dcc105dcaaced30ac904b757cf87ea05bfac02f202cf492",
+            "proof": "1baba09eb27cbc821d78b350a795323a73e2f4b80055042874f858da72a81a20"
+          }
+        ],
+        "settled": 360,
+        "eligible": true
+      }
+    },
+    "modernShadowTerminals": 360,
+    "modernMatrixViews": {
+      "R958-F-V3-6e8d57346b7441c37a25d489/CandidateWindowMatrix/20": "10df7e081d89d13b71b677fbe54cc50b1b55f07d1233c1d7ee2d80a6196e0154",
+      "R958-F-V3-6e8d57346b7441c37a25d489/CandidateWindowMatrix/50": "2efde69938e72413d6685849038e6799070307c2a79368e1ad4a5e731c545cd4",
+      "R958-F-V3-6e8d57346b7441c37a25d489/CandidateWindowMatrix/100": "19d9861155892cfc98819c350de4ee604e716a8baff1a0ba82b4a8756e86072a",
+      "R958-F-V3-6e8d57346b7441c37a25d489/CandidateWindowMatrix/300": "8d5009310178e5fb31a9aefd9a1f8bc7c3988377ee1410171f26abd625be27ef",
+      "R958-F-V3-6e8d57346b7441c37a25d489/CandidateErrorMatrix/20": "8fc3fba599e37f6a870b312dcff7b5443dc8ce0bb240062b378aea04c6fa627a",
+      "R958-F-V3-6e8d57346b7441c37a25d489/CandidateErrorMatrix/50": "20c0c9778a226dea53df22b5929b2a90608cf377f381ebd58f90c18831b2cedf",
+      "R958-F-V3-6e8d57346b7441c37a25d489/CandidateErrorMatrix/100": "a0d359e77d3cc9e5141466b509c27af44efc671ba53d9a13641fea678af21f0d",
+      "R958-F-V3-6e8d57346b7441c37a25d489/CandidateErrorMatrix/300": "7e85b0316e6e5e26727077622811b040be2c4e099355d253d073cb907ed88cd2",
+      "R958-F-V3-6e8d57346b7441c37a25d489/ConfidenceMatrix/20": "42be3b8c2e25f86309e6020a03577d1046b5579a3dc3bb3c3c0c993ade29e7e2",
+      "R958-F-V3-6e8d57346b7441c37a25d489/ConfidenceMatrix/50": "224b827659b78e51015d8f80daddc638eba174b75a30cc5c9fd80bf1529b3d37",
+      "R958-F-V3-6e8d57346b7441c37a25d489/ConfidenceMatrix/100": "92517a0087b3f012d54d74490f1bc7775e6812b1e3d01855033e443d9bc11e3a",
+      "R958-F-V3-6e8d57346b7441c37a25d489/ConfidenceMatrix/300": "2a5258b5d41519a3577aeaff7b3b053f842913850593533f88f00f086af20a4d",
+      "R958-F-V3-6e8d57346b7441c37a25d489/ResidualMatrix/20": "162b9d143abaafce95bdb27c7f7a5c615939106fc17afef80f11060d9af17dfc",
+      "R958-F-V3-6e8d57346b7441c37a25d489/ResidualMatrix/50": "f96b34bb5005183f8d8118da8f4a306c47b0ddc6299291fc133896aba778cdc6",
+      "R958-F-V3-6e8d57346b7441c37a25d489/ResidualMatrix/100": "55dfa5afffddb7812b76274da2b6d1dd7b0f0ef5cafbfa77f7b016446eec8e97",
+      "R958-F-V3-6e8d57346b7441c37a25d489/ResidualMatrix/300": "bfa7d88e29e65cf3f0eaa92ace7abfb13dc87e4a20dee84acb4bda777a626248",
+      "R958-F-V3-3f185b36f46d0fa64a1a53e0/CandidateWindowMatrix/20": "165916144d7edc5667af9920c4c1d246333e521b8628ed31817b969aa72990ee",
+      "R958-F-V3-3f185b36f46d0fa64a1a53e0/CandidateWindowMatrix/50": "1f35d4b7baf01e62b82523cc186b39a344243b41b7e240c536e87ef2cef93c7e",
+      "R958-F-V3-3f185b36f46d0fa64a1a53e0/CandidateWindowMatrix/100": "94c5654a3d321bfdd027ede9ceb83d077629b693b4948688ad73f0a5deb0017e",
+      "R958-F-V3-3f185b36f46d0fa64a1a53e0/CandidateWindowMatrix/300": "0c5cc72918f1456884a9f397f952ba8d73f0fc50eb758755baf12eb33fb79182",
+      "R958-F-V3-3f185b36f46d0fa64a1a53e0/CandidateErrorMatrix/20": "ab2fa7bce95c82be2684e019bc1171ff8e5b8fc491aa3f5a42c6854865b03183",
+      "R958-F-V3-3f185b36f46d0fa64a1a53e0/CandidateErrorMatrix/50": "9275cdbe298efb230bc1d33e590cce506c58c61e67d4800db9e4ecbb0837f650",
+      "R958-F-V3-3f185b36f46d0fa64a1a53e0/CandidateErrorMatrix/100": "57264c8355c072d21a1b10d5ad0e8984e80772344eaafc8fce700b2d642d9c36",
+      "R958-F-V3-3f185b36f46d0fa64a1a53e0/CandidateErrorMatrix/300": "75b806d217d8e61a9eb0b8d8fd6d4a2c451501ed2d1cc8ba14e1268fd8cab3c7",
+      "R958-F-V3-3f185b36f46d0fa64a1a53e0/ConfidenceMatrix/20": "a9529ce07aa23e0e9d33e8d3fdf3525de28252020c5d7373a3610e14cf942a86",
+      "R958-F-V3-3f185b36f46d0fa64a1a53e0/ConfidenceMatrix/50": "15be754c0919e47a0e446f3a6a1e1d578b15b83e46c9c09a47ac094361812abc",
+      "R958-F-V3-3f185b36f46d0fa64a1a53e0/ConfidenceMatrix/100": "133753e6d680e62741c1d0acc2866b6a367244929f66ae6477c2e0ca971dfa0d",
+      "R958-F-V3-3f185b36f46d0fa64a1a53e0/ConfidenceMatrix/300": "30135f037a8a11d6447e965a106b06f1db1a3840e906cf7ebe25f64e49bfddcc",
+      "R958-F-V3-3f185b36f46d0fa64a1a53e0/ResidualMatrix/20": "1126ea92b5991be12aefea92980fc406aa774ca16dff9852b5ee2c062c5806d7",
+      "R958-F-V3-3f185b36f46d0fa64a1a53e0/ResidualMatrix/50": "2c7cc00908b94e48ea48e43fda17cb270fcba67c5a4cae43125663c17800c4dd",
+      "R958-F-V3-3f185b36f46d0fa64a1a53e0/ResidualMatrix/100": "80b2ab798139875f6b90e3e724c35c2e0db2dd214dfbee6b8e42275bb7acd0d1",
+      "R958-F-V3-3f185b36f46d0fa64a1a53e0/ResidualMatrix/300": "e37c42e51b5a7ed46dea223e87d392582092b73ad27bd7cfdefed9d2426adde1"
+    },
+    "modernEngineeringPairedOutcomes": {
+      "peerOnly": 93,
+      "primaryOnly": 93,
+      "differentMasks": 360,
+      "neither": 0,
+      "both": 174
+    },
+    "modernPublishedCertificates": 2,
+    "modernFutureDenominator": 360,
+    "modernPeerFutureDenominator": 360,
+    "modernEligibleSameTarget": 2,
+    "outsideIssueRange": "CERTIFICATE_OUTSIDE_ISSUE_RANGE",
+    "revokedAuthority": "NO_UNIFIED_CERTIFICATE",
+    "openedReplay": "SHADOW",
+    "modernChoiceCount": 1,
+    "modernTarget": "202611251144",
+    "modernCertificate": "9efd07fde139cef62b6c0a64c361234858d97e2b27befe27479e72e8599c5cdc",
+    "modernTradeId": 1,
+    "modernPredrawProof": "e09d24a673d71eb416f6fb595478b6295cf04fafe7b5d75041f7e8bef1c5820d",
+    "modernSettlement": "d80382240230e570801a932edc7b0868456924f39327280a8e1ff43351858f18"
+  },
+  "installed": {
+    "after": {
+      "apkSha256": "c2acbee45a393556685122bc4be239e01682634a3aa4c0aaf45de8547596bf05",
+      "uid": 10141,
+      "versionCode": 577311293
+    },
+    "before": {
+      "apkSha256": "c2acbee45a393556685122bc4be239e01682634a3aa4c0aaf45de8547596bf05",
+      "uid": 10141,
+      "versionCode": 577311293
+    }
+  }
+}

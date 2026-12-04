@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import xml.etree.ElementTree as ET
+import yaml
 
 app=Path.cwd()
 probes=Path(__file__).resolve().parent
@@ -25,11 +26,27 @@ def run(command, log, cwd=app, *, expect_success=True):
     return result.returncode
 
 py=[sys.executable,'-B']
+dispatch=Path(os.environ.get('R344_DISPATCH_ROOT', app.parent/'dispatch'))
+workflow=yaml.safe_load((dispatch/'.github/workflows/build-apk.yml').read_bytes())
+device_scripts={step['name']:step['with']['script'] for step in workflow['jobs']['r342-candidate-build']['steps']
+                if step.get('uses','').startswith('reactivecircus/android-emulator-runner@')}
+assert len(device_scripts['Resume a real report with its original snapshot on the signed APK'].splitlines())==1
+assert len(device_scripts['Verify R26 startup and the two predraw regressions on the original-signed APK'].splitlines())==1
+for index,name in enumerate((
+    'Resume a real report with its original snapshot on the signed APK',
+    'Verify R26 startup and the two predraw regressions on the original-signed APK',
+    'Verify cover upgrade, Android cases, and report exports on the same APK',
+), 1):
+    for line_number,line in enumerate(device_scripts[name].splitlines(),1):
+        if line.strip():
+            run(['/usr/bin/sh','-n','-c',line], f'b11-emulator-script-{index}-{line_number}.log')
+run(['/usr/bin/sh','-n','-c','if [ "${R344_BATCH:-}" = B11 ]; then'],
+    'b11-emulator-script-split-rejected.log', expect_success=False)
 run(py+[probes/'verify_f15_query.py',app],'b08-f15-checkpoint-sql.log')
 run(py+[probes/'cancel_campaign_entry.py',app,output.parent/'build/CI_BUILD_RECEIPT.json'],'b02-cancel-campaign-entry.log')
 run(py+[plan/'validation/test_batch_guard.py','--result-json',output/'guard-regressions.json'],'guard-regressions.log')
 run(py+[probes/'current_semantics.py',app,plan],'current-semantics.log')
-run(py+[probes/'dispatch_recovery.py',Path(os.environ.get('R344_DISPATCH_ROOT', app.parent/'dispatch'))],'dispatch-recovery.json')
+run(py+[probes/'dispatch_recovery.py',dispatch],'dispatch-recovery.json')
 gradle=['bash','gradlew','--no-daemon','--max-workers=4','-Pr312Development=true']
 run(gradle+[':app:testDebugUnitTest','--tests','*Field173WriterFaultSnapshotScopeTest'],'writer-projection.log')
 junit='TEST-com.ethk3.novaonepro.Field173WriterFaultSnapshotScopeTest.xml'
