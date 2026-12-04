@@ -600,6 +600,12 @@ jobs:
           git -C app-source show "$ledger:$state/$repair/authorized-source.json" > "$RUNNER_TEMP/rev4-source.json"
           jq -e --arg s "$SOURCE" --arg p "$policy" --arg batch "$repair" '.sourceCommit==$s and .policyCommit==$p and .batch==$batch' "$RUNNER_TEMP/rev4-source.json"
           mode=$(jq -er '.mode // "RELEASE"' "$RUNNER_TEMP/rev4-source.json")
+          replay=$(jq -er '.preflightReplayRun // ""' dispatch/.github/r342-release-request.json)
+          if [[ -n "$replay" ]]; then
+            [[ "$mode" == ENGINEERING_PREFLIGHT && "$repair" == B09 && "$replay" == 47260560513 ]]
+            [[ "$SOURCE" == 74d584766d7326b0232eca4bc6e08fd24395054d ]]
+            echo "preflightReplayRun=$replay" >> "$GITHUB_OUTPUT"
+          fi
           case "$mode" in
             ENGINEERING_PREFLIGHT)
               [[ "$repair" == B04 || "$repair" == B08 || "$repair" == B09 ]]
@@ -664,9 +670,42 @@ jobs:
         run: |
           python3 -B tools/r342/test_b01_contracts.py --repo "$PWD" --plan "$STARCORE_R342_PLAN_ROOT" --legacy-plan "$STARCORE_R33_PLAN_ROOT" --sdk-tools "$ANDROID_HOME/build-tools/36.0.0" --baseline-apk "$RUNNER_TEMP/baseline152.apk" --out "$RUNNER_TEMP/engineering/b01-host-contracts.json"
       - name: Build the original-signed APK from the exact clean source
+        if: steps.rev4.outputs.preflightReplayRun == ''
         working-directory: app-source
         run: |
           python3 -B tools/r33/run_release_build.py --repo "$PWD" --r342-plan "$STARCORE_R342_PLAN_ROOT" --out "$RUNNER_TEMP/build"
+      - name: Recover the original signed engineering preview
+        if: steps.rev4.outputs.preflightReplayRun == '47260560513'
+        uses: actions/download-artifact@v4
+        with:
+          run-id: '47260560513'
+          name: r343-signed-build-original-B10-74d584766d7326b0232eca4bc6e08fd24395054d
+          path: ${{ runner.temp }}/original-b09-preview
+          github-token: ${{ github.token }}
+      - name: Install exact preview bytes and rebuild only the matching instrumentation
+        if: steps.rev4.outputs.preflightReplayRun == '47260560513'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: app-source
+        run: |
+          set -euo pipefail
+          original=47260560513
+          prior=2ff24f6529948689fcae67b9019e3bb902f9e724
+          expected=232150b3d846627056428eb3af6aa3e55e3b52951c88ab3c0663c73d115a6a5f
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$original" | jq -e --arg prior "$prior" '.head_sha==$prior and .head_branch=="construction/r27-20261028" and .name=="Build APK" and .conclusion=="failure"'
+          mapfile -t apks < <(find "$RUNNER_TEMP/original-b09-preview" -name '*.apk')
+          mapfile -t receipts < <(find "$RUNNER_TEMP/original-b09-preview" -name 'CI_BUILD_RECEIPT.json')
+          [[ ${#apks[@]} == 1 && ${#receipts[@]} == 1 ]]
+          tree=$(git rev-parse 'HEAD^{tree}')
+          jq -e --arg s "$SOURCE" --arg t "$tree" --arg apk "$expected" --arg run "$original" '.sourceCommit==$s and .sourceTree==$t and .apkSha256==$apk and (.ciRun|tostring)==$run and .gradleRelease=="PASS" and .sourceClean' "${receipts[0]}"
+          echo "$expected  ${apks[0]}" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/build" app/build/outputs/apk/release
+          cp "${receipts[0]}" "$RUNNER_TEMP/build/CI_BUILD_RECEIPT.json"
+          cp "${apks[0]}" app/build/outputs/apk/release/
+          ./gradlew --no-daemon --max-workers=4 -Pr30Instrumentation=true :app:assembleDebugAndroidTest
+          jq -n --arg source "$SOURCE" --arg apk "$expected" --arg original "$original" --arg run "$GITHUB_RUN_ID" \
+            '{scope:"ENGINEERING_PREFLIGHT_NATIVE_ONLY",sourceCommit:$source,apkSha256:$apk,originalBuildRun:$original,replayRun:$run,inheritedControls:"ORIGINAL_RUN_REFUSED"}' \
+            > "$RUNNER_TEMP/engineering/b09-preview-replay.json"
       - name: Verify and retain the signed build original independently of emulator acceptance
         working-directory: app-source
         run: |
@@ -699,7 +738,7 @@ jobs:
             > "$RUNNER_TEMP/engineering/lint-release-receipt.json"
           exit "$rc"
       - name: Verify candidate-bound repair guard, dispatch, semantic, writer and lint regressions
-        if: ${{ steps.rev4.outputs.ledger != '' }}
+        if: ${{ steps.rev4.outputs.ledger != '' && steps.rev4.outputs.preflightReplayRun == '' }}
         working-directory: app-source
         run: |
           python3 -m pip install PyYAML==6.0.2

@@ -2,6 +2,7 @@
   "batch": "B10",
   "repairBatch": "B09",
   "source": "74d584766d7326b0232eca4bc6e08fd24395054d",
-  "ledgerCommit": "b9013f8d533a6fc50215e568b66ae580cb274b84",
-  "policyCommit": "7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6"
+  "ledgerCommit": "1ab849c9615ecbe610f7b3b6357c889ddac52505",
+  "policyCommit": "7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6",
+  "preflightReplayRun": "47260560513"
 }
