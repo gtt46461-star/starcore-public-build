@@ -800,6 +800,30 @@ jobs:
           name: b10-coverage-first-${{ github.run_id }}
           path: ${{ runner.temp }}/engineering/b10-coverage-first/
           if-no-files-found: warn
+      - name: Verify the original B09 certificate and settlement path on the signed B10 APK
+        id: b10_mainline_first
+        if: ${{ env.R344_BATCH == 'B10' && steps.rev4.outputs.preflight == 'false' }}
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: default
+          cores: 4
+          disable-animations: true
+          disk-size: 8G
+          ram-size: 4096M
+          script: python3 -B app-source/tools/r342/ci_candidate_tests.py --b10-mainline-first
+      - name: Retain the B10 signed predecessor mainline and any original refusal
+        if: ${{ always() && (steps.b10_mainline_first.outcome == 'success' || steps.b10_mainline_first.outcome == 'failure') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: b10-mainline-first-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/engineering/b10-b09-*.log
+            ${{ runner.temp }}/engineering/b10-b09-*.json
+            ${{ runner.temp }}/engineering/b10-mainline-preflight-*.txt
+          if-no-files-found: warn
       - name: Verify candidate-bound repair guard, dispatch, semantic, writer and lint regressions
         if: ${{ steps.rev4.outputs.ledger != '' && steps.rev4.outputs.preflightReplayRun == '' }}
         working-directory: app-source
@@ -869,7 +893,7 @@ jobs:
           const inputDir = path.join(process.env.RUNNER_TEMP, 'engineering');
           const client = new DefaultArtifactClient();
           const files = process.env.R344_BATCH === 'B10'
-            ? ['b10-timeline-native.log', 'b10-b09-mainline-native.log', 'b10-report-coverage-originals.json']
+            ? ['b10-timeline-native.log', 'b10-report-coverage-originals.json']
             : process.env.R344_BATCH === 'B09'
             ? ['registry','clock','publisher-reject','raw-calibration','qualified-calibration','modern-mainline',
                'incumbent-settlement','incumbent-restart','factory-registered'].map(k => 'b09-native-' + k + '.log')
