@@ -1,4 +1,4 @@
-"""Collect inherited host controls and the B06 exact training and historical-input contracts on the source used by the signed build."""
+"""Collect inherited controls and B09 qualification originals on the source used by the signed build."""
 import hashlib
 import json
 import os
@@ -67,8 +67,10 @@ suite=ET.parse(matrix).getroot()
 assert int(suite.get('tests',0))>=2 and all(int(suite.get(key,-1))==0 for key in ('errors','failures','skipped'))
 shutil.copyfile(matrix,output/'b08-matrix-junit.xml')
 run(gradle+[':app:testDebugUnitTest','--tests','*R31FullFactoryProductionTest',
-            '--tests','*R27QualityTest','--tests','*QualificationCalendarBoundaryR34Test'],'b09-qualification-junit.log')
-for cls in ('R31FullFactoryProductionTest','R27QualityTest','QualificationCalendarBoundaryR34Test'):
+            '--tests','*R27QualityTest','--tests','*QualificationCalendarBoundaryR34Test',
+            '--tests','*R344B09QualificationContractTest'],'b09-qualification-junit.log')
+for cls in ('R31FullFactoryProductionTest','R27QualityTest','QualificationCalendarBoundaryR34Test',
+            'R344B09QualificationContractTest'):
     result=next((app/'app/build/test-results/testDebugUnitTest').glob('TEST-*.'+cls+'.xml'))
     suite=ET.parse(result).getroot()
     assert int(suite.get('tests',0))>0 and all(int(suite.get(key,-1))==0 for key in ('errors','failures','skipped'))
@@ -94,3 +96,8 @@ with tempfile.TemporaryDirectory() as temp:
 record=dict(sourceCommit=source,commands=commands,lintInjectedErrors=errors,lintRejectedExitCode=rc,
             fixtureSha256=hashlib.sha256((probes/path.name).read_bytes()).hexdigest())
 (output/'host-controls.json').write_text(json.dumps(record,indent=2)+'\n')
+if os.environ.get('R344_ENGINEERING_PREFLIGHT')!='1':
+    originals=output.parent/'b09-factory'
+    run(py+[app/'tools/r344/b09_qualification_cases.py',app,originals,'10000'],'b09-factory-host.log')
+    for name in ('factory-execution.json','factory-execution.log','factory-readback.json'):
+        shutil.copyfile(originals/name,output/name)

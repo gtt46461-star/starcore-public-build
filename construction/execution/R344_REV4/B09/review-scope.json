@@ -1,126 +1,146 @@
 {
-  "sourceCommit": "74d584766d7326b0232eca4bc6e08fd24395054d",
-  "mode": "ENGINEERING_PREFLIGHT",
+  "sourceCommit": "3fbb678dba6d83e524b1394a6ba33820daeb06e3",
+  "mode": "RELEASE",
   "fileMap": {
     "app/build/generated/r967/semantic_manifest.json": {
       "issueIds": [
         "R344-043"
       ],
-      "reason": "带签名预检的来源绑定、原资格链或逐项异常原件。",
-      "blob": "4232f2b84348646ef7d4458837ea00b5a9cb2267"
+      "reason": "按原版本事务和语义绑定提供本批候选身份。",
+      "blob": "84f84f551c05fa52d14179f3149ba21b2b3aeb8c"
     },
     "app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java": {
       "issueIds": [
         "R344-043"
       ],
-      "reason": "带签名预检的来源绑定、原资格链或逐项异常原件。",
-      "blob": "c15f4f0cbfae239844ded3a19cfa3c52492b8157"
+      "reason": "按原版本事务和语义绑定提供本批候选身份。",
+      "blob": "62d42b85c87f90eac610cd4ecfd8a0909e3e2468"
     },
     "app/src/androidTest/java/com/ethk3/novaonepro/R342QualificationTestCases.java": {
       "issueIds": [
         "R344-043"
       ],
-      "reason": "带签名预检的来源绑定、原资格链或逐项异常原件。",
-      "blob": "0cab64a1778eb07fa30c914f4cb1f49d8d5af3da"
+      "reason": "按原预约、固定校准、原签发和唯一决策入口运行正反例，读回实际决策、结算和拒绝。",
+      "blob": "90864a161a9012887f40b4f8d183ea11087118c3"
     },
     "app/src/androidTest/java/com/ethk3/novaonepro/R344B09QualificationNativeTest.java": {
       "issueIds": [
-        "R344-043"
+        "R344-043",
+        "R344-044"
       ],
-      "reason": "带签名预检的来源绑定、原资格链或逐项异常原件。",
-      "blob": "5495e1892b337b54a7b9dc1dfe5d5d6624764e33"
+      "reason": "按原入口运行风险注册、证书拒绝、旧链交易结算和进程重启并验证工厂原件身份。",
+      "blob": "5142fd52b5193f4e390ec038ed83352786a1be2f"
     },
     "app/src/androidTest/java/com/ethk3/novaonepro/r952/R343TrainingNativeTest.java": {
       "issueIds": [
         "R344-043"
       ],
-      "reason": "带签名预检的来源绑定、原资格链或逐项异常原件。",
-      "blob": "bfd7d430a0ed7903c61f9dfcc4101c0e2b18dfca"
+      "reason": "沿已有 B06 数值训练与 R958 入口读回冻结，给 B09 独立库提供实际模型。",
+      "blob": "e790157b082a3e94c7f61f10d458ac4e92580d40"
     },
     "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java": {
       "issueIds": [
         "R344-043"
       ],
-      "reason": "带签名预检的来源绑定、原资格链或逐项异常原件。",
+      "reason": "captureOneCP12 保全预约限定下的原始采样，只有已有合法合格概率才启动正式窗口。",
       "blob": "b37c583776b3d9d5571d798fe3e841da26ab7a57"
     },
     "app/src/main/java/com/ethk3/novaonepro/ReleaseManifestR926.java": {
       "issueIds": [
         "R344-043"
       ],
-      "reason": "带签名预检的来源绑定、原资格链或逐项异常原件。",
-      "blob": "c8299637c6b2900524ed5049fb5a53cae8c114b4"
+      "reason": "按原版本事务和语义绑定提供本批候选身份。",
+      "blob": "64edd6db09d33c68c9e38535e7a9605e727d4da5"
     },
     "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java": {
       "issueIds": [
-        "R344-043"
+        "R344-043",
+        "R344-044"
       ],
-      "reason": "带签名预检的来源绑定、原资格链或逐项异常原件。",
-      "blob": "a77d59ca5d9010118544c49365187563c00f488e"
+      "reason": "report、readRegistryRecord 和 checkRegistryRead 区分原件损坏、缺失、预算、中断及读失败，保留关闭真实权限。",
+      "blob": "8733a3dc654db43099f5f854614e2e33bfbde823"
+    },
+    "app/src/test/java/com/ethk3/novaonepro/R344B09QualificationContractTest.java": {
+      "issueIds": [
+        "R344-043",
+        "R344-044"
+      ],
+      "reason": "回归原 R27 机会数与校准误差边界。",
+      "blob": "79b2f266f791a23201336d7908275244d790b16b"
     },
     "release/field211_execution_policy.json": {
       "issueIds": [
         "R344-043"
       ],
-      "reason": "带签名预检的来源绑定、原资格链或逐项异常原件。",
+      "reason": "按原版本事务和语义绑定提供本批候选身份。",
       "blob": "a1101df65577ccd3824ca1b7a2b9bdb2fa352a48"
     },
     "release/field211_plan_binding.json": {
       "issueIds": [
         "R344-043"
       ],
-      "reason": "带签名预检的来源绑定、原资格链或逐项异常原件。",
+      "reason": "按原版本事务和语义绑定提供本批候选身份。",
       "blob": "42600a7040a4f82b4afb772f5f3a981a8415bf29"
     },
     "release/r82_training_invalidation.json": {
       "issueIds": [
         "R344-043"
       ],
-      "reason": "带签名预检的来源绑定、原资格链或逐项异常原件。",
-      "blob": "a555716e85f284342def0abbcf834c46d9e46d55"
+      "reason": "按原版本事务和语义绑定提供本批候选身份。",
+      "blob": "aaac0d115d6fff1dc2ab480fe36600a15c285709"
     },
     "release/release_identity.properties": {
       "issueIds": [
         "R344-043"
       ],
-      "reason": "带签名预检的来源绑定、原资格链或逐项异常原件。",
-      "blob": "d290ef0a7e890d111326ad36e3c6586bee2ff811"
+      "reason": "按原版本事务和语义绑定提供本批候选身份。",
+      "blob": "15012eaaeadd6befe63e98d9917cd4fa03b81a7a"
     },
     "release/release_manifest.json": {
       "issueIds": [
         "R344-043"
       ],
-      "reason": "带签名预检的来源绑定、原资格链或逐项异常原件。",
-      "blob": "bef437e1d23a68adc086e98055e231c65c865488"
+      "reason": "按原版本事务和语义绑定提供本批候选身份。",
+      "blob": "609e586e8dd47fd2e766558a8227c30dd2334af9"
     },
     "tools/r342/ci_candidate_tests.py": {
       "issueIds": [
-        "R344-043"
+        "R344-043",
+        "R344-044"
       ],
-      "reason": "带签名预检的来源绑定、原资格链或逐项异常原件。",
-      "blob": "571e5f21947308b727c332f9a7d9465b0feeee52"
+      "reason": "在正式设备入口运行 B09 及共用报告、存储、调度、覆盖升级。",
+      "blob": "6efb9c1bf72e8c564f849f1ad6880ff5e8a7e0f6"
     },
     "tools/r344/b09_qualification_cases.py": {
       "issueIds": [
         "R344-043",
         "R344-044"
       ],
-      "reason": "带签名预检的来源绑定、原资格链或逐项异常原件。",
-      "blob": "ad137414e6a168118bf3476790200fafb725a39f"
+      "reason": "将实际 Android 命令、签名 APK 和 120 轮搜索账本绑定并重读结果。",
+      "blob": "73d401f9e2792416452e7adff6cfe7e1d867d811"
+    },
+    "tools/r344/build_identity.py": {
+      "issueIds": [
+        "R344-043",
+        "R344-044"
+      ],
+      "reason": "打包与发布前重开同一候选的具名正反原件及共用回归。",
+      "blob": "6ea10b04c96e10d9ff8b6c0bb3444c200b3ad2a7"
     },
     "tools/r344/case_catalog.py": {
       "issueIds": [
-        "R344-043"
+        "R344-043",
+        "R344-044"
       ],
-      "reason": "带签名预检的来源绑定、原资格链或逐项异常原件。",
-      "blob": "7a909beebc467e3b8a44fcfde14e5e95f25eb35e"
+      "reason": "锁定实际用例、执行器及正式原件清单。",
+      "blob": "2a1cbdebe1187796b545a44a805968f7b7846a7d"
     },
     "verification/r36-stubs/com/ethk3/novaonepro/BuildConfig.java": {
       "issueIds": [
         "R344-043"
       ],
-      "reason": "带签名预检的来源绑定、原资格链或逐项异常原件。",
-      "blob": "e8c4004c0c8fe32766d2e97bf524c8765fcc75f0"
+      "reason": "按原版本事务和语义绑定提供本批候选身份。",
+      "blob": "a3a707ca6d1298de5a70f9cde4a6e06d7ab6b472"
     }
   },
   "issues": {
@@ -128,22 +148,32 @@
       "originIds": [
         "ST14"
       ],
-      "observedChange": "275 预检核真实原始采集、登记诊断、现有 SU2 决策与唯一结算。现代 R929 授权正例需另外完成。",
+      "observedChange": "消除 raw CAL 到正式窗口的反向门控，新增独立设备原件，保留原证书与授权门槛。",
       "productionMethods": [
         "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java::captureOneCP12",
         "app/src/main/java/com/ethk3/novaonepro/CandidateCalibrationR932.java::captureOrPredict",
         "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java::report",
-        "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java::checkRegistryRead"
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java::checkRegistryRead",
+        "app/src/main/java/com/ethk3/novaonepro/CertificateBundleServiceR929.java::evaluateCp4",
+        "app/src/main/java/com/ethk3/novaonepro/FixedWindowCertificatePublisherR932.java::maintain",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchPlatformStoreR929.java::authorizeCurrent",
+        "app/src/main/java/com/ethk3/novaonepro/UnifiedResearchChoiceR932.java::freeze",
+        "app/src/main/java/com/ethk3/novaonepro/CertifiedPredictionR974.java::prepare",
+        "app/src/main/java/com/ethk3/novaonepro/DecisionGateEngine.java::decideV51B12",
+        "app/src/main/java/com/ethk3/novaonepro/SettlementEngine.java::settleFastByLatestDraw"
       ]
     },
     "R344-044": {
       "originIds": [
         "CV10"
       ],
-      "observedChange": "275 核工厂传输与原注册协议，完整 120 轮验收待接入正式候选。",
+      "observedChange": "当前同源完整工厂按注册六臂与种子运行，既有 Android 注册入口读回试验并拒绝错件。",
       "productionMethods": [
         "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactoryCapabilityExperimentR31.java::step",
-        "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactoryCapabilityExperimentR31.java::summary"
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactoryCapabilityExperimentR31.java::summary",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java::beforeFactory",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java::afterFactory",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ImprovementStoreR31.java::prepareAt"
       ]
     }
   }

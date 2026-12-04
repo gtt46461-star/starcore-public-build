@@ -1,0 +1,27 @@
+{
+  "ciRun": 47262736001,
+  "artifact": 15807264451,
+  "originalSignRun": 47260560513,
+  "sha256": "09fb8740104db62b340b4521cae7ad89ca2cde53367f3018459f426eefb92823",
+  "size": 31992,
+  "originals": {
+    "engineering/b09-native-incumbent-settlement.log": "4e90f610bbf5e38a688745af22e801dccbbf3290690cdbe2bd783db3b972fd43",
+    "engineering/b09-native-clock.log": "19ce23c85b2b1ee011eac302e1951995dd9465a6becd92ee17a7a43f6364ec1b",
+    "engineering/b09-native-raw-calibration.log": "2089e1aaf946cb6dff24ae0b185a1bfdd09eafccd7c0c96ebc970ff4f1faa471",
+    "engineering/b09-native-readbacks.json": "34ddd2f4720f0befd7cc66d3ccf8a71f4cded219c562482545f8d6b585ae5701",
+    "engineering/b09-native-registry.log": "a5391c9aad541390e6df9f0641be6483143cacd7e38ee7e801a0188c1506ee6c",
+    "engineering/b09-preview-replay.json": "4c552edfa4faea23de151b1c2f31f830a9e47eb5b17668a4ab0f26b5b4092ab4",
+    "engineering/baseline-check.json": "164e0c46e55b0bc48448ed69826f02f95a28b9c10dd681b78fbc0d55b70f8ee8",
+    "engineering/field173-plan.json": "b16ea53d627720d8652281d0c21ec3a077ae3953aea9f012bf5ab07500f50687",
+    "engineering/field211-bootstrap.log": "f9c74d1f7db1864b7ea12ab3808ae1e98cd675876e4ab19f5cbe8703c104b4e5",
+    "engineering/field211-original-installation.json": "3844e0a965f563c9df531eb2feea8a2c11f15c34bc166c25823955dc26fd2e13",
+    "engineering/lint-release-receipt.json": "0e0e5c88b1d6f6f13a6f3c82a239b1be72dd68a7daa98aed6dbffd2778bdfbb2",
+    "engineering/lint-release.log": "cd72dd4cdeeabe18591e6f2c490929605ab20684021fa71d5b81aff8c4a0b163",
+    "engineering/lint-results-release.xml": "1cddd791bf7b00f42f20cf65e84f5875eaf1cc7496bfd8baf3c9e4ec5820d0e9",
+    "engineering/preflight.json": "0ba37251b2d8cecd498ebab008d3b30f3f615948f80d638665ac1197b1180774",
+    "engineering/r34-plan.json": "5efcd48b4873b1dec9e1e51e25a903b55c47e3eec0a24e8748f9935f58c0b718",
+    "engineering/r341-plan.json": "2ebd48f15508d8579a9ac3f4f3098a67a2786b0f7a2ccda4b93e39e6ec0419cd",
+    "engineering/rev4-dispatch.json": "bf0d4dbdfe0272b0d17e0ec044e1a756dc804438213495836cbddd75d8db5e1f",
+    "engineering/r342-plan.json": "51fd0f77129160ad068865721057e197a769f340b91ad119c87fdfa78e7ea07b"
+  }
+}
