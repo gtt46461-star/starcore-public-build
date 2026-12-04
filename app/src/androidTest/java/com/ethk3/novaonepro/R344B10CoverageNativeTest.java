@@ -1,0 +1,204 @@
+package com.ethk3.novaonepro;
+
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import android.os.SystemClock;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+import com.ethk3.novaonepro.strategyv2.IssueTimelineR30;
+import com.ethk3.novaonepro.strategyv2.IssueTimelineWriterR30;
+import com.ethk3.novaonepro.strategyv2.JsonR27;
+import com.ethk3.novaonepro.strategyv2.ReportR27;
+import com.ethk3.novaonepro.strategyv2.ReportR29;
+import com.ethk3.novaonepro.strategyv2.ReportSnapshotR30;
+import com.ethk3.novaonepro.strategyv2.StatsR27;
+import java.io.StringWriter;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+
+import static com.ethk3.novaonepro.strategyv2.IssueTimelineR30.Stage.NEXT_DEADLINE;
+import static com.ethk3.novaonepro.strategyv2.IssueTimelineR30.Stage.NEXT_FROZEN;
+import static com.ethk3.novaonepro.strategyv2.IssueTimelineR30.Stage.NEXT_REQUESTED;
+
+@RunWith(AndroidJUnit4.class)
+public final class R344B10CoverageNativeTest {
+    private static final String GOOD = "202612040101", LATE = "202612040102", GAP = "202612040103";
+    private static final String PENDING = "202612040104", CONFLICT = "202612040105", FUTURE = "202612040106";
+
+    @Test public void persistedPredictionAttemptsReconcileByTargetAndExportBothMetricLayers() throws Exception {
+        Field173NativeEvidence.run((app, checks) -> {
+            DbStore store = new DbStore(app);
+            String dbPath;
+            String goodEvent;
+            String missingEvent;
+            String pendingEvent;
+            long anchor;
+            try {
+                Field173NativeEvidence.prepareResearchSchema(store);
+                SQLiteDatabase db = store.writable();
+                dbPath = db.getPath();
+                anchor = System.currentTimeMillis();
+                long mono = SystemClock.elapsedRealtime();
+                String lateEvent;
+                String orphanEvent;
+                db.beginTransaction();
+                try {
+                    goodEvent = attempt(db, GOOD, "good", anchor, mono, anchor + 10_000, true);
+                    attempt(db, GOOD, "no-durable-retry", anchor, mono, anchor + 10_000, true);
+                    orphanEvent = attempt(db, GOOD, "no-deadline", anchor, mono, null, true);
+                    lateEvent = attempt(db, LATE, "late", anchor, mono, anchor + 1_000, true);
+                    missingEvent = attempt(db, GAP, "missing", anchor, mono, anchor + 2_000, true);
+                    attempt(db, GAP, "missing-retry", anchor, mono, anchor + 2_000, false);
+                    pendingEvent = attempt(db, PENDING, "pending", anchor, mono, anchor + 180_000, false);
+                    attempt(db, CONFLICT, "conflict-a", anchor, mono, anchor + 3_000, false);
+                    attempt(db, CONFLICT, "conflict-b", anchor, mono, anchor + 3_001, false);
+                    attempt(db, CONFLICT, "conflict-c", anchor, mono, anchor + 3_002, false);
+                    String futureEvent = attempt(db, FUTURE, "future-wall", anchor, mono, anchor + 4_000, true);
+                    injectImpossibleFutureWallForReadback(db, futureEvent, anchor + 180_000, mono);
+                    db.setTransactionSuccessful();
+                } finally {
+                    db.endTransaction();
+                }
+                for (String event : List.of(orphanEvent, goodEvent, lateEvent)) {
+                    IssueTimelineWriterR30.committed(event, NEXT_FROZEN);
+                }
+                IssueTimelineWriterR30.flushCommitted(store);
+                checks.require(System.currentTimeMillis() < anchor + 5_000, "wrote the genuine on-time commit receipt with enough margin");
+                SystemClock.sleep(Math.max(0, anchor + 10_100 - System.currentTimeMillis()));
+            } finally {
+                store.close();
+            }
+
+            try (SQLiteDatabase reopened = SQLiteDatabase.openDatabase(dbPath, null, SQLiteDatabase.OPEN_READONLY)) {
+                ReportR27.R30Input input = ReportSnapshotR30.capture(reopened, Map.of());
+                checks.equal(List.of(), input.errors, "captured the reopened SQLite snapshot");
+                Map<String,Object> observed = metric(input, "M05");
+                assertTiming(checks, observed, 0, goodEvent);
+                List<Map<String,Object>> rows = timeline(input);
+                checks.equal(11, rows.size(), "real persisted source rows");
+                List<Map<String,Object>> duplicated = new ArrayList<>(rows);
+                Map<String,Object> missing = event(rows, missingEvent);
+                duplicated.add(missing);
+                duplicated.add(missing);
+                duplicated.add(event(rows, pendingEvent));
+                Map<String,Object> withRepeatedReads = reconcile(input, duplicated);
+                assertTiming(checks, withRepeatedReads, 3, goodEvent);
+                Collections.reverse(duplicated);
+                checks.equal(withRepeatedReads, reconcile(input, duplicated), "reverse order is identical");
+                Collections.shuffle(duplicated, new Random(344045));
+                checks.equal(withRepeatedReads, reconcile(input, duplicated), "shuffled order is identical");
+
+                Map<String,Object> document = ReportR29.document(ReportR29.fromSnapshotR30(input));
+                Map<String,Object> statusLayers = object(document.get("metricStatusLayersR344"));
+                checks.equal(44, statusLayers.get("observedMetricIds"), "exact report metric IDs");
+                checks.equal(List.of(), statusLayers.get("errors"), "both status layers are present for every metric");
+                StringWriter markdown = new StringWriter();
+                ReportJsonWriterR31.markdownR30(reportChapters(document), markdown);
+                String readable = markdown.toString();
+                checks.require(readable.contains("\"metricStatusLayersR344\"") && readable.contains("\"metricId\":\"M05\"")
+                        && readable.contains("\"observedClosedDeadlineDenominator\":4"), "readable output renders the same metric and both layers");
+                checks.equal(observed, documentMetric(document, "M05"), "document keeps the complete metric from the same snapshot");
+                checks.record("asOf", input.watermark.get("factsReadAt"));
+                checks.record("persistedAttempts", rows);
+                checks.record("duplicateReadbacks", List.of(missingEvent, missingEvent, pendingEvent));
+                checks.record("metrics", Map.of("persisted", observed, "repeatedRead", withRepeatedReads));
+                checks.record("statusLayers", statusLayers);
+                checks.record("readableReportSha256", StatsR27.sha256(readable));
+                checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC", RuntimeObservationScopeR341.databaseIdentity(reopened),
+                        "reopened isolated signed Android timeline and deliberately corrupted future-clock negative");
+            }
+        });
+    }
+
+    private static String attempt(SQLiteDatabase db, String target, String trace, long wall, long mono,
+                                  Long deadline, boolean frozen) {
+        String base = String.format(java.util.Locale.ROOT, "%012d", Long.parseLong(target) - 1);
+        String sourceHash = StatsR27.sha256("B10_ENGINEERING_BASE|" + base);
+        String boot = IssueTimelineWriterR30.bootId();
+        IssueTimelineR30.EventRole role = IssueTimelineR30.EventRole.LIVE;
+        IssueTimelineR30.EventKind kind = IssueTimelineR30.EventKind.PREDICTION;
+        IssueTimelineWriterR30.markEventAt(db, target, role, kind, trace, base, sourceHash, null,
+                NEXT_REQUESTED, wall, mono, boot);
+        if (deadline != null) IssueTimelineWriterR30.markEventAt(db, target, role, kind, trace, base, sourceHash, null,
+                NEXT_DEADLINE, deadline, 0, boot);
+        if (frozen) IssueTimelineWriterR30.markEventAt(db, target, role, kind, trace, base, sourceHash, null,
+                NEXT_FROZEN, wall, mono, boot);
+        return IssueTimelineWriterR30.eventId(target, kind, trace, null);
+    }
+
+    private static void injectImpossibleFutureWallForReadback(SQLiteDatabase db, String event, long wall, long mono) {
+        Map<String,Object> row;
+        try (Cursor original = db.rawQuery("SELECT payload_json FROM r27_chart_cache WHERE panel_id=? AND key=?",
+                new String[]{IssueTimelineR30.EVENT_PRED_PANEL, event})) {
+            if (!original.moveToFirst()) throw new AssertionError("negative fixture original was not persisted");
+            row = new LinkedHashMap<>(object(JsonR27.parse(original.getString(0))));
+        }
+        row.put("durable_wall", wall);
+        row.put("durable_mono", mono);
+        row.put("durable_boot", IssueTimelineWriterR30.bootId());
+        row.put("durable_stage", "NEXT_FROZEN");
+        row.put("timing_boundary", "CALLER_OBSERVED_SUCCESS_AFTER_SQLITE_COMMIT");
+        db.execSQL("UPDATE r27_chart_cache SET payload_json=? WHERE panel_id=? AND key=?",
+                new Object[]{JsonR27.write(row), IssueTimelineR30.EVENT_PRED_PANEL, event});
+    }
+
+    private static void assertTiming(Field173NativeEvidence.Checks checks, Map<String,Object> result,
+                                     int duplicateCount, String goodEvent) {
+        checks.equal("DATA_CONFLICT", result.get("status"), "no metric pass with deadline conflict");
+        checks.equal(11, result.get("predictionAttempts"), "unique attempts");
+        checks.equal(6, result.get("independentTargetIssues"), "target opportunity count");
+        checks.equal(duplicateCount, result.get("duplicateEventInstancesExcluded"), "duplicate delivery count");
+        checks.equal(1, result.get("conflictingDeadlineTargets"), "three deadlines conflict once");
+        checks.equal(1, result.get("missingDurableObservationTargets"), "two missing attempts count one target");
+        checks.equal(1, result.get("pendingTargetsExcluded"), "future deadline excluded");
+        checks.equal(1, result.get("futureDurableObservationTargets"), "future clock cannot be consumed");
+        checks.equal(4, result.get("observedClosedDeadlineDenominator"), "observed closed legal deadlines");
+        checks.equal(1, result.get("numerator"), "only the exact on-time attempt establishes coverage");
+        checks.equal(null, result.get("verifiedFullCalendarDenominator"), "external denominator is unknown");
+        checks.equal(0.25, result.get("coverageLowerBound"), "observed lower bound");
+        checks.equal(0.75, result.get("coverageUpperBound"), "observed upper bound");
+        Map<String,Object> summary = object(object(result.get("observations")).get("M05"));
+        for (Object item : (List<?>) summary.get("opportunities")) {
+            Map<String,Object> row = object(item);
+            if (GOOD.equals(row.get("targetIssue"))) {
+                checks.equal(goodEvent, row.get("evidenceEventId"), "neither missing retry may erase the first valid attempt");
+            }
+        }
+    }
+
+    private static Map<String,Object> reconcile(ReportR27.R30Input input, List<Map<String,Object>> rows) {
+        Map<String,Object> data = new LinkedHashMap<>(input.data);
+        data.put("timeline", rows);
+        return metric(new ReportR27.R30Input(input.facts,input.watermark,data,input.errors), "M05");
+    }
+
+    private static Map<String,Object> event(List<Map<String,Object>> rows, String eventId) {
+        return rows.stream().filter(row -> eventId.equals(row.get("event_id"))).findFirst().orElseThrow();
+    }
+
+    private static Map<String,Object> metric(ReportR27.R30Input input, String id) {
+        return input.metricResults.stream().filter(row -> id.equals(row.get("metricId"))).findFirst().orElseThrow();
+    }
+
+    private static Map<String,Object> documentMetric(Map<String,Object> document, String id) {
+        return ((List<?>) document.get("metricResults")).stream().map(R344B10CoverageNativeTest::object)
+                .filter(row -> id.equals(row.get("metricId"))).findFirst().orElseThrow();
+    }
+
+    @SuppressWarnings("unchecked") private static Map<String,Object> object(Object raw) {
+        return (Map<String,Object>) raw;
+    }
+
+    @SuppressWarnings("unchecked") private static List<Map<String,Object>> timeline(ReportR27.R30Input input) {
+        return (List<Map<String,Object>>) input.data.get("timeline");
+    }
+
+    @SuppressWarnings("unchecked") private static List<Map<String,Object>> reportChapters(Map<String,Object> document) {
+        return (List<Map<String,Object>>) document.get("chapters");
+    }
+}

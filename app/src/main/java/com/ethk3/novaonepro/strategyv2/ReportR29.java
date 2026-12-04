@@ -44,6 +44,7 @@ public final class ReportR29 {
             chapters.get(i).put("metricResults",ReportEvidenceProjectionR33.metrics(projected));chapters.get(i).put("metricPayloadScope","VALUE_PROJECTION; FULL_EVIDENCE_IN_R30_REPORT.json#/metricResults");chapters.get(i).put("metricRegistryVersion",MetricDefinitionsR29.R31_VERSION);
         }
         chapters.get(11).put("allMetricResults",input.metricResults);
+        chapters.get(11).put("metricStatusLayersR344",metricStatusLayersR344(input.metricResults));
         chapters.get(11).put("objectIndex",input.data.get("objectIndex"));
         Map<String,Object> repair = RepairDiagnosisR32.build(input.data.get("objectIndex"));
         repair.put("operatingSummary", RepairDiagnosisR32.operatingSummaryR32(chapters));
@@ -77,6 +78,7 @@ public final class ReportR29 {
         out.put("snapshotWatermark",chapters.isEmpty()?null:chapters.get(0).get("snapshotWatermark"));out.put("reportConsistencyConflicts",chapters.isEmpty()?null:chapters.get(0).get("reportConsistencyConflicts"));
         out.put("diagnosis",chapters.size()<12?null:chapters.get(11).get("diagnosis"));
         out.put("metricRegistryVersion",MetricDefinitionsR29.R31_VERSION);out.put("metricResults",chapters.size()<12?null:chapters.get(11).get("allMetricResults"));
+        out.put("metricStatusLayersR344",chapters.size()<12?null:chapters.get(11).get("metricStatusLayersR344"));
         out.put("objectIndex",chapters.size()<12?null:chapters.get(11).get("objectIndex"));out.put("previousReportComparison",chapters.size()<12?null:chapters.get(11).get("previousReportComparison"));
         out.put("researchTables",chapters.size()<12?null:chapters.get(11).get("researchTables"));
         out.put("sourceHealthR341",sourceHealthR341(chapters));
@@ -87,6 +89,41 @@ public final class ReportR29 {
         java.util.Map<String,Object> assessment=ReportAssessmentR33.evaluate(out.get("metricResults"),chapters.isEmpty()?null:chapters.get(0).get("sourceErrors"));
         out.put("evidenceAssessmentR33",assessment);out.put("overallAcceptance",assessment.get("overallAcceptance"));out.put("naturalQuality",((java.util.Map<?,?>)assessment.get("naturalQuality")).get("status"));out.put("physicalDevice",((java.util.Map<?,?>)assessment.get("physicalDevice")).get("status"));out.put("legacyDetails",java.util.Arrays.asList("R26_REPORT.json","R27_REPORT.md","snapshot.db"));return out;
     }
+
+    public static Map<String,Object> metricStatusLayersR344(List<Map<String,Object>> metrics) {
+        java.util.Set<String> expected = new java.util.TreeSet<>();
+        for (Map<String,Object> definition : MetricDefinitionsR29.r31Definitions()) {
+            expected.add(String.valueOf(definition.get("id")));
+        }
+        java.util.Set<String> seen = new java.util.TreeSet<>();
+        java.util.Set<String> errors = new java.util.TreeSet<>();
+        Map<String,Integer> measurementStatus = new java.util.TreeMap<>();
+        Map<String,Integer> evaluationStatus = new java.util.TreeMap<>();
+        for (Map<String,Object> row : metrics) {
+            String id = String.valueOf(row.get("metricId"));
+            if (!expected.contains(id)) { errors.add(id + ".metricId:UNKNOWN_ID"); continue; }
+            if (!seen.add(id)) { errors.add(id + ".metricId:DUPLICATE_ID"); continue; }
+            Object measurement = row.get("status");
+            Map<String,Object> evaluation = MetricEvaluatorR29.map(row.get("r31Evaluation"));
+            Object evidence = evaluation.get("status");
+            if (measurement instanceof String && !((String) measurement).isEmpty()) {
+                measurementStatus.merge((String) measurement, 1, Integer::sum);
+            } else errors.add(id + ".status:MISSING_STATUS");
+            if (id.equals(evaluation.get("id")) && evidence instanceof String && !((String) evidence).isEmpty()) {
+                evaluationStatus.merge((String) evidence, 1, Integer::sum);
+            } else errors.add(id + ".r31Evaluation.status:MISSING_OR_MISMATCHED_LAYER");
+        }
+        for (String id : expected) if (!seen.contains(id)) errors.add(id + ".metricId:MISSING_ID");
+        Map<String,Object> summary = new LinkedHashMap<>();
+        summary.put("expectedMetricIds", expected.size());
+        summary.put("observedMetricIds", seen.size());
+        summary.put("measurementStatusCounts", measurementStatus);
+        summary.put("r31EvaluationStatusCounts", evaluationStatus);
+        summary.put("errors", new ArrayList<>(errors));
+        summary.put("scope", "REGISTERED_METRIC_ID_AND_STATUS_LAYER_COVERAGE");
+        return summary;
+    }
+
     public static Map<String,Object> sourceHealthR341(List<? extends Map<?,?>> chapters){
         List<Map<?,?>> sources=new ArrayList<>();
         if(chapters.size()==12){

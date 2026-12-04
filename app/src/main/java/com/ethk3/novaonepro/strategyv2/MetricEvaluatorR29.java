@@ -4,6 +4,9 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
 
 /** The same result object is exported to JSON/HTML. Missing evidence never becomes a number or PASS. */
 public final class MetricEvaluatorR29 {
@@ -274,23 +277,187 @@ public final class MetricEvaluatorR29 {
         if(openUpper){observed(r,null,knownFailures?failures:null,n,n,"CRITICAL_WRITER_WAIT_MS","FAIL","P95落在>30000ms开口桶；保持真实失败，以区间表达，不显示Long.MAX_VALUE为实测耗时");r.put("lowerExclusiveMs",30000L);r.put("upperInclusiveMs",null);}
     }
     static void timeline(ReportR27.R30Input in,String id,Map<String,Object> r){
+        if (id.equals("M05")) {
+            predictionOpportunityTiming(in, r);
+            return;
+        }
         List<IssueTimelineR30.Row> live=new ArrayList<>();long untyped=0;
-        java.util.Set<String> instances=new java.util.HashSet<>();long duplicates=0,missingDurable=0,pendingTargets=0,eventConflicts=0;
+        java.util.Set<String> instances=new java.util.HashSet<>();long duplicates=0,eventConflicts=0;
         for(Object x:rows(in,"timeline")){Map<String,Object> row=map(x);if(!"LIVE".equals(row.get("event_role"))){untyped++;continue;}
             if(row.get("event_kind")!=null&&!java.util.Objects.equals(row.get("event_kind"),id.equals("M04")?"DRAW":"PREDICTION"))continue;
             if("EVENT_IDENTITY_CONFLICT".equals(row.get("outcome"))){eventConflicts++;continue;}
-            if(id.equals("M05")&&row.get("event_kind")!=null){Number deadline=number(row.get("wall_next_deadline")),at=number(in.watermark.get("factsReadAt"));if(deadline!=null&&at!=null&&deadline.doubleValue()>at.doubleValue()){pendingTargets++;continue;}if("UNKNOWN_NO_PERSISTED_POSTCOMMIT_OBSERVATION".equals(row.get("durableObservationState")))missingDurable++;}
             if(row.get("event_id") instanceof String&&!instances.add((String)row.get("event_id"))){duplicates++;continue;}
             IssueTimelineR30.Row value=new IssueTimelineR30.Row(String.valueOf(row.get("issue")));
             for(IssueTimelineR30.Stage stage:IssueTimelineR30.Stage.values()){String k=stage.name().toLowerCase(java.util.Locale.ROOT);Number wall=number(row.get("wall_"+k)),mono=number(row.get("mono_"+k));Object boot=row.get("boot_"+k);value.set(stage,wall==null?null:wall.longValue(),mono==null?null:mono.longValue(),boot instanceof String?(String)boot:null);}live.add(value);
         }
-        long conflictingDeadlines=0;if(id.equals("M05")){Map<String,IssueTimelineR30.Row> opportunities=new LinkedHashMap<>();for(IssueTimelineR30.Row row:live){IssueTimelineR30.Row first=opportunities.get(row.issue);if(first==null){opportunities.put(row.issue,row);continue;}Long a=first.wall(IssueTimelineR30.Stage.NEXT_DEADLINE),b=row.wall(IssueTimelineR30.Stage.NEXT_DEADLINE);if(a!=null&&b!=null&&!a.equals(b))conflictingDeadlines++;Long frozen=first.wall(IssueTimelineR30.Stage.NEXT_FROZEN),next=row.wall(IssueTimelineR30.Stage.NEXT_FROZEN);if(a==null&&b!=null||next!=null&&(frozen==null||next<frozen))opportunities.put(row.issue,row);}r.put("predictionAttempts",live.size());live=new ArrayList<>(opportunities.values());r.put("independentTargetIssues",live.size());r.put("conflictingDeadlineTargets",conflictingDeadlines);}
         Map<String,Object> summary=IssueTimelineR30.summarize(live);r.put("observations",summary);r.put("legacyOrNonLiveRowsExcluded",untyped);r.put("duplicateEventInstancesExcluded",duplicates);r.put("windowDefinition","captured LIVE event instances started within the declared window; same-boot monotonic duration ends after actual COMMIT return; missing durable observations and full calendar denominator separate");
-        if(id.equals("M05")){Map<String,Object> s=map(summary.get("M05"));Number v=number(s.get("coverage"));if(v!=null)observed(r,v,s.get("frozenAtLeast5sBefore"),s.get("periodsWithDeadline"),count(s.get("periodsWithDeadline")),"LIVE_WITH_DECLARED_DEADLINE",v.doubleValue()<0.995?"FAIL":"RECORDED_UNVALIDATED","LIVE已记录截止期窗口；漏记事件的完整日历分母和受支持设备场景仍需核对");}
-        else {Map<String,Object> a=map(summary.get(id.equals("M03")?"request_to_frozen":"observe_to_settled"));Number v=number(a.get("p95"));if(v!=null){Number other=id.equals("M03")?number(map(summary.get("settled_to_frozen")).get("p95")):v;double max=other==null?v.doubleValue():Math.max(v.doubleValue(),other.doubleValue());observed(r,max,null,a.get("n"),count(a.get("n")),"SAME_BOOT_LIVE_EVENT_INSTANCES",max>(id.equals("M03")?5000:1000)?"FAIL":"RECORDED_UNVALIDATED","原分段P95；缺阶段与跨重启数量分别保留，不以墙钟替代单调钟");}}
-        if(conflictingDeadlines>0)observed(r,null,null,null,live.size(),"LIVE_DISTINCT_TARGET_ISSUES","DATA_CONFLICT","同一目标的已登记截止冲突；不挑较有利截止，不签收M05");
-        if(id.equals("M05")){r.put("pendingTargetsExcluded",pendingTargets);r.put("missingDurableObservationTargets",missingDurable);if(conflictingDeadlines==0&&missingDurable>0){r.put("coverageLowerBound",r.get("value"));r.put("value",null);r.put("status","UNKNOWN_DURABLE_OBSERVATION_MISSING");r.put("missingReason","缺少已持久化的提交后时刻，无法区分准时与超时；不以0或成功替代，已记录迟到和下界仍保留");}}
+        Map<String,Object> a=map(summary.get(id.equals("M03")?"request_to_frozen":"observe_to_settled"));Number v=number(a.get("p95"));if(v!=null){Number other=id.equals("M03")?number(map(summary.get("settled_to_frozen")).get("p95")):v;double max=other==null?v.doubleValue():Math.max(v.doubleValue(),other.doubleValue());observed(r,max,null,a.get("n"),count(a.get("n")),"SAME_BOOT_LIVE_EVENT_INSTANCES",max>(id.equals("M03")?5000:1000)?"FAIL":"RECORDED_UNVALIDATED","原分段P95；缺阶段与跨重启数量分别保留，不以墙钟替代单调钟");}
         r.put("eventIdentityConflicts",eventConflicts);if(eventConflicts>0&&!"FAIL".equals(r.get("status"))){r.put("status","DATA_CONFLICT");r.put("missingReason","事件身份冲突已隔离；不借其他实例填补阶段，保持真实冲突等待核对");}
+    }
+
+    static void predictionOpportunityTiming(ReportR27.R30Input in, Map<String,Object> result) {
+        Map<String,Map<String,Object>> events = new TreeMap<>();
+        Map<String,Set<List<Object>>> versions = new java.util.HashMap<>();
+        Map<String,List<Map<String,Object>>> targets = new TreeMap<>();
+        Set<String> conflictedEvents = new TreeSet<>();
+        Set<String> conflictedTargets = new TreeSet<>();
+        int duplicates = 0, excluded = 0, missingIdentity = 0;
+        for (Object raw : rows(in, "timeline")) {
+            Map<String,Object> row = map(raw);
+            String source = optionalText(row.get("sourceTable"));
+            if (!"LIVE".equals(row.get("event_role")) || !"PREDICTION".equals(row.get("event_kind"))
+                    || source != null && !IssueTimelineR30.EVENT_TABLE.equals(source)) {
+                excluded++;
+                continue;
+            }
+            String id = optionalText(row.get("event_id"));
+            String issue = optionalText(row.get("issue"));
+            if (id == null || issue == null || row.get("cacheKey") != null && !id.equals(row.get("cacheKey"))) {
+                missingIdentity++;
+                continue;
+            }
+            // This map has already been scoped to the persisted LIVE prediction source.
+            Map<String,Object> prior = events.putIfAbsent(id, row);
+            Set<List<Object>> originalForms = versions.computeIfAbsent(id, ignored -> new java.util.HashSet<>());
+            if (!originalForms.add(predictionEvidence(row))) duplicates++;
+            if (prior != null && originalForms.size() > 1) {
+                conflictedEvents.add(id);
+                conflictedTargets.add((String) prior.get("issue"));
+                conflictedTargets.add(issue);
+            }
+            if ("EVENT_IDENTITY_CONFLICT".equals(row.get("outcome"))) {
+                conflictedEvents.add(id);
+                conflictedTargets.add(issue);
+            }
+        }
+        for (Map.Entry<String,Map<String,Object>> event : events.entrySet()) {
+            Map<String,Object> row = event.getValue();
+            if (!conflictedEvents.contains(event.getKey())) {
+                targets.computeIfAbsent((String) row.get("issue"), ignored -> new ArrayList<>()).add(row);
+            }
+        }
+        for (String issue : conflictedTargets) targets.computeIfAbsent(issue, ignored -> new ArrayList<>());
+
+        Long asOf = timelineTime(in.watermark.get("factsReadAt"));
+        int closed = 0, onTime = 0, late = 0, missingDurable = 0, pending = 0, noDeadline = 0;
+        int deadlineConflicts = 0, identityConflicts = 0, invalidFuture = 0, futureTargets = 0, unknownSnapshotTime = 0;
+        List<Map<String,Object>> opportunities = new ArrayList<>();
+        for (Map.Entry<String,List<Map<String,Object>>> target : targets.entrySet()) {
+            List<Map<String,Object>> attempts = target.getValue();
+            Set<Long> deadlines = new TreeSet<>();
+            Set<String> baseIssues = new TreeSet<>();
+            Set<String> baseHashes = new TreeSet<>();
+            Long earliest = null;
+            String selectedEvent = null;
+            int unknownAttempts = 0, futureAttempts = 0, noDeadlineAttempts = 0;
+            for (Map<String,Object> attempt : attempts) {
+                Long deadline = timelineTime(attempt.get("wall_next_deadline"));
+                if (deadline == null) { noDeadlineAttempts++; continue; }
+                deadlines.add(deadline);
+                String base = optionalText(attempt.get("source_issue"));
+                String hash = optionalText(attempt.get("source_draw_hash"));
+                if (base != null) baseIssues.add(base);
+                if (hash != null) baseHashes.add(hash);
+                Long frozen = "SUCCESS_OBSERVED_AFTER_COMMIT_UPPER_BOUND".equals(attempt.get("durableObservationState"))
+                        ? timelineTime(attempt.get("wall_next_frozen")) : null;
+                if (frozen == null) unknownAttempts++;
+                else if (asOf != null && frozen > asOf) futureAttempts++;
+                else if (earliest == null || frozen < earliest) {
+                    earliest = frozen;
+                    selectedEvent = (String) attempt.get("event_id");
+                }
+            }
+            Long deadline = deadlines.size() == 1 ? deadlines.iterator().next() : null;
+            boolean identityConflict = conflictedTargets.contains(target.getKey()) || baseIssues.size() > 1 || baseHashes.size() > 1;
+            if (identityConflict) identityConflicts++;
+            if (deadlines.size() > 1) deadlineConflicts++;
+            if (futureAttempts > 0) futureTargets++;
+            String status;
+            if (identityConflict) status = "CONFLICTING_EVENT_IDENTITY";
+            else if (deadlines.size() > 1) status = "CONFLICTING_DECLARED_DEADLINES";
+            else if (deadline == null) { status = "MISSING_DECLARED_DEADLINE"; noDeadline++; }
+            else if (asOf == null) { status = "UNKNOWN_SNAPSHOT_TIME"; unknownSnapshotTime++; }
+            else if (deadline > asOf) { status = "NOT_YET_DUE"; pending++; }
+            else {
+                closed++;
+                if (earliest != null && deadline - earliest >= 5000L) { status = "ON_TIME"; onTime++; }
+                else if (futureAttempts > 0) { status = "DURABLE_OBSERVATION_AFTER_SNAPSHOT"; invalidFuture++; }
+                else if (unknownAttempts > 0) { status = "UNKNOWN_DURABLE_OBSERVATION"; missingDurable++; }
+                else { status = "LATE_OR_BELOW_MARGIN"; late++; }
+            }
+            Map<String,Object> opportunity = new LinkedHashMap<>();
+            opportunity.put("targetIssue", target.getKey());
+            opportunity.put("attempts", attempts.size());
+            opportunity.put("attemptsWithoutDeadline", noDeadlineAttempts);
+            opportunity.put("futureObservationAttempts", futureAttempts);
+            opportunity.put("declaredDeadlines", new ArrayList<>(deadlines));
+            opportunity.put("deadline", deadline);
+            boolean usable = deadline != null && !identityConflict && asOf != null && deadline <= asOf;
+            opportunity.put("evidenceEventId", usable ? selectedEvent : null);
+            opportunity.put("durableFrozenAt", usable ? earliest : null);
+            opportunity.put("status", status);
+            opportunities.add(opportunity);
+        }
+        Double lower = closed == 0 ? null : onTime / (double) closed;
+        Double upper = closed == 0 ? null : (onTime + missingDurable + invalidFuture) / (double) closed;
+        boolean resolved = missingDurable == 0 && invalidFuture == 0;
+        Map<String,Object> detail = new LinkedHashMap<>();
+        detail.put("periodsWithDeadline", closed);
+        detail.put("frozenAtLeast5sBefore", onTime);
+        detail.put("lateTargets", late);
+        detail.put("coverage", resolved ? lower : null);
+        detail.put("opportunities", opportunities);
+        result.put("observations", java.util.Collections.singletonMap("M05", detail));
+        result.put("predictionAttempts", events.size());
+        result.put("independentTargetIssues", targets.size());
+        result.put("conflictingDeadlineTargets", deadlineConflicts);
+        result.put("conflictingIdentityTargets", identityConflicts);
+        result.put("eventIdentityConflicts", conflictedEvents.size());
+        result.put("duplicateEventInstancesExcluded", duplicates);
+        result.put("legacyOrNonLiveRowsExcluded", excluded);
+        result.put("missingEventIdentityRowsExcluded", missingIdentity);
+        result.put("pendingTargetsExcluded", pending);
+        result.put("missingDeadlineTargets", noDeadline);
+        result.put("unknownSnapshotTimeTargets", unknownSnapshotTime);
+        result.put("missingDurableObservationTargets", missingDurable);
+        result.put("futureDurableObservationTargets", futureTargets);
+        result.put("unresolvedFutureObservationTargets", invalidFuture);
+        result.put("coverageLowerBound", lower);
+        result.put("coverageUpperBound", upper);
+        result.put("observedClosedDeadlineDenominator", closed);
+        result.put("verifiedFullCalendarDenominator", null);
+        result.put("fullCalendarDenominatorStatus", "UNKNOWN_NO_INDEPENDENT_CALENDAR_ORIGINAL");
+        result.put("windowDefinition", "24 小时快照中已登记截止且已到期的 LIVE 预测目标，去重后逐期计数。完整外部日历另验。");
+        String population = "LIVE_WITH_DECLARED_DEADLINE";
+        if (deadlineConflicts > 0 || identityConflicts > 0) {
+            observed(result, null, closed > 0 ? onTime : null, closed > 0 ? closed : null, closed, population,
+                    "DATA_CONFLICT", "冲突的事件身份或截止未用于计量。");
+        } else if (!resolved) {
+            observed(result, null, onTime, closed, closed, population,
+                    invalidFuture > 0 ? "UNKNOWN_DURABLE_OBSERVATION_AFTER_SNAPSHOT" : "UNKNOWN_DURABLE_OBSERVATION_MISSING",
+                    "目标缺有效的提交后观测，保留已证实的准时、迟到及覆盖区间。");
+        } else if (lower != null) {
+            observed(result, lower, onTime, closed, closed, population, lower < 0.995 ? "FAIL" : "RECORDED_UNVALIDATED",
+                    "已登记截止的观测目标期；完整外部日历和受支持设备另验。");
+        }
+    }
+
+    private static List<Object> predictionEvidence(Map<String,Object> row) {
+        List<Object> values = new ArrayList<>();
+        for (String key : new String[]{"issue", "source_trace", "source_issue", "source_draw_hash", "wall_next_deadline",
+                "wall_next_frozen", "mono_next_frozen", "boot_next_frozen", "durableObservationState", "outcome"}) {
+            values.add(row.get(key));
+        }
+        return values;
+    }
+
+    private static String optionalText(Object value) {
+        return value instanceof String && !((String) value).isEmpty() ? (String) value : null;
+    }
+
+    private static Long timelineTime(Object value) {
+        Number time = number(value);
+        return time != null && time.longValue() > 0 && time.doubleValue() == time.longValue() ? time.longValue() : null;
     }
     // ---------------------------------------------------------------- R31-B11-C01
     /** One measurement receipt (hashed); a missing source has no receipt at all. */

@@ -4704,12 +4704,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "96f56c63c44f629624009f1377677c9c5d6550c4f27d26c8b69c159f3d8d91c9",
+      "after_sha256": "7ee35be13cd00ba032ed2195fa3dfc6b4416b6363d5cf704c41d7a6babf376a3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricEvaluatorR29.java",
-      "rationale": "R344-022 distinguishes current scoped hold and wait P95 bounds, exclusions and missing anchors using the persisted histogram counts.",
-      "reviewer": "STARCORE B04 REV4"
+      "rationale": "R344-022 distinguishes current scoped hold and wait P95 bounds, exclusions and missing anchors using the persisted histogram counts. R344-045 reconciles persisted LIVE prediction attempts by exact event and target identity, discloses the observed deadline and calendar denominators separately, and rejects post-snapshot timing observations without changing the original five-second margin.",
+      "reviewer": "STARCORE B10 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -5559,12 +5559,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c4d36932eca2fe592df3060159721b055f1d657fb56025c187ca47fc3bb794e7",
+      "after_sha256": "26e0f24acdad8a4312608e612300a31fbd09245dc613b03a43ce3d51ae1b3d0c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportR29.java",
-      "rationale": "Show the optional fault input status in the same detail report source health map so it can be explained without aborting the user export.",
-      "reviewer": "R34.1 B11 actual Android report failure review"
+      "rationale": "Show the optional fault input status in the same detail report source health map so it can be explained without aborting the user export. R344-045 computes separate status histograms from the exact 44 current metric IDs and carries the same layers through both report renderings.",
+      "reviewer": "STARCORE B10 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -10394,7 +10394,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "a972ec8659666e3ea22e4a078873b8327775c99a1036ec23903e882806279086",
+  "reviewed_input_provenance_sha256": "2b8cf5cc32d0cf86423d4cf6cb6cf0b13538d7b6428dacac7cf7bd38d52dba26",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
