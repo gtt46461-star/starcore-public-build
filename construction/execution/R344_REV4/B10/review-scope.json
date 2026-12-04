@@ -1,0 +1,145 @@
+{
+  "sourceCommit": "8e8d350d06b94559e800c51d52cfe93a580eb9b3",
+  "mode": "RELEASE",
+  "fileMap": {
+    "app/build/generated/r967/semantic_manifest.json": {
+      "issueIds": [
+        "R344-045"
+      ],
+      "reason": "由原版本事务或语义生成器绑定本批签名候选身份。",
+      "blob": "52066916e8aa05722c06ba1b70c39d4dd6087141"
+    },
+    "app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java": {
+      "issueIds": [
+        "R344-045"
+      ],
+      "reason": "由原版本事务或语义生成器绑定本批签名候选身份。",
+      "blob": "0bb4b7ef1738784e40cf6397fe1df4de439637e0"
+    },
+    "app/src/androidTest/java/com/ethk3/novaonepro/R344B10CoverageNativeTest.java": {
+      "issueIds": [
+        "R344-045"
+      ],
+      "reason": "在签名隔离库经原事件写入、提交后记录及报告读取完成正反证据。",
+      "blob": "4c63867b4de44878949e896f4b9db23ca7a703d7"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ReleaseManifestR926.java": {
+      "issueIds": [
+        "R344-045"
+      ],
+      "reason": "由原版本事务或语义生成器绑定本批签名候选身份。",
+      "blob": "946305b8f784e4662b429cc5c7612dfa33d83f34"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricEvaluatorR29.java": {
+      "issueIds": [
+        "R344-045"
+      ],
+      "reason": "去重原持久 LIVE 事件并按目标期核对同期原截止及提交后原件，独立输出已观测和完整外部日历分母。",
+      "blob": "8bc2b30d6eaaf0892fa10b92178224a52a991d5f"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportR29.java": {
+      "issueIds": [
+        "R344-045"
+      ],
+      "reason": "由同一快照生成两套指标状态直方图、逐项状态及可读 M05 汇总。",
+      "blob": "e297b76ed4302b13ce7ce0670e18b416fe9d50c4"
+    },
+    "app/src/test/java/com/ethk3/novaonepro/R344B10CoverageContractTest.java": {
+      "issueIds": [
+        "R344-045"
+      ],
+      "reason": "验证乱序、重复、阶段冲突、赛前边界、分母和自然角色。",
+      "blob": "266267ac944e43024a1f8d6396d6d7fe2170b30b"
+    },
+    "release/field211_execution_policy.json": {
+      "issueIds": [
+        "R344-045"
+      ],
+      "reason": "由原版本事务或语义生成器绑定本批签名候选身份。",
+      "blob": "64e4828701ba14495c36fdafae4c919150a2a1d8"
+    },
+    "release/field211_plan_binding.json": {
+      "issueIds": [
+        "R344-045"
+      ],
+      "reason": "由原版本事务或语义生成器绑定本批签名候选身份。",
+      "blob": "4464350a2c35c423a8f9ce0fb095881a46c2324c"
+    },
+    "release/r82_training_invalidation.json": {
+      "issueIds": [
+        "R344-045"
+      ],
+      "reason": "记录受控诊断源码路径、哈希、理由和原功能身份。",
+      "blob": "cc70ae072c00be1ebd26aea1ae59e96beff10385"
+    },
+    "release/release_identity.properties": {
+      "issueIds": [
+        "R344-045"
+      ],
+      "reason": "由原版本事务或语义生成器绑定本批签名候选身份。",
+      "blob": "f44e56431b47aca7fb8f4e00b638c08c39c4f3e7"
+    },
+    "release/release_manifest.json": {
+      "issueIds": [
+        "R344-045"
+      ],
+      "reason": "由原版本事务或语义生成器绑定本批签名候选身份。",
+      "blob": "82cc6262df48cb4f2d1193962531816be5ae6a33"
+    },
+    "tools/r342/ci_candidate_tests.py": {
+      "issueIds": [
+        "R344-045"
+      ],
+      "reason": "保留前批共用回归与B09原证书决策结算，接入签名设备和实际发布报告。",
+      "blob": "ef5c29bb84106a94483acf2ad6ebe4eb8e823cfa"
+    },
+    "tools/r344/b10_coverage_cases.py": {
+      "issueIds": [
+        "R344-045"
+      ],
+      "reason": "复开同源报告和持久目标期原件，复算精确集合并执行篡改反例。",
+      "blob": "1ade13d433da5e67e6a291f2bc9cb9ffe99e5263"
+    },
+    "tools/r344/build_identity.py": {
+      "issueIds": [
+        "R344-045"
+      ],
+      "reason": "将本卡具名正反原件、同候选及原交付内容验证绑定。",
+      "blob": "2ff43c7064c94a7964e7f1ec950cc81ec60a430b"
+    },
+    "tools/r344/case_catalog.py": {
+      "issueIds": [
+        "R344-045"
+      ],
+      "reason": "登记同一候选的实际 B10 执行器及原件。",
+      "blob": "c8370ba18a220dd56bedda4ea03b7af70f278b59"
+    },
+    "verification/r36-stubs/com/ethk3/novaonepro/BuildConfig.java": {
+      "issueIds": [
+        "R344-045"
+      ],
+      "reason": "由原版本事务或语义生成器绑定本批签名候选身份。",
+      "blob": "71ec2de0f5e1c1ea2b750b5817cd97ef69b947a8"
+    }
+  },
+  "issues": {
+    "R344-045": {
+      "originIds": [
+        "CV02"
+      ],
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricEvaluatorR29.java::timeline",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricEvaluatorR29.java::predictionOpportunityTiming",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricEvaluatorR29.java::evaluateCurrentR31",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportR29.java::chapters",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportR29.java::document",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportR29.java::metricStatusLayersR344",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportR29.java::m05TimingSummaryR344",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricDefinitionsR29.java::r31Definitions",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportObjectIndexR30.java::buildProductionR31",
+        "app/src/main/java/com/ethk3/novaonepro/ReportCheckRegistryCP12.java::checks"
+      ],
+      "observedChange": "实际从签名候选及同一导出快照读回96检查、44指标两层状态、18研究对象与20矩阵，沿原登记责任分别列出结果。M05在LIVE持久预测事件去重后按目标期核对，保留原五秒门槛及未知完整日历分母。"
+    }
+  }
+}
