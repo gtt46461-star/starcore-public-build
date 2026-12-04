@@ -1,0 +1,34 @@
+{
+  "argv": [
+    "adb",
+    "-s",
+    "emulator-5554",
+    "shell",
+    "am",
+    "instrument",
+    "-w",
+    "-r",
+    "-e",
+    "class",
+    "com.ethk3.novaonepro.R344B10CoverageNativeTest#persistedPredictionAttemptsReconcileByTargetAndExportBothMetricLayers",
+    "-e",
+    "r30Sandbox",
+    "R344-b10-001e8bd246f042cda5a5d63d35fe6e77",
+    "-e",
+    "field173Context",
+    "eyJhcGtTaGEyNTYiOiIzZDQ4MTE5YzgyNDA0Nzk2OWMzYjZkYmI0MDE5MGQ3YmYxYjBkMGExZTZmN2ZjMzg4ZTc1MWM0YmIxMDkzYmVmIiwiYmF0Y2giOiJCMTAiLCJjYXNlIjoib3Bwb3J0dW5pdGllcyIsImNhc2VJZCI6IkIxMC1vcHBvcnR1bml0aWVzIiwiZXhlY3V0aW9uSWQiOiIwMDFlOGJkMjQ2ZjA0MmNkYTVhNWQ2M2QzNWZlNmU3NyIsInJ1biI6IjQ3MzY0MjI2MDE0Iiwic291cmNlQ29tbWl0IjoiOGU4ZDM1MGQwNmI5NDU1OWU4MDBjNTFkNTJjZmU5M2E1ODBlYjliMyIsInNvdXJjZVRyZWUiOiI2MGE3OTg1ZDQ3ZWYzNDJiNTkyMmE1NjVmMTUzNTY4ZjNmMGE1OGJhIn0=",
+    "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+  ],
+  "exitCode": 0,
+  "identity": {
+    "apkSha256": "3d48119c824047969c3b6dbb40190d7bf1b0d0a1e6f7fc388e751c4bb1093bef",
+    "batch": "B10",
+    "case": "opportunities",
+    "caseId": "B10-opportunities",
+    "executionId": "001e8bd246f042cda5a5d63d35fe6e77",
+    "run": "47364226014",
+    "sourceCommit": "8e8d350d06b94559e800c51d52cfe93a580eb9b3",
+    "sourceTree": "60a7985d47ef342b5922a565f153568f3f0a58ba"
+  },
+  "logSha256": "70efe4d31f0ef4b869d1724c116580fc19e0009e30dc8e94dcf2df74ef3285fd"
+}

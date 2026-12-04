@@ -1,0 +1,76 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B10CoverageNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.R344B10CoverageNativeTest:
+INSTRUMENTATION_STATUS: test=persistedPredictionAttemptsReconcileByTargetAndExportBothMetricLayers
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"apkSha256":"3d48119c824047969c3b6dbb40190d7bf1b0d0a1e6f7fc388e751c4bb1093bef","batch":"B10","case":"opportunities","caseId":"B10-opportunities","executionId":"001e8bd246f042cda5a5d63d35fe6e77","run":"47364226014","sourceCommit":"8e8d350d06b94559e800c51d52cfe93a580eb9b3","sourceTree":"60a7985d47ef342b5922a565f153568f3f0a58ba","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B10CoverageNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=android.database.sqlite.SQLiteException: no such table: r27_chart_cache (code 1 SQLITE_ERROR): , while compiling: SELECT payload_json FROM r27_chart_cache WHERE panel_id=? AND key=?
+	at android.database.sqlite.SQLiteConnection.nativePrepareStatement(Native Method)
+	at android.database.sqlite.SQLiteConnection.acquirePreparedStatement(SQLiteConnection.java:1069)
+	at android.database.sqlite.SQLiteConnection.prepare(SQLiteConnection.java:673)
+	at android.database.sqlite.SQLiteSession.prepare(SQLiteSession.java:590)
+	at android.database.sqlite.SQLiteProgram.<init>(SQLiteProgram.java:62)
+	at android.database.sqlite.SQLiteQuery.<init>(SQLiteQuery.java:37)
+	at android.database.sqlite.SQLiteDirectCursorDriver.query(SQLiteDirectCursorDriver.java:46)
+	at android.database.sqlite.SQLiteDatabase.rawQueryWithFactory(SQLiteDatabase.java:1714)
+	at android.database.sqlite.SQLiteDatabase.rawQuery(SQLiteDatabase.java:1653)
+	at com.ethk3.novaonepro.R344B10CoverageNativeTest.injectImpossibleFutureWallForReadback(R344B10CoverageNativeTest.java:136)
+	at com.ethk3.novaonepro.R344B10CoverageNativeTest.lambda$persistedPredictionAttemptsReconcileByTargetAndExportBothMetricLayers$0(R344B10CoverageNativeTest.java:62)
+	at com.ethk3.novaonepro.R344B10CoverageNativeTest$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.R344B10CoverageNativeTest.persistedPredictionAttemptsReconcileByTargetAndExportBothMetricLayers(R344B10CoverageNativeTest.java:34)
+
+INSTRUMENTATION_STATUS: stream=
+Error in persistedPredictionAttemptsReconcileByTargetAndExportBothMetricLayers(com.ethk3.novaonepro.R344B10CoverageNativeTest):
+android.database.sqlite.SQLiteException: no such table: r27_chart_cache (code 1 SQLITE_ERROR): , while compiling: SELECT payload_json FROM r27_chart_cache WHERE panel_id=? AND key=?
+	at android.database.sqlite.SQLiteConnection.nativePrepareStatement(Native Method)
+	at android.database.sqlite.SQLiteConnection.acquirePreparedStatement(SQLiteConnection.java:1069)
+	at android.database.sqlite.SQLiteConnection.prepare(SQLiteConnection.java:673)
+	at android.database.sqlite.SQLiteSession.prepare(SQLiteSession.java:590)
+	at android.database.sqlite.SQLiteProgram.<init>(SQLiteProgram.java:62)
+	at android.database.sqlite.SQLiteQuery.<init>(SQLiteQuery.java:37)
+	at android.database.sqlite.SQLiteDirectCursorDriver.query(SQLiteDirectCursorDriver.java:46)
+	at android.database.sqlite.SQLiteDatabase.rawQueryWithFactory(SQLiteDatabase.java:1714)
+	at android.database.sqlite.SQLiteDatabase.rawQuery(SQLiteDatabase.java:1653)
+	at com.ethk3.novaonepro.R344B10CoverageNativeTest.injectImpossibleFutureWallForReadback(R344B10CoverageNativeTest.java:136)
+	at com.ethk3.novaonepro.R344B10CoverageNativeTest.lambda$persistedPredictionAttemptsReconcileByTargetAndExportBothMetricLayers$0(R344B10CoverageNativeTest.java:62)
+	at com.ethk3.novaonepro.R344B10CoverageNativeTest$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.R344B10CoverageNativeTest.persistedPredictionAttemptsReconcileByTargetAndExportBothMetricLayers(R344B10CoverageNativeTest.java:34)
+
+INSTRUMENTATION_STATUS: test=persistedPredictionAttemptsReconcileByTargetAndExportBothMetricLayers
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 60.327
+There was 1 failure:
+1) persistedPredictionAttemptsReconcileByTargetAndExportBothMetricLayers(com.ethk3.novaonepro.R344B10CoverageNativeTest)
+android.database.sqlite.SQLiteException: no such table: r27_chart_cache (code 1 SQLITE_ERROR): , while compiling: SELECT payload_json FROM r27_chart_cache WHERE panel_id=? AND key=?
+	at android.database.sqlite.SQLiteConnection.nativePrepareStatement(Native Method)
+	at android.database.sqlite.SQLiteConnection.acquirePreparedStatement(SQLiteConnection.java:1069)
+	at android.database.sqlite.SQLiteConnection.prepare(SQLiteConnection.java:673)
+	at android.database.sqlite.SQLiteSession.prepare(SQLiteSession.java:590)
+	at android.database.sqlite.SQLiteProgram.<init>(SQLiteProgram.java:62)
+	at android.database.sqlite.SQLiteQuery.<init>(SQLiteQuery.java:37)
+	at android.database.sqlite.SQLiteDirectCursorDriver.query(SQLiteDirectCursorDriver.java:46)
+	at android.database.sqlite.SQLiteDatabase.rawQueryWithFactory(SQLiteDatabase.java:1714)
+	at android.database.sqlite.SQLiteDatabase.rawQuery(SQLiteDatabase.java:1653)
+	at com.ethk3.novaonepro.R344B10CoverageNativeTest.injectImpossibleFutureWallForReadback(R344B10CoverageNativeTest.java:136)
+	at com.ethk3.novaonepro.R344B10CoverageNativeTest.lambda$persistedPredictionAttemptsReconcileByTargetAndExportBothMetricLayers$0(R344B10CoverageNativeTest.java:62)
+	at com.ethk3.novaonepro.R344B10CoverageNativeTest$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.R344B10CoverageNativeTest.persistedPredictionAttemptsReconcileByTargetAndExportBothMetricLayers(R344B10CoverageNativeTest.java:34)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

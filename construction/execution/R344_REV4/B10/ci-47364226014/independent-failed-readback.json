@@ -1,0 +1,13 @@
+{
+  "run": "47364226014",
+  "artifactId": "15856883216",
+  "archiveSha256": "de42183b8453e2ca8da32a2d38ac338bff0ad826348f67cb3365ce5b1a7b19e4",
+  "sourceCommit": "8e8d350d06b94559e800c51d52cfe93a580eb9b3",
+  "apkSha256": "3d48119c824047969c3b6dbb40190d7bf1b0d0a1e6f7fc388e751c4bb1093bef",
+  "card": "R344-045",
+  "case": "opportunities",
+  "nativeExitCode": 0,
+  "status": "DEVICE_ASSERTIONS_NOT_RUN_MISSING_TIMELINE_SCHEMA",
+  "actualRefusal": "SQLITE_ERROR_NO_SUCH_TABLE_R27_CHART_CACHE",
+  "logSha256": "70efe4d31f0ef4b869d1724c116580fc19e0009e30dc8e94dcf2df74ef3285fd"
+}
