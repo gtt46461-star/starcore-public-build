@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "49d5b59c60e5ef57493db308e41377483de4ad24",
+  "sourceCommit": "7e27efe22e61889d969524dc87ece887cc88224b",
   "mode": "RELEASE",
   "fileMap": {
     "app/build/generated/r967/semantic_manifest.json": {
@@ -36,7 +36,7 @@
         "R344-043"
       ],
       "reason": "沿已有 B06 数值训练与 R958 入口读回冻结，给 B09 独立库提供实际模型。",
-      "blob": "92dfa8aac48cb6a2f2bdd37b69592c2e69270e72"
+      "blob": "e5c762c6b15f6602d82facf52e1fc9b0e82f0a67"
     },
     "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java": {
       "issueIds": [
