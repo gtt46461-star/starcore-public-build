@@ -17,6 +17,9 @@ sys.path.append(str(ROOT / 'tools/r343'))
 import field_delivery_contract as field_contract
 
 PACKAGE = 'com.starcore.research.r13'
+REPORT_REGRESSION_BATCHES = ('B01','B02','B03','B04','B05','B06','B07','B08','B09','B10')
+STORAGE_REGRESSION_BATCHES = REPORT_REGRESSION_BATCHES[1:]
+SCHEDULER_REGRESSION_BATCHES = REPORT_REGRESSION_BATCHES[2:]
 PRESSURE_JOB_SIGNAL = re.compile(
     r"printf '%s' '([a-f0-9]{64})' > '(/data/user/0/" + re.escape(PACKAGE)
     + r"/cache/R344-pressure-[a-f0-9]{20}/observed-job)'"
@@ -197,7 +200,8 @@ def signed_report_campaign(serial, originals, build, baseline_apk_sha=BASELINE_A
     records = []
     certificate = Path(__file__).with_name('report-originals-recipient.crt.txt')
     field_pin = ROOT/'release/field211_plan_binding.json'
-    b01 = field_pin.is_file() and read(field_pin)['repairBatch'] in ('B01','B02','B03','B04','B05','B06','B07','B08','B09')
+    repair_batch = read(field_pin)['repairBatch'] if field_pin.is_file() else None
+    b01 = repair_batch in REPORT_REGRESSION_BATCHES
 
     def capture(name, profile, source, *, fresh_activity=True):
         active211 = (ROOT/'release/field211_plan_binding.json').is_file()
@@ -219,7 +223,7 @@ def signed_report_campaign(serial, originals, build, baseline_apk_sha=BASELINE_A
             if active211 and name == 'candidate-cancel':
                 from functools import partial
                 entry = partial(report_interactions.open_report,driver) if b01 else driver.report_entry
-                if build.get('fieldRepair211',{}).get('repairBatch') in ('B02','B03','B04','B05','B06','B07','B08','B09'):
+                if repair_batch in STORAGE_REGRESSION_BATCHES:
                     from b02_storage_cases import cancel_with_release_readback
                     cancelled = cancel_with_release_readback(driver,entry,build,originals)
                 else:
@@ -227,7 +231,7 @@ def signed_report_campaign(serial, originals, build, baseline_apk_sha=BASELINE_A
                 write_json(originals/'field211-cancel.json', cancelled)
                 return
             startup_seed=None
-            if name=="candidate-2" and field_pin.is_file() and read(field_pin)["repairBatch"] in ("B02","B03","B04","B05","B06","B07","B08","B09"):
+            if name == 'candidate-2' and repair_batch in STORAGE_REGRESSION_BATCHES:
                 from b02_storage_cases import seed_startup_for_export
                 tests,=(ROOT/"app/build/outputs/apk/androidTest/debug").glob("*.apk")
                 require("Success" in adb(serial,"install","-r","-t",tests),"B02_STARTUP_TEST_PACKAGE")
@@ -273,13 +277,18 @@ def signed_report_campaign(serial, originals, build, baseline_apk_sha=BASELINE_A
                     from b01_report_cases import read_semantics
                     with zipfile.ZipFile(zip_file) as archive:
                         record['b01Semantics'] = read_semantics(archive, manifest, index)
+                        if repair_batch == 'B10' and name == 'candidate-2':
+                            from b10_coverage_cases import capture_report, REPORT_RECEIPT
+                            identity = dict(batch='B10', sourceCommit=source, sourceTree=build['sourceTree'],
+                                            apkSha256=expected_apk, run=str(build['ciRun']))
+                            write_json(originals / REPORT_RECEIPT, capture_report(archive,identity,record))
             record['installedApkSha256'] = expected_apk
             record['uiReadyMs'] = ready_ms
             record['uiAndSafReadbackMs'] = int((time.monotonic() - started) * 1000)
             encrypted = originals / f'signed-report-{name}.zip.cms'
             subprocess.run(['openssl','cms','-encrypt','-binary','-aes-256-gcm','-outform','DER',
                             '-in',str(zip_file),'-out',str(encrypted),str(certificate)],check=True)
-            if name != "baseline" and profile=="FULL_RAW" and field_pin.is_file() and read(field_pin)["repairBatch"] in ("B02","B03","B04","B05","B06","B07","B08","B09"):
+            if name != 'baseline' and profile == 'FULL_RAW' and repair_batch in STORAGE_REGRESSION_BATCHES:
                 from b02_storage_cases import verify_failed_publication
                 verify_failed_publication(serial,source,expected_apk,record["jobId"],originals)
             records.append(dict(record,sourceCommit=source,profile=profile,
@@ -423,6 +432,15 @@ def observe_isolated_b01_cases(serial, apk, build, originals):
                 checkpoint_failures['b09-device'] = str(error)
             require(installed(serial, output / 'after-qualification-install.txt') == identity,
                     'B09_QUALIFICATION_INSTALL_CHANGED')
+        if build['fieldRepair211']['repairBatch'] == 'B10':
+            from b10_coverage_cases import run_device as run_coverage
+            try:
+                run_coverage(serial,build,originals)
+            except (ValueError, OSError, subprocess.SubprocessError) as error:
+                import traceback
+                traceback.print_exc()
+                checkpoint_failures['b10-coverage'] = str(error)
+            require(installed(serial,output / 'after-coverage-install.txt') == identity, 'B10_COVERAGE_INSTALL_CHANGED')
         if build['fieldRepair211']['repairBatch'] == 'B07':
             from b07_evolution_cases import run_device as run_evolution
             checkpoint_failures = run_evolution(serial, build, originals)
@@ -434,10 +452,10 @@ def observe_isolated_b01_cases(serial, apk, build, originals):
             checkpoint_failures.update(run_predecessor_regression(serial, build, originals))
             require(installed(serial, output / 'after-training-install.txt') == identity,
                     'B06_TRAINING_INSTALL_CHANGED')
-        if build['fieldRepair211']['repairBatch'] in ('B03','B04','B05','B06','B07','B08','B09'):
+        if build['fieldRepair211']['repairBatch'] in SCHEDULER_REGRESSION_BATCHES:
             from b03_scheduler_cases import run_device as run_scheduler
             run_scheduler(serial, build, originals)
-        if build['fieldRepair211']['repairBatch'] in ('B02','B03','B04','B05','B06','B07','B08','B09'):
+        if build['fieldRepair211']['repairBatch'] in STORAGE_REGRESSION_BATCHES:
             from b02_storage_cases import run_device
             run_device(serial, build, originals)
             # Transport stage B03 selects its own legacy cases later on the debug install.
@@ -541,7 +559,7 @@ def verify_previous_field211_upgrade(serial, apk, release, build, originals, pre
             startup_before = startup_upgrade_phase(serial,fixture,journal_owner,originals,"seedPreviousStartupOriginals")
             require(startup_before["readback"]["installedVersion"]==old_code,"B02_STARTUP_SEED_VERSION")
         scheduler_seed=None
-        if previous_acceptance is not None and build['fieldRepair211']['repairBatch'] in ('B03','B04','B05','B06','B07','B08','B09'):
+        if previous_acceptance is not None and build['fieldRepair211']['repairBatch'] in SCHEDULER_REGRESSION_BATCHES:
             from b03_scheduler_cases import seed_legacy
             scheduler_seed=seed_legacy(serial,originals,previous_acceptance)
         original_db = upgrade_readback.capture(adb, serial, work/'before', PACKAGE, release['databaseName'])
@@ -819,6 +837,22 @@ def main():
         sys.path.insert(0,str(ROOT / "tools/r344"))
         observe_b09_preview(serial,apk,build,originals/"b09-modern-first",modern_only=True)
         return
+    if sys.argv[1:] == ['--b10-coverage-first']:
+        require(current211 is not None and current211['repairBatch'] == 'B10' and stage == 'B11', 'B10_COVERAGE_FIRST_BINDING')
+        sys.path.insert(0,str(ROOT / 'tools/r344'))
+        from b10_coverage_cases import run_device
+        output = originals / 'b10-coverage-first'
+        output.mkdir()
+        require('Success' in adb(serial,'install',apk), 'B10_PREFLIGHT_APK_INSTALL')
+        before = installed(serial,output / 'b10-preflight-installed.txt')
+        require(before['apkSha256'] == build['apkSha256'], 'B10_PREFLIGHT_WRONG_APK')
+        tests, = (ROOT / 'app/build/outputs/apk/androidTest/debug').glob('*.apk')
+        require('Success' in adb(serial,'install','-r','-t',tests), 'B10_PREFLIGHT_TEST_INSTALL')
+        try:
+            run_device(serial,build,output,coverage_only=True)
+        finally:
+            require(installed(serial,output / 'b10-preflight-after.txt') == before, 'B10_PREFLIGHT_INSTALL_CHANGED')
+        return
     if os.environ.get("R344_ENGINEERING_PREFLIGHT") == "1":
         if current211 is not None and current211["repairBatch"] == "B09" and stage == "B10":
             sys.path.insert(0,str(ROOT / "tools/r344"))
@@ -854,7 +888,7 @@ def main():
     extra_report_cases = None
     predecessor_failure = None
     checkpoint_failures = {}
-    if current211 and current211['repairBatch'] in ('B01','B02','B03','B04','B05','B06','B07','B08','B09'):
+    if current211 and current211['repairBatch'] in REPORT_REGRESSION_BATCHES:
         sys.path.insert(0,str(ROOT/'tools/r344'))
         import report_interactions
         import report_ui_driver as menu_driver
@@ -862,7 +896,7 @@ def main():
         checkpoint_failures = observe_isolated_b01_cases(serial, apk, build, originals)
         try:
             verify_previous_field211_upgrade(serial, apk, release, build, originals)
-            if current211['repairBatch'] in ('B02','B03','B04','B05','B06','B07','B08','B09'):
+            if current211['repairBatch'] in STORAGE_REGRESSION_BATCHES:
                 ledger=read(Path(os.environ['R344_LEDGER']))
                 active=current211['repairBatch']
                 prior=ledger['batches'][f'B{int(active[1:])-1:02d}']

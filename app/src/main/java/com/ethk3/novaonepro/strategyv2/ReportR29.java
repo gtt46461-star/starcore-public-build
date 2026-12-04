@@ -42,6 +42,9 @@ public final class ReportR29 {
         for(int i=0;i<chapters.size();i++){
             List<Map<String,Object>> projected=new ArrayList<>();for(Map<String,Object> metric:input.metricResults)if((" "+chapterMetrics[i]+" ").contains(" "+metric.get("metricId")+" "))projected.add(metric);
             chapters.get(i).put("metricResults",ReportEvidenceProjectionR33.metrics(projected));chapters.get(i).put("metricPayloadScope","VALUE_PROJECTION; FULL_EVIDENCE_IN_R30_REPORT.json#/metricResults");chapters.get(i).put("metricRegistryVersion",MetricDefinitionsR29.R31_VERSION);
+            if (i == 2) for (Map<String,Object> metric : projected) {
+                if ("M05".equals(metric.get("metricId"))) chapters.get(i).put("m05OpportunityTimingR344", m05TimingSummaryR344(metric));
+            }
         }
         chapters.get(11).put("allMetricResults",input.metricResults);
         chapters.get(11).put("metricStatusLayersR344",metricStatusLayersR344(input.metricResults));
@@ -99,6 +102,7 @@ public final class ReportR29 {
         java.util.Set<String> errors = new java.util.TreeSet<>();
         Map<String,Integer> measurementStatus = new java.util.TreeMap<>();
         Map<String,Integer> evaluationStatus = new java.util.TreeMap<>();
+        Map<String,Map<String,Object>> perMetric = new java.util.TreeMap<>();
         for (Map<String,Object> row : metrics) {
             String id = String.valueOf(row.get("metricId"));
             if (!expected.contains(id)) { errors.add(id + ".metricId:UNKNOWN_ID"); continue; }
@@ -112,6 +116,11 @@ public final class ReportR29 {
             if (id.equals(evaluation.get("id")) && evidence instanceof String && !((String) evidence).isEmpty()) {
                 evaluationStatus.merge((String) evidence, 1, Integer::sum);
             } else errors.add(id + ".r31Evaluation.status:MISSING_OR_MISMATCHED_LAYER");
+            Map<String,Object> statuses = new LinkedHashMap<>();
+            statuses.put("measurementStatus", measurement);
+            statuses.put("r31EvaluationStatus", evidence);
+            statuses.put("denominator", row.get("denominator"));
+            perMetric.put(id, statuses);
         }
         for (String id : expected) if (!seen.contains(id)) errors.add(id + ".metricId:MISSING_ID");
         Map<String,Object> summary = new LinkedHashMap<>();
@@ -119,8 +128,22 @@ public final class ReportR29 {
         summary.put("observedMetricIds", seen.size());
         summary.put("measurementStatusCounts", measurementStatus);
         summary.put("r31EvaluationStatusCounts", evaluationStatus);
+        summary.put("perMetric", perMetric);
         summary.put("errors", new ArrayList<>(errors));
         summary.put("scope", "REGISTERED_METRIC_ID_AND_STATUS_LAYER_COVERAGE");
+        return summary;
+    }
+
+    private static Map<String,Object> m05TimingSummaryR344(Map<String,Object> metric) {
+        Map<String,Object> summary = new LinkedHashMap<>();
+        for (String field : new String[]{"status", "numerator", "observedClosedDeadlineDenominator",
+                "verifiedFullCalendarDenominator", "fullCalendarDenominatorStatus", "coverageLowerBound",
+                "coverageUpperBound", "predictionAttempts", "independentTargetIssues", "pendingTargetsExcluded",
+                "missingDurableObservationTargets", "futureDurableObservationTargets", "conflictingDeadlineTargets",
+                "conflictingIdentityTargets"}) {
+            summary.put(field, metric.get(field));
+        }
+        summary.put("evidenceRef", "R30_REPORT.json#/metricResults[metricId=M05]");
         return summary;
     }
 
