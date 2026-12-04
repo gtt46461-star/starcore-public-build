@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "3bef594ff4d5935ddc514775dc900154ddf499d7",
+  "sourceCommit": "d46657d6263e49b160b3522c6ee05f62c66517cb",
   "mode": "RELEASE",
   "fileMap": {
     "app/build/generated/r967/semantic_manifest.json": {
@@ -21,7 +21,7 @@
         "R344-043"
       ],
       "reason": "按原预约、固定校准、原签发和唯一决策入口运行正反例，读回实际决策、结算和拒绝。",
-      "blob": "5f65f1ad757a617a6e0139e7dab14ffde58fade9"
+      "blob": "572dd85b65d7d55c17276da1d2113119d8eeb5aa"
     },
     "app/src/androidTest/java/com/ethk3/novaonepro/R344B09QualificationNativeTest.java": {
       "issueIds": [
@@ -36,7 +36,7 @@
         "R344-043"
       ],
       "reason": "沿已有 B06 数值训练与 R958 入口读回冻结，给 B09 独立库提供实际模型。",
-      "blob": "cf2cc8bbc0e2d56b51330f762e335828727ac7eb"
+      "blob": "6e8d1564a0577b0736e8326351d7ba8d453d9a77"
     },
     "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java": {
       "issueIds": [
@@ -50,7 +50,7 @@
         "R344-043"
       ],
       "reason": "按原版本事务和语义绑定提供本批候选身份。",
-      "blob": "af8752ba5e897afdfb74022624f33a651b802f6b"
+      "blob": "8617b860b7a7e98b536508bb6af9bffcaf581cca"
     },
     "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java": {
       "issueIds": [
@@ -94,14 +94,14 @@
         "R344-043"
       ],
       "reason": "按原版本事务和语义绑定提供本批候选身份。",
-      "blob": "13cb4b7cc894f419abbfa8d8f4c36d36d7f26d7e"
+      "blob": "6fcfb382e3d988fb09f4840edcf0f99812ed7e10"
     },
     "release/release_manifest.json": {
       "issueIds": [
         "R344-043"
       ],
       "reason": "按原版本事务和语义绑定提供本批候选身份。",
-      "blob": "a4844d52fc17843a163d3d61e059714f4b016ab6"
+      "blob": "9baca859922dddb8476fc0a793b2af972f83f4d4"
     },
     "tools/r342/ci_candidate_tests.py": {
       "issueIds": [
@@ -117,7 +117,7 @@
         "R344-044"
       ],
       "reason": "将实际 Android 命令、签名 APK 和 120 轮搜索账本绑定并重读结果。",
-      "blob": "f961480fc2826066b56275a0e11a9dbd362c93a6"
+      "blob": "323033ef82a3632abe87579bbf16901d181d48d2"
     },
     "tools/r344/build_identity.py": {
       "issueIds": [
@@ -140,7 +140,7 @@
         "R344-043"
       ],
       "reason": "按原版本事务和语义绑定提供本批候选身份。",
-      "blob": "8a91bca3fc6890ae7d6c3852a7e2d4f31d289906"
+      "blob": "a618a6f8aa2833eb009a1d4a312a7735f771a4ba"
     },
     "app/src/main/java/com/ethk3/novaonepro/CandidateCalibrationR932.java": {
       "issueIds": [
@@ -162,7 +162,7 @@
       "originIds": [
         "ST14"
       ],
-      "observedChange": "消除 raw CAL 到正式窗口的反向门控，新增独立设备原件，保留原证书与授权门槛。 原窗口事务保留同一写入入口，并沿 F01 原样传递拒绝和回滚原因。 278 签名设备确认旧校准编码在首个正式窗口回滚。原读入口接入当前合格 R82 模型并保留原冻结与资格合同。 279 读回两套正式窗口的当前编码绑定，原发布者等待矩阵。验证夹具经原赛前影子和结算入口为正式机会生成真实终态，再由现有矩阵所有者消费。 280 两模型各 360 期和 32 矩阵原件通过读回，原证书因校准与多样性分别拒绝。281 正例使用相同位置的独立频率与马尔可夫图、赛前冻结后生成的隔离配对检验输入，原资格公式和门槛保持。",
+      "observedChange": "消除 raw CAL 到正式窗口的反向门控，新增独立设备原件，保留原证书与授权门槛。 原窗口事务保留同一写入入口，并沿 F01 原样传递拒绝和回滚原因。 278 签名设备确认旧校准编码在首个正式窗口回滚。原读入口接入当前合格 R82 模型并保留原冻结与资格合同。 279 读回两套正式窗口的当前编码绑定，原发布者等待矩阵。验证夹具经原赛前影子和结算入口为正式机会生成真实终态，再由现有矩阵所有者消费。 280 两模型各 360 期和 32 矩阵原件通过读回，原证书因校准与多样性分别拒绝。281 正例使用相同位置的独立频率与马尔可夫图、赛前冻结后生成的隔离配对检验输入，原资格公式和门槛保持。 281 的两组窗口校准、多样性和矩阵原件已推进到原子消融门禁。282 正向控制使用由现有训练与冻结入口注册的两个真实单原子数值图，读回每个原子同一终点的原研究、矩阵与区间证明，仍由原发布者判定。",
       "productionMethods": [
         "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java::captureOneCP12",
         "app/src/main/java/com/ethk3/novaonepro/CandidateCalibrationR932.java::captureOrPredict",
@@ -182,7 +182,9 @@
         "app/src/main/java/com/ethk3/novaonepro/SettlementEngine.java::settleFastByLatestDraw",
         "app/src/main/java/com/ethk3/novaonepro/V51AutoFetchBridge.java::runR36",
         "app/src/main/java/com/ethk3/novaonepro/r952/MatrixPolicyViewsCP12.java::readAtCP12",
-        "app/src/main/java/com/ethk3/novaonepro/r952/ProspectiveDiversityCP12.java::gatesCP12"
+        "app/src/main/java/com/ethk3/novaonepro/r952/ProspectiveDiversityCP12.java::gatesCP12",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java::commitPreparedCandidateCP5",
+        "app/src/main/java/com/ethk3/novaonepro/r952/AtomAdmissionCP12.java::readForFrozenCP12"
       ]
     },
     "R344-044": {

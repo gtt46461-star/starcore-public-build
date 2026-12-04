@@ -1,0 +1,37 @@
+{
+  "sourceCommit": "3bef594ff4d5935ddc514775dc900154ddf499d7",
+  "scope": "INDEPENDENT_HOST_CONTENT_REFUSALS",
+  "archiveSha256": "1fb8f9604328ac0e8e6a6eeed0b0dc710bb1283668402a51269bac369d2b665a",
+  "rejected": [
+    {
+      "case": "wrong-source",
+      "refused": true,
+      "observedReason": "B09_FACTORY_PROTOCOL",
+      "originalEntry": null
+    },
+    {
+      "case": "missing-trial",
+      "refused": true,
+      "observedReason": "trials/NULL_UNIFORM-710000.json",
+      "originalEntry": "trials/NULL_UNIFORM-710000.json"
+    },
+    {
+      "case": "substitute-trial",
+      "refused": true,
+      "observedReason": "B09_FACTORY_TRIAL_CONTENT:trials/NULL_UNIFORM-710000.json",
+      "originalEntry": "trials/NULL_UNIFORM-710000.json"
+    },
+    {
+      "case": "corrupt-ledger-digest",
+      "refused": true,
+      "observedReason": "B09_FACTORY_TRIAL_CONTENT:trials/NULL_UNIFORM-710000.json",
+      "originalEntry": "trials/NULL_UNIFORM-710000.json"
+    },
+    {
+      "case": "grant-synthetic-permission",
+      "refused": true,
+      "observedReason": "B09_FACTORY_PROTOCOL",
+      "originalEntry": "summary.json"
+    }
+  ]
+}

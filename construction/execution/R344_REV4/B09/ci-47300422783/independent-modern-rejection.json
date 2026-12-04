@@ -1,0 +1,80 @@
+{
+  "run": "47300422783",
+  "attempt": 2,
+  "artifact": 15826002486,
+  "sourceCommit": "3bef594ff4d5935ddc514775dc900154ddf499d7",
+  "apkSha256": "7e64c283d90bdc8ce9a51c5aa23406416bc855736849ebe5884db940a6eb9b71",
+  "scope": "DEVICE_ORIGINAL_ONLY",
+  "issue": "R344-043",
+  "failedPhase": "ATOM_BINDING_ADMISSION",
+  "pairedEngineeringOutcomes": {
+    "peerOnly": 57,
+    "primaryOnly": 63,
+    "differentMasks": 210,
+    "neither": 28,
+    "both": 212
+  },
+  "evidence": [
+    {
+      "candidate": "R958-F-V3-9f7a8cadd30820f727d374ab",
+      "reason": "CP4_GATE_NOT_MET|ATOM_BINDING_ADMISSION",
+      "future": 360,
+      "ece": 0.0021317112510301573,
+      "independentWindows": 2,
+      "matrixViews": {
+        "CandidateWindowMatrix/20": "869c543812e437590671ff76ddef5e1b38988fee1eab2e52abef63cb573da5dd",
+        "CandidateWindowMatrix/50": "1f88cb0e4d1eaf7916f44445caadf8bc2e459610b7f621b883750eb8ebbb48d2",
+        "CandidateWindowMatrix/100": "c74849764e40663dfeaac7374987401a117651d5e53bfdec3c26d0ffcb5ebc81",
+        "CandidateWindowMatrix/300": "16185746759d732af739b74817ee3a96cf1cb58ba75afaf84111ab0e2ff1cade",
+        "CandidateErrorMatrix/20": "3361b64b61208d85f9e285b5c2e087117b63907126b2db794fd481c8c296e7a1",
+        "CandidateErrorMatrix/50": "c2856d577f55ebb58727b4030f38a82bfc083eb8a258ad0aa266b370e806e581",
+        "CandidateErrorMatrix/100": "5d7283dd7f21ba5228ded7eb727ab63905490aacb5eb20d7448572ec2a6ff4ca",
+        "CandidateErrorMatrix/300": "1cca3bcac4287337e60aff6fd5b350d8f61a189b01db370b23ac68fe4447e6d9",
+        "ConfidenceMatrix/20": "1e30bc9ed68224101c623baaaefd9da40cc7d8eb1f6c7bff1b3014814ed7cb1b",
+        "ConfidenceMatrix/50": "c2aac731a187b8be6ae1112d8208d8cdec766e8be3f25330102f375ec4bda0be",
+        "ConfidenceMatrix/100": "63d779661e3c1fce925d7774f3334e286e6f70a8c3e80da0c8d806d3732c56c1",
+        "ConfidenceMatrix/300": "02ac902cb18afc06173ac54f1fa20a0863262e31252943a45522a5e4f00f0ab6",
+        "ResidualMatrix/20": "967d60f03dd1daeddbf04a9b709e24d6500502fd813e7c7dd20e64d8526eff2c",
+        "ResidualMatrix/50": "48884eaefdc1ce91561ae736589af3b41abac9641cd25fd384f9e270ff821641",
+        "ResidualMatrix/100": "d94768445ab51aac00cd617162d24e7b7389d53572b4c4069bff4335f4ca4271",
+        "ResidualMatrix/300": "b0bac15caeebffb84d44819efacd5dc810cdbeaca147290e6751ae3d26abcee7"
+      },
+      "matrixPublicationProof": "b4509fec7dedcc1b583136be183729b98b9b49c23be788b03de4abcc70bef9dd",
+      "endpoint": "202611251143"
+    },
+    {
+      "candidate": "R958-F-V3-1cdbf279a60f9d3d9ba0f585",
+      "reason": "CP4_GATE_NOT_MET|ATOM_BINDING_ADMISSION",
+      "future": 360,
+      "ece": 0.00014939207522653123,
+      "independentWindows": 2,
+      "matrixViews": {
+        "CandidateWindowMatrix/20": "c58b4c484a2728971fc8562d8c07f75c44078571c553f8651f3629ce04a90727",
+        "CandidateWindowMatrix/50": "a6f4e6bdf68f87fdf442f74d2f261d54cf13a54aba8b61656b1d4c2efd431647",
+        "CandidateWindowMatrix/100": "24bed51d69069fee376aa65f02f83346220b239fa49dcefa31f14d3afc665d6f",
+        "CandidateWindowMatrix/300": "15f73ea5a32156c523df2a3ff8f38ba2f383ffd8bdf2f897f70a6daaadd85abe",
+        "CandidateErrorMatrix/20": "3972ad83b3cbba6e0511933541f453dfa3b584562159f71d9e2912728b9d23e2",
+        "CandidateErrorMatrix/50": "3bf6715bf43c4a18ea5731bdb22f9fdb201b6dcb0d058bd7ec79aab15a7ff2e0",
+        "CandidateErrorMatrix/100": "26edea435107f11563c191f0b0caf6847724c883a52e497041558dd60885d682",
+        "CandidateErrorMatrix/300": "2c63a2ac89dc5deeb7d53f58e4ff04b23e5b19f63fa3531a344f9e4122807d14",
+        "ConfidenceMatrix/20": "306574b48f58e7a12afc58c4cf6a7bc76a55b7055a588c8e590a1b4f39e21d4f",
+        "ConfidenceMatrix/50": "33c659679d4504b0e4c6dd8f4716837c10c1ee4ed330511f083d3ce622db99a7",
+        "ConfidenceMatrix/100": "c0ee05065c69adab327cd34b0eb4cd750eb606c5b50df9a3b2937a49cc90dd4f",
+        "ConfidenceMatrix/300": "e790c8c0ed9130a8f97c474fd8a7ade77ec71aaeb37b595874fad2cd1eebac25",
+        "ResidualMatrix/20": "65393923f3e542e3bedecd57260f71948d9dbe279085e21cf619cc4f0872d23d",
+        "ResidualMatrix/50": "8d0e30f6fd347e4ec6aab00f769b1024d091f5f3715a5768674d8aab5bfccc91",
+        "ResidualMatrix/100": "cbdbb851c25e0f642d83bd01dfd6865dd0410c8877a9ff5b77b766d4c678526b",
+        "ResidualMatrix/300": "c0618c122dc98426c923fa2932e3ee26cb2a8bd3c100ee5bdc2c9018552a54b5"
+      },
+      "matrixPublicationProof": "35018c9afbdf47dedddbcd64625bc04e102fcb303e89e31fdb5a045c0c9d72c7",
+      "endpoint": "202611251143"
+    }
+  ],
+  "archiveSha256": "9c1f8ee4dc2d5ab913cdf6edaaf0f7c84838280408822e09a0e58e0bc63e2986",
+  "originals": {
+    "b09-native-modern-mainline.log": "7ec2b369b6d9c31a81d7e082b2c36c3bb6bfdafe695f3308e4da985bdacd39f2",
+    "b09-native-readbacks.json": "b1af5cbfc53d34865612de75d45afa633635e421b33f7ce062e4604485372c01",
+    "b09-preflight-after.txt": "740ec6b50ab87001a390adfe263b3c397a95f5b97705af3b51380ef573dcafdc",
+    "b09-preflight-installed.txt": "f939677e699c21536d60b7818eae6c0a03674e6c43c05deb08261dcedfdda33b"
+  }
+}
