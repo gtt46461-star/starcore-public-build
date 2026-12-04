@@ -1,8 +1,10 @@
 package com.ethk3.novaonepro;
 
 import android.database.Cursor;
+import android.database.DatabaseUtils;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.CancellationSignal;
+import android.os.SystemClock;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import com.ethk3.novaonepro.strategyv2.EvidenceContractStoreR31;
 import com.ethk3.novaonepro.strategyv2.FactoryCapabilityStoreR31;
@@ -10,6 +12,7 @@ import com.ethk3.novaonepro.strategyv2.JsonR27;
 import com.ethk3.novaonepro.strategyv2.ResearchWriteQueueR27;
 import com.ethk3.novaonepro.strategyv2.StatsR27;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CancellationException;
 import org.junit.Test;
@@ -18,6 +21,96 @@ import org.junit.runner.RunWith;
 @RunWith(AndroidJUnit4.class)
 public final class R344B09QualificationNativeTest {
     private static final String REGISTRY="r31-risk-contract";
+
+    @Test public void incumbentCertifiedLaneCommitsAndSettlesItsTradeOnce() throws Exception {
+        Field173NativeEvidence.run((app, checks) -> {
+            try (R30DecisionChainAndroidTest.Fixture fixture=new R30DecisionChainAndroidTest.Fixture()) {
+                V51RuntimeOrchestrator.OutcomeR36 decision=
+                        R30DecisionChainAndroidTest.originalOwnerAttempt(fixture,"B09_ISOLATED_INCUMBENT");
+                checks.require(decision.runtime.success&&decision.commit.success,
+                        "normal analysis owner commits the signed decision");
+                checks.equal(V51Enums.DecisionAction.BET,decision.runtime.authorized.action,
+                        "an incumbent SU2 exact proof reaches the original authorization");
+                checks.equal(V51Enums.Lane.CONTROLLED_PROBE,decision.runtime.contract.policy.lane,
+                        "authorized lane");
+                String[] target={fixture.target};
+                long trade;
+                String proof,authorization;
+                try(Cursor row=fixture.db.rawQuery(
+                        "SELECT t._id,e.proof_hash,e.authorization_hash,t.settled,t.n1,t.n2,t.n3"
+                        +" FROM trades t JOIN r974_exact_real_receipt e"
+                        +" ON t.target_issue=e.target_issue AND t._id=e.trade_id"
+                        +" JOIN research_exact_probability_f05 p ON p.trade_id=e.trade_id"
+                        +" AND p.target_issue=e.target_issue AND p.proof_hash=e.proof_hash"
+                        +" AND p.authorization_hash=e.authorization_hash"
+                        +" WHERE t.target_issue=? AND t.stat_scope='REAL_TRADE'",target)) {
+                    checks.require(row.moveToFirst(),"exact prediction and probability receipts join the real-type trade");
+                    trade=row.getLong(0);
+                    proof=row.getString(1);
+                    authorization=row.getString(2);
+                    checks.equal(0,row.getInt(3),"predraw trade is open");
+                    checks.require(DecisionGateEngine.b12K3(row.getInt(4),row.getInt(5),row.getInt(6)),
+                            "normal gate selected a legal distinct K3");
+                    checks.require(!row.moveToNext(),"only one exact decision for the target");
+                }
+                V51Models.AuthorizedDecision replay=new DecisionGateEngine().decideV51B12(
+                        fixture.store,decision.runtime.contract);
+                checks.require(replay.action!=V51Enums.DecisionAction.BET,"an already committed target cannot bet twice");
+                long delay=Math.max(0,fixture.deadline-System.currentTimeMillis()+10L);
+                checks.require(delay<=65_000L,"fixture uses the existing one-period opening deadline");
+                SystemClock.sleep(delay);
+                Models.Draw draw=new Models.Draw();
+                draw.issue=fixture.target;
+                draw.openTime=System.currentTimeMillis();
+                draw.fetchTime=draw.openTime+1;
+                for(int i=0;i<draw.numbers.length;i++)draw.numbers[i]=i+1;
+                checks.equal(1,fixture.store.saveDraws(List.of(draw)),"exact canonical target draw was persisted");
+                SettlementEngine engine=new SettlementEngine();
+                engine.settleFastByLatestDraw(fixture.store,draw);
+                SettlementTaskStoreR36.Terminal terminal=SettlementTaskStoreR36.terminal(fixture.store,fixture.target);
+                checks.require(terminal!=null&&terminal.settlementHash.matches("[0-9a-f]{64}"),
+                        "original settlement owner issued a durable terminal receipt");
+                engine.settleFastByLatestDraw(fixture.store,draw);
+                SettlementTaskStoreR36.Terminal duplicate=SettlementTaskStoreR36.terminal(fixture.store,fixture.target);
+                checks.equal(terminal.settlementHash,duplicate.settlementHash,"duplicate draw preserves settlement identity");
+                checks.equal(terminal.completedAt,duplicate.completedAt,"duplicate draw leaves the original terminal time");
+                try(SQLiteDatabase reopened=SQLiteDatabase.openDatabase(fixture.db.getPath(),null,SQLiteDatabase.OPEN_READONLY);
+                    Cursor row=reopened.rawQuery("SELECT _id,settled,actual_number,result,position,n1,n2,n3,pnl"
+                            +" FROM trades WHERE target_issue=? AND stat_scope='REAL_TRADE'",target)) {
+                    checks.require(row.moveToFirst(),"reopened durable trade");
+                    checks.equal(trade,row.getLong(0),"settled the exact predraw trade");
+                    checks.equal(1,row.getInt(1),"trade reached terminal state");
+                    int actual=draw.getNumberAtPosition(row.getInt(4));
+                    boolean hit=actual==row.getInt(5)||actual==row.getInt(6)||actual==row.getInt(7);
+                    checks.equal(actual,row.getInt(2),"canonical draw label");
+                    checks.equal(hit?AppConfig.RESULT_WIN:AppConfig.RESULT_MISS,row.getString(3),"exact settlement result");
+                    checks.equal(hit?AppConfig.WIN_PNL_K3:AppConfig.MISS_PNL_K3,row.getDouble(8),"exact settlement payout");
+                    checks.require(!row.moveToNext(),"a duplicate draw did not create a second trade");
+                    checks.equal(1L,DatabaseUtils.longForQuery(reopened,
+                            "SELECT count(*) FROM r974_exact_real_receipt WHERE target_issue=?",target),"exact receipt denominator");
+                    checks.record("settledResult",hit?AppConfig.RESULT_WIN:AppConfig.RESULT_MISS);
+                }
+                checks.record("tradeId",trade);
+                checks.record("predictionProof",proof);
+                checks.record("authorization",authorization);
+                checks.record("settlement",terminal.settlementHash);
+                checks.record("terminalAt",terminal.completedAt);
+                checks.record("duplicateDecision",replay.action.name());
+                checks.database("ENGINEERING_INCUMBENT_SU2",fixture.target,fixture.deadline,
+                        RuntimeObservationScopeR341.databaseIdentity(fixture.db));
+            }
+        });
+    }
+
+    @Test public void originalCalibrationAndSettlementFencesRejectCrossedIdentity() throws Exception {
+        Field173NativeEvidence.run((app,checks) -> {
+            R342QualificationTestCases.scheduledCalibrationFence(app);
+            R342QualificationTestCases.settledIdentityFence(app);
+            checks.record("scheduledPredrawFence","EARLY_VISIBLE_BASE_ACCEPTED_AND_LATE_OR_DIRTY_BASE_REJECTED");
+            checks.record("terminalFence","WRONG_TRADE_WRONG_LABEL_AND_DUPLICATE_K3_REJECTED");
+            checks.noDatabase("ENGINEERING_SYNTHETIC","temporary isolated in-memory clock and exact terminal original");
+        });
+    }
 
     @Test public void registryReadbackKeepsFailureReasonsAndNeverGrantsReal() throws Exception {
         Field173NativeEvidence.run((app, checks) -> {

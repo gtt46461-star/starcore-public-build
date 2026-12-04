@@ -1,0 +1,214 @@
+"""Reopen qualification originals captured through the signed Android owners."""
+import base64
+import hashlib
+import json
+import math
+from pathlib import Path
+import re
+import subprocess
+import sys
+import uuid
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "r33"))
+from b01_report_cases import instrument_command, verify_native_log
+from b03_scheduler_cases import case_readback, disposable
+from verify_plan_binding import require, write_json
+
+
+NATIVE = "R344B09QualificationNativeTest#"
+METHODS = {
+    "registry": NATIVE + "registryReadbackKeepsFailureReasonsAndNeverGrantsReal",
+    "clock": NATIVE + "originalCalibrationAndSettlementFencesRejectCrossedIdentity",
+    "raw-calibration": "r952.R343TrainingNativeTest#freshlyFrozenFamilyStartsRawCalibrationWithoutAFormalWindow",
+    "incumbent-settlement": NATIVE + "incumbentCertifiedLaneCommitsAndSettlesItsTradeOnce",
+}
+ARMS = ("NULL_UNIFORM", "NULL_TIME_SHUFFLED", "SIGNAL", "SIGNAL_DISABLED", "DRIFT", "GAPS")
+NULL_ARMS = {"NULL_UNIFORM", "NULL_TIME_SHUFFLED", "SIGNAL_DISABLED"}
+HASH = re.compile(r"[a-f0-9]{64}")
+REGISTRY_REASONS = {
+    "schema": "REGISTRY_SCHEMA_PENDING",
+    "fatalRead": "REGISTRY_READ_FATAL",
+    "budget": "REGISTRY_READ_BUDGET_EXHAUSTED",
+    "cancelled": "REGISTRY_CANCELLED",
+    "identity": "REGISTRY_IDENTITY_MISMATCH",
+    "record": "REGISTRY_RECORD_CORRUPT",
+    "missing": "REGISTRY_RECORD_MISSING",
+}
+
+
+def sha(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def digest(value):
+    return isinstance(value, str) and HASH.fullmatch(value) is not None
+
+
+def identity(build):
+    require(build["fieldRepair211"]["repairBatch"] == "B09", "B09_WRONG_CANDIDATE")
+    return dict(batch="B09", run=str(build["ciRun"]), sourceCommit=build["sourceCommit"],
+                sourceTree=build["sourceTree"], apkSha256=build["apkSha256"])
+
+
+def native_readback(raw, case, expected):
+    verify_native_log(raw)
+    observed = case_readback(raw, case, expected)
+    values = observed["readback"]
+    role = observed["dataScope"]["role"]
+    if case == "registry":
+        current, errors = values["registered"], values["rejected"]
+        require(role == "ENGINEERING_SYNTHETIC" and current["state"] == "OBSERVE_ONLY"
+                and current["sourceCommit"] == expected["sourceCommit"]
+                and current["realPermission"] is False and current.get("validationPassed") is None
+                and digest(current["registrationSha256"]), "B09_REGISTRY_ORIGINAL")
+        require(set(errors) == set(REGISTRY_REASONS), "B09_REGISTRY_FAILURE_SET")
+        for name, reason in REGISTRY_REASONS.items():
+            value = errors[name]
+            require(value["reasonCode"] == reason and value["readerSourceCommit"] == expected["sourceCommit"]
+                    and value["role"] == "FORMAL_READ_ONLY" and digest(value["contractHash"])
+                    and digest(value["exceptionFingerprint"]) and digest(value["exceptionStackSha256"])
+                    and bool(value["recordLocator"]) and bool(value["stage"]), "B09_REGISTRY_DIAGNOSTIC:" + name)
+        require(len({v["exceptionFingerprint"] for v in errors.values()}) == len(errors),
+                "B09_REGISTRY_IDENTICAL_FAILURES")
+    elif case == "raw-calibration":
+        require(all(digest(values[k]) for k in ("rawStudy", "rawPredraw", "frozenArtifact"))
+                and re.fullmatch(r"[0-9]{12}",values["rawTarget"])
+                and len(values["formalCounts"]) == 4 and set(values["formalCounts"].values()) == {0},
+                "B09_RAW_OBSERVATION_BEFORE_FORMAL")
+    elif case == "incumbent-settlement":
+        require(role == "ENGINEERING_INCUMBENT_SU2" and values["tradeId"] > 0 and values["terminalAt"] > 0
+                and all(digest(values[k]) for k in ("predictionProof","authorization","settlement"))
+                and values["settledResult"] in ("WIN","MISS") and values["duplicateDecision"] != "BET",
+                "B09_INCUMBENT_PATH_READBACK")
+    elif case == "clock":
+        require(role == "ENGINEERING_SYNTHETIC"
+                and values["scheduledPredrawFence"] == "EARLY_VISIBLE_BASE_ACCEPTED_AND_LATE_OR_DIRTY_BASE_REJECTED"
+                and values["terminalFence"] == "WRONG_TRADE_WRONG_LABEL_AND_DUPLICATE_K3_REJECTED",
+                "B09_ORIGINAL_PIT_AND_LABEL_FENCES")
+    else:
+        raise ValueError("B09_UNKNOWN_NATIVE_CASE:" + case)
+    return values
+
+
+def observe_native(serial, build, output):
+    disposable(serial)
+    candidate = identity(build)
+    results, failures = {}, {}
+    for case, method in METHODS.items():
+        execution = uuid.uuid4().hex
+        expected = dict(candidate, case=case, executionId=execution, caseId="B09-" + case)
+        command = instrument_command(serial, method, "R344-b09-" + execution)
+        command[-1:-1] = ["-e","field173Context",base64.urlsafe_b64encode(json.dumps(expected).encode()).decode()]
+        name = "b09-native-" + case + ".log"
+        code = None
+        try:
+            process = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=900)
+            code = process.returncode
+            (output/name).write_bytes(process.stdout)
+            process.check_returncode()
+            values = native_readback(process.stdout, case, expected)
+            results[case] = dict(argv=command, exitCode=code, log=name, logSha256=sha(process.stdout),
+                                 readback=values, identity=expected)
+        except (subprocess.SubprocessError, OSError, ValueError, KeyError) as error:
+            if isinstance(error, subprocess.TimeoutExpired):
+                (output/name).write_bytes(error.stdout or b"")
+            failures[case] = dict(argv=command, exitCode=code, error=str(error))
+        write_json(output/"b09-native-readbacks.json", dict(candidate, cases=results, failures=failures))
+    require(not failures, "B09_NATIVE_FAILURE:" + ",".join(failures))
+    registry = results["registry"]
+    write_json(output/"field211-b09-registry-valid.json",
+               dict(candidate, original=registry["log"], sha256=registry["logSha256"],
+                    registration=registry["readback"]["registered"]))
+    write_json(output/"field211-b09-registry-errors.json",
+               dict(candidate, original=registry["log"], sha256=registry["logSha256"],
+                    rejected=registry["readback"]["rejected"]))
+    return results
+
+
+def factory_interval_upper(x, n):
+    if x == n:
+        return 1.0
+    lo, hi = x/n, 1.0
+    for _ in range(80):
+        p = (lo + hi)/2
+        cdf = sum(math.comb(n,k)*p**k*(1-p)**(n-k) for k in range(x+1))
+        if cdf > 0.05:
+            lo = p
+        else:
+            hi = p
+    return hi
+
+
+def verify_factory(get, source):
+    """Recompute the full denominator and read the exact canonical Java ledger bytes of each trial."""
+    registration = json.loads(get("registration.json"))
+    summary = json.loads(get("summary.json"))
+    protocol = registration["protocol"]
+    protocol_hash = registration["protocolHash"]
+    require(registration["sourceCommit"] == summary["sourceCommit"] == source
+            and registration["scope"] == summary["scope"] == "ENGINEERING_ONLY_SYNTHETIC_FULL_FACTORY"
+            and registration["productionWritable"] is False and registration["naturalQualityEligible"] is False
+            and summary["realPermission"] is False and summary["naturalQuality"] == "NOT_PROVEN_SYNTHETIC_ONLY"
+            and digest(protocol_hash) and summary["protocolHash"] == protocol_hash and summary["protocol"] == protocol
+            and tuple(protocol["arms"]) == ARMS and protocol["warmRows"] == 3000 and protocol["futureRows"] == 6000
+            and protocol["generations"] == 3 and protocol["replicatesPerArm"] == 20,
+            "B09_FACTORY_PROTOCOL")
+    roster = [(arm, seed) for arm in ARMS for seed in range(710000, 710020)]
+    trials = summary["trialResults"]
+    require(summary["plannedTrials"] == summary["completedTrials"] == len(trials) == len(roster)
+            and [(x["arm"],x["seed"]) for x in trials] == roster, "B09_FACTORY_COMPLETE_DENOMINATOR")
+    references = {}
+    for trial in trials:
+        name = f'trials/{trial["arm"]}-{trial["seed"]}.json'
+        raw = get(name)
+        original = json.loads(raw)
+        ledger = original.pop("candidateLedger")
+        pattern = b'"candidateLedger":'
+        require(raw.count(pattern) == 1, "B09_FACTORY_LEDGER_LOCATOR:" + name)
+        text = raw.split(pattern,1)[1].decode("utf-8")
+        value, end = json.JSONDecoder().raw_decode(text)
+        require(value == ledger and sha(text[:end].encode()) == original["candidateLedgerSha256"]
+                and original == trial and trial["sourceCommit"] == source and trial["protocolHash"] == protocol_hash
+                and trial["namespace"] == "SYNTHETIC_FULL_FACTORY_R31"
+                and trial["status"] in ("DETECTED","NOT_DETECTED","FAILED")
+                and trial["realPermission"] is False and trial["naturalQualityEligible"] is False
+                and trial["computeWallNanos"] > 0 and trial["candidates"] == len(ledger["policies"])
+                and trial["searchEvents"] == len(ledger["events"]), "B09_FACTORY_TRIAL_CONTENT:" + name)
+        require(ledger["events"] or trial["status"] == "FAILED", "B09_FACTORY_EMPTY_TRIAL:" + name)
+        references[name] = sha(raw)
+    null_trials = [t for t in trials if t["arm"] in NULL_ARMS]
+    signal_trials = [t for t in trials if t["arm"] == "SIGNAL"]
+    false_alarms = sum(t["status"] == "DETECTED" for t in null_trials)
+    detections = sum(t["status"] == "DETECTED" for t in signal_trials)
+    faults = sum(t["status"] == "FAILED" for t in trials)
+    far = factory_interval_upper(false_alarms, len(null_trials))
+    power = 1 - factory_interval_upper(len(signal_trials) - detections, len(signal_trials))
+    qualifies = faults == 0 and far <= .15 and power >= .70
+    require(summary["failedTrials"] == faults
+            and math.isclose(summary["falseAlarmUpper95"],far,abs_tol=1e-12)
+            and math.isclose(summary["signalPowerLower95"],power,abs_tol=1e-12)
+            and summary["meetsRegisteredExperiment"] is qualifies, "B09_FACTORY_RECOMPUTED_CONFIDENCE")
+    return dict(sourceCommit=source, protocolHash=protocol_hash, completedTrials=len(trials),
+                nullTrials=len(null_trials), falseAlarms=false_alarms, signalTrials=len(signal_trials),
+                signalDetections=detections, failedTrials=faults, falseAlarmUpper95=far,
+                signalPowerLower95=power, registeredPowerPassed=qualifies,
+                naturalQuality="NOT_PROVEN", originalTrials=references)
+
+
+def run_factory(repo, output, max_steps):
+    command = [str(repo/"tools/quality_experiment_r341"),str(output),str(max_steps)]
+    with (output/"factory-execution.log").open("wb") as log:
+        process = subprocess.run(command, cwd=repo, stdout=log, stderr=subprocess.STDOUT)
+    write_json(output/"factory-execution.json",dict(argv=command,exitCode=process.returncode))
+    require(process.returncode in (0,2),"B09_FACTORY_TRANSPORT_FAILED")
+    source = subprocess.check_output(["git","-C",str(repo),"rev-parse","HEAD"],text=True).strip()
+    result = verify_factory(lambda filename:(output/filename).read_bytes(),source)
+    require((process.returncode == 0) == result["registeredPowerPassed"], "B09_FACTORY_TRANSPORT_CONCLUSION")
+    write_json(output/"factory-readback.json",result)
+    return result
+
+
+if __name__ == "__main__":
+    repo, out, steps = Path(sys.argv[1]).resolve(),Path(sys.argv[2]).resolve(),int(sys.argv[3])
+    out.mkdir(parents=True,exist_ok=True)
+    run_factory(repo,out,steps)

@@ -4,7 +4,9 @@ import static org.junit.Assert.*;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public final class R342QualificationTestCases {
     private R342QualificationTestCases() {}
@@ -108,12 +110,15 @@ public final class R342QualificationTestCases {
             checks.record("rawTarget", target);
             checks.require(!row.moveToNext(), "No duplicate from the same opportunity");
         }
+        Map<String,Integer> formalCounts=new LinkedHashMap<>();
         for (String table : List.of(FixedResearchWindowR932.WINDOW, FixedResearchWindowR932.PAIR,
                 ResearchPlatformStoreR929.TABLE_CERTIFICATE, DbHelper.TABLE_REAL_TRADE_LEDGER)) {
             try (Cursor row = db.rawQuery("SELECT COUNT(*) FROM " + table, null)) {
                 checks.require(row.moveToFirst(), "Evidence boundary observed in " + table);
                 checks.equal(0, row.getInt(0), "Raw capture still has no formal or REAL output in " + table);
+                formalCounts.put(table,row.getInt(0));
             }
         }
+        checks.record("formalCounts",formalCounts);
     }
 }
