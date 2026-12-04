@@ -1,0 +1,150 @@
+{
+  "sourceCommit": "74d584766d7326b0232eca4bc6e08fd24395054d",
+  "mode": "ENGINEERING_PREFLIGHT",
+  "fileMap": {
+    "app/build/generated/r967/semantic_manifest.json": {
+      "issueIds": [
+        "R344-043"
+      ],
+      "reason": "带签名预检的来源绑定、原资格链或逐项异常原件。",
+      "blob": "4232f2b84348646ef7d4458837ea00b5a9cb2267"
+    },
+    "app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java": {
+      "issueIds": [
+        "R344-043"
+      ],
+      "reason": "带签名预检的来源绑定、原资格链或逐项异常原件。",
+      "blob": "c15f4f0cbfae239844ded3a19cfa3c52492b8157"
+    },
+    "app/src/androidTest/java/com/ethk3/novaonepro/R342QualificationTestCases.java": {
+      "issueIds": [
+        "R344-043"
+      ],
+      "reason": "带签名预检的来源绑定、原资格链或逐项异常原件。",
+      "blob": "0cab64a1778eb07fa30c914f4cb1f49d8d5af3da"
+    },
+    "app/src/androidTest/java/com/ethk3/novaonepro/R344B09QualificationNativeTest.java": {
+      "issueIds": [
+        "R344-043"
+      ],
+      "reason": "带签名预检的来源绑定、原资格链或逐项异常原件。",
+      "blob": "5495e1892b337b54a7b9dc1dfe5d5d6624764e33"
+    },
+    "app/src/androidTest/java/com/ethk3/novaonepro/r952/R343TrainingNativeTest.java": {
+      "issueIds": [
+        "R344-043"
+      ],
+      "reason": "带签名预检的来源绑定、原资格链或逐项异常原件。",
+      "blob": "bfd7d430a0ed7903c61f9dfcc4101c0e2b18dfca"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java": {
+      "issueIds": [
+        "R344-043"
+      ],
+      "reason": "带签名预检的来源绑定、原资格链或逐项异常原件。",
+      "blob": "b37c583776b3d9d5571d798fe3e841da26ab7a57"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ReleaseManifestR926.java": {
+      "issueIds": [
+        "R344-043"
+      ],
+      "reason": "带签名预检的来源绑定、原资格链或逐项异常原件。",
+      "blob": "c8299637c6b2900524ed5049fb5a53cae8c114b4"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java": {
+      "issueIds": [
+        "R344-043"
+      ],
+      "reason": "带签名预检的来源绑定、原资格链或逐项异常原件。",
+      "blob": "a77d59ca5d9010118544c49365187563c00f488e"
+    },
+    "release/field211_execution_policy.json": {
+      "issueIds": [
+        "R344-043"
+      ],
+      "reason": "带签名预检的来源绑定、原资格链或逐项异常原件。",
+      "blob": "a1101df65577ccd3824ca1b7a2b9bdb2fa352a48"
+    },
+    "release/field211_plan_binding.json": {
+      "issueIds": [
+        "R344-043"
+      ],
+      "reason": "带签名预检的来源绑定、原资格链或逐项异常原件。",
+      "blob": "42600a7040a4f82b4afb772f5f3a981a8415bf29"
+    },
+    "release/r82_training_invalidation.json": {
+      "issueIds": [
+        "R344-043"
+      ],
+      "reason": "带签名预检的来源绑定、原资格链或逐项异常原件。",
+      "blob": "a555716e85f284342def0abbcf834c46d9e46d55"
+    },
+    "release/release_identity.properties": {
+      "issueIds": [
+        "R344-043"
+      ],
+      "reason": "带签名预检的来源绑定、原资格链或逐项异常原件。",
+      "blob": "d290ef0a7e890d111326ad36e3c6586bee2ff811"
+    },
+    "release/release_manifest.json": {
+      "issueIds": [
+        "R344-043"
+      ],
+      "reason": "带签名预检的来源绑定、原资格链或逐项异常原件。",
+      "blob": "bef437e1d23a68adc086e98055e231c65c865488"
+    },
+    "tools/r342/ci_candidate_tests.py": {
+      "issueIds": [
+        "R344-043"
+      ],
+      "reason": "带签名预检的来源绑定、原资格链或逐项异常原件。",
+      "blob": "571e5f21947308b727c332f9a7d9465b0feeee52"
+    },
+    "tools/r344/b09_qualification_cases.py": {
+      "issueIds": [
+        "R344-043",
+        "R344-044"
+      ],
+      "reason": "带签名预检的来源绑定、原资格链或逐项异常原件。",
+      "blob": "ad137414e6a168118bf3476790200fafb725a39f"
+    },
+    "tools/r344/case_catalog.py": {
+      "issueIds": [
+        "R344-043"
+      ],
+      "reason": "带签名预检的来源绑定、原资格链或逐项异常原件。",
+      "blob": "7a909beebc467e3b8a44fcfde14e5e95f25eb35e"
+    },
+    "verification/r36-stubs/com/ethk3/novaonepro/BuildConfig.java": {
+      "issueIds": [
+        "R344-043"
+      ],
+      "reason": "带签名预检的来源绑定、原资格链或逐项异常原件。",
+      "blob": "e8c4004c0c8fe32766d2e97bf524c8765fcc75f0"
+    }
+  },
+  "issues": {
+    "R344-043": {
+      "originIds": [
+        "ST14"
+      ],
+      "observedChange": "275 预检核真实原始采集、登记诊断、现有 SU2 决策与唯一结算。现代 R929 授权正例需另外完成。",
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java::captureOneCP12",
+        "app/src/main/java/com/ethk3/novaonepro/CandidateCalibrationR932.java::captureOrPredict",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java::report",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java::checkRegistryRead"
+      ]
+    },
+    "R344-044": {
+      "originIds": [
+        "CV10"
+      ],
+      "observedChange": "275 核工厂传输与原注册协议，完整 120 轮验收待接入正式候选。",
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactoryCapabilityExperimentR31.java::step",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactoryCapabilityExperimentR31.java::summary"
+      ]
+    }
+  }
+}
