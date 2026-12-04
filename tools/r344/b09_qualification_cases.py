@@ -8,6 +8,7 @@ import re
 import subprocess
 import sys
 import uuid
+import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "r33"))
 from b01_report_cases import instrument_command, verify_native_log
@@ -19,8 +20,11 @@ NATIVE = "R344B09QualificationNativeTest#"
 METHODS = {
     "registry": NATIVE + "registryReadbackKeepsFailureReasonsAndNeverGrantsReal",
     "clock": NATIVE + "originalCalibrationAndSettlementFencesRejectCrossedIdentity",
+    "publisher-reject": NATIVE + "originalR27CalendarAndModernPublisherRejectMissingEvidence",
     "raw-calibration": "r952.R343TrainingNativeTest#freshlyFrozenFamilyStartsRawCalibrationWithoutAFormalWindow",
     "incumbent-settlement": NATIVE + "incumbentCertifiedLaneCommitsAndSettlesItsTradeOnce",
+    "incumbent-restart": NATIVE + "incumbentSettlementSurvivesRealProcessRestart",
+    "factory-registered": NATIVE + "registersAllCurrentSourceFactoryOriginalsAndRefusesSubstitutions",
 }
 ARMS = ("NULL_UNIFORM", "NULL_TIME_SHUFFLED", "SIGNAL", "SIGNAL_DISABLED", "DRIFT", "GAPS")
 NULL_ARMS = {"NULL_UNIFORM", "NULL_TIME_SHUFFLED", "SIGNAL_DISABLED"}
@@ -33,6 +37,7 @@ REGISTRY_REASONS = {
     "identity": "REGISTRY_IDENTITY_MISMATCH",
     "record": "REGISTRY_RECORD_CORRUPT",
     "missing": "REGISTRY_RECORD_MISSING",
+    "pointerHash": "REGISTRY_RECORD_HASH_MISMATCH",
 }
 
 
@@ -84,6 +89,22 @@ def native_readback(raw, case, expected):
                 and all(digest(values[k]) for k in ("predictionProof","authorization","settlement"))
                 and values["settledResult"] in ("WIN","MISS") and values["duplicateDecision"] != "BET",
                 "B09_INCUMBENT_PATH_READBACK")
+    elif case == "incumbent-restart":
+        require(role == "ENGINEERING_INCUMBENT_SU2" and values["tradeId"]>0 and values["terminalAt"]>0
+                and values["processId"]>0 and digest(values["settlement"]), "B09_REOPENED_SETTLEMENT")
+    elif case == "publisher-reject":
+        require(role == "ENGINEERING_SYNTHETIC" and values["activeCertificates"]==0
+                and values["publisherReason"]=="CP4_LIFETIME_IDENTITY_MISSING"
+                and values["r27Calendar"]=="MISSING_LATE_AND_CONFLICTING_OPPORTUNITIES_DO_NOT_COUNT"
+                and values["r27Issuance"]=="MATHEMATICAL_PASS_WITHOUT_ORIGINALS_IS_INELIGIBLE",
+                "B09_ORIGINAL_CERTIFICATE_REFUSALS")
+    elif case == "factory-registered":
+        registry = values["registry"]
+        require(role == "ENGINEERING_SYNTHETIC" and registry["completedOriginalTrials"]==120
+                and registry["sourceCommit"]==expected["sourceCommit"] and registry["realPermission"] is False
+                and digest(registry["validationOriginalsSha256"]) and digest(values["factorySummarySha256"])
+                and set(values["rejected"])=={"R31_CONTRACT_TRIAL_IDENTITY","R31_CONTRACT_TRIAL_LEDGER_HASH"},
+                "B09_FACTORY_DEVICE_REGISTRATION")
     elif case == "clock":
         require(role == "ENGINEERING_SYNTHETIC"
                 and values["scheduledPredrawFence"] == "EARLY_VISIBLE_BASE_ACCEPTED_AND_LATE_OR_DIRTY_BASE_REJECTED"
@@ -94,23 +115,63 @@ def native_readback(raw, case, expected):
     return values
 
 
-def observe_native(serial, build, output):
+def observe_native(serial, build, output, factory=None):
     disposable(serial)
     candidate = identity(build)
     results, failures = {}, {}
+    restart_scope = "R344-b09-restart-" + uuid.uuid4().hex
+    factory_name = None
+    if factory is not None:
+        measurement = verify_factory(lambda name:(factory/name).read_bytes(),candidate["sourceCommit"])
+        factory_name = "r344-b09-factory-" + uuid.uuid4().hex + ".zip"
+        with zipfile.ZipFile(output/"b09-factory-originals.zip","w",zipfile.ZIP_DEFLATED) as archive:
+            for name in ("registration.json","summary.json",*measurement["originalTrials"]):
+                archive.write(factory/name,name)
+        remote = "/sdcard/Android/data/com.starcore.research.r13/files/"
+        mkdir=["adb","-s",serial,"shell","mkdir","-p",remote]
+        push=["adb","-s",serial,"push",str(output/"b09-factory-originals.zip"),remote+factory_name]
+        for command in (mkdir,push):
+            subprocess.run(command,check=True,timeout=120)
+        write_json(output/"b09-factory-device-transport.json",dict(candidate, mkdirArgv=mkdir,pushArgv=push,
+                   exitCode=0,archiveSha256=sha((output/"b09-factory-originals.zip").read_bytes())))
     for case, method in METHODS.items():
+        if case=="factory-registered" and factory_name is None:
+            continue
         execution = uuid.uuid4().hex
         expected = dict(candidate, case=case, executionId=execution, caseId="B09-" + case)
-        command = instrument_command(serial, method, "R344-b09-" + execution)
+        scope = restart_scope if case in ("incumbent-settlement", "incumbent-restart") else "R344-b09-" + execution
+        command = instrument_command(serial, method, scope)
         command[-1:-1] = ["-e","field173Context",base64.urlsafe_b64encode(json.dumps(expected).encode()).decode()]
+        if case=="factory-registered":
+            command[-1:-1] = ["-e","r344FactoryOriginal",factory_name]
         name = "b09-native-" + case + ".log"
         code = None
         try:
+            if case == "incumbent-restart":
+                require("incumbent-settlement" in results, "B09_RESTART_FIXTURE_MISSING")
+                stop = ["adb","-s",serial,"shell","am","force-stop","com.starcore.research.r13"]
+                result = subprocess.run(stop,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=35)
+                (output/"b09-incumbent-process-stop.log").write_bytes(result.stdout)
+                result.check_returncode()
+                write_json(output/"b09-incumbent-process-stop.json",
+                           dict(candidate, argv=stop, exitCode=result.returncode, sha256=sha(result.stdout)))
             process = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=900)
             code = process.returncode
             (output/name).write_bytes(process.stdout)
             process.check_returncode()
             values = native_readback(process.stdout, case, expected)
+            if case == "incumbent-restart":
+                original = results["incumbent-settlement"]["readback"]
+                require(all(original[k]==values[k] for k in ("target","tradeId","terminalAt","settlement"))
+                        and original["processId"]!=values["processId"],"B09_RESTART_EXACT_IDENTITY")
+            if case=="factory-registered":
+                registry=values["registry"]
+                require(values["factorySummarySha256"]==sha((factory/"summary.json").read_bytes())
+                        and registry["protocolHash"]==measurement["protocolHash"]
+                        and registry["validationPassed"] is measurement["registeredPowerPassed"]
+                        and all(registry[k]==measurement[k] for k in
+                                ("nullTrials","falseAlarms","signalTrials","signalDetections","failedTrials")),
+                        "B09_ANDROID_AND_FACTORY_SUMMARY_DISAGREE")
             results[case] = dict(argv=command, exitCode=code, log=name, logSha256=sha(process.stdout),
                                  readback=values, identity=expected)
         except (subprocess.SubprocessError, OSError, ValueError, KeyError) as error:

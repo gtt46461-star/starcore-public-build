@@ -5,7 +5,9 @@ import android.database.sqlite.SQLiteDatabase;
 import android.os.CancellationSignal;
 import android.os.OperationCanceledException;
 import android.os.SystemClock;
+import com.ethk3.novaonepro.BudgetedQueryR927;
 import com.ethk3.novaonepro.BuildConfig;
+import com.ethk3.novaonepro.ResearchWorkBudgetR927;
 import com.ethk3.novaonepro.RuntimeObservationScopeR341;
 import java.util.*;
 import java.util.concurrent.CancellationException;
@@ -19,6 +21,9 @@ public final class EvidenceContractStoreR31 {
     public static final String VERSION="R31_RISK_REGISTRY_1";
     static final String REG="r31-risk-contract",STATE="r31-risk-contract-state",TRIAL="r31-risk-contract-trial",EVENT="r31-risk-contract-event";
     static final int CELL_BYTES=16384,TRIALS=120;
+    private static final String RECORD_SQL =
+            "SELECT CASE WHEN length(CAST(payload_json AS BLOB))<=CAST(? AS INTEGER) THEN payload_json ELSE NULL END,"
+            + " length(CAST(payload_json AS BLOB)) FROM r27_chart_cache WHERE panel_id=? AND key=?";
     public static EvidenceContractR31.Contract productionContract() {
         return EvidenceContractR31.register("R31_FULL_FACTORY_RISK_V1","PAIRED_UTILITY_PER_ELIGIBLE_OPPORTUNITY",
                 "CALIBRATION_WORST_BLOCK_AND_CONTINUOUS_LOSS_RISK_WITH_UNCHANGED_V1_GATES",
@@ -36,15 +41,28 @@ public final class EvidenceContractStoreR31 {
         public String factoryKey(){return source+":"+protocolHash+":"+binding;}
     }
     static String read(SQLiteDatabase db,String panel,String key){
-        return read(db,panel,key,null);
-    }
-    private static String read(SQLiteDatabase db,String panel,String key,CancellationSignal cancellation){
-        try(Cursor c=db.rawQuery("SELECT CASE WHEN length(CAST(payload_json AS BLOB))<=CAST(? AS INTEGER) THEN payload_json ELSE NULL END,length(CAST(payload_json AS BLOB)) FROM r27_chart_cache WHERE panel_id=? AND key=?",new String[]{Integer.toString(CELL_BYTES),panel,key},cancellation)){
-            if(!c.moveToFirst())return null;
-            if(c.getLong(1)>CELL_BYTES)throw new RegistryReadFailure("REGISTRY_CELL_BYTE_LIMIT");
-            if(c.isNull(0))throw new RegistryReadFailure("REGISTRY_RECORD_CORRUPT");
-            return c.getString(0);
+        try(Cursor c=db.rawQuery(RECORD_SQL,recordArgs(panel,key))){
+            return readRecord(c);
         }
+    }
+    private static String[] recordArgs(String panel,String key){
+        return new String[]{Integer.toString(CELL_BYTES),panel,key};
+    }
+    private static String readRecord(Cursor c){
+        if(!c.moveToFirst())return null;
+        if(c.getLong(1)>CELL_BYTES)throw new RegistryReadFailure("REGISTRY_CELL_BYTE_LIMIT");
+        if(c.isNull(0))throw new RegistryReadFailure("REGISTRY_RECORD_CORRUPT");
+        return c.getString(0);
+    }
+    private static String readRegistryRecord(SQLiteDatabase db,String panel,String key,CancellationSignal cancellation){
+        try(Cursor c=queryRegistry(db,RECORD_SQL,recordArgs(panel,key),cancellation)){
+            return readRecord(c);
+        }
+    }
+    private static Cursor queryRegistry(SQLiteDatabase db,String sql,String[] args,CancellationSignal cancellation){
+        if(cancellation==null && ResearchWorkBudgetR927.isActive())
+            return BudgetedQueryR927.query(db,sql,args,5000);
+        return db.rawQuery(sql,args,cancellation);
     }
     @SuppressWarnings("unchecked") static Map<String,Object> map(String text){Object value=JsonR27.parse(text);if(!(value instanceof Map))throw new IllegalArgumentException("R31_CONTRACT_RECORD_OBJECT");return (Map<String,Object>)value;}
     static void sameBefore(SQLiteDatabase read,ResearchWriteQueueR27.Batch batch,String panel,String key,String expected){batch.guardBefore(db->Objects.equals(expected,read(db,panel,key))?0:-1);}
@@ -141,25 +159,28 @@ public final class EvidenceContractStoreR31 {
         String binding=null, database=null, registeredSource=null;
         try {
             checkRegistryRead(cancellation,deadline);
-            if(!SchemaR27.tableExists(db,"r27_chart_cache"))
-                throw new RegistryReadFailure("REGISTRY_SCHEMA_PENDING");
+            try(Cursor schema=queryRegistry(db,"SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",
+                    new String[]{"r27_chart_cache"},cancellation)){
+                if(!schema.moveToFirst())throw new RegistryReadFailure("REGISTRY_SCHEMA_PENDING");
+            }
             phase="DATABASE_IDENTITY";
             database=RuntimeObservationScopeR341.databaseIdentity(db);
             phase="CURRENT_POINTER";
             locator=STATE+"/CURRENT";
             checkRegistryRead(cancellation,deadline);
-            String current=read(db,STATE,"CURRENT",cancellation);
+            String current=readRegistryRecord(db,STATE,"CURRENT",cancellation);
             checkRegistryRead(cancellation,deadline);
             if(current==null){
                 out.put("state","NOT_REGISTERED");
                 return out;
             }
             Map<String,Object> state=map(current);
-            requireRecordHash(state);
+            if(!recordHash(state).equals(state.get("recordSha256")))
+                throw new RegistryReadFailure("REGISTRY_RECORD_HASH_MISMATCH");
             binding=digest(state.get("binding"));
             phase="REGISTRATION";
             locator=REG+"/"+binding;
-            String original=read(db,REG,binding,cancellation);
+            String original=readRegistryRecord(db,REG,binding,cancellation);
             checkRegistryRead(cancellation,deadline);
             if(original==null)throw new RegistryReadFailure("REGISTRY_RECORD_MISSING");
             Map<String,Object> registered=map(original);
@@ -173,7 +194,7 @@ public final class EvidenceContractStoreR31 {
             registeredSource=registration.source;
             phase="REVOCATION";
             locator=EVENT+"/"+binding+":REVOKED";
-            String revocation=read(db,EVENT,binding+":REVOKED",cancellation);
+            String revocation=readRegistryRecord(db,EVENT,binding+":REVOKED",cancellation);
             Map<String,Object> revocationRecord=revocation==null?null:map(revocation);
             if(revocationRecord!=null && (!binding.equals(revocationRecord.get("binding"))
                     ||!"REVOKED".equals(revocationRecord.get("state"))))
@@ -181,7 +202,7 @@ public final class EvidenceContractStoreR31 {
             phase="OPPORTUNITIES";
             locator="r27_live_frozen";
             checkRegistryRead(cancellation,deadline);
-            Map<String,Object> originalOpportunities=opportunities(db,registration.contract);
+            Map<String,Object> originalOpportunities=opportunities(db,registration.contract,cancellation,deadline);
             checkRegistryRead(cancellation,deadline);
             out.putAll(state);
             out.put("realPermission",false);
@@ -199,6 +220,9 @@ public final class EvidenceContractStoreR31 {
             FailureDispositionR31.Decision classification=FailureDispositionR31.classify(failure);
             String reason;
             if(failure instanceof RegistryReadFailure)reason=((RegistryReadFailure)failure).reason;
+            else if(failure instanceof ResearchWorkBudgetR927.Yield)
+                reason="E02A_RESEARCH_YIELD:REALTIME_PREEMPTED".equals(failure.getMessage())
+                        ?"REGISTRY_READ_PREEMPTED":"REGISTRY_READ_BUDGET_EXHAUSTED";
             else if(classification.disposition==FailureDispositionR31.Disposition.CANCELLED)reason="REGISTRY_CANCELLED";
             else if("DB_CORRUPT".equals(classification.category))reason="REGISTRY_DATABASE_CORRUPT";
             else if(failure instanceof IllegalArgumentException||failure instanceof ClassCastException)
@@ -244,12 +268,17 @@ public final class EvidenceContractStoreR31 {
             this.reason=reason;
         }
     }
-    private static Map<String,Object> opportunities(SQLiteDatabase db,EvidenceContractR31.Contract contract){Map<String,Object> out=new LinkedHashMap<>();out.put("scope","BOUNDED_CURRENT_V1_EXPERIMENT_OPPORTUNITIES;NOT_R31_FORMAL_EVIDENCE");out.put("maximumRows",2048);
-        try{String experiment;try(Cursor c=db.rawQuery("SELECT policy_hash FROM r27_eprocess WHERE global_index>0 ORDER BY global_index DESC,policy_hash LIMIT 1",null)){if(!c.moveToFirst()){out.put("state","NO_REGISTERED_EXPERIMENT");return out;}experiment=c.getString(0);}long eligible=0,act=0,abstain=0,missedInput=0,missedDeadline=0,unknown=0,rows=0,from=-1,to=-1;
-            try(Cursor c=db.rawQuery("SELECT target_ordinal,status,act FROM r27_live_frozen WHERE policy_hash=? ORDER BY target_ordinal DESC LIMIT 2048",new String[]{experiment})){while(c.moveToNext()){rows++;long ordinal=c.getLong(0);from=ordinal;if(to<0)to=ordinal;String status=c.getString(1);int action=c.getInt(2);if(("FROZEN".equals(status)||"ABSTAIN_SET_SUPPORT".equals(status))&&(action==0||action==1)){eligible++;if(action==1)act++;else abstain++;}else if("SKIPPED_GAP".equals(status))missedInput++;else if("DEADLINE_MISSED".equals(status))missedDeadline++;else unknown++;}}
+    private static Map<String,Object> opportunities(SQLiteDatabase db,EvidenceContractR31.Contract contract,CancellationSignal cancellation,long deadline){Map<String,Object> out=new LinkedHashMap<>();out.put("scope","BOUNDED_CURRENT_V1_EXPERIMENT_OPPORTUNITIES;NOT_R31_FORMAL_EVIDENCE");out.put("maximumRows",2048);
+        try{String experiment;try(Cursor c=queryRegistry(db,"SELECT policy_hash FROM r27_eprocess WHERE global_index>0 ORDER BY global_index DESC,policy_hash LIMIT 1",null,cancellation)){if(!c.moveToFirst()){out.put("state","NO_REGISTERED_EXPERIMENT");return out;}experiment=c.getString(0);}long eligible=0,act=0,abstain=0,missedInput=0,missedDeadline=0,unknown=0,rows=0,from=-1,to=-1;
+            try(Cursor c=queryRegistry(db,"SELECT target_ordinal,status,act FROM r27_live_frozen WHERE policy_hash=? ORDER BY target_ordinal DESC LIMIT 2048",new String[]{experiment},cancellation)){while(c.moveToNext()){checkRegistryRead(cancellation,deadline);rows++;long ordinal=c.getLong(0);from=ordinal;if(to<0)to=ordinal;String status=c.getString(1);int action=c.getInt(2);if(("FROZEN".equals(status)||"ABSTAIN_SET_SUPPORT".equals(status))&&(action==0||action==1)){eligible++;if(action==1)act++;else abstain++;}else if("SKIPPED_GAP".equals(status))missedInput++;else if("DEADLINE_MISSED".equals(status))missedDeadline++;else unknown++;}}
             long missing=rows==0?0:Math.max(0,Math.subtractExact(Math.addExact(to-from,1),rows));unknown=Math.addExact(unknown,missing);
             out.putAll(EvidenceContractR31.frequencyReport(contract,new EvidenceContractR31.Opportunities(eligible,act,abstain,missedInput,missedDeadline,unknown),false,"OBSERVED_FROZEN_SELECTOR_SUPPORT_ONLY"));out.put("experiment",experiment);out.put("state",rows==0?"NO_OBSERVED_OPPORTUNITIES":"READ_OK_BOUNDED_TAIL");out.put("fromOrdinal",rows==0?null:from);out.put("toOrdinal",rows==0?null:to);out.put("unrecordedOrdinalsWithinObservedTail",missing);out.put("historyComplete",false);out.put("boundedTailAtLimit",rows==2048);out.put("scope","BOUNDED_CURRENT_V1_EXPERIMENT_OPPORTUNITIES;NOT_R31_FORMAL_EVIDENCE");
-        }catch(RuntimeException missing){if(FailureDispositionR31.classify(missing).disposition==FailureDispositionR31.Disposition.CANCELLED)throw missing;out.put("state","UNKNOWN_OPPORTUNITY_SOURCE");}
+        }catch(RuntimeException missing){
+            Error fatal=FailureDispositionR31.processFatalCause(missing);if(fatal!=null)throw fatal;
+            if(missing instanceof RegistryReadFailure || missing instanceof ResearchWorkBudgetR927.Yield
+                    ||FailureDispositionR31.classify(missing).disposition==FailureDispositionR31.Disposition.CANCELLED)throw missing;
+            out.put("state","UNKNOWN_OPPORTUNITY_SOURCE");
+        }
         return out;
     }
 }

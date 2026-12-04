@@ -3597,7 +3597,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "83d85e9c81589f9b9d78f3c3510ec96d62023aa1ee02308cd32b40124ddf6b65",
+      "after_sha256": "653df940a119d64162ade85cf1060b422a30214be5e7357c8b26baa27357de7e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "2e81c040759eafb1289cedb8edbf00616b63ae2db682e6461f19ec04f0c46bbe",
+  "reviewed_input_provenance_sha256": "9690455beda8a0a4f0662a35c267d7a0a6e641231ba78360af23eb2ca96c4635",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

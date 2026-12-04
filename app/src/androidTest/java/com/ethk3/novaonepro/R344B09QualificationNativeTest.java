@@ -6,15 +6,24 @@ import android.database.sqlite.SQLiteDatabase;
 import android.os.CancellationSignal;
 import android.os.SystemClock;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.platform.app.InstrumentationRegistry;
 import com.ethk3.novaonepro.strategyv2.EvidenceContractStoreR31;
+import com.ethk3.novaonepro.strategyv2.FactoryCapabilityExperimentR31;
 import com.ethk3.novaonepro.strategyv2.FactoryCapabilityStoreR31;
+import com.ethk3.novaonepro.strategyv2.FactoryStateCodecR31;
 import com.ethk3.novaonepro.strategyv2.JsonR27;
 import com.ethk3.novaonepro.strategyv2.ResearchWriteQueueR27;
+import com.ethk3.novaonepro.strategyv2.R341QualificationTestCases;
 import com.ethk3.novaonepro.strategyv2.StatsR27;
+import java.io.File;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CancellationException;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
@@ -91,13 +100,58 @@ public final class R344B09QualificationNativeTest {
                     checks.record("settledResult",hit?AppConfig.RESULT_WIN:AppConfig.RESULT_MISS);
                 }
                 checks.record("tradeId",trade);
+                checks.record("target",fixture.target);
                 checks.record("predictionProof",proof);
                 checks.record("authorization",authorization);
                 checks.record("settlement",terminal.settlementHash);
                 checks.record("terminalAt",terminal.completedAt);
                 checks.record("duplicateDecision",replay.action.name());
+                checks.record("processId",android.os.Process.myPid());
+                File restartFile=app.getDatabasePath(AppConfig.DB_NAME);
+                checks.require(!restartFile.exists(),"restart sandbox has no pre-existing database");
+                if(!restartFile.getParentFile().isDirectory()&&!restartFile.getParentFile().mkdirs())
+                    throw new IllegalStateException("Could not create restart sandbox database directory");
+                fixture.db.execSQL("VACUUM INTO ?",new Object[]{restartFile.getPath()});
+                checks.require(restartFile.isFile()&&restartFile.length()>0,"frozen SQLite checkpoint for restart");
                 checks.database("ENGINEERING_INCUMBENT_SU2",fixture.target,fixture.deadline,
                         RuntimeObservationScopeR341.databaseIdentity(fixture.db));
+            }
+        });
+    }
+
+    @Test public void incumbentSettlementSurvivesRealProcessRestart() throws Exception {
+        Field173NativeEvidence.run((app,checks) -> {
+            File original=app.getDatabasePath(AppConfig.DB_NAME);
+            checks.require(original.isFile()&&original.length()>0,"previous invocation wrote the fixture database");
+            DbStore store=new DbStore(app);
+            try {
+                String target;
+                long trade;
+                try(Cursor row=store.readable().rawQuery("SELECT target_issue,trade_id FROM r974_exact_real_receipt",null)){
+                    checks.require(row.moveToFirst(),"durable exact trade receipt");
+                    target=row.getString(0);
+                    trade=row.getLong(1);
+                    checks.require(!row.moveToNext(),"one exact fixture trade");
+                }
+                SettlementTaskStoreR36.Terminal before=SettlementTaskStoreR36.terminal(store,target);
+                Models.Draw draw=store.getDrawByIssue(target);
+                checks.require(before!=null&&draw!=null&&draw.isValid(),"both terminal and canonical draw survive reopening");
+                new SettlementEngine().settleFastByLatestDraw(store,draw);
+                SettlementTaskStoreR36.Terminal after=SettlementTaskStoreR36.terminal(store,target);
+                checks.equal(before.settlementHash,after.settlementHash,"process restart replay preserves settlement hash");
+                checks.equal(before.completedAt,after.completedAt,"process restart replay preserves original time");
+                checks.equal(1L,DatabaseUtils.longForQuery(store.readable(),"SELECT count(*) FROM trades"
+                        +" WHERE _id=? AND target_issue=? AND settled=1",new String[]{String.valueOf(trade),target}),
+                        "restart finds exactly the same terminal trade");
+                checks.record("target",target);
+                checks.record("tradeId",trade);
+                checks.record("settlement",after.settlementHash);
+                checks.record("terminalAt",after.completedAt);
+                checks.record("processId",android.os.Process.myPid());
+                checks.databaseWithoutTarget("ENGINEERING_INCUMBENT_SU2",RuntimeObservationScopeR341.databaseIdentity(store.readable()),
+                        "read-only identity of the reopened real-type engineering trade");
+            } finally {
+                store.close();
             }
         });
     }
@@ -110,6 +164,174 @@ public final class R344B09QualificationNativeTest {
             checks.record("terminalFence","WRONG_TRADE_WRONG_LABEL_AND_DUPLICATE_K3_REJECTED");
             checks.noDatabase("ENGINEERING_SYNTHETIC","temporary isolated in-memory clock and exact terminal original");
         });
+    }
+
+    @Test public void originalR27CalendarAndModernPublisherRejectMissingEvidence() throws Exception {
+        Field173NativeEvidence.run((app,checks) -> {
+            R341QualificationTestCases.orderedCalendar(app);
+            R341QualificationTestCases.lateAndMissingCannotBecomeHold(app);
+            R341QualificationTestCases.zeroActsAreUnobserved(app);
+            R341QualificationTestCases.mathematicalAndActualIssuanceAreDifferent(app);
+            R341QualificationTestCases.invalidOrMissingGatesDoNotIssue(app);
+            checks.record("r27Calendar", "MISSING_LATE_AND_CONFLICTING_OPPORTUNITIES_DO_NOT_COUNT");
+            checks.record("r27Issuance", "MATHEMATICAL_PASS_WITHOUT_ORIGINALS_IS_INELIGIBLE");
+            DbStore store = new DbStore(app);
+            try {
+                Field173NativeEvidence.prepareResearchSchema(store);
+                String missing=StatsR27.sha256("ENGINEERING_B09_MISSING_CP4_LIFETIME");
+                String policy=ResearchGatePlanR967.installed().hash;
+                String numeric=CalibrationRuntimeIdentityF04.numericHash();
+                List<CertificateBundleServiceR929.GateObservation> proposed=List.of(
+                        new CertificateBundleServiceR929.GateObservation("CP4_LIFETIME",1,1,true,
+                                "CP4_FROZEN_LIFETIME",missing,"isolated negative fixture"),
+                        new CertificateBundleServiceR929.GateObservation("CP4_IDENTITY",1,1,true,
+                                "CP4_FROZEN_IDENTITY",missing,"isolated negative fixture"),
+                        new CertificateBundleServiceR929.GateObservation("CP4_POLICY",1,1,true,
+                                "CP4_CERTIFICATE_METRICS_V1",policy,"isolated negative fixture"),
+                        new CertificateBundleServiceR929.GateObservation("F04_NUMERIC_SCOPE",1,1,true,
+                                CalibrationRuntimeIdentityF04.REVISION,numeric,"isolated negative fixture"));
+                CertificateBundleServiceR929.Certificate request=new CertificateBundleServiceR929.Certificate(
+                        FixedWindowCertificatePublisherR932.candidateKey("algorithm:R958-F-B09","I00",missing),
+                        CertificateBundleServiceR929.Level.L6_CONTROLLED_INFLUENCE,
+                        CertificateBundleServiceR929.CertificateState.ACTIVE,
+                        missing,missing,missing,missing,policy,missing,missing,missing,missing,numeric,
+                        "202611180001","202611180120",System.currentTimeMillis(),.05,proposed,
+                        "ENGINEERING_MISSING_LIFETIME_NEGATIVE");
+                checks.require(CertificateBundleServiceR929.validatedInfluenceCap(proposed)==0,
+                        "individual presented markers cannot grant authority");
+                String rejection=store.coordinatorR36().runAtomicWriteOrThrowF01("B09_ORIGINAL_PUBLISHER_NEGATIVE",db -> {
+                    ResearchPlatformStoreR929.createSchema(db);
+                    ResearchGatePlanR967.schemaCp4(db);
+                    try {
+                        ResearchPlatformStoreR929.putCertificate(db,request,missing);
+                        throw new AssertionError("R929 accepted an unregistered lifetime");
+                    } catch (IllegalStateException denied) {
+                        checks.equal("CP4_LIFETIME_IDENTITY_MISSING",denied.getMessage(),
+                                "original publisher refused missing lifetime identity");
+                        return denied.getMessage();
+                    }
+                });
+                SQLiteDatabase reopened=store.readable();
+                long active=DatabaseUtils.longForQuery(reopened,
+                        "SELECT count(*) FROM "+ResearchPlatformStoreR929.TABLE_CERTIFICATE+" WHERE state='ACTIVE'",null);
+                checks.equal(0L,active,"no unauthorized certificate persisted");
+                checks.record("publisherReason",rejection);
+                checks.record("activeCertificates",active);
+                checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",RuntimeObservationScopeR341.databaseIdentity(reopened),
+                        "R27 contract and modern issuer negatives kept in separate scopes");
+            } finally {
+                store.close();
+            }
+        });
+    }
+
+    @Test public void registersAllCurrentSourceFactoryOriginalsAndRefusesSubstitutions() throws Exception {
+        Field173NativeEvidence.run((app,checks) -> {
+            String name=InstrumentationRegistry.getArguments().getString("r344FactoryOriginal");
+            checks.require(name!=null&&name.matches("r344-b09-factory-[a-f0-9]{32}\\.zip"),"bounded archive name");
+            File external=app.getExternalFilesDir(null);
+            checks.require(external!=null,"fixture external directory is mounted");
+            File original=new File(external,name);
+            checks.require(original.isFile(),"signed-device fixture input is present");
+            DbStore store=new DbStore(app);
+            try(ZipFile archive=new ZipFile(original)) {
+                Field173NativeEvidence.prepareResearchSchema(store);
+                SQLiteDatabase db=store.readable();
+                ResearchWriteQueueR27 queue=new ResearchWriteQueueR27(store);
+                ResearchWriteQueueR27.Batch register=new ResearchWriteQueueR27.Batch();
+                checks.equal(null,EvidenceContractStoreR31.beforeFactory(db,register,BuildConfig.SOURCE_COMMIT_R26,
+                        System.currentTimeMillis()),"production owner must preregister before consuming trials");
+                checks.require(queue.submit("B09_FACTORY_ORIGINAL_REGISTRATION",register,()->false),"exact preregistration");
+                Map<String,Object> summary=object(readZip(archive,"summary.json"));
+                checks.equal(BuildConfig.SOURCE_COMMIT_R26,summary.get("sourceCommit"),"same application source");
+                checks.equal(FactoryCapabilityExperimentR31.protocolHash(),summary.get("protocolHash"),"registered protocol");
+                List<?> all=(List<?>)summary.get("trialResults");
+                checks.equal(120,all.size(),"complete original six-arm set");
+                int failures=0;
+                for(int i=0;i<all.size();i++){
+                    Map<?,?> indexed=(Map<?,?>)all.get(i);
+                    String member="trials/" + indexed.get("arm") + "-" + indexed.get("seed") + ".json";
+                    String body=readZip(archive,member);
+                    Map<String,Object> artifact=object(body);
+                    Map<String,Object> compact=new LinkedHashMap<>(artifact);
+                    Object ledger=compact.remove("candidateLedger");
+                    checks.equal(indexed,compact,"trial matches factory summary");
+                    checks.equal(compact.get("candidateLedgerSha256"),StatsR27.sha256(JsonR27.write(ledger)),
+                            "full original candidate search ledger is present");
+                    String encoded=FactoryStateCodecR31.encode(body);
+                    long at=System.currentTimeMillis();
+                    ResearchWriteQueueR27.Batch record=new ResearchWriteQueueR27.Batch();
+                    EvidenceContractStoreR31.Registration registration=EvidenceContractStoreR31.beforeFactory(
+                            db,record,BuildConfig.SOURCE_COMMIT_R26,at);
+                    checks.require(registration!=null,"reopened registration");
+                    if("FAILED".equals(artifact.get("status")))failures++;
+                    Map<String,Object> prefix=new LinkedHashMap<>(summary);
+                    prefix.put("completedTrials",i+1);
+                    prefix.put("failedTrials",failures);
+                    if(i+1<all.size())prefix.put("status",failures==0?"RUNNING_INCOMPLETE":"FAULTED");
+                    EvidenceContractStoreR31.afterFactory(db,record,registration,prefix,artifact,encoded,at);
+                    checks.require(queue.submit("B09_FACTORY_ORIGINAL_TRIAL",record,()->false),"committed exact trial " + member);
+                    if(i==0) {
+                        rejectFactoryTrial(db,registration,prefix,artifact,encoded,at,"sourceCommit",
+                                StatsR27.sha256("wrong engineering source").substring(0,40),
+                                "R31_CONTRACT_TRIAL_IDENTITY",checks);
+                        rejectFactoryTrial(db,registration,prefix,artifact,encoded,at,"candidateLedgerSha256",
+                                StatsR27.sha256("wrong engineering search ledger"),
+                                "R31_CONTRACT_TRIAL_LEDGER_HASH",checks);
+                    }
+                }
+                Map<String,Object> reopened=EvidenceContractStoreR31.report(db);
+                checks.equal(120L,((Number)reopened.get("completedOriginalTrials")).longValue(),"persisted original trial count");
+                checks.equal(summary.get("meetsRegisteredExperiment"),reopened.get("validationPassed"),
+                        "Android registry derives the same registered test verdict");
+                checks.equal(false,reopened.get("realPermission"),"the experiment cannot authorize REAL");
+                for(String bound:List.of("signalPowerLower95","falseAlarmUpper95"))
+                    checks.require(Math.abs(((Number)reopened.get(bound)).doubleValue()-((Number)summary.get(bound)).doubleValue())<1e-12,
+                            "recomputed exact bound " + bound);
+                checks.record("registry",reopened);
+                checks.record("factorySummarySha256",StatsR27.sha256(readZip(archive,"summary.json")));
+                checks.record("rejected",List.of("R31_CONTRACT_TRIAL_IDENTITY","R31_CONTRACT_TRIAL_LEDGER_HASH"));
+                checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",RuntimeObservationScopeR341.databaseIdentity(db),
+                        "host originals from the installed source and original Android registry writer");
+            } finally {
+                store.close();
+            }
+        });
+    }
+
+    private static void rejectFactoryTrial(SQLiteDatabase db,EvidenceContractStoreR31.Registration registration,
+                                           Map<String,Object> summary,Map<String,Object> original,String encoded,long at,
+                                           String key,String replacement,String reason,Field173NativeEvidence.Checks checks) {
+        Map<String,Object> changed=new LinkedHashMap<>(original);
+        changed.put(key,replacement);
+        try {
+            EvidenceContractStoreR31.afterFactory(db,new ResearchWriteQueueR27.Batch(),registration,summary,changed,encoded,at);
+            throw new AssertionError("registry accepted a substituted " + key);
+        } catch(IllegalArgumentException denied) {
+            checks.equal(reason,denied.getMessage(),"actual original validation of substituted " + key);
+        }
+    }
+
+    private static String readZip(ZipFile archive,String name) throws Exception {
+        ZipEntry item=archive.getEntry(name);
+        if(item==null||item.getSize()<1||item.getSize()>(8L<<20))
+            throw new IllegalStateException("Original archive member exceeds the production bound: " + name);
+        try(InputStream in=archive.getInputStream(item)){
+            byte[] result=new byte[(int)item.getSize()];
+            int offset=0;
+            while(offset<result.length){
+                int count=in.read(result,offset,result.length-offset);
+                if(count<1)throw new IllegalStateException("Original archive size mismatch: " + name);
+                offset+=count;
+            }
+            if(in.read()!=-1)throw new IllegalStateException("Original archive member exceeds its size: " + name);
+            return new String(result,StandardCharsets.UTF_8);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String,Object> object(String json) {
+        return (Map<String,Object>)JsonR27.parse(json);
     }
 
     @Test public void registryReadbackKeepsFailureReasonsAndNeverGrantsReal() throws Exception {
@@ -177,6 +399,22 @@ public final class R344B09QualificationNativeTest {
                             "REGISTRY_RECORD_MISSING",checks));
                     w.execSQL("INSERT INTO r27_chart_cache(panel_id,key,payload_json,updated_at) VALUES(?,?,?,?)",
                             new Object[]{REGISTRY,binding,original,System.currentTimeMillis()});
+                    String statePanel="r31-risk-contract-state";
+                    String pointer;
+                    try(Cursor state=w.rawQuery("SELECT payload_json FROM r27_chart_cache WHERE panel_id=? AND key='CURRENT'",
+                            new String[]{statePanel})){
+                        checks.require(state.moveToFirst(),"persisted registry pointer");
+                        pointer=state.getString(0);
+                    }
+                    @SuppressWarnings("unchecked")
+                    Map<String,Object> changed=(Map<String,Object>)JsonR27.parse(pointer);
+                    changed.put("recordSha256",StatsR27.sha256("BAD_ENGINEERING_POINTER"));
+                    w.execSQL("UPDATE r27_chart_cache SET payload_json=? WHERE panel_id=? AND key='CURRENT'",
+                            new Object[]{JsonR27.write(changed),statePanel});
+                    rejected.put("pointerHash",rejected(EvidenceContractStoreR31.report(w),
+                            "REGISTRY_RECORD_HASH_MISMATCH",checks));
+                    w.execSQL("UPDATE r27_chart_cache SET payload_json=? WHERE panel_id=? AND key='CURRENT'",
+                            new Object[]{pointer,statePanel});
                     return 0;
                 });
                 checks.equal(valid.get("registrationSha256"),EvidenceContractStoreR31.report(db).get("registrationSha256"),
