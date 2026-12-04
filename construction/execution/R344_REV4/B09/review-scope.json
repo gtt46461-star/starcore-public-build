@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "e7533f0607c0550515c8324685c18fd38aa3f64c",
+  "sourceCommit": "9fe93797565b36d3365a88ece8eae88518b9ac74",
   "mode": "RELEASE",
   "fileMap": {
     "app/build/generated/r967/semantic_manifest.json": {
@@ -7,21 +7,21 @@
         "R344-043"
       ],
       "reason": "按原版本事务和语义绑定提供本批候选身份。",
-      "blob": "84f84f551c05fa52d14179f3149ba21b2b3aeb8c"
+      "blob": "83f70a24bb3f2665aa28dcbb7938ec7ff7471bac"
     },
     "app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java": {
       "issueIds": [
         "R344-043"
       ],
       "reason": "按原版本事务和语义绑定提供本批候选身份。",
-      "blob": "62d42b85c87f90eac610cd4ecfd8a0909e3e2468"
+      "blob": "7b0a353a967db31841037446bd3c23be43655227"
     },
     "app/src/androidTest/java/com/ethk3/novaonepro/R342QualificationTestCases.java": {
       "issueIds": [
         "R344-043"
       ],
       "reason": "按原预约、固定校准、原签发和唯一决策入口运行正反例，读回实际决策、结算和拒绝。",
-      "blob": "92efca3c26949cc1c4c85ec7567d6b3e3f070da4"
+      "blob": "847d67b650e05d32bb69050692de9051074a12d9"
     },
     "app/src/androidTest/java/com/ethk3/novaonepro/R344B09QualificationNativeTest.java": {
       "issueIds": [
@@ -43,14 +43,14 @@
         "R344-043"
       ],
       "reason": "captureOneCP12 保全预约限定下的原始采样，只有已有合法合格概率才启动正式窗口。",
-      "blob": "b37c583776b3d9d5571d798fe3e841da26ab7a57"
+      "blob": "3e805059fde8c393f185731993609e2ff9db1bba"
     },
     "app/src/main/java/com/ethk3/novaonepro/ReleaseManifestR926.java": {
       "issueIds": [
         "R344-043"
       ],
       "reason": "按原版本事务和语义绑定提供本批候选身份。",
-      "blob": "04db7ea9ebbc51dbf0413ce5572b9e3cfb26d762"
+      "blob": "32aa98a447d23257aac953d67697c605c613f233"
     },
     "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java": {
       "issueIds": [
@@ -87,21 +87,21 @@
         "R344-043"
       ],
       "reason": "按原版本事务和语义绑定提供本批候选身份。",
-      "blob": "aaac0d115d6fff1dc2ab480fe36600a15c285709"
+      "blob": "3acff076d8a329f0327aa660b62a6d85aaf4badd"
     },
     "release/release_identity.properties": {
       "issueIds": [
         "R344-043"
       ],
       "reason": "按原版本事务和语义绑定提供本批候选身份。",
-      "blob": "df3e5762030dae75dff1bfa82eeb9d6d30c4f434"
+      "blob": "c308bd8fd21936ca906a47ae9a2e188f31502c5b"
     },
     "release/release_manifest.json": {
       "issueIds": [
         "R344-043"
       ],
       "reason": "按原版本事务和语义绑定提供本批候选身份。",
-      "blob": "86c2eb066fdb18b81c715138d1f3e869ffcadaa9"
+      "blob": "015c6f1aff1dd8e54d8b202f064dfbb85d954e90"
     },
     "tools/r342/ci_candidate_tests.py": {
       "issueIds": [
@@ -109,7 +109,7 @@
         "R344-044"
       ],
       "reason": "在正式设备入口运行 B09 及共用报告、存储、调度、覆盖升级。",
-      "blob": "6efb9c1bf72e8c564f849f1ad6880ff5e8a7e0f6"
+      "blob": "bf378afd7ce30a3dd7c55fdfc73be23700df34f3"
     },
     "tools/r344/b09_qualification_cases.py": {
       "issueIds": [
@@ -117,7 +117,7 @@
         "R344-044"
       ],
       "reason": "将实际 Android 命令、签名 APK 和 120 轮搜索账本绑定并重读结果。",
-      "blob": "41371c554630b357ed25baaed43c90c8e81e7133"
+      "blob": "4cdc8d7325558237be704fd27b7240b31c4c1a87"
     },
     "tools/r344/build_identity.py": {
       "issueIds": [
@@ -140,7 +140,7 @@
         "R344-043"
       ],
       "reason": "按原版本事务和语义绑定提供本批候选身份。",
-      "blob": "6013406b71569f8f7d71912729bfa61a36506284"
+      "blob": "6b39b8754a4cca7b16fa16eb593b58d11e8e7b57"
     }
   },
   "issues": {
@@ -148,7 +148,7 @@
       "originIds": [
         "ST14"
       ],
-      "observedChange": "消除 raw CAL 到正式窗口的反向门控，新增独立设备原件，保留原证书与授权门槛。",
+      "observedChange": "消除 raw CAL 到正式窗口的反向门控，新增独立设备原件，保留原证书与授权门槛。 原窗口事务保留同一写入入口，并沿 F01 原样传递拒绝和回滚原因。",
       "productionMethods": [
         "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java::captureOneCP12",
         "app/src/main/java/com/ethk3/novaonepro/CandidateCalibrationR932.java::captureOrPredict",

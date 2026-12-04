@@ -1,0 +1,418 @@
+{
+  "buildRun": "47272172811",
+  "sourceCommit": "e7533f0607c0550515c8324685c18fd38aa3f64c",
+  "apkSha256": "ada0ac87a3a27b7fe22200ae19b65778077b97ac08a94f7190963a215dc94903",
+  "originals": {
+    "registry": {
+      "artifact": 15815747018,
+      "original": "b09-native-registry.log",
+      "sha256": "0e5f3b165510cd303fa74b34c5723d0dc7a0f4a401d3a9fa107403fd62387ab5",
+      "zipSha256": "952499512446abcdb23d4fe960339177dc4a0dd403fdb515408c0291cd5392c2"
+    },
+    "clock": {
+      "artifact": 15816132483,
+      "original": "b09-native-clock.log",
+      "sha256": "a0eab19f7a47b50ac9c383b49d87d7db117eb9a00ade7ae2f503870c681bd621",
+      "zipSha256": "c8dc4954083e0ff3360cc0b92eeb5914886f9b79821c1880e1746fdbbeef67ba"
+    },
+    "publisher-reject": {
+      "artifact": 15815293151,
+      "original": "b09-native-publisher-reject.log",
+      "sha256": "ad00fd90e20cbdc2f193774daa145e61193ffe33a08513c2cb11818ce46f1f9f",
+      "zipSha256": "c3c85b6c6587e18484c2fa15db2b4845f1f20a1771f66f6867dbafb3878a59c7"
+    },
+    "raw-calibration": {
+      "artifact": 15815997060,
+      "original": "b09-native-raw-calibration.log",
+      "sha256": "edb4b923413f2bbb03c1307c08ce4c2fe7d4d629027f825c5043d6911b31dbd1",
+      "zipSha256": "4ddd3c42b5b9f3fb0ad5bb135d6c524777ef7e165b7bef864221194c2a380107"
+    },
+    "qualified-calibration": {
+      "artifact": 15815827744,
+      "original": "b09-native-qualified-calibration.log",
+      "sha256": "cc01f3497c97ffbf31a86b0c223052dde0d23a84866a53d013c7ed802dcea1bf",
+      "zipSha256": "d949e789739de7f6a66555f5044ff7de8940b0063338cfafcb0a16b1162b2fbc"
+    },
+    "modern-mainline": {
+      "artifact": 15815917790,
+      "original": "b09-native-modern-mainline.log",
+      "sha256": "845ec52533d6a2a6b01c3cdced07f5f5c369a25de17f4e9533658af36b42765a",
+      "zipSha256": "d3bbad5a3dba807190e87402709867a7c90599266e25903f6bdc479c40ecfaf4"
+    },
+    "incumbent-settlement": {
+      "artifact": 15814819986,
+      "original": "b09-native-incumbent-settlement.log",
+      "sha256": "1aab0693092a2f283a2b947f17c448fde72ba155e0c0c33c0e916201d612907b",
+      "zipSha256": "75bda0601c4cbe79aa56d6331e233e16fa165adb494dc4f511fa1f019fbe5453"
+    },
+    "incumbent-restart": {
+      "artifact": 15815164270,
+      "original": "b09-native-incumbent-restart.log",
+      "sha256": "ae9ab3e9950d84655873bb27e04d8c725effd996205994e02a4b48c9ee02328d",
+      "zipSha256": "0260c8f5e5ea15b79507f7b4ed36017f3daea67c1f41f57f8aaff8d1971fcec9"
+    },
+    "factory-registered": {
+      "artifact": 15815388855,
+      "original": "b09-native-factory-registered.log",
+      "sha256": "3ffec2cf079596ce7cbbf5a7aa239079cd932905cc0d165b098eee1731250f70",
+      "zipSha256": "337179af2612b62d17d93f0029bf2a8b97c1cfb4a2b15d876673181055ea81a5"
+    }
+  },
+  "readbacks": {
+    "registry": {
+      "status": "VERIFIED",
+      "assertions": 52,
+      "readback": {
+        "registered": {
+          "version": "R31_RISK_REGISTRY_1",
+          "currentRealAuthority": "R27_GATE_V1",
+          "realPermission": false,
+          "naturalQuality": "NOT_PROVEN_SYNTHETIC_ONLY",
+          "binding": "94f1a596c0e5c34338c0c9f8718e5f73eee9659bf08c8256a51fc1b7292ddb4e",
+          "contractHash": "c307c43c1858887bf4e47cfea23132c485436b8978c530de92898dc4f5cf4bba",
+          "contractId": "R31_FULL_FACTORY_RISK_V1",
+          "protocolHash": "e542075fd9faf7028ffe296e5982cb43561648594d2c39c7f31d8729abd4d39f",
+          "reason": "PREREGISTERED_WAIT_FIRST_FACTORY_STEP",
+          "recordSha256": "a9da55c960588991c81583bd1d11e18dd8ab75486bc92e138808c799ceb01793",
+          "registeredAt": 1796365741717,
+          "sourceCommit": "e7533f0607c0550515c8324685c18fd38aa3f64c",
+          "state": "OBSERVE_ONLY",
+          "updatedAt": 1796365741717,
+          "registration": {
+            "binding": "94f1a596c0e5c34338c0c9f8718e5f73eee9659bf08c8256a51fc1b7292ddb4e",
+            "contract": {
+              "actRateTolerance": 0.05,
+              "applicableDevices": "REGISTERED_CURRENT_SOURCE_AND_SEMANTIC_ABI;DEVICE_ACCEPTANCE_SEPARATE",
+              "calibrationRule": "ORIGINAL_V1_ECE_LE_0.04;WORST720_GE_0.26;MAX_LOSS_STREAK_LE_6",
+              "errorBudget": 0.15,
+              "evaluationWindow": "6000_FUTURE_PERIODS_AFTER_3000_WARM_PERIODS;3_GENERATIONS;6_ARMS_X_20_SEEDS",
+              "hash": "c307c43c1858887bf4e47cfea23132c485436b8978c530de92898dc4f5cf4bba",
+              "id": "R31_FULL_FACTORY_RISK_V1",
+              "minSupport": 250,
+              "opportunityDenominator": "EVERY_REGISTERED_POLICY_TARGET_OPPORTUNITY_INCLUDING_ABSTAIN;MISSED_AND_UNKNOWN_REPORTED_SEPARATELY",
+              "powerTarget": 0.7,
+              "primaryObjective": "PAIRED_UTILITY_PER_ELIGIBLE_OPPORTUNITY",
+              "riskDefinition": "CALIBRATION_WORST_BLOCK_AND_CONTINUOUS_LOSS_RISK_WITH_UNCHANGED_V1_GATES",
+              "stopRule": "NO_REAL_BEFORE_ORIGINAL_V1_CERTIFICATE;REVOKE_ON_SOURCE_ABI_RISK_OR_DESIGN_VALIDATION_FAILURE",
+              "targetActRate": 0.15,
+              "version": "R31_EVIDENCE_CONTRACT_V1"
+            },
+            "protocolHash": "e542075fd9faf7028ffe296e5982cb43561648594d2c39c7f31d8729abd4d39f",
+            "realPermission": false,
+            "registeredAt": 1796365741717,
+            "registrationBoundary": "COMMITTED_BEFORE_FIRST_FACTORY_STEP",
+            "sourceCommit": "e7533f0607c0550515c8324685c18fd38aa3f64c",
+            "version": "R31_RISK_REGISTRY_1"
+          },
+          "registrationSha256": "0289a544ea92382ddcfef8a9c8ca1bab99b28b03a0f91d52947c7d5a641ee82e",
+          "revoked": false,
+          "opportunities": {
+            "scope": "BOUNDED_CURRENT_V1_EXPERIMENT_OPPORTUNITIES;NOT_R31_FORMAL_EVIDENCE",
+            "maximumRows": 2048,
+            "state": "NO_REGISTERED_EXPERIMENT"
+          }
+        },
+        "rejected": {
+          "schema": {
+            "stage": "SCHEMA",
+            "recordLocator": "r27_chart_cache",
+            "binding": null,
+            "contractHash": "c307c43c1858887bf4e47cfea23132c485436b8978c530de92898dc4f5cf4bba",
+            "readerSourceCommit": "e7533f0607c0550515c8324685c18fd38aa3f64c",
+            "registeredSourceCommit": null,
+            "databaseIdentity": null,
+            "role": "FORMAL_READ_ONLY",
+            "reasonCode": "REGISTRY_SCHEMA_PENDING",
+            "exceptionClass": "com.ethk3.novaonepro.strategyv2.EvidenceContractStoreR31$RegistryReadFailure",
+            "exceptionFingerprint": "6c3c9900c37a56da342f873b77e4dfbf8d76acbc2722c68e5da451e945d817fd",
+            "exceptionStackSha256": "6245bf3a1103fc4542102b4061468f66dfcb6db65ce0610e300cebad7700b123"
+          },
+          "fatalRead": {
+            "stage": "SCHEMA",
+            "recordLocator": "r27_chart_cache",
+            "binding": null,
+            "contractHash": "c307c43c1858887bf4e47cfea23132c485436b8978c530de92898dc4f5cf4bba",
+            "readerSourceCommit": "e7533f0607c0550515c8324685c18fd38aa3f64c",
+            "registeredSourceCommit": null,
+            "databaseIdentity": null,
+            "role": "FORMAL_READ_ONLY",
+            "reasonCode": "REGISTRY_READ_FATAL",
+            "exceptionClass": "java.lang.IllegalStateException",
+            "exceptionFingerprint": "6b0a0759ba709e4abb7a5da77a24ea4afd0ab7fb7b90dd1e4a36845f8e4940f3",
+            "exceptionStackSha256": "0569d7620684b2497a3ba25a356ba176e7dbb991d53131b6b063fc7a2fa741e3"
+          },
+          "budget": {
+            "stage": "SCHEMA",
+            "recordLocator": "r27_chart_cache",
+            "binding": null,
+            "contractHash": "c307c43c1858887bf4e47cfea23132c485436b8978c530de92898dc4f5cf4bba",
+            "readerSourceCommit": "e7533f0607c0550515c8324685c18fd38aa3f64c",
+            "registeredSourceCommit": null,
+            "databaseIdentity": null,
+            "role": "FORMAL_READ_ONLY",
+            "reasonCode": "REGISTRY_READ_BUDGET_EXHAUSTED",
+            "exceptionClass": "com.ethk3.novaonepro.strategyv2.EvidenceContractStoreR31$RegistryReadFailure",
+            "exceptionFingerprint": "93e6b84d03fa9af148c33e5c9b7fcdd6199b0cdc98723cd0cc7848d8f8d8999e",
+            "exceptionStackSha256": "4c0cf12b40b147e06ab32f9fa67b17491be03e5b55f589e3edef8246e640ade3"
+          },
+          "cancelled": {
+            "binding": null,
+            "contractHash": "c307c43c1858887bf4e47cfea23132c485436b8978c530de92898dc4f5cf4bba",
+            "databaseIdentity": null,
+            "exceptionClass": "android.os.OperationCanceledException",
+            "exceptionFingerprint": "25221458998ba45200372d88efe7b197885c1b0bb92427c143c6e078867e241b",
+            "exceptionStackSha256": "8b040241c7f90cf2cd290548205ef3d324ad69f989851990874b80fd632697c9",
+            "readerSourceCommit": "e7533f0607c0550515c8324685c18fd38aa3f64c",
+            "reasonCode": "REGISTRY_CANCELLED",
+            "recordLocator": "r27_chart_cache",
+            "registeredSourceCommit": null,
+            "role": "FORMAL_READ_ONLY",
+            "stage": "SCHEMA"
+          },
+          "identity": {
+            "stage": "REGISTRATION",
+            "recordLocator": "r31-risk-contract/94f1a596c0e5c34338c0c9f8718e5f73eee9659bf08c8256a51fc1b7292ddb4e",
+            "binding": "94f1a596c0e5c34338c0c9f8718e5f73eee9659bf08c8256a51fc1b7292ddb4e",
+            "contractHash": "c307c43c1858887bf4e47cfea23132c485436b8978c530de92898dc4f5cf4bba",
+            "readerSourceCommit": "e7533f0607c0550515c8324685c18fd38aa3f64c",
+            "registeredSourceCommit": null,
+            "databaseIdentity": "f5235de5-d4f4-4d22-b616-7d203eb18917",
+            "role": "FORMAL_READ_ONLY",
+            "reasonCode": "REGISTRY_IDENTITY_MISMATCH",
+            "exceptionClass": "com.ethk3.novaonepro.strategyv2.EvidenceContractStoreR31$RegistryReadFailure",
+            "exceptionFingerprint": "2087c632de28f7a90e621514eb96e320567d50500191073cbb2660129dcf4df5",
+            "exceptionStackSha256": "802c1e7971032dc637f7caf276f7ae8e25a4de7116e234d58b903e49b998f951"
+          },
+          "record": {
+            "stage": "REGISTRATION",
+            "recordLocator": "r31-risk-contract/94f1a596c0e5c34338c0c9f8718e5f73eee9659bf08c8256a51fc1b7292ddb4e",
+            "binding": "94f1a596c0e5c34338c0c9f8718e5f73eee9659bf08c8256a51fc1b7292ddb4e",
+            "contractHash": "c307c43c1858887bf4e47cfea23132c485436b8978c530de92898dc4f5cf4bba",
+            "readerSourceCommit": "e7533f0607c0550515c8324685c18fd38aa3f64c",
+            "registeredSourceCommit": null,
+            "databaseIdentity": "f5235de5-d4f4-4d22-b616-7d203eb18917",
+            "role": "FORMAL_READ_ONLY",
+            "reasonCode": "REGISTRY_RECORD_CORRUPT",
+            "exceptionClass": "java.lang.IllegalArgumentException",
+            "exceptionFingerprint": "48a83b243037497cb0dcb5030e108ecb4a3eb6ea41ffba037a7bc37d50288c76",
+            "exceptionStackSha256": "9a82b3fad4abdaedcdc35753bc90e70ba0c3fbb7065be731ff003e9f97807262"
+          },
+          "missing": {
+            "stage": "REGISTRATION",
+            "recordLocator": "r31-risk-contract/94f1a596c0e5c34338c0c9f8718e5f73eee9659bf08c8256a51fc1b7292ddb4e",
+            "binding": "94f1a596c0e5c34338c0c9f8718e5f73eee9659bf08c8256a51fc1b7292ddb4e",
+            "contractHash": "c307c43c1858887bf4e47cfea23132c485436b8978c530de92898dc4f5cf4bba",
+            "readerSourceCommit": "e7533f0607c0550515c8324685c18fd38aa3f64c",
+            "registeredSourceCommit": null,
+            "databaseIdentity": "f5235de5-d4f4-4d22-b616-7d203eb18917",
+            "role": "FORMAL_READ_ONLY",
+            "reasonCode": "REGISTRY_RECORD_MISSING",
+            "exceptionClass": "com.ethk3.novaonepro.strategyv2.EvidenceContractStoreR31$RegistryReadFailure",
+            "exceptionFingerprint": "2854c0e6d271d29276c9d9629d3c1e7a9d61ff42a174b0a671ee85e4b612f9ca",
+            "exceptionStackSha256": "d71d9dc91eb59c5559a6756e3c76cb3e965c13d7d93d90144b64cf612eee47e8"
+          },
+          "pointerHash": {
+            "stage": "CURRENT_POINTER",
+            "recordLocator": "r31-risk-contract-state/CURRENT",
+            "binding": null,
+            "contractHash": "c307c43c1858887bf4e47cfea23132c485436b8978c530de92898dc4f5cf4bba",
+            "readerSourceCommit": "e7533f0607c0550515c8324685c18fd38aa3f64c",
+            "registeredSourceCommit": null,
+            "databaseIdentity": "f5235de5-d4f4-4d22-b616-7d203eb18917",
+            "role": "FORMAL_READ_ONLY",
+            "reasonCode": "REGISTRY_RECORD_HASH_MISMATCH",
+            "exceptionClass": "com.ethk3.novaonepro.strategyv2.EvidenceContractStoreR31$RegistryReadFailure",
+            "exceptionFingerprint": "1ced26c6cbfb2314928850bf5e2f55572e52f67f301f12115f9551677514ec2a",
+            "exceptionStackSha256": "20822f9519e31cf5063da1b5e654a4ae69211ec7340a6b5087749a0aaf00f7bb"
+          }
+        }
+      }
+    },
+    "clock": {
+      "status": "VERIFIED",
+      "assertions": 2,
+      "readback": {
+        "scheduledPredrawFence": "EARLY_VISIBLE_BASE_ACCEPTED_AND_LATE_OR_DIRTY_BASE_REJECTED",
+        "terminalFence": "WRONG_TRADE_WRONG_LABEL_AND_DUPLICATE_K3_REJECTED"
+      }
+    },
+    "publisher-reject": {
+      "status": "VERIFIED",
+      "assertions": 5,
+      "readback": {
+        "r27Calendar": "MISSING_LATE_AND_CONFLICTING_OPPORTUNITIES_DO_NOT_COUNT",
+        "r27Issuance": "MATHEMATICAL_PASS_WITHOUT_ORIGINALS_IS_INELIGIBLE",
+        "shortFormalPrefix": "CP4_GATE_NOT_MET|FUTURE_N",
+        "publisherReason": "CP4_LIFETIME_IDENTITY_MISSING",
+        "activeCertificates": 0
+      }
+    },
+    "raw-calibration": {
+      "status": "VERIFIED",
+      "assertions": 536,
+      "readback": {
+        "numericUpdates": 349,
+        "developmentReceipt": "ad3ff27ef91fbc821c48ece2566f2fd1b94d998140126dca5b8006dddc8df840",
+        "evaluationFreeze": "1605e7f279b5834faea38aa29a7d5946ed40cbb1c828503a9052c3c4a06b0720",
+        "rawStudy": "07142cc14665998ec526d9e7c36ec187ef7008621c8da54cae680ca32422005e",
+        "rawPredraw": "757edafc9a70acf9575a214f0c1230358605cf45f60c3ea2f5d3b08ae7081551",
+        "frozenArtifact": "079c00144ea6caeda14360ad1661880ed3ed64dcc325cba1bb4a78e8cb030b36",
+        "rawTarget": "202611250522",
+        "formalCounts": {
+          "research_fixed_window_r932": 0,
+          "research_fixed_pair_r932": 0,
+          "research_certificate_r929": 0,
+          "real_trade_ledger": 0
+        },
+        "calibrationModel": "6914fc01b5286156091eaf9a5ea6c6261f7706638bf9b0e9728674c7129a0b07",
+        "settledCalibrationLabels": 241,
+        "calibrationQualityState": "FITTED_BUT_NOT_QUALIFIED",
+        "calibrationQualityReason": "CALIBRATION_QUALITY_BLOCKED",
+        "fitLast": "202611250641",
+        "embargo": "202611250642",
+        "validationFirst": "202611250643",
+        "validationLast": "202611250762"
+      }
+    },
+    "qualified-calibration": {
+      "status": "VERIFIED",
+      "assertions": 540,
+      "readback": {
+        "numericUpdates": 349,
+        "developmentReceipt": "b4b5c9568956a78fb90d7e5d0a371d6292e55ea57776b7e027eb2a2c26e6532a",
+        "evaluationFreeze": "1a7394fe0b57fae0b9fdd5191b2cb683497cdbc2130aa22871ee37da614ea0d0",
+        "rawStudy": "b34de6d630d4b92e570de78b509c5cb85adfa2cad227ab19525bccf21e3d222f",
+        "rawPredraw": "0b004fbe0a69d3d28b056f9318b825596cc3e5c21f5db1448f191a3280790587",
+        "frozenArtifact": "79cdc529b9025a24dcababb43c7a126655e25d1f89c42c7aaf4e386fb74eefbb",
+        "rawTarget": "202611250522",
+        "formalCounts": {
+          "research_fixed_window_r932": 0,
+          "research_fixed_pair_r932": 0,
+          "research_certificate_r929": 0,
+          "real_trade_ledger": 0
+        },
+        "selectorDenied": "F05_CAL_OBSERVATION_SELECTOR_IDENTITY",
+        "modelDenied": "F05_CAL_SCOPE_MODEL_IDENTITY",
+        "exactCalibrationScope": "e0798b02c7c66644624d37255519c62ce69660fd0b90cd09f05519cf38ff41db",
+        "controlledOutcomeProtocol": "ENGINEERING_ONLY_AFTER_FREEZE_FOUR_OF_FIVE",
+        "calibrationModel": "caca1ec7ed94568a69efd8c23bb858fd5a9d27efa5c44567c10a22b8b3adb0a4",
+        "settledCalibrationLabels": 241,
+        "calibrationQualityState": "CALIBRATION_QUALIFIED",
+        "calibrationQualityReason": "",
+        "fitLast": "202611250641",
+        "embargo": "202611250642",
+        "validationFirst": "202611250643",
+        "validationLast": "202611250762"
+      }
+    },
+    "modern-mainline": {
+      "status": "FAILED",
+      "issue": "R344-043",
+      "stage": "FORMAL_CAPTURE_TRANSACTION",
+      "observed": "R958_EVAL_FREEZE_COMMIT_FAILED"
+    },
+    "incumbent-settlement": {
+      "status": "VERIFIED",
+      "assertions": 24,
+      "readback": {
+        "settledResult": "WIN",
+        "tradeId": 1,
+        "target": "202610310241",
+        "predictionProof": "15442025b0b1df6e7e91b0442fc8e99d8ec370c91fa51b34d6afd38c4f9a27d7",
+        "authorization": "V51AUTH|05c4fb4c980b402ee19a0673c634ce34b8b566651a1649a26b3985dadc85f560|150bf1a6509735a98eba18d4c4f2342d0a210c18371f0da914db28d995934493|ce58f3f60ea402deb5b3a1b92d2a97ef4ee31e3d04efe6a7118b181f37d3f786|BET|NONE|1796366212423|eed536a0c920e0da0ef3b96ec59ea10fc75591bbe7653c8192de6729a438ec8f",
+        "settlement": "aee0095bc1144247751f4a31877b5da0df6010c42544d0177cd5a9a9323fb9e2",
+        "terminalAt": 1796366270764,
+        "duplicateDecision": "SHADOW",
+        "processId": 2729
+      }
+    },
+    "incumbent-restart": {
+      "status": "VERIFIED",
+      "assertions": 7,
+      "readback": {
+        "target": "202610310241",
+        "tradeId": 1,
+        "settlement": "aee0095bc1144247751f4a31877b5da0df6010c42544d0177cd5a9a9323fb9e2",
+        "terminalAt": 1796366270764,
+        "processId": 2786
+      }
+    },
+    "factory-registered": {
+      "status": "VERIFIED",
+      "assertions": 495,
+      "readback": {
+        "registry": {
+          "version": "R31_RISK_REGISTRY_1",
+          "currentRealAuthority": "R27_GATE_V1",
+          "realPermission": false,
+          "naturalQuality": "NOT_PROVEN_SYNTHETIC_ONLY",
+          "binding": "94f1a596c0e5c34338c0c9f8718e5f73eee9659bf08c8256a51fc1b7292ddb4e",
+          "completedOriginalTrials": 120,
+          "contractHash": "c307c43c1858887bf4e47cfea23132c485436b8978c530de92898dc4f5cf4bba",
+          "contractId": "R31_FULL_FACTORY_RISK_V1",
+          "failedTrials": 0,
+          "falseAlarmUpper95": 0.04870291331009751,
+          "falseAlarms": 0,
+          "issuingScope": "NEW_EXPERIMENTS_REGISTERED_UNDER_THIS_EXACT_CONTRACT_ONLY;NO_V1_OR_REAL_OVERRIDE",
+          "nullTrials": 60,
+          "plannedTrials": 120,
+          "protocolHash": "e542075fd9faf7028ffe296e5982cb43561648594d2c39c7f31d8729abd4d39f",
+          "reason": "WAIT_REGISTERED_FULL_FACTORY_VALIDATION",
+          "recordSha256": "6a6590f3ff6b6c9a64762a8ccc8a5d994c09ce906c2adbcb77c419d8ac10e66c",
+          "registeredAt": 1796366291943,
+          "signalDetections": 0,
+          "signalPowerLower95": 0,
+          "signalTrials": 20,
+          "sourceCommit": "e7533f0607c0550515c8324685c18fd38aa3f64c",
+          "state": "OBSERVE_ONLY",
+          "updatedAt": 1796366304176,
+          "validationOriginalsSha256": "dbfa7d78b76312606b10ea5feb43f4b0c38547ae5ab71cbe6f9480dc445934b7",
+          "validationPassed": false,
+          "validationReasons": [
+            "SIGNAL_POWER_LOWER95_BELOW_REGISTERED_TARGET"
+          ],
+          "registration": {
+            "binding": "94f1a596c0e5c34338c0c9f8718e5f73eee9659bf08c8256a51fc1b7292ddb4e",
+            "contract": {
+              "actRateTolerance": 0.05,
+              "applicableDevices": "REGISTERED_CURRENT_SOURCE_AND_SEMANTIC_ABI;DEVICE_ACCEPTANCE_SEPARATE",
+              "calibrationRule": "ORIGINAL_V1_ECE_LE_0.04;WORST720_GE_0.26;MAX_LOSS_STREAK_LE_6",
+              "errorBudget": 0.15,
+              "evaluationWindow": "6000_FUTURE_PERIODS_AFTER_3000_WARM_PERIODS;3_GENERATIONS;6_ARMS_X_20_SEEDS",
+              "hash": "c307c43c1858887bf4e47cfea23132c485436b8978c530de92898dc4f5cf4bba",
+              "id": "R31_FULL_FACTORY_RISK_V1",
+              "minSupport": 250,
+              "opportunityDenominator": "EVERY_REGISTERED_POLICY_TARGET_OPPORTUNITY_INCLUDING_ABSTAIN;MISSED_AND_UNKNOWN_REPORTED_SEPARATELY",
+              "powerTarget": 0.7,
+              "primaryObjective": "PAIRED_UTILITY_PER_ELIGIBLE_OPPORTUNITY",
+              "riskDefinition": "CALIBRATION_WORST_BLOCK_AND_CONTINUOUS_LOSS_RISK_WITH_UNCHANGED_V1_GATES",
+              "stopRule": "NO_REAL_BEFORE_ORIGINAL_V1_CERTIFICATE;REVOKE_ON_SOURCE_ABI_RISK_OR_DESIGN_VALIDATION_FAILURE",
+              "targetActRate": 0.15,
+              "version": "R31_EVIDENCE_CONTRACT_V1"
+            },
+            "protocolHash": "e542075fd9faf7028ffe296e5982cb43561648594d2c39c7f31d8729abd4d39f",
+            "realPermission": false,
+            "registeredAt": 1796366291943,
+            "registrationBoundary": "COMMITTED_BEFORE_FIRST_FACTORY_STEP",
+            "sourceCommit": "e7533f0607c0550515c8324685c18fd38aa3f64c",
+            "version": "R31_RISK_REGISTRY_1"
+          },
+          "registrationSha256": "7463c5c6bb86457e53e6d45aa2b32808f3ac0f899e424cc45d9e6d093a842599",
+          "revoked": false,
+          "opportunities": {
+            "scope": "BOUNDED_CURRENT_V1_EXPERIMENT_OPPORTUNITIES;NOT_R31_FORMAL_EVIDENCE",
+            "maximumRows": 2048,
+            "state": "NO_REGISTERED_EXPERIMENT"
+          }
+        },
+        "factorySummarySha256": "11856ef92b986829281f8c8b12ec392370248c1539750460576bbe7b750edebf",
+        "rejected": [
+          "R31_CONTRACT_TRIAL_IDENTITY",
+          "R31_CONTRACT_TRIAL_LEDGER_HASH"
+        ]
+      }
+    }
+  },
+  "nextSourceCommit": "9fe93797565b36d3365a88ece8eae88518b9ac74",
+  "scope": "DEVICE_ORIGINALS_ONLY_NOT_FORMAL_ACCEPTANCE"
+}

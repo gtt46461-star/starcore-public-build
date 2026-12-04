@@ -1,0 +1,76 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R343TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.r952.R343TrainingNativeTest:
+INSTRUMENTATION_STATUS: test=originalModernPublisherReachesTheExactRuntimeAndSettlement
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"batch":"B09","run":"47272172811","sourceCommit":"e7533f0607c0550515c8324685c18fd38aa3f64c","sourceTree":"db9847fb5e9c13c9b439885ad7a05b5e85d76fbd","apkSha256":"ada0ac87a3a27b7fe22200ae19b65778077b97ac08a94f7190963a215dc94903","case":"modern-mainline","executionId":"52c94b5a75584e09b82893ad0c741bb5","caseId":"B09-modern-mainline","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R343TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.IllegalStateException: R958_EVAL_FREEZE_COMMIT_FAILED
+	at com.ethk3.novaonepro.FrozenCandidateAdapterR958.captureOneCP12(FrozenCandidateAdapterR958.java:772)
+	at com.ethk3.novaonepro.FrozenCandidateAdapterR958.captureOneCP12(FrozenCandidateAdapterR958.java:694)
+	at com.ethk3.novaonepro.FrozenCandidateAdapterR958.capture(FrozenCandidateAdapterR958.java:279)
+	at com.ethk3.novaonepro.R342QualificationTestCases.exerciseFormalWindows(R342QualificationTestCases.java:349)
+	at com.ethk3.novaonepro.R342QualificationTestCases.exerciseCompleteCalibration(R342QualificationTestCases.java:278)
+	at com.ethk3.novaonepro.R342QualificationTestCases.captureCalibration(R342QualificationTestCases.java:169)
+	at com.ethk3.novaonepro.R342QualificationTestCases.exerciseModernPublisherAndMainline(R342QualificationTestCases.java:70)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.lambda$originalModernPublisherReachesTheExactRuntimeAndSettlement$7(R343TrainingNativeTest.java:183)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest$$ExternalSyntheticLambda19.verify(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.lambda$proveCreatedFamily$10(R343TrainingNativeTest.java:351)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest$$ExternalSyntheticLambda8.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.proveCreatedFamily(R343TrainingNativeTest.java:275)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.originalModernPublisherReachesTheExactRuntimeAndSettlement(R343TrainingNativeTest.java:181)
+
+INSTRUMENTATION_STATUS: stream=
+Error in originalModernPublisherReachesTheExactRuntimeAndSettlement(com.ethk3.novaonepro.r952.R343TrainingNativeTest):
+java.lang.IllegalStateException: R958_EVAL_FREEZE_COMMIT_FAILED
+	at com.ethk3.novaonepro.FrozenCandidateAdapterR958.captureOneCP12(FrozenCandidateAdapterR958.java:772)
+	at com.ethk3.novaonepro.FrozenCandidateAdapterR958.captureOneCP12(FrozenCandidateAdapterR958.java:694)
+	at com.ethk3.novaonepro.FrozenCandidateAdapterR958.capture(FrozenCandidateAdapterR958.java:279)
+	at com.ethk3.novaonepro.R342QualificationTestCases.exerciseFormalWindows(R342QualificationTestCases.java:349)
+	at com.ethk3.novaonepro.R342QualificationTestCases.exerciseCompleteCalibration(R342QualificationTestCases.java:278)
+	at com.ethk3.novaonepro.R342QualificationTestCases.captureCalibration(R342QualificationTestCases.java:169)
+	at com.ethk3.novaonepro.R342QualificationTestCases.exerciseModernPublisherAndMainline(R342QualificationTestCases.java:70)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.lambda$originalModernPublisherReachesTheExactRuntimeAndSettlement$7(R343TrainingNativeTest.java:183)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest$$ExternalSyntheticLambda19.verify(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.lambda$proveCreatedFamily$10(R343TrainingNativeTest.java:351)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest$$ExternalSyntheticLambda8.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.proveCreatedFamily(R343TrainingNativeTest.java:275)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.originalModernPublisherReachesTheExactRuntimeAndSettlement(R343TrainingNativeTest.java:181)
+
+INSTRUMENTATION_STATUS: test=originalModernPublisherReachesTheExactRuntimeAndSettlement
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 133.554
+There was 1 failure:
+1) originalModernPublisherReachesTheExactRuntimeAndSettlement(com.ethk3.novaonepro.r952.R343TrainingNativeTest)
+java.lang.IllegalStateException: R958_EVAL_FREEZE_COMMIT_FAILED
+	at com.ethk3.novaonepro.FrozenCandidateAdapterR958.captureOneCP12(FrozenCandidateAdapterR958.java:772)
+	at com.ethk3.novaonepro.FrozenCandidateAdapterR958.captureOneCP12(FrozenCandidateAdapterR958.java:694)
+	at com.ethk3.novaonepro.FrozenCandidateAdapterR958.capture(FrozenCandidateAdapterR958.java:279)
+	at com.ethk3.novaonepro.R342QualificationTestCases.exerciseFormalWindows(R342QualificationTestCases.java:349)
+	at com.ethk3.novaonepro.R342QualificationTestCases.exerciseCompleteCalibration(R342QualificationTestCases.java:278)
+	at com.ethk3.novaonepro.R342QualificationTestCases.captureCalibration(R342QualificationTestCases.java:169)
+	at com.ethk3.novaonepro.R342QualificationTestCases.exerciseModernPublisherAndMainline(R342QualificationTestCases.java:70)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.lambda$originalModernPublisherReachesTheExactRuntimeAndSettlement$7(R343TrainingNativeTest.java:183)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest$$ExternalSyntheticLambda19.verify(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.lambda$proveCreatedFamily$10(R343TrainingNativeTest.java:351)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest$$ExternalSyntheticLambda8.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.proveCreatedFamily(R343TrainingNativeTest.java:275)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.originalModernPublisherReachesTheExactRuntimeAndSettlement(R343TrainingNativeTest.java:181)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

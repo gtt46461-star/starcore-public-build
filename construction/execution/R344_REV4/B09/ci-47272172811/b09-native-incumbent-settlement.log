@@ -1,0 +1,29 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B09QualificationNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.R344B09QualificationNativeTest:
+INSTRUMENTATION_STATUS: test=incumbentCertifiedLaneCommitsAndSettlesItsTradeOnce
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"batch":"B09","run":"47272172811","sourceCommit":"e7533f0607c0550515c8324685c18fd38aa3f64c","sourceTree":"db9847fb5e9c13c9b439885ad7a05b5e85d76fbd","apkSha256":"ada0ac87a3a27b7fe22200ae19b65778077b97ac08a94f7190963a215dc94903","case":"incumbent-settlement","executionId":"07916b51c1c248d7b56bc50809866e80","caseId":"B09-incumbent-settlement","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Readback={"batch":"B09","run":"47272172811","sourceCommit":"e7533f0607c0550515c8324685c18fd38aa3f64c","sourceTree":"db9847fb5e9c13c9b439885ad7a05b5e85d76fbd","apkSha256":"ada0ac87a3a27b7fe22200ae19b65778077b97ac08a94f7190963a215dc94903","case":"incumbent-settlement","executionId":"07916b51c1c248d7b56bc50809866e80","caseId":"B09-incumbent-settlement","dataScope":{"role":"ENGINEERING_INCUMBENT_SU2","target":"202610310241","cutoff":1796366270745,"databaseIdentity":"21355ea8-d402-4d26-bedf-0d447777a7d9","notApplicableReason":""},"readback":{"settledResult":"WIN","tradeId":1,"target":"202610310241","predictionProof":"15442025b0b1df6e7e91b0442fc8e99d8ec370c91fa51b34d6afd38c4f9a27d7","authorization":"V51AUTH|05c4fb4c980b402ee19a0673c634ce34b8b566651a1649a26b3985dadc85f560|150bf1a6509735a98eba18d4c4f2342d0a210c18371f0da914db28d995934493|ce58f3f60ea402deb5b3a1b92d2a97ef4ee31e3d04efe6a7118b181f37d3f786|BET|NONE|1796366212423|eed536a0c920e0da0ef3b96ec59ea10fc75591bbe7653c8192de6729a438ec8f","settlement":"aee0095bc1144247751f4a31877b5da0df6010c42544d0177cd5a9a9323fb9e2","terminalAt":1796366270764,"duplicateDecision":"SHADOW","processId":2729}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"batch":"B09","run":"47272172811","sourceCommit":"e7533f0607c0550515c8324685c18fd38aa3f64c","sourceTree":"db9847fb5e9c13c9b439885ad7a05b5e85d76fbd","apkSha256":"ada0ac87a3a27b7fe22200ae19b65778077b97ac08a94f7190963a215dc94903","case":"incumbent-settlement","executionId":"07916b51c1c248d7b56bc50809866e80","caseId":"B09-incumbent-settlement","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":24,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B09QualificationNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=incumbentCertifiedLaneCommitsAndSettlesItsTradeOnce
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 79.21
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1

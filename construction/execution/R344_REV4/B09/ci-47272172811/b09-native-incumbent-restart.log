@@ -1,0 +1,29 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B09QualificationNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.R344B09QualificationNativeTest:
+INSTRUMENTATION_STATUS: test=incumbentSettlementSurvivesRealProcessRestart
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"batch":"B09","run":"47272172811","sourceCommit":"e7533f0607c0550515c8324685c18fd38aa3f64c","sourceTree":"db9847fb5e9c13c9b439885ad7a05b5e85d76fbd","apkSha256":"ada0ac87a3a27b7fe22200ae19b65778077b97ac08a94f7190963a215dc94903","case":"incumbent-restart","executionId":"7737931177044b5f9db2b244c543e2c3","caseId":"B09-incumbent-restart","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Readback={"batch":"B09","run":"47272172811","sourceCommit":"e7533f0607c0550515c8324685c18fd38aa3f64c","sourceTree":"db9847fb5e9c13c9b439885ad7a05b5e85d76fbd","apkSha256":"ada0ac87a3a27b7fe22200ae19b65778077b97ac08a94f7190963a215dc94903","case":"incumbent-restart","executionId":"7737931177044b5f9db2b244c543e2c3","caseId":"B09-incumbent-restart","dataScope":{"role":"ENGINEERING_INCUMBENT_SU2","target":null,"cutoff":null,"databaseIdentity":"21355ea8-d402-4d26-bedf-0d447777a7d9","notApplicableReason":"read-only identity of the reopened real-type engineering trade"},"readback":{"target":"202610310241","tradeId":1,"settlement":"aee0095bc1144247751f4a31877b5da0df6010c42544d0177cd5a9a9323fb9e2","terminalAt":1796366270764,"processId":2786}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"batch":"B09","run":"47272172811","sourceCommit":"e7533f0607c0550515c8324685c18fd38aa3f64c","sourceTree":"db9847fb5e9c13c9b439885ad7a05b5e85d76fbd","apkSha256":"ada0ac87a3a27b7fe22200ae19b65778077b97ac08a94f7190963a215dc94903","case":"incumbent-restart","executionId":"7737931177044b5f9db2b244c543e2c3","caseId":"B09-incumbent-restart","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":7,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B09QualificationNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=incumbentSettlementSurvivesRealProcessRestart
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 0.181
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1

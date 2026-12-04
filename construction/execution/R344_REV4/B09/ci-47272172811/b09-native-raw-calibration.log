@@ -1,0 +1,29 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R343TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.r952.R343TrainingNativeTest:
+INSTRUMENTATION_STATUS: test=freshlyFrozenFamilyStartsRawCalibrationWithoutAFormalWindow
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"batch":"B09","run":"47272172811","sourceCommit":"e7533f0607c0550515c8324685c18fd38aa3f64c","sourceTree":"db9847fb5e9c13c9b439885ad7a05b5e85d76fbd","apkSha256":"ada0ac87a3a27b7fe22200ae19b65778077b97ac08a94f7190963a215dc94903","case":"raw-calibration","executionId":"88c15a1df60846b78e0aac2f35c83268","caseId":"B09-raw-calibration","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Readback={"batch":"B09","run":"47272172811","sourceCommit":"e7533f0607c0550515c8324685c18fd38aa3f64c","sourceTree":"db9847fb5e9c13c9b439885ad7a05b5e85d76fbd","apkSha256":"ada0ac87a3a27b7fe22200ae19b65778077b97ac08a94f7190963a215dc94903","case":"raw-calibration","executionId":"88c15a1df60846b78e0aac2f35c83268","caseId":"B09-raw-calibration","dataScope":{"role":"ENGINEERING_SYNTHETIC","target":"202611250762","cutoff":1795651200000,"databaseIdentity":"38e8b12b-cc84-40f3-ae19-cc82fe0577bc","notApplicableReason":""},"readback":{"numericUpdates":349,"developmentReceipt":"ad3ff27ef91fbc821c48ece2566f2fd1b94d998140126dca5b8006dddc8df840","evaluationFreeze":"1605e7f279b5834faea38aa29a7d5946ed40cbb1c828503a9052c3c4a06b0720","rawStudy":"07142cc14665998ec526d9e7c36ec187ef7008621c8da54cae680ca32422005e","rawPredraw":"757edafc9a70acf9575a214f0c1230358605cf45f60c3ea2f5d3b08ae7081551","frozenArtifact":"079c00144ea6caeda14360ad1661880ed3ed64dcc325cba1bb4a78e8cb030b36","rawTarget":"202611250522","formalCounts":{"research_fixed_window_r932":0,"research_fixed_pair_r932":0,"research_certificate_r929":0,"real_trade_ledger":0},"calibrationModel":"6914fc01b5286156091eaf9a5ea6c6261f7706638bf9b0e9728674c7129a0b07","settledCalibrationLabels":241,"calibrationQualityState":"FITTED_BUT_NOT_QUALIFIED","calibrationQualityReason":"CALIBRATION_QUALITY_BLOCKED","fitLast":"202611250641","embargo":"202611250642","validationFirst":"202611250643","validationLast":"202611250762"}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"batch":"B09","run":"47272172811","sourceCommit":"e7533f0607c0550515c8324685c18fd38aa3f64c","sourceTree":"db9847fb5e9c13c9b439885ad7a05b5e85d76fbd","apkSha256":"ada0ac87a3a27b7fe22200ae19b65778077b97ac08a94f7190963a215dc94903","case":"raw-calibration","executionId":"88c15a1df60846b78e0aac2f35c83268","caseId":"B09-raw-calibration","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":536,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R343TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=freshlyFrozenFamilyStartsRawCalibrationWithoutAFormalWindow
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 113.894
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1

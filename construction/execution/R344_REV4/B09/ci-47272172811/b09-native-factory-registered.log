@@ -1,0 +1,29 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B09QualificationNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.R344B09QualificationNativeTest:
+INSTRUMENTATION_STATUS: test=registersAllCurrentSourceFactoryOriginalsAndRefusesSubstitutions
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"batch":"B09","run":"47272172811","sourceCommit":"e7533f0607c0550515c8324685c18fd38aa3f64c","sourceTree":"db9847fb5e9c13c9b439885ad7a05b5e85d76fbd","apkSha256":"ada0ac87a3a27b7fe22200ae19b65778077b97ac08a94f7190963a215dc94903","case":"factory-registered","executionId":"41dea4a89dc149e88510377f8862eccb","caseId":"B09-factory-registered","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Readback={"batch":"B09","run":"47272172811","sourceCommit":"e7533f0607c0550515c8324685c18fd38aa3f64c","sourceTree":"db9847fb5e9c13c9b439885ad7a05b5e85d76fbd","apkSha256":"ada0ac87a3a27b7fe22200ae19b65778077b97ac08a94f7190963a215dc94903","case":"factory-registered","executionId":"41dea4a89dc149e88510377f8862eccb","caseId":"B09-factory-registered","dataScope":{"role":"ENGINEERING_SYNTHETIC","target":null,"cutoff":null,"databaseIdentity":"07e695e9-3bc5-44b8-bba0-519de74daaf0","notApplicableReason":"host originals from the installed source and original Android registry writer"},"readback":{"registry":{"version":"R31_RISK_REGISTRY_1","currentRealAuthority":"R27_GATE_V1","realPermission":false,"naturalQuality":"NOT_PROVEN_SYNTHETIC_ONLY","binding":"94f1a596c0e5c34338c0c9f8718e5f73eee9659bf08c8256a51fc1b7292ddb4e","completedOriginalTrials":120,"contractHash":"c307c43c1858887bf4e47cfea23132c485436b8978c530de92898dc4f5cf4bba","contractId":"R31_FULL_FACTORY_RISK_V1","failedTrials":0,"falseAlarmUpper95":0.04870291331009751,"falseAlarms":0,"issuingScope":"NEW_EXPERIMENTS_REGISTERED_UNDER_THIS_EXACT_CONTRACT_ONLY;NO_V1_OR_REAL_OVERRIDE","nullTrials":60,"plannedTrials":120,"protocolHash":"e542075fd9faf7028ffe296e5982cb43561648594d2c39c7f31d8729abd4d39f","reason":"WAIT_REGISTERED_FULL_FACTORY_VALIDATION","recordSha256":"6a6590f3ff6b6c9a64762a8ccc8a5d994c09ce906c2adbcb77c419d8ac10e66c","registeredAt":1796366291943,"signalDetections":0,"signalPowerLower95":0,"signalTrials":20,"sourceCommit":"e7533f0607c0550515c8324685c18fd38aa3f64c","state":"OBSERVE_ONLY","updatedAt":1796366304176,"validationOriginalsSha256":"dbfa7d78b76312606b10ea5feb43f4b0c38547ae5ab71cbe6f9480dc445934b7","validationPassed":false,"validationReasons":["SIGNAL_POWER_LOWER95_BELOW_REGISTERED_TARGET"],"registration":{"binding":"94f1a596c0e5c34338c0c9f8718e5f73eee9659bf08c8256a51fc1b7292ddb4e","contract":{"actRateTolerance":0.05,"applicableDevices":"REGISTERED_CURRENT_SOURCE_AND_SEMANTIC_ABI;DEVICE_ACCEPTANCE_SEPARATE","calibrationRule":"ORIGINAL_V1_ECE_LE_0.04;WORST720_GE_0.26;MAX_LOSS_STREAK_LE_6","errorBudget":0.15,"evaluationWindow":"6000_FUTURE_PERIODS_AFTER_3000_WARM_PERIODS;3_GENERATIONS;6_ARMS_X_20_SEEDS","hash":"c307c43c1858887bf4e47cfea23132c485436b8978c530de92898dc4f5cf4bba","id":"R31_FULL_FACTORY_RISK_V1","minSupport":250,"opportunityDenominator":"EVERY_REGISTERED_POLICY_TARGET_OPPORTUNITY_INCLUDING_ABSTAIN;MISSED_AND_UNKNOWN_REPORTED_SEPARATELY","powerTarget":0.7,"primaryObjective":"PAIRED_UTILITY_PER_ELIGIBLE_OPPORTUNITY","riskDefinition":"CALIBRATION_WORST_BLOCK_AND_CONTINUOUS_LOSS_RISK_WITH_UNCHANGED_V1_GATES","stopRule":"NO_REAL_BEFORE_ORIGINAL_V1_CERTIFICATE;REVOKE_ON_SOURCE_ABI_RISK_OR_DESIGN_VALIDATION_FAILURE","targetActRate":0.15,"version":"R31_EVIDENCE_CONTRACT_V1"},"protocolHash":"e542075fd9faf7028ffe296e5982cb43561648594d2c39c7f31d8729abd4d39f","realPermission":false,"registeredAt":1796366291943,"registrationBoundary":"COMMITTED_BEFORE_FIRST_FACTORY_STEP","sourceCommit":"e7533f0607c0550515c8324685c18fd38aa3f64c","version":"R31_RISK_REGISTRY_1"},"registrationSha256":"7463c5c6bb86457e53e6d45aa2b32808f3ac0f899e424cc45d9e6d093a842599","revoked":false,"opportunities":{"scope":"BOUNDED_CURRENT_V1_EXPERIMENT_OPPORTUNITIES;NOT_R31_FORMAL_EVIDENCE","maximumRows":2048,"state":"NO_REGISTERED_EXPERIMENT"}},"factorySummarySha256":"11856ef92b986829281f8c8b12ec392370248c1539750460576bbe7b750edebf","rejected":["R31_CONTRACT_TRIAL_IDENTITY","R31_CONTRACT_TRIAL_LEDGER_HASH"]}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"batch":"B09","run":"47272172811","sourceCommit":"e7533f0607c0550515c8324685c18fd38aa3f64c","sourceTree":"db9847fb5e9c13c9b439885ad7a05b5e85d76fbd","apkSha256":"ada0ac87a3a27b7fe22200ae19b65778077b97ac08a94f7190963a215dc94903","case":"factory-registered","executionId":"41dea4a89dc149e88510377f8862eccb","caseId":"B09-factory-registered","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":495,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B09QualificationNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=registersAllCurrentSourceFactoryOriginalsAndRefusesSubstitutions
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 32.094
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1
