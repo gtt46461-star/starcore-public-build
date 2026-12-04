@@ -1,0 +1,21 @@
+{
+  "scope": "HOST_PRECHECK_USING_ACCEPTED_B10",
+  "apkSha256": "a725fd3ceec058a3143824170178be7ca01723a89884a67f18ac97000b507300",
+  "tested": {
+    "wrong-version": {
+      "expected": "B11_APK_VERSION_CODE",
+      "observed": "B11_APK_VERSION_CODE",
+      "exitCode": 1
+    },
+    "changed-zip-member": {
+      "expected": "B11_APK_ZIP_MEMBER_BYTES",
+      "observed": "B11_APK_ZIP_MEMBER_BYTES",
+      "exitCode": 1
+    },
+    "wrong-certificate": {
+      "expected": "B11_ORIGINAL_CERTIFICATE",
+      "observed": "B11_ORIGINAL_CERTIFICATE",
+      "exitCode": 1
+    }
+  }
+}

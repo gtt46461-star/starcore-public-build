@@ -1,0 +1,109 @@
+{
+  "mode": "RELEASE",
+  "sourceCommit": "80ed1895caee6cfc0b10b8fc004788580e2a88eb",
+  "sourceTree": "ba58930e6840787643c8822b2cdba4307b098d0a",
+  "fileMap": {
+    "app/src/androidTest/java/com/ethk3/novaonepro/R344B11DeliveryNativeTest.java": {
+      "issueIds": [
+        "R344-046"
+      ],
+      "reason": "通过真实安装包和原BuildIdentity入口提交并只读重开运行时身份。",
+      "blob": "eb3a0ca906ce1ced3137207bcdb871f27f99fd75"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ReleaseManifestR926.java": {
+      "issueIds": [
+        "R344-046"
+      ],
+      "reason": "原四项版本事务和B11执行绑定生成，保留原签名与包名。",
+      "blob": "8dcb5ec9a7ee9321215337ff455dfecc52159a98"
+    },
+    "app/src/test/java/com/ethk3/novaonepro/R344B11DeliveryContractTest.java": {
+      "issueIds": [
+        "R344-046"
+      ],
+      "reason": "核原版本生成的身份及错误身份拒绝。",
+      "blob": "2b6ae769ee613daf6fd84ee90dba9e7aa88fb0f0"
+    },
+    "release/field211_execution_policy.json": {
+      "issueIds": [
+        "R344-046"
+      ],
+      "reason": "原四项版本事务和B11执行绑定生成，保留原签名与包名。",
+      "blob": "3af66e84d01c543c93a4523b3415510880c2207a"
+    },
+    "release/field211_plan_binding.json": {
+      "issueIds": [
+        "R344-046"
+      ],
+      "reason": "原四项版本事务和B11执行绑定生成，保留原签名与包名。",
+      "blob": "94d7e8820b8e63fa79e07a4a13a1a1e99c2c09d5"
+    },
+    "release/release_identity.properties": {
+      "issueIds": [
+        "R344-046"
+      ],
+      "reason": "原四项版本事务和B11执行绑定生成，保留原签名与包名。",
+      "blob": "8c0914abb7808fe8c59b736b628cf9853447b333"
+    },
+    "release/release_manifest.json": {
+      "issueIds": [
+        "R344-046"
+      ],
+      "reason": "原四项版本事务和B11执行绑定生成，保留原签名与包名。",
+      "blob": "5f98fba58ec2e8579379a3fb96493d9b65460cd2"
+    },
+    "tools/r342/ci_candidate_tests.py": {
+      "issueIds": [
+        "R344-046"
+      ],
+      "reason": "沿原入口复核B10至最终版的签名覆盖安装、保留记录、清库反例、唯一决策及报告读回。",
+      "blob": "f4c9a154166708bb57dd4460263ff0d784417d2b"
+    },
+    "tools/r344/b11_delivery_cases.py": {
+      "issueIds": [
+        "R344-046"
+      ],
+      "reason": "读回全部已签前序源码和签收，重开正式APK及原调度。复核最终身份、SAF、报告诊断、真实主链与具名反例。",
+      "blob": "101103d3d39658d75a3070054d1f262b5342f923"
+    },
+    "tools/r344/build_identity.py": {
+      "issueIds": [
+        "R344-046"
+      ],
+      "reason": "B11的签名原件接入原构建、包封及发布内容验收。",
+      "blob": "fa0f6dcf75893e4d71e96c5975170e270e0d8ada"
+    },
+    "tools/r344/case_catalog.py": {
+      "issueIds": [
+        "R344-046"
+      ],
+      "reason": "登记R344-046及本批实际原件执行器，继续核共用来源清单。",
+      "blob": "7d223414aa7561b0e96d8eab60fc5ef2797729c1"
+    },
+    "verification/r36-stubs/com/ethk3/novaonepro/BuildConfig.java": {
+      "issueIds": [
+        "R344-046"
+      ],
+      "reason": "原四项版本事务和B11执行绑定生成，保留原签名与包名。",
+      "blob": "97098668a1c037ec4eec7653c5700db8ea96bb97"
+    }
+  },
+  "issues": {
+    "R344-046": {
+      "originIds": [
+        "G02"
+      ],
+      "productionMethods": [
+        "tools/r342/ci_candidate_tests.py::observe_signed_predecessor_upgrades",
+        "tools/r342/ci_candidate_tests.py::verify_previous_field211_upgrade",
+        "tools/r344/b11_delivery_cases.py::read_previous_receipts",
+        "tools/r344/b11_delivery_cases.py::download_history",
+        "tools/r344/b11_delivery_cases.py::collect_host_history",
+        "tools/r344/b11_delivery_cases.py::project_formal_originals",
+        "tools/r344/build_identity.py::signed_originals",
+        "tools/r344/case_catalog.py::catalog"
+      ],
+      "observedChange": "累计交付绑定每批真实签收与可下载原签名APK，经原正式调度构建并验最终源码、原件、覆盖安装、诊断报告和公开下载。"
+    }
+  }
+}
