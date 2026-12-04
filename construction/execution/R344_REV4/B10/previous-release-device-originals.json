@@ -1,0 +1,43 @@
+{
+  "artifactId": "15851803765",
+  "archiveSha256": "20783e95c37be56312c3309974fe690064f61e4090820410a1bd6f6487b0c58e",
+  "sourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+  "apkSha256": "2efbf95b1c10d3edd02c496616236a830dcda90554f7496de6a3d60d3774d9e5",
+  "reportScenarios": [
+    "budget",
+    "fiveExports",
+    "lowSpace",
+    "nativePressure",
+    "zip"
+  ],
+  "upgradeTables": [
+    "draws",
+    "r26_certificate_protocol",
+    "r26_certificate_revocation",
+    "r27_holdout_exposure",
+    "r341_observation_database",
+    "v48_model_artifact",
+    "v57_batch34_alpha_ledger_r930"
+  ],
+  "nativeCases": [
+    "clock",
+    "factory-registered",
+    "incumbent-restart",
+    "incumbent-settlement",
+    "modern-mainline",
+    "publisher-reject",
+    "qualified-calibration",
+    "raw-calibration",
+    "registry"
+  ],
+  "guardTests": 50,
+  "hashes": {
+    "b02-field211-predecessor-upgrade.json": "85b005828f9444457b57d1d8e9ba28ec3ea9caf33d26d1dafeed749f5ef251ab",
+    "b01-scenario-outcomes.json": "59d4913887ec1d647d4672b6860638edc98f617fa04c3383be465ff494b56193",
+    "b09-native-readbacks.json": "b99238fcb026c3127e26f42b367433d91e7f59fd58cdad039c72adf0939c0d21",
+    "A-B10-01b-selector-compatibility.json": "1fd16943207dfa3955f8e4c7edd471e6e40e7edf5255ac3a306f722ccefda86f",
+    "A-B10-01b-events.json": "499a98858a3099f2351107261421367b12747b269abbe09075afd542fafd9672",
+    "guard-regressions.json": "45e50b3910f2123163f9cf295e0b90790cc434ca88df3df9a432e8c7cc932ad2",
+    "lint-release-receipt.json": "b975604592c4572070d6fcd302bee1c4f18e1f4bd84f177efff24f31ea98af29"
+  }
+}
