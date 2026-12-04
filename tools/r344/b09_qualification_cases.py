@@ -120,6 +120,9 @@ def native_readback(raw, case, expected):
                     and values["peerHistoryWait"].startswith("HELD:FREQUENCY:WAIT_HISTORY|required=541|actual=520|")
                     and values["peerHistoryAppended"]==21
                     and values["modernComparedModelBindings"]==2
+                    and values["modernShadowTerminals"]==360
+                    and len(values["modernMatrixViews"])==32
+                    and all(digest(h) for h in values["modernMatrixViews"].values())
                     and values["modernPublishedCertificates"]==values["modernEligibleSameTarget"]==2
                     and values["modernTradeId"]>0
                     and values["modernChoiceCount"]==1 and values["openedReplay"]!="BET"
@@ -209,7 +212,7 @@ def observe_native(serial, build, output, factory=None, *, modern_only=False):
                 result.check_returncode()
                 write_json(output/"b09-incumbent-process-stop.json",
                            dict(candidate, argv=stop, exitCode=result.returncode, sha256=sha(result.stdout)))
-            timeout=1800 if case=="modern-mainline" else 900
+            timeout=3300 if case=="modern-mainline" else 900
             process = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout)
             code = process.returncode
             (output/name).write_bytes(process.stdout)

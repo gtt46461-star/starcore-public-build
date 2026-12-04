@@ -6,6 +6,9 @@ import android.database.Cursor;
 import android.database.DatabaseUtils;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.SystemClock;
+import com.ethk3.novaonepro.strategyv2.RuntimeSchemaR26;
+import com.ethk3.novaonepro.strategyv2.SchemaR27;
+import com.ethk3.novaonepro.strategyv2.StrategySchemaSU2;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -335,20 +338,42 @@ public final class R342QualificationTestCases {
                                                FrozenCandidateAdapterR958.Frozen peer,String base,String issue,
                                                String bundle,String selector) throws Exception {
         SQLiteDatabase db=store.readable();
+        store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
+                DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.MIGRATION,"B09_FORMAL_OWNER_SCHEMA"),
+                tx -> {
+                    RuntimeSchemaR26.ensure(tx);
+                    StrategySchemaSU2.ensure(tx);
+                    SchemaR27.ensure(tx);
+                    return null;
+                });
+        checks.require(BuildIdentity.isBetCompatible(BuildIdentity.verifyAndPersist(store.contextForR26(),store)),
+                "exact APK identity permits verification of the original runtime");
         String key="algorithm:"+frozen.id;
         String peerKey="algorithm:"+peer.id;
         Random outcomes=new Random(344043360L);
+        SettlementEngine settlement=new SettlementEngine();
+        String first=issue;
         for(int i=0;i<360;i++) {
             String target=issue;
+            Models.Draw previous=store.getLatestDraw();
+            checks.require(previous!=null&&base.equals(previous.issue),"formal opportunity uses the latest original draw");
+            long cutoff=TargetIssueResolver.predrawDeadlineWallR20261008(previous);
+            V51RuntimeOrchestrator.OutcomeR36 shadow=runOriginalAnalysis(store,checks,base,target,cutoff,
+                    "B09_FORMAL_SHADOW");
+            checks.require(shadow.runtime.authorized.action!=V51Enums.DecisionAction.BET,
+                    "unqualified formal observations do not authorize real actions");
+            DeferredEvidenceSnapshotR36.Snapshot snapshot=readOriginalSnapshot(db,target,shadow.snapshotHash,checks);
+            FixedResearchWindowR932.freezeChampion(store,snapshot);
+            checks.equal(1L,DatabaseUtils.longForQuery(db,"SELECT count(*) FROM "+FixedResearchWindowR932.CHAMPION
+                    +" WHERE target_issue=? AND bundle_hash=? AND selection_hash=? AND input_hash=?",
+                    new String[]{target,bundle,selector,snapshot.recordHash}),"reopen original independent champion");
             store.coordinatorR36().runAtomicWriteOrThrowF01("ENGINEERING_B09_FORMAL_ROSTER",tx -> {
-                putFixtureChampion(tx,target,bundle,selector);
                 ArrayList<GlobalResearchScheduleR932.Candidate> admitted=new ArrayList<>();
                 GlobalResearchScheduleR932.add(tx,admitted,target,key,frozen.ast.family.name(),frozen.structure,"B");
                 GlobalResearchScheduleR932.add(tx,admitted,target,peerKey,peer.ast.family.name(),peer.structure,"B");
-                GlobalResearchScheduleR932.freeze(tx,target,championInput(target),admitted);
+                GlobalResearchScheduleR932.freeze(tx,target,shadow.snapshotHash,admitted);
                 return 0;
             });
-            DeferredEvidenceSnapshotR36.Snapshot snapshot=captureSnapshot(target,base,bundle);
             int captured;
             try {
                 captured=FrozenCandidateAdapterR958.capture(store,snapshot);
@@ -383,6 +408,17 @@ public final class R342QualificationTestCases {
             Models.Draw draw=engineeringDraw(target,outcomes);
             applyPredeclaredOutcome(db,FixedResearchWindowR932.PAIR,"window_id",windows.get(key),windows.get(peerKey),draw,i);
             checks.equal(1,store.saveDraws(List.of(draw)),"canonical formal test draw after paired freeze");
+            SettlementEngine.SettlementReport settled=settlement.settleFastByLatestDraw(store,draw);
+            SettlementTaskStoreR36.Terminal terminal=SettlementTaskStoreR36.terminal(store,target);
+            checks.require(terminal!=null&&SettlementTaskStoreR36.COMPLETED.equals(terminal.status)
+                            &&terminal.settlementHash.matches("[0-9a-f]{64}"),
+                    "original shadow settlement joins the formal matrix source: "+target+"|"+settled.detail);
+            if(i==0){
+                android.os.Bundle stage=new android.os.Bundle();
+                stage.putString("r344ModernPhase","FIRST_ORIGINAL_SHADOW_TERMINAL|target="+target
+                        +"|settlement="+terminal.settlementHash);
+                androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().sendStatus(2,stage);
+            }
             if(i%12==11){
                 FixedResearchWindowR932.maintain(store);
                 drainFormalMatrices(store,144);
@@ -402,6 +438,31 @@ public final class R342QualificationTestCases {
             base=issue;
             issue=TargetIssueResolver.next(issue).targetIssue;
         }
+        long shadowTerminals=DatabaseUtils.longForQuery(db,"SELECT count(*) FROM "+DbHelper.TABLE_R35_SHADOW_OBSERVATION
+                +" o JOIN "+DbHelper.TABLE_R36_SETTLEMENT_TASK+" t ON t.target_issue=o.target_issue"
+                +" WHERE o.target_issue BETWEEN ? AND ? AND o.pre_draw_frozen=1 AND o.settled=1"
+                +" AND o.decision_action<>'BET' AND t.status='COMPLETED'",new String[]{first,base});
+        checks.equal(360L,shadowTerminals,"all original formal opportunities remain shadow-only and settled");
+        checks.equal(0L,DatabaseUtils.longForQuery(db,"SELECT count(*) FROM "+DbHelper.TABLE_TRADES
+                +" WHERE target_issue BETWEEN ? AND ? AND stat_scope=?",new String[]{first,base,AppConfig.STAT_SCOPE_REAL_TRADE}),
+                "reserved Future observations did not populate the real trade scope");
+        checks.record("modernShadowTerminals",shadowTerminals);
+        Map<String,String> matrixViews=new LinkedHashMap<>();
+        for(FrozenCandidateAdapterR958.Frozen candidate:List.of(frozen,peer)){
+            try {
+                Map<String,com.ethk3.novaonepro.r952.MatrixPolicyViewsCP12.View> views=
+                        com.ethk3.novaonepro.r952.MatrixPolicyViewsCP12.readAtCP12(db,candidate.structure,base);
+                checks.equal(16,views.size(),"four views for each of the four original policy matrices");
+                for(Map.Entry<String,com.ethk3.novaonepro.r952.MatrixPolicyViewsCP12.View> view:views.entrySet())
+                    matrixViews.put(candidate.id+"/"+view.getKey(),view.getValue().viewHash);
+            } catch(RuntimeException missing) {
+                throw new IllegalStateException("B09_FORMAL_MATRICES|endpoint="+base
+                        +"|shadowTerminals="+shadowTerminals+"|candidate="+candidate.id
+                        +"|matrixBlocker="+store.getState("cp12_matrix_blocker","")
+                        +"|publisher="+FixedWindowCertificatePublisherR932.report(store),missing);
+            }
+        }
+        checks.record("modernMatrixViews",matrixViews);
         checks.equal(360L,DatabaseUtils.longForQuery(db,"SELECT count(*) FROM "+FixedResearchWindowR932.PAIR
                 +" p JOIN "+FixedResearchWindowR932.WINDOW+" w ON w.window_id=p.window_id"
                 +" WHERE w.candidate_key=? AND p.candidate_hit IN (0,1)",new String[]{key}),
@@ -435,6 +496,60 @@ public final class R342QualificationTestCases {
         }
     }
 
+    private static DeferredEvidenceSnapshotR36.Snapshot readOriginalSnapshot(SQLiteDatabase db,String target,
+                            String expected,Field173NativeEvidence.Checks checks) {
+        try(Cursor row=db.rawQuery("SELECT snapshot_blob,snapshot_hash FROM "+DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB
+                +" WHERE target_issue=? AND snapshot_blob IS NOT NULL",new String[]{target})){
+            checks.require(row.moveToFirst(),"original deferred snapshot is durable");
+            byte[] body=row.getBlob(0);
+            checks.equal(expected,row.getString(1),"analysis and deferred original agree");
+            checks.equal(expected,DeferredEvidenceSnapshotR36.sha256(body),"original snapshot SHA-256");
+            checks.require(!row.moveToNext(),"single snapshot for the target");
+            return DeferredEvidenceSnapshotR36.decodeCached(body,expected);
+        }
+    }
+
+    private static V51RuntimeOrchestrator.OutcomeR36 runOriginalAnalysis(DbStore store,
+                        Field173NativeEvidence.Checks checks,String base,String target,long cutoff,String reason)
+            throws Exception {
+        String source=FetchLedgerR925.begin(store,"SYNTHETIC_FIXTURE","https://127.0.0.1/ENGINEERING_MODERN_PREDRAW");
+        checks.require(!source.isEmpty(),"original source owner registered the isolated fixture input");
+        ApiClient.RawHttpResult raw=new ApiClient.RawHttpResult();
+        raw.ok=true;
+        raw.httpCode=200;
+        raw.body=new org.json.JSONObject().put("ENGINEERING_MODERN_PREDRAW",base).toString();
+        FetchLedgerR925.complete(store,source,1L,raw);
+        FetchLedgerR925.payload(store,source,"SYNTHETIC_FIXTURE_NOT_NETWORK_OR_NATURAL",base,true,
+                "ENGINEERING_SECTOR_ONLY");
+        AnalysisRequestStoreR36 requests=new AnalysisRequestStoreR36(store);
+        AnalysisSingleFlightR36.Request request=requests.ensurePending(base,target,cutoff,reason);
+        AnalysisSingleFlightR36.SubmitResult started=AnalysisSingleFlightR36.shared().submit(request);
+        checks.require(started.startNow&&started.lease!=null,"acquired the existing sole decision owner");
+        AnalysisSingleFlightR36.Lease lease=started.lease;
+        lease.bindCurrentThread();
+        RuntimeResourceAuditR927.Scope resources=null;
+        boolean committed=false;
+        try {
+            request=requests.claim(request,lease.ownerId,System.currentTimeMillis());
+            checks.require(request!=null,"durable target owner claimed: "+target);
+            lease.token.claimDurablePulse(System.currentTimeMillis(),true);
+            resources=RuntimeResourceAuditR927.begin(store,lease);
+            V51RuntimeInputR36 input=V51RuntimeInputR36.freeze(store.getRecentDraws(1200),request);
+            request=requests.bindHistoryHash(request,input.historyHash,lease.ownerId);
+            V51RuntimeOrchestrator.OutcomeR36 outcome=V51AutoFetchBridge.runR36(store,input,request,lease);
+            committed=outcome.commit!=null&&outcome.commit.success;
+            checks.require(committed&&outcome.runtime.success,"normal mainline commit: "+target
+                    +"|source="+store.coordinatorR36().snapshot().lastError);
+            return outcome;
+        } finally {
+            try {
+                RuntimeResourceAuditR927.finish(store,resources,committed,reason);
+            } finally {
+                AnalysisSingleFlightR36.shared().releaseAndTakeNext(lease);
+            }
+        }
+    }
+
     private static void exerciseAuthorizedModernTrade(DbStore store,Field173NativeEvidence.Checks checks,
                                                       Map<String,String> certificates,String base,String target,String bundle)
             throws Exception {
@@ -457,46 +572,12 @@ public final class R342QualificationTestCases {
             }
         }
         checks.record("modernEligibleSameTarget",certificates.size());
-        String source=FetchLedgerR925.begin(store,"SYNTHETIC_FIXTURE","https://127.0.0.1/ENGINEERING_MODERN_PREDRAW");
-        checks.require(!source.isEmpty(),"original source owner registered the isolated fixture input");
-        ApiClient.RawHttpResult raw=new ApiClient.RawHttpResult();
-        raw.ok=true;
-        raw.httpCode=200;
-        raw.body=new org.json.JSONObject().put("ENGINEERING_MODERN_PREDRAW",base).toString();
-        FetchLedgerR925.complete(store,source,1L,raw);
-        FetchLedgerR925.payload(store,source,"SYNTHETIC_FIXTURE_NOT_NETWORK_OR_NATURAL",base,true,
-                "ENGINEERING_SECTOR_ONLY");
-        AnalysisRequestStoreR36 requests=new AnalysisRequestStoreR36(store);
-        AnalysisSingleFlightR36.Request request=requests.ensurePending(base,target,cutoff,"B09_MODERN_ORIGINAL_OWNER");
-        AnalysisSingleFlightR36.SubmitResult started=AnalysisSingleFlightR36.shared().submit(request);
-        checks.require(started.startNow&&started.lease!=null,"acquired the existing sole decision owner");
-        AnalysisSingleFlightR36.Lease lease=started.lease;
-        lease.bindCurrentThread();
-        RuntimeResourceAuditR927.Scope resources=null;
-        boolean committed=false;
-        V51RuntimeOrchestrator.OutcomeR36 outcome;
-        try {
-            request=requests.claim(request,lease.ownerId,System.currentTimeMillis());
-            checks.require(request!=null,"durable target owner claimed");
-            lease.token.claimDurablePulse(System.currentTimeMillis(),true);
-            resources=RuntimeResourceAuditR927.begin(store,lease);
-            List<Models.Draw> history=store.getRecentDraws(1200);
-            V51RuntimeInputR36 input=V51RuntimeInputR36.freeze(history,request);
-            request=requests.bindHistoryHash(request,input.historyHash,lease.ownerId);
-            outcome=V51AutoFetchBridge.runR36(store,input,request,lease);
-            committed=outcome.commit!=null&&outcome.commit.success;
-            checks.require(committed&&outcome.runtime.success,"normal mainline commit");
-            checks.equal(V51Enums.DecisionAction.BET,outcome.runtime.authorized.action,
-                    "the modern certificate survives the ordinary decision gate");
-            checks.equal(V51Enums.Lane.CONTROLLED_PROBE,outcome.runtime.contract.policy.lane,
-                    "original controlled lane identity");
-        } finally {
-            try {
-                RuntimeResourceAuditR927.finish(store,resources,committed,"B09_MODERN_ORIGINAL_OWNER");
-            } finally {
-                AnalysisSingleFlightR36.shared().releaseAndTakeNext(lease);
-            }
-        }
+        V51RuntimeOrchestrator.OutcomeR36 outcome=runOriginalAnalysis(store,checks,base,target,cutoff,
+                "B09_MODERN_ORIGINAL_OWNER");
+        checks.equal(V51Enums.DecisionAction.BET,outcome.runtime.authorized.action,
+                "the modern certificate survives the ordinary decision gate");
+        checks.equal(V51Enums.Lane.CONTROLLED_PROBE,outcome.runtime.contract.policy.lane,
+                "original controlled lane identity");
         SQLiteDatabase db=store.readable();
         String certificate,chosen;
         try(Cursor choice=db.rawQuery("SELECT candidate_id,certificate_hash,frozen_at FROM "+UnifiedResearchChoiceR932.TABLE
