@@ -112,6 +112,10 @@ public final class R342QualificationTestCases {
             String wrongSelector=V51ChecksumEngine.sha256("ENGINEERING_B09_WRONG_SELECTOR");
             assertEquals("CAPTURE_CHAMPION_MISSING_OR_AMBIGUOUS", assertThrows(IllegalStateException.class,
                     () -> GlobalResearchScheduleR932.reserveUnscheduledFrozenCP11(tx, target, bundle, wrongSelector)).getMessage());
+            String wrongBundle=V51ChecksumEngine.sha256("ENGINEERING_B09_WRONG_BUNDLE");
+            checks.equal("CAPTURE_CHAMPION_MISSING_OR_AMBIGUOUS",assertThrows(IllegalStateException.class,
+                    ()->GlobalResearchScheduleR932.reserveUnscheduledFrozenCP11(tx,target,wrongBundle,selector)).getMessage(),
+                    "the original reservation rejects a substituted signed bundle");
             checks.equal(formal?2:1, GlobalResearchScheduleR932.reserveUnscheduledFrozenCP11(tx, target, bundle, selector),
                     "Original scheduler grants its declared independent reservations without a formal window");
             return true;
@@ -500,14 +504,16 @@ public final class R342QualificationTestCases {
         checks.require(openedReplay!=V51Enums.DecisionAction.BET,"an already opened target cannot re-enter REAL");
         FrozenCandidateAdapterR958.Frozen exact=FrozenCandidateAdapterR958.load(db,chosen);
         checks.require(exact!=null,"reopen the selected frozen candidate");
-        String future;
-        try(Cursor range=db.rawQuery("SELECT valid_until_issue FROM "+ResearchPlatformStoreR929.TABLE_CERTIFICATE
+        String future,certificateBundle;
+        try(Cursor range=db.rawQuery("SELECT valid_until_issue,bundle_hash FROM "+ResearchPlatformStoreR929.TABLE_CERTIFICATE
                 +" WHERE certificate_hash=?",new String[]{certificate})){
             checks.require(range.moveToFirst(),"retained original certificate issue range");
             future=TargetIssueResolver.next(range.getString(0)).targetIssue;
+            certificateBundle=range.getString(1);
         }
         CertificateBundleServiceR929.Consumer consumer=CertificateBundleServiceR929.Consumer.INVENTED_ALGORITHM;
-        try(ModelBundleRuntimeR932.Scope scope=ModelBundleRuntimeR932.open(store,future,System.currentTimeMillis())){
+        try(ModelBundleRuntimeR932.Scope scope=ModelBundleRuntimeR932.forHistoricalEvidence(
+                certificateBundle,future,System.currentTimeMillis())){
             ResearchPlatformStoreR929.Authorization outside=ResearchPlatformStoreR929.authorizeCurrent(
                     store,consumer,chosen,exact.structure,future,.05);
             checks.equal(false,outside.authorized,"certificate goes past its sealed target range");
@@ -516,7 +522,8 @@ public final class R342QualificationTestCases {
         }
         checks.require(ResearchPlatformStoreR929.revoke(store,certificate,"ENGINEERING_B09_REVOCATION"),
                 "original issuer persists the revocation");
-        try(ModelBundleRuntimeR932.Scope scope=ModelBundleRuntimeR932.open(store,target,System.currentTimeMillis())){
+        try(ModelBundleRuntimeR932.Scope scope=ModelBundleRuntimeR932.forHistoricalEvidence(
+                certificateBundle,target,System.currentTimeMillis())){
             ResearchPlatformStoreR929.Authorization revoked=ResearchPlatformStoreR929.authorizeCurrent(
                     store,consumer,chosen,exact.structure,target,.05);
             checks.equal(false,revoked.authorized,"revoked certificate cannot return to REAL");
