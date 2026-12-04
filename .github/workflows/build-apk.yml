@@ -737,6 +737,31 @@ jobs:
             '{sourceCommit:$source,dispatchCommit:$dispatch,command:$command,exitCode:$exitCode,xmlSha256:$xmlSha256}' \
             > "$RUNNER_TEMP/engineering/lint-release-receipt.json"
           exit "$rc"
+      - name: Enable KVM for the B09 first modern qualification check
+        if: ${{ env.R344_BATCH == 'B09' && steps.rev4.outputs.preflight == 'false' }}
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Check the original B09 modern path before the longer independent campaigns
+        id: b09_modern_first
+        if: ${{ env.R344_BATCH == 'B09' && steps.rev4.outputs.preflight == 'false' }}
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: default
+          disable-animations: true
+          disk-size: 8G
+          ram-size: 4096M
+          script: python3 -B app-source/tools/r342/ci_candidate_tests.py --b09-modern-first
+      - name: Retain the signed B09 modern case originals
+        if: ${{ always() && (steps.b09_modern_first.outcome == 'success' || steps.b09_modern_first.outcome == 'failure') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: b09-modern-first-${{ github.run_id }}
+          path: ${{ runner.temp }}/engineering/b09-modern-first/
+          if-no-files-found: warn
       - name: Verify candidate-bound repair guard, dispatch, semantic, writer and lint regressions
         if: ${{ steps.rev4.outputs.ledger != '' && steps.rev4.outputs.preflightReplayRun == '' }}
         working-directory: app-source
@@ -761,6 +786,7 @@ jobs:
           compression-level: 0
           if-no-files-found: warn
       - name: Enable KVM for the disposable Android emulator
+        if: ${{ env.R344_BATCH != 'B09' || steps.rev4.outputs.preflight != 'false' }}
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
