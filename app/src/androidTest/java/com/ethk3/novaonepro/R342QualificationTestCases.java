@@ -9,6 +9,7 @@ import android.os.SystemClock;
 import com.ethk3.novaonepro.strategyv2.RuntimeSchemaR26;
 import com.ethk3.novaonepro.strategyv2.SchemaR27;
 import com.ethk3.novaonepro.strategyv2.StrategySchemaSU2;
+import com.ethk3.novaonepro.r952.AtomAdmissionCP12;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -488,6 +489,7 @@ public final class R342QualificationTestCases {
             if(i==119||i==359){
                 FixedResearchWindowR932.maintain(store);
                 drainFormalMatrices(store,i==119?128:320);
+                if(i==359)verifyAtomControlAdmissions(store,checks,frozen,peer,target);
                 for(int publication=0;publication<8;publication++){
                     if(!"CERTIFICATE_PENDING".equals(FixedWindowCertificatePublisherR932.maintainReviewed(store)))break;
                 }
@@ -560,6 +562,46 @@ public final class R342QualificationTestCases {
             if(!com.ethk3.novaonepro.r952.MatrixSnapshotBusR952.drainOneCP4(
                     store,System.nanoTime()+900_000_000L))return;
         }
+    }
+
+    private static void verifyAtomControlAdmissions(DbStore store,Field173NativeEvidence.Checks checks,
+                          FrozenCandidateAdapterR958.Frozen primary,FrozenCandidateAdapterR958.Frozen peer,
+                          String endpoint) throws Exception {
+        SQLiteDatabase db=store.readable();
+        Map<String,Object> originals=new LinkedHashMap<>();
+        for(FrozenCandidateAdapterR958.Frozen frozen:List.of(primary,peer)){
+            long settled=DatabaseUtils.longForQuery(db,"SELECT count(*) FROM "+FrozenCandidateAdapterR958.PREDRAW
+                    +" p JOIN "+FixedResearchWindowR932.PAIR+" pair ON pair.candidate_hash=p.record_hash"
+                    +" JOIN "+DbHelper.TABLE_R36_SETTLEMENT_TASK+" t ON t.target_issue=p.target_issue"
+                    +" WHERE p.candidate_id=? AND p.target_issue<=? AND p.settled=1 AND p.proof_error=''"
+                    +" AND p.settlement_hash=t.settlement_hash AND t.status='COMPLETED'",new String[]{frozen.id,endpoint});
+            try(AtomAdmissionCP12.Group group=AtomAdmissionCP12.readForFrozenCP12(db,frozen.structure,
+                    frozen.model,frozen.ast,endpoint,System.nanoTime()+700_000_000L)){
+                List<Map<String,Object>> nodes=new ArrayList<>();
+                for(AtomAdmissionCP12.NodeAdmission node:group.nodes){
+                    Map<String,Object> entry=new LinkedHashMap<>();
+                    entry.put("node",node.node.qualifiedId());
+                    entry.put("reason",node.reason);
+                    if(node.assessment!=null){
+                        entry.put("paired",node.assessment.n);
+                        entry.put("coverage",node.assessment.coverage);
+                        entry.put("lcb",node.assessment.lcb);
+                        entry.put("early",node.assessment.earlyMean);
+                        entry.put("recent",node.assessment.recentMean);
+                        entry.put("matrix",node.assessment.matrixId);
+                        entry.put("proof",node.assessment.proof);
+                    }
+                    nodes.add(entry);
+                }
+                Map<String,Object> value=Map.of("settled",settled,"reason",group.reason,"eligible",group.eligible,
+                        "endpoint",group.throughIssue,"proof",group.proof,"nodes",nodes);
+                originals.put(frozen.id,value);
+                android.os.Bundle stage=new android.os.Bundle();
+                stage.putString("r344ModernPhase","ATOM_ORIGINAL|"+frozen.ast.family+'|'+new org.json.JSONObject(value));
+                androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().sendStatus(2,stage);
+            }
+        }
+        checks.record("modernAtomAdmissionOriginals",originals);
     }
 
     private static DeferredEvidenceSnapshotR36.Snapshot readOriginalSnapshot(SQLiteDatabase db,String target,

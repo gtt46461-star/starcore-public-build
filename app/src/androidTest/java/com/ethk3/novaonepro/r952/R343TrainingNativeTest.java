@@ -178,73 +178,172 @@ public final class R343TrainingNativeTest {
 
     @Test
     public void originalModernPublisherReachesTheExactRuntimeAndSettlement() throws Exception {
-        proveCreatedFamily((store,checks) -> {
-            trainSamePositionPeer(store,checks);
-            com.ethk3.novaonepro.R342QualificationTestCases.exerciseModernPublisherAndMainline(store,checks);
+        Field173NativeEvidence.run((app,checks) -> {
+            DbStore store=open(app);
+            try {
+                long deadline=System.nanoTime()+150_000_000_000L;
+                while(!AtomCatalogImportCP12.completeCP12(store.readable())){
+                    checks.require(System.nanoTime()<deadline,"original registered atom catalog");
+                    AtomCatalogImportCP12.drainOneCP12(store,deadline);
+                }
+                List<Models.Draw> history=new ArrayList<>();
+                long now=System.currentTimeMillis();
+                for(int i=1;i<=520;i++){
+                    Models.Draw next=draw(String.format(java.util.Locale.ROOT,"20261125%04d",i),i);
+                    next.openTime=now-2000L-(520-i)*60_000L;
+                    next.fetchTime=next.openTime+100L;
+                    history.add(next);
+                }
+                checks.equal(520,R344B05CheckpointNativeTest.saveHistory(store,history),
+                        "original owner registers isolated development history");
+                verifyShortPeerHistory(store,checks);
+
+                String primary=registerAtomControl(store,checks,CandidateAstR952.Family.FREQUENCY,3,5,.25);
+                awaitAtomControl(store,checks,primary);
+                String peer=registerAtomControl(store,checks,CandidateAstR952.Family.MARKOV,4,6,.35);
+                checks.record("independentPeerFreeze",awaitAtomControl(store,checks,peer));
+                checks.record("modernPeerFamily",CandidateAstR952.Family.MARKOV.name());
+                com.ethk3.novaonepro.R342QualificationTestCases.exerciseModernPublisherAndMainline(store,checks);
+                database(checks,store.readable(),store.getLatestDrawIssue());
+            } finally {store.close();}
         });
     }
 
-    private static void trainSamePositionPeer(DbStore store,Field173NativeEvidence.Checks checks) throws Exception {
-        // Keep the original short-history refusal, then use a different mathematical
-        // family in the same position for the prospective competition.
+    private static void verifyShortPeerHistory(DbStore store,Field173NativeEvidence.Checks checks) throws Exception {
         store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("B09_ENGINEERING_PEER_VARIANT",db -> {
+            ModernFamilyFactoryCP12.schema(db);
             db.execSQL("UPDATE "+ModernFamilyFactoryCP12.WHEEL+" SET next_family=? WHERE singleton=1",
                     new Object[]{CandidateAstR952.Family.FREQUENCY.ordinal()});
-            db.execSQL("UPDATE "+ModernFamilyFactoryCP12.CURSOR+" SET next_variant=10"
-                    +" WHERE family=?",new Object[]{CandidateAstR952.Family.FREQUENCY.name()});
+            db.execSQL("UPDATE "+ModernFamilyFactoryCP12.CURSOR+" SET next_variant=10 WHERE family=?",
+                    new Object[]{CandidateAstR952.Family.FREQUENCY.name()});
             return 0;
         });
         String waiting=ModernFamilyFactoryCP12.maintain(store,System.nanoTime()+60_000_000_000L);
         checks.require(waiting.startsWith("HELD:FREQUENCY:WAIT_HISTORY|required=541|actual=520|"),
                 "original factory retains its 541-row history requirement: "+waiting);
         checks.record("peerHistoryWait",waiting);
-        long resumeAt=SystemClock.elapsedRealtime()+5_200L;
         appendPeerDevelopmentHistory(store,checks,21);
-        SystemClock.sleep(Math.max(0L,resumeAt-SystemClock.elapsedRealtime()));
-        CandidateAstR952.Family family=CandidateAstR952.Family.MARKOV;
-        store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("B09_ENGINEERING_PEER_FAMILY",db -> {
-            db.execSQL("UPDATE "+ModernFamilyFactoryCP12.WHEEL+" SET next_family=? WHERE singleton=1",
-                    new Object[]{family.ordinal()});
-            return 0;
+    }
+
+    private static java.util.Map<String,Object> controlNode(String id,String op,String type,String atom,
+                                                             List<String> parents,double... values) {
+        List<String> parameters=new ArrayList<>();
+        for(double value:values)parameters.add(Double.toHexString(value));
+        return java.util.Map.of("id",id,"operator",op,"outputType",type,"atomId",atom,"stage","FROZEN_PREDRAW",
+                "unit","dimensionless","parents",parents,"parameters",parameters);
+    }
+
+    private static CandidateAstR952 atomControlGraph(SQLiteDatabase db,CandidateAstR952.Family family,
+                                                    int highDigit,int lowDigit,double threshold) {
+        ModernFamilyFactoryCP12.Proposal foundation=ModernFamilyFactoryCP12.prepare(db,family,0);
+        com.ethk3.novaonepro.TypedAtomMoleculeGraphR930.NodeSpec original=foundation.ast.graphSpec.nodes.get(0);
+        AtomSpecCP4 atom=foundation.specs.stream().filter(s->s.atomId.equals(original.source)).findFirst().orElseThrow();
+        java.util.Map<String,Object> root=StrictCanonicalJson.readObject(foundation.ast.canonical.substring(5));
+        List<java.util.Map<String,Object>> nodes=new ArrayList<>();
+        nodes.add(controlNode("n0","ATOM",atom.outputType,atom.atomId,List.of()));
+        nodes.add(controlNode("n1","NUMERIC_TO_DOUBLE","DOUBLE","",List.of("n0")));
+        nodes.add(controlNode("n2","CONSTANT","DOUBLE","",List.of(),1));
+        nodes.add(controlNode("n3","CONSTANT","DOUBLE","",List.of(),20));
+        nodes.add(controlNode("n4","MULTIPLY","DOUBLE","",List.of("n1","n3")));
+        nodes.add(controlNode("n5","ADD","DOUBLE","",List.of("n2","n4")));
+        nodes.add(controlNode("n6","CONSTANT","DOUBLE","",List.of(),threshold));
+        nodes.add(controlNode("n7","THRESHOLD_GT","BOOLEAN","",List.of("n1","n6")));
+        nodes.add(controlNode("n8","CONDITIONAL","DOUBLE","",List.of("n7","n5","n2")));
+        nodes.add(controlNode("n9","CONDITIONAL","DOUBLE","",List.of("n7","n2","n5")));
+        List<String> digits=new ArrayList<>();
+        for(int i=1;i<=10;i++)digits.add(i<=2?"n5":i==highDigit?"n8":i==lowDigit?"n9":"n2");
+        nodes.add(controlNode("n10","PACK10","SCORE_VECTOR10","",digits));
+        nodes.add(controlNode("n11","NORMALIZE_POSITIVE","SCORE_VECTOR10","",List.of("n10")));
+        root.put("nodes",nodes);
+        root.put("outputId","n11");
+        java.util.Map<String,Object> manifest=CandidateAstR952.object(root.get("featureManifest"));
+        manifest.put("graphHash",CandidateAstR952.hashGraphKernelWithoutManifest(root));
+        manifest.put("atomSpecHashes",List.of(atom.specHash));
+        manifest.put("requiredHistory",atom.minimumHistory);
+        FeatureMetadataR82.decorate(root,List.of(atom));
+        CandidateAstR952 ast=CandidateAstR952.parse("AST3:"+StrictCanonicalJson.write(root));
+        CandidateCompilerR952.compile(ast,ast.graphSpec.manifest,List.of(atom));
+        return ast;
+    }
+
+    private static String registerAtomControl(DbStore store,Field173NativeEvidence.Checks checks,
+                                              CandidateAstR952.Family family,int highDigit,int lowDigit,double threshold)
+            throws java.io.IOException {
+        // Only the engineering proposal is supplied by the fixture. The existing owner
+        // prepares the actual input file, registers training, then freezes its own model.
+        CandidateAstR952 ast=atomControlGraph(store.readable(),family,highDigit,lowDigit,threshold);
+        checks.equal(1,MatrixSourceRouterCP12.consumedAtomsCP12(ast).size(),"one real atom per control graph");
+        String source=store.getLatestDrawIssue();
+        String target=TargetIssueResolver.next(source).targetIssue;
+        String candidate="B09-ATOM-CONTROL-"+ast.structuralHash.substring(0,24);
+        String evidence=hash("B09_ENGINEERING_ATOM_CONTROL|"+source+'|'+ast.canonical);
+        String action=hash("B09_ENGINEERING_ATOM_ACTION|"+evidence);
+        String finding=hash("B09_ENGINEERING_ATOM_FINDING|"+evidence);
+        String intent=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("B09_ENGINEERING_ATOM_PROPOSAL",db -> {
+            long now=System.currentTimeMillis();
+            String id=ResearchIntentLedgerR952.put(db,"B09_ENGINEERING_ATOM_CONTROL",ast.canonical,
+                    "UNTRAINED_NO_FUTURE","ISOLATED_ENGINEERING",family.name(),1,source);
+            db.execSQL("INSERT INTO research_finding_v2(finding_id,game_code,candidate_version,source_issue,"
+                    +"episode_start_issue,problem_type,severity,evidence_hash,evidence_json,hypothesis,"
+                    +"falsification_test,state,created_at,updated_at) VALUES(?,'PK10',?,?,?,'B09_ENGINEERING_ATOM_CONTROL',"
+                    +"'P2',?,?,'A frozen scalar informs the ten digit scores','ZERO_NODE_PAIRED_REPLAY','PLANNED',?,?)",
+                    new Object[]{finding,candidate,source,source,evidence,ast.canonical,now,now});
+            db.execSQL("INSERT INTO research_action_v2(action_id,finding_id,action_type,operator,proposal_json,"
+                    +"evidence_hash,seed,parent_hashes_json,protocol_hash,planned_endpoint,alpha_identity,state)"
+                    +" VALUES(?,?,'NEW_FAMILY','CREATE',?,?,0,'[]',?,360,'','PROPOSED')",
+                    new Object[]{action,finding,ast.canonical,evidence,hash("B09_ENGINEERING_ATOM_PROTOCOL|"+evidence)});
+            db.execSQL("INSERT INTO research_action_input_boundary_cp12 VALUES(?,?,?,?,?,?)",
+                    new Object[]{action,source,target,evidence,
+                            hash("CP12_ACTION_BOUNDARY|"+action+'|'+source+'|'+target+'|'+evidence),now});
+            return id;
         });
-        long end=SystemClock.elapsedRealtime()+150_000L;
-        String registered=ModernFamilyFactoryCP12.maintain(store,System.nanoTime()+60_000_000_000L);
-        checks.require(registered.matches("[a-f0-9]{64}"),"original factory installed the same-position peer: "+registered);
-        String peer;
-        try(Cursor row=store.readable().rawQuery("SELECT candidate_id FROM "+ModernFamilyFactoryCP12.CREATION
-                +" WHERE family=? AND variant=0 AND state='REGISTERED'",
-                new String[]{family.name()})){
-            checks.require(row.moveToFirst(),"peer has its own original creation row");
-            peer=row.getString(0);
-            checks.require(!row.moveToNext(),"one peer creation");
+        try(DevelopmentProductionCP12.PreparedProtocol protocol=
+                    ResearchDirectorR952.prepareTrainingProtocolCP5(store,ast,candidate,action,target)){
+            ResearchDirectorR952.PreparedEvolution proposal=new ResearchDirectorR952.PreparedEvolution(
+                    candidate,action,"",intent,"",evidence);
+            String task=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("B09_ENGINEERING_REGISTER_ATOM",
+                    db -> ResearchDirectorR952.commitPreparedCandidateCP5(db,protocol,proposal));
+            checks.require(task.matches("[a-f0-9]{64}"),"original training task registered: "+task);
+            checks.record("atomControlTask"+family.name(),task);
         }
-        String status="",reason="";
-        while(SystemClock.elapsedRealtime()<end) {
-            com.ethk3.novaonepro.ResearchWorkBudgetR927.Scope scope=
-                    com.ethk3.novaonepro.ResearchWorkBudgetR927.enter(850);
+        return candidate;
+    }
+
+    private static String awaitAtomControl(DbStore store,Field173NativeEvidence.Checks checks,String learner)
+            throws Exception {
+        long end=SystemClock.elapsedRealtime()+160_000L;
+        String latestState="";
+        while(SystemClock.elapsedRealtime()<end){
+            ResearchWorkBudgetR927.Scope scope=ResearchWorkBudgetR927.enter(850);
             try {
                 ResearchTrainingHookRegistryR952.drainTrainingSlotCP11(store,System.nanoTime()+850_000_000L);
             } finally {
-                com.ethk3.novaonepro.ResearchWorkBudgetR927.leave(scope);
+                ResearchWorkBudgetR927.leave(scope);
             }
-            try(Cursor row=store.readable().rawQuery("SELECT candidate_id,structural_hash,trained_until_issue,created_issue"
-                    +" FROM "+ResearchEvaluationRunR967.EVAL+" WHERE learner_id=?",new String[]{peer})){
+            try(Cursor row=store.readable().rawQuery("SELECT f.structural_hash,f.trained_until_issue,f.created_issue,"
+                    +"d.receipt_hash FROM "+ResearchEvaluationRunR967.EVAL+" f"
+                    +" JOIN r952_artifact a ON a.artifact_hash=f.source_artifact"
+                    +" JOIN research_development_receipt_v2 d ON d.artifact_hash=a.artifact_hash WHERE f.learner_id=?",
+                    new String[]{learner})){
                 if(row.moveToFirst()){
-                    checks.require(row.getString(2).compareTo(row.getString(3))<0,"peer is prospectively frozen");
-                    checks.record("independentPeerFreeze",row.getString(1));
-                    checks.record("modernPeerFamily",family.name());
-                    checks.require(!row.moveToNext(),"peer has only one frozen model");
-                    return;
+                    String frozen=row.getString(0),receipt=row.getString(3);
+                    checks.require(row.getString(1).compareTo(row.getString(2))<0&&receipt.matches("[a-f0-9]{64}"),
+                            "the original development receipt is bound to a prospectively frozen model");
+                    checks.require(!row.moveToNext(),"one actual frozen registration per control");
+                    return frozen;
                 }
             }
-            try(Cursor row=store.readable().rawQuery("SELECT status,last_error FROM "+ResearchTaskQueueR967.TABLE
-                    +" WHERE candidate_id=? ORDER BY kind LIMIT 1",new String[]{peer})){
-                if(row.moveToFirst()){status=row.getString(0);reason=row.getString(1);}
+            try(Cursor row=store.readable().rawQuery("SELECT kind,status,last_error FROM "+ResearchTaskQueueR967.TABLE
+                    +" WHERE candidate_id=? ORDER BY kind",new String[]{learner})){
+                StringBuilder state=new StringBuilder();
+                while(row.moveToNext())state.append(row.getString(0)).append(':').append(row.getString(1))
+                        .append(':').append(row.getString(2)).append('|');
+                latestState=state.toString();
             }
-            if("FAILED_TERMINAL".equals(status))break;
+            if(latestState.contains("FAILED_TERMINAL"))break;
             SystemClock.sleep(120);
         }
-        throw new AssertionError("same-position peer did not freeze: "+status+"|"+reason);
+        throw new AssertionError("registered atom control did not freeze: "+latestState);
     }
 
     private static void appendPeerDevelopmentHistory(DbStore store,Field173NativeEvidence.Checks checks,int missing)

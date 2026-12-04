@@ -119,6 +119,7 @@ def native_readback(raw, case, expected):
                     "B09_EXACT_QUALIFIED_CALIBRATION")
         if case=="modern-mainline":
             outcomes=values["modernEngineeringPairedOutcomes"]
+            admissions=values["modernAtomAdmissionOriginals"]
             require(values["modernFutureDenominator"]==values["modernPeerFutureDenominator"]==360
                     and values["peerHistoryWait"].startswith("HELD:FREQUENCY:WAIT_HISTORY|required=541|actual=520|")
                     and values["peerHistoryAppended"]==21
@@ -127,6 +128,16 @@ def native_readback(raw, case, expected):
                     and all(type(n) is int and 0<=n<=360 for n in outcomes.values())
                     and sum(outcomes[k] for k in ("neither","peerOnly","primaryOnly","both"))==360
                     and 0<outcomes["peerOnly"]+outcomes["primaryOnly"]<=outcomes["differentMasks"]
+                    and len(admissions)==2
+                    and all(a["settled"]==360 and a["eligible"] is True and digest(a["proof"])
+                            and a["reason"]=="ATOM_BINDINGS_VALIDATED" and len(a["nodes"])==1
+                            and re.fullmatch(r"[0-9]{12}",a["endpoint"])
+                            and all(n["node"]=="CP4:n0" and 240<=n["paired"]<=300
+                                    and n["coverage"]>=.95 and n["lcb"]>0 and n["early"]>0
+                                    and n["recent"]>=.5*n["early"]
+                                    and digest(n["matrix"]) and digest(n["proof"]) for n in a["nodes"])
+                            for a in admissions.values())
+                    and len({a["nodes"][0]["matrix"] for a in admissions.values()})==2
                     and values["modernComparedModelBindings"]==2
                     and values["modernShadowTerminals"]==360
                     and len(values["modernMatrixViews"])==32
