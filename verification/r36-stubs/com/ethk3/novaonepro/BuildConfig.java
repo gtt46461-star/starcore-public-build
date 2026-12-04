@@ -3,11 +3,11 @@ public final class BuildConfig {
     public static final boolean DEBUG = false;
     public static final String APPLICATION_ID = "com.starcore.research.r13";
     public static final String BUILD_TYPE = "release";
-    public static final int VERSION_CODE = 577311292;
-    public static final String VERSION_NAME = "R34.2-B11-2026-12-05-577311292";
+    public static final int VERSION_CODE = 577311293;
+    public static final String VERSION_NAME = "R34.2-B12-2026-12-05-577311293";
     public static final String DUOQU_API_KEY_A = "";
     public static final String DUOQU_API_KEY_B = "";
-    public static final String RELEASE_MANIFEST_SHA256 = "bccb44ecfa156842e49cb93e678ff76283a4bec4fcfda1760e698c6ebecf1ce5";
+    public static final String RELEASE_MANIFEST_SHA256 = "924d6ee03beb5dfed2a848defc3d4d4ec696e548a0a11c3c711ad23cb7e9ab9a";
     public static final int DB_USER_VERSION = 36;
     public static final int LEGACY_R906_SCHEMA_REVISION = 4;
     public static final String R925_SCHEMA_REVISION = "R925_SCHEMA_7";
