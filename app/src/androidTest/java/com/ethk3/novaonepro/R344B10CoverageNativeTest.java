@@ -10,7 +10,10 @@ import com.ethk3.novaonepro.strategyv2.JsonR27;
 import com.ethk3.novaonepro.strategyv2.ReportR27;
 import com.ethk3.novaonepro.strategyv2.ReportR29;
 import com.ethk3.novaonepro.strategyv2.ReportSnapshotR30;
+import com.ethk3.novaonepro.strategyv2.RuntimeSchemaR26;
+import com.ethk3.novaonepro.strategyv2.SchemaR27;
 import com.ethk3.novaonepro.strategyv2.StatsR27;
+import com.ethk3.novaonepro.strategyv2.StrategySchemaSU2;
 import java.io.StringWriter;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -40,36 +43,42 @@ public final class R344B10CoverageNativeTest {
             long anchor;
             try {
                 Field173NativeEvidence.prepareResearchSchema(store);
-                SQLiteDatabase db = store.writable();
-                dbPath = db.getPath();
+                DatabaseCoordinator owner = store.coordinatorForResearchR952();
+                owner.runAtomicWriteOrThrowF01(DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.MIGRATION,
+                        "R344_B10_TIMELINE_FIXTURE_SCHEMA"), db -> {
+                    RuntimeSchemaR26.ensure(db);
+                    R31FixtureSchemaOwners.installSu1WithinWriterR31(db);
+                    StrategySchemaSU2.ensure(db);
+                    SchemaR27.ensure(db);
+                    return 0;
+                });
+                dbPath = store.readable().getPath();
                 anchor = System.currentTimeMillis();
                 long mono = SystemClock.elapsedRealtime();
-                String lateEvent;
-                String orphanEvent;
-                db.beginTransaction();
-                try {
-                    goodEvent = attempt(db, GOOD, "good", anchor, mono, anchor + 10_000, true);
-                    attempt(db, GOOD, "no-durable-retry", anchor, mono, anchor + 10_000, true);
-                    orphanEvent = attempt(db, GOOD, "no-deadline", anchor, mono, null, true);
-                    lateEvent = attempt(db, LATE, "late", anchor, mono, anchor + 1_000, true);
-                    missingEvent = attempt(db, GAP, "missing", anchor, mono, anchor + 2_000, true);
+                String[] persisted = owner.runAtomicWriteOrThrowF01("R344_B10_TIMELINE_ATTEMPTS", db -> {
+                    String good = attempt(db, GOOD, "good", anchor, mono, anchor + 12_000, true);
+                    attempt(db, GOOD, "no-durable-retry", anchor, mono, anchor + 12_000, true);
+                    String orphan = attempt(db, GOOD, "no-deadline", anchor, mono, null, true);
+                    String late = attempt(db, LATE, "late", anchor, mono, anchor + 1_000, true);
+                    String missing = attempt(db, GAP, "missing", anchor, mono, anchor + 2_000, true);
                     attempt(db, GAP, "missing-retry", anchor, mono, anchor + 2_000, false);
-                    pendingEvent = attempt(db, PENDING, "pending", anchor, mono, anchor + 180_000, false);
+                    String pending = attempt(db, PENDING, "pending", anchor, mono, anchor + 180_000, false);
                     attempt(db, CONFLICT, "conflict-a", anchor, mono, anchor + 3_000, false);
                     attempt(db, CONFLICT, "conflict-b", anchor, mono, anchor + 3_001, false);
                     attempt(db, CONFLICT, "conflict-c", anchor, mono, anchor + 3_002, false);
                     String futureEvent = attempt(db, FUTURE, "future-wall", anchor, mono, anchor + 4_000, true);
                     injectImpossibleFutureWallForReadback(db, futureEvent, anchor + 180_000, mono);
-                    db.setTransactionSuccessful();
-                } finally {
-                    db.endTransaction();
-                }
-                for (String event : List.of(orphanEvent, goodEvent, lateEvent)) {
+                    return new String[]{good, missing, pending, orphan, late};
+                });
+                goodEvent = persisted[0];
+                missingEvent = persisted[1];
+                pendingEvent = persisted[2];
+                for (String event : List.of(persisted[3], goodEvent, persisted[4])) {
                     IssueTimelineWriterR30.committed(event, NEXT_FROZEN);
                 }
                 IssueTimelineWriterR30.flushCommitted(store);
-                checks.require(System.currentTimeMillis() < anchor + 5_000, "wrote the genuine on-time commit receipt with enough margin");
-                SystemClock.sleep(Math.max(0, anchor + 10_100 - System.currentTimeMillis()));
+                checks.require(System.currentTimeMillis() < anchor + 7_000, "wrote the genuine on-time commit receipt with enough margin");
+                SystemClock.sleep(Math.max(0, anchor + 12_100 - System.currentTimeMillis()));
             } finally {
                 store.close();
             }
