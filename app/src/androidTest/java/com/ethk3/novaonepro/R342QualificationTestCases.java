@@ -723,13 +723,19 @@ public final class R342QualificationTestCases {
         SettlementEngine settle=new SettlementEngine();
         settle.settleFastByLatestDraw(store,draw);
         SettlementTaskStoreR36.Terminal terminal=SettlementTaskStoreR36.terminal(store,target);
-        checks.require(terminal!=null&&terminal.settlementHash.matches("[0-9a-f]{64}"),"normal settlement owner commits");
+        checks.require(terminal!=null&&SettlementTaskStoreR36.COMPLETED.equals(terminal.status)
+                &&terminal.settlementHash.matches("[0-9a-f]{64}"),"normal settlement owner commits");
         settle.settleFastByLatestDraw(store,draw);
         checks.equal(terminal.settlementHash,SettlementTaskStoreR36.terminal(store,target).settlementHash,
                 "same-original draw replay leaves the terminal hash unchanged");
         checks.equal(1L,DatabaseUtils.longForQuery(db,"SELECT count(*) FROM "+DbHelper.TABLE_TRADES
                 +" WHERE _id=? AND target_issue=? AND settled=1",new String[]{String.valueOf(tradeId),target}),
                 "one canonical trade settled once");
+        android.os.Bundle stage=new android.os.Bundle();
+        stage.putString("r344ModernPhase","EXACT_TRADE_SETTLED|"+new org.json.JSONObject(Map.of(
+                "target",target,"tradeId",tradeId,"certificate",certificate,"predrawProof",predictionProof,
+                "settlement",terminal.settlementHash,"eligibleCandidates",certificates.size())));
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().sendStatus(2,stage);
         V51Enums.DecisionAction openedReplay=new DecisionGateEngine().decideV51B12(store,outcome.runtime.contract).action;
         checks.require(openedReplay!=V51Enums.DecisionAction.BET,"an already opened target cannot re-enter REAL");
         FrozenCandidateAdapterR958.Frozen exact=FrozenCandidateAdapterR958.load(db,chosen);

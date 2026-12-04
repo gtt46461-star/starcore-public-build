@@ -6,6 +6,15 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public final class R344B09QualificationContractTest {
+    @Test public void storedCertificateBoundsAreInclusive() {
+        String first="202611251144", last="202611251263";
+        assertTrue(ResearchPlatformStoreR929.outsideCertificateIssueRange("202611251143",first,last));
+        assertFalse(ResearchPlatformStoreR929.outsideCertificateIssueRange(first,first,last));
+        assertFalse(ResearchPlatformStoreR929.outsideCertificateIssueRange(last,first,last));
+        assertTrue(ResearchPlatformStoreR929.outsideCertificateIssueRange("202611251264",first,last));
+        assertFalse(ResearchPlatformStoreR929.outsideCertificateIssueRange("202611251264",first,""));
+    }
+
     @Test public void formalWindowReaderAcceptsTheExactCurrentProducerCodecOnlyInCp4() {
         String legacy="R932_CANDIDATE_CAL_LOGISTIC_V1";
         String compared=CandidateCalibrationR932.COMPARED_MODEL_REVISION_CP12;

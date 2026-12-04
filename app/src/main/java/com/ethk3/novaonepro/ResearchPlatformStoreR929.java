@@ -563,9 +563,7 @@ public final class ResearchPlatformStoreR929 {
             if (!"ACTIVE".equals(state) || !"ACTIVE".equals(bundleState) || !signature)
                 return Authorization.denied("CERTIFICATE_OR_BUNDLE_NOT_ACTIVE");
             if (!gatesPass) return Authorization.denied("CERTIFICATE_GATE_FAILED");
-            if (PitFeatureDagR929.compareIssues(target, validFrom) < 0
-                    || (clean(validUntil).length() > 0
-                            && PitFeatureDagR929.compareIssues(target, validUntil) > 0))
+            if (outsideCertificateIssueRange(target, validFrom, validUntil))
                 return Authorization.denied("CERTIFICATE_OUTSIDE_ISSUE_RANGE");
             double levelCap = "L6_CONTROLLED_INFLUENCE".equals(level) ? 0.05d
                     : "L7_CHAMPION".equals(level) ? 0.30d : 0.0d;
@@ -580,6 +578,11 @@ public final class ResearchPlatformStoreR929 {
             return Authorization.denied("CERTIFICATE_READ_ERROR_"
                     + failure.getClass().getSimpleName());
         } finally { if (cursor != null) cursor.close(); }
+    }
+
+    static boolean outsideCertificateIssueRange(String target,String validFrom,String validUntil){
+        return PitFeatureDagR929.compareIssues(target,validFrom)<0
+                ||(!clean(validUntil).isEmpty()&&PitFeatureDagR929.compareIssues(target,validUntil)>0);
     }
 
     public static Authorization authorizeCurrent(DbStore store,CertificateBundleServiceR929.Consumer consumer,
@@ -601,8 +604,9 @@ public final class ResearchPlatformStoreR929 {
         catch(RuntimeException lifecycleUnavailable) {
             return Authorization.denied("LIFECYCLE_UNAVAILABLE_"+lifecycleUnavailable.getClass().getSimpleName());
         }
-        try(Cursor c=store.readable().rawQuery("SELECT evidence_hash,bundle_hash,schema_hash,selection_hash,code_hash,domain_hash,issued_at,atom_graph_hash,model_hash,policy_hash,calibration_hash,trial_hash,family_id FROM "
-                +TABLE_CERTIFICATE+" WHERE consumer=? AND candidate_id=? AND structural_hash=? AND contract_revision='"+currentCertificateContractCp4()+"' ORDER BY issued_at DESC LIMIT 2",
+        try(Cursor c=store.readable().rawQuery("SELECT evidence_hash,bundle_hash,schema_hash,selection_hash,code_hash,domain_hash,issued_at,atom_graph_hash,model_hash,policy_hash,calibration_hash,trial_hash,family_id,"
+                +"valid_from_issue,valid_until_issue,EXISTS(SELECT 1 FROM "+TABLE_REVOCATION+" rv WHERE rv.certificate_hash=c.certificate_hash) FROM "
+                +TABLE_CERTIFICATE+" c WHERE consumer=? AND candidate_id=? AND structural_hash=? AND contract_revision='"+currentCertificateContractCp4()+"' ORDER BY issued_at DESC LIMIT 2",
                 new String[]{consumer.name(),id,structural})){
             if(!c.moveToFirst())return Authorization.denied("LEGACY_REVIEW_NO_UNIFIED_CERTIFICATE");
             String evidence=c.getString(0);
@@ -611,6 +615,10 @@ public final class ResearchPlatformStoreR929 {
             if(!ModelBundleRuntimeR932.current().hash.equals(c.getString(1))||!V51ActionMetaFeatureEngine.featureManifestHash().equals(c.getString(2))
                     ||!CertificateDependenciesR932.selectionHash().equals(c.getString(3))||!(ResearchGatePlanR967.installed().isCp3?CalibrationRuntimeIdentityF04.numericHash():SourceManifestR815.SOURCE_TREE_SHA256).equals(c.getString(4))
                     ||!DomainRouterR929.installedSchemaHash().equals(c.getString(5)))return Authorization.denied("CERTIFICATE_DEPENDENCY_DRIFT");
+            // A future issue without a current domain snapshot still has a definite validity result.
+            if(c.getInt(15)==1)return Authorization.denied("NO_UNIFIED_CERTIFICATE");
+            if(outsideCertificateIssueRange(target,c.getString(13),c.getString(14)))
+                return Authorization.denied("CERTIFICATE_OUTSIDE_ISSUE_RANGE");
             String dependency=CertificateDependenciesR932.check(store,c.getString(7),c.getString(8),c.getString(9),c.getString(10),c.getString(11),structural,c.getString(12),c.getLong(6));
             if(dependency.length()>0)return Authorization.denied(dependency);
             if(c.moveToNext())return Authorization.denied("CERTIFICATE_CARDINALITY_GT1");
@@ -690,7 +698,7 @@ public final class ResearchPlatformStoreR929 {
             }
             if (!target.equals(ModelBundleRuntimeR932.currentTarget()) || issuedAt>=ModelBundleRuntimeR932.capturedAt())
                 return CertificateStage.invalid("CERTIFICATE_NOT_FROZEN_BEFORE_REQUEST");
-            if (PitFeatureDagR929.compareIssues(target,validFrom)<0 || (validUntil.length()>0&&PitFeatureDagR929.compareIssues(target,validUntil)>0))
+            if (outsideCertificateIssueRange(target,validFrom,validUntil))
                 return CertificateStage.invalid("CERTIFICATE_OUTSIDE_ISSUE_RANGE");
             if (!ModelBundleRuntimeR932.current().hash.equals(bundle)
                     || !V51ActionMetaFeatureEngine.featureManifestHash().equals(schema)
