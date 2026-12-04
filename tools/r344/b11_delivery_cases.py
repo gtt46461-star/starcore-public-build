@@ -315,6 +315,18 @@ def run_device(serial, build, output, case, installed):
     write_json(output/NATIVE,receipts)
 
 
+def diagnose_source(needs, source):
+    rows = needs['needResults']
+    require(needs['sourceCommit']==needs['inspectedSourceCommit']==source and needs['mayAuthorizeReal'] is False
+            and needs['needCount']==len(rows)==len({row['needKey'] for row in rows}) and rows,
+            'B11_CAPABILITY_DIAGNOSIS_IDENTITY')
+    fields = ('classification','requiredInputs','producerPurpose','consumerPurpose','requiredOwnerInspections',
+              'nextAction','positiveVerification','negativeVerification')
+    require(all(row['inspectionMatchesReport'] is True and row['mayAuthorizeReal'] is False
+                and all(row.get(field) for field in fields) for row in rows),
+            'B11_CAPABILITY_DIAGNOSIS_READBACK')
+
+
 def capture_report(archive, record, build):
     identity = {key:build[key] for key in ('sourceCommit','sourceTree','apkSha256')}
     identity.update(batch='B11',run=str(build['ciRun']))
@@ -323,7 +335,8 @@ def capture_report(archive, record, build):
     readable = archive.read('UPGRADE_DIAGNOSIS.md')
     diagnosis = json.loads(json_raw)['capabilityRepairR32']
     needs = diagnosis['capabilityNeedDiagnosticsR335']
-    require(needs and readable.strip(), 'B11_CAPABILITY_DIAGNOSIS_MISSING')
+    require(readable.strip(), 'B11_CAPABILITY_DIAGNOSIS_MISSING')
+    diagnose_source(needs,build['sourceCommit'])
     result['diagnosis'] = dict(jsonSha256=hashlib.sha256(json_raw).hexdigest(),
                                markdownSha256=hashlib.sha256(readable).hexdigest(), needDiagnostics=needs)
     return result
@@ -395,6 +408,7 @@ def project_formal_originals(current, get, apk, run):
     prior_report = next(row for row in all_reports if row['sourceCommit']!=current['sourceCommit'])
     require(all(full['diagnosis'].get(k) for k in ('jsonSha256','markdownSha256','needDiagnostics')),
             'B11_CAPABILITY_DIAGNOSIS_ORIGINAL')
+    diagnose_source(full['diagnosis']['needDiagnostics'],current['sourceCommit'])
 
     upgrades = {}
     for label, name, before in (
