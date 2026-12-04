@@ -1,0 +1,1708 @@
+{
+  "schema": "R344_BATCH_REVIEW_4",
+  "templateOnly": false,
+  "batch": "B09",
+  "sourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+  "policySha256": "22219aa03462a3920b47b7f1cfce93d2a8feed444803abce46aff3cfcc7c7d98",
+  "previousAcceptanceSha256": "406d46e5c915eed821d95cdfdff69c80d5a1a25c3695eedeb70da9450ab725cd",
+  "issues": {
+    "R344-043": {
+      "originIds": [
+        "ST14"
+      ],
+      "observedChange": "消除 raw CAL 到正式窗口的反向门控，新增独立设备原件，保留原证书与授权门槛。 原窗口事务保留同一写入入口，并沿 F01 原样传递拒绝和回滚原因。 278 签名设备确认旧校准编码在首个正式窗口回滚。原读入口接入当前合格 R82 模型并保留原冻结与资格合同。 279 读回两套正式窗口的当前编码绑定，原发布者等待矩阵。验证夹具经原赛前影子和结算入口为正式机会生成真实终态，再由现有矩阵所有者消费。 280 两模型各 360 期和 32 矩阵原件通过读回，原证书因校准与多样性分别拒绝。281 正例使用相同位置的独立频率与马尔可夫图、赛前冻结后生成的隔离配对检验输入，原资格公式和门槛保持。 281 的两组窗口校准、多样性和矩阵原件已推进到原子消融门禁。282 正向控制使用由现有训练与冻结入口注册的两个真实单原子数值图，读回每个原子同一终点的原研究、矩阵与区间证明，仍由原发布者判定。 282 设备夹具因首批历史时间离当前太近导致 21 行恢复间隔不足。283 给初始历史留出固定时间余量，保留后续冻结和结算时间条件。 283 已通过历史顺序，Android 测试夹具的 Optional 无参方法在签名包的核心兼容库缺失。284 使用设备兼容的既有调用。 重开 283 APK 字节并检查 DEX，两个 Optional.orElseThrow 重载都未打包；284 用直接查询替代 Optional 调用。 284 已越过 Optional 错，但设备原件记录控制图构造试写不可变图。285 在测试夹具复制两层图结构再构建，生产解析器原件保留。 285 原子两组各 300 对通过，原发布器两张证书进入唯一决策与正常结算，最后在过期反例将期限拒绝表述成域查询失败。286 在原授权器读取同一条证书的期限和撤销，优先返回明确拒绝原因，合法目标仍执行原域、证书依赖和最终授权复核。",
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java::captureOneCP12",
+        "app/src/main/java/com/ethk3/novaonepro/CandidateCalibrationR932.java::captureOrPredict",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java::report",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java::checkRegistryRead",
+        "app/src/main/java/com/ethk3/novaonepro/CertificateBundleServiceR929.java::evaluateCp4",
+        "app/src/main/java/com/ethk3/novaonepro/FixedWindowCertificatePublisherR932.java::maintain",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchPlatformStoreR929.java::authorizeCurrent",
+        "app/src/main/java/com/ethk3/novaonepro/UnifiedResearchChoiceR932.java::freeze",
+        "app/src/main/java/com/ethk3/novaonepro/CertifiedPredictionR974.java::prepare",
+        "app/src/main/java/com/ethk3/novaonepro/DecisionGateEngine.java::decideV51B12",
+        "app/src/main/java/com/ethk3/novaonepro/CandidateCalibrationR932.java::fitModel",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchGatePlanR967.java::registerFormalExperiment",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchGatePlanR967.java::acceptsCalibrationCodec",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchPlatformStoreR929.java::outsideCertificateIssueRange",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchPlatformStoreR929.java::authorizeStored"
+      ],
+      "retainedDependencies": [
+        "app/src/main/java/com/ethk3/novaonepro/SettlementEngine.java::settleFastByLatestDraw",
+        "app/src/main/java/com/ethk3/novaonepro/V51AutoFetchBridge.java::runR36",
+        "app/src/main/java/com/ethk3/novaonepro/r952/MatrixPolicyViewsCP12.java::readAtCP12",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ProspectiveDiversityCP12.java::gatesCP12",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java::commitPreparedCandidateCP5",
+        "app/src/main/java/com/ethk3/novaonepro/r952/AtomAdmissionCP12.java::readForFrozenCP12"
+      ],
+      "engineering": "PASS",
+      "disposition": "FIXED_AND_VERIFIED",
+      "positive": [
+        "field211-b09-mainline-settle-valid.json",
+        "field211-b09-registry-valid.json"
+      ],
+      "negative": [
+        "field211-b09-mainline-settle-reject.json",
+        "field211-b09-registry-errors.json"
+      ],
+      "originalHashes": {
+        "field211-b09-mainline-settle-valid.json": "a1951377403c31eba4d6459e9a383c605bebd760938732b3022720048e6841ef",
+        "field211-b09-registry-valid.json": "40e003f2380d50ebe68260eff4e0f4953e31797a08716d9b4f1760c57e3391f2",
+        "field211-b09-mainline-settle-reject.json": "ae7fd2718e20a1ec68110514bd970fcb8e6828b2351df50f8f823465241d0e43",
+        "field211-b09-registry-errors.json": "b1d77ec047f8eb5d7c8a969a1d66d72fe788d2375b9f5611cdcd032bd8dc4c90"
+      },
+      "run": "47339805769",
+      "apkSha256": "2efbf95b1c10d3edd02c496616236a830dcda90554f7496de6a3d60d3774d9e5",
+      "executedNativeCommands": {
+        "clock": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.R344B09QualificationNativeTest#originalCalibrationAndSettlementFencesRejectCrossedIdentity",
+            "-e",
+            "r30Sandbox",
+            "R344-b09-c46d9ac959d0449b81c4c50c749ea894",
+            "-e",
+            "field173Context",
+            "eyJiYXRjaCI6ICJCMDkiLCAicnVuIjogIjQ3MzM5ODA1NzY5IiwgInNvdXJjZUNvbW1pdCI6ICI2NmMyMWEwNTM1MmU5Y2NjYTVjODllZTYzOWFhZGU3ZmQxOTI2ZDIyIiwgInNvdXJjZVRyZWUiOiAiNzQ3YmUzMmIzNjlkZGM5MDE3ODUzM2Q0OWI2YzYxNWZmMTQ5NGQ4ZCIsICJhcGtTaGEyNTYiOiAiMmVmYmY5NWIxYzEwZDNlZGQwMmM0OTY2MTYyMzZhODMwZGNkYTkwNTU0Zjc0OTZkZTZhM2Q2MGQzNzc0ZDllNSIsICJjYXNlIjogImNsb2NrIiwgImV4ZWN1dGlvbklkIjogImM0NmQ5YWM5NTlkMDQ0OWI4MWM0YzUwYzc0OWVhODk0IiwgImNhc2VJZCI6ICJCMDktY2xvY2sifQ==",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "logSha256": "a0f3137a220e62bab402fe1dc76b865ad2163de901b7ba27202bed8f022ef6c8"
+        },
+        "incumbent-restart": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.R344B09QualificationNativeTest#incumbentSettlementSurvivesRealProcessRestart",
+            "-e",
+            "r30Sandbox",
+            "R344-b09-restart-2764aa98c8eb42828c4e04af7cfddc9b",
+            "-e",
+            "field173Context",
+            "eyJiYXRjaCI6ICJCMDkiLCAicnVuIjogIjQ3MzM5ODA1NzY5IiwgInNvdXJjZUNvbW1pdCI6ICI2NmMyMWEwNTM1MmU5Y2NjYTVjODllZTYzOWFhZGU3ZmQxOTI2ZDIyIiwgInNvdXJjZVRyZWUiOiAiNzQ3YmUzMmIzNjlkZGM5MDE3ODUzM2Q0OWI2YzYxNWZmMTQ5NGQ4ZCIsICJhcGtTaGEyNTYiOiAiMmVmYmY5NWIxYzEwZDNlZGQwMmM0OTY2MTYyMzZhODMwZGNkYTkwNTU0Zjc0OTZkZTZhM2Q2MGQzNzc0ZDllNSIsICJjYXNlIjogImluY3VtYmVudC1yZXN0YXJ0IiwgImV4ZWN1dGlvbklkIjogImRhMmM0YTFjYTIzNDQxOTA5NGYzZDM3YmNhNmMwZWU4IiwgImNhc2VJZCI6ICJCMDktaW5jdW1iZW50LXJlc3RhcnQifQ==",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "logSha256": "0007018ee245a610d1d51d3d04f00dc4b080c7ef001128b7f00b098e8b134c0e"
+        },
+        "incumbent-settlement": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.R344B09QualificationNativeTest#incumbentCertifiedLaneCommitsAndSettlesItsTradeOnce",
+            "-e",
+            "r30Sandbox",
+            "R344-b09-restart-2764aa98c8eb42828c4e04af7cfddc9b",
+            "-e",
+            "field173Context",
+            "eyJiYXRjaCI6ICJCMDkiLCAicnVuIjogIjQ3MzM5ODA1NzY5IiwgInNvdXJjZUNvbW1pdCI6ICI2NmMyMWEwNTM1MmU5Y2NjYTVjODllZTYzOWFhZGU3ZmQxOTI2ZDIyIiwgInNvdXJjZVRyZWUiOiAiNzQ3YmUzMmIzNjlkZGM5MDE3ODUzM2Q0OWI2YzYxNWZmMTQ5NGQ4ZCIsICJhcGtTaGEyNTYiOiAiMmVmYmY5NWIxYzEwZDNlZGQwMmM0OTY2MTYyMzZhODMwZGNkYTkwNTU0Zjc0OTZkZTZhM2Q2MGQzNzc0ZDllNSIsICJjYXNlIjogImluY3VtYmVudC1zZXR0bGVtZW50IiwgImV4ZWN1dGlvbklkIjogIjlmZGU1ZDc1NDM2NzRkZTlhZDZjYWZmMTE4NDVjZTljIiwgImNhc2VJZCI6ICJCMDktaW5jdW1iZW50LXNldHRsZW1lbnQifQ==",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "logSha256": "afe66e730416c0704f662d9ed6c7e165b187a6e95a12de786e5517ad22951063"
+        },
+        "modern-mainline": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.r952.R343TrainingNativeTest#originalModernPublisherReachesTheExactRuntimeAndSettlement",
+            "-e",
+            "r30Sandbox",
+            "R344-b09-c4568992f16843c7a6b7063a06e62cf7",
+            "-e",
+            "field173Context",
+            "eyJiYXRjaCI6ICJCMDkiLCAicnVuIjogIjQ3MzM5ODA1NzY5IiwgInNvdXJjZUNvbW1pdCI6ICI2NmMyMWEwNTM1MmU5Y2NjYTVjODllZTYzOWFhZGU3ZmQxOTI2ZDIyIiwgInNvdXJjZVRyZWUiOiAiNzQ3YmUzMmIzNjlkZGM5MDE3ODUzM2Q0OWI2YzYxNWZmMTQ5NGQ4ZCIsICJhcGtTaGEyNTYiOiAiMmVmYmY5NWIxYzEwZDNlZGQwMmM0OTY2MTYyMzZhODMwZGNkYTkwNTU0Zjc0OTZkZTZhM2Q2MGQzNzc0ZDllNSIsICJjYXNlIjogIm1vZGVybi1tYWlubGluZSIsICJleGVjdXRpb25JZCI6ICJjNDU2ODk5MmYxNjg0M2M3YTZiNzA2M2EwNmU2MmNmNyIsICJjYXNlSWQiOiAiQjA5LW1vZGVybi1tYWlubGluZSJ9",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "logSha256": "bde467e15a42a87405e967664d85ec5cfbe2b023e7d9bb4a02c9d46b9dfaaa36"
+        },
+        "publisher-reject": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.R344B09QualificationNativeTest#originalR27CalendarAndModernPublisherRejectMissingEvidence",
+            "-e",
+            "r30Sandbox",
+            "R344-b09-b4da3307e0dc492bbaef216c571d931b",
+            "-e",
+            "field173Context",
+            "eyJiYXRjaCI6ICJCMDkiLCAicnVuIjogIjQ3MzM5ODA1NzY5IiwgInNvdXJjZUNvbW1pdCI6ICI2NmMyMWEwNTM1MmU5Y2NjYTVjODllZTYzOWFhZGU3ZmQxOTI2ZDIyIiwgInNvdXJjZVRyZWUiOiAiNzQ3YmUzMmIzNjlkZGM5MDE3ODUzM2Q0OWI2YzYxNWZmMTQ5NGQ4ZCIsICJhcGtTaGEyNTYiOiAiMmVmYmY5NWIxYzEwZDNlZGQwMmM0OTY2MTYyMzZhODMwZGNkYTkwNTU0Zjc0OTZkZTZhM2Q2MGQzNzc0ZDllNSIsICJjYXNlIjogInB1Ymxpc2hlci1yZWplY3QiLCAiZXhlY3V0aW9uSWQiOiAiYjRkYTMzMDdlMGRjNDkyYmJhZWYyMTZjNTcxZDkzMWIiLCAiY2FzZUlkIjogIkIwOS1wdWJsaXNoZXItcmVqZWN0In0=",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "logSha256": "b58ecd2547ca151875ab1994f75d090767cb7ea1272e61c0bfd6f2cd778ba6fa"
+        },
+        "qualified-calibration": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.r952.R343TrainingNativeTest#frozenFamilyQualifiesExactCalibrationOnPredeclaredEngineeringOutcomes",
+            "-e",
+            "r30Sandbox",
+            "R344-b09-4aa4ad9313b44ec09d789a4a99de294a",
+            "-e",
+            "field173Context",
+            "eyJiYXRjaCI6ICJCMDkiLCAicnVuIjogIjQ3MzM5ODA1NzY5IiwgInNvdXJjZUNvbW1pdCI6ICI2NmMyMWEwNTM1MmU5Y2NjYTVjODllZTYzOWFhZGU3ZmQxOTI2ZDIyIiwgInNvdXJjZVRyZWUiOiAiNzQ3YmUzMmIzNjlkZGM5MDE3ODUzM2Q0OWI2YzYxNWZmMTQ5NGQ4ZCIsICJhcGtTaGEyNTYiOiAiMmVmYmY5NWIxYzEwZDNlZGQwMmM0OTY2MTYyMzZhODMwZGNkYTkwNTU0Zjc0OTZkZTZhM2Q2MGQzNzc0ZDllNSIsICJjYXNlIjogInF1YWxpZmllZC1jYWxpYnJhdGlvbiIsICJleGVjdXRpb25JZCI6ICI0YWE0YWQ5MzEzYjQ0ZWMwOWQ3ODlhNGE5OWRlMjk0YSIsICJjYXNlSWQiOiAiQjA5LXF1YWxpZmllZC1jYWxpYnJhdGlvbiJ9",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "logSha256": "026c8998b582d9e48af2bfc1d2a87f338f3fb0a6afcf1608a6f85589ea8cf137"
+        },
+        "raw-calibration": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.r952.R343TrainingNativeTest#freshlyFrozenFamilyStartsRawCalibrationWithoutAFormalWindow",
+            "-e",
+            "r30Sandbox",
+            "R344-b09-43912e7f6cb146728886b556fbcd6455",
+            "-e",
+            "field173Context",
+            "eyJiYXRjaCI6ICJCMDkiLCAicnVuIjogIjQ3MzM5ODA1NzY5IiwgInNvdXJjZUNvbW1pdCI6ICI2NmMyMWEwNTM1MmU5Y2NjYTVjODllZTYzOWFhZGU3ZmQxOTI2ZDIyIiwgInNvdXJjZVRyZWUiOiAiNzQ3YmUzMmIzNjlkZGM5MDE3ODUzM2Q0OWI2YzYxNWZmMTQ5NGQ4ZCIsICJhcGtTaGEyNTYiOiAiMmVmYmY5NWIxYzEwZDNlZGQwMmM0OTY2MTYyMzZhODMwZGNkYTkwNTU0Zjc0OTZkZTZhM2Q2MGQzNzc0ZDllNSIsICJjYXNlIjogInJhdy1jYWxpYnJhdGlvbiIsICJleGVjdXRpb25JZCI6ICI0MzkxMmU3ZjZjYjE0NjcyODg4NmI1NTZmYmNkNjQ1NSIsICJjYXNlSWQiOiAiQjA5LXJhdy1jYWxpYnJhdGlvbiJ9",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "logSha256": "01e59b734ccb39140425998db11bcccc108e4096b74bf4191a8493f2c784050e"
+        },
+        "registry": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.R344B09QualificationNativeTest#registryReadbackKeepsFailureReasonsAndNeverGrantsReal",
+            "-e",
+            "r30Sandbox",
+            "R344-b09-38ae92849a7344b9af820f7a0fdd884f",
+            "-e",
+            "field173Context",
+            "eyJiYXRjaCI6ICJCMDkiLCAicnVuIjogIjQ3MzM5ODA1NzY5IiwgInNvdXJjZUNvbW1pdCI6ICI2NmMyMWEwNTM1MmU5Y2NjYTVjODllZTYzOWFhZGU3ZmQxOTI2ZDIyIiwgInNvdXJjZVRyZWUiOiAiNzQ3YmUzMmIzNjlkZGM5MDE3ODUzM2Q0OWI2YzYxNWZmMTQ5NGQ4ZCIsICJhcGtTaGEyNTYiOiAiMmVmYmY5NWIxYzEwZDNlZGQwMmM0OTY2MTYyMzZhODMwZGNkYTkwNTU0Zjc0OTZkZTZhM2Q2MGQzNzc0ZDllNSIsICJjYXNlIjogInJlZ2lzdHJ5IiwgImV4ZWN1dGlvbklkIjogIjM4YWU5Mjg0OWE3MzQ0YjlhZjgyMGY3YTBmZGQ4ODRmIiwgImNhc2VJZCI6ICJCMDktcmVnaXN0cnkifQ==",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "logSha256": "802b61c03c13994de03e295b9b9aaa7dfc824420af4f099a4f8dc31a1d368bcc"
+        }
+      },
+      "reopenedMeasurements": {
+        "clock": {
+          "scheduledPredrawFence": "EARLY_VISIBLE_BASE_ACCEPTED_AND_LATE_OR_DIRTY_BASE_REJECTED",
+          "terminalFence": "WRONG_TRADE_WRONG_LABEL_AND_DUPLICATE_K3_REJECTED"
+        },
+        "incumbent-restart": {
+          "processId": 2793,
+          "settlement": "5acae09373d082df70c0e7d0094ed8e54e693d810f296a23a52d5112dd4f1eeb",
+          "target": "202610310241",
+          "terminalAt": 1796393120448,
+          "tradeId": 1
+        },
+        "incumbent-settlement": {
+          "authorization": "V51AUTH|6e9ddf82b0e8df6340f1810cb113f9975258c219e63b78744cae0f2cf895d39d|b8211ca0a835fe3caaedd059902fb4da8fb77911d4d4d8689cbcc1801a9eedb1|92d717175da3c15c8d86acbee89f19b76c386aeb23c9df1dcd0874d269376bc9|BET|NONE|1796393061921|41df2599d430db19f71b225049fab906bd06ada5ea9a09d26af4a155c3b6f04e",
+          "duplicateDecision": "SHADOW",
+          "predictionProof": "64f7ec69e8c123b08a9506500124e99fc4138ec34d76853eb4f9f0ece8dc9db2",
+          "processId": 2738,
+          "settledResult": "WIN",
+          "settlement": "5acae09373d082df70c0e7d0094ed8e54e693d810f296a23a52d5112dd4f1eeb",
+          "target": "202610310241",
+          "terminalAt": 1796393120448,
+          "tradeId": 1
+        },
+        "modern-mainline": {
+          "atomControlTaskFREQUENCY": "8ec0a76810c9fdbdff2d6bf30b4851ec7b4467df0b0f4724ddcd26131291ca80",
+          "atomControlTaskMARKOV": "70769394af28b53dec46d46e506c75effa3b8ffecb3428a6df33e7250bae03b3",
+          "calibrationModel": "c17b57510d1f19f940e56621ec144dab8cd885dbeadc0cd7d35576dc2b331025",
+          "calibrationQualityReason": "",
+          "calibrationQualityState": "CALIBRATION_QUALIFIED",
+          "calibrationRevision": "R82_CANDIDATE_CAL_COMPARE_V1",
+          "controlledOutcomeProtocol": "ENGINEERING_ONLY_JOINT_FROZEN_K3_BIN_BALANCE_V1",
+          "embargo": "202611250663",
+          "exactCalibrationScope": "f67e645f533078d265813a08c244b4e7df0814d59ddb8f55110075b672f7c026",
+          "fitLast": "202611250662",
+          "formalCounts": {
+            "real_trade_ledger": 0,
+            "research_certificate_r929": 0,
+            "research_fixed_pair_r932": 0,
+            "research_fixed_window_r932": 0
+          },
+          "frozenArtifact": "5221ebb469a47372e681cc2b20c90542b099ee7ba16a92862c0c00c33ed70064",
+          "independentPeerFreeze": "c9ad8660ba5e9365165e5ec9bf8fe22c0c1510a351d24d749c74938ac483509b",
+          "modelDenied": "F05_CAL_SCOPE_MODEL_IDENTITY",
+          "modernAtomAdmissionOriginals": {
+            "R958-F-V3-c9ad8660ba5e9365165e5ec9": {
+              "eligible": true,
+              "endpoint": "202611251143",
+              "nodes": [
+                {
+                  "coverage": 1,
+                  "early": 0.20332804063707974,
+                  "lcb": 0.10958616780740907,
+                  "matrix": "2f116f44506f27abb272ce95ade2b8bbbfee26a4fe444ab7f8b158705c4c9ef2",
+                  "node": "CP4:n0",
+                  "paired": 300,
+                  "proof": "4a28c295cc4589735da0813f6da3356cb0ca3e520a0f60c1a3f6182b69f477a2",
+                  "reason": "ATOM_BINDING_VALIDATED_AWAIT_CERTIFICATE",
+                  "recent": 0.1743102252228645
+                }
+              ],
+              "proof": "d0685873478e9c1176171e5c7896d7b8288efba9ac023ab94762077948b23739",
+              "reason": "ATOM_BINDINGS_VALIDATED",
+              "settled": 360
+            },
+            "R958-F-V3-f12dc5492107097fd525349c": {
+              "eligible": true,
+              "endpoint": "202611251143",
+              "nodes": [
+                {
+                  "coverage": 1,
+                  "early": 0.20175992751032645,
+                  "lcb": 0.11013855732971763,
+                  "matrix": "3714365f524e3976d9042eeb377d1120919ed3f5559a80afd332d2015efdc572",
+                  "node": "CP4:n0",
+                  "paired": 300,
+                  "proof": "c390c3f6dd9d9041ce1d9a9d7ef1b364732aec8c47c8066b4f072c6cef5eef1b",
+                  "reason": "ATOM_BINDING_VALIDATED_AWAIT_CERTIFICATE",
+                  "recent": 0.1923561448773642
+                }
+              ],
+              "proof": "b41c060be8a424b8e10464e62be3c6a3d766181a955889085301978193bb56ab",
+              "reason": "ATOM_BINDINGS_VALIDATED",
+              "settled": 360
+            }
+          },
+          "modernCertificate": "6789155ddbc03ad802e3f3dbcbdf59b4b3672d129c1c18c15b5e8d19d4eed33b",
+          "modernChoiceCount": 1,
+          "modernComparedModelBindings": 2,
+          "modernEligibleSameTarget": 2,
+          "modernEngineeringPairedOutcomes": {
+            "both": 174,
+            "differentMasks": 360,
+            "neither": 0,
+            "peerOnly": 93,
+            "primaryOnly": 93
+          },
+          "modernFutureDenominator": 360,
+          "modernMatrixViews": {
+            "R958-F-V3-c9ad8660ba5e9365165e5ec9/CandidateErrorMatrix/100": "3b08f00647bd1c6ad06bd6506c6b14405b006630681b9830cbddad4f89ab1ca1",
+            "R958-F-V3-c9ad8660ba5e9365165e5ec9/CandidateErrorMatrix/20": "577e13193bbcccee592e89a321dfe8f25ce51f33f754af7bc70361c3da8768f2",
+            "R958-F-V3-c9ad8660ba5e9365165e5ec9/CandidateErrorMatrix/300": "81a42452945e6ed03491dc76b82e9ce0b57da3d7b09e41e5c025612f619e0d5b",
+            "R958-F-V3-c9ad8660ba5e9365165e5ec9/CandidateErrorMatrix/50": "3e8397e53e72c2a0eb1364c57480a29e027d6a97aaa4aa57c7e88d0ad9e0dbb1",
+            "R958-F-V3-c9ad8660ba5e9365165e5ec9/CandidateWindowMatrix/100": "96039c3b856fa8095d05859f9ad4465e5fb59520ab749823b9e601f556b140c6",
+            "R958-F-V3-c9ad8660ba5e9365165e5ec9/CandidateWindowMatrix/20": "94fd6ba2663532c2dd0ea987d96b15e74741a2a7bc6c2638f502884dfa2bfa56",
+            "R958-F-V3-c9ad8660ba5e9365165e5ec9/CandidateWindowMatrix/300": "a575a90c1b731cce37cce70fe11ccb468ab9d9ad70718ef1974cee6a3329fdf5",
+            "R958-F-V3-c9ad8660ba5e9365165e5ec9/CandidateWindowMatrix/50": "76cc9628d3c29d9036224620ecda3370060815cd6b9da9c811c442acb8f130a1",
+            "R958-F-V3-c9ad8660ba5e9365165e5ec9/ConfidenceMatrix/100": "67949c25e295b47e2a429335993f30fb23827454a6e6d71cbd6272202cf9b0a6",
+            "R958-F-V3-c9ad8660ba5e9365165e5ec9/ConfidenceMatrix/20": "dd1dee42c9f8bb4c8288b150dbdfdb9fdbf5ffdb5f231fd4f5b91deb69f7252d",
+            "R958-F-V3-c9ad8660ba5e9365165e5ec9/ConfidenceMatrix/300": "f8a0cb79db1f1dbb7c804c2f23c174c8eb8259fe4c8bfe9c16c15d31ce29fde4",
+            "R958-F-V3-c9ad8660ba5e9365165e5ec9/ConfidenceMatrix/50": "921d98a62b4963e9c78d28d207ea53302413d0ee8f93db2607d78be1cd4769fa",
+            "R958-F-V3-c9ad8660ba5e9365165e5ec9/ResidualMatrix/100": "fa8581f40c4aa832f48cca44f8f66241cb87d7ec567b899ad727880209d7ef29",
+            "R958-F-V3-c9ad8660ba5e9365165e5ec9/ResidualMatrix/20": "002d330b3d239f28995d395fe5f6821cbc58882aaa1baa34bb57642c54e0d15e",
+            "R958-F-V3-c9ad8660ba5e9365165e5ec9/ResidualMatrix/300": "ec44824c2535a3c49ac8e0818fd12f2b957558bd11a7c1ee43da191c1ec00597",
+            "R958-F-V3-c9ad8660ba5e9365165e5ec9/ResidualMatrix/50": "28c6b1016d33f6b427966198b62d929986a056b23f7e0ab57683784828e5bfd7",
+            "R958-F-V3-f12dc5492107097fd525349c/CandidateErrorMatrix/100": "15631762535d27ea30c30682993705167f15c7dcbc7370b0586ab2db5ee84d9c",
+            "R958-F-V3-f12dc5492107097fd525349c/CandidateErrorMatrix/20": "f189bfe8d7c549a57b04a7a5996d926541ed4b1879501ecb5735717120a65452",
+            "R958-F-V3-f12dc5492107097fd525349c/CandidateErrorMatrix/300": "21b3d9cb24587617352a72de7865d8d4f28b6da1eaf04d3f8b8a2625a035a679",
+            "R958-F-V3-f12dc5492107097fd525349c/CandidateErrorMatrix/50": "ab92766ed1e3cfc5ebaef265d6648aef152f1078ad3282eceb4eb269e1e939fc",
+            "R958-F-V3-f12dc5492107097fd525349c/CandidateWindowMatrix/100": "1c966b454772b01450ca1e1de57eb92bc0d1a9dd285b736b57af93e4d7ed7e68",
+            "R958-F-V3-f12dc5492107097fd525349c/CandidateWindowMatrix/20": "1cd632ce471a5a692936836674076036d3557a8554af6d3fe4aca20f97944b81",
+            "R958-F-V3-f12dc5492107097fd525349c/CandidateWindowMatrix/300": "b3c0c3e45106514bcc5fc6b900a002621982e0ee0f444cb94152de90a47a74e4",
+            "R958-F-V3-f12dc5492107097fd525349c/CandidateWindowMatrix/50": "e94f38e32c1d3755e430022ed6e6b9c6d07e8976c9bd58d48233e4554443a212",
+            "R958-F-V3-f12dc5492107097fd525349c/ConfidenceMatrix/100": "7fa7dfbd857bc0e45e8496e995b0c5e5415268a632aeaa38c7d11c624f9df46e",
+            "R958-F-V3-f12dc5492107097fd525349c/ConfidenceMatrix/20": "2ee1dabdf7517f52505dad87cebee3d979f26361a54bd627cb8887b1c5aff98e",
+            "R958-F-V3-f12dc5492107097fd525349c/ConfidenceMatrix/300": "516737b2887a0ec2199d95d427bd6e4b4b87ac1693fa0b27b676fa7c30faed48",
+            "R958-F-V3-f12dc5492107097fd525349c/ConfidenceMatrix/50": "1cee212dd84557a1e2f6b8d7b2256503917c0992d744c61386dfccfa4402d5f9",
+            "R958-F-V3-f12dc5492107097fd525349c/ResidualMatrix/100": "5d24e66fe16023df621e6a54dd86877f76bc6c132a73c6573427cd52560e0719",
+            "R958-F-V3-f12dc5492107097fd525349c/ResidualMatrix/20": "cfb10874a80c8e2b9c58f10a4a353a99a2bcdac45f8d65255d70c793a97e7666",
+            "R958-F-V3-f12dc5492107097fd525349c/ResidualMatrix/300": "e34d0b04c7f6e3b404ad92b33f007f2620024d09d740a079a0423016ffab94d1",
+            "R958-F-V3-f12dc5492107097fd525349c/ResidualMatrix/50": "c41e742b996de90ada615903acac775cc0135196207f68c41959cc7002cd5641"
+          },
+          "modernPeerFamily": "MARKOV",
+          "modernPeerFutureDenominator": 360,
+          "modernPredrawProof": "c6bec4ba6e35e6e1319bb45a84e1e6bb37e424064829680223ba17f408a9b799",
+          "modernPublishedCertificates": 2,
+          "modernSettlement": "38495fe9e166ce71ab9f62e835511ae521cae734b0ab1c496c3f1cc2372c14d3",
+          "modernShadowTerminals": 360,
+          "modernTarget": "202611251144",
+          "modernTradeId": 1,
+          "openedReplay": "SHADOW",
+          "outsideIssueRange": "CERTIFICATE_OUTSIDE_ISSUE_RANGE",
+          "peerCalibrationStudy": "ce02aa59c9249477b74357cfb31a9c18fb4cf2cc830c410da9a045fe4c5b3bbd",
+          "peerHistoryAppended": 21,
+          "peerHistoryWait": "HELD:FREQUENCY:WAIT_HISTORY|required=541|actual=520|oldest=202611250001|cutoff=202611250520",
+          "rawPredraw": "a3ff626286b67b9074906807475cfd96cfaf09df9b93f23429f3033ae90419f5",
+          "rawStudy": "cf043828e049106c21677176e0165960b7a10209b179c477366cfeda82c18bb8",
+          "rawTarget": "202611250543",
+          "revokedAuthority": "NO_UNIFIED_CERTIFICATE",
+          "selectorDenied": "F05_CAL_OBSERVATION_SELECTOR_IDENTITY",
+          "settledCalibrationLabels": 241,
+          "validationFirst": "202611250664",
+          "validationLast": "202611250783"
+        },
+        "publisher-reject": {
+          "activeCertificates": 0,
+          "publisherReason": "CP4_LIFETIME_IDENTITY_MISSING",
+          "r27Calendar": "MISSING_LATE_AND_CONFLICTING_OPPORTUNITIES_DO_NOT_COUNT",
+          "r27Issuance": "MATHEMATICAL_PASS_WITHOUT_ORIGINALS_IS_INELIGIBLE",
+          "shortFormalPrefix": "CP4_GATE_NOT_MET|FUTURE_N"
+        },
+        "qualified-calibration": {
+          "calibrationModel": "1af98a0d9460fee5b568e0fdf2b8ca303b04b6b2e1fdeb9fe5df0e2728d0ebea",
+          "calibrationQualityReason": "",
+          "calibrationQualityState": "CALIBRATION_QUALIFIED",
+          "calibrationRevision": "R82_CANDIDATE_CAL_COMPARE_V1",
+          "controlledOutcomeProtocol": "ENGINEERING_ONLY_AFTER_FREEZE_FOUR_OF_FIVE",
+          "developmentReceipt": "cac559415607a5cfe3d1b90c50bd080db7f861397cebba48515f44c54fb5f42f",
+          "embargo": "202611250642",
+          "evaluationFreeze": "bb21b56a20be142e1bac901be6b2fe6238928a8810b8da14a78d3dedb06ce798",
+          "exactCalibrationScope": "e37070c2b045e261afb6dce587d3f3927ef9d049228333b1416c563cc09bd254",
+          "fitLast": "202611250641",
+          "formalCounts": {
+            "real_trade_ledger": 0,
+            "research_certificate_r929": 0,
+            "research_fixed_pair_r932": 0,
+            "research_fixed_window_r932": 0
+          },
+          "frozenArtifact": "b703ef272b838427f759c2b41b148cc84ac276fd2b1fe1de662b1fff26d4175e",
+          "modelDenied": "F05_CAL_SCOPE_MODEL_IDENTITY",
+          "numericUpdates": 349,
+          "rawPredraw": "ccab27d83ce93467ccd31f1e680c8805343e15275b29a2bea804948307a59f3b",
+          "rawStudy": "4a4a7dc5d09bbfe2c55f4b325030191bfa9e347e7dac939b2a4ec2f902168a9f",
+          "rawTarget": "202611250522",
+          "selectorDenied": "F05_CAL_OBSERVATION_SELECTOR_IDENTITY",
+          "settledCalibrationLabels": 241,
+          "validationFirst": "202611250643",
+          "validationLast": "202611250762"
+        },
+        "raw-calibration": {
+          "calibrationModel": "ab29fb0063bfa95a22fcd87f3f8460a02a312b3f70cfe0547b0b8f3f9690378e",
+          "calibrationQualityReason": "CALIBRATION_QUALITY_BLOCKED",
+          "calibrationQualityState": "FITTED_BUT_NOT_QUALIFIED",
+          "calibrationRevision": "R82_CANDIDATE_CAL_COMPARE_V1",
+          "developmentReceipt": "ecb37a311f4001ef02feb1b963a33dabd6da8cf159e6dcd7c38fc75ef7b2c0ef",
+          "embargo": "202611250642",
+          "evaluationFreeze": "a557e30dc28186ab93a03efdebba681115718ebc37f505393c8e915f89d33758",
+          "fitLast": "202611250641",
+          "formalCounts": {
+            "real_trade_ledger": 0,
+            "research_certificate_r929": 0,
+            "research_fixed_pair_r932": 0,
+            "research_fixed_window_r932": 0
+          },
+          "frozenArtifact": "d40ab19a4ed66b274a85f5c2a5ab07ddd9c1122d9899332630445cecc9985db3",
+          "numericUpdates": 349,
+          "rawPredraw": "36246cb8855ccd98af2d614dc5097195a7b93ccabf6650c3623d18e60f2a1569",
+          "rawStudy": "3b3c96c790a6104addc5e1b7cdf2226eff5bac58ec91936ba2fed44c3f72111f",
+          "rawTarget": "202611250522",
+          "settledCalibrationLabels": 241,
+          "validationFirst": "202611250643",
+          "validationLast": "202611250762"
+        },
+        "registry": {
+          "registered": {
+            "binding": "a0ab5e77a7c3234e3a49fb94ab0b61ac0cd8cb11db81523d34de3024f482cdbe",
+            "contractHash": "c307c43c1858887bf4e47cfea23132c485436b8978c530de92898dc4f5cf4bba",
+            "contractId": "R31_FULL_FACTORY_RISK_V1",
+            "currentRealAuthority": "R27_GATE_V1",
+            "naturalQuality": "NOT_PROVEN_SYNTHETIC_ONLY",
+            "opportunities": {
+              "maximumRows": 2048,
+              "scope": "BOUNDED_CURRENT_V1_EXPERIMENT_OPPORTUNITIES;NOT_R31_FORMAL_EVIDENCE",
+              "state": "NO_REGISTERED_EXPERIMENT"
+            },
+            "protocolHash": "7921b27adf07fed14d6ccc4fb87835bc8c698b14576a69c1b9d53c03d7f0903a",
+            "realPermission": false,
+            "reason": "PREREGISTERED_WAIT_FIRST_FACTORY_STEP",
+            "recordSha256": "748f7e7b5077f85cdc356a3984a3c4a4d7eec86b13b34424f9b552b38eb0f542",
+            "registeredAt": 1796392219160,
+            "registration": {
+              "binding": "a0ab5e77a7c3234e3a49fb94ab0b61ac0cd8cb11db81523d34de3024f482cdbe",
+              "contract": {
+                "actRateTolerance": 0.05,
+                "applicableDevices": "REGISTERED_CURRENT_SOURCE_AND_SEMANTIC_ABI;DEVICE_ACCEPTANCE_SEPARATE",
+                "calibrationRule": "ORIGINAL_V1_ECE_LE_0.04;WORST720_GE_0.26;MAX_LOSS_STREAK_LE_6",
+                "errorBudget": 0.15,
+                "evaluationWindow": "6000_FUTURE_PERIODS_AFTER_3000_WARM_PERIODS;3_GENERATIONS;6_ARMS_X_20_SEEDS",
+                "hash": "c307c43c1858887bf4e47cfea23132c485436b8978c530de92898dc4f5cf4bba",
+                "id": "R31_FULL_FACTORY_RISK_V1",
+                "minSupport": 250,
+                "opportunityDenominator": "EVERY_REGISTERED_POLICY_TARGET_OPPORTUNITY_INCLUDING_ABSTAIN;MISSED_AND_UNKNOWN_REPORTED_SEPARATELY",
+                "powerTarget": 0.7,
+                "primaryObjective": "PAIRED_UTILITY_PER_ELIGIBLE_OPPORTUNITY",
+                "riskDefinition": "CALIBRATION_WORST_BLOCK_AND_CONTINUOUS_LOSS_RISK_WITH_UNCHANGED_V1_GATES",
+                "stopRule": "NO_REAL_BEFORE_ORIGINAL_V1_CERTIFICATE;REVOKE_ON_SOURCE_ABI_RISK_OR_DESIGN_VALIDATION_FAILURE",
+                "targetActRate": 0.15,
+                "version": "R31_EVIDENCE_CONTRACT_V1"
+              },
+              "protocolHash": "7921b27adf07fed14d6ccc4fb87835bc8c698b14576a69c1b9d53c03d7f0903a",
+              "realPermission": false,
+              "registeredAt": 1796392219160,
+              "registrationBoundary": "COMMITTED_BEFORE_FIRST_FACTORY_STEP",
+              "sourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+              "version": "R31_RISK_REGISTRY_1"
+            },
+            "registrationSha256": "808e17595cb4daa7dcb64bdaeac44bc3186f4f0aa3b81c48d59e711cb2a58fdc",
+            "revoked": false,
+            "sourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+            "state": "OBSERVE_ONLY",
+            "updatedAt": 1796392219160,
+            "version": "R31_RISK_REGISTRY_1"
+          },
+          "rejected": {
+            "budget": {
+              "binding": null,
+              "contractHash": "c307c43c1858887bf4e47cfea23132c485436b8978c530de92898dc4f5cf4bba",
+              "databaseIdentity": null,
+              "exceptionClass": "com.ethk3.novaonepro.strategyv2.EvidenceContractStoreR31$RegistryReadFailure",
+              "exceptionFingerprint": "93e6b84d03fa9af148c33e5c9b7fcdd6199b0cdc98723cd0cc7848d8f8d8999e",
+              "exceptionStackSha256": "00fb49ac588506db138a0fc4fb90620c7e90967569c804198defceb57f0b5f7c",
+              "readerSourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+              "reasonCode": "REGISTRY_READ_BUDGET_EXHAUSTED",
+              "recordLocator": "r27_chart_cache",
+              "registeredSourceCommit": null,
+              "role": "FORMAL_READ_ONLY",
+              "stage": "SCHEMA"
+            },
+            "cancelled": {
+              "binding": null,
+              "contractHash": "c307c43c1858887bf4e47cfea23132c485436b8978c530de92898dc4f5cf4bba",
+              "databaseIdentity": null,
+              "exceptionClass": "android.os.OperationCanceledException",
+              "exceptionFingerprint": "25221458998ba45200372d88efe7b197885c1b0bb92427c143c6e078867e241b",
+              "exceptionStackSha256": "1b5e744bb84be436a6d762c41d22749b221210fd6651da8a631d01c3182af821",
+              "readerSourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+              "reasonCode": "REGISTRY_CANCELLED",
+              "recordLocator": "r27_chart_cache",
+              "registeredSourceCommit": null,
+              "role": "FORMAL_READ_ONLY",
+              "stage": "SCHEMA"
+            },
+            "fatalRead": {
+              "binding": null,
+              "contractHash": "c307c43c1858887bf4e47cfea23132c485436b8978c530de92898dc4f5cf4bba",
+              "databaseIdentity": null,
+              "exceptionClass": "java.lang.IllegalStateException",
+              "exceptionFingerprint": "6b0a0759ba709e4abb7a5da77a24ea4afd0ab7fb7b90dd1e4a36845f8e4940f3",
+              "exceptionStackSha256": "1267bbadd366fcf0cb75bfc58112103702f5872842e9d13ec30e6a339e82c91f",
+              "readerSourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+              "reasonCode": "REGISTRY_READ_FATAL",
+              "recordLocator": "r27_chart_cache",
+              "registeredSourceCommit": null,
+              "role": "FORMAL_READ_ONLY",
+              "stage": "SCHEMA"
+            },
+            "identity": {
+              "binding": "a0ab5e77a7c3234e3a49fb94ab0b61ac0cd8cb11db81523d34de3024f482cdbe",
+              "contractHash": "c307c43c1858887bf4e47cfea23132c485436b8978c530de92898dc4f5cf4bba",
+              "databaseIdentity": "979477a4-4827-4cc7-945c-7d1b962d3c5a",
+              "exceptionClass": "com.ethk3.novaonepro.strategyv2.EvidenceContractStoreR31$RegistryReadFailure",
+              "exceptionFingerprint": "2087c632de28f7a90e621514eb96e320567d50500191073cbb2660129dcf4df5",
+              "exceptionStackSha256": "1ce875297f2297b1487204aebc3c27fa7257968a0e8746c4245ebae33695a5cd",
+              "readerSourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+              "reasonCode": "REGISTRY_IDENTITY_MISMATCH",
+              "recordLocator": "r31-risk-contract/a0ab5e77a7c3234e3a49fb94ab0b61ac0cd8cb11db81523d34de3024f482cdbe",
+              "registeredSourceCommit": null,
+              "role": "FORMAL_READ_ONLY",
+              "stage": "REGISTRATION"
+            },
+            "missing": {
+              "binding": "a0ab5e77a7c3234e3a49fb94ab0b61ac0cd8cb11db81523d34de3024f482cdbe",
+              "contractHash": "c307c43c1858887bf4e47cfea23132c485436b8978c530de92898dc4f5cf4bba",
+              "databaseIdentity": "979477a4-4827-4cc7-945c-7d1b962d3c5a",
+              "exceptionClass": "com.ethk3.novaonepro.strategyv2.EvidenceContractStoreR31$RegistryReadFailure",
+              "exceptionFingerprint": "2854c0e6d271d29276c9d9629d3c1e7a9d61ff42a174b0a671ee85e4b612f9ca",
+              "exceptionStackSha256": "d4ec3ecdc2b23b8578a57ed388069358ba4f976479c516cb72eaf816eb809165",
+              "readerSourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+              "reasonCode": "REGISTRY_RECORD_MISSING",
+              "recordLocator": "r31-risk-contract/a0ab5e77a7c3234e3a49fb94ab0b61ac0cd8cb11db81523d34de3024f482cdbe",
+              "registeredSourceCommit": null,
+              "role": "FORMAL_READ_ONLY",
+              "stage": "REGISTRATION"
+            },
+            "pointerHash": {
+              "binding": null,
+              "contractHash": "c307c43c1858887bf4e47cfea23132c485436b8978c530de92898dc4f5cf4bba",
+              "databaseIdentity": "979477a4-4827-4cc7-945c-7d1b962d3c5a",
+              "exceptionClass": "com.ethk3.novaonepro.strategyv2.EvidenceContractStoreR31$RegistryReadFailure",
+              "exceptionFingerprint": "1ced26c6cbfb2314928850bf5e2f55572e52f67f301f12115f9551677514ec2a",
+              "exceptionStackSha256": "608db816e94b4cdaa63f3727f48cec0bec3a5903bdce691f3c1104629abed36a",
+              "readerSourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+              "reasonCode": "REGISTRY_RECORD_HASH_MISMATCH",
+              "recordLocator": "r31-risk-contract-state/CURRENT",
+              "registeredSourceCommit": null,
+              "role": "FORMAL_READ_ONLY",
+              "stage": "CURRENT_POINTER"
+            },
+            "record": {
+              "binding": "a0ab5e77a7c3234e3a49fb94ab0b61ac0cd8cb11db81523d34de3024f482cdbe",
+              "contractHash": "c307c43c1858887bf4e47cfea23132c485436b8978c530de92898dc4f5cf4bba",
+              "databaseIdentity": "979477a4-4827-4cc7-945c-7d1b962d3c5a",
+              "exceptionClass": "java.lang.IllegalArgumentException",
+              "exceptionFingerprint": "48a83b243037497cb0dcb5030e108ecb4a3eb6ea41ffba037a7bc37d50288c76",
+              "exceptionStackSha256": "1e7a03ae1dc7d41ac93b4448597de01bc48d295a07226590c256037e30e25963",
+              "readerSourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+              "reasonCode": "REGISTRY_RECORD_CORRUPT",
+              "recordLocator": "r31-risk-contract/a0ab5e77a7c3234e3a49fb94ab0b61ac0cd8cb11db81523d34de3024f482cdbe",
+              "registeredSourceCommit": null,
+              "role": "FORMAL_READ_ONLY",
+              "stage": "REGISTRATION"
+            },
+            "schema": {
+              "binding": null,
+              "contractHash": "c307c43c1858887bf4e47cfea23132c485436b8978c530de92898dc4f5cf4bba",
+              "databaseIdentity": null,
+              "exceptionClass": "com.ethk3.novaonepro.strategyv2.EvidenceContractStoreR31$RegistryReadFailure",
+              "exceptionFingerprint": "6c3c9900c37a56da342f873b77e4dfbf8d76acbc2722c68e5da451e945d817fd",
+              "exceptionStackSha256": "a922b7128d649947d66d08e8859c5130849382598e56cbb2c2c6eb5b420833d2",
+              "readerSourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+              "reasonCode": "REGISTRY_SCHEMA_PENDING",
+              "recordLocator": "r27_chart_cache",
+              "registeredSourceCommit": null,
+              "role": "FORMAL_READ_ONLY",
+              "stage": "SCHEMA"
+            }
+          }
+        }
+      },
+      "contractReadbacks": {
+        "field211-b09-mainline-settle-valid.json": {
+          "apkSha256": "2efbf95b1c10d3edd02c496616236a830dcda90554f7496de6a3d60d3774d9e5",
+          "batch": "B09",
+          "incumbent": {
+            "authorization": "V51AUTH|6e9ddf82b0e8df6340f1810cb113f9975258c219e63b78744cae0f2cf895d39d|b8211ca0a835fe3caaedd059902fb4da8fb77911d4d4d8689cbcc1801a9eedb1|92d717175da3c15c8d86acbee89f19b76c386aeb23c9df1dcd0874d269376bc9|BET|NONE|1796393061921|41df2599d430db19f71b225049fab906bd06ada5ea9a09d26af4a155c3b6f04e",
+            "duplicateDecision": "SHADOW",
+            "predictionProof": "64f7ec69e8c123b08a9506500124e99fc4138ec34d76853eb4f9f0ece8dc9db2",
+            "processId": 2738,
+            "settledResult": "WIN",
+            "settlement": "5acae09373d082df70c0e7d0094ed8e54e693d810f296a23a52d5112dd4f1eeb",
+            "target": "202610310241",
+            "terminalAt": 1796393120448,
+            "tradeId": 1
+          },
+          "modern": {
+            "atomControlTaskFREQUENCY": "8ec0a76810c9fdbdff2d6bf30b4851ec7b4467df0b0f4724ddcd26131291ca80",
+            "atomControlTaskMARKOV": "70769394af28b53dec46d46e506c75effa3b8ffecb3428a6df33e7250bae03b3",
+            "calibrationModel": "c17b57510d1f19f940e56621ec144dab8cd885dbeadc0cd7d35576dc2b331025",
+            "calibrationQualityReason": "",
+            "calibrationQualityState": "CALIBRATION_QUALIFIED",
+            "calibrationRevision": "R82_CANDIDATE_CAL_COMPARE_V1",
+            "controlledOutcomeProtocol": "ENGINEERING_ONLY_JOINT_FROZEN_K3_BIN_BALANCE_V1",
+            "embargo": "202611250663",
+            "exactCalibrationScope": "f67e645f533078d265813a08c244b4e7df0814d59ddb8f55110075b672f7c026",
+            "fitLast": "202611250662",
+            "formalCounts": {
+              "real_trade_ledger": 0,
+              "research_certificate_r929": 0,
+              "research_fixed_pair_r932": 0,
+              "research_fixed_window_r932": 0
+            },
+            "frozenArtifact": "5221ebb469a47372e681cc2b20c90542b099ee7ba16a92862c0c00c33ed70064",
+            "independentPeerFreeze": "c9ad8660ba5e9365165e5ec9bf8fe22c0c1510a351d24d749c74938ac483509b",
+            "modelDenied": "F05_CAL_SCOPE_MODEL_IDENTITY",
+            "modernAtomAdmissionOriginals": {
+              "R958-F-V3-c9ad8660ba5e9365165e5ec9": {
+                "eligible": true,
+                "endpoint": "202611251143",
+                "nodes": [
+                  {
+                    "coverage": 1,
+                    "early": 0.20332804063707974,
+                    "lcb": 0.10958616780740907,
+                    "matrix": "2f116f44506f27abb272ce95ade2b8bbbfee26a4fe444ab7f8b158705c4c9ef2",
+                    "node": "CP4:n0",
+                    "paired": 300,
+                    "proof": "4a28c295cc4589735da0813f6da3356cb0ca3e520a0f60c1a3f6182b69f477a2",
+                    "reason": "ATOM_BINDING_VALIDATED_AWAIT_CERTIFICATE",
+                    "recent": 0.1743102252228645
+                  }
+                ],
+                "proof": "d0685873478e9c1176171e5c7896d7b8288efba9ac023ab94762077948b23739",
+                "reason": "ATOM_BINDINGS_VALIDATED",
+                "settled": 360
+              },
+              "R958-F-V3-f12dc5492107097fd525349c": {
+                "eligible": true,
+                "endpoint": "202611251143",
+                "nodes": [
+                  {
+                    "coverage": 1,
+                    "early": 0.20175992751032645,
+                    "lcb": 0.11013855732971763,
+                    "matrix": "3714365f524e3976d9042eeb377d1120919ed3f5559a80afd332d2015efdc572",
+                    "node": "CP4:n0",
+                    "paired": 300,
+                    "proof": "c390c3f6dd9d9041ce1d9a9d7ef1b364732aec8c47c8066b4f072c6cef5eef1b",
+                    "reason": "ATOM_BINDING_VALIDATED_AWAIT_CERTIFICATE",
+                    "recent": 0.1923561448773642
+                  }
+                ],
+                "proof": "b41c060be8a424b8e10464e62be3c6a3d766181a955889085301978193bb56ab",
+                "reason": "ATOM_BINDINGS_VALIDATED",
+                "settled": 360
+              }
+            },
+            "modernCertificate": "6789155ddbc03ad802e3f3dbcbdf59b4b3672d129c1c18c15b5e8d19d4eed33b",
+            "modernChoiceCount": 1,
+            "modernComparedModelBindings": 2,
+            "modernEligibleSameTarget": 2,
+            "modernEngineeringPairedOutcomes": {
+              "both": 174,
+              "differentMasks": 360,
+              "neither": 0,
+              "peerOnly": 93,
+              "primaryOnly": 93
+            },
+            "modernFutureDenominator": 360,
+            "modernMatrixViews": {
+              "R958-F-V3-c9ad8660ba5e9365165e5ec9/CandidateErrorMatrix/100": "3b08f00647bd1c6ad06bd6506c6b14405b006630681b9830cbddad4f89ab1ca1",
+              "R958-F-V3-c9ad8660ba5e9365165e5ec9/CandidateErrorMatrix/20": "577e13193bbcccee592e89a321dfe8f25ce51f33f754af7bc70361c3da8768f2",
+              "R958-F-V3-c9ad8660ba5e9365165e5ec9/CandidateErrorMatrix/300": "81a42452945e6ed03491dc76b82e9ce0b57da3d7b09e41e5c025612f619e0d5b",
+              "R958-F-V3-c9ad8660ba5e9365165e5ec9/CandidateErrorMatrix/50": "3e8397e53e72c2a0eb1364c57480a29e027d6a97aaa4aa57c7e88d0ad9e0dbb1",
+              "R958-F-V3-c9ad8660ba5e9365165e5ec9/CandidateWindowMatrix/100": "96039c3b856fa8095d05859f9ad4465e5fb59520ab749823b9e601f556b140c6",
+              "R958-F-V3-c9ad8660ba5e9365165e5ec9/CandidateWindowMatrix/20": "94fd6ba2663532c2dd0ea987d96b15e74741a2a7bc6c2638f502884dfa2bfa56",
+              "R958-F-V3-c9ad8660ba5e9365165e5ec9/CandidateWindowMatrix/300": "a575a90c1b731cce37cce70fe11ccb468ab9d9ad70718ef1974cee6a3329fdf5",
+              "R958-F-V3-c9ad8660ba5e9365165e5ec9/CandidateWindowMatrix/50": "76cc9628d3c29d9036224620ecda3370060815cd6b9da9c811c442acb8f130a1",
+              "R958-F-V3-c9ad8660ba5e9365165e5ec9/ConfidenceMatrix/100": "67949c25e295b47e2a429335993f30fb23827454a6e6d71cbd6272202cf9b0a6",
+              "R958-F-V3-c9ad8660ba5e9365165e5ec9/ConfidenceMatrix/20": "dd1dee42c9f8bb4c8288b150dbdfdb9fdbf5ffdb5f231fd4f5b91deb69f7252d",
+              "R958-F-V3-c9ad8660ba5e9365165e5ec9/ConfidenceMatrix/300": "f8a0cb79db1f1dbb7c804c2f23c174c8eb8259fe4c8bfe9c16c15d31ce29fde4",
+              "R958-F-V3-c9ad8660ba5e9365165e5ec9/ConfidenceMatrix/50": "921d98a62b4963e9c78d28d207ea53302413d0ee8f93db2607d78be1cd4769fa",
+              "R958-F-V3-c9ad8660ba5e9365165e5ec9/ResidualMatrix/100": "fa8581f40c4aa832f48cca44f8f66241cb87d7ec567b899ad727880209d7ef29",
+              "R958-F-V3-c9ad8660ba5e9365165e5ec9/ResidualMatrix/20": "002d330b3d239f28995d395fe5f6821cbc58882aaa1baa34bb57642c54e0d15e",
+              "R958-F-V3-c9ad8660ba5e9365165e5ec9/ResidualMatrix/300": "ec44824c2535a3c49ac8e0818fd12f2b957558bd11a7c1ee43da191c1ec00597",
+              "R958-F-V3-c9ad8660ba5e9365165e5ec9/ResidualMatrix/50": "28c6b1016d33f6b427966198b62d929986a056b23f7e0ab57683784828e5bfd7",
+              "R958-F-V3-f12dc5492107097fd525349c/CandidateErrorMatrix/100": "15631762535d27ea30c30682993705167f15c7dcbc7370b0586ab2db5ee84d9c",
+              "R958-F-V3-f12dc5492107097fd525349c/CandidateErrorMatrix/20": "f189bfe8d7c549a57b04a7a5996d926541ed4b1879501ecb5735717120a65452",
+              "R958-F-V3-f12dc5492107097fd525349c/CandidateErrorMatrix/300": "21b3d9cb24587617352a72de7865d8d4f28b6da1eaf04d3f8b8a2625a035a679",
+              "R958-F-V3-f12dc5492107097fd525349c/CandidateErrorMatrix/50": "ab92766ed1e3cfc5ebaef265d6648aef152f1078ad3282eceb4eb269e1e939fc",
+              "R958-F-V3-f12dc5492107097fd525349c/CandidateWindowMatrix/100": "1c966b454772b01450ca1e1de57eb92bc0d1a9dd285b736b57af93e4d7ed7e68",
+              "R958-F-V3-f12dc5492107097fd525349c/CandidateWindowMatrix/20": "1cd632ce471a5a692936836674076036d3557a8554af6d3fe4aca20f97944b81",
+              "R958-F-V3-f12dc5492107097fd525349c/CandidateWindowMatrix/300": "b3c0c3e45106514bcc5fc6b900a002621982e0ee0f444cb94152de90a47a74e4",
+              "R958-F-V3-f12dc5492107097fd525349c/CandidateWindowMatrix/50": "e94f38e32c1d3755e430022ed6e6b9c6d07e8976c9bd58d48233e4554443a212",
+              "R958-F-V3-f12dc5492107097fd525349c/ConfidenceMatrix/100": "7fa7dfbd857bc0e45e8496e995b0c5e5415268a632aeaa38c7d11c624f9df46e",
+              "R958-F-V3-f12dc5492107097fd525349c/ConfidenceMatrix/20": "2ee1dabdf7517f52505dad87cebee3d979f26361a54bd627cb8887b1c5aff98e",
+              "R958-F-V3-f12dc5492107097fd525349c/ConfidenceMatrix/300": "516737b2887a0ec2199d95d427bd6e4b4b87ac1693fa0b27b676fa7c30faed48",
+              "R958-F-V3-f12dc5492107097fd525349c/ConfidenceMatrix/50": "1cee212dd84557a1e2f6b8d7b2256503917c0992d744c61386dfccfa4402d5f9",
+              "R958-F-V3-f12dc5492107097fd525349c/ResidualMatrix/100": "5d24e66fe16023df621e6a54dd86877f76bc6c132a73c6573427cd52560e0719",
+              "R958-F-V3-f12dc5492107097fd525349c/ResidualMatrix/20": "cfb10874a80c8e2b9c58f10a4a353a99a2bcdac45f8d65255d70c793a97e7666",
+              "R958-F-V3-f12dc5492107097fd525349c/ResidualMatrix/300": "e34d0b04c7f6e3b404ad92b33f007f2620024d09d740a079a0423016ffab94d1",
+              "R958-F-V3-f12dc5492107097fd525349c/ResidualMatrix/50": "c41e742b996de90ada615903acac775cc0135196207f68c41959cc7002cd5641"
+            },
+            "modernPeerFamily": "MARKOV",
+            "modernPeerFutureDenominator": 360,
+            "modernPredrawProof": "c6bec4ba6e35e6e1319bb45a84e1e6bb37e424064829680223ba17f408a9b799",
+            "modernPublishedCertificates": 2,
+            "modernSettlement": "38495fe9e166ce71ab9f62e835511ae521cae734b0ab1c496c3f1cc2372c14d3",
+            "modernShadowTerminals": 360,
+            "modernTarget": "202611251144",
+            "modernTradeId": 1,
+            "openedReplay": "SHADOW",
+            "outsideIssueRange": "CERTIFICATE_OUTSIDE_ISSUE_RANGE",
+            "peerCalibrationStudy": "ce02aa59c9249477b74357cfb31a9c18fb4cf2cc830c410da9a045fe4c5b3bbd",
+            "peerHistoryAppended": 21,
+            "peerHistoryWait": "HELD:FREQUENCY:WAIT_HISTORY|required=541|actual=520|oldest=202611250001|cutoff=202611250520",
+            "rawPredraw": "a3ff626286b67b9074906807475cfd96cfaf09df9b93f23429f3033ae90419f5",
+            "rawStudy": "cf043828e049106c21677176e0165960b7a10209b179c477366cfeda82c18bb8",
+            "rawTarget": "202611250543",
+            "revokedAuthority": "NO_UNIFIED_CERTIFICATE",
+            "selectorDenied": "F05_CAL_OBSERVATION_SELECTOR_IDENTITY",
+            "settledCalibrationLabels": 241,
+            "validationFirst": "202611250664",
+            "validationLast": "202611250783"
+          },
+          "nativeLogs": {
+            "clock": "a0f3137a220e62bab402fe1dc76b865ad2163de901b7ba27202bed8f022ef6c8",
+            "factory-registered": "a5ea3c5d7aa0bcfa60d6ec9d14cddb4e1caf6434621d1a7f6c2031c3dc93b746",
+            "incumbent-restart": "0007018ee245a610d1d51d3d04f00dc4b080c7ef001128b7f00b098e8b134c0e",
+            "incumbent-settlement": "afe66e730416c0704f662d9ed6c7e165b187a6e95a12de786e5517ad22951063",
+            "modern-mainline": "bde467e15a42a87405e967664d85ec5cfbe2b023e7d9bb4a02c9d46b9dfaaa36",
+            "publisher-reject": "b58ecd2547ca151875ab1994f75d090767cb7ea1272e61c0bfd6f2cd778ba6fa",
+            "qualified-calibration": "026c8998b582d9e48af2bfc1d2a87f338f3fb0a6afcf1608a6f85589ea8cf137",
+            "raw-calibration": "01e59b734ccb39140425998db11bcccc108e4096b74bf4191a8493f2c784050e",
+            "registry": "802b61c03c13994de03e295b9b9aaa7dfc824420af4f099a4f8dc31a1d368bcc"
+          },
+          "naturalQuality": "NOT_PROVEN",
+          "qualified": {
+            "calibrationModel": "1af98a0d9460fee5b568e0fdf2b8ca303b04b6b2e1fdeb9fe5df0e2728d0ebea",
+            "calibrationQualityReason": "",
+            "calibrationQualityState": "CALIBRATION_QUALIFIED",
+            "calibrationRevision": "R82_CANDIDATE_CAL_COMPARE_V1",
+            "controlledOutcomeProtocol": "ENGINEERING_ONLY_AFTER_FREEZE_FOUR_OF_FIVE",
+            "developmentReceipt": "cac559415607a5cfe3d1b90c50bd080db7f861397cebba48515f44c54fb5f42f",
+            "embargo": "202611250642",
+            "evaluationFreeze": "bb21b56a20be142e1bac901be6b2fe6238928a8810b8da14a78d3dedb06ce798",
+            "exactCalibrationScope": "e37070c2b045e261afb6dce587d3f3927ef9d049228333b1416c563cc09bd254",
+            "fitLast": "202611250641",
+            "formalCounts": {
+              "real_trade_ledger": 0,
+              "research_certificate_r929": 0,
+              "research_fixed_pair_r932": 0,
+              "research_fixed_window_r932": 0
+            },
+            "frozenArtifact": "b703ef272b838427f759c2b41b148cc84ac276fd2b1fe1de662b1fff26d4175e",
+            "modelDenied": "F05_CAL_SCOPE_MODEL_IDENTITY",
+            "numericUpdates": 349,
+            "rawPredraw": "ccab27d83ce93467ccd31f1e680c8805343e15275b29a2bea804948307a59f3b",
+            "rawStudy": "4a4a7dc5d09bbfe2c55f4b325030191bfa9e347e7dac939b2a4ec2f902168a9f",
+            "rawTarget": "202611250522",
+            "selectorDenied": "F05_CAL_OBSERVATION_SELECTOR_IDENTITY",
+            "settledCalibrationLabels": 241,
+            "validationFirst": "202611250643",
+            "validationLast": "202611250762"
+          },
+          "raw": {
+            "calibrationModel": "ab29fb0063bfa95a22fcd87f3f8460a02a312b3f70cfe0547b0b8f3f9690378e",
+            "calibrationQualityReason": "CALIBRATION_QUALITY_BLOCKED",
+            "calibrationQualityState": "FITTED_BUT_NOT_QUALIFIED",
+            "calibrationRevision": "R82_CANDIDATE_CAL_COMPARE_V1",
+            "developmentReceipt": "ecb37a311f4001ef02feb1b963a33dabd6da8cf159e6dcd7c38fc75ef7b2c0ef",
+            "embargo": "202611250642",
+            "evaluationFreeze": "a557e30dc28186ab93a03efdebba681115718ebc37f505393c8e915f89d33758",
+            "fitLast": "202611250641",
+            "formalCounts": {
+              "real_trade_ledger": 0,
+              "research_certificate_r929": 0,
+              "research_fixed_pair_r932": 0,
+              "research_fixed_window_r932": 0
+            },
+            "frozenArtifact": "d40ab19a4ed66b274a85f5c2a5ab07ddd9c1122d9899332630445cecc9985db3",
+            "numericUpdates": 349,
+            "rawPredraw": "36246cb8855ccd98af2d614dc5097195a7b93ccabf6650c3623d18e60f2a1569",
+            "rawStudy": "3b3c96c790a6104addc5e1b7cdf2226eff5bac58ec91936ba2fed44c3f72111f",
+            "rawTarget": "202611250522",
+            "settledCalibrationLabels": 241,
+            "validationFirst": "202611250643",
+            "validationLast": "202611250762"
+          },
+          "run": "47339805769",
+          "scope": "ENGINEERING_PATH_VERIFIED",
+          "sourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+          "sourceTree": "747be32b369ddc90178533d49b6c615ff1494d8d"
+        },
+        "field211-b09-registry-valid.json": {
+          "apkSha256": "2efbf95b1c10d3edd02c496616236a830dcda90554f7496de6a3d60d3774d9e5",
+          "batch": "B09",
+          "original": "b09-native-registry.log",
+          "registration": {
+            "binding": "a0ab5e77a7c3234e3a49fb94ab0b61ac0cd8cb11db81523d34de3024f482cdbe",
+            "contractHash": "c307c43c1858887bf4e47cfea23132c485436b8978c530de92898dc4f5cf4bba",
+            "contractId": "R31_FULL_FACTORY_RISK_V1",
+            "currentRealAuthority": "R27_GATE_V1",
+            "naturalQuality": "NOT_PROVEN_SYNTHETIC_ONLY",
+            "opportunities": {
+              "maximumRows": 2048,
+              "scope": "BOUNDED_CURRENT_V1_EXPERIMENT_OPPORTUNITIES;NOT_R31_FORMAL_EVIDENCE",
+              "state": "NO_REGISTERED_EXPERIMENT"
+            },
+            "protocolHash": "7921b27adf07fed14d6ccc4fb87835bc8c698b14576a69c1b9d53c03d7f0903a",
+            "realPermission": false,
+            "reason": "PREREGISTERED_WAIT_FIRST_FACTORY_STEP",
+            "recordSha256": "748f7e7b5077f85cdc356a3984a3c4a4d7eec86b13b34424f9b552b38eb0f542",
+            "registeredAt": 1796392219160,
+            "registration": {
+              "binding": "a0ab5e77a7c3234e3a49fb94ab0b61ac0cd8cb11db81523d34de3024f482cdbe",
+              "contract": {
+                "actRateTolerance": 0.05,
+                "applicableDevices": "REGISTERED_CURRENT_SOURCE_AND_SEMANTIC_ABI;DEVICE_ACCEPTANCE_SEPARATE",
+                "calibrationRule": "ORIGINAL_V1_ECE_LE_0.04;WORST720_GE_0.26;MAX_LOSS_STREAK_LE_6",
+                "errorBudget": 0.15,
+                "evaluationWindow": "6000_FUTURE_PERIODS_AFTER_3000_WARM_PERIODS;3_GENERATIONS;6_ARMS_X_20_SEEDS",
+                "hash": "c307c43c1858887bf4e47cfea23132c485436b8978c530de92898dc4f5cf4bba",
+                "id": "R31_FULL_FACTORY_RISK_V1",
+                "minSupport": 250,
+                "opportunityDenominator": "EVERY_REGISTERED_POLICY_TARGET_OPPORTUNITY_INCLUDING_ABSTAIN;MISSED_AND_UNKNOWN_REPORTED_SEPARATELY",
+                "powerTarget": 0.7,
+                "primaryObjective": "PAIRED_UTILITY_PER_ELIGIBLE_OPPORTUNITY",
+                "riskDefinition": "CALIBRATION_WORST_BLOCK_AND_CONTINUOUS_LOSS_RISK_WITH_UNCHANGED_V1_GATES",
+                "stopRule": "NO_REAL_BEFORE_ORIGINAL_V1_CERTIFICATE;REVOKE_ON_SOURCE_ABI_RISK_OR_DESIGN_VALIDATION_FAILURE",
+                "targetActRate": 0.15,
+                "version": "R31_EVIDENCE_CONTRACT_V1"
+              },
+              "protocolHash": "7921b27adf07fed14d6ccc4fb87835bc8c698b14576a69c1b9d53c03d7f0903a",
+              "realPermission": false,
+              "registeredAt": 1796392219160,
+              "registrationBoundary": "COMMITTED_BEFORE_FIRST_FACTORY_STEP",
+              "sourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+              "version": "R31_RISK_REGISTRY_1"
+            },
+            "registrationSha256": "808e17595cb4daa7dcb64bdaeac44bc3186f4f0aa3b81c48d59e711cb2a58fdc",
+            "revoked": false,
+            "sourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+            "state": "OBSERVE_ONLY",
+            "updatedAt": 1796392219160,
+            "version": "R31_RISK_REGISTRY_1"
+          },
+          "run": "47339805769",
+          "sha256": "802b61c03c13994de03e295b9b9aaa7dfc824420af4f099a4f8dc31a1d368bcc",
+          "sourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+          "sourceTree": "747be32b369ddc90178533d49b6c615ff1494d8d"
+        },
+        "field211-b09-mainline-settle-reject.json": {
+          "apkSha256": "2efbf95b1c10d3edd02c496616236a830dcda90554f7496de6a3d60d3774d9e5",
+          "batch": "B09",
+          "clock": {
+            "scheduledPredrawFence": "EARLY_VISIBLE_BASE_ACCEPTED_AND_LATE_OR_DIRTY_BASE_REJECTED",
+            "terminalFence": "WRONG_TRADE_WRONG_LABEL_AND_DUPLICATE_K3_REJECTED"
+          },
+          "exactRefusals": {
+            "modelDenied": "F05_CAL_SCOPE_MODEL_IDENTITY",
+            "openedReplay": "SHADOW",
+            "outsideIssueRange": "CERTIFICATE_OUTSIDE_ISSUE_RANGE",
+            "revokedAuthority": "NO_UNIFIED_CERTIFICATE",
+            "selectorDenied": "F05_CAL_OBSERVATION_SELECTOR_IDENTITY"
+          },
+          "nativeLogs": {
+            "clock": "a0f3137a220e62bab402fe1dc76b865ad2163de901b7ba27202bed8f022ef6c8",
+            "factory-registered": "a5ea3c5d7aa0bcfa60d6ec9d14cddb4e1caf6434621d1a7f6c2031c3dc93b746",
+            "incumbent-restart": "0007018ee245a610d1d51d3d04f00dc4b080c7ef001128b7f00b098e8b134c0e",
+            "incumbent-settlement": "afe66e730416c0704f662d9ed6c7e165b187a6e95a12de786e5517ad22951063",
+            "modern-mainline": "bde467e15a42a87405e967664d85ec5cfbe2b023e7d9bb4a02c9d46b9dfaaa36",
+            "publisher-reject": "b58ecd2547ca151875ab1994f75d090767cb7ea1272e61c0bfd6f2cd778ba6fa",
+            "qualified-calibration": "026c8998b582d9e48af2bfc1d2a87f338f3fb0a6afcf1608a6f85589ea8cf137",
+            "raw-calibration": "01e59b734ccb39140425998db11bcccc108e4096b74bf4191a8493f2c784050e",
+            "registry": "802b61c03c13994de03e295b9b9aaa7dfc824420af4f099a4f8dc31a1d368bcc"
+          },
+          "publisher": {
+            "activeCertificates": 0,
+            "publisherReason": "CP4_LIFETIME_IDENTITY_MISSING",
+            "r27Calendar": "MISSING_LATE_AND_CONFLICTING_OPPORTUNITIES_DO_NOT_COUNT",
+            "r27Issuance": "MATHEMATICAL_PASS_WITHOUT_ORIGINALS_IS_INELIGIBLE",
+            "shortFormalPrefix": "CP4_GATE_NOT_MET|FUTURE_N"
+          },
+          "restart": {
+            "processId": 2793,
+            "settlement": "5acae09373d082df70c0e7d0094ed8e54e693d810f296a23a52d5112dd4f1eeb",
+            "target": "202610310241",
+            "terminalAt": 1796393120448,
+            "tradeId": 1
+          },
+          "run": "47339805769",
+          "sourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+          "sourceTree": "747be32b369ddc90178533d49b6c615ff1494d8d",
+          "stoppedProcess": {
+            "apkSha256": "2efbf95b1c10d3edd02c496616236a830dcda90554f7496de6a3d60d3774d9e5",
+            "argv": [
+              "adb",
+              "-s",
+              "emulator-5554",
+              "shell",
+              "am",
+              "force-stop",
+              "com.starcore.research.r13"
+            ],
+            "batch": "B09",
+            "exitCode": 0,
+            "run": "47339805769",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+            "sourceTree": "747be32b369ddc90178533d49b6c615ff1494d8d"
+          }
+        },
+        "field211-b09-registry-errors.json": {
+          "apkSha256": "2efbf95b1c10d3edd02c496616236a830dcda90554f7496de6a3d60d3774d9e5",
+          "batch": "B09",
+          "original": "b09-native-registry.log",
+          "rejected": {
+            "budget": {
+              "binding": null,
+              "contractHash": "c307c43c1858887bf4e47cfea23132c485436b8978c530de92898dc4f5cf4bba",
+              "databaseIdentity": null,
+              "exceptionClass": "com.ethk3.novaonepro.strategyv2.EvidenceContractStoreR31$RegistryReadFailure",
+              "exceptionFingerprint": "93e6b84d03fa9af148c33e5c9b7fcdd6199b0cdc98723cd0cc7848d8f8d8999e",
+              "exceptionStackSha256": "00fb49ac588506db138a0fc4fb90620c7e90967569c804198defceb57f0b5f7c",
+              "readerSourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+              "reasonCode": "REGISTRY_READ_BUDGET_EXHAUSTED",
+              "recordLocator": "r27_chart_cache",
+              "registeredSourceCommit": null,
+              "role": "FORMAL_READ_ONLY",
+              "stage": "SCHEMA"
+            },
+            "cancelled": {
+              "binding": null,
+              "contractHash": "c307c43c1858887bf4e47cfea23132c485436b8978c530de92898dc4f5cf4bba",
+              "databaseIdentity": null,
+              "exceptionClass": "android.os.OperationCanceledException",
+              "exceptionFingerprint": "25221458998ba45200372d88efe7b197885c1b0bb92427c143c6e078867e241b",
+              "exceptionStackSha256": "1b5e744bb84be436a6d762c41d22749b221210fd6651da8a631d01c3182af821",
+              "readerSourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+              "reasonCode": "REGISTRY_CANCELLED",
+              "recordLocator": "r27_chart_cache",
+              "registeredSourceCommit": null,
+              "role": "FORMAL_READ_ONLY",
+              "stage": "SCHEMA"
+            },
+            "fatalRead": {
+              "binding": null,
+              "contractHash": "c307c43c1858887bf4e47cfea23132c485436b8978c530de92898dc4f5cf4bba",
+              "databaseIdentity": null,
+              "exceptionClass": "java.lang.IllegalStateException",
+              "exceptionFingerprint": "6b0a0759ba709e4abb7a5da77a24ea4afd0ab7fb7b90dd1e4a36845f8e4940f3",
+              "exceptionStackSha256": "1267bbadd366fcf0cb75bfc58112103702f5872842e9d13ec30e6a339e82c91f",
+              "readerSourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+              "reasonCode": "REGISTRY_READ_FATAL",
+              "recordLocator": "r27_chart_cache",
+              "registeredSourceCommit": null,
+              "role": "FORMAL_READ_ONLY",
+              "stage": "SCHEMA"
+            },
+            "identity": {
+              "binding": "a0ab5e77a7c3234e3a49fb94ab0b61ac0cd8cb11db81523d34de3024f482cdbe",
+              "contractHash": "c307c43c1858887bf4e47cfea23132c485436b8978c530de92898dc4f5cf4bba",
+              "databaseIdentity": "979477a4-4827-4cc7-945c-7d1b962d3c5a",
+              "exceptionClass": "com.ethk3.novaonepro.strategyv2.EvidenceContractStoreR31$RegistryReadFailure",
+              "exceptionFingerprint": "2087c632de28f7a90e621514eb96e320567d50500191073cbb2660129dcf4df5",
+              "exceptionStackSha256": "1ce875297f2297b1487204aebc3c27fa7257968a0e8746c4245ebae33695a5cd",
+              "readerSourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+              "reasonCode": "REGISTRY_IDENTITY_MISMATCH",
+              "recordLocator": "r31-risk-contract/a0ab5e77a7c3234e3a49fb94ab0b61ac0cd8cb11db81523d34de3024f482cdbe",
+              "registeredSourceCommit": null,
+              "role": "FORMAL_READ_ONLY",
+              "stage": "REGISTRATION"
+            },
+            "missing": {
+              "binding": "a0ab5e77a7c3234e3a49fb94ab0b61ac0cd8cb11db81523d34de3024f482cdbe",
+              "contractHash": "c307c43c1858887bf4e47cfea23132c485436b8978c530de92898dc4f5cf4bba",
+              "databaseIdentity": "979477a4-4827-4cc7-945c-7d1b962d3c5a",
+              "exceptionClass": "com.ethk3.novaonepro.strategyv2.EvidenceContractStoreR31$RegistryReadFailure",
+              "exceptionFingerprint": "2854c0e6d271d29276c9d9629d3c1e7a9d61ff42a174b0a671ee85e4b612f9ca",
+              "exceptionStackSha256": "d4ec3ecdc2b23b8578a57ed388069358ba4f976479c516cb72eaf816eb809165",
+              "readerSourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+              "reasonCode": "REGISTRY_RECORD_MISSING",
+              "recordLocator": "r31-risk-contract/a0ab5e77a7c3234e3a49fb94ab0b61ac0cd8cb11db81523d34de3024f482cdbe",
+              "registeredSourceCommit": null,
+              "role": "FORMAL_READ_ONLY",
+              "stage": "REGISTRATION"
+            },
+            "pointerHash": {
+              "binding": null,
+              "contractHash": "c307c43c1858887bf4e47cfea23132c485436b8978c530de92898dc4f5cf4bba",
+              "databaseIdentity": "979477a4-4827-4cc7-945c-7d1b962d3c5a",
+              "exceptionClass": "com.ethk3.novaonepro.strategyv2.EvidenceContractStoreR31$RegistryReadFailure",
+              "exceptionFingerprint": "1ced26c6cbfb2314928850bf5e2f55572e52f67f301f12115f9551677514ec2a",
+              "exceptionStackSha256": "608db816e94b4cdaa63f3727f48cec0bec3a5903bdce691f3c1104629abed36a",
+              "readerSourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+              "reasonCode": "REGISTRY_RECORD_HASH_MISMATCH",
+              "recordLocator": "r31-risk-contract-state/CURRENT",
+              "registeredSourceCommit": null,
+              "role": "FORMAL_READ_ONLY",
+              "stage": "CURRENT_POINTER"
+            },
+            "record": {
+              "binding": "a0ab5e77a7c3234e3a49fb94ab0b61ac0cd8cb11db81523d34de3024f482cdbe",
+              "contractHash": "c307c43c1858887bf4e47cfea23132c485436b8978c530de92898dc4f5cf4bba",
+              "databaseIdentity": "979477a4-4827-4cc7-945c-7d1b962d3c5a",
+              "exceptionClass": "java.lang.IllegalArgumentException",
+              "exceptionFingerprint": "48a83b243037497cb0dcb5030e108ecb4a3eb6ea41ffba037a7bc37d50288c76",
+              "exceptionStackSha256": "1e7a03ae1dc7d41ac93b4448597de01bc48d295a07226590c256037e30e25963",
+              "readerSourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+              "reasonCode": "REGISTRY_RECORD_CORRUPT",
+              "recordLocator": "r31-risk-contract/a0ab5e77a7c3234e3a49fb94ab0b61ac0cd8cb11db81523d34de3024f482cdbe",
+              "registeredSourceCommit": null,
+              "role": "FORMAL_READ_ONLY",
+              "stage": "REGISTRATION"
+            },
+            "schema": {
+              "binding": null,
+              "contractHash": "c307c43c1858887bf4e47cfea23132c485436b8978c530de92898dc4f5cf4bba",
+              "databaseIdentity": null,
+              "exceptionClass": "com.ethk3.novaonepro.strategyv2.EvidenceContractStoreR31$RegistryReadFailure",
+              "exceptionFingerprint": "6c3c9900c37a56da342f873b77e4dfbf8d76acbc2722c68e5da451e945d817fd",
+              "exceptionStackSha256": "a922b7128d649947d66d08e8859c5130849382598e56cbb2c2c6eb5b420833d2",
+              "readerSourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+              "reasonCode": "REGISTRY_SCHEMA_PENDING",
+              "recordLocator": "r27_chart_cache",
+              "registeredSourceCommit": null,
+              "role": "FORMAL_READ_ONLY",
+              "stage": "SCHEMA"
+            }
+          },
+          "run": "47339805769",
+          "sha256": "802b61c03c13994de03e295b9b9aaa7dfc824420af4f099a4f8dc31a1d368bcc",
+          "sourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+          "sourceTree": "747be32b369ddc90178533d49b6c615ff1494d8d"
+        }
+      },
+      "contentVerifier": {
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3",
+          "-B",
+          "tools/r342/release_delivery.py",
+          "--candidate",
+          "/home/runner/work/_temp/candidate",
+          "--source",
+          "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+          "--stage",
+          "B10",
+          "--index",
+          "/home/runner/work/_temp/b09-verified-delivery.json",
+          "--sdk-tools",
+          "/usr/local/lib/android/sdk/build-tools/36.0.0"
+        ],
+        "exitCode": 0
+      }
+    },
+    "R344-044": {
+      "originIds": [
+        "CV10"
+      ],
+      "observedChange": "当前同源完整工厂按注册六臂与种子运行，既有 Android 注册入口读回试验并拒绝错件。",
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactoryCapabilityExperimentR31.java::step",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactoryCapabilityExperimentR31.java::summary",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java::beforeFactory",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java::afterFactory",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ImprovementStoreR31.java::prepareAt"
+      ],
+      "engineering": "PASS",
+      "disposition": "FIXED_AND_VERIFIED",
+      "positive": [
+        "field211-b09-factory-valid.json"
+      ],
+      "negative": [
+        "field211-b09-factory-reject.json"
+      ],
+      "originalHashes": {
+        "field211-b09-factory-valid.json": "fd7cbfca97d1052c114fcf5219a60fe873c0e27ac04a2ecd53bd888dee623de3",
+        "field211-b09-factory-reject.json": "1a3c075eca26541d2394713e54e80b1ba8c4d1bb723dc32fdb5828f43fa62855"
+      },
+      "run": "47339805769",
+      "apkSha256": "2efbf95b1c10d3edd02c496616236a830dcda90554f7496de6a3d60d3774d9e5",
+      "executedNativeCommands": {
+        "factory-registered": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.R344B09QualificationNativeTest#registersAllCurrentSourceFactoryOriginalsAndRefusesSubstitutions",
+            "-e",
+            "r30Sandbox",
+            "R344-b09-12ef2a4340fe4f68bf1ce32e725eed0e",
+            "-e",
+            "field173Context",
+            "eyJiYXRjaCI6ICJCMDkiLCAicnVuIjogIjQ3MzM5ODA1NzY5IiwgInNvdXJjZUNvbW1pdCI6ICI2NmMyMWEwNTM1MmU5Y2NjYTVjODllZTYzOWFhZGU3ZmQxOTI2ZDIyIiwgInNvdXJjZVRyZWUiOiAiNzQ3YmUzMmIzNjlkZGM5MDE3ODUzM2Q0OWI2YzYxNWZmMTQ5NGQ4ZCIsICJhcGtTaGEyNTYiOiAiMmVmYmY5NWIxYzEwZDNlZGQwMmM0OTY2MTYyMzZhODMwZGNkYTkwNTU0Zjc0OTZkZTZhM2Q2MGQzNzc0ZDllNSIsICJjYXNlIjogImZhY3RvcnktcmVnaXN0ZXJlZCIsICJleGVjdXRpb25JZCI6ICIxMmVmMmE0MzQwZmU0ZjY4YmYxY2UzMmU3MjVlZWQwZSIsICJjYXNlSWQiOiAiQjA5LWZhY3RvcnktcmVnaXN0ZXJlZCJ9",
+            "-e",
+            "r344FactoryOriginal",
+            "r344-b09-factory-c121c14f0dd349f88e7c290396601983.zip",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "logSha256": "a5ea3c5d7aa0bcfa60d6ec9d14cddb4e1caf6434621d1a7f6c2031c3dc93b746"
+        }
+      },
+      "reopenedMeasurements": {
+        "factory-registered": {
+          "factorySummarySha256": "9ef58668017e825f0074f68a62bb8d843bc274055fc3f477389e79ea0c1c947a",
+          "registry": {
+            "binding": "a0ab5e77a7c3234e3a49fb94ab0b61ac0cd8cb11db81523d34de3024f482cdbe",
+            "completedOriginalTrials": 120,
+            "contractHash": "c307c43c1858887bf4e47cfea23132c485436b8978c530de92898dc4f5cf4bba",
+            "contractId": "R31_FULL_FACTORY_RISK_V1",
+            "currentRealAuthority": "R27_GATE_V1",
+            "failedTrials": 0,
+            "falseAlarmUpper95": 0.04870291331009751,
+            "falseAlarms": 0,
+            "issuingScope": "NEW_EXPERIMENTS_REGISTERED_UNDER_THIS_EXACT_CONTRACT_ONLY;NO_V1_OR_REAL_OVERRIDE",
+            "naturalQuality": "NOT_PROVEN_SYNTHETIC_ONLY",
+            "nullTrials": 60,
+            "opportunities": {
+              "maximumRows": 2048,
+              "scope": "BOUNDED_CURRENT_V1_EXPERIMENT_OPPORTUNITIES;NOT_R31_FORMAL_EVIDENCE",
+              "state": "NO_REGISTERED_EXPERIMENT"
+            },
+            "plannedTrials": 120,
+            "protocolHash": "7921b27adf07fed14d6ccc4fb87835bc8c698b14576a69c1b9d53c03d7f0903a",
+            "realPermission": false,
+            "reason": "WAIT_REGISTERED_FULL_FACTORY_VALIDATION",
+            "recordSha256": "a441557da32a56e525297b796f11f3f9be1023910f22ef466e0ddbd9b741a640",
+            "registeredAt": 1796393134527,
+            "registration": {
+              "binding": "a0ab5e77a7c3234e3a49fb94ab0b61ac0cd8cb11db81523d34de3024f482cdbe",
+              "contract": {
+                "actRateTolerance": 0.05,
+                "applicableDevices": "REGISTERED_CURRENT_SOURCE_AND_SEMANTIC_ABI;DEVICE_ACCEPTANCE_SEPARATE",
+                "calibrationRule": "ORIGINAL_V1_ECE_LE_0.04;WORST720_GE_0.26;MAX_LOSS_STREAK_LE_6",
+                "errorBudget": 0.15,
+                "evaluationWindow": "6000_FUTURE_PERIODS_AFTER_3000_WARM_PERIODS;3_GENERATIONS;6_ARMS_X_20_SEEDS",
+                "hash": "c307c43c1858887bf4e47cfea23132c485436b8978c530de92898dc4f5cf4bba",
+                "id": "R31_FULL_FACTORY_RISK_V1",
+                "minSupport": 250,
+                "opportunityDenominator": "EVERY_REGISTERED_POLICY_TARGET_OPPORTUNITY_INCLUDING_ABSTAIN;MISSED_AND_UNKNOWN_REPORTED_SEPARATELY",
+                "powerTarget": 0.7,
+                "primaryObjective": "PAIRED_UTILITY_PER_ELIGIBLE_OPPORTUNITY",
+                "riskDefinition": "CALIBRATION_WORST_BLOCK_AND_CONTINUOUS_LOSS_RISK_WITH_UNCHANGED_V1_GATES",
+                "stopRule": "NO_REAL_BEFORE_ORIGINAL_V1_CERTIFICATE;REVOKE_ON_SOURCE_ABI_RISK_OR_DESIGN_VALIDATION_FAILURE",
+                "targetActRate": 0.15,
+                "version": "R31_EVIDENCE_CONTRACT_V1"
+              },
+              "protocolHash": "7921b27adf07fed14d6ccc4fb87835bc8c698b14576a69c1b9d53c03d7f0903a",
+              "realPermission": false,
+              "registeredAt": 1796393134527,
+              "registrationBoundary": "COMMITTED_BEFORE_FIRST_FACTORY_STEP",
+              "sourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+              "version": "R31_RISK_REGISTRY_1"
+            },
+            "registrationSha256": "cc88f2c883e18860da6b9d69fca38820b527d1f78fd7f22ae76694bad50c7c1e",
+            "revoked": false,
+            "signalDetections": 0,
+            "signalPowerLower95": 0,
+            "signalTrials": 20,
+            "sourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+            "state": "OBSERVE_ONLY",
+            "updatedAt": 1796393143794,
+            "validationOriginalsSha256": "a158925c1101d7e9bfddadac72ff7cce4e81fac4bee86dd6e73170faa57d3743",
+            "validationPassed": false,
+            "validationReasons": [
+              "SIGNAL_POWER_LOWER95_BELOW_REGISTERED_TARGET"
+            ],
+            "version": "R31_RISK_REGISTRY_1"
+          },
+          "rejected": [
+            "R31_CONTRACT_TRIAL_IDENTITY",
+            "R31_CONTRACT_TRIAL_LEDGER_HASH"
+          ]
+        }
+      },
+      "contractReadbacks": {
+        "field211-b09-factory-valid.json": {
+          "apkSha256": "2efbf95b1c10d3edd02c496616236a830dcda90554f7496de6a3d60d3774d9e5",
+          "archiveSha256": "30db3413cd04e85d28a8d08c63018777d0c8d9a9109177edc634e6ac6b86303a",
+          "batch": "B09",
+          "command": {
+            "argv": [
+              "/home/runner/work/starcore-public-build/starcore-public-build/app-source/tools/quality_experiment_r341",
+              "/home/runner/work/_temp/b09-factory",
+              "10000"
+            ],
+            "exitCode": 2
+          },
+          "measurements": {
+            "completedTrials": 120,
+            "failedTrials": 0,
+            "falseAlarmUpper95": 0.04870291331009752,
+            "falseAlarms": 0,
+            "naturalQuality": "NOT_PROVEN",
+            "nullTrials": 60,
+            "originalTrials": {
+              "trials/DRIFT-710000.json": "68d7321c9830d6f461093e412f9417d6c521007c28395fe74ef1c57d6c5b9147",
+              "trials/DRIFT-710001.json": "213d4c489217e250460122ad93ed68bb2c765b27e24ea943845187c930ca6107",
+              "trials/DRIFT-710002.json": "0c9a74b755dac52f5473ab1c7b24e19be6c22d591f629960cb5161e153f671ee",
+              "trials/DRIFT-710003.json": "60791ed18d4ffa7e49bef5177f2672338caa9581e39247ffa573f6fe22df1bb9",
+              "trials/DRIFT-710004.json": "0081e04366e631b3a56b11f0399b364d0d8598a5a295f8216a1787d3681c84e8",
+              "trials/DRIFT-710005.json": "314ddeec4199ba62f7b475b8d27c3f1d1ff6d3ed5ad69c15799dea7acb51c708",
+              "trials/DRIFT-710006.json": "80ab949ada50b610d819e4b26bfe25cf4f6c2f8989245b50e176b20848dbc79f",
+              "trials/DRIFT-710007.json": "f3f45c103c25a30ff30e13092c948165b5cf8436f6b018ca5b70a70215b1d52c",
+              "trials/DRIFT-710008.json": "8225749c4571dac31658e2c028c3e768e6da9de7e0cdd7165889b6c10640ee6d",
+              "trials/DRIFT-710009.json": "954637dfa0d7560cbb8f7d2b983164c85656b0f85109647527e89e342c635473",
+              "trials/DRIFT-710010.json": "2eb63728e85137746e381c2a9c18a9ff1b64ea22f981921b6a0d2c02df332d04",
+              "trials/DRIFT-710011.json": "c30655d29e5cc55ad3a6adc542caaad415556ee6cbdd8d4cd22a616ad48dcebb",
+              "trials/DRIFT-710012.json": "0f059d84d8eb477dc90fa78a03bf45e4df2ab05fdd35444faafbf89ee7f669ad",
+              "trials/DRIFT-710013.json": "d4418a07a4e0ee98bdb9feb075b5b7bd50a352b38003fb40635754686845414e",
+              "trials/DRIFT-710014.json": "eb7e13d09a35f557b679dd5f9387c5f7e9fad758611737f44d113088c0477a3c",
+              "trials/DRIFT-710015.json": "2f1d62028d4a79591be34b64b3c31cf26381a9415553c01f567fd9d6b575854a",
+              "trials/DRIFT-710016.json": "787f8c77b811fe54882d7efc935009f319b0b33058e8188435856fb8d0899394",
+              "trials/DRIFT-710017.json": "9b1814a27691eb97ae14440ee64acb470cc09ac80c1baddd117ddd1f41827af2",
+              "trials/DRIFT-710018.json": "d5630ef6d717bd511b3ef4686fa53ef9d7decc8df685e165a3f0bae5ea130a46",
+              "trials/DRIFT-710019.json": "33ac92026cb1cb5a5a0f2a585bcd32a1dc2723d35fb0d2f9c84da1b7dd55e7c2",
+              "trials/GAPS-710000.json": "279504714e46b91de2376bd45b761cf129d09ac509240ebc3685f3304b47fbfe",
+              "trials/GAPS-710001.json": "9101fffa5b02ae1694838aca8a7b9ac2119384d002e648cef54cd657bf4f26b4",
+              "trials/GAPS-710002.json": "d7b421c782a192def382dd6b28d75ca8c9b505c0edb63dcba482be439a6fc331",
+              "trials/GAPS-710003.json": "f34c6112312908e37ae72798a47f11c7c139de4eb2e72ad00d1915a8d4e5958c",
+              "trials/GAPS-710004.json": "833436087591bcdebd9b0cb4d44475da86efb43bb8546d8f4431e6b9dd81fdd3",
+              "trials/GAPS-710005.json": "fcde0dd3ab1b37ae47c858469c9cfcb00253f043e1690ec0bde7de8d8f2a7c06",
+              "trials/GAPS-710006.json": "73c57c84cb61e607c2a49a479c71eeafc3b87bf118606e8e081f17d4a793ef1e",
+              "trials/GAPS-710007.json": "04c34cf09ca5b84b5c4f1bb2acb93e57afba414151cc73f381a32bbd29f070b3",
+              "trials/GAPS-710008.json": "08a359d07299e877f5f8fdd0513f4f3ab0f4b479497c21311b38d9c843b4a6c0",
+              "trials/GAPS-710009.json": "b47219db24f978304159c65ffa495258b07e1ac798bbdf84d32d01b503cc2113",
+              "trials/GAPS-710010.json": "2c884b0d1a705e547c3f7bae144661f9b550af55d22c4f19c030b16667c09405",
+              "trials/GAPS-710011.json": "a98af087bbc630667a2e726d55514660767f2518f2bc3e4ed7800ad551852318",
+              "trials/GAPS-710012.json": "3f82146867605cfc60370217dc54edaec9abf760cfcb2574b352fc1cd965cabd",
+              "trials/GAPS-710013.json": "37bf5b5d523fe4525046d177f167076748fcb823e7e2e8cd175712df173042db",
+              "trials/GAPS-710014.json": "38ffefe67cfa2d691d9662b9e7f7438df55886730bf713ac87574dedb0f139b9",
+              "trials/GAPS-710015.json": "e2c97c990da3a6a92ab9ca0201968fa5935e60be41c090e332fd4f017ff85e05",
+              "trials/GAPS-710016.json": "208399e88e94b5705299b148efd45ef435c9d5736a9ff2ca674a785fc89a3d72",
+              "trials/GAPS-710017.json": "87d83318ee4d7ddfb39ab43f197ee2175adb8b7898a7c73f04124c6d6a9959c3",
+              "trials/GAPS-710018.json": "57b835fc78b8c9d0ac3af993a4e82cbda6849fd968e1ead807120d0896f41bdd",
+              "trials/GAPS-710019.json": "081d0f14c9a170efd9a41cb92c6f6eb24aab65370fc5cd309dc34e097215ec90",
+              "trials/NULL_TIME_SHUFFLED-710000.json": "dbfa015271fd7b3e239e9e17e97c8b4157e520728fa69293944d86166cf8cd5c",
+              "trials/NULL_TIME_SHUFFLED-710001.json": "aa588536b60f77e2abf02137bb87d31d839420c579293182e9777c9ca6a6ba63",
+              "trials/NULL_TIME_SHUFFLED-710002.json": "1a53cd19c396dc692b58916b3cc0bfa0a83ca2a89deccea09473c5d897d80b1f",
+              "trials/NULL_TIME_SHUFFLED-710003.json": "87679acd798d196c237deeeed9214bf9d969409be48415eaad7466f3f3011087",
+              "trials/NULL_TIME_SHUFFLED-710004.json": "3605a4bd0e2b64e71f5041a165d644bd43fc738ddbdb77303ec313a293df14ff",
+              "trials/NULL_TIME_SHUFFLED-710005.json": "ed876cbf3384cf1913755e75cdf31fc31a5ebe6b721d1500ecc912244fa2be8b",
+              "trials/NULL_TIME_SHUFFLED-710006.json": "6ce0e9069fd66523af3d111c813a3db8929783174a0b0d9cc72fa6fccb72f1e8",
+              "trials/NULL_TIME_SHUFFLED-710007.json": "8f71b007c693dbaf9031f0d7f3e8b4fb1959c732569e915bac4e1cc83a1d03e1",
+              "trials/NULL_TIME_SHUFFLED-710008.json": "0fd5fb1e2bbd3c5083db73db2dc9f901dd845b288998d36d065c1ceb240fd7be",
+              "trials/NULL_TIME_SHUFFLED-710009.json": "37054896996a29e494f86bd6ab18e0164e6fe2a00ac182d05b0dd0ed7b9195bd",
+              "trials/NULL_TIME_SHUFFLED-710010.json": "6f1b317edfc34d4823714aeb4ee03d6c09f9ff724587c733f57cdf47cb7d421c",
+              "trials/NULL_TIME_SHUFFLED-710011.json": "754d3bc00a51b220fa33c6d4e2fb2e0704a97cc2b377cbc63a0bd470f6100073",
+              "trials/NULL_TIME_SHUFFLED-710012.json": "78608c3fe98ac28e1d5c09ba832cae3e63c17ec9c57c7214d4bf7d391a56c951",
+              "trials/NULL_TIME_SHUFFLED-710013.json": "0aaa63bf8095fa0bc1f630affe3c05e7ca22b8d4197aabf694bee1f6b210e985",
+              "trials/NULL_TIME_SHUFFLED-710014.json": "2d6c0ece96619047a70f61d7c25944b49174858a03da8aed4eaa293614fa70b4",
+              "trials/NULL_TIME_SHUFFLED-710015.json": "2590dbc3e5510a180e363965db4e4523604858a95e269453e3366c1ecc0ba4e2",
+              "trials/NULL_TIME_SHUFFLED-710016.json": "ac0711e36817591d6fb02a1c873640908ac459abab28f6e6733513b486d89711",
+              "trials/NULL_TIME_SHUFFLED-710017.json": "ba7b3077121ff288b9b0298cde570ba9891a18e1f6c17374853384d82cdcdb3b",
+              "trials/NULL_TIME_SHUFFLED-710018.json": "471ec68d9611887c06d5d6731ae9c5d18c69b111cb418f5718d170e96e323576",
+              "trials/NULL_TIME_SHUFFLED-710019.json": "d37dd82bb90ad48ce519edcac5e433b840676a009c6f5819970f32cb9fb8ef32",
+              "trials/NULL_UNIFORM-710000.json": "a81f1f8514950b482fbebcc1121879f4185b7c13bf8bc42d06457566312e06f9",
+              "trials/NULL_UNIFORM-710001.json": "571403cab437e45eb1613c0b6bb879515a1c9060c0f5c7845f62c1ae0536b46d",
+              "trials/NULL_UNIFORM-710002.json": "c920b69d75e2fa1d7d1d959222cac753e892408b3559c8ca14f2a60f6576e64d",
+              "trials/NULL_UNIFORM-710003.json": "a770c06c71552c543591dc68b670afc113fe97f791fd8f6305389563e9432b05",
+              "trials/NULL_UNIFORM-710004.json": "9be9c2fd35dc68250cb5f88b737dc1084fd5e462967f4bde74ee090f130efd3a",
+              "trials/NULL_UNIFORM-710005.json": "25bbbe240ab64545006867de3e335bc6fb0106fcb29720ff21ba614560be4299",
+              "trials/NULL_UNIFORM-710006.json": "0da48e8787bcd2e5ab94c31c4168f8ff73b642dc099cbeae9c15f54de61a90dc",
+              "trials/NULL_UNIFORM-710007.json": "23954484979c3692a93bb8cc87a62adb9ca31257b21d6258879e475630a8e670",
+              "trials/NULL_UNIFORM-710008.json": "e0299bab1f7beb0646713037b6bef9db943186de28c370998e929d0ee0d71f93",
+              "trials/NULL_UNIFORM-710009.json": "4d7631e44b7c561f4b5219eb7dd0028222430a9cbadadbb22d234eb2ea5534f5",
+              "trials/NULL_UNIFORM-710010.json": "bf1b49ff4717f79a413def019d12aa7b3f1a5165accce249c7c18d1d18851a48",
+              "trials/NULL_UNIFORM-710011.json": "54e8244c461c738e8b846d16215aa4f0ae1664f9147465fbd24595a60abee0f6",
+              "trials/NULL_UNIFORM-710012.json": "27f845e2742022bf9a0c03afdafb412cdea4704d949f72fc410f5ac984f931ac",
+              "trials/NULL_UNIFORM-710013.json": "dc0688b1859b1682fdff02b5e82e586087c5e457f003a3c3ffb9a86b4bfaebd1",
+              "trials/NULL_UNIFORM-710014.json": "2042f0020a77118ee8bf14e51f412f9fb129e646d8c63b5b2a84adb62e8051b5",
+              "trials/NULL_UNIFORM-710015.json": "431e5ee323d83f76114ce6b01678c65f581ac9afd0d854cbddeeca888b42dcaf",
+              "trials/NULL_UNIFORM-710016.json": "740260183214c2785a2ff7f12a07e0e4a05fa697f2d8c467e6f278f0fe822d95",
+              "trials/NULL_UNIFORM-710017.json": "f38bd864fce8ae1a5dd9c7b1581d235f46a2d83fd9cd45205ddca1563aed5c65",
+              "trials/NULL_UNIFORM-710018.json": "95b65945048e5a392343421ff328b9a3c0f324477fd9a109f1fad5671614e060",
+              "trials/NULL_UNIFORM-710019.json": "bbf575c312ed9ca8909037aa124069e36a60c62e8f9e32d171bc932f67b8f36c",
+              "trials/SIGNAL-710000.json": "fb9605b4b3eb1c7ee48db2d1d524476a8c5a7e2ca510f7c2677a5162b1cd69e6",
+              "trials/SIGNAL-710001.json": "be5ebbf9db2598c1ccdb62e4fa89f38022c96dddc1725f922980e8df942821f9",
+              "trials/SIGNAL-710002.json": "5ec68a15d9690849a92d11e7504e0d7cd186efd6b66330a2acc85cefe6b95427",
+              "trials/SIGNAL-710003.json": "6a5eeaa44daf9d811c04c0757b571244fc104b610792c5018b366d713208841d",
+              "trials/SIGNAL-710004.json": "e120e17cf6ed308437073340e578e02c2fd55193b45276844971277a1e978a9d",
+              "trials/SIGNAL-710005.json": "2124badfa41eeb3ffe7db395641dbdcf8799add54888762b7783383e0875bfa4",
+              "trials/SIGNAL-710006.json": "fe94c54b43c47e0cd68f7c5a776349ef896cb4b698e59ce2916a17880f2596f7",
+              "trials/SIGNAL-710007.json": "2968818e373b1112c7195b3550978f6e92897d6994b9465d619162d81a1ef6cd",
+              "trials/SIGNAL-710008.json": "35b16eb3f372debb303a0ad4ea1dcf9b7d6d75e408b614f1cae27b746caf9de7",
+              "trials/SIGNAL-710009.json": "65b08fa3331ad6a3e09752ca42aac8010b683cf72fffcc90b4e579ba568a70ac",
+              "trials/SIGNAL-710010.json": "705cd47fc07b75b4b850c4f2388618fb4343371d67ac4ccaa28d1cdce7a38c84",
+              "trials/SIGNAL-710011.json": "5817aeef573a6e391f278fd934ac0e189811d7d8a2b2a7d4c46ecc7514fc06a5",
+              "trials/SIGNAL-710012.json": "c87286b1ffc2c90d88e9f671f573b89e4f10a50ba03326297f2bcddc8308adc4",
+              "trials/SIGNAL-710013.json": "7e03a0080d3f0a37b33f80a33ae741037c65cdd2ce94c169bc83a6401c2d7360",
+              "trials/SIGNAL-710014.json": "7bfd1dcaa66b2c761a301bd242a3ddfc468da6c1194e0fe9cc9b8397528a5f05",
+              "trials/SIGNAL-710015.json": "34bc23c2f0ff68b77f94a1e9d21e90e3a41107bb6cdf5d1828bcdd3d404594dd",
+              "trials/SIGNAL-710016.json": "4c5646432a013221681eb6078c0167e7d1fa1a56162a5e290a8b0ca3edcab38f",
+              "trials/SIGNAL-710017.json": "9f788b2c9f90a75566157806048ede69503ef1d1ed590f54f0eb576a897c9aa0",
+              "trials/SIGNAL-710018.json": "821e6e35772e97e2a354f9c940da4e085b6b0fcb08ebbc6d474a3e32a50465a2",
+              "trials/SIGNAL-710019.json": "7ccee5512f5243489bd752d50a89bd809df83ba46fec2c5b7906919342614d43",
+              "trials/SIGNAL_DISABLED-710000.json": "6c2f575754d5bbc3005b8cd089899406fc62dfb3fb0f747a382cc05fc3e5783f",
+              "trials/SIGNAL_DISABLED-710001.json": "ba01013f328f855d7bebec97f76c86c2aa0562d93139cb488f50be9519ab05dd",
+              "trials/SIGNAL_DISABLED-710002.json": "d197670f3a7e77efee25fff8ec6a9f47e893a134954d25d613740ad260875c97",
+              "trials/SIGNAL_DISABLED-710003.json": "5dfe1fd26b0acf0eec759e65b8139a02a03063c7d5991840464b1b86d2dff782",
+              "trials/SIGNAL_DISABLED-710004.json": "83f3b0f856dda582dad26cf0d0cba78ba8c73b7dd712038f9e11bee46e0fbf3a",
+              "trials/SIGNAL_DISABLED-710005.json": "1909e0be57f61aed781ec834ad40fcb8fae6f5d4c03d3ce193ce7c9af1df651d",
+              "trials/SIGNAL_DISABLED-710006.json": "9bcd1816677821cdd7a91c9795834953bfb7f4ce7d60eeda02bf011ef2202ed8",
+              "trials/SIGNAL_DISABLED-710007.json": "a151b0da8590cb190c46b28f07a1a2dfc946310ad0d358b1797dc855200d799c",
+              "trials/SIGNAL_DISABLED-710008.json": "1d0cb3dd6ee3e29e1b80d6f560db5f44f6e6f412c7103b9aca9c1de9ee3026ee",
+              "trials/SIGNAL_DISABLED-710009.json": "a16a606d4cec053fff8ba3baec16c22625f46a21c9d7a9b7dbad19028dd7ccdc",
+              "trials/SIGNAL_DISABLED-710010.json": "7a46751462cdf6bb47601a995a7e8af38674ee4e837783a17c0257ce88ea8504",
+              "trials/SIGNAL_DISABLED-710011.json": "830a961630b934221e9d52e58671fc4ed81b79cf132532f969e92910a63d0e4a",
+              "trials/SIGNAL_DISABLED-710012.json": "579dbce44804153e4afa3a0c5b1909555a5f29bf66d8482158b724421ea5e8ee",
+              "trials/SIGNAL_DISABLED-710013.json": "57e0a285a2e18f1970c42ff9c2991e3983b76d635112e99772eb3bc5bf64eb35",
+              "trials/SIGNAL_DISABLED-710014.json": "c237971369dc0479ff74de78d6db1b76baabd39483164a1c1c52bc93dd57a6b8",
+              "trials/SIGNAL_DISABLED-710015.json": "1ed2b312a4132c50f8de4e778ea0e0d691569c4fe9cada514a676ec09cbf1811",
+              "trials/SIGNAL_DISABLED-710016.json": "5ea60b7e3337e575a706ffb99b28975cd43fbb31e5a87166331ecf5609a9f108",
+              "trials/SIGNAL_DISABLED-710017.json": "3425c45eed2fe9f1dac646c7d2d728004d94e664082337525f74a05e3acc29ef",
+              "trials/SIGNAL_DISABLED-710018.json": "00f12def2a6a3c68a8cd0412df6058fa5b4c1fd1eccaf9c5e7cd780c914eeaef",
+              "trials/SIGNAL_DISABLED-710019.json": "252f039f38d031ef1dd0ffa09e768d07353b362aed5f21de846cc5f23781338d"
+            },
+            "protocolHash": "7921b27adf07fed14d6ccc4fb87835bc8c698b14576a69c1b9d53c03d7f0903a",
+            "registeredPowerPassed": false,
+            "signalDetections": 0,
+            "signalPowerLower95": 0.0,
+            "signalTrials": 20,
+            "sourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22"
+          },
+          "nativeLog": "a5ea3c5d7aa0bcfa60d6ec9d14cddb4e1caf6434621d1a7f6c2031c3dc93b746",
+          "run": "47339805769",
+          "signedRegistry": {
+            "binding": "a0ab5e77a7c3234e3a49fb94ab0b61ac0cd8cb11db81523d34de3024f482cdbe",
+            "completedOriginalTrials": 120,
+            "contractHash": "c307c43c1858887bf4e47cfea23132c485436b8978c530de92898dc4f5cf4bba",
+            "contractId": "R31_FULL_FACTORY_RISK_V1",
+            "currentRealAuthority": "R27_GATE_V1",
+            "failedTrials": 0,
+            "falseAlarmUpper95": 0.04870291331009751,
+            "falseAlarms": 0,
+            "issuingScope": "NEW_EXPERIMENTS_REGISTERED_UNDER_THIS_EXACT_CONTRACT_ONLY;NO_V1_OR_REAL_OVERRIDE",
+            "naturalQuality": "NOT_PROVEN_SYNTHETIC_ONLY",
+            "nullTrials": 60,
+            "opportunities": {
+              "maximumRows": 2048,
+              "scope": "BOUNDED_CURRENT_V1_EXPERIMENT_OPPORTUNITIES;NOT_R31_FORMAL_EVIDENCE",
+              "state": "NO_REGISTERED_EXPERIMENT"
+            },
+            "plannedTrials": 120,
+            "protocolHash": "7921b27adf07fed14d6ccc4fb87835bc8c698b14576a69c1b9d53c03d7f0903a",
+            "realPermission": false,
+            "reason": "WAIT_REGISTERED_FULL_FACTORY_VALIDATION",
+            "recordSha256": "a441557da32a56e525297b796f11f3f9be1023910f22ef466e0ddbd9b741a640",
+            "registeredAt": 1796393134527,
+            "registration": {
+              "binding": "a0ab5e77a7c3234e3a49fb94ab0b61ac0cd8cb11db81523d34de3024f482cdbe",
+              "contract": {
+                "actRateTolerance": 0.05,
+                "applicableDevices": "REGISTERED_CURRENT_SOURCE_AND_SEMANTIC_ABI;DEVICE_ACCEPTANCE_SEPARATE",
+                "calibrationRule": "ORIGINAL_V1_ECE_LE_0.04;WORST720_GE_0.26;MAX_LOSS_STREAK_LE_6",
+                "errorBudget": 0.15,
+                "evaluationWindow": "6000_FUTURE_PERIODS_AFTER_3000_WARM_PERIODS;3_GENERATIONS;6_ARMS_X_20_SEEDS",
+                "hash": "c307c43c1858887bf4e47cfea23132c485436b8978c530de92898dc4f5cf4bba",
+                "id": "R31_FULL_FACTORY_RISK_V1",
+                "minSupport": 250,
+                "opportunityDenominator": "EVERY_REGISTERED_POLICY_TARGET_OPPORTUNITY_INCLUDING_ABSTAIN;MISSED_AND_UNKNOWN_REPORTED_SEPARATELY",
+                "powerTarget": 0.7,
+                "primaryObjective": "PAIRED_UTILITY_PER_ELIGIBLE_OPPORTUNITY",
+                "riskDefinition": "CALIBRATION_WORST_BLOCK_AND_CONTINUOUS_LOSS_RISK_WITH_UNCHANGED_V1_GATES",
+                "stopRule": "NO_REAL_BEFORE_ORIGINAL_V1_CERTIFICATE;REVOKE_ON_SOURCE_ABI_RISK_OR_DESIGN_VALIDATION_FAILURE",
+                "targetActRate": 0.15,
+                "version": "R31_EVIDENCE_CONTRACT_V1"
+              },
+              "protocolHash": "7921b27adf07fed14d6ccc4fb87835bc8c698b14576a69c1b9d53c03d7f0903a",
+              "realPermission": false,
+              "registeredAt": 1796393134527,
+              "registrationBoundary": "COMMITTED_BEFORE_FIRST_FACTORY_STEP",
+              "sourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+              "version": "R31_RISK_REGISTRY_1"
+            },
+            "registrationSha256": "cc88f2c883e18860da6b9d69fca38820b527d1f78fd7f22ae76694bad50c7c1e",
+            "revoked": false,
+            "signalDetections": 0,
+            "signalPowerLower95": 0,
+            "signalTrials": 20,
+            "sourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+            "state": "OBSERVE_ONLY",
+            "updatedAt": 1796393143794,
+            "validationOriginalsSha256": "a158925c1101d7e9bfddadac72ff7cce4e81fac4bee86dd6e73170faa57d3743",
+            "validationPassed": false,
+            "validationReasons": [
+              "SIGNAL_POWER_LOWER95_BELOW_REGISTERED_TARGET"
+            ],
+            "version": "R31_RISK_REGISTRY_1"
+          },
+          "sourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+          "sourceTree": "747be32b369ddc90178533d49b6c615ff1494d8d"
+        },
+        "field211-b09-factory-reject.json": {
+          "apkSha256": "2efbf95b1c10d3edd02c496616236a830dcda90554f7496de6a3d60d3774d9e5",
+          "archiveSha256": "30db3413cd04e85d28a8d08c63018777d0c8d9a9109177edc634e6ac6b86303a",
+          "batch": "B09",
+          "nativeLog": "a5ea3c5d7aa0bcfa60d6ec9d14cddb4e1caf6434621d1a7f6c2031c3dc93b746",
+          "naturalQuality": "NOT_PROVEN",
+          "realPermission": false,
+          "registeredPowerPassed": false,
+          "rejected": [
+            "R31_CONTRACT_TRIAL_IDENTITY",
+            "R31_CONTRACT_TRIAL_LEDGER_HASH"
+          ],
+          "run": "47339805769",
+          "sourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+          "sourceTree": "747be32b369ddc90178533d49b6c615ff1494d8d"
+        }
+      },
+      "contentVerifier": {
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3",
+          "-B",
+          "tools/r342/release_delivery.py",
+          "--candidate",
+          "/home/runner/work/_temp/candidate",
+          "--source",
+          "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+          "--stage",
+          "B10",
+          "--index",
+          "/home/runner/work/_temp/b09-verified-delivery.json",
+          "--sdk-tools",
+          "/usr/local/lib/android/sdk/build-tools/36.0.0"
+        ],
+        "exitCode": 0
+      }
+    }
+  },
+  "fileMap": {
+    "app/build/generated/r967/semantic_manifest.json": {
+      "issueIds": [
+        "R344-043"
+      ],
+      "reason": "按原版本事务和语义绑定提供本批候选身份。",
+      "blob": "d523aa657e469304b72aa68449b9112623f7df44"
+    },
+    "app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java": {
+      "issueIds": [
+        "R344-043"
+      ],
+      "reason": "按原版本事务和语义绑定提供本批候选身份。",
+      "blob": "0d9ffb086fd7910384deedfda7216d2538cf8f5f"
+    },
+    "app/src/androidTest/java/com/ethk3/novaonepro/R342QualificationTestCases.java": {
+      "issueIds": [
+        "R344-043"
+      ],
+      "reason": "按原预约、固定校准、原签发和唯一决策入口运行正反例，读回实际决策、结算和拒绝。",
+      "blob": "ef20511ece9f2b07c61e6a932d8a0f9025c63136"
+    },
+    "app/src/androidTest/java/com/ethk3/novaonepro/R344B09QualificationNativeTest.java": {
+      "issueIds": [
+        "R344-043",
+        "R344-044"
+      ],
+      "reason": "按原入口运行风险注册、证书拒绝、旧链交易结算和进程重启并验证工厂原件身份。 CTRL-03 保留 A-B10-01b 原生产空间预留、拒绝、文件保全和释放后再申请，夹具从现行配置读取元数据保留量。",
+      "blob": "03a8a56c6c69d70d852d9c7d6831dad6e4dfb6b4"
+    },
+    "app/src/androidTest/java/com/ethk3/novaonepro/r952/R343TrainingNativeTest.java": {
+      "issueIds": [
+        "R344-043"
+      ],
+      "reason": "沿已有 B06 数值训练与 R958 入口读回冻结，给 B09 独立库提供实际模型。",
+      "blob": "9fdafc99e6ca53acae02bbbe29c1f1b9e8681359"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java": {
+      "issueIds": [
+        "R344-043"
+      ],
+      "reason": "captureOneCP12 保全预约限定下的原始采样，只有已有合法合格概率才启动正式窗口。",
+      "blob": "3e805059fde8c393f185731993609e2ff9db1bba"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ReleaseManifestR926.java": {
+      "issueIds": [
+        "R344-043"
+      ],
+      "reason": "按原版本事务和语义绑定提供本批候选身份。",
+      "blob": "98a154679fde430e1d39b1babefffb2b7b3d9bb9"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java": {
+      "issueIds": [
+        "R344-043",
+        "R344-044"
+      ],
+      "reason": "report、readRegistryRecord 和 checkRegistryRead 区分原件损坏、缺失、预算、中断及读失败，保留关闭真实权限。",
+      "blob": "8733a3dc654db43099f5f854614e2e33bfbde823"
+    },
+    "app/src/test/java/com/ethk3/novaonepro/R344B09QualificationContractTest.java": {
+      "issueIds": [
+        "R344-043",
+        "R344-044"
+      ],
+      "reason": "回归原 R27 机会数与校准误差边界。",
+      "blob": "8fdbed05db93e40ea20654ecd71ae31062b18929"
+    },
+    "release/field211_execution_policy.json": {
+      "issueIds": [
+        "R344-043"
+      ],
+      "reason": "按原版本事务和语义绑定提供本批候选身份。",
+      "blob": "a1101df65577ccd3824ca1b7a2b9bdb2fa352a48"
+    },
+    "release/field211_plan_binding.json": {
+      "issueIds": [
+        "R344-043"
+      ],
+      "reason": "按原版本事务和语义绑定提供本批候选身份。",
+      "blob": "42600a7040a4f82b4afb772f5f3a981a8415bf29"
+    },
+    "release/r82_training_invalidation.json": {
+      "issueIds": [
+        "R344-043"
+      ],
+      "reason": "按原版本事务和语义绑定提供本批候选身份。",
+      "blob": "76a06b1d14b746016253e69e4ddf830d61ffcf06"
+    },
+    "release/release_identity.properties": {
+      "issueIds": [
+        "R344-043"
+      ],
+      "reason": "按原版本事务和语义绑定提供本批候选身份。",
+      "blob": "0c2b634a248ba84156190dfceb6b28e3917fcde0"
+    },
+    "release/release_manifest.json": {
+      "issueIds": [
+        "R344-043"
+      ],
+      "reason": "按原版本事务和语义绑定提供本批候选身份。",
+      "blob": "ca9865821e1795d000ccc1ff332eae0c8c4d8d6c"
+    },
+    "tools/r342/ci_candidate_tests.py": {
+      "issueIds": [
+        "R344-043",
+        "R344-044"
+      ],
+      "reason": "在正式设备入口运行 B09 及共用报告、存储、调度、覆盖升级。 CTRL-03 在正式签名预验和累计回归中校验 A-B10-01b 原用例身份、实际选择器、写入和拒绝回执。",
+      "blob": "4ee5415d7cf1c4656c8d766a6088a641efa5daae"
+    },
+    "tools/r344/b09_qualification_cases.py": {
+      "issueIds": [
+        "R344-043",
+        "R344-044"
+      ],
+      "reason": "将实际 Android 命令、签名 APK 和 120 轮搜索账本绑定并重读结果。",
+      "blob": "323033ef82a3632abe87579bbf16901d181d48d2"
+    },
+    "tools/r344/build_identity.py": {
+      "issueIds": [
+        "R344-043",
+        "R344-044"
+      ],
+      "reason": "打包与发布前重开同一候选的具名正反原件及共用回归。",
+      "blob": "6ea10b04c96e10d9ff8b6c0bb3444c200b3ad2a7"
+    },
+    "tools/r344/case_catalog.py": {
+      "issueIds": [
+        "R344-043",
+        "R344-044"
+      ],
+      "reason": "锁定实际用例、执行器及正式原件清单。",
+      "blob": "2a1cbdebe1187796b545a44a805968f7b7846a7d"
+    },
+    "verification/r36-stubs/com/ethk3/novaonepro/BuildConfig.java": {
+      "issueIds": [
+        "R344-043"
+      ],
+      "reason": "按原版本事务和语义绑定提供本批候选身份。",
+      "blob": "2585c7ca9fe3b00cd3314843c9a284b436ccfb28"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/CandidateCalibrationR932.java": {
+      "issueIds": [
+        "R344-043"
+      ],
+      "reason": "修复已合格 R82 模型到原 CP4 正式窗口的编码读取，保留模型、时间、质量及统计门。",
+      "blob": "13779beb35b2dfc5bbeaa8a249aeab388a5f7bf7"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ResearchGatePlanR967.java": {
+      "issueIds": [
+        "R344-043"
+      ],
+      "reason": "修复已合格 R82 模型到原 CP4 正式窗口的编码读取，保留模型、时间、质量及统计门。",
+      "blob": "89e7d8c0e9dd8e2379271390e4622d004321a4a6"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ResearchPlatformStoreR929.java": {
+      "issueIds": [
+        "R344-043"
+      ],
+      "reason": "有效期与撤销由原授权入口优先读回，保留域证据、签名、数学门槛和最终存储授权复核。",
+      "blob": "82eabe7dac4b8a1d1be37ec4d291de474dfad76a"
+    }
+  },
+  "controls": {
+    "CTRL-01": {
+      "status": "PASS",
+      "originals": {
+        "engineering-originals.zip::rev4-dispatch.json": "3225f148488828bae741a9529124ea1e1cbf09db51d055cf77c9965e9c0d456f",
+        "engineering-originals.zip::guard-regressions.json": "45e50b3910f2123163f9cf295e0b90790cc434ca88df3df9a432e8c7cc932ad2"
+      }
+    },
+    "CTRL-02": {
+      "status": "PASS",
+      "originals": {
+        "engineering-originals.zip::field211-case-catalog.json": "dce55d958711624d104a1544d636fba47ace39ec6b2bf54a5a552ce20fdf1ebe",
+        "engineering-originals.zip::guard-regressions.json": "45e50b3910f2123163f9cf295e0b90790cc434ca88df3df9a432e8c7cc932ad2"
+      }
+    },
+    "CTRL-03": {
+      "status": "PASS",
+      "originals": {
+        "engineering-originals.zip::field211-cases.json": "e1f7de3fc8cb74be70fe05a900e98fd78371f97f7de9438676168d8ea4947ada",
+        "engineering-originals.zip::batch-receipt.json": "8df8e5065b944e63b9942760ca9d37e8fcbf6e491a546ca0fec3fa07c4c7eea9",
+        "engineering-originals.zip::b09-native-readbacks.json": "b99238fcb026c3127e26f42b367433d91e7f59fd58cdad039c72adf0939c0d21",
+        "engineering-originals.zip::b09-R344B09QualificationContractTest.xml": "0703ff92e2b7e5c43b99f1d891b9f6c0ddefeb619dc2d60042cdb346f297fb4c",
+        "engineering-originals.zip::factory-readback.json": "8033a98e5459c1c3025efba741b25f29cd599367d0b5a7de74ab4adbc90e5c2c",
+        "engineering-originals.zip::b08-matrix-junit.xml": "076540bf1fb391ae1665c4f00e6f6500a1b9ff5c79194f88fb213150728cb7e7"
+      }
+    },
+    "CTRL-04": {
+      "status": "PASS",
+      "originals": {
+        "engineering-originals.zip::rev4-dispatch.json": "3225f148488828bae741a9529124ea1e1cbf09db51d055cf77c9965e9c0d456f",
+        "engineering-originals.zip::b02-field211-predecessor-upgrade.json": "85b005828f9444457b57d1d8e9ba28ec3ea9caf33d26d1dafeed749f5ef251ab",
+        "engineering-originals.zip::b02-upgrade-checksum-rejected.json": "de66394eae414e49a8e16f7b0a8115d1c25d5870c7e430f3a97a431f4f12d5eb"
+      }
+    },
+    "CTRL-05": {
+      "status": "PASS",
+      "originals": {
+        "engineering-originals.zip::batch-receipt.json": "8df8e5065b944e63b9942760ca9d37e8fcbf6e491a546ca0fec3fa07c4c7eea9",
+        "engineering-originals.zip::field211-b01-pressure.json": "ba506ab7cfe4c79b9a78abec4642a4e56f767ec977371ef4f52b91376f31dc0c",
+        "engineering-originals.zip::b01-scenario-outcomes.json": "59d4913887ec1d647d4672b6860638edc98f617fa04c3383be465ff494b56193"
+      }
+    },
+    "CTRL-06": {
+      "status": "PASS",
+      "originals": {
+        "engineering-originals.zip::dispatch-recovery.json": "4b205bd1a3f3bbd73d5297e30930ade2d14fb1e18c1aa1be2f9e04aa41728b97",
+        "engineering-originals.zip::rev4-dispatch.json": "3225f148488828bae741a9529124ea1e1cbf09db51d055cf77c9965e9c0d456f",
+        "engineering-originals.zip::guard-regressions.json": "45e50b3910f2123163f9cf295e0b90790cc434ca88df3df9a432e8c7cc932ad2"
+      }
+    }
+  },
+  "remainingEngineeringBlockers": [],
+  "userReportReview": "PENDING_USER_REPORT",
+  "naturalQuality": "NOT_PROVEN",
+  "sourceTree": "747be32b369ddc90178533d49b6c615ff1494d8d",
+  "formalRun": "47339805769",
+  "dispatchCommit": "f7b6bb92bf92b95ffdf206918914cd1737fb4472"
+}
