@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7",
+  "sourceCommit": "4a6c4290d786b9e8f122982ba82d16ecdf4569b6",
   "mode": "RELEASE",
   "fileMap": {
     "app/build/generated/r967/semantic_manifest.json": {
@@ -20,15 +20,15 @@
       "issueIds": [
         "R344-045"
       ],
-      "reason": "在签名隔离库经原事件写入、提交后记录及报告读取完成正反证据。 用原 R26、SU1、SU2、R27 迁移事务准备隔离库，读取原事务提交后的回执。 使用签名 Android 兼容的按键逐项读取。 核对原16 KiB展示限制下的真实来源总数、读到与漏读数量，完整隔离夹具另从同一只读SQLite重开。",
-      "blob": "1d8b4043dcb1e2259c1f9819cb01542d0f28115a"
+      "reason": "在签名隔离库经原事件写入、提交后记录及报告读取完成正反证据。 用原 R26、SU1、SU2、R27 迁移事务准备隔离库，读取原事务提交后的回执。 使用签名 Android 兼容的按键逐项读取。 核对原16 KiB展示限制下的真实来源总数、读到与漏读数量，完整隔离夹具另从同一只读SQLite重开。 如原证书前置矩阵等待，reopenOriginalMatrixWait 于同一隔离库只读核检查点和实际输入状态。",
+      "blob": "aa7d733e2925cc8facbdc046c26081e85cb8a6a1"
     },
     "app/src/main/java/com/ethk3/novaonepro/ReleaseManifestR926.java": {
       "issueIds": [
         "R344-045"
       ],
       "reason": "由原版本事务或语义生成器绑定本批签名候选身份。",
-      "blob": "d3d3fd9e033bd0243a184f9f8858a3192937367b"
+      "blob": "117c61f7a71a6cc7cefe2d6eacaa101accc1ffac"
     },
     "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricEvaluatorR29.java": {
       "issueIds": [
@@ -77,28 +77,28 @@
         "R344-045"
       ],
       "reason": "由原版本事务或语义生成器绑定本批签名候选身份。",
-      "blob": "9e018d0f2bc950917856af3df85da1c958f570df"
+      "blob": "5f7d5754d7cb8af041b2c394fd336739c298f409"
     },
     "release/release_manifest.json": {
       "issueIds": [
         "R344-045"
       ],
       "reason": "由原版本事务或语义生成器绑定本批签名候选身份。",
-      "blob": "ba2b2c05d455e18ce042a5c169959be28704d8a1"
+      "blob": "be20b5eb69fed057b367eb1b69b81e60d336a865"
     },
     "tools/r342/ci_candidate_tests.py": {
       "issueIds": [
         "R344-045"
       ],
-      "reason": "保留前批共用回归与B09原证书决策结算，接入签名设备和实际发布报告。",
-      "blob": "ef5c29bb84106a94483acf2ad6ebe4eb8e823cfa"
+      "reason": "保留前批共用回归与B09原证书决策结算，接入签名设备和实际发布报告。 沿用原 B09 真主链测试，在独立签名 Android 工况核安装前后身份，任一原件缺失或失败仍拒签。 220 与上一已签批分别执行原覆盖升级。报告若中断只用原用户操作恢复同一个任务，并留存真实读回。",
+      "blob": "ce402fa172b33c4c7cfc6e351d560719f2dfd491"
     },
     "tools/r344/b10_coverage_cases.py": {
       "issueIds": [
         "R344-045"
       ],
-      "reason": "复开同源报告和持久目标期原件，复算精确集合并执行篡改反例。 核对原16 KiB展示限制下的真实来源总数、读到与漏读数量，完整隔离夹具另从同一只读SQLite重开。",
-      "blob": "2f1872d62e92a3729739c80c9712cd5289c58927"
+      "reason": "复开同源报告和持久目标期原件，复算精确集合并执行篡改反例。 核对原16 KiB展示限制下的真实来源总数、读到与漏读数量，完整隔离夹具另从同一只读SQLite重开。 run_device 捕获原执行命令，verify_mainline 独立复验同 APK、同一 CI 运行 和原测试通过。",
+      "blob": "d804ade2bb296f972aac651dff5c0e9771b01c82"
     },
     "tools/r344/build_identity.py": {
       "issueIds": [
@@ -119,7 +119,7 @@
         "R344-045"
       ],
       "reason": "由原版本事务或语义生成器绑定本批签名候选身份。",
-      "blob": "b42bda4050dba427b9682950fa2973a8837379d6"
+      "blob": "b09c1b422caffd3d35484610d566bdc77f1c4e85"
     }
   },
   "issues": {
@@ -141,5 +141,6 @@
       ],
       "observedChange": "实际从签名候选及同一导出快照读回96检查、44指标两层状态、18研究对象与20矩阵，沿原登记责任分别列出结果。M05在LIVE持久预测事件去重后按目标期核对，保留原五秒门槛及未知完整日历分母。"
     }
-  }
+  },
+  "sourceTree": "7fb3bc1367f7cd6a67c350e570584cd7ff82dc21"
 }

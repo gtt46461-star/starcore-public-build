@@ -1,0 +1,5638 @@
+{
+  "apkSha256": "c11a768fab5178b16f59b9bfdc7f49da956d05ed0ed82b2efb3538185c4bfd39",
+  "archiveSha256": "d548d94c2278b76ec1cb7e6ea96ccec25ebf54fc1ef0d181ad8f5032436905c3",
+  "batch": "B10",
+  "checkAssessment": {
+    "affectedMetricIdsByCheck": {
+      "RSEC-009": [
+        "M01"
+      ],
+      "RSEC-019": [
+        "Q05",
+        "M26"
+      ],
+      "RSEC-020": [
+        "Q01",
+        "Q02"
+      ],
+      "RSEC-021": [
+        "M28",
+        "M03"
+      ],
+      "RSEC-022": [
+        "M17"
+      ],
+      "RSEC-030": [
+        "M05",
+        "M03"
+      ],
+      "RSEC-033": [
+        "M07"
+      ],
+      "RSEC-034": [
+        "Q01",
+        "Q03"
+      ],
+      "RSEC-035": [
+        "M28"
+      ],
+      "RSEC-037": [
+        "M30"
+      ],
+      "RSEC-039": [
+        "M28",
+        "Q01"
+      ],
+      "RSEC-048": [
+        "M03"
+      ],
+      "RSEC-052": [
+        "M12"
+      ],
+      "RSEC-053": [
+        "M06",
+        "M28"
+      ],
+      "RSEC-054": [
+        "M24"
+      ],
+      "RSEC-055": [
+        "M24"
+      ],
+      "RSEC-056": [
+        "M24"
+      ],
+      "RSEC-057": [
+        "M18",
+        "M19"
+      ],
+      "RSEC-058": [
+        "M24"
+      ],
+      "RSEC-059": [
+        "M28"
+      ],
+      "RSEC-060": [
+        "M28"
+      ],
+      "RSEC-061": [
+        "M31"
+      ],
+      "RSEC-062": [
+        "M31"
+      ],
+      "RSEC-063": [
+        "M31"
+      ],
+      "RSEC-064": [
+        "M31"
+      ],
+      "RSEC-065": [
+        "M31"
+      ],
+      "RSEC-066": [
+        "Q01"
+      ],
+      "RSEC-068": [
+        "M36"
+      ],
+      "RSEC-069": [
+        "M21"
+      ],
+      "RSEC-070": [
+        "M02"
+      ],
+      "RSEC-071": [
+        "M02"
+      ],
+      "RSEC-073": [
+        "M35",
+        "M28"
+      ],
+      "RSEC-074": [
+        "M31",
+        "M12"
+      ],
+      "RSEC-075": [
+        "M31"
+      ],
+      "RSEC-077": [
+        "M31"
+      ],
+      "RSEC-078": [
+        "M09",
+        "M01"
+      ],
+      "RSEC-305": [
+        "M32",
+        "M04"
+      ],
+      "RSEC-306": [
+        "Q01",
+        "M04"
+      ],
+      "RSEC-307": [
+        "M17"
+      ],
+      "RSEC-309": [
+        "M17"
+      ],
+      "RSEC-310": [
+        "Q01",
+        "M28"
+      ],
+      "RSEC-312": [
+        "M03",
+        "M04"
+      ],
+      "RSEC-313": [
+        "M03",
+        "M04"
+      ],
+      "RSEC-314": [
+        "M28"
+      ],
+      "RSEC-315": [
+        "M04"
+      ]
+    },
+    "businessAcceptance": "INDEPENDENT_METRIC_AND_FIELD_RECEIPTS_REQUIRED",
+    "evidenceConclusion": {
+      "BLOCKED_UPSTREAM": 1,
+      "DEPLOYMENT_PROOF_INSUFFICIENT_RESEARCH_TRAINING_REPORTED_SEPARATELY": 6,
+      "ENGINEERING_DIAGNOSIS_ACTIVE_REAL_REMAINS_GATED": 4,
+      "ENGINEERING_IMPLEMENTED_REAL_DATA_AND_FUTURE_EVIDENCE_PENDING": 4,
+      "FAIL": 2,
+      "HARD_BLOCK": 1,
+      "N/A": 16,
+      "NOT_PROVEN": 3,
+      "NO_MEASURED_ABLATION": 1,
+      "NO_MEASURED_DATA": 1,
+      "OBSERVED": 33,
+      "PASS": 1,
+      "READ_ERROR": 9,
+      "READ_OK": 1,
+      "REAL_LOCKED_SHADOW_ONLY": 1,
+      "RESEARCH_SCHEMA_NOT_READY": 1,
+      "RETEST_REQUIRED": 4,
+      "SOURCE_UNAVAILABLE": 3,
+      "WAIT_CALIBRATION_INPUT": 1,
+      "WARN": 2,
+      "WATCH": 1
+    },
+    "execution": {
+      "EXECUTED": 84,
+      "READ_ERROR": 12
+    },
+    "registeredCheckDenominator": 96
+  },
+  "checks": {
+    "RSEC-001": {
+      "completes_contract": true,
+      "domain_outcome": "OBSERVED",
+      "execution_state": "EXECUTED",
+      "health": "OBSERVED"
+    },
+    "RSEC-002": {
+      "completes_contract": true,
+      "domain_outcome": "N/A",
+      "execution_state": "EXECUTED",
+      "health": "NOT_APPLICABLE"
+    },
+    "RSEC-003": {
+      "completes_contract": true,
+      "domain_outcome": "READ_OK",
+      "execution_state": "EXECUTED",
+      "health": "OBSERVED"
+    },
+    "RSEC-004": {
+      "completes_contract": true,
+      "domain_outcome": "OBSERVED",
+      "execution_state": "EXECUTED",
+      "health": "OBSERVED"
+    },
+    "RSEC-005": {
+      "completes_contract": true,
+      "domain_outcome": "OBSERVED",
+      "execution_state": "EXECUTED",
+      "health": "OBSERVED"
+    },
+    "RSEC-006": {
+      "completes_contract": true,
+      "domain_outcome": "OBSERVED",
+      "execution_state": "EXECUTED",
+      "health": "OBSERVED"
+    },
+    "RSEC-007": {
+      "completes_contract": true,
+      "domain_outcome": "OBSERVED",
+      "execution_state": "EXECUTED",
+      "health": "OBSERVED"
+    },
+    "RSEC-009": {
+      "completes_contract": true,
+      "domain_outcome": "DEPLOYMENT_PROOF_INSUFFICIENT_RESEARCH_TRAINING_REPORTED_SEPARATELY",
+      "execution_state": "EXECUTED",
+      "health": "NOT_PROVEN"
+    },
+    "RSEC-010": {
+      "completes_contract": true,
+      "domain_outcome": "OBSERVED",
+      "execution_state": "EXECUTED",
+      "health": "OBSERVED"
+    },
+    "RSEC-011": {
+      "completes_contract": true,
+      "domain_outcome": "OBSERVED",
+      "execution_state": "EXECUTED",
+      "health": "OBSERVED"
+    },
+    "RSEC-012": {
+      "completes_contract": true,
+      "domain_outcome": "OBSERVED",
+      "execution_state": "EXECUTED",
+      "health": "OBSERVED"
+    },
+    "RSEC-013": {
+      "completes_contract": true,
+      "domain_outcome": "OBSERVED",
+      "execution_state": "EXECUTED",
+      "health": "OBSERVED"
+    },
+    "RSEC-014": {
+      "completes_contract": true,
+      "domain_outcome": "OBSERVED",
+      "execution_state": "EXECUTED",
+      "health": "OBSERVED"
+    },
+    "RSEC-015": {
+      "completes_contract": true,
+      "domain_outcome": "OBSERVED",
+      "execution_state": "EXECUTED",
+      "health": "OBSERVED"
+    },
+    "RSEC-016": {
+      "completes_contract": true,
+      "domain_outcome": "OBSERVED",
+      "execution_state": "EXECUTED",
+      "health": "OBSERVED"
+    },
+    "RSEC-017": {
+      "completes_contract": true,
+      "domain_outcome": "OBSERVED",
+      "execution_state": "EXECUTED",
+      "health": "OBSERVED"
+    },
+    "RSEC-018": {
+      "completes_contract": true,
+      "domain_outcome": "OBSERVED",
+      "execution_state": "EXECUTED",
+      "health": "OBSERVED"
+    },
+    "RSEC-019": {
+      "completes_contract": true,
+      "domain_outcome": "ENGINEERING_IMPLEMENTED_REAL_DATA_AND_FUTURE_EVIDENCE_PENDING",
+      "execution_state": "EXECUTED",
+      "health": "NOT_PROVEN"
+    },
+    "RSEC-020": {
+      "completes_contract": true,
+      "domain_outcome": "ENGINEERING_IMPLEMENTED_REAL_DATA_AND_FUTURE_EVIDENCE_PENDING",
+      "execution_state": "EXECUTED",
+      "health": "NOT_PROVEN"
+    },
+    "RSEC-021": {
+      "completes_contract": true,
+      "domain_outcome": "ENGINEERING_IMPLEMENTED_REAL_DATA_AND_FUTURE_EVIDENCE_PENDING",
+      "execution_state": "EXECUTED",
+      "health": "NOT_PROVEN"
+    },
+    "RSEC-022": {
+      "completes_contract": true,
+      "domain_outcome": "ENGINEERING_IMPLEMENTED_REAL_DATA_AND_FUTURE_EVIDENCE_PENDING",
+      "execution_state": "EXECUTED",
+      "health": "NOT_PROVEN"
+    },
+    "RSEC-023": {
+      "completes_contract": true,
+      "domain_outcome": "OBSERVED",
+      "execution_state": "EXECUTED",
+      "health": "OBSERVED"
+    },
+    "RSEC-024": {
+      "completes_contract": true,
+      "domain_outcome": "OBSERVED",
+      "execution_state": "EXECUTED",
+      "health": "OBSERVED"
+    },
+    "RSEC-025": {
+      "completes_contract": true,
+      "domain_outcome": "OBSERVED",
+      "execution_state": "EXECUTED",
+      "health": "OBSERVED"
+    },
+    "RSEC-026": {
+      "completes_contract": true,
+      "domain_outcome": "OBSERVED",
+      "execution_state": "EXECUTED",
+      "health": "OBSERVED"
+    },
+    "RSEC-027": {
+      "completes_contract": true,
+      "domain_outcome": "N/A",
+      "execution_state": "EXECUTED",
+      "health": "NOT_APPLICABLE"
+    },
+    "RSEC-028": {
+      "completes_contract": true,
+      "domain_outcome": "N/A",
+      "execution_state": "EXECUTED",
+      "health": "NOT_APPLICABLE"
+    },
+    "RSEC-029": {
+      "completes_contract": true,
+      "domain_outcome": "N/A",
+      "execution_state": "EXECUTED",
+      "health": "NOT_APPLICABLE"
+    },
+    "RSEC-030": {
+      "completes_contract": true,
+      "domain_outcome": "DEPLOYMENT_PROOF_INSUFFICIENT_RESEARCH_TRAINING_REPORTED_SEPARATELY",
+      "execution_state": "EXECUTED",
+      "health": "NOT_PROVEN"
+    },
+    "RSEC-031": {
+      "completes_contract": true,
+      "domain_outcome": "OBSERVED",
+      "execution_state": "EXECUTED",
+      "health": "OBSERVED"
+    },
+    "RSEC-032": {
+      "completes_contract": true,
+      "domain_outcome": "OBSERVED",
+      "execution_state": "EXECUTED",
+      "health": "OBSERVED"
+    },
+    "RSEC-033": {
+      "completes_contract": true,
+      "domain_outcome": "NO_MEASURED_DATA",
+      "execution_state": "EXECUTED",
+      "health": "UNKNOWN"
+    },
+    "RSEC-034": {
+      "completes_contract": true,
+      "domain_outcome": "DEPLOYMENT_PROOF_INSUFFICIENT_RESEARCH_TRAINING_REPORTED_SEPARATELY",
+      "execution_state": "EXECUTED",
+      "health": "NOT_PROVEN"
+    },
+    "RSEC-035": {
+      "completes_contract": true,
+      "domain_outcome": "DEPLOYMENT_PROOF_INSUFFICIENT_RESEARCH_TRAINING_REPORTED_SEPARATELY",
+      "execution_state": "EXECUTED",
+      "health": "NOT_PROVEN"
+    },
+    "RSEC-036": {
+      "completes_contract": true,
+      "domain_outcome": "N/A",
+      "execution_state": "EXECUTED",
+      "health": "NOT_APPLICABLE"
+    },
+    "RSEC-037": {
+      "completes_contract": true,
+      "domain_outcome": "DEPLOYMENT_PROOF_INSUFFICIENT_RESEARCH_TRAINING_REPORTED_SEPARATELY",
+      "execution_state": "EXECUTED",
+      "health": "NOT_PROVEN"
+    },
+    "RSEC-038": {
+      "completes_contract": true,
+      "domain_outcome": "OBSERVED",
+      "execution_state": "EXECUTED",
+      "health": "OBSERVED"
+    },
+    "RSEC-039": {
+      "completes_contract": true,
+      "domain_outcome": "DEPLOYMENT_PROOF_INSUFFICIENT_RESEARCH_TRAINING_REPORTED_SEPARATELY",
+      "execution_state": "EXECUTED",
+      "health": "NOT_PROVEN"
+    },
+    "RSEC-040": {
+      "completes_contract": true,
+      "domain_outcome": "OBSERVED",
+      "execution_state": "EXECUTED",
+      "health": "OBSERVED"
+    },
+    "RSEC-041": {
+      "completes_contract": true,
+      "domain_outcome": "OBSERVED",
+      "execution_state": "EXECUTED",
+      "health": "OBSERVED"
+    },
+    "RSEC-042": {
+      "completes_contract": true,
+      "domain_outcome": "N/A",
+      "execution_state": "EXECUTED",
+      "health": "NOT_APPLICABLE"
+    },
+    "RSEC-043": {
+      "completes_contract": true,
+      "domain_outcome": "OBSERVED",
+      "execution_state": "EXECUTED",
+      "health": "OBSERVED"
+    },
+    "RSEC-044": {
+      "completes_contract": true,
+      "domain_outcome": "N/A",
+      "execution_state": "EXECUTED",
+      "health": "NOT_APPLICABLE"
+    },
+    "RSEC-048": {
+      "completes_contract": true,
+      "domain_outcome": "WARN",
+      "execution_state": "EXECUTED",
+      "health": "WARN"
+    },
+    "RSEC-052": {
+      "completes_contract": true,
+      "domain_outcome": "FAIL",
+      "execution_state": "EXECUTED",
+      "health": "FAIL"
+    },
+    "RSEC-053": {
+      "completes_contract": true,
+      "domain_outcome": "RETEST_REQUIRED",
+      "execution_state": "EXECUTED",
+      "health": "WARN"
+    },
+    "RSEC-054": {
+      "completes_contract": true,
+      "domain_outcome": "NOT_PROVEN",
+      "execution_state": "EXECUTED",
+      "health": "NOT_PROVEN"
+    },
+    "RSEC-055": {
+      "completes_contract": true,
+      "domain_outcome": "RETEST_REQUIRED",
+      "execution_state": "EXECUTED",
+      "health": "WARN"
+    },
+    "RSEC-056": {
+      "completes_contract": true,
+      "domain_outcome": "RETEST_REQUIRED",
+      "execution_state": "EXECUTED",
+      "health": "WARN"
+    },
+    "RSEC-057": {
+      "completes_contract": true,
+      "domain_outcome": "RETEST_REQUIRED",
+      "execution_state": "EXECUTED",
+      "health": "WARN"
+    },
+    "RSEC-058": {
+      "completes_contract": true,
+      "domain_outcome": "NOT_PROVEN",
+      "execution_state": "EXECUTED",
+      "health": "NOT_PROVEN"
+    },
+    "RSEC-059": {
+      "completes_contract": true,
+      "domain_outcome": "WAIT_CALIBRATION_INPUT",
+      "execution_state": "EXECUTED",
+      "health": "NOT_PROVEN"
+    },
+    "RSEC-060": {
+      "completes_contract": true,
+      "domain_outcome": "NOT_PROVEN",
+      "execution_state": "EXECUTED",
+      "health": "NOT_PROVEN"
+    },
+    "RSEC-061": {
+      "completes_contract": true,
+      "domain_outcome": "WARN",
+      "execution_state": "EXECUTED",
+      "health": "WARN"
+    },
+    "RSEC-062": {
+      "completes_contract": true,
+      "domain_outcome": "ENGINEERING_DIAGNOSIS_ACTIVE_REAL_REMAINS_GATED",
+      "execution_state": "EXECUTED",
+      "health": "NOT_PROVEN"
+    },
+    "RSEC-063": {
+      "completes_contract": true,
+      "domain_outcome": "ENGINEERING_DIAGNOSIS_ACTIVE_REAL_REMAINS_GATED",
+      "execution_state": "EXECUTED",
+      "health": "NOT_PROVEN"
+    },
+    "RSEC-064": {
+      "completes_contract": true,
+      "domain_outcome": "ENGINEERING_DIAGNOSIS_ACTIVE_REAL_REMAINS_GATED",
+      "execution_state": "EXECUTED",
+      "health": "NOT_PROVEN"
+    },
+    "RSEC-065": {
+      "completes_contract": true,
+      "domain_outcome": "ENGINEERING_DIAGNOSIS_ACTIVE_REAL_REMAINS_GATED",
+      "execution_state": "EXECUTED",
+      "health": "NOT_PROVEN"
+    },
+    "RSEC-066": {
+      "completes_contract": true,
+      "domain_outcome": "BLOCKED_UPSTREAM",
+      "execution_state": "EXECUTED",
+      "health": "FAIL"
+    },
+    "RSEC-067": {
+      "completes_contract": true,
+      "domain_outcome": "OBSERVED",
+      "execution_state": "EXECUTED",
+      "health": "OBSERVED"
+    },
+    "RSEC-068": {
+      "completes_contract": true,
+      "domain_outcome": "NO_MEASURED_ABLATION",
+      "execution_state": "EXECUTED",
+      "health": "NOT_PROVEN"
+    },
+    "RSEC-069": {
+      "completes_contract": true,
+      "domain_outcome": "WATCH",
+      "execution_state": "EXECUTED",
+      "health": "WARN"
+    },
+    "RSEC-070": {
+      "completes_contract": true,
+      "domain_outcome": "FAIL",
+      "execution_state": "EXECUTED",
+      "health": "FAIL"
+    },
+    "RSEC-071": {
+      "completes_contract": true,
+      "domain_outcome": "HARD_BLOCK",
+      "execution_state": "EXECUTED",
+      "health": "FAIL"
+    },
+    "RSEC-072": {
+      "completes_contract": true,
+      "domain_outcome": "OBSERVED",
+      "execution_state": "EXECUTED",
+      "health": "OBSERVED"
+    },
+    "RSEC-073": {
+      "completes_contract": true,
+      "domain_outcome": "REAL_LOCKED_SHADOW_ONLY",
+      "execution_state": "EXECUTED",
+      "health": "NOT_PROVEN"
+    },
+    "RSEC-074": {
+      "completes_contract": false,
+      "domain_outcome": "SOURCE_UNAVAILABLE",
+      "execution_state": "READ_ERROR",
+      "health": "UNKNOWN"
+    },
+    "RSEC-075": {
+      "completes_contract": false,
+      "domain_outcome": "SOURCE_UNAVAILABLE",
+      "execution_state": "READ_ERROR",
+      "health": "UNKNOWN"
+    },
+    "RSEC-076": {
+      "completes_contract": true,
+      "domain_outcome": "PASS",
+      "execution_state": "EXECUTED",
+      "health": "PASS"
+    },
+    "RSEC-077": {
+      "completes_contract": false,
+      "domain_outcome": "SOURCE_UNAVAILABLE",
+      "execution_state": "READ_ERROR",
+      "health": "UNKNOWN"
+    },
+    "RSEC-078": {
+      "completes_contract": true,
+      "domain_outcome": "RESEARCH_SCHEMA_NOT_READY",
+      "execution_state": "EXECUTED",
+      "health": "FAIL"
+    },
+    "RSEC-079": {
+      "completes_contract": true,
+      "domain_outcome": "OBSERVED",
+      "execution_state": "EXECUTED",
+      "health": "OBSERVED"
+    },
+    "RSEC-301": {
+      "completes_contract": true,
+      "domain_outcome": "N/A",
+      "execution_state": "EXECUTED",
+      "health": "NOT_APPLICABLE"
+    },
+    "RSEC-302": {
+      "completes_contract": true,
+      "domain_outcome": "N/A",
+      "execution_state": "EXECUTED",
+      "health": "NOT_APPLICABLE"
+    },
+    "RSEC-303": {
+      "completes_contract": true,
+      "domain_outcome": "N/A",
+      "execution_state": "EXECUTED",
+      "health": "NOT_APPLICABLE"
+    },
+    "RSEC-304": {
+      "completes_contract": true,
+      "domain_outcome": "N/A",
+      "execution_state": "EXECUTED",
+      "health": "NOT_APPLICABLE"
+    },
+    "RSEC-305": {
+      "completes_contract": false,
+      "domain_outcome": "READ_ERROR",
+      "execution_state": "READ_ERROR",
+      "health": "UNKNOWN"
+    },
+    "RSEC-306": {
+      "completes_contract": false,
+      "domain_outcome": "READ_ERROR",
+      "execution_state": "READ_ERROR",
+      "health": "UNKNOWN"
+    },
+    "RSEC-307": {
+      "completes_contract": false,
+      "domain_outcome": "READ_ERROR",
+      "execution_state": "READ_ERROR",
+      "health": "UNKNOWN"
+    },
+    "RSEC-308": {
+      "completes_contract": true,
+      "domain_outcome": "OBSERVED",
+      "execution_state": "EXECUTED",
+      "health": "OBSERVED"
+    },
+    "RSEC-309": {
+      "completes_contract": false,
+      "domain_outcome": "READ_ERROR",
+      "execution_state": "READ_ERROR",
+      "health": "UNKNOWN"
+    },
+    "RSEC-310": {
+      "completes_contract": false,
+      "domain_outcome": "READ_ERROR",
+      "execution_state": "READ_ERROR",
+      "health": "UNKNOWN"
+    },
+    "RSEC-311": {
+      "completes_contract": true,
+      "domain_outcome": "N/A",
+      "execution_state": "EXECUTED",
+      "health": "NOT_APPLICABLE"
+    },
+    "RSEC-312": {
+      "completes_contract": false,
+      "domain_outcome": "READ_ERROR",
+      "execution_state": "READ_ERROR",
+      "health": "UNKNOWN"
+    },
+    "RSEC-313": {
+      "completes_contract": false,
+      "domain_outcome": "READ_ERROR",
+      "execution_state": "READ_ERROR",
+      "health": "UNKNOWN"
+    },
+    "RSEC-314": {
+      "completes_contract": false,
+      "domain_outcome": "READ_ERROR",
+      "execution_state": "READ_ERROR",
+      "health": "UNKNOWN"
+    },
+    "RSEC-315": {
+      "completes_contract": false,
+      "domain_outcome": "READ_ERROR",
+      "execution_state": "READ_ERROR",
+      "health": "UNKNOWN"
+    },
+    "RSEC-316": {
+      "completes_contract": true,
+      "domain_outcome": "OBSERVED",
+      "execution_state": "EXECUTED",
+      "health": "OBSERVED"
+    },
+    "RSEC-317": {
+      "completes_contract": true,
+      "domain_outcome": "OBSERVED",
+      "execution_state": "EXECUTED",
+      "health": "OBSERVED"
+    },
+    "RSEC-318": {
+      "completes_contract": true,
+      "domain_outcome": "N/A",
+      "execution_state": "EXECUTED",
+      "health": "NOT_APPLICABLE"
+    },
+    "RSEC-319": {
+      "completes_contract": true,
+      "domain_outcome": "N/A",
+      "execution_state": "EXECUTED",
+      "health": "NOT_APPLICABLE"
+    },
+    "RSEC-320": {
+      "completes_contract": true,
+      "domain_outcome": "N/A",
+      "execution_state": "EXECUTED",
+      "health": "NOT_APPLICABLE"
+    },
+    "RSEC-321": {
+      "completes_contract": true,
+      "domain_outcome": "OBSERVED",
+      "execution_state": "EXECUTED",
+      "health": "OBSERVED"
+    },
+    "RSEC-322": {
+      "completes_contract": true,
+      "domain_outcome": "OBSERVED",
+      "execution_state": "EXECUTED",
+      "health": "OBSERVED"
+    },
+    "RSEC-323": {
+      "completes_contract": true,
+      "domain_outcome": "OBSERVED",
+      "execution_state": "EXECUTED",
+      "health": "OBSERVED"
+    },
+    "RSEC-324": {
+      "completes_contract": true,
+      "domain_outcome": "N/A",
+      "execution_state": "EXECUTED",
+      "health": "NOT_APPLICABLE"
+    }
+  },
+  "markdownSha256": "4fac8ed0d110c73631297062f51d2a10d3ad91d08fa121c5141e473f9c397867",
+  "matrices": [
+    {
+      "artifactReference": "snapshot.db / catalog/<sourceTable> or explicit analysis artifact hash",
+      "consumed": null,
+      "effective": null,
+      "inputAvailable": false,
+      "lifecycleR31": {
+        "card": "R31-B08-C01",
+        "consumed": "UNKNOWN",
+        "defined": "YES",
+        "deployment": true,
+        "effective": "UNKNOWN",
+        "id": "R930:EVIDENCE_TEACHER",
+        "implemented": "YES",
+        "inputAvailable": false,
+        "kind": "MATRIX",
+        "nextAction": "SEE_CARD:R31-B08-C01",
+        "originalReference": {
+          "kind": "EVIDENCE_TEACHER",
+          "latestIssue": null,
+          "latestOriginalHash": null,
+          "retainedCount": 0,
+          "sourceTable": "research_matrix_snapshot_r930"
+        },
+        "produced": "UNKNOWN",
+        "ran": "UNKNOWN",
+        "sourceSnapshot": {
+          "factsReadAt": 1796408465177,
+          "identitySha256": "432f744c46f501f75590dec42cb5b3c9818bd92fb7dd0f9a11ab06a65e2c3eb1",
+          "latestIssue": null,
+          "reference": "R30_REPORT.json#/snapshotWatermark",
+          "reportJobId": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+          "schemaVersion": 1,
+          "scope": "IDENTITY_PROJECTION_FULL_WATERMARK_RETAINED_AT_REFERENCE",
+          "snapshotSha256": "e85a381f5f8e5220f6949a7848493e126fc167634f95652963a818678ab4474f",
+          "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+        },
+        "status": "NOT_PASS"
+      },
+      "nextAction": "按代码绑定和返修卡恢复缺失输入；记录真实分析产物、消费回执、配对反证后分别验证六状态",
+      "objectId": "R930:EVIDENCE_TEACHER",
+      "objectKind": "MATRIX",
+      "produced": false,
+      "researchEvidenceR342": {
+        "actionSampleRule": "LATEST_CURRENT_SOURCE_WINDOW; MISSING_SAMPLE_IS_NOT_ZERO",
+        "currentSourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+      },
+      "retainedCount": 0,
+      "runtimeReference": {
+        "kind": "EVIDENCE_TEACHER",
+        "latestIssue": null,
+        "latestOriginalHash": null,
+        "retainedCount": 0,
+        "sourceTable": "research_matrix_snapshot_r930"
+      }
+    },
+    {
+      "artifactReference": "snapshot.db / catalog/<sourceTable> or explicit analysis artifact hash",
+      "consumed": null,
+      "effective": null,
+      "inputAvailable": false,
+      "lifecycleR31": {
+        "card": "R31-B08-C01",
+        "consumed": "UNKNOWN",
+        "defined": "YES",
+        "deployment": true,
+        "effective": "UNKNOWN",
+        "id": "R930:STUDENT_ERROR",
+        "implemented": "YES",
+        "inputAvailable": false,
+        "kind": "MATRIX",
+        "nextAction": "SEE_CARD:R31-B08-C01",
+        "originalReference": {
+          "kind": "STUDENT_ERROR",
+          "latestIssue": null,
+          "latestOriginalHash": null,
+          "retainedCount": 0,
+          "sourceTable": "research_matrix_snapshot_r930"
+        },
+        "produced": "UNKNOWN",
+        "ran": "UNKNOWN",
+        "sourceSnapshot": {
+          "factsReadAt": 1796408465177,
+          "identitySha256": "432f744c46f501f75590dec42cb5b3c9818bd92fb7dd0f9a11ab06a65e2c3eb1",
+          "latestIssue": null,
+          "reference": "R30_REPORT.json#/snapshotWatermark",
+          "reportJobId": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+          "schemaVersion": 1,
+          "scope": "IDENTITY_PROJECTION_FULL_WATERMARK_RETAINED_AT_REFERENCE",
+          "snapshotSha256": "e85a381f5f8e5220f6949a7848493e126fc167634f95652963a818678ab4474f",
+          "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+        },
+        "status": "NOT_PASS"
+      },
+      "nextAction": "按代码绑定和返修卡恢复缺失输入；记录真实分析产物、消费回执、配对反证后分别验证六状态",
+      "objectId": "R930:STUDENT_ERROR",
+      "objectKind": "MATRIX",
+      "produced": false,
+      "researchEvidenceR342": {
+        "actionSampleRule": "LATEST_CURRENT_SOURCE_WINDOW; MISSING_SAMPLE_IS_NOT_ZERO",
+        "currentSourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+      },
+      "retainedCount": 0,
+      "runtimeReference": {
+        "kind": "STUDENT_ERROR",
+        "latestIssue": null,
+        "latestOriginalHash": null,
+        "retainedCount": 0,
+        "sourceTable": "research_matrix_snapshot_r930"
+      }
+    },
+    {
+      "artifactReference": "snapshot.db / catalog/<sourceTable> or explicit analysis artifact hash",
+      "consumed": null,
+      "effective": null,
+      "inputAvailable": false,
+      "lifecycleR31": {
+        "card": "R31-B08-C01",
+        "consumed": "UNKNOWN",
+        "defined": "YES",
+        "deployment": true,
+        "effective": "UNKNOWN",
+        "id": "R930:FORWARD_REASONING",
+        "implemented": "YES",
+        "inputAvailable": false,
+        "kind": "MATRIX",
+        "nextAction": "SEE_CARD:R31-B08-C01",
+        "originalReference": {
+          "kind": "FORWARD_REASONING",
+          "latestIssue": null,
+          "latestOriginalHash": null,
+          "retainedCount": 0,
+          "sourceTable": "research_matrix_snapshot_r930"
+        },
+        "produced": "UNKNOWN",
+        "ran": "UNKNOWN",
+        "sourceSnapshot": {
+          "factsReadAt": 1796408465177,
+          "identitySha256": "432f744c46f501f75590dec42cb5b3c9818bd92fb7dd0f9a11ab06a65e2c3eb1",
+          "latestIssue": null,
+          "reference": "R30_REPORT.json#/snapshotWatermark",
+          "reportJobId": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+          "schemaVersion": 1,
+          "scope": "IDENTITY_PROJECTION_FULL_WATERMARK_RETAINED_AT_REFERENCE",
+          "snapshotSha256": "e85a381f5f8e5220f6949a7848493e126fc167634f95652963a818678ab4474f",
+          "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+        },
+        "status": "NOT_PASS"
+      },
+      "nextAction": "按代码绑定和返修卡恢复缺失输入；记录真实分析产物、消费回执、配对反证后分别验证六状态",
+      "objectId": "R930:FORWARD_REASONING",
+      "objectKind": "MATRIX",
+      "produced": false,
+      "researchEvidenceR342": {
+        "actionSampleRule": "LATEST_CURRENT_SOURCE_WINDOW; MISSING_SAMPLE_IS_NOT_ZERO",
+        "currentSourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+      },
+      "retainedCount": 0,
+      "runtimeReference": {
+        "kind": "FORWARD_REASONING",
+        "latestIssue": null,
+        "latestOriginalHash": null,
+        "retainedCount": 0,
+        "sourceTable": "research_matrix_snapshot_r930"
+      }
+    },
+    {
+      "artifactReference": "snapshot.db / catalog/<sourceTable> or explicit analysis artifact hash",
+      "consumed": null,
+      "effective": null,
+      "inputAvailable": false,
+      "lifecycleR31": {
+        "card": "R31-B08-C01",
+        "consumed": "UNKNOWN",
+        "defined": "YES",
+        "deployment": true,
+        "effective": "UNKNOWN",
+        "id": "R930:REVERSE_REASONING",
+        "implemented": "YES",
+        "inputAvailable": false,
+        "kind": "MATRIX",
+        "nextAction": "SEE_CARD:R31-B08-C01",
+        "originalReference": {
+          "kind": "REVERSE_REASONING",
+          "latestIssue": null,
+          "latestOriginalHash": null,
+          "retainedCount": 0,
+          "sourceTable": "research_matrix_snapshot_r930"
+        },
+        "produced": "UNKNOWN",
+        "ran": "UNKNOWN",
+        "sourceSnapshot": {
+          "factsReadAt": 1796408465177,
+          "identitySha256": "432f744c46f501f75590dec42cb5b3c9818bd92fb7dd0f9a11ab06a65e2c3eb1",
+          "latestIssue": null,
+          "reference": "R30_REPORT.json#/snapshotWatermark",
+          "reportJobId": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+          "schemaVersion": 1,
+          "scope": "IDENTITY_PROJECTION_FULL_WATERMARK_RETAINED_AT_REFERENCE",
+          "snapshotSha256": "e85a381f5f8e5220f6949a7848493e126fc167634f95652963a818678ab4474f",
+          "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+        },
+        "status": "NOT_PASS"
+      },
+      "nextAction": "按代码绑定和返修卡恢复缺失输入；记录真实分析产物、消费回执、配对反证后分别验证六状态",
+      "objectId": "R930:REVERSE_REASONING",
+      "objectKind": "MATRIX",
+      "produced": false,
+      "researchEvidenceR342": {
+        "actionSampleRule": "LATEST_CURRENT_SOURCE_WINDOW; MISSING_SAMPLE_IS_NOT_ZERO",
+        "currentSourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+      },
+      "retainedCount": 0,
+      "runtimeReference": {
+        "kind": "REVERSE_REASONING",
+        "latestIssue": null,
+        "latestOriginalHash": null,
+        "retainedCount": 0,
+        "sourceTable": "research_matrix_snapshot_r930"
+      }
+    },
+    {
+      "artifactReference": "snapshot.db / catalog/<sourceTable> or explicit analysis artifact hash",
+      "consumed": null,
+      "effective": null,
+      "inputAvailable": false,
+      "lifecycleR31": {
+        "card": "R31-B08-C01",
+        "consumed": "UNKNOWN",
+        "defined": "YES",
+        "deployment": true,
+        "effective": "UNKNOWN",
+        "id": "R930:COUNTERFACTUAL",
+        "implemented": "YES",
+        "inputAvailable": false,
+        "kind": "MATRIX",
+        "nextAction": "SEE_CARD:R31-B08-C01",
+        "originalReference": {
+          "kind": "COUNTERFACTUAL",
+          "latestIssue": null,
+          "latestOriginalHash": null,
+          "retainedCount": 0,
+          "sourceTable": "research_matrix_snapshot_r930"
+        },
+        "produced": "UNKNOWN",
+        "ran": "UNKNOWN",
+        "sourceSnapshot": {
+          "factsReadAt": 1796408465177,
+          "identitySha256": "432f744c46f501f75590dec42cb5b3c9818bd92fb7dd0f9a11ab06a65e2c3eb1",
+          "latestIssue": null,
+          "reference": "R30_REPORT.json#/snapshotWatermark",
+          "reportJobId": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+          "schemaVersion": 1,
+          "scope": "IDENTITY_PROJECTION_FULL_WATERMARK_RETAINED_AT_REFERENCE",
+          "snapshotSha256": "e85a381f5f8e5220f6949a7848493e126fc167634f95652963a818678ab4474f",
+          "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+        },
+        "status": "NOT_PASS"
+      },
+      "nextAction": "按代码绑定和返修卡恢复缺失输入；记录真实分析产物、消费回执、配对反证后分别验证六状态",
+      "objectId": "R930:COUNTERFACTUAL",
+      "objectKind": "MATRIX",
+      "produced": false,
+      "researchEvidenceR342": {
+        "actionSampleRule": "LATEST_CURRENT_SOURCE_WINDOW; MISSING_SAMPLE_IS_NOT_ZERO",
+        "currentSourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+      },
+      "retainedCount": 0,
+      "runtimeReference": {
+        "kind": "COUNTERFACTUAL",
+        "latestIssue": null,
+        "latestOriginalHash": null,
+        "retainedCount": 0,
+        "sourceTable": "research_matrix_snapshot_r930"
+      }
+    },
+    {
+      "artifactReference": "snapshot.db / catalog/<sourceTable> or explicit analysis artifact hash",
+      "consumed": null,
+      "effective": null,
+      "inputAvailable": false,
+      "lifecycleR31": {
+        "card": "R31-B08-C01",
+        "consumed": "UNKNOWN",
+        "defined": "YES",
+        "deployment": true,
+        "effective": "UNKNOWN",
+        "id": "R930:FEEDBACK",
+        "implemented": "YES",
+        "inputAvailable": false,
+        "kind": "MATRIX",
+        "nextAction": "SEE_CARD:R31-B08-C01",
+        "originalReference": {
+          "kind": "FEEDBACK",
+          "latestIssue": null,
+          "latestOriginalHash": null,
+          "retainedCount": 0,
+          "sourceTable": "research_matrix_snapshot_r930"
+        },
+        "produced": "UNKNOWN",
+        "ran": "UNKNOWN",
+        "sourceSnapshot": {
+          "factsReadAt": 1796408465177,
+          "identitySha256": "432f744c46f501f75590dec42cb5b3c9818bd92fb7dd0f9a11ab06a65e2c3eb1",
+          "latestIssue": null,
+          "reference": "R30_REPORT.json#/snapshotWatermark",
+          "reportJobId": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+          "schemaVersion": 1,
+          "scope": "IDENTITY_PROJECTION_FULL_WATERMARK_RETAINED_AT_REFERENCE",
+          "snapshotSha256": "e85a381f5f8e5220f6949a7848493e126fc167634f95652963a818678ab4474f",
+          "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+        },
+        "status": "NOT_PASS"
+      },
+      "nextAction": "按代码绑定和返修卡恢复缺失输入；记录真实分析产物、消费回执、配对反证后分别验证六状态",
+      "objectId": "R930:FEEDBACK",
+      "objectKind": "MATRIX",
+      "produced": false,
+      "researchEvidenceR342": {
+        "actionSampleRule": "LATEST_CURRENT_SOURCE_WINDOW; MISSING_SAMPLE_IS_NOT_ZERO",
+        "currentSourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+      },
+      "retainedCount": 0,
+      "runtimeReference": {
+        "kind": "FEEDBACK",
+        "latestIssue": null,
+        "latestOriginalHash": null,
+        "retainedCount": 0,
+        "sourceTable": "research_matrix_snapshot_r930"
+      }
+    },
+    {
+      "artifactReference": "snapshot.db / catalog/<sourceTable> or explicit analysis artifact hash",
+      "consumed": null,
+      "effective": null,
+      "inputAvailable": false,
+      "lifecycleR31": {
+        "card": "R31-B08-C01",
+        "consumed": "UNKNOWN",
+        "defined": "YES",
+        "deployment": true,
+        "effective": "UNKNOWN",
+        "id": "R930:CONTRADICTION",
+        "implemented": "YES",
+        "inputAvailable": false,
+        "kind": "MATRIX",
+        "nextAction": "SEE_CARD:R31-B08-C01",
+        "originalReference": {
+          "kind": "CONTRADICTION",
+          "latestIssue": null,
+          "latestOriginalHash": null,
+          "retainedCount": 0,
+          "sourceTable": "research_matrix_snapshot_r930"
+        },
+        "produced": "UNKNOWN",
+        "ran": "UNKNOWN",
+        "sourceSnapshot": {
+          "factsReadAt": 1796408465177,
+          "identitySha256": "432f744c46f501f75590dec42cb5b3c9818bd92fb7dd0f9a11ab06a65e2c3eb1",
+          "latestIssue": null,
+          "reference": "R30_REPORT.json#/snapshotWatermark",
+          "reportJobId": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+          "schemaVersion": 1,
+          "scope": "IDENTITY_PROJECTION_FULL_WATERMARK_RETAINED_AT_REFERENCE",
+          "snapshotSha256": "e85a381f5f8e5220f6949a7848493e126fc167634f95652963a818678ab4474f",
+          "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+        },
+        "status": "NOT_PASS"
+      },
+      "nextAction": "按代码绑定和返修卡恢复缺失输入；记录真实分析产物、消费回执、配对反证后分别验证六状态",
+      "objectId": "R930:CONTRADICTION",
+      "objectKind": "MATRIX",
+      "produced": false,
+      "researchEvidenceR342": {
+        "actionSampleRule": "LATEST_CURRENT_SOURCE_WINDOW; MISSING_SAMPLE_IS_NOT_ZERO",
+        "currentSourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+      },
+      "retainedCount": 0,
+      "runtimeReference": {
+        "kind": "CONTRADICTION",
+        "latestIssue": null,
+        "latestOriginalHash": null,
+        "retainedCount": 0,
+        "sourceTable": "research_matrix_snapshot_r930"
+      }
+    },
+    {
+      "artifactReference": "snapshot.db / catalog/<sourceTable> or explicit analysis artifact hash",
+      "consumed": null,
+      "effective": null,
+      "inputAvailable": false,
+      "lifecycleR31": {
+        "card": "R31-B08-C01",
+        "consumed": "UNKNOWN",
+        "defined": "YES",
+        "deployment": true,
+        "effective": "UNKNOWN",
+        "id": "R930:TEACHER_DIVERSITY",
+        "implemented": "YES",
+        "inputAvailable": false,
+        "kind": "MATRIX",
+        "nextAction": "SEE_CARD:R31-B08-C01",
+        "originalReference": {
+          "kind": "TEACHER_DIVERSITY",
+          "latestIssue": null,
+          "latestOriginalHash": null,
+          "retainedCount": 0,
+          "sourceTable": "research_matrix_snapshot_r930"
+        },
+        "produced": "UNKNOWN",
+        "ran": "UNKNOWN",
+        "sourceSnapshot": {
+          "factsReadAt": 1796408465177,
+          "identitySha256": "432f744c46f501f75590dec42cb5b3c9818bd92fb7dd0f9a11ab06a65e2c3eb1",
+          "latestIssue": null,
+          "reference": "R30_REPORT.json#/snapshotWatermark",
+          "reportJobId": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+          "schemaVersion": 1,
+          "scope": "IDENTITY_PROJECTION_FULL_WATERMARK_RETAINED_AT_REFERENCE",
+          "snapshotSha256": "e85a381f5f8e5220f6949a7848493e126fc167634f95652963a818678ab4474f",
+          "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+        },
+        "status": "NOT_PASS"
+      },
+      "nextAction": "按代码绑定和返修卡恢复缺失输入；记录真实分析产物、消费回执、配对反证后分别验证六状态",
+      "objectId": "R930:TEACHER_DIVERSITY",
+      "objectKind": "MATRIX",
+      "produced": false,
+      "researchEvidenceR342": {
+        "actionSampleRule": "LATEST_CURRENT_SOURCE_WINDOW; MISSING_SAMPLE_IS_NOT_ZERO",
+        "currentSourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+      },
+      "retainedCount": 0,
+      "runtimeReference": {
+        "kind": "TEACHER_DIVERSITY",
+        "latestIssue": null,
+        "latestOriginalHash": null,
+        "retainedCount": 0,
+        "sourceTable": "research_matrix_snapshot_r930"
+      }
+    },
+    {
+      "artifactReference": "snapshot.db / catalog/<sourceTable> or explicit analysis artifact hash",
+      "consumed": null,
+      "effective": null,
+      "inputAvailable": false,
+      "lifecycleR31": {
+        "card": "R31-B08-C01",
+        "consumed": "UNKNOWN",
+        "defined": "YES",
+        "deployment": true,
+        "effective": "UNKNOWN",
+        "id": "R930:TEMPORAL_PRECEDENCE",
+        "implemented": "YES",
+        "inputAvailable": false,
+        "kind": "MATRIX",
+        "nextAction": "SEE_CARD:R31-B08-C01",
+        "originalReference": {
+          "kind": "TEMPORAL_PRECEDENCE",
+          "latestIssue": null,
+          "latestOriginalHash": null,
+          "retainedCount": 0,
+          "sourceTable": "research_matrix_snapshot_r930"
+        },
+        "produced": "UNKNOWN",
+        "ran": "UNKNOWN",
+        "sourceSnapshot": {
+          "factsReadAt": 1796408465177,
+          "identitySha256": "432f744c46f501f75590dec42cb5b3c9818bd92fb7dd0f9a11ab06a65e2c3eb1",
+          "latestIssue": null,
+          "reference": "R30_REPORT.json#/snapshotWatermark",
+          "reportJobId": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+          "schemaVersion": 1,
+          "scope": "IDENTITY_PROJECTION_FULL_WATERMARK_RETAINED_AT_REFERENCE",
+          "snapshotSha256": "e85a381f5f8e5220f6949a7848493e126fc167634f95652963a818678ab4474f",
+          "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+        },
+        "status": "NOT_PASS"
+      },
+      "nextAction": "按代码绑定和返修卡恢复缺失输入；记录真实分析产物、消费回执、配对反证后分别验证六状态",
+      "objectId": "R930:TEMPORAL_PRECEDENCE",
+      "objectKind": "MATRIX",
+      "produced": false,
+      "researchEvidenceR342": {
+        "actionSampleRule": "LATEST_CURRENT_SOURCE_WINDOW; MISSING_SAMPLE_IS_NOT_ZERO",
+        "currentSourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+      },
+      "retainedCount": 0,
+      "runtimeReference": {
+        "kind": "TEMPORAL_PRECEDENCE",
+        "latestIssue": null,
+        "latestOriginalHash": null,
+        "retainedCount": 0,
+        "sourceTable": "research_matrix_snapshot_r930"
+      }
+    },
+    {
+      "artifactReference": "snapshot.db / catalog/<sourceTable> or explicit analysis artifact hash",
+      "consumed": null,
+      "effective": null,
+      "inputAvailable": false,
+      "lifecycleR31": {
+        "card": "R31-B08-C01",
+        "consumed": "UNKNOWN",
+        "defined": "YES",
+        "deployment": true,
+        "effective": "UNKNOWN",
+        "id": "R930:INVARIANCE",
+        "implemented": "YES",
+        "inputAvailable": false,
+        "kind": "MATRIX",
+        "nextAction": "SEE_CARD:R31-B08-C01",
+        "originalReference": {
+          "kind": "INVARIANCE",
+          "latestIssue": null,
+          "latestOriginalHash": null,
+          "retainedCount": 0,
+          "sourceTable": "research_matrix_snapshot_r930"
+        },
+        "produced": "UNKNOWN",
+        "ran": "UNKNOWN",
+        "sourceSnapshot": {
+          "factsReadAt": 1796408465177,
+          "identitySha256": "432f744c46f501f75590dec42cb5b3c9818bd92fb7dd0f9a11ab06a65e2c3eb1",
+          "latestIssue": null,
+          "reference": "R30_REPORT.json#/snapshotWatermark",
+          "reportJobId": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+          "schemaVersion": 1,
+          "scope": "IDENTITY_PROJECTION_FULL_WATERMARK_RETAINED_AT_REFERENCE",
+          "snapshotSha256": "e85a381f5f8e5220f6949a7848493e126fc167634f95652963a818678ab4474f",
+          "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+        },
+        "status": "NOT_PASS"
+      },
+      "nextAction": "按代码绑定和返修卡恢复缺失输入；记录真实分析产物、消费回执、配对反证后分别验证六状态",
+      "objectId": "R930:INVARIANCE",
+      "objectKind": "MATRIX",
+      "produced": false,
+      "researchEvidenceR342": {
+        "actionSampleRule": "LATEST_CURRENT_SOURCE_WINDOW; MISSING_SAMPLE_IS_NOT_ZERO",
+        "currentSourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+      },
+      "retainedCount": 0,
+      "runtimeReference": {
+        "kind": "INVARIANCE",
+        "latestIssue": null,
+        "latestOriginalHash": null,
+        "retainedCount": 0,
+        "sourceTable": "research_matrix_snapshot_r930"
+      }
+    },
+    {
+      "artifactReference": "snapshot.db / catalog/<sourceTable> or explicit analysis artifact hash",
+      "consumed": null,
+      "effective": null,
+      "inputAvailable": false,
+      "lifecycleR31": {
+        "card": "R31-B08-C01",
+        "consumed": "UNKNOWN",
+        "defined": "YES",
+        "deployment": true,
+        "effective": "UNKNOWN",
+        "id": "R930:CAUSAL_SUPPORT",
+        "implemented": "YES",
+        "inputAvailable": false,
+        "kind": "MATRIX",
+        "nextAction": "SEE_CARD:R31-B08-C01",
+        "originalReference": {
+          "kind": "CAUSAL_SUPPORT",
+          "latestIssue": null,
+          "latestOriginalHash": null,
+          "retainedCount": 0,
+          "sourceTable": "research_matrix_snapshot_r930"
+        },
+        "produced": "UNKNOWN",
+        "ran": "UNKNOWN",
+        "sourceSnapshot": {
+          "factsReadAt": 1796408465177,
+          "identitySha256": "432f744c46f501f75590dec42cb5b3c9818bd92fb7dd0f9a11ab06a65e2c3eb1",
+          "latestIssue": null,
+          "reference": "R30_REPORT.json#/snapshotWatermark",
+          "reportJobId": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+          "schemaVersion": 1,
+          "scope": "IDENTITY_PROJECTION_FULL_WATERMARK_RETAINED_AT_REFERENCE",
+          "snapshotSha256": "e85a381f5f8e5220f6949a7848493e126fc167634f95652963a818678ab4474f",
+          "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+        },
+        "status": "NOT_PASS"
+      },
+      "nextAction": "按代码绑定和返修卡恢复缺失输入；记录真实分析产物、消费回执、配对反证后分别验证六状态",
+      "objectId": "R930:CAUSAL_SUPPORT",
+      "objectKind": "MATRIX",
+      "produced": false,
+      "researchEvidenceR342": {
+        "actionSampleRule": "LATEST_CURRENT_SOURCE_WINDOW; MISSING_SAMPLE_IS_NOT_ZERO",
+        "currentSourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+      },
+      "retainedCount": 0,
+      "runtimeReference": {
+        "kind": "CAUSAL_SUPPORT",
+        "latestIssue": null,
+        "latestOriginalHash": null,
+        "retainedCount": 0,
+        "sourceTable": "research_matrix_snapshot_r930"
+      }
+    },
+    {
+      "artifactReference": "snapshot.db / catalog/<sourceTable> or explicit analysis artifact hash",
+      "consumed": null,
+      "effective": null,
+      "inputAvailable": false,
+      "lifecycleR31": {
+        "card": "R31-B08-C01",
+        "consumed": "UNKNOWN",
+        "defined": "YES",
+        "deployment": true,
+        "effective": "UNKNOWN",
+        "id": "R930:COUNTER_EVIDENCE",
+        "implemented": "YES",
+        "inputAvailable": false,
+        "kind": "MATRIX",
+        "nextAction": "SEE_CARD:R31-B08-C01",
+        "originalReference": {
+          "kind": "COUNTER_EVIDENCE",
+          "latestIssue": null,
+          "latestOriginalHash": null,
+          "retainedCount": 0,
+          "sourceTable": "research_matrix_snapshot_r930"
+        },
+        "produced": "UNKNOWN",
+        "ran": "UNKNOWN",
+        "sourceSnapshot": {
+          "factsReadAt": 1796408465177,
+          "identitySha256": "432f744c46f501f75590dec42cb5b3c9818bd92fb7dd0f9a11ab06a65e2c3eb1",
+          "latestIssue": null,
+          "reference": "R30_REPORT.json#/snapshotWatermark",
+          "reportJobId": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+          "schemaVersion": 1,
+          "scope": "IDENTITY_PROJECTION_FULL_WATERMARK_RETAINED_AT_REFERENCE",
+          "snapshotSha256": "e85a381f5f8e5220f6949a7848493e126fc167634f95652963a818678ab4474f",
+          "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+        },
+        "status": "NOT_PASS"
+      },
+      "nextAction": "按代码绑定和返修卡恢复缺失输入；记录真实分析产物、消费回执、配对反证后分别验证六状态",
+      "objectId": "R930:COUNTER_EVIDENCE",
+      "objectKind": "MATRIX",
+      "produced": false,
+      "researchEvidenceR342": {
+        "actionSampleRule": "LATEST_CURRENT_SOURCE_WINDOW; MISSING_SAMPLE_IS_NOT_ZERO",
+        "currentSourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+      },
+      "retainedCount": 0,
+      "runtimeReference": {
+        "kind": "COUNTER_EVIDENCE",
+        "latestIssue": null,
+        "latestOriginalHash": null,
+        "retainedCount": 0,
+        "sourceTable": "research_matrix_snapshot_r930"
+      }
+    },
+    {
+      "artifactReference": "snapshot.db / catalog/<sourceTable> or explicit analysis artifact hash",
+      "consumed": null,
+      "effective": null,
+      "inputAvailable": false,
+      "lifecycleR31": {
+        "card": "R31-B08-C01",
+        "consumed": "UNKNOWN",
+        "defined": "YES",
+        "deployment": true,
+        "effective": "UNKNOWN",
+        "id": "R930:RESIDUAL_MECHANISM",
+        "implemented": "YES",
+        "inputAvailable": false,
+        "kind": "MATRIX",
+        "nextAction": "SEE_CARD:R31-B08-C01",
+        "originalReference": {
+          "kind": "RESIDUAL_MECHANISM",
+          "latestIssue": null,
+          "latestOriginalHash": null,
+          "retainedCount": 0,
+          "sourceTable": "research_matrix_snapshot_r930"
+        },
+        "produced": "UNKNOWN",
+        "ran": "UNKNOWN",
+        "sourceSnapshot": {
+          "factsReadAt": 1796408465177,
+          "identitySha256": "432f744c46f501f75590dec42cb5b3c9818bd92fb7dd0f9a11ab06a65e2c3eb1",
+          "latestIssue": null,
+          "reference": "R30_REPORT.json#/snapshotWatermark",
+          "reportJobId": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+          "schemaVersion": 1,
+          "scope": "IDENTITY_PROJECTION_FULL_WATERMARK_RETAINED_AT_REFERENCE",
+          "snapshotSha256": "e85a381f5f8e5220f6949a7848493e126fc167634f95652963a818678ab4474f",
+          "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+        },
+        "status": "NOT_PASS"
+      },
+      "nextAction": "按代码绑定和返修卡恢复缺失输入；记录真实分析产物、消费回执、配对反证后分别验证六状态",
+      "objectId": "R930:RESIDUAL_MECHANISM",
+      "objectKind": "MATRIX",
+      "produced": false,
+      "researchEvidenceR342": {
+        "actionSampleRule": "LATEST_CURRENT_SOURCE_WINDOW; MISSING_SAMPLE_IS_NOT_ZERO",
+        "currentSourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+      },
+      "retainedCount": 0,
+      "runtimeReference": {
+        "kind": "RESIDUAL_MECHANISM",
+        "latestIssue": null,
+        "latestOriginalHash": null,
+        "retainedCount": 0,
+        "sourceTable": "research_matrix_snapshot_r930"
+      }
+    },
+    {
+      "artifactReference": "snapshot.db / catalog/<sourceTable> or explicit analysis artifact hash",
+      "consumed": null,
+      "effective": null,
+      "inputAvailable": false,
+      "lifecycleR31": {
+        "card": "R31-B08-C01",
+        "consumed": "UNKNOWN",
+        "defined": "YES",
+        "deployment": true,
+        "effective": "UNKNOWN",
+        "id": "R930:NUMBER_POSITION_COMPATIBILITY",
+        "implemented": "YES",
+        "inputAvailable": false,
+        "kind": "MATRIX",
+        "nextAction": "SEE_CARD:R31-B08-C01",
+        "originalReference": {
+          "kind": "NUMBER_POSITION_COMPATIBILITY",
+          "latestIssue": null,
+          "latestOriginalHash": null,
+          "retainedCount": 0,
+          "sourceTable": "research_matrix_snapshot_r930"
+        },
+        "produced": "UNKNOWN",
+        "ran": "UNKNOWN",
+        "sourceSnapshot": {
+          "factsReadAt": 1796408465177,
+          "identitySha256": "432f744c46f501f75590dec42cb5b3c9818bd92fb7dd0f9a11ab06a65e2c3eb1",
+          "latestIssue": null,
+          "reference": "R30_REPORT.json#/snapshotWatermark",
+          "reportJobId": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+          "schemaVersion": 1,
+          "scope": "IDENTITY_PROJECTION_FULL_WATERMARK_RETAINED_AT_REFERENCE",
+          "snapshotSha256": "e85a381f5f8e5220f6949a7848493e126fc167634f95652963a818678ab4474f",
+          "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+        },
+        "status": "NOT_PASS"
+      },
+      "nextAction": "按代码绑定和返修卡恢复缺失输入；记录真实分析产物、消费回执、配对反证后分别验证六状态",
+      "objectId": "R930:NUMBER_POSITION_COMPATIBILITY",
+      "objectKind": "MATRIX",
+      "produced": false,
+      "researchEvidenceR342": {
+        "actionSampleRule": "LATEST_CURRENT_SOURCE_WINDOW; MISSING_SAMPLE_IS_NOT_ZERO",
+        "currentSourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+      },
+      "retainedCount": 0,
+      "runtimeReference": {
+        "kind": "NUMBER_POSITION_COMPATIBILITY",
+        "latestIssue": null,
+        "latestOriginalHash": null,
+        "retainedCount": 0,
+        "sourceTable": "research_matrix_snapshot_r930"
+      }
+    },
+    {
+      "artifactReference": "snapshot.db / catalog/<sourceTable> or explicit analysis artifact hash",
+      "consumed": null,
+      "effective": null,
+      "inputAvailable": false,
+      "lifecycleR31": {
+        "card": "R31-B08-C01",
+        "consumed": "UNKNOWN",
+        "defined": "YES",
+        "deployment": true,
+        "effective": "UNKNOWN",
+        "id": "R930:CROSS_POSITION_FLOW",
+        "implemented": "YES",
+        "inputAvailable": false,
+        "kind": "MATRIX",
+        "nextAction": "SEE_CARD:R31-B08-C01",
+        "originalReference": {
+          "kind": "CROSS_POSITION_FLOW",
+          "latestIssue": null,
+          "latestOriginalHash": null,
+          "retainedCount": 0,
+          "sourceTable": "research_matrix_snapshot_r930"
+        },
+        "produced": "UNKNOWN",
+        "ran": "UNKNOWN",
+        "sourceSnapshot": {
+          "factsReadAt": 1796408465177,
+          "identitySha256": "432f744c46f501f75590dec42cb5b3c9818bd92fb7dd0f9a11ab06a65e2c3eb1",
+          "latestIssue": null,
+          "reference": "R30_REPORT.json#/snapshotWatermark",
+          "reportJobId": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+          "schemaVersion": 1,
+          "scope": "IDENTITY_PROJECTION_FULL_WATERMARK_RETAINED_AT_REFERENCE",
+          "snapshotSha256": "e85a381f5f8e5220f6949a7848493e126fc167634f95652963a818678ab4474f",
+          "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+        },
+        "status": "NOT_PASS"
+      },
+      "nextAction": "按代码绑定和返修卡恢复缺失输入；记录真实分析产物、消费回执、配对反证后分别验证六状态",
+      "objectId": "R930:CROSS_POSITION_FLOW",
+      "objectKind": "MATRIX",
+      "produced": false,
+      "researchEvidenceR342": {
+        "actionSampleRule": "LATEST_CURRENT_SOURCE_WINDOW; MISSING_SAMPLE_IS_NOT_ZERO",
+        "currentSourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+      },
+      "retainedCount": 0,
+      "runtimeReference": {
+        "kind": "CROSS_POSITION_FLOW",
+        "latestIssue": null,
+        "latestOriginalHash": null,
+        "retainedCount": 0,
+        "sourceTable": "research_matrix_snapshot_r930"
+      }
+    },
+    {
+      "artifactReference": "snapshot.db / catalog/<sourceTable> or explicit analysis artifact hash",
+      "consumed": null,
+      "effective": null,
+      "inputAvailable": false,
+      "lifecycleR31": {
+        "card": "R31-B08-C01",
+        "consumed": "UNKNOWN",
+        "defined": "YES",
+        "deployment": true,
+        "effective": "UNKNOWN",
+        "id": "R930:ACTION_UTILITY",
+        "implemented": "YES",
+        "inputAvailable": false,
+        "kind": "MATRIX",
+        "nextAction": "SEE_CARD:R31-B08-C01",
+        "originalReference": {
+          "kind": "ACTION_UTILITY",
+          "latestIssue": null,
+          "latestOriginalHash": null,
+          "retainedCount": 0,
+          "sourceTable": "research_matrix_snapshot_r930"
+        },
+        "produced": "UNKNOWN",
+        "ran": "UNKNOWN",
+        "sourceSnapshot": {
+          "factsReadAt": 1796408465177,
+          "identitySha256": "432f744c46f501f75590dec42cb5b3c9818bd92fb7dd0f9a11ab06a65e2c3eb1",
+          "latestIssue": null,
+          "reference": "R30_REPORT.json#/snapshotWatermark",
+          "reportJobId": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+          "schemaVersion": 1,
+          "scope": "IDENTITY_PROJECTION_FULL_WATERMARK_RETAINED_AT_REFERENCE",
+          "snapshotSha256": "e85a381f5f8e5220f6949a7848493e126fc167634f95652963a818678ab4474f",
+          "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+        },
+        "status": "NOT_PASS"
+      },
+      "nextAction": "按代码绑定和返修卡恢复缺失输入；记录真实分析产物、消费回执、配对反证后分别验证六状态",
+      "objectId": "R930:ACTION_UTILITY",
+      "objectKind": "MATRIX",
+      "produced": false,
+      "researchEvidenceR342": {
+        "actionSampleRule": "LATEST_CURRENT_SOURCE_WINDOW; MISSING_SAMPLE_IS_NOT_ZERO",
+        "currentSourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+      },
+      "retainedCount": 0,
+      "runtimeReference": {
+        "kind": "ACTION_UTILITY",
+        "latestIssue": null,
+        "latestOriginalHash": null,
+        "retainedCount": 0,
+        "sourceTable": "research_matrix_snapshot_r930"
+      }
+    },
+    {
+      "artifactReference": "snapshot.db / catalog/<sourceTable> or explicit analysis artifact hash",
+      "consumed": null,
+      "effective": null,
+      "inputAvailable": false,
+      "lifecycleR31": {
+        "card": "R31-B08-C01",
+        "consumed": "UNKNOWN",
+        "defined": "YES",
+        "deployment": true,
+        "effective": "UNKNOWN",
+        "id": "R930:ALGORITHM_COMPLEMENTARITY",
+        "implemented": "YES",
+        "inputAvailable": false,
+        "kind": "MATRIX",
+        "nextAction": "SEE_CARD:R31-B08-C01",
+        "originalReference": {
+          "kind": "ALGORITHM_COMPLEMENTARITY",
+          "latestIssue": null,
+          "latestOriginalHash": null,
+          "retainedCount": 0,
+          "sourceTable": "research_matrix_snapshot_r930"
+        },
+        "produced": "UNKNOWN",
+        "ran": "UNKNOWN",
+        "sourceSnapshot": {
+          "factsReadAt": 1796408465177,
+          "identitySha256": "432f744c46f501f75590dec42cb5b3c9818bd92fb7dd0f9a11ab06a65e2c3eb1",
+          "latestIssue": null,
+          "reference": "R30_REPORT.json#/snapshotWatermark",
+          "reportJobId": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+          "schemaVersion": 1,
+          "scope": "IDENTITY_PROJECTION_FULL_WATERMARK_RETAINED_AT_REFERENCE",
+          "snapshotSha256": "e85a381f5f8e5220f6949a7848493e126fc167634f95652963a818678ab4474f",
+          "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+        },
+        "status": "NOT_PASS"
+      },
+      "nextAction": "按代码绑定和返修卡恢复缺失输入；记录真实分析产物、消费回执、配对反证后分别验证六状态",
+      "objectId": "R930:ALGORITHM_COMPLEMENTARITY",
+      "objectKind": "MATRIX",
+      "produced": false,
+      "researchEvidenceR342": {
+        "actionSampleRule": "LATEST_CURRENT_SOURCE_WINDOW; MISSING_SAMPLE_IS_NOT_ZERO",
+        "currentSourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+      },
+      "retainedCount": 0,
+      "runtimeReference": {
+        "kind": "ALGORITHM_COMPLEMENTARITY",
+        "latestIssue": null,
+        "latestOriginalHash": null,
+        "retainedCount": 0,
+        "sourceTable": "research_matrix_snapshot_r930"
+      }
+    },
+    {
+      "artifactReference": "snapshot.db / catalog/<sourceTable> or explicit analysis artifact hash",
+      "consumed": null,
+      "effective": null,
+      "inputAvailable": false,
+      "lifecycleR31": {
+        "card": "R31-B08-C01",
+        "consumed": "UNKNOWN",
+        "defined": "YES",
+        "deployment": true,
+        "effective": "UNKNOWN",
+        "id": "R930:EVOLUTION_CREDIT",
+        "implemented": "YES",
+        "inputAvailable": false,
+        "kind": "MATRIX",
+        "nextAction": "SEE_CARD:R31-B08-C01",
+        "originalReference": {
+          "kind": "EVOLUTION_CREDIT",
+          "latestIssue": null,
+          "latestOriginalHash": null,
+          "retainedCount": 0,
+          "sourceTable": "research_matrix_snapshot_r930"
+        },
+        "produced": "UNKNOWN",
+        "ran": "UNKNOWN",
+        "sourceSnapshot": {
+          "factsReadAt": 1796408465177,
+          "identitySha256": "432f744c46f501f75590dec42cb5b3c9818bd92fb7dd0f9a11ab06a65e2c3eb1",
+          "latestIssue": null,
+          "reference": "R30_REPORT.json#/snapshotWatermark",
+          "reportJobId": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+          "schemaVersion": 1,
+          "scope": "IDENTITY_PROJECTION_FULL_WATERMARK_RETAINED_AT_REFERENCE",
+          "snapshotSha256": "e85a381f5f8e5220f6949a7848493e126fc167634f95652963a818678ab4474f",
+          "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+        },
+        "status": "NOT_PASS"
+      },
+      "nextAction": "按代码绑定和返修卡恢复缺失输入；记录真实分析产物、消费回执、配对反证后分别验证六状态",
+      "objectId": "R930:EVOLUTION_CREDIT",
+      "objectKind": "MATRIX",
+      "produced": false,
+      "researchEvidenceR342": {
+        "actionSampleRule": "LATEST_CURRENT_SOURCE_WINDOW; MISSING_SAMPLE_IS_NOT_ZERO",
+        "currentSourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+      },
+      "retainedCount": 0,
+      "runtimeReference": {
+        "kind": "EVOLUTION_CREDIT",
+        "latestIssue": null,
+        "latestOriginalHash": null,
+        "retainedCount": 0,
+        "sourceTable": "research_matrix_snapshot_r930"
+      }
+    },
+    {
+      "artifactReference": "snapshot.db / catalog/<sourceTable> or explicit analysis artifact hash",
+      "consumed": null,
+      "effective": null,
+      "inputAvailable": false,
+      "lifecycleR31": {
+        "card": "R31-B08-C01",
+        "consumed": "UNKNOWN",
+        "defined": "YES",
+        "deployment": true,
+        "effective": "UNKNOWN",
+        "id": "R930:RESOURCE_EFFICIENCY",
+        "implemented": "YES",
+        "inputAvailable": false,
+        "kind": "MATRIX",
+        "nextAction": "SEE_CARD:R31-B08-C01",
+        "originalReference": {
+          "kind": "RESOURCE_EFFICIENCY",
+          "latestIssue": null,
+          "latestOriginalHash": null,
+          "retainedCount": 0,
+          "sourceTable": "research_matrix_snapshot_r930"
+        },
+        "produced": "UNKNOWN",
+        "ran": "UNKNOWN",
+        "sourceSnapshot": {
+          "factsReadAt": 1796408465177,
+          "identitySha256": "432f744c46f501f75590dec42cb5b3c9818bd92fb7dd0f9a11ab06a65e2c3eb1",
+          "latestIssue": null,
+          "reference": "R30_REPORT.json#/snapshotWatermark",
+          "reportJobId": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+          "schemaVersion": 1,
+          "scope": "IDENTITY_PROJECTION_FULL_WATERMARK_RETAINED_AT_REFERENCE",
+          "snapshotSha256": "e85a381f5f8e5220f6949a7848493e126fc167634f95652963a818678ab4474f",
+          "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+        },
+        "status": "NOT_PASS"
+      },
+      "nextAction": "按代码绑定和返修卡恢复缺失输入；记录真实分析产物、消费回执、配对反证后分别验证六状态",
+      "objectId": "R930:RESOURCE_EFFICIENCY",
+      "objectKind": "MATRIX",
+      "produced": false,
+      "researchEvidenceR342": {
+        "actionSampleRule": "LATEST_CURRENT_SOURCE_WINDOW; MISSING_SAMPLE_IS_NOT_ZERO",
+        "currentSourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+      },
+      "retainedCount": 0,
+      "runtimeReference": {
+        "kind": "RESOURCE_EFFICIENCY",
+        "latestIssue": null,
+        "latestOriginalHash": null,
+        "retainedCount": 0,
+        "sourceTable": "research_matrix_snapshot_r930"
+      }
+    },
+    {
+      "artifactReference": "snapshot.db / catalog/<sourceTable> or explicit analysis artifact hash",
+      "consumed": null,
+      "effective": null,
+      "inputAvailable": null,
+      "lifecycleR31": {
+        "card": "R31-B08-C01",
+        "consumed": "UNKNOWN",
+        "defined": "YES",
+        "deployment": true,
+        "effective": "UNKNOWN",
+        "id": "SU2:LEARNED_FACTOR_TEACHER_CHECKPOINT",
+        "implemented": "YES",
+        "inputAvailable": null,
+        "kind": "MATRIX",
+        "nextAction": "SEE_CARD:R31-B08-C01",
+        "originalReference": {},
+        "produced": "UNKNOWN",
+        "ran": "UNKNOWN",
+        "sourceSnapshot": {
+          "factsReadAt": 1796408465177,
+          "identitySha256": "432f744c46f501f75590dec42cb5b3c9818bd92fb7dd0f9a11ab06a65e2c3eb1",
+          "latestIssue": null,
+          "reference": "R30_REPORT.json#/snapshotWatermark",
+          "reportJobId": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+          "schemaVersion": 1,
+          "scope": "IDENTITY_PROJECTION_FULL_WATERMARK_RETAINED_AT_REFERENCE",
+          "snapshotSha256": "e85a381f5f8e5220f6949a7848493e126fc167634f95652963a818678ab4474f",
+          "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+        },
+        "status": "NOT_PASS"
+      },
+      "nextAction": "按代码绑定和返修卡恢复缺失输入；记录真实分析产物、消费回执、配对反证后分别验证六状态",
+      "objectId": "SU2:LEARNED_FACTOR_TEACHER_CHECKPOINT",
+      "objectKind": "MATRIX",
+      "produced": null,
+      "researchEvidenceR342": {
+        "actionSampleRule": "LATEST_CURRENT_SOURCE_WINDOW; MISSING_SAMPLE_IS_NOT_ZERO",
+        "currentSourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+      },
+      "retainedCount": null,
+      "runtimeReference": null
+    }
+  ],
+  "metricRows": [
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": null,
+      "evidenceRefs": [
+        "构建身份：release_manifest.json + APK 签名指纹 + 源码提交（tools/r29/package_receipt.py）"
+      ],
+      "id": "M01",
+      "measurementSource": "构建身份：release_manifest.json + APK 签名指纹 + 源码提交（tools/r29/package_receipt.py）",
+      "metricId": "M01",
+      "missingReason": "缺少同版本、同角色的测量原件：构建身份：release_manifest.json + APK 签名指纹 + 源码提交（tools/r29/package_receipt.py）",
+      "numerator": null,
+      "population": "SOURCE_NOT_YET_MEASURED",
+      "r31Definition": {
+        "cards": "B00/B12",
+        "collectionSource": "构建身份：release_manifest.json + APK 签名指纹 + 源码提交（tools/r29/package_receipt.py）",
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "id": "M01",
+        "kind": "ENGINEERING",
+        "minimumSample": 1,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "源码与安装身份",
+        "numerator": "MEASURED_EVENTS_MEETING_TARGET",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "source/APK/签名/plan可互证",
+        "requiredEvidence": "SIGNED_HASHED_MEASUREMENT_RECEIPT",
+        "role": "ENGINEERING_RUNTIME",
+        "supportingChecks": [
+          "RSEC-009",
+          "RSEC-027",
+          "RSEC-076",
+          "RSEC-078"
+        ],
+        "target": "全部一致",
+        "uncoveredConditions": [],
+        "version": "R31_METRICS_20261108",
+        "window": "CURRENT_REPORT_SNAPSHOT"
+      },
+      "r31Evaluation": {
+        "coverage": null,
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "diagnosticRoleRevision": null,
+        "id": "M01",
+        "minimumSample": 1,
+        "receiptHash": null,
+        "role": null,
+        "samples": null,
+        "status": "UNKNOWN_SOURCE_MISSING",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B00-01",
+        "FR-B11-04"
+      ],
+      "role": "ENGINEERING",
+      "sampleCount": null,
+      "sourceReceiptKind": "ORIGINAL_EVIDENCE_UNAVAILABLE",
+      "sourceReceiptSha256": null,
+      "status": "INSUFFICIENT",
+      "timeRange": 1796408465177,
+      "value": null
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": null,
+      "evidenceRefs": [
+        "保全清单 1832/299（legacy_count.py）+ 生命周期回归 androidTest"
+      ],
+      "id": "M02",
+      "measurementSource": "保全清单 1832/299（legacy_count.py）+ 生命周期回归 androidTest",
+      "metricId": "M02",
+      "missingReason": "缺少同版本、同角色的测量原件：保全清单 1832/299（legacy_count.py）+ 生命周期回归 androidTest",
+      "numerator": null,
+      "population": "SOURCE_NOT_YET_MEASURED",
+      "r31Definition": {
+        "cards": "B00/B12",
+        "collectionSource": "保全清单 1832/299（legacy_count.py）+ 生命周期回归 androidTest",
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "id": "M02",
+        "kind": "ENGINEERING",
+        "minimumSample": 1,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "功能保全覆盖",
+        "numerator": "MEASURED_EVENTS_MEETING_TARGET",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "1832要求及299卡逐项有状态、Owner与证据路径",
+        "requiredEvidence": "SIGNED_HASHED_MEASUREMENT_RECEIPT",
+        "role": "ENGINEERING_RUNTIME",
+        "supportingChecks": [
+          "RSEC-025",
+          "RSEC-028",
+          "RSEC-043",
+          "RSEC-070",
+          "RSEC-071"
+        ],
+        "target": "100%有记录；无凭空VERIFIED",
+        "uncoveredConditions": [
+          "STRUCTURE_ONLY_NEEDS_RUNTIME_MEASUREMENT"
+        ],
+        "version": "R31_METRICS_20261108",
+        "window": "CURRENT_REPORT_SNAPSHOT"
+      },
+      "r31Evaluation": {
+        "coverage": null,
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "diagnosticRoleRevision": null,
+        "id": "M02",
+        "minimumSample": 1,
+        "receiptHash": null,
+        "role": null,
+        "samples": null,
+        "status": "UNKNOWN_SOURCE_MISSING",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B00-03",
+        "FR-B11-01"
+      ],
+      "role": "ENGINEERING",
+      "sampleCount": null,
+      "sourceReceiptKind": "ORIGINAL_EVIDENCE_UNAVAILABLE",
+      "sourceReceiptSha256": null,
+      "status": "INSUFFICIENT",
+      "timeRange": 1796408465177,
+      "value": null
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": null,
+      "evidenceRefs": [
+        "r30_issue_timeline：request_to_frozen 与 settled_to_frozen 段 P95（IssueTimelineR30.summarize）"
+      ],
+      "id": "M03",
+      "measurementSource": "r30_issue_timeline：request_to_frozen 与 settled_to_frozen 段 P95（IssueTimelineR30.summarize）",
+      "metricId": "M03",
+      "missingReason": "缺少同版本、同角色的测量原件：r30_issue_timeline：request_to_frozen 与 settled_to_frozen 段 P95（IssueTimelineR30.summarize）",
+      "numerator": null,
+      "population": "SOURCE_NOT_YET_MEASURED",
+      "r31Definition": {
+        "cards": "B03",
+        "collectionSource": "r30_issue_timeline：request_to_frozen 与 settled_to_frozen 段 P95（IssueTimelineR30.summarize）",
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "id": "M03",
+        "kind": "ENGINEERING",
+        "minimumSample": 1,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "准时预测持久化",
+        "numerator": "MEASURED_EVENTS_MEETING_TARGET",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "request→durable，近1440可用期；缺失单列",
+        "requiredEvidence": "SIGNED_HASHED_MEASUREMENT_RECEIPT",
+        "role": "ENGINEERING_RUNTIME",
+        "supportingChecks": [
+          "RSEC-021",
+          "RSEC-030",
+          "RSEC-031",
+          "RSEC-048",
+          "RSEC-312",
+          "RSEC-313"
+        ],
+        "target": "P95≤5000ms",
+        "uncoveredConditions": [],
+        "version": "R31_METRICS_20261108",
+        "window": "CURRENT_REPORT_SNAPSHOT"
+      },
+      "r31Evaluation": {
+        "coverage": null,
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "diagnosticRoleRevision": null,
+        "id": "M03",
+        "minimumSample": 1,
+        "receiptHash": null,
+        "role": null,
+        "samples": null,
+        "status": "UNKNOWN_SOURCE_MISSING",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B02-04",
+        "FR-B02-05"
+      ],
+      "role": "ENGINEERING",
+      "sampleCount": null,
+      "sourceReceiptKind": "ORIGINAL_EVIDENCE_UNAVAILABLE",
+      "sourceReceiptSha256": null,
+      "status": "INSUFFICIENT",
+      "timeRange": 1796408465177,
+      "value": null
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": null,
+      "evidenceRefs": [
+        "r30_issue_timeline：observe_to_settled 段 P95"
+      ],
+      "id": "M04",
+      "measurementSource": "r30_issue_timeline：observe_to_settled 段 P95",
+      "metricId": "M04",
+      "missingReason": "缺少同版本、同角色的测量原件：r30_issue_timeline：observe_to_settled 段 P95",
+      "numerator": null,
+      "population": "SOURCE_NOT_YET_MEASURED",
+      "r31Definition": {
+        "cards": "B03",
+        "collectionSource": "r30_issue_timeline：observe_to_settled 段 P95",
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "id": "M04",
+        "kind": "ENGINEERING",
+        "minimumSample": 1,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "抓到后正式结算",
+        "numerator": "MEASURED_EVENTS_MEETING_TARGET",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "first valid observed→draw+settlement commit",
+        "requiredEvidence": "SIGNED_HASHED_MEASUREMENT_RECEIPT",
+        "role": "ENGINEERING_RUNTIME",
+        "supportingChecks": [
+          "RSEC-029",
+          "RSEC-031",
+          "RSEC-305",
+          "RSEC-306",
+          "RSEC-312",
+          "RSEC-313",
+          "RSEC-315"
+        ],
+        "target": "P95≤1000ms",
+        "uncoveredConditions": [],
+        "version": "R31_METRICS_20261108",
+        "window": "CURRENT_REPORT_SNAPSHOT"
+      },
+      "r31Evaluation": {
+        "coverage": null,
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "diagnosticRoleRevision": null,
+        "id": "M04",
+        "minimumSample": 1,
+        "receiptHash": null,
+        "role": null,
+        "samples": null,
+        "status": "UNKNOWN_SOURCE_MISSING",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B02-03",
+        "FR-B02-04",
+        "FR-B02-05"
+      ],
+      "role": "ENGINEERING",
+      "sampleCount": null,
+      "sourceReceiptKind": "ORIGINAL_EVIDENCE_UNAVAILABLE",
+      "sourceReceiptSha256": null,
+      "status": "INSUFFICIENT",
+      "timeRange": 1796408465177,
+      "value": null
+    },
+    {
+      "conflictingDeadlineTargets": 0,
+      "conflictingIdentityTargets": 0,
+      "coverageLowerBound": null,
+      "coverageUpperBound": null,
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": null,
+      "evidenceRefs": [
+        "r30_issue_timeline：NEXT_DEADLINE−NEXT_FROZEN ≥5000ms 的期数占比"
+      ],
+      "fullCalendarDenominatorStatus": "UNKNOWN_NO_INDEPENDENT_CALENDAR_ORIGINAL",
+      "futureDurableObservationTargets": 0,
+      "id": "M05",
+      "independentTargetIssues": 0,
+      "measurementSource": "r30_issue_timeline：NEXT_DEADLINE−NEXT_FROZEN ≥5000ms 的期数占比",
+      "metricId": "M05",
+      "missingDurableObservationTargets": 0,
+      "missingReason": "缺少同版本、同角色的测量原件：r30_issue_timeline：NEXT_DEADLINE−NEXT_FROZEN ≥5000ms 的期数占比",
+      "numerator": null,
+      "observedClosedDeadlineDenominator": 0,
+      "pendingTargetsExcluded": 0,
+      "population": "SOURCE_NOT_YET_MEASURED",
+      "predictionAttempts": 0,
+      "r31Definition": {
+        "cards": "B03",
+        "collectionSource": "r30_issue_timeline：NEXT_DEADLINE−NEXT_FROZEN ≥5000ms 的期数占比",
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "id": "M05",
+        "kind": "ENGINEERING",
+        "minimumSample": 1,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "赛前有效覆盖",
+        "numerator": "MEASURED_EVENTS_MEETING_TARGET",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "截止前5秒合法冻结/全部应有期，缺网仍列全分母",
+        "requiredEvidence": "SIGNED_HASHED_MEASUREMENT_RECEIPT",
+        "role": "ENGINEERING_RUNTIME",
+        "supportingChecks": [
+          "RSEC-030"
+        ],
+        "target": "目标100%；受支持健康场景≥99.5%",
+        "uncoveredConditions": [],
+        "version": "R31_METRICS_20261108",
+        "window": "CURRENT_REPORT_SNAPSHOT"
+      },
+      "r31Evaluation": {
+        "coverage": null,
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "diagnosticRoleRevision": null,
+        "id": "M05",
+        "minimumSample": 1,
+        "receiptHash": null,
+        "role": null,
+        "samples": null,
+        "status": "UNKNOWN_SOURCE_MISSING",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B02-04",
+        "FR-B02-05"
+      ],
+      "role": "ENGINEERING",
+      "sampleCount": null,
+      "sourceReceiptKind": "ORIGINAL_EVIDENCE_UNAVAILABLE",
+      "sourceReceiptSha256": null,
+      "status": "INSUFFICIENT",
+      "timeRange": 1796408465177,
+      "timelineRowsCaptured": 0,
+      "timelineRowsInSourceWindow": 0,
+      "timelineRowsOmitted": 0,
+      "timelineSourceCoverage": "CAPTURED_SOURCE_WINDOW",
+      "value": null,
+      "verifiedFullCalendarDenominator": null
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": 0,
+      "evidenceRefs": [
+        "结算表唯一键冲突计数 + 同 issue REAL 意向计数（SQL 见 docs/90）"
+      ],
+      "id": "M06",
+      "measurementSource": "结算表唯一键冲突计数 + 同 issue REAL 意向计数（SQL 见 docs/90）",
+      "metricId": "M06",
+      "missingReason": "仅原REAL逐期唯一性；正式结算唯一键仍需原结算账联合回执",
+      "numerator": 0,
+      "population": "ORIGINAL_REAL_LEDGER_ONLY",
+      "r31Definition": {
+        "cards": "B03/B10",
+        "collectionSource": "结算表唯一键冲突计数 + 同 issue REAL 意向计数（SQL 见 docs/90）",
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "id": "M06",
+        "kind": "ENGINEERING",
+        "minimumSample": 1,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "唯一正式结算",
+        "numerator": "MEASURED_EVENTS_MEETING_TARGET",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "同issue REAL重复、非法补冻结与结算重复",
+        "requiredEvidence": "SIGNED_HASHED_MEASUREMENT_RECEIPT",
+        "role": "ENGINEERING_RUNTIME",
+        "supportingChecks": [
+          "RSEC-029",
+          "RSEC-038",
+          "RSEC-053"
+        ],
+        "target": "均为0",
+        "uncoveredConditions": [],
+        "version": "R31_METRICS_20261108",
+        "window": "CURRENT_REPORT_SNAPSHOT"
+      },
+      "r31Evaluation": {
+        "coverage": 0.0,
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "diagnosticRoleRevision": null,
+        "id": "M06",
+        "minimumSample": 1,
+        "receiptHash": "f63de5cf8e9d1d54856825c11dff71b392a7c45df9ff2b16bf77b522d4158089",
+        "role": "ENGINEERING_RUNTIME",
+        "samples": 0,
+        "status": "INSUFFICIENT_ZERO_SAMPLES",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B02-05",
+        "FR-B02-06",
+        "FR-B05-05"
+      ],
+      "role": "ENGINEERING",
+      "sampleCount": 0,
+      "sourceReceiptKind": "SNAPSHOT_PROJECTION_ONLY",
+      "sourceReceiptSha256": "f63de5cf8e9d1d54856825c11dff71b392a7c45df9ff2b16bf77b522d4158089",
+      "status": "RECORDED_UNVALIDATED",
+      "timeRange": 1796408465177,
+      "value": 0
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": 173,
+      "evidenceRefs": [
+        "r30_writer_hold critical=1 的 wait_p95 最大值；24h 失败数=sum(failures)"
+      ],
+      "id": "M07",
+      "measurementSource": "r30_writer_hold critical=1 的 wait_p95 最大值；24h 失败数=sum(failures)",
+      "metricId": "M07",
+      "missingReason": "窗口最大wait_p95及真实失败数；完整24h/SLO覆盖另验",
+      "numerator": 0,
+      "population": "CRITICAL_WRITER_WAIT_MS",
+      "r31Definition": {
+        "cards": "B02",
+        "collectionSource": "r30_writer_hold critical=1 的 wait_p95 最大值；24h 失败数=sum(failures)",
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "id": "M07",
+        "kind": "ENGINEERING",
+        "minimumSample": 1,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "实时写事务",
+        "numerator": "MEASURED_EVENTS_MEETING_TARGET",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "单次事务wall time及busy失败",
+        "requiredEvidence": "SIGNED_HASHED_MEASUREMENT_RECEIPT",
+        "role": "ENGINEERING_RUNTIME",
+        "supportingChecks": [
+          "RSEC-033"
+        ],
+        "target": "P95≤200ms；24h失败0",
+        "uncoveredConditions": [],
+        "version": "R31_METRICS_20261108",
+        "window": "CURRENT_REPORT_SNAPSHOT"
+      },
+      "r31Evaluation": {
+        "coverage": 1.0,
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "diagnosticRoleRevision": null,
+        "id": "M07",
+        "minimumSample": 1,
+        "receiptHash": "96031ca591cb11ae1244d37df6cf4158d4c09f8d5df12fb61b0991735e246b9d",
+        "role": "ENGINEERING_RUNTIME",
+        "samples": 173,
+        "status": "MEASURED_REQUIRES_VALIDATION",
+        "value": 200.0,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B02-01",
+        "FR-B02-02",
+        "FR-B02-03",
+        "FR-B02-06"
+      ],
+      "role": "ENGINEERING",
+      "sampleCount": 173,
+      "sourceReceiptKind": "SNAPSHOT_PROJECTION_ONLY",
+      "sourceReceiptSha256": "96031ca591cb11ae1244d37df6cf4158d4c09f8d5df12fb61b0991735e246b9d",
+      "status": "RECORDED_UNVALIDATED",
+      "timeRange": 1796408465177,
+      "value": 200.0
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": null,
+      "evidenceRefs": [
+        "单库模式：SCHEDULER_OWNERS.json 中同表双写者数；B11 启用后：日志 R30_RESEARCH_TABLE_FROZEN 次数"
+      ],
+      "id": "M08",
+      "measurementSource": "单库模式：SCHEDULER_OWNERS.json 中同表双写者数；B11 启用后：日志 R30_RESEARCH_TABLE_FROZEN 次数",
+      "metricId": "M08",
+      "missingReason": "缺少同版本、同角色的测量原件：单库模式：SCHEDULER_OWNERS.json 中同表双写者数；B11 启用后：日志 R30_RESEARCH_TABLE_FROZEN 次数",
+      "numerator": null,
+      "population": "SOURCE_NOT_YET_MEASURED",
+      "r31Definition": {
+        "cards": "B02",
+        "collectionSource": "单库模式：SCHEDULER_OWNERS.json 中同表双写者数；B11 启用后：日志 R30_RESEARCH_TABLE_FROZEN 次数",
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "id": "M08",
+        "kind": "ENGINEERING",
+        "minimumSample": 1,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "分库隔离",
+        "numerator": "MEASURED_EVENTS_MEETING_TARGET",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "research写realtime表与跨库持锁等待计数",
+        "requiredEvidence": "SIGNED_HASHED_MEASUREMENT_RECEIPT",
+        "role": "ENGINEERING_RUNTIME",
+        "supportingChecks": [],
+        "target": "0",
+        "uncoveredConditions": [
+          "NO_SUPPORTING_CHECK:SIGNED_HASHED_MEASUREMENT_RECEIPT",
+          "STRUCTURE_ONLY_NEEDS_RUNTIME_MEASUREMENT"
+        ],
+        "version": "R31_METRICS_20261108",
+        "window": "CURRENT_REPORT_SNAPSHOT"
+      },
+      "r31Evaluation": {
+        "coverage": null,
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "diagnosticRoleRevision": null,
+        "id": "M08",
+        "minimumSample": 1,
+        "receiptHash": null,
+        "role": null,
+        "samples": null,
+        "status": "UNKNOWN_SOURCE_MISSING",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B00-02",
+        "FR-B10-04"
+      ],
+      "role": "ENGINEERING",
+      "sampleCount": null,
+      "sourceReceiptKind": "ORIGINAL_EVIDENCE_UNAVAILABLE",
+      "sourceReceiptSha256": null,
+      "status": "INSUFFICIENT",
+      "timeRange": 1796408465177,
+      "value": null
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": null,
+      "evidenceRefs": [
+        "r30_copy_log COUNT_MISMATCH 行数 + B11 ContentHash 不一致数"
+      ],
+      "id": "M09",
+      "measurementSource": "r30_copy_log COUNT_MISMATCH 行数 + B11 ContentHash 不一致数",
+      "metricId": "M09",
+      "missingReason": "缺少同版本、同角色的测量原件：r30_copy_log COUNT_MISMATCH 行数 + B11 ContentHash 不一致数",
+      "numerator": null,
+      "population": "SOURCE_NOT_YET_MEASURED",
+      "r31Definition": {
+        "cards": "B05/B12",
+        "collectionSource": "r30_copy_log COUNT_MISMATCH 行数 + B11 ContentHash 不一致数",
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "id": "M09",
+        "kind": "ENGINEERING",
+        "minimumSample": 1,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "迁移一致性",
+        "numerator": "MEASURED_EVENTS_MEETING_TARGET",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "主键行hash/事件watermark/中断恢复",
+        "requiredEvidence": "SIGNED_HASHED_MEASUREMENT_RECEIPT",
+        "role": "ENGINEERING_RUNTIME",
+        "supportingChecks": [
+          "RSEC-005",
+          "RSEC-078"
+        ],
+        "target": "全部一致；丢失/重复0",
+        "uncoveredConditions": [],
+        "version": "R31_METRICS_20261108",
+        "window": "CURRENT_REPORT_SNAPSHOT"
+      },
+      "r31Evaluation": {
+        "coverage": null,
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "diagnosticRoleRevision": null,
+        "id": "M09",
+        "minimumSample": 1,
+        "receiptHash": null,
+        "role": null,
+        "samples": null,
+        "status": "UNKNOWN_SOURCE_MISSING",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B10-04"
+      ],
+      "role": "ENGINEERING",
+      "sampleCount": null,
+      "sourceReceiptKind": "ORIGINAL_EVIDENCE_UNAVAILABLE",
+      "sourceReceiptSha256": null,
+      "status": "INSUFFICIENT",
+      "timeRange": 1796408465177,
+      "value": null
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": null,
+      "evidenceRefs": [
+        "每期训练投递：r952_research_outbox 状态分布 + QualificationInboxR29 连续游标"
+      ],
+      "id": "M10",
+      "measurementSource": "每期训练投递：r952_research_outbox 状态分布 + QualificationInboxR29 连续游标",
+      "metricId": "M10",
+      "missingReason": "缺少同版本、同角色的测量原件：每期训练投递：r952_research_outbox 状态分布 + QualificationInboxR29 连续游标",
+      "numerator": null,
+      "population": "SOURCE_NOT_YET_MEASURED",
+      "r31Definition": {
+        "cards": "B06",
+        "collectionSource": "每期训练投递：r952_research_outbox 状态分布 + QualificationInboxR29 连续游标",
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "id": "M10",
+        "kind": "ENGINEERING",
+        "minimumSample": 1,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "每期训练投递",
+        "numerator": "MEASURED_EVENTS_MEETING_TARGET",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "结果事件数与训练inbox唯一事件数",
+        "requiredEvidence": "SIGNED_HASHED_MEASUREMENT_RECEIPT",
+        "role": "ENGINEERING_RUNTIME",
+        "supportingChecks": [
+          "RSEC-001"
+        ],
+        "target": "100%；重复消费0",
+        "uncoveredConditions": [],
+        "version": "R31_METRICS_20261108",
+        "window": "CURRENT_REPORT_SNAPSHOT"
+      },
+      "r31Evaluation": {
+        "coverage": null,
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "diagnosticRoleRevision": null,
+        "id": "M10",
+        "minimumSample": 1,
+        "receiptHash": null,
+        "role": null,
+        "samples": null,
+        "status": "UNKNOWN_SOURCE_MISSING",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B02-05",
+        "FR-B03-03"
+      ],
+      "role": "ENGINEERING",
+      "sampleCount": null,
+      "sourceReceiptKind": "ORIGINAL_EVIDENCE_UNAVAILABLE",
+      "sourceReceiptSha256": null,
+      "status": "INSUFFICIENT",
+      "timeRange": 1796408465177,
+      "value": null
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": null,
+      "evidenceRefs": [
+        "TaskLivenessR30：最老积压期数（pending 最大任务）"
+      ],
+      "id": "M11",
+      "measurementSource": "TaskLivenessR30：最老积压期数（pending 最大任务）",
+      "metricId": "M11",
+      "missingReason": "缺少同版本、同角色的测量原件：TaskLivenessR30：最老积压期数（pending 最大任务）",
+      "numerator": null,
+      "population": "SOURCE_NOT_YET_MEASURED",
+      "r31Definition": {
+        "cards": "B01/B06",
+        "collectionSource": "TaskLivenessR30：最老积压期数（pending 最大任务）",
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "id": "M11",
+        "kind": "ENGINEERING",
+        "minimumSample": 1,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "训练完成新鲜度",
+        "numerator": "MEASURED_EVENTS_MEETING_TARGET",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "有样本ready任务的已提交学习游标",
+        "requiredEvidence": "SIGNED_HASHED_MEASUREMENT_RECEIPT",
+        "role": "ENGINEERING_RUNTIME",
+        "supportingChecks": [
+          "RSEC-001"
+        ],
+        "target": "正常负载最老积压≤5期；超限必须FAIL",
+        "uncoveredConditions": [],
+        "version": "R31_METRICS_20261108",
+        "window": "CURRENT_REPORT_SNAPSHOT"
+      },
+      "r31Evaluation": {
+        "coverage": null,
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "diagnosticRoleRevision": null,
+        "id": "M11",
+        "minimumSample": 1,
+        "receiptHash": null,
+        "role": null,
+        "samples": null,
+        "status": "UNKNOWN_SOURCE_MISSING",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B03-02",
+        "FR-B04-01"
+      ],
+      "role": "ENGINEERING",
+      "sampleCount": null,
+      "sourceReceiptKind": "ORIGINAL_EVIDENCE_UNAVAILABLE",
+      "sourceReceiptSha256": null,
+      "status": "INSUFFICIENT",
+      "timeRange": 1796408465177,
+      "value": null
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": null,
+      "evidenceRefs": [
+        "TaskLivenessR30.summarize.m12（null=有UNKNOWN）"
+      ],
+      "id": "M12",
+      "measurementSource": "TaskLivenessR30.summarize.m12（null=有UNKNOWN）",
+      "metricId": "M12",
+      "missingReason": "缺少同版本、同角色的测量原件：TaskLivenessR30.summarize.m12（null=有UNKNOWN）",
+      "numerator": null,
+      "population": "SOURCE_NOT_YET_MEASURED",
+      "r31Definition": {
+        "cards": "B01",
+        "collectionSource": "TaskLivenessR30.summarize.m12（null=有UNKNOWN）",
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "id": "M12",
+        "kind": "ENGINEERING",
+        "minimumSample": 1,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "任务活性",
+        "numerator": "MEASURED_EVENTS_MEETING_TARGET",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "有ready积压但连续5期无提交的任务",
+        "requiredEvidence": "SIGNED_HASHED_MEASUREMENT_RECEIPT",
+        "role": "ENGINEERING_RUNTIME",
+        "supportingChecks": [
+          "RSEC-032",
+          "RSEC-036",
+          "RSEC-052",
+          "RSEC-074"
+        ],
+        "target": "0；等依赖/等数据单列",
+        "uncoveredConditions": [],
+        "version": "R31_METRICS_20261108",
+        "window": "CURRENT_REPORT_SNAPSHOT"
+      },
+      "r31Evaluation": {
+        "coverage": null,
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "diagnosticRoleRevision": null,
+        "id": "M12",
+        "minimumSample": 1,
+        "receiptHash": null,
+        "role": null,
+        "samples": null,
+        "status": "UNKNOWN_SOURCE_MISSING",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B03-02",
+        "FR-B03-03",
+        "FR-B03-04",
+        "FR-B03-05"
+      ],
+      "role": "ENGINEERING",
+      "sampleCount": null,
+      "sourceReceiptKind": "ORIGINAL_EVIDENCE_UNAVAILABLE",
+      "sourceReceiptSha256": null,
+      "status": "INSUFFICIENT",
+      "timeRange": 1796408465177,
+      "value": null
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": null,
+      "evidenceRefs": [
+        "B10 场景：前后台切换前后已投递任务数差"
+      ],
+      "id": "M13",
+      "measurementSource": "B10 场景：前后台切换前后已投递任务数差",
+      "metricId": "M13",
+      "missingReason": "缺少同版本、同角色的测量原件：B10 场景：前后台切换前后已投递任务数差",
+      "numerator": null,
+      "population": "SOURCE_NOT_YET_MEASURED",
+      "r31Definition": {
+        "cards": "B04/B12",
+        "collectionSource": "B10 场景：前后台切换前后已投递任务数差",
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "id": "M13",
+        "kind": "ENGINEERING",
+        "minimumSample": 1,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "前后台连续性",
+        "numerator": "MEASURED_EVENTS_MEETING_TARGET",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "前台60min、息屏6h、连续72h的业务游标和缺期",
+        "requiredEvidence": "TARGET_DEVICE_SCENARIO_RECEIPT",
+        "role": "ENGINEERING_RUNTIME",
+        "supportingChecks": [
+          "RSEC-036",
+          "RSEC-041",
+          "RSEC-042"
+        ],
+        "target": "受支持场景不丢已投递任务；缺口全记录",
+        "uncoveredConditions": [
+          "DEVICE_NEEDS:TARGET_DEVICE_SCENARIO_RECEIPT"
+        ],
+        "version": "R31_METRICS_20261108",
+        "window": "CURRENT_REPORT_SNAPSHOT"
+      },
+      "r31Evaluation": {
+        "coverage": null,
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "diagnosticRoleRevision": null,
+        "id": "M13",
+        "minimumSample": 1,
+        "receiptHash": null,
+        "role": null,
+        "samples": null,
+        "status": "UNKNOWN_SOURCE_MISSING",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B03-05",
+        "FR-B11-02"
+      ],
+      "role": "ENGINEERING",
+      "sampleCount": null,
+      "sourceReceiptKind": "ORIGINAL_EVIDENCE_UNAVAILABLE",
+      "sourceReceiptSha256": null,
+      "status": "INSUFFICIENT",
+      "timeRange": 1796408465177,
+      "value": null
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": null,
+      "evidenceRefs": [
+        "进程崩溃/ANR 计数（logcat + ApplicationExitInfo）"
+      ],
+      "id": "M14",
+      "measurementSource": "进程崩溃/ANR 计数（logcat + ApplicationExitInfo）",
+      "metricId": "M14",
+      "missingReason": "缺少同版本、同角色的测量原件：进程崩溃/ANR 计数（logcat + ApplicationExitInfo）",
+      "numerator": null,
+      "population": "SOURCE_NOT_YET_MEASURED",
+      "r31Definition": {
+        "cards": "B04/B12",
+        "collectionSource": "进程崩溃/ANR 计数（logcat + ApplicationExitInfo）",
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "id": "M14",
+        "kind": "ENGINEERING",
+        "minimumSample": 1,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "进程稳定性",
+        "numerator": "MEASURED_EVENTS_MEETING_TARGET",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "测试窗口OOM/ANR/crash",
+        "requiredEvidence": "TARGET_DEVICE_SCENARIO_RECEIPT",
+        "role": "ENGINEERING_RUNTIME",
+        "supportingChecks": [
+          "RSEC-042"
+        ],
+        "target": "0",
+        "uncoveredConditions": [
+          "DEVICE_NEEDS:TARGET_DEVICE_SCENARIO_RECEIPT"
+        ],
+        "version": "R31_METRICS_20261108",
+        "window": "CURRENT_REPORT_SNAPSHOT"
+      },
+      "r31Evaluation": {
+        "coverage": null,
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "diagnosticRoleRevision": null,
+        "id": "M14",
+        "minimumSample": 1,
+        "receiptHash": null,
+        "role": null,
+        "samples": null,
+        "status": "UNKNOWN_SOURCE_MISSING",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B11-02"
+      ],
+      "role": "ENGINEERING",
+      "sampleCount": null,
+      "sourceReceiptKind": "ORIGINAL_EVIDENCE_UNAVAILABLE",
+      "sourceReceiptSha256": null,
+      "status": "INSUFFICIENT",
+      "timeRange": 1796408465177,
+      "value": null
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": null,
+      "evidenceRefs": [
+        "draws 热库行数 + 应用数据目录总字节"
+      ],
+      "id": "M15",
+      "measurementSource": "draws 热库行数 + 应用数据目录总字节",
+      "metricId": "M15",
+      "missingReason": "缺少同版本、同角色的测量原件：draws 热库行数 + 应用数据目录总字节",
+      "numerator": null,
+      "population": "SOURCE_NOT_YET_MEASURED",
+      "r31Definition": {
+        "cards": "B05",
+        "collectionSource": "draws 热库行数 + 应用数据目录总字节",
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "id": "M15",
+        "kind": "ENGINEERING",
+        "minimumSample": 1,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "热库与总磁盘",
+        "numerator": "MEASURED_EVENTS_MEETING_TARGET",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "开奖热表及所有文件分类预算",
+        "requiredEvidence": "SIGNED_HASHED_MEASUREMENT_RECEIPT",
+        "role": "ENGINEERING_RUNTIME",
+        "supportingChecks": [
+          "RSEC-006"
+        ],
+        "target": "draws≤5000；未超配置总预算且可恢复",
+        "uncoveredConditions": [],
+        "version": "R31_METRICS_20261108",
+        "window": "CURRENT_REPORT_SNAPSHOT"
+      },
+      "r31Evaluation": {
+        "coverage": null,
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "diagnosticRoleRevision": null,
+        "id": "M15",
+        "minimumSample": 1,
+        "receiptHash": null,
+        "role": null,
+        "samples": null,
+        "status": "UNKNOWN_SOURCE_MISSING",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B10-01",
+        "FR-B10-02"
+      ],
+      "role": "ENGINEERING",
+      "sampleCount": null,
+      "sourceReceiptKind": "ORIGINAL_EVIDENCE_UNAVAILABLE",
+      "sourceReceiptSha256": null,
+      "status": "INSUFFICIENT",
+      "timeRange": 1796408465177,
+      "value": null
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": null,
+      "evidenceRefs": [
+        "ReportTaskControlR69 取消到释放耗时"
+      ],
+      "id": "M16",
+      "measurementSource": "ReportTaskControlR69 取消到释放耗时",
+      "metricId": "M16",
+      "missingReason": "缺少同版本、同角色的测量原件：ReportTaskControlR69 取消到释放耗时",
+      "numerator": null,
+      "population": "SOURCE_NOT_YET_MEASURED",
+      "r31Definition": {
+        "cards": "B05/B11",
+        "collectionSource": "ReportTaskControlR69 取消到释放耗时",
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "id": "M16",
+        "kind": "ENGINEERING",
+        "minimumSample": 1,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "报告取消",
+        "numerator": "MEASURED_EVENTS_MEETING_TARGET",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "cancel request→job停止且清本job临时文件",
+        "requiredEvidence": "SIGNED_HASHED_MEASUREMENT_RECEIPT",
+        "role": "ENGINEERING_RUNTIME",
+        "supportingChecks": [],
+        "target": "≤2000ms",
+        "uncoveredConditions": [
+          "NO_SUPPORTING_CHECK:SIGNED_HASHED_MEASUREMENT_RECEIPT",
+          "STRUCTURE_ONLY_NEEDS_RUNTIME_MEASUREMENT"
+        ],
+        "version": "R31_METRICS_20261108",
+        "window": "CURRENT_REPORT_SNAPSHOT"
+      },
+      "r31Evaluation": {
+        "coverage": null,
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "diagnosticRoleRevision": null,
+        "id": "M16",
+        "minimumSample": 1,
+        "receiptHash": null,
+        "role": null,
+        "samples": null,
+        "status": "UNKNOWN_SOURCE_MISSING",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B10-03"
+      ],
+      "role": "ENGINEERING",
+      "sampleCount": null,
+      "sourceReceiptKind": "ORIGINAL_EVIDENCE_UNAVAILABLE",
+      "sourceReceiptSha256": null,
+      "status": "INSUFFICIENT",
+      "timeRange": 1796408465177,
+      "value": null
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": null,
+      "evidenceRefs": [
+        "报告索引覆盖率 + ZIP 大小/分卷"
+      ],
+      "id": "M17",
+      "measurementSource": "报告索引覆盖率 + ZIP 大小/分卷",
+      "metricId": "M17",
+      "missingReason": "缺少同版本、同角色的测量原件：报告索引覆盖率 + ZIP 大小/分卷",
+      "numerator": null,
+      "population": "SOURCE_NOT_YET_MEASURED",
+      "r31Definition": {
+        "cards": "B11",
+        "collectionSource": "报告索引覆盖率 + ZIP 大小/分卷",
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "id": "M17",
+        "kind": "ENGINEERING",
+        "minimumSample": 1,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "报告完整性",
+        "numerator": "MEASURED_EVENTS_MEETING_TARGET",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "registered对象与导出对象、expected/exported/omitted",
+        "requiredEvidence": "SIGNED_HASHED_MEASUREMENT_RECEIPT",
+        "role": "ENGINEERING_RUNTIME",
+        "supportingChecks": [
+          "RSEC-010",
+          "RSEC-011",
+          "RSEC-016",
+          "RSEC-018",
+          "RSEC-022",
+          "RSEC-302",
+          "RSEC-303",
+          "RSEC-307",
+          "RSEC-309",
+          "RSEC-318",
+          "RSEC-319",
+          "RSEC-320",
+          "RSEC-324"
+        ],
+        "target": "全量索引100%；默认ZIP≤20MiB或明确分卷",
+        "uncoveredConditions": [
+          "STRUCTURE_ONLY_NEEDS_RUNTIME_MEASUREMENT"
+        ],
+        "version": "R31_METRICS_20261108",
+        "window": "CURRENT_REPORT_SNAPSHOT"
+      },
+      "r31Evaluation": {
+        "coverage": null,
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "diagnosticRoleRevision": null,
+        "id": "M17",
+        "minimumSample": 1,
+        "receiptHash": null,
+        "role": null,
+        "samples": null,
+        "status": "UNKNOWN_SOURCE_MISSING",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B01-05",
+        "FR-B10-03"
+      ],
+      "role": "ENGINEERING",
+      "sampleCount": null,
+      "sourceReceiptKind": "ORIGINAL_EVIDENCE_UNAVAILABLE",
+      "sourceReceiptSha256": null,
+      "status": "INSUFFICIENT",
+      "timeRange": 1796408465177,
+      "value": null
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": null,
+      "evidenceRefs": [
+        "r30_pit_violation 非注入行数"
+      ],
+      "id": "M18",
+      "measurementSource": "r30_pit_violation 非注入行数",
+      "metricId": "M18",
+      "missingReason": "PIT拒绝记录不等于泄漏；需当前/未来标签扰动原件，注入与产品来源分列",
+      "numerator": null,
+      "population": "SOURCE_NOT_YET_MEASURED",
+      "r31Definition": {
+        "cards": "B06/B12",
+        "collectionSource": "r30_pit_violation 非注入行数",
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "id": "M18",
+        "kind": "ENGINEERING",
+        "minimumSample": 1,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "PIT泄漏反证",
+        "numerator": "MEASURED_EVENTS_MEETING_TARGET",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "改当前/未来标签后既有predraw输出差异",
+        "requiredEvidence": "SIGNED_HASHED_MEASUREMENT_RECEIPT",
+        "role": "ENGINEERING_RUNTIME",
+        "supportingChecks": [
+          "RSEC-057"
+        ],
+        "target": "0",
+        "uncoveredConditions": [
+          "STRUCTURE_ONLY_NEEDS_RUNTIME_MEASUREMENT"
+        ],
+        "version": "R31_METRICS_20261108",
+        "window": "CURRENT_REPORT_SNAPSHOT"
+      },
+      "r31Evaluation": {
+        "coverage": null,
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "diagnosticRoleRevision": null,
+        "id": "M18",
+        "minimumSample": 1,
+        "receiptHash": null,
+        "role": null,
+        "samples": null,
+        "status": "UNKNOWN_SOURCE_MISSING",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B00-04",
+        "FR-B04-03"
+      ],
+      "role": "ENGINEERING",
+      "sampleCount": null,
+      "sourceReceiptKind": "ORIGINAL_EVIDENCE_UNAVAILABLE",
+      "sourceReceiptSha256": null,
+      "status": "INSUFFICIENT",
+      "timeRange": 1796408465177,
+      "value": null
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": null,
+      "evidenceRefs": [
+        "HoldoutLedgerR27 R30_CONFIRM_REUSED 计数"
+      ],
+      "id": "M19",
+      "measurementSource": "HoldoutLedgerR27 R30_CONFIRM_REUSED 计数",
+      "metricId": "M19",
+      "missingReason": "缺少同版本、同角色的测量原件：HoldoutLedgerR27 R30_CONFIRM_REUSED 计数",
+      "numerator": null,
+      "population": "SOURCE_NOT_YET_MEASURED",
+      "r31Definition": {
+        "cards": "B06/B07",
+        "collectionSource": "HoldoutLedgerR27 R30_CONFIRM_REUSED 计数",
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "id": "M19",
+        "kind": "ENGINEERING",
+        "minimumSample": 1,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "训练分割污染",
+        "numerator": "MEASURED_EVENTS_MEETING_TARGET",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "CONFIRM进入生成/调参/原子权重的未记账次数",
+        "requiredEvidence": "SIGNED_HASHED_MEASUREMENT_RECEIPT",
+        "role": "ENGINEERING_RUNTIME",
+        "supportingChecks": [
+          "RSEC-057"
+        ],
+        "target": "0",
+        "uncoveredConditions": [
+          "STRUCTURE_ONLY_NEEDS_RUNTIME_MEASUREMENT"
+        ],
+        "version": "R31_METRICS_20261108",
+        "window": "CURRENT_REPORT_SNAPSHOT"
+      },
+      "r31Evaluation": {
+        "coverage": null,
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "diagnosticRoleRevision": null,
+        "id": "M19",
+        "minimumSample": 1,
+        "receiptHash": null,
+        "role": null,
+        "samples": null,
+        "status": "UNKNOWN_SOURCE_MISSING",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B00-04",
+        "FR-B05-02"
+      ],
+      "role": "ENGINEERING",
+      "sampleCount": null,
+      "sourceReceiptKind": "ORIGINAL_EVIDENCE_UNAVAILABLE",
+      "sourceReceiptSha256": null,
+      "status": "INSUFFICIENT",
+      "timeRange": 1796408465177,
+      "value": null
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": null,
+      "evidenceRefs": [
+        "ModelArtifactR29 中断/恢复一致性测试结果"
+      ],
+      "id": "M20",
+      "measurementSource": "ModelArtifactR29 中断/恢复一致性测试结果",
+      "metricId": "M20",
+      "missingReason": "缺少同版本、同角色的测量原件：ModelArtifactR29 中断/恢复一致性测试结果",
+      "numerator": null,
+      "population": "SOURCE_NOT_YET_MEASURED",
+      "r31Definition": {
+        "cards": "B06",
+        "collectionSource": "ModelArtifactR29 中断/恢复一致性测试结果",
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "id": "M20",
+        "kind": "ENGINEERING",
+        "minimumSample": 1,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "全状态续训恢复",
+        "numerator": "MEASURED_EVENTS_MEETING_TARGET",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "权重、优化器、RNG、cursor断点前后差异",
+        "requiredEvidence": "SIGNED_HASHED_MEASUREMENT_RECEIPT",
+        "role": "ENGINEERING_RUNTIME",
+        "supportingChecks": [
+          "RSEC-004"
+        ],
+        "target": "按已登记浮点容差一致；不重复学习",
+        "uncoveredConditions": [],
+        "version": "R31_METRICS_20261108",
+        "window": "CURRENT_REPORT_SNAPSHOT"
+      },
+      "r31Evaluation": {
+        "coverage": null,
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "diagnosticRoleRevision": null,
+        "id": "M20",
+        "minimumSample": 1,
+        "receiptHash": null,
+        "role": null,
+        "samples": null,
+        "status": "UNKNOWN_SOURCE_MISSING",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B04-03"
+      ],
+      "role": "ENGINEERING",
+      "sampleCount": null,
+      "sourceReceiptKind": "ORIGINAL_EVIDENCE_UNAVAILABLE",
+      "sourceReceiptSha256": null,
+      "status": "INSUFFICIENT",
+      "timeRange": 1796408465177,
+      "value": null
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": null,
+      "evidenceRefs": [
+        "BirthGateR27 R30_CONTRACT: 拒绝码分布；入池策略合同违规=0"
+      ],
+      "id": "M21",
+      "measurementSource": "BirthGateR27 R30_CONTRACT: 拒绝码分布；入池策略合同违规=0",
+      "metricId": "M21",
+      "missingReason": "缺少同版本、同角色的测量原件：BirthGateR27 R30_CONTRACT: 拒绝码分布；入池策略合同违规=0",
+      "numerator": null,
+      "population": "SOURCE_NOT_YET_MEASURED",
+      "r31Definition": {
+        "cards": "B07",
+        "collectionSource": "BirthGateR27 R30_CONTRACT: 拒绝码分布；入池策略合同违规=0",
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "id": "M21",
+        "kind": "ENGINEERING",
+        "minimumSample": 1,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "策略完整合同",
+        "numerator": "MEASURED_EVENTS_MEETING_TARGET",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "出生候选的必要字段、可执行图、hash",
+        "requiredEvidence": "SIGNED_HASHED_MEASUREMENT_RECEIPT",
+        "role": "ENGINEERING_RUNTIME",
+        "supportingChecks": [
+          "RSEC-003",
+          "RSEC-024",
+          "RSEC-069",
+          "RSEC-079",
+          "RSEC-317",
+          "RSEC-321",
+          "RSEC-322",
+          "RSEC-323"
+        ],
+        "target": "100%；空壳拒绝",
+        "uncoveredConditions": [],
+        "version": "R31_METRICS_20261108",
+        "window": "CURRENT_REPORT_SNAPSHOT"
+      },
+      "r31Evaluation": {
+        "coverage": null,
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "diagnosticRoleRevision": null,
+        "id": "M21",
+        "minimumSample": 1,
+        "receiptHash": null,
+        "role": null,
+        "samples": null,
+        "status": "UNKNOWN_SOURCE_MISSING",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B06-04",
+        "FR-B08-01"
+      ],
+      "role": "ENGINEERING",
+      "sampleCount": null,
+      "sourceReceiptKind": "ORIGINAL_EVIDENCE_UNAVAILABLE",
+      "sourceReceiptSha256": null,
+      "status": "INSUFFICIENT",
+      "timeRange": 1796408465177,
+      "value": null
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": 0,
+      "evidenceRefs": [
+        "r30_behavior_dup 行数与报告去重计数一致"
+      ],
+      "id": "M22",
+      "measurementSource": "r30_behavior_dup 行数与报告去重计数一致",
+      "metricId": "M22",
+      "missingReason": "原账全量计数；结构/参数去重及生成链一致性需分别复算",
+      "numerator": 0,
+      "population": "PERSISTED_BEHAVIOR_DUPLICATE_LEDGER",
+      "r31Definition": {
+        "cards": "B07",
+        "collectionSource": "r30_behavior_dup 行数与报告去重计数一致",
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "id": "M22",
+        "kind": "ENGINEERING",
+        "minimumSample": 1,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "结构与行为去重",
+        "numerator": "MEASURED_EVENTS_MEETING_TARGET",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "结构/行为/参数计数分列且可复算",
+        "requiredEvidence": "SIGNED_HASHED_MEASUREMENT_RECEIPT",
+        "role": "ENGINEERING_RUNTIME",
+        "supportingChecks": [
+          "RSEC-024"
+        ],
+        "target": "计数与ledger一致",
+        "uncoveredConditions": [],
+        "version": "R31_METRICS_20261108",
+        "window": "CURRENT_REPORT_SNAPSHOT"
+      },
+      "r31Evaluation": {
+        "coverage": 0.0,
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "diagnosticRoleRevision": null,
+        "id": "M22",
+        "minimumSample": 1,
+        "receiptHash": "d6811058d8e999be95a131ddb6235cde055c0ddf4735f8e2f3a5212c5a8c3404",
+        "role": "ENGINEERING_RUNTIME",
+        "samples": 0,
+        "status": "INSUFFICIENT_ZERO_SAMPLES",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B08-01",
+        "FR-B08-03"
+      ],
+      "role": "ENGINEERING",
+      "sampleCount": 0,
+      "sourceReceiptKind": "SNAPSHOT_PROJECTION_ONLY",
+      "sourceReceiptSha256": "d6811058d8e999be95a131ddb6235cde055c0ddf4735f8e2f3a5212c5a8c3404",
+      "status": "RECORDED_UNVALIDATED",
+      "timeRange": 1796408465177,
+      "value": 0
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": 82,
+      "evidenceRefs": [
+        "CapabilityRegistryR30 对象可执行率"
+      ],
+      "id": "M23",
+      "measurementSource": "CapabilityRegistryR30 对象可执行率",
+      "metricId": "M23",
+      "missingReason": "可调用绑定与输入可用、真实产出、被消费、有效性分别记录，禁止由此推出质量",
+      "numerator": 81,
+      "population": "STATIC_DECLARED_HANDLERS_NOT_RUNTIME_EFFECT",
+      "r31Definition": {
+        "cards": "B07/B08",
+        "collectionSource": "CapabilityRegistryR30 对象可执行率",
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "id": "M23",
+        "kind": "ENGINEERING",
+        "minimumSample": 1,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "族专家覆盖",
+        "numerator": "MEASURED_EVENTS_MEETING_TARGET",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "F24/E16/I20全量对象有producer/consumer/ready/status",
+        "requiredEvidence": "SIGNED_HASHED_MEASUREMENT_RECEIPT",
+        "role": "ENGINEERING_RUNTIME",
+        "supportingChecks": [
+          "RSEC-014",
+          "RSEC-015",
+          "RSEC-017",
+          "RSEC-317",
+          "RSEC-321",
+          "RSEC-322",
+          "RSEC-323"
+        ],
+        "target": "全部注册与可执行；没有证据不标有效",
+        "uncoveredConditions": [],
+        "version": "R31_METRICS_20261108",
+        "window": "CURRENT_REPORT_SNAPSHOT"
+      },
+      "r31Evaluation": {
+        "coverage": 1.0,
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "diagnosticRoleRevision": null,
+        "id": "M23",
+        "minimumSample": 1,
+        "receiptHash": "686b2867b5e030bd4aae6198e572209934b92d0cff4d618a2a5da884285bf3ac",
+        "role": "ENGINEERING_RUNTIME",
+        "samples": 82,
+        "status": "MEASURED_REQUIRES_VALIDATION",
+        "value": 81.0,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B06-05"
+      ],
+      "role": "ENGINEERING",
+      "sampleCount": 82,
+      "sourceReceiptKind": "SNAPSHOT_PROJECTION_ONLY",
+      "sourceReceiptSha256": "686b2867b5e030bd4aae6198e572209934b92d0cff4d618a2a5da884285bf3ac",
+      "status": "BLOCKED",
+      "timeRange": 1796408465177,
+      "value": 81
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": null,
+      "evidenceRefs": [
+        "r30_model_call 与冻结行匹配率"
+      ],
+      "id": "M24",
+      "measurementSource": "r30_model_call 与冻结行匹配率",
+      "metricId": "M24",
+      "missingReason": "缺少同版本、同角色的测量原件：r30_model_call 与冻结行匹配率",
+      "numerator": null,
+      "population": "SOURCE_NOT_YET_MEASURED",
+      "r31Definition": {
+        "cards": "B07/B10",
+        "collectionSource": "r30_model_call 与冻结行匹配率",
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "id": "M24",
+        "kind": "ENGINEERING",
+        "minimumSample": 1,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "模型实际消费",
+        "numerator": "MEASURED_EVENTS_MEETING_TARGET",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "I08冻结引用model artifact且trainedThrough合法",
+        "requiredEvidence": "SIGNED_HASHED_MEASUREMENT_RECEIPT",
+        "role": "ENGINEERING_RUNTIME",
+        "supportingChecks": [
+          "RSEC-001",
+          "RSEC-007",
+          "RSEC-054",
+          "RSEC-055",
+          "RSEC-056",
+          "RSEC-058"
+        ],
+        "target": "100%匹配或明确BLOCKED；不得伪造调用",
+        "uncoveredConditions": [],
+        "version": "R31_METRICS_20261108",
+        "window": "CURRENT_REPORT_SNAPSHOT"
+      },
+      "r31Evaluation": {
+        "coverage": null,
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "diagnosticRoleRevision": null,
+        "id": "M24",
+        "minimumSample": 1,
+        "receiptHash": null,
+        "role": null,
+        "samples": null,
+        "status": "UNKNOWN_SOURCE_MISSING",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B04-05"
+      ],
+      "role": "ENGINEERING",
+      "sampleCount": null,
+      "sourceReceiptKind": "ORIGINAL_EVIDENCE_UNAVAILABLE",
+      "sourceReceiptSha256": null,
+      "status": "INSUFFICIENT",
+      "timeRange": 1796408465177,
+      "value": null
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": null,
+      "evidenceRefs": [
+        "MatrixRegistryR30 20 项可追溯率"
+      ],
+      "id": "M25",
+      "measurementSource": "MatrixRegistryR30 20 项可追溯率",
+      "metricId": "M25",
+      "missingReason": "缺少同版本、同角色的测量原件：MatrixRegistryR30 20 项可追溯率",
+      "numerator": null,
+      "population": "SOURCE_NOT_YET_MEASURED",
+      "r31Definition": {
+        "cards": "B08",
+        "collectionSource": "MatrixRegistryR30 20 项可追溯率",
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "id": "M25",
+        "kind": "ENGINEERING",
+        "minimumSample": 1,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "矩阵接线",
+        "numerator": "MEASURED_EVENTS_MEETING_TARGET",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "20矩阵producer→consumer、schema与watermark",
+        "requiredEvidence": "SIGNED_HASHED_MEASUREMENT_RECEIPT",
+        "role": "ENGINEERING_RUNTIME",
+        "supportingChecks": [],
+        "target": "全部可追溯；未产出有明确原因",
+        "uncoveredConditions": [
+          "NO_SUPPORTING_CHECK:SIGNED_HASHED_MEASUREMENT_RECEIPT",
+          "STRUCTURE_ONLY_NEEDS_RUNTIME_MEASUREMENT"
+        ],
+        "version": "R31_METRICS_20261108",
+        "window": "CURRENT_REPORT_SNAPSHOT"
+      },
+      "r31Evaluation": {
+        "coverage": null,
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "diagnosticRoleRevision": null,
+        "id": "M25",
+        "minimumSample": 1,
+        "receiptHash": null,
+        "role": null,
+        "samples": null,
+        "status": "UNKNOWN_SOURCE_MISSING",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B06-01",
+        "FR-B06-02",
+        "FR-B06-03"
+      ],
+      "role": "ENGINEERING",
+      "sampleCount": null,
+      "sourceReceiptKind": "ORIGINAL_EVIDENCE_UNAVAILABLE",
+      "sourceReceiptSha256": null,
+      "status": "INSUFFICIENT",
+      "timeRange": 1796408465177,
+      "value": null
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": null,
+      "evidenceRefs": [
+        "校准样本时间隔离检查通过率"
+      ],
+      "id": "M26",
+      "measurementSource": "校准样本时间隔离检查通过率",
+      "metricId": "M26",
+      "missingReason": "缺少同版本、同角色的测量原件：校准样本时间隔离检查通过率",
+      "numerator": null,
+      "population": "SOURCE_NOT_YET_MEASURED",
+      "r31Definition": {
+        "cards": "B07/B10",
+        "collectionSource": "校准样本时间隔离检查通过率",
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "id": "M26",
+        "kind": "ENGINEERING",
+        "minimumSample": 1,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "校准时间隔离",
+        "numerator": "MEASURED_EVENTS_MEETING_TARGET",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "fitEnd<validateStart及apply时版本可见",
+        "requiredEvidence": "SIGNED_HASHED_MEASUREMENT_RECEIPT",
+        "role": "ENGINEERING_RUNTIME",
+        "supportingChecks": [
+          "RSEC-001",
+          "RSEC-019"
+        ],
+        "target": "100%；零模型需可定位原因",
+        "uncoveredConditions": [],
+        "version": "R31_METRICS_20261108",
+        "window": "CURRENT_REPORT_SNAPSHOT"
+      },
+      "r31Evaluation": {
+        "coverage": null,
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "diagnosticRoleRevision": null,
+        "id": "M26",
+        "minimumSample": 1,
+        "receiptHash": null,
+        "role": null,
+        "samples": null,
+        "status": "UNKNOWN_SOURCE_MISSING",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B06-06"
+      ],
+      "role": "ENGINEERING",
+      "sampleCount": null,
+      "sourceReceiptKind": "ORIGINAL_EVIDENCE_UNAVAILABLE",
+      "sourceReceiptSha256": null,
+      "status": "INSUFFICIENT",
+      "timeRange": 1796408465177,
+      "value": null
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": 0,
+      "evidenceRefs": [
+        "SequentialQualificationR27 全局序号连续、无重置"
+      ],
+      "id": "M27",
+      "measurementSource": "SequentialQualificationR27 全局序号连续、无重置",
+      "metricId": "M27",
+      "missingReason": "未解决冲突数；全局序号、预算不重置与连续游标需联合原件",
+      "numerator": 0,
+      "population": "CURRENT_QUALIFICATION_CONFLICT_LEDGER",
+      "r31Definition": {
+        "cards": "B10",
+        "collectionSource": "SequentialQualificationR27 全局序号连续、无重置",
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "id": "M27",
+        "kind": "ENGINEERING",
+        "minimumSample": 1,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "资格预算连续",
+        "numerator": "MEASURED_EVENTS_MEETING_TARGET",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "永久index唯一、旧观察不回填、重启预算不重置",
+        "requiredEvidence": "SIGNED_HASHED_MEASUREMENT_RECEIPT",
+        "role": "ENGINEERING_RUNTIME",
+        "supportingChecks": [
+          "RSEC-001",
+          "RSEC-012",
+          "RSEC-023"
+        ],
+        "target": "全部通过",
+        "uncoveredConditions": [],
+        "version": "R31_METRICS_20261108",
+        "window": "CURRENT_REPORT_SNAPSHOT"
+      },
+      "r31Evaluation": {
+        "coverage": 0.0,
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "diagnosticRoleRevision": null,
+        "id": "M27",
+        "minimumSample": 1,
+        "receiptHash": "851fff6f06ff030508120ed2877e1742d05d3310662066cf91c5e3d297fd112c",
+        "role": "ENGINEERING_RUNTIME",
+        "samples": 0,
+        "status": "INSUFFICIENT_ZERO_SAMPLES",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B05-03",
+        "FR-B05-04"
+      ],
+      "role": "ENGINEERING",
+      "sampleCount": 0,
+      "sourceReceiptKind": "SNAPSHOT_PROJECTION_ONLY",
+      "sourceReceiptSha256": "851fff6f06ff030508120ed2877e1742d05d3310662066cf91c5e3d297fd112c",
+      "status": "RECORDED_UNVALIDATED",
+      "timeRange": 1796408465177,
+      "value": 0
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": null,
+      "evidenceRefs": [
+        "androidTest 正对照贯通 + 非法/过期拦截"
+      ],
+      "id": "M28",
+      "measurementSource": "androidTest 正对照贯通 + 非法/过期拦截",
+      "metricId": "M28",
+      "missingReason": "缺少同版本、同角色的测量原件：androidTest 正对照贯通 + 非法/过期拦截",
+      "numerator": null,
+      "population": "SOURCE_NOT_YET_MEASURED",
+      "r31Definition": {
+        "cards": "B10/B12",
+        "collectionSource": "androidTest 正对照贯通 + 非法/过期拦截",
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "id": "M28",
+        "kind": "ENGINEERING",
+        "minimumSample": 1,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "主链闭环",
+        "numerator": "MEASURED_EVENTS_MEETING_TARGET",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "证书→projection→当期intent→REAL→结算",
+        "requiredEvidence": "SIGNED_HASHED_MEASUREMENT_RECEIPT",
+        "role": "ENGINEERING_RUNTIME",
+        "supportingChecks": [
+          "RSEC-012",
+          "RSEC-021",
+          "RSEC-023",
+          "RSEC-035",
+          "RSEC-039",
+          "RSEC-053",
+          "RSEC-059",
+          "RSEC-060",
+          "RSEC-072",
+          "RSEC-073",
+          "RSEC-308",
+          "RSEC-310",
+          "RSEC-314"
+        ],
+        "target": "合法正对照贯通；非法/过期全部拦截",
+        "uncoveredConditions": [],
+        "version": "R31_METRICS_20261108",
+        "window": "CURRENT_REPORT_SNAPSHOT"
+      },
+      "r31Evaluation": {
+        "coverage": null,
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "diagnosticRoleRevision": null,
+        "id": "M28",
+        "minimumSample": 1,
+        "receiptHash": null,
+        "role": null,
+        "samples": null,
+        "status": "UNKNOWN_SOURCE_MISSING",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B05-05",
+        "FR-B11-01"
+      ],
+      "role": "ENGINEERING",
+      "sampleCount": null,
+      "sourceReceiptKind": "ORIGINAL_EVIDENCE_UNAVAILABLE",
+      "sourceReceiptSha256": null,
+      "status": "INSUFFICIENT",
+      "timeRange": 1796408465177,
+      "value": null
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": null,
+      "evidenceRefs": [
+        "确认队列被挤出次数"
+      ],
+      "id": "M29",
+      "measurementSource": "确认队列被挤出次数",
+      "metricId": "M29",
+      "missingReason": "缺少同版本、同角色的测量原件：确认队列被挤出次数",
+      "numerator": null,
+      "population": "SOURCE_NOT_YET_MEASURED",
+      "r31Definition": {
+        "cards": "B07",
+        "collectionSource": "确认队列被挤出次数",
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "id": "M29",
+        "kind": "ENGINEERING",
+        "minimumSample": 1,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "确认队列连续",
+        "numerator": "MEASURED_EVENTS_MEETING_TARGET",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "锁定候选被仅因榜单变化驱逐次数",
+        "requiredEvidence": "SIGNED_HASHED_MEASUREMENT_RECEIPT",
+        "role": "ENGINEERING_RUNTIME",
+        "supportingChecks": [],
+        "target": "0",
+        "uncoveredConditions": [
+          "NO_SUPPORTING_CHECK:SIGNED_HASHED_MEASUREMENT_RECEIPT",
+          "STRUCTURE_ONLY_NEEDS_RUNTIME_MEASUREMENT"
+        ],
+        "version": "R31_METRICS_20261108",
+        "window": "CURRENT_REPORT_SNAPSHOT"
+      },
+      "r31Evaluation": {
+        "coverage": null,
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "diagnosticRoleRevision": null,
+        "id": "M29",
+        "minimumSample": 1,
+        "receiptHash": null,
+        "role": null,
+        "samples": null,
+        "status": "UNKNOWN_SOURCE_MISSING",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B05-01",
+        "FR-B05-02"
+      ],
+      "role": "ENGINEERING",
+      "sampleCount": null,
+      "sourceReceiptKind": "ORIGINAL_EVIDENCE_UNAVAILABLE",
+      "sourceReceiptSha256": null,
+      "status": "INSUFFICIENT",
+      "timeRange": 1796408465177,
+      "value": null
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": null,
+      "evidenceRefs": [
+        "r30_decision_explain：selectorConfirmed=FAIL 时 REAL 次数（必须0）"
+      ],
+      "id": "M30",
+      "measurementSource": "r30_decision_explain：selectorConfirmed=FAIL 时 REAL 次数（必须0）",
+      "metricId": "M30",
+      "missingReason": "缺少同版本、同角色的测量原件：r30_decision_explain：selectorConfirmed=FAIL 时 REAL 次数（必须0）",
+      "numerator": null,
+      "population": "SOURCE_NOT_YET_MEASURED",
+      "r31Definition": {
+        "cards": "B10",
+        "collectionSource": "r30_decision_explain：selectorConfirmed=FAIL 时 REAL 次数（必须0）",
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "id": "M30",
+        "kind": "ENGINEERING",
+        "minimumSample": 1,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "主链选择器身份",
+        "numerator": "MEASURED_EVENTS_MEETING_TARGET",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "多成员择优作为完整meta-policy冻结评价",
+        "requiredEvidence": "SIGNED_HASHED_MEASUREMENT_RECEIPT",
+        "role": "ENGINEERING_RUNTIME",
+        "supportingChecks": [
+          "RSEC-037",
+          "RSEC-316"
+        ],
+        "target": "未确认组合不能REAL",
+        "uncoveredConditions": [
+          "STRUCTURE_ONLY_NEEDS_RUNTIME_MEASUREMENT"
+        ],
+        "version": "R31_METRICS_20261108",
+        "window": "CURRENT_REPORT_SNAPSHOT"
+      },
+      "r31Evaluation": {
+        "coverage": null,
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "diagnosticRoleRevision": null,
+        "id": "M30",
+        "minimumSample": 1,
+        "receiptHash": null,
+        "role": null,
+        "samples": null,
+        "status": "UNKNOWN_SOURCE_MISSING",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B05-04",
+        "FR-B05-05"
+      ],
+      "role": "ENGINEERING",
+      "sampleCount": null,
+      "sourceReceiptKind": "ORIGINAL_EVIDENCE_UNAVAILABLE",
+      "sourceReceiptSha256": null,
+      "status": "INSUFFICIENT",
+      "timeRange": 1796408465177,
+      "value": null
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": 16,
+      "evidenceRefs": [
+        "DiagnosisRulesR30 规则行动覆盖率"
+      ],
+      "id": "M31",
+      "measurementSource": "DiagnosisRulesR30 规则行动覆盖率",
+      "metricId": "M31",
+      "missingReason": "行动字段覆盖，不能代替诊断结论正确性及修复验收",
+      "numerator": 16,
+      "population": "DIAGNOSTIC_RULE_ACTION_COVERAGE",
+      "r31Definition": {
+        "cards": "B11",
+        "collectionSource": "DiagnosisRulesR30 规则行动覆盖率",
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "id": "M31",
+        "kind": "ENGINEERING",
+        "minimumSample": 1,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "诊断可追溯",
+        "numerator": "MEASURED_EVENTS_MEETING_TARGET",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "每条缺陷含证据、强度、代码位置、卡号与验证",
+        "requiredEvidence": "SIGNED_HASHED_MEASUREMENT_RECEIPT",
+        "role": "ENGINEERING_RUNTIME",
+        "supportingChecks": [
+          "RSEC-002",
+          "RSEC-061",
+          "RSEC-062",
+          "RSEC-063",
+          "RSEC-064",
+          "RSEC-065",
+          "RSEC-074",
+          "RSEC-075",
+          "RSEC-077",
+          "RSEC-301"
+        ],
+        "target": "100%或UNKNOWN并给采集动作",
+        "uncoveredConditions": [],
+        "version": "R31_METRICS_20261108",
+        "window": "CURRENT_REPORT_SNAPSHOT"
+      },
+      "r31Evaluation": {
+        "coverage": 1.0,
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "diagnosticRoleRevision": null,
+        "id": "M31",
+        "minimumSample": 1,
+        "receiptHash": "1290c1a86dd8ae4cbc4d68543070e49b53c5870214f3e8abb35cc0ec05cd830d",
+        "role": "ENGINEERING_RUNTIME",
+        "samples": 16,
+        "status": "MEASURED_REQUIRES_VALIDATION",
+        "value": 1.0,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B01-01",
+        "FR-B01-02",
+        "FR-B01-03"
+      ],
+      "role": "ENGINEERING",
+      "sampleCount": 16,
+      "sourceReceiptKind": "SNAPSHOT_PROJECTION_ONLY",
+      "sourceReceiptSha256": "1290c1a86dd8ae4cbc4d68543070e49b53c5870214f3e8abb35cc0ec05cd830d",
+      "status": "RECORDED_UNVALIDATED",
+      "timeRange": 1796408465177,
+      "value": 1.0
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": 0,
+      "evidenceRefs": [
+        "同快照两章同指标冲突数"
+      ],
+      "id": "M32",
+      "measurementSource": "同快照两章同指标冲突数",
+      "metricId": "M32",
+      "missingReason": "没有同角色、同水位的独立源对照；不能用同一对象重复渲染填0",
+      "numerator": null,
+      "population": "SAME_ROLE_SCOPE_WATERMARK_INDEPENDENT_SOURCES",
+      "r31Definition": {
+        "cards": "B11",
+        "collectionSource": "同快照两章同指标冲突数",
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "id": "M32",
+        "kind": "ENGINEERING",
+        "minimumSample": 1,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "报告口径一致",
+        "numerator": "MEASURED_EVENTS_MEETING_TARGET",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "JSON/HTML/UI同metric同snapshot值差异",
+        "requiredEvidence": "SIGNED_HASHED_MEASUREMENT_RECEIPT",
+        "role": "ENGINEERING_RUNTIME",
+        "supportingChecks": [
+          "RSEC-032",
+          "RSEC-305"
+        ],
+        "target": "0",
+        "uncoveredConditions": [],
+        "version": "R31_METRICS_20261108",
+        "window": "CURRENT_REPORT_SNAPSHOT"
+      },
+      "r31Evaluation": {
+        "coverage": null,
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "diagnosticRoleRevision": null,
+        "id": "M32",
+        "minimumSample": 1,
+        "receiptHash": null,
+        "role": null,
+        "samples": null,
+        "status": "UNKNOWN_SOURCE_MISSING",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B01-04",
+        "FR-B01-05",
+        "FR-B09-05"
+      ],
+      "role": "ENGINEERING",
+      "sampleCount": 0,
+      "sourceReceiptKind": "ORIGINAL_EVIDENCE_UNAVAILABLE",
+      "sourceReceiptSha256": null,
+      "status": "UNKNOWN_SOURCE_MISSING",
+      "timeRange": 1796408465177,
+      "value": null
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": null,
+      "evidenceRefs": [
+        "图表页面 androidTest 截图通过数"
+      ],
+      "id": "M33",
+      "measurementSource": "图表页面 androidTest 截图通过数",
+      "metricId": "M33",
+      "missingReason": "缺少同版本、同角色的测量原件：图表页面 androidTest 截图通过数",
+      "numerator": null,
+      "population": "SOURCE_NOT_YET_MEASURED",
+      "r31Definition": {
+        "cards": "B09/B12",
+        "collectionSource": "图表页面 androidTest 截图通过数",
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "id": "M33",
+        "kind": "ENGINEERING",
+        "minimumSample": 1,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "图表回归",
+        "numerator": "MEASURED_EVENTS_MEETING_TARGET",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "原图表入口、排行榜、谱系、BSS/覆盖与空态",
+        "requiredEvidence": "TARGET_DEVICE_SCENARIO_RECEIPT",
+        "role": "ENGINEERING_RUNTIME",
+        "supportingChecks": [
+          "RSEC-026"
+        ],
+        "target": "全部场景可打开且口径一致",
+        "uncoveredConditions": [
+          "DEVICE_NEEDS:TARGET_DEVICE_SCENARIO_RECEIPT"
+        ],
+        "version": "R31_METRICS_20261108",
+        "window": "CURRENT_REPORT_SNAPSHOT"
+      },
+      "r31Evaluation": {
+        "coverage": null,
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "diagnosticRoleRevision": null,
+        "id": "M33",
+        "minimumSample": 1,
+        "receiptHash": null,
+        "role": null,
+        "samples": null,
+        "status": "UNKNOWN_SOURCE_MISSING",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B09-03",
+        "FR-B09-04",
+        "FR-B09-05"
+      ],
+      "role": "ENGINEERING",
+      "sampleCount": null,
+      "sourceReceiptKind": "ORIGINAL_EVIDENCE_UNAVAILABLE",
+      "sourceReceiptSha256": null,
+      "status": "INSUFFICIENT",
+      "timeRange": 1796408465177,
+      "value": null
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": null,
+      "evidenceRefs": [
+        "覆盖安装首启/二启无崩溃（两证书）"
+      ],
+      "id": "M34",
+      "measurementSource": "覆盖安装首启/二启无崩溃（两证书）",
+      "metricId": "M34",
+      "missingReason": "缺少同版本、同角色的测量原件：覆盖安装首启/二启无崩溃（两证书）",
+      "numerator": null,
+      "population": "SOURCE_NOT_YET_MEASURED",
+      "r31Definition": {
+        "cards": "B12",
+        "collectionSource": "覆盖安装首启/二启无崩溃（两证书）",
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "id": "M34",
+        "kind": "ENGINEERING",
+        "minimumSample": 1,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "签名覆盖安装",
+        "numerator": "MEASURED_EVENTS_MEETING_TARGET",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "保持公有版签名及包名，版本递增且保留数据库",
+        "requiredEvidence": "TARGET_DEVICE_SCENARIO_RECEIPT",
+        "role": "ENGINEERING_RUNTIME",
+        "supportingChecks": [],
+        "target": "成功；首启/二启无崩溃",
+        "uncoveredConditions": [
+          "NO_SUPPORTING_CHECK:TARGET_DEVICE_SCENARIO_RECEIPT",
+          "STRUCTURE_ONLY_NEEDS_RUNTIME_MEASUREMENT",
+          "DEVICE_NEEDS:TARGET_DEVICE_SCENARIO_RECEIPT"
+        ],
+        "version": "R31_METRICS_20261108",
+        "window": "CURRENT_REPORT_SNAPSHOT"
+      },
+      "r31Evaluation": {
+        "coverage": null,
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "diagnosticRoleRevision": null,
+        "id": "M34",
+        "minimumSample": 1,
+        "receiptHash": null,
+        "role": null,
+        "samples": null,
+        "status": "UNKNOWN_SOURCE_MISSING",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B10-04",
+        "FR-B11-04"
+      ],
+      "role": "ENGINEERING",
+      "sampleCount": null,
+      "sourceReceiptKind": "ORIGINAL_EVIDENCE_UNAVAILABLE",
+      "sourceReceiptSha256": null,
+      "status": "INSUFFICIENT",
+      "timeRange": 1796408465177,
+      "value": null
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": null,
+      "evidenceRefs": [
+        "证书撤销到 DecisionGate 拒绝的耗时"
+      ],
+      "id": "M35",
+      "measurementSource": "证书撤销到 DecisionGate 拒绝的耗时",
+      "metricId": "M35",
+      "missingReason": "缺少同版本、同角色的测量原件：证书撤销到 DecisionGate 拒绝的耗时",
+      "numerator": null,
+      "population": "SOURCE_NOT_YET_MEASURED",
+      "r31Definition": {
+        "cards": "B10",
+        "collectionSource": "证书撤销到 DecisionGate 拒绝的耗时",
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "id": "M35",
+        "kind": "ENGINEERING",
+        "minimumSample": 1,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "失效模型撤销",
+        "numerator": "MEASURED_EVENTS_MEETING_TARGET",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "模型撤销到主链不再采纳的耗时",
+        "requiredEvidence": "SIGNED_HASHED_MEASUREMENT_RECEIPT",
+        "role": "ENGINEERING_RUNTIME",
+        "supportingChecks": [
+          "RSEC-072",
+          "RSEC-073"
+        ],
+        "target": "目标≤5000ms；不含APK回滚",
+        "uncoveredConditions": [],
+        "version": "R31_METRICS_20261108",
+        "window": "CURRENT_REPORT_SNAPSHOT"
+      },
+      "r31Evaluation": {
+        "coverage": null,
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "diagnosticRoleRevision": null,
+        "id": "M35",
+        "minimumSample": 1,
+        "receiptHash": null,
+        "role": null,
+        "samples": null,
+        "status": "UNKNOWN_SOURCE_MISSING",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B05-05"
+      ],
+      "role": "ENGINEERING",
+      "sampleCount": null,
+      "sourceReceiptKind": "ORIGINAL_EVIDENCE_UNAVAILABLE",
+      "sourceReceiptSha256": null,
+      "status": "INSUFFICIENT",
+      "timeRange": 1796408465177,
+      "value": null
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": null,
+      "evidenceRefs": [
+        "NullEvolutionR27 同池对照输出可复算"
+      ],
+      "id": "M36",
+      "measurementSource": "NullEvolutionR27 同池对照输出可复算",
+      "metricId": "M36",
+      "missingReason": "原合成对照与完整创造工厂实验的多轮功效区间分别验收；缺失或未完成不算通过，合成不计入自然质量",
+      "numerator": null,
+      "population": "SOURCE_NOT_YET_MEASURED",
+      "r31Definition": {
+        "cards": "B07/B12",
+        "collectionSource": "NullEvolutionR27 同池对照输出可复算",
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "id": "M36",
+        "kind": "ENGINEERING",
+        "minimumSample": 1,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "同池对照",
+        "numerator": "MEASURED_EVENTS_MEETING_TARGET",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "每个实验有同预算负对照和合法正对照",
+        "requiredEvidence": "SIGNED_HASHED_MEASUREMENT_RECEIPT",
+        "role": "ENGINEERING_RUNTIME",
+        "supportingChecks": [
+          "RSEC-067",
+          "RSEC-068"
+        ],
+        "target": "有可复算输出；合成不计真实质量",
+        "uncoveredConditions": [],
+        "version": "R31_METRICS_20261108",
+        "window": "CURRENT_REPORT_SNAPSHOT"
+      },
+      "r31Evaluation": {
+        "coverage": null,
+        "denominator": "MEASURED_EVENTS_IN_SCOPE",
+        "diagnosticRoleRevision": null,
+        "id": "M36",
+        "minimumSample": 1,
+        "receiptHash": null,
+        "role": null,
+        "samples": null,
+        "status": "UNKNOWN_SOURCE_MISSING",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B07-05",
+        "FR-B08-05"
+      ],
+      "role": "SYNTHETIC",
+      "sampleCount": null,
+      "sourceReceiptKind": "ORIGINAL_EVIDENCE_UNAVAILABLE",
+      "sourceReceiptSha256": null,
+      "status": "INSUFFICIENT",
+      "timeRange": 1796408465177,
+      "value": null
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": null,
+      "evidenceRefs": [
+        "真机 FUTURE ACT 命中率（事前登记策略）"
+      ],
+      "id": "Q01",
+      "measurementSource": "真机 FUTURE ACT 命中率（事前登记策略）",
+      "metricId": "Q01",
+      "missingReason": "缺少同版本、同角色的测量原件：真机 FUTURE ACT 命中率（事前登记策略）",
+      "numerator": null,
+      "population": "SOURCE_NOT_YET_MEASURED",
+      "r31Definition": {
+        "cards": "B10/B12",
+        "collectionSource": "真机 FUTURE ACT 命中率（事前登记策略）",
+        "denominator": "REGISTERED_ELIGIBLE_OPPORTUNITIES_IN_WINDOW",
+        "id": "Q01",
+        "kind": "QUALITY",
+        "minimumSample": 250,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "自然ACT命中",
+        "numerator": "QUALIFYING_NATURAL_OUTCOMES_IN_WINDOW",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "注册后合法ACT命中/已结算ACT",
+        "requiredEvidence": "NATURAL_FUTURE_EVIDENCE_REGISTERED_BEFORE_OBSERVATION",
+        "role": "NATURAL_FUTURE_ONLY",
+        "supportingChecks": [
+          "RSEC-020",
+          "RSEC-034",
+          "RSEC-039",
+          "RSEC-066",
+          "RSEC-306",
+          "RSEC-310"
+        ],
+        "target": "≥34%，优先≥37%；未达不得宣称达标",
+        "uncoveredConditions": [
+          "NATURAL_QUALITY_NEEDS:NATURAL_FUTURE_EVIDENCE_REGISTERED_BEFORE_OBSERVATION"
+        ],
+        "version": "R31_METRICS_20261108",
+        "window": "PREREGISTERED_FUTURE_WINDOW"
+      },
+      "r31Evaluation": {
+        "coverage": null,
+        "denominator": "REGISTERED_ELIGIBLE_OPPORTUNITIES_IN_WINDOW",
+        "diagnosticRoleRevision": null,
+        "id": "Q01",
+        "minimumSample": 250,
+        "receiptHash": null,
+        "role": null,
+        "samples": null,
+        "status": "UNKNOWN_SOURCE_MISSING",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B11-03"
+      ],
+      "role": "FUTURE",
+      "sampleCount": null,
+      "sourceReceiptKind": "ORIGINAL_EVIDENCE_UNAVAILABLE",
+      "sourceReceiptSha256": null,
+      "status": "INSUFFICIENT",
+      "timeRange": 1796408465177,
+      "value": null
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": null,
+      "evidenceRefs": [
+        "真机实际出手频率（不补配额）"
+      ],
+      "id": "Q02",
+      "measurementSource": "真机实际出手频率（不补配额）",
+      "metricId": "Q02",
+      "missingReason": "当前没有原REAL行且没有有效ACTIVE证书；FUTURE_ACT_RATE与正式REAL频率分列",
+      "numerator": null,
+      "population": "SOURCE_NOT_YET_MEASURED",
+      "r31Definition": {
+        "cards": "B10/B12",
+        "collectionSource": "真机实际出手频率（不补配额）",
+        "denominator": "REGISTERED_ELIGIBLE_OPPORTUNITIES_IN_WINDOW",
+        "id": "Q02",
+        "kind": "QUALITY",
+        "minimumSample": 250,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "真实频率",
+        "numerator": "QUALIFYING_NATURAL_OUTCOMES_IN_WINDOW",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "部署后REAL期数/部署后全部应有期；部署前另列FUTURE_ACT_RATE",
+        "requiredEvidence": "NATURAL_FUTURE_EVIDENCE_REGISTERED_BEFORE_OBSERVATION",
+        "role": "NATURAL_FUTURE_ONLY",
+        "supportingChecks": [
+          "RSEC-020",
+          "RSEC-040"
+        ],
+        "target": "目标≥15%；质量支持扩大；不得补配额",
+        "uncoveredConditions": [
+          "NATURAL_QUALITY_NEEDS:NATURAL_FUTURE_EVIDENCE_REGISTERED_BEFORE_OBSERVATION"
+        ],
+        "version": "R31_METRICS_20261108",
+        "window": "PREREGISTERED_FUTURE_WINDOW"
+      },
+      "r31Evaluation": {
+        "coverage": null,
+        "denominator": "REGISTERED_ELIGIBLE_OPPORTUNITIES_IN_WINDOW",
+        "diagnosticRoleRevision": null,
+        "id": "Q02",
+        "minimumSample": 250,
+        "receiptHash": null,
+        "role": null,
+        "samples": null,
+        "status": "UNKNOWN_SOURCE_MISSING",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B11-03"
+      ],
+      "role": "FUTURE",
+      "sampleCount": null,
+      "sourceReceiptKind": "ORIGINAL_EVIDENCE_UNAVAILABLE",
+      "sourceReceiptSha256": null,
+      "status": "NOT_DEPLOYED",
+      "timeRange": 1796408465177,
+      "value": null
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": null,
+      "evidenceRefs": [
+        "SequentialQualificationR27 logEUp ≥ log(1/α_i)"
+      ],
+      "id": "Q03",
+      "measurementSource": "SequentialQualificationR27 logEUp ≥ log(1/α_i)",
+      "metricId": "Q03",
+      "missingReason": "缺少同版本、同角色的测量原件：SequentialQualificationR27 logEUp ≥ log(1/α_i)",
+      "numerator": null,
+      "population": "SOURCE_NOT_YET_MEASURED",
+      "r31Definition": {
+        "cards": "B10/B12",
+        "collectionSource": "SequentialQualificationR27 logEUp ≥ log(1/α_i)",
+        "denominator": "REGISTERED_ELIGIBLE_OPPORTUNITIES_IN_WINDOW",
+        "id": "Q03",
+        "kind": "QUALITY",
+        "minimumSample": 250,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "真实统计优势",
+        "numerator": "QUALIFYING_NATURAL_OUTCOMES_IN_WINDOW",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "有效序贯证据相对预登记p0",
+        "requiredEvidence": "NATURAL_FUTURE_EVIDENCE_REGISTERED_BEFORE_OBSERVATION",
+        "role": "NATURAL_FUTURE_ONLY",
+        "supportingChecks": [
+          "RSEC-034"
+        ],
+        "target": "e≥1/alpha，假设与预算成立",
+        "uncoveredConditions": [
+          "NATURAL_QUALITY_NEEDS:NATURAL_FUTURE_EVIDENCE_REGISTERED_BEFORE_OBSERVATION"
+        ],
+        "version": "R31_METRICS_20261108",
+        "window": "PREREGISTERED_FUTURE_WINDOW"
+      },
+      "r31Evaluation": {
+        "coverage": null,
+        "denominator": "REGISTERED_ELIGIBLE_OPPORTUNITIES_IN_WINDOW",
+        "diagnosticRoleRevision": null,
+        "id": "Q03",
+        "minimumSample": 250,
+        "receiptHash": null,
+        "role": null,
+        "samples": null,
+        "status": "UNKNOWN_SOURCE_MISSING",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B05-04",
+        "FR-B11-03"
+      ],
+      "role": "FUTURE",
+      "sampleCount": null,
+      "sourceReceiptKind": "ORIGINAL_EVIDENCE_UNAVAILABLE",
+      "sourceReceiptSha256": null,
+      "status": "INSUFFICIENT",
+      "timeRange": 1796408465177,
+      "value": null
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": null,
+      "evidenceRefs": [
+        "事前冻结窗口规则下各块命中率"
+      ],
+      "id": "Q04",
+      "measurementSource": "事前冻结窗口规则下各块命中率",
+      "metricId": "Q04",
+      "missingReason": "需事前固定块规则及逐策略同角色日历块；不从本次展示子集事后挑好窗口",
+      "numerator": null,
+      "population": "SOURCE_NOT_YET_MEASURED",
+      "r31Definition": {
+        "cards": "B10/B12",
+        "collectionSource": "事前冻结窗口规则下各块命中率",
+        "denominator": "REGISTERED_ELIGIBLE_OPPORTUNITIES_IN_WINDOW",
+        "id": "Q04",
+        "kind": "QUALITY",
+        "minimumSample": 250,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "跨块稳定",
+        "numerator": "QUALIFYING_NATURAL_OUTCOMES_IN_WINDOW",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "预登记时间块命中/区间/回撤/漂移",
+        "requiredEvidence": "NATURAL_FUTURE_EVIDENCE_REGISTERED_BEFORE_OBSERVATION",
+        "role": "NATURAL_FUTURE_ONLY",
+        "supportingChecks": [],
+        "target": "窗口规则事前冻结；不得事后选好块",
+        "uncoveredConditions": [
+          "NO_SUPPORTING_CHECK:NATURAL_FUTURE_EVIDENCE_REGISTERED_BEFORE_OBSERVATION",
+          "NATURAL_QUALITY_NEEDS:NATURAL_FUTURE_EVIDENCE_REGISTERED_BEFORE_OBSERVATION"
+        ],
+        "version": "R31_METRICS_20261108",
+        "window": "PREREGISTERED_FUTURE_WINDOW"
+      },
+      "r31Evaluation": {
+        "coverage": null,
+        "denominator": "REGISTERED_ELIGIBLE_OPPORTUNITIES_IN_WINDOW",
+        "diagnosticRoleRevision": null,
+        "id": "Q04",
+        "minimumSample": 250,
+        "receiptHash": null,
+        "role": null,
+        "samples": null,
+        "status": "UNKNOWN_SOURCE_MISSING",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B11-03"
+      ],
+      "role": "FUTURE",
+      "sampleCount": null,
+      "sourceReceiptKind": "ORIGINAL_EVIDENCE_UNAVAILABLE",
+      "sourceReceiptSha256": null,
+      "status": "INSUFFICIENT",
+      "timeRange": 1796408465177,
+      "value": null
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": null,
+      "evidenceRefs": [
+        "CalibrationR30：等质量ECE、BSS、支持覆盖（与等宽ECE并列）"
+      ],
+      "id": "Q05",
+      "measurementSource": "CalibrationR30：等质量ECE、BSS、支持覆盖（与等宽ECE并列）",
+      "metricId": "Q05",
+      "missingReason": "缺少同版本、同角色的测量原件：CalibrationR30：等质量ECE、BSS、支持覆盖（与等宽ECE并列）",
+      "numerator": null,
+      "population": "SOURCE_NOT_YET_MEASURED",
+      "r31Definition": {
+        "cards": "B10/B12",
+        "collectionSource": "CalibrationR30：等质量ECE、BSS、支持覆盖（与等宽ECE并列）",
+        "denominator": "FIXED_CALIBRATOR_SAME_TARGET_AND_ACT_CONDITION_VALIDATION_OBSERVATIONS",
+        "diagnosticSupportRevision": "R32_5_REPORT_UNIT_1",
+        "id": "Q05",
+        "kind": "QUALITY",
+        "minimumSample": 200,
+        "minimumSampleScope": "ORIGINAL_Q05_REPORT_SUPPORT_200_AND_SUPPORTED_BIN_COVERAGE_GE_90_PERCENT; NOT_A_CHANGE_TO_PER_ASSET_V1_MIN_ACTS_250_OR_ECE_LE_0.04",
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "校准与BSS",
+        "numerator": "WEIGHTED_CALIBRATION_ERROR_ON_FROZEN_VALIDATION_OBSERVATIONS",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "同一目标同一ACT条件、固定校准器的验证样本；ECE按全部样本加权",
+        "requiredEvidence": "NATURAL_FUTURE_EVIDENCE_REGISTERED_BEFORE_OBSERVATION",
+        "role": "NATURAL_FUTURE_ONLY",
+        "sampleUnit": "CALIBRATION_VALIDATION_OBSERVATIONS",
+        "supportingChecks": [
+          "RSEC-019"
+        ],
+        "target": "ECE目标≤0.04；样本≥200且支持箱覆盖质量≥90%；不要求5个非空箱；BSS、区间、支持范围如实报告",
+        "uncoveredConditions": [
+          "NATURAL_QUALITY_NEEDS:NATURAL_FUTURE_EVIDENCE_REGISTERED_BEFORE_OBSERVATION"
+        ],
+        "version": "R31_METRICS_20261108",
+        "window": "PREREGISTERED_FUTURE_WINDOW"
+      },
+      "r31Evaluation": {
+        "coverage": null,
+        "denominator": "FIXED_CALIBRATOR_SAME_TARGET_AND_ACT_CONDITION_VALIDATION_OBSERVATIONS",
+        "diagnosticRoleRevision": null,
+        "id": "Q05",
+        "minimumSample": 200,
+        "receiptHash": null,
+        "role": null,
+        "samples": null,
+        "status": "UNKNOWN_SOURCE_MISSING",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B06-06",
+        "FR-B11-03"
+      ],
+      "role": "FUTURE",
+      "sampleCount": null,
+      "sourceReceiptKind": "ORIGINAL_EVIDENCE_UNAVAILABLE",
+      "sourceReceiptSha256": null,
+      "status": "INSUFFICIENT",
+      "timeRange": 1796408465177,
+      "value": null
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": null,
+      "evidenceRefs": [
+        "父子配对差单侧95%下界"
+      ],
+      "id": "Q06",
+      "measurementSource": "父子配对差单侧95%下界",
+      "metricId": "Q06",
+      "missingReason": "缺少同版本、同角色的测量原件：父子配对差单侧95%下界",
+      "numerator": null,
+      "population": "SOURCE_NOT_YET_MEASURED",
+      "r31Definition": {
+        "cards": "B07/B12",
+        "collectionSource": "父子配对差单侧95%下界",
+        "denominator": "REGISTERED_ELIGIBLE_OPPORTUNITIES_IN_WINDOW",
+        "id": "Q06",
+        "kind": "QUALITY",
+        "minimumSample": 250,
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "进化提升",
+        "numerator": "QUALIFYING_NATURAL_OUTCOMES_IN_WINDOW",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "父子同一期机会收益配对差",
+        "requiredEvidence": "NATURAL_FUTURE_EVIDENCE_REGISTERED_BEFORE_OBSERVATION",
+        "role": "NATURAL_FUTURE_ONLY",
+        "supportingChecks": [
+          "RSEC-007",
+          "RSEC-079"
+        ],
+        "target": "有效区间下界>0才计验证改善",
+        "uncoveredConditions": [
+          "NATURAL_QUALITY_NEEDS:NATURAL_FUTURE_EVIDENCE_REGISTERED_BEFORE_OBSERVATION"
+        ],
+        "version": "R31_METRICS_20261108",
+        "window": "PREREGISTERED_FUTURE_WINDOW"
+      },
+      "r31Evaluation": {
+        "coverage": null,
+        "denominator": "REGISTERED_ELIGIBLE_OPPORTUNITIES_IN_WINDOW",
+        "diagnosticRoleRevision": null,
+        "id": "Q06",
+        "minimumSample": 250,
+        "receiptHash": null,
+        "role": null,
+        "samples": null,
+        "status": "UNKNOWN_SOURCE_MISSING",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B05-01",
+        "FR-B08-01",
+        "FR-B11-03"
+      ],
+      "role": "FUTURE",
+      "sampleCount": null,
+      "sourceReceiptKind": "ORIGINAL_EVIDENCE_UNAVAILABLE",
+      "sourceReceiptSha256": null,
+      "status": "INSUFFICIENT",
+      "timeRange": 1796408465177,
+      "value": null
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": 0,
+      "evidenceRefs": [
+        "ACTIVE 证书资产数"
+      ],
+      "id": "Q07",
+      "measurementSource": "ACTIVE 证书资产数",
+      "metricId": "Q07",
+      "missingReason": "当前有效证书为0；不隐去负结果、不补配额，Q01/03/04/05逐资产独立验收",
+      "numerator": 0,
+      "population": "CURRENT_R27_GATE_V1_ACTIVE_CERTIFICATES",
+      "r31Definition": {
+        "cards": "B10/B12",
+        "collectionSource": "ACTIVE 证书资产数",
+        "denominator": "QUALIFIED_EXPERIMENT_RECORDS_INSPECTED_IN_THIS_SNAPSHOT",
+        "diagnosticSupportRevision": "R32_5_REPORT_UNIT_1",
+        "id": "Q07",
+        "kind": "QUALITY",
+        "minimumSample": 1,
+        "minimumSampleScope": "ONE_INSPECTED_ASSET_RECORD_IS_REPORT_SUPPORT_ONLY; Q01_Q03_Q04_Q05_AND_ORIGINAL_V1_GATES_STILL_REQUIRED_PER_ASSET; ACTIVE_COUNT_ALONE_IS_RECORDED_UNVALIDATED",
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "有效资产产量",
+        "numerator": "CURRENT_ORIGINAL_V1_ACTIVE_CERTIFICATES_REQUIRING_INDEPENDENT_ASSET_AUDIT",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "同时满足Q01/03/04/05的独立资产数",
+        "requiredEvidence": "NATURAL_FUTURE_EVIDENCE_REGISTERED_BEFORE_OBSERVATION",
+        "role": "NATURAL_FUTURE_ONLY",
+        "sampleUnit": "ASSET_QUALIFICATION_RECORDS_NOT_FUTURE_ACT_PERIODS",
+        "supportingChecks": [
+          "RSEC-003",
+          "RSEC-013",
+          "RSEC-014",
+          "RSEC-308"
+        ],
+        "target": "目标≥1，继续寻找多个互补资产；0必须如实",
+        "uncoveredConditions": [
+          "NATURAL_QUALITY_NEEDS:NATURAL_FUTURE_EVIDENCE_REGISTERED_BEFORE_OBSERVATION"
+        ],
+        "version": "R31_METRICS_20261108",
+        "window": "PREREGISTERED_FUTURE_WINDOW"
+      },
+      "r31Evaluation": {
+        "coverage": null,
+        "denominator": "QUALIFIED_EXPERIMENT_RECORDS_INSPECTED_IN_THIS_SNAPSHOT",
+        "diagnosticRoleRevision": null,
+        "id": "Q07",
+        "minimumSample": 1,
+        "receiptHash": "4f8754cef8b798119384626f6606a6ce579c82ea2a94a0e518be3e448b5b59ff",
+        "role": "FUTURE",
+        "samples": 0,
+        "status": "NOT_PROVEN_NOT_NATURAL_ROLE",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B11-03"
+      ],
+      "role": "FUTURE",
+      "sampleCount": 0,
+      "sourceReceiptKind": "SNAPSHOT_PROJECTION_ONLY",
+      "sourceReceiptSha256": "4f8754cef8b798119384626f6606a6ce579c82ea2a94a0e518be3e448b5b59ff",
+      "status": "RECORDED_UNVALIDATED",
+      "timeRange": 1796408465177,
+      "value": 0
+    },
+    {
+      "definitionVersion": "R31_METRICS_20261108",
+      "denominator": null,
+      "evidenceRefs": [
+        "R30SequentialNullSimTest 空信号/功效 + NullEvolutionR27"
+      ],
+      "id": "Q08",
+      "measurementSource": "R30SequentialNullSimTest 空信号/功效 + NullEvolutionR27",
+      "metricId": "Q08",
+      "missingReason": "原注册回执不是当前源码；旧源实验不能签当前Q08。",
+      "numerator": null,
+      "population": "SOURCE_NOT_YET_MEASURED",
+      "r31Definition": {
+        "cards": "B07/B12",
+        "collectionSource": "R30SequentialNullSimTest 空信号/功效 + NullEvolutionR27",
+        "denominator": "REGISTERED_SYNTHETIC_ARM_SEED_PAIRS_6_X_20",
+        "diagnosticRoleRevision": "R32_4_Q08_SYNTHETIC_TRIALS_1",
+        "id": "Q08",
+        "kind": "QUALITY",
+        "minimumSample": 120,
+        "minimumSampleScope": "120_ORIGINAL_TRIAL_RECORDS_IS_COMPLETENESS_ONLY; PER_ARM_20_SEEDS_AND_NULL_FALSE_ALARM_CI_SIGNAL_POWER_CI_MUST_PASS_THE_ORIGINAL_REGISTERED_PROTOCOL; NOT_120_NATURAL_PERIODS",
+        "missingPolicy": "UNKNOWN_NOT_ZERO",
+        "name": "空信号与优势检出力",
+        "naturalQualityEligible": false,
+        "numerator": "COMPLETED_VALIDATED_SYNTHETIC_TRIAL_RECORDS",
+        "owner": "MetricEvaluatorR29.evaluateR31",
+        "r30Definition": "全搜索/选择/停止管线试验",
+        "requiredEvidence": "REGISTERED_SYNTHETIC_FULL_FACTORY_6_ARMS_20_SEEDS_WITH_CI_AND_ORIGINAL_CONTROLS",
+        "role": "SYNTHETIC_ONLY",
+        "supportingChecks": [],
+        "target": "报告误授证率及CI、34/37/40%信号功效，不以一次模拟签收",
+        "uncoveredConditions": [
+          "NO_SUPPORTING_CHECK:REGISTERED_SYNTHETIC_FULL_FACTORY_6_ARMS_20_SEEDS_WITH_CI_AND_ORIGINAL_CONTROLS",
+          "SYNTHETIC_PROTOCOL_NEEDS:REGISTERED_SYNTHETIC_FULL_FACTORY_6_ARMS_20_SEEDS_WITH_CI_AND_ORIGINAL_CONTROLS"
+        ],
+        "version": "R31_METRICS_20261108",
+        "window": "PREREGISTERED_COMPLETE_SYNTHETIC_PROTOCOL"
+      },
+      "r31Evaluation": {
+        "coverage": null,
+        "denominator": "REGISTERED_SYNTHETIC_ARM_SEED_PAIRS_6_X_20",
+        "diagnosticRoleRevision": "R32_4_Q08_SYNTHETIC_TRIALS_1",
+        "id": "Q08",
+        "minimumSample": 120,
+        "receiptHash": null,
+        "role": null,
+        "samples": null,
+        "status": "UNKNOWN_SOURCE_MISSING",
+        "value": null,
+        "version": "R31_METRICS_20261108"
+      },
+      "repairCardIds": [
+        "FR-B07-05",
+        "FR-B11-03"
+      ],
+      "role": "SYNTHETIC",
+      "sampleCount": null,
+      "sourceReceiptKind": "ORIGINAL_EVIDENCE_UNAVAILABLE",
+      "sourceReceiptSha256": null,
+      "status": "UNKNOWN_STALE_SYNTHETIC_SOURCE",
+      "timeRange": 1796408465177,
+      "value": null
+    }
+  ],
+  "readableM05": {
+    "conflictingDeadlineTargets": 0,
+    "conflictingIdentityTargets": 0,
+    "coverageLowerBound": null,
+    "coverageUpperBound": null,
+    "evidenceRef": "R30_REPORT.json#/metricResults[metricId=M05]",
+    "fullCalendarDenominatorStatus": "UNKNOWN_NO_INDEPENDENT_CALENDAR_ORIGINAL",
+    "futureDurableObservationTargets": 0,
+    "independentTargetIssues": 0,
+    "missingDurableObservationTargets": 0,
+    "numerator": null,
+    "observedClosedDeadlineDenominator": 0,
+    "pendingTargetsExcluded": 0,
+    "predictionAttempts": 0,
+    "status": "INSUFFICIENT",
+    "timelineRowsCaptured": 0,
+    "timelineRowsInSourceWindow": 0,
+    "timelineRowsOmitted": 0,
+    "timelineSourceCoverage": "CAPTURED_SOURCE_WINDOW",
+    "verifiedFullCalendarDenominator": null
+  },
+  "reportJob": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+  "reportSha256": "b5e3f661e362812de5e327b874e1705ac08cea5cd1a2aca18c61627a35ed5c3b",
+  "researchObjects": [
+    {
+      "artifactReference": "snapshot.db / catalog/<sourceTable> or explicit analysis artifact hash",
+      "consumed": null,
+      "effective": null,
+      "inputAvailable": null,
+      "lifecycleR31": {
+        "card": "R31-B08-C04",
+        "consumed": "UNKNOWN",
+        "defined": "YES",
+        "deployment": true,
+        "effective": "UNKNOWN",
+        "id": "R01",
+        "implemented": "YES",
+        "inputAvailable": null,
+        "kind": "RESEARCH_CHART",
+        "nextAction": "SEE_CARD:R31-B08-C04",
+        "originalReference": {},
+        "produced": "NO",
+        "ran": "UNKNOWN",
+        "sourceSnapshot": {
+          "factsReadAt": 1796408465177,
+          "identitySha256": "432f744c46f501f75590dec42cb5b3c9818bd92fb7dd0f9a11ab06a65e2c3eb1",
+          "latestIssue": null,
+          "reference": "R30_REPORT.json#/snapshotWatermark",
+          "reportJobId": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+          "schemaVersion": 1,
+          "scope": "IDENTITY_PROJECTION_FULL_WATERMARK_RETAINED_AT_REFERENCE",
+          "snapshotSha256": "e85a381f5f8e5220f6949a7848493e126fc167634f95652963a818678ab4474f",
+          "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+        },
+        "status": "NOT_PASS"
+      },
+      "nextAction": "按代码绑定和返修卡恢复缺失输入；记录真实分析产物、消费回执、配对反证后分别验证六状态",
+      "objectId": "R01",
+      "objectKind": "RESEARCH_CHART",
+      "produced": false,
+      "researchEvidenceR342": {
+        "actionSampleRule": "LATEST_CURRENT_SOURCE_WINDOW; MISSING_SAMPLE_IS_NOT_ZERO",
+        "currentSourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+      },
+      "runtimeReference": null
+    },
+    {
+      "artifactReference": "snapshot.db / catalog/<sourceTable> or explicit analysis artifact hash",
+      "consumed": null,
+      "effective": null,
+      "inputAvailable": null,
+      "lifecycleR31": {
+        "card": "R31-B08-C04",
+        "consumed": "UNKNOWN",
+        "defined": "YES",
+        "deployment": true,
+        "effective": "UNKNOWN",
+        "id": "R02",
+        "implemented": "YES",
+        "inputAvailable": null,
+        "kind": "RESEARCH_CHART",
+        "nextAction": "SEE_CARD:R31-B08-C04",
+        "originalReference": {},
+        "produced": "NO",
+        "ran": "UNKNOWN",
+        "sourceSnapshot": {
+          "factsReadAt": 1796408465177,
+          "identitySha256": "432f744c46f501f75590dec42cb5b3c9818bd92fb7dd0f9a11ab06a65e2c3eb1",
+          "latestIssue": null,
+          "reference": "R30_REPORT.json#/snapshotWatermark",
+          "reportJobId": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+          "schemaVersion": 1,
+          "scope": "IDENTITY_PROJECTION_FULL_WATERMARK_RETAINED_AT_REFERENCE",
+          "snapshotSha256": "e85a381f5f8e5220f6949a7848493e126fc167634f95652963a818678ab4474f",
+          "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+        },
+        "status": "NOT_PASS"
+      },
+      "nextAction": "按代码绑定和返修卡恢复缺失输入；记录真实分析产物、消费回执、配对反证后分别验证六状态",
+      "objectId": "R02",
+      "objectKind": "RESEARCH_CHART",
+      "produced": false,
+      "researchEvidenceR342": {
+        "actionSampleRule": "LATEST_CURRENT_SOURCE_WINDOW; MISSING_SAMPLE_IS_NOT_ZERO",
+        "currentSourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+      },
+      "runtimeReference": null
+    },
+    {
+      "artifactReference": "snapshot.db / catalog/<sourceTable> or explicit analysis artifact hash",
+      "consumed": null,
+      "effective": null,
+      "inputAvailable": null,
+      "lifecycleR31": {
+        "card": "R31-B08-C04",
+        "consumed": "UNKNOWN",
+        "defined": "YES",
+        "deployment": true,
+        "effective": "UNKNOWN",
+        "id": "R03",
+        "implemented": "YES",
+        "inputAvailable": null,
+        "kind": "RESEARCH_CHART",
+        "nextAction": "SEE_CARD:R31-B08-C04",
+        "originalReference": {},
+        "produced": "NO",
+        "ran": "UNKNOWN",
+        "sourceSnapshot": {
+          "factsReadAt": 1796408465177,
+          "identitySha256": "432f744c46f501f75590dec42cb5b3c9818bd92fb7dd0f9a11ab06a65e2c3eb1",
+          "latestIssue": null,
+          "reference": "R30_REPORT.json#/snapshotWatermark",
+          "reportJobId": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+          "schemaVersion": 1,
+          "scope": "IDENTITY_PROJECTION_FULL_WATERMARK_RETAINED_AT_REFERENCE",
+          "snapshotSha256": "e85a381f5f8e5220f6949a7848493e126fc167634f95652963a818678ab4474f",
+          "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+        },
+        "status": "NOT_PASS"
+      },
+      "nextAction": "按代码绑定和返修卡恢复缺失输入；记录真实分析产物、消费回执、配对反证后分别验证六状态",
+      "objectId": "R03",
+      "objectKind": "RESEARCH_CHART",
+      "produced": false,
+      "researchEvidenceR342": {
+        "actionSampleRule": "LATEST_CURRENT_SOURCE_WINDOW; MISSING_SAMPLE_IS_NOT_ZERO",
+        "currentSourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+      },
+      "runtimeReference": null
+    },
+    {
+      "artifactReference": "snapshot.db / catalog/<sourceTable> or explicit analysis artifact hash",
+      "consumed": null,
+      "effective": null,
+      "inputAvailable": null,
+      "lifecycleR31": {
+        "card": "R31-B08-C04",
+        "consumed": "UNKNOWN",
+        "defined": "YES",
+        "deployment": true,
+        "effective": "UNKNOWN",
+        "id": "R04",
+        "implemented": "YES",
+        "inputAvailable": null,
+        "kind": "RESEARCH_CHART",
+        "nextAction": "SEE_CARD:R31-B08-C04",
+        "originalReference": {},
+        "produced": "NO",
+        "ran": "UNKNOWN",
+        "sourceSnapshot": {
+          "factsReadAt": 1796408465177,
+          "identitySha256": "432f744c46f501f75590dec42cb5b3c9818bd92fb7dd0f9a11ab06a65e2c3eb1",
+          "latestIssue": null,
+          "reference": "R30_REPORT.json#/snapshotWatermark",
+          "reportJobId": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+          "schemaVersion": 1,
+          "scope": "IDENTITY_PROJECTION_FULL_WATERMARK_RETAINED_AT_REFERENCE",
+          "snapshotSha256": "e85a381f5f8e5220f6949a7848493e126fc167634f95652963a818678ab4474f",
+          "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+        },
+        "status": "NOT_PASS"
+      },
+      "nextAction": "按代码绑定和返修卡恢复缺失输入；记录真实分析产物、消费回执、配对反证后分别验证六状态",
+      "objectId": "R04",
+      "objectKind": "RESEARCH_CHART",
+      "produced": false,
+      "researchEvidenceR342": {
+        "actionSampleRule": "LATEST_CURRENT_SOURCE_WINDOW; MISSING_SAMPLE_IS_NOT_ZERO",
+        "currentSourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+      },
+      "runtimeReference": null
+    },
+    {
+      "artifactReference": "snapshot.db / catalog/<sourceTable> or explicit analysis artifact hash",
+      "consumed": null,
+      "effective": null,
+      "inputAvailable": null,
+      "lifecycleR31": {
+        "card": "R31-B08-C04",
+        "consumed": "UNKNOWN",
+        "defined": "YES",
+        "deployment": true,
+        "effective": "UNKNOWN",
+        "id": "R05",
+        "implemented": "YES",
+        "inputAvailable": null,
+        "kind": "RESEARCH_CHART",
+        "nextAction": "SEE_CARD:R31-B08-C04",
+        "originalReference": {},
+        "produced": "NO",
+        "ran": "UNKNOWN",
+        "sourceSnapshot": {
+          "factsReadAt": 1796408465177,
+          "identitySha256": "432f744c46f501f75590dec42cb5b3c9818bd92fb7dd0f9a11ab06a65e2c3eb1",
+          "latestIssue": null,
+          "reference": "R30_REPORT.json#/snapshotWatermark",
+          "reportJobId": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+          "schemaVersion": 1,
+          "scope": "IDENTITY_PROJECTION_FULL_WATERMARK_RETAINED_AT_REFERENCE",
+          "snapshotSha256": "e85a381f5f8e5220f6949a7848493e126fc167634f95652963a818678ab4474f",
+          "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+        },
+        "status": "NOT_PASS"
+      },
+      "nextAction": "按代码绑定和返修卡恢复缺失输入；记录真实分析产物、消费回执、配对反证后分别验证六状态",
+      "objectId": "R05",
+      "objectKind": "RESEARCH_CHART",
+      "produced": false,
+      "researchEvidenceR342": {
+        "actionSampleRule": "LATEST_CURRENT_SOURCE_WINDOW; MISSING_SAMPLE_IS_NOT_ZERO",
+        "currentSourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+      },
+      "runtimeReference": null
+    },
+    {
+      "artifactReference": "snapshot.db / catalog/<sourceTable> or explicit analysis artifact hash",
+      "consumed": null,
+      "effective": null,
+      "inputAvailable": null,
+      "lifecycleR31": {
+        "card": "R31-B08-C04",
+        "consumed": "UNKNOWN",
+        "defined": "YES",
+        "deployment": true,
+        "effective": "UNKNOWN",
+        "id": "R06",
+        "implemented": "YES",
+        "inputAvailable": null,
+        "kind": "RESEARCH_CHART",
+        "nextAction": "SEE_CARD:R31-B08-C04",
+        "originalReference": {},
+        "produced": "NO",
+        "ran": "UNKNOWN",
+        "sourceSnapshot": {
+          "factsReadAt": 1796408465177,
+          "identitySha256": "432f744c46f501f75590dec42cb5b3c9818bd92fb7dd0f9a11ab06a65e2c3eb1",
+          "latestIssue": null,
+          "reference": "R30_REPORT.json#/snapshotWatermark",
+          "reportJobId": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+          "schemaVersion": 1,
+          "scope": "IDENTITY_PROJECTION_FULL_WATERMARK_RETAINED_AT_REFERENCE",
+          "snapshotSha256": "e85a381f5f8e5220f6949a7848493e126fc167634f95652963a818678ab4474f",
+          "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+        },
+        "status": "NOT_PASS"
+      },
+      "nextAction": "按代码绑定和返修卡恢复缺失输入；记录真实分析产物、消费回执、配对反证后分别验证六状态",
+      "objectId": "R06",
+      "objectKind": "RESEARCH_CHART",
+      "produced": false,
+      "researchEvidenceR342": {
+        "actionSampleRule": "LATEST_CURRENT_SOURCE_WINDOW; MISSING_SAMPLE_IS_NOT_ZERO",
+        "currentSourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+      },
+      "runtimeReference": null
+    },
+    {
+      "artifactReference": "snapshot.db / catalog/<sourceTable> or explicit analysis artifact hash",
+      "consumed": null,
+      "effective": null,
+      "inputAvailable": null,
+      "lifecycleR31": {
+        "card": "R31-B08-C04",
+        "consumed": "UNKNOWN",
+        "defined": "YES",
+        "deployment": true,
+        "effective": "UNKNOWN",
+        "id": "R07",
+        "implemented": "YES",
+        "inputAvailable": null,
+        "kind": "RESEARCH_CHART",
+        "nextAction": "SEE_CARD:R31-B08-C04",
+        "originalReference": {},
+        "produced": "NO",
+        "ran": "UNKNOWN",
+        "sourceSnapshot": {
+          "factsReadAt": 1796408465177,
+          "identitySha256": "432f744c46f501f75590dec42cb5b3c9818bd92fb7dd0f9a11ab06a65e2c3eb1",
+          "latestIssue": null,
+          "reference": "R30_REPORT.json#/snapshotWatermark",
+          "reportJobId": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+          "schemaVersion": 1,
+          "scope": "IDENTITY_PROJECTION_FULL_WATERMARK_RETAINED_AT_REFERENCE",
+          "snapshotSha256": "e85a381f5f8e5220f6949a7848493e126fc167634f95652963a818678ab4474f",
+          "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+        },
+        "status": "NOT_PASS"
+      },
+      "nextAction": "按代码绑定和返修卡恢复缺失输入；记录真实分析产物、消费回执、配对反证后分别验证六状态",
+      "objectId": "R07",
+      "objectKind": "RESEARCH_CHART",
+      "produced": false,
+      "researchEvidenceR342": {
+        "actionSampleRule": "LATEST_CURRENT_SOURCE_WINDOW; MISSING_SAMPLE_IS_NOT_ZERO",
+        "currentSourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+      },
+      "runtimeReference": null
+    },
+    {
+      "artifactReference": "snapshot.db / catalog/<sourceTable> or explicit analysis artifact hash",
+      "consumed": null,
+      "effective": null,
+      "inputAvailable": null,
+      "lifecycleR31": {
+        "card": "R31-B08-C04",
+        "consumed": "UNKNOWN",
+        "defined": "YES",
+        "deployment": true,
+        "effective": "UNKNOWN",
+        "id": "R08",
+        "implemented": "YES",
+        "inputAvailable": null,
+        "kind": "RESEARCH_CHART",
+        "nextAction": "SEE_CARD:R31-B08-C04",
+        "originalReference": {},
+        "produced": "NO",
+        "ran": "UNKNOWN",
+        "sourceSnapshot": {
+          "factsReadAt": 1796408465177,
+          "identitySha256": "432f744c46f501f75590dec42cb5b3c9818bd92fb7dd0f9a11ab06a65e2c3eb1",
+          "latestIssue": null,
+          "reference": "R30_REPORT.json#/snapshotWatermark",
+          "reportJobId": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+          "schemaVersion": 1,
+          "scope": "IDENTITY_PROJECTION_FULL_WATERMARK_RETAINED_AT_REFERENCE",
+          "snapshotSha256": "e85a381f5f8e5220f6949a7848493e126fc167634f95652963a818678ab4474f",
+          "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+        },
+        "status": "NOT_PASS"
+      },
+      "nextAction": "按代码绑定和返修卡恢复缺失输入；记录真实分析产物、消费回执、配对反证后分别验证六状态",
+      "objectId": "R08",
+      "objectKind": "RESEARCH_CHART",
+      "produced": false,
+      "researchEvidenceR342": {
+        "actionSampleRule": "LATEST_CURRENT_SOURCE_WINDOW; MISSING_SAMPLE_IS_NOT_ZERO",
+        "currentSourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+      },
+      "runtimeReference": null
+    },
+    {
+      "artifactReference": "snapshot.db / catalog/<sourceTable> or explicit analysis artifact hash",
+      "consumed": null,
+      "effective": null,
+      "inputAvailable": null,
+      "lifecycleR31": {
+        "card": "R31-B08-C04",
+        "consumed": "UNKNOWN",
+        "defined": "YES",
+        "deployment": true,
+        "effective": "UNKNOWN",
+        "id": "R09",
+        "implemented": "YES",
+        "inputAvailable": null,
+        "kind": "RESEARCH_CHART",
+        "nextAction": "SEE_CARD:R31-B08-C04",
+        "originalReference": {},
+        "produced": "NO",
+        "ran": "UNKNOWN",
+        "sourceSnapshot": {
+          "factsReadAt": 1796408465177,
+          "identitySha256": "432f744c46f501f75590dec42cb5b3c9818bd92fb7dd0f9a11ab06a65e2c3eb1",
+          "latestIssue": null,
+          "reference": "R30_REPORT.json#/snapshotWatermark",
+          "reportJobId": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+          "schemaVersion": 1,
+          "scope": "IDENTITY_PROJECTION_FULL_WATERMARK_RETAINED_AT_REFERENCE",
+          "snapshotSha256": "e85a381f5f8e5220f6949a7848493e126fc167634f95652963a818678ab4474f",
+          "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+        },
+        "status": "NOT_PASS"
+      },
+      "nextAction": "按代码绑定和返修卡恢复缺失输入；记录真实分析产物、消费回执、配对反证后分别验证六状态",
+      "objectId": "R09",
+      "objectKind": "RESEARCH_CHART",
+      "produced": false,
+      "researchEvidenceR342": {
+        "actionSampleRule": "LATEST_CURRENT_SOURCE_WINDOW; MISSING_SAMPLE_IS_NOT_ZERO",
+        "currentSourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+      },
+      "runtimeReference": null
+    },
+    {
+      "artifactReference": "snapshot.db / catalog/<sourceTable> or explicit analysis artifact hash",
+      "consumed": null,
+      "effective": null,
+      "inputAvailable": null,
+      "lifecycleR31": {
+        "card": "R31-B08-C04",
+        "consumed": "UNKNOWN",
+        "defined": "YES",
+        "deployment": true,
+        "effective": "UNKNOWN",
+        "id": "R10",
+        "implemented": "YES",
+        "inputAvailable": null,
+        "kind": "RESEARCH_CHART",
+        "nextAction": "SEE_CARD:R31-B08-C04",
+        "originalReference": {},
+        "produced": "NO",
+        "ran": "UNKNOWN",
+        "sourceSnapshot": {
+          "factsReadAt": 1796408465177,
+          "identitySha256": "432f744c46f501f75590dec42cb5b3c9818bd92fb7dd0f9a11ab06a65e2c3eb1",
+          "latestIssue": null,
+          "reference": "R30_REPORT.json#/snapshotWatermark",
+          "reportJobId": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+          "schemaVersion": 1,
+          "scope": "IDENTITY_PROJECTION_FULL_WATERMARK_RETAINED_AT_REFERENCE",
+          "snapshotSha256": "e85a381f5f8e5220f6949a7848493e126fc167634f95652963a818678ab4474f",
+          "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+        },
+        "status": "NOT_PASS"
+      },
+      "nextAction": "按代码绑定和返修卡恢复缺失输入；记录真实分析产物、消费回执、配对反证后分别验证六状态",
+      "objectId": "R10",
+      "objectKind": "RESEARCH_CHART",
+      "produced": false,
+      "researchEvidenceR342": {
+        "actionSampleRule": "LATEST_CURRENT_SOURCE_WINDOW; MISSING_SAMPLE_IS_NOT_ZERO",
+        "currentSourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+      },
+      "runtimeReference": null
+    },
+    {
+      "artifactReference": "snapshot.db / catalog/<sourceTable> or explicit analysis artifact hash",
+      "consumed": null,
+      "effective": null,
+      "inputAvailable": null,
+      "lifecycleR31": {
+        "card": "R31-B08-C04",
+        "consumed": "NOT_APPLICABLE",
+        "defined": "YES",
+        "deployment": true,
+        "effective": "NOT_APPLICABLE",
+        "id": "R11",
+        "implemented": "YES",
+        "inputAvailable": null,
+        "kind": "RESEARCH_CHART",
+        "nextAction": "SEE_CARD:R31-B08-C04",
+        "originalReference": {},
+        "produced": "NO",
+        "ran": "UNKNOWN",
+        "sourceSnapshot": {
+          "factsReadAt": 1796408465177,
+          "identitySha256": "432f744c46f501f75590dec42cb5b3c9818bd92fb7dd0f9a11ab06a65e2c3eb1",
+          "latestIssue": null,
+          "reference": "R30_REPORT.json#/snapshotWatermark",
+          "reportJobId": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+          "schemaVersion": 1,
+          "scope": "IDENTITY_PROJECTION_FULL_WATERMARK_RETAINED_AT_REFERENCE",
+          "snapshotSha256": "e85a381f5f8e5220f6949a7848493e126fc167634f95652963a818678ab4474f",
+          "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+        },
+        "status": "NOT_PASS"
+      },
+      "nextAction": "按代码绑定和返修卡恢复缺失输入；记录真实分析产物、消费回执、配对反证后分别验证六状态",
+      "objectId": "R11",
+      "objectKind": "RESEARCH_CHART",
+      "produced": false,
+      "researchEvidenceR342": {
+        "actionSampleRule": "LATEST_CURRENT_SOURCE_WINDOW; MISSING_SAMPLE_IS_NOT_ZERO",
+        "currentSourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+      },
+      "runtimeReference": null
+    },
+    {
+      "artifactReference": "snapshot.db / catalog/<sourceTable> or explicit analysis artifact hash",
+      "consumed": null,
+      "effective": null,
+      "inputAvailable": null,
+      "lifecycleR31": {
+        "card": "R31-B08-C04",
+        "consumed": "UNKNOWN",
+        "defined": "YES",
+        "deployment": true,
+        "effective": "UNKNOWN",
+        "id": "R12",
+        "implemented": "YES",
+        "inputAvailable": null,
+        "kind": "RESEARCH_CHART",
+        "nextAction": "SEE_CARD:R31-B08-C04",
+        "originalReference": {},
+        "produced": "NO",
+        "ran": "UNKNOWN",
+        "sourceSnapshot": {
+          "factsReadAt": 1796408465177,
+          "identitySha256": "432f744c46f501f75590dec42cb5b3c9818bd92fb7dd0f9a11ab06a65e2c3eb1",
+          "latestIssue": null,
+          "reference": "R30_REPORT.json#/snapshotWatermark",
+          "reportJobId": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+          "schemaVersion": 1,
+          "scope": "IDENTITY_PROJECTION_FULL_WATERMARK_RETAINED_AT_REFERENCE",
+          "snapshotSha256": "e85a381f5f8e5220f6949a7848493e126fc167634f95652963a818678ab4474f",
+          "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+        },
+        "status": "NOT_PASS"
+      },
+      "nextAction": "按代码绑定和返修卡恢复缺失输入；记录真实分析产物、消费回执、配对反证后分别验证六状态",
+      "objectId": "R12",
+      "objectKind": "RESEARCH_CHART",
+      "produced": false,
+      "researchEvidenceR342": {
+        "actionSampleRule": "LATEST_CURRENT_SOURCE_WINDOW; MISSING_SAMPLE_IS_NOT_ZERO",
+        "currentSourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+      },
+      "runtimeReference": null
+    },
+    {
+      "artifactReference": "snapshot.db / catalog/<sourceTable> or explicit analysis artifact hash",
+      "consumed": null,
+      "effective": null,
+      "inputAvailable": null,
+      "lifecycleR31": {
+        "card": "R31-B08-C04",
+        "consumed": "UNKNOWN",
+        "defined": "YES",
+        "deployment": true,
+        "effective": "UNKNOWN",
+        "id": "R13",
+        "implemented": "YES",
+        "inputAvailable": null,
+        "kind": "RESEARCH_CHART",
+        "nextAction": "SEE_CARD:R31-B08-C04",
+        "originalReference": {},
+        "produced": "NO",
+        "ran": "UNKNOWN",
+        "sourceSnapshot": {
+          "factsReadAt": 1796408465177,
+          "identitySha256": "432f744c46f501f75590dec42cb5b3c9818bd92fb7dd0f9a11ab06a65e2c3eb1",
+          "latestIssue": null,
+          "reference": "R30_REPORT.json#/snapshotWatermark",
+          "reportJobId": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+          "schemaVersion": 1,
+          "scope": "IDENTITY_PROJECTION_FULL_WATERMARK_RETAINED_AT_REFERENCE",
+          "snapshotSha256": "e85a381f5f8e5220f6949a7848493e126fc167634f95652963a818678ab4474f",
+          "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+        },
+        "status": "NOT_PASS"
+      },
+      "nextAction": "按代码绑定和返修卡恢复缺失输入；记录真实分析产物、消费回执、配对反证后分别验证六状态",
+      "objectId": "R13",
+      "objectKind": "RESEARCH_CHART",
+      "produced": false,
+      "researchEvidenceR342": {
+        "actionSampleRule": "LATEST_CURRENT_SOURCE_WINDOW; MISSING_SAMPLE_IS_NOT_ZERO",
+        "currentSourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+      },
+      "runtimeReference": null
+    },
+    {
+      "artifactReference": "snapshot.db / catalog/<sourceTable> or explicit analysis artifact hash",
+      "consumed": null,
+      "effective": null,
+      "inputAvailable": null,
+      "lifecycleR31": {
+        "card": "R31-B08-C04",
+        "consumed": "NOT_APPLICABLE",
+        "defined": "YES",
+        "deployment": true,
+        "effective": "NOT_APPLICABLE",
+        "id": "R14",
+        "implemented": "YES",
+        "inputAvailable": null,
+        "kind": "RESEARCH_CHART",
+        "nextAction": "SEE_CARD:R31-B08-C04",
+        "originalReference": {},
+        "produced": "NO",
+        "ran": "UNKNOWN",
+        "sourceSnapshot": {
+          "factsReadAt": 1796408465177,
+          "identitySha256": "432f744c46f501f75590dec42cb5b3c9818bd92fb7dd0f9a11ab06a65e2c3eb1",
+          "latestIssue": null,
+          "reference": "R30_REPORT.json#/snapshotWatermark",
+          "reportJobId": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+          "schemaVersion": 1,
+          "scope": "IDENTITY_PROJECTION_FULL_WATERMARK_RETAINED_AT_REFERENCE",
+          "snapshotSha256": "e85a381f5f8e5220f6949a7848493e126fc167634f95652963a818678ab4474f",
+          "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+        },
+        "status": "NOT_PASS"
+      },
+      "nextAction": "按代码绑定和返修卡恢复缺失输入；记录真实分析产物、消费回执、配对反证后分别验证六状态",
+      "objectId": "R14",
+      "objectKind": "RESEARCH_CHART",
+      "produced": false,
+      "researchEvidenceR342": {
+        "actionSampleRule": "LATEST_CURRENT_SOURCE_WINDOW; MISSING_SAMPLE_IS_NOT_ZERO",
+        "currentSourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+      },
+      "runtimeReference": null
+    },
+    {
+      "artifactReference": "snapshot.db / catalog/<sourceTable> or explicit analysis artifact hash",
+      "consumed": null,
+      "effective": null,
+      "inputAvailable": null,
+      "lifecycleR31": {
+        "card": "R31-B08-C04",
+        "consumed": "UNKNOWN",
+        "defined": "YES",
+        "deployment": true,
+        "effective": "UNKNOWN",
+        "id": "R15",
+        "implemented": "YES",
+        "inputAvailable": null,
+        "kind": "RESEARCH_CHART",
+        "nextAction": "SEE_CARD:R31-B08-C04",
+        "originalReference": {},
+        "produced": "NO",
+        "ran": "UNKNOWN",
+        "sourceSnapshot": {
+          "factsReadAt": 1796408465177,
+          "identitySha256": "432f744c46f501f75590dec42cb5b3c9818bd92fb7dd0f9a11ab06a65e2c3eb1",
+          "latestIssue": null,
+          "reference": "R30_REPORT.json#/snapshotWatermark",
+          "reportJobId": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+          "schemaVersion": 1,
+          "scope": "IDENTITY_PROJECTION_FULL_WATERMARK_RETAINED_AT_REFERENCE",
+          "snapshotSha256": "e85a381f5f8e5220f6949a7848493e126fc167634f95652963a818678ab4474f",
+          "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+        },
+        "status": "NOT_PASS"
+      },
+      "nextAction": "按代码绑定和返修卡恢复缺失输入；记录真实分析产物、消费回执、配对反证后分别验证六状态",
+      "objectId": "R15",
+      "objectKind": "RESEARCH_CHART",
+      "produced": false,
+      "researchEvidenceR342": {
+        "actionSampleRule": "LATEST_CURRENT_SOURCE_WINDOW; MISSING_SAMPLE_IS_NOT_ZERO",
+        "currentSourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+      },
+      "runtimeReference": null
+    },
+    {
+      "artifactReference": "snapshot.db / catalog/<sourceTable> or explicit analysis artifact hash",
+      "consumed": null,
+      "effective": null,
+      "inputAvailable": null,
+      "lifecycleR31": {
+        "card": "R31-B08-C04",
+        "consumed": "UNKNOWN",
+        "defined": "YES",
+        "deployment": true,
+        "effective": "UNKNOWN",
+        "id": "R16",
+        "implemented": "YES",
+        "inputAvailable": null,
+        "kind": "RESEARCH_CHART",
+        "nextAction": "SEE_CARD:R31-B08-C04",
+        "originalReference": {},
+        "produced": "NO",
+        "ran": "UNKNOWN",
+        "sourceSnapshot": {
+          "factsReadAt": 1796408465177,
+          "identitySha256": "432f744c46f501f75590dec42cb5b3c9818bd92fb7dd0f9a11ab06a65e2c3eb1",
+          "latestIssue": null,
+          "reference": "R30_REPORT.json#/snapshotWatermark",
+          "reportJobId": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+          "schemaVersion": 1,
+          "scope": "IDENTITY_PROJECTION_FULL_WATERMARK_RETAINED_AT_REFERENCE",
+          "snapshotSha256": "e85a381f5f8e5220f6949a7848493e126fc167634f95652963a818678ab4474f",
+          "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+        },
+        "status": "NOT_PASS"
+      },
+      "nextAction": "按代码绑定和返修卡恢复缺失输入；记录真实分析产物、消费回执、配对反证后分别验证六状态",
+      "objectId": "R16",
+      "objectKind": "RESEARCH_CHART",
+      "produced": false,
+      "researchEvidenceR342": {
+        "actionSampleRule": "LATEST_CURRENT_SOURCE_WINDOW; MISSING_SAMPLE_IS_NOT_ZERO",
+        "currentSourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+      },
+      "runtimeReference": null
+    },
+    {
+      "artifactReference": "snapshot.db / catalog/<sourceTable> or explicit analysis artifact hash",
+      "consumed": null,
+      "effective": null,
+      "inputAvailable": null,
+      "lifecycleR31": {
+        "card": "R31-B08-C04",
+        "consumed": "UNKNOWN",
+        "defined": "YES",
+        "deployment": true,
+        "effective": "UNKNOWN",
+        "id": "R17",
+        "implemented": "YES",
+        "inputAvailable": null,
+        "kind": "RESEARCH_CHART",
+        "nextAction": "SEE_CARD:R31-B08-C04",
+        "originalReference": {},
+        "produced": "NO",
+        "ran": "UNKNOWN",
+        "sourceSnapshot": {
+          "factsReadAt": 1796408465177,
+          "identitySha256": "432f744c46f501f75590dec42cb5b3c9818bd92fb7dd0f9a11ab06a65e2c3eb1",
+          "latestIssue": null,
+          "reference": "R30_REPORT.json#/snapshotWatermark",
+          "reportJobId": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+          "schemaVersion": 1,
+          "scope": "IDENTITY_PROJECTION_FULL_WATERMARK_RETAINED_AT_REFERENCE",
+          "snapshotSha256": "e85a381f5f8e5220f6949a7848493e126fc167634f95652963a818678ab4474f",
+          "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+        },
+        "status": "NOT_PASS"
+      },
+      "nextAction": "按代码绑定和返修卡恢复缺失输入；记录真实分析产物、消费回执、配对反证后分别验证六状态",
+      "objectId": "R17",
+      "objectKind": "RESEARCH_CHART",
+      "produced": false,
+      "researchEvidenceR342": {
+        "actionSampleRule": "LATEST_CURRENT_SOURCE_WINDOW; MISSING_SAMPLE_IS_NOT_ZERO",
+        "currentSourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+      },
+      "runtimeReference": null
+    },
+    {
+      "artifactReference": "snapshot.db / catalog/<sourceTable> or explicit analysis artifact hash",
+      "consumed": null,
+      "effective": null,
+      "inputAvailable": null,
+      "lifecycleR31": {
+        "card": "R31-B08-C04",
+        "consumed": "NOT_APPLICABLE",
+        "defined": "YES",
+        "deployment": true,
+        "effective": "NOT_APPLICABLE",
+        "id": "R18",
+        "implemented": "YES",
+        "inputAvailable": null,
+        "kind": "RESEARCH_CHART",
+        "nextAction": "SEE_CARD:R31-B08-C04",
+        "originalReference": {},
+        "produced": "NO",
+        "ran": "UNKNOWN",
+        "sourceSnapshot": {
+          "factsReadAt": 1796408465177,
+          "identitySha256": "432f744c46f501f75590dec42cb5b3c9818bd92fb7dd0f9a11ab06a65e2c3eb1",
+          "latestIssue": null,
+          "reference": "R30_REPORT.json#/snapshotWatermark",
+          "reportJobId": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+          "schemaVersion": 1,
+          "scope": "IDENTITY_PROJECTION_FULL_WATERMARK_RETAINED_AT_REFERENCE",
+          "snapshotSha256": "e85a381f5f8e5220f6949a7848493e126fc167634f95652963a818678ab4474f",
+          "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+        },
+        "status": "NOT_PASS"
+      },
+      "nextAction": "按代码绑定和返修卡恢复缺失输入；记录真实分析产物、消费回执、配对反证后分别验证六状态",
+      "objectId": "R18",
+      "objectKind": "RESEARCH_CHART",
+      "produced": false,
+      "researchEvidenceR342": {
+        "actionSampleRule": "LATEST_CURRENT_SOURCE_WINDOW; MISSING_SAMPLE_IS_NOT_ZERO",
+        "currentSourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7"
+      },
+      "runtimeReference": null
+    }
+  ],
+  "run": "47386441782",
+  "semanticSha256": "21a33afac5ec4d0e602181e2b90020e05105a6a32609103ce391d6093ac01382",
+  "snapshotSha256": "e85a381f5f8e5220f6949a7848493e126fc167634f95652963a818678ab4474f",
+  "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7",
+  "sourceTree": "89a9aea5c2182a6b488f8d8bee0d9c7d38f98789",
+  "statusLayers": {
+    "errors": [],
+    "expectedMetricIds": 44,
+    "measurementStatusCounts": {
+      "BLOCKED": 1,
+      "INSUFFICIENT": 34,
+      "NOT_DEPLOYED": 1,
+      "RECORDED_UNVALIDATED": 6,
+      "UNKNOWN_SOURCE_MISSING": 1,
+      "UNKNOWN_STALE_SYNTHETIC_SOURCE": 1
+    },
+    "observedMetricIds": 44,
+    "perMetric": {
+      "M01": {
+        "denominator": null,
+        "measurementStatus": "INSUFFICIENT",
+        "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+      },
+      "M02": {
+        "denominator": null,
+        "measurementStatus": "INSUFFICIENT",
+        "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+      },
+      "M03": {
+        "denominator": null,
+        "measurementStatus": "INSUFFICIENT",
+        "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+      },
+      "M04": {
+        "denominator": null,
+        "measurementStatus": "INSUFFICIENT",
+        "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+      },
+      "M05": {
+        "denominator": null,
+        "measurementStatus": "INSUFFICIENT",
+        "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+      },
+      "M06": {
+        "denominator": 0,
+        "measurementStatus": "RECORDED_UNVALIDATED",
+        "r31EvaluationStatus": "INSUFFICIENT_ZERO_SAMPLES"
+      },
+      "M07": {
+        "denominator": 173,
+        "measurementStatus": "RECORDED_UNVALIDATED",
+        "r31EvaluationStatus": "MEASURED_REQUIRES_VALIDATION"
+      },
+      "M08": {
+        "denominator": null,
+        "measurementStatus": "INSUFFICIENT",
+        "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+      },
+      "M09": {
+        "denominator": null,
+        "measurementStatus": "INSUFFICIENT",
+        "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+      },
+      "M10": {
+        "denominator": null,
+        "measurementStatus": "INSUFFICIENT",
+        "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+      },
+      "M11": {
+        "denominator": null,
+        "measurementStatus": "INSUFFICIENT",
+        "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+      },
+      "M12": {
+        "denominator": null,
+        "measurementStatus": "INSUFFICIENT",
+        "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+      },
+      "M13": {
+        "denominator": null,
+        "measurementStatus": "INSUFFICIENT",
+        "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+      },
+      "M14": {
+        "denominator": null,
+        "measurementStatus": "INSUFFICIENT",
+        "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+      },
+      "M15": {
+        "denominator": null,
+        "measurementStatus": "INSUFFICIENT",
+        "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+      },
+      "M16": {
+        "denominator": null,
+        "measurementStatus": "INSUFFICIENT",
+        "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+      },
+      "M17": {
+        "denominator": null,
+        "measurementStatus": "INSUFFICIENT",
+        "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+      },
+      "M18": {
+        "denominator": null,
+        "measurementStatus": "INSUFFICIENT",
+        "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+      },
+      "M19": {
+        "denominator": null,
+        "measurementStatus": "INSUFFICIENT",
+        "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+      },
+      "M20": {
+        "denominator": null,
+        "measurementStatus": "INSUFFICIENT",
+        "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+      },
+      "M21": {
+        "denominator": null,
+        "measurementStatus": "INSUFFICIENT",
+        "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+      },
+      "M22": {
+        "denominator": 0,
+        "measurementStatus": "RECORDED_UNVALIDATED",
+        "r31EvaluationStatus": "INSUFFICIENT_ZERO_SAMPLES"
+      },
+      "M23": {
+        "denominator": 82,
+        "measurementStatus": "BLOCKED",
+        "r31EvaluationStatus": "MEASURED_REQUIRES_VALIDATION"
+      },
+      "M24": {
+        "denominator": null,
+        "measurementStatus": "INSUFFICIENT",
+        "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+      },
+      "M25": {
+        "denominator": null,
+        "measurementStatus": "INSUFFICIENT",
+        "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+      },
+      "M26": {
+        "denominator": null,
+        "measurementStatus": "INSUFFICIENT",
+        "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+      },
+      "M27": {
+        "denominator": 0,
+        "measurementStatus": "RECORDED_UNVALIDATED",
+        "r31EvaluationStatus": "INSUFFICIENT_ZERO_SAMPLES"
+      },
+      "M28": {
+        "denominator": null,
+        "measurementStatus": "INSUFFICIENT",
+        "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+      },
+      "M29": {
+        "denominator": null,
+        "measurementStatus": "INSUFFICIENT",
+        "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+      },
+      "M30": {
+        "denominator": null,
+        "measurementStatus": "INSUFFICIENT",
+        "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+      },
+      "M31": {
+        "denominator": 16,
+        "measurementStatus": "RECORDED_UNVALIDATED",
+        "r31EvaluationStatus": "MEASURED_REQUIRES_VALIDATION"
+      },
+      "M32": {
+        "denominator": 0,
+        "measurementStatus": "UNKNOWN_SOURCE_MISSING",
+        "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+      },
+      "M33": {
+        "denominator": null,
+        "measurementStatus": "INSUFFICIENT",
+        "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+      },
+      "M34": {
+        "denominator": null,
+        "measurementStatus": "INSUFFICIENT",
+        "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+      },
+      "M35": {
+        "denominator": null,
+        "measurementStatus": "INSUFFICIENT",
+        "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+      },
+      "M36": {
+        "denominator": null,
+        "measurementStatus": "INSUFFICIENT",
+        "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+      },
+      "Q01": {
+        "denominator": null,
+        "measurementStatus": "INSUFFICIENT",
+        "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+      },
+      "Q02": {
+        "denominator": null,
+        "measurementStatus": "NOT_DEPLOYED",
+        "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+      },
+      "Q03": {
+        "denominator": null,
+        "measurementStatus": "INSUFFICIENT",
+        "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+      },
+      "Q04": {
+        "denominator": null,
+        "measurementStatus": "INSUFFICIENT",
+        "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+      },
+      "Q05": {
+        "denominator": null,
+        "measurementStatus": "INSUFFICIENT",
+        "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+      },
+      "Q06": {
+        "denominator": null,
+        "measurementStatus": "INSUFFICIENT",
+        "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+      },
+      "Q07": {
+        "denominator": 0,
+        "measurementStatus": "RECORDED_UNVALIDATED",
+        "r31EvaluationStatus": "NOT_PROVEN_NOT_NATURAL_ROLE"
+      },
+      "Q08": {
+        "denominator": null,
+        "measurementStatus": "UNKNOWN_STALE_SYNTHETIC_SOURCE",
+        "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+      }
+    },
+    "r31EvaluationStatusCounts": {
+      "INSUFFICIENT_ZERO_SAMPLES": 3,
+      "MEASURED_REQUIRES_VALIDATION": 3,
+      "NOT_PROVEN_NOT_NATURAL_ROLE": 1,
+      "UNKNOWN_SOURCE_MISSING": 37
+    },
+    "scope": "REGISTERED_METRIC_ID_AND_STATUS_LAYER_COVERAGE"
+  }
+}

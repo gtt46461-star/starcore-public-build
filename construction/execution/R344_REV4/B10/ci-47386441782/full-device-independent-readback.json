@@ -1,0 +1,84 @@
+{
+  "identity": {
+    "apkSha256": "c11a768fab5178b16f59b9bfdc7f49da956d05ed0ed82b2efb3538185c4bfd39",
+    "batch": "B10",
+    "case": "opportunities",
+    "caseId": "B10-opportunities",
+    "run": "47386441782",
+    "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7",
+    "sourceTree": "89a9aea5c2182a6b488f8d8bee0d9c7d38f98789",
+    "executionId": "c1a6732441ee48c4bde2ce0d6ea48409"
+  },
+  "firstExecutionId": "3a834a4b80a141cbb62cb4a3a3ddf73f",
+  "logSha256": "a824ba2bc96fc7dcc1852a2267178a00d3de0c85ef26dac424d6772706491fe3",
+  "capture": {
+    "capturedRows": 9,
+    "coverage": "BOUNDED_CAPTURE_INCOMPLETE_OR_UNKNOWN",
+    "sourceRows": 11,
+    "omittedRows": 2
+  },
+  "targets": [
+    {
+      "targetIssue": "202612040101",
+      "attempts": 3,
+      "declaredDeadlines": [
+        1796406633022
+      ],
+      "status": "ON_TIME",
+      "evidenceEventId": "2241a1eb9a9f4d8fe88142990c55b7619a76a3d5aa24ace3aa82c18f4e05e0aa",
+      "durableFrozenAt": 1796406621028
+    },
+    {
+      "targetIssue": "202612040102",
+      "attempts": 1,
+      "declaredDeadlines": [
+        1796406622022
+      ],
+      "status": "LATE_OR_BELOW_MARGIN",
+      "evidenceEventId": "f068b93ccf3b6dbcad950377f95f7dc918346b310c5e80c9f441233978c8a016",
+      "durableFrozenAt": 1796406621028
+    },
+    {
+      "targetIssue": "202612040103",
+      "attempts": 2,
+      "declaredDeadlines": [
+        1796406623022
+      ],
+      "status": "UNKNOWN_DURABLE_OBSERVATION",
+      "evidenceEventId": null,
+      "durableFrozenAt": null
+    },
+    {
+      "targetIssue": "202612040104",
+      "attempts": 1,
+      "declaredDeadlines": [
+        1796406801022
+      ],
+      "status": "NOT_YET_DUE",
+      "evidenceEventId": null,
+      "durableFrozenAt": null
+    },
+    {
+      "targetIssue": "202612040105",
+      "attempts": 3,
+      "declaredDeadlines": [
+        1796406624022,
+        1796406624023,
+        1796406624024
+      ],
+      "status": "CONFLICTING_DECLARED_DEADLINES",
+      "evidenceEventId": null,
+      "durableFrozenAt": null
+    },
+    {
+      "targetIssue": "202612040106",
+      "attempts": 1,
+      "declaredDeadlines": [
+        1796406625022
+      ],
+      "status": "DURABLE_OBSERVATION_AFTER_SNAPSHOT",
+      "evidenceEventId": null,
+      "durableFrozenAt": null
+    }
+  ]
+}

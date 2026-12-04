@@ -1,0 +1,22 @@
+{
+  "scope": "EXACT_SIGNED_DEVICE_PREDECESSOR_REFUSAL",
+  "case": "B10-modern-mainline",
+  "identity": {
+    "apkSha256": "c11a768fab5178b16f59b9bfdc7f49da956d05ed0ed82b2efb3538185c4bfd39",
+    "batch": "B10",
+    "case": "modern-mainline",
+    "caseId": "B10-modern-mainline",
+    "executionId": "e95414a9fcc342ffb990d6eb5624fa90",
+    "run": "47386441782",
+    "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7",
+    "sourceTree": "89a9aea5c2182a6b488f8d8bee0d9c7d38f98789",
+    "event": "CASE_ENTER"
+  },
+  "rawLogSha256": "96ced280c92174b196135be6b70f3dc8e1828b1295eb56a5c78854230e676117",
+  "observedShadowTerminals": 360,
+  "refusedCandidate": "R958-F-V3-e5334e9c6b02ef5b028b9f61",
+  "throughIssue": "202611251143",
+  "reason": "WAIT_MATRIX_CHECKPOINT/CandidateWindowMatrix/202611251143",
+  "artifactId": 15871761549,
+  "apkStatus": "SIGNED_CANDIDATE_PUBLICATION_PENDING"
+}

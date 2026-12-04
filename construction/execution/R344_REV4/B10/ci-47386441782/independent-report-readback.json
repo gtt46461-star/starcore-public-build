@@ -1,0 +1,66 @@
+{
+  "scope": "INDEPENDENT_SIGNED_REPORT_OBSERVATION_REOPEN",
+  "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7",
+  "run": "47386441782",
+  "apkSha256": "c11a768fab5178b16f59b9bfdc7f49da956d05ed0ed82b2efb3538185c4bfd39",
+  "archiveSha256": "41ad369d5167792e97aec340c4a5a47c5cc940b4fef5a2a9699c2b74c3e4ffd0",
+  "originalSha256": "c4139eabe8e662c31edcd59f6a947e4ac8940048e9bca3b7445ac94f6e8c32c5",
+  "reportJob": "499677ce5b1efaa4d0dab62b5b439d04de944e17b16a04f4f22b700be0d45e15",
+  "reportZipSha256": "d548d94c2278b76ec1cb7e6ea96ccec25ebf54fc1ef0d181ad8f5032436905c3",
+  "checks": 96,
+  "metrics": 44,
+  "researchObjects": 18,
+  "matrices": 20,
+  "measurementStatuses": {
+    "BLOCKED": 1,
+    "INSUFFICIENT": 34,
+    "NOT_DEPLOYED": 1,
+    "RECORDED_UNVALIDATED": 6,
+    "UNKNOWN_SOURCE_MISSING": 1,
+    "UNKNOWN_STALE_SYNTHETIC_SOURCE": 1
+  },
+  "reportEvaluationStatuses": {
+    "INSUFFICIENT_ZERO_SAMPLES": 3,
+    "MEASURED_REQUIRES_VALIDATION": 3,
+    "NOT_PROVEN_NOT_NATURAL_ROLE": 1,
+    "UNKNOWN_SOURCE_MISSING": 37
+  },
+  "refused": [
+    {
+      "input": "swapped-status-layers",
+      "expected": "B10_METRIC_LAYER_MISMATCH:M01.measurementStatus",
+      "observed": "B10_METRIC_LAYER_MISMATCH:M01.measurementStatus",
+      "inputSha256": "9b5d2ff405bfe834913847db94f00097c5e6884c3303b54b76da6e5a960eac77"
+    },
+    {
+      "input": "missing-layer",
+      "expected": "B10_METRIC_LAYER_MISSING:M05.r31Evaluation.status",
+      "observed": "B10_METRIC_LAYER_MISSING:M05.r31Evaluation.status",
+      "inputSha256": "7c838bc4b90ae7c436f416e4da505b60e6a5abfc4a4fe32ab69312f9e040f4fc"
+    },
+    {
+      "input": "duplicate-id",
+      "expected": "B10_METRIC_DUPLICATE:M02.metricId",
+      "observed": "B10_METRIC_DUPLICATE:M02.metricId",
+      "inputSha256": "e3e014844cedf3fce4c93317f0f3ede197982240d92ecf13bc159eb10e171966"
+    },
+    {
+      "input": "missing-denominator-as-zero",
+      "expected": "B10_METRIC_LAYER_MISMATCH:M01.denominator",
+      "observed": "B10_METRIC_LAYER_MISMATCH:M01.denominator",
+      "inputSha256": "0443e17fb3a528081f70c2dbd25db2790842ed44f94c72c905a47d7629d012aa"
+    },
+    {
+      "input": "engineering-promoted-to-natural",
+      "expected": "B10_METRIC_ROLE:Q01.r31Evaluation.role",
+      "observed": "B10_METRIC_ROLE:Q01.r31Evaluation.role",
+      "inputSha256": "ffee48d2bdbbaee723d79771a1ee6fb05268fc9206249dbfe9eb78fdb104ce4f"
+    },
+    {
+      "input": "no-evidence-pass",
+      "expected": "B10_UNSUPPORTED_PASS:M01.status",
+      "observed": "B10_UNSUPPORTED_PASS:M01.status",
+      "inputSha256": "b7da5c22cd18a13ec60299d12eb9303d0407a95419585587d465cc612437e36e"
+    }
+  ]
+}
