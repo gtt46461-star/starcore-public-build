@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "3278136bdac4c1d5fe6c5b0de07a0005f095063d",
+  "sourceCommit": "e7533f0607c0550515c8324685c18fd38aa3f64c",
   "mode": "RELEASE",
   "fileMap": {
     "app/build/generated/r967/semantic_manifest.json": {
@@ -21,7 +21,7 @@
         "R344-043"
       ],
       "reason": "按原预约、固定校准、原签发和唯一决策入口运行正反例，读回实际决策、结算和拒绝。",
-      "blob": "d932fe1917e476eea2d9f79800841b731bdd89a9"
+      "blob": "92efca3c26949cc1c4c85ec7567d6b3e3f070da4"
     },
     "app/src/androidTest/java/com/ethk3/novaonepro/R344B09QualificationNativeTest.java": {
       "issueIds": [
@@ -36,7 +36,7 @@
         "R344-043"
       ],
       "reason": "沿已有 B06 数值训练与 R958 入口读回冻结，给 B09 独立库提供实际模型。",
-      "blob": "e790157b082a3e94c7f61f10d458ac4e92580d40"
+      "blob": "0bd1aabd3d44329f103b1d0d794c425817f6e695"
     },
     "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java": {
       "issueIds": [
@@ -50,7 +50,7 @@
         "R344-043"
       ],
       "reason": "按原版本事务和语义绑定提供本批候选身份。",
-      "blob": "64edd6db09d33c68c9e38535e7a9605e727d4da5"
+      "blob": "04db7ea9ebbc51dbf0413ce5572b9e3cfb26d762"
     },
     "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java": {
       "issueIds": [
@@ -94,14 +94,14 @@
         "R344-043"
       ],
       "reason": "按原版本事务和语义绑定提供本批候选身份。",
-      "blob": "15012eaaeadd6befe63e98d9917cd4fa03b81a7a"
+      "blob": "df3e5762030dae75dff1bfa82eeb9d6d30c4f434"
     },
     "release/release_manifest.json": {
       "issueIds": [
         "R344-043"
       ],
       "reason": "按原版本事务和语义绑定提供本批候选身份。",
-      "blob": "609e586e8dd47fd2e766558a8227c30dd2334af9"
+      "blob": "86c2eb066fdb18b81c715138d1f3e869ffcadaa9"
     },
     "tools/r342/ci_candidate_tests.py": {
       "issueIds": [
@@ -117,7 +117,7 @@
         "R344-044"
       ],
       "reason": "将实际 Android 命令、签名 APK 和 120 轮搜索账本绑定并重读结果。",
-      "blob": "3b2c6f48e2c6c6feadba9970b67e5c9203ac62d2"
+      "blob": "41371c554630b357ed25baaed43c90c8e81e7133"
     },
     "tools/r344/build_identity.py": {
       "issueIds": [
@@ -140,7 +140,7 @@
         "R344-043"
       ],
       "reason": "按原版本事务和语义绑定提供本批候选身份。",
-      "blob": "a3a707ca6d1298de5a70f9cde4a6e06d7ab6b472"
+      "blob": "6013406b71569f8f7d71912729bfa61a36506284"
     }
   },
   "issues": {

@@ -1,0 +1,29 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B09QualificationNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.R344B09QualificationNativeTest:
+INSTRUMENTATION_STATUS: test=originalR27CalendarAndModernPublisherRejectMissingEvidence
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"batch":"B09","run":"47266110532","sourceCommit":"3278136bdac4c1d5fe6c5b0de07a0005f095063d","sourceTree":"624f405ed1f0055a6d7552c1e8b2706d845ddef4","apkSha256":"47dd19b7719e1676a8ebd4609f3333fdeee906a88ed8deae592028d8e26558e8","case":"publisher-reject","executionId":"2e79e7a79f954349a65b7473a8210e0c","caseId":"B09-publisher-reject","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Readback={"batch":"B09","run":"47266110532","sourceCommit":"3278136bdac4c1d5fe6c5b0de07a0005f095063d","sourceTree":"624f405ed1f0055a6d7552c1e8b2706d845ddef4","apkSha256":"47dd19b7719e1676a8ebd4609f3333fdeee906a88ed8deae592028d8e26558e8","case":"publisher-reject","executionId":"2e79e7a79f954349a65b7473a8210e0c","caseId":"B09-publisher-reject","dataScope":{"role":"ENGINEERING_SYNTHETIC","target":null,"cutoff":null,"databaseIdentity":"b8175cae-db42-4c2b-b68b-b8048d7ffc0a","notApplicableReason":"R27 contract and modern issuer negatives kept in separate scopes"},"readback":{"r27Calendar":"MISSING_LATE_AND_CONFLICTING_OPPORTUNITIES_DO_NOT_COUNT","r27Issuance":"MATHEMATICAL_PASS_WITHOUT_ORIGINALS_IS_INELIGIBLE","shortFormalPrefix":"CP4_GATE_NOT_MET|FUTURE_N","publisherReason":"CP4_LIFETIME_IDENTITY_MISSING","activeCertificates":0}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"batch":"B09","run":"47266110532","sourceCommit":"3278136bdac4c1d5fe6c5b0de07a0005f095063d","sourceTree":"624f405ed1f0055a6d7552c1e8b2706d845ddef4","apkSha256":"47dd19b7719e1676a8ebd4609f3333fdeee906a88ed8deae592028d8e26558e8","case":"publisher-reject","executionId":"2e79e7a79f954349a65b7473a8210e0c","caseId":"B09-publisher-reject","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":5,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B09QualificationNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=originalR27CalendarAndModernPublisherRejectMissingEvidence
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 66.006
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1

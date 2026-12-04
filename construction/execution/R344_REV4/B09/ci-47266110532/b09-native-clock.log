@@ -1,0 +1,29 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B09QualificationNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.R344B09QualificationNativeTest:
+INSTRUMENTATION_STATUS: test=originalCalibrationAndSettlementFencesRejectCrossedIdentity
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"batch":"B09","run":"47266110532","sourceCommit":"3278136bdac4c1d5fe6c5b0de07a0005f095063d","sourceTree":"624f405ed1f0055a6d7552c1e8b2706d845ddef4","apkSha256":"47dd19b7719e1676a8ebd4609f3333fdeee906a88ed8deae592028d8e26558e8","case":"clock","executionId":"90aa8514bf054dd4a96add3f10a62510","caseId":"B09-clock","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Readback={"batch":"B09","run":"47266110532","sourceCommit":"3278136bdac4c1d5fe6c5b0de07a0005f095063d","sourceTree":"624f405ed1f0055a6d7552c1e8b2706d845ddef4","apkSha256":"47dd19b7719e1676a8ebd4609f3333fdeee906a88ed8deae592028d8e26558e8","case":"clock","executionId":"90aa8514bf054dd4a96add3f10a62510","caseId":"B09-clock","dataScope":{"role":"ENGINEERING_SYNTHETIC","target":null,"cutoff":null,"databaseIdentity":null,"notApplicableReason":"temporary isolated in-memory clock and exact terminal original"},"readback":{"scheduledPredrawFence":"EARLY_VISIBLE_BASE_ACCEPTED_AND_LATE_OR_DIRTY_BASE_REJECTED","terminalFence":"WRONG_TRADE_WRONG_LABEL_AND_DUPLICATE_K3_REJECTED"}}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: field173Event={"batch":"B09","run":"47266110532","sourceCommit":"3278136bdac4c1d5fe6c5b0de07a0005f095063d","sourceTree":"624f405ed1f0055a6d7552c1e8b2706d845ddef4","apkSha256":"47dd19b7719e1676a8ebd4609f3333fdeee906a88ed8deae592028d8e26558e8","case":"clock","executionId":"90aa8514bf054dd4a96add3f10a62510","caseId":"B09-clock","event":"CASE_ASSERTIONS_COMPLETE","assertionCount":2,"status":"PASS"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B09QualificationNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=originalCalibrationAndSettlementFencesRejectCrossedIdentity
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 0.017
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1

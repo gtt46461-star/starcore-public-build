@@ -1,0 +1,15 @@
+{
+  "scope": "CI_SIGNED_ORIGINAL_INDEPENDENT_DOWNLOAD",
+  "run": 47266110532,
+  "artifact": 15811046077,
+  "sourceCommit": "3278136bdac4c1d5fe6c5b0de07a0005f095063d",
+  "sourceTree": "624f405ed1f0055a6d7552c1e8b2706d845ddef4",
+  "archiveSha256": "7d67abd59710c6e18e7e4836b3c7975c4e8fbc4e9b247b02f034edcc10feda9f",
+  "apkSha256": "47dd19b7719e1676a8ebd4609f3333fdeee906a88ed8deae592028d8e26558e8",
+  "versionCode": 577311276,
+  "bytes": 30079119,
+  "certificateSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+  "receiptSha256": "a21e8301be257c77542211f394b7ef9786abc41ea573e7d010a4c12b7470e7fb",
+  "aaptSha256": "d309da26e5db4cccb800f82076c113bbe0028250f6caf0702cf9615d6882126c",
+  "signerVerificationSha256": "6f9947fe7165ca174f7c6fe49f76537c4e975e65cf5f27cc351ff89aa6daafc9"
+}
