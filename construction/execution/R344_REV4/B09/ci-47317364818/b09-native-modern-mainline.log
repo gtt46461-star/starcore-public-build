@@ -1,0 +1,77 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R343TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.r952.R343TrainingNativeTest:
+INSTRUMENTATION_STATUS: test=originalModernPublisherReachesTheExactRuntimeAndSettlement
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"batch":"B09","run":"47317364818","sourceCommit":"3fad9b3d698545ebb5b0a6c455f9d40ebb691d3e","sourceTree":"3d73e3648eaf08a94745de2f61b4118ce7a3ea8a","apkSha256":"fe1b7c57e5dc5f84a9be703ae7c7c74863cd527f9d8aae1f463767fb6b0babd3","case":"modern-mainline","executionId":"5041d236dece49ce95a0407baedd1e18","caseId":"B09-modern-mainline","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: r344ModernPhase=FIRST_FORMAL_PAIR|target=202611250784|originalBindings=2
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: r344ModernPhase=FIRST_ORIGINAL_SHADOW_TERMINAL|target=202611250784|settlement=6a83c3824da2581ed7da0fbeae72e02e4fa65d6066c46740799ec95cee1c5e6d
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: r344ModernPhase=ATOM_ORIGINAL|FREQUENCY|{"reason":"ATOM_BINDINGS_VALIDATED","endpoint":"202611251143","proof":"778ddb3193a41e26cbca226de8927d59655d8196301a4bcbbf659ff6b386ebcc","nodes":[{"node":"CP4:n0","reason":"ATOM_BINDING_VALIDATED_AWAIT_CERTIFICATE","paired":300,"coverage":1,"lcb":0.11013855732971763,"early":0.20175992751032645,"recent":0.1923561448773642,"matrix":"25136f4c8aeb08576c1a8c109488ce787d7501123124f96bfedff804b031c3d9","proof":"a088acb8555a6c71d4348459b8b2b45332a871b6e5b3c80ebfe0f813a7980a33"}],"settled":360,"eligible":true}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: r344ModernPhase=ATOM_ORIGINAL|MARKOV|{"reason":"ATOM_BINDINGS_VALIDATED","endpoint":"202611251143","proof":"980ed96e96b43abb943fd3d9132fe46e2432ce0eef57de8d0a7cfcce2b9fda60","nodes":[{"node":"CP4:n0","reason":"ATOM_BINDING_VALIDATED_AWAIT_CERTIFICATE","paired":300,"coverage":1,"lcb":0.10958616780740907,"early":0.20332804063707974,"recent":0.1743102252228645,"matrix":"90e5cefa6e080e1700cb558187b8011238fe3299bbb20315a6762b52019aff35","proof":"20bf70e0d93b99d13875d1499d670303d4cd346f120b5a1b80ba574f475def55"}],"settled":360,"eligible":true}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: r344ModernPhase=FORMAL_PAIRED_FIXTURE|{"peerOnly":93,"primaryOnly":93,"differentMasks":360,"neither":0,"both":174}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R343TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: production expiry reason: expected CERTIFICATE_OUTSIDE_ISSUE_RANGE, got CP4_DOMAIN_READ_ERROR
+	at com.ethk3.novaonepro.Field173NativeEvidence$Checks.require(Field173NativeEvidence.java:43)
+	at com.ethk3.novaonepro.Field173NativeEvidence$Checks.equal(Field173NativeEvidence.java:48)
+	at com.ethk3.novaonepro.R342QualificationTestCases.exerciseAuthorizedModernTrade(R342QualificationTestCases.java:749)
+	at com.ethk3.novaonepro.R342QualificationTestCases.exerciseFormalWindows(R342QualificationTestCases.java:557)
+	at com.ethk3.novaonepro.R342QualificationTestCases.exerciseCompleteCalibration(R342QualificationTestCases.java:291)
+	at com.ethk3.novaonepro.R342QualificationTestCases.captureCalibration(R342QualificationTestCases.java:173)
+	at com.ethk3.novaonepro.R342QualificationTestCases.exerciseModernPublisherAndMainline(R342QualificationTestCases.java:74)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.lambda$originalModernPublisherReachesTheExactRuntimeAndSettlement$7(R343TrainingNativeTest.java:207)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest$$ExternalSyntheticLambda24.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.originalModernPublisherReachesTheExactRuntimeAndSettlement(R343TrainingNativeTest.java:181)
+
+INSTRUMENTATION_STATUS: stream=
+Error in originalModernPublisherReachesTheExactRuntimeAndSettlement(com.ethk3.novaonepro.r952.R343TrainingNativeTest):
+java.lang.AssertionError: production expiry reason: expected CERTIFICATE_OUTSIDE_ISSUE_RANGE, got CP4_DOMAIN_READ_ERROR
+	at com.ethk3.novaonepro.Field173NativeEvidence$Checks.require(Field173NativeEvidence.java:43)
+	at com.ethk3.novaonepro.Field173NativeEvidence$Checks.equal(Field173NativeEvidence.java:48)
+	at com.ethk3.novaonepro.R342QualificationTestCases.exerciseAuthorizedModernTrade(R342QualificationTestCases.java:749)
+	at com.ethk3.novaonepro.R342QualificationTestCases.exerciseFormalWindows(R342QualificationTestCases.java:557)
+	at com.ethk3.novaonepro.R342QualificationTestCases.exerciseCompleteCalibration(R342QualificationTestCases.java:291)
+	at com.ethk3.novaonepro.R342QualificationTestCases.captureCalibration(R342QualificationTestCases.java:173)
+	at com.ethk3.novaonepro.R342QualificationTestCases.exerciseModernPublisherAndMainline(R342QualificationTestCases.java:74)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.lambda$originalModernPublisherReachesTheExactRuntimeAndSettlement$7(R343TrainingNativeTest.java:207)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest$$ExternalSyntheticLambda24.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.originalModernPublisherReachesTheExactRuntimeAndSettlement(R343TrainingNativeTest.java:181)
+
+INSTRUMENTATION_STATUS: test=originalModernPublisherReachesTheExactRuntimeAndSettlement
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 617.151
+There was 1 failure:
+1) originalModernPublisherReachesTheExactRuntimeAndSettlement(com.ethk3.novaonepro.r952.R343TrainingNativeTest)
+java.lang.AssertionError: production expiry reason: expected CERTIFICATE_OUTSIDE_ISSUE_RANGE, got CP4_DOMAIN_READ_ERROR
+	at com.ethk3.novaonepro.Field173NativeEvidence$Checks.require(Field173NativeEvidence.java:43)
+	at com.ethk3.novaonepro.Field173NativeEvidence$Checks.equal(Field173NativeEvidence.java:48)
+	at com.ethk3.novaonepro.R342QualificationTestCases.exerciseAuthorizedModernTrade(R342QualificationTestCases.java:749)
+	at com.ethk3.novaonepro.R342QualificationTestCases.exerciseFormalWindows(R342QualificationTestCases.java:557)
+	at com.ethk3.novaonepro.R342QualificationTestCases.exerciseCompleteCalibration(R342QualificationTestCases.java:291)
+	at com.ethk3.novaonepro.R342QualificationTestCases.captureCalibration(R342QualificationTestCases.java:173)
+	at com.ethk3.novaonepro.R342QualificationTestCases.exerciseModernPublisherAndMainline(R342QualificationTestCases.java:74)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.lambda$originalModernPublisherReachesTheExactRuntimeAndSettlement$7(R343TrainingNativeTest.java:207)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest$$ExternalSyntheticLambda24.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.originalModernPublisherReachesTheExactRuntimeAndSettlement(R343TrainingNativeTest.java:181)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

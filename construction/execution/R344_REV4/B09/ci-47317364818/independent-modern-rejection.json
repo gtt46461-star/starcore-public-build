@@ -1,0 +1,59 @@
+{
+  "run": "47317364818",
+  "artifact": 15833111759,
+  "sourceCommit": "3fad9b3d698545ebb5b0a6c455f9d40ebb691d3e",
+  "apkSha256": "fe1b7c57e5dc5f84a9be703ae7c7c74863cd527f9d8aae1f463767fb6b0babd3",
+  "scope": "DEVICE_ORIGINAL_ONLY",
+  "issue": "R344-043",
+  "failedPhase": "OUT_OF_RANGE_AUTHORITY_DIAGNOSTIC",
+  "originalAtomAdmissions": {
+    "FREQUENCY": {
+      "reason": "ATOM_BINDINGS_VALIDATED",
+      "endpoint": "202611251143",
+      "proof": "778ddb3193a41e26cbca226de8927d59655d8196301a4bcbbf659ff6b386ebcc",
+      "nodes": [
+        {
+          "node": "CP4:n0",
+          "reason": "ATOM_BINDING_VALIDATED_AWAIT_CERTIFICATE",
+          "paired": 300,
+          "coverage": 1,
+          "lcb": 0.11013855732971763,
+          "early": 0.20175992751032645,
+          "recent": 0.1923561448773642,
+          "matrix": "25136f4c8aeb08576c1a8c109488ce787d7501123124f96bfedff804b031c3d9",
+          "proof": "a088acb8555a6c71d4348459b8b2b45332a871b6e5b3c80ebfe0f813a7980a33"
+        }
+      ],
+      "settled": 360,
+      "eligible": true
+    },
+    "MARKOV": {
+      "reason": "ATOM_BINDINGS_VALIDATED",
+      "endpoint": "202611251143",
+      "proof": "980ed96e96b43abb943fd3d9132fe46e2432ce0eef57de8d0a7cfcce2b9fda60",
+      "nodes": [
+        {
+          "node": "CP4:n0",
+          "reason": "ATOM_BINDING_VALIDATED_AWAIT_CERTIFICATE",
+          "paired": 300,
+          "coverage": 1,
+          "lcb": 0.10958616780740907,
+          "early": 0.20332804063707974,
+          "recent": 0.1743102252228645,
+          "matrix": "90e5cefa6e080e1700cb558187b8011238fe3299bbb20315a6762b52019aff35",
+          "proof": "20bf70e0d93b99d13875d1499d670303d4cd346f120b5a1b80ba574f475def55"
+        }
+      ],
+      "settled": 360,
+      "eligible": true
+    }
+  },
+  "reason": "production expiry reason: expected CERTIFICATE_OUTSIDE_ISSUE_RANGE, got CP4_DOMAIN_READ_ERROR",
+  "archiveSha256": "3d8dc8aa2bff59b8c4a728f3de1fb385d3f0ff8ee2e3e5688ac954b3eb35bfc6",
+  "originals": {
+    "b09-preflight-after.txt": "1021023fbf08c62cc062bd4a60f62bd50eeeda7b2a71a262523c89f075269492",
+    "b09-preflight-installed.txt": "1ee43d7af3eba196c90fa64febe5b41998789fd2482867eaf3c77dc47c7f10b2",
+    "b09-native-modern-mainline.log": "7ef8ebe40bd69faa4a7c4eff88e9536c4a1c328b745fe6f63eb9a51cfd0e8f63",
+    "b09-native-readbacks.json": "93fe524f55ff18a5478af2b19cdee9eb56944a830090dea7df1972e98dd96757"
+  }
+}

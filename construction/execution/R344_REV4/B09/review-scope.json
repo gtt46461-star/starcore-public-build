@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "3fad9b3d698545ebb5b0a6c455f9d40ebb691d3e",
+  "sourceCommit": "d609e61eb8992570c2c5738ee93b5ea320bea2a5",
   "mode": "RELEASE",
   "fileMap": {
     "app/build/generated/r967/semantic_manifest.json": {
@@ -7,21 +7,21 @@
         "R344-043"
       ],
       "reason": "按原版本事务和语义绑定提供本批候选身份。",
-      "blob": "561259dcf9d9aa6f507e09ebb959a7fc66ecfc9a"
+      "blob": "d523aa657e469304b72aa68449b9112623f7df44"
     },
     "app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java": {
       "issueIds": [
         "R344-043"
       ],
       "reason": "按原版本事务和语义绑定提供本批候选身份。",
-      "blob": "21ad28cb975488a14da2c0ce505bb68dd8afe43f"
+      "blob": "0d9ffb086fd7910384deedfda7216d2538cf8f5f"
     },
     "app/src/androidTest/java/com/ethk3/novaonepro/R342QualificationTestCases.java": {
       "issueIds": [
         "R344-043"
       ],
       "reason": "按原预约、固定校准、原签发和唯一决策入口运行正反例，读回实际决策、结算和拒绝。",
-      "blob": "572dd85b65d7d55c17276da1d2113119d8eeb5aa"
+      "blob": "ef20511ece9f2b07c61e6a932d8a0f9025c63136"
     },
     "app/src/androidTest/java/com/ethk3/novaonepro/R344B09QualificationNativeTest.java": {
       "issueIds": [
@@ -50,7 +50,7 @@
         "R344-043"
       ],
       "reason": "按原版本事务和语义绑定提供本批候选身份。",
-      "blob": "ae9c003373d4ff4141b0600617d5cbc75fb3c032"
+      "blob": "004a13296137617ae9a2a1821617ec4dd77b4fd9"
     },
     "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java": {
       "issueIds": [
@@ -66,7 +66,7 @@
         "R344-044"
       ],
       "reason": "回归原 R27 机会数与校准误差边界。",
-      "blob": "1c4647474df78349f25b1b49adc3176fea9cc08d"
+      "blob": "8fdbed05db93e40ea20654ecd71ae31062b18929"
     },
     "release/field211_execution_policy.json": {
       "issueIds": [
@@ -87,21 +87,21 @@
         "R344-043"
       ],
       "reason": "按原版本事务和语义绑定提供本批候选身份。",
-      "blob": "a0d5b4148e84c1172bc828f07ee277c5dcdd1371"
+      "blob": "76a06b1d14b746016253e69e4ddf830d61ffcf06"
     },
     "release/release_identity.properties": {
       "issueIds": [
         "R344-043"
       ],
       "reason": "按原版本事务和语义绑定提供本批候选身份。",
-      "blob": "465c52cbcf5a0f7d04bed8cfb0ec5805f6c0ae57"
+      "blob": "e370f3c930df2c0ae5e53094c351797b30b0d46b"
     },
     "release/release_manifest.json": {
       "issueIds": [
         "R344-043"
       ],
       "reason": "按原版本事务和语义绑定提供本批候选身份。",
-      "blob": "051725b6f6d28f011cd6481ceef4f0142365543e"
+      "blob": "af4f020a9ee7dcd83f5ac19faf1f9f43a907d333"
     },
     "tools/r342/ci_candidate_tests.py": {
       "issueIds": [
@@ -140,7 +140,7 @@
         "R344-043"
       ],
       "reason": "按原版本事务和语义绑定提供本批候选身份。",
-      "blob": "aaa9a8b33cc95aee52aa8c7db8598d9d31d91545"
+      "blob": "d9d6145143219e421efb466dbc547cdefcf1311a"
     },
     "app/src/main/java/com/ethk3/novaonepro/CandidateCalibrationR932.java": {
       "issueIds": [
@@ -155,6 +155,13 @@
       ],
       "reason": "修复已合格 R82 模型到原 CP4 正式窗口的编码读取，保留模型、时间、质量及统计门。",
       "blob": "89e7d8c0e9dd8e2379271390e4622d004321a4a6"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ResearchPlatformStoreR929.java": {
+      "issueIds": [
+        "R344-043"
+      ],
+      "reason": "有效期与撤销由原授权入口优先读回，保留域证据、签名、数学门槛和最终存储授权复核。",
+      "blob": "82eabe7dac4b8a1d1be37ec4d291de474dfad76a"
     }
   },
   "issues": {
@@ -162,7 +169,7 @@
       "originIds": [
         "ST14"
       ],
-      "observedChange": "消除 raw CAL 到正式窗口的反向门控，新增独立设备原件，保留原证书与授权门槛。 原窗口事务保留同一写入入口，并沿 F01 原样传递拒绝和回滚原因。 278 签名设备确认旧校准编码在首个正式窗口回滚。原读入口接入当前合格 R82 模型并保留原冻结与资格合同。 279 读回两套正式窗口的当前编码绑定，原发布者等待矩阵。验证夹具经原赛前影子和结算入口为正式机会生成真实终态，再由现有矩阵所有者消费。 280 两模型各 360 期和 32 矩阵原件通过读回，原证书因校准与多样性分别拒绝。281 正例使用相同位置的独立频率与马尔可夫图、赛前冻结后生成的隔离配对检验输入，原资格公式和门槛保持。 281 的两组窗口校准、多样性和矩阵原件已推进到原子消融门禁。282 正向控制使用由现有训练与冻结入口注册的两个真实单原子数值图，读回每个原子同一终点的原研究、矩阵与区间证明，仍由原发布者判定。 282 设备夹具因首批历史时间离当前太近导致 21 行恢复间隔不足。283 给初始历史留出固定时间余量，保留后续冻结和结算时间条件。 283 已通过历史顺序，Android 测试夹具的 Optional 无参方法在签名包的核心兼容库缺失。284 使用设备兼容的既有调用。 重开 283 APK 字节并检查 DEX，两个 Optional.orElseThrow 重载都未打包；284 用直接查询替代 Optional 调用。 284 已越过 Optional 错，但设备原件记录控制图构造试写不可变图。285 在测试夹具复制两层图结构再构建，生产解析器原件保留。",
+      "observedChange": "消除 raw CAL 到正式窗口的反向门控，新增独立设备原件，保留原证书与授权门槛。 原窗口事务保留同一写入入口，并沿 F01 原样传递拒绝和回滚原因。 278 签名设备确认旧校准编码在首个正式窗口回滚。原读入口接入当前合格 R82 模型并保留原冻结与资格合同。 279 读回两套正式窗口的当前编码绑定，原发布者等待矩阵。验证夹具经原赛前影子和结算入口为正式机会生成真实终态，再由现有矩阵所有者消费。 280 两模型各 360 期和 32 矩阵原件通过读回，原证书因校准与多样性分别拒绝。281 正例使用相同位置的独立频率与马尔可夫图、赛前冻结后生成的隔离配对检验输入，原资格公式和门槛保持。 281 的两组窗口校准、多样性和矩阵原件已推进到原子消融门禁。282 正向控制使用由现有训练与冻结入口注册的两个真实单原子数值图，读回每个原子同一终点的原研究、矩阵与区间证明，仍由原发布者判定。 282 设备夹具因首批历史时间离当前太近导致 21 行恢复间隔不足。283 给初始历史留出固定时间余量，保留后续冻结和结算时间条件。 283 已通过历史顺序，Android 测试夹具的 Optional 无参方法在签名包的核心兼容库缺失。284 使用设备兼容的既有调用。 重开 283 APK 字节并检查 DEX，两个 Optional.orElseThrow 重载都未打包；284 用直接查询替代 Optional 调用。 284 已越过 Optional 错，但设备原件记录控制图构造试写不可变图。285 在测试夹具复制两层图结构再构建，生产解析器原件保留。 285 原子两组各 300 对通过，原发布器两张证书进入唯一决策与正常结算，最后在过期反例将期限拒绝表述成域查询失败。286 在原授权器读取同一条证书的期限和撤销，优先返回明确拒绝原因，合法目标仍执行原域、证书依赖和最终授权复核。",
       "productionMethods": [
         "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java::captureOneCP12",
         "app/src/main/java/com/ethk3/novaonepro/CandidateCalibrationR932.java::captureOrPredict",
@@ -176,7 +183,9 @@
         "app/src/main/java/com/ethk3/novaonepro/DecisionGateEngine.java::decideV51B12",
         "app/src/main/java/com/ethk3/novaonepro/CandidateCalibrationR932.java::fitModel",
         "app/src/main/java/com/ethk3/novaonepro/ResearchGatePlanR967.java::registerFormalExperiment",
-        "app/src/main/java/com/ethk3/novaonepro/ResearchGatePlanR967.java::acceptsCalibrationCodec"
+        "app/src/main/java/com/ethk3/novaonepro/ResearchGatePlanR967.java::acceptsCalibrationCodec",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchPlatformStoreR929.java::outsideCertificateIssueRange",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchPlatformStoreR929.java::authorizeStored"
       ],
       "retainedDependencies": [
         "app/src/main/java/com/ethk3/novaonepro/SettlementEngine.java::settleFastByLatestDraw",
