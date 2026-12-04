@@ -1,0 +1,7 @@
+CHECK constraint failed: population BETWEEN 8 AND 64
+{"earlier": [], "later": [], "other": []}
+Traceback (most recent call last):
+  File "/tmp/r344-b08-272-population/verify_f15_query.py", line 29, in <module>
+    r=observed();print(json.dumps(r));assert r=={'earlier':[(125,None)],'later':[(130,0)],'other':[(125,1)]}
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

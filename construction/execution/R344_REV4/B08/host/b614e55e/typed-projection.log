@@ -1,0 +1,5 @@
+{"case":"(freq 1 32)","completeBlocks":7,"dataset":"e6f2843ad69b94a0c1f1ad7060d179e8d2299306472b0f4c2958f05137b8d279","evaluated":448,"lower95":0.2686764401320823,"mean":0.28323410374974917,"upper95":0.297791767367416}
+{"case":"(neg (freq 1 32))","completeBlocks":7,"dataset":"e6f2843ad69b94a0c1f1ad7060d179e8d2299306472b0f4c2958f05137b8d279","evaluated":448,"lower95":-0.08417955376155462,"mean":-0.08210814694870154,"upper95":-0.08003674013584847}
+F15 typed projection committed population=8 evaluated=8 status=DONE items=5
+ACTUAL_GATE 3400 0.994725209 threshold 0.9963309642 valid true warmup 1500 shared.t 3400 t 3400 subs 5
+{"case":"bounded F15 action","genome":"7295eee07f1513bb1932eeec2103a981ad2231b4440973fe6abbbef874601ec3","mask":517,"matrixSha256":"63d1bf8c364477008ab3e3e8edf48748a5319957a6c6a92d0a5e433e86656ff7","position":1,"sequence":3401}

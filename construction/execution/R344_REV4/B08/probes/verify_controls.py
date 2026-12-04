@@ -24,6 +24,7 @@ def run(command, log, cwd=app, *, expect_success=True):
     return result.returncode
 
 py=[sys.executable,'-B']
+run(py+[probes/'verify_f15_query.py',app],'b08-f15-checkpoint-sql.log')
 run(py+[probes/'cancel_campaign_entry.py',app,output.parent/'build/CI_BUILD_RECEIPT.json'],'b02-cancel-campaign-entry.log')
 run(py+[plan/'validation/test_batch_guard.py','--result-json',output/'guard-regressions.json'],'guard-regressions.log')
 run(py+[probes/'current_semantics.py',app,plan],'current-semantics.log')

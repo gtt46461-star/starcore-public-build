@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "31bf76347697e5c7d75da70dc9dda72cbdb83122",
+  "sourceCommit": "4716a4952577121bc12e7cbfe27cdc8e5cce2604",
   "mode": "RELEASE",
   "issues": {
     "R344-036": {
@@ -36,7 +36,7 @@
       "originIds": [
         "CV06"
       ],
-      "observedChange": "普通矩阵在可用依赖上按注册轮转。保留反事实原配对入口。SU2 完成的 F15 按提交后实际可见时间绑定同一 genome，未结算时保留游标，并行更新核对原游标。工程验收用原 1500 期校准暖机和 3400 期隔离训练数据验证 F15，缺少蒸馏样本时保留等待原因。",
+      "observedChange": "普通矩阵在可用依赖上按注册轮转。保留反事实原配对入口。SU2 完成的 F15 按提交后实际可见时间绑定同一 genome，未结算时保留游标，并行更新核对原游标。工程验收使用 3400 期隔离输入、1500 期校准暖机及真实的 8 个体选举。冻结查询匹配显式整数检查点，未结算状态保留等待原因，完成后读回同一模型的结算。",
       "productionMethods": [
         "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixResearchR30R1.java::produceOrdinary",
         "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixResearchR30R1.java::step",
@@ -54,7 +54,7 @@
         "CV07",
         "CV12"
       ],
-      "observedChange": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。表页从同一 SQL 快照分别读取保留、来源可归属、筛选匹配和实际返回行数，按实际页起点导航。保留原两页、图表 ID 和逐项历史状态。",
+      "observedChange": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。16 个逻辑表逐表核对保留、来源可归属、筛选匹配和实际返回行数，按实际页起点导航。保留原两页、图表 ID 和逐项历史状态。",
       "productionMethods": [
         "app/src/main/java/com/ethk3/novaonepro/ChartsActivityR83.java::load",
         "app/src/main/java/com/ethk3/novaonepro/ChartsActivityR83.java::addPanel",
@@ -112,7 +112,7 @@
         "R344-041",
         "R344-042"
       ],
-      "blob": "e136b837c510d808e4ee563914b5abe806bf359e"
+      "blob": "b44e6f149f46721452609ff75893b9f4f15ff426"
     },
     "app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java": {
       "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
@@ -125,7 +125,7 @@
         "R344-041",
         "R344-042"
       ],
-      "blob": "982c349c6015c98e50fb6c402d3b81b9f2bf5ae1"
+      "blob": "8319c9ea5e045c7bfde120510bdf7061c10af0fc"
     },
     "app/src/androidTest/java/com/ethk3/novaonepro/R344B08MatrixNativeTest.java": {
       "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
@@ -151,7 +151,7 @@
         "R344-041",
         "R344-042"
       ],
-      "blob": "7547614ced3d58211c95d0859c123875f51845da"
+      "blob": "1bcadfbca62f05baa676db5e29881f5aec0a1096"
     },
     "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R344SettlementProjectionTest.java": {
       "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
@@ -167,7 +167,7 @@
       "blob": "d20f88f8f60ee43fa13b4fbb40c6b9ea30984147"
     },
     "app/src/main/java/com/ethk3/novaonepro/ChartsActivityR83.java": {
-      "reason": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。表页从同一 SQL 快照分别读取保留、来源可归属、筛选匹配和实际返回行数，按实际页起点导航。保留原两页、图表 ID 和逐项历史状态。",
+      "reason": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。16 个逻辑表逐表核对保留、来源可归属、筛选匹配和实际返回行数，按实际页起点导航。保留原两页、图表 ID 和逐项历史状态。",
       "issueIds": [
         "R344-039"
       ],
@@ -184,31 +184,31 @@
         "R344-041",
         "R344-042"
       ],
-      "blob": "9c3437ddf302adfde3670d659a77c4d789822ce8"
+      "blob": "7f15a181ba1ee7816865bdd67bf16ea34fca3951"
     },
     "app/src/main/java/com/ethk3/novaonepro/ResearchTablesActivityR31.java": {
-      "reason": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。表页从同一 SQL 快照分别读取保留、来源可归属、筛选匹配和实际返回行数，按实际页起点导航。保留原两页、图表 ID 和逐项历史状态。",
+      "reason": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。16 个逻辑表逐表核对保留、来源可归属、筛选匹配和实际返回行数，按实际页起点导航。保留原两页、图表 ID 和逐项历史状态。",
       "issueIds": [
         "R344-039"
       ],
       "blob": "03a06d3a7fd3e8f39970c3d31d72d40fa2992284"
     },
     "app/src/main/java/com/ethk3/novaonepro/ResearchVisualDataR82.java": {
-      "reason": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。表页从同一 SQL 快照分别读取保留、来源可归属、筛选匹配和实际返回行数，按实际页起点导航。保留原两页、图表 ID 和逐项历史状态。",
+      "reason": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。16 个逻辑表逐表核对保留、来源可归属、筛选匹配和实际返回行数，按实际页起点导航。保留原两页、图表 ID 和逐项历史状态。",
       "issueIds": [
         "R344-039"
       ],
       "blob": "12d97c5954fe246089fdd99e155483f53156a833"
     },
     "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchActivityR30R1.java": {
-      "reason": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。表页从同一 SQL 快照分别读取保留、来源可归属、筛选匹配和实际返回行数，按实际页起点导航。保留原两页、图表 ID 和逐项历史状态。",
+      "reason": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。16 个逻辑表逐表核对保留、来源可归属、筛选匹配和实际返回行数，按实际页起点导航。保留原两页、图表 ID 和逐项历史状态。",
       "issueIds": [
         "R344-039"
       ],
       "blob": "8bfc142613d419e6171c6ad3996e9f4258534045"
     },
     "app/src/main/java/com/ethk3/novaonepro/r952/ResearchChartViewR82.java": {
-      "reason": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。表页从同一 SQL 快照分别读取保留、来源可归属、筛选匹配和实际返回行数，按实际页起点导航。保留原两页、图表 ID 和逐项历史状态。",
+      "reason": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。16 个逻辑表逐表核对保留、来源可归属、筛选匹配和实际返回行数，按实际页起点导航。保留原两页、图表 ID 和逐项历史状态。",
       "issueIds": [
         "R344-039"
       ],
@@ -236,32 +236,32 @@
       "blob": "a1e3e4a1af5160b891ddc7ec0de8fc42bf300e61"
     },
     "app/src/main/java/com/ethk3/novaonepro/strategyv2/LegacyGenerationR26.java": {
-      "reason": "普通矩阵在可用依赖上按注册轮转。保留反事实原配对入口。SU2 完成的 F15 按提交后实际可见时间绑定同一 genome，未结算时保留游标，并行更新核对原游标。工程验收用原 1500 期校准暖机和 3400 期隔离训练数据验证 F15，缺少蒸馏样本时保留等待原因。",
+      "reason": "普通矩阵在可用依赖上按注册轮转。保留反事实原配对入口。SU2 完成的 F15 按提交后实际可见时间绑定同一 genome，未结算时保留游标，并行更新核对原游标。工程验收使用 3400 期隔离输入、1500 期校准暖机及真实的 8 个体选举。冻结查询匹配显式整数检查点，未结算状态保留等待原因，完成后读回同一模型的结算。",
       "issueIds": [
         "R344-038"
       ],
       "blob": "a36062c60f152ef61372808570a345c903038f18"
     },
     "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixResearchR30R1.java": {
-      "reason": "普通矩阵在可用依赖上按注册轮转。保留反事实原配对入口。SU2 完成的 F15 按提交后实际可见时间绑定同一 genome，未结算时保留游标，并行更新核对原游标。工程验收用原 1500 期校准暖机和 3400 期隔离训练数据验证 F15，缺少蒸馏样本时保留等待原因。",
+      "reason": "普通矩阵在可用依赖上按注册轮转。保留反事实原配对入口。SU2 完成的 F15 按提交后实际可见时间绑定同一 genome，未结算时保留游标，并行更新核对原游标。工程验收使用 3400 期隔离输入、1500 期校准暖机及真实的 8 个体选举。冻结查询匹配显式整数检查点，未结算状态保留等待原因，完成后读回同一模型的结算。",
       "issueIds": [
         "R344-038"
       ],
       "blob": "c5367ebd7dbec897a625a179a3d4a90468203007"
     },
     "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixSnapshotSU2.java": {
-      "reason": "普通矩阵在可用依赖上按注册轮转。保留反事实原配对入口。SU2 完成的 F15 按提交后实际可见时间绑定同一 genome，未结算时保留游标，并行更新核对原游标。工程验收用原 1500 期校准暖机和 3400 期隔离训练数据验证 F15，缺少蒸馏样本时保留等待原因。",
+      "reason": "普通矩阵在可用依赖上按注册轮转。保留反事实原配对入口。SU2 完成的 F15 按提交后实际可见时间绑定同一 genome，未结算时保留游标，并行更新核对原游标。工程验收使用 3400 期隔离输入、1500 期校准暖机及真实的 8 个体选举。冻结查询匹配显式整数检查点，未结算状态保留等待原因，完成后读回同一模型的结算。",
       "issueIds": [
         "R344-038"
       ],
       "blob": "1edf9f3be7d6e3321fbb6c55ebebe2f0618c981f"
     },
     "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixStoreSU2.java": {
-      "reason": "普通矩阵在可用依赖上按注册轮转。保留反事实原配对入口。SU2 完成的 F15 按提交后实际可见时间绑定同一 genome，未结算时保留游标，并行更新核对原游标。工程验收用原 1500 期校准暖机和 3400 期隔离训练数据验证 F15，缺少蒸馏样本时保留等待原因。",
+      "reason": "普通矩阵在可用依赖上按注册轮转。保留反事实原配对入口。SU2 完成的 F15 按提交后实际可见时间绑定同一 genome，未结算时保留游标，并行更新核对原游标。工程验收使用 3400 期隔离输入、1500 期校准暖机及真实的 8 个体选举。冻结查询匹配显式整数检查点，未结算状态保留等待原因，完成后读回同一模型的结算。",
       "issueIds": [
         "R344-038"
       ],
-      "blob": "cace9c25a332e3e60567c31f05491ef73315f2c6"
+      "blob": "216ffb1b91e69160fa47f470474d48ab5afabc33"
     },
     "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java": {
       "reason": "在原演化预算事务关联前一代 R08/R09 的来源与下一代实际家族调用和专家选择，按运行、角色、数据、版本和动作原件核对。",
@@ -301,7 +301,7 @@
       "blob": "36292aae9f7727ec0553735612d4d742973e396e"
     },
     "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchTableAdaptersR30R1.java": {
-      "reason": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。表页从同一 SQL 快照分别读取保留、来源可归属、筛选匹配和实际返回行数，按实际页起点导航。保留原两页、图表 ID 和逐项历史状态。",
+      "reason": "旧图和研究视图按图形类型统计真实画笔输出、可绘数据和来源。16 个逻辑表逐表核对保留、来源可归属、筛选匹配和实际返回行数，按实际页起点导航。保留原两页、图表 ID 和逐项历史状态。",
       "issueIds": [
         "R344-039"
       ],
@@ -357,7 +357,7 @@
         "R344-041",
         "R344-042"
       ],
-      "blob": "56ebe593789604ccc2493fa742c029c81c305031"
+      "blob": "26a74030e0678200c92f783fdf91d613b05b4c2a"
     },
     "release/release_identity.properties": {
       "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
@@ -370,7 +370,7 @@
         "R344-041",
         "R344-042"
       ],
-      "blob": "b9e1305b0ac51f270af74ca752743a4d05215097"
+      "blob": "dbbdc45186a351d08c39e464b9b6780e2b86cad0"
     },
     "release/release_manifest.json": {
       "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
@@ -383,7 +383,7 @@
         "R344-041",
         "R344-042"
       ],
-      "blob": "fe04d70f3b1b2c83bb6cf07e29765db51aa05433"
+      "blob": "9ff5505b0e90b51d194b9b0d394e7f5fd3ad090b"
     },
     "tools/r342/ci_candidate_tests.py": {
       "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
@@ -409,7 +409,7 @@
         "R344-041",
         "R344-042"
       ],
-      "blob": "3720b3233ede2e7d7e2ccb249b2db8946922084f"
+      "blob": "cf5f5d6b03287e7a309256420b0b69f173eead54"
     },
     "tools/r344/build_identity.py": {
       "reason": "本批签名构建绑定、检查执行器、版本事务或变更语义校验。",
@@ -448,7 +448,7 @@
         "R344-041",
         "R344-042"
       ],
-      "blob": "08c375d70eb1a55cffae045ea72bd961e426b7f1"
+      "blob": "486405a23b6e21a65518970c71873567faafd7b5"
     }
   }
 }

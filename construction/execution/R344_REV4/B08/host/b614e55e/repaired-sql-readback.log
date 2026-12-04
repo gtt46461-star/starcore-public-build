@@ -1,0 +1,3 @@
+CHECK constraint failed: population BETWEEN 8 AND 64
+{"earlier": [[125, null]], "later": [[130, 0]], "other": [[125, 1]]}
+Committed settlement reopened on its original checkpoint

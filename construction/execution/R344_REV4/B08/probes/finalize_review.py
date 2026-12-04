@@ -48,7 +48,7 @@ case_refs=b08_matrix_cases.POLARITY
 control_refs = {
     "CTRL-01": ["rev4-dispatch.json", "guard-regressions.json"],
     "CTRL-02": ["field211-case-catalog.json", "guard-regressions.json"],
-    "CTRL-03": ["field211-cases.json", "batch-receipt.json", "b08-projections.json", "b08-matrix-junit.xml", "b07-evolution-junit.xml"],
+    "CTRL-03": ["field211-cases.json", "batch-receipt.json", "b08-projections.json", "b08-matrix-junit.xml", "b07-evolution-junit.xml", "b08-f15-checkpoint-sql.log"],
     "CTRL-04": ["rev4-dispatch.json", "b02-field211-predecessor-upgrade.json", "b02-upgrade-checksum-rejected.json"],
     "CTRL-05": ["batch-receipt.json", "field211-b01-pressure.json"],
     "CTRL-06": ["dispatch-recovery.json", "rev4-dispatch.json", "guard-regressions.json"],

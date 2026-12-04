@@ -1,0 +1,62 @@
+{
+  "cases": [
+    {
+      "case": "su2",
+      "id": "15788896838",
+      "zipSha256": "87d37f1c6681d75955d130c2ab3591d7248494f6045210f8d9e857f9ecb6fc1e",
+      "logSha256": "93c01cec3f845587d1946cdcf4cf651e010de6ae3dd72123055e520415bb8d8d",
+      "result": "FIELD211_B01_INSTRUMENTATION_FAILED",
+      "failure": [
+        "INSTRUMENTATION_STATUS: stack=com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=B08_SU2_BOUNDED_CAMPAIGN|category=INTEGRITY|phase=END|commitOutcome=ROLLED_BACK",
+        "at com.ethk3.novaonepro.strategyv2.R344ConfirmationProjectionTest.verifyElectedMatrix(R344ConfirmationProjectionTest.java:111)",
+        "at com.ethk3.novaonepro.R344B08MatrixNativeTest.lambda$electedF15ConsumesOnlyItsOwnSettledCheckpoint$20(R344B08MatrixNativeTest.java:559)",
+        "at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)",
+        "at com.ethk3.novaonepro.R344B08MatrixNativeTest.electedF15ConsumesOnlyItsOwnSettledCheckpoint(R344B08MatrixNativeTest.java:554)"
+      ]
+    },
+    {
+      "case": "matrices",
+      "id": "15788081621",
+      "zipSha256": "4ebb62b6e6671518995ef545711f110dc1896a0793d66e4f38f9cd9d92319f24",
+      "logSha256": "9ea2300cd4ffca0e898a7edbaf095978dfda808d55e47c1e6064e2395c77563c",
+      "result": "PASS"
+    },
+    {
+      "case": "atom",
+      "id": "15786729475",
+      "zipSha256": "233155c870b643590a5a43c7ccf4a550ebbce83920d820da9e7ca874069748e6",
+      "logSha256": "3111156e9794ea16ccaf21e7b947992d0122b7182214b8ab308de6ee9aedc7f0",
+      "result": "PASS"
+    },
+    {
+      "case": "gallery-current",
+      "id": "15786813519",
+      "zipSha256": "90f503dc5fb4a9deffe82355f69165f96c17c62e1b9ebd7ebcb7c4f7076ebf52",
+      "logSha256": "0d99cf821ac9f179aac9aa04ca7e9afe06236661371638f66076b4bd050adb60",
+      "result": "PASS"
+    },
+    {
+      "case": "chart-kinds",
+      "id": "15787477119",
+      "zipSha256": "1345a82960d0f4677ba7815a960955167f9038082e21b4337d2c24b3a76a51eb",
+      "logSha256": "5771c087db53fc67ac3407c90bb3fa4246cc3828ab04d0024b376eb8deb39fa7",
+      "result": "PASS"
+    },
+    {
+      "case": "allocation",
+      "id": "15788535652",
+      "zipSha256": "11048e5ff4818d341d778127c09c65e1e60000ebccea7fa72e249445fddcf4c5",
+      "logSha256": "9f0f3ab275c7a734ca32a365f18ae938bbd84733c0a6f1236ab6d4ff1d647d49",
+      "result": "PASS"
+    },
+    {
+      "case": "gallery-rejected",
+      "id": "15786703884",
+      "zipSha256": "c360dc056ff8e226430c17c004adcd3b9ffa5392bffd7878f40e1374d915e7e0",
+      "logSha256": "f9a3c226db8b0d5b77b983baa21081aa00ba277236acafff5c678e74cd4bcd5f",
+      "result": "PASS"
+    }
+  ],
+  "scope": "CLOSED_SIGNED_DEVICE_CASES_AT_REBUILD",
+  "supersededByVersion": 577311273
+}
