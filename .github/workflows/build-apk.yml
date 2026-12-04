@@ -644,6 +644,8 @@ jobs:
         run: |
           set -euo pipefail
           exec > >(tee "$RUNNER_TEMP/engineering/b10-emulator-sdk-install.log") 2>&1
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libpulse0
           sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           for attempt in 1 2 3; do
             echo "Android emulator SDK installation attempt $attempt"
