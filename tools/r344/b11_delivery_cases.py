@@ -42,7 +42,7 @@ CASES = {
     'modern-mainline': qualification.METHODS['modern-mainline'],
     'coverage-timeline': coverage.METHOD,
 }
-HEX = re.compile(r'[a-f0-9]{64}')
+RECOVERY_REQUESTS = {'B01':'hosted-recovery-request.json','B07':'review-recovery-request.json'}
 
 
 def git(*args):
@@ -126,6 +126,21 @@ def read_previous_receipts(ledger_commit, prior, source):
                     == 'DOWNLOADED_AND_REOPENED_BY_EXISTING_PUBLICATION_OWNER', 'B11_PRIOR_PUBLIC_READBACK:' + batch)
             record.update(dispatchCommit=review['dispatchCommit'], reviewSha256=acceptance['reviewSha256'],
                           candidateSha256=checked['candidateSha256'], reviewPath=path + '/batch-review.json')
+            if batch in RECOVERY_REQUESTS:
+                request_raw = git('show',f'{ledger_commit}:{path}/{RECOVERY_REQUESTS[batch]}')
+                request = json.loads(request_raw)
+                require(request['sourceCommit']==commit and request['originalBuildRun']==acceptance['ciRun']
+                        and request['buildDispatchCommit']==review['dispatchCommit'], 'B11_RECOVERED_BUILD_IDENTITY:' + batch)
+                if batch == 'B01':
+                    writer = json.loads(git('show',f'{ledger_commit}:{path}/hosted/accepted-writer.json'))
+                    require(writer['acceptanceSha256']==state['acceptanceSha256'], 'B11_B01_RECOVERY_WRITER')
+                    publication = str(writer['publicationRun'])
+                else:
+                    written_check = git('log','-1','--format=%s',ledger_commit,'--',path+'/check.json').decode().strip()
+                    recovery_run = re.search(r'in build '+re.escape(acceptance['ciRun'])+r', publication ([0-9]+)$',written_check)
+                    require(recovery_run and request['apkSha256']==acceptance['apkSha256'], 'B11_B07_RECOVERY_CHECK')
+                    publication = recovery_run[1]
+                record['recovery'] = dict(publicationRun=publication, requestSha256=hashlib.sha256(request_raw).hexdigest())
             for card, detail in review['issues'].items():
                 owners = {}
                 for method in detail['productionMethods']:
@@ -190,11 +205,31 @@ def download_history(prior, ancestry, directory, tools):
         identity = signed_apk(path, ancestry[batch], tools)
         row = dict(identity,url=url,downloadCommand=argv,downloadExitCode=0)
         if batch != 'B00':
-            api = ['gh','api',f'repos/{PROJECT}/actions/runs/{ancestry[batch]["ciRun"]}']
+            record = ancestry[batch]
+            api = ['gh','api',f'repos/{PROJECT}/actions/runs/{record["ciRun"]}']
             workflow = json.loads(subprocess.check_output(api))
-            require(workflow['head_sha']==ancestry[batch]['dispatchCommit'] and workflow['conclusion']=='success'
-                    and workflow['head_branch']=='construction/r27-20261028', 'B11_DISPATCH_RUN:' + batch)
-            row.update(runCommand=api,dispatchCommit=workflow['head_sha'],workflowStatus=workflow['conclusion'])
+            require(workflow['head_sha']==record['dispatchCommit'] and workflow['head_branch']=='construction/r27-20261028',
+                    'B11_DISPATCH_RUN:' + batch)
+            row.update(runCommand=api,dispatchCommit=workflow['head_sha'],originalWorkflowStatus=workflow['conclusion'])
+            if 'recovery' in record:
+                jobs = json.loads(subprocess.check_output(api[:-1]+[api[-1]+'/jobs']))['jobs']
+                require(any(j['name']=='r342-candidate-build' and j['conclusion']=='success' for j in jobs),
+                        'B11_RECOVERY_ORIGINAL_BUILD:' + batch)
+                publication = record['recovery']['publicationRun']
+                published = json.loads(subprocess.check_output(['gh','api',f'repos/{PROJECT}/actions/runs/{publication}']))
+                require(published['head_branch']=='construction/r27-20261028' and published['conclusion']=='success',
+                        'B11_RECOVERY_PUBLICATION_RUN:' + batch)
+                request_url = f'repos/{PROJECT}/contents/.github/r342-release-request.json?ref={published["head_sha"]}'
+                request_asset = json.loads(subprocess.check_output(['gh','api',request_url]))
+                request = json.loads(base64.b64decode(request_asset['content']))
+                require(request['source']==record['sourceCommit'] and str(request['recoveryBuild'])==record['ciRun']
+                        and request['repairBatch']==batch, 'B11_RECOVERY_ORIGINAL_REQUEST:' + batch)
+                row.update(publicationRun=publication,publicationDispatchCommit=published['head_sha'],
+                           workflowStatus=published['conclusion'])
+            else:
+                require(workflow['conclusion']=='success','B11_WORKFLOW_FAILED:' + batch)
+                row.update(publicationRun=record['ciRun'],publicationDispatchCommit=workflow['head_sha'],
+                           workflowStatus=workflow['conclusion'])
         return batch, row, path
 
     with ThreadPoolExecutor(max_workers=3) as pool:
@@ -320,7 +355,8 @@ def project_formal_originals(current, get, apk, run):
                 'B11_HISTORICAL_DOWNLOAD_PROOF:' + name)
         if name!='B00':
             require(published['dispatchCommit']==ancestral['dispatchCommit']
-                    and published['workflowStatus']=='success' and ancestral['reviewSha256']==identity['reviewSha256'],
+                    and published['workflowStatus']=='success' and ancestral['reviewSha256']==identity['reviewSha256']
+                    and published['publicationRun']==ancestral.get('recovery',{}).get('publicationRun',identity['ciRun']),
                     'B11_HISTORICAL_DISPATCH_PROOF:' + name)
     expected_cards = {card for row in prior.values() for card in row['acceptance']['issueIds']}
     require(set(history['owners'])==expected_cards|{'R344-043-S01'}, 'B11_PUBLISHED_OWNER_SCOPE')
