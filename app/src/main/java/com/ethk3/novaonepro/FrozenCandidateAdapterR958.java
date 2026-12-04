@@ -714,7 +714,7 @@ private static int captureOneCP12(DbStore store,DeferredEvidenceSnapshotR36.Snap
             requireCaptureTimeR77(captureDeadline);
             final com.ethk3.novaonepro.r952.AtomRegimePolicyCP12.Receipt matrixRegime=
                     com.ethk3.novaonepro.r952.AtomRegimePolicyCP12.prepareIfAvailableCP12(store,pit,f.ast.position,System.currentTimeMillis());
-            String key="algorithm:"+id;
+            final String key="algorithm:"+f.id;
             ResearchCaptureLedgerR932.record(store,target,key,"EXECUTION_STARTED","FROZEN_NUMERIC_FULL1200",0);
             final String contextJson,contextHash;
             final Scored scored;
@@ -743,7 +743,6 @@ private static int captureOneCP12(DbStore store,DeferredEvidenceSnapshotR36.Snap
                     try(Cursor c=db.rawQuery("SELECT record_hash FROM "+PREDRAW+" WHERE target_issue=? AND candidate_id=?",new String[]{target,f.id})) {
                         if(!c.moveToFirst()||!prediction.equals(c.getString(0)))throw new IllegalStateException("R958_EVAL_REPLAY_CONFLICT");
                     }
-                    String key="algorithm:"+f.id;
                     scored.proof.freeze(db,key,f.structure,input,snapshot.baseIssue,target,prediction);
                     boolean checkFormalWindow=reservation==null;
                     if(reservation!=null){
