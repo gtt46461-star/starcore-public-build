@@ -1,0 +1,2 @@
+{"conclusion":"failure","id":145224100884,"name":"r342-candidate-build","steps":[{"conclusion":"failure","name":"Preinstall and verify the B10 Android emulator before signing"},{"conclusion":"skipped","name":"Verify original signer and configure the release build"},{"conclusion":"skipped","name":"Build the original-signed APK from the exact clean source"},{"conclusion":"skipped","name":"Check the B10 persisted timeline before the full report campaign"}]}
+{"conclusion":"skipped","id":145226347138,"name":"r342-publish","steps":[]}
