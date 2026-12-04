@@ -42,6 +42,8 @@ def case_originals(batch):
         return case_owner("b09_qualification_cases").REFS
     if batch == "B10":
         return case_owner("b10_coverage_cases").REFS
+    if batch == "B11":
+        return case_owner("b11_delivery_cases").REFS
     if batch == "B08":
         return case_owner("b08_matrix_cases").REFS
     if batch == "B07":
@@ -271,18 +273,20 @@ def signed_originals(current, batch, get_bytes, apk_sha, run):
         case_owner("b09_qualification_cases").verify(current, get_bytes, apk_sha, run)
     if current["repairBatch"] == "B10":
         case_owner("b10_coverage_cases").verify(current, get_bytes, apk_sha, run)
+    if current["repairBatch"] == "B11":
+        case_owner("b11_delivery_cases").verify(current, get_bytes, apk_sha, run)
     if current["repairBatch"] == "B08":
         case_owner("b08_matrix_cases").verify(current, get_bytes, apk_sha, run)
     if current["repairBatch"] == "B07":
         case_owner("b07_evolution_cases").verify(current, get_bytes, apk_sha, run)
     if current["repairBatch"] == "B06":
         case_owner("b06_training_cases").verify(current, get_bytes, apk_sha, run)
-    if current["repairBatch"] in ("B03","B04","B05","B06","B07","B08","B09","B10"):
+    if current["repairBatch"] in ("B03","B04","B05","B06","B07","B08","B09","B10","B11"):
         case_owner("b03_scheduler_cases").verify(current,get_bytes,apk_sha,run,case_owner("b01_report_cases").verify_native_log)
-    if current["repairBatch"] in ("B02","B03","B04","B05","B06","B07","B08","B09","B10"):
+    if current["repairBatch"] in ("B02","B03","B04","B05","B06","B07","B08","B09","B10","B11"):
         case_owner("b02_storage_cases").verify(current,get_bytes,apk_sha,run,case_owner("b01_report_cases").verify_native_log,
                                               case_owner("report_interactions").ACTIVE_REPORT)
-    if current["repairBatch"] in ("B01","B02","B03","B04","B05","B06","B07","B08","B09","B10"):
+    if current["repairBatch"] in ("B01","B02","B03","B04","B05","B06","B07","B08","B09","B10","B11"):
         case_owner("b01_report_cases").verify(current, get_bytes, apk_sha, run, records)
     return {"repairBatch":current["repairBatch"], "receiptSha256":hashlib.sha256(get_bytes("field211-cases.json")).hexdigest(),
             "scope":"SIGNED_ENGINEERING_ORIGINALS_ONLY", "reportJobs":[r["jobId"] for r in records]}
@@ -301,10 +305,10 @@ def record_cases(current, originals, apk_sha, run):
                 current,lookup,apk_sha,run,case_owner("b01_report_cases").verify_native_log).items():
             with (originals/name).open("x") as output:
                 json.dump(projected,output,sort_keys=True,indent=2)
-    if current["repairBatch"] in ("B05", "B06", "B07", "B08", "B09", "B10"):
+    if current["repairBatch"] in ("B05", "B06", "B07", "B08", "B09", "B10", "B11"):
         runner = {"B05": "b05_checkpoint_cases", "B06": "b06_training_cases", "B07": "b07_evolution_cases",
                   "B08": "b08_matrix_cases", "B09": "b09_qualification_cases",
-                  "B10": "b10_coverage_cases"}[current["repairBatch"]]
+                  "B10": "b10_coverage_cases", "B11": "b11_delivery_cases"}[current["repairBatch"]]
         lookup = lambda name: (originals / name).read_bytes()
         for name, projected in case_owner(runner).project_formal_originals(current, lookup, apk_sha, run).items():
             if isinstance(projected, bytes):

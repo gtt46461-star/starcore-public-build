@@ -47,8 +47,8 @@ def catalog(plan, repo):
     b01 = pin["repairBatch"] != "B00"
     b01_runner = "tools/r344/b01_report_cases.py"
     b01_coverage = "tools/r344/test_coverage_query.py"
-    b02=pin["repairBatch"] in ("B02","B03","B04","B05","B06","B07","B08","B09","B10")
-    b03=pin["repairBatch"] in ("B03","B04","B05","B06","B07","B08","B09","B10")
+    b02=pin["repairBatch"] in ("B02","B03","B04","B05","B06","B07","B08","B09","B10","B11")
+    b03=pin["repairBatch"] in ("B03","B04","B05","B06","B07","B08","B09","B10","B11")
     b04=pin["repairBatch"]=="B04"
     b05=pin["repairBatch"]=="B05"
     b06=pin["repairBatch"]=="B06"
@@ -109,18 +109,24 @@ def catalog(plan, repo):
                      if p.is_file() and p.suffix in (".java",".xml")]
     b09=pin["repairBatch"] == "B09"
     b10=pin["repairBatch"] == "B10"
+    b11=pin["repairBatch"] == "B11"
     qualification_runner="tools/r344/b09_qualification_cases.py"
     coverage_runner="tools/r344/b10_coverage_cases.py"
-    if b09 or b10:
+    delivery_runner="tools/r344/b11_delivery_cases.py"
+    if b09 or b10 or b11:
         runner_files += [qualification_runner,
                          "app/src/test/java/com/ethk3/novaonepro/R344B09QualificationContractTest.java",
                          "app/src/androidTest/java/com/ethk3/novaonepro/R344B09QualificationNativeTest.java",
                          "app/src/androidTest/java/com/ethk3/novaonepro/R342QualificationTestCases.java",
                          "app/src/androidTest/java/com/ethk3/novaonepro/r952/R343TrainingNativeTest.java"]
-    if b10:
+    if b10 or b11:
         runner_files += [coverage_runner,
                          "app/src/test/java/com/ethk3/novaonepro/R344B10CoverageContractTest.java",
                          "app/src/androidTest/java/com/ethk3/novaonepro/R344B10CoverageNativeTest.java"]
+    if b11:
+        runner_files += [delivery_runner,
+                         "app/src/test/java/com/ethk3/novaonepro/R344B11DeliveryContractTest.java",
+                         "app/src/androidTest/java/com/ethk3/novaonepro/R344B11DeliveryNativeTest.java"]
     b08=pin["repairBatch"] == "B08"
     matrix_runner="tools/r344/b08_matrix_cases.py"
     if b08:
@@ -138,10 +144,11 @@ def catalog(plan, repo):
         b01_case = b01 and batch=="B01"
         b09_case = b09 and batch=="B09"
         b10_case = b10 and batch=="B10"
+        b11_case = b11 and batch=="B11"
         checks.append({"caseId":card,"issueId":card,"batch":batch,"requirements":row["acceptance"],
                        "sourceFiles":issue["source_files"],"host":host if batch=="B00" else b01_coverage if b01_case and card=="R344-003" else None,
-                       "signedAndroid":android if card=="R344-001" or b01_case else storage_runner if b02 and batch=="B02" else scheduler_runner if b03 and batch=="B03" else realtime_runner if b04 and batch=="B04" else checkpoint_runner if b05 and batch=="B05" else training_runner if (b06 or b07) and batch=="B06" else evolution_runner if b07 and batch=="B07" else matrix_runner if b08 and batch=="B08" else qualification_runner if b09_case else coverage_runner if b10_case else None,
-                       "runnerStatus":"REGISTERED" if batch=="B00" or b01_case or (b02 and batch=="B02") or (b03 and batch=="B03") or (b04 and batch=="B04") or (b05 and batch=="B05") or ((b06 or b07) and batch=="B06") or (b07 and batch=="B07") or (b08 and batch=="B08") or b09_case or b10_case else "PENDING_IMPLEMENTATION",
+                       "signedAndroid":android if card=="R344-001" or b01_case else storage_runner if b02 and batch=="B02" else scheduler_runner if b03 and batch=="B03" else realtime_runner if b04 and batch=="B04" else checkpoint_runner if b05 and batch=="B05" else training_runner if (b06 or b07) and batch=="B06" else evolution_runner if b07 and batch=="B07" else matrix_runner if b08 and batch=="B08" else qualification_runner if b09_case else coverage_runner if b10_case else delivery_runner if b11_case else None,
+                       "runnerStatus":"REGISTERED" if batch=="B00" or b01_case or (b02 and batch=="B02") or (b03 and batch=="B03") or (b04 and batch=="B04") or (b05 and batch=="B05") or ((b06 or b07) and batch=="B06") or (b07 and batch=="B07") or (b08 and batch=="B08") or b09_case or b10_case or b11_case else "PENDING_IMPLEMENTATION",
                        "field":"SEPARATE_DEVICE_EVIDENCE","natural":"SEPARATE_NATURAL_EVIDENCE"})
     result = {"schema":"R344_CASE_CATALOG_1","cases":checks,
             "runners":{
@@ -176,6 +183,11 @@ def catalog(plan, repo):
             "outputs":["b10-timeline-native.log","b10-report-coverage-originals.json","b10-historical-owner-inventory.json",
                        "field211-b10-metric-layers-valid.json","field211-b10-metric-layers-reject.json",
                        "m05-opportunity-reconciliation.jsonl","m05-opportunity-reconciliation-rejections.json"]}
+    if b11:
+        result["runners"][delivery_runner]={"layer":"SIGNED_FINAL_DELIVERY_AND_PUBLIC_HISTORY", "entry":android,
+            "outputs":["b11-accepted-history.json","b11-apk-inspection.json","b11-signed-native-cases.json",
+                       "b11-saf-report-original.json","field211-b11-final-delivery-valid.json",
+                       "field211-b11-final-delivery-reject.json"]}
     if b08:
         result["runners"][matrix_runner]={"layer":"DISPOSABLE_API34_INSTALLED_SIGNED_APK","entry":android,
             "outputs":["b08-projections.json","chart-ui-frames.jsonl","table-page-navigation.jsonl",

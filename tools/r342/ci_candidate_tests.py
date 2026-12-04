@@ -17,7 +17,7 @@ sys.path.append(str(ROOT / 'tools/r343'))
 import field_delivery_contract as field_contract
 
 PACKAGE = 'com.starcore.research.r13'
-REPORT_REGRESSION_BATCHES = ('B01','B02','B03','B04','B05','B06','B07','B08','B09','B10')
+REPORT_REGRESSION_BATCHES = ('B01','B02','B03','B04','B05','B06','B07','B08','B09','B10','B11')
 STORAGE_REGRESSION_BATCHES = REPORT_REGRESSION_BATCHES[1:]
 SCHEDULER_REGRESSION_BATCHES = REPORT_REGRESSION_BATCHES[2:]
 PRESSURE_JOB_SIGNAL = re.compile(
@@ -284,6 +284,9 @@ def signed_report_campaign(serial, originals, build, baseline_apk_sha=BASELINE_A
                             identity = dict(batch='B10', sourceCommit=source, sourceTree=build['sourceTree'],
                                             apkSha256=expected_apk, run=str(build['ciRun']))
                             write_json(originals / REPORT_RECEIPT, capture_report(archive,identity,record))
+                        if repair_batch == 'B11' and name == 'candidate-2':
+                            from b11_delivery_cases import capture_report, REPORT
+                            write_json(originals / REPORT, capture_report(archive, record, build))
             record['installedApkSha256'] = expected_apk
             record['uiReadyMs'] = ready_ms
             record['uiAndSafReadbackMs'] = int((time.monotonic() - started) * 1000)
@@ -445,6 +448,12 @@ def observe_isolated_b01_cases(serial, apk, build, originals):
                 traceback.print_exc()
                 checkpoint_failures['b10-coverage'] = str(error)
             require(installed(serial,output / 'after-coverage-install.txt') == identity, 'B10_COVERAGE_INSTALL_CHANGED')
+        if build['fieldRepair211']['repairBatch'] == 'B11':
+            from b11_delivery_cases import run_device as run_delivery
+            for case in ('installed-identity', 'coverage-timeline'):
+                run_delivery(serial, build, originals, case, identity)
+            require(installed(serial, output / 'after-final-delivery-install.txt') == identity,
+                    'B11_FINAL_DELIVERY_INSTALL_CHANGED')
         if build['fieldRepair211']['repairBatch'] == 'B07':
             from b07_evolution_cases import run_device as run_evolution
             checkpoint_failures = run_evolution(serial, build, originals)
@@ -622,6 +631,19 @@ def verify_previous_field211_upgrade(serial, apk, release, build, originals, pre
                        "originalSha256":sha(original_db),"alteredSha256":sha(broken)})
         else:
             raise ValueError("B01_ALTERED_MODEL_ACCEPTED")
+        if previous_acceptance is not None and build['fieldRepair211']['repairBatch'] == 'B11':
+            cleared = work / 'cleared-upgrade.sqlite'
+            with sqlite3.connect(upgraded_db) as src, sqlite3.connect(cleared) as missing:
+                src.backup(missing)
+                missing.execute('DELETE FROM draws')
+            try:
+                upgrade_readback.verify(original_db,cleared)
+            except ValueError as error:
+                require(str(error)=='FIELD211_UPGRADE_ORIGINAL_LOST:draws','B11_WRONG_CLEARED_DATABASE_REFUSAL')
+                write_json(originals/'upgrade-cleared-database-rejected.json',
+                           dict(reason=str(error),table='draws',originalSha256=sha(upgraded_db),changedSha256=sha(cleared)))
+            else:
+                raise ValueError('B11_CLEARED_DATABASE_ACCEPTED')
         proof['fixture']={"scope":"DISPOSABLE_INJECTED_HISTORICAL_ROWS","name":fixture,"argv":argv,"exitCode":seed.returncode}
         write_json(originals / 'field211-predecessor-upgrade.json',
                    dict(proof, sourceBefore=old_source, sourceAfter=build['sourceCommit'],
@@ -646,7 +668,7 @@ def observe_signed_predecessor_upgrades(serial, apk, release, build, originals, 
     for scope, directory, accepted in targets:
         try:
             verify_previous_field211_upgrade(serial, apk, release, build, directory, accepted,
-                                             recover_report=active == 'B10')
+                                             recover_report=active in ('B10','B11'))
         except Exception as error:
             import traceback
             traceback.print_exc()
@@ -655,7 +677,7 @@ def observe_signed_predecessor_upgrades(serial, apk, release, build, originals, 
                     'B01_RECOVERY_REQUIRES_DISPOSABLE_EMULATOR')
             if adb(serial, 'shell', 'pm', 'path', PACKAGE):
                 require('Success' in adb(serial, 'uninstall', PACKAGE), 'B01_DISPOSABLE_PREDECESSOR_CLEANUP')
-            if active != 'B10':
+            if active not in ('B10','B11'):
                 break
         finally:
             if accepted is not None:
@@ -896,6 +918,20 @@ def main():
         sys.path.insert(0,str(ROOT / "tools/r344"))
         observe_b09_preview(serial,apk,build,originals/"b09-modern-first",modern_only=True)
         return
+    if sys.argv[1:] == ['--b11-mainline-first']:
+        require(current211 is not None and current211['repairBatch']=='B11' and stage=='B12', 'B11_MAINLINE_FIRST_BINDING')
+        sys.path.insert(0,str(ROOT/'tools/r344'))
+        from b11_delivery_cases import run_device
+        require('Success' in adb(serial,'install',apk),'B11_MAINLINE_APK_INSTALL')
+        before = installed(serial, originals/'b11-mainline-before.txt')
+        require(before['apkSha256']==build['apkSha256'],'B11_MAINLINE_WRONG_APK')
+        tests, = (ROOT/'app/build/outputs/apk/androidTest/debug').glob('*.apk')
+        require('Success' in adb(serial,'install','-r','-t',tests),'B11_MAINLINE_TEST_INSTALL')
+        run_device(serial,build,originals,'modern-mainline',before)
+        after = installed(serial,originals/'b11-mainline-after.txt')
+        require(after==before,'B11_MAINLINE_INSTALL_CHANGED')
+        write_json(originals/'b11-mainline-installation.json',dict(before=before,after=after))
+        return
     if sys.argv[1:] in (['--b10-coverage-first'], ['--b10-mainline-first']):
         require(current211 is not None and current211['repairBatch'] == 'B10' and stage == 'B11', 'B10_COVERAGE_FIRST_BINDING')
         sys.path.insert(0,str(ROOT / 'tools/r344'))
@@ -959,7 +995,7 @@ def main():
         import report_ui_driver as menu_driver
         report_interactions.install_menu_navigator(menu_driver)
         active = current211['repairBatch']
-        if active == 'B10':
+        if active in ('B10','B11'):
             predecessor_failure = observe_signed_predecessor_upgrades(serial, apk, release, build, originals, active)
             checkpoint_failures = observe_isolated_b01_cases(serial, apk, build, originals)
         else:
