@@ -80,10 +80,12 @@ def native_readback(raw, case, expected):
                 and re.fullmatch(r"[0-9]{12}",values["rawTarget"])
                 and len(values["formalCounts"]) == 4 and set(values["formalCounts"].values()) == {0},
                 "B09_RAW_OBSERVATION_BEFORE_FORMAL")
+        quality=values["calibrationQualityState"]
         require(values["settledCalibrationLabels"] == 241
                 and values["fitLast"] < values["embargo"] < values["validationFirst"] < values["validationLast"]
-                and values["calibrationQualityState"] in ("CALIBRATION_QUALIFIED","FITTED_BUT_NOT_QUALIFIED")
-                and bool(values["calibrationQualityReason"]), "B09_FULL_CALIBRATION_SPLIT")
+                and quality in ("CALIBRATION_QUALIFIED","FITTED_BUT_NOT_QUALIFIED")
+                and bool(values["calibrationQualityReason"])==(quality=="FITTED_BUT_NOT_QUALIFIED"),
+                "B09_FULL_CALIBRATION_SPLIT")
     elif case == "incumbent-settlement":
         require(role == "ENGINEERING_INCUMBENT_SU2" and values["tradeId"] > 0 and values["terminalAt"] > 0
                 and all(digest(values[k]) for k in ("predictionProof","authorization","settlement"))
@@ -95,6 +97,7 @@ def native_readback(raw, case, expected):
     elif case == "publisher-reject":
         require(role == "ENGINEERING_SYNTHETIC" and values["activeCertificates"]==0
                 and values["publisherReason"]=="CP4_LIFETIME_IDENTITY_MISSING"
+                and values["shortFormalPrefix"]=="CP4_GATE_NOT_MET|FUTURE_N"
                 and values["r27Calendar"]=="MISSING_LATE_AND_CONFLICTING_OPPORTUNITIES_DO_NOT_COUNT"
                 and values["r27Issuance"]=="MATHEMATICAL_PASS_WITHOUT_ORIGINALS_IS_INELIGIBLE",
                 "B09_ORIGINAL_CERTIFICATE_REFUSALS")
@@ -127,6 +130,8 @@ def observe_native(serial, build, output, factory=None):
         with zipfile.ZipFile(output/"b09-factory-originals.zip","w",zipfile.ZIP_DEFLATED) as archive:
             for name in ("registration.json","summary.json",*measurement["originalTrials"]):
                 archive.write(factory/name,name)
+        require(verify_factory_archive(output/"b09-factory-originals.zip",candidate["sourceCommit"])==measurement,
+                "B09_FACTORY_ARCHIVE_READBACK")
         remote = "/sdcard/Android/data/com.starcore.research.r13/files/"
         mkdir=["adb","-s",serial,"shell","mkdir","-p",remote]
         push=["adb","-s",serial,"push",str(output/"b09-factory-originals.zip"),remote+factory_name]
@@ -206,15 +211,21 @@ def factory_interval_upper(x, n):
 
 def verify_factory(get, source):
     """Recompute the full denominator and read the exact canonical Java ledger bytes of each trial."""
-    registration = json.loads(get("registration.json"))
+    registration_raw = get("registration.json")
+    registration = json.loads(registration_raw)
     summary = json.loads(get("summary.json"))
     protocol = registration["protocol"]
     protocol_hash = registration["protocolHash"]
+    protocol_marker = b'"protocol":'
+    require(registration_raw.count(protocol_marker)==1,"B09_FACTORY_PROTOCOL_LOCATOR")
+    encoded = registration_raw.split(protocol_marker,1)[1].decode("utf-8")
+    decoded, protocol_end = json.JSONDecoder().raw_decode(encoded)
     require(registration["sourceCommit"] == summary["sourceCommit"] == source
             and registration["scope"] == summary["scope"] == "ENGINEERING_ONLY_SYNTHETIC_FULL_FACTORY"
             and registration["productionWritable"] is False and registration["naturalQualityEligible"] is False
             and summary["realPermission"] is False and summary["naturalQuality"] == "NOT_PROVEN_SYNTHETIC_ONLY"
-            and digest(protocol_hash) and summary["protocolHash"] == protocol_hash and summary["protocol"] == protocol
+            and digest(protocol_hash) and sha(encoded[:protocol_end].encode())==protocol_hash and decoded==protocol
+            and summary["protocolHash"] == protocol_hash and summary["protocol"] == protocol
             and tuple(protocol["arms"]) == ARMS and protocol["warmRows"] == 3000 and protocol["futureRows"] == 6000
             and protocol["generations"] == 3 and protocol["replicatesPerArm"] == 20,
             "B09_FACTORY_PROTOCOL")
@@ -258,6 +269,16 @@ def verify_factory(get, source):
                 signalDetections=detections, failedTrials=faults, falseAlarmUpper95=far,
                 signalPowerLower95=power, registeredPowerPassed=qualifies,
                 naturalQuality="NOT_PROVEN", originalTrials=references)
+
+
+def verify_factory_archive(archive, source):
+    with zipfile.ZipFile(archive) as z:
+        names={"registration.json","summary.json"}
+        names.update(f"trials/{arm}-{seed}.json" for arm in ARMS for seed in range(710000,710020))
+        require(len(z.infolist())==len(names) and set(z.namelist())==names
+                and all(0<item.file_size<=8*1024*1024 for item in z.infolist()),
+                "B09_FACTORY_ARCHIVE_MEMBERSHIP")
+        return verify_factory(z.read,source)
 
 
 def run_factory(repo, output, max_steps):

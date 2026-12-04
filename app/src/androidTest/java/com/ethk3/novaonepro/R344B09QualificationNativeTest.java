@@ -181,6 +181,20 @@ public final class R344B09QualificationNativeTest {
                 String missing=StatsR27.sha256("ENGINEERING_B09_MISSING_CP4_LIFETIME");
                 String policy=ResearchGatePlanR967.installed().hash;
                 String numeric=CalibrationRuntimeIdentityF04.numericHash();
+                org.json.JSONObject shortPrefix=new org.json.JSONObject()
+                        .put("revision","CP4_CERTIFICATE_METRICS_V1").put("policy_hash",policy)
+                        .put("evidence_hash",missing).put("identity_hash",missing).put("lifetime_id",missing)
+                        .put("integrity",true).put("future_n",241).put("paired_n",241)
+                        .put("independent_windows",2).put("hit_rate",.60).put("wilson_lower",.53)
+                        .put("coverage",1).put("brier",.12).put("ece",.02).put("baseline_brier",.29)
+                        .put("max_loss_streak",4).put("residual_drawdown",2).put("min_fixed_window_rate",.55)
+                        .put("rolling_20_rate",.5).put("rolling_50_rate",.55).put("rolling_100_rate",.57)
+                        .put("rolling_300_rate",0).put("alpha",.01).put("log_e",7).put("anytime_p",.001);
+                CertificateBundleServiceR929.Evaluation tooShort=CertificateBundleServiceR929.evaluateCp4(
+                        shortPrefix,List.of());
+                checks.equal("CP4_GATE_NOT_MET|FUTURE_N",tooShort.reason,"raw CAL size cannot satisfy formal support");
+                checks.equal(0d,tooShort.weightCap,"no authority from the 241-row sized fixture");
+                checks.record("shortFormalPrefix",tooShort.reason);
                 List<CertificateBundleServiceR929.GateObservation> proposed=List.of(
                         new CertificateBundleServiceR929.GateObservation("CP4_LIFETIME",1,1,true,
                                 "CP4_FROZEN_LIFETIME",missing,"isolated negative fixture"),
