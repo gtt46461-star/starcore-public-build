@@ -690,7 +690,7 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5aae0b1abad7217ed2892a4a49f034a549be20bd8493e6506d8941de5385364b",
+      "after_sha256": "980aa06382584fa54282693b860e53da782524285b577d1c65f981eb575ccacc",
       "before_role": "NUMERIC",
       "before_sha256": "08146210d792da914bf2431ae2277cd265dffb12df7a0d98285dd433b985db11",
       "path": "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "9690455beda8a0a4f0662a35c267d7a0a6e641231ba78360af23eb2ca96c4635",
+  "reviewed_input_provenance_sha256": "98d2e6c3d256f9ebed2f75ac2940f4344a4b5c3db0ef99cec42f984947dc1af3",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

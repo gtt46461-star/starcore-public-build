@@ -346,7 +346,14 @@ public final class R342QualificationTestCases {
                 return 0;
             });
             DeferredEvidenceSnapshotR36.Snapshot snapshot=captureSnapshot(target,base,bundle);
-            checks.equal(2,FrozenCandidateAdapterR958.capture(store,snapshot),"normal qualified producers capture Future "+i);
+            int captured;
+            try {
+                captured=FrozenCandidateAdapterR958.capture(store,snapshot);
+            } catch (RuntimeException failure) {
+                throw new IllegalStateException("B09_FORMAL_CAPTURE|issue="+target+"|index="+i
+                        +"|base="+base+"|writer="+store.coordinatorR36().snapshot().lastError,failure);
+            }
+            checks.equal(2,captured,"normal qualified producers capture Future "+i);
             Map<String,String> windows=new LinkedHashMap<>();
             try(Cursor row=db.rawQuery("SELECT w.candidate_key,p.window_id FROM "+FixedResearchWindowR932.PAIR
                     +" p JOIN "+FixedResearchWindowR932.WINDOW+" w ON w.window_id=p.window_id"

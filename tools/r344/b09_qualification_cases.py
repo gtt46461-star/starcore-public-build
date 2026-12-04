@@ -164,7 +164,7 @@ def native_readback(raw, case, expected):
     return values
 
 
-def observe_native(serial, build, output, factory=None):
+def observe_native(serial, build, output, factory=None, *, modern_only=False):
     disposable(serial)
     candidate = identity(build)
     results, failures = {}, {}
@@ -185,7 +185,8 @@ def observe_native(serial, build, output, factory=None):
             subprocess.run(command,check=True,timeout=120)
         write_json(output/"b09-factory-device-transport.json",dict(candidate, mkdirArgv=mkdir,pushArgv=push,
                    exitCode=0,archiveSha256=sha((output/"b09-factory-originals.zip").read_bytes())))
-    for case, method in METHODS.items():
+    methods = {"modern-mainline":METHODS["modern-mainline"]} if modern_only else METHODS
+    for case, method in methods.items():
         if case=="factory-registered" and factory_name is None:
             continue
         execution = uuid.uuid4().hex

@@ -726,8 +726,8 @@ private static int captureOneCP12(DbStore store,DeferredEvidenceSnapshotR36.Snap
             final K3ActionSpaceEngine.ActionIdentity selected=K3ActionSpaceEngine.enumerateIdentityUniverse()[scored.ordinal];
             final String input=V51ChecksumEngine.sha256(snapshot.recordHash+'|'+pit.snapshotHash+(contextHash.isEmpty()?"":"|"+contextHash));
             final String prediction=V51ChecksumEngine.sha256("R958_FROZEN_PREDRAW|"+id+'|'+target+'|'+input+'|'+scored.proof.scoreHash+'|'+scored.ordinal);
-            boolean ok=store.coordinatorR36().runAtomicWrite("R958_FROZEN_FULL1200_PREDRAW",new DatabaseCoordinator.WriteRunnable() {
-                public void run(SQLiteDatabase db) {
+            try {
+                store.coordinatorR36().runAtomicWriteOrThrowF01("R958_FROZEN_FULL1200_PREDRAW",db -> {
                     requireCaptureTimeR77(captureDeadline);
                     if(drawn(db,target))throw new IllegalStateException("R958_EVAL_POSTDRAW");
                     if(matrixRegime!=null)com.ethk3.novaonepro.r952.AtomRegimePolicyCP12.commit(db,matrixRegime);
@@ -767,9 +767,11 @@ private static int captureOneCP12(DbStore store,DeferredEvidenceSnapshotR36.Snap
                     // Roll back the whole candidate observation if publication crossed
                     // the boundary; a partial CAL row must never survive this failure.
                     requireCaptureTimeR77(captureDeadline);
-                }
-            });
-            if(!ok)throw new IllegalStateException("R958_EVAL_FREEZE_COMMIT_FAILED");
+                    return null;
+                });
+            } catch(DatabaseCoordinator.WriteRejectedR31 rejected) {
+                throw new IllegalStateException("R958_EVAL_FREEZE_COMMIT_FAILED",rejected);
+            }
         return 1;
         }
     }
