@@ -1,0 +1,148 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R343TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.r952.R343TrainingNativeTest:
+INSTRUMENTATION_STATUS: test=originalModernPublisherReachesTheExactRuntimeAndSettlement
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"batch":"B09","run":"47283583517","sourceCommit":"9fe93797565b36d3365a88ece8eae88518b9ac74","sourceTree":"ff5f15a97922eb5b381ba91f942a799e3306eb56","apkSha256":"ac3dda6374ca521741fec8fdeb85f9ae498c8b2265254d6d8c26030d67699285","case":"modern-mainline","executionId":"473026b7779444458fb13a16686fec25","caseId":"B09-modern-mainline","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R343TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.IllegalStateException: B09_FORMAL_CAPTURE|issue=202611250784|index=0|base=202611250783|writer=java.lang.IllegalStateException:R967_CALIBRATION_CONTRACT_MISMATCH
+	at com.ethk3.novaonepro.R342QualificationTestCases.exerciseFormalWindows(R342QualificationTestCases.java:354)
+	at com.ethk3.novaonepro.R342QualificationTestCases.exerciseCompleteCalibration(R342QualificationTestCases.java:278)
+	at com.ethk3.novaonepro.R342QualificationTestCases.captureCalibration(R342QualificationTestCases.java:169)
+	at com.ethk3.novaonepro.R342QualificationTestCases.exerciseModernPublisherAndMainline(R342QualificationTestCases.java:70)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.lambda$originalModernPublisherReachesTheExactRuntimeAndSettlement$7(R343TrainingNativeTest.java:183)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest$$ExternalSyntheticLambda19.verify(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.lambda$proveCreatedFamily$10(R343TrainingNativeTest.java:351)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest$$ExternalSyntheticLambda8.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.proveCreatedFamily(R343TrainingNativeTest.java:275)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.originalModernPublisherReachesTheExactRuntimeAndSettlement(R343TrainingNativeTest.java:181)
+	... 32 trimmed
+Caused by: java.lang.IllegalStateException: R958_EVAL_FREEZE_COMMIT_FAILED
+	at com.ethk3.novaonepro.FrozenCandidateAdapterR958.captureOneCP12(FrozenCandidateAdapterR958.java:772)
+	at com.ethk3.novaonepro.FrozenCandidateAdapterR958.captureOneCP12(FrozenCandidateAdapterR958.java:694)
+	at com.ethk3.novaonepro.FrozenCandidateAdapterR958.capture(FrozenCandidateAdapterR958.java:279)
+	at com.ethk3.novaonepro.R342QualificationTestCases.exerciseFormalWindows(R342QualificationTestCases.java:351)
+	... 43 more
+Caused by: com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R958_FROZEN_FULL1200_PREDRAW|category=BUG|phase=END|commitOutcome=ROLLED_BACK
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1007)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1225)
+	at com.ethk3.novaonepro.FrozenCandidateAdapterR958.captureOneCP12(FrozenCandidateAdapterR958.java:730)
+	... 46 more
+Caused by: java.lang.IllegalStateException: R967_CALIBRATION_CONTRACT_MISMATCH
+	at com.ethk3.novaonepro.ResearchGatePlanR967.registerFormalExperiment(ResearchGatePlanR967.java:163)
+	at com.ethk3.novaonepro.FixedResearchWindowR932.persistWindow(FixedResearchWindowR932.java:131)
+	at com.ethk3.novaonepro.FixedResearchWindowR932.register(FixedResearchWindowR932.java:115)
+	at com.ethk3.novaonepro.FixedResearchWindowR932.freezePair(FixedResearchWindowR932.java:104)
+	at com.ethk3.novaonepro.FrozenCandidateAdapterR958.lambda$captureOneCP12$6(FrozenCandidateAdapterR958.java:762)
+	at com.ethk3.novaonepro.FrozenCandidateAdapterR958$$ExternalSyntheticLambda2.call(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.DatabaseCoordinator.lambda$atomicCallableF01$15(DatabaseCoordinator.java:1251)
+	at com.ethk3.novaonepro.DatabaseCoordinator$$ExternalSyntheticLambda16.call(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.DatabaseCoordinator.lambda$runWriteOrThrowF01$3(DatabaseCoordinator.java:1004)
+	at com.ethk3.novaonepro.DatabaseCoordinator$$ExternalSyntheticLambda18.call(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1140)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+	... 49 more
+
+INSTRUMENTATION_STATUS: stream=
+Error in originalModernPublisherReachesTheExactRuntimeAndSettlement(com.ethk3.novaonepro.r952.R343TrainingNativeTest):
+java.lang.IllegalStateException: B09_FORMAL_CAPTURE|issue=202611250784|index=0|base=202611250783|writer=java.lang.IllegalStateException:R967_CALIBRATION_CONTRACT_MISMATCH
+	at com.ethk3.novaonepro.R342QualificationTestCases.exerciseFormalWindows(R342QualificationTestCases.java:354)
+	at com.ethk3.novaonepro.R342QualificationTestCases.exerciseCompleteCalibration(R342QualificationTestCases.java:278)
+	at com.ethk3.novaonepro.R342QualificationTestCases.captureCalibration(R342QualificationTestCases.java:169)
+	at com.ethk3.novaonepro.R342QualificationTestCases.exerciseModernPublisherAndMainline(R342QualificationTestCases.java:70)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.lambda$originalModernPublisherReachesTheExactRuntimeAndSettlement$7(R343TrainingNativeTest.java:183)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest$$ExternalSyntheticLambda19.verify(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.lambda$proveCreatedFamily$10(R343TrainingNativeTest.java:351)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest$$ExternalSyntheticLambda8.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.proveCreatedFamily(R343TrainingNativeTest.java:275)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.originalModernPublisherReachesTheExactRuntimeAndSettlement(R343TrainingNativeTest.java:181)
+	... 32 trimmed
+Caused by: java.lang.IllegalStateException: R958_EVAL_FREEZE_COMMIT_FAILED
+	at com.ethk3.novaonepro.FrozenCandidateAdapterR958.captureOneCP12(FrozenCandidateAdapterR958.java:772)
+	at com.ethk3.novaonepro.FrozenCandidateAdapterR958.captureOneCP12(FrozenCandidateAdapterR958.java:694)
+	at com.ethk3.novaonepro.FrozenCandidateAdapterR958.capture(FrozenCandidateAdapterR958.java:279)
+	at com.ethk3.novaonepro.R342QualificationTestCases.exerciseFormalWindows(R342QualificationTestCases.java:351)
+	... 43 more
+Caused by: com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R958_FROZEN_FULL1200_PREDRAW|category=BUG|phase=END|commitOutcome=ROLLED_BACK
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1007)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1225)
+	at com.ethk3.novaonepro.FrozenCandidateAdapterR958.captureOneCP12(FrozenCandidateAdapterR958.java:730)
+	... 46 more
+Caused by: java.lang.IllegalStateException: R967_CALIBRATION_CONTRACT_MISMATCH
+	at com.ethk3.novaonepro.ResearchGatePlanR967.registerFormalExperiment(ResearchGatePlanR967.java:163)
+	at com.ethk3.novaonepro.FixedResearchWindowR932.persistWindow(FixedResearchWindowR932.java:131)
+	at com.ethk3.novaonepro.FixedResearchWindowR932.register(FixedResearchWindowR932.java:115)
+	at com.ethk3.novaonepro.FixedResearchWindowR932.freezePair(FixedResearchWindowR932.java:104)
+	at com.ethk3.novaonepro.FrozenCandidateAdapterR958.lambda$captureOneCP12$6(FrozenCandidateAdapterR958.java:762)
+	at com.ethk3.novaonepro.FrozenCandidateAdapterR958$$ExternalSyntheticLambda2.call(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.DatabaseCoordinator.lambda$atomicCallableF01$15(DatabaseCoordinator.java:1251)
+	at com.ethk3.novaonepro.DatabaseCoordinator$$ExternalSyntheticLambda16.call(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.DatabaseCoordinator.lambda$runWriteOrThrowF01$3(DatabaseCoordinator.java:1004)
+	at com.ethk3.novaonepro.DatabaseCoordinator$$ExternalSyntheticLambda18.call(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1140)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+	... 49 more
+
+INSTRUMENTATION_STATUS: test=originalModernPublisherReachesTheExactRuntimeAndSettlement
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 104.033
+There was 1 failure:
+1) originalModernPublisherReachesTheExactRuntimeAndSettlement(com.ethk3.novaonepro.r952.R343TrainingNativeTest)
+java.lang.IllegalStateException: B09_FORMAL_CAPTURE|issue=202611250784|index=0|base=202611250783|writer=java.lang.IllegalStateException:R967_CALIBRATION_CONTRACT_MISMATCH
+	at com.ethk3.novaonepro.R342QualificationTestCases.exerciseFormalWindows(R342QualificationTestCases.java:354)
+	at com.ethk3.novaonepro.R342QualificationTestCases.exerciseCompleteCalibration(R342QualificationTestCases.java:278)
+	at com.ethk3.novaonepro.R342QualificationTestCases.captureCalibration(R342QualificationTestCases.java:169)
+	at com.ethk3.novaonepro.R342QualificationTestCases.exerciseModernPublisherAndMainline(R342QualificationTestCases.java:70)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.lambda$originalModernPublisherReachesTheExactRuntimeAndSettlement$7(R343TrainingNativeTest.java:183)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest$$ExternalSyntheticLambda19.verify(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.lambda$proveCreatedFamily$10(R343TrainingNativeTest.java:351)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest$$ExternalSyntheticLambda8.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.proveCreatedFamily(R343TrainingNativeTest.java:275)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.originalModernPublisherReachesTheExactRuntimeAndSettlement(R343TrainingNativeTest.java:181)
+	... 32 trimmed
+Caused by: java.lang.IllegalStateException: R958_EVAL_FREEZE_COMMIT_FAILED
+	at com.ethk3.novaonepro.FrozenCandidateAdapterR958.captureOneCP12(FrozenCandidateAdapterR958.java:772)
+	at com.ethk3.novaonepro.FrozenCandidateAdapterR958.captureOneCP12(FrozenCandidateAdapterR958.java:694)
+	at com.ethk3.novaonepro.FrozenCandidateAdapterR958.capture(FrozenCandidateAdapterR958.java:279)
+	at com.ethk3.novaonepro.R342QualificationTestCases.exerciseFormalWindows(R342QualificationTestCases.java:351)
+	... 43 more
+Caused by: com.ethk3.novaonepro.DatabaseCoordinator$WriteRejectedR31: F01_WRITE_FAILED|operation=R958_FROZEN_FULL1200_PREDRAW|category=BUG|phase=END|commitOutcome=ROLLED_BACK
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1007)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1229)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.java:1225)
+	at com.ethk3.novaonepro.FrozenCandidateAdapterR958.captureOneCP12(FrozenCandidateAdapterR958.java:730)
+	... 46 more
+Caused by: java.lang.IllegalStateException: R967_CALIBRATION_CONTRACT_MISMATCH
+	at com.ethk3.novaonepro.ResearchGatePlanR967.registerFormalExperiment(ResearchGatePlanR967.java:163)
+	at com.ethk3.novaonepro.FixedResearchWindowR932.persistWindow(FixedResearchWindowR932.java:131)
+	at com.ethk3.novaonepro.FixedResearchWindowR932.register(FixedResearchWindowR932.java:115)
+	at com.ethk3.novaonepro.FixedResearchWindowR932.freezePair(FixedResearchWindowR932.java:104)
+	at com.ethk3.novaonepro.FrozenCandidateAdapterR958.lambda$captureOneCP12$6(FrozenCandidateAdapterR958.java:762)
+	at com.ethk3.novaonepro.FrozenCandidateAdapterR958$$ExternalSyntheticLambda2.call(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.DatabaseCoordinator.lambda$atomicCallableF01$15(DatabaseCoordinator.java:1251)
+	at com.ethk3.novaonepro.DatabaseCoordinator$$ExternalSyntheticLambda16.call(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.DatabaseCoordinator.lambda$runWriteOrThrowF01$3(DatabaseCoordinator.java:1004)
+	at com.ethk3.novaonepro.DatabaseCoordinator$$ExternalSyntheticLambda18.call(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWrite(DatabaseCoordinator.java:1140)
+	at com.ethk3.novaonepro.DatabaseCoordinator.runWriteOrThrowF01(DatabaseCoordinator.java:1004)
+	... 49 more
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

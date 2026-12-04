@@ -1,0 +1,20 @@
+{
+  "run": "47283583517",
+  "artifact": 15819192581,
+  "sourceCommit": "9fe93797565b36d3365a88ece8eae88518b9ac74",
+  "apkSha256": "ac3dda6374ca521741fec8fdeb85f9ae498c8b2265254d6d8c26030d67699285",
+  "scope": "DEVICE_ORIGINAL_ONLY",
+  "issue": "R344-043",
+  "failedPhase": "FIRST_FORMAL_WINDOW",
+  "target": "202611250784",
+  "reason": "R967_CALIBRATION_CONTRACT_MISMATCH",
+  "operation": "R958_FROZEN_FULL1200_PREDRAW",
+  "commitOutcome": "ROLLED_BACK",
+  "archiveSha256": "bb0286a5aadf87900e703ea62ce90453f999f1c37eab5fc8d707808aa776acfd",
+  "originals": {
+    "b09-preflight-after.txt": "a5c7864f798bf520af953a960a10c9622f5ae7e0ce9425b196bda04783aad094",
+    "b09-preflight-installed.txt": "b3c59ccb3be7cfcc835bdb8e2803801dc6eabacf7b9bb3baa877566ebbd2ee84",
+    "b09-native-modern-mainline.log": "832097fd4114e06df69dd773ee9e53d03d78f82290ab5a80fedb62b263061c64",
+    "b09-native-readbacks.json": "c1ab0e7803f2fa4b9fdf4735d1e72f681128c70d51102d9a6b670bf6dc6fdf6f"
+  }
+}

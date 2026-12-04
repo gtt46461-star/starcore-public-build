@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "9fe93797565b36d3365a88ece8eae88518b9ac74",
+  "sourceCommit": "a424eb933baf14324ed7826f136a1366d0080db2",
   "mode": "RELEASE",
   "fileMap": {
     "app/build/generated/r967/semantic_manifest.json": {
@@ -7,21 +7,21 @@
         "R344-043"
       ],
       "reason": "按原版本事务和语义绑定提供本批候选身份。",
-      "blob": "83f70a24bb3f2665aa28dcbb7938ec7ff7471bac"
+      "blob": "561259dcf9d9aa6f507e09ebb959a7fc66ecfc9a"
     },
     "app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java": {
       "issueIds": [
         "R344-043"
       ],
       "reason": "按原版本事务和语义绑定提供本批候选身份。",
-      "blob": "7b0a353a967db31841037446bd3c23be43655227"
+      "blob": "21ad28cb975488a14da2c0ce505bb68dd8afe43f"
     },
     "app/src/androidTest/java/com/ethk3/novaonepro/R342QualificationTestCases.java": {
       "issueIds": [
         "R344-043"
       ],
       "reason": "按原预约、固定校准、原签发和唯一决策入口运行正反例，读回实际决策、结算和拒绝。",
-      "blob": "847d67b650e05d32bb69050692de9051074a12d9"
+      "blob": "0f3a1dfba1b8ad37c9354838f47778f6a01da009"
     },
     "app/src/androidTest/java/com/ethk3/novaonepro/R344B09QualificationNativeTest.java": {
       "issueIds": [
@@ -50,7 +50,7 @@
         "R344-043"
       ],
       "reason": "按原版本事务和语义绑定提供本批候选身份。",
-      "blob": "32aa98a447d23257aac953d67697c605c613f233"
+      "blob": "6cbec36393694beedd71dfdc25b9ebb91e3e8bd2"
     },
     "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java": {
       "issueIds": [
@@ -66,7 +66,7 @@
         "R344-044"
       ],
       "reason": "回归原 R27 机会数与校准误差边界。",
-      "blob": "79b2f266f791a23201336d7908275244d790b16b"
+      "blob": "1c4647474df78349f25b1b49adc3176fea9cc08d"
     },
     "release/field211_execution_policy.json": {
       "issueIds": [
@@ -87,21 +87,21 @@
         "R344-043"
       ],
       "reason": "按原版本事务和语义绑定提供本批候选身份。",
-      "blob": "3acff076d8a329f0327aa660b62a6d85aaf4badd"
+      "blob": "a0d5b4148e84c1172bc828f07ee277c5dcdd1371"
     },
     "release/release_identity.properties": {
       "issueIds": [
         "R344-043"
       ],
       "reason": "按原版本事务和语义绑定提供本批候选身份。",
-      "blob": "c308bd8fd21936ca906a47ae9a2e188f31502c5b"
+      "blob": "8c26505fc339ffa3fc0945c71d39c051cde531a3"
     },
     "release/release_manifest.json": {
       "issueIds": [
         "R344-043"
       ],
       "reason": "按原版本事务和语义绑定提供本批候选身份。",
-      "blob": "015c6f1aff1dd8e54d8b202f064dfbb85d954e90"
+      "blob": "5c5fddfb07e62b46a9bd23d94deb46e76169ad63"
     },
     "tools/r342/ci_candidate_tests.py": {
       "issueIds": [
@@ -117,7 +117,7 @@
         "R344-044"
       ],
       "reason": "将实际 Android 命令、签名 APK 和 120 轮搜索账本绑定并重读结果。",
-      "blob": "4cdc8d7325558237be704fd27b7240b31c4c1a87"
+      "blob": "3dceb21f30b637ed6d116770c650c43b38c265c9"
     },
     "tools/r344/build_identity.py": {
       "issueIds": [
@@ -140,7 +140,21 @@
         "R344-043"
       ],
       "reason": "按原版本事务和语义绑定提供本批候选身份。",
-      "blob": "6b39b8754a4cca7b16fa16eb593b58d11e8e7b57"
+      "blob": "eeb9647f958a6c414c015f26c1518ff3ab910f92"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/CandidateCalibrationR932.java": {
+      "issueIds": [
+        "R344-043"
+      ],
+      "reason": "修复已合格 R82 模型到原 CP4 正式窗口的编码读取，保留模型、时间、质量及统计门。",
+      "blob": "13779beb35b2dfc5bbeaa8a249aeab388a5f7bf7"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ResearchGatePlanR967.java": {
+      "issueIds": [
+        "R344-043"
+      ],
+      "reason": "修复已合格 R82 模型到原 CP4 正式窗口的编码读取，保留模型、时间、质量及统计门。",
+      "blob": "89e7d8c0e9dd8e2379271390e4622d004321a4a6"
     }
   },
   "issues": {
@@ -148,7 +162,7 @@
       "originIds": [
         "ST14"
       ],
-      "observedChange": "消除 raw CAL 到正式窗口的反向门控，新增独立设备原件，保留原证书与授权门槛。 原窗口事务保留同一写入入口，并沿 F01 原样传递拒绝和回滚原因。",
+      "observedChange": "消除 raw CAL 到正式窗口的反向门控，新增独立设备原件，保留原证书与授权门槛。 原窗口事务保留同一写入入口，并沿 F01 原样传递拒绝和回滚原因。 278 签名设备确认旧校准编码在首个正式窗口回滚。原读入口接入当前合格 R82 模型并保留原冻结与资格合同。",
       "productionMethods": [
         "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java::captureOneCP12",
         "app/src/main/java/com/ethk3/novaonepro/CandidateCalibrationR932.java::captureOrPredict",
@@ -159,7 +173,10 @@
         "app/src/main/java/com/ethk3/novaonepro/ResearchPlatformStoreR929.java::authorizeCurrent",
         "app/src/main/java/com/ethk3/novaonepro/UnifiedResearchChoiceR932.java::freeze",
         "app/src/main/java/com/ethk3/novaonepro/CertifiedPredictionR974.java::prepare",
-        "app/src/main/java/com/ethk3/novaonepro/DecisionGateEngine.java::decideV51B12"
+        "app/src/main/java/com/ethk3/novaonepro/DecisionGateEngine.java::decideV51B12",
+        "app/src/main/java/com/ethk3/novaonepro/CandidateCalibrationR932.java::fitModel",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchGatePlanR967.java::registerFormalExperiment",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchGatePlanR967.java::acceptsCalibrationCodec"
       ],
       "retainedDependencies": [
         "app/src/main/java/com/ethk3/novaonepro/SettlementEngine.java::settleFastByLatestDraw"
