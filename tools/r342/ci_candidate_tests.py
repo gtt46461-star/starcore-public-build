@@ -433,9 +433,11 @@ def observe_isolated_b01_cases(serial, apk, build, originals):
             require(installed(serial, output / 'after-qualification-install.txt') == identity,
                     'B09_QUALIFICATION_INSTALL_CHANGED')
         if build['fieldRepair211']['repairBatch'] == 'B10':
-            from b10_coverage_cases import run_device as run_coverage
+            from b10_coverage_cases import run_device as run_coverage, verify_mainline
             try:
-                run_coverage(serial,build,originals)
+                run_coverage(serial,build,originals,case='opportunities')
+                verify_mainline(build['fieldRepair211'], lambda name: (originals / name).read_bytes(),
+                                build['apkSha256'], build['ciRun'])
             except (ValueError, OSError, subprocess.SubprocessError) as error:
                 import traceback
                 traceback.print_exc()
@@ -837,21 +839,27 @@ def main():
         sys.path.insert(0,str(ROOT / "tools/r344"))
         observe_b09_preview(serial,apk,build,originals/"b09-modern-first",modern_only=True)
         return
-    if sys.argv[1:] == ['--b10-coverage-first']:
+    if sys.argv[1:] in (['--b10-coverage-first'], ['--b10-mainline-first']):
         require(current211 is not None and current211['repairBatch'] == 'B10' and stage == 'B11', 'B10_COVERAGE_FIRST_BINDING')
         sys.path.insert(0,str(ROOT / 'tools/r344'))
         from b10_coverage_cases import run_device
-        output = originals / 'b10-coverage-first'
-        output.mkdir()
+        modern = sys.argv[1:] == ['--b10-mainline-first']
+        output = originals if modern else originals / 'b10-coverage-first'
+        output.mkdir(exist_ok=True)
+        prefix = 'b10-mainline-preflight' if modern else 'b10-preflight'
         require('Success' in adb(serial,'install',apk), 'B10_PREFLIGHT_APK_INSTALL')
-        before = installed(serial,output / 'b10-preflight-installed.txt')
+        before = installed(serial,output / (prefix + '-installed.txt'))
         require(before['apkSha256'] == build['apkSha256'], 'B10_PREFLIGHT_WRONG_APK')
         tests, = (ROOT / 'app/build/outputs/apk/androidTest/debug').glob('*.apk')
         require('Success' in adb(serial,'install','-r','-t',tests), 'B10_PREFLIGHT_TEST_INSTALL')
         try:
-            run_device(serial,build,output,coverage_only=True)
+            run_device(serial, build, output, case='modern-mainline' if modern else 'opportunities')
         finally:
-            require(installed(serial,output / 'b10-preflight-after.txt') == before, 'B10_PREFLIGHT_INSTALL_CHANGED')
+            after = installed(serial, output / (prefix + '-after.txt'))
+            require(after == before, 'B10_PREFLIGHT_INSTALL_CHANGED')
+        if modern:
+            write_json(output / 'b10-b09-mainline-installation.json',
+                       dict(before=before, after=after, sourceCommit=build['sourceCommit'], run=str(build['ciRun'])))
         return
     if os.environ.get("R344_ENGINEERING_PREFLIGHT") == "1":
         if current211 is not None and current211["repairBatch"] == "B09" and stage == "B10":

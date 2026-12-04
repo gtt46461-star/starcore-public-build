@@ -33,6 +33,57 @@ public final class R344B10CoverageNativeTest {
     private static final String GOOD = "202612040101", LATE = "202612040102", GAP = "202612040103";
     private static final String PENDING = "202612040104", CONFLICT = "202612040105", FUTURE = "202612040106";
 
+    @Test public void reopenOriginalMatrixWait() throws Exception {
+        Field173NativeEvidence.run((app, checks) -> {
+            String originalDatabase = app.getDatabasePath(AppConfig.DB_NAME).getPath();
+            try (SQLiteDatabase db = SQLiteDatabase.openDatabase(originalDatabase, null, SQLiteDatabase.OPEN_READONLY)) {
+                String endpoint;
+                try (Cursor latest = db.rawQuery("SELECT max(issue) FROM " + DbHelper.TABLE_DRAWS + " WHERE dirty=0", null)) {
+                    checks.require(latest.moveToFirst() && !latest.isNull(0), "the same sandbox retains its original settled draws");
+                    endpoint = latest.getString(0);
+                }
+                Map<String,Object> retained = new LinkedHashMap<>();
+                String counts = "SELECT s.matrix_id,s.matrix_type,s.partition_key,c.through_issue,"
+                        + " max(CASE WHEN i.state='DONE' AND a.source_hash IS NOT NULL THEN i.source_issue END),"
+                        + " max(i.source_issue),sum(CASE WHEN i.state='READY' THEN 1 ELSE 0 END),"
+                        + " sum(CASE WHEN i.state IN ('QUARANTINED','REPLAY_REQUIRED','EXPIRED_ARCHIVE_REQUIRED') THEN 1 ELSE 0 END)"
+                        + " FROM research_matrix_spec_cp12 s LEFT JOIN research_matrix_checkpoint_v2 c ON c.matrix_id=s.matrix_id"
+                        + " LEFT JOIN research_matrix_input_cp12 i ON i.matrix_id=s.matrix_id"
+                        + " LEFT JOIN research_projection_ack_v2 a ON a.consumer=('MATRIX_CP4/'||s.matrix_id)"
+                        + " AND a.source_hash=i.source_receipt_hash"
+                        + " WHERE s.matrix_type IN ('CandidateWindowMatrix','CandidateErrorMatrix','ConfidenceMatrix','ResidualMatrix')"
+                        + " AND EXISTS (SELECT 1 FROM research_fixed_window_r932 w WHERE w.structural_hash=s.partition_key"
+                        + " AND w.formal_plan_revision='R967_FORMAL_PLAN_V1')"
+                        + " GROUP BY s.matrix_id,s.matrix_type,s.partition_key,c.through_issue ORDER BY s.matrix_id";
+                try (Cursor rows = db.rawQuery(counts, null)) {
+                    while (rows.moveToNext()) {
+                        Map<String,Object> detail = new LinkedHashMap<>();
+                        detail.put("matrixType", rows.getString(1));
+                        detail.put("partition", rows.getString(2));
+                        detail.put("checkpoint", rows.getString(3));
+                        detail.put("acknowledgedThrough", rows.getString(4));
+                        detail.put("latestInput", rows.getString(5));
+                        detail.put("readyInputs", rows.getLong(6));
+                        detail.put("failedInputs", rows.getLong(7));
+                        retained.put(rows.getString(0), detail);
+                    }
+                }
+                checks.require(!retained.isEmpty(), "the original formal matrix partitions can be reopened");
+                Map<String,String> scheduler = new LinkedHashMap<>();
+                try (Cursor state = db.rawQuery("SELECT state_key,state_value FROM " + DbHelper.TABLE_APP_STATE
+                        + " WHERE state_key IN ('cp12_matrix_source_cursor','cp12_matrix_blocker','cp12_matrix_blocked_id')"
+                        + " ORDER BY state_key", null)) {
+                    while (state.moveToNext()) scheduler.put(state.getString(0), state.getString(1));
+                }
+                checks.record("endpoint", endpoint);
+                checks.record("matrixPartitions", retained);
+                checks.record("writerState", scheduler);
+                checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC", RuntimeObservationScopeR341.databaseIdentity(db),
+                        "read-only matrix diagnostic reopened the predecessor regression's exact sandbox");
+            }
+        });
+    }
+
     @Test public void persistedPredictionAttemptsReconcileByTargetAndExportBothMetricLayers() throws Exception {
         Field173NativeEvidence.run((app, checks) -> {
             DbStore store = new DbStore(app);

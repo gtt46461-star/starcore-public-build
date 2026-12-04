@@ -216,7 +216,7 @@ def native_case(raw, case, identity):
     return sibling('b03_scheduler_cases').case_readback(raw,case,identity)
 
 
-def run_device(serial, build, output, *, coverage_only=False):
+def run_device(serial, build, output, *, case):
     report = sibling('b01_report_cases')
     scheduler = sibling('b03_scheduler_cases')
     scheduler.disposable(serial)
@@ -224,24 +224,64 @@ def run_device(serial, build, output, *, coverage_only=False):
     identity = {key:build[key] for key in ('sourceCommit','sourceTree','apkSha256')}
     identity.update(batch='B10',run=str(build['ciRun']))
     prior = sibling('b09_qualification_cases')
-    cases = [('opportunities',METHOD,NATIVE_LOG)]
-    if not coverage_only:
-        cases.append(('modern-mainline',prior.METHODS['modern-mainline'],'b10-b09-mainline-native.log'))
-    for case, method, filename in cases:
-        execution = uuid.uuid4().hex
-        expected = dict(identity, case=case, executionId=execution, caseId='B10-'+case)
-        command = report.instrument_command(serial,method,'R344-b10-'+execution)
+    cases = {
+        'opportunities': (METHOD, NATIVE_LOG, NATIVE_RECEIPT),
+        'modern-mainline': (prior.METHODS['modern-mainline'], 'b10-b09-mainline-native.log', 'b10-b09-mainline-readback.json'),
+    }
+    method, filename, receipt = cases[case]
+    execution = uuid.uuid4().hex
+    sandbox = 'R344-b10-' + execution
+
+    def execute(name, selector, logfile, receipt_file):
+        expected = dict(identity, case=name, executionId=execution, caseId='B10-'+name)
+        command = report.instrument_command(serial, selector, sandbox)
         command[-1:-1] = ['-e','field173Context',base64.urlsafe_b64encode(canonical(expected)).decode()]
-        with (output / filename).open('wb') as original:
-            execution_result = subprocess.run(command,stdout=original,stderr=subprocess.STDOUT,timeout=3300)
-        raw = (output / filename).read_bytes()
-        name = NATIVE_RECEIPT if case == 'opportunities' else 'b10-b09-mainline-readback.json'
-        write_json(output / name,dict(identity=expected,argv=command,exitCode=execution_result.returncode,logSha256=sha(raw)))
-        execution_result.check_returncode()
-        observed = (native_case(raw,case,expected)['readback'] if case == 'opportunities'
-                    else prior.native_readback(raw,case,expected))
-        if case == 'opportunities':
-            reconcile_timing(observed)
+        with (output / logfile).open('wb') as original:
+            process = subprocess.run(command, stdout=original, stderr=subprocess.STDOUT, timeout=3300)
+        raw = (output / logfile).read_bytes()
+        write_json(output / receipt_file, dict(identity=expected, argv=command, exitCode=process.returncode, logSha256=sha(raw)))
+        return process, raw, expected
+
+    process, raw, expected = execute(case, method, filename, receipt)
+    if case == 'opportunities':
+        process.check_returncode()
+        reconcile_timing(native_case(raw, case, expected)['readback'])
+        return
+    try:
+        process.check_returncode()
+        prior.native_readback(raw, case, expected)
+    except (ValueError, subprocess.CalledProcessError):
+        if b'WAIT_MATRIX_CHECKPOINT/' in raw:
+            try:
+                diagnostic, evidence, bound = execute(
+                    'modern-matrix-readback', 'R344B10CoverageNativeTest#reopenOriginalMatrixWait',
+                    'b10-b09-matrix-wait-native.log', 'b10-b09-matrix-wait-native.json')
+                diagnostic.check_returncode()
+                readback = native_case(evidence, 'modern-matrix-readback', bound)
+                write_json(output / 'b10-b09-matrix-wait-readback.json', readback)
+            except (ValueError, OSError, subprocess.SubprocessError) as error:
+                print('B10_MATRIX_WAIT_READBACK_FAILED:' + str(error), file=sys.stderr)
+        raise
+
+
+def verify_mainline(current, get, apk, run):
+    identity = dict(batch='B10', sourceCommit=current['sourceCommit'], sourceTree=current['sourceTree'],
+                    apkSha256=apk, run=str(run))
+    receipt = json.loads(get('b10-b09-mainline-readback.json'))
+    raw = get('b10-b09-mainline-native.log')
+    installed = json.loads(get('b10-b09-mainline-installation.json'))
+    prior = sibling('b09_qualification_cases')
+    command = receipt['argv']
+    require(installed['before'] == installed['after'] and installed['before']['apkSha256'] == apk
+            and installed['before']['versionCode'] == current['versionCode']
+            and installed['sourceCommit'] == current['sourceCommit'] and installed['run'] == str(run),
+            'B10_B09_CUMULATIVE_INSTALLED_ORIGINAL')
+    require(receipt['exitCode'] == 0 and receipt['logSha256'] == sha(raw)
+            and all(receipt['identity'][key] == value for key,value in identity.items())
+            and receipt['identity']['caseId'] == 'B10-modern-mainline'
+            and prior.METHODS['modern-mainline'] in command[command.index('class')+1],
+            'B10_B09_CUMULATIVE_DEVICE_ORIGINAL')
+    return receipt, prior.native_readback(raw, 'modern-mainline', receipt['identity'])
 
 
 def reconcile_timing(observed):
@@ -430,10 +470,7 @@ def project_formal_originals(current, get, apk, run):
     timeline = reconcile_timing(observed['readback'])
     historical_raw = get(HISTORY)
     historical = verify_historical_inventory(json.loads(historical_raw),identity['sourceCommit'],plan)
-    prior = json.loads(get('b10-b09-mainline-readback.json')); prior_log = get('b10-b09-mainline-native.log')
-    require(prior['exitCode'] == 0 and prior['logSha256'] == sha(prior_log)
-            and all(prior['identity'][key] == value for key,value in identity.items()), 'B10_B09_CUMULATIVE_DEVICE_ORIGINAL')
-    prior_readback = sibling('b09_qualification_cases').native_readback(prior_log,'modern-mainline',prior['identity'])
+    prior, prior_readback = verify_mainline(current, get, apk, run)
     context = dict(identity, reportJob=report['reportJob'], reportSha256=report['reportSha256'],
                    reportObservationSha256=sha(raw_report), timelineLogSha256=sha(raw_timeline))
     check_owner, metric_owner, chart_owner, matrix_owner = owners
