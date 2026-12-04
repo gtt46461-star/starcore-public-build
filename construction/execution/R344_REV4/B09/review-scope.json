@@ -159,7 +159,9 @@
         "app/src/main/java/com/ethk3/novaonepro/ResearchPlatformStoreR929.java::authorizeCurrent",
         "app/src/main/java/com/ethk3/novaonepro/UnifiedResearchChoiceR932.java::freeze",
         "app/src/main/java/com/ethk3/novaonepro/CertifiedPredictionR974.java::prepare",
-        "app/src/main/java/com/ethk3/novaonepro/DecisionGateEngine.java::decideV51B12",
+        "app/src/main/java/com/ethk3/novaonepro/DecisionGateEngine.java::decideV51B12"
+      ],
+      "retainedDependencies": [
         "app/src/main/java/com/ethk3/novaonepro/SettlementEngine.java::settleFastByLatestDraw"
       ]
     },
