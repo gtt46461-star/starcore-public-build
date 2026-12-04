@@ -1,0 +1,14 @@
+{
+  "run": "47371102065",
+  "artifactId": "15860242833",
+  "archiveSha256": "5189d6ed90ee4b793cfb83a1ae66a0bbfebe376bf45e8d6d5442bd79cf496f80",
+  "sourceCommit": "9e1cbd3cbc126e17b43153b1f458598dad246b4e",
+  "apkSha256": "790052fd7d5264f2d80fd21c8f4a680813f392b5616d8dc76e86f373815593af",
+  "card": "R344-045",
+  "case": "opportunities",
+  "nativeExitCode": 0,
+  "status": "BOUNDED_SNAPSHOT_ASSUMED_COMPLETE_BY_FIXTURE",
+  "expectedAttemptCount": 11,
+  "observedAttemptCount": 9,
+  "logSha256": "b7fcc4223100311f491e12ae342454fdc0b9193fc1ed0e1b8cdd1dcf927a53f3"
+}

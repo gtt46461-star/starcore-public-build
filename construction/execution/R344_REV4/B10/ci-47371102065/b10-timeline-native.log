@@ -1,0 +1,55 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B10CoverageNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.R344B10CoverageNativeTest:
+INSTRUMENTATION_STATUS: test=persistedPredictionAttemptsReconcileByTargetAndExportBothMetricLayers
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"apkSha256":"790052fd7d5264f2d80fd21c8f4a680813f392b5616d8dc76e86f373815593af","batch":"B10","case":"opportunities","caseId":"B10-opportunities","executionId":"b80a8956de54416fac3f45f222e42df8","run":"47371102065","sourceCommit":"9e1cbd3cbc126e17b43153b1f458598dad246b4e","sourceTree":"1ba82a5d8a1a13b191a4b554ea24f0aac3e06220","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.R344B10CoverageNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: unique attempts: expected 11, got 9
+	at com.ethk3.novaonepro.Field173NativeEvidence$Checks.require(Field173NativeEvidence.java:43)
+	at com.ethk3.novaonepro.Field173NativeEvidence$Checks.equal(Field173NativeEvidence.java:48)
+	at com.ethk3.novaonepro.R344B10CoverageNativeTest.assertTiming(R344B10CoverageNativeTest.java:162)
+	at com.ethk3.novaonepro.R344B10CoverageNativeTest.lambda$persistedPredictionAttemptsReconcileByTargetAndExportBothMetricLayers$2(R344B10CoverageNativeTest.java:90)
+	at com.ethk3.novaonepro.R344B10CoverageNativeTest$$ExternalSyntheticLambda2.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.R344B10CoverageNativeTest.persistedPredictionAttemptsReconcileByTargetAndExportBothMetricLayers(R344B10CoverageNativeTest.java:37)
+
+INSTRUMENTATION_STATUS: stream=
+Error in persistedPredictionAttemptsReconcileByTargetAndExportBothMetricLayers(com.ethk3.novaonepro.R344B10CoverageNativeTest):
+java.lang.AssertionError: unique attempts: expected 11, got 9
+	at com.ethk3.novaonepro.Field173NativeEvidence$Checks.require(Field173NativeEvidence.java:43)
+	at com.ethk3.novaonepro.Field173NativeEvidence$Checks.equal(Field173NativeEvidence.java:48)
+	at com.ethk3.novaonepro.R344B10CoverageNativeTest.assertTiming(R344B10CoverageNativeTest.java:162)
+	at com.ethk3.novaonepro.R344B10CoverageNativeTest.lambda$persistedPredictionAttemptsReconcileByTargetAndExportBothMetricLayers$2(R344B10CoverageNativeTest.java:90)
+	at com.ethk3.novaonepro.R344B10CoverageNativeTest$$ExternalSyntheticLambda2.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.R344B10CoverageNativeTest.persistedPredictionAttemptsReconcileByTargetAndExportBothMetricLayers(R344B10CoverageNativeTest.java:37)
+
+INSTRUMENTATION_STATUS: test=persistedPredictionAttemptsReconcileByTargetAndExportBothMetricLayers
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 88.72
+There was 1 failure:
+1) persistedPredictionAttemptsReconcileByTargetAndExportBothMetricLayers(com.ethk3.novaonepro.R344B10CoverageNativeTest)
+java.lang.AssertionError: unique attempts: expected 11, got 9
+	at com.ethk3.novaonepro.Field173NativeEvidence$Checks.require(Field173NativeEvidence.java:43)
+	at com.ethk3.novaonepro.Field173NativeEvidence$Checks.equal(Field173NativeEvidence.java:48)
+	at com.ethk3.novaonepro.R344B10CoverageNativeTest.assertTiming(R344B10CoverageNativeTest.java:162)
+	at com.ethk3.novaonepro.R344B10CoverageNativeTest.lambda$persistedPredictionAttemptsReconcileByTargetAndExportBothMetricLayers$2(R344B10CoverageNativeTest.java:90)
+	at com.ethk3.novaonepro.R344B10CoverageNativeTest$$ExternalSyntheticLambda2.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.R344B10CoverageNativeTest.persistedPredictionAttemptsReconcileByTargetAndExportBothMetricLayers(R344B10CoverageNativeTest.java:37)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1
