@@ -93,7 +93,8 @@ def native_readback(raw, case, expected):
                     and values["controlledOutcomeProtocol"]=="ENGINEERING_ONLY_AFTER_FREEZE_FOUR_OF_FIVE",
                     "B09_EXACT_QUALIFIED_CALIBRATION")
         if case=="modern-mainline":
-            require(values["modernFutureDenominator"]==360 and values["modernTradeId"]>0
+            require(values["modernFutureDenominator"]==values["modernPeerFutureDenominator"]==360
+                    and values["modernPublishedCertificates"] in (1,2) and values["modernTradeId"]>0
                     and re.fullmatch(r"[0-9]{12}",values["modernTarget"])
                     and all(digest(values[x]) for x in ("modernCertificate","modernPredrawProof","modernSettlement")),
                     "B09_EXACT_MODERN_AUTHORIZATION_SETTLEMENT")

@@ -178,7 +178,59 @@ public final class R343TrainingNativeTest {
 
     @Test
     public void originalModernPublisherReachesTheExactRuntimeAndSettlement() throws Exception {
-        proveCreatedFamily(com.ethk3.novaonepro.R342QualificationTestCases::exerciseModernPublisherAndMainline);
+        proveCreatedFamily((store,checks) -> {
+            trainSamePositionPeer(store,checks);
+            com.ethk3.novaonepro.R342QualificationTestCases.exerciseModernPublisherAndMainline(store,checks);
+        });
+    }
+
+    private static void trainSamePositionPeer(DbStore store,Field173NativeEvidence.Checks checks) throws Exception {
+        // The isolated fixture requests variant 10 of the same position, a 120-period
+        // frequency graph distinct from the original 50-period candidate.
+        store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("B09_ENGINEERING_PEER_VARIANT",db -> {
+            db.execSQL("UPDATE "+ModernFamilyFactoryCP12.WHEEL+" SET next_family=? WHERE singleton=1",
+                    new Object[]{CandidateAstR952.Family.FREQUENCY.ordinal()});
+            db.execSQL("UPDATE "+ModernFamilyFactoryCP12.CURSOR+" SET next_variant=10"
+                    +" WHERE family=?",new Object[]{CandidateAstR952.Family.FREQUENCY.name()});
+            return 0;
+        });
+        long end=SystemClock.elapsedRealtime()+150_000L;
+        String registered=ModernFamilyFactoryCP12.maintain(store,System.nanoTime()+60_000_000_000L);
+        checks.require(registered.matches("[a-f0-9]{64}"),"original factory installed the same-position peer: "+registered);
+        String peer;
+        try(Cursor row=store.readable().rawQuery("SELECT candidate_id FROM "+ModernFamilyFactoryCP12.CREATION
+                +" WHERE family=? AND variant=10 AND state='REGISTERED'",
+                new String[]{CandidateAstR952.Family.FREQUENCY.name()})){
+            checks.require(row.moveToFirst(),"peer has its own original creation row");
+            peer=row.getString(0);
+            checks.require(!row.moveToNext(),"one peer creation");
+        }
+        String status="",reason="";
+        while(SystemClock.elapsedRealtime()<end) {
+            com.ethk3.novaonepro.ResearchWorkBudgetR927.Scope scope=
+                    com.ethk3.novaonepro.ResearchWorkBudgetR927.enter(850);
+            try {
+                ResearchTrainingHookRegistryR952.drainTrainingSlotCP11(store,System.nanoTime()+850_000_000L);
+            } finally {
+                com.ethk3.novaonepro.ResearchWorkBudgetR927.leave(scope);
+            }
+            try(Cursor row=store.readable().rawQuery("SELECT candidate_id,structural_hash,trained_until_issue,created_issue"
+                    +" FROM "+ResearchEvaluationRunR967.EVAL+" WHERE learner_id=?",new String[]{peer})){
+                if(row.moveToFirst()){
+                    checks.require(row.getString(2).compareTo(row.getString(3))<0,"peer is prospectively frozen");
+                    checks.record("independentPeerFreeze",row.getString(1));
+                    checks.require(!row.moveToNext(),"peer has only one frozen model");
+                    return;
+                }
+            }
+            try(Cursor row=store.readable().rawQuery("SELECT status,last_error FROM "+ResearchTaskQueueR967.TABLE
+                    +" WHERE candidate_id=? ORDER BY kind LIMIT 1",new String[]{peer})){
+                if(row.moveToFirst()){status=row.getString(0);reason=row.getString(1);}
+            }
+            if("FAILED_TERMINAL".equals(status))break;
+            SystemClock.sleep(120);
+        }
+        throw new AssertionError("same-position peer did not freeze: "+status+"|"+reason);
     }
 
     @FunctionalInterface

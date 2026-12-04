@@ -69,13 +69,21 @@ public final class R342QualificationTestCases {
     private static void captureCalibration(DbStore store,Field173NativeEvidence.Checks checks,
                                            boolean controlledOutcomes,boolean formal) throws Exception {
         SQLiteDatabase db = store.readable();
-        String frozenId;
-        try (Cursor row = db.rawQuery("SELECT candidate_id FROM " + ResearchEvaluationRunR967.EVAL, null)) {
+        String frozenId,peerId=null;
+        try (Cursor row = db.rawQuery("SELECT candidate_id FROM " + ResearchEvaluationRunR967.EVAL
+                +" ORDER BY created_at,candidate_id", null)) {
             checks.require(row.moveToFirst(), "Real first freeze has committed in the engineering fixture");
             frozenId = row.getString(0);
-            checks.require(!row.moveToNext(), "One candidate owns this independent capture fixture");
+            if(formal){
+                checks.require(row.moveToNext(),"modern scope includes a trained same-position peer");
+                peerId=row.getString(0);
+            }
+            checks.require(!row.moveToNext(), "isolated fixture has only its declared frozen owners");
         }
         FrozenCandidateAdapterR958.Frozen frozen = FrozenCandidateAdapterR958.load(db, frozenId);
+        FrozenCandidateAdapterR958.Frozen peer=peerId==null?null:FrozenCandidateAdapterR958.load(db,peerId);
+        if(peer!=null) checks.require(peer.ast.position==frozen.ast.position&&!peer.structure.equals(frozen.structure),
+                "independent peer has the same position and a distinct mathematical graph");
         Models.Draw base = new Models.Draw();
         base.issue = TargetIssueResolver.next(store.getLatestDrawIssue()).targetIssue;
         base.openTime = System.currentTimeMillis() - 3000L;
@@ -100,12 +108,12 @@ public final class R342QualificationTestCases {
             String wrongSelector=V51ChecksumEngine.sha256("ENGINEERING_B09_WRONG_SELECTOR");
             assertEquals("CAPTURE_CHAMPION_MISSING_OR_AMBIGUOUS", assertThrows(IllegalStateException.class,
                     () -> GlobalResearchScheduleR932.reserveUnscheduledFrozenCP11(tx, target, bundle, wrongSelector)).getMessage());
-            checks.equal(1, GlobalResearchScheduleR932.reserveUnscheduledFrozenCP11(tx, target, bundle, selector),
-                    "Original scheduler grants one reservation without a certificate or formal window");
+            checks.equal(formal?2:1, GlobalResearchScheduleR932.reserveUnscheduledFrozenCP11(tx, target, bundle, selector),
+                    "Original scheduler grants its declared independent reservations without a formal window");
             return true;
         });
         DeferredEvidenceSnapshotR36.Snapshot snapshot = captureSnapshot(target,base.issue,bundle);
-        checks.equal(1, FrozenCandidateAdapterR958.captureReservedCP12(store, snapshot), "Original capture commits");
+        checks.equal(formal?2:1, FrozenCandidateAdapterR958.captureReservedCP12(store, snapshot), "Original captures commit");
         checks.equal(0, FrozenCandidateAdapterR958.captureReservedCP12(store, snapshot), "Reservation replay is idle");
         String study;
         try (Cursor row = db.rawQuery(
@@ -143,7 +151,14 @@ public final class R342QualificationTestCases {
             }
         }
         checks.record("formalCounts",formalCounts);
-        exerciseCompleteCalibration(store,checks,study,frozen,base.issue,target,bundle,selector,controlledOutcomes,formal);
+        String peerStudy=null;
+        if(peer!=null)try(Cursor row=db.rawQuery("SELECT study_hash FROM "+CandidateCalibrationR932.OBS
+                +" WHERE candidate_key=? AND target_issue=?",new String[]{"algorithm:"+peer.id,target})){
+            checks.require(row.moveToFirst(),"peer has its own prospective study");
+            peerStudy=row.getString(0);
+            checks.require(!study.equals(peerStudy)&&!row.moveToNext(),"peer calibration study is independent");
+        }
+        exerciseCompleteCalibration(store,checks,study,frozen,base.issue,target,bundle,selector,controlledOutcomes,peer,peerStudy);
     }
 
     private static String championInput(String target) {
@@ -166,7 +181,7 @@ public final class R342QualificationTestCases {
     private static void exerciseCompleteCalibration(DbStore store,Field173NativeEvidence.Checks checks,String study,
                                                     FrozenCandidateAdapterR958.Frozen frozen,String base,String target,
                                                     String bundle,String selector,boolean controlledOutcomes,
-                                                    boolean formal) throws Exception {
+                                                    FrozenCandidateAdapterR958.Frozen peer,String peerStudy) throws Exception {
         SQLiteDatabase db=store.readable();
         Random fixture=new Random(344043L);
         for(int observation=0;observation<CandidateCalibrationR932.OBSERVATIONS;observation++){
@@ -176,14 +191,14 @@ public final class R342QualificationTestCases {
                     putFixtureChampion(tx,issue,bundle,selector);
                     return 0;
                 });
-                checks.equal(1,FrozenCandidateAdapterR958.captureReservedCP12(store,captureSnapshot(issue,base,bundle)),
+                checks.equal(peer==null?1:2,FrozenCandidateAdapterR958.captureReservedCP12(store,captureSnapshot(issue,base,bundle)),
                         "due original CAL capture " + observation);
             }
             // Both streams are confined to the isolated engineering DB. The control
             // outcome schedule is fixed before the experiment and assigned after each freeze.
             Models.Draw draw=engineeringDraw(target,fixture);
             if(controlledOutcomes)applyPredeclaredOutcome(db,CandidateCalibrationR932.OBS,"study_hash",study,
-                    draw,observation%5!=4);
+                    peerStudy,draw,observation);
             checks.equal(1,store.saveDraws(List.of(draw)),"actual original settlement input " + observation);
             if(observation%12==11||observation==CandidateCalibrationR932.OBSERVATIONS-1)
                 FixedResearchWindowR932.maintain(store);
@@ -233,7 +248,14 @@ public final class R342QualificationTestCases {
         checks.record("embargo",model.getString("embargo_issue"));
         checks.record("validationFirst",model.getString("validation_first"));
         checks.record("validationLast",model.getString("validation_last"));
-        if(formal)exerciseFormalWindows(store,checks,frozen,base,target,bundle,selector);
+        if(peer!=null){
+            CandidateCalibrationR932.fitOne(store);
+            CandidateCalibrationR932.Qualification peerQuality=CandidateCalibrationR932.qualificationForStudyCP12(db,peerStudy);
+            checks.require(peerQuality.qualified(),"peer requires its own calibration: "+peerQuality.reason
+                    +" ece="+peerQuality.ece+" brier="+peerQuality.brier);
+            checks.record("peerCalibrationStudy",peerStudy);
+            exerciseFormalWindows(store,checks,frozen,peer,base,target,bundle,selector);
+        }
     }
 
     private static Models.Draw engineeringDraw(String target,Random fixture) {
@@ -251,32 +273,46 @@ public final class R342QualificationTestCases {
         return draw;
     }
 
-    private static void applyPredeclaredOutcome(SQLiteDatabase db,String table,String keyColumn,String key,
-                                               Models.Draw draw,boolean hit) {
+    private static int[] frozenAction(SQLiteDatabase db,String table,String keyColumn,String key,String issue) {
         String hitColumn=FixedResearchWindowR932.PAIR.equals(table)?"candidate_hit":"hit";
         try(Cursor row=db.rawQuery("SELECT position,n1,n2,n3,"+hitColumn+" FROM "+table
-                +" WHERE "+keyColumn+"=? AND target_issue=?",new String[]{key,draw.issue})){
+                +" WHERE "+keyColumn+"=? AND target_issue=?",new String[]{key,issue})){
             assertTrue("fixture outcome follows a committed prediction",row.moveToFirst());
             assertEquals(-1,row.getInt(4));
-            int target=row.getInt(0)-1;
-            int n1=row.getInt(1),n2=row.getInt(2),n3=row.getInt(3);
-            for(int i=0;i<10;i++){
-                int value=draw.numbers[i];
-                if((value==n1||value==n2||value==n3)==hit){
-                    draw.numbers[i]=draw.numbers[target];
-                    draw.numbers[target]=value;
-                    return;
-                }
+            int[] action={row.getInt(0)-1,AppConfig.buildK3Mask(row.getInt(1),row.getInt(2),row.getInt(3))};
+            assertFalse("fixture has one frozen action per original",row.moveToNext());
+            return action;
+        }
+    }
+
+    private static void applyPredeclaredOutcome(SQLiteDatabase db,String table,String keyColumn,String key,
+                                               String peerKey,Models.Draw draw,int index) {
+        int[] action=frozenAction(db,table,keyColumn,key,draw.issue);
+        int[] other=peerKey==null?null:frozenAction(db,table,keyColumn,peerKey,draw.issue);
+        if(other!=null) assertEquals("peer uses the same scoring position",action[0],other[0]);
+        int indexToSwap=-1;
+        for(int i=0;i<10;i++){
+            int mask=1<<(draw.numbers[i]-1);
+            if(((action[1]&mask)!=0)!=(index%5!=4))continue;
+            if(indexToSwap<0)indexToSwap=i;
+            if(other==null||((other[1]&mask)!=0)==(index%5<3)){
+                indexToSwap=i;
+                break;
             }
         }
-        throw new AssertionError("could not produce the predeclared controlled outcome");
+        assertTrue("controlled test outcome can be expressed on the canonical permutation",indexToSwap>=0);
+        int value=draw.numbers[indexToSwap];
+        draw.numbers[indexToSwap]=draw.numbers[action[0]];
+        draw.numbers[action[0]]=value;
     }
 
     private static void exerciseFormalWindows(DbStore store,Field173NativeEvidence.Checks checks,
-                                               FrozenCandidateAdapterR958.Frozen frozen,String base,String issue,
+                                               FrozenCandidateAdapterR958.Frozen frozen,
+                                               FrozenCandidateAdapterR958.Frozen peer,String base,String issue,
                                                String bundle,String selector) throws Exception {
         SQLiteDatabase db=store.readable();
         String key="algorithm:"+frozen.id;
+        String peerKey="algorithm:"+peer.id;
         Random outcomes=new Random(344043360L);
         for(int i=0;i<360;i++) {
             String target=issue;
@@ -284,25 +320,31 @@ public final class R342QualificationTestCases {
                 putFixtureChampion(tx,target,bundle,selector);
                 ArrayList<GlobalResearchScheduleR932.Candidate> admitted=new ArrayList<>();
                 GlobalResearchScheduleR932.add(tx,admitted,target,key,frozen.ast.family.name(),frozen.structure,"B");
+                GlobalResearchScheduleR932.add(tx,admitted,target,peerKey,peer.ast.family.name(),peer.structure,"B");
                 GlobalResearchScheduleR932.freeze(tx,target,championInput(target),admitted);
                 return 0;
             });
             DeferredEvidenceSnapshotR36.Snapshot snapshot=captureSnapshot(target,base,bundle);
-            checks.equal(1,FrozenCandidateAdapterR958.capture(store,snapshot),"normal qualified producer captures Future "+i);
-            String window;
-            try(Cursor row=db.rawQuery("SELECT p.window_id FROM "+FixedResearchWindowR932.PAIR
+            checks.equal(2,FrozenCandidateAdapterR958.capture(store,snapshot),"normal qualified producers capture Future "+i);
+            Map<String,String> windows=new LinkedHashMap<>();
+            try(Cursor row=db.rawQuery("SELECT w.candidate_key,p.window_id FROM "+FixedResearchWindowR932.PAIR
                     +" p JOIN "+FixedResearchWindowR932.WINDOW+" w ON w.window_id=p.window_id"
-                    +" WHERE w.candidate_key=? AND p.target_issue=?",new String[]{key,target})){
-                checks.require(row.moveToFirst(),"formal window owns the new prospective pair");
-                window=row.getString(0);
-                checks.require(!row.moveToNext(),"each prospective issue belongs to one immutable window");
+                    +" WHERE w.candidate_key IN (?,?) AND p.target_issue=?",new String[]{key,peerKey,target})){
+                while(row.moveToNext()){
+                    checks.equal(null,windows.put(row.getString(0),row.getString(1)),"unique original per candidate");
+                }
             }
+            checks.equal(2,windows.size(),"registered scopes retain two exact formal opportunities");
             Models.Draw draw=engineeringDraw(target,outcomes);
-            applyPredeclaredOutcome(db,FixedResearchWindowR932.PAIR,"window_id",window,draw,i%5!=4);
+            applyPredeclaredOutcome(db,FixedResearchWindowR932.PAIR,"window_id",windows.get(key),windows.get(peerKey),draw,i);
             checks.equal(1,store.saveDraws(List.of(draw)),"canonical formal test draw after paired freeze");
-            if(i%12==11)FixedResearchWindowR932.maintain(store);
+            if(i%12==11){
+                FixedResearchWindowR932.maintain(store);
+                drainFormalMatrices(store,144);
+            }
             if(i==119||i==359){
                 FixedResearchWindowR932.maintain(store);
+                drainFormalMatrices(store,i==119?128:320);
                 FixedWindowCertificatePublisherR932.maintain(store);
             }
             if(i==119){
@@ -317,21 +359,35 @@ public final class R342QualificationTestCases {
                 +" p JOIN "+FixedResearchWindowR932.WINDOW+" w ON w.window_id=p.window_id"
                 +" WHERE w.candidate_key=? AND p.candidate_hit IN (0,1)",new String[]{key}),
                 "kept the separate full Future denominator");
-        String certificate;
-        try(Cursor row=db.rawQuery("SELECT certificate_hash FROM "+ResearchPlatformStoreR929.TABLE_CERTIFICATE
-                +" WHERE candidate_id=? AND state='ACTIVE'",new String[]{frozen.id})){
+        Map<String,String> certificates=new LinkedHashMap<>();
+        try(Cursor row=db.rawQuery("SELECT candidate_id,certificate_hash FROM "+ResearchPlatformStoreR929.TABLE_CERTIFICATE
+                +" WHERE candidate_id IN (?,?) AND state='ACTIVE'",new String[]{frozen.id,peer.id})){
             checks.require(row.moveToFirst(),"exact modern publisher did not issue: "
                     +FixedWindowCertificatePublisherR932.report(store));
-            certificate=row.getString(0);
-            checks.require(!row.moveToNext(),"single original certificate authority");
+            do {
+                checks.equal(null,certificates.put(row.getString(0),row.getString(1)),
+                        "single original certificate authority per candidate");
+            } while(row.moveToNext());
         }
-        checks.record("modernCertificate",certificate);
+        checks.record("modernPublishedCertificates",certificates.size());
         checks.record("modernFutureDenominator",360);
-        exerciseAuthorizedModernTrade(store,checks,certificate,frozen.id,base,issue);
+        checks.equal(360L,DatabaseUtils.longForQuery(db,"SELECT count(*) FROM "+FixedResearchWindowR932.PAIR
+                +" p JOIN "+FixedResearchWindowR932.WINDOW+" w ON w.window_id=p.window_id"
+                +" WHERE w.candidate_key=? AND p.candidate_hit IN (0,1)",new String[]{peerKey}),
+                "same-position comparison has an independent full denominator");
+        checks.record("modernPeerFutureDenominator",360);
+        exerciseAuthorizedModernTrade(store,checks,certificates,base,issue);
+    }
+
+    private static void drainFormalMatrices(DbStore store,int limit){
+        for(int i=0;i<limit;i++){
+            if(!com.ethk3.novaonepro.r952.MatrixSnapshotBusR952.drainOneCP4(
+                    store,System.nanoTime()+900_000_000L))return;
+        }
     }
 
     private static void exerciseAuthorizedModernTrade(DbStore store,Field173NativeEvidence.Checks checks,
-                                                      String certificate,String candidate,String base,String target)
+                                                      Map<String,String> certificates,String base,String target)
             throws Exception {
         Models.Draw latest=store.getLatestDraw();
         checks.require(latest!=null&&base.equals(latest.issue),"modern successor uses the last formal draw");
@@ -380,11 +436,13 @@ public final class R342QualificationTestCases {
             }
         }
         SQLiteDatabase db=store.readable();
+        String certificate;
         try(Cursor choice=db.rawQuery("SELECT candidate_id,certificate_hash,frozen_at FROM "+UnifiedResearchChoiceR932.TABLE
                 +" WHERE target_issue=?",new String[]{target})){
             checks.require(choice.moveToFirst(),"single persisted original choice");
-            checks.equal(candidate,choice.getString(0),"the actual selected candidate is the R929-published one");
-            checks.equal(certificate,choice.getString(1),"exact certificate follows into the owner");
+            certificate=choice.getString(1);
+            checks.require(certificate!=null&&certificate.equals(certificates.get(choice.getString(0))),
+                    "the selected candidate carries exactly its own R929-published certificate");
             checks.require(choice.getLong(2)<cutoff&&!choice.moveToNext(),"choice occurs once before cutoff");
         }
         long tradeId;
@@ -421,6 +479,7 @@ public final class R342QualificationTestCases {
                 +" WHERE _id=? AND target_issue=? AND settled=1",new String[]{String.valueOf(tradeId),target}),
                 "one canonical trade settled once");
         checks.record("modernTarget",target);
+        checks.record("modernCertificate",certificate);
         checks.record("modernTradeId",tradeId);
         checks.record("modernPredrawProof",predictionProof);
         checks.record("modernSettlement",terminal.settlementHash);
