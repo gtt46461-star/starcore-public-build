@@ -502,7 +502,7 @@ jobs:
   r342-candidate-build:
     if: ${{ github.repository == 'gtt46461-star/starcore-public-build' && github.ref == 'refs/heads/construction/r27-20261028' && !contains(github.event.head_commit.message, '[B04 reopen signed preflight]') && !contains(github.event.head_commit.message, '[B01 report navigation]') && !contains(github.event.head_commit.message, '[B01 resume signed candidate]') && !contains(github.event.head_commit.message, '[B07 resume signed candidate]') && (github.event_name == 'push' || inputs.r342_batch != '') }}
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ (contains(github.event.head_commit.message, '[B07 evolution]') || contains(github.event.head_commit.message, '[B08 research]')) && 300 || contains(github.event.head_commit.message, '[B06 training]') && 175 || 100 }}
+    timeout-minutes: ${{ (contains(github.event.head_commit.message, '[B07 evolution]') || contains(github.event.head_commit.message, '[B08 research]') || contains(github.event.head_commit.message, '[B09 qualification]')) && 300 || contains(github.event.head_commit.message, '[B06 training]') && 175 || 100 }}
     permissions:
       actions: read
       contents: read
@@ -602,7 +602,7 @@ jobs:
           mode=$(jq -er '.mode // "RELEASE"' "$RUNNER_TEMP/rev4-source.json")
           case "$mode" in
             ENGINEERING_PREFLIGHT)
-              [[ "$repair" == B04 || "$repair" == B08 ]]
+              [[ "$repair" == B04 || "$repair" == B08 || "$repair" == B09 ]]
               echo "R344_ENGINEERING_PREFLIGHT=1" >> "$GITHUB_ENV"
               echo "preflight=true" >> "$GITHUB_OUTPUT"
               ;;
@@ -711,11 +711,11 @@ jobs:
           path: app-source/app/build/outputs/apk/androidTest/debug/*.apk
           if-no-files-found: error
       - name: Retain the signed original for concurrent device readback
-        if: ${{ (env.R344_BATCH == 'B06' || env.R344_BATCH == 'B07' || env.R344_BATCH == 'B08') && steps.rev4.outputs.ledger != '' }}
+        if: ${{ (env.R344_BATCH == 'B06' || env.R344_BATCH == 'B07' || env.R344_BATCH == 'B08' || env.R344_BATCH == 'B09') && steps.rev4.outputs.ledger != '' }}
         uses: actions/upload-artifact@v4
         continue-on-error: true
         with:
-          name: ${{ env.R344_BATCH == 'B08' && 'b08' || env.R344_BATCH == 'B07' && 'b07' || 'b06' }}-pre-device-original-${{ github.run_id }}
+          name: ${{ env.R344_BATCH == 'B09' && 'b09' || env.R344_BATCH == 'B08' && 'b08' || env.R344_BATCH == 'B07' && 'b07' || 'b06' }}-pre-device-original-${{ github.run_id }}
           path: |
             ${{ runner.temp }}/build/CI_BUILD_RECEIPT.json
             app-source/app/build/outputs/apk/release/*.apk
@@ -750,7 +750,7 @@ jobs:
           script: |
             if [ -f app-source/release/field173_plan_binding.json ]; then python3 -B dispatch/.github/scripts/r343-integration-probes.py --startup-first; fi
       - name: Expose closed device logs while the signed suite continues
-        if: contains(github.event.head_commit.message, '[B06 training]') || contains(github.event.head_commit.message, '[B07 evolution]') || contains(github.event.head_commit.message, '[B08 research]')
+        if: contains(github.event.head_commit.message, '[B06 training]') || contains(github.event.head_commit.message, '[B07 evolution]') || contains(github.event.head_commit.message, '[B08 research]') || contains(github.event.head_commit.message, '[B09 qualification]')
         continue-on-error: true
         run: |
           set -eu
@@ -765,7 +765,9 @@ jobs:
           const { setTimeout: delay } = require('node:timers/promises');
           const inputDir = path.join(process.env.RUNNER_TEMP, 'engineering');
           const client = new DefaultArtifactClient();
-          const files = process.env.R344_BATCH === 'B08'
+          const files = process.env.R344_BATCH === 'B09'
+            ? ['registry','clock','raw-calibration','incumbent-settlement'].map(k => 'b09-native-' + k + '.log')
+            : process.env.R344_BATCH === 'B08'
             ? ['gallery-current','gallery-rejected','chart-kinds','allocation','atom','matrices','su2','cost','table','r11','r18'].map(k => 'b08-native-' + k + '.log')
             : process.env.R344_BATCH === 'B07'
             ? ['graph','transfer','foundry','teacher','rolling','roll-input','roll-control-copy','roll-reopen','roll-control','b06-owner'].map(k => 'b07-native-' + k + '.log')
