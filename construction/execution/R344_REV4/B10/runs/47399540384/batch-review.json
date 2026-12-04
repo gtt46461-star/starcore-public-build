@@ -1,0 +1,814 @@
+{
+  "schema": "R344_BATCH_REVIEW_4",
+  "templateOnly": false,
+  "batch": "B10",
+  "sourceCommit": "4a6c4290d786b9e8f122982ba82d16ecdf4569b6",
+  "policySha256": "22219aa03462a3920b47b7f1cfce93d2a8feed444803abce46aff3cfcc7c7d98",
+  "previousAcceptanceSha256": "cccc59d30abe01d19e08c55bfac784ce2e331dee4fe28726cbf4c02b68149858",
+  "issues": {
+    "R344-045": {
+      "originIds": [
+        "CV02"
+      ],
+      "productionMethods": [
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricEvaluatorR29.java::timeline",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricEvaluatorR29.java::predictionOpportunityTiming",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricEvaluatorR29.java::evaluateCurrentR31",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportR29.java::chapters",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportR29.java::document",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportR29.java::metricStatusLayersR344",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportR29.java::m05TimingSummaryR344",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricDefinitionsR29.java::r31Definitions",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportObjectIndexR30.java::buildProductionR31",
+        "app/src/main/java/com/ethk3/novaonepro/ReportCheckRegistryCP12.java::checks"
+      ],
+      "observedChange": "实际从签名候选及同一导出快照读回96检查、44指标两层状态、18研究对象与20矩阵，沿原登记责任分别列出结果。M05在LIVE持久预测事件去重后按目标期核对，保留原五秒门槛及未知完整日历分母。",
+      "engineering": "PASS",
+      "disposition": "FIXED_AND_VERIFIED",
+      "positive": [
+        "field211-b10-metric-layers-valid.json",
+        "m05-opportunity-reconciliation.jsonl"
+      ],
+      "negative": [
+        "field211-b10-metric-layers-reject.json",
+        "m05-opportunity-reconciliation-rejections.json"
+      ],
+      "originalHashes": {
+        "field211-b10-metric-layers-valid.json": "e7635a4170d87ce9b0ce96a13f6ea1927e04c494c094efdeb71e7e7ce0ef965b",
+        "m05-opportunity-reconciliation.jsonl": "7097b38c3ba479c4d2834616690cd72f005e2f6337642b3ffb5cc54894405202",
+        "field211-b10-metric-layers-reject.json": "86844feb5e9ba0319248cb083bc96ba860a34de67b67989c0f6286df2a9c5f5d",
+        "m05-opportunity-reconciliation-rejections.json": "81f6c096723da80483802b44f63d779f784ecefc8ad8b55523523e80a3cbacca"
+      },
+      "run": "47399540384",
+      "apkSha256": "a725fd3ceec058a3143824170178be7ca01723a89884a67f18ac97000b507300",
+      "executedNativeCommands": {
+        "opportunities": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.R344B10CoverageNativeTest#persistedPredictionAttemptsReconcileByTargetAndExportBothMetricLayers",
+            "-e",
+            "r30Sandbox",
+            "R344-b10-0a30c8c8eb2b45cd9fdfd902ba1c4ab0",
+            "-e",
+            "field173Context",
+            "eyJhcGtTaGEyNTYiOiJhNzI1ZmQzY2VlYzA1OGEzMTQzODI0MTcwMTc4YmU3Y2EwMTcyM2E4OTg4NGE2N2YxOGFjOTcwMDBiNTA3MzAwIiwiYmF0Y2giOiJCMTAiLCJjYXNlIjoib3Bwb3J0dW5pdGllcyIsImNhc2VJZCI6IkIxMC1vcHBvcnR1bml0aWVzIiwiZXhlY3V0aW9uSWQiOiIwYTMwYzhjOGViMmI0NWNkOWZkZmQ5MDJiYTFjNGFiMCIsInJ1biI6IjQ3Mzk5NTQwMzg0Iiwic291cmNlQ29tbWl0IjoiNGE2YzQyOTBkNzg2YjllOGYxMjI5ODJiYTgyZDE2ZWNkZjQ1NjliNiIsInNvdXJjZVRyZWUiOiI3ZmIzYmMxMzY3ZjdjZDZhNjdjMzUwZTU3MDU4NGNkN2ZmODJkYzIxIn0=",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "identity": {
+            "apkSha256": "a725fd3ceec058a3143824170178be7ca01723a89884a67f18ac97000b507300",
+            "batch": "B10",
+            "case": "opportunities",
+            "caseId": "B10-opportunities",
+            "executionId": "0a30c8c8eb2b45cd9fdfd902ba1c4ab0",
+            "run": "47399540384",
+            "sourceCommit": "4a6c4290d786b9e8f122982ba82d16ecdf4569b6",
+            "sourceTree": "7fb3bc1367f7cd6a67c350e570584cd7ff82dc21"
+          },
+          "logSha256": "0fbe2a6ac4ac43525eaa5c09d93b11b919015930ac4ba2e2d3d9e4fd3a1d16fc"
+        },
+        "predecessor-mainline": {
+          "argv": [
+            "adb",
+            "-s",
+            "emulator-5554",
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-r",
+            "-e",
+            "class",
+            "com.ethk3.novaonepro.r952.R343TrainingNativeTest#originalModernPublisherReachesTheExactRuntimeAndSettlement",
+            "-e",
+            "r30Sandbox",
+            "R344-b10-f0c65a4a880a414588ae2ff55bedceaa",
+            "-e",
+            "field173Context",
+            "eyJhcGtTaGEyNTYiOiJhNzI1ZmQzY2VlYzA1OGEzMTQzODI0MTcwMTc4YmU3Y2EwMTcyM2E4OTg4NGE2N2YxOGFjOTcwMDBiNTA3MzAwIiwiYmF0Y2giOiJCMTAiLCJjYXNlIjoibW9kZXJuLW1haW5saW5lIiwiY2FzZUlkIjoiQjEwLW1vZGVybi1tYWlubGluZSIsImV4ZWN1dGlvbklkIjoiZjBjNjVhNGE4ODBhNDE0NTg4YWUyZmY1NWJlZGNlYWEiLCJydW4iOiI0NzM5OTU0MDM4NCIsInNvdXJjZUNvbW1pdCI6IjRhNmM0MjkwZDc4NmI5ZThmMTIyOTgyYmE4MmQxNmVjZGY0NTY5YjYiLCJzb3VyY2VUcmVlIjoiN2ZiM2JjMTM2N2Y3Y2Q2YTY3YzM1MGU1NzA1ODRjZDdmZjgyZGMyMSJ9",
+            "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+          ],
+          "exitCode": 0,
+          "identity": {
+            "apkSha256": "a725fd3ceec058a3143824170178be7ca01723a89884a67f18ac97000b507300",
+            "batch": "B10",
+            "case": "modern-mainline",
+            "caseId": "B10-modern-mainline",
+            "executionId": "f0c65a4a880a414588ae2ff55bedceaa",
+            "run": "47399540384",
+            "sourceCommit": "4a6c4290d786b9e8f122982ba82d16ecdf4569b6",
+            "sourceTree": "7fb3bc1367f7cd6a67c350e570584cd7ff82dc21"
+          },
+          "logSha256": "f478c56acfca96cbb0bc977f6d06b82938d798c20b8d54a0f792304af8917b88"
+        }
+      },
+      "reopenedMeasurements": {
+        "statusLayers": {
+          "errors": [],
+          "expectedMetricIds": 44,
+          "measurementStatusCounts": {
+            "BLOCKED": 1,
+            "FAIL": 1,
+            "INSUFFICIENT": 34,
+            "NOT_DEPLOYED": 1,
+            "RECORDED_UNVALIDATED": 5,
+            "UNKNOWN_SOURCE_MISSING": 1,
+            "UNKNOWN_STALE_SYNTHETIC_SOURCE": 1
+          },
+          "observedMetricIds": 44,
+          "perMetric": {
+            "M01": {
+              "denominator": null,
+              "measurementStatus": "INSUFFICIENT",
+              "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+            },
+            "M02": {
+              "denominator": null,
+              "measurementStatus": "INSUFFICIENT",
+              "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+            },
+            "M03": {
+              "denominator": null,
+              "measurementStatus": "INSUFFICIENT",
+              "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+            },
+            "M04": {
+              "denominator": null,
+              "measurementStatus": "INSUFFICIENT",
+              "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+            },
+            "M05": {
+              "denominator": null,
+              "measurementStatus": "INSUFFICIENT",
+              "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+            },
+            "M06": {
+              "denominator": 0,
+              "measurementStatus": "RECORDED_UNVALIDATED",
+              "r31EvaluationStatus": "INSUFFICIENT_ZERO_SAMPLES"
+            },
+            "M07": {
+              "denominator": 142,
+              "measurementStatus": "FAIL",
+              "r31EvaluationStatus": "FAIL"
+            },
+            "M08": {
+              "denominator": null,
+              "measurementStatus": "INSUFFICIENT",
+              "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+            },
+            "M09": {
+              "denominator": null,
+              "measurementStatus": "INSUFFICIENT",
+              "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+            },
+            "M10": {
+              "denominator": null,
+              "measurementStatus": "INSUFFICIENT",
+              "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+            },
+            "M11": {
+              "denominator": null,
+              "measurementStatus": "INSUFFICIENT",
+              "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+            },
+            "M12": {
+              "denominator": null,
+              "measurementStatus": "INSUFFICIENT",
+              "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+            },
+            "M13": {
+              "denominator": null,
+              "measurementStatus": "INSUFFICIENT",
+              "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+            },
+            "M14": {
+              "denominator": null,
+              "measurementStatus": "INSUFFICIENT",
+              "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+            },
+            "M15": {
+              "denominator": null,
+              "measurementStatus": "INSUFFICIENT",
+              "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+            },
+            "M16": {
+              "denominator": null,
+              "measurementStatus": "INSUFFICIENT",
+              "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+            },
+            "M17": {
+              "denominator": null,
+              "measurementStatus": "INSUFFICIENT",
+              "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+            },
+            "M18": {
+              "denominator": null,
+              "measurementStatus": "INSUFFICIENT",
+              "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+            },
+            "M19": {
+              "denominator": null,
+              "measurementStatus": "INSUFFICIENT",
+              "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+            },
+            "M20": {
+              "denominator": null,
+              "measurementStatus": "INSUFFICIENT",
+              "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+            },
+            "M21": {
+              "denominator": null,
+              "measurementStatus": "INSUFFICIENT",
+              "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+            },
+            "M22": {
+              "denominator": 0,
+              "measurementStatus": "RECORDED_UNVALIDATED",
+              "r31EvaluationStatus": "INSUFFICIENT_ZERO_SAMPLES"
+            },
+            "M23": {
+              "denominator": 82,
+              "measurementStatus": "BLOCKED",
+              "r31EvaluationStatus": "MEASURED_REQUIRES_VALIDATION"
+            },
+            "M24": {
+              "denominator": null,
+              "measurementStatus": "INSUFFICIENT",
+              "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+            },
+            "M25": {
+              "denominator": null,
+              "measurementStatus": "INSUFFICIENT",
+              "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+            },
+            "M26": {
+              "denominator": null,
+              "measurementStatus": "INSUFFICIENT",
+              "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+            },
+            "M27": {
+              "denominator": 0,
+              "measurementStatus": "RECORDED_UNVALIDATED",
+              "r31EvaluationStatus": "INSUFFICIENT_ZERO_SAMPLES"
+            },
+            "M28": {
+              "denominator": null,
+              "measurementStatus": "INSUFFICIENT",
+              "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+            },
+            "M29": {
+              "denominator": null,
+              "measurementStatus": "INSUFFICIENT",
+              "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+            },
+            "M30": {
+              "denominator": null,
+              "measurementStatus": "INSUFFICIENT",
+              "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+            },
+            "M31": {
+              "denominator": 16,
+              "measurementStatus": "RECORDED_UNVALIDATED",
+              "r31EvaluationStatus": "MEASURED_REQUIRES_VALIDATION"
+            },
+            "M32": {
+              "denominator": 0,
+              "measurementStatus": "UNKNOWN_SOURCE_MISSING",
+              "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+            },
+            "M33": {
+              "denominator": null,
+              "measurementStatus": "INSUFFICIENT",
+              "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+            },
+            "M34": {
+              "denominator": null,
+              "measurementStatus": "INSUFFICIENT",
+              "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+            },
+            "M35": {
+              "denominator": null,
+              "measurementStatus": "INSUFFICIENT",
+              "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+            },
+            "M36": {
+              "denominator": null,
+              "measurementStatus": "INSUFFICIENT",
+              "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+            },
+            "Q01": {
+              "denominator": null,
+              "measurementStatus": "INSUFFICIENT",
+              "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+            },
+            "Q02": {
+              "denominator": null,
+              "measurementStatus": "NOT_DEPLOYED",
+              "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+            },
+            "Q03": {
+              "denominator": null,
+              "measurementStatus": "INSUFFICIENT",
+              "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+            },
+            "Q04": {
+              "denominator": null,
+              "measurementStatus": "INSUFFICIENT",
+              "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+            },
+            "Q05": {
+              "denominator": null,
+              "measurementStatus": "INSUFFICIENT",
+              "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+            },
+            "Q06": {
+              "denominator": null,
+              "measurementStatus": "INSUFFICIENT",
+              "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+            },
+            "Q07": {
+              "denominator": 0,
+              "measurementStatus": "RECORDED_UNVALIDATED",
+              "r31EvaluationStatus": "NOT_PROVEN_NOT_NATURAL_ROLE"
+            },
+            "Q08": {
+              "denominator": null,
+              "measurementStatus": "UNKNOWN_STALE_SYNTHETIC_SOURCE",
+              "r31EvaluationStatus": "UNKNOWN_SOURCE_MISSING"
+            }
+          },
+          "r31EvaluationStatusCounts": {
+            "FAIL": 1,
+            "INSUFFICIENT_ZERO_SAMPLES": 3,
+            "MEASURED_REQUIRES_VALIDATION": 2,
+            "NOT_PROVEN_NOT_NATURAL_ROLE": 1,
+            "UNKNOWN_SOURCE_MISSING": 37
+          },
+          "scope": "REGISTERED_METRIC_ID_AND_STATUS_LAYER_COVERAGE"
+        },
+        "historicalCoverage": {
+          "CARDS_CURRENT_INVENTORY": 299,
+          "REQUIREMENTS_CURRENT_INVENTORY": 1832
+        },
+        "checkCount": 96,
+        "researchObjectCount": 18,
+        "matrixCount": 20
+      },
+      "contractReadbacks": {
+        "m05-opportunity-reconciliation.jsonl": [
+          {
+            "apkSha256": "a725fd3ceec058a3143824170178be7ca01723a89884a67f18ac97000b507300",
+            "attempts": 3,
+            "batch": "B10",
+            "declaredDeadlines": [
+              1796412441567
+            ],
+            "durableFrozenAt": 1796412429575,
+            "evidenceEventId": "2241a1eb9a9f4d8fe88142990c55b7619a76a3d5aa24ace3aa82c18f4e05e0aa",
+            "reportJob": "7e101ffef2db5d6060f0f38fc644cd99c82d1f5012e95ec2c6210a4661e0fc08",
+            "reportObservationSha256": "47e3958b7a2ef2695d1788b5e1cbf3d907c2180c35b1e1c0e8939127ec868770",
+            "reportSha256": "3320e7c7a9624e11ce99521474b6a78f36934d9577429e32e8fd28d10bd1a693",
+            "run": "47399540384",
+            "sourceCommit": "4a6c4290d786b9e8f122982ba82d16ecdf4569b6",
+            "sourceTree": "7fb3bc1367f7cd6a67c350e570584cd7ff82dc21",
+            "status": "ON_TIME",
+            "targetIssue": "202612040101",
+            "timelineLogSha256": "0fbe2a6ac4ac43525eaa5c09d93b11b919015930ac4ba2e2d3d9e4fd3a1d16fc"
+          },
+          {
+            "apkSha256": "a725fd3ceec058a3143824170178be7ca01723a89884a67f18ac97000b507300",
+            "attempts": 1,
+            "batch": "B10",
+            "declaredDeadlines": [
+              1796412430567
+            ],
+            "durableFrozenAt": 1796412429575,
+            "evidenceEventId": "f068b93ccf3b6dbcad950377f95f7dc918346b310c5e80c9f441233978c8a016",
+            "reportJob": "7e101ffef2db5d6060f0f38fc644cd99c82d1f5012e95ec2c6210a4661e0fc08",
+            "reportObservationSha256": "47e3958b7a2ef2695d1788b5e1cbf3d907c2180c35b1e1c0e8939127ec868770",
+            "reportSha256": "3320e7c7a9624e11ce99521474b6a78f36934d9577429e32e8fd28d10bd1a693",
+            "run": "47399540384",
+            "sourceCommit": "4a6c4290d786b9e8f122982ba82d16ecdf4569b6",
+            "sourceTree": "7fb3bc1367f7cd6a67c350e570584cd7ff82dc21",
+            "status": "LATE_OR_BELOW_MARGIN",
+            "targetIssue": "202612040102",
+            "timelineLogSha256": "0fbe2a6ac4ac43525eaa5c09d93b11b919015930ac4ba2e2d3d9e4fd3a1d16fc"
+          },
+          {
+            "apkSha256": "a725fd3ceec058a3143824170178be7ca01723a89884a67f18ac97000b507300",
+            "attempts": 2,
+            "batch": "B10",
+            "declaredDeadlines": [
+              1796412431567
+            ],
+            "durableFrozenAt": null,
+            "evidenceEventId": null,
+            "reportJob": "7e101ffef2db5d6060f0f38fc644cd99c82d1f5012e95ec2c6210a4661e0fc08",
+            "reportObservationSha256": "47e3958b7a2ef2695d1788b5e1cbf3d907c2180c35b1e1c0e8939127ec868770",
+            "reportSha256": "3320e7c7a9624e11ce99521474b6a78f36934d9577429e32e8fd28d10bd1a693",
+            "run": "47399540384",
+            "sourceCommit": "4a6c4290d786b9e8f122982ba82d16ecdf4569b6",
+            "sourceTree": "7fb3bc1367f7cd6a67c350e570584cd7ff82dc21",
+            "status": "UNKNOWN_DURABLE_OBSERVATION",
+            "targetIssue": "202612040103",
+            "timelineLogSha256": "0fbe2a6ac4ac43525eaa5c09d93b11b919015930ac4ba2e2d3d9e4fd3a1d16fc"
+          },
+          {
+            "apkSha256": "a725fd3ceec058a3143824170178be7ca01723a89884a67f18ac97000b507300",
+            "attempts": 1,
+            "batch": "B10",
+            "declaredDeadlines": [
+              1796412609567
+            ],
+            "durableFrozenAt": null,
+            "evidenceEventId": null,
+            "reportJob": "7e101ffef2db5d6060f0f38fc644cd99c82d1f5012e95ec2c6210a4661e0fc08",
+            "reportObservationSha256": "47e3958b7a2ef2695d1788b5e1cbf3d907c2180c35b1e1c0e8939127ec868770",
+            "reportSha256": "3320e7c7a9624e11ce99521474b6a78f36934d9577429e32e8fd28d10bd1a693",
+            "run": "47399540384",
+            "sourceCommit": "4a6c4290d786b9e8f122982ba82d16ecdf4569b6",
+            "sourceTree": "7fb3bc1367f7cd6a67c350e570584cd7ff82dc21",
+            "status": "NOT_YET_DUE",
+            "targetIssue": "202612040104",
+            "timelineLogSha256": "0fbe2a6ac4ac43525eaa5c09d93b11b919015930ac4ba2e2d3d9e4fd3a1d16fc"
+          },
+          {
+            "apkSha256": "a725fd3ceec058a3143824170178be7ca01723a89884a67f18ac97000b507300",
+            "attempts": 3,
+            "batch": "B10",
+            "declaredDeadlines": [
+              1796412432567,
+              1796412432568,
+              1796412432569
+            ],
+            "durableFrozenAt": null,
+            "evidenceEventId": null,
+            "reportJob": "7e101ffef2db5d6060f0f38fc644cd99c82d1f5012e95ec2c6210a4661e0fc08",
+            "reportObservationSha256": "47e3958b7a2ef2695d1788b5e1cbf3d907c2180c35b1e1c0e8939127ec868770",
+            "reportSha256": "3320e7c7a9624e11ce99521474b6a78f36934d9577429e32e8fd28d10bd1a693",
+            "run": "47399540384",
+            "sourceCommit": "4a6c4290d786b9e8f122982ba82d16ecdf4569b6",
+            "sourceTree": "7fb3bc1367f7cd6a67c350e570584cd7ff82dc21",
+            "status": "CONFLICTING_DECLARED_DEADLINES",
+            "targetIssue": "202612040105",
+            "timelineLogSha256": "0fbe2a6ac4ac43525eaa5c09d93b11b919015930ac4ba2e2d3d9e4fd3a1d16fc"
+          },
+          {
+            "apkSha256": "a725fd3ceec058a3143824170178be7ca01723a89884a67f18ac97000b507300",
+            "attempts": 1,
+            "batch": "B10",
+            "declaredDeadlines": [
+              1796412433567
+            ],
+            "durableFrozenAt": null,
+            "evidenceEventId": null,
+            "reportJob": "7e101ffef2db5d6060f0f38fc644cd99c82d1f5012e95ec2c6210a4661e0fc08",
+            "reportObservationSha256": "47e3958b7a2ef2695d1788b5e1cbf3d907c2180c35b1e1c0e8939127ec868770",
+            "reportSha256": "3320e7c7a9624e11ce99521474b6a78f36934d9577429e32e8fd28d10bd1a693",
+            "run": "47399540384",
+            "sourceCommit": "4a6c4290d786b9e8f122982ba82d16ecdf4569b6",
+            "sourceTree": "7fb3bc1367f7cd6a67c350e570584cd7ff82dc21",
+            "status": "DURABLE_OBSERVATION_AFTER_SNAPSHOT",
+            "targetIssue": "202612040106",
+            "timelineLogSha256": "0fbe2a6ac4ac43525eaa5c09d93b11b919015930ac4ba2e2d3d9e4fd3a1d16fc"
+          }
+        ],
+        "field211-b10-metric-layers-reject.json": {
+          "apkSha256": "a725fd3ceec058a3143824170178be7ca01723a89884a67f18ac97000b507300",
+          "batch": "B10",
+          "readbacks": [
+            {
+              "expected": "B10_METRIC_LAYER_MISMATCH:M01.measurementStatus",
+              "input": "swapped-status-layers",
+              "inputSha256": "3c7c049908916504698961160119e412928ed7779f268b9d22a664e81c61c623",
+              "observed": "B10_METRIC_LAYER_MISMATCH:M01.measurementStatus"
+            },
+            {
+              "expected": "B10_METRIC_LAYER_MISSING:M05.r31Evaluation.status",
+              "input": "missing-layer",
+              "inputSha256": "67a9a620613893052c339e199a0f14807648278ec940acab2878aa5ed434225e",
+              "observed": "B10_METRIC_LAYER_MISSING:M05.r31Evaluation.status"
+            },
+            {
+              "expected": "B10_METRIC_DUPLICATE:M02.metricId",
+              "input": "duplicate-id",
+              "inputSha256": "3ad7c26ba468236fd4cae804c99adcab1637e7be6a81382312657f85b6c9e076",
+              "observed": "B10_METRIC_DUPLICATE:M02.metricId"
+            },
+            {
+              "expected": "B10_METRIC_LAYER_MISMATCH:M01.denominator",
+              "input": "missing-denominator-as-zero",
+              "inputSha256": "008ca04470add479a2021b87435f973f0916c55fac561bb1b87793b1b504cac6",
+              "observed": "B10_METRIC_LAYER_MISMATCH:M01.denominator"
+            },
+            {
+              "expected": "B10_METRIC_ROLE:Q01.r31Evaluation.role",
+              "input": "engineering-promoted-to-natural",
+              "inputSha256": "6b458bf1ad2aff6246e6b5370f70752674eda55ce04fba1d965a5a4cffc9f4ca",
+              "observed": "B10_METRIC_ROLE:Q01.r31Evaluation.role"
+            },
+            {
+              "expected": "B10_UNSUPPORTED_PASS:M01.status",
+              "input": "no-evidence-pass",
+              "inputSha256": "f29788ad4155bc629d29e042de01fa7dcc3cfdc4787237f398ed96a9446d3c57",
+              "observed": "B10_UNSUPPORTED_PASS:M01.status"
+            }
+          ],
+          "reportJob": "7e101ffef2db5d6060f0f38fc644cd99c82d1f5012e95ec2c6210a4661e0fc08",
+          "reportObservationSha256": "47e3958b7a2ef2695d1788b5e1cbf3d907c2180c35b1e1c0e8939127ec868770",
+          "reportSha256": "3320e7c7a9624e11ce99521474b6a78f36934d9577429e32e8fd28d10bd1a693",
+          "run": "47399540384",
+          "sourceCommit": "4a6c4290d786b9e8f122982ba82d16ecdf4569b6",
+          "sourceTree": "7fb3bc1367f7cd6a67c350e570584cd7ff82dc21",
+          "timelineLogSha256": "0fbe2a6ac4ac43525eaa5c09d93b11b919015930ac4ba2e2d3d9e4fd3a1d16fc"
+        },
+        "m05-opportunity-reconciliation-rejections.json": {
+          "apkSha256": "a725fd3ceec058a3143824170178be7ca01723a89884a67f18ac97000b507300",
+          "batch": "B10",
+          "observations": [
+            {
+              "attempts": 1,
+              "declaredDeadlines": [
+                1796412430567
+              ],
+              "durableFrozenAt": 1796412429575,
+              "evidenceEventId": "f068b93ccf3b6dbcad950377f95f7dc918346b310c5e80c9f441233978c8a016",
+              "expected": "LATE_OR_BELOW_MARGIN",
+              "observed": "LATE_OR_BELOW_MARGIN",
+              "rowSha256": "b395407e37872007ccc5c87ebe47c46eb2a3be4e519d600a45d72c16e49bcf0c",
+              "status": "LATE_OR_BELOW_MARGIN",
+              "targetIssue": "202612040102"
+            },
+            {
+              "attempts": 2,
+              "declaredDeadlines": [
+                1796412431567
+              ],
+              "durableFrozenAt": null,
+              "evidenceEventId": null,
+              "expected": "UNKNOWN_DURABLE_OBSERVATION",
+              "observed": "UNKNOWN_DURABLE_OBSERVATION",
+              "rowSha256": "371d186f0bc543ce9f49be4d5a68c938557968677bab947590aec849a08cfa40",
+              "status": "UNKNOWN_DURABLE_OBSERVATION",
+              "targetIssue": "202612040103"
+            },
+            {
+              "attempts": 1,
+              "declaredDeadlines": [
+                1796412609567
+              ],
+              "durableFrozenAt": null,
+              "evidenceEventId": null,
+              "expected": "NOT_YET_DUE",
+              "observed": "NOT_YET_DUE",
+              "rowSha256": "32e982e96032d17c6759aa7fa0730e79af6018687cb65736185df93bb085d6f3",
+              "status": "NOT_YET_DUE",
+              "targetIssue": "202612040104"
+            },
+            {
+              "attempts": 3,
+              "declaredDeadlines": [
+                1796412432567,
+                1796412432568,
+                1796412432569
+              ],
+              "durableFrozenAt": null,
+              "evidenceEventId": null,
+              "expected": "CONFLICTING_DECLARED_DEADLINES",
+              "observed": "CONFLICTING_DECLARED_DEADLINES",
+              "rowSha256": "f7c1329868b4f5fed57f78bbbeec7d9abd0b3ed486b963d68dac658621f1f663",
+              "status": "CONFLICTING_DECLARED_DEADLINES",
+              "targetIssue": "202612040105"
+            },
+            {
+              "attempts": 1,
+              "declaredDeadlines": [
+                1796412433567
+              ],
+              "durableFrozenAt": null,
+              "evidenceEventId": null,
+              "expected": "DURABLE_OBSERVATION_AFTER_SNAPSHOT",
+              "observed": "DURABLE_OBSERVATION_AFTER_SNAPSHOT",
+              "rowSha256": "00e8414dc064c9c1a819316daa06001a097dc2ea6e27d3e437efe0d6bd17a21b",
+              "status": "DURABLE_OBSERVATION_AFTER_SNAPSHOT",
+              "targetIssue": "202612040106"
+            }
+          ],
+          "reportJob": "7e101ffef2db5d6060f0f38fc644cd99c82d1f5012e95ec2c6210a4661e0fc08",
+          "reportObservationSha256": "47e3958b7a2ef2695d1788b5e1cbf3d907c2180c35b1e1c0e8939127ec868770",
+          "reportSha256": "3320e7c7a9624e11ce99521474b6a78f36934d9577429e32e8fd28d10bd1a693",
+          "run": "47399540384",
+          "sourceCommit": "4a6c4290d786b9e8f122982ba82d16ecdf4569b6",
+          "sourceTree": "7fb3bc1367f7cd6a67c350e570584cd7ff82dc21",
+          "timelineLogSha256": "0fbe2a6ac4ac43525eaa5c09d93b11b919015930ac4ba2e2d3d9e4fd3a1d16fc"
+        }
+      },
+      "contentVerifier": {
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3",
+          "-B",
+          "tools/r342/release_delivery.py",
+          "--candidate",
+          "/home/runner/work/_temp/candidate",
+          "--source",
+          "4a6c4290d786b9e8f122982ba82d16ecdf4569b6",
+          "--stage",
+          "B11",
+          "--index",
+          "/home/runner/work/_temp/b10-verified-delivery.json",
+          "--sdk-tools",
+          "/usr/local/lib/android/sdk/build-tools/36.0.0"
+        ],
+        "exitCode": 0
+      }
+    }
+  },
+  "fileMap": {
+    "app/build/generated/r967/semantic_manifest.json": {
+      "issueIds": [
+        "R344-045"
+      ],
+      "reason": "由原版本事务或语义生成器绑定本批签名候选身份。",
+      "blob": "9ca0bfd4750507223518980a980eb4da36b6d058"
+    },
+    "app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java": {
+      "issueIds": [
+        "R344-045"
+      ],
+      "reason": "由原版本事务或语义生成器绑定本批签名候选身份。",
+      "blob": "d589e22a78ef222ad74fc3dc5ae43a5ac36470ff"
+    },
+    "app/src/androidTest/java/com/ethk3/novaonepro/R344B10CoverageNativeTest.java": {
+      "issueIds": [
+        "R344-045"
+      ],
+      "reason": "在签名隔离库经原事件写入、提交后记录及报告读取完成正反证据。 用原 R26、SU1、SU2、R27 迁移事务准备隔离库，读取原事务提交后的回执。 使用签名 Android 兼容的按键逐项读取。 核对原16 KiB展示限制下的真实来源总数、读到与漏读数量，完整隔离夹具另从同一只读SQLite重开。 如原证书前置矩阵等待，reopenOriginalMatrixWait 于同一隔离库只读核检查点和实际输入状态。",
+      "blob": "aa7d733e2925cc8facbdc046c26081e85cb8a6a1"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ReleaseManifestR926.java": {
+      "issueIds": [
+        "R344-045"
+      ],
+      "reason": "由原版本事务或语义生成器绑定本批签名候选身份。",
+      "blob": "117c61f7a71a6cc7cefe2d6eacaa101accc1ffac"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricEvaluatorR29.java": {
+      "issueIds": [
+        "R344-045"
+      ],
+      "reason": "去重原持久 LIVE 事件并按目标期核对同期原截止及提交后原件，独立输出已观测和完整外部日历分母。 核对原16 KiB展示限制下的真实来源总数、读到与漏读数量，完整隔离夹具另从同一只读SQLite重开。",
+      "blob": "2dc6829c2b2d17deec78b118242e9492855f31ce"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportR29.java": {
+      "issueIds": [
+        "R344-045"
+      ],
+      "reason": "由同一快照生成两套指标状态直方图、逐项状态及可读 M05 汇总。 核对原16 KiB展示限制下的真实来源总数、读到与漏读数量，完整隔离夹具另从同一只读SQLite重开。",
+      "blob": "209ef63a6ca24ce92df7f1f8ef2cb61cb69245f3"
+    },
+    "app/src/test/java/com/ethk3/novaonepro/R344B10CoverageContractTest.java": {
+      "issueIds": [
+        "R344-045"
+      ],
+      "reason": "验证乱序、重复、阶段冲突、赛前边界、分母和自然角色。 核对原16 KiB展示限制下的真实来源总数、读到与漏读数量，完整隔离夹具另从同一只读SQLite重开。",
+      "blob": "f0e3f5aa87b258c82f108c196b6c4159642355b7"
+    },
+    "release/field211_execution_policy.json": {
+      "issueIds": [
+        "R344-045"
+      ],
+      "reason": "由原版本事务或语义生成器绑定本批签名候选身份。",
+      "blob": "64e4828701ba14495c36fdafae4c919150a2a1d8"
+    },
+    "release/field211_plan_binding.json": {
+      "issueIds": [
+        "R344-045"
+      ],
+      "reason": "由原版本事务或语义生成器绑定本批签名候选身份。",
+      "blob": "4464350a2c35c423a8f9ce0fb095881a46c2324c"
+    },
+    "release/r82_training_invalidation.json": {
+      "issueIds": [
+        "R344-045"
+      ],
+      "reason": "记录受控诊断源码路径、哈希、理由和原功能身份。",
+      "blob": "9be6134bc0c6f682ee7fd466af6c5302a0e5e078"
+    },
+    "release/release_identity.properties": {
+      "issueIds": [
+        "R344-045"
+      ],
+      "reason": "由原版本事务或语义生成器绑定本批签名候选身份。",
+      "blob": "5f7d5754d7cb8af041b2c394fd336739c298f409"
+    },
+    "release/release_manifest.json": {
+      "issueIds": [
+        "R344-045"
+      ],
+      "reason": "由原版本事务或语义生成器绑定本批签名候选身份。",
+      "blob": "be20b5eb69fed057b367eb1b69b81e60d336a865"
+    },
+    "tools/r342/ci_candidate_tests.py": {
+      "issueIds": [
+        "R344-045"
+      ],
+      "reason": "保留前批共用回归与B09原证书决策结算，接入签名设备和实际发布报告。 沿用原 B09 真主链测试，在独立签名 Android 工况核安装前后身份，任一原件缺失或失败仍拒签。 220 与上一已签批分别执行原覆盖升级。报告若中断只用原用户操作恢复同一个任务，并留存真实读回。",
+      "blob": "ce402fa172b33c4c7cfc6e351d560719f2dfd491"
+    },
+    "tools/r344/b10_coverage_cases.py": {
+      "issueIds": [
+        "R344-045"
+      ],
+      "reason": "复开同源报告和持久目标期原件，复算精确集合并执行篡改反例。 核对原16 KiB展示限制下的真实来源总数、读到与漏读数量，完整隔离夹具另从同一只读SQLite重开。 run_device 捕获原执行命令，verify_mainline 独立复验同 APK、同一 CI 运行 和原测试通过。",
+      "blob": "d804ade2bb296f972aac651dff5c0e9771b01c82"
+    },
+    "tools/r344/build_identity.py": {
+      "issueIds": [
+        "R344-045"
+      ],
+      "reason": "将本卡具名正反原件、同候选及原交付内容验证绑定。",
+      "blob": "2ff43c7064c94a7964e7f1ec950cc81ec60a430b"
+    },
+    "tools/r344/case_catalog.py": {
+      "issueIds": [
+        "R344-045"
+      ],
+      "reason": "登记同一候选的实际 B10 执行器及原件。",
+      "blob": "c8370ba18a220dd56bedda4ea03b7af70f278b59"
+    },
+    "verification/r36-stubs/com/ethk3/novaonepro/BuildConfig.java": {
+      "issueIds": [
+        "R344-045"
+      ],
+      "reason": "由原版本事务或语义生成器绑定本批签名候选身份。",
+      "blob": "b09c1b422caffd3d35484610d566bdc77f1c4e85"
+    }
+  },
+  "controls": {
+    "CTRL-01": {
+      "status": "PASS",
+      "originals": {
+        "engineering-originals.zip::rev4-dispatch.json": "18582025c74b0d2fc69b4eedfd067976c4cddd5c7b4aba79bdb7bc3e1e510a6e",
+        "engineering-originals.zip::guard-regressions.json": "f137f9cbeadf3cb9a82d385383c9b903f782fbd96a1a1e6f352639bbf517c5bd"
+      }
+    },
+    "CTRL-02": {
+      "status": "PASS",
+      "originals": {
+        "engineering-originals.zip::field211-case-catalog.json": "468614f3d8ab337001592be97cd3982b794cda7c8548d847cfcb3808b1da59bd",
+        "engineering-originals.zip::b10-historical-owner-inventory.json": "639066d3a1cc366e23d520c23d71d6bb36c6f53e04f4c2965517fd6e81c72017",
+        "engineering-originals.zip::host-controls.json": "f3a1628af749db732c2f86fc28504d5367005eeb1f0bb5ba4eae579d33bf0d03"
+      }
+    },
+    "CTRL-03": {
+      "status": "PASS",
+      "originals": {
+        "engineering-originals.zip::field211-cases.json": "6cbcb8d82b61927906ef6c7418088dfe3542773ddf2fc12c29dea0d297545ff0",
+        "engineering-originals.zip::batch-receipt.json": "a9e37169eb1ed7c3e29785981d99c68a592a00ffb32e415279d018e53cb1fb29",
+        "engineering-originals.zip::b10-timeline-native.json": "7cfce233528202f50b0c30045f39673c1b95a124dba6b3f8daedbaad15b40d45",
+        "engineering-originals.zip::b10-R344B10CoverageContractTest.xml": "ad47c0c27e85fe5860dee8cce4e959cf07ea668fcf9e71a798c7321cfe9dd59a",
+        "engineering-originals.zip::b10-b09-mainline-readback.json": "823e3231bccb7f6ff7ee45209b6d048da8a4e14b59e522d62306bbb1ae26691f"
+      }
+    },
+    "CTRL-04": {
+      "status": "PASS",
+      "originals": {
+        "engineering-originals.zip::rev4-dispatch.json": "18582025c74b0d2fc69b4eedfd067976c4cddd5c7b4aba79bdb7bc3e1e510a6e",
+        "engineering-originals.zip::b02-field211-predecessor-upgrade.json": "d758043349b4e546317e1d128fb8df0416e4f0762e73a7c2b2cae6ffa119e548",
+        "engineering-originals.zip::b02-upgrade-checksum-rejected.json": "b6e600969d25f7b98850e97fbad947103d86882fffa1465a22aa42d5e1abc230"
+      }
+    },
+    "CTRL-05": {
+      "status": "PASS",
+      "originals": {
+        "engineering-originals.zip::batch-receipt.json": "a9e37169eb1ed7c3e29785981d99c68a592a00ffb32e415279d018e53cb1fb29",
+        "engineering-originals.zip::field211-b10-metric-layers-valid.json": "e7635a4170d87ce9b0ce96a13f6ea1927e04c494c094efdeb71e7e7ce0ef965b",
+        "engineering-originals.zip::b01-scenario-outcomes.json": "22e781cadec4360cd9ed8bbc7d7d1d4f0ce086c58b4e29e0ce53a569d42bd8f0"
+      }
+    },
+    "CTRL-06": {
+      "status": "PASS",
+      "originals": {
+        "engineering-originals.zip::dispatch-recovery.json": "639a08affa8f40b5f37bf98eb61f091013ea744521d41c148859c6c880ed816e",
+        "engineering-originals.zip::rev4-dispatch.json": "18582025c74b0d2fc69b4eedfd067976c4cddd5c7b4aba79bdb7bc3e1e510a6e",
+        "engineering-originals.zip::guard-regressions.json": "f137f9cbeadf3cb9a82d385383c9b903f782fbd96a1a1e6f352639bbf517c5bd"
+      }
+    }
+  },
+  "remainingEngineeringBlockers": [],
+  "userReportReview": "PENDING_USER_REPORT",
+  "naturalQuality": "NOT_PROVEN",
+  "sourceTree": "7fb3bc1367f7cd6a67c350e570584cd7ff82dc21",
+  "formalRun": "47399540384",
+  "dispatchCommit": "af643f563300b32e6c0f7b407f43e60bb0e634d9"
+}
