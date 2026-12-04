@@ -1,0 +1,48 @@
+{
+  "apkOnlyZipMember": "candidate.apk",
+  "identity": {
+    "apkSha256": "d136cc600975c6775fd794db789fd258f761602902fbb8c3dacea9619304d12f",
+    "bytes": 30084942,
+    "certificateSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+    "sourceCommit": "80ed1895caee6cfc0b10b8fc004788580e2a88eb",
+    "sourceTree": "ba58930e6840787643c8822b2cdba4307b098d0a",
+    "versionCode": 577311293
+  },
+  "negative": {
+    "changed-zip-member": {
+      "exitCode": 1,
+      "expected": "B11_APK_ZIP_MEMBER_BYTES",
+      "observed": "B11_APK_ZIP_MEMBER_BYTES"
+    },
+    "missing-batch": {
+      "exitCode": 1,
+      "expected": "B11_MISSING_SIGNED_BATCH:B05",
+      "observed": "B11_MISSING_SIGNED_BATCH:B05"
+    },
+    "old-apk-as-current": {
+      "exitCode": 1,
+      "expected": "B11_APK_VERSION_CODE",
+      "observed": "B11_APK_VERSION_CODE"
+    },
+    "skipped-batches": {
+      "exitCode": 1,
+      "expected": "B11_ACCEPTANCE_LINK:B09",
+      "observed": "B11_ACCEPTANCE_LINK:B09"
+    },
+    "wrong-certificate": {
+      "exitCode": 1,
+      "expected": "B11_ORIGINAL_CERTIFICATE",
+      "observed": "B11_ORIGINAL_CERTIFICATE"
+    },
+    "wrong-source": {
+      "exitCode": 1,
+      "expected": "B11_EMBEDDED_SOURCE_IDENTITY",
+      "observed": "B11_EMBEDDED_SOURCE_IDENTITY"
+    },
+    "wrong-version": {
+      "exitCode": 1,
+      "expected": "B11_APK_VERSION_CODE",
+      "observed": "B11_APK_VERSION_CODE"
+    }
+  }
+}

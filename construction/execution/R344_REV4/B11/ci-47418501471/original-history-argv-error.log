@@ -1,0 +1,4 @@
+2026-12-04T20:40:27.9123726Z python3 -B tools/r344/b11_delivery_cases.py --ledger "$R344_LEDGER" +            --output "$RUNNER_TEMP/engineering" --build "$RUNNER_TEMP/build/CI_BUILD_RECEIPT.json" +            --apk "${apks[0]}" --sdk-tools "$ANDROID_HOME/build-tools/36.0.0"
+2026-12-04T20:40:28.0329422Z usage: b11_delivery_cases.py [-h] --ledger LEDGER --output OUTPUT --build
+2026-12-04T20:40:28.0330464Z                              BUILD --apk APK --sdk-tools SDK_TOOLS
+2026-12-04T20:40:28.0331398Z b11_delivery_cases.py: error: unrecognized arguments: + +
