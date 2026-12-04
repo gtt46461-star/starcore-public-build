@@ -1,0 +1,55 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R343TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.r952.R343TrainingNativeTest:
+INSTRUMENTATION_STATUS: test=originalModernPublisherReachesTheExactRuntimeAndSettlement
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"batch":"B09","run":"47314278723","sourceCommit":"456f5d6f097b8a29c26bde1b52bc09811a0569eb","sourceTree":"3871c3baee3b528a9d29fd154c58c9eea031dafb","apkSha256":"7b3c7dc0da822b04f89373f287a6813649da582920d33d619ed1d490cee31b3b","case":"modern-mainline","executionId":"fa8f5c34c3fb4a809534df9117f47875","caseId":"B09-modern-mainline","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R343TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.UnsupportedOperationException
+	at j$.util.DesugarCollections$UnmodifiableMap.put(SourceFile:543)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.atomControlGraph(R343TrainingNativeTest.java:265)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.registerAtomControl(R343TrainingNativeTest.java:282)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.lambda$originalModernPublisherReachesTheExactRuntimeAndSettlement$7(R343TrainingNativeTest.java:202)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest$$ExternalSyntheticLambda24.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.originalModernPublisherReachesTheExactRuntimeAndSettlement(R343TrainingNativeTest.java:181)
+
+INSTRUMENTATION_STATUS: stream=
+Error in originalModernPublisherReachesTheExactRuntimeAndSettlement(com.ethk3.novaonepro.r952.R343TrainingNativeTest):
+java.lang.UnsupportedOperationException
+	at j$.util.DesugarCollections$UnmodifiableMap.put(SourceFile:543)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.atomControlGraph(R343TrainingNativeTest.java:265)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.registerAtomControl(R343TrainingNativeTest.java:282)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.lambda$originalModernPublisherReachesTheExactRuntimeAndSettlement$7(R343TrainingNativeTest.java:202)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest$$ExternalSyntheticLambda24.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.originalModernPublisherReachesTheExactRuntimeAndSettlement(R343TrainingNativeTest.java:181)
+
+INSTRUMENTATION_STATUS: test=originalModernPublisherReachesTheExactRuntimeAndSettlement
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 66.449
+There was 1 failure:
+1) originalModernPublisherReachesTheExactRuntimeAndSettlement(com.ethk3.novaonepro.r952.R343TrainingNativeTest)
+java.lang.UnsupportedOperationException
+	at j$.util.DesugarCollections$UnmodifiableMap.put(SourceFile:543)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.atomControlGraph(R343TrainingNativeTest.java:265)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.registerAtomControl(R343TrainingNativeTest.java:282)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.lambda$originalModernPublisherReachesTheExactRuntimeAndSettlement$7(R343TrainingNativeTest.java:202)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest$$ExternalSyntheticLambda24.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.originalModernPublisherReachesTheExactRuntimeAndSettlement(R343TrainingNativeTest.java:181)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

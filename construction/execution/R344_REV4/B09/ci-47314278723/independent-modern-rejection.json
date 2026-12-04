@@ -1,0 +1,17 @@
+{
+  "run": "47314278723",
+  "artifact": 15830243457,
+  "sourceCommit": "456f5d6f097b8a29c26bde1b52bc09811a0569eb",
+  "apkSha256": "7b3c7dc0da822b04f89373f287a6813649da582920d33d619ed1d490cee31b3b",
+  "scope": "DEVICE_ORIGINAL_ONLY",
+  "issue": "R344-043",
+  "failedPhase": "ENGINEERING_CONTROL_GRAPH_IMMUTABILITY",
+  "reason": "java.lang.UnsupportedOperationException at DesugarCollections$UnmodifiableMap.put in atomControlGraph",
+  "archiveSha256": "1560dd147409c3706b229a43f4500aa71a772e1970082508935336f723446e1d",
+  "originals": {
+    "b09-native-modern-mainline.log": "8f9b3df876998fb934009c943e42e5be4074fcc863f7cee1fd4d1978fe2315bb",
+    "b09-preflight-after.txt": "bce8df55b3f7f8e9f11970c49fd04f4726806aba8beb0012983d7c47ee109577",
+    "b09-native-readbacks.json": "558e76c286e4528cca4f4c6e84c15c355327dc03844e8653377bce837eb1afbc",
+    "b09-preflight-installed.txt": "bca5b5daa23a92ccffb1001d72b45c52b75833f038ff2c27c7e8aaf780ef656c"
+  }
+}

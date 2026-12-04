@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "456f5d6f097b8a29c26bde1b52bc09811a0569eb",
+  "sourceCommit": "3fad9b3d698545ebb5b0a6c455f9d40ebb691d3e",
   "mode": "RELEASE",
   "fileMap": {
     "app/build/generated/r967/semantic_manifest.json": {
@@ -36,7 +36,7 @@
         "R344-043"
       ],
       "reason": "沿已有 B06 数值训练与 R958 入口读回冻结，给 B09 独立库提供实际模型。",
-      "blob": "93ecb60e11a50c96ad6b5c612aef8d2ace92b863"
+      "blob": "9fdafc99e6ca53acae02bbbe29c1f1b9e8681359"
     },
     "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java": {
       "issueIds": [
@@ -50,7 +50,7 @@
         "R344-043"
       ],
       "reason": "按原版本事务和语义绑定提供本批候选身份。",
-      "blob": "97b044281e74611d503467c729bf14418d678ed7"
+      "blob": "ae9c003373d4ff4141b0600617d5cbc75fb3c032"
     },
     "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java": {
       "issueIds": [
@@ -94,14 +94,14 @@
         "R344-043"
       ],
       "reason": "按原版本事务和语义绑定提供本批候选身份。",
-      "blob": "4c1b65faac1b0ef4ef01eff628ba23065a4607aa"
+      "blob": "465c52cbcf5a0f7d04bed8cfb0ec5805f6c0ae57"
     },
     "release/release_manifest.json": {
       "issueIds": [
         "R344-043"
       ],
       "reason": "按原版本事务和语义绑定提供本批候选身份。",
-      "blob": "99ebb9db4d5cd80c9df5ed7c66d25cdf66beba4f"
+      "blob": "051725b6f6d28f011cd6481ceef4f0142365543e"
     },
     "tools/r342/ci_candidate_tests.py": {
       "issueIds": [
@@ -140,7 +140,7 @@
         "R344-043"
       ],
       "reason": "按原版本事务和语义绑定提供本批候选身份。",
-      "blob": "def35eb8a15f8c3c9739bd0bb9ddce1113d106af"
+      "blob": "aaa9a8b33cc95aee52aa8c7db8598d9d31d91545"
     },
     "app/src/main/java/com/ethk3/novaonepro/CandidateCalibrationR932.java": {
       "issueIds": [
@@ -162,7 +162,7 @@
       "originIds": [
         "ST14"
       ],
-      "observedChange": "消除 raw CAL 到正式窗口的反向门控，新增独立设备原件，保留原证书与授权门槛。 原窗口事务保留同一写入入口，并沿 F01 原样传递拒绝和回滚原因。 278 签名设备确认旧校准编码在首个正式窗口回滚。原读入口接入当前合格 R82 模型并保留原冻结与资格合同。 279 读回两套正式窗口的当前编码绑定，原发布者等待矩阵。验证夹具经原赛前影子和结算入口为正式机会生成真实终态，再由现有矩阵所有者消费。 280 两模型各 360 期和 32 矩阵原件通过读回，原证书因校准与多样性分别拒绝。281 正例使用相同位置的独立频率与马尔可夫图、赛前冻结后生成的隔离配对检验输入，原资格公式和门槛保持。 281 的两组窗口校准、多样性和矩阵原件已推进到原子消融门禁。282 正向控制使用由现有训练与冻结入口注册的两个真实单原子数值图，读回每个原子同一终点的原研究、矩阵与区间证明，仍由原发布者判定。 282 设备夹具因首批历史时间离当前太近导致 21 行恢复间隔不足。283 给初始历史留出固定时间余量，保留后续冻结和结算时间条件。 283 已通过历史顺序，Android 测试夹具的 Optional 无参方法在签名包的核心兼容库缺失。284 使用设备兼容的既有调用。 重开 283 APK 字节并检查 DEX，两个 Optional.orElseThrow 重载都未打包；284 用直接查询替代 Optional 调用。",
+      "observedChange": "消除 raw CAL 到正式窗口的反向门控，新增独立设备原件，保留原证书与授权门槛。 原窗口事务保留同一写入入口，并沿 F01 原样传递拒绝和回滚原因。 278 签名设备确认旧校准编码在首个正式窗口回滚。原读入口接入当前合格 R82 模型并保留原冻结与资格合同。 279 读回两套正式窗口的当前编码绑定，原发布者等待矩阵。验证夹具经原赛前影子和结算入口为正式机会生成真实终态，再由现有矩阵所有者消费。 280 两模型各 360 期和 32 矩阵原件通过读回，原证书因校准与多样性分别拒绝。281 正例使用相同位置的独立频率与马尔可夫图、赛前冻结后生成的隔离配对检验输入，原资格公式和门槛保持。 281 的两组窗口校准、多样性和矩阵原件已推进到原子消融门禁。282 正向控制使用由现有训练与冻结入口注册的两个真实单原子数值图，读回每个原子同一终点的原研究、矩阵与区间证明，仍由原发布者判定。 282 设备夹具因首批历史时间离当前太近导致 21 行恢复间隔不足。283 给初始历史留出固定时间余量，保留后续冻结和结算时间条件。 283 已通过历史顺序，Android 测试夹具的 Optional 无参方法在签名包的核心兼容库缺失。284 使用设备兼容的既有调用。 重开 283 APK 字节并检查 DEX，两个 Optional.orElseThrow 重载都未打包；284 用直接查询替代 Optional 调用。 284 已越过 Optional 错，但设备原件记录控制图构造试写不可变图。285 在测试夹具复制两层图结构再构建，生产解析器原件保留。",
       "productionMethods": [
         "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java::captureOneCP12",
         "app/src/main/java/com/ethk3/novaonepro/CandidateCalibrationR932.java::captureOrPredict",
