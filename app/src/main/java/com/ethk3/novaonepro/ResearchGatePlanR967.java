@@ -157,11 +157,20 @@ isCp3=false; cp3=null;
         String calculatedLast=ResearchEvaluationRunR967.endpoint(key,first,planned);
         if(!calculatedLast.equals(last))throw new IllegalStateException("R967_PLAN_ENDPOINT_MISMATCH");
         String study=CandidateCalibrationR932.study(db,key,structure,bundle,selector),cal="";
-        try(Cursor c=db.rawQuery("SELECT model_hash,model_json,validation_until FROM "+CandidateCalibrationR932.MODEL+" WHERE study_hash=? AND candidate_key=?",new String[]{study,key})){
+        try(Cursor c=db.rawQuery("SELECT model_hash,model_json,validation_until FROM "+CandidateCalibrationR932.MODEL
+                +" WHERE study_hash=? AND candidate_key=? AND length(CAST(model_json AS BLOB))<=65536",
+                new String[]{study,key})){
             if(!c.moveToFirst()||!c.getString(0).equals(V51ChecksumEngine.sha256(c.getString(1)))||c.getString(2).compareTo(first)>=0)throw new IllegalStateException("R967_FORMAL_EARLIER_CALIBRATION_REQUIRED");
             try{JSONObject m=new JSONObject(c.getString(1));
-                if(!"R932_CANDIDATE_CAL_LOGISTIC_V1".equals(m.getString("revision"))||!study.equals(m.getString("study_hash")))throw new IllegalStateException("R967_CALIBRATION_CONTRACT_MISMATCH");
+                if(!acceptsCalibrationCodec(p.isCp3,m.getString("revision"),m.optString("comparison_revision",""))
+                        ||!study.equals(m.getString("study_hash")))
+                    throw new IllegalStateException("R967_CALIBRATION_CONTRACT_MISMATCH");
             }catch(JSONException e){throw new IllegalStateException("R967_CALIBRATION_CONTRACT_MISMATCH",e);}
+            if(p.isCp3){
+                CandidateCalibrationR932.Qualification qualification=CandidateCalibrationR932.qualificationForStudyCP12(db,study);
+                if(!qualification.qualified()||!c.getString(2).equals(qualification.validationUntil))
+                    throw new IllegalStateException("R967_FORMAL_CALIBRATION_NOT_QUALIFIED");
+            }
             cal=c.getString(0);
         }
         if(p.isCp3){bindCp4(db,window,key,structure,bundle,selector,first,last,planned,chain,cal);return;}
@@ -190,6 +199,13 @@ isCp3=false; cp3=null;
             db.execSQL("INSERT INTO "+REQUIRED+" VALUES(?,?)",new Object[]{window,planHash});
             forWindow(db,window,true);
         }catch(JSONException e){throw new IllegalStateException("R967_PLAN_SERIALIZATION",e);}
+    }
+
+    /** The CP4 lifetime binds the immutable model hash and can use the current compared codec. */
+    static boolean acceptsCalibrationCodec(boolean cp4,String revision,String comparisonRevision){
+        if("R932_CANDIDATE_CAL_LOGISTIC_V1".equals(revision))return true;
+        return cp4&&CandidateCalibrationR932.COMPARED_MODEL_REVISION_CP12.equals(revision)
+                &&ResearchLogisticCalibrationR932.COMPARED.equals(comparisonRevision);
     }
     private static Policy policyForGeneration(SQLiteDatabase db,String key,ObservationGenerationR932.Chain chain){
         if(chain.stage<=1)return installed();

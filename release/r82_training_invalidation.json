@@ -258,12 +258,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "72fd66e9a434333a7e23fe4ee5bea0f2a3bb527109ef39f1560bdbf43d29d624",
+      "after_sha256": "1985641a6355f3865640a52de7118e830a7583acc9796b65f33f19ab175a78b4",
       "before_role": "NUMERIC",
       "before_sha256": "54dbebebe3b3ac1fdde8fc911863d730cfa6b4f96df82f0d8ba76d4ce72edf34",
       "path": "app/src/main/java/com/ethk3/novaonepro/CandidateCalibrationR932.java",
-      "rationale": "Validate the actual preceding draw and wall-clock cutoff at versioned calibration capture and use only the exact original frozen effective timestamp.",
-      "reviewer": "STARCORE R34.2 B09 source review"
+      "rationale": "Validate the actual preceding draw and wall-clock cutoff at versioned calibration capture and use only the exact original frozen effective timestamp. R344-043 share the exact existing compared calibration model codec with the formal window reader without changing fitted bytes or the quality policy.",
+      "reviewer": "STARCORE B09 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -694,7 +694,7 @@
       "before_role": "NUMERIC",
       "before_sha256": "08146210d792da914bf2431ae2277cd265dffb12df7a0d98285dd433b985db11",
       "path": "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java",
-      "rationale": "Existing immutable candidate adapter consumes the exact reviewed frozen model and retained training identity, not a mutable learning head. R344-043 commit a prospective raw calibration observation before applying its independent formal window gate; keep both original publisher and clocks.",
+      "rationale": "Existing immutable candidate adapter consumes the exact reviewed frozen model and retained training identity, not a mutable learning head. R344-043 commit a prospective raw calibration observation before applying its independent formal window gate, and retain the same writer transaction rejection cause.",
       "reviewer": "STARCORE B09 REV4"
     },
     {
@@ -1506,6 +1506,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchFunnelR967.java",
       "rationale": "Installed 203 job a0847d23523f remained in INDEXING at last sampled check count 9 for 698395 ms. Isolate each canonical check deadline and preserve read failure evidence before subsequent checks, reuse the frozen research funnel and compute the schema fingerprint without spooling the digest input. Record the actual check identity. Independent field schema equivalence probe; current active SQL on handset was not captured.",
       "reviewer": "STARCORE R34.3-173 construction correction R343-044"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "e625fd2dde17c530017e178f66791302365f8ea0b2ab8e37e2798704d7666d35",
+      "before_role": "NUMERIC",
+      "before_sha256": "6ba5d77bdc2eb3424988020f4b2adba538665b1c6bf34a6d5204c5efc2cd9bff",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchGatePlanR967.java",
+      "rationale": "R344-043 admit only the matching immutable qualified R82 model for CP4, retaining the legacy codec, chronology, fixed plan and alpha budgets.",
+      "reviewer": "STARCORE B09 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -10385,7 +10394,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "2c11495a882adbb1cb2820038879d375142937381891416a41a732945b8b66e4",
+  "reviewed_input_provenance_sha256": "fabf3dc450ee93759afab3d72a7f458f1464225da75ff5482af0dae674950807",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -6,6 +6,19 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public final class R344B09QualificationContractTest {
+    @Test public void formalWindowReaderAcceptsTheExactCurrentProducerCodecOnlyInCp4() {
+        String legacy="R932_CANDIDATE_CAL_LOGISTIC_V1";
+        String compared=CandidateCalibrationR932.COMPARED_MODEL_REVISION_CP12;
+        String comparison=ResearchLogisticCalibrationR932.COMPARED;
+
+        assertTrue(ResearchGatePlanR967.acceptsCalibrationCodec(true,compared,comparison));
+        assertFalse(ResearchGatePlanR967.acceptsCalibrationCodec(true,compared,""));
+        assertFalse(ResearchGatePlanR967.acceptsCalibrationCodec(true,"UNKNOWN_CALIBRATION",comparison));
+        assertFalse(ResearchGatePlanR967.acceptsCalibrationCodec(false,compared,comparison));
+        assertTrue(ResearchGatePlanR967.acceptsCalibrationCodec(false,legacy,""));
+        assertTrue(ResearchGatePlanR967.acceptsCalibrationCodec(true,legacy,""));
+    }
+
     @Test public void r27RequiresItsOwn250FutureActionsAndCalibration() {
         CertificateGateR27.Evidence evidence=new CertificateGateR27.Evidence();
         evidence.policyHash="engineering-r27-boundary";

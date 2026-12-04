@@ -104,6 +104,7 @@ def native_readback(raw, case, expected):
                 "B09_RAW_OBSERVATION_BEFORE_FORMAL")
         quality=values["calibrationQualityState"]
         require(values["settledCalibrationLabels"] == 241
+                and values["calibrationRevision"] == "R82_CANDIDATE_CAL_COMPARE_V1"
                 and values["fitLast"] < values["embargo"] < values["validationFirst"] < values["validationLast"]
                 and quality in ("CALIBRATION_QUALIFIED","FITTED_BUT_NOT_QUALIFIED")
                 and bool(values["calibrationQualityReason"])==(quality=="FITTED_BUT_NOT_QUALIFIED"),
@@ -118,6 +119,7 @@ def native_readback(raw, case, expected):
             require(values["modernFutureDenominator"]==values["modernPeerFutureDenominator"]==360
                     and values["peerHistoryWait"].startswith("HELD:FREQUENCY:WAIT_HISTORY|required=541|actual=520|")
                     and values["peerHistoryAppended"]==21
+                    and values["modernComparedModelBindings"]==2
                     and values["modernPublishedCertificates"]==values["modernEligibleSameTarget"]==2
                     and values["modernTradeId"]>0
                     and values["modernChoiceCount"]==1 and values["openedReplay"]!="BET"

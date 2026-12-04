@@ -223,6 +223,9 @@ public final class R342QualificationTestCases {
         }
         checks.equal(V51ChecksumEngine.sha256(modelJson),calibration,"original model hash");
         org.json.JSONObject model=new org.json.JSONObject(modelJson);
+        checks.equal(CandidateCalibrationR932.COMPARED_MODEL_REVISION_CP12,model.getString("revision"),
+                "the current owner writes the compared model codec");
+        checks.record("calibrationRevision",model.getString("revision"));
         checks.require(model.getString("fit_last").compareTo(model.getString("embargo_issue"))<0,
                 "120 fitting issues finish before the embargo");
         checks.require(model.getString("embargo_issue").compareTo(model.getString("validation_first"))<0,
@@ -363,6 +366,20 @@ public final class R342QualificationTestCases {
                 }
             }
             checks.equal(2,windows.size(),"registered scopes retain two exact formal opportunities");
+            if(i==0){
+                long originalBindings=DatabaseUtils.longForQuery(db,"SELECT count(*) FROM "+ResearchGatePlanR967.CP4_BINDING
+                        +" b JOIN "+FixedResearchWindowR932.PAIR+" p ON p.window_id=b.window_id"
+                        +" JOIN "+ResearchGatePlanR967.CP4_LIFETIME+" l ON l.lifetime_id=b.lifetime_id"
+                        +" JOIN "+CandidateCalibrationR932.MODEL+" m ON m.model_hash=p.calibration_hash"
+                        +" AND l.candidate_key=m.candidate_key WHERE p.target_issue=? AND b.stage=1"
+                        +" AND json_extract(m.model_json,'$.revision')=?",
+                        new String[]{target,CandidateCalibrationR932.COMPARED_MODEL_REVISION_CP12});
+                checks.equal(2L,originalBindings,"both first formal windows bind their exact compared model");
+                checks.record("modernComparedModelBindings",originalBindings);
+                android.os.Bundle stage=new android.os.Bundle();
+                stage.putString("r344ModernPhase","FIRST_FORMAL_PAIR|target="+target+"|originalBindings="+originalBindings);
+                androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().sendStatus(2,stage);
+            }
             Models.Draw draw=engineeringDraw(target,outcomes);
             applyPredeclaredOutcome(db,FixedResearchWindowR932.PAIR,"window_id",windows.get(key),windows.get(peerKey),draw,i);
             checks.equal(1,store.saveDraws(List.of(draw)),"canonical formal test draw after paired freeze");

@@ -11,6 +11,7 @@ import org.json.*;
 public final class CandidateCalibrationR932 {
     public static final String OBS="research_candidate_cal_observation_r932",MODEL="research_candidate_cal_model_r932",STUDY="research_candidate_cal_study_r932";
     public static final int OBSERVATIONS=241;
+    static final String COMPARED_MODEL_REVISION_CP12="R82_CANDIDATE_CAL_COMPARE_V1";
     public static final String QUALITY_CP12="research_calibration_quality_cp12";
     public static final String QUALITY_POLICY_CP12="R82_CAL_COMPARE_LOGISTIC_BETA_ISOTONIC_SCORE_DOMAIN_SHRINK_FIT80_SELECT40_REFIT120_EMBARGO1_VALID120_ECE.04_BRIER.24_RELATIVE.3_V1";
     public static final String QUALITY_POLICY_HASH_CP12=V51ChecksumEngine.sha256(QUALITY_POLICY_CP12);
@@ -319,7 +320,7 @@ public final class CandidateCalibrationR932 {
     }
     static String fitModel(FitSnapshot fit) {
         try {
-            JSONObject model=ResearchLogisticCalibrationR932.fitCompared(fit.scores,fit.hits);model.put("revision","R82_CANDIDATE_CAL_COMPARE_V1");
+            JSONObject model=ResearchLogisticCalibrationR932.fitCompared(fit.scores,fit.hits);model.put("revision",COMPARED_MODEL_REVISION_CP12);
             model.put("study_hash",fit.study);model.put("fit_first",fit.issues[0]);model.put("fit_last",fit.issues[119]);model.put("embargo_issue",fit.issues[120]);model.put("validation_first",fit.issues[121]);model.put("validation_last",fit.issues[240]);
             model.put("evidence_hash",fit.evidenceHash);model.put("scope","CANDIDATE_ONLY_NOT_FINAL_MIXED_ACTION");
             ResearchLogisticCalibrationR932.validate(model,fit.scores,fit.hits);
