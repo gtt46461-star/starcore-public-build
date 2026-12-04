@@ -1,0 +1,17 @@
+{
+  "run": "47311047454",
+  "artifact": 15829891583,
+  "sourceCommit": "d2c224f050d518792454cde15c346f28b9447f81",
+  "apkSha256": "9f65c0517f03585321cc9e5eca55a47f7518a33dde34bcf0b311d115ed31e31e",
+  "scope": "DEVICE_ORIGINAL_ONLY",
+  "issue": "R344-043",
+  "failedPhase": "ENGINEERING_CONTROL_ATOM_SPEC_DESUGARING",
+  "reason": "java.lang.NoSuchMethodError: No virtual method orElseThrow()Ljava/lang/Object; in class Lj$/util/Optional;",
+  "archiveSha256": "aadcccac9c79cddd3f1b8c69657351a4cb19f81d24dcb1c2db143c4c99fded4d",
+  "originals": {
+    "b09-native-modern-mainline.log": "8f5988ba091bf407000e7c38cdd25e9c95a9f569a9d58eaea1b77546faccb174",
+    "b09-native-readbacks.json": "485e65f912dbc4a299d54d08214c45c6a46dfe107d353aeaaa30e2153b510481",
+    "b09-preflight-after.txt": "ba1eabeddfe6284b2fed3c3ea3978d3e3964d9855cef5702ffde66fe673e2216",
+    "b09-preflight-installed.txt": "dfc154b4ad7554edeaddf5f5a061da7d95bdfc2fc9caf9f4ff05df36070de2c9"
+  }
+}

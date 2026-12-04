@@ -1,0 +1,52 @@
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R343TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.ethk3.novaonepro.r952.R343TrainingNativeTest:
+INSTRUMENTATION_STATUS: test=originalModernPublisherReachesTheExactRuntimeAndSettlement
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: field173Event={"batch":"B09","run":"47311047454","sourceCommit":"d2c224f050d518792454cde15c346f28b9447f81","sourceTree":"07058ee3fcb125c2d1c336cfd1aa5984142110a4","apkSha256":"9f65c0517f03585321cc9e5eca55a47f7518a33dde34bcf0b311d115ed31e31e","case":"modern-mainline","executionId":"4e502605d88e4b9bb779815389c5fb74","caseId":"B09-modern-mainline","event":"CASE_ENTER"}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.r952.R343TrainingNativeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.NoSuchMethodError: No virtual method orElseThrow()Ljava/lang/Object; in class Lj$/util/Optional; or its super classes (declaration of 'j$.util.Optional' appears in /data/app/~~CDBWw8BFFm7PiVV96hqicQ==/com.starcore.research.r13-nnankrVhtf9T00fhTbr5kQ==/base.apk!classes2.dex)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.atomControlGraph(R343TrainingNativeTest.java:241)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.registerAtomControl(R343TrainingNativeTest.java:275)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.lambda$originalModernPublisherReachesTheExactRuntimeAndSettlement$7(R343TrainingNativeTest.java:202)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest$$ExternalSyntheticLambda22.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.originalModernPublisherReachesTheExactRuntimeAndSettlement(R343TrainingNativeTest.java:181)
+
+INSTRUMENTATION_STATUS: stream=
+Error in originalModernPublisherReachesTheExactRuntimeAndSettlement(com.ethk3.novaonepro.r952.R343TrainingNativeTest):
+java.lang.NoSuchMethodError: No virtual method orElseThrow()Ljava/lang/Object; in class Lj$/util/Optional; or its super classes (declaration of 'j$.util.Optional' appears in /data/app/~~CDBWw8BFFm7PiVV96hqicQ==/com.starcore.research.r13-nnankrVhtf9T00fhTbr5kQ==/base.apk!classes2.dex)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.atomControlGraph(R343TrainingNativeTest.java:241)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.registerAtomControl(R343TrainingNativeTest.java:275)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.lambda$originalModernPublisherReachesTheExactRuntimeAndSettlement$7(R343TrainingNativeTest.java:202)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest$$ExternalSyntheticLambda22.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.originalModernPublisherReachesTheExactRuntimeAndSettlement(R343TrainingNativeTest.java:181)
+
+INSTRUMENTATION_STATUS: test=originalModernPublisherReachesTheExactRuntimeAndSettlement
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 83.132
+There was 1 failure:
+1) originalModernPublisherReachesTheExactRuntimeAndSettlement(com.ethk3.novaonepro.r952.R343TrainingNativeTest)
+java.lang.NoSuchMethodError: No virtual method orElseThrow()Ljava/lang/Object; in class Lj$/util/Optional; or its super classes (declaration of 'j$.util.Optional' appears in /data/app/~~CDBWw8BFFm7PiVV96hqicQ==/com.starcore.research.r13-nnankrVhtf9T00fhTbr5kQ==/base.apk!classes2.dex)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.atomControlGraph(R343TrainingNativeTest.java:241)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.registerAtomControl(R343TrainingNativeTest.java:275)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.lambda$originalModernPublisherReachesTheExactRuntimeAndSettlement$7(R343TrainingNativeTest.java:202)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest$$ExternalSyntheticLambda22.run(D8$$SyntheticClass:0)
+	at com.ethk3.novaonepro.Field173NativeEvidence.run(Field173NativeEvidence.java:94)
+	at com.ethk3.novaonepro.r952.R343TrainingNativeTest.originalModernPublisherReachesTheExactRuntimeAndSettlement(R343TrainingNativeTest.java:181)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1
