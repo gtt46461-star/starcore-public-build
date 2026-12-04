@@ -234,9 +234,8 @@ public final class R343TrainingNativeTest {
                 "unit","dimensionless","parents",parents,"parameters",parameters);
     }
 
-    private static CandidateAstR952 atomControlGraph(SQLiteDatabase db,CandidateAstR952.Family family,
+    private static CandidateAstR952 atomControlGraph(ModernFamilyFactoryCP12.Proposal foundation,
                                                     int highDigit,int lowDigit,double threshold) {
-        ModernFamilyFactoryCP12.Proposal foundation=ModernFamilyFactoryCP12.prepare(db,family,0);
         com.ethk3.novaonepro.TypedAtomMoleculeGraphR930.NodeSpec original=foundation.ast.graphSpec.nodes.get(0);
         AtomSpecCP4 atom=null;
         for(AtomSpecCP4 spec:foundation.specs){
@@ -246,7 +245,8 @@ public final class R343TrainingNativeTest {
             }
         }
         if(atom==null)throw new IllegalStateException("B09_ORIGINAL_ATOM_SPEC_MISSING");
-        java.util.Map<String,Object> root=StrictCanonicalJson.readObject(foundation.ast.canonical.substring(5));
+        java.util.Map<String,Object> root=new java.util.LinkedHashMap<>(
+                StrictCanonicalJson.readObject(foundation.ast.canonical.substring(5)));
         List<java.util.Map<String,Object>> nodes=new ArrayList<>();
         nodes.add(controlNode("n0","ATOM",original.valueType.name(),atom.atomId,List.of()));
         nodes.add(controlNode("n1","NUMERIC_TO_DOUBLE","DOUBLE","",List.of("n0")));
@@ -264,10 +264,12 @@ public final class R343TrainingNativeTest {
         nodes.add(controlNode("n11","NORMALIZE_POSITIVE","SCORE_VECTOR10","",List.of("n10")));
         root.put("nodes",nodes);
         root.put("outputId","n11");
-        java.util.Map<String,Object> manifest=CandidateAstR952.object(root.get("featureManifest"));
+        java.util.Map<String,Object> manifest=new java.util.LinkedHashMap<>(
+                CandidateAstR952.object(root.get("featureManifest")));
         manifest.put("graphHash",CandidateAstR952.hashGraphKernelWithoutManifest(root));
         manifest.put("atomSpecHashes",List.of(atom.specHash));
         manifest.put("requiredHistory",atom.minimumHistory);
+        root.put("featureManifest",manifest);
         FeatureMetadataR82.decorate(root,List.of(atom));
         CandidateAstR952 ast=CandidateAstR952.parse("AST3:"+StrictCanonicalJson.write(root));
         CandidateCompilerR952.compile(ast,ast.graphSpec.manifest,List.of(atom));
@@ -279,7 +281,8 @@ public final class R343TrainingNativeTest {
             throws Exception {
         // Only the engineering proposal is supplied by the fixture. The existing owner
         // prepares the actual input file, registers training, then freezes its own model.
-        CandidateAstR952 ast=atomControlGraph(store.readable(),family,highDigit,lowDigit,threshold);
+        ModernFamilyFactoryCP12.Proposal foundation=ModernFamilyFactoryCP12.prepare(store.readable(),family,0);
+        CandidateAstR952 ast=atomControlGraph(foundation,highDigit,lowDigit,threshold);
         checks.equal(1,MatrixSourceRouterCP12.consumedAtomsCP12(ast).size(),"one real atom per control graph");
         String source=store.getLatestDrawIssue();
         String target=TargetIssueResolver.next(source).targetIssue;
