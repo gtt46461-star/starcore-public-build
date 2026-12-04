@@ -140,7 +140,8 @@ public final class ReportR29 {
                 "verifiedFullCalendarDenominator", "fullCalendarDenominatorStatus", "coverageLowerBound",
                 "coverageUpperBound", "predictionAttempts", "independentTargetIssues", "pendingTargetsExcluded",
                 "missingDurableObservationTargets", "futureDurableObservationTargets", "conflictingDeadlineTargets",
-                "conflictingIdentityTargets"}) {
+                "conflictingIdentityTargets", "timelineSourceCoverage", "timelineRowsInSourceWindow", "timelineRowsCaptured",
+                "timelineRowsOmitted"}) {
             summary.put(field, metric.get(field));
         }
         summary.put("evidenceRef", "R30_REPORT.json#/metricResults[metricId=M05]");

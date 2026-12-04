@@ -139,4 +139,19 @@ public final class R344B10CoverageContractTest {
         assertEquals("NOT_PROVEN_NOT_NATURAL_ROLE", replay.get("status"));
         assertNull(replay.get("value"));
     }
+
+    @Test public void boundedTimelineReportsKnownAndOmittedRowCounts() {
+        Map<String,Object> sourceWindow = Map.of("key", "timelineEventRows", "sourceTable", IssueTimelineR30.EVENT_TABLE,
+                "total", 11L, "shown", 9, "omitted", 2L, "displayIsFullDenominator", false);
+        ReportR27.R30Input source = new ReportR27.R30Input(Map.of(),Map.of("factsReadAt", SNAPSHOT),
+                Map.of("timeline", List.of(attempt("known", "202612040101", 20_000L, 15_000L)),
+                        "rowsetIndexes", List.of(sourceWindow)),List.of());
+        Map<String,Object> result = metric(source,"M05");
+        assertEquals(11L,result.get("timelineRowsInSourceWindow"));
+        assertEquals(9,result.get("timelineRowsCaptured"));
+        assertEquals(2L,result.get("timelineRowsOmitted"));
+        assertEquals("BOUNDED_CAPTURE_INCOMPLETE_OR_UNKNOWN",result.get("timelineSourceCoverage"));
+        assertEquals(1,result.get("observedClosedDeadlineDenominator"));
+        assertNull(result.get("verifiedFullCalendarDenominator"));
+    }
 }

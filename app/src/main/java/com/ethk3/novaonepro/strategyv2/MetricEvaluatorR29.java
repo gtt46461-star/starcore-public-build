@@ -427,6 +427,17 @@ public final class MetricEvaluatorR29 {
         result.put("observedClosedDeadlineDenominator", closed);
         result.put("verifiedFullCalendarDenominator", null);
         result.put("fullCalendarDenominatorStatus", "UNKNOWN_NO_INDEPENDENT_CALENDAR_ORIGINAL");
+        for (Object index : rows(in, "rowsetIndexes")) {
+            Map<String,Object> source = map(index);
+            if ("timelineEventRows".equals(source.get("key")) && IssueTimelineR30.EVENT_TABLE.equals(source.get("sourceTable"))) {
+                result.put("timelineRowsInSourceWindow", source.get("total"));
+                result.put("timelineRowsCaptured", source.get("shown"));
+                result.put("timelineRowsOmitted", source.get("omitted"));
+                boolean complete = Boolean.TRUE.equals(source.get("displayIsFullDenominator"));
+                result.put("timelineSourceCoverage", complete ? "CAPTURED_SOURCE_WINDOW" : "BOUNDED_CAPTURE_INCOMPLETE_OR_UNKNOWN");
+                break;
+            }
+        }
         result.put("windowDefinition", "24 小时快照中已登记截止且已到期的 LIVE 预测目标，去重后逐期计数。完整外部日历另验。");
         String population = "LIVE_WITH_DECLARED_DEADLINE";
         if (deadlineConflicts > 0 || identityConflicts > 0) {

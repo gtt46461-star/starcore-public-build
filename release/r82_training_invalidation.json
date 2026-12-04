@@ -4704,11 +4704,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7ee35be13cd00ba032ed2195fa3dfc6b4416b6363d5cf704c41d7a6babf376a3",
+      "after_sha256": "24c148797286aafbc8688a575bb2b6b2c32b4ed9d53786fe05d6d28709b3ad85",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricEvaluatorR29.java",
-      "rationale": "R344-022 distinguishes current scoped hold and wait P95 bounds, exclusions and missing anchors using the persisted histogram counts. R344-045 reconciles persisted LIVE prediction attempts by exact event and target identity, discloses the observed deadline and calendar denominators separately, and rejects post-snapshot timing observations without changing the original five-second margin.",
+      "rationale": "R344-022 distinguishes current scoped hold and wait P95 bounds, exclusions and missing anchors using the persisted histogram counts. R344-045 reconciles persisted LIVE prediction attempts by exact event and target identity, discloses the observed deadline and calendar denominators separately, and rejects post-snapshot timing observations without changing the original five-second margin. The existing bounded timeline rowset now discloses when source rows were omitted.",
       "reviewer": "STARCORE B10 REV4"
     },
     {
@@ -5559,11 +5559,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "72a1e4e0e71e38a430fac39cd34469829b484f8eb6c5e2f5eda3a771fc3f3585",
+      "after_sha256": "02c696fda56a1639336ab7e44d7834e4165eb5f5ca60405f11a500145e3167cb",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportR29.java",
-      "rationale": "Show the optional fault input status in the same detail report source health map so it can be explained without aborting the user export. R344-045 computes separate status histograms from the exact 44 current metric IDs and carries the same layers through both report renderings.",
+      "rationale": "Show the optional fault input status in the same detail report source health map so it can be explained without aborting the user export. R344-045 computes separate status histograms from the exact 44 current metric IDs and carries the same layers through both report renderings. The existing bounded timeline rowset now discloses when source rows were omitted.",
       "reviewer": "STARCORE B10 REV4"
     },
     {
@@ -10394,7 +10394,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "61bc6b7441e6f3bac7ddc94825ee5012f4bbe1e0fb9f430b7aa0342a6b4357e7",
+  "reviewed_input_provenance_sha256": "b839f63683b6a23763157c635d7a9c5162f1c4da928f0445d438c7761d60571b",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

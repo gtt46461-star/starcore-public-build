@@ -247,6 +247,10 @@ def run_device(serial, build, output, *, coverage_only=False):
 def reconcile_timing(observed):
     """Recompute the controlled SQLite fixture from its original per-event receipts."""
     attempts = observed['persistedAttempts']
+    bounded = observed['boundedCapture']
+    require(bounded['coverage'] == 'BOUNDED_CAPTURE_INCOMPLETE_OR_UNKNOWN'
+            and bounded['sourceRows'] == len(attempts) and bounded['omittedRows'] > 0
+            and bounded['capturedRows'] + bounded['omittedRows'] == len(attempts), 'B10_BOUNDED_TIMELINE_SOURCE_COVERAGE')
     expected = {row['event_id']:row for row in attempts}
     repeats = observed['duplicateReadbacks']
     require(len(attempts) == len(expected) == 11 and len(repeats) == 3 and all(i in expected for i in repeats),
@@ -459,6 +463,7 @@ def project_formal_originals(current, get, apk, run):
                             for row in report[category]}
     positive = dict(context, checks=check_observations, metrics=metric_evidence, objectCoverage=objects,
                     statusLayers=report['statusLayers'], historySha256=sha(historical_raw),
+                    boundedTimelineCapture=observed['readback']['boundedCapture'],
                     historicalCoverage={name: len(data['rows']) for name,data in historical['inventories'].items()},
                     mainline={'logSha256':prior['logSha256'],'choiceCount':prior_readback['modernChoiceCount'],
                               'settlement':prior_readback['modernSettlement']}, scope='SIGNED_ENGINEERING_REPORT_OBSERVATIONS')

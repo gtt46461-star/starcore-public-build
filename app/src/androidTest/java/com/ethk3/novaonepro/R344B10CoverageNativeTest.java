@@ -84,8 +84,16 @@ public final class R344B10CoverageNativeTest {
             }
 
             try (SQLiteDatabase reopened = SQLiteDatabase.openDatabase(dbPath, null, SQLiteDatabase.OPEN_READONLY)) {
-                ReportR27.R30Input input = ReportSnapshotR30.capture(reopened, Map.of());
-                checks.equal(List.of(), input.errors, "captured the reopened SQLite snapshot");
+                ReportR27.R30Input bounded = ReportSnapshotR30.capture(reopened, Map.of());
+                checks.equal(List.of(), bounded.errors, "captured the reopened SQLite snapshot");
+                Map<String,Object> boundedMetric = metric(bounded, "M05");
+                checks.equal("BOUNDED_CAPTURE_INCOMPLETE_OR_UNKNOWN", boundedMetric.get("timelineSourceCoverage"),
+                        "the fixed inline report budget advertises omitted original rows");
+                checks.equal(11L, boundedMetric.get("timelineRowsInSourceWindow"), "source window count is the SQLite count");
+                long captured = ((Number) boundedMetric.get("timelineRowsCaptured")).longValue();
+                long omitted = ((Number) boundedMetric.get("timelineRowsOmitted")).longValue();
+                checks.require(omitted > 0 && captured + omitted == 11, "bounded projection and the omitted rows reconcile");
+                ReportR27.R30Input input = fullFixtureTimeline(reopened, bounded);
                 Map<String,Object> observed = metric(input, "M05");
                 assertTiming(checks, observed, 0, goodEvent);
                 List<Map<String,Object>> rows = timeline(input);
@@ -102,7 +110,7 @@ public final class R344B10CoverageNativeTest {
                 Collections.shuffle(duplicated, new Random(344045));
                 checks.equal(withRepeatedReads, reconcile(input, duplicated), "shuffled order is identical");
 
-                Map<String,Object> document = ReportR29.document(ReportR29.fromSnapshotR30(input));
+                Map<String,Object> document = ReportR29.document(ReportR29.fromSnapshotR30(bounded));
                 Map<String,Object> statusLayers = object(document.get("metricStatusLayersR344"));
                 checks.equal(44, statusLayers.get("observedMetricIds"), "exact report metric IDs");
                 checks.equal(List.of(), statusLayers.get("errors"), "both status layers are present for every metric");
@@ -110,18 +118,45 @@ public final class R344B10CoverageNativeTest {
                 ReportJsonWriterR31.markdownR30(reportChapters(document), markdown);
                 String readable = markdown.toString();
                 checks.require(readable.contains("\"metricStatusLayersR344\"") && readable.contains("\"metricId\":\"M05\"")
-                        && readable.contains("\"observedClosedDeadlineDenominator\":4"), "readable output renders the same metric and both layers");
-                checks.equal(observed, documentMetric(document, "M05"), "document keeps the complete metric from the same snapshot");
+                        && readable.contains("\"timelineRowsOmitted\":" + omitted), "readable output renders the same omission and both layers");
+                checks.equal(boundedMetric, documentMetric(document, "M05"), "document keeps the bounded metric from the same snapshot");
                 checks.record("asOf", input.watermark.get("factsReadAt"));
                 checks.record("persistedAttempts", rows);
                 checks.record("duplicateReadbacks", List.of(missingEvent, missingEvent, pendingEvent));
                 checks.record("metrics", Map.of("persisted", observed, "repeatedRead", withRepeatedReads));
+                checks.record("boundedCapture", Map.of("sourceRows", 11, "capturedRows", captured, "omittedRows", omitted,
+                        "coverage", boundedMetric.get("timelineSourceCoverage")));
                 checks.record("statusLayers", statusLayers);
                 checks.record("readableReportSha256", StatsR27.sha256(readable));
                 checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC", RuntimeObservationScopeR341.databaseIdentity(reopened),
                         "reopened isolated signed Android timeline and deliberately corrupted future-clock negative");
             }
         });
+    }
+
+    /** Reopen all eleven exact fixture originals without changing the production report's display budget. */
+    private static ReportR27.R30Input fullFixtureTimeline(SQLiteDatabase reopened, ReportR27.R30Input bounded) throws Exception {
+        List<Map<String,Object>> source = new ArrayList<>();
+        try (Cursor records = reopened.rawQuery("SELECT panel_id,key,payload_json,updated_at FROM r27_chart_cache"
+                + " WHERE panel_id=? ORDER BY key", new String[]{IssueTimelineR30.EVENT_PRED_PANEL})) {
+            while (records.moveToNext()) source.add(Map.of("sourceTable", IssueTimelineR30.EVENT_TABLE,
+                    "panel_id", records.getString(0), "key", records.getString(1), "payload_json", records.getString(2),
+                    "updated_at", records.getLong(3)));
+        }
+        Map<String,Object> data = new LinkedHashMap<>(bounded.data);
+        data.put("timelineEventRows", source);
+        // Use the same production projector for wall, monotonic and durable observations.
+        java.lang.reflect.Method timeline = ReportSnapshotR30.class.getDeclaredMethod("timelineViewsR30", Map.class);
+        timeline.setAccessible(true);
+        timeline.invoke(null, data);
+        List<Object> rowsets = new ArrayList<>();
+        for (Object original : (List<?>) bounded.data.get("rowsetIndexes")) {
+            if (!"timelineEventRows".equals(object(original).get("key"))) rowsets.add(original);
+        }
+        rowsets.add(Map.of("key", "timelineEventRows", "sourceTable", IssueTimelineR30.EVENT_TABLE,
+                "total", source.size(), "shown", source.size(), "omitted", 0, "displayIsFullDenominator", true));
+        data.put("rowsetIndexes", rowsets);
+        return new ReportR27.R30Input(bounded.facts, bounded.watermark, data, bounded.errors);
     }
 
     private static String attempt(SQLiteDatabase db, String target, String trace, long wall, long mono,
