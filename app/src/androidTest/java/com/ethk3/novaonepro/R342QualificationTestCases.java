@@ -15,7 +15,7 @@ import java.util.Random;
 public final class R342QualificationTestCases {
     private R342QualificationTestCases() {}
 
-    public static void scheduledCalibrationFence(Context ignored) {
+    public static long scheduledCalibrationFence(Context ignored) {
         try (SQLiteDatabase db=SQLiteDatabase.create(null)) {
             db.execSQL("CREATE TABLE draws(issue TEXT PRIMARY KEY,dirty INTEGER NOT NULL,open_time INTEGER,"
                     +"first_seen_at INTEGER,n1 INTEGER,n2 INTEGER,n3 INTEGER,n4 INTEGER,n5 INTEGER,n6 INTEGER,"
@@ -24,7 +24,8 @@ public final class R342QualificationTestCases {
             assertEquals("R342_CAL_PIT_BASE_UNKNOWN",assertThrows(IllegalStateException.class,
                     ()->CandidateCalibrationR932.requirePredrawClockR342(db,target,1201L)).getMessage());
             db.execSQL("INSERT INTO draws VALUES('202611250030',0,1000,1200,1,2,3,4,5,6,7,8,9,10)");
-            assertEquals(61000L,CandidateCalibrationR932.requirePredrawClockR342(db,target,60999L));
+            long deadline=CandidateCalibrationR932.requirePredrawClockR342(db,target,60999L);
+            assertEquals(61000L,deadline);
             assertEquals("R342_CAL_SCHEDULED_CUTOFF_PASSED",assertThrows(IllegalStateException.class,
                     ()->CandidateCalibrationR932.requirePredrawClockR342(db,target,61000L)).getMessage());
             assertEquals("R342_CAL_PIT_BASE_UNKNOWN",assertThrows(IllegalStateException.class,
@@ -32,10 +33,11 @@ public final class R342QualificationTestCases {
             db.execSQL("UPDATE draws SET dirty=1");
             assertEquals("R342_CAL_PIT_BASE_UNKNOWN",assertThrows(IllegalStateException.class,
                     ()->CandidateCalibrationR932.requirePredrawClockR342(db,target,60000L)).getMessage());
+            return deadline;
         }
     }
 
-    public static void settledIdentityFence(Context ignored) {
+    public static boolean settledIdentityFence(Context ignored) {
         assertTrue(ResearchMainlineContributionAuditR922.exactPredrawClockR342(1000,1050,1100));
         assertFalse(ResearchMainlineContributionAuditR922.exactPredrawClockR342(1050,1050,1100));
         assertFalse(ResearchMainlineContributionAuditR922.exactPredrawClockR342(1000,1050,999));
@@ -44,10 +46,12 @@ public final class R342QualificationTestCases {
         String label=V51ChecksumEngine.sha256("exact frozen label");
         String actual=V51ChecksumEngine.sha256("R36_REAL|101|"+draw+"|3|1");
         String terminal=V51ChecksumEngine.sha256("R36_SETTLEMENT|"+draw+'|'+label+'|'+actual+"|COMPLETED");
-        assertTrue(ResearchMainlineContributionAuditR922.matchesTerminal(101L,3,1,"WIN",label,draw,terminal));
+        boolean matched=ResearchMainlineContributionAuditR922.matchesTerminal(101L,3,1,"WIN",label,draw,terminal);
+        assertTrue(matched);
         assertFalse(ResearchMainlineContributionAuditR922.matchesTerminal(102L,3,1,"WIN",label,draw,terminal));
         assertFalse(ResearchMainlineContributionAuditR922.matchesTerminal(101L,4,1,"WIN",label,draw,terminal));
         assertFalse(DecisionGateEngine.b12K3(1,1,3));
+        return matched;
     }
 
     /** Run after the fixture produced its own numeric DEV artifact and committed the real R958 freeze. */
@@ -233,6 +237,19 @@ public final class R342QualificationTestCases {
                     CertifiedPredictionR974.prepareExactCalibrationScopeGateF05(
                             db,frozen.id,frozen.structure,bundle,selector,frozen.modelHash,calibration);
             checks.require(scope.pass,"real F05 projection accepts this original signed CAL source");
+            String wrongSelector=V51ChecksumEngine.sha256("ENGINEERING_B09_SUBSTITUTED_SELECTOR");
+            String selectorDenied=assertThrows(IllegalStateException.class,
+                    ()->CertifiedPredictionR974.prepareExactCalibrationScopeGateF05(
+                            db,frozen.id,frozen.structure,bundle,wrongSelector,frozen.modelHash,calibration)).getMessage();
+            checks.equal("F05_CAL_OBSERVATION_SELECTOR_IDENTITY",selectorDenied,
+                    "the original gate cannot attach a different selector to a fitted model");
+            String wrongModel=V51ChecksumEngine.sha256("ENGINEERING_B09_SUBSTITUTED_MODEL");
+            String modelDenied=assertThrows(IllegalStateException.class,
+                    ()->CertifiedPredictionR974.prepareExactCalibrationScopeGateF05(
+                            db,frozen.id,frozen.structure,bundle,selector,frozen.modelHash,wrongModel)).getMessage();
+            checks.equal("F05_CAL_SCOPE_MODEL_IDENTITY",modelDenied,"no authority for a substituted model");
+            checks.record("selectorDenied",selectorDenied);
+            checks.record("modelDenied",modelDenied);
             checks.record("exactCalibrationScope",scope.sourceHash);
             checks.record("controlledOutcomeProtocol","ENGINEERING_ONLY_AFTER_FREEZE_FOUR_OF_FIVE");
         } else if(!quality.qualified()){
@@ -436,12 +453,13 @@ public final class R342QualificationTestCases {
             }
         }
         SQLiteDatabase db=store.readable();
-        String certificate;
+        String certificate,chosen;
         try(Cursor choice=db.rawQuery("SELECT candidate_id,certificate_hash,frozen_at FROM "+UnifiedResearchChoiceR932.TABLE
                 +" WHERE target_issue=?",new String[]{target})){
             checks.require(choice.moveToFirst(),"single persisted original choice");
             certificate=choice.getString(1);
-            checks.require(certificate!=null&&certificate.equals(certificates.get(choice.getString(0))),
+            chosen=choice.getString(0);
+            checks.require(certificate!=null&&certificate.equals(certificates.get(chosen)),
                     "the selected candidate carries exactly its own R929-published certificate");
             checks.require(choice.getLong(2)<cutoff&&!choice.moveToNext(),"choice occurs once before cutoff");
         }
@@ -478,6 +496,37 @@ public final class R342QualificationTestCases {
         checks.equal(1L,DatabaseUtils.longForQuery(db,"SELECT count(*) FROM "+DbHelper.TABLE_TRADES
                 +" WHERE _id=? AND target_issue=? AND settled=1",new String[]{String.valueOf(tradeId),target}),
                 "one canonical trade settled once");
+        V51Enums.DecisionAction openedReplay=new DecisionGateEngine().decideV51B12(store,outcome.runtime.contract).action;
+        checks.require(openedReplay!=V51Enums.DecisionAction.BET,"an already opened target cannot re-enter REAL");
+        FrozenCandidateAdapterR958.Frozen exact=FrozenCandidateAdapterR958.load(db,chosen);
+        checks.require(exact!=null,"reopen the selected frozen candidate");
+        String future;
+        try(Cursor range=db.rawQuery("SELECT valid_until_issue FROM "+ResearchPlatformStoreR929.TABLE_CERTIFICATE
+                +" WHERE certificate_hash=?",new String[]{certificate})){
+            checks.require(range.moveToFirst(),"retained original certificate issue range");
+            future=TargetIssueResolver.next(range.getString(0)).targetIssue;
+        }
+        CertificateBundleServiceR929.Consumer consumer=CertificateBundleServiceR929.Consumer.INVENTED_ALGORITHM;
+        try(ModelBundleRuntimeR932.Scope scope=ModelBundleRuntimeR932.open(store,future,System.currentTimeMillis())){
+            ResearchPlatformStoreR929.Authorization outside=ResearchPlatformStoreR929.authorizeCurrent(
+                    store,consumer,chosen,exact.structure,future,.05);
+            checks.equal(false,outside.authorized,"certificate goes past its sealed target range");
+            checks.equal("CERTIFICATE_OUTSIDE_ISSUE_RANGE",outside.reason,"production expiry reason");
+            checks.record("outsideIssueRange",outside.reason);
+        }
+        checks.require(ResearchPlatformStoreR929.revoke(store,certificate,"ENGINEERING_B09_REVOCATION"),
+                "original issuer persists the revocation");
+        try(ModelBundleRuntimeR932.Scope scope=ModelBundleRuntimeR932.open(store,target,System.currentTimeMillis())){
+            ResearchPlatformStoreR929.Authorization revoked=ResearchPlatformStoreR929.authorizeCurrent(
+                    store,consumer,chosen,exact.structure,target,.05);
+            checks.equal(false,revoked.authorized,"revoked certificate cannot return to REAL");
+            checks.equal("NO_UNIFIED_CERTIFICATE",revoked.reason,"actual authority excludes the revoked certificate");
+            checks.record("revokedAuthority",revoked.reason);
+        }
+        checks.equal(1L,DatabaseUtils.longForQuery(db,"SELECT count(*) FROM "+ResearchPlatformStoreR929.TABLE_REVOCATION
+                +" WHERE certificate_hash=?",new String[]{certificate}),"one durable revocation original");
+        checks.record("openedReplay",openedReplay.name());
+        checks.record("modernChoiceCount",1);
         checks.record("modernTarget",target);
         checks.record("modernCertificate",certificate);
         checks.record("modernTradeId",tradeId);

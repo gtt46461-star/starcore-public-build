@@ -1,6 +1,7 @@
 """Reopen qualification originals captured through the signed Android owners."""
 import base64
 import hashlib
+import io
 import json
 import math
 from pathlib import Path
@@ -41,6 +42,12 @@ REGISTRY_REASONS = {
     "missing": "REGISTRY_RECORD_MISSING",
     "pointerHash": "REGISTRY_RECORD_HASH_MISMATCH",
 }
+POLARITY = {
+    "R344-043": (("field211-b09-mainline-settle-valid.json","field211-b09-registry-valid.json"),
+                 ("field211-b09-mainline-settle-reject.json","field211-b09-registry-errors.json")),
+    "R344-044": (("field211-b09-factory-valid.json",),("field211-b09-factory-reject.json",)),
+}
+REFS = {card: positive + negative for card,(positive,negative) in POLARITY.items()}
 
 
 def sha(raw):
@@ -90,11 +97,16 @@ def native_readback(raw, case, expected):
                 "B09_FULL_CALIBRATION_SPLIT")
         if case in ("qualified-calibration","modern-mainline"):
             require(quality=="CALIBRATION_QUALIFIED" and digest(values["exactCalibrationScope"])
-                    and values["controlledOutcomeProtocol"]=="ENGINEERING_ONLY_AFTER_FREEZE_FOUR_OF_FIVE",
+                    and values["controlledOutcomeProtocol"]=="ENGINEERING_ONLY_AFTER_FREEZE_FOUR_OF_FIVE"
+                    and values["selectorDenied"]=="F05_CAL_OBSERVATION_SELECTOR_IDENTITY"
+                    and values["modelDenied"]=="F05_CAL_SCOPE_MODEL_IDENTITY",
                     "B09_EXACT_QUALIFIED_CALIBRATION")
         if case=="modern-mainline":
             require(values["modernFutureDenominator"]==values["modernPeerFutureDenominator"]==360
                     and values["modernPublishedCertificates"] in (1,2) and values["modernTradeId"]>0
+                    and values["modernChoiceCount"]==1 and values["openedReplay"]!="BET"
+                    and values["outsideIssueRange"]=="CERTIFICATE_OUTSIDE_ISSUE_RANGE"
+                    and values["revokedAuthority"]=="NO_UNIFIED_CERTIFICATE"
                     and re.fullmatch(r"[0-9]{12}",values["modernTarget"])
                     and all(digest(values[x]) for x in ("modernCertificate","modernPredrawProof","modernSettlement")),
                     "B09_EXACT_MODERN_AUTHORIZATION_SETTLEMENT")
@@ -198,13 +210,6 @@ def observe_native(serial, build, output, factory=None):
             failures[case] = dict(argv=command, exitCode=code, error=str(error))
         write_json(output/"b09-native-readbacks.json", dict(candidate, cases=results, failures=failures))
     require(not failures, "B09_NATIVE_FAILURE:" + ",".join(failures))
-    registry = results["registry"]
-    write_json(output/"field211-b09-registry-valid.json",
-               dict(candidate, original=registry["log"], sha256=registry["logSha256"],
-                    registration=registry["readback"]["registered"]))
-    write_json(output/"field211-b09-registry-errors.json",
-               dict(candidate, original=registry["log"], sha256=registry["logSha256"],
-                    rejected=registry["readback"]["rejected"]))
     return results
 
 
@@ -305,6 +310,87 @@ def run_factory(repo, output, max_steps):
     require((process.returncode == 0) == result["registeredPowerPassed"], "B09_FACTORY_TRANSPORT_CONCLUSION")
     write_json(output/"factory-readback.json",result)
     return result
+
+
+def project_formal_originals(current, get, apk, run):
+    candidate = dict(batch="B09", run=str(run), sourceCommit=current["sourceCommit"],
+                     sourceTree=current["sourceTree"], apkSha256=apk)
+    receipt = json.loads(get("b09-native-readbacks.json"))
+    require(all(receipt[k]==v for k,v in candidate.items()) and not receipt["failures"]
+            and set(receipt["cases"])==set(METHODS), "B09_NATIVE_ORIGINAL_SET")
+    values, logs, executions = {}, {}, set()
+    for case, method in METHODS.items():
+        row = receipt["cases"][case]
+        name = "b09-native-" + case + ".log"
+        raw = get(name)
+        expected = row["identity"]
+        execution = expected["executionId"]
+        command = row["argv"]
+        context = json.loads(base64.urlsafe_b64decode(command[command.index("field173Context")+1]))
+        selectors=[part for part in command if part.endswith(method)]
+        require(row["log"]==name and row["logSha256"]==sha(raw) and row["exitCode"]==0
+                and expected==context==dict(candidate,case=case,caseId="B09-"+case,executionId=execution)
+                and re.fullmatch(r"[a-f0-9]{32}",execution) and execution not in executions
+                and command[:2]==["adb","-s"] and re.fullmatch(r"emulator-\d+",command[2])
+                and command[3:6]==["shell","am","instrument"] and len(selectors)==1
+                and command[command.index("class")+1]==selectors[0],
+                "B09_NATIVE_COMMAND_ORIGINAL:"+case)
+        executions.add(execution)
+        value = native_readback(raw,case,expected)
+        require(value==row["readback"],"B09_NATIVE_REOPEN:"+case)
+        values[case],logs[case]=value,row["logSha256"]
+
+    incumbent,restart=values["incumbent-settlement"],values["incumbent-restart"]
+    stop=json.loads(get("b09-incumbent-process-stop.json"))
+    require(all(stop[k]==v for k,v in candidate.items()) and stop["exitCode"]==0
+            and stop["argv"]==receipt["cases"]["incumbent-settlement"]["argv"][:3]+
+            ["shell","am","force-stop","com.starcore.research.r13"]
+            and stop["sha256"]==sha(get("b09-incumbent-process-stop.log"))
+            and all(incumbent[k]==restart[k] for k in ("target","tradeId","terminalAt","settlement"))
+            and incumbent["processId"]!=restart["processId"],"B09_PROCESS_RESTART_ORIGINAL")
+
+    archive=get("b09-factory-originals.zip")
+    transport=json.loads(get("b09-factory-device-transport.json"))
+    summary=verify_factory_archive(io.BytesIO(archive),candidate["sourceCommit"])
+    engine=json.loads(get("factory-execution.json"))
+    with zipfile.ZipFile(io.BytesIO(archive)) as original:
+        summary_hash=sha(original.read("summary.json"))
+    factory=values["factory-registered"]
+    registry=factory["registry"]
+    require(summary==json.loads(get("factory-readback.json"))
+            and len(engine["argv"])==3 and engine["argv"][0].endswith("/tools/quality_experiment_r341")
+            and engine["argv"][2]=="10000" and engine["exitCode"]==(0 if summary["registeredPowerPassed"] else 2)
+            and all(transport[k]==v for k,v in candidate.items()) and transport["exitCode"]==0
+            and transport["archiveSha256"]==sha(archive) and factory["factorySummarySha256"]==summary_hash
+            and registry["protocolHash"]==summary["protocolHash"]
+            and registry["validationPassed"] is summary["registeredPowerPassed"]
+            and all(registry[k]==summary[k] for k in
+                    ("nullTrials","falseAlarms","signalTrials","signalDetections","failedTrials")),
+            "B09_FACTORY_REOPEN_CURRENT_SIGNED_SOURCE")
+    return {
+        "field211-b09-mainline-settle-valid.json":dict(candidate, scope="ENGINEERING_PATH_VERIFIED",
+            raw=values["raw-calibration"], qualified=values["qualified-calibration"],
+            modern=values["modern-mainline"], incumbent=incumbent, nativeLogs=logs, naturalQuality="NOT_PROVEN"),
+        "field211-b09-mainline-settle-reject.json":dict(candidate, clock=values["clock"],
+            publisher=values["publisher-reject"], restart=restart, stoppedProcess=stop,
+            exactRefusals={key:values["modern-mainline"][key] for key in
+                           ("selectorDenied","modelDenied","outsideIssueRange","revokedAuthority","openedReplay")},
+            nativeLogs=logs),
+        "field211-b09-registry-valid.json":dict(candidate, original="b09-native-registry.log",
+            sha256=logs["registry"], registration=values["registry"]["registered"]),
+        "field211-b09-registry-errors.json":dict(candidate, original="b09-native-registry.log",
+            sha256=logs["registry"], rejected=values["registry"]["rejected"]),
+        "field211-b09-factory-valid.json":dict(candidate, archiveSha256=sha(archive), command=engine,
+            measurements=summary, signedRegistry=registry, nativeLog=logs["factory-registered"]),
+        "field211-b09-factory-reject.json":dict(candidate, rejected=factory["rejected"],
+            archiveSha256=sha(archive), registeredPowerPassed=summary["registeredPowerPassed"],
+            realPermission=False, naturalQuality="NOT_PROVEN", nativeLog=logs["factory-registered"]),
+    }
+
+
+def verify(current,get,apk,run):
+    for name,expected in project_formal_originals(current,get,apk,run).items():
+        require(json.loads(get(name))==expected,"B09_FORMAL_CARD:"+name)
 
 
 if __name__ == "__main__":

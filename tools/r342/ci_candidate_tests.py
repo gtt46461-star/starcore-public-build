@@ -397,6 +397,15 @@ def observe_isolated_b01_cases(serial, apk, build, originals):
             except (ValueError,OSError,subprocess.SubprocessError) as error:
                 checkpoint_failures['b08-device'] = str(error)
             require(installed(serial, output / 'after-matrix-install.txt') == identity,'B08_MATRIX_INSTALL_CHANGED')
+        if build['fieldRepair211']['repairBatch'] == 'B09':
+            from b09_qualification_cases import observe_native
+            factory=Path(os.environ['RUNNER_TEMP'])/'b09-factory'
+            try:
+                observe_native(serial,build,originals,factory)
+            except (ValueError,OSError,subprocess.SubprocessError) as error:
+                checkpoint_failures['b09-device'] = str(error)
+            require(installed(serial, output / 'after-qualification-install.txt') == identity,
+                    'B09_QUALIFICATION_INSTALL_CHANGED')
         if build['fieldRepair211']['repairBatch'] == 'B07':
             from b07_evolution_cases import run_device as run_evolution
             checkpoint_failures = run_evolution(serial, build, originals)

@@ -14,6 +14,7 @@ import com.ethk3.novaonepro.strategyv2.FactoryStateCodecR31;
 import com.ethk3.novaonepro.strategyv2.JsonR27;
 import com.ethk3.novaonepro.strategyv2.ResearchWriteQueueR27;
 import com.ethk3.novaonepro.strategyv2.R341QualificationTestCases;
+import com.ethk3.novaonepro.strategyv2.SchemaR27;
 import com.ethk3.novaonepro.strategyv2.StatsR27;
 import java.io.File;
 import java.io.InputStream;
@@ -158,8 +159,10 @@ public final class R344B09QualificationNativeTest {
 
     @Test public void originalCalibrationAndSettlementFencesRejectCrossedIdentity() throws Exception {
         Field173NativeEvidence.run((app,checks) -> {
-            R342QualificationTestCases.scheduledCalibrationFence(app);
-            R342QualificationTestCases.settledIdentityFence(app);
+            checks.equal(61_000L,R342QualificationTestCases.scheduledCalibrationFence(app),
+                    "read back the original accepted predraw deadline");
+            checks.require(R342QualificationTestCases.settledIdentityFence(app),
+                    "read back the matched canonical terminal identity");
             checks.record("scheduledPredrawFence","EARLY_VISIBLE_BASE_ACCEPTED_AND_LATE_OR_DIRTY_BASE_REJECTED");
             checks.record("terminalFence","WRONG_TRADE_WRONG_LABEL_AND_DUPLICATE_K3_REJECTED");
             checks.noDatabase("ENGINEERING_SYNTHETIC","temporary isolated in-memory clock and exact terminal original");
@@ -249,7 +252,7 @@ public final class R344B09QualificationNativeTest {
             checks.require(original.isFile(),"signed-device fixture input is present");
             DbStore store=new DbStore(app);
             try(ZipFile archive=new ZipFile(original)) {
-                Field173NativeEvidence.prepareResearchSchema(store);
+                prepareRegistrySchema(store);
                 SQLiteDatabase db=store.readable();
                 ResearchWriteQueueR27 queue=new ResearchWriteQueueR27(store);
                 ResearchWriteQueueR27.Batch register=new ResearchWriteQueueR27.Batch();
@@ -361,7 +364,7 @@ public final class R344B09QualificationNativeTest {
                     "REGISTRY_READ_FATAL", checks));
             DbStore store=new DbStore(app);
             try {
-                Field173NativeEvidence.prepareResearchSchema(store);
+                prepareRegistrySchema(store);
                 SQLiteDatabase db=store.readable();
                 ResearchWriteQueueR27 queue=new ResearchWriteQueueR27(store);
                 ResearchWriteQueueR27.Batch batch=new ResearchWriteQueueR27.Batch();
@@ -440,6 +443,16 @@ public final class R344B09QualificationNativeTest {
                 store.close();
             }
         });
+    }
+
+    private static void prepareRegistrySchema(DbStore store) {
+        store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
+                DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.MIGRATION,"B09_REGISTRY_SCHEMA"),
+                db -> {
+                    RuntimeSchemaR26.ensure(db);
+                    SchemaR27.ensure(db);
+                    return 0;
+                });
     }
 
     private static Map<?,?> rejected(Map<String,Object> report,String expected,Field173NativeEvidence.Checks checks) {
