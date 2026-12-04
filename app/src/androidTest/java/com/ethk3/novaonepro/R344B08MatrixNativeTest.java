@@ -20,6 +20,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ListAdapter;
+import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.LinearLayout;
 import com.ethk3.novaonepro.ResearchVisualDataR82.Panel;
@@ -62,9 +64,11 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -249,6 +253,10 @@ public final class R344B08MatrixNativeTest {
                         int bytes = i < 7 ? 70000 : i < 12 ? 125000 : i == 12 ? 263000 : 100;
                         char[] summary = new char[bytes];
                         Arrays.fill(summary,'a');
+                        if (i == 0) {
+                            summary[4095] = '\uD83D';
+                            summary[4096] = '\uDE80';
+                        }
                         String run = StatsR27.sha256(dataset + i);
                         db.execSQL("INSERT INTO r30r1_analysis_run VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
                                 new Object[]{run,dataset,run,"SYNTHETIC",i==13?StatsR27.sha256("B08 prior source"):BuildConfig.SOURCE_COMMIT_R26,1,0,1,
@@ -769,26 +777,77 @@ public final class R344B08MatrixNativeTest {
     private static Map<String,Object> observe(Instrumentation ui,ResearchTablesActivityR31 page,
                                                String role,long offset,Long total) throws Exception {
         TextView contents=(TextView)R30RepairChartsAndroidTest.field(page,"contents");
+        ListView longPage=(ListView)R30RepairChartsAndroidTest.field(page,"longPage");
         long deadline=SystemClock.elapsedRealtime()+20000;
         while(SystemClock.elapsedRealtime()<deadline) {
-            AtomicReference<CharSequence> value=new AtomicReference<>();
-            ui.runOnMainSync(()->value.set(contents.getText()));
-            String text=value.get().toString();
+            AtomicReference<List<String>> value=new AtomicReference<>();
+            ui.runOnMainSync(() -> {
+                ListAdapter adapter = longPage.getVisibility() == View.VISIBLE ? longPage.getAdapter() : null;
+                if (adapter == null) {
+                    value.set(Collections.singletonList(contents.getText().toString()));
+                    return;
+                }
+                List<String> sections = new ArrayList<>();
+                for (int i = 0; i < adapter.getCount(); i++) sections.add((String) adapter.getItem(i));
+                value.set(sections);
+            });
+            List<String> sections=value.get();
+            String text=String.join("",sections);
             if(text.startsWith("{")) {
                 Map<?,?> actual=(Map<?,?>)JsonR27.parse(text);
                 if(((Number)actual.get("offset")).longValue()==offset &&
                         role.equals(((Map<?,?>)actual.get("filters")).get("role"))) {
                     if(total!=null) assertEquals(total.longValue(),((Number)actual.get("totalMatchingRows")).longValue());
+                    for (Object row : (List<?>)actual.get("rows")) {
+                        Map<?,?> fields = (Map<?,?>) row;
+                        assertEquals(fields.get("contract_hash"), StatsR27.sha256((String)fields.get("summary_json")));
+                    }
+                    int maximumSection=0;
+                    for (String section : sections) {
+                        maximumSection=Math.max(maximumSection,section.length());
+                        assertFalse(Character.isLowSurrogate(section.charAt(0)));
+                        assertFalse(Character.isHighSurrogate(section.charAt(section.length()-1)));
+                    }
+                    assertTrue("bounded input to each selectable TextView", maximumSection<=2048);
+                    if (sections.size()>1) {
+                        verifyDisplayedSection(ui,longPage,0,sections.get(0));
+                        int last=sections.size()-1;
+                        verifyDisplayedSection(ui,longPage,last,sections.get(last));
+                    }
                     Map<String,Object> result=new LinkedHashMap<>();
                     for(String key:Arrays.asList("id","offset","nextOffset","shown","hasMore","status","reason",
                             "totalMatchingRows","totalRetained","currentSourceRows","returnedRows","pageScope","paginationConsistency","filterHash","readSourceVersion"))
                         result.put(key,actual.get(key));
                     result.put("role",role);
+                    result.put("textSections",sections.size());
+                    result.put("maxSectionChars",maximumSection);
+                    result.put("pageTextSha256",StatsR27.sha256(text));
                     return result;
                 }
             }
             SystemClock.sleep(40);
         }
         throw new AssertionError("Missing actual page at "+offset+" for "+role);
+    }
+
+    private static void verifyDisplayedSection(Instrumentation ui,ListView page,int position,String expected) {
+        ui.runOnMainSync(() -> page.setSelection(position));
+        long deadline = SystemClock.elapsedRealtime() + 5000;
+        while (SystemClock.elapsedRealtime() < deadline) {
+            AtomicBoolean displayed = new AtomicBoolean();
+            ui.waitForIdleSync();
+            ui.runOnMainSync(() -> {
+                if (page.isLayoutRequested()) return;
+                int childIndex = position - page.getFirstVisiblePosition();
+                if (childIndex < 0 || childIndex >= page.getChildCount()) return;
+                TextView section = (TextView) page.getChildAt(childIndex);
+                assertEquals(expected, section.getText().toString());
+                assertTrue("each section still supports text selection", section.isTextSelectable());
+                displayed.set(true);
+            });
+            if (displayed.get()) return;
+            SystemClock.sleep(40);
+        }
+        throw new AssertionError("Section did not scroll into view: " + position);
     }
 }

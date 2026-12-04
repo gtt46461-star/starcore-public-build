@@ -3,6 +3,8 @@ package com.ethk3.novaonepro;
 import android.app.Activity;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.*;
+import android.view.View;
+import android.view.ViewGroup;
 import android.widget.*;
 import com.ethk3.novaonepro.strategyv2.*;
 import java.io.File;
@@ -12,10 +14,13 @@ import java.util.concurrent.*;
 /** Actual bounded, cancellable, read-only consumer of all sixteen logical views. */
 @android.annotation.SuppressLint("SetTextI18n")
 public final class ResearchTablesActivityR31 extends Activity {
+    private static final int TEXT_CHUNK_CHARS = 2048;
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     private final Handler ui=new Handler(Looper.getMainLooper());
     private CancellationSignal cancellation;private Future<?> pending;
     private Spinner view;private EditText role;private TextView contents;private Button next,previous;private long offset,epoch,nextOffset;private Runnable timeout;private boolean hasMore,started;private String filterIdentity="";
+    private ScrollView compactPage;
+    private ListView longPage;
     private final ArrayDeque<Long> pageStarts = new ArrayDeque<>();
     private final List<String> ids=new ArrayList<>(ResearchTableAdaptersR30R1.ids());
     @Override public void onCreate(Bundle state) {
@@ -46,7 +51,55 @@ public final class ResearchTablesActivityR31 extends Activity {
             });
             controls.addView(button,new LinearLayout.LayoutParams(0,-2,1));
         }
-        root.addView(controls);ScrollView scroll=new ScrollView(this);contents=new TextView(this);contents.setTextIsSelectable(true);contents.setPadding(16,16,16,16);scroll.addView(contents);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));setContentView(root);view.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){public void onItemSelected(android.widget.AdapterView<?> p,android.view.View v,int at,long id){if(started)load();}public void onNothingSelected(android.widget.AdapterView<?> p){}});
+        root.addView(controls);
+        compactPage = new ScrollView(this);
+        contents = new TextView(this);
+        contents.setTextIsSelectable(true);
+        contents.setPadding(16,16,16,16);
+        compactPage.addView(contents);
+        root.addView(compactPage, new LinearLayout.LayoutParams(-1,0,1));
+        longPage = new ListView(this);
+        longPage.setDivider(null);
+        longPage.setItemsCanFocus(true);
+        longPage.setVisibility(View.GONE);
+        root.addView(longPage, new LinearLayout.LayoutParams(-1,0,1));
+        setContentView(root);
+        view.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            public void onItemSelected(AdapterView<?> parent, View item, int at, long id) {
+                if (started) load();
+            }
+            public void onNothingSelected(AdapterView<?> parent) {}
+        });
+    }
+
+    private void showContents(String text) {
+        if (text.length() <= TEXT_CHUNK_CHARS) {
+            longPage.setAdapter(null);
+            longPage.setVisibility(View.GONE);
+            contents.setText(text);
+            compactPage.setVisibility(View.VISIBLE);
+            compactPage.scrollTo(0,0);
+            return;
+        }
+        // Keep the exact page text. ListView lays out only the small sections on screen.
+        List<String> chunks = new ArrayList<>();
+        for (int start = 0; start < text.length();) {
+            int end = Math.min(text.length(), start + TEXT_CHUNK_CHARS);
+            if (end < text.length() && Character.isSurrogatePair(text.charAt(end - 1), text.charAt(end))) end--;
+            chunks.add(text.substring(start, end));
+            start = end;
+        }
+        contents.setText("");
+        compactPage.setVisibility(View.GONE);
+        longPage.setAdapter(new ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, chunks) {
+            @Override public View getView(int position, View recycled, ViewGroup parent) {
+                TextView section = (TextView) super.getView(position, recycled, parent);
+                if (recycled == null) section.setTextIsSelectable(true);
+                return section;
+            }
+        });
+        longPage.setVisibility(View.VISIBLE);
+        longPage.setSelection(0);
     }
     private void load() {
         cancel();
@@ -66,7 +119,7 @@ public final class ResearchTablesActivityR31 extends Activity {
         hasMore=false;
         next.setEnabled(false);
         CancellationSignal signal=new CancellationSignal();cancellation=signal;timeout=signal::cancel;ui.postDelayed(timeout,5000);
-        contents.setText(id+" · 读取第 "+(pageOffset+1)+" 行起的20行……");
+        showContents(id+" · 读取第 "+(pageOffset+1)+" 行起的20行……");
         pending=worker.submit(()->{String result;Map<String,Object> page=null;
             try{File file=getApplicationContext().getDatabasePath(AppConfig.DB_NAME);
                 try(SourceReadLeaseR82 lease=SourceReadLeaseR82.acquire(getApplicationContext(),file,signal);SQLiteDatabase db=SQLiteDatabase.openDatabase(file.getPath(),null,SQLiteDatabase.OPEN_READONLY)) {
@@ -74,7 +127,7 @@ public final class ResearchTablesActivityR31 extends Activity {
                 }
             }catch(OperationCanceledException cancelled){result="读取已取消或超过5秒。";}
              catch(Exception error){result="READ_ERROR: "+error.getClass().getSimpleName()+": "+error.getMessage();}
-            final String rendered=result;final Map<String,Object> completed=page;ui.post(()->{if(request==epoch&&started&&!isFinishing()){if(timeout!=null)ui.removeCallbacks(timeout);timeout=null;cancellation=null;pending=null;contents.setText(rendered);hasMore=completed!=null&&Boolean.TRUE.equals(completed.get("hasMore"));nextOffset=completed!=null&&completed.get("nextOffset") instanceof Number?((Number)completed.get("nextOffset")).longValue():pageOffset;next.setEnabled(hasMore);}});
+            final String rendered=result;final Map<String,Object> completed=page;ui.post(()->{if(request==epoch&&started&&!isFinishing()){if(timeout!=null)ui.removeCallbacks(timeout);timeout=null;cancellation=null;pending=null;showContents(rendered);hasMore=completed!=null&&Boolean.TRUE.equals(completed.get("hasMore"));nextOffset=completed!=null&&completed.get("nextOffset") instanceof Number?((Number)completed.get("nextOffset")).longValue():pageOffset;next.setEnabled(hasMore);}});
         });
     }
     private void cancel(){epoch++;if(timeout!=null)ui.removeCallbacks(timeout);timeout=null;if(cancellation!=null)cancellation.cancel();cancellation=null;if(pending!=null)pending.cancel(true);pending=null;}

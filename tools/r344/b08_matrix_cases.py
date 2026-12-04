@@ -153,6 +153,11 @@ def verify_projection(raw, case, identity):
                 and pages[-1]["totalMatchingRows"]==pages[-1]["returnedRows"]==0,"B08_DISTINCT_TABLE_DENOMINATORS")
         require(pages[0]["shown"] == 7 and pages[1]["shown"] == 4 and pages[5]["status"] == "READ_ERROR"
                 and pages[5]["nextOffset"] == 13 and pages[6]["shown"] == 1, "B08_TABLE_OVERSIZED")
+        require(all(0 < row["maxSectionChars"] <= 2048 and re.fullmatch(r"[0-9a-f]{64}",row["pageTextSha256"])
+                    for row in pages) and all(pages[i]["textSections"] > 1 for i in (0,1,2,3,4))
+                and all(pages[i]["textSections"] == 1 for i in (5,6,7)), "B08_TABLE_BOUNDED_RENDER")
+        # These captures have independent statement timestamps; the native test
+        # verifies each returned cell against its persisted producer hash.
     else:
         raise ValueError("Unknown B08 projection " + case)
     return values
@@ -253,6 +258,7 @@ def observe_projections(serial, build, output):
         encoded = base64.urlsafe_b64encode(json.dumps(expected).encode()).decode()
         argv[-1:-1] = ["-e","field173Context",encoded]
         name = "b08-native-"+case+".log"
+        result = None
         try:
             result = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=600)
             (output/name).write_bytes(result.stdout)
@@ -284,7 +290,19 @@ def observe_projections(serial, build, output):
         except (subprocess.SubprocessError, ValueError, KeyError, OSError) as error:
             if isinstance(error,subprocess.TimeoutExpired):
                 (output/name).write_bytes(error.stdout or b"")
-            failures[case] = dict(error=str(error), argv=argv, exitCode=getattr(error,"returncode",None))
+            failures[case] = dict(error=str(error), argv=argv, exitCode=result.returncode if result else None)
+            if case == "table":
+                for label, args in (
+                    ("exit-info", ["shell","dumpsys","activity","exit-info","com.starcore.research.r13"]),
+                    ("crash", ["logcat","-b","crash","-d","-t","120"]),
+                ):
+                    path = output / ("b08-table-" + label + ".log")
+                    try:
+                        with path.open("wb") as stream:
+                            subprocess.run(["adb","-s",serial,*args],stdout=stream,stderr=subprocess.STDOUT,timeout=30)
+                    except (subprocess.SubprocessError, OSError) as diagnostic_error:
+                        with path.open("ab") as stream:
+                            stream.write(("\n" + repr(diagnostic_error) + "\n").encode())
         write_json(output/"b08-projections.json", dict(identity,cases=cases,failures=failures))
     require(not failures, "B08_PROJECTION_CASES:"+",".join(failures))
 

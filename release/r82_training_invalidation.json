@@ -1590,7 +1590,7 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "26ed24f7c3fb90729f6495a64ec43623925f8051f495b93a8d9663ff65ae2612",
+      "after_sha256": "7fbc0b6216cc80c1d7e384f099aa2d73e1e853a9a861d138b58f20ca8bb90d84",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchTablesActivityR31.java",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "57a943978c5a6e55ae4b311c5e354e7fc69e39597e9914159880a9a58840ca5f",
+  "reviewed_input_provenance_sha256": "1ae4e182ec35d128e0bdbeb998afcd82c15b0d97c173344dc43382cebfbe48f3",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
