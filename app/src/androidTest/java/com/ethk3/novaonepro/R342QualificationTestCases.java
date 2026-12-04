@@ -345,7 +345,7 @@ public final class R342QualificationTestCases {
             int[] b=frozenAction(db,table,idColumn,second,draw.issue);
             assertEquals("paired control inputs use the same position",a[0],b[0]);
             if(a[1]!=b[1])distinctMasks++;
-            // CAL inputs use a fixed 0.75 engineering reference. The later test uses
+            // CAL inputs use a fixed 0.74 engineering reference. The later test uses
             // the already persisted probabilities and balances each of the ten ECE bins.
             double p=probability(db,table,idColumn,first,draw.issue);
             double q=probability(db,table,idColumn,second,draw.issue);
@@ -378,7 +378,7 @@ public final class R342QualificationTestCases {
         }
 
         private static double probability(SQLiteDatabase db,String table,String idColumn,String key,String issue){
-            if(!FixedResearchWindowR932.PAIR.equals(table))return .75;
+            if(!FixedResearchWindowR932.PAIR.equals(table))return .74;
             try(Cursor row=db.rawQuery("SELECT selected_hit_p FROM "+table+" WHERE "+idColumn
                     +"=? AND target_issue=?",new String[]{key,issue})){
                 assertTrue("probability was committed before the test draw",row.moveToFirst());
