@@ -1,0 +1,30 @@
+{
+  "scope": "HOST_ONLY_REAL_DISPATCH_SHELL_SYNTHETIC_GITHUB",
+  "workflowSha256": "cec50036e28e33212b4a80a008f6e8dd763ea19d32ec5b8595243456feedaff7",
+  "partialUpload": {
+    "exitCode": 12,
+    "existingAssetCount": 1,
+    "changedBytesExitCode": 1,
+    "resumeExitCode": 0,
+    "publicRetryExitCode": 0
+  },
+  "ledgerRace": {
+    "base": "7ec729e7e5d8876a41e3cc84877893d60ff21499",
+    "tip": "dd5df3a36ed9d3ac75989268e6e28c45631b4b40",
+    "writers": [
+      {
+        "exitCode": 1,
+        "stdout": "[state e3bdf97] candidate\n 2 files changed, 2 insertions(+), 1 deletion(-)\n create mode 100644 d/checkpoint\n",
+        "stderr": "To /tmp/tmp56b33fzz/ledger.git\n ! [remote rejected] HEAD -> state (incorrect old value provided)\nerror: failed to push some refs to '/tmp/tmp56b33fzz/ledger.git'\n"
+      },
+      {
+        "exitCode": 0,
+        "stdout": "[state dd5df3a] candidate\n 2 files changed, 2 insertions(+), 1 deletion(-)\n create mode 100644 d/checkpoint\n",
+        "stderr": "To /tmp/tmp56b33fzz/ledger.git\n   7ec729e..dd5df3a  HEAD -> state\n"
+      }
+    ],
+    "readback": {
+      "checked": "right"
+    }
+  }
+}

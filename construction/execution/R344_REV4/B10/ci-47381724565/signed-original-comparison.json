@@ -1,0 +1,62 @@
+{
+  "scope": "B10_SEPARATE_SIGNED_BUILD_ORIGINALS",
+  "signedBuilds": [
+    {
+      "scope": "CI_SIGNED_ORIGINAL_INDEPENDENT_DOWNLOAD",
+      "run": "47375430768",
+      "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7",
+      "sourceTree": "89a9aea5c2182a6b488f8d8bee0d9c7d38f98789",
+      "archiveSha256": "f4a6bba73fc5a2847cd1a3c67cdb380f7c3a4ce1f769ca9edca98da6e4f12544",
+      "apkSha256": "807c25ca5120545a0b36e200d6e8b4732559d99c5605a5c46d40300b13c2f319",
+      "bytes": 30084946,
+      "versionCode": 577311291,
+      "certificateSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+      "receiptSha256": "8b42e90239ce34f7242e2d17471b0b5a6b6e2f8d9924e7d8dcf5d1b7c77a0e76",
+      "aaptSha256": "6203f6343dbabc6584161c67400cc21980922eb6edf370a6b936cf44f59b9b44",
+      "signerVerificationSha256": "6f9947fe7165ca174f7c6fe49f76537c4e975e65cf5f27cc351ff89aa6daafc9"
+    },
+    {
+      "scope": "CI_SIGNED_ORIGINAL_INDEPENDENT_DOWNLOAD",
+      "run": "47381724565",
+      "sourceCommit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7",
+      "sourceTree": "89a9aea5c2182a6b488f8d8bee0d9c7d38f98789",
+      "archiveSha256": "f906f99609acd5ed2d62237d82a45e37e6ffc3c91f60418b671ce39b61784372",
+      "apkSha256": "9df6fb3e8ca7c69cf514ec0e412ad3da11189c8e0f09182b0fb38a58647fa07c",
+      "bytes": 30084936,
+      "versionCode": 577311291,
+      "certificateSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+      "receiptSha256": "29c61790323e4276c3e2e88e80ed010785fb78e5e9633e274ef91545843b3922",
+      "aaptSha256": "6203f6343dbabc6584161c67400cc21980922eb6edf370a6b936cf44f59b9b44",
+      "signerVerificationSha256": "6f9947fe7165ca174f7c6fe49f76537c4e975e65cf5f27cc351ff89aa6daafc9"
+    }
+  ],
+  "zipMemberDifferences": {
+    "META-INF/CERT.RSA": {
+      "previous": "5a9f0269ec11e6a96f2d6f246d91e7b9da410bbc8c6a16b4d0a5309f2a3e069a",
+      "current": "46d0e0acd1f9fc7cc36e677accd90b92d304feede1d8cb0c719a242280903486"
+    },
+    "META-INF/CERT.SF": {
+      "previous": "97d50d6c3d6f7e3b7c8579562a8660d07be3c8271529398a22107f5486819cd9",
+      "current": "9594f6b4e05769b51a0d927c21a82973974ca07aaf0da15f74b6b369f8c5c811"
+    },
+    "META-INF/MANIFEST.MF": {
+      "previous": "07e49a701f5ec3e788f2c1d38fd6fd15717934682f61986069d21d3f5ec1a5cd",
+      "current": "19d171a75d7481dd5ff4f691772b5c0ac15d9a54a15f4c0374b8991bafb11e25"
+    },
+    "assets/diagnostics/source-provenance.json": {
+      "previous": "9973a051367c73273b5dc49b7f683a017dc2123c45fa4d10f6958bd63ea3a0be",
+      "current": "e1dfda74e69567e63298a6742a0efc5213c4f70595eb8e72e48e09ff5409f805"
+    },
+    "assets/research/r975_source_calls.provenance.json": {
+      "previous": "de8b4b9a36b6f154a1f09f0f5e5a4041bd6ac31d215b6a9c733392fd462943d0",
+      "current": "e1081cb0a8ac45aaec098ca80cc527d3114beb9dca09f3cf51066f02b26d48a0"
+    },
+    "classes.dex": {
+      "previous": "eafa42841f0e9021e2095cd9dadc894a5499db69d9972b36cfe3861ea9df9d76",
+      "current": "25c99df87e8501d256863a747e5a9ad9423ef66e74765ccc5a152f783f4ffba6"
+    }
+  },
+  "timelineExecutedOnInfraRun": false,
+  "retainPreviousReadbackWithPreviousSha": true,
+  "checkAndPublicationStarted": false
+}

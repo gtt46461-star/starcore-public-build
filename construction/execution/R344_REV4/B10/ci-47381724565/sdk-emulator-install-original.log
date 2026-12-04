@@ -1,0 +1,10 @@
+2026-12-04T17:13:28.0789467Z Installing latest emulator.
+2026-12-04T17:13:28.0804178Z [command]/usr/bin/sh -c \sdkmanager --install emulator --channel=0 > /dev/null
+2026-12-04T17:13:32.6134602Z Warning: An error occurred while preparing SDK package Android Emulator: Error reading Zip content from a SeekableByteChannel.
+2026-12-04T17:13:32.6542599Z ##[endgroup]
+2026-12-04T17:13:32.6543853Z ##[group]Terminate Emulator
+2026-12-04T17:13:32.6568865Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 emu kill
+2026-12-04T17:13:33.2598539Z error: could not connect to TCP port 5554: Connection refused
+2026-12-04T17:13:33.2606534Z The process '/usr/local/lib/android/sdk/platform-tools/adb' failed with exit code 1
+2026-12-04T17:13:33.2607744Z ##[endgroup]
+2026-12-04T17:13:33.2616981Z ##[error]The process '/usr/bin/sh' failed with exit code 1
