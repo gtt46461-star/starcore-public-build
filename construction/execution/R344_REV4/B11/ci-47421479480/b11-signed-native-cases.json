@@ -1,0 +1,42 @@
+{
+  "modern-mainline": {
+    "argv": [
+      "adb",
+      "-s",
+      "emulator-5554",
+      "shell",
+      "am",
+      "instrument",
+      "-w",
+      "-r",
+      "-e",
+      "class",
+      "com.ethk3.novaonepro.r952.R343TrainingNativeTest#originalModernPublisherReachesTheExactRuntimeAndSettlement",
+      "-e",
+      "r30Sandbox",
+      "R344-b11-e932678ba1e5488797740c4f2438db15",
+      "-e",
+      "field173Context",
+      "eyJzb3VyY2VDb21taXQiOiAiODBlZDE4OTVjYWVlNmNmYzBiMTBiOGZjMDA0Nzg4NTgwZTJhODhlYiIsICJzb3VyY2VUcmVlIjogImJhNTg5MzBlNjg0MDc4NzY0M2M4ODIyYjJjZGJhNDMwN2IwOThkMGEiLCAiYXBrU2hhMjU2IjogIjVmZDU1NTc0MTQyZmU0NGI2OGFhZWVmZjQxMDRjYjgwYWZhMjljZjkzYzMxOGJlZTUyZTlhOTIzNGUzYWMzMDMiLCAiYmF0Y2giOiAiQjExIiwgInJ1biI6ICI0NzQyMTQ3OTQ4MCIsICJjYXNlIjogIm1vZGVybi1tYWlubGluZSIsICJjYXNlSWQiOiAiQjExLW1vZGVybi1tYWlubGluZSIsICJleGVjdXRpb25JZCI6ICJlOTMyNjc4YmExZTU0ODg3OTc3NDBjNGYyNDM4ZGIxNSJ9",
+      "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+    ],
+    "exitCode": 0,
+    "identity": {
+      "apkSha256": "5fd55574142fe44b68aaeeff4104cb80afa29cf93c318bee52e9a9234e3ac303",
+      "batch": "B11",
+      "case": "modern-mainline",
+      "caseId": "B11-modern-mainline",
+      "executionId": "e932678ba1e5488797740c4f2438db15",
+      "run": "47421479480",
+      "sourceCommit": "80ed1895caee6cfc0b10b8fc004788580e2a88eb",
+      "sourceTree": "ba58930e6840787643c8822b2cdba4307b098d0a"
+    },
+    "installed": {
+      "apkSha256": "5fd55574142fe44b68aaeeff4104cb80afa29cf93c318bee52e9a9234e3ac303",
+      "uid": 10141,
+      "versionCode": 577311293
+    },
+    "leaf": "b11-native-modern-mainline.log",
+    "logSha256": "08c0b441ea925f832ebb6239d48ec640e15add2a9401378e4fd68b3a45588f08"
+  }
+}

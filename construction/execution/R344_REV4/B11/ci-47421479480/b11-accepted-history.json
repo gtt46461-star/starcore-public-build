@@ -1,0 +1,1589 @@
+{
+  "ancestry": {
+    "B00": {
+      "apkSha256": "eae8de644abf813991ae46bd84a30ac963a98cdb8dc44207e344c295c7206fc9",
+      "ciRun": "46573828511",
+      "inherited": true,
+      "receiptSha256": "7a350abec2c511bc8bdb53dbe72c4bc14e5f4d3ef6ea5af4dceba1181cfac65f",
+      "sourceCommit": "fca1560f941925e306a2a621e71edab0c353e1ea",
+      "sourceTree": "7023323a476ec239b9d12195fe5bae7c73423521",
+      "versionCode": 577311220
+    },
+    "B01": {
+      "apkSha256": "ea1a52141c0b216791ee81a688e2a9b020afed15bbba0c987c375762f590d141",
+      "candidateSha256": "8d780dff0a67feb534b6aa46769b691031850e6fd592572ef365f61ef35943e5",
+      "ciRun": "46716816952",
+      "dispatchCommit": "2dc219f0e162b2c52c7c6eb1bb755f901af196e3",
+      "receiptSha256": "0b5eac357afd678144b05e7e6ee78933fc2b004ed6b52f77fce054f4e111451a",
+      "recovery": {
+        "publicationRun": "46718626222",
+        "requestSha256": "6de722336ee316e18e8f71119d976e34f749a05ab21e20d97df65089e9af2ccb"
+      },
+      "reviewPath": "construction/execution/R344_REV4/B01/runs/46716816952/batch-review.json",
+      "reviewSha256": "ff9c3794a3360cfd96ffd83edbd7821fb54b5c6679848c867f1c5f7587cb71f4",
+      "sourceCommit": "a10c787ca9c00131a24b27bf2ec02e89fcdbc80a",
+      "sourceTree": "2e2717ed3dbb59681196266afed926014605e3f0",
+      "versionCode": 577311230
+    },
+    "B02": {
+      "apkSha256": "0ee5c1ecb20c768dfa3612662381d813c4ca20cae409b21737d06fc9ed7cdf5b",
+      "candidateSha256": "ea39c29d14274fab34f4ff72c74168d503000cdcbc93ebd4b66d0219901e099d",
+      "ciRun": "46786133341",
+      "dispatchCommit": "b0cb89238576484397b9e2ca7ef2ef18a1321b69",
+      "receiptSha256": "b18589ee45b66d978bb979acaf0e0dba618faea69ba6b33774258017d644de6e",
+      "reviewPath": "construction/execution/R344_REV4/B02/runs/46786133341/batch-review.json",
+      "reviewSha256": "3f3cd3b8f56daff486534fbb7b755a4dd9978861a9caf3052559049e523f8f4e",
+      "sourceCommit": "2dee8485f564198ce3e99e027ff2bc3949b91628",
+      "sourceTree": "f08ed61e8039d930a3b6aade4ba4c6e3a49a79b5",
+      "versionCode": 577311238
+    },
+    "B03": {
+      "apkSha256": "81d33cb91ab2f5e77dd9ae449d35f6eab3b9723e2b3beda0c05ab7749ce3793f",
+      "candidateSha256": "017d6e6286d35a501f509f913b22679cb1f58b901867c50f65a8406e7b87a1a5",
+      "ciRun": "46830949278",
+      "dispatchCommit": "ea17aea51f3dda06eb8655c7a6432681b3a62be6",
+      "receiptSha256": "e37f9f3d7548ecee4c125e5863e1efda7b84a470da2086e8b8cd5746dfc6f705",
+      "reviewPath": "construction/execution/R344_REV4/B03/runs/46830949278/batch-review.json",
+      "reviewSha256": "0c331dd119ebf65e3eddc5650c80801d9fc581663258665e6db636f8ada4d6db",
+      "sourceCommit": "3250913a6a89e7e5481a3dcabc854cbb18501a09",
+      "sourceTree": "66132472ed8b2d3929c83617c806d9618500a583",
+      "versionCode": 577311245
+    },
+    "B04": {
+      "apkSha256": "2e844c04b3fc9a0133947cf2c76fec9771c634462d4483725a2be9601ef550ef",
+      "candidateSha256": "19b6e73956484d5cdf6811ffedd1b71a468ae2430e3ae0fe131cd3521759b2ad",
+      "ciRun": "46909920628",
+      "dispatchCommit": "de01ecd5080a374f1eee59fc0e528328cfd7244b",
+      "receiptSha256": "206057f29193d582cb3b8abbfc6add4a36256b094e155111156b0bd5649dff79",
+      "reviewPath": "construction/execution/R344_REV4/B04/runs/46909920628/batch-review.json",
+      "reviewSha256": "7a480e63b2b80330064d7e686bcf7fa23f0fc2b022f04123b2affc117e092ea1",
+      "sourceCommit": "1875ff47ff61c87ba2338dd2f19681077f15a752",
+      "sourceTree": "43b3bc73fdbfa1f06cca4af36bdf9b971c0ecb8e",
+      "versionCode": 577311251
+    },
+    "B05": {
+      "apkSha256": "6da7dd41b4c27354d00d9cd0d10b15fdce8487f8e8df29a29a1a75da6a0a6587",
+      "candidateSha256": "e1680b0df166693147cb0744490404b15fbcc2c35bd6a38eb16787cfc28b1ac8",
+      "ciRun": "46972851389",
+      "dispatchCommit": "ac6c2fd504725d5a8f5b71a7b8e65ba5c9dcb843",
+      "receiptSha256": "72de5adce8d40b8554fc5b6135177a8bfb337d556159ac3675e675b1ab6c22d2",
+      "reviewPath": "construction/execution/R344_REV4/B05/runs/46972851389/batch-review.json",
+      "reviewSha256": "7622f5d629d599cc8cd4df8da3d5ecb4a2dc792af841fc43a1e36e356f596024",
+      "sourceCommit": "9b42643780d0b03c90306eda522be5fa26267037",
+      "sourceTree": "554a69bb5ed09bf3bf6c87981c4fcb991bb20356",
+      "versionCode": 577311255
+    },
+    "B06": {
+      "apkSha256": "ebb0d5b5ae5544945133b6c52f919b8980ef46c1ebb223cec9b7a678612be3e6",
+      "candidateSha256": "8e77f5cab75eabd002eae38a143bb9f5c103ca66a716e666dda429c372ac96bf",
+      "ciRun": "47092163315",
+      "dispatchCommit": "d119ac9d54cbe3c890ad9b43c3364269d63686c1",
+      "receiptSha256": "05958ec4e512abb1bc068e95e816aa2d34c668ae59a59fe41cc1ad132ad89ad2",
+      "reviewPath": "construction/execution/R344_REV4/B06/runs/47092163315/batch-review.json",
+      "reviewSha256": "1666556a1e09e7a9f56455b2a869fb11e21acbeaf3f941cd8f1354c4e910522c",
+      "sourceCommit": "26ce7a21062e3b5e2b7755317184db90d716713a",
+      "sourceTree": "4bb126f2fa342c5fa2accf786e897e23b9abd4fa",
+      "versionCode": 577311262
+    },
+    "B07": {
+      "apkSha256": "770fbe4d11726a348d52e04e1bd02ba52dc8b5b8bef9c094a32e3822a5b0c27f",
+      "candidateSha256": "370fb2d262e98b9373e22672907e487a6198823c8691f9bb51d0abf4362f88df",
+      "ciRun": "47158586910",
+      "dispatchCommit": "d4591217e369e5f9c3044212a82b40142ebfb50b",
+      "receiptSha256": "5f24961cb6d1401c50e05a7f8c80731fd868851310ccce089b2987c1c8482e80",
+      "recovery": {
+        "publicationRun": "47184620034",
+        "requestSha256": "413c90cbe43eb8cd1f9029021895f461e3b67243acbc3f983a7697a18219f345"
+      },
+      "reviewPath": "construction/execution/R344_REV4/B07/runs/47158586910/batch-review.json",
+      "reviewSha256": "587bfcc44be494c3cad697f3526869b6cf27c6f4083b1ce62d385ce9fb0f0c17",
+      "sourceCommit": "15c268b6f8a4fbb2325d725c6c38e20440d928f2",
+      "sourceTree": "9a183e7bab421b1739235b845dc0a61d94de79d6",
+      "versionCode": 577311268
+    },
+    "B08": {
+      "apkSha256": "d64764d99f7f8a7a4d1b2067673448ddcbad3c96cc59129db7a9d0039b0d6169",
+      "candidateSha256": "efa6a649ff3f39d69f7a8966ce532045036d7527e19c3890fe9a1b818b87e847",
+      "ciRun": "47244818428",
+      "dispatchCommit": "e15b729eb09f144fd460fab4705dbead8982d8d1",
+      "receiptSha256": "406d46e5c915eed821d95cdfdff69c80d5a1a25c3695eedeb70da9450ab725cd",
+      "reviewPath": "construction/execution/R344_REV4/B08/runs/47244818428/batch-review.json",
+      "reviewSha256": "16d25f1a473bc21cba1b8e7f56b2c8d9a74cbf706663df6a2bb1177445467fd5",
+      "sourceCommit": "06c89558eae6c310cde5d1dd393a923b60a2d898",
+      "sourceTree": "fc261a2852252aa780571665fe5b56aeea580dc8",
+      "versionCode": 577311274
+    },
+    "B09": {
+      "apkSha256": "2efbf95b1c10d3edd02c496616236a830dcda90554f7496de6a3d60d3774d9e5",
+      "candidateSha256": "dd05eec652cf25ef24a31e5adc1aa375abfee6d2937f250ec3fa4db721f555c6",
+      "ciRun": "47339805769",
+      "dispatchCommit": "f7b6bb92bf92b95ffdf206918914cd1737fb4472",
+      "receiptSha256": "cccc59d30abe01d19e08c55bfac784ce2e331dee4fe28726cbf4c02b68149858",
+      "reviewPath": "construction/execution/R344_REV4/B09/runs/47339805769/batch-review.json",
+      "reviewSha256": "2c4a414d2d829141683ed4872829bf5ecf761945b04da80c89b127ba333317f9",
+      "sourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+      "sourceTree": "747be32b369ddc90178533d49b6c615ff1494d8d",
+      "versionCode": 577311287
+    },
+    "B10": {
+      "apkSha256": "a725fd3ceec058a3143824170178be7ca01723a89884a67f18ac97000b507300",
+      "candidateSha256": "53b0412303de11d6bcc2efd22786042b5e7d85be5a943049e21b2259560be7d4",
+      "ciRun": "47399540384",
+      "dispatchCommit": "af643f563300b32e6c0f7b407f43e60bb0e634d9",
+      "receiptSha256": "c49cc9708250fdd7f2ec6d0c4cd2a46e6d9a54f707c98cc12f76063ece5b213a",
+      "reviewPath": "construction/execution/R344_REV4/B10/runs/47399540384/batch-review.json",
+      "reviewSha256": "787296746981cbab5073b96ccd16ab0c965bea5d42ba3214fe713b3bedfdef3c",
+      "sourceCommit": "4a6c4290d786b9e8f122982ba82d16ecdf4569b6",
+      "sourceTree": "7fb3bc1367f7cd6a67c350e570584cd7ff82dc21",
+      "versionCode": 577311292
+    }
+  },
+  "cumulativeDiff": [
+    ".github/workflows/build-apk.yml",
+    ".github/workflows/r27.yml",
+    "app/build.gradle",
+    "app/build/generated/r967/semantic_manifest.json",
+    "app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java",
+    "app/lint.xml",
+    "app/src/androidTest/java/com/ethk3/novaonepro/DrawDependencyAndroidCP12Test.java",
+    "app/src/androidTest/java/com/ethk3/novaonepro/R341DatabaseTestCases.java",
+    "app/src/androidTest/java/com/ethk3/novaonepro/R342QualificationTestCases.java",
+    "app/src/androidTest/java/com/ethk3/novaonepro/R343RuntimeRepairInstrumentedTest.java",
+    "app/src/androidTest/java/com/ethk3/novaonepro/R343WriterRuntimeInstrumentedTest.java",
+    "app/src/androidTest/java/com/ethk3/novaonepro/R344B02StorageNativeTest.java",
+    "app/src/androidTest/java/com/ethk3/novaonepro/R344B03SchedulerNativeTest.java",
+    "app/src/androidTest/java/com/ethk3/novaonepro/R344B04RealtimeNativeTest.java",
+    "app/src/androidTest/java/com/ethk3/novaonepro/R344B05CheckpointNativeTest.java",
+    "app/src/androidTest/java/com/ethk3/novaonepro/R344B06TrainingNativeTest.java",
+    "app/src/androidTest/java/com/ethk3/novaonepro/R344B07EvolutionNativeTest.java",
+    "app/src/androidTest/java/com/ethk3/novaonepro/R344B08MatrixNativeTest.java",
+    "app/src/androidTest/java/com/ethk3/novaonepro/R344B09QualificationNativeTest.java",
+    "app/src/androidTest/java/com/ethk3/novaonepro/R344B10CoverageNativeTest.java",
+    "app/src/androidTest/java/com/ethk3/novaonepro/R344B11DeliveryNativeTest.java",
+    "app/src/androidTest/java/com/ethk3/novaonepro/R344SignedReportPressureTest.java",
+    "app/src/androidTest/java/com/ethk3/novaonepro/ReportCheckSliceR344Test.java",
+    "app/src/androidTest/java/com/ethk3/novaonepro/ReportSnapshotRecoveryR344Test.java",
+    "app/src/androidTest/java/com/ethk3/novaonepro/ShadowCycleAndroidTest.java",
+    "app/src/androidTest/java/com/ethk3/novaonepro/r952/R343TrainingNativeTest.java",
+    "app/src/androidTest/java/com/ethk3/novaonepro/r952/R344EvolutionNativeTest.java",
+    "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R335PreparedWriterRetryTest.java",
+    "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R343TypedRuleDonorAndroidTest.java",
+    "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R344ConfirmationProjectionTest.java",
+    "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R344LiveCacheInstrumentedTest.java",
+    "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R344PreparedDatasetTest.java",
+    "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R344SettlementProjectionTest.java",
+    "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/ReportMetadataExportDeviceTest.java",
+    "app/src/main/cpp/report_native_cp4.c",
+    "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+    "app/src/main/java/com/ethk3/novaonepro/CandidateCalibrationR932.java",
+    "app/src/main/java/com/ethk3/novaonepro/ChartsActivityR83.java",
+    "app/src/main/java/com/ethk3/novaonepro/CheckpointAuditContinuationR343.java",
+    "app/src/main/java/com/ethk3/novaonepro/CompleteReportFileR927.java",
+    "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java",
+    "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
+    "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceWriterR36.java",
+    "app/src/main/java/com/ethk3/novaonepro/FetchLedgerR925.java",
+    "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java",
+    "app/src/main/java/com/ethk3/novaonepro/MainWriterFaultProjectionR342.java",
+    "app/src/main/java/com/ethk3/novaonepro/ModelEffectivenessAnalyzerR35.java",
+    "app/src/main/java/com/ethk3/novaonepro/OosAfterDrawWriterR36.java",
+    "app/src/main/java/com/ethk3/novaonepro/ReleaseManifestR926.java",
+    "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java",
+    "app/src/main/java/com/ethk3/novaonepro/ReportCatalogCP4.java",
+    "app/src/main/java/com/ethk3/novaonepro/ReportCheckRegistryCP12.java",
+    "app/src/main/java/com/ethk3/novaonepro/ReportCheckSliceR344.java",
+    "app/src/main/java/com/ethk3/novaonepro/ReportDiagnosticEvidenceR64.java",
+    "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
+    "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java",
+    "app/src/main/java/com/ethk3/novaonepro/ReportMetadataStreamR81.java",
+    "app/src/main/java/com/ethk3/novaonepro/ReportNativeCP4.java",
+    "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java",
+    "app/src/main/java/com/ethk3/novaonepro/ReportReadContextCP4.java",
+    "app/src/main/java/com/ethk3/novaonepro/ReportSchemaSourceProviderR335.java",
+    "app/src/main/java/com/ethk3/novaonepro/ReportSemanticVerifierR31.java",
+    "app/src/main/java/com/ethk3/novaonepro/ReportTextCP12.java",
+    "app/src/main/java/com/ethk3/novaonepro/ResearchDashboardR924.java",
+    "app/src/main/java/com/ethk3/novaonepro/ResearchGatePlanR967.java",
+    "app/src/main/java/com/ethk3/novaonepro/ResearchLearningContinuityR912.java",
+    "app/src/main/java/com/ethk3/novaonepro/ResearchPlatformStoreR929.java",
+    "app/src/main/java/com/ethk3/novaonepro/ResearchTablesActivityR31.java",
+    "app/src/main/java/com/ethk3/novaonepro/ResearchVisualDataR82.java",
+    "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchActivityR30R1.java",
+    "app/src/main/java/com/ethk3/novaonepro/RetentionArchiveProtocolCP12.java",
+    "app/src/main/java/com/ethk3/novaonepro/RetentionRevisionSchemaCP12.java",
+    "app/src/main/java/com/ethk3/novaonepro/RetentionTableRegistryCP12.java",
+    "app/src/main/java/com/ethk3/novaonepro/RuntimeAttemptObservabilityR926.java",
+    "app/src/main/java/com/ethk3/novaonepro/RuntimeFaultOriginalStoreR335.java",
+    "app/src/main/java/com/ethk3/novaonepro/RuntimeObservationScopeR341.java",
+    "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java",
+    "app/src/main/java/com/ethk3/novaonepro/ServiceHeartbeatStore.java",
+    "app/src/main/java/com/ethk3/novaonepro/SettlementCoordinatorR815.java",
+    "app/src/main/java/com/ethk3/novaonepro/SettlementRecoverySupervisorR906.java",
+    "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java",
+    "app/src/main/java/com/ethk3/novaonepro/SoftwareAuditR925.java",
+    "app/src/main/java/com/ethk3/novaonepro/StartupStageJournalR341.java",
+    "app/src/main/java/com/ethk3/novaonepro/StorageBudgetR31.java",
+    "app/src/main/java/com/ethk3/novaonepro/StorageMaintenanceFileR82.java",
+    "app/src/main/java/com/ethk3/novaonepro/V51RuntimeOrchestrator.java",
+    "app/src/main/java/com/ethk3/novaonepro/WriteBudgetR341.java",
+    "app/src/main/java/com/ethk3/novaonepro/WriterFaultSnapshotViewR343.java",
+    "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
+    "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java",
+    "app/src/main/java/com/ethk3/novaonepro/r952/LongScaleSummaryR80.java",
+    "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java",
+    "app/src/main/java/com/ethk3/novaonepro/r952/MutationGraphCP12.java",
+    "app/src/main/java/com/ethk3/novaonepro/r952/ResearchChartViewR82.java",
+    "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java",
+    "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java",
+    "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetR27.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetRuntimeR30.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomPublicationStoreR31.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomWorldR27.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/CheckpointArtifactsR26.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/CheckpointRecoveryR335.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ColdRebirthR34.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/FamilyRegistryR26.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/FeatureCacheR27.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/FoundryCampaignR26.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ImprovementStoreR31.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/LegacyGenerationR26.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixResearchR30R1.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixSnapshotSU2.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixStoreSU2.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricEvaluatorR29.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualityExperimentR341.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportObjectIndexR30.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportR29.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchConsumptionStoreR31.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputContextR33.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputPinR30R1.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchPoolR27.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchProvenanceGraphR30R1.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchRetentionR30.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchRetentionStoreR30.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStudyTaskR30R1.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchTableAdaptersR30R1.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/RetentionMigrationR34.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldFaultsR31.java",
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldLedgerR30.java",
+    "app/src/test/java/com/ethk3/novaonepro/Field173WriterFaultSnapshotScopeTest.java",
+    "app/src/test/java/com/ethk3/novaonepro/R344B02StorageContractTest.java",
+    "app/src/test/java/com/ethk3/novaonepro/R344B03SchedulerContractTest.java",
+    "app/src/test/java/com/ethk3/novaonepro/R344B04RealtimeContractTest.java",
+    "app/src/test/java/com/ethk3/novaonepro/R344B05CheckpointContractTest.java",
+    "app/src/test/java/com/ethk3/novaonepro/R344B06TrainingContractTest.java",
+    "app/src/test/java/com/ethk3/novaonepro/R344B07EvolutionContractTest.java",
+    "app/src/test/java/com/ethk3/novaonepro/R344B08MatrixContractTest.java",
+    "app/src/test/java/com/ethk3/novaonepro/R344B09QualificationContractTest.java",
+    "app/src/test/java/com/ethk3/novaonepro/R344B10CoverageContractTest.java",
+    "app/src/test/java/com/ethk3/novaonepro/R344B11DeliveryContractTest.java",
+    "app/src/test/java/com/ethk3/novaonepro/strategyv2/R31PreparedWriteContractTest.java",
+    "release/field211_execution_policy.json",
+    "release/field211_plan_binding.json",
+    "release/r82_training_invalidation.json",
+    "release/release_identity.properties",
+    "release/release_manifest.json",
+    "release/research_dependencies_r967.json",
+    "tools/r33/package_ci_candidate.py",
+    "tools/r33/run_release_build.py",
+    "tools/r341/publish_delivery_manifest.py",
+    "tools/r342/ci_candidate_tests.py",
+    "tools/r342/release_delivery.py",
+    "tools/r343/run_report_resume_probe.py",
+    "tools/r344/b01_report_cases.py",
+    "tools/r344/b02_storage_cases.py",
+    "tools/r344/b03_scheduler_cases.py",
+    "tools/r344/b04_realtime_cases.py",
+    "tools/r344/b05_checkpoint_cases.py",
+    "tools/r344/b06_training_cases.py",
+    "tools/r344/b07_evolution_cases.py",
+    "tools/r344/b08_matrix_cases.py",
+    "tools/r344/b09_qualification_cases.py",
+    "tools/r344/b10_coverage_cases.py",
+    "tools/r344/b11_delivery_cases.py",
+    "tools/r344/build_identity.py",
+    "tools/r344/case_catalog.py",
+    "tools/r344/prepare_field_batch.py",
+    "tools/r344/report_interactions.py",
+    "tools/r344/run_report_check_budget_probe.py",
+    "tools/r344/test_acceptance_window_query.py",
+    "tools/r344/test_coverage_query.py",
+    "tools/r344/verify_signed_report_recovery.py",
+    "verification/r36-stubs/com/ethk3/novaonepro/BuildConfig.java"
+  ],
+  "ledgerCommit": "7260ad429a65254a59f194635736a50fe4d442f6",
+  "owners": {
+    "R344-001": {
+      "batch": "B00",
+      "scope": "INHERITED_BASELINE",
+      "sourceCommit": "fca1560f941925e306a2a621e71edab0c353e1ea"
+    },
+    "R344-002": {
+      "batch": "B00",
+      "scope": "INHERITED_BASELINE",
+      "sourceCommit": "fca1560f941925e306a2a621e71edab0c353e1ea"
+    },
+    "R344-003": {
+      "batch": "B01",
+      "negative": [
+        "field211-b01-group-cancel.log"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/RuntimeAttemptObservabilityR926.java::acceptanceWindowSnapshotCP4": "8e8bba228115827bafae758b8615997b0cefeff7",
+        "app/src/main/java/com/ethk3/novaonepro/SoftwareAuditR925.java::reportSnapshotCP4": "9ce8a85e3e6d248911ea7874ceecc009fdb03fff"
+      },
+      "positive": [
+        "field211-b01-native-window.log",
+        "acceptance-window.json",
+        "signed-report-readbacks.json"
+      ],
+      "sourceCommit": "a10c787ca9c00131a24b27bf2ec02e89fcdbc80a"
+    },
+    "R344-004": {
+      "batch": "B01",
+      "negative": [
+        "check-memo-retry-rejections.json"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/ReportCheckRegistryCP12.java::checks": "58391e907893c5a41f9407f0664129cf1c6084d0",
+        "app/src/main/java/com/ethk3/novaonepro/ReportReadContextCP4.java::memo": "efb8b2df2e429b6212b03c165b95f2770de0878f"
+      },
+      "positive": [
+        "check-memo-retry.jsonl"
+      ],
+      "sourceCommit": "a10c787ca9c00131a24b27bf2ec02e89fcdbc80a"
+    },
+    "R344-005": {
+      "batch": "B01",
+      "negative": [
+        "check-resume-transitions-rejections.json",
+        "upgrade-checksum-rejected.json",
+        "field211-cancel.json",
+        "field211-b01-low-space-before.json"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/ReportCatalogCP4.java::export": "e43e046e6c535eabf6a9e5b768ee96bb0f1f25b3",
+        "app/src/main/java/com/ethk3/novaonepro/ReportCheckSliceR344.java::auditSection": "182feb833036851b95df20730c503396639beff9",
+        "app/src/main/java/com/ethk3/novaonepro/ReportCheckSliceR344.java::retryAfterTimeout": "182feb833036851b95df20730c503396639beff9"
+      },
+      "positive": [
+        "check-resume-transitions.jsonl",
+        "field211-b01-budget-readback.json",
+        "field211-predecessor-upgrade.json",
+        "signed-report-resume-readback.json",
+        "field211-b01-five-exports.json"
+      ],
+      "sourceCommit": "a10c787ca9c00131a24b27bf2ec02e89fcdbc80a"
+    },
+    "R344-006": {
+      "batch": "B01",
+      "negative": [
+        "field211-b01-scope-history.log"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java::requestExport": "a4773196c9ddef58660be25f1d88ea3bea73d79f",
+        "app/src/main/java/com/ethk3/novaonepro/RuntimeObservationScopeR341.java::checkedBusinessScope": "9c6405ab025ebed63030201a80a9f150b8511794",
+        "app/src/main/java/com/ethk3/novaonepro/ServiceHeartbeatStore.java::readBusinessTruth": "bdbc3b9ae54bde6c72375788ae013de8bdfe05ff"
+      },
+      "positive": [
+        "field211-b01-scope.log"
+      ],
+      "sourceCommit": "a10c787ca9c00131a24b27bf2ec02e89fcdbc80a"
+    },
+    "R344-007": {
+      "batch": "B01",
+      "negative": [
+        "field211-b01-missing-raw.log"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java::trainingFiles": "0f2c2fac37a20dacb3d525ea94dbc8b10be0479f",
+        "app/src/main/java/com/ethk3/novaonepro/ReportSemanticVerifierR31.java::verifyDelivery": "26ede8b717b02f0fb0b1220eff880547099c455c",
+        "app/src/main/java/com/ethk3/novaonepro/ReportSemanticVerifierR31.java::writeReceipt": "26ede8b717b02f0fb0b1220eff880547099c455c"
+      },
+      "positive": [
+        "signed-report-readbacks.json",
+        "field211-b01-closure.log"
+      ],
+      "sourceCommit": "a10c787ca9c00131a24b27bf2ec02e89fcdbc80a"
+    },
+    "R344-008": {
+      "batch": "B01",
+      "negative": [
+        "field211-b01-pressure.json",
+        "R341-B02-01-T02-native.log"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/MainWriterFaultProjectionR342.java::bootIdentity": "8df6f41587e7d4110989523bf5455c8b6c91f926",
+        "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java::snapshotAnchor": "0f2c2fac37a20dacb3d525ea94dbc8b10be0479f",
+        "app/src/main/java/com/ethk3/novaonepro/WriterFaultSnapshotViewR343.java::project": "0e5c350cc23abb186cc8f7c1986ab68c85c90064"
+      },
+      "positive": [
+        "field211-b01-pressure.log",
+        "signed-report-readbacks.json"
+      ],
+      "sourceCommit": "a10c787ca9c00131a24b27bf2ec02e89fcdbc80a"
+    },
+    "R344-009": {
+      "batch": "B02",
+      "negative": [
+        "b02-snapshot.log",
+        "b02-cancel-readback.json"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java::prepareAndPinReportInputs": "a4773196c9ddef58660be25f1d88ea3bea73d79f",
+        "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java::validSnapshot": "a4773196c9ddef58660be25f1d88ea3bea73d79f",
+        "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java::verifySnapshotBytesR344": "a4773196c9ddef58660be25f1d88ea3bea73d79f",
+        "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java::recoverOrCreateR31": "78a0e3f20b711b304b26db186a7ada333bc2358e",
+        "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java::recoverSealedPublicationR344": "78a0e3f20b711b304b26db186a7ada333bc2358e",
+        "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java::cleanRawOwned": "8d31cad834500099bd850f47c4eebc6686fa3658",
+        "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java::pruneRequestMetadata": "8d31cad834500099bd850f47c4eebc6686fa3658",
+        "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java::pruneTerminal": "8d31cad834500099bd850f47c4eebc6686fa3658",
+        "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java::requireRawCoverageR31": "8d31cad834500099bd850f47c4eebc6686fa3658",
+        "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java::restoreTrainingInventoryR344": "8d31cad834500099bd850f47c4eebc6686fa3658",
+        "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java::snapshotCustodyR344": "8d31cad834500099bd850f47c4eebc6686fa3658",
+        "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java::verifySealedZipBytesR344": "8d31cad834500099bd850f47c4eebc6686fa3658"
+      },
+      "positive": [
+        "b02-custody.log",
+        "b02-full-raw-replacement.json",
+        "field211-b01-five-exports.json"
+      ],
+      "sourceCommit": "2dee8485f564198ce3e99e027ff2bc3949b91628"
+    },
+    "R344-010": {
+      "batch": "B02",
+      "negative": [
+        "b02-compaction-logcat.txt",
+        "b02-deferred.log"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java::archiveMeasuresR344": "d9c7c5106f1deb3681347b14651196b739e7a414",
+        "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java::prepareArchivePageCP12": "d9c7c5106f1deb3681347b14651196b739e7a414",
+        "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java::publishAndPruneCP12": "d9c7c5106f1deb3681347b14651196b739e7a414",
+        "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java::reserveTailSlotWithinWriteCP12": "d9c7c5106f1deb3681347b14651196b739e7a414",
+        "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceWriterR36.java::archivedActionSpaceR344": "069ff8a9019de2bc80529978df8ea79e87e22d80",
+        "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceWriterR36.java::confirmedActionReceiptR344": "069ff8a9019de2bc80529978df8ea79e87e22d80",
+        "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceWriterR36.java::reopenColdActionsR344": "069ff8a9019de2bc80529978df8ea79e87e22d80",
+        "app/src/main/java/com/ethk3/novaonepro/RetentionArchiveProtocolCP12.java::parse": "512b05e78acd0bd4995270137055e47bbf9e061a",
+        "app/src/main/java/com/ethk3/novaonepro/RetentionRevisionSchemaCP12.java::installGrowthMeter": "7f1178fcfeaeb803690a4edd04b61880d8f00ad2",
+        "app/src/main/java/com/ethk3/novaonepro/RetentionTableRegistryCP12.java::growthRowBudget": "fee0c57a79aa796f0ae2277ff03b6bd02017925f",
+        "app/src/main/java/com/ethk3/novaonepro/RetentionTableRegistryCP12.java::hashForTable": "fee0c57a79aa796f0ae2277ff03b6bd02017925f"
+      },
+      "positive": [
+        "b02-retention.log",
+        "b02-table-growth.json",
+        "b02-compaction-readback.json",
+        "b02-deferred-replay.json"
+      ],
+      "sourceCommit": "2dee8485f564198ce3e99e027ff2bc3949b91628"
+    },
+    "R344-011": {
+      "batch": "B02",
+      "negative": [
+        "b02-mutable-revision.json",
+        "b02-inherited-writer.json"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/RuntimeFaultOriginalStoreR335.java::taskFaultRevision": "1f9ad92b8dcbf7c111f71689257de1947fd1deb1",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchPoolR27.java::persistFaultR31": "4b2d0ff7a4bdf7d1b1b7c994ec35945f10161c3f",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldFaultsR31.java::drainControlSliceR32": "98d01073866aa2f5178fe8d1c30099969a96944f"
+      },
+      "positive": [
+        "b02-overflow.log",
+        "b02-research-after-drain.json"
+      ],
+      "sourceCommit": "2dee8485f564198ce3e99e027ff2bc3949b91628"
+    },
+    "R344-012": {
+      "batch": "B02",
+      "negative": [
+        "persistBeforeProcessDeathAndRecordIndependentLoss.log"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java::recordUnlockedWriterR30": "7bfe573e42fb974d06356c8b001b69a587dbb736",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldFaultsR31.java::restoreSpool": "98d01073866aa2f5178fe8d1c30099969a96944f"
+      },
+      "positive": [
+        "recoverAfterProcessDeathAndDrainOriginal.log"
+      ],
+      "sourceCommit": "2dee8485f564198ce3e99e027ff2bc3949b91628"
+    },
+    "R344-013": {
+      "batch": "B02",
+      "negative": [
+        "b02-startup.log",
+        "b02-startup-missing.log"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java::captureStartupFailureOriginalsR342": "0f2c2fac37a20dacb3d525ea94dbc8b10be0479f",
+        "app/src/main/java/com/ethk3/novaonepro/StartupStageJournalR341.java::archivedFrames": "264d1de119c658b56449492b25e5b06c3b505266"
+      },
+      "positive": [
+        "b02-startup-upgrade.json",
+        "b02-startup-attachment.json",
+        "b02-startup-member.bin",
+        "b02-startup-closed.frames"
+      ],
+      "sourceCommit": "2dee8485f564198ce3e99e027ff2bc3949b91628"
+    },
+    "R344-014": {
+      "batch": "B03",
+      "negative": [
+        "b03-startup.log",
+        "b02-upgrade-checksum-rejected.json"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RetentionMigrationR34.java::advance": "43189e1b4c06d39f001240adaf83a585d1d3494f",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RetentionMigrationR34.java::prepare": "43189e1b4c06d39f001240adaf83a585d1d3494f",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RetentionMigrationR34.java::step": "43189e1b4c06d39f001240adaf83a585d1d3494f",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RetentionMigrationR34.java::unitTimingR344": "43189e1b4c06d39f001240adaf83a585d1d3494f",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java::prepareStartupSchemaR34": "36736c8b27b499e87d22eb25a7feb8e78a8792b0",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java::publishStartupR342": "36736c8b27b499e87d22eb25a7feb8e78a8792b0",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java::startupDependencyRevisionR342": "36736c8b27b499e87d22eb25a7feb8e78a8792b0"
+      },
+      "positive": [
+        "b03-unit-kills.jsonl",
+        "b03-cold-ready.jsonl",
+        "b03-upgrade-startup.json",
+        "b03-legacy-size.json",
+        "b02-field211-predecessor-upgrade.json"
+      ],
+      "sourceCommit": "3250913a6a89e7e5481a3dcabc854cbb18501a09"
+    },
+    "R344-015": {
+      "batch": "B03",
+      "negative": [
+        "b03-retry.log",
+        "b03-fair.log"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java::resolveCommitReceiptR31": "7bfe573e42fb974d06356c8b001b69a587dbb736",
+        "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java::runDeferredTransactionR36": "7bfe573e42fb974d06356c8b001b69a587dbb736",
+        "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java::runIdempotentAtomicWriteR31": "7bfe573e42fb974d06356c8b001b69a587dbb736",
+        "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java::runR36Transaction": "7bfe573e42fb974d06356c8b001b69a587dbb736",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java::submitAttemptR31": "ff360a0aaf588a9acad3f8064bfea1192818ee70",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java::writerBusy": "ff360a0aaf588a9acad3f8064bfea1192818ee70"
+      },
+      "positive": [
+        "b03-retry.log",
+        "b03-native.json"
+      ],
+      "sourceCommit": "3250913a6a89e7e5481a3dcabc854cbb18501a09"
+    },
+    "R344-016": {
+      "batch": "B03",
+      "negative": [
+        "b03-fair.log",
+        "b03-scheduler-junit.xml"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java::prepareReplayDatasetR344": "7bfe573e42fb974d06356c8b001b69a587dbb736",
+        "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java::withPreparedReplayR344": "7bfe573e42fb974d06356c8b001b69a587dbb736",
+        "app/src/main/java/com/ethk3/novaonepro/WriteBudgetR341.java::due": "d281b46e3ffbf2e511ad69802690a98975194aa3",
+        "app/src/main/java/com/ethk3/novaonepro/WriteBudgetR341.java::isTurn": "d281b46e3ffbf2e511ad69802690a98975194aa3",
+        "app/src/main/java/com/ethk3/novaonepro/WriteBudgetR341.java::ready": "d281b46e3ffbf2e511ad69802690a98975194aa3",
+        "app/src/main/java/com/ethk3/novaonepro/WriteBudgetR341.java::release": "d281b46e3ffbf2e511ad69802690a98975194aa3",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java::submit": "ff360a0aaf588a9acad3f8064bfea1192818ee70",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java::submitAttemptR31": "ff360a0aaf588a9acad3f8064bfea1192818ee70",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java::submit": "734bce91829abdb4cbc8326940354073e183608a"
+      },
+      "positive": [
+        "b03-fair.log",
+        "b03-funnel.log"
+      ],
+      "sourceCommit": "3250913a6a89e7e5481a3dcabc854cbb18501a09"
+    },
+    "R344-017": {
+      "batch": "B03",
+      "negative": [
+        "b03-placeholder.log",
+        "b03-consumer.log",
+        "b03-scheduler-junit.xml"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java::activeCommitIdentityR344": "7bfe573e42fb974d06356c8b001b69a587dbb736",
+        "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java::runIdempotentAtomicWriteR31": "7bfe573e42fb974d06356c8b001b69a587dbb736",
+        "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java::prepareResearchFunnelR344": "cfdb44e1046d77949190d5ccedb530c1a5127c2a",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchPoolR27.java::observeAttemptR31": "4b2d0ff7a4bdf7d1b1b7c994ec35945f10161c3f",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchPoolR27.java::record": "4b2d0ff7a4bdf7d1b1b7c994ec35945f10161c3f",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java::consume": "17a51d10a1fb20adb0da5899248e2f810e9f8397",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java::observeWorkR344": "17a51d10a1fb20adb0da5899248e2f810e9f8397",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java::ownedWorkR344": "17a51d10a1fb20adb0da5899248e2f810e9f8397",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java::paired": "17a51d10a1fb20adb0da5899248e2f810e9f8397",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java::recordOwnedArtifactR344": "17a51d10a1fb20adb0da5899248e2f810e9f8397",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java::reopenProducerR344": "17a51d10a1fb20adb0da5899248e2f810e9f8397",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java::verifiedConsumerR344": "17a51d10a1fb20adb0da5899248e2f810e9f8397",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java::execute": "ff360a0aaf588a9acad3f8064bfea1192818ee70",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java::prepareR31": "ff360a0aaf588a9acad3f8064bfea1192818ee70",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java::captureHealthSnapshotR31": "36736c8b27b499e87d22eb25a7feb8e78a8792b0",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java::prepareEvolutionPublicationR344": "734bce91829abdb4cbc8326940354073e183608a",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java::rejectedBirthInputsR344": "734bce91829abdb4cbc8326940354073e183608a"
+      },
+      "positive": [
+        "b03-funnel.log",
+        "b03-consumer.log",
+        "b03-native.json"
+      ],
+      "sourceCommit": "3250913a6a89e7e5481a3dcabc854cbb18501a09"
+    },
+    "R344-018": {
+      "batch": "B04",
+      "negative": [
+        "b04-round-clock-negative.json"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java::liveFetchGenerationR344": "113c871e82635f2895c3f75cee3049e9dce13d60",
+        "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java::postLiveRuntimeStateR344": "113c871e82635f2895c3f75cee3049e9dce13d60",
+        "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java::projectRuntimeStateR344": "113c871e82635f2895c3f75cee3049e9dce13d60",
+        "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java::readLiveFetchTargetHintR344": "113c871e82635f2895c3f75cee3049e9dce13d60",
+        "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java::rememberLiveFetchHeadR344": "113c871e82635f2895c3f75cee3049e9dce13d60",
+        "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java::retainFetchFailureR344": "113c871e82635f2895c3f75cee3049e9dce13d60",
+        "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java::retainRound": "113c871e82635f2895c3f75cee3049e9dce13d60",
+        "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java::runFetchChannelOnce": "113c871e82635f2895c3f75cee3049e9dce13d60",
+        "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java::saveApiResultDraws": "113c871e82635f2895c3f75cee3049e9dce13d60",
+        "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java::scheduleLiveProjectionR344": "113c871e82635f2895c3f75cee3049e9dce13d60",
+        "app/src/main/java/com/ethk3/novaonepro/FetchLedgerR925.java::complete": "6c4fdf6d1c20ab80cf126b25c04b65b2dfd57712",
+        "app/src/main/java/com/ethk3/novaonepro/FetchLedgerR925.java::copyBoundRoundClocks": "6c4fdf6d1c20ab80cf126b25c04b65b2dfd57712",
+        "app/src/main/java/com/ethk3/novaonepro/FetchLedgerR925.java::payload": "6c4fdf6d1c20ab80cf126b25c04b65b2dfd57712"
+      },
+      "positive": [
+        "b04-round-clock-positive.json"
+      ],
+      "sourceCommit": "1875ff47ff61c87ba2338dd2f19681077f15a752"
+    },
+    "R344-019": {
+      "batch": "B04",
+      "negative": [
+        "b04-ranked-stage-negative.json"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/V51RuntimeOrchestrator.java::buildRankedActionStage": "2863c28ce41b0753db621a8f8013f8ed5a121a81",
+        "app/src/main/java/com/ethk3/novaonepro/V51RuntimeOrchestrator.java::rankedStability": "2863c28ce41b0753db621a8f8013f8ed5a121a81",
+        "app/src/main/java/com/ethk3/novaonepro/V51RuntimeOrchestrator.java::rankedSubstep": "2863c28ce41b0753db621a8f8013f8ed5a121a81",
+        "app/src/main/java/com/ethk3/novaonepro/V51RuntimeOrchestrator.java::runR36": "2863c28ce41b0753db621a8f8013f8ed5a121a81"
+      },
+      "positive": [
+        "b04-ranked-stage-positive.json"
+      ],
+      "sourceCommit": "1875ff47ff61c87ba2338dd2f19681077f15a752"
+    },
+    "R344-020": {
+      "batch": "B04",
+      "negative": [
+        "b04-no-ui-progress-negative.json"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java::onStartCommand": "113c871e82635f2895c3f75cee3049e9dce13d60",
+        "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java::runFetchChannelOnce": "113c871e82635f2895c3f75cee3049e9dce13d60",
+        "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java::runRuntimeBaseMigrationR344": "7bfe573e42fb974d06356c8b001b69a587dbb736",
+        "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java::backgroundRuntimeObservationR31": "a4773196c9ddef58660be25f1d88ea3bea73d79f",
+        "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java::businessReceiptsR344": "a4773196c9ddef58660be25f1d88ea3bea73d79f",
+        "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java::runtimeOperatingStateR31": "a4773196c9ddef58660be25f1d88ea3bea73d79f",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java::prepareStartupSchemaR34": "36736c8b27b499e87d22eb25a7feb8e78a8792b0"
+      },
+      "positive": [
+        "b04-no-ui-progress-positive.json"
+      ],
+      "sourceCommit": "1875ff47ff61c87ba2338dd2f19681077f15a752"
+    },
+    "R344-021": {
+      "batch": "B04",
+      "negative": [
+        "b04-native-process-window.log"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java::prepareAndPinReportInputs": "a4773196c9ddef58660be25f1d88ea3bea73d79f",
+        "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java::processStabilityR344": "a4773196c9ddef58660be25f1d88ea3bea73d79f",
+        "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java::systemExitHistoryR344": "a4773196c9ddef58660be25f1d88ea3bea73d79f",
+        "app/src/main/java/com/ethk3/novaonepro/RuntimeObservationScopeR341.java::appFailureWindowR344": "9c6405ab025ebed63030201a80a9f150b8511794",
+        "app/src/main/java/com/ethk3/novaonepro/RuntimeObservationScopeR341.java::businessReceiptsR344": "9c6405ab025ebed63030201a80a9f150b8511794",
+        "app/src/main/java/com/ethk3/novaonepro/RuntimeObservationScopeR341.java::capture": "9c6405ab025ebed63030201a80a9f150b8511794"
+      },
+      "positive": [
+        "b04-process-recovery-originals.json"
+      ],
+      "sourceCommit": "1875ff47ff61c87ba2338dd2f19681077f15a752"
+    },
+    "R344-022": {
+      "batch": "B04",
+      "negative": [
+        "b04-native-writer-window.log"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/FetchLedgerR925.java::complete": "6c4fdf6d1c20ab80cf126b25c04b65b2dfd57712",
+        "app/src/main/java/com/ethk3/novaonepro/FetchLedgerR925.java::ensureReceiptWithinR31": "6c4fdf6d1c20ab80cf126b25c04b65b2dfd57712",
+        "app/src/main/java/com/ethk3/novaonepro/FetchLedgerR925.java::payload": "6c4fdf6d1c20ab80cf126b25c04b65b2dfd57712",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricEvaluatorR29.java::writer": "2dc6829c2b2d17deec78b118242e9492855f31ce",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricEvaluatorR29.java::writerWindowR344": "2dc6829c2b2d17deec78b118242e9492855f31ce",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java::capture": "8ce39f0cafb2fa526890ae0ab558c934bc70452b",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldLedgerR30.java::bindMainWriterScope": "bc0810c0269cf88079061c9ddd5816eef4f23c19",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldLedgerR30.java::snapshot": "bc0810c0269cf88079061c9ddd5816eef4f23c19"
+      },
+      "positive": [
+        "b04-writer-timing-originals.json"
+      ],
+      "sourceCommit": "1875ff47ff61c87ba2338dd2f19681077f15a752"
+    },
+    "R344-023": {
+      "batch": "B04",
+      "negative": [
+        "b04-drain-source-negative.json"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java::runSettlementCoreTransactionR911": "7bfe573e42fb974d06356c8b001b69a587dbb736",
+        "app/src/main/java/com/ethk3/novaonepro/OosAfterDrawWriterR36.java::settleFrozenWithinTransaction": "7faa511d3ee6349197b3a68a7310eb1d071562fb",
+        "app/src/main/java/com/ethk3/novaonepro/SettlementCoordinatorR815.java::drainBacklog": "191b720bfdad766f8eb671b3d57b051affe53589",
+        "app/src/main/java/com/ethk3/novaonepro/SettlementCoordinatorR815.java::drainCurrent": "191b720bfdad766f8eb671b3d57b051affe53589",
+        "app/src/main/java/com/ethk3/novaonepro/SettlementCoordinatorR815.java::drainPredrawBacklog": "191b720bfdad766f8eb671b3d57b051affe53589",
+        "app/src/main/java/com/ethk3/novaonepro/SettlementCoordinatorR815.java::drainReadyPredraw": "191b720bfdad766f8eb671b3d57b051affe53589",
+        "app/src/main/java/com/ethk3/novaonepro/SettlementCoordinatorR815.java::drainSelected": "191b720bfdad766f8eb671b3d57b051affe53589",
+        "app/src/main/java/com/ethk3/novaonepro/SettlementRecoverySupervisorR906.java::pulse": "16902b710ed865fb6f762cf501c59c4e6ed18e31",
+        "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java::claimExpectedR344": "e89f778c3915699dfcad6bd05d9e038e417d825e",
+        "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java::markRetry": "e89f778c3915699dfcad6bd05d9e038e417d825e",
+        "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java::requireInvalidSourceR344": "e89f778c3915699dfcad6bd05d9e038e417d825e",
+        "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java::returnClaimWaitingForInput": "e89f778c3915699dfcad6bd05d9e038e417d825e"
+      },
+      "positive": [
+        "b04-drain-source-positive.json"
+      ],
+      "sourceCommit": "1875ff47ff61c87ba2338dd2f19681077f15a752"
+    },
+    "R344-024": {
+      "batch": "B04",
+      "negative": [
+        "b04-native-rolling.log"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/FeatureCacheR27.java::bindRollingLeavesR344": "0c2512d09b65cc187e263979cc116183bb90401c",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/FeatureCacheR27.java::fillLiveLeafR344": "0c2512d09b65cc187e263979cc116183bb90401c",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java::freeze": "61cd43f99c221e9111622749e37d45e8f8a00e68",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java::liveCacheWithPlaceholder": "734bce91829abdb4cbc8326940354073e183608a",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java::matchesLiveOverlapR344": "734bce91829abdb4cbc8326940354073e183608a"
+      },
+      "positive": [
+        "b04-native.json"
+      ],
+      "sourceCommit": "1875ff47ff61c87ba2338dd2f19681077f15a752"
+    },
+    "R344-025": {
+      "batch": "B05",
+      "negative": [
+        "b05-checkpoint-reject.json"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/CheckpointAuditContinuationR343.java::finish": "21888fd2128c0f5ea7b6d1f2288375bad40197b2",
+        "app/src/main/java/com/ethk3/novaonepro/CheckpointAuditContinuationR343.java::open": "21888fd2128c0f5ea7b6d1f2288375bad40197b2",
+        "app/src/main/java/com/ethk3/novaonepro/CheckpointReportAuditR32.java::observePage": "cb651a49769db33f702746f0bbcdb36efe2ecb1b",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/CheckpointArtifactsR26.java::resolveSerializedR31": "5893cafc404f816b55fa24ea84d3970de141fa2c",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/CheckpointArtifactsR26.java::verifyRecoveryClosureR344": "5893cafc404f816b55fa24ea84d3970de141fa2c",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/CheckpointRecoveryR335.java::step": "bc0bec8e5b09f83d787685a94cc0747aefd9c36b"
+      },
+      "positive": [
+        "b05-checkpoint-valid.json"
+      ],
+      "sourceCommit": "9b42643780d0b03c90306eda522be5fa26267037"
+    },
+    "R344-026": {
+      "batch": "B05",
+      "negative": [
+        "b05-fixed-input-reject.json"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java::restore": "9737683c4d50f27fb09787a31eb0427fb038219e",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java::stepDataset": "9737683c4d50f27fb09787a31eb0427fb038219e",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputPinR30R1.java::loadCurrentResult": "4418acb16eb4c1a60acd794ecc852c698c141513",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java::publishDatasetInputR335": "734bce91829abdb4cbc8326940354073e183608a",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java::recoverCommittedEvolutionInputR335": "734bce91829abdb4cbc8326940354073e183608a",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java::step": "734bce91829abdb4cbc8326940354073e183608a"
+      },
+      "positive": [
+        "b05-fixed-input-valid.json"
+      ],
+      "sourceCommit": "9b42643780d0b03c90306eda522be5fa26267037"
+    },
+    "R344-027": {
+      "batch": "B05",
+      "negative": [
+        "b05-projection-reuse-reject.json"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayKnowledgeStoreR31.java::appendProjectionR31": "d52717bdb2607e27482ca7607806ff7fe34cf38b",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayKnowledgeStoreR31.java::isPublishedR31": "d52717bdb2607e27482ca7607806ff7fe34cf38b",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputPinR30R1.java::loadCurrentResult": "4418acb16eb4c1a60acd794ecc852c698c141513",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputPinR30R1.java::requirePinned": "4418acb16eb4c1a60acd794ecc852c698c141513",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputPinR30R1.java::verifyOriginalRecovery": "4418acb16eb4c1a60acd794ecc852c698c141513",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java::publishRecoveredReplayKnowledgeR31": "734bce91829abdb4cbc8326940354073e183608a",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java::requireRecoveredProjection": "734bce91829abdb4cbc8326940354073e183608a"
+      },
+      "positive": [
+        "b05-projection-reuse-valid.json"
+      ],
+      "sourceCommit": "9b42643780d0b03c90306eda522be5fa26267037"
+    },
+    "R344-028": {
+      "batch": "B05",
+      "negative": [
+        "field211-b05-family-resume-reject.json"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java::maintain": "4a689769594d8314352c39420ae514e2a125da35",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java::readProposedR344": "4a689769594d8314352c39420ae514e2a125da35",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java::register": "4a689769594d8314352c39420ae514e2a125da35",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java::requireProposedR344": "4a689769594d8314352c39420ae514e2a125da35",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java::commitPreparedCandidateCP5": "0ef6183fee285e7f915e7404d80016ddbb2a3ab3",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ColdRebirthR34.java::prepare": "0f9cb5a03505559ca086b2d2456f22512d6cef33",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ColdRebirthR34.java::requireParent": "0f9cb5a03505559ca086b2d2456f22512d6cef33",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ColdRebirthR34.java::step": "0f9cb5a03505559ca086b2d2456f22512d6cef33"
+      },
+      "positive": [
+        "field211-b05-family-resume-valid.json"
+      ],
+      "sourceCommit": "9b42643780d0b03c90306eda522be5fa26267037"
+    },
+    "R344-029": {
+      "batch": "B05",
+      "negative": [
+        "b05-continuous-epoch-reject.json"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/r952/HistoryContinuityR341.java::gap": "2c1838bd6eab63907205354361732aa1b3c27cf7",
+        "app/src/main/java/com/ethk3/novaonepro/r952/HistoryContinuityR341.java::inspect": "2c1838bd6eab63907205354361732aa1b3c27cf7",
+        "app/src/main/java/com/ethk3/novaonepro/r952/LongScaleCountsR80.java::append": "7a9b05a9b8051f482d75ec117863d0e4d1bfdbde",
+        "app/src/main/java/com/ethk3/novaonepro/r952/LongScaleCountsR80.java::restore": "7a9b05a9b8051f482d75ec117863d0e4d1bfdbde",
+        "app/src/main/java/com/ethk3/novaonepro/r952/LongScaleSummaryR80.java::commit": "69eff11f1393f05681cdc52426af7bd6a37832fc",
+        "app/src/main/java/com/ethk3/novaonepro/r952/LongScaleSummaryR80.java::lateGapPredecessor": "69eff11f1393f05681cdc52426af7bd6a37832fc",
+        "app/src/main/java/com/ethk3/novaonepro/r952/LongScaleSummaryR80.java::prepare": "69eff11f1393f05681cdc52426af7bd6a37832fc",
+        "app/src/main/java/com/ethk3/novaonepro/r952/LongScaleSummaryR80.java::publishAvailability": "69eff11f1393f05681cdc52426af7bd6a37832fc"
+      },
+      "positive": [
+        "b05-continuous-epoch-valid.json"
+      ],
+      "sourceCommit": "9b42643780d0b03c90306eda522be5fa26267037"
+    },
+    "R344-030": {
+      "batch": "B06",
+      "negative": [
+        "b06-exact-rule-reject.json"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/ResearchTaskQueueR967.java::claimFor": "0327670c7dc83aa10a4cc4ad5bb7889040070ada",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchTaskQueueR967.java::enqueue": "0327670c7dc83aa10a4cc4ad5bb7889040070ada",
+        "app/src/main/java/com/ethk3/novaonepro/r952/TrainingRecoveryR343.java::commit": "4a6baeabd28cc4a3c5ca73f502ac658a6ba8eb5e",
+        "app/src/main/java/com/ethk3/novaonepro/r952/TrainingRecoveryR343.java::drainOne": "4a6baeabd28cc4a3c5ca73f502ac658a6ba8eb5e",
+        "app/src/main/java/com/ethk3/novaonepro/r952/TrainingRecoveryR343.java::known": "4a6baeabd28cc4a3c5ca73f502ac658a6ba8eb5e",
+        "app/src/main/java/com/ethk3/novaonepro/r952/TrainingRecoveryR343.java::verifyAndResume": "4a6baeabd28cc4a3c5ca73f502ac658a6ba8eb5e"
+      },
+      "positive": [
+        "b06-exact-rule-valid.json"
+      ],
+      "sourceCommit": "26ce7a21062e3b5e2b7755317184db90d716713a"
+    },
+    "R344-031": {
+      "batch": "B06",
+      "negative": [
+        "field211-b06-train-lineage-reject.json"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java::commitDevelopmentFreezeCP8": "3e805059fde8c393f185731993609e2ff9db1bba",
+        "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java::prepareDevelopmentFreezeCP8": "3e805059fde8c393f185731993609e2ff9db1bba",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchEvaluationRunR967.java::registerDevelopmentCP8": "d0e8ce9b03fdf095195790002c1872a05f794c2a",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchLearningContinuityR912.java::pulse": "0dd5c679d7d8653047790a1f82e866603c4afbfe",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchLearningContinuityR912.java::runLane": "0dd5c679d7d8653047790a1f82e866603c4afbfe",
+        "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java::numericalComputeDeadlineCP12": "f30f0fdc775f2f23e2321101f11ff4e8cd5593a0",
+        "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java::prepareBatch": "f30f0fdc775f2f23e2321101f11ff4e8cd5593a0",
+        "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentTrainerCP9.java::restore": "76b1e4301748eaadac29435cf660881cb4144d8e",
+        "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentTrainerCP9.java::step": "76b1e4301748eaadac29435cf660881cb4144d8e",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java::maintain": "4a689769594d8314352c39420ae514e2a125da35",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java::register": "4a689769594d8314352c39420ae514e2a125da35",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java::advanceDirectorSlotCP12": "0ef6183fee285e7f915e7404d80016ddbb2a3ab3",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java::commitCandidateBatchCP11": "0ef6183fee285e7f915e7404d80016ddbb2a3ab3",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java::pulse": "0ef6183fee285e7f915e7404d80016ddbb2a3ab3",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java::advanceTrainingSlotCP11": "a3d1548d3f172787dee413f78cff44d4f07a47d1",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java::claimDevelopmentR344": "a3d1548d3f172787dee413f78cff44d4f07a47d1",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java::drainTrainingKindR65": "a3d1548d3f172787dee413f78cff44d4f07a47d1",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java::retryInfrastructureCP12": "a3d1548d3f172787dee413f78cff44d4f07a47d1",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java::observeCommittedDevelopmentR344": "36736c8b27b499e87d22eb25a7feb8e78a8792b0",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java::runModernContinuity": "36736c8b27b499e87d22eb25a7feb8e78a8792b0"
+      },
+      "positive": [
+        "field211-b06-train-lineage-valid.json"
+      ],
+      "sourceCommit": "26ce7a21062e3b5e2b7755317184db90d716713a"
+    },
+    "R344-032": {
+      "batch": "B07",
+      "negative": [
+        "field211-b07-creation-routes-reject.json"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/r952/CandidateCompilerR952.java::compile": "0915b51f693d32c2435b0a1c3fc55abe889277db",
+        "app/src/main/java/com/ethk3/novaonepro/r952/CreationChangeKindR343.java::receipt": "5f782bf833d48e4525ca91e2aa937620894afde9",
+        "app/src/main/java/com/ethk3/novaonepro/r952/CreationChangeKindR343.java::shapeObject": "5f782bf833d48e4525ca91e2aa937620894afde9",
+        "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java::drainActionCP12": "12014f5ed6a75075c94c2b767582f5bfb41f8054",
+        "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java::exactRegistry": "12014f5ed6a75075c94c2b767582f5bfb41f8054",
+        "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java::readProposal": "12014f5ed6a75075c94c2b767582f5bfb41f8054",
+        "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java::registry": "12014f5ed6a75075c94c2b767582f5bfb41f8054",
+        "app/src/main/java/com/ethk3/novaonepro/r952/MutationGraphCP12.java::propose": "88b27c74ab5fd26815aab565327f4c32a0c2bdc6",
+        "app/src/main/java/com/ethk3/novaonepro/r952/MutationGraphCP12.java::verifyParentGraphs": "88b27c74ab5fd26815aab565327f4c32a0c2bdc6"
+      },
+      "positive": [
+        "field211-b07-creation-routes-valid.json"
+      ],
+      "sourceCommit": "15c268b6f8a4fbb2325d725c6c38e20440d928f2"
+    },
+    "R344-033": {
+      "batch": "B07",
+      "negative": [
+        "b07-typed-transfer-reject.json"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomPublicationStoreR31.java::prepareRuleWrite": "a7e4127b11bf904826a96e70e3fd564cda46317e",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomPublicationStoreR31.java::publishRuleR342": "a7e4127b11bf904826a96e70e3fd564cda46317e",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomPublicationStoreR31.java::readRulesR342": "a7e4127b11bf904826a96e70e3fd564cda46317e",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomPublicationStoreR31.java::scanRules": "a7e4127b11bf904826a96e70e3fd564cda46317e",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomWorldR27.java::publishRuleR342": "949f8b975d8ee495390b76bb2ecb522943bb8f27",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchConsumptionStoreR31.java::completeRuleUseWithinR342": "4feb54e250ea175d6ca96b66451e5bb6c6e082e5",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchConsumptionStoreR31.java::typedRuleReportR343": "4feb54e250ea175d6ca96b66451e5bb6c6e082e5",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java::appendBudgetReceipt": "1b649df7d25c646f41206e6d8304d56bcd5bb5b4",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java::proposeRuleR342": "1b649df7d25c646f41206e6d8304d56bcd5bb5b4",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java::stageRuleTransferR342": "1b649df7d25c646f41206e6d8304d56bcd5bb5b4",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/TypedGenerationRuleR342.java::induct": "a0255e5176b4d535ad251ba1b948b460c335b7d9",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/TypedGenerationRuleR342.java::instantiate": "a0255e5176b4d535ad251ba1b948b460c335b7d9"
+      },
+      "positive": [
+        "b07-typed-transfer-valid.json"
+      ],
+      "sourceCommit": "15c268b6f8a4fbb2325d725c6c38e20440d928f2"
+    },
+    "R344-034": {
+      "batch": "B07",
+      "negative": [
+        "b07-rolling-reject.json"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/ResearchTaskQueueR967.java::claimFor": "0327670c7dc83aa10a4cc4ad5bb7889040070ada",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchTaskQueueR967.java::complete": "0327670c7dc83aa10a4cc4ad5bb7889040070ada",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchTaskQueueR967.java::owns": "0327670c7dc83aa10a4cc4ad5bb7889040070ada",
+        "app/src/main/java/com/ethk3/novaonepro/r952/RollingFrozenPublisherR343.java::commit": "07181669fc15575315a32f85501b4d1e2a68be3c",
+        "app/src/main/java/com/ethk3/novaonepro/r952/RollingFrozenPublisherR343.java::planOne": "07181669fc15575315a32f85501b4d1e2a68be3c",
+        "app/src/main/java/com/ethk3/novaonepro/r952/RollingFrozenPublisherR343.java::prepare": "07181669fc15575315a32f85501b4d1e2a68be3c",
+        "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java::planCandidate": "0c38922edbf53a99bbec45c60137ce194751b977",
+        "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java::settled": "0c38922edbf53a99bbec45c60137ce194751b977",
+        "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java::trainSlice": "0c38922edbf53a99bbec45c60137ce194751b977",
+        "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java::verifySourceR343": "0c38922edbf53a99bbec45c60137ce194751b977"
+      },
+      "positive": [
+        "b07-rolling-valid.json"
+      ],
+      "sourceCommit": "15c268b6f8a4fbb2325d725c6c38e20440d928f2"
+    },
+    "R344-035": {
+      "batch": "B07",
+      "negative": [
+        "b07-original-teacher-reject.json"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/CapabilityNeedDiagnosticsR335.java::assess": "31dafe3a43cd5d2a52fe95b7e260a63b97e7f793",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/FamilyRegistryR26.java::bindLegacyTeacher": "9b67aaa3becf451be72d6d667a3df1b0b9cb0319",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/FamilyRegistryR26.java::originalTeacherDependencyR344": "9b67aaa3becf451be72d6d667a3df1b0b9cb0319",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/FamilyRegistryR26.java::originalTeacherEvidenceR344": "9b67aaa3becf451be72d6d667a3df1b0b9cb0319",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/FoundryCampaignR26.java::step": "777129b3e8e4d158fd197b6207ffdc583fcbf83f",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportObjectIndexR30.java::buildProductionR31": "709905dd51c5d2aeae8c976de980daf116adc7ed",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportObjectIndexR30.java::capabilityStagesR344": "709905dd51c5d2aeae8c976de980daf116adc7ed"
+      },
+      "positive": [
+        "b07-original-teacher-valid.json"
+      ],
+      "sourceCommit": "15c268b6f8a4fbb2325d725c6c38e20440d928f2"
+    },
+    "R344-036": {
+      "batch": "B08",
+      "negative": [
+        "b08-r344-036-reject.json"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetRuntimeR30.java::appendOptimizer": "9ac64ef567c717594afa43d46659a568814478c5",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetRuntimeR30.java::appendPositionInputs": "9ac64ef567c717594afa43d46659a568814478c5",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetRuntimeR30.java::step": "9ac64ef567c717594afa43d46659a568814478c5",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetStoreR30.java::publicationModelR31": "0ad12954a46eee183819c52b219f445a2170575c",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelSurfaceStoreR30.java::bindHistorical": "1879a1b9eefe1d2227c8ea6b76b16099a4bf9451",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelSurfaceStoreR30.java::calls": "1879a1b9eefe1d2227c8ea6b76b16099a4bf9451",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelSurfaceStoreR30.java::prepareLive": "1879a1b9eefe1d2227c8ea6b76b16099a4bf9451",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputContextR33.java::acquire": "6c9295871875df563e324f87c00705601799a9b6",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java::step": "077248a527c8fecfc1f5fba984034b93d6b25b46"
+      },
+      "positive": [
+        "b08-r344-036-valid.json"
+      ],
+      "sourceCommit": "06c89558eae6c310cde5d1dd393a923b60a2d898"
+    },
+    "R344-037": {
+      "batch": "B08",
+      "negative": [
+        "field211-b08-next-use-reject.json"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java::stepBirth": "9737683c4d50f27fb09787a31eb0427fb038219e",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java::allocationReadbackR335": "1b649df7d25c646f41206e6d8304d56bcd5bb5b4",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java::appendAppliedR335": "1b649df7d25c646f41206e6d8304d56bcd5bb5b4",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java::appendNextUseR344": "1b649df7d25c646f41206e6d8304d56bcd5bb5b4"
+      },
+      "positive": [
+        "field211-b08-next-use-valid.json"
+      ],
+      "sourceCommit": "06c89558eae6c310cde5d1dd393a923b60a2d898"
+    },
+    "R344-038": {
+      "batch": "B08",
+      "negative": [
+        "b08-r344-038-reject.json"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/LegacyGenerationR26.java::bind": "a36062c60f152ef61372808570a345c903038f18",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/LegacyGenerationR26.java::compute": "a36062c60f152ef61372808570a345c903038f18",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixResearchR30R1.java::produceOrdinary": "c5367ebd7dbec897a625a179a3d4a90468203007",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixResearchR30R1.java::step": "c5367ebd7dbec897a625a179a3d4a90468203007",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixSnapshotSU2.java::capture": "1edf9f3be7d6e3321fbb6c55ebebe2f0618c981f",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixSnapshotSU2.java::completedF15": "1edf9f3be7d6e3321fbb6c55ebebe2f0618c981f",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixStoreSU2.java::maintain": "216ffb1b91e69160fa47f470474d48ab5afabc33",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixTensorR30R1.java::append": "9452759d1a1dc46adc96417a915ddd7bc4821c72",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java::paired": "17a51d10a1fb20adb0da5899248e2f810e9f8397"
+      },
+      "positive": [
+        "b08-r344-038-valid.json"
+      ],
+      "sourceCommit": "06c89558eae6c310cde5d1dd393a923b60a2d898"
+    },
+    "R344-039": {
+      "batch": "B08",
+      "negative": [
+        "chart-ui-frames-rejections.json"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/ChartsActivityR83.java::addPanel": "bdcf9116d08ff952d8da9a91993a6ce2e3dbb35a",
+        "app/src/main/java/com/ethk3/novaonepro/ChartsActivityR83.java::load": "bdcf9116d08ff952d8da9a91993a6ce2e3dbb35a",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchTablesActivityR31.java::load": "21737276af0cf124e14eae20d629ac1a01bfd083",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchTablesActivityR31.java::onCreate": "21737276af0cf124e14eae20d629ac1a01bfd083",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchTablesActivityR31.java::showContents": "21737276af0cf124e14eae20d629ac1a01bfd083",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchVisualDataR82.java::canDraw": "12d97c5954fe246089fdd99e155483f53156a833",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchVisualDataR82.java::drawableSample": "12d97c5954fe246089fdd99e155483f53156a833",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchActivityR30R1.java::addPanel": "8bfc142613d419e6171c6ad3996e9f4258534045",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ResearchChartViewR82.java::drawnDataElements": "c20db259292e76e8a4863cdf31b15b701e5467d6",
+        "app/src/main/java/com/ethk3/novaonepro/r952/ResearchChartViewR82.java::onDraw": "c20db259292e76e8a4863cdf31b15b701e5467d6",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchTableAdaptersR30R1.java::readPageR31": "feaa251e68fbf597c313016e2b17dcb61ee4c5db"
+      },
+      "positive": [
+        "chart-ui-frames.jsonl",
+        "table-page-navigation.jsonl"
+      ],
+      "sourceCommit": "06c89558eae6c310cde5d1dd393a923b60a2d898"
+    },
+    "R344-040": {
+      "batch": "B08",
+      "negative": [
+        "b08-r344-040-reject.json"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchProvenanceGraphR30R1.java::appendRealAttributionR343": "bf5494cc73bea3c9041b4b6ae5add264c988b986"
+      },
+      "positive": [
+        "b08-r344-040-valid.json"
+      ],
+      "sourceCommit": "06c89558eae6c310cde5d1dd393a923b60a2d898"
+    },
+    "R344-041": {
+      "batch": "B08",
+      "negative": [
+        "b08-r344-041-reject.json"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ImprovementStoreR31.java::commitWithCheckpoint": "a1e3e4a1af5160b891ddc7ec0de8fc42bf300e61",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ImprovementStoreR31.java::startClock": "a1e3e4a1af5160b891ddc7ec0de8fc42bf300e61",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java::stored": "077248a527c8fecfc1f5fba984034b93d6b25b46",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStudyTaskR30R1.java::advanceWithCost": "36292aae9f7727ec0553735612d4d742973e396e"
+      },
+      "positive": [
+        "b08-r344-041-valid.json"
+      ],
+      "sourceCommit": "06c89558eae6c310cde5d1dd393a923b60a2d898"
+    },
+    "R344-042": {
+      "batch": "B08",
+      "negative": [
+        "b08-r344-042-reject.json"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java::confirmationPointR11": "077248a527c8fecfc1f5fba984034b93d6b25b46",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java::stored": "077248a527c8fecfc1f5fba984034b93d6b25b46"
+      },
+      "positive": [
+        "b08-r344-042-valid.json"
+      ],
+      "sourceCommit": "06c89558eae6c310cde5d1dd393a923b60a2d898"
+    },
+    "R344-043": {
+      "batch": "B09",
+      "negative": [
+        "field211-b09-mainline-settle-reject.json",
+        "field211-b09-registry-errors.json"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/CandidateCalibrationR932.java::captureOrPredict": "13779beb35b2dfc5bbeaa8a249aeab388a5f7bf7",
+        "app/src/main/java/com/ethk3/novaonepro/CandidateCalibrationR932.java::fitModel": "13779beb35b2dfc5bbeaa8a249aeab388a5f7bf7",
+        "app/src/main/java/com/ethk3/novaonepro/CertificateBundleServiceR929.java::evaluateCp4": "efdc9ea2e3ab4773b884a0cd4dfbcc8da5f739d9",
+        "app/src/main/java/com/ethk3/novaonepro/CertifiedPredictionR974.java::prepare": "39128f2a5c7d88a920da254df8275d56e61dce9d",
+        "app/src/main/java/com/ethk3/novaonepro/DecisionGateEngine.java::decideV51B12": "e9669775a783ff8dccfbfacbc1e9f4b6d2908d42",
+        "app/src/main/java/com/ethk3/novaonepro/FixedWindowCertificatePublisherR932.java::maintain": "741bbc6882f0c82a32bce0e2adf6e6ed46e74744",
+        "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java::captureOneCP12": "3e805059fde8c393f185731993609e2ff9db1bba",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchGatePlanR967.java::acceptsCalibrationCodec": "89e7d8c0e9dd8e2379271390e4622d004321a4a6",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchGatePlanR967.java::registerFormalExperiment": "89e7d8c0e9dd8e2379271390e4622d004321a4a6",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchPlatformStoreR929.java::authorizeCurrent": "82eabe7dac4b8a1d1be37ec4d291de474dfad76a",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchPlatformStoreR929.java::authorizeStored": "82eabe7dac4b8a1d1be37ec4d291de474dfad76a",
+        "app/src/main/java/com/ethk3/novaonepro/ResearchPlatformStoreR929.java::outsideCertificateIssueRange": "82eabe7dac4b8a1d1be37ec4d291de474dfad76a",
+        "app/src/main/java/com/ethk3/novaonepro/UnifiedResearchChoiceR932.java::freeze": "bd1a4555e425761b411e564c23c007d690240ec1",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java::checkRegistryRead": "8733a3dc654db43099f5f854614e2e33bfbde823",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java::report": "8733a3dc654db43099f5f854614e2e33bfbde823"
+      },
+      "positive": [
+        "field211-b09-mainline-settle-valid.json",
+        "field211-b09-registry-valid.json"
+      ],
+      "sourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22"
+    },
+    "R344-043-S01": {
+      "batch": "B09",
+      "negative": [
+        "field211-b09-registry-errors.json"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java::checkRegistryRead": "8733a3dc654db43099f5f854614e2e33bfbde823",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java::report": "8733a3dc654db43099f5f854614e2e33bfbde823"
+      },
+      "parent": "R344-043",
+      "positive": [
+        "field211-b09-registry-valid.json"
+      ],
+      "sourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22"
+    },
+    "R344-044": {
+      "batch": "B09",
+      "negative": [
+        "field211-b09-factory-reject.json"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java::afterFactory": "8733a3dc654db43099f5f854614e2e33bfbde823",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java::beforeFactory": "8733a3dc654db43099f5f854614e2e33bfbde823",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactoryCapabilityExperimentR31.java::step": "a8d62c363b3b0bf8c279d9aee1d1c813ab5370e2",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactoryCapabilityExperimentR31.java::summary": "a8d62c363b3b0bf8c279d9aee1d1c813ab5370e2",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ImprovementStoreR31.java::prepareAt": "a1e3e4a1af5160b891ddc7ec0de8fc42bf300e61"
+      },
+      "positive": [
+        "field211-b09-factory-valid.json"
+      ],
+      "sourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22"
+    },
+    "R344-045": {
+      "batch": "B10",
+      "negative": [
+        "field211-b10-metric-layers-reject.json",
+        "m05-opportunity-reconciliation-rejections.json"
+      ],
+      "owners": {
+        "app/src/main/java/com/ethk3/novaonepro/ReportCheckRegistryCP12.java::checks": "58391e907893c5a41f9407f0664129cf1c6084d0",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricDefinitionsR29.java::r31Definitions": "d2593c3749b1659b283977782e632b1872fbc067",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricEvaluatorR29.java::evaluateCurrentR31": "2dc6829c2b2d17deec78b118242e9492855f31ce",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricEvaluatorR29.java::predictionOpportunityTiming": "2dc6829c2b2d17deec78b118242e9492855f31ce",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricEvaluatorR29.java::timeline": "2dc6829c2b2d17deec78b118242e9492855f31ce",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportObjectIndexR30.java::buildProductionR31": "709905dd51c5d2aeae8c976de980daf116adc7ed",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportR29.java::chapters": "209ef63a6ca24ce92df7f1f8ef2cb61cb69245f3",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportR29.java::document": "209ef63a6ca24ce92df7f1f8ef2cb61cb69245f3",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportR29.java::m05TimingSummaryR344": "209ef63a6ca24ce92df7f1f8ef2cb61cb69245f3",
+        "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportR29.java::metricStatusLayersR344": "209ef63a6ca24ce92df7f1f8ef2cb61cb69245f3"
+      },
+      "positive": [
+        "field211-b10-metric-layers-valid.json",
+        "m05-opportunity-reconciliation.jsonl"
+      ],
+      "sourceCommit": "4a6c4290d786b9e8f122982ba82d16ecdf4569b6"
+    }
+  },
+  "priorSeal": "e672352fe27fcca5ea0e9be1647fbf4d986141865e815bc3d1729d4dc4a646d2",
+  "published": {
+    "B00": {
+      "apkSha256": "eae8de644abf813991ae46bd84a30ac963a98cdb8dc44207e344c295c7206fc9",
+      "bytes": 29940896,
+      "certificateSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+      "downloadCommand": [
+        "curl",
+        "--fail",
+        "--silent",
+        "--show-error",
+        "--location",
+        "--retry",
+        "3",
+        "--max-time",
+        "120",
+        "--output",
+        "/tmp/b11-reopened-release-history-oqqia6m_/STARCORE-R342-577311220-fca1560f9419-release.apk",
+        "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B01-fca1560f9419/STARCORE-R342-577311220-fca1560f9419-release.apk"
+      ],
+      "downloadExitCode": 0,
+      "sourceCommit": "fca1560f941925e306a2a621e71edab0c353e1ea",
+      "sourceTree": "7023323a476ec239b9d12195fe5bae7c73423521",
+      "url": "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B01-fca1560f9419/STARCORE-R342-577311220-fca1560f9419-release.apk",
+      "versionCode": 577311220
+    },
+    "B01": {
+      "apkSha256": "ea1a52141c0b216791ee81a688e2a9b020afed15bbba0c987c375762f590d141",
+      "bytes": 29959875,
+      "certificateSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+      "dispatchCommit": "2dc219f0e162b2c52c7c6eb1bb755f901af196e3",
+      "downloadCommand": [
+        "curl",
+        "--fail",
+        "--silent",
+        "--show-error",
+        "--location",
+        "--retry",
+        "3",
+        "--max-time",
+        "120",
+        "--output",
+        "/tmp/b11-reopened-release-history-oqqia6m_/STARCORE-R342-577311230-a10c787ca9c0-release.apk",
+        "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B02-a10c787ca9c0/STARCORE-R342-577311230-a10c787ca9c0-release.apk"
+      ],
+      "downloadExitCode": 0,
+      "originalWorkflowStatus": "failure",
+      "publicationDispatchCommit": "afa0bae96305303749bdd06c2e04af53757049aa",
+      "publicationRun": "46718626222",
+      "runCommand": [
+        "gh",
+        "api",
+        "repos/gtt46461-star/starcore-public-build/actions/runs/46716816952"
+      ],
+      "sourceCommit": "a10c787ca9c00131a24b27bf2ec02e89fcdbc80a",
+      "sourceTree": "2e2717ed3dbb59681196266afed926014605e3f0",
+      "url": "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B02-a10c787ca9c0/STARCORE-R342-577311230-a10c787ca9c0-release.apk",
+      "versionCode": 577311230,
+      "workflowStatus": "success"
+    },
+    "B02": {
+      "apkSha256": "0ee5c1ecb20c768dfa3612662381d813c4ca20cae409b21737d06fc9ed7cdf5b",
+      "bytes": 29999283,
+      "certificateSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+      "dispatchCommit": "b0cb89238576484397b9e2ca7ef2ef18a1321b69",
+      "downloadCommand": [
+        "curl",
+        "--fail",
+        "--silent",
+        "--show-error",
+        "--location",
+        "--retry",
+        "3",
+        "--max-time",
+        "120",
+        "--output",
+        "/tmp/b11-reopened-release-history-oqqia6m_/STARCORE-R342-577311238-2dee8485f564-release.apk",
+        "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B03-2dee8485f564/STARCORE-R342-577311238-2dee8485f564-release.apk"
+      ],
+      "downloadExitCode": 0,
+      "originalWorkflowStatus": "success",
+      "publicationDispatchCommit": "b0cb89238576484397b9e2ca7ef2ef18a1321b69",
+      "publicationRun": "46786133341",
+      "runCommand": [
+        "gh",
+        "api",
+        "repos/gtt46461-star/starcore-public-build/actions/runs/46786133341"
+      ],
+      "sourceCommit": "2dee8485f564198ce3e99e027ff2bc3949b91628",
+      "sourceTree": "f08ed61e8039d930a3b6aade4ba4c6e3a49a79b5",
+      "url": "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B03-2dee8485f564/STARCORE-R342-577311238-2dee8485f564-release.apk",
+      "versionCode": 577311238,
+      "workflowStatus": "success"
+    },
+    "B03": {
+      "apkSha256": "81d33cb91ab2f5e77dd9ae449d35f6eab3b9723e2b3beda0c05ab7749ce3793f",
+      "bytes": 30017734,
+      "certificateSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+      "dispatchCommit": "ea17aea51f3dda06eb8655c7a6432681b3a62be6",
+      "downloadCommand": [
+        "curl",
+        "--fail",
+        "--silent",
+        "--show-error",
+        "--location",
+        "--retry",
+        "3",
+        "--max-time",
+        "120",
+        "--output",
+        "/tmp/b11-reopened-release-history-oqqia6m_/STARCORE-R342-577311245-3250913a6a89-release.apk",
+        "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B04-3250913a6a89/STARCORE-R342-577311245-3250913a6a89-release.apk"
+      ],
+      "downloadExitCode": 0,
+      "originalWorkflowStatus": "success",
+      "publicationDispatchCommit": "ea17aea51f3dda06eb8655c7a6432681b3a62be6",
+      "publicationRun": "46830949278",
+      "runCommand": [
+        "gh",
+        "api",
+        "repos/gtt46461-star/starcore-public-build/actions/runs/46830949278"
+      ],
+      "sourceCommit": "3250913a6a89e7e5481a3dcabc854cbb18501a09",
+      "sourceTree": "66132472ed8b2d3929c83617c806d9618500a583",
+      "url": "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B04-3250913a6a89/STARCORE-R342-577311245-3250913a6a89-release.apk",
+      "versionCode": 577311245,
+      "workflowStatus": "success"
+    },
+    "B04": {
+      "apkSha256": "2e844c04b3fc9a0133947cf2c76fec9771c634462d4483725a2be9601ef550ef",
+      "bytes": 30044112,
+      "certificateSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+      "dispatchCommit": "de01ecd5080a374f1eee59fc0e528328cfd7244b",
+      "downloadCommand": [
+        "curl",
+        "--fail",
+        "--silent",
+        "--show-error",
+        "--location",
+        "--retry",
+        "3",
+        "--max-time",
+        "120",
+        "--output",
+        "/tmp/b11-reopened-release-history-oqqia6m_/STARCORE-R342-577311251-1875ff47ff61-release.apk",
+        "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B05-1875ff47ff61/STARCORE-R342-577311251-1875ff47ff61-release.apk"
+      ],
+      "downloadExitCode": 0,
+      "originalWorkflowStatus": "success",
+      "publicationDispatchCommit": "de01ecd5080a374f1eee59fc0e528328cfd7244b",
+      "publicationRun": "46909920628",
+      "runCommand": [
+        "gh",
+        "api",
+        "repos/gtt46461-star/starcore-public-build/actions/runs/46909920628"
+      ],
+      "sourceCommit": "1875ff47ff61c87ba2338dd2f19681077f15a752",
+      "sourceTree": "43b3bc73fdbfa1f06cca4af36bdf9b971c0ecb8e",
+      "url": "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B05-1875ff47ff61/STARCORE-R342-577311251-1875ff47ff61-release.apk",
+      "versionCode": 577311251,
+      "workflowStatus": "success"
+    },
+    "B05": {
+      "apkSha256": "6da7dd41b4c27354d00d9cd0d10b15fdce8487f8e8df29a29a1a75da6a0a6587",
+      "bytes": 30049412,
+      "certificateSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+      "dispatchCommit": "ac6c2fd504725d5a8f5b71a7b8e65ba5c9dcb843",
+      "downloadCommand": [
+        "curl",
+        "--fail",
+        "--silent",
+        "--show-error",
+        "--location",
+        "--retry",
+        "3",
+        "--max-time",
+        "120",
+        "--output",
+        "/tmp/b11-reopened-release-history-oqqia6m_/STARCORE-R342-577311255-9b42643780d0-release.apk",
+        "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B06-9b42643780d0/STARCORE-R342-577311255-9b42643780d0-release.apk"
+      ],
+      "downloadExitCode": 0,
+      "originalWorkflowStatus": "success",
+      "publicationDispatchCommit": "ac6c2fd504725d5a8f5b71a7b8e65ba5c9dcb843",
+      "publicationRun": "46972851389",
+      "runCommand": [
+        "gh",
+        "api",
+        "repos/gtt46461-star/starcore-public-build/actions/runs/46972851389"
+      ],
+      "sourceCommit": "9b42643780d0b03c90306eda522be5fa26267037",
+      "sourceTree": "554a69bb5ed09bf3bf6c87981c4fcb991bb20356",
+      "url": "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B06-9b42643780d0/STARCORE-R342-577311255-9b42643780d0-release.apk",
+      "versionCode": 577311255,
+      "workflowStatus": "success"
+    },
+    "B06": {
+      "apkSha256": "ebb0d5b5ae5544945133b6c52f919b8980ef46c1ebb223cec9b7a678612be3e6",
+      "bytes": 30052496,
+      "certificateSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+      "dispatchCommit": "d119ac9d54cbe3c890ad9b43c3364269d63686c1",
+      "downloadCommand": [
+        "curl",
+        "--fail",
+        "--silent",
+        "--show-error",
+        "--location",
+        "--retry",
+        "3",
+        "--max-time",
+        "120",
+        "--output",
+        "/tmp/b11-reopened-release-history-oqqia6m_/STARCORE-R342-577311262-26ce7a21062e-release.apk",
+        "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B07-26ce7a21062e/STARCORE-R342-577311262-26ce7a21062e-release.apk"
+      ],
+      "downloadExitCode": 0,
+      "originalWorkflowStatus": "success",
+      "publicationDispatchCommit": "d119ac9d54cbe3c890ad9b43c3364269d63686c1",
+      "publicationRun": "47092163315",
+      "runCommand": [
+        "gh",
+        "api",
+        "repos/gtt46461-star/starcore-public-build/actions/runs/47092163315"
+      ],
+      "sourceCommit": "26ce7a21062e3b5e2b7755317184db90d716713a",
+      "sourceTree": "4bb126f2fa342c5fa2accf786e897e23b9abd4fa",
+      "url": "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B07-26ce7a21062e/STARCORE-R342-577311262-26ce7a21062e-release.apk",
+      "versionCode": 577311262,
+      "workflowStatus": "success"
+    },
+    "B07": {
+      "apkSha256": "770fbe4d11726a348d52e04e1bd02ba52dc8b5b8bef9c094a32e3822a5b0c27f",
+      "bytes": 30060995,
+      "certificateSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+      "dispatchCommit": "d4591217e369e5f9c3044212a82b40142ebfb50b",
+      "downloadCommand": [
+        "curl",
+        "--fail",
+        "--silent",
+        "--show-error",
+        "--location",
+        "--retry",
+        "3",
+        "--max-time",
+        "120",
+        "--output",
+        "/tmp/b11-reopened-release-history-oqqia6m_/STARCORE-R342-577311268-15c268b6f8a4-release.apk",
+        "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B08-15c268b6f8a4/STARCORE-R342-577311268-15c268b6f8a4-release.apk"
+      ],
+      "downloadExitCode": 0,
+      "originalWorkflowStatus": "failure",
+      "publicationDispatchCommit": "76ee098698e4d2690b78b47d9a1d54bfad2c07c4",
+      "publicationRun": "47184620034",
+      "runCommand": [
+        "gh",
+        "api",
+        "repos/gtt46461-star/starcore-public-build/actions/runs/47158586910"
+      ],
+      "sourceCommit": "15c268b6f8a4fbb2325d725c6c38e20440d928f2",
+      "sourceTree": "9a183e7bab421b1739235b845dc0a61d94de79d6",
+      "url": "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B08-15c268b6f8a4/STARCORE-R342-577311268-15c268b6f8a4-release.apk",
+      "versionCode": 577311268,
+      "workflowStatus": "success"
+    },
+    "B08": {
+      "apkSha256": "d64764d99f7f8a7a4d1b2067673448ddcbad3c96cc59129db7a9d0039b0d6169",
+      "bytes": 30076185,
+      "certificateSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+      "dispatchCommit": "e15b729eb09f144fd460fab4705dbead8982d8d1",
+      "downloadCommand": [
+        "curl",
+        "--fail",
+        "--silent",
+        "--show-error",
+        "--location",
+        "--retry",
+        "3",
+        "--max-time",
+        "120",
+        "--output",
+        "/tmp/b11-reopened-release-history-oqqia6m_/STARCORE-R342-577311274-06c89558eae6-release.apk",
+        "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B09-06c89558eae6/STARCORE-R342-577311274-06c89558eae6-release.apk"
+      ],
+      "downloadExitCode": 0,
+      "originalWorkflowStatus": "success",
+      "publicationDispatchCommit": "e15b729eb09f144fd460fab4705dbead8982d8d1",
+      "publicationRun": "47244818428",
+      "runCommand": [
+        "gh",
+        "api",
+        "repos/gtt46461-star/starcore-public-build/actions/runs/47244818428"
+      ],
+      "sourceCommit": "06c89558eae6c310cde5d1dd393a923b60a2d898",
+      "sourceTree": "fc261a2852252aa780571665fe5b56aeea580dc8",
+      "url": "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B09-06c89558eae6/STARCORE-R342-577311274-06c89558eae6-release.apk",
+      "versionCode": 577311274,
+      "workflowStatus": "success"
+    },
+    "B09": {
+      "apkSha256": "2efbf95b1c10d3edd02c496616236a830dcda90554f7496de6a3d60d3774d9e5",
+      "bytes": 30079635,
+      "certificateSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+      "dispatchCommit": "f7b6bb92bf92b95ffdf206918914cd1737fb4472",
+      "downloadCommand": [
+        "curl",
+        "--fail",
+        "--silent",
+        "--show-error",
+        "--location",
+        "--retry",
+        "3",
+        "--max-time",
+        "120",
+        "--output",
+        "/tmp/b11-reopened-release-history-oqqia6m_/STARCORE-R342-577311287-66c21a05352e-release.apk",
+        "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B10-66c21a05352e/STARCORE-R342-577311287-66c21a05352e-release.apk"
+      ],
+      "downloadExitCode": 0,
+      "originalWorkflowStatus": "success",
+      "publicationDispatchCommit": "f7b6bb92bf92b95ffdf206918914cd1737fb4472",
+      "publicationRun": "47339805769",
+      "runCommand": [
+        "gh",
+        "api",
+        "repos/gtt46461-star/starcore-public-build/actions/runs/47339805769"
+      ],
+      "sourceCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+      "sourceTree": "747be32b369ddc90178533d49b6c615ff1494d8d",
+      "url": "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B10-66c21a05352e/STARCORE-R342-577311287-66c21a05352e-release.apk",
+      "versionCode": 577311287,
+      "workflowStatus": "success"
+    },
+    "B10": {
+      "apkSha256": "a725fd3ceec058a3143824170178be7ca01723a89884a67f18ac97000b507300",
+      "bytes": 30084857,
+      "certificateSha256": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+      "dispatchCommit": "af643f563300b32e6c0f7b407f43e60bb0e634d9",
+      "downloadCommand": [
+        "curl",
+        "--fail",
+        "--silent",
+        "--show-error",
+        "--location",
+        "--retry",
+        "3",
+        "--max-time",
+        "120",
+        "--output",
+        "/tmp/b11-reopened-release-history-oqqia6m_/STARCORE-R342-577311292-4a6c4290d786-release.apk",
+        "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B11-4a6c4290d786/STARCORE-R342-577311292-4a6c4290d786-release.apk"
+      ],
+      "downloadExitCode": 0,
+      "originalWorkflowStatus": "success",
+      "publicationDispatchCommit": "af643f563300b32e6c0f7b407f43e60bb0e634d9",
+      "publicationRun": "47399540384",
+      "runCommand": [
+        "gh",
+        "api",
+        "repos/gtt46461-star/starcore-public-build/actions/runs/47399540384"
+      ],
+      "sourceCommit": "4a6c4290d786b9e8f122982ba82d16ecdf4569b6",
+      "sourceTree": "7fb3bc1367f7cd6a67c350e570584cd7ff82dc21",
+      "url": "https://github.com/gtt46461-star/starcore-public-build/releases/download/r34.2-B11-4a6c4290d786/STARCORE-R342-577311292-4a6c4290d786-release.apk",
+      "versionCode": 577311292,
+      "workflowStatus": "success"
+    }
+  },
+  "sourceCommit": "80ed1895caee6cfc0b10b8fc004788580e2a88eb"
+}

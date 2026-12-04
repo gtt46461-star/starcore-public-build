@@ -1,0 +1,18 @@
+{
+  "batch": "B11",
+  "card": "R344-046",
+  "state": "ACTIVE",
+  "run": "47421479480",
+  "method": "R344 B11 dispatch report resume",
+  "failedOriginal": "failure-report-resume.log",
+  "failure": "FIELD211 validator returned no FIELD173 owner for the current B11 build",
+  "archivedArtifacts": [
+    15889918021,
+    15890730496,
+    15890865545
+  ],
+  "applicationChange": false,
+  "versionCode": 577311293,
+  "recovery": "Use the verified FIELD211 identity, keep the inherited three Android startup and predraw assertions and normal report-resume probe on the exact same signed candidate, and re-open both receipts during finalization.",
+  "recoveryBindingOriginal": "reopened-binding-and-recovery-check.json"
+}

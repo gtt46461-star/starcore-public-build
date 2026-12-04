@@ -1,0 +1,13 @@
+2026-12-04T21:14:00.9421836Z ##[endgroup]
+2026-12-04T21:14:00.9470850Z [command]/usr/bin/sh -c python3 -B dispatch/.github/scripts/r343-integration-probes.py --report-resume
+2026-12-04T21:14:01.3635619Z Traceback (most recent call last):
+2026-12-04T21:14:01.3655956Z   File "/home/runner/work/starcore-public-build/starcore-public-build/dispatch/.github/scripts/r343-integration-probes.py", line 335, in <module>
+2026-12-04T21:14:01.3656951Z     main()
+2026-12-04T21:14:01.3657831Z   File "/home/runner/work/starcore-public-build/starcore-public-build/dispatch/.github/scripts/r343-integration-probes.py", line 234, in main
+2026-12-04T21:14:01.3658887Z     CONTRACT.require(os.environ['STAGE']=='B12' and field['batch']=='B12'
+2026-12-04T21:14:01.3659464Z                                                     ~~~~~^^^^^^^^^
+2026-12-04T21:14:01.3659988Z TypeError: 'NoneType' object is not subscriptable
+2026-12-04T21:14:01.3746713Z ##[error]The process '/usr/bin/sh' failed with exit code 1
+2026-12-04T21:14:01.3750002Z ##[group]Terminate Emulator
+2026-12-04T21:14:01.3772605Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 emu kill
+2026-12-04T21:14:01.3807738Z OK: killing emulator, bye bye

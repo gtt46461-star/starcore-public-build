@@ -1,0 +1,187 @@
+{
+  "scope": "INDEPENDENT_SIGNED_FINAL_MAINLINE_REOPEN",
+  "archiveSha256": "8ec3d5ca134177ba7a9b53bc181541f3fef3de607d632684e105d545d415c40a",
+  "artifactId": 15889918021,
+  "receipt": {
+    "argv": [
+      "adb",
+      "-s",
+      "emulator-5554",
+      "shell",
+      "am",
+      "instrument",
+      "-w",
+      "-r",
+      "-e",
+      "class",
+      "com.ethk3.novaonepro.r952.R343TrainingNativeTest#originalModernPublisherReachesTheExactRuntimeAndSettlement",
+      "-e",
+      "r30Sandbox",
+      "R344-b11-e932678ba1e5488797740c4f2438db15",
+      "-e",
+      "field173Context",
+      "eyJzb3VyY2VDb21taXQiOiAiODBlZDE4OTVjYWVlNmNmYzBiMTBiOGZjMDA0Nzg4NTgwZTJhODhlYiIsICJzb3VyY2VUcmVlIjogImJhNTg5MzBlNjg0MDc4NzY0M2M4ODIyYjJjZGJhNDMwN2IwOThkMGEiLCAiYXBrU2hhMjU2IjogIjVmZDU1NTc0MTQyZmU0NGI2OGFhZWVmZjQxMDRjYjgwYWZhMjljZjkzYzMxOGJlZTUyZTlhOTIzNGUzYWMzMDMiLCAiYmF0Y2giOiAiQjExIiwgInJ1biI6ICI0NzQyMTQ3OTQ4MCIsICJjYXNlIjogIm1vZGVybi1tYWlubGluZSIsICJjYXNlSWQiOiAiQjExLW1vZGVybi1tYWlubGluZSIsICJleGVjdXRpb25JZCI6ICJlOTMyNjc4YmExZTU0ODg3OTc3NDBjNGYyNDM4ZGIxNSJ9",
+      "com.starcore.research.r13.test/com.ethk3.novaonepro.R30FaultAndroidRunner"
+    ],
+    "exitCode": 0,
+    "identity": {
+      "apkSha256": "5fd55574142fe44b68aaeeff4104cb80afa29cf93c318bee52e9a9234e3ac303",
+      "batch": "B11",
+      "case": "modern-mainline",
+      "caseId": "B11-modern-mainline",
+      "executionId": "e932678ba1e5488797740c4f2438db15",
+      "run": "47421479480",
+      "sourceCommit": "80ed1895caee6cfc0b10b8fc004788580e2a88eb",
+      "sourceTree": "ba58930e6840787643c8822b2cdba4307b098d0a"
+    },
+    "installed": {
+      "apkSha256": "5fd55574142fe44b68aaeeff4104cb80afa29cf93c318bee52e9a9234e3ac303",
+      "uid": 10141,
+      "versionCode": 577311293
+    },
+    "leaf": "b11-native-modern-mainline.log",
+    "logSha256": "08c0b441ea925f832ebb6239d48ec640e15add2a9401378e4fd68b3a45588f08"
+  },
+  "installed": {
+    "after": {
+      "apkSha256": "5fd55574142fe44b68aaeeff4104cb80afa29cf93c318bee52e9a9234e3ac303",
+      "uid": 10141,
+      "versionCode": 577311293
+    },
+    "before": {
+      "apkSha256": "5fd55574142fe44b68aaeeff4104cb80afa29cf93c318bee52e9a9234e3ac303",
+      "uid": 10141,
+      "versionCode": 577311293
+    }
+  },
+  "readback": {
+    "peerHistoryWait": "HELD:FREQUENCY:WAIT_HISTORY|required=541|actual=520|oldest=202611250001|cutoff=202611250520",
+    "peerHistoryAppended": 21,
+    "atomControlTaskFREQUENCY": "2c471346e9653ce4c4a0b59632a13cad5e53694e514c53fa1e6c7954700c72f1",
+    "atomControlTaskMARKOV": "bc27f6402e49979422514f0df312e27227c3566b3627ad0b0d63532a717edcb6",
+    "independentPeerFreeze": "eb9939922b8be9335d1c7bd659a5aee8301931f621548562b7ad8403539c4171",
+    "modernPeerFamily": "MARKOV",
+    "rawStudy": "cdeea45afc8b1ea09b0bf868088d69ae59c2bcc01160a2e55f8d3d649e661abc",
+    "rawPredraw": "412d215489f5561bd0a6a47932ab22f1059fa4b56a7d193a95d42af60ddd916c",
+    "frozenArtifact": "ba56c3db4266ef2ecd85752ff94e8340679fe28c3a2f131201defb86ac37d8ea",
+    "rawTarget": "202611250543",
+    "formalCounts": {
+      "research_fixed_window_r932": 0,
+      "research_fixed_pair_r932": 0,
+      "research_certificate_r929": 0,
+      "real_trade_ledger": 0
+    },
+    "calibrationRevision": "R82_CANDIDATE_CAL_COMPARE_V1",
+    "selectorDenied": "F05_CAL_OBSERVATION_SELECTOR_IDENTITY",
+    "modelDenied": "F05_CAL_SCOPE_MODEL_IDENTITY",
+    "exactCalibrationScope": "04f407a3ee4ab2511e3759e0a3cdbb1c0598771c77f22985d582c072c72873af",
+    "controlledOutcomeProtocol": "ENGINEERING_ONLY_JOINT_FROZEN_K3_BIN_BALANCE_V1",
+    "calibrationModel": "4b74ab1a4d45477318d9922555bd9dca8c4f115be32d32ee80681ca38f615b55",
+    "settledCalibrationLabels": 241,
+    "calibrationQualityState": "CALIBRATION_QUALIFIED",
+    "calibrationQualityReason": "",
+    "fitLast": "202611250662",
+    "embargo": "202611250663",
+    "validationFirst": "202611250664",
+    "validationLast": "202611250783",
+    "peerCalibrationStudy": "696f9bb5783f781cb12fa0eb71a89942ff438bbd90ea22286f137c97d33a33bc",
+    "modernComparedModelBindings": 2,
+    "modernAtomAdmissionOriginals": {
+      "R958-F-V3-caf2533543d534f2eff297b3": {
+        "reason": "ATOM_BINDINGS_VALIDATED",
+        "endpoint": "202611251143",
+        "proof": "bf3537d9f6ecef4aa3991a0916b233655e5e0677f3ec124d67f536a62793a776",
+        "nodes": [
+          {
+            "node": "CP4:n0",
+            "reason": "ATOM_BINDING_VALIDATED_AWAIT_CERTIFICATE",
+            "paired": 300,
+            "coverage": 1,
+            "lcb": 0.11013855732971763,
+            "early": 0.20175992751032645,
+            "recent": 0.1923561448773642,
+            "matrix": "06e66ab297dedfecafb9033c803de31ea95efb55b220de4882ae30c2cbfe9065",
+            "proof": "a33f4b9023e17f83c8e3327f767532e685e234e14c0bb257391f59c6090105af"
+          }
+        ],
+        "settled": 360,
+        "eligible": true
+      },
+      "R958-F-V3-eb9939922b8be9335d1c7bd6": {
+        "reason": "ATOM_BINDINGS_VALIDATED",
+        "endpoint": "202611251143",
+        "proof": "c2b26219ec0add5582dc01473c492cee30354b6c6ff4a0359e816b099bd2d81f",
+        "nodes": [
+          {
+            "node": "CP4:n0",
+            "reason": "ATOM_BINDING_VALIDATED_AWAIT_CERTIFICATE",
+            "paired": 300,
+            "coverage": 1,
+            "lcb": 0.10958616780740907,
+            "early": 0.20332804063707974,
+            "recent": 0.1743102252228645,
+            "matrix": "1d96db10fa6e516a3a4ee6ac2a210cd9fcb7bd59d0bb2e3e7013fd899a4f9bf2",
+            "proof": "ffabc8b8a811ec7f4406cff8bf01209c5ba77176e044f86be15477dcb7db6f3a"
+          }
+        ],
+        "settled": 360,
+        "eligible": true
+      }
+    },
+    "modernShadowTerminals": 360,
+    "modernMatrixViews": {
+      "R958-F-V3-caf2533543d534f2eff297b3/CandidateWindowMatrix/20": "ad99755f81663c00b07c610895f41a6431fc5fd330bd586fd3a6cf128ff0461a",
+      "R958-F-V3-caf2533543d534f2eff297b3/CandidateWindowMatrix/50": "068b9a909f449cf6ef2bca74cdf53854672a171fb6d1428a1d9bfa438fe33240",
+      "R958-F-V3-caf2533543d534f2eff297b3/CandidateWindowMatrix/100": "df049c755826b15e37c0ec70b49ae04f4600e4b72af4391ef4b1b9c14390166a",
+      "R958-F-V3-caf2533543d534f2eff297b3/CandidateWindowMatrix/300": "3504455083b6f5efc49ff66754f5ee56f8b5b7d2a1cdbc258fe54c502de0ab47",
+      "R958-F-V3-caf2533543d534f2eff297b3/CandidateErrorMatrix/20": "83b87615592d737bc3a503cf74d8b087c7418a4b64bce5bc6b3976d54e1ee172",
+      "R958-F-V3-caf2533543d534f2eff297b3/CandidateErrorMatrix/50": "63437e97016c0b15ab93b25c3567ec135cd820ba3e15087eba40166f71f96a42",
+      "R958-F-V3-caf2533543d534f2eff297b3/CandidateErrorMatrix/100": "6d86f13f1db8258b38b6f2a84d4fa5c357a071c8927faa0042b6e8e7bab47ff6",
+      "R958-F-V3-caf2533543d534f2eff297b3/CandidateErrorMatrix/300": "e90311bacb42250a3b8b9e340966881a7687430a85da6e8ba791ebbb41eaede2",
+      "R958-F-V3-caf2533543d534f2eff297b3/ConfidenceMatrix/20": "426b73dc5f7a620a1c0bc8cef73a53c66b443ca57bc04197312f293ea51f1256",
+      "R958-F-V3-caf2533543d534f2eff297b3/ConfidenceMatrix/50": "2baeb1566d8f3ebafb2f0d99fd8e7905ed4b9f40104070a9a07e29080997ff16",
+      "R958-F-V3-caf2533543d534f2eff297b3/ConfidenceMatrix/100": "96ce2d13b5ff456bde372b95133b1e7e6bd5eab0dd0ba1911f426ab846dd55ed",
+      "R958-F-V3-caf2533543d534f2eff297b3/ConfidenceMatrix/300": "aef245ab06436ce6dde364731ecf2f85559a04318e9c37549d503995302ffed6",
+      "R958-F-V3-caf2533543d534f2eff297b3/ResidualMatrix/20": "1ae26e0cf2489db5e220105bc7adf0cbf63fe8529d80ecd99e94137c983cca46",
+      "R958-F-V3-caf2533543d534f2eff297b3/ResidualMatrix/50": "0fe22215bfc0536d6bbff71bb8b42c2566721c88da101fb0fc05d2bfb3643a1d",
+      "R958-F-V3-caf2533543d534f2eff297b3/ResidualMatrix/100": "80b9b3268ff6cee2fba3d3d817546115905e614ccff1765ca3a9706a3f302e87",
+      "R958-F-V3-caf2533543d534f2eff297b3/ResidualMatrix/300": "aa7146245b7e174ef62c977c455821f8fa63419f846013b75dd4fd707d5053db",
+      "R958-F-V3-eb9939922b8be9335d1c7bd6/CandidateWindowMatrix/20": "42d15ac2a9734a6247531191c36764b95e53839a1604c8e2a08ddc7d66d68470",
+      "R958-F-V3-eb9939922b8be9335d1c7bd6/CandidateWindowMatrix/50": "fbb4c6be6e03159096e90da5170bd39efcd9142467e7639ce9aa5433cb44827a",
+      "R958-F-V3-eb9939922b8be9335d1c7bd6/CandidateWindowMatrix/100": "bc1534d57d63f029ed2be9166cb8428381c959cceb0ec0621c32a178667577e5",
+      "R958-F-V3-eb9939922b8be9335d1c7bd6/CandidateWindowMatrix/300": "af814e59b9b3a3724bd4dfc3ee02fdb07e026689f9b3dbbc777e5ca7a61c4149",
+      "R958-F-V3-eb9939922b8be9335d1c7bd6/CandidateErrorMatrix/20": "95d1e3531eb8e0deb092c5286e88cb4133b84e291493d95d185f7e7b6ce448dc",
+      "R958-F-V3-eb9939922b8be9335d1c7bd6/CandidateErrorMatrix/50": "d4fbc49e0884de425e715dcad02669fd2cd57a2b299652ae6f33d0cd42b72229",
+      "R958-F-V3-eb9939922b8be9335d1c7bd6/CandidateErrorMatrix/100": "06710b2e2a447558765b132b34cd02344023d4d985eb04527b82223b040081de",
+      "R958-F-V3-eb9939922b8be9335d1c7bd6/CandidateErrorMatrix/300": "5c8cb3017cba9f4d61a50b58c0cb003eee8a18c44ab9b81b613542c06472a8b0",
+      "R958-F-V3-eb9939922b8be9335d1c7bd6/ConfidenceMatrix/20": "a389867e737c1b3467432cd2b7890b29045cdc9142bd0ef9461f600cc5ee6b34",
+      "R958-F-V3-eb9939922b8be9335d1c7bd6/ConfidenceMatrix/50": "b2bba2a614c2a1e6a726cb5432e9ead0db0c18d16d887f459a3d78e4ff0dba0a",
+      "R958-F-V3-eb9939922b8be9335d1c7bd6/ConfidenceMatrix/100": "3403bb89983c117b1412a6eda093d2d450dd911f2ab4db9f6a57a61da5b8c474",
+      "R958-F-V3-eb9939922b8be9335d1c7bd6/ConfidenceMatrix/300": "0e0d94d6bc39c5589ae0b75669727f46714aa21de488bbe0bd5872ff7ef7b47b",
+      "R958-F-V3-eb9939922b8be9335d1c7bd6/ResidualMatrix/20": "cf3c3d657ecb536507ab542ba4378e95e92447c6b70bfe8a14e1a34223fb28c8",
+      "R958-F-V3-eb9939922b8be9335d1c7bd6/ResidualMatrix/50": "d60807ac7d669b381c0f5a7271ad2fb20f41ac717043bd42bc5501b8760841a4",
+      "R958-F-V3-eb9939922b8be9335d1c7bd6/ResidualMatrix/100": "5156898273aa3af997f97a5f193ef6b7ad4f3274b2a73bb9e5d6413c49d6a7fb",
+      "R958-F-V3-eb9939922b8be9335d1c7bd6/ResidualMatrix/300": "913a679785803c98c6a067b6c751983efc9f29f836954eccfe932c6e7bedf3e4"
+    },
+    "modernEngineeringPairedOutcomes": {
+      "peerOnly": 93,
+      "primaryOnly": 93,
+      "differentMasks": 360,
+      "neither": 0,
+      "both": 174
+    },
+    "modernPublishedCertificates": 2,
+    "modernFutureDenominator": 360,
+    "modernPeerFutureDenominator": 360,
+    "modernEligibleSameTarget": 2,
+    "outsideIssueRange": "CERTIFICATE_OUTSIDE_ISSUE_RANGE",
+    "revokedAuthority": "NO_UNIFIED_CERTIFICATE",
+    "openedReplay": "SHADOW",
+    "modernChoiceCount": 1,
+    "modernTarget": "202611251144",
+    "modernCertificate": "a96a9693a51247a36b404a8fd3b370303bf867a5f8743a96381b4948f09c2ab7",
+    "modernTradeId": 1,
+    "modernPredrawProof": "d3039fc9c7a8473f5547551e93359b7f14025fbe730d9e21bcde77c76515d0e0",
+    "modernSettlement": "72476728a4fb55ef01e650eed9ea8addc34d3b79a47e0dda754c83e06270e310"
+  }
+}

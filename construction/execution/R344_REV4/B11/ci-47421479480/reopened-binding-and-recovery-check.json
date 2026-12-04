@@ -1,0 +1,25 @@
+{
+  "run": "47421479480",
+  "apkSha256": "5fd55574142fe44b68aaeeff4104cb80afa29cf93c318bee52e9a9234e3ac303",
+  "repairBatch": "B11",
+  "verifiedExactArchivedBinding": true,
+  "rejectedAlterations": [
+    [
+      "ciRun",
+      "B11_INHERITED_REGRESSION_BUILD_IDENTITY"
+    ],
+    [
+      "fieldRepair173",
+      "FIELD211_ACTIVE_IDENTITY_CONFLICT"
+    ],
+    [
+      "gradleRelease",
+      "B11_INHERITED_REGRESSION_BUILD_FAILED"
+    ]
+  ],
+  "dispatchShellParsed": [
+    "Resume a real report with its original snapshot on the signed APK",
+    "Verify R26 startup and the two predraw regressions on the original-signed APK",
+    "Verify cover upgrade, Android cases, and report exports on the same APK"
+  ]
+}

@@ -40,10 +40,10 @@ from b11_delivery_cases import POSITIVE, NEGATIVE, verify
 refs = {
     'CTRL-01':['rev4-dispatch.json','guard-regressions.json','b11-accepted-history.json'],
     'CTRL-02':['field211-case-catalog.json','b11-accepted-history.json','host-controls.json'],
-    'CTRL-03':['field211-cases.json','batch-receipt.json','b11-delivery-junit.xml','b11-signed-native-cases.json'],
+    'CTRL-03':['field211-cases.json','batch-receipt.json','b11-delivery-junit.xml','b11-signed-native-cases.json','b11-startup-first.json'],
     'CTRL-04':['b02-field211-predecessor-upgrade.json','b02-upgrade-checksum-rejected.json',
                'b02-upgrade-cleared-database-rejected.json','b02-startup-upgrade.json'],
-    'CTRL-05':['batch-receipt.json','b11-saf-report-original.json','signed-report-readbacks.json','b01-scenario-outcomes.json'],
+    'CTRL-05':['batch-receipt.json','b11-saf-report-original.json','signed-report-readbacks.json','b01-scenario-outcomes.json','b11-report-resume.json','b11-early-signed-report-resume-readback.json'],
     'CTRL-06':['dispatch-recovery.json','rev4-dispatch.json','guard-regressions.json','b11-apk-inspection.json'],
 }
 review = json.loads((plan/'BATCH_REVIEW_TEMPLATE.json').read_bytes())
@@ -60,6 +60,28 @@ with zipfile.ZipFile(candidate/'engineering-originals.zip') as archive:
     assert obj('lint-release-receipt.json')['exitCode']==0 and obj('host-controls.json')['lintRejectedExitCode']!=0
     assert obj('dispatch-recovery.json')['partialUpload']['publicRetryExitCode']==0
     assert all(row['completed'] for row in obj('b01-scenario-outcomes.json')['outcomes'].values())
+    resume, startup = map(obj, ('b11-report-resume.json', 'b11-startup-first.json'))
+    for regression in (resume, startup):
+        assert (regression['field'], regression['apkSha256'], regression['run']) == (
+            build['fieldRepair211'], build['apkSha256'], run)
+        assert regression['originals']
+        for name, expected in regression['originals'].items():
+            with archive.open(name) as original:
+                assert hashlib.file_digest(original, 'sha256').hexdigest() == expected
+    result = obj('b11-early-signed-report-resume-readback.json')
+    assert resume['exitCode'] == 0 and result['status'] == 'PASS'
+    assert (result['sourceCommit'], result['apkSha256'], str(result['run'])) == (source, build['apkSha256'], run)
+    assert all(result['before'][key] == result['reopened'][key] for key in ('jobId', 'snapshotSha256', 'snapshotBytes'))
+    assert result['attemptAfter'] > result['before']['attemptAtStop']
+    assert result['encryptedSha256'] == resume['originals']['b11-early-signed-report-resume-raw.zip.cms']
+    assert startup['installedApkSha256'] == build['apkSha256'] and len(startup['cases']) == 3
+    assert {row['selector'].split('#')[1] for row in startup['cases']} == {
+        'activeRuntimeOwnsModernContinuityAndCommitsItsLane',
+        'canonicalCommitReopensCaptureOnTheSameDraw', 'eachPredrawSettlesOnceAndFeedsTheNextCycle',
+    }
+    assert all(row['status'] == 'PASS' and row['junitTests'] == 1 and row['exitCode'] == 0
+               and (row['sourceCommit'], row['apkSha256'], row['buildRun']) == (source, build['apkSha256'], run)
+               for row in startup['cases'])
     junit = ET.fromstring(archive.read('b11-delivery-junit.xml'))
     assert int(junit.get('tests',0))>=2 and all(junit.get(k)=='0' for k in ('errors','failures','skipped'))
     card='R344-046'
@@ -70,6 +92,8 @@ with zipfile.ZipFile(candidate/'engineering-originals.zip') as archive:
     rows={card:dict(scope['issues'][card],engineering='PASS',disposition='FIXED_AND_VERIFIED',
                     positive=[POSITIVE],negative=[NEGATIVE],originalHashes=links,run=run,apkSha256=build['apkSha256'],
                     executedNativeCommands=obj('b11-signed-native-cases.json'),
+                    inheritedStartupRegressions=startup['cases'],
+                    inheritedReportResume={key:result[key] for key in ('before', 'attemptAfter')},
                     reopenedMeasurements=positive,contractReadbacks={NEGATIVE:negative},
                     contentVerifier={'argv':argv,'exitCode':0})}
     controls={key:{'status':'PASS','originals':{
