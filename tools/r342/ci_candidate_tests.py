@@ -59,8 +59,10 @@ def capture_report_failure(serial, destination, source):
     pointer=document(root+'/current-job.json')
     job=pointer.get('jobId','')
     state=document(f'{root}/jobs/{job}/job.json') if re.fullmatch(r'[0-9a-f]{64}',job) else {}
-    write_json(destination,dict(sourceCommit=source,pointer=pointer,job={k:state.get(k) for k in
-               ('jobId','requestId','stage','resumeStage','lastReason','attempt','revision','snapshotBytes')}))
+    observed = dict(sourceCommit=source,pointer=pointer,job={k:state.get(k) for k in
+                    ('jobId','requestId','stage','resumeStage','lastReason','attempt','revision','snapshotBytes')})
+    write_json(destination, observed)
+    return observed
 
 
 def populate_legacy211_alpha(serial, originals):
@@ -482,12 +484,27 @@ def observe_isolated_b01_cases(serial, apk, build, originals):
         require('Success' in adb(serial, 'uninstall', PACKAGE), 'B01_NATIVE_PREFLIGHT_UNINSTALL')
 
 
-def predecessor_report(driver, serial, originals, tag):
+def predecessor_report(driver, serial, originals, tag, *, recover=False):
     adb(serial, 'shell', 'pm', 'grant', PACKAGE, 'android.permission.POST_NOTIFICATIONS')
     try:
         from report_interactions import open_report
         open_report(driver)
-        driver.wait_for_report(tag)
+        try:
+            driver.wait_for_report(tag)
+        except RuntimeError as error:
+            if not recover or str(error) != 'REPORT_NOT_READY_ON_EMULATOR':
+                raise
+            before = capture_report_failure(serial, originals / (tag + '-before-recovery.json'), driver.commit)
+            job = before['job']['jobId']
+            if not job or job != before['pointer'].get('jobId') or before['job']['stage'] == 'CANCELLED':
+                raise
+            try:
+                open_report(driver, '取回上次报告或继续生成')
+                driver.wait_for_report(tag + '-recovery')
+            finally:
+                after = capture_report_failure(serial, originals / (tag + '-after-recovery.json'), driver.commit)
+            require(after['job']['jobId'] == job and after['pointer'].get('jobId') == job,
+                    'B10_PREDECESSOR_REPORT_RECOVERY_CHANGED_JOB')
     except Exception:
         # Record navigation state without exporting potentially sensitive screen text.
         import xml.etree.ElementTree as ET
@@ -503,7 +520,7 @@ def predecessor_report(driver, serial, originals, tag):
         raise
 
 
-def verify_previous_field211_upgrade(serial, apk, release, build, originals, previous_acceptance=None):
+def verify_previous_field211_upgrade(serial, apk, release, build, originals, previous_acceptance=None, *, recover_report=False):
     import tempfile
     import report_ui_driver as driver
     sys.path.insert(0, str(ROOT / 'tools/r344'))
@@ -538,7 +555,7 @@ def verify_previous_field211_upgrade(serial, apk, release, build, originals, pre
                 'FIELD211_PREVIOUS_RELEASE_INSTALLATION')
         driver.commit = old_source
         driver.out = {'reportReadbacks': [], 'activeProfile': 'COMPACT_DIAGNOSTIC'}
-        predecessor_report(driver, serial, originals, 'field211-predecessor-original')
+        predecessor_report(driver, serial, originals, 'field211-predecessor-original', recover=recover_report)
         from b01_report_cases import instrument_command, verify_native_log
         import uuid
         require(re.fullmatch(r"emulator-[0-9]+",serial) and adb(serial,"shell","getprop","ro.kernel.qemu")=="1",
@@ -584,7 +601,7 @@ def verify_previous_field211_upgrade(serial, apk, release, build, originals, pre
             after_cover(serial,build,originals,scheduler_seed)
         driver.commit = build['sourceCommit']
         driver.out = {'reportReadbacks': [], 'activeProfile': 'COMPACT_DIAGNOSTIC'}
-        predecessor_report(driver, serial, originals, 'field211-predecessor-cover')
+        predecessor_report(driver, serial, originals, 'field211-predecessor-cover', recover=recover_report)
         upgraded_db = upgrade_readback.capture(adb, serial, work/'after', PACKAGE, release['databaseName'])
         proof = upgrade_readback.verify(original_db, upgraded_db)
         import sqlite3
@@ -611,6 +628,46 @@ def verify_previous_field211_upgrade(serial, apk, release, build, originals, pre
                         beforeApk=old_sha, afterApk=build['apkSha256'], beforeInstall=old, afterInstall=new,
                         previousDownload=previous_url))
         require('Success' in adb(serial, 'uninstall', PACKAGE), 'DISPOSABLE_PREDECESSOR_TEST_UNINSTALL_FAILED')
+
+
+def observe_signed_predecessor_upgrades(serial, apk, release, build, originals, active):
+    targets = [('legacy-220', originals, None)]
+    if active in STORAGE_REGRESSION_BATCHES:
+        ledger = read(Path(os.environ['R344_LEDGER']))
+        prior_batch = f'B{int(active[1:])-1:02d}'
+        prior = ledger['batches'][prior_batch]
+        require(prior['status'] == 'SIGNED_ENGINEERING_ACCEPTED'
+                and prior['acceptanceSha256'] == ledger['batches'][active]['previousAcceptanceSha256'],
+                'SIGNED_PREDECESSOR_REQUIRED')
+        directory = originals / 'b02-predecessor'
+        directory.mkdir()
+        targets.append((prior_batch, directory, prior['acceptance']))
+    failures = {}
+    for scope, directory, accepted in targets:
+        try:
+            verify_previous_field211_upgrade(serial, apk, release, build, directory, accepted,
+                                             recover_report=active == 'B10')
+        except Exception as error:
+            import traceback
+            traceback.print_exc()
+            failures[scope] = str(error)
+            require(re.fullmatch(r'emulator-[0-9]+',serial) and adb(serial,'shell','getprop','ro.kernel.qemu') == '1',
+                    'B01_RECOVERY_REQUIRES_DISPOSABLE_EMULATOR')
+            if adb(serial, 'shell', 'pm', 'path', PACKAGE):
+                require('Success' in adb(serial, 'uninstall', PACKAGE), 'B01_DISPOSABLE_PREDECESSOR_CLEANUP')
+            if active != 'B10':
+                break
+        finally:
+            if accepted is not None:
+                for original in directory.iterdir():
+                    if original.is_file():
+                        original.rename(originals / (original.name if original.name.startswith('b03-') else 'b02-' + original.name))
+    if not failures:
+        return None
+    reason = ','.join(scope + ':' + message for scope,message in failures.items())
+    write_json(originals / 'b01-predecessor-failure.json', dict(
+        sourceCommit=build['sourceCommit'], apkSha256=build['apkSha256'], run=build['ciRun'], error=reason, failures=failures))
+    return reason
 
 
 def run_inherited_b01(serial, plan, source, originals):
@@ -901,34 +958,13 @@ def main():
         import report_interactions
         import report_ui_driver as menu_driver
         report_interactions.install_menu_navigator(menu_driver)
-        checkpoint_failures = observe_isolated_b01_cases(serial, apk, build, originals)
-        try:
-            verify_previous_field211_upgrade(serial, apk, release, build, originals)
-            if current211['repairBatch'] in STORAGE_REGRESSION_BATCHES:
-                ledger=read(Path(os.environ['R344_LEDGER']))
-                active=current211['repairBatch']
-                prior=ledger['batches'][f'B{int(active[1:])-1:02d}']
-                require(prior['status']=='SIGNED_ENGINEERING_ACCEPTED' and
-                        prior['acceptanceSha256']==ledger['batches'][active]['previousAcceptanceSha256'],
-                        'SIGNED_PREDECESSOR_REQUIRED')
-                directory=originals/'b02-predecessor'
-                directory.mkdir()
-                verify_previous_field211_upgrade(serial, apk, release, build, directory,prior['acceptance'])
-                for original in directory.iterdir():
-                    if original.is_file():
-                        original.rename(originals/(original.name if original.name.startswith('b03-') else 'b02-'+original.name))
-        except Exception as error:
-            # The legacy 211 campaign and the candidate recovery scenarios have
-            # independent installations. Preserve the failed 220 observation.
-            import traceback
-            traceback.print_exc()
-            predecessor_failure = str(error)
-            write_json(originals / 'b01-predecessor-failure.json', {
-                'sourceCommit':source,'apkSha256':build['apkSha256'],'run':build['ciRun'],'error':predecessor_failure})
-            require(re.fullmatch(r'emulator-[0-9]+',serial) and adb(serial,'shell','getprop','ro.kernel.qemu')=='1',
-                    'B01_RECOVERY_REQUIRES_DISPOSABLE_EMULATOR')
-            if adb(serial,'shell','pm','path',PACKAGE):
-                require('Success' in adb(serial,'uninstall',PACKAGE),'B01_DISPOSABLE_PREDECESSOR_CLEANUP')
+        active = current211['repairBatch']
+        if active == 'B10':
+            predecessor_failure = observe_signed_predecessor_upgrades(serial, apk, release, build, originals, active)
+            checkpoint_failures = observe_isolated_b01_cases(serial, apk, build, originals)
+        else:
+            checkpoint_failures = observe_isolated_b01_cases(serial, apk, build, originals)
+            predecessor_failure = observe_signed_predecessor_upgrades(serial, apk, release, build, originals, active)
         extra_report_cases = lambda capture: run_b01_export_cases(capture, apk, build, originals)
     cover_install(serial, temp / baseline_name, apk, release, originals, campaign, baseline_identity, extra_report_cases)
 
