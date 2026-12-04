@@ -690,12 +690,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3dcd69caa13afa46b71e473fd15a60674017bc45b2f439ce10aa7b4568fb6ea7",
+      "after_sha256": "5aae0b1abad7217ed2892a4a49f034a549be20bd8493e6506d8941de5385364b",
       "before_role": "NUMERIC",
       "before_sha256": "08146210d792da914bf2431ae2277cd265dffb12df7a0d98285dd433b985db11",
       "path": "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java",
-      "rationale": "Existing immutable candidate adapter consumes the exact reviewed frozen model and retained training identity, not a mutable learning head.",
-      "reviewer": "STARCORE R34.3-173 exact PATCHSET review"
+      "rationale": "Existing immutable candidate adapter consumes the exact reviewed frozen model and retained training identity, not a mutable learning head. R344-043 commit a prospective raw calibration observation before applying its independent formal window gate; keep both original publisher and clocks.",
+      "reviewer": "STARCORE B09 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -3597,12 +3597,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "750ea90845e5cbb236ace9d6db283a033bd3c008fb7fb8ee5a0f77fe26f8dfe9",
+      "after_sha256": "83d85e9c81589f9b9d78f3c3510ec96d62023aa1ee02308cd32b40124ddf6b65",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification. R344-043-S01 retain typed read failure causes and exact registry locators without opening REAL permission.",
+      "reviewer": "STARCORE B09 REV4"
     },
     {
       "after_role": "NUMERIC",
@@ -10385,7 +10385,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "1ae4e182ec35d128e0bdbeb998afcd82c15b0d97c173344dc43382cebfbe48f3",
+  "reviewed_input_provenance_sha256": "2e81c040759eafb1289cedb8edbf00616b63ae2db682e6461f19ec04f0c46bbe",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

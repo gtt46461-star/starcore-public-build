@@ -2,7 +2,13 @@ package com.ethk3.novaonepro.strategyv2;
 
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
+import android.os.CancellationSignal;
+import android.os.OperationCanceledException;
+import android.os.SystemClock;
+import com.ethk3.novaonepro.BuildConfig;
+import com.ethk3.novaonepro.RuntimeObservationScopeR341;
 import java.util.*;
+import java.util.concurrent.CancellationException;
 
 /** Production R31 design registry. The existing fenced HEALTH writer commits
  * registration before the first new factory step. Independent, non-DISPLAY
@@ -30,8 +36,15 @@ public final class EvidenceContractStoreR31 {
         public String factoryKey(){return source+":"+protocolHash+":"+binding;}
     }
     static String read(SQLiteDatabase db,String panel,String key){
-        try(Cursor c=db.rawQuery("SELECT CASE WHEN length(CAST(payload_json AS BLOB))<=CAST(? AS INTEGER) THEN payload_json ELSE NULL END,length(CAST(payload_json AS BLOB)) FROM r27_chart_cache WHERE panel_id=? AND key=?",new String[]{Integer.toString(CELL_BYTES),panel,key})){
-            if(!c.moveToFirst())return null;if(c.isNull(0)||c.getLong(1)>CELL_BYTES)throw new IllegalStateException("R31_CONTRACT_RECORD_CAPACITY_OR_CORRUPTION");return c.getString(0);}
+        return read(db,panel,key,null);
+    }
+    private static String read(SQLiteDatabase db,String panel,String key,CancellationSignal cancellation){
+        try(Cursor c=db.rawQuery("SELECT CASE WHEN length(CAST(payload_json AS BLOB))<=CAST(? AS INTEGER) THEN payload_json ELSE NULL END,length(CAST(payload_json AS BLOB)) FROM r27_chart_cache WHERE panel_id=? AND key=?",new String[]{Integer.toString(CELL_BYTES),panel,key},cancellation)){
+            if(!c.moveToFirst())return null;
+            if(c.getLong(1)>CELL_BYTES)throw new RegistryReadFailure("REGISTRY_CELL_BYTE_LIMIT");
+            if(c.isNull(0))throw new RegistryReadFailure("REGISTRY_RECORD_CORRUPT");
+            return c.getString(0);
+        }
     }
     @SuppressWarnings("unchecked") static Map<String,Object> map(String text){Object value=JsonR27.parse(text);if(!(value instanceof Map))throw new IllegalArgumentException("R31_CONTRACT_RECORD_OBJECT");return (Map<String,Object>)value;}
     static void sameBefore(SQLiteDatabase read,ResearchWriteQueueR27.Batch batch,String panel,String key,String expected){batch.guardBefore(db->Objects.equals(expected,read(db,panel,key))?0:-1);}
@@ -111,11 +124,125 @@ public final class EvidenceContractStoreR31 {
     }
     /** Bounded read-only report consumer. Missing/corrupt records are UNKNOWN,
      * never zero success or implicit permission. Registry originals stay intact. */
-    public static Map<String,Object> report(SQLiteDatabase db){Map<String,Object> out=new LinkedHashMap<>();out.put("version",VERSION);out.put("currentRealAuthority",CertificateGateR27.GATE_VERSION);out.put("realPermission",false);out.put("naturalQuality","NOT_PROVEN");
-        try{String current=read(db,STATE,"CURRENT");if(current==null){out.put("state","NOT_REGISTERED");return out;}Map<String,Object> state=map(current);requireRecordHash(state);String binding=digest(state.get("binding")),original=read(db,REG,binding);if(original==null)throw new IllegalStateException("R31_CONTRACT_REGISTRATION_MISSING");Map<String,Object> registered=map(original);Registration r=new Registration((String)registered.get("sourceCommit"),integer(registered.get("registeredAt"),"REGISTERED_AT"));if(!original.equals(r.record)||!binding.equals(r.binding))throw new IllegalStateException("R31_CONTRACT_REGISTRATION_IDENTITY");
-            String revocation=read(db,EVENT,binding+":REVOKED");out.putAll(state);out.put("registration",registered);out.put("registrationSha256",StatsR27.sha256(original));out.put("revoked",revocation!=null);if(revocation!=null){out.put("state","REVOKED");out.put("revocation",map(revocation));}out.put("opportunities",opportunities(db,r.contract));
-        }catch(RuntimeException failure){FailureDispositionR31.Disposition category=FailureDispositionR31.classify(failure).disposition;if(category==FailureDispositionR31.Disposition.CANCELLED)throw failure;out.put("state","UNKNOWN_REGISTRY_UNAVAILABLE_OR_CORRUPT");out.put("validationPassed",null);out.put("reasonCode","REGISTRY_READ_FAILED");}
+    public static Map<String,Object> report(SQLiteDatabase db){
+        return report(db,null,5000);
+    }
+
+    public static Map<String,Object> report(SQLiteDatabase db,CancellationSignal cancellation,long budgetMs){
+        if(budgetMs<0||budgetMs>5000)throw new IllegalArgumentException("REGISTRY_INVALID_READ_BUDGET");
+        long deadline=SystemClock.elapsedRealtime()+budgetMs;
+        Map<String,Object> out=new LinkedHashMap<>();
+        out.put("version",VERSION);
+        out.put("currentRealAuthority",CertificateGateR27.GATE_VERSION);
+        out.put("realPermission",false);
+        out.put("naturalQuality","NOT_PROVEN");
+        String phase="SCHEMA";
+        String locator="r27_chart_cache";
+        String binding=null, database=null, registeredSource=null;
+        try {
+            checkRegistryRead(cancellation,deadline);
+            if(!SchemaR27.tableExists(db,"r27_chart_cache"))
+                throw new RegistryReadFailure("REGISTRY_SCHEMA_PENDING");
+            phase="DATABASE_IDENTITY";
+            database=RuntimeObservationScopeR341.databaseIdentity(db);
+            phase="CURRENT_POINTER";
+            locator=STATE+"/CURRENT";
+            checkRegistryRead(cancellation,deadline);
+            String current=read(db,STATE,"CURRENT",cancellation);
+            checkRegistryRead(cancellation,deadline);
+            if(current==null){
+                out.put("state","NOT_REGISTERED");
+                return out;
+            }
+            Map<String,Object> state=map(current);
+            requireRecordHash(state);
+            binding=digest(state.get("binding"));
+            phase="REGISTRATION";
+            locator=REG+"/"+binding;
+            String original=read(db,REG,binding,cancellation);
+            checkRegistryRead(cancellation,deadline);
+            if(original==null)throw new RegistryReadFailure("REGISTRY_RECORD_MISSING");
+            Map<String,Object> registered=map(original);
+            Registration registration=new Registration((String)registered.get("sourceCommit"),
+                    integer(registered.get("registeredAt"),"REGISTERED_AT"));
+            if(!original.equals(registration.record)||!binding.equals(registration.binding)
+                    ||!registration.source.equals(state.get("sourceCommit"))
+                    ||!registration.contract.hash.equals(state.get("contractHash"))
+                    ||!registration.protocolHash.equals(state.get("protocolHash")))
+                throw new RegistryReadFailure("REGISTRY_IDENTITY_MISMATCH");
+            registeredSource=registration.source;
+            phase="REVOCATION";
+            locator=EVENT+"/"+binding+":REVOKED";
+            String revocation=read(db,EVENT,binding+":REVOKED",cancellation);
+            Map<String,Object> revocationRecord=revocation==null?null:map(revocation);
+            if(revocationRecord!=null && (!binding.equals(revocationRecord.get("binding"))
+                    ||!"REVOKED".equals(revocationRecord.get("state"))))
+                throw new RegistryReadFailure("REGISTRY_IDENTITY_MISMATCH");
+            phase="OPPORTUNITIES";
+            locator="r27_live_frozen";
+            checkRegistryRead(cancellation,deadline);
+            Map<String,Object> originalOpportunities=opportunities(db,registration.contract);
+            checkRegistryRead(cancellation,deadline);
+            out.putAll(state);
+            out.put("realPermission",false);
+            out.put("registration",registered);
+            out.put("registrationSha256",StatsR27.sha256(original));
+            out.put("revoked",revocationRecord!=null);
+            if(revocationRecord!=null){
+                out.put("state","REVOKED");
+                out.put("revocation",revocationRecord);
+            }
+            out.put("opportunities",originalOpportunities);
+        } catch(RuntimeException failure) {
+            Error fatal=FailureDispositionR31.processFatalCause(failure);
+            if(fatal!=null)throw fatal;
+            FailureDispositionR31.Decision classification=FailureDispositionR31.classify(failure);
+            String reason;
+            if(failure instanceof RegistryReadFailure)reason=((RegistryReadFailure)failure).reason;
+            else if(classification.disposition==FailureDispositionR31.Disposition.CANCELLED)reason="REGISTRY_CANCELLED";
+            else if("DB_CORRUPT".equals(classification.category))reason="REGISTRY_DATABASE_CORRUPT";
+            else if(failure instanceof IllegalArgumentException||failure instanceof ClassCastException)
+                reason="REGISTRY_RECORD_CORRUPT";
+            else reason="REGISTRY_READ_FATAL";
+            RuntimeFaultEvidenceR31 original=RuntimeFaultEvidenceR31.capture(failure,"R31_RISK_REGISTRY_"+phase);
+            Map<String,Object> diagnostic=new LinkedHashMap<>();
+            diagnostic.put("stage",phase);
+            diagnostic.put("recordLocator",locator);
+            diagnostic.put("binding",binding);
+            diagnostic.put("contractHash",productionContract().hash);
+            diagnostic.put("readerSourceCommit",BuildConfig.SOURCE_COMMIT_R26);
+            diagnostic.put("registeredSourceCommit",registeredSource);
+            diagnostic.put("databaseIdentity",database);
+            diagnostic.put("role","FORMAL_READ_ONLY");
+            diagnostic.put("reasonCode",reason);
+            diagnostic.put("exceptionClass",failure.getClass().getName());
+            diagnostic.put("exceptionFingerprint",original.fingerprint);
+            diagnostic.put("exceptionStackSha256",original.stackHash);
+            if("REGISTRY_CANCELLED".equals(reason)){
+                CancellationException cancelled=new CancellationException(JsonR27.write(diagnostic));
+                cancelled.initCause(failure);
+                throw cancelled;
+            }
+            out.put("state","UNKNOWN_REGISTRY_UNAVAILABLE_OR_CORRUPT");
+            out.put("validationPassed",null);
+            out.put("reasonCode",reason);
+            out.put("diagnostic",diagnostic);
+        }
         return out;
+    }
+
+    private static void checkRegistryRead(CancellationSignal cancellation,long deadline){
+        if(cancellation!=null)cancellation.throwIfCanceled();
+        if(Thread.currentThread().isInterrupted())throw new OperationCanceledException("REGISTRY_CANCELLED");
+        if(SystemClock.elapsedRealtime()>=deadline)throw new RegistryReadFailure("REGISTRY_READ_BUDGET_EXHAUSTED");
+    }
+
+    private static final class RegistryReadFailure extends IllegalStateException {
+        final String reason;
+        RegistryReadFailure(String reason){
+            super(reason);
+            this.reason=reason;
+        }
     }
     private static Map<String,Object> opportunities(SQLiteDatabase db,EvidenceContractR31.Contract contract){Map<String,Object> out=new LinkedHashMap<>();out.put("scope","BOUNDED_CURRENT_V1_EXPERIMENT_OPPORTUNITIES;NOT_R31_FORMAL_EVIDENCE");out.put("maximumRows",2048);
         try{String experiment;try(Cursor c=db.rawQuery("SELECT policy_hash FROM r27_eprocess WHERE global_index>0 ORDER BY global_index DESC,policy_hash LIMIT 1",null)){if(!c.moveToFirst()){out.put("state","NO_REGISTERED_EXPERIMENT");return out;}experiment=c.getString(0);}long eligible=0,act=0,abstain=0,missedInput=0,missedDeadline=0,unknown=0,rows=0,from=-1,to=-1;

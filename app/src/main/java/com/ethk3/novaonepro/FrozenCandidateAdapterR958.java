@@ -745,6 +745,7 @@ private static int captureOneCP12(DbStore store,DeferredEvidenceSnapshotR36.Snap
                     }
                     String key="algorithm:"+f.id;
                     scored.proof.freeze(db,key,f.structure,input,snapshot.baseIssue,target,prediction);
+                    boolean checkFormalWindow=reservation==null;
                     if(reservation!=null){
                         // Raw prospective calibration is upstream of formal window guards.
                         String bundle,selector;
@@ -755,10 +756,13 @@ private static int captureOneCP12(DbStore store,DeferredEvidenceSnapshotR36.Snap
                         }
                         if(!reservation.study.equals(CandidateCalibrationR932.study(db,key,f.structure,bundle,selector)))
                             throw new IllegalStateException("CAPTURE_STUDY_DEPENDENCY_CHANGED");
-                        CandidateCalibrationR932.captureOrPredict(db,key,f.structure,bundle,selector,target,prediction,
-                                scored.scores[scored.ordinal],selected.position,selected.n1,selected.n2,selected.n3);
+                        checkFormalWindow=CandidateCalibrationR932.captureOrPredict(db,key,f.structure,bundle,selector,
+                                target,prediction,scored.scores[scored.ordinal],selected.position,selected.n1,selected.n2,selected.n3)!=null;
                     }
-                    FixedResearchWindowR932.freezePair(db,key,f.structure,target,prediction,selected.position,selected.n1,selected.n2,selected.n3,scored.scores[scored.ordinal]);
+                    if(checkFormalWindow){
+                        FixedResearchWindowR932.freezePair(db,key,f.structure,target,prediction,
+                                selected.position,selected.n1,selected.n2,selected.n3,scored.scores[scored.ordinal]);
+                    }
                     ResearchCaptureLedgerR932.record(db,target,key,"FROZEN","EVALUATION_ONLY_NO_TRAINING",prediction,Math.max(1,scored.proof.elapsedNs/1000000),true);
                     // Roll back the whole candidate observation if publication crossed
                     // the boundary; a partial CAL row must never survive this failure.
