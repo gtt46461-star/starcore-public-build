@@ -187,16 +187,23 @@ public final class R344B10CoverageNativeTest {
     }
 
     private static Map<String,Object> event(List<Map<String,Object>> rows, String eventId) {
-        return rows.stream().filter(row -> eventId.equals(row.get("event_id"))).findFirst().orElseThrow();
+        return findRow(rows, "event_id", eventId);
     }
 
     private static Map<String,Object> metric(ReportR27.R30Input input, String id) {
-        return input.metricResults.stream().filter(row -> id.equals(row.get("metricId"))).findFirst().orElseThrow();
+        return findRow(input.metricResults, "metricId", id);
     }
 
     private static Map<String,Object> documentMetric(Map<String,Object> document, String id) {
-        return ((List<?>) document.get("metricResults")).stream().map(R344B10CoverageNativeTest::object)
-                .filter(row -> id.equals(row.get("metricId"))).findFirst().orElseThrow();
+        return findRow((List<?>) document.get("metricResults"), "metricId", id);
+    }
+
+    private static Map<String,Object> findRow(List<?> rows, String key, String id) {
+        for (Object value : rows) {
+            Map<String,Object> row = object(value);
+            if (id.equals(row.get(key))) return row;
+        }
+        throw new AssertionError("Missing original row " + key + "=" + id);
     }
 
     @SuppressWarnings("unchecked") private static Map<String,Object> object(Object raw) {
