@@ -907,7 +907,12 @@ jobs:
           disable-animations: true
           disk-size: 8G
           ram-size: 4096M
-          script: python3 -B dispatch/.github/scripts/r343-integration-probes.py --report-resume
+          script: |
+            if [ "${R344_BATCH:-}" = B11 ]; then
+              python3 -B "$R344_REVIEW_INPUTS/probes/reopen_device_regressions.py" report-resume
+            else
+              python3 -B dispatch/.github/scripts/r343-integration-probes.py --report-resume
+            fi
       - name: Verify R26 startup and the two predraw regressions on the original-signed APK
         if: env.STAGE == 'B12'
         uses: reactivecircus/android-emulator-runner@v2
@@ -919,7 +924,23 @@ jobs:
           disk-size: 8G
           ram-size: 4096M
           script: |
-            if [ -f app-source/release/field173_plan_binding.json ]; then python3 -B dispatch/.github/scripts/r343-integration-probes.py --startup-first; fi
+            if [ "${R344_BATCH:-}" = B11 ]; then
+              python3 -B "$R344_REVIEW_INPUTS/probes/reopen_device_regressions.py" startup-first
+            elif [ -f app-source/release/field173_plan_binding.json ]; then
+              python3 -B dispatch/.github/scripts/r343-integration-probes.py --startup-first
+            fi
+      - name: Preserve the B11 report recovery and startup receipts
+        if: ${{ always() && env.R344_BATCH == 'B11' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: b11-recovery-and-startup-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/engineering/b11-report-resume.json
+            ${{ runner.temp }}/engineering/b11-startup-first.json
+            ${{ runner.temp }}/engineering/b11-early-signed-report-resume-readback.json
+            ${{ runner.temp }}/engineering/field173-R343-INTEGRATION-*.log
+            ${{ runner.temp }}/engineering-report-resume/runner.log
+          if-no-files-found: warn
       - name: Expose closed device logs while the signed suite continues
         if: contains(github.event.head_commit.message, '[B06 training]') || contains(github.event.head_commit.message, '[B07 evolution]') || contains(github.event.head_commit.message, '[B08 research]') || contains(github.event.head_commit.message, '[B09 qualification]') || contains(github.event.head_commit.message, '[B10 coverage]') || contains(github.event.head_commit.message, '[B11 delivery]')
         continue-on-error: true
@@ -990,7 +1011,9 @@ jobs:
           script: |
             set -e
             if [ -f "$RUNNER_TEMP/b06-progress/with-progress.sh" ]; then bash "$RUNNER_TEMP/b06-progress/with-progress.sh" python3 -B app-source/tools/r342/ci_candidate_tests.py; else python3 -B app-source/tools/r342/ci_candidate_tests.py; fi
-            if [ "$STAGE" = B12 ] && [ -f app-source/release/field173_plan_binding.json ]; then python3 -B dispatch/.github/scripts/r343-integration-probes.py; fi
+            if [ "$STAGE" = B12 ] && [ ! -f app-source/release/field211_plan_binding.json ] && [ -f app-source/release/field173_plan_binding.json ]; then
+              python3 -B dispatch/.github/scripts/r343-integration-probes.py
+            fi
       - name: Build exact source, restorable history and test evidence packages
         if: steps.rev4.outputs.preflight != 'true'
         working-directory: app-source
@@ -1012,7 +1035,7 @@ jobs:
           if [[ -n "${R344_REVIEW_INPUTS:-}" ]]; then
             python3 -B "$R344_REVIEW_INPUTS/probes/finalize_review.py" "$RUNNER_TEMP/candidate" "$R344_PLAN" "$R344_REVIEW_INPUTS/review-scope.json"
           fi
-          if [[ "$STAGE" == B12 && -f release/field173_plan_binding.json ]]; then
+          if [[ "$STAGE" == B12 && ! -f release/field211_plan_binding.json && -f release/field173_plan_binding.json ]]; then
             python3 -B tools/r342/release_delivery.py --candidate "$RUNNER_TEMP/candidate" --sdk-tools "$ANDROID_HOME/build-tools/36.0.0" --source "$SOURCE" --stage "$STAGE" --index "$RUNNER_TEMP/r343-publication-precheck.json"
           fi
       - uses: actions/upload-artifact@v4
