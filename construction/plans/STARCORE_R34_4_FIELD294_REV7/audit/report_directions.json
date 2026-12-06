@@ -1,0 +1,236 @@
+{
+  "reportSource": "8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78",
+  "auditedSource": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+  "reportMembersSha256": {
+    "UPGRADE_DIAGNOSIS.json": "7c219fabc413647106b609aa0460a244a399aa8ba88e219981efcb8acbe6ff89",
+    "STRATEGY_MATRICES.json": "842827051c7a4b82dc3826fc89626e2b5e74c7ab1a565417676b8b218f76b998",
+    "DIAGNOSTIC_SCOPE.json": "250872d5fbb72784376f01fda98c79b61f2ea349efe9a969d41b40de885c5ffa"
+  },
+  "needs": [
+    {
+      "needKey": "TRAINING_FAMILY_EXECUTION",
+      "classification": "EXISTING_CAPABILITY_BLOCKED",
+      "ownerInspectionSha256": "5188279354713a4a1e9bab45e697872af3b79ad5f381737782c33efe80a52cce",
+      "positiveVerification": "读取真实权重变化、cursor提交及重启恢复相等原件",
+      "negativeVerification": "错ABI、缺教师、只有RUNNING无提交不得算训练完成",
+      "proposalId": null,
+      "rev6Wave": "W05/W06/W07",
+      "owners": [
+        {
+          "class": "com.ethk3.novaonepro.strategyv2.FamilyRegistryR26",
+          "method": "build"
+        },
+        {
+          "class": "com.ethk3.novaonepro.strategyv2.FoundryCampaignR26",
+          "method": "step"
+        }
+      ]
+    },
+    {
+      "needKey": "TEN_POSITION_TRAINING_SURFACE",
+      "classification": "EXISTING_CAPABILITY_DECLARED_RUNTIME_UNVERIFIED",
+      "ownerInspectionSha256": "a845c74c3f0af3ae5b71a1236de2719671351d2ae04616372f9ada6f56fb6fa8",
+      "positiveVerification": "参数重算与重启一致；在线冻结引用同modelHash",
+      "negativeVerification": "材料样本增加但training=0；只文件无消费；错epoch不得通过",
+      "proposalId": null,
+      "rev6Wave": "W06/W07",
+      "owners": [
+        {
+          "class": "com.ethk3.novaonepro.strategyv2.AtomNetRuntimeR30",
+          "method": "step"
+        },
+        {
+          "class": "com.ethk3.novaonepro.strategyv2.ModelSurfaceStoreR30",
+          "method": "surface"
+        }
+      ]
+    },
+    {
+      "needKey": "RESEARCH_ACTION_CONSUMPTION",
+      "classification": "EXISTING_CAPABILITY_DECLARED_RUNTIME_UNVERIFIED",
+      "ownerInspectionSha256": "bf667de613492af5e600bf47a67fa67073f77170f8c0e2a744ef1af62db489c4",
+      "positiveVerification": "同来源动作与下一轮预算/子代身份一致",
+      "negativeVerification": "孤立frame、重试重复计产出、来源hash不符时拒绝",
+      "proposalId": null,
+      "rev6Wave": "W07/W08",
+      "owners": [
+        {
+          "class": "com.ethk3.novaonepro.strategyv2.ResearchObservatoryR30R1",
+          "method": "step"
+        },
+        {
+          "class": "com.ethk3.novaonepro.strategyv2.ResearchConsumptionStoreR31",
+          "method": "completeWithin"
+        }
+      ]
+    },
+    {
+      "needKey": "INDEPENDENT_QUALIFICATION",
+      "classification": "EXISTING_CAPABILITY_DECLARED_RUNTIME_UNVERIFIED",
+      "ownerInspectionSha256": "54bdd099b412d4b0d4a434f0f4b49ac7c97e191bfdc4a096fd2e5b1bd8867d2b",
+      "positiveVerification": "同机会原始冻结、开奖、分母、区间、频率及证书可复算",
+      "negativeVerification": "重放混自然、偷看未来、漏期、旧证书借用均拒绝",
+      "proposalId": null,
+      "rev6Wave": "W09",
+      "owners": [
+        {
+          "class": "com.ethk3.novaonepro.strategyv2.FrozenConfirmationR30",
+          "method": "evaluate"
+        },
+        {
+          "class": "com.ethk3.novaonepro.strategyv2.QualificationInboxR29",
+          "method": "consume"
+        }
+      ]
+    },
+    {
+      "needKey": "DECISION_SETTLEMENT",
+      "classification": "EXISTING_CAPABILITY_DECLARED_RUNTIME_UNVERIFIED",
+      "ownerInspectionSha256": "09ec1d42bddce1e572d2c61c9cbde61abf680455d0acc7015f56312d488cec01",
+      "positiveVerification": "重复乱序开奖只结一次，原决策与结算逐键一致",
+      "negativeVerification": "FROZEN_OBSERVATION_MISSING不能靠开奖后回填消除",
+      "proposalId": null,
+      "rev6Wave": "W03/W04",
+      "owners": [
+        {
+          "class": "com.ethk3.novaonepro.DecisionGateEngine",
+          "method": "decide"
+        },
+        {
+          "class": "com.ethk3.novaonepro.SettlementEngine",
+          "method": "settleLatest"
+        }
+      ]
+    },
+    {
+      "needKey": "TABLE_SOURCE_AUDIT",
+      "classification": "EXISTING_CAPABILITY_DECLARED_RUNTIME_UNVERIFIED",
+      "ownerInspectionSha256": "0fcf409fb3f33866687dae3cf7d7c2ae274f986eb58d1d230e80e9563b12bea1",
+      "positiveVerification": "相同范围UI/SQL可复算并能翻页",
+      "negativeVerification": "缺表、截断、取消、跨水位不得报告正常空集",
+      "proposalId": null,
+      "rev6Wave": "W08",
+      "owners": [
+        {
+          "class": "com.ethk3.novaonepro.strategyv2.ResearchTableAdaptersR30R1",
+          "method": "readPageR31"
+        },
+        {
+          "class": "com.ethk3.novaonepro.strategyv2.ResearchTableAuditR32",
+          "method": "audit"
+        }
+      ]
+    },
+    {
+      "needKey": "PERSISTED_FAULT_TRACE",
+      "classification": "EXISTING_CAPABILITY_DECLARED_RUNTIME_UNVERIFIED",
+      "ownerInspectionSha256": "787adc2c5aa4b59c7ea402e68c7daffcbb250686877e73930f538d289aaaee9c",
+      "positiveVerification": "报告对象能回到同一原行和原operation",
+      "negativeVerification": "错owner/fence、篡改hash、旧样本、共享任务不能称对象根因",
+      "proposalId": null,
+      "rev6Wave": "W01/W02",
+      "owners": [
+        {
+          "class": "com.ethk3.novaonepro.strategyv2.DiagnosisTraceReaderR33",
+          "method": "captureSingleSelect"
+        },
+        {
+          "class": "com.ethk3.novaonepro.strategyv2.DiagnosisProofR33",
+          "method": "classify"
+        }
+      ]
+    },
+    {
+      "needKey": "CAPABILITY_NEED_DISCOVERY",
+      "classification": "EXISTING_CAPABILITY_DECLARED_RUNTIME_UNVERIFIED",
+      "ownerInspectionSha256": "b83999a2a2891147ff2c0221e3ca6b5e3a3359ca6ce58f979045eb27876878de",
+      "positiveVerification": "缺类/缺方法/完整绑定/调用受阻四类明确分流",
+      "negativeVerification": "LinkageError、来源缺失、重复对象不得成为NEW_CAPABILITY_PROPOSAL",
+      "proposalId": null,
+      "rev6Wave": "W01/W07",
+      "owners": [
+        {
+          "class": "com.ethk3.novaonepro.strategyv2.CapabilityNeedRegistryR335",
+          "method": "needs"
+        },
+        {
+          "class": "com.ethk3.novaonepro.strategyv2.CapabilityNeedDiagnosticsR335",
+          "method": "capture"
+        }
+      ]
+    }
+  ],
+  "catalog": {
+    "count": 8,
+    "registryHash": "0fec1eef0d5ff16a21dc23a51b4e0c160d218457fdbed0e19c5ba0d66b171d4a",
+    "newProposals": 0
+  },
+  "researchTables": {
+    "r27_atom_score": 0,
+    "r30_atom_contribution": 64,
+    "r952_world_atom": 0,
+    "r952_world_molecule": 0,
+    "research_molecule_seed_v2": 1303,
+    "research_molecule_use_cp12": 0,
+    "r30_atomnet_sample": 2150,
+    "r31_atomnet_sample_stage": 720,
+    "r31_atomnet_publication": 19,
+    "r34_atomnet_optimizer_step": 0,
+    "r30_model_call": 0,
+    "r30_model_surface": 0,
+    "research_matrix_input_cp12": 79,
+    "r952_matrix_snapshot": 50,
+    "research_matrix_snapshot_r930": 0,
+    "su2_matrix_snapshot": 0,
+    "research_action_result_binding_cp12": 0
+  },
+  "legacyS4": {
+    "scope": "LEGACY_DIAGNOSIS_AT_RECORDED_SEQUENCE",
+    "code": "S4",
+    "originalFindingRef": "52510a5ffdb4001d5b14882ebcbf5883958c98561d6f3ab4e68b7fea402bf71f",
+    "currentAssessment": "STALE_UNRECHECKED",
+    "prescription": "不以连续形态出手；矩阵每 500 期重拟合，一旦证实自动成为候选（转为 S5）。"
+  },
+  "currentRefitStatus": {
+    "knownLifetimeRefits": null,
+    "qualityEffective": null,
+    "source": "su2_diag_state.P5 + su2_live_state.PROBE",
+    "status": "UNKNOWN_LEGACY_CHECKPOINT_NO_MEASURED_REFIT_ORIGINAL"
+  },
+  "r80SeparateSettledTargetsAndHits": {
+    "fixedSameTargetConsensus": [
+      0,
+      0
+    ],
+    "h1": [
+      3,
+      0
+    ],
+    "h2": [
+      3,
+      0
+    ],
+    "h4": [
+      3,
+      1
+    ],
+    "h8": [
+      2,
+      1
+    ]
+  },
+  "matrixDenominators": {
+    "registeredObjects": 20,
+    "verifiedBindings": 20,
+    "objectsWithRetainedSnapshots": 0,
+    "r930NativeKinds": 19,
+    "su2FactorTeacherBundles": 1,
+    "runtimeSnapshotStatus": "NO_RETAINED_PRODUCTION"
+  },
+  "atomNetCapacityRead": {
+    "sourceScope": "SEPARATE_LIFECYCLE_READS_AFTER_FACT_WATERMARK",
+    "originalProjectionSha256": "2005cf88ea189de38cb32c9815134caaaf6eda9ccaa94c4c537ba2122236da3b",
+    "publishedPublicationRows": 19,
+    "publishedModelRows": 0
+  }
+}

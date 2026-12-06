@@ -1,0 +1,1770 @@
+[
+  {
+    "id": "A01",
+    "wave": "W01",
+    "title": "构建、签名、执行政策与实际手机版本",
+    "old": [
+      "R344-001",
+      "R344-002",
+      "R344-046"
+    ],
+    "assessment": "已有工程，需接续",
+    "anchors": [
+      {
+        "path": "release/release_identity.properties",
+        "selector": "versionCode",
+        "line": 3,
+        "blob": "62ddfef4a6283975e3c4ef3fbdc2c90dbc18000b",
+        "fileAction": "核实上一实发、实装和在建版本，沿原事务写更高版本。"
+      },
+      {
+        "path": "tools/r344/prepare_field_batch.py",
+        "selector": "def apply",
+        "line": 17,
+        "blob": "0804a0dbba6b46d05b81fe553ef6e0703b2b55e5",
+        "fileAction": "新增 W 批次的发行适配入口，调用同一个版本事务并保存祖先回执。"
+      },
+      {
+        "path": "tools/r344/build_identity.py",
+        "selector": "def execution_binding",
+        "line": 91,
+        "blob": "42af1b90b943b2562cd56b742a44e40f95df5520",
+        "fileAction": "给 W 工程回执绑定当前方案、实际源树和测试集合；保留 B 历史验证器。"
+      }
+    ],
+    "evidence": "294 的安装哈希与发布 APK 相符。main 的旧入口仍写着从 B01 开工，应用分支在报告之后又前进到 296。",
+    "modifications": "从应用分支当前合法后代建返修线。先逐键比包名、签名、DB 版本、source tree、数字规则 ABI、releaseId 和报告 job。把 REV4 签收作只读祖先，在发布调度中增加本轮 W 批次到当前应用提交的显式绑定；运输标签 B12 继续按原定义解释。版本通过原分配器取得，读取已安装和已发布最高号。每批记录实际改动、继承理由与父包。在构建身份中生成手机可读的方案版本和 16 条诊断规则到 W/A 的版本映射；历史报告继续保留当时的去向。",
+    "acceptance": "正例用 294 非空库覆盖到新包，前后 UID、数据库身份、历史行和已签输入同一。反例给错分支、旧签名、重复版本或用 296 文件冒充 294，构建绑定必须拒绝。产物为前后身份、继承树、该批源码差异。每批沿既有交互实际执行覆盖前后导出、另存重开、重复导出及原数据回读，按 PRESERVATION.md 保留原件并退回首个回归批。",
+    "revision6Contracts": [
+      "PRESERVATION.md",
+      "QUALITY_AUDIT.md",
+      "BATCH_RECEIPT.md",
+      "RESIDUAL_AUDIT.md",
+      "RESEARCH_ROUTE.md"
+    ]
+  },
+  {
+    "id": "A02",
+    "wave": "W01",
+    "title": "11 个检查读取失败与重复导出",
+    "old": [
+      "R344-003",
+      "R344-004",
+      "R344-005",
+      "R344-007"
+    ],
+    "assessment": "已有局部修复，缺现场负载验收",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ReportCheckSliceR344.java",
+        "selector": "auditSection",
+        "line": 32,
+        "blob": "44a9727007cad68e92f6a58de40f38858b19879d",
+        "fileAction": "按已封口的同快照小节恢复，超时落具体来源及最后有效游标。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ReportReadContextCP4.java",
+        "selector": "memo",
+        "line": 190,
+        "blob": "c05dd3e880dcd17afe484af844de82ae828454ae",
+        "fileAction": "全调用方统一依赖类型和键，瞬时失败不占成功缓存名额。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ReportCatalogCP4.java",
+        "selector": "runCheckpointedCheck",
+        "line": 247,
+        "blob": "a31cfc2ebc9eccc84a952d813aa3a03b9e7c2563",
+        "fileAction": "按检查保存开始、游标、域结论和完成身份，复用时逐项核对。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/LiveResearchDiagnosisOrchestrator.java",
+        "selector": "collectRuntimeSnapshotCP4",
+        "line": 3999,
+        "blob": "f5ae232c88d31b78215493053e976d9557dd0f6f",
+        "fileAction": "复核 runtime/model 各调用处对同一类型的请求；替换剩余不一致的引用。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
+        "selector": "prepareAndPinReportInputs",
+        "line": 728,
+        "blob": "a4773196c9ddef58660be25f1d88ea3bea73d79f",
+        "fileAction": "固定唯一的数据库副本，重试重用该副本，取消或身份过期按原协议收尾。"
+      }
+    ],
+    "evidence": "018、030 的单次读取超过 20 秒，九项检查因 REPORT_MEMO_LIMIT 中断。294 的包能打开，85/96 项执行。295、296 已有分段检查和类型化共享依赖。",
+    "modifications": "在同一只读快照内将慢 SELECT 的计划、访问索引和行数按检查号采样；对 018 的请求窗口及 030 的赛前/结算复合查询按原顺序键分页，聚合与全量小数据对读。用 snapshot+section+typed dependency 绑定成功结果和真实错误；只在安全边界持久化游标，失效时重做该段。缓存释放前封口并校验已写原件。保留取消、失败恢复、SAF 保存和已交付文件可再开。",
+    "acceptance": "用有真实基数、索引和大文本的 294 形态库连续导出、取消后重试、中途杀 :diagnostics，再开同一 job；重开 ZIP 的 96 个独立 ID，记录每项 execution/domain 和耗时。错身份、坏游标、低空间、错类型不得改成 PASS；已发布包仍可读。留两份不同 job 的校验清单及故障时的原件。每批沿既有交互实际执行覆盖前后导出、另存重开、重复导出及原数据回读，按 PRESERVATION.md 保留原件并退回首个回归批。",
+    "revision6Contracts": [
+      "PRESERVATION.md",
+      "QUALITY_AUDIT.md",
+      "BATCH_RECEIPT.md",
+      "RESIDUAL_AUDIT.md",
+      "RESEARCH_ROUTE.md"
+    ]
+  },
+  {
+    "id": "A03",
+    "wave": "W01",
+    "title": "报告分母、跨进程新鲜度与历史口径",
+    "old": [
+      "R344-006",
+      "R344-008",
+      "R344-021",
+      "R344-022",
+      "R344-045"
+    ],
+    "assessment": "沿用原合同，补组合情形",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeObservationScopeR341.java",
+        "selector": "capture",
+        "line": 55,
+        "blob": "9c6405ab025ebed63030201a80a9f150b8511794",
+        "fileAction": "同时输出实际采样人、时间、release、boot、库与窗口。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/MainWriterFaultProjectionR342.java",
+        "selector": "fromSnapshot",
+        "line": 55,
+        "blob": "8df6f41587e7d4110989523bf5455c8b6c91f926",
+        "fileAction": "明确旧 writer 样本年龄和不再能用于评价当前占用的原因。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java",
+        "selector": "All 96 checks evaluated",
+        "line": 141,
+        "blob": "0f2c2fac37a20dacb3d525ea94dbc8b10be0479f",
+        "fileAction": "替换固定的 96 项完成声明，根据同 job 清单生成实读/失败/未读数。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ReportSemanticVerifierR31.java",
+        "selector": "assessChecksR342",
+        "line": 161,
+        "blob": "26ede8b717b02f0fb0b1220eff880547099c455c",
+        "fileAction": "核分母及全 ID 集，不让执行成功标记覆盖领域失败。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricEvaluatorR29.java",
+        "selector": "evaluate",
+        "line": 26,
+        "blob": "2dc6829c2b2d17deec78b118242e9492855f31ce",
+        "fileAction": "两层状态并列，区分实读零、未收集、不可比。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiagnosisRulesR30.java",
+        "line": 187,
+        "selector": "STARCORE_R31_UNIFIED_FINAL_20261112",
+        "fileAction": "从已验证发行映射写当前 W/A 手续，旧键按其发行映射保留。",
+        "blob": "6dc97437be9de4e00903344294f3714e0cb09e19"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiagnosisTraceReaderR33.java",
+        "line": 68,
+        "selector": "r27-observatory-r1",
+        "fileAction": "按图追实际 owner。R06 追 r27-study-r1，其余追 observatory；逐项返回依赖 pin 与最后错误。",
+        "blob": "0e2c6f2643aba5743d99c2adc1ae31cc364f2940"
+      }
+    ],
+    "evidence": "M05 只见两个已关闭截止点且两个都缺持久观测。SQL 时点没有新鲜 writer 采样，历史 writer 原件仍存在。历史 crashCount=8115，当前同域匹配事件=0，fatalCrashCount 为空。",
+    "modifications": "同一份报告分栏输出 release、数据库、boot、进程代、采集窗口、作者和分母；保留 96 项执行/业务双层、44 个测量/评价双层、保留库存/本版本增量/当前可用三种量。独立日历缺失返回上下界与原因；诊断 PID 从既有服务读取有时效签名的观测，过期保留历史时间。旧 R997 账本、62 个 R341 字段与本轮当前批次并列注明版本。F23 等进程本地注册视图单列，生产身份与时间窗由该进程真实已提交回执关联。",
+    "acceptance": "制造同一库换进程、换包和零样本，等待进程观测过期；分别期望当前值、历史值、空值。另测只读查到 0 的真零。检查 36 个工程指标、7 个自然质量指标、1 个合成指标全部可回到各自证据；把 source-manifest 固定声称「All 96 checks evaluated」的文案改为读取同 job 的实际 executed/read_error 数。85/96 时不得输出全完成。每批沿既有交互实际执行覆盖前后导出、另存重开、重复导出及原数据回读，按 PRESERVATION.md 保留原件并退回首个回归批。用 16 个规则和 R01—R18 全集核对方案版本及调度责任；快照 DB 未随包导出时，必须把“包内可开”和“需另取完整原件”分栏显示。",
+    "revision6Contracts": [
+      "PRESERVATION.md",
+      "QUALITY_AUDIT.md",
+      "BATCH_RECEIPT.md",
+      "RESIDUAL_AUDIT.md",
+      "RESEARCH_ROUTE.md"
+    ]
+  },
+  {
+    "id": "A04",
+    "wave": "W02",
+    "title": "诊断快照和重复报告占用 25.77 GB",
+    "old": [
+      "R344-009",
+      "R344-013"
+    ],
+    "assessment": "旧设计已有，需真实退役和预算",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java",
+        "selector": "retireOneDuplicate",
+        "line": 261,
+        "blob": "8d31cad834500099bd850f47c4eebc6686fa3658",
+        "fileAction": "在退役重复快照前重查同哈希交付、读者和恢复依赖。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ReportCleanupR31.java",
+        "selector": "runDue",
+        "line": 30,
+        "blob": "ef04f1d7e958c8bc19042d987c20f8a181b7832b",
+        "fileAction": "分批释放已符合条件的副本，重启后续扫并记录实占 blocks。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java",
+        "selector": "recoverOrCreateR31",
+        "line": 292,
+        "blob": "78a0e3f20b711b304b26db186a7ada333bc2358e",
+        "fileAction": "按 job 恢复取消/中断/已封状态，逐项保留读者引用。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ReportBudgetSU2.java",
+        "selector": "retirableRecovery",
+        "line": 72,
+        "blob": "72fc16c29ad27d8e1ccff5c6d67b0ae51dcd00dd",
+        "fileAction": "为大 DB 预留临时空间，读回恢复证明再开放退役。"
+      }
+    ],
+    "evidence": "报告目录 25,770,782,499 B，其中报告或保留快照 25,290,477,568 B。当前导出的小 ZIP 不代表中间副本已经释放。",
+    "modifications": "用 job、snapshot 哈希、分享/导出引用和恢复状态建所有者表。创建前预估 DB、WAL、成品、最坏临时空间；按来源合并可复用的已封快照。成功、重复、取消、失败、进程死亡分别触发原 cleanup 队列。只有归属、终态、无外部读者且恢复证明齐备才释放；把推迟原因、复查时间、实际释放的 blocks 回读到同一 job。",
+    "acceptance": "重复导出与分享同时发生、取消后重启、低余量后恢复。能保留上一份用户可打开的交付，未封单仍可续，已无依赖的副本数量与实际占用下降；保留正在分享的引用。按同一目录前后采样，禁止删除用户选择目录。",
+    "revision6Contracts": [
+      "PRESERVATION.md",
+      "QUALITY_AUDIT.md",
+      "JAVA_CHAIN.md",
+      "RESIDUAL_AUDIT.md"
+    ]
+  },
+  {
+    "id": "A05",
+    "wave": "W02",
+    "title": "5000 条开奖以外的热表和安全升级",
+    "old": [
+      "R344-010",
+      "R344-014",
+      "R344-024"
+    ],
+    "assessment": "原方案已有，追加真实行分布",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java",
+        "selector": "publishAndPruneCP12",
+        "line": 97,
+        "blob": "d9c7c5106f1deb3681347b14651196b739e7a414",
+        "fileAction": "归档回读后再逐页回收，最后页重查原行 revision 和 pin。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/RetentionTableRegistryCP12.java",
+        "selector": "growthRule",
+        "line": 498,
+        "blob": "fee0c57a79aa796f0ae2277ff03b6bd02017925f",
+        "fileAction": "按 owner 和真实索引/行宽计算预算，不将“5000期”用于永久证据表。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/RetentionRevisionSchemaCP12.java",
+        "selector": "installGrowthMeter",
+        "line": 122,
+        "blob": "844054ee67e8cc4a93743265984ec686b8d4d2e9",
+        "fileAction": "沿用 294 指纹迁移，重入时校验触发器及 schema 代。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/StorageMaintenanceServiceR82.java",
+        "selector": "collectRestoreProofR31",
+        "line": 136,
+        "blob": "16ad84e317c751cc12ae03dc54e5b9f45a5da6e3",
+        "fileAction": "离线交换前后保留可重开的库、用户历史和恢复签据。"
+      }
+    ],
+    "evidence": "draws 恰为 5000 行，主库 6,241,619,968 B。修订表 3,116,467 行，运行事件 1,073,241 行，K3 空间表 460,207 行。",
+    "modifications": "按表和索引分别采 page_count、freelist、有效行和最大负载。用既有 revision、唯一键、归档回读与依赖 pin 建 eligibility；本期实时事务只记小额增量。可重建表先证重放等价后分片回收；不可重建或仍被训练、证书、报告引用的保留。空间维护经既有离线交换路径验证后回收。沿用 294 已修的增长触发器指纹迁移，模拟中断后再次打开。",
+    "acceptance": "在有百万级实际键分布、重复工作和被 pin 热行的库里滚动 5001 期，验证热开奖≤5000、历史义务可查、不得删活动策略。记录归档行/字节、写锁时间与分配页趋势；仅填空闲页到 6 GB 不足以签收。",
+    "revision6Contracts": [
+      "PRESERVATION.md",
+      "QUALITY_AUDIT.md",
+      "JAVA_CHAIN.md",
+      "RESIDUAL_AUDIT.md"
+    ]
+  },
+  {
+    "id": "A06",
+    "wave": "W02",
+    "title": "故障排空占写锁，阻塞研究及实时 claim",
+    "old": [
+      "R344-011",
+      "R344-012",
+      "R344-015",
+      "R344-016",
+      "R344-022"
+    ],
+    "assessment": "已定位写入路径，需拆分等待",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldFaultsR31.java",
+        "selector": "drainBatchR33",
+        "line": 424,
+        "blob": "98d01073866aa2f5178fe8d1c30099969a96944f",
+        "fileAction": "拆开 schema 核验、选页、封档、提交和 ACK，分别计时。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeFaultOriginalStoreR335.java",
+        "selector": "sealWriterOverflow",
+        "line": 132,
+        "blob": "1f9ad92b8dcbf7c111f71689257de1947fd1deb1",
+        "fileAction": "在写者锁外准备原件，入短事务时验证 hash 和所有者。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
+        "selector": "withWriterDeadlineCP3",
+        "line": 365,
+        "blob": "e66293d0196499fd47451e059a1143070eaeb191",
+        "fileAction": "保留等待/持锁/提交结果三段，当前期按剩余时限申请短写。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java",
+        "selector": "submitAttemptR31",
+        "line": 213,
+        "blob": "ff360a0aaf588a9acad3f8064bfea1192818ee70",
+        "fileAction": "区分可重试积压与永久依赖，调度到期后重新准入。"
+      }
+    ],
+    "evidence": "历史原件的 9 次 drain 中 8 次失败，仍有 73 条待持久化；一次 VERIFY_SCHEMA 41,566 ms、整体 42,308 ms。同期心跳另有 R366_ANALYSIS_CLAIM 在 WAIT 超时回滚。采样来源不同，不能把某一历史持锁者归罪于每次实时超时。",
+    "modifications": "就绪阶段核实 schema 指纹并缓存该代结果，避免每次排空走重校验；把封档、压缩、校验放在写锁外。现有 writer 分页提交，以批哈希、序号、inflight 回执确认成功才 ACK；超时分已回滚/已提交/未知逐键重开。保留故障观测，实时冻结与结算先获得短写机会，并给归档和真实研究进度留可测配额。",
+    "acceptance": "用实际索引、故障高水位、并发导出及新期开奖，强制等待/回滚/提交后应答丢失/重启。重放不得双记、不得吞故障；原件等式可对账，积压净下降，实时请求不被归档长期挡住。分别记录 wait/hold/operation/rows/elapsed 与超时者。",
+    "revision6Contracts": [
+      "PRESERVATION.md",
+      "QUALITY_AUDIT.md",
+      "JAVA_CHAIN.md",
+      "RESIDUAL_AUDIT.md"
+    ]
+  },
+  {
+    "id": "A07",
+    "wave": "W03",
+    "title": "149 个轮询时槽只唤醒 23 次",
+    "old": [
+      "R344-018",
+      "R344-022"
+    ],
+    "assessment": "现场失败，已有部分工程改动",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "selector": "liveFetchGenerationR344",
+        "line": 3349,
+        "blob": "4828af73786067f03fb89db83e1d18c96713bc40",
+        "fileAction": "在服务的抓取回调和下轮唤醒处保持单一 generation 并使用绝对时槽。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/FetchLedgerR925.java",
+        "selector": "observeStageR31",
+        "line": 80,
+        "blob": "6c4fdf6d1c20ab80cf126b25c04b65b2dfd57712",
+        "fileAction": "分别记时槽、网络、解析和持久回读；重复开奖与新提交分计。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IssueTimelineR30.java",
+        "selector": "closedOpportunityTiming",
+        "line": 148,
+        "blob": "2b751223186d3cf96cb5a551758edb337c349564",
+        "fileAction": "以独立已关闭的机会和实际阶段耗时评价抓取后的业务进展。"
+      }
+    ],
+    "evidence": "当前实例 missed_tick=126，原因是 slotDelay 107、HTTP/429 退避 17、上轮 ingest 2；23 次唤醒中 2 次新提交、3 次持久重放、18 次无持久读回。",
+    "modifications": "时槽按单调时钟的绝对到期点计算，拉取与计算、UI 投影、历史回补分离。保留单一在途请求、有界网络时限与服务端退避；退避占用的机会单列。权威返回后先落库/读回，再通知 current target；历史页不能替换实时目标。拒写/丢回执按请求键重开。",
+    "acceptance": "在普通网、超时、429、晚回旧响应、并发回补五种条件跑独立时槽。公布计划/唤醒/HTTP返回/落库四分母和各阶段 P50/P95/max。正常供数时目标 1 秒/次；受源端限制的时段保留原因和漏槽，禁止补造密集回调。",
+    "revision6Contracts": [
+      "JAVA_CHAIN.md",
+      "QUALITY_AUDIT.md",
+      "PRESERVATION.md",
+      "LIVE_GENERATIONS.md"
+    ]
+  },
+  {
+    "id": "A08",
+    "wave": "W03",
+    "title": "当前期请求被覆盖或领不到",
+    "old": [
+      "R344-018",
+      "R344-019",
+      "R344-020"
+    ],
+    "assessment": "296 部分处理，需回放未封口路径",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "selector": "postAnalysisForLatest",
+        "line": 3867,
+        "blob": "4828af73786067f03fb89db83e1d18c96713bc40",
+        "fileAction": "保留 296 已提前的当前目标投递，重复回调仍同键。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AnalysisRequestStoreR36.java",
+        "selector": "claimDetailed",
+        "line": 491,
+        "blob": "5a7b85f816fcaf70f3fa948d30cbbcf3765d26de",
+        "fileAction": "超时先分类提交结果，只有当前代且未过期才同键再领。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AnalysisSingleFlightR36.java",
+        "selector": "request",
+        "line": 6,
+        "blob": "34179dd399d0203439143f5eee6d9b70ff5bdc78",
+        "fileAction": "拒绝旧 generation，隔离历史回补，保留每次 supersede 原因。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/PreparedCanonicalStoreR335.java",
+        "selector": "load",
+        "line": 101,
+        "blob": "c7999ba3a8389fece202ab915dad5d72c9fe79fe",
+        "fileAction": "已准备/已提交的同哈希结果只读恢复，不能重算替换。"
+      }
+    ],
+    "evidence": "最近 30 个已开奖期中 28 个无请求，另 2 个被更新目标取代；当前发布窗口的 3 个请求含一个尚未开奖目标。心跳出现 R366_DURABLE_CLAIM_ERROR/TEMP_TIMEOUT/ROLLED_BACK。",
+    "modifications": "保留 296 已提前的投递顺序。用权威 base→nextTarget 生成幂等请求键；写入失败且当前截止仍有效时，按照剩余时间由服务同键恢复。先查已有 canonical 和 prepared，按租代 CAS 领取；过期目标单列漏期，历史补录不触发现时预测。分别记录网络未见、尚未确认、未准入、忙等、被后期取代和截止。",
+    "acceptance": "复演 325 至 328 的事件序列并注入同目标重复、隔代回调和 claim 超时；可用窗口仅有一份请求、一份 canonical。给足历史和时间时后台自动推进；已揭晓目标永久拒绝回填。逐期输出请求/租约/错误/截止/提交时间表。",
+    "revision6Contracts": [
+      "JAVA_CHAIN.md",
+      "QUALITY_AUDIT.md",
+      "PRESERVATION.md",
+      "LIVE_GENERATIONS.md"
+    ]
+  },
+  {
+    "id": "A09",
+    "wave": "W03",
+    "title": "短历史能准入却必然被周期模块拒绝",
+    "old": [
+      "R344-019",
+      "R344-024",
+      "R344-029"
+    ],
+    "assessment": "新增可复算的跨模块缺口",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/R36AnalysisHistoryPolicyR364.java",
+        "selector": "bootstrapSuffixR32",
+        "line": 33,
+        "blob": "93d9521f5dc9143e2ff0b74a9f647d4cc91b2688",
+        "fileAction": "把正式管线的 required 传入筛选距离和后缀校验两处；保留旧 12 期合同。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "selector": "prepareAnalysisHistoryR364",
+        "line": 4645,
+        "blob": "4828af73786067f03fb89db83e1d18c96713bc40",
+        "fileAction": "按真实缺段唤醒后台回补，不让当前分析等待长网络。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/V51RuntimeInputR36.java",
+        "selector": "contiguousSuffixAscending",
+        "line": 62,
+        "blob": "71a621aae4fdb110393a294f4707f3e6d91a3aaa",
+        "fileAction": "在构造正式冻结帧前沿同一 required 预检。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/V51RuntimeOrchestrator.java",
+        "selector": "B05_EVIDENCE_BUNDLE_INVALID",
+        "line": 120,
+        "blob": "2863c28ce41b0753db621a8f8013f8ed5a121a81",
+        "fileAction": "逐个记录五个必经组件的 valid/detail，继续拒绝不完整证据。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/CycleRhythmEngine.java",
+        "selector": "HISTORY_LT_24",
+        "line": 1510,
+        "blob": "0ef26a1cf2089c0d240d4f7130921a988c32c8da",
+        "fileAction": "抽取 24 为该组件最小值，供上游正式路径复用。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/V51PermutationFeatureEngine.java",
+        "selector": "historyHash",
+        "line": 448,
+        "blob": "307f553768d55b8b64707d8dff5fe8c78df69ddc",
+        "fileAction": "保持原序列化作对照，逐字验证两份手机绑定的哈希。"
+      }
+    ],
+    "evidence": "两条真实 history_hash 分别重开为连续 13 与 14 期。入口至少 12 期，强制 B05 周期证据至少 24 期；现有 bootstrap 也只保留 12 期。第 326 期没有绑定哈希，原因另查。",
+    "modifications": "为启用周期证据的正式路径统一 requiredHistory=24（未来若启用更长的必需模块，取各必需模块的最大值）。把 requiredHistory 传到 needsBootstrap、补齐区间、连续后缀与冻结前预检；保留独立 12 期消费者语义。按具体缺失期向后取已在截止前可见的权威历史，异步补齐后仍在窗口才同请求重试。五个 B05 组件分别上报失败件、阈值、实数、目标、哈希。完整窗口沿原公式计算。",
+    "acceptance": "回归 11/12/13/14/23/24/25 期、断档和跨日；13/14 复算到基线哈希，旧路径可确定触发 HISTORY_LT_24，新路径要主动补齐或明确 WAIT 和真实缺口；24 条完整时原 B05 输出逐值一致。开奖后到达的数据不能反签为本期赛前冻结。",
+    "revision6Contracts": [
+      "JAVA_CHAIN.md",
+      "QUALITY_AUDIT.md",
+      "PRESERVATION.md",
+      "LIVE_GENERATIONS.md"
+    ]
+  },
+  {
+    "id": "A10",
+    "wave": "W03",
+    "title": "赛前截止、逐期影子与倒计时",
+    "old": [
+      "R344-019",
+      "R344-020",
+      "R344-024",
+      "R344-045"
+    ],
+    "assessment": "目前无合格赛前证据",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/V51RuntimeOrchestrator.java",
+        "selector": "finishPreparedR335",
+        "line": 542,
+        "blob": "2863c28ce41b0753db621a8f8013f8ed5a121a81",
+        "fileAction": "提交前后核准目标、截止、freezeHash 和提交返回时间。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ServiceHeartbeatStore.java",
+        "selector": "markRecoveryResult",
+        "line": 282,
+        "blob": "2eb2cd5cab645c345c806d9df9ec1cbe2d68f87c",
+        "fileAction": "让 UI 订阅持久水位、下一截止和恢复阶段，区分过期展示。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
+        "selector": "freeze",
+        "line": 160,
+        "blob": "61cd43f99c221e9111622749e37d45e8f8a00e68",
+        "fileAction": "单独保全赛前影子，在实际开奖到达后只能读原件。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricEvaluatorR29.java",
+        "selector": "evaluate",
+        "line": 26,
+        "blob": "2dc6829c2b2d17deec78b118242e9492855f31ce",
+        "fileAction": "分别显示有效提前量、未观测及漏期，不用请求数顶替开奖分母。"
+      }
+    ],
+    "evidence": "最近 30 期 SHADOW=0；过去 120 期 28 条 SHADOW。独立窗口已开奖 22 期，赛前 canonical 0。倒计时卡顿需在目标设备单独再现。",
+    "modifications": "把权威下一期开奖时间、已绑定输入、生成开始、冻结返回持久化与显示播报分开。冻结前再次核 target/generation/开奖可见性和实际剩余时间；达不到授权的真实决策保留原影子流程。界面倒计时从服务的下一截止与单调时钟重算，打开页面只订阅已提交状态。没有合法原始输入逐期写明漏期。",
+    "acceptance": "连续按期供数，关闭 Activity/息屏后再打开，逐期可回到赛前同一冻结；以截止前至少 5 秒可用的目标、所有已开奖期、全独立日历分别给分母。零窗口/时钟跳变/刚跨期输出缺失原因或过期标记；不得在开奖后生产影子补覆盖。同一期多候选研究预测与唯一正式决策并行验；研究 AST3 不得强塞入排除 AST3 的旧预测表。从合法独立冻结路径进入，各候选逐一重开原因，迟到不能事后补造。",
+    "revision6Contracts": [
+      "JAVA_CHAIN.md",
+      "QUALITY_AUDIT.md",
+      "PRESERVATION.md",
+      "LIVE_GENERATIONS.md"
+    ]
+  },
+  {
+    "id": "A11",
+    "wave": "W04",
+    "title": "开奖后结算延迟与历史积压争抢",
+    "old": [
+      "R344-022",
+      "R344-023"
+    ],
+    "assessment": "295 已拆分页，需端到端验证",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java",
+        "selector": "classifyUnresolvedLiveRetries",
+        "line": 1402,
+        "blob": "9d8648ea90e21d85a8607cf6b90d05012b7a7ffc",
+        "fileAction": "复用逐目标短事务，区分无冻结终态与还有冻结义务的等待。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/SettlementCoordinatorR815.java",
+        "selector": "drainReadyPredraw",
+        "line": 200,
+        "blob": "191b720bfdad766f8eb671b3d57b051affe53589",
+        "fileAction": "保障有冻结的现役目标优先推进，并给旧欠账可审计的份额。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/SettlementRecoverySupervisorR906.java",
+        "selector": "pulse",
+        "line": 22,
+        "blob": "16902b710ed865fb6f762cf501c59c4e6ed18e31",
+        "fileAction": "中断后按待办和来源重开，不以重启次数替代履约。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java",
+        "selector": "requireSourceAtSettlement",
+        "line": 1335,
+        "blob": "9d8648ea90e21d85a8607cf6b90d05012b7a7ffc",
+        "fileAction": "最后提交前再比 drawHash、target 与冻结来源。"
+      }
+    ],
+    "evidence": "M04 唯一可配对样本 45,758 ms；325—327 为 NO_PREDRAW_CANONICAL_TERMINAL。旧历史 PENDING 与实时义务并存。",
+    "modifications": "复用 295 逐目标释放写者的修改；优先当前有冻结目标，历史低成本限额扫。以 game、target、drawHash、freezeHash、租代为 CAS 条件，提交后精确回读。无冻结正常封存为独立终态，输入暂不可读但曾冻结则保留义务等待。分开标记权威开奖、首次有效观察、事务完成和业务返回。正式结算事务保持唯一。为研究侧大名单按同目标加有界续扫及持久交割点，每批核同一 drawHash、settlementHash、候选、角色和模型版本；重复/杀进程无漏无重。",
+    "acceptance": "注入两个目标乱序、同一期重复、开奖更正、等待输入以及提交后重启；每个合法冻结只有一次结算和同目标标签。正常本地供源演练按目标核开奖到入库结算≤1秒，另报首次抓到到结算；拒绝用无冻结终态或 1 个样本宣称稳定分位数。",
+    "revision6Contracts": [
+      "JAVA_CHAIN.md",
+      "LEARNING.md",
+      "PRESERVATION.md",
+      "LIVE_GENERATIONS.md",
+      "FIELD_REPLAY.md"
+    ]
+  },
+  {
+    "id": "A12",
+    "wave": "W04",
+    "title": "结算后训练/反馈队列脱节",
+    "old": [
+      "R344-017",
+      "R344-023",
+      "R344-034",
+      "R344-037"
+    ],
+    "assessment": "有历史提交，当前连续性未证",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceWriterR36.java",
+        "selector": "drain",
+        "line": 70,
+        "blob": "069ff8a9019de2bc80529978df8ea79e87e22d80",
+        "fileAction": "以缺少的源和待服务年龄分片处理，避免旧欠账长期遮蔽本期。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchOutboxR952.java",
+        "selector": "drainOne",
+        "line": 90,
+        "blob": "c20fae23e72dffca7c36afca777f0b30c79f4059",
+        "fileAction": "在结算后按模型/目标幂等领取数值义务。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/PostSettlementResearchLoopR952.java",
+        "selector": "drainOne",
+        "line": 42,
+        "blob": "74236f4d385989096dad29101150bef2abdbffc7",
+        "fileAction": "模型提交后驱动既有反馈消费者，重启重开上次完成键。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ResearchFeedbackCP12.java",
+        "selector": "drainOne",
+        "line": 61,
+        "blob": "7b7b3547c0121cf8732f7831642b0979388fd6af",
+        "fileAction": "原业务调度按角色消费正式已封存观测；训练投递继续由 ResearchOutboxR952 持有，拒绝混用训练标签。"
+      }
+    ],
+    "evidence": "旧视图反馈 3282 行、待办 1013、延后 3878；保留的数值提交 44、POST_TRAIN 完成 44。样本属于不同代和用途。",
+    "modifications": "对每次真实 COMPLETED 在原有提交或可恢复 outbox 记唯一训练/反馈义务。冻结预测、真实标签、输入、模型、consumer 均可回读才处理；同一目标多候选各自幂等。实时反馈和最老可跑欠账分配独立预算；无冻结终态不得变训练标签。把“处理一次”与“数值或研究状态提交一次”分账。",
+    "acceptance": "复跑同一开奖、在结算后和学习前分别杀进程；同一模型/目标只消费一次，未完成原因能追溯到具体输入。队列耗尽、永久缺原件和临时资源等待可区分。每期导出结算→训练→反馈→下一研究动作的关联键。注入后补的较早已结目标、上一分片失败和新目标已到；恢复用已完成集合与已有事件的差集找最早缺项，禁止只看最大期号。",
+    "revision6Contracts": [
+      "JAVA_CHAIN.md",
+      "LEARNING.md",
+      "PRESERVATION.md",
+      "LIVE_GENERATIONS.md",
+      "FIELD_REPLAY.md"
+    ]
+  },
+  {
+    "id": "A13",
+    "wave": "W04",
+    "title": "后台服务活着但业务停止，真机稳定性不明",
+    "old": [
+      "R344-014",
+      "R344-020",
+      "R344-021"
+    ],
+    "assessment": "现场断链，长时段未知",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "selector": "onStartCommand",
+        "line": 1917,
+        "blob": "4828af73786067f03fb89db83e1d18c96713bc40",
+        "fileAction": "服务启动后独立恢复最新有效任务，关闭 Activity 仍继续。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeHealthLedgerR36.java",
+        "selector": "businessTruth",
+        "line": 196,
+        "blob": "93541c90942dc78725965d27ec8e7770bcff6de8",
+        "fileAction": "以正式分析/结算业务水位标健康，独立显示抓取。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/BackgroundRuntimeCapabilityR811.java",
+        "selector": "observeRuntimeR31",
+        "line": 24,
+        "blob": "b84d39e2284b6dd808b1e757c11100733c240fd1",
+        "fileAction": "列观察时点以及 OS 实际准许/限制，不签长时连续性。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ServiceHeartbeatStore.java",
+        "selector": "markRecoveryResult",
+        "line": 282,
+        "blob": "2eb2cd5cab645c345c806d9df9ec1cbe2d68f87c",
+        "fileAction": "存启动请求、实际接管及第一份持久产物的归因。"
+      }
+    ],
+    "evidence": "心跳 RUNNING、前台服务和电池豁免可见；最后持久分析 202612020443、结算 202612020442，最新开奖 202612060327。恢复请求与实际业务推进未闭合，24/72 小时无回执。",
+    "modifications": "以开奖、请求、冻结、结算、研究分别推进的持久水位判断健康，恢复卡住的具体义务；统一租约限制 alarm/job/service 同时重启。系统拒绝、网络不可用和进程退出留明细，恢复后按截止规则补合法义务。页面打开不领取服务作业。",
+    "acceptance": "前台切后台、关 Activity、允许的进程重建、包升级重启、断网再联网；逐项记录水位变化、进程 epoch 和每次恢复的首项业务。模拟器只签工程，真机 24h/72h 窗另列；历史崩溃与当前同版本同启动证据分栏。每批沿既有交互实际执行覆盖前后导出、另存重开、重复导出及原数据回读，按 PRESERVATION.md 保留原件并退回首个回归批。",
+    "revision6Contracts": [
+      "JAVA_CHAIN.md",
+      "LEARNING.md",
+      "PRESERVATION.md",
+      "LIVE_GENERATIONS.md",
+      "FIELD_REPLAY.md"
+    ]
+  },
+  {
+    "id": "A14",
+    "wave": "W05",
+    "title": "556 个 checkpoint 原件缺失",
+    "old": [
+      "R344-025",
+      "R344-028"
+    ],
+    "assessment": "缺件已实测，全部恢复不可承诺",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/CheckpointReportAuditR32.java",
+        "selector": "audit",
+        "line": 141,
+        "blob": "cb651a49769db33f702746f0bbcdb36efe2ecb1b",
+        "fileAction": "分别统计缺失、损坏、未验及已读字节。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/CheckpointAuditContinuationR343.java",
+        "selector": "finish",
+        "line": 79,
+        "blob": "21888fd2128c0f5ea7b6d1f2288375bad40197b2",
+        "fileAction": "只用同快照/根集的续页游标，换根重新建立清单。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CheckpointRecoveryR335.java",
+        "selector": "step",
+        "line": 98,
+        "blob": "bc0bec8e5b09f83d787685a94cc0747aefd9c36b",
+        "fileAction": "逐哈希从有效来源恢复，失败走隔离并记录合法新流。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CheckpointArtifactsR26.java",
+        "selector": "resolve",
+        "line": 160,
+        "blob": "5893cafc404f816b55fa24ea84d3970de141fa2c",
+        "fileAction": "重开真正内容并复核字节长度/摘要/父引用。"
+      }
+    ],
+    "evidence": "658 个根关联 678 个对象；103 个验证、556 个缺失、19 个本页未验，575 个子集未知。缺件与紧凑导出未附原件的含义不同。",
+    "modifications": "按根、对象哈希、父引用、状态、归档定位符恢复。对可定位的备份/归档逐字节校验再原子恢复；先重新打开已封存副本。不可恢复的保留旧谱系并隔离，走有独立 ID 的冷重训。检查游标绑快照与根集；未知子集禁止做删除依据。当前已保全的 KEEP、启动段、故障原件分账。",
+    "acceptance": "分别用可恢复副本、损坏副本、永久缺数及超过单页预算的对象重启两次。缺失、损坏、未验、已复原的数目闭合，每个销项能重取原始字节且哈希相同。不得从摘要伪造权重，遇不可恢复给出明确终态与后续训练 ID。",
+    "revision6Contracts": [
+      "REPORT_DIRECTIONS.md",
+      "LEARNING.md",
+      "PRESERVATION.md",
+      "RESIDUAL_AUDIT.md",
+      "RESEARCH_ROUTE.md"
+    ]
+  },
+  {
+    "id": "A15",
+    "wave": "W05",
+    "title": "回放 pin、历史缺口和活缓存边界",
+    "old": [
+      "R344-024",
+      "R344-026",
+      "R344-027",
+      "R344-029"
+    ],
+    "assessment": "原合同存在，实际消费者仍等待",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputPinR30R1.java",
+        "selector": "loadCurrent",
+        "line": 101,
+        "blob": "4418acb16eb4c1a60acd794ecc852c698c141513",
+        "fileAction": "为缺 pin、错 pin 和可读未发布返回不同原因。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
+        "selector": "liveCacheWithPlaceholder",
+        "line": 810,
+        "blob": "734bce91829abdb4cbc8326940354073e183608a",
+        "fileAction": "5000 行滑动增量对照全算，过期读者不覆盖新 HEAD。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
+        "selector": "stepDataset",
+        "line": 182,
+        "blob": "9737683c4d50f27fb09787a31eb0427fb038219e",
+        "fileAction": "固定输入发布后唤醒绑定消费者并读回它实际采用的 pin。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/LongScaleSummaryR80.java",
+        "selector": "contiguousSuffixStart",
+        "line": 131,
+        "blob": "69eff11f1393f05681cdc52426af7bd6a37832fc",
+        "fileAction": "依实际连续后缀重算，跨真实缺段不承接虚假连续状态。"
+      }
+    ],
+    "evidence": "r27-evolution 等指定 replay dataset 哈希，dataset 的 RUNNING 并未交付该输入；本次 clean draws 在 303 与 314 之间有断档。",
+    "modifications": "按既有只读来源构建固定 cutoff 的数据和特征清单，发布成功后唤醒等相同 pin 的消费者；错 pin、清单缺件、尚未准备和永久缺口保留不同状态。5000 行滚动可增量更新须与同一历史全重算一致。长序列切段后显式重置依赖完整窗口的状态，用交易日历跨日，不把跨 gap 的两期当连续。窗口同时携带请求长度、可见长度、有效连续长度、输入来源及末期；live 输入上限与长期历史存储的可信来源分别验证。回放知识读取区分缺记录、查询异常、字节损坏、旧版本未知时刻；普通回放 owner 分别返回可重开状态及重试依据。",
+    "acceptance": "按报告后缀、含旧输入 pin 的保留旧数据的库、5000 行滚动前后及跨日测试；同源完整数据哈希与重算一致，等待源变更自动唤醒一次。旧窗口不混用新标签，缺口保持可见。",
+    "revision6Contracts": [
+      "REPORT_DIRECTIONS.md",
+      "LEARNING.md",
+      "PRESERVATION.md",
+      "RESIDUAL_AUDIT.md",
+      "RESEARCH_ROUTE.md"
+    ]
+  },
+  {
+    "id": "A16",
+    "wave": "W05",
+    "title": "旧 ABI 父代停训和合法冷重生",
+    "old": [
+      "R344-025",
+      "R344-028",
+      "R344-032"
+    ],
+    "assessment": "代码具备，现场未形成子代",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ColdRebirthR34.java",
+        "selector": "prepare",
+        "line": 102,
+        "blob": "0f9cb5a03505559ca086b2d2456f22512d6cef33",
+        "fileAction": "校验父代原件和新运行资格后生成独立冷子代。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WarmCandidateR26.java",
+        "selector": "step",
+        "line": 169,
+        "blob": "3080f08a8cf0e603891c77be268a9e839cfcf248",
+        "fileAction": "兼容旧模型仅在数值 ABI 及原状态完整时续训。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelPublicationR31.java",
+        "selector": "stageAndPublish",
+        "line": 161,
+        "blob": "0108af96a5352668c83e8b0aab378bb2b837d0fb",
+        "fileAction": "恢复 writer 可用后按原件 publish，一次发布一份身份。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java",
+        "selector": "register",
+        "line": 271,
+        "blob": "4a689769594d8314352c39420ae514e2a125da35",
+        "fileAction": "将合法新候选和训练义务关联，保留父身份和旧拒因。"
+      }
+    ],
+    "evidence": "保留 50 个 r26_candidate，设备报告列出旧数值 ABI 阻断；r34_cold_rebirth 为 0。工厂还受 R33_WAIT_WRITER_HOLD_FAULT_BACKLOG 限制。",
+    "modifications": "对每个父代核验 schema、数值 ABI、特征清单、checkpoint 及可重放行为，兼容才恢复原流。不兼容的保留只读父代，经已审冷重生路径创建新子代及独立训练义务；与原模型关联但清空新流 Future。等待 A06 解压后再试，按父代+目标 ABI 幂等。",
+    "acceptance": "选一个真实保留父代及一份可恢复工程原件分别实测。兼容模型的下一步与免重启对照一致；不兼容者在缺件时明确隔离，合格新流出生、训练、冻结、独立记账；重复回放不多生一个子代。",
+    "revision6Contracts": [
+      "REPORT_DIRECTIONS.md",
+      "LEARNING.md",
+      "PRESERVATION.md",
+      "RESIDUAL_AUDIT.md",
+      "RESEARCH_ROUTE.md"
+    ]
+  },
+  {
+    "id": "A17",
+    "wave": "W06",
+    "title": "5 个训练终止，仅有 2 条继任记录",
+    "old": [
+      "R344-015",
+      "R344-030",
+      "R344-031"
+    ],
+    "assessment": "拒因已确认，需逐候选恢复",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingRecoveryR343.java",
+        "selector": "blockedReason",
+        "line": 82,
+        "blob": "4a6baeabd28cc4a3c5ca73f502ac658a6ba8eb5e",
+        "fileAction": "重开五条真实失败的候选、输入、动作、隔离和等待原因。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingRecoveryR343.java",
+        "selector": "verifyAndResume",
+        "line": 116,
+        "blob": "4a6baeabd28cc4a3c5ca73f502ac658a6ba8eb5e",
+        "fileAction": "用原字节、AST 与分割核实恢复资格，已有继任直接接续。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ReportDiagnosticEvidenceR64.java",
+        "selector": "r343_recovery_hold_",
+        "line": 156,
+        "blob": "8e96a73806bc82586db92597e2aee847c52f4716",
+        "fileAction": "将固定四个 hold 键改为从真实恢复清单枚举，并区分未查与实读空。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java",
+        "selector": "drainTrainingSlotCP11",
+        "line": 145,
+        "blob": "a3d1548d3f172787dee413f78cff44d4f07a47d1",
+        "fileAction": "对可跑继任分配切片，达不到截止则交回等待。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
+        "selector": "prepareBatch",
+        "line": 199,
+        "blob": "f30f0fdc775f2f23e2321101f11ff4e8cd5593a0",
+        "fileAction": "准备特征页后按原输入 revision 提交游标，避免重复页。"
+      }
+    ],
+    "evidence": "五个 TRAIN_CANDIDATE 的终因均为 CP12_TRAIN_FEATURE_PAGE 被 writer fault backlog 拒绝。已有两个继任任务，一个 WAIT_INPUT/INFRA_QUEUE，一个 PENDING/attempt=0；另外三个候选已 QUARANTINED。",
+    "modifications": "逐个映射失败任务→协议/输入/AST/action/pin→原始标签→继任唯一键。区分资源拒绝、确实缺原件、数值失败和质量隔离；先查已有 successor、页游标与 hold 再领取。三名隔离候选逐个复核隔离依据，只对满足原恢复合同者经既有 owner 恢复；保留合理拒绝或创建合法新流。保留原失败记录，不能按行批量翻状态。TrainingRecoveryR343.KNOWN 已有第五把键，报告却写死四个 hold 键；让导出按恢复 owner 的只读键列表逐个读，第五条的“未采集”和“实读为空”分别显示。",
+    "acceptance": "用五个原失败身份做覆盖演练，分别给出合法推进页、可恢复等待或带事实的终态。两条已登记继任不能重复分配。输入/ABI 变造应拒绝；每个实际恢复者有数值页、开发验证和产物字节，非零 attempt 不算完成。",
+    "revision6Contracts": [
+      "LEARNING.md",
+      "CREATION.md",
+      "REPORT_DIRECTIONS.md",
+      "LIVE_GENERATIONS.md",
+      "FIELD_REPLAY.md"
+    ]
+  },
+  {
+    "id": "A18",
+    "wave": "W06",
+    "title": "研究时隙被维护占用，故障任务看似活跃",
+    "old": [
+      "R344-014",
+      "R344-016",
+      "R344-017",
+      "R344-031"
+    ],
+    "assessment": "现场调度与生产收据脱节",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java",
+        "selector": "wake",
+        "line": 78,
+        "blob": "36736c8b27b499e87d22eb25a7feb8e78a8792b0",
+        "fileAction": "运行控制按业务进展唤醒，故障任务读取原错误而非重置全池。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchPoolR27.java",
+        "selector": "recordResourceUse",
+        "line": 493,
+        "blob": "4b2d0ff7a4bdf7d1b1b7c994ec35945f10161c3f",
+        "fileAction": "记录任务类别、实际 CPU 及提交产物，区分无工作。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java",
+        "selector": "pulse",
+        "line": 307,
+        "blob": "0ef6183fee285e7f915e7404d80016ddbb2a3ab3",
+        "fileAction": "使可执行研究与维护各自取得可测时隙。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java",
+        "selector": "advanceTrainingSlotCP11",
+        "line": 256,
+        "blob": "a3d1548d3f172787dee413f78cff44d4f07a47d1",
+        "fileAction": "在原轮转中推进最老可跑训练并记录跳过原因。"
+      }
+    ],
+    "evidence": "保留 14,329 条维护完成，而当前 22 条待处理维护、开发训练收据 0。63 项活性诊断有 2 项故障、1 项停滞、55 项未知；incumbent-forecast、artifact-retention 有故障指纹，r27-atomnet 停滞。",
+    "modifications": "在现行 worker 中按最老已就绪训练、实时结算、研究发布和维护区分预算；非繁忙时调度真的 runnable 任务，不能先用宽泛 pressure 将已备好输入拒掉。索引旧 fault 原件并从原 scheduler 游标恢复两条故障任务。任务状态增加“可重开的输出键/最后完成业务期”；未找到同域业务输出就显示未知。",
+    "acceptance": "高水位→低水位、进程死亡、下一期到达均触发公平再入；记录每个可跑训练的等待和页进展，维护不能消耗其全部额度。构造只写心跳的任务，应继续判缺少产物。任务永久缺输入时不得烧 CPU 空转。重现 REVIEW_ONLY、reviewedLanes=0/22 与第0项写入拒绝的组合；有条件的其他研究任务要取得真实时隙，挂起项保留退避和唤醒键，不能以最后槽名 TRAIN 签收。",
+    "revision6Contracts": [
+      "LEARNING.md",
+      "CREATION.md",
+      "REPORT_DIRECTIONS.md",
+      "LIVE_GENERATIONS.md",
+      "FIELD_REPLAY.md"
+    ]
+  },
+  {
+    "id": "A19",
+    "wave": "W06",
+    "title": "历史快训→开发筛选→滚动训练→独立冻结",
+    "old": [
+      "R344-031",
+      "R344-034",
+      "R344-036"
+    ],
+    "assessment": "历史有学习，现代链在开发产物前停住",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentTrainerCP9.java",
+        "selector": "checkpoint",
+        "line": 202,
+        "blob": "76b1e4301748eaadac29435cf660881cb4144d8e",
+        "fileAction": "保存全数值状态并验证继续一页与不中断输出相同。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
+        "selector": "prepareBatch",
+        "line": 199,
+        "blob": "f30f0fdc775f2f23e2321101f11ff4e8cd5593a0",
+        "fileAction": "按冻结前 cutoff 构造可校验历史分片和验证集。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java",
+        "selector": "trainSlice",
+        "line": 209,
+        "blob": "0c38922edbf53a99bbec45c60137ce194751b977",
+        "fileAction": "逐结算推进有真实输入的 rolling 模型和数值版本。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/RollingFrozenPublisherR343.java",
+        "selector": "planOne",
+        "line": 134,
+        "blob": "07181669fc15575315a32f85501b4d1e2a68be3c",
+        "fileAction": "只为验证完成且可重放的模型安排独立冻结发布。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java",
+        "selector": "planOne",
+        "line": 120,
+        "blob": "0c38922edbf53a99bbec45c60137ce194751b977",
+        "fileAction": "已清算的入选候选按最早未完成义务恢复；维持有界并发和保留窗口。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java",
+        "line": 371,
+        "selector": "SELECT t.target_issue",
+        "fileAction": "恢复时逐目标匹配缺失义务；晚到且小于旧最大期的合法结算须能重开。",
+        "blob": "0c38922edbf53a99bbec45c60137ce194751b977"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java",
+        "line": 141,
+        "selector": "future_n=future_n+1",
+        "fileAction": "保全旧计数原件；训练角色、资格角色分别投影，旧观察量仅供相应排序与历史显示。",
+        "blob": "0ef6183fee285e7f915e7404d80016ddbb2a3ab3"
+      }
+    ],
+    "evidence": "有 5 份训练协议、4 份输入、4 个特征游标，development receipt 0；有 35 个确认结算后的滚动事件，滚动版本、优化步骤、冻结发布均 0。旧在线标签 48 条，数值更新 44 次。",
+    "modifications": "从≤5000真实历史按期号/时点生成版本化训练集，分 DEVELOPMENT、独立 SELECT、隔离期、封存评估。按每个模型固定目标、排序和随机种子分批训练，checkpoint 保存优化器、输入哈希和下页。开发损失/消融/成本先分拣；合法原件提交才驱动 rolling plan→step→publish。新结算仅在适合的训练流更新，冻结模型不再被覆盖。旧 planOne 取最新目标的行为不能代表每候选逐期消费。为每个入选候选保留有序义务及连续游标，有缺期和无可读输入分别记原因，在低优先级内从最早合法期恢复。",
+    "acceptance": "同一输入一次跑完与中断续跑得到相同参数/下一预测；同一 settlement 不二次更新。至少贯通一条历史分拣→发展产物→下一期滚动版本→只读冻结。低质候选明确淘汰，整条管线可以在没有优胜者时正常运行。同候选连续到三期，中间一期阻塞，第三期已到，重启后从第二期续做，逐目标只有一次合法标签；旧版本和已封存评估仍可读。294 的同一候选 48 项开发结算及 15 个命中逐项核算；开发总数、行动、独立 Future、证书和 REAL 分账。用下一期候选版本作回读，比较临时训练成功与长期实际被调用。",
+    "revision6Contracts": [
+      "LEARNING.md",
+      "CREATION.md",
+      "REPORT_DIRECTIONS.md",
+      "LIVE_GENERATIONS.md",
+      "FIELD_REPLAY.md"
+    ]
+  },
+  {
+    "id": "A20",
+    "wave": "W07",
+    "title": "多家族持续创造和结构/行为去重",
+    "old": [
+      "R344-028",
+      "R344-032",
+      "R344-035"
+    ],
+    "assessment": "有数学实现，生产未持续",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java",
+        "selector": "prepare",
+        "line": 34,
+        "blob": "4a689769594d8314352c39420ae514e2a125da35",
+        "fileAction": "按机制、输入和失败域构建多种结构的实际提案。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/CandidateCompilerR952.java",
+        "selector": "compile",
+        "line": 16,
+        "blob": "0915b51f693d32c2435b0a1c3fc55abe889277db",
+        "fileAction": "对每个 AST 真实编译，有效特征和动作域必须可核。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/CreationChangeKindR343.java",
+        "selector": "shapeObject",
+        "line": 64,
+        "blob": "5f782bf833d48e4525ca91e2aa937620894afde9",
+        "fileAction": "计算结构与固定探针行为差异，参数调整单记。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java",
+        "selector": "pulse",
+        "line": 307,
+        "blob": "0ef6183fee285e7f915e7404d80016ddbb2a3ab3",
+        "fileAction": "由普通后续研究时隙接纳或拒绝并落实际训练任务。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java",
+        "selector": "next_family BETWEEN 0 AND 14",
+        "line": 13,
+        "blob": "4a689769594d8314352c39420ae514e2a125da35",
+        "fileAction": "保全旧目录游标及旧表约束，增量迁移到可扩展的机制描述与持久轮转。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/CandidateAstR952.java",
+        "selector": "public enum Family",
+        "line": 14,
+        "blob": "743a5208d3a401455dd03c1d5fdb712414275761",
+        "fileAction": "保留既有可执行 ABI；候选的开放研究家族另以版本化机制键表示。"
+      }
+    ],
+    "evidence": "15 个家族游标；7 条创造提案（5 登记、2 提案），6 个 r952 候选，全无非空 parent_id。保留的 R26 记录为 50 次进化尝试、10 次结构事件、0 研究接纳。两本账的对象不同。",
+    "modifications": "复用注册的原子/思路族/编译器，按已结算误差、支持域和开发表现轮选可行机制。候选提交包含可执行 AST、特征滞后、先验、公式、候选 ID、出生源和独立评估流。在已有机制上实作例如条件转移估计、跨位置交集、专家门控/非线性组合；每个均用不同数据流和算子结构，改名字、调阈值均归为参数迭代。标准化 AST 后再在固定事前探针集比较动作/分数，重复提案返回去重证据。开放描述、原语扩展、持久游标、工作量预算与旧 ABI 的迁移按 CREATION.md §2—5 实现；只改轮盘数、阈值或增加一个枚举仍不能签收。先恢复 r27_policy、r27_lineage 与固定 pin 的正常生产；已有 24 份专家提案不能直接生成已出生/已训练计数。新家族具备编译和快训条件后接入按期真实跟跑；不改既有 K3 行为。",
+    "acceptance": "W07 从普通研究入口复现旧目录边界，提交第 16 个逻辑机制和同一描述第 41 个真正不同的可编译结构，并在旧目录游标遍历完、重启和连续新证据到达后继续出生、送入快训。三种或更多机制做真实运行对照；改名、调窗、换位置、相同行为的伪出生分别拒收。原 ABI、旧提案、优胜或无胜者结果都可重开。",
+    "revision6Contracts": [
+      "CREATION.md",
+      "LEARNING.md",
+      "REPORT_DIRECTIONS.md",
+      "LIVE_GENERATIONS.md",
+      "CHARTS_AND_MAINLINE.md"
+    ]
+  },
+  {
+    "id": "A21",
+    "wave": "W07",
+    "title": "误差反馈、规则迁移、结构变异和双亲融合",
+    "old": [
+      "R344-032",
+      "R344-033",
+      "R344-037",
+      "R344-042"
+    ],
+    "assessment": "无生产血缘与效果证据",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ResearchFeedbackCP12.java",
+        "selector": "commitFinding",
+        "line": 161,
+        "blob": "7b7b3547c0121cf8732f7831642b0979388fd6af",
+        "fileAction": "按已封存的合法源持久化正式研究发现，沿现有 action 形成下一代独立实验；开发误差另走开发协议。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/MutationGraphCP12.java",
+        "selector": "propose",
+        "line": 15,
+        "blob": "88b27c74ab5fd26815aab565327f4c32a0c2bdc6",
+        "fileAction": "执行可区分的剪枝、换算子和双亲组合，保留供体证据。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java",
+        "selector": "drainActionCP12",
+        "line": 22,
+        "blob": "12014f5ed6a75075c94c2b767582f5bfb41f8054",
+        "fileAction": "提交新 AST、谱系与训练义务，重复行动键幂等。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TypedGenerationRuleR342.java",
+        "selector": "instantiate",
+        "line": 95,
+        "blob": "a0255e5176b4d535ad251ba1b948b460c335b7d9",
+        "fileAction": "在同角色、兼容 ABI 的新接收者实例化规则。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchConsumptionStoreR31.java",
+        "selector": "completeRuleUseWithinR342",
+        "line": 62,
+        "blob": "4feb54e250ea175d6ca96b66451e5bb6c6e082e5",
+        "fileAction": "读取真实子代/动作后才登记规则消费；失败保留解释。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/MutationGraphCP12.java",
+        "selector": "rnd.nextInt(40)",
+        "line": 145,
+        "blob": "88b27c74ab5fd26815aab565327f4c32a0c2bdc6",
+        "fileAction": "让新版 NEW_FAMILY 路径能接入开放配方，旧版本保留相同解释。"
+      }
+    ],
+    "evidence": "正式链 research_action_result_binding_cp12=0，未见子代生效证据。r975_evolution_review 属退役审阅表，空值仅保留历史解释。",
+    "modifications": "用同目标已结算开发残差/分块误差构造失败簇；从可读原子证据归纳带角色/ABI 的规则，另一个具备输入的家族才可接收。实际执行剪枝、增/换组合算子、双亲交叉，研究 action 与新编译 AST/模型、父母、donor、消费回执原子绑定。子代有新身份和独立 Future，父母原件保留。仅参数微调入迭代类。",
+    "acceptance": "至少各演练一次迭代、结构变异、双亲融合和重复/无效提案拒绝；从普通下一轮调度读回接受或淘汰原因。父子及最佳单亲在同一批独立目标做配对损失、命中、区间和成本对照，保留负差，禁止世代号递增充作获益。不再调用退役 R975.advance。以原研究发现、行动、子代版本和新结果绑定复核；正式 Future 保持只读，在预先规定的端点结束后可发起新实验，输入和下一次独立样本分开。子代与当前父代、最佳单亲、固定融合及保全基准在同一机会对照。结论须允许劣于/持平/待证，记录对照冻结、失败保留及唯一晋升。",
+    "revision6Contracts": [
+      "CREATION.md",
+      "LEARNING.md",
+      "REPORT_DIRECTIONS.md",
+      "LIVE_GENERATIONS.md",
+      "CHARTS_AND_MAINLINE.md"
+    ]
+  },
+  {
+    "id": "A22",
+    "wave": "W07",
+    "title": "原子、教师 F23、神经模型和十位置消费",
+    "old": [
+      "R344-033",
+      "R344-035",
+      "R344-036"
+    ],
+    "assessment": "F23 缺教师实证，其余作用须验证",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FamilyRegistryR26.java",
+        "selector": "bindLegacyTeacher",
+        "line": 35,
+        "blob": "9b67aaa3becf451be72d6d667a3df1b0b9cb0319",
+        "fileAction": "由消费进程重开可验证的原教师，再绑定对应家族。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FoundryCampaignR26.java",
+        "selector": "step",
+        "line": 103,
+        "blob": "777129b3e8e4d158fd197b6207ffdc583fcbf83f",
+        "fileAction": "F23 缺原件时单独等待，其余有输入家族继续。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetRuntimeR30.java",
+        "selector": "step",
+        "line": 11,
+        "blob": "9ac64ef567c717594afa43d46659a568814478c5",
+        "fileAction": "从已结算训练页推进优化器而非仅写运行状态。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetPublicationR31.java",
+        "selector": "prepare",
+        "line": 185,
+        "blob": "748992474dd190e2ff23a09179703df3e6917afe",
+        "fileAction": "将训练完整、支持域清楚的模型原件发给消费者。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelSurfaceStoreR30.java",
+        "selector": "prepareLive",
+        "line": 48,
+        "blob": "1879a1b9eefe1d2227c8ea6b76b16099a4bf9451",
+        "fileAction": "为十位置预测逐项保存实际模型、概率面、冻结引用。"
+      }
+    ],
+    "evidence": "294 的报告进程读取可执行 81/82 项，F23 当时返回原教师未绑定；生产进程是否已注册要另外取证。十位置网络保留 2150 条样本，19 条发布流程记录，0 个已发布模型、0 次优化、0 个正式概率面。",
+    "modifications": "由原教师发布者写真实模型/ABI/支持域、训练截止、目标和哈希，消费进程重开校验后绑定 F23。先恢复 atomnet 的实际训练页和发布，再把可用模型注入十个位置推理并记录输出面、调用模型、冻结引用及代价。无原件时只阻断相应家族，保留其余可用生产者。报告从固定快照分别读诊断进程的注册视图、生产进程的绑定回执、学生模型及消费者回读，明确缺项，不让导出触发训练。",
+    "acceptance": "覆盖重启后原教师可解析、换 ABI、用未来教师、缺权重及域外目标。只有实际提交并被后续消费才能变“已运行”；十个位置逐个验权重、概率及对应冻结；无教师时 F23 继续显示具体拒因。沿同一发布身份回读优化器步、发布流程和真正可推理模型分别计数；19 个流程记录不等同于19个已发布模型。",
+    "revision6Contracts": [
+      "CREATION.md",
+      "LEARNING.md",
+      "REPORT_DIRECTIONS.md",
+      "LIVE_GENERATIONS.md",
+      "CHARTS_AND_MAINLINE.md"
+    ]
+  },
+  {
+    "id": "A23",
+    "wave": "W08",
+    "title": "20 个矩阵绑定齐全但没有生产快照",
+    "old": [
+      "R344-036",
+      "R344-038"
+    ],
+    "assessment": "需修上游生产与真消费",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixResearchR30R1.java",
+        "selector": "produceR31",
+        "line": 42,
+        "blob": "c5367ebd7dbec897a625a179a3d4a90468203007",
+        "fileAction": "按每类真实输入准备可重算矩阵和产出收据。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixRegistryR30.java",
+        "selector": "typedConsumers",
+        "line": 23,
+        "blob": "2b7f6f70bbfb34327a80466675a0827210fd753a",
+        "fileAction": "核对 20 个注册对象的真实目标、形状与消费者合同。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/MatrixSnapshotFeedbackR930.java",
+        "selector": "settle",
+        "line": 414,
+        "blob": "f1e3f7ca1f378a57341d985d495972c5a406527e",
+        "fileAction": "保全原赛前快照。开奖标签和反馈另写并绑定原冻结摘要，重试幂等，仅后续合法期可消费该增量。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStudyTaskR30R1.java",
+        "selector": "advanceWithCost",
+        "line": 72,
+        "blob": "36292aae9f7727ec0553735612d4d742973e396e",
+        "fileAction": "缺源跳到下一可跑类别，源版本变化后唤醒并记成本。"
+      }
+    ],
+    "evidence": "19 个 R930 类别加 1 个 SU2 因子/教师组合，20 项静态绑定均可追溯，保留实际快照 0/20。另一套 R952 有 50 个快照、48 个反馈，另见 24 个输入到期未投影。",
+    "modifications": "逐行使用附录中 20 个对象的来源、形状、角色和实际消费者。按 cutoff/模型/角色/输入版本生成，首个缺源的类型记等待并转下一个；当合法输入变化唤醒。产出矩阵内容、单位、mask、支持数和哈希，分别回读后续规则/子代实际消费。SU2 使用冻结时可见的 checkpoint 标识，按历史原定义区分保留、生产、使用和效果。",
+    "acceptance": "为每个类型通过合规生产者注入一组合法来源和缺源/过期/错目标反例，验证可重算矩阵和消费引用；原生、SU2、R952 分别计数。在自然数据无条件时输出阻断，不用零张量填满 20 种。长短尺度以可验证实际观测长度出数；只见 240 期即使配置写 720 或 2880 也不得签成足额长窗。补齐前保留冷启动或分段状态。矩阵或特殊数据进入18项研究前须重开实际输入帧、角色、支持域、截止与消费者，现有旧矩阵快照保留原用途。",
+    "revision6Contracts": [
+      "REPORT_DIRECTIONS.md",
+      "JAVA_CHAIN.md",
+      "PRESERVATION.md",
+      "CHARTS_AND_MAINLINE.md",
+      "CHARTS_01_06.md",
+      "CHARTS_07_12.md",
+      "CHARTS_13_18.md",
+      "RESEARCH_ROUTE.md",
+      "GRAPH_RECEIPTS.md",
+      "FIELD_REPLAY.md"
+    ]
+  },
+  {
+    "id": "A24",
+    "wave": "W08",
+    "title": "18 个研究图没有当前产消，处方到子代断链",
+    "old": [
+      "R344-036",
+      "R344-037",
+      "R344-040",
+      "R344-041",
+      "R344-042"
+    ],
+    "assessment": "现场 18 项均未形成当前闭环",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
+        "selector": "step",
+        "line": 316,
+        "blob": "077248a527c8fecfc1f5fba984034b93d6b25b46",
+        "fileAction": "生成带源行、支持数和可绘点/边的实际研究帧。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java",
+        "selector": "stage",
+        "line": 297,
+        "blob": "1b649df7d25c646f41206e6d8304d56bcd5bb5b4",
+        "fileAction": "将可行动的处方发给适用研究 owner，并保留只读类别。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchConsumptionStoreR31.java",
+        "selector": "completeWithin",
+        "line": 91,
+        "blob": "4feb54e250ea175d6ca96b66451e5bb6c6e082e5",
+        "fileAction": "仅在原合法子代出生事务内核 run、proposal 与实际 child，再登记出生消费。非出生预算或回放由其原 owner 记实际动作；UI、报告和只读核查独立记读取。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchPoolR27.java",
+        "selector": "recordResourceUse",
+        "line": 493,
+        "blob": "4b2d0ff7a4bdf7d1b1b7c994ec35945f10161c3f",
+        "fileAction": "对 R10/R17 等记录每个对象的实际计算成本。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStudyTaskR30R1.java",
+        "line": 41,
+        "selector": "Outcome step",
+        "fileAction": "只在 R06 的独立配对重训任务接通有界研究和消费；遮蔽试验保留独立身份。",
+        "blob": "36292aae9f7727ec0553735612d4d742973e396e"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
+        "line": 297,
+        "selector": "sourceWatermarkR335",
+        "fileAction": "R15 将真实 replay 比较输入代次加入依赖；原件变化使缓存失效。",
+        "blob": "077248a527c8fecfc1f5fba984034b93d6b25b46"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
+        "line": 292,
+        "selector": "appendHeadR335",
+        "fileAction": "独立核输入与输出摘要，再绑定真实来源，停止同一输出摘要同时证明两端。",
+        "blob": "077248a527c8fecfc1f5fba984034b93d6b25b46"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
+        "line": 368,
+        "selector": "localFailureR341",
+        "fileAction": "单图渲染越界保留原研究结果、记录可恢复页并推进其他图，数据库故障与进程内存异常沿原故障处理。",
+        "blob": "077248a527c8fecfc1f5fba984034b93d6b25b46"
+      }
+    ],
+    "evidence": "294 的18图本版生产帧合计0。15张行动图的出生与其他行动消费是0；R11、R14、R18的研究写入不适用。17张有历史图帧引用，R06没有；R27策略与父子边均为0，未逐次测得所有调度原因。",
+    "modifications": "按三个逐图合同实施 R01—R18。特别分开 R01 回看长度及独立机会、R02 因果回放与真冻结、R03 合法 lag、R05 待出生和真实出生、R06 两种消融、R07 单亲与组合、R10 CPU与配对改善、R12 最佳单亲、R15 输入与模型水位、R16 实际预算、R17 指定失败组件和 R18 多交易。原生产者、消费者、数学干预与正反例见 CHARTS_01_06.md、CHARTS_07_12.md、CHARTS_13_18.md；公共调度、权限与独立原件见 RESEARCH_ROUTE.md。",
+    "acceptance": "18 张逐图签收。15 张有行动能力的，在可控合法输入下读到真实下游效果，并拒绝错输入；R11/R14/R18 只读图须读到真实配对、模型调用、授权结算原件，反证零新增研究写入。独立质量未知可保留，空帧、旧帧、孤立 SQL 行、静态注册、只填计数均不能签研究已运行。R01 四窗测 199/200 独立期；R05 仅有拟议子代哈希不得画已出生；R15 只换回放依据亦须重算；R18 同政策多交易不得被覆盖。",
+    "revision6Contracts": [
+      "REPORT_DIRECTIONS.md",
+      "JAVA_CHAIN.md",
+      "PRESERVATION.md",
+      "CHARTS_AND_MAINLINE.md",
+      "CHARTS_01_06.md",
+      "CHARTS_07_12.md",
+      "CHARTS_13_18.md",
+      "RESEARCH_ROUTE.md",
+      "GRAPH_RECEIPTS.md",
+      "FIELD_REPLAY.md"
+    ]
+  },
+  {
+    "id": "A25",
+    "wave": "W08",
+    "title": "旧图、表页和手机显示口径",
+    "old": [
+      "R344-039",
+      "R344-040",
+      "R344-041",
+      "R344-042"
+    ],
+    "assessment": "部分保留有行，屏幕是否可画另验",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchRepositoryR30R1.java",
+        "selector": "readFrame",
+        "line": 68,
+        "blob": "80b816c8ec243fc92316cc20b7e065738114bef3",
+        "fileAction": "读取所选版本和有效几何数据，拦住切页后的过时回调。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchTableAdaptersR30R1.java",
+        "selector": "readPageR31",
+        "line": 42,
+        "blob": "feaa251e68fbf597c313016e2b17dcb61ee4c5db",
+        "fileAction": "全量、当前归属、过滤及本页行数逐项回读。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportObjectIndexR30.java",
+        "selector": "chartIdsR31",
+        "line": 156,
+        "blob": "709905dd51c5d2aeae8c976de980daf116adc7ed",
+        "fileAction": "分别列登记、可读、可画和暂缺输入，不硬编码成功数量。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ChartsRepositoryR27.java",
+        "selector": "snapshot",
+        "line": 40,
+        "blob": "ee7899d30fff474af1459d46201d4df0ecc55b0e",
+        "fileAction": "由旧面板真实来源保留历史图，拒绝空壳替代数据。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchRepositoryR30R1.java",
+        "line": 33,
+        "selector": "pin(CancellationSignal",
+        "fileAction": "同页固定本版及历史身份，历史展示与本版失败并列。",
+        "blob": "80b816c8ec243fc92316cc20b7e065738114bef3"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchRepositoryR30R1.java",
+        "line": 118,
+        "selector": "producerStatus",
+        "fileAction": "按图查生产者与依赖，R06 能重开 study 的实际原因。",
+        "blob": "80b816c8ec243fc92316cc20b7e065738114bef3"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchActivityR30R1.java",
+        "line": 35,
+        "selector": "void load",
+        "fileAction": "停留页面按已提交业务水位触发合并刷新，取消过期 UI 回调，关闭后停止观察。",
+        "blob": "8bfc142613d419e6171c6ad3996e9f4258534045"
+      }
+    ],
+    "evidence": "16 张逻辑表 8 张有保留行、8 张为空；没有一张有已知正数的当前源码归属行。另有 29 项旧图/面板索引。报告不含这台手机逐图截图。",
+    "modifications": "逐表列全量行、可归属当前版本行、过滤后行、当前页/下一页。隔离保留的旧图源与当前输出，优先修供数。所有图的空态给准确数据源和阻断，正常图保留原刻度、选择和分页。只把真正承载样本的点/边/区间记为可画。",
+    "acceptance": "用手机尺寸实测首页、翻页、返回、连续刷新、切换对象及过时回调。重开相同源 SQL 比对点数、数值、分母/单位和截图；负数/零值可见，空表不可冒充损坏。截屏与 SQL 都记录源版本。每批沿既有交互实际执行覆盖前后导出、另存重开、重复导出及原数据回读，按 PRESERVATION.md 保留原件并退回首个回归批。同图旧帧+本版阻塞、首个本版帧提交、页面停留/切组/关闭再开、图超页而其他图继续、取消导出后再另存五类场景，从三个页组检查18图。每个点对上帧与版本；历史行数不能计本版有效图。",
+    "revision6Contracts": [
+      "REPORT_DIRECTIONS.md",
+      "JAVA_CHAIN.md",
+      "PRESERVATION.md",
+      "CHARTS_AND_MAINLINE.md",
+      "CHARTS_01_06.md",
+      "CHARTS_07_12.md",
+      "CHARTS_13_18.md",
+      "RESEARCH_ROUTE.md",
+      "GRAPH_RECEIPTS.md",
+      "FIELD_REPLAY.md"
+    ]
+  },
+  {
+    "id": "A26",
+    "wave": "W09",
+    "title": "候选冻结与前瞻校准停在 0",
+    "old": [
+      "R344-034",
+      "R344-043"
+    ],
+    "assessment": "上游样本/模型未形成",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java",
+        "selector": "captureOneCP12",
+        "line": 692,
+        "blob": "3e805059fde8c393f185731993609e2ff9db1bba",
+        "fileAction": "事前捕获固定候选和基线，同一目标只留合法冻结。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/CandidateCalibrationR932.java",
+        "selector": "fitOne",
+        "line": 347,
+        "blob": "13779beb35b2dfc5bbeaa8a249aeab388a5f7bf7",
+        "fileAction": "按 120+1+120 的原端点分别取拟合、隔离、验证样本。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/CandidateCalibrationR932.java",
+        "selector": "publishFit",
+        "line": 334,
+        "blob": "13779beb35b2dfc5bbeaa8a249aeab388a5f7bf7",
+        "fileAction": "验证校准质量和原始样本后才发布，拒因可复核。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ResearchEvaluationRunR967.java",
+        "selector": "eligibleEvaluation",
+        "line": 30,
+        "blob": "d0e8ce9b03fdf095195790002c1872a05f794c2a",
+        "fileAction": "将新冻结绑定独立评价身份并检查原更新端点。"
+      }
+    ],
+    "evidence": "不可变评价版本、候选校准研究、模型均为 0。在线角色的 48 个标签不能迁移为正式 Future。",
+    "modifications": "合格开发产物按原数值规则与更新端点冻结，绑定完整模型原件；赛前捕获固定候选的概率和基线，开奖后同一期配对。原现代 CAL 用 120 拟合+1 隔离+120 独立验证。过期、换规则、跨版本重生、处于维护的期分别记缺口；校准失败写原始样本/失败原因，按原政策重开新流。",
+    "acceptance": "用可控日历到固定端点，验证全部冻结时间早于对应开奖，重复期只结算一次；时间反置、切校准、错源、以封存标签反馈训练全部拒绝。工程到达 241 与手机已有 241 个合法样本分别报告。验冻结评估标识跨后续学习更新仍保持独立；每次更新不可把上一冻结流当作新候选成绩。",
+    "revision6Contracts": [
+      "LEARNING.md",
+      "JAVA_CHAIN.md",
+      "QUALITY_AUDIT.md",
+      "LIVE_GENERATIONS.md",
+      "CHARTS_13_18.md"
+    ]
+  },
+  {
+    "id": "A27",
+    "wave": "W09",
+    "title": "正式 Future、质量证书和选择",
+    "old": [
+      "R344-043",
+      "R344-044"
+    ],
+    "assessment": "质量和部署均未证",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SequentialQualificationR27.java",
+        "selector": "observe",
+        "line": 51,
+        "blob": "9cfbea810c23d2a0abe64e1634ab9c5fd20695da",
+        "fileAction": "按独立机会和原 ACT 资格政策累计，保留全部缺口。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CertificateGateR27.java",
+        "selector": "evaluate",
+        "line": 31,
+        "blob": "65b58dd0b3278d7c308b82cd6fa2599bb2494a25",
+        "fileAction": "对命中、下界、校准、稳定性、漂移及资源逐门读取。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/FixedResearchWindowR932.java",
+        "selector": "freezePair",
+        "line": 60,
+        "blob": "7c559cf09207d2a7d8eb4a1113ed2997a6153056",
+        "fileAction": "固定封存窗口的同目标配对并按时序关闭。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/CertifiedPredictionR974.java",
+        "selector": "certificatePreflightReasonF05",
+        "line": 132,
+        "blob": "39128f2a5c7d88a920da254df8275d56e61dce9d",
+        "fileAction": "在进入唯一决策前再次验该证书与本目标支持域。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/CertificateBundleServiceR929.java",
+        "selector": "evaluateCp4",
+        "line": 353,
+        "blob": "efdc9ea2e3ab4773b884a0cd4dfbcc8da5f739d9",
+        "fileAction": "按有效政策区分受控影响证书与确切 REAL 权限，逐字段重开拒因。"
+      }
+    ],
+    "evidence": "当次独立未来期、合格实验、ACTIVE 证书、实际贡献和 REAL 都是 0。自然质量 Q01—Q07 无一通过。",
+    "modifications": "沿各自协议做一次冻结、未来逐期采集和固定端点判定。R27 的 ACT 门和现代封存窗口的 360 等端点按各自有效政策读取，不互换分母，不将 OOS=120 当通用证书。保留原独立性、共享检验预算、命中门≥34%、校准、区间、分块、连败、漂移与资源门。达标证书带支持域、失效和撤销规则进入原选择器；目标频率≥30%/最低15%单列观测。",
+    "acceptance": "按实际协议分别验发证、拒绝、过期、撤销、同池竞争。仅获 L6 受控影响资格时应最多为该域正权重，另测精确资格、正确候选和正确 K=3 动作齐备才可能取得 REAL；独立样本不足时给每候选首拒门、分母与剩余样本。",
+    "revision6Contracts": [
+      "LEARNING.md",
+      "JAVA_CHAIN.md",
+      "QUALITY_AUDIT.md",
+      "LIVE_GENERATIONS.md",
+      "CHARTS_13_18.md"
+    ]
+  },
+  {
+    "id": "A28",
+    "wave": "W09",
+    "title": "风险注册表身份不匹配及唯一 REAL 消费",
+    "old": [
+      "R344-043",
+      "R344-043-S01"
+    ],
+    "assessment": "分型已生效，身份未修复",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java",
+        "selector": "report",
+        "line": 145,
+        "blob": "8733a3dc654db43099f5f854614e2e33bfbde823",
+        "fileAction": "具体记录身份比较中失配的字段，仍由原注册/迁移所有者裁决。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/DecisionGateEngine.java",
+        "selector": "decideV51B12",
+        "line": 11242,
+        "blob": "e9669775a783ff8dccfbfacbc1e9f4b6d2908d42",
+        "fileAction": "保全唯一授权实现及拒绝行为，从普通 V51 路径验合法受控选择与拒绝。保持只读 wrapper；改造证据接入在上游。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/CertifiedPredictionR974.java",
+        "selector": "certificatePreflightReasonF05",
+        "line": 132,
+        "blob": "39128f2a5c7d88a920da254df8275d56e61dce9d",
+        "fileAction": "重新验当前证书有效版本、权重、时效及所选动作。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java",
+        "selector": "requireSourceAtSettlement",
+        "line": 1335,
+        "blob": "9d8648ea90e21d85a8607cf6b90d05012b7a7ffc",
+        "fileAction": "绑定唯一原冻结和权威开奖再结算，拒绝重复或错目标。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/V51RuntimeOrchestrator.java",
+        "selector": "decideV51B12",
+        "line": 329,
+        "blob": "2863c28ce41b0753db621a8f8013f8ed5a121a81",
+        "fileAction": "核普通调度调用唯一授权，再核验授权后才提交 canonical。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/V51CandidateRealGateR915.java",
+        "selector": "verifyAuthorized",
+        "line": 58,
+        "blob": "fd5aa757e069f8dda0da5a3aa17a65a5c8e5fb03",
+        "fileAction": "逐一验已选择对象、资格证明与授权哈希；失效阻断同一目标。"
+      }
+    ],
+    "evidence": "报告现在能报 REGISTRY_IDENTITY_MISMATCH，validationPassed=null；合规档案与当前发行版的身份连续性仍待查。真实动作消费回执 0。",
+    "modifications": "逐键重开注册表封存记录，分别比较 registry key、contractHash、注册源和运行源、DB 身份、统计家族和既有支出。REGISTRATION 复合判定要导出具体未匹配字段；registeredSource 在整组判断之后才赋值，本次 null 不足以定为原注册行没有 source。仅在可验证的语义等价证明下通过原迁移 owner 建立新绑定，旧记录与拒绝保留；不清 α 预算。先区分受控影响和精确动作资格；满足当前正式动作合同的对象须由 V51 唯一决策门消费，同期同位置 K=3，写正权重、所选证书、冻结、决策、结算回执；重复回调不得二次出手。",
+    "acceptance": "从 V51RuntimeOrchestrator 实入 decideV51B12，受控影响证书单独进入时不得触发 REAL。有精确授权、正确位置/K=3/有效冻结并通过 verifyAuthorized 的工程例才进入唯一正式结算。重复、错身份、撤销、过期与域不符分别拒绝并保留 SHADOW 或具体原拒因。只有开发 TRAIN_STREAM_V2 的48条样本及15个开发命中时，独立未来与 REAL 仍为0；成熟证书与精确条件通过才进入当前唯一授权，禁用任一研究图直接放行。",
+    "revision6Contracts": [
+      "LEARNING.md",
+      "JAVA_CHAIN.md",
+      "QUALITY_AUDIT.md",
+      "LIVE_GENERATIONS.md",
+      "CHARTS_13_18.md"
+    ]
+  },
+  {
+    "id": "A29",
+    "wave": "W09",
+    "title": "合成检出力、历史挑高分和收益归因",
+    "old": [
+      "R344-044",
+      "R344-042"
+    ],
+    "assessment": "Q08 来源过期，需重跑对照",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactoryCapabilityExperimentR31.java",
+        "selector": "step",
+        "line": 43,
+        "blob": "a8d62c363b3b0bf8c279d9aee1d1c813ab5370e2",
+        "fileAction": "用当前源码从原始实验入口分别跑空信号、打乱与信号臂。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactoryCapabilityStoreR31.java",
+        "selector": "advanceIsolated",
+        "line": 13,
+        "blob": "9c1ccf220bba1a097051c7401691bc575d948f51",
+        "fileAction": "保存各独立重复的真实原件、预算和结果，防工程数据混入自然端点。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FrozenConfirmationR30.java",
+        "selector": "evaluate",
+        "line": 104,
+        "blob": "bd6f83646b23bb3fbad9b870a742d9474c2ffe97",
+        "fileAction": "复核同一期父子配对与区间，负结果同样进入研究账。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/XiIncumbentSU2.java",
+        "selector": "evaluate",
+        "line": 87,
+        "blob": "1294c73139dc1d4c41da92dceb3f2763920458e8",
+        "fileAction": "固定现有交集基准，按相同机会、覆盖和独立前瞻窗口作对照。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/XiIncumbentSU2.java",
+        "selector": "decideNextFull",
+        "line": 200,
+        "blob": "1294c73139dc1d4c41da92dceb3f2763920458e8",
+        "fileAction": "用同一截止点的原始输入重放基准动作与弃权。"
+      }
+    ],
+    "evidence": "Q08 为 UNKNOWN_STALE_SYNTHETIC_SOURCE，自然未部署，独立配对与消融收据不足。一次尝试或高历史点值不能作证书依据。",
+    "modifications": "在当前源码固定种子/预算/多重检验政策跑原空信号、时间打乱、预设信号各臂，按独立重复计算误检/检出率和区间。自然父子实验用事前策略和同机会双边输入做配对，不通过也持久保存；按 cohort/source/角色标明来源。",
+    "acceptance": "同种子可重放、错误标签置换、优势不存在和一个合法正信号均能区分；Q08 只能更新合成层。自然表保持本期原始样本和未验证状态，严禁工程用例触发生产 REAL。",
+    "revision6Contracts": [
+      "LEARNING.md",
+      "JAVA_CHAIN.md",
+      "QUALITY_AUDIT.md",
+      "LIVE_GENERATIONS.md",
+      "CHARTS_13_18.md"
+    ]
+  },
+  {
+    "id": "A30",
+    "wave": "W10",
+    "title": "跨批大库、无前台、真实入口的组合验收",
+    "old": [
+      "R344-002",
+      "R344-045",
+      "R344-046"
+    ],
+    "assessment": "原批次工程签收未覆盖的组合",
+    "anchors": [
+      {
+        "path": "tools/r344/vivo294_report_device.py",
+        "selector": "sized_prefix",
+        "line": 28,
+        "blob": "d694319d953009b3269d22b46002d429146e9950",
+        "fileAction": "继承同文件长度试验，另加有实际索引和旧状态的高基数库。"
+      },
+      {
+        "path": "tools/r344/b10_coverage_cases.py",
+        "selector": "def verify(",
+        "line": 516,
+        "blob": "d804ade2bb296f972aac651dff5c0e9771b01c82",
+        "fileAction": "从交付原件重开 96/44/165 分母与各业务阶段。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
+        "selector": "capture",
+        "line": 53,
+        "blob": "8ce39f0cafb2fa526890ae0ab558c934bc70452b",
+        "fileAction": "用同一一致性快照捕获本轮正常入口的产品链数据。"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ReportSemanticVerifierR31.java",
+        "selector": "assessChecksR342",
+        "line": 161,
+        "blob": "26ede8b717b02f0fb0b1220eff880547099c455c",
+        "fileAction": "即使数据可导出仍对执行、业务和自然三层分别判定。"
+      }
+    ],
+    "evidence": "过去每批工程原件成立，手机仍同时出现短历史、写者压力、旧任务、失配注册表和无自然样本。现有同尺寸稀疏模拟库只还原文件长度和部分结构。",
+    "modifications": "在同一 APK、同一非空升级库的正常服务入口，按业务键连接 :diagnostics 等实际进程和重启前后记录，组合 W01—W09：恢复→拉取→及时冻结→唯一结算→训练反馈→新结构/子代→研究图/消费→CAL/Future→证书/门禁。用真实报告分布构造脱敏负载，分别保留短期实时钟与加速隔离历史实验。每段输出首个停点、责任卡、真实表键及未能提供的原件。新问题登记到唯一批次并追加反例。",
+    "acceptance": "必须包含高基数而非仅同大小、缺 304—313、13/14 期、归档争锁、无 Activity、服务重建、导出同时进行。逐项对读 46+1 旧卡、96 检查、44 指标、165 对象。任何层断开回到所属批次，后段通过不能覆盖前段无数据。逐生产 Java 用职责证据交割；同名文件、类已加载、进程活着或源码出现均不足以关闭。低频迁移/兼容/报表等分别用其真实入口履责。每批沿既有交互实际执行覆盖前后导出、另存重开、重复导出及原数据回读，按 PRESERVATION.md 保留原件并退回首个回归批。在同一大库、多进程、真实业务键场景中同时检验18项研究图、跨期实时跟跑、图开闭、正反出生及父子独立验证。W08 可用隔离工程原件各自签收，W09、W10 再从真实资格/结算入口一路追到只读图；新报告单列自然结果。",
+    "revision6Contracts": [
+      "JAVA_CHAIN.md",
+      "ROLE_EVIDENCE.md",
+      "QUALITY_AUDIT.md",
+      "PRESERVATION.md",
+      "BATCH_RECEIPT.md",
+      "CHARTS_AND_MAINLINE.md",
+      "GRAPH_RECEIPTS.md",
+      "RESIDUAL_AUDIT.md"
+    ]
+  },
+  {
+    "id": "A31",
+    "wave": "W10",
+    "title": "签名交付、现场后验和版本回退边界",
+    "old": [
+      "R344-001",
+      "R344-002",
+      "R344-007",
+      "R344-046"
+    ],
+    "assessment": "本轮是返修设计，交付须由后续施工产生",
+    "anchors": [
+      {
+        "path": "tools/r344/b11_delivery_cases.py",
+        "selector": "def verify(",
+        "line": 447,
+        "blob": "101103d3d39658d75a3070054d1f262b5342f923",
+        "fileAction": "从最终实际发布地址重新下载，核源码、签名、APK、压缩包与前序回执。"
+      },
+      {
+        "path": "tools/r344/build_identity.py",
+        "selector": "def execution_binding",
+        "line": 91,
+        "blob": "42af1b90b943b2562cd56b742a44e40f95df5520",
+        "fileAction": "将最终 W 施工身份、工具和原件绑定到可查证的提交。"
+      },
+      {
+        "path": "release/release_identity.properties",
+        "selector": "applicationId",
+        "line": 1,
+        "blob": "62ddfef4a6283975e3c4ef3fbdc2c90dbc18000b",
+        "fileAction": "保持同包同签名、版本单增并做非空库覆盖验证。"
+      },
+      {
+        "path": "tools/r344/prepare_field_batch.py",
+        "selector": "def apply",
+        "line": 17,
+        "blob": "0804a0dbba6b46d05b81fe553ef6e0703b2b55e5",
+        "fileAction": "同步实际构建与版本账本，发布失败不标已交付。"
+      }
+    ],
+    "evidence": "294 发布身份可以核对；当前只有一份 294 手机快照。分发成功、手机业务恢复、独立统计达标是三个不同结论。",
+    "modifications": "按原签名与版本规则，每个批次签出同源 APK 和回执，整轮最终给一份可覆盖安装的 APK/ZIP、源码提交与哈希，发布后重新下载验签。保留数据库及导出旧文件的能力，升级前后对读非空策略/训练/冻结/结算行和旧用户数据。出现回归从上一个已签源码做更高版本修复，涉及 DB 迁移要有已验证恢复路径。",
+    "acceptance": "从用户下载路径重开 ZIP/APK 对 SHA、包名、签名、版本和构建提交，验证重复导出与 SAF；按同游戏、同角色、同定义和匹配机会窗比较后续手机报告。24/72h 或自然 Future 未达到时明确时长/已收期数，工程交付仍可独立完成。每批沿既有交互实际执行覆盖前后导出、另存重开、重复导出及原数据回读，按 PRESERVATION.md 保留原件并退回首个回归批。仓库方案版本、手机诊断指向和本批回执保持可复核；有旧报告可回读且不改其历史映射。",
+    "revision6Contracts": [
+      "JAVA_CHAIN.md",
+      "ROLE_EVIDENCE.md",
+      "QUALITY_AUDIT.md",
+      "PRESERVATION.md",
+      "BATCH_RECEIPT.md",
+      "CHARTS_AND_MAINLINE.md",
+      "GRAPH_RECEIPTS.md",
+      "RESIDUAL_AUDIT.md"
+    ]
+  }
+]

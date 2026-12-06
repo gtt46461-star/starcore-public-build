@@ -1,0 +1,318 @@
+{
+  "source": "8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78",
+  "charts": {
+    "R01": {
+      "title": "多尺度结构状态与可用窗口",
+      "viewFrameRef": true,
+      "frameHash": "de0a5664cd80e8e1fafdb0e494b63ab7e650e95c2478df3e1b3e35b89049655a",
+      "currentProduced": 0,
+      "bornConsumption": 0,
+      "otherConsumption": 0,
+      "actionApplicable": true,
+      "inputAvailable": null,
+      "effective": null
+    },
+    "R02": {
+      "title": "结构预测与下一期落地误差",
+      "viewFrameRef": true,
+      "frameHash": "21b312f03e2bacde93fa8df15d684e1385966b689385ddeff6a16785311907cb",
+      "currentProduced": 0,
+      "bornConsumption": 0,
+      "otherConsumption": 0,
+      "actionApplicable": true,
+      "inputAvailable": null,
+      "effective": null
+    },
+    "R03": {
+      "title": "号码位置兼容与跨位结构",
+      "viewFrameRef": true,
+      "frameHash": "243ca3f1e063181690bf3e28e6734b782a32f5cba06e597a2752dd673924112a",
+      "currentProduced": 0,
+      "bornConsumption": 0,
+      "otherConsumption": 0,
+      "actionApplicable": true,
+      "inputAvailable": null,
+      "effective": null
+    },
+    "R04": {
+      "title": "多位置围号交集与缩减证据",
+      "viewFrameRef": true,
+      "frameHash": "6c441df52960664d41553576da90343e8ab1dcfd134c4f97a1c6a7f0445ae7cd",
+      "currentProduced": 0,
+      "bornConsumption": 0,
+      "otherConsumption": 0,
+      "actionApplicable": true,
+      "inputAvailable": null,
+      "effective": null
+    },
+    "R05": {
+      "title": "失败簇到假设到可执行子代",
+      "viewFrameRef": true,
+      "frameHash": "3f76e7a2b2c60e8274fe0e6d1218bb54bd3448b17938498404cf7c189361d111",
+      "currentProduced": 0,
+      "bornConsumption": 0,
+      "otherConsumption": 0,
+      "actionApplicable": true,
+      "inputAvailable": null,
+      "effective": null
+    },
+    "R06": {
+      "title": "原子条件边际贡献",
+      "viewFrameRef": false,
+      "frameHash": null,
+      "currentProduced": 0,
+      "bornConsumption": 0,
+      "otherConsumption": 0,
+      "actionApplicable": true,
+      "inputAvailable": null,
+      "effective": null
+    },
+    "R07": {
+      "title": "分子协同与冗余贡献",
+      "viewFrameRef": true,
+      "frameHash": "69d70e32b53782da83616eb8de2aed01bce089172f615f46d52b41ec1bc53ddf",
+      "currentProduced": 0,
+      "bornConsumption": 0,
+      "otherConsumption": 0,
+      "actionApplicable": true,
+      "inputAvailable": null,
+      "effective": null
+    },
+    "R08": {
+      "title": "思路族行为差异与机制覆盖",
+      "viewFrameRef": true,
+      "frameHash": "29f54bef1b447075c1a32b00419e3144b8f09859c62693cea7304e6531d1a359",
+      "currentProduced": 0,
+      "bornConsumption": 0,
+      "otherConsumption": 0,
+      "actionApplicable": true,
+      "inputAvailable": null,
+      "effective": null
+    },
+    "R09": {
+      "title": "专家处方落地与归因",
+      "viewFrameRef": true,
+      "frameHash": "c7c475526593a4954f7260d6be8319ed01b888bb0a40a90258ac92ea2ca2b1be",
+      "currentProduced": 0,
+      "bornConsumption": 0,
+      "otherConsumption": 0,
+      "actionApplicable": true,
+      "inputAvailable": null,
+      "effective": null
+    },
+    "R10": {
+      "title": "变异算子增益与计算成本",
+      "viewFrameRef": true,
+      "frameHash": "4a338985df3eaff45518a70b6a10ffcc8617ae19c67007b63e60adb1e17269ca",
+      "currentProduced": 0,
+      "bornConsumption": 0,
+      "otherConsumption": 0,
+      "actionApplicable": true,
+      "inputAvailable": null,
+      "effective": null
+    },
+    "R11": {
+      "title": "父子同期配对与独立确认",
+      "viewFrameRef": true,
+      "frameHash": "4a7161f046d46a01633ae98d0051bc3ad796cb44cacd3586d121c07254bf4a23",
+      "currentProduced": 0,
+      "bornConsumption": 0,
+      "otherConsumption": 0,
+      "actionApplicable": false,
+      "inputAvailable": null,
+      "effective": null
+    },
+    "R12": {
+      "title": "融合互补与共同失败区域",
+      "viewFrameRef": true,
+      "frameHash": "c6e0a355fc2b4e4b8ec7c66e521a49d7004611e0ba44cb0a2c42aa762d936ab5",
+      "currentProduced": 0,
+      "bornConsumption": 0,
+      "otherConsumption": 0,
+      "actionApplicable": true,
+      "inputAvailable": null,
+      "effective": null
+    },
+    "R13": {
+      "title": "置信度失准与支持域风险",
+      "viewFrameRef": true,
+      "frameHash": "f93386cda9183c7fdeb25625a58df6b2b617d071e8b6a390282a7aa5f80a92e0",
+      "currentProduced": 0,
+      "bornConsumption": 0,
+      "otherConsumption": 0,
+      "actionApplicable": true,
+      "inputAvailable": null,
+      "effective": null
+    },
+    "R14": {
+      "title": "梯度到概率面到策略消费",
+      "viewFrameRef": true,
+      "frameHash": "7787ac1d12aad5414cb5bc83140e9ce4100914d48d0a64a580dfe6aa0d2d6ba7",
+      "currentProduced": 0,
+      "bornConsumption": 0,
+      "otherConsumption": 0,
+      "actionApplicable": false,
+      "inputAvailable": null,
+      "effective": null
+    },
+    "R15": {
+      "title": "漂移、遗忘与回放价值",
+      "viewFrameRef": true,
+      "frameHash": "c166c9ae5ee4f2a5c250f407cbe3ce70fc8be3f77112ee289b31dc5538a2d9ac",
+      "currentProduced": 0,
+      "bornConsumption": 0,
+      "otherConsumption": 0,
+      "actionApplicable": true,
+      "inputAvailable": null,
+      "effective": null
+    },
+    "R16": {
+      "title": "研究探索预算与有效产出",
+      "viewFrameRef": true,
+      "frameHash": "c909064c5fafdf5059cf7886ed0f7dd557b59f5df3e033f5fa3029730895854a",
+      "currentProduced": 0,
+      "bornConsumption": 0,
+      "otherConsumption": 0,
+      "actionApplicable": true,
+      "inputAvailable": null,
+      "effective": null
+    },
+    "R17": {
+      "title": "失败机制记忆与重复消耗",
+      "viewFrameRef": true,
+      "frameHash": "4eaa09da8327d048e9e27de4e586a9e378d16dfa405af6a4789e2e9fd86450e7",
+      "currentProduced": 0,
+      "bornConsumption": 0,
+      "otherConsumption": 0,
+      "actionApplicable": true,
+      "inputAvailable": null,
+      "effective": null
+    },
+    "R18": {
+      "title": "研究处方到主链效果全链",
+      "viewFrameRef": true,
+      "frameHash": "6a057fd64971a026c9e16238369eb22537b48a53536c39ea3520694f83f2e16b",
+      "currentProduced": 0,
+      "bornConsumption": 0,
+      "otherConsumption": 0,
+      "actionApplicable": false,
+      "inputAvailable": null,
+      "effective": null
+    }
+  },
+  "wholeTableCounts": {
+    "r30r1_analysis_run": 32,
+    "r30r1_chart_cache": 28,
+    "r30r1_research_measure": 538,
+    "r30r1_consume": 0,
+    "r30r1_proposal": 0,
+    "r27_policy": 0,
+    "r27_lineage": 0,
+    "r27_expert_proposal": 24,
+    "r30_frozen_confirm": 0,
+    "r33_research_applied": 0
+  },
+  "candidateRows": {
+    "rows": 50,
+    "settled": 48,
+    "distinctCandidates": 1,
+    "roles": {
+      "TRAIN_STREAM_V2": 50
+    },
+    "hits": 15,
+    "proofErrors": {
+      "": 49,
+      "R958_STRICT_FUTURE_PROOF_REJECTED": 1
+    },
+    "labelHashMatches": 48,
+    "hitBitMatches": 48,
+    "joinedSettledDraw": 15,
+    "joinedNumberMatches": 15,
+    "joinedPredrawTimestamp": 15
+  },
+  "r04": {
+    "scope": "RETROSPECTIVE_INPUT_FEASIBILITY_ONLY",
+    "dateBoundary": "same-day continuous 128; first_seen_at <= target historical open_time minus 5000ms",
+    "retainedRows": 5000,
+    "continuousSameDayTargets": 3299,
+    "visibleTargets": 1818,
+    "positions": [
+      {
+        "position": 1,
+        "opportunities": 1818,
+        "fullIntersection": 14,
+        "intersectionHits": 6,
+        "singleSetHits": 528
+      },
+      {
+        "position": 2,
+        "opportunities": 1818,
+        "fullIntersection": 14,
+        "intersectionHits": 5,
+        "singleSetHits": 548
+      },
+      {
+        "position": 3,
+        "opportunities": 1818,
+        "fullIntersection": 3,
+        "intersectionHits": 1,
+        "singleSetHits": 552
+      },
+      {
+        "position": 4,
+        "opportunities": 1818,
+        "fullIntersection": 15,
+        "intersectionHits": 5,
+        "singleSetHits": 579
+      },
+      {
+        "position": 5,
+        "opportunities": 1818,
+        "fullIntersection": 4,
+        "intersectionHits": 1,
+        "singleSetHits": 559
+      },
+      {
+        "position": 6,
+        "opportunities": 1818,
+        "fullIntersection": 3,
+        "intersectionHits": 1,
+        "singleSetHits": 572
+      },
+      {
+        "position": 7,
+        "opportunities": 1818,
+        "fullIntersection": 9,
+        "intersectionHits": 3,
+        "singleSetHits": 578
+      },
+      {
+        "position": 8,
+        "opportunities": 1818,
+        "fullIntersection": 15,
+        "intersectionHits": 6,
+        "singleSetHits": 556
+      },
+      {
+        "position": 9,
+        "opportunities": 1818,
+        "fullIntersection": 7,
+        "intersectionHits": 6,
+        "singleSetHits": 539
+      },
+      {
+        "position": 10,
+        "opportunities": 1818,
+        "fullIntersection": 1,
+        "intersectionHits": 1,
+        "singleSetHits": 545
+      }
+    ],
+    "intersectionSizeCounts": {
+      "0": 6340,
+      "1": 9267,
+      "2": 2488,
+      "3": 85
+    }
+  }
+}

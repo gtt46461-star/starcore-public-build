@@ -1,0 +1,74 @@
+{
+  "format": "STARCORE_APP_GIT_BLOB_INTEGRITY_V1",
+  "auditedCommit": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+  "rootTree": "05a4d3ca44dc43bd5afc96ac12706bb6e703efda",
+  "appTree": "5477b7efb48dccb0b9c9a462f23a8dc3dd8c6d88",
+  "pathCount": 1970,
+  "rawBytesByPath": 74102711,
+  "distinctGitBlobs": 1963,
+  "rawBytesDistinctGitBlobs": 74074452,
+  "pathDigestSha256": "30358d36c311153e88b2c3ad58fc51edfa0c20cc40036270d07061e97afa6c8c",
+  "gitModes": {
+    "100644": 1970
+  },
+  "scopeCountsAndDigests": {
+    "android_test_java": {
+      "paths": 179,
+      "rawBytes": 2111019,
+      "pathDigestSha256": "9e86c6a2c06b0a302abd686e4c2cd1be1c1482c3a3f6b846807284032c47a492"
+    },
+    "android_test_other": {
+      "paths": 11,
+      "rawBytes": 1828845,
+      "pathDigestSha256": "8f66360390299e10619ae2fb0dbe2828603571e1635fb0001ec9f3e1cd5ebbc6"
+    },
+    "app_module_configuration_and_other": {
+      "paths": 4,
+      "rawBytes": 52481,
+      "pathDigestSha256": "a4ffdff9b7ffb238c7458abfe7b983837d49539b2ba3ad04232caca5516b0f1e"
+    },
+    "jvm_test_java": {
+      "paths": 199,
+      "rawBytes": 1010389,
+      "pathDigestSha256": "24b625e63971ac1b6010cc79b5b56c93a158ed86efbe37e6fe268fd7985015b5"
+    },
+    "jvm_test_other": {
+      "paths": 2,
+      "rawBytes": 55877,
+      "pathDigestSha256": "c1e44a4a5bbcd77126ed27e79bcf2d1272e03b777f339e67076976ae9bb54112"
+    },
+    "main_android_manifest": {
+      "paths": 1,
+      "rawBytes": 6264,
+      "pathDigestSha256": "0516087db089ada5009acdcef3ec140899e7dc647d0f359a06a5f9c54364b4c3"
+    },
+    "main_android_res": {
+      "paths": 66,
+      "rawBytes": 95081,
+      "pathDigestSha256": "1a7b815bbd29f579c9a1a399c810640c3c148ed631c71be8792390b7c9387951"
+    },
+    "main_assets": {
+      "paths": 23,
+      "rawBytes": 26051820,
+      "pathDigestSha256": "0e84f3f9b3edc2e35f79d7260bc5f0d9ee9a9539705451a41573316df7618c1f"
+    },
+    "main_java": {
+      "paths": 1408,
+      "rawBytes": 30301274,
+      "pathDigestSha256": "dbbee0f048ea3575ba8cb0deb8d256dd375d3f7336897766b7a84312fd724ced"
+    },
+    "main_native_cpp_and_cmake": {
+      "paths": 75,
+      "rawBytes": 12319888,
+      "pathDigestSha256": "4bc1ff5b79c658ff1820988c47383aa53df49b0dd0a7c614f945c0206f6811b7"
+    },
+    "tracked_generated_build_outputs": {
+      "paths": 2,
+      "rawBytes": 269773,
+      "pathDigestSha256": "69db4fe4c105403fe8755c55ada2d9e6f46bd4f62d7619987d12ead0489c60ad"
+    }
+  },
+  "ordering": "Raw path bytes ascending. Each record: ASCII Git mode, NUL, raw path, NUL, Git blob hex, NUL, raw SHA256 hex, NUL, ASCII decimal byte length, LF.",
+  "method": "Read every entry using git cat-file --batch. Recompute SHA1 over Git blob header plus original bytes; compare against the pinned app tree. SHA256 and size are additionally derived from those bytes. Duplicate blobs are read once per tracked path.",
+  "scope": "All tracked app/ entries at auditedCommit, including test, resource, native, manifest, generated and config blobs. Excludes untracked/generated-at-build artifacts, code outside app/, build execution, method coverage, installation, device runtime, and strategy quality."
+}
