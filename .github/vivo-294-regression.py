@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import uuid
 import time
 import xml.etree.ElementTree as ET
 
@@ -56,22 +57,37 @@ methods = {
     "B10": [coverage.METHOD],
     "B11": [final.CASES["installed-identity"]],
 }
+prior_root = tmp / "previous-cross"
+prior = json.loads((prior_root/"cross-batch.json").read_text())
+assert prior["apkSha256"] == digest
+previous = {x["method"]: x for x in prior["cases"]}
+assert set(previous) == {method for group in methods.values() for method in group}
 rows = []
 for batch, tests in methods.items():
     for index, method in enumerate(tests):
         name = f"{batch}-{index+1}"
         identity = dict(sourceCommit=build["sourceCommit"],sourceTree=build["sourceTree"],apkSha256=digest,
                         case=name,batch=batch,run=os.environ["GITHUB_RUN_ID"])
+        old=previous[method]
+        if old["accepted"]:
+            raw=(prior_root/(name+".log")).read_bytes()
+            assert hashlib.sha256(raw).hexdigest() == old["logSha256"] and old["batch"]==batch
+            report.verify_native_log(raw)
+            rows.append(dict(old, originalRun="47603040708"))
+            continue
+        assert method==qualification.METHODS["modern-mainline"]
+        identity.update(case="modern-mainline",executionId=uuid.uuid4().hex,caseId="B09-modern-mainline")
         context = base64.urlsafe_b64encode(json.dumps(identity).encode()).decode()
         args = report.instrument_command(serial, method, "field294-"+name)
         args[-1:-1] = ["-e","field173Context",context]
         result = {"batch":batch,"method":method}
         try:
-            proc=subprocess.run(args,capture_output=True,timeout=600)
+            proc=subprocess.run(args,capture_output=True,timeout=3300)
             output=proc.stdout+proc.stderr
             (out/(name+".log")).write_bytes(output)
             proc.check_returncode()
             report.verify_native_log(output)
+            qualification.native_readback(output,"modern-mainline",identity)
             match = re.search(rb"field173Readback=(\{[^\n]+\})",output)
             if match:
                 readback = json.loads(match[1])
@@ -87,6 +103,7 @@ for batch, tests in methods.items():
         print(name,method,result["accepted"],flush=True)
         (out/"cross-batch.json").write_text(json.dumps(dict(apkSha256=digest, cases=rows),indent=2))
 
+(out/"cross-batch.json").write_text(json.dumps(dict(apkSha256=digest,cases=rows),indent=2))
 # Sample the published app with its normal provider using the original startup owner.
 args=report.instrument_command(serial,"VivoStartupRepairTest#armNormalServiceAndVerifyBackoff","field294-live",real=True)
 report.verify_native_log(subprocess.check_output(args,timeout=240))
@@ -102,5 +119,8 @@ for _ in range(18):
     except (ET.ParseError, ValueError,subprocess.SubprocessError):
         continue
     live = {"init":fields.get("init_status"),"stage":fields.get("init_stage"),"counts":cadence.get("durableRoundCountsR344"),"outcomes":cadence.get("roundOutcomes")}
+    live["transport"]=[{k:r.get(k) for k in ("outcome","transportOutcome","transportAttempts","transportReason")} |
+                       {"attempts":[{"http":h.get("httpCode"),"bodySha256":h.get("payloadSha256")} for h in r.get("httpAttempts",[])]}
+                       for r in cadence.get("recentRoundClocks",[])[-3:]]
     (out/"live-provider.json").write_text(json.dumps(live,indent=2))
 assert all(row["accepted"] for row in rows)

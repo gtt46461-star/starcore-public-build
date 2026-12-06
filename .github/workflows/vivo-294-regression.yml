@@ -84,6 +84,14 @@ jobs:
           set -euo pipefail
           git diff --quiet bb7b49bbcc9266bad548ec37e71403256fc06a4d HEAD -- tools/r3251/prepare_existing_signer.py
           python3 -B tools/r3251/prepare_existing_signer.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: published-294-regression
+          github-token: ${{ github.token }}
+          run-id: 47603040708
+          path: ${{ runner.temp }}/previous-cross
+      - name: Classify responses from the two configured providers
+        run: python3 -B dispatch/.github/vivo-294-provider.py
       - name: Download the released application and build its original test client
         working-directory: app-source
         run: |
