@@ -75,6 +75,8 @@ for batch, tests in methods.items():
             (out/(name+".log")).write_bytes(output)
             proc.check_returncode()
             report.verify_native_log(output)
+            if method==qualification.METHODS["modern-mainline"]:
+                qualification.native_readback(output,"modern-mainline",identity)
             match = re.search(rb"field173Readback=(\{[^\n]+\})",output)
             if match:
                 readback = json.loads(match[1])
@@ -90,4 +92,25 @@ for batch, tests in methods.items():
         print(name,method,result["accepted"],flush=True)
         (out/"cross-batch.json").write_text(json.dumps(dict(apkSha256=digest, cases=rows),indent=2))
 
+# Sample the published app with its normal provider using the original startup owner.
+args=report.instrument_command(serial,"VivoStartupRepairTest#armNormalServiceAndVerifyBackoff","field295-live",real=True)
+report.verify_native_log(subprocess.check_output(args,timeout=240))
+run("adb","shell","pm","grant",package,"android.permission.POST_NOTIFICATIONS")
+run("adb","shell","am","start","-n",package+"/com.ethk3.novaonepro.MainActivity")
+run("adb","shell","am","start-foreground-service","-n",package+"/com.ethk3.novaonepro.AutoFetchService","-a",package+".ACTION_SERVICE_START")
+for _ in range(18):
+    time.sleep(5)
+    try:
+        raw=run("adb","exec-out","cat","/data/user/0/"+package+"/shared_prefs/v20_service_runtime_light.xml")
+        fields={x.get("name"):x.get("value",x.text or "") for x in ET.fromstring(raw)}
+        cadence=json.loads(fields.get("r31_fetch_cadence_json","{}"))
+    except (ET.ParseError, ValueError,subprocess.SubprocessError):
+        continue
+    live = {"init":fields.get("init_status"),"stage":fields.get("init_stage"),"counts":cadence.get("durableRoundCountsR344"),"outcomes":cadence.get("roundOutcomes")}
+    live["transport"]=[{k:r.get(k) for k in ("outcome","transportOutcome","transportAttempts","transportReason")} |
+                       {"attempts":[{"http":h.get("httpCode"),"bodySha256":h.get("payloadSha256")} for h in r.get("httpAttempts",[])]}
+                       for r in cadence.get("recentRoundClocks",[])[-3:]]
+    (out/"live-provider.json").write_text(json.dumps(live,indent=2))
+if not (out/"live-provider.json").is_file():
+    raise RuntimeError("Missing production service heartbeat after 90s")
 assert all(row["accepted"] for row in rows)
