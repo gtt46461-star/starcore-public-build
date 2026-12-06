@@ -12,6 +12,8 @@ import xml.etree.ElementTree as ET
 
 app = Path("app-source").resolve()
 sys.path.insert(0, str(app / "tools/r344"))
+sys.path.insert(0, str(app / "tools/r342"))
+import ci_candidate_tests
 import b11_delivery_cases as final
 import b01_report_cases as report
 import b03_scheduler_cases as scheduler
@@ -77,6 +79,10 @@ for batch, tests in methods.items():
             result.update(accepted=True, logSha256=hashlib.sha256(output).hexdigest())
         except Exception as exc:
             result.update(accepted=False, reason=type(exc).__name__ + " " + str(exc)[:160])
+            if (out/(name+".log")).exists():
+                for line in (out/(name+".log")).read_text(errors="replace").splitlines():
+                    if "AssertionError" in line or "Exception:" in line:
+                        print(name,line[:400],flush=True)
         rows.append(result)
         print(name,method,result["accepted"],flush=True)
         (out/"cross-batch.json").write_text(json.dumps(dict(apkSha256=digest, cases=rows),indent=2))
