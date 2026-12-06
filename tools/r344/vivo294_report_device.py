@@ -61,7 +61,7 @@ def sized_prefix(source, dest):
 
 def main():
     parser=argparse.ArgumentParser()
-    for flag in ('baseline','candidate','tests','fixture','build','out'):
+    for flag in ('baseline','intermediate','candidate','tests','fixture','build','out'):
         parser.add_argument('--'+flag,type=Path,required=True)
     args=parser.parse_args()
     sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'r342'))
@@ -118,6 +118,10 @@ def main():
     shell('chown','-R',uid+':'+uid,parent)
     shell('restorecon','-RF',parent)
     case('VivoReportOverlayTest#previousVersionOpensThePreservedHistory',True)
+    assert file_hash(args.intermediate)=='867b4c1d74f90500563194afdbc5924af8fb6ad275640efc9ed04dd55f3471b3'
+    assert 'Success' in driver.adb('install','-r',str(args.intermediate))
+    assert installed()==(before,file_hash(args.intermediate))
+    case('VivoReportOverlayTest#overlayReadsThePreviousWrite',True)
     assert 'Success' in driver.adb('install','-r',str(args.candidate))
     assert installed()==(before,identity['apkSha256'])
     case('VivoReportOverlayTest#overlayReadsThePreviousWrite',True)
@@ -140,9 +144,13 @@ def main():
     with zipfile.ZipFile(archive) as zipped:
         source=json.loads(zipped.read('source-manifest.json'))
         assert source['apkSha256']==identity['apkSha256'] and source['snapshotBytes']>=BYTES
+        checks=json.loads(zipped.read('R31_SEMANTIC_RECEIPT.json'))['checks']
+        missing=[key for key, value in checks.items() if not value['completes_contract']]
     assert elapsed<1_800_000 and record['checks']==96
     (args.out/'export.json').write_text(json.dumps(dict(record,readyMs=ready_ms,includingSafMs=elapsed,
-            databaseBytes=source['snapshotBytes'],scope='ARCHIVED_LAYOUT_SYNTHETIC_FREE_PAGES',uid=uid),indent=2))
+            databaseBytes=source['snapshotBytes'],incompleteChecks=missing,scope='ARCHIVED_LAYOUT_SYNTHETIC_FREE_PAGES',uid=uid),indent=2))
+    if missing:
+        raise RuntimeError('Incomplete check execution: '+','.join(missing))
     print('DocumentsUI readback',ready_ms,elapsed,flush=True)
     # This case uses the production connectivity gate even with a loopback provider.
     shell('cmd','connectivity','airplane-mode','disable')

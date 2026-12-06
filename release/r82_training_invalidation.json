@@ -159,12 +159,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "58637be1cbcd6d25113443d430c692ac24a0c379e212616a8e66f54aa57b5a91",
+      "after_sha256": "3d9b97fd2fedae1c25b7053230479a9ee02ada0236d051f7e5af26ef1a412056",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
-      "rationale": "Use the liveness thread during startup and respect the failure deadline on all wake paths.",
-      "reviewer": "STARCORE 293 field startup review"
+      "rationale": "Admit both new and replayed durable heads before blocking projections while preserving target freshness and settlement rules.",
+      "reviewer": "STARCORE 294 field export and writer review"
     },
     {
       "after_role": "NUMERIC",
@@ -915,12 +915,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "aebbcab4134022d70f64ec064ba1402d60ad1eb0743a1c6c87cc675389f54cf0",
+      "after_sha256": "27e4d4e42db6c7f015ab61b048fe842a43a1c07718c9e78b6e99057edf2b50f5",
       "before_role": "NUMERIC",
       "before_sha256": "f85144b3d09ec938b7497ba6c10001b83bdc360540648a901e44624ff7da8ff9",
       "path": "app/src/main/java/com/ethk3/novaonepro/LiveResearchDiagnosisOrchestrator.java",
-      "rationale": "Keep the full field report moving through indexed coverage and independent evidence. Retain the existing dependency role and invalidate prior numerical qualification.",
-      "reviewer": "STARCORE R34.4 exact 211 source review"
+      "rationale": "Share the same typed stage and analysis dependencies across the check catalogue and aggregate diagnosis.",
+      "reviewer": "STARCORE 294 field export and writer review"
     },
     {
       "after_role": "NUMERIC",
@@ -10394,7 +10394,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "a4bffce66a906c3207e5b1a657a62d211783a4f0568b64d5deb3500a1a264153",
+  "reviewed_input_provenance_sha256": "066e68d27a42bc883ea6399abc1e7662e8dad7d549132d553ca20f7b2470d6b0",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

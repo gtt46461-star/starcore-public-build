@@ -4000,7 +4000,7 @@ public StageArtifact collectRuntimeSnapshotCP4(com.ethk3.novaonepro.ReportReadCo
         if (store == null) return readErrorSnapshotCP4(report, Stage.RUNTIME, context, "STORE_NULL", "DbStore");
         AutoFetchService.B13RuntimeHealth health = AutoFetchService.b13HealthSnapshotCP4(report, store);
         RuntimeHealthLedgerR36.BusinessTruth business = context.businessTruth;
-        ModelEffectivenessAnalyzerR35.RuntimeSummary runtime = report.memo("model-runtime",
+        ModelEffectivenessAnalyzerR35.RuntimeSummary runtime = report.memo("model-runtime", ModelEffectivenessAnalyzerR35.RuntimeSummary.class,
                 () -> ModelEffectivenessAnalyzerR35.readRuntimeSnapshotCP4(report, store));
         String durable = AnalysisRequestStoreR36.diagnosticSnapshotCP4(report, context.targetIssue);
         ArrayList<Metric> metrics = new ArrayList<Metric>();
@@ -4209,9 +4209,9 @@ public StageArtifact collectDataSnapshotCP4(com.ethk3.novaonepro.ReportReadConte
 
 public StageArtifact stageSnapshotCP12(com.ethk3.novaonepro.ReportReadContextCP4 report,Stage stage){
       ModelEffectivenessAnalyzerR35.Analysis model = stage == Stage.CALIBRATION
-              ? report.memo("model-analysis", () -> new ModelEffectivenessAnalyzerR35().analyzeSnapshotCP4(report, report)) : null;
+              ? report.memo("model-analysis", ModelEffectivenessAnalyzerR35.Analysis.class, () -> new ModelEffectivenessAnalyzerR35().analyzeSnapshotCP4(report, report)) : null;
       RuntimeHealthLedgerR36.BusinessTruth truth = stage == Stage.RUNTIME
-              ? report.memo("business-truth", () -> RuntimeHealthLedgerR36.businessTruthSnapshotCP4(report, report)) : null;
+              ? report.memo("business-truth", RuntimeHealthLedgerR36.BusinessTruth.class, () -> RuntimeHealthLedgerR36.businessTruthSnapshotCP4(report, report)) : null;
       DiagnosisContext context = new DiagnosisContext(report.nowMs(), snapshotDiagnosisTarget(report), model, truth);
       switch(stage){
 case DATA:return collectDataSnapshotCP4(report,report,context);
@@ -4233,7 +4233,7 @@ default:throw new IllegalArgumentException("REPORT_STAGE_UNKNOWN");}
 
 public DiagnosisBundle diagnosisSnapshotCP12(com.ethk3.novaonepro.ReportReadContextCP4 report){
       java.util.List<StageArtifact> stages=new java.util.ArrayList<>();
-      for(Stage stage:Stage.values())stages.add(report.memo("diagnosis-stage-"+stage.name(),()->stageSnapshotCP12(report,stage)));
+      for(Stage stage:Stage.values())stages.add(report.memo("diagnosis-stage-"+stage.name(),StageArtifact.class,()->stageSnapshotCP12(report,stage)));
       return assemble(report.nowMs(), snapshotDiagnosisTarget(report), stages);
     }
 

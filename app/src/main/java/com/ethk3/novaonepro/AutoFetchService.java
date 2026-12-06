@@ -3392,9 +3392,6 @@ public final class AutoFetchService extends Service {
             return;
         }
 
-        if (running && store != null && TargetIssueResolver.isValid(authoritativeLatest.issue)) {
-            realtimeReadR341.publishAfterCommit(realtimeReadForDrawR341(store, authoritativeLatest));
-        }
         // The draw is durable already. Deliver the clock before best-effort DB telemetry,
         // which may be waiting behind a research commit on a large device database.
         boolean isNew = dataGuard.isNewDraw(authoritativeLatest, oldLatest);
@@ -3424,6 +3421,13 @@ public final class AutoFetchService extends Service {
             } finally {
                 if(!posted && liveFetchGenerationR344(generation))queueConfirmedSettlementR57(authoritativeLatest);
             }
+        } else {
+            // A durable replay may be the first observation after startup or a timed-out claim.
+            // Reconcile it before UI projections and telemetry consume the remaining predraw window.
+            postAnalysisForLatest(isRealtimeLikeWindow() ? "实时窗口补齐当前目标期正式预测" : "普通轮询补齐正式预测", false);
+        }
+        if (running && store != null && TargetIssueResolver.isValid(authoritativeLatest.issue)) {
+            realtimeReadR341.publishAfterCommit(realtimeReadForDrawR341(store, authoritativeLatest));
         }
         b13RecordBusinessBeat(store, "FETCH_SUCCEEDED", authoritativeLatest.issue);
         writeBusinessHeartbeatState(
@@ -3490,10 +3494,8 @@ public final class AutoFetchService extends Service {
             postBackfillCheck(shouldBackfillAfterLatest(true, recovered), "新期开奖后异步回补检查");
         } else {
             if (isRealtimeLikeWindow()) {
-                postAnalysisForLatest("实时窗口补齐当前目标期正式预测", false);
                 postLiveRuntimeStateR344(generation, AppConfig.SERVICE_STATUS_FETCHING, "");
             } else {
-                postAnalysisForLatest("普通轮询补齐正式预测", false);
                 postLearningTick("普通轮询后台学习检查", false);
                 postBackfillCheck(shouldBackfillAfterLatest(false, recovered), "普通轮询回补检查");
             }
