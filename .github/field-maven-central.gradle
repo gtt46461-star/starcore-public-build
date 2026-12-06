@@ -1,0 +1,11 @@
+// Use Google's public Maven Central replica on ephemeral CI runners.
+gradle.beforeSettings { settings ->
+    def mirror = { repo ->
+        repo.name = 'CentralReplica'
+        repo.url = 'https://maven-central.storage-download.googleapis.com/maven2'
+        repo.mavenContent { releasesOnly() }
+    }
+    settings.buildscript.repositories.maven(mirror)
+    settings.pluginManagement.repositories.maven(mirror)
+    settings.dependencyResolutionManagement.repositories.maven(mirror)
+}

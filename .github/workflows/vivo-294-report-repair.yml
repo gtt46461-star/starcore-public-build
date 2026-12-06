@@ -54,6 +54,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Configure the public Central replica for this runner
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cp dispatch/.github/field-maven-central.gradle "$HOME/.gradle/init.d/field-maven-central.gradle"
       - name: Restore sealed build inputs and real historical catalogue
         run: |
           set -euo pipefail
