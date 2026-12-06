@@ -1,0 +1,178 @@
+name: STARCORE 294 export and settlement repair
+on:
+  push:
+    branches: [construction/r27-20261028]
+    paths: [.github/vivo-294-report-repair.json, .github/workflows/vivo-294-report-repair.yml]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: starcore-294-report-repair
+  cancel-in-progress: false
+jobs:
+  build-and-test:
+    if: github.repository == 'gtt46461-star/starcore-public-build'
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    outputs:
+      source: ${{ steps.source.outputs.source }}
+      version: ${{ steps.source.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+          path: dispatch
+          persist-credentials: false
+      - name: Bind the cumulative source and final accepted predecessor
+        id: source
+        run: |
+          set -euo pipefail
+          source=$(jq -er .source dispatch/.github/vivo-294-report-repair.json)
+          [[ "$source" =~ ^[0-9a-f]{40}$ ]]
+          repo="https://github.com/$GITHUB_REPOSITORY.git"
+          git init -q app-source
+          git -C app-source remote add origin "$repo"
+          git -C app-source fetch -q --no-tags origin construction/r344-repair-20261128
+          git -C app-source merge-base --is-ancestor "$source" FETCH_HEAD
+          git -C app-source merge-base --is-ancestor 8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78 "$source"
+          git -C app-source checkout -q --detach "$source"
+          previous=c8d179800de9de678ed52ef229d32fbc160cdc6b
+          policy=7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6
+          git -C app-source fetch -q --no-tags origin "$previous" "$policy"
+          git -C app-source show "$previous:construction/execution/R344_REV4/EXECUTION_LEDGER.json" > "$RUNNER_TEMP/accepted-ledger.json"
+          plan=construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4
+          mkdir -p "$RUNNER_TEMP/rev4" "$RUNNER_TEMP/engineering" "$RUNNER_TEMP/public"
+          git -C app-source archive "$policy" "$plan" | tar -x -C "$RUNNER_TEMP/rev4"
+          version=$(jq -er .versionCode app-source/release/release_manifest.json)
+          test "$version" -gt 577311294
+          printf 'R344_PLAN=%s\nR344_LEDGER=%s\nSOURCE=%s\nVERSION=%s\n' "$RUNNER_TEMP/rev4/$plan" "$RUNNER_TEMP/accepted-ledger.json" "$source" "$version" >> "$GITHUB_ENV"
+          printf 'source=%s\nversion=%s\n' "$source" "$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Restore sealed build inputs and real historical catalogue
+        run: |
+          set -euo pipefail
+          bash app-source/tools/r342/ci_plan_inputs.sh
+          python3 -m pip install numpy==2.3.5 'cryptography>=41,<51' PyYAML==6.0.2
+          python3 "$R344_PLAN/tools/restore_report.py" --output "$RUNNER_TEMP/report220.zip"
+          cd app-source
+          python3 tools/r344/vivo_startup_fixture.py "$RUNNER_TEMP/report220.zip" "$RUNNER_TEMP/field.db" > "$RUNNER_TEMP/engineering/field-fixture.json"
+          curl -fsSL --retry 3 "https://github.com/$GITHUB_REPOSITORY/releases/download/field-startup-577311294-8999f58fab1e/STARCORE-577311294-8999f58fab1e-release.apk" -o "$RUNNER_TEMP/previous294.apk"
+          echo "4801b5db8315d55b284a1cb25765ed7040975f3bf51c08275c98270cfcd003be  $RUNNER_TEMP/previous294.apk" | sha256sum -c -
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1'
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/.starcore/r27-ci-temp-key
+          key: starcore-r27-ci-temp-signing-v1
+          fail-on-cache-miss: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: r31-report-032-signed-build
+          run-id: 43556844131
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/original032
+      - name: Initialize original signer
+        working-directory: app-source
+        env:
+          DUOQU_API_KEY: ${{ secrets.DUOQU_API_KEY }}
+        run: |
+          set -euo pipefail
+          git diff --quiet bb7b49bbcc9266bad548ec37e71403256fc06a4d HEAD -- tools/r3251/prepare_existing_signer.py
+          python3 -B tools/r3251/prepare_existing_signer.py
+      - name: Build and independently verify the installed certificate and version
+        working-directory: app-source
+        run: |
+          set -euo pipefail
+          python3 -B tools/r33/run_release_build.py --repo "$PWD" --r342-plan "$STARCORE_R342_PLAN_ROOT" --out "$RUNNER_TEMP/build" || { tail -100 "$RUNNER_TEMP/build/gradle-build.log"; exit 1; }
+          apk=$(find app/build/outputs/apk/release -name '*.apk' -type f)
+          tests=$(find app/build/outputs/apk/androidTest -name '*.apk' -type f)
+          bt="$ANDROID_HOME/build-tools/36.0.0"
+          "$bt/apksigner" verify --verbose --print-certs "$apk" > "$RUNNER_TEMP/engineering/apksigner.txt"
+          grep -Fq 'certificate SHA-256 digest: d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7' "$RUNNER_TEMP/engineering/apksigner.txt"
+          "$bt/aapt" dump badging "$apk" > "$RUNNER_TEMP/engineering/badging.txt"
+          grep -Fq "package: name='com.starcore.research.r13' versionCode='$VERSION'" "$RUNNER_TEMP/engineering/badging.txt"
+          digest=$(sha256sum "$apk"|cut -d' ' -f1)
+          jq -e --arg s "$SOURCE" --arg h "$digest" '.sourceCommit==$s and .apkSha256==$h and .sourceClean and .exitCode==0 and .postDeliveryRepair.versionCode==577311293' "$RUNNER_TEMP/build/CI_BUILD_RECEIPT.json"
+          cp "$apk" "$RUNNER_TEMP/public/STARCORE-${VERSION}-${SOURCE:0:12}-release.apk"
+          cp "$tests" "$RUNNER_TEMP/tests.apk"
+          cp "$RUNNER_TEMP/build/CI_BUILD_RECEIPT.json" "$RUNNER_TEMP/engineering/"
+          cp "$RUNNER_TEMP/r3251-ci/signing-public.json" "$RUNNER_TEMP/engineering/"
+          printf 'APK_PATH=%s\n' "$RUNNER_TEMP/public/STARCORE-${VERSION}-${SOURCE:0:12}-release.apk" >> "$GITHUB_ENV"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Open the archive layout on 294, cover install, generate and save the report on Android 14
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          disk-size: 48G
+          api-level: 34
+          arch: x86_64
+          target: default
+          disable-animations: true
+          script: python3 -B app-source/tools/r344/vivo294_report_device.py --baseline "$RUNNER_TEMP/previous294.apk" --candidate "$APK_PATH" --tests "$RUNNER_TEMP/tests.apk" --fixture "$RUNNER_TEMP/field.db" --build "$RUNNER_TEMP/build/CI_BUILD_RECEIPT.json" --out "$RUNNER_TEMP/engineering"
+      - name: Pack tested candidate and public readbacks
+        run: |
+          set -euo pipefail
+          jq -e '.status=="VERIFIED_ANDROID_SAF_ZIP" and .includingSafMs<1800000 and .checks==96' "$RUNNER_TEMP/engineering/export.json"
+          openssl cms -encrypt -binary -aes-256-gcm -outform DER -in "$RUNNER_TEMP/test-documents/field295.zip" -out "$RUNNER_TEMP/engineering/field-report.cms" dispatch/.github/field295-report.crt
+          cp "$RUNNER_TEMP/engineering/export.json" "$RUNNER_TEMP/public/"
+          cp "$RUNNER_TEMP/engineering/device.json" "$RUNNER_TEMP/engineering/field-fixture.json" "$RUNNER_TEMP/engineering/CI_BUILD_RECEIPT.json" "$RUNNER_TEMP/public/"
+          (cd "$RUNNER_TEMP/public" && sha256sum *.apk > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: field-295-device-evidence
+          path: ${{ runner.temp }}/engineering/*
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: field-295-tested-candidate
+          path: ${{ runner.temp }}/public/*
+          if-no-files-found: error
+  publish:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SOURCE: ${{ needs.build-and-test.outputs.source }}
+      VERSION: ${{ needs.build-and-test.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: field-295-tested-candidate
+          path: tested
+      - name: Publish and reopen the tested bytes
+        run: |
+          set -euo pipefail
+          tag="field-report-${VERSION}-${SOURCE:0:12}"
+          (cd tested && sha256sum -c SHA256SUMS)
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --target "$SOURCE" --title "STARCORE ${VERSION} · 报告与结算返修" --notes "Signed update for version 577311294. The receipt records the Android 14 overlay, full report generation and DocumentsUI ZIP readback." --latest=false --draft
+          fi
+          if [[ $(gh release view "$tag" --json isDraft --jq .isDraft) == true ]]; then
+            for asset in tested/*; do
+              name=$(basename "$asset")
+              if gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fxq "$name"; then
+                mkdir -p existing
+                gh release download "$tag" -p "$name" -D existing
+                cmp "$asset" "existing/$name"
+              else
+                gh release upload "$tag" "$asset"
+              fi
+            done
+            gh release edit "$tag" --draft=false --latest=false
+          fi
+          gh release download "$tag" -D reopened
+          for asset in tested/*; do cmp "$asset" "reopened/$(basename "$asset")"; done
+          (cd reopened && sha256sum -c SHA256SUMS)
