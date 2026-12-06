@@ -144,6 +144,18 @@ def main():
     (args.out/'export.json').write_text(json.dumps(dict(record,readyMs=ready_ms,includingSafMs=elapsed,
             databaseBytes=source['snapshotBytes'],scope='ARCHIVED_LAYOUT_SYNTHETIC_FREE_PAGES',uid=uid),indent=2))
     print('DocumentsUI readback',ready_ms,elapsed,flush=True)
+    # This case uses the production connectivity gate even with a loopback provider.
+    shell('cmd','connectivity','airplane-mode','disable')
+    shell('svc','wifi','enable')
+    shell('svc','data','enable')
+    for attempt in range(60):
+        networks=shell('dumpsys','connectivity')
+        if any('Active default network:' in line and line.split(':',1)[1].strip().isdigit()
+               for line in networks.splitlines()):
+            break
+        time.sleep(1)
+    else:
+        raise RuntimeError('Android has no active default network for the realtime service')
     with continuity_provider(driver.DEVICE,args.out/'continuity.json') as options:
         case('R344B04RealtimeNativeTest#normalServiceFreezesAndSettlesWhileActivityIsStopped',tag='activity-stopped',options=options)
     (args.out/'device.json').write_text(json.dumps(dict(identity,baseline=BASELINE,uid=uid,export=record['sha256']),indent=2))
