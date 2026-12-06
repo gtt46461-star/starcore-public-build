@@ -97,19 +97,22 @@ jobs:
           export R13_EXPECTED_CERT_SHA256=d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7
           ./gradlew --no-daemon --max-workers=4 -Pr30Instrumentation=true :app:assembleDebugAndroidTest
           cp "$(find app/build/outputs/apk/androidTest -name '*.apk')" "$RUNNER_TEMP/tests.apk"
-      - name: Open the bytes that passed the field export
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: field-295-signed
+          run-id: 47617751446
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/fieldbinary
+      - uses: actions/download-artifact@v4
+        with:
+          name: field-295-device-evidence
+          run-id: 47617751446
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/fieldreceipt
+      - name: Bind the field-tested binary and build receipt
         run: |
-          set -euo pipefail
-          end=$((SECONDS+3600))
-          until gh release view "field-report-${VERSION}-${SOURCE:0:12}" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft==false' | grep -qx true; do
-            (( SECONDS < end )) || exit 1
-            sleep 30
-          done
-          base=$(cat "$RUNNER_TEMP/field-release-url")
-          curl -fsSL --retry 3 "$base/STARCORE-${VERSION}-${SOURCE:0:12}-release.apk" -o "$RUNNER_TEMP/released.apk"
-          curl -fsSL --retry 3 "$base/CI_BUILD_RECEIPT.json" -o "$RUNNER_TEMP/released-build.json"
+          cp "$RUNNER_TEMP"/fieldbinary/*.apk "$RUNNER_TEMP/released.apk"
+          cp "$RUNNER_TEMP/fieldreceipt/CI_BUILD_RECEIPT.json" "$RUNNER_TEMP/released-build.json"
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
