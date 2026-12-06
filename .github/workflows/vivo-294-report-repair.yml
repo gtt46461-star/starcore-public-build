@@ -103,6 +103,12 @@ jobs:
           cp "$RUNNER_TEMP/build/CI_BUILD_RECEIPT.json" "$RUNNER_TEMP/engineering/"
           cp "$RUNNER_TEMP/r3251-ci/signing-public.json" "$RUNNER_TEMP/engineering/"
           printf 'APK_PATH=%s\n' "$RUNNER_TEMP/public/STARCORE-${VERSION}-${SOURCE:0:12}-release.apk" >> "$GITHUB_ENV"
+      - name: Retain the verified signed bytes for independent readback
+        uses: actions/upload-artifact@v4
+        with:
+          name: field-295-signed
+          path: ${{ runner.temp }}/public/*.apk
+          if-no-files-found: error
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -117,11 +123,16 @@ jobs:
           target: default
           disable-animations: true
           script: python3 -B app-source/tools/r344/vivo294_report_device.py --baseline "$RUNNER_TEMP/previous294.apk" --candidate "$APK_PATH" --tests "$RUNNER_TEMP/tests.apk" --fixture "$RUNNER_TEMP/field.db" --build "$RUNNER_TEMP/build/CI_BUILD_RECEIPT.json" --out "$RUNNER_TEMP/engineering"
+      - name: Preserve the Android-generated ZIP after the system save
+        if: always()
+        run: |
+          if test -f "$RUNNER_TEMP/engineering/export.json"; then
+            openssl cms -encrypt -binary -aes-256-gcm -outform DER -in "$RUNNER_TEMP/test-documents/field295.zip" -out "$RUNNER_TEMP/engineering/field-report.cms" dispatch/.github/field295-report.crt
+          fi
       - name: Pack tested candidate and public readbacks
         run: |
           set -euo pipefail
           jq -e '.status=="VERIFIED_ANDROID_SAF_ZIP" and .includingSafMs<1800000 and .checks==96' "$RUNNER_TEMP/engineering/export.json"
-          openssl cms -encrypt -binary -aes-256-gcm -outform DER -in "$RUNNER_TEMP/test-documents/field295.zip" -out "$RUNNER_TEMP/engineering/field-report.cms" dispatch/.github/field295-report.crt
           cp "$RUNNER_TEMP/engineering/export.json" "$RUNNER_TEMP/public/"
           cp "$RUNNER_TEMP/engineering/device.json" "$RUNNER_TEMP/engineering/field-fixture.json" "$RUNNER_TEMP/engineering/CI_BUILD_RECEIPT.json" "$RUNNER_TEMP/public/"
           (cd "$RUNNER_TEMP/public" && sha256sum *.apk > SHA256SUMS)

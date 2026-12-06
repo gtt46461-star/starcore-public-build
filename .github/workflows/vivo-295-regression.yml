@@ -100,8 +100,6 @@ jobs:
           set -euo pipefail
           end=$((SECONDS+3600))
           until gh release view "field-report-${VERSION}-${SOURCE:0:12}" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft==false' | grep -qx true; do
-            state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/47615494553" --jq .conclusion)
-            if [[ -n "$state" && "$state" != success && "$state" != null ]]; then exit 1; fi
             (( SECONDS < end )) || exit 1
             sleep 30
           done
