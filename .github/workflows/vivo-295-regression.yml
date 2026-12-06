@@ -8,7 +8,7 @@ permissions:
   actions: read
 concurrency:
   group: starcore-295-regression
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   build-and-test:
     if: github.repository == 'gtt46461-star/starcore-public-build'

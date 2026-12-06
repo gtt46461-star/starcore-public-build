@@ -8,6 +8,7 @@ import re
 import subprocess
 import sys
 import time
+import uuid
 import xml.etree.ElementTree as ET
 
 app = Path("app-source").resolve()
