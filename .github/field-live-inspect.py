@@ -1,7 +1,8 @@
 import base64,json,os,re,subprocess,sys,time,xml.etree.ElementTree as ET
 from pathlib import Path
 app=Path("app-source").resolve()
-sys.path[:0]=[str(app/"tools/r344"),str(app/"tools/r342"),str(app/"tools/r33")]
+sys.path[:0]=[str(app/"tools/r342"),str(app/"tools/r344"),str(app/"tools/r33")]
+import ci_candidate_tests
 from b01_report_cases import instrument_command,verify_native_log
 from b04_realtime_cases import continuity_provider
 tmp=Path(os.environ["RUNNER_TEMP"]);out=tmp/"engineering"
