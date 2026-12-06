@@ -1,4 +1,10 @@
-> **当前施工方案：[STARCORE R34.4 修订4 · 220原件与222源码逐批复核（2026-12-01）](construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4/README.md)。** [唯一施工指令](construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4/CODEX_EXECUTE.md) · [12批详细卡](construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4/BATCH_INDEX.md) · [实际进度](construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4/audit/VERIFIED_PROGRESS_AND_BLOCKERS.md) · [完整当前入口](CURRENT_FINAL_PLAN.md)。原46卡保留，沿用1项诊断子问题、8项执行控制，13张原卡新增具名验收原件；B00工程基线继承，B01尚未完整签收。施工方交付签名APK、用户导出报告后验，缺真机不挡工程交付。此次更新计划与执行工具，不改main旧应用源，不冒称全部软件已修复。
+# STARCORE
+
+当前执行 **R34.4 修订5 · 294 手机现场返修（2026-12-06）**，从 W01 开始。应用以 `construction/r344-repair-20261128` 上的 `3d1743718be7905fd700856f6a336e26afe9f7c9` 或已核合法后代为起点。
+
+[10 批 31 卡总入口](construction/plans/STARCORE_R34_4_FIELD294_REV5/README.md) · [手机故障与漏项](construction/plans/STARCORE_R34_4_FIELD294_REV5/FIELD_AUDIT.md) · [12 批原件逐卡审计](construction/plans/STARCORE_R34_4_FIELD294_REV5/BATCH_AUDIT.md) · [施工指令](construction/plans/STARCORE_R34_4_FIELD294_REV5/EXECUTE.md) · [整包下载](construction/distributions/STARCORE_R34_4_FIELD294_REV5.zip)
+
+旧 B00—B11 工程证据已核。294 当次报告显示实时出号和训练闭环仍失败；本轮手机实效与自然质量由后续同源报告分别核验。
 
 ## 历史R34.2方案入口（保留）
 

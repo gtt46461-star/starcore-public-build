@@ -1,10 +1,9 @@
-# 当前施工方案 · STARCORE R34.4 修订4
+# STARCORE 当前施工方案
 
-从 **B01** 接续。B00 继承 220 的两张原工程卡。B01 的 6 张卡仍待完整签名验收，B02 至 B11 的 38 张卡依序施工。应用分支为 `construction/r344-repair-20261128`，B01 源码需包含已审 222 提交 `0913044f00ad8696862f0e2a0cbe3caa1529b29e`。main 分发方案。正式调度分支另见审计。
+当前执行 **R34.4 修订5 · 294 手机现场返修（2026-12-06）**，从 W01 开始。应用以 `construction/r344-repair-20261128` 上的 `3d1743718be7905fd700856f6a336e26afe9f7c9` 或已核合法后代为起点。
 
-- [修订4总入口](construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4/README.md)
-- [Codex施工指令](construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4/CODEX_EXECUTE.md) · [12批索引](construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4/BATCH_INDEX.md) · [逐卡合订本](construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4/CONSTRUCTION_PLAN.md)
-- [文件与源码矩阵](construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4/FILE_MODIFICATION_MATRIX.md) · [执行政策](construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4/EXECUTION_POLICY.json)
-- [220家族与训练原件](construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4/audit/FAMILY_PIPELINE_220.md) · [96检查和44指标](construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4/audit/REPORT_220_COVERAGE.md) · [实测与复跑](construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4/SELF_CHECK.md)
+[10 批 31 卡总入口](construction/plans/STARCORE_R34_4_FIELD294_REV5/README.md) · [手机故障与漏项](construction/plans/STARCORE_R34_4_FIELD294_REV5/FIELD_AUDIT.md) · [12 批原件逐卡审计](construction/plans/STARCORE_R34_4_FIELD294_REV5/BATCH_AUDIT.md) · [施工指令](construction/plans/STARCORE_R34_4_FIELD294_REV5/EXECUTE.md) · [整包下载](construction/distributions/STARCORE_R34_4_FIELD294_REV5.zip)
 
-本次更新施工方案、候选及主机验收工具，正式发布的已核 APK 为 220。手机安装后导出诊断报告，再依据本批实际 APK 和新报告复核现场表现。上版资料冻结于提交 `85eccc880de2fa9ea01df8a3f7a881780b24fb8f`。
+旧 B00—B11 工程证据已核。294 当次报告显示实时出号和训练闭环仍失败；本轮手机实效与自然质量由后续同源报告分别核验。
+
+[上版 R34.4 修订4](construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4/README.md)
