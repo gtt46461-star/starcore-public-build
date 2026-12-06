@@ -1,0 +1,134 @@
+name: STARCORE published 295 cross-batch regression
+on:
+  push:
+    branches: [construction/r27-20261028]
+    paths: [.github/vivo-295-regression.py, .github/workflows/vivo-295-regression.yml]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: starcore-295-regression
+  cancel-in-progress: false
+jobs:
+  build-and-test:
+    if: github.repository == 'gtt46461-star/starcore-public-build'
+    runs-on: ubuntu-latest
+    timeout-minutes: 145
+    outputs:
+      source: ${{ steps.source.outputs.source }}
+      version: ${{ steps.source.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+          path: dispatch
+          persist-credentials: false
+      - name: Bind the cumulative source and final accepted predecessor
+        id: source
+        run: |
+          set -euo pipefail
+          source=$(jq -er .source dispatch/.github/vivo-294-report-repair.json)
+          [[ "$source" =~ ^[0-9a-f]{40}$ ]]
+          repo="https://github.com/$GITHUB_REPOSITORY.git"
+          git init -q app-source
+          git -C app-source remote add origin "$repo"
+          git -C app-source fetch -q --no-tags origin construction/r344-repair-20261128
+          git -C app-source merge-base --is-ancestor "$source" FETCH_HEAD
+          git -C app-source merge-base --is-ancestor 80ed1895caee6cfc0b10b8fc004788580e2a88eb "$source"
+          git -C app-source checkout -q --detach "$source"
+          previous=c8d179800de9de678ed52ef229d32fbc160cdc6b
+          policy=7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6
+          git -C app-source fetch -q --no-tags origin "$previous" "$policy"
+          git -C app-source show "$previous:construction/execution/R344_REV4/EXECUTION_LEDGER.json" > "$RUNNER_TEMP/accepted-ledger.json"
+          plan=construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4
+          mkdir -p "$RUNNER_TEMP/rev4" "$RUNNER_TEMP/engineering" "$RUNNER_TEMP/public"
+          git -C app-source archive "$policy" "$plan" | tar -x -C "$RUNNER_TEMP/rev4"
+          version=$(jq -er .versionCode app-source/release/release_manifest.json)
+          test "$version" -gt 577311293
+          printf 'R344_PLAN=%s\nR344_LEDGER=%s\nSOURCE=%s\nVERSION=%s\n' "$RUNNER_TEMP/rev4/$plan" "$RUNNER_TEMP/accepted-ledger.json" "$source" "$version" >> "$GITHUB_ENV"
+          printf 'source=%s\nversion=%s\n' "$source" "$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Restore sealed build inputs and real historical catalogue
+        run: |
+          set -euo pipefail
+          bash app-source/tools/r342/ci_plan_inputs.sh
+          python3 -m pip install numpy==2.3.5 'cryptography>=41,<51' PyYAML==6.0.2
+          python3 "$R344_PLAN/tools/restore_report.py" --output "$RUNNER_TEMP/report220.zip"
+          cd app-source
+          python3 tools/r344/vivo_startup_fixture.py "$RUNNER_TEMP/report220.zip" "$RUNNER_TEMP/field.db" > "$RUNNER_TEMP/engineering/field-fixture.json"
+          curl -fsSL --retry 3 "https://github.com/$GITHUB_REPOSITORY/releases/download/r34.2-B12-80ed1895caee/STARCORE-R342-577311293-80ed1895caee-release.apk" -o "$RUNNER_TEMP/previous293.apk"
+          echo "dbfec0b845694ee946c86ca9e345340f6a9fc271e711672d56787104beef8407  $RUNNER_TEMP/previous293.apk" | sha256sum -c -
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1'
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/.starcore/r27-ci-temp-key
+          key: starcore-r27-ci-temp-signing-v1
+          fail-on-cache-miss: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: r31-report-032-signed-build
+          run-id: 43556844131
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/original032
+      - name: Initialize original signer
+        working-directory: app-source
+        env:
+          DUOQU_API_KEY: ${{ secrets.DUOQU_API_KEY }}
+        run: |
+          set -euo pipefail
+          git diff --quiet bb7b49bbcc9266bad548ec37e71403256fc06a4d HEAD -- tools/r3251/prepare_existing_signer.py
+          python3 -B tools/r3251/prepare_existing_signer.py
+      - name: Download the released application and build its original test client
+        working-directory: app-source
+        run: |
+          set -euo pipefail
+          base="https://github.com/$GITHUB_REPOSITORY/releases/download/field-report-${VERSION}-${SOURCE:0:12}"
+          printf '%s\n' "$base" > "$RUNNER_TEMP/field-release-url"
+          export R13_EXPECTED_CERT_SHA256=d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7
+          ./gradlew --no-daemon --max-workers=4 -Pr30Instrumentation=true :app:assembleDebugAndroidTest
+          cp "$(find app/build/outputs/apk/androidTest -name '*.apk')" "$RUNNER_TEMP/tests.apk"
+      - name: Open the bytes that passed the field export
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          end=$((SECONDS+3600))
+          until gh release view "field-report-${VERSION}-${SOURCE:0:12}" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft==false' | grep -qx true; do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/47615494553" --jq .conclusion)
+            if [[ -n "$state" && "$state" != success && "$state" != null ]]; then exit 1; fi
+            (( SECONDS < end )) || exit 1
+            sleep 30
+          done
+          base=$(cat "$RUNNER_TEMP/field-release-url")
+          curl -fsSL --retry 3 "$base/STARCORE-${VERSION}-${SOURCE:0:12}-release.apk" -o "$RUNNER_TEMP/released.apk"
+          curl -fsSL --retry 3 "$base/CI_BUILD_RECEIPT.json" -o "$RUNNER_TEMP/released-build.json"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run each batch against the released bytes
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: default
+          disable-animations: true
+          script: python3 -B dispatch/.github/vivo-295-regression.py
+      - name: Record cross-batch results
+        if: always()
+        run: |
+          for f in "$RUNNER_TEMP/engineering/cross-batch.json" "$RUNNER_TEMP/engineering/live-provider.json"; do
+            if test -f "$f"; then cat "$f"; fi
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: published-295-regression
+          path: ${{ runner.temp }}/engineering/*
