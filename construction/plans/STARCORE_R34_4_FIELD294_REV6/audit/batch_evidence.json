@@ -1,0 +1,4428 @@
+[
+  {
+    "batch": "B00",
+    "version": 577311220,
+    "tag": "r34.2-B01-fca1560f9419",
+    "commit": "fca1560f941925e306a2a621e71edab0c353e1ea",
+    "precedingCommit": "5c7f1b36eaee6036df280e85835bb0fb4ce0b40d",
+    "tree": "7023323a476ec239b9d12195fe5bae7c73423521",
+    "apkSha256": "eae8de644abf813991ae46bd84a30ac963a98cdb8dc44207e344c295c7206fc9",
+    "signer": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+    "ciRun": "46573828511",
+    "publishedAt": "2026-12-01T04:44:48Z",
+    "transport": "B01",
+    "engineering": "CURRENT_BATCH_SIGNED_ENGINEERING_ONLY",
+    "physical24h": "NOT_RUN_BY_PACKAGER",
+    "physical72h": "NOT_RUN_BY_PACKAGER",
+    "natural": "NOT_PROVEN_BY_PACKAGING",
+    "policy": null,
+    "deliverySha256": "8a6c4eef600a2b54d16234551b0feb88200a1c070990f07e14732d71ce3c8b60",
+    "ciReceiptSha256": "d473279254828ae0374f14b1055c32cc1ca98b92609c017b9ce58dfd38fbba86",
+    "archive": {
+      "bytes": 41425116,
+      "file": "engineering-originals.zip",
+      "scope": "SOURCE_BOUND_BATCH_ENGINEERING_ORIGINALS",
+      "sha256": "0f62944fb4ddcd1db9b02b904213e2c949dc4ba3c1747d836412866bf17dd0a3"
+    },
+    "caseReceiptSha256": "70e60c03a3d190042727106d3e87334762cf8df8eeb7cfcfb2cff4b5376b6ca7",
+    "verifiedReferenceCount": 8,
+    "changedPathCount": 72,
+    "changedProductionJava": [
+      "app/src/main/java/com/ethk3/novaonepro/ChartsRepositoryR27.java",
+      "app/src/main/java/com/ethk3/novaonepro/CompleteReportFileR927.java",
+      "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceSnapshotR36.java",
+      "app/src/main/java/com/ethk3/novaonepro/K3ActionSpaceEngine.java",
+      "app/src/main/java/com/ethk3/novaonepro/LiveResearchDiagnosisOrchestrator.java",
+      "app/src/main/java/com/ethk3/novaonepro/ModelEffectivenessAnalyzerR35.java",
+      "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
+      "app/src/main/java/com/ethk3/novaonepro/ReportSchemaSourceProviderR335.java",
+      "app/src/main/java/com/ethk3/novaonepro/ResearchLearningContinuityR912.java",
+      "app/src/main/java/com/ethk3/novaonepro/RuntimeAttemptObservabilityR926.java",
+      "app/src/main/java/com/ethk3/novaonepro/RuntimeHealthLedgerR36.java",
+      "app/src/main/java/com/ethk3/novaonepro/RuntimeObservabilityR925.java",
+      "app/src/main/java/com/ethk3/novaonepro/RuntimeTruthSnapshotR906.java",
+      "app/src/main/java/com/ethk3/novaonepro/StarcoreEvidenceKernel.java",
+      "app/src/main/java/com/ethk3/novaonepro/TransitionRelationEngine.java",
+      "app/src/main/java/com/ethk3/novaonepro/V51ChecksumEngine.java",
+      "app/src/main/java/com/ethk3/novaonepro/V51RuntimeOrchestrator.java",
+      "app/src/main/java/com/ethk3/novaonepro/V51TianshuEvidenceBridge.java",
+      "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java",
+      "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java",
+      "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java",
+      "app/src/main/java/com/ethk3/novaonepro/r952/TrainingRecoveryR343.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ChartCacheR27.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchPoolR27.java"
+    ],
+    "commits": [
+      {
+        "commit": "3ea456de6689542fa3904735a0cb8fc71cf7dfc6",
+        "subject": "Preserve an old rolling checkpoint across a numerical rule mismatch"
+      },
+      {
+        "commit": "f4e529bc1016eb3992988a4c45f3b7b3a87efc90",
+        "subject": "Exercise the original rolling owner with an incompatible retained checkpoint"
+      },
+      {
+        "commit": "c134e7850b0e1a973bef48e29d4264e9c10016b0",
+        "subject": "Keep the existing Director running while rolling training or freeze is queued"
+      },
+      {
+        "commit": "87bb870e9efff34a94d0f6c1e645128770c6c6a0",
+        "subject": "Keep the full field report moving through indexed coverage and independent evidence"
+      },
+      {
+        "commit": "461693603d882fca45b71278b38395ebf3a1487b",
+        "subject": "Verify unchanged coverage and attempt results in field-sized SQLite ledgers"
+      },
+      {
+        "commit": "d85cfb432c98918ad45fd7a56bf5cd79415c61f4",
+        "subject": "Use the production table names separately from the coverage CTE"
+      },
+      {
+        "commit": "c1599f2bdd649c40642cd12af4ed2618246db527",
+        "subject": "Schedule historical verification separately from ready training and bind the confirmed RULE task"
+      },
+      {
+        "commit": "7e90eca2909885698416213aa6823895c9aa620d",
+        "subject": "Keep indexed evidence probes compatible with older report schemas"
+      },
+      {
+        "commit": "042d33a65ec8f4eb51949dfabf7c8518410087d5",
+        "subject": "Exercise the combined field repair through the original Android entry points"
+      },
+      {
+        "commit": "eb96c60a6083c167986cbd5070419cf4dbefbfb9",
+        "subject": "Reserve existing R26 and R27 continuation capacity and retain legitimate chart history"
+      },
+      {
+        "commit": "f99987617a680ab8073b03df258a0e9b2261fb93",
+        "subject": "Verify the complete reviewed repair with the Android report, chart, and training owners"
+      },
+      {
+        "commit": "55c2c70e6bd2c38b920124f11d165cdfe68ca595",
+        "subject": "Run compact ZIP generation and phone readback against the field-sized fixture"
+      },
+      {
+        "commit": "01d6dfa701ad23ed7023e50b6a2d366672399302",
+        "subject": "Keep the release scope lookup short for both long-lived and freshly upgraded installations"
+      },
+      {
+        "commit": "a6cbe48a302ae715ce2b93a9be1e79ced73656c1",
+        "subject": "Apply the shared permit rule in the scheduler readiness probe as well as acquisition"
+      },
+      {
+        "commit": "524fd0842d49c5c587ea33075fc265c4fb1bddac",
+        "subject": "Run the Android export campaign as one shell with stable workspace and retry state"
+      },
+      {
+        "commit": "affc35f881560fad453753350a6870de3bcc3dac",
+        "subject": "Use the report-only prerequisite before the large ZIP and storage verification"
+      },
+      {
+        "commit": "ca44ee614e841f397894f905784907d14177fe67",
+        "subject": "Keep end-to-end verification scripts available after checking out the exact application source"
+      },
+      {
+        "commit": "ad8c18e2dd135a5d0fc677c28096293b286fd1bd",
+        "subject": "Read the single Gradle-produced APK using its existing STARCORE archive name"
+      },
+      {
+        "commit": "cbac8ca8fe7a22f6a8940445b74fc95d68bde889",
+        "subject": "Keep the actual field-sized export independent of the empty-install warm-up result"
+      },
+      {
+        "commit": "dc5e51cf0cc09ff11e5ca31555a8d8ef557dd58c",
+        "subject": "Retain storage and all diagnostics receipts before checking the remaining audit failure"
+      },
+      {
+        "commit": "e2a64abd120351e1b752a50e121a850f052b121d",
+        "subject": "Keep software acceptance on the game index before ranking the latest distinct attempts"
+      },
+      {
+        "commit": "eeff8685b59f327a9b17fff95115c9aab2617271",
+        "subject": "Wait for the original schema owner after a cold report binder timeout"
+      },
+      {
+        "commit": "8a57d7d4517af8938d03d872e6bd69e284c48329",
+        "subject": "Reuse identical point-in-time evidence and numeric snapshot text in the predraw owner"
+      },
+      {
+        "commit": "3cfa68cf7c58fa45f2fa5df6a75c11544e4fba7d",
+        "subject": "Give ready rolling work the same reservation and verify durable family training from its original factory"
+      },
+      {
+        "commit": "f810c2cfd5a84653efff655b02a981f3d945aa0d",
+        "subject": "Exercise the production predraw phase limits and rerun large report export for the tested source"
+      },
+      {
+        "commit": "e7964c24f7a225b6543e01a08d774c5ec15d6604",
+        "subject": "Keep the full action universe exact while removing repeated validation payload hashing"
+      },
+      {
+        "commit": "ce2791cddd7edaa3b995dd767ce33089e540dc4d",
+        "subject": "Shorten post-canonical writer occupancy and read back the training-to-freeze and runtime registration evidence"
+      },
+      {
+        "commit": "bbae40285a45b771ac8824fe2d8eb7f7cc84e953",
+        "subject": "Bind the 211 repair to the version transaction, numerical inputs, original APK and signed export pipeline"
+      },
+      {
+        "commit": "1186d8b0b1ae20beee182e8dfad5ec7fbb3539c7",
+        "subject": "Require cancelled-job retirement and independent Android share URI consumption on the release candidate"
+      },
+      {
+        "commit": "cd4d0d25b26fb51d4280e815580d135dc4ef5dc9",
+        "subject": "Bind the 46-card catalog, signed export readers, and retained database rows to the B00 candidate"
+      },
+      {
+        "commit": "e0510e941424c16bf4b1292b289becc33daa3c49",
+        "subject": "Exercise compact ZIP recovery and the original multi-stream Android share grant"
+      },
+      {
+        "commit": "5de5ec728aa72b1e10e20ee7b769071bad3ae0f6",
+        "subject": "Verify signed report shares from the original delivery dialog and bind the archive index"
+      },
+      {
+        "commit": "5dd136a37de23680181a807d442493fb683e6ca6",
+        "subject": "Trace the real Android cancellation against its exact active report job"
+      },
+      {
+        "commit": "04aecdc1893ecb70cbc9b720463901e45411049f",
+        "subject": "Resolve the real Android share receiver before verifying its URI grant"
+      },
+      {
+        "commit": "c7a19f0fe37ce3a50353a7b0a4628893810cb05b",
+        "subject": "Record upgrade readback and original share before exercising a separate cancellation job"
+      },
+      {
+        "commit": "52fffaa8da265fed73f104588adf4639db00d125",
+        "subject": "Use Android single-stream sharing for the completed diagnostic ZIP"
+      },
+      {
+        "commit": "fca1560f941925e306a2a621e71edab0c353e1ea",
+        "subject": "Commit the regenerated semantic identity before the native share candidate rebuild"
+      }
+    ],
+    "cards": [
+      {
+        "id": "R344-001",
+        "title": "施工应用底座必须锁定211，main旧应用树不能覆盖安装源码",
+        "status": "保留｜安装身份",
+        "field": "294 的 source、APK 和签名均能和发布回执对上。构建身份正确，M01 全套同版测量仍缺。",
+        "repair": [
+          "A01",
+          "A31"
+        ],
+        "batchChangedFilesMatchingCard": [],
+        "originals": [
+          {
+            "card": "R344-001",
+            "file": "field211-original-installation.json",
+            "sha256": "27825dad7f59c8ec493e09bf037ca3b46863705252e3d8869b696023e021b2aa",
+            "bytes": 31029
+          },
+          {
+            "card": "R344-001",
+            "file": "cover-install.json",
+            "sha256": "332b696e6a0159e7320e55485ffe83217e789a3bd0d27219cd46d590533292b2",
+            "bytes": 481
+          },
+          {
+            "card": "R344-001",
+            "file": "signed-report-readbacks.json",
+            "sha256": "56aa996b2f1115695a5a28bbf45e8cd1b7d46be6b4bbe07891065097e06a5d27",
+            "bytes": 11456
+          },
+          {
+            "card": "R344-001",
+            "file": "field211-upgrade-rows.json",
+            "sha256": "284ca8ea5c0aac3daa24830dccc66cfbe73094e5de45bf0935a8daf4a73f469d",
+            "bytes": 1871
+          },
+          {
+            "card": "R344-001",
+            "file": "field211-cancel.json",
+            "sha256": "ce8f453fd545e67b89f28baef07366c384ab2a3fd6975d3553442399c18b423c",
+            "bytes": 373
+          },
+          {
+            "card": "R344-001",
+            "file": "field211-share.json",
+            "sha256": "ff9894d44ff3eb5fd0fe5920c275effb0f99d9d10ed69a6e19b7d323f66681c8",
+            "bytes": 2502
+          }
+        ]
+      },
+      {
+        "id": "R344-002",
+        "title": "旧修复与1832需求/299卡必须保全并逐项取证，不能按版本号宣告完成",
+        "status": "保留｜继承工程",
+        "field": "220 工程原件可重开。旧静态账本还写 1832 条中 1770 未检、62 待验证，不能用它裁定当前批次。换版需对非空行复核。",
+        "repair": [
+          "A01",
+          "A30",
+          "A31"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-002",
+            "file": "field211-original-installation.json",
+            "sha256": "27825dad7f59c8ec493e09bf037ca3b46863705252e3d8869b696023e021b2aa",
+            "bytes": 31029
+          },
+          {
+            "card": "R344-002",
+            "file": "baseline-check.json",
+            "sha256": "164e0c46e55b0bc48448ed69826f02f95a28b9c10dd681b78fbc0d55b70f8ee8",
+            "bytes": 3866
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "batch": "B01",
+    "version": 577311230,
+    "tag": "r34.2-B02-a10c787ca9c0",
+    "commit": "a10c787ca9c00131a24b27bf2ec02e89fcdbc80a",
+    "precedingCommit": "fca1560f941925e306a2a621e71edab0c353e1ea",
+    "tree": "2e2717ed3dbb59681196266afed926014605e3f0",
+    "apkSha256": "ea1a52141c0b216791ee81a688e2a9b020afed15bbba0c987c375762f590d141",
+    "signer": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+    "ciRun": "46716816952",
+    "publishedAt": "2026-12-01T19:28:44Z",
+    "transport": "B02",
+    "engineering": "CURRENT_BATCH_SIGNED_ENGINEERING_ONLY",
+    "physical24h": "NOT_RUN_BY_PACKAGER",
+    "physical72h": "NOT_RUN_BY_PACKAGER",
+    "natural": "NOT_PROVEN_BY_PACKAGING",
+    "policy": {
+      "policyCommit": "7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6",
+      "policyPath": "construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4",
+      "policyRevision": 4,
+      "policySha256": "22219aa03462a3920b47b7f1cfce93d2a8feed444803abce46aff3cfcc7c7d98",
+      "previousAcceptanceSha256": "7a350abec2c511bc8bdb53dbe72c4bc14e5f4d3ef6ea5af4dceba1181cfac65f",
+      "repairBatch": "B01",
+      "report220Sha256": "adbeffd5ebae9305cfbd2057589d882448bbf04a94e11e984eecf71bd3ca30bf",
+      "schema": "R344_STRICT_EXECUTION_BINDING_4"
+    },
+    "deliverySha256": "38619deda6d3507dc0be951010e94ea165c5435d1dc06a64df7141a821560912",
+    "ciReceiptSha256": "7ab82fd60502af16bbfb1e6081c2edc9cc6733c5f7ded4c2f469e18b3166e649",
+    "archive": {
+      "bytes": 89544205,
+      "file": "engineering-originals.zip",
+      "scope": "SOURCE_BOUND_BATCH_ENGINEERING_ORIGINALS",
+      "sha256": "cbae26941ac6746d8f049a174ac725c19dbfcbf9e16d65631c8228fe8ae67aa1"
+    },
+    "caseReceiptSha256": "15086a7460295bfddcf4d77ac19756b4d398c6a8662443beafbb640e9fa5f29a",
+    "verifiedReferenceCount": 45,
+    "changedPathCount": 65,
+    "changedProductionJava": [
+      "app/src/main/java/com/ethk3/novaonepro/CheckpointAuditContinuationR343.java",
+      "app/src/main/java/com/ethk3/novaonepro/CompleteReportFileR927.java",
+      "app/src/main/java/com/ethk3/novaonepro/MainWriterFaultProjectionR342.java",
+      "app/src/main/java/com/ethk3/novaonepro/ModelEffectivenessAnalyzerR35.java",
+      "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java",
+      "app/src/main/java/com/ethk3/novaonepro/ReportCatalogCP4.java",
+      "app/src/main/java/com/ethk3/novaonepro/ReportCheckRegistryCP12.java",
+      "app/src/main/java/com/ethk3/novaonepro/ReportCheckSliceR344.java",
+      "app/src/main/java/com/ethk3/novaonepro/ReportDiagnosticEvidenceR64.java",
+      "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
+      "app/src/main/java/com/ethk3/novaonepro/ReportMetadataStreamR81.java",
+      "app/src/main/java/com/ethk3/novaonepro/ReportNativeCP4.java",
+      "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java",
+      "app/src/main/java/com/ethk3/novaonepro/ReportReadContextCP4.java",
+      "app/src/main/java/com/ethk3/novaonepro/ReportSchemaSourceProviderR335.java",
+      "app/src/main/java/com/ethk3/novaonepro/ReportSemanticVerifierR31.java",
+      "app/src/main/java/com/ethk3/novaonepro/ReportTextCP12.java",
+      "app/src/main/java/com/ethk3/novaonepro/ResearchDashboardR924.java",
+      "app/src/main/java/com/ethk3/novaonepro/RuntimeAttemptObservabilityR926.java",
+      "app/src/main/java/com/ethk3/novaonepro/RuntimeObservationScopeR341.java",
+      "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java",
+      "app/src/main/java/com/ethk3/novaonepro/ServiceHeartbeatStore.java",
+      "app/src/main/java/com/ethk3/novaonepro/SoftwareAuditR925.java",
+      "app/src/main/java/com/ethk3/novaonepro/StorageBudgetR31.java",
+      "app/src/main/java/com/ethk3/novaonepro/StorageMaintenanceFileR82.java",
+      "app/src/main/java/com/ethk3/novaonepro/WriterFaultSnapshotViewR343.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetR27.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualityExperimentR341.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchRetentionR30.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchRetentionStoreR30.java"
+    ],
+    "commits": [
+      {
+        "commit": "2eb2317da3d05800e10d2c60f6d3e8463bca3036",
+        "subject": "Resume immutable report checks with their evidence and capture the independent SQL read pin"
+      },
+      {
+        "commit": "9d4bbd9a7eab9afd02cace30c38048a01238b8c4",
+        "subject": "Bind reviewed report owners to exact R967 and R82 source identities"
+      },
+      {
+        "commit": "f4be2ff4662f8d740f7bf89f23297a3a1e22f956",
+        "subject": "Bind the snapshot clock to a reopened atomic sidecar and expose the four report conclusions"
+      },
+      {
+        "commit": "2734e471c2b924979ae95b299d6ccaab9993d657",
+        "subject": "Resume later report sections without rerunning a completed snapshot check catalog"
+      },
+      {
+        "commit": "550ad3dbdd01ad7ae02e929ebe75bf3e6ff0bfdf",
+        "subject": "Add the signed Android report budget interruption and SAF readback case"
+      },
+      {
+        "commit": "158592fde4de77e5680672c2c3b93120c4c36774",
+        "subject": "Cancel native diagnostic grouping and streaming queries through the original report owner"
+      },
+      {
+        "commit": "b811333acadc046269509310bd376fb571ee10dc",
+        "subject": "Verify cover installation from the exact preceding published R34.4 APK"
+      },
+      {
+        "commit": "574914c452988325054865a96830c68f93858c4b",
+        "subject": "Allocate the B01 candidate through the original version transaction"
+      },
+      {
+        "commit": "e9a789987ff64deda152eebe7186135742682591",
+        "subject": "Exercise cancellation while SQLite is still executing diagnostic grouping"
+      },
+      {
+        "commit": "cddaa03be1916057f93f679351728f75c5a6a3f8",
+        "subject": "Bind READY cleanup, low-space recovery and interruption probes to the same signed Android package"
+      },
+      {
+        "commit": "25b27f3ddf5581de13e6788498a55ae13eb81ad2",
+        "subject": "Read Android available blocks directly in the isolated disk-pressure probe"
+      },
+      {
+        "commit": "784be7b5f1021deb483f552d347cfe18e0b6c32b",
+        "subject": "Observe continuation on the original report screen after a durable pause"
+      },
+      {
+        "commit": "9bccb83bb7b4b2f4ed33fb12634818a598f00811",
+        "subject": "Exercise the snapshot reserve above the durable control-write floor"
+      },
+      {
+        "commit": "d549baa54bec62ffb1aa75c5502fd46a322409b2",
+        "subject": "Bind six R34.4 report cards to same-signed Android export and pressure originals"
+      },
+      {
+        "commit": "0913044f00ad8696862f0e2a0cbe3caa1529b29e",
+        "subject": "Advance the original version transaction for the B01 signed verification run"
+      },
+      {
+        "commit": "45e6ab40941423b1456b9a98409802b20f4914a0",
+        "subject": "B01 R344-003–005: bound request ranking, separate memo timeouts and checkpoint audit sections"
+      },
+      {
+        "commit": "fade8f939a8662de626b2f504faeed5bb2efeeeb",
+        "subject": "B01 R344-003: retain live acceptance SQL and bind reviewed diagnostic input changes"
+      },
+      {
+        "commit": "4a32521a38e9712c8a675916ae922fe448866a9a",
+        "subject": "B01 R344-004/006/007: bind real memo, scope, original coverage, upgrade and REV4 release checks"
+      },
+      {
+        "commit": "7ef213a482226dd24d3490265965b143a03c3549",
+        "subject": "R344-005: verify the stable catalog prefix, interrupted audit section and rejected cursor readbacks"
+      },
+      {
+        "commit": "7823f6291861ebea1463948b852ec2c2a676fd97",
+        "subject": "B01: capture RSEC-018 query parameters, Android timing and actual missing training-file outcomes"
+      },
+      {
+        "commit": "f0e8f3cb97e38f652d34ccfca0b988ac936ae9fa",
+        "subject": "R344-005: allow a rejected audit cursor to be exported as a diagnostic failure"
+      },
+      {
+        "commit": "9e2ccb3de746889d93de64bc70c19777c6fa9d14",
+        "subject": "B01: freeze original version transaction and REV4 policy for signed candidate 577311223"
+      },
+      {
+        "commit": "820175a7bba7ed0f6f7cc5deb2a92f50480179f2",
+        "subject": "B01-CTRL-02/R344-008: narrow the wrapper exception and guard boot-counter access on older Android"
+      },
+      {
+        "commit": "b48dd74a517b44ea11722791e7b0a31a66d52432",
+        "subject": "R344-005: grant the predecessor startup permission and collect independent signed native results before report navigation"
+      },
+      {
+        "commit": "6f1ab3f749b3c1186950e2ce04677a4fa4a56631",
+        "subject": "B01: freeze same-batch recovery candidate 577311224 for the corrected Android driver"
+      },
+      {
+        "commit": "15cc79f0c35faef7a9eeed682b8519f45b61ddbd",
+        "subject": "B01-CTRL-02/R344-005: repair eight scoped lint owners and observe the actual audit section before stopping the producer"
+      },
+      {
+        "commit": "4ec9ec10e67deb3697ca292ca978ca21f4daf6fc",
+        "subject": "B01: bind the application identity consumer to the sealed method-scoped addendum"
+      },
+      {
+        "commit": "2c763559e76881c9e7658b35ad85b6287004ea1a",
+        "subject": "B01: freeze signed recovery candidate 577311225 under REV4-B01-LINT-1"
+      },
+      {
+        "commit": "762bcd9a5082f574c5eb7ea0f0d4b8a3f9abcc19",
+        "subject": "R344-005: invoke group cancellation by its declared Android test package"
+      },
+      {
+        "commit": "e2e8acff02c7926aecbe70f5d7f7d6a8977e1653",
+        "subject": "B01 verify persisted missing FULL_RAW requests through the receipt reader"
+      },
+      {
+        "commit": "db6ee851e8b90da045a056c844336f2a47a01524",
+        "subject": "B01 preserve independent signed evidence from each interruption and pressure scenario"
+      },
+      {
+        "commit": "ae974f9067533913b1013dd8ff4fb1a2e27c764c",
+        "subject": "Bind B01 signed candidate 226 through the inherited version transaction"
+      },
+      {
+        "commit": "d11cba623a1e72a936a883cf915f7defeeaa6339",
+        "subject": "B01 navigate the production report menu with overlapping visible viewports on 220 and the candidate"
+      },
+      {
+        "commit": "48fc76590a1fab45f96f99f37fc89f691db0e66a",
+        "subject": "B01 retain signed independent scenarios when the predecessor UI prevents upgrade evidence"
+      },
+      {
+        "commit": "b0b5b0850a07bcdce430a18f617aae73cc57a6d4",
+        "subject": "B01 click the actual Android accessibility button across report-panel reflow"
+      },
+      {
+        "commit": "52e51053c49d8b06a7f17fc8d6778a55baddca6f",
+        "subject": "B01 reuse the tested UI action for ZIP recovery and preserve earlier batch drivers"
+      },
+      {
+        "commit": "8c6b83aa4bd35337ac0538d6f16c3dbb349aafde",
+        "subject": "Bind signed B01 candidate 227 through the original version transaction"
+      },
+      {
+        "commit": "53ea60f63ffc8436064df5358b09a79868985086",
+        "subject": "B01 retain failed legacy report attempts, retry through the UI and keep downstream tests executable"
+      },
+      {
+        "commit": "1d69047556898fe6c78f7ddc543bec335bd65dea",
+        "subject": "B01 allow the frozen 211 bootstrap to commit after a real failed snapshot"
+      },
+      {
+        "commit": "0db83efc1851dd36d5e085821478f0c73e9a3509",
+        "subject": "Bind signed B01 candidate 228 via the original version transaction"
+      },
+      {
+        "commit": "5132ee4e1ac965e590b3462afb9938395d9ef55f",
+        "subject": "B01 exercise the original 211 lazy alpha schema and preserve an actual family through cover upgrade"
+      },
+      {
+        "commit": "a01d8e8e8ab18bdd4c17d2f51b8519b8e34506b9",
+        "subject": "B01 record every independent signed report result before enforcing the aggregate verdict"
+      },
+      {
+        "commit": "406919ec47b6f15a8b19e8576e0167613943578a",
+        "subject": "Bind signed B01 candidate 229 through the original version journal"
+      },
+      {
+        "commit": "b3be194eb71726e5a7cd8a309a558cabf11ab540",
+        "subject": "R344-008 verify oversized DDL rejection, rollback and sliced commits on the retained writer"
+      },
+      {
+        "commit": "a10c787ca9c00131a24b27bf2ec02e89fcdbc80a",
+        "subject": "Bind signed B01 candidate 230 through the original version journal"
+      }
+    ],
+    "cards": [
+      {
+        "id": "R344-003",
+        "title": "报告覆盖率查询在全事件联表上超时",
+        "status": "现场复发",
+        "field": "018、030 各超 20 秒。已能导出但慢查仍使分段证据缺失。",
+        "repair": [
+          "A02"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/RuntimeAttemptObservabilityR926.java",
+          "app/src/main/java/com/ethk3/novaonepro/RuntimeObservationScopeR341.java",
+          "app/src/main/java/com/ethk3/novaonepro/SoftwareAuditR925.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-003",
+            "file": "field211-b01-group-cancel.log",
+            "sha256": "07d63f0bc727358b05b99cd0934e179687959cd767da194480d3a495e7f1f8b8",
+            "bytes": 833
+          },
+          {
+            "card": "R344-003",
+            "file": "field211-b01-native-window.log",
+            "sha256": "ccfdfd8f04921b5c13341f2d01ca018417f20a6a1c9a238dad1a08644bdaa677",
+            "bytes": 993
+          },
+          {
+            "card": "R344-003",
+            "file": "acceptance-window.json",
+            "sha256": "65bc98fd31545dabd2ac72015dff10dc72a41d27698a893ae702036c5c91c381",
+            "bytes": 13826
+          },
+          {
+            "card": "R344-003",
+            "file": "field211-b01-coverage.json",
+            "sha256": "a501b98740e8a87d312bceacfae4cd4db38da977838854b9e58512f32703477d",
+            "bytes": 719
+          },
+          {
+            "card": "R344-003",
+            "file": "signed-report-readbacks.json",
+            "sha256": "ae6923293ce3a0b505e0e7386ce7ac8490537805f0ee101c3e542abd1a137a2b",
+            "bytes": 193849
+          }
+        ]
+      },
+      {
+        "id": "R344-004",
+        "title": "共享诊断依赖失败后被多个检查反复重新构建",
+        "status": "现场复发",
+        "field": "九个检查命中 REPORT_MEMO_LIMIT。296 已修部分无类型共享键，仍需高基数验证。",
+        "repair": [
+          "A02"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/ModelEffectivenessAnalyzerR35.java",
+          "app/src/main/java/com/ethk3/novaonepro/ReportCheckRegistryCP12.java",
+          "app/src/main/java/com/ethk3/novaonepro/ReportCheckSliceR344.java",
+          "app/src/main/java/com/ethk3/novaonepro/ReportReadContextCP4.java",
+          "app/src/main/java/com/ethk3/novaonepro/ResearchDashboardR924.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-004",
+            "file": "check-memo-retry.jsonl",
+            "sha256": "ba86d56b6a2e649d79d637bf2086bf4aa983c326c5c73c16f53611589a6653d4",
+            "bytes": 1052
+          },
+          {
+            "card": "R344-004",
+            "file": "check-memo-retry-rejections.json",
+            "sha256": "15d1ded7908467353c918d9c83010c0cbea6b81660c0faf9fcf86a7ac66f4f0f",
+            "bytes": 1061
+          },
+          {
+            "card": "R344-004",
+            "file": "field211-b01-memo-budget.log",
+            "sha256": "18c858621631e07c67c3960682da6f420be488f73736417ab08425328c7280b8",
+            "bytes": 2385
+          },
+          {
+            "card": "R344-004",
+            "file": "field211-b01-typed-dependency.log",
+            "sha256": "08916035936c0d4510c05907f3b81bc047442f47533996a55c1cd2b4462baf60",
+            "bytes": 797
+          },
+          {
+            "card": "R344-004",
+            "file": "field211-b01-native.json",
+            "sha256": "cccd299fcc64cb8b100cde8714bfbc7a3f340bf0ba005e1fff9f7f79612773f0",
+            "bytes": 5889
+          },
+          {
+            "card": "R344-004",
+            "file": "signed-report-readbacks.json",
+            "sha256": "ae6923293ce3a0b505e0e7386ce7ac8490537805f0ee101c3e542abd1a137a2b",
+            "bytes": 193849
+          }
+        ]
+      },
+      {
+        "id": "R344-005",
+        "title": "报告共享180秒预算耗尽后压缩后续检查为1秒",
+        "status": "部分运行",
+        "field": "单卷产物可校验，检查只有 85/96。294 多次取消再导出未在这个数据包完整观测。",
+        "repair": [
+          "A02"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/ReportCatalogCP4.java",
+          "app/src/main/java/com/ethk3/novaonepro/ReportCheckRegistryCP12.java",
+          "app/src/main/java/com/ethk3/novaonepro/ReportCheckSliceR344.java",
+          "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
+          "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java",
+          "app/src/main/java/com/ethk3/novaonepro/ReportReadContextCP4.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-005",
+            "file": "check-resume-transitions.jsonl",
+            "sha256": "0159ce6ac8a14693b7d761d8e960bef336b5c55669e44cd7280a3b9a023108bd",
+            "bytes": 2268
+          },
+          {
+            "card": "R344-005",
+            "file": "check-resume-transitions-rejections.json",
+            "sha256": "a8c41b1a3c2ba0fa35a09b9c9cca0c21ada268bc6b85678b053dc6a7a60b01d9",
+            "bytes": 629
+          },
+          {
+            "card": "R344-005",
+            "file": "field211-b01-cursor-rejections.log",
+            "sha256": "c3e511ab298345d291c419e2b8e22056bcf3d41425215d7f13250bcaa31d3d2c",
+            "bytes": 1181
+          },
+          {
+            "card": "R344-005",
+            "file": "field211-b01-group-cancel.log",
+            "sha256": "07d63f0bc727358b05b99cd0934e179687959cd767da194480d3a495e7f1f8b8",
+            "bytes": 833
+          },
+          {
+            "card": "R344-005",
+            "file": "field211-b01-native.json",
+            "sha256": "cccd299fcc64cb8b100cde8714bfbc7a3f340bf0ba005e1fff9f7f79612773f0",
+            "bytes": 5889
+          },
+          {
+            "card": "R344-005",
+            "file": "field211-cancel.json",
+            "sha256": "be315388e3e168924f44a2aef101ceb9d459b45f75dea8f5195a1382d8f7486a",
+            "bytes": 373
+          },
+          {
+            "card": "R344-005",
+            "file": "field211-share.json",
+            "sha256": "8e9850d60f2dad4c0104c7efda45db37a06d0ff516d891b471cd2b1ad2847a85",
+            "bytes": 2614
+          },
+          {
+            "card": "R344-005",
+            "file": "field211-b01-five-exports.json",
+            "sha256": "c19f054daf778cc7468cc908eb6c72397ff68bd110dd708cc0c98dc436045933",
+            "bytes": 6075
+          },
+          {
+            "card": "R344-005",
+            "file": "field211-predecessor-upgrade.json",
+            "sha256": "a27ed20a8a4e6060a4a61420ae5d2d7e161e0f19835974d9e73fdc8d647395a8",
+            "bytes": 3489
+          },
+          {
+            "card": "R344-005",
+            "file": "upgrade-fixture.log",
+            "sha256": "0a9d1f4e58fc8570541a0a3558ddff764126777467fc09cfb169c4053d4aa183",
+            "bytes": 775
+          },
+          {
+            "card": "R344-005",
+            "file": "upgrade-checksum-rejected.json",
+            "sha256": "2107281f7dfa9c1ec7ccb6c4be19f959eba12e63db109fd92c351216c2100dde",
+            "bytes": 295
+          },
+          {
+            "card": "R344-005",
+            "file": "field211-b01-budget-before.json",
+            "sha256": "a34ab144f6c454918c915a968c8b0f070944341df51d95437416f2707a52e49c",
+            "bytes": 1313
+          },
+          {
+            "card": "R344-005",
+            "file": "field211-b01-budget-readback.json",
+            "sha256": "47a3d1688b598bfd6c06252206a54467356fc3e06979d9c9f0758866990f1186",
+            "bytes": 3971
+          },
+          {
+            "card": "R344-005",
+            "file": "field211-b01-low-space-before.json",
+            "sha256": "8621cb07ea507d0963f71bd8dc78716c4ff08464aa0066e87bf59cde1dc78b0c",
+            "bytes": 475
+          },
+          {
+            "card": "R344-005",
+            "file": "field211-b01-low-space.json",
+            "sha256": "0a5596273546f83deb92277eebba07110e64f36055c5e665a32eca1ad7a902dc",
+            "bytes": 2699
+          },
+          {
+            "card": "R344-005",
+            "file": "signed-report-resume-before.json",
+            "sha256": "b02d55ba52cb9c474e70014613e124d459b9ab054df5a328dd0fb8acfdf39061",
+            "bytes": 924
+          },
+          {
+            "card": "R344-005",
+            "file": "signed-report-resume-readback.json",
+            "sha256": "b69df84402e4c8e9a3dbbeedfc188d86b2afc5acc7cbf7c4707f94dcf448c646",
+            "bytes": 2544
+          },
+          {
+            "card": "R344-005",
+            "file": "field211-b01-pressure.json",
+            "sha256": "4dfb6b25383acaf6336c5faf040ed187c07cad79eaa01e95e2a54956924615e7",
+            "bytes": 38855
+          },
+          {
+            "card": "R344-005",
+            "file": "field211-b01-pressure.log",
+            "sha256": "efb0dfd2d31fbc346a3d76e95ba98075cee8087955e465dffb44a67406eae0f1",
+            "bytes": 802
+          }
+        ]
+      },
+      {
+        "id": "R344-006",
+        "title": "业务scope JSON被300字符展示截断器截坏",
+        "status": "保留及待复核",
+        "field": "进程 prefs 明示跨 PID 非原子，可读出当前业务原件；全窗口与 SQL 时点未统一。",
+        "repair": [
+          "A03"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
+          "app/src/main/java/com/ethk3/novaonepro/RuntimeObservationScopeR341.java",
+          "app/src/main/java/com/ethk3/novaonepro/ServiceHeartbeatStore.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-006",
+            "file": "field211-b01-scope-history.log",
+            "sha256": "bbc7d2e9e9b771d0784ec7c0b86a4b308bd4348adf61ba9fdb90384eccb33497",
+            "bytes": 809
+          },
+          {
+            "card": "R344-006",
+            "file": "field211-b01-scope.log",
+            "sha256": "bc1923665befd220b7dceb67c9ae9c2ef65f9b4ac49ed811e5e0027fd45c8e19",
+            "bytes": 791
+          },
+          {
+            "card": "R344-006",
+            "file": "field211-b01-native.json",
+            "sha256": "cccd299fcc64cb8b100cde8714bfbc7a3f340bf0ba005e1fff9f7f79612773f0",
+            "bytes": 5889
+          },
+          {
+            "card": "R344-006",
+            "file": "signed-report-readbacks.json",
+            "sha256": "ae6923293ce3a0b505e0e7386ce7ac8490537805f0ee101c3e542abd1a137a2b",
+            "bytes": 193849
+          }
+        ]
+      },
+      {
+        "id": "R344-007",
+        "title": "报告是诊断包，不能独立重放全部SQLite/APK/训练原件",
+        "status": "保留及待复核",
+        "field": "外层 evidenceComplete=true、checksComplete=false，排除项已列。source-manifest 的笼统 coverage 文案仍与 11 项读取失败冲突。",
+        "repair": [
+          "A02",
+          "A31"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/CompleteReportFileR927.java",
+          "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java",
+          "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
+          "app/src/main/java/com/ethk3/novaonepro/ReportSemanticVerifierR31.java",
+          "app/src/main/java/com/ethk3/novaonepro/ReportTextCP12.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-007",
+            "file": "field211-b01-missing-raw.log",
+            "sha256": "215c7cf15a2d9ee2fba980f0791ac0808a0c752cf021e5af5e738c4abebc6109",
+            "bytes": 1280
+          },
+          {
+            "card": "R344-007",
+            "file": "field211-b01-closure.log",
+            "sha256": "9da1caf071687bfd69ddb62cd1df732a4aeb57784ae38c07fc678ddc014b9be1",
+            "bytes": 811
+          },
+          {
+            "card": "R344-007",
+            "file": "field211-b01-native.json",
+            "sha256": "cccd299fcc64cb8b100cde8714bfbc7a3f340bf0ba005e1fff9f7f79612773f0",
+            "bytes": 5889
+          },
+          {
+            "card": "R344-007",
+            "file": "signed-report-readbacks.json",
+            "sha256": "ae6923293ce3a0b505e0e7386ce7ac8490537805f0ee101c3e542abd1a137a2b",
+            "bytes": 193849
+          },
+          {
+            "card": "R344-007",
+            "file": "field211-share.json",
+            "sha256": "8e9850d60f2dad4c0104c7efda45db37a06d0ff516d891b471cd2b1ad2847a85",
+            "bytes": 2614
+          }
+        ]
+      },
+      {
+        "id": "R344-008",
+        "title": "冻结快照缺主writer单调时钟锚，历史原件不能投影为当时状态",
+        "status": "部分运行",
+        "field": "snapshot pin 有哈希，writer 的当时状态因过期为 UNKNOWN；保留历史原件只能解释已发生操作。",
+        "repair": [
+          "A03"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/MainWriterFaultProjectionR342.java",
+          "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java",
+          "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
+          "app/src/main/java/com/ethk3/novaonepro/ReportNativeCP4.java",
+          "app/src/main/java/com/ethk3/novaonepro/WriterFaultSnapshotViewR343.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-008",
+            "file": "R341-B02-01-T02-native.log",
+            "sha256": "1c7aa7654c186944513ac81ccac3dc2b32c47dc885d62ea622ebc1ee41318a0e",
+            "bytes": 990
+          },
+          {
+            "card": "R344-008",
+            "file": "R341-B02-01-T02-events.json",
+            "sha256": "b884020848e4704ffcbac8767effb12df4fbd02c13198a1a072a324f98038d04",
+            "bytes": 1289
+          },
+          {
+            "card": "R344-008",
+            "file": "R341-B02-01-T02-argv.json",
+            "sha256": "c14c7799745b3be23c94fdb71e7476e74990137d70af16c15c92d48a8a4f2dba",
+            "bytes": 343
+          },
+          {
+            "card": "R344-008",
+            "file": "field211-b01-pressure.json",
+            "sha256": "4dfb6b25383acaf6336c5faf040ed187c07cad79eaa01e95e2a54956924615e7",
+            "bytes": 38855
+          },
+          {
+            "card": "R344-008",
+            "file": "field211-b01-pressure.log",
+            "sha256": "efb0dfd2d31fbc346a3d76e95ba98075cee8087955e465dffb44a67406eae0f1",
+            "bytes": 802
+          },
+          {
+            "card": "R344-008",
+            "file": "signed-report-readbacks.json",
+            "sha256": "ae6923293ce3a0b505e0e7386ce7ac8490537805f0ee101c3e542abd1a137a2b",
+            "bytes": 193849
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "batch": "B02",
+    "version": 577311238,
+    "tag": "r34.2-B03-2dee8485f564",
+    "commit": "2dee8485f564198ce3e99e027ff2bc3949b91628",
+    "precedingCommit": "a10c787ca9c00131a24b27bf2ec02e89fcdbc80a",
+    "tree": "f08ed61e8039d930a3b6aade4ba4c6e3a49a79b5",
+    "apkSha256": "0ee5c1ecb20c768dfa3612662381d813c4ca20cae409b21737d06fc9ed7cdf5b",
+    "signer": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+    "ciRun": "46786133341",
+    "publishedAt": "2026-12-02T02:04:55Z",
+    "transport": "B03",
+    "engineering": "CURRENT_BATCH_SIGNED_ENGINEERING_ONLY",
+    "physical24h": "NOT_RUN_BY_PACKAGER",
+    "physical72h": "NOT_RUN_BY_PACKAGER",
+    "natural": "NOT_PROVEN_BY_PACKAGING",
+    "policy": {
+      "policyCommit": "7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6",
+      "policyPath": "construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4",
+      "policyRevision": 4,
+      "policySha256": "22219aa03462a3920b47b7f1cfce93d2a8feed444803abce46aff3cfcc7c7d98",
+      "previousAcceptanceSha256": "0b5eac357afd678144b05e7e6ee78933fc2b004ed6b52f77fce054f4e111451a",
+      "repairBatch": "B02",
+      "report220Sha256": "adbeffd5ebae9305cfbd2057589d882448bbf04a94e11e984eecf71bd3ca30bf",
+      "schema": "R344_STRICT_EXECUTION_BINDING_4"
+    },
+    "deliverySha256": "0c8ab6d975b0acec48bcae4eef9ee7f43ddfdf4d68f51a58a72b5d0692894328",
+    "ciReceiptSha256": "815c3ed3ef0379ceb3915457012f4903f8100a481062415252ff04568948db53",
+    "archive": {
+      "bytes": 95300422,
+      "file": "engineering-originals.zip",
+      "scope": "SOURCE_BOUND_BATCH_ENGINEERING_ORIGINALS",
+      "sha256": "8dba679419da462fd6b020dccf7591747451b6cc391a90feb05a02195b54e94a"
+    },
+    "caseReceiptSha256": "fcc229d7beaff89042f65d83179814ca4b05a842aea40be8410955d3141e78e4",
+    "verifiedReferenceCount": 41,
+    "changedPathCount": 34,
+    "changedProductionJava": [
+      "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java",
+      "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
+      "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceWriterR36.java",
+      "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java",
+      "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
+      "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java",
+      "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java",
+      "app/src/main/java/com/ethk3/novaonepro/RetentionArchiveProtocolCP12.java",
+      "app/src/main/java/com/ethk3/novaonepro/RetentionRevisionSchemaCP12.java",
+      "app/src/main/java/com/ethk3/novaonepro/RetentionTableRegistryCP12.java",
+      "app/src/main/java/com/ethk3/novaonepro/RuntimeFaultOriginalStoreR335.java",
+      "app/src/main/java/com/ethk3/novaonepro/StartupStageJournalR341.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchPoolR27.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldFaultsR31.java"
+    ],
+    "commits": [
+      {
+        "commit": "6e61432987b312a25c5c591ca131846fb34b85cd",
+        "subject": "B02 R344-009/011/012/013 adapt reviewed snapshot and journal slices, persist unlocked writer originals"
+      },
+      {
+        "commit": "af2b2e6cfdec8d607e4cf9e9a2ad8af122f56425",
+        "subject": "B02 bind host build constants to version transaction 231"
+      },
+      {
+        "commit": "c8501642c005a9c3e3b133c2c7bd5447174ae426",
+        "subject": "R344-009 prove publication request and private snapshot identity before cleanup"
+      },
+      {
+        "commit": "82c9a12097f49a0820d46343efd4fd4a85bfa9c6",
+        "subject": "R344-010/012 read original 220 table inventory and test durable writer restart with genuine storage rejection"
+      },
+      {
+        "commit": "effecef11ad912d733311622d3b98451de147b43",
+        "subject": "R344-010 persist verified archive bytes and actual pruned row counts in the same transaction"
+      },
+      {
+        "commit": "be936ace781bd268cad1c85d40286df5b15798be",
+        "subject": "R344-010/011 bind 1200-action readbacks, deferred consumer receipts and mutable fault revisions before retirement"
+      },
+      {
+        "commit": "b45d6ff549ccf61eeccfdedba2a934504c6c080f",
+        "subject": "B02 verify predecessor 230, durable storage and shared report scenarios on the installed signed candidate"
+      },
+      {
+        "commit": "6e98292114f86b768d5e69539e2cc700ff8436d0",
+        "subject": "R344-009/010 recover exactly covered failed publications and observe real table growth under original owners"
+      },
+      {
+        "commit": "1c25289a126007a5374e270dea4ddb856262e3be",
+        "subject": "B02 repair release API compatibility and measure committed retention and producer revisions"
+      },
+      {
+        "commit": "8a577b95505a23bbeb2fadbeb62b8bd7c609cfa3",
+        "subject": "B02 reopen producer cursor, per-combination scores, consumer ACK and startup originals across signed upgrade"
+      },
+      {
+        "commit": "518b87575c23d6e43cbe42630f90adb87f572263",
+        "subject": "B02 verify indexed combination replay and reopen storage originals during CHECK and acceptance"
+      },
+      {
+        "commit": "29aa3b82a89a61bb9f2ceec6aca31f7c06cdf637",
+        "subject": "Bind B02 candidate 232 to original same-batch version transaction"
+      },
+      {
+        "commit": "0316d39e5c3d32ba2b6b94ff702b4f394c656bab",
+        "subject": "Load inherited Android content verifier through the signed packaging entry point"
+      },
+      {
+        "commit": "f0bd0cbab68d2ac05e3d5fd2f501f6e92bef5609",
+        "subject": "B02 bind cold K3 replay to one verified original per issue and meter byte-heavy storage owners"
+      },
+      {
+        "commit": "b38b133d42c0aa931f5d81ad5743d5e299dce9c6",
+        "subject": "B02 exercise canonical archive identity and all 1200 dictionary ordinals"
+      },
+      {
+        "commit": "78a1bf5789cfb161928b0b757e11c746de2abda1",
+        "subject": "B02 retain real offline rebuild, interruption and 5000-row recovery observations"
+      },
+      {
+        "commit": "e31e127c84f9cfe4cec46ffb8a51fcc1c55db4e5",
+        "subject": "B02 count reopened startup bodies and exact attached members separately in signed reports"
+      },
+      {
+        "commit": "79c17fa59ab4c745a6126fbec327c73c349d4ea1",
+        "subject": "B02 wake the existing retention owner at measured budgets and report source-specific pins"
+      },
+      {
+        "commit": "fc327b271c03d4a8df5a281f087311eb386d9567",
+        "subject": "B02 preserve unsealed cancelled report inputs and isolate instrumentation failures"
+      },
+      {
+        "commit": "fe3b7b4c15b96f75bc60837560ff672f42fc2ebb",
+        "subject": "B02 create deferred replay fixture schema through the existing migration writer"
+      },
+      {
+        "commit": "f201babcc8d30803ef15f36878ad1c0d447af249",
+        "subject": "B02 reopen a sealed startup segment from the signed FULL_RAW delivery and reject corrupted frame bytes"
+      },
+      {
+        "commit": "ff92e01edd20d0512718e5d8d7bd57fafd8d903a",
+        "subject": "B02 repair signed 232 rejection paths for published originals, storage fixtures, predecessor and bounded queue identity"
+      },
+      {
+        "commit": "14a0e7471da3dfa7d26ac72ecdf1c50a556eacab",
+        "subject": "Bind B02 candidate 233 to the same-batch version transaction after signed Android rejections"
+      },
+      {
+        "commit": "8e2adcf1e375bb8ac41946897c2783ebf46161ce",
+        "subject": "B02 test the real append-only rejection and reopen damaged copies without mutating the durable ACK"
+      },
+      {
+        "commit": "b3db4f5f468191abda6ec60bfddba9f71bcca4fa",
+        "subject": "B02 reopen actual recovered file bytes and hash on both sides of the offline swap"
+      },
+      {
+        "commit": "93ea4cfbaff47bebab79f5f13e240f11db7d8806",
+        "subject": "B02 verify failed publication bytes before READY and reopen research inputs using the canonical calendar reader"
+      },
+      {
+        "commit": "3c642e34bfcbb85c8fe0349fcb5d85c2ffec51a4",
+        "subject": "B02 preserve snapshot inventory when retry notes are damaged and read archive delivery acknowledgements"
+      },
+      {
+        "commit": "ac84d95dfa57190111cc9ec9727419a9b7093e82",
+        "subject": "B02 prepare signed 577311234 through the cumulative field version transaction"
+      },
+      {
+        "commit": "b7506789a462e8668c5da996ee9dd19d1d6d8e1a",
+        "subject": "B02 exercise the real D2 consumer cursor on both sides of deferred archive eligibility"
+      },
+      {
+        "commit": "2af4068ddf6a73d18f0a67d0c366f398fa604bfb",
+        "subject": "B02 bind signed candidate 235 to the original version transaction after Android rejected 234"
+      },
+      {
+        "commit": "b03aec755e88814971f378658b280cd32b009efd",
+        "subject": "B02 execute and verify inherited writer admission on the exact signed candidate before transport-stage selection"
+      },
+      {
+        "commit": "774b12980faa00fabccf39de75ccb7b75f2aacd3",
+        "subject": "Prepare cumulative signed candidate 236 for B02 and the inherited writer regression"
+      },
+      {
+        "commit": "59b1b337719191b62ac118f6f0da9bfeaf41b2f5",
+        "subject": "B02 resume the diagnostic writer after a real UI cancellation tap and reopen the durable release receipt"
+      },
+      {
+        "commit": "c65932ecb6ccaaf358cc8b4816d8fff77870eaf2",
+        "subject": "B02 prepare signed candidate 237 through the original version transaction"
+      },
+      {
+        "commit": "9f6f565fd0a19625492d94341be0d49bc09b12a0",
+        "subject": "B02 pass the validated signed build receipt into the Android cancellation campaign"
+      },
+      {
+        "commit": "2dee8485f564198ce3e99e027ff2bc3949b91628",
+        "subject": "Bind signed B02 candidate 238 through the original version journal"
+      }
+    ],
+    "cards": [
+      {
+        "id": "R344-009",
+        "title": "报告/保留快照占24.1GB，失败快照没有退役闭环",
+        "status": "现场复发",
+        "field": "报告文件 25.77 GB，包含多个 GB 级快照。各 job 中哪些仍有分享或恢复引用须逐一查证。",
+        "repair": [
+          "A04"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
+          "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java",
+          "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-009",
+            "file": "b02-storage-suite.json",
+            "sha256": "17a4ab52567beb6b866ca8327b1ac346ca97c87b11e190a08dbc2b14383baab3",
+            "bytes": 9367
+          },
+          {
+            "card": "R344-009",
+            "file": "b02-cancel-readback.json",
+            "sha256": "43fb8193165ca18bb7316eb8613c174e6f517b00bd27243771ec25af08892008",
+            "bytes": 1576
+          },
+          {
+            "card": "R344-009",
+            "file": "field211-cancel.json",
+            "sha256": "cdb8f93a0210e48d80fa9c84531984c5ea481b0fb75cd931191fb5e09164dc55",
+            "bytes": 806
+          },
+          {
+            "card": "R344-009",
+            "file": "b02-custody.log",
+            "sha256": "46b9b3209d65001a117f2464d6dd9d88c69f7de8db63741bd61171d82ede942a",
+            "bytes": 3585
+          },
+          {
+            "card": "R344-009",
+            "file": "b02-snapshot.log",
+            "sha256": "6cc778495aed49c358795c9ad18727d407c4fba1f2443b7ff8be5e7011770abb",
+            "bytes": 1263
+          },
+          {
+            "card": "R344-009",
+            "file": "b02-full-raw-replacement.json",
+            "sha256": "03f8cd107dbdb55447da79d5ad35ee1574c7dba7fb18c3d995dac407ffe60699",
+            "bytes": 1442
+          },
+          {
+            "card": "R344-009",
+            "file": "b02-full-raw-replacement.log",
+            "sha256": "736e4a6e4e0ec879b7af0dacdd0ab792840b28199f8f36905e74e80873663df8",
+            "bytes": 1405
+          },
+          {
+            "card": "R344-009",
+            "file": "signed-report-readbacks.json",
+            "sha256": "f69925a183cd5507b52c6d2676e191e42a2dfaee460727dc4f2d38bdefe5f5fe",
+            "bytes": 193852
+          },
+          {
+            "card": "R344-009",
+            "file": "field211-b01-five-exports.json",
+            "sha256": "a826bad95ac83f1343eb9ed0b959e91404aa09e7b181a3e37536d72a0803598a",
+            "bytes": 6075
+          },
+          {
+            "card": "R344-009",
+            "file": "b02-field211-predecessor-upgrade.json",
+            "sha256": "7c7bf8b268261b1946bf5c6bcc672bda09d9f0efd3866ec74adebded7eab8c2d",
+            "bytes": 3650
+          }
+        ]
+      },
+      {
+        "id": "R344-010",
+        "title": "draws已限5000，但热库大表仍持续膨胀",
+        "status": "部分运行",
+        "field": "draws=5000，增长计数已安装；修订表超 311 万行和 6.24 GB 主库表明只限开奖行不足。",
+        "repair": [
+          "A05"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java",
+          "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceWriterR36.java",
+          "app/src/main/java/com/ethk3/novaonepro/RetentionArchiveProtocolCP12.java",
+          "app/src/main/java/com/ethk3/novaonepro/RetentionRevisionSchemaCP12.java",
+          "app/src/main/java/com/ethk3/novaonepro/RetentionTableRegistryCP12.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-010",
+            "file": "b02-storage-suite.json",
+            "sha256": "17a4ab52567beb6b866ca8327b1ac346ca97c87b11e190a08dbc2b14383baab3",
+            "bytes": 9367
+          },
+          {
+            "card": "R344-010",
+            "file": "b02-retention.log",
+            "sha256": "7899a816da8e137663ad5e9f0a94a2ca52a64f39ee53f2c1658f63abc320b536",
+            "bytes": 1164
+          },
+          {
+            "card": "R344-010",
+            "file": "b02-table-growth.json",
+            "sha256": "485a9589e37114ae97c4a5bb6fc4dceba6c872da14310a4de5e2c02bd9e9c54e",
+            "bytes": 1524
+          },
+          {
+            "card": "R344-010",
+            "file": "b02-deferred-replay.json",
+            "sha256": "8288105f884912a1603b033e6b7cf5d24620ce2e78f374da53ff448d912becfe",
+            "bytes": 2166
+          },
+          {
+            "card": "R344-010",
+            "file": "b02-deferred.log",
+            "sha256": "dbd27531b7321db29015ad88a1bef71c3cbdcee1e81406f2258cabe667bc0091",
+            "bytes": 1679
+          },
+          {
+            "card": "R344-010",
+            "file": "b02-compaction.log",
+            "sha256": "4e94458746dc3948a127a62014b9ed03983969c06e4a35f287b63a9103c8d6ce",
+            "bytes": 1276
+          },
+          {
+            "card": "R344-010",
+            "file": "b02-compaction-logcat.txt",
+            "sha256": "c7f10f29b0c94594abb1bde0fb62a4102e0ee5ada9d9c6c082fd9bed7687ea85",
+            "bytes": 671
+          },
+          {
+            "card": "R344-010",
+            "file": "b02-compaction-readback.json",
+            "sha256": "d2ab36fa0d8ecafcc14cb5c7089ffa948990027c3ab6da62f19650a4f4842000",
+            "bytes": 2568
+          }
+        ]
+      },
+      {
+        "id": "R344-011",
+        "title": "写耗时故障队列被共享故障热配额卡住，反向抑制研究",
+        "status": "现场复发",
+        "field": "历史 writer 9 次尝试、8 次失败、73 条待持久化，故障原件积压仍反馈至生产写队列。",
+        "repair": [
+          "A06"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
+          "app/src/main/java/com/ethk3/novaonepro/RuntimeFaultOriginalStoreR335.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchPoolR27.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldFaultsR31.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-011",
+            "file": "b02-storage-suite.json",
+            "sha256": "17a4ab52567beb6b866ca8327b1ac346ca97c87b11e190a08dbc2b14383baab3",
+            "bytes": 9367
+          },
+          {
+            "card": "R344-011",
+            "file": "b02-inherited-writer.json",
+            "sha256": "d6254e26f3f5b17890a5daa23d179533a3b969f1797995467c35b0791ff36a75",
+            "bytes": 1076
+          },
+          {
+            "card": "R344-011",
+            "file": "R341-B02-01-T02-native.log",
+            "sha256": "762bfb0f688527324baea3d072fcac7c05ca2374db76e767d3b3738e74c053db",
+            "bytes": 990
+          },
+          {
+            "card": "R344-011",
+            "file": "R341-B02-01-T02-events.json",
+            "sha256": "be961ab20687fce958dbdb4af08442202a1ba9366eddc608f187b38da1aa09fa",
+            "bytes": 1289
+          },
+          {
+            "card": "R344-011",
+            "file": "R341-B02-01-T02-argv.json",
+            "sha256": "addf16620d5508115ff4d13903157754e8e59cd4b6ffc49e9335c2bba6cc5ba9",
+            "bytes": 343
+          },
+          {
+            "card": "R344-011",
+            "file": "b02-overflow.log",
+            "sha256": "7b8418a7d63a44ba6db6918dc724be740521b057e2ee72530c7d7a5e18fdae3f",
+            "bytes": 3802
+          },
+          {
+            "card": "R344-011",
+            "file": "b02-mutable-revision.json",
+            "sha256": "ee99e6d80470537fbc91fcf2244d61287ece61cb6f50924370e871012c2c894c",
+            "bytes": 1685
+          },
+          {
+            "card": "R344-011",
+            "file": "b02-mutable.log",
+            "sha256": "594ec70992a559e17cbbef43aa4377a472942d312b7bc6b24e68cf162e337077",
+            "bytes": 1339
+          },
+          {
+            "card": "R344-011",
+            "file": "b02-research-after-drain.json",
+            "sha256": "d29c2018d85fdbe6ba158fd8986c4ecfec7e6e337aa89bccf4b58684b6f6cd30",
+            "bytes": 3294
+          }
+        ]
+      },
+      {
+        "id": "R344-012",
+        "title": "故障观测队列已经丢弃41次超限证据",
+        "status": "部分运行",
+        "field": "本次历史 drain 样本标记 spoolLossCount=0。故障索引 11685 条中 8471 条在紧凑报告未完成逐件复验。",
+        "repair": [
+          "A06"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/RuntimeFaultOriginalStoreR335.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldFaultsR31.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-012",
+            "file": "b02-storage-suite.json",
+            "sha256": "17a4ab52567beb6b866ca8327b1ac346ca97c87b11e190a08dbc2b14383baab3",
+            "bytes": 9367
+          },
+          {
+            "card": "R344-012",
+            "file": "persistBeforeProcessDeathAndRecordIndependentLoss.log",
+            "sha256": "312536d08d1badecc49f36a1afe9367dc7e665a333fed86caae7a59b96d0ac75",
+            "bytes": 1299
+          },
+          {
+            "card": "R344-012",
+            "file": "recoverAfterProcessDeathAndDrainOriginal.log",
+            "sha256": "5e83c0c60d74918c2db79d1f8cb0eebfd0c3c6f5b044002da2d71d29420c5e4f",
+            "bytes": 3758
+          },
+          {
+            "card": "R344-012",
+            "file": "b02-writer-restart.json",
+            "sha256": "9d8c4cc0b4b822a138082a6343c4d9661d494b0380c02f1cd62cfb18e11535db",
+            "bytes": 5110
+          }
+        ]
+      },
+      {
+        "id": "R344-013",
+        "title": "启动观测日志自身容量被保护规则阻塞",
+        "status": "保留及待复核",
+        "field": "启动故障原件 20/20、封存段 17/17 已附。只能证明这次快照的闭合范围。",
+        "repair": [
+          "A04"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java",
+          "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java",
+          "app/src/main/java/com/ethk3/novaonepro/StartupStageJournalR341.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-013",
+            "file": "b02-storage-suite.json",
+            "sha256": "17a4ab52567beb6b866ca8327b1ac346ca97c87b11e190a08dbc2b14383baab3",
+            "bytes": 9367
+          },
+          {
+            "card": "R344-013",
+            "file": "b02-startup.log",
+            "sha256": "e3ad4b8f7111706162ba9e9d621e59a533eccc604ab4a98baab8aa6057ffdd3d",
+            "bytes": 1563
+          },
+          {
+            "card": "R344-013",
+            "file": "b02-startup-missing.log",
+            "sha256": "ae5ccc73683a503e875f6395b7ba43335cd3a923e6b0fc0bfd9d5b933d0c4bbd",
+            "bytes": 1634
+          },
+          {
+            "card": "R344-013",
+            "file": "b02-startup-attachment.json",
+            "sha256": "7e7806632422d7536edd0024c49634ea57a372b0fea7ee5bbbfb7d2e20c0e6e8",
+            "bytes": 3043
+          },
+          {
+            "card": "R344-013",
+            "file": "b02-startup-member.bin",
+            "sha256": "81f20fb7e1d1c00b9d7ff7dd9ce7dd91edc374d32720a1a34788230508942512",
+            "bytes": 2985
+          },
+          {
+            "card": "R344-013",
+            "file": "b02-startup-closed.frames",
+            "sha256": "236d91ffcb94999ce2e7c898988cba2a20fc5ed6698eb11f53f2ca7c711352c0",
+            "bytes": 214263
+          },
+          {
+            "card": "R344-013",
+            "file": "b02-startup-seed.log",
+            "sha256": "0f7806719912a40bf1d7aff12bc4dda79ebdb549aec4409b758b152a59327305",
+            "bytes": 1292
+          },
+          {
+            "card": "R344-013",
+            "file": "b02-startup-upgrade.json",
+            "sha256": "78bb32fb3e20ac225e4abf4e66e6d2d63800965fabf6c6bc44784f9bfd4eb725",
+            "bytes": 5099
+          },
+          {
+            "card": "R344-013",
+            "file": "b02-seedPreviousStartupOriginals.log",
+            "sha256": "05bc088ee1f276b7937930a86cec63c4d2c12b625766642356e10f47c673090f",
+            "bytes": 2100
+          },
+          {
+            "card": "R344-013",
+            "file": "b02-reopenPreviousStartupAfterCover.log",
+            "sha256": "9b6813267785d53509f462529ef1c12483c1985df1b8ae5543a9adc77088daa0",
+            "bytes": 2336
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "batch": "B03",
+    "version": 577311245,
+    "tag": "r34.2-B04-3250913a6a89",
+    "commit": "3250913a6a89e7e5481a3dcabc854cbb18501a09",
+    "precedingCommit": "2dee8485f564198ce3e99e027ff2bc3949b91628",
+    "tree": "66132472ed8b2d3929c83617c806d9618500a583",
+    "apkSha256": "81d33cb91ab2f5e77dd9ae449d35f6eab3b9723e2b3beda0c05ab7749ce3793f",
+    "signer": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+    "ciRun": "46830949278",
+    "publishedAt": "2026-12-02T08:20:42Z",
+    "transport": "B04",
+    "engineering": "CURRENT_BATCH_SIGNED_ENGINEERING_ONLY",
+    "physical24h": "NOT_RUN_BY_PACKAGER",
+    "physical72h": "NOT_RUN_BY_PACKAGER",
+    "natural": "NOT_PROVEN_BY_PACKAGING",
+    "policy": {
+      "policyCommit": "7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6",
+      "policyPath": "construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4",
+      "policyRevision": 4,
+      "policySha256": "22219aa03462a3920b47b7f1cfce93d2a8feed444803abce46aff3cfcc7c7d98",
+      "previousAcceptanceSha256": "b18589ee45b66d978bb979acaf0e0dba618faea69ba6b33774258017d644de6e",
+      "repairBatch": "B03",
+      "report220Sha256": "adbeffd5ebae9305cfbd2057589d882448bbf04a94e11e984eecf71bd3ca30bf",
+      "schema": "R344_STRICT_EXECUTION_BINDING_4"
+    },
+    "deliverySha256": "222913d79e282d498a258f2c525638651a880a90c9955fc1fba9c2333ac8baad",
+    "ciReceiptSha256": "9403292b5ebe7939bfab8f9c5bf67cf4bd75dcdc7c7c0a11313232bce0fb0ab3",
+    "archive": {
+      "bytes": 95357519,
+      "file": "engineering-originals.zip",
+      "scope": "SOURCE_BOUND_BATCH_ENGINEERING_ORIGINALS",
+      "sha256": "e96b9cc65616e5e92f0c3cc6208a10bf11a718e415211989a69088ebdbc51fb3"
+    },
+    "caseReceiptSha256": "f4d3e558d56d645f3b068691d2e8e25c5bb17b927b85ca376dcd4136be66b7af",
+    "verifiedReferenceCount": 21,
+    "changedPathCount": 28,
+    "changedProductionJava": [
+      "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
+      "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java",
+      "app/src/main/java/com/ethk3/novaonepro/WriteBudgetR341.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchPoolR27.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/RetentionMigrationR34.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java"
+    ],
+    "commits": [
+      {
+        "commit": "5c22b46d619c429c2fedabd6df270bc5a7f5d053",
+        "subject": "B03 R344-014..017 resume guarded schema units and bind prepared research work to owner receipts"
+      },
+      {
+        "commit": "bef13cb0ba1aebc4b4c6b281cd778fa99235bfeb",
+        "subject": "B03 verify native scheduler receipts, predecessor sizing and process-bound startup recovery"
+      },
+      {
+        "commit": "6a876353b4d5f3a76fe17922fe7b98470dc49d43",
+        "subject": "B03 run signed scheduler cases, predecessor cover, every-unit death and source-scoped downstream checks"
+      },
+      {
+        "commit": "2e987d4333a99e4d69b8db1d7235584b762b241d",
+        "subject": "Bind signed B03 candidate 239 using the original version journal"
+      },
+      {
+        "commit": "5599ceca7c185af25f5064f087bf1355692db7ff",
+        "subject": "B03 retain independent live-freeze checks and read old source from the installed predecessor APK"
+      },
+      {
+        "commit": "48ed5d1ebb16a99c681e2f212fcda83f3d578ebe",
+        "subject": "Bind signed B03 candidate 240 after the inherited release gate rejected 239"
+      },
+      {
+        "commit": "8ab1c7c42f0d96c026c328c0a4a41276fa12a404",
+        "subject": "B03 R344-017 require a genuine reopened producer and retain scoped missing or corrupt work as unknown"
+      },
+      {
+        "commit": "102f48e45532f593c1e079720ddf9f245c8c7b7e",
+        "subject": "Bind signed B03 candidate 241 to the repaired research original checks"
+      },
+      {
+        "commit": "4a2661e3c1798ebfed91f0429d755ca460f3505c",
+        "subject": "Keep damaged B03 originals scoped and verify actual backlog and scheduler receipt handoff"
+      },
+      {
+        "commit": "40e22e5bad3203231672792c1c1a73bbf17fe696",
+        "subject": "Bind signed B03 candidate 242 to the original version transaction"
+      },
+      {
+        "commit": "82a8a847900fb5ec3e150150bb09a1cddbcdc0fc",
+        "subject": "R344-017 bind grouped birth consumption to its real writer receipt and preserve original rejected inputs"
+      },
+      {
+        "commit": "266df30ffa49fb5cdb03bc078b4338327e3e97f1",
+        "subject": "Seal the original B03 version transaction for signed candidate 577311243"
+      },
+      {
+        "commit": "708560650eb0e6dc53e7cbe0aa06a09eb78ea57d",
+        "subject": "R344-017 register six reopened consumer assertions and authenticate device evidence events"
+      },
+      {
+        "commit": "9016ad24ccec0a632ed8a4e32cd6227bde688a60",
+        "subject": "Seal the original B03 version transaction for signed candidate 577311244"
+      },
+      {
+        "commit": "f1da8812f93699829cccd333cff39a5bb49dec94",
+        "subject": "R344-015 preserve the deferred caller resource result on typed oversized admission"
+      },
+      {
+        "commit": "3250913a6a89e7e5481a3dcabc854cbb18501a09",
+        "subject": "Seal the original B03 version transaction for candidate 577311245"
+      }
+    ],
+    "cards": [
+      {
+        "id": "R344-014",
+        "title": "研究启动经历约53.7秒和5次尝试才就绪",
+        "status": "部分运行",
+        "field": "本轮 critical stamp=MATCH，研究 schema READY；heartbeat ready 与长期业务推进分开。",
+        "repair": [
+          "A05",
+          "A13",
+          "A18"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
+          "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java",
+          "app/src/main/java/com/ethk3/novaonepro/WriteBudgetR341.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/RetentionMigrationR34.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-014",
+            "file": "b03-native.json",
+            "sha256": "2ccfbb1bb3d9f0a6a0b0ba5e7a07f39664a1eebff86d7af4cfdde6a67c3a5bfb",
+            "bytes": 12632
+          },
+          {
+            "card": "R344-014",
+            "file": "b03-startup.log",
+            "sha256": "becd3a5a6138cb64a4ee8c2e98ab1167ed37b88a7764c7d0caa6ccbe36e63993",
+            "bytes": 2208
+          },
+          {
+            "card": "R344-014",
+            "file": "b03-legacy-size.json",
+            "sha256": "947b0200065cf56d429181f8f390c89aff2bc11b289187e9ba2db9e5efe4fe51",
+            "bytes": 991
+          },
+          {
+            "card": "R344-014",
+            "file": "b03-legacy-size.log",
+            "sha256": "64e03717c4c09c9e1fddf42c97e3f82309c52cd36f19da72e584fb9370599ee6",
+            "bytes": 1045
+          },
+          {
+            "card": "R344-014",
+            "file": "b03-unit-kills.jsonl",
+            "sha256": "7df9cba65c1fe705f50bd7a82d05b2d03f0b79468626d83ada4069b738623f8a",
+            "bytes": 254415
+          },
+          {
+            "card": "R344-014",
+            "file": "b03-cold-ready.jsonl",
+            "sha256": "1a749eb5c7568e027531fcc6543134968beac5bcc6c216485fd06b1124d76096",
+            "bytes": 11061
+          },
+          {
+            "card": "R344-014",
+            "file": "b03-upgrade-startup.json",
+            "sha256": "317488533c21eb07e51f86ff68143b8d6e21158a609f05bf3630f2cff6436bcc",
+            "bytes": 655
+          },
+          {
+            "card": "R344-014",
+            "file": "b02-field211-predecessor-upgrade.json",
+            "sha256": "27224bd4713d5a6872015f4b9285d1f36d252ab53ec175e69c0f4bede157f0b3",
+            "bytes": 3650
+          },
+          {
+            "card": "R344-014",
+            "file": "b02-upgrade-checksum-rejected.json",
+            "sha256": "302942e2baf4dee6a03bc3c1cc764e58733f348bfa7388ca96990b81aa7d3790",
+            "bytes": 295
+          }
+        ]
+      },
+      {
+        "id": "R344-015",
+        "title": "writer backlog生产/消费category错配破坏prepared重试",
+        "status": "现场复发",
+        "field": "研究登记仍见临时队列拒绝；实时 claim 有 TEMP_TIMEOUT。在旧任务/现租约混合库中重测 retry 分类与事务结果。",
+        "repair": [
+          "A06",
+          "A17"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-015",
+            "file": "b03-native.json",
+            "sha256": "2ccfbb1bb3d9f0a6a0b0ba5e7a07f39664a1eebff86d7af4cfdde6a67c3a5bfb",
+            "bytes": 12632
+          },
+          {
+            "card": "R344-015",
+            "file": "b03-retry.log",
+            "sha256": "a1f21a73161517dea5b43141e029c42cad276a0de64de4f4ba04230e39439e58",
+            "bytes": 3151
+          },
+          {
+            "card": "R344-015",
+            "file": "b03-fair.log",
+            "sha256": "b3a8263e72dca24d67f47184bf867009db9fea8a5f78e0bc786061f538f83cf3",
+            "bytes": 2377
+          }
+        ]
+      },
+      {
+        "id": "R344-016",
+        "title": "队列前置broad pressure可挡住已有公平dataset服务",
+        "status": "现场复发",
+        "field": "foundry-su2 等 writer backlog，R27 回放消费者仍待 pin。需验证资源放开后准备好的任务确实获时隙。",
+        "repair": [
+          "A06",
+          "A18"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
+          "app/src/main/java/com/ethk3/novaonepro/WriteBudgetR341.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-016",
+            "file": "b03-native.json",
+            "sha256": "2ccfbb1bb3d9f0a6a0b0ba5e7a07f39664a1eebff86d7af4cfdde6a67c3a5bfb",
+            "bytes": 12632
+          },
+          {
+            "card": "R344-016",
+            "file": "b03-fair.log",
+            "sha256": "b3a8263e72dca24d67f47184bf867009db9fea8a5f78e0bc786061f538f83cf3",
+            "bytes": 2377
+          },
+          {
+            "card": "R344-016",
+            "file": "b03-funnel.log",
+            "sha256": "3f14229877b94d6a2b986d4512499cf39e7635fbffb9c5d322b888fd8be4e22c",
+            "bytes": 4232
+          },
+          {
+            "card": "R344-016",
+            "file": "b03-scheduler-junit.xml",
+            "sha256": "dca8769b76b7fc7dba1ff24c56624b8d9c39c34acdcf82a40804e2349a0e5be4",
+            "bytes": 637
+          }
+        ]
+      },
+      {
+        "id": "R344-017",
+        "title": "大量task receipt没有绑定artifact，RUNNING不能视为算法推进",
+        "status": "现场复发",
+        "field": "63 项活性统计有 55 项未知、2 个故障、1 个停滞；须按产物和业务期修，不能凭任务总量签收。",
+        "repair": [
+          "A12",
+          "A18"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchPoolR27.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-017",
+            "file": "b03-native.json",
+            "sha256": "2ccfbb1bb3d9f0a6a0b0ba5e7a07f39664a1eebff86d7af4cfdde6a67c3a5bfb",
+            "bytes": 12632
+          },
+          {
+            "card": "R344-017",
+            "file": "b03-funnel.log",
+            "sha256": "3f14229877b94d6a2b986d4512499cf39e7635fbffb9c5d322b888fd8be4e22c",
+            "bytes": 4232
+          },
+          {
+            "card": "R344-017",
+            "file": "b03-consumer.log",
+            "sha256": "62f9fc205da89d65cd9fbe90caf8902bde9826433b2f157f3cae077ea3a56d9f",
+            "bytes": 3391
+          },
+          {
+            "card": "R344-017",
+            "file": "b03-placeholder.log",
+            "sha256": "dc81f6fbdecae93010ee362e84214577ac70a27cf4af911cee809e7a4a5e066f",
+            "bytes": 2728
+          },
+          {
+            "card": "R344-017",
+            "file": "b03-scheduler-junit.xml",
+            "sha256": "dca8769b76b7fc7dba1ff24c56624b8d9c39c34acdcf82a40804e2349a0e5be4",
+            "bytes": 637
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "batch": "B04",
+    "version": 577311251,
+    "tag": "r34.2-B05-1875ff47ff61",
+    "commit": "1875ff47ff61c87ba2338dd2f19681077f15a752",
+    "precedingCommit": "3250913a6a89e7e5481a3dcabc854cbb18501a09",
+    "tree": "43b3bc73fdbfa1f06cca4af36bdf9b971c0ecb8e",
+    "apkSha256": "2e844c04b3fc9a0133947cf2c76fec9771c634462d4483725a2be9601ef550ef",
+    "signer": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+    "ciRun": "46909920628",
+    "publishedAt": "2026-12-02T16:04:56Z",
+    "transport": "B05",
+    "engineering": "CURRENT_BATCH_SIGNED_ENGINEERING_ONLY",
+    "physical24h": "NOT_RUN_BY_PACKAGER",
+    "physical72h": "NOT_RUN_BY_PACKAGER",
+    "natural": "NOT_PROVEN_BY_PACKAGING",
+    "policy": {
+      "policyCommit": "7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6",
+      "policyPath": "construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4",
+      "policyRevision": 4,
+      "policySha256": "22219aa03462a3920b47b7f1cfce93d2a8feed444803abce46aff3cfcc7c7d98",
+      "previousAcceptanceSha256": "e37f9f3d7548ecee4c125e5863e1efda7b84a470da2086e8b8cd5746dfc6f705",
+      "repairBatch": "B04",
+      "report220Sha256": "adbeffd5ebae9305cfbd2057589d882448bbf04a94e11e984eecf71bd3ca30bf",
+      "schema": "R344_STRICT_EXECUTION_BINDING_4"
+    },
+    "deliverySha256": "978949cc19ad47dbac685b7d43710c8ae46d2276771b085ea40c78cc99246601",
+    "ciReceiptSha256": "d6010029b9606d67eb8a0a9a0c25ba47e904ad867268b11b41da178bec3c9c4e",
+    "archive": {
+      "bytes": 95461839,
+      "file": "engineering-originals.zip",
+      "scope": "SOURCE_BOUND_BATCH_ENGINEERING_ORIGINALS",
+      "sha256": "af604bfb09cd9f2d4297e05c482d4a776ca13f5aca330b60740005e767963ccf"
+    },
+    "caseReceiptSha256": "e53eee7a2b9800f34d0c118b8f407a96e8a1db7e584e3ea236a052f1854e8f31",
+    "verifiedReferenceCount": 38,
+    "changedPathCount": 35,
+    "changedProductionJava": [
+      "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+      "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
+      "app/src/main/java/com/ethk3/novaonepro/FetchLedgerR925.java",
+      "app/src/main/java/com/ethk3/novaonepro/OosAfterDrawWriterR36.java",
+      "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
+      "app/src/main/java/com/ethk3/novaonepro/RuntimeObservationScopeR341.java",
+      "app/src/main/java/com/ethk3/novaonepro/SettlementCoordinatorR815.java",
+      "app/src/main/java/com/ethk3/novaonepro/SettlementRecoverySupervisorR906.java",
+      "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java",
+      "app/src/main/java/com/ethk3/novaonepro/V51RuntimeOrchestrator.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/FeatureCacheR27.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricEvaluatorR29.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldLedgerR30.java"
+    ],
+    "commits": [
+      {
+        "commit": "5cfce638e8fa5a64aafd7aece832b27294fdd8fc",
+        "subject": "B04: instrument draw readback and ranked stages, preserve absent settlement inputs and pin live cache identity"
+      },
+      {
+        "commit": "6381a04caef03c428488e2065ecf286b60788b10",
+        "subject": "Bind B04 development source to the original 246 version transaction and B03 signed receipt"
+      },
+      {
+        "commit": "3fd01e7d05c308dcf795d87f8a8fdaa1bc2b4b4f",
+        "subject": "B04 R344-023: fence settlement against the reopened exact draw and protect known frozen duties"
+      },
+      {
+        "commit": "71c732b99375a636a5e8f8cc1fe4db2914ef2c8c",
+        "subject": "B04 R344-023: retain reviewed settlement core bytes and route typed source refusal through the original label writer"
+      },
+      {
+        "commit": "e34a3152da626ba31280ea55f436a68335e0080f",
+        "subject": "B04 R344-022: reopen the main writer window and recompute separate hold and wait quantiles"
+      },
+      {
+        "commit": "708999d85e4e97bb112bbc95fe8cc567dac85555",
+        "subject": "R344-024 reuse verified immutable lag features across rolling live windows"
+      },
+      {
+        "commit": "5b86ffe495a4f803fb3def9ac0fd9cae5bf30abc",
+        "subject": "R344-023 R344-024 run signed native lanes and verify the installed candidate's raw observations"
+      },
+      {
+        "commit": "dbe2b95a5e10621aefe4fb295388f44468c68383",
+        "subject": "R344-018 R344-022 preserve the durable HTTP winner and shorten fetch writer work"
+      },
+      {
+        "commit": "c463ee50ac06f102619c1955a284ead7ce3f2c50",
+        "subject": "R344-021 distinguish retained failure records from process-scoped observations in report exports"
+      },
+      {
+        "commit": "83e4e50faa42344a8ac5a52ba9a27bc5645d4dde",
+        "subject": "R344-018 bind real HTTP response statuses and generation outcomes to the live fetch round"
+      },
+      {
+        "commit": "badb5334dc1c5eaf5f2602045d9dc4a67a11fa97",
+        "subject": "R344-019 exercise the original qualified and base freeze owners with exact action and stability readback"
+      },
+      {
+        "commit": "7a8a962a4dbddad93cd33692af0d0135197decdc",
+        "subject": "R344-019 replay the expired certificate and duplicate owner counterexamples on the signed candidate"
+      },
+      {
+        "commit": "3fcddefa0f5d9b3d6e9627f154fb53b39ee1cce9",
+        "subject": "Run current B04 signed Android preflight with independently checked installed bytes"
+      },
+      {
+        "commit": "6dbf96e3bddebf94f2bee8d7bd47e53f136ad211",
+        "subject": "R344-020 link the background owner report to scoped durable fetch, freeze and settlement observations"
+      },
+      {
+        "commit": "007dd67b18f26de7c9acb4c92f1b0a69d45a0d65",
+        "subject": "R344-018 R344-020 fence stale service callbacks and register each required B04 acceptance original"
+      },
+      {
+        "commit": "abdccfd31f5c2172a5d700950659e1efb5b3e68c",
+        "subject": "R344-023 recheck invalid settlement input inside the exact selected task generation"
+      },
+      {
+        "commit": "0b6499bda0cccae47d79a1a559ec5452966431dc",
+        "subject": "R344-021 retain bounded system exit originals separately from process-scoped application failures"
+      },
+      {
+        "commit": "36b584a79e7ac7e2590639976334140601ac0c21",
+        "subject": "R344-018 R344-022 independently measure post-commit projection and both production fetch writers"
+      },
+      {
+        "commit": "c9215215efc49350f9bc6fce793e8092ef328406",
+        "subject": "R344-020 test the normal service after Home using an isolated TLS provider and exact SQL readbacks"
+      },
+      {
+        "commit": "24cd5e736ae2176bc780f77417d406a5fbae0401",
+        "subject": "Run current B04 fault recovery during the signed preflight and record precise failed scenario names"
+      },
+      {
+        "commit": "d845c2831e461e84e2f35d252696b3954ff1d0ae",
+        "subject": "Reserve version 577311247 for the next B04 signed Android candidate"
+      },
+      {
+        "commit": "eae951a2bc1a8fdb923a2f64641ad1def7743ef0",
+        "subject": "R344-018 R344-019 verify timing boundaries and reject revoked ranking leases before computing"
+      },
+      {
+        "commit": "5a226708f0339456c295101785a9a7d1f1cbc9f3",
+        "subject": "R344-018 R344-019 add 2500 ms worker delay, deadline and source-hash denial to the actual Android owner cases"
+      },
+      {
+        "commit": "a42661aff8bb363c2896c256c42272a3cf813a99",
+        "subject": "R344-018 independently verify real service opportunity counts and separated projection clocks"
+      },
+      {
+        "commit": "66e6778339206943b961c28b0faf466cfbbdbf7a",
+        "subject": "R344-023 withdraw the selected ready source before its actual production reread"
+      },
+      {
+        "commit": "fb258659dca4d52e8c43d246a197d57e93f90b30",
+        "subject": "R344-020 verify ordinary service process death and no-Activity settlement in the recovered owner"
+      },
+      {
+        "commit": "41b9e443bfd846e43519b4393ced7c765fcbf56a",
+        "subject": "Bind B04 named review originals to actual same-candidate readbacks and independently recompute writer P95"
+      },
+      {
+        "commit": "10db6a5e7a7730349244278b8ebe7fbe58288cf1",
+        "subject": "R344-019 R344-024 check revealed-target refusal and compare both rolled features against all rebuilt rows"
+      },
+      {
+        "commit": "48ab04a2fc9da088407b08545c3305abbbe2d5f6",
+        "subject": "R344-018/020/022/023 close native fixture and Android SQLite claim readback failures"
+      },
+      {
+        "commit": "fedcd1730950c0a72668bcac1a008ca28cd6eea6",
+        "subject": "Bind version 577311248 to the active B04 repair"
+      },
+      {
+        "commit": "c923f5feae7f38241725b5eebb9deb66fec1f662",
+        "subject": "R344-018/020 exercise refused SQLite writes, postcommit recovery, and stale callbacks on the original ingest owner"
+      },
+      {
+        "commit": "74f1600b9f36f2614f6dd5a8a859f032b10afb7f",
+        "subject": "R344-018/024 record skipped provider opportunities and exact cache capacity samples"
+      },
+      {
+        "commit": "0144e3935ba5f0684d1ce4e96ca2bd0d7d4c2d9f",
+        "subject": "Bind Android tests to the true initial schema, source history and earliest original dispatcher fence"
+      },
+      {
+        "commit": "091e9cdd1780e1e47a0c7152a8b549284c5871a7",
+        "subject": "Keep B04 signed live-source cases before the inherited airplane-mode reports"
+      },
+      {
+        "commit": "172921effa5c3d52d5f0e4694e964b157939a34d",
+        "subject": "Bind version 577311249 to the ongoing Rev4 B04 Android recheck"
+      },
+      {
+        "commit": "85869c46610852af553ef892d13cf2b70feb4949",
+        "subject": "R344-018 retain the exact failing live round stage and bounded original cause codes"
+      },
+      {
+        "commit": "e30e054841366dc2d3a749cdb3cb4cf43bdb4958",
+        "subject": "R344-018 remove runtime state projection work from the live fetch owner"
+      },
+      {
+        "commit": "49ef52ba2f15a1403aa3c292b76d2333637a0138",
+        "subject": "R344-018 begin network work before reading the durable head for admission"
+      },
+      {
+        "commit": "f885b56bef01a5cf3e0b350fa4615ed73af1eb27",
+        "subject": "Bind version 577311250 to the active Rev4 B04 cadence and background repair"
+      },
+      {
+        "commit": "fbfc5d86f25616e1728515e13e75117cf9994e15",
+        "subject": "R344-018/020 isolate the original startup DDL from live readers on the same database"
+      },
+      {
+        "commit": "b2a0ae182ec8d9e7b57fb882a2a0d23f4b8a7194",
+        "subject": "R344-020 verify actual Android Home and current Activity lifecycle in the signed fixture"
+      },
+      {
+        "commit": "147cd5b9e7757ca027b3558309daf9a297aa3739",
+        "subject": "Use the existing signed device package for B04 permission setup"
+      },
+      {
+        "commit": "1875ff47ff61c87ba2338dd2f19681077f15a752",
+        "subject": "Bind version 577311251 to the B04 Android Activity acceptance repair"
+      }
+    ],
+    "cards": [
+      {
+        "id": "R344-018",
+        "title": "1秒抓取目标未实现，调度和入库阶段均有长尾",
+        "status": "现场失败",
+        "field": "149 个计划时槽、23 次唤醒、126 漏槽；细分 107 上一轮调度延误、17 网络/限流退避、2 入库。",
+        "repair": [
+          "A07",
+          "A08"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+          "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
+          "app/src/main/java/com/ethk3/novaonepro/FetchLedgerR925.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-018",
+            "file": "b04-round-clock-positive.json",
+            "sha256": "833f9c3768c02d11066e6ce9dce8e2f03d79a81779921aae38881203416a93f0",
+            "bytes": 2648
+          },
+          {
+            "card": "R344-018",
+            "file": "b04-round-clock-negative.json",
+            "sha256": "9736a424963df9515746c884af1646c53c99d984ff69de488d4fcbc0b7d488b4",
+            "bytes": 2103
+          },
+          {
+            "card": "R344-018",
+            "file": "b04-native.json",
+            "sha256": "85318309e1c3f35558d669d4221053c9c63a4d5abaab2a8e750a023382ed26ff",
+            "bytes": 39710
+          },
+          {
+            "card": "R344-018",
+            "file": "b04-native-http-round.log",
+            "sha256": "5ba79100877e6eed611a9e469e3d58ae7b8e4d51fe5dc555befb6f3222215d44",
+            "bytes": 2134
+          },
+          {
+            "card": "R344-018",
+            "file": "b04-native-fetch-writer.log",
+            "sha256": "235a0ad4c47698831f3fea7bd148f9b738b04e01aaec5edb31e959a3e532719d",
+            "bytes": 2350
+          },
+          {
+            "card": "R344-018",
+            "file": "b04-native-fetch-fences.log",
+            "sha256": "a89ab75b0e8fa8bf8a6d5a8ec8d41386a82c6ae89ca510ea6d72ae985edf6342",
+            "bytes": 2420
+          },
+          {
+            "card": "R344-018",
+            "file": "b04-native-rank-after-reveal.log",
+            "sha256": "3008766b7184cf32489d2b58f0b2c443c65dec1e321220de4331a43d413b0573",
+            "bytes": 2286
+          }
+        ]
+      },
+      {
+        "id": "R344-019",
+        "title": "赛前冻结大量缺失且推理长尾",
+        "status": "现场失败",
+        "field": "最近 30 个实际开奖号赛前输出 0；两个绑定历史的请求重算为 13、14 期，周期模块门槛为 24。",
+        "repair": [
+          "A08",
+          "A09",
+          "A10"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+          "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java",
+          "app/src/main/java/com/ethk3/novaonepro/V51RuntimeOrchestrator.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-019",
+            "file": "b04-ranked-stage-positive.json",
+            "sha256": "6794b0e321c9fba294d9c0b0c5845128fa63125837ecbb9efe3cc37e6bbb1bbb",
+            "bytes": 1758
+          },
+          {
+            "card": "R344-019",
+            "file": "b04-ranked-stage-negative.json",
+            "sha256": "617c1fde84ae23b6ee400ba5a6abf3f0446cfb8a4c549d031eacc9ec5e09cfcd",
+            "bytes": 2825
+          },
+          {
+            "card": "R344-019",
+            "file": "b04-native.json",
+            "sha256": "85318309e1c3f35558d669d4221053c9c63a4d5abaab2a8e750a023382ed26ff",
+            "bytes": 39710
+          },
+          {
+            "card": "R344-019",
+            "file": "b04-native-rank-certified.log",
+            "sha256": "9bd80662181d86230bba3131108216f89e935241856387ccb80b848e500b3236",
+            "bytes": 2529
+          },
+          {
+            "card": "R344-019",
+            "file": "b04-native-rank-base.log",
+            "sha256": "18aca55bb35c81abddead056f3f301246e491a3e78ad0343be7282cb944cc73e",
+            "bytes": 2497
+          },
+          {
+            "card": "R344-019",
+            "file": "b04-native-rank-expired.log",
+            "sha256": "756dc477fe0187f41a1322089f04ae441bcb57c29de1e5bb610fdb8229738c62",
+            "bytes": 2338
+          },
+          {
+            "card": "R344-019",
+            "file": "b04-native-rank-duplicate.log",
+            "sha256": "77939549df0ba42a81c566934c5e15b3c01ad8e221c4d1927b080fa2b5951b1b",
+            "bytes": 2577
+          },
+          {
+            "card": "R344-019",
+            "file": "b04-native-rank-deadline.log",
+            "sha256": "072e6939600f910c22e792a4bc57fa06231f96f97f4818b9ecf4db445cf280e4",
+            "bytes": 2111
+          },
+          {
+            "card": "R344-019",
+            "file": "b04-native-rank-source-hash.log",
+            "sha256": "ce937768cfbd02518b3d891903f56ebc3f1ebcdabf9b2e01ae0094e0886ee682",
+            "bytes": 2277
+          },
+          {
+            "card": "R344-019",
+            "file": "b04-native-rank-after-reveal.log",
+            "sha256": "3008766b7184cf32489d2b58f0b2c443c65dec1e321220de4331a43d413b0573",
+            "bytes": 2286
+          }
+        ]
+      },
+      {
+        "id": "R344-020",
+        "title": "后台权限具备，业务连续性和长期运行仍未验收",
+        "status": "现场失败",
+        "field": "后台 service RUNNING、businessAlive=0，最后有效分析和结算停在 12 月 2 日；24h/72h 未验。",
+        "repair": [
+          "A08",
+          "A10",
+          "A13"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+          "app/src/main/java/com/ethk3/novaonepro/RuntimeObservationScopeR341.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-020",
+            "file": "b04-no-ui-progress-positive.json",
+            "sha256": "a43478cc3be3fb8ae1a995c098ef930b3467f5d0ee2a41da6f14aa208dc588a3",
+            "bytes": 4904
+          },
+          {
+            "card": "R344-020",
+            "file": "b04-no-ui-progress-negative.json",
+            "sha256": "34f1931ee7a9e0c63ac8c0ab97886f3281fc5bf5ff8a761d0c4cd77898840f4a",
+            "bytes": 1242
+          },
+          {
+            "card": "R344-020",
+            "file": "b04-native.json",
+            "sha256": "85318309e1c3f35558d669d4221053c9c63a4d5abaab2a8e750a023382ed26ff",
+            "bytes": 39710
+          },
+          {
+            "card": "R344-020",
+            "file": "b04-native-business-scope.log",
+            "sha256": "cc2afaf9ac989147c42c9a748a5368cddf91e1aecd13e65adaa5db6e470976a6",
+            "bytes": 2233
+          },
+          {
+            "card": "R344-020",
+            "file": "b04-native-activity-stopped.log",
+            "sha256": "6002ac3d0d5c7e1fdc3af8a88195274f2a7a8d677326015197938250646af041",
+            "bytes": 4894
+          }
+        ]
+      },
+      {
+        "id": "R344-021",
+        "title": "崩溃与退出历史跨版本混合，当前稳定性缺长期证据",
+        "status": "待真机连续窗",
+        "field": "最近索引里 64 个外域条目，当前匹配 0，当前致命次数未知；历史 8115 不可归给 294。",
+        "repair": [
+          "A03",
+          "A13"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-021",
+            "file": "b04-process-recovery-originals.json",
+            "sha256": "f9b7e37fa899c1f3ab90cbe2f92239867ed62268c63a98d053d1c5d64c5861ff",
+            "bytes": 1196
+          },
+          {
+            "card": "R344-021",
+            "file": "b04-native.json",
+            "sha256": "85318309e1c3f35558d669d4221053c9c63a4d5abaab2a8e750a023382ed26ff",
+            "bytes": 39710
+          },
+          {
+            "card": "R344-021",
+            "file": "b04-native-process-window.log",
+            "sha256": "2f7cb8800987c05852365b1bf287381664d3ff710ed590d9476e0bd40e9147a3",
+            "bytes": 2362
+          }
+        ]
+      },
+      {
+        "id": "R344-022",
+        "title": "写锁指标与历史硬超限范围混用，需分别治理",
+        "status": "现场失败",
+        "field": "历史 157242 个写窗口、52396 个硬超限；当次 claim 等待超时。历史总数不是当前版本的实时分位数。",
+        "repair": [
+          "A03",
+          "A06",
+          "A07",
+          "A11"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricEvaluatorR29.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldLedgerR30.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-022",
+            "file": "b04-writer-timing-originals.json",
+            "sha256": "2534e38a16d51dbb9565080305bdeba4bbd67e892f8a20295c7c79c13450efb4",
+            "bytes": 786
+          },
+          {
+            "card": "R344-022",
+            "file": "b04-native.json",
+            "sha256": "85318309e1c3f35558d669d4221053c9c63a4d5abaab2a8e750a023382ed26ff",
+            "bytes": 39710
+          },
+          {
+            "card": "R344-022",
+            "file": "b04-native-fetch-writer.log",
+            "sha256": "235a0ad4c47698831f3fea7bd148f9b738b04e01aaec5edb31e959a3e532719d",
+            "bytes": 2350
+          },
+          {
+            "card": "R344-022",
+            "file": "b04-native-writer-window.log",
+            "sha256": "1abb1daaa20dbd5be3cf646877afc97ef05fba860e1a109615ddd6c66b05bdfa",
+            "bytes": 4984
+          }
+        ]
+      },
+      {
+        "id": "R344-023",
+        "title": "精确结算待办与延后证据债未闭环",
+        "status": "现场失败",
+        "field": "325—327 可重开无赛前冻结终态；M04 仅 1 个 45758 ms 样本，业务结算和欠账仍有缺口。",
+        "repair": [
+          "A11",
+          "A12"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/OosAfterDrawWriterR36.java",
+          "app/src/main/java/com/ethk3/novaonepro/SettlementCoordinatorR815.java",
+          "app/src/main/java/com/ethk3/novaonepro/SettlementRecoverySupervisorR906.java",
+          "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-023",
+            "file": "b04-drain-source-positive.json",
+            "sha256": "6105163c5eee3bbe8a07e93e694fe7ee47f912377b5b980a522a953a368c3594",
+            "bytes": 1470
+          },
+          {
+            "card": "R344-023",
+            "file": "b04-drain-source-negative.json",
+            "sha256": "2936ca5f9bed2aaf055273b6ca67b52597b63ca057c590a874b1fad18c9c8ae8",
+            "bytes": 1003
+          },
+          {
+            "card": "R344-023",
+            "file": "b04-native.json",
+            "sha256": "85318309e1c3f35558d669d4221053c9c63a4d5abaab2a8e750a023382ed26ff",
+            "bytes": 39710
+          },
+          {
+            "card": "R344-023",
+            "file": "b04-native-current.log",
+            "sha256": "6651980e8243ecb483bbc798e30051a208c1f91e4cbec476c17efc14c431959e",
+            "bytes": 2233
+          },
+          {
+            "card": "R344-023",
+            "file": "b04-native-backlog.log",
+            "sha256": "4a1cabc6afb15817328b125195397a63d131e8727dcfc8a5726383f266a62665",
+            "bytes": 2233
+          },
+          {
+            "card": "R344-023",
+            "file": "b04-native-ready.log",
+            "sha256": "2859f4b16c855ea83eb7a33f7141b8c1c901b364d07f53f9cb9a300ba653fd1e",
+            "bytes": 2221
+          },
+          {
+            "card": "R344-023",
+            "file": "b04-native-source-invalid.log",
+            "sha256": "86ed42a697386e7b23fa8e068e0e52128e67e431242d32fbe984d1b4bf155209",
+            "bytes": 2229
+          }
+        ]
+      },
+      {
+        "id": "R344-024",
+        "title": "5000行滚动live cache前缀条件导致重复rebuild风险",
+        "status": "待针对性复测",
+        "field": "5000 行滚动缓存已有工程样例；现场存在 303 后断档与短后缀，需按同输入比全重算。",
+        "repair": [
+          "A05",
+          "A09",
+          "A10",
+          "A15"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/FeatureCacheR27.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-024",
+            "file": "b04-native.json",
+            "sha256": "85318309e1c3f35558d669d4221053c9c63a4d5abaab2a8e750a023382ed26ff",
+            "bytes": 39710
+          },
+          {
+            "card": "R344-024",
+            "file": "b04-native-rolling.log",
+            "sha256": "4930142e20601982ea95d03cd4e9115e6f93ed828d1b896b429ed7c355fc8760",
+            "bytes": 2490
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "batch": "B05",
+    "version": 577311255,
+    "tag": "r34.2-B06-9b42643780d0",
+    "commit": "9b42643780d0b03c90306eda522be5fa26267037",
+    "precedingCommit": "1875ff47ff61c87ba2338dd2f19681077f15a752",
+    "tree": "554a69bb5ed09bf3bf6c87981c4fcb991bb20356",
+    "apkSha256": "6da7dd41b4c27354d00d9cd0d10b15fdce8487f8e8df29a29a1a75da6a0a6587",
+    "signer": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+    "ciRun": "46972851389",
+    "publishedAt": "2026-12-02T22:41:00Z",
+    "transport": "B06",
+    "engineering": "CURRENT_BATCH_SIGNED_ENGINEERING_ONLY",
+    "physical24h": "NOT_RUN_BY_PACKAGER",
+    "physical72h": "NOT_RUN_BY_PACKAGER",
+    "natural": "NOT_PROVEN_BY_PACKAGING",
+    "policy": {
+      "policyCommit": "7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6",
+      "policyPath": "construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4",
+      "policyRevision": 4,
+      "policySha256": "22219aa03462a3920b47b7f1cfce93d2a8feed444803abce46aff3cfcc7c7d98",
+      "previousAcceptanceSha256": "206057f29193d582cb3b8abbfc6add4a36256b094e155111156b0bd5649dff79",
+      "repairBatch": "B05",
+      "report220Sha256": "adbeffd5ebae9305cfbd2057589d882448bbf04a94e11e984eecf71bd3ca30bf",
+      "schema": "R344_STRICT_EXECUTION_BINDING_4"
+    },
+    "deliverySha256": "b36d768a8598ae48f67fb409155e7ef6adc9cfa1103e9aeda90616aa8d38d74e",
+    "ciReceiptSha256": "1f5fcb6baf1f3b5bf2d3037e5ba91dabf4d973db2f9de8574c081c60aa2f8bbb",
+    "archive": {
+      "bytes": 95751154,
+      "file": "engineering-originals.zip",
+      "scope": "SOURCE_BOUND_BATCH_ENGINEERING_ORIGINALS",
+      "sha256": "81898ed3f7cbe7cbbe15198bf42096152ab9c320968ebe8d2d1bc23668d50962"
+    },
+    "caseReceiptSha256": "603269406887922648b7cebfe1871d685f335a3ae94acaee9e2c06bfb6717f11",
+    "verifiedReferenceCount": 28,
+    "changedPathCount": 23,
+    "changedProductionJava": [
+      "app/src/main/java/com/ethk3/novaonepro/r952/LongScaleSummaryR80.java",
+      "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/CheckpointArtifactsR26.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/CheckpointRecoveryR335.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ColdRebirthR34.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputPinR30R1.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java"
+    ],
+    "commits": [
+      {
+        "commit": "d4cd551d8700083541ff9140c973a3295ba19256",
+        "subject": "Restore B05 exact replay, checkpoint, family and late-history owners"
+      },
+      {
+        "commit": "eafb01422e89023f4f5f3f253bef181f528885dd",
+        "subject": "Exercise B05 exact projection and evolution through Android leases"
+      },
+      {
+        "commit": "68f3d1eb484710668cc6cdcd024f08b3e39db339",
+        "subject": "Prove exact cold lineage and independent training with signed native cases"
+      },
+      {
+        "commit": "bfc091993ec0ba02a1abbd0dee58814d28ca8162",
+        "subject": "Retain B04 signed live regressions on the B05 candidate"
+      },
+      {
+        "commit": "23688ea6893422fa332c4963f278a8cdef166b35",
+        "subject": "Prepare the original checkpoint migration before B05 device evidence"
+      },
+      {
+        "commit": "ecbd31b9a3ddccf55bb3f3749b2aea5eda22a66b",
+        "subject": "Repair B05 cold lineage numeric CAS and signed Android setup"
+      },
+      {
+        "commit": "1f468947b0830d61cfafb7954d36d0f8f4b9ad38",
+        "subject": "Read the durable B05 replay receipt and preserve its pin dependencies in the missing-input test"
+      },
+      {
+        "commit": "9b42643780d0b03c90306eda522be5fa26267037",
+        "subject": "Publish the existing report pressure completion signal atomically in B05 delivery"
+      }
+    ],
+    "cards": [
+      {
+        "id": "R344-025",
+        "title": "checkpoint引用缺556个对象，不能验证恢复闭包",
+        "status": "现场缺件",
+        "field": "678 个对象中确认缺 556 个，19 个本页未验。原件能否找回需逐哈希对库、档案或备份。",
+        "repair": [
+          "A14",
+          "A16"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/CheckpointArtifactsR26.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/CheckpointRecoveryR335.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-025",
+            "file": "b05-checkpoint-valid.json",
+            "sha256": "6a9b6f2e23716805cd1f34506614b1050ff0c8b7960b62421a713263e1ef92f2",
+            "bytes": 2118
+          },
+          {
+            "card": "R344-025",
+            "file": "b05-checkpoint-reject.json",
+            "sha256": "443f9f7cebc5167a8845ecd188440c27b78788c57b6f78b5de784ed6eedb901f",
+            "bytes": 970
+          },
+          {
+            "card": "R344-025",
+            "file": "b05-native.json",
+            "sha256": "2a5bd16ff950cddf37ca38c03847cf921671384fe2187ab0e80ad5153b704a8e",
+            "bytes": 40295
+          },
+          {
+            "card": "R344-025",
+            "file": "b05-native-checkpoint.log",
+            "sha256": "5881e7112438eb88ca4074caf256c5fcef4f24a0c9978790105e4edbbaf1cf63",
+            "bytes": 2679
+          },
+          {
+            "card": "R344-025",
+            "file": "b05-native-audit-pages.log",
+            "sha256": "106fa3041c7e0913f998e5cad2ef8b11caa7ede3298b78b54592ba7bc75a82db",
+            "bytes": 17616
+          },
+          {
+            "card": "R344-025",
+            "file": "b05-native-cold-lineage.log",
+            "sha256": "31e5a8bb184936e564b7cb0ef3d6cd273766e0b6395316f96fe70443f5908182",
+            "bytes": 3153
+          },
+          {
+            "card": "R344-025",
+            "file": "b05-native-independent-train.log",
+            "sha256": "1d0561aa50a90b111b23cf2792d021419686cd4793ae981ae73756c527846069",
+            "bytes": 2667
+          }
+        ]
+      },
+      {
+        "id": "R344-026",
+        "title": "R27固定输入未进入进化cache，导致多消费者等待",
+        "status": "现场阻塞",
+        "field": "r27-evolution 明确等待 r27-replay-dataset 的固定 pin；RUNNING 的回放任务未证明消费者可读。",
+        "repair": [
+          "A15"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputPinR30R1.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-026",
+            "file": "b05-fixed-input-valid.json",
+            "sha256": "dd69fdf082da88d673f3bf2508c4351a60eabf27b9545005ba83c15a9c9c39f9",
+            "bytes": 1106
+          },
+          {
+            "card": "R344-026",
+            "file": "b05-fixed-input-reject.json",
+            "sha256": "31587e1570ca4a64c2c3121f671e131776f7e4399e913090b310b25e1e5cd375",
+            "bytes": 1023
+          },
+          {
+            "card": "R344-026",
+            "file": "b05-native.json",
+            "sha256": "2a5bd16ff950cddf37ca38c03847cf921671384fe2187ab0e80ad5153b704a8e",
+            "bytes": 40295
+          },
+          {
+            "card": "R344-026",
+            "file": "b05-native-pin.log",
+            "sha256": "5820193c0085373dca80fc913230e64491466f93c9b147ecb4f25ce4cffb10aa",
+            "bytes": 2657
+          },
+          {
+            "card": "R344-026",
+            "file": "b05-native-pin-refused.log",
+            "sha256": "37ef4707577012b7b5d3acb360ed4a497e7a779014fee13b73c3db627a77606a",
+            "bytes": 2613
+          }
+        ]
+      },
+      {
+        "id": "R344-027",
+        "title": "pin load原因被null合并，已存在投影仍重复写入",
+        "status": "现场阻塞",
+        "field": "需分别定位原件不存在、pin 不匹配和可读未发布；同一生产投影的重复写要用实际回读复核。",
+        "repair": [
+          "A15"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputPinR30R1.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-027",
+            "file": "b05-projection-reuse-valid.json",
+            "sha256": "32e800bb481eb429d738017afdfcadd6efa4408ce836b87d20340b08e144f756",
+            "bytes": 754
+          },
+          {
+            "card": "R344-027",
+            "file": "b05-projection-reuse-reject.json",
+            "sha256": "7ec2b20c4cdf0f93b19a2e66d50a65c1c66023168f594a6b6361d4af915c88a5",
+            "bytes": 1023
+          },
+          {
+            "card": "R344-027",
+            "file": "b05-native.json",
+            "sha256": "2a5bd16ff950cddf37ca38c03847cf921671384fe2187ab0e80ad5153b704a8e",
+            "bytes": 40295
+          },
+          {
+            "card": "R344-027",
+            "file": "b05-native-pin.log",
+            "sha256": "5820193c0085373dca80fc913230e64491466f93c9b147ecb4f25ce4cffb10aa",
+            "bytes": 2657
+          },
+          {
+            "card": "R344-027",
+            "file": "b05-native-pin-refused.log",
+            "sha256": "37ef4707577012b7b5d3acb360ed4a497e7a779014fee13b73c3db627a77606a",
+            "bytes": 2613
+          }
+        ]
+      },
+      {
+        "id": "R344-028",
+        "title": "50个旧ABI候选停训且冷重生未产出",
+        "status": "现场阻塞",
+        "field": "存在被旧数值 ABI 阻断的父代，r34_cold_rebirth=0。schema 可用尚未形成新流。",
+        "repair": [
+          "A14",
+          "A16",
+          "A20"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/ColdRebirthR34.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-028",
+            "file": "field211-b05-family-resume-valid.json",
+            "sha256": "d0aef11bc8ae3c6af741bfc323ef446fade71c7df080ee44d489dfc01f7cf472",
+            "bytes": 3106
+          },
+          {
+            "card": "R344-028",
+            "file": "field211-b05-family-resume-reject.json",
+            "sha256": "ae04ddda07bb43798e60cf4ca97e12c3142073b1ff43641278d73a7649a682a3",
+            "bytes": 1043
+          },
+          {
+            "card": "R344-028",
+            "file": "b05-native.json",
+            "sha256": "2a5bd16ff950cddf37ca38c03847cf921671384fe2187ab0e80ad5153b704a8e",
+            "bytes": 40295
+          },
+          {
+            "card": "R344-028",
+            "file": "b05-native-family-killed.log",
+            "sha256": "32c735453657978015cb760a583053996bec25664ed4a375ea2a86e8e94f4048",
+            "bytes": 2185
+          },
+          {
+            "card": "R344-028",
+            "file": "b05-native-family-resumed.log",
+            "sha256": "87c47b837d92bc998e5ce18b915c998668f41600e8cbd963bd5811039fc5221a",
+            "bytes": 2781
+          },
+          {
+            "card": "R344-028",
+            "file": "b05-native-family-refused.log",
+            "sha256": "ad407ab70555b0edb60b3a0fc566cd0b2201ab55a7fc685cbd6f30eec1cddf61",
+            "bytes": 2400
+          },
+          {
+            "card": "R344-028",
+            "file": "b05-native-cold-lineage.log",
+            "sha256": "31e5a8bb184936e564b7cb0ef3d6cd273766e0b6395316f96fe70443f5908182",
+            "bytes": 3153
+          }
+        ]
+      },
+      {
+        "id": "R344-029",
+        "title": "长期摘要因真实期号gap变INVALID_SOURCE",
+        "status": "待针对性复测",
+        "field": "存在长期摘要历史与真实缺口，现役原件不证明跨缺口有效，需分段重放和新样本核验。",
+        "repair": [
+          "A09",
+          "A15"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/r952/LongScaleSummaryR80.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-029",
+            "file": "b05-continuous-epoch-valid.json",
+            "sha256": "d386e268e997cbdb5daa3c035761e209f22fd59c40cb50b4a1dca14d42f7af1e",
+            "bytes": 1034
+          },
+          {
+            "card": "R344-029",
+            "file": "b05-continuous-epoch-reject.json",
+            "sha256": "9088f38b3b527908f00f2179b03176ea4a82ecf4ee999196271528cca8777383",
+            "bytes": 623
+          },
+          {
+            "card": "R344-029",
+            "file": "b05-native.json",
+            "sha256": "2a5bd16ff950cddf37ca38c03847cf921671384fe2187ab0e80ad5153b704a8e",
+            "bytes": 40295
+          },
+          {
+            "card": "R344-029",
+            "file": "b05-native-epoch.log",
+            "sha256": "109b6d9c46cff536c6fbe7fce444b9e56f4e76b4d8a61dee295821f276b66078",
+            "bytes": 2632
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "batch": "B06",
+    "version": 577311262,
+    "tag": "r34.2-B07-26ce7a21062e",
+    "commit": "26ce7a21062e3b5e2b7755317184db90d716713a",
+    "precedingCommit": "9b42643780d0b03c90306eda522be5fa26267037",
+    "tree": "4bb126f2fa342c5fa2accf786e897e23b9abd4fa",
+    "apkSha256": "ebb0d5b5ae5544945133b6c52f919b8980ef46c1ebb223cec9b7a678612be3e6",
+    "signer": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+    "ciRun": "47092163315",
+    "publishedAt": "2026-12-03T12:57:48Z",
+    "transport": "B07",
+    "engineering": "CURRENT_BATCH_SIGNED_ENGINEERING_ONLY",
+    "physical24h": "NOT_RUN_BY_PACKAGER",
+    "physical72h": "NOT_RUN_BY_PACKAGER",
+    "natural": "NOT_PROVEN_BY_PACKAGING",
+    "policy": {
+      "policyCommit": "7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6",
+      "policyPath": "construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4",
+      "policyRevision": 4,
+      "policySha256": "22219aa03462a3920b47b7f1cfce93d2a8feed444803abce46aff3cfcc7c7d98",
+      "previousAcceptanceSha256": "72de5adce8d40b8554fc5b6135177a8bfb337d556159ac3675e675b1ab6c22d2",
+      "repairBatch": "B06",
+      "report220Sha256": "adbeffd5ebae9305cfbd2057589d882448bbf04a94e11e984eecf71bd3ca30bf",
+      "schema": "R344_STRICT_EXECUTION_BINDING_4"
+    },
+    "deliverySha256": "f09eb32ea998ed232dc51de81d932148ef222af0d278ed8382aebee812b944cd",
+    "ciReceiptSha256": "654eef83673e751349d0c9a37cbcb647b94c79af798ce4fbef21035110f6fbd5",
+    "archive": {
+      "bytes": 95669223,
+      "file": "engineering-originals.zip",
+      "scope": "SOURCE_BOUND_BATCH_ENGINEERING_ORIGINALS",
+      "sha256": "0a467c5ff76670a4c883026195b3f0acbf06e17b498808b45e08f331af5fd601"
+    },
+    "caseReceiptSha256": "339c04905dd83b9ff322e62289cf45c0bcb53a70456bf3e77fc4dce7cf55715e",
+    "verifiedReferenceCount": 20,
+    "changedPathCount": 20,
+    "changedProductionJava": [
+      "app/src/main/java/com/ethk3/novaonepro/ResearchLearningContinuityR912.java",
+      "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
+      "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java",
+      "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java"
+    ],
+    "commits": [
+      {
+        "commit": "d37e93248e0551b8b18c518c9c35a986b4cb9b1a",
+        "subject": "R344-030 and R344-031 preserve exact training admission and reserve checkpoint submission time"
+      },
+      {
+        "commit": "224e1294cb053486029b0c7b90328763e8bd44b2",
+        "subject": "Bind B06 work to accepted B05 and prepare release version 577311256"
+      },
+      {
+        "commit": "ee80cf1e88f4aef7ae06b1751f52906b74794a00",
+        "subject": "Exercise B06 historical recovery and true Android feature-page interruption through the signing harness"
+      },
+      {
+        "commit": "12d9d150490eb42b22756ae6c5a96fa3d025db76",
+        "subject": "Compile B06 historical AST atom checks against the production graph type"
+      },
+      {
+        "commit": "8b06cd2542fdec558976cd86643f92c1f53e5875",
+        "subject": "Trace original TRAIN admission and verify exact expert models and invalid lineage readbacks"
+      },
+      {
+        "commit": "6da4ec6300817da3113b0a2ed0f057a8bd9e3f40",
+        "subject": "Run all inherited B05 case owners on the same B06 signed candidate"
+      },
+      {
+        "commit": "d4ae0de16634a703aa5fb18e10b279ed7d2becec",
+        "subject": "Bind B06 fixed-input Android fixtures to the verified atom catalog"
+      },
+      {
+        "commit": "7923981da97cc4035c3cf73e0e1f8450f40ceb20",
+        "subject": "Verify the archived pinned features stay unchanged and refuse target-period leakage"
+      },
+      {
+        "commit": "a3f979c24d278655e071c49efb786d4b681b09f1",
+        "subject": "Prepare B06 candidate 577311257 for the archived successor acceptance scope"
+      },
+      {
+        "commit": "d6f8a68bb3cd6e31cf2368aa0a36b40862137fca",
+        "subject": "Replay the two original waiting training successors against their exact archive bytes"
+      },
+      {
+        "commit": "d4d6c7883c9465d87d2d268475f29333a25f8a96",
+        "subject": "Repair B06 Android queue setup, platform compatibility, and real SQLite interruption evidence"
+      },
+      {
+        "commit": "4df2d269f794f9c53a98852cf75c3d4f57fe1b10",
+        "subject": "Mirror the accepted runtime health and recent-history fixture in the B06 owner test"
+      },
+      {
+        "commit": "2f72ca829a9215c84f25b486e028111a073e5c80",
+        "subject": "B06 retain the first committed TRAIN claims and observable owner state for 258"
+      },
+      {
+        "commit": "d7067eb19f3f7df8d300f2493dc4f9a21a000778",
+        "subject": "B06 recover TRAIN on real queue refusal and credit only durably committed work"
+      },
+      {
+        "commit": "6b52b721af6f72ef7af9dd2d0275f7329fbe433a",
+        "subject": "Bind B06 pressure relief to the exact observed writer sample"
+      },
+      {
+        "commit": "0799c17757ad6536f5d862f839abd30ba0f80238",
+        "subject": "B06 restore sufficient pre-cutoff history for normal runtime owner acceptance"
+      },
+      {
+        "commit": "cd9199a6c87e1fd7b886ba1677349ad6cbf32c65",
+        "subject": "B06 observe first committed TRAIN claims without altering the critical schema fingerprint"
+      },
+      {
+        "commit": "83359b51430446a8eb97d630c2babe8e8d68cc4b",
+        "subject": "B06 record bounded startup health for the same scheduler owner"
+      },
+      {
+        "commit": "05e09c2bf3319f0bd67704c9abd671f905086714",
+        "subject": "B06 reopen the migration journal before timing real TRAIN resource availability"
+      },
+      {
+        "commit": "26ce7a21062e3b5e2b7755317184db90d716713a",
+        "subject": "B06 initialize and reopen original Health writer dependencies before isolated TRAIN"
+      }
+    ],
+    "cards": [
+      {
+        "id": "R344-030",
+        "title": "第五条现代TRAIN误终止不在现有恢复白名单",
+        "status": "现场未收敛",
+        "field": "7 个训练任务保留 5 条原失败，只有 2 条继任；原失败应保留，其余 3 个逐一核查隔离、输入和恢复资格。",
+        "repair": [
+          "A17"
+        ],
+        "batchChangedFilesMatchingCard": [],
+        "originals": [
+          {
+            "card": "R344-030",
+            "file": "b06-exact-rule-valid.json",
+            "sha256": "bffca78856eb4fcb6c29de8e2f16caf1a7a6eaa5c7cf0089afd0066c40cd235f",
+            "bytes": 5448
+          },
+          {
+            "card": "R344-030",
+            "file": "b06-exact-rule-reject.json",
+            "sha256": "07b9687d048ed98531486f92d6a17e5d8e61d7de203f989a7eba785a99707e7b",
+            "bytes": 568
+          },
+          {
+            "card": "R344-030",
+            "file": "b06-native.json",
+            "sha256": "7545433050b726867d4d866946bb799dcff22f9aa7b9f7ab608ab9180dfa9280",
+            "bytes": 49822
+          },
+          {
+            "card": "R344-030",
+            "file": "b06-historical-input.json",
+            "sha256": "eb0a542e9fc5d9c980aa845c61563162ddbfb9474516add2ddf494e0e46f96b2",
+            "bytes": 2806
+          },
+          {
+            "card": "R344-030",
+            "file": "b06-native-rule.log",
+            "sha256": "b440eda125c6d1234076b07e5e2867a70013c4643e8d0fde63c488593c6c7e44",
+            "bytes": 4112
+          }
+        ]
+      },
+      {
+        "id": "R344-031",
+        "title": "已恢复现代TRAIN新任务attempt0，现有轮转未形成完整训练",
+        "status": "现场未收敛",
+        "field": "两条继任中 WAIT_INPUT 与 PENDING 各一。5 条协议未产出开发回执；快训无端到端证据。",
+        "repair": [
+          "A17",
+          "A18",
+          "A19"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/ResearchLearningContinuityR912.java",
+          "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
+          "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java",
+          "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-031",
+            "file": "field211-b06-train-lineage-valid.json",
+            "sha256": "df3314c80a3687c333d9292c9a72e39d705166e9837006e9b91655912fa70e56",
+            "bytes": 31220
+          },
+          {
+            "card": "R344-031",
+            "file": "field211-b06-train-lineage-reject.json",
+            "sha256": "e8694566f12f3edc86e237dce91ebc2c55089fa297c025b7fe29e71832e91501",
+            "bytes": 2254
+          },
+          {
+            "card": "R344-031",
+            "file": "b06-native.json",
+            "sha256": "7545433050b726867d4d866946bb799dcff22f9aa7b9f7ab608ab9180dfa9280",
+            "bytes": 49822
+          },
+          {
+            "card": "R344-031",
+            "file": "b06-historical-input.json",
+            "sha256": "eb0a542e9fc5d9c980aa845c61563162ddbfb9474516add2ddf494e0e46f96b2",
+            "bytes": 2806
+          },
+          {
+            "card": "R344-031",
+            "file": "b06-native-kernels.log",
+            "sha256": "9e57e1b995fa0d1aa538e06ca225d7f8ef731e4e9003cd4e330094f068673e54",
+            "bytes": 6767
+          },
+          {
+            "card": "R344-031",
+            "file": "b06-native-owner.log",
+            "sha256": "5bad04140fecf7312372d5ecaa6b2794d9c5182ff3362c7fc1a1c66f1b45201b",
+            "bytes": 78917
+          },
+          {
+            "card": "R344-031",
+            "file": "b06-native-expert.log",
+            "sha256": "a35629dfe4ae38f9b43d25e8cdcd40ab8d889aa055b429e0ffdbc611aeedd8de",
+            "bytes": 3432
+          },
+          {
+            "card": "R344-031",
+            "file": "b06-native-lineage-refusals.log",
+            "sha256": "81d2d3ee1009646972544e99aa8c4029467b9ecc90e71162b374b6e512af6141",
+            "bytes": 2472
+          },
+          {
+            "card": "R344-031",
+            "file": "b06-native-kill-before.log",
+            "sha256": "17a10175c0caf3b3c6817a434b36ff823cb4f2cd9ddcc86258063864874d6e72",
+            "bytes": 2095
+          },
+          {
+            "card": "R344-031",
+            "file": "b06-native-kill-after.log",
+            "sha256": "08e9ab64b6027a1a3852ee087038ad319ffe389682fa890be4ce5e710f7224ab",
+            "bytes": 1997
+          },
+          {
+            "card": "R344-031",
+            "file": "b06-native-restart.log",
+            "sha256": "97250949078ff231cd6f8673029d5ea1a47bf769b771f65976d68abfb64870b3",
+            "bytes": 3210
+          },
+          {
+            "card": "R344-031",
+            "file": "b06-native-continuous.log",
+            "sha256": "b9d6616942a313dadd42a000e0ccafab4f7ffc971b75ca84f6965c6346997b4f",
+            "bytes": 3066
+          },
+          {
+            "card": "R344-031",
+            "file": "b06-native-rule.log",
+            "sha256": "b440eda125c6d1234076b07e5e2867a70013c4643e8d0fde63c488593c6c7e44",
+            "bytes": 4112
+          },
+          {
+            "card": "R344-031",
+            "file": "b06-native-archived-successors.log",
+            "sha256": "9847d753ad6dbd4b4d037f18b2ffffddcf8ac048a30f1ab01fedcc513335ebfc",
+            "bytes": 5323
+          },
+          {
+            "card": "R344-031",
+            "file": "b06-historical-successors.json",
+            "sha256": "df912bbf401254565aeba07e4e5aa726fdb7c5725ca51665c37b51dc57bbc5a5",
+            "bytes": 4423
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "batch": "B07",
+    "version": 577311268,
+    "tag": "r34.2-B08-15c268b6f8a4",
+    "commit": "15c268b6f8a4fbb2325d725c6c38e20440d928f2",
+    "precedingCommit": "26ce7a21062e3b5e2b7755317184db90d716713a",
+    "tree": "9a183e7bab421b1739235b845dc0a61d94de79d6",
+    "apkSha256": "770fbe4d11726a348d52e04e1bd02ba52dc8b5b8bef9c094a32e3822a5b0c27f",
+    "signer": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+    "ciRun": "47158586910",
+    "publishedAt": "2026-12-03T19:29:57Z",
+    "transport": "B08",
+    "engineering": "CURRENT_BATCH_SIGNED_ENGINEERING_ONLY",
+    "physical24h": "NOT_RUN_BY_PACKAGER",
+    "physical72h": "NOT_RUN_BY_PACKAGER",
+    "natural": "NOT_PROVEN_BY_PACKAGING",
+    "policy": {
+      "policyCommit": "7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6",
+      "policyPath": "construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4",
+      "policyRevision": 4,
+      "policySha256": "22219aa03462a3920b47b7f1cfce93d2a8feed444803abce46aff3cfcc7c7d98",
+      "previousAcceptanceSha256": "05958ec4e512abb1bc068e95e816aa2d34c668ae59a59fe41cc1ad132ad89ad2",
+      "repairBatch": "B07",
+      "report220Sha256": "adbeffd5ebae9305cfbd2057589d882448bbf04a94e11e984eecf71bd3ca30bf",
+      "schema": "R344_STRICT_EXECUTION_BINDING_4"
+    },
+    "deliverySha256": "94a219d5d3c90d95df5ac9b8bce523a6f276540dc174601762df7ea537a03843",
+    "ciReceiptSha256": "f55a916194e33d4954977063e32546bce13ce3daa85a029fd5ebb1982dc0b35d",
+    "archive": {
+      "bytes": 96059834,
+      "file": "engineering-originals.zip",
+      "scope": "SOURCE_BOUND_BATCH_ENGINEERING_ORIGINALS",
+      "sha256": "c4c826989c553b04bb62871ce7f5315d701cee31fb693c4df8953b2c9515b5ed"
+    },
+    "caseReceiptSha256": "ffeb4186f5e98851cfc3e76464d6b3dae2a87979c0628046874d26ed9db8a4ba",
+    "verifiedReferenceCount": 29,
+    "changedPathCount": 28,
+    "changedProductionJava": [
+      "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java",
+      "app/src/main/java/com/ethk3/novaonepro/r952/MutationGraphCP12.java",
+      "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomPublicationStoreR31.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomWorldR27.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/FamilyRegistryR26.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/FoundryCampaignR26.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportObjectIndexR30.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchConsumptionStoreR31.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java"
+    ],
+    "commits": [
+      {
+        "commit": "db5331c2e233a79e115ab0dbe2e9989241ee7030",
+        "subject": "Prepare B07 version 577311263 from accepted B06"
+      },
+      {
+        "commit": "accb5ef3172bd3d2ad646eedec91c6383a498614",
+        "subject": "B07 recover exact referenced graph atoms and reserve the original rolling writer budget"
+      },
+      {
+        "commit": "8c8c7e79ae9cd44bcac5377614032f454e471e5a",
+        "subject": "B07 persist typed donor comparisons and validate them inside the original atom publication writer"
+      },
+      {
+        "commit": "7277f46ba7f44e00e2cad11fe859e9bc77488c9f",
+        "subject": "B07 verify original F23 source and expose capability-specific evidence in the existing report"
+      },
+      {
+        "commit": "b866763e4c194b6b7c7879c00b7ad6c43ce94bd5",
+        "subject": "B07 link generated rules to their development inputs and exercise signed evolution paths"
+      },
+      {
+        "commit": "3b7449ab7e5f9bda2501e56621638aef0edb5f75",
+        "subject": "B07 resolve the rolling fixture settlement table constants"
+      },
+      {
+        "commit": "7e99a1d175d9d3100e80c8a0db93b12e4d85a4f7",
+        "subject": "B07 exercise original typed induction, temporal cutoffs and capability evidence boundaries"
+      },
+      {
+        "commit": "04e021705bf6bd2287d29119a55854e32346d5fe",
+        "subject": "B07 run and bind same-APK evolution originals and prior training device regressions"
+      },
+      {
+        "commit": "79dc13c82b8b95c1b0c214da379ca498cd4bc54d",
+        "subject": "B07 compare real rolling writer deaths at six boundaries with identical uninterrupted input"
+      },
+      {
+        "commit": "0d28b5d1173ace680ec15a317f0adad4f96fd32f",
+        "subject": "B07 preserve the legal birth metadata on the original F23 foundry model and reopen its numerical checkpoint"
+      },
+      {
+        "commit": "d12528c4d1d597e74d6bb41f6ad7adfa96bb5bb1",
+        "subject": "B07 reopen the real graph classification and compile its parameter-only counterexample"
+      },
+      {
+        "commit": "97f50572cdbd716eba5c5b888ddefdb4bb5973fe",
+        "subject": "B07 R344-032 verify both archived graph bindings before mutation and replay"
+      },
+      {
+        "commit": "fa6a089163fc1b593a2b5d429afe38d54a1e9d80",
+        "subject": "B07 use the chronological prediction input and await the original writer and action receipts on device"
+      },
+      {
+        "commit": "4093f5fac97228a5562c4a71e4e28495c502bbc2",
+        "subject": "B07 R344-032/034 reject an unbound frozen parent and preserve process-local files during rolling control copy"
+      },
+      {
+        "commit": "001a606dd55e18d63839f255fdc43a9fb08eaada",
+        "subject": "B07 original version transaction for device verification of the parent refusal and rolling recovery"
+      },
+      {
+        "commit": "f77d38c25f016caf82ca75c4c7c68a1e12e948e8",
+        "subject": "B07 restore the named engineering handoff from an actual learned parent, model, task and receipt"
+      },
+      {
+        "commit": "15c268b6f8a4fbb2325d725c6c38e20440d928f2",
+        "subject": "B07 R344-034 clone only the closed database and verified training inputs for the rolling control"
+      }
+    ],
+    "cards": [
+      {
+        "id": "R344-032",
+        "title": "多机制实现存在但不能把参数变体或family标签算新算法",
+        "status": "部分运行",
+        "field": "有历史独立家族提案与尝试。6 个现代候选无父 ID，R26 的 10 个结构事件没有研究接纳。",
+        "repair": [
+          "A16",
+          "A20",
+          "A21"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java",
+          "app/src/main/java/com/ethk3/novaonepro/r952/MutationGraphCP12.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-032",
+            "file": "field211-b07-creation-routes-valid.json",
+            "sha256": "a812f0adf9064864ba49b35add102b2d2a60a648740324706eb7acc53437f191",
+            "bytes": 12604
+          },
+          {
+            "card": "R344-032",
+            "file": "field211-b07-creation-routes-reject.json",
+            "sha256": "f49a0e2e6275604b86e667c7c36843792cda6e35f85314a75308ff8758206fa7",
+            "bytes": 12604
+          },
+          {
+            "card": "R344-032",
+            "file": "b07-native.json",
+            "sha256": "cb2fc3af38ecd12404706dede67713a951bc0736699ecaace31c41529dcfd949",
+            "bytes": 105366
+          },
+          {
+            "card": "R344-032",
+            "file": "b07-native-graph.log",
+            "sha256": "7a6a67d6494a28d29014e274394c4c7ab6b559d08824ed6cd95e88f1c8e22af4",
+            "bytes": 5509
+          },
+          {
+            "card": "R344-032",
+            "file": "b07-native-graph-refusal.log",
+            "sha256": "53c3663dcb84f5896577f42efc9166ce93915d6a20f8a2f9b1d2d1b006c2cf10",
+            "bytes": 2179
+          },
+          {
+            "card": "R344-032",
+            "file": "b07-native-transfer.log",
+            "sha256": "675ffd24aaa4474abe8005534af71adfdc69d61af438fe27443f49af047f2e60",
+            "bytes": 4692
+          }
+        ]
+      },
+      {
+        "id": "R344-033",
+        "title": "typed rule代码存在但无供体迁移验证闭环且供体次数未知",
+        "status": "证据不足",
+        "field": "类型化规则有源码和工程例；现场未见规则→后续独立受体→消费回执的完整链。",
+        "repair": [
+          "A21",
+          "A22"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomPublicationStoreR31.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomWorldR27.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchConsumptionStoreR31.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-033",
+            "file": "b07-typed-transfer-valid.json",
+            "sha256": "f3bf458d7b4ee97a9118034b6acd58b90922ee948b9abbb659d90de540318973",
+            "bytes": 5583
+          },
+          {
+            "card": "R344-033",
+            "file": "b07-typed-transfer-reject.json",
+            "sha256": "239cad22fc0eab58a9b868f8dd56ee6c9958a08041822a00e6e21f37424cebb6",
+            "bytes": 5583
+          },
+          {
+            "card": "R344-033",
+            "file": "b07-native.json",
+            "sha256": "cb2fc3af38ecd12404706dede67713a951bc0736699ecaace31c41529dcfd949",
+            "bytes": 105366
+          },
+          {
+            "card": "R344-033",
+            "file": "b07-native-transfer.log",
+            "sha256": "675ffd24aaa4474abe8005534af71adfdc69d61af438fe27443f49af047f2e60",
+            "bytes": 4692
+          }
+        ]
+      },
+      {
+        "id": "R344-034",
+        "title": "旧在线更新44真实存在，现代rolling停在dev receipt前置",
+        "status": "现场阻塞",
+        "field": "35 个滚动结算事件，开发回执、滚动版本、优化步骤和冻结发布均为 0。",
+        "repair": [
+          "A12",
+          "A19",
+          "A26"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-034",
+            "file": "b07-rolling-valid.json",
+            "sha256": "21cae1dcb6e8b9a0a602c77efcefe7fb1879df9142f11f793c837ec4e6fd51f8",
+            "bytes": 39230
+          },
+          {
+            "card": "R344-034",
+            "file": "b07-rolling-reject.json",
+            "sha256": "50a145757f3f5d88cdc60385f1dd0c5fcae78caadfc13eee341a9431d0562465",
+            "bytes": 39230
+          },
+          {
+            "card": "R344-034",
+            "file": "b07-native.json",
+            "sha256": "cb2fc3af38ecd12404706dede67713a951bc0736699ecaace31c41529dcfd949",
+            "bytes": 105366
+          },
+          {
+            "card": "R344-034",
+            "file": "b07-native-rolling.log",
+            "sha256": "4b0a59699641ea7c4aa13c6d804c4eff51c715d44c7e18fd8d75b81e924af1ed",
+            "bytes": 3113
+          },
+          {
+            "card": "R344-034",
+            "file": "b07-native-roll-input.log",
+            "sha256": "6287eb95880dad50c5ef423a6bc0ebb3afe07c284cf2a00d2be0746dda4d5614",
+            "bytes": 3216
+          },
+          {
+            "card": "R344-034",
+            "file": "b07-native-roll-control-copy.log",
+            "sha256": "c6f7f8d6b6e6d22e94bd3156e940a39a4b9298436a2c4ed6dfae2088fe33dd8d",
+            "bytes": 2747
+          },
+          {
+            "card": "R344-034",
+            "file": "b07-native-feature-prepared.log",
+            "sha256": "e0eab68eb2519800e52fc9ad2f7b8d43470968a911df51b6e987887d8bec9117",
+            "bytes": 2684
+          },
+          {
+            "card": "R344-034",
+            "file": "b07-native-feature-precommit.log",
+            "sha256": "cca2f34130b621773a7ff687e451b33b871dd672956372b18beae90fefb2a555",
+            "bytes": 2725
+          },
+          {
+            "card": "R344-034",
+            "file": "b07-native-feature-committed.log",
+            "sha256": "9c845f4aced9a278ff36a84c1f49334b0b63996e8851318ffd34682bdbf32e79",
+            "bytes": 3262
+          },
+          {
+            "card": "R344-034",
+            "file": "b07-native-training-prepared.log",
+            "sha256": "7636343ee360618f177a224b4a8e790457b17fa53c5d05beb2d48104d3f646b6",
+            "bytes": 2772
+          },
+          {
+            "card": "R344-034",
+            "file": "b07-native-training-precommit.log",
+            "sha256": "65e096a5e55e72f7aa16f4977a30f804327ca46684781354497c0fc835d1e8d4",
+            "bytes": 2813
+          },
+          {
+            "card": "R344-034",
+            "file": "b07-native-training-committed.log",
+            "sha256": "44b3ff98689c79529f4a4a092d9f47961e865f56902b08085ca37d7e8dc1b87d",
+            "bytes": 4955
+          },
+          {
+            "card": "R344-034",
+            "file": "b07-native-roll-reopen.log",
+            "sha256": "64d6e92ea49db72f5ac3c0aee9c0dc07b826c1d582c59d3fc7b6b49e5ae4da5d",
+            "bytes": 6826
+          },
+          {
+            "card": "R344-034",
+            "file": "b07-native-roll-control.log",
+            "sha256": "76eb7fa81391957511bc86632d124609a1a1df2bf5c61149328b9f77de417724",
+            "bytes": 5144
+          }
+        ]
+      },
+      {
+        "id": "R344-035",
+        "title": "静态82能力已实现不等于实训；F23原教师绑定真实缺失",
+        "status": "现场缺依赖",
+        "field": "81/82 静态可执行，F23 缺原教师。模型调用与十位置概率面无本次证据。",
+        "repair": [
+          "A20",
+          "A22"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/FamilyRegistryR26.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/FoundryCampaignR26.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportObjectIndexR30.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-035",
+            "file": "b07-original-teacher-valid.json",
+            "sha256": "12c6e9a967e0d990b2f23aa53b47429ea16266c9924446b3420acf23b35704ed",
+            "bytes": 5339
+          },
+          {
+            "card": "R344-035",
+            "file": "b07-original-teacher-reject.json",
+            "sha256": "0fd4c49456be47cfaf982b6c0f3ece2e03456656cab4bd3377d4f78158e7605b",
+            "bytes": 5339
+          },
+          {
+            "card": "R344-035",
+            "file": "b07-native.json",
+            "sha256": "cb2fc3af38ecd12404706dede67713a951bc0736699ecaace31c41529dcfd949",
+            "bytes": 105366
+          },
+          {
+            "card": "R344-035",
+            "file": "b07-native-teacher.log",
+            "sha256": "73bbf3c72f911e69c41fff741d7ecc5aaf7bffbcc6de9801bb6aec530923c491",
+            "bytes": 3374
+          },
+          {
+            "card": "R344-035",
+            "file": "b07-native-foundry.log",
+            "sha256": "6e9347eea4b81826671eac310e047e241f3f80f966f5db05886ce88b38451431",
+            "bytes": 2716
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "batch": "B08",
+    "version": 577311274,
+    "tag": "r34.2-B09-06c89558eae6",
+    "commit": "06c89558eae6c310cde5d1dd393a923b60a2d898",
+    "precedingCommit": "15c268b6f8a4fbb2325d725c6c38e20440d928f2",
+    "tree": "fc261a2852252aa780571665fe5b56aeea580dc8",
+    "apkSha256": "d64764d99f7f8a7a4d1b2067673448ddcbad3c96cc59129db7a9d0039b0d6169",
+    "signer": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+    "ciRun": "47244818428",
+    "publishedAt": "2026-12-04T03:13:49Z",
+    "transport": "B09",
+    "engineering": "CURRENT_BATCH_SIGNED_ENGINEERING_ONLY",
+    "physical24h": "NOT_RUN_BY_PACKAGER",
+    "physical72h": "NOT_RUN_BY_PACKAGER",
+    "natural": "NOT_PROVEN_BY_PACKAGING",
+    "policy": {
+      "policyCommit": "7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6",
+      "policyPath": "construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4",
+      "policyRevision": 4,
+      "policySha256": "22219aa03462a3920b47b7f1cfce93d2a8feed444803abce46aff3cfcc7c7d98",
+      "previousAcceptanceSha256": "5f24961cb6d1401c50e05a7f8c80731fd868851310ccce089b2987c1c8482e80",
+      "repairBatch": "B08",
+      "report220Sha256": "adbeffd5ebae9305cfbd2057589d882448bbf04a94e11e984eecf71bd3ca30bf",
+      "schema": "R344_STRICT_EXECUTION_BINDING_4"
+    },
+    "deliverySha256": "86ae76a9f41e401944d557f3046fbfbb1c1a7c01b8ccfe748dca9685df11a9ba",
+    "ciReceiptSha256": "11181e6c3ab10caafa8ccba9296bb19d71ec7abe6b20aa870777208e3e4d246c",
+    "archive": {
+      "bytes": 105000887,
+      "file": "engineering-originals.zip",
+      "scope": "SOURCE_BOUND_BATCH_ENGINEERING_ORIGINALS",
+      "sha256": "592c9963cb54952f14da2e4cdbf04c9968f7266388b2f9b73435525b03504a30"
+    },
+    "caseReceiptSha256": "5b8c3e72ef0f5e75b8730da8417297950fe250473a3b713f50f799c7aae026e5",
+    "verifiedReferenceCount": 42,
+    "changedPathCount": 35,
+    "changedProductionJava": [
+      "app/src/main/java/com/ethk3/novaonepro/ChartsActivityR83.java",
+      "app/src/main/java/com/ethk3/novaonepro/ResearchTablesActivityR31.java",
+      "app/src/main/java/com/ethk3/novaonepro/ResearchVisualDataR82.java",
+      "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchActivityR30R1.java",
+      "app/src/main/java/com/ethk3/novaonepro/r952/ResearchChartViewR82.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetRuntimeR30.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ImprovementStoreR31.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/LegacyGenerationR26.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixResearchR30R1.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixSnapshotSU2.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixStoreSU2.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputContextR33.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchProvenanceGraphR30R1.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStudyTaskR30R1.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchTableAdaptersR30R1.java"
+    ],
+    "commits": [
+      {
+        "commit": "4536ddf8d8cf1d12ff3426da2f3f83e73cb5367f",
+        "subject": "B08 project R11 paired gains and R18 exact settlement receipts through existing read-only charts"
+      },
+      {
+        "commit": "234ca409a960f3c11b3f3bfccec9b5561d080c1f",
+        "subject": "Bind B08 version 269 to the verified B07 release using the existing version transaction"
+      },
+      {
+        "commit": "0aa82e180e0da80afce5b52a2716e6dadc2f6e08",
+        "subject": "B08 R344-039 count drawable samples and navigate actual table page offsets"
+      },
+      {
+        "commit": "1150626485cf17988e890051817f3b739b350b20",
+        "subject": "B08 run bound signed-device R11 and R18 projections with exact SQLite readbacks"
+      },
+      {
+        "commit": "d85781dbe5ab950c0249e6977b8097bda6dcd0a3",
+        "subject": "B08 bind subsequent budget observations and exercise actual table navigation"
+      },
+      {
+        "commit": "4f1444d0e7849eb96e819ce0d3c0771fee16ed5d",
+        "subject": "B08 measure the replay worker per object and collect original Android gallery evidence"
+      },
+      {
+        "commit": "ec4e0004682c0e6f902c2463b330dba67b6a295d",
+        "subject": "B08 bind signed gallery, navigation and operator-cost device candidate 270"
+      },
+      {
+        "commit": "9770722e1e75caf71868402212f9b4ba99e9baec",
+        "subject": "B08 exercise the original 18 research frames and the three-way typed matrix write"
+      },
+      {
+        "commit": "85fca173bd20a923427ac9d1d16ec25ff6d4d139",
+        "subject": "B08 bind observed data geometry to each screenshot and reopen cost-dependent frames"
+      },
+      {
+        "commit": "ec3d48d5e9e26b9da14152e41f2ea5dcc5d31ba5",
+        "subject": "B08 reopen the real ten-position optimizer, checkpoint, frozen model and probability surfaces"
+      },
+      {
+        "commit": "6606eab88c64b22077b3a281ffe18d2e49169da0",
+        "subject": "B08 verify subsequent family invocations through two original evolution birth transactions"
+      },
+      {
+        "commit": "607bc1c91186b42cb10f48e46b74f7ad2d037ce5",
+        "subject": "B08 bind SU2 matrix consumption to the checkpoint visible at each original freeze"
+      },
+      {
+        "commit": "3f50670580a9d285c122717e9bf6b0ae7e1fc3d1",
+        "subject": "B08 open the same application database on all three research pages and bound SU2 replay"
+      },
+      {
+        "commit": "fa6628681d4f18518cf47928e4980650e63ac1f9",
+        "subject": "B08 verify kind-specific geometry, stale callbacks and source dialogs on actual Android views"
+      },
+      {
+        "commit": "8a49faebb45136eadf3f5e8fad2b480c05c996bd",
+        "subject": "B08 verify ten I08 model calls against preregistered weights and the original pre-draw freeze"
+      },
+      {
+        "commit": "17902112035bf14edf565384d8c5b93d6181d7c9",
+        "subject": "B08 exercise elected F15 publication, pending freeze recovery and exact single-genome grading"
+      },
+      {
+        "commit": "e89bf70b47ead2527acbdc9b1a7e333549a7e49b",
+        "subject": "B08 bind all seven case readbacks, gallery PNGs and native log identities to packaging and publication"
+      },
+      {
+        "commit": "70d7d78bb5cbf98be58a9486410f4ab6f14ad11b",
+        "subject": "B08 verify positive and negative expert paired losses through the next generation on bounded SELECT inputs"
+      },
+      {
+        "commit": "ac98f6462ce9a7ad8dc75264188569714b611457",
+        "subject": "B08 recover the two observed 270 failures via original table migration and bounded writer admission retries"
+      },
+      {
+        "commit": "12d5c88ef1a5e3ae290d0c6fc4136d255d81506f",
+        "subject": "B08 retain independently reopened positive and refusal originals for each of the seven cards"
+      },
+      {
+        "commit": "b81984dfa4a228ebff3249d75ebbbdc5d5c25f63",
+        "subject": "B08 transact original signed candidate 577311271 after device recovery"
+      },
+      {
+        "commit": "db80e5467f50f5d5ade0b6ec5d31c2322ab1ca80",
+        "subject": "B08 preserve elected F15 factors when the optional explanation lacks warmup observations"
+      },
+      {
+        "commit": "8fdbab1a52f02485bffa89077b2ca93fb6181569",
+        "subject": "B08 use the SU2 migration owner once for its transitive publication schema"
+      },
+      {
+        "commit": "371449209d42d0b97cc35131ab9160fd1e248975",
+        "subject": "B08 verify original 3400-period F15 campaign, 1500-period calibration and bound genome provenance"
+      },
+      {
+        "commit": "cfe6d4c119dd2bcabe2bffb45711205925660d80",
+        "subject": "B08 roll back incompatible model ABI and training-boundary fixtures after verifying archived-reader rejections"
+      },
+      {
+        "commit": "8b8f457bf17ef50df3e192b786d604b4239a30a1",
+        "subject": "B08 count retained, source-attributed, filtered and displayed logical rows in one actual snapshot"
+      },
+      {
+        "commit": "2edf6e7097dc35e2d702ea45d9c1d45db5a6d3d5",
+        "subject": "B08 preserve readable legacy measure pages when original run attribution columns are unavailable"
+      },
+      {
+        "commit": "31bf76347697e5c7d75da70dc9dda72cbdb83122",
+        "subject": "B08 use original version transaction 577311272 for F15 and retained source receipts"
+      },
+      {
+        "commit": "b614e55eda7412c073b5ea10f2d43fc37206c551",
+        "subject": "B08 match Android checkpoint bindings at freeze, retain pending settlements and exercise a legal eight-genome campaign"
+      },
+      {
+        "commit": "edf0fd564e4934dc8dcfee7edb7641578746c9ee",
+        "subject": "B08 reopen retained, attributable and displayed counts for every signed gallery table"
+      },
+      {
+        "commit": "4716a4952577121bc12e7cbfe27cdc8e5cce2604",
+        "subject": "B08 apply original version transaction 577311273 to qualified checkpoint and population fixes"
+      },
+      {
+        "commit": "c4465a9271fe3e9c3d48319da2f58b42e99204bf",
+        "subject": "R344-039 render full logical table pages in bounded selectable sections"
+      },
+      {
+        "commit": "06c89558eae6c310cde5d1dd393a923b60a2d898",
+        "subject": "B08 allocate candidate 577311274 with the original version transaction"
+      }
+    ],
+    "cards": [
+      {
+        "id": "R344-036",
+        "title": "18研究能力无当前产消闭环，publication不等于model publication",
+        "status": "现场无当前产消",
+        "field": "R01—R18 的当前生产与消费均 0，AtomNet 已发布、已消费的模型数均 0。",
+        "repair": [
+          "A19",
+          "A22",
+          "A23",
+          "A24"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetRuntimeR30.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputContextR33.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStudyTaskR30R1.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-036",
+            "file": "b08-r344-036-originals.json",
+            "sha256": "f548b77cf2aeddd0d82579c2e1638f74c9b61b1884c107a40b8d3c40c2c18249",
+            "bytes": 25249
+          },
+          {
+            "card": "R344-036",
+            "file": "b08-projections.json",
+            "sha256": "0b8188f5444eb91293c52dfa0c1db13d7637277eefe8ada93feaa18540c2fab0",
+            "bytes": 94288
+          },
+          {
+            "card": "R344-036",
+            "file": "b08-r344-036-valid.json",
+            "sha256": "4569949a397070e95fe6bbdb3d9e7a0cbaca0187adce2ca8330b417a9aab9f8e",
+            "bytes": 4642
+          },
+          {
+            "card": "R344-036",
+            "file": "b08-r344-036-reject.json",
+            "sha256": "7f13c9c98684c2d969d85d87879d1395544a30a043e4231d6d43d206bdcc49e7",
+            "bytes": 898
+          },
+          {
+            "card": "R344-036",
+            "file": "b08-native-atom.log",
+            "sha256": "379a0f68e2d80b8d28b69807ec56d3f47e83e3675b92cd148f4d10295919a087",
+            "bytes": 6841
+          },
+          {
+            "card": "R344-036",
+            "file": "b08-native-matrices.log",
+            "sha256": "38bc6a685ae63389bfd847de0f16d8d8203112b964c21cc20850af69216ca8ea",
+            "bytes": 14283
+          }
+        ]
+      },
+      {
+        "id": "R344-037",
+        "title": "研究建议到真实动作回执断链，不能靠显示或计数补完成",
+        "status": "现场无消费",
+        "field": "research_action_result_binding_cp12 为 0，缺处方实际改变下一步结构/预算的归因收据。",
+        "repair": [
+          "A12",
+          "A21",
+          "A24"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-037",
+            "file": "b08-r344-037-originals.json",
+            "sha256": "1c2a012b82d30986186c9b0939e4e96070e424180c9a01e2c6ca0ffcee98c3ce",
+            "bytes": 11505
+          },
+          {
+            "card": "R344-037",
+            "file": "b08-projections.json",
+            "sha256": "0b8188f5444eb91293c52dfa0c1db13d7637277eefe8ada93feaa18540c2fab0",
+            "bytes": 94288
+          },
+          {
+            "card": "R344-037",
+            "file": "field211-b08-next-use-valid.json",
+            "sha256": "f4571b8a06179beef517c9c6bb7f261f32f9d1eafce491ae3046412c53a7cdae",
+            "bytes": 8549
+          },
+          {
+            "card": "R344-037",
+            "file": "field211-b08-next-use-reject.json",
+            "sha256": "f98e9eb964989a1593dee20fa79aa61013f174d59c0123aa2168140872f820c6",
+            "bytes": 488
+          },
+          {
+            "card": "R344-037",
+            "file": "b08-native-allocation.log",
+            "sha256": "57662c4cd86768a9d1fef7365556930532b14766a6f14f13e0502efa95e61d9f",
+            "bytes": 8059
+          }
+        ]
+      },
+      {
+        "id": "R344-038",
+        "title": "20注册矩阵未产出；既有R952与长档案不得被删或混计",
+        "status": "现场无生产",
+        "field": "20 个注册类型静态可追踪，0 个有保留的生产快照。R952 的 50 个快照属于不同体系。",
+        "repair": [
+          "A23"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/LegacyGenerationR26.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixResearchR30R1.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixSnapshotSU2.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixStoreSU2.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStudyTaskR30R1.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-038",
+            "file": "b08-r344-038-originals.json",
+            "sha256": "56acd0e4e813823dacc9845e4501bbceeca5a894a3a5ae943e17809e732f4c37",
+            "bytes": 19869
+          },
+          {
+            "card": "R344-038",
+            "file": "b08-projections.json",
+            "sha256": "0b8188f5444eb91293c52dfa0c1db13d7637277eefe8ada93feaa18540c2fab0",
+            "bytes": 94288
+          },
+          {
+            "card": "R344-038",
+            "file": "b08-r344-038-valid.json",
+            "sha256": "d21e0b83538b93960bffbb41faf62fb163704c6ac1c15b4443910cb0ca4f8323",
+            "bytes": 6936
+          },
+          {
+            "card": "R344-038",
+            "file": "b08-r344-038-reject.json",
+            "sha256": "8c8f0b211cf929bc9b795cd00c7a042089011db3e6d17a1c25ea7387a791aa75",
+            "bytes": 670
+          },
+          {
+            "card": "R344-038",
+            "file": "b08-native-matrices.log",
+            "sha256": "38bc6a685ae63389bfd847de0f16d8d8203112b964c21cc20850af69216ca8ea",
+            "bytes": 14283
+          },
+          {
+            "card": "R344-038",
+            "file": "b08-native-su2.log",
+            "sha256": "e94595622e65497c90ea175cd13a524da22cbe26a01ad40c4de516e4b6eaf635",
+            "bytes": 2732
+          }
+        ]
+      },
+      {
+        "id": "R344-039",
+        "title": "历史图“有缓存行”不等于有真实可用图；既有8图应保全",
+        "status": "部分展示",
+        "field": "16 张逻辑表中 8 张有保留行，另 8 张为零。29 个旧面板与真机实际可画数分别核验。",
+        "repair": [
+          "A25"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/ChartsActivityR83.java",
+          "app/src/main/java/com/ethk3/novaonepro/ResearchTablesActivityR31.java",
+          "app/src/main/java/com/ethk3/novaonepro/ResearchVisualDataR82.java",
+          "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchActivityR30R1.java",
+          "app/src/main/java/com/ethk3/novaonepro/r952/ResearchChartViewR82.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchTableAdaptersR30R1.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-039",
+            "file": "b08-r344-039-originals.json",
+            "sha256": "1fdeb44caf4caa05e2b4e592e1bc8866340a0c934e99ca5728f676e641b40227",
+            "bytes": 37608
+          },
+          {
+            "card": "R344-039",
+            "file": "b08-projections.json",
+            "sha256": "0b8188f5444eb91293c52dfa0c1db13d7637277eefe8ada93feaa18540c2fab0",
+            "bytes": 94288
+          },
+          {
+            "card": "R344-039",
+            "file": "chart-ui-frames.jsonl",
+            "sha256": "af06e6cc004bc4ecf07527e7ed0bcd2190a8e7af2d226496ca6a6073b85df3ae",
+            "bytes": 95929
+          },
+          {
+            "card": "R344-039",
+            "file": "table-page-navigation.jsonl",
+            "sha256": "7e029f5c5c818360a8fbc768aeda49b9d5d3f43ecab565053c654a3cc3b188e0",
+            "bytes": 7785
+          },
+          {
+            "card": "R344-039",
+            "file": "chart-ui-frames-rejections.json",
+            "sha256": "222be2627e5fffdc4a219801d4cdea3a0ec3e90f518c723d7ebf32214e55126d",
+            "bytes": 8757
+          },
+          {
+            "card": "R344-039",
+            "file": "chart-ui-frames-historical.jsonl",
+            "sha256": "43ca786b1550673fcd112f60a3cb96cf5489d87104182b979fee506c6769bcd1",
+            "bytes": 96009
+          },
+          {
+            "card": "R344-039",
+            "file": "b08-native-gallery-current.log",
+            "sha256": "3294391655e9411a47f5df834865f90ad25fa24f666a823122020d1103008f43",
+            "bytes": 2923
+          },
+          {
+            "card": "R344-039",
+            "file": "b08-native-gallery-rejected.log",
+            "sha256": "972776841091a5e4ad11c6eb27ebc27f2e701f38b2e60e37167fa4687bb9cb6e",
+            "bytes": 2945
+          },
+          {
+            "card": "R344-039",
+            "file": "b08-native-chart-kinds.log",
+            "sha256": "cd9149259b5c002df2e9103ceff0e77cd2b677fb9a69234bb2872d3e1523d5ac",
+            "bytes": 4715
+          },
+          {
+            "card": "R344-039",
+            "file": "b08-native-table.log",
+            "sha256": "57bc9e58f24053e30723b324a4a2ea5119c67acc57323095d82bca9a8a1118c7",
+            "bytes": 7116
+          }
+        ]
+      },
+      {
+        "id": "R344-040",
+        "title": "R18成功结算仍无条件显示REAL缺证的投影缺陷",
+        "status": "待针对性复测",
+        "field": "R18 当前归属产消均 0；缺合法源行时无法判断手机正例显示，应以确定的影子与真实结算分别验证。",
+        "repair": [
+          "A24",
+          "A25"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchProvenanceGraphR30R1.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-040",
+            "file": "b08-r344-040-originals.json",
+            "sha256": "13095fe23b99b7805189add05ac9b78bcf50b29646ef6fa5eca730757907378d",
+            "bytes": 3728
+          },
+          {
+            "card": "R344-040",
+            "file": "b08-projections.json",
+            "sha256": "0b8188f5444eb91293c52dfa0c1db13d7637277eefe8ada93feaa18540c2fab0",
+            "bytes": 94288
+          },
+          {
+            "card": "R344-040",
+            "file": "b08-r344-040-valid.json",
+            "sha256": "51e425acfa12378af11ad2417588b1dcc7549b811ba04faae6c07ad5e36ab1bb",
+            "bytes": 1098
+          },
+          {
+            "card": "R344-040",
+            "file": "b08-r344-040-reject.json",
+            "sha256": "5ee274d8acaab25679444b9a211e2131b46fb9c4da93346026b7b07c71f34afa",
+            "bytes": 1629
+          },
+          {
+            "card": "R344-040",
+            "file": "b08-native-r18.log",
+            "sha256": "82bcc1a9b5b60fa100945af9f2066a628adbae32a70f9b4967a2077f6d0faaf0",
+            "bytes": 3692
+          }
+        ]
+      },
+      {
+        "id": "R344-041",
+        "title": "R10/R17每对象CPU原件缺失；不能以全池成本代替",
+        "status": "证据不足",
+        "field": "R10、R17 无当前产消；必须有原对象 CPU 及后续实际预算分配。",
+        "repair": [
+          "A24",
+          "A25"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/ImprovementStoreR31.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-041",
+            "file": "b08-r344-041-originals.json",
+            "sha256": "4f8b7b1a4bd401396e1071583062fe067539c7eefe6f734f7bf18deee5831d92",
+            "bytes": 2557
+          },
+          {
+            "card": "R344-041",
+            "file": "b08-projections.json",
+            "sha256": "0b8188f5444eb91293c52dfa0c1db13d7637277eefe8ada93feaa18540c2fab0",
+            "bytes": 94288
+          },
+          {
+            "card": "R344-041",
+            "file": "b08-r344-041-valid.json",
+            "sha256": "06d732d5fc0d6e2032bf31ac4172be24254af7254878696afbebf8063e0c1e58",
+            "bytes": 1192
+          },
+          {
+            "card": "R344-041",
+            "file": "b08-r344-041-reject.json",
+            "sha256": "c26bb7d6e1c87598ca2b75e2a294ef37ca0a73a42e0d2ee500e152c14d9e960c",
+            "bytes": 611
+          },
+          {
+            "card": "R344-041",
+            "file": "b08-native-cost.log",
+            "sha256": "1c93f492b81abecfb13d8d342fd5be87466b1468d591fcb09b56430840e6ccca",
+            "bytes": 2989
+          }
+        ]
+      },
+      {
+        "id": "R344-042",
+        "title": "R11只画verified布尔值，原父子配对收益和区间未投影",
+        "status": "证据不足",
+        "field": "当前独立确认/消融缺失，R11 无当前产消。需原始父子同一期的正负差与区间。",
+        "repair": [
+          "A21",
+          "A24",
+          "A25",
+          "A29"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/ImprovementStoreR31.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-042",
+            "file": "b08-r344-042-originals.json",
+            "sha256": "94754265e34aa5e25ddf8cc009c93c497ab6700bb88442f57cb59e07da5ebb4b",
+            "bytes": 15653
+          },
+          {
+            "card": "R344-042",
+            "file": "b08-projections.json",
+            "sha256": "0b8188f5444eb91293c52dfa0c1db13d7637277eefe8ada93feaa18540c2fab0",
+            "bytes": 94288
+          },
+          {
+            "card": "R344-042",
+            "file": "b08-r344-042-valid.json",
+            "sha256": "ccc8d146f68b8192af56e442ffe464890bb40088830e6118666da911b7753bce",
+            "bytes": 8173
+          },
+          {
+            "card": "R344-042",
+            "file": "b08-r344-042-reject.json",
+            "sha256": "19b7509a2ff54d07c749c887822973d490d3d6c59f85eee5c86e6b7523c0b6d3",
+            "bytes": 5155
+          },
+          {
+            "card": "R344-042",
+            "file": "b08-native-r11.log",
+            "sha256": "44d950950db99c66a0c5c088e111f9bc24d9a34932f80f7730715f5526c8b51d",
+            "bytes": 12161
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "batch": "B09",
+    "version": 577311287,
+    "tag": "r34.2-B10-66c21a05352e",
+    "commit": "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+    "precedingCommit": "06c89558eae6c310cde5d1dd393a923b60a2d898",
+    "tree": "747be32b369ddc90178533d49b6c615ff1494d8d",
+    "apkSha256": "2efbf95b1c10d3edd02c496616236a830dcda90554f7496de6a3d60d3774d9e5",
+    "signer": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+    "ciRun": "47339805769",
+    "publishedAt": "2026-12-04T14:57:44Z",
+    "transport": "B10",
+    "engineering": "CURRENT_BATCH_SIGNED_ENGINEERING_ONLY",
+    "physical24h": "NOT_RUN_BY_PACKAGER",
+    "physical72h": "NOT_RUN_BY_PACKAGER",
+    "natural": "NOT_PROVEN_BY_PACKAGING",
+    "policy": {
+      "policyCommit": "7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6",
+      "policyPath": "construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4",
+      "policyRevision": 4,
+      "policySha256": "22219aa03462a3920b47b7f1cfce93d2a8feed444803abce46aff3cfcc7c7d98",
+      "previousAcceptanceSha256": "406d46e5c915eed821d95cdfdff69c80d5a1a25c3695eedeb70da9450ab725cd",
+      "repairBatch": "B09",
+      "report220Sha256": "adbeffd5ebae9305cfbd2057589d882448bbf04a94e11e984eecf71bd3ca30bf",
+      "schema": "R344_STRICT_EXECUTION_BINDING_4"
+    },
+    "deliverySha256": "e5a9d2b3ca0fe96c66ae5a8e66f8b3daaac4df114f31a3ba64627922560a11eb",
+    "ciReceiptSha256": "be128262912d2d66e97410237489556a7db3cb03fcdd538217b53cabc40197e4",
+    "archive": {
+      "bytes": 118921356,
+      "file": "engineering-originals.zip",
+      "scope": "SOURCE_BOUND_BATCH_ENGINEERING_ORIGINALS",
+      "sha256": "bec83177d262531fb746805e78089832da6b1173e9cf65914909cf157d55edff"
+    },
+    "caseReceiptSha256": "e1f7de3fc8cb74be70fe05a900e98fd78371f97f7de9438676168d8ea4947ada",
+    "verifiedReferenceCount": 6,
+    "changedPathCount": 22,
+    "changedProductionJava": [
+      "app/src/main/java/com/ethk3/novaonepro/CandidateCalibrationR932.java",
+      "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java",
+      "app/src/main/java/com/ethk3/novaonepro/ResearchGatePlanR967.java",
+      "app/src/main/java/com/ethk3/novaonepro/ResearchPlatformStoreR929.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java"
+    ],
+    "commits": [
+      {
+        "commit": "0f220663c852381e29b75f511b1ad7b442251d80",
+        "subject": "R344-043 keep prospective calibration upstream and diagnose registry reads by their original failure"
+      },
+      {
+        "commit": "630c44d6a32c8b51e4a97f8c0c923d86582e0171",
+        "subject": "B09 bind the signed B08 predecessor and apply the original version transaction"
+      },
+      {
+        "commit": "89e4f5d6403d5bbdd6fed1b93e6f0c607e1d9aa1",
+        "subject": "B09 verify original registry diagnostics, upstream CAL, and incumbent settlement originals"
+      },
+      {
+        "commit": "67fbbd2e2bf26eeecb8c25690a12c022e8e9b308",
+        "subject": "B09 wire signed preflight for complete prospective calibration and exact negative readbacks"
+      },
+      {
+        "commit": "74d584766d7326b0232eca4bc6e08fd24395054d",
+        "subject": "B09 keep the canonical snapshot constructor in the extended CAL fixture"
+      },
+      {
+        "commit": "45647539083d6022426041d26027a17a051478a9",
+        "subject": "B09 verify risk-registry trial originals, original issuer refusals and process-restart settlement"
+      },
+      {
+        "commit": "936affbcb287b758775fdf954cf2e09b7a1ae6ca",
+        "subject": "B09 reverify factory archive and keep 241 CAL, R27 250 ACT and modern 360 Future gates distinct"
+      },
+      {
+        "commit": "16755da87ae5a27824e9b0aef67d0e86b7bc36f7",
+        "subject": "B09 continue the verified report, upgrade and original-writer regression entry points"
+      },
+      {
+        "commit": "9a2e78cc8ca7de9bb6dd6dd64dede2d7113343a7",
+        "subject": "B09 exercise the qualified calibration F05 scope using a predeclared engineering outcome schedule"
+      },
+      {
+        "commit": "f66193ffa1df8b3624c52a3c16aaf953989854c2",
+        "subject": "B09 drive fixed modern Future windows through the original publisher and exact settlement owner"
+      },
+      {
+        "commit": "413491c2eb4c57baec6c2b979b6b12c1779360cd",
+        "subject": "B09 generate a same-position trained peer and consume real Future matrices before publication"
+      },
+      {
+        "commit": "daaebdb9f34b963aba29d018e1db510ab6b9aaf2",
+        "subject": "Wire B09 qualification and factory originals into the signed acceptance path"
+      },
+      {
+        "commit": "1873440fdeb972b92b071c3d4c3daf35e84c8ec5",
+        "subject": "Verify the original V51 authorization envelope and use the R27 migration owner"
+      },
+      {
+        "commit": "3fbb678dba6d83e524b1394a6ba33820daeb06e3",
+        "subject": "Apply the original version journal for STARCORE B09 candidate 276"
+      },
+      {
+        "commit": "63b1748a560b6c256a538b7ad4b98d61d73bd295",
+        "subject": "Exercise B09 expiry and revocation without moving the live issue pointer"
+      },
+      {
+        "commit": "3278136bdac4c1d5fe6c5b0de07a0005f095063d",
+        "subject": "Load B09 evidence owners from the release verifier without a custom module search path"
+      },
+      {
+        "commit": "74bebd8fc6a56faa95846d9ca747a4316cbce14b",
+        "subject": "Supply the B09 peer history through the original draw owner and verify two eligible competitors"
+      },
+      {
+        "commit": "e7533f0607c0550515c8324685c18fd38aa3f64c",
+        "subject": "Allocate STARCORE B09 recovery candidate 277 through the original version transaction"
+      },
+      {
+        "commit": "d6924482f224e487b8184dcb37e71ad1bca5954b",
+        "subject": "Preserve the exact R958 transaction rejection and surface the failed formal opportunity"
+      },
+      {
+        "commit": "b9e91d60fbd548df4bcb0271042cce83319adfc2",
+        "subject": "Reuse the exact frozen candidate key across the typed transaction"
+      },
+      {
+        "commit": "9fe93797565b36d3365a88ece8eae88518b9ac74",
+        "subject": "Allocate STARCORE B09 recovery candidate 278 through the original version transaction"
+      },
+      {
+        "commit": "74348780fa77854ca19edf19e5472dcc89e9c8f9",
+        "subject": "Bind the formal R967 lifetime to the preserved, qualified R82 calibration model"
+      },
+      {
+        "commit": "a424eb933baf14324ed7826f136a1366d0080db2",
+        "subject": "Allocate the signed B09 calibration-reader repair candidate 279"
+      },
+      {
+        "commit": "979e34a84fea76ab0f2b7f16e11fd6ca7ec1f138",
+        "subject": "Produce formal matrix inputs through the original shadow and settlement owners"
+      },
+      {
+        "commit": "45080e2f68cfec419de5b6460b39355d2942acfc",
+        "subject": "Allocate B09 candidate 280 for the original matrix source readback"
+      },
+      {
+        "commit": "2f7c3789a5e34e9bf366a76b8fcb356bc11ac3a6",
+        "subject": "Exercise distinct frozen B09 candidates with isolated calibrated control outcomes"
+      },
+      {
+        "commit": "3bef594ff4d5935ddc514775dc900154ddf499d7",
+        "subject": "Allocate B09 version 281 for qualified paired engineering controls"
+      },
+      {
+        "commit": "5930449a6ad5c74314ca10785080c6faa5c40922",
+        "subject": "Verify B09 original atom admission with registered engineering control graphs"
+      },
+      {
+        "commit": "f9d2d77ce71fad4e6cf8043a58ec546eb250144f",
+        "subject": "Advance B09 to signed candidate 282 for actual atom qualification readback"
+      },
+      {
+        "commit": "d46657d6263e49b160b3522c6ee05f62c66517cb",
+        "subject": "Pin the atom control schedule and original receipt exception contract"
+      },
+      {
+        "commit": "49d5b59c60e5ef57493db308e41377483de4ad24",
+        "subject": "Use the native evidence recorder checked exception contract"
+      },
+      {
+        "commit": "7e27efe22e61889d969524dc87ece887cc88224b",
+        "subject": "Reuse the production graph atom type in the B09 engineering control"
+      },
+      {
+        "commit": "eb51c7b3a099499ee8a28e4d35e538552956c612",
+        "subject": "Give B09 historical fixture a deterministic recovery interval"
+      },
+      {
+        "commit": "d2c224f050d518792454cde15c346f28b9447f81",
+        "subject": "Advance B09 candidate 283 with fixed development fixture clock"
+      },
+      {
+        "commit": "c6b2961b1ae4fa64050d88120054dbebe681601a",
+        "subject": "Use the Android-compatible atom lookup in B09 device evidence"
+      },
+      {
+        "commit": "cde57dbe16ca8f583912cf2de933a192b79f3a57",
+        "subject": "Advance B09 signed candidate 284 for Android evidence compatibility"
+      },
+      {
+        "commit": "456f5d6f097b8a29c26bde1b52bc09811a0569eb",
+        "subject": "Remove Optional from the Android instrumentation atom lookup"
+      },
+      {
+        "commit": "42d8f67b48b72f26576b7bf27517603d1d390af8",
+        "subject": "Derive the B09 control graph from mutable copies of the original immutable AST"
+      },
+      {
+        "commit": "3fad9b3d698545ebb5b0a6c455f9d40ebb691d3e",
+        "subject": "Advance B09 candidate 285 with immutable AST preserved"
+      },
+      {
+        "commit": "b1e2f871f5218959ef8584aca22fadf72b741fab",
+        "subject": "Classify expired and revoked B09 certificates before domain evidence reads"
+      },
+      {
+        "commit": "d609e61eb8992570c2c5738ee93b5ea320bea2a5",
+        "subject": "Advance B09 candidate 286 with original certificate refusal ordering"
+      },
+      {
+        "commit": "b9e038dacaca232ef1d28173fa1f81bdc005d580",
+        "subject": "Bind inherited B09 storage regression to the current production headroom"
+      },
+      {
+        "commit": "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+        "subject": "Advance B09 to signed candidate 287 with the corrected inherited regression fixture"
+      }
+    ],
+    "cards": [
+      {
+        "id": "R344-043",
+        "title": "证书/主链0是上游证据未产出，不能降低门禁换通过",
+        "status": "现场阻塞",
+        "field": "正式校准、冻结评估、合格证书和唯一主链消费均 0；不得以工程资格例当作自然证书。",
+        "repair": [
+          "A26",
+          "A27",
+          "A28"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/CandidateCalibrationR932.java",
+          "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java",
+          "app/src/main/java/com/ethk3/novaonepro/ResearchGatePlanR967.java",
+          "app/src/main/java/com/ethk3/novaonepro/ResearchPlatformStoreR929.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-043",
+            "file": "field211-b09-mainline-settle-valid.json",
+            "sha256": "a1951377403c31eba4d6459e9a383c605bebd760938732b3022720048e6841ef",
+            "bytes": 12979
+          },
+          {
+            "card": "R344-043",
+            "file": "field211-b09-registry-valid.json",
+            "sha256": "40e003f2380d50ebe68260eff4e0f4953e31797a08716d9b4f1760c57e3391f2",
+            "bytes": 2988
+          },
+          {
+            "card": "R344-043",
+            "file": "field211-b09-mainline-settle-reject.json",
+            "sha256": "ae7fd2718e20a1ec68110514bd970fcb8e6828b2351df50f8f823465241d0e43",
+            "bytes": 2605
+          },
+          {
+            "card": "R344-043",
+            "file": "field211-b09-registry-errors.json",
+            "sha256": "b1d77ec047f8eb5d7c8a969a1d66d72fe788d2375b9f5611cdcd032bd8dc4c90",
+            "bytes": 6651
+          }
+        ]
+      },
+      {
+        "id": "R344-044",
+        "title": "自然质量无通过依据，旧源小合成不代表当前完整工厂检出力",
+        "status": "独立质量未证",
+        "field": "Q01—Q07 未核验，Q08 是旧来源合成；同版本完整工厂要另跑，未来样本只随真实开奖积累。",
+        "repair": [
+          "A27",
+          "A29"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/CandidateCalibrationR932.java",
+          "app/src/main/java/com/ethk3/novaonepro/ResearchGatePlanR967.java",
+          "app/src/main/java/com/ethk3/novaonepro/ResearchPlatformStoreR929.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-044",
+            "file": "field211-b09-factory-valid.json",
+            "sha256": "fd7cbfca97d1052c114fcf5219a60fe873c0e27ac04a2ecd53bd888dee623de3",
+            "bytes": 17190
+          },
+          {
+            "card": "R344-044",
+            "file": "field211-b09-factory-reject.json",
+            "sha256": "1a3c075eca26541d2394713e54e80b1ba8c4d1bb723dc32fdb5828f43fa62855",
+            "bytes": 607
+          }
+        ]
+      },
+      {
+        "id": "R344-043-S01",
+        "title": "注册表拒绝的精确分型",
+        "status": "分型生效，身份待修",
+        "field": "B09 正反原件可读。旧模糊错误现细分 REGISTRY_IDENTITY_MISMATCH，阶段 REGISTRATION，registeredSourceCommit=null，验证值仍为空。",
+        "repair": [
+          "A28"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-043",
+            "file": "field211-b09-registry-valid.json",
+            "sha256": "40e003f2380d50ebe68260eff4e0f4953e31797a08716d9b4f1760c57e3391f2",
+            "bytes": 2988
+          },
+          {
+            "card": "R344-043",
+            "file": "field211-b09-registry-errors.json",
+            "sha256": "b1d77ec047f8eb5d7c8a969a1d66d72fe788d2375b9f5611cdcd032bd8dc4c90",
+            "bytes": 6651
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "batch": "B10",
+    "version": 577311292,
+    "tag": "r34.2-B11-4a6c4290d786",
+    "commit": "4a6c4290d786b9e8f122982ba82d16ecdf4569b6",
+    "precedingCommit": "66c21a05352e9ccca5c89ee639aade7fd1926d22",
+    "tree": "7fb3bc1367f7cd6a67c350e570584cd7ff82dc21",
+    "apkSha256": "a725fd3ceec058a3143824170178be7ca01723a89884a67f18ac97000b507300",
+    "signer": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+    "ciRun": "47399540384",
+    "publishedAt": "2026-12-04T20:02:42Z",
+    "transport": "B11",
+    "engineering": "CURRENT_BATCH_SIGNED_ENGINEERING_ONLY",
+    "physical24h": "NOT_RUN_BY_PACKAGER",
+    "physical72h": "NOT_RUN_BY_PACKAGER",
+    "natural": "NOT_PROVEN_BY_PACKAGING",
+    "policy": {
+      "policyCommit": "7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6",
+      "policyPath": "construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4",
+      "policyRevision": 4,
+      "policySha256": "22219aa03462a3920b47b7f1cfce93d2a8feed444803abce46aff3cfcc7c7d98",
+      "previousAcceptanceSha256": "cccc59d30abe01d19e08c55bfac784ce2e331dee4fe28726cbf4c02b68149858",
+      "repairBatch": "B10",
+      "report220Sha256": "adbeffd5ebae9305cfbd2057589d882448bbf04a94e11e984eecf71bd3ca30bf",
+      "schema": "R344_STRICT_EXECUTION_BINDING_4"
+    },
+    "deliverySha256": "0bb14238d8f649ec196a41cbe008c913a734c743ddb65400a1b6695d654bd5bb",
+    "ciReceiptSha256": "f8626edf7ff3c56a01f971b7d94d614aa7cee3e9bc408f68a513214496f769ad",
+    "archive": {
+      "bytes": 95917030,
+      "file": "engineering-originals.zip",
+      "scope": "SOURCE_BOUND_BATCH_ENGINEERING_ORIGINALS",
+      "sha256": "76d7d7dcbf44c9d24e7abcea8ad41f11ab185524d17219488c5ae8a9cdf5041f"
+    },
+    "caseReceiptSha256": "6cbcb8d82b61927906ef6c7418088dfe3542773ddf2fc12c29dea0d297545ff0",
+    "verifiedReferenceCount": 4,
+    "changedPathCount": 17,
+    "changedProductionJava": [
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricEvaluatorR29.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportR29.java"
+    ],
+    "commits": [
+      {
+        "commit": "d16d36a9bf99b3e5f754d8871f3f0c0c7795e83c",
+        "subject": "R344-045 reconcile M05 prediction opportunities and report both metric status layers"
+      },
+      {
+        "commit": "8e8d350d06b94559e800c51d52cfe93a580eb9b3",
+        "subject": "R344-045 verify exact report coverage and signed Android timing evidence"
+      },
+      {
+        "commit": "f5ca103f09e8e421e5215a5a644638fad8e38cb3",
+        "subject": "R344-045 initialize the original timeline schema before signed M05 readback"
+      },
+      {
+        "commit": "36dfee2a00ed33e8fbee391558b404d4ab6f5026",
+        "subject": "Advance B10 to candidate 289 through the original version transaction"
+      },
+      {
+        "commit": "2e82d467db93cd91e9677d22928f93cabf77f5b4",
+        "subject": "R344-045 use Android-compatible original-row selection in signed evidence"
+      },
+      {
+        "commit": "9e1cbd3cbc126e17b43153b1f458598dad246b4e",
+        "subject": "Advance B10 to candidate 290 through the original version transaction"
+      },
+      {
+        "commit": "6039275cdd0fe698f3b532e9a2b22fa13f29a872",
+        "subject": "R344-045 disclose the bounded timeline projection and reopen every fixture original"
+      },
+      {
+        "commit": "7a0e5fa688f7a28665e87e9cfbaa6748cae890d7",
+        "subject": "Advance B10 to signed candidate 291 with explicit timeline capture coverage"
+      },
+      {
+        "commit": "cb8537203687ca33f41bc42a233b107c71cc4ae3",
+        "subject": "Verify the original predecessor mainline on a dedicated B10 signed emulator"
+      },
+      {
+        "commit": "ae14fc16421ea8b5505e62f1803fd6048464f7c3",
+        "subject": "Allocate B10 candidate 292 for the isolated signed mainline regression"
+      },
+      {
+        "commit": "4a6c4290d786b9e8f122982ba82d16ecdf4569b6",
+        "subject": "Verify each B10 predecessor independently and recover the exact report job"
+      }
+    ],
+    "cards": [
+      {
+        "id": "R344-045",
+        "title": "44指标没有完整通过依据；0样本、静态覆盖与行动覆盖不得冒充验收",
+        "status": "现场不通过",
+        "field": "96/44 个登记 ID 齐全。96 中 11 项读取失败，36 工程指标 0 核验，M04 失败、M23 阻断。",
+        "repair": [
+          "A03",
+          "A10",
+          "A30"
+        ],
+        "batchChangedFilesMatchingCard": [
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricEvaluatorR29.java",
+          "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportR29.java"
+        ],
+        "originals": [
+          {
+            "card": "R344-045",
+            "file": "field211-b10-metric-layers-valid.json",
+            "sha256": "e7635a4170d87ce9b0ce96a13f6ea1927e04c494c094efdeb71e7e7ce0ef965b",
+            "bytes": 164138
+          },
+          {
+            "card": "R344-045",
+            "file": "m05-opportunity-reconciliation.jsonl",
+            "sha256": "7097b38c3ba479c4d2834616690cd72f005e2f6337642b3ffb5cc54894405202",
+            "bytes": 4535
+          },
+          {
+            "card": "R344-045",
+            "file": "field211-b10-metric-layers-reject.json",
+            "sha256": "86844feb5e9ba0319248cb083bc96ba860a34de67b67989c0f6286df2a9c5f5d",
+            "bytes": 2209
+          },
+          {
+            "card": "R344-045",
+            "file": "m05-opportunity-reconciliation-rejections.json",
+            "sha256": "81f6c096723da80483802b44f63d779f784ecefc8ad8b55523523e80a3cbacca",
+            "bytes": 2828
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "batch": "B11",
+    "version": 577311293,
+    "tag": "r34.2-B12-80ed1895caee",
+    "commit": "80ed1895caee6cfc0b10b8fc004788580e2a88eb",
+    "precedingCommit": "4a6c4290d786b9e8f122982ba82d16ecdf4569b6",
+    "tree": "ba58930e6840787643c8822b2cdba4307b098d0a",
+    "apkSha256": "dbfec0b845694ee946c86ca9e345340f6a9fc271e711672d56787104beef8407",
+    "signer": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+    "ciRun": "47432954436",
+    "publishedAt": "2026-12-04T23:07:47Z",
+    "transport": "B12",
+    "engineering": "CURRENT_BATCH_SIGNED_ENGINEERING_ONLY",
+    "physical24h": "NOT_RUN_BY_PACKAGER",
+    "physical72h": "NOT_RUN_BY_PACKAGER",
+    "natural": "NOT_PROVEN_BY_PACKAGING",
+    "policy": {
+      "policyCommit": "7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6",
+      "policyPath": "construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4",
+      "policyRevision": 4,
+      "policySha256": "22219aa03462a3920b47b7f1cfce93d2a8feed444803abce46aff3cfcc7c7d98",
+      "previousAcceptanceSha256": "c49cc9708250fdd7f2ec6d0c4cd2a46e6d9a54f707c98cc12f76063ece5b213a",
+      "repairBatch": "B11",
+      "report220Sha256": "adbeffd5ebae9305cfbd2057589d882448bbf04a94e11e984eecf71bd3ca30bf",
+      "schema": "R344_STRICT_EXECUTION_BINDING_4"
+    },
+    "deliverySha256": "baa25660ecaf94bd2254f49f561b68ef9991a5b20baa3277f0e5b0a6adcdc739",
+    "ciReceiptSha256": "04cc0e7568106b38385d5e4937c726a724262278e3e5dd0a68fdf5745306e780",
+    "archive": {
+      "bytes": 122723075,
+      "file": "engineering-originals.zip",
+      "scope": "SOURCE_BOUND_BATCH_ENGINEERING_ORIGINALS",
+      "sha256": "54b6171b2ce2ba82fd7760c35db4ea7bd4d38e825d7ca45a3477a2e4c17d7440"
+    },
+    "caseReceiptSha256": "82fc4871f1b5adff0d0809b0a632236dde11c00a971902baafb2659c41f42eed",
+    "verifiedReferenceCount": 2,
+    "changedPathCount": 12,
+    "changedProductionJava": [],
+    "commits": [
+      {
+        "commit": "db7af83f6c7fe6c40649331051967eca22d8b6e9",
+        "subject": "Connect final B11 delivery to cumulative signed receipts and the installed release"
+      },
+      {
+        "commit": "672e970c5d553b1e16f436b4136328cd1bb8a2bd",
+        "subject": "Allocate the final B11 candidate through the original version transaction"
+      },
+      {
+        "commit": "4eb52f50d6b819ddb86a7ff842533926e0b44a6f",
+        "subject": "Bind final history verification to the two recorded publication recoveries"
+      },
+      {
+        "commit": "80ed1895caee6cfc0b10b8fc004788580e2a88eb",
+        "subject": "Reopen the final report capability diagnostics and their exact source identity"
+      }
+    ],
+    "cards": [
+      {
+        "id": "R344-046",
+        "title": "本轮还须完成APK、覆盖安装、原生证据与完整交付，方案自检不能代签",
+        "status": "工程交付已证",
+        "field": "293 最终批和 294 启动专项公开构建存在。294 属同签名专项覆盖，真机报告已确认其安装；现场业务尚未签收。",
+        "repair": [
+          "A01",
+          "A30",
+          "A31"
+        ],
+        "batchChangedFilesMatchingCard": [],
+        "originals": [
+          {
+            "card": "R344-046",
+            "file": "field211-b11-final-delivery-valid.json",
+            "sha256": "b64923a08eea8305df0c61fa5f84b86cb810fe0773df577b88014c80d9cf6a32",
+            "bytes": 167452
+          },
+          {
+            "card": "R344-046",
+            "file": "field211-b11-final-delivery-reject.json",
+            "sha256": "8714a5074c52d3f230f2de06366227be5db016120179b186fde97b290e8fb31c",
+            "bytes": 1681
+          }
+        ]
+      }
+    ]
+  }
+]

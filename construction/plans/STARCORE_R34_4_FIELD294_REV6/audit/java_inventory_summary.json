@@ -1,0 +1,22 @@
+{
+  "base": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+  "design_card_production_files": 100,
+  "edges": 9986,
+  "groups": {
+    "APP": 1408,
+    "ARCHIVE_PLAN": 741,
+    "ENG_TOOLS": 294,
+    "GEN_APP": 1,
+    "TEST_ANDROID": 179,
+    "TEST_COPY": 1,
+    "TEST_JVM": 199,
+    "VERIFICATION": 1436
+  },
+  "manifest_roots": 27,
+  "manifest_type_reached": 1277,
+  "no_incoming_type_refs": 112,
+  "no_manifest_type_path": 132,
+  "primary_types": 1409,
+  "service_type_reached": 1274,
+  "tracked": 4259
+}
