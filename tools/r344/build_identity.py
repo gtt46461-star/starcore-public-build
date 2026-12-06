@@ -102,8 +102,25 @@ def execution_binding(repo, batch):
     spec.loader.exec_module(guard)
     policy, seal = guard.policy(plan)
     current = read(ledger)
-    require(guard.validate_ledger(current, policy, seal) == batch and
-            current["batches"][batch]["status"] == "ACTIVE", "FIELD_EXECUTION_BATCH_NOT_ACTIVE")
+    active = guard.validate_ledger(current, policy, seal)
+    successor = repo / "release/vivo293_repair.json"
+    if successor.is_file():
+        baseline = read(safe(repo,"release/vivo293_repair.json"))
+        receipt = current["batches"]["B11"]
+        reference = "c8d179800de9de678ed52ef229d32fbc160cdc6b"
+        require(active is None and batch == "B11" and receipt["status"] == "SIGNED_ENGINEERING_ACCEPTED"
+                and ledger.read_bytes() == git(repo,"show",reference+":construction/execution/R344_REV4/EXECUTION_LEDGER.json"),
+                "FIELD_REPAIR_REQUIRES_FINAL_SIGNED_LEDGER")
+        accepted = receipt["acceptance"]
+        require(baseline == {"schema":"STARCORE_FIELD_293_STARTUP_REPAIR_1","ledgerCommit":reference,
+                "acceptedSha256":receipt["acceptanceSha256"],"source":accepted["sourceCommit"],
+                "apkSha256":accepted["apkSha256"],"versionCode":accepted["versionCode"]}
+                and accepted["versionCode"] == 577311293 and read(safe(repo,"release/release_manifest.json"))["versionCode"] > accepted["versionCode"],
+                "FIELD_REPAIR_BASELINE_IDENTITY")
+        git(repo,"merge-base","--is-ancestor",accepted["sourceCommit"],"HEAD")
+        require(read(safe(repo,EXECUTION_FILE)) == accepted["executionBinding"], "FIELD_REPAIR_INHERITED_POLICY")
+        return baseline
+    require(active == batch and current["batches"][batch]["status"] == "ACTIVE", "FIELD_EXECUTION_BATCH_NOT_ACTIVE")
     state = current["batches"][batch]
     prior = current["batches"][policy["batches"][int(batch[1:])]["previous"]]
     require(prior["status"] == "SIGNED_ENGINEERING_ACCEPTED" and
@@ -118,8 +135,11 @@ def execution_binding(repo, batch):
 def attach_execution(repo, document):
     if (Path(repo)/EXECUTION_FILE).is_file():
         binding = execution_binding(repo, document["fieldRepair211"]["repairBatch"])
-        require(read(safe(repo, EXECUTION_FILE)) == binding, "FIELD_EXECUTION_BINDING_MISMATCH")
-        document["fieldExecutionR344"] = binding
+        if binding.get("schema") == "STARCORE_FIELD_293_STARTUP_REPAIR_1":
+            document["postDeliveryRepair"] = binding
+        else:
+            require(read(safe(repo, EXECUTION_FILE)) == binding, "FIELD_EXECUTION_BINDING_MISMATCH")
+            document["fieldExecutionR344"] = binding
     return document
 
 

@@ -811,6 +811,8 @@ public final class DatabaseCoordinator {
                 criticalSchemaReady.set(false);
                 criticalSchemaCompletedAt = System.currentTimeMillis();
                 criticalSchemaCostMs = Math.max(0L, criticalSchemaCompletedAt - started);
+                if (e.getMessage()!=null && e.getMessage().startsWith("R341_INTEGRITY_UNRECOGNIZED_CRITICAL_STAMP:"))
+                    criticalStampReason = e.getMessage().substring(e.getMessage().indexOf(':')+1);
                 criticalSchemaError = describeCauseChain(e, 720);
                 lastError = "CRITICAL_SCHEMA_FAILED|stage=" + safe(criticalSchemaStage)
                         + "|cause=" + criticalSchemaError;

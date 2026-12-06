@@ -150,7 +150,7 @@ public final class AutoFetchService extends Service {
     private ConnectivityManager.NetworkCallback networkCallbackR341;
     private volatile Thread serviceMainThreadR3610;
     private volatile long analysisOomBackoffUntilR3610;
-    private Handler startupHeartbeatHandlerR323;
+
 
     private ServiceHeartbeatStore heartbeatStoreV8;
     private volatile boolean reservedTeacherSlicePostedV8;
@@ -652,7 +652,7 @@ public final class AutoFetchService extends Service {
         private static final String[] PHASES = {"slotDelay","network","decode","headRead","ingest","postcallback"};
         private static final int PHASE_WINDOW = 128;
         private long nextTarget,wakes,targetSlots,missedTicks,earlyWakes,lastWake,inactiveAt,excludedInactiveMs,sessions;
-        private long slotLateness, scheduledWake;
+        private long slotLateness, scheduledWake, backoffUntil;
         private long observedRounds, newCommits, durableReplays, recoveredUnknownCommits, withoutDurableReadback, failedRounds;
         private final java.util.ArrayDeque<java.util.Map<String,Object>> roundClocks =
                 new java.util.ArrayDeque<>();
@@ -664,7 +664,7 @@ public final class AutoFetchService extends Service {
         private String longestPhase = "SCHEDULER_DELAY";
         private String scheduleReason="SESSION_START";
         private final java.util.Map<String,Long> missedByReason=new java.util.LinkedHashMap<>();
-        public synchronized void beginSession(long mono){if(inactiveAt>0)excludedInactiveMs+=Math.max(0,mono-inactiveAt);inactiveAt=0;nextTarget=mono;lastWake=mono;sessions++;scheduleReason="SESSION_START";}
+        public synchronized void beginSession(long mono){if(inactiveAt>0)excludedInactiveMs+=Math.max(0,mono-inactiveAt);inactiveAt=0;backoffUntil=0;nextTarget=mono;lastWake=mono;sessions++;scheduleReason="SESSION_START";}
         public synchronized void endSession(long mono){inactiveAt=mono;}
         public synchronized void wake(long mono){
             if(mono<lastWake)throw new IllegalArgumentException("R31_MONOTONIC_CLOCK_REGRESSION");
@@ -679,9 +679,12 @@ public final class AutoFetchService extends Service {
         }
         public synchronized long nextDelay(long mono,long backoff,String reason,long minimum){
             scheduleReason=reason;long due=nextTarget==0?mono:nextTarget;
-            if(backoff>1000L)due=Math.max(due,mono+backoff);
+            boolean retry = "HTTP_FAILURE_OR_429_BACKOFF".equals(reason) || "NETWORK_UNAVAILABLE_BACKOFF".equals(reason);
+            backoffUntil = retry ? mono + backoff : 0L;
+            if (retry || backoff>1000L) due=Math.max(due,mono+backoff);
             return Math.max(minimum,due-mono);
         }
+        synchronized long remainingBackoff(long mono) { return Math.max(0L,backoffUntil-mono); }
         synchronized void finishRoundR342(String target, String outcome, long network, long decode,
                 long headRead, long ingest, long postcallback) {
             long[] spent = {slotLateness, network, decode, headRead, ingest, postcallback};
@@ -775,8 +778,14 @@ public final class AutoFetchService extends Service {
                         return;
                     }
                     long generation = fetchGenerationR31;
+                    long now = android.os.SystemClock.elapsedRealtime();
+                    long remaining = fetchCadenceR31.remainingBackoff(now);
+                    if (remaining>0L) {
+                        fetchTicketR341.request(generation,fetchHandler,remaining,false,fetchLoop);
+                        return;
+                    }
                     try {
-                        fetchCadenceR31.wake(android.os.SystemClock.elapsedRealtime());
+                        fetchCadenceR31.wake(now);
                         runFetchChannelOnce();
                     } catch (Throwable e) {
                         if (isOomR3610(e)) {
@@ -998,9 +1007,7 @@ public final class AutoFetchService extends Service {
                     if (runtimeInitializationCancelled) return;
                     try {
                         if (!runtimeInitialized) {
-                            heartbeatStateV8()
-                                    .writeHeartbeat("AutoFetchService:R323_STARTUP_GUARD");
-                            heartbeatStateV8().renewRuntimeLease("R323_STARTUP_GUARD");
+                            heartbeatStateV8().writeHeartbeat("AutoFetchService:R323_STARTUP_GUARD","R323_STARTUP_GUARD");
                         }
                     } catch (Throwable e) {
                         CrashRecorder.recordCaught(
@@ -1008,8 +1015,8 @@ public final class AutoFetchService extends Service {
                     }
                     if (!runtimeInitialized
                             && !runtimeInitializationCancelled
-                            && startupHeartbeatHandlerR323 != null) {
-                        startupHeartbeatHandlerR323.postDelayed(this, 1500L);
+                            && livenessHandlerR817 != null) {
+                        livenessHandlerR817.postDelayed(this, 1500L);
                     }
                 }
             };
@@ -1092,10 +1099,11 @@ public final class AutoFetchService extends Service {
 
     private void startStartupHeartbeatR323() {
         try {
-            if (startupHeartbeatHandlerR323 == null)
-                startupHeartbeatHandlerR323 = new Handler(getMainLooper());
-            startupHeartbeatHandlerR323.removeCallbacks(startupHeartbeatLoopR323);
-            startupHeartbeatHandlerR323.post(startupHeartbeatLoopR323);
+            livenessThreadR817 = new HandlerThread("starcore_r817_liveness", Process.THREAD_PRIORITY_BACKGROUND);
+            livenessThreadR817.start();
+            livenessHandlerR817 = new Handler(livenessThreadR817.getLooper());
+            livenessHandlerR817.removeCallbacks(startupHeartbeatLoopR323);
+            livenessHandlerR817.post(startupHeartbeatLoopR323);
         } catch (Throwable e) {
             CrashRecorder.recordCaught(getApplicationContext(), e, "R323_STARTUP_HEARTBEAT_ARM");
         }
@@ -1118,9 +1126,8 @@ public final class AutoFetchService extends Service {
             BootReceiver.scheduleAllRecovery(getApplicationContext(), "r323_init_retry_" + attempt);
         } catch (Throwable ignore) {
         }
-        if (startupHeartbeatHandlerR323 == null)
-            startupHeartbeatHandlerR323 = new Handler(getMainLooper());
-        startupHeartbeatHandlerR323.postDelayed(
+        Handler retryOwner = livenessHandlerR817 != null ? livenessHandlerR817 : ensureStartupInitOwnerR94();
+        retryOwner.postDelayed(
                 new Runnable() {
                     @Override
                     public void run() {
@@ -1144,7 +1151,7 @@ public final class AutoFetchService extends Service {
         clearHandlerCallbacksR363(runtimeGuardHandler);
         if(writerFaultControlR334!=null)writerFaultControlR334.stop();
         clearHandlerCallbacksR363(writerFaultHandlerR334);
-        clearHandlerCallbacksR363(livenessHandlerR817);
+        if (livenessHandlerR817 != null) livenessHandlerR817.removeCallbacks(lightweightHeartbeatLoopR817);
         clearHandlerCallbacksR363(analysisWatchdogHandler);
         countdownWorkPostedR964.set(false);
         clearHandlerCallbacksR363(analysisHandler);
@@ -1156,7 +1163,7 @@ public final class AutoFetchService extends Service {
         quitThread(fetchThread);
         quitThread(runtimeGuardThread);
         quitThread(writerFaultThreadR334);
-        quitThread(livenessThreadR817);
+
         quitThread(analysisWatchdogThread);
         quitThread(analysisThread);
         quitThread(deferredThreadR341);
@@ -1176,8 +1183,7 @@ public final class AutoFetchService extends Service {
         writerFaultControlR334 = null;
         writerFaultHandlerR334 = null;
         writerFaultThreadR334 = null;
-        livenessThreadR817 = null;
-        livenessHandlerR817 = null;
+
         analysisWatchdogThread = null;
         analysisWatchdogHandler = null;
         analysisThread = null;
@@ -1292,10 +1298,10 @@ public final class AutoFetchService extends Service {
             heartbeatStateV8().markServiceStarting("SERVICE_ON_CREATE_R323");
         } catch (Throwable ignore) {
         }
-        startStartupHeartbeatR323();
         runtimeInitialized = false;
         runtimeInitializationRunning = false;
         runtimeInitializationCancelled = false;
+        startStartupHeartbeatR323();
         runtimeInitializationError = "";
         analysisOomBackoffUntilR3610 = 0L;
         pendingStartAction = AppConfig.ACTION_SERVICE_START;
@@ -1602,11 +1608,7 @@ public final class AutoFetchService extends Service {
                     @Override public boolean postDelayed(Runnable task,long delay){return faultSchedulerR334.postDelayed(task,delay);}
                     @Override public void remove(Runnable task){faultSchedulerR334.removeCallbacks(task);}
                 },()->drainWriterFaultControlR334());
-            livenessThreadR817 =
-                    new HandlerThread(
-                            "starcore_r817_liveness", Process.THREAD_PRIORITY_BACKGROUND);
-            livenessThreadR817.start();
-            livenessHandlerR817 = new Handler(livenessThreadR817.getLooper());
+
             analysisWatchdogThread =
                     new HandlerThread(
                             "starcore_b07_analysis_watchdog", Process.THREAD_PRIORITY_DEFAULT);
@@ -2089,8 +2091,8 @@ public final class AutoFetchService extends Service {
         }
         runtimeInitializationCancelled = true;
         try {
-            if (startupHeartbeatHandlerR323 != null)
-                startupHeartbeatHandlerR323.removeCallbacksAndMessages(null);
+            if (livenessHandlerR817 != null)
+                livenessHandlerR817.removeCallbacksAndMessages(null);
         } catch (Throwable ignore) {
         }
         if(writerFaultControlR334!=null)writerFaultControlR334.stop();
@@ -3062,7 +3064,7 @@ public final class AutoFetchService extends Service {
 
     private void postFetchNow() {
         if (!running || userRequestedStopV5) return;
-        fetchTicketR341.request(fetchGenerationR31, fetchHandler, 0L, true, fetchLoop);
+        fetchTicketR341.request(fetchGenerationR31, fetchHandler, fetchCadenceR31.remainingBackoff(TimeSourceR811.monoNowMs()), true, fetchLoop);
     }
 
     private void scheduleNextFetchLoop() {
@@ -3169,6 +3171,11 @@ public final class AutoFetchService extends Service {
                         ? "HTTP_TOTAL_DEADLINE" : "HTTP_OR_PAYLOAD_FAILURE";
                 if(clocks.get("http429Count") instanceof Number && ((Number)clocks.get("http429Count")).intValue()>0)
                     clocks.put("upstreamLimit","HTTP_429_OBSERVED");
+                if (round != null && round.governedOutcome != null) {
+                    clocks.put("transportOutcome",round.governedOutcome);
+                    clocks.put("transportReason",round.governedReason);
+                    clocks.put("transportAttempts",round.governedAttempts);
+                }
                 lastError=ApiClient.failureSummary(latestResult);
                 heartbeatStateV8().markFetchFailed(safeIssue(oldLatest),lastError);
                 if (realtimeLike || forceRefresh || realtimeMissCount >= 1) {

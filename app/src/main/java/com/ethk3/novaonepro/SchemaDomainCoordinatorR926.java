@@ -1123,13 +1123,17 @@ public final class SchemaDomainCoordinatorR926 {
         }
     }
 
-    static void migrateR341ObservationScope(SQLiteDatabase db) throws Exception {
-        Contract contract = new Contract("R341_OBSERVATION_SCOPE", 3,
+    private static Contract observationScopeContract() {
+        return new Contract("R341_OBSERVATION_SCOPE", 3,
                 new String[]{RuntimeObservationScopeR341.DATABASE, RuntimeObservationScopeR341.EVENT_SCOPE,
                         "r341_observation_release",com.ethk3.novaonepro.strategyv2.RepairEffectLedgerR341.INSTALL,
                         com.ethk3.novaonepro.strategyv2.RepairEffectLedgerR341.EFFECT,
                         com.ethk3.novaonepro.strategyv2.RepairEffectLedgerR341.OBSERVATION,
                         com.ethk3.novaonepro.strategyv2.RepairEffectLedgerR341.OBSERVATION_INDEX});
+    }
+
+    static void migrateR341ObservationScope(SQLiteDatabase db) throws Exception {
+        Contract contract = observationScopeContract();
         db.beginTransaction();
         try {
             prepareRepairIfDrift(db, contract);
@@ -1144,9 +1148,13 @@ public final class SchemaDomainCoordinatorR926 {
         }
     }
 
-    static void migrateR341AnalysisInput(SQLiteDatabase db) throws Exception {
-        Contract contract = new Contract("R341_ANALYSIS_INPUT", 1,
+    private static Contract analysisInputContract() {
+        return new Contract("R341_ANALYSIS_INPUT", 1,
                 new String[]{AnalysisInputEnvelopeR341.TABLE, "r341_analysis_input_no_update"});
+    }
+
+    static void migrateR341AnalysisInput(SQLiteDatabase db) throws Exception {
+        Contract contract = analysisInputContract();
         if (matches(db, contract)) return;
         db.beginTransaction();
         try {
@@ -1200,13 +1208,107 @@ public final class SchemaDomainCoordinatorR926 {
                 objects.toArray(new String[0]));
     }
 
+    /** Read existing READY seals before changing an attachment. Incomplete domain migrations keep their own cursor. */
+    static List<Contract> authenticatedMeterDomains(SQLiteDatabase db,String table) {
+        List<Contract> authenticated=new ArrayList<>();
+        if (!schemaObjectExists(db,TABLE_DOMAIN)) return authenticated;
+        Contract[] domains={criticalContract(),researchContract(),legacyContract(),r31ObservationContract(),
+                r31WriteContract(),r31SourceJournalContract(),r31TransportTimingContract(),r31FeedbackContract(),
+                observationScopeContract(),analysisInputContract(),
+                new Contract(RuntimeFaultOriginalStoreR335.DOMAIN,1,RuntimeFaultOriginalStoreR335.OBJECTS)};
+        for (Contract domain:domains) {
+            if (Arrays.binarySearch(domain.objects,table)<0) continue;
+            String reason=matchReason(db,domain);
+            if ("MATCH".equals(reason) || "FINGERPRINT_MISMATCH".equals(reason) && recoverMeterSeal(db,domain))
+                authenticated.add(domain);
+            else if (DOMAIN_CRITICAL.equals(domain.domain) && !"STAMP_MISSING".equals(reason))
+                throw new IllegalStateException("R344_GROWTH_UNVERIFIED_CRITICAL:"+reason);
+        }
+        return authenticated;
+    }
+
+    /** Recover only if the exact stored seal can be reproduced from this catalogue at a committed meter boundary. */
+    private static boolean recoverMeterSeal(SQLiteDatabase db,Contract contract) {
+        if (!RetentionRevisionSchemaCP12.GROWTH_SCHEMA.equals(
+                RetentionRevisionSchemaCP12.definition(db,RetentionRevisionSchemaCP12.GROWTH))) return false;
+        boolean own=!db.inTransaction();
+        if (own) db.beginTransaction();
+        try {
+            String stored;
+            try (Cursor row=db.rawQuery("SELECT fingerprint FROM "+TABLE_DOMAIN
+                    +" WHERE domain=? AND contract_hash=? AND revision=? AND state='READY'",
+                    new String[]{contract.domain,contract.contractHash,String.valueOf(contract.revision)})) {
+                if (!row.moveToFirst()) return false;
+                stored=row.getString(0);
+            }
+            if (!meterPreimageMatches(db,contract,stored)) return false;
+            verifyAndStamp(db,contract);
+            if (own) db.setTransactionSuccessful();
+            return true;
+        } finally { if (own) db.endTransaction(); }
+    }
+
+    private static boolean meterPreimageMatches(SQLiteDatabase db,Contract contract,String stored) {
+        Set<String> wanted=new HashSet<>(Arrays.asList(contract.objects));
+        java.util.LinkedHashMap<String,String> inserts=new java.util.LinkedHashMap<>();
+        List<String> rows=new ArrayList<>();
+        // The owner inserts counter rows once, with both triggers, even when later upgrading its INSERT body.
+        try (Cursor receipts=db.rawQuery("SELECT source_table,started_at,inserted_rows,deleted_rows FROM "
+                +RetentionRevisionSchemaCP12.GROWTH+" ORDER BY rowid",null)) {
+            while (receipts.moveToNext()) {
+                String table=receipts.getString(0);
+                if (!wanted.contains(table)) continue;
+                if (!RetentionTableRegistryCP12.GROWTH_TABLES.contains(table) || receipts.getLong(1)<=0
+                        || receipts.getLong(2)<0 || receipts.getLong(3)<0) return false;
+                inserts.put(table,null);
+            }
+        }
+        if (inserts.isEmpty()) return false;
+        Set<String> deletes=new HashSet<>();
+        try (Cursor c=contractCatalogRows(db,wanted,false)) {
+            while (c.moveToNext()) {
+                String type=safe(c.getString(0)), name=safe(c.getString(1)), table=safe(c.getString(2));
+                if (!wanted.contains(name) && !wanted.contains(table)) continue;
+                String sql=c.getString(3);
+                if (inserts.containsKey(table) && name.equals("r344_meter_INSERT_"+table)) {
+                    if (!"trigger".equals(type) || !(RetentionRevisionSchemaCP12.meterSql(table,true,true).equals(sql)
+                            || RetentionRevisionSchemaCP12.meterSql(table,true,false).equals(sql))) return false;
+                    inserts.put(table,sql);
+                } else if (inserts.containsKey(table) && name.equals("r344_meter_DELETE_"+table)) {
+                    if (!"trigger".equals(type) || !RetentionRevisionSchemaCP12.meterSql(table,false,false).equals(sql)) return false;
+                    deletes.add(table);
+                } else rows.add(type+'|'+name+'|'+table+'|'+safe(sql));
+            }
+        }
+        if (inserts.containsValue(null) || !deletes.equals(inserts.keySet())) return false;
+        if (digestRows(contract,rows).equals(stored)) return true;
+        List<String> legacy=new ArrayList<>(rows);
+        for (java.util.Map.Entry<String,String> entry:inserts.entrySet()) {
+            String table=entry.getKey();
+            String prefix="trigger|r344_meter_INSERT_"+table+'|'+table+'|';
+            String deletion="trigger|r344_meter_DELETE_"+table+'|'+table+'|'+RetentionRevisionSchemaCP12.meterSql(table,false,false);
+            rows.add(deletion); rows.add(prefix+entry.getValue());
+            legacy.add(deletion); legacy.add(prefix+RetentionRevisionSchemaCP12.meterSql(table,true,false));
+            if (digestRows(contract,rows).equals(stored) || digestRows(contract,legacy).equals(stored)) return true;
+        }
+        // The older counter-only INSERT was subsequently upgraded by nextGrowthMeter in table-name order.
+        for (String table:new java.util.TreeSet<>(inserts.keySet())) {
+            String prefix="trigger|r344_meter_INSERT_"+table+'|'+table+'|';
+            legacy.remove(prefix+RetentionRevisionSchemaCP12.meterSql(table,true,false));
+            legacy.add(prefix+inserts.get(table));
+            if (digestRows(contract,legacy).equals(stored)) return true;
+        }
+        return false;
+    }
+
     /** Recognizes the immediately preceding complete stamp. The stamp and new step commit together. */
     static void migrateLegacyPredrawCriticalFromVerifiedStampR341(SQLiteDatabase db) throws Exception {
         Contract current = criticalContract();
         String currentReason = matchReason(db, current);
-        if (currentReason.startsWith("MATCH")) return;
+        if (currentReason.startsWith("MATCH") || "FINGERPRINT_MISMATCH".equals(currentReason) && recoverMeterSeal(db,current)) return;
         Contract previous = previousCriticalContractR341();
         String previousReason = matchReason(db, previous);
+        if ("FINGERPRINT_MISMATCH".equals(previousReason) && recoverMeterSeal(db,previous)) previousReason="MATCH";
         if (!previousReason.startsWith("MATCH")) {
             if ("FINGERPRINT_MISMATCH".equals(previousReason) || "FINGERPRINT_MISMATCH".equals(currentReason)
                     || ("CONTRACT_MISMATCH".equals(previousReason) && "CONTRACT_MISMATCH".equals(currentReason))) {
@@ -1530,6 +1632,8 @@ public final class SchemaDomainCoordinatorR926 {
             boolean contractChanged = !contract.contractHash.equals(storedContractHash);
             boolean fingerprintChanged = !currentFingerprint.equals(storedFingerprint);
             boolean objectsMissing = !allObjectsPresent(db, contract);
+            if (fingerprintChanged && !contractChanged && !objectsMissing && "READY".equals(storedState)
+                    && recoverMeterSeal(db,contract)) return false;
             boolean invalid = contractChanged || fingerprintChanged || objectsMissing;
             boolean readyButInvalid = "READY".equals(storedState) && invalid;
             // Missing objects and fingerprint changes are normal while a bounded migration is
@@ -2074,6 +2178,10 @@ public final class SchemaDomainCoordinatorR926 {
                 rows.add(safe(c.getString(0)) + '|' + name + '|' + table + '|' + safe(c.getString(3)));
             }
         } finally { c.close(); }
+        return digestRows(contract,rows);
+    }
+
+    private static String digestRows(Contract contract,List<String> rows) {
         Collections.sort(rows);
         StringBuilder b = new StringBuilder(contract.domain).append('|').append(contract.revision)
                 .append('|').append(contract.contractHash);

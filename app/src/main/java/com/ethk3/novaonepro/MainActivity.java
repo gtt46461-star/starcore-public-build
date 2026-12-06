@@ -560,6 +560,7 @@ public final class MainActivity extends Activity {
         }
     }
 
+    private int startupDbConsecutiveFailures;
     private void initUiDataLayerAsync() {
         if (destroyed || startupDbInitRunning || startupDbReady || uiReadHandler == null) return;
         startupDbInitRunning = true;
@@ -616,9 +617,13 @@ public final class MainActivity extends Activity {
                                             txtRuntimeStatus.setText(
                                                     "启动保护：数据库初始化失败，界面保持可用。\n"
                                                             + limitText(startupDbError, 320));
-                                        if (startupDbReady) suggestBatteryIgnoreIfNeeded();
-                                        else if (!destroyed && uiHandler != null)
-                                            uiHandler.postDelayed(() -> initUiDataLayerAsync(), 2000L);
+                                        if (startupDbReady) {
+                                            startupDbConsecutiveFailures=0;
+                                            suggestBatteryIgnoreIfNeeded();
+                                        } else if (!destroyed && uiHandler != null) {
+                                            int exponent=Math.min(5,startupDbConsecutiveFailures++);
+                                            uiHandler.postDelayed(() -> initUiDataLayerAsync(),Math.min(60_000L,2000L << exponent));
+                                        }
 
                                         requestLightRefreshSoon(true);
                                         requestHeavyRefreshDelayed(2200L);

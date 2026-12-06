@@ -123,12 +123,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a7f8bd4b720c9ddbb30c572e1ca512b2c8397992a24d430c78badf175e837e4a",
+      "after_sha256": "56493e7154d6e735673ef5eef85620d1c4c0f5418f236982469dbf2f5a38ef1a",
       "before_role": "NUMERIC",
       "before_sha256": "20819ada10f8ea1892fc733f52bf957d508d99edaae44a123ac359843f8c386b",
       "path": "app/src/main/java/com/ethk3/novaonepro/ApiClient.java",
-      "rationale": "Bound the production latest request across primary and fallback transports, and measure and reuse exact-content decoding without changing provider validation.",
-      "reviewer": "STARCORE R34.2 B05 source review"
+      "rationale": "Record the actual governed transport outcome and attempts for an unsuccessful draw round.",
+      "reviewer": "STARCORE 293 field startup review"
     },
     {
       "after_role": "PRESENTATION",
@@ -159,12 +159,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5e82d8c094ad0686bccb5d38b8ab7d4094ee1e5df9cb4d8e2884fa79f88cfbb8",
+      "after_sha256": "58637be1cbcd6d25113443d430c692ac24a0c379e212616a8e66f54aa57b5a91",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
-      "rationale": "R344-018/020 bind durable issue readback and dispatch to the active service generation, distinguish invalidated handoff or stale admission at the final writer boundary, and preserve the original owner and HTTP backoff. Keep same-generation counts for original commits, resolve, replay, absent readback and failures, and exact typed stage and cause codes when a live round fails. Coalesce noncritical runtime status publication on the existing background owner and preserve the active fetch generation. Start HTTP using the last durably read head; recheck against the real head before admission.",
-      "reviewer": "STARCORE B04 REV4"
+      "rationale": "Use the liveness thread during startup and respect the failure deadline on all wake paths.",
+      "reviewer": "STARCORE 293 field startup review"
     },
     {
       "after_role": "NUMERIC",
@@ -438,12 +438,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "cc1ef553832653bcd6feab1256e5410b5e9d9880a22176be6401f44c14bd3f28",
+      "after_sha256": "4828da9429472671bea890c156a5caccc889a3697e6a166c26e2a9da21607227",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "R344-023 transmits the typed missing input reason only when the existing sole writer proves an actual rollback. Unknown commits keep the prior recovery contract. R344-018/020 run runtime-base DDL on the original dedicated SQLite handle and same fair writer to avoid invalidating the live readers.",
-      "reviewer": "STARCORE B04 REV4"
+      "rationale": "Report the schema comparison observed by the failed critical owner.",
+      "reviewer": "STARCORE 293 field startup review"
     },
     {
       "after_role": "NUMERIC",
@@ -933,12 +933,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "5eee1820aa77d95c49e5b40e752e12e00ac01bd95be99a400aa58c9c0351511b",
+      "after_sha256": "15dd90d7c622958a9d91f65cfa49420e2e7a984dcfe8917026f9a6d6db298cbb",
       "before_role": "PRESENTATION",
       "before_sha256": "f2adb8ba66500c3f014210bc8eaa1341f66104ebaf8af1e0d4635f97ba3f9941",
       "path": "app/src/main/java/com/ethk3/novaonepro/MainActivity.java",
-      "rationale": "The requested export is the compact compressed diagnostic ZIP. Use the user-selected document as a durable destination for the compact profile. Reuse complete table definitions and counts from the same immutable catalog, skip empty groups, and preserve the original 96 checks, grouped states and sampled metadata. The 173 field ZIP is the independent comparison input.",
-      "reviewer": "STARCORE B12 report delivery correction"
+      "rationale": "Back off repeated UI database initialization failures and clear the delay after recovery.",
+      "reviewer": "STARCORE 293 field startup review"
     },
     {
       "after_role": "NUMERIC",
@@ -1671,12 +1671,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "121d1b8934f191e6bf6ce7caad0f53b152a3c7ac113fbc39800b033332e32a93",
+      "after_sha256": "139a6b4e2be3cf6faf23f8d02e2ed2402e220343adc14a8e9c5935a57183e6ff",
       "before_role": "NUMERIC",
       "before_sha256": "2295bd5dbb47ca20313393710a7fc9b42fdb41b9c2b307cc6ccba93c7482eea8",
       "path": "app/src/main/java/com/ethk3/novaonepro/RetentionRevisionSchemaCP12.java",
-      "rationale": "R344-010 adds bounded per-owner measurement triggers outside business code. They count observed inserts and deletes in the same SQLite commit.",
-      "reviewer": "STARCORE B02 REV4"
+      "rationale": "Verify and install the declared counter pair in the same transaction as affected domain seals.",
+      "reviewer": "STARCORE 293 field startup review"
     },
     {
       "after_role": "NUMERIC",
@@ -1833,12 +1833,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "df6ec7ddcad1affc0639713be32aebfab5f025c76b6188fb0698fa78b4e7342e",
+      "after_sha256": "bb841d476bf37e7d141b9c2969415423fbe4ffb7c2b7f7e4ea7869834332af4f",
       "before_role": "NUMERIC",
       "before_sha256": "1fe1ae6ad5ec799cea0900ebb828b1dc36cfbcf1c4b12761d753ec91dfcc237c",
       "path": "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java",
-      "rationale": "R344-014 and R344-017 install and reopen three bounded observation definitions in independent research migration transactions.",
-      "reviewer": "STARCORE B03 REV4"
+      "rationale": "Recover only meter additions whose exact previous catalogue reproduces the READY seal.",
+      "reviewer": "STARCORE 293 field startup review"
     },
     {
       "after_role": "NUMERIC",
@@ -1869,12 +1869,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "160f8b8e4ce09e5c040c0db9a6c6564dbb4943d38e3100d8130ff898f80edc7e",
+      "after_sha256": "66feaec8b72c11c3853b043e9fedd00308630a6eb460361cc1de344aebf8ad1a",
       "before_role": "NUMERIC",
       "before_sha256": "5df02033dc65ea99cca42e45a59cbdc3840dc3326bc9246fbda309b46778655f",
       "path": "app/src/main/java/com/ethk3/novaonepro/ServiceHeartbeatStore.java",
-      "rationale": "Preserve structured business truth scope with its original field values across durable heartbeat serialization.",
-      "reviewer": "STARCORE R34.4 B01 report owner review"
+      "rationale": "Commit the startup lease reason with its heartbeat in one durable write.",
+      "reviewer": "STARCORE 293 field startup review"
     },
     {
       "after_role": "POLICY",
@@ -10394,7 +10394,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "b839f63683b6a23763157c635d7a9c5162f1c4da928f0445d438c7761d60571b",
+  "reviewed_input_provenance_sha256": "da5ed420e461c3e506892db3efb5b28c5dab150ec1b0b3320ac035169bff56e8",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

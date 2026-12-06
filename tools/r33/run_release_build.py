@@ -100,6 +100,8 @@ def main():
                             series+'PlanCommit':current['planCommit'], series+'Batch':current['batch']})
     if field211 := before.get('fieldRepair211'):
         receipt['fieldRepair211'] = field211
+    if repair := before.get('postDeliveryRepair'):
+        receipt['postDeliveryRepair'] = repair
     if execution := before.get('fieldExecutionR344'):
         receipt['fieldExecutionR344'] = execution
     if field := before.get('fieldRepair173'):

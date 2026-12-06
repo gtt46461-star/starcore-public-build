@@ -100,26 +100,61 @@ db.execSQL("INSERT OR IGNORE INTO research_row_revision_v2(source_table,source_r
 db.execSQL("CREATE TRIGGER IF NOT EXISTS cp12_archive_guard_research_formal_observation_cp12 BEFORE DELETE ON \"research_formal_observation_cp12\" WHEN NOT EXISTS(SELECT 1 FROM research_retention_permit_v2 p JOIN research_evidence_archive_v2 a ON a.archive_id=p.archive_id WHERE p.source_table='research_formal_observation_cp12' AND p.source_rowid=OLD.rowid AND p.source_generation=COALESCE((SELECT r.generation FROM research_row_revision_v2 r WHERE r.source_table='research_formal_observation_cp12' AND r.source_rowid=OLD.rowid),0) AND a.state IN('VERIFIED','REFERENCED','PRUNED')) BEGIN SELECT RAISE(ABORT,'CP12_RAW_DELETE_REQUIRES_VERIFIED_ARCHIVE'); END;");
 }
     static final String GROWTH="r344_retention_growth";
-    /** Install a pair of counters atomically for one allowlisted table. Old rows are never counted as new. */
-    static void installGrowthMeter(SQLiteDatabase db,String table){
-        if(!db.inTransaction()||!RetentionTableRegistryCP12.GROWTH_TABLES.contains(table))
+    static final String GROWTH_SCHEMA = "CREATE TABLE "+GROWTH+"(source_table TEXT PRIMARY KEY,started_at INTEGER NOT NULL,"
+            +"inserted_rows INTEGER NOT NULL DEFAULT 0,deleted_rows INTEGER NOT NULL DEFAULT 0)";
+
+    static String meterSql(String table, boolean insert, boolean wakeOwner) {
+        if (!RetentionTableRegistryCP12.GROWTH_TABLES.contains(table)) throw new IllegalArgumentException("UNKNOWN_GROWTH_TABLE");
+        String action = insert ? "INSERT" : "DELETE";
+        String column = insert ? "inserted_rows" : "deleted_rows";
+        String sql = "CREATE TRIGGER r344_meter_"+action+"_"+table+" AFTER "+action+" ON "+table
+                +" BEGIN UPDATE "+GROWTH+" SET "+column+"="+column+"+1 WHERE source_table='"+table+"';";
+        if (insert && wakeOwner) {
+            long budget = RetentionTableRegistryCP12.growthRowBudget(table);
+            sql += " UPDATE app_state SET state_value='0' WHERE state_key='r979_retention_due_at' AND state_value<>'0'"
+                    +" AND EXISTS(SELECT 1 FROM "+GROWTH+" WHERE source_table='"+table+"' AND inserted_rows%"+budget+"=0"
+                    +" AND inserted_rows-deleted_rows>="+budget+");";
+        }
+        return sql+" END";
+    }
+
+    /** The DDL, counters and every previously verified affected seal share the maintenance writer transaction. */
+    static void installGrowthMeter(SQLiteDatabase db,String table) {
+        if (!db.inTransaction() || !RetentionTableRegistryCP12.GROWTH_TABLES.contains(table))
             throw new IllegalArgumentException("R344_RETENTION_METER_OWNER");
-        db.execSQL("CREATE TABLE IF NOT EXISTS "+GROWTH+"(source_table TEXT PRIMARY KEY,started_at INTEGER NOT NULL,"
-                +"inserted_rows INTEGER NOT NULL DEFAULT 0,deleted_rows INTEGER NOT NULL DEFAULT 0)");
+        java.util.List<SchemaDomainCoordinatorR926.Contract> seals =
+                SchemaDomainCoordinatorR926.authenticatedMeterDomains(db, table);
+        String growth = definition(db,GROWTH);
+        if (growth == null) db.execSQL(GROWTH_SCHEMA);
+        else if (!GROWTH_SCHEMA.equals(growth)) throw new IllegalStateException("R344_GROWTH_TABLE_DEFINITION");
+        String insertName="r344_meter_INSERT_"+table;
+        String oldInsert=definition(db,insertName), oldDelete=definition(db,"r344_meter_DELETE_"+table);
+        String wanted=meterSql(table,true,true), deletion=meterSql(table,false,false);
+        if ((oldInsert==null)!=(oldDelete==null) || oldInsert!=null && (!deletion.equals(oldDelete)
+                || !(wanted.equals(oldInsert) || meterSql(table,true,false).equals(oldInsert))))
+            throw new IllegalStateException("R344_GROWTH_PAIR_DEFINITION:"+table);
+        if (oldInsert!=null && !hasMeterReceipt(db,table)) throw new IllegalStateException("R344_GROWTH_RECEIPT_MISSING:"+table);
         db.execSQL("INSERT OR IGNORE INTO "+GROWTH+"(source_table,started_at) VALUES(?,?)",new Object[]{table,System.currentTimeMillis()});
-        long budget=RetentionTableRegistryCP12.growthRowBudget(table);
-        // Wake the existing maintenance owner once per full observed growth interval.
-        // The row generation, pin and archive gates stay in the original prune transaction.
-        String wake=" UPDATE app_state SET state_value='0' WHERE state_key='r979_retention_due_at' AND state_value<>'0'"
-                +" AND EXISTS(SELECT 1 FROM "+GROWTH+" WHERE source_table='"+table+"' AND inserted_rows%"+budget+"=0"
-                +" AND inserted_rows-deleted_rows>="+budget+");";
-        db.execSQL("DROP TRIGGER IF EXISTS r344_meter_INSERT_"+table);
-        // The measurement rows exist before either trigger can fire, including on cover upgrades.
-        for(String action:new String[]{"INSERT","DELETE"}){
-            String column=action.equals("INSERT")?"inserted_rows":"deleted_rows";
-            db.execSQL("CREATE TRIGGER IF NOT EXISTS r344_meter_"+action+"_"+table+" AFTER "+action+" ON "+table
-                    +" BEGIN UPDATE "+GROWTH+" SET "+column+"="+column+"+1 WHERE source_table='"+table+"';"
-                    +("INSERT".equals(action)?wake:"")+" END");
+        if (oldInsert==null) db.execSQL(deletion);
+        if (!wanted.equals(oldInsert)) {
+            if (oldInsert!=null) db.execSQL("DROP TRIGGER "+insertName);
+            db.execSQL(wanted);
+        }
+        if (!wanted.equals(definition(db,insertName)) || !deletion.equals(definition(db,"r344_meter_DELETE_"+table)))
+            throw new IllegalStateException("R344_GROWTH_DDL_READBACK:"+table);
+        for (SchemaDomainCoordinatorR926.Contract seal:seals) SchemaDomainCoordinatorR926.verifyAndStamp(db,seal);
+    }
+
+    static String definition(SQLiteDatabase db,String name) {
+        try (android.database.Cursor row=db.rawQuery("SELECT sql FROM main.sqlite_master WHERE name=?",new String[]{name})) {
+            return row.moveToFirst()?row.getString(0):null;
+        }
+    }
+
+    private static boolean hasMeterReceipt(SQLiteDatabase db,String table) {
+        try (android.database.Cursor row=db.rawQuery("SELECT 1 FROM "+GROWTH
+                +" WHERE source_table=? AND started_at>0 AND inserted_rows>=0 AND deleted_rows>=0",new String[]{table})) {
+            return row.moveToFirst();
         }
     }
 

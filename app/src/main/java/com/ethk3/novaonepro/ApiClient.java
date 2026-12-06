@@ -42,7 +42,8 @@ public final class ApiClient {
     static final class LatestRoundR342 {
         final long deadline;
         long httpMs, decodeMs;
-        int attempts;
+        int attempts, governedAttempts;
+        String governedOutcome, governedReason;
         Models.ApiResult parsed;
         String parsedBody, parsedSource;
 
@@ -1139,6 +1140,13 @@ public final class ApiClient {
                             }
                         },
                         auditedGate);
+        }
+        LatestRoundR342 round = latestRoundR342.get();
+        if (round != null) {
+            round.governedOutcome = result.outcome.name();
+            String reason = result.publicError.split(":",2)[0];
+            round.governedReason = reason.matches("[A-Z0-9_]{1,80}") ? reason : result.outcome.name();
+            round.governedAttempts = result.attempts;
         }
         if (result.success) return rawSuccess(result.body, result.sourceLine);
         return Models.ApiResult.fail(

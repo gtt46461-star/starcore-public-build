@@ -139,10 +139,15 @@ public final class ServiceHeartbeatStore {
 
     /** 单次原子心跳。 */
     public void writeHeartbeat(String source) {
+        writeHeartbeat(source,null);
+    }
+
+    void writeHeartbeat(String source,String leaseReason) {
         long now = System.currentTimeMillis();
         RuntimePatch p = new RuntimePatch();
         p.putLong("heartbeat_at", now);
         p.putString("heartbeat_source", safe(source));
+        if (leaseReason!=null) p.putString("runtime_guard_reason",leaseReason);
         p.putString("runtime_version", AppConfig.FINAL_INTEGRATION_FIX_VERSION);
         p.putString("fix_cohort", AppConfig.ACTIVE_FIX_COHORT);
         p.putString("probability_pipeline", AppConfig.ACTIVE_PROBABILITY_PIPELINE_VERSION);
