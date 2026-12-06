@@ -240,6 +240,7 @@ public final class ReportReadContextCP4 implements java.io.Closeable,ReportTextC
   if(artifactManifest==null){artifactFd=new java.io.FileOutputStream(new java.io.File(jobDirectory(),"render-artifacts.jsonl"));artifactManifest=new java.io.OutputStreamWriter(ReportIoR31.protect(new java.io.File(jobDirectory(),"render-artifacts.jsonl"),artifactFd,null),java.nio.charset.StandardCharsets.UTF_8);}
   try{ReportMemberPlanCP12.append(artifactManifest,file.getName(),file.getName(),hash,bytes);}catch(Exception error){throw new java.io.IOException("REPORT_RENDER_MANIFEST",error);}
  }
+ void flushArtifacts()throws java.io.IOException{if(artifactManifest!=null)artifactManifest.flush();}
  public void finishArtifacts()throws java.io.IOException{if(artifactManifest!=null){artifactManifest.flush();artifactFd.getFD().sync();artifactManifest.close();artifactManifest=null;artifactFd=null;}}
  public void trackRenderer(ReportTextCP12 renderer){if(renderers.size()>=32)throw new ReportReadFailureCP4("REPORT_OPEN_RENDER_LIMIT");renderers.add(renderer);}
  public void releaseRenderer(ReportTextCP12 renderer){renderers.remove(renderer);}

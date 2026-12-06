@@ -1271,81 +1271,46 @@ public final class SettlementTaskStoreR36 {
      */
     public static int terminalizeAuditedNoPredrawBacklog(final DbStore store, final int limit) {
         if (store == null) return 0;
-        final int bounded = Math.max(1, Math.min(500, limit));
-        Integer out =
-                store.coordinatorR36()
-                        .runWrite(
-                                "R919_TERMINALIZE_AUDITED_NO_PREDRAW",
-                                new DatabaseCoordinator.WriteCallable<Integer>() {
-                                    @Override
-                                    public Integer call(SQLiteDatabase db) {
-                                        Cursor c = null;
-                                        java.util.ArrayList<LegacyBacklog> rows =
-                                                new java.util.ArrayList<LegacyBacklog>();
-                                        long now = System.currentTimeMillis();
-                                        try {
-                                            c =
-                                                    db.rawQuery(
-                                                            "SELECT t.target_issue,t.draw_hash FROM "
-                                                                    + DbHelper.TABLE_R36_SETTLEMENT_TASK
-                                                                    + " t LEFT JOIN "
-                                                                    + DbHelper.TABLE_R35_SHADOW_OBSERVATION
-                                                                    + " o ON o.target_issue=t.target_issue"
-                                                                    + " WHERE t.task_class='BACKLOG'"
-                                                                    + " AND t.status IN ('PENDING','RETRY_WAIT','RUNNING')"
-                                                                    + " AND (t.status<>'RUNNING' OR COALESCE(t.lease_until,0)<CAST(? AS INTEGER))"
-                                                                    + " AND o.target_issue IS NULL" + auditedNoDuty("t")
-                                                                    + " ORDER BY t.created_at ASC LIMIT ?",
-                                                            new String[] {
-                                                                String.valueOf(now),
-                                                                String.valueOf(bounded)
-                                                            });
-                                            while (c.moveToNext())
-                                                rows.add(
-                                                        new LegacyBacklog(
-                                                                c.getString(0), c.getString(1)));
-                                        } finally {
-                                            if (c != null) c.close();
-                                        }
-                                        int retired = 0;
-                                        for (int i = 0; i < rows.size(); i++) {
-                                            LegacyBacklog row = rows.get(i);
-                                            ContentValues cv = new ContentValues();
-                                            cv.put("status", NO_PREDRAW_CANONICAL_TERMINAL);
-                                            cv.put("updated_at", now);
-                                            cv.put("completed_at", now);
-                                            cv.put("lease_owner", "");
-                                            cv.put("lease_until", 0L);
-                                            cv.put("next_attempt_at", 0L);
-                                            cv.put("terminal_code", "R919_AUDITED_NO_IMMUTABLE_PREDRAW");
-                                            cv.put(
-                                                    "last_error",
-                                                    "AUDITED_TERMINAL:NO_IMMUTABLE_PREDRAW_CANONICAL;EXCLUDED_FROM_PREDICTION_STATS");
-                                            cv.put(
-                                                    "settlement_hash",
-                                                    V51ChecksumEngine.sha256(
-                                                            "R919_AUDITED_NO_PREDRAW_TERMINAL|"
-                                                                    + row.target
-                                                                    + '|'
-                                                                    + row.drawHash));
-                                            retired +=
-                                                    db.update(
-                                                            DbHelper.TABLE_R36_SETTLEMENT_TASK,
-                                                            cv,
-                                                            "target_issue=? AND task_class='BACKLOG'"
-                                                                    + " AND status IN ('PENDING','RETRY_WAIT','RUNNING')" + auditedNoDuty(DbHelper.TABLE_R36_SETTLEMENT_TASK)
-                                                                    + " AND NOT EXISTS(SELECT 1 FROM " + DbHelper.TABLE_R35_SHADOW_OBSERVATION
-                                                                    + " o WHERE o.target_issue="+DbHelper.TABLE_R36_SETTLEMENT_TASK+".target_issue)"
-                                                                    + " AND (status<>'RUNNING' OR COALESCE(lease_until,0)<CAST(? AS INTEGER))",
-                                                            new String[] {
-                                                                row.target, String.valueOf(now)
-                                                            });
-                                        }
-                                        return Integer.valueOf(retired);
-                                    }
-                                },
-                                Integer.valueOf(0));
-        return out.intValue();
+        int bounded = Math.max(1, Math.min(500, limit));
+        String tasks = DbHelper.TABLE_R36_SETTLEMENT_TASK;
+        String observations = DbHelper.TABLE_R35_SHADOW_OBSERVATION;
+        java.util.ArrayList<LegacyBacklog> candidates = new java.util.ArrayList<>();
+        try (Cursor rows = store.readable().rawQuery("SELECT t.target_issue,t.draw_hash FROM " + tasks
+                + " t WHERE " + noPredrawCandidate("t", observations)
+                + " ORDER BY t.created_at,t.target_issue LIMIT ?",
+                new String[]{Long.toString(System.currentTimeMillis()),Integer.toString(bounded)})) {
+            while (rows.moveToNext()) candidates.add(new LegacyBacklog(rows.getString(0), rows.getString(1)));
+        }
+
+        int retired = 0;
+        for (LegacyBacklog row : candidates) {
+            // The scan is advisory. The single UPDATE tests the current draw, lease and all
+            // frozen obligations in the same SQLite statement as the terminal transition.
+            retired += store.coordinatorR36().runWrite("R919_TERMINALIZE_AUDITED_NO_PREDRAW", db -> {
+                long now = System.currentTimeMillis();
+                ContentValues cv = new ContentValues();
+                cv.put("status", NO_PREDRAW_CANONICAL_TERMINAL);
+                cv.put("updated_at", now);
+                cv.put("completed_at", now);
+                cv.put("lease_owner", "");
+                cv.put("lease_until", 0L);
+                cv.put("next_attempt_at", 0L);
+                cv.put("terminal_code", "R919_AUDITED_NO_IMMUTABLE_PREDRAW");
+                cv.put("last_error", "AUDITED_TERMINAL:NO_IMMUTABLE_PREDRAW_CANONICAL;EXCLUDED_FROM_PREDICTION_STATS");
+                cv.put("settlement_hash", V51ChecksumEngine.sha256(
+                        "R919_AUDITED_NO_PREDRAW_TERMINAL|" + row.target + '|' + row.drawHash));
+                return db.update(tasks,cv,"target_issue=? AND draw_hash=? AND " + noPredrawCandidate(tasks, observations),
+                        new String[]{row.target,row.drawHash,Long.toString(now)});
+            }, 0);
+        }
+        return retired;
+    }
+
+    private static String noPredrawCandidate(String task, String observations) {
+        return task+".task_class='BACKLOG' AND "+task+".status IN ('PENDING','RETRY_WAIT','RUNNING')"
+                + " AND ("+task+".status<>'RUNNING' OR COALESCE("+task+".lease_until,0)<CAST(? AS INTEGER))"
+                + " AND NOT EXISTS(SELECT 1 FROM "+observations+" o WHERE o.target_issue="+task+".target_issue)"
+                + auditedNoDuty(task);
     }
 
     // A missing hot SHADOW row cannot cancel a previously recorded canonical or REAL obligation.
@@ -1353,8 +1318,14 @@ public final class SettlementTaskStoreR36 {
         return "(EXISTS(SELECT 1 FROM " + DbHelper.TABLE_R36_ANALYSIS_REQUEST + " req WHERE req.target_issue="
                 + target + " AND req.status='CANONICAL_COMMITTED') OR EXISTS(SELECT 1 FROM "
                 + DbHelper.TABLE_REAL_TRADE_LEDGER + " tr WHERE tr.target_issue=" + target
-                + ") OR EXISTS(SELECT 1 FROM " + RuntimeEventLedgerR926.TABLE_EVENT + " ev WHERE ev.target_issue="
-                + target + " AND ev.event_type='CANONICAL'))";
+                // The archived catalogue indexes events by (game_code,target_issue,seq).
+                // Enumerate the distinct non-null game keys by index seeks, then probe the
+                // pair. Historical obligations from every game remain in scope.
+                + ") OR EXISTS(WITH RECURSIVE games(code) AS (SELECT MIN(game_code) FROM "
+                + RuntimeEventLedgerR926.TABLE_EVENT + " UNION ALL SELECT (SELECT MIN(game_code) FROM "
+                + RuntimeEventLedgerR926.TABLE_EVENT + " WHERE game_code>games.code) FROM games WHERE code IS NOT NULL)"
+                + " SELECT 1 FROM games CROSS JOIN " + RuntimeEventLedgerR926.TABLE_EVENT
+                + " ev WHERE ev.game_code=games.code AND ev.target_issue=" + target + " AND ev.event_type='CANONICAL'))";
     }
 
     static final class MissingSettlementInput extends IllegalStateException {
@@ -1431,42 +1402,44 @@ public final class SettlementTaskStoreR36 {
     static int classifyUnresolvedLiveRetries(DbStore store, int limit) {
         if (store == null || SettlementExecutionGateR819.isActive()) return 0;
         int count = Math.max(1, Math.min(16, limit));
-        return store.coordinatorR36().runAtomicWrite("R36_SETTLEMENT_LIVE_RETRY_INPUT", db -> {
-            String drawMissing = "R344_DRAW_SOURCE_MISSING";
-            String freezeMissing = "R344_WAIT_FROZEN_ORIGINAL";
-            String reason = "CASE WHEN d.issue IS NULL THEN '" + drawMissing + "' ELSE '" + freezeMissing + "' END";
-            String tasks = DbHelper.TABLE_R36_SETTLEMENT_TASK;
-            int updated = 0;
-            try (Cursor rows = db.rawQuery("SELECT t.target_issue,t.draw_hash,t.status,COALESCE(t.lease_generation,0),"
-                    + "COALESCE(t.last_error,'')," + reason + " AS input_reason FROM " + tasks + " t"
-                    + " JOIN " + DbHelper.TABLE_R811_DRAW_CANONICAL + " c ON c.target_issue=t.target_issue"
-                    + " AND c.status='CONFIRMED_CANONICAL_DRAW' AND c.canonical_draw_hash=t.draw_hash AND c.conflict_count=0"
-                    + " LEFT JOIN " + DrawDependencyInputCP12.SOURCE + " d ON d.issue=t.target_issue AND d.dirty=0"
-                    + " AND d.draw_hash_version=2 AND d.draw_hash_v2=t.draw_hash"
-                    + " LEFT JOIN " + DbHelper.TABLE_R35_SHADOW_OBSERVATION + " o ON o.target_issue=t.target_issue"
-                    + " AND o.pre_draw_frozen=1 AND o.settled=0"
-                    + " WHERE t.task_class='LIVE_RETRY' AND t.status IN('PENDING','RETRY_WAIT')"
-                    + " AND length(t.draw_hash)=64"
-                    + " AND COALESCE(t.lease_owner,'')='' AND COALESCE(t.lease_until,0)=0"
-                    + " AND (d.issue IS NULL OR o.target_issue IS NULL)"
-                    + " AND substr(COALESCE(t.last_error,'')||'|',1,length(" + reason + ")+1)<>(" + reason + "||'|')"
-                    + " ORDER BY t.created_at,t.target_issue LIMIT ?", new String[]{Integer.toString(count)})) {
-                while (rows.moveToNext()) {
-                    String prior = rows.getString(4);
-                    String detail = prior;
-                    if (prior.equals(drawMissing) || prior.equals(freezeMissing)) detail = "";
-                    else if (prior.startsWith(drawMissing + "|") || prior.startsWith(freezeMissing + "|"))
-                        detail = prior.substring(prior.indexOf('|') + 1);
-                    ContentValues update = new ContentValues();
-                    update.put("last_error", rows.getString(5) + (detail.isEmpty() ? "" : "|" + detail));
-                    updated += db.update(tasks, update,
-                            "target_issue=? AND draw_hash=? AND status=? AND task_class='LIVE_RETRY'"
-                                    + " AND COALESCE(lease_generation,0)=CAST(? AS INTEGER) AND COALESCE(last_error,'')=?",
-                            new String[]{rows.getString(0), rows.getString(1), rows.getString(2), rows.getString(3), prior});
+        String tasks = DbHelper.TABLE_R36_SETTLEMENT_TASK;
+        String missing = "R344_DRAW_SOURCE_MISSING", freeze = "R344_WAIT_FROZEN_ORIGINAL";
+        String draw = "EXISTS(SELECT 1 FROM " + DrawDependencyInputCP12.SOURCE
+                + " d WHERE d.issue=t.target_issue AND d.dirty=0 AND d.draw_hash_version=2 AND d.draw_hash_v2=t.draw_hash)";
+        String reason = "CASE WHEN " + draw + " THEN '" + freeze + "' ELSE '" + missing + "' END";
+        String eligible = " FROM " + tasks + " t WHERE t.task_class='LIVE_RETRY' AND t.status IN('PENDING','RETRY_WAIT')"
+                + " AND length(t.draw_hash)=64 AND COALESCE(t.lease_owner,'')='' AND COALESCE(t.lease_until,0)=0"
+                + " AND EXISTS(SELECT 1 FROM " + DbHelper.TABLE_R811_DRAW_CANONICAL
+                + " c WHERE c.target_issue=t.target_issue AND c.status='CONFIRMED_CANONICAL_DRAW'"
+                + " AND c.canonical_draw_hash=t.draw_hash AND c.conflict_count=0)"
+                + " AND (NOT " + draw + " OR NOT EXISTS(SELECT 1 FROM " + DbHelper.TABLE_R35_SHADOW_OBSERVATION
+                + " o WHERE o.target_issue=t.target_issue AND o.pre_draw_frozen=1 AND o.settled=0))"
+                + " AND substr(COALESCE(t.last_error,'')||'|',1,length(" + reason + ")+1)<>(" + reason + "||'|')";
+        java.util.ArrayList<String> targets = new java.util.ArrayList<>();
+        try (Cursor rows = store.readable().rawQuery("SELECT t.target_issue" + eligible
+                + " ORDER BY t.created_at,t.target_issue LIMIT ?", new String[]{Integer.toString(count)})) {
+            while (rows.moveToNext()) targets.add(rows.getString(0));
+        }
+        int updated = 0;
+        for (String target : targets) {
+            updated += store.coordinatorR36().runAtomicWrite("R36_SETTLEMENT_LIVE_RETRY_INPUT", db -> {
+                String prior, inputReason;
+                try (Cursor row = db.rawQuery("SELECT COALESCE(t.last_error,'')," + reason + eligible
+                        + " AND t.target_issue=?", new String[]{target})) {
+                    if (!row.moveToFirst()) return 0;
+                    prior = row.getString(0);
+                    inputReason = row.getString(1);
                 }
-            }
-            return updated;
-        }, 0);
+                String detail = prior;
+                if (prior.equals(missing) || prior.equals(freeze)) detail = "";
+                else if (prior.startsWith(missing + "|") || prior.startsWith(freeze + "|"))
+                    detail = prior.substring(prior.indexOf('|') + 1);
+                ContentValues update = new ContentValues();
+                update.put("last_error",inputReason + (detail.isEmpty() ? "" : "|" + detail));
+                return db.update(tasks,update,"target_issue=?",new String[]{target});
+            },0);
+        }
+        return updated;
     }
 
     /** Compatibility entry point retained for older callers and stored diagnostics. */

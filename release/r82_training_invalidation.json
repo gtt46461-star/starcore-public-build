@@ -1203,12 +1203,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b8b1a89673b89c35c81f66ff5bfe2ea6a154802b1d13897ad9f566f67194ec81",
+      "after_sha256": "255063a8f62ea04b50c8af33b2238a6b2eb926bc72fb2dfb5ecb19efd986a522",
       "before_role": "NUMERIC",
       "before_sha256": "a1050003b7a2238cdc1d276c69242d27395b3ecd5837194c63b75ea815e4b957",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportCatalogCP4.java",
-      "rationale": "R344-005 checkpoints the stable prefix before retrying a timed-out check on the same snapshot.",
-      "reviewer": "STARCORE B01 REV4"
+      "rationale": "Retry a timed out native check on the same snapshot with its existing bounded cursor.",
+      "reviewer": "STARCORE 294 field export and writer review"
     },
     {
       "after_role": "NUMERIC",
@@ -1221,12 +1221,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "e8062e92aa6ba280b1d6d61a5670c87c515f7ee6ddba692a6ef8471ca4b9560c",
+      "after_sha256": "b021d491ff4800a927da7b1b5385d367810b8c96e628770b042c4bec4f8c86cb",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportCheckSliceR344.java",
-      "rationale": "R344-005 preserves snapshot-specific audit output and bounds repeated timeouts across reopened readers.",
-      "reviewer": "STARCORE B01 REV4"
+      "rationale": "Publish an immutable recovery prefix while the live reader continues on the same snapshot.",
+      "reviewer": "STARCORE 294 field export and writer review"
     },
     {
       "after_role": "NUMERIC",
@@ -1356,12 +1356,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "094ce5f8eea37edffcc5245bbee304c6df6013d7f7d641f7d3019da9f79535f2",
+      "after_sha256": "62167c1d5b87af96e57cd3ed0661f8cf770ac08996964dd2ac4235095db79db3",
       "before_role": "NUMERIC",
       "before_sha256": "da949f97eff255e2df26c77aac47ec924063b870c63deacf32862561d06c8372",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportReadContextCP4.java",
-      "rationale": "R344-004 separates local and global cancellation and binds shared DTOs to the dependency type.",
-      "reviewer": "STARCORE B01 REV4"
+      "rationale": "Flush live artifact references before copying them into the durable recovery generation.",
+      "reviewer": "STARCORE 294 field export and writer review"
     },
     {
       "after_role": "NUMERIC",
@@ -1950,12 +1950,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7388eecc1d19f1daafaba43a22552af4a9848c0a254ed7bcdbeca002f3acc73d",
+      "after_sha256": "d5e33f14a89251c72868218b2028658b27df3e022b70c9f52d21f5cca58c5ae9",
       "before_role": "NUMERIC",
       "before_sha256": "1e7182d2aa6d1f8d9d6a9b624363e3d97594de4a8c9f98addb64810320222920",
       "path": "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java",
-      "rationale": "R344-023 keeps exact claim update and readback on one SQLite connection, preserves attempts on input waits, and classifies confirmed retries that lack originals.",
-      "reviewer": "STARCORE B04 REV4"
+      "rationale": "Move backlog discovery off the writer and revalidate exact historical duties before each transition.",
+      "reviewer": "STARCORE 294 field export and writer review"
     },
     {
       "after_role": "NUMERIC",
@@ -10394,7 +10394,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "da5ed420e461c3e506892db3efb5b28c5dab150ec1b0b3320ac035169bff56e8",
+  "reviewed_input_provenance_sha256": "a4bffce66a906c3207e5b1a657a62d211783a4f0568b64d5deb3500a1a264153",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

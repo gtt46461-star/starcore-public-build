@@ -244,6 +244,18 @@ public final class ReportCatalogCP4 {
             files.add(target);pending=null;stream=null;
         }
     }
+    private static CheckResult runCheckpointedCheck(ReportReadContextCP4 context, ReportCheckSliceR344 slice,
+            CheckSpec check, SnapshotQuery input) throws Exception {
+        while (true) {
+            try {
+                return context.runCheck(check.id,check.runner,input,ReportCheckSliceR344.CHECK_MS);
+            } catch (ReportReadContextCP4.ReportReadFailureCP4 failure) {
+                if (!failure.code.startsWith("REPORT_CHECK_TIMEOUT|") || !slice.retryAfterTimeout(check.id))
+                    throw failure;
+            }
+        }
+    }
+
     /** snapshot must be an already copied, hash-verified, read-only PRIVATE SQLite file. */
     private static Result export(ReportReadContextCP4 context, SQLiteDatabase snapshot, String snapshotId, String snapshotSha256,
             Iterable<CheckSpec> checks, Pages pages, Progress progress) throws IOException {
@@ -346,7 +358,7 @@ public final class ReportCatalogCP4 {
                     }
                     resultLine=prior.toString();
                 } else try {
-                    CheckResult result=context.runCheck(check.id,check.runner,input,ReportCheckSliceR344.CHECK_MS);
+                    CheckResult result=runCheckpointedCheck(context,slice,check,input);
                     if(result==null)throw new IllegalStateException("NULL_CHECK_RESULT");
                     boolean complete=hasCompleteResult(check,result);
                     if(ReportCheckRegistryCP12.sourceReadFailedR341(result))context.recordSourceFailureR341("CHECK:"+check.id,result.domainOutcome+"|"+result.reason);
@@ -357,10 +369,6 @@ public final class ReportCatalogCP4 {
                 } catch(IOException stop) { throw stop;
                 } catch(Exception failure) {
                     if(Thread.currentThread().isInterrupted()||(ACTIVE_CANCEL.get()!=null&&ACTIVE_CANCEL.get().isCanceled()))throw new InterruptedIOException("REPORT_CHECK_CANCELLED");
-                    if (failure instanceof ReportReadContextCP4.ReportReadFailureCP4 &&
-                            ((ReportReadContextCP4.ReportReadFailureCP4)failure).code.startsWith("REPORT_CHECK_TIMEOUT|")) {
-                        slice.retryAfterTimeout(check.id);
-                    }
                     errors++;if(check.required){checksOK=false;allPassed=false;}
                     context.recordSourceFailureR341("CHECK:"+check.id,boundedFailure(failure));
                     String dependency=ReportReadContextCP4.dependencyFailure(failure);

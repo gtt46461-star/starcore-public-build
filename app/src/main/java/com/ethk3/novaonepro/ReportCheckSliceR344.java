@@ -22,7 +22,6 @@ final class ReportCheckSliceR344 implements Closeable {
     private ReportArchiveVerifierCP12.LineReader previous;
     private int remaining, completed, executed;
     private long started;
-    private boolean sealed;
     private String restoredGeneration;
     private String retryId;
     private int retries;
@@ -68,17 +67,17 @@ final class ReportCheckSliceR344 implements Closeable {
         }
     }
 
-    void retryAfterTimeout(String id) throws IOException {
+    boolean retryAfterTimeout(String id) throws IOException {
         if (!id.equals(retryId)) { retryId=id; retries=0; }
         // Renew only when this attempt reached a later section on the same snapshot.
         if ("RSEC-018".equals(id) && context.currentAuditSection > lastAuditSection) {
             lastAuditSection=context.currentAuditSection;
             retries=0;
         }
-        if (retries >= 1) return;
+        if (retries >= 1) return false;
         retries++;
-        try { seal(false); } catch (JSONException problem) { throw new IOException("REPORT_SLICE_RETRY",problem); }
-        throw new IOException(YIELD);
+        try { seal(); } catch (JSONException problem) { throw new IOException("REPORT_SLICE_RETRY",problem); }
+        return true;
     }
 
     ReportCheckSliceR344(ReportReadContextCP4 context) throws IOException {
@@ -175,8 +174,8 @@ final class ReportCheckSliceR344 implements Closeable {
             restoreFailures();
             long now=clock.getAsLong();
             if (executed>0 && now-started>=SLICE_MS) {
-                seal(false);
-                throw new IOException(YIELD);
+                seal();
+                started=now;
             }
             if (executed==0) started=now;
             executed++;
@@ -200,7 +199,7 @@ final class ReportCheckSliceR344 implements Closeable {
         if (remaining != 0 || completed != 96) throw new IOException("REPORT_SLICE_CATALOG_COUNT");
         try {
             restoreFailures();
-            if (executed > 0) seal(true);
+            if (executed > 0) seal();
         } catch (JSONException error) {
             throw new IOException("REPORT_SLICE_FORMAT", error);
         }
@@ -211,48 +210,66 @@ final class ReportCheckSliceR344 implements Closeable {
         writer.write('\n');
         completed++;
     }
-    private void seal(boolean catalogComplete) throws IOException, JSONException {
-        for (Map<String,Object> source : context.sourceFailuresR341()) {
-            JSONObject row = new JSONObject();
-            if ("TRUNCATED".equals(source.get("sourceQueryStatus")))
-                row.put("omitted", Integer.parseInt(String.valueOf(source.get("reason"))));
-            else row.put("sourceId",source.get("sourceId")).put("reason",source.get("reason"));
-            writer.write(row.toString());
-            writer.write('\n');
-        }
+    private void seal() throws IOException, JSONException {
+        // The active spool stays appendable. Publish a separate immutable generation before
+        // continuing on the same SQLite read handle, including across local check retries.
         writer.flush();
-        fd.getFD().sync();
-        JSONObject receipt=new JSONObject().put("identity",identity).put("generation",nonce)
-            .put("completed",completed).put("rowsSha256",hash(spool));
-        if (retries > 0) receipt.put("retryId",retryId).put("retries",retries).put("auditSection",lastAuditSection);
-        context.finishArtifacts();
-        File refs=ReportArchiveVerifierCP12.inside(directory,"render-artifacts.jsonl");
-        if (refs.isFile()) {
-            File saved=member(nonce,".renders");
-            if (catalogComplete) {
-                // Later report sections still consume this attempt's manifest.
-                try (FileInputStream input = new FileInputStream(refs);
-                        FileOutputStream output = new FileOutputStream(saved);
-                        OutputStream reserved = ReportIoR31.protect(saved, output, null)) {
-                    byte[] buffer = new byte[8192];
-                    for (int count; (count = input.read(buffer)) != -1;) {
-                        context.checkpoint();
-                        reserved.write(buffer, 0, count);
-                    }
+        String generation = UUID.randomUUID().toString();
+        File rows = member(generation, ".rows"), renders = member(generation, ".renders");
+        boolean published = false;
+        try {
+            try (FileOutputStream output = new FileOutputStream(rows);
+                 OutputStream reserved = ReportIoR31.protect(rows, output, null)) {
+                copyTo(spool, reserved);
+                Writer footer = new OutputStreamWriter(reserved, StandardCharsets.UTF_8);
+                for (Map<String,Object> source : context.sourceFailuresR341()) {
+                    JSONObject row = new JSONObject();
+                    if ("TRUNCATED".equals(source.get("sourceQueryStatus")))
+                        row.put("omitted", Integer.parseInt(String.valueOf(source.get("reason"))));
+                    else row.put("sourceId",source.get("sourceId")).put("reason",source.get("reason"));
+                    footer.write(row.toString());
+                    footer.write('\n');
+                }
+                footer.flush();
+                output.getFD().sync();
+            }
+            JSONObject receipt = new JSONObject().put("identity",identity).put("generation",generation)
+                    .put("completed",completed).put("rowsSha256",hash(rows));
+            if (retries > 0) receipt.put("retryId",retryId).put("retries",retries).put("auditSection",lastAuditSection);
+            context.flushArtifacts();
+            File refs=ReportArchiveVerifierCP12.inside(directory,"render-artifacts.jsonl");
+            if (refs.isFile()) {
+                try (FileOutputStream output = new FileOutputStream(renders);
+                     OutputStream reserved = ReportIoR31.protect(renders,output,null)) {
+                    copyTo(refs,reserved);
                     reserved.flush();
                     output.getFD().sync();
                 }
-            } else if (!refs.renameTo(saved)) {
-                throw new IOException("REPORT_SLICE_RENDER_SEAL");
+                receipt.put("renderSha256",hash(renders));
             }
-            receipt.put("renderSha256",hash(saved));
+            context.checkpoint();
+            ReportJobJournalCP12.writeAtomic(head,receipt.toString());
+            published=true;
+            if (restoredGeneration!=null) {
+                member(restoredGeneration,".rows").delete();
+                member(restoredGeneration,".renders").delete();
+            }
+            restoredGeneration=generation;
+        } finally {
+            if (!published) {
+                rows.delete();
+                renders.delete();
+            }
         }
-        context.checkpoint();
-        ReportJobJournalCP12.writeAtomic(head,receipt.toString());
-        sealed=true;
-        if (restoredGeneration!=null) {
-            member(restoredGeneration,".rows").delete();
-            member(restoredGeneration,".renders").delete();
+    }
+
+    private void copyTo(File source, OutputStream destination) throws IOException {
+        try (InputStream input = new FileInputStream(source)) {
+            byte[] buffer = new byte[16384];
+            for (int count; (count=input.read(buffer))!=-1;) {
+                context.checkpoint();
+                destination.write(buffer,0,count);
+            }
         }
     }
 
@@ -261,10 +278,7 @@ final class ReportCheckSliceR344 implements Closeable {
         finally {
             try { if (previous!=null) previous.close(); }
             finally {
-                if (!sealed) {
-                    spool.delete();
-                    member(nonce, ".renders").delete();
-                }
+                spool.delete();
             }
         }
     }

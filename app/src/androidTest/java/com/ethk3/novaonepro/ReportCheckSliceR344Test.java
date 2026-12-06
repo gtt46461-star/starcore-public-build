@@ -138,8 +138,7 @@ public final class ReportCheckSliceR344Test {
                  ReportCheckSliceR344 slice=new ReportCheckSliceR344(ctx)) {
                 assertNull(slice.next("RSEC-018"));
                 assertEquals("37",ReportCheckSliceR344.auditSection(ctx,0,()->""+ctx.scalarLong("SELECT n FROM fixture",null)));
-                try { slice.retryAfterTimeout("RSEC-018"); fail("must yield"); }
-                catch (IOException expected) {assertEquals(ReportCheckSliceR344.YIELD,expected.getMessage());}
+                assertTrue(slice.retryAfterTimeout("RSEC-018"));
             }
             File cursor=new File(dir,"audit-018-0.json");
             String saved=ReportJobJournalCP12.readAtomic(cursor,8192);
@@ -162,7 +161,7 @@ public final class ReportCheckSliceR344Test {
                  ReportCheckSliceR344 slice=new ReportCheckSliceR344(ctx)) {
                 assertNull(slice.next("RSEC-018"));
                 assertEquals("37",ReportCheckSliceR344.auditSection(ctx,0,()->{throw new AssertionError("recomputed");}));
-                slice.retryAfterTimeout("RSEC-018");
+                assertFalse(slice.retryAfterTimeout("RSEC-018"));
                 emitCursor("second-timeout","RETRY_EXHAUSTED");
             }
         }
@@ -273,8 +272,8 @@ public final class ReportCheckSliceR344Test {
                 assertTrue(text.toString().startsWith(ReportTextCP12.REF_BEGIN));
                 slice.append(row);
                 clock.addAndGet(ReportCheckSliceR344.SLICE_MS);
-                try {slice.next("RSEC-002"); fail("missing slice boundary");}
-                catch (IOException stop) {assertEquals(ReportCheckSliceR344.YIELD,stop.getMessage());}
+                assertNull("the same worker continues after saving the prefix",slice.next("RSEC-002"));
+                assertTrue(new File(dir,"check-slice.json").isFile());
             }
             try (ReportReadContextCP4 ctx=open(db,"job",hash,new CancellationSignal());
                  ReportCheckSliceR344 slice=new ReportCheckSliceR344(ctx,clock::get)) {
