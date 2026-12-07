@@ -1,0 +1,356 @@
+{
+  "job": "b3585374220cd2cbcfdffa5a8d84350c81764dc8191369823d665c7cd119380a",
+  "version": 577311294,
+  "source": "8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78",
+  "apk": "4801b5db8315d55b284a1cb25765ed7040975f3bf51c08275c98270cfcd003be",
+  "signer": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+  "snapshot": "2b1d10630f33b2a3a63edf976f837a7d434410d6a2a764fdda4b4644c796c62c",
+  "archiveMembers": 91,
+  "memberDigestsChecked": 90,
+  "rawDbIncluded": false,
+  "checks": {
+    "EXECUTED": 85,
+    "READ_ERROR": 11
+  },
+  "readErrors": {
+    "RSEC-018": "ReportReadFailureCP4:REPORT_CHECK_TIMEOUT|RSEC-018|budgetMs=20000",
+    "RSEC-030": "ReportReadFailureCP4:REPORT_CHECK_TIMEOUT|RSEC-030|budgetMs=20000",
+    "RSEC-305": "ReportReadFailureCP4:REPORT_MEMO_LIMIT",
+    "RSEC-306": "ReportReadFailureCP4:REPORT_MEMO_LIMIT",
+    "RSEC-307": "ReportReadFailureCP4:REPORT_MEMO_LIMIT",
+    "RSEC-309": "ReportReadFailureCP4:REPORT_MEMO_LIMIT",
+    "RSEC-310": "ReportReadFailureCP4:REPORT_MEMO_LIMIT",
+    "RSEC-312": "ReportReadFailureCP4:REPORT_MEMO_LIMIT",
+    "RSEC-313": "ReportReadFailureCP4:REPORT_MEMO_LIMIT",
+    "RSEC-314": "ReportReadFailureCP4:REPORT_MEMO_LIMIT",
+    "RSEC-315": "ReportReadFailureCP4:REPORT_MEMO_LIMIT"
+  },
+  "outcomes": {
+    "BLOCKED_UPSTREAM": 1,
+    "DEPLOYMENT_PROOF_INSUFFICIENT_RESEARCH_TRAINING_REPORTED_SEPARATELY": 5,
+    "ENGINEERING_DIAGNOSIS_ACTIVE_REAL_REMAINS_GATED": 4,
+    "ENGINEERING_IMPLEMENTED_REAL_DATA_AND_FUTURE_EVIDENCE_PENDING": 4,
+    "FAIL": 4,
+    "HARD_BLOCK": 1,
+    "N/A": 16,
+    "NOT_PROVEN": 3,
+    "NO_MEASURED_ABLATION": 1,
+    "NO_MEASURED_DATA": 1,
+    "OBSERVED": 32,
+    "PASS": 4,
+    "READ_ERROR": 11,
+    "READ_OK": 1,
+    "REAL_LOCKED_SHADOW_ONLY": 1,
+    "RETEST_REQUIRED": 4,
+    "WAIT_CALIBRATION_INPUT": 1,
+    "WARN": 1,
+    "WATCH": 1
+  },
+  "metricCount": 44,
+  "engineering": {
+    "BLOCKED": 1,
+    "FAIL": 1,
+    "INSUFFICIENT": 28,
+    "RECORDED_UNVALIDATED": 4,
+    "UNKNOWN_DURABLE_OBSERVATION_MISSING": 1,
+    "UNKNOWN_SOURCE_MISSING": 1
+  },
+  "natural": "NOT_PROVEN",
+  "overall": "FAIL_RECORDED_METRICS",
+  "cadence": {
+    "targetSlots": 149,
+    "wakes": 23,
+    "missed_tick": 126,
+    "missedByReason": {
+      "HTTP_FAILURE_OR_429_BACKOFF": 17,
+      "PREVIOUS_ingest": 2,
+      "PREVIOUS_slotDelay": 107
+    },
+    "durableRoundCountsR344": {
+      "durableReplays": 3,
+      "failed": 18,
+      "newCommits": 2,
+      "observed": 23,
+      "recoveredUnknownCommits": 0,
+      "withoutDurableReadback": 18
+    }
+  },
+  "cohort": {
+    "firstRetainedTarget": "202612060296",
+    "lastRetainedTarget": "202612060328",
+    "requestedTargets": 3,
+    "drawnEligibleTargets": 22,
+    "drawnWithPredrawCanonical": 0,
+    "drawnWithoutPredrawCanonical": 22,
+    "futureOrUnobservedLastTarget": 1
+  },
+  "historyReplays": [
+    {
+      "target": "202612060326",
+      "base": "202612060325",
+      "first": "202612060314",
+      "length": 12,
+      "computed": "abf8aae160255a5a48fa2b623fbb469fcb33525eb7875100519c58d1af3c0ed8",
+      "recorded": null,
+      "matches": false,
+      "status": "EXPIRED"
+    },
+    {
+      "target": "202612060327",
+      "base": "202612060326",
+      "first": "202612060314",
+      "length": 13,
+      "computed": "6221e086c6ff8db7bcd2536ae45397f1f615186a51260c077b7b6678cb71c33d",
+      "recorded": "6221e086c6ff8db7bcd2536ae45397f1f615186a51260c077b7b6678cb71c33d",
+      "matches": true,
+      "status": "EXPIRED"
+    },
+    {
+      "target": "202612060328",
+      "base": "202612060327",
+      "first": "202612060314",
+      "length": 14,
+      "computed": "6c0494ac7f48ab1da700d8675878229df45f6ea90598a1b857889792cd06e7f0",
+      "recorded": "6c0494ac7f48ab1da700d8675878229df45f6ea90598a1b857889792cd06e7f0",
+      "matches": true,
+      "status": "RETRY_WAIT"
+    }
+  ],
+  "M04": {
+    "status": "FAIL",
+    "value": 45758.0,
+    "sampleCount": 1,
+    "unit": "ms"
+  },
+  "M05": {
+    "conflictingDeadlineTargets": 0,
+    "conflictingIdentityTargets": 0,
+    "coverageLowerBound": 0.0,
+    "coverageUpperBound": 1.0,
+    "evidenceRef": "R30_REPORT.json#/metricResults[metricId=M05]",
+    "fullCalendarDenominatorStatus": "UNKNOWN_NO_INDEPENDENT_CALENDAR_ORIGINAL",
+    "futureDurableObservationTargets": 0,
+    "independentTargetIssues": 2,
+    "missingDurableObservationTargets": 2,
+    "numerator": 0,
+    "observedClosedDeadlineDenominator": 2,
+    "pendingTargetsExcluded": 0,
+    "predictionAttempts": 2,
+    "status": "UNKNOWN_DURABLE_OBSERVATION_MISSING",
+    "timelineRowsCaptured": 7,
+    "timelineRowsInSourceWindow": 229,
+    "timelineRowsOmitted": 222,
+    "timelineSourceCoverage": "BOUNDED_CAPTURE_INCOMPLETE_OR_UNKNOWN",
+    "verifiedFullCalendarDenominator": null
+  },
+  "M23": {
+    "status": "BLOCKED",
+    "numerator": 81,
+    "denominator": 82
+  },
+  "M23Unavailable": [
+    "F23"
+  ],
+  "storageBytes": {
+    "total": 33495139792,
+    "DATABASE": 7578102547,
+    "REPORTS": 25770782499,
+    "detail.REPORT_OR_RETENTION_SNAPSHOT": 25290477568,
+    "allocatedBlocksBytes": 33577734144
+  },
+  "liveDbBytes": 6241619968,
+  "hotDraws": 5000,
+  "checkpoints": {
+    "observedObjects": 678,
+    "verifiedObjects": 103,
+    "missingObjects": 556,
+    "corruptObjects": 0,
+    "byteVerificationNotRun": 19,
+    "unknownChildSets": 575
+  },
+  "trainTasks": {
+    "FAILED_TERMINAL": 5,
+    "PENDING": 1,
+    "WAIT_INPUT": 1
+  },
+  "tables": {
+    "research_family_cursor_cp12": 15,
+    "research_family_creation_cp12": 7,
+    "r952_candidate": 6,
+    "r952_artifact": 44,
+    "research_development_receipt_v2": 0,
+    "research_rolling_event_r343": 35,
+    "research_rolling_version_r343": 0,
+    "r967_frozen_evaluation_v2": 0,
+    "r958_frozen_predraw": 0,
+    "research_candidate_cal_study_r932": 0,
+    "research_candidate_cal_model_r932": 0,
+    "research_certificate_r929": 0,
+    "research_mainline_contribution_r929": 0,
+    "r974_exact_real_receipt": 0,
+    "research_action_result_binding_cp12": 0,
+    "r975_evolution_review": 0,
+    "r952_matrix_snapshot": 50,
+    "r952_matrix_feedback": 48
+  },
+  "researchChartCounts": {
+    "R01": [
+      0,
+      0
+    ],
+    "R02": [
+      0,
+      0
+    ],
+    "R03": [
+      0,
+      0
+    ],
+    "R04": [
+      0,
+      0
+    ],
+    "R05": [
+      0,
+      0
+    ],
+    "R06": [
+      0,
+      0
+    ],
+    "R07": [
+      0,
+      0
+    ],
+    "R08": [
+      0,
+      0
+    ],
+    "R09": [
+      0,
+      0
+    ],
+    "R10": [
+      0,
+      0
+    ],
+    "R11": [
+      0,
+      0
+    ],
+    "R12": [
+      0,
+      0
+    ],
+    "R13": [
+      0,
+      0
+    ],
+    "R14": [
+      0,
+      0
+    ],
+    "R15": [
+      0,
+      0
+    ],
+    "R16": [
+      0,
+      0
+    ],
+    "R17": [
+      0,
+      0
+    ],
+    "R18": [
+      0,
+      0
+    ]
+  },
+  "matrix": {
+    "registeredObjects": 20,
+    "verifiedBindings": 20,
+    "objectsWithRetainedSnapshots": 0
+  },
+  "logicalTables": {
+    "T01": [
+      32,
+      0
+    ],
+    "T02": [
+      0,
+      null
+    ],
+    "T03": [
+      0,
+      null
+    ],
+    "T04": [
+      3,
+      0
+    ],
+    "T05": [
+      0,
+      0
+    ],
+    "T06": [
+      1,
+      0
+    ],
+    "T07": [
+      0,
+      null
+    ],
+    "T08": [
+      24,
+      null
+    ],
+    "T09": [
+      4,
+      0
+    ],
+    "T10": [
+      1,
+      0
+    ],
+    "T11": [
+      0,
+      null
+    ],
+    "T12": [
+      0,
+      null
+    ],
+    "T13": [
+      0,
+      null
+    ],
+    "T14": [
+      20,
+      null
+    ],
+    "T15": [
+      0,
+      0
+    ],
+    "T16": [
+      4471,
+      null
+    ]
+  },
+  "objectGroups": {
+    "capabilities": 82,
+    "legacyCharts": 29,
+    "logicalTables": 16,
+    "matrices": 20,
+    "researchCharts": 18
+  },
+  "quality": {
+    "independentFutureIssues": 0,
+    "futureActs": 0,
+    "futureHits": 0,
+    "activeCertificates": 0,
+    "qualifiedExperiments": 0,
+    "realRows": 0
+  }
+}
