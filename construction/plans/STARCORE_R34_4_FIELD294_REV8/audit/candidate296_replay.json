@@ -1,0 +1,21 @@
+{
+  "source": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+  "archiveCrcAndSha256Verified": 3,
+  "apkSha256": "e2afdd0be34339754710773533933dc08bde7db537c012748b45ab7e5e138a47",
+  "apkBytes": 30090687,
+  "verifiedBuildCertificateReceipt": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7",
+  "retainedMainFailure": "normalServiceFreezesAndSettlesWhileActivityIsStopped",
+  "expectedTask": "COMPLETED",
+  "actualTask": "NO_PREDRAW_CANONICAL_TERMINAL",
+  "drawRows": 1,
+  "frozenRows": 0,
+  "tlsRequests": 116,
+  "tlsErrors": 0,
+  "exportReceiptState": "VERIFIED_ANDROID_SAF_ZIP",
+  "exportReceiptChecks": 96,
+  "exportReceiptIncomplete": [],
+  "sourceDbScope": "ARCHIVED_LAYOUT_SYNTHETIC_FREE_PAGES",
+  "crossBatchVerifiedDistinctLogs": 23,
+  "publicReleaseFromMainRun": false,
+  "sourceOfReleaseState": "workflow run 47619764818 publish job skipped (see CANDIDATE_296.md)"
+}
