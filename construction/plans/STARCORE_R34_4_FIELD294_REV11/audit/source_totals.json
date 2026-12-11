@@ -1,0 +1,46 @@
+{
+  "app": {
+    "bytes": 74102711,
+    "files": 1970,
+    "physical_lines": 998044,
+    "text_files": 1966,
+    "unicode_codepoints": 72696885
+  },
+  "counts": {
+    "bytes": 1179292874,
+    "files": 27704,
+    "physical_lines": 7521362,
+    "text_files": 25603,
+    "unicode_codepoints": 820044120
+  },
+  "encodings": {
+    "binary": 2099,
+    "empty": 6702,
+    "non-utf8": 2,
+    "utf8": 18901
+  },
+  "revision": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+  "scopes": {
+    ".github": 138,
+    "app": 4,
+    "app-manifest-resource-asset": 90,
+    "app-tests": 391,
+    "ci": 78,
+    "construction": 4439,
+    "docs": 180,
+    "engineering": 5,
+    "evidence": 802,
+    "gradle": 3,
+    "native-source-and-inputs": 75,
+    "production-java": 1408,
+    "release": 111,
+    "research_data": 1,
+    "root": 31,
+    "schema": 4,
+    "scripts": 261,
+    "tools": 871,
+    "tracked-generated": 2,
+    "training": 48,
+    "verification": 18762
+  }
+}

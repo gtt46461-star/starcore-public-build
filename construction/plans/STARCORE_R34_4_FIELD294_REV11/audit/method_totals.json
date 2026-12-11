@@ -1,0 +1,17 @@
+{
+  "api36_sha256": "d9eb9da824d9e247a352f570f01e1169e725b2954bca9e283a71786c59b59f9a",
+  "compiled_product_classes": 4967,
+  "declared_callback_roots": 91,
+  "direct_async_pairs": 67,
+  "direct_files": 573,
+  "direct_methods": 6181,
+  "explicit_product_call_sites": 138788,
+  "field_sites": 179415,
+  "manifest_components": 27,
+  "methods": 34081,
+  "possible_files": 1187,
+  "possible_methods": 20511,
+  "product_sources": 1409,
+  "raw_call_sha256": "71a00aac5041363689e2fe04e7efad8d9c6099690208ed728cceb30c1d9312ea",
+  "source": "3d1743718be7905fd700856f6a336e26afe9f7c9"
+}

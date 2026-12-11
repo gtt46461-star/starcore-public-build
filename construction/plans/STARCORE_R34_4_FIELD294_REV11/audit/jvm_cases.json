@@ -1,0 +1,43 @@
+{
+    "calibrationAdmittedAsSubmitted": true,
+    "calibrationJsonBytes": 217112,
+    "calibrationRows": 600,
+    "contradictoryReplayHit0Accepted": true,
+    "decodedDoublesFor80Through88Bytes": [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        11
+    ],
+    "durableDistinctHoldoutAfterBoth": 65,
+    "ifProgramLegal": true,
+    "ifPruneCompared": [
+        "(c 0.1)",
+        "(regime 128)"
+    ],
+    "ifValueArms": [
+        "(freq 1 32)",
+        "(freq 1 128)"
+    ],
+    "olderPolicyExactInPage80": 0,
+    "olderPolicyExactInPage81": 1,
+    "originalReplayHit1Accepted": true,
+    "parentRelativeLoss": 2.327525036053808,
+    "parentSelectLoss": 1.0782676949886485,
+    "pruneParentAndChildLegal": true,
+    "removedSelectLoss": 3.587962750642759,
+    "reportedPruneLossWithoutChampionTrace": 0.0,
+    "s0ActualOpenBeforeReturn": "SETTLED/1",
+    "s0ReturnAfterFirstSeen": "UNVERIFIED_PIT/null",
+    "s0ReturnBeforeActualOpen": "SETTLED/1",
+    "samePayloadAdmittedWithBoundedFlag": false,
+    "twoOriginalHoldoutBudgets": [
+        1,
+        1
+    ]
+}

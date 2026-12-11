@@ -1,0 +1,32 @@
+{
+  "afterLateAdditionalPolicy": [
+    1,
+    0,
+    0,
+    0,
+    1
+  ],
+  "beforeLateAdditionalPolicy": [
+    2,
+    2,
+    2,
+    2,
+    0
+  ],
+  "columns": [
+    "scheduled",
+    "frozen",
+    "acted",
+    "settled",
+    "deadline_missed"
+  ],
+  "oneScheduledPlusTwoObservationRows": [
+    1,
+    1,
+    1,
+    3,
+    0
+  ],
+  "previousFrozenRowsStillPresent": 2,
+  "sqliteVersion": "3.53.1"
+}

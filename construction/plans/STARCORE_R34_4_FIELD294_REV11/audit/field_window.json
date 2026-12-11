@@ -1,0 +1,443 @@
+{
+  "groups": {
+    "cohortDrawn": {
+      "differentActualOpen": 0,
+      "distribution": {
+        "ALREADY_LATE": 18,
+        "NO_CLEAN_PAIR": 2,
+        "POSITIVE": 2
+      },
+      "positiveRangeMs": [
+        35373,
+        48249
+      ],
+      "rows": [
+        {
+          "base": "202612060295",
+          "state": "NO_CLEAN_PAIR",
+          "target": "202612060296"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060296",
+          "baseSeenLagMs": 1791318,
+          "remainingMs": -1736318,
+          "state": "ALREADY_LATE",
+          "target": "202612060297"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060297",
+          "baseSeenLagMs": 1731318,
+          "remainingMs": -1676318,
+          "state": "ALREADY_LATE",
+          "target": "202612060298"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060298",
+          "baseSeenLagMs": 1671318,
+          "remainingMs": -1616318,
+          "state": "ALREADY_LATE",
+          "target": "202612060299"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060299",
+          "baseSeenLagMs": 1611317,
+          "remainingMs": -1556317,
+          "state": "ALREADY_LATE",
+          "target": "202612060300"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060300",
+          "baseSeenLagMs": 1551317,
+          "remainingMs": -1496317,
+          "state": "ALREADY_LATE",
+          "target": "202612060301"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060301",
+          "baseSeenLagMs": 1491317,
+          "remainingMs": -1436317,
+          "state": "ALREADY_LATE",
+          "target": "202612060302"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060302",
+          "baseSeenLagMs": 1431317,
+          "remainingMs": -1376317,
+          "state": "ALREADY_LATE",
+          "target": "202612060303"
+        },
+        {
+          "base": "202612060313",
+          "state": "NO_CLEAN_PAIR",
+          "target": "202612060314"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060314",
+          "baseSeenLagMs": 711312,
+          "remainingMs": -656312,
+          "state": "ALREADY_LATE",
+          "target": "202612060315"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060315",
+          "baseSeenLagMs": 651311,
+          "remainingMs": -596311,
+          "state": "ALREADY_LATE",
+          "target": "202612060316"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060316",
+          "baseSeenLagMs": 591311,
+          "remainingMs": -536311,
+          "state": "ALREADY_LATE",
+          "target": "202612060317"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060317",
+          "baseSeenLagMs": 531311,
+          "remainingMs": -476311,
+          "state": "ALREADY_LATE",
+          "target": "202612060318"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060318",
+          "baseSeenLagMs": 471311,
+          "remainingMs": -416311,
+          "state": "ALREADY_LATE",
+          "target": "202612060319"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060319",
+          "baseSeenLagMs": 411311,
+          "remainingMs": -356311,
+          "state": "ALREADY_LATE",
+          "target": "202612060320"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060320",
+          "baseSeenLagMs": 351310,
+          "remainingMs": -296310,
+          "state": "ALREADY_LATE",
+          "target": "202612060321"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060321",
+          "baseSeenLagMs": 291310,
+          "remainingMs": -236310,
+          "state": "ALREADY_LATE",
+          "target": "202612060322"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060322",
+          "baseSeenLagMs": 231310,
+          "remainingMs": -176310,
+          "state": "ALREADY_LATE",
+          "target": "202612060323"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060323",
+          "baseSeenLagMs": 171310,
+          "remainingMs": -116310,
+          "state": "ALREADY_LATE",
+          "target": "202612060324"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060324",
+          "baseSeenLagMs": 111309,
+          "remainingMs": -56309,
+          "state": "ALREADY_LATE",
+          "target": "202612060325"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060325",
+          "baseSeenLagMs": 6751,
+          "remainingMs": 48249,
+          "state": "POSITIVE",
+          "target": "202612060326"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060326",
+          "baseSeenLagMs": 19627,
+          "remainingMs": 35373,
+          "state": "POSITIVE",
+          "target": "202612060327"
+        }
+      ],
+      "targets": 22
+    },
+    "last30Clean": {
+      "differentActualOpen": 0,
+      "distribution": {
+        "ALREADY_LATE": 26,
+        "NO_CLEAN_PAIR": 2,
+        "POSITIVE": 2
+      },
+      "positiveRangeMs": [
+        35373,
+        48249
+      ],
+      "rows": [
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060090",
+          "baseSeenLagMs": 753696,
+          "remainingMs": -698696,
+          "state": "ALREADY_LATE",
+          "target": "202612060091"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060091",
+          "baseSeenLagMs": 693690,
+          "remainingMs": -638690,
+          "state": "ALREADY_LATE",
+          "target": "202612060092"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060092",
+          "baseSeenLagMs": 633686,
+          "remainingMs": -578686,
+          "state": "ALREADY_LATE",
+          "target": "202612060093"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060093",
+          "baseSeenLagMs": 573685,
+          "remainingMs": -518685,
+          "state": "ALREADY_LATE",
+          "target": "202612060094"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060094",
+          "baseSeenLagMs": 513683,
+          "remainingMs": -458683,
+          "state": "ALREADY_LATE",
+          "target": "202612060095"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060095",
+          "baseSeenLagMs": 453682,
+          "remainingMs": -398682,
+          "state": "ALREADY_LATE",
+          "target": "202612060096"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060096",
+          "baseSeenLagMs": 393681,
+          "remainingMs": -338681,
+          "state": "ALREADY_LATE",
+          "target": "202612060097"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060097",
+          "baseSeenLagMs": 333679,
+          "remainingMs": -278679,
+          "state": "ALREADY_LATE",
+          "target": "202612060098"
+        },
+        {
+          "base": "202612060295",
+          "state": "NO_CLEAN_PAIR",
+          "target": "202612060296"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060296",
+          "baseSeenLagMs": 1791318,
+          "remainingMs": -1736318,
+          "state": "ALREADY_LATE",
+          "target": "202612060297"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060297",
+          "baseSeenLagMs": 1731318,
+          "remainingMs": -1676318,
+          "state": "ALREADY_LATE",
+          "target": "202612060298"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060298",
+          "baseSeenLagMs": 1671318,
+          "remainingMs": -1616318,
+          "state": "ALREADY_LATE",
+          "target": "202612060299"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060299",
+          "baseSeenLagMs": 1611317,
+          "remainingMs": -1556317,
+          "state": "ALREADY_LATE",
+          "target": "202612060300"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060300",
+          "baseSeenLagMs": 1551317,
+          "remainingMs": -1496317,
+          "state": "ALREADY_LATE",
+          "target": "202612060301"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060301",
+          "baseSeenLagMs": 1491317,
+          "remainingMs": -1436317,
+          "state": "ALREADY_LATE",
+          "target": "202612060302"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060302",
+          "baseSeenLagMs": 1431317,
+          "remainingMs": -1376317,
+          "state": "ALREADY_LATE",
+          "target": "202612060303"
+        },
+        {
+          "base": "202612060313",
+          "state": "NO_CLEAN_PAIR",
+          "target": "202612060314"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060314",
+          "baseSeenLagMs": 711312,
+          "remainingMs": -656312,
+          "state": "ALREADY_LATE",
+          "target": "202612060315"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060315",
+          "baseSeenLagMs": 651311,
+          "remainingMs": -596311,
+          "state": "ALREADY_LATE",
+          "target": "202612060316"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060316",
+          "baseSeenLagMs": 591311,
+          "remainingMs": -536311,
+          "state": "ALREADY_LATE",
+          "target": "202612060317"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060317",
+          "baseSeenLagMs": 531311,
+          "remainingMs": -476311,
+          "state": "ALREADY_LATE",
+          "target": "202612060318"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060318",
+          "baseSeenLagMs": 471311,
+          "remainingMs": -416311,
+          "state": "ALREADY_LATE",
+          "target": "202612060319"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060319",
+          "baseSeenLagMs": 411311,
+          "remainingMs": -356311,
+          "state": "ALREADY_LATE",
+          "target": "202612060320"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060320",
+          "baseSeenLagMs": 351310,
+          "remainingMs": -296310,
+          "state": "ALREADY_LATE",
+          "target": "202612060321"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060321",
+          "baseSeenLagMs": 291310,
+          "remainingMs": -236310,
+          "state": "ALREADY_LATE",
+          "target": "202612060322"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060322",
+          "baseSeenLagMs": 231310,
+          "remainingMs": -176310,
+          "state": "ALREADY_LATE",
+          "target": "202612060323"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060323",
+          "baseSeenLagMs": 171310,
+          "remainingMs": -116310,
+          "state": "ALREADY_LATE",
+          "target": "202612060324"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060324",
+          "baseSeenLagMs": 111309,
+          "remainingMs": -56309,
+          "state": "ALREADY_LATE",
+          "target": "202612060325"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060325",
+          "baseSeenLagMs": 6751,
+          "remainingMs": 48249,
+          "state": "POSITIVE",
+          "target": "202612060326"
+        },
+        {
+          "actualMinusEstimatedMs": 0,
+          "base": "202612060326",
+          "baseSeenLagMs": 19627,
+          "remainingMs": 35373,
+          "state": "POSITIVE",
+          "target": "202612060327"
+        }
+      ],
+      "targets": 30
+    }
+  },
+  "nominalStepMs": 60000,
+  "reportSha256": "48c1b62a1be870b4618293343b2e8f60370219e9763bafae5c90e83bc2b39264",
+  "reserveMs": 5000,
+  "verifiedMembers": 90,
+  "version": 577311294
+}

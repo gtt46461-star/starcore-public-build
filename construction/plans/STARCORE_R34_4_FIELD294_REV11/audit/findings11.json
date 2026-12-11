@@ -1,0 +1,480 @@
+[
+  {
+    "id": "N01",
+    "title": "S0 影子标签缺实际开奖时间约束",
+    "wave": "W04",
+    "owner": "A11",
+    "readback": [
+      "A10",
+      "A26"
+    ],
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/BaselineShadowR34.java",
+        "line": 98,
+        "selector": "static void settleWithin",
+        "line_sha256": "294e2142dc62872835d1d6ce8a1ea255796e7153dc0a797f9c389e47b5d22bcb",
+        "blob": "ecd61362cf1c5469ef06801972c2f62387fbb56c"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/BaselineShadowR34.java",
+        "line": 103,
+        "selector": "SELECT mask,deadline_wall,returned_wall,state",
+        "line_sha256": "2c47fe201e6edc4e4fd59958da7228b5622062184ce2a8b48d1a1ce08e6c6321",
+        "blob": "ecd61362cf1c5469ef06801972c2f62387fbb56c"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java",
+        "line": 127,
+        "selector": "BaselineShadowR34.settleWithin",
+        "line_sha256": "7acaf9f61e92874f8a5504b93ab5f95b865103d8dd5ab9d62669d978c33a9b12",
+        "blob": "9d8648ea90e21d85a8607cf6b90d05012b7a7ffc"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/TargetIssueResolver.java",
+        "line": 101,
+        "selector": "predrawDeadlineWallR20261008",
+        "line_sha256": "1b4da53893f85d3aaf77f96269156b47ef9cc6736be0ba455b90297bd8f5475f",
+        "blob": "afb213f129df61caca4140aaeb6d36e70d2ae9f1"
+      }
+    ],
+    "trigger": "前一期估算的截止仍在未来，目标实际已开，手机稍后才取得开奖。",
+    "evidence": "原 settleWithin 在内存 SQLite 返回。按时返回为 SETTLED/1，实际开奖后、首次抓取前返回也为 SETTLED/1，首次抓取后返回为 UNVERIFIED_PIT/null。",
+    "cause": "判定取保存的预估截止和抓取时刻，未用该目标的权威 openTime 排除中间时段。S0 用它给基线打标签。",
+    "change": "在 settleWithin 的原更新事务读取原冻结、提交返回的双时钟、boot_id 和不可变开奖的 open_time、first_seen_at。冻结事务返回必须早于保存的截止、实际开奖和最早可证首次可见时刻。同一启动内比较单调时钟。跨启动分别核验记录来源，时间顺序无从确定时留未知。",
+    "contract": "以 game/target/role 唯一键重读。证据不全的旧行保留输入及原标签，另投影 PIT 复核状态并排除于有效分母。合法旧冻结继续可读。S0 沿用影子域。",
+    "tests": "在真实保存入口冻结并注入早开、迟抓、时钟跳变、重启和二次结算。等于截止或等于实际开奖的标签不得计分。复读同一原件时命中及样本各增加一次。",
+    "scope": "隔离库实测影子标签。294 此窗口没有已证正式冻结，不能从这个缺陷推算现场多算多少命中。"
+  },
+  {
+    "id": "N02",
+    "title": "REAL 重放与归因读回漏验结果和收益",
+    "wave": "W04",
+    "owner": "A11",
+    "readback": [
+      "A24",
+      "A28",
+      "A29"
+    ],
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/SettlementEngine.java",
+        "line": 344,
+        "selector": "private static RealSettlementR36 settleRealWithinTransactionR36",
+        "line_sha256": "f100ef5fa46722f34435e97fa9b3f6d607096570f36550246880567a4d3a372e",
+        "blob": "aa7f1c2e9360f7680a81249c95ce27711e7ec325"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/SettlementEngine.java",
+        "line": 381,
+        "selector": "if (oldActual != actual",
+        "line_sha256": "1ad7055bfc34a69239ebbe3320081cb3b8476f9865774f53bc8a8b280fb6ae55",
+        "blob": "aa7f1c2e9360f7680a81249c95ce27711e7ec325"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ResearchMainlineContributionAuditR922.java",
+        "line": 139,
+        "selector": "static boolean matchesTerminal",
+        "line_sha256": "e436df7f54bf1212baba8b54af3b7370a06f805f28fd816223ef1f04eb5a32a8",
+        "blob": "dbd1e670edae25c246f5e43b4cc739962520865f"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ResearchMainlineContributionAuditR922.java",
+        "line": 128,
+        "selector": "if(settled){row.put(\"hit\"",
+        "line_sha256": "1733c37ae1f29bed620265f601adb4b2ac83d565313fda338af333e0ae059ef1",
+        "blob": "dbd1e670edae25c246f5e43b4cc739962520865f"
+      }
+    ],
+    "trigger": "旧 REAL 行已标结算，hit/actual、result 或 pnl 中只有部分字段被改坏，或旧版迁移保留了不一致字段。",
+    "evidence": "对同一个 R36_REAL_REPLAY 终态摘要，原 matchesTerminal 分别接受 hit=1 与 hit=0。源码已按开奖复算 actual/hit，重放路径直接返回 oldPnl 并把 oldResult 用来建摘要。",
+    "cause": "交易重放和只读归因有两套不等价的字段校验。归因端旧摘要没有包含 hit，结果与 pnl 也没有成对验证。",
+    "change": "将同一开奖位置、原 K3、原授权、旧模型和适用版本的 WIN/MISS 与净收益规则放入共享的纯核对方法。在旧摘要适配器校核原字段后再认旧摘要。新写法版本化并绑定开奖、动作、结果、命中和收益。发现冲突保留交易原貌及原始摘要，记录隔离理由。",
+    "contract": "校验有限数值和版本规定的比较精度。收益规则缺原件则标口径未知。唯一交易号和原始记账层控制幂等，读回验证无记账写权限。",
+    "tests": "用命中、未中、翻转 hit、错 result、错 pnl、非有限值、双次重放及旧版正确摘要逐个过原账本和 R18 查询。合法重放计一笔，任何矛盾不计入收益或精确归因。",
+    "scope": "实测旧摘要验证器，旧收益返回由源码定位。294 的 REAL 行为零，没有将历史交易认定为已损坏。"
+  },
+  {
+    "id": "N03",
+    "title": "同一期新增候选重试覆盖已有机会账",
+    "wave": "W09",
+    "owner": "A26",
+    "readback": [
+      "A25",
+      "A29"
+    ],
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
+        "line": 163,
+        "selector": "static long freeze(",
+        "line_sha256": "8896fe82fbc916389769b6b670d0f1ff9a45205ad6de549a058c9d27779b980b",
+        "blob": "61cd43f99c221e9111622749e37d45e8f8a00e68"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
+        "line": 248,
+        "selector": "if (opportunity) b.add(\"INSERT OR REPLACE",
+        "line_sha256": "e5d7d4d1d3fbc5218217a931302281f01d47d5cde9ff7402bab74a4062739d9a",
+        "blob": "61cd43f99c221e9111622749e37d45e8f8a00e68"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
+        "line": 261,
+        "selector": "if (opportunity) b.add(\"INSERT OR REPLACE",
+        "line_sha256": "8f444d228a817d4c4aaaa491138d3ca189b1470c946d27e04100c2a07b0619ff",
+        "blob": "61cd43f99c221e9111622749e37d45e8f8a00e68"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SchemaR27.java",
+        "line": 78,
+        "selector": "CREATE TABLE IF NOT EXISTS r27_opportunity(",
+        "line_sha256": "cfba0f09b54339c59c096c4f9d0f87ad3dc8f78040233053c6056d80591020a1",
+        "blob": "f9fb31b0a2cfa9cab40bddc70f2f802dea70f7c3"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportDataR27.java",
+        "line": 140,
+        "selector": "r27_opportunity",
+        "line_sha256": "f8e1f4b9c227de5d9db83f5a93514234c5e7f446e75d12775950e09411063294",
+        "blob": "8a26d1cf51d534c74dce0f842eace6438a4973c5"
+      }
+    ],
+    "trigger": "同一目标中前两项已冻结并结算，后续只剩一个新候选需要处理，第二次尝试已经过期。",
+    "evidence": "从 296 文件抽出原 DDL 和原写入语句执行。按 scheduled/frozen/acted/settled/deadline_missed 排列，(2,2,2,2,0) 被改写成 (1,0,0,0,1)，两行原冻结还在。",
+    "cause": "机会汇总主键只有目标期，写入使用当次 todo 的长度和本次计数。重试的子集替换了整期汇总。",
+    "change": "在已有研究 writer 内，按目标、候选及注册时角色持久化机会身份和阶段事实。可用独立明细或给已有关系补同等唯一约束。错过截止保留该机会。在同事务对去重后的登记集合汇总已有字段，按集合幂等重算。",
+    "contract": "冻结、行动、到期、结算采用可回放的阶段转移。恢复时以合规明细重建；旧期仅存汇总且成员不明时标记覆盖未知，保留原汇总值。不可无条件累加。",
+    "tests": "重放相同候选、追加新候选、第二次超时、写后进程重启、双 worker 顺序互换。上述例应为 (3,2,2,2,1)，详情与报表同口径。",
+    "scope": "SQLite 原 SQL 的子集重试反例。两次调度在目标手机上的发生频率未知。"
+  },
+  {
+    "id": "N04",
+    "title": "观察组结算混入正式影子机会的分子",
+    "wave": "W09",
+    "owner": "A26",
+    "readback": [
+      "A25",
+      "A29"
+    ],
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
+        "line": 113,
+        "selector": "private static void closeSettleChunk",
+        "line_sha256": "bfb61ae9a14ba116c61ed1c5cf4b398c80315794dc44809cef124bd6f3e26045",
+        "blob": "61cd43f99c221e9111622749e37d45e8f8a00e68"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
+        "line": 127,
+        "selector": "UPDATE r27_opportunity SET settled=",
+        "line_sha256": "5f4fcdf1970299c7dc2bdcce07c14e667c4edfbe03ac165df6df1d1a81de1375",
+        "blob": "61cd43f99c221e9111622749e37d45e8f8a00e68"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
+        "line": 778,
+        "selector": "OBSERVE",
+        "line_sha256": "b21d963174098664c12277f63c4cd9ed6a84d9e6509d8a53cbd2218eee3fd4fe",
+        "blob": "734bce91829abdb4cbc8326940354073e183608a"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportDataR27.java",
+        "line": 68,
+        "selector": "r27_opportunity",
+        "line_sha256": "e3e7858b4871f31e795ff00d1ee0d97e105a6d98a81b06e0f278cdb43e5038e9",
+        "blob": "8a26d1cf51d534c74dce0f842eace6438a4973c5"
+      }
+    ],
+    "trigger": "同目标一项正式影子、两项旁路观察均有结算。",
+    "evidence": "原 SQL 以同一期所有 hit>=0 的冻结行为分子，内存 SQLite 读回 scheduled=1、frozen=1、acted=1、settled=3。",
+    "cause": "分母由 opportunity=true 的调度产生，结算汇总未连接注册时的机会成员。事后当前角色也可能与注册角色不同。",
+    "change": "closeSettleChunk 复用 N03 同一个机会明细。按目标、候选、登记时角色连接合法冻结和标签；观察通道保留自己的结算与显示。对照策略是否计入遵守当次实验协议且与分母一致。",
+    "contract": "每期及每候选同时断言 0≤已结算的合格冻结≤冻结≤登记，行动另按原定义计量。发射同一期不同策略时区分候选机会数与独立期数。",
+    "tests": "一正式加两观察应显示正式 1/1、观察 2/2。加入控制、改角色、重复标签、缺标签及无行动的合法冻结；对各角色和按期去重另做重算。",
+    "scope": "原 SQL 实测影响机会汇总及其读者。资格统计或 BET 是否消费该汇总需由消费者按键证明。"
+  },
+  {
+    "id": "N05",
+    "title": "滚动校准把整段验证明细作为一次无界写入",
+    "wave": "W02",
+    "owner": "A06",
+    "readback": [
+      "A19",
+      "A26"
+    ],
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
+        "line": 471,
+        "selector": "rollingEvaluations",
+        "line_sha256": "5a3c73b7331390526042317bca15f760500ea759150e2f6da4f3bcd65edb2cc6",
+        "blob": "61cd43f99c221e9111622749e37d45e8f8a00e68"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java",
+        "line": 183,
+        "selector": "withWorkload(batch.opCount",
+        "line_sha256": "089b43a68d4ae1739c0786b1710ef7cff466dc2d4d6bfb49b90332fb3e259978",
+        "blob": "ff360a0aaf588a9acad3f8064bfea1192818ee70"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/WriteBudgetR341.java",
+        "line": 10,
+        "selector": "MAX_BIND_BYTES =",
+        "line_sha256": "7a3e7effe30fe7063690b315fa3b123f68e5c6250fb6c4fd79fa70ec7d542aaa",
+        "blob": "d281b46e3ffbf2e511ad69802690a98975194aa3"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/WriteBudgetR341.java",
+        "line": 40,
+        "selector": "context.boundedSlice && overSize()",
+        "line_sha256": "3b4cc58d419332ed6826dbd2ef7e7ceb8407b556e979510934d9346de1f37374",
+        "blob": "d281b46e3ffbf2e511ad69802690a98975194aa3"
+      }
+    ],
+    "trigger": "同一候选有足量回放及未来验证记录，需要发布滚动校准。",
+    "evidence": "120 条开发输入和 600 条验证输入用原 fitRolling 与 JSON 结构得到 217112 字节。原预算在当前 bounded=false 时放行，改为 bounded=true 时拒绝。",
+    "cause": "评估明细全部进入一次 JSON 绑定；研究 writer 的工作量声明跳过超限检查。扩大 JSON 可占用与实时业务共享的写者。",
+    "change": "按 policyHash、datasetHash、模型/校准版本、验证区间和稳定顺序写暂存分页。以实际编码后的绑定总字节、数据库行数与计算耗时切片。每个片持久化复合游标与摘要，重启逐页去重。最后一笔小事务核全体页后发布新摘要。",
+    "contract": "解析端以发布指针和同版清单分页读取，最后一页前继续读上个完整版本。旧单体 JSON 保留只读适配。峰值预算包含协议及所有列；单条过大有明确退回。控制 CPU 和写锁两段。",
+    "tests": "600 行、跨页、重复页、截断页、压测与后台抓取并行、在发布前终止进程。验证每个已提交片≤65536 绑定字节，拟合结果与单体参考一致，无半版可见，采集正常抓取等待时长。",
+    "scope": "原组件测得大小与准入行为。294 的超时另有来源，无法归因给本例的 600 行输入。"
+  },
+  {
+    "id": "N06",
+    "title": "剪枝消融的基准与实际选中父代不一致",
+    "wave": "W07",
+    "owner": "A21",
+    "readback": [
+      "A19",
+      "A29"
+    ],
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
+        "line": 248,
+        "selector": "this::pruneContribution",
+        "line_sha256": "3aa5c753df528166433f4914d35335317b1c5aca6628b92bde88b060eeda2ade",
+        "blob": "9737683c4d50f27fb09787a31eb0427fb038219e"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
+        "line": 742,
+        "selector": "double pruneContribution(",
+        "line_sha256": "cdc0e33ff70a202d369bad556320a92633b4bbb073f4e3f7b2a91a78627aa128",
+        "blob": "9737683c4d50f27fb09787a31eb0427fb038219e"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
+        "line": 747,
+        "selector": "ch == null || ch.trace == null ? s.logloss",
+        "line_sha256": "80870850a62c01ed876b83f39f70d069b23a47ffe7a88ec493fbb250cb8faa6f",
+        "blob": "9737683c4d50f27fb09787a31eb0427fb038219e"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MutationOpsR27.java",
+        "line": 89,
+        "selector": "contribution.lossIncreaseWithout",
+        "line_sha256": "ebf956b46cc6c4647afa8cd46904f183923f766da1d0ad1bbc8b3486c4fe5f5c",
+        "blob": "e2146d1543c25579686f63d1540c2803ec0edbd4"
+      }
+    ],
+    "trigger": "挑中父代之后对其某子树剪枝。当前冠军与该父代不同，或冠军没有轨迹。",
+    "evidence": "两个合法程序在同一确定性 SELECT 上的原 log-loss 为 1.078268 和 3.587963。相对增量 2.327525。无冠军轨迹时，原 pruneContribution 给出 0。",
+    "cause": "有冠军时基准取冠军，缺冠军轨迹时基准取刚算出的剪枝子代本身，因此破坏性删除可被判为无损。",
+    "change": "在 mutate 调用点绑定本次 p.spec 的版本、决策协议、输入、时间切分和父代冻结轨迹。按预先约定的温度策略分别处理锁定参数的结构消融与另行重训的子代评分。同一日历、同一损失定义配对重算。",
+    "contract": "保留父/子结构哈希、算子、删除位置、样本数、两边损失、配对窗和误差。无有效父原件时记未测并停止该次择优，重新调度。父代消融、冠军挑战、独立前瞻分别有自己的结论。",
+    "tests": "同父重算、换无关冠军、无冠军、剪去重要/无用结构、重复提交。受控例重算应为约 2.327525，切换无关冠军不应改变结果。",
+    "scope": "生产算法在确定性合成数据上实测。此差值没有自然期收益含义。"
+  },
+  {
+    "id": "N07",
+    "title": "条件算子剪枝测到了条件和阈值",
+    "wave": "W07",
+    "owner": "A21",
+    "readback": [
+      "A20",
+      "A29"
+    ],
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MutationOpsR27.java",
+        "line": 81,
+        "selector": "case \"M_PRUNE\"",
+        "line_sha256": "b7bcebff792172d61b5d0ae91c8ca85da11a39e145a46c5d88edf1592a92e227",
+        "blob": "e2146d1543c25579686f63d1540c2803ec0edbd4"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MutationOpsR27.java",
+        "line": 89,
+        "selector": "kids[1 - k]",
+        "line_sha256": "ebf956b46cc6c4647afa8cd46904f183923f766da1d0ad1bbc8b3486c4fe5f5c",
+        "blob": "e2146d1543c25579686f63d1540c2803ec0edbd4"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyAstR27.java",
+        "line": 153,
+        "selector": "case \"if\"",
+        "line_sha256": "c4c49e25b463df98db099e5d082b1f2bf0db8ad285ed33ff52bf737df54080ec",
+        "blob": "1c9dabe1b440da4b27442733a20bbab13f0e4bde"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyAstR27.java",
+        "line": 422,
+        "selector": "case \"if\"",
+        "line_sha256": "e9af5d9cd964e806ba9d4a9ee4023e4b39e8408a851e1527269a0aed71257161",
+        "blob": "1c9dabe1b440da4b27442733a20bbab13f0e4bde"
+      }
+    ],
+    "trigger": "合法四输入 if 的结构是条件、阈值、成立臂、不成立臂。",
+    "evidence": "原 M_PRUNE 给测量器的两个替代式是 (c 0.1) 和 (regime 128)。该程序的取值臂实际是 (freq 1 32) 和 (freq 1 128)。",
+    "cause": "通用二元分支遍历头两个孩子并用 1-k 选另一个。四元条件式的头两个孩子都用于判断。",
+    "change": "按 PolicyAstR27 已有算子签名建立可剪除位和保留位。二元保留原二选一；四元 if 显式构造取 then 或 else 的两个完整替代式，保留父级上下文。其他多元算子逐类定义或明确跳过，零有效比较不择优。",
+    "contract": "创建代码和执行图共用参数角色及类型校验，变体经法定 AST、维度、特征依赖和时点约束再进入 N06。仅改阈值归现有配方调参。",
+    "tests": "用两个值臂会产生不同排序的四元式捕获测量器输入和最终候选。覆盖嵌套 if、交换两臂、二元对照、不可剪叶，读回真正进入训练的子代。",
+    "scope": "生产变异算子接受合法测试树后实测。不能据此推断所有其他变异算子都失效。"
+  },
+  {
+    "id": "N08",
+    "title": "独立确认集的最后一个使用名额可被两个旧视图同时领取",
+    "wave": "W09",
+    "owner": "A27",
+    "readback": [
+      "A21",
+      "A29"
+    ],
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FrozenConfirmationR30.java",
+        "line": 145,
+        "selector": "ledger.remaining(task.block)",
+        "line_sha256": "38edd5871f18cee5c0c5f81d5459dcb61b255059153d65138c83d476ea2dea64",
+        "blob": "bd6f83646b23bb3fbad9b870a742d9474c2ffe97"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/HoldoutLedgerR27.java",
+        "line": 73,
+        "selector": "public ConfirmRead confirm(",
+        "line_sha256": "4a2a7815e16b94c459f843cee9b88b807f3c2770226d8b5672131f7ed1da68ac",
+        "blob": "19adf1dc0eac41cd9b42442d6e88b7bd3a0a2d31"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ConfirmReadStoreR30.java",
+        "line": 28,
+        "selector": "static ResearchWriteQueueR27.Batch reservation",
+        "line_sha256": "4ed3c777289d7635fb1c83477c9ec5c8c62a14908518f9aa528a32da9cdc1d1c",
+        "blob": "931ad6349f8a6de3a79d1b173f7ca9dd4ecc1397"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ConfirmReadStoreR30.java",
+        "line": 30,
+        "selector": "batch.guardBefore",
+        "line_sha256": "9c2df93250cf10e9f7938183997021d35ccaee6c59c476a2ed3a0651cd3db8bf",
+        "blob": "931ad6349f8a6de3a79d1b173f7ca9dd4ecc1397"
+      }
+    ],
+    "trigger": "两个 worker 从同一持久记录恢复，然后顺序提交不同策略对同一确认块的首次读取。",
+    "evidence": "同一 SQLite 预置 63 个不同非控制策略。两个原 ledger 各读到剩 1，两个原 reservation 依次提交。重开后独立暴露策略为 65。",
+    "cause": "剩余额在读侧决策。写事务查重当前策略，但尚未在相同事务按全块重算暴露名额。",
+    "change": "在 reservation 的现有 writer 事务中同时检查旧版 exposure、已登记的确认读取、控制组身份、当前策略是否已用额以及本块去重总额。对新收费身份只在原上限仍有余量时插入。提交成功之后才准打开确认标签。",
+    "contract": "按现有协议保留控制组和已验证的缓存重用规则；同身份重复读取继续按原约束拒绝。回滚或容量满不能留下孤立占额或看到标签。旧版来源不明的已暴露身份守原隔离规则。",
+    "tests": "重演 63+两项只可到 64。增加并发线程、同策略重复、控制、老 exposure、已满库、提交失败重启，在事务边界检查确认样本没有提前读取。",
+    "scope": "使用两个陈旧 ledger 和顺序 writer 确证数据库可落第 65 项，手机同时开两个 worker 的发生率未知。"
+  },
+  {
+    "id": "N09",
+    "title": "概率向量的非整 double 尾字节可穿过冻结证据读回",
+    "wave": "W09",
+    "owner": "A28",
+    "readback": [
+      "A26",
+      "A24"
+    ],
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StoreR27.java",
+        "line": 89,
+        "selector": "double[] unpack",
+        "line_sha256": "a89954a83ae78e85a06d117d81c54fda650e150d0ecf1f07b197a0ce3478ce21",
+        "blob": "13b9c8cc2dfb1682036a33d9294d317d1162dbca"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java",
+        "line": 151,
+        "selector": "StoreR27.unpack(q.getBlob",
+        "line_sha256": "31f83ba7efd8c332e204870a84cb4732252d2adde09ea3390fab6d5b3129a1f0",
+        "blob": "497d8f10161d98ac4475bafa8466bfb42b529fb4"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java",
+        "line": 166,
+        "selector": "\"probabilityHash\"",
+        "line_sha256": "f8e7fbeec71131c0f3f49e5c971027bf44b4e5997d332910b3ed5af983abef3c",
+        "blob": "497d8f10161d98ac4475bafa8466bfb42b529fb4"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
+        "line": 458,
+        "selector": "StoreR27.unpack",
+        "line_sha256": "aed04bbc4258b6fceec8e92e7c0ed7e5e632db097f9d6135ba0452e96ed501f5",
+        "blob": "61cd43f99c221e9111622749e37d45e8f8a00e68"
+      }
+    ],
+    "trigger": "旧数据、缓存或损坏 BLOB 含有十个合法 double 以及 1–7 个尾字节。",
+    "evidence": "原解码器对长度 80、81、82、83、84、85、86、87 均返回 10 项，88 返回 11。冻结证明使用重新 pack 的向量生成 probabilityHash。",
+    "cause": "整数除法截掉余数。后续长度、归一化和有限值校验看不到原始尾部，两个原始字节串可被识别成相同概率。",
+    "change": "在十元概率的 freeze、read 和校准消费入口共用严格读取原件方法。先查类型与 byte length=80，再依固定字节序验证十项的范围、有限值和总和，保存或核对原始 80 字节哈希。泛用向量解码器至少要求长度是 8 的倍数，逐一复核其他合法长度调用者。",
+    "contract": "保留正确旧数据和原哈希算法。非规范旧行显式失效并保留原件；不能截短、补零或重写旧冻结。该候选缺合格概率则按正式门的原弃权规则处理。",
+    "tests": "长度 0/72/79/80/81…88，叠加 NaN、负数、和错误、单比特损坏、合法旧证明。只有满足完整协议的 80 字节读取成功，证书和正式裁决仍从原路径验证。",
+    "scope": "解码器实测，报告及冻结消费者按源码跟踪。没有证明已有真实交易使用异常向量。"
+  },
+  {
+    "id": "N10",
+    "title": "R18 的全局 80 条上限掩盖较旧策略的真实归因",
+    "wave": "W08",
+    "owner": "A24",
+    "readback": [
+      "A25",
+      "A28"
+    ],
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
+        "line": 133,
+        "selector": "exactRealAttributionR34(db,80)",
+        "line_sha256": "ee8f2bd2685952ba8e11bdcd8a126d83817e9fb462ff0a53ead78ef89297ceb0",
+        "blob": "077248a527c8fecfc1f5fba984034b93d6b25b46"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
+        "line": 134,
+        "selector": "putIfAbsent",
+        "line_sha256": "044d904a9ba9f438f9a260487dada181255aa5dbefabf944fff4605a78217589",
+        "blob": "077248a527c8fecfc1f5fba984034b93d6b25b46"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ResearchMainlineContributionAuditR922.java",
+        "line": 95,
+        "selector": "exactRealAttributionR34(SQLiteDatabase",
+        "line_sha256": "28c5adad8d49a43d9352a102466283c0cad0965b07bd7b1aa4c1019a084bd872",
+        "blob": "dbd1e670edae25c246f5e43b4cc739962520865f"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ResearchMainlineContributionAuditR922.java",
+        "line": 110,
+        "selector": "ORDER BY e.target_issue DESC LIMIT",
+        "line_sha256": "6a4555a7ae2a977d39084c5e5f424946fe92f52a9a03cdaa562c91d8125bfbbb",
+        "blob": "dbd1e670edae25c246f5e43b4cc739962520865f"
+      }
+    ],
+    "trigger": "较新策略有大量交易，本页应显示的另一策略最近一笔落在全局第 81 条。",
+    "evidence": "81 个可匹配的受控原件走原 Java JOIN。取 80 时较旧策略精确结算数 0，取 81 时为 1。",
+    "cause": "SQL 全局排序截断在按本页实验选策略之前。报告将这一页没有命中映射成缺原始归因。",
+    "change": "先读当前研究图要展示的实验身份，再按实验和模型限定交易。固定报告快照，以 (target_issue,trade_id) 作稳定分页键，带回最后扫描位置和是否穷尽。区分已匹配、仍待翻页、已穷尽未获原件和历史身份不一致。",
+    "contract": "沿用原授权、冻结、开奖、结算原件连接及 N02 字段核对；有界分页保护导出预算。续扫保存断点，排序相同的期号按交易 ID 解平。在本图显示最相关原件并可回读同策略多笔明细。",
+    "tests": "80 笔同策略加 1 笔旧策略、相同期号的稳定顺序、翻页中断、完整查无、错误授权和待结算。旧策略应指向原交易；读图不得新增 REAL 或结算。",
+    "scope": "宿主 SQLite 原查询实测。294 真实交易为零，现场的空图仍应如实显示零。"
+  }
+]
