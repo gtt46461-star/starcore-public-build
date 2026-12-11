@@ -1,6 +1,12 @@
 # STARCORE
 
-当前唯一施工入口为 **R34.4 修订 9**。应用线 construction/r344-repair-20261128。按 10 个 W 批次执行，共 31 卡。
+当前施工入口为 **R34.4 修订 10（2026-12-11）**。应用线 `construction/r344-repair-20261128`，已审源码 `3d1743718be7905fd700856f6a336e26afe9f7c9`（296），现场报告和公开发布为 294。按 W01—W10 施工，31 张卡，18 张研究图。本次全源复核补入 26 项具体返修与回归。
+
+[全源码核查与26项返修](construction/plans/STARCORE_R34_4_FIELD294_REV10/REV10_AUDIT.md) · [逐文件范围](construction/plans/STARCORE_R34_4_FIELD294_REV10/SOURCE_COVERAGE.md) · [实际APK和Java对应](construction/plans/STARCORE_R34_4_FIELD294_REV10/DEX_AUDIT.md) · [批次施工指令](construction/plans/STARCORE_R34_4_FIELD294_REV10/EXECUTE.md) · [复算方法](construction/plans/STARCORE_R34_4_FIELD294_REV10/VERIFICATION_10.md) · [下载完整方案ZIP](construction/distributions/STARCORE_R34_4_FIELD294_REV10.zip)
+
+## 历史方案
+
+历史施工入口为 **R34.4 修订 9**。应用线 construction/r344-repair-20261128。按 10 个 W 批次执行，共 31 卡。
 
 [总表与现场原因](construction/plans/STARCORE_R34_4_FIELD294_REV9/REV9_AUDIT.md) · [31卡交接顺序](construction/plans/STARCORE_R34_4_FIELD294_REV9/CONSTRUCTION_ORDER.md) · [施工指令](construction/plans/STARCORE_R34_4_FIELD294_REV9/EXECUTE.md) · [复算范围](construction/plans/STARCORE_R34_4_FIELD294_REV9/VERIFICATION_9.md) · [下载完整方案](construction/distributions/STARCORE_R34_4_FIELD294_REV9.zip)
 
@@ -71,4 +77,3 @@ python3 scripts/verify_strategy_su1.py
 自动检查覆盖生产 Java/Python/SQLite、Android单测与lint、APK签名和包名、模拟器安装、真实接口请求及图表页面。本轮72项单测、21组生产主机检查、26项Android模拟器检查（Android 10、双核2 GB、测试类分别运行）及lint通过；另在 Android 10、15、16 上分别验证默认启用服务时的冷启动和强制停止后重启，每阶段检查新进程初始化及持续60秒的心跳。[构建与运行记录](https://github.com/gtt46461-star/starcore-public-build/actions/runs/40080151500)。[Android 10 分组测试](https://github.com/gtt46461-star/starcore-public-build/actions/runs/40082044526)。单核2 GB模拟器的高强度计算测试仍有系统低内存终止记录，详见启动修复说明；该限制不计为测试通过。最新交付记录见 [delivery.json](construction/r13/delivery.json)；用户真实设备持续运行和自然前推仍须单独验证。
 
 私有 Git 历史、私钥和明文凭据未迁入本仓库。
-

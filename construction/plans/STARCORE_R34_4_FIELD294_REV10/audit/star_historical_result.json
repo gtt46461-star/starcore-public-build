@@ -1,0 +1,16 @@
+{
+  "source": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+  "countsByPath": {
+    "otherEmptyJSONL": 3,
+    "JSONPlusJVMStderr": 35,
+    "failedOldHostABI": 1,
+    "oldMixedJSONLLog": 8,
+    "intentionalByteLimitFiles": 99,
+    "intentionalEntryLimitFiles": 6147,
+    "intentionalBrokenInput": 3
+  },
+  "xmlAnomaliesThisSet": 0,
+  "APKEntries": 105,
+  "fixtureAPKEntries": 0,
+  "candidateAPKHash": "e2afdd0be34339754710773533933dc08bde7db537c012748b45ab7e5e138a47"
+}

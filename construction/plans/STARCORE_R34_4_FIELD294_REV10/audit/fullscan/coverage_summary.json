@@ -1,0 +1,205 @@
+{
+  "analyzed_paths_per_tree": {
+    "application": 20033,
+    "plan": 12353,
+    "signing": 6406
+  },
+  "analyzed_stats": {
+    "application": {
+      "build_tokens": 9,
+      "bytes_read": 17,
+      "empty_json_artifact": 6150,
+      "grammar_unresolved": 49,
+      "gzip_crc_read": 2,
+      "html_tokens": 14,
+      "parse_failed": 47,
+      "parsed": 12739,
+      "patch_structure": 468,
+      "sqlite_delimiters": 30,
+      "text_signature_read": 409,
+      "zero_filled_json_artifact": 99
+    },
+    "plan": {
+      "build_tokens": 18,
+      "bytes_read": 27,
+      "empty_json_artifact": 2,
+      "grammar_unresolved": 131,
+      "gzip_crc_read": 1,
+      "html_tokens": 9,
+      "parsed": 11220,
+      "patch_structure": 496,
+      "sqlite_delimiters": 36,
+      "text_signature_read": 413
+    },
+    "signing": {
+      "build_tokens": 33,
+      "bytes_read": 14,
+      "fragment_parsed": 28,
+      "grammar_unresolved": 43,
+      "gzip_crc_read": 1,
+      "html_tokens": 2,
+      "parsed": 5712,
+      "patch_structure": 377,
+      "sqlite_delimiters": 20,
+      "text_signature_read": 176
+    }
+  },
+  "app_current_by_kind": {
+    "asset_binary": 2,
+    "asset_gzip": 2,
+    "asset_table": 4,
+    "asset_text": 3,
+    "c": 70,
+    "cmake": 1,
+    "gradle": 1,
+    "java": 1787,
+    "json": 25,
+    "jsonl": 2,
+    "license_text": 2,
+    "proguard": 1,
+    "xml": 70
+  },
+  "application_app_results": {
+    "build_tokens": 2,
+    "bytes_read": 8,
+    "grammar_unresolved": 43,
+    "gzip_crc_read": 2,
+    "parsed": 1915
+  },
+  "application_java_ast": {
+    "catch_clause": 4303,
+    "class_declaration": 3816,
+    "constructor_declaration": 3375,
+    "empty_catch": 1260,
+    "enum_declaration": 250,
+    "interface_declaration": 178,
+    "method_declaration": 25861,
+    "method_invocation": 272713,
+    "object_creation_expression": 36889,
+    "synchronized_statement": 458,
+    "throw_statement": 9638
+  },
+  "application_java_files_for_type_graph": 1409,
+  "application_java_simple_name_collisions": 0,
+  "application_java_zero_static_incoming": 123,
+  "application_path_results": {
+    "app-device-test": {
+      "bytes_read": 2,
+      "gzip_crc_read": 1,
+      "parsed": 187
+    },
+    "app-host-test": {
+      "bytes_read": 1,
+      "parsed": 200
+    },
+    "app-manifest-resource-asset": {
+      "bytes_read": 2,
+      "gzip_crc_read": 1,
+      "parsed": 87
+    },
+    "app-native": {
+      "build_tokens": 1,
+      "grammar_unresolved": 2,
+      "parsed": 1
+    },
+    "app-native-vendor": {
+      "bytes_read": 2,
+      "grammar_unresolved": 41,
+      "parsed": 28
+    },
+    "app-production-java": {
+      "parsed": 1408
+    },
+    "app-tracked-generated": {
+      "parsed": 2
+    },
+    "build-config": {
+      "build_tokens": 8,
+      "bytes_read": 5,
+      "parsed": 3
+    },
+    "ci-dispatch-and-workflows": {
+      "parsed": 36,
+      "text_signature_read": 12
+    },
+    "plan-snapshot-history": {
+      "bytes_read": 1,
+      "empty_json_artifact": 3,
+      "html_tokens": 12,
+      "parse_failed": 14,
+      "parsed": 2307,
+      "patch_structure": 383,
+      "sqlite_delimiters": 12,
+      "text_signature_read": 112
+    },
+    "repository-other": {
+      "bytes_read": 1,
+      "parsed": 82,
+      "patch_structure": 1,
+      "text_signature_read": 8
+    },
+    "test-evidence-fixture": {
+      "bytes_read": 3,
+      "empty_json_artifact": 6147,
+      "grammar_unresolved": 5,
+      "html_tokens": 2,
+      "parse_failed": 33,
+      "parsed": 7296,
+      "patch_structure": 84,
+      "sqlite_delimiters": 11,
+      "text_signature_read": 206,
+      "zero_filled_json_artifact": 99
+    },
+    "tool-schema-training": {
+      "grammar_unresolved": 1,
+      "parsed": 1102,
+      "sqlite_delimiters": 7,
+      "text_signature_read": 71
+    }
+  },
+  "current_by_kind": {
+    "asset_binary": 2,
+    "asset_gzip": 2,
+    "asset_table": 4,
+    "asset_text": 3,
+    "batch": 1,
+    "c": 78,
+    "cmake": 1,
+    "gradle": 8,
+    "html": 14,
+    "index_only": 7671,
+    "java": 4259,
+    "json": 10257,
+    "jsonl": 207,
+    "license_text": 2,
+    "patch": 468,
+    "proguard": 1,
+    "properties": 7,
+    "python": 1070,
+    "serialized_ast": 1,
+    "shell": 158,
+    "sql": 30,
+    "text_probe": 409,
+    "xml": 2925,
+    "yaml": 126
+  },
+  "heads": {
+    "application": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+    "plan": "9b04f262e8bdac2dcf8c0b7e0e32c21bc7a61b36",
+    "signing": "34a22825b42d84c842495313d0a7985f1c6f70f1"
+  },
+  "parser_exception_path_versions": 185,
+  "path_versions_analyzed": 28627,
+  "paths_per_tree": {
+    "application": 27704,
+    "plan": 15637,
+    "signing": 8077
+  },
+  "trees": {
+    "application": "05a4d3ca44dc43bd5afc96ac12706bb6e703efda",
+    "plan": "d37754e5aff3701522ccca909edc7f6016787e81",
+    "signing": "8575313d0d2767a98c9206000538bbcd754cbcdb"
+  },
+  "unique_analyzed_git_blobs": 14317,
+  "unique_union_paths": 37412
+}

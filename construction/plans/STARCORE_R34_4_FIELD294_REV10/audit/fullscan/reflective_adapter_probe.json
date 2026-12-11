@@ -1,0 +1,37 @@
+{
+  "actual_AST_dispatches": [
+    {
+      "name": "runOneBatch",
+      "params": "DbStore.class"
+    },
+    {
+      "name": "syncFromLearning",
+      "params": "DbStore.class"
+    },
+    {
+      "name": "tick",
+      "params": "DbStore.class"
+    },
+    {
+      "name": "runOneBatch",
+      "params": ""
+    },
+    {
+      "name": "tick",
+      "params": ""
+    }
+  ],
+  "head": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+  "java_method_copied_from_source": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java:15383",
+  "names_present_on_target": 0,
+  "real_adapter_reports_sentinel_no_method": true,
+  "scope": "JDK host executing the verbatim helper against a controlled target, without Android scheduler/SQLite. This does not establish duplicate production bets or live bridge calls.",
+  "service_optional_constructor_count": 19,
+  "supported_settled_input_methods": [
+    "learnAndPersistFromCandidate",
+    "learnAndPersistFromCandidates",
+    "learnAndPersistFromDecision",
+    "learnAndPersistFromTrade"
+  ],
+  "synthetic_target_effects_for_one_invocation": 2
+}

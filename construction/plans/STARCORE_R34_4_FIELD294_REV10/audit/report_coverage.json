@@ -1,0 +1,4261 @@
+{
+  "checks": [
+    {
+      "id": "RSEC-001",
+      "name": "【R975故障定位：先看阻断，再看原始表】",
+      "execution": "EXECUTED",
+      "outcome": "OBSERVED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/RuntimeChainDiagnosisR975.java",
+      "method": "write",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M10",
+        "M11",
+        "M24",
+        "M26",
+        "M27"
+      ],
+      "old": [
+        "R344-023",
+        "R344-031",
+        "R344-034",
+        "R344-036",
+        "R344-037",
+        "R344-043",
+        "R344-044"
+      ],
+      "cards": [
+        "A03",
+        "A11",
+        "A12",
+        "A17",
+        "A18",
+        "A19",
+        "A21",
+        "A22",
+        "A23",
+        "A24",
+        "A26",
+        "A27",
+        "A28",
+        "A29"
+      ],
+      "domainOwner": "A03",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-002",
+      "name": "【逐文件、方法、直接调用索引：编译字节码静态索引，不是真机覆盖率】",
+      "execution": "EXECUTED",
+      "outcome": "N/A",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/RuntimeChainDiagnosisR975.java",
+      "method": "writeSourceIndex",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M31"
+      ],
+      "old": [
+        "R344-006",
+        "R344-008",
+        "R344-017",
+        "R344-037"
+      ],
+      "cards": [
+        "A30",
+        "A03",
+        "A12",
+        "A18",
+        "A21",
+        "A24"
+      ],
+      "domainOwner": "A30",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-003",
+      "name": "【R967同一语句快照：研究登记、训练、校准与队列】",
+      "execution": "EXECUTED",
+      "outcome": "READ_OK",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/ResearchFunnelR967.java",
+      "method": "capture + appendMoleculeCheckpointCP12",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M21",
+        "Q07"
+      ],
+      "old": [
+        "R344-017",
+        "R344-032",
+        "R344-033",
+        "R344-043",
+        "R344-044"
+      ],
+      "cards": [
+        "A17",
+        "A12",
+        "A16",
+        "A18",
+        "A20",
+        "A21",
+        "A22",
+        "A26",
+        "A27",
+        "A28",
+        "A29"
+      ],
+      "domainOwner": "A17",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-004",
+      "name": "【R974逐段执行收据：只读、各查询独立时点、不是整库事务快照】",
+      "execution": "EXECUTED",
+      "outcome": "OBSERVED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/ResearchStageProgressR973.java",
+      "method": "write",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M20"
+      ],
+      "old": [
+        "R344-025",
+        "R344-027",
+        "R344-028",
+        "R344-031",
+        "R344-032",
+        "R344-034",
+        "R344-043",
+        "R344-044"
+      ],
+      "cards": [
+        "A03",
+        "A12",
+        "A14",
+        "A15",
+        "A16",
+        "A17",
+        "A18",
+        "A19",
+        "A20",
+        "A21",
+        "A26",
+        "A27",
+        "A28",
+        "A29"
+      ],
+      "domainOwner": "A03",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-005",
+      "name": "【R970历史算法原始档案与新种子去向】",
+      "execution": "EXECUTED",
+      "outcome": "OBSERVED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/HistoricalGenomeImportR967.java",
+      "method": "writeReport",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M09"
+      ],
+      "old": [
+        "R344-002",
+        "R344-014"
+      ],
+      "cards": [
+        "A16",
+        "A01",
+        "A05",
+        "A13",
+        "A18",
+        "A30",
+        "A31"
+      ],
+      "domainOwner": "A16",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-006",
+      "name": "【手机储存与5000期清理】",
+      "execution": "EXECUTED",
+      "outcome": "OBSERVED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/StorageReclaimR943.java",
+      "method": "summary",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M15"
+      ],
+      "old": [
+        "R344-009",
+        "R344-010"
+      ],
+      "cards": [
+        "A04",
+        "A05"
+      ],
+      "domainOwner": "A04",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-007",
+      "name": "【原子世界资产工具与神经学习】",
+      "execution": "EXECUTED",
+      "outcome": "OBSERVED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/AtomicToolWorldR943.java",
+      "method": "report",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M24",
+        "Q06"
+      ],
+      "old": [
+        "R344-032",
+        "R344-033",
+        "R344-034",
+        "R344-036",
+        "R344-037",
+        "R344-044"
+      ],
+      "cards": [
+        "A22",
+        "A12",
+        "A16",
+        "A19",
+        "A20",
+        "A21",
+        "A23",
+        "A24",
+        "A26",
+        "A27",
+        "A29"
+      ],
+      "domainOwner": "A22",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-009",
+      "name": "【0.当前总判定】",
+      "execution": "EXECUTED",
+      "outcome": "DEPLOYMENT_PROOF_INSUFFICIENT_RESEARCH_TRAINING_REPORTED_SEPARATELY",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java",
+      "method": "overall",
+      "reason": null,
+      "fieldMetrics": [
+        "M01"
+      ],
+      "contractMetrics": [
+        "M01"
+      ],
+      "old": [
+        "R344-001",
+        "R344-046"
+      ],
+      "cards": [
+        "A03",
+        "A01",
+        "A30",
+        "A31"
+      ],
+      "domainOwner": "A03",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-010",
+      "name": "【0A.R923全软件情况统一总览（先看这里）】",
+      "execution": "EXECUTED",
+      "outcome": "OBSERVED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/UnifiedSoftwareStatusR923.java",
+      "method": "capture",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M17"
+      ],
+      "old": [
+        "R344-003",
+        "R344-004",
+        "R344-005"
+      ],
+      "cards": [
+        "A02"
+      ],
+      "domainOwner": "A02",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-011",
+      "name": "【分时读取的详细视图；不作为上方统一漏斗分母】",
+      "execution": "EXECUTED",
+      "outcome": "OBSERVED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/ResearchDashboardR924.java",
+      "method": "capture",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M17"
+      ],
+      "old": [
+        "R344-003",
+        "R344-004",
+        "R344-005"
+      ],
+      "cards": [
+        "A02"
+      ],
+      "domainOwner": "A02",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-012",
+      "name": "【挑战者、证书与主链实际应用｜统一账本】",
+      "execution": "EXECUTED",
+      "outcome": "OBSERVED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/ResearchPipelineStatusR941.java",
+      "method": "capture",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M27",
+        "M28"
+      ],
+      "old": [
+        "R344-023",
+        "R344-043",
+        "R344-044"
+      ],
+      "cards": [
+        "A28",
+        "A11",
+        "A12",
+        "A26",
+        "A27",
+        "A29"
+      ],
+      "domainOwner": "A28",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-013",
+      "name": "【GENESIS_NEW创生资产榜】",
+      "execution": "EXECUTED",
+      "outcome": "OBSERVED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/RuntimeTruthSnapshotR906.java",
+      "method": "appendGenesisAssets",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "Q07"
+      ],
+      "old": [
+        "R344-017",
+        "R344-032",
+        "R344-043",
+        "R344-044"
+      ],
+      "cards": [
+        "A20",
+        "A12",
+        "A16",
+        "A18",
+        "A21",
+        "A26",
+        "A27",
+        "A28",
+        "A29"
+      ],
+      "domainOwner": "A20",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-014",
+      "name": "【活跃算法家族Future OOS榜】",
+      "execution": "EXECUTED",
+      "outcome": "OBSERVED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/RuntimeTruthSnapshotR906.java",
+      "method": "appendAlgorithms",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M23",
+        "Q07"
+      ],
+      "old": [
+        "R344-017",
+        "R344-032",
+        "R344-035",
+        "R344-043",
+        "R344-044"
+      ],
+      "cards": [
+        "A26",
+        "A12",
+        "A16",
+        "A18",
+        "A20",
+        "A21",
+        "A22",
+        "A27",
+        "A28",
+        "A29"
+      ],
+      "domainOwner": "A26",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-015",
+      "name": "【算法证据归档榜（淘汰不删除）】",
+      "execution": "EXECUTED",
+      "outcome": "OBSERVED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/RuntimeTruthSnapshotR906.java",
+      "method": "appendArchivedAlgorithms",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M23"
+      ],
+      "old": [
+        "R344-032",
+        "R344-035"
+      ],
+      "cards": [
+        "A16",
+        "A20",
+        "A21",
+        "A22"
+      ],
+      "domainOwner": "A16",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-016",
+      "name": "【240项底层因子/原子完整登记】",
+      "execution": "EXECUTED",
+      "outcome": "OBSERVED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/RuntimeTruthSnapshotR906.java",
+      "method": "appendAtomRegistry",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M17"
+      ],
+      "old": [
+        "R344-045"
+      ],
+      "cards": [
+        "A22",
+        "A03",
+        "A10",
+        "A30"
+      ],
+      "domainOwner": "A22",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-017",
+      "name": "【失败驱动的新原子提案】",
+      "execution": "EXECUTED",
+      "outcome": "OBSERVED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/RuntimeTruthSnapshotR906.java",
+      "method": "appendAtomProposals",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M23"
+      ],
+      "old": [
+        "R344-032",
+        "R344-035"
+      ],
+      "cards": [
+        "A20",
+        "A16",
+        "A21",
+        "A22"
+      ],
+      "domainOwner": "A20",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-018",
+      "name": "【0B.5.4.1新增检查与运行证据】",
+      "execution": "READ_ERROR",
+      "outcome": "READ_ERROR",
+      "complete": false,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/SoftwareAuditR925.java",
+      "method": "report",
+      "reason": "ReportReadFailureCP4:REPORT_CHECK_TIMEOUT|RSEC-018|budgetMs=20000",
+      "fieldMetrics": [
+        "M17"
+      ],
+      "contractMetrics": [
+        "M17"
+      ],
+      "old": [
+        "R344-003",
+        "R344-004",
+        "R344-005"
+      ],
+      "cards": [
+        "A02"
+      ],
+      "domainOwner": "A02",
+      "readFailureOwner": "A02"
+    },
+    {
+      "id": "RSEC-019",
+      "name": "【E05-A.模型准确率卡】",
+      "execution": "EXECUTED",
+      "outcome": "ENGINEERING_IMPLEMENTED_REAL_DATA_AND_FUTURE_EVIDENCE_PENDING",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/Batch34DiagnosticCardsR930.java",
+      "method": "render",
+      "reason": null,
+      "fieldMetrics": [
+        "Q05",
+        "M26"
+      ],
+      "contractMetrics": [
+        "M26",
+        "Q05"
+      ],
+      "old": [
+        "R344-043",
+        "R344-044"
+      ],
+      "cards": [
+        "A27",
+        "A26",
+        "A28",
+        "A29"
+      ],
+      "domainOwner": "A27",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-020",
+      "name": "【E05-B.策略效果卡】",
+      "execution": "EXECUTED",
+      "outcome": "ENGINEERING_IMPLEMENTED_REAL_DATA_AND_FUTURE_EVIDENCE_PENDING",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/Batch34DiagnosticCardsR930.java",
+      "method": "render",
+      "reason": null,
+      "fieldMetrics": [
+        "Q01",
+        "Q02"
+      ],
+      "contractMetrics": [
+        "Q01",
+        "Q02"
+      ],
+      "old": [
+        "R344-019",
+        "R344-043",
+        "R344-044"
+      ],
+      "cards": [
+        "A27",
+        "A08",
+        "A09",
+        "A10",
+        "A26",
+        "A28",
+        "A29"
+      ],
+      "domainOwner": "A27",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-021",
+      "name": "【E05-C.期级链路卡】",
+      "execution": "EXECUTED",
+      "outcome": "ENGINEERING_IMPLEMENTED_REAL_DATA_AND_FUTURE_EVIDENCE_PENDING",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/Batch34DiagnosticCardsR930.java",
+      "method": "render",
+      "reason": null,
+      "fieldMetrics": [
+        "M28",
+        "M03"
+      ],
+      "contractMetrics": [
+        "M03",
+        "M28"
+      ],
+      "old": [
+        "R344-019",
+        "R344-023",
+        "R344-024",
+        "R344-043"
+      ],
+      "cards": [
+        "A30",
+        "A05",
+        "A08",
+        "A09",
+        "A10",
+        "A11",
+        "A12",
+        "A15",
+        "A26",
+        "A27",
+        "A28"
+      ],
+      "domainOwner": "A30",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-022",
+      "name": "【E05-D.资源效率卡】",
+      "execution": "EXECUTED",
+      "outcome": "ENGINEERING_IMPLEMENTED_REAL_DATA_AND_FUTURE_EVIDENCE_PENDING",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/Batch34DiagnosticCardsR930.java",
+      "method": "render",
+      "reason": null,
+      "fieldMetrics": [
+        "M17"
+      ],
+      "contractMetrics": [
+        "M17"
+      ],
+      "old": [
+        "R344-045"
+      ],
+      "cards": [
+        "A06",
+        "A03",
+        "A10",
+        "A30"
+      ],
+      "domainOwner": "A06",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-023",
+      "name": "【旧算法观察桥接（独立历史口径）】",
+      "execution": "EXECUTED",
+      "outcome": "OBSERVED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/Batch34ChallengerCertificateBridgeR930.java",
+      "method": "report",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M27",
+        "M28"
+      ],
+      "old": [
+        "R344-023",
+        "R344-043",
+        "R344-044"
+      ],
+      "cards": [
+        "A29",
+        "A11",
+        "A12",
+        "A26",
+        "A27",
+        "A28"
+      ],
+      "domainOwner": "A29",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-024",
+      "name": "【0D.真实训练与逐期执行证据：fullblood】",
+      "execution": "EXECUTED",
+      "outcome": "OBSERVED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/r952/FullbloodDiagnosticsProviderR952.java",
+      "method": "render",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M21",
+        "M22"
+      ],
+      "old": [
+        "R344-032",
+        "R344-033"
+      ],
+      "cards": [
+        "A19",
+        "A16",
+        "A20",
+        "A21",
+        "A22"
+      ],
+      "domainOwner": "A19",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-025",
+      "name": "【0D.真实训练与逐期执行证据：capability_trace】",
+      "execution": "EXECUTED",
+      "outcome": "OBSERVED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/r952/CapabilityTracePageR952.java",
+      "method": "render",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M02"
+      ],
+      "old": [
+        "R344-002"
+      ],
+      "cards": [
+        "A19",
+        "A01",
+        "A30",
+        "A31"
+      ],
+      "domainOwner": "A19",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-026",
+      "name": "【0C.R940界面卡顿与闪退取证】",
+      "execution": "EXECUTED",
+      "outcome": "OBSERVED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java",
+      "method": "generateArtifact",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M33"
+      ],
+      "old": [
+        "R344-021",
+        "R344-036",
+        "R344-039",
+        "R344-040",
+        "R344-042"
+      ],
+      "cards": [
+        "A13",
+        "A03",
+        "A19",
+        "A21",
+        "A22",
+        "A23",
+        "A24",
+        "A25",
+        "A29"
+      ],
+      "domainOwner": "A13",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-027",
+      "name": "【1.身份与不可变红线】",
+      "execution": "EXECUTED",
+      "outcome": "N/A",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java",
+      "method": "identity",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M01"
+      ],
+      "old": [
+        "R344-001",
+        "R344-046"
+      ],
+      "cards": [
+        "A01",
+        "A30",
+        "A31"
+      ],
+      "domainOwner": "A01",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-028",
+      "name": "【2.B01–B15工程状态】",
+      "execution": "EXECUTED",
+      "outcome": "N/A",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java",
+      "method": "batchStatus",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M02"
+      ],
+      "old": [
+        "R344-002"
+      ],
+      "cards": [
+        "A01",
+        "A30",
+        "A31"
+      ],
+      "domainOwner": "A01",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-029",
+      "name": "【3.唯一运行状态机】",
+      "execution": "EXECUTED",
+      "outcome": "N/A",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java",
+      "method": "stateMachine",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M04",
+        "M06"
+      ],
+      "old": [
+        "R344-018",
+        "R344-023"
+      ],
+      "cards": [
+        "A08",
+        "A07",
+        "A11",
+        "A12"
+      ],
+      "domainOwner": "A08",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-030",
+      "name": "【4.R3.6硬门】",
+      "execution": "READ_ERROR",
+      "outcome": "READ_ERROR",
+      "complete": false,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java",
+      "method": "hardGates",
+      "reason": "ReportReadFailureCP4:REPORT_CHECK_TIMEOUT|RSEC-030|budgetMs=20000",
+      "fieldMetrics": [
+        "M05",
+        "M03"
+      ],
+      "contractMetrics": [
+        "M03",
+        "M05"
+      ],
+      "old": [
+        "R344-019",
+        "R344-023",
+        "R344-024"
+      ],
+      "cards": [
+        "A02",
+        "A05",
+        "A08",
+        "A09",
+        "A10",
+        "A11",
+        "A12",
+        "A15"
+      ],
+      "domainOwner": "A02",
+      "readFailureOwner": "A02"
+    },
+    {
+      "id": "RSEC-031",
+      "name": "【5.实际开奖分母预测覆盖与最近10期业务闭环】",
+      "execution": "EXECUTED",
+      "outcome": "OBSERVED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java",
+      "method": "recentClosure",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M03",
+        "M04"
+      ],
+      "old": [
+        "R344-018",
+        "R344-019",
+        "R344-023",
+        "R344-024"
+      ],
+      "cards": [
+        "A10",
+        "A05",
+        "A07",
+        "A08",
+        "A09",
+        "A11",
+        "A12",
+        "A15"
+      ],
+      "domainOwner": "A10",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-032",
+      "name": "【6.进程/Service/业务心跳】",
+      "execution": "EXECUTED",
+      "outcome": "OBSERVED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java",
+      "method": "generateArtifact",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M12",
+        "M32"
+      ],
+      "old": [
+        "R344-016",
+        "R344-017",
+        "R344-026"
+      ],
+      "cards": [
+        "A13",
+        "A06",
+        "A12",
+        "A15",
+        "A18"
+      ],
+      "domainOwner": "A13",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-033",
+      "name": "【7.R3.6运行健康账本】",
+      "execution": "EXECUTED",
+      "outcome": "NO_MEASURED_DATA",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/ModelEffectivenessAnalyzerR35.java",
+      "method": "readRuntime",
+      "reason": null,
+      "fieldMetrics": [
+        "M07"
+      ],
+      "contractMetrics": [
+        "M07"
+      ],
+      "old": [
+        "R344-011",
+        "R344-015",
+        "R344-022"
+      ],
+      "cards": [
+        "A13",
+        "A03",
+        "A06",
+        "A07",
+        "A11",
+        "A17"
+      ],
+      "domainOwner": "A13",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-034",
+      "name": "【8.严格OOS/Wilson/ECE/Brier/Coverage】",
+      "execution": "EXECUTED",
+      "outcome": "DEPLOYMENT_PROOF_INSUFFICIENT_RESEARCH_TRAINING_REPORTED_SEPARATELY",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java",
+      "method": "oos",
+      "reason": null,
+      "fieldMetrics": [
+        "Q01",
+        "Q03"
+      ],
+      "contractMetrics": [
+        "Q01",
+        "Q03"
+      ],
+      "old": [
+        "R344-043",
+        "R344-044"
+      ],
+      "cards": [
+        "A26",
+        "A27",
+        "A28",
+        "A29"
+      ],
+      "domainOwner": "A26",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-035",
+      "name": "【9.模型有效性与根因优先级】",
+      "execution": "EXECUTED",
+      "outcome": "DEPLOYMENT_PROOF_INSUFFICIENT_RESEARCH_TRAINING_REPORTED_SEPARATELY",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/ModelEffectivenessAnalyzerR35.java",
+      "method": "analyze",
+      "reason": null,
+      "fieldMetrics": [
+        "M28"
+      ],
+      "contractMetrics": [
+        "M28"
+      ],
+      "old": [
+        "R344-023",
+        "R344-043"
+      ],
+      "cards": [
+        "A27",
+        "A11",
+        "A12",
+        "A26",
+        "A28"
+      ],
+      "domainOwner": "A27",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-036",
+      "name": "【10.唯一Owner】",
+      "execution": "EXECUTED",
+      "outcome": "N/A",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java",
+      "method": "owners",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M12",
+        "M13"
+      ],
+      "old": [
+        "R344-006",
+        "R344-008",
+        "R344-016",
+        "R344-017",
+        "R344-020",
+        "R344-026"
+      ],
+      "cards": [
+        "A28",
+        "A03",
+        "A06",
+        "A08",
+        "A10",
+        "A12",
+        "A13",
+        "A15",
+        "A18"
+      ],
+      "domainOwner": "A28",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-037",
+      "name": "【11.1200正式动作与实时/延后写分离】",
+      "execution": "EXECUTED",
+      "outcome": "DEPLOYMENT_PROOF_INSUFFICIENT_RESEARCH_TRAINING_REPORTED_SEPARATELY",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java",
+      "method": "actionContract",
+      "reason": null,
+      "fieldMetrics": [
+        "M30"
+      ],
+      "contractMetrics": [
+        "M30"
+      ],
+      "old": [
+        "R344-001",
+        "R344-043"
+      ],
+      "cards": [
+        "A28",
+        "A01",
+        "A26",
+        "A27",
+        "A31"
+      ],
+      "domainOwner": "A28",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-038",
+      "name": "【12.精确结算与OOS标签】",
+      "execution": "EXECUTED",
+      "outcome": "OBSERVED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java",
+      "method": "settlement",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M06"
+      ],
+      "old": [
+        "R344-023"
+      ],
+      "cards": [
+        "A11",
+        "A12"
+      ],
+      "domainOwner": "A11",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-039",
+      "name": "【13.REAL与SHADOW分账】",
+      "execution": "EXECUTED",
+      "outcome": "DEPLOYMENT_PROOF_INSUFFICIENT_RESEARCH_TRAINING_REPORTED_SEPARATELY",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java",
+      "method": "realShadow",
+      "reason": null,
+      "fieldMetrics": [
+        "M28",
+        "Q01"
+      ],
+      "contractMetrics": [
+        "M28",
+        "Q01"
+      ],
+      "old": [
+        "R344-023",
+        "R344-043",
+        "R344-044"
+      ],
+      "cards": [
+        "A11",
+        "A12",
+        "A26",
+        "A27",
+        "A28",
+        "A29"
+      ],
+      "domainOwner": "A11",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-040",
+      "name": "【14.真实出手机会漏斗（15%仅观察目标）】",
+      "execution": "EXECUTED",
+      "outcome": "OBSERVED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java",
+      "method": "frequency",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "Q02"
+      ],
+      "old": [
+        "R344-019",
+        "R344-043"
+      ],
+      "cards": [
+        "A28",
+        "A08",
+        "A09",
+        "A10",
+        "A26",
+        "A27"
+      ],
+      "domainOwner": "A28",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-041",
+      "name": "【15.后台恢复】",
+      "execution": "EXECUTED",
+      "outcome": "OBSERVED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java",
+      "method": "recovery",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M13"
+      ],
+      "old": [
+        "R344-006",
+        "R344-008",
+        "R344-020"
+      ],
+      "cards": [
+        "A13",
+        "A03",
+        "A08",
+        "A10"
+      ],
+      "domainOwner": "A13",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-042",
+      "name": "【16.物理设备验证矩阵】",
+      "execution": "EXECUTED",
+      "outcome": "N/A",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java",
+      "method": "deviceMatrix",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M13",
+        "M14"
+      ],
+      "old": [
+        "R344-006",
+        "R344-008",
+        "R344-010",
+        "R344-020",
+        "R344-021"
+      ],
+      "cards": [
+        "A30",
+        "A03",
+        "A05",
+        "A08",
+        "A10",
+        "A13"
+      ],
+      "domainOwner": "A30",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-043",
+      "name": "【17.历史链只读隔离】",
+      "execution": "EXECUTED",
+      "outcome": "OBSERVED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java",
+      "method": "legacyReadOnly",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M02"
+      ],
+      "old": [
+        "R344-002"
+      ],
+      "cards": [
+        "A05",
+        "A01",
+        "A30",
+        "A31"
+      ],
+      "domainOwner": "A05",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-044",
+      "name": "【18A.B14–B15原始取证附录】",
+      "execution": "EXECUTED",
+      "outcome": "N/A",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java",
+      "method": "generateArtifact",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [],
+      "old": [
+        "R344-045"
+      ],
+      "cards": [
+        "A03",
+        "A10",
+        "A30"
+      ],
+      "domainOwner": "A03",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-048",
+      "name": "【第1章 数据与期号】",
+      "execution": "EXECUTED",
+      "outcome": "PASS",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/LiveResearchDiagnosisOrchestrator.java",
+      "method": "collectData",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M03"
+      ],
+      "old": [
+        "R344-019",
+        "R344-024"
+      ],
+      "cards": [
+        "A07",
+        "A05",
+        "A08",
+        "A09",
+        "A10",
+        "A15"
+      ],
+      "domainOwner": "A07",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-052",
+      "name": "【第2章 Service与业务运行】",
+      "execution": "EXECUTED",
+      "outcome": "FAIL",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/LiveResearchDiagnosisOrchestrator.java",
+      "method": "collectRuntime",
+      "reason": null,
+      "fieldMetrics": [
+        "M12"
+      ],
+      "contractMetrics": [
+        "M12"
+      ],
+      "old": [
+        "R344-016",
+        "R344-017",
+        "R344-026"
+      ],
+      "cards": [
+        "A13",
+        "A06",
+        "A12",
+        "A15",
+        "A18"
+      ],
+      "domainOwner": "A13",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-053",
+      "name": "【第3章 账本与首写冻结】",
+      "execution": "EXECUTED",
+      "outcome": "RETEST_REQUIRED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/LiveResearchDiagnosisOrchestrator.java",
+      "method": "collectLedger",
+      "reason": null,
+      "fieldMetrics": [
+        "M06",
+        "M28"
+      ],
+      "contractMetrics": [
+        "M06",
+        "M28"
+      ],
+      "old": [
+        "R344-023",
+        "R344-043"
+      ],
+      "cards": [
+        "A10",
+        "A11",
+        "A12",
+        "A26",
+        "A27",
+        "A28"
+      ],
+      "domainOwner": "A10",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-054",
+      "name": "【第4章 100号码概率面】",
+      "execution": "EXECUTED",
+      "outcome": "NOT_PROVEN",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/LiveResearchDiagnosisOrchestrator.java",
+      "method": "collectNumberSurface",
+      "reason": null,
+      "fieldMetrics": [
+        "M24"
+      ],
+      "contractMetrics": [
+        "M24"
+      ],
+      "old": [
+        "R344-034",
+        "R344-036",
+        "R344-037"
+      ],
+      "cards": [
+        "A22",
+        "A12",
+        "A19",
+        "A21",
+        "A23",
+        "A24",
+        "A26"
+      ],
+      "domainOwner": "A22",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-055",
+      "name": "【第5章 跨位置结构】",
+      "execution": "EXECUTED",
+      "outcome": "RETEST_REQUIRED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/LiveResearchDiagnosisOrchestrator.java",
+      "method": "collectCrossPosition",
+      "reason": null,
+      "fieldMetrics": [
+        "M24"
+      ],
+      "contractMetrics": [
+        "M24"
+      ],
+      "old": [
+        "R344-034",
+        "R344-036",
+        "R344-037"
+      ],
+      "cards": [
+        "A22",
+        "A12",
+        "A19",
+        "A21",
+        "A23",
+        "A24",
+        "A26"
+      ],
+      "domainOwner": "A22",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-056",
+      "name": "【第6章 固定K3漏斗】",
+      "execution": "EXECUTED",
+      "outcome": "RETEST_REQUIRED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/LiveResearchDiagnosisOrchestrator.java",
+      "method": "collectK3Funnel",
+      "reason": null,
+      "fieldMetrics": [
+        "M24"
+      ],
+      "contractMetrics": [
+        "M24"
+      ],
+      "old": [
+        "R344-034",
+        "R344-036",
+        "R344-037"
+      ],
+      "cards": [
+        "A28",
+        "A12",
+        "A19",
+        "A21",
+        "A22",
+        "A23",
+        "A24",
+        "A26"
+      ],
+      "domainOwner": "A28",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-057",
+      "name": "【第7章 1200正式动作空间】",
+      "execution": "EXECUTED",
+      "outcome": "RETEST_REQUIRED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/LiveResearchDiagnosisOrchestrator.java",
+      "method": "collectActionSpace",
+      "reason": null,
+      "fieldMetrics": [
+        "M18",
+        "M19"
+      ],
+      "contractMetrics": [
+        "M18",
+        "M19"
+      ],
+      "old": [
+        "R344-026",
+        "R344-031",
+        "R344-034",
+        "R344-043"
+      ],
+      "cards": [
+        "A28",
+        "A12",
+        "A15",
+        "A17",
+        "A18",
+        "A19",
+        "A26",
+        "A27"
+      ],
+      "domainOwner": "A28",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-058",
+      "name": "【第8章 动作Ranker】",
+      "execution": "EXECUTED",
+      "outcome": "NOT_PROVEN",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/LiveResearchDiagnosisOrchestrator.java",
+      "method": "collectRanker",
+      "reason": null,
+      "fieldMetrics": [
+        "M24"
+      ],
+      "contractMetrics": [
+        "M24"
+      ],
+      "old": [
+        "R344-034",
+        "R344-036",
+        "R344-037"
+      ],
+      "cards": [
+        "A28",
+        "A12",
+        "A19",
+        "A21",
+        "A22",
+        "A23",
+        "A24",
+        "A26"
+      ],
+      "domainOwner": "A28",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-059",
+      "name": "【第9章 选择后校准与严格OOS】",
+      "execution": "EXECUTED",
+      "outcome": "WAIT_CALIBRATION_INPUT",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/LiveResearchDiagnosisOrchestrator.java",
+      "method": "collectCalibration",
+      "reason": null,
+      "fieldMetrics": [
+        "M28"
+      ],
+      "contractMetrics": [
+        "M28"
+      ],
+      "old": [
+        "R344-023",
+        "R344-043"
+      ],
+      "cards": [
+        "A26",
+        "A11",
+        "A12",
+        "A27",
+        "A28"
+      ],
+      "domainOwner": "A26",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-060",
+      "name": "【第10章 频率与REAL硬门】",
+      "execution": "EXECUTED",
+      "outcome": "NOT_PROVEN",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/LiveResearchDiagnosisOrchestrator.java",
+      "method": "collectFrequency",
+      "reason": null,
+      "fieldMetrics": [
+        "M28"
+      ],
+      "contractMetrics": [
+        "M28"
+      ],
+      "old": [
+        "R344-023",
+        "R344-043"
+      ],
+      "cards": [
+        "A28",
+        "A11",
+        "A12",
+        "A26",
+        "A27"
+      ],
+      "domainOwner": "A28",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-061",
+      "name": "【第11章 失败树与反证】",
+      "execution": "EXECUTED",
+      "outcome": "WARN",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/LiveResearchDiagnosisOrchestrator.java",
+      "method": "collectFailureTree",
+      "reason": null,
+      "fieldMetrics": [
+        "M31"
+      ],
+      "contractMetrics": [
+        "M31"
+      ],
+      "old": [
+        "R344-006",
+        "R344-008",
+        "R344-017",
+        "R344-037"
+      ],
+      "cards": [
+        "A03",
+        "A12",
+        "A18",
+        "A21",
+        "A24"
+      ],
+      "domainOwner": "A03",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-062",
+      "name": "【B14动态故障诊断】",
+      "execution": "EXECUTED",
+      "outcome": "ENGINEERING_DIAGNOSIS_ACTIVE_REAL_REMAINS_GATED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/V57FailureDiagnosisEngine.java",
+      "method": "render",
+      "reason": null,
+      "fieldMetrics": [
+        "M31"
+      ],
+      "contractMetrics": [
+        "M31"
+      ],
+      "old": [
+        "R344-006",
+        "R344-008",
+        "R344-017",
+        "R344-037"
+      ],
+      "cards": [
+        "A03",
+        "A12",
+        "A18",
+        "A21",
+        "A24"
+      ],
+      "domainOwner": "A03",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-063",
+      "name": "【确认事实/假设分离】",
+      "execution": "EXECUTED",
+      "outcome": "ENGINEERING_DIAGNOSIS_ACTIVE_REAL_REMAINS_GATED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/V57FailureDiagnosisEngine.java",
+      "method": "render",
+      "reason": null,
+      "fieldMetrics": [
+        "M31"
+      ],
+      "contractMetrics": [
+        "M31"
+      ],
+      "old": [
+        "R344-006",
+        "R344-008",
+        "R344-017",
+        "R344-037"
+      ],
+      "cards": [
+        "A03",
+        "A12",
+        "A18",
+        "A21",
+        "A24"
+      ],
+      "domainOwner": "A03",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-064",
+      "name": "【因果故障图】",
+      "execution": "EXECUTED",
+      "outcome": "ENGINEERING_DIAGNOSIS_ACTIVE_REAL_REMAINS_GATED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/V57FailureDiagnosisEngine.java",
+      "method": "render",
+      "reason": null,
+      "fieldMetrics": [
+        "M31"
+      ],
+      "contractMetrics": [
+        "M31"
+      ],
+      "old": [
+        "R344-006",
+        "R344-008",
+        "R344-017",
+        "R344-037"
+      ],
+      "cards": [
+        "A03",
+        "A12",
+        "A18",
+        "A21",
+        "A24"
+      ],
+      "domainOwner": "A03",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-065",
+      "name": "【修复优先级】",
+      "execution": "EXECUTED",
+      "outcome": "ENGINEERING_DIAGNOSIS_ACTIVE_REAL_REMAINS_GATED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/V57FailureDiagnosisEngine.java",
+      "method": "render",
+      "reason": null,
+      "fieldMetrics": [
+        "M31"
+      ],
+      "contractMetrics": [
+        "M31"
+      ],
+      "old": [
+        "R344-006",
+        "R344-008",
+        "R344-017",
+        "R344-037"
+      ],
+      "cards": [
+        "A03",
+        "A12",
+        "A18",
+        "A21",
+        "A24"
+      ],
+      "domainOwner": "A03",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-066",
+      "name": "【K3失败九类拆解】",
+      "execution": "EXECUTED",
+      "outcome": "BLOCKED_UPSTREAM",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/K3FailureDiagnosisEngine.java",
+      "method": "render",
+      "reason": null,
+      "fieldMetrics": [
+        "Q01"
+      ],
+      "contractMetrics": [
+        "Q01"
+      ],
+      "old": [
+        "R344-043",
+        "R344-044"
+      ],
+      "cards": [
+        "A29",
+        "A26",
+        "A27",
+        "A28"
+      ],
+      "domainOwner": "A29",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-067",
+      "name": "【第12章 消融与冲突】",
+      "execution": "EXECUTED",
+      "outcome": "OBSERVED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/LiveResearchDiagnosisOrchestrator.java",
+      "method": "collectAblation",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M36"
+      ],
+      "old": [
+        "R344-033",
+        "R344-044"
+      ],
+      "cards": [
+        "A21",
+        "A22",
+        "A27",
+        "A29"
+      ],
+      "domainOwner": "A21",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-068",
+      "name": "【策略贡献/冲突/冗余/消融】",
+      "execution": "EXECUTED",
+      "outcome": "NO_MEASURED_ABLATION",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/StrategyConflictAblationEngine.java",
+      "method": "render",
+      "reason": null,
+      "fieldMetrics": [
+        "M36"
+      ],
+      "contractMetrics": [
+        "M36"
+      ],
+      "old": [
+        "R344-033",
+        "R344-044"
+      ],
+      "cards": [
+        "A21",
+        "A22",
+        "A27",
+        "A29"
+      ],
+      "domainOwner": "A21",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-069",
+      "name": "【公式/算法/概率审计】",
+      "execution": "EXECUTED",
+      "outcome": "WATCH",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/FormulaAlgorithmAuditEngine.java",
+      "method": "render",
+      "reason": null,
+      "fieldMetrics": [
+        "M21"
+      ],
+      "contractMetrics": [
+        "M21"
+      ],
+      "old": [
+        "R344-032",
+        "R344-033"
+      ],
+      "cards": [
+        "A29",
+        "A16",
+        "A20",
+        "A21",
+        "A22"
+      ],
+      "domainOwner": "A29",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-070",
+      "name": "【第13章 代码Owner完整性】",
+      "execution": "EXECUTED",
+      "outcome": "FAIL",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/LiveResearchDiagnosisOrchestrator.java",
+      "method": "collectCodeOwner",
+      "reason": null,
+      "fieldMetrics": [
+        "M02"
+      ],
+      "contractMetrics": [
+        "M02"
+      ],
+      "old": [
+        "R344-002"
+      ],
+      "cards": [
+        "A03",
+        "A01",
+        "A30",
+        "A31"
+      ],
+      "domainOwner": "A03",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-071",
+      "name": "【代码Owner与完整性审计】",
+      "execution": "EXECUTED",
+      "outcome": "HARD_BLOCK",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/CodeOwnershipCompletenessAuditEngine.java",
+      "method": "render",
+      "reason": null,
+      "fieldMetrics": [
+        "M02"
+      ],
+      "contractMetrics": [
+        "M02"
+      ],
+      "old": [
+        "R344-002"
+      ],
+      "cards": [
+        "A03",
+        "A01",
+        "A30",
+        "A31"
+      ],
+      "domainOwner": "A03",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-072",
+      "name": "【第14章 Challenger施工与验证】",
+      "execution": "EXECUTED",
+      "outcome": "OBSERVED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/LiveResearchDiagnosisOrchestrator.java",
+      "method": "collectImprovement",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M28",
+        "M35"
+      ],
+      "old": [
+        "R344-023",
+        "R344-025",
+        "R344-043"
+      ],
+      "cards": [
+        "A27",
+        "A11",
+        "A12",
+        "A14",
+        "A16",
+        "A26",
+        "A28"
+      ],
+      "domainOwner": "A27",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-073",
+      "name": "【改进Challenger计划】",
+      "execution": "EXECUTED",
+      "outcome": "REAL_LOCKED_SHADOW_ONLY",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/ImprovementChallengerPlanEngine.java",
+      "method": "render",
+      "reason": null,
+      "fieldMetrics": [
+        "M35",
+        "M28"
+      ],
+      "contractMetrics": [
+        "M28",
+        "M35"
+      ],
+      "old": [
+        "R344-023",
+        "R344-025",
+        "R344-043"
+      ],
+      "cards": [
+        "A27",
+        "A11",
+        "A12",
+        "A14",
+        "A16",
+        "A26",
+        "A28"
+      ],
+      "domainOwner": "A27",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-074",
+      "name": "【第15章 Finding完整施工账本】",
+      "execution": "EXECUTED",
+      "outcome": "FAIL",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/LiveDiagnosticReportEngine.java",
+      "method": "findingChapter",
+      "reason": null,
+      "fieldMetrics": [
+        "M31",
+        "M12"
+      ],
+      "contractMetrics": [
+        "M12",
+        "M31"
+      ],
+      "old": [
+        "R344-006",
+        "R344-008",
+        "R344-016",
+        "R344-017",
+        "R344-026",
+        "R344-037"
+      ],
+      "cards": [
+        "A03",
+        "A06",
+        "A12",
+        "A15",
+        "A18",
+        "A21",
+        "A24"
+      ],
+      "domainOwner": "A03",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-075",
+      "name": "【第16章 根因依赖DAG】",
+      "execution": "EXECUTED",
+      "outcome": "PASS",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/LiveDiagnosticReportEngine.java",
+      "method": "edgeChapter",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M31"
+      ],
+      "old": [
+        "R344-006",
+        "R344-008",
+        "R344-017",
+        "R344-037"
+      ],
+      "cards": [
+        "A03",
+        "A12",
+        "A18",
+        "A21",
+        "A24"
+      ],
+      "domainOwner": "A03",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-076",
+      "name": "【第17章 身份、玩法与REAL不可变红线】",
+      "execution": "EXECUTED",
+      "outcome": "PASS",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/LiveDiagnosticReportEngine.java",
+      "method": "redlineChapter",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M01"
+      ],
+      "old": [
+        "R344-001",
+        "R344-046"
+      ],
+      "cards": [
+        "A01",
+        "A30",
+        "A31"
+      ],
+      "domainOwner": "A01",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-077",
+      "name": "【第18章 诊断编排确定性与完整性校验】",
+      "execution": "EXECUTED",
+      "outcome": "PASS",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/LiveDiagnosticReportEngine.java",
+      "method": "validationChapter",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M31"
+      ],
+      "old": [
+        "R344-006",
+        "R344-008",
+        "R344-017",
+        "R344-037"
+      ],
+      "cards": [
+        "A03",
+        "A12",
+        "A18",
+        "A21",
+        "A24"
+      ],
+      "domainOwner": "A03",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-078",
+      "name": "【第19章 R811结算、证据、SHADOW与Research统一真值】",
+      "execution": "EXECUTED",
+      "outcome": "FAIL",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/LiveDiagnosticReportEngine.java",
+      "method": "r811TruthChapter",
+      "reason": null,
+      "fieldMetrics": [
+        "M09",
+        "M01"
+      ],
+      "contractMetrics": [
+        "M01",
+        "M09"
+      ],
+      "old": [
+        "R344-001",
+        "R344-002",
+        "R344-014",
+        "R344-046"
+      ],
+      "cards": [
+        "A11",
+        "A01",
+        "A05",
+        "A13",
+        "A18",
+        "A30",
+        "A31"
+      ],
+      "domainOwner": "A11",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-079",
+      "name": "【自主策略发现/深度学习/动态进化】",
+      "execution": "EXECUTED",
+      "outcome": "OBSERVED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/LiveDiagnosticReportEngine.java",
+      "method": "r811ResearchTruth",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M21",
+        "Q06"
+      ],
+      "old": [
+        "R344-032",
+        "R344-033",
+        "R344-044"
+      ],
+      "cards": [
+        "A20",
+        "A16",
+        "A21",
+        "A22",
+        "A27",
+        "A29"
+      ],
+      "domainOwner": "A20",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-301",
+      "name": "【真实性边界】",
+      "execution": "EXECUTED",
+      "outcome": "N/A",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/LiveDiagnosticReportEngine.java",
+      "method": "buildBody",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M31"
+      ],
+      "old": [
+        "R344-006",
+        "R344-008",
+        "R344-017",
+        "R344-037"
+      ],
+      "cards": [
+        "A03",
+        "A12",
+        "A18",
+        "A21",
+        "A24"
+      ],
+      "domainOwner": "A03",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-302",
+      "name": "【报告哈希与完整结束标志】",
+      "execution": "EXECUTED",
+      "outcome": "N/A",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/LiveDiagnosticReportEngine.java",
+      "method": "buildInternal",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M17"
+      ],
+      "old": [
+        "R344-045"
+      ],
+      "cards": [
+        "A02",
+        "A03",
+        "A10",
+        "A30"
+      ],
+      "domainOwner": "A02",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-303",
+      "name": "【END_OF_LIVE_DIAGNOSTIC_REPORT】",
+      "execution": "EXECUTED",
+      "outcome": "N/A",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/LiveDiagnosticReportEngine.java",
+      "method": "renderChapter",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M17"
+      ],
+      "old": [
+        "R344-045"
+      ],
+      "cards": [
+        "A02",
+        "A03",
+        "A10",
+        "A30"
+      ],
+      "domainOwner": "A02",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-304",
+      "name": "【18B.R922运行闭环/影子结算/Research/REAL硬门唯一真值】",
+      "execution": "EXECUTED",
+      "outcome": "N/A",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java",
+      "method": "generateArtifact",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [],
+      "old": [
+        "R344-045"
+      ],
+      "cards": [
+        "A03",
+        "A10",
+        "A30"
+      ],
+      "domainOwner": "A03",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-305",
+      "name": "【R923运行闭环唯一真值】",
+      "execution": "READ_ERROR",
+      "outcome": "READ_ERROR",
+      "complete": false,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/RuntimeTruthSnapshotR906.java",
+      "method": "pipelineDetail",
+      "reason": "ReportReadFailureCP4:REPORT_MEMO_LIMIT",
+      "fieldMetrics": [
+        "M32",
+        "M04"
+      ],
+      "contractMetrics": [
+        "M04",
+        "M32"
+      ],
+      "old": [
+        "R344-018",
+        "R344-023"
+      ],
+      "cards": [
+        "A02",
+        "A12",
+        "A07",
+        "A08",
+        "A11"
+      ],
+      "domainOwner": "A12",
+      "readFailureOwner": "A02"
+    },
+    {
+      "id": "RSEC-306",
+      "name": "【R923严格Future OOS统计】",
+      "execution": "READ_ERROR",
+      "outcome": "READ_ERROR",
+      "complete": false,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/RuntimeTruthSnapshotR906.java",
+      "method": "shadowDetail",
+      "reason": "ReportReadFailureCP4:REPORT_MEMO_LIMIT",
+      "fieldMetrics": [
+        "Q01",
+        "M04"
+      ],
+      "contractMetrics": [
+        "M04",
+        "Q01"
+      ],
+      "old": [
+        "R344-018",
+        "R344-023",
+        "R344-043",
+        "R344-044"
+      ],
+      "cards": [
+        "A02",
+        "A26",
+        "A07",
+        "A08",
+        "A11",
+        "A12",
+        "A27",
+        "A28",
+        "A29"
+      ],
+      "domainOwner": "A26",
+      "readFailureOwner": "A02"
+    },
+    {
+      "id": "RSEC-307",
+      "name": "【R923深度学习・动态迭代・算法创造唯一真值】",
+      "execution": "READ_ERROR",
+      "outcome": "READ_ERROR",
+      "complete": false,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/RuntimeTruthSnapshotR906.java",
+      "method": "researchDetail",
+      "reason": "ReportReadFailureCP4:REPORT_MEMO_LIMIT",
+      "fieldMetrics": [
+        "M17"
+      ],
+      "contractMetrics": [
+        "M17"
+      ],
+      "old": [
+        "R344-031",
+        "R344-032",
+        "R344-033",
+        "R344-034",
+        "R344-036",
+        "R344-037",
+        "R344-043",
+        "R344-044"
+      ],
+      "cards": [
+        "A02",
+        "A22",
+        "A12",
+        "A16",
+        "A17",
+        "A18",
+        "A19",
+        "A20",
+        "A21",
+        "A23",
+        "A24",
+        "A26",
+        "A27",
+        "A28",
+        "A29"
+      ],
+      "domainOwner": "A22",
+      "readFailureOwner": "A02"
+    },
+    {
+      "id": "RSEC-308",
+      "name": "【证书化主链贡献】",
+      "execution": "EXECUTED",
+      "outcome": "OBSERVED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/RuntimeTruthSnapshotR906.java",
+      "method": "appendContributions",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M28",
+        "Q07"
+      ],
+      "old": [
+        "R344-017",
+        "R344-023",
+        "R344-032",
+        "R344-043",
+        "R344-044"
+      ],
+      "cards": [
+        "A28",
+        "A11",
+        "A12",
+        "A16",
+        "A18",
+        "A20",
+        "A21",
+        "A26",
+        "A27",
+        "A29"
+      ],
+      "domainOwner": "A28",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-309",
+      "name": "【R923逐期预测主链贡献审计】",
+      "execution": "READ_ERROR",
+      "outcome": "READ_ERROR",
+      "complete": false,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/RuntimeTruthSnapshotR906.java",
+      "method": "researchDetail",
+      "reason": "ReportReadFailureCP4:REPORT_MEMO_LIMIT",
+      "fieldMetrics": [
+        "M17"
+      ],
+      "contractMetrics": [
+        "M17"
+      ],
+      "old": [
+        "R344-034",
+        "R344-043",
+        "R344-044"
+      ],
+      "cards": [
+        "A02",
+        "A28",
+        "A12",
+        "A19",
+        "A26",
+        "A27",
+        "A29"
+      ],
+      "domainOwner": "A28",
+      "readFailureOwner": "A02"
+    },
+    {
+      "id": "RSEC-310",
+      "name": "【R923真实出手统计与硬门唯一真值】",
+      "execution": "READ_ERROR",
+      "outcome": "READ_ERROR",
+      "complete": false,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/RuntimeTruthSnapshotR906.java",
+      "method": "realDetail",
+      "reason": "ReportReadFailureCP4:REPORT_MEMO_LIMIT",
+      "fieldMetrics": [
+        "Q01",
+        "M28"
+      ],
+      "contractMetrics": [
+        "M28",
+        "Q01"
+      ],
+      "old": [
+        "R344-023",
+        "R344-043",
+        "R344-044"
+      ],
+      "cards": [
+        "A02",
+        "A28",
+        "A11",
+        "A12",
+        "A26",
+        "A27",
+        "A29"
+      ],
+      "domainOwner": "A28",
+      "readFailureOwner": "A02"
+    },
+    {
+      "id": "RSEC-311",
+      "name": "【R922为什么中/不中/不出手真值】",
+      "execution": "EXECUTED",
+      "outcome": "N/A",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java",
+      "method": "renderWhyCards",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [],
+      "old": [
+        "R344-045"
+      ],
+      "cards": [
+        "A03",
+        "A10",
+        "A30"
+      ],
+      "domainOwner": "A03",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-312",
+      "name": "【为什么中】",
+      "execution": "READ_ERROR",
+      "outcome": "READ_ERROR",
+      "complete": false,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/RuntimeTruthSnapshotR906.java",
+      "method": "buildTruthCards",
+      "reason": "ReportReadFailureCP4:REPORT_MEMO_LIMIT",
+      "fieldMetrics": [
+        "M03",
+        "M04"
+      ],
+      "contractMetrics": [
+        "M03",
+        "M04"
+      ],
+      "old": [
+        "R344-018",
+        "R344-019",
+        "R344-023",
+        "R344-024"
+      ],
+      "cards": [
+        "A02",
+        "A29",
+        "A05",
+        "A07",
+        "A08",
+        "A09",
+        "A10",
+        "A11",
+        "A12",
+        "A15"
+      ],
+      "domainOwner": "A29",
+      "readFailureOwner": "A02"
+    },
+    {
+      "id": "RSEC-313",
+      "name": "【为什么不中】",
+      "execution": "READ_ERROR",
+      "outcome": "READ_ERROR",
+      "complete": false,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/RuntimeTruthSnapshotR906.java",
+      "method": "buildTruthCards",
+      "reason": "ReportReadFailureCP4:REPORT_MEMO_LIMIT",
+      "fieldMetrics": [
+        "M03",
+        "M04"
+      ],
+      "contractMetrics": [
+        "M03",
+        "M04"
+      ],
+      "old": [
+        "R344-018",
+        "R344-019",
+        "R344-023",
+        "R344-024"
+      ],
+      "cards": [
+        "A02",
+        "A29",
+        "A05",
+        "A07",
+        "A08",
+        "A09",
+        "A10",
+        "A11",
+        "A12",
+        "A15"
+      ],
+      "domainOwner": "A29",
+      "readFailureOwner": "A02"
+    },
+    {
+      "id": "RSEC-314",
+      "name": "【为什么不出手】",
+      "execution": "READ_ERROR",
+      "outcome": "READ_ERROR",
+      "complete": false,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/RuntimeTruthSnapshotR906.java",
+      "method": "buildTruthCards",
+      "reason": "ReportReadFailureCP4:REPORT_MEMO_LIMIT",
+      "fieldMetrics": [
+        "M28"
+      ],
+      "contractMetrics": [
+        "M28"
+      ],
+      "old": [
+        "R344-023",
+        "R344-043"
+      ],
+      "cards": [
+        "A02",
+        "A28",
+        "A11",
+        "A12",
+        "A26",
+        "A27"
+      ],
+      "domainOwner": "A28",
+      "readFailureOwner": "A02"
+    },
+    {
+      "id": "RSEC-315",
+      "name": "【逐期结算统计】",
+      "execution": "READ_ERROR",
+      "outcome": "READ_ERROR",
+      "complete": false,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/RuntimeTruthSnapshotR906.java",
+      "method": "buildTruthCards",
+      "reason": "ReportReadFailureCP4:REPORT_MEMO_LIMIT",
+      "fieldMetrics": [
+        "M04"
+      ],
+      "contractMetrics": [
+        "M04"
+      ],
+      "old": [
+        "R344-018",
+        "R344-023"
+      ],
+      "cards": [
+        "A02",
+        "A11",
+        "A07",
+        "A08",
+        "A12"
+      ],
+      "domainOwner": "A11",
+      "readFailureOwner": "A02"
+    },
+    {
+      "id": "RSEC-316",
+      "name": "【18C.创造候选接入预测主链审计】",
+      "execution": "EXECUTED",
+      "outcome": "OBSERVED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/ResearchMainlineContributionAuditR922.java",
+      "method": "recentDetail",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M30"
+      ],
+      "old": [
+        "R344-001",
+        "R344-043"
+      ],
+      "cards": [
+        "A28",
+        "A01",
+        "A26",
+        "A27",
+        "A31"
+      ],
+      "domainOwner": "A28",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-317",
+      "name": "【18C2.算法数量、归档原因、晋升淘汰与完整清单】",
+      "execution": "EXECUTED",
+      "outcome": "OBSERVED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/AlgorithmLifecycleReportR927.java",
+      "method": "capture",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M21",
+        "M23"
+      ],
+      "old": [
+        "R344-032",
+        "R344-033",
+        "R344-035"
+      ],
+      "cards": [
+        "A20",
+        "A16",
+        "A21",
+        "A22"
+      ],
+      "domainOwner": "A20",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-318",
+      "name": "【18.报告完整性】",
+      "execution": "EXECUTED",
+      "outcome": "N/A",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java",
+      "method": "generateArtifact",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M17"
+      ],
+      "old": [
+        "R344-045"
+      ],
+      "cards": [
+        "A02",
+        "A03",
+        "A10",
+        "A30"
+      ],
+      "domainOwner": "A02",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-319",
+      "name": "【19.完整报告SHA256】",
+      "execution": "EXECUTED",
+      "outcome": "N/A",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java",
+      "method": "<init>",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M17"
+      ],
+      "old": [
+        "R344-045"
+      ],
+      "cards": [
+        "A02",
+        "A03",
+        "A10",
+        "A30"
+      ],
+      "domainOwner": "A02",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-320",
+      "name": "【END_OF_COMPLETE_REPORT】",
+      "execution": "EXECUTED",
+      "outcome": "N/A",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java",
+      "method": "<init>",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M17"
+      ],
+      "old": [
+        "R344-045"
+      ],
+      "cards": [
+        "A02",
+        "A03",
+        "A10",
+        "A30"
+      ],
+      "domainOwner": "A02",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-321",
+      "name": "【20.全部创造算法与研究方法，含归档】",
+      "execution": "EXECUTED",
+      "outcome": "OBSERVED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/AlgorithmLifecycleReportR927.java",
+      "method": "writeDetails",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M21",
+        "M23"
+      ],
+      "old": [
+        "R344-032",
+        "R344-033",
+        "R344-035"
+      ],
+      "cards": [
+        "A20",
+        "A16",
+        "A21",
+        "A22"
+      ],
+      "domainOwner": "A20",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-322",
+      "name": "【全部创造算法中文清单｜全状态｜无数量截断】",
+      "execution": "EXECUTED",
+      "outcome": "OBSERVED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/AlgorithmLifecycleReportR927.java",
+      "method": "allAlgorithms",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M21",
+        "M23"
+      ],
+      "old": [
+        "R344-032",
+        "R344-033",
+        "R344-035"
+      ],
+      "cards": [
+        "A20",
+        "A16",
+        "A21",
+        "A22"
+      ],
+      "domainOwner": "A20",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-323",
+      "name": "【全部研究方法｜含归档｜无数量截断】",
+      "execution": "EXECUTED",
+      "outcome": "OBSERVED",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/AlgorithmLifecycleReportR927.java",
+      "method": "allResearchMethods",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M21",
+        "M23"
+      ],
+      "old": [
+        "R344-032",
+        "R344-033",
+        "R344-035"
+      ],
+      "cards": [
+        "A20",
+        "A16",
+        "A21",
+        "A22"
+      ],
+      "domainOwner": "A20",
+      "readFailureOwner": null
+    },
+    {
+      "id": "RSEC-324",
+      "name": "【21.全部资产、晋升、淘汰证据原始表】",
+      "execution": "EXECUTED",
+      "outcome": "N/A",
+      "complete": true,
+      "measurementSource": "app/src/main/java/com/ethk3/novaonepro/FullResearchInventoryR923.java",
+      "method": "writeToStrict",
+      "reason": null,
+      "fieldMetrics": [],
+      "contractMetrics": [
+        "M17"
+      ],
+      "old": [
+        "R344-045"
+      ],
+      "cards": [
+        "A03",
+        "A10",
+        "A30"
+      ],
+      "domainOwner": "A03",
+      "readFailureOwner": null
+    }
+  ],
+  "metrics": [
+    {
+      "id": "M01",
+      "name": "源码与安装身份",
+      "measurement": "INSUFFICIENT",
+      "evaluation": "UNKNOWN_SOURCE_MISSING",
+      "value": null,
+      "sampleCount": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "count",
+      "missingReason": "缺少同版本、同角色的测量原件：构建身份：release_manifest.json + APK 签名指纹 + 源码提交（tools/r29/package_receipt.py）",
+      "originalOwner": "构建身份：release_manifest.json + APK 签名指纹 + 源码提交（tools/r29/package_receipt.py）",
+      "old": [
+        "R344-001",
+        "R344-046"
+      ],
+      "primary": "A01"
+    },
+    {
+      "id": "M02",
+      "name": "功能保全覆盖",
+      "measurement": "INSUFFICIENT",
+      "evaluation": "UNKNOWN_SOURCE_MISSING",
+      "value": null,
+      "sampleCount": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "ratio",
+      "missingReason": "缺少同版本、同角色的测量原件：保全清单 1832/299（legacy_count.py）+ 生命周期回归 androidTest",
+      "originalOwner": "保全清单 1832/299（legacy_count.py）+ 生命周期回归 androidTest",
+      "old": [
+        "R344-002"
+      ],
+      "primary": "A30"
+    },
+    {
+      "id": "M03",
+      "name": "准时预测持久化",
+      "measurement": "INSUFFICIENT",
+      "evaluation": "UNKNOWN_SOURCE_MISSING",
+      "value": null,
+      "sampleCount": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "ms",
+      "missingReason": "缺少同版本、同角色的测量原件：r30_issue_timeline：request_to_frozen 与 settled_to_frozen 段 P95（IssueTimelineR30.summarize）",
+      "originalOwner": "r30_issue_timeline：request_to_frozen 与 settled_to_frozen 段 P95（IssueTimelineR30.summarize）",
+      "old": [
+        "R344-019",
+        "R344-024"
+      ],
+      "primary": "A08"
+    },
+    {
+      "id": "M04",
+      "name": "抓到后正式结算",
+      "measurement": "FAIL",
+      "evaluation": "FAIL",
+      "value": 45758.0,
+      "sampleCount": 1,
+      "numerator": null,
+      "denominator": 1,
+      "unit": "ms",
+      "missingReason": "原分段P95；缺阶段与跨重启数量分别保留，不以墙钟替代单调钟",
+      "originalOwner": "r30_issue_timeline：observe_to_settled 段 P95",
+      "old": [
+        "R344-018",
+        "R344-023"
+      ],
+      "primary": "A11"
+    },
+    {
+      "id": "M05",
+      "name": "赛前有效覆盖",
+      "measurement": "UNKNOWN_DURABLE_OBSERVATION_MISSING",
+      "evaluation": "UNKNOWN_SOURCE_MISSING",
+      "value": null,
+      "sampleCount": 2,
+      "numerator": 0,
+      "denominator": 2,
+      "unit": "ratio",
+      "missingReason": "目标缺有效的提交后观测，保留已证实的准时、迟到及覆盖区间。",
+      "originalOwner": "r30_issue_timeline：NEXT_DEADLINE−NEXT_FROZEN ≥5000ms 的期数占比",
+      "old": [
+        "R344-019",
+        "R344-023"
+      ],
+      "primary": "A10"
+    },
+    {
+      "id": "M06",
+      "name": "唯一正式结算",
+      "measurement": "RECORDED_UNVALIDATED",
+      "evaluation": "INSUFFICIENT_ZERO_SAMPLES",
+      "value": 0,
+      "sampleCount": 0,
+      "numerator": 0,
+      "denominator": 0,
+      "unit": "count",
+      "missingReason": "仅原REAL逐期唯一性；正式结算唯一键仍需原结算账联合回执",
+      "originalOwner": "结算表唯一键冲突计数 + 同 issue REAL 意向计数（SQL 见 docs/90）",
+      "old": [
+        "R344-023"
+      ],
+      "primary": "A11"
+    },
+    {
+      "id": "M07",
+      "name": "实时写事务",
+      "measurement": "INSUFFICIENT",
+      "evaluation": "UNKNOWN_SOURCE_MISSING",
+      "value": null,
+      "sampleCount": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "ms",
+      "missingReason": "缺少同版本、同角色的测量原件：r30_writer_hold critical=1 的 wait_p95 最大值；24h 失败数=sum(failures)",
+      "originalOwner": "r30_writer_hold critical=1 的 wait_p95 最大值；24h 失败数=sum(failures)",
+      "old": [
+        "R344-022",
+        "R344-011",
+        "R344-015"
+      ],
+      "primary": "A06"
+    },
+    {
+      "id": "M08",
+      "name": "分库隔离",
+      "measurement": "INSUFFICIENT",
+      "evaluation": "UNKNOWN_SOURCE_MISSING",
+      "value": null,
+      "sampleCount": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "count",
+      "missingReason": "缺少同版本、同角色的测量原件：单库模式：SCHEDULER_OWNERS.json 中同表双写者数；B11 启用后：日志 R30_RESEARCH_TABLE_FROZEN 次数",
+      "originalOwner": "单库模式：SCHEDULER_OWNERS.json 中同表双写者数；B11 启用后：日志 R30_RESEARCH_TABLE_FROZEN 次数",
+      "old": [
+        "R344-010",
+        "R344-016"
+      ],
+      "primary": "A05"
+    },
+    {
+      "id": "M09",
+      "name": "迁移一致性",
+      "measurement": "INSUFFICIENT",
+      "evaluation": "UNKNOWN_SOURCE_MISSING",
+      "value": null,
+      "sampleCount": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "count",
+      "missingReason": "缺少同版本、同角色的测量原件：r30_copy_log COUNT_MISMATCH 行数 + B11 ContentHash 不一致数",
+      "originalOwner": "r30_copy_log COUNT_MISMATCH 行数 + B11 ContentHash 不一致数",
+      "old": [
+        "R344-014",
+        "R344-002"
+      ],
+      "primary": "A05"
+    },
+    {
+      "id": "M10",
+      "name": "每期训练投递",
+      "measurement": "INSUFFICIENT",
+      "evaluation": "UNKNOWN_SOURCE_MISSING",
+      "value": null,
+      "sampleCount": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "ratio",
+      "missingReason": "缺少同版本、同角色的测量原件：每期训练投递：r952_research_outbox 状态分布 + QualificationInboxR29 连续游标",
+      "originalOwner": "每期训练投递：r952_research_outbox 状态分布 + QualificationInboxR29 连续游标",
+      "old": [
+        "R344-034",
+        "R344-023"
+      ],
+      "primary": "A12"
+    },
+    {
+      "id": "M11",
+      "name": "训练完成新鲜度",
+      "measurement": "INSUFFICIENT",
+      "evaluation": "UNKNOWN_SOURCE_MISSING",
+      "value": null,
+      "sampleCount": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "issues",
+      "missingReason": "缺少同版本、同角色的测量原件：TaskLivenessR30：最老积压期数（pending 最大任务）",
+      "originalOwner": "TaskLivenessR30：最老积压期数（pending 最大任务）",
+      "old": [
+        "R344-031",
+        "R344-034"
+      ],
+      "primary": "A19"
+    },
+    {
+      "id": "M12",
+      "name": "任务活性",
+      "measurement": "INSUFFICIENT",
+      "evaluation": "UNKNOWN_SOURCE_MISSING",
+      "value": null,
+      "sampleCount": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "count",
+      "missingReason": "缺少同版本、同角色的测量原件：TaskLivenessR30.summarize.m12（null=有UNKNOWN）",
+      "originalOwner": "TaskLivenessR30.summarize.m12（null=有UNKNOWN）",
+      "old": [
+        "R344-026",
+        "R344-016",
+        "R344-017"
+      ],
+      "primary": "A18"
+    },
+    {
+      "id": "M13",
+      "name": "前后台连续性",
+      "measurement": "INSUFFICIENT",
+      "evaluation": "UNKNOWN_SOURCE_MISSING",
+      "value": null,
+      "sampleCount": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "count",
+      "missingReason": "缺少同版本、同角色的测量原件：B10 场景：前后台切换前后已投递任务数差",
+      "originalOwner": "B10 场景：前后台切换前后已投递任务数差",
+      "old": [
+        "R344-020",
+        "R344-006",
+        "R344-008"
+      ],
+      "primary": "A13"
+    },
+    {
+      "id": "M14",
+      "name": "进程稳定性",
+      "measurement": "INSUFFICIENT",
+      "evaluation": "UNKNOWN_SOURCE_MISSING",
+      "value": null,
+      "sampleCount": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "count",
+      "missingReason": "缺少同版本、同角色的测量原件：进程崩溃/ANR 计数（logcat + ApplicationExitInfo）",
+      "originalOwner": "进程崩溃/ANR 计数（logcat + ApplicationExitInfo）",
+      "old": [
+        "R344-021",
+        "R344-010"
+      ],
+      "primary": "A13"
+    },
+    {
+      "id": "M15",
+      "name": "热库与总磁盘",
+      "measurement": "INSUFFICIENT",
+      "evaluation": "UNKNOWN_SOURCE_MISSING",
+      "value": null,
+      "sampleCount": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "bytes",
+      "missingReason": "缺少同版本、同角色的测量原件：draws 热库行数 + 应用数据目录总字节",
+      "originalOwner": "draws 热库行数 + 应用数据目录总字节",
+      "old": [
+        "R344-009",
+        "R344-010"
+      ],
+      "primary": "A04"
+    },
+    {
+      "id": "M16",
+      "name": "报告取消",
+      "measurement": "INSUFFICIENT",
+      "evaluation": "UNKNOWN_SOURCE_MISSING",
+      "value": null,
+      "sampleCount": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "ms",
+      "missingReason": "缺少同版本、同角色的测量原件：ReportTaskControlR69 取消到释放耗时",
+      "originalOwner": "ReportTaskControlR69 取消到释放耗时",
+      "old": [
+        "R344-005"
+      ],
+      "primary": "A02"
+    },
+    {
+      "id": "M17",
+      "name": "报告完整性",
+      "measurement": "INSUFFICIENT",
+      "evaluation": "UNKNOWN_SOURCE_MISSING",
+      "value": null,
+      "sampleCount": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "ratio",
+      "missingReason": "缺少同版本、同角色的测量原件：报告索引覆盖率 + ZIP 大小/分卷",
+      "originalOwner": "报告索引覆盖率 + ZIP 大小/分卷",
+      "old": [
+        "R344-003",
+        "R344-004",
+        "R344-005",
+        "R344-007"
+      ],
+      "primary": "A02"
+    },
+    {
+      "id": "M18",
+      "name": "PIT泄漏反证",
+      "measurement": "INSUFFICIENT",
+      "evaluation": "UNKNOWN_SOURCE_MISSING",
+      "value": null,
+      "sampleCount": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "count",
+      "missingReason": "PIT拒绝记录不等于泄漏；需当前/未来标签扰动原件，注入与产品来源分列",
+      "originalOwner": "r30_pit_violation 非注入行数",
+      "old": [
+        "R344-026",
+        "R344-031",
+        "R344-043"
+      ],
+      "primary": "A09"
+    },
+    {
+      "id": "M19",
+      "name": "训练分割污染",
+      "measurement": "INSUFFICIENT",
+      "evaluation": "UNKNOWN_SOURCE_MISSING",
+      "value": null,
+      "sampleCount": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "count",
+      "missingReason": "缺少同版本、同角色的测量原件：HoldoutLedgerR27 R30_CONFIRM_REUSED 计数",
+      "originalOwner": "HoldoutLedgerR27 R30_CONFIRM_REUSED 计数",
+      "old": [
+        "R344-031",
+        "R344-034",
+        "R344-043"
+      ],
+      "primary": "A19"
+    },
+    {
+      "id": "M20",
+      "name": "全状态续训恢复",
+      "measurement": "INSUFFICIENT",
+      "evaluation": "UNKNOWN_SOURCE_MISSING",
+      "value": null,
+      "sampleCount": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "count",
+      "missingReason": "缺少同版本、同角色的测量原件：ModelArtifactR29 中断/恢复一致性测试结果",
+      "originalOwner": "ModelArtifactR29 中断/恢复一致性测试结果",
+      "old": [
+        "R344-025",
+        "R344-027",
+        "R344-028",
+        "R344-031",
+        "R344-034"
+      ],
+      "primary": "A14"
+    },
+    {
+      "id": "M21",
+      "name": "策略完整合同",
+      "measurement": "INSUFFICIENT",
+      "evaluation": "UNKNOWN_SOURCE_MISSING",
+      "value": null,
+      "sampleCount": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "ratio",
+      "missingReason": "缺少同版本、同角色的测量原件：BirthGateR27 R30_CONTRACT: 拒绝码分布；入池策略合同违规=0",
+      "originalOwner": "BirthGateR27 R30_CONTRACT: 拒绝码分布；入池策略合同违规=0",
+      "old": [
+        "R344-032",
+        "R344-033"
+      ],
+      "primary": "A20"
+    },
+    {
+      "id": "M22",
+      "name": "结构与行为去重",
+      "measurement": "RECORDED_UNVALIDATED",
+      "evaluation": "INSUFFICIENT_ZERO_SAMPLES",
+      "value": 0,
+      "sampleCount": 0,
+      "numerator": 0,
+      "denominator": 0,
+      "unit": "count",
+      "missingReason": "原账全量计数；结构/参数去重及生成链一致性需分别复算",
+      "originalOwner": "r30_behavior_dup 行数与报告去重计数一致",
+      "old": [
+        "R344-032"
+      ],
+      "primary": "A20"
+    },
+    {
+      "id": "M23",
+      "name": "族专家覆盖",
+      "measurement": "BLOCKED",
+      "evaluation": "MEASURED_REQUIRES_VALIDATION",
+      "value": 81,
+      "sampleCount": 82,
+      "numerator": 81,
+      "denominator": 82,
+      "unit": "count",
+      "missingReason": "可调用绑定与输入可用、真实产出、被消费、有效性分别记录，禁止由此推出质量",
+      "originalOwner": "CapabilityRegistryR30 对象可执行率",
+      "old": [
+        "R344-035",
+        "R344-032"
+      ],
+      "primary": "A22"
+    },
+    {
+      "id": "M24",
+      "name": "模型实际消费",
+      "measurement": "INSUFFICIENT",
+      "evaluation": "UNKNOWN_SOURCE_MISSING",
+      "value": null,
+      "sampleCount": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "ratio",
+      "missingReason": "缺少同版本、同角色的测量原件：r30_model_call 与冻结行匹配率",
+      "originalOwner": "r30_model_call 与冻结行匹配率",
+      "old": [
+        "R344-034",
+        "R344-036",
+        "R344-037"
+      ],
+      "primary": "A22"
+    },
+    {
+      "id": "M25",
+      "name": "矩阵接线",
+      "measurement": "INSUFFICIENT",
+      "evaluation": "UNKNOWN_SOURCE_MISSING",
+      "value": null,
+      "sampleCount": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "count",
+      "missingReason": "缺少同版本、同角色的测量原件：MatrixRegistryR30 20 项可追溯率",
+      "originalOwner": "MatrixRegistryR30 20 项可追溯率",
+      "old": [
+        "R344-038",
+        "R344-029"
+      ],
+      "primary": "A23"
+    },
+    {
+      "id": "M26",
+      "name": "校准时间隔离",
+      "measurement": "INSUFFICIENT",
+      "evaluation": "UNKNOWN_SOURCE_MISSING",
+      "value": null,
+      "sampleCount": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "ratio",
+      "missingReason": "缺少同版本、同角色的测量原件：校准样本时间隔离检查通过率",
+      "originalOwner": "校准样本时间隔离检查通过率",
+      "old": [
+        "R344-043",
+        "R344-044"
+      ],
+      "primary": "A26"
+    },
+    {
+      "id": "M27",
+      "name": "资格预算连续",
+      "measurement": "RECORDED_UNVALIDATED",
+      "evaluation": "INSUFFICIENT_ZERO_SAMPLES",
+      "value": 0,
+      "sampleCount": 0,
+      "numerator": 0,
+      "denominator": 0,
+      "unit": "count",
+      "missingReason": "未解决冲突数；全局序号、预算不重置与连续游标需联合原件",
+      "originalOwner": "SequentialQualificationR27 全局序号连续、无重置",
+      "old": [
+        "R344-043",
+        "R344-044"
+      ],
+      "primary": "A27"
+    },
+    {
+      "id": "M28",
+      "name": "主链闭环",
+      "measurement": "INSUFFICIENT",
+      "evaluation": "UNKNOWN_SOURCE_MISSING",
+      "value": null,
+      "sampleCount": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "count",
+      "missingReason": "缺少同版本、同角色的测量原件：androidTest 正对照贯通 + 非法/过期拦截",
+      "originalOwner": "androidTest 正对照贯通 + 非法/过期拦截",
+      "old": [
+        "R344-043",
+        "R344-023"
+      ],
+      "primary": "A28"
+    },
+    {
+      "id": "M29",
+      "name": "确认队列连续",
+      "measurement": "INSUFFICIENT",
+      "evaluation": "UNKNOWN_SOURCE_MISSING",
+      "value": null,
+      "sampleCount": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "count",
+      "missingReason": "缺少同版本、同角色的测量原件：确认队列被挤出次数",
+      "originalOwner": "确认队列被挤出次数",
+      "old": [
+        "R344-043"
+      ],
+      "primary": "A27"
+    },
+    {
+      "id": "M30",
+      "name": "主链选择器身份",
+      "measurement": "INSUFFICIENT",
+      "evaluation": "UNKNOWN_SOURCE_MISSING",
+      "value": null,
+      "sampleCount": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "count",
+      "missingReason": "缺少同版本、同角色的测量原件：r30_decision_explain：selectorConfirmed=FAIL 时 REAL 次数（必须0）",
+      "originalOwner": "r30_decision_explain：selectorConfirmed=FAIL 时 REAL 次数（必须0）",
+      "old": [
+        "R344-043",
+        "R344-001"
+      ],
+      "primary": "A28"
+    },
+    {
+      "id": "M31",
+      "name": "诊断可追溯",
+      "measurement": "RECORDED_UNVALIDATED",
+      "evaluation": "MEASURED_REQUIRES_VALIDATION",
+      "value": 1.0,
+      "sampleCount": 16,
+      "numerator": 16,
+      "denominator": 16,
+      "unit": "ratio",
+      "missingReason": "行动字段覆盖，不能代替诊断结论正确性及修复验收",
+      "originalOwner": "DiagnosisRulesR30 规则行动覆盖率",
+      "old": [
+        "R344-006",
+        "R344-008",
+        "R344-017",
+        "R344-037"
+      ],
+      "primary": "A03"
+    },
+    {
+      "id": "M32",
+      "name": "报告口径一致",
+      "measurement": "UNKNOWN_SOURCE_MISSING",
+      "evaluation": "UNKNOWN_SOURCE_MISSING",
+      "value": null,
+      "sampleCount": 0,
+      "numerator": null,
+      "denominator": 0,
+      "unit": "count",
+      "missingReason": "没有同角色、同水位的独立源对照；不能用同一对象重复渲染填0",
+      "originalOwner": "同快照两章同指标冲突数",
+      "old": [
+        "R344-007",
+        "R344-045"
+      ],
+      "primary": "A03"
+    },
+    {
+      "id": "M33",
+      "name": "图表回归",
+      "measurement": "INSUFFICIENT",
+      "evaluation": "UNKNOWN_SOURCE_MISSING",
+      "value": null,
+      "sampleCount": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "count",
+      "missingReason": "缺少同版本、同角色的测量原件：图表页面 androidTest 截图通过数",
+      "originalOwner": "图表页面 androidTest 截图通过数",
+      "old": [
+        "R344-039",
+        "R344-040",
+        "R344-042",
+        "R344-036"
+      ],
+      "primary": "A25"
+    },
+    {
+      "id": "M34",
+      "name": "签名覆盖安装",
+      "measurement": "INSUFFICIENT",
+      "evaluation": "UNKNOWN_SOURCE_MISSING",
+      "value": null,
+      "sampleCount": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "count",
+      "missingReason": "缺少同版本、同角色的测量原件：覆盖安装首启/二启无崩溃（两证书）",
+      "originalOwner": "覆盖安装首启/二启无崩溃（两证书）",
+      "old": [
+        "R344-046"
+      ],
+      "primary": "A31"
+    },
+    {
+      "id": "M35",
+      "name": "失效模型撤销",
+      "measurement": "INSUFFICIENT",
+      "evaluation": "UNKNOWN_SOURCE_MISSING",
+      "value": null,
+      "sampleCount": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "ms",
+      "missingReason": "缺少同版本、同角色的测量原件：证书撤销到 DecisionGate 拒绝的耗时",
+      "originalOwner": "证书撤销到 DecisionGate 拒绝的耗时",
+      "old": [
+        "R344-043",
+        "R344-025"
+      ],
+      "primary": "A28"
+    },
+    {
+      "id": "M36",
+      "name": "同池对照",
+      "measurement": "INSUFFICIENT",
+      "evaluation": "UNKNOWN_SOURCE_MISSING",
+      "value": null,
+      "sampleCount": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "count",
+      "missingReason": "原合成对照与完整创造工厂实验的多轮功效区间分别验收；缺失或未完成不算通过，合成不计入自然质量",
+      "originalOwner": "NullEvolutionR27 同池对照输出可复算",
+      "old": [
+        "R344-044",
+        "R344-033"
+      ],
+      "primary": "A29"
+    },
+    {
+      "id": "Q01",
+      "name": "自然ACT命中",
+      "measurement": "INSUFFICIENT",
+      "evaluation": "UNKNOWN_SOURCE_MISSING",
+      "value": null,
+      "sampleCount": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "ratio",
+      "missingReason": "缺少同版本、同角色的测量原件：真机 FUTURE ACT 命中率（事前登记策略）",
+      "originalOwner": "真机 FUTURE ACT 命中率（事前登记策略）",
+      "old": [
+        "R344-044",
+        "R344-043"
+      ],
+      "primary": "A27"
+    },
+    {
+      "id": "Q02",
+      "name": "真实频率",
+      "measurement": "NOT_DEPLOYED",
+      "evaluation": "UNKNOWN_SOURCE_MISSING",
+      "value": null,
+      "sampleCount": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "ratio",
+      "missingReason": "当前没有原REAL行且没有有效ACTIVE证书；FUTURE_ACT_RATE与正式REAL频率分列",
+      "originalOwner": "真机实际出手频率（不补配额）",
+      "old": [
+        "R344-043",
+        "R344-019"
+      ],
+      "primary": "A28"
+    },
+    {
+      "id": "Q03",
+      "name": "真实统计优势",
+      "measurement": "INSUFFICIENT",
+      "evaluation": "UNKNOWN_SOURCE_MISSING",
+      "value": null,
+      "sampleCount": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "ratio",
+      "missingReason": "缺少同版本、同角色的测量原件：SequentialQualificationR27 logEUp ≥ log(1/α_i)",
+      "originalOwner": "SequentialQualificationR27 logEUp ≥ log(1/α_i)",
+      "old": [
+        "R344-044"
+      ],
+      "primary": "A27"
+    },
+    {
+      "id": "Q04",
+      "name": "跨块稳定",
+      "measurement": "INSUFFICIENT",
+      "evaluation": "UNKNOWN_SOURCE_MISSING",
+      "value": null,
+      "sampleCount": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "ratio",
+      "missingReason": "需事前固定块规则及逐策略同角色日历块；不从本次展示子集事后挑好窗口",
+      "originalOwner": "事前冻结窗口规则下各块命中率",
+      "old": [
+        "R344-044"
+      ],
+      "primary": "A27"
+    },
+    {
+      "id": "Q05",
+      "name": "校准与BSS",
+      "measurement": "INSUFFICIENT",
+      "evaluation": "UNKNOWN_SOURCE_MISSING",
+      "value": null,
+      "sampleCount": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "ratio",
+      "missingReason": "缺少同版本、同角色的测量原件：CalibrationR30：等质量ECE、BSS、支持覆盖（与等宽ECE并列）",
+      "originalOwner": "CalibrationR30：等质量ECE、BSS、支持覆盖（与等宽ECE并列）",
+      "old": [
+        "R344-044",
+        "R344-043"
+      ],
+      "primary": "A26"
+    },
+    {
+      "id": "Q06",
+      "name": "进化提升",
+      "measurement": "INSUFFICIENT",
+      "evaluation": "UNKNOWN_SOURCE_MISSING",
+      "value": null,
+      "sampleCount": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "ratio",
+      "missingReason": "缺少同版本、同角色的测量原件：父子配对差单侧95%下界",
+      "originalOwner": "父子配对差单侧95%下界",
+      "old": [
+        "R344-032",
+        "R344-033",
+        "R344-044"
+      ],
+      "primary": "A21"
+    },
+    {
+      "id": "Q07",
+      "name": "有效资产产量",
+      "measurement": "RECORDED_UNVALIDATED",
+      "evaluation": "NOT_PROVEN_NOT_NATURAL_ROLE",
+      "value": 0,
+      "sampleCount": 0,
+      "numerator": 0,
+      "denominator": 0,
+      "unit": "count",
+      "missingReason": "当前有效证书为0；不隐去负结果、不补配额，Q01/03/04/05逐资产独立验收",
+      "originalOwner": "ACTIVE 证书资产数",
+      "old": [
+        "R344-032",
+        "R344-017",
+        "R344-043",
+        "R344-044"
+      ],
+      "primary": "A20"
+    },
+    {
+      "id": "Q08",
+      "name": "空信号与优势检出力",
+      "measurement": "UNKNOWN_STALE_SYNTHETIC_SOURCE",
+      "evaluation": "UNKNOWN_SOURCE_MISSING",
+      "value": null,
+      "sampleCount": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "ratio",
+      "missingReason": "原注册回执不是当前源码；旧源实验不能签当前Q08。",
+      "originalOwner": "R30SequentialNullSimTest 空信号/功效 + NullEvolutionR27",
+      "old": [
+        "R344-044"
+      ],
+      "primary": "A29"
+    }
+  ],
+  "diagnosisRules": [
+    {
+      "id": "WRITER_HARD",
+      "status": "DETECTED",
+      "reportConclusion": "写锁窗口存在硬超限；按窗口的 operation 定位实际写者",
+      "primary": "A06"
+    },
+    {
+      "id": "TASK_STALLED",
+      "status": "UNKNOWN",
+      "reportConclusion": "UNKNOWN：缺少可判定的同快照证据",
+      "primary": "A18"
+    },
+    {
+      "id": "RECEIPT_STATE",
+      "status": "CLEAR_IN_CAPTURED_SCOPE",
+      "reportConclusion": "本次采集范围未记录该问题；不外推为自然质量或真机通过",
+      "primary": "A12"
+    },
+    {
+      "id": "QUAL_CONFLICT",
+      "status": "CLEAR_IN_CAPTURED_SCOPE",
+      "reportConclusion": "本次采集范围未记录该问题；不外推为自然质量或真机通过",
+      "primary": "A27"
+    },
+    {
+      "id": "UNSAFE_DECISION",
+      "status": "CLEAR_IN_CAPTURED_SCOPE",
+      "reportConclusion": "本次采集范围未记录该问题；不外推为自然质量或真机通过",
+      "primary": "A28"
+    },
+    {
+      "id": "PIT_REJECTIONS",
+      "status": "CLEAR_IN_CAPTURED_SCOPE",
+      "reportConclusion": "本次采集范围未记录该问题；不外推为自然质量或真机通过",
+      "primary": "A09"
+    },
+    {
+      "id": "CONFIRM_EVIDENCE",
+      "status": "INSUFFICIENT",
+      "reportConclusion": "独立确认没有已完成且已验证的数据包；已有数据包也不代表自然优势",
+      "primary": "A27"
+    },
+    {
+      "id": "MODEL_STATE",
+      "status": "RECORDED_UNVALIDATED",
+      "reportConclusion": "已有来源记录，尚不能据行数判定有效；当前 NN checkpoint 不足以证明可恢复全状态训练",
+      "primary": "A14"
+    },
+    {
+      "id": "MODEL_CONSUMER",
+      "status": "INSUFFICIENT",
+      "reportConclusion": "模型消费尚无可追溯调用；调用行存在仍需匹配实际冻结",
+      "primary": "A22"
+    },
+    {
+      "id": "CALIBRATION",
+      "status": "INSUFFICIENT",
+      "reportConclusion": "校准存在性不证明满足 Q05；缺样本时不得报告有效校准",
+      "primary": "A26"
+    },
+    {
+      "id": "NATIVE_MATRIX",
+      "status": "INSUFFICIENT",
+      "reportConclusion": "原生矩阵缺少已存快照；有快照也不能称有效资产",
+      "primary": "A23"
+    },
+    {
+      "id": "SU2_MATRIX",
+      "status": "INSUFFICIENT",
+      "reportConclusion": "SU2矩阵/教师对象缺少已存快照；checkpoint序列不得当作日历期号",
+      "primary": "A23"
+    },
+    {
+      "id": "ABI_CONTINUITY",
+      "status": "INSUFFICIENT",
+      "reportConclusion": "ABI连续性缺少回执；已有行必须逐项核验结果，不能仅数行判通过",
+      "primary": "A16"
+    },
+    {
+      "id": "ABLATION",
+      "status": "INSUFFICIENT",
+      "reportConclusion": "消融没有已存同源对照；有行也不能代替父子同一期配对区间",
+      "primary": "A21"
+    },
+    {
+      "id": "NATURAL_SAMPLE",
+      "status": "INSUFFICIENT",
+      "reportConclusion": "独立未来期数只能说明已存样本，不能宣称自然命中达标",
+      "primary": "A27"
+    },
+    {
+      "id": "SNAPSHOT_CAPTURE",
+      "status": "CLEAR_IN_CAPTURED_SCOPE",
+      "reportConclusion": "本次采集范围未记录该问题；不外推为自然质量或真机通过",
+      "primary": "A02"
+    }
+  ],
+  "capabilityNeeds": [
+    {
+      "needKey": "TRAINING_FAMILY_EXECUTION",
+      "classification": "EXISTING_CAPABILITY_BLOCKED",
+      "consumerPurpose": "Foundry按预算训练并提交状态",
+      "producerPurpose": "构建已注册家族",
+      "requiredInputs": [
+        "PIT输入",
+        "相同策略身份",
+        "原checkpoint与ABI"
+      ],
+      "nextAction": "沿原candidate和owner/fence查训练输入；缺绑定补接口，数值ABI不匹配保全旧父代并生成独立子代。",
+      "positiveVerification": "读取真实权重变化、cursor提交及重启恢复相等原件",
+      "negativeVerification": "错ABI、缺教师、只有RUNNING无提交不得算训练完成",
+      "effectStatus": "NO_EFFECT_INFERRED_FROM_DECLARATIONS_OR_BLOCKER_COUNTS",
+      "inspectionMatchesReport": true,
+      "proposalId": null,
+      "primary": "A17"
+    },
+    {
+      "needKey": "TEN_POSITION_TRAINING_SURFACE",
+      "classification": "EXISTING_CAPABILITY_DECLARED_RUNTIME_UNVERIFIED",
+      "consumerPurpose": "冻结时同模型概率面消费",
+      "producerPurpose": "梯度训练并发布模型",
+      "requiredInputs": [
+        "同epoch十位置",
+        "训练截止",
+        "publicationId/modelHash"
+      ],
+      "nextAction": "按publicationId采集样本、梯度、optimizer、模型哈希、发布与消费；归档失败独立隔离。",
+      "positiveVerification": "参数重算与重启一致；在线冻结引用同modelHash",
+      "negativeVerification": "材料样本增加但training=0；只文件无消费；错epoch不得通过",
+      "effectStatus": "NO_EFFECT_INFERRED_FROM_DECLARATIONS_OR_BLOCKER_COUNTS",
+      "inspectionMatchesReport": true,
+      "proposalId": null,
+      "primary": "A22"
+    },
+    {
+      "needKey": "RESEARCH_ACTION_CONSUMPTION",
+      "classification": "EXISTING_CAPABILITY_DECLARED_RUNTIME_UNVERIFIED",
+      "consumerPurpose": "子代或非出生动作写入原事务回执",
+      "producerPurpose": "有界研究分析",
+      "requiredInputs": [
+        "frame/run原件",
+        "proposal_id",
+        "child_policy_hash",
+        "receipt_hash"
+      ],
+      "nextAction": "由frame/run查实际consumer，缺消费边先接线；不得以建议或图形代替执行。",
+      "positiveVerification": "同来源动作与下一轮预算/子代身份一致",
+      "negativeVerification": "孤立frame、重试重复计产出、来源hash不符时拒绝",
+      "effectStatus": "NO_EFFECT_INFERRED_FROM_DECLARATIONS_OR_BLOCKER_COUNTS",
+      "inspectionMatchesReport": true,
+      "proposalId": null,
+      "primary": "A24"
+    },
+    {
+      "needKey": "INDEPENDENT_QUALIFICATION",
+      "classification": "EXISTING_CAPABILITY_DECLARED_RUNTIME_UNVERIFIED",
+      "consumerPurpose": "唯一资格owner按连续日历消费",
+      "producerPurpose": "固定确认合同和结果",
+      "requiredInputs": [
+        "冻结确认合同",
+        "独立开奖日历",
+        "合法事前冻结"
+      ],
+      "nextAction": "独立未来为0时沿冻结/开奖/资格缺口原键定位；工程连通不提升自然资格。",
+      "positiveVerification": "同机会原始冻结、开奖、分母、区间、频率及证书可复算",
+      "negativeVerification": "重放混自然、偷看未来、漏期、旧证书借用均拒绝",
+      "effectStatus": "NO_EFFECT_INFERRED_FROM_DECLARATIONS_OR_BLOCKER_COUNTS",
+      "inspectionMatchesReport": true,
+      "proposalId": null,
+      "primary": "A27"
+    },
+    {
+      "needKey": "DECISION_SETTLEMENT",
+      "classification": "EXISTING_CAPABILITY_DECLARED_RUNTIME_UNVERIFIED",
+      "consumerPurpose": "SettlementEngine幂等结算",
+      "producerPurpose": "唯一DecisionGate决策",
+      "requiredInputs": [
+        "赛前合法冻结",
+        "目标期",
+        "有效证书",
+        "权威开奖"
+      ],
+      "nextAction": "按同decisionId/目标期追冻结、trades和结算；错过赛前保留原因，不补造冻结。",
+      "positiveVerification": "重复乱序开奖只结一次，原决策与结算逐键一致",
+      "negativeVerification": "FROZEN_OBSERVATION_MISSING不能靠开奖后回填消除",
+      "effectStatus": "NO_EFFECT_INFERRED_FROM_DECLARATIONS_OR_BLOCKER_COUNTS",
+      "inspectionMatchesReport": true,
+      "proposalId": null,
+      "primary": "A11"
+    },
+    {
+      "needKey": "TABLE_SOURCE_AUDIT",
+      "classification": "EXISTING_CAPABILITY_DECLARED_RUNTIME_UNVERIFIED",
+      "consumerPurpose": "逐表语义审计",
+      "producerPurpose": "只读原表查询",
+      "requiredInputs": [
+        "明确角色",
+        "水位",
+        "页码",
+        "总分母"
+      ],
+      "nextAction": "空首页分别核真空集、来源缺失、过滤和分页；完整分母不从展示条数推算。",
+      "positiveVerification": "相同范围UI/SQL可复算并能翻页",
+      "negativeVerification": "缺表、截断、取消、跨水位不得报告正常空集",
+      "effectStatus": "NO_EFFECT_INFERRED_FROM_DECLARATIONS_OR_BLOCKER_COUNTS",
+      "inspectionMatchesReport": true,
+      "proposalId": null,
+      "primary": "A25"
+    },
+    {
+      "needKey": "PERSISTED_FAULT_TRACE",
+      "classification": "EXISTING_CAPABILITY_DECLARED_RUNTIME_UNVERIFIED",
+      "consumerPurpose": "对象诊断只读绑定",
+      "producerPurpose": "捕获原始任务/故障行",
+      "requiredInputs": [
+        "同一SELECT投影",
+        "原行主键/hash",
+        "owner/fence"
+      ],
+      "nextAction": "从同水位event_id/owner/fence取得真正输入与独立复演；共享owner只作定位。",
+      "positiveVerification": "报告对象能回到同一原行和原operation",
+      "negativeVerification": "错owner/fence、篡改hash、旧样本、共享任务不能称对象根因",
+      "effectStatus": "NO_EFFECT_INFERRED_FROM_DECLARATIONS_OR_BLOCKER_COUNTS",
+      "inspectionMatchesReport": true,
+      "proposalId": null,
+      "primary": "A06"
+    },
+    {
+      "needKey": "CAPABILITY_NEED_DISCOVERY",
+      "classification": "EXISTING_CAPABILITY_DECLARED_RUNTIME_UNVERIFIED",
+      "consumerPurpose": "独立候选提案数组，不改固定165索引",
+      "producerPurpose": "核需求与实际生产入口",
+      "requiredInputs": [
+        "版本化需求",
+        "精确owner方法签名",
+        "注册对象来源"
+      ],
+      "nextAction": "所有约定owner均可核且入口全缺才提新增；部分缺失补绑定；读取失败保持未知。",
+      "positiveVerification": "缺类/缺方法/完整绑定/调用受阻四类明确分流",
+      "negativeVerification": "LinkageError、来源缺失、重复对象不得成为NEW_CAPABILITY_PROPOSAL",
+      "effectStatus": "NO_EFFECT_INFERRED_FROM_DECLARATIONS_OR_BLOCKER_COUNTS",
+      "inspectionMatchesReport": true,
+      "proposalId": null,
+      "primary": "A30"
+    }
+  ],
+  "sourceCounts": {
+    "sourceCount": 38,
+    "ok": 11,
+    "empty": 16,
+    "unavailable": 11
+  },
+  "olderFieldScope": {
+    "registry": "R342_R341_ISSUE_SCOPE_1",
+    "field": "FIELD_PENDING",
+    "observations": 0,
+    "sourceState": "UNVERIFIED_INSTALLATION_OR_PROCESS",
+    "issues": [
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B01-01",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B01-02",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B01-03",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B01-04",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B01-05",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B02-01",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B02-02",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B02-03",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B02-04",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B03-01",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B03-02",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B03-03",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B03-04",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B04-01",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B04-02",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B04-03",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B04-04",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B04-05",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B04-06",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B05-01",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B05-02",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B05-03",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B05-04",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B06-01",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B06-02",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B06-03",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B06-04",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B06-05",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B07-01",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B07-02",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B07-03",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B07-04",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B07-05",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B08-01",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B08-02",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B08-03",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B08-04",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B08-05",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B08-06",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B08-07",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B09-01",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B09-02",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B09-03",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B09-04",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B09-05",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B10-01",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B10-02",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B10-03",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B10-04",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B10-05",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B11-01",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B11-02",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B11-03",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B11-04",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B11-05",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B11-06",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B12-01",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B12-02",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B12-03",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B12-04",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B12-05",
+        "observationCount": null
+      },
+      {
+        "effectState": "PRODUCTION_EFFECT_NOT_VERIFIED",
+        "issueId": "R341-B12-06",
+        "observationCount": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "call_sites": 353570,
+  "classes": 4967,
+  "cross_file_edges": 8018,
+  "java_spec": "JDK 21",
+  "manifest_components": 27,
+  "methods": 34081,
+  "product_files": 1409,
+  "product_sites": 140405,
+  "source_commit": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+  "table_sha256": "82e4076d6cb2d9c1fea2b9e29423fe5c0b2da1bb06586fc763660301750770dc",
+  "without_manifest_file_call_path": 168
+}

@@ -1,0 +1,12 @@
+latest AB=1/1 BA=1/2 AA=1/1 extraBadToken=1/1 object=1/1 stringArray=DUOQU_DATA_EMPTY stringObject=DUOQU_DATA_EMPTY
+history AB=1/1 BA=1/2 AA=1/1 extraBadToken=1/1 object=1/1 stringArray=DUOQU_DATA_EMPTY stringObject=DUOQU_DATA_EMPTY
+isNewDraw(existingSameIssue)=false isNewDraw(noOldHead)=true
+wallOffset=300000 elapsedStep=0 decision=FRESH
+wallOffset=300000 elapsedStep=60000 decision=FRESH
+wallOffset=300000 elapsedStep=86400000 decision=FRESH
+wallOffset=300001 elapsedStep=0 decision=CLOCK_SKEW_QUARANTINED
+wallOffset=300001 elapsedStep=60000 decision=CLOCK_SKEW_QUARANTINED
+wallOffset=300001 elapsedStep=86400000 decision=CLOCK_SKEW_QUARANTINED
+wallOffset=-300001 elapsedStep=0 decision=CLOCK_SKEW_QUARANTINED
+wallOffset=-300001 elapsedStep=60000 decision=CLOCK_SKEW_QUARANTINED
+wallOffset=-300001 elapsedStep=86400000 decision=CLOCK_SKEW_QUARANTINED

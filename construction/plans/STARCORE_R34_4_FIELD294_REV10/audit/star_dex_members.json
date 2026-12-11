@@ -1,0 +1,1023 @@
+[
+  {
+    "path": "META-INF/com/android/build/gradle/app-metadata.properties",
+    "bytes": 57,
+    "sha256": "89ae690237fabd9d44703f0b3459b073025591d6a944da85d766baa62c6270ad"
+  },
+  {
+    "path": "META-INF/version-control-info.textproto",
+    "bytes": 120,
+    "sha256": "0fc0a0847446b589d3a14fdeaf4b74d547be9f24b9056bc68e1db78b6eee4860"
+  },
+  {
+    "path": "classes.dex",
+    "bytes": 16087204,
+    "sha256": "cc9cd3c29094b33134ef06b24f2e90ab1e1bb2f149603c11877d35e92ab39f83"
+  },
+  {
+    "path": "classes2.dex",
+    "bytes": 646324,
+    "sha256": "9fd483dd939237710eca0389a0c6e78ecc3bec57e4dc9bae12a3f6fc05a7d642"
+  },
+  {
+    "path": "lib/arm64-v8a/libstarcore_report_cp4.so",
+    "bytes": 1601704,
+    "sha256": "7f39601ca34187377931fd9d729b522033bf185fdc8420ee4ffbe5e8005b6200",
+    "abi": "arm64-v8a",
+    "elfBits": 64,
+    "eMachine": 183
+  },
+  {
+    "path": "lib/armeabi-v7a/libstarcore_report_cp4.so",
+    "bytes": 1216704,
+    "sha256": "9f19fa5606b9b8238dbe6406ea6a9487f19b40b7d5f2778bf331d5985ca180bd",
+    "abi": "armeabi-v7a",
+    "elfBits": 32,
+    "eMachine": 40
+  },
+  {
+    "path": "lib/x86_64/libstarcore_report_cp4.so",
+    "bytes": 1772616,
+    "sha256": "d7cbc3fb66ff4a70e94c16aa24f931e48e35145ed79b8c1bdd108f202d35fa83",
+    "abi": "x86_64",
+    "elfBits": 64,
+    "eMachine": 62
+  },
+  {
+    "path": "assets/cp4_atom_registry.jsonl",
+    "bytes": 10416375,
+    "sha256": "57673f6000cd5db5ae4be162430086753c879b8c63d5ef1d2bb521169cdcdefe",
+    "source": {
+      "path": "app/src/main/assets/cp4_atom_registry.jsonl",
+      "relation": "same_git_bytes",
+      "gitBlob": "0858d73f3b4a92dc94ef8372eb16020200039a7c"
+    }
+  },
+  {
+    "path": "assets/cp4_catalog_manifest.json",
+    "bytes": 830,
+    "sha256": "4a28c5d53e805402f3f3d6181302fc8a5860f90b6f846aaf366e029ad6392678",
+    "source": {
+      "path": "app/src/main/assets/cp4_catalog_manifest.json",
+      "relation": "same_git_bytes",
+      "gitBlob": "c9594929b7531146f5238db6e55c1b5c8fa41d13"
+    }
+  },
+  {
+    "path": "assets/diagnostics/build-identity-r31.json",
+    "bytes": 1753,
+    "sha256": "ab1f85a971994ed3c951aeddcbf074e8bc1577115126dc6885a74db5c76e073f",
+    "identicalRepositoryInputs": []
+  },
+  {
+    "path": "assets/diagnostics/build-identity-r334.json",
+    "bytes": 4502,
+    "sha256": "b6bfbf2827872894f565350a4b1bb14f1825b63407362bf0fe51d626a28dfe6f",
+    "identicalRepositoryInputs": []
+  },
+  {
+    "path": "assets/diagnostics/build-identity-r342.json",
+    "bytes": 1158,
+    "sha256": "acb0b9fa7384527c4a08a873c3b29f37ccddff414fbc8dc60caf5ecf5d16eeeb",
+    "identicalRepositoryInputs": []
+  },
+  {
+    "path": "assets/diagnostics/construction-CARDS_299.json",
+    "bytes": 1098972,
+    "sha256": "1bbb1b6a4a0005de5abef5af521083f4b35f158d6cee35fc6fdd8b6a4662011f",
+    "source": {
+      "path": "app/src/main/assets/diagnostics/construction-CARDS_299.json",
+      "relation": "same_git_bytes",
+      "gitBlob": "e5fd45de295e33f624b699cdf9952091dfdfef84"
+    }
+  },
+  {
+    "path": "assets/diagnostics/construction-DETECTIONS_166.csv",
+    "bytes": 429440,
+    "sha256": "2a29b52e46615169cecca5ee136963eb0b46284c1da1825887b83c1da5d113e4",
+    "source": {
+      "path": "app/src/main/assets/diagnostics/construction-DETECTIONS_166.csv",
+      "relation": "same_git_bytes",
+      "gitBlob": "885b50aadcbd875e4fe38b6d814453f588d88244"
+    }
+  },
+  {
+    "path": "assets/diagnostics/construction-REQUIREMENTS_1832.csv",
+    "bytes": 7570547,
+    "sha256": "71e4eb1d2dfa0532e5be899d94e44e2e49d76d16842ca7e793956f399b9383d2",
+    "source": {
+      "path": "app/src/main/assets/diagnostics/construction-REQUIREMENTS_1832.csv",
+      "relation": "same_git_bytes",
+      "gitBlob": "e60028c6e79f2735ea776a537bd8c6b2c8f64e44"
+    }
+  },
+  {
+    "path": "assets/diagnostics/construction-TEST_CASES_328.csv",
+    "bytes": 1001257,
+    "sha256": "ff86077e8fb56e164b0ad78e1c435a4b769d9a6eb12429e14d139c0fbd0bfbdd",
+    "source": {
+      "path": "app/src/main/assets/diagnostics/construction-TEST_CASES_328.csv",
+      "relation": "same_git_bytes",
+      "gitBlob": "45a635abfa5d55442e632c008e331b10cdeeb31e"
+    }
+  },
+  {
+    "path": "assets/diagnostics/construction-current-CARDS_299.csv",
+    "bytes": 3261260,
+    "sha256": "09937fccc9a15f300e592fb41327e9da87f965ae80aeb4e6cfe78ac1f79efd9b",
+    "identicalRepositoryInputs": [
+      "construction/STARCORE_R31_FINAL_20261104/evidence/original_report/construction-current-09937fccc9a15f300e592fb41327e9da87f965ae80aeb4e6cfe78ac1f79efd9b.txt",
+      "construction/archives/STARCORE_R31_FINAL_20261104/evidence/original_report/construction-current-09937fccc9a15f300e592fb41327e9da87f965ae80aeb4e6cfe78ac1f79efd9b.txt",
+      "construction/plans/STARCORE_R26_MERGED_20261026/sources/plan_a/baseline_r24/registries/legacy_cards_299.csv",
+      "construction/plans/STARCORE_R26_MERGED_20261026/sources/plan_b/baseline_R24/registries/legacy_cards_299.csv",
+      "construction/plans/STARCORE_R34_2_REPAIR_20261125/inheritance/report_originals/FILE_CARDS_299.csv"
+    ]
+  },
+  {
+    "path": "assets/diagnostics/construction-current-IDENTITY.json",
+    "bytes": 1083,
+    "sha256": "e7a9dfe2a5447e2227b5229d4594e28c5c86582f7a7e2c424a346a2e65d069fe",
+    "identicalRepositoryInputs": []
+  },
+  {
+    "path": "assets/diagnostics/construction-current-REQUIREMENTS_1832.csv",
+    "bytes": 5732913,
+    "sha256": "952d92d89296cd08d1990b61eb8cbdde8f5a516a25a909ecfb65814ce5173765",
+    "identicalRepositoryInputs": [
+      "construction/STARCORE_R31_FINAL_20261104/evidence/original_report/construction-current-952d92d89296cd08d1990b61eb8cbdde8f5a516a25a909ecfb65814ce5173765.txt",
+      "construction/archives/STARCORE_R31_FINAL_20261104/evidence/original_report/construction-current-952d92d89296cd08d1990b61eb8cbdde8f5a516a25a909ecfb65814ce5173765.txt",
+      "construction/plans/STARCORE_R26_MERGED_20261026/sources/plan_a/baseline_r24/registries/legacy_requirements_1832.csv",
+      "construction/plans/STARCORE_R26_MERGED_20261026/sources/plan_b/baseline_R24/registries/legacy_requirements_1832.csv",
+      "construction/plans/STARCORE_R34_2_REPAIR_20261125/inheritance/report_originals/REQUIREMENTS_1832.csv"
+    ]
+  },
+  {
+    "path": "assets/diagnostics/construction-current-SUBITEMS.csv",
+    "bytes": 2132,
+    "sha256": "04aa7322bf15f369061741d55302a2afdc393ed688898001542e11b310e85e5e",
+    "identicalRepositoryInputs": [
+      "construction/STARCORE_R31_FINAL_20261104/evidence/original_report/construction-current-04aa7322bf15f369061741d55302a2afdc393ed688898001542e11b310e85e5e.txt",
+      "construction/archives/STARCORE_R31_FINAL_20261104/evidence/original_report/construction-current-04aa7322bf15f369061741d55302a2afdc393ed688898001542e11b310e85e5e.txt",
+      "construction/plans/STARCORE_R26_MERGED_20261026/sources/plan_a/baseline_r24/registries/legacy_subitems.csv",
+      "construction/plans/STARCORE_R26_MERGED_20261026/sources/plan_b/baseline_R24/registries/legacy_subitems.csv",
+      "construction/r997/SUBITEMS.csv"
+    ]
+  },
+  {
+    "path": "assets/diagnostics/source-provenance.json",
+    "bytes": 341131,
+    "sha256": "139620739fa30e79d2d53f915d134b77205c23d0e1faca8f1983b40127a9e13f",
+    "identicalRepositoryInputs": []
+  },
+  {
+    "path": "assets/history_seed.csv",
+    "bytes": 1710080,
+    "sha256": "f2c22c332cf43a573d77be4484b3cfa42db5251188d2558545d0baee9e112acd",
+    "identicalRepositoryInputs": [
+      "research_data/ethpk10_draws_20260316_201059.csv"
+    ]
+  },
+  {
+    "path": "assets/r27/build-identity.json",
+    "bytes": 1499,
+    "sha256": "9b5b6bae42a2f48f1e9c3ff4dec91a92995d40304198883e648695c7d3d9b316",
+    "identicalRepositoryInputs": []
+  },
+  {
+    "path": "assets/r27/golden_512.bin",
+    "bytes": 9224,
+    "sha256": "3cd1f137d11a71459f14a8323918eecf6a00a5f533c0c798380770e231e6d913",
+    "source": {
+      "path": "app/src/main/assets/r27/golden_512.bin",
+      "relation": "same_git_bytes",
+      "gitBlob": "6cc8665ec32cdea0edc8ec7be210c4010115dfd8"
+    }
+  },
+  {
+    "path": "assets/r27/merge-status.json",
+    "bytes": 3334,
+    "sha256": "97d9063f8f3870a953f0697bcac744f32cc6068426ff3bdf4946f31abe0dba27",
+    "identicalRepositoryInputs": [
+      "evidence/r27/merge_status.json"
+    ]
+  },
+  {
+    "path": "assets/r27/r27_cards.json",
+    "bytes": 29790,
+    "sha256": "e6ba17477bbdf78c7db962b1b0054f61ceb693cd7c9fc3ca2be0b8972ae23112",
+    "identicalRepositoryInputs": [
+      "construction/plans/STARCORE_R27_FINAL_20261028/registries/r27_cards.json"
+    ]
+  },
+  {
+    "path": "assets/r27/source-audit.json",
+    "bytes": 28751,
+    "sha256": "2d62af378c31035970e49b57ab38ce0917c694123a432af1d95b4ce9a1cf218d",
+    "identicalRepositoryInputs": [
+      "evidence/r27/source_audit.json"
+    ]
+  },
+  {
+    "path": "assets/r29/legacy_preservation.json",
+    "bytes": 802226,
+    "sha256": "9a7f75dbb11624bbb6b253ba2962ad30f34fa4f11913cb0265954d5e0fc6d948",
+    "source": {
+      "path": "app/src/main/assets/r29/legacy_preservation.json",
+      "relation": "same_git_bytes",
+      "gitBlob": "869b1c9d5b2101ff1dd2728e7057d2361196cd81"
+    }
+  },
+  {
+    "path": "assets/r925_software_audit.txt",
+    "bytes": 184935,
+    "sha256": "a1aa06540bafae346f21b96a3551a88d20d25ddeb336149ad909a7919c185f3c",
+    "source": {
+      "path": "app/src/main/assets/r925_software_audit.txt",
+      "relation": "same_git_bytes",
+      "gitBlob": "d75a2036dda5c8c6fc73c634c4297afffecd2c9e"
+    }
+  },
+  {
+    "path": "assets/r952/modules/base_registry.json",
+    "bytes": 170,
+    "sha256": "2defb26499c8b74db548a6da49b7c864e792bea9462fcb27439ced5f92d04451",
+    "source": {
+      "path": "app/src/main/assets/r952/modules/base_registry.json",
+      "relation": "same_git_bytes",
+      "gitBlob": "c6e00557e8746753400d78aa4071487083a170c8"
+    }
+  },
+  {
+    "path": "assets/r952/modules/certificate.json",
+    "bytes": 286,
+    "sha256": "74d60f1eb0e185604fdfa96a5bbe52df87ffec2a95621f31081bc76c848b4cfe",
+    "source": {
+      "path": "app/src/main/assets/r952/modules/certificate.json",
+      "relation": "same_git_bytes",
+      "gitBlob": "1ffdea86781449f2bae1dad80af0fc313808058a"
+    }
+  },
+  {
+    "path": "assets/r952/modules/evolution.json",
+    "bytes": 188,
+    "sha256": "e2013b6c3b3bcfacadfc69c2a059192fa6b47a18866a481b2d0202a136ab6363",
+    "source": {
+      "path": "app/src/main/assets/r952/modules/evolution.json",
+      "relation": "same_git_bytes",
+      "gitBlob": "e0cb4b5a88b4134ea579d7dc2f67ad33d8226372"
+    }
+  },
+  {
+    "path": "assets/r952/modules/model.json",
+    "bytes": 196,
+    "sha256": "00f61b53c8ec9c73b50ac1684ae8df30873c566b058715bb94cd5c962abd1f98",
+    "source": {
+      "path": "app/src/main/assets/r952/modules/model.json",
+      "relation": "same_git_bytes",
+      "gitBlob": "86e4304b6b83acb072f9cf70fcc912255af3ce70"
+    }
+  },
+  {
+    "path": "assets/r952/modules/pit.json",
+    "bytes": 180,
+    "sha256": "22947c1056d37e970ac68c760814d724bfc02832db53c3b4717401f60213b67a",
+    "source": {
+      "path": "app/src/main/assets/r952/modules/pit.json",
+      "relation": "same_git_bytes",
+      "gitBlob": "e5f3f52547dce0d4b5f0c8646725a4206cab464b"
+    }
+  },
+  {
+    "path": "assets/r952/modules/research_creation.json",
+    "bytes": 213,
+    "sha256": "20ab9ac4e8845afa96a37fc915fedd0cfeb9584c50c93915d52e57b174075c51",
+    "source": {
+      "path": "app/src/main/assets/r952/modules/research_creation.json",
+      "relation": "same_git_bytes",
+      "gitBlob": "753cca1e3e528ebf8f62ddcb1c2295653ee8cb29"
+    }
+  },
+  {
+    "path": "assets/r952/modules/runtime.json",
+    "bytes": 222,
+    "sha256": "2a7acc14dd3b9290bf6b9e0ba27cb4795aa7998d17473b8070b234b62f766b77",
+    "source": {
+      "path": "app/src/main/assets/r952/modules/runtime.json",
+      "relation": "same_git_bytes",
+      "gitBlob": "0764fdabf58242d1e0dff74f87eeb310d4d1e732"
+    }
+  },
+  {
+    "path": "assets/r952/modules/ui.json",
+    "bytes": 160,
+    "sha256": "6bd92063a39d9e0ef458ce695701771bdb4dda7268f2dd5f3cbcf5055e2cbf2b",
+    "source": {
+      "path": "app/src/main/assets/r952/modules/ui.json",
+      "relation": "same_git_bytes",
+      "gitBlob": "4a123feebf73c1ac1cf9a76903e5ea0ead043f28"
+    }
+  },
+  {
+    "path": "assets/r952/modules/world.json",
+    "bytes": 188,
+    "sha256": "d1c0a240626249c3abcbb560cc350fb287a9b92af3b264e9eaaa66fdfa40bf65",
+    "source": {
+      "path": "app/src/main/assets/r952/modules/world.json",
+      "relation": "same_git_bytes",
+      "gitBlob": "d70e2272695d13d15c00963b5815d38500976ce2"
+    }
+  },
+  {
+    "path": "assets/research/cp4_molecule_seeds.jsonl",
+    "bytes": 3265020,
+    "sha256": "b4ab9a61e2a36a4a426d0588ffb52350a25c09165273f802b9aa4c63e3c726ad",
+    "source": {
+      "path": "app/src/main/assets/research/cp4_molecule_seeds.jsonl",
+      "relation": "same_git_bytes",
+      "gitBlob": "5dd6de9d075ed148ab74ecf841eb659e9ae82586"
+    }
+  },
+  {
+    "path": "assets/research/r967_history/R908_125_algorithms.tsv",
+    "bytes": 595484,
+    "sha256": "3697570b8db5ad0b14285685e7c2c12712dd02433d7efa6019e123838100ef80",
+    "source": {
+      "path": "app/src/main/assets/research/r967_history/R908_125_algorithms.tsv",
+      "relation": "same_git_bytes",
+      "gitBlob": "e42992e031c2c45099d1622b5a8f4f194a9d5982"
+    }
+  },
+  {
+    "path": "assets/research/r967_history/original_manifest.json",
+    "bytes": 1753,
+    "sha256": "ee26b359402c8b6d4501fa700c0ebdb16eeb529e704fcb2d130223b7c8954a39",
+    "source": {
+      "path": "app/src/main/assets/research/r967_history/original_manifest.json",
+      "relation": "same_git_bytes",
+      "gitBlob": "8b4642efe27b1f9c0756162113f63181f1bfa23f"
+    }
+  },
+  {
+    "path": "assets/research/r975_source_calls.provenance.json",
+    "bytes": 1027,
+    "sha256": "70d95c9cce0c765545452367c15c8c89493821b761e4cf7793dff544b159c323",
+    "identicalRepositoryInputs": []
+  },
+  {
+    "path": "assets/research/r975_source_calls.tsv",
+    "bytes": 44896245,
+    "sha256": "521cec7eb10f62a34119c3d4d9e24332213d076838fca7d244a8b59e349dffcd",
+    "identicalRepositoryInputs": []
+  },
+  {
+    "path": "assets/strategy_su1/atom_catalog_lifted.json",
+    "bytes": 15176,
+    "sha256": "d4765fa66144b8c29654f2a04cb34435e9cf33d5902bd60072c1cd87353dc46c",
+    "source": {
+      "path": "app/src/main/assets/strategy_su1/atom_catalog_lifted.json",
+      "relation": "same_git_bytes",
+      "gitBlob": "fb1243352d14675673ea9738c1f1f73a92321f66"
+    }
+  },
+  {
+    "path": "AndroidManifest.xml",
+    "bytes": 11920,
+    "sha256": "b3c46275c9c2f528f4352ee6a73ed75403ecbf79359a161a55754b1b2afbe199"
+  },
+  {
+    "path": "res/-e.xml",
+    "bytes": 712,
+    "sha256": "a5b33c0917a659a5362608c2881eca2f77486b1fa83f900a34d686b8503ae459",
+    "source": {
+      "path": "app/src/main/res/drawable/bg_metric_warn.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "03239c08134389ebee555ab88ab947d74855c272",
+      "resourceKey": "drawable/bg_metric_warn"
+    }
+  },
+  {
+    "path": "res/09.xml",
+    "bytes": 460,
+    "sha256": "a9860523c7c250c2226cd17dd55196e8d69e5cbd55f189faa4d7073bdcb5d340",
+    "source": {
+      "path": "app/src/main/res/drawable/bg_launch_screen.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "df18de7242421c978e8eb01b576c1eede6b49693",
+      "resourceKey": "drawable/bg_launch_screen"
+    }
+  },
+  {
+    "path": "res/0K.xml",
+    "bytes": 548,
+    "sha256": "2799ced5c62bec65a8ac653cef8cb6e43b145145c0000f03f38532c5e4daa519",
+    "source": {
+      "path": "app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "4719eea16eaf24a5c25e7f59c353f4de1165e7cb",
+      "resourceKey": "mipmap/ic_launcher_round"
+    }
+  },
+  {
+    "path": "res/38.xml",
+    "bytes": 344,
+    "sha256": "3405ba846462a532645ec70add78fb286277a69ac635c2242e1e2d503db88d61",
+    "source": {
+      "path": "app/src/main/res/anim/fade_in.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "06be1ae12476e69b28af69e7924006768188ca46",
+      "resourceKey": "anim/fade_in"
+    }
+  },
+  {
+    "path": "res/39.xml",
+    "bytes": 712,
+    "sha256": "ac940a7ad71384aa8477bff1b2540f58e33b7a65f02a95ac5de8b5f67f0521a3",
+    "source": {
+      "path": "app/src/main/res/drawable/bg_metric_danger.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "b633a8d86d73274492ba9cc8e9251ed02e1600d5",
+      "resourceKey": "drawable/bg_metric_danger"
+    }
+  },
+  {
+    "path": "res/3O.xml",
+    "bytes": 532,
+    "sha256": "27987af4d2027107974366f00859743a6ccc708d9325611b1c6daa3e8f6f53c9",
+    "source": {
+      "path": "app/src/main/res/drawable/bg_app_canvas.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "a774fff3a8b18c98a492b047c99ff21c611cda4d",
+      "resourceKey": "drawable/bg_app_canvas"
+    }
+  },
+  {
+    "path": "res/4K.xml",
+    "bytes": 828,
+    "sha256": "92a966dcc09e65c996b366c347908ca6de586b21894ff171072fb5656e195d63",
+    "source": {
+      "path": "app/src/main/res/drawable/bg_chip_info.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "606cbcd54751658a17220fcbc68c3f10a5649a38",
+      "resourceKey": "drawable/bg_chip_info"
+    }
+  },
+  {
+    "path": "res/4O.xml",
+    "bytes": 572,
+    "sha256": "a5d7b7109537c3c820d5b244f62eb7ad382dd56d691e91bfdbb6a5311c308823",
+    "source": {
+      "path": "app/src/main/res/anim/fade_slide_in.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "d43d9324cf42f07007a6cf36e1625dc09630052b",
+      "resourceKey": "anim/fade_slide_in"
+    }
+  },
+  {
+    "path": "res/6-.xml",
+    "bytes": 568,
+    "sha256": "71f103db6adb111069a31062aef9ca7d609a2511878401c4a776c5dc87dafadc",
+    "source": {
+      "path": "app/src/main/res/drawable/bg_accent_bar.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "b406cba8d28522ab764f70680fdac38e57d6f8a9",
+      "resourceKey": "drawable/bg_accent_bar"
+    }
+  },
+  {
+    "path": "res/6H.xml",
+    "bytes": 548,
+    "sha256": "2799ced5c62bec65a8ac653cef8cb6e43b145145c0000f03f38532c5e4daa519",
+    "source": {
+      "path": "app/src/main/res/mipmap-anydpi-v33/ic_launcher_round.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "4719eea16eaf24a5c25e7f59c353f4de1165e7cb",
+      "resourceKey": "mipmap/ic_launcher_round"
+    }
+  },
+  {
+    "path": "res/6h.xml",
+    "bytes": 1484,
+    "sha256": "1869df600317180dce638459a8f58a2fab3c3410874aa0c6b309fb938fc551e4",
+    "source": {
+      "path": "app/src/main/res/layout/activity_diagnosis.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "4176ed63825c4812d26f0f8e0be658fdc2d4e854",
+      "resourceKey": "layout/activity_diagnosis"
+    }
+  },
+  {
+    "path": "res/8G.xml",
+    "bytes": 468,
+    "sha256": "e84f359c6f65aee8a2209de3cd9b52f0828937f9beb8133608021ba0baf4a25c",
+    "source": {
+      "path": "app/src/main/res/xml/network_security_config.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "683208ffda765ff9d68c5dc665fc017fe9f5bbdc",
+      "resourceKey": "xml/network_security_config"
+    }
+  },
+  {
+    "path": "res/8v.xml",
+    "bytes": 616,
+    "sha256": "67ebb5a90c06d0b8bbcf64272bf7f88f2d610534155ff6867353d55a5117bf78",
+    "source": {
+      "path": "app/src/main/res/drawable/ic_notification_nova.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "dc5f09e54a209e4a65623f7c800c9c3db1608cbe",
+      "resourceKey": "drawable/ic_notification_nova"
+    }
+  },
+  {
+    "path": "res/94.xml",
+    "bytes": 1104,
+    "sha256": "0afc9f65aaa8758e38d6f9e024c017360facaef7101b01f4d031e1e83599d970",
+    "source": {
+      "path": "app/src/main/res/drawable/selector_button_danger.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "60141989a96d6a32b57f98d60e9e7dc387827465",
+      "resourceKey": "drawable/selector_button_danger"
+    }
+  },
+  {
+    "path": "res/AY.xml",
+    "bytes": 1152,
+    "sha256": "11ba4b4dbb80a1e27590853a874e921dd8dcabf5a60d86721f0bc2b7eb1aa471",
+    "source": {
+      "path": "app/src/main/res/layout/row_why_truth_r906.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "fffc28b10b029f5c18893aeb8ced39bba1cce85b",
+      "resourceKey": "layout/row_why_truth_r906"
+    }
+  },
+  {
+    "path": "res/BW.xml",
+    "bytes": 548,
+    "sha256": "2799ced5c62bec65a8ac653cef8cb6e43b145145c0000f03f38532c5e4daa519",
+    "source": {
+      "path": "app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "4719eea16eaf24a5c25e7f59c353f4de1165e7cb",
+      "resourceKey": "mipmap/ic_launcher"
+    }
+  },
+  {
+    "path": "res/Bz.xml",
+    "bytes": 1104,
+    "sha256": "4ba7f7f8839e99ace7497de1aeee0ed3767895fbb0b572285daee48dfa1baf31",
+    "source": {
+      "path": "app/src/main/res/drawable/selector_button_quiet.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "944ab6ffd76e49a64eeecf51ca19ba84c1f94d2f",
+      "resourceKey": "drawable/selector_button_quiet"
+    }
+  },
+  {
+    "path": "res/Cz.xml",
+    "bytes": 604,
+    "sha256": "fed7914cb295598dd35ad9e2ad97c074886f6406b9fccc598dd92fdc1855da03",
+    "source": {
+      "path": "app/src/main/res/drawable/bg_divider.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "d07f26032629d2d751f6f71dc9f68146d33bf90d",
+      "resourceKey": "drawable/bg_divider"
+    }
+  },
+  {
+    "path": "res/Dq.xml",
+    "bytes": 1596,
+    "sha256": "777e04b2ae5997e6849dcbc2c457688dfd7cbcc1ba739b4b1d23d54cc0bb5064",
+    "source": {
+      "path": "app/src/main/res/drawable/selector_button_primary.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "5219e60e057437311db9bc64dda90ba8b4de4340",
+      "resourceKey": "drawable/selector_button_primary"
+    }
+  },
+  {
+    "path": "res/E4.xml",
+    "bytes": 1036,
+    "sha256": "41407ca603ecd06fc67df3f46231d133b3aca13e6196658fded8e2e4da4c5d1f",
+    "source": {
+      "path": "app/src/main/res/mipmap-anydpi/ic_launcher.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "00f128058bdac946b13ed57ab48da58de248333d",
+      "resourceKey": "mipmap/ic_launcher"
+    }
+  },
+  {
+    "path": "res/EF.xml",
+    "bytes": 712,
+    "sha256": "c529148b8b5047d1438a34d4ad9ec3ad23b8d91b9c46f6c4552e3f0e68b2b389",
+    "source": {
+      "path": "app/src/main/res/drawable/bg_history_row.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "72ce57f624e13368ee5e04c86258550b1fd17a70",
+      "resourceKey": "drawable/bg_history_row"
+    }
+  },
+  {
+    "path": "res/Fe.xml",
+    "bytes": 604,
+    "sha256": "b0bade80a06f44bd6f4ce40ccd7e8ad29e67ca115134d437d6bc29435fc0020a",
+    "source": {
+      "path": "app/src/main/res/drawable/ic_stats.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "97582f983d84da1786447879b73a0b5c5bf77452",
+      "resourceKey": "drawable/ic_stats"
+    }
+  },
+  {
+    "path": "res/IG.xml",
+    "bytes": 548,
+    "sha256": "2799ced5c62bec65a8ac653cef8cb6e43b145145c0000f03f38532c5e4daa519",
+    "source": {
+      "path": "app/src/main/res/mipmap-anydpi-v33/ic_launcher.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "4719eea16eaf24a5c25e7f59c353f4de1165e7cb",
+      "resourceKey": "mipmap/ic_launcher"
+    }
+  },
+  {
+    "path": "res/Jw.xml",
+    "bytes": 1596,
+    "sha256": "8f0e73206831313a6b7f39db0c4352053f195607250bcfc30f9aee27725fadcc",
+    "source": {
+      "path": "app/src/main/res/layout/row_reason.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "3fb1d48d0ed413a1c2fe1a37514caa537bea03d0",
+      "resourceKey": "layout/row_reason"
+    }
+  },
+  {
+    "path": "res/Ka.xml",
+    "bytes": 928,
+    "sha256": "d907a4f8c21039b20d8722830c2a986277813bac666422dbf53db63144a21851",
+    "source": {
+      "path": "app/src/main/res/drawable/bg_card.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "8752a9efb9ba98e133bc9af19ac79b50c2545608",
+      "resourceKey": "drawable/bg_card"
+    }
+  },
+  {
+    "path": "res/Kl.xml",
+    "bytes": 572,
+    "sha256": "886449c528379615af0954751ef988e576c9e010c1439c28d07b6f54db260c0a",
+    "source": {
+      "path": "app/src/main/res/anim/fade_slide_out.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "da6befe22462094199bbc4a57c0373dab001558b",
+      "resourceKey": "anim/fade_slide_out"
+    }
+  },
+  {
+    "path": "res/MM.xml",
+    "bytes": 564,
+    "sha256": "e4fe69c21beba3871774c2b23faf4a4b3b70766cb0d0aa6b53e33f04b64c5aa7",
+    "source": {
+      "path": "app/src/main/res/drawable/ic_stop.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "da6f02616f953a1a95259ebad5055e473f3c1089",
+      "resourceKey": "drawable/ic_stop"
+    }
+  },
+  {
+    "path": "res/Me.xml",
+    "bytes": 712,
+    "sha256": "0fe3287d64871a75d559d23d4b55b231d0dc272693978d01abf24b4b6f6e8248",
+    "source": {
+      "path": "app/src/main/res/drawable/bg_metric_info.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "7f7466c83c20e3353f281836d40f56919b7e41f6",
+      "resourceKey": "drawable/bg_metric_info"
+    }
+  },
+  {
+    "path": "res/Qn.xml",
+    "bytes": 636,
+    "sha256": "d2a764c9bb0cf3ef4db73a7fc5c6ac96e5d9fa5598eea0ec1c275bfb130242b7",
+    "source": {
+      "path": "app/src/main/res/drawable/ic_draw.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "f709b513a16acaf5a3ddc32ed434bb7624f2252c",
+      "resourceKey": "drawable/ic_draw"
+    }
+  },
+  {
+    "path": "res/Qr.xml",
+    "bytes": 1036,
+    "sha256": "41407ca603ecd06fc67df3f46231d133b3aca13e6196658fded8e2e4da4c5d1f",
+    "source": {
+      "path": "app/src/main/res/drawable/ic_launcher_foreground.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "00f128058bdac946b13ed57ab48da58de248333d",
+      "resourceKey": "drawable/ic_launcher_foreground"
+    }
+  },
+  {
+    "path": "res/VP.xml",
+    "bytes": 828,
+    "sha256": "b983f5774d1cb6d322db7f010711db779489da3c370b73effb0d1b884a47b734",
+    "source": {
+      "path": "app/src/main/res/drawable/bg_console.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "0d052596ef92adc8e4e1596bd62ca7f3403a821e",
+      "resourceKey": "drawable/bg_console"
+    }
+  },
+  {
+    "path": "res/XY.xml",
+    "bytes": 1696,
+    "sha256": "494ca3462f3344e1682776a257078256784ecec717246dbcd090b406a0daf5da",
+    "source": {
+      "path": "app/src/main/res/layout/activity_history.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "9aeae929effd8601ba60fb7ed5332fda5163c9ed",
+      "resourceKey": "layout/activity_history"
+    }
+  },
+  {
+    "path": "res/Z7.xml",
+    "bytes": 608,
+    "sha256": "e929660586f75ef22bd089458ad207a5a5f6c1d451be5f2a853e761c8f7710fe",
+    "source": {
+      "path": "app/src/main/res/drawable/ic_gate.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "b09c5e53adc78bf7106b025b0f8edec861fa1844",
+      "resourceKey": "drawable/ic_gate"
+    }
+  },
+  {
+    "path": "res/ZB.xml",
+    "bytes": 612,
+    "sha256": "33eaf78d27b7d3684f6bf48e8db08f81787f24c5521b0527e060f09d8e5895a2",
+    "source": {
+      "path": "app/src/main/res/drawable/bg_reason_row.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "0a89fb3f028d7a88219bcd42b3073253cb8d19ec",
+      "resourceKey": "drawable/bg_reason_row"
+    }
+  },
+  {
+    "path": "res/_1.xml",
+    "bytes": 1152,
+    "sha256": "4cea509d845790c683e587b2a3e211c3bd266782b9ebd74ec15cf23c9dc3ae9b",
+    "source": {
+      "path": "app/src/main/res/layout/row_diagnostic_state_r906.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "e31eb78f3217b2130cec96cb96daa35aa83575eb",
+      "resourceKey": "layout/row_diagnostic_state_r906"
+    }
+  },
+  {
+    "path": "res/av.xml",
+    "bytes": 1036,
+    "sha256": "41407ca603ecd06fc67df3f46231d133b3aca13e6196658fded8e2e4da4c5d1f",
+    "source": {
+      "path": "app/src/main/res/mipmap-anydpi/ic_launcher_round.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "00f128058bdac946b13ed57ab48da58de248333d",
+      "resourceKey": "mipmap/ic_launcher_round"
+    }
+  },
+  {
+    "path": "res/cY.xml",
+    "bytes": 1104,
+    "sha256": "546514d02e296de3ff6c553a3413558185815326339403f43e93028fed9dd487",
+    "source": {
+      "path": "app/src/main/res/drawable/selector_button_secondary.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "5b748760bc5c20904847cbbf39f7bee1ada63720",
+      "resourceKey": "drawable/selector_button_secondary"
+    }
+  },
+  {
+    "path": "res/d_.xml",
+    "bytes": 1384,
+    "sha256": "79b6d955f0a13b860a57c022bfa2ed17bedf0627d1cf5f1905d7b2d40d9e86d5",
+    "source": {
+      "path": "app/src/main/res/drawable/bg_hero_card.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "ce6ca1080238e3de4c73f8ef3c236ca2f6627c69",
+      "resourceKey": "drawable/bg_hero_card"
+    }
+  },
+  {
+    "path": "res/dn.xml",
+    "bytes": 564,
+    "sha256": "06bcf2633e48be7224ab8d3ec5c98e7dda652a17461d0f8ebb1726e115a70173",
+    "source": {
+      "path": "app/src/main/res/drawable/ic_start.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "cbd53b424c79eb5ef1ec1170dfe9db7c5e2c571b",
+      "resourceKey": "drawable/ic_start"
+    }
+  },
+  {
+    "path": "res/es.xml",
+    "bytes": 756,
+    "sha256": "5c7ea6c3817d45968faa54f8b7f93321354788aabf5a7e5e52654fa44356f99b",
+    "source": {
+      "path": "app/src/main/res/drawable/ic_refresh.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "f71db098cd572cae337e29c4018b6028697ce0e1",
+      "resourceKey": "drawable/ic_refresh"
+    }
+  },
+  {
+    "path": "res/f5.xml",
+    "bytes": 616,
+    "sha256": "3839092a2d1bc655c7363a47590a5199de1dafcc2ff9815c51208d0c420fff58",
+    "source": {
+      "path": "app/src/main/res/drawable/ic_service.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "c20d21f3d91022f594dc225105612928c3c2715e",
+      "resourceKey": "drawable/ic_service"
+    }
+  },
+  {
+    "path": "res/gE.xml",
+    "bytes": 660,
+    "sha256": "8ffe5f6d1601908fa6a4db3662fa8e7a4679e639a737e04c0910a65384df466e",
+    "source": {
+      "path": "app/src/main/res/drawable/ic_target.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "74bd806496014009450e842d0560e6ddf0a153fb",
+      "resourceKey": "drawable/ic_target"
+    }
+  },
+  {
+    "path": "res/iC.xml",
+    "bytes": 344,
+    "sha256": "afebc0e157fc6a927f108f5a74f3f1710b64f629fdefd83e0ab55af19c6db828",
+    "source": {
+      "path": "app/src/main/res/anim/fade_out.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "53061830b96550c734435acf0592021c962412de",
+      "resourceKey": "anim/fade_out"
+    }
+  },
+  {
+    "path": "res/iG.xml",
+    "bytes": 600,
+    "sha256": "2192f56bd82d05e7b3a1476afa1407b143537dd90dce5d89adc4d3680fb8c93d",
+    "source": {
+      "path": "app/src/main/res/drawable/ic_edge.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "df0c35bde7203ac0272c540fa4d568357a3f950a",
+      "resourceKey": "drawable/ic_edge"
+    }
+  },
+  {
+    "path": "res/iS.xml",
+    "bytes": 648,
+    "sha256": "b15d082d32a72c1c6171c2acca6f5447736f8f7059d2a013709b97fa9aca9c51",
+    "source": {
+      "path": "app/src/main/res/drawable/ic_history.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "47975f1f25dbfca0b8d07e977583bd34b39bf02f",
+      "resourceKey": "drawable/ic_history"
+    }
+  },
+  {
+    "path": "res/lR.xml",
+    "bytes": 20520,
+    "sha256": "710a4ddae50161285ed6b4027952815e858fdda4fb7a70eb03d22185ac73700a",
+    "source": {
+      "path": "app/src/main/res/layout-sw600dp/activity_main.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "3d9bbb5cfb402a6a93219dfc6dbf9d937d96fc90",
+      "resourceKey": "layout/activity_main"
+    }
+  },
+  {
+    "path": "res/sB.xml",
+    "bytes": 612,
+    "sha256": "cecc1160481b8b33b1b4dd4dc1c57ca6dec5228effa51f3a4d007c0073184021",
+    "source": {
+      "path": "app/src/main/res/drawable/bg_metric_neutral.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "0ca40d2200583ff4f0efbfaf049fe22c2ba498e4",
+      "resourceKey": "drawable/bg_metric_neutral"
+    }
+  },
+  {
+    "path": "res/sM.xml",
+    "bytes": 828,
+    "sha256": "32d3be4b13ba110142abdd835f86ccc7abbecc77ea544820f2eaa33897f6428c",
+    "source": {
+      "path": "app/src/main/res/drawable/bg_card_compact.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "9840146d9b15548233d8d721ea5bddefd68f0bf3",
+      "resourceKey": "drawable/bg_card_compact"
+    }
+  },
+  {
+    "path": "res/uf.xml",
+    "bytes": 616,
+    "sha256": "d771977b7a4deb997a16c6915abaaf0663d07f14cc91484479b1d664d5328216",
+    "source": {
+      "path": "app/src/main/res/drawable/ic_probability.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "dc6108d91cfc259935bbd2b42ed48e92d3dd03f0",
+      "resourceKey": "drawable/ic_probability"
+    }
+  },
+  {
+    "path": "res/v9.xml",
+    "bytes": 20520,
+    "sha256": "710a4ddae50161285ed6b4027952815e858fdda4fb7a70eb03d22185ac73700a",
+    "source": {
+      "path": "app/src/main/res/layout/activity_main.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "3d9bbb5cfb402a6a93219dfc6dbf9d937d96fc90",
+      "resourceKey": "layout/activity_main"
+    }
+  },
+  {
+    "path": "res/xP.xml",
+    "bytes": 616,
+    "sha256": "89ae0baa7fef211677ae0d14519c3ca4b963624d7fd9dd2efb4074a31439b699",
+    "source": {
+      "path": "app/src/main/res/drawable/ic_evidence.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "b5fdd12de84ea77e98ca70f1d3226b96b85b7f74",
+      "resourceKey": "drawable/ic_evidence"
+    }
+  },
+  {
+    "path": "res/xh.xml",
+    "bytes": 604,
+    "sha256": "ad99a4631ed5b84e66c029b2c8f1ab31b5d767d78cdece946d4c06b4614ca751",
+    "source": {
+      "path": "app/src/main/res/drawable/ic_backtest.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "68df49435c5e30ddce0e3da80888d2c717a994c7",
+      "resourceKey": "drawable/ic_backtest"
+    }
+  },
+  {
+    "path": "res/xi.xml",
+    "bytes": 1552,
+    "sha256": "65969df33fd4589a3e695775645de8d209254c23d2cc4468d9baefb5613a6a5a",
+    "source": {
+      "path": "app/src/main/res/drawable/ic_app_nova.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "1b5d8f07612e816efa87a417157d793199c32cf5",
+      "resourceKey": "drawable/ic_app_nova"
+    }
+  },
+  {
+    "path": "res/xq.xml",
+    "bytes": 612,
+    "sha256": "4089286fa963c0d37c99a38e0cd8e92bf97dab0d6a7e6e9a178d7e3cc1077f82",
+    "source": {
+      "path": "app/src/main/res/drawable/ic_reason.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "665b1f5b6e68ffc1423903073bf49eb79ae28366",
+      "resourceKey": "drawable/ic_reason"
+    }
+  },
+  {
+    "path": "res/yG.xml",
+    "bytes": 2728,
+    "sha256": "d3e87dcf0ad64fb2b834de20099cbb187150439fb13789fad3c778b47d9c1311",
+    "source": {
+      "path": "app/src/main/res/layout/row_history.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "1c308e16de5a315ca4ba04ca1892c2d2e14049c6",
+      "resourceKey": "layout/row_history"
+    }
+  },
+  {
+    "path": "res/yP.xml",
+    "bytes": 828,
+    "sha256": "2082baf69222e463cde11ba97aed08f2cec9bcbc0a0f6beb9620f26d50b0e493",
+    "source": {
+      "path": "app/src/main/res/drawable/bg_chip_success.xml",
+      "relation": "aapt_resource_id_and_configuration",
+      "gitBlob": "3cea84bdadaf6782ca2be4a642f60f8b1a563df7",
+      "resourceKey": "drawable/bg_chip_success"
+    }
+  },
+  {
+    "path": "resources.arsc",
+    "bytes": 20264,
+    "sha256": "f1a46dceaf40247dc2ec5a4e7d2bcabf9a2b0d767b4b84eef19a9610da0e0b24"
+  },
+  {
+    "path": "META-INF/CERT.SF",
+    "bytes": 9772,
+    "sha256": "f7f5d2942ccc8807a1b63512fec1ec11ab9099edaddae20cc6e16fa105e84d91"
+  },
+  {
+    "path": "META-INF/CERT.RSA",
+    "bytes": 1639,
+    "sha256": "b8457eae2b7c7a4b52a7d2e2fc6a768e5bb8ee23bd8592781fd97d963dfcb85a"
+  },
+  {
+    "path": "META-INF/MANIFEST.MF",
+    "bytes": 9698,
+    "sha256": "c9779689894f37064be3ac1e4ecededddcd7da2150fcca3e2c5d4c412d1321eb"
+  }
+]

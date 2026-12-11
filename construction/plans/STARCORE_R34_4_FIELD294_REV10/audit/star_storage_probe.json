@@ -1,0 +1,14 @@
+{
+  "first": "INJECT_RECONCILE",
+  "strandedCandidate": "true,candidateBytes=20480,journal=false",
+  "recover": "NO_PENDING_SWAP",
+  "retry": "unowned rebuilt file exists; preserved",
+  "cleanup": "INJECT_AFTER_UNLINK",
+  "backup": "false,receipt=true",
+  "cleanupRetry": "original backup is missing or checksum differs",
+  "rebuildRetry": "retained backup must be handled before another rebuild",
+  "casNativeReported": "544",
+  "verifiedCandidate": "UTF-16le, rowid, TEXT, WITHOUT ROWID, BLOB",
+  "casLogical": 544,
+  "casAllocated": 131072
+}

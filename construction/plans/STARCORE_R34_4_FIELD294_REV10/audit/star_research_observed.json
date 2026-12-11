@@ -1,0 +1,36 @@
+{
+  "scope": "296 actual source SQL + synthetic selection and persistence projections, no full Android or teacher witness replay",
+  "teacher_latest_witness": {
+    "selected": [
+      [
+        "freezeA",
+        "202612060425"
+      ],
+      [
+        "freezeB",
+        "202612060424"
+      ]
+    ],
+    "passed_draw_clean_precheck": 1,
+    "older_clean_witness_outside_query": "freezeA@202612060423"
+  },
+  "teacher_lineage": {
+    "first_two_frozen_ids": [
+      "freeze2",
+      "freeze1"
+    ],
+    "first_two_distinct_freeze_hashes": 2,
+    "first_two_distinct_learners": 1,
+    "next_available_different_learner": "bravo"
+  },
+  "late_pair_selection": {
+    "before_first_claim": [
+      "S"
+    ],
+    "after_late_source_revision": [],
+    "after_second_insert": {
+      "status": "PROVISIONAL",
+      "reason": "ORIGINAL_NOT_SETTLED"
+    }
+  }
+}

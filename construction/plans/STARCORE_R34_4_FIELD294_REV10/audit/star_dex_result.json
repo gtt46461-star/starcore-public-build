@@ -1,0 +1,128 @@
+{
+  "appCommit": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+  "apkSha256": "e2afdd0be34339754710773533933dc08bde7db537c012748b45ab7e5e138a47",
+  "classes": 7629,
+  "classesByDex": {
+    "classes.dex": 6750,
+    "classes2.dex": 879
+  },
+  "sourceAttributionByClass": {
+    "declared_SourceFile": 4998,
+    "class_descriptor_family_only": 1739,
+    "gradle_generated_source": 2,
+    "aapt_generated_R": 11,
+    "other_package": 879
+  },
+  "flags": {
+    "nestedOrSyntheticDescriptor": 5837,
+    "syntheticAccessFlag": 2064,
+    "sourceFileAbsent": 11
+  },
+  "productionTrackedSources": 1409,
+  "productionSourcesInDex": 1409,
+  "sourcesWithDirectSourceFile": 1409,
+  "unmatchedSources": [],
+  "unmatchedAppDescriptors": [],
+  "generatedAppDescriptors": [
+    [
+      "com/ethk3/novaonepro/BuildConfig",
+      "BuildConfig.java"
+    ],
+    [
+      "com/ethk3/novaonepro/BuildSourceIdentityCP12",
+      "BuildSourceIdentityCP12.java"
+    ],
+    [
+      "com/ethk3/novaonepro/R$anim",
+      ""
+    ],
+    [
+      "com/ethk3/novaonepro/R$color",
+      ""
+    ],
+    [
+      "com/ethk3/novaonepro/R$dimen",
+      ""
+    ],
+    [
+      "com/ethk3/novaonepro/R$drawable",
+      ""
+    ],
+    [
+      "com/ethk3/novaonepro/R$id",
+      ""
+    ],
+    [
+      "com/ethk3/novaonepro/R$layout",
+      ""
+    ],
+    [
+      "com/ethk3/novaonepro/R$mipmap",
+      ""
+    ],
+    [
+      "com/ethk3/novaonepro/R$string",
+      ""
+    ],
+    [
+      "com/ethk3/novaonepro/R$style",
+      ""
+    ],
+    [
+      "com/ethk3/novaonepro/R$xml",
+      ""
+    ],
+    [
+      "com/ethk3/novaonepro/R",
+      ""
+    ]
+  ],
+  "otherPackageGroups": {
+    "j$": 841,
+    "java": 38
+  },
+  "resourceTableUniqueTypeNames": 262,
+  "nativeLibraries": [
+    {
+      "path": "lib/arm64-v8a/libstarcore_report_cp4.so",
+      "bytes": 1601704,
+      "sha256": "7f39601ca34187377931fd9d729b522033bf185fdc8420ee4ffbe5e8005b6200",
+      "abi": "arm64-v8a",
+      "elfBits": 64,
+      "eMachine": 183
+    },
+    {
+      "path": "lib/armeabi-v7a/libstarcore_report_cp4.so",
+      "bytes": 1216704,
+      "sha256": "9f19fa5606b9b8238dbe6406ea6a9487f19b40b7d5f2778bf331d5985ca180bd",
+      "abi": "armeabi-v7a",
+      "elfBits": 32,
+      "eMachine": 40
+    },
+    {
+      "path": "lib/x86_64/libstarcore_report_cp4.so",
+      "bytes": 1772616,
+      "sha256": "d7cbc3fb66ff4a70e94c16aa24f931e48e35145ed79b8c1bdd108f202d35fa83",
+      "abi": "x86_64",
+      "elfBits": 64,
+      "eMachine": 62
+    }
+  ],
+  "apkMembers": {
+    "META-INF": 5,
+    "classes.dex": 1,
+    "classes2.dex": 1,
+    "lib": 3,
+    "assets": 37,
+    "AndroidManifest.xml": 1,
+    "res": 56,
+    "resources.arsc": 1
+  },
+  "resourcesCompared": {
+    "same_git_bytes": 22,
+    "aapt_resource_id_and_configuration": 56
+  },
+  "additionalAssetsMatchedByExactBytes": 7,
+  "assetsWithBuildSpecificOrNoTrackedIdenticalBlob": 8,
+  "nonDexMembers": 103
+}

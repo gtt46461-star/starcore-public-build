@@ -1,0 +1,25 @@
+{
+  "distinct_files_per_primary_evidence": {
+    "class-declares-host-main": 1,
+    "mentioned-by-entry-linked-production-file": 38,
+    "mentioned-by-other-unresolved-production-file": 11,
+    "only-legacy-data-build-test-mentions": 33,
+    "registry-or-lock-without-observed-caller": 43,
+    "test-call-shaped-reference": 6
+  },
+  "evidence_limits": "Only line-level mentions, limited to 5 example anchors per column. A test/CI mention or a method-like token never proves that a released process invoked it.",
+  "files_with_each_evidence_kind_can_overlap": {
+    "app-device-test-call-shape": 3,
+    "app-device-test-mention": 1,
+    "app-host-test-call-shape": 4,
+    "app-host-test-mention": 4,
+    "build-ci-tool-reference": 54,
+    "entry-linked-source-mention": 39,
+    "legacy-hash-registry": 17,
+    "packaged-registry-data": 128,
+    "unresolved-production-peer": 23
+  },
+  "head": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+  "outstanding_paths": 132,
+  "searched_files": 3116
+}

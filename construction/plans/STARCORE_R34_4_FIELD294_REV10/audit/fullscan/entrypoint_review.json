@@ -1,0 +1,224 @@
+{
+  "caveat": "All methods of a file are collapsed. Static reverse/forward paths include cold guards and are not proof of execution. Reflection, JNI, generated variants, class names in data, superclass dispatch and external callbacks may bypass a source edge.",
+  "head": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+  "manifest_entries": {
+    "activity:com.ethk3.novaonepro.AtomQualityActivity": {
+      "exported": "false",
+      "path": "app/src/main/java/com/ethk3/novaonepro/AtomQualityActivity.java",
+      "process": ":default"
+    },
+    "activity:com.ethk3.novaonepro.ChartsActivityR83": {
+      "exported": "false",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ChartsActivityR83.java",
+      "process": ":default"
+    },
+    "activity:com.ethk3.novaonepro.CreationActivity": {
+      "exported": "false",
+      "path": "app/src/main/java/com/ethk3/novaonepro/CreationActivity.java",
+      "process": ":default"
+    },
+    "activity:com.ethk3.novaonepro.DatabaseHealthActivity": {
+      "exported": "false",
+      "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseHealthActivity.java",
+      "process": ":default"
+    },
+    "activity:com.ethk3.novaonepro.DeepLearningActivity": {
+      "exported": "false",
+      "path": "app/src/main/java/com/ethk3/novaonepro/DeepLearningActivity.java",
+      "process": ":default"
+    },
+    "activity:com.ethk3.novaonepro.DiagnosisActivity": {
+      "exported": "false",
+      "path": "app/src/main/java/com/ethk3/novaonepro/DiagnosisActivity.java",
+      "process": ":default"
+    },
+    "activity:com.ethk3.novaonepro.EvolutionActivity": {
+      "exported": "false",
+      "path": "app/src/main/java/com/ethk3/novaonepro/EvolutionActivity.java",
+      "process": ":default"
+    },
+    "activity:com.ethk3.novaonepro.HistoryActivity": {
+      "exported": "false",
+      "path": "app/src/main/java/com/ethk3/novaonepro/HistoryActivity.java",
+      "process": ":default"
+    },
+    "activity:com.ethk3.novaonepro.MainActivity": {
+      "exported": "true",
+      "path": "app/src/main/java/com/ethk3/novaonepro/MainActivity.java",
+      "process": ":default"
+    },
+    "activity:com.ethk3.novaonepro.MatrixBrowserActivityR82": {
+      "exported": "false",
+      "path": "app/src/main/java/com/ethk3/novaonepro/MatrixBrowserActivityR82.java",
+      "process": ":default"
+    },
+    "activity:com.ethk3.novaonepro.ModelLearningActivity": {
+      "exported": "false",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ModelLearningActivity.java",
+      "process": ":default"
+    },
+    "activity:com.ethk3.novaonepro.ResearchTablesActivityR31": {
+      "exported": "false",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchTablesActivityR31.java",
+      "process": ":default"
+    },
+    "activity:com.ethk3.novaonepro.ResearchWorkbenchActivityR30R1": {
+      "exported": "false",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchActivityR30R1.java",
+      "process": ":default"
+    },
+    "activity:com.ethk3.novaonepro.strategyv2.StrategyResearchActivitySU1": {
+      "exported": "false",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StrategyResearchActivitySU1.java",
+      "process": ":default"
+    },
+    "application:com.ethk3.novaonepro.StarcoreApplication": {
+      "exported": null,
+      "path": "app/src/main/java/com/ethk3/novaonepro/StarcoreApplication.java",
+      "process": ":default"
+    },
+    "provider:com.ethk3.novaonepro.DiagnosticReportProviderR923": {
+      "exported": "false",
+      "path": "app/src/main/java/com/ethk3/novaonepro/DiagnosticReportProviderR923.java",
+      "process": ":default"
+    },
+    "provider:com.ethk3.novaonepro.EnabledWindowCaptureProviderR335": {
+      "exported": "true",
+      "path": "app/src/main/java/com/ethk3/novaonepro/EnabledWindowCaptureProviderR335.java",
+      "process": ":default"
+    },
+    "provider:com.ethk3.novaonepro.ReportSchemaSourceProviderR335": {
+      "exported": "false",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportSchemaSourceProviderR335.java",
+      "process": ":default"
+    },
+    "receiver:com.ethk3.novaonepro.BootReceiver": {
+      "exported": "false",
+      "path": "app/src/main/java/com/ethk3/novaonepro/BootReceiver.java",
+      "process": ":default"
+    },
+    "receiver:com.ethk3.novaonepro.InternalWatchdogReceiverR815": {
+      "exported": "false",
+      "path": "app/src/main/java/com/ethk3/novaonepro/InternalWatchdogReceiverR815.java",
+      "process": ":default"
+    },
+    "service:com.ethk3.novaonepro.AutoFetchService": {
+      "exported": "false",
+      "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+      "process": ":default"
+    },
+    "service:com.ethk3.novaonepro.ReportExportServiceCP4": {
+      "exported": "false",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
+      "process": ":diagnostics"
+    },
+    "service:com.ethk3.novaonepro.ServiceWatchdogJobService": {
+      "exported": "false",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ServiceWatchdogJobService.java",
+      "process": ":default"
+    },
+    "service:com.ethk3.novaonepro.StorageCheckpointServiceR31": {
+      "exported": "false",
+      "path": "app/src/main/java/com/ethk3/novaonepro/StorageCheckpointServiceR31.java",
+      "process": ":diagnostics"
+    },
+    "service:com.ethk3.novaonepro.StorageMaintenanceServiceR82": {
+      "exported": "false",
+      "path": "app/src/main/java/com/ethk3/novaonepro/StorageMaintenanceServiceR82.java",
+      "process": ":default"
+    },
+    "service:com.ethk3.novaonepro.StorageRestoreProbeServiceR31": {
+      "exported": "false",
+      "path": "app/src/main/java/com/ethk3/novaonepro/StorageRestoreProbeServiceR31.java",
+      "process": ":restore_probe"
+    },
+    "service:com.ethk3.novaonepro.strategyv2.ReplayBurstJobServiceSU1": {
+      "exported": "false",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayBurstJobServiceSU1.java",
+      "process": ":default"
+    }
+  },
+  "named_loader_literals": {
+    "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java": {
+      "app/src/main/java/com/ethk3/novaonepro/CausalFactorMatrixEngine.java": [
+        1738
+      ],
+      "app/src/main/java/com/ethk3/novaonepro/CounterfactualRankEngine.java": [
+        1743
+      ],
+      "app/src/main/java/com/ethk3/novaonepro/CounterfactualReasonEngine.java": [
+        1761,
+        11084
+      ],
+      "app/src/main/java/com/ethk3/novaonepro/DeepLearningBridgeEngine.java": [
+        1731
+      ],
+      "app/src/main/java/com/ethk3/novaonepro/DiagnosisFixPlanEngine.java": [
+        1763,
+        15865
+      ],
+      "app/src/main/java/com/ethk3/novaonepro/DynamicCauseChainEngine.java": [
+        1755
+      ],
+      "app/src/main/java/com/ethk3/novaonepro/DynamicFreezeMatrixEngine.java": [
+        1768,
+        15808
+      ],
+      "app/src/main/java/com/ethk3/novaonepro/DynamicWindowClusterEngine.java": [
+        1757,
+        11076
+      ],
+      "app/src/main/java/com/ethk3/novaonepro/FalseStrongFreezeEngine.java": [
+        1751
+      ],
+      "app/src/main/java/com/ethk3/novaonepro/FullCandidateScanEngine.java": [
+        1736
+      ],
+      "app/src/main/java/com/ethk3/novaonepro/ModuleEffectScoreEngine.java": [
+        1765,
+        15756
+      ],
+      "app/src/main/java/com/ethk3/novaonepro/NeedSupplyReasonEngine.java": [
+        1759,
+        11080
+      ],
+      "app/src/main/java/com/ethk3/novaonepro/PositionCauseMatrixEngine.java": [
+        1740
+      ],
+      "app/src/main/java/com/ethk3/novaonepro/PreDrawFeatureEngine.java": [
+        1734
+      ],
+      "app/src/main/java/com/ethk3/novaonepro/RuleHealthMatrixEngine.java": [
+        1747
+      ],
+      "app/src/main/java/com/ethk3/novaonepro/SeedCauseExpansionEngine.java": [
+        1753
+      ],
+      "app/src/main/java/com/ethk3/novaonepro/ShadowHealthGateEngine.java": [
+        1749
+      ],
+      "app/src/main/java/com/ethk3/novaonepro/TeacherMatrixEngine.java": [
+        1729
+      ],
+      "app/src/main/java/com/ethk3/novaonepro/ThirdGuardMatrixEngine.java": [
+        1745
+      ]
+    },
+    "app/src/main/java/com/ethk3/novaonepro/LearningEngine.java": {
+      "app/src/main/java/com/ethk3/novaonepro/TeacherMatrixEngine.java": [
+        1456
+      ],
+      "app/src/main/java/com/ethk3/novaonepro/TeacherNumberMatrixEngine.java": [
+        1450
+      ]
+    }
+  },
+  "namespace": "com.ethk3.novaonepro",
+  "results": {
+    "manifest_entry": 27,
+    "manual_dynamic_or_offline_usage_review": 132,
+    "named_loader_or_downstream_review_runtime_guard": 11,
+    "static_path_from_manifest_entry": 1239
+  },
+  "unresolved_manifest_classes": []
+}

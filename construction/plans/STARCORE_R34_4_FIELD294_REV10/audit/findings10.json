@@ -1,0 +1,493 @@
+[
+  {
+    "id": "RT10-1",
+    "owner": "A07",
+    "wave": "W03",
+    "consumers": [
+      "A11"
+    ],
+    "evidence": "组件实测",
+    "source": {
+      "revision": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ApiParser.java",
+      "line": 1054,
+      "line_sha256": "a37c317d0196faa55f42b9aeb624de0bc22797c9cdb46fca7d4cccc7fc393eaf",
+      "blob": "8334d444f04938b45390bba6b6f676a0eb1818ce"
+    },
+    "contract": "star_runtime.md",
+    "change": "在去重前比较同源同期身份和十号排列。保留完全重复，同包冲突进入既有争议处理并保留两份原件。",
+    "acceptance": "latest/history 各重放 AB、BA、AA；AB 与 BA 均不得因顺序改变权威结果，AA 正常只入库一次。"
+  },
+  {
+    "id": "RT10-2",
+    "owner": "A07",
+    "wave": "W03",
+    "consumers": [],
+    "evidence": "组件实测",
+    "source": {
+      "revision": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+      "path": "app/src/main/java/com/ethk3/novaonepro/BinanceGameContract.java",
+      "line": 286,
+      "line_sha256": "2cc39935be244b82486baffdca0f187854fe09c874d80b618198e3b84f727e54",
+      "blob": "8bb10c24a7ae20253cc20e19f9535828b502b87c"
+    },
+    "contract": "star_runtime.md",
+    "change": "依输入类型逐字段校验完整十号排列并返回失败位置。",
+    "acceptance": "含非法第十一字段、重复或越界均被拒绝，正常字符串和数组原件通过。"
+  },
+  {
+    "id": "RT10-3",
+    "owner": "A07",
+    "wave": "W03",
+    "consumers": [],
+    "evidence": "组件实测",
+    "source": {
+      "revision": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ApiParser.java",
+      "line": 209,
+      "line_sha256": "2d37b4e6225cb8df29d7a417aa740c250bb739a1f1c52734d010e85aa56aaf78",
+      "blob": "8334d444f04938b45390bba6b6f676a0eb1818ce"
+    },
+    "contract": "star_runtime.md",
+    "change": "统一验证包装与解码顺序，按原接口合同兼容一层文本包装并限制大小。",
+    "acceptance": "同一合法原件使用已支持的四种包装得同一哈希；畸形、嵌套超界和空行有明确拒绝。"
+  },
+  {
+    "id": "RT10-4",
+    "owner": "A08",
+    "wave": "W03",
+    "consumers": [
+      "A10"
+    ],
+    "evidence": "组件实测",
+    "source": {
+      "revision": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+      "path": "app/src/main/java/com/ethk3/novaonepro/TimeSourceR811.java",
+      "line": 31,
+      "line_sha256": "95da78d0485ad871de396f49f4d781624a30338cf36c4bec34ba6d957c2d4299",
+      "blob": "066ada2691c661d924f325005c7795a28a640c91"
+    },
+    "contract": "star_runtime.md",
+    "change": "在既有时钟所有者内维护可恢复的隔离状态，持久化时钟重新取信所用的独立来源、观测与代次。",
+    "acceptance": "固定正负300001毫秒校正，核隔离、可信来源恢复和旧租约失效；既有截止后不得补作赛前冻结。"
+  },
+  {
+    "id": "RT10-5",
+    "owner": "A10",
+    "wave": "W03",
+    "consumers": [
+      "A11"
+    ],
+    "evidence": "源码及条件实测",
+    "source": {
+      "revision": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+      "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+      "line": 3409,
+      "line_sha256": "1ed656e6b22791e8ca089ed00b86465064ba76dfcc1013afd323742754fe98b1",
+      "blob": "4828af73786067f03fb89db83e1d18c96713bc40"
+    },
+    "contract": "star_runtime.md",
+    "change": "为仍合法的下一期沿用 S0 冻结所有者，检查同键、处理调度被拒，并在重复读或重启时补投。",
+    "acceptance": "在入库与 S0 调度间中断，期限内重放一次，期限后留漏因；正式 SHADOW/BET 和 S0 结果分别结算。"
+  },
+  {
+    "id": "STORE-01",
+    "owner": "A05",
+    "wave": "W02",
+    "consumers": [
+      "A30"
+    ],
+    "evidence": "Java/JNI 实测",
+    "source": {
+      "revision": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+      "path": "app/src/main/java/com/ethk3/novaonepro/StorageMaintenanceFileR82.java",
+      "line": 107,
+      "line_sha256": "dbd943b73247b4051590878cd5db5f0300ff307abadb75caf33733e890581385",
+      "blob": "10a9a76a5cdbb8e9fd7e499c4c360b83c3855887"
+    },
+    "contract": "star_storage.md",
+    "change": "先留下可恢复的重建意图，再生成临时库；按已有文件身份和校验阶段恢复。",
+    "acceptance": "在已生成库、未写旧 journal 时中断，业务原库保留，重启可恢复或重试。"
+  },
+  {
+    "id": "STORE-02",
+    "owner": "A05",
+    "wave": "W02",
+    "consumers": [
+      "A30"
+    ],
+    "evidence": "Java/JNI 实测",
+    "source": {
+      "revision": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+      "path": "app/src/main/java/com/ethk3/novaonepro/StorageMaintenanceFileR82.java",
+      "line": 147,
+      "line_sha256": "b624e0162b0ce31b64603a6ab15b6fb7ad17c32e55564fd13f0bde4313e72aa7",
+      "blob": "10a9a76a5cdbb8e9fd7e499c4c360b83c3855887"
+    },
+    "contract": "star_storage.md",
+    "change": "把已获授权的清理进度持久化，恢复时区分完成删除及来源不明的丢失。",
+    "acceptance": "unlink 成功后注入目录同步失败，重启清理幂等，下一次重建可进行；无授权/哈希错仍拒绝。"
+  },
+  {
+    "id": "STORE-03",
+    "owner": "A05",
+    "wave": "W02",
+    "consumers": [
+      "A14",
+      "A17",
+      "A30"
+    ],
+    "evidence": "原生实测",
+    "source": {
+      "revision": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+      "path": "app/src/main/cpp/report_native_cp4.c",
+      "line": 382,
+      "line_sha256": "45a75c3e0c2f2e050a4594bb962e3ed94a31eb459a481db38aecaf4a1c59bf31",
+      "blob": "62db12cd4c21428eab7df68508dbb2e5a311d832"
+    },
+    "contract": "star_storage.md",
+    "change": "分列训练文件逻辑字节、盘上分配以及原有预留，按同一单位进行容量准入。",
+    "acceptance": "在测试卷对比 stat 实际块数；小文件、稀疏文件、预算边界、旧版 CAS 读取均经过现有入口。"
+  },
+  {
+    "id": "STORE-04",
+    "owner": "A05",
+    "wave": "W02",
+    "consumers": [
+      "A15"
+    ],
+    "evidence": "源码条件",
+    "source": {
+      "revision": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+      "path": "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java",
+      "line": 56,
+      "line_sha256": "484bb10b4d69edb8dd235b5c9500405653ad2237be4b88a0fbb6d378341c2098",
+      "blob": "d9c7c5106f1deb3681347b14651196b739e7a414"
+    },
+    "contract": "star_storage.md",
+    "change": "对归档意图、请求文件、回执按既有键调和，可核对的已完成归档应恢复；不明请求隔离且允许其他合格表进展。",
+    "acceptance": "丢请求文件的有/无可核回执两种情况分别验，保留既有原件，其他归档与延期回放可前进。"
+  },
+  {
+    "id": "RS1",
+    "owner": "A21",
+    "wave": "W07",
+    "consumers": [
+      "A30"
+    ],
+    "evidence": "原 SQL 实测",
+    "source": {
+      "revision": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionTeachersCP12.java",
+      "line": 39,
+      "line_sha256": "6301cadfdd97a4fe946fb35c0a769edd68e0a6f6f6e9417cf1f49b4cbd32368d",
+      "blob": "38dfa92f6614d1a86f8aa115e72e4a80f5c419a6"
+    },
+    "contract": "star_research.md",
+    "change": "在 PIT 截止前按冻结身份有界遍历教师见证，失败后向更早见证续页；保留同一预测验证。",
+    "acceptance": "最新见证无效且较早见证合法时能找到后者，所有见证无效才待补，重启可续。"
+  },
+  {
+    "id": "RS2",
+    "owner": "A20",
+    "wave": "W07",
+    "consumers": [
+      "A21",
+      "A25"
+    ],
+    "evidence": "原 SQL 实测",
+    "source": {
+      "revision": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionTeachersCP12.java",
+      "line": 43,
+      "line_sha256": "19ffdc5c5aadab0bce62ae81e88ba061fca41b380fdb2e690ac6cf3d8f2ec1d0",
+      "blob": "38dfa92f6614d1a86f8aa115e72e4a80f5c419a6"
+    },
+    "contract": "star_research.md",
+    "change": "给历史冻结身份另配机制身份和去同源双亲条件，保留同机制模型集成的真实类别。",
+    "acceptance": "同一学习器的两个权重版本不能占两个跨机制席位；不同机制有合格见证时能被选，重读血缘和冻结。"
+  },
+  {
+    "id": "RS3",
+    "owner": "A26",
+    "wave": "W09",
+    "consumers": [
+      "A30"
+    ],
+    "evidence": "原 SQL 实测",
+    "source": {
+      "revision": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ImprovementStoreR31.java",
+      "line": 229,
+      "line_sha256": "9edbb5b7ddb911927cb1ceb812677116716536dd0e7161952d58b2702c69ad79",
+      "blob": "a1e3e4a1af5160b891ddc7ec0de8fc42bf300e61"
+    },
+    "contract": "star_research.md",
+    "change": "对固定前瞻窗保留待结算状态、同键欠账与可审计的后续版本；严格沿用赛前已冻结两臂。",
+    "acceptance": "末期越界时一臂暂未结算，补齐后自动复评且终判一次；永缺冻结保持拒绝。W04/A12 只提供已结算事件。"
+  },
+  {
+    "id": "RS4",
+    "owner": "A17",
+    "wave": "W06",
+    "consumers": [
+      "A18",
+      "A19",
+      "A30"
+    ],
+    "evidence": "源码条件",
+    "source": {
+      "revision": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
+      "line": 243,
+      "line_sha256": "60b380133e1aa123aa1564dc8a79e66062241b0e59574611f5c323b860bcebde",
+      "blob": "f30f0fdc775f2f23e2321101f11ff4e8cd5593a0"
+    },
+    "contract": "star_research.md",
+    "change": "把每次从头重读的训练输入核验切成可恢复的有界步骤，复用现有不可变 CAS、游标和预留。",
+    "acceptance": "慢读注入时已核前缀逐轮推进，恢复后优化器产生参数回执；替换输入时 CAS 拒绝。"
+  },
+  {
+    "id": "CH1",
+    "owner": "A24",
+    "wave": "W08",
+    "consumers": [
+      "A25"
+    ],
+    "evidence": "原组件实测",
+    "source": {
+      "revision": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchProvenanceGraphR30R1.java",
+      "line": 62,
+      "line_sha256": "05e44c1b276dae7869aeb4aeffe45d321fc1528ece4722542444a2b4d3acd211",
+      "blob": "bf5494cc73bea3c9041b4b6ae5add264c988b986"
+    },
+    "contract": "star_charts.md",
+    "change": "R14 持久节点与边以完整调用、阶段和来源原键区分，显示文字可截短。",
+    "acceptance": "两个前缀相同的策略在同期同位有两组各自六阶段，点选、哈希和结算来源各自正确。"
+  },
+  {
+    "id": "CH2",
+    "owner": "A23",
+    "wave": "W08",
+    "consumers": [
+      "A25"
+    ],
+    "evidence": "原查询及源码",
+    "source": {
+      "revision": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportObjectIndexR30.java",
+      "line": 129,
+      "line_sha256": "ccc6bb8645a244ecec3dee06daa2361c1b1c5ca702be67a222db24e7eab62cdc",
+      "blob": "709905dd51c5d2aeae8c976de980daf116adc7ed"
+    },
+    "contract": "star_charts.md",
+    "change": "读取图头的原 run、提交、ABI 和范围，版本不明保留历史身份。",
+    "acceptance": "覆盖升级仅有旧图头，新报告的当前等待原因保持未知，旧原因仅见于历史项。"
+  },
+  {
+    "id": "CH3",
+    "owner": "A02",
+    "wave": "W01",
+    "consumers": [
+      "A05"
+    ],
+    "evidence": "原组件实测",
+    "source": {
+      "revision": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+      "path": "app/src/main/java/com/ethk3/novaonepro/DirectoryCursorR31.java",
+      "line": 20,
+      "line_sha256": "7cfa8af9518eec7c49136f702855364045ba28441a93490a78f8b275f08c94c1",
+      "blob": "00de5a2ffc40f3d262b2575620186481ad74fb90"
+    },
+    "contract": "star_charts.md",
+    "change": "报告启动按既有请求索引或有界可续枚举调度，区分交互请求与维护清理的预算。",
+    "acceptance": "覆盖4096/4097条目、重启、取消及三个连续交互导出；保留有效进行中 job 并重读导出原件。"
+  },
+  {
+    "id": "CH4",
+    "owner": "A03",
+    "wave": "W01",
+    "consumers": [],
+    "evidence": "原函数及顺序",
+    "source": {
+      "revision": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
+      "line": 531,
+      "line_sha256": "189d26b8a637858a3ce337b1ff7baace87365a0351d534100abe432e7bc06404",
+      "blob": "a4773196c9ddef58660be25f1d88ea3bea73d79f"
+    },
+    "contract": "star_charts.md",
+    "change": "R27 比较摘要随已核验成功 job 单调发布，对当前任务记录上一个已发布任务 ID。",
+    "acceptance": "A 成功、B 失败、C 成功，C 比较 A；重试 B 不回退基线，双版本摘要分别可读。"
+  },
+  {
+    "id": "CH5",
+    "owner": "A24",
+    "wave": "W08",
+    "consumers": [
+      "A25"
+    ],
+    "evidence": "原几何及源码",
+    "source": {
+      "revision": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
+      "line": 29,
+      "line_sha256": "74caaec04c8eecc9c6d838413a097f00f4a5b422a95db29d2c5dd8cb325e65e7",
+      "blob": "077248a527c8fecfc1f5fba984034b93d6b25b46"
+    },
+    "contract": "star_charts.md",
+    "change": "R03 在图协议实际产出有样本支持的有向边，保留四滞后张量并区分零关联与无证据。",
+    "acceptance": "对无连续期、单跨位信号、正负关联和不同 lag，分别读回样本、边、点击及实际研究消费。"
+  },
+  {
+    "id": "QA1",
+    "owner": "A02",
+    "wave": "W01",
+    "consumers": [],
+    "evidence": "读回器实测",
+    "source": {
+      "revision": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+      "path": "tools/r342/report_ui_driver.py",
+      "line": 248,
+      "line_sha256": "0eaf455d1015470f93a77c225912ae430ddd3be84745d9518ba91a8b32b467c6",
+      "blob": "8856d05697c44b95300c816d0d3fd003cccdbe30"
+    },
+    "contract": "star_release.md",
+    "change": "复用原冻结目录，严格比较检查、矩阵、图表、指标及章节的身份集合与字段。",
+    "acceptance": "正式96项、19种矩阵正例通过；少项以未知项填平或重复一种矩阵均失败；原件如实为空可导出。"
+  },
+  {
+    "id": "QA2",
+    "owner": "A13",
+    "wave": "W04",
+    "consumers": [
+      "A30"
+    ],
+    "evidence": "签发采样段实测",
+    "source": {
+      "revision": "34a22825b42d84c842495313d0a7985f1c6f70f1",
+      "path": ".github/vivo-295-regression.py",
+      "line": 95,
+      "line_sha256": "4ae38ffce8b8c3dfa7f4d82a4777dac7eab3c52a984e5dfbdad462be99814190",
+      "blob": "18858a99961c8274e3bfe67cd3bb94804121cc2b"
+    },
+    "contract": "star_release.md",
+    "change": "签发采样判断同次生命期内可解释的业务推进，记录失败的网络尝试与受控正常结算各自的结果。",
+    "acceptance": "空 XML、旧进程和无进展均不能签本次后台成功；受控正常开奖闭环单独通过。"
+  },
+  {
+    "id": "QA3",
+    "owner": "A01",
+    "wave": "W01",
+    "consumers": [
+      "A30",
+      "A31"
+    ],
+    "evidence": "签发图核证",
+    "source": {
+      "revision": "34a22825b42d84c842495313d0a7985f1c6f70f1",
+      "path": ".github/workflows/field-296.yml",
+      "line": 149,
+      "line_sha256": "f2477e7d4eaae09616568d74e9a0f0e45d48040561354fd3b7b86c7df84891b7",
+      "blob": "f7dd718f9a6bfc550f8207272dca45d056db280f"
+    },
+    "contract": "star_release.md",
+    "change": "使发布依赖同一候选身份的本批必要验收作业，显式检查跨批验证状态与原件身份。",
+    "acceptance": "跨批尚在运行、取消、失败、哈希不一致时均不签发；同身份各必需作业通过后下载核包。"
+  },
+  {
+    "id": "QA4",
+    "owner": "A23",
+    "wave": "W08",
+    "consumers": [
+      "A24"
+    ],
+    "evidence": "原 SQL 实测",
+    "source": {
+      "revision": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixRegistryStoreR30.java",
+      "line": 56,
+      "line_sha256": "a2e75f1150077a95c21afe273c2057855eefc30db4e91a6b9b763f4add57e8ff",
+      "blob": "3164a63ddc00f9aed62d9ecee289beab1aefeaf5"
+    },
+    "contract": "star_release.md",
+    "change": "把实际使用的多来源矩阵哈希绑定到提案、子代及消费版本，并在原事务幂等落库。",
+    "acceptance": "两来源加一份未用同 run 矩阵，全部真来源均可回读，未用矩阵不获消费回执。"
+  },
+  {
+    "id": "LP1",
+    "owner": "A15",
+    "wave": "W05",
+    "consumers": [
+      "A19",
+      "A22"
+    ],
+    "evidence": "原 Java 实测",
+    "source": {
+      "revision": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+      "path": "app/src/main/java/com/ethk3/novaonepro/DeepFeatureEngine.java",
+      "line": 52,
+      "line_sha256": "8864c14074a23c2720b4b208a717ba2e49a695c7b506bf812ad98567afe3849b",
+      "blob": "fcb3dc6ee33fe3915675e31133b554c151d65700"
+    },
+    "contract": "LEGACY_ROUTES.md",
+    "change": "给旧深度特征输入加可复算的冻结前缀，去重复、验完整排列、保全同键冲突。",
+    "acceptance": "基线不变时在后方加入未来开奖不能改变任何特征和输入摘要；重复、冲突、十个1均有单独验证。"
+  },
+  {
+    "id": "UI1",
+    "owner": "A25",
+    "wave": "W08",
+    "consumers": [],
+    "evidence": "原 SQL 实测",
+    "source": {
+      "revision": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+      "path": "app/src/main/java/com/ethk3/novaonepro/HistoryActivity.java",
+      "line": 79,
+      "line_sha256": "2cd3fed4713704cbfa4eab6d6866d87c8df13ffc864fa2955aac8fb039538d7a",
+      "blob": "e5f39ef4817df73d203425740c6136fe80b33bbf"
+    },
+    "contract": "LEGACY_ROUTES.md",
+    "change": "历史页记录刷新上界并按稳定期号游标分页，读 pageSize+1 判定下一页。",
+    "acceptance": "恰好60期、读页间新增开奖、返回、旋转、并发回补均不静默重叠或虚报还有一页。"
+  },
+  {
+    "id": "REF1",
+    "owner": "A12",
+    "wave": "W04",
+    "consumers": [
+      "A17"
+    ],
+    "evidence": "原 helper JVM 实测",
+    "source": {
+      "revision": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+      "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+      "line": 15388,
+      "line_sha256": "c496fa676c139147c3675f6c1aa8a8da9f0281fb916124e2e22d9a46e7e19327",
+      "blob": "4828af73786067f03fb89db83e1d18c96713bc40"
+    },
+    "contract": "star_reflection.md",
+    "change": "把反射查找和目标执行分离，目标实际执行抛出时返回真实失败并交给原有幂等业务重试。",
+    "acceptance": "目标产生副作用后抛错，本次只调用1次且返回目标失败；公有、非公有、缺失三类分开。"
+  },
+  {
+    "id": "REF2",
+    "owner": "A17",
+    "wave": "W06",
+    "consumers": [
+      "A19"
+    ],
+    "evidence": "签名核对",
+    "source": {
+      "revision": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+      "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+      "line": 15309,
+      "line_sha256": "94a9e6c01c1ba1ad88ccc2790768ce7acff9d2750377d9e67f3ef01c813ee80d",
+      "blob": "4828af73786067f03fb89db83e1d18c96713bc40"
+    },
+    "contract": "star_reflection.md",
+    "change": "在既有学习所有者接入确实支持的冻结输入和签名，尊重现有隔离策略，验证必要副作用来自唯一 owner。",
+    "acceptance": "五个不匹配的旧签名不能计作训练；正式入口有合格输入时读回一次真实训练、模型和反馈。"
+  }
+]

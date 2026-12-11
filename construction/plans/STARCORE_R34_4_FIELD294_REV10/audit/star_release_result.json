@@ -1,0 +1,30 @@
+{
+  "reportFixture": {
+    "complete-identity": "VERIFIED_ANDROID_SAF_ZIP",
+    "replaced-check-id": "VERIFIED_ANDROID_SAF_ZIP",
+    "duplicate-matrix-kind": "VERIFIED_ANDROID_SAF_ZIP",
+    "missing-check": "CHECK_CATALOG_COUNT"
+  },
+  "signingFixture": {
+    "emptyParsedPrefs": {
+      "init": null,
+      "stage": null,
+      "counts": null,
+      "outcomes": null,
+      "transport": []
+    },
+    "publishNeeds": "build-and-test"
+  },
+  "matrixAttributionFixture": {
+    "fixtureReferencedRuns": [
+      "runA",
+      "runB"
+    ],
+    "observedAsConsumed": [
+      "INVARIANCE",
+      "STUDENT_ERROR"
+    ],
+    "secondRunOmitted": true,
+    "twoKindsAttributedFromFirstRun": true
+  }
+}

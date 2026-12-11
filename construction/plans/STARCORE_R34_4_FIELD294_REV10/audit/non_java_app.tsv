@@ -1,0 +1,184 @@
+path	git_blob	wave	required_check
+app/build.gradle	e290f34e2a34de4b82924518bdef5703f1acf88f	W01/W10	构建/混淆/生成配置；核实际变体依赖与发行身份
+app/build/generated/r967/semantic_manifest.json	af4a95659b1ded78a89fda7948bc0abdf3e9ee45	W01/W10	构建/混淆/生成配置；核实际变体依赖与发行身份
+app/lint-baseline.xml	586aab4a251975eb927cf2798672b5d38f6217da	W01/W10	构建/混淆/生成配置；核实际变体依赖与发行身份
+app/lint.xml	ed2383e2323ee103c3ee83c6ae7fc58ffc9d5725	W01/W10	构建/混淆/生成配置；核实际变体依赖与发行身份
+app/proguard-rules.pro	d122a021ba47be4324c885582252b04aa0798ae0	W01/W10	构建/混淆/生成配置；核实际变体依赖与发行身份
+app/src/androidTest/AndroidManifest.xml	8262bb4f91168e2d103769939e638be40381a389	W10	原工程测试数据；验证对应测试实际消费
+app/src/androidTest/assets/r30_report_003_critical_schema.json	cd0de8c42e77911e4b1a5a518f87bea2fb949d96	W05/W07	模型、种子及元数据；核资产哈希并由实际选择/报告/训练/回放消费者解码
+app/src/androidTest/assets/r341/fragmented-original.db.gz	ffc1b5a2c62268bfee3952f14affc420e0576516	W05/W07	模型、种子及元数据；核资产哈希并由实际选择/报告/训练/回放消费者解码
+app/src/androidTest/assets/su1_atom_parity.txt	37c45ecef5e8fac85df3500ea985123ebcf29034	W05/W07	模型、种子及元数据；核资产哈希并由实际选择/报告/训练/回放消费者解码
+app/src/androidTest/assets/su1_grammar_parity.txt	bc158da05cb7f3cf9469ae4eaabb1c457eea8352	W05/W07	模型、种子及元数据；核资产哈希并由实际选择/报告/训练/回放消费者解码
+app/src/androidTest/assets/su1_preview_v1.json	e3e992df5451206d2865c39ac9438e42df889d15	W05/W07	模型、种子及元数据；核资产哈希并由实际选择/报告/训练/回放消费者解码
+app/src/androidTest/assets/su1_preview_v2.json	4d562b830d8143f0dcc72d4e72278eee18b0a65a	W05/W07	模型、种子及元数据；核资产哈希并由实际选择/报告/训练/回放消费者解码
+app/src/androidTest/assets/su1_preview_v3.json	53e0ff7808cf27b328f6cbb5d43f35792d533fc3	W05/W07	模型、种子及元数据；核资产哈希并由实际选择/报告/训练/回放消费者解码
+app/src/androidTest/assets/su1_preview_v4.json	57ff78edf97e29c89130b63d804d720d49931491	W05/W07	模型、种子及元数据；核资产哈希并由实际选择/报告/训练/回放消费者解码
+app/src/androidTest/assets/su1_relgraph_parity.json	04cb96d332b65594177d957a5337e95197ac0980	W05/W07	模型、种子及元数据；核资产哈希并由实际选择/报告/训练/回放消费者解码
+app/src/androidTest/assets/su1_training_parity.json	9df42a4712e4dddecf0a7ceb4e341e07981d3ddc	W05/W07	模型、种子及元数据；核资产哈希并由实际选择/报告/训练/回放消费者解码
+app/src/main/AndroidManifest.xml	8b81be6673d3d5a6c218b71940a5c6492cdb719c	W01/W04	清单/应用契约；由系统重开原组件、权限、提供方
+app/src/main/assets/cp4_atom_registry.jsonl	0858d73f3b4a92dc94ef8372eb16020200039a7c	W05/W07	模型、种子及元数据；核资产哈希并由实际选择/报告/训练/回放消费者解码
+app/src/main/assets/cp4_catalog_manifest.json	c9594929b7531146f5238db6e55c1b5c8fa41d13	W05/W07	模型、种子及元数据；核资产哈希并由实际选择/报告/训练/回放消费者解码
+app/src/main/assets/diagnostics/construction-CARDS_299.json	e5fd45de295e33f624b699cdf9952091dfdfef84	W05/W07	模型、种子及元数据；核资产哈希并由实际选择/报告/训练/回放消费者解码
+app/src/main/assets/diagnostics/construction-DETECTIONS_166.csv	885b50aadcbd875e4fe38b6d814453f588d88244	W05/W07	模型、种子及元数据；核资产哈希并由实际选择/报告/训练/回放消费者解码
+app/src/main/assets/diagnostics/construction-REQUIREMENTS_1832.csv	e60028c6e79f2735ea776a537bd8c6b2c8f64e44	W05/W07	模型、种子及元数据；核资产哈希并由实际选择/报告/训练/回放消费者解码
+app/src/main/assets/diagnostics/construction-TEST_CASES_328.csv	45a635abfa5d55442e632c008e331b10cdeeb31e	W05/W07	模型、种子及元数据；核资产哈希并由实际选择/报告/训练/回放消费者解码
+app/src/main/assets/history_seed.csv.gz	74b7265b957214175ec6c8fd9dc8efcdc47e8be9	W05/W07	模型、种子及元数据；核资产哈希并由实际选择/报告/训练/回放消费者解码
+app/src/main/assets/r27/golden_512.bin	6cc8665ec32cdea0edc8ec7be210c4010115dfd8	W05/W07	模型、种子及元数据；核资产哈希并由实际选择/报告/训练/回放消费者解码
+app/src/main/assets/r29/legacy_preservation.json	869b1c9d5b2101ff1dd2728e7057d2361196cd81	W05/W07	模型、种子及元数据；核资产哈希并由实际选择/报告/训练/回放消费者解码
+app/src/main/assets/r925_software_audit.txt	d75a2036dda5c8c6fc73c634c4297afffecd2c9e	W05/W07	模型、种子及元数据；核资产哈希并由实际选择/报告/训练/回放消费者解码
+app/src/main/assets/r952/modules/base_registry.json	c6e00557e8746753400d78aa4071487083a170c8	W05/W07	模型、种子及元数据；核资产哈希并由实际选择/报告/训练/回放消费者解码
+app/src/main/assets/r952/modules/certificate.json	1ffdea86781449f2bae1dad80af0fc313808058a	W05/W07	模型、种子及元数据；核资产哈希并由实际选择/报告/训练/回放消费者解码
+app/src/main/assets/r952/modules/evolution.json	e0cb4b5a88b4134ea579d7dc2f67ad33d8226372	W05/W07	模型、种子及元数据；核资产哈希并由实际选择/报告/训练/回放消费者解码
+app/src/main/assets/r952/modules/model.json	86e4304b6b83acb072f9cf70fcc912255af3ce70	W05/W07	模型、种子及元数据；核资产哈希并由实际选择/报告/训练/回放消费者解码
+app/src/main/assets/r952/modules/pit.json	e5f3f52547dce0d4b5f0c8646725a4206cab464b	W05/W07	模型、种子及元数据；核资产哈希并由实际选择/报告/训练/回放消费者解码
+app/src/main/assets/r952/modules/research_creation.json	753cca1e3e528ebf8f62ddcb1c2295653ee8cb29	W05/W07	模型、种子及元数据；核资产哈希并由实际选择/报告/训练/回放消费者解码
+app/src/main/assets/r952/modules/runtime.json	0764fdabf58242d1e0dff74f87eeb310d4d1e732	W05/W07	模型、种子及元数据；核资产哈希并由实际选择/报告/训练/回放消费者解码
+app/src/main/assets/r952/modules/ui.json	4a123feebf73c1ac1cf9a76903e5ea0ead043f28	W05/W07	模型、种子及元数据；核资产哈希并由实际选择/报告/训练/回放消费者解码
+app/src/main/assets/r952/modules/world.json	d70e2272695d13d15c00963b5815d38500976ce2	W05/W07	模型、种子及元数据；核资产哈希并由实际选择/报告/训练/回放消费者解码
+app/src/main/assets/research/cp4_molecule_seeds.jsonl	5dd6de9d075ed148ab74ecf841eb659e9ae82586	W05/W07	模型、种子及元数据；核资产哈希并由实际选择/报告/训练/回放消费者解码
+app/src/main/assets/research/r967_history/R908_125_algorithms.tsv	e42992e031c2c45099d1622b5a8f4f194a9d5982	W05/W07	模型、种子及元数据；核资产哈希并由实际选择/报告/训练/回放消费者解码
+app/src/main/assets/research/r967_history/original_manifest.json	8b4642efe27b1f9c0756162113f63181f1bfa23f	W05/W07	模型、种子及元数据；核资产哈希并由实际选择/报告/训练/回放消费者解码
+app/src/main/assets/strategy_su1/atom_catalog_lifted.json	fb1243352d14675673ea9738c1f1f73a92321f66	W05/W07	模型、种子及元数据；核资产哈希并由实际选择/报告/训练/回放消费者解码
+app/src/main/cpp/CMakeLists.txt	09a0e64207e91f84667974836d2fa6dbba6d3a1e	W01/W02	JNI、快照及读回；对应 ABI 的已签包执行真实导出/恢复
+app/src/main/cpp/report_native_cp4.c	62db12cd4c21428eab7df68508dbb2e5a311d832	W01/W02	JNI、快照及读回；对应 ABI 的已签包执行真实导出/恢复
+app/src/main/cpp/storage_checkpoint_r31.inc	33194f7361ea76264f8ea6be74f515749f6d82a7	W01/W02	JNI、快照及读回；对应 ABI 的已签包执行真实导出/恢复
+app/src/main/cpp/storage_maintenance_r82.inc	97501fd9ea24e081305ed717a30ac90d0c0880bf	W01/W02	JNI、快照及读回；对应 ABI 的已签包执行真实导出/恢复
+app/src/main/cpp/vendor/DEPENDENCY_LOCK.json	7b9b50f6789a2dc1b46b2e49a1b9d03f7a82aea8	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/sqlite3.c	0644a39f8734fdef1506609af760147454e15389	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/sqlite3.h	c91b81c08f55c362db136d3b0c123b8c03021423	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/sqlite3ext.h	cad1a2a0016041b2c400bf0f350a88489c6dcd16	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/COPYING	ecbc0593737be657aef92e3adcf3bcbd6fdb812e	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/LICENSE	75800288cc243f164b9d130f125e2ffae28f8e39	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/VENDOR_SELECTION.json	11d7ce9fdbbbf70b05c24963fab41e87c0710bd5	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/common/allocations.h	5e8995501090fd631c0773e2c5ec233e7acc05e6	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/common/bits.h	f452f0889142cb0db6c4db8b74dfc34f5343a22e	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/common/bitstream.h	3b7ad483d9e978537679e8b00796ba169295dfe7	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/common/compiler.h	1f7da50e6da9fb6269cb56550a12271938759dc1	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/common/cpu.h	3f15d560f0ccf9b9aa259a4c080bb04e6359d4aa	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/common/debug.c	9d0b7d229c14ca63dc365c53b2089570ae958e43	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/common/debug.h	4b60ddf7f51e779fb17b843ffeca41579664d4ae	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/common/entropy_common.c	e2173afb0a8b0c8c070033ac404f830157c27c6a	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/common/error_private.c	7e7f24f6756535cf379251987e49421a2341df5e	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/common/error_private.h	9dcc8595123cd70c8e3a7808ab36da8402141d08	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/common/fse.h	b6c2a3e9ccc762ebdcb8986ffeb5ce46e77a1c80	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/common/fse_decompress.c	c8f1bb0cf23363354af1cf3b33bb46e1993cbe0a	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/common/huf.h	4b142c4f996c1f9cc77d38270091f5948d049aa2	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/common/mem.h	e66a2eaeb27c7ec80def54bd4dee50c48ecf308d	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/common/pool.c	3adcefc9a50aedbbaacef5fa43277ddb6109b435	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/common/pool.h	f39b7f1eb99e7f90485746df68275acfb93c959e	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/common/portability_macros.h	860734141dfbd934ea104aae98b6e7675e8b8ffb	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/common/threading.c	25bb8b981042d8637df0d4eb45100f85487e4aad	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/common/threading.h	e123cdf14a3344a3d9e1c14f2cae9063c4b6f96f	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/common/xxhash.c	052cd522824b1eb0fa04d5d87e3c27fdc8e069a3	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/common/xxhash.h	b6af402fdf4c9a39207974448a0525e20631c115	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/common/zstd_common.c	3f04c22abf6cc331c63e7ea926a456b74b205e3e	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/common/zstd_deps.h	8a9c7cc5313ad8c507f456e43f2b3afaad374673	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/common/zstd_internal.h	2789a359122ca704c7c60f826a4147426980bc16	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/common/zstd_trace.h	d8eec100758fa4ade9e502e77c1e1a8c58026304	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/compress/clevels.h	c18da465f3211bd915ef791a7ab7c5ec54192928	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/compress/fse_compress.c	1ce3cf16ac10c09c3e0a1fb09d0c65e290d508a5	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/compress/hist.c	4ccf9a90a9ead81993135c13ee23a0a2d7cb9bf5	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/compress/hist.h	bea2a9ebff1325e47e19d5e93f794f6e87715c20	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/compress/huf_compress.c	ea000723209f97ef87d8e4191bc42ec22dc6ee25	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/compress/zstd_compress.c	d928b1d3ee33a5cb968ffd3a730f5080ea647a8a	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/compress/zstd_compress_internal.h	ca5e2a4c5bf6fef724ee89d01204952ff8c37839	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/compress/zstd_compress_literals.c	06036de5da59a6199cfb396176d5aa0ebb8b3fb1	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/compress/zstd_compress_literals.h	b060c8ad21875a93f4ee996fd9fc9ed39ac341c1	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/compress/zstd_compress_sequences.c	7beb9daa603993aebc4add3dd81a0dcbedab57f1	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/compress/zstd_compress_sequences.h	4be8e91f248451b7b760a3e30fabceaf28c4d52f	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/compress/zstd_compress_superblock.c	6f57345be62c31ccda488ab36ae79d4d1e1cfa30	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/compress/zstd_compress_superblock.h	8e494f0d5e6477007821c6cb5514d2878971cf05	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/compress/zstd_cwksp.h	77518002d006b3d4520fbbbbb6cb016d7e901eca	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/compress/zstd_double_fast.c	1a266e7d955f7533640f738311d1711d996f0b27	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/compress/zstd_double_fast.h	cd562fea8ef6bbbd7b065ec8b1430ec838eb79e0	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/compress/zstd_fast.c	ee25bcbac8d8eb3881ff33b17a30aef85a6b961e	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/compress/zstd_fast.h	216821ac33bf2f662d642d306fbeea9d7de7a0ee	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/compress/zstd_lazy.c	272ebe0ece7d9ceecaaa22a7ce0f067aa483c99b	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/compress/zstd_lazy.h	bd8dc49e64c23a1d3ce0283189fd4836ef77cbcc	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/compress/zstd_ldm.c	070551cad818ddffbf86b165894c82d63d6ba262	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/compress/zstd_ldm.h	42736231aa8d84211d0ee29088b0f319a3b6ad06	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/compress/zstd_ldm_geartab.h	ef34bc5c92314c19d70c7bf38ad843d27fa74b09	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/compress/zstd_opt.c	3d7171b755bde44cf324fb31d4a791e8554f268a	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/compress/zstd_opt.h	756c7b1d0c5d748b0e4f3532f29ad421fe386c41	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/compress/zstd_preSplit.c	d820c20ac24debf5e2877e217e143339862ea74f	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/compress/zstd_preSplit.h	b89a200dccd073d203418a6365b4c31800e5fad6	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/compress/zstdmt_compress.c	0f1fe6d74697f879c328bd3bb9283e890a4152df	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/compress/zstdmt_compress.h	91b489b9cb4f12df6a60728d22190a6e10751cc2	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/decompress/huf_decompress.c	f85dd0beea060e3358099b94e5bd39d480e3a2cd	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/decompress/zstd_ddict.c	309ec0d03642a1372aa9130eed51bc56d9d67ab5	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/decompress/zstd_ddict.h	c4ca8877a077c84d97c095481175f12de03860db	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/decompress/zstd_decompress.c	9eb98327ef3b3d177c2137be5d3d10a372bc10d9	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/decompress/zstd_decompress_block.c	862785a49c6853024d17df57c658c18566e56029	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/decompress/zstd_decompress_block.h	ab152404ba057a2e22abd669951a435e6b3fddc9	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/decompress/zstd_decompress_internal.h	e4bffdbc6cf219c0cf1f205bd80328e8cbc5138c	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/zdict.h	599b793013ba97745d61dfb62a710da16ae7c86c	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/zstd.h	b8c0644a7ec6533916e06aa8392a2727cbe55573	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/cpp/vendor/zstd/lib/zstd_errors.h	8ebc95cbb2ab882027a3e6cc92cdd5abc1a0dee4	W01/W02	固定依赖与许可证；维持原锁定版本和原生测试
+app/src/main/res/anim/fade_in.xml	06be1ae12476e69b28af69e7924006768188ca46	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/anim/fade_out.xml	53061830b96550c734435acf0592021c962412de	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/anim/fade_slide_in.xml	d43d9324cf42f07007a6cf36e1625dc09630052b	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/anim/fade_slide_out.xml	da6befe22462094199bbc4a57c0373dab001558b	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/drawable/bg_accent_bar.xml	b406cba8d28522ab764f70680fdac38e57d6f8a9	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/drawable/bg_app_canvas.xml	a774fff3a8b18c98a492b047c99ff21c611cda4d	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/drawable/bg_card.xml	8752a9efb9ba98e133bc9af19ac79b50c2545608	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/drawable/bg_card_compact.xml	9840146d9b15548233d8d721ea5bddefd68f0bf3	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/drawable/bg_chip_info.xml	606cbcd54751658a17220fcbc68c3f10a5649a38	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/drawable/bg_chip_success.xml	3cea84bdadaf6782ca2be4a642f60f8b1a563df7	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/drawable/bg_console.xml	0d052596ef92adc8e4e1596bd62ca7f3403a821e	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/drawable/bg_divider.xml	d07f26032629d2d751f6f71dc9f68146d33bf90d	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/drawable/bg_hero_card.xml	ce6ca1080238e3de4c73f8ef3c236ca2f6627c69	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/drawable/bg_history_row.xml	72ce57f624e13368ee5e04c86258550b1fd17a70	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/drawable/bg_launch_screen.xml	df18de7242421c978e8eb01b576c1eede6b49693	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/drawable/bg_metric_danger.xml	b633a8d86d73274492ba9cc8e9251ed02e1600d5	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/drawable/bg_metric_info.xml	7f7466c83c20e3353f281836d40f56919b7e41f6	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/drawable/bg_metric_neutral.xml	0ca40d2200583ff4f0efbfaf049fe22c2ba498e4	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/drawable/bg_metric_warn.xml	03239c08134389ebee555ab88ab947d74855c272	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/drawable/bg_reason_row.xml	0a89fb3f028d7a88219bcd42b3073253cb8d19ec	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/drawable/ic_app_nova.xml	1b5d8f07612e816efa87a417157d793199c32cf5	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/drawable/ic_backtest.xml	68df49435c5e30ddce0e3da80888d2c717a994c7	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/drawable/ic_draw.xml	f709b513a16acaf5a3ddc32ed434bb7624f2252c	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/drawable/ic_edge.xml	df0c35bde7203ac0272c540fa4d568357a3f950a	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/drawable/ic_evidence.xml	b5fdd12de84ea77e98ca70f1d3226b96b85b7f74	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/drawable/ic_gate.xml	b09c5e53adc78bf7106b025b0f8edec861fa1844	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/drawable/ic_history.xml	47975f1f25dbfca0b8d07e977583bd34b39bf02f	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/drawable/ic_launcher_foreground.xml	00f128058bdac946b13ed57ab48da58de248333d	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/drawable/ic_notification_nova.xml	dc5f09e54a209e4a65623f7c800c9c3db1608cbe	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/drawable/ic_probability.xml	dc6108d91cfc259935bbd2b42ed48e92d3dd03f0	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/drawable/ic_reason.xml	665b1f5b6e68ffc1423903073bf49eb79ae28366	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/drawable/ic_refresh.xml	f71db098cd572cae337e29c4018b6028697ce0e1	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/drawable/ic_service.xml	c20d21f3d91022f594dc225105612928c3c2715e	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/drawable/ic_start.xml	cbd53b424c79eb5ef1ec1170dfe9db7c5e2c571b	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/drawable/ic_stats.xml	97582f983d84da1786447879b73a0b5c5bf77452	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/drawable/ic_stop.xml	da6f02616f953a1a95259ebad5055e473f3c1089	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/drawable/ic_target.xml	74bd806496014009450e842d0560e6ddf0a153fb	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/drawable/selector_button_danger.xml	60141989a96d6a32b57f98d60e9e7dc387827465	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/drawable/selector_button_primary.xml	5219e60e057437311db9bc64dda90ba8b4de4340	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/drawable/selector_button_quiet.xml	944ab6ffd76e49a64eeecf51ca19ba84c1f94d2f	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/drawable/selector_button_secondary.xml	5b748760bc5c20904847cbbf39f7bee1ada63720	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/layout-sw600dp/activity_main.xml	3d9bbb5cfb402a6a93219dfc6dbf9d937d96fc90	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/layout/activity_diagnosis.xml	4176ed63825c4812d26f0f8e0be658fdc2d4e854	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/layout/activity_history.xml	9aeae929effd8601ba60fb7ed5332fda5163c9ed	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/layout/activity_main.xml	3d9bbb5cfb402a6a93219dfc6dbf9d937d96fc90	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/layout/row_diagnostic_state_r906.xml	e31eb78f3217b2130cec96cb96daa35aa83575eb	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/layout/row_history.xml	1c308e16de5a315ca4ba04ca1892c2d2e14049c6	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/layout/row_reason.xml	3fb1d48d0ed413a1c2fe1a37514caa537bea03d0	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/layout/row_why_truth_r906.xml	fffc28b10b029f5c18893aeb8ced39bba1cce85b	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml	4719eea16eaf24a5c25e7f59c353f4de1165e7cb	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml	4719eea16eaf24a5c25e7f59c353f4de1165e7cb	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/mipmap-anydpi-v33/ic_launcher.xml	4719eea16eaf24a5c25e7f59c353f4de1165e7cb	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/mipmap-anydpi-v33/ic_launcher_round.xml	4719eea16eaf24a5c25e7f59c353f4de1165e7cb	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/mipmap-anydpi/ic_launcher.xml	00f128058bdac946b13ed57ab48da58de248333d	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/mipmap-anydpi/ic_launcher_round.xml	00f128058bdac946b13ed57ab48da58de248333d	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/values-night/colors.xml	2585f56d383b51d9586da9dd481f48e854230a90	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/values-night/legacy_template_colors.xml	9c45957766174e582dbbb1558d5d5087cc696c67	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/values-v21/styles.xml	d1c370ba281275267e865a8c43f6da3b065001eb	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/values-v23/styles.xml	e717f781139330bfdfd6656165b89647b6f8a692	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/values/colors.xml	33e9fd645f32b5115fa74a5902562db317423ef9	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/values/dimens.xml	f4e272f00ef2878d483d5b6ba482211f52323692	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/values/ic_launcher_background.xml	8eddae0cf2a7744168296e898ee5dc8d117d57b8	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/values/legacy_template_colors.xml	9c45957766174e582dbbb1558d5d5087cc696c67	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/values/strings.xml	15e564fb5f6732a7e85f30198e8b71ca6697e3a2	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/values/styles.xml	6b0733eddeabed623f38d63f04b10603bdfe5a79	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/main/res/xml/network_security_config.xml	683208ffda765ff9d68c5dc665fc017fe9f5bbdc	W01/W08	既有资源界面；按资源 ID 对应真实页面/入口前后读回
+app/src/test/resources/r30-repair-legacy-v1.bin	7f7a97fbf63487ae9248b57b68330bd2ce41d173	W10	原工程测试数据；验证对应测试实际消费
+app/src/test/resources/r30-repair-legacy-v1.json	e2479958e176cb54a43456e8d11c6114b28a209e	W10	原工程测试数据；验证对应测试实际消费
