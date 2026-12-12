@@ -2499,6 +2499,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "8e314f94d32cbf1ef71430261b8adc58a1f76a204beece0e679c28db50d7c0ba",
+      "before_role": "NUMERIC",
+      "before_sha256": "46fa153748f9befe6b203be595a1aab1d5567fef4f3d5b8f96ea570208d1d61f",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/AtomCatalogImportCP12.java",
+      "rationale": "REV24 W06 Keep best epoch moments in CP9 checkpoint v3 and resume the original pinned atom importer with bounded bulk reads and exact SQL comparisons",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "983e5d7e8fffc6fc83cfd1c2d01115883c721aef64946641cab0ae2170ba0ffe",
       "before_role": "NUMERIC",
       "before_sha256": "2039ae9ad690a31fa851c80e816c1951b64f04988afb2d96a48cf9de7a6d0114",
@@ -2562,11 +2571,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "364673f0e881081974abaf667bbb808f0ed7de9aca4356f2f117850a385e05b3",
+      "after_sha256": "a7475c146e38b6cd500c34f525d730b3cfb8b94ca15b5642bd45e118e440aa65",
       "before_role": "NUMERIC",
       "before_sha256": "96c9b80b9b5510c555492301ac467da65bd0593c04101bb0b9bf99142e4e1ee7",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentTrainerCP9.java",
-      "rationale": "REV24 W06 Pair immutable CP9 training seeds, restore rolling history selection and wake five learners on verified catalog changes",
+      "rationale": "REV24 W06 Keep best epoch moments in CP9 checkpoint v3 and resume the original pinned atom importer with bounded bulk reads and exact SQL comparisons",
       "reviewer": "Codex REV24"
     },
     {
@@ -2721,6 +2730,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/MutationGraphCP12.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification. R344-032 validate original primary and secondary manifests against their own registered closure before building the child manifest and on staged proposal replay.",
       "reviewer": "STARCORE B07 REV4"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "cb8f3512e2f639562a83e4e0b0283555cb84fe60205d0376b744b65c9b685c0d",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/OptimizerR24.java",
+      "rationale": "REV24 W06 Keep best epoch moments in CP9 checkpoint v3 and resume the original pinned atom importer with bounded bulk reads and exact SQL comparisons",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7241,7 +7259,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "f9a016eea39b82c12c13d2049228366a5cfccaf1138ffc8c1e43ac22c67646e8",
+  "current_controlled_roles_sha256": "4f39915b4a9a210147e7d0eeee1452d5c4269ef89ac08552e5e96492da4e5e81",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -10915,11 +10933,17 @@
       "rationale": "REV24 W06 Route append-only verified molecule pairs through the import wheel and Director under bounded leases and fresh training obligations",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/OptimizerR24.java",
+      "rationale": "REV24 W06 Keep best epoch moments in CP9 checkpoint v3 and resume the original pinned atom importer with bounded bulk reads and exact SQL comparisons",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "51fb667aaf897e10d3ee9ffd81a29ec517be2aae00a4675ee7db222d38481a2a",
+  "reviewed_input_provenance_sha256": "d4f27d9f65cb1668a496c7e069e1237d94c1dbceb03659b5d214dd554497b547",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

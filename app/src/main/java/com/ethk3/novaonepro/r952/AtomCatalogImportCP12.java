@@ -19,12 +19,75 @@ public final class AtomCatalogImportCP12 {
  }
  /** Input begins exactly at cursor.offset; bounded offset opener must not skip/re-read earlier bytes. */
  public static Page preparePageCP12(InputStream atOffset,ImportCursor cursor,long deadlineNanos)throws IOException{
-  need(atOffset!=null&&cursor!=null&&!cursor.state.equals("COMPLETE"),"ATOM_IMPORT_PREPARE_INPUT");ResumableSha256CP12 digest=ResumableSha256CP12.restore(cursor.sha,cursor.offset);ArrayList<AtomSpecCP4> rows=new ArrayList<>();long offset=cursor.offset;BufferedInputStream in=new BufferedInputStream(atOffset,PAGE_BYTES);while(rows.size()<PAGE_ROWS&&cursor.row+rows.size()<AtomCatalogPinnedCP12.ROWS){if(System.nanoTime()+50000000L>=deadlineNanos)break;ByteArrayOutputStream line=new ByteArrayOutputStream(512);int ch;while((ch=in.read())!=-1){need(ch!='\r',"ATOM_CATALOG_NONCANONICAL_NEWLINE");line.write(ch);need(line.size()<=LINE_BYTES+1,"ATOM_CATALOG_LINE_BOUND");if(ch=='\n')break;}need(ch=='\n',"ATOM_CATALOG_TRUNCATED");byte[] raw=line.toByteArray();if(offset-cursor.offset+raw.length>PAGE_BYTES)break;need(offset+raw.length<=AtomCatalogPinnedCP12.BYTES,"ATOM_CATALOG_BYTE_BOUND");String json=new String(raw,0,raw.length-1,StandardCharsets.UTF_8);need(Arrays.equals(Arrays.copyOf(raw,raw.length-1),json.getBytes(StandardCharsets.UTF_8)),"ATOM_CATALOG_UTF8");AtomSpecCP4 spec=AtomSpecCP4.fromAssetLine(json);rows.add(spec);digest.update(raw,0,raw.length);offset+=raw.length;}
-  if(rows.isEmpty())return null;int next=cursor.row+rows.size();boolean eof=next==AtomCatalogPinnedCP12.ROWS;if(eof){need(offset==AtomCatalogPinnedCP12.BYTES&&in.read()==-1,"ATOM_CATALOG_TOTAL_BYTES_ROWS");need(digest.digestHex().equals(AtomCatalogPinnedCP12.SHA256),"ATOM_CATALOG_FULL_SHA256");}
+  need(atOffset!=null&&cursor!=null&&!cursor.state.equals("COMPLETE"),"ATOM_IMPORT_PREPARE_INPUT");
+  if(System.nanoTime()+50000000L>=deadlineNanos)return null;
+  ResumableSha256CP12 digest=ResumableSha256CP12.restore(cursor.sha,cursor.offset);
+  ArrayList<AtomSpecCP4> rows=new ArrayList<>();
+  int read=0,used=0;
+  byte[] buffer=new byte[(int)Math.min(PAGE_BYTES,AtomCatalogPinnedCP12.BYTES-cursor.offset)];
+  while(read<buffer.length){
+   int n=atOffset.read(buffer,read,buffer.length-read);
+   if(n<0)break;
+   need(n>0,"ATOM_CATALOG_NO_INPUT_PROGRESS");read+=n;
+  }
+  while(rows.size()<PAGE_ROWS&&cursor.row+rows.size()<AtomCatalogPinnedCP12.ROWS){
+   if(System.nanoTime()+50000000L>=deadlineNanos)break;
+   int end=used;
+   while(end<read&&buffer[end]!=10){
+    need(buffer[end]!=13,"ATOM_CATALOG_NONCANONICAL_NEWLINE");
+    need(end-used<LINE_BYTES,"ATOM_CATALOG_LINE_BOUND");end++;
+   }
+   if(end==read){
+    if(read==PAGE_BYTES&&used>0)break; // Resume exactly at the unconsumed line.
+    throw new IllegalStateException("ATOM_CATALOG_TRUNCATED");
+   }
+   String json=new String(buffer,used,end-used,StandardCharsets.UTF_8);
+   byte[] bytes=json.getBytes(StandardCharsets.UTF_8);
+   need(bytes.length==end-used,"ATOM_CATALOG_UTF8");
+   for(int pos=0;pos<bytes.length;pos++)need(bytes[pos]==buffer[used+pos],"ATOM_CATALOG_UTF8");
+   rows.add(AtomSpecCP4.fromAssetLine(json));
+   used=end+1;
+  }
+  if(rows.isEmpty())return null;
+  digest.update(buffer,0,used);
+  long offset=cursor.offset+used;
+  int next=cursor.row+rows.size();
+  boolean eof=next==AtomCatalogPinnedCP12.ROWS;
+  if(eof){
+   need(offset==AtomCatalogPinnedCP12.BYTES&&used==read&&atOffset.read()==-1,"ATOM_CATALOG_TOTAL_BYTES_ROWS");
+   need(digest.digestHex().equals(AtomCatalogPinnedCP12.SHA256),"ATOM_CATALOG_FULL_SHA256");
+  }
   return new Page(cursor,new ImportCursor(offset,next,cursor.generation+1,digest.digestHex(),eof?"COMPLETE":"IMPORTING",digest.checkpoint()),rows);
  }
  /** Short sole-writer transaction: immutable metadata comparisons and generation/offset/prefix CAS only. */
- public static int applyPageCP12(SQLiteDatabase db,Page page,long now){need(db.inTransaction()&&page!=null&&page.rows.size()<=PAGE_ROWS,"ATOM_IMPORT_WRITER_TX");ImportCursor actual=readCursorCP12(db);boolean replay=actual.row==page.after.row&&actual.offset==page.after.offset&&actual.generation==page.after.generation&&actual.prefixHash.equals(page.after.prefixHash);need(replay||actual.row==page.before.row&&actual.offset==page.before.offset&&actual.generation==page.before.generation&&actual.prefixHash.equals(page.before.prefixHash),"ATOM_IMPORT_CURSOR_CAS");for(AtomSpecCP4 s:page.rows){db.execSQL("INSERT OR IGNORE INTO research_atom_spec_v2(atom_id,family,spec_version,params_json,position,output_type,min_history,spec_hash,missing_policy,state) VALUES(?,?,?,?,?,?,?,?,?,?)",new Object[]{s.atomId,s.family,s.version,s.canonicalSpec,s.position,s.outputType,s.minimumHistory,s.specHash,s.missingPolicy,s.state});try(Cursor c=db.rawQuery("SELECT family,spec_version,params_json,position,output_type,min_history,spec_hash,missing_policy FROM research_atom_spec_v2 WHERE atom_id=?",new String[]{s.atomId})){need(c.moveToFirst()&&c.getString(0).equals(s.family)&&c.getString(1).equals(s.version)&&c.getString(2).equals(s.canonicalSpec)&&c.getInt(3)==s.position&&c.getString(4).equals(s.outputType)&&c.getInt(5)==s.minimumHistory&&c.getString(6).equals(s.specHash)&&c.getString(7).equals(s.missingPolicy),"ATOM_IMPORT_IMMUTABLE_SPEC_CONFLICT");}}
+ public static int applyPageCP12(SQLiteDatabase db,Page page,long now){need(db.inTransaction()&&page!=null&&page.rows.size()<=PAGE_ROWS,"ATOM_IMPORT_WRITER_TX");ImportCursor actual=readCursorCP12(db);boolean replay=actual.row==page.after.row&&actual.offset==page.after.offset&&actual.generation==page.after.generation&&actual.prefixHash.equals(page.after.prefixHash);need(replay||actual.row==page.before.row&&actual.offset==page.before.offset&&actual.generation==page.before.generation&&actual.prefixHash.equals(page.before.prefixHash),"ATOM_IMPORT_CURSOR_CAS");
+  // Keep each statement below the existing bind and row caps. The readback
+  // checks all immutable fields for every member including ignored inserts.
+  for(int start=0;start<page.rows.size();start+=32){
+   int end=Math.min(start+32,page.rows.size());
+   StringBuilder sql=new StringBuilder("INSERT OR IGNORE INTO research_atom_spec_v2(atom_id,family,spec_version,params_json,position,output_type,min_history,spec_hash,missing_policy,state) VALUES");
+   Map<String,AtomSpecCP4> check=new LinkedHashMap<>();
+   List<Object> args=new ArrayList<>();
+   for(int i=start;i<end;i++){
+    AtomSpecCP4 s=page.rows.get(i);
+    if(i>start)sql.append(',');
+    sql.append("(?,?,?,?,?,?,?,?,?,?)");
+    Collections.addAll(args,s.atomId,s.family,s.version,s.canonicalSpec,s.position,s.outputType,s.minimumHistory,s.specHash,s.missingPolicy,s.state);
+    need(check.put(s.atomId,s)==null,"ATOM_CATALOG_DUPLICATE_ID");
+   }
+   db.execSQL(sql.toString(),args.toArray());
+   String placeholders=String.join(",",Collections.nCopies(check.size(),"?"));
+   try(Cursor c=db.rawQuery("SELECT family,spec_version,params_json,position,output_type,min_history,spec_hash,missing_policy,atom_id"
+           +" FROM research_atom_spec_v2 WHERE atom_id IN ("+placeholders+")",check.keySet().toArray(new String[0]))){
+    while(c.moveToNext()){
+     AtomSpecCP4 s=check.remove(c.getString(8));
+     need(s!=null&&c.getString(0).equals(s.family)&&c.getString(1).equals(s.version)&&c.getString(2).equals(s.canonicalSpec)
+       &&c.getInt(3)==s.position&&c.getString(4).equals(s.outputType)&&c.getInt(5)==s.minimumHistory&&c.getString(6).equals(s.specHash)
+       &&c.getString(7).equals(s.missingPolicy),"ATOM_IMPORT_IMMUTABLE_SPEC_CONFLICT");
+    }
+    need(check.isEmpty(),"ATOM_IMPORT_IMMUTABLE_SPEC_CONFLICT");
+   }
+  }
   if(replay)return actual.row;
   ResumableSha256CP12 empty=new ResumableSha256CP12();db.execSQL("INSERT OR IGNORE INTO "+TABLE+"(asset_sha256,asset_name,expected_rows,expected_bytes,next_row,next_offset,prefix_sha256,sha_state,generation,state,updated_at) VALUES(?,?,?,?,0,0,?,?,0,'IMPORTING',?)",new Object[]{AtomCatalogPinnedCP12.SHA256,AtomCatalogPinnedCP12.ASSET,AtomCatalogPinnedCP12.ROWS,AtomCatalogPinnedCP12.BYTES,empty.digestHex(),empty.checkpoint(),now});
   db.execSQL("UPDATE "+TABLE+" SET next_row=?,next_offset=?,prefix_sha256=?,sha_state=?,generation=?,state=?,updated_at=? WHERE asset_sha256=? AND next_row=? AND next_offset=? AND generation=? AND prefix_sha256=? AND state='IMPORTING'",new Object[]{page.after.row,page.after.offset,page.after.prefixHash,page.after.shaState(),page.after.generation,page.after.state,now,AtomCatalogPinnedCP12.SHA256,page.before.row,page.before.offset,page.before.generation,page.before.prefixHash});try(Cursor c=db.rawQuery("SELECT changes()",null)){need(c.moveToFirst()&&c.getInt(0)==1,"ATOM_IMPORT_CURSOR_CAS");}return page.after.row;

@@ -21,7 +21,7 @@ public final class RuleStreamR24AndroidTest {
     static final String SEEDS="research_molecule_seed_v2";
     static void setupDatabase(SQLiteDatabase db){
         install(db);
-        db.execSQL("CREATE TABLE "+SEEDS+"(seed_hash TEXT PRIMARY KEY,source_seed_id,position,graph_json,compiler_revision,source_hash,state)");
+        db.execSQL("CREATE TABLE "+SEEDS+"(seed_hash TEXT PRIMARY KEY,source_seed_id TEXT,position INTEGER,graph_json TEXT,compiler_revision TEXT,source_hash TEXT,state TEXT)");
         db.execSQL("CREATE TABLE research_atom_spec_v2(atom_id TEXT PRIMARY KEY,spec_hash,params_json,output_type,min_history,missing_policy,state)");
     }
     static void insert(SQLiteDatabase db,String text){

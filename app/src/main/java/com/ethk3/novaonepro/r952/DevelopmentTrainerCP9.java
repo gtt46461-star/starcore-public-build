@@ -60,6 +60,10 @@ public strictfp final class DevelopmentTrainerCP9 {
     public static final class State {
         private Phase phase=Phase.NORMALIZER;private int row,epoch,selectedEpoch,patience,batchN,validationN,hitN,bestHitN;
         private long steps,prng;private boolean hasBest;
+        // Revision 2 retains its byte contract and never seeds a cross-window stream.
+        private int codec=3;
+        private long selectedSteps,selectedRandom;
+        private double[] selectedM=new double[0],selectedV=new double[0];
         private double ce,ceComp,brier,brierComp,bestCE,bestBrier;
         private double[] mean,m2,std,weights,grad,m,v,best;
         private long[] counts;
@@ -133,7 +137,12 @@ public strictfp final class DevelopmentTrainerCP9 {
             case VALIDATE:
                 if(s.validationN<120){validateRow(d,s);break;}
                 double ce=s.ce/120,brier=s.brier/120;
-                if(!s.hasBest||ce<s.bestCE-1e-6){s.hasBest=true;s.bestCE=ce;s.bestBrier=brier;s.bestHitN=s.hitN;s.best=s.weights.clone();s.bestTape=s.tape.clone();s.selectedEpoch=s.epoch;s.patience=0;}
+                if(!s.hasBest||ce<s.bestCE-1e-6){s.hasBest=true;s.bestCE=ce;s.bestBrier=brier;s.bestHitN=s.hitN;s.best=s.weights.clone();s.bestTape=s.tape.clone();s.selectedEpoch=s.epoch;s.patience=0;
+                    if(s.codec>=3){
+                        s.selectedM=s.m.clone();s.selectedV=s.v.clone();
+                        s.selectedSteps=s.steps;s.selectedRandom=s.prng;
+                    }
+                }
                 else s.patience++;
                 if(d.shape.kind==ModelKind.FIXED_GRAPH||d.shape.kind==ModelKind.EXPERT_HEDGE||d.shape.kind==ModelKind.HISTOGRAM_TREE||s.epoch==19||s.patience>=3){s.phase=Phase.DONE;s.weights=s.best.clone();}
                 else {s.epoch++;s.row=0;s.phase=Phase.TRAIN;}
@@ -178,10 +187,36 @@ public strictfp final class DevelopmentTrainerCP9 {
     private static void initializeLayer(State s,int offset,int in,int out){double scale=Math.sqrt(6.0/(in+out));for(int i=0;i<in*out;i++)s.weights[offset+i]=(2*uniform(s)-1)*scale;}
     private static double uniform(State s){long z=(s.prng+=0x9e3779b97f4a7c15L);z=(z^(z>>>30))*0xbf58476d1ce4e5b9L;z=(z^(z>>>27))*0x94d049bb133111ebL;z^=z>>>31;return(z>>>11)*0x1.0p-53;}
     private static boolean isWeight(ModelKind k,int d,int i){if(k!=ModelKind.MLP_D32_16_10)return i<10*d;int b1=32*d,w2=b1+32,b2=w2+512,w3=b2+16,b3=w3+160;return i<b1||i>=w2&&i<b2||i>=w3&&i<b3;}
+    static OptimizerR24 selectR24(Dataset d,State s,Modern model){
+        requireIdentity(d,s);
+        need(s.complete()&&s.hasBest&&s.validationN==120,"TRAIN_INCOMPLETE_SELECTION");
+        if(s.codec<3||!OptimizerR24.supported(model.kind))return null;
+        need(d.shape.kind==model.kind&&Arrays.equals(s.best,model.weights())
+                &&Arrays.equals(s.mean,model.means())&&Arrays.equals(s.std,model.standardDeviations())
+                &&d.shape.featureManifestHash.equals(model.featureManifestHash)
+                &&d.shape.graphHash.equals(model.graphHash)&&d.shape.trainedUntil.equals(model.trainedUntil)
+                &&d.shape.seed==model.seed&&d.trainN==model.uniqueTrainN,"TRAIN_SELECTION_BINDING");
+        return new OptimizerR24(s.selectedSteps,s.selectedRandom,s.selectedM,s.selectedV);
+    }
     private static void update(Dataset d,State s){
-        need(s.batchN>0,"TRAIN_EMPTY_BATCH");double norm=0;for(int i=0;i<s.grad.length;i++){s.grad[i]/=s.batchN;if(isWeight(d.shape.kind,d.shape.inputDimension,i))s.grad[i]+=1e-4*s.weights[i];need(Double.isFinite(s.grad[i]),"TRAIN_GRADIENT_NONFINITE");norm=Math.hypot(norm,s.grad[i]);}
+        updateR24(d.shape.kind,d.shape.inputDimension,s);
+    }
+    static OptimizerR24.Step onlineR24(Modern model,OptimizerR24 frozen,double[] x,int actual){
+        need(OptimizerR24.supported(model.kind)&&x!=null&&x.length==model.inputDimension
+                &&actual>=1&&actual<=10,"TRAIN_ONLINE_INPUT");
+        State s=new State(model.seed,0);
+        s.weights=model.weights();s.steps=frozen.steps;s.prng=frozen.random;
+        s.m=frozen.first();s.v=frozen.second();
+        need(s.m.length==s.weights.length&&s.v.length==s.weights.length,"TRAIN_ONLINE_SHAPE");
+        double[] before=model.probabilities(x);
+        s.grad=model.lossGradient(x,actual);s.batchN=1;
+        updateR24(model.kind,model.inputDimension,s);
+        return new OptimizerR24.Step(before,s.weights,new OptimizerR24(s.steps,s.prng,s.m,s.v),actual);
+    }
+    private static void updateR24(ModelKind kind,int dimension,State s){
+        need(s.batchN>0,"TRAIN_EMPTY_BATCH");double norm=0;for(int i=0;i<s.grad.length;i++){s.grad[i]/=s.batchN;if(isWeight(kind,dimension,i))s.grad[i]+=1e-4*s.weights[i];need(Double.isFinite(s.grad[i]),"TRAIN_GRADIENT_NONFINITE");norm=Math.hypot(norm,s.grad[i]);}
         double clip=norm>1?1/norm:1;s.steps++;
-        for(int i=0;i<s.weights.length;i++){double g=s.grad[i]*clip;if(d.shape.kind==ModelKind.MLP_D32_16_10){s.m[i]=.9*s.m[i]+.1*g;s.v[i]=.999*s.v[i]+.001*g*g;s.weights[i]-=.001*(s.m[i]/(1-Math.pow(.9,s.steps)))/(Math.sqrt(s.v[i]/(1-Math.pow(.999,s.steps)))+1e-8);}else s.weights[i]-=.01*g;need(Double.isFinite(s.weights[i]),"TRAIN_WEIGHT_NONFINITE");s.grad[i]=0;}s.batchN=0;
+        for(int i=0;i<s.weights.length;i++){double g=s.grad[i]*clip;if(kind==ModelKind.MLP_D32_16_10){s.m[i]=.9*s.m[i]+.1*g;s.v[i]=.999*s.v[i]+.001*g*g;s.weights[i]-=.001*(s.m[i]/(1-Math.pow(.9,s.steps)))/(Math.sqrt(s.v[i]/(1-Math.pow(.999,s.steps)))+1e-8);}else s.weights[i]-=.01*g;need(Double.isFinite(s.weights[i]),"TRAIN_WEIGHT_NONFINITE");s.grad[i]=0;}s.batchN=0;
     }
     private static void treeStep(Dataset d,State s){
         if(s.treeNode==s.treeSize){beginValidation(s);return;}
@@ -222,25 +257,44 @@ public strictfp final class DevelopmentTrainerCP9 {
     public static Model finish(Dataset d,State s,String receiptHash){requireIdentity(d,s);need(s.complete()&&s.hasBest&&s.validationN==120&&hash(receiptHash),"TRAIN_FINISH");Model m=Model.fromModern(model(d,s,s.best,receiptHash));need(Model.parse(m.payload()).hash().equals(m.hash()),"TRAIN_CODEC_REPLAY");return m;}
     public static byte[] checkpoint(Dataset d,State s){
         requireIdentity(d,s);
-        try {ByteArrayOutputStream bytes=new ByteArrayOutputStream();DataOutputStream o=new DataOutputStream(bytes);o.writeInt(0x5343434b);o.writeShort(2);o.writeUTF(s.protocol);o.writeUTF(s.input);o.writeUTF(s.rowsHash);o.writeUTF(s.shapeHash);o.writeByte(s.phase.ordinal());
+        try {ByteArrayOutputStream bytes=new ByteArrayOutputStream();DataOutputStream o=new DataOutputStream(bytes);o.writeInt(0x5343434b);o.writeShort(s.codec);o.writeUTF(s.protocol);o.writeUTF(s.input);o.writeUTF(s.rowsHash);o.writeUTF(s.shapeHash);o.writeByte(s.phase.ordinal());
             for(int x:new int[]{s.row,s.epoch,s.selectedEpoch,s.patience,s.batchN,s.validationN,s.hitN,s.bestHitN,s.treeFeatureCursor,s.treeNode,s.treeFeature,s.treeCutIndex,s.treeRow,s.treeSize})o.writeInt(x);
             o.writeLong(s.steps);o.writeLong(s.prng);o.writeBoolean(s.hasBest);for(double x:new double[]{s.ce,s.ceComp,s.brier,s.brierComp,s.bestCE,s.bestBrier})o.writeDouble(x);
             for(double[] a:new double[][]{s.mean,s.m2,s.std,s.weights,s.grad,s.m,s.v,s.best,s.nodeCut,s.nodeProb,s.cutValues,s.bestGain,s.bestCut})write(o,a);
             o.writeInt(s.counts.length);for(long n:s.counts)o.writeLong(n);
             for(int[] a:new int[][]{s.assignment,s.nodeFeature,s.nodeLeft,s.nodeRight,s.nodeDepth,s.leftCounts,s.rightCounts,s.cutN,s.bestFeature})write(o,a);
-            write(o,s.tape);write(o,s.bestTape);o.flush();byte[] body=bytes.toByteArray();need(body.length+32<=MAX_CHECKPOINT,"TRAIN_CHECKPOINT_SIZE");bytes.write(sha().digest(body));return bytes.toByteArray();
+            write(o,s.tape);write(o,s.bestTape);
+            if(s.codec>=3){
+                o.writeLong(s.selectedSteps);o.writeLong(s.selectedRandom);
+                write(o,s.selectedM);write(o,s.selectedV);
+            }
+            o.flush();byte[] body=bytes.toByteArray();need(body.length+32<=MAX_CHECKPOINT,"TRAIN_CHECKPOINT_SIZE");bytes.write(sha().digest(body));return bytes.toByteArray();
         }catch(IOException impossible){throw new AssertionError(impossible);}
     }
     public static State restore(Dataset d,byte[] encoded){
         need(encoded!=null&&encoded.length>=64&&encoded.length<=MAX_CHECKPOINT,"TRAIN_CHECKPOINT_SIZE");int bodyN=encoded.length-32;MessageDigest digest=sha();digest.update(encoded,0,bodyN);need(MessageDigest.isEqual(digest.digest(),Arrays.copyOfRange(encoded,bodyN,encoded.length)),"TRAIN_CHECKPOINT_HASH");
-        try {DataInputStream in=new DataInputStream(new ByteArrayInputStream(encoded,0,bodyN));need(in.readInt()==0x5343434b&&in.readUnsignedShort()==2,"TRAIN_CHECKPOINT_REVISION");State s=new State(d);
+        try {DataInputStream in=new DataInputStream(new ByteArrayInputStream(encoded,0,bodyN));need(in.readInt()==0x5343434b,"TRAIN_CHECKPOINT_REVISION");
+            int codec=in.readUnsignedShort();need(codec==2||codec==3,"TRAIN_CHECKPOINT_REVISION");
+            State s=new State(d);s.codec=codec;
             s.protocol=readHash(in);s.input=readHash(in);s.rowsHash=readHash(in);s.shapeHash=readHash(in);int phase=in.readUnsignedByte();need(phase<Phase.values().length,"TRAIN_CHECKPOINT_PHASE");s.phase=Phase.values()[phase];
             s.row=in.readInt();s.epoch=in.readInt();s.selectedEpoch=in.readInt();s.patience=in.readInt();s.batchN=in.readInt();s.validationN=in.readInt();s.hitN=in.readInt();s.bestHitN=in.readInt();s.treeFeatureCursor=in.readInt();s.treeNode=in.readInt();s.treeFeature=in.readInt();s.treeCutIndex=in.readInt();s.treeRow=in.readInt();s.treeSize=in.readInt();
             s.steps=in.readLong();s.prng=in.readLong();s.hasBest=in.readBoolean();s.ce=finite(in.readDouble());s.ceComp=finite(in.readDouble());s.brier=finite(in.readDouble());s.brierComp=finite(in.readDouble());s.bestCE=finite(in.readDouble());s.bestBrier=finite(in.readDouble());
             for(double[] a:new double[][]{s.mean,s.m2,s.std,s.weights,s.grad,s.m,s.v,s.best,s.nodeCut,s.nodeProb,s.cutValues,s.bestGain,s.bestCut})read(in,a);
             need(in.readInt()==s.counts.length,"TRAIN_CHECKPOINT_ARRAY");for(int i=0;i<s.counts.length;i++){s.counts[i]=in.readLong();need(s.counts[i]>=0&&s.counts[i]<=d.trainN,"TRAIN_NORMALIZER_COUNT");}
             for(int[] a:new int[][]{s.assignment,s.nodeFeature,s.nodeLeft,s.nodeRight,s.nodeDepth,s.leftCounts,s.rightCounts,s.cutN,s.bestFeature})read(in,a);
-            s.tape=readBytes(in);s.bestTape=readBytes(in);need(in.available()==0,"TRAIN_CHECKPOINT_TRAILING");requireIdentity(d,s);
+            s.tape=readBytes(in);s.bestTape=readBytes(in);
+            if(codec>=3){
+                s.selectedSteps=in.readLong();s.selectedRandom=in.readLong();
+                int size=s.hasBest?s.weights.length:0;
+                s.selectedM=new double[size];s.selectedV=new double[size];
+                read(in,s.selectedM);read(in,s.selectedV);
+                for(double value:s.selectedV)need(value>=0,"TRAIN_SELECTED_SECOND_MOMENT");
+                need(s.selectedSteps>=0&&s.selectedSteps<=s.steps,"TRAIN_SELECTED_STEP");
+                if(!s.hasBest)need(s.selectedSteps==0&&s.selectedRandom==0,"TRAIN_EMPTY_SELECTION");
+                else if(d.shape.kind==ModelKind.MLP_D32_16_10||d.shape.kind==ModelKind.SOFTMAX_LINEAR||d.shape.kind==ModelKind.OVR_LOGISTIC)
+                    need(s.selectedSteps==(s.selectedEpoch+1L)*((d.trainN+31)/32)&&s.selectedRandom==s.prng,"TRAIN_SELECTED_OPTIMIZER");
+            }
+            need(in.available()==0,"TRAIN_CHECKPOINT_TRAILING");requireIdentity(d,s);
             need(s.row>=0&&s.row<=d.trainN&&s.epoch>=0&&s.epoch<=19&&s.selectedEpoch>=0&&s.selectedEpoch<=s.epoch&&s.patience>=0&&s.patience<=3&&s.batchN>=0&&s.batchN<32&&s.validationN>=0&&s.validationN<=120&&s.hitN>=0&&s.hitN<=s.validationN&&s.bestHitN>=0&&s.bestHitN<=120&&s.steps>=0,"TRAIN_CHECKPOINT_CURSOR");
             need(s.treeSize>=1&&s.treeSize<=31&&s.treeNode>=0&&s.treeNode<=s.treeSize&&s.treeFeatureCursor>=0&&s.treeFeatureCursor<=d.shape.inputDimension&&s.treeFeature>=-1&&s.treeFeature<=d.shape.inputDimension&&s.treeCutIndex>=0&&s.treeCutIndex<=15&&s.treeRow>=-1&&s.treeRow<=d.trainN,"TRAIN_CHECKPOINT_TREE_CURSOR");
             if(s.phase.ordinal()>Phase.INITIALIZE.ordinal())for(int f=0;f<s.std.length;f++)need(s.std[f]>=1e-6&&s.counts[f]>0,"TRAIN_CHECKPOINT_NORMALIZER");
