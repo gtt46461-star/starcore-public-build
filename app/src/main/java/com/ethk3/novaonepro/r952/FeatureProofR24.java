@@ -16,6 +16,7 @@ import static com.ethk3.novaonepro.r952.DevelopmentProductionCP12.*;
  */
 public final class FeatureProofR24 {
     private FeatureProofR24(){}
+    public static final String LIFETIME_STEP="R24_CP12_TASK_LIFETIME_V1";
     static final String TABLE="r24_feature_page_proof";
     private static final String ROWS="research_training_feature_row_cp11",Q=ResearchTaskQueueR967.TABLE;
     private static final String CURSOR="research_training_feature_cursor_cp12";
@@ -44,10 +45,20 @@ public final class FeatureProofR24 {
             +"CHECK(length(prefix_before)=64 AND length(prefix_after)=64 AND length(prior)=64 AND length(digest)=64"
             +" AND length(last_row)=64 AND length(protocol)=64 AND length(input_hash)=64))");
         for(int i=0;i<3;i++)installGuard(db,GUARDS[i]);
-        if(exists(db,Q))queue(db);
     }
+    // This guard changes the sealed R967 queue, so it belongs only to
+    // the journalled research extension, never critical startup.
     public static void queue(SQLiteDatabase db){
-        if(exists(db,TABLE))installGuard(db,GUARDS[3]);
+        if(!db.inTransaction()||!exists(db,Q))throw new IllegalStateException("R24_LIFETIME_OWNER");
+        install(db);
+        installGuard(db,GUARDS[3]);
+        if(!exactLifetime(db))throw new IllegalStateException("R24_LIFETIME_DEFINITION");
+    }
+    public static boolean exactLifetime(SQLiteDatabase db){
+        try(Cursor c=db.rawQuery("SELECT sql FROM sqlite_master WHERE type='trigger' AND name='r24_feature_lifetime'"
+                +" AND tbl_name=? AND EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name=?)",new String[]{Q,TABLE})){
+            return c.moveToFirst()&&GUARDS[3].equals(c.getString(0))&&!c.moveToNext();
+        }
     }
     private static void installGuard(SQLiteDatabase db,String definition){
         db.execSQL(definition.replace("CREATE TRIGGER ","CREATE TRIGGER IF NOT EXISTS "));

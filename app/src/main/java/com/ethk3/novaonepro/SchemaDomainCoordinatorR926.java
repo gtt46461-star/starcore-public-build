@@ -1,6 +1,7 @@
 package com.ethk3.novaonepro;
 
 import android.content.ContentValues;
+import com.ethk3.novaonepro.r952.FeatureProofR24;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 
@@ -1248,11 +1249,18 @@ public final class SchemaDomainCoordinatorR926 {
         return authenticated;
     }
 
-    /** Recover only if the exact stored seal can be reproduced from this catalogue at a committed meter boundary. */
-    // A synchronous R952 caller can have committed the two additive indexes on
-    // a READY research database without going through the incremental owner.
-    // Only the exact, completed transition from that seal can be acknowledged.
+    // Never promote arbitrary DDL to a READY seal. A synchronous R952
+    // owner can acknowledge one exact journalled transition at a time.
+    static boolean recoverResearchSealR24(SQLiteDatabase db,Contract c){
+        return recoverFeedbackSealR24(db,c)||recoverLifetimeSealR24(db,c);
+    }
     static boolean recoverFeedbackSealR24(SQLiteDatabase db,Contract c){
+        return recoverAdditiveSealR24(db,c,false);
+    }
+    static boolean recoverLifetimeSealR24(SQLiteDatabase db,Contract c){
+        return recoverAdditiveSealR24(db,c,true);
+    }
+    private static boolean recoverAdditiveSealR24(SQLiteDatabase db,Contract c,boolean lifetime){
         if(!DOMAIN_RESEARCH.equals(c.domain))return false;
         boolean own=!db.inTransaction();
         if(own)db.beginTransaction();
@@ -1263,12 +1271,13 @@ public final class SchemaDomainCoordinatorR926 {
                     +" WHERE d.domain=? AND d.revision=? AND d.contract_hash=? AND d.state='READY' AND j.step_id=?"
                     +" AND j.status='COMPLETED' AND j.cursor='DONE' AND j.error_code='' AND j.completed_at>0"
                     +" AND j.before_hash<>j.after_hash AND length(j.before_hash)=64 AND length(j.after_hash)=64",
-                    new String[]{c.domain,String.valueOf(c.revision),c.contractHash,FeedbackCursorR24.INDEX_STEP})){
+                    new String[]{c.domain,String.valueOf(c.revision),c.contractHash,lifetime?FeatureProofR24.LIFETIME_STEP:FeedbackCursorR24.INDEX_STEP})){
                 if(!row.moveToFirst())return false;
                 old=row.getString(0);after=row.getString(1);
             }
-            Set<String> delta=new HashSet<>(Arrays.asList("r24_pair_seek","r24_life_seek"));
-            if(!FeedbackCursorR24.exactIndexes(db)||!allObjectsPresent(db,c)
+            Set<String> delta=lifetime?Collections.singleton("r24_feature_lifetime"):
+                    new HashSet<>(Arrays.asList("r24_pair_seek","r24_life_seek"));
+            if(!(lifetime?FeatureProofR24.exactLifetime(db):FeedbackCursorR24.exactIndexes(db))||!allObjectsPresent(db,c)
                     ||!old.equals(fingerprint(db,c,false,null,delta))||!after.equals(fingerprint(db,c)))return false;
             verifyAndStamp(db,c);
             if(own)db.setTransactionSuccessful();
@@ -1681,7 +1690,7 @@ public final class SchemaDomainCoordinatorR926 {
             boolean fingerprintChanged = !currentFingerprint.equals(storedFingerprint);
             boolean objectsMissing = !allObjectsPresent(db, contract);
             if (fingerprintChanged && !contractChanged && !objectsMissing && "READY".equals(storedState)
-                    && (recoverFeedbackSealR24(db,contract)||recoverMeterSeal(db,contract))) return false;
+                    && (recoverResearchSealR24(db,contract)||recoverMeterSeal(db,contract))) return false;
             boolean invalid = contractChanged || fingerprintChanged || objectsMissing;
             boolean readyButInvalid = "READY".equals(storedState) && invalid;
             // Missing objects and fingerprint changes are normal while a bounded migration is
@@ -1814,6 +1823,7 @@ public final class SchemaDomainCoordinatorR926 {
                     new Object[] {after, Long.valueOf(System.currentTimeMillis()), contract.domain,
                             Integer.valueOf(contract.revision), safe(stepId)});
             if(FeedbackCursorR24.INDEX_STEP.equals(stepId))recoverFeedbackSealR24(db,contract);
+            if(FeatureProofR24.LIFETIME_STEP.equals(stepId))recoverLifetimeSealR24(db,contract);
             if (ownTx) db.setTransactionSuccessful();
         } catch (Throwable failure) {
             if (ownTx && db.inTransaction()) {

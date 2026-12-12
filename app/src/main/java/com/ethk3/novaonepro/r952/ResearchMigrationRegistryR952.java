@@ -36,7 +36,7 @@ public final class ResearchMigrationRegistryR952 {
 
     /** The complete R952 research schema (the same predicate {@link #advanceR64} returns early on). */
     public static boolean ready(SQLiteDatabase db) {
-        return TransactionSchemaCacheR941.readyCommitted(db, "R24_INCREMENTAL_RESEARCH_FEEDBACK_INDEX_V1")
+        return TransactionSchemaCacheR941.readyCommitted(db, "R24_INCREMENTAL_RESEARCH_QUEUE_PROOF_V2")
                 && readyOrderR79(db) && com.ethk3.novaonepro.ChampionProbabilityEvidenceR82.installed(db)
                 && TrainingRecoveryR343.installed(db) && RollingLearnerR343.installed(db) && RollingFrozenPublisherR343.installed(db);
     }
@@ -81,7 +81,7 @@ public final class ResearchMigrationRegistryR952 {
     public static boolean advanceR64(SQLiteDatabase db,MigrationUnit installer) {
         if (db == null) throw new IllegalArgumentException("R952_MIGRATION_DB_NULL");
         try {
-            if (TransactionSchemaCacheR941.readyCommitted(db, "R24_INCREMENTAL_RESEARCH_FEEDBACK_INDEX_V1")
+            if (TransactionSchemaCacheR941.readyCommitted(db, "R24_INCREMENTAL_RESEARCH_QUEUE_PROOF_V2")
                     && readyOrderR79(db) && com.ethk3.novaonepro.ChampionProbabilityEvidenceR82.installed(db)
                     && TrainingRecoveryR343.installed(db) && RollingLearnerR343.installed(db) && RollingFrozenPublisherR343.installed(db)) {
                 installer.install(target -> {});
@@ -248,6 +248,8 @@ public final class ResearchMigrationRegistryR952 {
             })) return false;
             if (runPendingR64(db,completed,installer,com.ethk3.novaonepro.FeedbackCursorR24.INDEX_STEP,
                     com.ethk3.novaonepro.FeedbackCursorR24::index)) return false;
+            if (runPendingR64(db,completed,installer,FeatureProofR24.LIFETIME_STEP,FeatureProofR24::queue)) return false;
+            if (!FeatureProofR24.exactLifetime(db))throw new IllegalStateException("R24_PROOF_GUARD_MISSING");
             if (runPendingR64(db,completed,installer,"R64_CP12_CLOSURE_3", target -> {
                 CanonicalSchemaCP12.installMatrix(target);
             })) return false;
@@ -334,7 +336,7 @@ public final class ResearchMigrationRegistryR952 {
                 return false;
             }
             installer.install(target -> {
-                TransactionSchemaCacheR941.markCommitted(target,"R24_INCREMENTAL_RESEARCH_FEEDBACK_INDEX_V1");
+                TransactionSchemaCacheR941.markCommitted(target,"R24_INCREMENTAL_RESEARCH_QUEUE_PROOF_V2");
                 TransactionSchemaCacheR941.markCommitted(target,"CP12_CANONICAL_PLAN_DIAG_RETENTION_SEEK_V1");
             });
             return true;

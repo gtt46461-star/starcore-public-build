@@ -45,7 +45,6 @@ public final class ResearchTaskQueueR967 {
         db.execSQL("CREATE TABLE IF NOT EXISTS "+LANE+"(lane INTEGER PRIMARY KEY CHECK(lane>=0 AND lane<22),desired_issue TEXT NOT NULL,served_issue TEXT NOT NULL DEFAULT '',next_sequence INTEGER NOT NULL DEFAULT 0,active_task_id TEXT NOT NULL DEFAULT '',last_outcome TEXT NOT NULL DEFAULT '',updated_at INTEGER NOT NULL)");
         db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS idx_r967_one_active_lane ON "+TABLE+"(kind,candidate_id) WHERE kind='MAINTENANCE' AND status NOT IN ('COMPLETED','EXPIRED','FAILED_TERMINAL')");
         com.ethk3.novaonepro.r952.TrainingRecoveryR343.schema(db);
-        com.ethk3.novaonepro.r952.FeatureProofR24.queue(db);
         TransactionSchemaCacheR941.markCommitted(db,"R343_DURABLE_TASK_INFRA_RECOVERY");
     }
     public static String naturalKey(String kind,String candidate,String issue,String sequence) {

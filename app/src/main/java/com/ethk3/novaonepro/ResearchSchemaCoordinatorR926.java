@@ -134,7 +134,7 @@ public final class ResearchSchemaCoordinatorR926 {
             SchemaDomainCoordinatorR926.Contract contract = SchemaDomainCoordinatorR926.researchContract();
             String seal=SchemaDomainCoordinatorR926.matchReason(db,contract);
             boolean priorDomainReady=seal.startsWith("MATCH")||("FINGERPRINT_MISMATCH".equals(seal)
-                    && SchemaDomainCoordinatorR926.recoverFeedbackSealR24(db,contract));
+                    && SchemaDomainCoordinatorR926.recoverResearchSealR24(db,contract));
             if (priorDomainReady && extensionReady(db)
                     && LegacySettlementProofR79.ready(db)
                     && SchemaDomainCoordinatorR926.matches(db,SchemaDomainCoordinatorR926.criticalContract())
@@ -298,6 +298,9 @@ public final class ResearchSchemaCoordinatorR926 {
                 && SchemaDomainCoordinatorR926.stepComplete(db,SchemaDomainCoordinatorR926.researchContract(),
                         FeedbackCursorR24.INDEX_STEP)
                 && FeedbackCursorR24.exactIndexes(db)
+                && SchemaDomainCoordinatorR926.stepComplete(db,SchemaDomainCoordinatorR926.researchContract(),
+                        com.ethk3.novaonepro.r952.FeatureProofR24.LIFETIME_STEP)
+                && com.ethk3.novaonepro.r952.FeatureProofR24.exactLifetime(db)
                 && com.ethk3.novaonepro.r952.ResearchMigrationRegistryR952.readyOrderR79(db)
                 && ChampionProbabilityEvidenceR82.installed(db)
                 && com.ethk3.novaonepro.r952.TrainingRecoveryR343.installed(db)

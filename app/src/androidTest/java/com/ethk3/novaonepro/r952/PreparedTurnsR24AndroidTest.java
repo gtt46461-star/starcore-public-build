@@ -41,7 +41,7 @@ public class PreparedTurnsR24AndroidTest {
             db.execSQL("CREATE TABLE research_training_protocol_v2(protocol_hash TEXT PRIMARY KEY,candidate_id,"
                     +"input_hash,protocol_json,validation_first,validation_last,train_n,seed,ast_hash,feature_manifest_hash)");
             db.execSQL("CREATE TABLE research_training_input_v2(input_hash TEXT PRIMARY KEY,byte_count,relative_path)");
-            ResearchTaskQueueR967.schema(db);TrainingSliceR24.install(db);
+            ResearchTaskQueueR967.schema(db);TrainingSliceR24.install(db);FeatureProofR24.queue(db);
             DevelopmentProductionCP12.schema(db);
             String input=sha("fixture");
             db.execSQL("INSERT INTO research_training_input_v2 VALUES(?,4096,?)",new Object[]{input,input+TrainingCasCP12.INPUT_SUFFIX});

@@ -1716,11 +1716,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2903010f660ff81226aeb55a992fb0742c16c738df10477aa3692848c502e3ce",
+      "after_sha256": "f6d9b6b66c5bc7230b7738eefc37633a331c4703622ada97b8b1de082f712a45",
       "before_role": "NUMERIC",
       "before_sha256": "500dc743e129386c416e1759c60799224fad69091080b960dd6b50aa015f5572",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchSchemaCoordinatorR926.java",
-      "rationale": "REV24 W06 Authenticate both additive feedback indexes against the completed research journal and preserve the original seal on rollback",
+      "rationale": "REV24 W06 Migrate CP12 proof guard through the sealed R952 owner with exact preimage recovery",
       "reviewer": "Codex REV24"
     },
     {
@@ -1752,11 +1752,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bb99104092bbeef7496f5eb15a9f2021e2cd436ace59ab8d233c2a520236378b",
+      "after_sha256": "981153ceb00d48b1050fc1e7bdc10fb001989ab5f733bd80d02274484c34f363",
       "before_role": "NUMERIC",
       "before_sha256": "4cc9ee4d2d9c09096528ebf54691e0f1af01a0fd01c81593272ff120347ed31a",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchTaskQueueR967.java",
-      "rationale": "REV24 W06 Bind CP12 page proofs to the original ordered feature chain and recheck storage and live task before publication",
+      "rationale": "REV24 W06 Migrate CP12 proof guard through the sealed R952 owner with exact preimage recovery",
       "reviewer": "Codex REV24"
     },
     {
@@ -1995,11 +1995,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8318bc338db09cfc98958f80604b9267dba0e60c0c6976c3f6d995c244a4040f",
+      "after_sha256": "d405641cc3c872bbf777f1edd7e68aae33ec3fbab0b5f952054831161d257656",
       "before_role": "NUMERIC",
       "before_sha256": "1fe1ae6ad5ec799cea0900ebb828b1dc36cfbcf1c4b12761d753ec91dfcc237c",
       "path": "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java",
-      "rationale": "REV24 W06 Authenticate both additive feedback indexes against the completed research journal and preserve the original seal on rollback",
+      "rationale": "REV24 W06 Migrate CP12 proof guard through the sealed R952 owner with exact preimage recovery",
       "reviewer": "Codex REV24"
     },
     {
@@ -2706,11 +2706,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5fae27d6cf89272c1d0c9113114c7a4a47b6b3d8a1a9064af96b72392846e7d1",
+      "after_sha256": "f6819ae8df71fa5e395721e295b040b38a6e203862ef6efeb0117f6a43cf99e6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/FeatureProofR24.java",
-      "rationale": "REV24 W06 Reopen verified SCDEV1 ranges with atomic block proofs and exactly bounded historical windows for eligible atoms",
+      "rationale": "REV24 W06 Migrate CP12 proof guard through the sealed R952 owner with exact preimage recovery",
       "reviewer": "Codex REV24"
     },
     {
@@ -2949,11 +2949,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ac709fa5c1dc0fee939feb780672f81fb77ac549bf0be95a4e2f0b9b5478fbbd",
+      "after_sha256": "e3adc4e20dabc25edb459d6b3e6816532ad50842c61f50856c34040049e9a179",
       "before_role": "NUMERIC",
       "before_sha256": "9582b8cb20a7c715bb7adb8da21c7231e7dfb6a2a50d12c8547c43fdb35a2b34",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchMigrationRegistryR952.java",
-      "rationale": "REV24 W06 Authenticate both additive feedback indexes against the completed research journal and preserve the original seal on rollback",
+      "rationale": "REV24 W06 Migrate CP12 proof guard through the sealed R952 owner with exact preimage recovery",
       "reviewer": "Codex REV24"
     },
     {
@@ -11222,7 +11222,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "df49c5bb4dc7f9953bc95d9ac9fc86af6776530950d7000e2c655f4cc26fd778",
+  "reviewed_input_provenance_sha256": "b99ba3b7646f8b88bebbb5949d1d8282ee81119f7ec0d3f94feac83114217997",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
