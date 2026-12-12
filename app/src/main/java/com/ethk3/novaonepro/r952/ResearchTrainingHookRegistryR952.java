@@ -90,6 +90,7 @@ public final class ResearchTrainingHookRegistryR952 {
         public final boolean complete;
         public final String modelPayload,modelHash,receiptJson,receiptHash,validationJson,validationHash;
         public final String validationFirst,validationLast;
+        final OnlineStateR24.Seed online;
         private final byte[] bytes;
         private DevelopmentBatchCP11(com.ethk3.novaonepro.ResearchTaskQueueR967.Lease task,
                 CandidateAstR952 ast,PreparedNumericsCP9 n,String previousHash,long previousGeneration,
@@ -108,7 +109,7 @@ public final class ResearchTrainingHookRegistryR952 {
             oldCheckpointGeneration=previousGeneration;bytes=n.checkpoint();newCheckpointHash=n.checkpointHash;
             phase=n.state.phase().name();rowCursor=n.state.rowCursor();queueCursor=n.queueCursor();
             complete=n.complete();trainN=n.dataset.trainN;validationFirst=firstValidation;validationLast=lastValidation;
-            if(!complete){modelPayload=receiptJson=receiptHash=validationJson=validationHash="";modelHash=newCheckpointHash;return;}
+            if(!complete){online=null;modelPayload=receiptJson=receiptHash=validationJson=validationHash="";modelHash=newCheckpointHash;return;}
             CandidateCompilerR952.Model provisional=n.model(String.join("",java.util.Collections.nCopies(64,"0")));
             if(provisional.modern().kind!=ast.graphSpec.modelKind||provisional.modern().family!=ast.family)
                 throw new IllegalArgumentException("TRAIN_BATCH_MODEL_AST");
@@ -128,6 +129,8 @@ public final class ResearchTrainingHookRegistryR952 {
             r.put("weightsHash",weights);r.put("validationHash",validationHash);
             receiptJson=StrictCanonicalJson.writeContext(r);receiptHash=com.ethk3.novaonepro.V51ChecksumEngine.sha256(receiptJson);
             CandidateCompilerR952.Model model=n.model(receiptHash);modelPayload=model.payload();modelHash=model.hash();
+            online=OnlineStateR24.seed(model,DevelopmentTrainerCP9.selectR24(n.dataset,n.state,model.modern()),
+                    task.candidate,protocolHash,astHash,validationHash,ast.position);
             if(!Double.isFinite(n.validationCE())||!Double.isFinite(n.validationBrier())
                     ||receiptJson.getBytes(java.nio.charset.StandardCharsets.UTF_8).length>8192
                     ||validationJson.getBytes(java.nio.charset.StandardCharsets.UTF_8).length>16384)

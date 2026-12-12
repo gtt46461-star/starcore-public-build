@@ -212,10 +212,12 @@ public final class ResearchLearningContinuityR912 {
         // for the draw and stranded the backlog until a later watermark happened to reopen it.
         try(Cursor c=db.rawQuery("SELECT 1 FROM r952_research_outbox WHERE state NOT IN ('COMPLETED','DEPENDENCY_RETIRED') LIMIT 1",null)){if(c.moveToFirst())return true;}
         if(!exists(db,ResearchTaskQueueR967.TABLE))return false;
+        if(exists(db,RollingLearnerR343.EVENT)&&exists(db,DbHelper.TABLE_R36_SETTLEMENT_TASK)
+                &&com.ethk3.novaonepro.r952.OnlineStreamR24.unfinished(db))return true;
         // The rolling learner and independent freeze share the Director's TRAIN turn.
         // A yielded lease must keep lane 13 pending even when the draw has not changed.
         try(Cursor c=db.rawQuery("SELECT 1 FROM "+ResearchTaskQueueR967.TABLE
-                +" WHERE kind IN('POST_TRAIN','TRAIN_CANDIDATE','FREEZE_CANDIDATE','RESEARCH_ACTION',?,?)"
+                +" WHERE kind IN('POST_TRAIN','TRAIN_CANDIDATE','FREEZE_CANDIDATE','RESEARCH_ACTION',?,?,'R24_DEV_SINGLE_TRAIN','R24_DEV_SINGLE_FREEZE')"
                 +" AND status NOT IN ('COMPLETED','EXPIRED','FAILED_TERMINAL') LIMIT 1",
                 new String[]{RollingLearnerR343.KIND,RollingFrozenPublisherR343.KIND})){
             return c.moveToFirst();

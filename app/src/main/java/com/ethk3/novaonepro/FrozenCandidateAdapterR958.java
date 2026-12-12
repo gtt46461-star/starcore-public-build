@@ -233,6 +233,7 @@ public final class FrozenCandidateAdapterR958 {
                 throw new IllegalStateException("FREEZE_COMMIT_SOURCE_CHANGED");
         }
         String frozenId=ResearchEvaluationRunR967.registerDevelopmentCP8(db,p);
+        OnlineStreamR24.activate(db,p,frozenId);
         String freezeHash;try(Cursor frozen=db.rawQuery("SELECT structural_hash FROM "+ResearchEvaluationRunR967.EVAL+" WHERE candidate_id=?",new String[]{frozenId})){
             if(!frozen.moveToFirst())throw new IllegalStateException("MATRIX_FREEZE_ROW_MISSING");freezeHash=frozen.getString(0);}
         LongSummaryBindingsR80.registerFrozenSourcesR81(db,freezeHash,p.summaryEpochs);
@@ -318,7 +319,11 @@ public final class FrozenCandidateAdapterR958 {
 
     static final class Scored {
         final double[] scores;final int ordinal;final CandidateExecutionAuditR932.Proof proof;
-        Scored(double[] scores,int ordinal,CandidateExecutionAuditR932.Proof proof){this.scores=scores;this.ordinal=ordinal;this.proof=proof;}
+        final String features;
+        Scored(double[] scores,int ordinal,CandidateExecutionAuditR932.Proof proof){this(scores,ordinal,proof,null);}
+        Scored(double[] scores,int ordinal,CandidateExecutionAuditR932.Proof proof,String encoded){
+            this.scores=scores;this.ordinal=ordinal;this.proof=proof;features=encoded;
+        }
     }
     /** Fixed-position research score over the complete action contract, not a new NumberQ model.
      * Out-of-position scores are zero by the frozen AST; selected scores require independent CAL.
@@ -545,7 +550,7 @@ public final class FrozenCandidateAdapterR958 {
             double other=x.position==ast.position?replay[x.n1-1]+replay[x.n2-1]+replay[x.n3-1]:0;
             if(builder!=null)builder.add(i,scores[i],other,i);if(scores[i]>scores[best])best=i;
         }
-        return new Scored(scores,best,builder==null?null:builder.finish(best,ast.canonical,ast.canonical,model.payload(),model.payload(),model.payload()));
+        return new Scored(scores,best,builder==null?null:builder.finish(best,ast.canonical,ast.canonical,model.payload(),model.payload(),model.payload()),prediction.features);
     }
     /** Costs are evidence, deliberately outside the deterministic inference/context hash. */
     static JSONObject atomCostsR82(CandidateCompilerR952.Program program,FrozenGraphContextCP4 ctx)throws JSONException{
@@ -741,6 +746,8 @@ private static int captureOneCP12(DbStore store,DeferredEvidenceSnapshotR36.Snap
             final K3ActionSpaceEngine.ActionIdentity selected=K3ActionSpaceEngine.enumerateIdentityUniverse()[scored.ordinal];
             final String input=V51ChecksumEngine.sha256(snapshot.recordHash+'|'+pit.snapshotHash+(contextHash.isEmpty()?"":"|"+contextHash));
             final String prediction=V51ChecksumEngine.sha256("R958_FROZEN_PREDRAW|"+id+'|'+target+'|'+input+'|'+scored.proof.scoreHash+'|'+scored.ordinal);
+            final OnlineStreamR24.Forecast development=OnlineStreamR24.forecast(store.readable(),f,
+                    target,scored.features,input,prediction,captureDeadline);
             try {
                 store.coordinatorR36().runAtomicWriteOrThrowF01("R958_FROZEN_FULL1200_PREDRAW",db -> {
                     requireCaptureTimeR77(captureDeadline);
@@ -759,6 +766,7 @@ private static int captureOneCP12(DbStore store,DeferredEvidenceSnapshotR36.Snap
                         if(!c.moveToFirst()||!prediction.equals(c.getString(0)))throw new IllegalStateException("R958_EVAL_REPLAY_CONFLICT");
                     }
                     scored.proof.freeze(db,key,f.structure,input,snapshot.baseIssue,target,prediction);
+                    OnlineStreamR24.capture(db,development);
                     boolean checkFormalWindow=reservation==null;
                     if(reservation!=null){
                         // Raw prospective calibration is upstream of formal window guards.

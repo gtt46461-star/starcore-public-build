@@ -66,6 +66,7 @@ public final class RollingLearnerR343 {
             need(c.moveToFirst()&&"COMPLETED".equals(c.getString(0))&&settlement.equals(c.getString(1))&&completed==c.getLong(2)&&completed>0,"ROLLING_SETTLEMENT_AUTHORITY");
         }
         String receipt=V51ChecksumEngine.sha256("R343_SETTLED_LEARNING_SOURCE|"+draw.issue+'|'+hash+'|'+settlement+'|'+completed);
+        OnlineTrainR24.reconcile(db,draw.issue,receipt,settlement);
         try(Cursor c=db.rawQuery("SELECT receipt_hash FROM "+EVENT+" WHERE target_issue=?",new String[]{draw.issue})){
             if(c.moveToFirst()){need(receipt.equals(c.getString(0)),"ROLLING_EVENT_REPLAY_DRIFT");return;}
         }
@@ -77,6 +78,7 @@ public final class RollingLearnerR343 {
     }
     /** Called only in the Director's existing TRAIN quantum, never a new executor. */
     public static boolean drainOne(DbStore store,long deadlineNs){
+        if(store!=null&&OnlineTrainR24.drain(store,false,deadlineNs))return true;
         if(store==null||System.nanoTime()+100_000_000L>=deadlineNs||!installed(store.readable()))return false;
         if(RollingStorageAccountingR343.liveBytes(store.readable())<0)
             return Boolean.TRUE.equals(store.coordinatorForResearchR952().runAtomicWrite(

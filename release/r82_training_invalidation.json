@@ -6,11 +6,11 @@
   "controlled_changes": [
     {
       "after_role": "BUILD_CONTRACT",
-      "after_sha256": "2c59a27f76d9dc15cf1d2a320412593811020f7dd5b4fe68be4c986c4fd3bb5d",
+      "after_sha256": "241a975884bcbd58cc58b549ba5be2584c846dceb33cbec62d5eb5d4cb179350",
       "before_role": "BUILD_CONTRACT",
       "before_sha256": "944d1d5d69f441246328258271546dfce78fa6f2ad91c2ba71717b95db886cc2",
       "path": "app/build.gradle",
-      "rationale": "REV24 W04 Reconcile R906 outbox and mirror work with legacy off, export real retry fields, share Android parity harness",
+      "rationale": "REV24 W06 Bind the selected CP9 state to supervised single issue development and replay immutable prequential deliveries through the original TRAIN and freeze owners",
       "reviewer": "Codex REV24"
     },
     {
@@ -456,11 +456,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d9ced614ae0fdc2d4ea5ae1631b0c6ea9c1c2065c6897f734e0a0fd181cb806d",
+      "after_sha256": "47824dc3c62db2f2187b140a4cbcd6cf7a63f3a94f206c8ef07a1a2ade9934c9",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W06 Route append-only verified molecule pairs through the import wheel and Director under bounded leases and fresh training obligations",
+      "rationale": "REV24 W06 Bind the selected CP9 state to supervised single issue development and replay immutable prequential deliveries through the original TRAIN and freeze owners",
       "reviewer": "Codex REV24"
     },
     {
@@ -717,11 +717,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ffe8e6a264ff9aab66e198c3dd4ea6280d6a9509d9b6900cb66054e17a32ea9a",
+      "after_sha256": "06dc32c3c91bdb845b64e65a548451e84d164d29164c1143d672e590cac02282",
       "before_role": "NUMERIC",
       "before_sha256": "08146210d792da914bf2431ae2277cd265dffb12df7a0d98285dd433b985db11",
       "path": "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java",
-      "rationale": "REV24 W06 Pair immutable CP9 training seeds, restore rolling history selection and wake five learners on verified catalog changes",
+      "rationale": "REV24 W06 Bind the selected CP9 state to supervised single issue development and replay immutable prequential deliveries through the original TRAIN and freeze owners",
       "reviewer": "Codex REV24"
     },
     {
@@ -1599,11 +1599,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d88635f3da12cfad1a80d038fe807596b9d875892ab5a922152d89125767801f",
+      "after_sha256": "f419e1b765de3521236d63e2c552dd763cd2125fe4aa3c4aa3015d828b9b8ed5",
       "before_role": "NUMERIC",
       "before_sha256": "a5798f5119e48eae96eec9f690857eaabbb74f1b7ef413f086a2e68c85505692",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchLearningContinuityR912.java",
-      "rationale": "REV24 W04 Reconcile R906 outbox and mirror work with legacy off, export real retry fields, share Android parity harness",
+      "rationale": "REV24 W06 Bind the selected CP9 state to supervised single issue development and replay immutable prequential deliveries through the original TRAIN and freeze owners",
       "reviewer": "Codex REV24"
     },
     {
@@ -2571,11 +2571,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a7475c146e38b6cd500c34f525d730b3cfb8b94ca15b5642bd45e118e440aa65",
+      "after_sha256": "c69a263ab9b6644d7531570a5d9ea1b3f996285f276758fa511a3a1cc7c32ef2",
       "before_role": "NUMERIC",
       "before_sha256": "96c9b80b9b5510c555492301ac467da65bd0593c04101bb0b9bf99142e4e1ee7",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentTrainerCP9.java",
-      "rationale": "REV24 W06 Keep best epoch moments in CP9 checkpoint v3 and resume the original pinned atom importer with bounded bulk reads and exact SQL comparisons",
+      "rationale": "REV24 W06 Bind the selected CP9 state to supervised single issue development and replay immutable prequential deliveries through the original TRAIN and freeze owners",
       "reviewer": "Codex REV24"
     },
     {
@@ -2733,6 +2733,42 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "a7fa1727e2eb4730ff82f4f96c5d20d957977004d53ebcb4a0190bd6520841de",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/OnlinePublicationR24.java",
+      "rationale": "REV24 W06 Bind the selected CP9 state to supervised single issue development and replay immutable prequential deliveries through the original TRAIN and freeze owners",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "06ed2db2e6f8e245d930b0d0607fc7c25cf8681f8dba3f671729c77fdf615583",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/OnlineStateR24.java",
+      "rationale": "REV24 W06 Bind the selected CP9 state to supervised single issue development and replay immutable prequential deliveries through the original TRAIN and freeze owners",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "94ea413d6f916bfa0912c18387cda7dbcac348424b9bb96398c700cc7c2bb5f9",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/OnlineStreamR24.java",
+      "rationale": "REV24 W06 Bind the selected CP9 state to supervised single issue development and replay immutable prequential deliveries through the original TRAIN and freeze owners",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "117831d42b20badf13e4ae93e5a4982caf7590d4764ccdc8fd2e944261557622",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/OnlineTrainR24.java",
+      "rationale": "REV24 W06 Bind the selected CP9 state to supervised single issue development and replay immutable prequential deliveries through the original TRAIN and freeze owners",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "cb8f3512e2f639562a83e4e0b0283555cb84fe60205d0376b744b65c9b685c0d",
       "before_role": "",
       "before_sha256": "",
@@ -2769,11 +2805,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6eff5542261cf1a17fd96055a8aeec57a3b82977c2ee0983d4272355f2ad2b77",
+      "after_sha256": "1f6d0a38d21eaa664432d93c025be647a3d83e0427260ec0f2943d0595269ede",
       "before_role": "NUMERIC",
       "before_sha256": "06728a0fe86772ce81d561cfa326186be9a89e6dfd67ddc353c277af57ff7c2c",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java",
-      "rationale": "REV24 W06 Separate sealed F23 availability and archived research cohorts, give the original writer drain a turn after migration",
+      "rationale": "REV24 W06 Bind the selected CP9 state to supervised single issue development and replay immutable prequential deliveries through the original TRAIN and freeze owners",
       "reviewer": "Codex REV24"
     },
     {
@@ -2814,11 +2850,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b4fd5f8a693084a08e9d86ba1a663d21761ed9ece231c67b6d365246dbaf881a",
+      "after_sha256": "c6c095f47669acdd8bf789d8207d4e8e0fed445e8c23eced0dc8d01450bfcfed",
       "before_role": "NUMERIC",
       "before_sha256": "2c96882963d15d6c8c171977d4b8ac2aee7329a7dafa801043e0e7e961840323",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java",
-      "rationale": "REV24 W06 Preserve six owner budgets and observe lease outcomes from committed task, page, recovery and outbox records",
+      "rationale": "REV24 W06 Bind the selected CP9 state to supervised single issue development and replay immutable prequential deliveries through the original TRAIN and freeze owners",
       "reviewer": "Codex REV24"
     },
     {
@@ -2841,20 +2877,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1c483deb321025dc134b25c43d0e2b29cf8367fdf7b8a4f8f527f24515de2ca0",
+      "after_sha256": "8c1e861394994ac0d44f8158a7de59cf81d9eb637ee2ea17e286cb28e638bbd1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RollingFrozenPublisherR343.java",
-      "rationale": "REV24 W06 Pin the first verified rolling page through final causal replay and use the R26 schema owner on an existing connection",
+      "rationale": "REV24 W06 Bind the selected CP9 state to supervised single issue development and replay immutable prequential deliveries through the original TRAIN and freeze owners",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "42248afd6e31a6bbe69bcbfab7371ad2a0ba0e33d38ad6a23903049f3aef8bf6",
+      "after_sha256": "4370912feb4c3d05451df675441df4b0edb6335bff9b4db283458641f0a37cbe",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java",
-      "rationale": "REV24 W06 Bind each rolling obligation to exact settlement and predecessor, with bounded repair, retained input and writer seat checks",
+      "rationale": "REV24 W06 Bind the selected CP9 state to supervised single issue development and replay immutable prequential deliveries through the original TRAIN and freeze owners",
       "reviewer": "Codex REV24"
     },
     {
@@ -2958,11 +2994,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "305e7634f651e1318fcd7a490a664b55d3143eb6426bfcd7c67904f981ccbdab",
+      "after_sha256": "146062152470e70752f9fe6e974d04133236e5f56e7ce330bf882fd92c3ffd77",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingSliceR24.java",
-      "rationale": "REV24 W06 Pin the first verified rolling page through final causal replay and use the R26 schema owner on an existing connection",
+      "rationale": "REV24 W06 Bind the selected CP9 state to supervised single issue development and replay immutable prequential deliveries through the original TRAIN and freeze owners",
       "reviewer": "Codex REV24"
     },
     {
@@ -7259,7 +7295,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "4f39915b4a9a210147e7d0eeee1452d5c4269ef89ac08552e5e96492da4e5e81",
+  "current_controlled_roles_sha256": "39a9eda27c4a8c651f010a9196f7db4ca6d8cf45648ac961abf4017f0c34bf59",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -10939,11 +10975,35 @@
       "rationale": "REV24 W06 Keep best epoch moments in CP9 checkpoint v3 and resume the original pinned atom importer with bounded bulk reads and exact SQL comparisons",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/OnlinePublicationR24.java",
+      "rationale": "REV24 W06 Bind the selected CP9 state to supervised single issue development and replay immutable prequential deliveries through the original TRAIN and freeze owners",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/OnlineStateR24.java",
+      "rationale": "REV24 W06 Bind the selected CP9 state to supervised single issue development and replay immutable prequential deliveries through the original TRAIN and freeze owners",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/OnlineStreamR24.java",
+      "rationale": "REV24 W06 Bind the selected CP9 state to supervised single issue development and replay immutable prequential deliveries through the original TRAIN and freeze owners",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/OnlineTrainR24.java",
+      "rationale": "REV24 W06 Bind the selected CP9 state to supervised single issue development and replay immutable prequential deliveries through the original TRAIN and freeze owners",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "d4f27d9f65cb1668a496c7e069e1237d94c1dbceb03659b5d214dd554497b547",
+  "reviewed_input_provenance_sha256": "7da6d423077239a924484eebf2c5c60f90c0bbceae1a03f339b812c935d268e4",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -254,7 +254,11 @@ public strictfp final class DevelopmentTrainerCP9 {
         int n=d.shape.kind==ModelKind.HISTOGRAM_TREE?s.treeSize:0;int[] f=new int[n],l=new int[n],r=new int[n];double[] c=new double[n],p=new double[10*n];if(n>0)need(preorder(s,0,f,c,l,r,p,0)==n,"TRAIN_TREE_PREORDER");
         Modern m=new Modern(d.shape.kind,d.shape.family,d.shape.inputDimension,d.shape.featureN,d.shape.expertN,d.trainN,d.shape.seed,d.shape.trainedUntil,d.shape.featureManifestHash,Modern.normalizerHash(d.featureIds,s.mean,s.std),d.shape.graphHash,receipt,s.mean,s.std,weights,f,c,l,r,p,d.shape.experts);return m;
     }
-    public static Model finish(Dataset d,State s,String receiptHash){requireIdentity(d,s);need(s.complete()&&s.hasBest&&s.validationN==120&&hash(receiptHash),"TRAIN_FINISH");Model m=Model.fromModern(model(d,s,s.best,receiptHash));need(Model.parse(m.payload()).hash().equals(m.hash()),"TRAIN_CODEC_REPLAY");return m;}
+    static Modern selectedModelR24(Dataset d,State s,String receiptHash){
+        requireIdentity(d,s);need(s.complete()&&s.hasBest&&s.validationN==120&&hash(receiptHash),"TRAIN_FINISH");
+        return model(d,s,s.best,receiptHash);
+    }
+    public static Model finish(Dataset d,State s,String receiptHash){Model m=Model.fromModern(selectedModelR24(d,s,receiptHash));need(Model.parse(m.payload()).hash().equals(m.hash()),"TRAIN_CODEC_REPLAY");return m;}
     public static byte[] checkpoint(Dataset d,State s){
         requireIdentity(d,s);
         try {ByteArrayOutputStream bytes=new ByteArrayOutputStream();DataOutputStream o=new DataOutputStream(bytes);o.writeInt(0x5343434b);o.writeShort(s.codec);o.writeUTF(s.protocol);o.writeUTF(s.input);o.writeUTF(s.rowsHash);o.writeUTF(s.shapeHash);o.writeByte(s.phase.ordinal());

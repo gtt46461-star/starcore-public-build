@@ -98,6 +98,7 @@ public final class RollingFrozenPublisherR343 {
     public static boolean cleanup(SQLiteDatabase db){need(db.inTransaction(),"ROLLING_PUBLICATION_CLEANUP_TX");return false;}
 
     public static boolean drainOne(DbStore store,long endNs){
+        if(store!=null&&OnlineTrainR24.drain(store,true,endNs))return true;
         if(store==null||System.nanoTime()+100_000_000L>=endNs||!installed(store.readable())||!RollingLearnerR343.installed(store.readable()))return false;
         ResearchTaskQueueR967.Lease task=store.coordinatorForResearchR952().runAtomicWrite("R343_ROLLING_FREEZE_CLAIM",db->ResearchTaskQueueR967.claim(db,KIND,System.currentTimeMillis()),null);
         if(task==null){

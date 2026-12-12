@@ -229,6 +229,16 @@ def prepareRawUpstreamAndroidTestHarness = tasks.register('prepareRawUpstreamAnd
     from rootProject.file('verification/r932/RawUpstreamHarnessR932.java')
     into layout.buildDirectory.dir('generated/source/androidTestParity/com/ethk3/novaonepro')
 }
+// android.jar has no JVM implementation of Base64. Exercise the original
+// CP9 binary codec through the canonical host adapter in unit tests only.
+def codecR24 = tasks.register("copyTestCodecR24", Sync) {
+    from(rootProject.file("verification/canonical/adapters/android/util/Base64.java"))
+    into(layout.buildDirectory.dir("generated/source/testCodecR24/android/util"))
+}
+android.sourceSets.test.java.srcDir(layout.buildDirectory.dir("generated/source/testCodecR24"))
+tasks.withType(JavaCompile).configureEach {
+    if (name.endsWith("UnitTestJavaWithJavac")) dependsOn(codecR24)
+}
 android.sourceSets.androidTest.java.srcDir(layout.buildDirectory.dir('generated/source/androidTestParity'))
 // Both lint models and lint analysis read this generated source directory directly.
 tasks.matching { it.name in ['compileDebugAndroidTestJavaWithJavac','compileReleaseAndroidTestJavaWithJavac','compileInspectionAndroidTestJavaWithJavac'] || (it.name.contains('AndroidTest') && (it.name.startsWith('lint') || it.name.endsWith('LintModel'))) }.configureEach {

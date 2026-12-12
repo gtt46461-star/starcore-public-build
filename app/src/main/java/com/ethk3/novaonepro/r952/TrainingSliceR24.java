@@ -31,7 +31,7 @@ public final class TrainingSliceR24 {
     static final class Visit {
         final long end,start;
         String slot,task,input,issue,before,after,output,reason;
-        long generation,turn;
+        long generation,turn,admissions;
         Long afterClaim;
         boolean legacy,recovery;
         Visit(long deadline){end=deadline;start=System.nanoTime();}
@@ -56,14 +56,19 @@ public final class TrainingSliceR24 {
                 +"ready_after=NULL,oldest_ready_ms=NULL,pre_cursor=NULL,post_cursor=NULL,last_cost_ns=NULL WHERE slot=?",
                 new Object[]{allowed?1:0,remaining,min,allowed?"ADMITTED":"YIELD_BEFORE_CLAIM",
                         allowed?null:"INSUFFICIENT_SLOT_BUDGET",now,slot});
-        if(allowed)try(Cursor c=db.rawQuery("SELECT attempts FROM "+TABLE+" WHERE slot=?",new String[]{slot})){
+        if(allowed)try(Cursor c=db.rawQuery("SELECT attempts,admitted FROM "+TABLE+" WHERE slot=?",new String[]{slot})){
             if(!c.moveToFirst())throw new IllegalStateException("R24_SLOT_ADMISSION_LOST");
-            v.turn=c.getLong(0);
+            v.turn=c.getLong(0);v.admissions=c.getLong(1);
         }
+    }
+    static boolean continuationTurn(){
+        Visit v=ACTIVE.get();return v!=null&&v.admissions>0&&(v.admissions&1L)==0;
     }
     static void claimed(ResearchTaskQueueR967.Lease lease){
         Visit v=ACTIVE.get();
-        if(v==null||lease==null||!lease.kind.equals(v.slot))return;
+        if(v==null||lease==null)return;
+        if(!lease.kind.equals(v.slot)&&!(OnlineStreamR24.TRAIN.equals(lease.kind)&&RollingLearnerR343.KIND.equals(v.slot))
+                &&!(OnlineStreamR24.FREEZE.equals(lease.kind)&&RollingFrozenPublisherR343.KIND.equals(v.slot)))return;
         v.task=lease.id;v.issue=lease.issue;v.generation=lease.generation;
         v.before=lease.cursor;v.input=lease.inputHash;v.afterClaim=v.remaining();
     }
