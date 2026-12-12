@@ -456,11 +456,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8a47b9a9f9a44ef92589454264735c02f98a60a78afeb6a78405eb75601406d6",
+      "after_sha256": "d9ced614ae0fdc2d4ea5ae1631b0c6ea9c1c2065c6897f734e0a0fd181cb806d",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W06 Separate sealed F23 availability and archived research cohorts, give the original writer drain a turn after migration",
+      "rationale": "REV24 W06 Route append-only verified molecule pairs through the import wheel and Director under bounded leases and fresh training obligations",
       "reviewer": "Codex REV24"
     },
     {
@@ -483,11 +483,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f0d03cdf6c8e2c40796266a226d150b6a81b416f6786472057f8758ef314d24b",
+      "after_sha256": "c0c1a8512958e2042dff57c199f3be71262b46904f8fd2751d5eb7a1580b2944",
       "before_role": "NUMERIC",
       "before_sha256": "754c01343d9fe165c24869495a07190878fb0d4e68012a4ebe92b550423c8382",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbHelper.java",
-      "rationale": "REV24 W06 Pin the first verified rolling page through final causal replay and use the R26 schema owner on an existing connection",
+      "rationale": "REV24 W06 Route append-only verified molecule pairs through the import wheel and Director under bounded leases and fresh training obligations",
       "reviewer": "Codex REV24"
     },
     {
@@ -834,11 +834,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "725cd17bbf40ab42a09e71cb2a91729123f42e5631faa064a356b1b554be4975",
+      "after_sha256": "0d7b32039af3c9fa747237c35215b12244fddfa4f37f1f104040054c0c5d030c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/LeaseClockR24.java",
-      "rationale": "REV24 W06 Fence R967 and R952 training by durable same-boot monotonic leases and original authority generations",
+      "rationale": "REV24 W06 Route append-only verified molecule pairs through the import wheel and Director under bounded leases and fresh training obligations",
       "reviewer": "Codex REV24"
     },
     {
@@ -1311,11 +1311,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "610f389ed660bdbd0f984e6032bce306728030c0a56529ed27d9f9e7ac6f5887",
+      "after_sha256": "84efc348b5fc48aefd84b2c17e4146dd5670eceb869ef41cf928dac4ca636f2c",
       "before_role": "NUMERIC",
       "before_sha256": "817da0d9e2dddd0926982079046644cd3fd6d8f6dbd3d8d29cd4aa47fa69a1bf",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportDiagnosticEvidenceR64.java",
-      "rationale": "REV24 W06 Pin the first verified rolling page through final causal replay and use the R26 schema owner on an existing connection",
+      "rationale": "REV24 W06 Route append-only verified molecule pairs through the import wheel and Director under bounded leases and fresh training obligations",
       "reviewer": "Codex REV24"
     },
     {
@@ -2697,11 +2697,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "62cbb5bfacc6315e674e86692f0f2c3ff33649d6df874c3c3d02625a66f33822",
+      "after_sha256": "49c8bc28c9a7e20041978361362dfd8517dece853b2fe2cc9ab1c0051a10c049",
       "before_role": "NUMERIC",
       "before_sha256": "f03d3170a9a47e7bcb3fd3725f41ab5e1c1bd42f0fdaa354ba74b85ca6f1e2fe",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java",
-      "rationale": "REV24 W06 Register the R31 drain through the runtime migration turn, resolve family dependencies and filter before claiming evolution",
+      "rationale": "REV24 W06 Route append-only verified molecule pairs through the import wheel and Director under bounded leases and fresh training obligations",
       "reviewer": "Codex REV24"
     },
     {
@@ -2865,6 +2865,33 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RollingStorageAccountingR343.java",
       "rationale": "Require bounded rolling startup reconciliation. Count resident learning bytes inside existing mutations and page the legacy state with exact cursor and pins, eliminating a lifetime scan in the write path without dropping original evidence.",
       "reviewer": "STARCORE R34.3-173 construction correction R343-026"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "4214afd97d71afc020229291541fec504d123268382a01c37529bb49f0d52584",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/RuleDirectorR24.java",
+      "rationale": "REV24 W06 Route append-only verified molecule pairs through the import wheel and Director under bounded leases and fresh training obligations",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "d92000daed3f0523e2b538bd20121e111caf1f3ac427ae1ab91a0709fb310700",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/RuleProgramR24.java",
+      "rationale": "REV24 W06 Route append-only verified molecule pairs through the import wheel and Director under bounded leases and fresh training obligations",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "9bd0a164ddcd72b2a218496febc7bf0a5440cd9f87ef7aa9464fa0a638535f9c",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/RuleStreamR24.java",
+      "rationale": "REV24 W06 Route append-only verified molecule pairs through the import wheel and Director under bounded leases and fresh training obligations",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7214,7 +7241,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "c9bc304d453b9f0b291a922bc1960987991cd37f833367416b5cb29324f0e513",
+  "current_controlled_roles_sha256": "f9a016eea39b82c12c13d2049228366a5cfccaf1138ffc8c1e43ac22c67646e8",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -10870,11 +10897,29 @@
       "rationale": "REV24 W06 Pin the first verified rolling page through final causal replay and use the R26 schema owner on an existing connection",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/RuleDirectorR24.java",
+      "rationale": "REV24 W06 Route append-only verified molecule pairs through the import wheel and Director under bounded leases and fresh training obligations",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/RuleProgramR24.java",
+      "rationale": "REV24 W06 Route append-only verified molecule pairs through the import wheel and Director under bounded leases and fresh training obligations",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/RuleStreamR24.java",
+      "rationale": "REV24 W06 Route append-only verified molecule pairs through the import wheel and Director under bounded leases and fresh training obligations",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "4d223d4e3dd0c05e16623b0d5ecb4fc3a5dea80ba22470603ec5a9c66821002b",
+  "reviewed_input_provenance_sha256": "51fb667aaf897e10d3ee9ffd81a29ec517be2aae00a4675ee7db222d38481a2a",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

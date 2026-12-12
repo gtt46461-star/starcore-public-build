@@ -10,7 +10,7 @@ public final class ModernFamilyFactoryCP12 {
  public static final int LIMIT=40;private static final int[] WINDOWS={50,120,300,500};
  private static final long WAIT_RETRY_MS = 5000L;
  public static void schema(SQLiteDatabase db){need(db.inTransaction(),"FAMILY_SCHEMA_TX");
-  FamilyWakeR24.install(db);
+  FamilyWakeR24.install(db);RuleStreamR24.install(db);
   db.execSQL("CREATE TABLE IF NOT EXISTS "+WHEEL+"(singleton INTEGER PRIMARY KEY CHECK(singleton=1),next_family INTEGER NOT NULL CHECK(next_family BETWEEN 0 AND 14),generation INTEGER NOT NULL DEFAULT 0)");
   db.execSQL("INSERT OR IGNORE INTO "+WHEEL+" VALUES(1,0,0)");
   db.execSQL("CREATE TABLE IF NOT EXISTS "+CURSOR+"(family TEXT PRIMARY KEY,next_variant INTEGER NOT NULL DEFAULT 0 CHECK(next_variant BETWEEN 0 AND 40),last_reason TEXT NOT NULL DEFAULT '',generation INTEGER NOT NULL DEFAULT 0,updated_at INTEGER NOT NULL)");
@@ -178,6 +178,9 @@ public final class ModernFamilyFactoryCP12 {
 
  public static String maintain(DbStore store,long deadlineNs){
   need(store!=null&&!store.readable().inTransaction(),"FAMILY_MAINTAIN_INPUT");if(RealtimePressureGateR811.hasActiveCriticalWork()||SettlementExecutionGateR819.isActive())return "YIELD_P0_PRESSURE";
+  // Use one original IMPORT subturn, never the realtime or settlement budget.
+  String streamed=RuleDirectorR24.turn(store,deadlineNs);
+  if(streamed!=null)return streamed;
   // Full training queues must drain before rereading/hashing the same large input.
   // The commit repeats this check; no capacity or acceptance gate is relaxed.
   if(!ResearchDirectorR952.trainingQueueHasCapacityR65(store.readable()))return "WAIT_TRAIN_INPUT_CAPACITY";
@@ -254,7 +257,7 @@ public final class ModernFamilyFactoryCP12 {
   if(ModernSeedFactoryCP12.verifiedMaterializedCountR343(db)==0)
    throw new DevelopmentProductionCP12.Wait("WAIT_MOLECULE_CATALOG_VERIFICATION");
  }
- private static String developmentHistoryWaitR342(DbStore store,String latest,int required){
+ static String developmentHistoryWaitR342(DbStore store,String latest,int required){
   // Preflight before committing the immutable selection cutoff. The trainer
   // still independently verifies the exact history, authority and attachments.
   if(!DevelopmentInputCP9.fitsR24(required))return DevelopmentInputCP9.INCOMPATIBLE
@@ -347,7 +350,20 @@ public final class ModernFamilyFactoryCP12 {
   if("REGISTERED".equals(state))db.execSQL("INSERT OR REPLACE INTO app_state(state_key,state_value,updated_at) VALUES(?,?,?)",
           new Object[]{"r342_family_last_registration_"+family.name(),action,now});
  }
- private static List<AtomSpecCP4> registered(SQLiteDatabase db,CandidateAstR952 ast){TreeMap<String,AtomSpecCP4>s=new TreeMap<>();for(com.ethk3.novaonepro.TypedAtomMoleculeGraphR930.NodeSpec n:ast.graphSpec.nodes)if(n.kind==com.ethk3.novaonepro.TypedAtomMoleculeGraphR930.NodeKind.ATOM)s.put(n.source,spec(db,n.source));return new ArrayList<>(s.values());}
+ static CandidateAstR952 lowerR24(RuleProgramR24 program,CandidateAstR952 first,CandidateAstR952 second,
+         List<AtomSpecCP4> specs) {
+  List<Object> nodes=new ArrayList<>();
+  String output=program.emit(nodes,first,second);
+  List<String> features=Collections.singletonList(output);
+  Map<String,Object> root=base(CandidateAstR952.Family.LINEAR,first.position,"SOFTMAX_LINEAR",
+          nodes,features,"@MODEL",2,Collections.emptyList());
+  root.put("featureManifest",fields("bindingHashes",Collections.emptyList()));
+  finishManifest(root,specs);
+  CandidateAstR952 ast=CandidateAstR952.parse("AST3:"+StrictCanonicalJson.write(root));
+  CandidateCompilerR952.compile(ast,ast.graphSpec.manifest,specs);
+  return ast;
+ }
+ static List<AtomSpecCP4> registered(SQLiteDatabase db,CandidateAstR952 ast){TreeMap<String,AtomSpecCP4>s=new TreeMap<>();for(com.ethk3.novaonepro.TypedAtomMoleculeGraphR930.NodeSpec n:ast.graphSpec.nodes)if(n.kind==com.ethk3.novaonepro.TypedAtomMoleculeGraphR930.NodeKind.ATOM)s.put(n.source,spec(db,n.source));return new ArrayList<>(s.values());}
  private static Map<String,Object> base(CandidateAstR952.Family family,int position,String kind,List<Object> nodes,List<String> features,String output,int d,List<?> experts){return fields("version",3,"compilerRevision","AST3_CP4_1","game",ReleaseManifestR926.GAME_CODE,"position",position,"family",family.name(),"modelKind",kind,"normalizerPolicy","TRAIN_ONLY_ZSCORE_V1","nodes",nodes,"featureOutputIds",features,"outputId",output,"inputDimension",d,"experts",experts);}
  private static void finishManifest(Map<String,Object> root,List<AtomSpecCP4>specs){finishManifest(root,specs,Collections.emptyList());}
  private static void finishManifest(Map<String,Object> root,List<AtomSpecCP4>specs,List<Object> matrixRefs){List<String> ids=new ArrayList<>();for(Object f:list(root.get("featureOutputIds")))ids.add((String)f);List<String> types=new ArrayList<>(),missing=new ArrayList<>();for(String id:ids){types.add(str(map(list(root.get("nodes")).get(Integer.parseInt(id.substring(1)))),"outputType"));missing.add("MASK");}TreeSet<String> hashes=new TreeSet<>();int minimum=0;for(AtomSpecCP4 s:specs){hashes.add(s.specHash);minimum=Math.max(minimum,s.minimumHistory);}for(Object raw:matrixRefs)minimum=Math.max(minimum,MatrixHistoricalDrawCP12.minimumHistoryCP12(new MatrixBindingsCP12.Ref(new FeatureManifestR952.MatrixRef(map(raw)))));root.put("featureManifest",fields("revision","CP4_FEATURE_1","graphHash",CandidateAstR952.hashGraphKernelWithoutManifest(root),"orderedFeatureIds",ids,"featureTypes",types,"requiredHistory",minimum,"atomSpecHashes",new ArrayList<>(hashes),"bindingHashes",root.containsKey("featureManifest")?map(root.get("featureManifest")).get("bindingHashes"):Collections.emptyList(),"matrixSpecRefs",matrixRefs,"normalizerPolicy","TRAIN_ONLY_ZSCORE_V1","missingPolicyPerFeature",missing,"inputDimension",root.get("inputDimension"),"estimatedStateBytes",8*1024*1024));LongSummaryBindingsR80.decorateManifest(root,specs);FeatureMetadataR82.decorate(root,specs);}

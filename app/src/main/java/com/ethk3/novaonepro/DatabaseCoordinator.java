@@ -118,6 +118,7 @@ public final class DatabaseCoordinator {
         registerR31(registry,WriteClass.RESEARCH_CONTROL,"R24_TRAIN_*","R952_POST_R24_*","R952_TRAIN_RELEASE","R958_CAPTURE_PRIORITY","R959_DEV_DEPENDENCY_RESTART","R967_LANE_CLAIM","R967_LANE_RECEIPT","R967_OWNER_PROGRESS","R976_POST_RETRY_BACKOFF","SU1_OUTBOX_LEASE");
         registerR31(registry,WriteClass.RESEARCH_DATA,"CP12_ACTION_PROPOSAL","CP12_ACTION_REJECT","CP12_ACTION_REPLAY","CP12_ATOM_CATALOG_IMPORT","CP12_EVOLUTION_CHILD_TRAIN_COMMIT","CP12_FAMILY_EXISTING_SOURCE","CP12_FAMILY_PROPOSAL","CP12_FAMILY_REGISTER");
         registerR31(registry,WriteClass.RESEARCH_CONTROL,"R24_FEEDBACK_TAKE","R24_FEEDBACK_WAIT");
+        registerR31(registry,WriteClass.RESEARCH_DATA,"R24_RULE_TURN","R24_RULE_PROPOSE","R24_RULE_COMMIT","R24_RULE_RETRY");
         registerR31(registry,WriteClass.RESEARCH_DATA,"CP12_FAMILY_WHEEL","CP12_FORMAL_RESEARCH_ACK","CP12_FREEZE_COMMIT","CP12_MATRIX_CAPTURE_SOURCE","CP12_MATRIX_EXPIRE","CP12_MATRIX_PROJECT","CP12_MATRIX_QUARANTINE","CP12_MOLECULE_CHECKPOINT_INIT");
         registerR31(registry,WriteClass.RESEARCH_DATA,"CP12_MOLECULE_RAW_SCAN","CP12_MOLECULE_TYPED_COMMIT","CP12_RESEARCH_REJECTION","CP12_RESEARCH_RESULT_COMMIT","CP12_RESERVE_PROSPECTIVE_CAPTURE","CP12_RESULT_BINDING","CP12_SHADOW_MODEL","CP12_TRAIN_COMMIT");
         registerR31(registry,WriteClass.RESEARCH_DATA,"CP12_TRAIN_FEATURE_PAGE","CP3_BUNDLE_ROLLBACK_REQUEST","CP3_BUNDLE_STAGE_VERIFIED","CP4_FORMAL_WINDOW_CLOSE","CP5_CAL_NUMERIC_FAILURE","R75_CAL_REPAIR_CHILD","R75_CAL_REPAIR_PROPOSE","R75_CAL_REPAIR_REJECT");
@@ -711,6 +712,10 @@ public final class DatabaseCoordinator {
                         LeaseClockR24::install);
                 SchemaDomainCoordinatorR926.runStep(existingDb,critical,"R24_FEEDBACK_SCAN_V1",
                         FeedbackCursorR24::install);
+                SchemaDomainCoordinatorR926.runStep(existingDb,critical,"R24_ROLLING_REVIEW_V1",
+                        com.ethk3.novaonepro.r952.RollingReviewR24::install);
+                SchemaDomainCoordinatorR926.runStep(existingDb,critical,"R24_RULE_STREAM_V1",
+                        com.ethk3.novaonepro.r952.RuleStreamR24::install);
                 SchemaDomainCoordinatorR926.runStep(existingDb,critical,"R24_ROLLING_DUTY_V1",
                         com.ethk3.novaonepro.r952.RollingDutyR24::install);
                 SchemaDomainCoordinatorR926.runStep(existingDb, critical, "F02_SETTLEMENT_RECOVERY_AUDIT_V1",
@@ -800,6 +805,10 @@ public final class DatabaseCoordinator {
                         LeaseClockR24::install);
                 SchemaDomainCoordinatorR926.runStep(db,critical,"R24_FEEDBACK_SCAN_V1",
                         FeedbackCursorR24::install);
+                SchemaDomainCoordinatorR926.runStep(db,critical,"R24_ROLLING_REVIEW_V1",
+                        com.ethk3.novaonepro.r952.RollingReviewR24::install);
+                SchemaDomainCoordinatorR926.runStep(db,critical,"R24_RULE_STREAM_V1",
+                        com.ethk3.novaonepro.r952.RuleStreamR24::install);
                 SchemaDomainCoordinatorR926.runStep(db,critical,"R24_ROLLING_DUTY_V1",
                         com.ethk3.novaonepro.r952.RollingDutyR24::install);
                 criticalSchemaStage = "R906_CRITICAL_SCHEMA";

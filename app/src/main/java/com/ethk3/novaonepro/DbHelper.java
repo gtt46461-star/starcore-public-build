@@ -7359,6 +7359,7 @@ public final class DbHelper extends SQLiteOpenHelper {
         com.ethk3.novaonepro.r952.TrainingSliceR24.install(db);
         com.ethk3.novaonepro.r952.RollingDutyR24.install(db);
         com.ethk3.novaonepro.r952.RollingReviewR24.install(db);
+        com.ethk3.novaonepro.r952.RuleStreamR24.install(db);
         FeedbackCursorR24.install(db);
         LeaseClockR24.install(db);
         LegacyAgendaR24.install(db);

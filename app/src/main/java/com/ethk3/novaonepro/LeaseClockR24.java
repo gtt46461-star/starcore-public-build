@@ -40,7 +40,7 @@ public final class LeaseClockR24 {
         db.execSQL("DELETE FROM "+TABLE+" WHERE lane=? AND work=? AND generation=? AND owner=?",
                 new Object[]{lane,id,generation,owner});
     }
-    static String decision(String originalBoot,String currentBoot,long monoUntil,String observer,long observed,
+    public static String decision(String originalBoot,String currentBoot,long monoUntil,String observer,long observed,
                            long now,long duration){
         if(originalBoot!=null&&monoUntil>0&&originalBoot.equals(currentBoot))
             return now>=monoUntil?"MONOTONIC_EXPIRED":"HELD";
