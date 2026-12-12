@@ -70,6 +70,20 @@ public final class WindowAdmissionR24AndroidTest {
     private static int scalar(SQLiteDatabase db,String sql){
         try(Cursor c=db.rawQuery(sql,null)){assertTrue(c.moveToFirst());return c.getInt(0);}
     }
+    @Test public void preserveOriginalWaitingDetailsAndProgressAfterNext21Draws()throws Exception{
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            setup(db,520,0);
+            Plan shortPeer=check(db,520,120,false);
+            assertEquals("WAIT_HISTORY|required=541|actual=520|oldest="+key(0)+"|cutoff="+key(519),shortPeer.proposalWait());
+            for(int i=520;i<541;i++)add(db,i,false);
+            Plan ready=check(db,541,120,false);assertEquals("",ready.proposalWait());
+            assertEquals(300,ready.parts[1].n);assertEquals(120,ready.parts[3].n);
+            db.execSQL("UPDATE draws SET dirty=1 WHERE issue=?",new Object[]{key(519)});
+            Plan gap=check(db,541,120,false);
+            assertEquals("WAIT_HISTORY|required=541|actual=21|gap="+key(518)+"/"+key(520)+"|cutoff="+key(540),
+                    gap.proposalWait());
+        }
+    }
     @Test public void fourPartitionsAndBothExactBoundaries()throws Exception{
         for(int h:new int[]{20,500})try(SQLiteDatabase db=SQLiteDatabase.create(null)){
             int n=h+421;

@@ -2823,11 +2823,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "420008e6261ef8f94ce3d5350c9df4e21fed110325659cd19002269798f16438",
+      "after_sha256": "fb147d2380d62a9b0b54a8829df85d25c4136e2ef5163f2615a7c05bb2bcc2e7",
       "before_role": "NUMERIC",
       "before_sha256": "f03d3170a9a47e7bcb3fd3725f41ab5e1c1bd42f0fdaa354ba74b85ca6f1e2fe",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java",
-      "rationale": "REV24 W06 Screen the immutable cutoff by CP12 phase and invalidate authority, original witness and settlement metadata before writing",
+      "rationale": "REV24 W06 Keep the existing short-history contract, report the exact gap and reopen the full split after the required rows arrive",
       "reviewer": "Codex REV24"
     },
     {
@@ -3066,11 +3066,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a4362d752b21c9e7fd327b0455462e9635569606b80993762485b9bcca3e7335",
+      "after_sha256": "062c506398a35e95f4432ceac3ffca6e6824abb053ca29001457fd8f1d1740f2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RuleDirectorR24.java",
-      "rationale": "REV24 W06 Screen the immutable cutoff by CP12 phase and invalidate authority, original witness and settlement metadata before writing",
+      "rationale": "REV24 W06 Keep the existing short-history contract, report the exact gap and reopen the full split after the required rows arrive",
       "reviewer": "Codex REV24"
     },
     {
@@ -3174,11 +3174,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6ed4bda9d8fa321bfd24faa7694d99b74affc6c4ccfb58783a772c37f6df7263",
+      "after_sha256": "d1acfcf186916c9cdd4f83fe85564639498ad03a22bba771d39e8e7a6f8d241c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/WindowAdmissionR24.java",
-      "rationale": "REV24 W06 Screen the immutable cutoff by CP12 phase and invalidate authority, original witness and settlement metadata before writing",
+      "rationale": "REV24 W06 Keep the existing short-history contract, report the exact gap and reopen the full split after the required rows arrive",
       "reviewer": "Codex REV24"
     },
     {
@@ -11312,7 +11312,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "fb1dfe267d76ca56b581157d4364b7980fb32c42665306348cf9097a4ce715d5",
+  "reviewed_input_provenance_sha256": "92fc2c22dd56304fc2a7296b8897bd382a3388012a19bdf2e7b2b40b009aa6c2",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

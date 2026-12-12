@@ -213,7 +213,7 @@ public final class ModernFamilyFactoryCP12 {
     // R80 owns a different authority table. Never import hot task counts into its original-history protocol.
     WindowAdmissionR24.Plan window=BoundAtomLifecycleR80.cohortForProgramR80(db,program)==null
             ?WindowAdmissionR24.check(db,program,sourceIssue,false,false):null;
-    if(window!=null&&!window.reason.isEmpty())return holdCursor(store,family,variant,window.reason,window);
+    if(window!=null&&!window.reason.isEmpty())return holdCursor(store,family,variant,window.proposalWait(),window);
     return register(store,proposal,family,variant,sourceIssue,TargetIssueResolver.next(latest).targetIssue,deadlineNs,window);
    }catch(DevelopmentProductionCP12.Wait ex){return holdCursor(store,family,variant,ex.reason);}
   }catch(IllegalStateException resource){if(!"ALGORITHM_MEMORY_BUDGET".equals(resource.getMessage()))throw resource;return holdCursor(store,family,variant,"MEMORY_PRESSURE");}

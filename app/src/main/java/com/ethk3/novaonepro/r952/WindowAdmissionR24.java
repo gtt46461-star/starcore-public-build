@@ -51,7 +51,10 @@ final class WindowAdmissionR24 {
         final boolean bound;
         final Part[] parts={new Part(),new Part(),new Part(),new Part()};
         final int longestConfirmed,longestCompleted,readRows,rows;
-        String reason="";
+        String reason="",historyDetail="";
+        String proposalWait(){
+            return historyDetail.isEmpty()?reason:historyDetail;
+        }
         Plan(WindowClockR24 clock,String cutoff,String ast,boolean bound,boolean rolling,WindowIndexR24 index,int rows){
             this.clock=clock;this.cutoff=cutoff;this.ast=ast;this.bound=bound;this.rows=rows;
             kind=(rolling?"ROLLING_":"CP12_")+(bound?"STRICT_BOUND":"DRAW_ONLY");
@@ -128,6 +131,19 @@ final class WindowAdmissionR24 {
             plan.parts[part].add(first+i,index.mask(first+i),bound,needs,!needs||witness.get(i));
         }
         for(Part part:plan.parts)if(!part.missing.isEmpty()){plan.reason=part.missing;break;}
+        if(suffix<least){
+            // Preserve the public R342 waiting contract without rescanning the
+            // complete prefix. The older neighbour is a single indexed seek.
+            plan.reason="WAIT_HISTORY";
+            String later=suffix==0?cutoff:issue(last-suffix+1);
+            String source=rolling?DrawDependencyInputCP12.SOURCE:DbHelper.TABLE_DRAWS;
+            String field="oldest="+(suffix==0?"null":later);
+            try(Cursor c=db.rawQuery("SELECT issue FROM "+source+
+                    " WHERE dirty=0 AND issue<? ORDER BY issue DESC LIMIT 1",new String[]{later})){
+                if(c.moveToFirst())field="gap="+c.getString(0)+"/"+later;
+            }
+            plan.historyDetail="WAIT_HISTORY|required="+least+"|actual="+suffix+"|"+field+"|cutoff="+cutoff;
+        }
         plan.requireCurrent(db);
         index.release(db);
         return plan;

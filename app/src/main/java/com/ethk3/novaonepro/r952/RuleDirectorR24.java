@@ -168,7 +168,7 @@ final class RuleDirectorR24 {
             store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R24_RULE_HISTORY",tx->{
                 window.record(tx,"RULE");return true;
             });
-            return finish(store,t,"WAIT",window.reason,5000);
+            return finish(store,t,"WAIT",window.proposalWait(),5000);
         }
         return store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R24_RULE_PROPOSE",tx->{
             window.record(tx,"RULE");return propose(tx,t,ast,a,b,issue);
