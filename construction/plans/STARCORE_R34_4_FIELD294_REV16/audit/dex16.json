@@ -1,0 +1,767 @@
+{
+  "appSourceFiles": 1409,
+  "classes": 7629,
+  "classification": {
+    "FILE_EDGE_ONLY": 106,
+    "NO_FILE_PATH": 152,
+    "OTHER_ENTRY_MODEL": 204,
+    "SERVICE_EXACT": 89,
+    "SERVICE_MODEL": 858
+  },
+  "extraScreen": {
+    "app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java": [
+      "<clinit>",
+      "runtimeValue"
+    ],
+    "app/src/main/java/com/ethk3/novaonepro/TrainingCodeIdentityR964.java": [
+      "<clinit>"
+    ],
+    "app/src/main/java/com/ethk3/novaonepro/V50ActionRankerArtifact.java": [
+      "<clinit>"
+    ],
+    "app/src/main/java/com/ethk3/novaonepro/V50SelectedCalibrationArtifact.java": [
+      "<clinit>"
+    ],
+    "app/src/main/java/com/ethk3/novaonepro/V51ActionRankerArtifact.java": [
+      "<clinit>",
+      "ones"
+    ],
+    "app/src/main/java/com/ethk3/novaonepro/V51ExpertGateArtifact.java": [
+      "<clinit>"
+    ],
+    "app/src/main/java/com/ethk3/novaonepro/V51NumberModelArtifact.java": [
+      "<clinit>",
+      "ones"
+    ],
+    "app/src/main/java/com/ethk3/novaonepro/V51PolicySurfaceArtifact.java": [
+      "<clinit>"
+    ],
+    "app/src/main/java/com/ethk3/novaonepro/V51PredictabilityArtifact.java": [
+      "<clinit>"
+    ],
+    "app/src/main/java/com/ethk3/novaonepro/V51SelectedCalibrationArtifact.java": [
+      "<clinit>",
+      "ones"
+    ],
+    "app/src/main/java/com/ethk3/novaonepro/V51StateModelArtifact.java": [
+      "<clinit>"
+    ],
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiagnosisTextSU2.java": [
+      "<clinit>"
+    ],
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricCardMapR29.java": [
+      "<clinit>"
+    ],
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchSchemaR30R1.java": [
+      "<clinit>"
+    ],
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/SqlStatementsSU1.java": [
+      "<clinit>"
+    ],
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/StructureGeneratorRegistryR30.java": [
+      "<clinit>",
+      "<init>"
+    ]
+  },
+  "instructions": {
+    "codeUnits": 3608045,
+    "invocations": 432409,
+    "payloads": 757
+  },
+  "javaMemberDigest": "03c2537cfdee8ffebcf5ed614702a9418294b92c04f0c6218b942a82a90166fe",
+  "methodCounts": {
+    "all": 40394,
+    "manifestModel": 23465,
+    "svcExact": 981,
+    "svcModel": 18137
+  },
+  "methodDefinitions": 46785,
+  "noDirectFilePath": {
+    "initOrCallback": 16,
+    "noRoute": 144,
+    "possibleDispatch": 8
+  },
+  "priorJavacVsSignedFilePath": {
+    "00": 168,
+    "11": 1241
+  },
+  "receipts": {
+    "actualTask": "NO_PREDRAW_CANONICAL_TERMINAL",
+    "apkBytes": 30090687,
+    "apkSha256": "e2afdd0be34339754710773533933dc08bde7db537c012748b45ab7e5e138a47",
+    "archiveCrcAndSha256Verified": 3,
+    "crossBatchVerifiedDistinctLogs": 23,
+    "drawRows": 1,
+    "expectedTask": "COMPLETED",
+    "exportReceiptChecks": 96,
+    "exportReceiptIncomplete": [],
+    "exportReceiptState": "VERIFIED_ANDROID_SAF_ZIP",
+    "frozenRows": 0,
+    "publicReleaseFromMainRun": false,
+    "retainedMainFailure": "normalServiceFreezesAndSettlesWhileActivityIsStopped",
+    "source": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+    "sourceDbScope": "ARCHIVED_LAYOUT_SYNTHETIC_FREE_PAGES",
+    "sourceOfReleaseState": "workflow run 47619764818 publish job skipped (see CANDIDATE_296.md)",
+    "tlsErrors": 0,
+    "tlsRequests": 116,
+    "verifiedBuildCertificateReceipt": "d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7"
+  },
+  "rootFiles": 27,
+  "scope": "296_SIGNED_STATIC_INVOKES_AND_PRIOR_CONTROLLED_RUN_ONLY",
+  "selectedMethods": {
+    "AtomQualityGraphR930.observe(Lcom/ethk3/novaonepro/DbStore;Lcom/ethk3/novaonepro/GenesisSchemaRegistryR915$AtomSpec;Lcom/ethk3/novaonepro/AtomQualityGraphR930$ValueResult;Ljava/lang/String;JZDLjava/lang/String;)Lcom/ethk3/novaonepro/AtomQualityGraphR930$Quality;": {
+      "callers": [],
+      "manifestModel": false,
+      "plusVirtual": false,
+      "serviceModelPath": []
+    },
+    "DbStore.insertAuthorizedTradeWithinCanonicalR915(Landroid/database/sqlite/SQLiteDatabase;Lcom/ethk3/novaonepro/V51RuntimeResult;J)J": {
+      "callers": [
+        "V51Repository$1.call(Landroid/database/sqlite/SQLiteDatabase;Lcom/ethk3/novaonepro/DatabaseCoordinator$TransactionContext;)Lcom/ethk3/novaonepro/V51Repository$CanonicalCommitResult;"
+      ],
+      "manifestModel": true,
+      "plusVirtual": true,
+      "serviceModelPath": [
+        [
+          "ROOT",
+          "AutoFetchService.onStartCommand(Landroid/content/Intent;II)I"
+        ],
+        [
+          "INVOKE",
+          "AutoFetchService.handleStartCommandR924(Landroid/content/Intent;II)I"
+        ],
+        [
+          "INVOKE",
+          "AutoFetchService.postAnalysisForLatest(Ljava/lang/String;Z)V"
+        ],
+        [
+          "INVOKE",
+          "AutoFetchService.postAnalysisForIssueR36(Ljava/lang/String;Ljava/lang/String;Z)V"
+        ],
+        [
+          "INVOKE",
+          "AutoFetchService.submitAnalysisRequestR36(Lcom/ethk3/novaonepro/AnalysisSingleFlightR36$Request;)V"
+        ],
+        [
+          "POSSIBLE_CALLBACK",
+          "AutoFetchService$37.run()V"
+        ],
+        [
+          "INVOKE",
+          "AutoFetchService.-$$Nest$mrunAnalysisRequestR36(Lcom/ethk3/novaonepro/AutoFetchService;Lcom/ethk3/novaonepro/AnalysisSingleFlightR36$Lease;)V"
+        ],
+        [
+          "INVOKE",
+          "AutoFetchService.runAnalysisRequestR36(Lcom/ethk3/novaonepro/AnalysisSingleFlightR36$Lease;)V"
+        ],
+        [
+          "INVOKE",
+          "V51AutoFetchBridge.runR36(Lcom/ethk3/novaonepro/DbStore;Lcom/ethk3/novaonepro/V51RuntimeInputR36;Lcom/ethk3/novaonepro/AnalysisSingleFlightR36$Request;Lcom/ethk3/novaonepro/AnalysisSingleFlightR36$Lease;Lcom/ethk3/novaonepro/PredrawWakeLeaseR81;)Lcom/ethk3/novaonepro/V51RuntimeOrchestrator$OutcomeR36;"
+        ],
+        [
+          "INVOKE",
+          "ProductionPredictionDispatcherR815.dispatch(Lcom/ethk3/novaonepro/DbStore;Lcom/ethk3/novaonepro/V51RuntimeInputR36;Lcom/ethk3/novaonepro/AnalysisSingleFlightR36$Request;Lcom/ethk3/novaonepro/AnalysisSingleFlightR36$Lease;Lcom/ethk3/novaonepro/PredrawWakeLeaseR81;)Lcom/ethk3/novaonepro/V51RuntimeOrchestrator$OutcomeR36;"
+        ],
+        [
+          "INVOKE",
+          "V51RuntimeOrchestrator.runR36(Lcom/ethk3/novaonepro/DbStore;Lcom/ethk3/novaonepro/V51RuntimeInputR36;Lcom/ethk3/novaonepro/AnalysisSingleFlightR36$Request;Lcom/ethk3/novaonepro/AnalysisSingleFlightR36$Lease;Lcom/ethk3/novaonepro/PredrawWakeLeaseR81;)Lcom/ethk3/novaonepro/V51RuntimeOrchestrator$OutcomeR36;"
+        ],
+        [
+          "INVOKE",
+          "V51Repository.commitCanonicalBundleR36(Lcom/ethk3/novaonepro/DbStore;Lcom/ethk3/novaonepro/AnalysisSingleFlightR36$Request;Ljava/lang/String;Lcom/ethk3/novaonepro/V51RuntimeResult;Lcom/ethk3/novaonepro/DeferredEvidenceSnapshotR36$EncodedSnapshot;Lcom/ethk3/novaonepro/RuntimeTraceR36;)Lcom/ethk3/novaonepro/V51Repository$CanonicalCommitResult;"
+        ],
+        [
+          "INVOKE",
+          "V51Repository.commitCanonicalBundleVerifiedR368(Lcom/ethk3/novaonepro/DbStore;Lcom/ethk3/novaonepro/AnalysisSingleFlightR36$Request;Ljava/lang/String;Lcom/ethk3/novaonepro/V51RuntimeResult;[BLjava/lang/String;Lcom/ethk3/novaonepro/DeferredEvidenceSnapshotR36$Header;Lcom/ethk3/novaonepro/RuntimeTraceR36;)Lcom/ethk3/novaonepro/V51Repository$CanonicalCommitResult;"
+        ],
+        [
+          "POSSIBLE_CALLBACK",
+          "V51Repository$1.call(Landroid/database/sqlite/SQLiteDatabase;Lcom/ethk3/novaonepro/DatabaseCoordinator$TransactionContext;)Lcom/ethk3/novaonepro/V51Repository$CanonicalCommitResult;"
+        ],
+        [
+          "INVOKE",
+          "DbStore.insertAuthorizedTradeWithinCanonicalR915(Landroid/database/sqlite/SQLiteDatabase;Lcom/ethk3/novaonepro/V51RuntimeResult;J)J"
+        ]
+      ]
+    },
+    "DecisionGateEngine.decideV51B12(Lcom/ethk3/novaonepro/DbStore;Lcom/ethk3/novaonepro/V51CompiledActionContract;)Lcom/ethk3/novaonepro/V51Models$AuthorizedDecision;": {
+      "callers": [
+        "V51RuntimeOrchestrator.runR36(Lcom/ethk3/novaonepro/DbStore;Lcom/ethk3/novaonepro/V51RuntimeInputR36;Lcom/ethk3/novaonepro/AnalysisSingleFlightR36$Request;Lcom/ethk3/novaonepro/AnalysisSingleFlightR36$Lease;Lcom/ethk3/novaonepro/PredrawWakeLeaseR81;)Lcom/ethk3/novaonepro/V51RuntimeOrchestrator$OutcomeR36;"
+      ],
+      "manifestModel": true,
+      "plusVirtual": true,
+      "serviceModelPath": [
+        [
+          "ROOT",
+          "AutoFetchService.onStartCommand(Landroid/content/Intent;II)I"
+        ],
+        [
+          "INVOKE",
+          "AutoFetchService.handleStartCommandR924(Landroid/content/Intent;II)I"
+        ],
+        [
+          "INVOKE",
+          "AutoFetchService.postAnalysisForLatest(Ljava/lang/String;Z)V"
+        ],
+        [
+          "INVOKE",
+          "AutoFetchService.postAnalysisForIssueR36(Ljava/lang/String;Ljava/lang/String;Z)V"
+        ],
+        [
+          "INVOKE",
+          "AutoFetchService.submitAnalysisRequestR36(Lcom/ethk3/novaonepro/AnalysisSingleFlightR36$Request;)V"
+        ],
+        [
+          "POSSIBLE_CALLBACK",
+          "AutoFetchService$37.run()V"
+        ],
+        [
+          "INVOKE",
+          "AutoFetchService.-$$Nest$mrunAnalysisRequestR36(Lcom/ethk3/novaonepro/AutoFetchService;Lcom/ethk3/novaonepro/AnalysisSingleFlightR36$Lease;)V"
+        ],
+        [
+          "INVOKE",
+          "AutoFetchService.runAnalysisRequestR36(Lcom/ethk3/novaonepro/AnalysisSingleFlightR36$Lease;)V"
+        ],
+        [
+          "INVOKE",
+          "V51AutoFetchBridge.runR36(Lcom/ethk3/novaonepro/DbStore;Lcom/ethk3/novaonepro/V51RuntimeInputR36;Lcom/ethk3/novaonepro/AnalysisSingleFlightR36$Request;Lcom/ethk3/novaonepro/AnalysisSingleFlightR36$Lease;Lcom/ethk3/novaonepro/PredrawWakeLeaseR81;)Lcom/ethk3/novaonepro/V51RuntimeOrchestrator$OutcomeR36;"
+        ],
+        [
+          "INVOKE",
+          "ProductionPredictionDispatcherR815.dispatch(Lcom/ethk3/novaonepro/DbStore;Lcom/ethk3/novaonepro/V51RuntimeInputR36;Lcom/ethk3/novaonepro/AnalysisSingleFlightR36$Request;Lcom/ethk3/novaonepro/AnalysisSingleFlightR36$Lease;Lcom/ethk3/novaonepro/PredrawWakeLeaseR81;)Lcom/ethk3/novaonepro/V51RuntimeOrchestrator$OutcomeR36;"
+        ],
+        [
+          "INVOKE",
+          "V51RuntimeOrchestrator.runR36(Lcom/ethk3/novaonepro/DbStore;Lcom/ethk3/novaonepro/V51RuntimeInputR36;Lcom/ethk3/novaonepro/AnalysisSingleFlightR36$Request;Lcom/ethk3/novaonepro/AnalysisSingleFlightR36$Lease;Lcom/ethk3/novaonepro/PredrawWakeLeaseR81;)Lcom/ethk3/novaonepro/V51RuntimeOrchestrator$OutcomeR36;"
+        ],
+        [
+          "INVOKE",
+          "DecisionGateEngine.decideV51B12(Lcom/ethk3/novaonepro/DbStore;Lcom/ethk3/novaonepro/V51CompiledActionContract;)Lcom/ethk3/novaonepro/V51Models$AuthorizedDecision;"
+        ]
+      ]
+    },
+    "DeepModelFamilyR929.chooseChampion(Ljava/util/List;Ljava/util/Map;Ljava/lang/String;)Lcom/ethk3/novaonepro/DeepModelFamilyR929$ModelCandidate;": {
+      "callers": [],
+      "manifestModel": false,
+      "plusVirtual": false,
+      "serviceModelPath": []
+    },
+    "FailureRepairLoopR930.minimalChild(Lcom/ethk3/novaonepro/FailureRepairLoopR930$RepairPlan;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/ethk3/novaonepro/FailureRepairLoopR930$CreativeProgram;": {
+      "callers": [],
+      "manifestModel": false,
+      "plusVirtual": false,
+      "serviceModelPath": []
+    },
+    "FrequencyQualityFrontierR930.frontier(Ljava/util/List;J)Lcom/ethk3/novaonepro/FrequencyQualityFrontierR930$FrontierResult;": {
+      "callers": [],
+      "manifestModel": false,
+      "plusVirtual": false,
+      "serviceModelPath": []
+    },
+    "OosAfterDrawWriterR36.settleFrozenWithinTransaction(Landroid/database/sqlite/SQLiteDatabase;Lcom/ethk3/novaonepro/SettlementEngine$OwnerToken;Lcom/ethk3/novaonepro/Models$Draw;)Lcom/ethk3/novaonepro/OosAfterDrawWriterR36$LabelResult;": {
+      "callers": [
+        "SettlementEngine$1.call(Landroid/database/sqlite/SQLiteDatabase;Lcom/ethk3/novaonepro/DatabaseCoordinator$TransactionContext;)Lcom/ethk3/novaonepro/SettlementEngine$SettlementReport;"
+      ],
+      "manifestModel": true,
+      "plusVirtual": true,
+      "serviceModelPath": [
+        [
+          "ROOT",
+          "AutoFetchService.<init>()V"
+        ],
+        [
+          "POSSIBLE_CALLBACK",
+          "AutoFetchService$26.run()V"
+        ],
+        [
+          "INVOKE",
+          "AutoFetchService.-$$Nest$mrunSettlementBacklogMaintenanceR912(Lcom/ethk3/novaonepro/AutoFetchService;Ljava/lang/String;J)V"
+        ],
+        [
+          "INVOKE",
+          "AutoFetchService.runSettlementBacklogMaintenanceR912(Ljava/lang/String;J)V"
+        ],
+        [
+          "INVOKE",
+          "SettlementRecoverySupervisorR906.pulse(Lcom/ethk3/novaonepro/DbStore;JLjava/lang/String;)I"
+        ],
+        [
+          "INVOKE",
+          "SettlementCoordinatorR815.drainReadyPredraw(Lcom/ethk3/novaonepro/DbStore;IJ)I"
+        ],
+        [
+          "INVOKE",
+          "SettlementCoordinatorR815.drainSelected(Lcom/ethk3/novaonepro/DbStore;Lcom/ethk3/novaonepro/SettlementCoordinatorR815$DrainInput;)Z"
+        ],
+        [
+          "INVOKE",
+          "SettlementCoordinatorR815.execute(Lcom/ethk3/novaonepro/DbStore;Lcom/ethk3/novaonepro/Models$Draw;)Lcom/ethk3/novaonepro/SettlementEngine$SettlementReport;"
+        ],
+        [
+          "INVOKE",
+          "SettlementEngine.executeFromCoordinatorR815(Lcom/ethk3/novaonepro/DbStore;Lcom/ethk3/novaonepro/Models$Draw;)Lcom/ethk3/novaonepro/SettlementEngine$SettlementReport;"
+        ],
+        [
+          "POSSIBLE_CALLBACK",
+          "SettlementEngine$1.call(Landroid/database/sqlite/SQLiteDatabase;Lcom/ethk3/novaonepro/DatabaseCoordinator$TransactionContext;)Lcom/ethk3/novaonepro/SettlementEngine$SettlementReport;"
+        ],
+        [
+          "INVOKE",
+          "OosAfterDrawWriterR36.settleFrozenWithinTransaction(Landroid/database/sqlite/SQLiteDatabase;Lcom/ethk3/novaonepro/SettlementEngine$OwnerToken;Lcom/ethk3/novaonepro/Models$Draw;)Lcom/ethk3/novaonepro/OosAfterDrawWriterR36$LabelResult;"
+        ]
+      ]
+    },
+    "ResearchDirectorR952.capturePredraw(Lcom/ethk3/novaonepro/DbStore;Ljava/lang/String;Ljava/lang/String;I)I": {
+      "callers": [
+        "ResearchPredrawCaptureR923.captureTargetWithinR927(Lcom/ethk3/novaonepro/DbStore;Ljava/lang/String;J)Lcom/ethk3/novaonepro/ResearchPredrawCaptureR923$Result;"
+      ],
+      "manifestModel": true,
+      "plusVirtual": true,
+      "serviceModelPath": [
+        [
+          "ROOT",
+          "AutoFetchService.<init>()V"
+        ],
+        [
+          "POSSIBLE_CALLBACK",
+          "AutoFetchService$12.run()V"
+        ],
+        [
+          "INVOKE",
+          "AutoFetchService.-$$Nest$mpostAutonomousResearchTickR908(Lcom/ethk3/novaonepro/AutoFetchService;Ljava/lang/String;)V"
+        ],
+        [
+          "INVOKE",
+          "AutoFetchService.postAutonomousResearchTickR908(Ljava/lang/String;)V"
+        ],
+        [
+          "POSSIBLE_CALLBACK",
+          "AutoFetchService$45.run()V"
+        ],
+        [
+          "INVOKE",
+          "AutoFetchService.-$$Nest$mpostResearchCaptureR907(Lcom/ethk3/novaonepro/AutoFetchService;Ljava/lang/String;I)V"
+        ],
+        [
+          "INVOKE",
+          "AutoFetchService.postResearchCaptureR907(Ljava/lang/String;I)V"
+        ],
+        [
+          "INVOKE",
+          "AutoFetchService.dispatchResearchCaptureR946(Lcom/ethk3/novaonepro/ResearchCaptureQueueR946$Ticket;J)V"
+        ],
+        [
+          "POSSIBLE_CALLBACK",
+          "AutoFetchService$38.run()V"
+        ],
+        [
+          "INVOKE",
+          "ResearchPredrawCaptureR923.captureTarget(Lcom/ethk3/novaonepro/DbStore;Ljava/lang/String;J)Lcom/ethk3/novaonepro/ResearchPredrawCaptureR923$Result;"
+        ],
+        [
+          "INVOKE",
+          "ResearchPredrawCaptureR923.captureTargetWithinR927(Lcom/ethk3/novaonepro/DbStore;Ljava/lang/String;J)Lcom/ethk3/novaonepro/ResearchPredrawCaptureR923$Result;"
+        ],
+        [
+          "INVOKE",
+          "ResearchDirectorR952.capturePredraw(Lcom/ethk3/novaonepro/DbStore;Ljava/lang/String;Ljava/lang/String;I)I"
+        ]
+      ]
+    },
+    "ResearchDirectorR952.commitTrainingLabel(Landroid/database/sqlite/SQLiteDatabase;Lcom/ethk3/novaonepro/r952/ResearchOutboxR952$Event;Lcom/ethk3/novaonepro/r952/ResearchDirectorR952$PreparedTraining;)V": {
+      "callers": [
+        "ResearchTrainingHookRegistryR952.commit(Landroid/database/sqlite/SQLiteDatabase;Lcom/ethk3/novaonepro/r952/ResearchOutboxR952$Event;Lcom/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952$PreparedBatch;)V"
+      ],
+      "manifestModel": true,
+      "plusVirtual": true,
+      "serviceModelPath": [
+        [
+          "ROOT",
+          "AutoFetchService.<init>()V"
+        ],
+        [
+          "POSSIBLE_CALLBACK",
+          "AutoFetchService$12.run()V"
+        ],
+        [
+          "INVOKE",
+          "AutoFetchService.-$$Nest$mpostAutonomousResearchTickR908(Lcom/ethk3/novaonepro/AutoFetchService;Ljava/lang/String;)V"
+        ],
+        [
+          "INVOKE",
+          "AutoFetchService.postAutonomousResearchTickR908(Ljava/lang/String;)V"
+        ],
+        [
+          "POSSIBLE_CALLBACK",
+          "AutoFetchService$45.run()V"
+        ],
+        [
+          "INVOKE",
+          "ResearchLearningContinuityR912.pulse(Lcom/ethk3/novaonepro/DbStore;J)Lcom/ethk3/novaonepro/ResearchLearningContinuityR912$Result;"
+        ],
+        [
+          "INVOKE",
+          "ResearchLearningContinuityR912.pulseWithinR927(Lcom/ethk3/novaonepro/DbStore;J)Lcom/ethk3/novaonepro/ResearchLearningContinuityR912$Result;"
+        ],
+        [
+          "INVOKE",
+          "ResearchLearningContinuityR912.runLane(Lcom/ethk3/novaonepro/DbStore;IJ)Ljava/lang/String;"
+        ],
+        [
+          "INVOKE",
+          "ResearchDirectorR952.pulse(Lcom/ethk3/novaonepro/DbStore;J)I"
+        ],
+        [
+          "INVOKE",
+          "ResearchDirectorR952.runDirectorSlotR65(Lcom/ethk3/novaonepro/DbStore;Ljava/lang/String;J)I"
+        ],
+        [
+          "INVOKE",
+          "ResearchTrainingHookRegistryR952.drainTrainingSlotCP11(Lcom/ethk3/novaonepro/DbStore;J)Z"
+        ],
+        [
+          "INVOKE",
+          "ResearchTrainingHookRegistryR952.drainTrainingKindR65(Lcom/ethk3/novaonepro/DbStore;Ljava/lang/String;J)Z"
+        ],
+        [
+          "INVOKE",
+          "ResearchOutboxR952.drainOne(Lcom/ethk3/novaonepro/DbStore;)Z"
+        ],
+        [
+          "POSSIBLE_CALLBACK",
+          "ResearchOutboxR952$2.call(Landroid/database/sqlite/SQLiteDatabase;)Ljava/lang/Boolean;"
+        ],
+        [
+          "INVOKE",
+          "ResearchOutboxR952.consume(Landroid/database/sqlite/SQLiteDatabase;Lcom/ethk3/novaonepro/r952/ResearchOutboxR952$Event;Lcom/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952$PreparedBatch;)Z"
+        ],
+        [
+          "INVOKE",
+          "ResearchTrainingHookRegistryR952.commit(Landroid/database/sqlite/SQLiteDatabase;Lcom/ethk3/novaonepro/r952/ResearchOutboxR952$Event;Lcom/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952$PreparedBatch;)V"
+        ],
+        [
+          "INVOKE",
+          "ResearchDirectorR952.commitTrainingLabel(Landroid/database/sqlite/SQLiteDatabase;Lcom/ethk3/novaonepro/r952/ResearchOutboxR952$Event;Lcom/ethk3/novaonepro/r952/ResearchDirectorR952$PreparedTraining;)V"
+        ]
+      ]
+    },
+    "ResearchDirectorR952.onSettlementCompleted(Lcom/ethk3/novaonepro/DbStore;Lcom/ethk3/novaonepro/Models$Draw;Ljava/lang/String;J)I": {
+      "callers": [
+        "ResearchDirectorR952.drainPostSlotCP12(Lcom/ethk3/novaonepro/DbStore;J)Z",
+        "ResearchSettlementHookRegistryR952.dispatchCompleted(Lcom/ethk3/novaonepro/DbStore;Lcom/ethk3/novaonepro/Models$Draw;Ljava/lang/String;J)I"
+      ],
+      "manifestModel": true,
+      "plusVirtual": true,
+      "serviceModelPath": [
+        [
+          "ROOT",
+          "AutoFetchService.<init>()V"
+        ],
+        [
+          "POSSIBLE_CALLBACK",
+          "AutoFetchService$26.run()V"
+        ],
+        [
+          "INVOKE",
+          "AutoFetchService.-$$Nest$mrunSettlementBacklogMaintenanceR912(Lcom/ethk3/novaonepro/AutoFetchService;Ljava/lang/String;J)V"
+        ],
+        [
+          "INVOKE",
+          "AutoFetchService.runSettlementBacklogMaintenanceR912(Ljava/lang/String;J)V"
+        ],
+        [
+          "INVOKE",
+          "SettlementRecoverySupervisorR906.pulse(Lcom/ethk3/novaonepro/DbStore;JLjava/lang/String;)I"
+        ],
+        [
+          "INVOKE",
+          "SettlementCoordinatorR815.drainReadyPredraw(Lcom/ethk3/novaonepro/DbStore;IJ)I"
+        ],
+        [
+          "INVOKE",
+          "SettlementCoordinatorR815.drainSelected(Lcom/ethk3/novaonepro/DbStore;Lcom/ethk3/novaonepro/SettlementCoordinatorR815$DrainInput;)Z"
+        ],
+        [
+          "INVOKE",
+          "SettlementCoordinatorR815.execute(Lcom/ethk3/novaonepro/DbStore;Lcom/ethk3/novaonepro/Models$Draw;)Lcom/ethk3/novaonepro/SettlementEngine$SettlementReport;"
+        ],
+        [
+          "INVOKE",
+          "ResearchSettlementHookRegistryR952.dispatchCompleted(Lcom/ethk3/novaonepro/DbStore;Lcom/ethk3/novaonepro/Models$Draw;Ljava/lang/String;J)I"
+        ],
+        [
+          "INVOKE",
+          "ResearchDirectorR952.onSettlementCompleted(Lcom/ethk3/novaonepro/DbStore;Lcom/ethk3/novaonepro/Models$Draw;Ljava/lang/String;J)I"
+        ]
+      ]
+    },
+    "ResearchDirectorR952.pulse(Lcom/ethk3/novaonepro/DbStore;J)I": {
+      "callers": [
+        "ResearchLearningContinuityR912.runLane(Lcom/ethk3/novaonepro/DbStore;IJ)Ljava/lang/String;"
+      ],
+      "manifestModel": true,
+      "plusVirtual": true,
+      "serviceModelPath": [
+        [
+          "ROOT",
+          "AutoFetchService.<init>()V"
+        ],
+        [
+          "POSSIBLE_CALLBACK",
+          "AutoFetchService$12.run()V"
+        ],
+        [
+          "INVOKE",
+          "AutoFetchService.-$$Nest$mpostAutonomousResearchTickR908(Lcom/ethk3/novaonepro/AutoFetchService;Ljava/lang/String;)V"
+        ],
+        [
+          "INVOKE",
+          "AutoFetchService.postAutonomousResearchTickR908(Ljava/lang/String;)V"
+        ],
+        [
+          "POSSIBLE_CALLBACK",
+          "AutoFetchService$45.run()V"
+        ],
+        [
+          "INVOKE",
+          "ResearchLearningContinuityR912.pulse(Lcom/ethk3/novaonepro/DbStore;J)Lcom/ethk3/novaonepro/ResearchLearningContinuityR912$Result;"
+        ],
+        [
+          "INVOKE",
+          "ResearchLearningContinuityR912.pulseWithinR927(Lcom/ethk3/novaonepro/DbStore;J)Lcom/ethk3/novaonepro/ResearchLearningContinuityR912$Result;"
+        ],
+        [
+          "INVOKE",
+          "ResearchLearningContinuityR912.runLane(Lcom/ethk3/novaonepro/DbStore;IJ)Ljava/lang/String;"
+        ],
+        [
+          "INVOKE",
+          "ResearchDirectorR952.pulse(Lcom/ethk3/novaonepro/DbStore;J)I"
+        ]
+      ]
+    },
+    "ResearchEvolutionStoreR930.putFrontier(Lcom/ethk3/novaonepro/DbStore;Lcom/ethk3/novaonepro/FrequencyQualityFrontierR930$FrontierResult;J)Z": {
+      "callers": [],
+      "manifestModel": false,
+      "plusVirtual": false,
+      "serviceModelPath": []
+    },
+    "ResearchIdeaFoundryR906.create(Landroid/database/sqlite/SQLiteDatabase;Lcom/ethk3/novaonepro/ResearchIdeaFoundryR906$FailurePortrait;I)Ljava/util/List;": {
+      "callers": [],
+      "manifestModel": false,
+      "plusVirtual": false,
+      "serviceModelPath": []
+    },
+    "ResearchLearningContinuityR912.pulseWithinR927(Lcom/ethk3/novaonepro/DbStore;J)Lcom/ethk3/novaonepro/ResearchLearningContinuityR912$Result;": {
+      "callers": [
+        "ResearchLearningContinuityR912.pulse(Lcom/ethk3/novaonepro/DbStore;J)Lcom/ethk3/novaonepro/ResearchLearningContinuityR912$Result;"
+      ],
+      "manifestModel": true,
+      "plusVirtual": true,
+      "serviceModelPath": [
+        [
+          "ROOT",
+          "AutoFetchService.<init>()V"
+        ],
+        [
+          "POSSIBLE_CALLBACK",
+          "AutoFetchService$12.run()V"
+        ],
+        [
+          "INVOKE",
+          "AutoFetchService.-$$Nest$mpostAutonomousResearchTickR908(Lcom/ethk3/novaonepro/AutoFetchService;Ljava/lang/String;)V"
+        ],
+        [
+          "INVOKE",
+          "AutoFetchService.postAutonomousResearchTickR908(Ljava/lang/String;)V"
+        ],
+        [
+          "POSSIBLE_CALLBACK",
+          "AutoFetchService$45.run()V"
+        ],
+        [
+          "INVOKE",
+          "ResearchLearningContinuityR912.pulse(Lcom/ethk3/novaonepro/DbStore;J)Lcom/ethk3/novaonepro/ResearchLearningContinuityR912$Result;"
+        ],
+        [
+          "INVOKE",
+          "ResearchLearningContinuityR912.pulseWithinR927(Lcom/ethk3/novaonepro/DbStore;J)Lcom/ethk3/novaonepro/ResearchLearningContinuityR912$Result;"
+        ]
+      ]
+    },
+    "RollingLearnerR343.trainSlice(Lcom/ethk3/novaonepro/DbStore;Lcom/ethk3/novaonepro/ResearchTaskQueueR967$Lease;J)Z": {
+      "callers": [
+        "RollingLearnerR343.drainOne(Lcom/ethk3/novaonepro/DbStore;J)Z"
+      ],
+      "manifestModel": true,
+      "plusVirtual": true,
+      "serviceModelPath": [
+        [
+          "ROOT",
+          "AutoFetchService.<init>()V"
+        ],
+        [
+          "POSSIBLE_CALLBACK",
+          "AutoFetchService$12.run()V"
+        ],
+        [
+          "INVOKE",
+          "AutoFetchService.-$$Nest$mpostAutonomousResearchTickR908(Lcom/ethk3/novaonepro/AutoFetchService;Ljava/lang/String;)V"
+        ],
+        [
+          "INVOKE",
+          "AutoFetchService.postAutonomousResearchTickR908(Ljava/lang/String;)V"
+        ],
+        [
+          "POSSIBLE_CALLBACK",
+          "AutoFetchService$45.run()V"
+        ],
+        [
+          "INVOKE",
+          "ResearchLearningContinuityR912.pulse(Lcom/ethk3/novaonepro/DbStore;J)Lcom/ethk3/novaonepro/ResearchLearningContinuityR912$Result;"
+        ],
+        [
+          "INVOKE",
+          "ResearchLearningContinuityR912.pulseWithinR927(Lcom/ethk3/novaonepro/DbStore;J)Lcom/ethk3/novaonepro/ResearchLearningContinuityR912$Result;"
+        ],
+        [
+          "INVOKE",
+          "ResearchLearningContinuityR912.runLane(Lcom/ethk3/novaonepro/DbStore;IJ)Ljava/lang/String;"
+        ],
+        [
+          "INVOKE",
+          "ResearchDirectorR952.pulse(Lcom/ethk3/novaonepro/DbStore;J)I"
+        ],
+        [
+          "INVOKE",
+          "ResearchDirectorR952.runDirectorSlotR65(Lcom/ethk3/novaonepro/DbStore;Ljava/lang/String;J)I"
+        ],
+        [
+          "INVOKE",
+          "ResearchTrainingHookRegistryR952.drainTrainingSlotCP11(Lcom/ethk3/novaonepro/DbStore;J)Z"
+        ],
+        [
+          "INVOKE",
+          "ResearchTrainingHookRegistryR952.drainTrainingKindR65(Lcom/ethk3/novaonepro/DbStore;Ljava/lang/String;J)Z"
+        ],
+        [
+          "INVOKE",
+          "RollingLearnerR343.drainOne(Lcom/ethk3/novaonepro/DbStore;J)Z"
+        ],
+        [
+          "INVOKE",
+          "RollingLearnerR343.trainSlice(Lcom/ethk3/novaonepro/DbStore;Lcom/ethk3/novaonepro/ResearchTaskQueueR967$Lease;J)Z"
+        ]
+      ]
+    },
+    "SettlementEngine.executeFromCoordinatorR815(Lcom/ethk3/novaonepro/DbStore;Lcom/ethk3/novaonepro/Models$Draw;)Lcom/ethk3/novaonepro/SettlementEngine$SettlementReport;": {
+      "callers": [
+        "SettlementCoordinatorR815.execute(Lcom/ethk3/novaonepro/DbStore;Lcom/ethk3/novaonepro/Models$Draw;)Lcom/ethk3/novaonepro/SettlementEngine$SettlementReport;"
+      ],
+      "manifestModel": true,
+      "plusVirtual": true,
+      "serviceModelPath": [
+        [
+          "ROOT",
+          "AutoFetchService.<init>()V"
+        ],
+        [
+          "POSSIBLE_CALLBACK",
+          "AutoFetchService$26.run()V"
+        ],
+        [
+          "INVOKE",
+          "AutoFetchService.-$$Nest$mrunSettlementBacklogMaintenanceR912(Lcom/ethk3/novaonepro/AutoFetchService;Ljava/lang/String;J)V"
+        ],
+        [
+          "INVOKE",
+          "AutoFetchService.runSettlementBacklogMaintenanceR912(Ljava/lang/String;J)V"
+        ],
+        [
+          "INVOKE",
+          "SettlementRecoverySupervisorR906.pulse(Lcom/ethk3/novaonepro/DbStore;JLjava/lang/String;)I"
+        ],
+        [
+          "INVOKE",
+          "SettlementCoordinatorR815.drainReadyPredraw(Lcom/ethk3/novaonepro/DbStore;IJ)I"
+        ],
+        [
+          "INVOKE",
+          "SettlementCoordinatorR815.drainSelected(Lcom/ethk3/novaonepro/DbStore;Lcom/ethk3/novaonepro/SettlementCoordinatorR815$DrainInput;)Z"
+        ],
+        [
+          "INVOKE",
+          "SettlementCoordinatorR815.execute(Lcom/ethk3/novaonepro/DbStore;Lcom/ethk3/novaonepro/Models$Draw;)Lcom/ethk3/novaonepro/SettlementEngine$SettlementReport;"
+        ],
+        [
+          "INVOKE",
+          "SettlementEngine.executeFromCoordinatorR815(Lcom/ethk3/novaonepro/DbStore;Lcom/ethk3/novaonepro/Models$Draw;)Lcom/ethk3/novaonepro/SettlementEngine$SettlementReport;"
+        ]
+      ]
+    },
+    "V51Repository.commitCanonicalBundleVerifiedR368(Lcom/ethk3/novaonepro/DbStore;Lcom/ethk3/novaonepro/AnalysisSingleFlightR36$Request;Ljava/lang/String;Lcom/ethk3/novaonepro/V51RuntimeResult;[BLjava/lang/String;Lcom/ethk3/novaonepro/DeferredEvidenceSnapshotR36$Header;Lcom/ethk3/novaonepro/RuntimeTraceR36;)Lcom/ethk3/novaonepro/V51Repository$CanonicalCommitResult;": {
+      "callers": [
+        "V51Repository.commitCanonicalBundleR36(Lcom/ethk3/novaonepro/DbStore;Lcom/ethk3/novaonepro/AnalysisSingleFlightR36$Request;Ljava/lang/String;Lcom/ethk3/novaonepro/V51RuntimeResult;Lcom/ethk3/novaonepro/DeferredEvidenceSnapshotR36$EncodedSnapshot;Lcom/ethk3/novaonepro/RuntimeTraceR36;)Lcom/ethk3/novaonepro/V51Repository$CanonicalCommitResult;",
+        "V51Repository.commitCanonicalBundleR36(Lcom/ethk3/novaonepro/DbStore;Lcom/ethk3/novaonepro/AnalysisSingleFlightR36$Request;Ljava/lang/String;Lcom/ethk3/novaonepro/V51RuntimeResult;[BLjava/lang/String;Lcom/ethk3/novaonepro/RuntimeTraceR36;)Lcom/ethk3/novaonepro/V51Repository$CanonicalCommitResult;"
+      ],
+      "manifestModel": true,
+      "plusVirtual": true,
+      "serviceModelPath": [
+        [
+          "ROOT",
+          "AutoFetchService.onStartCommand(Landroid/content/Intent;II)I"
+        ],
+        [
+          "INVOKE",
+          "AutoFetchService.handleStartCommandR924(Landroid/content/Intent;II)I"
+        ],
+        [
+          "INVOKE",
+          "AutoFetchService.postAnalysisForLatest(Ljava/lang/String;Z)V"
+        ],
+        [
+          "INVOKE",
+          "AutoFetchService.postAnalysisForIssueR36(Ljava/lang/String;Ljava/lang/String;Z)V"
+        ],
+        [
+          "INVOKE",
+          "AutoFetchService.submitAnalysisRequestR36(Lcom/ethk3/novaonepro/AnalysisSingleFlightR36$Request;)V"
+        ],
+        [
+          "POSSIBLE_CALLBACK",
+          "AutoFetchService$37.run()V"
+        ],
+        [
+          "INVOKE",
+          "AutoFetchService.-$$Nest$mrunAnalysisRequestR36(Lcom/ethk3/novaonepro/AutoFetchService;Lcom/ethk3/novaonepro/AnalysisSingleFlightR36$Lease;)V"
+        ],
+        [
+          "INVOKE",
+          "AutoFetchService.runAnalysisRequestR36(Lcom/ethk3/novaonepro/AnalysisSingleFlightR36$Lease;)V"
+        ],
+        [
+          "INVOKE",
+          "V51AutoFetchBridge.runR36(Lcom/ethk3/novaonepro/DbStore;Lcom/ethk3/novaonepro/V51RuntimeInputR36;Lcom/ethk3/novaonepro/AnalysisSingleFlightR36$Request;Lcom/ethk3/novaonepro/AnalysisSingleFlightR36$Lease;Lcom/ethk3/novaonepro/PredrawWakeLeaseR81;)Lcom/ethk3/novaonepro/V51RuntimeOrchestrator$OutcomeR36;"
+        ],
+        [
+          "INVOKE",
+          "ProductionPredictionDispatcherR815.dispatch(Lcom/ethk3/novaonepro/DbStore;Lcom/ethk3/novaonepro/V51RuntimeInputR36;Lcom/ethk3/novaonepro/AnalysisSingleFlightR36$Request;Lcom/ethk3/novaonepro/AnalysisSingleFlightR36$Lease;Lcom/ethk3/novaonepro/PredrawWakeLeaseR81;)Lcom/ethk3/novaonepro/V51RuntimeOrchestrator$OutcomeR36;"
+        ],
+        [
+          "INVOKE",
+          "V51RuntimeOrchestrator.runR36(Lcom/ethk3/novaonepro/DbStore;Lcom/ethk3/novaonepro/V51RuntimeInputR36;Lcom/ethk3/novaonepro/AnalysisSingleFlightR36$Request;Lcom/ethk3/novaonepro/AnalysisSingleFlightR36$Lease;Lcom/ethk3/novaonepro/PredrawWakeLeaseR81;)Lcom/ethk3/novaonepro/V51RuntimeOrchestrator$OutcomeR36;"
+        ],
+        [
+          "INVOKE",
+          "V51Repository.commitCanonicalBundleR36(Lcom/ethk3/novaonepro/DbStore;Lcom/ethk3/novaonepro/AnalysisSingleFlightR36$Request;Ljava/lang/String;Lcom/ethk3/novaonepro/V51RuntimeResult;Lcom/ethk3/novaonepro/DeferredEvidenceSnapshotR36$EncodedSnapshot;Lcom/ethk3/novaonepro/RuntimeTraceR36;)Lcom/ethk3/novaonepro/V51Repository$CanonicalCommitResult;"
+        ],
+        [
+          "INVOKE",
+          "V51Repository.commitCanonicalBundleVerifiedR368(Lcom/ethk3/novaonepro/DbStore;Lcom/ethk3/novaonepro/AnalysisSingleFlightR36$Request;Ljava/lang/String;Lcom/ethk3/novaonepro/V51RuntimeResult;[BLjava/lang/String;Lcom/ethk3/novaonepro/DeferredEvidenceSnapshotR36$Header;Lcom/ethk3/novaonepro/RuntimeTraceR36;)Lcom/ethk3/novaonepro/V51Repository$CanonicalCommitResult;"
+        ]
+      ]
+    }
+  },
+  "withCode": 46044
+}

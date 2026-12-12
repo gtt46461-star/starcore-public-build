@@ -1,0 +1,188 @@
+{
+  "OW01": {
+    "absentSelectedPending": 0,
+    "missingClosure": 1,
+    "missingPost": 1,
+    "realRecordHashLiteralEmpty": true,
+    "reviewedZero": true,
+    "staleSelectedPending": 0,
+    "staleSelectedUpdated": 0
+  },
+  "OW02": {
+    "changedPayloadInserted": 0,
+    "filterFirstControl": [
+      8,
+      8,
+      1
+    ],
+    "original": [
+      8,
+      0,
+      0
+    ],
+    "pendingAfter3": 9
+  },
+  "OW03": {
+    "betCount": 2,
+    "fixtureBets": 3,
+    "frequencyAfterRecalc": 1.0,
+    "hitCount": 1,
+    "line1": "真实出手 2  命中 1  未中 1",
+    "line2RawFormatting": "真实胜率 0.5  真实频率 0.3  真实盈亏 0.0",
+    "pending": 1,
+    "sameKeyOnFreq100Change": true,
+    "shadowOnly": 7,
+    "shadowQuery": [
+      10,
+      9,
+      1
+    ]
+  },
+  "OW04": {
+    "columns": [
+      "DbStoreRowMatch",
+      "V51RowMatch",
+      "strictBothControl",
+      "settlementActionScopeGate"
+    ],
+    "noReceiptTables": {
+      "BET/REAL_TRADE": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "BET/SHADOW": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "HOLD/REAL_TRADE": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "HOLD/SHADOW": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "TRADE/REAL": [
+        false,
+        false,
+        false,
+        true
+      ]
+    }
+  },
+  "OW05": {
+    "continuationPredicateAtMaxDesired": true,
+    "lanes": 22,
+    "lastOutcomes": {
+      "2": "POSTCOMMIT_MIRRORED=0",
+      "3": ""
+    },
+    "off": "R27_LEGACY_RESEARCH_RETIRED_BY_SWITCH",
+    "on": "PASSED_BRANCH"
+  },
+  "field": {
+    "decisions": {
+      "rows": 0,
+      "states": {}
+    },
+    "r974_exact_real_receipt": {
+      "rows": 0,
+      "states": {}
+    },
+    "trades": {
+      "rows": 0,
+      "states": {}
+    },
+    "v51_selected_action": {
+      "rows": 4305,
+      "states": {
+        "0": 4197,
+        "1": 108
+      }
+    },
+    "v57_deferred_evidence_job": {
+      "rows": 4089,
+      "states": {
+        "COMPLETED": 211,
+        "PENDING": 1352,
+        "RETRY_WAIT": 2269,
+        "RUNNING": 257
+      }
+    },
+    "v57_issue_closure_r906": {
+      "rows": 196,
+      "states": {}
+    },
+    "v57_oos_label_r35": {
+      "rows": 4208,
+      "states": {}
+    },
+    "v57_research_compact_label_r906": {
+      "rows": 97,
+      "states": {}
+    },
+    "v57_settlement_outbox_r906": {
+      "rows": 212,
+      "states": {
+        "DONE": 94,
+        "PENDING": 118
+      }
+    },
+    "v57_shadow_observation_r35": {
+      "rows": 4090,
+      "states": {
+        "0": 10,
+        "1": 4080
+      }
+    }
+  },
+  "java_count": 1408,
+  "lexical_mentions_including_definitions": {
+    ".applyV51SettlementFromOwner(": [],
+    ".decideV51B12(": [
+      "V51RuntimeOrchestrator.java:329"
+    ],
+    ".insertAuthorizedTradeWithinCanonicalR915(": [
+      "V51Repository.java:465"
+    ],
+    ".settleTianshuB03Shadow(": [],
+    "CP4_TRADE_INSERT_REQUIRES_CANONICAL_OWNER": [
+      "DbStore.java:14987"
+    ],
+    "ResearchDirectorR952.pulse(": [
+      "ResearchLearningContinuityR912.java:371"
+    ],
+    "ResearchLearningContinuityR912.pulse(": [
+      "AutoFetchService.java:5973",
+      "strategyv2/RuntimeCoordinatorR26.java:1082"
+    ],
+    "ResearchOrchestratorR906.pulse(": [
+      "ResearchLearningContinuityR912.java:358"
+    ],
+    "SettlementPostCommitSidecarR909.drain(": [
+      "ResearchLearningContinuityR912.java:357"
+    ],
+    "db.insertWithOnConflict(DbHelper.TABLE_TRADES,": [
+      "DbStore.java:5461"
+    ],
+    "settleRealWithinTransactionR36(": [
+      "SettlementEngine.java:168",
+      "SettlementEngine.java:344"
+    ],
+    "settleShadow(": [
+      "DbStore.java:21249",
+      "V51Repository.java:1531",
+      "V51Repository.java:1731"
+    ]
+  },
+  "scope": "v296 source fragments and synthetic tests, v294 aggregate export only; no Android execution",
+  "snippetSHA256": "ca76f5cc59b956d7100b4973308cf8027062ff590f1bd26cab5a6e0639f09815"
+}

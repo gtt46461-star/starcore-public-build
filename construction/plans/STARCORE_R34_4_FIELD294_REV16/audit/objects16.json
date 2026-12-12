@@ -1,0 +1,47 @@
+{
+  "distinctReportedSourceMethodPairs": 12,
+  "fileTriage": {
+    "FILE_EDGE_ONLY": 57,
+    "OTHER_ENTRY_MODEL": 68,
+    "SERVICE_MODEL": 40
+  },
+  "gaps": {
+    "CONSUMPTION_UNKNOWN": 14,
+    "EMPTY_READ_PAGE": 8,
+    "INPUT_UNAVAILABLE": 40,
+    "NO_RECORDED_OUTPUT": 19,
+    "OUTPUT_UNKNOWN": 40,
+    "PAGE_HAS_RECORDED_BLOCKER": 3,
+    "PERSISTED_OBJECT_BLOCKER_RECORDED": 36,
+    "READ_PROJECTION_ONLY": 5
+  },
+  "groups": {
+    "capabilities": 82,
+    "legacyCharts": 29,
+    "logicalTables": 16,
+    "matrices": 20,
+    "researchCharts": 18
+  },
+  "knownEdges": 15,
+  "proposedOnly": 153,
+  "proposedRoles": {
+    "CONTROL": 1,
+    "EXPERT": 16,
+    "FAMILY": 23,
+    "IDEA": 20,
+    "MATRIX": 40,
+    "MODEL": 2,
+    "PANEL": 29,
+    "RESEARCH_ACT": 15,
+    "RESEARCH_READ": 3,
+    "TABLE": 16
+  },
+  "ranValues": {
+    "None": 16,
+    "UNKNOWN": 149
+  },
+  "rows": 165,
+  "scope": "REPORTED_EDGES_SEPARATE_FROM_REVIEW_ROUTES",
+  "sha256": "1cb647b958c2422082b830e9552c3f4690d51a57677794d08227aebb039377b1",
+  "withDirectObservation": 12
+}

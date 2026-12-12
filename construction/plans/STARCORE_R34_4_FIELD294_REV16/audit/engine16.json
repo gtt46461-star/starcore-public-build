@@ -1,0 +1,131 @@
+{
+  "EN01": {
+    "cleanLongest": 1249,
+    "completedLongest": 153,
+    "currentCleanSuffix": 14,
+    "hot": 5000,
+    "taskStatus": {
+      "COMPLETED": 1825,
+      "NO_PREDRAW_CANONICAL_TERMINAL": 3152,
+      "PENDING": 23
+    },
+    "windows": {
+      "20_afterSettlementCheck": 0,
+      "20_eligibleBeforeSettlementCheck": 1891,
+      "500_afterSettlementCheck": 0,
+      "500_eligibleBeforeSettlementCheck": 371
+    }
+  },
+  "EN02": {
+    "laterBoundary": 42,
+    "mobileEvaluation": 0,
+    "mobilePendingTeachers": 3,
+    "mobilePredraw": 0,
+    "newerRowsSameBoundary": 13,
+    "oldPairOverlap": 420,
+    "selectedPairOverlap": 13,
+    "syntheticTeacherOrder": [
+      "T3",
+      "T2",
+      "T1",
+      "T0"
+    ]
+  },
+  "EN03": {
+    "columns": [
+      "seedChanged",
+      "differentInitialWeights",
+      "differentWeightsBeforeValidation1",
+      "stepsAtValidation1",
+      "totalStepsA",
+      "totalStepsB"
+    ],
+    "dev": [
+      true,
+      736,
+      794,
+      10,
+      200,
+      200
+    ],
+    "fixedSeed": [
+      false,
+      0,
+      0,
+      10,
+      200,
+      200
+    ],
+    "restartMatched": 6,
+    "rolling": [
+      true,
+      736,
+      794,
+      10,
+      200,
+      200
+    ],
+    "splitZeroBased": [
+      20,
+      320,
+      320,
+      321,
+      441
+    ]
+  },
+  "EN04": {
+    "catalogRows": 4200,
+    "changesForSameSlot": 37,
+    "fiveLabelsUniqueSources": 40,
+    "fullSelectedByOneFamily": 40,
+    "growingCatalog": [
+      {
+        "duplicates": 7,
+        "switchAfter": 10,
+        "unique": 33
+      },
+      {
+        "duplicates": 6,
+        "switchAfter": 20,
+        "unique": 34
+      },
+      {
+        "duplicates": 4,
+        "switchAfter": 30,
+        "unique": 36
+      }
+    ],
+    "pendingBeforeCheckpoint": 5,
+    "perPosition": {
+      "1": 131,
+      "10": 130,
+      "2": 131,
+      "3": 131,
+      "4": 130,
+      "5": 130,
+      "6": 130,
+      "7": 130,
+      "8": 130,
+      "9": 130
+    },
+    "positionAndAddedDigitPairs": 10,
+    "reconstructedPrefix": 1303
+  },
+  "javaSha256": {
+    "CandidateAstR952.java": "fc2eb5e00c5bf51db51c7619a0ac9974884cc533c09c1f41d55632513b68a377",
+    "CandidateCompilerR952.java": "200c062dae290825d78cf32db3a7a7c76c93b2b71bb86d5857212130de3d7d2f",
+    "DevelopmentInputCP9.java": "1a92a86044d3967175aedf279819dbf9c5f7188e1e251e9151974b3791a3a1f8",
+    "DevelopmentProductionCP12.java": "fd01d7b161302543353002c6b97a99c897390493b5c4b658c437376b0985669d",
+    "DevelopmentTrainerCP9.java": "96c9b80b9b5510c555492301ac467da65bd0593c04101bb0b9bf99142e4e1ee7",
+    "HistoricalTrainingReceiptCP12.java": "aa3a7d7299373783cae8d0539888a9f67ed98877fbe9bf2b7f1e3707ee812738",
+    "Models.java": "623e77e276f89b4faa552977e24171dac812c24caf2808c65913292d931eda22",
+    "ModernFamilyFactoryCP12.java": "c16995874dc30b572cc8229281338199d9ce83e82c8d5030642f4f77070b6e98",
+    "ModernSeedFactoryCP12.java": "8ff12eca11940aa6b202d50fc38b264c031c2a95ef8f7773323cda6279015650",
+    "RollingLearnerR343.java": "ecacc61dacaccbe86e7cccf09ccb17f425dce8a0e33d67b50c90244ff879b471",
+    "TargetIssueResolver.java": "67c771616b09a6ca7a6e0af6191dc8f91b6a7c42e163466212a6b776565f7837",
+    "V50Enums.java": "19d66006b6aed1526565da938a69c246b27199a4333e92f5f4c1cee39d1a5951",
+    "V51ChecksumEngine.java": "7eab28db8d9f9b2cb7ecd8c8e4c33e05da76ad619e769e1894b0c2af6123284d"
+  },
+  "reportScopeSha256": "250872d5fbb72784376f01fda98c79b61f2ea349efe9a969d41b40de885c5ffa",
+  "scope": "294 aggregate + 296 isolated Java and SQL; no device or qualification"
+}

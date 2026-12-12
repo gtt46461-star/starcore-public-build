@@ -1,16 +1,18 @@
 # STARCORE 当前施工方案
 
-当前施工入口为 **R34.4 修订 15（2026-12-12）**。10 批、31 卡，本次补充 30 个主责检查，合并 1,328 个验收键。应用分支 `construction/r344-repair-20261128`，已审源码 577311296（`3d1743718be7905fd700856f6a336e26afe9f7c9`），手机原件 577311294。本次更新施工方案及复核程序，未签发新 APK。
+当前施工入口为 **R34.4 修订 16（2026-12-12）**。10 批、31 卡，本次补充 34 个主责检查，合并 1,504 个验收键。应用分支 `construction/r344-repair-20261128`，已审源码 577311296（`3d1743718be7905fd700856f6a336e26afe9f7c9`），手机原件 577311294。本次更新施工方案及复核程序，未签发新 APK。
 
-[总入口与主链](construction/plans/STARCORE_R34_4_FIELD294_REV15/README.md) · [十批清单](construction/plans/STARCORE_R34_4_FIELD294_REV15/BATCHES.md) · [W01 开工](construction/plans/STARCORE_R34_4_FIELD294_REV15/batches/W01.md) · [按批执行指令](construction/plans/STARCORE_R34_4_FIELD294_REV15/EXECUTE.md) · [复核实测](construction/plans/STARCORE_R34_4_FIELD294_REV15/VERIFICATION.md)
+[总入口与主链](construction/plans/STARCORE_R34_4_FIELD294_REV16/README.md) · [十批清单](construction/plans/STARCORE_R34_4_FIELD294_REV16/BATCHES.md) · [W01 开工](construction/plans/STARCORE_R34_4_FIELD294_REV16/batches/W01.md) · [按批执行指令](construction/plans/STARCORE_R34_4_FIELD294_REV16/EXECUTE.md) · [复核实测](construction/plans/STARCORE_R34_4_FIELD294_REV16/VERIFICATION.md)
 
-[后台时钟](construction/plans/STARCORE_R34_4_FIELD294_REV15/CLOCK.md) · [保全与历史](construction/plans/STARCORE_R34_4_FIELD294_REV15/RETENTION.md) · [逐期结算](construction/plans/STARCORE_R34_4_FIELD294_REV15/LEDGER.md) · [训练吞吐](construction/plans/STARCORE_R34_4_FIELD294_REV15/THROUGHPUT.md) · [开放家族](construction/plans/STARCORE_R34_4_FIELD294_REV15/OPEN.md) · [研究图及统计页](construction/plans/STARCORE_R34_4_FIELD294_REV15/FRAMES.md) · [资格与出手](construction/plans/STARCORE_R34_4_FIELD294_REV15/ADMISSION.md) · [质量评估](construction/plans/STARCORE_R34_4_FIELD294_REV15/QUALITY.md) · [跨期验收](construction/plans/STARCORE_R34_4_FIELD294_REV15/EVIDENCE.md)
+[后台与抓取](construction/plans/STARCORE_R34_4_FIELD294_REV16/SERVICE.md) · [结算与反馈](construction/plans/STARCORE_R34_4_FIELD294_REV16/OWNERS.md) · [训练与隔离](construction/plans/STARCORE_R34_4_FIELD294_REV16/ENGINE.md) · [分子与矩阵](construction/plans/STARCORE_R34_4_FIELD294_REV16/MATRIX.md) · [开放结构实验](construction/plans/STARCORE_R34_4_FIELD294_REV16/ASSEMBLY.md) · [研究和统计图](construction/plans/STARCORE_R34_4_FIELD294_REV16/RENDER.md) · [报告归因](construction/plans/STARCORE_R34_4_FIELD294_REV16/DIAGNOSIS.md) · [签名包与旧代码](construction/plans/STARCORE_R34_4_FIELD294_REV16/LEGACY.md) · [逐项采证](construction/plans/STARCORE_R34_4_FIELD294_REV16/COVERAGE.md)
 
-保留 REV10–REV15 六个同级目录。使用 [整包重建程序](construction/distributions/build_rev15.py) 从仓库根目录执行 `python3 -B construction/distributions/build_rev15.py`。完整 ZIP 为 13,110,330 字节，SHA-256 为 `baf6239d5034f28a3be79d3e8b8a68bfc2ca2c81bc8f165481c97cc4d0648fcd`。原报告、签名材料和应用二进制未装入施工包。
+主链尚未验通。296 受控作业记录服务运行、开奖入库和赛前冻结零行。另有 23 项回归通过。当前只交付修前证据、施工卡及复核程序，修后应用需分批实测。解压后可打开修订 16 的 INDEX.html 搜索。
+
+保留 REV10–REV16 七个同级目录。使用 [整包重建程序](construction/distributions/build_rev16.py) 从仓库根目录执行 `python3 -B construction/distributions/build_rev16.py`。完整 ZIP 为 13,636,017 字节，SHA-256 为 `a89a5df87b105c6313a390504d2fd24f77b3c48ff8325631ec181344a01a0217`。原报告、签名材料和应用二进制未装入施工包。
 
 ## 历史方案
 
-[修订 14](construction/plans/STARCORE_R34_4_FIELD294_REV14/README.md) · [修订 13](construction/plans/STARCORE_R34_4_FIELD294_REV13/README.md) · [修订 13 底稿 ZIP](construction/distributions/STARCORE_R34_4_FIELD294_REV13.zip) · [修订 12](construction/plans/STARCORE_R34_4_FIELD294_REV12/README.md) · [修订 11](construction/plans/STARCORE_R34_4_FIELD294_REV11/README.md) · [修订 10](construction/plans/STARCORE_R34_4_FIELD294_REV10/README.md)
+[修订 15](construction/plans/STARCORE_R34_4_FIELD294_REV15/README.md) · [修订 14](construction/plans/STARCORE_R34_4_FIELD294_REV14/README.md) · [修订 13](construction/plans/STARCORE_R34_4_FIELD294_REV13/README.md) · [修订 13 底稿 ZIP](construction/distributions/STARCORE_R34_4_FIELD294_REV13.zip) · [修订 12](construction/plans/STARCORE_R34_4_FIELD294_REV12/README.md) · [修订 11](construction/plans/STARCORE_R34_4_FIELD294_REV11/README.md) · [修订 10](construction/plans/STARCORE_R34_4_FIELD294_REV10/README.md)
 
 
 历史施工入口为 **R34.4 修订 9**。应用线 construction/r344-repair-20261128。按 10 个 W 批次执行，共 31 卡。

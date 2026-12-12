@@ -1,0 +1,60 @@
+{
+  "controlled": {
+    "SV01": [
+      8,
+      4,
+      [
+        1000,
+        2000,
+        4000,
+        8000
+      ]
+    ],
+    "SV02": [
+      "RETAINED",
+      1,
+      15000,
+      0,
+      1
+    ],
+    "SV03": [
+      true,
+      false,
+      "start",
+      2
+    ],
+    "SV04": [
+      60,
+      false,
+      "TARGET_EXPIRED_WAIT_LATEST",
+      "R36_BUSINESS_CLOSED"
+    ],
+    "SV05": [
+      60,
+      177,
+      2744,
+      45,
+      2
+    ]
+  },
+  "observed294": {
+    "http429": 0,
+    "missed": 126,
+    "otherIngestFailures": 16,
+    "round17": {
+      "codes": [
+        200,
+        200
+      ],
+      "ms": 7287,
+      "nextWakeAfterFinishMs": 1058,
+      "reason": "AWAITING_NEXT_ISSUE",
+      "result": "HTTP_TOTAL_DEADLINE",
+      "transport": "BUSINESS_FAILURE"
+    },
+    "slots": 149,
+    "wakes": 23
+  },
+  "scope": "294_AGGREGATES_AND_296_HOST_BRANCHES_ONLY",
+  "sourceCount": 15
+}

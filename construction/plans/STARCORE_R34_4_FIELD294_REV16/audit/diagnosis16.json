@@ -1,0 +1,142 @@
+{
+  "field": {
+    "attribution": {
+      "OBSERVED_EXPERT_OWNER_REASON_REPLAY_UNCONFIRMED": 16,
+      "OBSERVED_SHARED_OWNER_REASON_NOT_OBJECT_ROOT_CAUSE": 104,
+      "UNCONFIRMED_REPLAY_REQUIRED": 45
+    },
+    "candidateTable": 50,
+    "cohorts": 0,
+    "counterGroups": 61,
+    "coveredCaseKeys": 12,
+    "directNeedKeyOverlap": 0,
+    "distinctCounterHashes": 15,
+    "hypothesis": {
+      "r31_hypothesis_binding": 0,
+      "r31_hypothesis_outcome": 0,
+      "r31_hypothesis_quota": 1,
+      "r31_hypothesis_registry": 0,
+      "r31_hypothesis_select": 0
+    },
+    "largestSharedCount": 21,
+    "needs": 8,
+    "objects": 165,
+    "otherObjects": 153,
+    "owners": {
+      "B05": 83,
+      "SEE_OBJECT_OWNER_INDEX": 82
+    },
+    "referenceRouting": {
+      "NEEDS_MAPPING_REVIEW": 153,
+      "REPRODUCE_WITH_ORIGINAL": 4,
+      "TRACE_OBJECT_SOURCE": 8
+    },
+    "reportedBlockers": {
+      "BLOCKED_EXPERT_ABI_PRESERVED": 12,
+      "BLOCKED_WARM_NUMERICAL_ABI_PRESERVED": 24
+    },
+    "reviewedObjectEdges": 15,
+    "totals": {
+      "auditRows": 324,
+      "blockedCandidateRows": 40,
+      "blockedExperimentRows": 12,
+      "candidateRows": 40,
+      "checkpointReferenceRows": 40,
+      "consumptionReceiptRows": 0,
+      "developmentScoredRows": 2,
+      "experimentRows": 12,
+      "frozenRows": 0,
+      "policyRows": 0,
+      "progressedCandidateRows": 40,
+      "progressedExperimentRows": 12,
+      "proposalRows": 24,
+      "proposalWithChildRows": 0,
+      "readyCandidateRows": 0,
+      "replayScoreRows": 0
+    },
+    "unattributed": 10,
+    "withRecoveryPrefix": {
+      "candidates": 24,
+      "experts": 0
+    }
+  },
+  "jvm": {
+    "caseRows": 165,
+    "coreNeeds": 8,
+    "extraCase": "R335_CASE_INDEX_BOUND",
+    "extraNeed": "R335_CAPABILITY_NEED_BOUND",
+    "needRows": 64,
+    "reportBindingOnly": "EXISTING_CAPABILITY_BLOCKED",
+    "window0": {
+      "action": "NONE",
+      "acts": 69120,
+      "adapterState": "UNSUPPORTED",
+      "ece": 0.0,
+      "editedChildren": 0,
+      "hits": 27648,
+      "hypothesis": "UNSUPPORTED",
+      "hypothesisReason": "COMPONENT_NOT_IDENTIFIED",
+      "mechanism": "COMPONENT_NEGATIVE",
+      "missing": 0,
+      "recorded": "PAIRED_LCB_BELOW_PREREGISTERED_MINUS_001",
+      "source": "PAIRED_LCB_BELOW_PREREGISTERED_MINUS_001"
+    },
+    "window1": {
+      "action": "READOUT_TEMPERATURE_REFIT_ON_TRAIN",
+      "acts": 69119,
+      "ece": 0.399858,
+      "hits": 34559,
+      "hypothesis": "REGISTERED",
+      "hypothesisReason": "",
+      "mechanism": "CALIBRATION",
+      "missing": 1,
+      "recorded": "HELD_LATER_ECE_GT_004",
+      "source": "CALENDAR_INCOMPLETE"
+    },
+    "window2": {
+      "action": "CROSS_POSITION_STRICT_INTERSECTION_K3",
+      "acts": 69120,
+      "adapterState": "UNSUPPORTED_ADAPTER",
+      "ece": 7.3e-05,
+      "editedChildren": 0,
+      "hits": 20736,
+      "hypothesis": "REGISTERED",
+      "hypothesisReason": "",
+      "mechanism": "CROSS_POSITION_SUPPORT",
+      "missing": 0,
+      "recorded": "OBSERVED_HIT_RATE_LT_035",
+      "source": "OBSERVED_HIT_RATE_LT_035"
+    }
+  },
+  "scope": "AGGREGATED_294_AND_ISOLATED_296_METHODS_ONLY",
+  "sql": {
+    "afterAdditionalReason": "BLOCKED_HISTORY_GAP",
+    "afterReplacement": [],
+    "afterRetirement": [],
+    "before": [
+      1,
+      0
+    ],
+    "eligibleByRead": [
+      "OBSERVED_HIT_RATE_LT_035"
+    ],
+    "firstLexical": "BLOCKED_WARM_NUMERICAL_ABI_PRESERVED",
+    "leftRows": 1,
+    "referenceRouting": {
+      "retained": 1,
+      "verdicts": [
+        "WAIT_FOR_SOURCE",
+        "WAIT_FOR_SOURCE",
+        "WAIT_FOR_SOURCE",
+        "NOT_RESEARCH",
+        "AWAITING_ADAPTER",
+        "REUSED",
+        "CONFLICT"
+      ]
+    },
+    "withMatching": [
+      2,
+      1
+    ]
+  }
+}

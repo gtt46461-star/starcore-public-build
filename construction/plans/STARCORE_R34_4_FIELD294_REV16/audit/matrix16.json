@@ -1,0 +1,460 @@
+{
+  "MX01": {
+    "eligiblePastFourIfFirstPageInvalid": [
+      "4",
+      "3",
+      "2",
+      "1"
+    ],
+    "lookups": 2,
+    "returned": [
+      "8",
+      "7",
+      "6",
+      "5"
+    ],
+    "selectedIfAllValid": "8"
+  },
+  "MX02": {
+    "full": [
+      "150",
+      "50",
+      "5.0",
+      "0.55"
+    ],
+    "partial": [
+      "150",
+      "10",
+      "1.0",
+      "0.25"
+    ]
+  },
+  "MX03": {
+    "attempts": 4,
+    "keysetReachesLater": true,
+    "rowsLater": 2,
+    "rowsOld": 0,
+    "sameOldest": true
+  },
+  "MX04": [
+    "PRODUCED 1",
+    "PRODUCED 2",
+    "PRODUCED 1"
+  ],
+  "MX05": {
+    "atomRows": 25350,
+    "both": 14,
+    "firstCounts": {
+      "1": 131,
+      "2": 131,
+      "3": 131,
+      "4": 130,
+      "5": 130,
+      "6": 130,
+      "7": 130,
+      "8": 130,
+      "9": 130,
+      "10": 130
+    },
+    "matchedPrefixBytes": 845321,
+    "olderWaitMs": [
+      8590753,
+      8631514,
+      8730883,
+      8734072,
+      8739585
+    ],
+    "prefixRows": 1303,
+    "seedRows": 4200,
+    "slices": [
+      {
+        "operatorSequences": 2,
+        "referencedAtoms": 48,
+        "uniqueSeeds": 40
+      },
+      {
+        "operatorSequences": 4,
+        "referencedAtoms": 77,
+        "uniqueSeeds": 40
+      },
+      {
+        "operatorSequences": 4,
+        "referencedAtoms": 3810,
+        "uniqueSeeds": 4200
+      }
+    ]
+  },
+  "binaryUnavailable": 49,
+  "cp12": {
+    "AtomRegimeMatrix": {
+      "beforeEarliestHot": 0,
+      "checkpoints": 0,
+      "samples": [],
+      "source": "prepareFrozenAtomCP12",
+      "specs": 0
+    },
+    "AtomTargetMatrix": {
+      "beforeEarliestHot": 0,
+      "checkpoints": 0,
+      "samples": [],
+      "source": "prepareFrozenAtomCP12",
+      "specs": 0
+    },
+    "CandidateDiversityMatrix": {
+      "beforeEarliestHot": 0,
+      "checkpoints": 0,
+      "samples": [],
+      "source": "preparePairedFormalCP12",
+      "specs": 0
+    },
+    "CandidateErrorMatrix": {
+      "beforeEarliestHot": 0,
+      "checkpoints": 0,
+      "samples": [],
+      "source": "prepareFormalCandidateInputCP12",
+      "specs": 0
+    },
+    "CandidateSimilarityMatrix": {
+      "beforeEarliestHot": 0,
+      "checkpoints": 0,
+      "samples": [],
+      "source": "preparePairedFormalCP12",
+      "specs": 0
+    },
+    "CandidateWindowMatrix": {
+      "beforeEarliestHot": 0,
+      "checkpoints": 0,
+      "samples": [],
+      "source": "prepareFormalCandidateInputCP12",
+      "specs": 0
+    },
+    "CoOccurrenceMatrix": {
+      "beforeEarliestHot": 0,
+      "checkpoints": 0,
+      "samples": [],
+      "source": "preparePairedFormalCP12",
+      "specs": 0
+    },
+    "ConditionalTransitionMatrix": {
+      "beforeEarliestHot": 0,
+      "checkpoints": 0,
+      "samples": [],
+      "source": "prepareHistoryInputCP12",
+      "specs": 30
+    },
+    "ConfidenceMatrix": {
+      "beforeEarliestHot": 0,
+      "checkpoints": 0,
+      "samples": [],
+      "source": "prepareFormalCandidateInputCP12",
+      "specs": 0
+    },
+    "DriftMatrix": {
+      "beforeEarliestHot": 6,
+      "checkpoints": 6,
+      "samples": [
+        1,
+        3,
+        1,
+        6,
+        13,
+        8
+      ],
+      "source": "prepareHistoryInputCP12",
+      "specs": 6
+    },
+    "FailureMatrix": {
+      "beforeEarliestHot": 1,
+      "checkpoints": 1,
+      "samples": [
+        3
+      ],
+      "source": "EVENT",
+      "specs": 1
+    },
+    "FreezeMatrix": {
+      "beforeEarliestHot": 0,
+      "checkpoints": 0,
+      "samples": [],
+      "source": "EVENT",
+      "specs": 0
+    },
+    "FrequencyMatrix": {
+      "beforeEarliestHot": 7,
+      "checkpoints": 7,
+      "samples": [
+        4,
+        1,
+        12,
+        1,
+        7,
+        7,
+        2
+      ],
+      "source": "prepareHistoryInputCP12",
+      "specs": 7
+    },
+    "LatencyMatrix": {
+      "beforeEarliestHot": 20,
+      "checkpoints": 20,
+      "samples": [
+        1,
+        8,
+        6,
+        7,
+        2,
+        4,
+        6,
+        8,
+        8,
+        5,
+        7,
+        7,
+        8,
+        6,
+        7,
+        2,
+        8,
+        9,
+        5,
+        1
+      ],
+      "source": "prepareLatencyCP12",
+      "specs": 24
+    },
+    "OmissionMatrix": {
+      "beforeEarliestHot": 6,
+      "checkpoints": 6,
+      "samples": [
+        9,
+        6,
+        2,
+        11,
+        1,
+        5
+      ],
+      "source": "prepareHistoryInputCP12",
+      "specs": 7
+    },
+    "ParentChildMatrix": {
+      "beforeEarliestHot": 0,
+      "checkpoints": 0,
+      "samples": [],
+      "source": "preparePairedFormalCP12",
+      "specs": 0
+    },
+    "ResidualMatrix": {
+      "beforeEarliestHot": 0,
+      "checkpoints": 0,
+      "samples": [],
+      "source": "prepareFormalCandidateInputCP12",
+      "specs": 0
+    },
+    "RuleHealthMatrix": {
+      "beforeEarliestHot": 0,
+      "checkpoints": 0,
+      "samples": [],
+      "source": "prepareRuleHealthCP12",
+      "specs": 0
+    },
+    "TeacherMatrix": {
+      "beforeEarliestHot": 0,
+      "checkpoints": 0,
+      "samples": [],
+      "source": "preparePairedFormalCP12",
+      "specs": 0
+    },
+    "TransitionMatrix": {
+      "beforeEarliestHot": 9,
+      "checkpoints": 9,
+      "samples": [
+        2,
+        6,
+        7,
+        1,
+        1,
+        1,
+        1,
+        11,
+        2
+      ],
+      "source": "prepareHistoryInputCP12",
+      "specs": 16
+    }
+  },
+  "cp12Total": [
+    91,
+    49
+  ],
+  "files": {
+    "DbHelper": "b198b0c464656bb9b06e037bf0e75f821da67fe6a64d5c39fe274b4b7ae68054",
+    "FrozenCandidateAdapterR958": "66072c57bd0c755816f29ac61dd935cf941a2ad024464bf8b79be3d7e1e0d7bc",
+    "TargetIssueResolver": "67c771616b09a6ca7a6e0af6191dc8f91b6a7c42e163466212a6b776565f7837",
+    "V50Enums": "19d66006b6aed1526565da938a69c246b27199a4333e92f5f4c1cee39d1a5951",
+    "r952/AtomEvaluatorCP4": "a53ff9573353c01f12febeb988c0a81be7adbb94b8fdf37d4459298513b6f82d",
+    "r952/AtomRegimePolicyCP12": "4a148348b7630d0b7e0cfbc8788023f6721f5f1009b55635e63ea3e490c6dcce",
+    "r952/AtomWindowCP4": "81ace6410904da52df6f7529f45e23e36c8d528cb4fe16262c9b1e0402d14dc8",
+    "r952/MatrixBindingsCP12": "e129ecdca0e5cee31fddfa8c46f7cc10b057f408c3ff0cfbfdca1967b6c34fb6",
+    "r952/MatrixHistoricalDrawCP12": "1b6dc08f343c0ba0c1de77c2473b4016da4a5864402f2b783b0c4cd86145c38f",
+    "r952/MatrixMetricsCP11": "79d617e55b81a69269de745e2c0318a27703439af9dae075b7f63630cec6d22d",
+    "r952/MatrixProjectionCP12": "4efa68e599f51a5aa33ba9ef9d3895d941ec15377c37e054767e32585c58a5a9",
+    "r952/MatrixSourceRouterCP12": "0cb5cd37861f70c8b3458d21567d5d402f3d6356bb08d31ac1f65515418ac43f",
+    "r952/MemoryBudgetCP4": "41be1172e65042b61de41ec3ba486816578b480577da12d9042c0e5791a5507c",
+    "r952/ModernFamilyFactoryCP12": "c16995874dc30b572cc8229281338199d9ce83e82c8d5030642f4f77070b6e98",
+    "r952/ModernSeedFactoryCP12": "8ff12eca11940aa6b202d50fc38b264c031c2a95ef8f7773323cda6279015650",
+    "strategyv2/AtomPublicationStoreR31": "26c96a8ea6ebb8e78f44049bac83667470da88bc43e7870f3ceaee7bc2423e15",
+    "strategyv2/JsonR27": "35fce88a64f2f5bc1a88f863d0d3cf632179943873b3500b9a54e3fd1101159a",
+    "strategyv2/MatrixEvidenceR30R1": "d81b074b5765cde6c39a44738fed7c2a59028c4ba707482aecdc78dab4bc42ed",
+    "strategyv2/MatrixRegistryR30": "f0c00876e882076d7c3da0e97444f26376969651a1e3cec5d2bd7085d38b5d5a",
+    "strategyv2/MatrixResearchR30R1": "b118a921d0eac483ee53eee70642ae0f88c8561cada3ba8a0c5dba09121d2f97",
+    "strategyv2/MatrixTensorR30R1": "67fac1464516e3b3a65697f15aa82fb556707d68fa03e551e955aea5a9869145",
+    "strategyv2/ResearchContextR30R1": "1cf4bd9da2fecc72e955774dfb39ec8f57c817bea1e8f3b882572fbd4030bc12",
+    "strategyv2/StatsR27": "a7b4645a2247af79c2db75389f7c1c044bf31d20cb0b100fe4b2fa09bdfd9daa",
+    "strategyv2/TypedGenerationRuleR342": "575d731c61cb8899ab9280ecb151827dbae07bdee6e1098ded5fcb7aa6d05e77"
+  },
+  "matrixGaps": {
+    "MATRIX:R930:ACTION_UTILITY": "INPUT_UNAVAILABLE",
+    "MATRIX:R930:ALGORITHM_COMPLEMENTARITY": "INPUT_UNAVAILABLE",
+    "MATRIX:R930:CAUSAL_SUPPORT": "INPUT_UNAVAILABLE",
+    "MATRIX:R930:CONTRADICTION": "INPUT_UNAVAILABLE",
+    "MATRIX:R930:COUNTERFACTUAL": "INPUT_UNAVAILABLE",
+    "MATRIX:R930:COUNTER_EVIDENCE": "INPUT_UNAVAILABLE",
+    "MATRIX:R930:CROSS_POSITION_FLOW": "INPUT_UNAVAILABLE",
+    "MATRIX:R930:EVIDENCE_TEACHER": "INPUT_UNAVAILABLE",
+    "MATRIX:R930:EVOLUTION_CREDIT": "INPUT_UNAVAILABLE",
+    "MATRIX:R930:FEEDBACK": "INPUT_UNAVAILABLE",
+    "MATRIX:R930:FORWARD_REASONING": "INPUT_UNAVAILABLE",
+    "MATRIX:R930:INVARIANCE": "INPUT_UNAVAILABLE",
+    "MATRIX:R930:NUMBER_POSITION_COMPATIBILITY": "INPUT_UNAVAILABLE",
+    "MATRIX:R930:RESIDUAL_MECHANISM": "INPUT_UNAVAILABLE",
+    "MATRIX:R930:RESOURCE_EFFICIENCY": "INPUT_UNAVAILABLE",
+    "MATRIX:R930:REVERSE_REASONING": "INPUT_UNAVAILABLE",
+    "MATRIX:R930:STUDENT_ERROR": "INPUT_UNAVAILABLE",
+    "MATRIX:R930:TEACHER_DIVERSITY": "INPUT_UNAVAILABLE",
+    "MATRIX:R930:TEMPORAL_PRECEDENCE": "INPUT_UNAVAILABLE",
+    "MATRIX:SU2:LEARNED_FACTOR_TEACHER_CHECKPOINT": "INPUT_UNAVAILABLE"
+  },
+  "metadataMatched": 49,
+  "pairRows": 0,
+  "regimeReceipts": 0,
+  "registeredOutputs": {
+    "research_matrix_snapshot_r930": 0,
+    "su2_matrix_snapshot": 0
+  },
+  "tensorContracts": [
+    [
+      "EVIDENCE_TEACHER",
+      "teacher×target",
+      "合法教师冻结概率/ABI/支持",
+      "教师选择/解释"
+    ],
+    [
+      "STUDENT_ERROR",
+      "student×error-condition",
+      "学生事前预测与标签",
+      "失败驱动处方"
+    ],
+    [
+      "FORWARD_REASONING",
+      "rule×premise",
+      "可执行规则与PIT前提",
+      "AST/推理提案"
+    ],
+    [
+      "REVERSE_REASONING",
+      "target×premise",
+      "目标与历史可用前提",
+      "新假设生成"
+    ],
+    [
+      "COUNTERFACTUAL",
+      "component×context",
+      "精确with/without输出",
+      "测得反事实子代"
+    ],
+    [
+      "FEEDBACK",
+      "state×settled-error",
+      "事前状态与结算回执",
+      "研究更新"
+    ],
+    [
+      "CONTRADICTION",
+      "claim×evidence",
+      "同口径主张/证据",
+      "拒绝冲突输入"
+    ],
+    [
+      "TEACHER_DIVERSITY",
+      "teacher×teacher",
+      "固定probe教师输出",
+      "保留互补教师"
+    ],
+    [
+      "TEMPORAL_PRECEDENCE",
+      "source×target-time",
+      "availableAt与freezeAt",
+      "PIT阻断"
+    ],
+    [
+      "INVARIANCE",
+      "condition×transform",
+      "预声明保持语义变换",
+      "鲁棒性筛选"
+    ],
+    [
+      "CAUSAL_SUPPORT",
+      "mechanism×assumption",
+      "PIT条件与受控消融",
+      "候选处方审查"
+    ],
+    [
+      "COUNTER_EVIDENCE",
+      "hypothesis×counterexample",
+      "完整反例原件",
+      "重复失败记忆"
+    ],
+    [
+      "RESIDUAL_MECHANISM",
+      "condition×residual",
+      "同目标残差及机制标签",
+      "新机制候选"
+    ],
+    [
+      "NUMBER_POSITION_COMPATIBILITY",
+      "number×position",
+      "严格滞后号码/位置特征",
+      "跨位/集合AST"
+    ],
+    [
+      "CROSS_POSITION_FLOW",
+      "position×lag",
+      "跨位滞后流",
+      "IdeaI04候选"
+    ],
+    [
+      "ACTION_UTILITY",
+      "action×outcome",
+      "合法冻结动作及真实结算",
+      "研究行动规则"
+    ],
+    [
+      "ALGORITHM_COMPLEMENTARITY",
+      "algorithm×algorithm",
+      "同期残差与融合输出",
+      "新融合资产"
+    ],
+    [
+      "EVOLUTION_CREDIT",
+      "operator×child",
+      "proposal/child/CPU/role",
+      "研究预算分配"
+    ],
+    [
+      "RESOURCE_EFFICIENCY",
+      "task×resource",
+      "CPU/内存/队列/真实commit",
+      "公平调度"
+    ]
+  ]
+}

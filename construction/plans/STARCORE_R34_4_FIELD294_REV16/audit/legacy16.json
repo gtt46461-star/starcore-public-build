@@ -1,0 +1,21 @@
+{
+  "afterFirst400": 848,
+  "differentTargetSameStateAndEncoding": 44,
+  "encodedChanged": 1248,
+  "longest": 1249,
+  "oldClassSha256": "edfd7ee2e584cfe120d4fa52b5fba9bc95cd717e756f65eb4ed89ec14fc56be2",
+  "permutation": [
+    "A",
+    "B"
+  ],
+  "priorNotSeenBeforeTarget": 397,
+  "rejectedCurrentIssue": 1248,
+  "sameFutureUpdatesDifferentPredictions": 34,
+  "sameIdDifferentTargetSilentlySkipped": 100,
+  "scope": "EXPLORATORY_HISTORICAL_ORDER_ONLY_NOT_AS_OF_OR_FUTURE",
+  "segmentCount": 15,
+  "syntheticSeeds": 100,
+  "topThree": 265,
+  "trainingExamples": 1248,
+  "updates": 1248
+}
