@@ -52,9 +52,9 @@ public final class DevelopmentProductionCP12 {
     private static void publishPreparedFeaturesR77(DbStore store,ResearchTaskQueueR967.Lease lease,Protocol p,PreparedFeaturePageR77 page){
         boolean published=false;
         try{
-            final RuntimeException[] failure=new RuntimeException[1];
-            Boolean committed=store.coordinatorForResearchR952().runAtomicWrite("CP12_TRAIN_FEATURE_PAGE",tx->{try{return commitFeaturePage(tx,lease,p,page.before,page.rows,page.nextHash);}catch(RuntimeException e){failure[0]=e;throw e;}},false);
-            if(!Boolean.TRUE.equals(committed))throw new Wait(ResearchTrainingHookRegistryR952.commitFailureReasonCP12(failure[0],"TRAIN_FEATURE_COMMIT_FAILED"));
+            int next=page.before.next+page.rows.size();
+            TrainingPagesR24.commitFeatures(store,lease,next,page.nextHash,
+                tx->commitFeaturePage(tx,lease,p,page.before,page.rows,page.nextHash));
             published=true;
         }finally{if(published)page.close();else retainPreparedFeaturesR77(page);}
     }
@@ -200,6 +200,7 @@ public final class DevelopmentProductionCP12 {
         need(store!=null&&lease!=null&&"TRAIN_CANDIDATE".equals(lease.kind),"TRAIN_PREPARE_TASK");
         SQLiteDatabase db=store.readable();need(!db.inTransaction(),"TRAIN_PREPARE_OUTSIDE_TRANSACTION");
         try(MemoryBudgetCP4.Lease liveGraph=RuntimeMemoryGuardR811.algorithmAtomMatrixBudget().acquire(1L<<20)) {
+        TrainingPagesR24.requirePermission(db,lease);
         Protocol p=readProtocol(db,lease);
         PreparedFeaturePageR77 prepared=takePreparedFeaturesR77(lease,db.getPath());
         if(prepared!=null){publishPreparedFeaturesR77(store,lease,p,prepared);return null;}
@@ -255,6 +256,7 @@ public final class DevelopmentProductionCP12 {
             // Checkpoint encoding and the original atomic writer still need time
             // inside the same cooperative slice. Running the optimizer to end
             // causes writer admission to drop the entire computed slice.
+            TrainingPagesR24.requirePermission(db,lease);
             try(ResearchTrainingHookRegistryR952.PreparedNumericsCP9 n=ResearchTrainingHookRegistryR952.prepareNumericsCP9(dataset,checkpoint,numericalComputeDeadlineCP12(end),modelBudget,lease.cursor,oldHash)) {
                 return ResearchTrainingHookRegistryR952.candidateBatchCP11(lease,ast,n,oldHash,oldGeneration,p.validationFirst,p.validationLast);
             }

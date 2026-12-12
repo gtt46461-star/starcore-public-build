@@ -25,6 +25,12 @@ public final class TrainingRecoveryR343 {
         {"50a155a379dd3897a692b8d0448d68228ddb097dd02bb6b29a3c88af6dc2a683","CP12-FAMILY-3df5c0a347965ee5d558bf6a","6e2798118f779d82da802ba62ac272c40df9bb427f87f3015001a4874e0b89a3","642b4f9808a50c5ccfdbe348bbc7b9a70f8a37dab11a300ae8515582a30bb622","7e88ef547202dc6452311ee7a71914cec00646ac7ab6b8b81361fd5ff59b69e2"},
         {"678d059b7207c6f2ec712c0cdd906dbc201357a61632236b8019af0c67ce740f","CP12-FAMILY-ebfcc38e32ef9155cf4cbae7","ab1473934a4326bf05eeef4ed8e5dd015a0b4dddff7aeed7791e52e6dc5594da","129c749b58ccfe9884070607d83b7ec51e2f742481495c0d24d2050c7b012f01","1b75dcb6745bbff2bbc0d669159523e34fae306e1f2ce6b1304cfa8c9eb1370d"}
     };
+    /** Never expose the mutable source array. No app_state wildcard exports. */
+    public static List<String> holdKeysR24(){
+        List<String> keys=new ArrayList<>(KNOWN.length);
+        for(String[] identity:KNOWN)keys.add("r343_recovery_hold_"+identity[0]);
+        return java.util.Collections.unmodifiableList(keys);
+    }
     public static void schema(SQLiteDatabase db){
         need(db.inTransaction(),"RECOVERY_SCHEMA_TX");
         db.execSQL("CREATE TABLE IF NOT EXISTS "+TABLE+"(recovery_id TEXT PRIMARY KEY CHECK(length(recovery_id)=64),failed_task_id TEXT NOT NULL UNIQUE REFERENCES v57_research_task_r967(task_id),successor_task_id TEXT NOT NULL UNIQUE REFERENCES v57_research_task_r967(task_id),candidate_id TEXT NOT NULL REFERENCES r952_candidate(candidate_id),protocol_hash TEXT NOT NULL REFERENCES research_training_protocol_v2(protocol_hash),input_hash TEXT NOT NULL REFERENCES research_training_input_v2(input_hash),ast_hash TEXT NOT NULL,action_id TEXT NOT NULL REFERENCES research_action_v2(action_id),reason_hash TEXT NOT NULL,receipt_json TEXT NOT NULL,receipt_hash TEXT NOT NULL UNIQUE,created_at INTEGER NOT NULL)");

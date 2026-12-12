@@ -447,11 +447,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e674e91793436209d7c64bb4f49139b8b0dad47dc081e56a2d09836810b49ff6",
+      "after_sha256": "947c0d13882ecaf4ce5ed1ab08cb446056323291127ac4aeecd7d583e89c8d03",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W04 Record terminal obligations and recover four independent research sources with fenced backoff and verified matrix replay",
+      "rationale": "REV24 W06 Reconcile CP12 intents with R31 and original features or model checkpoints before re-entering the optimizer",
       "reviewer": "Codex REV24"
     },
     {
@@ -474,11 +474,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9e381ed086d54a0aee6fc83ec6d5ca70a7951eb4bfc0bf5708e369456d5c0b55",
+      "after_sha256": "b461095ec2437d74add0b06dcce0aecba3e7ca0fd91402bca0db0e5fe7a6eb2e",
       "before_role": "NUMERIC",
       "before_sha256": "754c01343d9fe165c24869495a07190878fb0d4e68012a4ebe92b550423c8382",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbHelper.java",
-      "rationale": "REV24 W04 Record terminal obligations and recover four independent research sources with fenced backoff and verified matrix replay",
+      "rationale": "REV24 W06 Reconcile CP12 intents with R31 and original features or model checkpoints before re-entering the optimizer",
       "reviewer": "Codex REV24"
     },
     {
@@ -1275,12 +1275,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1443c94ae9a3e637e420cbb3ce586b549c0df19836a089c8f3637b6112485e6c",
+      "after_sha256": "8e136e19b5afc5aa2d078c9189e232184d77335d719f899ad0ae4b48c8038a45",
       "before_role": "NUMERIC",
       "before_sha256": "817da0d9e2dddd0926982079046644cd3fd6d8f6dbd3d8d29cd4aa47fa69a1bf",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportDiagnosticEvidenceR64.java",
-      "rationale": "Make fallback full counts cancel with the same immutable report snapshot. The exact table counts and metadata definitions are unchanged.",
-      "reviewer": "CODEX_R344_006"
+      "rationale": "REV24 W06 Reconcile CP12 intents with R31 and original features or model checkpoints before re-entering the optimizer",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "PRESENTATION",
@@ -2508,12 +2508,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fd01d7b161302543353002c6b97a99c897390493b5c4b658c437376b0985669d",
+      "after_sha256": "abb483ed6878507eca6f91b6f713b506531cb3ec063c173b1e3cb9ae2369fb7b",
       "before_role": "NUMERIC",
       "before_sha256": "47c9431ba3f57a5690891e855079a56b45ec9029ff711733a647f31af4f41f05",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
-      "rationale": "Original development production schedules rolling work from validated inputs through existing quotas and original lifecycle ownership. R344-031 reserve 150 ms for checkpoint encoding and fenced submission and reuse the verified feature prefix.",
-      "reviewer": "STARCORE B06 REV4"
+      "rationale": "REV24 W06 Reconcile CP12 intents with R31 and original features or model checkpoints before re-entering the optimizer",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -2724,12 +2724,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "608ea8d6b4a61aeea43dd4d8738cf9fdf8ebe19038deac169f7aff4ea0d65c3a",
+      "after_sha256": "a77e1ee1183904a7e8423733806e2b4692a3fdc1c2608ed68db07bf1d0146fa7",
       "before_role": "NUMERIC",
       "before_sha256": "2c96882963d15d6c8c171977d4b8ac2aee7329a7dafa801043e0e7e961840323",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java",
-      "rationale": "Schedule historical verification separately from ready training and bind the confirmed RULE task. Retain the existing dependency role and invalidate prior numerical qualification. R344-031 expose typed original TRAIN writer admission and record the exact claim and its budget with the existing cursor transaction.",
-      "reviewer": "STARCORE B06 REV4"
+      "rationale": "REV24 W06 Reconcile CP12 intents with R31 and original features or model checkpoints before re-entering the optimizer",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "PRESENTATION",
@@ -2778,12 +2778,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b3d418bebf37e091b9f0bb4004abd69f881e382bc53c1643064c5039ed02aded",
+      "after_sha256": "6ac45e7ddbea7019057f0a30e5ea82727eddd7e3ecc41fda95e2104b2f4fc18c",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingPagesR24.java",
+      "rationale": "REV24 W06 Reconcile CP12 intents with R31 and original features or model checkpoints before re-entering the optimizer",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "9d54129d07101de620c43e547f5dbfa2463c14d60a5a1eacbd93d99bd0a5d442",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingRecoveryR343.java",
-      "rationale": "Schedule historical verification separately from ready training and bind the confirmed RULE task. Retain the existing dependency role and invalidate prior numerical qualification.",
-      "reviewer": "STARCORE R34.4 exact 211 source review"
+      "rationale": "REV24 W06 Reconcile CP12 intents with R31 and original features or model checkpoints before re-entering the optimizer",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7043,7 +7052,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "ead59bc7b59618282a5eea6ac4b13679e21b67d94019ce1c9f45f631ccc4c9e5",
+  "current_controlled_roles_sha256": "c307ac46f68d2543c17a3b733e3564fc15306a9c3d6b103ae7231bf5bdf81f6a",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -10609,11 +10618,17 @@
       "rationale": "REV24 W05 Revalidate cold and warm births, published model roots and original numeric artifacts, reject retired or altered parents",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingPagesR24.java",
+      "rationale": "REV24 W06 Reconcile CP12 intents with R31 and original features or model checkpoints before re-entering the optimizer",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "f8622356546ec969ac765aad626c373b7a43ddebece9b2e52b50118eb20a2d5b",
+  "reviewed_input_provenance_sha256": "1883c387ad9c161ac9b4f9767a2bd40a48a1837793bdeeaa07832243bc113606",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

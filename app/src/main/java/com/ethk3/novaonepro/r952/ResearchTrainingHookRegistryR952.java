@@ -157,7 +157,10 @@ public final class ResearchTrainingHookRegistryR952 {
     }
     private static boolean drainTrainingKindR65(com.ethk3.novaonepro.DbStore store,String kind,long endNs){
         if(System.nanoTime()>=endNs)return false;
-        if("INFRASTRUCTURE_RECOVERY".equals(kind))return TrainingRecoveryR343.drainOne(store,endNs);
+        if("INFRASTRUCTURE_RECOVERY".equals(kind)){
+            if(TrainingPagesR24.ackCompleted(store,endNs))return true;
+            return TrainingRecoveryR343.drainOne(store,endNs);
+        }
         if("LEGACY_OUTBOX".equals(kind))return ResearchOutboxR952.drainOne(store);
         if(RollingLearnerR343.KIND.equals(kind))return RollingLearnerR343.drainOne(store,endNs);
         if("R343_ROLLING_FREEZE".equals(kind))return RollingFrozenPublisherR343.drainOne(store,endNs);
@@ -168,14 +171,13 @@ public final class ResearchTrainingHookRegistryR952 {
         if(lease==null)return false;
         try {
             if("TRAIN_CANDIDATE".equals(kind)) {
+                if(!TrainingPagesR24.beforePrepare(store,lease))return true;
                 DevelopmentBatchCP11 batch=prepareCandidateBatchCP11(store,lease,endNs);
                 if(batch==null){
                     RuntimeCoordinatorR26.observeCommittedDevelopmentR344(lease,"FEATURE_PAGE");
                     return true;
                 }
-                final RuntimeException[] writeFailure=new RuntimeException[1];
-                String result=store.coordinatorForResearchR952().runAtomicWrite("CP12_TRAIN_COMMIT",db->{try{return ResearchDirectorR952.commitCandidateBatchCP11(db,lease,batch);}catch(RuntimeException e){writeFailure[0]=e;throw e;}},null);
-                if(result==null)throw new DevelopmentProductionCP12.Wait(commitFailureReasonCP12(writeFailure[0],"TRAIN_COMMIT_FAILED"));
+                TrainingPagesR24.commitBatch(store,lease,batch);
                 RuntimeCoordinatorR26.observeCommittedDevelopmentR344(lease,"NUMERICAL");
                 return true;
             }
