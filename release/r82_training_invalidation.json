@@ -6,11 +6,11 @@
   "controlled_changes": [
     {
       "after_role": "BUILD_CONTRACT",
-      "after_sha256": "c2774517c325e1b3ca8d6164e3cb9edbd5deaec8ac3e7028ee2905780035e961",
+      "after_sha256": "63d6dacceda4453b0b303ab7d044cbb15210da2fe87491bcfd5649b457d18249",
       "before_role": "BUILD_CONTRACT",
       "before_sha256": "944d1d5d69f441246328258271546dfce78fa6f2ad91c2ba71717b95db886cc2",
       "path": "app/build.gradle",
-      "rationale": "REV24 W01 Validate wave against clean Git and separate test builds. Read central directory before atomic report promotion. Preserve capability source gaps.",
+      "rationale": "REV24 W01 Allow targeted inspection unit tests and enforce F17 canonical membership on source counters",
       "reviewer": "Codex REV24"
     },
     {
@@ -3066,12 +3066,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "65c3f833014c37e313b20625c52538ec239c835234740fc1b8ce285356beda30",
+      "after_sha256": "882fd6420a10a350a0752b75f916bbf42fe701f3b994abbb00316b5b352a8d08",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CapabilityRuntimeEvidenceR33.java",
-      "rationale": "新增精确F/E/I成员及policy关联的持久证据读者；精确分隔匹配避免F01/F010混淆；未知/不可归属单列，不把审计行当实验收益。 本次审阅不授予旧数值规则、历史证书或自然未来成绩继承；原R967/R82判定器与政策保持。",
-      "reviewer": "R32.4_SOURCE_AND_DOMAIN_REVIEW"
+      "rationale": "REV24 W01 Allow targeted inspection unit tests and enforce F17 canonical membership on source counters",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -10424,7 +10424,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "17969ec1914f203622ebef80071b99994af47a72ca41406885e7bb287224ecf3",
+  "reviewed_input_provenance_sha256": "e1d5d5b1851c03a213fa850a3a8faba180e8593b82818396c1e437576d85efdd",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

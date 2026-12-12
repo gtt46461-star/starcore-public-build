@@ -58,7 +58,7 @@ if (!releaseApiKey.isEmpty() && !(releaseApiKey ==~ /[A-Za-z0-9]{8,128}/)) {
 // Inspection packages use a distinct application id, without release credentials or a W receipt.
 def inspectionR24 = providers.gradleProperty("r24Inspection").orNull == "true"
 if (inspectionR24) {
-    if (!gradle.startParameter.taskNames.every { it ==~ /(?:\:app\:)?(?:assembleInspection|testInspectionUnitTest|compileInspectionJavaWithJavac)/ } ||
+    if (!gradle.startParameter.taskNames.every { it in ['--tests','*R24Test'] || it ==~ /(?::app:)?(?:assembleInspection|testInspectionUnitTest|compileInspectionJavaWithJavac)/ } ||
         releaseApiKey || System.getenv("R13_SIGNING_P12")) throw new GradleException('R24_INSPECTION_TASKS_ONLY')
 }
 def requestedRelease = gradle.startParameter.taskNames.any {
