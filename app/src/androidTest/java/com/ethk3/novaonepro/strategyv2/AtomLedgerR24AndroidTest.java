@@ -17,7 +17,7 @@ import static org.junit.Assert.*;
 @RunWith(AndroidJUnit4.class)
 public final class AtomLedgerR24AndroidTest {
     static final long BASE=1770000000000L;
-    private static ReplayDatasetR27 data(){
+    static ReplayDatasetR27 data(){
         List<ReplayDatasetR27.Row> rows=new ArrayList<>();
         long first=TargetIssueResolver.sequenceOrdinalSU1("202606010001");
         for(int i=0;i<82;i++){
@@ -42,7 +42,7 @@ public final class AtomLedgerR24AndroidTest {
             db.setTransactionSuccessful();
         }finally{db.endTransaction();}
     }
-    private static void apply(SQLiteDatabase db,ResearchWriteQueueR27.Batch b)throws Exception{
+    static void apply(SQLiteDatabase db,ResearchWriteQueueR27.Batch b)throws Exception{
         db.beginTransaction();
         try{
             if(b.before!=null)assertTrue(b.before.call(db)>=0);

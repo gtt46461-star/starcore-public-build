@@ -705,7 +705,7 @@ public final class DatabaseCoordinator {
                         com.ethk3.novaonepro.r952.TrainingScanR24::install);
                 SchemaDomainCoordinatorR926.runStep(existingDb,critical,"R24_ATOM_INPUT_V1",
                         com.ethk3.novaonepro.strategyv2.AtomInputStoreR24::install);
-                SchemaDomainCoordinatorR926.runStep(existingDb,critical,"R24_ATOM_PREDRAW_V1",
+                SchemaDomainCoordinatorR926.runStep(existingDb,critical,"R24_ATOM_PREDRAW_V2",
                         com.ethk3.novaonepro.strategyv2.AtomPredrawR24::install);
                 SchemaDomainCoordinatorR926.runStep(existingDb,critical,"R24_TRAINING_SLOT_V4",
                         com.ethk3.novaonepro.r952.TrainingSliceR24::install);
@@ -804,7 +804,7 @@ public final class DatabaseCoordinator {
                         com.ethk3.novaonepro.r952.TrainingScanR24::install);
                 SchemaDomainCoordinatorR926.runStep(db,critical,"R24_ATOM_INPUT_V1",
                         com.ethk3.novaonepro.strategyv2.AtomInputStoreR24::install);
-                SchemaDomainCoordinatorR926.runStep(db,critical,"R24_ATOM_PREDRAW_V1",
+                SchemaDomainCoordinatorR926.runStep(db,critical,"R24_ATOM_PREDRAW_V2",
                         com.ethk3.novaonepro.strategyv2.AtomPredrawR24::install);
                 SchemaDomainCoordinatorR926.runStep(db,critical,"R24_TRAINING_SLOT_V4",
                         com.ethk3.novaonepro.r952.TrainingSliceR24::install);

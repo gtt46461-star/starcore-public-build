@@ -13,7 +13,7 @@ import static com.ethk3.novaonepro.strategyv2.AtomReliabilityR24.*;
  * Input availability, model availability, freeze and settlement use different clocks.
  * Calibration is prequential research only. It confers no permission to act. */
 public final class AtomPredrawR24 {
-    private static final int FORMAT=0x24060001;
+    private static final int FORMAT=0x24060001,CALIBRATED=0x24060002;
     private static final int WIDTH=182;
     static final String LIVE="FIRST_FREEZE",REBUILD="REBUILT_FOR_TRAINING_ONLY";
     private AtomPredrawR24(){}
@@ -34,6 +34,7 @@ public final class AtomPredrawR24 {
             +"source_revision INTEGER NOT NULL,settled_at INTEGER NOT NULL,recorded_at INTEGER NOT NULL,"
             +"PRIMARY KEY(namespace,target,position))");
         db.execSQL("CREATE INDEX IF NOT EXISTS r24_atom_calibration ON r24_atom_feedback(namespace,window_id,role,selected,recorded_at)");
+        AtomCalibrationR24.install(db);
         for(String table:new String[]{"r24_atom_predraw","r24_atom_feedback"}){
             for(String command:new String[]{"UPDATE","DELETE"})
                 db.execSQL("CREATE TRIGGER IF NOT EXISTS "+table+"_no_"+command+" BEFORE "+command+" ON "+table+
@@ -52,7 +53,8 @@ public final class AtomPredrawR24 {
         final int[] priorN=new int[10],priorHits=new int[10];
         int chosen=-1;
         boolean live;
-        String receipt,history;
+        String receipt,history,calibration;
+        AtomCalibrationR24.Cut cut;
         long cutoff,revision;
         static Inputs from(AtomReplayR27.Frame f){
             if(f.rows()!=10||f.from<24||f.from>480)throw new IllegalArgumentException("R24_PREDRAW_PREFIX");
@@ -68,7 +70,12 @@ public final class AtomPredrawR24 {
             try{
                 ByteArrayOutputStream b=new ByteArrayOutputStream();
                 try(DataOutputStream o=new DataOutputStream(new DeflaterOutputStream(b))){
-                    o.writeInt(FORMAT);o.writeBoolean(live);o.writeInt(chosen);
+                    o.writeInt(calibration==null?FORMAT:CALIBRATED);o.writeBoolean(live);o.writeInt(chosen);
+                    if(calibration!=null){
+                        if(!live)throw new IllegalArgumentException("R24_CAL_REBUILD");
+                        if(!calibration.isEmpty())HashingSU1.sha(calibration);
+                        o.writeUTF(calibration);
+                    }
                     for(int j=0;j<10;j++){
                         if(values[j].length!=WIDTH)throw new IllegalStateException("R24_INPUT_WIDTH");
                         o.writeInt(frequency[j]);
@@ -87,8 +94,14 @@ public final class AtomPredrawR24 {
             if(blob==null||blob.length>20000)throw new IllegalArgumentException("R24_INPUT_BOUND");
             Inputs a=new Inputs();
             try(DataInputStream in=new DataInputStream(new InflaterInputStream(new ByteArrayInputStream(blob)))){
-                if(in.readInt()!=FORMAT)throw new IOException("format");
+                int format=in.readInt();
+                if(format!=FORMAT&&format!=CALIBRATED)throw new IOException("format");
                 a.live=in.readBoolean();a.chosen=in.readInt();
+                if(format==CALIBRATED){
+                    if(!a.live)throw new IOException("training rebuild cannot be calibrated");
+                    a.calibration=in.readUTF();
+                    if(!a.calibration.isEmpty())HashingSU1.sha(a.calibration);
+                }
                 for(int j=0;j<10;j++){
                     int m=in.readInt();
                     if(m<1||m>=1024||Integer.bitCount(m)!=3)throw new IOException("frequency");
@@ -116,22 +129,7 @@ public final class AtomPredrawR24 {
      * of this particular window. It is fixed during the second half. Never pool
      * winner and non-winner probabilities or use later-arriving outcomes. */
     static void calibrate(SQLiteDatabase db,String namespace,OnlineResearchWindowR30R1.Window window,long ordinal,long cutoff,Inputs values){
-        values.chosen=choose(values.predictions);
-        if(window==null||ordinal<window.first+720)return;
-        int[][][] n=new int[2][10][10],hits=new int[2][10][10];
-        try(Cursor c=db.rawQuery("SELECT position,selected,CAST(ranked_mass*10 AS INTEGER),count(*),sum(ranked_hit)"
-                +" FROM r24_atom_feedback WHERE namespace=? AND window_id=? AND role='CALIBRATION'"
-                +" AND recorded_at<? AND settled_at<? GROUP BY 1,2,3",
-                new String[]{namespace,window.id,""+cutoff,""+cutoff})){
-            while(c.moveToNext()){
-                int pos=c.getInt(0)-1,chosen=c.getInt(1),bin=Math.min(9,c.getInt(2));
-                n[chosen][pos][bin]+=c.getInt(3);hits[chosen][pos][bin]+=c.getInt(4);
-            }
-        }
-        for(int j=0;j<10;j++){
-            int b=bin(values.predictions[j].rankedMass),which=values.chosen==j?1:0;
-            values.priorN[j]=n[which][j][b];values.priorHits[j]=hits[which][j][b];
-        }
+        AtomCalibrationR24.prepare(db,namespace,window,ordinal,cutoff,values);
     }
     static String receipt(Object[] v){
         String[] parts=new String[21];
@@ -157,6 +155,15 @@ public final class AtomPredrawR24 {
                 model==null?"":model.modelHash,model==null?-1L:model.trainedThroughOrdinal,model==null?-1L:model.availableAt,
                 revision,schema,decision,visible.lastKnownAt,at,open,inputs.history,proof.identity,AtomInputPlanR23.MANIFEST,
                 proof.contiguous,inputs.chosen+1,inputs.encode(),""};
+        if(inputs.live&&window!=null){
+            if(inputs.calibration==null)throw new IllegalArgumentException("R24_CAL_MISSING");
+            if(ordinal>=window.first+720){
+                if(inputs.cut==null||!inputs.cut.hash.equals(inputs.calibration)
+                        ||!inputs.cut.window.equals(window.id)||!inputs.cut.namespace.equals(s.datasetHash)
+                        ||inputs.cut.forecast>ordinal||inputs.cut.cutoff>decision)throw new IllegalArgumentException("R24_CAL_STALE");
+                inputs.cut.apply(inputs,true);inputs.cut.stage(batch);
+            }else if(inputs.cut!=null||!inputs.calibration.isEmpty())throw new IllegalArgumentException("R24_CAL_EARLY");
+        }
         inputs.receipt=receipt(v);v[20]=inputs.receipt;
         batch.add("INSERT INTO r24_atom_predraw VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",v);
         String namespace=s.datasetHash,issue=data.issues[target],expected=inputs.receipt;
@@ -195,6 +202,7 @@ public final class AtomPredrawR24 {
                         ||c.getLong(7)>v.cutoff||c.getLong(6)>=c.getLong(2)||c.getLong(12)<label.window.registeredAt))
                 throw new IllegalStateException("R24_FIRST_FREEZE_READBACK");
             if(v.live)verifyOriginal(db,label.issue,v,c.getString(5),c.getLong(6),c.getLong(12),label.open);
+            AtomCalibrationR24.restore(db,s.datasetHash,label,v);
             return v;
         }
     }
@@ -224,5 +232,6 @@ public final class AtomPredrawR24 {
             p.frequencyHit,p.frequencyK3,hit(p.frequencyK3,cls),p.rankedMass,p.rankedK3,hit(p.rankedK3,cls),
             j==inputs.chosen?1:0,p.classLoss(cls),p.classBrier(cls),calibrated(inputs.priorN[j],inputs.priorHits[j]),
             inputs.priorN[j],revision,label.settledAt,at);
+        AtomCalibrationR24.feedback(b,s.datasetHash,label,inputs,j,cls,at,role);
     }
 }

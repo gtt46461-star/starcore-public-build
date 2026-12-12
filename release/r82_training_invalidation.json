@@ -456,11 +456,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ae3664f870362b12dd120491dc336f0b9cce073df27d22100842f52987915ffd",
+      "after_sha256": "bbfa7b57f4b3df3743a88a2dd1bd2a993135d74696369b9e5e9047ba7c62033d",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W06 Screen the immutable cutoff by CP12 phase and invalidate authority, original witness and settlement metadata before writing",
+      "rationale": "REV24 W06 Freeze the AtomNet ten-class calibration cohort and separate selected K3, frequency and shadow abstention outcomes",
       "reviewer": "Codex REV24"
     },
     {
@@ -1347,11 +1347,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "30f1ea4202f56c9f95e5aa55b96b238bd96891c087d83891c6917596db847c52",
+      "after_sha256": "db589b382c653a859a4354713b1453432a7b569bad77e78c6450820a6773ffe1",
       "before_role": "NUMERIC",
       "before_sha256": "817da0d9e2dddd0926982079046644cd3fd6d8f6dbd3d8d29cd4aa47fa69a1bf",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportDiagnosticEvidenceR64.java",
-      "rationale": "REV24 W06 Guard retirement with 1440 matched shadow, settlement and owner receipts and a current-switch compare-and-set",
+      "rationale": "REV24 W06 Freeze the AtomNet ten-class calibration cohort and separate selected K3, frequency and shadow abstention outcomes",
       "reviewer": "Codex REV24"
     },
     {
@@ -3246,6 +3246,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "23a852c5cd7f97ac8d17cae7e35d631fef4e7f4a28c5c3e9f8144c5612a20f31",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomCalibrationR24.java",
+      "rationale": "REV24 W06 Freeze the AtomNet ten-class calibration cohort and separate selected K3, frequency and shadow abstention outcomes",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "7f0820afd5cde1afedc5fe9746a7dc87f622c5d5b9ccdf02fcb29eb7b4f8e4a9",
       "before_role": "",
       "before_sha256": "",
@@ -3363,11 +3372,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "45a14b88f15c481ec00bb0aa428fc77d58ded94e45d9db573f904e0356fb17e2",
+      "after_sha256": "c6a7b9f9398a0f026093944ed265442badd81ea6e8f1ae96267fed233b93cb2a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomPredrawR24.java",
-      "rationale": "REV24 W06 Persist the original predraw tensor and source time, settle the distinct neural outputs, and resume the oldest registered obligation",
+      "rationale": "REV24 W06 Freeze the AtomNet ten-class calibration cohort and separate selected K3, frequency and shadow abstention outcomes",
       "reviewer": "Codex REV24"
     },
     {
@@ -6189,11 +6198,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0d0aa98c2f10983d40bd2ac38da10950daa0dd6c466ecaf0aa9349fabdb4b959",
+      "after_sha256": "f4ec48ea0317b8c202b365ecb54c0be0c061fcfd145fd776f1fe7aecf282d69f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
-      "rationale": "REV24 W06 Separate durable numerical slices from validation scores, selected optimizer steps, publication and witnessed predraw use",
+      "rationale": "REV24 W06 Freeze the AtomNet ten-class calibration cohort and separate selected K3, frequency and shadow abstention outcomes",
       "reviewer": "Codex REV24"
     },
     {
@@ -7493,7 +7502,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "b4f49fb0c29e0468a26e8d84f8853d0cacab1fe09e83721579cbcfd67b9c57ef",
+  "current_controlled_roles_sha256": "80903ac713d016b42860673aa1ed5742ae68db9c7d01271f1542d508d3e3e860",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -11293,11 +11302,17 @@
       "rationale": "REV24 W06 Recognize the exact CP4 retention guard and pin feature reuse to the same training task incarnation",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomCalibrationR24.java",
+      "rationale": "REV24 W06 Freeze the AtomNet ten-class calibration cohort and separate selected K3, frequency and shadow abstention outcomes",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "c47e751cbd864ffaf8e4fe14c12369385688e9ad39be8a67f0f0f4f873942c01",
+  "reviewed_input_provenance_sha256": "fb1dfe267d76ca56b581157d4364b7980fb32c42665306348cf9097a4ce715d5",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

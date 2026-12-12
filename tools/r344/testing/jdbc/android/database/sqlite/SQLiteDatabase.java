@@ -26,8 +26,8 @@ public final class SQLiteDatabase implements Closeable {
         }catch(SQLException e){throw failure(e);}
     }
     public static SQLiteDatabase openDatabase(String path,CursorFactory f,int flags){
-        if(flags!=1)throw new IllegalArgumentException("only SQLiteDatabase.OPEN_READONLY");
-        return new SQLiteDatabase(path,true);
+        if((flags!=1&&flags!=0)||!new File(path).isFile())throw new IllegalArgumentException("host open flags or file");
+        return new SQLiteDatabase(path,flags==1);
     }
     static RuntimeException failure(SQLException e){
         if((e.getErrorCode()&255)==19)return new SQLiteConstraintException(e);
