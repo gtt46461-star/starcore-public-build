@@ -1,5 +1,8 @@
 package com.ethk3.novaonepro.r952;
 
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import java.util.*;
 import com.ethk3.novaonepro.TrainingCodeIdentityR964;
 import com.ethk3.novaonepro.V51ChecksumEngine;
 
@@ -40,16 +43,49 @@ final class ReplayAtomR24 {
         if(seen==null)memory.rememberR24(key,fresh,1L<<20);
         return fresh;
     }
-    private static boolean unchanged(android.database.sqlite.SQLiteDatabase db,CandidateCompilerR952.Program seen){
-        for(AtomSpecCP4 s:seen.specs){
-            try(android.database.Cursor c=db.rawQuery("SELECT spec_hash,params_json,output_type,min_history,missing_policy,state"
-                    +" FROM research_atom_spec_v2 WHERE atom_id=?",new String[]{s.atomId})){
-                if(!c.moveToFirst()||!s.specHash.equals(c.getString(0))||!s.canonicalSpec.equals(c.getString(1))
-                        ||!s.outputType.equals(c.getString(2))||s.minimumHistory!=c.getInt(3)
-                        ||!s.missingPolicy.equals(c.getString(4))||!s.state.equals(c.getString(5))||c.moveToNext())return false;
+    private static boolean unchanged(SQLiteDatabase db,CandidateCompilerR952.Program seen){
+        String[] ids=new String[seen.specs.size()];
+        int i=0;for(AtomSpecCP4 s:seen.specs)ids[i++]=s.atomId;
+        return checkedRegistry(db,ids,seen.specs);
+    }
+    private static Cursor query(SQLiteDatabase db,String[] ids){
+        if(ids.length==0||ids.length>256)throw new IllegalArgumentException("ACTIVE_CLOSURE_LIMIT");
+        return db.rawQuery("SELECT atom_id,spec_hash,params_json,output_type,min_history,missing_policy,state"
+                +" FROM research_atom_spec_v2 WHERE atom_id IN ("+String.join(",",Collections.nCopies(ids.length,"?"))
+                +") ORDER BY atom_id COLLATE BINARY",ids);
+    }
+    /** Programs are compiled in the canonical registry order (ASCII atom ids).
+     * An absent, duplicate, renamed or changed row always invalidates reuse.
+     * There is no cached SQLite cursor and no process-wide registry version. */
+    static boolean checkedRegistry(SQLiteDatabase db,String[] ids,List<AtomSpecCP4> prior){
+        if(ids.length!=prior.size())return false;
+        if(ids.length==0)return true;
+        try(Cursor c=query(db,ids)){
+            int i=0;
+            for(AtomSpecCP4 s:prior){
+                if(!ids[i++].equals(s.atomId)||!c.moveToNext()||!s.atomId.equals(c.getString(0))
+                        ||!s.specHash.equals(c.getString(1))||!s.canonicalSpec.equals(c.getString(2))
+                        ||!s.outputType.equals(c.getString(3))||c.isNull(4)||s.minimumHistory!=c.getLong(4)
+                        ||!s.missingPolicy.equals(c.getString(5))||!s.state.equals(c.getString(6)))return false;
+            }
+            return !c.moveToNext();
+        }
+    }
+    static List<AtomSpecCP4> registered(SQLiteDatabase db,LinkedHashSet<String> ordered){
+        if(ordered.isEmpty())return new ArrayList<>();
+        Map<String,AtomSpecCP4> byId=new HashMap<>();
+        try(Cursor c=query(db,ordered.toArray(new String[0]))){
+            while(c.moveToNext()){
+                AtomSpecCP4 atom=AtomSpecCP4.fromRegistry(c.getString(0),c.getString(1),c.getString(2),
+                        c.getString(3),c.getInt(4),c.getString(5),c.getString(6));
+                if(!ordered.contains(atom.atomId)||byId.put(atom.atomId,atom)!=null)
+                    throw new IllegalArgumentException("DUPLICATE_ATOM_SPEC");
             }
         }
-        return true;
+        if(byId.size()!=ordered.size())throw new DevelopmentProductionCP12.Wait("WAIT_ATOM_REGISTRATION");
+        List<AtomSpecCP4> result=new ArrayList<>(ordered.size());
+        for(String id:ordered)result.add(byId.get(id));
+        return result;
     }
     static String fold(MemoryBudgetCP4 memory,String prior,String records){
         if(prior.length()!=64||records.length()==0||records.length()>32*64||records.length()%64!=0)

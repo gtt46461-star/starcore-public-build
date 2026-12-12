@@ -21,9 +21,14 @@ public final class TrainingOwnerR24AndroidTest {
     static String read(SQLiteDatabase db,String sql,String...args){
         try(Cursor c=db.rawQuery(sql,args)){if(!c.moveToFirst())return "";return c.getString(0);}
     }
-    @Test public void resumeFixedRegistrationAndReadFrozenArtifact(){exercise(false);}
-    @Test public void resumeLinearRegistrationAndReadFrozenArtifact(){exercise(true);}
-    private static void exercise(boolean linear){
+    @Test public void resumeFixedRegistrationAndReadFrozenArtifact(){exercise(false,850);}
+    @Test public void resumeLinearRegistrationAndReadFrozenArtifact(){exercise(true,1700);}
+    // Separate slow-machine functional controls. Do not use these to
+    // claim the two ordinary budgets above, Android latency or a real win.
+    @Test public void slowMachineFixedFunctionalControl(){exercise(false,8000);}
+    @Test public void slowMachineLinearFunctionalControl(){exercise(true,8000);}
+    private static void exercise(boolean linear,int budget){
+        Log.i("R24_OWNER_TEST","control="+(budget==8000)+" linear="+linear+" sliceMs="+budget);
         Context app=ApplicationProvider.getApplicationContext();
         org.junit.Assume.assumeTrue(app.getDatabasePath(AppConfig.DB_NAME).getPath().contains("/r30-instrumentation/"));
         DbStore store=R343TrainingNativeTest.open(app);
@@ -68,7 +73,6 @@ public final class TrainingOwnerR24AndroidTest {
                     " WHERE candidate_id=? AND state='REGISTERED'",candidate));
             long end=SystemClock.elapsedRealtime()+1_500_000L;
             String last="";
-            int budget=linear?1700:850;
             for(int i=0;SystemClock.elapsedRealtime()<end;i++){
                 R344B05CheckpointNativeTest.drainWriter(store);
                 ResearchWorkBudgetR927.Scope scope=ResearchWorkBudgetR927.enter(budget);

@@ -314,11 +314,9 @@ public final class DevelopmentProductionCP12 {
         return Collections.unmodifiableList(new ArrayList<>(loaded.subList(first,loaded.size())));
     }
     static List<AtomSpecCP4> readSpecs(SQLiteDatabase db,CandidateAstR952 ast) {
-        List<AtomSpecCP4> specs=new ArrayList<>();Set<String> seen=new HashSet<>();
-        for(NodeSpec node:ast.graphSpec.nodes)if(node.kind==NodeKind.ATOM&&seen.add(node.source)){
-            try(Cursor c=db.rawQuery("SELECT atom_id,spec_hash,params_json,output_type,min_history,missing_policy,state FROM research_atom_spec_v2 WHERE atom_id=?",new String[]{node.source})){
-                if(!c.moveToFirst())throw new Wait("WAIT_ATOM_REGISTRATION");specs.add(AtomSpecCP4.fromRegistry(c.getString(0),c.getString(1),c.getString(2),c.getString(3),c.getInt(4),c.getString(5),c.getString(6)));}}
-        return specs;
+        LinkedHashSet<String> ordered=new LinkedHashSet<>();
+        for(NodeSpec node:ast.graphSpec.nodes)if(node.kind==NodeKind.ATOM)ordered.add(node.source);
+        return ReplayAtomR24.registered(db,ordered);
     }
     /** Returns null after an atomically persisted feature page; the dispatcher must not perform a second yield. */
     public static ResearchTrainingHookRegistryR952.DevelopmentBatchCP11 prepareBatch(DbStore store,ResearchTaskQueueR967.Lease lease,long deadlineNs) {
@@ -630,7 +628,7 @@ public final class DevelopmentProductionCP12 {
     }
     // Compare the deployed definitions exactly. SQLite omits IF NOT EXISTS
     // and the trailing statement delimiter when storing a trigger.
-    private static final Map<String,String> EXPECTED_R80=expectedGuardsR80();
+    static final Map<String,String> EXPECTED_R80=expectedGuardsR80();
     private static Map<String,String> expectedGuardsR80(){
         Map<String,String> expected=new HashMap<>();
         expected.put("cp12_feature_no_update","CREATE TRIGGER cp12_feature_no_update BEFORE UPDATE ON research_training_feature_row_cp11\n BEGIN SELECT RAISE(ABORT,'CP12_FEATURE_IMMUTABLE'); END");

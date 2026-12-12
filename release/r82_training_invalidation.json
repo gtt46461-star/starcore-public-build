@@ -2643,11 +2643,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c0db5da8fa65ef9afe8476b0f3ba71d405e9854492b13c33e3c33450df5867c2",
+      "after_sha256": "a182e8cb94e9ecc6ca436bff078caa84e336645b298a44a1762482679c1ae558",
       "before_role": "NUMERIC",
       "before_sha256": "47c9431ba3f57a5690891e855079a56b45ec9029ff711733a647f31af4f41f05",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
-      "rationale": "REV24 W06 Reopen verified SCDEV1 ranges with atomic block proofs and exactly bounded historical windows for eligible atoms",
+      "rationale": "REV24 W06 Read each CP4 atom closure in one bound query, verify exact guards together and isolate slow-device functional controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -2706,11 +2706,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "969b2e9b566634811163f6724666ed73594d4e097e1808037fdd603549ac608c",
+      "after_sha256": "240a80d24753271822355c9fe5e2aae11cd2d1ccfd0958ad5370b9c9c9798e30",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/FeatureProofR24.java",
-      "rationale": "REV24 W06 Retain only verified boundaries on preemption and distinguish deadline exhaustion, settlement work and external pressure",
+      "rationale": "REV24 W06 Read each CP4 atom closure in one bound query, verify exact guards together and isolate slow-device functional controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -2931,11 +2931,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d937fb66e6cb87bbe149ac09d4ba067dd1e4da23a7d76c8859a3d5835da948a8",
+      "after_sha256": "bbe4c9c630f5cad8e177dade28c10c3693270b58831da860eadcf66a313b774c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ReplayAtomR24.java",
-      "rationale": "REV24 W06 Share charged raw atom blocks and immutable mini-batch views with byte-identical CP9 checkpoints, frozen models and replay on verified history",
+      "rationale": "REV24 W06 Read each CP4 atom closure in one bound query, verify exact guards together and isolate slow-device functional controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -11237,7 +11237,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "63a008aad65fa8524bc5ff301a25c737ddfd5fece51e6308f927cac4fc7cd2e9",
+  "reviewed_input_provenance_sha256": "63cb9e9d44fced0b58f72a9d8df0369f32e82324fea25c4a93cda0e9097ced0e",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

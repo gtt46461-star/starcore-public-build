@@ -69,20 +69,28 @@ public final class FeatureProofR24 {
         }
     }
     private static boolean guarded(SQLiteDatabase db){
-        if(!featureGuardsR80(db))return false;
         int seen=0;
-        try(Cursor c=db.rawQuery("SELECT sql FROM sqlite_master WHERE type='trigger' AND name IN("
+        // sqlite_master has no public trigger-name index. Read the ten
+        // exact guards in one snapshot, once per check (including the writer).
+        try(Cursor c=db.rawQuery("SELECT name,sql FROM sqlite_master WHERE type='trigger' AND name IN("
+                +"'cp12_feature_no_update','cp12_feature_no_replace','cp12_feature_active_delete',"
                 +"'r24_feature_const','r24_feature_keep','r24_feature_unique','r24_feature_lifetime',"
                 +"'r967_task_terminal','r967_task_active_delete','r967_task_identity')",null)){
             while(c.moveToNext()){
-                String sql=c.getString(0);boolean found=false;
+                String sql=c.getString(1);
+                String contract=EXPECTED_R80.get(c.getString(0));
+                if(contract!=null){
+                    if(!contract.equals(sql))return false;
+                    seen++;continue;
+                }
+                boolean found=false;
                 for(String g:GUARDS)if(g.equals(sql)){found=true;break;}
                 if(!found)for(String g:ORIGINAL)if(g.equals(sql)){found=true;break;}
                 if(!found)return false;
                 seen++;
             }
         }
-        return seen==7;
+        return seen==10;
     }
     private static final AtomicLong revisited=new AtomicLong(),finalRows=new AtomicLong(),newRows=new AtomicLong(),
         fromSource=new AtomicLong(),fast=new AtomicLong(),fallback=new AtomicLong(),restarts=new AtomicLong();
@@ -293,7 +301,7 @@ public final class FeatureProofR24 {
             return new FeaturePrefix(head.next,head.hash,protectedRows?db:null,version,r.prior);
         }catch(ResearchWorkBudgetR927.Yield|RuntimeResourceAuditR927.BudgetExceeded interrupted){
             // No SQLite work after preemption. The next reader must recheck
-            // the current lease, all seven guards, schema, cursor and proof tip.
+            // the current lease, all ten guards, schema, cursor and proof tip.
             if(protectedRows&&r.checked>0)m.publish(r);
             restarts.incrementAndGet();
             throw interrupted;
