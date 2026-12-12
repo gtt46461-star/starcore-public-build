@@ -374,7 +374,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--inspection", action="store_true")
+    parser.add_argument("--inspection-art", action="store_true")
     args, original_args = parser.parse_known_args()
+    require(not args.inspection_art or args.inspection,"ART_REQUIRES_ISOLATED_BUILD")
     root = Path(__file__).resolve().parents[2]
     result = subprocess.check_output([sys.executable,"-B",str(root/"tools/r33/verify_plan_binding.py"),*original_args])
     doc = attach_execution(root,json.loads(result))
@@ -382,7 +384,8 @@ if __name__ == "__main__":
         require(doc["source_dirty"] is False,"INSPECTION_REQUIRES_COMMITTED_SOURCE")
         from inspection_manifest24 import identity
         doc["inspectionOnly"] = {"wave":(root/"release/repair_wave.txt").read_text().strip(),
-                                 **identity(doc["fieldRepair211"]), "publishable":False}
+                                 **identity(doc["fieldRepair211"]), "publishable":False,
+                                 "debuggable":not args.inspection_art}
     else:
         doc = bind_wave(root, doc)
     if args.out:

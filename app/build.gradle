@@ -59,6 +59,10 @@ if (!releaseApiKey.isEmpty() && !(releaseApiKey ==~ /[A-Za-z0-9]{8,128}/)) {
 def repairWaveR24 = providers.fileContents(rootProject.layout.projectDirectory.file('release/repair_wave.txt')).asText.get().trim()
 if (!(repairWaveR24 ==~ /W(?:0[1-9]|10)/)) throw new GradleException('R24_REPAIR_WAVE_INVALID')
 def inspectionR24 = providers.gradleProperty("r24Inspection").orNull == "true"
+// Android ART may refuse compilation of debuggable packages. This comparison
+// uses the same isolated id, credentials prohibition and production deadline.
+def inspectionArtR24 = providers.gradleProperty("r24InspectionArt").orNull == "true"
+if (inspectionArtR24 && !inspectionR24) throw new GradleException('R24_ART_REQUIRES_INSPECTION')
 if (inspectionR24) {
     if (!gradle.startParameter.taskNames.every { it in ['--tests','*R24Test'] || it ==~ /(?::app:)?(?:assembleInspection(?:AndroidTest)?|testInspectionUnitTest|compileInspectionJavaWithJavac)/ } ||
         releaseApiKey || System.getenv("R13_SIGNING_P12")) throw new GradleException('R24_INSPECTION_TASKS_ONLY')
@@ -127,6 +131,8 @@ android {
         if (inspectionR24) {
             inspection {
                 initWith debug
+                debuggable !inspectionArtR24
+                signingConfig signingConfigs.debug
                 applicationIdSuffix ".inspection"
                 versionNameSuffix "-inspection"
                 matchingFallbacks = ['debug']
@@ -447,10 +453,12 @@ def r342PlanRoot = providers.environmentVariable('STARCORE_R342_PLAN_ROOT').orNu
 if (r342PlanRoot) r334IdentityArgs += ['--r342-plan', r342PlanRoot]
 if (requestedRelease) r334IdentityArgs += ['--require-clean']
 if (inspectionR24) r334IdentityArgs += ['--inspection']
+if (inspectionArtR24) r334IdentityArgs += ['--inspection-art']
 def waveInputsR24 = { task ->
     task.inputs.file(rootProject.file('release/repair_wave.txt'))
     task.inputs.file(rootProject.file('tools/r344/wave_identity24.py'))
     task.inputs.property('inspectionR24', inspectionR24)
+    task.inputs.property('inspectionArtR24', inspectionArtR24)
     ['W','APP_COMMIT','APP_TREE','PLAN_COMMIT','PLAN_SUM','CONTRACT_SUM','PARENT_LOCK_SUM',
      'STARCORE_W_BINDING','R344_LEDGER','R344_PLAN','STARCORE_FIELD211_PLAN_ROOT'].each { key ->
         task.inputs.property(key, providers.environmentVariable(key).orElse(''))

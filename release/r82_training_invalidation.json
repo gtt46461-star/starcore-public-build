@@ -6,11 +6,11 @@
   "controlled_changes": [
     {
       "after_role": "BUILD_CONTRACT",
-      "after_sha256": "e7ee3e8ebd83a843aaf30c4cc2405aeb03a81ba49f9af7b066e6e42ff8d9ec80",
+      "after_sha256": "67d3fea4b592026b94daf2e8ac0fb001773cd3becdbd6d05d4214cfe74f57bb8",
       "before_role": "BUILD_CONTRACT",
       "before_sha256": "944d1d5d69f441246328258271546dfce78fa6f2ad91c2ba71717b95db886cc2",
       "path": "app/build.gradle",
-      "rationale": "REV24 W06 Bind the current repair wave independently from the signed B11 legacy predecessor",
+      "rationale": "REV24 W06 Measure Android runtime compilation in isolated non-debuggable inspection builds with unchanged decision deadlines",
       "reviewer": "Codex REV24"
     },
     {
@@ -11321,7 +11321,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "e5d3f44da861259135f06507c661d5c2f16d081227a500ca4c9d5d6837113fb2",
+  "reviewed_input_provenance_sha256": "5d882cce2f63d594a6ae0e2373a6f22925017c0749a63e55109d312ec08fc0da",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

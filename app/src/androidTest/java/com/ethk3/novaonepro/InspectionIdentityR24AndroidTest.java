@@ -31,8 +31,9 @@ public final class InspectionIdentityR24AndroidTest {
             assertFalse(doc.getBoolean("source_dirty"));
             assertEquals("com.starcore.research.r13",parent.getString("applicationId"));
             if("inspection".equals(BuildConfig.BUILD_TYPE)){
-                assertTrue((app.getApplicationInfo().flags&ApplicationInfo.FLAG_DEBUGGABLE)!=0);
                 JSONObject v=doc.getJSONObject("inspectionOnly");
+                assertEquals(v.getBoolean("debuggable"),BuildConfig.DEBUG);
+                assertEquals(v.getBoolean("debuggable"),(app.getApplicationInfo().flags&ApplicationInfo.FLAG_DEBUGGABLE)!=0);
                 assertFalse(v.getBoolean("publishable"));
                 assertEquals(parent.getString("applicationId")+".inspection",pkg.packageName);
                 assertEquals(parent.getString("versionName")+"-inspection",pkg.versionName);
