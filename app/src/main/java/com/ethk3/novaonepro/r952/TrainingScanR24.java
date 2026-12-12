@@ -14,6 +14,7 @@ public final class TrainingScanR24 {
     static final int PAGE=128;
     static final String TABLE="r24_training_input_scan";
     public static void install(SQLiteDatabase db){
+        ScdevBlocksR24.install(db);
         db.execSQL("CREATE TABLE IF NOT EXISTS "+TABLE+"(task_id TEXT PRIMARY KEY,protocol TEXT NOT NULL,"
                 +"input_hash TEXT NOT NULL,header_hash TEXT NOT NULL,row_count INTEGER NOT NULL,consumed INTEGER NOT NULL,"
                 +"byte_offset INTEGER NOT NULL,prior_issue TEXT NOT NULL,prior_open INTEGER NOT NULL,"
@@ -42,7 +43,12 @@ public final class TrainingScanR24 {
     }
     static final class Progress {
         final int count,rows;final long offset,time;final String prior,hash;private final byte[] state;
+        final ScdevBlocksR24.Block block;
         Progress(Request q,int count,int rows,long offset,String prior,long time,byte[] checkpoint){
+            this(q,count,rows,offset,prior,time,checkpoint,null);
+        }
+        Progress(Request q,int count,int rows,long offset,String prior,long time,byte[] checkpoint,ScdevBlocksR24.Block block){
+            this.block=block;
             this.count=count;this.rows=rows;this.offset=offset;this.prior=prior;this.time=time;
             need(count>=0&&count<=DevelopmentInputCP9.MAX_ROWS&&rows>=0&&rows<=count
                     &&offset>=0&&offset<=q.bytes&&(rows==0?count==0&&offset==0&&time==0&&prior.isEmpty()
@@ -59,7 +65,7 @@ public final class TrainingScanR24 {
         static Progress start(Request q){return new Progress(q,0,0,0,"",0,new ResumableSha256CP12().checkpoint());}
     }
     private static final class Hashed extends InputStream {
-        final InputStream raw;final ResumableSha256CP12 sha;
+        final InputStream raw;final ResumableSha256CP12 sha;java.security.MessageDigest chunk;
         final long limit;final byte[] one=new byte[1];
         Hashed(InputStream raw,Progress p,long max){
             this.raw=new BufferedInputStream(raw,16384);sha=ResumableSha256CP12.restore(p.state,p.offset);limit=max;
@@ -67,7 +73,7 @@ public final class TrainingScanR24 {
         public int read()throws IOException{int n=read(one,0,1);return n<0?-1:one[0]&255;}
         public int read(byte[] b,int off,int len)throws IOException{
             need(len>=0&&len<=limit-sha.byteCount(),"SIZE");
-            int n=raw.read(b,off,len);if(n>0)sha.update(b,off,n);return n;
+            int n=raw.read(b,off,len);if(n>0){sha.update(b,off,n);if(chunk!=null)chunk.update(b,off,n);}return n;
         }
     }
     static Progress read(InputStream source,Request q,Progress old,long deadline)throws IOException{
@@ -76,18 +82,24 @@ public final class TrainingScanR24 {
         int count=old.rows==0?DevelopmentInputCP9.readHeaderR24(in,q.bytes,q.header):old.count;
         DevelopmentInputCP9.Split split=DevelopmentInputCP9.splitR24(count,q.required);
         need(split.trainN==q.trainN,"SPLIT");
-        int i=old.rows;String prior=old.prior;long time=old.time;
+        long offset=bytes.sha.byteCount();
+        bytes.chunk=TrainingCasCP12.sha();
+        int i=old.rows;String prior=old.prior,first=null;long time=old.time,firstTime=0;
         while(i<count&&i-old.rows<PAGE&&System.nanoTime()<deadline){
             DevelopmentInputCP9.FrameR24 r=DevelopmentInputCP9.readFrameR24(in,prior,time);
+            if(i==old.rows){first=r.issue;firstTime=r.time;}
             q.requireBoundary(split,i,r.issue);prior=r.issue;time=r.time;i++;
         }
         if(i==old.rows)return old;
+        ScdevBlocksR24.Block block=new ScdevBlocksR24.Block(q,old.rows,i,offset,bytes.sha.byteCount(),
+                first,firstTime,prior,time,TrainingCasCP12.hex(bytes.chunk.digest()));
+        bytes.chunk=null;
         if(i==count){
             String digest=bytes.sha.digestHex();byte[] tail=new byte[32];in.readFully(tail);
             need(digest.equals(TrainingCasCP12.hex(tail)),"BODY_HASH");
             need(bytes.raw.read()==-1&&bytes.sha.byteCount()==q.bytes,"TRAILING");
         }
-        return new Progress(q,count,i,bytes.sha.byteCount(),prior,time,bytes.sha.checkpoint());
+        return new Progress(q,count,i,bytes.sha.byteCount(),prior,time,bytes.sha.checkpoint(),block);
     }
     static Progress load(SQLiteDatabase db,Request q){
         try(Cursor c=db.rawQuery("SELECT protocol,input_hash,header_hash,row_count,consumed,byte_offset,prior_issue,"
@@ -118,6 +130,7 @@ public final class TrainingScanR24 {
                 +"state_hash=?,updated_at=? WHERE task_id=? AND state_hash=?",new Object[]{p.rows,p.offset,p.prior,p.time,
                         p.checkpoint(),p.hash,System.currentTimeMillis(),q.task,old.hash});
         need(DevelopmentProductionCP12.changed(db)==1&&p.hash.equals(load(db,q).hash),"CURSOR_READBACK");
+        if(p.block!=null)p.block.save(db,q,old,p);
     }
     static Progress advance(DbStore store,Request q,Lease lease,long deadline)throws IOException{
         Progress old=load(store.readable(),q);

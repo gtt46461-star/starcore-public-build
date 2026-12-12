@@ -335,8 +335,9 @@ public final class DevelopmentProductionCP12 {
         long margin=lease.monotonicUntil-TimeSourceR811.monoNowMs()-50L;if(margin<=0)throw new Wait("TASK_LEASE_EXPIRED");
         long end=Math.min(deadlineNs,System.nanoTime()+margin*1000000L);MemoryBudgetCP4 modelBudget=RuntimeMemoryGuardR811.algorithmModelBudget();
         TrainingScanR24.Request request=p.declared.request(lease.id,p.bytes,program.manifest.requiredHistory,p.trainN);
+        TrainingScanR24.Progress progress;
         try{
-            TrainingScanR24.Progress progress=TrainingScanR24.advance(store,request,lease,end);
+            progress=TrainingScanR24.advance(store,request,lease,end);
             if(!progress.complete())throw new Wait("TRAIN_VERIFY_INPUT_PAGE");
             need(progress.prior.equals(p.validationLast),"TRAIN_SCANNED_VALIDATION_LAST");
         }catch(IOException io){throw new Wait("WAIT_INPUT_IO",io);}
@@ -353,7 +354,7 @@ public final class DevelopmentProductionCP12 {
             }
             // A completely materialized prefix needs the authenticated CAS and
             // immutable feature rows, not a new parse of already verified labels.
-            if(prefix.next<p.trainN+120)try(DevelopmentInputCP9.Input input=DevelopmentInputCP9.fromVerifiedR24(raw,request.header,modelBudget)) {
+            if(prefix.next<p.trainN+120)try(DevelopmentInputCP9.Input input=ScdevBlocksR24.open(db,raw,request,progress,modelBudget)) {
             DevelopmentInputCP9.Split split=input.split(program.manifest.requiredHistory);need(split.trainN==p.trainN&&input.issue(split.validationEnd-1).equals(p.validationLast),"TRAIN_SPLIT_CAS");
             verifySeedRange(p.json,input,split);
                 need(prefix.next==0&&lease.cursor.isEmpty()||lease.cursor.equals("FEATURES|"+prefix.next+'|'+prefix.hash),"TRAIN_FEATURE_QUEUE_CURSOR");
@@ -474,7 +475,7 @@ public final class DevelopmentProductionCP12 {
                 }
                 AtomEvaluatorCP4.Result old=budget.atomR24(slot.key,index-slot.from);
                 if(old!=null)return old;
-                AtomEvaluatorCP4.Result fresh=AtomEvaluatorCP4.evaluate(spec.mathSpec,before(index),null,index);
+                AtomEvaluatorCP4.Result fresh=AtomEvaluatorCP4.evaluate(spec.mathSpec,before(index,spec),null,index);
                 budget.retainAtomR24(slot.key,index-slot.from,fresh);
                 return fresh;
             }
@@ -482,14 +483,24 @@ public final class DevelopmentProductionCP12 {
             String key=ReplayAtomR24.key(input,index,position,spec,receipt,role);
             AtomEvaluatorCP4.Result reusable=budget.lookupR24(key,AtomEvaluatorCP4.Result.class);
             if(reusable!=null)return reusable;
-            AtomEvaluatorCP4.Result result=AtomEvaluatorCP4.evaluate(spec.mathSpec,before(index),null,index);
+            AtomEvaluatorCP4.Result result=AtomEvaluatorCP4.evaluate(spec.mathSpec,before(index,spec),null,index);
             budget.rememberR24(key,result,512);
             return result;
         }
-        AtomWindowCP4 before(int index){
+        private AtomWindowCP4 before(int index,AtomSpecCP4 spec){
+            // An absence may be left-censored even when the nominal window
+            // is full. Those two families must retain all available history.
+            int required=(spec.family.equals("OMISSION")||spec.family.equals("OMISSION_RATE"))
+                    ?AtomWindowCP4.CAPACITY:spec.minimumHistory;
+            return before(index,required);
+        }
+        AtomWindowCP4 before(int index){return before(index,AtomWindowCP4.CAPACITY);}
+        private AtomWindowCP4 before(int index,int required){
             need(!closed&&index>=1&&index<input.rowCount(),"TRAIN_ATOM_HISTORY_RANGE");
             need(index>=lastIndex,"TRAIN_ATOM_HISTORY_ORDER");lastIndex=index;
-            if(window==null){window=new AtomWindowCP4(budget);next=Math.max(0,index-AtomWindowCP4.CAPACITY);}
+            int first=Math.max(0,index-Math.min(AtomWindowCP4.CAPACITY,required));
+            if(window!=null&&next-window.size()>first)evict();
+            if(window==null){window=new AtomWindowCP4(budget);next=first;}
             need(index>=next,"TRAIN_ATOM_HISTORY_ORDER");
             while(next<index){window.append(next,input.actual(next,position)-1);next++;}
             return window;

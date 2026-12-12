@@ -30,22 +30,28 @@ public final class DevelopmentInputCP9 {
  }
  public static final class Input implements AutoCloseable {
   public final Header header;public final String inputHash;public final long byteCount;
+  private ScdevBlocksR24.Source origin;
+  private void present(int i){open();if(origin!=null)origin.require(i,issues,openTimes,numbers);}
   private String[] issues;private long[] openTimes;private byte[] numbers;private final MemoryBudgetCP4.Lease lease;private boolean closed;
   private Input(Header header,String hash,long bytes,String[] issues,long[] openTimes,byte[] numbers,MemoryBudgetCP4.Lease lease){this.header=header;inputHash=hash;byteCount=bytes;this.issues=issues;this.openTimes=openTimes;this.numbers=numbers;this.lease=lease;}
   public int rowCount(){open();return issues.length;}
-  public String issue(int i){open();return issues[i];}
-  public int actual(int i,int position){open();need(position>=1&&position<=10,"SCDEV_POSITION");return numbers[i*10+position-1]&255;}
-  public long openTime(int i){open();return openTimes[i];}
+  public String issue(int i){present(i);return issues[i];}
+  public int actual(int i,int position){present(i);need(position>=1&&position<=10,"SCDEV_POSITION");return numbers[i*10+position-1]&255;}
+  public long openTime(int i){present(i);return openTimes[i];}
   /** Returned rows never include target index. At most 5000 compact Draw projections,
    * caller must reserve their transient memory separately and release after graph capture. */
   public List<Models.Draw> historyBefore(int targetIndex,int requested){
    open();need(targetIndex>=20&&targetIndex<issues.length&&requested>=20&&requested<=5000,"SCDEV_PIT_RANGE");
    int from=Math.max(0,targetIndex-requested);List<Models.Draw> out=new ArrayList<>(targetIndex-from);
-   for(int i=from;i<targetIndex;i++){Models.Draw d=new Models.Draw();d.issue=issues[i];d.openTime=openTimes[i];d.fetchTime=openTimes[i];for(int p=0;p<10;p++)d.numbers[p]=numbers[i*10+p]&255;out.add(d);}return Collections.unmodifiableList(out);
+   for(int i=from;i<targetIndex;i++){present(i);Models.Draw d=new Models.Draw();d.issue=issues[i];d.openTime=openTimes[i];d.fetchTime=openTimes[i];for(int p=0;p<10;p++)d.numbers[p]=numbers[i*10+p]&255;out.add(d);}return Collections.unmodifiableList(out);
   }
   public Split split(int requiredHistory){open();return new Split(issues.length,requiredHistory);}
   private void open(){need(!closed,"SCDEV_CLOSED");}
-  public synchronized void close(){if(!closed){closed=true;issues=null;openTimes=null;numbers=null;lease.close();}}
+  public synchronized void close(){if(!closed){closed=true;origin=null;issues=null;openTimes=null;numbers=null;lease.close();}}
+ }
+ static Input paged(Header header,String input,long bytes,int count,MemoryBudgetCP4.Lease held,ScdevBlocksR24.Source source){
+  Input view=new Input(header,input,bytes,new String[count],new long[count],new byte[count*10],held);
+  view.origin=Objects.requireNonNull(source);return view;
  }
  static Input fromVerifiedR24(TrainingCasCP12.LockedFile file,Header header,MemoryBudgetCP4 budget)throws IOException{
   // LockedFile has just rehashed the original under the publisher lock.

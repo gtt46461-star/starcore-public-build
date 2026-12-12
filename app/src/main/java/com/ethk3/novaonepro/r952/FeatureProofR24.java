@@ -278,7 +278,9 @@ public final class FeatureProofR24 {
         for(FeatureRow row:rows){
             bytes+=row.payload.length;
             check(row.index==index&&row.role.equals(index<p.trainN?"TRAIN":"VALIDATION")
-                    &&bytes<=128*1024);
+                    &&bytes<=128*1024
+                    &&featureHashCP12(l.id,l.sequence,l.inputHash,index,row.role,row.issue,row.actual,
+                            row.sourceHash,row.rawHash,row.payload).equals(row.hash));
             chain=hash(chain+'|'+row.hash);index++;
         }
         check(chain.equals(after));
@@ -310,8 +312,8 @@ public final class FeatureProofR24 {
             return Math.max(75_000_000L,Math.min(260_000_000L,commitNs+commitNs/4));
         }
         synchronized int desired(long remaining,int left){
+            if(remaining<=reserve()||left<=0)return 0;
             long available=remaining-reserve();
-            if(available<=0||left<=0)return 0;
             int max=Math.min(64,left);
             if(rowNs<1)return max;
             // Re-sample one row when the historical estimate exceeds the

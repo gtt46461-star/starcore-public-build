@@ -456,11 +456,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "dd19172933eda1bce9f310f1aa11572bfb8ea2e9d4ca82ba933308c256c3c770",
+      "after_sha256": "4d1525e0f4d6ae37c7d7f62ea8c95514ca0e2c8d9f74c8e351c3469d183e579a",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W06 Bind CP12 page proofs to the original ordered feature chain and recheck storage and live task before publication",
+      "rationale": "REV24 W06 Reopen verified SCDEV1 ranges with atomic block proofs and exactly bounded historical windows for eligible atoms",
       "reviewer": "Codex REV24"
     },
     {
@@ -1338,11 +1338,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c06e103cbe57b459ffa7d83a35ad4765828374f4f9f9512372fe594455a9f217",
+      "after_sha256": "6555bef696f243d96f11854f56bd74ab5b908707b2cb9a5bc91f308171a804c7",
       "before_role": "NUMERIC",
       "before_sha256": "817da0d9e2dddd0926982079046644cd3fd6d8f6dbd3d8d29cd4aa47fa69a1bf",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportDiagnosticEvidenceR64.java",
-      "rationale": "REV24 W06 Bind CP12 page proofs to the original ordered feature chain and recheck storage and live task before publication",
+      "rationale": "REV24 W06 Reopen verified SCDEV1 ranges with atomic block proofs and exactly bounded historical windows for eligible atoms",
       "reviewer": "Codex REV24"
     },
     {
@@ -2616,20 +2616,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "238f93d8161654fe6e1e97a6324022bdd5b649cf74575689fa0792b04285a821",
+      "after_sha256": "064593e23b100934d0c337cf498af021b695529051b828e8f5c263d07259562b",
       "before_role": "NUMERIC",
       "before_sha256": "1a92a86044d3967175aedf279819dbf9c5f7188e1e251e9151974b3791a3a1f8",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentInputCP9.java",
-      "rationale": "REV24 W06 Reuse content-verified pre-normalization atoms, authenticated SCDEV rows and typed graphs with strict memory reclamation and ordered replay identities",
+      "rationale": "REV24 W06 Reopen verified SCDEV1 ranges with atomic block proofs and exactly bounded historical windows for eligible atoms",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "192a22b0f98feb688d30cd4dfbece398ed79a0360a8b1f1bf5479840dfaf435b",
+      "after_sha256": "c0db5da8fa65ef9afe8476b0f3ba71d405e9854492b13c33e3c33450df5867c2",
       "before_role": "NUMERIC",
       "before_sha256": "47c9431ba3f57a5690891e855079a56b45ec9029ff711733a647f31af4f41f05",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
-      "rationale": "REV24 W06 Bind CP12 page proofs to the original ordered feature chain and recheck storage and live task before publication",
+      "rationale": "REV24 W06 Reopen verified SCDEV1 ranges with atomic block proofs and exactly bounded historical windows for eligible atoms",
       "reviewer": "Codex REV24"
     },
     {
@@ -2688,11 +2688,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "58a8c09e75c27ebaf355fe1a11525c5492316aa42968fd215231cc44cc737e72",
+      "after_sha256": "5fae27d6cf89272c1d0c9113114c7a4a47b6b3d8a1a9064af96b72392846e7d1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/FeatureProofR24.java",
-      "rationale": "REV24 W06 Bind CP12 page proofs to the original ordered feature chain and recheck storage and live task before publication",
+      "rationale": "REV24 W06 Reopen verified SCDEV1 ranges with atomic block proofs and exactly bounded historical windows for eligible atoms",
       "reviewer": "Codex REV24"
     },
     {
@@ -3066,6 +3066,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "a143ef3444a8315100c8e58179958ec563e05cbc2ad9bac0ae50943ecd5aac21",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/ScdevBlocksR24.java",
+      "rationale": "REV24 W06 Reopen verified SCDEV1 ranges with atomic block proofs and exactly bounded historical windows for eligible atoms",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "64b136558bc7c33b664c479cbf3fe813e282991881a9ca36708348b88b11db1c",
       "before_role": "NUMERIC",
       "before_sha256": "d2b2dd5b4fdd20cca60a3f048a933724c31846c4d7c426d10c6b0b5da6c3b2b7",
@@ -3075,11 +3084,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e932b0c99daef09ce65a0ad63e8cc3049cfea39160ba214c17ee47176777ed2a",
+      "after_sha256": "235fdad2c2cb325da9b92c65a9a38b0919fcccca761f5e28c97845052a222a91",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingEvidenceR24.java",
-      "rationale": "REV24 W06 Bind CP12 page proofs to the original ordered feature chain and recheck storage and live task before publication",
+      "rationale": "REV24 W06 Reopen verified SCDEV1 ranges with atomic block proofs and exactly bounded historical windows for eligible atoms",
       "reviewer": "Codex REV24"
     },
     {
@@ -3111,11 +3120,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3a4473017c0c8a0a3339b4a125c786224a05828e58c067c02f5cf19720df6ac7",
+      "after_sha256": "68e9a6e05fa66bdca7695f9c02baa8d162ceb2dbad7f7f2f4def9a371e61c2e7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingScanR24.java",
-      "rationale": "REV24 W06 Page immutable training input verification and coalesce original declarations for pristine training databases only",
+      "rationale": "REV24 W06 Reopen verified SCDEV1 ranges with atomic block proofs and exactly bounded historical windows for eligible atoms",
       "reviewer": "Codex REV24"
     },
     {
@@ -7421,7 +7430,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "38788fa104bb774ce85dc2605de492f85ca4716010fc0675dec1d2ce2920d761",
+  "current_controlled_roles_sha256": "25c2fa160afe9687f3d2ecf0b1648d754837d708e5494c662a630b840ccd94e1",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -11173,11 +11182,17 @@
       "rationale": "REV24 W06 Bind CP12 page proofs to the original ordered feature chain and recheck storage and live task before publication",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/ScdevBlocksR24.java",
+      "rationale": "REV24 W06 Reopen verified SCDEV1 ranges with atomic block proofs and exactly bounded historical windows for eligible atoms",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "e9c9873535b2b7f88ad657871c1d0bb470ab92981bbd25ace1e5e434fe15410e",
+  "reviewed_input_provenance_sha256": "a5b1305ba57754f7e30855a2ceb11bc76c31f581e89bbe935c4f8934b991ae71",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

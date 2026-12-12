@@ -701,7 +701,7 @@ public final class DatabaseCoordinator {
                         com.ethk3.novaonepro.r952.TrainingPagesR24::install);
                 SchemaDomainCoordinatorR926.runStep(existingDb,critical,"R24_FAMILY_WAKE_V1",
                         com.ethk3.novaonepro.r952.FamilyWakeR24::install);
-                SchemaDomainCoordinatorR926.runStep(existingDb,critical,"R24_TRAIN_SCAN_V1",
+                SchemaDomainCoordinatorR926.runStep(existingDb,critical,"R24_TRAIN_SCAN_V2",
                         com.ethk3.novaonepro.r952.TrainingScanR24::install);
                 SchemaDomainCoordinatorR926.runStep(existingDb,critical,"R24_ATOM_INPUT_V1",
                         com.ethk3.novaonepro.strategyv2.AtomInputStoreR24::install);
@@ -800,7 +800,7 @@ public final class DatabaseCoordinator {
                         com.ethk3.novaonepro.r952.TrainingPagesR24::install);
                 SchemaDomainCoordinatorR926.runStep(db,critical,"R24_FAMILY_WAKE_V1",
                         com.ethk3.novaonepro.r952.FamilyWakeR24::install);
-                SchemaDomainCoordinatorR926.runStep(db,critical,"R24_TRAIN_SCAN_V1",
+                SchemaDomainCoordinatorR926.runStep(db,critical,"R24_TRAIN_SCAN_V2",
                         com.ethk3.novaonepro.r952.TrainingScanR24::install);
                 SchemaDomainCoordinatorR926.runStep(db,critical,"R24_ATOM_INPUT_V1",
                         com.ethk3.novaonepro.strategyv2.AtomInputStoreR24::install);

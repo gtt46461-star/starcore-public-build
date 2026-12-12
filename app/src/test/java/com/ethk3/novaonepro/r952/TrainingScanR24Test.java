@@ -41,6 +41,88 @@ public final class TrainingScanR24Test {
         assertEquals(p.offset,stream.skip(p.offset));
         return TrainingScanR24.read(stream,q,p,Long.MAX_VALUE);
     }
+    @Test public void boundedRawReadsKeepEveryApplicableAtomIdenticalToFullPrefix()throws Exception{
+        java.nio.file.Path path=java.nio.file.Paths.get("src/main/assets/cp4_atom_registry.jsonl");
+        if(!java.nio.file.Files.exists(path))path=java.nio.file.Paths.get("app").resolve(path);
+        Set<String> seen=new HashSet<>();List<AtomSpecCP4> specs=new ArrayList<>();
+        try(BufferedReader reader=java.nio.file.Files.newBufferedReader(path)){
+            for(String s;(s=reader.readLine())!=null;){
+                if(!s.contains("\"position\":1,"))continue;
+                AtomSpecCP4 spec=AtomSpecCP4.fromAssetLine(s);
+                if(spec.requiresSummary||spec.requiresBinding||spec.minimumHistory>500||!seen.add(spec.family))continue;
+                specs.add(spec);
+            }
+        }
+        assertTrue(seen.toString(),seen.size()>=20);assertTrue(seen.contains("OMISSION"));
+        specs.sort(Comparator.comparingInt(v->v.family.startsWith("OMISSION")?5000:v.minimumHistory));
+        MemoryBudgetCP4 mem=new MemoryBudgetCP4(8L<<20);
+        try(DevelopmentInputCP9.Input data=DevelopmentInputCP9.read(new ByteArrayInputStream(raw),raw.length,
+                request.input,request.header,mem);
+            DevelopmentProductionCP12.FeatureAtomHistoryR79 clipped=new DevelopmentProductionCP12.FeatureAtomHistoryR79(data,1,mem);
+            AtomWindowCP4 full=new AtomWindowCP4(mem)){
+            for(int i=0;i<ROWS;i++){
+                if(i>=503&&i%13==0)for(AtomSpecCP4 spec:specs){
+                    AtomEvaluatorCP4.Result expected=AtomEvaluatorCP4.evaluate(spec.mathSpec,full,null,i);
+                    AtomEvaluatorCP4.Result actual=clipped.rawAtom(i,spec,ReplayAtomR24.EMPTY_RECEIPT);
+                    assertEquals(spec.family,expected.present,actual.present);
+                    assertEquals(spec.family,expected.reason,actual.reason);
+                    assertEquals(spec.family,Double.doubleToLongBits(expected.value),Double.doubleToLongBits(actual.value));
+                }
+                full.append(i,data.actual(i,1)-1);
+            }
+        }
+        System.out.println("R24_SCDEV_SOURCES families="+seen.size()+" original=FULL_PREFIX bounded=BIT_IDENTICAL");
+        mem.trimReusableR24();assertEquals(0,mem.used());
+    }
+    @Test public void lazySlicesAreIdenticalAndVerifyEveryByteBeforeReuse()throws Exception{
+        Progress p=Progress.start(request);
+        List<ScdevBlocksR24.Block> blocks=new ArrayList<>();
+        while(!p.complete()){
+            p=next(request,raw,p);
+            blocks.add(p.block);
+        }
+        final Progress last=p;
+        assertEquals(6,blocks.size());
+        assertTrue(ScdevBlocksR24.contiguous(request,last,blocks));
+        List<ScdevBlocksR24.Block> hole=new ArrayList<>(blocks);hole.remove(2);
+        assertFalse(ScdevBlocksR24.contiguous(request,last,hole));
+        List<ScdevBlocksR24.Block> duplicated=new ArrayList<>(blocks);duplicated.add(2,blocks.get(1));
+        assertThrows(IllegalArgumentException.class,()->ScdevBlocksR24.contiguous(request,last,duplicated));
+        java.nio.file.Path root=java.nio.file.Files.createTempDirectory("training-blocks");
+        java.nio.file.Path source=root.resolve(request.input+TrainingCasCP12.INPUT_SUFFIX);
+        java.nio.file.Files.write(source,raw);
+        MemoryBudgetCP4 budget=new MemoryBudgetCP4(8L<<20);
+        try(TrainingCasCP12.LockedFile file=TrainingCasCP12.open(root.toFile(),request.input,TrainingCasCP12.INPUT_SUFFIX);
+            DevelopmentInputCP9.Input reference=DevelopmentInputCP9.read(new ByteArrayInputStream(raw),raw.length,request.input,request.header,budget)){
+            for(int round=0;round<2;round++){
+                long before=((Number)ScdevBlocksR24.statistics().get("verifiedBlocks")).longValue();
+                try(DevelopmentInputCP9.Input data=ScdevBlocksR24.partial(file,request,last,blocks,budget)){
+                    assertEquals(reference.issue(409),data.issue(409));
+                    assertEquals(reference.actual(409,10),data.actual(409,10));
+                    assertEquals(before+1,ScdevBlocksR24.statistics().get("verifiedBlocks"));
+                    for(int i=ROWS-1;i>=0;i--){
+                        assertEquals(reference.issue(i),data.issue(i));
+                        assertEquals(reference.openTime(i),data.openTime(i));
+                        for(int k=1;k<=10;k++)assertEquals(reference.actual(i,k),data.actual(i,k));
+                    }
+                    assertEquals(before+6,ScdevBlocksR24.statistics().get("verifiedBlocks"));
+                    assertEquals(reference.split(20).trainN,data.split(20).trainN);
+                    DevelopmentProductionCP12.verifySeedRange(protocol,data,data.split(20));
+                    assertEquals(reference.issue(482),data.historyBefore(483,32).get(31).issue);
+                }
+            }
+            byte[] altered=raw.clone();altered[(int)blocks.get(3).begin+15]^=1;
+            java.nio.file.Files.write(source,altered);
+            try(DevelopmentInputCP9.Input data=ScdevBlocksR24.partial(file,request,last,blocks,budget)){
+                assertThrows(IllegalArgumentException.class,()->data.actual(409,2));
+            }
+            assertThrows(IllegalArgumentException.class,()->TrainingCasCP12.open(root.toFile(),request.input,TrainingCasCP12.INPUT_SUFFIX));
+        }finally{
+            java.nio.file.Files.deleteIfExists(source);java.nio.file.Files.deleteIfExists(root.resolve("publication.lock"));
+            java.nio.file.Files.deleteIfExists(root);
+        }
+        budget.trimReusableR24();assertEquals(0,budget.used());
+    }
     @Test public void everyCheckpointRestartsWithoutReReadingThePrefix()throws IOException{
         Progress p=Progress.start(request);
         assertSame(p,TrainingScanR24.read(new ByteArrayInputStream(raw),request,p,0));
