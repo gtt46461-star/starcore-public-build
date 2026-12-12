@@ -78,7 +78,7 @@ final class CheckpointAuditContinuationR343 {
 
     JSONObject finish(Set<String> reached, Set<String> verifiedThisPage, Set<String> deferred,
             long oversized, long historical, boolean truncated, BooleanSupplier continuing) throws Exception {
-        boolean complete=deferred.isEmpty() && !truncated;
+        boolean complete=deferred.isEmpty() && !truncated && oversized==0;
         String saved="DISABLED_UNBOUND_SOURCE";
         if(!"DISABLED_UNBOUND_SOURCE".equals(opened)) {
             try {
@@ -134,7 +134,9 @@ final class CheckpointAuditContinuationR343 {
             if(!MessageDigest.isEqual(seal.digest(),read(raw,HASH)) || raw.read()!=-1)
                 throw new IOException("R343_CHECKPOINT_CURSOR_DIGEST");
             previousSnapshot=storedSnapshot;
-            if((flags&1)!=0){previous.clear();deferredPrevious.clear();opened="NEW_SWEEP_AFTER_COMPLETE_PAGE";}
+            if(!snapshot.equals(storedSnapshot)){
+                previous.clear();deferredPrevious.clear();opened="NEW_DATABASE_SNAPSHOT";
+            }else if((flags&1)!=0){previous.clear();deferredPrevious.clear();opened="NEW_SWEEP_AFTER_COMPLETE_PAGE";}
             else{opened="RESUMED_EXACT_ROOTS";previousTruncated=(flags&2)!=0;}
         }
     }

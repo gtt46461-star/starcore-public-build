@@ -57,9 +57,74 @@ public final class CheckpointRecoveryR335 {
         final String next=page.isEmpty()?"":page.last();
         store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(context("R335_CHECKPOINT_RECOVERY_INTAKE"),db->{for(String hash:page){
                 add(db,hash,"EXPLICIT_EXACT_BYTE_INTAKE");
-                db.execSQL("UPDATE r335_checkpoint_recovery SET updated_at=0 WHERE expected_hash=? AND status='WAIT_SOURCE'",
+                db.execSQL("UPDATE r335_checkpoint_recovery SET updated_at=0 WHERE expected_hash=? AND status IN('WAIT_SOURCE','HASH_OR_SOURCE_INVALID_PRESERVED')",
                     new Object[]{hash});
             }db.execSQL("UPDATE r335_checkpoint_recovery_cursor SET intake_after=? WHERE singleton=1",new Object[]{next});return 0;});
+    }
+    private static final String CENSUS="r24_checkpoint_verify_after";
+    /** The in-memory request list is a latency optimization. Replay root and GC
+     * edges using keyset pages even if no consumer survives a restart. This is
+     * an independent search for damaged references, never a GC mark. */
+    static SortedSet<String> rootsPage(SQLiteDatabase db,String after,int limit){
+        TreeSet<String> page=new TreeSet<>();
+        int bound=Math.min(32,Math.max(1,limit));
+        List<String> queries=CheckpointReferencesR26.referenceQueriesR324(db);
+        queries.add("SELECT e.to_hash AS hash FROM r31_gc_edge e JOIN r31_gc_artifact a ON a.artifact_hash=e.from_hash AND a.state='LIVE'");
+        try(Cursor c=db.rawQuery("SELECT DISTINCT hash FROM ("+String.join(" UNION ALL ",queries)
+                +") WHERE hash>? ORDER BY hash LIMIT "+bound,new String[]{after})){
+            while(c.moveToNext()){
+                String h=c.getString(0);
+                if(h==null||!h.matches("[0-9a-f]{64}"))throw new IllegalStateException("R24_CENSUS_HASH");
+                page.add(h);
+            }
+        }
+        CheckpointReferencesR26.visitKeepR324(db,h->{
+            if(h.compareTo(after)>0){page.add(h);if(page.size()>bound)page.pollLast();}
+        });
+        return page;
+    }
+    private static void census(DbStore store,File root,long deadline){
+        SQLiteDatabase db=store.readable();
+        String after=store.getState(CENSUS,"");
+        if(after.startsWith("DONE|")){
+            try{long at=Long.parseLong(after.substring(5));long age=System.currentTimeMillis()-at;
+                if(age>=0&&age<900000L)return;
+            }catch(NumberFormatException unknown){/* restart safely */}
+        }
+        String start=after.matches("[0-9a-f]{64}")?after:"";
+        SortedSet<String> page=rootsPage(db,start,16);
+        String cursor=start;
+        Map<String,String> gaps=new LinkedHashMap<>();
+        for(String hash:page){
+            if(SystemClockR24.paused(deadline))break;
+            try{
+                RecoverySourceR24 found=RecoverySourceR24.find(root,null,hash,()->!SystemClockR24.paused(deadline));
+                if(!found.blocked.isEmpty()||CheckpointGcStoreR31.storedState(db,hash)!=StorageGcR31.State.LIVE)
+                    gaps.put(hash,"RECENSUS_TIER_OR_METADATA");
+            }catch(InterruptedIOException yielded){break;}
+            catch(IOException unavailable){gaps.put(hash,"RECENSUS_ABSENT_OR_DAMAGED");}
+            cursor=hash;
+        }
+        if(!page.isEmpty()&&cursor.equals(start))return;
+        String next=page.isEmpty()?"DONE|"+System.currentTimeMillis():cursor;
+        store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(context("R335_CHECKPOINT_RECOVERY_INTAKE"),tx->{
+            try(Cursor c=tx.rawQuery("SELECT state_value FROM app_state WHERE state_key=?",new String[]{CENSUS})){
+                if(!(c.moveToFirst()?c.getString(0):"").equals(after))return 0;
+            }
+            for(Map.Entry<String,String> gap:gaps.entrySet()){
+                add(tx,gap.getKey(),gap.getValue());
+                tx.execSQL("UPDATE r335_checkpoint_recovery SET status='WAIT_SOURCE',child_cursor=0,updated_at=0,updated_seq=?"
+                        +" WHERE expected_hash=? AND status='BYTES_RESTORED_NOT_MODEL_ACCEPTED'",
+                        new Object[]{sequence(tx),gap.getKey()});
+            }
+            tx.execSQL("INSERT OR REPLACE INTO app_state(state_key,state_value,updated_at) VALUES(?,?,?)",new Object[]{CENSUS,next,System.currentTimeMillis()});
+            return 1;
+        });
+    }
+    private static final class SystemClockR24{
+        static boolean paused(long deadline){
+            return Thread.currentThread().isInterrupted()||android.os.SystemClock.elapsedRealtime()>=deadline||RealtimePressureGateR811.hasActiveCriticalWork();
+        }
     }
     private static final class Item {
         String hash,owner,status,source,observedHash,location="HOT_COLD_AND_EXACT_INTAKE";
@@ -69,7 +134,7 @@ public final class CheckpointRecoveryR335 {
     }
     private static Item next(DbStore store){return store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(context("R335_CHECKPOINT_RECOVERY_CLAIM"),db->{
         Item out=new Item();try(Cursor c=db.rawQuery("SELECT expected_hash,owner_identity,status,attempts,child_cursor,source_evidence FROM r335_checkpoint_recovery WHERE status<>'BYTES_RESTORED_NOT_MODEL_ACCEPTED'"
-            +" AND (status<>'WAIT_SOURCE' OR attempts=0 OR updated_at<=? OR updated_at>?) ORDER BY updated_seq,expected_hash LIMIT 1",
+            +" AND (status NOT IN ('WAIT_SOURCE','HASH_OR_SOURCE_INVALID_PRESERVED','UNKNOWN_CHILD_CLOSURE_PRESERVED') OR attempts=0 OR updated_at<=? OR updated_at>?) ORDER BY updated_seq,expected_hash LIMIT 1",
             new String[]{Long.toString(System.currentTimeMillis()-15L*60L*1000L),Long.toString(System.currentTimeMillis())})){
             if(!c.moveToFirst())return null;out.hash=c.getString(0);out.owner=c.getString(1);out.status=c.getString(2);out.attempts=Math.addExact(c.getLong(3),1);out.childCursor=c.getInt(4);out.source=c.getString(5);
         }
@@ -101,32 +166,41 @@ public final class CheckpointRecoveryR335 {
         if(!ready(db)||!CheckpointGcStoreR31.ready(db))return "WAIT_SCHEMA";
         Item item=null;
         try{
-            check(deadline);persistSignals(store);discoverIntake(store,deadline);item=next(store);if(item==null){observation="NO_RUNNABLE_RECOVERY_REQUEST";return observation;}
-            final Item selected=item;File files=store.contextForR26().getFilesDir().getCanonicalFile(),hotRoot=new File(files,"r26-checkpoints");
+            check(deadline);persistSignals(store);discoverIntake(store,deadline);
+            File files=store.contextForR26().getFilesDir().getCanonicalFile(),hotRoot=new File(files,"r26-checkpoints");
+            // Do not let optional census I/O consume the explicit recovery owner's entire turn.
+            item=next(store);
+            if(item==null){
+                census(store,hotRoot,deadline);check(deadline);
+                item=next(store);
+                if(item==null){observation="NO_RUNNABLE_RECOVERY_REQUEST";return observation;}
+            }
+            final Item selected=item;
             File intake=new File(files,DIRECTORY),sourceFile=inside(intake,item.hash+".bin");
-            boolean exists=ColdCheckpointR324.exists(hotRoot,item.hash);long length=exists?ColdCheckpointR324.rawSize(hotRoot,item.hash):sourceFile.length();
-            if(!exists&&!sourceFile.isFile()){finish(store,item,"WAIT_SOURCE",0,"","NO_EXACT_BYTES_IN_HOT_COLD_OR_RECOVERY_INTAKE; OLD_IDENTITY_PRESERVED");return observation;}
-            item.location=exists?"HOT_OR_COLD:"+item.hash:DIRECTORY+"/"+item.hash+".bin";
+            java.util.function.BooleanSupplier active=()->!SystemClockR24.paused(deadline);
+            RecoverySourceR24 found;
+            try{found=RecoverySourceR24.find(hotRoot,sourceFile,item.hash,active);}
+            catch(InterruptedIOException pause){throw pause;}
+            catch(FileNotFoundException missing){finish(store,item,"WAIT_SOURCE",0,"",missing.getMessage());return observation;}
+            catch(IOException damaged){finish(store,item,"HASH_OR_SOURCE_INVALID_PRESERVED",0,"",damaged.getMessage());return observation;}
+            long length=found.length;
+            item.location=found.tier+":"+item.hash+"|blocked="+found.blocked.size();
             item.observedBytes=length;
-            if(length<1||length>CheckpointArtifactsR26.MAX_BYTES){finish(store,item,"HASH_OR_SOURCE_INVALID_PRESERVED",0,"","SOURCE_SIZE_BOUND");return observation;}
+            String evidence="INTAKE".equals(found.tier)?proof(intake,item.hash,length,deadline):
+                    "EXACT_"+found.tier+"_BYTES:"+item.hash;
             MemoryBudgetR31.Admission admission=MemoryBudgetR31.processBudget().tryAcquire("r335-checkpoint-recovery",MemoryBudgetR31.Kind.CHECKPOINT,4L*length+(2L<<20),()->Thread.currentThread().isInterrupted());
             if(!admission.acquired()){finish(store,item,"WAIT_BUDGET",item.childCursor,item.source,"MEMORY:"+admission.reason);return observation;}
             try(MemoryBudgetR31.Lease memory=admission.lease){
-                byte[] body;
-                try{body=exists?ColdCheckpointR324.read(hotRoot,item.hash):bounded(sourceFile,length,deadline);}
-                catch(IOException failure){
-                    if(!"R324_COLD_OR_HOT_HASH_MISMATCH".equals(failure.getMessage()))throw failure;
-                    finish(store,item,"HASH_OR_SOURCE_INVALID_PRESERVED",0,"",failure.getMessage());return observation;
-                }
+                byte[] body=found.read(hotRoot,sourceFile,active);
                 check(deadline);
                 item.observedHash=CheckpointArtifactsR26.sha(body);
                 if(!item.hash.equals(item.observedHash)){finish(store,item,"HASH_OR_SOURCE_INVALID_PRESERVED",0,"","EXACT_OLD_HASH_MISMATCH; SOURCE_RETAINED");return observation;}
-                String evidence=exists?"EXACT_HOT_OR_COLD_BYTES:"+item.hash:proof(intake,item.hash,length,deadline);
                 if(body.length>=3&&body[0]==0x26&&body[1]==0x43&&body[2]==0x53&&!ChunkedCheckpointR26.isManifest(body)){
                     finish(store,item,"UNKNOWN_CHILD_CLOSURE_PRESERVED",0,evidence,"UNKNOWN_MANIFEST_VERSION");return observation;
                 }
                 List<String> children=ChunkedCheckpointR26.isManifest(body)?new ArrayList<>(ChunkedCheckpointR26.children(body)):Collections.emptyList();
-                int start=Math.min(item.childCursor,children.size()),end=Math.min(children.size(),start+16);
+                int start=evidence.equals(item.source)?Math.min(item.childCursor,children.size()):0;
+                int end=Math.min(children.size(),start+16);
                 if(start<end){
                     store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(context("R335_CHECKPOINT_RECOVERY_CHILDREN"),tx->{for(int i=start;i<end;i++)add(tx,children.get(i),"CHILD_OF:"+selected.hash);return 0;});
                     for(int i=start;i<end;i++){
@@ -135,7 +209,7 @@ public final class CheckpointRecoveryR335 {
                         try(InputStream in=ColdCheckpointR324.open(hotRoot,child)){byte[] buffer=new byte[32768];while(in.read(buffer)!=-1)check(deadline);}
                         catch(InterruptedIOException yielded){throw yielded;}
                         catch(FileNotFoundException missing){finish(store,item,"WAIT_CHILDREN",i,evidence,"CHILD_MISSING_DURING_READ:"+child);return observation;}
-                        catch(IOException invalid){finish(store,item,"HASH_OR_SOURCE_INVALID_PRESERVED",i,evidence,"CHILD_READ:"+child+":"+invalid.getMessage());return observation;}
+                        catch(IOException invalid){request(child,"CHILD_OF:"+item.hash);finish(store,item,"WAIT_CHILDREN",i,evidence,"CHILD_READ:"+child+":"+invalid.getMessage());return observation;}
                     }
                     if(end<children.size()){finish(store,item,"VERIFYING_CHILDREN",end,evidence,"PAGE_VERIFIED");return observation;}
                 }
@@ -150,6 +224,7 @@ public final class CheckpointRecoveryR335 {
                     catch(FileNotFoundException missing){finish(store,item,"WAIT_CHILDREN",0,evidence,"CURRENT_CLOSURE_MISSING:"+missing.getMessage());return observation;}
                     catch(IOException invalid){finish(store,item,"HASH_OR_SOURCE_INVALID_PRESERVED",0,evidence,"CURRENT_CLOSURE_INVALID:"+invalid.getMessage());return observation;}
                     check(deadline);
+                    cas.isolateDamagedR24(found,sourceFile,deadline);
                     try(CheckpointArtifactsR26.Prepared prepared=cas.prepareLease(body)){
                         if(!prepared.hash().equals(item.hash)||!Arrays.equals(body,cas.readHash(item.hash)))throw new IOException("R335_CHECKPOINT_RESTORE_IDENTITY");
                         final String sourceEvidence=evidence;String key="R335_CHECKPOINT_RESTORE:"+item.hash+":"+item.seq;

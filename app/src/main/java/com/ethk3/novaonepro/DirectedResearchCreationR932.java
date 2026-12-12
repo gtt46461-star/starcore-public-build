@@ -132,6 +132,8 @@ public final class DirectedResearchCreationR932 {
                 else if(parent.isEmpty())g=directedSeed(seed,kind,module);
                 else {AlgorithmGenomeR908 old;try(Cursor c=db.rawQuery("SELECT genome_spec FROM "+DbHelper.TABLE_R908_ALGORITHM_GENOME+" WHERE genome_id=?",new String[]{suffix(parent)})){if(!c.moveToFirst())throw new IllegalArgumentException("PARENT_MISSING");old=AlgorithmGenomeR908.parse(c.getString(0));}ps=old.structuralHash;g=minimal(old,module,seed);classification="STRUCTURAL_CHANGE";}
                 if(!g.algorithmGrade())throw new IllegalArgumentException("ALGORITHM_GRADE");
+                LegacyFlowR24 flow=LegacyFlowR24.inspect(g,AlgorithmGenomeVmR908.initialState(g));
+                if(!flow.researchable())throw new IllegalArgumentException("R24_FLOW_REJECT:"+flow.summary());
                 child="algorithm:"+g.genomeId;structure=g.structuralHash;family=algorithmFamily(g);
                 if(exists(db,DbHelper.TABLE_R908_ALGORITHM_GENOME,"genome_id",g.genomeId))throw new IllegalArgumentException("DUPLICATE_STRUCTURE");
                 AlgorithmInventionLabR908.registerDirected(db,g,latest,next,kind,plan);

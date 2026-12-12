@@ -357,21 +357,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f62d16172ef9b5733c297565f7b3843c7c798f47679ab6f0a86d7b545c317c1c",
+      "after_sha256": "635231b015b9f9059b01698e2fdeea8c96082dba3071f1734a7798ba322444aa",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/CheckpointAuditContinuationR343.java",
-      "rationale": "B01-CTRL-02: Retains the two four-byte cursor-header fields on supported API levels.",
-      "reviewer": "STARCORE B01 REV4"
+      "rationale": "REV24 W05 Verify independent checkpoint copies and restart scans, trace executable R908 outputs and prevent retired reseeding",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f2d6093419a267fc1671f7c49b8939353012c2d1d5d6dcb6af79daee8685ed5d",
+      "after_sha256": "be2296287e4d43360da301f077108bc9179f7a24ea255e60eab9fcd0ecef5a7d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/CheckpointReportAuditR32.java",
-      "rationale": "A real 8 MiB bounded audit always restarted at the same root on repeated compact exports, leaving the same hashes unread. Continue by exact source/database and root set with prior page observations distinctly historical. Bad source bytes remain corrupt, missing bytes remain missing, and prior audits never grant model or GC authority.",
-      "reviewer": "STARCORE R34.3-173 construction correction R343-017"
+      "rationale": "REV24 W05 Verify independent checkpoint copies and restart scans, trace executable R908 outputs and prevent retired reseeding",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -564,12 +564,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "58473b1c1526419714bcf9c48940db15845541727dbaffb64667f47c2495b985",
+      "after_sha256": "f03a44962e0bc571d5567efc4a7f48f8891cf89ce61b3acd275d111c4e220ad4",
       "before_role": "NUMERIC",
       "before_sha256": "594d90fbcf181c755c95d3a8d245f6cf11f71f6e83dc95c87d065f7ef2dfaeee",
       "path": "app/src/main/java/com/ethk3/novaonepro/DirectedResearchCreationR932.java",
-      "rationale": "R34-B06 discriminate accepted executable artifacts from wait, semantic duplicates and terminal outcomes",
-      "reviewer": "R34 B06"
+      "rationale": "REV24 W05 Verify independent checkpoint copies and restart scans, trace executable R908 outputs and prevent retired reseeding",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -762,12 +762,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7fa1bfe5d70e3e02f64ed9227ead42159aa51ba797aa4a38e35257f31fa67967",
+      "after_sha256": "28bbc35237a9d751218546486c9af9710733fbd6d9bf84e63a4268535358d59a",
       "before_role": "NUMERIC",
       "before_sha256": "dbe843cd339f8f5bf345746530e0e37bbd433a75a9602ceb55c54777181f9e01",
       "path": "app/src/main/java/com/ethk3/novaonepro/HistoricalGenomeImportR967.java",
-      "rationale": "Separate an encountered dependency hold from persisted import or family progress in the actual Director subslot.",
-      "reviewer": "STARCORE R34.2 B06 source review"
+      "rationale": "REV24 W05 Verify independent checkpoint copies and restart scans, trace executable R908 outputs and prevent retired reseeding",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -849,6 +849,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/LegacyDdlR31.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "e452bfebaea966139fc8127c3713ffb59c7c5f295e2bfdfac5e6a16e00351e52",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/LegacyFlowR24.java",
+      "rationale": "REV24 W05 Verify independent checkpoint copies and restart scans, trace executable R908 outputs and prevent retired reseeding",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -1748,6 +1757,15 @@
       "before_sha256": "c475c34bb944bc26af9e5b6ec2f433302fd5acadc7803a0884c93871519be215",
       "path": "app/src/main/java/com/ethk3/novaonepro/RetentionTableRegistryCP12.java",
       "rationale": "REV24 W04 Record terminal obligations and recover four independent research sources with fenced backoff and verified matrix replay",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "7881d87fe879337ed213f09e9b6383e776964e6a1f89bc55c57638ae2d239f37",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/RetiredProgramsR24.java",
+      "rationale": "REV24 W05 Verify independent checkpoint copies and restart scans, trace executable R908 outputs and prevent retired reseeding",
       "reviewer": "Codex REV24"
     },
     {
@@ -3219,12 +3237,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d10f06b14afc3e704974506ca84ab0c96da83172cbe1d632af7fd82817b9d797",
+      "after_sha256": "90b80d7bfff295329978aaec8e8526010270c1d29a3f6ad450a7da7f4d36ddff",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CheckpointArtifactsR26.java",
-      "rationale": "R335 B01 精确源码复核：CheckpointArtifactsR26.java。真实原消费者缺件只发有界提示；同维护owner耐久登记和公平扫描；可从现有冷热字节或明确恢复intake中按旧SHA恢复；先登记/验证children；沿原prepareLease、GC与回执协议发布，不改旧hash或证据N。恢复工作全部为GC根。配套ZIP/分卷验证与逐字节提取器，缺件返回非零。 保留旧证据与DEV原件；本次采用原R82失效机制，新规则不继承任何旧资格、证书或自然成绩。 R344-025 use the original streaming checkpoint reader to verify all current child bytes and reconstructed state digest before a repair receipt.",
-      "reviewer": "STARCORE B05 REV4"
+      "rationale": "REV24 W05 Verify independent checkpoint copies and restart scans, trace executable R908 outputs and prevent retired reseeding",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -3282,12 +3300,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c22fe9f36e012d5255c365dae4e65675e8ff299b92b554be44b9bc605784dda1",
+      "after_sha256": "56c60d792ede38a52c9635bdca95dac54d1b4e08fcbdb64b55ceeefdf6223a27",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CheckpointRecoveryR335.java",
-      "rationale": "Record exact per-attempt source observations in the existing recovery transaction and leave model authority isolated. R344-025 distinguish original missing and corrupt byte evidence and prove current closure outside the writer before exact recovery.",
-      "reviewer": "STARCORE B05 REV4"
+      "rationale": "REV24 W05 Verify independent checkpoint copies and restart scans, trace executable R908 outputs and prevent retired reseeding",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -3327,12 +3345,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "21b987dcc4e1cd2597408ae5b8b59faef3eb7c7fd85637c30a215e4dbb3b6cda",
+      "after_sha256": "ff1183e291cc0f97183b0a861e77ad26ae3a8ee38a011396a484f6d38f18d9a6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ColdCheckpointR324.java",
-      "rationale": "P2原件缺失诊断修复：保留FileNotFoundException及原始cause，同时返回真实hot.bin和cold.c.gz路径并保持公开R26_ARTIFACT_UNAVAILABLE错误码；不制造缺失原件，不更改哈希或资格门。 P2当前Gradle 659单测通过后发现UsableSpace建议告警；与原StorageLedgerR31/StorageMaintenanceFileR82一致，仅在实际物理容量准入方法注明保守预算的有意语义。保持全部free/reserve/溢出检查及失败保全，不计尚未释放缓存；不改全局lint基线、资格政策或任何运行语句。",
-      "reviewer": "Codex P2 physical-budget lint review"
+      "rationale": "REV24 W05 Verify independent checkpoint copies and restart scans, trace executable R908 outputs and prevent retired reseeding",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -5379,6 +5397,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "0ff232a5ec658033c76167871cabaa888ed8916e6db75e919ce04096b00770a4",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RecoverySourceR24.java",
+      "rationale": "REV24 W05 Verify independent checkpoint copies and restart scans, trace executable R908 outputs and prevent retired reseeding",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "cce43a2218a596696e3fe2fb4151f2c4dde83f3a09f558ffa90f9b8a7fe24068",
       "before_role": "",
       "before_sha256": "",
@@ -6989,7 +7016,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "bfc5ba2dff290a6f3e07421f368573f1deb007f8b7eafe272d27b95e53f94a80",
+  "current_controlled_roles_sha256": "92029e2fdabd072e1816a99dec472b24377adac8a0fc81da7f26ac7ecbbb6ea9",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -10519,11 +10546,29 @@
       "rationale": "REV24 W04 Reconcile R906 outbox and mirror work with legacy off, export real retry fields, share Android parity harness",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/LegacyFlowR24.java",
+      "rationale": "REV24 W05 Verify independent checkpoint copies and restart scans, trace executable R908 outputs and prevent retired reseeding",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/RetiredProgramsR24.java",
+      "rationale": "REV24 W05 Verify independent checkpoint copies and restart scans, trace executable R908 outputs and prevent retired reseeding",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RecoverySourceR24.java",
+      "rationale": "REV24 W05 Verify independent checkpoint copies and restart scans, trace executable R908 outputs and prevent retired reseeding",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "9e21ea6297f9435f5d6882386d30090abe8b6358ea6742bf668d6c412c90b19f",
+  "reviewed_input_provenance_sha256": "41ee6fe4a4b5d2d2a4e112d43ede112c0091c55191c6ab4fb9f5575b8b44f58f",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

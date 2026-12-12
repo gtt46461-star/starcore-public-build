@@ -136,6 +136,10 @@ public final class CheckpointReportAuditR32 {
                 .put("sourceClosureVerified",closure).put("sourceRootsComplete",!truncated).put("compactByteBudget",BYTE_BUDGET).put("bytesRead",BYTE_BUDGET-remaining)
                 .put("metadataMember",MEMBER).put("rawBodiesIncluded",false).put("gcOrModelUseAuthorized",false)
                 .put("boundary","Diagnostic inventory only; missing objects and unknown children are not healthy, restored, exported, or a usable GC mark.");
+        if(objects!=verified+missing+corrupt+unreadable+notRun)
+            throw new IOException("R24_CHECKPOINT_DENOMINATOR_DRIFT");
+        summary.put("recoveryOwnerR24","R335_EXACT_BYTE_MAINTENANCE")
+                .put("unverifiedBytesAreNotModelEvidence",true);
         if(page!=null)summary.put("continuationR343",
                 page.finish(queued,verifiedThisPage,deferred,oversized,historical,truncated,continuing));
         line(out,new JSONObject().put("kind","checkpoint_audit_summary").put("summary",summary));return summary;

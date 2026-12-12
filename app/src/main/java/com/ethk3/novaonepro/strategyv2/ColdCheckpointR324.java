@@ -103,7 +103,7 @@ public final class ColdCheckpointR324 {
         public boolean markSupported(){return false;}
         public synchronized void reset()throws IOException {throw new IOException("R324_COLD_NO_RESET");}
     }
-    private static InputStream openCold(File cold,String hash)throws IOException {
+    static InputStream openCold(File cold,String hash)throws IOException {
         DataInputStream in=new DataInputStream(new BufferedInputStream(new FileInputStream(cold),32768));
         try{Header header=header(in,hash);return new VerifiedInput(new GZIPInputStream(in,32768),header.bytes,hash);}
         catch(IOException|RuntimeException failed){in.close();throw failed;}

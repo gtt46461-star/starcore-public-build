@@ -89,7 +89,7 @@ public final class CheckpointArtifactsR26 {
         try{CheckpointArtifactsR26 files=forDatabaseR31(db);long rootLength=ColdCheckpointR324.rawSize(files.root,referenceHash(value));try(MemoryBudgetR31.Lease rootRead=readReservationR31("root-read",2*rootLength+65536)){byte[] root=files.resolve(value);if(!ChunkedCheckpointR26.isManifest(root))return root;
             long raw;try(DataInputStream header=new DataInputStream(new ByteArrayInputStream(root))){header.readInt();raw=header.readLong();}if(raw<1||raw>64L<<20)throw new IOException("R31_ARTIFACT_SERIALIZED_BOUND");
             try(MemoryBudgetR31.Lease read=readReservationR31("serialized-read",3*raw+3L*262144+65536);InputStream input=ChunkedCheckpointR26.open(root,files.readStore());ByteArrayOutputStream bytes=new ByteArrayOutputStream((int)raw)){byte[] buffer=new byte[32768];int n;while((n=input.read(buffer))!=-1){if((long)bytes.size()+n>raw)throw new IOException("R31_ARTIFACT_SERIALIZED_BOUND");bytes.write(buffer,0,n);}return bytes.toByteArray();}}
-        }catch(IOException failure){if(failure instanceof FileNotFoundException&&!db.isReadOnly())CheckpointRecoveryR335.request(referenceHash(value),CheckpointRecoveryR335.currentOwner());String m=String.valueOf(failure.getMessage());throw new ArtifactReadR31(failure instanceof FileNotFoundException||m.contains("MISSING")||m.contains("NOT_REGISTERED")?"DEPENDENCY":"INTEGRITY",failure);}
+        }catch(IOException failure){if(!(failure instanceof InterruptedIOException)&&!db.isReadOnly())CheckpointRecoveryR335.request(referenceHash(value),CheckpointRecoveryR335.currentOwner());String m=String.valueOf(failure.getMessage());throw new ArtifactReadR31(failure instanceof FileNotFoundException||m.contains("MISSING")||m.contains("NOT_REGISTERED")?"DEPENDENCY":"INTEGRITY",failure);}
     }
     static void syncDirectory(File directory)throws IOException {
         java.io.FileDescriptor fd=null;
@@ -154,8 +154,56 @@ public final class CheckpointArtifactsR26 {
     }
     public byte[] readHash(String hash)throws IOException {
         try{return ColdCheckpointR324.read(root,hash);}
-        catch(FileNotFoundException missing){if(metadataReadR31!=null&&!metadataReadR31.isReadOnly())CheckpointRecoveryR335.request(hash,CheckpointRecoveryR335.currentOwner());throw missing;}
+        catch(IOException failure){
+            if(!(failure instanceof InterruptedIOException)&&metadataReadR31!=null&&!metadataReadR31.isReadOnly())
+                CheckpointRecoveryR335.request(hash,CheckpointRecoveryR335.currentOwner());
+            throw failure;
+        }
     }
+    /** Preserve inaccessible local copies, only after independent replacement proof
+     * and child verification. Recheck under the report and GC exclusion gates.
+     * The intake is never moved, so a crash before publication is resumable. */
+    void isolateDamagedR24(RecoverySourceR24 found,File intake,long deadline)throws IOException{
+        if(found.blocked.isEmpty())return;
+        if(metadataReadR31==null||metadataReadR31.inTransaction()||metadataWriterR31==null)
+            throw new IOException("R24_CAS_MAINTENANCE_ONLY");
+        try(CheckpointPruneGuardR26 report=CheckpointPruneGuardR26.tryAcquire(root.getParentFile())){
+            if(report==null)throw new InterruptedIOException("R24_REPORT_PIN");
+            synchronized(FILES_LOCK){
+                if(GC_ACTIVE_R31.contains(root.getPath())||IN_FLIGHT.containsKey(root.getPath()+"/"+found.hash))
+                    throw new InterruptedIOException("R24_CAS_IN_FLIGHT");
+                GC_ACTIVE_R31.add(root.getPath());
+            }
+            try{
+                if(CheckpointGcStoreR31.storedState(metadataReadR31,found.hash)==com.ethk3.novaonepro.StorageGcR31.State.DELETING
+                        ||CheckpointGcReachabilityR324.componentBusy(metadataReadR31,found.hash))
+                    throw new InterruptedIOException("R24_GC_CLAIM");
+                RecoverySourceR24 again=RecoverySourceR24.find(root,intake,found.hash,
+                        ()->android.os.SystemClock.elapsedRealtime()<deadline
+                                &&!com.ethk3.novaonepro.RealtimePressureGateR811.hasActiveCriticalWork());
+                if(!again.tier.equals(found.tier)||again.length!=found.length||!again.blocked.equals(found.blocked))
+                    throw new InterruptedIOException("R24_CAS_TIER_CHANGED");
+                File quarantine=new File(root.getParentFile(),"r24-checkpoint-quarantine");
+                if(!quarantine.equals(quarantine.getCanonicalFile()))throw new IOException("R24_CAS_QUARANTINE_PATH");
+                if(!quarantine.isDirectory()){
+                    if(!quarantine.mkdir())throw new IOException("R24_CAS_QUARANTINE_DIRECTORY");
+                    syncDirectory(root.getParentFile());
+                }
+                for(File damaged:found.blocked){
+                    CheckpointRecoveryR335.check(deadline);
+                    long bytes=damaged.length();
+                    boolean hot=damaged.equals(ColdCheckpointR324.hotFile(root,found.hash));
+                    if(!hot&&!damaged.equals(ColdCheckpointR324.coldFile(root,found.hash)))throw new IOException("R24_CAS_BAD_TIER");
+                    File saved=new File(quarantine,found.hash+(hot?".hot.":".cold.")+UUID.randomUUID());
+                    if(saved.exists()||!damaged.renameTo(saved))throw new IOException("R24_CAS_QUARANTINE_RENAME");
+                    if(hot)synchronized(FILES_LOCK){Usage u=usage();u.bytes=Math.max(0,u.bytes-bytes);u.files=Math.max(0,u.files-1);}
+                    syncDirectory(quarantine);syncDirectory(damaged.getParentFile());
+                    if(saved.length()!=bytes)throw new IOException("R24_CAS_QUARANTINE_SIZE");
+                }
+            }finally{synchronized(FILES_LOCK){GC_ACTIVE_R31.remove(root.getPath());}}
+        }
+    }
+
     /** Old inline SQLite checkpoints remain readable during additive migration. */
     public byte[] resolve(byte[] value)throws IOException {if(!reference(value))return value;return readHash(new String(value,PREFIX.length(),64,StandardCharsets.US_ASCII));}
     public static byte[] resolve(DbStore store,byte[] value)throws IOException {return reference(value)?forStore(store).resolve(value):value;}

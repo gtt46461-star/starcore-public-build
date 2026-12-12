@@ -166,7 +166,7 @@ public final class HistoricalGenomeImportR967 {
                 try(Cursor c=store.readable().rawQuery("SELECT genome_spec,status FROM "+DbHelper.TABLE_R908_ALGORITHM_GENOME+" WHERE genome_id=?",new String[]{f[0]})){
                     if(c.moveToFirst()){program=c.getString(0);status=c.getString(1);}}
                 if(v.accepted()&&program!=null){if(!f[2].equals(program))v=Verdict.reject("CURRENT_ID_PROGRAM_COLLISION");
-                    else if(status!=null&&status.startsWith("QUARANTINED"))v=Verdict.reject("CURRENT_QUARANTINE_PRESERVED");}
+                    else if(LegacyFlowR24.unavailable(status))v=Verdict.reject("CURRENT_QUARANTINE_PRESERVED");}
                 rows.add(new PreparedRowCP12(numbers.get(i),raw,v,program,status));
             }
             if(rows.isEmpty()||System.nanoTime()>=deadlineNs)return false;
@@ -219,7 +219,7 @@ public final class HistoricalGenomeImportR967 {
                 try(Cursor c=db.rawQuery("SELECT genome_spec,status FROM "+DbHelper.TABLE_R908_ALGORITHM_GENOME+" WHERE genome_id=?",new String[]{f[0]})){
                     if(c.moveToFirst()) {
                         if(!f[2].equals(c.getString(0)))v=Verdict.reject("CURRENT_ID_PROGRAM_COLLISION");
-                        else if(c.getString(1).startsWith("QUARANTINED"))v=Verdict.reject("CURRENT_QUARANTINE_PRESERVED");
+                        else if(LegacyFlowR24.unavailable(c.getString(1)))v=Verdict.reject("CURRENT_QUARANTINE_PRESERVED");
                     }
                 }
             }
@@ -296,9 +296,15 @@ public final class HistoricalGenomeImportR967 {
             if(row[6].compareTo(latest)>0)throw new IllegalStateException("R970_ARCHIVE_FROM_FUTURE_BOUNDARY");
             boolean collision=false;
             try(Cursor c=db.rawQuery("SELECT genome_spec,status FROM "+DbHelper.TABLE_R908_ALGORITHM_GENOME+" WHERE genome_id=?",new String[]{f[0]})){
-                if(c.moveToFirst()&&(!f[2].equals(c.getString(0))||c.getString(1).startsWith("QUARANTINED")))collision=true;
+                if(c.moveToFirst()&&(!f[2].equals(c.getString(0))||LegacyFlowR24.unavailable(c.getString(1))))collision=true;
             }
             if(collision){rejected(db,seed,"",latest,"CURRENT_ID_PROGRAM_COLLISION_OR_QUARANTINE");continue;}
+            // Archive verdicts are immutable and retain their historical meaning.
+            // Re-evaluate independently at the live handoff including older databases.
+            LegacyFlowR24 flow=LegacyFlowR24.inspect(AlgorithmGenomeR908.parse(f[2]),AlgorithmGenomeVmR908.State.decodeStrict(f[17]));
+            if(!flow.researchable()){
+                rejected(db,seed,"",latest,"R24_REPLAY_ONLY:"+flow.summary());continue;
+            }
             String existing=null;
             try(Cursor c=db.rawQuery("SELECT genome_spec FROM "+DbHelper.TABLE_R908_ALGORITHM_GENOME+" WHERE genome_id=?",new String[]{seed.genome.genomeId})){if(c.moveToFirst())existing=c.getString(0);}
             if(existing!=null){rejected(db,seed,"",latest,existing.equals(seed.genome.canonical())?"DUPLICATE_SEED_NO_EVIDENCE_MERGE":"NEW_SEED_ID_COLLISION");continue;}
@@ -318,17 +324,30 @@ public final class HistoricalGenomeImportR967 {
     private static void terminal(SQLiteDatabase db,String id,String source,String row,String child,String attempt,String latest,String state,String reason){
         transaction(db);db.execSQL("INSERT INTO "+USE+" VALUES(?,?,?,?,?,?,?,?,?)",new Object[]{id,source,row,child,attempt,latest,state,reason,System.currentTimeMillis()});
     }
+    static String traceR24(String record,String rowHash){
+        if(!hash(record).equals(rowHash))return "R24_FLOW=SOURCE_CONFLICT";
+        String[] f=record.split("\t",-1);
+        if(f.length!=43)return "R24_FLOW=INVALID_FORMAT";
+        try{
+            AlgorithmGenomeR908 g=AlgorithmGenomeR908.parse(f[2]);
+            LegacyFlowR24 flow=LegacyFlowR24.inspect(g,AlgorithmGenomeVmR908.State.decodeStrict(f[17]));
+            int n=nonnegative(f[23]),hit=nonnegative(f[24]);
+            String result=hit>n?"INVALID":n==0?"NO_SAMPLE":hit+"/"+n;
+            return "R24_FLOW="+flow.detail()+"|originalRetired="+LegacyFlowR24.unavailable(f[19])
+                    +"|oldHitDenominator="+result+"|oldThrough="+f[27]+"|effectiveAuthority=NONE";
+        }catch(IllegalArgumentException bad){return "R24_FLOW=INVALID_PROGRAM_OR_STATE";}
+    }
     /** Bounded read-only provenance listing. Raw programs/states remain in the archive and asset. */
     public static void writeReport(DbStore store,java.io.Writer out)throws IOException {
         out.write("R970_HISTORICAL_INVENTORY|source="+SOURCE_SHA+"|expected=125|OLD_FUTURE_NOT_TRANSFERRED\n");
         if(store==null){out.write("STATUS=STORE_NULL\n");return;}
         out.write("worker_status="+store.getState("r970_historical_import_status","NOT_YET_RUN")+"\n");
-        try(Cursor c=store.readable().rawQuery("SELECT a.row_number,a.record_id,a.original_id,a.original_status,a.original_reason,a.verdict,a.reason,a.row_hash,a.program_hash,a.state_hash,COALESCE(u.state,''),COALESCE(u.seed_key,''),COALESCE(u.attempt_id,''),COALESCE(u.reason,'') FROM "+ARCHIVE+" a LEFT JOIN "+USE+" u ON a.record_id=u.record_id WHERE a.source_hash=? ORDER BY a.row_number LIMIT 125",new String[]{SOURCE_SHA})) {
+        try(Cursor c=store.readable().rawQuery("SELECT a.row_number,a.record_id,a.original_id,a.original_status,a.original_reason,a.verdict,a.reason,a.row_hash,a.program_hash,a.state_hash,COALESCE(u.state,''),COALESCE(u.seed_key,''),COALESCE(u.attempt_id,''),COALESCE(u.reason,''),a.raw_tsv FROM "+ARCHIVE+" a LEFT JOIN "+USE+" u ON a.record_id=u.record_id WHERE a.source_hash=? ORDER BY a.row_number LIMIT 125",new String[]{SOURCE_SHA})) {
             while(c.moveToNext()){
                 out.write("row="+c.getInt(0)+"|record="+c.getString(1)+"|original="+c.getString(2)+"|old_status="+c.getString(3)
                     +"|old_reason="+c.getString(4)+"|verdict="+c.getString(5)+"|reason="+c.getString(6)+"|row_sha="+c.getString(7)
                     +"|program_sha="+c.getString(8)+"|state_sha="+c.getString(9)+"|use_state="+c.getString(10)
-                    +"|new_seed="+c.getString(11)+"|creation_attempt="+c.getString(12)+"|use_reason="+c.getString(13)+"\n");
+                    +"|new_seed="+c.getString(11)+"|creation_attempt="+c.getString(12)+"|use_reason="+c.getString(13)+"|"+traceR24(c.getString(14),c.getString(7))+"\n");
             }
         }catch(RuntimeException error){out.write("STATUS=READ_ERROR|"+error.getClass().getSimpleName()+":"+error.getMessage()+"\n");}
         out.write("Interpretation=CURRENT_VM_INITIALIZATION_ONLY; OLD_VM_AND_OLD_FUTURE_NOT_RECERTIFIED; SEED_CREATION_IS_NOT_TRAINING_OR_CERTIFICATION\n");
@@ -344,12 +363,12 @@ public static void writeReportSnapshotCP4(com.ethk3.novaonepro.ReportReadContext
         out.write("R970_HISTORICAL_INVENTORY|source="+SOURCE_SHA+"|expected=125|OLD_FUTURE_NOT_TRANSFERRED\n");
         if(store==null){out.write("STATUS=STORE_NULL\n");return;}
         out.write("worker_status="+store.getState("r970_historical_import_status","NOT_YET_RUN")+"\n");
-        try(Cursor c=report.select("SELECT a.row_number,a.record_id,a.original_id,a.original_status,a.original_reason,a.verdict,a.reason,a.row_hash,a.program_hash,a.state_hash,COALESCE(u.state,''),COALESCE(u.seed_key,''),COALESCE(u.attempt_id,''),COALESCE(u.reason,'') FROM "+ARCHIVE+" a LEFT JOIN "+USE+" u ON a.record_id=u.record_id WHERE a.source_hash=? ORDER BY a.row_number LIMIT 125",new String[]{SOURCE_SHA})) {
+        try(Cursor c=report.select("SELECT a.row_number,a.record_id,a.original_id,a.original_status,a.original_reason,a.verdict,a.reason,a.row_hash,a.program_hash,a.state_hash,COALESCE(u.state,''),COALESCE(u.seed_key,''),COALESCE(u.attempt_id,''),COALESCE(u.reason,''),a.raw_tsv FROM "+ARCHIVE+" a LEFT JOIN "+USE+" u ON a.record_id=u.record_id WHERE a.source_hash=? ORDER BY a.row_number LIMIT 125",new String[]{SOURCE_SHA})) {
             while(c.moveToNext()){
                 out.write("row="+c.getInt(0)+"|record="+c.getString(1)+"|original="+c.getString(2)+"|old_status="+c.getString(3)
                     +"|old_reason="+c.getString(4)+"|verdict="+c.getString(5)+"|reason="+c.getString(6)+"|row_sha="+c.getString(7)
                     +"|program_sha="+c.getString(8)+"|state_sha="+c.getString(9)+"|use_state="+c.getString(10)
-                    +"|new_seed="+c.getString(11)+"|creation_attempt="+c.getString(12)+"|use_reason="+c.getString(13)+"\n");
+                    +"|new_seed="+c.getString(11)+"|creation_attempt="+c.getString(12)+"|use_reason="+c.getString(13)+"|"+traceR24(c.getString(14),c.getString(7))+"\n");
             }
         }catch(RuntimeException error){throw new com.ethk3.novaonepro.ReportReadContextCP4.ReportReadFailureCP4("REPORT_QUERY_OR_FORMAT_FAILED",error);}
         out.write("Interpretation=CURRENT_VM_INITIALIZATION_ONLY; OLD_VM_AND_OLD_FUTURE_NOT_RECERTIFIED; SEED_CREATION_IS_NOT_TRAINING_OR_CERTIFICATION\n");
