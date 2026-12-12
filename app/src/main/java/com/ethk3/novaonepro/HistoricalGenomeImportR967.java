@@ -110,7 +110,8 @@ public final class HistoricalGenomeImportR967 {
                     ||result.startsWith("ATOMS_IMPORTED:")||result.startsWith("ATOMS_COMPLETE:")
                     ||result.equals("SEEDS_CHECKPOINT_INITIALIZED")
                     ||result.startsWith("SEEDS_RAW_SCAN:")||result.startsWith("SEEDS_SCAN_REPLAY:")
-                    ||result.startsWith("RULE_INDEX_ADVANCED:")||result.equals("RULE_PROPOSED")
+                    ||result.startsWith("FACTOR_PROPOSED:")||result.startsWith("FACTOR_REGISTERED:")
+                    ||result.startsWith("FACTOR_NO_OP:")||result.startsWith("RULE_INDEX_ADVANCED:")||result.equals("RULE_PROPOSED")
                     ||result.startsWith("SEEDS_TYPED_MATERIALIZED:")||result.startsWith("SEEDS_MATERIAL_REPLAY:")
                     ||result.startsWith("NO_OP:");}
         return importArchivePageCP12(store,deadlineNs);

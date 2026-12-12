@@ -38,8 +38,28 @@ public final class CreationChangeKindR343 {
         String ps=shape(parent,specs),cs=shape(child,specs);
         r.put("parent_shape_hash",ps);r.put("child_shape_hash",cs);
         r.put("shape_scope","TYPED_OPERATOR_TOPOLOGY_AND_PRIMITIVE_FAMILY_V1");
+        // Keep the historical shape fields readable. For new AST3 pairs classify
+        // only the reachable readout, including actual matrix and summary channels.
+        // No extra metadata can repair a missing registry or create novelty.
+        boolean equivalent=false;
+        if(!ps.isEmpty()&&!cs.isEmpty()){
+            GraphMeaningR24 a=new GraphMeaningR24(parent,registry),b=new GraphMeaningR24(child,registry);
+            r.put("classification_scope",GraphMeaningR24.REVISION);
+            r.put("parent_program",dimensions(a));r.put("child_program",dimensions(b));
+            equivalent=a.parameters.equals(b.parameters);
+            if(secondary!=null&&secondary.formatVersion==3){
+                Set<String> inputs=new HashSet<>();usedAtoms(secondary,inputs);
+                for(AtomSpecCP4 s:registry)inputs.remove(s.atomId);
+                if(inputs.isEmpty()){
+                    GraphMeaningR24 other=new GraphMeaningR24(secondary,registry);
+                    r.put("secondary_program",dimensions(other));
+                    equivalent|=other.parameters.equals(b.parameters);
+                }else r.put("secondary_program_status","MISSING_SPEC");
+            }
+            ps=a.structure;cs=b.structure;
+        }
         String kind;
-        if(child.structuralHash.equals(parent.structuralHash))kind="NO_OP";
+        if(child.structuralHash.equals(parent.structuralHash)||equivalent)kind="NO_OP";
         else if(ps.isEmpty()||cs.isEmpty())kind="UNCLASSIFIED_LEGACY_OR_MISSING_SPEC";
         else if(ps.equals(cs))kind="PARAMETER_OR_SOURCE_ITERATION";
         else if("FIXED_TWO_EXPERT_MIX".equals(operator))kind="FUSION_STRUCTURE_UNVALIDATED";
@@ -50,6 +70,12 @@ public final class CreationChangeKindR343 {
         r.put("quality_status","NOT_EVALUATED");
         r.put("generation_count_authority","EXISTING_DIRECTOR_ONLY");
         return StrictCanonicalJson.writeContext(r);
+    }
+    private static Map<String,Object> dimensions(GraphMeaningR24 g){
+        Map<String,Object> row=new TreeMap<>();
+        row.put("idea",g.idea);row.put("mechanism",g.mechanism);row.put("structure",g.structure);
+        row.put("parameters",g.parameters);row.put("active",g.activeNodes);row.put("declared",g.declaredNodes);
+        return row;
     }
     private static void usedAtoms(CandidateAstR952 ast,Set<String> ids){
         if(ast.formatVersion!=3)return;

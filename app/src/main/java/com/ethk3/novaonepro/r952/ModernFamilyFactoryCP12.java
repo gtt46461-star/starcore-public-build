@@ -185,6 +185,8 @@ public final class ModernFamilyFactoryCP12 {
   // Full training queues must drain before rereading/hashing the same large input.
   // The commit repeats this check; no capacity or acceptance gate is relaxed.
   if(!ResearchDirectorR952.trainingQueueHasCapacityR65(store.readable()))return "WAIT_TRAIN_INPUT_CAPACITY";
+  String paired=FactorStudyR24.turn(store,deadlineNs);
+  if(paired!=null)return paired;
   FamilyWakeR24.Choice turn=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("CP12_FAMILY_WHEEL",FamilyWakeR24::pick);
   CandidateAstR952.Family family=turn.family;SQLiteDatabase db=store.readable();int variant;
   try(Cursor c=db.rawQuery("SELECT next_variant,last_reason,updated_at FROM "+CURSOR+" WHERE family=?",new String[]{family.name()})){
@@ -366,6 +368,36 @@ public final class ModernFamilyFactoryCP12 {
   db.execSQL("DELETE FROM app_state WHERE state_key=?",new Object[]{"r342_family_wait_since_"+family.name()});
   if("REGISTERED".equals(state))db.execSQL("INSERT OR REPLACE INTO app_state(state_key,state_value,updated_at) VALUES(?,?,?)",
           new Object[]{"r342_family_last_registration_"+family.name(),action,now});
+ }
+ /** The intervention changes a consumed feature. Position stays the decision
+  * column. Matrix inputs are scalar, explicitly lagged V2 overrides, so all
+  * atom/type, manifest, memory and historical compiler guards still apply. */
+ enum FactorArm { WITHOUT_INTERACTION, WITH_INTERACTION, OWN_LAG, CROSS_LAG }
+ static Proposal factorR24(SQLiteDatabase db,int position,int digit,FactorArm arm){
+  need(!db.inTransaction()&&position>=1&&position<=10&&digit>=0&&digit<=9&&arm!=null,"FACTOR_SPEC");
+  Builder b=new Builder(db,position);
+  String recent=b.atom("FREQUENCY",fields("digit",digit,"window",20));
+  String reference=b.atom("FREQUENCY",fields("digit",digit,"window",120));
+  String entropy=b.atom("ENTROPY",fields("window",20));
+  String difference=b.node("SUBTRACT","DOUBLE",Arrays.asList(recent,reference));
+  List<String> features=new ArrayList<>(Arrays.asList(difference,entropy));
+  if(arm==FactorArm.WITH_INTERACTION)
+   features.add(b.node("MULTIPLY","DOUBLE",Arrays.asList(difference,entropy)));
+  if(arm==FactorArm.CROSS_LAG||arm==FactorArm.OWN_LAG){
+   String node=b.atom("FREQUENCY",fields("digit",digit,"window",50));
+   String selector=arm==FactorArm.CROSS_LAG?"CROSSNEXT":"POSLAG_1";
+   String metric="sourceSmoothedRowV2~"+digit;
+   b.matrixRefs.add(fields("type","TransitionMatrix","partitionRule","CP12/50/"+selector+'/'+metric+'/'+node,
+       "manifest",MatrixBindingsCP12.specManifest(MatrixProjectionCP12.Type.TransitionMatrix,50,selector,metric)));
+   features.add(node);
+  }
+  List<AtomSpecCP4> specs=new ArrayList<>(b.specs.values());
+  Map<String,Object> root=base(CandidateAstR952.Family.LINEAR,position,"SOFTMAX_LINEAR",b.nodes,features,
+          "@MODEL",features.size()*2,Collections.emptyList());
+  finishManifest(root,specs,b.matrixRefs);
+  CandidateAstR952 ast=CandidateAstR952.parse("AST3:"+StrictCanonicalJson.write(root));
+  CandidateCompilerR952.compile(ast,ast.graphSpec.manifest,specs);
+  return new Proposal(ast,V51ChecksumEngine.sha256("R24_PAIRED_FACTOR_1|"+arm+'|'+position+'|'+digit+'|'+ast.structuralHash),specs);
  }
  static CandidateAstR952 lowerR24(RuleProgramR24 program,CandidateAstR952 first,CandidateAstR952 second,
          List<AtomSpecCP4> specs) {

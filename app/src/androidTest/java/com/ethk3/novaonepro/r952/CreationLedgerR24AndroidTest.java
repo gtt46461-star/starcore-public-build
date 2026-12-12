@@ -5,6 +5,7 @@ import android.database.sqlite.SQLiteDatabase;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import java.io.*;
+import com.ethk3.novaonepro.ResearchTaskQueueR967;
 import java.util.*;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -51,6 +52,15 @@ public final class CreationLedgerR24AndroidTest {
             GraphMeaningR24 ba=meaning(db,lower(db,"L R ADD",b,a));
             assertEquals(ab.idea,ba.idea);assertEquals(ab.mechanism,ba.mechanism);
             assertEquals(ab.structure,ba.structure);assertEquals(ab.parameters,ba.parameters);
+            CandidateAstR952 parent=lower(db,"L R ADD",a,b),child=lower(db,"L R ADD",b,a);
+            Map<String,Object> same=StrictCanonicalJson.readContextObject(CreationChangeKindR343.receipt(
+                    parent,child,null,"unit","CROSSOVER_SAME_TYPE",sha("swap"),registered(db,parent)));
+            assertEquals("NO_OP",same.get("variation_class"));
+            assertEquals(GraphMeaningR24.REVISION,same.get("classification_scope"));
+            Map<String,Object> missing=StrictCanonicalJson.readContextObject(CreationChangeKindR343.receipt(
+                    parent,lower(db,"L R SUBTRACT",a,b),null,"unit","NONE",sha("subtract"),Collections.emptyList()));
+            assertEquals("UNCLASSIFIED_LEGACY_OR_MISSING_SPEC",missing.get("variation_class"));
+            assertFalse(missing.containsKey("child_program"));
             GraphMeaningR24 minus=meaning(db,lower(db,"L R SUBTRACT",a,b));
             GraphMeaningR24 inverse=meaning(db,lower(db,"L R SUBTRACT",b,a));
             assertEquals(ab.idea,minus.idea);assertNotEquals(ab.mechanism,minus.mechanism);
@@ -164,6 +174,8 @@ public final class CreationLedgerR24AndroidTest {
             try(SQLiteDatabase db=open(f)){
                 RuleSearchR24.Proposal next=RuleSearchR24.prepare(db,103);
                 assertEquals(1,next.redirect);
+                assertEquals(old[0].design.mechanism,next.withoutSignal);
+                assertNotEquals(next.withoutSignal,next.design.mechanism);
                 assertNotEquals(RuleReactionR24.next(db).question,next.design.question);
                 tx(db,()->{
                     assertEquals("OPERATOR_READY",RuleSearchR24.commit(db,next,103));
@@ -177,6 +189,92 @@ public final class CreationLedgerR24AndroidTest {
                 assertEquals(10,number(db,"SELECT count(*) FROM "+STREAM+" WHERE rule='"+next.program.id+"'"));
                 assertEquals(1,number(db,"SELECT count(*) FROM "+WORK));
             }
+        }finally{SQLiteDatabase.deleteDatabase(f);}
+    }
+    @Test public void onlyOwnedCoverageFailureRedirectsToATotalOperator()throws Exception{
+        File f=file();
+        try(SQLiteDatabase db=open(f)){
+            seed(db);
+            String candidate="R24-TEST-RATIO",protocol=sha("ratio-test"),input=sha("input"),act=sha("selection");
+            Ticket[] ref=new Ticket[1];
+            RuleSearchR24.Proposal first=null;
+            for(int i=0;i<8;i++){
+                RuleSearchR24.Proposal p=RuleSearchR24.prepare(db,101+i);
+                tx(db,()->{
+                    assertEquals("OPERATOR_READY",RuleSearchR24.commit(db,p,110+p.served));
+                    String w=enqueue(db,180);
+                    Ticket t=claim(db,181,RuleDirectorR24.mono());
+                    assertEquals(w,t.work);assertEquals(p.program.id,t.rule);
+                    if(p.design.family.equals("RATIO"))ref[0]=t;
+                    else release(db,t,"TEST_ONLY","NOT_TRAINED",null,182,0);
+                });
+                first=p;
+            }
+            assertEquals("RATIO",first.design.family);
+            Ticket t=ref[0];assertNotNull(t);
+            ModernSeedFactoryCP12.SeedRow a=RuleDirectorR24.source(db,t.left,1),b=RuleDirectorR24.source(db,t.right,1);
+            CandidateAstR952 graph=RuleDirectorR24.lower(db,t,a,b);
+            GraphMeaningR24 m=meaning(db,graph);
+            ResearchTaskQueueR967.Lease[] leases=new ResearchTaskQueueR967.Lease[1];
+            tx(db,()->{
+                db.execSQL("CREATE TABLE app_state(state_key TEXT PRIMARY KEY,state_value,updated_at)");
+                db.execSQL("CREATE TABLE r952_candidate(candidate_id TEXT PRIMARY KEY,structural_hash TEXT,state TEXT)");
+                db.execSQL("CREATE TABLE research_finding_v2(finding_id TEXT PRIMARY KEY,game_code,candidate_version,source_issue,"
+                        +"episode_start_issue,problem_type,severity,evidence_hash,evidence_json,hypothesis,falsification_test,state,created_at,updated_at)");
+                db.execSQL("CREATE TABLE research_action_v2(action_id TEXT PRIMARY KEY,child_id,finding_id,state,last_error)");
+                db.execSQL("INSERT INTO r952_candidate VALUES(?,?,'TRAINING')",new Object[]{candidate,graph.structuralHash});
+                db.execSQL("INSERT INTO research_action_v2 VALUES(?,?,'test','CREATED',NULL)",new Object[]{act,candidate});
+                ResearchTaskQueueR967.schema(db);
+                String key=ResearchTaskQueueR967.enqueue(db,"TRAIN_CANDIDATE",candidate,issue(1),protocol,input,act);
+                assertEquals("",RuleSearchR24.link(db,t,graph.structuralHash,m,a.hash,b.hash,183));
+                db.execSQL("UPDATE "+WORK+" SET ast_hash=?,ast=?,action_id=? WHERE work_id=?",
+                        new Object[]{graph.structuralHash,graph.canonical,act,t.work});
+                release(db,t,"REGISTERED","TEST_ONLY",key,184,0);
+                CreationLedgerR24.bind(db,protocol,candidate,input,DEV,graph.structuralHash,m);
+                leases[0]=ResearchTaskQueueR967.claim(db,"TRAIN_CANDIDATE",System.currentTimeMillis());
+                assertEquals(key,leases[0].id);
+            });
+            String gap="IllegalArgumentException:TRAIN_ALL_FEATURES_MISSING|cause=IllegalArgumentException:TRAIN_ALL_FEATURES_MISSING";
+            ResearchTaskQueueR967.Lease owner=leases[0];
+            tx(db,()->{
+                RuleReactionR24.onTerminal(db,owner,gap,201); // still running
+                assertEquals(0,RuleReactionR24.next(db).id);
+            });
+            for(String reason:new String[]{"TIME_BUDGET_EXCEEDED","WAIT_HISTORY","IO_EXCEPTION",
+                    "IllegalArgumentException:TRAIN_ALL_FEATURES_MISSING|cause=OTHER",gap}){
+                db.beginTransaction();
+                try{
+                    assertTrue(reason,ResearchDirectorR952.failCandidateTaskCP12(db,leases[0],reason));
+                    assertEquals("QUARANTINED",value(db,"SELECT state FROM r952_candidate"));
+                    assertEquals("REJECTED",value(db,"SELECT state FROM research_action_v2"));
+                    assertEquals(reason.equals(gap)?1:0,RuleReactionR24.next(db).id);
+                    assertFalse(ResearchDirectorR952.failCandidateTaskCP12(db,leases[0],reason));
+                }finally{db.endTransaction();} // undo the injected terminal verdict
+                assertEquals(0,RuleReactionR24.next(db).id);
+                ResearchTaskQueueR967.Lease prior=leases[0];leases[0]=null;
+                // Rolling back the DB cannot resurrect the in-process owner token.
+                for(int i=0;i<3&&leases[0]==null;i++)tx(db,()->{
+                    assertFalse(ResearchTaskQueueR967.owns(db,prior));
+                    leases[0]=ResearchTaskQueueR967.claim(db,"TRAIN_CANDIDATE",System.currentTimeMillis());
+                });
+                assertNotNull("orphan after "+reason,leases[0]);
+                assertEquals(prior.id,leases[0].id);assertTrue(leases[0].generation>prior.generation);
+            }
+            RuleSearchR24.Proposal ordinary=RuleSearchR24.prepare(db,220);
+            tx(db,()->assertTrue(ResearchDirectorR952.failCandidateTaskCP12(db,leases[0],gap)));
+            RuleSearchR24.Proposal shifted=RuleSearchR24.prepare(db,222);
+            assertEquals(ordinary.design.mechanism,shifted.withoutSignal);assertNotEquals(shifted.design.mechanism,shifted.withoutSignal);
+            assertEquals("SATURATING_SUM",shifted.design.family);assertFalse(shifted.program.program.contains("SAFE_DIVIDE"));
+            tx(db,()->{
+                assertEquals("STALE_SELECTION",RuleSearchR24.commit(db,ordinary,223));
+                assertEquals("OPERATOR_READY",RuleSearchR24.commit(db,shifted,224));
+                RuleReactionR24.onTerminal(db,owner,gap,225);
+                RuleReactionR24.onTerminal(db,leases[0],gap,225);
+            });
+            assertEquals(1,number(db,"SELECT count(*) FROM "+RuleReactionR24.REQUEST+" WHERE artifact IS NULL"));
+            assertEquals(1,number(db,"SELECT count(*) FROM "+RuleReactionR24.RECEIPT+" WHERE mechanism<>without_signal"));
+            assertEquals(0,RuleReactionR24.next(db).id);
+            assertEquals(0,number(db,"SELECT count(*) FROM "+TRACE));
         }finally{SQLiteDatabase.deleteDatabase(f);}
     }
 }

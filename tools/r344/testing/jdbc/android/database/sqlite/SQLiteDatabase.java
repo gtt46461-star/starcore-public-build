@@ -75,6 +75,10 @@ public final class SQLiteDatabase implements Closeable {
             return p.executeUpdate();
         }catch(SQLException e){throw failure(e);}
     }
+    public Cursor rawQuery(String sql,String[] args,android.os.CancellationSignal signal){
+        if(signal!=null)throw new UnsupportedOperationException("Android cancellation requires a device");
+        return rawQuery(sql,args);
+    }
     public Cursor rawQuery(String sql,String[] args){
         if(!isOpen())throw new IllegalStateException("SQLite handle is closed");
         try(PreparedStatement p=db.prepareStatement(sql)){

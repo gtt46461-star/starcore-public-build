@@ -597,9 +597,12 @@ public final class DevelopmentProductionCP12 {
             LongSummaryBindingsR80.validateProtocolSources(db,p.json);return p;}
     }
     private static Modern shape(CandidateAstR952 ast,Protocol p) {
+        return initialShapeR24(ast,p.trainN,p.seed,p.validationLast);
+    }
+    static Modern initialShapeR24(CandidateAstR952 ast,int trainN,long seed,String validationLast) {
         FeatureManifestR952 manifest=ast.graphSpec.manifest;int f=manifest.orderedFeatureIds.size(),e=ast.graphSpec.experts.size(),d=manifest.inputDimension;
         double[] std=new double[f];Arrays.fill(std,1);int[] tree=ast.graphSpec.modelKind==ModelKind.HISTOGRAM_TREE?new int[]{-1}:new int[0];int[] child=tree.length==0?new int[0]:new int[]{-1};double[] probabilities=new double[tree.length*10];if(tree.length>0)Arrays.fill(probabilities,.1);
-        return new Modern(ast.graphSpec.modelKind,ast.family,d,f,e,p.trainN,p.seed,p.validationLast,manifest.hash,Modern.normalizerHash(manifest.orderedFeatureIds,new double[f],std),manifest.graphHash,ZERO,new double[f],std,new double[Modern.expectedWeights(ast.graphSpec.modelKind,d,f,e)],tree,new double[tree.length],child,child,probabilities,ast.graphSpec.experts);
+        return new Modern(ast.graphSpec.modelKind,ast.family,d,f,e,trainN,seed,validationLast,manifest.hash,Modern.normalizerHash(manifest.orderedFeatureIds,new double[f],std),manifest.graphHash,ZERO,new double[f],std,new double[Modern.expectedWeights(ast.graphSpec.modelKind,d,f,e)],tree,new double[tree.length],child,child,probabilities,ast.graphSpec.experts);
     }
     static final class FeaturePrefix {
         final int next;final String hash,previous;final long version,epoch;

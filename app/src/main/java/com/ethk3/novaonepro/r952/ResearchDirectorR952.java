@@ -693,6 +693,8 @@ public final class ResearchDirectorR952 {
         // A dead child cannot leave its originating experiment permanently WAIT_FUTURE.
         db.execSQL("UPDATE research_finding_v2 SET state='ERROR',updated_at=? WHERE finding_id IN(SELECT finding_id FROM research_action_v2 WHERE child_id=? AND state IN('WAIT_FUTURE','CREATED'))",new Object[]{System.currentTimeMillis(),lease.candidate});
         db.execSQL("UPDATE research_action_v2 SET state='REJECTED',last_error=? WHERE child_id=? AND state IN('WAIT_FUTURE','CREATED')",new Object[]{reason,lease.candidate});
-        db.execSQL("UPDATE r952_candidate SET state='QUARANTINED' WHERE candidate_id=?",new Object[]{lease.candidate});return true;
+        db.execSQL("UPDATE r952_candidate SET state='QUARANTINED' WHERE candidate_id=?",new Object[]{lease.candidate});
+        RuleReactionR24.onTerminal(db,lease,reason,System.currentTimeMillis());
+        return true;
     }
 }

@@ -85,20 +85,29 @@ public final class RuleSearchR24 {
     }
     private static final String SELECT_DESIGN="SELECT d.ordinal,p.mechanism,p.next_variant,p.served,p.failures,d.description"
             +" FROM "+PROGRESS+" p JOIN "+DESIGN+" d USING(mechanism) WHERE d.grammar=? AND p.next_due<=? AND d.question<>?"
-            +" ORDER BY p.served,d.ordinal LIMIT 1";
+            +" ORDER BY CASE WHEN p.next_variant=0 THEN 0 ELSE 1 END,"
+            +" CASE WHEN d.family=? AND p.failures=0 THEN 0 ELSE 1 END,p.served,d.ordinal LIMIT 1";
+    private static String[] criteria(long now,RuleReactionR24.Pending signal){
+        return new String[]{VERSION,""+now,signal.question,signal.preferred()};
+    }
     static final class Proposal {
         final Design design;
         final RuleProgramR24 program;
-        final String witness,refusal;
+        final String witness,refusal,withoutSignal;
         final long variant,served,redirect;
         final int failures;
         final RuleTrialR24 trial;
-        Proposal(SQLiteDatabase db,Design d,long v,long turn,int bad,long redirect){
-            this.redirect=redirect;
+        Proposal(SQLiteDatabase db,Design d,long v,long turn,int bad,RuleReactionR24.Pending signal,String withoutSignal){
+            this.redirect=signal.id;this.withoutSignal=withoutSignal;
             design=d;variant=v;served=turn;failures=bad;
             RuleProgramR24 p=null;String proof="",reason="";
             RuleTrialR24 result=null;
-            try{p=expand(d,v);proof=witness(p);result=RuleTrialR24.prepare(db,p);}
+            try{
+                p=expand(d,v);
+                if(signal.id!=0&&!DevelopmentFeatureRepairR78.coverageCode(signal.cause).isEmpty()
+                        &&p.program.contains("SAFE_DIVIDE"))throw new IllegalArgumentException("SKIP_PARTIAL_OPERATOR");
+                proof=witness(p);result=RuleTrialR24.prepare(db,p);
+            }
             catch(IllegalArgumentException invalid){reason=invalid.getMessage();}
             trial=result;program=p;witness=proof;
             refusal=reason==null?"INVALID_RULE":reason.substring(0,Math.min(180,reason.length()));
@@ -109,13 +118,18 @@ public final class RuleSearchR24 {
         require(!db.inTransaction(),"R24_SYNTHESIS_UNDER_WRITER");
         int ordinal,failures;long variant,turn;
         RuleReactionR24.Pending signal=RuleReactionR24.next(db);
-        try(Cursor c=db.rawQuery(SELECT_DESIGN,new String[]{VERSION,""+now,signal.question})){
+        String baseline=null;
+        if(signal.id!=0)try(Cursor c=db.rawQuery(SELECT_DESIGN,new String[]{VERSION,""+now,"",""})){
+            if(!c.moveToFirst())return null;
+            baseline=c.getString(1);
+        }
+        try(Cursor c=db.rawQuery(SELECT_DESIGN,criteria(now,signal))){
             if(!c.moveToFirst())return null;
             ordinal=c.getInt(0);variant=c.getLong(2);turn=c.getLong(3);failures=c.getInt(4);
             require(ordinal>=0&&ordinal<DESIGNS.length&&DESIGNS[ordinal].mechanism.equals(c.getString(1))
                     &&DESIGNS[ordinal].description.equals(c.getString(5)),"R24_PROGRAM_IDENTITY");
         }
-        return new Proposal(db,DESIGNS[ordinal],variant,turn,failures,signal.id);
+        return new Proposal(db,DESIGNS[ordinal],variant,turn,failures,signal,baseline);
     }
     /** A genome and a normalized program are separate identities. Link an
      * equivalent discovery to its owner without awarding a second proposal.
@@ -156,7 +170,7 @@ public final class RuleSearchR24 {
         try(Cursor c=db.rawQuery("SELECT 1 FROM "+INDEX+" WHERE ordinal>=2 LIMIT 1",null)){
             if(!c.moveToFirst())return false;
         }
-        try(Cursor c=db.rawQuery(SELECT_DESIGN,new String[]{VERSION,""+wall,RuleReactionR24.next(db).question})){return c.moveToFirst();}
+        try(Cursor c=db.rawQuery(SELECT_DESIGN,criteria(wall,RuleReactionR24.next(db)))){return c.moveToFirst();}
     }
     /** A stale writer loses the compare-and-set and cannot advance the search
      * or take a second discovery credit. An existing witness retains its edge. */

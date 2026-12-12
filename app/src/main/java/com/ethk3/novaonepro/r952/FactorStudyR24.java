@@ -1,0 +1,244 @@
+package com.ethk3.novaonepro.r952;
+
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import com.ethk3.novaonepro.*;
+import java.util.Map;
+import static com.ethk3.novaonepro.r952.ModernFamilyFactoryCP12.*;
+import static com.ethk3.novaonepro.r952.ModernSeedFactoryCP12.fields;
+import static com.ethk3.novaonepro.r952.RuleStreamR24.require;
+import static com.ethk3.novaonepro.r952.RuleStreamR24.number;
+import static com.ethk3.novaonepro.r952.RuleDirectorR24.*;
+
+/** Prespecified, paired research controls. Each side is proposed before
+ * observing either fit. No optimized parameters, credit or rank are shared. */
+public final class FactorStudyR24 {
+    private FactorStudyR24(){}
+    public static final String STEP="R24_FACTOR_STUDY_1";
+    static final String TABLE="r24_factor_arm";
+    public static void install(SQLiteDatabase db){
+        db.execSQL("CREATE TABLE IF NOT EXISTS "+TABLE+"(pair INTEGER NOT NULL,side INTEGER NOT NULL,arm TEXT NOT NULL,"
+                +"position INTEGER NOT NULL,digit INTEGER NOT NULL,source TEXT NOT NULL,ast TEXT NOT NULL,ast_hash TEXT NOT NULL,"
+                +"candidate TEXT NOT NULL UNIQUE,evidence TEXT NOT NULL,proof TEXT NOT NULL,action_id TEXT NOT NULL UNIQUE,"
+                +"finding TEXT NOT NULL UNIQUE,generation INTEGER NOT NULL DEFAULT 0,state TEXT NOT NULL DEFAULT 'PENDING',"
+                +"reason TEXT NOT NULL DEFAULT '',due INTEGER NOT NULL DEFAULT 0,task TEXT UNIQUE,protocol TEXT UNIQUE,"
+                +"input TEXT,calendar TEXT,updated INTEGER NOT NULL,PRIMARY KEY(pair,side),"
+                +"CHECK(pair BETWEEN 0 AND 199 AND side IN(0,1) AND position BETWEEN 1 AND 10 AND digit BETWEEN 0 AND 9),"
+                +"CHECK(state IN('PENDING','REGISTERED','NO_OP','REJECTED')),"
+                +"CHECK((state='REGISTERED')=(task IS NOT NULL AND protocol IS NOT NULL AND input IS NOT NULL AND calendar IS NOT NULL)))");
+        db.execSQL("CREATE INDEX IF NOT EXISTS r24_factor_pending ON "+TABLE+"(state,due,pair,side)");
+        db.execSQL("CREATE TRIGGER IF NOT EXISTS r24_factor_durable BEFORE DELETE ON "+TABLE+
+                " BEGIN SELECT RAISE(ABORT,'R24_FACTOR_DURABLE'); END");
+        db.execSQL("CREATE TRIGGER IF NOT EXISTS r24_factor_pair BEFORE INSERT ON "+TABLE+
+                " WHEN EXISTS(SELECT 1 FROM "+TABLE+" WHERE candidate=NEW.candidate OR action_id=NEW.action_id OR finding=NEW.finding"
+                +" OR (pair=NEW.pair AND (side=NEW.side OR source<>NEW.source OR position<>NEW.position OR digit<>NEW.digit"
+                +" OR ast_hash=NEW.ast_hash OR arm=NEW.arm))) OR NEW.state<>'PENDING' OR NEW.generation<>0"
+                +" OR NEW.task IS NOT NULL OR NEW.protocol IS NOT NULL OR NEW.input IS NOT NULL OR NEW.calendar IS NOT NULL"
+                +" BEGIN SELECT RAISE(ABORT,'R24_FACTOR_COLLISION'); END");
+        db.execSQL("CREATE TRIGGER IF NOT EXISTS r24_factor_seal BEFORE UPDATE OF pair,side,arm,position,digit,"
+                +"source,ast,ast_hash,candidate,evidence,proof,action_id,finding ON "+TABLE+
+                " BEGIN SELECT RAISE(ABORT,'R24_FACTOR_SEALED'); END");
+        db.execSQL("CREATE TRIGGER IF NOT EXISTS r24_factor_progress BEFORE UPDATE ON "+TABLE+
+                " WHEN OLD.state<>'PENDING' OR NEW.generation<>OLD.generation+1 OR (NEW.state='REGISTERED' AND"
+                +" EXISTS(SELECT 1 FROM "+TABLE+" WHERE pair=NEW.pair AND calendar<>NEW.calendar))"
+                +" BEGIN SELECT RAISE(ABORT,'R24_FACTOR_STALE_OR_DIFFERENT_CALENDAR'); END");
+    }
+    static boolean installed(SQLiteDatabase db){return FeatureProofR24.exists(db,TABLE);}
+    static void report(SQLiteDatabase db,Map<String,Object> out){
+        if(!installed(db))return;
+        out.put("pairedFactorResearch",TrainingEvidenceR24.rows(db,
+                "SELECT a.pair,a.side,a.position,a.digit,a.arm,a.source,a.proof,a.ast_hash,a.candidate,a.action_id,"
+                +"a.generation,a.state,a.reason,a.due,a.task,a.protocol,a.input,a.calendar,t.artifact,t.actions,t.scores,"
+                +"t.result,f.optimizer_steps,f.gradient_steps,f.weights_changed,f.validation_n,f.hits,u.applied_issue,"
+                +"u.record_hash,CASE WHEN r.artifact IS NOT NULL AND t.artifact IS NOT NULL AND t.calendar=r.calendar"
+                +" AND t.role=r.role AND t.position=r.position AND t.calendar=a.calendar"
+                +" THEN CASE WHEN t.actions=r.actions THEN 'SAME_ACTIONS' ELSE 'DIFFERENT_ACTIONS' END"
+                +" ELSE 'NOT_COMPARABLE' END AS same_calendar_development_only"
+                +" FROM "+TABLE+" a JOIN "+TABLE+" b ON a.pair=b.pair AND a.side<>b.side"
+                +" LEFT JOIN "+CreationLedgerR24.TRACE+" t ON t.protocol=a.protocol"
+                +" LEFT JOIN "+CreationLedgerR24.TRACE+" r ON r.protocol=b.protocol"
+                +" LEFT JOIN "+TrainingEvidenceR24.FIT+" f ON f.artifact=t.artifact AND f.protocol=a.protocol"
+                +" LEFT JOIN "+TrainingEvidenceR24.USE+" u ON u.artifact=t.artifact ORDER BY a.pair DESC,a.side LIMIT 32"));
+    }
+    private static boolean pause(long end){
+        return System.nanoTime()+50000000L>=end||RealtimePressureGateR811.hasActiveCriticalWork()
+                ||SettlementExecutionGateR819.isActive();
+    }
+    static final class Arm {
+        final int pair,side,position,digit;
+        final FactorArm arm;
+        final String issue,json,proof,action,finding,candidate;
+        final Proposal graph;
+        Arm(SQLiteDatabase db,int pair,int side,String issue){
+            this.pair=pair;this.side=side;this.issue=issue;
+            position=(2+pair/20)%10+1;digit=pair/2%10;
+            arm=FactorArm.values()[pair%2*2+side];
+            graph=factorR24(db,position,digit,arm);
+            String structure=graph.ast.structuralHash;
+            candidate="CP12-FACTOR-"+structure.substring(0,24);
+            json=StrictCanonicalJson.write(fields("pair",pair,"side",side,"arm",arm.name(),"position",position,
+                    "digit",digit,"cutoff",issue,"definition",graph.sourceHash,"ast",structure,"role","PAIRED_DEVELOPMENT_ONLY"));
+            proof=hash(json);action=hash("R24_FACTOR_ACTION|"+proof);finding=hash("R24_FACTOR_QUESTION|"+proof);
+        }
+        void insert(SQLiteDatabase db,long at){
+            String boundary=TargetIssueResolver.next(issue).targetIssue;
+            db.execSQL("INSERT INTO "+TABLE+"(pair,side,arm,position,digit,source,ast,ast_hash,candidate,evidence,"
+                    +"proof,action_id,finding,updated) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    new Object[]{pair,side,arm.name(),position,digit,issue,graph.ast.canonical,graph.ast.structuralHash,
+                            candidate,json,proof,action,finding,at});
+            db.execSQL("INSERT INTO research_finding_v2(finding_id,game_code,candidate_version,source_issue,"
+                    +"episode_start_issue,problem_type,severity,evidence_hash,evidence_json,hypothesis,falsification_test,state,created_at,updated_at)"
+                    +" VALUES(?,'PK10',?,?,?,'PAIRED_FACTOR','P2',?,?,?,?,'PLANNED',?,?)",
+                    new Object[]{finding,candidate,issue,issue,proof,json,pair%2==0?
+                            "Does adding (freq20-freq120)*entropy20 improve prediction?":
+                            "Does a cross-position lag improve on the own-position lag?",
+                            "Compare the prespecified calendar and ablated control. Require separate future evidence.",at,at});
+            db.execSQL("INSERT INTO research_action_v2(action_id,finding_id,action_type,operator,proposal_json,evidence_hash,"
+                    +"seed,parent_hashes_json,protocol_hash,planned_endpoint,alpha_identity,state)"
+                    +" VALUES(?,?,'NEW_FAMILY','CREATE',?,?,0,'[]',?,360,'','PROPOSED')",
+                    new Object[]{action,finding,json,proof,hash("R24_FACTOR|"+proof)});
+            db.execSQL("INSERT INTO research_action_input_boundary_cp12 VALUES(?,?,?,?,?,?)",
+                    new Object[]{action,issue,boundary,proof,hash("CP12_ACTION_BOUNDARY|"+action+'|'+issue+'|'+boundary+'|'+proof),at});
+        }
+        WindowAdmissionR24.Plan preflight(SQLiteDatabase db){
+            CandidateCompilerR952.Program p=CandidateCompilerR952.compile(graph.ast,graph.ast.graphSpec.manifest,graph.specs);
+            require(!WindowAdmissionR24.bound(p),"R24_FACTOR_DRAW_ONLY");
+            return WindowAdmissionR24.check(db,p,issue,false,false);
+        }
+    }
+    static final class Pending {
+        final int pair,side;
+        final long generation;
+        final String action,source,ast,proof;
+        Pending(Cursor c){
+            pair=c.getInt(0);side=c.getInt(1);generation=c.getLong(2);
+            action=c.getString(3);source=c.getString(4);ast=c.getString(5);proof=c.getString(6);
+        }
+        boolean owns(SQLiteDatabase db){
+            try(Cursor c=db.rawQuery("SELECT 1 FROM "+TABLE+" WHERE action_id=? AND generation=? AND state='PENDING'",
+                    new String[]{action,""+generation})){return c.moveToFirst();}
+        }
+        void update(SQLiteDatabase db,String state,String reason,long due,String task,DevelopmentProductionCP12.PreparedProtocol p){
+            db.execSQL("UPDATE "+TABLE+" SET generation=generation+1,state=?,reason=?,due=?,updated=?,task=?,protocol=?,"
+                    +"input=?,calendar=? WHERE action_id=? AND generation=? AND state='PENDING'",
+                    new Object[]{state,reason,due,now(),task,p==null?null:p.protocolHash,p==null?null:p.inputHash,
+                            p==null?null:p.screen.calendar,action,generation});
+            require(number(db,"SELECT changes()")==1,"R24_FACTOR_GENERATION");
+        }
+    }
+    static Pending next(SQLiteDatabase db,long time){
+        try(Cursor c=db.rawQuery("SELECT pair,side,generation,action_id,source,ast,proof FROM "+TABLE
+                +" WHERE state='PENDING' AND due<=? ORDER BY due,pair,side LIMIT 1",new String[]{""+time})){
+            return c.moveToFirst()?new Pending(c):null;
+        }
+    }
+    static int nextPair(SQLiteDatabase db){
+        return (int)number(db,"SELECT ifnull(max(pair),-1)+1 FROM "+TABLE);
+    }
+    private static String propose(DbStore store,SQLiteDatabase db,long end){
+        int pair=nextPair(db);
+        if(pair>=200||number(db,"SELECT count(*) FROM "+TABLE+" WHERE state='PENDING'")>=4)return null;
+        String issue=latest(db);
+        try(MemoryBudgetCP4.Lease l=RuntimeMemoryGuardR811.algorithmAtomMatrixBudget().acquire(1L<<20)){
+            Arm a=new Arm(db,pair,0,issue),b=new Arm(db,pair,1,issue);
+            WindowAdmissionR24.Plan wa=a.preflight(db),wb=b.preflight(db);
+            if(pause(end))return null;
+            return store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R24_FACTOR_PROPOSE",tx->{
+                if(pair!=nextPair(tx)||!issue.equals(latest(tx)))return "FACTOR_SUPERSEDED";
+                wa.requireCurrent(tx);wb.requireCurrent(tx);
+                wa.record(tx,"FACTOR:A");wb.record(tx,"FACTOR:B");
+                if(!wa.reason.isEmpty()||!wb.reason.isEmpty())return "FACTOR_WAIT:"+(!wa.reason.isEmpty()?wa:wb).proposalWait();
+                long at=now();a.insert(tx,at);b.insert(tx,at);
+                return "FACTOR_PROPOSED:"+pair;
+            });
+        }
+    }
+    private static String consume(DbStore store,SQLiteDatabase db,Pending row,long end)throws java.io.IOException{
+        Arm a;
+        try(MemoryBudgetCP4.Lease l=RuntimeMemoryGuardR811.algorithmAtomMatrixBudget().acquire(1L<<20)){
+            a=new Arm(db,row.pair,row.side,row.source);
+        }
+        require(a.action.equals(row.action)&&a.graph.ast.canonical.equals(row.ast)&&a.proof.equals(row.proof),
+                "R24_FACTOR_REOPEN_DRIFT");
+        String target=TargetIssueResolver.next(latest(db)).targetIssue;
+        try(DevelopmentProductionCP12.PreparedProtocol p=ResearchDirectorR952.prepareTrainingProtocolCP5(
+                store,a.graph.ast,a.candidate,row.action,target)){
+            require(p.selectionSourceIssue.equals(row.source)&&p.lastIssue.equals(row.source),"R24_FACTOR_CHANGED_CUTOFF");
+            if(pause(end))return retry(store,row,"REALTIME_PRIORITY",500);
+            return store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R24_FACTOR_REGISTER",tx->{
+                if(!row.owns(tx))return "FACTOR_SUPERSEDED";
+                try(Cursor c=tx.rawQuery("SELECT calendar FROM "+TABLE+" WHERE pair=? AND side<>?",
+                        new String[]{""+row.pair,""+row.side})){
+                    require(c.moveToFirst(),"R24_FACTOR_PEER_ABSENT");
+                    if(!c.isNull(0)&&!p.screen.calendar.equals(c.getString(0)))
+                        throw new IllegalArgumentException("FACTOR_CALENDAR_CHANGED");
+                }
+                String intent=ResearchIntentLedgerR952.put(tx,"PAIRED_FACTOR",row.ast,"UNTRAINED_NO_FUTURE",
+                        "DEVELOPMENT_AND_INDEPENDENT_FUTURE",a.arm.name(),1,row.source);
+                String task=ResearchDirectorR952.commitPreparedCandidateCP5(tx,p,
+                        new ResearchDirectorR952.PreparedEvolution(a.candidate,a.action,"",intent,"",a.proof));
+                boolean dup=task.startsWith("NO_OP:");
+                if(!dup)try(Cursor c=tx.rawQuery("SELECT 1 FROM research_action_v2 a JOIN r952_candidate c ON c.candidate_id=a.child_id"
+                        +" JOIN research_training_protocol_v2 t ON t.candidate_id=c.candidate_id AND c.structural_hash=t.ast_hash"
+                        +" JOIN "+ResearchTaskQueueR967.TABLE+" q ON q.candidate_id=c.candidate_id AND q.authority_ref=a.action_id"
+                        +" AND q.input_hash=t.input_hash AND q.stream_seq=t.protocol_hash AND q.target_issue=t.registered_issue"
+                        +" WHERE a.action_id=? AND c.candidate_id=? AND c.ast=? AND c.future_n=0 AND c.may_create_real=0"
+                        +" AND c.state='NURSERY' AND q.kind='TRAIN_CANDIDATE' AND q.status='PENDING' AND q.task_id=?"
+                        +" AND t.protocol_hash=? AND t.input_hash=?",
+                        new String[]{a.action,a.candidate,row.ast,task,p.protocolHash,p.inputHash})){
+                    require(c.moveToFirst()&&!c.moveToNext(),"R24_FACTOR_TRAIN_ABSENT_OR_INHERITED");
+                }
+                tx.execSQL("UPDATE research_finding_v2 SET state=?,updated_at=? WHERE finding_id=?",
+                        new Object[]{dup?"HOLD":"EVALUATING",now(),a.finding});
+                row.update(tx,dup?"NO_OP":"REGISTERED",dup?task:"TRAIN_OBLIGATION",0,dup?null:task,dup?null:p);
+                return dup?"FACTOR_"+task:"FACTOR_REGISTERED:"+task;
+            });
+        }
+    }
+    private static String retry(DbStore store,Pending row,String reason,long delay){
+        boolean reject=delay==0;
+        if(row==null)return "FACTOR_WAIT:"+reason;
+        return store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R24_FACTOR_RETRY",tx->{
+            if(!row.owns(tx))return "FACTOR_SUPERSEDED";
+            if(reject){
+                tx.execSQL("UPDATE research_action_v2 SET state='REJECTED',last_error=? WHERE action_id=? AND state='PROPOSED'",
+                        new Object[]{reason,row.action});
+                require(number(tx,"SELECT changes()")==1,"R24_FACTOR_ACTION_CHANGED");
+                tx.execSQL("UPDATE research_finding_v2 SET state='REJECTED',updated_at=? WHERE finding_id="
+                        +"(SELECT finding FROM "+TABLE+" WHERE action_id=?)",new Object[]{now(),row.action});
+            }
+            row.update(tx,reject?"REJECTED":"PENDING",reason,reject?0:now()+delay,null,null);
+            return (reject?"FACTOR_REJECTED:":"FACTOR_WAIT:")+reason;
+        });
+    }
+    static String turn(DbStore store,long end){
+        if(pause(end))return null;
+        SQLiteDatabase db=store.readable();
+        long pulse=number(db,"SELECT pulse FROM "+RuleStreamR24.WHEEL+" WHERE singleton=1");
+        if(pulse<34||pulse%8!=2)return null;
+        Pending row=next(db,now());
+        try{
+            if(row!=null)return consume(store,db,row,end);
+            return pulse%64==2?propose(store,db,end):null;
+        }catch(java.io.IOException unavailable){
+            return retry(store,row,"WAIT_INPUT_IO",5000);
+        }catch(DevelopmentProductionCP12.Wait w){
+            String terminal=terminalPreparationReasonCP12(w);
+            return retry(store,row,terminal==null?w.reason:terminal,terminal==null?5000:0);
+        }catch(ResearchWorkBudgetR927.Yield|RuntimeResourceAuditR927.BudgetExceeded pause){
+            return retry(store,row,"REALTIME_PRIORITY",500);
+        }catch(ResearchTaskQueueR967.Capacity full){
+            return retry(store,row,"TASK_BACKPRESSURE",5000);
+        }catch(DatabaseCoordinator.WriteRejectedR31 unresolved){
+            throw unresolved;
+        }catch(IllegalArgumentException invalid){
+            if(row==null)throw invalid;
+            return retry(store,row,"INVALID_FACTOR:"+invalid.getMessage(),0);
+        }catch(IllegalStateException unavailable){
+            if("ALGORITHM_MEMORY_BUDGET".equals(unavailable.getMessage()))return retry(store,row,"MEMORY_PRESSURE",1000);
+            String reason=terminalPreparationReasonCP12(unavailable);
+            if(reason!=null)return retry(store,row,reason,0);
+            throw unavailable;
+        }
+    }
+}
