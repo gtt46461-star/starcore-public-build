@@ -179,9 +179,11 @@ public final class DevelopmentProductionCP12 {
         public final List<TrainingCasCP12.LockedFile> boundFiles;
         private final TrainingCasCP12.LockedFile inputFile;private boolean closed;
         final DevelopmentScreenR24.Plan screen;
+        final WindowAdmissionR24.Plan window;
         private PreparedProtocol(CandidateAstR952 ast,String candidateId,String actionId,String registeredIssue,
                 TrainingCasCP12.LockedFile input,DevelopmentInputCP9.Header header,DevelopmentInputCP9.Input decoded,
-                List<TrainingCasCP12.LockedFile> boundFiles,long historyGeneration,String selectionSourceIssue,List<String> summaryEpochs) {
+                List<TrainingCasCP12.LockedFile> boundFiles,long historyGeneration,String selectionSourceIssue,List<String> summaryEpochs,WindowAdmissionR24.Plan window) {
+            this.window=window;
             this.selectionSourceIssue=selectionSourceIssue;this.historyGeneration=historyGeneration;this.ast=ast;this.candidateId=candidateId;this.actionId=actionId;this.registeredIssue=registeredIssue;
             inputFile=input;inputHash=input.hash;bytes=input.bytes;rows=decoded.rowCount();firstIssue=decoded.issue(0);lastIssue=decoded.issue(rows-1);
             headerJson=header.canonical;sourceManifestHash=header.sourceManifestHash;this.boundFiles=Collections.unmodifiableList(new ArrayList<>(boundFiles));
@@ -233,11 +235,15 @@ public final class DevelopmentProductionCP12 {
             String developmentCutoff=CalibrationRepairR75.developmentCutoff(store.readable(),actionId,sourceIssue);
             String developmentBoundary=TargetIssueResolver.next(developmentCutoff).targetIssue;
             long historyGeneration=historyGeneration(store.readable());
-            boolean bound=!program.manifest.bindingHashes.isEmpty()||!ast.graphSpec.experts.isEmpty()||MatrixHistoricalDrawCP12.requiresStoredReceiptsCP12(program)||!program.manifest.summarySpecRefs.isEmpty();
+            boolean bound=WindowAdmissionR24.bound(program);
             BoundAtomLifecycleR80.Cohort originalBound=BoundAtomLifecycleR80.cohortForProgramR80(store.readable(),program);
+            WindowAdmissionR24.Plan window=originalBound==null
+                    ?WindowAdmissionR24.check(store.readable(),program,developmentCutoff,false,false):null;
+            if(window!=null)window.waitIfMissing(store,"DEV:"+ast.family.name());
             int historyLimit=historyReadLimitR72(program.manifest.requiredHistory,bound);
             final List<Models.Draw> history=selectHistoryCP12(originalBound==null?store.getDrawsBeforeIssue(developmentBoundary,historyLimit):BoundAtomLifecycleR80.trainingHistoryR80(store.readable(),originalBound,developmentBoundary,historyLimit),program.manifest.requiredHistory,bound);
             if(!history.get(history.size()-1).issue.equals(developmentCutoff))throw new Wait("STALE_HISTORY");
+            if(window!=null)window.verifySelected(history);
             if(originalBound==null)verifyDevelopmentHistoryCP12(store.readable(),history,bound); // R80 loader verifies its exact immutable original authority.
             if(historyGeneration(store.readable())!=historyGeneration)throw new Wait("TRAIN_HISTORY_CHANGED");
             if(bound)attachments.addAll(HistoricalTrainingReceiptCP12.publish(store,program,history,registeredIssue,actionId));
@@ -250,7 +256,7 @@ public final class DevelopmentProductionCP12 {
             DevelopmentInputCP9.Receipt identity=DevelopmentInputCP9.write(new OutputStream(){public void write(int b){}public void write(byte[] bytes,int offset,int count){}},h,history);
             raw=TrainingCasCP12.publish(store.researchInputRootCP11(),TrainingCasCP12.INPUT_SUFFIX,identity.inputHash,identity.byteCount,out->DevelopmentInputCP9.write(out,h,history).inputHash);
             try(DevelopmentInputCP9.Input decoded=DevelopmentInputCP9.fromVerifiedR24(raw,h,budget)) {
-                PreparedProtocol result=new PreparedProtocol(ast,candidateId,actionId,registeredIssue,raw,h,decoded,attachments,historyGeneration,sourceIssue,LongSummaryBindingsR80.epochsForAst(store.readable(),ast));raw=null;attachments=new ArrayList<>();return result;
+                PreparedProtocol result=new PreparedProtocol(ast,candidateId,actionId,registeredIssue,raw,h,decoded,attachments,historyGeneration,sourceIssue,LongSummaryBindingsR80.epochsForAst(store.readable(),ast),window);raw=null;attachments=new ArrayList<>();return result;
             }
         }catch(IOException io){throw new Wait("WAIT_INPUT_IO",io);}finally{
             if(raw!=null)try{raw.close();}catch(IOException ignored){}

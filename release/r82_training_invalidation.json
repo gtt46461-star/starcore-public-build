@@ -456,11 +456,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a77b4a10416a871e3d00b1c46af7c7f70831ce02ba74e7afdff1cd27b3b9ebbf",
+      "after_sha256": "ae3664f870362b12dd120491dc336f0b9cce073df27d22100842f52987915ffd",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W06 Guard retirement with 1440 matched shadow, settlement and owner receipts and a current-switch compare-and-set",
+      "rationale": "REV24 W06 Screen the immutable cutoff by CP12 phase and invalidate authority, original witness and settlement metadata before writing",
       "reviewer": "Codex REV24"
     },
     {
@@ -1716,11 +1716,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f6d9b6b66c5bc7230b7738eefc37633a331c4703622ada97b8b1de082f712a45",
+      "after_sha256": "b4cae8a9d1a86f734dfbd2a7b04ced6c43253685ac086ef3b6435899e33e7580",
       "before_role": "NUMERIC",
       "before_sha256": "500dc743e129386c416e1759c60799224fad69091080b960dd6b50aa015f5572",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchSchemaCoordinatorR926.java",
-      "rationale": "REV24 W06 Migrate CP12 proof guard through the sealed R952 owner with exact preimage recovery",
+      "rationale": "REV24 W06 Screen the immutable cutoff by CP12 phase and invalidate authority, original witness and settlement metadata before writing",
       "reviewer": "Codex REV24"
     },
     {
@@ -1995,11 +1995,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d405641cc3c872bbf777f1edd7e68aae33ec3fbab0b5f952054831161d257656",
+      "after_sha256": "5f500dca50a3e471539c2f2bd5ca2740cdd097dc9686472ceb567a91a8edd605",
       "before_role": "NUMERIC",
       "before_sha256": "1fe1ae6ad5ec799cea0900ebb828b1dc36cfbcf1c4b12761d753ec91dfcc237c",
       "path": "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java",
-      "rationale": "REV24 W06 Migrate CP12 proof guard through the sealed R952 owner with exact preimage recovery",
+      "rationale": "REV24 W06 Screen the immutable cutoff by CP12 phase and invalidate authority, original witness and settlement metadata before writing",
       "reviewer": "Codex REV24"
     },
     {
@@ -2643,11 +2643,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a182e8cb94e9ecc6ca436bff078caa84e336645b298a44a1762482679c1ae558",
+      "after_sha256": "41a41ca4c7da78f072facd08b74248cae33edf53b9d2ea5b9bb68ce575698301",
       "before_role": "NUMERIC",
       "before_sha256": "47c9431ba3f57a5690891e855079a56b45ec9029ff711733a647f31af4f41f05",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
-      "rationale": "REV24 W06 Read each CP4 atom closure in one bound query, verify exact guards together and isolate slow-device functional controls",
+      "rationale": "REV24 W06 Screen the immutable cutoff by CP12 phase and invalidate authority, original witness and settlement metadata before writing",
       "reviewer": "Codex REV24"
     },
     {
@@ -2823,11 +2823,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "de15f3d138a1d7b2a1d6e842b6d32c00db5d2e1df074bfea32c6506914ff4b27",
+      "after_sha256": "420008e6261ef8f94ce3d5350c9df4e21fed110325659cd19002269798f16438",
       "before_role": "NUMERIC",
       "before_sha256": "f03d3170a9a47e7bcb3fd3725f41ab5e1c1bd42f0fdaa354ba74b85ca6f1e2fe",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java",
-      "rationale": "REV24 W06 Preserve exact UTC and policy bytes during history import and yield a pre-SQL timeout without advancing the verified seed or family",
+      "rationale": "REV24 W06 Screen the immutable cutoff by CP12 phase and invalidate authority, original witness and settlement metadata before writing",
       "reviewer": "Codex REV24"
     },
     {
@@ -2949,20 +2949,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "15b9eabb99751dc742f74c0ace8e0a131ec4f2398b2adfb11ce27b5ecb752675",
+      "after_sha256": "bdd9a28af1ba3e24dc13a65ef491e46bd10c815b132edfc812acf1b7dccb822a",
       "before_role": "NUMERIC",
       "before_sha256": "06728a0fe86772ce81d561cfa326186be9a89e6dfd67ddc353c277af57ff7c2c",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java",
-      "rationale": "REV24 W06 Reuse content-verified pre-normalization atoms, authenticated SCDEV rows and typed graphs with strict memory reclamation and ordered replay identities",
+      "rationale": "REV24 W06 Screen the immutable cutoff by CP12 phase and invalidate authority, original witness and settlement metadata before writing",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e3adc4e20dabc25edb459d6b3e6816532ad50842c61f50856c34040049e9a179",
+      "after_sha256": "1661591cf014ff4ba8cd49f505c7cf89c6340ed080f4a62c27527072a6cd13ae",
       "before_role": "NUMERIC",
       "before_sha256": "9582b8cb20a7c715bb7adb8da21c7231e7dfb6a2a50d12c8547c43fdb35a2b34",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchMigrationRegistryR952.java",
-      "rationale": "REV24 W06 Migrate CP12 proof guard through the sealed R952 owner with exact preimage recovery",
+      "rationale": "REV24 W06 Screen the immutable cutoff by CP12 phase and invalidate authority, original witness and settlement metadata before writing",
       "reviewer": "Codex REV24"
     },
     {
@@ -3030,11 +3030,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4d4874122b6e964b6335494d5a6e9ce3cd69c9751e30e4f2eff41517f47e8c5b",
+      "after_sha256": "b281b5682122bcbf9231774bc670bfbb2a5ce8a513f9951c34bb04bd5b337c7a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java",
-      "rationale": "REV24 W06 Retain only verified boundaries on preemption and distinguish deadline exhaustion, settlement work and external pressure",
+      "rationale": "REV24 W06 Screen the immutable cutoff by CP12 phase and invalidate authority, original witness and settlement metadata before writing",
       "reviewer": "Codex REV24"
     },
     {
@@ -3066,11 +3066,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4214afd97d71afc020229291541fec504d123268382a01c37529bb49f0d52584",
+      "after_sha256": "a4362d752b21c9e7fd327b0455462e9635569606b80993762485b9bcca3e7335",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RuleDirectorR24.java",
-      "rationale": "REV24 W06 Route append-only verified molecule pairs through the import wheel and Director under bounded leases and fresh training obligations",
+      "rationale": "REV24 W06 Screen the immutable cutoff by CP12 phase and invalidate authority, original witness and settlement metadata before writing",
       "reviewer": "Codex REV24"
     },
     {
@@ -3111,11 +3111,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "552fe919cca52afdc5d220eccc7a057b7e9fea03b464351e8f4c589a024b0857",
+      "after_sha256": "88efcca18bca38123a7365a7e5a7dba6be9f036287613f17b98abb43860450a0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingEvidenceR24.java",
-      "rationale": "REV24 W06 Use a transactional retry watermark for the five historical owners and join successors to verified development artifacts and actual use",
+      "rationale": "REV24 W06 Screen the immutable cutoff by CP12 phase and invalidate authority, original witness and settlement metadata before writing",
       "reviewer": "Codex REV24"
     },
     {
@@ -3161,6 +3161,33 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingSliceR24.java",
       "rationale": "REV24 W06 Retain only verified boundaries on preemption and distinguish deadline exhaustion, settlement work and external pressure",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "6ed4bda9d8fa321bfd24faa7694d99b74affc6c4ccfb58783a772c37f6df7263",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/WindowAdmissionR24.java",
+      "rationale": "REV24 W06 Screen the immutable cutoff by CP12 phase and invalidate authority, original witness and settlement metadata before writing",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "169b2e30a2ba8038a2b37d48305720c953d6fbd242be03916a2da4b226fffc59",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/WindowClockR24.java",
+      "rationale": "REV24 W06 Screen the immutable cutoff by CP12 phase and invalidate authority, original witness and settlement metadata before writing",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "4d09c60acff0cd2caf9111ad90994163b62a975ee7efd6ae967b17ae16acc807",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/WindowIndexR24.java",
+      "rationale": "REV24 W06 Screen the immutable cutoff by CP12 phase and invalidate authority, original witness and settlement metadata before writing",
       "reviewer": "Codex REV24"
     },
     {
@@ -7457,7 +7484,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "97cc1f4ccb6f40da4113af42e57376ea28f8be8876b56dc9563dc2749c8f84f9",
+  "current_controlled_roles_sha256": "eca7d23142a185cdca361751548209515d966526c8c8879b9677d67ebdc78a69",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -11233,11 +11260,29 @@
       "rationale": "REV24 W06 Use a transactional retry watermark for the five historical owners and join successors to verified development artifacts and actual use",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/WindowAdmissionR24.java",
+      "rationale": "REV24 W06 Screen the immutable cutoff by CP12 phase and invalidate authority, original witness and settlement metadata before writing",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/WindowClockR24.java",
+      "rationale": "REV24 W06 Screen the immutable cutoff by CP12 phase and invalidate authority, original witness and settlement metadata before writing",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/WindowIndexR24.java",
+      "rationale": "REV24 W06 Screen the immutable cutoff by CP12 phase and invalidate authority, original witness and settlement metadata before writing",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "63cb9e9d44fced0b58f72a9d8df0369f32e82324fea25c4a93cda0e9097ced0e",
+  "reviewed_input_provenance_sha256": "8b06eb6099892e6b62161169801e3e43b6742f05be778041a3a91d021375e28a",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

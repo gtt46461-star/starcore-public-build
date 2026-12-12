@@ -16,6 +16,8 @@ public final class TrainingEvidenceR24 {
     public static final String HISTORY="r24_replay_manifest";
     public static void install(SQLiteDatabase db){
         DevelopmentScreenR24.install(db);
+        WindowClockR24.install(db);
+        WindowAdmissionR24.install(db);
         db.execSQL("CREATE TABLE IF NOT EXISTS "+HISTORY+"(protocol TEXT PRIMARY KEY,candidate TEXT NOT NULL,"
                 +"input_hash TEXT NOT NULL,source_manifest TEXT NOT NULL,header TEXT NOT NULL,source_epoch INTEGER NOT NULL,"
                 +"role TEXT NOT NULL CHECK(role='SCDEV1_ORDERED_REPLAY'),cutoff_kind TEXT NOT NULL CHECK(cutoff_kind='INFERRED_OPEN_MINUS_ONE'),"
@@ -149,6 +151,7 @@ public final class TrainingEvidenceR24 {
         Map<String,Object> out=new LinkedHashMap<>();
         out.put("scope","DEVELOPMENT_ONLY");out.put("abi","R24_FIT_1");
         DevelopmentScreenR24.report(db,out);
+        WindowAdmissionR24.report(db,out);
         out.put("fit",rows(db,"SELECT t.role,t.kind,count(*) AS versions,sum(t.train_n) AS fitted_rows,"
                 +"sum(t.gradient_steps) AS gradients,sum(t.teacher_steps) AS teacher_steps,sum(t.tree_splits) AS tree_splits,"
                 +"sum(t.weights_changed) AS changed,count(t.selected_steps) AS known_selected,"

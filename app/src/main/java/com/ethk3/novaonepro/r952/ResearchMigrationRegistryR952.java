@@ -250,6 +250,8 @@ public final class ResearchMigrationRegistryR952 {
                     com.ethk3.novaonepro.FeedbackCursorR24::index)) return false;
             if (runPendingR64(db,completed,installer,FeatureProofR24.LIFETIME_STEP,FeatureProofR24::queue)) return false;
             if (!FeatureProofR24.exactLifetime(db))throw new IllegalStateException("R24_PROOF_GUARD_MISSING");
+            if (runPendingR64(db,completed,installer,WindowClockR24.STEP,WindowClockR24::attach)) return false;
+            if (!WindowClockR24.exact(db))throw new IllegalStateException("R24_WINDOW_GUARD_MISSING");
             if (runPendingR64(db,completed,installer,"R64_CP12_CLOSURE_3", target -> {
                 CanonicalSchemaCP12.installMatrix(target);
             })) return false;

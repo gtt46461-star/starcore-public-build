@@ -155,8 +155,7 @@ public final class RollingLearnerR343 {
         SQLiteDatabase db=store.readable();
         CandidateAstR952 ast=CandidateAstR952.parse(identity[1]);
         CandidateCompilerR952.Program program=CandidateCompilerR952.compile(ast,ast.graphSpec.manifest,DevelopmentProductionCP12.readSpecs(db,ast));
-        boolean bound=!ast.graphSpec.experts.isEmpty()||!ast.graphSpec.manifest.bindingHashes.isEmpty()
-                ||!ast.graphSpec.manifest.summarySpecRefs.isEmpty()||MatrixHistoricalDrawCP12.requiresStoredReceiptsCP12(program);
+        boolean bound=WindowAdmissionR24.bound(program);
         if(bound){
             try(Cursor c=db.rawQuery("SELECT protocol_json FROM "+VERSION+" WHERE state IN('FEATURES','TRAINING')",null)){
                 while(c.moveToNext())if(Boolean.TRUE.equals(StrictCanonicalJson.readContextObject(c.getString(0)).get("requiresOriginal")))throw new DevelopmentProductionCP12.Wait("ROLLING_BOUND_SLOT_BUSY");
@@ -168,9 +167,13 @@ public final class RollingLearnerR343 {
         // refreshes state. Other unbound models reuse the development history
         // policy, including its contiguous suffix, embargo and 120-row holdout.
         final boolean minimumWindow=bound||ast.graphSpec.modelKind==ModelKind.FIXED_GRAPH;
+        WindowAdmissionR24.Plan window=BoundAtomLifecycleR80.cohortForProgramR80(db,program)==null
+                ?WindowAdmissionR24.check(db,program,cutoff,true,minimumWindow):null;
+        if(window!=null)window.waitIfMissing(store,"ROLL:"+ast.family.name());
         List<Models.Draw> history=DevelopmentProductionCP12.selectHistoryCP12(store.rollingHistoryBeforeR24(TargetIssueResolver.next(cutoff).targetIssue,
                 DevelopmentProductionCP12.historyReadLimitR72(ast.graphSpec.manifest.requiredHistory,minimumWindow)),ast.graphSpec.manifest.requiredHistory,minimumWindow);
         if(!history.get(history.size()-1).issue.equals(cutoff))throw new DevelopmentProductionCP12.Wait("STALE_HISTORY");
+        if(window!=null)window.verifySelected(history);
         DevelopmentProductionCP12.verifyRollingHistoryR24(db,history,bound);
         final long sourceEpoch=sourceEpochR343(db);
         final String canonicalHash=canonicalRangeHash(db,history.get(0).issue,cutoff,history.size());
@@ -202,6 +205,10 @@ public final class RollingLearnerR343 {
                 if(System.nanoTime()+40_000_000L>=deadlineNs)return false;
                 Boolean committed=store.coordinatorForResearchR952().runAtomicWrite("R343_ROLLING_PLAN",tx->{
                     if(DevelopmentProductionCP12.historyGeneration(tx)!=historyGeneration||sourceEpochR343(tx)!=sourceEpoch)return false;
+                    if(window!=null){
+                        if(!window.current(tx))return false;
+                        window.record(tx,"ROLL:"+ast.family.name());
+                    }
                     LongSummaryBindingsR80.validateProtocolSources(tx,p);
                     try(Cursor c=tx.rawQuery("SELECT ast,structural_hash,state FROM r952_candidate WHERE candidate_id=?",new String[]{identity[0]})){need(c.moveToFirst()&&identity[1].equals(c.getString(0))&&identity[2].equals(c.getString(1))&&!retired(c.getString(2)),"ROLLING_CANDIDATE_CAS");}
                     try(Cursor c=tx.rawQuery("SELECT version_id FROM "+HEAD+" WHERE candidate_id=?",new String[]{identity[0]})){need((c.moveToFirst()?c.getString(0):"").equals(identity[3]),"ROLLING_HEAD_CAS");}

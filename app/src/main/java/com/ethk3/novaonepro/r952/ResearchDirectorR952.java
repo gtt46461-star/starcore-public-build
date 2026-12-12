@@ -553,6 +553,7 @@ public final class ResearchDirectorR952 {
                 ||drawExists(db,p.registeredIssue))throw new IllegalStateException("REGISTER_PREPARED_IDENTITY");
         LongSummaryBindingsR80.validateProtocolSources(db,StrictCanonicalJson.readContextObject(p.protocolJson));
         if(DevelopmentProductionCP12.historyGeneration(db)!=p.historyGeneration)throw new DevelopmentProductionCP12.Wait("TRAIN_HISTORY_CHANGED");
+        if(p.window!=null){p.window.requireReady();p.window.record(db,"DEV:"+p.ast.family.name());}
         String latest="";try(Cursor c=db.rawQuery("SELECT issue FROM "+DbHelper.TABLE_DRAWS+" WHERE dirty=0 ORDER BY issue DESC LIMIT 1",null)){if(c.moveToFirst())latest=c.getString(0);}
         if(!TargetIssueResolver.isValid(latest)||!TargetIssueResolver.next(latest).targetIssue.equals(p.registeredIssue))throw new DevelopmentProductionCP12.Wait("TARGET_SUPERSEDED");
         if(!p.lastIssue.equals(CalibrationRepairR75.developmentCutoff(db,child.actionId,p.selectionSourceIssue)))throw new IllegalStateException("REGISTER_DEVELOPMENT_CUTOFF_CAS");

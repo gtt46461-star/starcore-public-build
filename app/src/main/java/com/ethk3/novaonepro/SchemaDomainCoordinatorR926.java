@@ -2,6 +2,7 @@ package com.ethk3.novaonepro;
 
 import android.content.ContentValues;
 import com.ethk3.novaonepro.r952.FeatureProofR24;
+import com.ethk3.novaonepro.r952.WindowClockR24;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 
@@ -1252,15 +1253,20 @@ public final class SchemaDomainCoordinatorR926 {
     // Never promote arbitrary DDL to a READY seal. A synchronous R952
     // owner can acknowledge one exact journalled transition at a time.
     static boolean recoverResearchSealR24(SQLiteDatabase db,Contract c){
-        return recoverFeedbackSealR24(db,c)||recoverLifetimeSealR24(db,c);
+        return recoverFeedbackSealR24(db,c)||recoverLifetimeSealR24(db,c)||recoverWindowSealR24(db,c);
     }
     static boolean recoverFeedbackSealR24(SQLiteDatabase db,Contract c){
-        return recoverAdditiveSealR24(db,c,false);
+        return recoverAdditiveSealR24(db,c,FeedbackCursorR24.INDEX_STEP);
     }
     static boolean recoverLifetimeSealR24(SQLiteDatabase db,Contract c){
-        return recoverAdditiveSealR24(db,c,true);
+        return recoverAdditiveSealR24(db,c,FeatureProofR24.LIFETIME_STEP);
     }
-    private static boolean recoverAdditiveSealR24(SQLiteDatabase db,Contract c,boolean lifetime){
+    static boolean recoverWindowSealR24(SQLiteDatabase db,Contract c){
+        return recoverAdditiveSealR24(db,c,WindowClockR24.STEP);
+    }
+    private static boolean recoverAdditiveSealR24(SQLiteDatabase db,Contract c,String step){
+        boolean lifetime=FeatureProofR24.LIFETIME_STEP.equals(step),window=WindowClockR24.STEP.equals(step);
+        if(!window&&!lifetime&&!FeedbackCursorR24.INDEX_STEP.equals(step))return false;
         if(!DOMAIN_RESEARCH.equals(c.domain))return false;
         boolean own=!db.inTransaction();
         if(own)db.beginTransaction();
@@ -1271,13 +1277,13 @@ public final class SchemaDomainCoordinatorR926 {
                     +" WHERE d.domain=? AND d.revision=? AND d.contract_hash=? AND d.state='READY' AND j.step_id=?"
                     +" AND j.status='COMPLETED' AND j.cursor='DONE' AND j.error_code='' AND j.completed_at>0"
                     +" AND j.before_hash<>j.after_hash AND length(j.before_hash)=64 AND length(j.after_hash)=64",
-                    new String[]{c.domain,String.valueOf(c.revision),c.contractHash,lifetime?FeatureProofR24.LIFETIME_STEP:FeedbackCursorR24.INDEX_STEP})){
+                    new String[]{c.domain,String.valueOf(c.revision),c.contractHash,step})){
                 if(!row.moveToFirst())return false;
                 old=row.getString(0);after=row.getString(1);
             }
-            Set<String> delta=lifetime?Collections.singleton("r24_feature_lifetime"):
+            Set<String> delta=window?WindowClockR24.objects():lifetime?Collections.singleton("r24_feature_lifetime"):
                     new HashSet<>(Arrays.asList("r24_pair_seek","r24_life_seek"));
-            if(!(lifetime?FeatureProofR24.exactLifetime(db):FeedbackCursorR24.exactIndexes(db))||!allObjectsPresent(db,c)
+            if(!(window?WindowClockR24.exact(db):lifetime?FeatureProofR24.exactLifetime(db):FeedbackCursorR24.exactIndexes(db))||!allObjectsPresent(db,c)
                     ||!old.equals(fingerprint(db,c,false,null,delta))||!after.equals(fingerprint(db,c)))return false;
             verifyAndStamp(db,c);
             if(own)db.setTransactionSuccessful();
@@ -1824,6 +1830,7 @@ public final class SchemaDomainCoordinatorR926 {
                             Integer.valueOf(contract.revision), safe(stepId)});
             if(FeedbackCursorR24.INDEX_STEP.equals(stepId))recoverFeedbackSealR24(db,contract);
             if(FeatureProofR24.LIFETIME_STEP.equals(stepId))recoverLifetimeSealR24(db,contract);
+            if(WindowClockR24.STEP.equals(stepId))recoverWindowSealR24(db,contract);
             if (ownTx) db.setTransactionSuccessful();
         } catch (Throwable failure) {
             if (ownTx && db.inTransaction()) {

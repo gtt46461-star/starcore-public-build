@@ -205,12 +205,17 @@ public final class ModernFamilyFactoryCP12 {
    try(Cursor c=db.rawQuery("SELECT candidate_id FROM "+CREATION+" WHERE family=? AND source_hash=? AND state IN('REGISTERED','NO_OP','HELD')",new String[]{family.name(),proposal.sourceHash})){
     if(c.moveToFirst()){final String existing=c.getString(0);Boolean done=store.coordinatorForResearchR952().runAtomicWrite("CP12_FAMILY_EXISTING_SOURCE",tx->{tx.execSQL("UPDATE "+CURSOR+" SET next_variant=next_variant+1,last_reason='NO_OP_EXISTING_SOURCE',generation=generation+1,updated_at=? WHERE family=? AND next_variant=?",new Object[]{System.currentTimeMillis(),family.name(),variant});need(changes(tx)==1,"FAMILY_EXISTING_CAS");return true;},false);if(!Boolean.TRUE.equals(done))throw new IllegalStateException("FAMILY_EXISTING_COMMIT_FAILED");return "NO_OP:"+existing;}
    }
-   if(saved==null){
-    int required=proposal.ast.graphSpec.manifest.requiredHistory;
-    String historyWait=developmentHistoryWaitR342(store,latest,required);
-    if(!historyWait.isEmpty())return holdCursor(store,family,variant,historyWait);
-   }
-   return register(store,proposal,family,variant,sourceIssue,TargetIssueResolver.next(latest).targetIssue,deadlineNs);
+   int required=proposal.ast.graphSpec.manifest.requiredHistory;
+   if(!DevelopmentInputCP9.fitsR24(required))
+    return holdCursor(store,family,variant,developmentHistoryWaitR342(store,sourceIssue,required));
+   try{
+    CandidateCompilerR952.Program program=CandidateCompilerR952.compile(proposal.ast,proposal.ast.graphSpec.manifest,proposal.specs);
+    // R80 owns a different authority table. Never import hot task counts into its original-history protocol.
+    WindowAdmissionR24.Plan window=BoundAtomLifecycleR80.cohortForProgramR80(db,program)==null
+            ?WindowAdmissionR24.check(db,program,sourceIssue,false,false):null;
+    if(window!=null&&!window.reason.isEmpty())return holdCursor(store,family,variant,window.reason,window);
+    return register(store,proposal,family,variant,sourceIssue,TargetIssueResolver.next(latest).targetIssue,deadlineNs,window);
+   }catch(DevelopmentProductionCP12.Wait ex){return holdCursor(store,family,variant,ex.reason);}
   }catch(IllegalStateException resource){if(!"ALGORITHM_MEMORY_BUDGET".equals(resource.getMessage()))throw resource;return holdCursor(store,family,variant,"MEMORY_PRESSURE");}
  }
  private static final class SavedProposalR344 {
@@ -278,8 +283,15 @@ public final class ModernFamilyFactoryCP12 {
   }
  }
  private static String holdCursor(DbStore store,CandidateAstR952.Family f,int variant,String reason){
+  return holdCursor(store,f,variant,reason,null);
+ }
+ private static String holdCursor(DbStore store,CandidateAstR952.Family f,int variant,String reason,WindowAdmissionR24.Plan plan){
   Boolean ok=store.coordinatorForResearchR952().runAtomicWrite("CP12_FAMILY_WAIT",db->{
    long now=System.currentTimeMillis();
+   if(plan!=null){
+    if(!plan.current(db))return true;
+    plan.record(db,"FAMILY:"+f.name());
+   }
    db.execSQL("UPDATE "+CURSOR+" SET last_reason=?,updated_at=? WHERE family=? AND next_variant=?",new Object[]{reason,now,f.name(),variant});
    need(changes(db)==1,"FAMILY_WAIT_CAS");
    FamilyWakeR24.result(db,f,variant,reason,now);
@@ -289,12 +301,13 @@ public final class ModernFamilyFactoryCP12 {
   },false);
   if(!Boolean.TRUE.equals(ok))throw new IllegalStateException("FAMILY_WAIT_COMMIT_FAILED");return "HELD:"+f+':'+reason;
  }
- private static String register(DbStore store,Proposal p,CandidateAstR952.Family family,int variant,String sourceIssue,String target,long deadlineNs){
+ private static String register(DbStore store,Proposal p,CandidateAstR952.Family family,int variant,String sourceIssue,String target,long deadlineNs,WindowAdmissionR24.Plan window){
   final String evidence=evidenceR344(family,p.sourceHash,p.ast.structuralHash),action=V51ChecksumEngine.sha256("CP12_FAMILY_ACTION|"+evidence),finding=V51ChecksumEngine.sha256("CP12_FAMILY_FINDING|"+evidence),candidate=candidateR344(p.ast);
   final boolean[] proposedNow={false};
   if(System.nanoTime()>=deadlineNs)return "FAMILY_YIELD_TIME_BUDGET";
   String intent=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("CP12_FAMILY_PROPOSAL",db->{
    if(System.nanoTime()>=deadlineNs)return null;
+   if(window!=null){window.requireReady();window.record(db,"FAMILY:"+family.name());}
    String ii=ResearchIntentLedgerR952.put(db,"MODERN_FAMILY_FOUNDATION",p.ast.canonical,"UNTRAINED_NO_FUTURE","INDEPENDENT_DEVELOPMENT_AND_FUTURE",family.name(),1,sourceIssue);
    try(Cursor c=db.rawQuery("SELECT ast_hash,ast,action_id,state FROM "+CREATION+" WHERE family=? AND variant=?",new String[]{family.name(),Integer.toString(variant)})){if(c.moveToFirst()){need(p.ast.structuralHash.equals(c.getString(0))&&p.ast.canonical.equals(c.getString(1))&&action.equals(c.getString(2))&&c.getString(3).equals("PROPOSED"),"FAMILY_PROPOSAL_REPLAY");return ii;}}
    db.execSQL("INSERT INTO research_finding_v2(finding_id,game_code,candidate_version,source_issue,episode_start_issue,problem_type,severity,evidence_hash,evidence_json,hypothesis,falsification_test,state,created_at,updated_at)VALUES(?,'PK10',?,?,?,'NEW_FAMILY_FOUNDATION','P2',?,?,?,'DEVELOPMENT_AND_PROSPECTIVE_FUTURE','PLANNED',?,?)",new Object[]{finding,candidate,sourceIssue,sourceIssue,evidence,p.ast.canonical,"Pre-registered family feature structure may improve independent performance",System.currentTimeMillis(),System.currentTimeMillis()});

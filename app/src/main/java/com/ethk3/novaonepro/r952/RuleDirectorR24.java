@@ -158,10 +158,21 @@ final class RuleDirectorR24 {
         SeedRow a=source(db,t.left,t.position),b=source(db,t.right,t.position);
         CandidateAstR952 ast=lower(db,t,a,b);
         if(interrupted(end))return finish(store,t,"WAIT","REALTIME_PRIORITY",500);
-        String wait=developmentHistoryWaitR342(store,issue,ast.graphSpec.manifest.requiredHistory);
-        if(!wait.isEmpty())return finish(store,t,wait.startsWith("WAIT_")?"WAIT":"REJECTED",wait,5000);
-        return store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R24_RULE_PROPOSE",
-                tx->propose(tx,t,ast,a,b,issue))?"RULE_PROPOSED":"RULE_DUPLICATE";
+        int required=ast.graphSpec.manifest.requiredHistory;
+        if(!DevelopmentInputCP9.fitsR24(required))
+            return finish(store,t,"REJECTED",developmentHistoryWaitR342(store,issue,required),5000);
+        CandidateCompilerR952.Program program=CandidateCompilerR952.compile(ast,ast.graphSpec.manifest,DevelopmentProductionCP12.readSpecs(db,ast));
+        if(WindowAdmissionR24.bound(program))return finish(store,t,"REJECTED","R24_RULE_NOT_DRAW_ONLY",5000);
+        WindowAdmissionR24.Plan window=WindowAdmissionR24.check(db,program,issue,false,false);
+        if(!window.reason.isEmpty()){
+            store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R24_RULE_HISTORY",tx->{
+                window.record(tx,"RULE");return true;
+            });
+            return finish(store,t,"WAIT",window.reason,5000);
+        }
+        return store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R24_RULE_PROPOSE",tx->{
+            window.record(tx,"RULE");return propose(tx,t,ast,a,b,issue);
+        })?"RULE_PROPOSED":"RULE_DUPLICATE";
     }
     static void requireBirth(SQLiteDatabase db,Ticket t,String task,String candidate,String protocol,String input,boolean initial){
         try(Cursor c=db.rawQuery("SELECT c.future_n,c.may_create_real,c.state,q.status FROM "+WORK+" w"
