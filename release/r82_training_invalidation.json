@@ -2616,11 +2616,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fe8a60c28f58f05214701df06fa1edfa63cace933d680da9cef8d302a5143e04",
+      "after_sha256": "450fd1f64bddf6ffaa859e5d48180c0396083ff4c5fb0d9ba3e9549fbfd932c4",
       "before_role": "NUMERIC",
       "before_sha256": "47c9431ba3f57a5690891e855079a56b45ec9029ff711733a647f31af4f41f05",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
-      "rationale": "REV24 W06 Bind CP9 screening to both production protocols, reproduce ordered probabilities and timed Pareto decisions while preserving independent transaction reads",
+      "rationale": "REV24 W06 Share charged raw atom blocks and immutable mini-batch views with byte-identical CP9 checkpoints, frozen models and replay on verified history",
       "reviewer": "Codex REV24"
     },
     {
@@ -2634,11 +2634,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bddd0919c0772b43be2b8c5d5f310d3ec9b46d4d6f991f83f28fbf9fa5b94975",
+      "after_sha256": "b5a78a930c084677e77a1515caab2925ad2d4c43ef01d35356638e866824eb71",
       "before_role": "NUMERIC",
       "before_sha256": "96c9b80b9b5510c555492301ac467da65bd0593c04101bb0b9bf99142e4e1ee7",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentTrainerCP9.java",
-      "rationale": "REV24 W06 Bind CP9 screening to both production protocols, reproduce ordered probabilities and timed Pareto decisions while preserving independent transaction reads",
+      "rationale": "REV24 W06 Share charged raw atom blocks and immutable mini-batch views with byte-identical CP9 checkpoints, frozen models and replay on verified history",
       "reviewer": "Codex REV24"
     },
     {
@@ -2769,11 +2769,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "05da224f95c2b5d03322818c2715e3603af1ae09ec77b52d902147cd2372a4b6",
+      "after_sha256": "56eec531d40a857e8adec9d23d07dd4b9e149521788d983928309b76e5f4a240",
       "before_role": "NUMERIC",
       "before_sha256": "41be1172e65042b61de41ec3ba486816578b480577da12d9042c0e5791a5507c",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/MemoryBudgetCP4.java",
-      "rationale": "REV24 W06 Reuse content-verified pre-normalization atoms, authenticated SCDEV rows and typed graphs with strict memory reclamation and ordered replay identities",
+      "rationale": "REV24 W06 Share charged raw atom blocks and immutable mini-batch views with byte-identical CP9 checkpoints, frozen models and replay on verified history",
       "reviewer": "Codex REV24"
     },
     {
@@ -2886,11 +2886,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d1610ff21e7394e2772249aa1052e2f5932af152d3eb55c831c5f1c534664c01",
+      "after_sha256": "d937fb66e6cb87bbe149ac09d4ba067dd1e4da23a7d76c8859a3d5835da948a8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ReplayAtomR24.java",
-      "rationale": "REV24 W06 Bind CP9 screening to both production protocols, reproduce ordered probabilities and timed Pareto decisions while preserving independent transaction reads",
+      "rationale": "REV24 W06 Share charged raw atom blocks and immutable mini-batch views with byte-identical CP9 checkpoints, frozen models and replay on verified history",
       "reviewer": "Codex REV24"
     },
     {
@@ -11147,7 +11147,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "81d591d8503daebdde6fa4aedafd9c5db074b5f8fab2bfab8c0ae90ee0e6a958",
+  "reviewed_input_provenance_sha256": "7bca0333316f225ff4e36bb4575608a9e82ec702b11078c351cca383f8683e49",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

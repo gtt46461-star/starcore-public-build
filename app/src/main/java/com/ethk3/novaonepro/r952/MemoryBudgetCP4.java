@@ -25,6 +25,30 @@ public final class MemoryBudgetCP4 {
   if(r==null){misses++;return null;}
   hits++;return type.cast(r.value);
  }
+ // Group plain historical scalars in fixed-size slots. Recomputing a
+ // missing slot is charged as a miss even if its neighbors are available.
+ static final int BLOCK_ROWS_R24=64;
+ private static final class AtomBlock {
+  final AtomEvaluatorCP4.Result[] values=new AtomEvaluatorCP4.Result[BLOCK_ROWS_R24];
+ }
+ synchronized AtomEvaluatorCP4.Result atomR24(String key,int slot){
+  Reusable found=reusable.get(key);
+  AtomEvaluatorCP4.Result item=found==null?null:((AtomBlock)found.value).values[slot];
+  if(item==null)misses++;else hits++;
+  return item;
+ }
+ synchronized void retainAtomR24(String key,int slot,AtomEvaluatorCP4.Result result){
+  Reusable found=reusable.get(key);
+  AtomBlock block;
+  if(found==null){
+   block=new AtomBlock();
+   if(!rememberR24(key,block,768+112L*BLOCK_ROWS_R24))return;
+  }else block=(AtomBlock)found.value;
+  AtomEvaluatorCP4.Result old=block.values[slot];
+  if(old==null)block.values[slot]=result;
+  else if(old.present!=result.present||Double.doubleToLongBits(old.value)!=Double.doubleToLongBits(result.value)
+          ||!Objects.equals(old.reason,result.reason))throw new IllegalStateException("R24_ATOM_REPLAY_DRIFT");
+ }
  synchronized boolean rememberR24(String key,Object item,long bytes){
   long ceiling=Math.min(2L<<20,limit/4);
   if(bytes<128||bytes>ceiling||bytes>limit-(used-retained))return false;

@@ -198,4 +198,36 @@ public final class TrainingScanR24Test {
         memory.trimReusableR24();
         assertNotSame(parsed,DevelopmentProductionCP12.DeclarationR24.verify(memory,raw,request.protocol,request.input));
     }
+    @Test public void compactAtomsAreImmutableAndCannotCrossRolesOrWindows()throws Exception{
+        MemoryBudgetCP4 atoms=new MemoryBudgetCP4(8L<<20);
+        AtomSpecCP4 spec=firstAtom();
+        String plain=ReplayAtomR24.EMPTY_RECEIPT;
+        int cut=ROWS-120;
+        try(DevelopmentInputCP9.Input d=DevelopmentInputCP9.read(new ByteArrayInputStream(raw),raw.length,
+                request.input,request.header,new MemoryBudgetCP4(8L<<20))){
+            ReplayAtomR24.Block fit=new ReplayAtomR24.Block(d,cut-1,1,spec,TrainingEvidenceR24.DEV);
+            ReplayAtomR24.Block val=new ReplayAtomR24.Block(d,cut,1,spec,TrainingEvidenceR24.DEV);
+            assertEquals(cut,fit.to);assertEquals(cut,val.from);assertNotEquals(fit.key,val.key);
+            try(DevelopmentProductionCP12.FeatureAtomHistoryR79 a=new DevelopmentProductionCP12.FeatureAtomHistoryR79(d,1,atoms);
+                    DevelopmentProductionCP12.FeatureAtomHistoryR79 b=new DevelopmentProductionCP12.FeatureAtomHistoryR79(d,1,atoms);
+                    DevelopmentProductionCP12.FeatureAtomHistoryR79 c=new DevelopmentProductionCP12.FeatureAtomHistoryR79(
+                            d,1,atoms,TrainingEvidenceR24.ROLL)){
+                for(int i=cut-80;i<cut+80;i++){
+                    AtomEvaluatorCP4.Result r=a.rawAtom(i,spec,plain);
+                    assertSame(r,b.rawAtom(i,spec,plain));
+                    assertNotSame(r,c.rawAtom(i,spec,plain));
+                }
+                assertEquals(160,atoms.reuseR24()[2]);
+                assertTrue(atoms.reuseR24()[1]<20);
+                assertNotSame(a.rawAtom(cut+85,spec,plain),b.rawAtom(cut+85,spec,hash("updated source")));
+                atoms.trimReusableR24();
+                assertNotSame(a.rawAtom(cut+86,spec,plain),evictAndRead(b,atoms,cut+86,spec));
+            }
+        }
+        atoms.trimReusableR24();assertEquals(0,atoms.used());
+    }
+    private static AtomEvaluatorCP4.Result evictAndRead(DevelopmentProductionCP12.FeatureAtomHistoryR79 b,
+            MemoryBudgetCP4 memory,int i,AtomSpecCP4 spec){
+        memory.trimReusableR24();return b.rawAtom(i,spec,ReplayAtomR24.EMPTY_RECEIPT);
+    }
 }

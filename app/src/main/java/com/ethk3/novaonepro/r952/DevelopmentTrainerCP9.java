@@ -71,7 +71,14 @@ public strictfp final class DevelopmentTrainerCP9 {
         private int[] assignment,nodeFeature,nodeLeft,nodeRight,nodeDepth,leftCounts,rightCounts;
         private double[] nodeCut,nodeProb,cutValues,bestGain,bestCut;
         private int[] cutN,bestFeature;
-        private byte[] tape=new byte[0],bestTape=new byte[0];
+        // The current tape serializes as exactly the original length-prefixed
+        // sequence. Append one observation, never copy the preceding prefix per row.
+        private final ByteArrayOutputStream tape=new ByteArrayOutputStream();
+        private byte[] bestTape=new byte[0];
+        // Derived, immutable view; deliberately omitted from the checkpoint.
+        // It cannot survive a parameter update or a restored optimizer.
+        private Modern batchViewR24;
+        private long viewStepR24=-1;
         private String protocol,input,rowsHash,shapeHash;
         // Hash-only replay uses the same initializer and PRNG. No Dataset, labels or
         // optimizer state are consulted, and this state never escapes the kernel.
@@ -132,7 +139,7 @@ public strictfp final class DevelopmentTrainerCP9 {
                 if(s.row==d.trainN){beginValidation(s);break;}
                 double[] x=vector(d,s,s.row);int actual=d.rows[s.row].actual;
                 if(d.shape.kind==ModelKind.EXPERT_HEDGE){double max=-Double.MAX_VALUE;for(int e=0;e<s.weights.length;e++){s.weights[e]+=.05*Math.log(Math.max(1e-15,x[e*10+actual-1]));max=Math.max(max,s.weights[e]);}for(int e=0;e<s.weights.length;e++)s.weights[e]-=max;s.steps++;}
-                else if(d.shape.kind!=ModelKind.FIXED_GRAPH){double[] g=model(d,s,s.weights,ZERO).lossGradient(x,actual);for(int i=0;i<g.length;i++)s.grad[i]+=g[i];s.batchN++;}
+                else if(d.shape.kind!=ModelKind.FIXED_GRAPH){double[] g=batchViewR24(d,s).lossGradient(x,actual);for(int i=0;i<g.length;i++)s.grad[i]+=g[i];s.batchN++;}
                 s.row++;
                 if(d.shape.kind!=ModelKind.FIXED_GRAPH&&d.shape.kind!=ModelKind.EXPERT_HEDGE&&(s.batchN==32||s.row==d.trainN))update(d,s);
                 break;
@@ -145,14 +152,14 @@ public strictfp final class DevelopmentTrainerCP9 {
             case VALIDATE:
                 if(s.validationN<120){validateRow(d,s);break;}
                 double ce=s.ce/120,brier=s.brier/120;
-                if(!s.hasBest||ce<s.bestCE-1e-6){s.hasBest=true;s.bestCE=ce;s.bestBrier=brier;s.bestHitN=s.hitN;s.best=s.weights.clone();s.bestTape=s.tape.clone();s.selectedEpoch=s.epoch;s.patience=0;
+                if(!s.hasBest||ce<s.bestCE-1e-6){s.hasBest=true;s.bestCE=ce;s.bestBrier=brier;s.bestHitN=s.hitN;s.best=s.weights.clone();s.bestTape=s.tape.toByteArray();s.selectedEpoch=s.epoch;s.patience=0;
                     if(s.codec>=3){
                         s.selectedM=s.m.clone();s.selectedV=s.v.clone();
                         s.selectedSteps=s.steps;s.selectedRandom=s.prng;
                     }
                 }
                 else s.patience++;
-                if(d.shape.kind==ModelKind.FIXED_GRAPH||d.shape.kind==ModelKind.EXPERT_HEDGE||d.shape.kind==ModelKind.HISTOGRAM_TREE||s.epoch==19||s.patience>=3){s.phase=Phase.DONE;s.weights=s.best.clone();}
+                if(d.shape.kind==ModelKind.FIXED_GRAPH||d.shape.kind==ModelKind.EXPERT_HEDGE||d.shape.kind==ModelKind.HISTOGRAM_TREE||s.epoch==19||s.patience>=3){s.phase=Phase.DONE;s.weights=s.best.clone();s.batchViewR24=null;}
                 else {s.epoch++;s.row=0;s.phase=Phase.TRAIN;}
                 break;
             case DONE:return false;
@@ -160,14 +167,14 @@ public strictfp final class DevelopmentTrainerCP9 {
         }
         return true;
     }
-    private static void beginValidation(State s){s.phase=Phase.VALIDATE;s.validationN=s.hitN=0;s.ce=s.ceComp=s.brier=s.brierComp=0;s.tape=new byte[0];}
+    private static void beginValidation(State s){s.phase=Phase.VALIDATE;s.validationN=s.hitN=0;s.ce=s.ceComp=s.brier=s.brierComp=0;s.tape.reset();}
     private static void validateRow(Dataset d,State s){
-        Row r=d.rows[d.trainN+s.validationN];double[] p=model(d,s,s.weights,ZERO).probabilities(vector(d,s,d.trainN+s.validationN));probabilities(p);
+        Row r=d.rows[d.trainN+s.validationN];double[] p=batchViewR24(d,s).probabilities(vector(d,s,d.trainN+s.validationN));probabilities(p);
         double ce=-Math.log(Math.max(1e-15,p[r.actual-1])),br=0;for(int k=0;k<10;k++){double error=p[k]-(k==r.actual-1?1:0);br+=error*error/10;}
         double a=ce-s.ceComp,t=s.ce+a;s.ceComp=(t-s.ce)-a;s.ce=t;a=br-s.brierComp;t=s.brier+a;s.brierComp=(t-s.brier)-a;s.brier=t;
         int above=0;for(int k=0;k<10;k++)if(p[k]>p[r.actual-1]||p[k]==p[r.actual-1]&&k<r.actual-1)above++;if(above<3)s.hitN++;
-        try {ByteArrayOutputStream b=new ByteArrayOutputStream(s.tape.length+160);b.write(s.tape);DataOutputStream o=new DataOutputStream(b);
-            o.writeUTF(r.issue);o.writeUTF(r.inputHash);for(double q:p)o.writeDouble(q);o.writeByte(r.actual-1);s.tape=b.toByteArray();need(s.tape.length<=MAX_TAPE,"TRAIN_VALIDATION_TAPE");
+        try {DataOutputStream o=new DataOutputStream(s.tape);
+            o.writeUTF(r.issue);o.writeUTF(r.inputHash);for(double q:p)o.writeDouble(q);o.writeByte(r.actual-1);need(s.tape.size()<=MAX_TAPE,"TRAIN_VALIDATION_TAPE");
         }catch(IOException impossible){throw new AssertionError(impossible);}s.validationN++;
     }
     private static double[] vector(Dataset d,State s,int at){
@@ -261,6 +268,16 @@ public strictfp final class DevelopmentTrainerCP9 {
         int here=at++;feature[here]=s.nodeFeature[old];cut[here]=s.nodeCut[old];left[here]=right[here]=-1;System.arraycopy(s.nodeProb,old*10,probs,here*10,10);
         if(feature[here]>=0){left[here]=at;at=preorder(s,s.nodeLeft[old],feature,cut,left,right,probs,at);right[here]=at;at=preorder(s,s.nodeRight[old],feature,cut,left,right,probs,at);}return at;
     }
+    private static Modern batchViewR24(Dataset d,State s){
+        // TRAIN accumulates gradients against one immutable parameter vector;
+        // the step counter advances only when updateR24 mutates that vector.
+        // Trees, fixed graphs and hedge first use the view during validation.
+        if(s.batchViewR24==null||s.viewStepR24!=s.steps){
+            s.batchViewR24=model(d,s,s.weights,ZERO);
+            s.viewStepR24=s.steps;
+        }
+        return s.batchViewR24;
+    }
     private static Modern model(Dataset d,State s,double[] weights,String receipt){
         int n=d.shape.kind==ModelKind.HISTOGRAM_TREE?s.treeSize:0;int[] f=new int[n],l=new int[n],r=new int[n];double[] c=new double[n],p=new double[10*n];if(n>0)need(preorder(s,0,f,c,l,r,p,0)==n,"TRAIN_TREE_PREORDER");
         Modern m=new Modern(d.shape.kind,d.shape.family,d.shape.inputDimension,d.shape.featureN,d.shape.expertN,d.trainN,d.shape.seed,d.shape.trainedUntil,d.shape.featureManifestHash,Modern.normalizerHash(d.featureIds,s.mean,s.std),d.shape.graphHash,receipt,s.mean,s.std,weights,f,c,l,r,p,d.shape.experts);return m;
@@ -278,7 +295,7 @@ public strictfp final class DevelopmentTrainerCP9 {
             for(double[] a:new double[][]{s.mean,s.m2,s.std,s.weights,s.grad,s.m,s.v,s.best,s.nodeCut,s.nodeProb,s.cutValues,s.bestGain,s.bestCut})write(o,a);
             o.writeInt(s.counts.length);for(long n:s.counts)o.writeLong(n);
             for(int[] a:new int[][]{s.assignment,s.nodeFeature,s.nodeLeft,s.nodeRight,s.nodeDepth,s.leftCounts,s.rightCounts,s.cutN,s.bestFeature})write(o,a);
-            write(o,s.tape);write(o,s.bestTape);
+            o.writeInt(s.tape.size());s.tape.writeTo(o);write(o,s.bestTape);
             if(s.codec>=3){
                 o.writeLong(s.selectedSteps);o.writeLong(s.selectedRandom);
                 write(o,s.selectedM);write(o,s.selectedV);
@@ -297,7 +314,7 @@ public strictfp final class DevelopmentTrainerCP9 {
             for(double[] a:new double[][]{s.mean,s.m2,s.std,s.weights,s.grad,s.m,s.v,s.best,s.nodeCut,s.nodeProb,s.cutValues,s.bestGain,s.bestCut})read(in,a);
             need(in.readInt()==s.counts.length,"TRAIN_CHECKPOINT_ARRAY");for(int i=0;i<s.counts.length;i++){s.counts[i]=in.readLong();need(s.counts[i]>=0&&s.counts[i]<=d.trainN,"TRAIN_NORMALIZER_COUNT");}
             for(int[] a:new int[][]{s.assignment,s.nodeFeature,s.nodeLeft,s.nodeRight,s.nodeDepth,s.leftCounts,s.rightCounts,s.cutN,s.bestFeature})read(in,a);
-            s.tape=readBytes(in);s.bestTape=readBytes(in);
+            s.tape.write(readBytes(in));s.bestTape=readBytes(in);
             if(codec>=3){
                 s.selectedSteps=in.readLong();s.selectedRandom=in.readLong();
                 int size=s.hasBest?s.weights.length:0;

@@ -393,6 +393,7 @@ public final class DevelopmentProductionCP12 {
         private final DevelopmentInputCP9.Input input;private final int position;private final MemoryBudgetCP4 budget;
         private AtomWindowCP4 window;private int next=-1,lastIndex=-1;private boolean closed;
         private final String role;
+        private final IdentityHashMap<AtomSpecCP4,ReplayAtomR24.Block> blocks=new IdentityHashMap<>();
         FeatureAtomHistoryR79(DevelopmentInputCP9.Input input,int position,MemoryBudgetCP4 budget){
             this(input,position,budget,TrainingEvidenceR24.DEV);
         }
@@ -402,6 +403,21 @@ public final class DevelopmentProductionCP12 {
         AtomEvaluatorCP4.Result rawAtom(int index,AtomSpecCP4 spec,String receipt){
             // Ordered historical replay only. Source hashing includes every
             // original row and header, the target label is never evaluated.
+            need(!closed&&index>=1&&index<input.rowCount(),"TRAIN_ATOM_HISTORY_RANGE");
+            if(ReplayAtomR24.EMPTY_RECEIPT.equals(receipt)&&input.rowCount()>=421){
+                ReplayAtomR24.Block slot=blocks.get(spec);
+                if(slot==null||index<slot.from||index>=slot.to){
+                    if(blocks.size()>=80)blocks.clear();
+                    slot=new ReplayAtomR24.Block(input,index,position,spec,role);
+                    blocks.put(spec,slot);
+                }
+                AtomEvaluatorCP4.Result old=budget.atomR24(slot.key,index-slot.from);
+                if(old!=null)return old;
+                AtomEvaluatorCP4.Result fresh=AtomEvaluatorCP4.evaluate(spec.mathSpec,before(index),null,index);
+                budget.retainAtomR24(slot.key,index-slot.from,fresh);
+                return fresh;
+            }
+            // Teacher, matrix and other receipt changes must miss independently.
             String key=ReplayAtomR24.key(input,index,position,spec,receipt,role);
             AtomEvaluatorCP4.Result reusable=budget.lookupR24(key,AtomEvaluatorCP4.Result.class);
             if(reusable!=null)return reusable;

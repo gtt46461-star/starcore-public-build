@@ -9,6 +9,24 @@ import com.ethk3.novaonepro.V51ChecksumEngine;
 final class ReplayAtomR24 {
     private ReplayAtomR24(){}
     static final String ROLE="SCDEV1_ORDERED_REPLAY";
+    static final String EMPTY_RECEIPT=V51ChecksumEngine.sha256("CP12_NO_BOUND_FEATURES");
+    /** Block identity plus slot uniquely specifies the original index, issue,
+     * open-minus-one cutoff and prefix in the full verified immutable input.
+     * The boundary between validation and fitting starts a separate block. */
+    static final class Block {
+        final int from,to;
+        final String key;
+        Block(DevelopmentInputCP9.Input data,int i,int position,AtomSpecCP4 spec,String role){
+            int boundary=data.rowCount()-120;
+            int lower=i>=boundary?boundary:1;
+            int width=MemoryBudgetCP4.BLOCK_ROWS_R24;
+            from=lower+(i-lower)/width*width;
+            to=Math.min(from+width,i>=boundary?data.rowCount():boundary);
+            key=V51ChecksumEngine.sha256("R24_BLOCK1|"+(i>=boundary?"VALIDATION":"TRAIN")+'|'+to+'|'
+                    +data.issue(to-1)+'|'+(data.openTime(to-1)-1)+'|'+
+                    ReplayAtomR24.key(data,from,position,spec,EMPTY_RECEIPT,role));
+        }
+    }
     static CandidateCompilerR952.Program checkedProgram(android.database.sqlite.SQLiteDatabase db,
             String canonical,MemoryBudgetCP4 memory){
         String key="SCDEV_AST3|"+TrainingCodeIdentityR964.SHA256+'|'+V51ChecksumEngine.sha256(canonical);
