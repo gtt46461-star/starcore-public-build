@@ -456,11 +456,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7f6d3e33772410f98050691a788155bf39e1ec25c3702beb62983ead25e747c2",
+      "after_sha256": "e28b75f2097fc983d99209d564f02bbefce978f063723aba946fb392af431112",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W06 Preserve six owner budgets and observe lease outcomes from committed task, page, recovery and outbox records",
+      "rationale": "REV24 W06 Bind each rolling obligation to exact settlement and predecessor, with bounded repair, retained input and writer seat checks",
       "reviewer": "Codex REV24"
     },
     {
@@ -483,20 +483,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "78400c7fa1d777e3616cd40be03662e38042d7301c42cb905f9b0dc867002cbb",
+      "after_sha256": "4fbb5c593d8fc7c963123f68b9831a45daab56e7eb1b8804cbf12309489c9e3f",
       "before_role": "NUMERIC",
       "before_sha256": "754c01343d9fe165c24869495a07190878fb0d4e68012a4ebe92b550423c8382",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbHelper.java",
-      "rationale": "REV24 W06 Preserve six owner budgets and observe lease outcomes from committed task, page, recovery and outbox records",
+      "rationale": "REV24 W06 Bind each rolling obligation to exact settlement and predecessor, with bounded repair, retained input and writer seat checks",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0a91f82e896c675057d93f5e9d56ea826632b42bc756b83062e1bf12d1e53f57",
+      "after_sha256": "b90eba3735979fbebabcf1ac6d4c4572caf357247f7ec8b7cd41c65d7a68fd63",
       "before_role": "NUMERIC",
       "before_sha256": "cc3fa2bd36023110012d9cb425c692d0a7b6bd12ea8561afcc388e5c1f301ef3",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
-      "rationale": "REV24 W03 Fence a single original claim retry by durable generation and two clocks, align display and report settlement denominators",
+      "rationale": "REV24 W06 Bind each rolling obligation to exact settlement and predecessor, with bounded repair, retained input and writer seat checks",
       "reviewer": "Codex REV24"
     },
     {
@@ -609,11 +609,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9a55f4b1ce849c3c213b52d9ee770f6340f6664987ae041d8d02465e2d5ecf05",
+      "after_sha256": "9a3fec565c0afbe1dc8e37ebda5edccba8b76fefb4f7d6ad5cb36d7e40a4c3d6",
       "before_role": "NUMERIC",
       "before_sha256": "9e2364ddafaecc196302584ebc84c03768004adb34f913665a1581290795e943",
       "path": "app/src/main/java/com/ethk3/novaonepro/DrawDependencyInputCP12.java",
-      "rationale": "REV24 W04 Fence per-candidate replays, restore missing derived events and reopen rolling and SU1 receipts",
+      "rationale": "REV24 W06 Bind each rolling obligation to exact settlement and predecessor, with bounded repair, retained input and writer seat checks",
       "reviewer": "Codex REV24"
     },
     {
@@ -1284,11 +1284,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "941a103ad66ff208454a484b2b5fa3405761bb58a782ef6833800321f2125054",
+      "after_sha256": "7eddc76a83b681f8efc27e25369efd4f34cc3b19fe58c3d0f06a338484439195",
       "before_role": "NUMERIC",
       "before_sha256": "817da0d9e2dddd0926982079046644cd3fd6d8f6dbd3d8d29cd4aa47fa69a1bf",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportDiagnosticEvidenceR64.java",
-      "rationale": "REV24 W06 Preserve six owner budgets and observe lease outcomes from committed task, page, recovery and outbox records",
+      "rationale": "REV24 W06 Bind each rolling obligation to exact settlement and predecessor, with bounded repair, retained input and writer seat checks",
       "reviewer": "Codex REV24"
     },
     {
@@ -2517,20 +2517,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fc1aae549ad3544f3bb2a84f6aae6462926326c26ec54f6d724267ffcb474c2f",
+      "after_sha256": "546797a4c07789a4cbfd8cbc096fb64fdd4ba39752fc1bd2cdc5df5245255a1c",
       "before_role": "NUMERIC",
       "before_sha256": "1a92a86044d3967175aedf279819dbf9c5f7188e1e251e9151974b3791a3a1f8",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentInputCP9.java",
-      "rationale": "REV24 W06 Page immutable training input verification and coalesce original declarations for pristine training databases only",
+      "rationale": "REV24 W06 Bind each rolling obligation to exact settlement and predecessor, with bounded repair, retained input and writer seat checks",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "957ecaafa119b1064355cb5715af5a6eeccc383e1dff1315121e72b74885bcd7",
+      "after_sha256": "221090f4dbe0aff1007fb6f4a3fb8bf27b4afd3e2ce68cbb91b3d0001bcea3e0",
       "before_role": "NUMERIC",
       "before_sha256": "47c9431ba3f57a5690891e855079a56b45ec9029ff711733a647f31af4f41f05",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
-      "rationale": "REV24 W06 Page immutable training input verification and coalesce original declarations for pristine training databases only",
+      "rationale": "REV24 W06 Bind each rolling obligation to exact settlement and predecessor, with bounded repair, retained input and writer seat checks",
       "reviewer": "Codex REV24"
     },
     {
@@ -2670,11 +2670,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "773004ef97292fb66651e8cecfdc146a4f6d472bd62555278f9cd927cb7809bc",
+      "after_sha256": "898e233002d488a0ae3f7a97a631bdb84426620fd01b6eef9fc43a47fd0e3adc",
       "before_role": "NUMERIC",
       "before_sha256": "f03d3170a9a47e7bcb3fd3725f41ab5e1c1bd42f0fdaa354ba74b85ca6f1e2fe",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java",
-      "rationale": "REV24 W06 Pair immutable CP9 training seeds, restore rolling history selection and wake five learners on verified catalog changes",
+      "rationale": "REV24 W06 Bind each rolling obligation to exact settlement and predecessor, with bounded repair, retained input and writer seat checks",
       "reviewer": "Codex REV24"
     },
     {
@@ -2787,6 +2787,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "241d341b48d1e9f013e29af57bbccacebfccd52c66e0a096eec814ee865ffb77",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/RollingDutyR24.java",
+      "rationale": "REV24 W06 Bind each rolling obligation to exact settlement and predecessor, with bounded repair, retained input and writer seat checks",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "040c028bd83d11f2683d1131661ace2c66a756f79ed9cc90826689823a281d94",
       "before_role": "",
       "before_sha256": "",
@@ -2796,11 +2805,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "94c0b4e7f129f7f6514eacbba46c6ee8dd27647cc0ce394d23b18c9b12a9eed1",
+      "after_sha256": "42248afd6e31a6bbe69bcbfab7371ad2a0ba0e33d38ad6a23903049f3aef8bf6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java",
-      "rationale": "REV24 W06 Preserve six owner budgets and observe lease outcomes from committed task, page, recovery and outbox records",
+      "rationale": "REV24 W06 Bind each rolling obligation to exact settlement and predecessor, with bounded repair, retained input and writer seat checks",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "d0978fca3a5ac9d2cc37c6fb79849e34de71ae415879f2b6202c2821216c0076",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/RollingScanR24.java",
+      "rationale": "REV24 W06 Bind each rolling obligation to exact settlement and predecessor, with bounded repair, retained input and writer seat checks",
       "reviewer": "Codex REV24"
     },
     {
@@ -7160,7 +7178,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "a9164bb0023dc408e919fa0424c696e8ce4209ab0200001c5fa824ce35c47a53",
+  "current_controlled_roles_sha256": "15c3ab6cefecc6624ed81b43c6de2c1b8feb3e478b36372c56ce17ba56fc9098",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -10780,11 +10798,23 @@
       "rationale": "REV24 W06 Preserve six owner budgets and observe lease outcomes from committed task, page, recovery and outbox records",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/RollingDutyR24.java",
+      "rationale": "REV24 W06 Bind each rolling obligation to exact settlement and predecessor, with bounded repair, retained input and writer seat checks",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/RollingScanR24.java",
+      "rationale": "REV24 W06 Bind each rolling obligation to exact settlement and predecessor, with bounded repair, retained input and writer seat checks",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "d71fbc8ee5820afbc763b1c5906c614516e08e23859846e8d4141738973219de",
+  "reviewed_input_provenance_sha256": "1df1c501cb1c266d8fb8be3080043ba754d2b4f4bf7d82cf2c0482d3ae184808",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

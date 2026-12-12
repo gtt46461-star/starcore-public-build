@@ -201,13 +201,21 @@ public final class DevelopmentProductionCP12 {
      * require original predraw receipts plus their authoritative completed settlement.
      * This method never writes settlement, CAL, Future, certificates or REAL state. */
     static void verifyDevelopmentHistoryCP12(SQLiteDatabase db,List<Models.Draw> history,boolean bound) {
+        verifyDevelopmentHistoryCP12(db,history,bound,DbHelper.TABLE_DRAWS);
+    }
+    static void verifyRollingHistoryR24(SQLiteDatabase db,List<Models.Draw> history,boolean bound) {
+        String first=history.get(0).issue,last=history.get(history.size()-1).issue;
+        DrawDependencyInputCP12.verifyRangeR24(db,first,last);
+        verifyDevelopmentHistoryCP12(db,history,bound,DrawDependencyInputCP12.SOURCE);
+    }
+    private static void verifyDevelopmentHistoryCP12(SQLiteDatabase db,List<Models.Draw> history,boolean bound,String source) {
         if(bound) {
-            try(Cursor c=db.rawQuery("SELECT d.issue FROM "+DbHelper.TABLE_DRAWS+" d WHERE d.issue>=? AND d.issue<=? AND d.dirty=0 AND NOT EXISTS(SELECT 1 FROM "+DbHelper.TABLE_R36_SETTLEMENT_TASK+" t WHERE t.target_issue=d.issue AND t.status='COMPLETED') LIMIT 1",new String[]{history.get(0).issue,history.get(history.size()-1).issue})) {
+            try(Cursor c=db.rawQuery("SELECT d.issue FROM "+source+" d WHERE d.issue>=? AND d.issue<=? AND d.dirty=0 AND NOT EXISTS(SELECT 1 FROM "+DbHelper.TABLE_R36_SETTLEMENT_TASK+" t WHERE t.target_issue=d.issue AND t.status='COMPLETED') LIMIT 1",new String[]{history.get(0).issue,history.get(history.size()-1).issue})) {
                 if(c.moveToFirst())throw new Wait("WAIT_AUTHORITATIVE_SETTLEMENT");
             }
         }
         int ordinal=0;
-        try(Cursor c=db.rawQuery("SELECT d.issue,c.status,c.canonical_draw_hash FROM "+DbHelper.TABLE_DRAWS+" d LEFT JOIN "+DbHelper.TABLE_R811_DRAW_CANONICAL+" c ON c.target_issue=d.issue WHERE d.issue>=? AND d.issue<=? AND d.dirty=0 ORDER BY d.issue",new String[]{history.get(0).issue,history.get(history.size()-1).issue})) {
+        try(Cursor c=db.rawQuery("SELECT d.issue,c.status,c.canonical_draw_hash FROM "+source+" d LEFT JOIN "+DbHelper.TABLE_R811_DRAW_CANONICAL+" c ON c.target_issue=d.issue WHERE d.issue>=? AND d.issue<=? AND d.dirty=0 ORDER BY d.issue",new String[]{history.get(0).issue,history.get(history.size()-1).issue})) {
             while(c.moveToNext()) {
                 if(ordinal>=history.size())throw new Wait("STALE_HISTORY");
                 Models.Draw d=history.get(ordinal++);
@@ -221,10 +229,13 @@ public final class DevelopmentProductionCP12 {
     /** Bound families use the minimum300/embargo1/validation120 protocol so a
      * valid recent original-witness window is not rejected for irrelevant old draws. */
     static int historyReadLimitR72(int requiredHistory,boolean bound){
+        if(!DevelopmentInputCP9.fitsR24(requiredHistory))throw new Wait(DevelopmentInputCP9.INCOMPATIBLE,
+                new IllegalArgumentException("REQUIRED_HISTORY="+requiredHistory+"|MIN_EXTRA=421|MAX=5000"));
         int history=Math.max(20,requiredHistory);
         return Math.min(5000,history+(bound?421:1621));
     }
     static List<Models.Draw> selectHistoryCP12(List<Models.Draw> loaded,int requiredHistory,boolean bound){
+        int limit=historyReadLimitR72(requiredHistory,bound);
         int required=Math.max(20,requiredHistory)+421;
         if(loaded==null||loaded.isEmpty())throw new Wait("WAIT_HISTORY",
                 new IllegalStateException("HISTORY_REQUIRED="+required+"|HISTORY_ACTUAL=0"));
@@ -238,7 +249,7 @@ public final class DevelopmentProductionCP12 {
                     +"|HISTORY_ACTUAL="+contiguous+"|BREAK="+firstBreak
                     +"|DEVELOPMENT_CUTOFF="+loaded.get(loaded.size()-1).issue));
         }
-        int first=bound?loaded.size()-required:Math.max(suffix,loaded.size()-historyReadLimitR72(requiredHistory,false));
+        int first=bound?loaded.size()-required:Math.max(suffix,loaded.size()-limit);
         return Collections.unmodifiableList(new ArrayList<>(loaded.subList(first,loaded.size())));
     }
     static List<AtomSpecCP4> readSpecs(SQLiteDatabase db,CandidateAstR952 ast) {

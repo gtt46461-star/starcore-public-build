@@ -257,6 +257,8 @@ public final class ModernFamilyFactoryCP12 {
  private static String developmentHistoryWaitR342(DbStore store,String latest,int required){
   // Preflight before committing the immutable selection cutoff. The trainer
   // still independently verifies the exact history, authority and attachments.
+  if(!DevelopmentInputCP9.fitsR24(required))return DevelopmentInputCP9.INCOMPATIBLE
+      +"|required="+required+"|extra=421|max=5000";
   int minimum=Math.max(20,required)+421;
   try(Cursor rows=store.readable().rawQuery("SELECT issue FROM draws WHERE dirty=0 AND issue<=? ORDER BY issue DESC LIMIT ?",
       new String[]{latest,Integer.toString(minimum)})){

@@ -2847,6 +2847,17 @@ public final class DbStore {
     }
 
     public List<Models.Draw> getDrawsBeforeIssue(String issue, int limit) {
+        return readDrawsBeforeR24(DbHelper.TABLE_DRAWS,issue,limit);
+    }
+
+    /** Only for a registered rolling obligation, never a historical predraw. */
+    public List<Models.Draw> rollingHistoryBeforeR24(String issue,int limit){
+        if(limit<=0||limit>5000||!TargetIssueResolver.isValid(issue))
+            throw new IllegalArgumentException("R24_ROLLING_HISTORY_LIMIT");
+        return readDrawsBeforeR24(DrawDependencyInputCP12.SOURCE,issue,limit);
+    }
+
+    private List<Models.Draw> readDrawsBeforeR24(String source,String issue, int limit) {
         ArrayList<Models.Draw> list = new ArrayList<Models.Draw>();
 
         if (issue == null || issue.length() == 0 || limit <= 0) {
@@ -2859,7 +2870,7 @@ public final class DbStore {
             c =
                     readable()
                             .query(
-                                    DbHelper.TABLE_DRAWS,
+                                    source,
                                     DrawHistoryProjectionR817.COLUMNS,
                                     "dirty=0 AND issue<?",
                                     new String[] {issue},

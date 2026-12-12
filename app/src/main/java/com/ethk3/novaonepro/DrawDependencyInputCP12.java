@@ -120,6 +120,8 @@ public final class DrawDependencyInputCP12 {
     private static Reference referenceSql(SQLiteDatabase db,String issue) {
         Set<String> installed = new HashSet<>();
         try (Cursor schema = db.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name IN("
+                + "'r24_rolling_duty','r24_rolling_gap','research_rolling_event_r343','r24_rolling_index',"
+                + "'research_training_protocol_v2','research_development_receipt_v2','r952_candidate','research_rolling_head_r343',"
                 + "'r24_post_retry','v57_research_input_pin_r967','v57_research_task_r967','r952_candidate_predraw',"
                 + "'r958_frozen_predraw','r952_research_outbox','atomic_tool_context_r943','r26_feedback','r31_feedback_event','r31_feedback_receipt',"
                 + "'v57_algorithm_predraw_r908','v57_research_predraw_r817','research_new_asset_freeze_v41',"
@@ -142,6 +144,34 @@ public final class DrawDependencyInputCP12 {
             clauses.add("EXISTS(SELECT 1 FROM research_rolling_version_r343 v WHERE "+issue+" BETWEEN v.input_first_issue AND v.cutoff_issue AND ("+unfinished+"))");
         }
 
+        // Before a version exists there is no input_first_issue to pin. Keep
+        // the bounded SCDEV1 source envelope of pending or unscanned duties.
+        // One retained row is shared by all consumers until the last release.
+        if(installed.contains("r24_rolling_duty")){
+            String projected="(SELECT "+issue+" AS ref) x";
+            String ceiling="strftime('%Y%m%d',substr(x.ref,1,4)||'-'||substr(x.ref,5,2)||'-'||substr(x.ref,7,2),"
+                    +"'+'||CAST((CAST(substr(x.ref,9) AS INTEGER)+4998)/1440 AS INTEGER)||' days')"
+                    +"||printf('%04d',1+(CAST(substr(x.ref,9) AS INTEGER)+4998)%1440)";
+            clauses.add("EXISTS(SELECT 1 FROM "+projected+" JOIN r24_rolling_duty q"
+                    +" ON q.target BETWEEN x.ref AND "+ceiling+" WHERE q.state IN('QUEUED','WAIT'))");
+            if(installed.contains("research_rolling_event_r343")){
+                clauses.add("EXISTS(SELECT 1 FROM "+DbHelper.TABLE_R36_SETTLEMENT_TASK+" t WHERE t.target_issue="+issue
+                        +" AND t.status='COMPLETED' AND NOT EXISTS(SELECT 1 FROM research_rolling_event_r343 l"
+                        +" WHERE l.target_issue=t.target_issue))");
+                if(installed.containsAll(java.util.Arrays.asList("research_training_protocol_v2","research_development_receipt_v2",
+                        "r952_candidate","research_rolling_head_r343","r24_rolling_index")))
+                    clauses.add("EXISTS(SELECT 1 FROM "+projected+" JOIN research_rolling_event_r343 l"
+                            +" ON l.target_issue BETWEEN x.ref AND "+ceiling
+                            +" WHERE EXISTS(SELECT 1 FROM research_training_protocol_v2 p"
+                            +" JOIN research_development_receipt_v2 u ON u.protocol_hash=p.protocol_hash"
+                            +" JOIN r952_candidate r ON r.candidate_id=p.candidate_id"
+                            +" LEFT JOIN research_rolling_head_r343 h ON h.candidate_id=p.candidate_id"
+                            +" WHERE r.state NOT IN('QUARANTINED','QUALITY_PRUNED','RESOURCE_RETIRED')"
+                            +" AND l.target_issue>coalesce(nullif(h.through_issue,''),p.validation_last)"
+                            +" AND NOT EXISTS(SELECT 1 FROM r24_rolling_duty q WHERE q.candidate=p.candidate_id"
+                            +" AND q.protocol=p.protocol_hash AND q.target=l.target_issue)))");
+            }
+        }
         // Native delivery still needs the original draw after the hot 5000-row window rotates.
         // These are original-owner pins, not another history or training stream.
         if(installed.contains("r26_feedback"))clauses.add("EXISTS(SELECT 1 FROM "+SOURCE+" d WHERE d.issue="+issue
@@ -226,6 +256,32 @@ public final class DrawDependencyInputCP12 {
      * The immutable input hash includes source timestamps as well as the outcome;
      * a positive open_time alone cannot authenticate an evicted draw.
      */
+    /** Read one authenticated observation through the original retention owner. */
+    public static Models.Draw verifiedDrawR24(SQLiteDatabase db,String issue){
+        try(Cursor c=db.rawQuery("SELECT "+COLUMNS+" FROM "+SOURCE+" WHERE issue=?",new String[]{issue})){
+            if(!c.moveToFirst()||c.getInt(15)!=0||c.getLong(2)<=0L)return null;
+            Models.Draw draw=new Models.Draw();draw.issue=c.getString(1);draw.openTime=c.getLong(2);
+            draw.id=c.getLong(0);draw.fetchTime=c.getLong(3);draw.sourceLine=c.getString(4);
+            for(int i=0;i<10;i++)draw.numbers[i]=c.getInt(5+i);
+            if(!draw.isValid()||!TargetIssueResolver.isValid(draw.issue)||!issue.equals(draw.issue)
+                    ||c.getInt(18)!=DrawHashR36.CURRENT_VERSION||!DrawHashR36.sha256V2(draw).equals(c.getString(19)))return null;
+            String input=inputHash(c);
+            if(c.moveToNext())return null;
+            try(Cursor row=db.rawQuery("SELECT input_hash FROM "+TABLE+" a WHERE a.issue=?"
+                    +" AND NOT EXISTS(SELECT 1 FROM draws h WHERE h.issue=a.issue)",new String[]{issue})){
+                if(row.moveToFirst()&&!input.equals(row.getString(0)))return null;
+            }
+            return draw;
+        }
+    }
+    public static void verifyRangeR24(SQLiteDatabase db,String first,String last){
+        try(Cursor c=db.rawQuery("SELECT "+COLUMNS+",input_hash FROM "+TABLE+" a WHERE issue>=? AND issue<=?"
+                +" AND NOT EXISTS(SELECT 1 FROM draws h WHERE h.issue=a.issue) ORDER BY issue LIMIT 5001",
+                new String[]{first,last})){
+            for(int i=0;c.moveToNext();i++)
+                if(i>=5000||!inputHash(c).equals(c.getString(20)))throw new IllegalStateException("RETAINED_DRAW_HASH_DRIFT");
+        }
+    }
     static long verifiedOpenTimeR77(SQLiteDatabase db,String issue) {
         try(Cursor row=db.rawQuery("SELECT "+COLUMNS+",input_hash FROM "+TABLE+" WHERE issue=?",new String[]{issue})){
             if(!row.moveToFirst())return 0L;

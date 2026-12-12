@@ -41,9 +41,13 @@ public final class DevelopmentInputCP9 {
   private void open(){need(!closed,"SCDEV_CLOSED");}
   public synchronized void close(){if(!closed){closed=true;issues=null;openTimes=null;numbers=null;lease.close();}}
  }
+ static final String INCOMPATIBLE="UNEXECUTABLE_CURRENT_ABI_SCDEV1";
+ static boolean fitsR24(int history){
+  return history>=0&&Math.max(20,history)<=MAX_ROWS-300-1-120;
+ }
  public static final class Split {
   public final int history,trainFirst,trainEnd,embargo,validationFirst,validationEnd,trainN;
-  private Split(int n,int required){need(required>=0&&required<=5000,"SCDEV_REQUIRED_HISTORY");history=Math.max(20,required);trainN=Math.min(1200,n-history-121);need(trainN>=300,"WAIT_HISTORY");trainEnd=n-121;trainFirst=trainEnd-trainN;embargo=trainEnd;validationFirst=trainEnd+1;validationEnd=n;need(trainFirst>=history&&validationEnd-validationFirst==120,"SCDEV_SPLIT");}
+  private Split(int n,int required){need(required>=0&&required<=5000,"SCDEV_REQUIRED_HISTORY");need(fitsR24(required),INCOMPATIBLE);history=Math.max(20,required);trainN=Math.min(1200,n-history-121);need(trainN>=300,"WAIT_HISTORY");trainEnd=n-121;trainFirst=trainEnd-trainN;embargo=trainEnd;validationFirst=trainEnd+1;validationEnd=n;need(trainFirst>=history&&validationEnd-validationFirst==120,"SCDEV_SPLIT");}
  }
  static Split splitR24(int rows,int required){return new Split(rows,required);}
  static int readHeaderR24(DataInputStream in,long expectedBytes,Header expectedHeader)throws IOException{

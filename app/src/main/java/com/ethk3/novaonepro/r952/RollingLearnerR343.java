@@ -20,7 +20,7 @@ public final class RollingLearnerR343 {
     public static final String EVENT="research_rolling_event_r343",VERSION="research_rolling_version_r343",
             HEAD="research_rolling_head_r343",FEATURE="research_rolling_feature_r343",OFFER="research_rolling_offer_r343";
     public static final String KIND="R343_ROLLING_TRAIN";
-    private static final int INPUT_LIMIT=512<<10,MAX_ACTIVE=4;
+    private static final int INPUT_LIMIT=512<<10;
     private static final long WORKING_LIMIT=64L<<20;
     private static final String ZERO=String.join("",Collections.nCopies(64,"0"));
     public static void schema(SQLiteDatabase db){
@@ -69,6 +69,10 @@ public final class RollingLearnerR343 {
         try(Cursor c=db.rawQuery("SELECT receipt_hash FROM "+EVENT+" WHERE target_issue=?",new String[]{draw.issue})){
             if(c.moveToFirst()){need(receipt.equals(c.getString(0)),"ROLLING_EVENT_REPLAY_DRIFT");return;}
         }
+        try(Cursor c=db.rawQuery("SELECT draw_issue,draw_hash FROM "+DbHelper.TABLE_R36_SETTLEMENT_TASK+" WHERE target_issue=?",new String[]{draw.issue})){
+            need(c.moveToFirst()&&draw.issue.equals(c.getString(0))&&hash.equals(c.getString(1))
+                    &&settlement.matches("[0-9a-f]{64}"),"ROLLING_EXACT_RECEIPT");
+        }
         db.execSQL("INSERT INTO "+EVENT+" VALUES(?,?,?,?,?)",new Object[]{draw.issue,hash,settlement,completed,receipt});
     }
     /** Called only in the Director's existing TRAIN quantum, never a new executor. */
@@ -85,13 +89,14 @@ public final class RollingLearnerR343 {
             // Cleanup has its own bounded chance even while TRAIN leases remain
             // ready. Otherwise a capacity-waiting lease can suppress its drainer.
             if(Boolean.TRUE.equals(store.coordinatorForResearchR952().runAtomicWrite("R343_ROLLING_CLEANUP",RollingLearnerR343::cleanup,false)))return true;
-            if(catchUpOne(store,deadlineNs))return true;
-            if(planOne(store,deadlineNs))return true;
+            // Repair one source and allow one independent consumer to advance.
+            boolean repaired=catchUpOne(store,deadlineNs);
+            if(planOne(store,deadlineNs)||repaired)return true;
         }
         ResearchTaskQueueR967.Lease lease=store.coordinatorForResearchR952().runAtomicWrite("R343_ROLLING_CLAIM",db->ResearchTaskQueueR967.claim(db,KIND,System.currentTimeMillis()),null);
         if(lease==null){
-            if(catchUpOne(store,deadlineNs))return true;
             if(planOne(store,deadlineNs))return true;
+            if(!Boolean.TRUE.equals(planTurn)&&catchUpOne(store,deadlineNs))return true;
             return Boolean.TRUE.equals(store.coordinatorForResearchR952().runAtomicWrite("R343_ROLLING_CLEANUP",RollingLearnerR343::cleanup,false));
         }
         TrainingSliceR24.claimed(lease);
@@ -113,6 +118,9 @@ public final class RollingLearnerR343 {
             Boolean done=store.coordinatorForResearchR952().runAtomicWrite("R343_ROLLING_FAILED",db->{
                 if(!ResearchTaskQueueR967.owns(db,lease))return false;
                 db.execSQL("UPDATE "+VERSION+" SET state='FAILED',updated_at=? WHERE version_id=? AND state IN('FEATURES','TRAINING')",new Object[]{System.currentTimeMillis(),lease.authorityRef});
+                RollingDutyR24.close(db,lease.authorityRef,"FAILED",V51ChecksumEngine.sha256(
+                        "R24_FAILED_VERSION|"+lease.authorityRef+"|"+lease.generation+"|"+failure.getClass().getName()
+                        +"|"+String.valueOf(failure.getMessage())),System.currentTimeMillis());
                 need(ResearchTaskQueueR967.failTerminalCP12(db,lease,failure.getClass().getSimpleName()+":"+String.valueOf(failure.getMessage())),"ROLLING_FAIL_LEASE");return true;
             },false);
             if(!Boolean.TRUE.equals(done))throw failure;return true;
@@ -122,25 +130,40 @@ public final class RollingLearnerR343 {
         SQLiteDatabase db=store.readable();String latest="";
         try(Cursor c=db.rawQuery("SELECT target_issue FROM "+EVENT+" ORDER BY target_issue DESC LIMIT 1",null)){if(c.moveToFirst())latest=c.getString(0);}
         if(!TargetIssueResolver.isValid(latest)||System.nanoTime()+250_000_000L>=deadlineNs)return false;
-        try(Cursor c=db.rawQuery("SELECT COUNT(*) FROM "+VERSION+" WHERE state IN('FEATURES','TRAINING')",null)){c.moveToFirst();if(c.getInt(0)>=MAX_ACTIVE)return false;}
         List<String[]> candidates=new ArrayList<>();
-        String sql="SELECT c.candidate_id,c.ast,c.structural_hash,COALESCE(h.version_id,''),COALESCE(NULLIF(h.through_issue,''),p.validation_last) FROM r952_candidate c JOIN research_training_protocol_v2 p ON p.candidate_id=c.candidate_id JOIN research_development_receipt_v2 d ON d.protocol_hash=p.protocol_hash LEFT JOIN "+HEAD+" h ON h.candidate_id=c.candidate_id WHERE (h.last_reason IS NULL OR h.last_reason='' OR h.updated_at<?) AND c.ast LIKE 'AST3:%' AND c.state NOT IN('QUARANTINED','QUALITY_PRUNED','RESOURCE_RETIRED') AND COALESCE(NULLIF(h.through_issue,''),p.validation_last)<? AND NOT EXISTS(SELECT 1 FROM "+VERSION+" v WHERE v.candidate_id=c.candidate_id AND (v.state IN('FEATURES','TRAINING') OR v.cutoff_issue=?)) ORDER BY COALESCE(h.updated_at,0),c.created_at,c.candidate_id LIMIT 16";
-        try(Cursor c=db.rawQuery(sql,new String[]{Long.toString(System.currentTimeMillis()-1000),latest,latest})){
-            while(c.moveToNext())candidates.add(new String[]{c.getString(0),c.getString(1),c.getString(2),c.getString(3),c.getString(4)});
+        String sql="SELECT c.candidate_id,c.ast,c.structural_hash,COALESCE(h.version_id,''),"
+            +"COALESCE(NULLIF(h.through_issue,''),p.validation_last),p.protocol_hash,d.receipt_hash"
+            +" FROM r952_candidate c JOIN research_training_protocol_v2 p ON p.candidate_id=c.candidate_id"
+            +" JOIN research_development_receipt_v2 d ON d.protocol_hash=p.protocol_hash"
+            +" LEFT JOIN "+HEAD+" h ON h.candidate_id=c.candidate_id"
+            +" LEFT JOIN "+RollingDutyR24.INDEX+" z ON z.candidate=c.candidate_id"
+            +" WHERE (h.last_reason IS NULL OR h.last_reason='' OR h.updated_at<?)"
+            +" AND c.ast LIKE 'AST3:%' AND c.state NOT IN('QUARANTINED','QUALITY_PRUNED','RESOURCE_RETIRED')"
+            +" AND COALESCE(NULLIF(h.through_issue,''),p.validation_last)<?"
+            +" AND NOT EXISTS(SELECT 1 FROM "+VERSION+" v WHERE v.candidate_id=c.candidate_id"
+            +" AND v.state IN('FEATURES','TRAINING'))"
+            +" ORDER BY COALESCE(z.last_offer_at,0),COALESCE(h.updated_at,0),c.created_at,c.candidate_id LIMIT 16";
+        try(Cursor c=db.rawQuery(sql,new String[]{Long.toString(System.currentTimeMillis()-1000),latest})){
+            while(c.moveToNext())candidates.add(new String[]{c.getString(0),c.getString(1),c.getString(2),c.getString(3),
+                c.getString(4),c.getString(5),c.getString(6)});
         }
         for(String[] selected:candidates){
             if(System.nanoTime()+250_000_000L>=deadlineNs)return false;
-            try{return planCandidate(store,selected,latest,deadlineNs);}
-            catch(DevelopmentProductionCP12.Wait wait){recordPlanWait(store,selected[0],wait.reason);}
+            RollingDutyR24.Job job=store.coordinatorForResearchR952().runAtomicWrite("R343_ROLLING_PLAN",
+                    writer->RollingDutyR24.offer(writer,selected,System.currentTimeMillis()),null);
+            if(job==null||!job.reason.isEmpty())continue;
+            try{if(planCandidate(store,selected,job,deadlineNs))return true;}
+            catch(DevelopmentProductionCP12.Wait wait){recordPlanWait(store,job,wait.reason);}
             catch(RuntimeException failure){
                 String reason=ResearchTrainingHookRegistryR952.infrastructureWaitReasonCP12(failure);
                 if(reason.isEmpty()&&!"ALGORITHM_MEMORY_BUDGET".equals(failure.getMessage()))throw failure;
-                recordPlanWait(store,selected[0],reason.isEmpty()?"WAIT_RESOURCE":reason);
+                recordPlanWait(store,job,reason.isEmpty()?"WAIT_RESOURCE":reason);
             }
         }
         return false;
     }
-    private static boolean planCandidate(DbStore store,String[] identity,String cutoff,long deadlineNs){
+    private static boolean planCandidate(DbStore store,String[] identity,RollingDutyR24.Job job,long deadlineNs){
+        String cutoff=job.target;
         SQLiteDatabase db=store.readable();
         CandidateAstR952 ast=CandidateAstR952.parse(identity[1]);
         CandidateCompilerR952.Program program=CandidateCompilerR952.compile(ast,ast.graphSpec.manifest,DevelopmentProductionCP12.readSpecs(db,ast));
@@ -157,10 +180,10 @@ public final class RollingLearnerR343 {
         // refreshes state. Other unbound models reuse the development history
         // policy, including its contiguous suffix, embargo and 120-row holdout.
         final boolean minimumWindow=bound||ast.graphSpec.modelKind==ModelKind.FIXED_GRAPH;
-        List<Models.Draw> history=DevelopmentProductionCP12.selectHistoryCP12(store.getDrawsBeforeIssue(TargetIssueResolver.next(cutoff).targetIssue,
+        List<Models.Draw> history=DevelopmentProductionCP12.selectHistoryCP12(store.rollingHistoryBeforeR24(TargetIssueResolver.next(cutoff).targetIssue,
                 DevelopmentProductionCP12.historyReadLimitR72(ast.graphSpec.manifest.requiredHistory,minimumWindow)),ast.graphSpec.manifest.requiredHistory,minimumWindow);
         if(!history.get(history.size()-1).issue.equals(cutoff))throw new DevelopmentProductionCP12.Wait("STALE_HISTORY");
-        DevelopmentProductionCP12.verifyDevelopmentHistoryCP12(db,history,bound);
+        DevelopmentProductionCP12.verifyRollingHistoryR24(db,history,bound);
         final long sourceEpoch=sourceEpochR343(db);
         final String canonicalHash=canonicalRangeHash(db,history.get(0).issue,cutoff,history.size());
         Map<String,Object> header=new TreeMap<>();header.put("revision","SCDEV1");header.put("game","PK10");header.put("build",AppConfig.VERSION_NAME);
@@ -182,6 +205,8 @@ public final class RollingLearnerR343 {
                         history.get(split.trainFirst).issue,history.get(split.trainEnd-1).issue,split.trainN);
                 long seed=initial.seed;
                 Map<String,Object> p=new TreeMap<>();initial.bind(p);p.put("revision",DevelopmentProductionCP12.ROLL_V2);p.put("header",h.canonical);p.put("versionId",version);p.put("candidateId",identity[0]);p.put("astHash",identity[2]);p.put("manifestHash",ast.graphSpec.manifest.hash);p.put("inputHash",encoded.inputHash);p.put("cutoffIssue",cutoff);p.put("boundFiles",Collections.emptyList());p.put("codeRevision",TrainingCodeIdentityR964.SHA256);p.put("seed",seed);p.put("trainFirst",history.get(split.trainFirst).issue);p.put("trainLast",history.get(split.trainEnd-1).issue);p.put("validationFirst",history.get(split.validationFirst).issue);p.put("validationLast",cutoff);p.put("trainN",split.trainN);p.put("requiresOriginal",bound);p.put("historyFirst",history.get(0).issue);p.put("historyLast",cutoff);p.put("historyCount",history.size());p.put("canonicalRangeHash",canonicalHash);p.putAll(summaryProtocol(db,ast));
+                p.put("originalDevelopmentReceipt",job.dev);p.put("originalDevelopmentProtocol",job.protocol);
+                p.put("settlementSourceReceipt",job.event);p.put("previousThrough",job.through);
                 String protocol=StrictCanonicalJson.writeContext(p),protocolHash=V51ChecksumEngine.sha256(protocol);
                 if(System.nanoTime()+40_000_000L>=deadlineNs)return false;
                 Boolean committed=store.coordinatorForResearchR952().runAtomicWrite("R343_ROLLING_PLAN",tx->{
@@ -189,10 +214,13 @@ public final class RollingLearnerR343 {
                     LongSummaryBindingsR80.validateProtocolSources(tx,p);
                     try(Cursor c=tx.rawQuery("SELECT ast,structural_hash,state FROM r952_candidate WHERE candidate_id=?",new String[]{identity[0]})){need(c.moveToFirst()&&identity[1].equals(c.getString(0))&&identity[2].equals(c.getString(1))&&!retired(c.getString(2)),"ROLLING_CANDIDATE_CAS");}
                     try(Cursor c=tx.rawQuery("SELECT version_id FROM "+HEAD+" WHERE candidate_id=?",new String[]{identity[0]})){need((c.moveToFirst()?c.getString(0):"").equals(identity[3]),"ROLLING_HEAD_CAS");}
-                    if(!writeWaitReasonR343(tx,input.length,false,0).isEmpty()||!queueHasCapacityR343(tx))return false;
+                    String blocked=writeWaitReasonR343(tx,input.length,false,0);
+                    if(blocked.isEmpty()&&!queueHasCapacityR343(tx))blocked="WAIT_ROLLING_QUEUE_CAPACITY";
+                    if(!RollingDutyR24.permit(tx,identity,job,bound,System.currentTimeMillis(),blocked))return false;
                     long now=System.currentTimeMillis();String prefix=V51ChecksumEngine.sha256("R343_FEATURE_PREFIX|"+version+'|'+protocolHash+'|'+encoded.inputHash);
                     tx.execSQL("INSERT INTO "+VERSION+"(version_id,candidate_id,predecessor,cutoff_issue,input_first_issue,ast_hash,protocol_hash,protocol_json,input_hash,input_bytes,input_blob,train_n,train_first,train_last,validation_first,validation_last,seed,state,prefix_hash,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'FEATURES',?,?,?)",new Object[]{version,identity[0],identity[3],cutoff,history.get(0).issue,identity[2],protocolHash,protocol,encoded.inputHash,input.length,input,split.trainN,p.get("trainFirst"),p.get("trainLast"),p.get("validationFirst"),cutoff,seed,prefix,now,now});
                     tx.execSQL("INSERT OR IGNORE INTO "+HEAD+"(candidate_id,updated_at) VALUES(?,?)",new Object[]{identity[0],now});
+                    RollingDutyR24.claim(tx,job,version,now);
                     ResearchTaskQueueR967.enqueue(tx,KIND,version,TargetIssueResolver.next(cutoff).targetIssue,protocolHash,encoded.inputHash,version);
                     return true;
                 },false);
@@ -287,11 +315,13 @@ public final class RollingLearnerR343 {
                 return Boolean.TRUE.equals(store.coordinatorForResearchR952().runAtomicWrite("R343_ROLLING_NUMERICS",db->{
                     need(ResearchTaskQueueR967.owns(db,lease),"ROLLING_NUMERIC_LEASE");LongSummaryBindingsR80.validateProtocolSources(db,protocol);Version current=read(db,lease);need(current.checkpointHash.equals(v.checkpointHash)&&current.generation==v.generation&&current.next==v.next,"ROLLING_CHECKPOINT_CAS");
                     String waiting=writeWaitReasonR343(db,checkpoint.length+payload.length()*2L,complete,verifiedSourceEpoch);
+                    if(waiting.isEmpty()&&complete)waiting=RollingDutyR24.beforeCommit(db,v.id);
                     if(!waiting.isEmpty())return waitWithinR343(db,lease,waiting);
                     long now=System.currentTimeMillis();
                     db.execSQL("UPDATE "+VERSION+" SET checkpoint=?,checkpoint_hash=?,checkpoint_generation=?,model_payload=?,model_hash=?,receipt_json=?,receipt_hash=?,optimizer_steps=?,state=?,updated_at=? WHERE version_id=? AND checkpoint_hash=? AND checkpoint_generation=?",new Object[]{checkpoint,checkpointHash,lease.generation,payload,hash,resultJson,resultHash,steps,complete?"COMPLETE":"TRAINING",now,v.id,v.checkpointHash,v.generation});need(changes(db)==1,"ROLLING_NUMERIC_CAS");
                     if(!complete){need(ResearchTaskQueueR967.yield(db,lease,queueCursor,"ROLLING_NUMERICAL_SLICE",250),"ROLLING_NUMERIC_QUEUE");return true;}
                     db.execSQL("UPDATE "+HEAD+" SET version_id=?,through_issue=?,model_hash=?,generation=generation+1,last_reason='',updated_at=? WHERE candidate_id=? AND version_id=?",new Object[]{v.id,v.cutoff,hash,now,v.candidate,v.predecessor});need(changes(db)==1,"ROLLING_HEAD_PREDECESSOR_CAS");
+                    RollingDutyR24.close(db,v.id,"COMPLETE",resultHash,now);
                     ResearchTaskQueueR967.complete(db,lease,hash);
                     db.execSQL("INSERT INTO "+OFFER+" VALUES(?,?,?,?,?,'NEEDS_INDEPENDENT_PUBLICATION_ADAPTER',?)",new Object[]{v.id,v.candidate,v.cutoff,hash,resultHash,now});
                     return true;
@@ -372,22 +402,16 @@ public final class RollingLearnerR343 {
             need(c.moveToFirst(),"ROLLING_QUEUE_CAPACITY_READ");return c.getLong(0)<ResearchTaskQueueR967.MAX_ACTIVE;
         }
     }
-    /** Same original terminal source for missed deliveries after restart. Capture only
-     * the newest completed issue beyond the event watermark; live delivery records all
-     * other periods. The rolling input still includes every legal row in its cutoff. */
+    /** Repair the oldest available authenticated omission even if live delivery
+     * already advanced the high watermark. One event per recovery quantum. */
     private static boolean catchUpOne(DbStore store,long deadline){
-        if(System.nanoTime()+100_000_000L>=deadline)return false;String[] row=null;
-        try(Cursor c=store.readable().rawQuery("SELECT t.target_issue,t.settlement_hash,t.completed_at FROM "+DbHelper.TABLE_R36_SETTLEMENT_TASK+" t JOIN "+DrawDependencyInputCP12.SOURCE+" d ON d.issue=t.target_issue AND d.dirty=0 WHERE t.status='COMPLETED' AND t.completed_at>0 AND t.target_issue>COALESCE((SELECT MAX(target_issue) FROM "+EVENT+"),'') ORDER BY t.target_issue DESC LIMIT 1",null)){
-            if(c.moveToFirst())row=new String[]{c.getString(0),c.getString(1),c.getString(2)};
-        }
-        if(row==null)return false;final String[] terminal=row;final Models.Draw draw=store.getDrawByIssue(row[0]);
-        if(draw==null||!draw.isValid()||draw.dirty!=0)return false;
-        return Boolean.TRUE.equals(store.coordinatorForResearchR952().runAtomicWrite("R343_ROLLING_EVENT",db->{settled(db,draw,terminal[1],Long.parseLong(terminal[2]));return true;},false));
+        if(System.nanoTime()+100_000_000L>=deadline)return false;
+        return Boolean.TRUE.equals(store.coordinatorForResearchR952().runAtomicWrite("R343_ROLLING_EVENT",
+                db->RollingScanR24.advance(db,System.currentTimeMillis()),false));
     }
-    private static void recordPlanWait(DbStore store,String candidate,String reason){
+    private static void recordPlanWait(DbStore store,RollingDutyR24.Job job,String reason){
         store.coordinatorForResearchR952().runAtomicWrite("R343_ROLLING_PLAN_WAIT",db->{
-            long now=System.currentTimeMillis();db.execSQL("INSERT OR IGNORE INTO "+HEAD+"(candidate_id,updated_at) VALUES(?,?)",new Object[]{candidate,now});
-            db.execSQL("UPDATE "+HEAD+" SET last_reason=?,updated_at=? WHERE candidate_id=?",new Object[]{reason,now,candidate});return true;
+            RollingDutyR24.defer(db,job,reason,System.currentTimeMillis());return true;
         },false);
     }
     /** A newer authenticated settlement permits an independent attempt. The old
@@ -420,6 +444,7 @@ public final class RollingLearnerR343 {
             long now=System.currentTimeMillis();
             db.execSQL("UPDATE "+VERSION+" SET state='DEPENDENCY_GAP',receipt_json=?,receipt_hash=?,updated_at=? WHERE version_id=? AND state IN('FEATURES','TRAINING')",new Object[]{json,hash,now,v.id});
             need(changes(db)==1,"ROLLING_GAP_CAS");
+            RollingDutyR24.close(db,v.id,"DEPENDENCY_GAP",hash,now);
             need(ResearchTaskQueueR967.expireDependencyR343(db,lease,taskReason,hash),"ROLLING_GAP_QUEUE_CAS");
             db.execSQL("UPDATE "+HEAD+" SET last_reason=?,updated_at=? WHERE candidate_id=?",new Object[]{waitReason,now,v.candidate});
             return true;
