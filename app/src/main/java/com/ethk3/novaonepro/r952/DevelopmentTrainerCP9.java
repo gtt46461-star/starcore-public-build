@@ -97,6 +97,13 @@ public strictfp final class DevelopmentTrainerCP9 {
         public long normalizerCount(int f){return counts[f];}
         public double normalizerMean(int f){return mean[f];}
         public int pendingBatchRows(){return batchN;}
+        Long selectedStepsR24(){return codec>=3&&hasBest?selectedSteps:null;}
+        String progressR24(int trainN){
+            // Row alone stays constant while validating and while scanning a tree.
+            return phase+"|epoch="+epoch+"|row="+row+"|normal="+(phase==Phase.NORMALIZER?row:trainN)
+                    +"|batch="+batchN+"|steps="+steps+"|validation="+validationN
+                    +"|quantiles="+treeFeatureCursor+"|tree="+treeNode+","+treeFeature+","+treeCutIndex+","+treeRow+","+treeSize;
+        }
     }
     public static long estimatedDatasetBytesCP12(int trainN,int width){
         need(trainN>=300&&trainN<=1200&&width>=1&&width<=80,"TRAIN_DATA_MEMORY_SHAPE");
@@ -175,9 +182,12 @@ public strictfp final class DevelopmentTrainerCP9 {
     static String initialWeightsHash(ModelKind kind,int dimension,int features,int experts,long seed) {
         State state=new State(seed,Modern.expectedWeights(kind,dimension,features,experts));
         initializeWeights(state,kind,dimension);
+        return weightHashR24(state.weights);
+    }
+    static String weightHashR24(double[] weights){
         MessageDigest md=sha();
         byte[] b=new byte[8];
-        for(double weight:state.weights){
+        for(double weight:weights){
             long bits=Double.doubleToLongBits(weight);
             for(int k=7;k>=0;k--){b[k]=(byte)bits;bits>>>=8;}
             md.update(b);

@@ -234,6 +234,7 @@ public final class FrozenCandidateAdapterR958 {
         }
         String frozenId=ResearchEvaluationRunR967.registerDevelopmentCP8(db,p);
         OnlineStreamR24.activate(db,p,frozenId);
+        TrainingEvidenceR24.publish(db,p.artifactHash,frozenId,p.modelHash,p.target);
         String freezeHash;try(Cursor frozen=db.rawQuery("SELECT structural_hash FROM "+ResearchEvaluationRunR967.EVAL+" WHERE candidate_id=?",new String[]{frozenId})){
             if(!frozen.moveToFirst())throw new IllegalStateException("MATRIX_FREEZE_ROW_MISSING");freezeHash=frozen.getString(0);}
         LongSummaryBindingsR80.registerFrozenSourcesR81(db,freezeHash,p.summaryEpochs);
@@ -768,6 +769,7 @@ private static int captureOneCP12(DbStore store,DeferredEvidenceSnapshotR36.Snap
                     }
                     scored.proof.freeze(db,key,f.structure,input,snapshot.baseIssue,target,prediction);
                     OnlineStreamR24.capture(db,development);
+                    if(f.ast.formatVersion==3)TrainingEvidenceR24.applied(db,f.id,f.modelHash,target,prediction);
                     boolean checkFormalWindow=reservation==null;
                     if(reservation!=null){
                         // Raw prospective calibration is upstream of formal window guards.

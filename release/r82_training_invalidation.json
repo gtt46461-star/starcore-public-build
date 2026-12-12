@@ -456,11 +456,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a6718fac43a9a5758d55307a87cc2b73a790ec9800ff3d3614cc9250ccb05b3d",
+      "after_sha256": "bc6029dd9396126a65fb5b8e7d061b1618ad54580b7abe855c8fddcc7e9a3489",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W06 Give historical page boundaries a verified drain turn and process resumable molecule prefixes in bounded byte blocks",
+      "rationale": "REV24 W06 Separate durable numerical slices from validation scores, selected optimizer steps, publication and witnessed predraw use",
       "reviewer": "Codex REV24"
     },
     {
@@ -717,11 +717,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6aa7f3c24ff6ee740eb291944d0ff3d2afe58be4338bff15a64f672bb4259b3e",
+      "after_sha256": "aa54d0735add793309031ec7d0600d824e225d07bcce3e0f162581600ab0ce26",
       "before_role": "NUMERIC",
       "before_sha256": "08146210d792da914bf2431ae2277cd265dffb12df7a0d98285dd433b985db11",
       "path": "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java",
-      "rationale": "REV24 W06 Remove five unsupported bridge invocations and attach the typed R958 frozen profile to a single replay-safe CP12 feedback writer",
+      "rationale": "REV24 W06 Separate durable numerical slices from validation scores, selected optimizer steps, publication and witnessed predraw use",
       "reviewer": "Codex REV24"
     },
     {
@@ -1599,12 +1599,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "3167f44bf8c9dc2eaeae19a4e422ba3fc2f54f4b8284d57cd6e9303c67e0c995",
+      "after_sha256": "12bfedbb27ec1eaf7407c8247381edb107e15139b0c3565453a21e3ea4513f55",
       "before_role": "PRESENTATION",
       "before_sha256": "26fd01ab8029c28999dc60e7eaf1045e56c30fb5d9056215957e479a9e82fa2c",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchFunnelR967.java",
-      "rationale": "Installed 203 job a0847d23523f remained in INDEXING at last sampled check count 9 for 698395 ms. Isolate each canonical check deadline and preserve read failure evidence before subsequent checks, reuse the frozen research funnel and compute the schema fingerprint without spooling the digest input. Record the actual check identity. Independent field schema equivalence probe; current active SQL on handset was not captured.",
-      "reviewer": "STARCORE R34.3-173 construction correction R343-044"
+      "rationale": "REV24 W06 Separate durable numerical slices from validation scores, selected optimizer steps, publication and witnessed predraw use",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -1716,6 +1716,15 @@
     },
     {
       "after_role": "PRESENTATION",
+      "after_sha256": "6232e8b9e1d23555b87968e1dcda70ab88cf6508bb9ab12bb213159a40983980",
+      "before_role": "PRESENTATION",
+      "before_sha256": "4f6d42381c7391adadd45b72b6bd67d3dbd63c0b7f7a677e4171319a3073df7e",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchStageProgressR973.java",
+      "rationale": "REV24 W06 Separate durable numerical slices from validation scores, selected optimizer steps, publication and witnessed predraw use",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "PRESENTATION",
       "after_sha256": "7fbc0b6216cc80c1d7e384f099aa2d73e1e853a9a861d138b58f20ca8bb90d84",
       "before_role": "",
       "before_sha256": "",
@@ -1743,12 +1752,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "afaf4513e734d2b78473a6a064a5336be0a43a3b6b0654cef0404e7931b54b94",
+      "after_sha256": "53e53cc127da234bc3f4856f689396f75b5bc8bcddb3839381bcf49de6887832",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchVisualRepositoryR82.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W06 Separate durable numerical slices from validation scores, selected optimizer steps, publication and witnessed predraw use",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -2589,11 +2598,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c69a263ab9b6644d7531570a5d9ea1b3f996285f276758fa511a3a1cc7c32ef2",
+      "after_sha256": "9d78e37a9d61079fa35cfd328af817dd895c1da348b1b8d9496d76080b8f1d19",
       "before_role": "NUMERIC",
       "before_sha256": "96c9b80b9b5510c555492301ac467da65bd0593c04101bb0b9bf99142e4e1ee7",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentTrainerCP9.java",
-      "rationale": "REV24 W06 Bind the selected CP9 state to supervised single issue development and replay immutable prequential deliveries through the original TRAIN and freeze owners",
+      "rationale": "REV24 W06 Separate durable numerical slices from validation scores, selected optimizer steps, publication and witnessed predraw use",
       "reviewer": "Codex REV24"
     },
     {
@@ -2778,11 +2787,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "94ea413d6f916bfa0912c18387cda7dbcac348424b9bb96398c700cc7c2bb5f9",
+      "after_sha256": "b877defaaabb65fd6a940171cf6ab9068e20a72809c0ce14f589ecfa2fa629fb",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/OnlineStreamR24.java",
-      "rationale": "REV24 W06 Bind the selected CP9 state to supervised single issue development and replay immutable prequential deliveries through the original TRAIN and freeze owners",
+      "rationale": "REV24 W06 Separate durable numerical slices from validation scores, selected optimizer steps, publication and witnessed predraw use",
       "reviewer": "Codex REV24"
     },
     {
@@ -2832,11 +2841,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1f6d0a38d21eaa664432d93c025be647a3d83e0427260ec0f2943d0595269ede",
+      "after_sha256": "8ab8ea0e732d63f2876221278fed225d1eca087b44da0398342f1a411984f051",
       "before_role": "NUMERIC",
       "before_sha256": "06728a0fe86772ce81d561cfa326186be9a89e6dfd67ddc353c277af57ff7c2c",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java",
-      "rationale": "REV24 W06 Bind the selected CP9 state to supervised single issue development and replay immutable prequential deliveries through the original TRAIN and freeze owners",
+      "rationale": "REV24 W06 Separate durable numerical slices from validation scores, selected optimizer steps, publication and witnessed predraw use",
       "reviewer": "Codex REV24"
     },
     {
@@ -2859,12 +2868,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "530d678f289ce8a7834169419a74a9da15e6e5b8afa0c8ab71b242abd0945199",
+      "after_sha256": "4f945429b7cc9252d5d174ae7aecd1943ed207166cf87d5a15d29419b2ac7d58",
       "before_role": "PRESENTATION",
       "before_sha256": "e425973ec6728558dd1ac291c974b80b3ebb854de8a6bf29a15b78329c734641",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchPageRepositoryR952.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W06 Separate durable numerical slices from validation scores, selected optimizer steps, publication and witnessed predraw use",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -2877,11 +2886,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c6c095f47669acdd8bf789d8207d4e8e0fed445e8c23eced0dc8d01450bfcfed",
+      "after_sha256": "01297589931270ea34b3a282956c240f774a36cdbe94c6bcdb85fae075ec714b",
       "before_role": "NUMERIC",
       "before_sha256": "2c96882963d15d6c8c171977d4b8ac2aee7329a7dafa801043e0e7e961840323",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java",
-      "rationale": "REV24 W06 Bind the selected CP9 state to supervised single issue development and replay immutable prequential deliveries through the original TRAIN and freeze owners",
+      "rationale": "REV24 W06 Separate durable numerical slices from validation scores, selected optimizer steps, publication and witnessed predraw use",
       "reviewer": "Codex REV24"
     },
     {
@@ -2904,20 +2913,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8c1e861394994ac0d44f8158a7de59cf81d9eb637ee2ea17e286cb28e638bbd1",
+      "after_sha256": "8a66a7064e30278fc97b9bad504e97ce42adc852a3c3ed72f4d25a612b7dcc8f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RollingFrozenPublisherR343.java",
-      "rationale": "REV24 W06 Bind the selected CP9 state to supervised single issue development and replay immutable prequential deliveries through the original TRAIN and freeze owners",
+      "rationale": "REV24 W06 Separate durable numerical slices from validation scores, selected optimizer steps, publication and witnessed predraw use",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4370912feb4c3d05451df675441df4b0edb6335bff9b4db283458641f0a37cbe",
+      "after_sha256": "e1d607b041eca7e81bebdd298a6ebcaa72dddd1417d53645e19a6396a0f73083",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java",
-      "rationale": "REV24 W06 Bind the selected CP9 state to supervised single issue development and replay immutable prequential deliveries through the original TRAIN and freeze owners",
+      "rationale": "REV24 W06 Separate durable numerical slices from validation scores, selected optimizer steps, publication and witnessed predraw use",
       "reviewer": "Codex REV24"
     },
     {
@@ -2981,6 +2990,15 @@
       "before_sha256": "d2b2dd5b4fdd20cca60a3f048a933724c31846c4d7c426d10c6b0b5da6c3b2b7",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingCasCP12.java",
       "rationale": "REV24 W06 Page immutable training input verification and coalesce original declarations for pristine training databases only",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "7fd57ab1ba13833479bbe005157361c3166d7be9c1af1e9cd1c7bc252a2b1cd1",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingEvidenceR24.java",
+      "rationale": "REV24 W06 Separate durable numerical slices from validation scores, selected optimizer steps, publication and witnessed predraw use",
       "reviewer": "Codex REV24"
     },
     {
@@ -6018,11 +6036,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9ee4ebf32febec1c1b0cb35dc9101845cd6b64081cc226ef77d8750b70ccaf3c",
+      "after_sha256": "0d0aa98c2f10983d40bd2ac38da10950daa0dd6c466ecaf0aa9349fabdb4b959",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
-      "rationale": "REV24 W06 Rebuild AtomNet from immutable as-of rows and publish ten indexed samples with source clock, optimizer and replay in one fenced generation",
+      "rationale": "REV24 W06 Separate durable numerical slices from validation scores, selected optimizer steps, publication and witnessed predraw use",
       "reviewer": "Codex REV24"
     },
     {
@@ -7322,7 +7340,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "cf41345d3c252e1e974a89fd996ca9fbab390a1fa191693fc4752c08e07e93db",
+  "current_controlled_roles_sha256": "a7b291127cc511c1c3b9b0f7c6148441a4d2aaa2e904e383646b4476fe67aab8",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -11038,11 +11056,17 @@
       "rationale": "REV24 W06 Remove five unsupported bridge invocations and attach the typed R958 frozen profile to a single replay-safe CP12 feedback writer",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingEvidenceR24.java",
+      "rationale": "REV24 W06 Separate durable numerical slices from validation scores, selected optimizer steps, publication and witnessed predraw use",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "ac78a47906d60056dec7b54405b7efe44ea0bd3e66dd5b71131efa6f754e4a5b",
+  "reviewed_input_provenance_sha256": "086f12a1c489b37d0afe57c432716f0017d41a29dffdbf5aad41e3e8382a680a",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

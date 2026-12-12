@@ -83,8 +83,28 @@ public final class ResearchVisualRepositoryR82 {
     private static ResearchVisualDataR82.Point point(String label,double value,long n,String detail){return new ResearchVisualDataR82.Point(label,value,Double.NaN,Double.NaN,n,detail);}
     private static ResearchVisualDataR82.Panel training(Context x){
         List<ResearchVisualDataR82.Point>p=new ArrayList<ResearchVisualDataR82.Point>();
-        try(Cursor c=x.query("SELECT target_issue,numeric_updates,payload_hash,artifact_hash FROM r952_artifact WHERE candidate_id=? AND target_issue<=? ORDER BY target_issue DESC,artifact_hash LIMIT 120",new String[]{x.learner,x.asOf})){while(c.moveToNext()){x.check();p.add(point(c.getString(0),c.getLong(1),c.getLong(1),"learner="+x.learner+"；model_hash="+c.getString(2)+"；artifact="+c.getString(3)+"；这是累计参数更新数，不是胜率或资格。"));}}
-        Collections.reverse(p);return panel("deep","训练参数更新","BAR","r952_artifact","最近120个产物","READY","每点使用独立模型版本，跨版本不连线；无产物即空态。",p,Collections.<ResearchVisualDataR82.Edge>emptyList());
+        // Development steps are a per-artifact measure. The old cumulative
+        // streaming counter is deliberately confined to its own lineage.
+        try(Cursor c=x.query("SELECT a.target_issue,f.gradient_steps,a.payload_hash,a.artifact_hash,f.kind,"
+                +"f.train_n,f.epochs,f.selected_steps,f.weights_changed,f.receipt,f.trained_until"
+                +" FROM r952_artifact a JOIN r24_fit_evidence f ON f.artifact=a.artifact_hash AND f.candidate=a.candidate_id"
+                +" AND f.receipt=a.development_receipt_hash AND f.model=a.payload_hash AND f.role='DEVELOPMENT'"
+                +" JOIN research_development_receipt_v2 d ON d.artifact_hash=f.artifact AND d.receipt_hash=f.receipt"
+                +" AND d.protocol_hash=f.protocol WHERE a.candidate_id=? AND a.target_issue<=? AND f.trained_until<=?"
+                +" AND f.kind IN ('SOFTMAX_LINEAR','OVR_LOGISTIC','MLP_D32_16_10')"
+                +" ORDER BY a.target_issue DESC,a.artifact_hash LIMIT 120",new String[]{x.learner,x.asOf,x.asOf})){
+            while(c.moveToNext()){
+                x.check();
+                p.add(point(c.getString(0),c.getLong(1),c.getLong(5),c.getString(4)+" 开发轮次 "+c.getInt(6)
+                        +"，入选步 "+(c.isNull(7)?"未知":c.getString(7))+"，权重变化 "+c.getInt(8)
+                        +"，训练截至 "+c.getString(10)+"，学习器 "+x.learner+"，模型 "+c.getString(2)
+                        +"，产物 "+c.getString(3)+"，回执 "+c.getString(9)));
+            }
+        }
+        Collections.reverse(p);
+        return panel("deep","开发梯度步","BAR","r24_fit_evidence","最近120个已核验的梯度模型","READY",
+                p.isEmpty()?"截至所选期号没有可核验的开发梯度模型。":"每个柱形对应一个模型版本，单列该版本的实际梯度步。",
+                p,Collections.<ResearchVisualDataR82.Edge>emptyList());
     }
     private static ResearchVisualDataR82.Panel calibration(Context x){
         List<ResearchVisualDataR82.Point>p=new ArrayList<ResearchVisualDataR82.Point>();String note="旧模型仅有箱计数时画BAR；原始均值/命中/Wilson齐备才画可靠度。";String status="READY",kind="BAR";

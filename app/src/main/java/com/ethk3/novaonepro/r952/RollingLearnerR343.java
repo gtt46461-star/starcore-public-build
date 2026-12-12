@@ -26,6 +26,7 @@ public final class RollingLearnerR343 {
     public static void schema(SQLiteDatabase db){
         need(db.inTransaction(),"ROLLING_SCHEMA_TX");
         db.execSQL("CREATE TABLE IF NOT EXISTS "+EVENT+"(target_issue TEXT PRIMARY KEY,draw_hash TEXT NOT NULL,settlement_hash TEXT NOT NULL,completed_at INTEGER NOT NULL,receipt_hash TEXT NOT NULL UNIQUE)");
+        if(OnlineStreamR24.installed(db))OnlineStreamR24.calendar(db);
         db.execSQL("CREATE TABLE IF NOT EXISTS "+HEAD+"(candidate_id TEXT PRIMARY KEY REFERENCES r952_candidate(candidate_id),version_id TEXT NOT NULL DEFAULT '',through_issue TEXT NOT NULL DEFAULT '',model_hash TEXT NOT NULL DEFAULT '',generation INTEGER NOT NULL DEFAULT 0,last_reason TEXT NOT NULL DEFAULT '',updated_at INTEGER NOT NULL)");
         db.execSQL("CREATE TABLE IF NOT EXISTS "+VERSION+"(version_id TEXT PRIMARY KEY,candidate_id TEXT NOT NULL REFERENCES r952_candidate(candidate_id),predecessor TEXT NOT NULL,cutoff_issue TEXT NOT NULL,input_first_issue TEXT NOT NULL,ast_hash TEXT NOT NULL,protocol_hash TEXT NOT NULL UNIQUE,protocol_json TEXT NOT NULL,input_hash TEXT NOT NULL,input_bytes INTEGER NOT NULL CHECK(input_bytes BETWEEN 1 AND 524288),input_blob BLOB,train_n INTEGER NOT NULL CHECK(train_n BETWEEN 300 AND 1200),train_first TEXT NOT NULL,train_last TEXT NOT NULL,validation_first TEXT NOT NULL,validation_last TEXT NOT NULL,seed INTEGER NOT NULL,state TEXT NOT NULL CHECK(state IN('FEATURES','TRAINING','COMPLETE','FAILED','DEPENDENCY_GAP')),next_index INTEGER NOT NULL DEFAULT 0 CHECK(next_index BETWEEN 0 AND 1320),prefix_hash TEXT NOT NULL,checkpoint BLOB CHECK(checkpoint IS NULL OR length(checkpoint)<=262144),checkpoint_hash TEXT NOT NULL DEFAULT '',checkpoint_generation INTEGER NOT NULL DEFAULT 0,model_payload TEXT NOT NULL DEFAULT '' CHECK(length(CAST(model_payload AS BLOB))<=1048576),model_hash TEXT NOT NULL DEFAULT '',receipt_json TEXT NOT NULL DEFAULT '',receipt_hash TEXT NOT NULL DEFAULT '',optimizer_steps INTEGER NOT NULL DEFAULT 0,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL,UNIQUE(candidate_id,cutoff_issue),CHECK(validation_last=cutoff_issue))");
         db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS r343_rolling_one_active ON "+VERSION+"(candidate_id) WHERE state IN('FEATURES','TRAINING')");
@@ -304,6 +305,9 @@ public final class RollingLearnerR343 {
             try(ResearchTrainingHookRegistryR952.PreparedNumericsCP9 numerical=ResearchTrainingHookRegistryR952.prepareNumericsCP9(dataset,v.checkpoint,computeUntil,RuntimeMemoryGuardR811.algorithmModelBudget(),lease.cursor,v.checkpointHash)){
                 final byte[] checkpoint=numerical.checkpoint();final boolean complete=numerical.complete();
                 final String queueCursor=numerical.queueCursor(),checkpointHash=numerical.checkpointHash;
+                if(!complete&&checkpointHash.equals(v.checkpointHash))
+                    throw new DevelopmentProductionCP12.Wait("UNCHANGED_NUMERICAL_STATE");
+                final TrainingEvidenceR24.Fit fit;
                 String receiptJson="",receiptHash="",modelPayload="",modelHash="";
                 if(complete){Map<String,Object> receipt=new TreeMap<>();receipt.put("revision","R343_ROLLING_DEV_RESULT_1");receipt.put("version",v.id);receipt.put("candidate",v.candidate);receipt.put("protocol",v.protocolHash);receipt.put("input",v.inputHash);receipt.put("ast",v.astHash);receipt.put("cutoff",v.cutoff);receipt.put("trainN",v.trainN);receipt.put("validationN",120);receipt.put("optimizerSteps",numerical.optimizerSteps());receipt.put("epochs",numerical.epochsExecuted());receipt.put("ce",Double.toHexString(numerical.validationCE()));receipt.put("brier",Double.toHexString(numerical.validationBrier()));receipt.put("predictionHash",numerical.orderedPredictionHash());receipt.put("changeKind",ast.graphSpec.modelKind==ModelKind.FIXED_GRAPH?"STATE_REFRESH":"NUMERICAL_UPDATE");receipt.put("newStrategyCount",0);receipt.put("formalFutureCount",0);receipt.put("realAuthority",false);
                     CandidateCompilerR952.Model provisional=numerical.model(ZERO);
@@ -311,7 +315,7 @@ public final class RollingLearnerR343 {
                     receipt.put("manifestHash",ast.graphSpec.manifest.hash);receipt.put("weightsHash",FrozenCandidateAdapterR958.developmentWeightsHashCP8(provisional));
                     receipt.put("trainFirst",protocol.get("trainFirst"));receipt.put("trainLast",protocol.get("trainLast"));receipt.put("validationFirst",v.firstValidation);receipt.put("validationLast",v.cutoff);
                     receipt.put("canonicalRangeHash",protocol.get("canonicalRangeHash"));receipt.put("selectedEpoch",numerical.selectedEpoch()+1);receipt.put("codeRevision",TrainingCodeIdentityR964.SHA256);
-                    receiptJson=StrictCanonicalJson.writeContext(receipt);receiptHash=V51ChecksumEngine.sha256(receiptJson);CandidateCompilerR952.Model model=numerical.model(receiptHash);modelPayload=model.payload();modelHash=model.hash();}
+                    receiptJson=StrictCanonicalJson.writeContext(receipt);receiptHash=V51ChecksumEngine.sha256(receiptJson);CandidateCompilerR952.Model model=numerical.model(receiptHash);modelPayload=model.payload();modelHash=model.hash();fit=numerical.evidence(model);}else fit=null;
                 final String resultJson=receiptJson,resultHash=receiptHash,payload=modelPayload,hash=modelHash;final long steps=numerical.optimizerSteps();
                 final long verifiedSourceEpoch=complete?verifySourceR343(store.readable(),protocol):-1;
                 return Boolean.TRUE.equals(store.coordinatorForResearchR952().runAtomicWrite("R343_ROLLING_NUMERICS",db->{
@@ -320,6 +324,8 @@ public final class RollingLearnerR343 {
                     if(waiting.isEmpty()&&complete)waiting=RollingDutyR24.beforeCommit(db,v.id);
                     if(!waiting.isEmpty())return waitWithinR343(db,lease,waiting);
                     long now=System.currentTimeMillis();
+                    numerical.progress.insert(db,lease,v.checkpointHash,checkpointHash,now);
+                    if(complete)fit.commit(db,v.id,v.candidate,TrainingEvidenceR24.ROLL,v.protocolHash,resultHash,hash,now);
                     db.execSQL("UPDATE "+VERSION+" SET checkpoint=?,checkpoint_hash=?,checkpoint_generation=?,model_payload=?,model_hash=?,receipt_json=?,receipt_hash=?,optimizer_steps=?,state=?,updated_at=? WHERE version_id=? AND checkpoint_hash=? AND checkpoint_generation=?",new Object[]{checkpoint,checkpointHash,lease.generation,payload,hash,resultJson,resultHash,steps,complete?"COMPLETE":"TRAINING",now,v.id,v.checkpointHash,v.generation});need(changes(db)==1,"ROLLING_NUMERIC_CAS");
                     if(!complete){need(ResearchTaskQueueR967.yield(db,lease,queueCursor,"ROLLING_NUMERICAL_SLICE",250),"ROLLING_NUMERIC_QUEUE");return true;}
                     db.execSQL("UPDATE "+HEAD+" SET version_id=?,through_issue=?,model_hash=?,generation=generation+1,last_reason='',updated_at=? WHERE candidate_id=? AND version_id=?",new Object[]{v.id,v.cutoff,hash,now,v.candidate,v.predecessor});need(changes(db)==1,"ROLLING_HEAD_PREDECESSOR_CAS");

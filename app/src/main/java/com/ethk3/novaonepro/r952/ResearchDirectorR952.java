@@ -493,7 +493,13 @@ public final class ResearchDirectorR952 {
         }
         if(!checkpointHash.equals(batch.oldCheckpointHash)||checkpointGeneration!=batch.oldCheckpointGeneration)
             throw new IllegalStateException("CHECKPOINT_PREDECESSOR_CAS");
+        if(!batch.complete&&!checkpointHash.isEmpty()&&checkpointHash.equals(batch.newCheckpointHash)){
+            if(!ResearchTaskQueueR967.yield(db,lease,lease.cursor,"UNCHANGED_NUMERICAL_STATE",250))
+                throw new IllegalStateException("CHECKPOINT_QUEUE_CAS");
+            return "NO_NUMERICAL_PROGRESS";
+        }
         long now=System.currentTimeMillis();
+        batch.progress.insert(db,lease,checkpointHash,batch.newCheckpointHash,now);
         if(!batch.complete){
             if(checkpointHash.isEmpty())db.execSQL("INSERT INTO research_task_checkpoint_v2(task_id,input_hash,model_hash,phase,cursor,partial_payload,payload_hash,lease_generation,updated_at) VALUES(?,?,?,?,?,?,?,?,?)",new Object[]{lease.id,lease.inputHash,batch.modelHash,batch.phase,batch.rowCursor,batch.checkpoint(),batch.newCheckpointHash,lease.generation,now});
             else {
@@ -509,6 +515,7 @@ public final class ResearchDirectorR952 {
         db.execSQL("INSERT INTO r952_artifact(artifact_hash,candidate_id,parent_hash,target_issue,delivery_hash,payload_hash,created_at,model_payload,numeric_updates,training_kind,development_receipt_hash,development_sample_n,validation_sample_n,validation_pass,validation_hash) VALUES(?,?,'',?,?,?,?,?,?,'DEVELOPMENT_AST3',?,?,120,1,?)",new Object[]{artifact,lease.candidate,batch.validationLast,delivery,batch.modelHash,now,batch.modelPayload,batch.trainN,batch.receiptHash,batch.trainN,batch.validationHash});
         RetentionArtifactIdentityCP12.register(db,artifact);
         db.execSQL("INSERT INTO research_development_receipt_v2(receipt_hash,artifact_hash,protocol_hash,validation_hash,receipt_json,validation_json,created_at) VALUES(?,?,?,?,?,?,?)",new Object[]{batch.receiptHash,artifact,batch.protocolHash,batch.validationHash,batch.receiptJson,batch.validationJson,now});
+        batch.fit.commit(db,artifact,lease.candidate,TrainingEvidenceR24.DEV,batch.protocolHash,batch.receiptHash,batch.modelHash,now);
         OnlineStreamR24.remember(db,batch.online,artifact);
         LearningCursorR952.advance(db,"R952:"+lease.candidate,batch.validationLast,artifact,delivery);
         ResearchTaskQueueR967.complete(db,lease,artifact);

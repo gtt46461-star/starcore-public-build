@@ -21,28 +21,40 @@ public class HistoryContinuationR24AndroidTest {
     private static int count(SQLiteDatabase db,String table){
         try(Cursor c=db.rawQuery("SELECT count(*) FROM "+table,null)){assertTrue(c.moveToFirst());return c.getInt(0);}
     }
-    private static Models.Draw fixture(int i,long first){
+    private static Models.Draw fixture(int i,long first,int total){
+        if(total==1050){
+            long ordinal=TargetIssueResolver.sequenceOrdinalSU1("202611270001");
+            Models.Draw d=R343TrainingNativeTest.draw(TargetIssueResolver.fromSequenceOrdinalSU1(ordinal+i-1),i-1);
+            d.openTime=first+(i-1)*60000L;d.fetchTime=d.openTime+100;
+            return d;
+        }
         Models.Draw d=new Models.Draw();
         d.issue=String.format(Locale.ROOT,"20261125%04d",i);
         d.openTime=first+(i-1)*60000L;d.fetchTime=d.openTime+100;
         for(int j=0;j<10;j++)d.numbers[j]=1+(i+j)%10;
         return d;
     }
-    private static long verify(SQLiteDatabase db,int total){
+    private static long verify(SQLiteDatabase db,int expected,int total){
         long first=0;int n=0;
         try(Cursor c=db.rawQuery("SELECT d.issue,d.open_time,d.draw_hash_v2,d.dirty,a.canonical_draw_hash,a.status"
                 +" FROM draws d LEFT JOIN "+DbHelper.TABLE_R811_DRAW_CANONICAL+" a ON a.target_issue=d.issue ORDER BY d.issue",null)){
             while(c.moveToNext()){
                 if(n==0)first=c.getLong(1);
-                Models.Draw d=fixture(++n,first);
+                Models.Draw d=fixture(++n,first,total);
                 assertEquals(d.issue,c.getString(0));assertEquals(d.openTime,c.getLong(1));assertEquals(0,c.getInt(3));
                 assertEquals(DrawHashR36.sha256V2(d),c.getString(2));assertEquals(c.getString(2),c.getString(4));
                 assertEquals("CONFIRMED_CANONICAL_DRAW",c.getString(5));
             }
         }
-        assertEquals(total,n);return first;
+        assertEquals(expected,n);return first;
     }
     @Test public void originalHistoryReceiptAndOnlyTheMissingSuffix(){
+        recover(520);
+    }
+    @Test public void interruptedLinearRegistrationFromItsOwnCommittedPrefix(){
+        recover(1050);
+    }
+    private static void recover(int total){
         Context app=ApplicationProvider.getApplicationContext();
         org.junit.Assume.assumeTrue(app.getDatabasePath(AppConfig.DB_NAME).getPath().contains("/r30-instrumentation/"));
         DbStore store=R343TrainingNativeTest.open(app);
@@ -50,13 +62,13 @@ public class HistoryContinuationR24AndroidTest {
         try{
             SQLiteDatabase db=store.readable();
             int previous=count(db,"draws");
-            org.junit.Assume.assumeTrue(previous>0&&previous<520&&AtomCatalogImportCP12.completeCP12(db));
-            long first=verify(db,previous);
+            org.junit.Assume.assumeTrue(previous>0&&previous<total&&AtomCatalogImportCP12.completeCP12(db));
+            long first=verify(db,previous,total);
             ArrayList<Models.Draw> rest=new ArrayList<>();
-            for(int i=previous+1;i<=520;i++)rest.add(fixture(i,first));
+            for(int i=previous+1;i<=total;i++)rest.add(fixture(i,first,total));
             Log.i("R24_RESUME_HISTORY","before="+previous+" remaining="+rest.size());
-            assertEquals(520-previous,store.saveDraws(rest));
-            assertEquals(first,verify(db,520));
+            assertEquals(total-previous,total==1050?R344B05CheckpointNativeTest.saveHistory(store,rest):store.saveDraws(rest));
+            assertEquals(first,verify(db,total,total));
             Log.i("R24_RESUME_HISTORY","after="+count(db,"draws")+" elapsed="+(SystemClock.elapsedRealtime()-start));
             while(WriterHoldFaultsR31.deferResearch()){
                 WriterHoldFaultsR31.drainControlSliceR32(store);
@@ -65,7 +77,7 @@ public class HistoryContinuationR24AndroidTest {
         }finally{store.close();}
         DbStore reopened=R343TrainingNativeTest.open(app);
         try{
-            assertTrue(verify(reopened.readable(),520)>0);
+            assertTrue(verify(reopened.readable(),total,total)>0);
             assertEquals(0,count(reopened.readable(),ResearchEvaluationRunR967.EVAL));
             assertEquals(0,count(reopened.readable(),"r952_artifact"));
         }finally{reopened.close();}

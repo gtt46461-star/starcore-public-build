@@ -375,6 +375,7 @@ public final class RollingFrozenPublisherR343 {
         db.execSQL("INSERT INTO "+ResearchEvaluationRunR967.EVAL+"(candidate_id,learner_id,ast,model_payload,structural_hash,model_hash,trained_until_issue,created_issue,source_artifact,created_at,run_hash,rule_hash,integrity_epoch,update_endpoint) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,0)",new Object[]{p.id,v.candidate,p.ast.canonical,v.modelPayload,p.structure,v.modelHash,v.cutoff,p.target,p.artifact,now,p.run,TrainingCodeIdentityR964.SHA256,p.epoch});
         db.execSQL("INSERT INTO "+TABLE+" VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",new Object[]{v.version,p.id,p.run,v.candidate,p.target,v.astHash,TrainingCodeIdentityR964.SHA256,v.trainN,p.artifact,ResearchEvaluationRunR967.SPLIT,p.epoch,v.modelHash,p.model.modern().normalizerHash,p.ast.graphSpec.manifest.hash,v.protocolHash,v.inputHash,v.receiptHash,v.checkpointHash,v.prefix,p.json,p.hash,now});
         ResearchEvaluationRunR967.initializeRollingFrozenLifecycleR343(db,p.id);
+        TrainingEvidenceR24.publish(db,v.version,p.id,v.modelHash,p.target,p.artifact);
         LongSummaryBindingsR80.registerFrozenSourcesR81(db,p.structure,p.sources.epochs);
         MatrixSourceRouterCP12.registerFrozenPolicyMatricesCP12(db,p.structure);
         MatrixSourceRouterCP12.registerFrozenAtomStudiesCP12(db,p.structure,p.ast,p.model);

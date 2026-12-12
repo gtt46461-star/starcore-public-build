@@ -152,7 +152,7 @@ public final class ResearchPageRepositoryR952 {
         check(cancel);long before=dataVersion(db,cancel);ResearchSnapshotFileR82.Handle finished=null;
         try(ResearchSnapshotFileR82.Writer writer=new ResearchSnapshotFileR82.Writer(cacheDir,new ResearchSnapshotFileR82.Cancellation(){public void check(){ResearchPageRepositoryR952.check(cancel);}})){
             String issue="",previousPage="",previousKey="";
-            try(Cursor c=db.rawQuery(sql(),null,cancel)){
+            try(Cursor c=db.rawQuery(sql(TrainingEvidenceR24.installed(db)),null,cancel)){
                 while(c.moveToNext()){
                     check(cancel);String page=safe(c.getString(0)),key=safe(c.getString(1));
                     if(page.equals(previousPage)&&compareBinary(key,previousKey)<=0)throw new IllegalStateException("SNAPSHOT_NON_UNIQUE_OR_UNSORTED_KEY");
@@ -173,10 +173,22 @@ public final class ResearchPageRepositoryR952 {
         }
     }
     /** One SELECT fixes all four pages at the same SQLite read snapshot; no schema or counter writes. */
-    public static String sql(){return
+    public static String sql(){return sql(false);}
+    static String sql(boolean fit){
+        String activity=fit?
+                "CASE WHEN f.kind='FIXED_GRAPH' THEN '固定图验证命中 '||f.hits||'/'||f.validation_n"
+                +" WHEN f.kind='HISTOGRAM_TREE' THEN '树分裂 '||f.tree_splits"
+                +" WHEN f.kind='EXPERT_HEDGE' THEN '教师更新 '||f.teacher_steps"
+                +" WHEN f.kind IS NOT NULL THEN '梯度步 '||f.gradient_steps||'，入选步 '||coalesce(f.selected_steps,'未知')"
+                +" WHEN a.training_kind='LEGACY_ONLINE' THEN '旧在线流累计 '||a.numeric_updates"
+                +" ELSE '优化步未核验' END":
+                "'旧版原字段 '||COALESCE(a.numeric_updates,'未知')";
+        return
         "SELECT * FROM (SELECT 'meta' page,COALESCE(MAX(issue),'') item_key,'快照期号' title,'' detail FROM "+DbHelper.TABLE_DRAWS+" WHERE dirty=0"
         +" UNION ALL SELECT 'deep','algorithm:'||genome_id,display_name_zh,'状态：'||status||char(10)||'历史训练样本：'||dev_n||'；在线更新：'||state_updates||'；Future：'||future_n||char(10)||'训练截至：'||trained_until_issue||'；Future截至：'||future_last_issue||char(10)||'HR：'||CASE WHEN future_n>0 THEN CAST(future_hit_rate AS TEXT) ELSE '未建立' END||'；Brier：'||CASE WHEN future_n>0 AND future_brier>=0 AND future_brier<1 THEN CAST(future_brier AS TEXT) ELSE '未建立/未通过' END||'；ECE：'||CASE WHEN future_n>0 AND future_ece>=0 AND future_ece<1 THEN CAST(future_ece AS TEXT) ELSE '未建立/未通过' END||char(10)||'配对样本：'||paired_mainline_n||'；阻断原因：'||lifecycle_reason||char(10)||'机制：'||mechanism_spec_zh||char(10)||'程序：'||genome_spec FROM "+DbHelper.TABLE_R908_ALGORITHM_GENOME
-        +" UNION ALL SELECT 'deep','numeric:'||c.candidate_id,'数值学习器 '||c.candidate_id,'状态：'||c.state||'；Future：'||c.future_n||'；参数更新：'||COALESCE(a.numeric_updates,0)||char(10)||'训练截至：'||COALESCE(l.trained_until_issue,'未训练')||char(10)||'模型哈希：'||COALESCE(a.payload_hash,'未建立')||char(10)||'程序：'||c.ast||char(10)||'在线训练与封存评价分账；训练次数不等于证书。' FROM r952_candidate c LEFT JOIN r952_learning_cursor l ON l.consumer_id='R952:'||c.candidate_id LEFT JOIN r952_artifact a ON a.artifact_hash=l.artifact_hash"
+        +" UNION ALL SELECT 'deep','numeric:'||c.candidate_id,'数值学习器 '||c.candidate_id,'状态：'||c.state||'；Future：'||c.future_n||'；'||("+activity+")||char(10)||'训练截至：'||COALESCE(l.trained_until_issue,'未训练')||char(10)||'模型哈希：'||COALESCE(a.payload_hash,'未建立')||char(10)||'程序：'||c.ast||char(10)||'在线训练与封存评价分账；训练次数不等于证书。' FROM r952_candidate c LEFT JOIN r952_learning_cursor l ON l.consumer_id='R952:'||c.candidate_id LEFT JOIN r952_artifact a ON a.artifact_hash=l.artifact_hash"
+        +(fit?" LEFT JOIN "+TrainingEvidenceR24.FIT+" f ON f.artifact=a.artifact_hash AND f.candidate=c.candidate_id"
+                +" AND f.model=a.payload_hash AND f.receipt=a.development_receipt_hash AND f.role='DEVELOPMENT' ":"")
         +" UNION ALL SELECT 'evolution','state:'||candidate_key,candidate_key,'状态：'||state||'；Future/配对：'||future_n||'/'||paired_n||char(10)||'最近期号：'||last_issue||char(10)||'阻断/迁移原因：'||reason||char(10)||'证据：'||evidence_hash FROM "+ResearchLifecycleR932.TABLE
         +" UNION ALL SELECT 'evolution','certificate:'||candidate_key||':'||certificate_hash,'证书 '||candidate_id,'层级：'||level||'；状态：'||state||'；权重上限：'||maximum_weight||char(10)||'有效期：'||valid_from_issue||'—'||valid_until_issue||char(10)||'原因：'||reason||char(10)||'证书：'||certificate_hash FROM "+ResearchPlatformStoreR929.TABLE_CERTIFICATE
         +" UNION ALL SELECT 'evolution','applied:'||target_issue||':'||record_hash,'主链应用 '||target_issue,'算法：'||candidate_name||'；采用：'||applied||'；权重：'||influence_weight||char(10)||'状态：'||status||char(10)||'证据：'||evidence_hash FROM (SELECT * FROM "+ResearchMainlineContributionAuditR922.TABLE+" ORDER BY target_issue DESC,record_hash DESC LIMIT 30)"

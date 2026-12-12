@@ -34,12 +34,13 @@ public final class ResearchTrainingHookRegistryR952 {
         public final DevelopmentTrainerCP9.Dataset dataset;
         private final DevelopmentTrainerCP9.State state;
         public final String checkpointHash;
+        final TrainingEvidenceR24.Slice progress;
         private final byte[] bytes;
         private final MemoryBudgetCP4.Lease reservation;
         private boolean closed;
         private PreparedNumericsCP9(DevelopmentTrainerCP9.Dataset d,DevelopmentTrainerCP9.State s,
-                byte[] checkpoint,MemoryBudgetCP4.Lease reservation) {
-            dataset=d;state=s;bytes=checkpoint;this.reservation=reservation;
+                byte[] checkpoint,MemoryBudgetCP4.Lease reservation,TrainingEvidenceR24.Slice work) {
+            dataset=d;state=s;bytes=checkpoint;this.reservation=reservation;progress=work;
             try {byte[] digest=java.security.MessageDigest.getInstance("SHA-256").digest(bytes);
                 StringBuilder out=new StringBuilder(64);for(byte b:digest)out.append(Character.forDigit((b&255)>>>4,16)).append(Character.forDigit(b&15,16));checkpointHash=out.toString();
             }catch(java.security.NoSuchAlgorithmException e){throw new AssertionError(e);}
@@ -55,6 +56,9 @@ public final class ResearchTrainingHookRegistryR952 {
         public synchronized byte[] checkpoint(){requireOpen();return bytes.clone();}
         public synchronized String queueCursor(){requireOpen();return state.phase().name()+"|"+state.epoch()+"|"+state.rowCursor()+"|"+checkpointHash;}
         public synchronized CandidateCompilerR952.Model model(String receiptHash){requireOpen();return DevelopmentTrainerCP9.finish(dataset,state,receiptHash);}
+        synchronized TrainingEvidenceR24.Fit evidence(CandidateCompilerR952.Model model){
+            requireOpen();return new TrainingEvidenceR24.Fit(dataset,state,model);
+        }
         private void requireOpen(){if(closed)throw new IllegalStateException("TRAIN_SLICE_CLOSED");}
         public synchronized void close(){if(!closed){closed=true;reservation.close();}}
     }
@@ -71,13 +75,21 @@ public final class ResearchTrainingHookRegistryR952 {
         try {
             DevelopmentTrainerCP9.State state=previousCheckpoint==null?DevelopmentTrainerCP9.start(dataset):DevelopmentTrainerCP9.restore(dataset,previousCheckpoint);
             if(previousCheckpoint!=null&&expectedCursor!=null&&!expectedCursor.equals(state.phase().name()+"|"+state.epoch()+"|"+state.rowCursor()+"|"+expectedHash))throw new IllegalArgumentException("TRAIN_CHECKPOINT_QUEUE_CURSOR");
+            String initial=state.progressR24(dataset.trainN);
+            long start=System.nanoTime(),priorSteps=state.optimizerSteps();
+            int executed=0;
             while(!state.complete()&&System.nanoTime()<deadlineNs) {
                 try {com.ethk3.novaonepro.ResearchWorkBudgetR927.checkpoint();}
                 catch(com.ethk3.novaonepro.ResearchWorkBudgetR927.Yield yielded){break;}
-                DevelopmentTrainerCP9.step(dataset,state);
+                if(DevelopmentTrainerCP9.step(dataset,state))executed++;else break;
             }
+            if(executed==0&&!state.complete())throw new DevelopmentProductionCP12.Wait("TIME_BUDGET_EXCEEDED");
+            TrainingEvidenceR24.Slice progress=new TrainingEvidenceR24.Slice(initial,state.progressR24(dataset.trainN),
+                    priorSteps,state.optimizerSteps(),executed,System.nanoTime()-start,state.complete());
             byte[] bytes=DevelopmentTrainerCP9.checkpoint(dataset,state);
-            return new PreparedNumericsCP9(dataset,state,bytes,reservation);
+            if(!state.complete()&&java.util.Arrays.equals(bytes,previousCheckpoint))
+                throw new DevelopmentProductionCP12.Wait("UNCHANGED_NUMERICAL_STATE");
+            return new PreparedNumericsCP9(dataset,state,bytes,reservation,progress);
         }catch(RuntimeException|Error e){reservation.close();throw e;}
     }
 
@@ -91,6 +103,8 @@ public final class ResearchTrainingHookRegistryR952 {
         public final String modelPayload,modelHash,receiptJson,receiptHash,validationJson,validationHash;
         public final String validationFirst,validationLast;
         final OnlineStateR24.Seed online;
+        final TrainingEvidenceR24.Fit fit;
+        final TrainingEvidenceR24.Slice progress;
         private final byte[] bytes;
         private DevelopmentBatchCP11(com.ethk3.novaonepro.ResearchTaskQueueR967.Lease task,
                 CandidateAstR952 ast,PreparedNumericsCP9 n,String previousHash,long previousGeneration,
@@ -109,7 +123,8 @@ public final class ResearchTrainingHookRegistryR952 {
             oldCheckpointGeneration=previousGeneration;bytes=n.checkpoint();newCheckpointHash=n.checkpointHash;
             phase=n.state.phase().name();rowCursor=n.state.rowCursor();queueCursor=n.queueCursor();
             complete=n.complete();trainN=n.dataset.trainN;validationFirst=firstValidation;validationLast=lastValidation;
-            if(!complete){online=null;modelPayload=receiptJson=receiptHash=validationJson=validationHash="";modelHash=newCheckpointHash;return;}
+            progress=n.progress;
+            if(!complete){fit=null;online=null;modelPayload=receiptJson=receiptHash=validationJson=validationHash="";modelHash=newCheckpointHash;return;}
             CandidateCompilerR952.Model provisional=n.model(String.join("",java.util.Collections.nCopies(64,"0")));
             if(provisional.modern().kind!=ast.graphSpec.modelKind||provisional.modern().family!=ast.family)
                 throw new IllegalArgumentException("TRAIN_BATCH_MODEL_AST");
@@ -129,6 +144,7 @@ public final class ResearchTrainingHookRegistryR952 {
             r.put("weightsHash",weights);r.put("validationHash",validationHash);
             receiptJson=StrictCanonicalJson.writeContext(r);receiptHash=com.ethk3.novaonepro.V51ChecksumEngine.sha256(receiptJson);
             CandidateCompilerR952.Model model=n.model(receiptHash);modelPayload=model.payload();modelHash=model.hash();
+            fit=n.evidence(model);
             online=OnlineStateR24.seed(model,DevelopmentTrainerCP9.selectR24(n.dataset,n.state,model.modern()),
                     task.candidate,protocolHash,astHash,validationHash,ast.position);
             if(!Double.isFinite(n.validationCE())||!Double.isFinite(n.validationBrier())
@@ -187,6 +203,10 @@ public final class ResearchTrainingHookRegistryR952 {
                 DevelopmentBatchCP11 batch=prepareCandidateBatchCP11(store,lease,endNs);
                 if(batch==null){
                     RuntimeCoordinatorR26.observeCommittedDevelopmentR344(lease,"FEATURE_PAGE");
+                    return true;
+                }
+                if(!batch.complete&&!batch.oldCheckpointHash.isEmpty()&&batch.oldCheckpointHash.equals(batch.newCheckpointHash)){
+                    yieldUnchangedCP12(store,lease,"UNCHANGED_NUMERICAL_STATE",250);
                     return true;
                 }
                 TrainingPagesR24.commitBatch(store,lease,batch);

@@ -55,6 +55,11 @@ public final class OnlineStreamR24 {
         }
         db.execSQL("CREATE TRIGGER IF NOT EXISTS r24_dev_head_identity BEFORE UPDATE OF stream,frozen_id,first_issue ON "+HEAD+
                 " BEGIN SELECT RAISE(ABORT,'R24_DEV_BASE_IMMUTABLE'); END");
+        try(Cursor c=db.rawQuery("SELECT 1 FROM sqlite_master WHERE name=? AND type='table'",new String[]{EVENT})){
+            if(c.moveToFirst())calendar(db);
+        }
+    }
+    static void calendar(SQLiteDatabase db){
         db.execSQL("CREATE VIEW IF NOT EXISTS r24_dev_calendar AS SELECT b.candidate,h.stream,e.target_issue,"
                 +"h.next_issue,e.receipt_hash,CASE WHEN r.receipt IS NOT NULL THEN r.kind WHEN h.state<>'ACTIVE' THEN h.state "
                 +"WHEN e.target_issue>h.next_issue THEN 'WAIT_EARLIER' WHEN i.frame_hash IS NULL THEN 'HISTORY_NO_PREDRAW' "
@@ -125,6 +130,11 @@ public final class OnlineStreamR24 {
             Snapshot state=read(db,c.getString(0),c.getString(1));
             state.sameInput(f.model.modern());
             return new Forecast(new Frame(state,c.getString(0),target,features,input,record),f.id,input,record,deadline);
+        }catch(IllegalStateException|IllegalArgumentException invalid){
+            // No feature vector is reconstructed later. Leave this development
+            // date without a predraw. A corrupt optimizer cannot veto R958.
+            android.util.Log.w("R24_DEV","Development forecast rejected "+invalid.getClass().getSimpleName());
+            return null;
         }
     }
     /** No extra timing window. A changed head leaves the formal prediction intact.

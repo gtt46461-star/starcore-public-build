@@ -14,7 +14,7 @@ public final class ResearchStageProgressR973 {
     public static void write(SQLiteDatabase db, Writer out) throws IOException {
         out.write("\n【R974逐段执行收据：只读、各查询独立时点、不是整库事务快照】\n");
         out.write("训练续接=" + TrainingContinuationR973.scope() + "\n");
-        readRows(db,out,"R979逐算法训练与真实父代（最多64个）","SELECT c.candidate_id,c.parent_id,c.state,c.future_n,l.trained_until_issue,a.numeric_updates,a.payload_hash FROM r952_candidate c LEFT JOIN r952_learning_cursor l ON l.consumer_id='R952:'||c.candidate_id LEFT JOIN r952_artifact a ON a.artifact_hash=l.artifact_hash ORDER BY c.created_at,c.candidate_id LIMIT 64",64);
+        readRows(db,out,"R979逐算法训练与真实父代（最多64个）","SELECT c.candidate_id,c.parent_id,c.state,c.future_n,l.trained_until_issue,a.training_kind,a.numeric_updates AS legacy_raw_value,a.payload_hash FROM r952_candidate c LEFT JOIN r952_learning_cursor l ON l.consumer_id='R952:'||c.candidate_id LEFT JOIN r952_artifact a ON a.artifact_hash=l.artifact_hash ORDER BY c.created_at,c.candidate_id LIMIT 64",64);
         readRows(db,out,"R979历史开发检查点（训练不等于未来样本）","SELECT state_key,state_value FROM app_state WHERE state_key LIKE 'r979_development_%' OR state_key LIKE 'r959_development_job_%' ORDER BY state_key LIMIT 68",68);
         readRows(db,out,"R979各冻结模型校准状态","SELECT candidate_key,state,captured_n,settled_n,first_issue,study_hash FROM research_candidate_cal_study_r932 WHERE candidate_key LIKE 'algorithm:R958-V%' ORDER BY first_issue DESC LIMIT 32",32);
         read(db,out,"实际原子/时序矩阵/分子特征被模型消费","SELECT target_issue,candidate_id,model_hash,world_input_hash,world_output_hash,prediction_mask,receipt_hash FROM r974_computation_receipt ORDER BY target_issue DESC,candidate_id LIMIT 1");
@@ -23,7 +23,7 @@ public final class ResearchStageProgressR973 {
         out.write("R974：新训练流逐期训练；冻结模型独立逐期评估；旧V2奇偶计划不回写。时序关联矩阵不是干预因果证明。\n");
         read(db,out,"待选模型执行失败与换选原因","SELECT target_issue,candidate_id,certificate_hash,reason FROM r974_prediction_rejection ORDER BY target_issue DESC,recorded_at DESC LIMIT 1");
         read(db,out,"有效开奖","SELECT issue FROM draws WHERE dirty=0 ORDER BY issue DESC LIMIT 1");
-        read(db,out,"实际数值训练提交","SELECT candidate_id,target_issue,artifact_hash,payload_hash,numeric_updates FROM r952_artifact ORDER BY target_issue DESC,candidate_id LIMIT 1");
+        read(db,out,"开发评分、优化步骤与实际调用",com.ethk3.novaonepro.r952.TrainingEvidenceR24.LATEST);
         read(db,out,"训练未完成原因","SELECT candidate_id,target_issue,state,last_error,delivery_hash FROM r952_research_outbox WHERE state NOT IN ('COMPLETED','DEPENDENCY_RETIRED') ORDER BY target_issue,candidate_id LIMIT 1");
         read(db,out,"训练后研究已完成","SELECT candidate_id,target_issue,status,result_hash,last_error FROM v57_research_task_r967 WHERE kind='POST_TRAIN' AND status='COMPLETED' ORDER BY target_issue DESC,candidate_id LIMIT 1");
         read(db,out,"维护研究已完成","SELECT candidate_id,target_issue,status,result_hash,last_error FROM v57_research_task_r967 WHERE kind='MAINTENANCE' AND status='COMPLETED' ORDER BY target_issue DESC,candidate_id LIMIT 1");
@@ -70,7 +70,7 @@ public final class ResearchStageProgressR973 {
 public static void writeSnapshotCP4(com.ethk3.novaonepro.ReportReadContextCP4 report, SQLiteDatabase db, Writer out) throws IOException {
         out.write("\n【R974逐段执行收据：只读、各查询独立时点、不是整库事务快照】\n");
         out.write("训练续接=" + TrainingContinuationR973.scope() + "\n");
-        readRowsSnapshotCP4(report, db,out,"R979逐算法训练与真实父代（最多64个）","SELECT c.candidate_id,c.parent_id,c.state,c.future_n,l.trained_until_issue,a.numeric_updates,a.payload_hash FROM r952_candidate c LEFT JOIN r952_learning_cursor l ON l.consumer_id='R952:'||c.candidate_id LEFT JOIN r952_artifact a ON a.artifact_hash=l.artifact_hash ORDER BY c.created_at,c.candidate_id LIMIT 64",64);
+        readRowsSnapshotCP4(report, db,out,"R979逐算法训练与真实父代（最多64个）","SELECT c.candidate_id,c.parent_id,c.state,c.future_n,l.trained_until_issue,a.training_kind,a.numeric_updates AS legacy_raw_value,a.payload_hash FROM r952_candidate c LEFT JOIN r952_learning_cursor l ON l.consumer_id='R952:'||c.candidate_id LEFT JOIN r952_artifact a ON a.artifact_hash=l.artifact_hash ORDER BY c.created_at,c.candidate_id LIMIT 64",64);
         readRowsSnapshotCP4(report, db,out,"R979历史开发检查点（训练不等于未来样本）","SELECT state_key,state_value FROM app_state WHERE state_key LIKE 'r979_development_%' OR state_key LIKE 'r959_development_job_%' ORDER BY state_key LIMIT 68",68);
         readRowsSnapshotCP4(report, db,out,"R979各冻结模型校准状态","SELECT candidate_key,state,captured_n,settled_n,first_issue,study_hash FROM research_candidate_cal_study_r932 WHERE candidate_key LIKE 'algorithm:R958-V%' ORDER BY first_issue DESC LIMIT 32",32);
         readSnapshotCP4(report, db,out,"实际原子/时序矩阵/分子特征被模型消费","SELECT target_issue,candidate_id,model_hash,world_input_hash,world_output_hash,prediction_mask,receipt_hash FROM r974_computation_receipt ORDER BY target_issue DESC,candidate_id LIMIT 1");
@@ -79,7 +79,7 @@ public static void writeSnapshotCP4(com.ethk3.novaonepro.ReportReadContextCP4 re
         out.write("R974：新训练流逐期训练；冻结模型独立逐期评估；旧V2奇偶计划不回写。时序关联矩阵不是干预因果证明。\n");
         readSnapshotCP4(report, db,out,"待选模型执行失败与换选原因","SELECT target_issue,candidate_id,certificate_hash,reason FROM r974_prediction_rejection ORDER BY target_issue DESC,recorded_at DESC LIMIT 1");
         readSnapshotCP4(report, db,out,"有效开奖","SELECT issue FROM draws WHERE dirty=0 ORDER BY issue DESC LIMIT 1");
-        readSnapshotCP4(report, db,out,"实际数值训练提交","SELECT candidate_id,target_issue,artifact_hash,payload_hash,numeric_updates FROM r952_artifact ORDER BY target_issue DESC,candidate_id LIMIT 1");
+        readSnapshotCP4(report, db,out,"开发评分、优化步骤与实际调用",com.ethk3.novaonepro.r952.TrainingEvidenceR24.LATEST);
         readSnapshotCP4(report, db,out,"训练未完成原因","SELECT candidate_id,target_issue,state,last_error,delivery_hash FROM r952_research_outbox WHERE state NOT IN ('COMPLETED','DEPENDENCY_RETIRED') ORDER BY target_issue,candidate_id LIMIT 1");
         readSnapshotCP4(report, db,out,"训练后研究已完成","SELECT candidate_id,target_issue,status,result_hash,last_error FROM v57_research_task_r967 WHERE kind='POST_TRAIN' AND status='COMPLETED' ORDER BY target_issue DESC,candidate_id LIMIT 1");
         readSnapshotCP4(report, db,out,"维护研究已完成","SELECT candidate_id,target_issue,status,result_hash,last_error FROM v57_research_task_r967 WHERE kind='MAINTENANCE' AND status='COMPLETED' ORDER BY target_issue DESC,candidate_id LIMIT 1");
