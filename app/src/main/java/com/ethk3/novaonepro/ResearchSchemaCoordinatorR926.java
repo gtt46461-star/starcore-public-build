@@ -132,7 +132,9 @@ public final class ResearchSchemaCoordinatorR926 {
                 if (!advanceDomainStrategy(db)) return false;
             }
             SchemaDomainCoordinatorR926.Contract contract = SchemaDomainCoordinatorR926.researchContract();
-            boolean priorDomainReady = SchemaDomainCoordinatorR926.matches(db, contract);
+            String seal=SchemaDomainCoordinatorR926.matchReason(db,contract);
+            boolean priorDomainReady=seal.startsWith("MATCH")||("FINGERPRINT_MISMATCH".equals(seal)
+                    && SchemaDomainCoordinatorR926.recoverFeedbackSealR24(db,contract));
             if (priorDomainReady && extensionReady(db)
                     && LegacySettlementProofR79.ready(db)
                     && SchemaDomainCoordinatorR926.matches(db,SchemaDomainCoordinatorR926.criticalContract())
@@ -293,6 +295,9 @@ public final class ResearchSchemaCoordinatorR926 {
     private static boolean extensionReady(SQLiteDatabase db) {
         return SchemaDomainCoordinatorR926.stepComplete(db,
                 SchemaDomainCoordinatorR926.researchContract(), "R952_EXTENSION")
+                && SchemaDomainCoordinatorR926.stepComplete(db,SchemaDomainCoordinatorR926.researchContract(),
+                        FeedbackCursorR24.INDEX_STEP)
+                && FeedbackCursorR24.exactIndexes(db)
                 && com.ethk3.novaonepro.r952.ResearchMigrationRegistryR952.readyOrderR79(db)
                 && ChampionProbabilityEvidenceR82.installed(db)
                 && com.ethk3.novaonepro.r952.TrainingRecoveryR343.installed(db)

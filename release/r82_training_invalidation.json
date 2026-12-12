@@ -681,11 +681,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "054a2780c6548713f28966e5ffc14d06899b03b97a3ac44a2771d648cd61f452",
+      "after_sha256": "3d55f27edf70313f4df61c38800a4233873a83779f33ac4290ca3a25d0936e2f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FeedbackCursorR24.java",
-      "rationale": "REV24 W06 Resume original CP12 feedback past waiting lifetimes and fence projection, rejection and archive reads by source revision",
+      "rationale": "REV24 W06 Authenticate both additive feedback indexes against the completed research journal and preserve the original seal on rollback",
       "reviewer": "Codex REV24"
     },
     {
@@ -1698,11 +1698,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "01d75922eb34d7a54082757f3efb6942e77cc142e20ec3b352ccbea23ecad717",
+      "after_sha256": "2903010f660ff81226aeb55a992fb0742c16c738df10477aa3692848c502e3ce",
       "before_role": "NUMERIC",
       "before_sha256": "500dc743e129386c416e1759c60799224fad69091080b960dd6b50aa015f5572",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchSchemaCoordinatorR926.java",
-      "rationale": "REV24 W05 Segment streams at unavailable observations, bind legal probe windows, read back pin and cursor, retry only rolled-back cold admission",
+      "rationale": "REV24 W06 Authenticate both additive feedback indexes against the completed research journal and preserve the original seal on rollback",
       "reviewer": "Codex REV24"
     },
     {
@@ -1977,12 +1977,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bb841d476bf37e7d141b9c2969415423fbe4ffb7c2b7f7e4ea7869834332af4f",
+      "after_sha256": "8318bc338db09cfc98958f80604b9267dba0e60c0c6976c3f6d995c244a4040f",
       "before_role": "NUMERIC",
       "before_sha256": "1fe1ae6ad5ec799cea0900ebb828b1dc36cfbcf1c4b12761d753ec91dfcc237c",
       "path": "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java",
-      "rationale": "Recover only meter additions whose exact previous catalogue reproduces the READY seal.",
-      "reviewer": "STARCORE 293 field startup review"
+      "rationale": "REV24 W06 Authenticate both additive feedback indexes against the completed research journal and preserve the original seal on rollback",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -2895,11 +2895,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7e7a26423db452c2d994326caaccc587616fcbf828d0837759e96934e0383562",
+      "after_sha256": "ac709fa5c1dc0fee939feb780672f81fb77ac549bf0be95a4e2f0b9b5478fbbd",
       "before_role": "NUMERIC",
       "before_sha256": "9582b8cb20a7c715bb7adb8da21c7231e7dfb6a2a50d12c8547c43fdb35a2b34",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchMigrationRegistryR952.java",
-      "rationale": "REV24 W06 Resume original CP12 feedback past waiting lifetimes and fence projection, rejection and archive reads by source revision",
+      "rationale": "REV24 W06 Authenticate both additive feedback indexes against the completed research journal and preserve the original seal on rollback",
       "reviewer": "Codex REV24"
     },
     {
@@ -11117,7 +11117,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "c4e116729153ab88bcaaec3013eb2e6bc2e404332837ae99bfdddb7fe7e7d648",
+  "reviewed_input_provenance_sha256": "4d7a7234b3f81db9062f7ba9288d72febafb6592b1c20c8450b411a7ec2ec35d",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

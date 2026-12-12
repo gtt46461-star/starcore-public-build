@@ -29,10 +29,21 @@ public final class FeedbackCursorR24 {
                 +" OR NEW.target_issue<>OLD.target_issue OR NEW.source_hash<>OLD.source_hash"
                 +" BEGIN SELECT RAISE(ABORT,'R24_FEEDBACK_IMMUTABLE'); END");
     }
+    public static final String INDEX_STEP="R24_FEEDBACK_INDEX_V1";
+    private static final String PAIR_INDEX="CREATE INDEX r24_pair_seek ON research_fixed_pair_r932(target_issue,window_id)";
+    private static final String LIFE_INDEX="CREATE INDEX r24_life_seek ON research_cp4_window_binding(lifetime_id,window_id)";
+    static boolean exactIndexes(SQLiteDatabase db){
+        try(Cursor c=db.rawQuery("SELECT sql FROM main.sqlite_master WHERE type='index' AND name IN"
+                +" ('r24_pair_seek','r24_life_seek') ORDER BY name",null)){
+            return c.moveToFirst()&&LIFE_INDEX.equals(c.getString(0))&&c.moveToNext()
+                    &&PAIR_INDEX.equals(c.getString(0))&&!c.moveToNext();
+        }
+    }
     public static void index(SQLiteDatabase db){
         install(db);
-        db.execSQL("CREATE INDEX IF NOT EXISTS r24_pair_seek ON research_fixed_pair_r932(target_issue,window_id)");
-        db.execSQL("CREATE INDEX IF NOT EXISTS r24_life_seek ON research_cp4_window_binding(lifetime_id,window_id)");
+        for(String sql:new String[]{PAIR_INDEX,LIFE_INDEX})
+            db.execSQL(sql.replace("CREATE INDEX ","CREATE INDEX IF NOT EXISTS "));
+        if(!exactIndexes(db))throw new IllegalStateException("R24_FEEDBACK_INDEX_DEFINITION");
     }
     static final class Ticket{
         final String window,issue,source,life,revision;

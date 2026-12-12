@@ -984,8 +984,29 @@ public final class SchemaDomainCoordinatorR926 {
         }
     }
 
-    private static String normalizedTriggerR31(String sql){
-        return sql==null?"":sql.replace(" IF NOT EXISTS "," ").trim().replaceAll(";\\s*$","").replaceAll("\\s+"," ");
+    // Cache only the pure text transformation, never SQLite state or an
+    // admission decision. Every read still checks the current catalog SQL.
+    private static final java.util.regex.Pattern TRAILING_R24=java.util.regex.Pattern.compile(";\\s*$");
+    private static final java.util.regex.Pattern SPACE_R24=java.util.regex.Pattern.compile("\\s+");
+    private static final java.util.LinkedHashMap<String,String> NORMAL_R24=new java.util.LinkedHashMap<>(48,0.75f,true);
+    private static int normalCharsR24;
+    static String normalizedTriggerR31(String sql){
+        if(sql==null)return "";
+        synchronized(NORMAL_R24){
+            String prior=NORMAL_R24.get(sql);
+            if(prior!=null)return prior;
+        }
+        String raw=sql.replace(" IF NOT EXISTS "," ").trim();
+        String clean=SPACE_R24.matcher(TRAILING_R24.matcher(raw).replaceAll("")).replaceAll(" ");
+        int cost=sql.length()+clean.length();
+        if(cost>0&&cost<=32768)synchronized(NORMAL_R24){
+            if(NORMAL_R24.put(sql,clean)==null)normalCharsR24+=cost;
+            while(normalCharsR24>131072||NORMAL_R24.size()>128){
+                String first=NORMAL_R24.keySet().iterator().next();
+                normalCharsR24-=first.length()+NORMAL_R24.remove(first).length();
+            }
+        }
+        return clean;
     }
     /** True only for SU1's three declared draw clock triggers (Critical-table attachments). */
     public static boolean isR31Su1DrawClockTrigger(String sql){return sql!=null&&SU1_DRAW_CLOCK_R31.matcher(sql).find();}
@@ -1228,6 +1249,33 @@ public final class SchemaDomainCoordinatorR926 {
     }
 
     /** Recover only if the exact stored seal can be reproduced from this catalogue at a committed meter boundary. */
+    // A synchronous R952 caller can have committed the two additive indexes on
+    // a READY research database without going through the incremental owner.
+    // Only the exact, completed transition from that seal can be acknowledged.
+    static boolean recoverFeedbackSealR24(SQLiteDatabase db,Contract c){
+        if(!DOMAIN_RESEARCH.equals(c.domain))return false;
+        boolean own=!db.inTransaction();
+        if(own)db.beginTransaction();
+        try{
+            String old,after;
+            try(Cursor row=db.rawQuery("SELECT d.fingerprint,j.after_hash FROM "+TABLE_DOMAIN+" d JOIN "
+                    +TABLE_JOURNAL+" j ON j.domain=d.domain AND j.revision=d.revision AND j.before_hash=d.fingerprint"
+                    +" WHERE d.domain=? AND d.revision=? AND d.contract_hash=? AND d.state='READY' AND j.step_id=?"
+                    +" AND j.status='COMPLETED' AND j.cursor='DONE' AND j.error_code='' AND j.completed_at>0"
+                    +" AND j.before_hash<>j.after_hash AND length(j.before_hash)=64 AND length(j.after_hash)=64",
+                    new String[]{c.domain,String.valueOf(c.revision),c.contractHash,FeedbackCursorR24.INDEX_STEP})){
+                if(!row.moveToFirst())return false;
+                old=row.getString(0);after=row.getString(1);
+            }
+            Set<String> delta=new HashSet<>(Arrays.asList("r24_pair_seek","r24_life_seek"));
+            if(!FeedbackCursorR24.exactIndexes(db)||!allObjectsPresent(db,c)
+                    ||!old.equals(fingerprint(db,c,false,null,delta))||!after.equals(fingerprint(db,c)))return false;
+            verifyAndStamp(db,c);
+            if(own)db.setTransactionSuccessful();
+            return true;
+        }finally{if(own)db.endTransaction();}
+    }
+
     private static boolean recoverMeterSeal(SQLiteDatabase db,Contract contract) {
         if (!RetentionRevisionSchemaCP12.GROWTH_SCHEMA.equals(
                 RetentionRevisionSchemaCP12.definition(db,RetentionRevisionSchemaCP12.GROWTH))) return false;
@@ -1633,7 +1681,7 @@ public final class SchemaDomainCoordinatorR926 {
             boolean fingerprintChanged = !currentFingerprint.equals(storedFingerprint);
             boolean objectsMissing = !allObjectsPresent(db, contract);
             if (fingerprintChanged && !contractChanged && !objectsMissing && "READY".equals(storedState)
-                    && recoverMeterSeal(db,contract)) return false;
+                    && (recoverFeedbackSealR24(db,contract)||recoverMeterSeal(db,contract))) return false;
             boolean invalid = contractChanged || fingerprintChanged || objectsMissing;
             boolean readyButInvalid = "READY".equals(storedState) && invalid;
             // Missing objects and fingerprint changes are normal while a bounded migration is
@@ -1765,6 +1813,7 @@ public final class SchemaDomainCoordinatorR926 {
                             + " WHERE domain=? AND revision=? AND step_id=?",
                     new Object[] {after, Long.valueOf(System.currentTimeMillis()), contract.domain,
                             Integer.valueOf(contract.revision), safe(stepId)});
+            if(FeedbackCursorR24.INDEX_STEP.equals(stepId))recoverFeedbackSealR24(db,contract);
             if (ownTx) db.setTransactionSuccessful();
         } catch (Throwable failure) {
             if (ownTx && db.inTransaction()) {
