@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Linux host, Java 17. Run from a clean Gradle project after compiling the
+# inspection variant and Android tests from the same commit.
+set -euo pipefail
+sample=$(realpath -e "${1:?synthetic app data folder}")
+apk=$(realpath -e "${2:?matching inspection APK}")
+test -f "$apk" && test -d "$sample/databases"
+test -z "$(git status --porcelain --untracked-files=no)"
+commit=$(git rev-parse HEAD)
+python3 - "$apk" "$commit" <<'PYCODE'
+import sys,json,zipfile
+with zipfile.ZipFile(sys.argv[1]) as z:
+    doc=json.loads(z.read('assets/diagnostics/build-identity-r334.json'))
+    if (doc['source_commit']!=sys.argv[2] or doc['source_dirty'] is not False
+        or doc['inspectionOnly']['publishable'] is not False):
+        raise SystemExit("Expected matching, clean, inspection-only build")
+PYCODE
+bundle="$PWD/app/build"
+cmp "$apk" "$(find "$bundle/outputs/apk/inspection" -name '*.apk' -print -quit)"
+H=$(mktemp -d)
+trap 'rm -rf -- "$H"' EXIT
+cp tools/r344/testing/shadow/{*.gradle,ShadowReopenR24Host.java} "$H/"
+shift 2
+./gradlew -p "$H" --max-workers=2 "$@" resolveShadow
+base=$bundle/intermediates/javac
+cd "$H";mkdir -p platform libs runtime
+python3 - <<'PY'
+from pathlib import Path
+import zipfile
+sdk=Path(Path("sdk.list").read_text().strip());target=Path("platform")/sdk.name
+if not target.exists():target.symlink_to(sdk)
+libs=[]
+for line in Path("libs.list").read_text().splitlines():
+ p=Path(line)
+ if p.suffix==".aar":
+  with zipfile.ZipFile(p) as f:
+   if 'classes.jar' not in f.namelist():continue
+   p=Path('libs')/(p.stem+'.jar');p.write_bytes(f.read('classes.jar'))
+ libs.append(str(p.resolve()))
+Path('classpath').write_text(':'.join(libs))
+PY
+cp="$(cat classpath):$base/inspection/compileInspectionJavaWithJavac/classes:$base/inspectionAndroidTest/compileInspectionAndroidTestJavaWithJavac/classes:$bundle/intermediates/compile_and_runtime_not_namespaced_r_class_jar/inspection/processInspectionResources/R.jar"
+javac -d "runtime" -encoding UTF-8 -proc:none -cp "$cp:$ANDROID_HOME/platforms/android-36/android.jar" ShadowReopenR24Host.java
+java -Xmx2400m -Dsample="$sample" -Dinspection="$apk" -Drobolectric.offline=true -Drobolectric.dependency.dir="$H/platform" -cp "runtime:$cp:$(cat sdk.list)" org.junit.runner.JUnitCore com.ethk3.novaonepro.r952.ShadowReopenR24Host

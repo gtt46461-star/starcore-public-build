@@ -1,12 +1,12 @@
 {
   "revision": "R967_SEMANTIC_BUILD_V1",
-  "training_rule_sha256": "7455cc6a2bedc3bc3a027d80cbcc59ab861efa86e649c39685c3351aede8c294",
+  "training_rule_sha256": "74ddabf42f1f62274eb157f3bf875ae913e62cca05a3117cd74a485b57f8bd9d",
   "policy_hash": "04f759e6d907a70779951147e1e5acf95adbd29c1b4da814ae18919b436f5ca8",
   "policy_json": "{\"allocation_revision\":\"CP3_GLOBAL_LIFETIME_SUMMABLE_V1\",\"alpha_formula\":\"0.05/(j*(j+1));j=global_index+1\",\"baseline_probability\":0.3,\"brier_relative_gate\":\"LTE_SAME_WINDOW_CONSTANT_0_30_EMPIRICAL_BRIER\",\"calibration_revision\":\"R932_CANDIDATE_CAL_LOGISTIC_V1\",\"certificate_valid_issues\":120,\"comparison_reference_required\":true,\"consumer_cap\":0.05,\"crossing_rule\":\"CURRENT_LOG_E_GTE_NEG_LOG_ALPHA\",\"data_roles\":{\"calibration_fit\":120,\"calibration_validation\":120,\"development\":\"TRAINABLE_ONLY\",\"embargo\":1,\"formal\":\"SEALED_NOT_TRAINABLE\"},\"decision_p\":\"MIN_1_EXP_NEG_MAX_LOG_E\",\"duplicate_jaccard_min\":0.98,\"duplicate_paired_advantage_max\":0.0,\"ece_bins\":10,\"eprocess_alternatives\":[0.31,0.32,0.34,0.36,0.4,0.45,0.5,0.6,0.7,0.8,0.9],\"eprocess_weights\":\"UNIFORM_FIXED\",\"heap_increment_bytes_max\":67108864,\"hypotheses_per_freeze_protocol\":1,\"latency_measurements_min\":50,\"latency_p95_ms_max\":700,\"legacy_point_rate_alone_is_certificate\":false,\"max_brier\":0.24,\"max_ece\":0.04,\"max_js_drift\":0.1,\"max_looks\":5,\"max_loss_streak\":12,\"max_residual_drawdown\":8.0,\"min_certificate_n\":360,\"min_coverage\":0.95,\"min_fixed_window_hit_rate\":0.3,\"min_hit_rate\":0.34,\"min_regime_hit_rate\":0.27,\"min_regime_n\":50,\"min_wilson_lower\":0.3,\"min_window_integrity\":1.0,\"missing_policy\":\"KEEP_ORIGINAL_ENDPOINT_PAUSED_CAPTURE_NO_IMPUTATION\",\"mode\":\"STATIC_FROZEN\",\"null_assumption\":\"CONDITIONAL_HIT_PROBABILITY_LE_0_30\",\"planned_endpoints\":[120,360,600,840,1200],\"real_authority\":false,\"renewal_new_future_n\":120,\"resource_unmeasured\":\"BLOCK\",\"restart_policy\":\"AFTER_OLD_ENDPOINT_NEW_PAID_CLAIM_SAME_FAMILY_NO_REFUND\",\"revision\":\"CP3_STATIC_FIXED_POLICY_V1\",\"rolling_hit_rate_min\":{\"100\":0.27,\"20\":0.15,\"300\":0.34,\"50\":0.22},\"statistical_family\":\"CP3_ALL_PRODUCTION\",\"statistics_revision\":\"CP3_PREQUENTIAL_EPROCESS_V1\",\"terminal_look_id\":\"CP3_PROTOCOL_FINAL\",\"total_alpha\":0.05,\"unsupported_regime_policy\":\"EXCLUDE_FROM_CERTIFICATE_DOMAIN_NO_SUPPORTED_GROUP_BLOCKS\",\"wilson_comparison\":\"STRICT_GREATER\",\"wilson_role\":\"IID_DESCRIPTIVE_ADDITIONAL_GATE\",\"window_sizes\":[120,240,240,240,360]}",
   "manifest_sha256": "12f420524cd3dd322504ce56ed3e270c99826e57eb966d87ab7813dc2b2e6a86",
   "controlled_file_count": 1655,
   "numeric_dependency_count": 1500,
-  "source_provenance_sha256": "5d882cce2f63d594a6ae0e2373a6f22925017c0749a63e55109d312ec08fc0da",
+  "source_provenance_sha256": "9c1225857074617dc7f1ef153dea5c2852f8d099f323737609a25a442f5a5a94",
   "dependencies": [
     [
       "app/build.gradle",
@@ -561,7 +561,7 @@
     [
       "app/src/main/java/com/ethk3/novaonepro/AnalysisRequestStoreR36.java",
       "NUMERIC",
-      "c02557f8447331dec3ea96162eb24da16f54c02c1421a3c0b85196d474542014"
+      "b557bf3020cbde48ca4cc4b041017ee29a7a3e8fbd099b8fc485daa8c7e96f89"
     ],
     [
       "app/src/main/java/com/ethk3/novaonepro/AnalysisSingleFlightR35.java",
@@ -4941,7 +4941,7 @@
     [
       "app/src/main/java/com/ethk3/novaonepro/r952/PostQueueR24.java",
       "NUMERIC",
-      "f25e465396f30bddbd5e0637006d968cf8e5137790033888d7d7e9a2f3d65c5b"
+      "a4cc174f394e41edc6911ef3f04ceefd7706a30df17eae4a722db6811101d1c4"
     ],
     [
       "app/src/main/java/com/ethk3/novaonepro/r952/PostSettlementResearchLoopR952.java",
@@ -7511,6 +7511,6 @@
   ],
   "compatible_predecessor_rule_sha256": "",
   "compatible_predecessor_rules_sha256": [],
-  "continuation_proof_sha256": "db9f0bf9c26ccf4f754d60eeecdb6fc6530f290e059d6ca6299105d6959996be",
+  "continuation_proof_sha256": "ec5f697326414c91df3566a8de2289cbd529dcdf6627c8ee755cac901b5e29fb",
   "compatibility_scope": "DEV_ONLY; historical_evidence_and_certificate_compatibility_NOT_GRANTED"
 }

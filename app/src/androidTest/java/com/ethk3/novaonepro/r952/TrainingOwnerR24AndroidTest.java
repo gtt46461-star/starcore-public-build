@@ -65,6 +65,7 @@ public final class TrainingOwnerR24AndroidTest {
                         +" AND kind IN('TRAIN_CANDIDATE','FREEZE_CANDIDATE')",learner),"Original owner completed both tasks");
                 checks.equal("0",read(db,"SELECT count(*) FROM "+DbHelper.TABLE_REAL_TRADE_LEDGER),"Clean engineering scope");
                 R343TrainingNativeTest.verifyRollingAfterOwnedSettlement(store,learner,checks);
+                checks.record("rollingFirstUse",ShadowCycleAndroidTest.consumeRollingR24(store,learner));
                 checks.equal("0",read(db,"SELECT count(*) FROM "+DbHelper.TABLE_REAL_TRADE_LEDGER),"No real settlement");
                 R343TrainingNativeTest.database(checks,store.readable(),store.getLatestDrawIssue());
             }finally{store.close();}

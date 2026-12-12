@@ -105,11 +105,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c02557f8447331dec3ea96162eb24da16f54c02c1421a3c0b85196d474542014",
+      "after_sha256": "b557bf3020cbde48ca4cc4b041017ee29a7a3e8fbd099b8fc485daa8c7e96f89",
       "before_role": "NUMERIC",
       "before_sha256": "f7b1da0722b62dee468382820396ba4c4e359bdddd10d2e0636a77b4c3f62f36",
       "path": "app/src/main/java/com/ethk3/novaonepro/AnalysisRequestStoreR36.java",
-      "rationale": "REV24 W03 Fence a single original claim retry by durable generation and two clocks, align display and report settlement denominators",
+      "rationale": "REV24 W06 Repair Android 3.32 request and post-retry authority and verify rolling publication through next canonical prediction",
       "reviewer": "Codex REV24"
     },
     {
@@ -2922,11 +2922,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f25e465396f30bddbd5e0637006d968cf8e5137790033888d7d7e9a2f3d65c5b",
+      "after_sha256": "a4cc174f394e41edc6911ef3f04ceefd7706a30df17eae4a722db6811101d1c4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/PostQueueR24.java",
-      "rationale": "REV24 W04 Fence per-candidate replays, restore missing derived events and reopen rolling and SU1 receipts",
+      "rationale": "REV24 W06 Repair Android 3.32 request and post-retry authority and verify rolling publication through next canonical prediction",
       "reviewer": "Codex REV24"
     },
     {
@@ -11321,7 +11321,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "5d882cce2f63d594a6ae0e2373a6f22925017c0749a63e55109d312ec08fc0da",
+  "reviewed_input_provenance_sha256": "9c1225857074617dc7f1ef153dea5c2852f8d099f323737609a25a442f5a5a94",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

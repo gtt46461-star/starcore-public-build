@@ -20,9 +20,32 @@ public final class PostQueueR24 {
         db.execSQL("CREATE INDEX IF NOT EXISTS idx_r24_post_due ON r24_post_retry(state,wake_after,target)");
         db.execSQL("CREATE INDEX IF NOT EXISTS idx_r24_post_target ON r24_post_retry(target,state)");
         db.execSQL("CREATE INDEX IF NOT EXISTS idx_r24_post_change ON r24_post_retry(updated_at)");
+        // A point lookup on the full primary key cannot be forced through
+        // the due-time index on SQLite 3.32. Validate ownership and index
+        // shape directly, then let the key probe use the primary key.
+        verifyIndex(db,"idx_r24_post_due","state","wake_after","target");
+        verifyIndex(db,"idx_r24_post_target","target","state");
+        verifyIndex(db,"idx_r24_post_change","updated_at");
         try(Cursor c=db.rawQuery("SELECT owner,generation,attempts,lease_until,input_hash,reason,updated_at "
-                +"FROM r24_post_retry INDEXED BY idx_r24_post_due WHERE "+KEY+" LIMIT 0",new String[]{"","","",""})){
+                +"FROM r24_post_retry WHERE "+KEY+" LIMIT 0",new String[]{"","","",""})){
             c.moveToFirst();
+        }
+    }
+    private static void verifyIndex(SQLiteDatabase db,String name,String... expected){
+        boolean found=false;
+        try(Cursor c=db.rawQuery("PRAGMA index_list('r24_post_retry')",null)){
+            while(c.moveToNext())if(name.equals(c.getString(1))){
+                found=c.getInt(2)==0&&(c.getColumnCount()<5||c.getInt(4)==0);
+                break;
+            }
+        }
+        if(!found)throw new IllegalStateException("R24_POST_INDEX_OWNER:"+name);
+        try(Cursor c=db.rawQuery("PRAGMA index_info('"+name+"')",null)){
+            for(int i=0;i<expected.length;i++){
+                if(!c.moveToNext()||c.getInt(0)!=i||!expected[i].equals(c.getString(2)))
+                    throw new IllegalStateException("R24_POST_INDEX_COLUMNS:"+name);
+            }
+            if(c.moveToNext())throw new IllegalStateException("R24_POST_INDEX_COLUMNS:"+name);
         }
     }
     public static void register(SQLiteDatabase db,String issue,String terminal,String input,long at){
@@ -69,7 +92,7 @@ public final class PostQueueR24 {
     // stream input, an original computation receipt and no numerical successor.
     static final String OUTBOX=LABELED+" AND p.evidence_role='TRAIN_STREAM_V2'"
             +" AND NOT EXISTS(SELECT 1 FROM r952_research_outbox o WHERE o.target_issue=p.target_issue AND o.candidate_id=p.candidate_id)"
-            +" AND NOT EXISTS(SELECT 1 FROM r952_learning_cursor h WHERE h.candidate_id=p.candidate_id AND h.trained_until_issue>=p.target_issue)"
+            +" AND NOT EXISTS(SELECT 1 FROM r952_learning_cursor h WHERE h.consumer_id=('R952:'||p.candidate_id) AND h.trained_until_issue>=p.target_issue)"
             +" AND NOT EXISTS(SELECT 1 FROM r952_artifact a WHERE a.candidate_id=p.candidate_id AND a.target_issue=p.target_issue)"
             +" AND EXISTS(SELECT 1 FROM r974_computation_receipt c WHERE c.candidate_id=p.candidate_id AND c.target_issue=p.target_issue)";
     static final String OBLIGATION="SELECT q.target,q.candidate FROM r24_post_retry q JOIN v57_settlement_task_r36 u"

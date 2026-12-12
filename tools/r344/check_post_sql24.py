@@ -17,7 +17,7 @@ def run(lines):
         CREATE TABLE r80_probe_label(forecast_hash);
         CREATE TABLE r952_matrix_feedback(target_issue);
         CREATE TABLE r952_research_outbox(target_issue,candidate_id);
-        CREATE TABLE r952_learning_cursor(candidate_id,trained_until_issue);
+        CREATE TABLE r952_learning_cursor(consumer_id TEXT PRIMARY KEY,trained_until_issue TEXT NOT NULL,artifact_hash TEXT NOT NULL DEFAULT '',last_delivery_hash TEXT NOT NULL DEFAULT '',updated_at INTEGER NOT NULL);
         CREATE TABLE r952_artifact(candidate_id,target_issue);
         CREATE TABLE r974_computation_receipt(candidate_id,target_issue);
         """)
@@ -41,7 +41,9 @@ def run(lines):
         rows=ready()
         assert [r[0] for r in rows]==['R952','R958','BOUND','PROBE','MATRIX','OUTBOX','ROLLING','BRIDGE'],rows
         assert rows[2][2]=='cohort:b'
-        for sql in ("INSERT INTO r952_learning_cursor VALUES('F','6')","INSERT INTO r952_artifact VALUES('F','6')",
+        c.execute("INSERT INTO r952_learning_cursor(consumer_id,trained_until_issue,updated_at) VALUES('F','6',1),('R952:G','7',1),('R952:F','5',1)")
+        assert 'OUTBOX' in {r[0] for r in ready()}
+        for sql in ("UPDATE r952_learning_cursor SET trained_until_issue='6' WHERE consumer_id='R952:F'","INSERT INTO r952_artifact VALUES('F','6')",
                     "INSERT INTO r952_research_outbox VALUES('6','F')","DELETE FROM r974_computation_receipt"):
             c.execute("SAVEPOINT evidence")
             c.execute(sql)

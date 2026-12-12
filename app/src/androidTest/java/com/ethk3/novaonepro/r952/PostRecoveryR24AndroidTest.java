@@ -32,7 +32,7 @@ public final class PostRecoveryR24AndroidTest {
         db.execSQL("CREATE TABLE r80_probe_label(forecast_hash)");
         db.execSQL("CREATE TABLE r952_matrix_feedback(target_issue)");
         db.execSQL("CREATE TABLE r952_research_outbox(target_issue,candidate_id)");
-        db.execSQL("CREATE TABLE r952_learning_cursor(trained_until_issue,candidate_id)");
+        db.execSQL("CREATE TABLE r952_learning_cursor(consumer_id TEXT PRIMARY KEY,trained_until_issue TEXT NOT NULL DEFAULT '',artifact_hash TEXT NOT NULL DEFAULT '',last_delivery_hash TEXT NOT NULL DEFAULT '',updated_at INTEGER NOT NULL)");
         db.execSQL("CREATE TABLE r952_artifact(target_issue,candidate_id)");
         db.execSQL("CREATE TABLE r974_computation_receipt(target_issue,candidate_id)");
         Models.Draw d=draw();
@@ -74,6 +74,40 @@ public final class PostRecoveryR24AndroidTest {
             assertFalse(PostQueueR24.ready(db));
             assertEquals(3,count(db,"state='DONE'"));
             assertEquals(1,count(db,"generation=2 AND reason='INDEPENDENT_REOPEN'"));
+        }
+    }
+    @Test public void wrongIndexOwnerOrOrderFailsClosed(){
+        for(boolean alien:new boolean[]{true,false})try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            db.execSQL(PostQueueR24.DDL);
+            db.execSQL("CREATE TABLE other_queue(state,wake_after,target)");
+            db.execSQL("CREATE INDEX idx_r24_post_due ON "+(alien?"other_queue(state,wake_after,target)":
+                    "r24_post_retry(target,wake_after,state)"));
+            try{PostQueueR24.install(db);fail("unusable index");}
+            catch(IllegalStateException expected){
+                assertEquals("R24_POST_INDEX_"+(alien?"OWNER":"COLUMNS")+":idx_r24_post_due",expected.getMessage());
+            }
+        }
+    }
+    private static int available(SQLiteDatabase db){
+        try(Cursor c=db.rawQuery("SELECT count(*) FROM ("+PostQueueR24.OUTBOX+")",null)){
+            assertTrue(c.moveToFirst());return c.getInt(0);
+        }
+    }
+    @Test public void cursorUsesTheExactLearningOwnerAndWatermark(){
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            PostQueueR24.install(db);sources(db);
+            db.execSQL("INSERT INTO r952_candidate_predraw VALUES(?,'X',1,'',?,'TRAIN_STREAM_V2',?)",
+                    new Object[]{T,V51ChecksumEngine.sha256("label"),TERMINAL});
+            assertEquals(0,available(db));
+            db.execSQL("INSERT INTO r974_computation_receipt VALUES(?,'X')",new Object[]{T});
+            assertEquals(1,available(db));
+            db.execSQL("INSERT INTO r952_learning_cursor(consumer_id,trained_until_issue,updated_at)"+
+                    " VALUES('X',?,1),('R952:Y',?,1),('R952:X','202610020016',1)",new Object[]{T,T});
+            assertEquals(1,available(db));
+            db.execSQL("UPDATE r952_learning_cursor SET trained_until_issue=? WHERE consumer_id='R952:X'",new Object[]{T});
+            assertEquals(0,available(db));
+            db.execSQL("UPDATE r952_learning_cursor SET trained_until_issue='202610020018' WHERE consumer_id='R952:X'");
+            assertEquals(0,available(db));
         }
     }
     @Test public void rollbackDoesNotPublishObligations(){

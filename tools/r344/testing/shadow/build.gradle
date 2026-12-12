@@ -1,0 +1,19 @@
+plugins { id 'java' }
+repositories { mavenCentral(); google() }
+configurations { platformBundle; shadowDeps }
+dependencies {
+    shadowDeps 'org.robolectric:robolectric:4.12.2'
+    shadowDeps 'junit:junit:4.13.2'
+    shadowDeps 'androidx.test:core:1.6.1'
+    shadowDeps 'androidx.test.ext:junit:1.2.1'
+    platformBundle('org.robolectric:android-all-instrumented:14-robolectric-10818077-i6') {transitive=false}
+}
+tasks.register('resolveShadow') {
+    doLast {
+        def libs = configurations.shadowDeps.resolve()
+        def platform = configurations.platformBundle.singleFile
+        file('libs.list').text = libs.collect{it.absolutePath}.join('\n') + '\n'
+        file('sdk.list').text = platform.absolutePath + '\n'
+        println "Resolved "+libs.size()+" modules"
+    }
+}

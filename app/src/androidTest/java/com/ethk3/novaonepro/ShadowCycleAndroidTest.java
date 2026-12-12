@@ -95,9 +95,102 @@ public final class ShadowCycleAndroidTest {
         assertEquals(1, count(store, DbHelper.TABLE_R35_OOS_LABEL, target));
         assertEquals(0, count(store, DbHelper.TABLE_TRADES, target));
         assertEquals(SettlementTaskStoreR36.COMPLETED, SettlementTaskStoreR36.terminal(store, target).status);
+        // In the service every confirmed draw visits the settlement owner. This
+        // direct harness supplied two draws. Close the late base through that
+        // same owner before expecting rolling learning to cross it (TR04/E07).
+        assertEquals(0,count(store,DbHelper.TABLE_R35_SHADOW_OBSERVATION,baseIssue));
+        assertEquals(0,count(store,DbHelper.TABLE_R35_OOS_LABEL,baseIssue));
+        SettlementEngine.SettlementReport baseClose = SettlementCoordinatorR815.closeCurrentExactR906(
+                store,store.getDrawByIssue(baseIssue),SettlementCoordinatorR815.Reason.RECONCILER);
+        // Only a settled observation earns ok=1. A closed absence must never earn that credit.
+        assertEquals(baseClose.detail,0,baseClose.ok);
+        assertTrue(baseClose.detail,baseClose.detail.contains("oos=FROZEN_OBSERVATION_MISSING"));
+        assertEquals(0,baseClose.shadowSettledCount);
+        assertEquals(SettlementTaskStoreR36.NO_PREDRAW_CANONICAL_TERMINAL,
+                SettlementTaskStoreR36.terminal(store,baseIssue).status);
+        assertEquals(0,count(store,DbHelper.TABLE_R35_OOS_LABEL,baseIssue));
+        assertEquals(0,count(store,DbHelper.TABLE_TRADES,baseIssue));
+        assertEquals(1,count(store,DbHelper.TABLE_R35_OOS_LABEL,target));
         return target;
     }
 
+    public static String verifyRollingProofR24(DbStore store,String target,String model)throws Exception{
+        try(Cursor c=store.readable().rawQuery(
+                "SELECT p.candidate_id,p.input_hash,p.position,p.n1,p.n2,p.n3,p.score,p.record_hash,"
+                +"a.score_hash,a.payload,a.proof_hash,a.action_count,a.prediction_hash,a.base_issue,u.record_hash,"
+                +"e.model_hash,e.model_payload,p.captured_at,u.published,u.applied,a.frozen_at"
+                +" FROM r24_fit_evidence f JOIN r24_fit_use u ON u.artifact=f.artifact AND f.model=u.model"
+                +" JOIN "+FrozenCandidateAdapterR958.PREDRAW+" p ON p.candidate_id=u.frozen AND p.target_issue=u.applied_issue"
+                +" JOIN "+ResearchEvaluationRunR967.EVAL+" e ON e.candidate_id=p.candidate_id AND e.model_hash=u.model"
+                +" JOIN "+CandidateExecutionAuditR932.TABLE+" a ON a.candidate_key=('algorithm:'||p.candidate_id)"
+                +" AND a.structural_hash=e.structural_hash AND a.input_hash=p.input_hash AND a.target_issue=p.target_issue"
+                +" WHERE u.applied_issue=? AND f.role='ROLLING_REFIT' AND u.model=?",new String[]{target,model})){
+            assertTrue("Execution original is required",c.moveToFirst());
+            assertEquals(1200,c.getInt(11));
+            int ordinal=K3ActionSpaceEngine.globalOrdinal(c.getInt(2),c.getInt(3),c.getInt(4),c.getInt(5));
+            assertTrue(ordinal>=0&&ordinal<1200);
+            String receipt=V51ChecksumEngine.sha256("R958_FROZEN_PREDRAW|"+c.getString(0)+'|'+target+'|'
+                    +c.getString(1)+'|'+c.getString(8)+'|'+ordinal);
+            assertEquals(receipt,c.getString(7));assertEquals(receipt,c.getString(12));assertEquals(receipt,c.getString(14));
+            assertEquals(V51ChecksumEngine.sha256(c.getString(9)),c.getString(10));
+            assertEquals(model,c.getString(15));assertEquals(model,V51ChecksumEngine.sha256(c.getString(16)));
+            assertEquals(c.getLong(17),c.getLong(19));assertTrue(c.getLong(18)<=c.getLong(17));
+            assertTrue(c.getLong(17)<=c.getLong(20));
+            assertEquals(target,TargetIssueResolver.next(c.getString(13)).targetIssue);
+            org.json.JSONObject proof=new org.json.JSONObject(c.getString(9));
+            assertEquals(c.getString(8),proof.getString("score_hash"));
+            assertEquals(ordinal,proof.getInt("selected_ordinal"));
+            assertEquals(Double.toHexString(c.getDouble(6)),proof.getString("selected_score_hex"));
+            assertEquals(receipt,proof.getString("prediction_hash"));
+            assertEquals(target,proof.getString("target_issue"));
+            assertEquals(1200,proof.getInt("action_count"));
+            assertFalse(c.moveToNext());
+            return receipt;
+        }
+    }
+    /** Check learner -> exact published version -> next untouched target -> original capture.
+     * There is no receipt if the scorer only opened or scheduled the model. */
+    public static String consumeRollingR24(DbStore store,String learner)throws Exception{
+        String base=store.getLatestDrawIssue(),target=TargetIssueResolver.next(base).targetIssue;
+        String sql="SELECT f.model,u.frozen,u.applied_issue,u.record_hash,p.record_hash,p.settled,p.proof_error,"
+                +"u.published,p.captured_at FROM r24_fit_evidence f JOIN r24_fit_use u ON u.artifact=f.artifact"
+                +" AND f.model=u.model JOIN research_rolling_frozen_publication_r343 r ON r.version_id=f.artifact"
+                +" AND r.frozen_id=u.frozen AND r.model_hash=u.model LEFT JOIN "+FrozenCandidateAdapterR958.PREDRAW
+                +" p ON p.target_issue=? AND p.candidate_id=u.frozen"
+                +" WHERE f.candidate=? AND f.role='ROLLING_REFIT' AND u.first_issue=?";
+        String[] bind={target,learner,target};
+        String model,frozen;
+        try(Cursor c=store.readable().rawQuery(sql,bind)){
+            assertTrue("Rolling freeze must be bound to next target",c.moveToFirst());
+            model=c.getString(0);frozen=c.getString(1);
+            assertTrue(c.isNull(2)&&c.isNull(3)&&c.isNull(4));assertFalse(c.moveToNext());
+        }
+        assertNull(store.getDrawByIssue(target));
+        predict(store,new ArrayList<>(store.getDrawsBeforeIssue(target,1100)),target);
+        assertEquals(target,ResearchCaptureQueueR946.recover(store));
+        String last="";
+        for(int i=0;i<12;i++){
+            last=ResearchLearningContinuityR912.pulse(store,1000L).status;
+            try(Cursor c=store.readable().rawQuery(sql,bind)){
+                assertTrue(c.moveToFirst());
+                assertEquals(model,c.getString(0));assertEquals(frozen,c.getString(1));
+                if(target.equals(c.getString(2))){
+                    assertTrue(c.getString(3).matches("[a-f0-9]{64}"));
+                    assertEquals(c.getString(3),c.getString(4));assertEquals(0,c.getInt(5));
+                    assertEquals("",c.getString(6));assertTrue(c.getLong(8)>=c.getLong(7));
+                    assertNull(store.getDrawByIssue(target));
+                    assertEquals(0,count(store,DbHelper.TABLE_R35_OOS_LABEL,target));
+                    assertEquals(0,count(store,DbHelper.TABLE_TRADES,target));
+                    String receipt=verifyRollingProofR24(store,target,model);
+                    assertEquals(c.getString(3),receipt);
+                    return receipt;
+                }
+            }
+            SystemClock.sleep(100L);
+        }
+        throw new AssertionError("Rolling model not used on next target "+target+" "+last
+                +" "+store.getState("r958_extension_predraw_error",""));
+    }
     @Test public void canonicalCommitReopensCaptureOnTheSameDraw() throws Exception {
         Field173NativeEvidence.run((app, checks) -> {
             DbStore store = new DbStore(app);

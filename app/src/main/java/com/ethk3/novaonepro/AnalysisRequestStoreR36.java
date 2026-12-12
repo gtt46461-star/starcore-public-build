@@ -991,7 +991,7 @@ public final class AnalysisRequestStoreR36 {
      * expired here after its durable lease is stale; an in-process owner exits cooperatively and is
      * terminalized by Service.
      */
-    private static void expireSupersededPendingWithinTransaction(
+    static void expireSupersededPendingWithinTransaction(
             SQLiteDatabase db, String latestTarget, long successorGeneration, String successorHash, long now) {
         if (db == null || !db.inTransaction())
             throw new IllegalStateException("R36_REQUEST_TX_REQUIRED");
@@ -1009,8 +1009,15 @@ public final class AnalysisRequestStoreR36 {
                 DbHelper.TABLE_R36_ANALYSIS_REQUEST,
                 cv,
                 "target_issue<? AND (status IN (?,?) OR (status=? AND lease_until<?))"
-                        + " AND (deadline_at<=? OR EXISTS(SELECT 1 FROM " + DrawDependencyInputCP12.SOURCE
-                        + " d WHERE d.issue=" + DbHelper.TABLE_R36_ANALYSIS_REQUEST + ".target_issue AND d.dirty=0))",
+                        // On SQLite 3.32.2 the optimizer injects LIMIT into the first arm of
+                        // a correlated UNION ALL view inside this indexed OR update. Keep
+                        // the exact CP12 precedence: even a dirty live row masks the archive.
+                        + " AND (deadline_at<=? OR EXISTS(SELECT 1 FROM draws d WHERE d.issue="
+                        + DbHelper.TABLE_R36_ANALYSIS_REQUEST + ".target_issue AND d.dirty=0)"
+                        + " OR (NOT EXISTS(SELECT 1 FROM draws live WHERE live.issue="
+                        + DbHelper.TABLE_R36_ANALYSIS_REQUEST + ".target_issue)"
+                        + " AND EXISTS(SELECT 1 FROM " + DrawDependencyInputCP12.TABLE
+                        + " e WHERE e.issue=" + DbHelper.TABLE_R36_ANALYSIS_REQUEST + ".target_issue AND e.dirty=0)))",
                 new String[] {latestTarget, REQUESTED, RETRY_WAIT, RUNNING, String.valueOf(now), String.valueOf(now)});
     }
 
