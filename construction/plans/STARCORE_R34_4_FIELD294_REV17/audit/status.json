@@ -1,0 +1,342 @@
+[
+  {
+    "group": "trace",
+    "title": "按已签包的调用者、真实执行与消费原件决定旧功能处置",
+    "id": "DX01",
+    "releaseStatus": "NOT_ACCEPTED",
+    "wave": "W01",
+    "owner": "A01",
+    "requirement": "对比原签名物的静态入口与修后签名包，按期取首次请求、领取、冻结、结算及真实消费。无直接调用的旧类逐一验反射和框架入口。",
+    "scope": "测试取证"
+  },
+  {
+    "group": "report",
+    "title": "统一 F17 与旧 MATCHING 的成员归属并逐笔对账",
+    "id": "DG01",
+    "releaseStatus": "NOT_ACCEPTED",
+    "wave": "W01",
+    "owner": "A03",
+    "requirement": "在原手机导出入口对 24 族、混合候选和未归属条目复算，区分成员引用与独立训练次数。",
+    "scope": "局部候选"
+  },
+  {
+    "group": "-",
+    "title": "报告保留旧目录，新增对象与需求分页无模板上限",
+    "id": "DG03",
+    "releaseStatus": "NOT_ACCEPTED",
+    "wave": "W01",
+    "owner": "A03",
+    "requirement": "让第 166 个对象及多页旧目录通过原导出、恢复和重读。故意断掉一页时必须明确缺失。",
+    "scope": "待施工"
+  },
+  {
+    "group": "runtime",
+    "title": "区分合法等下期与传输失败，校验退避和重新请求",
+    "id": "SV01",
+    "releaseStatus": "NOT_ACCEPTED",
+    "wave": "W03",
+    "owner": "A07",
+    "requirement": "主备端纯等待和混合 429、超时分别测，核下一次真实请求、预算、首见与落库。纯等待严禁签出预测。",
+    "scope": "局部候选"
+  },
+  {
+    "group": "runtime",
+    "title": "逾期旧票据允许及时换发，避免旧唤醒压住新工作",
+    "id": "SV02",
+    "releaseStatus": "NOT_ACCEPTED",
+    "wave": "W03",
+    "owner": "A07",
+    "requirement": "在 Android 主队列压住旧回调，恢复时只允许一次有效领取，过期任务不能挤掉新目标。",
+    "scope": "局部候选"
+  },
+  {
+    "group": "-",
+    "title": "每秒目标时槽、预算、端点物理请求和实际落库分列",
+    "id": "SV05",
+    "releaseStatus": "NOT_ACCEPTED",
+    "wave": "W03",
+    "owner": "A07",
+    "requirement": "逐轮记录计划、允许、主备物理请求、限额和未发原因。源配额未证实前不得宣布每秒一次达标。",
+    "scope": "待施工"
+  },
+  {
+    "group": "-",
+    "title": "结算首次完成只通知一次，同时核对下一期请求",
+    "id": "SV04",
+    "releaseStatus": "NOT_ACCEPTED",
+    "wave": "W04",
+    "owner": "A11",
+    "requirement": "在收据提交前后各杀一次进程。同一期只有一个终态、一次结算通知，下一期仍能领取。",
+    "scope": "待施工"
+  },
+  {
+    "group": "-",
+    "title": "验已结原件和镜像内容，缺回执不得退出恢复队列",
+    "id": "OW01",
+    "releaseStatus": "NOT_ACCEPTED",
+    "wave": "W04",
+    "owner": "A12",
+    "requirement": "从真实闭合逐项重算已选、授权、结果和两个事件。逐项删件，必须恢复或隔离，禁止靠闭合行退出补偿。",
+    "scope": "待施工"
+  },
+  {
+    "group": "feedback",
+    "title": "延迟反馈按未确认工作公平推进，不能反复扫描已完成前八项",
+    "id": "OW02",
+    "releaseStatus": "NOT_ACCEPTED",
+    "wave": "W04",
+    "owner": "A12",
+    "requirement": "复测并发认领、坏首项、归档和积压，按事件、版本、租约和输出核唯一确认，不能阻塞下期冻结。",
+    "scope": "局部候选"
+  },
+  {
+    "group": "-",
+    "title": "初始化期间不覆盖异类命令，投递失败不能标记成功",
+    "id": "SV03",
+    "releaseStatus": "NOT_ACCEPTED",
+    "wave": "W04",
+    "owner": "A13",
+    "requirement": "冷启同时投送多种命令、模拟调度拒绝后重启，按各自代次证明去重、保序和恢复。",
+    "scope": "待施工"
+  },
+  {
+    "group": "-",
+    "title": "区分旧父代、专家、未绑定教师和持续故障，避免误恢复",
+    "id": "DG02",
+    "releaseStatus": "NOT_ACCEPTED",
+    "wave": "W05",
+    "owner": "A16",
+    "requirement": "旧 ABI、教师缺件、暂时写阻塞各造一个真实分支，核首因、原父代与有效继任者。",
+    "scope": "待施工"
+  },
+  {
+    "group": "-",
+    "title": "旧学习器的同键异真值冲突和重启后完整状态逐次复核",
+    "id": "DX03",
+    "releaseStatus": "NOT_ACCEPTED",
+    "wave": "W05",
+    "owner": "A16",
+    "requirement": "旧学习器在同一输入前缀、不同隐藏历史下恢复，比较下一步权重及预测，冲突不得覆盖旧状态。",
+    "scope": "待施工"
+  },
+  {
+    "group": "lanes",
+    "title": "旧链开关不得切断新研究入口、训练或已发生的反馈",
+    "id": "OW05",
+    "releaseStatus": "NOT_ACCEPTED",
+    "wave": "W06",
+    "owner": "A18",
+    "requirement": "开关观察 1439 与 1440 期及队列重启、菜单双击，强制只留旧任务和只留新任务，核四项共享职责及旧任务停用，不绕开用户停机。",
+    "scope": "局部候选"
+  },
+  {
+    "group": "history",
+    "title": "训练窗口按依赖预检，纯开奖与需要赛前见证的程序分流",
+    "id": "EN01",
+    "releaseStatus": "NOT_ACCEPTED",
+    "wave": "W06",
+    "owner": "A19",
+    "requirement": "先消化写故障积压并回读提交，再测纯开奖任务与需绑定任务并存。缺任一原件不得把历史补算写成未来成绩。",
+    "scope": "原报告复算"
+  },
+  {
+    "group": "train",
+    "title": "训练初始化不得依赖验证结果，核滚动与开发首轮权重",
+    "id": "EN03",
+    "releaseStatus": "NOT_ACCEPTED",
+    "wave": "W06",
+    "owner": "A19",
+    "requirement": "旧库升级核 V1 原件和 V2 新规则，按真实输入重算首冻、训练及验证摘要。杀进程后数值、恢复和新模型实际消费均须一致。",
+    "scope": "局部候选"
+  },
+  {
+    "group": "-",
+    "title": "诊断对象关联实际能力需求并区分共享故障与单项原因",
+    "id": "DG04",
+    "releaseStatus": "NOT_ACCEPTED",
+    "wave": "W07",
+    "owner": "A20",
+    "requirement": "以 165 对象证据表逐个绑定真实报告处方和责任消费者。无原始关联的 153 项只作待证建议。",
+    "scope": "待施工"
+  },
+  {
+    "group": "molecule",
+    "title": "分子目录增长不重复使用旧来源，位置和号码独立覆盖",
+    "id": "EN04",
+    "releaseStatus": "NOT_ACCEPTED",
+    "wave": "W07",
+    "owner": "A20",
+    "requirement": "不同导入进度和位置重放，确认每个槽位保留原件、后续来源继续推进，不把跨位置复制认作新机制。",
+    "scope": "局部候选"
+  },
+  {
+    "group": "molecule",
+    "title": "分子及原子来源按有效压力与遍历游标开放探索",
+    "id": "MX05",
+    "releaseStatus": "NOT_ACCEPTED",
+    "wave": "W07",
+    "owner": "A20",
+    "requirement": "逐族核新来源、退役、已物化与未用池，另外验超出固定轮数和槽位的持续探索。当前仅修同族取源重复。",
+    "scope": "局部候选"
+  },
+  {
+    "group": "-",
+    "title": "多轮开放结构搜索、重复粒度、断点重建及后段对照",
+    "id": "OS01",
+    "releaseStatus": "NOT_ACCEPTED",
+    "wave": "W07",
+    "owner": "A20",
+    "requirement": "在生产工厂登记超出现有模板的新关系图，按实际输出行为去重，重启后生成下一轮并在独立未来与双亲比较。",
+    "scope": "待施工"
+  },
+  {
+    "group": "-",
+    "title": "资格失败按独立窗口完整归因，再转可执行的改造",
+    "id": "DG05",
+    "releaseStatus": "NOT_ACCEPTED",
+    "wave": "W07",
+    "owner": "A21",
+    "requirement": "把资格拒因交到真实研究任务，按失败域定向产生结构子代。缺输入、模型问题、资格不足三者不得互换。",
+    "scope": "待施工"
+  },
+  {
+    "group": "-",
+    "title": "教师择优先核共同见证，保护仍可用的旧组合",
+    "id": "EN02",
+    "releaseStatus": "NOT_ACCEPTED",
+    "wave": "W07",
+    "owner": "A21",
+    "requirement": "构造最新教师不具备交集且次新合法，按冻结时可见区间回退选取。不能移动截止或用后来生成的教师。",
+    "scope": "待施工"
+  },
+  {
+    "group": "family",
+    "title": "迁移规则先验可用再分页，次选规则获得实际应用",
+    "id": "MX01",
+    "releaseStatus": "NOT_ACCEPTED",
+    "wave": "W07",
+    "owner": "A22",
+    "requirement": "重启后分页、旧游标、坏首条、换修订、满容量、未消费子代和多父代复测。不同掩码不直接算新家族。",
+    "scope": "局部候选"
+  },
+  {
+    "group": "-",
+    "title": "历史和赛前条件矩阵固定同源样本和掩码",
+    "id": "MX02",
+    "releaseStatus": "NOT_ACCEPTED",
+    "wave": "W08",
+    "owner": "A23",
+    "requirement": "将相同历史、相同截止和掩码分别送入训练与预测，两端矩阵向量、分母及缺失标记逐格比较。",
+    "scope": "待施工"
+  },
+  {
+    "group": "-",
+    "title": "过期配对隔离并补档，后续完整双亲继续推进",
+    "id": "MX03",
+    "releaseStatus": "NOT_ACCEPTED",
+    "wave": "W08",
+    "owner": "A23",
+    "requirement": "过期父代缺件时先隔离并继续查下一条完整记录，核双亲覆盖和消费绑定。缺件不得构造代用值。",
+    "scope": "待施工"
+  },
+  {
+    "group": "-",
+    "title": "轴顺序、支持、单位及真实取值必须一起验证",
+    "id": "MX04",
+    "releaseStatus": "NOT_ACCEPTED",
+    "wave": "W08",
+    "owner": "A23",
+    "requirement": "交换轴顺序及数据列，按轴名对齐后结果应一致。重复轴、缺轴、跨版和仅移动标签均须拒绝。",
+    "scope": "待施工"
+  },
+  {
+    "group": "charts",
+    "title": "多折线颜色、图例和点选按真实系列区分",
+    "id": "UI01",
+    "releaseStatus": "NOT_ACCEPTED",
+    "wave": "W08",
+    "owner": "A25",
+    "requirement": "在窄屏及平板分别点击第 1、12 条序列，核图例、颜色、点值和证据。确认所有 47 个图标空态也可见。",
+    "scope": "局部候选"
+  },
+  {
+    "group": "charts",
+    "title": "校准的支持、预测、损失及零值可见可追溯",
+    "id": "UI02",
+    "releaseStatus": "NOT_ACCEPTED",
+    "wave": "W08",
+    "owner": "A25",
+    "requirement": "校准图真实的零值、缺分母、低支持、取消与损失量都在实际 Android 画布及详情核验。",
+    "scope": "局部候选"
+  },
+  {
+    "group": "charts",
+    "title": "各统计页按必需依赖读取，开奖超时不能连带清空",
+    "id": "UI03",
+    "releaseStatus": "NOT_ACCEPTED",
+    "wave": "W08",
+    "owner": "A25",
+    "requirement": "模拟公共开奖读取超时，八项不依赖者各自读取并独立观测错误。其余四项恢复后应使用同一代次。",
+    "scope": "局部候选"
+  },
+  {
+    "group": "charts",
+    "title": "T09 保留 CPU 毫秒与份额语义，T01 稳定分页",
+    "id": "UI04",
+    "releaseStatus": "NOT_ACCEPTED",
+    "wave": "W08",
+    "owner": "A25",
+    "requirement": "T09 逐点核 CPU 毫秒、积压与份额，T01 并发增删数量相同仍须靠同一快照翻页，不能重复和漏项。",
+    "scope": "局部候选"
+  },
+  {
+    "group": "charts",
+    "title": "P15 代际提升读回完整验证列，合法确认能正常绘制",
+    "id": "UI05",
+    "releaseStatus": "NOT_ACCEPTED",
+    "wave": "W08",
+    "owner": "A25",
+    "requirement": "用真实已验证的父子对照绘制 P15，校验据版本、样本、点击和数据恢复，不得用空值代替冲突。",
+    "scope": "局部候选"
+  },
+  {
+    "group": "stats",
+    "title": "实际出手、已结、影子与正式频率按同一部署日历重算",
+    "id": "OW03",
+    "releaseStatus": "NOT_ACCEPTED",
+    "wave": "W09",
+    "owner": "A28",
+    "requirement": "复核同一时刻主页、报告与图表。短窗、启用全日历、合格机会分别给分母。待结只计实际出手，不进胜率。",
+    "scope": "局部候选"
+  },
+  {
+    "group": "-",
+    "title": "交易重放与正式结算按完整身份同判，半匹配拒绝",
+    "id": "OW04",
+    "releaseStatus": "NOT_ACCEPTED",
+    "wave": "W09",
+    "owner": "A28",
+    "requirement": "用半匹配、旧别名、重复行和精确收据缺失做回放与结算一致性测试。任何歧义都须停止正式写入并保留证据。",
+    "scope": "待施工"
+  },
+  {
+    "group": "-",
+    "title": "旧模型比较与遍历顺序解耦，同批输入同一结论",
+    "id": "DX02",
+    "releaseStatus": "NOT_ACCEPTED",
+    "wave": "W09",
+    "owner": "A29",
+    "requirement": "反转旧候选顺序并打乱同分项，结果须可重复。比较共同期历、下界和后续效果，无增益保留对照。",
+    "scope": "待施工"
+  },
+  {
+    "group": "audit",
+    "title": "165个原对象绑定各自输入、消费与独立证据，禁止通用计数冒充",
+    "id": "CV01",
+    "releaseStatus": "NOT_ACCEPTED",
+    "wave": "W10",
+    "owner": "A30",
+    "requirement": "W10 每个对象使用本批真实三角色原件；核时序、负例与跨期同一后代。合成数据仅验证校验器自身。",
+    "scope": "验收程序"
+  }
+]

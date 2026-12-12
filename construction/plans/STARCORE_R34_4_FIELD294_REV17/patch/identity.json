@@ -1,0 +1,21 @@
+{
+  "base": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+  "baseTree": "05a4d3ca44dc43bd5afc96ac12706bb6e703efda",
+  "candidateTree": "71806cd11cac36ee3c658b02a0e88b0b5ef15bbc",
+  "counts": {
+    "binding": 4,
+    "charts": 15,
+    "family": 7,
+    "feedback": 4,
+    "lanes": 3,
+    "molecule": 1,
+    "report": 1,
+    "runtime": 3,
+    "stats": 5,
+    "trace": 1,
+    "train": 5
+  },
+  "oldRule": "03bd0cc4f94da4d9603bf840c436a73a7cec3e484e3e40beab7ea8cf9f1765dc",
+  "patchSha256": "74a3b3ae5cd4fabf627bbd4cb640e67121fcd2155f7fc13e96384c6f3c9f671c",
+  "rule": "3ecebbd196c20f97f77e7e1cee5a1aaf29003c1e8c1ade5b6a115ac0c3728354"
+}

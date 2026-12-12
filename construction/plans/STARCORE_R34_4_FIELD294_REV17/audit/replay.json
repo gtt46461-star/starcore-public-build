@@ -1,0 +1,44 @@
+{
+  "contracts": 1504,
+  "syntheticGate": true,
+  "field": true,
+  "compile": {
+    "production": 1411,
+    "generated": 2,
+    "typeFacades": 4,
+    "xml": 66,
+    "resources": 262,
+    "classes": 4989,
+    "jarSha256": "d9eb9da824d9e247a352f570f01e1169e725b2954bca9e283a71786c59b59f9a",
+    "scope": "HOST_TYPECHECK_ONLY"
+  },
+  "device": "NOT_RUN",
+  "publishedAPK": false,
+  "scope": "PLAN_AND_HOST_ONLY",
+  "reproduced": [
+    "charts",
+    "family",
+    "feedback",
+    "lanes",
+    "molecule",
+    "report",
+    "runtime",
+    "stats",
+    "trace",
+    "train"
+  ],
+  "corrected": [
+    "charts",
+    "family",
+    "feedback",
+    "lanes",
+    "molecule",
+    "report",
+    "runtime",
+    "stats",
+    "trace",
+    "train"
+  ],
+  "instrumentationHelperTypecheck": true,
+  "tree": "71806cd11cac36ee3c658b02a0e88b0b5ef15bbc"
+}

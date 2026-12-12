@@ -1,0 +1,330 @@
+{
+  "boundaryControls": 21,
+  "failedTaskFeatureCursorRows": [
+    24,
+    64,
+    128,
+    884
+  ],
+  "fixedGraphUnbound1200Protocols": 5,
+  "latestRetainedStatuses": {
+    "done": 1825,
+    "pending": 23,
+    "terminal": 3152
+  },
+  "matchedTaskAttempts": {
+    "PENDING": 1,
+    "WAIT_INPUT": 1,
+    "featurePageRejectedAtWriter": 5
+  },
+  "scope": "294 retained history only; minimum draw/settlement conditions, not enrollment or performance",
+  "sha256": "250872d5fbb72784376f01fda98c79b61f2ea349efe9a969d41b40de885c5ffa",
+  "testedWindowRoles": [
+    "warmup",
+    "train",
+    "embargo",
+    "validation"
+  ],
+  "windows": [
+    {
+      "alsoPassSettlement": 0,
+      "currentDeficits": {
+        "embargo": {
+          "absent": 1,
+          "invalid": 0,
+          "pending": 0,
+          "terminal": 0,
+          "unknown": 0
+        },
+        "train": {
+          "absent": 270,
+          "invalid": 0,
+          "pending": 3,
+          "terminal": 27,
+          "unknown": 0
+        },
+        "validation": {
+          "absent": 98,
+          "invalid": 0,
+          "pending": 19,
+          "terminal": 3,
+          "unknown": 0
+        },
+        "warmup": {
+          "absent": 20,
+          "invalid": 0,
+          "pending": 0,
+          "terminal": 0,
+          "unknown": 0
+        }
+      },
+      "examined": 5000,
+      "fewestUnsettledAmongDrawWindows": 195,
+      "minDrawRowsBlocked": 3109,
+      "minDrawRowsPresent": 1891,
+      "minimumNewIssuesForNewCutoff": {
+        "boundIfPendingAllLegitimatelyComplete": 441,
+        "boundWithoutBackfill": 441,
+        "drawOnly": 427
+      },
+      "orderedWindowDeficitsSha256": "5fbf470484091977200ad86323f080071c1c842b9998b7662c4b3ab8a3360f58",
+      "rolesWithSettlementGapsAmongDrawWindows": {
+        "embargo": 1127,
+        "train": 1891,
+        "validation": 1891,
+        "warmup": 1792
+      },
+      "settlementBlockersAmongDrawWindows": {
+        "pending": 301,
+        "terminal": 1891
+      },
+      "suffix": {
+        "completed": 0,
+        "completedOrPending": 0,
+        "draws": 14
+      },
+      "warmup": 20,
+      "window": 441
+    },
+    {
+      "alsoPassSettlement": 0,
+      "currentDeficits": {
+        "embargo": {
+          "absent": 1,
+          "invalid": 0,
+          "pending": 0,
+          "terminal": 0,
+          "unknown": 0
+        },
+        "train": {
+          "absent": 270,
+          "invalid": 0,
+          "pending": 3,
+          "terminal": 27,
+          "unknown": 0
+        },
+        "validation": {
+          "absent": 98,
+          "invalid": 0,
+          "pending": 19,
+          "terminal": 3,
+          "unknown": 0
+        },
+        "warmup": {
+          "absent": 50,
+          "invalid": 0,
+          "pending": 0,
+          "terminal": 0,
+          "unknown": 0
+        }
+      },
+      "examined": 5000,
+      "fewestUnsettledAmongDrawWindows": 210,
+      "minDrawRowsBlocked": 3229,
+      "minDrawRowsPresent": 1771,
+      "minimumNewIssuesForNewCutoff": {
+        "boundIfPendingAllLegitimatelyComplete": 471,
+        "boundWithoutBackfill": 471,
+        "drawOnly": 457
+      },
+      "orderedWindowDeficitsSha256": "83a8dae7067a716daf6707895530f256a89c2682e19a3f768bf810ee38de8cf0",
+      "rolesWithSettlementGapsAmongDrawWindows": {
+        "embargo": 1060,
+        "train": 1771,
+        "validation": 1771,
+        "warmup": 1721
+      },
+      "settlementBlockersAmongDrawWindows": {
+        "pending": 301,
+        "terminal": 1771
+      },
+      "suffix": {
+        "completed": 0,
+        "completedOrPending": 0,
+        "draws": 14
+      },
+      "warmup": 50,
+      "window": 471
+    },
+    {
+      "alsoPassSettlement": 0,
+      "currentDeficits": {
+        "embargo": {
+          "absent": 1,
+          "invalid": 0,
+          "pending": 0,
+          "terminal": 0,
+          "unknown": 0
+        },
+        "train": {
+          "absent": 270,
+          "invalid": 0,
+          "pending": 3,
+          "terminal": 27,
+          "unknown": 0
+        },
+        "validation": {
+          "absent": 98,
+          "invalid": 0,
+          "pending": 19,
+          "terminal": 3,
+          "unknown": 0
+        },
+        "warmup": {
+          "absent": 51,
+          "invalid": 0,
+          "pending": 0,
+          "terminal": 0,
+          "unknown": 0
+        }
+      },
+      "examined": 5000,
+      "fewestUnsettledAmongDrawWindows": 210,
+      "minDrawRowsBlocked": 3233,
+      "minDrawRowsPresent": 1767,
+      "minimumNewIssuesForNewCutoff": {
+        "boundIfPendingAllLegitimatelyComplete": 472,
+        "boundWithoutBackfill": 472,
+        "drawOnly": 458
+      },
+      "orderedWindowDeficitsSha256": "af26df8aeaa45928525c5ca44b0c65184b73aa64031c7794ae2450a475d7549d",
+      "rolesWithSettlementGapsAmongDrawWindows": {
+        "embargo": 1058,
+        "train": 1767,
+        "validation": 1767,
+        "warmup": 1718
+      },
+      "settlementBlockersAmongDrawWindows": {
+        "pending": 301,
+        "terminal": 1767
+      },
+      "suffix": {
+        "completed": 0,
+        "completedOrPending": 0,
+        "draws": 14
+      },
+      "warmup": 51,
+      "window": 472
+    },
+    {
+      "alsoPassSettlement": 0,
+      "currentDeficits": {
+        "embargo": {
+          "absent": 1,
+          "invalid": 0,
+          "pending": 0,
+          "terminal": 0,
+          "unknown": 0
+        },
+        "train": {
+          "absent": 270,
+          "invalid": 0,
+          "pending": 3,
+          "terminal": 27,
+          "unknown": 0
+        },
+        "validation": {
+          "absent": 98,
+          "invalid": 0,
+          "pending": 19,
+          "terminal": 3,
+          "unknown": 0
+        },
+        "warmup": {
+          "absent": 100,
+          "invalid": 0,
+          "pending": 0,
+          "terminal": 0,
+          "unknown": 0
+        }
+      },
+      "examined": 5000,
+      "fewestUnsettledAmongDrawWindows": 231,
+      "minDrawRowsBlocked": 3429,
+      "minDrawRowsPresent": 1571,
+      "minimumNewIssuesForNewCutoff": {
+        "boundIfPendingAllLegitimatelyComplete": 521,
+        "boundWithoutBackfill": 521,
+        "drawOnly": 507
+      },
+      "orderedWindowDeficitsSha256": "b2a6dbc78847b6498c58d0bfa0e8f7188953371a1bab664a922c40baaef7b895",
+      "rolesWithSettlementGapsAmongDrawWindows": {
+        "embargo": 907,
+        "train": 1571,
+        "validation": 1571,
+        "warmup": 1571
+      },
+      "settlementBlockersAmongDrawWindows": {
+        "pending": 301,
+        "terminal": 1571
+      },
+      "suffix": {
+        "completed": 0,
+        "completedOrPending": 0,
+        "draws": 14
+      },
+      "warmup": 100,
+      "window": 521
+    },
+    {
+      "alsoPassSettlement": 0,
+      "currentDeficits": {
+        "embargo": {
+          "absent": 1,
+          "invalid": 0,
+          "pending": 0,
+          "terminal": 0,
+          "unknown": 0
+        },
+        "train": {
+          "absent": 270,
+          "invalid": 0,
+          "pending": 3,
+          "terminal": 27,
+          "unknown": 0
+        },
+        "validation": {
+          "absent": 98,
+          "invalid": 0,
+          "pending": 19,
+          "terminal": 3,
+          "unknown": 0
+        },
+        "warmup": {
+          "absent": 500,
+          "invalid": 0,
+          "pending": 0,
+          "terminal": 0,
+          "unknown": 0
+        }
+      },
+      "examined": 5000,
+      "fewestUnsettledAmongDrawWindows": 435,
+      "minDrawRowsBlocked": 4629,
+      "minDrawRowsPresent": 371,
+      "minimumNewIssuesForNewCutoff": {
+        "boundIfPendingAllLegitimatelyComplete": 921,
+        "boundWithoutBackfill": 921,
+        "drawOnly": 907
+      },
+      "orderedWindowDeficitsSha256": "6422f3227a3f9d4e201673f0309412efe26aa22d58b42056dfc3195bd96dd46c",
+      "rolesWithSettlementGapsAmongDrawWindows": {
+        "embargo": 177,
+        "train": 371,
+        "validation": 371,
+        "warmup": 371
+      },
+      "settlementBlockersAmongDrawWindows": {
+        "pending": 5,
+        "terminal": 371
+      },
+      "suffix": {
+        "completed": 0,
+        "completedOrPending": 0,
+        "draws": 14
+      },
+      "warmup": 500,
+      "window": 921
+    }
+  ]
+}

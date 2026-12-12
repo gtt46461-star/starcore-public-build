@@ -1,0 +1,247 @@
+{
+  "app/build/generated/r967/semantic_manifest.json": {
+    "after": "c4ecaf110d26a0a667163b8f087eb90b8830d54531a5b4953b14bb53a0f26510",
+    "before": "0e80dff98c0d816965237e71ffd8bd37b5c48e109129193d9dc5304fd9290566",
+    "group": "binding"
+  },
+  "app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java": {
+    "after": "e04b584da9794158eed0937d9a7ccb48963f4e8de0723a6a832ed9321723554a",
+    "before": "3f1192e3bdf2ac01e4fc391acfe0d7d19acfa9aa7feaab3a76928eec1cbeedb4",
+    "group": "binding"
+  },
+  "app/src/androidTest/java/com/ethk3/novaonepro/R344B04RealtimeNativeTest.java": {
+    "after": "b6281b0fa1b1b940afd2eca44fc1fc3532ea7b455638cdce29e7a6f6e22798df",
+    "before": "a4dd20e4b60b666cb21087767e574c5e1bbdf312c7d212486c5f89b41e91308e",
+    "group": "trace"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/ApiClient.java": {
+    "after": "02c3f57344c03f5f4edcaa20adf3ad802a69ffe1e7046684796337df1040f023",
+    "before": "56493e7154d6e735673ef5eef85620d1c4c0f5418f236982469dbf2f5a38ef1a",
+    "group": "runtime"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java": {
+    "after": "3a257fb283bdf86b85bc74f437d4e4a2a4f9eb097f1cdae653bb543920b44cbd",
+    "before": "3d9b97fd2fedae1c25b7053230479a9ee02ada0236d051f7e5af26ef1a412056",
+    "group": "runtime"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/ChartHeadingR17.java": {
+    "after": "5010ba74f851c54d4528834bbe2b4fe3c662703a0ddbf5bc2856e782ee8a0670",
+    "before": null,
+    "group": "charts"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/ChartPageReadR34.java": {
+    "after": "35495cb26088830bf73b38274c7dede0b2e90a636fecdb30f8e96abbd813c97e",
+    "before": "b8d268aa7aa0ce32c16bc15357cabbec35868383fe709eba9d57fdff0e3746c7",
+    "group": "charts"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/ChartsActivityR83.java": {
+    "after": "5fe18e6d84e274ee19e9c28bb19325494b54361e71ef24836b4e5e74a56e2a4a",
+    "before": "b807fc8ba16d99f514ebe2ffbe1bc4e08e3a98d6b0c10289d1204ece1f1c92f8",
+    "group": "charts"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/ChartsRepositoryR27.java": {
+    "after": "6912a17a3a432749f7e2969484d1a7d3ad1ef6d7269f71ebf1832646430ed2a9",
+    "before": "e1977bb4f91c92bb4296d7fa94a62087ff1fc0d4d32bf2ccab842b412a0f0c70",
+    "group": "charts"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/ChartsRepositoryR83.java": {
+    "after": "a10fccb3fa72b34c496d85c6b5adf47196c71cda6eeac2edb8d0c0eeb9a7555c",
+    "before": "74450ceb0b746b0ba73e174f3e046086d87a8bd9c5f757ba045b2489f6bbbc4e",
+    "group": "charts"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/DbStore.java": {
+    "after": "0a91f82e896c675057d93f5e9d56ea826632b42bc756b83062e1bf12d1e53f57",
+    "before": "bb2f1db7760d53189d5cfd058fe6bf0041dc7d0b68769a0c2fa391ee6949408d",
+    "group": "stats"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java": {
+    "after": "54be3bfd83ab930704d572cb1882d83fae9809517bd5798d889e999f13e9891a",
+    "before": "66072c57bd0c755816f29ac61dd935cf941a2ad024464bf8b79be3d7e1e0d7bc",
+    "group": "train"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/MainActivity.java": {
+    "after": "dc133acd53d45a821248bcf5665c5ff2c57557ff221a7407b73ed8407ccc10cd",
+    "before": "15dd90d7c622958a9d91f65cfa49420e2e7a984dcfe8917026f9a6d6db298cbb",
+    "group": "stats"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/Models.java": {
+    "after": "588aa4d831534d4573f6f97d51ea2ae4a00e213253f95653a70eb80ef812c04a",
+    "before": "623e77e276f89b4faa552977e24171dac812c24caf2808c65913292d931eda22",
+    "group": "stats"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/ReportReadContextCP4.java": {
+    "after": "f4c6c52e897ad6933e7bcf54129284590774a1f733365024e13931ce7c539a93",
+    "before": "62167c1d5b87af96e57cd3ed0661f8cf770ac08996964dd2ac4235095db79db3",
+    "group": "stats"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/ResearchCompactLabelR906.java": {
+    "after": "ee74d1f9d1485eba91db57053d02396ab43f3b7a8435bb32bea9b87591092db9",
+    "before": "ae54aa5679b31d21165edbc4ea3befb874c9d22012d7e25ba1c9c55ced8cdbc1",
+    "group": "feedback"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/ResearchLearningContinuityR912.java": {
+    "after": "8a2b7c0efb99f3960c82ffb55684c7c8c16162d339198a2ba14b7fb95009f2ea",
+    "before": "b70f4286de368003be16884b873b69a7ed5c276aa47531c32a9ba58e89673079",
+    "group": "lanes"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/ResearchOrchestratorR906.java": {
+    "after": "f6cd3f8a74e6de7d660517acc1be3e38357c629d9dcb904bafe41ac73a444994",
+    "before": "fb7eee3f3f9fa13835ca4003d17e9df7aa73e7a386fd3446b95fb7ce7cedc07b",
+    "group": "feedback"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/ResearchOutboxDrainR906.java": {
+    "after": "7b7485fb7f08b49932184612bad92dab2087e940099f57abea80aea3244d8230",
+    "before": null,
+    "group": "feedback"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/ResearchPredrawCaptureR923.java": {
+    "after": "0979ccca9198ef65eb3f3946a33511d538a9a756ee694e33bfd02d9f0fbebc7f",
+    "before": "b9ea01e91b6aecd1efbd203b13ca763327202e5d394ba1066735b34baffe9e12",
+    "group": "lanes"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/ResearchTablesActivityR31.java": {
+    "after": "a30991e5f5978f8e29e14ee131293ad8e44a676009778802b9dd460e1e6a2200",
+    "before": "7fbc0b6216cc80c1d7e384f099aa2d73e1e853a9a861d138b58f20ca8bb90d84",
+    "group": "charts"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/ResearchVisualDataR82.java": {
+    "after": "b7c6d0637368585b7736a428f061c42661ce6977e8f0b99816c43eea07092a17",
+    "before": "5d794fc9a83292b91d21749bf8662693ceee23bf98e6f4ad92c1775dbf05f61c",
+    "group": "charts"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchActivityR30R1.java": {
+    "after": "07f2e592acc00a8309e27805e64bc823ebcbade0426337697bb59ad1ac03d91d",
+    "before": "3864d0a0bbf947ec978155bf85ab3104e7e6867e56bbbbc10fecc5bc53b29104",
+    "group": "charts"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchRepositoryR30R1.java": {
+    "after": "03290711fdf1502947de9826b085ae0cfbd8a23ebf01b20f27b46e9480a96a65",
+    "before": "177e87510c21eb328cfbf60c270cfb9d2007b36f273077a9f7dba81ca3198117",
+    "group": "charts"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/ServiceLoopTicketR341.java": {
+    "after": "506120c7ae033a5e6ae488b7cb1ea374fc6b491b0f3b8c33d56dcb33dbfc8a03",
+    "before": "db0ba48ac819cdb35f537d96e3c32e8c17660e24f98fa7e2a3b07210abe5dd2e",
+    "group": "runtime"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/SettlementOutboxR906.java": {
+    "after": "b4037e8ac5e725a274a9954ae6a66f911cb2116a01d56a886b014bf126c62ab7",
+    "before": "d8b0334ceda16e13686075184f692bd1e3099c0e8750b5d2e939bd3aad0b9c8c",
+    "group": "feedback"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/SettlementPostCommitSidecarR909.java": {
+    "after": "840aa6909ed1a3f92bf071ca15cca7a4e621717bb513ce4b36f1b93f4bd916f5",
+    "before": "22bbfc4b348df23872332afa5d037a2c586a69b633b2cdc9700be9ecd7fc3f35",
+    "group": "lanes"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/UiFormatter.java": {
+    "after": "92afaadac94f45f795528a126245f2554b1c609acea808bd2b6cc259d80a5d2d",
+    "before": "8fc863712efb7846b9fc5d3e4b8ef0dfecdcd898e15ebdfa7a66fe9d56f280b5",
+    "group": "stats"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java": {
+    "after": "c594b552c3214d85125d1c0926170306d54a2acac48875c87199c996d38029fd",
+    "before": "fd01d7b161302543353002c6b97a99c897390493b5c4b658c437376b0985669d",
+    "group": "train"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentTrainerCP9.java": {
+    "after": "364673f0e881081974abaf667bbb808f0ed7de9aca4356f2f117850a385e05b3",
+    "before": "96c9b80b9b5510c555492301ac467da65bd0593c04101bb0b9bf99142e4e1ee7",
+    "group": "train"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java": {
+    "after": "e67045d38db088c5e11234c02ee8ea92cbe2683b114e77bd4811fd8b758b84f9",
+    "before": "c16995874dc30b572cc8229281338199d9ce83e82c8d5030642f4f77070b6e98",
+    "group": "molecule"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/r952/ResearchChartViewR82.java": {
+    "after": "4194ec8c70fc75b5b9464711961937f19c5c47d866cc6cb32cd73d5188a786cd",
+    "before": "e175e981204697f35b51003ec042e476f9292b35c3797f46ca1fa4833612cc8d",
+    "group": "charts"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/r952/RollingFrozenPublisherR343.java": {
+    "after": "8a0702d708c6bca3740649bcec1c95553aeb860907978c60eab1fd8cef53cff0",
+    "before": "f0a313506c9f3a85152a03a56ad0733e492e2d4321c7b4b5c1903f06c8804194",
+    "group": "train"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java": {
+    "after": "b23108f7bf479666fb22c71c520b719e7b6281aa97d8a79c02a918e3558a0872",
+    "before": "ecacc61dacaccbe86e7cccf09ccb17f425dce8a0e33d67b50c90244ff879b471",
+    "group": "train"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomPublicationStoreR31.java": {
+    "after": "86e5d285d1e1c25da71bd244c40ef891d78afb763699d8b9aed6d0e654d67b53",
+    "before": "26c96a8ea6ebb8e78f44049bac83667470da88bc43e7870f3ceaee7bc2423e15",
+    "group": "family"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/strategyv2/CapabilityRuntimeEvidenceR33.java": {
+    "after": "882fd6420a10a350a0752b75f916bbf42fe701f3b994abbb00316b5b352a8d08",
+    "before": "65c3f833014c37e313b20625c52538ec239c835234740fc1b8ce285356beda30",
+    "group": "report"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java": {
+    "after": "cd28095fad04b022be9967d415ab5ef8fcb4050288b6adb113109ebae03c10f3",
+    "before": "29902f5db814e350e8030d059bd381f23f909718043a7bf819de1b6fb2b77316",
+    "group": "family"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportChartsR30.java": {
+    "after": "ff807fcab827cb5dcb3aa408eb2427cf917cd201c6d3e7803364f43ed2b4d748",
+    "before": "19990904c68229ff190cb4d925ee2478d682cfab63974076675afc02b9f0871f",
+    "group": "charts"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java": {
+    "after": "7a3c89e873432d42480eb5ddef6f9ee56feb487cb2382ac2222760a571cf4cf2",
+    "before": "7619de53525da6508890383d785feab5c1638fab15f3183272da34f577640751",
+    "group": "charts"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchConsumptionStoreR31.java": {
+    "after": "e6675e5873a81fabcbf21db850f60de3edc95ca62ea342df66b1709e6e264e51",
+    "before": "a0ebb32dff584578a4d1ffa876cc583c12aeddbed6bfa28f8589da5c0e8449c8",
+    "group": "family"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java": {
+    "after": "42577265f27310f6754d417201770ca55a1ec448c011d8105840d78681beed96",
+    "before": "1cf4bd9da2fecc72e955774dfb39ec8f57c817bea1e8f3b882572fbd4030bc12",
+    "group": "family"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchFrameBoundR30R1.java": {
+    "after": "812ef74bbf75ac393e4c03f361980489b849b7133351f96ed4bddb34e2303c1a",
+    "before": "474240701350b67212e12b41f36f8678b206d6ed359b5203cea5a814e5d6ece2",
+    "group": "charts"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchMeasureProjectionR31.java": {
+    "after": "3bf571b2a44759d290d84891693783e36ae7215748d5811a7c7e0aa996d6cfa5",
+    "before": "4c5d35cd041baad8c1079e4a0add4e73b40229c4911799f4ea26865321e4f9ca",
+    "group": "charts"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchTableAdaptersR30R1.java": {
+    "after": "9a0f98d0203af920422925684f6f6bdfa66839591715c65c84e3c585ea04ea0b",
+    "before": "24e1b731dba2f6d9022ddb6ee09b1d88f6f5a19a6a31ebff63b48079327b0b05",
+    "group": "charts"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java": {
+    "after": "688904a5a9fd7c7afdc3e25e94a896b6653ea0dcc1b3c701adde84a770b7e078",
+    "before": "7c801017f745029b219fe9864da625f381e5cc684448285000182ef8ff313c26",
+    "group": "family"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/strategyv2/TypedGenerationRuleR342.java": {
+    "after": "c6f5bb9546cfd6726411fa329ab3b01bc9528a4e0ae634dcc36ce57d49f1626c",
+    "before": "575d731c61cb8899ab9280ecb151827dbae07bdee6e1098ded5fcb7aa6d05e77",
+    "group": "family"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/strategyv2/TypedRulePageR17.java": {
+    "after": "3717c27f5630693445d6c7c9b2f8186652449cbc5d7f397f529cac1a98258762",
+    "before": null,
+    "group": "family"
+  },
+  "release/r82_training_invalidation.json": {
+    "after": "a908018d9800327d4fdb026a25f8fc4cf226b7fd862588b4044e09f58746d92d",
+    "before": "7ca44f5f42a588dd0d6c86d1e16f7de9e3aebe4bb9b57a7a71ac832e09cbbdca",
+    "group": "binding"
+  },
+  "release/research_dependencies_r967.json": {
+    "after": "933168aca6d6b33ed899daec984616d09cafceea264219eae0ca880033b9b68b",
+    "before": "1c49981b5bc38f94ed96ee93a08d7ac3f1fdf4b9d9c6ceb0db6a24e413a03c3f",
+    "group": "binding"
+  }
+}

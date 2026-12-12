@@ -1,0 +1,494 @@
+{
+  "charts": {
+    "base": {
+      "UI01": {
+        "colors": 7,
+        "firstValueInDialog": true,
+        "lastValueInDialog": false,
+        "legendCalls": 3,
+        "series": 12,
+        "stack": 12
+      },
+      "UI02": {
+        "calibrationDrawable": true,
+        "expectedInDetails": false,
+        "expectedInPanel": 0.3501,
+        "lossProjected": false,
+        "missingState": "UNAVAILABLE",
+        "supportProjected": false,
+        "zeroDraw": false,
+        "zeroReason": "OBSERVED_EMPTY",
+        "zeroState": "EMPTY"
+      },
+      "UI03": {
+        "actualDrawDependencies": 4,
+        "drawAttempts": 12,
+        "independent": 0,
+        "positions": 12,
+        "timeouts": 12
+      },
+      "UI04": {
+        "declaredUnit": "SHARE_OF_RESEARCH_BUDGET",
+        "n": 3,
+        "pageUnit": "UNKNOWN_BUDGET_UNIT",
+        "pending": -1,
+        "value": 12.5
+      },
+      "UI05": [
+        [
+          "DATA_CONFLICT",
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          "READY",
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "cancel": true,
+      "late": "READY",
+      "mappedHeaders": 0,
+      "rawUnit": "SHARE_OF_RESEARCH_BUDGET",
+      "rejectWrongMs": false,
+      "timer": "READY"
+    },
+    "candidate": {
+      "UI01": {
+        "colors": 12,
+        "firstValueInDialog": true,
+        "lastValueInDialog": true,
+        "legendCalls": 12,
+        "series": 12,
+        "stack": 12
+      },
+      "UI02": {
+        "calibrationDrawable": true,
+        "expectedInDetails": true,
+        "expectedInPanel": 0.3501,
+        "lossProjected": true,
+        "missingState": "UNAVAILABLE",
+        "supportProjected": true,
+        "zeroDraw": true,
+        "zeroReason": "",
+        "zeroState": "HAS_DATA"
+      },
+      "UI03": {
+        "actualDrawDependencies": 4,
+        "drawAttempts": 1,
+        "independent": 8,
+        "positions": 0,
+        "timeouts": 4
+      },
+      "UI04": {
+        "declaredUnit": "SESSION_TASK_CPU_MS",
+        "n": 3,
+        "pageUnit": "SESSION_TASK_CPU_MS",
+        "pending": 3,
+        "value": 12.5
+      },
+      "UI05": [
+        [
+          "READY",
+          1,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          "READY",
+          1,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "cancel": true,
+      "late": "READ_TIMEOUT",
+      "mappedHeaders": 47,
+      "rawUnit": "UNKNOWN_BUDGET_UNIT",
+      "rejectWrongMs": true,
+      "timer": "READ_TIMEOUT"
+    }
+  },
+  "family": {
+    "base": {
+      "abi": true,
+      "badPageSkipped": false,
+      "capacityPause": true,
+      "originalBeforeInserts": false,
+      "retry": true,
+      "revisionMismatchSkipped": false,
+      "sameTimestamp": 1,
+      "sorted": false,
+      "stale": true,
+      "truncatedSkipped": false,
+      "uniqueChildren": 2,
+      "useReceipts": 1
+    },
+    "candidate": {
+      "abi": true,
+      "badPageSkipped": true,
+      "badTurnRejected": true,
+      "capacityPause": true,
+      "originalBeforeInserts": true,
+      "retry": true,
+      "revisionMismatchSkipped": true,
+      "sameTimestamp": 8,
+      "sorted": true,
+      "stale": true,
+      "truncatedSkipped": true,
+      "uniqueChildren": 6,
+      "useReceipts": 3
+    }
+  },
+  "feedback": {
+    "base": {
+      "oldAck": [
+        8,
+        0,
+        0
+      ],
+      "unconfirmed": 9
+    },
+    "candidate": {
+      "ack": {
+        "17": [
+          8,
+          8,
+          1,
+          0
+        ],
+        "7": [
+          7,
+          0,
+          0,
+          0
+        ],
+        "8": [
+          8,
+          0,
+          0,
+          0
+        ],
+        "9": [
+          8,
+          1,
+          0,
+          0
+        ]
+      },
+      "compactRollback": "PASS",
+      "duplicateAndReplacement": "PASS",
+      "leaseCAS": "PASS",
+      "retryAndOtherEvidence": "PASS",
+      "scope": "host SQLite + Java consumer, synthetic K3 rows, no Android"
+    }
+  },
+  "lanes": {
+    "base": {
+      "reason": "OW05 original whole-queue early return disabled shared owners"
+    },
+    "candidate": {
+      "closedLanes": [
+        0,
+        2,
+        3,
+        13
+      ],
+      "legacyOnlyWake": false,
+      "openCount": 22,
+      "restart": true,
+      "scope": "extracted Java policy + SQLite queue fixture + static branch checks",
+      "trainingOnlyWake": true
+    }
+  },
+  "molecule": {
+    "base": {
+      "allStatesExcluded": false,
+      "oldBindingsUnchanged": 50,
+      "position1Reused": true,
+      "staticIdentitiesPreserved": 40,
+      "uniquePerFamilyAfterGrowth": {
+        "HYBRID": 33,
+        "LINEAR": 33,
+        "LOGISTIC": 33,
+        "NEURAL": 33,
+        "TREE": 33
+      }
+    },
+    "candidate": {
+      "allStatesExcluded": true,
+      "oldBindingsUnchanged": 50,
+      "position1Reused": false,
+      "staticIdentitiesPreserved": 40,
+      "uniquePerFamilyAfterGrowth": {
+        "HYBRID": 40,
+        "LINEAR": 40,
+        "LOGISTIC": 40,
+        "NEURAL": 40,
+        "TREE": 40
+      }
+    }
+  },
+  "report": {
+    "base": {
+      "final": {
+        "F01:candidateRows": 1,
+        "F17:blockedCandidateRows": 1,
+        "F17:candidateRows": 2,
+        "F17:checkpointReferenceRows": 0,
+        "F17:consumptionReceiptRows": 1,
+        "F17:developmentScoredRows": 0,
+        "F17:firstBlockedStatus": "BLOCKED_WARM_NUMERICAL_ABI_PRESERVED",
+        "F17:progressedCandidateRows": 0,
+        "F17:readyCandidateRows": 1,
+        "UNATTRIBUTED:candidateRows": 11
+      },
+      "initial": {
+        "F01:candidateRows": 0,
+        "F17:blockedCandidateRows": 1,
+        "F17:candidateRows": 1,
+        "F17:checkpointReferenceRows": 0,
+        "F17:consumptionReceiptRows": 0,
+        "F17:developmentScoredRows": 0,
+        "F17:firstBlockedStatus": "BLOCKED_WARM_NUMERICAL_ABI_PRESERVED",
+        "F17:progressedCandidateRows": 0,
+        "F17:readyCandidateRows": 0,
+        "UNATTRIBUTED:candidateRows": 1
+      }
+    },
+    "candidate": {
+      "final": {
+        "F01:candidateRows": 1,
+        "F17:blockedCandidateRows": 1,
+        "F17:candidateRows": 5,
+        "F17:checkpointReferenceRows": 2,
+        "F17:consumptionReceiptRows": 3,
+        "F17:developmentScoredRows": 2,
+        "F17:firstBlockedStatus": "BLOCKED_WARM_NUMERICAL_ABI_PRESERVED",
+        "F17:progressedCandidateRows": 2,
+        "F17:readyCandidateRows": 4,
+        "UNATTRIBUTED:candidateRows": 9
+      },
+      "initial": {
+        "F01:candidateRows": 0,
+        "F17:blockedCandidateRows": 1,
+        "F17:candidateRows": 2,
+        "F17:checkpointReferenceRows": 1,
+        "F17:consumptionReceiptRows": 0,
+        "F17:developmentScoredRows": 1,
+        "F17:firstBlockedStatus": "BLOCKED_WARM_NUMERICAL_ABI_PRESERVED",
+        "F17:progressedCandidateRows": 1,
+        "F17:readyCandidateRows": 1,
+        "UNATTRIBUTED:candidateRows": 0
+      }
+    }
+  },
+  "runtime": {
+    "base": {
+      "actual": {
+        "429": "1/0/0",
+        "BUDGET": "1/0/0",
+        "CONFLICT": "1/0/0",
+        "CURRENT": "0/0/1",
+        "DIFFERENT_ISSUE": "1/0/0",
+        "DIRTY": "1/0/0",
+        "EXPIRED": "1/0/0",
+        "NO_TARGET": "1/0/0",
+        "SKEW": "1/0/0",
+        "STALE": "1/0/0",
+        "TIMEOUT": "1/0/0",
+        "overdue": "RETAINED/RETAINED/1/1/1/1/STALE",
+        "rejected": "RETAINED/RETAINED/1/1/1/1/STALE",
+        "wait": "0/0/4/4/[1000, 2000, 4000, 8000]"
+      },
+      "passed": false,
+      "wrong": [
+        "wait",
+        "overdue",
+        "rejected"
+      ]
+    },
+    "candidate": {
+      "actual": {
+        "429": "1/0/0",
+        "BUDGET": "1/0/0",
+        "CONFLICT": "1/0/0",
+        "CURRENT": "0/0/1",
+        "DIFFERENT_ISSUE": "1/0/0",
+        "DIRTY": "1/0/0",
+        "EXPIRED": "1/0/0",
+        "NO_TARGET": "1/0/0",
+        "SKEW": "1/0/0",
+        "STALE": "1/0/0",
+        "TIMEOUT": "1/0/0",
+        "overdue": "RETAINED/POSTED/2/0/1/1/STALE",
+        "rejected": "RETAINED/REJECTED/2/1/1/1/STALE",
+        "wait": "4/0/0/0/[1000, 1000, 1000, 1000]"
+      },
+      "passed": true,
+      "wrong": []
+    }
+  },
+  "stats": {
+    "base": {
+      "oldSettledShownAsTotal": 2,
+      "oldShadow": 10
+    },
+    "candidate": {
+      "committed": 3,
+      "emptyRead": "NO_SAMPLE",
+      "miss": 1,
+      "open": 1,
+      "rate": 0.5,
+      "settled": 2,
+      "shadow": 7,
+      "unmatched": 1,
+      "win": 1,
+      "window": 0.3,
+      "windowAfterShift": [
+        100,
+        0
+      ]
+    }
+  },
+  "trace": {
+    "base": {
+      "passed": false,
+      "reason": "MISSING_FAILURE_TARGETS"
+    },
+    "candidate": {
+      "androidHelperCompile": false,
+      "foreignScopeVariants": 7,
+      "passed": true,
+      "periodQueries": 5,
+      "queryOnly": true,
+      "scopedEvents": 3
+    }
+  },
+  "train": {
+    "base": {
+      "columns": [
+        "validationLastChangesSeed",
+        "initDiffLast",
+        "preValidationDiffLast",
+        "initDiffFirst",
+        "preValidationDiffFirst",
+        "initDiffTrain",
+        "preValidationDiffTrain",
+        "steps"
+      ],
+      "fixture": "SCDEV1 441, paired MLP, host-only, zero formal support",
+      "freezeProjectionColumns": 24,
+      "passed": false,
+      "restartReplays": 8,
+      "results": {
+        "development": [
+          true,
+          736,
+          794,
+          736,
+          792,
+          736,
+          791,
+          10
+        ],
+        "rolling": [
+          true,
+          736,
+          794,
+          736,
+          792,
+          736,
+          789,
+          10
+        ]
+      },
+      "version2": false
+    },
+    "candidate": {
+      "columns": [
+        "validationLastChangesSeed",
+        "initDiffLast",
+        "preValidationDiffLast",
+        "initDiffFirst",
+        "preValidationDiffFirst",
+        "initDiffTrain",
+        "preValidationDiffTrain",
+        "steps"
+      ],
+      "fixture": "SCDEV1 441, paired MLP, host-only, zero formal support",
+      "freezeProjectionColumns": 26,
+      "passed": true,
+      "restartReplays": 8,
+      "results": {
+        "development": [
+          false,
+          0,
+          0,
+          0,
+          0,
+          0,
+          522,
+          10
+        ],
+        "rolling": [
+          false,
+          0,
+          0,
+          0,
+          0,
+          0,
+          522,
+          10
+        ]
+      },
+      "version2": true
+    }
+  }
+}

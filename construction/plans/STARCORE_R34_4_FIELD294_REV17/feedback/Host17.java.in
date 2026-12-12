@@ -1,0 +1,108 @@
+import java.util.*;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+
+/** Host-only bridge. SQLite lives in the Python driver. None of these adapters ship in Android. */
+class Host17 {
+    public static void main(String[] args){
+        DbStore db=new DbStore();
+        if(args[0].equals("enqueue")){
+            db.db.exec("BEGIN");
+            try{
+                SettlementOutboxR906.enqueueWithinTransaction(db.db,"DEFERRED_ACTION_EVIDENCE",
+                    args[1],"1200_ACTION_SPACE",args[2],10,1);
+                db.db.exec("COMMIT");System.out.println("!OK");
+            }catch(IllegalStateException ex){db.db.exec("ROLLBACK");System.out.println("!"+ex.getMessage());}
+            return;
+        }
+        int rounds=Integer.parseInt(args[0]);
+        for(int i=0;i<rounds;i++){
+            ResearchOutboxDrainR906.Batch r=ResearchOutboxDrainR906.drain(db,Long.MAX_VALUE);
+            System.out.println("!"+r.deferred+","+r.compact+","+r.retries+","+r.conflicts+","+r.complete());
+        }
+    }
+}
+class ContentValues extends LinkedHashMap<String,Object>{}
+class Cursor implements AutoCloseable {
+    List<Object[]> rows=new ArrayList<>(); int pos=-1;
+    public void close(){}
+    boolean moveToFirst(){pos=0;return !rows.isEmpty();}
+    boolean moveToNext(){return ++pos<rows.size();}
+    String getString(int i){return (String)rows.get(pos)[i];}
+    int getInt(int i){return (int)getLong(i);}
+    long getLong(int i){return getString(i)==null?0:Long.parseLong(getString(i));}
+    double getDouble(int i){return Double.parseDouble(getString(i));}
+    byte[] getBlob(int i){return (byte[])rows.get(pos)[i];}
+}
+class SQLiteDatabase {
+    static final int CONFLICT_IGNORE=4;
+    static final BufferedReader in=new BufferedReader(new InputStreamReader(System.in,StandardCharsets.UTF_8));
+    boolean tx;
+    boolean inTransaction(){return tx;}
+    static String pack(Object v){
+        boolean blob=v instanceof byte[];
+        return (blob?"b":"s")+Base64.getEncoder().encodeToString(blob?(byte[])v:v.toString().getBytes(StandardCharsets.UTF_8));
+    }
+    static Object unpack(String x){
+        if(x.equals("n"))return null;
+        byte[] a=Base64.getDecoder().decode(x.substring(1));
+        return x.startsWith("b")?a:new String(a,StandardCharsets.UTF_8);
+    }
+    Cursor request(String sql,List<?> args){
+        StringBuilder out=new StringBuilder(pack(sql));
+        for(Object arg:args)out.append(" ").append(pack(arg));
+        System.out.println(out);
+        Cursor c=new Cursor();
+        try{
+            for(;;){
+                String line=in.readLine();
+                if(".".equals(line))return c;
+                c.rows.add(Arrays.stream(line.split(" ")).map(SQLiteDatabase::unpack).toArray());
+            }
+        }catch(Exception e){throw new IllegalStateException(e);}
+    }
+    Cursor rawQuery(String sql,String[] args){return request(sql,args==null?Collections.emptyList():Arrays.asList(args));}
+    void exec(String sql){request(sql,Collections.emptyList());tx="BEGIN".equals(sql);}
+    long insertWithOnConflict(String table,String unused,ContentValues v,int mode){
+        Cursor c=request("INSERT "+(mode==4?"OR IGNORE ":"")+"INTO "+table+"("+String.join(",",v.keySet())+
+            ") VALUES ("+String.join(",",Collections.nCopies(v.size(),"?"))+")",new ArrayList<>(v.values()));
+        c.moveToFirst();return c.getLong(0)==1?1:-1;
+    }
+    long insertOrThrow(String table,String unused,ContentValues v){return insertWithOnConflict(table,unused,v,0);}
+    int update(String table,ContentValues v,String where,String[] args){
+        List<Object> all=new ArrayList<>(v.values());all.addAll(Arrays.asList(args));
+        Cursor c=request("UPDATE "+table+" SET "+String.join("=?,",v.keySet())+"=? WHERE "+where,all);
+        c.moveToFirst();return c.getInt(0);
+    }
+}
+class DatabaseCoordinator {
+    SQLiteDatabase db;
+    DatabaseCoordinator(SQLiteDatabase db){this.db=db;}
+    interface WriteCallable<T>{T call(SQLiteDatabase db);}
+    <T>T runAtomicWrite(String key,WriteCallable<T> task,T fallback){
+        db.exec("BEGIN");
+        try{T result=task.call(db);db.exec("COMMIT");return result;}
+        catch(IllegalStateException e){db.exec("ROLLBACK");return fallback;}
+    }
+    <T>T runWrite(String key,WriteCallable<T> task,T fallback){return runAtomicWrite(key,task,fallback);}
+}
+class DbStore {
+    final SQLiteDatabase db=new SQLiteDatabase();
+    SQLiteDatabase readable(){return db;}
+    DatabaseCoordinator coordinatorR36(){return new DatabaseCoordinator(db);}
+}
+class TimeSourceR811 {static long monoNowMs(){return System.nanoTime()/1000000;}}
+class ResearchWorkBudgetR927 {static void checkpoint(){}static void checkpointRealtime(){}}
+class TargetIssueResolver {static boolean isValid(String s){return s.matches("[0-9]{12}");}}
+class DeferredEvidenceWriterR36 {
+    // Host fixture replaces the expensive Android snapshot decoder. Exercise actual confirmation below.
+    static String archivedActionSpaceR344(SQLiteDatabase db,long rowid){
+        try(Cursor c=db.rawQuery("SELECT s.action_space_hash FROM "+DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB+
+             " j JOIN "+DbHelper.TABLE_R35_SHADOW_OBSERVATION+" s ON s.target_issue=j.target_issue"+
+             " JOIN fixture_keys k ON k.t=j.target_issue WHERE j.rowid=? GROUP BY j.target_issue"+
+             " HAVING count(*)=1200 AND count(distinct k.ord)=1200 AND min(k.ord)=0 AND max(k.ord)=1199",
+             new String[]{Long.toString(rowid)})){return c.moveToFirst()?c.getString(0):null;}
+    }
+    // CONFIRM_METHOD
+}

@@ -1,0 +1,14 @@
+{
+  "scope": "SYNTHETIC_HOST_ONLY",
+  "device": "NOT_RUN",
+  "originalKeys": 1504,
+  "finalObjects": 165,
+  "finalObjectNegativeChecks": 495,
+  "genericFinalBatchBefore": "ACCEPTED",
+  "genericFinalBatchAfter": "REJECTED",
+  "fullTypedFinalBatch": "ACCEPTED",
+  "wrongNegativeBatchBefore": "ACCEPTED",
+  "wrongNegativeBatchAfter": "REJECTED",
+  "negativeProjectionChecks": 3008,
+  "chronologicalRejections": 5
+}
