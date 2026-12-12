@@ -46,6 +46,7 @@ public final class RuleStreamR24 {
         }
         db.execSQL("CREATE TRIGGER IF NOT EXISTS r24_rule_bound BEFORE UPDATE OF ast,ast_hash,source_issue,action_id ON "
                 +WORK+" WHEN OLD.action_id IS NOT NULL BEGIN SELECT RAISE(ABORT,'R24_RULE_BOUND'); END");
+        RuleSearchR24.install(db);
     }
     /** Keep lane 13 eligible beyond the finite foundation cursor. Never use
      * existence of a delayed work item as evidence of runnable work. */
@@ -56,7 +57,8 @@ public final class RuleStreamR24 {
         }
         if(!ResearchDirectorR952.trainingQueueHasCapacityR65(db))return false;
         return ready(db,ModernSeedFactoryCP12.TOTAL,System.currentTimeMillis(),
-                TimeSourceR811.monoNowMs(),IssueTimelineWriterR30.bootId());
+                TimeSourceR811.monoNowMs(),IssueTimelineWriterR30.bootId())
+                || RuleSearchR24.canExpand(db,System.currentTimeMillis());
     }
     static boolean ready(SQLiteDatabase db,int verified,long wall,long mono,String boot){
         if(verified<=0)return false;

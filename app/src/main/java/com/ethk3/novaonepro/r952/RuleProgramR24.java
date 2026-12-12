@@ -11,6 +11,7 @@ final class RuleProgramR24 {
         "ADD","SUBTRACT","MULTIPLY","SAFE_DIVIDE","ABS_DIFFERENCE","MINIMUM","MAXIMUM","SIGNED_PRODUCT")));
     static final Set<String> COMMUTATIVE=Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
         "ADD","MULTIPLY","ABS_DIFFERENCE","MINIMUM","MAXIMUM")));
+    static final Set<String> UNARY=Collections.unmodifiableSet(new HashSet<>(Arrays.asList("LOG1P_ABS","SIGMOID")));
     final String program,id;
     final boolean symmetric;
     private final String[] tokens;
@@ -27,6 +28,16 @@ final class RuleProgramR24 {
         for(String op:tokens){
             if("L".equals(op)){stack.push(left);a=true;continue;}
             if("R".equals(op)){stack.push(right);b=true;continue;}
+            if(UNARY.contains(op)){
+                if(stack.isEmpty())throw new IllegalArgumentException("RULE_UNARY_ARITY");
+                stack.push(op+'('+stack.pop()+')');continue;
+            }
+            if("IF_GT".equals(op)){
+                if(stack.size()<4)throw new IllegalArgumentException("RULE_GATE_ARITY");
+                String no=stack.pop(),yes=stack.pop(),rhs=stack.pop(),lhs=stack.pop();
+                if(no.equals(yes)||lhs.equals(rhs))throw new IllegalArgumentException("RULE_CONSTANT_GATE");
+                stack.push("IF_GT("+lhs+','+rhs+','+yes+','+no+')');continue;
+            }
             if(!BINARY.contains(op)||stack.size()<2)throw new IllegalArgumentException("RULE_OPERATOR");
             String y=stack.pop(),x=stack.pop();
             if(x.equals(y))throw new IllegalArgumentException("RULE_IDENTICAL_BRANCH");
@@ -35,6 +46,27 @@ final class RuleProgramR24 {
         }
         if(!(a&&b&&stack.size()==1))throw new IllegalArgumentException("RULE_TWO_SOURCES");
         return stack.pop();
+    }
+    /** Structural probe. Uses the same operators, safe division and missing-value
+     * masks as the graph interpreter. No label or credential is supplied here. */
+    TypedOperationsCP4.Value evaluate(TypedOperationsCP4.Value left,TypedOperationsCP4.Value right){
+        ArrayDeque<TypedOperationsCP4.Value> stack=new ArrayDeque<>();
+        for(String op:tokens){
+            if("L".equals(op))stack.push(left);
+            else if("R".equals(op))stack.push(right);
+            else if(UNARY.contains(op))stack.push(apply(op,stack.pop()));
+            else if("IF_GT".equals(op)){
+                TypedOperationsCP4.Value no=stack.pop(),yes=stack.pop(),b=stack.pop(),a=stack.pop();
+                stack.push(apply("CONDITIONAL",apply("THRESHOLD_GT",a,b),yes,no));
+            } else{
+                TypedOperationsCP4.Value b=stack.pop(),a=stack.pop();
+                stack.push(apply(op,a,b));
+            }
+        }
+        return stack.pop();
+    }
+    private static TypedOperationsCP4.Value apply(String op,TypedOperationsCP4.Value... args){
+        return TypedOperationsCP4.apply(op,1,args,new double[0]);
     }
     /** Enumerate expanding squares without revisiting old pairs. Index zero
      * gives (2,1). The diagonal is always excluded. */
@@ -55,7 +87,7 @@ final class RuleProgramR24 {
     }
     private static String node(List<Object> nodes,String op,List<String> parents){
         String id="n"+nodes.size();
-        nodes.add(fields("id",id,"operator",op,"outputType","DOUBLE","atomId","","stage","FROZEN_PREDRAW",
+        nodes.add(fields("id",id,"operator",op,"outputType","THRESHOLD_GT".equals(op)?"BOOLEAN":"DOUBLE","atomId","","stage","FROZEN_PREDRAW",
                 "unit","dimensionless","parents",parents,"parameters",Collections.emptyList()));
         return id;
     }
@@ -87,7 +119,12 @@ final class RuleProgramR24 {
         for(String op:tokens){
             if("L".equals(op))stack.push(l);
             else if("R".equals(op))stack.push(r);
-            else{
+            else if(UNARY.contains(op))stack.push(node(nodes,op,Collections.singletonList(stack.pop())));
+            else if("IF_GT".equals(op)){
+                String no=stack.pop(),yes=stack.pop(),rhs=stack.pop(),lhs=stack.pop();
+                String condition=node(nodes,"THRESHOLD_GT",Arrays.asList(lhs,rhs));
+                stack.push(node(nodes,"CONDITIONAL",Arrays.asList(condition,yes,no)));
+            } else{
                 String b=stack.pop(),a=stack.pop();
                 stack.push(node(nodes,op,Arrays.asList(a,b)));
             }

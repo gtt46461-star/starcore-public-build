@@ -456,11 +456,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bbfa7b57f4b3df3743a88a2dd1bd2a993135d74696369b9e5e9047ba7c62033d",
+      "after_sha256": "74c552e743b22adfad717e58cd641e8f1dc673132dd2f79440ab850a7fb185e1",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W06 Freeze the AtomNet ten-class calibration cohort and separate selected K3, frequency and shadow abstention outcomes",
+      "rationale": "REV24 W07 Extend the original IMPORT stream with typed nonlinear and conditional operators and a recoverable discovery ledger",
       "reviewer": "Codex REV24"
     },
     {
@@ -2967,11 +2967,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "597962534e6980fae60d988e467cc1bc3279fced8d9a9498eeb3b70a8657cc83",
+      "after_sha256": "96e23173f15f1bfb39cf7ce67926d2bffc6a88921ab050714d24cd6e7e657f8d",
       "before_role": "NUMERIC",
       "before_sha256": "9582b8cb20a7c715bb7adb8da21c7231e7dfb6a2a50d12c8547c43fdb35a2b34",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchMigrationRegistryR952.java",
-      "rationale": "REV24 W06 Recognize the exact CP4 retention guard and pin feature reuse to the same training task incarnation",
+      "rationale": "REV24 W07 Extend the original IMPORT stream with typed nonlinear and conditional operators and a recoverable discovery ledger",
       "reviewer": "Codex REV24"
     },
     {
@@ -3075,29 +3075,47 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "062c506398a35e95f4432ceac3ffca6e6824abb053ca29001457fd8f1d1740f2",
+      "after_sha256": "6dae84312f56a12d810a3e4a52a0e863216963b3e1c92e4589daf7d617a76c71",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RuleDirectorR24.java",
-      "rationale": "REV24 W06 Keep the existing short-history contract, report the exact gap and reopen the full split after the required rows arrive",
+      "rationale": "REV24 W07 Extend the original IMPORT stream with typed nonlinear and conditional operators and a recoverable discovery ledger",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d92000daed3f0523e2b538bd20121e111caf1f3ac427ae1ab91a0709fb310700",
+      "after_sha256": "4bf3a15bc53c27e4adf366c49434d57c8ca9ed13c0143682edc76f2be9b5b9e1",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/RuleGrammarR24.java",
+      "rationale": "REV24 W07 Extend the original IMPORT stream with typed nonlinear and conditional operators and a recoverable discovery ledger",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "522d42437adb529823ac91da4d28f3d4e4ccdc7d38ce92d2f8ffe91db8361a79",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RuleProgramR24.java",
-      "rationale": "REV24 W06 Route append-only verified molecule pairs through the import wheel and Director under bounded leases and fresh training obligations",
+      "rationale": "REV24 W07 Extend the original IMPORT stream with typed nonlinear and conditional operators and a recoverable discovery ledger",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "70e8b2b5de9b62b3dc5d36f9e77d24ba4538ad6a5443ad9d56bc11e03b140fbb",
+      "after_sha256": "764da4e56c9b2dae3ad5fb198ee5fe8997632ba99c850390daccb754dfd711c3",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/RuleSearchR24.java",
+      "rationale": "REV24 W07 Extend the original IMPORT stream with typed nonlinear and conditional operators and a recoverable discovery ledger",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "7f7b8c94fde18bb4b52c0c076fc556e5778f5b7827f73fb4e087dd879b2e86cf",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RuleStreamR24.java",
-      "rationale": "REV24 W06 Reopen the import owner for ready recipe pairs after the final foundation variant without spinning on full or waiting seats",
+      "rationale": "REV24 W07 Extend the original IMPORT stream with typed nonlinear and conditional operators and a recoverable discovery ledger",
       "reviewer": "Codex REV24"
     },
     {
@@ -7529,7 +7547,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "458f1c36dff0b22a553ea55671c72839b453694195fb9c21fd7ed2d0dfe48338",
+  "current_controlled_roles_sha256": "2576ee941769d0c487b95a26c3ddbc2ffdbd49a18e851905f88f9afe36601bdf",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -11347,11 +11365,23 @@
       "rationale": "REV24 W07 Preserve nested contrast semantics and original SELECT provenance across mutations and paged typed transfers",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/RuleGrammarR24.java",
+      "rationale": "REV24 W07 Extend the original IMPORT stream with typed nonlinear and conditional operators and a recoverable discovery ledger",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/RuleSearchR24.java",
+      "rationale": "REV24 W07 Extend the original IMPORT stream with typed nonlinear and conditional operators and a recoverable discovery ledger",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "50af91e3457d9c68c48ee0059f84998c5b64cd5b392d137b162864f6adcfee92",
+  "reviewed_input_provenance_sha256": "e003e7c89aa97e219bd258b03f62e7b904dcd53be7efe9d8e068c86642067e94",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

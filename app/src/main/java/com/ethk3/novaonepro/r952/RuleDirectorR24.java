@@ -26,6 +26,10 @@ final class RuleDirectorR24 {
     }
     static String turn(DbStore store,long end){
         if(interrupted(end))return null;
+        SQLiteDatabase catalog=store.readable();
+        RuleSearchR24.Proposal proposal=RuleSearchR24.scheduled(catalog)&&!interrupted(end)
+                ?RuleSearchR24.prepare(catalog,now()):null;
+        if(interrupted(end))return null;
         Turn turn=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R24_RULE_TURN",db->{
             db.execSQL("UPDATE "+RuleStreamR24.WHEEL+" SET pulse=pulse+1 WHERE singleton=1");
             if(number(db,"SELECT pulse%4 FROM "+RuleStreamR24.WHEEL)!=0||interrupted(end))return null;
@@ -37,6 +41,7 @@ final class RuleDirectorR24 {
                 appendRule(db,new RuleProgramR24(RECIPES[registered]),now());
                 db.execSQL("UPDATE "+RuleStreamR24.WHEEL+" SET revision=revision+1");
             }
+            if(proposal!=null&&!interrupted(end)&&!"STALE_SELECTION".equals(RuleSearchR24.commit(db,proposal,now())))added++;
             if(interrupted(end))return new Turn(null,added);
             // Only bound the pending horizon. Old pairs and new rules remain reachable.
             if(number(db,"SELECT count(*) FROM "+WORK+" WHERE state IN('QUEUED','WAIT','BUILDING')")<2*SEATS)

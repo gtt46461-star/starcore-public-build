@@ -34,9 +34,13 @@ public final class TypedPageR24AndroidTest {
                 TypedRulePageR17 page=read(db,null);
                 assertNotNull(page);assertNull(page.selected);assertEquals(4,page.attempts.size());
                 cursor=page.next();seen.addAll(page.attempts.keySet());
+                assertEquals(cursor,read(db,null).next()); // publication rolled back, catalog unchanged
                 malformed(db,StatsR27.sha256("new"),699L);
-                assertEquals(cursor,read(db,null).next()); // publication rolled back
-                assertEquals(cursor,read(db,cursor+"x").next());
+                TypedRulePageR17 fresh=read(db,null);
+                // A fresh pass must freeze a different rowid bound after the catalog grows.
+                assertNotEquals(cursor,fresh.next());
+                assertEquals(page.attempts,fresh.attempts);
+                assertEquals(fresh.next(),read(db,cursor+"x").next());
                 assertEquals(page.attempts,AtomPublicationStoreR31.readRulesR342(db,TARGET,6,2000,3000,cursor).attempts);
             }
             try(SQLiteDatabase db=SQLiteDatabase.openDatabase(file.getPath(),null,SQLiteDatabase.OPEN_READONLY)){
