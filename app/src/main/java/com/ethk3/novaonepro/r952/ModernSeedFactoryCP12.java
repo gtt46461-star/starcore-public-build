@@ -221,5 +221,5 @@ public final class ModernSeedFactoryCP12 {
  @SuppressWarnings("unchecked") static List<Object> list(Object o){return(List<Object>)o;}
  static String str(Map<String,Object> m,String k){need(m.get(k) instanceof String,"SEED_STRING:"+k);return(String)m.get(k);}
  static Map<String,Object> fields(Object... v){Map<String,Object> m=new TreeMap<>();for(int i=0;i<v.length;i+=2)m.put((String)v[i],v[i+1]);return m;}
- static String hex(byte[] b){StringBuilder s=new StringBuilder();for(byte x:b)s.append(String.format(Locale.ROOT,"%02x",x&255));return s.toString();}
+ static String hex(byte[] b){StringBuilder s=new StringBuilder();for(byte x:b)s.append(Character.forDigit((x>>>4)&15,16)).append(Character.forDigit(x&15,16));return s.toString();}
 }

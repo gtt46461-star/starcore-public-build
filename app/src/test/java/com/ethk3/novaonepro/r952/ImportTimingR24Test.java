@@ -17,6 +17,7 @@ public final class ImportTimingR24Test {
             StringBuilder old=new StringBuilder();
             for(byte x:digest.digest(s.getBytes(StandardCharsets.UTF_8)))old.append(String.format(Locale.ROOT,"%02x",x&255));
             assertEquals(old.toString(),PolicyIdentityR26.sha256(s));
+            assertEquals(old.toString(),TypedAtomMoleculeGraphR930.sha256(s));
         }
         assertThrows(NullPointerException.class,()->PolicyIdentityR26.sha256(null));
     }

@@ -753,6 +753,7 @@ public final class MainActivity extends Activity {
     public void onTrimMemory(int level) {
         try {
             if (level >= TRIM_MEMORY_RUNNING_LOW) {
+                RuntimeMemoryGuardR811.trimReplayR24();
                 cachedFullDiagnosisCopyText = "";
                 diagnosisClipboardChunkIndex = 0;
                 pendingHeavyRefresh = false;

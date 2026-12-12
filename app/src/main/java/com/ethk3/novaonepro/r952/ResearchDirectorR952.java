@@ -616,6 +616,7 @@ public final class ResearchDirectorR952 {
     private static void insertTrainingProtocolCP12(SQLiteDatabase db,DevelopmentProductionCP12.PreparedProtocol p) {
         java.util.Map<String,Object> json=StrictCanonicalJson.readContextObject(p.protocolJson);
         db.execSQL("INSERT INTO research_training_protocol_v2(protocol_hash,candidate_id,input_hash,ast_hash,feature_manifest_hash,model_kind,train_first,train_last,embargo_issue,validation_first,validation_last,train_n,validation_n,seed,protocol_json,registered_issue,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,120,?,?,?,?)",new Object[]{p.protocolHash,p.candidateId,p.inputHash,p.ast.structuralHash,p.ast.graphSpec.manifest.hash,p.ast.graphSpec.modelKind.name(),json.get("trainFirst"),json.get("trainLast"),json.get("embargoIssue"),json.get("validationFirst"),json.get("validationLast"),p.trainN,p.seed,p.protocolJson,p.registeredIssue,System.currentTimeMillis()});
+        TrainingEvidenceR24.ordered(db,p,json);
         for(TrainingCasCP12.LockedFile attachment:p.boundFiles){
             try(Cursor existing=db.rawQuery("SELECT byte_count FROM research_training_attachment_cp12 WHERE attachment_hash=?",new String[]{attachment.hash})){
                 if(existing.moveToFirst()){if(existing.getLong(0)!=attachment.bytes)throw new IllegalStateException("REGISTER_ATTACHMENT_DRIFT");}

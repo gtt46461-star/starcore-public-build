@@ -880,7 +880,7 @@ public final class TypedAtomMoleculeGraphR930 {
             byte[] bytes = digest.digest(value.getBytes(StandardCharsets.UTF_8));
             StringBuilder output = new StringBuilder(64);
             for (byte item : bytes)
-                output.append(String.format(java.util.Locale.US, "%02x", item & 255));
+                output.append(Character.forDigit((item >>> 4) & 15, 16)).append(Character.forDigit(item & 15, 16));
             return output.toString();
         } catch (Exception failure) {
             throw new IllegalStateException("R930_SHA256_UNAVAILABLE", failure);

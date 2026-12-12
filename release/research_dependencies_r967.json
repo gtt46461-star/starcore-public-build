@@ -556,7 +556,7 @@
       "role": "NUMERIC"
     },
     {
-      "dynamic_review_sha256": "d308245abae580b7b8b53282f76430b4d8ebe7960aecad153c31b306785dc329",
+      "dynamic_review_sha256": "563c3ef134861cce14de6c8522a2ad6336cacf6e6467262b41c5838aeaf708f3",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
       "rationale": "In the version 113 100-opportunity Android run, 92 joined records missed both time bounds. Begin the HTTP request before reading the durable prior head; submit exact current settlement on its existing independent owner without waiting for the next analysis and preserve its fallback and original deadline.",
       "role": "NUMERIC"
@@ -975,7 +975,7 @@
       "role": "NUMERIC"
     },
     {
-      "dynamic_review_sha256": "bc6029dd9396126a65fb5b8e7d061b1618ad54580b7abe855c8fddcc7e9a3489",
+      "dynamic_review_sha256": "035ab4f0553413ecf7c19794d780e36b053f0960c1f8f1cc2d3c0cc4652a39d4",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
       "rationale": "Retain the audited original fault-versus-research release branch while giving the separately acquired migration slot its own release path and preserving freeze precedence.",
       "role": "NUMERIC"
@@ -7196,6 +7196,10 @@
     },
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingEvidenceR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/ReplayAtomR24.java",
       "role": "NUMERIC"
     }
   ],

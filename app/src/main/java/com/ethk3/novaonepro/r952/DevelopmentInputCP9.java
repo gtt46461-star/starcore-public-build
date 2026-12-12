@@ -22,6 +22,12 @@ public final class DevelopmentInputCP9 {
    hash=V51ChecksumEngine.sha256(canonical);
   }
  }
+ // Primitive arrays never escape this class. Closing a consumer clears
+ // only its view. The content-addressed parser cache owns no file handle.
+ private static final class DecodedR24 {
+  final String[] issues;final long[] times;final byte[] numbers;
+  DecodedR24(Input input){issues=input.issues;times=input.openTimes;numbers=input.numbers;}
+ }
  public static final class Input implements AutoCloseable {
   public final Header header;public final String inputHash;public final long byteCount;
   private String[] issues;private long[] openTimes;private byte[] numbers;private final MemoryBudgetCP4.Lease lease;private boolean closed;
@@ -40,6 +46,20 @@ public final class DevelopmentInputCP9 {
   public Split split(int requiredHistory){open();return new Split(issues.length,requiredHistory);}
   private void open(){need(!closed,"SCDEV_CLOSED");}
   public synchronized void close(){if(!closed){closed=true;issues=null;openTimes=null;numbers=null;lease.close();}}
+ }
+ static Input fromVerifiedR24(TrainingCasCP12.LockedFile file,Header header,MemoryBudgetCP4 budget)throws IOException{
+  // LockedFile has just rehashed the original under the publisher lock.
+  // Callers cannot create an unverified handle, even on a cache hit.
+  file.requireOpen();
+  String key="SCDEV1_ROWS|"+file.hash+'|'+file.bytes+'|'+header.hash;
+  DecodedR24 cached=budget.lookupR24(key,DecodedR24.class);
+  if(cached!=null)return new Input(header,file.hash,file.bytes,cached.issues,cached.times,cached.numbers,budget.acquire(RETAINED_BUDGET));
+  Input input;
+  try(InputStream in=file.open()){input=read(in,file.bytes,file.hash,header,budget);}
+  try{
+   budget.rememberR24(key,new DecodedR24(input),2048L+192L*input.rowCount());
+   return input;
+  }catch(RuntimeException|Error failure){input.close();throw failure;}
  }
  static final String INCOMPATIBLE="UNEXECUTABLE_CURRENT_ABI_SCDEV1";
  static boolean fitsR24(int history){

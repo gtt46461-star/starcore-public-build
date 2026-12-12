@@ -17,6 +17,10 @@ public final class RuntimeMemoryGuardR811 {
         static final com.ethk3.novaonepro.r952.MemoryBudgetCP4 MODEL=new com.ethk3.novaonepro.r952.MemoryBudgetCP4(TOTAL/2);
         static final com.ethk3.novaonepro.r952.MemoryBudgetCP4 ATOM_MATRIX=new com.ethk3.novaonepro.r952.MemoryBudgetCP4(TOTAL-TOTAL/2);
     }
+    public static void trimReplayR24(){
+        algorithmModelBudget().trimReusableR24();
+        algorithmAtomMatrixBudget().trimReusableR24();
+    }
     public static com.ethk3.novaonepro.r952.MemoryBudgetCP4 algorithmModelBudget(){return AlgorithmBudgets.MODEL;}
     public static com.ethk3.novaonepro.r952.MemoryBudgetCP4 algorithmAtomMatrixBudget(){return AlgorithmBudgets.ATOM_MATRIX;}
 

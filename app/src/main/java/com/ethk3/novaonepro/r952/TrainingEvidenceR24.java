@@ -13,7 +13,14 @@ public final class TrainingEvidenceR24 {
     private TrainingEvidenceR24(){}
     public static final String FIT="r24_fit_evidence",PAGE="r24_numerical_slice",USE="r24_fit_use";
     static final String DEV="DEVELOPMENT",ROLL="ROLLING_REFIT";
+    public static final String HISTORY="r24_replay_manifest";
     public static void install(SQLiteDatabase db){
+        db.execSQL("CREATE TABLE IF NOT EXISTS "+HISTORY+"(protocol TEXT PRIMARY KEY,candidate TEXT NOT NULL,"
+                +"input_hash TEXT NOT NULL,source_manifest TEXT NOT NULL,header TEXT NOT NULL,source_epoch INTEGER NOT NULL,"
+                +"role TEXT NOT NULL CHECK(role='SCDEV1_ORDERED_REPLAY'),cutoff_kind TEXT NOT NULL CHECK(cutoff_kind='INFERRED_OPEN_MINUS_ONE'),"
+                +"first_issue TEXT NOT NULL,last_issue TEXT NOT NULL,first_target TEXT NOT NULL,last_target TEXT NOT NULL,"
+                +"position INTEGER NOT NULL,rows INTEGER NOT NULL,abi TEXT NOT NULL,digest TEXT NOT NULL UNIQUE,"
+                +"CHECK(rows BETWEEN 441 AND 5000 AND position BETWEEN 1 AND 10 AND first_issue<first_target AND last_issue>=last_target))");
         db.execSQL("CREATE TABLE IF NOT EXISTS "+PAGE+"(task TEXT NOT NULL,generation INTEGER NOT NULL,"
                 +"input_hash TEXT NOT NULL,prior TEXT NOT NULL,output TEXT NOT NULL,before_cursor TEXT NOT NULL,"
                 +"after_cursor TEXT NOT NULL,work_units INTEGER NOT NULL,steps_before INTEGER NOT NULL,steps_after INTEGER NOT NULL,"
@@ -33,12 +40,24 @@ public final class TrainingEvidenceR24 {
         db.execSQL("CREATE TABLE IF NOT EXISTS "+USE+"(artifact TEXT NOT NULL,frozen TEXT PRIMARY KEY,model TEXT NOT NULL,"
                 +"first_issue TEXT NOT NULL,published INTEGER NOT NULL,applied_issue TEXT,record_hash TEXT,applied INTEGER,"
                 +"UNIQUE(artifact,model),CHECK(applied IS NULL OR (applied>=published AND applied_issue>=first_issue)))");
-        for(String table:new String[]{PAGE,FIT})db.execSQL("CREATE TRIGGER IF NOT EXISTS "+table+
+        for(String table:new String[]{PAGE,FIT,HISTORY})db.execSQL("CREATE TRIGGER IF NOT EXISTS "+table+
                 "_immutable BEFORE UPDATE ON "+table+" BEGIN SELECT RAISE(ABORT,'R24_TRAIN_EVIDENCE_IMMUTABLE'); END");
         db.execSQL("CREATE TRIGGER IF NOT EXISTS r24_fit_use_guard BEFORE UPDATE ON "+USE+
                 " WHEN OLD.applied IS NOT NULL OR OLD.frozen<>NEW.frozen OR OLD.artifact<>NEW.artifact"
                 +" OR OLD.model<>NEW.model OR OLD.first_issue<>NEW.first_issue OR OLD.published<>NEW.published"
                 +" BEGIN SELECT RAISE(ABORT,'R24_TRAIN_APPLICATION_IMMUTABLE'); END");
+    }
+    // SCDEV1 carries draw times but no observed_at. Never promote this
+    // registration to an as-of reconstruction or prospective forecast.
+    static void ordered(SQLiteDatabase db,DevelopmentProductionCP12.PreparedProtocol p,Map<String,Object> protocol){
+        p.requireOpen();need(db.inTransaction());
+        String first=(String)protocol.get("trainFirst"),last=(String)protocol.get("validationLast");
+        String header=V51ChecksumEngine.sha256(p.headerJson),abi=TrainingCodeIdentityR964.SHA256;
+        String digest=V51ChecksumEngine.sha256(ReplayAtomR24.ROLE+'|'+p.protocolHash+'|'+p.inputHash+'|'+header+'|'
+                +p.historyGeneration+'|'+p.firstIssue+'|'+p.lastIssue+'|'+p.rows+'|'+p.ast.position+'|'+abi);
+        db.execSQL("INSERT INTO "+HISTORY+" VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",new Object[]{
+                p.protocolHash,p.candidateId,p.inputHash,p.sourceManifestHash,header,p.historyGeneration,
+                ReplayAtomR24.ROLE,"INFERRED_OPEN_MINUS_ONE",p.firstIssue,p.lastIssue,first,last,p.ast.position,p.rows,abi,digest});
     }
     private static void need(boolean ok){if(!ok)throw new IllegalStateException("R24_TRAIN_EVIDENCE");}
     static final class Slice {
@@ -129,6 +148,11 @@ public final class TrainingEvidenceR24 {
                 +"sum(t.selected_steps) AS selected_steps,count(u.frozen) AS published,count(u.applied) AS applied"
                 +" FROM "+FIT+" t LEFT JOIN "+USE+" u ON u.artifact=t.artifact AND u.model=t.model GROUP BY t.role,t.kind ORDER BY t.role,t.kind"));
         out.put("latest",rows(db,LATEST));
+        out.put("historyRoles",rows(db,"SELECT candidate,protocol,input_hash,source_manifest,source_epoch,role,cutoff_kind,"
+                +"first_issue,last_issue,first_target,last_target,position,rows,abi,digest FROM "+HISTORY+" ORDER BY rowid DESC LIMIT 16"));
+        out.put("cacheFields",Arrays.asList("resident_bytes","entries","hits","misses","evictions"));
+        out.put("processDecodedSCDEV1",RuntimeMemoryGuardR811.algorithmModelBudget().reuseR24());
+        out.put("processRawAtoms",RuntimeMemoryGuardR811.algorithmAtomMatrixBudget().reuseR24());
         out.put("unprojected",rows(db,"SELECT count(*) AS selected_state_unknown FROM r952_artifact a WHERE "
                 +"a.training_kind='DEVELOPMENT_AST3' AND NOT EXISTS(SELECT 1 FROM "+FIT+" f WHERE f.artifact=a.artifact_hash)"));
         out.put("work",rows(db,"SELECT task,generation,prior,output,before_cursor,after_cursor,work_units,steps_before,"

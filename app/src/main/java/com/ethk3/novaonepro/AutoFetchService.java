@@ -18075,6 +18075,8 @@ public final class AutoFetchService extends Service {
 
     private void memoryPressureR70(final int level, final boolean lowMemory) {
         lastMemoryTrimLevelR70=level;
+        if(lowMemory||level>=android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW)
+            RuntimeMemoryGuardR811.trimReplayR24();
         if(lowMemory)lowMemoryObservedR70=true;
         if (AppConfig.B07R2_LOW_MEMORY_SELF_HEAL) {
             RollingWindowCache.shared().clear();

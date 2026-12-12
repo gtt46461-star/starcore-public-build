@@ -159,11 +159,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d308245abae580b7b8b53282f76430b4d8ebe7960aecad153c31b306785dc329",
+      "after_sha256": "563c3ef134861cce14de6c8522a2ad6336cacf6e6467262b41c5838aeaf708f3",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
-      "rationale": "REV24 W06 Remove five unsupported bridge invocations and attach the typed R958 frozen profile to a single replay-safe CP12 feedback writer",
+      "rationale": "REV24 W06 Reuse content-verified pre-normalization atoms, authenticated SCDEV rows and typed graphs with strict memory reclamation and ordered replay identities",
       "reviewer": "Codex REV24"
     },
     {
@@ -456,11 +456,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bc6029dd9396126a65fb5b8e7d061b1618ad54580b7abe855c8fddcc7e9a3489",
+      "after_sha256": "035ab4f0553413ecf7c19794d780e36b053f0960c1f8f1cc2d3c0cc4652a39d4",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W06 Separate durable numerical slices from validation scores, selected optimizer steps, publication and witnessed predraw use",
+      "rationale": "REV24 W06 Reuse content-verified pre-normalization atoms, authenticated SCDEV rows and typed graphs with strict memory reclamation and ordered replay identities",
       "reviewer": "Codex REV24"
     },
     {
@@ -987,11 +987,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "dc133acd53d45a821248bcf5665c5ff2c57557ff221a7407b73ed8407ccc10cd",
+      "after_sha256": "789f4c6dacd40c2ff508f9a6b7e982359a60d113bdbad126650a7eb9023bb00d",
       "before_role": "PRESENTATION",
       "before_sha256": "f2adb8ba66500c3f014210bc8eaa1341f66104ebaf8af1e0d4635f97ba3f9941",
       "path": "app/src/main/java/com/ethk3/novaonepro/MainActivity.java",
-      "rationale": "REV24 W03 Fence a single original claim retry by durable generation and two clocks, align display and report settlement denominators",
+      "rationale": "REV24 W06 Reuse content-verified pre-normalization atoms, authenticated SCDEV rows and typed graphs with strict memory reclamation and ordered replay identities",
       "reviewer": "Codex REV24"
     },
     {
@@ -1914,6 +1914,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "41df4a7fd8c3d53e799abfdcd00c5e8d6bf3c92aeaa3b60a292e590d3dc54f17",
+      "before_role": "NUMERIC",
+      "before_sha256": "79cdd1c33e3c19265044bd335e4d07846e8a6d5d9c94f8a1bedcfd0a2afa4970",
+      "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeMemoryGuardR811.java",
+      "rationale": "REV24 W06 Reuse content-verified pre-normalization atoms, authenticated SCDEV rows and typed graphs with strict memory reclamation and ordered replay identities",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "d4953f290b87011e20cda25fc9a10b199ca4c63a0a2b054b2004a0022376e46c",
       "before_role": "NUMERIC",
       "before_sha256": "bbc400ea111661032f03aa076204b5099983adfaaaa92b5481913b56cab6bd1d",
@@ -2319,6 +2328,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "bf727241c6a93015e08e33fdd3f075976fc1b21f912f09c4ed15412134c28b46",
+      "before_role": "NUMERIC",
+      "before_sha256": "80e70fc5b9a7926bff4f77f34404191f9e63cac4c5998811ac18eea1a046a1fe",
+      "path": "app/src/main/java/com/ethk3/novaonepro/TypedAtomMoleculeGraphR930.java",
+      "rationale": "REV24 W06 Reuse content-verified pre-normalization atoms, authenticated SCDEV rows and typed graphs with strict memory reclamation and ordered replay identities",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "92afaadac94f45f795528a126245f2554b1c609acea808bd2b6cc259d80a5d2d",
       "before_role": "NUMERIC",
       "before_sha256": "8fc863712efb7846b9fc5d3e4b8ef0dfecdcd898e15ebdfa7a66fe9d56f280b5",
@@ -2580,20 +2598,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "546797a4c07789a4cbfd8cbc096fb64fdd4ba39752fc1bd2cdc5df5245255a1c",
+      "after_sha256": "238f93d8161654fe6e1e97a6324022bdd5b649cf74575689fa0792b04285a821",
       "before_role": "NUMERIC",
       "before_sha256": "1a92a86044d3967175aedf279819dbf9c5f7188e1e251e9151974b3791a3a1f8",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentInputCP9.java",
-      "rationale": "REV24 W06 Bind each rolling obligation to exact settlement and predecessor, with bounded repair, retained input and writer seat checks",
+      "rationale": "REV24 W06 Reuse content-verified pre-normalization atoms, authenticated SCDEV rows and typed graphs with strict memory reclamation and ordered replay identities",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "221090f4dbe0aff1007fb6f4a3fb8bf27b4afd3e2ce68cbb91b3d0001bcea3e0",
+      "after_sha256": "48dffb87e96cbcde070c0b2c1b5704732a53f61c18612a2ff40500395f6e082e",
       "before_role": "NUMERIC",
       "before_sha256": "47c9431ba3f57a5690891e855079a56b45ec9029ff711733a647f31af4f41f05",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
-      "rationale": "REV24 W06 Bind each rolling obligation to exact settlement and predecessor, with bounded repair, retained input and writer seat checks",
+      "rationale": "REV24 W06 Reuse content-verified pre-normalization atoms, authenticated SCDEV rows and typed graphs with strict memory reclamation and ordered replay identities",
       "reviewer": "Codex REV24"
     },
     {
@@ -2733,6 +2751,24 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "05da224f95c2b5d03322818c2715e3603af1ae09ec77b52d902147cd2372a4b6",
+      "before_role": "NUMERIC",
+      "before_sha256": "41be1172e65042b61de41ec3ba486816578b480577da12d9042c0e5791a5507c",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/MemoryBudgetCP4.java",
+      "rationale": "REV24 W06 Reuse content-verified pre-normalization atoms, authenticated SCDEV rows and typed graphs with strict memory reclamation and ordered replay identities",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "d4aedf5de3095dafa7b0df34f8b6817e153281ae607aabcd779d13111b559328",
+      "before_role": "NUMERIC",
+      "before_sha256": "ea7c3dc7891b5ce1343012d09ad10f4c73470624324be4c08a83ec5d1042dadd",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/ModelBundleLoaderR952.java",
+      "rationale": "REV24 W06 Reuse content-verified pre-normalization atoms, authenticated SCDEV rows and typed graphs with strict memory reclamation and ordered replay identities",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "de15f3d138a1d7b2a1d6e842b6d32c00db5d2e1df074bfea32c6506914ff4b27",
       "before_role": "NUMERIC",
       "before_sha256": "f03d3170a9a47e7bcb3fd3725f41ab5e1c1bd42f0fdaa354ba74b85ca6f1e2fe",
@@ -2742,11 +2778,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9f4a2fb734f2efec569e0d2da0c6676008b5391d93d045d98c08f861d4e216c6",
+      "after_sha256": "d8de37c093f6287a4931b625a00aaddcafcfac79cfe675c39835b66ad13a1f60",
       "before_role": "NUMERIC",
       "before_sha256": "1baa4f825b0f730ac820a368333e9a6f79555320dd261306be2e0089d25810ce",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ModernSeedFactoryCP12.java",
-      "rationale": "REV24 W06 Preserve exact UTC and policy bytes during history import and yield a pre-SQL timeout without advancing the verified seed or family",
+      "rationale": "REV24 W06 Reuse content-verified pre-normalization atoms, authenticated SCDEV rows and typed graphs with strict memory reclamation and ordered replay identities",
       "reviewer": "Codex REV24"
     },
     {
@@ -2831,6 +2867,15 @@
       "reviewer": "Codex REV24"
     },
     {
+      "after_role": "NUMERIC",
+      "after_sha256": "3e69260c53ff665c30f729c69926a1e6d34ee4bbd61c1d20f97eca5849e620a6",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/ReplayAtomR24.java",
+      "rationale": "REV24 W06 Reuse content-verified pre-normalization atoms, authenticated SCDEV rows and typed graphs with strict memory reclamation and ordered replay identities",
+      "reviewer": "Codex REV24"
+    },
+    {
       "after_role": "PRESENTATION",
       "after_sha256": "e175e981204697f35b51003ec042e476f9292b35c3797f46ca1fa4833612cc8d",
       "before_role": "",
@@ -2841,11 +2886,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8ab8ea0e732d63f2876221278fed225d1eca087b44da0398342f1a411984f051",
+      "after_sha256": "15b9eabb99751dc742f74c0ace8e0a131ec4f2398b2adfb11ce27b5ecb752675",
       "before_role": "NUMERIC",
       "before_sha256": "06728a0fe86772ce81d561cfa326186be9a89e6dfd67ddc353c277af57ff7c2c",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java",
-      "rationale": "REV24 W06 Separate durable numerical slices from validation scores, selected optimizer steps, publication and witnessed predraw use",
+      "rationale": "REV24 W06 Reuse content-verified pre-normalization atoms, authenticated SCDEV rows and typed graphs with strict memory reclamation and ordered replay identities",
       "reviewer": "Codex REV24"
     },
     {
@@ -2994,11 +3039,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7fd57ab1ba13833479bbe005157361c3166d7be9c1af1e9cd1c7bc252a2b1cd1",
+      "after_sha256": "73a943640b2edd62be096d8abda9026e1d4ec72591e79823e05aa89360fc332e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingEvidenceR24.java",
-      "rationale": "REV24 W06 Separate durable numerical slices from validation scores, selected optimizer steps, publication and witnessed predraw use",
+      "rationale": "REV24 W06 Reuse content-verified pre-normalization atoms, authenticated SCDEV rows and typed graphs with strict memory reclamation and ordered replay identities",
       "reviewer": "Codex REV24"
     },
     {
@@ -7340,7 +7385,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "a7b291127cc511c1c3b9b0f7c6148441a4d2aaa2e904e383646b4476fe67aab8",
+  "current_controlled_roles_sha256": "9922ec1756c84f0d73200a0077b587687ff7eb036a9bc5a8090251133b157c45",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -11062,11 +11107,17 @@
       "rationale": "REV24 W06 Separate durable numerical slices from validation scores, selected optimizer steps, publication and witnessed predraw use",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/ReplayAtomR24.java",
+      "rationale": "REV24 W06 Reuse content-verified pre-normalization atoms, authenticated SCDEV rows and typed graphs with strict memory reclamation and ordered replay identities",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "8e8c10f6bc521c67d8aac878ecab415e69a529aa192ff38d1897d17c24b9d50e",
+  "reviewed_input_provenance_sha256": "f3e8fc773ebe3c855d1ef668c70917c590617cc87a4af6164e5191622bb3216b",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

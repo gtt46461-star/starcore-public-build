@@ -188,7 +188,7 @@ public final class DevelopmentProductionCP12 {
             DevelopmentInputCP9.Header h=new DevelopmentInputCP9.Header(StrictCanonicalJson.writeContext(header));
             DevelopmentInputCP9.Receipt identity=DevelopmentInputCP9.write(new OutputStream(){public void write(int b){}public void write(byte[] bytes,int offset,int count){}},h,history);
             raw=TrainingCasCP12.publish(store.researchInputRootCP11(),TrainingCasCP12.INPUT_SUFFIX,identity.inputHash,identity.byteCount,out->DevelopmentInputCP9.write(out,h,history).inputHash);
-            try(InputStream in=raw.open();DevelopmentInputCP9.Input decoded=DevelopmentInputCP9.read(in,raw.bytes,raw.hash,h,budget)) {
+            try(DevelopmentInputCP9.Input decoded=DevelopmentInputCP9.fromVerifiedR24(raw,h,budget)) {
                 PreparedProtocol result=new PreparedProtocol(ast,candidateId,actionId,registeredIssue,raw,h,decoded,attachments,historyGeneration,sourceIssue,LongSummaryBindingsR80.epochsForAst(store.readable(),ast));raw=null;attachments=new ArrayList<>();return result;
             }
         }catch(IOException io){throw new Wait("WAIT_INPUT_IO",io);}finally{
@@ -266,9 +266,11 @@ public final class DevelopmentProductionCP12 {
         try(MemoryBudgetCP4.Lease liveGraph=RuntimeMemoryGuardR811.algorithmAtomMatrixBudget().acquire(1L<<20)) {
         TrainingPagesR24.requirePermission(db,lease);
         Protocol p=readProtocol(db,lease);
-        CandidateAstR952 ast=CandidateAstR952.parse(p.ast);
+        Program program=ReplayAtomR24.checkedProgram(db,p.ast,RuntimeMemoryGuardR811.algorithmAtomMatrixBudget());
+        CandidateAstR952 ast=program.ast;
+        need(ast.structuralHash.equals(str(p.json,"astHash"))&&program.manifest.hash.equals(str(p.json,"manifestHash")),
+                "TRAIN_COMPILED_PROGRAM_DRIFT");
         verifySeedPlan(p.json,ast,p.trainN,p.seed,false);
-        Program program=CandidateCompilerR952.compile(ast,ast.graphSpec.manifest,readSpecs(db,ast));
         long margin=lease.monotonicUntil-TimeSourceR811.monoNowMs()-50L;if(margin<=0)throw new Wait("TASK_LEASE_EXPIRED");
         long end=Math.min(deadlineNs,System.nanoTime()+margin*1000000L);MemoryBudgetCP4 modelBudget=RuntimeMemoryGuardR811.algorithmModelBudget();
         TrainingScanR24.Request request=new TrainingScanR24.Request(lease.id,lease.inputHash,lease.sequence,p.bytes,
@@ -290,7 +292,7 @@ public final class DevelopmentProductionCP12 {
             }
             // A completely materialized prefix needs the authenticated CAS and
             // immutable feature rows, not a new parse of already verified labels.
-            if(prefix.next<p.trainN+120)try(InputStream stream=raw.open();DevelopmentInputCP9.Input input=DevelopmentInputCP9.read(stream,p.bytes,lease.inputHash,new DevelopmentInputCP9.Header(str(p.json,"header")),modelBudget)) {
+            if(prefix.next<p.trainN+120)try(DevelopmentInputCP9.Input input=DevelopmentInputCP9.fromVerifiedR24(raw,request.header,modelBudget)) {
             DevelopmentInputCP9.Split split=input.split(program.manifest.requiredHistory);need(split.trainN==p.trainN&&input.issue(split.validationEnd-1).equals(p.validationLast),"TRAIN_SPLIT_CAS");
             verifySeedRange(p.json,input,split);
                 need(prefix.next==0&&lease.cursor.isEmpty()||lease.cursor.equals("FEATURES|"+prefix.next+'|'+prefix.hash),"TRAIN_FEATURE_QUEUE_CURSOR");
@@ -322,8 +324,14 @@ public final class DevelopmentProductionCP12 {
         // scope before the first Dataset/optimizer allocation. They are never live together.
         int width=program.manifest.orderedFeatureIds.isEmpty()?program.manifest.inputDimension:program.manifest.orderedFeatureIds.size();
         try(MemoryBudgetCP4.Lease dataReservation=modelBudget.acquire(datasetBytesCP12(p.trainN,width))) {
-            List<DevelopmentTrainerCP9.Row> rows=readRows(db,lease,p,p.trainN+120);Modern shape=shape(ast,p);
-            DevelopmentTrainerCP9.Dataset dataset=new DevelopmentTrainerCP9.Dataset(shape,lease.sequence,lease.inputHash,program.manifest.orderedFeatureIds,program.manifest.missingPolicyPerFeature,rows,p.trainN);
+            String cache=datasetIdentityR24(db,lease,prefix,program);
+            DevelopmentTrainerCP9.Dataset dataset=cache==null?null:modelBudget.lookupR24(cache,DevelopmentTrainerCP9.Dataset.class);
+            if(dataset==null){
+                List<DevelopmentTrainerCP9.Row> rows=readRows(db,lease,p,p.trainN+120);
+                dataset=new DevelopmentTrainerCP9.Dataset(shape(ast,p),lease.sequence,lease.inputHash,
+                        program.manifest.orderedFeatureIds,program.manifest.missingPolicyPerFeature,rows,p.trainN);
+                if(cache!=null)modelBudget.rememberR24(cache,dataset,dataReservation.bytes);
+            }
             byte[] checkpoint=null;String oldHash="";long oldGeneration=0;
             try(Cursor c=db.rawQuery("SELECT length(partial_payload),payload_hash,lease_generation,phase,cursor FROM research_task_checkpoint_v2 WHERE task_id=?",new String[]{lease.id})){
                 if(c.moveToFirst()){need(c.getLong(0)>0&&c.getLong(0)<=DevelopmentTrainerCP9.MAX_CHECKPOINT,"TRAIN_CHECKPOINT_SIZE");oldHash=c.getString(1);oldGeneration=c.getLong(2);
@@ -385,6 +393,16 @@ public final class DevelopmentProductionCP12 {
         FeatureAtomHistoryR79(DevelopmentInputCP9.Input input,int position,MemoryBudgetCP4 budget){
             this.input=Objects.requireNonNull(input);this.position=position;this.budget=Objects.requireNonNull(budget);
         }
+        AtomEvaluatorCP4.Result rawAtom(int index,AtomSpecCP4 spec,String receipt){
+            // Ordered historical replay only. Source hashing includes every
+            // original row and header, the target label is never evaluated.
+            String key=ReplayAtomR24.key(input,index,position,spec,receipt);
+            AtomEvaluatorCP4.Result reusable=budget.lookupR24(key,AtomEvaluatorCP4.Result.class);
+            if(reusable!=null)return reusable;
+            AtomEvaluatorCP4.Result result=AtomEvaluatorCP4.evaluate(spec.mathSpec,before(index),null,index);
+            budget.rememberR24(key,result,512);
+            return result;
+        }
         AtomWindowCP4 before(int index){
             need(!closed&&index>=1&&index<input.rowCount(),"TRAIN_ATOM_HISTORY_RANGE");
             need(index>=lastIndex,"TRAIN_ATOM_HISTORY_ORDER");lastIndex=index;
@@ -413,7 +431,7 @@ public final class DevelopmentProductionCP12 {
         Map<String,Value> out=new TreeMap<>(bound.atoms);out.putAll(MatrixHistoricalDrawCP12.evaluateCP12(program,input,index));long at=input.openTime(index)-1;String prior=input.issue(index-1);Set<String> matrixNodes=MatrixBindingsCP12.nodeIds(program.ast,program.manifest);
         for(NodeSpec node:program.ast.graphSpec.nodes)if(node.kind==NodeKind.ATOM){if(matrixNodes.contains(node.qualifiedId())){if(!out.containsKey(node.qualifiedId()))throw new Wait("WAIT_BOUND_FEATURE_HISTORY");continue;}AtomSpecCP4 spec=program.specById(node.source);
             if(spec.requiresBinding||spec.requiresSummary){if(!out.containsKey(node.qualifiedId()))throw new Wait("WAIT_BOUND_FEATURE_HISTORY");continue;}
-            AtomEvaluatorCP4.Result r=AtomEvaluatorCP4.evaluate(spec.mathSpec,history.before(index),null,index);
+            AtomEvaluatorCP4.Result r=history.rawAtom(index,spec,bound.hash);
             out.put(node.qualifiedId(),new Value(new double[]{r.present?r.value:0},new boolean[]{r.present},prior,at,0,V51ChecksumEngine.sha256("SCDEV_ATOM|"+input.inputHash+'|'+input.issue(index)+'|'+spec.specHash)));
         }history.afterAtoms(program);return out;
     }
@@ -434,9 +452,23 @@ public final class DevelopmentProductionCP12 {
     }
     static final class FeaturePrefix {final int next;final String hash;FeaturePrefix(int n,String h){next=n;hash=h;}}
     private static FeaturePrefix readPrefix(SQLiteDatabase db,ResearchTaskQueueR967.Lease lease,Protocol p,int expectedN) {
+        // On repeated numerical slices every feature hash is still compared.
+        // Fold only new suffixes; no uncommitted prefix is accepted as durable.
+        MemoryBudgetCP4 memory=RuntimeMemoryGuardR811.algorithmModelBudget();
         int next=0;String hash=V51ChecksumEngine.sha256("CP12_FEATURE_PREFIX|"+lease.id+'|'+lease.sequence+'|'+lease.inputHash);
+        final int group=32;
+        StringBuilder page=new StringBuilder(group*64);
         try(Cursor c=db.rawQuery("SELECT row_index,feature_hash FROM research_training_feature_row_cp11 WHERE task_id=? ORDER BY row_index",new String[]{lease.id})){
-            while(c.moveToNext()){need(c.getInt(0)==next&&next<expectedN,"TRAIN_FEATURE_NONCONTIGUOUS");hash=V51ChecksumEngine.sha256(hash+'|'+c.getString(1));next++;}}
+            while(c.moveToNext()){
+                need(c.getInt(0)==next&&next<expectedN,"TRAIN_FEATURE_NONCONTIGUOUS");
+                String row=c.getString(1);need(row!=null&&row.length()==64,"TRAIN_FEATURE_DIGEST");
+                page.append(row);next++;
+                if(next%group==0){
+                    hash=ReplayAtomR24.fold(memory,hash,page.toString());page.setLength(0);
+                }
+            }
+        }
+        if(page.length()>0)hash=ReplayAtomR24.fold(memory,hash,page.toString());
         try(Cursor c=db.rawQuery("SELECT next_index,prefix_hash,protocol_hash,input_hash FROM research_training_feature_cursor_cp12 WHERE task_id=?",new String[]{lease.id})){
             if(c.moveToFirst())need(c.getInt(0)==next&&hash.equals(c.getString(1))&&lease.sequence.equals(c.getString(2))&&lease.inputHash.equals(c.getString(3)),"TRAIN_FEATURE_PREFIX_CAS");else need(next==0,"TRAIN_FEATURE_CURSOR_MISSING");}
         return new FeaturePrefix(next,hash);
@@ -494,6 +526,20 @@ public final class DevelopmentProductionCP12 {
         static FeatureRow of(ResearchTaskQueueR967.Lease task,int index,String role,DevelopmentTrainerCP9.Row row,String receipt) {
             byte[] payload=encode(row.valuesCopy(),row.presentCopy());String hash=featureHash(task,index,role,row.issue,row.actual,receipt,row.inputHash,payload);
             return new FeatureRow(index,row.actual,row.issue,role,hash,receipt,row.inputHash,payload);
+        }
+    }
+    // Reuse a fully checked, immutable, raw dataset only while the same
+    // SQLite connection and schema generation protect every existing row.
+    // Every pass has already verified the complete prefix, file and protocol.
+    // Normalization always runs inside the restored optimizer, never this cache.
+    private static String datasetIdentityR24(SQLiteDatabase db,ResearchTaskQueueR967.Lease task,
+            FeaturePrefix prefix,Program program){
+        if(!featureGuardsR80(db))return null;
+        try(Cursor c=db.rawQuery("PRAGMA schema_version",null)){
+            if(!c.moveToFirst())return null;
+            return V51ChecksumEngine.sha256("SCDS_R24|"+db.getPath()+'|'+System.identityHashCode(db)+'|'+c.getLong(0)
+                    +'|'+task.id+'|'+task.sequence+'|'+task.inputHash+'|'+prefix.next+'|'+prefix.hash
+                    +'|'+program.codeHash+'|'+program.manifest.hash+'|'+TrainingCodeIdentityR964.SHA256);
         }
     }
     private static List<DevelopmentTrainerCP9.Row> readRows(SQLiteDatabase db,ResearchTaskQueueR967.Lease lease,Protocol p,int n) {

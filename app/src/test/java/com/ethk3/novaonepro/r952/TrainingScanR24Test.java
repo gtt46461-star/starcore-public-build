@@ -79,4 +79,104 @@ public final class TrainingScanR24Test {
         });
     }
     private void finish(byte[] b,Progress p)throws IOException{while(!p.complete())p=next(request,b,p);}
+
+    private AtomSpecCP4 firstAtom()throws Exception{
+        java.nio.file.Path path=java.nio.file.Paths.get("src/main/assets/cp4_atom_registry.jsonl");
+        if(!java.nio.file.Files.exists(path))path=java.nio.file.Paths.get("app").resolve(path);
+        try(BufferedReader reader=java.nio.file.Files.newBufferedReader(path)){
+            return AtomSpecCP4.fromAssetLine(reader.readLine());
+        }
+    }
+    @Test public void immutableSourceReopensForTwoConsumersThenRejectsChangedBytes()throws Exception{
+        java.nio.file.Path root=java.nio.file.Files.createTempDirectory("replay-pages");
+        java.nio.file.Path source=root.resolve(request.input+TrainingCasCP12.INPUT_SUFFIX);
+        java.nio.file.Files.write(source,raw);
+        MemoryBudgetCP4 memory=new MemoryBudgetCP4(8L<<20);
+        MemoryBudgetCP4 atoms=new MemoryBudgetCP4(8L<<20);
+        AtomSpecCP4 spec=firstAtom();
+        double[] expected=new double[80];
+        String bound=hash("CP12_NO_BOUND_FEATURES");
+        try{
+            for(int pass=0;pass<2;pass++){
+                try(TrainingCasCP12.LockedFile file=TrainingCasCP12.open(root.toFile(),request.input,TrainingCasCP12.INPUT_SUFFIX);
+                        DevelopmentInputCP9.Input data=DevelopmentInputCP9.fromVerifiedR24(file,request.header,memory);
+                        DevelopmentProductionCP12.FeatureAtomHistoryR79 history=new DevelopmentProductionCP12.FeatureAtomHistoryR79(data,1,atoms);
+                        DevelopmentProductionCP12.FeatureAtomHistoryR79 uncached=new DevelopmentProductionCP12.FeatureAtomHistoryR79(data,1,atoms)){
+                    for(int i=25;i<105;i++){
+                        AtomEvaluatorCP4.Result direct=AtomEvaluatorCP4.evaluate(spec.mathSpec,uncached.before(i),null,i);
+                        AtomEvaluatorCP4.Result reused=history.rawAtom(i,spec,bound);
+                        assertEquals(direct.present,reused.present);assertEquals(direct.value,reused.value,0);
+                        if(pass==0)expected[i-25]=reused.value;else assertEquals(expected[i-25],reused.value,0);
+                    }
+                    assertNotEquals(ReplayAtomR24.key(data,60,1,spec,bound),ReplayAtomR24.key(data,60,1,spec,hash("other teacher")));
+                    assertThrows(IllegalArgumentException.class,()->ReplayAtomR24.key(data,60,2,spec,bound));
+                }
+            }
+            assertEquals(80,atoms.reuseR24()[2]);assertEquals(1,memory.reuseR24()[2]);
+            try(TrainingCasCP12.LockedFile file=TrainingCasCP12.open(root.toFile(),request.input,TrainingCasCP12.INPUT_SUFFIX)){
+                DevelopmentInputCP9.Header other=new DevelopmentInputCP9.Header(request.header.canonical.replace("fixture","edited"));
+                assertThrows(IllegalArgumentException.class,()->DevelopmentInputCP9.fromVerifiedR24(file,other,memory));
+            }
+            byte[] changed=raw.clone();changed[changed.length-100]^=7;
+            java.nio.file.Files.write(source,changed);
+            assertThrows(IllegalArgumentException.class,()->TrainingCasCP12.open(root.toFile(),request.input,TrainingCasCP12.INPUT_SUFFIX));
+            try(MemoryBudgetCP4.Lease everything=memory.acquire(memory.limit)){
+                assertEquals(0,memory.reuseR24()[0]);assertEquals(memory.limit,memory.used());
+                assertFalse(memory.rememberR24("discard","test",500));
+            }
+            assertEquals(0,memory.used());
+            atoms.trimReusableR24();assertEquals(0,atoms.used());
+        }finally{
+            java.nio.file.Files.deleteIfExists(source);java.nio.file.Files.deleteIfExists(root.resolve("publication.lock"));
+            java.nio.file.Files.deleteIfExists(root);
+        }
+    }
+    @Test public void replayLabelCannotEnterItsOwnInputAndCurrentTimeIsNotAReceipt()throws Exception{
+        AtomSpecCP4 spec=firstAtom();
+        MemoryBudgetCP4 memory=new MemoryBudgetCP4(8L<<20);
+        try(DevelopmentInputCP9.Input base=DevelopmentInputCP9.read(new ByteArrayInputStream(raw),raw.length,request.input,request.header,memory)){
+            List<Models.Draw> oldest=new ArrayList<>(base.historyBefore(ROWS-1,5000));
+            int target=150;
+            String bound=hash("CP12_NO_BOUND_FEATURES");
+            String priorKey=null;double result=Double.NaN;
+            for(int mode=0;mode<3;mode++){
+                Models.Draw d=oldest.get(target);
+                if(mode==1){
+                    int first=d.numbers[0];d.numbers[0]=d.numbers[1];d.numbers[1]=first;
+                    d.fetchTime+=1000000L;
+                }else if(mode==2)d.openTime+=7;
+                ByteArrayOutputStream out=new ByteArrayOutputStream();
+                DevelopmentInputCP9.Receipt r=DevelopmentInputCP9.write(out,request.header,oldest);
+                try(DevelopmentInputCP9.Input input=DevelopmentInputCP9.read(new ByteArrayInputStream(out.toByteArray()),
+                        r.byteCount,r.inputHash,request.header,memory);
+                        DevelopmentProductionCP12.FeatureAtomHistoryR79 history=new DevelopmentProductionCP12.FeatureAtomHistoryR79(input,1,memory)){
+                    String key=ReplayAtomR24.key(input,target,1,spec,bound);
+                    double value=history.rawAtom(target,spec,bound).value;
+                    if(mode==0)result=value;else {assertNotEquals(priorKey,key);assertEquals(result,value,0);}
+                    priorKey=key;
+                }
+            }
+        }
+        memory.trimReusableR24();assertEquals(0,memory.used());
+    }
+
+    @Test public void groupedPrefixHasOriginalBytesAndNoCrossTaskOrCorruptHit(){
+        MemoryBudgetCP4 memory=new MemoryBudgetCP4(8L<<20);
+        String prior=hash("initial"),grouped=prior,direct=prior;
+        for(int n=0;n<1320;n+=32){
+            StringBuilder page=new StringBuilder();
+            for(int i=n;i<Math.min(1320,n+32);i++){
+                String item=hash("row"+i);
+                direct=hash(direct+'|'+item);
+                page.append(item);
+            }
+            String result=ReplayAtomR24.fold(memory,grouped,page.toString());
+            assertEquals(direct,result);assertEquals(result,ReplayAtomR24.fold(memory,grouped,page.toString()));
+            assertNotEquals(result,ReplayAtomR24.fold(memory,hash("other"),page.toString()));
+            page.replace(0,64,hash("drift"));
+            assertNotEquals(result,ReplayAtomR24.fold(memory,grouped,page.toString()));
+            grouped=result;
+        }
+        assertThrows(IllegalArgumentException.class,()->ReplayAtomR24.fold(memory,prior,"truncated"));
+    }
 }
