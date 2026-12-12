@@ -2643,11 +2643,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2b7979716c35812af3d7dc94d8a780ea789ce68fe81ce518b0072d5ef07b7bc6",
+      "after_sha256": "d4f961fa43586687d00d9191ffd9c586293158914b82f4b79b002eedf93511c8",
       "before_role": "NUMERIC",
       "before_sha256": "47c9431ba3f57a5690891e855079a56b45ec9029ff711733a647f31af4f41f05",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
-      "rationale": "REV24 W06 Recognize the exact CP4 retention guard and pin feature reuse to the same training task incarnation",
+      "rationale": "REV24 W06 Bind retained feature rows to the same proved task instance across preemption and database reuse",
       "reviewer": "Codex REV24"
     },
     {
@@ -11312,7 +11312,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "92fc2c22dd56304fc2a7296b8897bd382a3388012a19bdf2e7b2b40b009aa6c2",
+  "reviewed_input_provenance_sha256": "6b7b4482c3f827ef794ae40daec9ea393ec4e76813c60e18809e833dd370ef08",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

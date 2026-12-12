@@ -166,6 +166,31 @@ public class FeatureProofR24AndroidTest {
             page(db,1,atom,false);assertEquals(fallback+1,metric("unguardedReads"));
         }
     }
+    @Test public void identicalReclaimedLeaseCannotInheritAnEarlierTasksPreemptedRows()throws Exception{
+        for(boolean recreate:new boolean[]{false,true})try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            setupQueue(db,1);migrateDeletion(db);tx(db,()->TaskBirthR24.attach(db));
+            Lease first=next(db);Protocol p=readProtocol(db,first);
+            FeaturePrefix checked=FeatureProofR24.read(db,first,p,Long.MAX_VALUE);
+            PreparedFeaturePageR77 waiting=new PreparedFeaturePageR77(first,db.getPath(),checked);
+            assertTrue(waiting.add(feature(first,original(),0)));retainPreparedFeaturesR77(waiting);
+            tx(db,()->assertTrue(ResearchTaskQueueR967.yield(db,first,first.cursor,"REALTIME_PRIORITY",0)));
+            if(recreate){
+                db.execSQL("CREATE TEMP TABLE saved AS SELECT * FROM "+QUEUE);
+                db.execSQL("INSERT INTO research_evidence_archive_v2 VALUES('TEST','VERIFIED')");
+                db.execSQL("INSERT INTO research_retention_permit_v2 SELECT 'TEST',rowid,? FROM "+QUEUE,new Object[]{QUEUE});
+                db.execSQL("DELETE FROM "+QUEUE);
+                db.execSQL("INSERT INTO "+QUEUE+" SELECT * FROM saved");
+            }
+            Lease replacement=next(db);
+            assertTrue(replacement.generation>first.generation);
+            FeaturePrefix rechecked=FeatureProofR24.read(db,replacement,p,Long.MAX_VALUE);
+            assertEquals(rechecked.hash,checked.hash);
+            PreparedFeaturePageR77 taken=takeForPrefixR24(replacement,db,rechecked);
+            if(recreate)assertNull(taken);
+            else{assertSame(waiting,taken);taken.close();}
+            assertEquals("0",value(db,"SELECT count(*) FROM "+ROWS));
+        }
+    }
     @Test public void identicalLeaseAfterAuthorizedPruneCannotReusePreparedPage()throws Exception{
         try(SQLiteDatabase db=SQLiteDatabase.create(null)){
             setupQueue(db,1);migrateDeletion(db);tx(db,()->TaskBirthR24.attach(db));

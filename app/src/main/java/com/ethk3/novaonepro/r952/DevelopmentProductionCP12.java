@@ -92,6 +92,21 @@ public final class DevelopmentProductionCP12 {
         PreparedFeaturePageR77 page=PREPARED_FEATURES_R77.remove(lease.id);
         if(page!=null&&!page.matches(lease,path)){page.release("MISMATCH");return null;}return page;
     }
+    static PreparedFeaturePageR77 takeForPrefixR24(ResearchTaskQueueR967.Lease lease,SQLiteDatabase db,FeaturePrefix verified){
+        PreparedFeaturePageR77 page=takePreparedFeaturesR77(lease,db.getPath());
+        if(page==null)return null;
+        // A higher lease generation is sufficient only for the original task
+        // incarnation. An identical task key can return after a CP4 permit.
+        FeaturePrefix old=page.before;
+        if(!old.applies(db)||!verified.applies(db)||old.version!=verified.version
+                ||old.epoch!=verified.epoch||!java.util.Objects.equals(old.previous,verified.previous)){
+            page.release("MISMATCH");return null;
+        }
+        if(old.next!=verified.next||!old.hash.equals(verified.hash)){
+            page.release("MISMATCH");throw new IllegalStateException("TRAIN_PREPARED_PREFIX_CHANGED");
+        }
+        return page;
+    }
     static synchronized void retainPreparedFeaturesR77(PreparedFeaturePageR77 page){
         if(page.released)throw new IllegalArgumentException("R24_PREPARED_RELEASED");
         if(page.rows.isEmpty()){page.close();return;}
@@ -349,11 +364,8 @@ public final class DevelopmentProductionCP12 {
         FeatureProofR24.Pace pace=FeatureProofR24.pace(lease);
         try(TrainingCasCP12.LockedFile raw=TrainingCasCP12.open(store.researchInputRootCP11(),lease.inputHash,TrainingCasCP12.INPUT_SUFFIX)){
             need(raw.bytes==p.bytes,"TRAIN_CAS_BYTES_CHANGED");
-            PreparedFeaturePageR77 prepared=takePreparedFeaturesR77(lease,db.getPath());
+            PreparedFeaturePageR77 prepared=takeForPrefixR24(lease,db,prefix);
             if(prepared!=null){
-                if(prepared.before.next!=prefix.next||!prepared.before.hash.equals(prefix.hash)){
-                    prepared.release("MISMATCH");throw new IllegalStateException("TRAIN_PREPARED_PREFIX_CHANGED");
-                }
                 publishPreparedFeaturesR77(store,lease,p,prefix,prepared,pace,end);return null;
             }
             // A completely materialized prefix needs the authenticated CAS and
