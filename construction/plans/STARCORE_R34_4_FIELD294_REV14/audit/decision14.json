@@ -1,0 +1,109 @@
+{
+  "field_294": {
+    "Q02": "NOT_DEPLOYED",
+    "Q02_value": null,
+    "diagnostic_only": {
+      "drawnEligibleTargets": 22,
+      "drawnWithPredrawCanonical": 0
+    },
+    "inline_M28_decisions": 0,
+    "rows": {
+      "r27_calibration": 0,
+      "r27_certificate": 0,
+      "r27_live_frozen": 0,
+      "r29_qual_receipt": 0,
+      "r30_decision_explain": 4471,
+      "r30_decision_mismatch": 0,
+      "su2_certificate": 0,
+      "su2_mainline_choice": 2,
+      "trades": 0
+    }
+  },
+  "fixtures": {
+    "DC01_cas_examples": 3,
+    "DC04_examples": [
+      [
+        10,
+        3,
+        2,
+        1,
+        1
+      ],
+      [
+        10,
+        0,
+        0,
+        0,
+        0
+      ],
+      "NOT_DEPLOYED",
+      "UNKNOWN",
+      "CONFLICT",
+      "CONFLICT",
+      "CONFLICT",
+      "CONFLICT"
+    ],
+    "DC04_order": "due,real,settled,hit,pending",
+    "iid_p_0.34_streak_le_6_only": {
+      "108": 0.10461471042689473,
+      "216": 0.009879951595417458,
+      "250": 0.004700246670406036,
+      "720": 1.629963058512429e-07
+    }
+  },
+  "kind": "PLAN_FIXTURE_NOT_ANDROID_OR_NATURAL_QUALIFICATION",
+  "source_296": {
+    "DC01_296_changed_query_column_zero_based": [
+      8
+    ],
+    "DC01_issued_between_refreshes": 1100,
+    "DC02_SU2_rows_checked_without_SU2": 0,
+    "DC02_synthetic_SQL_rows_out_of_33": 32,
+    "DC03_296_projection_paths": [
+      "R27",
+      "SU2"
+    ],
+    "DC03_SQL_absent_present_replaced": [
+      0,
+      1,
+      0
+    ],
+    "DC04_296_deployed_source": "r27_chart_cache/mainline/choice",
+    "JVM": {
+      "first_blocker_SU1_R958_OFF_match": [
+        "modelAvailable:FAIL",
+        "modelAvailable:FAIL",
+        "userRealEnabled:FAIL",
+        "null"
+      ],
+      "gate_v2_deployed_true_no_REAL_input": "MEASURED_FROM_REAL",
+      "streak_checked": true
+    },
+    "direct_dotted_references_only": {
+      "decideV51B12": [
+        "V51RuntimeOrchestrator.java#329"
+      ],
+      "insertAuthorizedTradeWithinCanonicalR915": [
+        "V51Repository.java#465"
+      ]
+    },
+    "source_sha256": {
+      "CertificateGateR27": "67f17219474f6be6d30bed5a6c49541783c889f39c7c39fb486ca0705866597a",
+      "CertifiedPredictionR974": "c3f325f57adcfac98cf2c6b497bac1821c7d4e46fd2aa856c8f790fc28832470",
+      "ControlledRealContractAuditR922": "1f67788d402240e953acf2db7c12c2a5f32453be1d5f76f3df2e98533941347d",
+      "DbStore": "bb2f1db7760d53189d5cfd058fe6bf0041dc7d0b68769a0c2fa391ee6949408d",
+      "DecisionChainR30": "b769851a2c5de1f2ffd5498cb86262ff792963995c3f70aea374a34953533c7f",
+      "DecisionExplanationR30": "901da2beccd72e480e68eb6b1d35cf6e7490a840dc10e53dd06b63890c375bd7",
+      "GateV2R29": "c8a7a9f46d03f59f692eccc4e15b22bc2cb4fdbc0a2cb774b026100520110f18",
+      "LiveShadowsR27": "175fb2fde8200e959d18c9b86214d13f3a1ce073ba5d1482ad144187e02a4c5c",
+      "MainlineBridgeSU2": "915704b12522440b7696886affb69e3a2fefce5b7cd13608a5e94a00e2c76032",
+      "MainlineFreezeProofR31": "a52e01365e26b9688da15a2178e51d4535ddebc66c3d89c6d5a318ac1d0bfecb",
+      "MetricEvaluatorR29": "24c148797286aafbc8688a575bb2b6b2c32b4ed9d53786fe05d6d28709b3ad85",
+      "SchemaR27": "6030534c81198cf0bf61af19f7ff323c98ebc30e15eb2a94517daf26c907537c",
+      "StrategyResearchActivitySU1": "9d056781c1fa82246dfe70e1b0c3ad38cebc752f72b555e9b23494822d5b934f",
+      "StrategySchemaSU2": "e81c3779f69ffba61dbc579242bb9a06dd1bd8d8dfdecd3c867f0deea24bedb3",
+      "V51Repository": "79ed2215980bee921ee16c2adf864ab5e74ab0cf1117796c54dd40e4731278bc",
+      "V51RuntimeOrchestrator": "ed1a5c0cee27244287aaf0b63bb42edad65f64db389e4c3660d3499b775ca292"
+    }
+  }
+}

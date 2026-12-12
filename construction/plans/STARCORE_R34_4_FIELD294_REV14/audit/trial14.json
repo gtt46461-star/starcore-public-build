@@ -1,0 +1,203 @@
+{
+  "certificatesIssued": 0,
+  "changedLabelsPrefixUnchanged": 372,
+  "check": 742,
+  "fit": 543,
+  "independentFuture": 0,
+  "models": {
+    "conditionalTransition": {
+      "check": {
+        "hits": 233,
+        "meanLogLoss": 2.3141433,
+        "n": 742,
+        "rate": 0.314016
+      },
+      "fitSteps": 543,
+      "selection": {
+        "hits": 185,
+        "meanLogLoss": 2.3097262,
+        "n": 533,
+        "rate": 0.347092
+      },
+      "structure": [
+        1,
+        4,
+        5
+      ],
+      "weights": "c616b1c00886a837bb3bf25597788c77d691ced478784cb127c7841823d4d1a3"
+    },
+    "frequency": {
+      "check": {
+        "hits": 225,
+        "meanLogLoss": 2.3051906,
+        "n": 742,
+        "rate": 0.303235
+      },
+      "fitSteps": 543,
+      "selection": {
+        "hits": 170,
+        "meanLogLoss": 2.2992276,
+        "n": 533,
+        "rate": 0.318949
+      },
+      "structure": [
+        0
+      ],
+      "weights": "4d6ea782e4679297e234ced294a3c886810bdc3f7471bf3e0c45367485051129"
+    },
+    "linearFusion": {
+      "check": {
+        "hits": 218,
+        "meanLogLoss": 2.321306,
+        "n": 742,
+        "rate": 0.293801
+      },
+      "fitSteps": 543,
+      "selection": {
+        "hits": 177,
+        "meanLogLoss": 2.3008822,
+        "n": 533,
+        "rate": 0.332083
+      },
+      "structure": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "weights": "82882e3be38ffb2e30ac28f7e61b1b404f4392bb6b7cd8b912af64c84bf709ad"
+    },
+    "regime": {
+      "check": {
+        "hits": 233,
+        "meanLogLoss": 2.3028626,
+        "n": 742,
+        "rate": 0.314016
+      },
+      "fitSteps": 543,
+      "selection": {
+        "hits": 156,
+        "meanLogLoss": 2.3065545,
+        "n": 533,
+        "rate": 0.292683
+      },
+      "structure": [
+        4
+      ],
+      "weights": "c07ee96bc4c690f1a127de223e4b702678a31e4ffa5875957d11f57ef77ecc6f"
+    },
+    "spatial": {
+      "check": {
+        "hits": 218,
+        "meanLogLoss": 2.3066208,
+        "n": 742,
+        "rate": 0.293801
+      },
+      "fitSteps": 543,
+      "selection": {
+        "hits": 171,
+        "meanLogLoss": 2.3044793,
+        "n": 533,
+        "rate": 0.320826
+      },
+      "structure": [
+        2
+      ],
+      "weights": "5119c3467339f62c2b81901dbd6fefef20acf4e572a876030de2686ac95a1994"
+    },
+    "spatialWaiting": {
+      "check": {
+        "hits": 215,
+        "meanLogLoss": 2.3072689,
+        "n": 742,
+        "rate": 0.289757
+      },
+      "fitSteps": 543,
+      "selection": {
+        "hits": 184,
+        "meanLogLoss": 2.2996559,
+        "n": 533,
+        "rate": 0.345216
+      },
+      "structure": [
+        2,
+        3,
+        6
+      ],
+      "weights": "3b2b40ae06855cfedb5cf242020259857afca0cb72c601e5cfa194098af92f3b"
+    },
+    "transition": {
+      "check": {
+        "hits": 237,
+        "meanLogLoss": 2.3156812,
+        "n": 742,
+        "rate": 0.319407
+      },
+      "fitSteps": 543,
+      "selection": {
+        "hits": 179,
+        "meanLogLoss": 2.3049962,
+        "n": 533,
+        "rate": 0.335835
+      },
+      "structure": [
+        1
+      ],
+      "weights": "64dc8250ce3e38ca77ac470a9e0c01dbb78dcc44f7bae63eb714714e55d6a0a3"
+    },
+    "waiting": {
+      "check": {
+        "hits": 234,
+        "meanLogLoss": 2.3017069,
+        "n": 742,
+        "rate": 0.315364
+      },
+      "fitSteps": 543,
+      "selection": {
+        "hits": 191,
+        "meanLogLoss": 2.2987628,
+        "n": 533,
+        "rate": 0.358349
+      },
+      "structure": [
+        3
+      ],
+      "weights": "7921409c03ab8ca66eb4a5f584e4023e65a64d4f5d8a5be998afb1df4de169a5"
+    }
+  },
+  "onlineShadow": {
+    "hits": 249,
+    "n": 742,
+    "pendingAtLastCut": 1,
+    "predictions": "7eaa987996ac6b34e1c07e40a25abc9b8d22a9b743a6fe5692f770eb83c899c4",
+    "steps": 741,
+    "weights": "cc799cd638ea3bc6cf747a95b7ec0b77c405fc5a532dc9bcc361277c3dd85249"
+  },
+  "restartEqual": true,
+  "sample": {
+    "digest": "250872d5fbb72784376f01fda98c79b61f2ea349efe9a969d41b40de885c5ffa",
+    "eligible": 1818,
+    "excludedLateOrUnknown": 1481,
+    "retained": 5000,
+    "sameDay128": 3299
+  },
+  "scope": "294_RETAINED_HISTORY_DEVELOPMENT_ONLY",
+  "selectedByLogLoss": "waiting",
+  "selectedCheckByDay": {
+    "20261201": {
+      "hits": 146,
+      "meanLogLoss": 2.304157,
+      "n": 498,
+      "rate": 0.293173
+    },
+    "20261202": {
+      "hits": 88,
+      "meanLogLoss": 2.2967062,
+      "n": 244,
+      "rate": 0.360656
+    }
+  },
+  "selection": 533,
+  "uniformLogLoss": 2.3025851
+}

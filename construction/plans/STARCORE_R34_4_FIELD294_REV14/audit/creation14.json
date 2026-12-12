@@ -1,0 +1,103 @@
+{
+  "field_counts": {
+    "actions": {
+      "CREATE|PROPOSED": 2,
+      "CREATE|REJECTED": 3,
+      "CREATE|WAIT_FUTURE": 2
+    },
+    "candidate_states": {
+      "NURSERY": 2,
+      "OBSERVING": 1,
+      "QUARANTINED": 3
+    },
+    "cursor_reasons": {
+      "EMPTY": 7,
+      "WAIT_FROZEN_TEACHER": 3,
+      "WAIT_MOLECULE_CATALOG_VERIFICATION": 5
+    },
+    "numeric_weight_nodes": {
+      "FREQUENCY": 0,
+      "MARKOV": 0,
+      "OMISSION": 0,
+      "REGIME": 1,
+      "RULE": 0,
+      "STATISTICAL": 1,
+      "TRANSITION": 0
+    },
+    "objects": {
+      "E": {
+        "OUTPUT_UNKNOWN": 4,
+        "PERSISTED_OBJECT_BLOCKER_RECORDED": 12
+      },
+      "F": {
+        "PERSISTED_OBJECT_BLOCKER_RECORDED": 24
+      },
+      "I": {
+        "OUTPUT_UNKNOWN": 21
+      },
+      "MATRIX:R930:": {
+        "INPUT_UNAVAILABLE": 19
+      }
+    },
+    "regime_nodes": 0,
+    "rows": {
+      "research_action_proposal_cp12": 0,
+      "research_action_result_binding_cp12": 0,
+      "research_atom_spec_v2": 25350,
+      "research_formal_observation_cp12": 0,
+      "research_matrix_checkpoint_v2": 49,
+      "research_matrix_snapshot_r930": 0,
+      "research_molecule_seed_v2": 1303,
+      "research_result_v2": 0
+    },
+    "source": "8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78"
+  },
+  "field_graphs_in_host_probe": {
+    "CR01_equal_shape_using_same_primitive": true,
+    "CR02_drop_control_remaining_features": 1,
+    "CR02_operator_rejections": {
+      "NO_FROZEN_REGIME_NODE": 32,
+      "NO_WEIGHTED_NODE_FOR_WEIGHT_MUTATION": 32,
+      "REQUIRED_FEATURE_CANNOT_DROP": 32
+    },
+    "CR03_distinct_attempt_indices_after_5x3_restart": 3,
+    "CR03_first_free_attempt_zero_based": 4,
+    "CR04_matrix_entries_overwriting_raw_cache": 10,
+    "CR05_copied_refs_by_appendReachable": 0,
+    "CR05_donor_to_destination": "n1->n12"
+  },
+  "reference": {
+    "after": [
+      0.1,
+      0.05
+    ],
+    "before": [
+      0.1,
+      0.55
+    ],
+    "raw_and_matrix_cache_size": 20,
+    "ref_remap": "n1->n12",
+    "reference_attempts": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "shape_separates_sources": true
+  },
+  "synthetic": {
+    "CR01_equal_shape_using_same_primitive": true,
+    "CR02_drop_control_remaining_features": 1,
+    "CR02_operator_rejections": {
+      "NO_FROZEN_REGIME_NODE": 32,
+      "NO_WEIGHTED_NODE_FOR_WEIGHT_MUTATION": 32,
+      "REQUIRED_FEATURE_CANNOT_DROP": 32
+    },
+    "CR03_distinct_attempt_indices_after_5x3_restart": 3,
+    "CR03_first_free_attempt_zero_based": 4,
+    "CR04_matrix_entries_overwriting_raw_cache": 10,
+    "CR05_copied_refs_by_appendReachable": 0,
+    "CR05_donor_to_destination": "n1->n12"
+  }
+}

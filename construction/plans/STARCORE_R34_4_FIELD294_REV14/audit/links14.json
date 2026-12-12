@@ -1,0 +1,25 @@
+{
+  "completedArtifactPost": 44,
+  "consecutiveParentEdges": 43,
+  "firstRollingTarget": "202611260555",
+  "lastDeliveryTarget": "202611260101",
+  "matchingLabels": 48,
+  "matrixSnapshot": 50,
+  "negativeControl": {
+    "originalQueryReturnsFlippedHit": true,
+    "recomputedHitRejects": true,
+    "scope": "SQLite projection + same stored inputs, no Android mutation"
+  },
+  "outbox": 48,
+  "predraw": 50,
+  "proofRejected": 1,
+  "resultHashReopened": 44,
+  "retired": 4,
+  "rollingSettlementMatch": 35,
+  "rollingVersions": 0,
+  "sameHashAcrossDifferentLabelDomains": 0,
+  "sameTargetOutboxRolling": 0,
+  "sample": "294_RETAINED_ROWS_NOT_DEVICE_RUN",
+  "trainingHits": 15,
+  "unresolved": 1
+}

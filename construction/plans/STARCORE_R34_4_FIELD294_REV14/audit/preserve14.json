@@ -1,0 +1,110 @@
+{
+  "PV01": {
+    "method": "296 Git blobs + archived REV10 bytecode and DEX source indexes",
+    "source_counts": {
+      "DIFF/NO_EXTERNAL_STATIC_CALL": 3,
+      "DIFF/STATIC_PATH": 36,
+      "SAME/INBOUND_ONLY": 9,
+      "SAME/NO_EXTERNAL_STATIC_CALL": 16,
+      "SAME/STATIC_PATH": 69
+    },
+    "table_sha256": "0328db2f57f06791aba2f1a110a705c1cc1f27b41e4cf26cadba4612f67b26a7",
+    "unchanged_blobs_294_to_296": 133
+  },
+  "PV02": {
+    "F23_dev_hits_n": [
+      29,
+      72
+    ],
+    "F23_future_n": 0,
+    "F23_old_updates": 0,
+    "F23_selected_archive_row": 1,
+    "F23_training_cutoff": "202609041421",
+    "archive_sha256": "3697570b8db5ad0b14285685e7c2c12712dd02433d7efa6019e123838100ef80",
+    "field_counts": {
+      "research_historical_genome_archive_r967": 125,
+      "research_historical_genome_use_r967": 1,
+      "research_legacy_fixed_registry_v41": 133,
+      "teacher_matrix_profile": 0,
+      "teacher_number_matrix": 0,
+      "v57_legacy_postsettlement_context_r919": 3282,
+      "v57_legacy_predraw_context_r915": 4089
+    },
+    "field_generation": [
+      40,
+      41
+    ],
+    "field_reopened": true,
+    "field_status": {
+      "ACCEPT_RESEARCH_SEED/CREATED_N0": 1,
+      "ACCEPT_RESEARCH_SEED/NO_USE_RECORD": 62,
+      "REJECT/NO_USE_RECORD": 62
+    },
+    "field_unchanged_program_parts": [
+      "out",
+      "score",
+      "update"
+    ],
+    "historical_status": {
+      "OBSERVING_FUTURE_OOS": 8,
+      "PAUSED_CAPACITY_R912": 55,
+      "PRUNED_EVIDENCE_R912": 62
+    },
+    "nonzero_state_updates": 114,
+    "rows": 125,
+    "synthetic_archive_page": {
+      "original": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "scheduled_at_cut": [
+        9
+      ],
+      "when_time_recovers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    }
+  },
+  "PV03": {
+    "backup_unchanged": true,
+    "original_between_delete_and_rename": "MISSING",
+    "same_fs_replace_before_after": [
+      11,
+      10
+    ],
+    "synthetic_only": true
+  },
+  "PV04": {
+    "mode": "original Java retry and state expressions with stub map and injected IOException",
+    "one_tree_on_attempt_1_and_3": [
+      "PAUSED/PAUSED",
+      "FAILED/FAILED"
+    ],
+    "proposed_pending": [
+      "ACK",
+      "DEQUEUE"
+    ]
+  },
+  "PV05": {
+    "mode": "JDK source fragments and synthetic inputs",
+    "observations": [
+      "995/STRONG/true/STRONG/true/true",
+      "1000/STRONG/true/STRONG/true/false",
+      "1001/STRONG/false/PIT_REJECT/false/false",
+      "authority/true/false"
+    ]
+  }
+}

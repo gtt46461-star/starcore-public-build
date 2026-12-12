@@ -1,0 +1,130 @@
+{
+  "baseline": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+  "host": {
+    "TR01": [
+      25,
+      0,
+      24,
+      0,
+      25
+    ],
+    "TR02_changed_validation_same_row": true,
+    "TR02_identical_no_step_checkpoint": true,
+    "TR03_FIXED_GRAPH": [
+      1200,
+      1,
+      0
+    ],
+    "TR03_MLP_D32_16_10": [
+      1200,
+      20,
+      760
+    ],
+    "TR03_SOFTMAX_LINEAR": [
+      1200,
+      20,
+      760
+    ],
+    "TR03_legacy_numeric_update_executions_for_one_fixed": 1,
+    "TR04": [
+      24,
+      25,
+      1,
+      0
+    ],
+    "TR04_gap": [
+      101,
+      125,
+      126,
+      100
+    ],
+    "TR05_k3": [
+      8,
+      9,
+      10
+    ],
+    "TR05_loss": [
+      0.1053605156578264,
+      3.616117206658884
+    ],
+    "TR05_restart": true,
+    "source_sha256": {
+      "AtomReplayR27.java": "f47dc635ebccba51f02bdda7bbec43f75635dced023f60ebe945f36f1ced7a9a",
+      "ResearchFunnelR967.java": "3167f44bf8c9dc2eaeae19a4e422ba3fc2f54f4b8284d57cd6e9303c67e0c995",
+      "ResearchVisualRepositoryR82.java": "afaf4513e734d2b78473a6a064a5336be0a43a3b6b0654cef0404e7931b54b94",
+      "V51ChecksumEngine.java": "7eab28db8d9f9b2cb7ecd8c8e4c33e05da76ad619e769e1894b0c2af6123284d",
+      "r952/CandidateCompilerR952.java": "200c062dae290825d78cf32db3a7a7c76c93b2b71bb86d5857212130de3d7d2f",
+      "r952/DevelopmentInputCP9.java": "1a92a86044d3967175aedf279819dbf9c5f7188e1e251e9151974b3791a3a1f8",
+      "r952/DevelopmentProductionCP12.java": "fd01d7b161302543353002c6b97a99c897390493b5c4b658c437376b0985669d",
+      "r952/DevelopmentTrainerCP9.java": "96c9b80b9b5510c555492301ac467da65bd0593c04101bb0b9bf99142e4e1ee7",
+      "r952/ResearchDirectorR952.java": "1e330f4184950be9c7f879698c36a43040b708a7c34116c9c97b6fca6458cda4",
+      "r952/ResearchPageRepositoryR952.java": "530d678f289ce8a7834169419a74a9da15e6e5b8afa0c8ab71b242abd0945199",
+      "r952/ResearchTrainingHookRegistryR952.java": "608ea8d6b4a61aeea43dd4d8738cf9fdf8ebe19038deac169f7aff4ea0d65c3a",
+      "strategyv2/AtomNetR27.java": "1aecc01d46c60203edabb5dc67917458c08a3b1b2be657f5b100c3333256dffb",
+      "strategyv2/AtomNetRuntimeR30.java": "f00f6d7cc2ddb6eba7d26d4ffcf1b7cec30dd8f2dc9d5290ba20d3c3f75feb07",
+      "strategyv2/AtomNetSessionR30.java": "7f55ce521e00953492d8a95f85c8635ba3b1fe638b3aff43548f5881827a86f1",
+      "strategyv2/AtomNetStoreR30.java": "2ac3094a481deb7fa99164476348cf96137c0613c457ba58115d2ad3ec0f02a4",
+      "strategyv2/BrierSkillR27.java": "13e341151b05eb7105a48172c55b0612030cbdc5ac395c13c5f02c6e7e914abf",
+      "strategyv2/ModelSurfaceProviderR30.java": "6a9f9f8cb5f8db4c349f03e2fb237bf58b487d33c1cfcab202090fbdfc04b88a",
+      "strategyv2/NumberRankerAdapterR30.java": "8b8496861082ff777b168c0c7e20078dd976479b33c1d0cfcfcf6470a65d34c8",
+      "strategyv2/OnlineResearchWindowR30R1.java": "a1a1c2269b9a1711e2b18d97c67741bef0fe71cb51927a9cf83f9268e04e9047",
+      "strategyv2/PitGuardR30.java": "43ef3fddf42828ac8d86aa444cbe16538bf90d13f9ca3ef7df21abe8b9cd3cb2",
+      "strategyv2/ReplayDatasetR27.java": "ce41c1b4289afb393303f05ed947d3609f0510a6ba8d1d005560773a0f6fcbe9",
+      "strategyv2/ReplayEvaluatorR27.java": "6f9484a5f9ba76eab1cd6a46295728cd7231bd41efe1c00416ed87c3dde0db24",
+      "strategyv2/RuntimeCoordinatorR26.java": "813caeec6b4c989eda7857da906c97e2500e46b745e8f79db463d4f335d39dab",
+      "strategyv2/StatsR27.java": "a7b4645a2247af79c2db75389f7c1c044bf31d20cb0b100fe4b2fa09bdfd9daa"
+    }
+  },
+  "phone": {
+    "counts": {
+      "r30_model_call": 0,
+      "r30_model_surface": 0,
+      "r31_atomnet_publication": 19,
+      "r33_atomnet_progress_head": 0,
+      "r34_atomnet_optimizer_step": 0,
+      "research_development_receipt_v2": 0,
+      "research_result_v2": 0,
+      "research_rolling_event_r343": 35,
+      "research_rolling_frozen_publication_r343": 0,
+      "research_rolling_version_r343": 0
+    },
+    "sha256": "250872d5fbb72784376f01fda98c79b61f2ea349efe9a969d41b40de885c5ffa",
+    "tasks": {
+      "1b2b6718": [
+        "FIXED_GRAPH",
+        1200,
+        120,
+        24,
+        null
+      ],
+      "50a155a3": [
+        "FIXED_GRAPH",
+        1200,
+        120,
+        64,
+        null
+      ],
+      "678d059b": [
+        "FIXED_GRAPH",
+        1200,
+        120,
+        884,
+        null
+      ],
+      "cb45e8fe": [
+        "FIXED_GRAPH",
+        1200,
+        120,
+        128,
+        "PENDING"
+      ],
+      "e3b213d3": [
+        "FIXED_GRAPH",
+        1200,
+        120,
+        null,
+        "WAIT_INPUT"
+      ]
+    }
+  }
+}

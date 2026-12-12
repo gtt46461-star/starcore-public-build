@@ -1,0 +1,46 @@
+{
+  "field": {
+    "accepted": 1,
+    "activity": "NOT_OBSERVED_BY_DATABASE_READER",
+    "attempts": 3,
+    "claim": "TEMP_TIMEOUT/WAIT/ROLLED_BACK",
+    "missedWithinPriorRound": 126,
+    "recoveryState": "FETCH_SETTLEMENT_ONLY",
+    "slots": 149,
+    "soak": [
+      "NOT_RUN",
+      "NOT_RUN"
+    ],
+    "status326": "NO_PREDRAW_CANONICAL_TERMINAL",
+    "wakes": 23
+  },
+  "host": {
+    "jvm": [
+      "RT01 offlineRemainingMs=14900",
+      "RT02 oldRetryPending=false oldTerminalClearsTarget=true",
+      "RT03 zeroSettledMixedReturn=5",
+      "RT04 COALESCED_AWAITING_PROGRESS|generation=1|state=FETCH_SETTLEMENT_ONLY|attempts=3|accepted=1|next_due_elapsed=700000|deliveries=3",
+      "RT05 firstPost=false secondReturn=true handlerCalls=1",
+      "RT06 startedFromCommit=100005 disabledState=IDLE restored=true"
+    ],
+    "priority": [
+      {
+        "newPriority": 50,
+        "oldState": "PENDING",
+        "promotedOld": 1
+      },
+      {
+        "newPriority": 50,
+        "oldState": "COMPLETED",
+        "promotedOld": 0
+      }
+    ],
+    "query": {
+      "eligibleForScan": 257,
+      "pageRows": 256
+    },
+    "sourceSingleWrites": 17
+  },
+  "originalFiles": 8,
+  "reference": "offline cleared independently; HTTP wait kept; old releases rejected"
+}
