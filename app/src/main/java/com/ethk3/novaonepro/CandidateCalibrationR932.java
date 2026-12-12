@@ -274,6 +274,7 @@ public final class CandidateCalibrationR932 {
 
     static final class FitSnapshot {
         final String study,key;final double[] scores=new double[OBSERVATIONS],hits=new double[OBSERVATIONS];
+        final int[] positions=new int[OBSERVATIONS];
         final String[] issues=new String[OBSERVATIONS];final double[] championP=new double[OBSERVATIONS],championHits=new double[OBSERVATIONS];String evidenceHash;private String preparedModelJson;
         FitSnapshot(String study,String key){this.study=study;this.key=key;Arrays.fill(championP,Double.NaN);Arrays.fill(championHits,Double.NaN);}
     }
@@ -293,7 +294,7 @@ public final class CandidateCalibrationR932 {
                 +"CASE WHEN d.dirty=0 THEN d.open_time ELSE 0 END,d.issue,"
                 +"ch.prediction_hash,ch.input_hash,ch.selection_hash,ch.bundle_hash,ch.position,ch.n1,ch.n2,ch.n3,ch.frozen_at,"
                 +"cp.probability,cp.calibration_hash,cp.status,cp.proof_json,cp.proof_hash,cp.frozen_at,"
-                +"CASE ch.position WHEN 1 THEN COALESCE(d.n1,rd.n1) WHEN 2 THEN COALESCE(d.n2,rd.n2) WHEN 3 THEN COALESCE(d.n3,rd.n3) WHEN 4 THEN COALESCE(d.n4,rd.n4) WHEN 5 THEN COALESCE(d.n5,rd.n5) WHEN 6 THEN COALESCE(d.n6,rd.n6) WHEN 7 THEN COALESCE(d.n7,rd.n7) WHEN 8 THEN COALESCE(d.n8,rd.n8) WHEN 9 THEN COALESCE(d.n9,rd.n9) WHEN 10 THEN COALESCE(d.n10,rd.n10) END "
+                +"CASE ch.position WHEN 1 THEN COALESCE(d.n1,rd.n1) WHEN 2 THEN COALESCE(d.n2,rd.n2) WHEN 3 THEN COALESCE(d.n3,rd.n3) WHEN 4 THEN COALESCE(d.n4,rd.n4) WHEN 5 THEN COALESCE(d.n5,rd.n5) WHEN 6 THEN COALESCE(d.n6,rd.n6) WHEN 7 THEN COALESCE(d.n7,rd.n7) WHEN 8 THEN COALESCE(d.n8,rd.n8) WHEN 9 THEN COALESCE(d.n9,rd.n9) WHEN 10 THEN COALESCE(d.n10,rd.n10) END,o.position "
                 +"FROM "+OBS+" o LEFT JOIN "+DbHelper.TABLE_DRAWS+" d ON d.issue=o.target_issue "
                 +"LEFT JOIN "+DrawDependencyInputCP12.TABLE+" rd ON rd.issue=o.target_issue AND d.issue IS NULL "
                 +"LEFT JOIN "+FixedResearchWindowR932.CHAMPION+" ch ON ch.target_issue=o.target_issue AND ch.bundle_hash=o.bundle_hash AND ch.selection_hash=o.selection_hash "
@@ -301,7 +302,8 @@ public final class CandidateCalibrationR932 {
                 +"WHERE o.study_hash=? ORDER BY o.target_issue LIMIT 242",new String[]{fit.study})) {
             while(c.moveToNext()) {
                 if(n>=OBSERVATIONS)throw new IllegalStateException("R948_CAL_EXTRA_OBSERVATIONS");
-                fit.issues[n]=c.getString(0);fit.scores[n]=c.getDouble(1);fit.hits[n]=c.getInt(2);
+                fit.issues[n]=c.getString(0);fit.scores[n]=c.getDouble(1);fit.hits[n]=c.getInt(2);fit.positions[n]=c.getInt(23);
+                if(fit.positions[n]<1||fit.positions[n]>10)throw new IllegalStateException("R24_K3_POSITION");
                 long openTime=c.isNull(6)?DrawDependencyInputCP12.verifiedOpenTimeR77(db,fit.issues[n]):c.getLong(5);
                 if(openTime<=0L)throw new IllegalStateException("R77_CAL_DRAW_TIME_UNAVAILABLE");
                 if(c.getLong(4)<=0L||c.getLong(4)>=openTime)throw new IllegalStateException("R77_CAL_STRICT_TIME_REJECTED");
@@ -312,7 +314,7 @@ public final class CandidateCalibrationR932 {
                     double original=ChampionProbabilityEvidenceR82.verifiedProbability(c,16,fit.issues[n],c.getString(10),c.getString(7),c.getString(8),c.getString(9),c.getInt(11),c.getInt(12),c.getInt(13),c.getInt(14),openTime);
                     int actual=c.getInt(22);if(Double.isFinite(original)&&actual>=1&&actual<=10){fit.championP[n]=original;fit.championHits[n]=(actual==c.getInt(12)||actual==c.getInt(13)||actual==c.getInt(14))?1:0;}
                 }
-                evidence.append('|').append(fit.issues[n]).append(':').append(c.getString(3)).append(':').append(Double.toHexString(fit.scores[n])).append(':').append(fit.hits[n]).append(':').append(Double.toHexString(fit.championP[n])).append(':').append(Double.toHexString(fit.championHits[n])).append(':').append(c.getString(20));n++;
+                evidence.append('|').append(fit.issues[n]).append(':').append(c.getString(3)).append(':').append(Double.toHexString(fit.scores[n])).append(':').append(fit.hits[n]).append(':').append(Double.toHexString(fit.championP[n])).append(':').append(Double.toHexString(fit.championHits[n])).append(':').append(c.getString(20)).append(':').append(fit.positions[n]);n++;
             }
         }
         if(n!=OBSERVATIONS)throw new IllegalStateException("R932_CAL_FIXED_SUPPORT");
@@ -324,6 +326,7 @@ public final class CandidateCalibrationR932 {
             model.put("study_hash",fit.study);model.put("fit_first",fit.issues[0]);model.put("fit_last",fit.issues[119]);model.put("embargo_issue",fit.issues[120]);model.put("validation_first",fit.issues[121]);model.put("validation_last",fit.issues[240]);
             model.put("evidence_hash",fit.evidenceHash);model.put("scope","CANDIDATE_ONLY_NOT_FINAL_MIXED_ACTION");
             ResearchLogisticCalibrationR932.validate(model,fit.scores,fit.hits);
+            model.put(ScoreSeparationR24.FIELD,ScoreSeparationR24.measure(fit,model));
             int championN=0;double championBrier=0,championNll=0;for(int i=121;i<241;i++)if(Double.isFinite(fit.championP[i])&&(fit.championHits[i]==0||fit.championHits[i]==1)){championN++;double p=fit.championP[i],y=fit.championHits[i];championBrier+=(p-y)*(p-y)/120;double bounded=Math.max(1e-12,Math.min(1-1e-12,p));championNll-=(y*Math.log(bounded)+(1-y)*Math.log1p(-bounded))/120;}
             model.put("validation_champion_probability_n",championN);model.put("validation_champion_probability_scope","SAME_OUTER120_ORIGINAL_RANK1_CALIBRATED_PROBABILITY_REAL_POSITION_LABELS");model.put("validation_champion_probability_status",championN==120?"COMPLETE":"N_A_MISSING_ORIGINAL_PROBABILITY");model.put("validation_champion_brier",championN==120?championBrier:JSONObject.NULL);model.put("validation_champion_nll",championN==120?championNll:JSONObject.NULL);
             model.put("quality_policy_hash",QUALITY_POLICY_HASH_CP12);

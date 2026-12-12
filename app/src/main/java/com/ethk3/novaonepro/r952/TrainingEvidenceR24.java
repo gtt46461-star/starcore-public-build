@@ -160,6 +160,8 @@ public final class TrainingEvidenceR24 {
         out.put("cacheFields",Arrays.asList("resident_bytes","entries","hits","misses","evictions"));
         out.put("processDecodedSCDEV1",reuse(RuntimeMemoryGuardR811.algorithmModelBudget()));
         out.put("processRawAtoms",reuse(RuntimeMemoryGuardR811.algorithmAtomMatrixBudget()));
+        if(table(db,CandidateCalibrationR932.MODEL)&&table(db,CandidateCalibrationR932.QUALITY_CP12))
+            out.put("outerCandidateK3",ScoreSeparationR24.report(db));
         out.put("featureReview",FeatureProofR24.statistics());
         out.put("inputBlocks",ScdevBlocksR24.statistics());
         out.put("preparedRowConservation",DevelopmentProductionCP12.inventoryR24());

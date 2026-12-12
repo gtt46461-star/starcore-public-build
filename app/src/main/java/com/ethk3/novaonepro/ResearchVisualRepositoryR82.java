@@ -113,6 +113,7 @@ public final class ResearchVisualRepositoryR82 {
             String detail="model_hash="+modelHash+"；validation_until="+c.getString(2)+"；state="+safe(c.getString(3))+"；reason="+safe(c.getString(4));
             try{
                 JSONObject j=new JSONObject(json);String comparison=String.valueOf(j.optJSONArray("comparison"));if(comparison.length()>1600)comparison=comparison.substring(0,1600)+"…";
+                detail+="。"+ScoreSeparationR24.note(j);
                 detail+="；selected_kind="+j.optString("selected_kind","LEGACY_LOGISTIC")+"；earlier_fit_comparison="+comparison+"；outer_validation_n="+j.optInt("validation_n",120)+"；ECE="+j.optDouble("validation_ece",Double.NaN)+"；Brier="+j.optDouble("validation_brier",Double.NaN)+"；NLL="+j.optDouble("validation_nll",Double.NaN)+"；champion_probability_n="+j.optInt("validation_champion_probability_n",-1)+"；champion_status="+j.optString("validation_champion_probability_status","UNKNOWN_ORIGINAL_PROBABILITY");
                 int championN=j.optInt("validation_champion_probability_n",-1);if(championN==120&&!j.isNull("validation_champion_brier")&&!j.isNull("validation_champion_nll"))detail+="；champion_Brier="+j.getDouble("validation_champion_brier")+"；champion_NLL="+j.getDouble("validation_champion_nll");
                 JSONArray counts=j.optJSONArray("validation_bin_counts"),sumP=j.optJSONArray("validation_bin_sum_p"),sumY=j.optJSONArray("validation_bin_sum_y"),lower=j.optJSONArray("validation_bin_wilson95_lower"),upper=j.optJSONArray("validation_bin_wilson95_upper");

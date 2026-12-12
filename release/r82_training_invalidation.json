@@ -258,12 +258,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1985641a6355f3865640a52de7118e830a7583acc9796b65f33f19ab175a78b4",
+      "after_sha256": "b6e4434a2bad122af6f50514c204c387c97e5870027958e370da3b5722891da9",
       "before_role": "NUMERIC",
       "before_sha256": "54dbebebe3b3ac1fdde8fc911863d730cfa6b4f96df82f0d8ba76d4ce72edf34",
       "path": "app/src/main/java/com/ethk3/novaonepro/CandidateCalibrationR932.java",
-      "rationale": "Validate the actual preceding draw and wall-clock cutoff at versioned calibration capture and use only the exact original frozen effective timestamp. R344-043 share the exact existing compared calibration model codec with the formal window reader without changing fitted bytes or the quality policy.",
-      "reviewer": "STARCORE B09 REV4"
+      "rationale": "REV24 W06 Separate candidate K3 calibration from held-out ordering and position support and replay all 854 fitting gradients",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -1761,11 +1761,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "53e53cc127da234bc3f4856f689396f75b5bc8bcddb3839381bcf49de6887832",
+      "after_sha256": "19e380783e4bbc1098b81c646aa94e492c38761ce3aadd56feb7500d7703cfb8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchVisualRepositoryR82.java",
-      "rationale": "REV24 W06 Separate durable numerical slices from validation scores, selected optimizer steps, publication and witnessed predraw use",
+      "rationale": "REV24 W06 Separate candidate K3 calibration from held-out ordering and position support and replay all 854 fitting gradients",
       "reviewer": "Codex REV24"
     },
     {
@@ -2019,6 +2019,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/SchemaUpgradeCoordinatorR815.java",
       "rationale": "RT10: measure immediately available blocks on the actual database volume through the API 18 StatFs public interface. The exact backup margin and fail-closed handling are unchanged; reclaimable cache is never treated as already free.",
       "reviewer": "R33.5 construction regression 2026-11-21"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "459be263abb93330fad30feee0ff104ad79413efbcb93db22c9b2a88736642c4",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ScoreSeparationR24.java",
+      "rationale": "REV24 W06 Separate candidate K3 calibration from held-out ordering and position support and replay all 854 fitting gradients",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -3084,11 +3093,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "235fdad2c2cb325da9b92c65a9a38b0919fcccca761f5e28c97845052a222a91",
+      "after_sha256": "e44cb1f37dd9fae822377179fa256e383946b550b0b6c8c2fd299af206209aea",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingEvidenceR24.java",
-      "rationale": "REV24 W06 Reopen verified SCDEV1 ranges with atomic block proofs and exactly bounded historical windows for eligible atoms",
+      "rationale": "REV24 W06 Separate candidate K3 calibration from held-out ordering and position support and replay all 854 fitting gradients",
       "reviewer": "Codex REV24"
     },
     {
@@ -7430,7 +7439,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "25c2fa160afe9687f3d2ecf0b1648d754837d708e5494c662a630b840ccd94e1",
+  "current_controlled_roles_sha256": "a4683047d6e7d522946668f7c2296a9507a6dc977bdb770a36811dbefc82488b",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -11188,11 +11197,17 @@
       "rationale": "REV24 W06 Reopen verified SCDEV1 ranges with atomic block proofs and exactly bounded historical windows for eligible atoms",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ScoreSeparationR24.java",
+      "rationale": "REV24 W06 Separate candidate K3 calibration from held-out ordering and position support and replay all 854 fitting gradients",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "a5b1305ba57754f7e30855a2ceb11bc76c31f581e89bbe935c4f8934b991ae71",
+  "reviewed_input_provenance_sha256": "060a76ab16bc643c182fecbe517c79816e91079d5ba53ace405be00d1e46c228",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
