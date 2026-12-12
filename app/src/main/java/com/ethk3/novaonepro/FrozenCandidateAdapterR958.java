@@ -49,14 +49,17 @@ public final class FrozenCandidateAdapterR958 {
         public final long trainN;
         public final List<String> summaryEpochs;
         private final LongSummaryBindingsR80.PreparedSourcesR81 sourceGuard;
+        private final CheckedFitR24 proof;
         private final MemoryBudgetCP4.Lease memory;
         private boolean closed;
-        private PreparedFreezeCP8(ResearchTaskQueueR967.Lease task,String target,String[] row,long trainN,
-                CandidateAstR952 ast,CandidateCompilerR952.Model model,MemoryBudgetCP4.Lease memory,LongSummaryBindingsR80.PreparedSourcesR81 sourceGuard){
+        private PreparedFreezeCP8(ResearchTaskQueueR967.Lease task,String target,CheckedFitR24 proof,
+                MemoryBudgetCP4.Lease memory,LongSummaryBindingsR80.PreparedSourcesR81 sourceGuard){
+            this.proof=proof;
+            String[] row=proof.row;
             candidateId=task.candidate;artifactHash=task.authorityRef;inputHash=task.inputHash;
             protocolHash=task.sequence;this.target=target;modelHash=row[1];manifestHash=row[9];
             receiptHash=row[2];validationHash=row[3];validationLast=row[10];ruleHash=TrainingCodeIdentityR964.SHA256;
-            this.ast=ast;this.model=model;astHash=ast.structuralHash;modelPayload=row[0];this.trainN=trainN;this.memory=memory;this.sourceGuard=sourceGuard;this.summaryEpochs=sourceGuard.epochs;
+            this.ast=proof.ast;this.model=proof.model;astHash=ast.structuralHash;modelPayload=row[0];this.trainN=proof.trainN;this.memory=memory;this.sourceGuard=sourceGuard;this.summaryEpochs=sourceGuard.epochs;
         }
         void requireOpen(){if(closed)throw new IllegalStateException("FREEZE_PREPARED_CLOSED");}
         @Override public void close(){if(!closed){closed=true;memory.close();}}
@@ -76,12 +79,8 @@ public final class FrozenCandidateAdapterR958 {
         boolean returned=false;
         try{
             CheckedFitR24 checked=verifyArtifactR24(db,task.authorityRef,task.candidate,task.sequence,task.inputHash,target);
-            CandidateAstR952 ast=checked.ast;
-            CandidateCompilerR952.Model model=checked.model;
-            String[] row=checked.row;
-            long trainN=checked.trainN;
-            LongSummaryBindingsR80.PreparedSourcesR81 sourceGuard=LongSummaryBindingsR80.prepareCurrentSourcesR81(db,ast,target);
-            PreparedFreezeCP8 prepared=new PreparedFreezeCP8(task,target,row,trainN,ast,model,memory,sourceGuard);
+            LongSummaryBindingsR80.PreparedSourcesR81 sourceGuard=LongSummaryBindingsR80.prepareCurrentSourcesR81(db,checked.ast,target);
+            PreparedFreezeCP8 prepared=new PreparedFreezeCP8(task,target,checked,memory,sourceGuard);
             returned=true;return prepared;
         }finally{if(!returned)memory.close();}
     }
@@ -89,6 +88,9 @@ public final class FrozenCandidateAdapterR958 {
      * the redundant family, position and version used by the frozen path.
      * Never borrow a training-only parse or a previous frozen snapshot. */
     static ArrayList<AtomSpecCP4> readFrozenRegistryR24(SQLiteDatabase db,TreeSet<String> ids){
+        return readFrozenRegistryR24(db,ids,null);
+    }
+    static ArrayList<AtomSpecCP4> readFrozenRegistryR24(SQLiteDatabase db,TreeSet<String> ids,List<AtomSpecCP4> prior){
         if(ids.size()>256)throw new IllegalStateException("ACTIVE_CLOSURE_LIMIT");
         ArrayList<AtomSpecCP4> result=new ArrayList<>(ids.size());
         if(ids.isEmpty())return result;
@@ -99,22 +101,51 @@ public final class FrozenCandidateAdapterR958 {
                 +" ORDER BY atom_id COLLATE BINARY",keys)){
             for(String id:keys){
                 if(!c.moveToNext()||!id.equals(c.getString(0)))throw new IllegalStateException("UNKNOWN_ATOM");
-                AtomSpecCP4 spec=AtomSpecCP4.fromRegistry(id,c.getString(1),c.getString(2),c.getString(3),
+                AtomSpecCP4 prev=prior==null||prior.size()!=ids.size()?null:prior.get(result.size());
+                boolean identical=prev!=null&&id.equals(prev.atomId)&&prev.specHash.equals(c.getString(1))
+                        &&prev.canonicalSpec.equals(c.getString(2))&&prev.outputType.equals(c.getString(3))
+                        &&prev.missingPolicy.equals(c.getString(5))&&prev.state.equals(c.getString(6));
+                AtomSpecCP4 spec=identical?prev:AtomSpecCP4.fromRegistry(id,c.getString(1),c.getString(2),c.getString(3),
                         c.getInt(4),c.getString(5),c.getString(6));
                 if(c.isNull(4)||spec.minimumHistory!=c.getLong(4)||!spec.family.equals(c.getString(7))
                         ||!spec.version.equals(c.getString(8))||c.isNull(9)||spec.position!=c.getLong(9))
                     throw new IllegalStateException("ATOM_REGISTRY_IDENTITY");
+                // A legacy writer may have used an equivalent JSON layout.
+                // Reparse those bytes and compare the full validated identity.
+                if(!identical&&prev!=null&&spec.atomId.equals(prev.atomId)&&spec.specHash.equals(prev.specHash)
+                        &&spec.canonicalSpec.equals(prev.canonicalSpec)&&spec.outputType.equals(prev.outputType)
+                        &&spec.minimumHistory==prev.minimumHistory&&spec.missingPolicy.equals(prev.missingPolicy)
+                        &&spec.state.equals(prev.state))spec=prev;
                 result.add(spec);
             }
             if(c.moveToNext())throw new IllegalStateException("DUPLICATE_ATOM_SPEC");
         }
         return result;
     }
+    // Only immutable parsed data crosses a retry. Never cache a lease, a
+    // prepared freeze, a summary source guard, an admission or REAL authority.
+    private static final MemoryBudgetCP4.ParseSlotR24<CheckedFitR24> parsedFreezeR24=
+            new MemoryBudgetCP4.ParseSlotR24<>(CheckedFitR24.class);
     private static final class CheckedFitR24 {
         final CandidateAstR952 ast;final CandidateCompilerR952.Model model;
         final String[] row;final long trainN,steps,epochs;
-        CheckedFitR24(CandidateAstR952 ast,CandidateCompilerR952.Model model,String[] row,long n,long steps,long epochs){
+        final String target;
+        final List<AtomSpecCP4> specs;
+        CheckedFitR24(CandidateAstR952 ast,CandidateCompilerR952.Model model,String[] row,long n,long steps,long epochs,
+                String target,List<AtomSpecCP4> specs){
             this.ast=ast;this.model=model;this.row=row;trainN=n;this.steps=steps;this.epochs=epochs;
+            this.target=target;this.specs=Collections.unmodifiableList(new ArrayList<>(specs));
+        }
+        boolean current(SQLiteDatabase db,String next,String[] observed){
+            return next!=null&&next.equals(target)&&Arrays.equals(observed,row)&&registryCurrent(db);
+        }
+        boolean registryCurrent(SQLiteDatabase db){
+            TreeSet<String> ids=new TreeSet<>();
+            for(AtomSpecCP4 spec:specs)ids.add(spec.atomId);
+            ArrayList<AtomSpecCP4> live=readFrozenRegistryR24(db,ids,specs);
+            if(live.size()!=specs.size())return false;
+            for(int i=0;i<specs.size();i++)if(live.get(i)!=specs.get(i))return false;
+            return true;
         }
     }
     static void requireStepCountR24(CandidateCompilerR952.ModelKind kind,long n,long epochs,long steps){
@@ -164,11 +195,15 @@ public final class FrozenCandidateAdapterR958 {
                 if(trainN<300||trainN>1200||c.getInt(12)!=120||c.getLong(13)!=trainN||c.getInt(14)!=120
                     ||c.getInt(15)!=1||!"DEVELOPMENT_AST3".equals(row[16])
                     ||!row[10].equals(row[17])||!artifact.equals(row[18])
-                    ||!row[7].equals(row[19])||!sequence.equals(row[21])||retiredCP8(row[22]))
+                    ||!row[7].equals(row[19])||!sequence.equals(row[21])||retiredCP8(row[22])||c.moveToNext())
                     throw new IllegalStateException("FREEZE_DEVELOPMENT_CONTRACT");
             }
             if(!artifact.equals(V51ChecksumEngine.sha256("CP8_DEV_ARTIFACT|"+candidate+'|'+sequence+'|'+row[1]+'|'+row[2])))
                 throw new IllegalStateException("FREEZE_ARTIFACT_IDENTITY");
+            if(target!=null){
+                CheckedFitR24 prior=parsedFreezeR24.get(RuntimeMemoryGuardR811.algorithmModelBudget());
+                if(prior!=null&&prior.current(db,target,row))return prior;
+            }
             CandidateAstR952 ast=CandidateAstR952.parse(row[6]);
             CandidateCompilerR952.Model model=CandidateCompilerR952.Model.parse(row[0]);
             FeatureManifestR952 manifest=FeatureManifestR952.forAst(ast);
@@ -224,7 +259,9 @@ public final class FrozenCandidateAdapterR958 {
                 if(node.kind==TypedAtomMoleculeGraphR930.NodeKind.ATOM)ids.add(node.source);
             ArrayList<AtomSpecCP4> specs=readFrozenRegistryR24(db,ids);
             CandidateCompilerR952.compile(ast,manifest,specs);
-            return new CheckedFitR24(ast,model,row,trainN,(Long)steps,(Long)epochs);
+            CheckedFitR24 checked=new CheckedFitR24(ast,model,row,trainN,(Long)steps,(Long)epochs,target,specs);
+            if(target!=null)parsedFreezeR24.offer(RuntimeMemoryGuardR811.algorithmModelBudget(),checked,2L<<20);
+            return checked;
     }
     public static Map<String,Object> readLegacyFitR24(SQLiteDatabase db,String artifact,String candidate,
             String protocol,String input){
@@ -293,11 +330,20 @@ public final class FrozenCandidateAdapterR958 {
             +"JOIN r952_candidate c ON c.candidate_id=a.candidate_id "
             +"JOIN r952_learning_cursor l ON l.consumer_id=('R952:'||c.candidate_id) "
             +"JOIN research_development_receipt_v2 d ON d.artifact_hash=a.artifact_hash AND d.protocol_hash=p.protocol_hash "
-            +"WHERE a.artifact_hash=? AND a.candidate_id=? AND p.protocol_hash=?",
-            new String[]{p.artifactHash,p.candidateId,p.protocolHash})){
+            +"WHERE a.artifact_hash=? AND a.candidate_id=? AND p.protocol_hash=?"
+            +" AND a.model_payload=? AND c.ast=? AND d.receipt_json=? AND d.validation_json=? AND p.protocol_json=?"
+            +" AND d.validation_hash=a.validation_hash AND c.structural_hash=p.ast_hash AND p.validation_last=?"
+            +" AND l.trained_until_issue=p.validation_last AND p.train_n=a.development_sample_n AND p.train_n=?"
+            +" AND p.validation_n=120 AND a.validation_sample_n=120 AND a.validation_pass=1"
+            +" AND a.training_kind='DEVELOPMENT_AST3' AND p.feature_manifest_hash=? AND p.model_kind=?"
+            +" AND p.validation_first=? AND p.seed=?",
+            new String[]{p.artifactHash,p.candidateId,p.protocolHash,p.modelPayload,p.proof.row[6],p.proof.row[4],
+                    p.proof.row[5],p.proof.row[25],p.validationLast,p.proof.row[11],p.manifestHash,
+                    p.proof.row[20],p.proof.row[23],p.proof.row[24]})){
             if(!c.moveToFirst()||!p.modelHash.equals(c.getString(0))||!p.receiptHash.equals(c.getString(1))
                 ||!p.validationHash.equals(c.getString(2))||!p.inputHash.equals(c.getString(3))||!p.astHash.equals(c.getString(4))
-                ||retiredCP8(c.getString(5))||!p.artifactHash.equals(c.getString(6))||!p.receiptHash.equals(c.getString(7)))
+                ||retiredCP8(c.getString(5))||!p.artifactHash.equals(c.getString(6))||!p.receiptHash.equals(c.getString(7))
+                ||c.moveToNext()||!p.proof.registryCurrent(db))
                 throw new IllegalStateException("FREEZE_COMMIT_SOURCE_CHANGED");
         }
         String frozenId=ResearchEvaluationRunR967.registerDevelopmentCP8(db,p);

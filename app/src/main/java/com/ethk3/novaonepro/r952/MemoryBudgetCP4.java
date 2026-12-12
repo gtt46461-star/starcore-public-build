@@ -56,6 +56,23 @@ public final class MemoryBudgetCP4 {
   evictReusable(Math.min(ceiling-bytes,limit-(used-retained)-bytes));
   reusable.put(key,new Reusable(item,bytes));used+=bytes;retained+=bytes;return true;
  }
+ /** A single client-owned slot. Charge it like any other evictable
+  * parse. A successful lookup never exempts an active reader from
+  * reserving its own live bytes. No client can name another's slot. */
+ public static final class ParseSlotR24<T> {
+  private final String key="SC_PARSE_SLOT|"+UUID.randomUUID().toString();
+  private final Class<T> type;
+  public ParseSlotR24(Class<T> type){this.type=Objects.requireNonNull(type);}
+  public T get(MemoryBudgetCP4 budget){return budget.lookupR24(key,type);}
+  public boolean offer(MemoryBudgetCP4 budget,T value,long bytes){
+   Objects.requireNonNull(type.cast(value));
+   synchronized(budget){
+    Reusable prior=budget.reusable.remove(key);
+    if(prior!=null){budget.used-=prior.bytes;budget.retained-=prior.bytes;}
+    return budget.rememberR24(key,value,bytes);
+   }
+  }
+ }
  public synchronized void trimReusableR24(){evictReusable(0);}
  public synchronized long[] reuseR24(){return new long[]{retained,reusable.size(),hits,misses,evictions};}
  public synchronized boolean reserve(long bytes){

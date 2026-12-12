@@ -35,12 +35,23 @@ public final class FreezeRegistryR24AndroidTest {
             List<AtomSpecCP4> originals=readFrozenRegistryR24(db,ids);
             assertEquals(128,originals.size());int i=0;
             for(String key:ids)assertEquals(key,originals.get(i++).atomId);
+            List<AtomSpecCP4> same=readFrozenRegistryR24(db,ids,originals);
+            for(i=0;i<128;i++)assertSame(originals.get(i),same.get(i));
+            db.beginTransaction();
+            try{
+                db.execSQL("UPDATE research_atom_spec_v2 SET state='RETIRED' WHERE atom_id=?",new Object[]{ids.first()});
+                List<AtomSpecCP4> changed=readFrozenRegistryR24(db,ids,originals);
+                assertNotSame(originals.get(0),changed.get(0));assertEquals("RETIRED",changed.get(0).state);
+                assertSame(originals.get(1),changed.get(1));
+            }finally{db.endTransaction();}
             for(String mutation:new String[]{"family='invalid'","position=position+4294967296","spec_version='CP0'",
                     "min_history=min_history+4294967296","position=NULL"}){
                 db.beginTransaction();
                 try{
                     db.execSQL("UPDATE research_atom_spec_v2 SET "+mutation+" WHERE atom_id=?",new Object[]{ids.first()});
                     failRead(db,ids,"ATOM_REGISTRY_IDENTITY");
+                    try{readFrozenRegistryR24(db,ids,originals);fail("Stale parsed source");}
+                    catch(IllegalStateException expected){assertEquals("ATOM_REGISTRY_IDENTITY",expected.getMessage());}
                 }finally{db.endTransaction();}
             }
             db.execSQL("INSERT INTO research_atom_spec_v2 SELECT * FROM research_atom_spec_v2 WHERE atom_id=?",
