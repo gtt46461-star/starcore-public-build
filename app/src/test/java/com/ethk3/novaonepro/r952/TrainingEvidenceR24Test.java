@@ -34,6 +34,17 @@ public final class TrainingEvidenceR24Test {
         }
         assertEquals(0,memory.used());
     }
+    @Test public void reportReopensUsingTheOriginalJsonCodec(){
+        MemoryBudgetCP4 memory=new MemoryBudgetCP4(8192);
+        assertTrue(memory.rememberR24("row",new Object(),640));
+        assertNotNull(memory.lookupR24("row",Object.class));
+        assertNull(memory.lookupR24("miss",Object.class));
+        String result=com.ethk3.novaonepro.strategyv2.JsonR27.write(TrainingEvidenceR24.reuse(memory));
+        assertEquals("[640,1,1,1,0]",result);
+        assertEquals(TrainingEvidenceR24.reuse(memory),com.ethk3.novaonepro.strategyv2.JsonR27.parse(result));
+        memory.trimReusableR24();
+        assertEquals("[0,0,1,1,1]",com.ethk3.novaonepro.strategyv2.JsonR27.write(TrainingEvidenceR24.reuse(memory)));
+    }
     private static Dataset fixed(){
         List<Row> rows=new ArrayList<>();String issue="202410010001";
         boolean[] present=new boolean[10];Arrays.fill(present,true);

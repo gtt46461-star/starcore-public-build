@@ -717,11 +717,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "aa54d0735add793309031ec7d0600d824e225d07bcce3e0f162581600ab0ce26",
+      "after_sha256": "79f3ff5084afd8f73cb7d3c8083bc990ae2d8a5418561ae35161da55d6c22e2a",
       "before_role": "NUMERIC",
       "before_sha256": "08146210d792da914bf2431ae2277cd265dffb12df7a0d98285dd433b985db11",
       "path": "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java",
-      "rationale": "REV24 W06 Separate durable numerical slices from validation scores, selected optimizer steps, publication and witnessed predraw use",
+      "rationale": "REV24 W06 Verify legacy CP8 step receipts with the freezer reader, separate online deltas and emit a codec-compatible report",
       "reviewer": "Codex REV24"
     },
     {
@@ -3039,11 +3039,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "73a943640b2edd62be096d8abda9026e1d4ec72591e79823e05aa89360fc332e",
+      "after_sha256": "735fb37118b96f568ad7f799ad751cc05c1f2f4695f2fe42efc2fd8ac8614cf8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingEvidenceR24.java",
-      "rationale": "REV24 W06 Reuse content-verified pre-normalization atoms, authenticated SCDEV rows and typed graphs with strict memory reclamation and ordered replay identities",
+      "rationale": "REV24 W06 Verify legacy CP8 step receipts with the freezer reader, separate online deltas and emit a codec-compatible report",
       "reviewer": "Codex REV24"
     },
     {
@@ -11117,7 +11117,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "f3e8fc773ebe3c855d1ef668c70917c590617cc87a4af6164e5191622bb3216b",
+  "reviewed_input_provenance_sha256": "c4e116729153ab88bcaaec3013eb2e6bc2e404332837ae99bfdddb7fe7e7d648",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

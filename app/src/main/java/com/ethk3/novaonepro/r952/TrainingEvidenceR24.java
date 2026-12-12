@@ -151,10 +151,33 @@ public final class TrainingEvidenceR24 {
         out.put("historyRoles",rows(db,"SELECT candidate,protocol,input_hash,source_manifest,source_epoch,role,cutoff_kind,"
                 +"first_issue,last_issue,first_target,last_target,position,rows,abi,digest FROM "+HISTORY+" ORDER BY rowid DESC LIMIT 16"));
         out.put("cacheFields",Arrays.asList("resident_bytes","entries","hits","misses","evictions"));
-        out.put("processDecodedSCDEV1",RuntimeMemoryGuardR811.algorithmModelBudget().reuseR24());
-        out.put("processRawAtoms",RuntimeMemoryGuardR811.algorithmAtomMatrixBudget().reuseR24());
+        out.put("processDecodedSCDEV1",reuse(RuntimeMemoryGuardR811.algorithmModelBudget()));
+        out.put("processRawAtoms",reuse(RuntimeMemoryGuardR811.algorithmAtomMatrixBudget()));
         out.put("unprojected",rows(db,"SELECT count(*) AS selected_state_unknown FROM r952_artifact a WHERE "
                 +"a.training_kind='DEVELOPMENT_AST3' AND NOT EXISTS(SELECT 1 FROM "+FIT+" f WHERE f.artifact=a.artifact_hash)"));
+        List<Map<String,Object>> older=new ArrayList<>();
+        // Strict read-only sample. Never synthesize optimizer state for old
+        // rows, count a missing receipt, or treat cumulative samples as steps.
+        try(Cursor c=db.rawQuery("SELECT a.artifact_hash,a.candidate_id,d.protocol_hash,p.input_hash"
+                +" FROM r952_artifact a LEFT JOIN research_development_receipt_v2 d ON d.artifact_hash=a.artifact_hash"
+                +" LEFT JOIN research_training_protocol_v2 p ON p.protocol_hash=d.protocol_hash AND p.candidate_id=a.candidate_id"
+                +" WHERE a.training_kind='DEVELOPMENT_AST3' AND NOT EXISTS(SELECT 1 FROM "+FIT+
+                " f WHERE f.artifact=a.artifact_hash) ORDER BY a.created_at DESC,a.artifact_hash LIMIT 3",null)){
+            while(c.moveToNext()){
+                if(c.isNull(2)||c.isNull(3)){
+                    Map<String,Object> missing=new LinkedHashMap<>();
+                    missing.put("artifact",c.getString(0));missing.put("verified",false);missing.put("reason","CP8_MISSING_RECEIPT");
+                    older.add(missing);
+                }else older.add(FrozenCandidateAdapterR958.readLegacyFitR24(db,c.getString(0),c.getString(1),c.getString(2),c.getString(3)));
+            }
+        }
+        out.put("legacySample",older);
+        out.put("legacyOnlineAdjacent",rows(db,"SELECT a.candidate_id,a.target_issue,a.artifact_hash,a.parent_hash,"
+                +"a.numeric_updates AS cumulative,CASE WHEN a.parent_hash='' AND a.numeric_updates=1 THEN 1"
+                +" WHEN a.numeric_updates=p.numeric_updates+1 AND p.target_issue<a.target_issue THEN 1 END AS delta"
+                +" FROM r952_artifact a LEFT JOIN r952_artifact p ON p.artifact_hash=a.parent_hash"
+                +" AND p.candidate_id=a.candidate_id AND p.training_kind='LEGACY_ONLINE'"
+                +" WHERE a.training_kind='LEGACY_ONLINE' ORDER BY a.created_at DESC,a.artifact_hash LIMIT 16"));
         out.put("work",rows(db,"SELECT task,generation,prior,output,before_cursor,after_cursor,work_units,steps_before,"
                 +"steps_after,elapsed_ns,complete,committed FROM "+PAGE+" ORDER BY rowid DESC LIMIT 12"));
         out.put("stream",rows(db,"SELECT b.mode,h.state,h.next_issue,h.generation,h.train_n,h.stream,h.version,"
@@ -163,6 +186,11 @@ public final class TrainingEvidenceR24 {
         out.put("profile",rows(db,"SELECT candidate,through_issue,version,profile_hash,receipt FROM r24_profile_state"
                 +" ORDER BY through_issue DESC,candidate LIMIT 12"));
         return out;
+    }
+    static List<Long> reuse(MemoryBudgetCP4 budget){
+        List<Long> values=new ArrayList<>();
+        for(long value:budget.reuseR24())values.add(value);
+        return values;
     }
     private static List<Map<String,Object>> rows(SQLiteDatabase db,String sql){
         List<Map<String,Object>> out=new ArrayList<>();

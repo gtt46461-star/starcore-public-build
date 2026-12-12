@@ -75,12 +75,44 @@ public final class FrozenCandidateAdapterR958 {
         MemoryBudgetCP4.Lease memory=RuntimeMemoryGuardR811.algorithmModelBudget().acquire(2L<<20);
         boolean returned=false;
         try{
+            CheckedFitR24 checked=verifyArtifactR24(db,task.authorityRef,task.candidate,task.sequence,task.inputHash,target);
+            CandidateAstR952 ast=checked.ast;
+            CandidateCompilerR952.Model model=checked.model;
+            String[] row=checked.row;
+            long trainN=checked.trainN;
+            LongSummaryBindingsR80.PreparedSourcesR81 sourceGuard=LongSummaryBindingsR80.prepareCurrentSourcesR81(db,ast,target);
+            PreparedFreezeCP8 prepared=new PreparedFreezeCP8(task,target,row,trainN,ast,model,memory,sourceGuard);
+            returned=true;return prepared;
+        }finally{if(!returned)memory.close();}
+    }
+    private static final class CheckedFitR24 {
+        final CandidateAstR952 ast;final CandidateCompilerR952.Model model;
+        final String[] row;final long trainN,steps,epochs;
+        CheckedFitR24(CandidateAstR952 ast,CandidateCompilerR952.Model model,String[] row,long n,long steps,long epochs){
+            this.ast=ast;this.model=model;this.row=row;trainN=n;this.steps=steps;this.epochs=epochs;
+        }
+    }
+    static void requireStepCountR24(CandidateCompilerR952.ModelKind kind,long n,long epochs,long steps){
+        if(n<300||n>1200||epochs<1||epochs>20)throw new IllegalStateException("CP8_TRAIN_RANGE");
+        long expected;
+        switch(kind){
+            case FIXED_GRAPH:case HISTOGRAM_TREE:expected=0;break;
+            case EXPERT_HEDGE:expected=n;break;
+            case SOFTMAX_LINEAR:case MLP_D32_16_10:case OVR_LOGISTIC:expected=((n+31)/32)*epochs;break;
+            default:throw new IllegalStateException("CP8_UNKNOWN_MODEL");
+        }
+        if(expected!=steps)throw new IllegalStateException("CP8_OPTIMIZER_STEPS");
+    }
+    /** Same reader for the actual freezer and read-only legacy reconstruction.
+     * A report never acquires a queue lease or supplies a publication target. */
+    private static CheckedFitR24 verifyArtifactR24(SQLiteDatabase db,String artifact,String candidate,
+            String sequence,String input,String target){
             // Cap the SQLite projection before CursorWindow receives model/AST text.
             String guard="SELECT length(CAST(a.model_payload AS BLOB)),length(CAST(c.ast AS BLOB)),"
                 +"length(CAST(d.receipt_json AS BLOB)),length(CAST(d.validation_json AS BLOB)) "
                 +"FROM r952_artifact a JOIN r952_candidate c ON c.candidate_id=a.candidate_id "
                 +"JOIN research_development_receipt_v2 d ON d.artifact_hash=a.artifact_hash WHERE a.artifact_hash=?";
-            try(Cursor c=db.rawQuery(guard,new String[]{task.authorityRef})){
+            try(Cursor c=db.rawQuery(guard,new String[]{artifact})){
                 if(!c.moveToFirst()||c.isNull(0)||c.isNull(1)||c.isNull(2)||c.isNull(3)
                     ||c.getLong(0)<1||c.getLong(0)>262144||c.getLong(1)<1||c.getLong(1)>32768
                     ||c.getLong(2)<2||c.getLong(2)>8192||c.getLong(3)<2||c.getLong(3)>16384)
@@ -100,39 +132,41 @@ public final class FrozenCandidateAdapterR958 {
                 +"JOIN r952_learning_cursor l ON l.consumer_id=('R952:'||c.candidate_id) "
                 +"WHERE a.artifact_hash=? AND a.candidate_id=? AND p.protocol_hash=? AND p.input_hash=?";
             String[] row=new String[26];long trainN;
-            try(Cursor c=db.rawQuery(sql,new String[]{task.authorityRef,task.candidate,task.sequence,task.inputHash})){
+            try(Cursor c=db.rawQuery(sql,new String[]{artifact,candidate,sequence,input})){
                 if(!c.moveToFirst())throw new IllegalStateException("FREEZE_DEVELOPMENT_RECEIPT_MISSING");
                 for(int i=0;i<row.length;i++){if(c.isNull(i))throw new IllegalStateException("FREEZE_NULL");row[i]=c.getString(i);}
                 trainN=c.getLong(11);
                 if(trainN<300||trainN>1200||c.getInt(12)!=120||c.getLong(13)!=trainN||c.getInt(14)!=120
                     ||c.getInt(15)!=1||!"DEVELOPMENT_AST3".equals(row[16])
-                    ||!row[10].equals(row[17])||!task.authorityRef.equals(row[18])
-                    ||!row[7].equals(row[19])||!task.sequence.equals(row[21])||retiredCP8(row[22]))
+                    ||!row[10].equals(row[17])||!artifact.equals(row[18])
+                    ||!row[7].equals(row[19])||!sequence.equals(row[21])||retiredCP8(row[22]))
                     throw new IllegalStateException("FREEZE_DEVELOPMENT_CONTRACT");
             }
+            if(!artifact.equals(V51ChecksumEngine.sha256("CP8_DEV_ARTIFACT|"+candidate+'|'+sequence+'|'+row[1]+'|'+row[2])))
+                throw new IllegalStateException("FREEZE_ARTIFACT_IDENTITY");
             CandidateAstR952 ast=CandidateAstR952.parse(row[6]);
             CandidateCompilerR952.Model model=CandidateCompilerR952.Model.parse(row[0]);
             FeatureManifestR952 manifest=FeatureManifestR952.forAst(ast);
             if(ast.formatVersion!=3||model.isLegacy()||!ast.structuralHash.equals(row[7])
                 ||!model.hash().equals(row[1])||!manifest.hash.equals(row[9])
                 ||!model.modern().trainedUntil.equals(row[10])||!TargetIssueResolver.isValid(row[10])
-                ||row[10].compareTo(target)>=0||model.updates!=trainN
+                ||(target!=null&&row[10].compareTo(target)>=0)||model.updates!=trainN
                 ||!model.modern().developmentReceiptHash.equals(row[2])
                 ||!model.modern().kind.name().equals(row[20])||model.modern().family!=ast.family)
                 throw new IllegalStateException("FREEZE_MODEL_IDENTITY");
             model.modern().requireManifest(manifest);
-            if(!V51ChecksumEngine.sha256(row[25]).equals(task.sequence)
+            if(!V51ChecksumEngine.sha256(row[25]).equals(sequence)
                     ||!Long.toString(model.modern().seed).equals(row[24]))
                 throw new IllegalStateException("FREEZE_SEED_IDENTITY");
             Map<String,Object> protocol=StrictCanonicalJson.readContextObject(row[25]);
-            if(!task.inputHash.equals(protocol.get("inputHash"))||!row[10].equals(protocol.get("validationLast"))
+            if(!input.equals(protocol.get("inputHash"))||!row[10].equals(protocol.get("validationLast"))
                     ||!row[23].equals(protocol.get("validationFirst")))
                 throw new IllegalStateException("FREEZE_SEED_INPUT");
             DevelopmentProductionCP12.verifySeedPlan(protocol,ast,(int)trainN,model.modern().seed,false);
             verifySmallCanonicalCP8(row[4],row[2],8192);verifySmallCanonicalCP8(row[5],row[3],16384);
             Map<String,Object> receipt=StrictCanonicalJson.readObject(row[4]);
-            String[][] identity={{"revision","CP8_DEV_RECEIPT_1"},{"protocolHash",task.sequence},
-                {"inputHash",task.inputHash},{"astHash",ast.structuralHash},{"manifestHash",manifest.hash},
+            String[][] identity={{"revision","CP8_DEV_RECEIPT_1"},{"protocolHash",sequence},
+                {"inputHash",input},{"astHash",ast.structuralHash},{"manifestHash",manifest.hash},
                 {"kind",row[20]},{"normalizerHash",model.modern().normalizerHash},
                 {"validationLast",row[10]},{"validationHash",row[3]}};
             for(String[] entry:identity)if(!entry[1].equals(receipt.get(entry[0])))throw new IllegalStateException("FREEZE_RECEIPT_IDENTITY");
@@ -159,6 +193,7 @@ public final class FrozenCandidateAdapterR958 {
                 ||!(epoch instanceof Long)||(Long)epoch<1||(Long)epoch>20||!(epochs instanceof Long)
                 ||(Long)epochs<(Long)epoch||(Long)epochs>20||!(steps instanceof Long)||(Long)steps<0)
                 throw new IllegalStateException("FREEZE_VALIDATION_METRICS");
+            requireStepCountR24(model.modern().kind,trainN,(Long)epochs,(Long)steps);
             TreeSet<String> ids=new TreeSet<>();
             for(TypedAtomMoleculeGraphR930.NodeSpec node:ast.graphSpec.nodes)
                 if(node.kind==TypedAtomMoleculeGraphR930.NodeKind.ATOM)ids.add(node.source);
@@ -171,10 +206,25 @@ public final class FrozenCandidateAdapterR958 {
                 specs.add(spec);
             }
             CandidateCompilerR952.compile(ast,manifest,specs);
-            LongSummaryBindingsR80.PreparedSourcesR81 sourceGuard=LongSummaryBindingsR80.prepareCurrentSourcesR81(db,ast,target);
-            PreparedFreezeCP8 prepared=new PreparedFreezeCP8(task,target,row,trainN,ast,model,memory,sourceGuard);
-            returned=true;return prepared;
-        }finally{if(!returned)memory.close();}
+            return new CheckedFitR24(ast,model,row,trainN,(Long)steps,(Long)epochs);
+    }
+    public static Map<String,Object> readLegacyFitR24(SQLiteDatabase db,String artifact,String candidate,
+            String protocol,String input){
+        Map<String,Object> out=new LinkedHashMap<>();
+        out.put("role","LEGACY_CP8_DEVELOPMENT");out.put("artifact",artifact);
+        out.put("selected_steps",null);out.put("initial_weights",null);out.put("weights_changed",null);
+        try(MemoryBudgetCP4.Lease memory=RuntimeMemoryGuardR811.algorithmModelBudget().acquire(2L<<20)){
+            CheckedFitR24 fit=verifyArtifactR24(db,artifact,candidate,protocol,input,null);
+            out.put("verified",true);out.put("kind",fit.row[20]);out.put("train_n",fit.trainN);
+            out.put("receipt",fit.row[2]);out.put("model",fit.row[1]);out.put("protocol",protocol);
+            out.put("validation_n",120);out.put("optimizer_steps",fit.steps);out.put("epochs",fit.epochs);
+            out.put("trained_until",fit.row[10]);
+        }catch(IllegalArgumentException|IllegalStateException failure){
+            out.put("verified",false);out.put("optimizer_steps",null);
+            String reason=failure.getMessage();
+            out.put("reason",reason!=null&&reason.matches("[A-Z0-9_]{1,90}")?reason:"CP8_READBACK_UNAVAILABLE");
+        }
+        return out;
     }
     /** Receipt body identity excludes receipt/model hashes and therefore has no hash cycle. */
     public static String developmentWeightsHashCP8(CandidateCompilerR952.Model model){
