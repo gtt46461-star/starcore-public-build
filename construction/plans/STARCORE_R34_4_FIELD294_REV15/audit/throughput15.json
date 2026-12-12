@@ -1,0 +1,314 @@
+{
+  "TP01_java_dispatch": [
+    {
+      "blocked_third": 4,
+      "interval_ms": 59999,
+      "new_successors": 2,
+      "persist_hold": true,
+      "visits": 8
+    },
+    {
+      "blocked_third": 8,
+      "interval_ms": 59999,
+      "new_successors": 0,
+      "persist_hold": false,
+      "visits": 8
+    },
+    {
+      "blocked_third": 8,
+      "interval_ms": 60000,
+      "new_successors": 0,
+      "persist_hold": true,
+      "visits": 8
+    },
+    {
+      "blocked_third": 8,
+      "interval_ms": 60000,
+      "new_successors": 0,
+      "persist_hold": false,
+      "visits": 8
+    },
+    {
+      "blocked_third": 8,
+      "interval_ms": 61000,
+      "new_successors": 0,
+      "persist_hold": true,
+      "visits": 8
+    },
+    {
+      "blocked_third": 8,
+      "interval_ms": 61000,
+      "new_successors": 0,
+      "persist_hold": false,
+      "visits": 8
+    }
+  ],
+  "TP02_java_cache_checks": 1440,
+  "TP02_queue_and_cache": [
+    {
+      "active": 4,
+      "committed": 80,
+      "evicted": 0,
+      "in_cache": 0,
+      "max_per_task": 20,
+      "min_per_task": 20,
+      "order": "original",
+      "prepared": 80,
+      "restart_before_turn": null,
+      "restart_loss": 0,
+      "visits": 160
+    },
+    {
+      "active": 4,
+      "committed": 80,
+      "evicted": 0,
+      "in_cache": 0,
+      "max_per_task": 20,
+      "min_per_task": 20,
+      "order": "alternate_ready_cache",
+      "prepared": 80,
+      "restart_before_turn": null,
+      "restart_loss": 0,
+      "visits": 160
+    },
+    {
+      "active": 4,
+      "committed": 79,
+      "evicted": 0,
+      "in_cache": 1,
+      "max_per_task": 20,
+      "min_per_task": 19,
+      "order": "alternate_ready_cache",
+      "prepared": 81,
+      "restart_before_turn": 79,
+      "restart_loss": 1,
+      "visits": 160
+    },
+    {
+      "active": 5,
+      "committed": 0,
+      "evicted": 156,
+      "in_cache": 4,
+      "max_per_task": 0,
+      "min_per_task": 0,
+      "order": "original",
+      "prepared": 160,
+      "restart_before_turn": null,
+      "restart_loss": 0,
+      "visits": 160
+    },
+    {
+      "active": 5,
+      "committed": 80,
+      "evicted": 0,
+      "in_cache": 0,
+      "max_per_task": 16,
+      "min_per_task": 16,
+      "order": "alternate_ready_cache",
+      "prepared": 80,
+      "restart_before_turn": null,
+      "restart_loss": 0,
+      "visits": 160
+    },
+    {
+      "active": 5,
+      "committed": 79,
+      "evicted": 0,
+      "in_cache": 1,
+      "max_per_task": 16,
+      "min_per_task": 15,
+      "order": "alternate_ready_cache",
+      "prepared": 81,
+      "restart_before_turn": 79,
+      "restart_loss": 1,
+      "visits": 160
+    },
+    {
+      "active": 16,
+      "committed": 0,
+      "evicted": 156,
+      "in_cache": 4,
+      "max_per_task": 0,
+      "min_per_task": 0,
+      "order": "original",
+      "prepared": 160,
+      "restart_before_turn": null,
+      "restart_loss": 0,
+      "visits": 160
+    },
+    {
+      "active": 16,
+      "committed": 80,
+      "evicted": 0,
+      "in_cache": 0,
+      "max_per_task": 5,
+      "min_per_task": 5,
+      "order": "alternate_ready_cache",
+      "prepared": 80,
+      "restart_before_turn": null,
+      "restart_loss": 0,
+      "visits": 160
+    },
+    {
+      "active": 16,
+      "committed": 79,
+      "evicted": 0,
+      "in_cache": 1,
+      "max_per_task": 5,
+      "min_per_task": 4,
+      "order": "alternate_ready_cache",
+      "prepared": 81,
+      "restart_before_turn": 79,
+      "restart_loss": 1,
+      "visits": 160
+    }
+  ],
+  "TP03_recompute_from_zero": [
+    {
+      "effective_page_rows": 64,
+      "new_feature_rows": 6600,
+      "one_task_earliest_numerics_delay_ms": 5250,
+      "prior_feature_hash_rows": 67200,
+      "raw_draws_decoded": 175497,
+      "scdev_bytes_checked": 11085081,
+      "successful_pages": 105
+    },
+    {
+      "effective_page_rows": 16,
+      "new_feature_rows": 6600,
+      "one_task_earliest_numerics_delay_ms": 20750,
+      "prior_feature_hash_rows": 272240,
+      "raw_draws_decoded": 693631,
+      "scdev_bytes_checked": 43812463,
+      "successful_pages": 415
+    },
+    {
+      "effective_page_rows": 1,
+      "new_feature_rows": 6600,
+      "one_task_earliest_numerics_delay_ms": 330000,
+      "prior_feature_hash_rows": 4352700,
+      "raw_draws_decoded": 11031240,
+      "scdev_bytes_checked": 696776520,
+      "successful_pages": 6600
+    }
+  ],
+  "TP04_sql_interleaving": {
+    "allowed_past_supersession": 0,
+    "final_version_not_exercised": 1,
+    "final_visits": 7,
+    "page_limit": 32,
+    "simulated_pages": 294,
+    "simulated_rows": 9240,
+    "stable_controls_allowed": 7,
+    "superseded": 7,
+    "versions": 8
+  },
+  "diagnostic_sha256": "250872d5fbb72784376f01fda98c79b61f2ea349efe9a969d41b40de885c5ffa",
+  "field294": {
+    "checkpoints": 0,
+    "development_receipts": 0,
+    "distinct_inputs": 4,
+    "eligible_296_fixed_rows": {
+      "2026-12-01T15:42:28.861+08:00": [
+        "3115a686"
+      ],
+      "2026-12-01T15:42:28.862+08:00": [
+        "3115a686",
+        "247e79ce"
+      ],
+      "2026-12-01T15:42:47.269+08:00": [
+        "3115a686",
+        "247e79ce"
+      ]
+    },
+    "eligible_if_recovery_rows_removed": [],
+    "old": [
+      {
+        "attempts": 1,
+        "created": "2026-11-26T09:31:40.415+08:00",
+        "cursor_to_failure_ms": null,
+        "hold_key": "NOT_RECORDED",
+        "next": null,
+        "task": "e3b213d3",
+        "terminal": "2026-11-26T09:31:44.972+08:00"
+      },
+      {
+        "attempts": 3,
+        "created": "2026-11-26T09:31:49.548+08:00",
+        "cursor_to_failure_ms": 68441,
+        "hold_key": "NOT_RECORDED",
+        "next": 128,
+        "task": "cb45e8fe",
+        "terminal": "2026-11-26T09:33:04.120+08:00"
+      },
+      {
+        "attempts": 4,
+        "created": "2026-11-26T09:31:49.809+08:00",
+        "cursor_to_failure_ms": 308357,
+        "hold_key": "NOT_RECORDED",
+        "next": 24,
+        "task": "1b2b6718",
+        "terminal": "2026-11-26T09:37:04.430+08:00"
+      },
+      {
+        "attempts": 2,
+        "created": "2026-11-26T09:37:48.767+08:00",
+        "cursor_to_failure_ms": 4256,
+        "hold_key": "NOT_RECORDED",
+        "next": 64,
+        "task": "50a155a3",
+        "terminal": "2026-11-26T09:37:56.926+08:00"
+      },
+      {
+        "attempts": 24,
+        "created": "2026-11-26T09:38:31.026+08:00",
+        "cursor_to_failure_ms": 59691,
+        "hold_key": "KEY_NOT_EXPORTED",
+        "next": 884,
+        "task": "678d059b",
+        "terminal": "2026-11-26T09:41:53.442+08:00"
+      }
+    ],
+    "old_attempts": 34,
+    "old_features": 1100,
+    "pending_zero_attempt_age_ms": 320413529,
+    "successors": [
+      {
+        "attempts": 1,
+        "available": "2026-12-01T15:42:28.862+08:00",
+        "created": "2026-11-27T15:47:01.796+08:00",
+        "last_error": "INFRA_QUEUE",
+        "restart": 0,
+        "status": "WAIT_INPUT",
+        "task": "247e79ce",
+        "updated": "2026-12-01T15:42:27.862+08:00"
+      },
+      {
+        "attempts": 0,
+        "available": null,
+        "created": "2026-11-27T22:42:33.740+08:00",
+        "last_error": "",
+        "restart": 0,
+        "status": "PENDING",
+        "task": "3115a686",
+        "updated": "2026-11-27T22:42:33.740+08:00"
+      }
+    ],
+    "task_rows": 14402,
+    "task_updated_at_max": "2026-12-01T15:42:47.269+08:00"
+  },
+  "fieldCommit": "8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78",
+  "java_sha256": {
+    "DbStore.java": "bb2f1db7760d53189d5cfd058fe6bf0041dc7d0b68769a0c2fa391ee6949408d",
+    "ResearchTaskQueueR967.java": "864ccc38ef314c2f28177239d6ad7070825aa3ddf3f19bf42d3d2746ef1995ca",
+    "r952/DevelopmentInputCP9.java": "1a92a86044d3967175aedf279819dbf9c5f7188e1e251e9151974b3791a3a1f8",
+    "r952/DevelopmentProductionCP12.java": "fd01d7b161302543353002c6b97a99c897390493b5c4b658c437376b0985669d",
+    "r952/ResearchDirectorR952.java": "1e330f4184950be9c7f879698c36a43040b708a7c34116c9c97b6fca6458cda4",
+    "r952/ResearchTrainingHookRegistryR952.java": "608ea8d6b4a61aeea43dd4d8738cf9fdf8ebe19038deac169f7aff4ea0d65c3a",
+    "r952/RollingFrozenPublisherR343.java": "f0a313506c9f3a85152a03a56ad0733e492e2d4321c7b4b5c1903f06c8804194",
+    "r952/RollingLearnerR343.java": "ecacc61dacaccbe86e7cccf09ccb17f425dce8a0e33d67b50c90244ff879b471",
+    "r952/TrainingRecoveryR343.java": "b3d418bebf37e091b9f0bb4004abd69f881e382bc53c1643064c5039ed02aded"
+  },
+  "scope": "294 exported rows + 296 selected original Java/SQL, synthetic clocks, IO, cache events and publication pages. No Android performance or prediction claim.",
+  "sourceCommit": "3d1743718be7905fd700856f6a336e26afe9f7c9"
+}

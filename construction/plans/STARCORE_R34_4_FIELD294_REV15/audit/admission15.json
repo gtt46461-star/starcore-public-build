@@ -1,0 +1,113 @@
+{
+  "AD01": {
+    "eligibleByQuery": 33,
+    "keysetControlNewRows": 1,
+    "originalPageSizes": [
+      32,
+      32,
+      32
+    ],
+    "owner": "W09/A27",
+    "predrawRows": 32,
+    "repeatRecoveryTargets": 3,
+    "visitsToLast": 0,
+    "withOutcome": 32
+  },
+  "AD02": {
+    "chars": 290,
+    "digestControlChars": 64,
+    "originalHashCheck": "SU1_SHA256",
+    "owner": "W09/A28",
+    "syntheticBetEnvelopeSyntax": true
+  },
+  "AD03": {
+    "badK3Rejected": true,
+    "conflictingInsertChanges": 0,
+    "firstOriginalPhat": null,
+    "javaFields": [
+      "preparedP",
+      "validSelectedProbability",
+      "probabilityMatches",
+      "foldState"
+    ],
+    "missing": [
+      "0.3",
+      "true",
+      "true",
+      "0"
+    ],
+    "owner": "W09/A26",
+    "settleChangesEarlyDueRetry": [
+      0,
+      2,
+      0
+    ],
+    "valid": [
+      "0.419921875",
+      "true",
+      "true",
+      "3"
+    ],
+    "validPhat": 0.42
+  },
+  "AD04": {
+    "afterStatusUpdate": "B",
+    "beforeWindowNull": true,
+    "boundaryOrder": [
+      "TEXT",
+      "INTEGER",
+      "CAST TEXT AS INTEGER"
+    ],
+    "checkedState": "R26_CERT_AGGREGATES_NOT_COMPLETE",
+    "deferAControl": "B",
+    "fields": [
+      "verdict",
+      "acts",
+      "eceWithinLimit"
+    ],
+    "firstLook": 1,
+    "firstWindowEnd": 69220,
+    "fold": [
+      "A",
+      null,
+      null
+    ],
+    "nextLook": 2,
+    "oneMissing": [
+      "CALENDAR_INCOMPLETE",
+      "69119",
+      "true"
+    ],
+    "owner": "W09/A27",
+    "qualificationRows": 0,
+    "qualify": [
+      "A",
+      null,
+      null
+    ],
+    "retireSelector": "A",
+    "syntheticFull": [
+      "PASS",
+      "69120",
+      "true"
+    ],
+    "unchangedCursorPicks": [
+      "A",
+      "A",
+      "A"
+    ]
+  },
+  "field294": {
+    "Q02": "NOT_DEPLOYED",
+    "R30": "ce3b606c6fa7c5d42f419c1d2f1d84532d1c28ec65d2b7dbe96095ada3d9e47e",
+    "rows": {
+      "r26_cohort": 0,
+      "su2_certificate": 0,
+      "su2_live_decision": 0,
+      "su2_mainline_choice": 2,
+      "trades": 0
+    }
+  },
+  "pinnedJavaFiles": 29,
+  "scope": "Pinned 296 source excerpts and in-memory SQL fixtures. No Android or production transactions."
+}

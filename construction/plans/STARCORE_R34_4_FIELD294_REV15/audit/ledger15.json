@@ -1,0 +1,221 @@
+{
+  "byTaskCanonicalShadow": {
+    "learned": {
+      "COMPLETED/1/noShadowRow": 215,
+      "COMPLETED/1/shadow": 3082
+    },
+    "pending": {
+      "COMPLETED/1/shadow": 997,
+      "NO_PREDRAW_CANONICAL_TERMINAL/0/noShadowRow": 1116,
+      "UNKNOWN/0/noShadowRow": 1
+    },
+    "settled": {
+      "COMPLETED/1/noShadowRow": 215,
+      "COMPLETED/1/shadow": 4080,
+      "NO_PREDRAW_CANONICAL_TERMINAL/0/noShadowRow": 3087,
+      "UNKNOWN/0/noShadowRow": 1
+    }
+  },
+  "december6HotRows": {
+    "NO_PREDRAW_CANONICAL_TERMINAL": 30,
+    "PENDING": 22
+  },
+  "december6ShadowRows": 0,
+  "historicalShadows": 4090,
+  "javaAccepted": 1825,
+  "javaRejectedControls": 7300,
+  "jointTiming": {
+    "arrival_out_application_in": 227,
+    "arrival_out_application_out": 1598
+  },
+  "latencyMilliseconds": {
+    "baseOpenToCommit": {
+      "inside": 110,
+      "n": 1824,
+      "nearestRankMin50_95_99Max": [
+        3642,
+        10733,
+        47278,
+        57097,
+        59478
+      ],
+      "negative": 0,
+      "threshold": 5000
+    },
+    "baseSeenToCommit": {
+      "inside": 887,
+      "n": 1824,
+      "nearestRankMin50_95_99Max": [
+        1237,
+        5172,
+        35314,
+        46976,
+        57769
+      ],
+      "negative": 0,
+      "threshold": 5000
+    },
+    "openToLabel": {
+      "inside": 0,
+      "n": 1825,
+      "nearestRankMin50_95_99Max": [
+        2133,
+        7418,
+        345460,
+        607958,
+        74558483
+      ],
+      "negative": 0,
+      "threshold": 1000
+    },
+    "openToSeen": {
+      "inside": 0,
+      "n": 1825,
+      "nearestRankMin50_95_99Max": [
+        1246,
+        4339,
+        327243,
+        591840,
+        74549616
+      ],
+      "negative": 0,
+      "threshold": 1000
+    },
+    "seenToLabel": {
+      "inside": 227,
+      "n": 1825,
+      "nearestRankMin50_95_99Max": [
+        202,
+        2618,
+        15781,
+        33152,
+        393204
+      ],
+      "negative": 0,
+      "threshold": 1000
+    }
+  },
+  "noHotDrawSettled": 2255,
+  "noTaskOrTruthUnsettled": 10,
+  "projections": 13435,
+  "readbackHits": 576,
+  "readbackVersions": {
+    "R34.1-B12-2026-11-25-577311152": {
+      "afterSeen1s": 133,
+      "base": 152,
+      "commit5s": 0,
+      "hits": 63,
+      "n": 153,
+      "seen1s": 0
+    },
+    "R34.2-B01-2026-12-01-577311220": {
+      "afterSeen1s": 12,
+      "base": 722,
+      "commit5s": 110,
+      "hits": 224,
+      "n": 722,
+      "seen1s": 0
+    },
+    "R34.2-B12-2026-11-26-577311173": {
+      "afterSeen1s": 36,
+      "base": 89,
+      "commit5s": 0,
+      "hits": 19,
+      "n": 89,
+      "seen1s": 0
+    },
+    "R34.2-B12-2026-11-26-577311189": {
+      "afterSeen1s": 7,
+      "base": 137,
+      "commit5s": 0,
+      "hits": 48,
+      "n": 137,
+      "seen1s": 0
+    },
+    "R34.2-B12-2026-11-26-577311199": {
+      "afterSeen1s": 9,
+      "base": 249,
+      "commit5s": 0,
+      "hits": 80,
+      "n": 249,
+      "seen1s": 0
+    },
+    "R34.2-B12-2026-11-27-577311201": {
+      "afterSeen1s": 7,
+      "base": 51,
+      "commit5s": 0,
+      "hits": 20,
+      "n": 51,
+      "seen1s": 0
+    },
+    "R34.2-B12-2026-11-27-577311202": {
+      "afterSeen1s": 1,
+      "base": 23,
+      "commit5s": 0,
+      "hits": 8,
+      "n": 23,
+      "seen1s": 0
+    },
+    "R34.2-B12-2026-11-27-577311203": {
+      "afterSeen1s": 3,
+      "base": 36,
+      "commit5s": 0,
+      "hits": 14,
+      "n": 36,
+      "seen1s": 0
+    },
+    "R34.2-B12-2026-11-27-577311204": {
+      "afterSeen1s": 1,
+      "base": 27,
+      "commit5s": 0,
+      "hits": 7,
+      "n": 27,
+      "seen1s": 0
+    },
+    "R34.2-B12-2026-11-27-577311207": {
+      "afterSeen1s": 5,
+      "base": 46,
+      "commit5s": 0,
+      "hits": 13,
+      "n": 46,
+      "seen1s": 0
+    },
+    "R34.2-B12-2026-11-27-577311209": {
+      "afterSeen1s": 2,
+      "base": 25,
+      "commit5s": 0,
+      "hits": 6,
+      "n": 25,
+      "seen1s": 0
+    },
+    "R34.2-B12-2026-11-27-577311211": {
+      "afterSeen1s": 11,
+      "base": 267,
+      "commit5s": 0,
+      "hits": 74,
+      "n": 267,
+      "seen1s": 0
+    }
+  },
+  "recentEvents": 5000,
+  "recentLearningEvents": {
+    "LEARNED/ResearchAdaptiveLearnerStoreR811": 12
+  },
+  "scope": "294_ARCHIVE_HISTORICAL_MIXED_BUILDS_NOT_REAL_OR_CURRENT_SLA",
+  "storedHits": 1280,
+  "storedSettled": 4080,
+  "syntheticSqlPredicate": {
+    "changedHash": {
+      "existingPredicate": true,
+      "requireOriginal": false
+    },
+    "changedTime": {
+      "existingPredicate": true,
+      "requireOriginal": false
+    },
+    "original": {
+      "existingPredicate": true,
+      "requireOriginal": true
+    }
+  }
+}

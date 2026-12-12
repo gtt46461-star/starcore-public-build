@@ -1,0 +1,96 @@
+{
+  "OP01": {
+    "existing_lookup": [
+      1,
+      0
+    ],
+    "same_output_order": true,
+    "same_semantic_hash": false
+  },
+  "OP02": {
+    "attributed_to_B": 3,
+    "for_A_via_family": 3,
+    "for_A_via_mechanism": 0
+  },
+  "OP03": {
+    "before": "retired",
+    "eligible": [
+      "available"
+    ],
+    "fields": [
+      "n",
+      "jointMiss",
+      "residualCorrelation",
+      "featureOverlap"
+    ],
+    "paired": [
+      [
+        100.0,
+        0.0,
+        -1.0,
+        0.0
+      ],
+      [
+        100.0,
+        0.1,
+        -0.816496580927725,
+        0.0
+      ]
+    ]
+  },
+  "OP04": {
+    "foundation_selected": [
+      "a"
+    ],
+    "open_parent_found": false,
+    "variant_39": true,
+    "variant_40": false
+  },
+  "field_counts": {
+    "research_action_proposal_cp12": 0,
+    "research_family_creation_cp12": 7,
+    "research_formal_observation_cp12": 0,
+    "research_long_creation_r81": 0,
+    "research_long_publication_r80": 1677,
+    "research_long_snapshot_r80": 1677
+  },
+  "reference": {
+    "data": "SYNTHETIC_DEV_ONLY",
+    "embargo": 1,
+    "future_observations": 0,
+    "real_authority": false,
+    "train": 300,
+    "validation": 120,
+    "warmup": 120,
+    "wave1": {
+      "best_dev_expr": [
+        "diff",
+        "cross",
+        "f20"
+      ],
+      "best_dev_logloss": 2.2084065068,
+      "distinct_development_predictions": 30,
+      "nonzero_fitted_coefficients": 39,
+      "programs": 40,
+      "shape_buckets": 27,
+      "slices": 6
+    },
+    "wave2": {
+      "best_dev_expr": [
+        "add",
+        [
+          "diff",
+          "cross",
+          "f20"
+        ],
+        "cross"
+      ],
+      "best_dev_logloss": 2.1264145201,
+      "distinct_development_predictions": 15,
+      "nonzero_fitted_coefficients": 15,
+      "programs": 15,
+      "shape_buckets": 12,
+      "slices": 3
+    }
+  }
+}

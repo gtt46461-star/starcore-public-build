@@ -1,0 +1,166 @@
+{
+  "RS01": {
+    "correlated": [
+      "202612120012"
+    ],
+    "current_receipt": [
+      "202612120011",
+      "202612120012"
+    ],
+    "old_receipt_only": [
+      "202612120012"
+    ],
+    "one_pending": [],
+    "original_clause": "EXISTS(SELECT 1 FROM r31_feedback_event e WHERE e.issue=e.issue AND e.kind='FROZEN_RESULT' AND NOT EXISTS(SELECT 1 FROM r31_feedback_receipt r WHERE r.event_id=e.event_id AND r.consumer_version='R335_FROZEN_RESIDUAL_V3'))",
+    "same_issue_only": [
+      "202612120011"
+    ]
+  },
+  "RS02": {
+    "all_delivered_page_advanced": true,
+    "end_of_pass_wrap_recorded": true,
+    "new_page_plan": [
+      "SEARCH f USING INDEX sqlite_autoindex_r26_feedback_1 (event_id>?)"
+    ],
+    "new_probe_plan": [
+      "SEARCH f USING COVERING INDEX sqlite_autoindex_r26_feedback_1 (event_id=?)",
+      "CORRELATED SCALAR SUBQUERY 1",
+      "SEARCH e USING COVERING INDEX r15_feedback_kind_legacy (kind=? AND legacy_event_id=?)"
+    ],
+    "original_plan": [
+      "SCAN f",
+      "CORRELATED SCALAR SUBQUERY 1",
+      "SEARCH e USING INDEX r31_feedback_event_order (kind=?)",
+      "USE TEMP B-TREE FOR ORDER BY"
+    ],
+    "original_sqlite_steps_floor_1000": 18076000,
+    "same_first_8_on_fixture": true,
+    "synthetic_r26_rows": 11091,
+    "synthetic_typed_draw_events": 272
+  },
+  "RS03": {
+    "after_verified_release": "a",
+    "expiry_selects_after_stop": "a",
+    "model": "two eligible PRUNED objects, no other refs, lease released before attachment closure",
+    "new_process_without_pin_before_or_after": "UNKNOWN_INDEPENDENT_OWNER_OR_PIN",
+    "raw_snapshot_requires": "a",
+    "with_one_durable_reference": "b"
+  },
+  "RS04": {
+    "after_both_evicted": [
+      0,
+      1
+    ],
+    "before": [
+      2,
+      1
+    ],
+    "cache_if_write_skipped": "old",
+    "only_unsettled_in_hot_table": [
+      1,
+      1
+    ],
+    "scope": "selection SQL only, no probability decoding. Counts [old, model with settled facts]."
+  },
+  "field": {
+    "all_table_counts": {
+      "draw_dependency_input_cp12": {
+        "review": {
+          "deleteEvents": 0,
+          "insertEvents": 22,
+          "meter": "MEASURED_SINCE_INSTALL",
+          "reviewByteBudget": 499414801,
+          "reviewRowBudget": 5000
+        },
+        "rows": 8410,
+        "table_and_index_page_bytes": 2015232
+      },
+      "draws": {
+        "rows": 5000,
+        "table_and_index_page_bytes": 2588672
+      },
+      "r26_feedback": {
+        "rows": 11091,
+        "table_and_index_page_bytes": 4231168
+      },
+      "r27_chart_cache": {
+        "review": {
+          "deleteEvents": null,
+          "insertEvents": null,
+          "meter": "NOT_INSTALLED_IN_THIS_SNAPSHOT",
+          "reviewByteBudget": 499414801,
+          "reviewRowBudget": 5000
+        },
+        "rows": 408205,
+        "table_and_index_page_bytes": 523251712
+      },
+      "r27_live_frozen": {
+        "rows": 0,
+        "table_and_index_page_bytes": 12288
+      },
+      "r27_live_shadow": {
+        "rows": 0,
+        "table_and_index_page_bytes": 8192
+      },
+      "r31_feedback_event": {
+        "rows": 272,
+        "table_and_index_page_bytes": 237568
+      },
+      "r31_feedback_receipt": {
+        "rows": 88,
+        "table_and_index_page_bytes": 65536
+      },
+      "r31_frozen_feedback_effect": {
+        "rows": 1,
+        "table_and_index_page_bytes": 8192
+      },
+      "v57_deferred_evidence_job": {
+        "rows": 4089,
+        "table_and_index_page_bytes": 1557598208
+      },
+      "v57_k3_action_space_1200": {
+        "rows": 460207,
+        "table_and_index_page_bytes": 979578880
+      },
+      "v57_runtime_event_r926": {
+        "rows": 1073241,
+        "table_and_index_page_bytes": 1447874560
+      }
+    },
+    "data_scope": "COMPLETE_DIAGNOSTIC_R68",
+    "main_observation_span_ms": 375532,
+    "pin_hash_and_identity_checked": true,
+    "r26_rows_without_matching_typed_draw_event_lower_bound": 10819,
+    "raw_snapshot_reopened": false,
+    "reports_census_bytes": 25770782499,
+    "selected_evidence_not_complete": {
+      "chartObjectIndex_rows": 14,
+      "r31FeedbackEvents": {
+        "DRAW_LABEL_REVEALED": 23
+      },
+      "r31FeedbackReceipts": {
+        "R31_FROZEN_RESIDUAL_V1": 28
+      },
+      "r31FrozenFeedbackEffects": {
+        "R31_FROZEN_RESIDUAL_V1": 1
+      }
+    },
+    "snapshot_bytes": 6241431552,
+    "snapshot_pin_bracket_ms": 2
+  },
+  "scope": "294 extracted evidence, 296 source, isolated SQLite fixtures",
+  "source_sha256": {
+    "DataRetentionGovernorR900": "d811405537dab386b6d574b737c54382f894aa3c313cbdf0eabe6ba24835cf49",
+    "DrawDependencyInputCP12": "7f60d5a1c005d903d7b9267f812f69ab44c3d24537e1b97f12f81bf9029aea2e",
+    "FrozenFeedbackProofR335": "01ed302e8ffa74b5b46160d9940c663ec7993e089acd6cb291ea4c231689de7f",
+    "ReportAttachmentClosureCP12": "977c02baa39f9281d868801ab85334da3a45fe06d96c2198eb2f4b48ecf3404e",
+    "ReportExportServiceCP4": "e487855da715e89945a853f7a3b9dc617c2e73cf4bd21030a1fa9de8282b51fb",
+    "ReportNativeCP4": "26eb2803cbc95db6e7fb638e81e101c7a490fa55f0268ca9895696f4eef71bba",
+    "strategyv2/ChartCacheR27": "b4150152f45c9346ad2b07c0c1df8f1cb3c40ed4b5c655093f5dde9fe15698cb",
+    "strategyv2/LiveShadowsR27": "175fb2fde8200e959d18c9b86214d13f3a1ce073ba5d1482ad144187e02a4c5c",
+    "strategyv2/ReportDataR27": "8843d0328aac2fa27791ebde4b509802dbd66a4af079cc8d53ac599124578754",
+    "strategyv2/ResearchRetentionStoreR30": "0c4325e81960ad07519e0e4753b68e0fa4e577cd98cad085ac3b5cd4ba0158f3",
+    "strategyv2/RuntimeSchemaR26": "49016804fbb87c302cc5b6350bb99f18cca3b4caf203e686d93b3aac651d6062",
+    "strategyv2/SchemaR27": "6030534c81198cf0bf61af19f7ff323c98ebc30e15eb2a94517daf26c907537c"
+  }
+}

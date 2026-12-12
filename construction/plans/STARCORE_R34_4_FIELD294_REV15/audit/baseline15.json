@@ -1,0 +1,50 @@
+{
+  "verified": true,
+  "scope": "PLAN_AND_HOST_ONLY",
+  "batches": 10,
+  "cases": 1328,
+  "groups": {
+    "card": 31,
+    "special": 176,
+    "join": 406,
+    "diagnostic": 96,
+    "read_recovery": 11,
+    "metric": 44,
+    "capability": 8,
+    "object": 165,
+    "regression": 29,
+    "report_regression": 300,
+    "revision_regression": 62
+  },
+  "new": 30,
+  "sourceFiles": 96,
+  "sourceAnchors": 134,
+  "baseline": true,
+  "report": true,
+  "hostReplays": [
+    "clock15",
+    "retention15",
+    "frames15",
+    "ledger15",
+    "throughput15",
+    "open15",
+    "admission15",
+    "frontier15"
+  ],
+  "compare294": true,
+  "omissions": 1328,
+  "negativeIntegration": 38,
+  "bindingRejections": 7,
+  "priorHostReplays": [
+    "runtime14",
+    "train14",
+    "creation14",
+    "decision14",
+    "preserve14",
+    "charts14",
+    "trial14",
+    "links14"
+  ],
+  "device": "NOT_RUN",
+  "androidRepair": "NOT_EVALUATED"
+}

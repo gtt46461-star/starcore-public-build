@@ -1,0 +1,111 @@
+{
+  "evidence": "baseline counterexamples only; host JVM and in-memory SQLite, not Android",
+  "field294": {
+    "frameSequence": [
+      2759,
+      2762
+    ],
+    "serviceInitMonoMs": 5365,
+    "criticalOpenMonoMs": 694,
+    "heartbeatStartingToReadyWallMs": 8594,
+    "activityVisibility": "NOT_OBSERVED_BY_DATABASE_READER",
+    "lastManualEvaluation": "REJECTED",
+    "truth": "RUNNING",
+    "claim": "TEMP_TIMEOUT/WAIT/ROLLED_BACK",
+    "loopRepairReason": "countdown_tick"
+  },
+  "CL01": {
+    "ticks": 120,
+    "historyDispatches": 0,
+    "pendingDelayMs": 1500,
+    "dispatchIfNoFurtherTicker": 1,
+    "scrollGuardAfterResume60s": true,
+    "scrollGuardWithoutPause1400ms": false
+  },
+  "CL02": {
+    "retainedAtClick": 4,
+    "retainedAssignments": 6,
+    "retainedReconcileAt": [
+      0,
+      6400
+    ],
+    "destroyedAtClick": 4,
+    "destroyedAssignments": 4,
+    "destroyedReconcileAt": [
+      0
+    ],
+    "disabledAtClick": 4,
+    "disabledAssignments": 4,
+    "disabledReconcileAt": [
+      0
+    ],
+    "readyFirstFrameKeepAt": 1800,
+    "busyFirstFrameKeepAt": 9600,
+    "destroyedFirstFrameKeepAt": -1
+  },
+  "CL03": {
+    "oldRevision": 2,
+    "newRevision": 1,
+    "initialAnchorAccepted": true,
+    "retainedAccepts": false,
+    "newUIAccepts": true,
+    "retainedDeadlineMono": 65000,
+    "newDeadlineMono": 60000,
+    "lateOldAccepted": true,
+    "reportsRunning": true,
+    "rejectedAttempts": 1,
+    "queued": 0,
+    "ticksUnder250msLoadIn12s": 10,
+    "nextWakeMs": 12500
+  },
+  "CL04": {
+    "sql": {
+      "replayedTarget": "202612060327",
+      "targetCountBefore": 0,
+      "targetCountAfter": 1,
+      "latestRunnableSQL": "SELECT base_issue,target_issue,generation,request_at,deadline_at,request_hash,history_hash FROM v57_analysis_request_r36 WHERE ((status IN (?,?) AND next_attempt_at<=?) OR (status=? AND lease_until<=?)) ORDER BY CASE WHEN deadline_at>? THEN 0 ELSE 1 END, deadline_at ASC,target_issue ASC LIMIT 1",
+      "targetPresenceSQL": "SELECT COUNT(1) FROM draw_dependency_source_cp12 WHERE issue=? AND dirty=0"
+    },
+    "sameJvm": {
+      "initialDeadlineMono": 65000,
+      "replayDeadlineMono": 65000,
+      "timeGuardRejects": true,
+      "preCommitGuardRejects": true
+    },
+    "newJvm": {
+      "replayDeadlineMono": 69000,
+      "timeGuardRejects": false,
+      "preCommitGuardRejects": false
+    },
+    "fixture": {
+      "wallMs": 1052000,
+      "elapsedMs": 66000,
+      "wallAdjustmentMs": -4000
+    }
+  },
+  "sourceSHA256": {
+    "AnalysisRequestStoreR36": "d530e049523e7c9b50b3a51e448fd4f74678def669093d538ed62dec76aab68d",
+    "AnalysisSingleFlightR36": "ecdf12c667c45ace66a772e12289f4e09080b744ccf0e797f9edd6c03783460f",
+    "AppConfig": "76600928570ce1dfb2425304202af3ae7b6d6045f4519c3b0ef0df76472b31e9",
+    "AutoFetchService": "3d9b97fd2fedae1c25b7053230479a9ee02ada0236d051f7e5af26ef1a412056",
+    "BootReceiver": "9fa0d80ecded9aeaeb378237e64dd95195f7c55a43c22202e0a8228a1032ec02",
+    "CountdownClock": "bc2a23386ece6bcd13134c2b43431fc97b24045c3ef4a9bbdd6add4a4b1ca6df",
+    "CountdownProjectionR971": "37c347f3ef1c20c50efcf4f2da43382940ec453c7a4558568bcf95a41f19a8ad",
+    "DatabaseCoordinator": "4828da9429472671bea890c156a5caccc889a3697e6a166c26e2a9da21607227",
+    "DbHelper": "b198b0c464656bb9b06e037bf0e75f821da67fe6a64d5c39fe274b4b7ae68054",
+    "DrawDependencyInputCP12": "7f60d5a1c005d903d7b9267f812f69ab44c3d24537e1b97f12f81bf9029aea2e",
+    "LifecycleHealthR963": "6dbf201336d8bca28d4bcc4024bf065f918a5944577e1fec948d5d5cc747f591",
+    "MainActivity": "15dd90d7c622958a9d91f65cfa49420e2e7a984dcfe8917026f9a6d6db298cbb",
+    "RecoveryCoordinatorR815": "380433a0ad4b0dc2b3eb336b4f8da917226f95a5b5edea49794d5cd9a9f407d5",
+    "ServiceHeartbeatStore": "66feaec8b72c11c3853b043e9fedd00308630a6eb460361cc1de344aebf8ad1a",
+    "StarcoreApplication": "d0ad9ff1f314262afa514b608b9ac4bf4b7e4127abaf68aac722850c70db1bb9",
+    "TargetIssueResolver": "67c771616b09a6ca7a6e0af6191dc8f91b6a7c42e163466212a6b776565f7837",
+    "TimeSourceR811": "615dd9472db61c758b4b7c60461c64f6ac54efa9ea184074b392876176d074fe",
+    "V51Repository": "79ed2215980bee921ee16c2adf864ab5e74ab0cf1117796c54dd40e4731278bc"
+  },
+  "fieldSHA256": {
+    "businessReceiptsR344": "68466b24a477c9efb69751eef3a386a2e74b1af145c92e6173dbf20167f522fb",
+    "heartbeatSummary": "6776547a6182a45bb83d101ec17457d6a9839074fab8dc063fe9ff62a3c763d4",
+    "r341ServiceStartupJournal": "0391f8f9a59a1906854f02bc2ae27dede5eb78d11384af710e59bf4efd36f170"
+  }
+}
