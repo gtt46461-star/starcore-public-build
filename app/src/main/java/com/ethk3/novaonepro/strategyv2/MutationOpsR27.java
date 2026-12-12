@@ -24,7 +24,10 @@ public final class MutationOpsR27 {
         FailureProfileR30 profile = FailureProfileR30.forParent(parent,ctx);
         for (int attempt = 0; attempt < 8; attempt++) {
             PolicySpecR27 child = attempt(parent,op,r,ctx,contribution,profile);
-            if (child == null || FailureProfileR30.legal(child)) return child;
+            if(child==null)return null;
+            if(!parent.policyHash().equals(child.policyHash()) && FailureProfileR30.legal(child)
+                    && StructureGeneratorRegistryR30.usableR23(child.ast)
+                    && StructureGeneratorRegistryR30.orderedEditsR24(parent.ast,child.ast))return child;
         }
         return null; // no legal offspring; the birth gate is never relaxed
     }
@@ -48,9 +51,9 @@ public final class MutationOpsR27 {
                 idx = profile.prioritize(all,idx);
                 int i = idx.get(r.nextInt(idx.size())); PolicyAstR27.Node n = all.get(i); int slot = windowed(n);
                 int[] ints = n.ints.clone(); int w = java.util.Arrays.binarySearch(FeatureCacheR27.WINDOWS, ints[slot]);
-                int nw = Math.max(0, Math.min(FeatureCacheR27.WINDOWS.length - 1, w + (r.chance(0.5) ? 1 : -1)));
-                ints[slot] = FeatureCacheR27.WINDOWS[nw];
-                return parent.withAst(PolicyAstR27.replace(ast, i, PolicyAstR27.withInts(n, ints)), m);
+                if(w<0)return null;
+                PolicyAstR27.Node edited=moveWindowR22(ast,i,slot,w,r.chance(0.5)?1:-1);
+                return edited==null?null:parent.withAst(edited,m);
             }
             case "M_LEAF": {
                 List<Integer> idx = indices(all, n -> n.leaf() && !n.op.equals("c"));
@@ -146,6 +149,24 @@ public final class MutationOpsR27 {
         }
     }
 
+    // Reflect at a boundary. Never convert a valid ordered difference into identical operands.
+    static PolicyAstR27.Node moveWindowR22(PolicyAstR27.Node ast,int i,int slot,int w,int direction){
+        if(ast==null||i<0||i>=ast.size())return null;
+        PolicyAstR27.Node n=PolicyAstR27.nodes(ast).get(i);
+        if((direction!=1 && direction!=-1) || w<0 || w>=FeatureCacheR27.WINDOWS.length
+                || slot<0 || slot>=n.ints.length || windowed(n)!=slot || n.ints[slot]!=FeatureCacheR27.WINDOWS[w])return null;
+        if(!StructureGeneratorRegistryR30.usableR23(ast))return null;
+        for(int sign:new int[]{direction,-direction}){
+            int next=w+sign;
+            if(next<0 || next>=FeatureCacheR27.WINDOWS.length)continue;
+            int[] args=n.ints.clone();
+            args[slot]=FeatureCacheR27.WINDOWS[next];
+            PolicyAstR27.Node edited=PolicyAstR27.replace(ast,i,PolicyAstR27.withInts(n,args));
+            if(StructureGeneratorRegistryR30.usableR23(edited)
+                    && StructureGeneratorRegistryR30.preservedR23(ast,edited))return edited;
+        }
+        return null;
+    }
     static int windowed(PolicyAstR27.Node n) {
         switch (n.op) { case "freq": case "freqnb": case "meangap": case "oddeven": case "bigsmall": return 1; case "regime": return 0; default: return -1; }
     }

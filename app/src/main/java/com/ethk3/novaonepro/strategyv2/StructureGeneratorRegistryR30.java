@@ -6,7 +6,66 @@ public final class StructureGeneratorRegistryR30 {
     private StructureGeneratorRegistryR30() {}
     public static final IdeaFamilyR27[] ALL = {new WindowDifference(), new PositionRotation(), new GapRebound(),
             new NeighborTransition(), new ParitySizeState(), new ConditionalIntersection()};
-    static PolicyAstR27.Node researchWindow(PolicyAstR27.Node ast,int window){List<PolicyAstR27.Node> nodes=PolicyAstR27.nodes(ast);for(int i=nodes.size()-1;i>=0;i--){PolicyAstR27.Node n=nodes.get(i);int slot=MutationOpsR27.windowed(n);if(slot>=0){int[] args=n.ints.clone();args[slot]=window;ast=PolicyAstR27.replace(ast,i,PolicyAstR27.leaf(n.op,args));}}return ast;}
+    // Compare the original and edited paths. Do not reinterpret legacy or reversed contrasts.
+    static int directionR23(PolicyAstR27.Node n) {
+        if (!"sub".equals(n.op) || n.kids.length!=2) return 0;
+        for(PolicyAstR27.Node z:n.kids)
+            if(!"zscore".equals(z.op)||z.kids.length!=1||!"freq".equals(z.kids[0].op)
+                    ||z.kids[0].ints.length!=2) return 0;
+        int[] a=n.kids[0].kids[0].ints,b=n.kids[1].kids[0].ints;
+        return a[0]==b[0]?Integer.compare(b[1],a[1]):0;
+    }
+    static boolean usableR23(PolicyAstR27.Node n) {
+        if("sub".equals(n.op) && n.kids.length==2 && n.kids[0].equals(n.kids[1]))return false;
+        for(PolicyAstR27.Node k:n.kids)if(!usableR23(k))return false;
+        return true;
+    }
+    // A replacement can introduce a different operator. For any retained
+    // ordered difference at that path, a donor must not reverse its meaning.
+    static boolean orderedEditsR24(PolicyAstR27.Node before,PolicyAstR27.Node after) {
+        if(before==after)return true;
+        if(!before.op.equals(after.op)||before.kids.length!=after.kids.length)return true;
+        int direction=directionR23(before);
+        if(direction!=0&&directionR23(after)!=direction)return false;
+        for(int i=0;i<before.kids.length;i++)
+            if(!orderedEditsR24(before.kids[i],after.kids[i]))return false;
+        return true;
+    }
+    static boolean preservedR23(PolicyAstR27.Node prior,PolicyAstR27.Node next) {
+        if(prior==next)return true;
+        int sign=directionR23(prior);
+        if(sign!=0 && directionR23(next)!=sign)return false;
+        if(prior.kids.length!=next.kids.length||!prior.op.equals(next.op))return false;
+        for(int i=0;i<prior.kids.length;i++)if(!preservedR23(prior.kids[i],next.kids[i]))return false;
+        return true;
+    }
+    static PolicyAstR27.Node researchWindow(PolicyAstR27.Node ast,int window) {
+        if(!PolicyAstR27.window(window)||!usableR23(ast))return ast;
+        PolicyAstR27.Node n=oneWindowR23(ast,window);
+        return usableR23(n)&&preservedR23(ast,n)?n:ast;
+    }
+    // A proposal changes at most one endpoint anywhere in the graph.
+    private static PolicyAstR27.Node oneWindowR23(PolicyAstR27.Node n,int window){
+        int dir=directionR23(n);
+        if(dir!=0){
+            int x=n.kids[0].kids[0].ints[1],y=n.kids[1].kids[0].ints[1];
+            if(window==x||window==y)return n;
+            boolean first=(window<Math.min(x,y))==(dir>0);
+            PolicyAstR27.Node leaf=n.kids[first?0:1].kids[0];
+            return PolicyAstR27.replace(n,first?2:4,PolicyAstR27.withInts(leaf,leaf.ints[0],window));
+        }
+        int slot=MutationOpsR27.windowed(n);
+        if(slot>=0&&n.ints[slot]!=window){
+            int[] args=n.ints.clone();args[slot]=window;return PolicyAstR27.withInts(n,args);
+        }
+        int offset=1;
+        for(PolicyAstR27.Node k:n.kids){
+            PolicyAstR27.Node edited=oneWindowR23(k,window);
+            if(k!=edited)return PolicyAstR27.replace(n,offset,edited);
+            offset+=k.size();
+        }
+        return n;
+    }
     static final int[] W = {8, 32, 128, 512};
     static PolicyAstR27.Node z(PolicyAstR27.Node node) { return PolicyAstR27.op("zscore", node); }
 
@@ -18,7 +77,7 @@ public final class StructureGeneratorRegistryR30 {
         protected abstract PolicyAstR27.Node program(int position, StatsR27.SplitMix r);
         public PolicySpecR27 generate(StatsR27.SplitMix r, Context ctx) {
             int tp = position(r, ctx); PolicyAstR27.Node ast = program(tp, r);
-            if(ctx!=null&&ctx.research!=null){int window=ctx.research.window(r,0);if(window>0)ast=researchWindow(ast,window);}
+            if(ctx!=null && ctx.research!=null) ast=ctx.research.applyWindowR23(r,ast,tp);
             return Grow.spec(ast, tp, r, IdeaFamilyR27.meta(id(), "GENERATE", ctx == null ? 0 : ctx.generation, r.state,
                     nameZh() + "：第" + tp + "位；" + ast.toString()));
         }

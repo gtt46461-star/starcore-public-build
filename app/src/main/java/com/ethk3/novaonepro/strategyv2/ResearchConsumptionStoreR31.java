@@ -76,8 +76,11 @@ public final class ResearchConsumptionStoreR31 {
             if(!source.moveToFirst()||!dataset.equals(source.getString(0))
                     ||ResearchInputPinR30R1.admittedRevisionR341(db,dataset)!=source.getLong(1))throw new ResearchStoreR30R1.StaleResearch();
             boolean derived=false;
-            for(PolicySpecR27 exact:rule.instantiate(dataset,source.getLong(2),source.getLong(3),generation))
-                if(exact.policyHash().equals(child))derived=true;
+            Object saved = product.containsKey("typedRuleTurnR17") ? product.get("typedRuleTurnR17") : Long.valueOf(0);
+            if (!(saved instanceof Long) || ((Long)saved)<0) throw new IllegalStateException("RULE_TRANSFER_TURN_INVALID");
+            for(PolicySpecR27 exact:rule.instantiate(dataset,source.getLong(2),source.getLong(3),generation,(Long)saved))
+                if(exact.policyHash().equals(child) && (!product.containsKey("typedRuleTurnR17")
+                        || exact.fullJson().equals(product.get("candidate")))) derived=true;
             if(!derived)throw new IllegalStateException("R342_RULE_BORN_CHILD_IDENTITY");
         }
         String receipt=HashingSU1.fields("R342_RULE_BORN_USE",id,dataset,run,proposal,child,Integer.toString(generation));

@@ -201,23 +201,10 @@ public final class AtomPublicationStoreR31 {
         return true;
     }
 
-    static List<TypedGenerationRuleR342> readRulesR342(SQLiteDatabase db, String target, long from) {
-        if (!ruleSchemaReadyR342(db, catalogDdlR342())) return java.util.Collections.emptyList();
-        List<TypedGenerationRuleR342> rules = new ArrayList<>();
-        try (Cursor rows = db.rawQuery("SELECT rule_id,canonical FROM "+RULES_R342
-                +" WHERE abi=? AND dataset_hash<>? AND through_ordinal<?"
-                +" ORDER BY created_at DESC,rule_id LIMIT 4",
-                new String[]{FrozenConfirmationR30.currentSemantics(),target,Long.toString(from)})) {
-            while (rows.moveToNext()) {
-                try {
-                    TypedGenerationRuleR342 rule=TypedGenerationRuleR342.decode(rows.getString(1));
-                    if (rule.ruleId.equals(rows.getString(0)) && !ResearchInputPinR30R1.invalid(db,rule.dataset)) rules.add(rule);
-                } catch (IllegalArgumentException unreadableOriginal) {
-                    android.util.Log.w("STARCORE_R342","Typed rule retained with unreadable payload "+rows.getString(0));
-                }
-            }
-        }
-        return rules;
+    static TypedRulePageR17 readRulesR342(SQLiteDatabase db, String target, long revision, long from,
+                                          long through, String cursor) {
+        if (!ruleSchemaReadyR342(db, ruleDdlR342())) return null;
+        return TypedRulePageR17.read(db, target, revision, from, through, cursor);
     }
     private AtomPublicationStoreR31() {}
     public static final String SCORE_VIEW="r31_atom_score_visible", CONTRIBUTION_VIEW="r31_atom_contribution_visible", MOLECULE_VIEW="r31_molecule_visible";

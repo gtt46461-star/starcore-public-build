@@ -89,6 +89,7 @@ public final class R343TypedRuleDonorAndroidTest {
                         rule.through + 1, rule.through + 200, 2);
                 assertEquals(2, children.size());
                 assertTrue(!FormulaIdentityR341.structure(children.get(0)).equals(FormulaIdentityR341.structure(children.get(1))));
+                TypedPageR24AndroidTest.verifyRealSelection(store,rule);
             }
         } finally {
             store.close();

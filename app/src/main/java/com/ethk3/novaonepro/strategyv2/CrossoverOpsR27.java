@@ -14,17 +14,20 @@ public final class CrossoverOpsR27 {
         return subtree(a,b,r,gen,null);
     }
     public static PolicySpecR27 subtree(PolicySpecR27 a, PolicySpecR27 b, StatsR27.SplitMix r, int gen, EvalContextR27 ctx) {
+        if(a.policyHash().equals(b.policyHash()))return null;
         FailureProfileR30 profile = ctx == null ? FailureProfileR30.missing(a) : ctx.failureProfile(a);
         FailureProfileR30 donorProfile = ctx == null ? FailureProfileR30.missing(b) : ctx.failureProfile(b);
         List<PolicyAstR27.Node> na = PolicyAstR27.nodes(a.ast), nb = PolicyAstR27.nodes(b.ast);
         List<Integer> targets = profile.prioritize(na,MutationOpsR27.indices(na,n -> !"c".equals(n.op)));
+        if(targets.isEmpty())return null;
         for (int attempt = 0; attempt < 8; attempt++) {
             int i = targets.get(r.nextInt(targets.size())); PolicyAstR27.Node donor = nb.get(r.nextInt(nb.size()));
+            if(i==0 || donor.equals(na.get(i))) continue;
             PolicyAstR27.Type want, got;
             try { want = PolicyAstR27.type(na.get(i)); got = PolicyAstR27.type(donor); } catch (IllegalArgumentException e) { continue; }
             if (want != got && want != PolicyAstR27.Type.SCORE && got != PolicyAstR27.Type.SCORE) continue;
             PolicySpecR27 child = a.withAst(PolicyAstR27.replace(a.ast, i, donor), meta(a, b, "X_SUBTREE", r, gen, "子树交叉：A的第" + i + "节点换成B的子树；" + profile.reason() + "；donor_" + donorProfile.reason()));
-            if (FailureProfileR30.legal(child)) return child;
+            if (validCrossR23(a,b,child,false)) return child;
         }
         return null;
     }
@@ -33,6 +36,7 @@ public final class CrossoverOpsR27 {
         return input(a,b,r,gen,null);
     }
     public static PolicySpecR27 input(PolicySpecR27 a, PolicySpecR27 b, StatsR27.SplitMix r, int gen, EvalContextR27 ctx) {
+        if(a.policyHash().equals(b.policyHash()))return null;
         FailureProfileR30 profile = ctx == null ? FailureProfileR30.missing(a) : ctx.failureProfile(a);
         FailureProfileR30 donorProfile = ctx == null ? FailureProfileR30.missing(b) : ctx.failureProfile(b);
         List<PolicyAstR27.Node> leavesB = new ArrayList<>();
@@ -42,11 +46,23 @@ public final class CrossoverOpsR27 {
         for (int i : targets) {
             PolicyAstR27.Node n = na.get(i);
             if (!n.leaf() || n.op.equals("c")) continue;
-            for (PolicyAstR27.Node m : leavesB) if (m.op.equals(n.op) && !Arrays.equals(m.ints, n.ints)) { ast = PolicyAstR27.replace(ast, i, m); break; }
+            for (PolicyAstR27.Node m : leavesB) {
+                if (!m.op.equals(n.op) || Arrays.equals(m.ints,n.ints))continue;
+                PolicyAstR27.Node edit=PolicyAstR27.replace(ast,i,m);
+                PolicySpecR27 child=new PolicySpecR27(edit,b.position,a.rule,a.threshold,a.rate,a.temperature,
+                        a.fitTemperature,a.lr,a.forget,meta(a,b,"X_INPUT",r,gen,
+                        "X_INPUT index="+i+" "+profile.reason()+" donor_"+donorProfile.reason()));
+                if(validCrossR23(a,b,child,true))return child;
+            }
         }
-        PolicySpecR27 child = new PolicySpecR27(ast, b.position, a.rule, a.threshold, a.rate, a.temperature, a.fitTemperature, a.lr, a.forget, null);
-        child = child.withMeta(meta(a, b, "X_INPUT", r, gen, "输入交叉：A的模型+B的特征参数与目标位置；" + profile.reason() + "；donor_" + donorProfile.reason()));
-        return FailureProfileR30.legal(child) ? child : null;
+        return null;
+    }
+    static boolean validCrossR23(PolicySpecR27 a,PolicySpecR27 b,PolicySpecR27 child,boolean input){
+        if(!FailureProfileR30.legal(child))return false;
+        if(child.ast.equals(a.ast)||child.ast.equals(b.ast))return false;
+        if(!StructureGeneratorRegistryR30.usableR23(child.ast))return false;
+        return input ? StructureGeneratorRegistryR30.preservedR23(a.ast,child.ast)
+                     : StructureGeneratorRegistryR30.orderedEditsR24(a.ast,child.ast);
     }
 
     static PolicySpecR27.Meta meta(PolicySpecR27 a, PolicySpecR27 b, String op, StatsR27.SplitMix r, int gen, String reason) {

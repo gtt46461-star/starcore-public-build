@@ -87,6 +87,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     public final EliteArchiveR27 archive = new EliteArchiveR27();
     private List<Pending> pending = new ArrayList<>();
     ResearchContextR30R1 researchContext;
+    String typedRuleScanR17;
     List<ResearchStoreR30R1.Ready> directedResearch=Collections.emptyList();
     private Set<String> recordedBirthCandidates = Collections.emptySet();
     void revalidateResearchAdmissions(android.database.sqlite.SQLiteDatabase db){
@@ -238,6 +239,11 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             List<PolicySpecR27> generated=researchContext.proposeRuleR342(ctx,generation,rest);
             births.addAll(generated);
             rest-=generated.size();
+            String scan=researchContext.nextTypedScanR17(generation);
+            if(scan!=null){
+                typedRuleScanR17=scan;
+                genStats.put("typedRuleAttemptsR17",new LinkedHashMap<>(researchContext.typedAttemptsR17()));
+            }
         }
         boolean haveParents = !population.isEmpty();
         int mut = haveParents ? (int) Math.round(rest * cfg.mutationShare / 1.0) : 0, cx = haveParents ? (int) Math.round(rest * cfg.crossoverShare) : 0;
@@ -824,6 +830,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         Map<String, Object> cl = new LinkedHashMap<>(); for (Map.Entry<Long, Set<String>> e : ledger.controlSnapshot().entrySet()) cl.put(Long.toString(e.getKey()), new ArrayList<Object>(e.getValue())); s.put("controlLedger", cl);
         s.put("genStats", genStats); s.put("startedAt", startedAt);
         s.put("creationBudgetR31", creation.json());
+        if(typedRuleScanR17!=null)s.put("typedRuleScanR17",typedRuleScanR17);
         return JsonR27.write(s);
     }
 
@@ -846,6 +853,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         EvolutionLoopR27 l = new EvolutionLoopR27(cfg, cache, sink, clock);
         boolean restoredR31=false;try {
         if (s.get("sourceCommit") instanceof String) l.sourceCommit=(String)s.get("sourceCommit");
+        if (s.get("typedRuleScanR17") instanceof String) l.typedRuleScanR17=(String)s.get("typedRuleScanR17");
         l.generation = (int) JsonR27.num(s.get("generation")); l.step = (int) JsonR27.num(s.get("step")); l.rng.state = ((Number) s.get("rng")).longValue();
         for (Map.Entry<String, Object> e : ((Map<String, Object>) s.get("ledger")).entrySet()) for (Object h : (List<Object>) e.getValue()) l.ledger.restore(Long.parseLong(e.getKey()), (String) h);
         if (s.get("controlLedger") instanceof Map) for (Map.Entry<String, Object> e : ((Map<String, Object>) s.get("controlLedger")).entrySet()) for (Object h : (List<Object>) e.getValue()) l.ledger.restoreControl(Long.parseLong(e.getKey()), (String) h);

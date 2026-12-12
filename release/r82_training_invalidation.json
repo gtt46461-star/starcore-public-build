@@ -3390,12 +3390,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "26c96a8ea6ebb8e78f44049bac83667470da88bc43e7870f3ceaee7bc2423e15",
+      "after_sha256": "86e5d285d1e1c25da71bd244c40ef891d78afb763699d8b9aed6d0e654d67b53",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomPublicationStoreR31.java",
-      "rationale": "Read the H_SELECT value defined by the production schema and split owner. The previous literal SELECT rejects valid donors before induction and permits no legal typed rule. Preserve minimum samples, authority and developer-data partition. R344-033 persist bounded typed donor comparisons and original proof identities in the rule publication transaction.",
-      "reviewer": "STARCORE B07 REV4"
+      "rationale": "REV24 W07 Preserve nested contrast semantics and original SELECT provenance across mutations and paged typed transfers",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -3966,12 +3966,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "726f45b280ecdfada27cca9ddfdc00c6e57112f1a320071f101bc1f8d4385760",
+      "after_sha256": "d27c8e5fb91bbc105020c289fe8050dba189f6f38ceb59eb9c05f116e406db49",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CrossoverOpsR27.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W07 Preserve nested contrast semantics and original SELECT provenance across mutations and paged typed transfers",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -4236,11 +4236,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a01cbce6ab97a0f92431eafc44a3ac954bc271aec340087dd5732117bc4ea0cc",
+      "after_sha256": "1757b7e1cae59e4b25e0a717bfff726c450ed88c33a6498524d587a80fd9ee86",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W05 Segment streams at unavailable observations, bind legal probe windows, read back pin and cursor, retry only rolled-back cold admission",
+      "rationale": "REV24 W07 Preserve nested contrast semantics and original SELECT provenance across mutations and paged typed transfers",
       "reviewer": "Codex REV24"
     },
     {
@@ -4299,12 +4299,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b7937b98fb9d9ff4bce44ca72bfc7643c1d5988ecaf6d5e1c79729abe1168dea",
+      "after_sha256": "357a4dfd02e974abc9d9696f05f7578023987dec9f8bf442a074f1b51971a1d1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExpertProposalsR27.java",
-      "rationale": "R335 B05 精确源码复核：ExpertProposalsR27.java。从真实SELECT FailureProfile生成合法原parent/nodeIndex/beforeNode/afterNode/childHash/full replacementSpec，E09只在确切父代匹配时采用；原BORN后才写消费。 保留旧证据与DEV原件；本次采用原R82失效机制，新规则不继承任何旧资格、证书或自然成绩。",
-      "reviewer": "R335 collaborative source audit (AI-assisted; not a device or qualification sign-off)"
+      "rationale": "REV24 W07 Preserve nested contrast semantics and original SELECT provenance across mutations and paged typed transfers",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -5487,12 +5487,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0699a416ca665858ed3f29f483ff8e342675f7a98debbdaa4b2ebeff43b01270",
+      "after_sha256": "9e252296b39630360133f29c8278f77496bfb4f6790df5beb181c59f953f1c8c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MutationOpsR27.java",
-      "rationale": "R34-B08 avoid labeling canonically identical family replacements as mutations",
-      "reviewer": "R34 B08"
+      "rationale": "REV24 W07 Preserve nested contrast semantics and original SELECT provenance across mutations and paged typed transfers",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6270,21 +6270,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a0ebb32dff584578a4d1ffa876cc583c12aeddbed6bfa28f8589da5c0e8449c8",
+      "after_sha256": "e6675e5873a81fabcbf21db850f60de3edc95ca62ea342df66b1709e6e264e51",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchConsumptionStoreR31.java",
-      "rationale": "Read typed discovery, transfer, exact birth/consumption and DEV evidence from existing durable owners. Retain UNKNOWN for attempts with no original producer and for future evidence without candidate alignment. R344-033 distinguish actual source- and ABI-bound comparisons and retained rejection from unobserved comparisons.",
-      "reviewer": "STARCORE B07 REV4"
+      "rationale": "REV24 W07 Preserve nested contrast semantics and original SELECT provenance across mutations and paged typed transfers",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1cf4bd9da2fecc72e955774dfb39ec8f57c817bea1e8f3b882572fbd4030bc12",
+      "after_sha256": "fdbc4c5c7bc15ea152b70dff8d0e0e0e54f522ca3aeec84a0e4d74d8b5763182",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java",
-      "rationale": "Bind independent later development input and stage a rule transfer into the original proposal and gated birth chain without reusing prior labels. R344-033 record actual raw generator outputs alongside the original generation cursor, before selection or consumption. R344-037 verify the same source, prior changed action and subsequent generation cursor within the existing transaction.",
-      "reviewer": "STARCORE B08 REV4"
+      "rationale": "REV24 W07 Preserve nested contrast semantics and original SELECT provenance across mutations and paged typed transfers",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6630,11 +6630,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f5f9f479aa157a3f045f5d112594915cdc731243786065b5aa768eefa99b9e95",
+      "after_sha256": "d87b17889c2af7c903f3fb12409265e9dcaca5f732d6756db15d6c04fdf1eb27",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W06 Rebuild AtomNet from immutable as-of rows and publish ten indexed samples with source clock, optimizer and replay in one fenced generation",
+      "rationale": "REV24 W07 Preserve nested contrast semantics and original SELECT provenance across mutations and paged typed transfers",
       "reviewer": "Codex REV24"
     },
     {
@@ -7035,12 +7035,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d9c5c2d1715e383f1ac41898e7c6f9ec6de6b7a3a0d1c86c448533464fa851a0",
+      "after_sha256": "73d80f1fd5e46bfd58accb22ab00b6a54eec93508dc2850e2ab9558563425af4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StructureGeneratorRegistryR30.java",
-      "rationale": "R335 B05 精确源码复核：StructureGeneratorRegistryR30.java。R02可信配对窗口优先；R01支持度≥200非平坦且真实允许窗口可改变候选；R04同目标短长窗进入实际spec；保留25%探索和原固定K3不足弃权。 保留旧证据与DEV原件；本次采用原R82失效机制，新规则不继承任何旧资格、证书或自然成绩。",
-      "reviewer": "R335 collaborative source audit (AI-assisted; not a device or qualification sign-off)"
+      "rationale": "REV24 W07 Preserve nested contrast semantics and original SELECT provenance across mutations and paged typed transfers",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7206,12 +7206,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "575d731c61cb8899ab9280ecb151827dbae07bdee6e1098ded5fcb7aa6d05e77",
+      "after_sha256": "c6f5bb9546cfd6726411fa329ab3b01bc9528a4e0ae634dcc36ce57d49f1626c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TypedGenerationRuleR342.java",
-      "rationale": "Derive a bounded common executable structure and typed substitutions from two paired parents and reject parameter-only, overlapping, or noncausal transfers.",
-      "reviewer": "STARCORE R34.2 B07 source review"
+      "rationale": "REV24 W07 Preserve nested contrast semantics and original SELECT provenance across mutations and paged typed transfers",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7221,6 +7221,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TypedProgram.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "3717c27f5630693445d6c7c9b2f8186652449cbc5d7f397f529cac1a98258762",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TypedRulePageR17.java",
+      "rationale": "REV24 W07 Preserve nested contrast semantics and original SELECT provenance across mutations and paged typed transfers",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7275,6 +7284,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WarmPublicationR31.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "2feeb6d5e2cab4ba2142e7d8d02503f1e8b6dc07c78ea79dadd0cec3726e1714",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WindowAuthorityR24.java",
+      "rationale": "REV24 W07 Preserve nested contrast semantics and original SELECT provenance across mutations and paged typed transfers",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7511,7 +7529,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "80903ac713d016b42860673aa1ed5742ae68db9c7d01271f1542d508d3e3e860",
+  "current_controlled_roles_sha256": "458f1c36dff0b22a553ea55671c72839b453694195fb9c21fd7ed2d0dfe48338",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -11317,11 +11335,23 @@
       "rationale": "REV24 W06 Freeze the AtomNet ten-class calibration cohort and separate selected K3, frequency and shadow abstention outcomes",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TypedRulePageR17.java",
+      "rationale": "REV24 W07 Preserve nested contrast semantics and original SELECT provenance across mutations and paged typed transfers",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WindowAuthorityR24.java",
+      "rationale": "REV24 W07 Preserve nested contrast semantics and original SELECT provenance across mutations and paged typed transfers",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "9c1225857074617dc7f1ef153dea5c2852f8d099f323737609a25a442f5a5a94",
+  "reviewed_input_provenance_sha256": "50af91e3457d9c68c48ee0059f84998c5b64cd5b392d137b162864f6adcfee92",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

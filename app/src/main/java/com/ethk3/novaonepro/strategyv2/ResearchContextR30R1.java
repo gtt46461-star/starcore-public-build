@@ -11,9 +11,14 @@ public final class ResearchContextR30R1 {
  private final Map<String,Map<String,Object>> ablationRecipesR31=new LinkedHashMap<>();
  private final Map<String,TypedGenerationRuleR342> ruleByChildR342=new LinkedHashMap<>();
  private List<PolicySpecR27> generatedVariantsR344 = Collections.emptyList();
- private boolean rawChildJournalReadyR344;
+ private TypedRulePageR17 typedPageR17;
  private int generatedAtR344 = -1;
- private List<TypedGenerationRuleR342> typedRulesR342=Collections.emptyList();
+ String nextTypedScanR17(int generation) {
+  return typedPageR17 != null && generatedAtR344 == generation ? typedPageR17.next() : null;
+ }
+ Map<String,String> typedAttemptsR17() {
+  return Collections.unmodifiableMap(typedPageR17.attempts);
+ }
  private long actionOrdinalR335;private ResearchContextR30R1(String dataset,long revision){datasetHash=dataset;this.revision=revision;}
  /** Bounded real generator counterfactual. Its private RNG never changes the original birth stream. */
  PolicySpecR27 proposeFamilyR31(IdeaFamilyR27 family,StatsR27.SplitMix rng,IdeaFamilyR27.Context ctx){
@@ -29,7 +34,7 @@ public final class ResearchContextR30R1 {
   return child;
  }
  String stageBoundR31(ResearchWriteQueueR27.Batch batch,PolicySpecR27 child,EvalContextR27 ctx,long budget,long now){
-  if(child!=null&&ruleByChildR342.containsKey(child.policyHash()))return stageRuleTransferR342(batch,child,ctx,now);
+  if(child!=null&&generatedVariantsR344.contains(child)&&ruleByChildR342.containsKey(child.policyHash()))return stageRuleTransferR342(batch,child,ctx,now);
   List<String> refs=references(child);if(refs.isEmpty())return null;
   Map<String,Object> action=new LinkedHashMap<>(),views=new LinkedHashMap<>(),hashes=new LinkedHashMap<>(),contracts=new LinkedHashMap<>(),inputs=new LinkedHashMap<>();
   for(String run:refs){String view=null;for(Map.Entry<String,String> entry:runs.entrySet())if(run.equals(entry.getValue())){view=entry.getKey();break;}if(view==null||!sourceHashesR31.containsKey(run)||!sourceContractsR31.containsKey(run))return stage(batch,child,datasetHash,revision,now);views.put(run,view);hashes.put(run,sourceHashesR31.get(run));contracts.put(run,sourceContractsR31.get(run));inputs.put(run,sourceInputsR31.get(run));}
@@ -39,11 +44,15 @@ public final class ResearchContextR30R1 {
   List<Object> ablations=new ArrayList<>();Map<String,Object> recipe=ablationRecipesR31.get(child.policyHash());if(recipe!=null)ablations.add(ResearchConsumptionStoreR31.ablation(child,recipe,ctx,budget));action.put("ablations",ablations);action.put("ablationState",recipe==null?"UNSUPPORTED_SOURCE_REPLAY_ADAPTER_OR_ROUND_BUDGET":"RECORDED_SELECT_COUNTERFACTUAL");
   return stage(batch,child,datasetHash,revision,now,action);
  }
- @SuppressWarnings("unchecked") public static ResearchContextR30R1 read(SQLiteDatabase db,EvalContextR27 context){
+ public static ResearchContextR30R1 read(SQLiteDatabase db,EvalContextR27 context){
+  return read(db,context,null);
+ }
+ @SuppressWarnings("unchecked") static ResearchContextR30R1 read(SQLiteDatabase db,EvalContextR27 context,String scanR17){
   long revision=ResearchInputPinR30R1.revision(db,context.data.datasetHash);
   ResearchContextR30R1 result=new ResearchContextR30R1(context.data.datasetHash,revision);
   result.actionOrdinalR335=Math.addExact(context.data.ordinals[context.data.size()-1],1);
-  String sql="SELECT m.measure_key,m.payload_json,r.run_id,r.summary_json,r.contract_hash FROM r30r1_research_measure m JOIN r30r1_analysis_run r ON r.run_id=m.run_id WHERE (r.role='SELECT' OR (r.role='TRAIN' AND m.measure_key='R08' AND m.kind='BEHAVIOR_DIVERSITY')) AND r.status='COMMITTED' AND r.dataset_hash=? AND r.source_revision=? AND r.source_commit=? AND ("+ResearchInputPinR30R1.validRunSql("r")+") AND (m.kind IN ('STRUCTURE_STATE','STRUCTURE_FORECAST_ERROR','POSITION_COMPATIBILITY','MOLECULE_SYNERGY','DRIFT_REPLAY_VALUE','OPERATOR_GAIN_COST','SET_INTERSECTION_SUPPORT','FAILURE_PRESCRIPTION','FUSION_COMPLEMENTARITY','CALIBRATION_SUPPORT','EXPERT_EXECUTABLE_CREDIT','RESEARCH_BUDGET','FAILED_MECHANISM_MEMORY','BEHAVIOR_DIVERSITY') OR m.kind LIKE 'MATRIX_%') AND r.run_id=(SELECT nr.run_id FROM r30r1_research_measure nm JOIN r30r1_analysis_run nr ON nr.run_id=nm.run_id WHERE nm.measure_key=m.measure_key AND nr.dataset_hash=r.dataset_hash AND nr.source_revision=r.source_revision AND nr.source_commit=r.source_commit AND nr.role=r.role AND nr.status='COMMITTED' ORDER BY nr.recorded_at DESC,nr.run_id DESC LIMIT 1) ORDER BY r.recorded_at DESC,r.run_id LIMIT 64";
+  long preparedAtR24=System.currentTimeMillis();
+  String sql="SELECT m.measure_key,m.payload_json,r.run_id,r.summary_json,r.contract_hash,r.recorded_at,r.from_ordinal,r.through_ordinal,r.policy_hash,m.kind,m.from_ordinal,m.to_ordinal,m.parent_hash FROM r30r1_research_measure m JOIN r30r1_analysis_run r ON r.run_id=m.run_id WHERE (r.role='SELECT' OR (r.role='TRAIN' AND m.measure_key='R08' AND m.kind='BEHAVIOR_DIVERSITY')) AND r.status='COMMITTED' AND r.dataset_hash=? AND r.source_revision=? AND r.source_commit=? AND ("+ResearchInputPinR30R1.validRunSql("r")+") AND (m.kind IN ('STRUCTURE_STATE','STRUCTURE_FORECAST_ERROR','POSITION_COMPATIBILITY','MOLECULE_SYNERGY','DRIFT_REPLAY_VALUE','OPERATOR_GAIN_COST','SET_INTERSECTION_SUPPORT','FAILURE_PRESCRIPTION','FUSION_COMPLEMENTARITY','CALIBRATION_SUPPORT','EXPERT_EXECUTABLE_CREDIT','RESEARCH_BUDGET','FAILED_MECHANISM_MEMORY','BEHAVIOR_DIVERSITY') OR m.kind LIKE 'MATRIX_%') AND r.run_id=(SELECT nr.run_id FROM r30r1_research_measure nm JOIN r30r1_analysis_run nr ON nr.run_id=nm.run_id WHERE nm.measure_key=m.measure_key AND nr.dataset_hash=r.dataset_hash AND nr.source_revision=r.source_revision AND nr.source_commit=r.source_commit AND nr.role=r.role AND nr.status='COMMITTED' ORDER BY nr.recorded_at DESC,nr.run_id DESC LIMIT 1) ORDER BY r.recorded_at DESC,r.run_id LIMIT 64";
   try(Cursor rows=db.rawQuery(sql,new String[]{context.data.datasetHash,Long.toString(revision),BuildConfig.SOURCE_COMMIT_R26})){
    while(rows.moveToNext()){
     String view=rows.getString(0),original=rows.getString(1),run=rows.getString(2);
@@ -60,6 +69,12 @@ public final class ResearchContextR30R1 {
      Map<String,Object> frame=(Map<String,Object>)body;
      if(!("R08".equals(view)?"TRAIN":"SELECT").equals(frame.get("role"))||!context.data.datasetHash.equals(frame.get("datasetHash")))continue;
      if(Boolean.FALSE.equals(frame.get("usableResearchProduct")))continue;
+     if("R01".equals(view)||"R02".equals(view)){
+      if(rows.getLong(6)!=rows.getLong(10)||rows.getLong(7)!=rows.getLong(11)||!rows.getString(8).equals(rows.getString(12)))
+       throw new IllegalArgumentException("WINDOW_MEASURE_OWNER");
+      WindowAuthorityR24.check(context,view,run,source,frame,rows.getString(4),revision,rows.getLong(5),
+         rows.getLong(6),rows.getLong(7),rows.getString(8),rows.getString(9),preparedAtR24);
+     }
      result.frames.put(view,frame);result.runs.put(view,run);
      result.sourceHashesR31.put(run,StatsR27.sha256(original));
      result.sourceContractsR31.put(run,new LinkedHashMap<>((Map<String,Object>)contract));
@@ -71,19 +86,22 @@ public final class ResearchContextR30R1 {
   }
   if(context.split.selectTo>context.split.trainFrom){
    long start=context.data.ordinals[context.split.trainFrom];
-   result.typedRulesR342=AtomPublicationStoreR31.readRulesR342(db,context.data.datasetHash,start);
-   result.rawChildJournalReadyR344 = !result.typedRulesR342.isEmpty() && SchemaR27.tableExists(db,"r344_typed_raw_child");
+   result.typedPageR17=AtomPublicationStoreR31.readRulesR342(db,context.data.datasetHash,revision,start,
+           context.data.ordinals[context.split.selectTo-1],scanR17);
   }
   return result;
  }
 
  List<PolicySpecR27> proposeRuleR342(EvalContextR27 context,int generation,int capacity){
   generatedVariantsR344 = Collections.emptyList();
+  generatedAtR344 = -1;
+  ruleByChildR342.clear();
+  if(capacity<2||typedPageR17==null||context.split.selectTo<=context.split.trainFrom)return Collections.emptyList();
   generatedAtR344 = generation;
-  if(capacity<2||typedRulesR342.isEmpty()||context.split.selectTo<=context.split.trainFrom)return Collections.emptyList();
+  TypedGenerationRuleR342 rule=typedPageR17.selected;
+  if(rule==null)return Collections.emptyList(); // the four rejected sources still advance this page
   long from=context.data.ordinals[context.split.trainFrom], through=context.data.ordinals[context.split.selectTo-1];
-  TypedGenerationRuleR342 rule=typedRulesR342.get(0);
-  List<PolicySpecR27> variants=rule.instantiate(datasetHash,from,through,generation);
+  List<PolicySpecR27> variants=rule.instantiate(datasetHash,from,through,generation,typedPageR17.turn());
   for(PolicySpecR27 variant:variants)ruleByChildR342.put(variant.policyHash(),rule);
   generatedVariantsR344 = variants;
   return variants;
@@ -103,6 +121,7 @@ public final class ResearchContextR30R1 {
   String summary=JsonR27.write(source);
   Map<String,Object> product=new LinkedHashMap<>();
   product.put("candidate",child.fullJson());product.put("candidateHash",child.policyHash());
+  product.put("typedRuleTurnR17",typedPageR17.turn());
   product.put("typedRule",rule.ruleId);product.put("ruleTransferDataset",datasetHash);
   String payload=JsonR27.write(product);
   batch.guardBefore(db->{
@@ -125,15 +144,70 @@ public final class ResearchContextR30R1 {
  Map<String,String> isolatedSourcesR341(){return Collections.unmodifiableMap(isolatedSourcesR341);}
 
  public void begin(){used.clear();}void use(String view){String run=runs.get(view);if(run!=null)used.add(run);}
- @SuppressWarnings("unchecked") public int window(StatsR27.SplitMix r,int fallback){
+ // Retain provenance from other interventions. A read without an edit earns no window credit.
+ PolicyAstR27.Node applyWindowR23(StatsR27.SplitMix r,PolicyAstR27.Node original,int target){
+  if(target<1||target>10)return original;
+  LinkedHashSet<String> prior=new LinkedHashSet<>(used);
+  boolean changed=false;
+  try {
+   // Independent draw for the hint. A missing research context consumes no caller RNG either.
+   StatsR27.SplitMix hint=new StatsR27.SplitMix(r.state ^ 0x571FE2C230035A09L);
+   int w=windowForR23(hint,0,target);
+   PolicyAstR27.Node next=w>0?StructureGeneratorRegistryR30.researchWindow(original,w):original;
+   changed=!next.equals(original);
+   return next;
+  } finally {
+   if(!changed){used.clear();used.addAll(prior);}
+  }
+ }
+ static int wholeR23(Object x){
+  if(!(x instanceof Number))return -1;
+  double d=((Number)x).doubleValue();
+  return Double.isFinite(d)&&d>=0&&d<=Integer.MAX_VALUE&&Math.rint(d)==d?(int)d:-1;
+ }
+ public int window(StatsR27.SplitMix r,int fallback){
+  // Legacy callers have no position. Only a verified cross-position study may apply.
+  return applyWindowR24(r,fallback,0);
+ }
+ int applyWindowR24(StatsR27.SplitMix r,int fallback,int target){
+  LinkedHashSet<String> prior=new LinkedHashSet<>(used);
+  int result=fallback;
+  try {
+   result=windowForR23(new StatsR27.SplitMix(r.state^0x571FE2C230035A09L),fallback,target);
+   return result;
+  } finally {
+   if(result==fallback){used.clear();used.addAll(prior);}
+  }
+ }
+ int windowForR23(StatsR27.SplitMix r,int fallback,int target){
   if(r.chance(.25))return fallback;
+  Set<Integer> allowed=new HashSet<>();for(int w:StructureStudyR30R1.WINDOWS)if(PolicyAstR27.window(w))allowed.add(w);
   Map<String,Object> errors=frames.get("R02");List<Integer> supported=new ArrayList<>();
-  if(errors!=null&&errors.get("cells") instanceof List)for(Object o:(List<?>)errors.get("cells"))if(o instanceof Map){Map<?,?> row=(Map<?,?>)o;Object lower=row.get("lower95"),w=row.get("window");if(lower instanceof Number&&Double.isFinite(((Number)lower).doubleValue())&&((Number)lower).doubleValue()>0&&w instanceof Number&&!supported.contains(((Number)w).intValue()))supported.add(((Number)w).intValue());}
-  if(!supported.isEmpty()){use("R02");return supported.get(r.nextInt(supported.size()));}
+  if(errors!=null&&errors.get("cells") instanceof List)for(Object o:(List<?>)errors.get("cells"))if(o instanceof Map){
+   Map<?,?> row=(Map<?,?>)o;
+   int w=wholeR23(row.get("window")),n=wholeR23(row.get("calendarIssues")),blocks=wholeR23(row.get("completeBlocks"));
+   Object lo=row.get("lower95"),hi=row.get("upper95");
+   if(!allowed.contains(w)||n<200||blocks<4||blocks*64L>n||!(lo instanceof Number)||!(hi instanceof Number)
+       ||!"DESCRIPTIVE_RESEARCH_ONLY".equals(row.get("status"))||!"BINARY_BRIER".equals(row.get("lossTarget"))
+       ||!Arrays.asList(StructureStudyR30R1.TARGETS).contains(row.get("target")))continue;
+   double l=((Number)lo).doubleValue(),u=((Number)hi).doubleValue();
+   if(Double.isFinite(l)&&Double.isFinite(u)&&l>0&&u>=l&&!supported.contains(w))supported.add(w);
+  }
+  if(!supported.isEmpty()){Collections.sort(supported);use("R02");return supported.get(r.nextInt(supported.size()));}
   Map<String,Object> structure=frames.get("R01");if(structure==null||!(structure.get("cells") instanceof List))return fallback;
-  Set<Integer> allowed=new HashSet<>();for(int w:FeatureCacheR27.WINDOWS)allowed.add(w);List<ResearchActionPolicyR33.Window> rows=new ArrayList<>();
-  for(Object o:(List<?>)structure.get("cells"))if(o instanceof Map){Map<?,?> row=(Map<?,?>)o;Object pos=row.get("position"),w=row.get("window"),n=row.get("supportCalendarIssues"),v=row.get("value");if(pos instanceof Number&&w instanceof Number&&n instanceof Number&&v instanceof Number)rows.add(new ResearchActionPolicyR33.Window(((Number)pos).intValue(),((Number)w).intValue(),((Number)n).longValue(),((Number)v).doubleValue()));}
-  ResearchActionPolicyR33.Window chosen=ResearchActionPolicyR33.structuralWindow(rows,allowed,200,r.nextDouble());if(chosen==null)return fallback;use("R01");return chosen.size;
+  List<ResearchActionPolicyR33.Window> rows=new ArrayList<>();
+  for(Object o:(List<?>)structure.get("cells"))if(o instanceof Map){
+   Map<?,?> row=(Map<?,?>)o;
+   int pos=wholeR23(row.get("position")),w=wholeR23(row.get("window")),n=wholeR23(row.get("supportCalendarIssues"));
+   Object value=row.get("value");
+   if(pos>=1&&pos<=10&&pos==target&&allowed.contains(w)&&n==w&&"RESEARCH_HYPOTHESIS".equals(row.get("status"))
+      &&Arrays.asList(StructureStudyR30R1.TARGETS).contains(row.get("target"))&&value instanceof Number){
+    double v=((Number)value).doubleValue();
+    if(v>=0&&v<=1)rows.add(new ResearchActionPolicyR33.Window(pos,w,n,v));
+   }
+  }
+  ResearchActionPolicyR33.Window chosen=ResearchActionPolicyR33.structuralWindow(rows,allowed,200,r.nextDouble());
+  if(chosen==null)return fallback;use("R01");return chosen.size;
  }
  /** Exact K3 source-window hypothesis. Coverage is support, never proof of predictive advantage. */
  public int[] intersectionHintR335(StatsR27.SplitMix r,int target){Map<String,Object> f=frames.get("R04");if(f==null||r.chance(.25)||!(f.get("points") instanceof List))return null;List<int[]> choices=new ArrayList<>();
@@ -168,8 +242,8 @@ public final class ResearchContextR30R1 {
   double pick=rng.nextDouble(),sum=0;for(Map.Entry<String,Double> e:expertWeightsR335.entrySet()){sum+=e.getValue();if(pick<sum)return e.getKey();}return expertWeightsR335.keySet().iterator().next();
  }
  public void appendBudgetReceipt(ResearchWriteQueueR27.Batch b,int generation,long from,long through){
-  if (rawChildJournalReadyR344 && generation == generatedAtR344 && !generatedVariantsR344.isEmpty()) {
-   TypedGenerationRuleR342 rule = typedRulesR342.get(0);
+  if (typedPageR17 != null && generation == generatedAtR344 && !generatedVariantsR344.isEmpty()) {
+   TypedGenerationRuleR342 rule = typedPageR17.selected;
    b.guardBefore(db -> {
     if (ResearchInputPinR30R1.admittedRevisionR341(db, datasetHash) != revision
         || ResearchInputPinR30R1.admittedRevisionR341(db, rule.dataset) != rule.revision)

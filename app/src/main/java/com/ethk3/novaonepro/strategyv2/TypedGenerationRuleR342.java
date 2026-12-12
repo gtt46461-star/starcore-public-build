@@ -76,10 +76,16 @@ public final class TypedGenerationRuleR342 {
     }
 
     private List<PolicySpecR27> transferVariants(int generation) {
+        return transferVariants(generation, 0L);
+    }
+
+    // The first pass is byte-for-byte compatible with the original two proposals.
+    // Later passes rotate over unique admissible structures, not seed or metadata changes.
+    private List<PolicySpecR27> transferVariants(int generation, long turn) {
         List<PolicySpecR27> variants = new ArrayList<>();
         Set<String> shapes = new HashSet<>(Arrays.asList(
                 FormulaIdentityR341.structure(first), FormulaIdentityR341.structure(second)));
-        for (int mask = 1; mask < (1 << slots.size()) - 1 && variants.size() < 2; mask++) {
+        for (int mask = 1; mask < (1 << slots.size()) - 1 && (turn != 0 || variants.size() < 2); mask++) {
             PolicyAstR27.Node ast = replaceSlots(first.ast,second.ast,mask,new int[]{0});
             PolicySpecR27 child = first.withAst(ast,new PolicySpecR27.Meta("I09","TYPED_GENERATION_RULE",
                     parents(),generation,mask,"Development transfer of a versioned typed rule"));
@@ -87,15 +93,24 @@ public final class TypedGenerationRuleR342 {
                 variants.add(child);
             }
         }
+        if (variants.size() > 2) {
+            int at = (int) ((turn % variants.size()) * 2 % variants.size());
+            return Collections.unmodifiableList(Arrays.asList(
+                    variants.get(at), variants.get((at + 1) % variants.size())));
+        }
         return Collections.unmodifiableList(variants);
     }
 
     List<String> parents() { return Arrays.asList(first.policyHash(),second.policyHash()); }
 
     public List<PolicySpecR27> instantiate(String targetDataset,long begin,long end,int generation) {
-        require(targetDataset != null && targetDataset.matches("[a-f0-9]{64}") && !targetDataset.equals(dataset)
+        return instantiate(targetDataset, begin, end, generation, 0L);
+    }
+
+    List<PolicySpecR27> instantiate(String targetDataset,long begin,long end,int generation,long turn) {
+        require(turn >= 0 && targetDataset != null && targetDataset.matches("[a-f0-9]{64}") && !targetDataset.equals(dataset)
                 && begin > through && begin <= end);
-        return transferVariants(generation);
+        return transferVariants(generation, turn);
     }
 
     public String encodeCanonical() {

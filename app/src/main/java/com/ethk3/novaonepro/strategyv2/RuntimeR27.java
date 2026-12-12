@@ -537,7 +537,7 @@ public final class RuntimeR27 implements AutoCloseable {
                     submit(w,"CONFIRM_RESULT",FrozenConfirmationStoreR30.quarantine(invalid));
                 }
             }
-            if(stepBefore==2){loop.directedResearch=ResearchStoreR30R1.ready(w.ro,loop.context(),loop.generation,4);loop.researchContext=ResearchContextR30R1.read(w.ro,loop.context());}
+            if(stepBefore==2){loop.directedResearch=ResearchStoreR30R1.ready(w.ro,loop.context(),loop.generation,4);loop.researchContext=ResearchContextR30R1.read(w.ro,loop.context(),loop.typedRuleScanR17);}
             if(stepBefore==3)loop.revalidateResearchAdmissions(w.ro);
             loop.step();
             ResearchWriteQueueR27.Batch b = sink.batch;
