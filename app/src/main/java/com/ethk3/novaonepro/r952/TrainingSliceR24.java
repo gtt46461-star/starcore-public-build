@@ -16,6 +16,7 @@ public final class TrainingSliceR24 {
     static final String TABLE="r24_training_slice";
     private static final ThreadLocal<Visit> ACTIVE=new ThreadLocal<>();
     public static void install(SQLiteDatabase db){
+        com.ethk3.novaonepro.PreparedTurnsR24.install(db);
         db.execSQL("CREATE TABLE IF NOT EXISTS "+TABLE+"(slot TEXT PRIMARY KEY,attempts INTEGER NOT NULL,"
             +"admitted INTEGER NOT NULL,finished INTEGER NOT NULL,claims INTEGER NOT NULL,waits INTEGER NOT NULL,"
             +"commits INTEGER NOT NULL,elapsed_ns INTEGER NOT NULL,remaining_ms INTEGER NOT NULL,minimum_ms INTEGER NOT NULL,"

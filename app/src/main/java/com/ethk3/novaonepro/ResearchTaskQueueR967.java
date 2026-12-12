@@ -109,19 +109,30 @@ public final class ResearchTaskQueueR967 {
     public static Lease claimEvolutionR24(SQLiteDatabase db,long now) {
         return claimFilteredR24(db,"RESEARCH_ACTION",null,now,true);
     }
+    public static Lease claimDevelopmentR24(SQLiteDatabase db,long now){
+        return claimOrderedR24(db,"TRAIN_CANDIDATE",null,now,false,new PreparedTurnsR24.Turn(db));
+    }
     private static Lease claimFilteredR24(SQLiteDatabase db,String kind,String candidate,long now,boolean evolution) {
+        return claimOrderedR24(db,kind,candidate,now,evolution,null);
+    }
+    private static Lease claimOrderedR24(SQLiteDatabase db,String kind,String candidate,long now,boolean evolution,
+            PreparedTurnsR24.Turn turn) {
         transaction(db);required(kind);
         reapExpiredOwnedCP4(db);
         String lane=evolution?" AND EXISTS(SELECT 1 FROM research_action_v2 a WHERE a.action_id=t.authority_ref"
                 +" AND a.operator<>'CREATE' AND NOT EXISTS(SELECT 1 FROM research_family_creation_cp12 f WHERE f.action_id=a.action_id))":"";
-        String sql="SELECT t.task_id,t.kind,t.candidate_id,t.target_issue,t.stream_seq,t.input_hash,t.authority_ref,t.cursor,t.generation FROM "+TABLE+" t WHERE "+readyPredicate()+lane+(candidate==null?"":" AND t.candidate_id=?")+" ORDER BY t.updated_at,t.target_issue,t.task_id LIMIT 1";
-        String[] args=candidate==null?readyArgsCP4(kind,now):new String[]{kind,Long.toString(now),PROCESS,candidate};
+        java.util.ArrayList<String> values=new java.util.ArrayList<>(java.util.Arrays.asList(readyArgsCP4(kind,now)));
+        if(candidate!=null)values.add(candidate);
+        String priority=turn==null?"":turn.order(values);
+        String sql="SELECT t.task_id,t.kind,t.candidate_id,t.target_issue,t.stream_seq,t.input_hash,t.authority_ref,t.cursor,t.generation FROM "+TABLE+" t WHERE "+readyPredicate()+lane+(candidate==null?"":" AND t.candidate_id=?")+" ORDER BY "+priority+"t.updated_at,t.target_issue,t.task_id LIMIT 1";
+        String[] args=values.toArray(new String[0]);
         try(Cursor c=db.rawQuery(sql,args)) {
             if(!c.moveToFirst())return null;
             Lease lease=new Lease(db,c,now);
             db.execSQL("UPDATE "+TABLE+" SET status='RUNNING',generation=?,lease_owner=?,lease_until=?,attempt_count=attempt_count+1,updated_at=? WHERE task_id=? AND generation=?",new Object[]{lease.generation,lease.owner,lease.leaseUntil,now,lease.id,lease.generation-1});
             if(changed(db)!=1)throw new IllegalStateException("R967_CLAIM_CONFLICT");
             LeaseClockR24.record(db,LeaseClockR24.TASK,lease.id,lease.generation,PROCESS,lease.leaseUntil,lease.monotonicUntil);
+            if(turn!=null)turn.record(db,lease,now);
             ACTIVE_CP4.put(lease.local,lease);
             return lease;
         }

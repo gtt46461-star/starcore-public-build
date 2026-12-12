@@ -456,11 +456,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "541f166bce738ea4755c5ffc8f7873a253669bf682e312caabbe921b505b1d44",
+      "after_sha256": "deb108d3bafe1d5942c9f70478408b5c46cfadb7b250b9fbc9fe66d5d2bd6e96",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W06 Bind CP9 screening to both production protocols, reproduce ordered probabilities and timed Pareto decisions while preserving independent transaction reads",
+      "rationale": "REV24 W06 Alternate oldest ready training with four bounded prepared-page hints under the original transaction and current lease",
       "reviewer": "Codex REV24"
     },
     {
@@ -1176,6 +1176,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "2efaf09cb811b551ac3f3861874726c9f125f4dace2dd9c51fc4676050963928",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/PreparedTurnsR24.java",
+      "rationale": "REV24 W06 Alternate oldest ready training with four bounded prepared-page hints under the original transaction and current lease",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "f801a8ecef5da3bf4126cc374c237660c408957789b803251818a3fd5332c7d1",
       "before_role": "NUMERIC",
       "before_sha256": "210825377aa27fdb7b62aed8ed24d77a8ad385216d009a295b4d87426a642613",
@@ -1329,11 +1338,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3b884e5e68933f17f6276d5ad7e458edc7510b6a3e656ca0cfe05e576484c806",
+      "after_sha256": "d656f4d7d2d3f68f67c2c7efb71004e1240f0948f6a5eef26330f43489d6dbb1",
       "before_role": "NUMERIC",
       "before_sha256": "817da0d9e2dddd0926982079046644cd3fd6d8f6dbd3d8d29cd4aa47fa69a1bf",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportDiagnosticEvidenceR64.java",
-      "rationale": "REV24 W06 Bind CP9 screening to both production protocols, reproduce ordered probabilities and timed Pareto decisions while preserving independent transaction reads",
+      "rationale": "REV24 W06 Alternate oldest ready training with four bounded prepared-page hints under the original transaction and current lease",
       "reviewer": "Codex REV24"
     },
     {
@@ -1734,11 +1743,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b025325348922ef09f1145cd8c57120b05b835165e15fcc302d34f04a96dc78d",
+      "after_sha256": "981153ceb00d48b1050fc1e7bdc10fb001989ab5f733bd80d02274484c34f363",
       "before_role": "NUMERIC",
       "before_sha256": "4cc9ee4d2d9c09096528ebf54691e0f1af01a0fd01c81593272ff120347ed31a",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchTaskQueueR967.java",
-      "rationale": "REV24 W06 Register the R31 drain through the runtime migration turn, resolve family dependencies and filter before claiming evolution",
+      "rationale": "REV24 W06 Alternate oldest ready training with four bounded prepared-page hints under the original transaction and current lease",
       "reviewer": "Codex REV24"
     },
     {
@@ -1914,11 +1923,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "41df4a7fd8c3d53e799abfdcd00c5e8d6bf3c92aeaa3b60a292e590d3dc54f17",
+      "after_sha256": "14b764788b77dcb071461a8bd2311b7ea542e72b20ecaf9e1a9a3bcb543231ef",
       "before_role": "NUMERIC",
       "before_sha256": "79cdd1c33e3c19265044bd335e4d07846e8a6d5d9c94f8a1bedcfd0a2afa4970",
       "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeMemoryGuardR811.java",
-      "rationale": "REV24 W06 Reuse content-verified pre-normalization atoms, authenticated SCDEV rows and typed graphs with strict memory reclamation and ordered replay identities",
+      "rationale": "REV24 W06 Alternate oldest ready training with four bounded prepared-page hints under the original transaction and current lease",
       "reviewer": "Codex REV24"
     },
     {
@@ -2616,11 +2625,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "450fd1f64bddf6ffaa859e5d48180c0396083ff4c5fb0d9ba3e9549fbfd932c4",
+      "after_sha256": "aa8522a507f9b31afd330b98a9ad8b536180a31f695969c4a90ea5dc5c69de9d",
       "before_role": "NUMERIC",
       "before_sha256": "47c9431ba3f57a5690891e855079a56b45ec9029ff711733a647f31af4f41f05",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
-      "rationale": "REV24 W06 Share charged raw atom blocks and immutable mini-batch views with byte-identical CP9 checkpoints, frozen models and replay on verified history",
+      "rationale": "REV24 W06 Alternate oldest ready training with four bounded prepared-page hints under the original transaction and current lease",
       "reviewer": "Codex REV24"
     },
     {
@@ -2949,11 +2958,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6d49abde096bdd62d974d45cc81e0d735aeff743d397fcb148f616a9202e0972",
+      "after_sha256": "68178a85c6f8bc0d3899703710a24f8d42b54b045d7d34125ec4ba1e51fb7c90",
       "before_role": "NUMERIC",
       "before_sha256": "2c96882963d15d6c8c171977d4b8ac2aee7329a7dafa801043e0e7e961840323",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java",
-      "rationale": "REV24 W06 Bind CP9 screening to both production protocols, reproduce ordered probabilities and timed Pareto decisions while preserving independent transaction reads",
+      "rationale": "REV24 W06 Alternate oldest ready training with four bounded prepared-page hints under the original transaction and current lease",
       "reviewer": "Codex REV24"
     },
     {
@@ -3057,11 +3066,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c8c14d2d690a3a9e526ed3d9dbedf0e24642b7d4cc893a06665eede47cc3627c",
+      "after_sha256": "d349c0cdf1d2253e702815021494f45b1d486df78d0635d692fce01eca2c7b70",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingEvidenceR24.java",
-      "rationale": "REV24 W06 Bind CP9 screening to both production protocols, reproduce ordered probabilities and timed Pareto decisions while preserving independent transaction reads",
+      "rationale": "REV24 W06 Alternate oldest ready training with four bounded prepared-page hints under the original transaction and current lease",
       "reviewer": "Codex REV24"
     },
     {
@@ -3102,11 +3111,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f4c908145b0610d8142f4d400d8092972c44360a34e19da3a548c6f8fb5d7504",
+      "after_sha256": "1171e09c2792ac28a4a0a841fab37a0b4a2a3d539aa02d51a9c494fa4cecb2d2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingSliceR24.java",
-      "rationale": "REV24 W06 Bind CP9 screening to both production protocols, reproduce ordered probabilities and timed Pareto decisions while preserving independent transaction reads",
+      "rationale": "REV24 W06 Alternate oldest ready training with four bounded prepared-page hints under the original transaction and current lease",
       "reviewer": "Codex REV24"
     },
     {
@@ -7403,7 +7412,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "1a45356b8de7ab6ebe1dd0e197e786e96ef93a240dafe034c95b86379e04572f",
+  "current_controlled_roles_sha256": "773de21eecc32bd1097aace2572779ba64acee92440a3f24eca43a4691c2222e",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -11143,11 +11152,17 @@
       "rationale": "REV24 W06 Bind CP9 screening to both production protocols, reproduce ordered probabilities and timed Pareto decisions while preserving independent transaction reads",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/PreparedTurnsR24.java",
+      "rationale": "REV24 W06 Alternate oldest ready training with four bounded prepared-page hints under the original transaction and current lease",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "7bca0333316f225ff4e36bb4575608a9e82ec702b11078c351cca383f8683e49",
+  "reviewed_input_provenance_sha256": "53c543fe23ec82494e8be8e59b4bbbfddcb7b79b3771c5155f925e11fa1a8464",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

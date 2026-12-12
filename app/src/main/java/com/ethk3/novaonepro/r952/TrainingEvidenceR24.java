@@ -160,6 +160,10 @@ public final class TrainingEvidenceR24 {
         out.put("cacheFields",Arrays.asList("resident_bytes","entries","hits","misses","evictions"));
         out.put("processDecodedSCDEV1",reuse(RuntimeMemoryGuardR811.algorithmModelBudget()));
         out.put("processRawAtoms",reuse(RuntimeMemoryGuardR811.algorithmAtomMatrixBudget()));
+        out.put("preparedRowConservation",DevelopmentProductionCP12.inventoryR24());
+        if(table(db,PreparedTurnsR24.SERVICE)&&table(db,ResearchTaskQueueR967.TABLE)
+                &&TrainingRecoveryR343.installed(db))
+            out.put("readyTrainingAge",PreparedTurnsR24.waits(db,System.currentTimeMillis()));
         out.put("unprojected",rows(db,"SELECT count(*) AS selected_state_unknown FROM r952_artifact a WHERE "
                 +"a.training_kind='DEVELOPMENT_AST3' AND NOT EXISTS(SELECT 1 FROM "+FIT+" f WHERE f.artifact=a.artifact_hash)"));
         List<Map<String,Object>> older=new ArrayList<>();
@@ -198,6 +202,11 @@ public final class TrainingEvidenceR24 {
         List<Long> values=new ArrayList<>();
         for(long value:budget.reuseR24())values.add(value);
         return values;
+    }
+    private static boolean table(SQLiteDatabase db,String name){
+        try(Cursor c=db.rawQuery("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",new String[]{name})){
+            return c.moveToFirst();
+        }
     }
     static List<Map<String,Object>> rows(SQLiteDatabase db,String sql){
         List<Map<String,Object>> out=new ArrayList<>();

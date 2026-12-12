@@ -254,7 +254,7 @@ public final class ResearchTrainingHookRegistryR952 {
         observation.put("budgetBeforeMs",Math.max(0L,(endNs-started)/1_000_000L));
         try {
             return store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("CP12_CLAIM_TRAIN_CANDIDATE",db->{
-                ResearchTaskQueueR967.Lease lease=ResearchTaskQueueR967.claim(db,"TRAIN_CANDIDATE",System.currentTimeMillis());
+                ResearchTaskQueueR967.Lease lease=ResearchTaskQueueR967.claimDevelopmentR24(db,System.currentTimeMillis());
                 observation.put("result",lease==null?"NO_READY_TASK":"CLAIMED");
                 observation.put("budgetAfterMs",Math.max(0L,(endNs-System.nanoTime())/1_000_000L));
                 if(lease!=null){

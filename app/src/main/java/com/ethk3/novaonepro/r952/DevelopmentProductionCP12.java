@@ -23,30 +23,80 @@ public final class DevelopmentProductionCP12 {
     private static final int FEATURE_PAGE_ROWS_R77=64, FEATURE_PAGE_BYTES_R77=128*1024;
     private static final int PREPARED_PAGES_R77=4;
     private static final LinkedHashMap<String,PreparedFeaturePageR77> PREPARED_FEATURES_R77=new LinkedHashMap<>();
-    private static final class PreparedFeaturePageR77 implements AutoCloseable {
-        final String task,protocol,input,cursor,path;final FeaturePrefix before;
+    // Process-only conservation counters. These do not attest a database
+    // commit, and no prior-process loss is assigned an invented cause.
+    private static long madeR24,publishedR24,droppedR24,wrongR24,evictedR24,replacedR24,trimmedR24;
+    private static synchronized void madeR24(){madeR24++;}
+    static final class PreparedFeaturePageR77 implements AutoCloseable {
+        final String task,protocol,input,cursor,path,action;final FeaturePrefix before;
+        final long originalGeneration;
+        private boolean released;
         final List<FeatureRow> rows=new ArrayList<>();final MemoryBudgetCP4.Lease memory;
         String nextHash;long bytes=512;
         PreparedFeaturePageR77(ResearchTaskQueueR967.Lease lease,String path,FeaturePrefix prefix){
             task=lease.id;protocol=lease.sequence;input=lease.inputHash;cursor=lease.cursor;this.path=path;before=prefix;nextHash=prefix.hash;
+            action=lease.authorityRef;originalGeneration=lease.generation;
             memory=RuntimeMemoryGuardR811.algorithmAtomMatrixBudget().acquire(FEATURE_PAGE_BYTES_R77);
         }
         boolean add(FeatureRow row){
             long retained=512L+row.payload.length+2L*(row.issue.length()+row.role.length()+row.hash.length()+row.sourceHash.length()+row.rawHash.length());
             if(rows.size()>=FEATURE_PAGE_ROWS_R77||bytes+retained>memory.bytes)return false;
-            rows.add(row);bytes+=retained;nextHash=V51ChecksumEngine.sha256(nextHash+'|'+row.hash);return true;
+            rows.add(row);madeR24();bytes+=retained;nextHash=V51ChecksumEngine.sha256(nextHash+'|'+row.hash);return true;
         }
-        boolean matches(ResearchTaskQueueR967.Lease lease,String dbPath){return task.equals(lease.id)&&protocol.equals(lease.sequence)&&input.equals(lease.inputHash)&&cursor.equals(lease.cursor)&&path.equals(dbPath);}
-        public void close(){memory.close();}
+        boolean matches(ResearchTaskQueueR967.Lease lease,String dbPath){
+            return task.equals(lease.id)&&protocol.equals(lease.sequence)&&input.equals(lease.inputHash)
+                    &&cursor.equals(lease.cursor)&&path.equals(dbPath)&&action.equals(lease.authorityRef)
+                    &&lease.generation>originalGeneration;
+        }
+        void release(String reason){
+            synchronized(DevelopmentProductionCP12.class){
+                if(released)return;
+                int n=rows.size();
+                switch(reason){
+                    case "PUBLISHED":publishedR24+=n;break;
+                    case "MISMATCH":wrongR24+=n;break;
+                    case "EVICT":evictedR24+=n;break;
+                    case "REPLACED":replacedR24+=n;break;
+                    case "TRIM":trimmedR24+=n;break;
+                    default:droppedR24+=n;
+                }
+                released=true;
+            }
+            memory.close();
+        }
+        public void close(){release("ABORT");}
     }
-    private static synchronized PreparedFeaturePageR77 takePreparedFeaturesR77(ResearchTaskQueueR967.Lease lease,String path){
+    public static synchronized List<PreparedTurnsR24.Hint> hintsR24(String path){
+        List<PreparedTurnsR24.Hint> out=new ArrayList<>(PREPARED_PAGES_R77);
+        for(PreparedFeaturePageR77 p:PREPARED_FEATURES_R77.values())
+            if(p.path.equals(path)&&!p.released&&!p.rows.isEmpty())
+                out.add(new PreparedTurnsR24.Hint(p.task,p.protocol,p.input,p.cursor,p.action,p.path,p.originalGeneration));
+        return Collections.unmodifiableList(out);
+    }
+    public static synchronized void trimPreparedR24(){
+        for(PreparedFeaturePageR77 p:PREPARED_FEATURES_R77.values())p.release("TRIM");
+        PREPARED_FEATURES_R77.clear();
+    }
+    public static synchronized Map<String,Object> inventoryR24(){
+        Map<String,Object> result=new LinkedHashMap<>();
+        long open=0;
+        for(PreparedFeaturePageR77 p:PREPARED_FEATURES_R77.values())open+=p.rows.size();
+        result.put("scope","PROCESS_ONLY");result.put("computed",madeR24);
+        result.put("publicationReturned",publishedR24);result.put("cached",open);
+        result.put("evicted",evictedR24);result.put("mismatch",wrongR24);
+        result.put("replaced",replacedR24);result.put("aborted",droppedR24);result.put("trimmed",trimmedR24);
+        result.put("currentlyComputing",madeR24-publishedR24-open-evictedR24-wrongR24-replacedR24-droppedR24-trimmedR24);
+        result.put("previousProcessUnverified",null);return result;
+    }
+    static synchronized PreparedFeaturePageR77 takePreparedFeaturesR77(ResearchTaskQueueR967.Lease lease,String path){
         PreparedFeaturePageR77 page=PREPARED_FEATURES_R77.remove(lease.id);
-        if(page!=null&&!page.matches(lease,path)){page.close();return null;}return page;
+        if(page!=null&&!page.matches(lease,path)){page.release("MISMATCH");return null;}return page;
     }
-    private static synchronized void retainPreparedFeaturesR77(PreparedFeaturePageR77 page){
+    static synchronized void retainPreparedFeaturesR77(PreparedFeaturePageR77 page){
+        if(page.released)throw new IllegalArgumentException("R24_PREPARED_RELEASED");
         if(page.rows.isEmpty()){page.close();return;}
-        PreparedFeaturePageR77 old=PREPARED_FEATURES_R77.remove(page.task);if(old!=null)old.close();
-        while(PREPARED_FEATURES_R77.size()>=PREPARED_PAGES_R77){Iterator<PreparedFeaturePageR77> it=PREPARED_FEATURES_R77.values().iterator();PreparedFeaturePageR77 first=it.next();it.remove();first.close();}
+        PreparedFeaturePageR77 old=PREPARED_FEATURES_R77.remove(page.task);if(old!=null)old.release("REPLACED");
+        while(PREPARED_FEATURES_R77.size()>=PREPARED_PAGES_R77){Iterator<PreparedFeaturePageR77> it=PREPARED_FEATURES_R77.values().iterator();PreparedFeaturePageR77 first=it.next();it.remove();first.release("EVICT");}
         PREPARED_FEATURES_R77.put(page.task,page);
     }
     private static void publishPreparedFeaturesR77(DbStore store,ResearchTaskQueueR967.Lease lease,Protocol p,PreparedFeaturePageR77 page){
@@ -56,7 +106,7 @@ public final class DevelopmentProductionCP12 {
             TrainingPagesR24.commitFeatures(store,lease,next,page.nextHash,
                 tx->commitFeaturePage(tx,lease,p,page.before,page.rows,page.nextHash));
             published=true;
-        }finally{if(published)page.close();else retainPreparedFeaturesR77(page);}
+        }finally{if(published)page.release("PUBLISHED");else retainPreparedFeaturesR77(page);}
     }
     public static final class Wait extends RuntimeException {
         public final String reason;public Wait(String reason){super(reason);this.reason=reason;}
@@ -288,7 +338,7 @@ public final class DevelopmentProductionCP12 {
             PreparedFeaturePageR77 prepared=takePreparedFeaturesR77(lease,db.getPath());
             if(prepared!=null){
                 if(prepared.before.next!=prefix.next||!prepared.before.hash.equals(prefix.hash)){
-                    prepared.close();throw new IllegalStateException("TRAIN_PREPARED_PREFIX_CHANGED");
+                    prepared.release("MISMATCH");throw new IllegalStateException("TRAIN_PREPARED_PREFIX_CHANGED");
                 }
                 publishPreparedFeaturesR77(store,lease,p,prepared);return null;
             }
@@ -494,7 +544,7 @@ public final class DevelopmentProductionCP12 {
             json=declared.json;
             validationFirst=c.getString(2);validationLast=c.getString(3);trainN=c.getInt(4);bytes=c.getLong(5);seed=c.getLong(6);}
     }
-    private static Protocol readProtocol(SQLiteDatabase db,ResearchTaskQueueR967.Lease lease) {
+    static Protocol readProtocol(SQLiteDatabase db,ResearchTaskQueueR967.Lease lease) {
         try(Cursor c=db.rawQuery("SELECT c.ast,p.protocol_json,p.validation_first,p.validation_last,p.train_n,i.byte_count,p.seed,p.ast_hash,p.feature_manifest_hash,c.structural_hash,i.relative_path FROM research_training_protocol_v2 p JOIN r952_candidate c ON c.candidate_id=p.candidate_id JOIN research_training_input_v2 i ON i.input_hash=p.input_hash WHERE p.protocol_hash=? AND p.candidate_id=? AND p.input_hash=?",new String[]{lease.sequence,lease.candidate,lease.inputHash})){
             need(c.moveToFirst()&&c.getString(7).equals(c.getString(9))&&c.getString(10).equals(lease.inputHash+TrainingCasCP12.INPUT_SUFFIX),"TRAIN_PROTOCOL_CAS");Protocol p=new Protocol(c,lease);
             need(c.getString(7).equals(str(p.json,"astHash"))&&c.getString(8).equals(str(p.json,"manifestHash")),
@@ -507,7 +557,7 @@ public final class DevelopmentProductionCP12 {
         return new Modern(ast.graphSpec.modelKind,ast.family,d,f,e,p.trainN,p.seed,p.validationLast,manifest.hash,Modern.normalizerHash(manifest.orderedFeatureIds,new double[f],std),manifest.graphHash,ZERO,new double[f],std,new double[Modern.expectedWeights(ast.graphSpec.modelKind,d,f,e)],tree,new double[tree.length],child,child,probabilities,ast.graphSpec.experts);
     }
     static final class FeaturePrefix {final int next;final String hash;FeaturePrefix(int n,String h){next=n;hash=h;}}
-    private static FeaturePrefix readPrefix(SQLiteDatabase db,ResearchTaskQueueR967.Lease lease,Protocol p,int expectedN) {
+    static FeaturePrefix readPrefix(SQLiteDatabase db,ResearchTaskQueueR967.Lease lease,Protocol p,int expectedN) {
         // On repeated numerical slices every feature hash is still compared.
         // Fold only new suffixes; no uncommitted prefix is accepted as durable.
         MemoryBudgetCP4 memory=RuntimeMemoryGuardR811.algorithmModelBudget();
@@ -567,7 +617,7 @@ public final class DevelopmentProductionCP12 {
         }
         return found==3;
     }
-    private static boolean commitFeaturePage(SQLiteDatabase db,ResearchTaskQueueR967.Lease lease,Protocol p,FeaturePrefix before,List<FeatureRow> rows,String nextHash) {
+    static boolean commitFeaturePage(SQLiteDatabase db,ResearchTaskQueueR967.Lease lease,Protocol p,FeaturePrefix before,List<FeatureRow> rows,String nextHash) {
         need(db.inTransaction()&&ResearchTaskQueueR967.owns(db,lease),"TRAIN_FEATURE_LEASE");readProtocol(db,lease);
         FeaturePrefix current=readCommitPrefixR80(db,lease,p);need(current.next==before.next&&current.hash.equals(before.hash),"TRAIN_FEATURE_PREDECESSOR_CAS");
         int next=before.next;for(FeatureRow f:rows){need(f.index==next++,"TRAIN_FEATURE_PAGE_ORDER");
