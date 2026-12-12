@@ -106,6 +106,10 @@ public final class ResearchDirectorR952 {
 
     public static int onSettlementCompleted(final DbStore store, final Models.Draw draw,
             final String settlementHash, final long completedAt) {
+        return recoverR24(store,draw,settlementHash,completedAt,null,null);
+    }
+    static int recoverR24(final DbStore store,final Models.Draw draw,final String settlementHash,
+            final long completedAt,final String source,final String candidate) {
         if(store==null||draw==null||!draw.isValid()||draw.dirty!=0)return 0;
         final RuntimeException[] failure = new RuntimeException[1];
         Integer labels=store.coordinatorForResearchR952().runAtomicWrite("R952_STRICT_FUTURE_SETTLE",
@@ -122,7 +126,12 @@ public final class ResearchDirectorR952 {
             Models.Draw persisted=store.getDrawByIssue(draw.issue);
             if(persisted==null||!persisted.numbersText().equals(draw.numbersText()))
                 throw new IllegalStateException("R958_EXACT_DRAW_MISMATCH");
-            Cursor c=db.rawQuery("SELECT p.candidate_id,p.prediction_mask,p.position,p.snapshot_hash,p.structure_hash,p.captured_at,p.input_hash,p.evidence_role,p.model_hash FROM r952_candidate_predraw p WHERE p.target_issue=? AND p.settled=0 AND p.proof_error='' ORDER BY p.candidate_id",new String[]{draw.issue});
+            if("PROBE".equals(source))return MultiHorizonProbeR80.settle(db,draw,settlementHash,completedAt);
+            if("BOUND".equals(source))return BoundAtomLifecycleR80.settleR80(db,draw,settlementHash);
+            if("R958".equals(source))return FrozenCandidateAdapterR958.settle(db,draw,settlementHash);
+            Cursor c=db.rawQuery("SELECT p.candidate_id,p.prediction_mask,p.position,p.snapshot_hash,p.structure_hash,p.captured_at,p.input_hash,p.evidence_role,p.model_hash FROM r952_candidate_predraw p WHERE p.target_issue=? AND p.settled=0 AND p.proof_error='' "
+                    +(candidate==null?"":"AND p.candidate_id=? ")+"ORDER BY p.candidate_id",
+                    candidate==null?new String[]{draw.issue}:new String[]{draw.issue,candidate});
             int n=0;
             try { while(c.moveToNext()) {
                 String id=c.getString(0); int mask=c.getInt(1),position=c.getInt(2),actual=draw.getNumberAtPosition(position);
@@ -164,6 +173,7 @@ public final class ResearchDirectorR952 {
                 n++;
             }} finally {c.close();}
             if(n>0)FeedbackMatrixRegistryR952.postDraw(db,draw.issue,settlementHash);
+            if(source!=null)return n;
             n+=FrozenCandidateAdapterR958.settle(db,draw,settlementHash);
             n+=MultiHorizonProbeR80.settle(db,draw,settlementHash,completedAt);
             RollingLearnerR343.settled(db,draw,settlementHash,completedAt);
@@ -171,7 +181,7 @@ public final class ResearchDirectorR952 {
             } catch(RuntimeException bad) { failure[0]=bad; throw bad; }
         }},null);
         if(labels==null)throw new IllegalStateException("R958_LABEL_TRANSACTION_FAILED|target="+draw.issue,failure[0]);
-        com.ethk3.novaonepro.strategyv2.StrategyRuntimeSU1.completed(store,draw,settlementHash,completedAt);
+        if(source==null)com.ethk3.novaonepro.strategyv2.StrategyRuntimeSU1.completed(store,draw,settlementHash,completedAt);
         return labels;
     }
 
@@ -633,9 +643,8 @@ public final class ResearchDirectorR952 {
     }
     /** A bounded POST safe unit: repair one terminal projection, otherwise consume one POST_TRAIN. */
     private static boolean drainPostSlotCP12(DbStore store,long end) {
-        if(System.nanoTime()>=end)return false;String[] row=null;
-        try(Cursor c=store.readable().rawQuery("SELECT DISTINCT p.target_issue,t.settlement_hash,t.completed_at FROM (SELECT target_issue,settled,proof_error FROM r952_candidate_predraw UNION ALL SELECT target_issue,settled,proof_error FROM r958_frozen_predraw UNION ALL SELECT target_issue,settled,proof_error FROM "+BoundAtomLifecycleR80.SOURCE+" UNION ALL SELECT target_issue,settled,proof_error FROM "+MultiHorizonProbeR80.SOURCE+") p JOIN "+DbHelper.TABLE_R36_SETTLEMENT_TASK+" t ON t.target_issue=p.target_issue JOIN "+DrawDependencyInputCP12.SOURCE+" d ON d.issue=p.target_issue AND d.dirty=0 AND d.open_time>0 WHERE p.settled=0 AND p.proof_error='' AND t.status='COMPLETED' AND t.completed_at>0 ORDER BY p.target_issue LIMIT 1",null)){if(c.moveToFirst())row=new String[]{c.getString(0),c.getString(1),c.getString(2)};}
-        if(row!=null){Models.Draw draw=store.getDrawByIssue(row[0]);if(draw!=null&&draw.isValid()&&draw.dirty==0){onSettlementCompleted(store,draw,row[1],Long.parseLong(row[2]));return true;}}
+        if(System.nanoTime()>=end)return false;
+        if(PostQueueR24.drain(store,end))return true;
         return PostSettlementResearchLoopR952.drainOne(store);
     }
 

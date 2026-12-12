@@ -195,6 +195,10 @@ public final class ResearchLearningContinuityR912 {
     /** Package-visible for the real-SQLite scheduler regression; no state mutation. */
     static boolean hasUnfinishedR952(SQLiteDatabase db) {
         if(db==null||!exists(db,"r952_research_outbox"))return false;
+        if(exists(db,"r24_post_retry")&&exists(db,"r952_candidate_predraw")
+                &&exists(db,"r958_frozen_predraw")&&exists(db,"research_bound_source_r80")
+                &&exists(db,"r80_probe_forecast")&&exists(db,"r80_probe_label")&&exists(db,"r952_matrix_feedback")
+                &&com.ethk3.novaonepro.r952.PostQueueR24.ready(db))return true;
         // R971: "pending" means unfinished durable work, not merely READY at this millisecond.
         // The old readiness-only predicate let lane 13 commit its maintenance receipt while
         // RETRYABLE_FAILED / yielded post-train work was cooling down. That marked the lane served

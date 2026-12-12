@@ -446,6 +446,7 @@ public final class RetentionTableRegistryCP12 {
   if(x.table.equals("research_fixed_window_r932"))r.set(i,new Rule(x.table,x.policy,x.issueColumn,x.timeColumn,x.eligibleSql+" AND state NOT IN('OPEN','PAUSED') AND NOT EXISTS(SELECT 1 FROM research_fixed_pair_r932 p WHERE p.window_id=research_fixed_window_r932.window_id)"));
   if(x.table.equals("research_fixed_pair_r932"))r.set(i,new Rule(x.table,x.policy,x.issueColumn,x.timeColumn,x.eligibleSql+" AND NOT EXISTS(SELECT 1 FROM research_fixed_window_r932 w WHERE w.window_id=research_fixed_pair_r932.window_id AND w.state IN('OPEN','PAUSED'))"));
  }
+ r.add(new Rule("r24_post_retry","TASK_INPUT_PROTECTED","target","updated_at","0"));
  r.add(new Rule(DrawDependencyInputCP12.TABLE,"TASK_INPUT_PROTECTED","issue","retained_at","0"));
  r.add(new Rule(MultiHorizonProbeR80.DIAGNOSTIC_REF,"TASK_INPUT_PROTECTED","","","0"));
  // Original prospective proofs have no implicit time-prune permission. Dedicated

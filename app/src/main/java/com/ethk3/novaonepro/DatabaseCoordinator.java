@@ -115,7 +115,7 @@ public final class DatabaseCoordinator {
         registerR31(registry,WriteClass.RESEARCH_CONTROL,"CP12_ACTION_CLAIM","CP12_ACTION_DEPENDENCY_WAIT","CP12_ACTION_STORAGE_WAIT","CP12_ACTION_TERMINAL","CP12_ACTION_YIELD","CP12_CAPTURE_MEMORY_HOLD","CP12_DIRECTOR_SLOT","CP12_FAMILY_FIXED_INPUT_HOLD");
         registerR31(registry,WriteClass.RESEARCH_CONTROL,"CP12_FAMILY_WAIT","CP12_INFRASTRUCTURE_WAIT","CP12_REGISTRATION_RECEIPT_PAGE","CP12_STORAGE_WAIT","CP12_TRAIN_SUBSLOT","CP12_TRAIN_TERMINAL","CP12_TRAIN_WAIT","R75_CAL_REPAIR_YIELD");
         registerR31(registry,WriteClass.RESEARCH_CONTROL,"R75_RESEARCH_CALLBACK_TURN","R78_DEV_REPAIR_WAIT","R81_BOUND_CAPTURE_TURN","R81_BOUND_MAINTENANCE_TURN","R81_BOUND_PROGRESS_TURN","R81_LONG_FIXED_INPUT_HOLD","R930_C06_CANCEL","R952_TRAIN_CLAIM");
-        registerR31(registry,WriteClass.RESEARCH_CONTROL,"R952_TRAIN_RELEASE","R958_CAPTURE_PRIORITY","R959_DEV_DEPENDENCY_RESTART","R967_LANE_CLAIM","R967_LANE_RECEIPT","R967_OWNER_PROGRESS","R976_POST_RETRY_BACKOFF","SU1_OUTBOX_LEASE");
+        registerR31(registry,WriteClass.RESEARCH_CONTROL,"R952_POST_R24_*","R952_TRAIN_RELEASE","R958_CAPTURE_PRIORITY","R959_DEV_DEPENDENCY_RESTART","R967_LANE_CLAIM","R967_LANE_RECEIPT","R967_OWNER_PROGRESS","R976_POST_RETRY_BACKOFF","SU1_OUTBOX_LEASE");
         registerR31(registry,WriteClass.RESEARCH_DATA,"CP12_ACTION_PROPOSAL","CP12_ACTION_REJECT","CP12_ACTION_REPLAY","CP12_ATOM_CATALOG_IMPORT","CP12_EVOLUTION_CHILD_TRAIN_COMMIT","CP12_FAMILY_EXISTING_SOURCE","CP12_FAMILY_PROPOSAL","CP12_FAMILY_REGISTER");
         registerR31(registry,WriteClass.RESEARCH_DATA,"CP12_FAMILY_WHEEL","CP12_FORMAL_RESEARCH_ACK","CP12_FREEZE_COMMIT","CP12_MATRIX_CAPTURE_SOURCE","CP12_MATRIX_EXPIRE","CP12_MATRIX_PROJECT","CP12_MATRIX_QUARANTINE","CP12_MOLECULE_CHECKPOINT_INIT");
         registerR31(registry,WriteClass.RESEARCH_DATA,"CP12_MOLECULE_RAW_SCAN","CP12_MOLECULE_TYPED_COMMIT","CP12_RESEARCH_REJECTION","CP12_RESEARCH_RESULT_COMMIT","CP12_RESERVE_PROSPECTIVE_CAPTURE","CP12_RESULT_BINDING","CP12_SHADOW_MODEL","CP12_TRAIN_COMMIT");
@@ -690,6 +690,8 @@ public final class DatabaseCoordinator {
                 SQLiteDatabase existingDb = writable();
                 SchemaDomainCoordinatorR926.requireExistingResearchCriticalGuardsR31(existingDb);
                 SchemaDomainCoordinatorR926.ensureInfrastructure(existingDb);
+                SchemaDomainCoordinatorR926.runStep(existingDb,critical,"R24_POST_RECOVERY_V1",
+                        com.ethk3.novaonepro.r952.PostQueueR24::install);
                 SchemaDomainCoordinatorR926.runStep(existingDb, critical, "F02_SETTLEMENT_RECOVERY_AUDIT_V1",
                         new SchemaDomainCoordinatorR926.Step() {
                             public void run(SQLiteDatabase x) { SettlementTaskStoreR36.ensureRepairAuditSchema(x); }
@@ -757,6 +759,8 @@ public final class DatabaseCoordinator {
                         new SchemaDomainCoordinatorR926.Step() {
                             public void run(SQLiteDatabase x) { DbHelper.ensureR815CriticalSchema(x); }
                         });
+                SchemaDomainCoordinatorR926.runStep(db,critical,"R24_POST_RECOVERY_V1",
+                        com.ethk3.novaonepro.r952.PostQueueR24::install);
                 criticalSchemaStage = "R906_CRITICAL_SCHEMA";
                 SchemaDomainCoordinatorR926.runStep(db, critical, "R906_CRITICAL_SCHEMA",
                         new SchemaDomainCoordinatorR926.Step() {

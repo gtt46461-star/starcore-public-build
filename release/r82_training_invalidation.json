@@ -447,11 +447,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f2084ef9543e08f6de3727398e18cbe32bbb64b8e0e5de9d0bea7c583d5168aa",
+      "after_sha256": "e674e91793436209d7c64bb4f49139b8b0dad47dc081e56a2d09836810b49ff6",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W02 Reopen CP12 dependencies after eviction, verify ZIP custody and reconcile typed writer failures with page receipts",
+      "rationale": "REV24 W04 Record terminal obligations and recover four independent research sources with fenced backoff and verified matrix replay",
       "reviewer": "Codex REV24"
     },
     {
@@ -474,12 +474,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b198b0c464656bb9b06e037bf0e75f821da67fe6a64d5c39fe274b4b7ae68054",
+      "after_sha256": "9e381ed086d54a0aee6fc83ec6d5ca70a7951eb4bfc0bf5708e369456d5c0b55",
       "before_role": "NUMERIC",
       "before_sha256": "754c01343d9fe165c24869495a07190878fb0d4e68012a4ebe92b550423c8382",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbHelper.java",
-      "rationale": "Install the original LegacyPredraw tables in Critical and let Research only verify their exact definitions.",
-      "reviewer": "R34.1 B04 implementation review"
+      "rationale": "REV24 W04 Record terminal obligations and recover four independent research sources with fenced backoff and verified matrix replay",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -1545,12 +1545,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b70f4286de368003be16884b873b69a7ed5c276aa47531c32a9ba58e89673079",
+      "after_sha256": "09afeefb19fa580d7d581ab3a1870f845018fedc86815767417da103c1a7223f",
       "before_role": "NUMERIC",
       "before_sha256": "a5798f5119e48eae96eec9f690857eaabbb74f1b7ef413f086a2e68c85505692",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchLearningContinuityR912.java",
-      "rationale": "Keep the existing Director running while rolling training or freeze is queued. Retain the existing dependency role and invalidate prior numerical qualification. R344-031 record lane 13 owner, fence and slice on the existing continuation telemetry.",
-      "reviewer": "STARCORE B06 REV4"
+      "rationale": "REV24 W04 Record terminal obligations and recover four independent research sources with fenced backoff and verified matrix replay",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -1716,12 +1716,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c0917c0cf2af25a1e65265bf5d6dbb2a24c5378a41578bcf86115bb45a0f6152",
+      "after_sha256": "ed86d6474d9a80d53672089f0767280d2558959921377ab40a0a25d19dbbb9a5",
       "before_role": "NUMERIC",
       "before_sha256": "c475c34bb944bc26af9e5b6ec2f433302fd5acadc7803a0884c93871519be215",
       "path": "app/src/main/java/com/ethk3/novaonepro/RetentionTableRegistryCP12.java",
-      "rationale": "R344-010 exposes the measured table budget and protected retention ownership for high growth tables.",
-      "reviewer": "STARCORE B02 REV4"
+      "rationale": "REV24 W04 Record terminal obligations and recover four independent research sources with fenced backoff and verified matrix replay",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -1977,12 +1977,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d5e33f14a89251c72868218b2028658b27df3e022b70c9f52d21f5cca58c5ae9",
+      "after_sha256": "80e0b15177679a99b3852f63906f5c76fbb6f175f2c068bab4bef781ec6d737c",
       "before_role": "NUMERIC",
       "before_sha256": "1e7182d2aa6d1f8d9d6a9b624363e3d97594de4a8c9f98addb64810320222920",
       "path": "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java",
-      "rationale": "Move backlog discovery off the writer and revalidate exact historical duties before each transition.",
-      "reviewer": "STARCORE 294 field export and writer review"
+      "rationale": "REV24 W04 Record terminal obligations and recover four independent research sources with fenced backoff and verified matrix replay",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -2597,6 +2597,15 @@
       "reviewer": "Codex SU1 source integration"
     },
     {
+      "after_role": "NUMERIC",
+      "after_sha256": "3131f7bef7ee2f2ff3de790a1685ca4b1779cf58c551c3a52aeee7e14bf13601",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/PostQueueR24.java",
+      "rationale": "REV24 W04 Record terminal obligations and recover four independent research sources with fenced backoff and verified matrix replay",
+      "reviewer": "Codex REV24"
+    },
+    {
       "after_role": "PRESENTATION",
       "after_sha256": "e175e981204697f35b51003ec042e476f9292b35c3797f46ca1fa4833612cc8d",
       "before_role": "",
@@ -2607,12 +2616,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1e330f4184950be9c7f879698c36a43040b708a7c34116c9c97b6fca6458cda4",
+      "after_sha256": "f55720be9a5ebd87cbef2d51f39e429f3edafd96ead29094cc2ae446a9dd8efd",
       "before_role": "NUMERIC",
       "before_sha256": "06728a0fe86772ce81d561cfa326186be9a89e6dfd67ddc353c277af57ff7c2c",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java",
-      "rationale": "Give ready rolling work the same reservation and verify durable family training from its original factory. Retain the existing dependency role and invalidate prior numerical qualification. R344-031 retain original training reserve and record usable slice and advancement.",
-      "reviewer": "STARCORE B06 REV4"
+      "rationale": "REV24 W04 Record terminal obligations and recover four independent research sources with fenced backoff and verified matrix replay",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6935,7 +6944,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "bd71f1b50706271a6c56a35df0b57f6b84eb95c0fec9d29774088740ccb7319f",
+  "current_controlled_roles_sha256": "cae0c10dbc7daef55c770989e9a89f87cba03b963563e40a9aafd8372f0c23fc",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -10453,11 +10462,17 @@
       "rationale": "REV24 W03 Fence a single original claim retry by durable generation and two clocks, align display and report settlement denominators",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/PostQueueR24.java",
+      "rationale": "REV24 W04 Record terminal obligations and recover four independent research sources with fenced backoff and verified matrix replay",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "9434daf6169cfcb3412e69800590d353c973b08c7793304fff14990366b12b56",
+  "reviewed_input_provenance_sha256": "50471593e5edebd767b9443c534fdf924aa16cc80928d042370952f991ffeca2",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

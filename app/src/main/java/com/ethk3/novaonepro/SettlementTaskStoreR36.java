@@ -606,6 +606,8 @@ public final class SettlementTaskStoreR36 {
                         "target_issue=? AND status=? AND lease_owner=? AND draw_hash=? AND lease_generation=? AND process_boot_id=?",
                         new String[] {claim.targetIssue, RUNNING, claim.owner, claim.drawHash,String.valueOf(claim.leaseGeneration),claim.processBootId});
         if (n != 1) throw new IllegalStateException("R31_STALE_SETTLEMENT_RECEIPT");
+        if(COMPLETED.equals(status))com.ethk3.novaonepro.r952.PostQueueR24.register(
+                db,claim.targetIssue,settlementHash,claim.drawHash,now);
     }
 
     public static void markRetry(final DbStore store, final TaskClaim claim, final String error) {
