@@ -246,6 +246,8 @@ public final class ResearchMigrationRegistryR952 {
             if (runPendingR64(db,completed,installer,"R64_CP12_CLOSURE_2", target -> {
                 com.ethk3.novaonepro.ResearchFeedbackCP12.schemaCP12(target);
             })) return false;
+            if (runPendingR64(db,completed,installer,"R24_FEEDBACK_INDEX_V1",
+                    com.ethk3.novaonepro.FeedbackCursorR24::index)) return false;
             if (runPendingR64(db,completed,installer,"R64_CP12_CLOSURE_3", target -> {
                 CanonicalSchemaCP12.installMatrix(target);
             })) return false;

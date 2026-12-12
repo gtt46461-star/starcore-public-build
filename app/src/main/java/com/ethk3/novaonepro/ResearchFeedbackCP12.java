@@ -62,12 +62,40 @@ public final class ResearchFeedbackCP12 {
         if(store==null||store.readable().inTransaction())throw new IllegalArgumentException("RESEARCH_OUTSIDE_WRITER");
         check(deadlineNs);
         if(drainResult(store,deadlineNs))return true;
-        Source source=nextSource(store,deadlineNs);
-        if(source==null) {
+        PreparedR24 prepared=nextSource(store,deadlineNs);
+        if(prepared==null) {
             if(DevelopmentFeatureRepairR78.enqueueOne(store,deadlineNs))return true;
             return CalibrationRepairR75.enqueueOne(store,deadlineNs);
         }
-        List<Observation> history=observations(store.readable(),source.life,source.issue,1200);history.add(source.observation());
+        check(deadlineNs);
+        return Boolean.TRUE.equals(store.coordinatorForResearchR952().runAtomicWrite("CP12_FORMAL_RESEARCH_ACK",
+                db->prepared.commit(db,deadlineNs),false));
+    }
+    /** An immutable read-side preparation cannot manufacture eligibility. The
+     * original writer is still responsible for the source and generation CAS. */
+    static final class PreparedR24 {
+        private final Source source;
+        private final List<Finding> findings;
+        private final String resultHash;
+        private PreparedR24(Source source,List<Finding> findings,String resultHash){
+            this.source=source;this.findings=findings;this.resultHash=resultHash;
+        }
+        boolean commit(SQLiteDatabase db,long deadlineNs){
+            if(!db.inTransaction())throw new IllegalStateException("RESEARCH_PROJECTION_REQUIRES_TRANSACTION");
+            if(!FeedbackCursorR24.current(db,source.ticket))return false;
+            if(acked(db,source.hash,source.issue,resultHash))return false;
+            Source current=readSource(db,source.window,source.issue,false,deadlineNs);
+            if(!source.fingerprint.equals(current.fingerprint))throw new IllegalStateException("RESEARCH_SOURCE_CAS");
+            commitProjectionRowsCP12(db,source,findings,resultHash);
+            FeedbackCursorR24.finish(db,source.ticket,true,System.currentTimeMillis());
+            return true;
+        }
+    }
+    static PreparedR24 prepareR24(DbStore store,SQLiteDatabase db,FeedbackCursorR24.Ticket t,long deadlineNs){
+        Source source=readSource(db,t.window,t.issue,true,deadlineNs);
+        if(!t.life.equals(source.life)||!t.source.equals(source.hash))throw new IllegalStateException("RESEARCH_SOURCE_CAS");
+        source.ticket=t;
+        List<Observation> history=observations(db,source.life,source.issue,1200);history.add(source.observation());
         Collections.sort(history,(a,b)->a.issue.compareTo(b.issue));Metrics metrics=Metrics.of(history,source.key);
         List<Finding> findings=new ArrayList<>();
         if(metrics.missStreak>=2)findings.add(prepareFinding(store,source,metrics,"LOSS_STREAK",metrics.episodeStart,deadlineNs));
@@ -75,30 +103,33 @@ public final class ResearchFeedbackCP12 {
         if(metrics.n>=200&&metrics.js>.1)findings.add(prepareFinding(store,source,metrics,"DRIFT",source.issue.substring(0,8)+"0001",deadlineNs));
         if(metrics.n>=120&&metrics.ece>.04)findings.add(prepareFinding(store,source,metrics,"CALIBRATION_ERROR",source.issue.substring(0,8)+"0001",deadlineNs));
         String resultHash=projectionResultHash(source,history,metrics,findings);
-        check(deadlineNs);Boolean done=store.coordinatorForResearchR952().runAtomicWrite("CP12_FORMAL_RESEARCH_ACK",db->{
-            if(acked(db,source.hash,source.issue,resultHash))return true;Source current=readSource(store,db,source.window,source.issue,false,deadlineNs);
-            if(current==null||!source.fingerprint.equals(current.fingerprint))throw new IllegalStateException("RESEARCH_SOURCE_CAS");
-            commitProjectionRowsCP12(db,source,findings,resultHash);return true;
-        },false);return Boolean.TRUE.equals(done);
+        return new PreparedR24(source,findings,resultHash);
     }
     private static void commitProjectionRowsCP12(SQLiteDatabase db,Source source,List<Finding> findings,String resultHash){
         if(!db.inTransaction())throw new IllegalStateException("RESEARCH_PROJECTION_REQUIRES_TRANSACTION");if(acked(db,source.hash,source.issue,resultHash))return;
         db.execSQL("INSERT INTO "+OBS+"(source_hash,window_id,lifetime_id,candidate_key,learner_id,target_issue,position,actual_digit,prediction_mask,selected_hit_p,hit,label_hash,settlement_hash,frozen_at,receipt_hash,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",new Object[]{source.hash,source.window,source.life,source.key,source.parent,source.issue,source.position,source.actual,source.mask,source.p,source.hit,source.label,source.settlement,source.frozenAt,source.fingerprint,System.currentTimeMillis()});
         for(Finding finding:findings)commitFinding(db,source,finding);commitAckCP12(db,source.hash,source.issue,resultHash);
     }
-    private static Source nextSource(DbStore store,long deadline){
-        List<String[]> ready=new ArrayList<>();
-        try(Cursor c=store.readable().rawQuery("SELECT p.window_id,p.target_issue FROM research_fixed_pair_r932 p JOIN research_cp4_window_binding b ON b.window_id=p.window_id JOIN research_fixed_window_r932 w ON w.window_id=p.window_id JOIN "+DbHelper.TABLE_R36_SETTLEMENT_TASK+" s ON s.target_issue=p.target_issue AND s.status='COMPLETED' WHERE p.candidate_hit IN(0,1) AND p.settled_at>0 AND NOT EXISTS(SELECT 1 FROM research_feedback_rejection_cp12 r WHERE r.window_id=p.window_id AND r.target_issue=p.target_issue) AND NOT EXISTS(SELECT 1 FROM research_projection_ack_v2 a WHERE a.consumer=? AND a.source_hash=p.candidate_hash) ORDER BY p.target_issue,p.window_id LIMIT 4",new String[]{CONSUMER})) {
-            while(c.moveToNext())ready.add(new String[]{c.getString(0),c.getString(1)});
-        }
-        for(String[] item:ready) {
+    private static PreparedR24 nextSource(DbStore store,long deadline){
+        // Each turn is bounded by the previous page size. On interruption only
+        // scheduling state survives; no projection can be inferred from it.
+        for(int i=0;i<FeedbackCursorR24.PAGE;i++){
             check(deadline);
-            try{return readSource(store,store.readable(),item[0],item[1],true,deadline);}
-            catch(IllegalArgumentException|IllegalStateException invalid){
+            FeedbackCursorR24.Ticket t=store.coordinatorForResearchR952().runAtomicWrite("R24_FEEDBACK_TAKE",
+                    db->FeedbackCursorR24.take(db,System.currentTimeMillis()),null);
+            if(t==null)return null;
+            try{
+                return prepareR24(store,store.readable(),t,deadline);
+            }catch(IllegalArgumentException|IllegalStateException invalid){
                 String reason=invalid.getMessage();
-                if("RESEARCH_FORMAL_SOURCE_MISSING".equals(reason)||"RESEARCH_DRAW_SOURCE_NOT_READY".equals(reason))continue;
+                if("RESEARCH_FORMAL_SOURCE_MISSING".equals(reason)||"RESEARCH_DRAW_SOURCE_NOT_READY".equals(reason)){
+                    store.coordinatorForResearchR952().runAtomicWrite("R24_FEEDBACK_WAIT",db->{
+                        FeedbackCursorR24.defer(db,t,reason,System.currentTimeMillis());return true;
+                    },false);
+                    continue;
+                }
                 if(!isFeedbackIntegrityFailureR341(reason))throw invalid;
-                recordRejection(store,item[0],item[1],reason);
+                recordRejection(store,t,reason);
             }
         }
         return null;
@@ -108,19 +139,39 @@ public final class ResearchFeedbackCP12 {
         return "RESEARCH_FORMAL_INTEGRITY".equals(reason)||"RESEARCH_DRAW_PROOF".equals(reason)
                 ||"RESEARCH_LABEL_HASH".equals(reason)||"RESEARCH_LIFETIME_IDENTITY".equals(reason)
                 ||"RESEARCH_IDENTITY_JSON".equals(reason)||"RESEARCH_FROZEN_VERSION".equals(reason)
-                ||"RESEARCH_PARENT_STRUCTURE_CHANGED".equals(reason);
+                ||"R958_FROZEN_IDENTITY_DRIFT".equals(reason)||"RESEARCH_PARENT_STRUCTURE_CHANGED".equals(reason);
     }
-    private static void recordRejection(DbStore store,String window,String issue,String reason){String code=reason==null?"RESEARCH_FORMAL_INTEGRITY":reason.length()>256?reason.substring(0,256):reason;store.coordinatorForResearchR952().runAtomicWrite("CP12_RESEARCH_REJECTION",db->commitRejectionCP12(db,window,issue,code),false);}
+    private static void recordRejection(DbStore store,FeedbackCursorR24.Ticket t,String code){
+        store.coordinatorForResearchR952().runAtomicWrite("CP12_RESEARCH_REJECTION",
+                db->rejectR24(db,t,code),false);
+    }
+    static boolean rejectR24(SQLiteDatabase db,FeedbackCursorR24.Ticket t,String code){
+        if(!isFeedbackIntegrityFailureR341(code)||!FeedbackCursorR24.current(db,t))return false;
+        // Never revoke on the basis of a previous worker's observation alone.
+        boolean full="RESEARCH_FROZEN_VERSION".equals(code)||"RESEARCH_PARENT_STRUCTURE_CHANGED".equals(code)
+                ||"R958_FROZEN_IDENTITY_DRIFT".equals(code);
+        try{readSource(db,t.window,t.issue,full,System.nanoTime()+100_000_000L);return false;}
+        catch(IllegalArgumentException|IllegalStateException invalid){
+            if(!code.equals(invalid.getMessage()))return false;
+        }
+        boolean done=commitRejectionCP12(db,t.window,t.issue,code);
+        if(done)FeedbackCursorR24.finish(db,t,false,System.currentTimeMillis());
+        return done;
+    }
     private static boolean commitRejectionCP12(SQLiteDatabase db,String window,String issue,String code){if(!db.inTransaction())throw new IllegalStateException("RESEARCH_REJECTION_REQUIRES_TRANSACTION");String source="",life="";try(Cursor c=db.rawQuery("SELECT p.candidate_hash,b.lifetime_id FROM research_fixed_pair_r932 p JOIN research_cp4_window_binding b ON b.window_id=p.window_id WHERE p.window_id=? AND p.target_issue=?",new String[]{window,issue})){if(!c.moveToFirst())throw new IllegalStateException("REJECTION_SOURCE_MISSING");source=c.getString(0);life=c.getString(1);}String proof=V51ChecksumEngine.sha256("CP12_REJECTED_FORMAL|"+window+'|'+issue+'|'+source+'|'+life+'|'+code);try(Cursor c=db.rawQuery("SELECT rejection_hash FROM research_feedback_rejection_cp12 WHERE window_id=? AND target_issue=?",new String[]{window,issue})){if(c.moveToFirst()){if(!proof.equals(c.getString(0)))throw new IllegalStateException("REJECTION_REPLAY_DRIFT");return true;}}db.execSQL("INSERT INTO research_feedback_rejection_cp12(window_id,target_issue,lifetime_id,source_hash,failure_code,rejection_hash,created_at) VALUES(?,?,?,?,?,?,?)",new Object[]{window,issue,life,source,code,proof,System.currentTimeMillis()});java.util.ArrayList<String> certs=new java.util.ArrayList<>();try(Cursor cert=db.rawQuery("SELECT c.certificate_hash FROM "+ResearchPlatformStoreR929.TABLE_CERTIFICATE+" c JOIN "+ResearchPlatformStoreR929.TABLE_CERT_GATE+" g ON g.certificate_hash=c.certificate_hash WHERE c.state='ACTIVE' AND g.gate_id='CP4_LIFETIME' AND g.source_hash=?",new String[]{life})){while(cert.moveToNext())certs.add(cert.getString(0));}for(String certificate:certs)ResearchPlatformStoreR929.revokeInTransaction(db,certificate,"CP12_FEEDBACK_INTEGRITY:"+code,System.currentTimeMillis());return true;}
     private static final class Source {
+        FeedbackCursorR24.Ticket ticket;
         String window,issue,hash,life,key,parent,parentHash,freezeHash,modelHash,manifestHash,label,settlement,fingerprint,alpha;int position,actual,mask,hit;double p;long frozenAt;CandidateAstR952 ast;Map<String,Object> trainStd=new TreeMap<>(),attribution=new TreeMap<>();List<String> preferredNodes=new ArrayList<>();String attributionStatus="UNKNOWN_NO_QUALIFIED_ATTRIBUTION_RECEIPT";
         Observation observation(){return new Observation(issue,hash,fingerprint,mask,position,actual,hit,p);}
     }
-    private static Source readSource(DbStore store,SQLiteDatabase db,String window,String issue,boolean fullProof,long deadlineNs){
-        try(Cursor c=db.rawQuery("SELECT p.candidate_hash,p.position,p.n1,p.n2,p.n3,p.selected_hit_p,p.candidate_hit,p.frozen_at,p.settled_at,p.calibration_hash,w.candidate_key,w.structural_hash,w.first_issue,w.last_issue,b.lifetime_id,b.plan_hash,l.identity_hash,l.identity_json,l.hypothesis_id,l.first_issue,l.last_issue,f.candidate_id,f.learner_id,f.structural_hash,f.model_hash,pd.record_hash,pd.position,pd.n1,pd.n2,pd.n3,pd.hit,pd.settled,pd.label_hash,pd.settlement_hash,pd.captured_at,pd.proof_error,s.settlement_hash,s.completed_at,pd.input_hash FROM research_fixed_pair_r932 p JOIN research_fixed_window_r932 w ON w.window_id=p.window_id JOIN research_cp4_window_binding b ON b.window_id=p.window_id JOIN research_cp4_frozen_lifetime l ON l.lifetime_id=b.lifetime_id JOIN "+ResearchEvaluationRunR967.ALL+" f ON w.candidate_key='algorithm:'||f.candidate_id JOIN r958_frozen_predraw pd ON pd.candidate_id=f.candidate_id AND pd.target_issue=p.target_issue JOIN "+DbHelper.TABLE_R36_SETTLEMENT_TASK+" s ON s.target_issue=p.target_issue AND s.status='COMPLETED' WHERE p.window_id=? AND p.target_issue=?",new String[]{window,issue})) {
+    private static Source readSource(SQLiteDatabase db,String window,String issue,boolean fullProof,long deadlineNs){
+        try(Cursor c=db.rawQuery("SELECT p.candidate_hash,p.position,p.n1,p.n2,p.n3,p.selected_hit_p,p.candidate_hit,p.frozen_at,p.settled_at,p.calibration_hash,w.candidate_key,w.structural_hash,w.first_issue,w.last_issue,b.lifetime_id,b.plan_hash,l.identity_hash,l.identity_json,l.hypothesis_id,l.first_issue,l.last_issue,f.candidate_id,f.learner_id,f.structural_hash,f.model_hash,pd.record_hash,pd.position,pd.n1,pd.n2,pd.n3,pd.hit,pd.settled,pd.label_hash,pd.settlement_hash,pd.captured_at,pd.proof_error,s.settlement_hash,s.completed_at,pd.input_hash,s.draw_hash,s.draw_issue FROM research_fixed_pair_r932 p JOIN research_fixed_window_r932 w ON w.window_id=p.window_id JOIN research_cp4_window_binding b ON b.window_id=p.window_id JOIN research_cp4_frozen_lifetime l ON l.lifetime_id=b.lifetime_id JOIN "+ResearchEvaluationRunR967.ALL+" f ON w.candidate_key='algorithm:'||f.candidate_id JOIN r958_frozen_predraw pd ON pd.candidate_id=f.candidate_id AND pd.target_issue=p.target_issue JOIN "+DbHelper.TABLE_R36_SETTLEMENT_TASK+" s ON s.target_issue=p.target_issue AND s.status='COMPLETED' WHERE p.window_id=? AND p.target_issue=?",new String[]{window,issue})) {
             if(!c.moveToFirst())throw new IllegalStateException("RESEARCH_FORMAL_SOURCE_MISSING");Source x=new Source();x.window=window;x.issue=issue;x.hash=c.getString(0);x.position=c.getInt(1);int n1=c.getInt(2),n2=c.getInt(3),n3=c.getInt(4);x.mask=AppConfig.buildK3Mask(n1,n2,n3);x.p=c.getDouble(5);x.hit=c.getInt(6);x.frozenAt=c.getLong(7);x.key=c.getString(10);x.freezeHash=c.getString(11);x.life=c.getString(14);x.parent=c.getString(22);x.modelHash=c.getString(24);x.label=c.getString(32);x.settlement=c.getString(33);x.alpha=c.getString(18);
             if(!ResearchEvaluationRunR967.eligibleEvaluation(x.key,issue)||issue.compareTo(c.getString(12))<0||issue.compareTo(c.getString(13))>0||issue.compareTo(c.getString(19))<0||issue.compareTo(c.getString(20))>0||x.position<1||x.position>10||Integer.bitCount(x.mask)!=3||!finiteCP12(x.p)||x.p<0||x.p>1||x.hit<0||x.hit>1||!x.hash.equals(c.getString(25))||x.position!=c.getInt(26)||n1!=c.getInt(27)||n2!=c.getInt(28)||n3!=c.getInt(29)||x.hit!=c.getInt(30)||c.getInt(31)!=1||!c.getString(35).isEmpty()||!x.settlement.equals(c.getString(36))||c.getLong(8)<=0||c.getLong(37)<=x.frozenAt||x.frozenAt!=c.getLong(34)||!x.freezeHash.equals(c.getString(23)))throw new IllegalStateException("RESEARCH_FORMAL_INTEGRITY");
-            Models.Draw draw=store.getDrawByIssue(issue);if(draw==null)throw new IllegalStateException("RESEARCH_DRAW_SOURCE_NOT_READY");if(!draw.isValid()||draw.dirty!=0||draw.openTime<=x.frozenAt)throw new IllegalStateException("RESEARCH_DRAW_PROOF");x.actual=draw.getNumberAtPosition(x.position);if(((x.mask&(1<<(x.actual-1)))!=0?1:0)!=x.hit||!V51ChecksumEngine.sha256("R958_EVAL_LABEL|"+x.hash+'|'+x.settlement+'|'+x.actual).equals(x.label))throw new IllegalStateException("RESEARCH_LABEL_HASH");
+            Models.Draw draw=DrawDependencyInputCP12.feedbackDrawR24(db,issue);
+            if(draw==null)throw new IllegalStateException("RESEARCH_DRAW_SOURCE_NOT_READY");
+            if(!draw.isValid()||draw.dirty!=0||draw.openTime<=x.frozenAt||!issue.equals(c.getString(40))
+                    ||!DrawHashR36.matchesPersisted(c.getString(39),DrawHashR36.LEGACY_VERSION,draw))throw new IllegalStateException("RESEARCH_DRAW_PROOF");x.actual=draw.getNumberAtPosition(x.position);if(((x.mask&(1<<(x.actual-1)))!=0?1:0)!=x.hit||!V51ChecksumEngine.sha256("R958_EVAL_LABEL|"+x.hash+'|'+x.settlement+'|'+x.actual).equals(x.label))throw new IllegalStateException("RESEARCH_LABEL_HASH");
             try {JSONObject identity=new JSONObject(c.getString(17));String expected=V51ChecksumEngine.sha256("CP4_FREEZE1|"+x.key+'|'+identity.getString("structure")+'|'+identity.getString("bundle")+'|'+identity.getString("selector")+'|'+identity.getString("calibration")+'|'+identity.getString("program")+'|'+identity.getString("state")+'|'+identity.getString("code")+'|'+identity.getString("schema")+'|'+identity.getString("atom")+"|FULL1200_SINGLE_POSITION_FIXED_K3|"+identity.getString("family"));if(!expected.equals(c.getString(16))||!x.freezeHash.equals(identity.getString("structure"))||!x.key.equals(identity.getString("candidate"))||!c.getString(9).equals(identity.getString("calibration")))throw new IllegalStateException("RESEARCH_LIFETIME_IDENTITY");}catch(JSONException bad){throw new IllegalStateException("RESEARCH_IDENTITY_JSON",bad);}
             x.fingerprint=V51ChecksumEngine.sha256("RESEARCH_FORMAL_CP12|"+window+'|'+issue+'|'+x.hash+'|'+x.life+'|'+c.getString(15)+'|'+c.getString(16)+'|'+x.position+'|'+x.mask+'|'+Double.toHexString(x.p)+'|'+x.hit+'|'+x.label+'|'+x.settlement+'|'+x.frozenAt+'|'+c.getString(38));
             if(fullProof){FrozenCandidateAdapterR958.Frozen frozen=FrozenCandidateAdapterR958.load(db,c.getString(21));if(frozen==null||!frozen.structure.equals(x.freezeHash)||!frozen.modelHash.equals(x.modelHash))throw new IllegalStateException("RESEARCH_FROZEN_VERSION");x.ast=frozen.ast;x.manifestHash=FeatureManifestR952.forAst(x.ast).hash;if(x.ast.formatVersion==3&&!frozen.model.isLegacy()){double[] std=frozen.model.modern().standardDeviations();for(int i=0;i<x.ast.graphSpec.featureOutputIds.size()&&i<std.length;i++)x.trainStd.put(x.ast.graphSpec.featureOutputIds.get(i),Double.toHexString(std[i]));}try(Cursor parent=db.rawQuery("SELECT ast,structural_hash,state FROM r952_candidate WHERE candidate_id=?",new String[]{x.parent})){if(!parent.moveToFirst()||!parent.getString(1).equals(x.ast.structuralHash))throw new IllegalStateException("RESEARCH_PARENT_STRUCTURE_CHANGED");x.parentHash=parent.getString(1);}if(x.ast.formatVersion==3&&!frozen.model.isLegacy()){Map<String,MatrixAttributionCP12.Attribution> measured;try{measured=MatrixAttributionCP12.readQualifiedCP12(db,x.freezeHash,frozen.model,x.ast,x.issue,deadlineNs);if(measured.isEmpty()&&System.nanoTime()+50000000L>=deadlineNs)x.attributionStatus="UNKNOWN_ATTRIBUTION_BUDGET_MARGIN";}catch(IllegalStateException unavailable){measured=Collections.emptyMap();x.attributionStatus="UNKNOWN_ATTRIBUTION_UNAVAILABLE:"+Objects.toString(unavailable.getMessage(),"MATRIX_READ_FAILED");}List<MatrixAttributionCP12.Attribution> eligible=new ArrayList<>();for(MatrixAttributionCP12.Attribution a:measured.values()){Map<String,Object> proof=new TreeMap<>();proof.put("atom_spec_hash",a.atomSpecHash);proof.put("through_issue",a.throughIssue);proof.put("n",a.n);proof.put("availability_hex",Double.toHexString(a.availability));proof.put("ablation_mean_hex",Double.toHexString(a.mean));proof.put("ablation_se_hex",Double.toHexString(a.se));proof.put("proof",a.proof);x.attribution.put(a.nodeId,proof);if(x.ast.graphSpec.featureOutputIds.contains(a.nodeId)||(x.ast.graphSpec.modelKind==CandidateCompilerR952.ModelKind.FIXED_GRAPH&&x.ast.graphSpec.outputId.equals(a.nodeId)))eligible.add(a);}Collections.sort(eligible,(a,b)->{int order=Double.compare(a.mean-1.96*a.se,b.mean-1.96*b.se);return order==0?a.nodeId.compareTo(b.nodeId):order;});for(MatrixAttributionCP12.Attribution a:eligible)x.preferredNodes.add(a.nodeId);}}

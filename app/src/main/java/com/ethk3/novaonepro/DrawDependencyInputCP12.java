@@ -125,6 +125,7 @@ public final class DrawDependencyInputCP12 {
                 + "'r24_post_retry','v57_research_input_pin_r967','v57_research_task_r967','r952_candidate_predraw',"
                 + "'r958_frozen_predraw','r952_research_outbox','atomic_tool_context_r943','r26_feedback','r31_feedback_event','r31_feedback_receipt',"
                 + "'v57_algorithm_predraw_r908','v57_research_predraw_r817','research_new_asset_freeze_v41',"
+                + "'r24_feedback_input','research_projection_ack_v2','research_feedback_rejection_cp12',"
                 + "'research_fixed_pair_r932','research_candidate_cal_observation_r932','research_candidate_cal_study_r932',"
                 + "'research_challenge_prediction_r932','research_legacy_asset_head_audit_r80','research_bound_source_r80','research_bound_cohort_r80','research_bound_input_r80','r80_probe_forecast','r80_probe_label','su1_live_target','su1_pending_settlement','su1_opportunity','su1_opportunity_outcome','research_rolling_version_r343','research_rolling_offer_r343','research_rolling_frozen_publication_r343','research_rolling_publication_reject_r343')",null)) {
             while(schema.moveToNext())installed.add(schema.getString(0));
@@ -172,6 +173,16 @@ public final class DrawDependencyInputCP12 {
                             +" AND q.protocol=p.protocol_hash AND q.target=l.target_issue)))");
             }
         }
+        if(installed.contains("r24_feedback_input"))
+            clauses.add("EXISTS(SELECT 1 FROM r24_feedback_input o WHERE o.target_issue="+issue
+                    +" AND o.state IN('CHECKING','WAIT'))");
+        if(installed.containsAll(java.util.Arrays.asList("research_fixed_pair_r932","research_projection_ack_v2",
+                "research_feedback_rejection_cp12")))
+            clauses.add("EXISTS(SELECT 1 FROM research_fixed_pair_r932 p WHERE p.target_issue="+issue
+                    +" AND p.candidate_hit IN(0,1) AND p.settled_at>0 AND NOT EXISTS(SELECT 1 FROM research_projection_ack_v2 a"
+                    +" WHERE a.source_hash=p.candidate_hash AND a.consumer='RESEARCH_FEEDBACK_CP12')"
+                    +" AND NOT EXISTS(SELECT 1 FROM research_feedback_rejection_cp12 r WHERE r.window_id=p.window_id"
+                    +" AND r.target_issue=p.target_issue))");
         // Native delivery still needs the original draw after the hot 5000-row window rotates.
         // These are original-owner pins, not another history or training stream.
         if(installed.contains("r26_feedback"))clauses.add("EXISTS(SELECT 1 FROM "+SOURCE+" d WHERE d.issue="+issue
@@ -258,18 +269,36 @@ public final class DrawDependencyInputCP12 {
      */
     /** Read one authenticated observation through the original retention owner. */
     public static Models.Draw verifiedDrawR24(SQLiteDatabase db,String issue){
+        return verifiedDrawR24(db,issue,false);
+    }
+    static Models.Draw feedbackDrawR24(SQLiteDatabase db,String issue){
+        return verifiedDrawR24(db,issue,true);
+    }
+    private static Models.Draw verifiedDrawR24(SQLiteDatabase db,String issue,boolean formal){
         try(Cursor c=db.rawQuery("SELECT "+COLUMNS+" FROM "+SOURCE+" WHERE issue=?",new String[]{issue})){
-            if(!c.moveToFirst()||c.getInt(15)!=0||c.getLong(2)<=0L)return null;
+            if(!c.moveToFirst())return null;
+            if(c.getInt(15)!=0||c.getLong(2)<=0L){
+                if(formal)throw new IllegalStateException("RESEARCH_DRAW_PROOF");
+                return null;
+            }
             Models.Draw draw=new Models.Draw();draw.issue=c.getString(1);draw.openTime=c.getLong(2);
             draw.id=c.getLong(0);draw.fetchTime=c.getLong(3);draw.sourceLine=c.getString(4);
             for(int i=0;i<10;i++)draw.numbers[i]=c.getInt(5+i);
             if(!draw.isValid()||!TargetIssueResolver.isValid(draw.issue)||!issue.equals(draw.issue)
-                    ||c.getInt(18)!=DrawHashR36.CURRENT_VERSION||!DrawHashR36.sha256V2(draw).equals(c.getString(19)))return null;
+                    ||!(c.getInt(18)==DrawHashR36.CURRENT_VERSION&&DrawHashR36.sha256V2(draw).equals(c.getString(19))
+                       ||formal&&c.getInt(18)==1&&(c.isNull(19)||c.getString(19).isEmpty()
+                       ||DrawHashR36.matchesPersisted(c.getString(19),1,draw)))){
+                if(formal)throw new IllegalStateException("RESEARCH_DRAW_PROOF");
+                return null;
+            }
             String input=inputHash(c);
             if(c.moveToNext())return null;
             try(Cursor row=db.rawQuery("SELECT input_hash FROM "+TABLE+" a WHERE a.issue=?"
                     +" AND NOT EXISTS(SELECT 1 FROM draws h WHERE h.issue=a.issue)",new String[]{issue})){
-                if(row.moveToFirst()&&!input.equals(row.getString(0)))return null;
+                if(row.moveToFirst()&&!input.equals(row.getString(0))){
+                    if(formal)throw new IllegalStateException("RESEARCH_DRAW_PROOF");
+                    return null;
+                }
             }
             return draw;
         }
