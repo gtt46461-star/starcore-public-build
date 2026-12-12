@@ -42,13 +42,13 @@ public final class DrawDependencyInputCP12 {
     /** Preserve exactly the evicted input before deletion, in the SAME writer transaction.
      * Do not copy provider raw_json. All first-observation and label boundaries are retained.
      */
-    static void preserveIfReferencedWithinWrite(SQLiteDatabase db, long rowid, String issue) {
+    static String preserveIfReferencedWithinWrite(SQLiteDatabase db, long rowid, String issue) {
         requireWriter(db);
         Reference reference = referenceSql(db, "?");
         String[] issues = new String[reference.count];
         java.util.Arrays.fill(issues, issue);
         try (Cursor referenced = db.rawQuery("SELECT 1 WHERE " + reference.sql, issues)) {
-            if (!referenced.moveToFirst()) return;
+            if (!referenced.moveToFirst()) return null;
         }
         String inputHash;
         try (Cursor row = db.rawQuery("SELECT " + COLUMNS + " FROM draws WHERE rowid=? AND issue=? AND dirty=0",
@@ -64,6 +64,17 @@ public final class DrawDependencyInputCP12 {
             if (!copied.moveToFirst() || !inputHash.equals(copied.getString(20))
                     || !inputHash.equals(inputHash(copied)))
                 throw new IllegalStateException("CP12_DRAW_DEPENDENCY_COPY_DRIFT");
+        }
+        return inputHash;
+    }
+
+    static void verifyEvictedWithinWrite(SQLiteDatabase db,String issue,String hash) {
+        if(hash==null)return;
+        requireWriter(db);
+        // Re-read through the very same source used by post-settlement consumers.
+        try(Cursor c=db.rawQuery("SELECT "+COLUMNS+" FROM "+SOURCE+" WHERE issue=?",new String[]{issue})){
+            if(!c.moveToFirst()||!hash.equals(inputHash(c))||c.moveToNext())
+                throw new IllegalStateException("CP12_EVICTED_DEPENDENCY_INVISIBLE");
         }
     }
 

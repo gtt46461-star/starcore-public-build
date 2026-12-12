@@ -329,9 +329,11 @@ public final class ReportPublicationCP12 {
   JSONArray files=index.getJSONArray("files");if(files.length()!=1)throw new IOException("REPORT_SINGLE_ZIP_COUNT");
   JSONObject row=files.getJSONObject(0);if(!"SINGLE_ZIP".equals(row.getString("kind"))||!"delivery/STARCORE_FULL_REPORT.zip".equals(row.getString("path")))throw new IOException("REPORT_SINGLE_ZIP_IDENTITY");
   File zip=ReportArchiveVerifierCP12.inside(job,row.getString("path"));
-  if(!zip.isFile()||zip.length()!=row.getLong("bytes")||!row.getString("sha256").equals(ReportArchiveCP4.hash(zip,control)))throw new IOException("REPORT_SINGLE_ZIP_HASH");
+  if(!zip.isFile()||zip.length()<=0||zip.length()!=index.getLong("totalVolumeBytes")
+      ||zip.length()!=row.getLong("bytes")||!row.getString("sha256").equals(ReportArchiveCP4.hash(zip,control)))throw new IOException("REPORT_SINGLE_ZIP_HASH");
   File manifest=ReportArchiveVerifierCP12.inside(job,state.publishedDir+"/manifest.jsonl");
   if(!state.manifestSha.equals(ReportArchiveCP4.hash(manifest,control)))throw new IOException("REPORT_PUBLISH_HASH");
+  ReportZipR24.verify(zip,manifest,()->control.shouldContinue());
   return true;
  }
  public static void cleanRaw(File job,String archive)throws IOException{

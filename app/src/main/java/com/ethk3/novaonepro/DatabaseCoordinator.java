@@ -1332,7 +1332,7 @@ public final class DatabaseCoordinator {
             }
             if(attempt.outcome==CommitOutcome.UNKNOWN) {
                 // The connection which failed END is never used as evidence for its own commit.
-                CommitOutcome resolved=resolveCommitReceiptR31(identity);
+                CommitOutcome resolved=resolvePageR24(context.operation,identity);
                 if(resolved==CommitOutcome.COMMITTED)return new CommitResultR31<T>(replayValue,true,
                         attempt.diagnostic==null?CommitOutcome.COMMITTED:CommitOutcome.COMMITTED_DIAGNOSTIC_FAILED,attempt.diagnostic);
                 attempt.outcome=resolved;
@@ -1362,12 +1362,23 @@ public final class DatabaseCoordinator {
     }
     /** Independent read-only pool. Absence is conclusive only once the original transaction has exited. */
     public CommitOutcome resolveCommitReceiptR31(CommitIdentityR31 identity) {
+        return resolvePageR24(null,identity);
+    }
+
+    /** The read connection cannot see uncommitted writes from the failed connection.
+     * A missing receipt is meaningful only for a synchronously exited transaction. */
+    public CommitOutcome resolvePageR24(String operation, CommitIdentityR31 identity) {
         try {
             if(helper.getWritableDatabase().inTransaction())return observeReceiptResolutionR341(identity, CommitOutcome.UNKNOWN);
             try(SQLiteDatabase fresh=SQLiteDatabase.openDatabase(app.getDatabasePath(AppConfig.DB_NAME).getPath(),null,SQLiteDatabase.OPEN_READONLY|SQLiteDatabase.NO_LOCALIZED_COLLATORS)) {
-                String payload=receiptPayloadR31(fresh,identity.commitKey);
-                if(payload!=null){requireReceiptPayloadR31(payload,identity.payloadHash);return observeReceiptResolutionR341(identity, CommitOutcome.COMMITTED);}
-                return observeReceiptResolutionR341(identity, CommitOutcome.ROLLED_BACK);
+                try(Cursor row=fresh.rawQuery("SELECT operation,task_id,owner_epoch,fence,input_snapshot,chunk_seq,"
+                        +"operator_version,payload_hash FROM r31_commit_receipt WHERE commit_key=?",new String[]{identity.commitKey})) {
+                    if(!row.moveToFirst()) return observeReceiptResolutionR341(identity,CommitOutcome.ROLLED_BACK);
+                    if(!matchesPageR24(identity,operation,row.getString(0),row.getString(1),row.getString(2),
+                            row.getLong(3),row.getString(4),row.getLong(5),row.getString(6),row.getString(7))||row.moveToNext())
+                        throw new IllegalStateException("R31_INTEGRITY_CONFLICT_COMMIT_PAYLOAD");
+                    return observeReceiptResolutionR341(identity,CommitOutcome.COMMITTED);
+                }
             }
         } catch(VirtualMachineError|ThreadDeath|LinkageError fatal){throw fatal;}
         catch(RuntimeException unavailable) {
@@ -1375,6 +1386,13 @@ public final class DatabaseCoordinator {
             if("INTEGRITY".equals(failureCategoryR31(unavailable)))throw new WriteRejectedR31("INTEGRITY","R31_RECEIPT_READBACK","READBACK",CommitOutcome.UNKNOWN,unavailable);
             diagnosticR31(ATTEMPT_R31.get(),"RECEIPT_READBACK",()->{throw unavailable;});return observeReceiptResolutionR341(identity, CommitOutcome.UNKNOWN);
         }
+    }
+
+    static boolean matchesPageR24(CommitIdentityR31 id,String requested,String op,String task,String owner,
+            long fence,String snapshot,long page,String version,String digest){
+        return (requested==null||requested.equals(op)) && id.taskId.equals(task)
+                && id.ownerEpoch.equals(owner) && id.fence==fence && id.inputSnapshot.equals(snapshot)
+                && id.chunkSeq==page && id.operatorVersion.equals(version) && id.payloadHash.equals(digest);
     }
 
     public boolean runAtomicWrite(String operation, final WriteRunnable task) {

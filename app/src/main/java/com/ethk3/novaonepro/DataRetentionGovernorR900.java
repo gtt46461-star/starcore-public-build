@@ -660,11 +660,12 @@ public final class DataRetentionGovernorR900 {
         // Preserve unfinished consumers' exact input independently of the hot cache.
         // Copy, deletion and incoming insertion share the caller's rollback boundary.
         DrawDependencyInputCP12.releaseConsumedWithinWrite(db,8);
-        DrawDependencyInputCP12.preserveIfReferencedWithinWrite(db,rowid,oldest);
+        String pinned=DrawDependencyInputCP12.preserveIfReferencedWithinWrite(db,rowid,oldest);
         int removed=db.delete("draws","rowid=? AND issue=? AND issue<? AND dirty=0",
                 new String[]{Long.toString(rowid),oldest,incomingIssue});
         if(removed==0)return false;
         if(removed!=1)throw new IllegalStateException("RETENTION_TAIL_CAS_LOST");
+        DrawDependencyInputCP12.verifyEvictedWithinWrite(db,oldest,pinned);
         db.execSQL("INSERT OR REPLACE INTO app_state(state_key,state_value,updated_at) VALUES('cp12_draw_tail_eviction',?,?)",
                 new Object[]{"oldest="+oldest+"|incoming="+incomingIssue+"|countBefore="+count,System.currentTimeMillis()});
         return true;

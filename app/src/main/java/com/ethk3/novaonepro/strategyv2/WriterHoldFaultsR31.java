@@ -487,7 +487,7 @@ public final class WriterHoldFaultsR31 {
             }
             DatabaseCoordinator coordinator = store.coordinatorForResearchR952();
             phaseR343("RESOLVE_RECEIPT");
-            DatabaseCoordinator.CommitOutcome outcome = retry ? coordinator.resolveCommitReceiptR31(identity)
+            DatabaseCoordinator.CommitOutcome outcome = retry ? coordinator.resolvePageR24("R31_WRITER_HOLD_FAULT",identity)
                     : DatabaseCoordinator.CommitOutcome.ROLLED_BACK;
             if (outcome == DatabaseCoordinator.CommitOutcome.UNKNOWN)
                 throw new IllegalStateException("DEPENDENCY(WRITER_HOLD_FAULT_COMMIT_UNKNOWN)");

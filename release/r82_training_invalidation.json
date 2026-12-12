@@ -411,12 +411,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d811405537dab386b6d574b737c54382f894aa3c313cbdf0eabe6ba24835cf49",
+      "after_sha256": "8707c7bc8a5697d74c74870a39d3af2fad843b072a39e73562b0c30af0273f70",
       "before_role": "NUMERIC",
       "before_sha256": "b535ee57f6c9db464a0eaa0c115eb69f50a90ffd291e3fe6fb01c01a1995d4a6",
       "path": "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java",
-      "rationale": "R344-010 counts actual committed archive and prune work within the original retention transaction.",
-      "reviewer": "STARCORE B02 REV4"
+      "rationale": "REV24 W02 Reopen CP12 dependencies after eviction, verify ZIP custody and reconcile typed writer failures with page receipts",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -438,12 +438,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4828da9429472671bea890c156a5caccc889a3697e6a166c26e2a9da21607227",
+      "after_sha256": "f2084ef9543e08f6de3727398e18cbe32bbb64b8e0e5de9d0bea7c583d5168aa",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "Report the schema comparison observed by the failed critical owner.",
-      "reviewer": "STARCORE 293 field startup review"
+      "rationale": "REV24 W02 Reopen CP12 dependencies after eviction, verify ZIP custody and reconcile typed writer failures with page receipts",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -591,12 +591,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7f60d5a1c005d903d7b9267f812f69ab44c3d24537e1b97f12f81bf9029aea2e",
+      "after_sha256": "2b0d57a23deee9deba6a53dfc156b6ab4437234196449f1c6061930565481ce8",
       "before_role": "NUMERIC",
       "before_sha256": "9e2364ddafaecc196302584ebc84c03768004adb34f913665a1581290795e943",
       "path": "app/src/main/java/com/ethk3/novaonepro/DrawDependencyInputCP12.java",
-      "rationale": "Resolved draw input exposes the exact causally available dependency prefix needed by the existing learning owner without importing future labels.",
-      "reviewer": "STARCORE R34.3-173 exact PATCHSET review"
+      "rationale": "REV24 W02 Reopen CP12 dependencies after eviction, verify ZIP custody and reconcile typed writer failures with page receipts",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -1347,11 +1347,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4b024ab5adaf9d9802004a90a92ef6c041224cb4bbd47916cdc575f0fdccf201",
+      "after_sha256": "8c9657b2e691a3f708e298ee0a1449783d6000e17d430592bc6e176be7185564",
       "before_role": "NUMERIC",
       "before_sha256": "89361bf6c0e1ace0627bf596a4f5c3ca824886afd5fc538184f63cd2980eecda",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java",
-      "rationale": "REV24 W01 Validate wave against clean Git and separate test builds. Read central directory before atomic report promotion. Preserve capability source gaps.",
+      "rationale": "REV24 W02 Reopen CP12 dependencies after eviction, verify ZIP custody and reconcile typed writer failures with page receipts",
       "reviewer": "Codex REV24"
     },
     {
@@ -2661,12 +2661,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "55e004752a3f1a09df01efbebd5dde3c64cb2360d300bf52dd7e6fcb723cbba9",
+      "after_sha256": "35cdf91ac1e0ca5c6544b8f4cdd75364212e450e4adbee0900f2507c51d6ad54",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingInfrastructurePolicyR343.java",
-      "rationale": "Typed infrastructure failure classification controls training retry and recovery state transitions.",
-      "reviewer": "STARCORE R34.3-173 exact PATCHSET review"
+      "rationale": "REV24 W02 Reopen CP12 dependencies after eviction, verify ZIP custody and reconcile typed writer failures with page receipts",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6675,12 +6675,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2f858a6d5dc057a546d04b187471938b5dc55cde715c49ac17e8a223fcdfd02d",
+      "after_sha256": "0032005289f087fdc97796b97fead1c5250852d6a16a4f549f0ad51bdb9823f3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldFaultsR31.java",
-      "rationale": "R344-011/012 stages bounded originals and loss ranges separately from the committed business operation.",
-      "reviewer": "STARCORE B02 REV4"
+      "rationale": "REV24 W02 Reopen CP12 dependencies after eviction, verify ZIP custody and reconcile typed writer failures with page receipts",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -10424,7 +10424,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "e1d5d5b1851c03a213fa850a3a8faba180e8593b82818396c1e437576d85efdd",
+  "reviewed_input_provenance_sha256": "585f4fd49f96303a700cc1a33c037137059591e299ed5a244330f4e3a05c63cc",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
