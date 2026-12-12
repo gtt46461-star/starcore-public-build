@@ -143,6 +143,12 @@ def attach_execution(repo, document):
     return document
 
 
+def bind_wave(repo, document):
+    if (Path(repo)/"release/repair_wave.txt").is_file():
+        return case_owner("wave_identity24").checked(document, repo)
+    return document
+
+
 def identity(repo, head, tree, version, plan_root=None):
     repo = Path(repo).resolve()
     pin = read(safe(repo, BINDING))
@@ -192,9 +198,24 @@ def bound(repo, *, identity_record=None, build=None):
                     "FIELD211_ACTIVE_IDENTITY_CONFLICT")
     if (repo/EXECUTION_FILE).exists():
         execution = execution_binding(repo,current["repairBatch"])
-        require(read(safe(repo,EXECUTION_FILE)) == execution and
-                all(record is None or record.get("fieldExecutionR344") == execution for record in (identity_record,build)),
-                "FIELD_EXECUTION_RECEIPT_BINDING")
+        # execution_binding independently validates the inherited policy and signed final ledger.
+        inherited = read(safe(repo,EXECUTION_FILE))
+        records = [item for item in (identity_record,build) if item is not None]
+        if execution.get("schema") == "STARCORE_FIELD_293_STARTUP_REPAIR_1":
+            require(inherited.get("schema") == "R344_STRICT_EXECUTION_BINDING_4"
+                    and execution == read(safe(repo,"release/vivo293_repair.json"))
+                    and all(item.get("postDeliveryRepair") == execution and
+                            ("fieldExecutionR344" not in item or item["fieldExecutionR344"] == inherited)
+                            for item in records), "FIELD_POST_DELIVERY_RECEIPT_BINDING")
+        else:
+            require(inherited == execution and
+                    all(item.get("fieldExecutionR344") == execution and "postDeliveryRepair" not in item
+                        for item in records), "FIELD_EXECUTION_RECEIPT_BINDING")
+    if (repo/"release/repair_wave.txt").is_file():
+        expected = bind_wave(repo, attach_execution(repo, dict(fieldRepair211=current,
+            source_commit=source, source_tree=tree, source_dirty=False)))["repairWaveR344"]
+        require(all(record is None or record.get("repairWaveR344")==expected
+                    for record in (identity_record,build)), "R24_RECEIPT_MISMATCH")
     return current
 
 
@@ -352,10 +373,17 @@ if __name__ == "__main__":
     from verify_plan_binding import write_json
     parser = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--inspection", action="store_true")
     args, original_args = parser.parse_known_args()
     root = Path(__file__).resolve().parents[2]
     result = subprocess.check_output([sys.executable,"-B",str(root/"tools/r33/verify_plan_binding.py"),*original_args])
     doc = attach_execution(root,json.loads(result))
+    if args.inspection:
+        require(doc["source_dirty"] is False,"INSPECTION_REQUIRES_COMMITTED_SOURCE")
+        doc["inspectionOnly"] = {"wave":(root/"release/repair_wave.txt").read_text().strip(),
+                                 "applicationId":"com.starcore.research.r13.inspection","publishable":False}
+    else:
+        doc = bind_wave(root, doc)
     if args.out:
         write_json(args.out, doc)
     else:

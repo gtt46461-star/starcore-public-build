@@ -40,7 +40,8 @@ def public_error(error, phase):
 def build_identity(repo, *args, **kwargs):
     record = binding.identity(repo, *args, **kwargs)
     if (repo/"release/field211_execution_policy.json").exists():
-        return binding.release_owner(repo,"r344").attach_execution(repo,record)
+        owner = binding.release_owner(repo,"r344")
+        return owner.bind_wave(repo,owner.attach_execution(repo,record))
     return record
 
 
@@ -100,8 +101,9 @@ def main():
                             series+'PlanCommit':current['planCommit'], series+'Batch':current['batch']})
     if field211 := before.get('fieldRepair211'):
         receipt['fieldRepair211'] = field211
-    if repair := before.get('postDeliveryRepair'):
-        receipt['postDeliveryRepair'] = repair
+    for key in ("postDeliveryRepair", "repairWaveR344"):
+        if key in before:
+            receipt[key] = before[key]
     if execution := before.get('fieldExecutionR344'):
         receipt['fieldExecutionR344'] = execution
     if field := before.get('fieldRepair173'):

@@ -225,6 +225,7 @@ def validate_pair(manifest, old, new, *, current_installed=None, expected_instal
 
 def embedded(apk,identity):
     with zipfile.ZipFile(apk) as z:
+        require(len(set(z.namelist()))==len(z.namelist()),'DUPLICATE_APK_MEMBER')
         old=json.loads(z.read('assets/diagnostics/build-identity-r31.json'))
         current=json.loads(z.read('assets/diagnostics/build-identity-r334.json'))
         for series in ('r34', 'r341', 'r342'):
@@ -375,6 +376,9 @@ def main():
         receipt['fieldEngineeringEvidence'] = field_evidence
         receipt['engineeringAcceptance'] = 'FIELD173_CURRENT_BATCH_ENGINEERING_PASSED_DEVICE_NATURAL_NOT_INFERRED'
     if current211:
+        for key in ("postDeliveryRepair", "repairWaveR344"):
+            if key in identity:
+                receipt[key] = identity[key]
         if execution := identity.get("fieldExecutionR344"):
             receipt["fieldExecutionR344"] = execution
         receipt.update(fieldRepair211=current211, fieldEngineeringEvidence=field_evidence,

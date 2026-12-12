@@ -110,9 +110,19 @@ public final class ReportPublicationCP12 {
  public static long prepareSingleZip(File job,File archive,String id,String manifestHash,boolean complete,boolean checks,boolean passed,ReportNativeCP4.Control control)throws Exception{
   if(!manifestHash.equals(ReportArchiveCP4.hash(new File(archive,"manifest.jsonl"),control)))throw new IOException("REPORT_DELIVERY_MANIFEST_CHANGED");
   File delivery=new File(job,"delivery");if(!delivery.isDirectory()&&!delivery.mkdir())throw new IOException("REPORT_DELIVERY_DIRECTORY");
+  if(new File(job,"published.json").exists())throw new IOException("REPORT_PUBLISHED_IMMUTABLE");
+  ReportJobJournalCP12.Job frozen=ReportJobJournalCP12.Job.parse(ReportJobJournalCP12.readAtomic(new File(job,"job.json"),65536));
+  if(!id.equals(frozen.jobId))throw new IOException("REPORT_DELIVERY_JOB_CHANGED");
   File zip=new File(delivery,"STARCORE_FULL_REPORT.zip");ReportArchiveVerifierCP12.writeZip(archive,zip,ReportArchiveVerifierCP12.nativeDecoder(4*MiB),control);
   JSONObject index=new JSONObject();index.put("format","SCREPORT_SINGLE_ZIP_R992");index.put("jobId",id);index.put("manifestSha256",manifestHash);index.put("evidenceComplete",complete);index.put("checksComplete",checks);index.put("allChecksPassed",passed);
   JSONObject row=new JSONObject();row.put("name",zip.getName());row.put("path","delivery/"+zip.getName());row.put("bytes",zip.length());row.put("sha256",ReportArchiveCP4.hash(zip,control));row.put("kind","SINGLE_ZIP");JSONArray files=new JSONArray();files.put(row);index.put("files",files);index.put("totalVolumeBytes",zip.length());
+  index.put("exportR24",new JSONObject()
+      .put("sourceCommit",BuildConfig.SOURCE_COMMIT_R26).put("sourceTree",BuildConfig.SOURCE_TREE_R31)
+      .put("versionCode",BuildConfig.VERSION_CODE).put("release",frozen.releaseHash)
+      .put("snapshotSha256",frozen.snapshotSha).put("snapshotWallMs",frozen.snapshotWallMs)
+      .put("requestedAt",frozen.createdWallMs).put("zipVerifiedWallMs",System.currentTimeMillis())
+      .put("zipVerifiedMonoMs",android.os.SystemClock.elapsedRealtime())
+      .put("exportProcess",ProcessBootIdentityR906.id()).put("scope","EXPORTER_ONLY_NOT_FETCH_SERVICE"));
   ReportJobJournalCP12.writeAtomic(new File(delivery,"index.json"),index.toString());return zip.length();
  }
  /** R30 default: one ordinary ZIP up to 20MiB, otherwise ordered byte parts of that verified ZIP.

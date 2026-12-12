@@ -72,6 +72,7 @@ public final class ReportObjectIndexR30 {
             if (samples != null) stages.put("trained", samples.longValue() > 0);
             stages.put("trainingScope","AtomNet persisted numerical training-sample count in the captured model source.");
         }
+        stages.put("evidenceR24",CapabilityReportR24.describe(id,row,runtime,counters));
         return stages;
     }
 

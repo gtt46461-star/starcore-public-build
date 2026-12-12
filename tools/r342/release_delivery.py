@@ -37,6 +37,9 @@ def inspect_candidate(candidate, source, stage, run_id, sdk):
     if current211:
         owner211 = field_contract.binding.release_owner(ROOT, 'r344')
         owner211.bound(ROOT, identity_record=identity, build=build)
+        for key in ("postDeliveryRepair","repairWaveR344","fieldExecutionR344"):
+            require((key in identity)==(key in report) and report.get(key)==identity.get(key),
+                    "FIELD_WAVE_DELIVERY_MISMATCH:"+key)
         if execution := identity.get("fieldExecutionR344"):
             require(report.get("fieldExecutionR344") == execution, "FIELD_EXECUTION_DELIVERY_IDENTITY")
         require(report.get('fieldRepair211') == current211 and
@@ -134,6 +137,9 @@ def inspect_candidate(candidate, source, stage, run_id, sdk):
     if current211:
         if execution := identity.get("fieldExecutionR344"):
             result["fieldExecutionR344"] = execution
+        for key in ("postDeliveryRepair", "repairWaveR344"):
+            if key in identity:
+                result[key] = identity[key]
         result.update(fieldRepair211=current211, fieldEngineeringEvidence=field_evidence,
                       planCommit=current211['planCommit'], planSha256=current211['planSha256'],
                       repairBatch=current211['repairBatch'], transportStage=stage)

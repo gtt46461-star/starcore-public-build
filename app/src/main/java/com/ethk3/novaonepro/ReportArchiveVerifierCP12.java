@@ -109,7 +109,8 @@ public final class ReportArchiveVerifierCP12 {
         }
         // Read every byte back, including each entry CRC, before publishing the new ZIP.
         try(java.util.zip.ZipInputStream input=new java.util.zip.ZipInputStream(new FileInputStream(partial))){byte[] buffer=new byte[32768];while(input.getNextEntry()!=null){int n;while((n=input.read(buffer))!=-1)checkpoint(control);input.closeEntry();}}
-        if(destination.exists()&&!destination.delete())throw fail("REPORT_ZIP_REPLACE");
+        // POSIX rename replaces atomically. Never unlink a successful export before replacement.
+        ReportZipR24.verify(partial, inside(archive,"manifest.jsonl"), () -> control.shouldContinue());
         if(!partial.renameTo(destination))throw fail("REPORT_ZIP_RENAME");
     }
     private static final class CountingDigest extends OutputStream {

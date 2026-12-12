@@ -6,12 +6,12 @@
   "controlled_changes": [
     {
       "after_role": "BUILD_CONTRACT",
-      "after_sha256": "664acb26759e9bfe7d82cbfae4d13b248eec6cb6e1e2fa0f898bef17762620aa",
+      "after_sha256": "c2774517c325e1b3ca8d6164e3cb9edbd5deaec8ac3e7028ee2905780035e961",
       "before_role": "BUILD_CONTRACT",
       "before_sha256": "944d1d5d69f441246328258271546dfce78fa6f2ad91c2ba71717b95db886cc2",
       "path": "app/build.gradle",
-      "rationale": "CTRL-04 binds the external policy to build identity. B01-CTRL-02 keeps the product lint detector active with only the pinned wrapper path excepted.",
-      "reviewer": "STARCORE B01 REV4"
+      "rationale": "REV24 W01 Validate wave against clean Git and separate test builds. Read central directory before atomic report promotion. Preserve capability source gaps.",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "PRESENTATION",
@@ -1176,12 +1176,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "870cdd9a663daba6a4c3cde2034f878d1cb94b92a3f4deb0785cace60f21b7c4",
+      "after_sha256": "fb0086d94379724fb00dbf5a93df62f9e9a31ebc336e0d27a81fbb98c42b886b",
       "before_role": "NUMERIC",
       "before_sha256": "5236f4dccf69d89bede6b690a5dea84da113d1ac8db3f7c2a051194a82812449",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportArchiveVerifierCP12.java",
-      "rationale": "Measure active reservation scopes and real filesystem free space; preserve whole-application diagnostics separately. Grow known attachment staging and archive promises before copying, and verify every volume. After a durable resource wait, schedule the same foreground report only after the journal lease closes, with OS-alarm fallback across process death.",
-      "reviewer": "Codex R33.5 vivo field repair"
+      "rationale": "REV24 W01 Validate wave against clean Git and separate test builds. Read central directory before atomic report promotion. Preserve capability source gaps.",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -1347,12 +1347,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "17fdf19109669ccf76ff01d69fc8e2488ce42496725c9c610e6346469b583aff",
+      "after_sha256": "4b024ab5adaf9d9802004a90a92ef6c041224cb4bbd47916cdc575f0fdccf201",
       "before_role": "NUMERIC",
       "before_sha256": "89361bf6c0e1ace0627bf596a4f5c3ca824886afd5fc538184f63cd2980eecda",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java",
-      "rationale": "R344-009 proves workspace custody and publication coverage under the existing shared delivery lease.",
-      "reviewer": "STARCORE B02 REV4"
+      "rationale": "REV24 W01 Validate wave against clean Git and separate test builds. Read central directory before atomic report promotion. Preserve capability source gaps.",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -1443,6 +1443,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportTextCP12.java",
       "rationale": "Reopen the original content-addressed rendered member before reusing its bytes and hash in the original report.",
       "reviewer": "STARCORE R34.4 B01 report owner review"
+    },
+    {
+      "after_role": "PRESENTATION",
+      "after_sha256": "929eb8678f9706d730f3abb3b5480cd552dda5260e758e51169a70dc697a7e41",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportZipR24.java",
+      "rationale": "REV24 W01 Validate wave against clean Git and separate test builds. Read central directory before atomic report promotion. Preserve capability source gaps.",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -3045,6 +3054,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CapabilityRegistryStoreR30.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "PRESENTATION",
+      "after_sha256": "d33d7c6e23210f1da911a3d73a8dbf9b2b2341a99f804903cd76085449f65ae4",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CapabilityReportR24.java",
+      "rationale": "REV24 W01 Validate wave against clean Git and separate test builds. Read central directory before atomic report promotion. Preserve capability source gaps.",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -5541,12 +5559,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ad8d2847a3e28fc8666a10adb0819f10517e61493b1d70591596c3290c037a79",
+      "after_sha256": "ff3cc5d37c92a72781f671972cd718b338f1b1e84898d6e2ba972a8817ff59ea",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportObjectIndexR30.java",
-      "rationale": "Original object index distinguishes real produced, consumed, applied and rendered evidence; preserve its existing conservative numeric role. R344-035 project independent runtime evidence for each named capability without granting natural effectiveness.",
-      "reviewer": "STARCORE B07 REV4"
+      "rationale": "REV24 W01 Validate wave against clean Git and separate test builds. Read central directory before atomic report promotion. Preserve capability source gaps.",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "PRESENTATION",
@@ -5586,12 +5604,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7619de53525da6508890383d785feab5c1638fab15f3183272da34f577640751",
+      "after_sha256": "76a4cc4365b4352bc76b5859977f5981cda89bdbe68d9b5de5933db5fe4e9a62",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
-      "rationale": "R344-022 carries the independently pinned main-writer scope into the existing report content reader.",
-      "reviewer": "STARCORE B04 REV4"
+      "rationale": "REV24 W01 Validate wave against clean Git and separate test builds. Read central directory before atomic report promotion. Preserve capability source gaps.",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6890,7 +6908,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "f2a078b244c1f835a316860cbdf1159ee087c33bd3df41113f00a643b3098995",
+  "current_controlled_roles_sha256": "b8a297a51b276a571b9c8f1167d48cd1eccf4f5bf77850d8cf320616e5a148fd",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -10390,11 +10408,23 @@
       "rationale": "Explicitly classified production source/build input for SU1. Presentation and provenance carry no prediction-quality authority.",
       "reviewer": "Codex SU1 source integration",
       "role": "BUILD_CONTRACT"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportZipR24.java",
+      "rationale": "REV24 W01 Validate wave against clean Git and separate test builds. Read central directory before atomic report promotion. Preserve capability source gaps.",
+      "reviewer": "Codex REV24",
+      "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CapabilityReportR24.java",
+      "rationale": "REV24 W01 Validate wave against clean Git and separate test builds. Read central directory before atomic report promotion. Preserve capability source gaps.",
+      "reviewer": "Codex REV24",
+      "role": "PRESENTATION"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "066e68d27a42bc883ea6399abc1e7662e8dad7d549132d553ca20f7b2470d6b0",
+  "reviewed_input_provenance_sha256": "17969ec1914f203622ebef80071b99994af47a72ca41406885e7bb287224ecf3",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

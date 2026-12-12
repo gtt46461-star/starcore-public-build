@@ -68,6 +68,9 @@ def collect(candidate,output,series='R34.1'):
                 raise ValueError('FIELD211_DOWNLOAD_READBACK_BINDING')
             if "fieldExecutionR344" in candidate:
                 result["fieldExecutionR344"] = candidate["fieldExecutionR344"]
+            for key in ("postDeliveryRepair", "repairWaveR344"):
+                if key in candidate:
+                    result[key] = candidate[key]
             result.update({key:candidate[key] for key in ('fieldRepair211','repairBatch','transportStage','fieldEngineeringEvidence')})
         if field := candidate.get('fieldRepair173'):
             if (field.get('sourceCommit') != candidate['sourceCommit']
