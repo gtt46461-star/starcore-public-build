@@ -108,7 +108,14 @@ public final class ResearchPredrawCaptureR923 {
                 throw yielded;
             } catch (RuntimeException failure) {
                 store.setState("r958_extension_predraw_error",target+"|"+boundedFailure(failure));
+                if (!ResearchLearningContinuityR912.legacyEnabled(store.readable())) throw failure;
             }
+        }
+        if (!ResearchLearningContinuityR912.legacyEnabled(store.readable())) {
+            String status=com.ethk3.novaonepro.r952.ResearchDirectorR952.hasPendingCapture(store,target)
+                    ?"YIELD_CP12_CAPTURE_PENDING":"CP12_CAPTURE_REVIEWED";
+            return publish(store,new Result(!status.startsWith("YIELD"),target,status,"SUSPENDED",
+                    reservedEvaluations+frozenEvaluations,0,0,"SUSPENDED",TimeSourceR811.monoNowMs()-started));
         }
         GlobalResearchScheduleR932.prepareExecutionFirst(store,target,snapshot.recordHash);
         long acceptedBudget = Math.max(500L, Math.min(MAX_TOTAL_BUDGET_MS, budgetMs));

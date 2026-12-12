@@ -6,11 +6,11 @@
   "controlled_changes": [
     {
       "after_role": "BUILD_CONTRACT",
-      "after_sha256": "ecb73643f23efa44285699e8c82862c3bf48613bb2645c5c64edba961a69c031",
+      "after_sha256": "2c59a27f76d9dc15cf1d2a320412593811020f7dd5b4fe68be4c986c4fd3bb5d",
       "before_role": "BUILD_CONTRACT",
       "before_sha256": "944d1d5d69f441246328258271546dfce78fa6f2ad91c2ba71717b95db886cc2",
       "path": "app/build.gradle",
-      "rationale": "REV24 W04 Fence per-candidate replays, restore missing derived events and reopen rolling and SU1 receipts",
+      "rationale": "REV24 W04 Reconcile R906 outbox and mirror work with legacy off, export real retry fields, share Android parity harness",
       "reviewer": "Codex REV24"
     },
     {
@@ -1490,6 +1490,15 @@
       "reviewer": "STARCORE R34.3-173 construction correction R343-017"
     },
     {
+      "after_role": "NUMERIC",
+      "after_sha256": "ee74d1f9d1485eba91db57053d02396ab43f3b7a8435bb32bea9b87591092db9",
+      "before_role": "NUMERIC",
+      "before_sha256": "ae54aa5679b31d21165edbc4ea3befb874c9d22012d7e25ba1c9c55ced8cdbc1",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchCompactLabelR906.java",
+      "rationale": "REV24 W04 Reconcile R906 outbox and mirror work with legacy off, export real retry fields, share Android parity harness",
+      "reviewer": "Codex REV24"
+    },
+    {
       "after_role": "PRESENTATION",
       "after_sha256": "24019779c8dc7783beb9191bba5e04e0f3a3eca91f1a1e9c51f5e89103a38d5e",
       "before_role": "PRESENTATION",
@@ -1545,11 +1554,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "cf2166608a68db4aabe92cd3d6cb8f5d513f5588c2dffd2f1039131199641153",
+      "after_sha256": "d88635f3da12cfad1a80d038fe807596b9d875892ab5a922152d89125767801f",
       "before_role": "NUMERIC",
       "before_sha256": "a5798f5119e48eae96eec9f690857eaabbb74f1b7ef413f086a2e68c85505692",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchLearningContinuityR912.java",
-      "rationale": "REV24 W04 Fence per-candidate replays, restore missing derived events and reopen rolling and SU1 receipts",
+      "rationale": "REV24 W04 Reconcile R906 outbox and mirror work with legacy off, export real retry fields, share Android parity harness",
       "reviewer": "Codex REV24"
     },
     {
@@ -1581,6 +1590,24 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "f6cd3f8a74e6de7d660517acc1be3e38357c629d9dcb904bafe41ac73a444994",
+      "before_role": "NUMERIC",
+      "before_sha256": "fb7eee3f3f9fa13835ca4003d17e9df7aa73e7a386fd3446b95fb7ce7cedc07b",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchOrchestratorR906.java",
+      "rationale": "REV24 W04 Reconcile R906 outbox and mirror work with legacy off, export real retry fields, share Android parity harness",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "7b7485fb7f08b49932184612bad92dab2087e940099f57abea80aea3244d8230",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchOutboxDrainR906.java",
+      "rationale": "REV24 W04 Reconcile R906 outbox and mirror work with legacy off, export real retry fields, share Android parity harness",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "4305f546335dbc4fc4f139a2f85d29f0d2a52e987fe65995d2decdfee74859db",
       "before_role": "NUMERIC",
       "before_sha256": "053f20a1e7850a386f25c22ceeb5f1e38662ad183e7cf5da40781db10da03084",
@@ -1590,12 +1617,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b9ea01e91b6aecd1efbd203b13ca763327202e5d394ba1066735b34baffe9e12",
+      "after_sha256": "0979ccca9198ef65eb3f3946a33511d538a9a756ee694e33bfd02d9f0fbebc7f",
       "before_role": "NUMERIC",
       "before_sha256": "522617a3fef5abbf716b7993a55407c1f623422b924820423c426c071b222781",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchPredrawCaptureR923.java",
-      "rationale": "Attach terminal missing-probe evidence at the existing post-deadline owner boundary without generating a prediction or influencing the mainline.",
-      "reviewer": "STARCORE R34.2 B08 source review"
+      "rationale": "REV24 W04 Reconcile R906 outbox and mirror work with legacy off, export real retry fields, share Android parity harness",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -1965,6 +1992,24 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/SettlementExecutionGateR819.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "b4037e8ac5e725a274a9954ae6a66f911cb2116a01d56a886b014bf126c62ab7",
+      "before_role": "NUMERIC",
+      "before_sha256": "d8b0334ceda16e13686075184f692bd1e3099c0e8750b5d2e939bd3aad0b9c8c",
+      "path": "app/src/main/java/com/ethk3/novaonepro/SettlementOutboxR906.java",
+      "rationale": "REV24 W04 Reconcile R906 outbox and mirror work with legacy off, export real retry fields, share Android parity harness",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "c07f21bb3e86a0e05f1f0ba5db05734de8333feca52a8df719cabda6124ba6f5",
+      "before_role": "NUMERIC",
+      "before_sha256": "22bbfc4b348df23872332afa5d037a2c586a69b633b2cdc9700be9ecd7fc3f35",
+      "path": "app/src/main/java/com/ethk3/novaonepro/SettlementPostCommitSidecarR909.java",
+      "rationale": "REV24 W04 Reconcile R906 outbox and mirror work with legacy off, export real retry fields, share Android parity harness",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -5640,11 +5685,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "76a4cc4365b4352bc76b5859977f5981cda89bdbe68d9b5de5933db5fe4e9a62",
+      "after_sha256": "961102b192962d439861d023166cd3707e3929a1fd16c749099df5ec03031672",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
-      "rationale": "REV24 W01 Validate wave against clean Git and separate test builds. Read central directory before atomic report promotion. Preserve capability source gaps.",
+      "rationale": "REV24 W04 Reconcile R906 outbox and mirror work with legacy off, export real retry fields, share Android parity harness",
       "reviewer": "Codex REV24"
     },
     {
@@ -6944,7 +6989,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "cae0c10dbc7daef55c770989e9a89f87cba03b963563e40a9aafd8372f0c23fc",
+  "current_controlled_roles_sha256": "bfc5ba2dff290a6f3e07421f368573f1deb007f8b7eafe272d27b95e53f94a80",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -10468,11 +10513,17 @@
       "rationale": "REV24 W04 Record terminal obligations and recover four independent research sources with fenced backoff and verified matrix replay",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchOutboxDrainR906.java",
+      "rationale": "REV24 W04 Reconcile R906 outbox and mirror work with legacy off, export real retry fields, share Android parity harness",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "484f2929de442f68812cf304357fb3dd8f609ae566480f570fbd62fd21c2af33",
+  "reviewed_input_provenance_sha256": "9e21ea6297f9435f5d6882386d30090abe8b6358ea6742bf668d6c412c90b19f",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

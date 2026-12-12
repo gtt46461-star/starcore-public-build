@@ -32,6 +32,7 @@ public final class ResearchLearningContinuityR912 {
     static void ensureDesired(SQLiteDatabase db,String issue,boolean unservedDev,boolean unservedOutbox,boolean unservedCapture) {
         if(!db.inTransaction()||!TargetIssueResolver.isValid(issue))throw new IllegalArgumentException("R967_LANE_TRANSACTION_OR_ISSUE");
         ResearchTaskQueueR967.schema(db);
+        boolean legacy=legacyEnabled(db);
         // R971: two bounded reads, not 22 repetitions of insert/select/update on every pulse.
         java.util.Map<Integer,String[]> heads=new java.util.HashMap<Integer,String[]>();
         java.util.Map<String,String> activeTasks=new java.util.HashMap<String,String>();
@@ -43,12 +44,15 @@ public final class ResearchLearningContinuityR912 {
         }
         // An active task already owns this work, and a newer watermark is due anyway.
         // Do not re-scan its evidence queues while holding the scheduler claim transaction.
-        boolean windowDue=needsReopen(heads,activeTasks,6,issue)&&exists(db,FixedResearchWindowR932.WINDOW)&&FixedResearchWindowR932.hasRunnableWork(db);
+        boolean mirrorDue=needsReopen(heads,activeTasks,2,issue)&&SettlementPostCommitSidecarR909.currentGap(db,issue);
+        boolean feedbackDue=needsReopen(heads,activeTasks,3,issue)&&hasReadyFeedback(db);
+        boolean windowDue=legacy&&needsReopen(heads,activeTasks,6,issue)&&exists(db,FixedResearchWindowR932.WINDOW)&&FixedResearchWindowR932.hasRunnableWork(db);
         boolean foundationDue=needsReopen(heads,activeTasks,13,issue)&&hasUnfinishedFoundationCP12(db);
-        boolean publicationDue=needsReopen(heads,activeTasks,9,issue)&&exists(db,FixedResearchWindowR932.WINDOW)&&FixedWindowCertificatePublisherR932.hasRunnableWork(db);
-        boolean moduleDue=needsReopen(heads,activeTasks,7,issue)&&exists(db,DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB)&&ModuleAblationR932.hasRunnableWork(db);
+        boolean publicationDue=legacy&&needsReopen(heads,activeTasks,9,issue)&&exists(db,FixedResearchWindowR932.WINDOW)&&FixedWindowCertificatePublisherR932.hasRunnableWork(db);
+        boolean moduleDue=legacy&&needsReopen(heads,activeTasks,7,issue)&&exists(db,DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB)&&ModuleAblationR932.hasRunnableWork(db);
         long now=System.currentTimeMillis();
         for(int lane=0;lane<CONTINUITY_LANES;lane++) {
+            if(!allowed(legacy,lane))continue;
             String[] head=heads.get(lane);
             if(head==null){
                 db.execSQL("INSERT INTO "+ResearchTaskQueueR967.LANE+"(lane,desired_issue,updated_at) VALUES(?,?,?)",new Object[]{lane,issue,now});
@@ -61,7 +65,7 @@ public final class ResearchLearningContinuityR912 {
                 if(!active.equals(head[3]))db.execSQL("UPDATE "+ResearchTaskQueueR967.LANE+" SET active_task_id=? WHERE lane=?",new Object[]{active,lane});
                 continue;
             }
-            boolean due=served.compareTo(desired)<0||(lane==0&&unservedCapture)
+            boolean due=served.compareTo(desired)<0||(lane==2&&mirrorDue)||(lane==3&&feedbackDue)||(lane==0&&unservedCapture)
                     ||(lane==18&&unservedDev)||(lane==13&&unservedOutbox)
                     ||(lane==6&&windowDue)||(lane==9&&publicationDue)||(lane==7&&moduleDue)||(lane==13&&foundationDue);
             if(!due)continue;
@@ -84,6 +88,7 @@ public final class ResearchLearningContinuityR912 {
     }
     private static ResearchTaskQueueR967.Lease claimNext(SQLiteDatabase db,long now,
             boolean prioritizeTraining,boolean prioritizeCapture) {
+        boolean legacy=legacyEnabled(db);
         if(prioritizeCapture) {
             ResearchTaskQueueR967.Lease capture=ResearchTaskQueueR967.claimFor(
                     db,ResearchTaskQueueR967.MAINTENANCE,"lane:0",now);
@@ -110,6 +115,7 @@ public final class ResearchLearningContinuityR912 {
             if(next<0||next>=hotLanes.length)throw new IllegalStateException("R980_HOT_CURSOR_INVALID");
             for(int offset=0;offset<hotLanes.length;offset++) {
                 int index=(next+offset)%hotLanes.length;
+                if(!allowed(legacy,hotLanes[index]))continue;
                 ResearchTaskQueueR967.Lease hot=ResearchTaskQueueR967.claimFor(db,ResearchTaskQueueR967.MAINTENANCE,"lane:"+hotLanes[index],now);
                 if(hot!=null){
                     state(db,"r971_maintenance_turn","0");
@@ -142,6 +148,7 @@ public final class ResearchLearningContinuityR912 {
     }
 
     private static String readyMaintenanceCandidate(SQLiteDatabase db,int start,long now) {
+        boolean legacy=legacyEnabled(db);
         ResearchTaskQueueR967.reapExpiredOwnedCP4(db);
         String best=null;int bestDistance=CONTINUITY_LANES+1;
         String sql="SELECT t.candidate_id FROM "+ResearchTaskQueueR967.TABLE+" t WHERE "+ResearchTaskQueueR967.readyPredicate();
@@ -150,7 +157,7 @@ public final class ResearchLearningContinuityR912 {
                 String candidate=c.getString(0);
                 if(candidate==null||!candidate.startsWith("lane:"))continue;
                 int lane;try{lane=Integer.parseInt(candidate.substring(5));}catch(Exception invalid){continue;}
-                if(lane<0||lane>=CONTINUITY_LANES)continue;
+                if(!allowed(legacy,lane))continue;
                 int distance=(lane-start+CONTINUITY_LANES)%CONTINUITY_LANES;
                 if(distance<bestDistance){bestDistance=distance;best=candidate;if(distance==0)break;}
             }
@@ -237,13 +244,16 @@ public final class ResearchLearningContinuityR912 {
             String pending=store.getState("r48_draw_ingest_pending_issue","");
             if(TargetIssueResolver.isValid(pending)&&pending.compareTo(issue)>0)return true; // continue the existing worker until confirmed ingress is durable
             if(!exists(db,ResearchTaskQueueR967.LANE))return true;
-            try(Cursor c=db.rawQuery("SELECT 1 FROM "+ResearchTaskQueueR967.LANE+" WHERE desired_issue<? OR active_task_id<>'' OR served_issue<desired_issue LIMIT 1",new String[]{issue})){if(c.moveToFirst())return true;}
+            boolean legacy=legacyEnabled(db);
+            if(reviewed(db,issue,legacy)<laneCount(legacy))return true;
+            if(SettlementPostCommitSidecarR909.currentGap(db,issue)||hasReadyFeedback(db))return true;
+            if(exists(db,"r24_post_retry")&&com.ethk3.novaonepro.r952.PostQueueR24.nextWake(db)>0)return true;
+            if(!legacy)return !pendingCaptureTarget(store).isEmpty()||hasUnfinishedFoundationCP12(db)||pendingOnline(store);
             return (exists(db,FixedResearchWindowR932.WINDOW)&&FixedResearchWindowR932.hasRunnableWork(db))
                     ||(exists(db,FixedResearchWindowR932.WINDOW)&&FixedWindowCertificatePublisherR932.hasRunnableWork(db))
                     ||(exists(db,DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB)&&ModuleAblationR932.hasRunnableWork(db))
                     ||!pendingCaptureTarget(store).isEmpty()||hasUnfinishedFoundationCP12(db)
-                    ||pendingOnline(store)||ResearchDynamicBootstrapR922.hasUnservedTraining(store)
-                    ||(exists(db,"r24_post_retry")&&com.ethk3.novaonepro.r952.PostQueueR24.nextWake(db)>0);
+                    ||pendingOnline(store)||ResearchDynamicBootstrapR922.hasUnservedTraining(store);
         // A transient queue read failure cannot prove there is no durable work.
         // Retain the same delayed callback; nextContinuationDelayMs backs off on errors.
         }catch(Exception error){return true;}
@@ -262,7 +272,8 @@ public final class ResearchLearningContinuityR912 {
         }
         try {
             long now=System.currentTimeMillis();
-            try(Cursor c=store.readable().rawQuery("SELECT MIN(CASE WHEN status='RUNNING' THEN lease_until ELSE available_at END) FROM "+ResearchTaskQueueR967.TABLE+" WHERE kind='MAINTENANCE' AND status IN ('PENDING','YIELDED','WAIT_INPUT','RUNNING')",null)) {
+            boolean legacy=legacyEnabled(store.readable());
+            try(Cursor c=store.readable().rawQuery("SELECT MIN(CASE WHEN status='RUNNING' THEN lease_until ELSE available_at END) FROM "+ResearchTaskQueueR967.TABLE+" WHERE kind='MAINTENANCE' AND status IN ('PENDING','YIELDED','WAIT_INPUT','RUNNING')"+laneFilter(legacy,true),null)) {
                 if(c.moveToFirst()&&!c.isNull(0))return Math.max(50L,Math.min(2000L,c.getLong(0)-now));
             }
             SQLiteDatabase db=store.readable();
@@ -276,9 +287,54 @@ public final class ResearchLearningContinuityR912 {
     /** R27-046: old 22-lane scheduling stays on (parallel observation, default "1") until the switch is set to "0"
      * after ≥1440 periods of side-by-side R27 operation; old tables stay readable either way. */
     public static final String R27_LEGACY_SWITCH="r27_legacy_research_enabled";
+    // The switch controls obsolete research work only. A stopped service never enters
+    // here. This policy never starts workers, changes settings or authorizes execution.
+    private static final int[] SHARED={0,2,3,13};
+    static boolean allowed(boolean legacy,int lane){
+        if(lane<0||lane>=CONTINUITY_LANES)return false;
+        if(legacy)return true;
+        for(int id:SHARED)if(id==lane)return true;
+        return false;
+    }
+    static int laneCount(boolean legacy){return legacy?CONTINUITY_LANES:SHARED.length;}
+    static String laneFilter(boolean legacy,boolean tasks){
+        StringBuilder ids=new StringBuilder();
+        for(int lane=0;lane<CONTINUITY_LANES;lane++)if(allowed(legacy,lane)){
+            if(ids.length()>0)ids.append(',');
+            if(tasks)ids.append("'lane:").append(lane).append("'");
+            else ids.append(lane);
+        }
+        return (tasks?" AND candidate_id IN (":" AND lane IN (")+ids+")";
+    }
+    // A closure can be committed after lane 3 already reviewed this draw. Reopen
+    // using the W04 eligibility domain without promoting a pending deferred job.
+    private static boolean hasReadyFeedback(SQLiteDatabase db){
+        if(!exists(db,DbHelper.TABLE_R906_SETTLEMENT_OUTBOX)||!exists(db,DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB))return false;
+        String now=Long.toString(System.currentTimeMillis());
+        try(Cursor c=db.rawQuery("SELECT 1 FROM "+DbHelper.TABLE_R906_SETTLEMENT_OUTBOX+" e"
+                +" WHERE e.status IN ('PENDING','RETRY_WAIT') AND e.next_attempt_at<=? AND e.lease_until<=?"
+                +" AND e.lease_owner='' AND ((e.event_type='RESEARCH_COMPACT_LABEL' AND e.subject_id='PRODUCTION')"
+                +" OR (e.event_type='DEFERRED_ACTION_EVIDENCE' AND e.subject_id='1200_ACTION_SPACE'"
+                +" AND EXISTS(SELECT 1 FROM "+DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB
+                +" j WHERE j.target_issue=e.target_issue AND j.status='COMPLETED'))) LIMIT 1",new String[]{now,now})){
+            return c.moveToFirst();
+        }
+    }
+    private static int reviewed(SQLiteDatabase db,String issue,boolean legacy){
+        try(Cursor c=db.rawQuery("SELECT COUNT(*) FROM "+ResearchTaskQueueR967.LANE
+                +" WHERE served_issue>=? AND served_issue>=desired_issue AND active_task_id=''"+laneFilter(legacy,false),
+                new String[]{issue})){return c.moveToFirst()?c.getInt(0):0;}
+    }
+    static String switchToken(SQLiteDatabase db){
+        try(Cursor c=db.rawQuery("SELECT state_value,updated_at,rowid FROM "+DbHelper.TABLE_APP_STATE
+                +" WHERE state_key=?",new String[]{R27_LEGACY_SWITCH})){
+            return c.moveToFirst()?c.getString(0)+"|"+c.getLong(1)+"|"+c.getLong(2):"1|default";
+        }
+    }
+    static boolean legacyEnabled(SQLiteDatabase db){return switchToken(db).startsWith("1|");}
+
     public static Result pulseWithinR927(final DbStore store,long budgetMs) {
         if(store==null)return Result.fail("STORE_NULL");
-        if("0".equals(store.getState(R27_LEGACY_SWITCH,"1")))return Result.fail("R27_LEGACY_RESEARCH_RETIRED_BY_SWITCH");
         if(RealtimePressureGateR811.hasActiveCriticalWork()||SettlementExecutionGateR819.isActive())return Result.fail("YIELD_P0_PRESSURE");
         long started=TimeSourceR811.monoNowMs();
         try {
@@ -286,7 +342,9 @@ public final class ResearchLearningContinuityR912 {
             // Both callers use this lane's pressure and SQL admission boundary.
             ResearchRuntimeSqlGateR911.Report gate = ResearchRuntimeSqlGateR911.verifyAndPublish(store);
             if (!gate.passed) return Result.fail("WAITING_CP12_SQL_CONTRACT:" + gate.detail);
-            final boolean dev=ResearchDynamicBootstrapR922.hasUnservedTraining(store),online=pendingOnline(store);
+            final String token=switchToken(store.readable());
+            final boolean legacy=token.startsWith("1|");
+            final boolean dev=legacy&&ResearchDynamicBootstrapR922.hasUnservedTraining(store),online=pendingOnline(store);
             // The canonical snapshot may commit after lane 0 served this same draw.
             // Reopen only for a durable, still-unserved target and share time with learning.
             final String captureTarget=pendingCaptureTarget(store);
@@ -294,21 +352,24 @@ public final class ResearchLearningContinuityR912 {
             final boolean captureFirst=captureDue&&ResearchCaptureQueueR946.claimCapturePriority(store,captureTarget);
             final ResearchTaskQueueR967.Lease task=store.coordinatorR36().runAtomicWrite("R967_LANE_CLAIM",new DatabaseCoordinator.WriteCallable<ResearchTaskQueueR967.Lease>() {
                 public ResearchTaskQueueR967.Lease call(SQLiteDatabase db) {
+                    if(!token.equals(switchToken(db)))return null;
                     ensureDesired(db,issue,dev,online,captureDue);
-                    return claimNext(db,System.currentTimeMillis(),online||dev||hasLabelLane(db),captureFirst);
+                    return claimNext(db,System.currentTimeMillis(),online||dev||(legacy&&hasLabelLane(db)),captureFirst);
                 }
             },null);
             if(task==null)return Result.fail("PERIOD_PENDING|NO_READY_LEASE|watermark="+issue);
             final int lane=Integer.parseInt(task.candidate.substring(5));
             long remaining=Math.min(Math.min(1000L,Math.max(1L,budgetMs))-Math.max(0L,TimeSourceR811.monoNowMs()-started),ResearchWorkBudgetR927.remainingMs());
             String outcome;
+            final SettlementPostCommitSidecarR909.Sweep pass=lane==2?new SettlementPostCommitSidecarR909.Sweep(issue,task.cursor):null;
             long laneSliceMs=0L;
-            if(remaining<=150)outcome="YIELD:CLAIM_SLICE_EXHAUSTED";
+            if(!allowed(legacy,lane)||!token.equals(switchToken(store.readable())))outcome="YIELD_SWITCH_CHANGED";
+            else if(remaining<=150)outcome="YIELD:CLAIM_SLICE_EXHAUSTED";
             else {
                 long slice=Math.min(lane==0||lane==1||lane==6||lane==13||lane==14||lane==17||lane==18?850L:350L,remaining-150);
                 laneSliceMs=slice;
                 ResearchWorkBudgetR927.Scope child=ResearchWorkBudgetR927.enter(slice);
-                try{outcome=runLane(store,lane,slice);}
+                try{outcome=runLane(store,lane,slice,pass);}
                 catch(ResearchWorkBudgetR927.Yield y){outcome="YIELD:"+y.getMessage();}
                 catch(RuntimeResourceAuditR927.BudgetExceeded y){outcome="YIELD:"+y.getMessage();}
                 catch(Exception e){outcome="ERROR:"+e.getClass().getSimpleName()+":"+e.getMessage();}
@@ -326,14 +387,19 @@ public final class ResearchLearningContinuityR912 {
                     &&hasIncompleteCatalogsCP12(store.readable())?50L:250L;
             Boolean receipt=ResearchWorkBudgetR927.finishLeaseReceiptR66(() -> store.coordinatorR36().runAtomicWrite("R967_LANE_RECEIPT",new DatabaseCoordinator.WriteCallable<Boolean>() {
                 public Boolean call(SQLiteDatabase db) {
+                    if(!token.equals(switchToken(db))){
+                        ResearchTaskQueueR967.yield(db,task,task.cursor,"YIELD_SWITCH_CHANGED",250L);
+                        return Boolean.FALSE;
+                    }
                     if(terminal){reviewCommitted(db,task,detail);return Boolean.TRUE;}
-                    return Boolean.valueOf(ResearchTaskQueueR967.yield(db,task,task.cursor,detail,retryDelay));
+                    return Boolean.valueOf(ResearchTaskQueueR967.yield(db,task,pass==null?task.cursor:pass.cursor,
+                            detail,pass==null?retryDelay:Math.max(retryDelay,pass.delay)));
                 }
             },null));
             if(!Boolean.TRUE.equals(receipt))return Result.fail("REVIEW_RECEIPT_DEFERRED|lane="+lane+"|"+detail);
             int reviewed=0;
-            try(Cursor c=store.readable().rawQuery("SELECT COUNT(*) FROM "+ResearchTaskQueueR967.LANE+" WHERE served_issue>=? AND active_task_id=''",new String[]{issue})){if(c.moveToFirst())reviewed=c.getInt(0);}
-            String status=(reviewed==CONTINUITY_LANES?"PERIOD_COMPLETE":"PERIOD_PENDING")+"|REVIEW_ONLY|watermark="+issue+"|taskWatermark="+task.issue+"|reviewedLanes="+reviewed+"/22|lane="+lane+"|outcome="+detail+"|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0";
+            reviewed=reviewed(store.readable(),issue,legacy);
+            String status=(reviewed==laneCount(legacy)?(legacy?"PERIOD_COMPLETE":"SHARED_REVIEW_COMPLETE"):"PERIOD_PENDING")+"|REVIEW_ONLY|watermark="+issue+"|taskWatermark="+task.issue+"|reviewedLanes="+reviewed+"/"+laneCount(legacy)+"|lane="+lane+"|outcome="+detail+"|numericEvidence=OWNER_RECEIPTS_ONLY|deviceTimingVerified=0";
             java.util.LinkedHashMap<String,String> states=new java.util.LinkedHashMap<String,String>();
             states.put("r912_research_continuity_status",status);
             states.put("r956_continuity_lane_summary",status);
@@ -355,16 +421,24 @@ public final class ResearchLearningContinuityR912 {
         if(!committed)throw new IllegalStateException("R967_OWNER_PROGRESS_COMMIT_FAILED");
     }
 
-    private static String runLane(DbStore store,int lane,long slice) {
+    private static String runLane(DbStore store,int lane,long slice,SettlementPostCommitSidecarR909.Sweep pass) {
         // R977: a critical owner may start after the outer scheduler's pressure check.
         // A void worker's early return must not become a successful review receipt.
         if(store==null)return "ERROR:STORE_NULL";
         if(RealtimePressureGateR811.hasActiveCriticalWork()||SettlementExecutionGateR819.isActive())
             return "YIELD_P0_PRESSURE";
+        if(!legacyEnabled(store.readable())){
+            if(!allowed(false,lane))return "YIELD_SWITCH_CHANGED";
+            if(lane==2)return SettlementPostCommitSidecarR909.mirrorOnly(store,slice,pass);
+            if(lane==3){
+                ResearchOutboxDrainR906.Batch result=ResearchOutboxDrainR906.drain(store,TimeSourceR811.monoNowMs()+slice);
+                return (result.complete()?"FEEDBACK_ONLY":"YIELD_FEEDBACK_ONLY")+"|compact="+result.compact+"|"+result.detail();
+            }
+        }
         switch(lane) {
             case 0: return capturePendingPredraw(store,slice).status;
             case 1: return ResearchPredrawSettlementPumpR908.drainBatch(store,12,slice).status;
-            case 2: return "POSTCOMMIT_MIRRORED="+SettlementPostCommitSidecarR909.drain(store,8,slice);
+            case 2: return SettlementPostCommitSidecarR909.reviewMirrors(store,slice,pass,false);
             case 3: { ResearchOrchestratorR906.Result r=ResearchOrchestratorR906.pulse(store,slice);return r.success?r.status:"YIELD_OR_ERROR:"+r.status; }
             case 4: return "RETIRED_CP12_MODERN_TRAINING_OWNER";
             case 5: return "RETIRED_CP12_DIRECTOR_IMPORT_OWNER";
@@ -437,6 +511,10 @@ public final class ResearchLearningContinuityR912 {
     private static String pendingCaptureTarget(DbStore store) {
         // Use the canonical recovery predicate for both work admission and execution.
         String target=ResearchCaptureQueueR946.recover(store);
+        if(!legacyEnabled(store.readable())&&TargetIssueResolver.isValid(target)
+                &&target.equals(store.getState("r914_research_predraw_recovery_target",""))
+                &&store.getState("r914_research_predraw_recovery_status","").contains("|status=CP12_CAPTURE_REVIEWED|")
+                &&!com.ethk3.novaonepro.r952.ResearchDirectorR952.hasPendingCapture(store,target))return "";
         if(!TargetIssueResolver.isValid(target))return "";
         // A late upstream response can leave the exact draw absent past the cutoff.
         // Keep the recorded miss and wait for a new target instead of reopening it.

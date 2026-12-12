@@ -231,7 +231,7 @@ def prepareRawUpstreamAndroidTestHarness = tasks.register('prepareRawUpstreamAnd
 }
 android.sourceSets.androidTest.java.srcDir(layout.buildDirectory.dir('generated/source/androidTestParity'))
 // Both lint models and lint analysis read this generated source directory directly.
-tasks.matching { it.name == 'compileDebugAndroidTestJavaWithJavac' || it.name == 'compileReleaseAndroidTestJavaWithJavac' || (it.name.contains('AndroidTest') && (it.name.startsWith('lint') || it.name.endsWith('LintModel'))) }.configureEach {
+tasks.matching { it.name in ['compileDebugAndroidTestJavaWithJavac','compileReleaseAndroidTestJavaWithJavac','compileInspectionAndroidTestJavaWithJavac'] || (it.name.contains('AndroidTest') && (it.name.startsWith('lint') || it.name.endsWith('LintModel'))) }.configureEach {
     dependsOn prepareRawUpstreamAndroidTestHarness
 }
 
