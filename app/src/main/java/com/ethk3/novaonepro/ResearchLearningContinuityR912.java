@@ -206,6 +206,7 @@ public final class ResearchLearningContinuityR912 {
                 &&exists(db,"r958_frozen_predraw")&&exists(db,"research_bound_source_r80")
                 &&exists(db,"r80_probe_forecast")&&exists(db,"r80_probe_label")&&exists(db,"r952_matrix_feedback")
                 &&com.ethk3.novaonepro.r952.PostQueueR24.ready(db))return true;
+        if(ProfileBridgeR24.head(db,System.currentTimeMillis())!=null)return true;
         // R971: "pending" means unfinished durable work, not merely READY at this millisecond.
         // The old readiness-only predicate let lane 13 commit its maintenance receipt while
         // RETRYABLE_FAILED / yielded post-train work was cooling down. That marked the lane served

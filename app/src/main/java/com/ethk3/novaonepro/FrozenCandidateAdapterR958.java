@@ -312,6 +312,7 @@ public final class FrozenCandidateAdapterR958 {
                 int actual=draw.getNumberAtPosition(c.getInt(1));int hit=actual==c.getInt(2)||actual==c.getInt(3)||actual==c.getInt(4)?1:0;
                 String label=V51ChecksumEngine.sha256("R958_EVAL_LABEL|"+c.getString(6)+'|'+settlement+'|'+actual);
                 db.execSQL("UPDATE "+PREDRAW+" SET settled=1,hit=?,label_hash=?,settlement_hash=? WHERE target_issue=? AND candidate_id=? AND settled=0",new Object[]{hit,label,settlement,draw.issue,id});n++;
+                ProfileBridgeR24.enqueue(db,id,draw.issue,c.getString(6),settlement,label);
             }
         }
         return n;

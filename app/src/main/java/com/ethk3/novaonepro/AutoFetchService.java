@@ -472,7 +472,6 @@ public final class AutoFetchService extends Service {
     private MicroWalkForwardEngine microWalkForwardEngine;
 
     private Object teacherMatrixEngine;
-    private Object deepLearningBridgeEngine;
 
     private Object preDrawFeatureEngine;
     private Object fullCandidateScanEngine;
@@ -1241,7 +1240,6 @@ public final class AutoFetchService extends Service {
         rollingCausalBacktestEngine = null;
         microWalkForwardEngine = null;
         teacherMatrixEngine = null;
-        deepLearningBridgeEngine = null;
         preDrawFeatureEngine = null;
         fullCandidateScanEngine = null;
         causalFactorMatrixEngine = null;
@@ -1727,8 +1725,6 @@ public final class AutoFetchService extends Service {
             if (!AppConfig.ENABLE_V51_TIANSHU || !AppConfig.V51_RUNTIME_LEGACY_HEAVY_ISOLATION) {
                 teacherMatrixEngine =
                         createOptionalEngine("com.ethk3.novaonepro.TeacherMatrixEngine");
-                deepLearningBridgeEngine =
-                        createOptionalEngine("com.ethk3.novaonepro.DeepLearningBridgeEngine");
 
                 preDrawFeatureEngine =
                         createOptionalEngine("com.ethk3.novaonepro.PreDrawFeatureEngine");
@@ -1769,7 +1765,6 @@ public final class AutoFetchService extends Service {
                 adaptiveLearningJudgeEngine = new AdaptiveLearningJudgeEngine();
             } else {
                 teacherMatrixEngine = null;
-                deepLearningBridgeEngine = null;
                 preDrawFeatureEngine = null;
                 fullCandidateScanEngine = null;
                 causalFactorMatrixEngine = null;
@@ -13730,10 +13725,8 @@ public final class AutoFetchService extends Service {
 
             setLearningState("IDLE", summary);
 
-            if (runLegacyMaintenance && !shouldDeferHeavyBackgroundNow()) {
-                runDeepLearningBridgeByReflection();
-            }
-
+            // R958 typed profile feedback belongs to the low-priority CP12
+            // settlement consumer. Background service completion has no profile effect.
             if (store != null) {
                 store.setState(
                         "service_core_summary",
@@ -15318,82 +15311,6 @@ public final class AutoFetchService extends Service {
         }
 
         return "后台学习完成：" + text;
-    }
-
-    private void runDeepLearningBridgeByReflection() {
-        if (deepLearningBridgeEngine == null || store == null) {
-            return;
-        }
-
-        if (shouldDeferHeavyBackgroundNow()) {
-            return;
-        }
-
-        Object result;
-
-        result =
-                invokeOptional(
-                        deepLearningBridgeEngine,
-                        "runOneBatch",
-                        new Class[] {DbStore.class},
-                        new Object[] {store});
-        if (result != REFLECTION_NO_METHOD) {
-            store.setState("deep_learning_bridge_summary", buildBridgeInvokeSummary(result));
-            return;
-        }
-
-        result =
-                invokeOptional(
-                        deepLearningBridgeEngine,
-                        "syncFromLearning",
-                        new Class[] {DbStore.class},
-                        new Object[] {store});
-        if (result != REFLECTION_NO_METHOD) {
-            store.setState("deep_learning_bridge_summary", buildBridgeInvokeSummary(result));
-            return;
-        }
-
-        result =
-                invokeOptional(
-                        deepLearningBridgeEngine,
-                        "tick",
-                        new Class[] {DbStore.class},
-                        new Object[] {store});
-        if (result != REFLECTION_NO_METHOD) {
-            store.setState("deep_learning_bridge_summary", buildBridgeInvokeSummary(result));
-            return;
-        }
-
-        result =
-                invokeOptional(
-                        deepLearningBridgeEngine, "runOneBatch", new Class[] {}, new Object[] {});
-        if (result != REFLECTION_NO_METHOD) {
-            store.setState("deep_learning_bridge_summary", buildBridgeInvokeSummary(result));
-            return;
-        }
-
-        result = invokeOptional(deepLearningBridgeEngine, "tick", new Class[] {}, new Object[] {});
-        if (result != REFLECTION_NO_METHOD) {
-            store.setState("deep_learning_bridge_summary", buildBridgeInvokeSummary(result));
-        }
-    }
-
-    private String buildBridgeInvokeSummary(Object result) {
-        if (result == null) {
-            return "深度学习桥接已同步";
-        }
-
-        String text = String.valueOf(result);
-
-        if (text == null || text.length() == 0) {
-            return "深度学习桥接已同步";
-        }
-
-        if (text.length() > 160) {
-            text = text.substring(0, 160);
-        }
-
-        return text;
     }
 
     private Object createOptionalEngine(String className) {

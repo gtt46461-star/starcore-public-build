@@ -61,6 +61,7 @@ public final class ResearchFeedbackCP12 {
     public static boolean drainOne(DbStore store,long deadlineNs) {
         if(store==null||store.readable().inTransaction())throw new IllegalArgumentException("RESEARCH_OUTSIDE_WRITER");
         check(deadlineNs);
+        if(ProfileBridgeR24.drain(store,deadlineNs))return true;
         if(drainResult(store,deadlineNs))return true;
         PreparedR24 prepared=nextSource(store,deadlineNs);
         if(prepared==null) {

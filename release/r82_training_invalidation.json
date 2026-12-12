@@ -159,11 +159,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "613b76997bf4df6fa6c168102d4fff7aabe66e6396c0955c50b4053e24ef5dc8",
+      "after_sha256": "d308245abae580b7b8b53282f76430b4d8ebe7960aecad153c31b306785dc329",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
-      "rationale": "REV24 W03 Fence a single original claim retry by durable generation and two clocks, align display and report settlement denominators",
+      "rationale": "REV24 W06 Remove five unsupported bridge invocations and attach the typed R958 frozen profile to a single replay-safe CP12 feedback writer",
       "reviewer": "Codex REV24"
     },
     {
@@ -456,11 +456,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "47824dc3c62db2f2187b140a4cbcd6cf7a63f3a94f206c8ef07a1a2ade9934c9",
+      "after_sha256": "11b432ffff87eb021aacb3cb34c6f48ad60921ab46e0754125eee89f89c66d3a",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W06 Bind the selected CP9 state to supervised single issue development and replay immutable prequential deliveries through the original TRAIN and freeze owners",
+      "rationale": "REV24 W06 Remove five unsupported bridge invocations and attach the typed R958 frozen profile to a single replay-safe CP12 feedback writer",
       "reviewer": "Codex REV24"
     },
     {
@@ -717,11 +717,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "06dc32c3c91bdb845b64e65a548451e84d164d29164c1143d672e590cac02282",
+      "after_sha256": "6aa7f3c24ff6ee740eb291944d0ff3d2afe58be4338bff15a64f672bb4259b3e",
       "before_role": "NUMERIC",
       "before_sha256": "08146210d792da914bf2431ae2277cd265dffb12df7a0d98285dd433b985db11",
       "path": "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java",
-      "rationale": "REV24 W06 Bind the selected CP9 state to supervised single issue development and replay immutable prequential deliveries through the original TRAIN and freeze owners",
+      "rationale": "REV24 W06 Remove five unsupported bridge invocations and attach the typed R958 frozen profile to a single replay-safe CP12 feedback writer",
       "reviewer": "Codex REV24"
     },
     {
@@ -1185,6 +1185,24 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "488490b52aab1ce229542d90369ad445515f4e4f995f938b9bb6a951a492c6b3",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ProfileBridgeR24.java",
+      "rationale": "REV24 W06 Remove five unsupported bridge invocations and attach the typed R958 frozen profile to a single replay-safe CP12 feedback writer",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "d1fc332f075b7abe3f86554613811b4371332602d9035fc32c4c576550bd34b1",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ProfileModelR24.java",
+      "rationale": "REV24 W06 Remove five unsupported bridge invocations and attach the typed R958 frozen profile to a single replay-safe CP12 feedback writer",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "2163d6a76b0c6eb9d9e713daa3874d2ddc96825bd614ccf65c6fae8610c66e83",
       "before_role": "NUMERIC",
       "before_sha256": "2e4c2b92ae244e5ed3e358b54e69735a47818cadfb371b6feb459cc03adceba9",
@@ -1572,11 +1590,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "82dfbce1b886519199366280cf2e57e1070d0ff36a53d8ac25d3c44cfdd3eeac",
+      "after_sha256": "f6bff482ca25a6a2070f9408896616ea8b0fd22b12d8a11a1b7632eae8b7149e",
       "before_role": "NUMERIC",
       "before_sha256": "216b4a2ea65183893b28f6cfbca479f70516aa458fc84cffca4971bf79e66dab",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchFeedbackCP12.java",
-      "rationale": "REV24 W06 Resume original CP12 feedback past waiting lifetimes and fence projection, rejection and archive reads by source revision",
+      "rationale": "REV24 W06 Remove five unsupported bridge invocations and attach the typed R958 frozen profile to a single replay-safe CP12 feedback writer",
       "reviewer": "Codex REV24"
     },
     {
@@ -1599,11 +1617,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f419e1b765de3521236d63e2c552dd763cd2125fe4aa3c4aa3015d828b9b8ed5",
+      "after_sha256": "00ae5864e7f235bf0034d52e9aa785f6288ce6ad0b36978e44cdb4a26dc83ae7",
       "before_role": "NUMERIC",
       "before_sha256": "a5798f5119e48eae96eec9f690857eaabbb74f1b7ef413f086a2e68c85505692",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchLearningContinuityR912.java",
-      "rationale": "REV24 W06 Bind the selected CP9 state to supervised single issue development and replay immutable prequential deliveries through the original TRAIN and freeze owners",
+      "rationale": "REV24 W06 Remove five unsupported bridge invocations and attach the typed R958 frozen profile to a single replay-safe CP12 feedback writer",
       "reviewer": "Codex REV24"
     },
     {
@@ -7295,7 +7313,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "39a9eda27c4a8c651f010a9196f7db4ca6d8cf45648ac961abf4017f0c34bf59",
+  "current_controlled_roles_sha256": "cf41345d3c252e1e974a89fd996ca9fbab390a1fa191693fc4752c08e07e93db",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -10999,11 +11017,23 @@
       "rationale": "REV24 W06 Bind the selected CP9 state to supervised single issue development and replay immutable prequential deliveries through the original TRAIN and freeze owners",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ProfileBridgeR24.java",
+      "rationale": "REV24 W06 Remove five unsupported bridge invocations and attach the typed R958 frozen profile to a single replay-safe CP12 feedback writer",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ProfileModelR24.java",
+      "rationale": "REV24 W06 Remove five unsupported bridge invocations and attach the typed R958 frozen profile to a single replay-safe CP12 feedback writer",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "7da6d423077239a924484eebf2c5c60f90c0bbceae1a03f339b812c935d268e4",
+  "reviewed_input_provenance_sha256": "765a93af62e763aba9465194bbd8cde734275e305beee2889ca0bb741b3b3f07",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
