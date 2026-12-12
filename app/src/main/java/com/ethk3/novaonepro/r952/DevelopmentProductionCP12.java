@@ -197,13 +197,13 @@ public final class DevelopmentProductionCP12 {
         final WindowAdmissionR24.Plan window;
         private PreparedProtocol(CandidateAstR952 ast,String candidateId,String actionId,String registeredIssue,
                 TrainingCasCP12.LockedFile input,DevelopmentInputCP9.Header header,DevelopmentInputCP9.Input decoded,
-                List<TrainingCasCP12.LockedFile> boundFiles,long historyGeneration,String selectionSourceIssue,List<String> summaryEpochs,WindowAdmissionR24.Plan window) {
+                List<TrainingCasCP12.LockedFile> boundFiles,long historyGeneration,String selectionSourceIssue,List<String> summaryEpochs,WindowAdmissionR24.Plan window,List<AtomSpecCP4> specs) {
             this.window=window;
             this.selectionSourceIssue=selectionSourceIssue;this.historyGeneration=historyGeneration;this.ast=ast;this.candidateId=candidateId;this.actionId=actionId;this.registeredIssue=registeredIssue;
             inputFile=input;inputHash=input.hash;bytes=input.bytes;rows=decoded.rowCount();firstIssue=decoded.issue(0);lastIssue=decoded.issue(rows-1);
             headerJson=header.canonical;sourceManifestHash=header.sourceManifestHash;this.boundFiles=Collections.unmodifiableList(new ArrayList<>(boundFiles));
             DevelopmentInputCP9.Split s=decoded.split(ast.graphSpec.manifest.requiredHistory);
-            screen=new DevelopmentScreenR24.Plan(decoded,s,ast,TrainingEvidenceR24.DEV);
+            screen=new DevelopmentScreenR24.Plan(decoded,s,ast,TrainingEvidenceR24.DEV,specs);
             trainFirst=s.trainFirst;trainEnd=s.trainEnd;validationFirst=s.validationFirst;validationEnd=s.validationEnd;trainN=s.trainN;
             SeedPlan initial=new SeedPlan(ast,decoded.issue(trainFirst),decoded.issue(trainEnd-1),trainN);
             seed=initial.seed;
@@ -271,7 +271,7 @@ public final class DevelopmentProductionCP12 {
             DevelopmentInputCP9.Receipt identity=DevelopmentInputCP9.write(new OutputStream(){public void write(int b){}public void write(byte[] bytes,int offset,int count){}},h,history);
             raw=TrainingCasCP12.publish(store.researchInputRootCP11(),TrainingCasCP12.INPUT_SUFFIX,identity.inputHash,identity.byteCount,out->DevelopmentInputCP9.write(out,h,history).inputHash);
             try(DevelopmentInputCP9.Input decoded=DevelopmentInputCP9.fromVerifiedR24(raw,h,budget)) {
-                PreparedProtocol result=new PreparedProtocol(ast,candidateId,actionId,registeredIssue,raw,h,decoded,attachments,historyGeneration,sourceIssue,LongSummaryBindingsR80.epochsForAst(store.readable(),ast),window);raw=null;attachments=new ArrayList<>();return result;
+                PreparedProtocol result=new PreparedProtocol(ast,candidateId,actionId,registeredIssue,raw,h,decoded,attachments,historyGeneration,sourceIssue,LongSummaryBindingsR80.epochsForAst(store.readable(),ast),window,program.specs);raw=null;attachments=new ArrayList<>();return result;
             }
         }catch(IOException io){throw new Wait("WAIT_INPUT_IO",io);}finally{
             if(raw!=null)try{raw.close();}catch(IOException ignored){}

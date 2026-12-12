@@ -725,6 +725,10 @@ public final class DatabaseCoordinator {
                         com.ethk3.novaonepro.r952.RuleStreamR24::install);
                 SchemaDomainCoordinatorR926.runStep(existingDb,critical,com.ethk3.novaonepro.r952.RuleSearchR24.STEP,
                         com.ethk3.novaonepro.r952.RuleSearchR24::install);
+                SchemaDomainCoordinatorR926.runStep(existingDb,critical,com.ethk3.novaonepro.r952.CreationLedgerR24.STEP,
+                        com.ethk3.novaonepro.r952.CreationLedgerR24::install);
+                SchemaDomainCoordinatorR926.runStep(existingDb,critical,com.ethk3.novaonepro.r952.RuleReactionR24.STEP,
+                        com.ethk3.novaonepro.r952.RuleReactionR24::install);
                 SchemaDomainCoordinatorR926.runStep(existingDb,critical,"R24_DEV_CONTINUATION_V1",
                         com.ethk3.novaonepro.r952.OnlineStreamR24::install);
                 SchemaDomainCoordinatorR926.runStep(existingDb,critical,"R24_ROLLING_DUTY_V1",
@@ -826,6 +830,8 @@ public final class DatabaseCoordinator {
                         com.ethk3.novaonepro.r952.RuleStreamR24::install);
                 SchemaDomainCoordinatorR926.runStep(db,critical,com.ethk3.novaonepro.r952.RuleSearchR24.STEP,
                         com.ethk3.novaonepro.r952.RuleSearchR24::install);
+                SchemaDomainCoordinatorR926.runStep(db,critical,com.ethk3.novaonepro.r952.CreationLedgerR24.STEP,
+                        com.ethk3.novaonepro.r952.CreationLedgerR24::install);
                 SchemaDomainCoordinatorR926.runStep(db,critical,"R24_DEV_CONTINUATION_V1",
                         com.ethk3.novaonepro.r952.OnlineStreamR24::install);
                 SchemaDomainCoordinatorR926.runStep(db,critical,"R24_ROLLING_DUTY_V1",

@@ -456,11 +456,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "74c552e743b22adfad717e58cd641e8f1dc673132dd2f79440ab850a7fb185e1",
+      "after_sha256": "dfb1bff22cf0a87f5042b7d5df9181d723e76030ba3946c9929420a8404be84c",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W07 Extend the original IMPORT stream with typed nonlinear and conditional operators and a recoverable discovery ledger",
+      "rationale": "REV24 W07 Bind reachable graph inputs to predeclared development calendars and route repeated actions across hypotheses",
       "reviewer": "Codex REV24"
     },
     {
@@ -2633,6 +2633,15 @@
       "reviewer": "STARCORE R34.3-173 exact PATCHSET review"
     },
     {
+      "after_role": "NUMERIC",
+      "after_sha256": "71e3ffb1af0a529cb28f095c5f056f1cf18b5f3238f194321bd4954a1de220c0",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/CreationLedgerR24.java",
+      "rationale": "REV24 W07 Bind reachable graph inputs to predeclared development calendars and route repeated actions across hypotheses",
+      "reviewer": "Codex REV24"
+    },
+    {
       "after_role": "PRESENTATION",
       "after_sha256": "8ed5aea243427a6ae82487778611439ed0e3078be3da227f3f17be886387ffe7",
       "before_role": "PRESENTATION",
@@ -2652,20 +2661,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "316c7566819c8aa226a34ae0ac0caa348593fbdabfff2b2562256a74d93cfef3",
+      "after_sha256": "57ef2499a69b6c68d5de8f980d007ced4a4c104365fbed60ee68e2343be248cd",
       "before_role": "NUMERIC",
       "before_sha256": "47c9431ba3f57a5690891e855079a56b45ec9029ff711733a647f31af4f41f05",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
-      "rationale": "REV24 W06 Validate the complete frozen atom registry in one snapshot and replay five original CP11 fixed graphs against exact SCDEV1 and cursor hashes",
+      "rationale": "REV24 W07 Bind reachable graph inputs to predeclared development calendars and route repeated actions across hypotheses",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7fbc237c90861270482082f5482b6faaf2aade9abb0c26a88897e904edbd3dc3",
+      "after_sha256": "9ad5dba041e19e38ffabd605f3683d457bc918452d717f974701cc477fc01268",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentScreenR24.java",
-      "rationale": "REV24 W06 Bind CP9 screening to both production protocols, reproduce ordered probabilities and timed Pareto decisions while preserving independent transaction reads",
+      "rationale": "REV24 W07 Bind reachable graph inputs to predeclared development calendars and route repeated actions across hypotheses",
       "reviewer": "Codex REV24"
     },
     {
@@ -2720,6 +2729,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/FeatureProofR24.java",
       "rationale": "REV24 W06 Recognize the exact CP4 retention guard and pin feature reuse to the same training task incarnation",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "b6891de9b14bb7e2ef8425db6163b5606e7f6430ba58c2ce2cd2e913113a3279",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/GraphMeaningR24.java",
+      "rationale": "REV24 W07 Bind reachable graph inputs to predeclared development calendars and route repeated actions across hypotheses",
       "reviewer": "Codex REV24"
     },
     {
@@ -2967,11 +2985,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "96e23173f15f1bfb39cf7ce67926d2bffc6a88921ab050714d24cd6e7e657f8d",
+      "after_sha256": "fd909ff58c7a4737a0589ab2d6bff9c64c4eb44e7f4676f1cb9faa0d1babf4f8",
       "before_role": "NUMERIC",
       "before_sha256": "9582b8cb20a7c715bb7adb8da21c7231e7dfb6a2a50d12c8547c43fdb35a2b34",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchMigrationRegistryR952.java",
-      "rationale": "REV24 W07 Extend the original IMPORT stream with typed nonlinear and conditional operators and a recoverable discovery ledger",
+      "rationale": "REV24 W07 Bind reachable graph inputs to predeclared development calendars and route repeated actions across hypotheses",
       "reviewer": "Codex REV24"
     },
     {
@@ -3039,11 +3057,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b281b5682122bcbf9231774bc670bfbb2a5ce8a513f9951c34bb04bd5b337c7a",
+      "after_sha256": "a1e72c458a1d33a239ba4b5ec54e5e325396c091760318a29210c303f1c27f69",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java",
-      "rationale": "REV24 W06 Screen the immutable cutoff by CP12 phase and invalidate authority, original witness and settlement metadata before writing",
+      "rationale": "REV24 W07 Bind reachable graph inputs to predeclared development calendars and route repeated actions across hypotheses",
       "reviewer": "Codex REV24"
     },
     {
@@ -3075,11 +3093,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6dae84312f56a12d810a3e4a52a0e863216963b3e1c92e4589daf7d617a76c71",
+      "after_sha256": "de0afcb01a5ce279e7b308fc3f47849104ac6678e1721f9c52989c009581a636",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RuleDirectorR24.java",
-      "rationale": "REV24 W07 Extend the original IMPORT stream with typed nonlinear and conditional operators and a recoverable discovery ledger",
+      "rationale": "REV24 W07 Bind reachable graph inputs to predeclared development calendars and route repeated actions across hypotheses",
       "reviewer": "Codex REV24"
     },
     {
@@ -3102,20 +3120,29 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "764da4e56c9b2dae3ad5fb198ee5fe8997632ba99c850390daccb754dfd711c3",
+      "after_sha256": "670e1efbb3b4d176ee2ae8c71ea638ab83e41a18766e54eb469511449a5f503e",
       "before_role": "",
       "before_sha256": "",
-      "path": "app/src/main/java/com/ethk3/novaonepro/r952/RuleSearchR24.java",
-      "rationale": "REV24 W07 Extend the original IMPORT stream with typed nonlinear and conditional operators and a recoverable discovery ledger",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/RuleReactionR24.java",
+      "rationale": "REV24 W07 Bind reachable graph inputs to predeclared development calendars and route repeated actions across hypotheses",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7f7b8c94fde18bb4b52c0c076fc556e5778f5b7827f73fb4e087dd879b2e86cf",
+      "after_sha256": "9d64a1637ddb801ccab508c64d2eed728ae4d1b5ec5ab3e0a24d4c77eca12e50",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/RuleSearchR24.java",
+      "rationale": "REV24 W07 Bind reachable graph inputs to predeclared development calendars and route repeated actions across hypotheses",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "8bbcf760f6bb1c0e9779ee7d255310bb7e65451008bbc25830dd7c6e49adfde2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RuleStreamR24.java",
-      "rationale": "REV24 W07 Extend the original IMPORT stream with typed nonlinear and conditional operators and a recoverable discovery ledger",
+      "rationale": "REV24 W07 Bind reachable graph inputs to predeclared development calendars and route repeated actions across hypotheses",
       "reviewer": "Codex REV24"
     },
     {
@@ -3147,11 +3174,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "88efcca18bca38123a7365a7e5a7dba6be9f036287613f17b98abb43860450a0",
+      "after_sha256": "f942d623b2d289befa10c00364bbda83b725b9038251b89d66526e8033538e8b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingEvidenceR24.java",
-      "rationale": "REV24 W06 Screen the immutable cutoff by CP12 phase and invalidate authority, original witness and settlement metadata before writing",
+      "rationale": "REV24 W07 Bind reachable graph inputs to predeclared development calendars and route repeated actions across hypotheses",
       "reviewer": "Codex REV24"
     },
     {
@@ -7547,7 +7574,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "2576ee941769d0c487b95a26c3ddbc2ffdbd49a18e851905f88f9afe36601bdf",
+  "current_controlled_roles_sha256": "1b8ade5131e74e8622ef93c249999cfea548c98205a21bcdf4bd125cc0987bdc",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -11377,11 +11404,29 @@
       "rationale": "REV24 W07 Extend the original IMPORT stream with typed nonlinear and conditional operators and a recoverable discovery ledger",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/CreationLedgerR24.java",
+      "rationale": "REV24 W07 Bind reachable graph inputs to predeclared development calendars and route repeated actions across hypotheses",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/GraphMeaningR24.java",
+      "rationale": "REV24 W07 Bind reachable graph inputs to predeclared development calendars and route repeated actions across hypotheses",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/RuleReactionR24.java",
+      "rationale": "REV24 W07 Bind reachable graph inputs to predeclared development calendars and route repeated actions across hypotheses",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "e003e7c89aa97e219bd258b03f62e7b904dcd53be7efe9d8e068c86642067e94",
+  "reviewed_input_provenance_sha256": "a31fd05544da7ff36a823f4208183121663fabb17ad8daf07972d1fe8960e872",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

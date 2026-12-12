@@ -151,6 +151,7 @@ public final class TrainingEvidenceR24 {
         Map<String,Object> out=new LinkedHashMap<>();
         out.put("scope","DEVELOPMENT_ONLY");out.put("abi","R24_FIT_1");
         DevelopmentScreenR24.report(db,out);
+        CreationLedgerR24.report(db,out);
         WindowAdmissionR24.report(db,out);
         out.put("fit",rows(db,"SELECT t.role,t.kind,count(*) AS versions,sum(t.train_n) AS fitted_rows,"
                 +"sum(t.gradient_steps) AS gradients,sum(t.teacher_steps) AS teacher_steps,sum(t.tree_splits) AS tree_splits,"

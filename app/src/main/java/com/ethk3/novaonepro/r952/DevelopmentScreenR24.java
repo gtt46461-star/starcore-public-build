@@ -20,9 +20,11 @@ public final class DevelopmentScreenR24 {
     static final class Plan {
         final String role,mechanism,structure,calendar,first,last;
         final int position;
-        Plan(DevelopmentInputCP9.Input data,DevelopmentInputCP9.Split s,CandidateAstR952 ast,String role){
+        final GraphMeaningR24 meaning;
+        Plan(DevelopmentInputCP9.Input data,DevelopmentInputCP9.Split s,CandidateAstR952 ast,String role,List<AtomSpecCP4> specs){
             this.role=role;position=ast.position;
-            mechanism=ast.family.name()+"|"+ast.graphSpec.modelKind.name();
+            meaning=new GraphMeaningR24(ast,specs);
+            mechanism=meaning.mechanism;
             structure=ast.structuralHash;first=data.issue(s.validationFirst);last=data.issue(s.validationEnd-1);
             StringBuilder events=new StringBuilder(POLICY).append('|').append(role).append('|').append(position)
                     .append('|').append(data.header.game).append('|').append(data.header.scheduleRevision)
@@ -41,6 +43,7 @@ public final class DevelopmentScreenR24 {
             need(db.inTransaction(),"PLAN_TX");
             db.execSQL("INSERT INTO "+PLAN+" VALUES(?,?,?,?,?,?,?,?,?,?,?)",new Object[]{protocol,candidate,input,
                     role,mechanism,structure,position,first,last,calendar,POLICY});
+            CreationLedgerR24.bind(db,protocol,candidate,input,role,structure,meaning);
         }
     }
     static int mask(double[] p){
@@ -70,7 +73,8 @@ public final class DevelopmentScreenR24 {
     }
     static final class Score {
         final byte[] tape;
-        final String digest,first,last,maskHash;
+        final String digest,first,last,maskHash,probabilityHash;
+        final int distinctActions;
         final double ce,brier,utility,worst;
         final int hits,baseline;
         final int[] blocks=new int[4];
@@ -82,6 +86,8 @@ public final class DevelopmentScreenR24 {
             String start="",prior="";int n=0,uniform=0;
             double loss=0,lossComp=0,br=0,brComp=0;
             StringBuilder masks=new StringBuilder(120*5);
+            java.security.MessageDigest probabilities=TrainingCasCP12.sha();
+            boolean[] distinct=new boolean[1024];int count=0;
             try{
                 for(int i=0;i<120;i++){
                     Observation r=new Observation(in);
@@ -90,6 +96,11 @@ public final class DevelopmentScreenR24 {
                     if(r.hit()){n++;blocks[i/30]++;}
                     if(r.actual<3)uniform++;
                     masks.append(r.mask).append('|');
+                    if(!distinct[r.mask]){distinct[r.mask]=true;count++;}
+                    for(double value:r.p){
+                        long bits=Double.doubleToLongBits(value);
+                        for(int bit=56;bit>=0;bit-=8)probabilities.update((byte)(bits>>>bit));
+                    }
                     double cross=-Math.log(Math.max(1e-15,r.p[r.actual])),row=0;
                     for(int k=0;k<10;k++){double e=r.p[k]-(k==r.actual?1:0);row+=e*e/10;}
                     double a=cross-lossComp,t=loss+a;lossComp=(t-loss)-a;loss=t;
@@ -97,6 +108,7 @@ public final class DevelopmentScreenR24 {
                 }
                 need(in.read()==-1,"TRAILING");
             }catch(IOException ex){throw new IllegalArgumentException("R24_SCREEN_TRUNCATED",ex);}
+            distinctActions=count;probabilityHash=TrainingCasCP12.hex(probabilities.digest());
             first=start;last=prior;hits=n;baseline=uniform;ce=loss/120;brier=br/120;
             int min=30;for(int k:blocks)min=Math.min(k,min);
             utility=n/120.0-.30;worst=min/30.0-.30;maskHash=sha256(masks.toString());
@@ -110,8 +122,10 @@ public final class DevelopmentScreenR24 {
                     +" WHERE p.protocol=? AND p.candidate=? AND p.role=? AND p.first_issue=? AND p.last_issue=? AND p.policy=?",
                     new Object[]{artifact,model,digest,maskHash,tape,ce,brier,hits,baseline,utility,worst,
                             blocks[0],blocks[1],blocks[2],blocks[3],now,protocol,candidate,role,first,last,POLICY});
-            if(DevelopmentProductionCP12.changed(db)==1)
+            if(DevelopmentProductionCP12.changed(db)==1){
                 db.execSQL("INSERT INTO "+CLOCK+"(artifact) VALUES(?)",new Object[]{artifact});
+                CreationLedgerR24.record(db,artifact,protocol,this,now);
+            }
         }
     }
     static boolean dominates(double[] a,double[] b){
@@ -126,6 +140,7 @@ public final class DevelopmentScreenR24 {
     }
     static final String RUN="r24_screen_timing",TURN="r24_screen_turn";
     static void install(SQLiteDatabase db){
+        CreationLedgerR24.install(db);
         db.execSQL("CREATE TABLE IF NOT EXISTS "+PLAN+"(protocol TEXT PRIMARY KEY,candidate TEXT NOT NULL,"
                 +"input_hash TEXT NOT NULL,role TEXT NOT NULL,mechanism TEXT NOT NULL,structure TEXT NOT NULL,"
                 +"position INTEGER NOT NULL CHECK(position BETWEEN 1 AND 10),first_issue TEXT NOT NULL,"
@@ -368,6 +383,7 @@ public final class DevelopmentScreenR24 {
                     +" ON c.artifact=s.artifact WHERE s.artifact=?",
                     new Object[]{pair[1],POLICY,now,loser});
             if(DevelopmentProductionCP12.changed(db)==0)continue;
+            RuleReactionR24.request(db,loser,"PARETO_DOMINATED",now);
             db.execSQL("INSERT OR IGNORE INTO "+RETIRE+" SELECT a.candidate,a.role,a.mechanism,"
                     +"CASE WHEN a.first_issue<b.first_issue THEN a.loser ELSE b.loser END,"
                     +"CASE WHEN a.first_issue<b.first_issue THEN b.loser ELSE a.loser END,a.policy,?"

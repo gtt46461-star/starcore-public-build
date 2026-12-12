@@ -128,17 +128,16 @@ final class RuleDirectorR24 {
             require(c.moveToFirst(),"R24_RULE_SOURCE_CAS");
         }
     }
-    static boolean propose(SQLiteDatabase db,Ticket t,CandidateAstR952 ast,SeedRow a,SeedRow b,String issue){
+    static boolean propose(SQLiteDatabase db,Ticket t,CandidateAstR952 ast,GraphMeaningR24 meaning,SeedRow a,SeedRow b,String issue){
         require(owns(db,t,mono()),"R24_RULE_PROPOSAL_LEASE");
         checkSource(db,a);checkSource(db,b);
         if(!issue.equals(latest(db)))throw new DevelopmentProductionCP12.Wait("TARGET_SUPERSEDED");
         String json=evidence(t,ast,a.hash,b.hash,issue),proof=hash(json),act=action(t.work),find=finding(t.work);
         String boundary=TargetIssueResolver.next(issue).targetIssue;
         long at=now();
-        try(Cursor c=db.rawQuery("SELECT work_id FROM "+WORK+" WHERE ast_hash=? LIMIT 1",new String[]{ast.structuralHash})){
-            if(c.moveToFirst()){
-                release(db,t,"DUPLICATE","EXACT_AST:"+c.getString(0),null,at,0);return false;
-            }
+        String duplicate=RuleSearchR24.link(db,t,ast.structuralHash,meaning,a.hash,b.hash,at);
+        if(!duplicate.isEmpty()){
+            release(db,t,"DUPLICATE",duplicate,null,at,0);return false;
         }
         db.execSQL("INSERT INTO research_finding_v2(finding_id,game_code,candidate_version,source_issue,"
                 +"episode_start_issue,problem_type,severity,evidence_hash,evidence_json,hypothesis,falsification_test,state,created_at,updated_at)"
@@ -175,8 +174,9 @@ final class RuleDirectorR24 {
             });
             return finish(store,t,"WAIT",window.proposalWait(),5000);
         }
+        GraphMeaningR24 meaning=new GraphMeaningR24(ast,program.specs);
         return store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R24_RULE_PROPOSE",tx->{
-            window.record(tx,"RULE");return propose(tx,t,ast,a,b,issue);
+            window.record(tx,"RULE");return propose(tx,t,ast,meaning,a,b,issue);
         })?"RULE_PROPOSED":"RULE_DUPLICATE";
     }
     static void requireBirth(SQLiteDatabase db,Ticket t,String task,String candidate,String protocol,String input,boolean initial){

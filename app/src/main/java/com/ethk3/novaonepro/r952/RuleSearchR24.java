@@ -36,7 +36,13 @@ public final class RuleSearchR24 {
         "CREATE UNIQUE INDEX IF NOT EXISTS r24_rule_first ON "+EDGE+"(parameters) WHERE outcome='COMPILED'"
     };
     public static void install(SQLiteDatabase db){
+        RuleReactionR24.install(db);
         for(String sql:DDL)db.execSQL(sql);
+        // May be invoked by an older pre-queue migration.
+        if(number(db,"SELECT count(*) FROM sqlite_master WHERE type='table' AND name='"+STREAM+"'")==1){
+            db.execSQL("CREATE INDEX IF NOT EXISTS r24_stream_untried ON "+STREAM+"(position) WHERE turn=0");
+            db.execSQL("CREATE INDEX IF NOT EXISTS r24_stream_next ON "+STREAM+"(turn,created,position,rule)");
+        }
         for(String table:TABLES){
             if(table.equals(PROGRESS))continue;
             String pk=table.equals(PROGRAM)?"rule":table.equals(EDGE)?"work":"mechanism";
@@ -56,10 +62,14 @@ public final class RuleSearchR24 {
         }
         require(installed(db),"R24_GRAMMAR_MIGRATION");
     }
-    static boolean installed(SQLiteDatabase db){
+    static boolean tablesPresent(SQLiteDatabase db){
         try(Cursor c=db.rawQuery("SELECT count(*) FROM sqlite_master WHERE type='table' AND name IN(?,?,?,?,?)",TABLES)){
             if(!c.moveToFirst()||c.getInt(0)!=TABLES.length)return false;
         }
+        return true;
+    }
+    static boolean installed(SQLiteDatabase db){
+        if(!tablesPresent(db))return false;
         int i=0;
         try(Cursor c=db.rawQuery("SELECT d.mechanism,d.description,d.question,d.syntax,d.ordinal FROM "+DESIGN
                 +" d JOIN "+PROGRESS+" p USING(mechanism) WHERE d.grammar=? ORDER BY d.ordinal",new String[]{VERSION})){
@@ -73,15 +83,16 @@ public final class RuleSearchR24 {
         return i==DESIGNS.length;
     }
     private static final String SELECT_DESIGN="SELECT d.ordinal,p.mechanism,p.next_variant,p.served,p.failures,d.description"
-            +" FROM "+PROGRESS+" p JOIN "+DESIGN+" d USING(mechanism) WHERE d.grammar=? AND p.next_due<=?"
+            +" FROM "+PROGRESS+" p JOIN "+DESIGN+" d USING(mechanism) WHERE d.grammar=? AND p.next_due<=? AND d.question<>?"
             +" ORDER BY p.served,d.ordinal LIMIT 1";
     static final class Proposal {
         final Design design;
         final RuleProgramR24 program;
         final String witness,refusal;
-        final long variant,served;
+        final long variant,served,redirect;
         final int failures;
-        Proposal(Design d,long v,long turn,int bad){
+        Proposal(Design d,long v,long turn,int bad,long redirect){
+            this.redirect=redirect;
             design=d;variant=v;served=turn;failures=bad;
             RuleProgramR24 p=null;String proof="",reason="";
             try{p=expand(d,v);proof=witness(p);}
@@ -93,32 +104,61 @@ public final class RuleSearchR24 {
     static Proposal prepare(SQLiteDatabase db,long now){
         require(!db.inTransaction(),"R24_SYNTHESIS_UNDER_WRITER");
         int ordinal,failures;long variant,turn;
-        try(Cursor c=db.rawQuery(SELECT_DESIGN,new String[]{VERSION,""+now})){
+        RuleReactionR24.Pending signal=RuleReactionR24.next(db);
+        try(Cursor c=db.rawQuery(SELECT_DESIGN,new String[]{VERSION,""+now,signal.question})){
             if(!c.moveToFirst())return null;
             ordinal=c.getInt(0);variant=c.getLong(2);turn=c.getLong(3);failures=c.getInt(4);
             require(ordinal>=0&&ordinal<DESIGNS.length&&DESIGNS[ordinal].mechanism.equals(c.getString(1))
                     &&DESIGNS[ordinal].description.equals(c.getString(5)),"R24_PROGRAM_IDENTITY");
         }
-        return new Proposal(DESIGNS[ordinal],variant,turn,failures);
+        return new Proposal(DESIGNS[ordinal],variant,turn,failures,signal.id);
+    }
+    /** A genome and a normalized program are separate identities. Link an
+     * equivalent discovery to its owner without awarding a second proposal.
+     * Legacy rows retain their exact identity, even without a normalized form. */
+    static String link(SQLiteDatabase db,Ticket t,String ast,GraphMeaningR24 m,String first,String second,long now){
+        require(db.inTransaction()&&owns(db,t,RuleDirectorR24.mono()),"R24_EDGE_OWNER");
+        String owner=t.work,reason="";
+        try(Cursor c=db.rawQuery("SELECT work_id FROM "+WORK+" WHERE ast_hash=? ORDER BY work_id LIMIT 1",new String[]{ast})){
+            if(c.moveToFirst()){owner=c.getString(0);reason="EXACT_AST";}
+        }
+        if(reason.isEmpty())try(Cursor c=db.rawQuery("SELECT work FROM "+EDGE+" WHERE parameters=? AND outcome='COMPILED'",
+                new String[]{m.parameters})){
+            if(c.moveToFirst()){owner=c.getString(0);reason="EQUIVALENT_PROGRAM";}
+        }
+        db.execSQL("INSERT INTO "+EDGE+" VALUES(?,?,?,?,?,?,?,?,?)",new Object[]{t.work,t.rule,first,second,m.structure,
+                m.parameters,owner,reason.isEmpty()?"COMPILED":reason,now});
+        return reason.isEmpty()?"":reason+":"+owner;
+    }
+    // Limit untried work, never the total number of mechanisms or structures.
+    private static boolean hasRoom(SQLiteDatabase db){
+        return number(db,"SELECT count(*) FROM (SELECT 1 FROM "+WORK+
+                " WHERE state IN('WAIT','BUILDING','QUEUED') LIMIT "+(2*SEATS)+")")<2*SEATS
+            &&number(db,"SELECT count(*) FROM (SELECT 1 FROM "+STREAM+" s WHERE turn=0"
+                +" AND EXISTS(SELECT 1 FROM "+INDEX+" i WHERE i.position=s.position AND i.ordinal=2)"
+                +" LIMIT "+(DESIGNS.length*10)+")")<DESIGNS.length*10;
     }
     /** Stable scheduling. Discovery is quicker on cold start, then adds at
      * most ten position streams per 16 visits. Existing streams retain a turn. */
     static boolean scheduled(SQLiteDatabase db){
         try(Cursor c=db.rawQuery("SELECT pulse+1,revision,dispatch FROM "+WHEEL+" WHERE singleton=1",null)){
             if(!c.moveToFirst()||c.getLong(0)%4!=0||c.getInt(1)<RECIPES.length)return false;
-            return c.getLong(0)%64==0||number(db,"SELECT count(*) FROM "+PROGRAM+" WHERE variant=0")<DESIGNS.length;
+            return (c.getLong(0)%64==0||RuleReactionR24.next(db).id!=0||number(db,"SELECT count(*) FROM "+PROGRAM+" WHERE variant=0")<DESIGNS.length)
+                &&hasRoom(db);
         }
     }
     static boolean canExpand(SQLiteDatabase db,long wall){
+        if(!hasRoom(db))return false;
         try(Cursor c=db.rawQuery("SELECT 1 FROM "+INDEX+" WHERE ordinal>=2 LIMIT 1",null)){
             if(!c.moveToFirst())return false;
         }
-        try(Cursor c=db.rawQuery(SELECT_DESIGN,new String[]{VERSION,""+wall})){return c.moveToFirst();}
+        try(Cursor c=db.rawQuery(SELECT_DESIGN,new String[]{VERSION,""+wall,RuleReactionR24.next(db).question})){return c.moveToFirst();}
     }
     /** A stale writer loses the compare-and-set and cannot advance the search
      * or take a second discovery credit. An existing witness retains its edge. */
     static String commit(SQLiteDatabase db,Proposal p,long now){
         require(db.inTransaction(),"R24_SYNTHESIS_TX");
+        if(p.redirect!=RuleReactionR24.next(db).id)return "STALE_SELECTION";
         Design d=p.design;
         String chosen=p.program==null?"":p.program.id,prior="",result=p.refusal;
         String expression=p.program==null?"":p.program.program;
@@ -150,6 +190,7 @@ public final class RuleSearchR24 {
         if(accepted){
             db.execSQL("INSERT INTO "+PROGRAM+" VALUES(?,?,?,?,?,?)",new Object[]{chosen,expression,d.mechanism,p.variant,p.witness,now});
             appendRule(db,p.program,now);
+            RuleReactionR24.consume(db,p,now);
             try(Cursor c=db.rawQuery("SELECT position,program FROM "+STREAM+" WHERE rule=? ORDER BY position",new String[]{chosen})){
                 for(int i=1;i<=10;i++)require(c.moveToNext()&&c.getInt(0)==i&&
                         new RuleProgramR24(c.getString(1)).id.equals(chosen),"R24_STREAM_MISSING");

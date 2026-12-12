@@ -160,14 +160,15 @@ public final class RuleStreamR24 {
         }
     }
     static final class Ticket {
-        final String work,program,action,selection,ast,astHash,boot;
+        final String work,rule,program,action,selection,ast,astHash,boot;
         final long generation,left,right,until;
         final int position;
         Ticket(Cursor c,long mono){
             work=c.getString(0);program=c.getString(1);position=c.getInt(2);left=c.getLong(3);right=c.getLong(4);
             generation=c.getLong(5)+1;action=c.getString(6);selection=c.getString(7);ast=c.getString(8);astHash=c.getString(9);
             boot=IssueTimelineWriterR30.bootId();until=mono+LEASE_MS;
-            require(new RuleProgramR24(program).id.equals(c.getString(10)),"R24_RULE_TICKET_DRIFT");
+            rule=c.getString(10);
+            require(new RuleProgramR24(program).id.equals(rule),"R24_RULE_TICKET_DRIFT");
         }
     }
     static Ticket claim(SQLiteDatabase db,long wall,long mono){

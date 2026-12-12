@@ -192,7 +192,7 @@ public final class RollingLearnerR343 {
                 final DevelopmentScreenR24.Plan screen;
                 try(DevelopmentInputCP9.Input verified=DevelopmentInputCP9.read(new ByteArrayInputStream(input),input.length,encoded.inputHash,h,RuntimeMemoryGuardR811.algorithmModelBudget())){
                     split=verified.split(ast.graphSpec.manifest.requiredHistory);
-                    screen=new DevelopmentScreenR24.Plan(verified,split,ast,TrainingEvidenceR24.ROLL);
+                    screen=new DevelopmentScreenR24.Plan(verified,split,ast,TrainingEvidenceR24.ROLL,program.specs);
                 }
                 DevelopmentProductionCP12.SeedPlan initial=new DevelopmentProductionCP12.SeedPlan(ast,
                         history.get(split.trainFirst).issue,history.get(split.trainEnd-1).issue,split.trainN);
