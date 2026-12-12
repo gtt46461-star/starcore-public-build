@@ -239,6 +239,7 @@ def codecR24 = tasks.register("copyTestCodecR24", Sync) {
 // sees the variant source, even after a previous incremental inspection build.
 if (inspectionR24) {
     def projection = layout.buildDirectory.dir("generated/source/inspectionR24")
+    android.sourceSets.inspection.java.srcDir(projection)
     def original = file("src/main/java/com/ethk3/novaonepro/ReleaseManifestR926.java").canonicalFile
     def generator = tasks.register('generateInspectionR926', Exec) {
         workingDir rootProject.projectDir
@@ -252,7 +253,6 @@ if (inspectionR24) {
     tasks.withType(JavaCompile).configureEach {
         if (name == 'compileInspectionJavaWithJavac') {
             dependsOn generator
-            source(projection)
             exclude { entry -> entry.name == 'ReleaseManifestR926.java' && entry.file.canonicalFile == original }
         }
     }
