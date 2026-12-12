@@ -56,6 +56,8 @@ if (!releaseApiKey.isEmpty() && !(releaseApiKey ==~ /[A-Za-z0-9]{8,128}/)) {
     throw new GradleException('R995_RELEASE_DEFAULT_API_KEY_INVALID')
 }
 // Inspection packages use a distinct application id, without release credentials or a W receipt.
+def repairWaveR24 = providers.fileContents(rootProject.layout.projectDirectory.file('release/repair_wave.txt')).asText.get().trim()
+if (!(repairWaveR24 ==~ /W(?:0[1-9]|10)/)) throw new GradleException('R24_REPAIR_WAVE_INVALID')
 def inspectionR24 = providers.gradleProperty("r24Inspection").orNull == "true"
 if (inspectionR24) {
     if (!gradle.startParameter.taskNames.every { it in ['--tests','*R24Test'] || it ==~ /(?::app:)?(?:assembleInspection(?:AndroidTest)?|testInspectionUnitTest|compileInspectionJavaWithJavac)/ } ||
@@ -101,6 +103,7 @@ android {
         buildConfigField 'String', 'RELEASE_MANIFEST_SHA256', '"' + manifestSha256 + '"'
         def sourceCommitR26 = providers.exec { commandLine "git", "rev-parse", "HEAD" }.standardOutput.asText.get().trim()
         if (!(sourceCommitR26 ==~ /[0-9a-f]{40}/)) throw new GradleException("R26_SOURCE_COMMIT_UNAVAILABLE")
+        buildConfigField 'String', 'R24_REPAIR_WAVE', '"' + repairWaveR24 + '"'
         buildConfigField 'String', 'SOURCE_COMMIT_R26', '"' + sourceCommitR26 + '"'
         buildConfigField 'String', 'BASELINE_SOURCE_COMMIT_R31', '"' + r31BuildIdentity.baseline_commit + '"'
         buildConfigField 'String', 'SOURCE_TREE_R31', '"' + r31BuildIdentity.source_tree + '"'

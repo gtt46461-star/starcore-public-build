@@ -38,7 +38,11 @@ public final class InspectionIdentityR24AndroidTest {
                 assertEquals(parent.getString("versionName")+"-inspection",pkg.versionName);
                 assertEquals(pkg.packageName,v.getString("applicationId"));
                 assertEquals(pkg.versionName,v.getString("versionName"));
-                assertEquals(parent.getString("repairBatch"),v.getString("wave"));
+                // B11 is the final accepted REV4 predecessor, never a REV24 wave.
+                assertEquals("B11",parent.getString("repairBatch"));
+                assertEquals(BuildConfig.SOURCE_COMMIT_R26,parent.getString("sourceCommit"));
+                assertEquals(BuildConfig.SOURCE_TREE_R31,parent.getString("sourceTree"));
+                assertEquals(BuildConfig.R24_REPAIR_WAVE,v.getString("wave"));
                 assertFalse(V51CandidateRealGateR915.releaseBoundary());
             } else {
                 assertFalse(doc.has("inspectionOnly"));
