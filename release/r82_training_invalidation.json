@@ -6,11 +6,11 @@
   "controlled_changes": [
     {
       "after_role": "BUILD_CONTRACT",
-      "after_sha256": "241a975884bcbd58cc58b549ba5be2584c846dceb33cbec62d5eb5d4cb179350",
+      "after_sha256": "6638c8f863bdad048c895b5c021d7597d644f6f151cc7b4c7c78347ccfc2aaeb",
       "before_role": "BUILD_CONTRACT",
       "before_sha256": "944d1d5d69f441246328258271546dfce78fa6f2ad91c2ba71717b95db886cc2",
       "path": "app/build.gradle",
-      "rationale": "REV24 W06 Bind the selected CP9 state to supervised single issue development and replay immutable prequential deliveries through the original TRAIN and freeze owners",
+      "rationale": "REV24 W06 Bind isolated R926 projection to verified release input and forbid inspection authority",
       "reviewer": "Codex REV24"
     },
     {
@@ -2406,6 +2406,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/V51AutoFetchBridge.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "3aa477927f7abbd1f2e5899a5278124c2d4aeaee0e1e984daa0786c66bca46f6",
+      "before_role": "NUMERIC",
+      "before_sha256": "568fb8c29f04b0ddd4735455667cd29708a187c205cdce918662ecdcbcf58c96",
+      "path": "app/src/main/java/com/ethk3/novaonepro/V51CandidateRealGateR915.java",
+      "rationale": "REV24 W06 Bind isolated R926 projection to verified release input and forbid inspection authority",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -11312,7 +11321,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "35f6a87fd7048b73cd6c9065dd54e8e84acfe9efd933659f8d3850b370dec35e",
+  "reviewed_input_provenance_sha256": "7d061fc09b733db04c2a0774567a0fba65db5800f3ac6689ddd300f93d82c280",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

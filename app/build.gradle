@@ -235,6 +235,28 @@ def codecR24 = tasks.register("copyTestCodecR24", Sync) {
     from(rootProject.file("verification/canonical/adapters/android/util/Base64.java"))
     into(layout.buildDirectory.dir("generated/source/testCodecR24/android/util"))
 }
+// Exclude only the canonical file from this single javac task. A normal build never
+// sees the variant source, even after a previous incremental inspection build.
+if (inspectionR24) {
+    def projection = layout.buildDirectory.dir("generated/source/inspectionR24")
+    def original = file("src/main/java/com/ethk3/novaonepro/ReleaseManifestR926.java").canonicalFile
+    def generator = tasks.register('generateInspectionR926', Exec) {
+        workingDir rootProject.projectDir
+        inputs.files(original, releaseManifestFile, releaseIdentityFile,
+            rootProject.file("verification/r36-stubs/com/ethk3/novaonepro/BuildConfig.java"),
+            rootProject.file("scripts/r926_release_manifest.py"),
+            rootProject.file("tools/r344/inspection_manifest24.py"))
+        outputs.dir(projection)
+        commandLine 'python3', '-B', rootProject.file('tools/r344/inspection_manifest24.py').absolutePath
+    }
+    tasks.withType(JavaCompile).configureEach {
+        if (name == 'compileInspectionJavaWithJavac') {
+            dependsOn generator
+            source(projection)
+            exclude { entry -> entry.name == 'ReleaseManifestR926.java' && entry.file.canonicalFile == original }
+        }
+    }
+}
 android.sourceSets.test.java.srcDir(layout.buildDirectory.dir("generated/source/testCodecR24"))
 tasks.withType(JavaCompile).configureEach {
     if (name.endsWith("UnitTestJavaWithJavac")) dependsOn(codecR24)

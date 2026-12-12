@@ -68,7 +68,11 @@ public final class V51CandidateRealGateR915 {
     }
 
     public static boolean releaseBoundary() {
-        return V51BuildManifest.CANDIDATE_REAL_AUTH_ENABLED
+        // The isolated runtime can execute the ordinary shadow cycle. Matching its
+        // own build identity can never confer the release package's authority.
+        return "com.starcore.research.r13".equals(ReleaseIdentityR817.APPLICATION_ID)
+                && ReleaseIdentityR817.APPLICATION_ID.equals(BuildConfig.APPLICATION_ID)
+                && V51BuildManifest.CANDIDATE_REAL_AUTH_ENABLED
                 && !V51BuildManifest.SHADOW_ONLY
                 && !V51BuildManifest.REAL_BET_HARD_DISABLED
                 && !V51BuildManifest.MODEL_PROVEN

@@ -380,8 +380,9 @@ if __name__ == "__main__":
     doc = attach_execution(root,json.loads(result))
     if args.inspection:
         require(doc["source_dirty"] is False,"INSPECTION_REQUIRES_COMMITTED_SOURCE")
+        from inspection_manifest24 import identity
         doc["inspectionOnly"] = {"wave":(root/"release/repair_wave.txt").read_text().strip(),
-                                 "applicationId":"com.starcore.research.r13.inspection","publishable":False}
+                                 **identity(doc["fieldRepair211"]), "publishable":False}
     else:
         doc = bind_wave(root, doc)
     if args.out:
