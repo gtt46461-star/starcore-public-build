@@ -1,0 +1,45 @@
+{
+  "changedM04Accepted": true,
+  "metricReadback": {
+    "cases": 825,
+    "legacyAcceptedNewRejected": [
+      "empty_record",
+      "other_run",
+      "wrong_value",
+      "false_negative"
+    ]
+  },
+  "oldProjectionAcceptedNewProjectionRejected": [
+    "detachedValue",
+    "booleanSample",
+    "misboundSource",
+    "loweredMinimum",
+    "differentScope",
+    "wrongEvaluation",
+    "staleChapter",
+    "wrongSummary",
+    "staleSourceReceipt",
+    "eventTiming"
+  ],
+  "scope": "HOST_REPLAY_NO_DEVICE_NO_RELEASE",
+  "sourceContract": {
+    "compiledDefinitions": 44,
+    "normalDiagnosticContracts": 96
+  },
+  "unchanged": {
+    "CheckMetricCrosswalkR31": "98a7f9976aa244df5150fdd159ce07b4d53e7ba0999ea9c93b300a89ea2e6bba",
+    "IssueTimelineR30": "7f387a30cad55ddda4217ac9bbddf056d1fc48cc53906e3b6f88a0c771f74288",
+    "JsonR27": "35fce88a64f2f5bc1a88f863d0d3cf632179943873b3500b9a54e3fd1101159a",
+    "MetricDefinitionsR29": "935b9dfd35c692d61e12d8ff4a1513abc2fdcd71e0e68dafa9054ac26d67dc0f",
+    "MetricEvaluatorR29": "24c148797286aafbc8688a575bb2b6b2c32b4ed9d53786fe05d6d28709b3ad85",
+    "ReportEvidenceProjectionR33": "3a2040ee53eedcf1261a455d6fd22557a4c319654f0472d29bc0e86917e87a02",
+    "ReportR29": "02c696fda56a1639336ab7e44d7834e4165eb5f5ca60405f11a500145e3167cb"
+  },
+  "verifiedOriginal": {
+    "contracts": 96,
+    "measurementHashes": 7,
+    "metrics": 44,
+    "projections": 65,
+    "sourceResults": 7
+  }
+}

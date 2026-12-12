@@ -1,0 +1,301 @@
+diff --git a/app/build/generated/r967/semantic_manifest.json b/app/build/generated/r967/semantic_manifest.json
+index 27824b6f389a3c72d0c1b2b8da6054d53804a0bd..ac45d82993a3e610b09eb59ae7d4225f8b29b21f 100644
+--- a/app/build/generated/r967/semantic_manifest.json
++++ b/app/build/generated/r967/semantic_manifest.json
+@@ -1,12 +1,12 @@
+ {
+   "revision": "R967_SEMANTIC_BUILD_V1",
+-  "training_rule_sha256": "3ecebbd196c20f97f77e7e1cee5a1aaf29003c1e8c1ade5b6a115ac0c3728354",
++  "training_rule_sha256": "4a74cc9e4ce7af996f58bf40092bc87188bc31e23d094da5e7205dfb3214854a",
+   "policy_hash": "04f759e6d907a70779951147e1e5acf95adbd29c1b4da814ae18919b436f5ca8",
+   "policy_json": "{\"allocation_revision\":\"CP3_GLOBAL_LIFETIME_SUMMABLE_V1\",\"alpha_formula\":\"0.05/(j*(j+1));j=global_index+1\",\"baseline_probability\":0.3,\"brier_relative_gate\":\"LTE_SAME_WINDOW_CONSTANT_0_30_EMPIRICAL_BRIER\",\"calibration_revision\":\"R932_CANDIDATE_CAL_LOGISTIC_V1\",\"certificate_valid_issues\":120,\"comparison_reference_required\":true,\"consumer_cap\":0.05,\"crossing_rule\":\"CURRENT_LOG_E_GTE_NEG_LOG_ALPHA\",\"data_roles\":{\"calibration_fit\":120,\"calibration_validation\":120,\"development\":\"TRAINABLE_ONLY\",\"embargo\":1,\"formal\":\"SEALED_NOT_TRAINABLE\"},\"decision_p\":\"MIN_1_EXP_NEG_MAX_LOG_E\",\"duplicate_jaccard_min\":0.98,\"duplicate_paired_advantage_max\":0.0,\"ece_bins\":10,\"eprocess_alternatives\":[0.31,0.32,0.34,0.36,0.4,0.45,0.5,0.6,0.7,0.8,0.9],\"eprocess_weights\":\"UNIFORM_FIXED\",\"heap_increment_bytes_max\":67108864,\"hypotheses_per_freeze_protocol\":1,\"latency_measurements_min\":50,\"latency_p95_ms_max\":700,\"legacy_point_rate_alone_is_certificate\":false,\"max_brier\":0.24,\"max_ece\":0.04,\"max_js_drift\":0.1,\"max_looks\":5,\"max_loss_streak\":12,\"max_residual_drawdown\":8.0,\"min_certificate_n\":360,\"min_coverage\":0.95,\"min_fixed_window_hit_rate\":0.3,\"min_hit_rate\":0.34,\"min_regime_hit_rate\":0.27,\"min_regime_n\":50,\"min_wilson_lower\":0.3,\"min_window_integrity\":1.0,\"missing_policy\":\"KEEP_ORIGINAL_ENDPOINT_PAUSED_CAPTURE_NO_IMPUTATION\",\"mode\":\"STATIC_FROZEN\",\"null_assumption\":\"CONDITIONAL_HIT_PROBABILITY_LE_0_30\",\"planned_endpoints\":[120,360,600,840,1200],\"real_authority\":false,\"renewal_new_future_n\":120,\"resource_unmeasured\":\"BLOCK\",\"restart_policy\":\"AFTER_OLD_ENDPOINT_NEW_PAID_CLAIM_SAME_FAMILY_NO_REFUND\",\"revision\":\"CP3_STATIC_FIXED_POLICY_V1\",\"rolling_hit_rate_min\":{\"100\":0.27,\"20\":0.15,\"300\":0.34,\"50\":0.22},\"statistical_family\":\"CP3_ALL_PRODUCTION\",\"statistics_revision\":\"CP3_PREQUENTIAL_EPROCESS_V1\",\"terminal_look_id\":\"CP3_PROTOCOL_FINAL\",\"total_alpha\":0.05,\"unsupported_regime_policy\":\"EXCLUDE_FROM_CERTIFICATE_DOMAIN_NO_SUPPORTED_GROUP_BLOCKS\",\"wilson_comparison\":\"STRICT_GREATER\",\"wilson_role\":\"IID_DESCRIPTIVE_ADDITIONAL_GATE\",\"window_sizes\":[120,240,240,240,360]}",
+   "manifest_sha256": "402fa1e403f608ff43adb96a85a437d05844d69b15d5d161b2b5df0233dd5503",
+   "controlled_file_count": 1607,
+   "numeric_dependency_count": 1453,
+-  "source_provenance_sha256": "2e9ebf012e586f3ff4bc900cba5d2e0b2a793dc7cf77e9eb15c9bddc95a0f2af",
++  "source_provenance_sha256": "ca54502966578dc26cfb8d580bd5c4c621a40397b76f060b274a84eb07870eb7",
+   "dependencies": [
+     [
+       "app/build.gradle",
+@@ -2746,7 +2746,7 @@
+     [
+       "app/src/main/java/com/ethk3/novaonepro/ResearchFeedbackCP12.java",
+       "NUMERIC",
+-      "8b21db6e6362a5161b9ebbb9ddf88ded4954640b102e41854a8bea2ef269c449"
++      "ea42b0ff4972c1c05dd5fe0a15c7b519f7281915b130e6bbe4c84aa1bb339056"
+     ],
+     [
+       "app/src/main/java/com/ethk3/novaonepro/ResearchFusionR964.java",
+@@ -2776,7 +2776,7 @@
+     [
+       "app/src/main/java/com/ethk3/novaonepro/ResearchLearningContinuityR912.java",
+       "NUMERIC",
+-      "8a2b7c0efb99f3960c82ffb55684c7c8c16162d339198a2ba14b7fb95009f2ea"
++      "1c7230023ec7326353cfc1dc94b51c538c9ee1620b1a7892dbad4e4c6fe65d0e"
+     ],
+     [
+       "app/src/main/java/com/ethk3/novaonepro/ResearchLifecycleR932.java",
+@@ -3321,7 +3321,7 @@
+     [
+       "app/src/main/java/com/ethk3/novaonepro/SettlementPostCommitSidecarR909.java",
+       "NUMERIC",
+-      "840aa6909ed1a3f92bf071ca15cca7a4e621717bb513ce4b36f1b93f4bd916f5"
++      "c07f21bb3e86a0e05f1f0ba5db05734de8333feca52a8df719cabda6124ba6f5"
+     ],
+     [
+       "app/src/main/java/com/ethk3/novaonepro/SettlementRecoverySupervisorR906.java",
+@@ -4811,7 +4811,7 @@
+     [
+       "app/src/main/java/com/ethk3/novaonepro/r952/MutationGraphCP12.java",
+       "NUMERIC",
+-      "5f5d8be8ef4671c96564358dc84582dcb82412e4a6458e7269b75115a5af4d20"
++      "85c5fa62f6d05b8c7ae7a21e64d0ca5b77c740fe22542507887bdbf74ea664ad"
+     ],
+     [
+       "app/src/main/java/com/ethk3/novaonepro/r952/MutationPolicyR952.java",
+@@ -5216,7 +5216,7 @@
+     [
+       "app/src/main/java/com/ethk3/novaonepro/strategyv2/CertificateGateR27.java",
+       "NUMERIC",
+-      "67f17219474f6be6d30bed5a6c49541783c889f39c7c39fb486ca0705866597a"
++      "eaf60bead7815cce3fcc5b65f5a82c9ad11db66518cdef984d8a4cbf9e6cf3c1"
+     ],
+     [
+       "app/src/main/java/com/ethk3/novaonepro/strategyv2/CertificateRevocationR30.java",
+@@ -5981,7 +5981,7 @@
+     [
+       "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
+       "NUMERIC",
+-      "175fb2fde8200e959d18c9b86214d13f3a1ce073ba5d1482ad144187e02a4c5c"
++      "aa4b6857d4e660ce3c62a2f70c3d3789646955891401b5a76a55608b051b6e73"
+     ],
+     [
+       "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveStateR26.java",
+@@ -6031,7 +6031,7 @@
+     [
+       "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java",
+       "NUMERIC",
+-      "a52e01365e26b9688da15a2178e51d4535ddebc66c3d89c6d5a318ac1d0bfecb"
++      "b69be5e2b5eac73da896591f9e59506dfb02daac18d11c01829405566d92cb04"
+     ],
+     [
+       "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineHeadSU1.java",
+@@ -6611,7 +6611,7 @@
+     [
+       "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java",
+       "NUMERIC",
+-      "42577265f27310f6754d417201770ca55a1ec448c011d8105840d78681beed96"
++      "bc5a0ada6710f245019b0c1b9b1eba71d8c53806fb62331e6e4cca9cc03a55ac"
+     ],
+     [
+       "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextSU1.java",
+@@ -6671,7 +6671,7 @@
+     [
+       "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
+       "NUMERIC",
+-      "25a98a6ea92e3bc248ac035039540f53fdbb11e1473ecf65dcafd0caaf2a7ff5"
++      "b77aecaf1a738ca1c87b44b4d8d567217da0bed8174389e20f1f0004e80fa004"
+     ],
+     [
+       "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchOriginalR335.java",
+@@ -7276,6 +7276,6 @@
+   ],
+   "compatible_predecessor_rule_sha256": "",
+   "compatible_predecessor_rules_sha256": [],
+-  "continuation_proof_sha256": "a908018d9800327d4fdb026a25f8fc4cf226b7fd862588b4044e09f58746d92d",
++  "continuation_proof_sha256": "7bcf6a64a97bba6da446b3ba5774e99ff13162f5feec6799af681ad39184634d",
+   "compatibility_scope": "DEV_ONLY; historical_evidence_and_certificate_compatibility_NOT_GRANTED"
+ }
+diff --git a/app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java b/app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java
+index 705fd4e391c67ed6b1c5266b824f3954ba38ba4c..bbaf95021fa1736b5cab2eee6278297cb122e698 100644
+--- a/app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java
++++ b/app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java
+@@ -1,13 +1,13 @@
+ package com.ethk3.novaonepro;
+ /** Build-generated. Never edit; no authorization is implied. */
+ public final class ResearchSemanticsGeneratedR967 {
+-    public static final String TRAINING_RULE_SHA256=runtimeValue("3ecebbd196c20f97f77e7e1cee5a1aaf29003c1e8c1ade5b6a115ac0c3728354");
++    public static final String TRAINING_RULE_SHA256=runtimeValue("4a74cc9e4ce7af996f58bf40092bc87188bc31e23d094da5e7205dfb3214854a");
+     public static final String POLICY_HASH=runtimeValue("04f759e6d907a70779951147e1e5acf95adbd29c1b4da814ae18919b436f5ca8");
+     public static final String POLICY_JSON=runtimeValue("{\"allocation_revision\":\"CP3_GLOBAL_LIFETIME_SUMMABLE_V1\",\"alpha_formula\":\"0.05/(j*(j+1));j=global_index+1\",\"baseline_probability\":0.3,\"brier_relative_gate\":\"LTE_SAME_WINDOW_CONSTANT_0_30_EMPIRICAL_BRIER\",\"calibration_revision\":\"R932_CANDIDATE_CAL_LOGISTIC_V1\",\"certificate_valid_issues\":120,\"comparison_reference_required\":true,\"consumer_cap\":0.05,\"crossing_rule\":\"CURRENT_LOG_E_GTE_NEG_LOG_ALPHA\",\"data_roles\":{\"calibration_fit\":120,\"calibration_validation\":120,\"development\":\"TRAINABLE_ONLY\",\"embargo\":1,\"formal\":\"SEALED_NOT_TRAINABLE\"},\"decision_p\":\"MIN_1_EXP_NEG_MAX_LOG_E\",\"duplicate_jaccard_min\":0.98,\"duplicate_paired_advantage_max\":0.0,\"ece_bins\":10,\"eprocess_alternatives\":[0.31,0.32,0.34,0.36,0.4,0.45,0.5,0.6,0.7,0.8,0.9],\"eprocess_weights\":\"UNIFORM_FIXED\",\"heap_increment_bytes_max\":67108864,\"hypotheses_per_freeze_protocol\":1,\"latency_measurements_min\":50,\"latency_p95_ms_max\":700,\"legacy_point_rate_alone_is_certificate\":false,\"max_brier\":0.24,\"max_ece\":0.04,\"max_js_drift\":0.1,\"max_looks\":5,\"max_loss_streak\":12,\"max_residual_drawdown\":8.0,\"min_certificate_n\":360,\"min_coverage\":0.95,\"min_fixed_window_hit_rate\":0.3,\"min_hit_rate\":0.34,\"min_regime_hit_rate\":0.27,\"min_regime_n\":50,\"min_wilson_lower\":0.3,\"min_window_integrity\":1.0,\"missing_policy\":\"KEEP_ORIGINAL_ENDPOINT_PAUSED_CAPTURE_NO_IMPUTATION\",\"mode\":\"STATIC_FROZEN\",\"null_assumption\":\"CONDITIONAL_HIT_PROBABILITY_LE_0_30\",\"planned_endpoints\":[120,360,600,840,1200],\"real_authority\":false,\"renewal_new_future_n\":120,\"resource_unmeasured\":\"BLOCK\",\"restart_policy\":\"AFTER_OLD_ENDPOINT_NEW_PAID_CLAIM_SAME_FAMILY_NO_REFUND\",\"revision\":\"CP3_STATIC_FIXED_POLICY_V1\",\"rolling_hit_rate_min\":{\"100\":0.27,\"20\":0.15,\"300\":0.34,\"50\":0.22},\"statistical_family\":\"CP3_ALL_PRODUCTION\",\"statistics_revision\":\"CP3_PREQUENTIAL_EPROCESS_V1\",\"terminal_look_id\":\"CP3_PROTOCOL_FINAL\",\"total_alpha\":0.05,\"unsupported_regime_policy\":\"EXCLUDE_FROM_CERTIFICATE_DOMAIN_NO_SUPPORTED_GROUP_BLOCKS\",\"wilson_comparison\":\"STRICT_GREATER\",\"wilson_role\":\"IID_DESCRIPTIVE_ADDITIONAL_GATE\",\"window_sizes\":[120,240,240,240,360]}");
+     public static final String DEPENDENCY_MANIFEST_SHA256=runtimeValue("402fa1e403f608ff43adb96a85a437d05844d69b15d5d161b2b5df0233dd5503");
+     public static final String COMPATIBLE_PREDECESSOR_RULE_SHA256=runtimeValue("");
+     public static final String COMPATIBLE_PREDECESSOR_RULES_SHA256=runtimeValue("");
+-    public static final String CONTINUATION_PROOF_SHA256=runtimeValue("a908018d9800327d4fdb026a25f8fc4cf226b7fd862588b4044e09f58746d92d");
++    public static final String CONTINUATION_PROOF_SHA256=runtimeValue("7bcf6a64a97bba6da446b3ba5774e99ff13162f5feec6799af681ad39184634d");
+     private static String runtimeValue(String value){return value;}
+     private ResearchSemanticsGeneratedR967(){}
+ }
+diff --git a/release/r82_training_invalidation.json b/release/r82_training_invalidation.json
+index fa16f8c98bb854eb3758113fd4399bf4d75be852..2b80a2149efdae624939ff9736b7c1d504b8b51a 100644
+--- a/release/r82_training_invalidation.json
++++ b/release/r82_training_invalidation.json
+@@ -1518,12 +1518,12 @@
+     },
+     {
+       "after_role": "NUMERIC",
+-      "after_sha256": "8b21db6e6362a5161b9ebbb9ddf88ded4954640b102e41854a8bea2ef269c449",
++      "after_sha256": "ea42b0ff4972c1c05dd5fe0a15c7b519f7281915b130e6bbe4c84aa1bb339056",
+       "before_role": "NUMERIC",
+       "before_sha256": "216b4a2ea65183893b28f6cfbca479f70516aa458fc84cffca4971bf79e66dab",
+       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchFeedbackCP12.java",
+-      "rationale": "Read the exact lifetime, model, target and settlement into feedback identity, isolating verified integrity failures from transient missing inputs.",
+-      "reviewer": "R34.1 B07 original optimizer and feedback path review"
++      "rationale": "Preserve reachable donor matrix definitions in typed crossover. Exclude subsequent issues from research feedback source selection.",
++      "reviewer": "Codex R34.4 REV19 isolated host candidate review"
+     },
+     {
+       "after_role": "PRESENTATION",
+@@ -1545,12 +1545,12 @@
+     },
+     {
+       "after_role": "NUMERIC",
+-      "after_sha256": "8a2b7c0efb99f3960c82ffb55684c7c8c16162d339198a2ba14b7fb95009f2ea",
++      "after_sha256": "1c7230023ec7326353cfc1dc94b51c538c9ee1620b1a7892dbad4e4c6fe65d0e",
+       "before_role": "NUMERIC",
+       "before_sha256": "a5798f5119e48eae96eec9f690857eaabbb74f1b7ef413f086a2e68c85505692",
+       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchLearningContinuityR912.java",
+-      "rationale": "Separate the necessary settlement, feedback and continuous learning duties from explicitly retired legacy research. No additional formal decision writes.",
+-      "reviewer": "Codex R34.4 REV17 host candidate review"
++      "rationale": "Retry uncommitted settlement mirrors with a resumable leased scan. Require exact draw identity and a committed settlement digest before mirroring. Keep formal settlement with the existing coordinator.",
++      "reviewer": "Codex R34.4 REV19 isolated host candidate review"
+     },
+     {
+       "after_role": "NUMERIC",
+@@ -1995,12 +1995,12 @@
+     },
+     {
+       "after_role": "NUMERIC",
+-      "after_sha256": "840aa6909ed1a3f92bf071ca15cca7a4e621717bb513ce4b36f1b93f4bd916f5",
++      "after_sha256": "c07f21bb3e86a0e05f1f0ba5db05734de8333feca52a8df719cabda6124ba6f5",
+       "before_role": "NUMERIC",
+       "before_sha256": "22bbfc4b348df23872332afa5d037a2c586a69b633b2cdc9700be9ecd7fc3f35",
+       "path": "app/src/main/java/com/ethk3/novaonepro/SettlementPostCommitSidecarR909.java",
+-      "rationale": "Separate the necessary settlement, feedback and continuous learning duties from explicitly retired legacy research. No additional formal decision writes.",
+-      "reviewer": "Codex R34.4 REV17 host candidate review"
++      "rationale": "Retry uncommitted settlement mirrors with a resumable leased scan. Require exact draw identity and a committed settlement digest before mirroring. Keep formal settlement with the existing coordinator.",
++      "reviewer": "Codex R34.4 REV19 isolated host candidate review"
+     },
+     {
+       "after_role": "NUMERIC",
+@@ -2625,12 +2625,12 @@
+     },
+     {
+       "after_role": "NUMERIC",
+-      "after_sha256": "5f5d8be8ef4671c96564358dc84582dcb82412e4a6458e7269b75115a5af4d20",
++      "after_sha256": "85c5fa62f6d05b8c7ae7a21e64d0ca5b77c740fe22542507887bdbf74ea664ad",
+       "before_role": "NUMERIC",
+       "before_sha256": "9ed222f60471bfcff420fd136ebaaf8a174df2c35dcee410276cfeb1be70dc81",
+       "path": "app/src/main/java/com/ethk3/novaonepro/r952/MutationGraphCP12.java",
+-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification. R344-032 validate original primary and secondary manifests against their own registered closure before building the child manifest and on staged proposal replay.",
+-      "reviewer": "STARCORE B07 REV4"
++      "rationale": "Preserve reachable donor matrix definitions in typed crossover. Exclude subsequent issues from research feedback source selection.",
++      "reviewer": "Codex R34.4 REV19 isolated host candidate review"
+     },
+     {
+       "after_role": "NUMERIC",
+@@ -2787,12 +2787,12 @@
+     },
+     {
+       "after_role": "PRESENTATION",
+-      "after_sha256": "6f7ac2ce035d8f45f76fa57117f03d2a2080e76f3d1cbb01d4e08d74b0a9440e",
++      "after_sha256": "cf45c1d73f4e6e3f459683bcd14d9f23286b3747dec75dc1fc411fa56335447c",
+       "before_role": "",
+       "before_sha256": "",
+       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AssetQualityVerdictR341.java",
+-      "rationale": "Project per-asset quality support and registered evidence independently from mathematical gates and the actual certificate selection authority.",
+-      "reviewer": "R34.1 B09 original qualification and synthetic isolation review"
++      "rationale": "Veto formal certificate creation and reuse on mismatched future evidence prefixes. Keep the original eligibility and risk predicates unchanged.",
++      "reviewer": "Codex R34.4 REV19 isolated host candidate review"
+     },
+     {
+       "after_role": "NUMERIC",
+@@ -3147,12 +3147,12 @@
+     },
+     {
+       "after_role": "NUMERIC",
+-      "after_sha256": "67f17219474f6be6d30bed5a6c49541783c889f39c7c39fb486ca0705866597a",
++      "after_sha256": "eaf60bead7815cce3fcc5b65f5a82c9ad11db66518cdef984d8a4cbf9e6cf3c1",
+       "before_role": "",
+       "before_sha256": "",
+       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CertificateGateR27.java",
+-      "rationale": "Expose missing mathematical boundaries as unknown and keep unobserved payoff null at zero settled acts.",
+-      "reviewer": "R34.1 B09 original qualification and synthetic isolation review"
++      "rationale": "Veto formal certificate creation and reuse on mismatched future evidence prefixes. Keep the original eligibility and risk predicates unchanged.",
++      "reviewer": "Codex R34.4 REV19 isolated host candidate review"
+     },
+     {
+       "after_role": "NUMERIC",
+@@ -4551,12 +4551,12 @@
+     },
+     {
+       "after_role": "NUMERIC",
+-      "after_sha256": "175fb2fde8200e959d18c9b86214d13f3a1ce073ba5d1482ad144187e02a4c5c",
++      "after_sha256": "aa4b6857d4e660ce3c62a2f70c3d3789646955891401b5a76a55608b051b6e73",
+       "before_role": "",
+       "before_sha256": "",
+       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
+-      "rationale": "R344-024 binds the existing live feature computation to the captured source revision and schema.",
+-      "reviewer": "STARCORE B04 REV4"
++      "rationale": "Veto formal certificate creation and reuse on mismatched future evidence prefixes. Keep the original eligibility and risk predicates unchanged.",
++      "reviewer": "Codex R34.4 REV19 isolated host candidate review"
+     },
+     {
+       "after_role": "NUMERIC",
+@@ -4650,12 +4650,12 @@
+     },
+     {
+       "after_role": "NUMERIC",
+-      "after_sha256": "a52e01365e26b9688da15a2178e51d4535ddebc66c3d89c6d5a318ac1d0bfecb",
++      "after_sha256": "b69be5e2b5eac73da896591f9e59506dfb02daac18d11c01829405566d92cb04",
+       "before_role": "",
+       "before_sha256": "",
+       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java",
+-      "rationale": "Two controls added 1000 independent receipts after the selected candidate had qualified on 500. Its certificate and typed freeze were persisted but reading its authority failed. Verify both indexed boundaries of the same complete immutable contiguous experiment prefix. Preserve same-experiment orphan detection, schema guards and revocation; new bindings carry an explicit V2 format.",
+-      "reviewer": "R34 B12-121"
++      "rationale": "Veto formal certificate creation and reuse on mismatched future evidence prefixes. Keep the original eligibility and risk predicates unchanged.",
++      "reviewer": "Codex R34.4 REV19 isolated host candidate review"
+     },
+     {
+       "after_role": "NUMERIC",
+@@ -5739,12 +5739,12 @@
+     },
+     {
+       "after_role": "NUMERIC",
+-      "after_sha256": "42577265f27310f6754d417201770ca55a1ec448c011d8105840d78681beed96",
++      "after_sha256": "bc5a0ada6710f245019b0c1b9b1eba71d8c53806fb62331e6e4cca9cc03a55ac",
+       "before_role": "",
+       "before_sha256": "",
+       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java",
+-      "rationale": "Resume reviewed typed-rule candidate discovery by a stable source order with durable checkpoint and bounded pages, preserving generation validation.",
+-      "reviewer": "Codex R34.4 REV17 host candidate review"
++      "rationale": "Separate session-specific CPU totals and independently keyed progress. Require position and sample support before opening the original calibration path.",
++      "reviewer": "Codex R34.4 REV19 isolated host candidate review"
+     },
+     {
+       "after_role": "NUMERIC",
+@@ -5874,12 +5874,12 @@
+     },
+     {
+       "after_role": "NUMERIC",
+-      "after_sha256": "25a98a6ea92e3bc248ac035039540f53fdbb11e1473ecf65dcafd0caaf2a7ff5",
++      "after_sha256": "b77aecaf1a738ca1c87b44b4d8d567217da0bed8174389e20f1f0004e80fa004",
+       "before_role": "",
+       "before_sha256": "",
+       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
+-      "rationale": "Signed Android chart execution found that the R18 overview queries the exact REAL receipt table before that optional source is installed. Preserve the explicit missing-source reason and available lineage, refresh when the source appears, and retain the exact attribution joins when the source is installed. R344-042 display only original verified historical pair values and recorded bounds; R344-036 isolate student waits in the observatory rotation; R344-041 read exact paired operator costs without changing AST or natural metrics.",
+-      "reviewer": "STARCORE B08 REV4"
++      "rationale": "Separate session-specific CPU totals and independently keyed progress. Require position and sample support before opening the original calibration path.",
++      "reviewer": "Codex R34.4 REV19 isolated host candidate review"
+     },
+     {
+       "after_role": "NUMERIC",
+@@ -10502,7 +10502,7 @@
+   ],
+   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
+   "predecessors": [],
+-  "reviewed_input_provenance_sha256": "2e9ebf012e586f3ff4bc900cba5d2e0b2a793dc7cf77e9eb15c9bddc95a0f2af",
++  "reviewed_input_provenance_sha256": "ca54502966578dc26cfb8d580bd5c4c621a40397b76f060b274a84eb07870eb7",
+   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
+   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
+   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

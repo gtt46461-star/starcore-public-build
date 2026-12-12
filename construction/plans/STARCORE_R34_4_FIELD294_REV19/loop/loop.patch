@@ -1,0 +1,232 @@
+--- a/app/src/main/java/com/ethk3/novaonepro/SettlementPostCommitSidecarR909.java
++++ b/app/src/main/java/com/ethk3/novaonepro/SettlementPostCommitSidecarR909.java
+@@ -30,6 +30,9 @@
+                             if (core == null || !core.terminal()) return "CORE_NOT_TERMINAL";
+
+                             String drawHash = DrawHashR36.sha256V2(draw);
++                            if (!drawHash.equals(core.drawHash)
++                                    || !Batch2ContractCoreR926.isSha256(core.settlementHash))
++                                return "CORE_SOURCE_CHANGED";
+                             String predrawHash = "";
+                             String oosHash = "";
+                             int actual = 0;
+@@ -111,7 +114,8 @@
+         } catch (Throwable ignore) {}
+         // Shared closure and outbox are durable. A disabled legacy owner must not
+         // fan out to legacy algorithm, asset or formula settlement.
+-        if (mirrorOnly || !ResearchLearningContinuityR912.legacyEnabled(store.readable())) return safe(out);
++        if (mirrorOnly || !safe(out).startsWith("OK:")
++                || !ResearchLearningContinuityR912.legacyEnabled(store.readable())) return safe(out);
+         // Derivative Research fanout runs only after Production has committed. Failure remains
+         // fail-open and can be recovered by ResearchPredrawSettlementPumpR908.
+         EssentialSettlementFeedbackR923.Result essential =
+@@ -199,28 +203,70 @@
+         return done;
+     }
+
+-    // In restricted mode do not repeatedly select a missing, intentionally suspended
+-    // legacy explanation. Only a missing or changed core closure is this owner's work.
+-    private static final String MIRROR_ONLY="SELECT t.target_issue FROM "+DbHelper.TABLE_R36_SETTLEMENT_TASK
++    // Lane 2 resumes on the *existing* leased MAINTENANCE task. This cursor only
++    // orders inspections. It never commits a prediction, a label or a settlement.
++    private static final String SCAN="SELECT t.target_issue FROM "+DbHelper.TABLE_R36_SETTLEMENT_TASK
+             +" t LEFT JOIN "+DbHelper.TABLE_R906_ISSUE_CLOSURE+" c ON c.target_issue=t.target_issue"
+-            +" WHERE t.status IN (?,?,?,?) AND (c.target_issue IS NULL OR c.settlement_hash<>t.settlement_hash)"
+-            +" ORDER BY t.priority DESC,t.completed_at DESC,t.target_issue LIMIT 9";
+-
+-    static String mirrorOnly(DbStore store,long slice) {
++            +" WHERE t.status IN ('COMPLETED','NO_PREDRAW_CANONICAL_TERMINAL','FAILED_TERMINAL','INVALID_DRAW_TERMINAL')";
++    private static final String GAP="(c.target_issue IS NULL OR c.settlement_hash<>t.settlement_hash"
++            +" OR c.draw_hash<>t.draw_hash OR c.previous_task_status<>t.status)";
++    static boolean currentGap(SQLiteDatabase db,String issue){
++        try(Cursor row=db.rawQuery(SCAN+" AND t.target_issue=? AND "+GAP+" LIMIT 1",new String[]{issue})){
++            return row.moveToFirst();
++        }
++    }
++
++    static final class Sweep {
++        final String latest;
++        String cursor;
++        long delay=250L;
++        Sweep(String latest,String cursor){this.latest=latest;this.cursor=safe(cursor);}
++        void advanced(String target){cursor=target;}
++        String outcome(boolean more,boolean backlog,int seen,int done){
++            if(!more)cursor="";
++            if(!more&&backlog)delay=5000L;
++            return (more||backlog?"YIELD_MIRROR":"MIRROR_REVIEWED")
++                    +"|seen="+seen+"|committed="+done+"|more="+(more?1:0)+"|backlog="+(backlog?1:0);
++        }
++    }
++
++    static String mirrorOnly(DbStore store,long slice,Sweep pass) {
++        return reviewMirrors(store,slice,pass,true);
++    }
++
++    // One rotating slot first, then the head if missing, then the rest of the page.
++    // Retain the original authority for legacy-only work. Closed mode skips it.
++    static String reviewMirrors(DbStore store,long slice,Sweep pass,boolean mirrorOnly){
+         long deadline=TimeSourceR811.monoNowMs()+Math.max(1L,slice);
+-        java.util.ArrayList<String> issues=new java.util.ArrayList<>();
+-        try(Cursor rows=store.readable().rawQuery(MIRROR_ONLY,new String[]{SettlementTaskStoreR36.COMPLETED,
+-                SettlementTaskStoreR36.NO_PREDRAW_CANONICAL_TERMINAL,SettlementTaskStoreR36.FAILED_TERMINAL,
+-                SettlementTaskStoreR36.INVALID_DRAW_TERMINAL})){
+-            while(rows.moveToNext())issues.add(rows.getString(0));
+-        }
+-        int done=0;
+-        for(int i=0;i<Math.min(8,issues.size());i++){
++        SQLiteDatabase db=store.readable();
++        String where=SCAN+" AND ("+GAP+(mirrorOnly?"":" OR (t.status='COMPLETED' AND "
++                +LegacyPredrawContextBridgeR915.missingPostRowPredicate(db)+")")+")";
++        java.util.ArrayList<String> page=new java.util.ArrayList<>();
++        boolean fresh=pass.cursor.isEmpty();
++        String sql=where+(fresh?"":" AND t.target_issue<?")+" ORDER BY t.target_issue DESC LIMIT 9";
++        try(Cursor rows=db.rawQuery(sql,fresh?null:new String[]{pass.cursor})){
++            while(rows.moveToNext())page.add(rows.getString(0));
++        }
++        int seen=0,done=0,index=0;
++        boolean head=currentGap(db,pass.latest)&&!page.contains(pass.latest);
++        while(seen<8&&(index<page.size()||head)){
++            if(TimeSourceR811.monoNowMs()>=deadline)break;
+             ResearchWorkBudgetR927.checkpoint();
+-            if(TimeSourceR811.monoNowMs()>=deadline)break;
+-            if(reconcileIssue(store,issues.get(i),true).startsWith("OK:"))done++;
+-        }
+-        return (done==issues.size()?"MIRROR_ONLY":"YIELD_MIRROR_ONLY")+"|committed="+done;
++            boolean urgent=head&&(seen>0||index==page.size());
++            String target=urgent?pass.latest:page.get(index);
++            String outcome=reconcileIssue(store,target,mirrorOnly);
++            if(outcome.startsWith("OK:"))done++;
++            if(urgent)head=false;
++            else{pass.advanced(target);index++;}
++            seen++;
++        }
++        boolean more=index<page.size()||head;
++        boolean backlog=false;
++        if(!more){
++            // A skipped row, an earlier error or a late commit must survive the pass.
++            try(Cursor missing=db.rawQuery(where+" LIMIT 1",null)){backlog=missing.moveToFirst();}
++        }
++        return pass.outcome(more,backlog,seen,done);
+     }
+
+     static String pendingIssuesSql(SQLiteDatabase db) {
+@@ -238,11 +284,11 @@
+         Cursor c = null;
+         try {
+             c = db.rawQuery(
+-                    "SELECT status,settlement_hash,terminal_code,last_error,completed_at FROM "
++                    "SELECT status,settlement_hash,terminal_code,last_error,completed_at,draw_hash FROM "
+                             + DbHelper.TABLE_R36_SETTLEMENT_TASK + " WHERE target_issue=? LIMIT 1",
+                     new String[] {target});
+             return c.moveToFirst() ? new CoreRow(safe(c.getString(0)), safe(c.getString(1)),
+-                    safe(c.getString(2)), safe(c.getString(3)), c.getLong(4)) : null;
++                    safe(c.getString(2)), safe(c.getString(3)), c.getLong(4), safe(c.getString(5))) : null;
+         } finally { if (c != null) c.close(); }
+     }
+
+@@ -253,7 +299,9 @@
+                     "SELECT o.record_hash,o.settled,o.actual_number,o.hit_label,l.record_hash,l.strict_oos"
+                             + " FROM " + DbHelper.TABLE_R35_SHADOW_OBSERVATION + " o JOIN "
+                             + DbHelper.TABLE_R35_OOS_LABEL + " l ON l.target_issue=o.target_issue"
+-                            + " WHERE o.target_issue=? LIMIT 1",
++                            + " WHERE o.target_issue=? AND o.pre_draw_frozen=1 AND l.pre_draw_frozen=1"
++                            + " AND o.settlement_hash=l.record_hash AND o.actual_number=l.actual_number"
++                            + " AND o.hit_label=l.hit_label LIMIT 1",
+                     new String[] {target});
+             return c.moveToFirst() ? new EvidenceRow(safe(c.getString(0)), c.getInt(1), c.getInt(2),
+                     c.getInt(3), safe(c.getString(4)), c.getInt(5)) : null;
+@@ -261,9 +309,10 @@
+     }
+
+     private static final class CoreRow {
+-        final String status, settlementHash, terminalCode, lastError, errorCode;
++        final String status, drawHash, settlementHash, terminalCode, lastError, errorCode;
+         final long completedAt;
+-        CoreRow(String s, String h, String tc, String e, long at) {
++        CoreRow(String s, String h, String tc, String e, long at, String draw) {
++            drawHash=draw;
+             status=s; settlementHash=h; terminalCode=tc; lastError=e; completedAt=at;
+             errorCode = tc.length() > 0 ? tc : e;
+         }
+--- a/app/src/main/java/com/ethk3/novaonepro/ResearchLearningContinuityR912.java
++++ b/app/src/main/java/com/ethk3/novaonepro/ResearchLearningContinuityR912.java
+@@ -44,6 +44,7 @@
+         }
+         // An active task already owns this work, and a newer watermark is due anyway.
+         // Do not re-scan its evidence queues while holding the scheduler claim transaction.
++        boolean mirrorDue=needsReopen(heads,activeTasks,2,issue)&&SettlementPostCommitSidecarR909.currentGap(db,issue);
+         boolean feedbackDue=needsReopen(heads,activeTasks,3,issue)&&hasReadyFeedback(db);
+         boolean windowDue=legacy&&needsReopen(heads,activeTasks,6,issue)&&exists(db,FixedResearchWindowR932.WINDOW)&&FixedResearchWindowR932.hasRunnableWork(db);
+         boolean foundationDue=needsReopen(heads,activeTasks,13,issue)&&hasUnfinishedFoundationCP12(db);
+@@ -64,7 +65,7 @@
+                 if(!active.equals(head[3]))db.execSQL("UPDATE "+ResearchTaskQueueR967.LANE+" SET active_task_id=? WHERE lane=?",new Object[]{active,lane});
+                 continue;
+             }
+-            boolean due=served.compareTo(desired)<0||(lane==3&&feedbackDue)||(lane==0&&unservedCapture)
++            boolean due=served.compareTo(desired)<0||(lane==2&&mirrorDue)||(lane==3&&feedbackDue)||(lane==0&&unservedCapture)
+                     ||(lane==18&&unservedDev)||(lane==13&&unservedOutbox)
+                     ||(lane==6&&windowDue)||(lane==9&&publicationDue)||(lane==7&&moduleDue)||(lane==13&&foundationDue);
+             if(!due)continue;
+@@ -241,7 +242,7 @@
+             if(!exists(db,ResearchTaskQueueR967.LANE))return true;
+             boolean legacy=legacyEnabled(db);
+             if(reviewed(db,issue,legacy)<laneCount(legacy))return true;
+-            if(hasReadyFeedback(db))return true;
++            if(SettlementPostCommitSidecarR909.currentGap(db,issue)||hasReadyFeedback(db))return true;
+             if(!legacy)return !pendingCaptureTarget(store).isEmpty()||hasUnfinishedFoundationCP12(db)||pendingOnline(store);
+             return (exists(db,FixedResearchWindowR932.WINDOW)&&FixedResearchWindowR932.hasRunnableWork(db))
+                     ||(exists(db,FixedResearchWindowR932.WINDOW)&&FixedWindowCertificatePublisherR932.hasRunnableWork(db))
+@@ -350,6 +351,7 @@
+             final int lane=Integer.parseInt(task.candidate.substring(5));
+             long remaining=Math.min(Math.min(1000L,Math.max(1L,budgetMs))-Math.max(0L,TimeSourceR811.monoNowMs()-started),ResearchWorkBudgetR927.remainingMs());
+             String outcome;
++            final SettlementPostCommitSidecarR909.Sweep pass=lane==2?new SettlementPostCommitSidecarR909.Sweep(issue,task.cursor):null;
+             long laneSliceMs=0L;
+             if(!allowed(legacy,lane)||!token.equals(switchToken(store.readable())))outcome="YIELD_SWITCH_CHANGED";
+             else if(remaining<=150)outcome="YIELD:CLAIM_SLICE_EXHAUSTED";
+@@ -357,7 +359,7 @@
+                 long slice=Math.min(lane==0||lane==1||lane==6||lane==13||lane==14||lane==17||lane==18?850L:350L,remaining-150);
+                 laneSliceMs=slice;
+                 ResearchWorkBudgetR927.Scope child=ResearchWorkBudgetR927.enter(slice);
+-                try{outcome=runLane(store,lane,slice);}
++                try{outcome=runLane(store,lane,slice,pass);}
+                 catch(ResearchWorkBudgetR927.Yield y){outcome="YIELD:"+y.getMessage();}
+                 catch(RuntimeResourceAuditR927.BudgetExceeded y){outcome="YIELD:"+y.getMessage();}
+                 catch(Exception e){outcome="ERROR:"+e.getClass().getSimpleName()+":"+e.getMessage();}
+@@ -380,7 +382,8 @@
+                         return Boolean.FALSE;
+                     }
+                     if(terminal){reviewCommitted(db,task,detail);return Boolean.TRUE;}
+-                    return Boolean.valueOf(ResearchTaskQueueR967.yield(db,task,task.cursor,detail,retryDelay));
++                    return Boolean.valueOf(ResearchTaskQueueR967.yield(db,task,pass==null?task.cursor:pass.cursor,
++                            detail,pass==null?retryDelay:Math.max(retryDelay,pass.delay)));
+                 }
+             },null));
+             if(!Boolean.TRUE.equals(receipt))return Result.fail("REVIEW_RECEIPT_DEFERRED|lane="+lane+"|"+detail);
+@@ -408,7 +411,7 @@
+         if(!committed)throw new IllegalStateException("R967_OWNER_PROGRESS_COMMIT_FAILED");
+     }
+
+-    private static String runLane(DbStore store,int lane,long slice) {
++    private static String runLane(DbStore store,int lane,long slice,SettlementPostCommitSidecarR909.Sweep pass) {
+         // R977: a critical owner may start after the outer scheduler's pressure check.
+         // A void worker's early return must not become a successful review receipt.
+         if(store==null)return "ERROR:STORE_NULL";
+@@ -416,7 +419,7 @@
+             return "YIELD_P0_PRESSURE";
+         if(!legacyEnabled(store.readable())){
+             if(!allowed(false,lane))return "YIELD_SWITCH_CHANGED";
+-            if(lane==2)return SettlementPostCommitSidecarR909.mirrorOnly(store,slice);
++            if(lane==2)return SettlementPostCommitSidecarR909.mirrorOnly(store,slice,pass);
+             if(lane==3){
+                 ResearchOutboxDrainR906.Batch result=ResearchOutboxDrainR906.drain(store,TimeSourceR811.monoNowMs()+slice);
+                 return (result.complete()?"FEEDBACK_ONLY":"YIELD_FEEDBACK_ONLY")+"|compact="+result.compact+"|"+result.detail();
+@@ -425,7 +428,7 @@
+         switch(lane) {
+             case 0: return capturePendingPredraw(store,slice).status;
+             case 1: return ResearchPredrawSettlementPumpR908.drainBatch(store,12,slice).status;
+-            case 2: return "POSTCOMMIT_MIRRORED="+SettlementPostCommitSidecarR909.drain(store,8,slice);
++            case 2: return SettlementPostCommitSidecarR909.reviewMirrors(store,slice,pass,false);
+             case 3: { ResearchOrchestratorR906.Result r=ResearchOrchestratorR906.pulse(store,slice);return r.success?r.status:"YIELD_OR_ERROR:"+r.status; }
+             case 4: return "RETIRED_CP12_MODERN_TRAINING_OWNER";
+             case 5: return "RETIRED_CP12_DIRECTOR_IMPORT_OWNER";

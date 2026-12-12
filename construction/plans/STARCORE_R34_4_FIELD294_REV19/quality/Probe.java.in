@@ -1,0 +1,65 @@
+package com.ethk3.novaonepro.strategyv2;
+import java.util.*;
+@SuppressWarnings("unchecked")
+public final class Probe {
+    static long number(Map<?,?> m,String k){return ((Number)m.get(k)).longValue();}
+    static Map<String,Object> map(Object x){return (Map<String,Object>)x;}
+    static Boolean read(Map<String,Object> g, Map<String,Object> qualification,
+                        CertificateGateR27.Evidence evidence,long target){
+        @READ@
+        return Boolean.TRUE;
+    }
+    static String check(String fault) {
+        String id="synthetic";long first=101,latestOrd=600;
+        int count=500,acts=250;
+        if("edge".equals(fault)||"low".equals(fault)){count="edge".equals(fault)?2000:2001;acts=300;}
+        latestOrd=first+count-1;
+        SequentialQualificationR27.State st=new SequentialQualificationR27.State(id,1,.15);
+        GateV2R29.Evidence v2=new GateV2R29.Evidence();
+        v2.policyHash=id;
+        v2.p=new double[acts];v2.y=new int[acts];v2.actOrdinal=new long[acts];
+        for(int i=0;i<count;i++){
+            boolean act=i<acts, hit=act&&i%2==0;
+            st.observe(first+i,act,hit);
+            if(act){v2.y[i]=hit?1:0;v2.p[i]=.5;v2.actOrdinal[i]=first+i;}
+        }
+        if ("lag1".equals(fault)) latestOrd++;
+        if ("lag5".equals(fault)) latestOrd+=5;
+        v2.registeredOrdinal=first;v2.latestOrdinal=latestOrd;v2.qualificationPrefix=st.lastOrdinal;
+        v2.registrationOrigin="REGISTERED_BEFORE_FUTURE";
+        v2.opportunities=Math.max(0,latestOrd-first+1);v2.frozen=st.n;
+        v2.missingFrozen=v2.opportunities-v2.frozen;v2.actDecisions=v2.settledActs=st.acts;v2.hits=st.hits;
+        if("dup".equals(fault))v2.actOrdinal[1]=first;
+        if("old".equals(fault))v2.registrationOrigin="LEGACY_FIRST_FREEZE_LOWER_BOUND";
+        if("narrow".equals(fault))v2.actDecisions--;
+        if("other".equals(fault))v2.policyHash="foreign";
+        if("hit".equals(fault))v2.y[0]=0;
+        Map<String,Object> calendar=new LinkedHashMap<>();calendar.put("first_ordinal",first);calendar.put("origin",v2.registrationOrigin);
+        Map<String,Object> obs=new LinkedHashMap<>();obs.put("last_ordinal",st.lastOrdinal);obs.put("acts",st.acts);obs.put("hits",st.hits);obs.put("n",st.n);
+        if ("count".equals(fault))obs.put("hits",st.hits-1);
+        if ("ordinal".equals(fault))obs.put("last_ordinal",st.lastOrdinal-2);
+        Map<String,Object> qualificationBinding=new LinkedHashMap<>();
+        qualificationBinding.put("state","BOUND");qualificationBinding.put("policyHash",id);
+        qualificationBinding.put("calendar",calendar);qualificationBinding.put("eprocess",obs);
+        CertificateGateR27.Evidence e=new CertificateGateR27.Evidence();
+        e.policyHash=id;e.sequentialState=st.state;e.acts=st.acts;e.hits=st.hits;
+        e.ece=.02;e.worstBlock=.5;e.abiEquivalent=true;e.maxLosingStreak=1;
+        e.pairedLcbVsI00=.02;e.pairedLcbVsNull=.03;
+        CertificateGateR27.Verdict v=CertificateGateR27.evaluate(e);
+        if(!v.active)throw new IllegalStateException(v.failing.toString());
+        @ISSUE@
+        Map<String,Object> g=new LinkedHashMap<>();g.put("registeredFutureR34",future);g.put("throughOrdinal",latestOrd);g.put("qualificationPrefix",st.lastOrdinal);
+        if("omit".equals(fault))g.remove("registeredFutureR34");
+        if("tamper".equals(fault))future.put("hits",999L);
+        long target=latestOrd+1+("stale".equals(fault)?1:0);
+        boolean accepted=Boolean.TRUE.equals(read(map(JsonR27.parse(JsonR27.write(g))),map(JsonR27.parse(JsonR27.write(qualificationBinding))),e,target));
+        Map<String,Object> quality=AssetQualityVerdictR341.evaluate(v,v2,st,false,issued);
+        Map<String,Object> checks=map(quality.get("checks"));
+        return (issued?"Y":"N")+(accepted?"Y":"N")+"|"+map(checks.get("Q01")).get("state")+"|"+map(checks.get("Q05")).get("state");
+    }
+    public static void main(String[] args){
+        Map<String,Object> out=new TreeMap<>();
+        for(String key:args)out.put(key,check(key));
+        System.out.println(JsonR27.write(out));
+    }
+}

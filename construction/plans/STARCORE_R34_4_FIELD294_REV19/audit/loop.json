@@ -1,0 +1,46 @@
+{
+  "field": {
+    "byStatus": {
+      "COMPLETED": 4295,
+      "NO_PREDRAW_CANONICAL_TERMINAL": 9010,
+      "PENDING": 184,
+      "RETRY_WAIT": 1
+    },
+    "completedWithoutSettledShadow": 215,
+    "currentClosureRows": 196,
+    "lastLane2RecordedZero": true,
+    "minUnmatchedTerminal": 13109,
+    "minWithoutBoth": 19,
+    "outboxByStatus": {
+      "DONE": 94,
+      "PENDING": 118
+    },
+    "tasks": 13490,
+    "terminal": 13305
+  },
+  "probe": {
+    "legacy": {
+      "afterLate": 10,
+      "afterRepair": 9,
+      "afterResume": 1,
+      "backoffMs": 5000,
+      "newTailPass": 2,
+      "oldTailVisitsInFourPasses": 0,
+      "reopen": true,
+      "simulatedOutbox": 20,
+      "staleCASRejected": true
+    },
+    "restricted": {
+      "afterLate": 10,
+      "afterRepair": 9,
+      "afterResume": 1,
+      "backoffMs": 5000,
+      "newTailPass": 2,
+      "oldTailVisitsInFourPasses": 0,
+      "reopen": true,
+      "simulatedOutbox": 20,
+      "staleCASRejected": true
+    }
+  },
+  "scope": "original report aggregates, original SQL and review predicate, patched Java scanner with SQLite bridge and simulated reconciliation; no device"
+}

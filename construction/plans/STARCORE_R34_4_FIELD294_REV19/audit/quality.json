@@ -1,0 +1,51 @@
+{
+  "after": {
+    "count": "NN|PASS|PASS",
+    "dup": "YY|INSUFFICIENT|INSUFFICIENT",
+    "edge": "YY|PASS|PASS",
+    "hit": "YY|INSUFFICIENT|INSUFFICIENT",
+    "lag1": "NN|INSUFFICIENT|INSUFFICIENT",
+    "lag5": "NN|INSUFFICIENT|INSUFFICIENT",
+    "low": "NN|PASS|PASS",
+    "narrow": "YY|INSUFFICIENT|INSUFFICIENT",
+    "ok": "YY|PASS|PASS",
+    "old": "NN|INSUFFICIENT|INSUFFICIENT",
+    "omit": "YN|PASS|PASS",
+    "ordinal": "NN|PASS|PASS",
+    "other": "YY|INSUFFICIENT|INSUFFICIENT",
+    "stale": "YN|PASS|PASS",
+    "tamper": "YN|PASS|PASS"
+  },
+  "before": {
+    "count": "YY|PASS|PASS",
+    "dup": "YY|PASS|PASS",
+    "edge": "YY|PASS|PASS",
+    "hit": "YY|PASS|PASS",
+    "lag1": "YN|PASS|PASS",
+    "lag5": "YN|PASS|PASS",
+    "low": "NN|PASS|PASS",
+    "narrow": "YY|PASS|PASS",
+    "ok": "YY|PASS|PASS",
+    "old": "YY|PASS|PASS",
+    "omit": "YY|PASS|PASS",
+    "ordinal": "YY|PASS|PASS",
+    "other": "YY|PASS|PASS",
+    "stale": "YY|PASS|PASS",
+    "tamper": "YN|PASS|PASS"
+  },
+  "fieldCounts": {
+    "r27_certificate": 0,
+    "r27_eprocess": 0,
+    "r27_live_frozen": 0,
+    "r27_live_shadow": 0,
+    "r29_qual_calendar": 0,
+    "r29_qual_receipt": 0,
+    "r31_mainline_choice": 1028,
+    "r31_mainline_freeze": 0,
+    "trades": 0
+  },
+  "labels": "issue-stage guard, reader guard independently | Q01 | Q05",
+  "patchSha256": "55bd55e1f8d98a61888fb8a639411f7c79be9a03546ce2529b2fb656f3c27684",
+  "scope": "HOST_SUBGUARDS_ONLY_NOT_ISSUANCE_OR_ANDROID",
+  "unchangedFiles": 9
+}

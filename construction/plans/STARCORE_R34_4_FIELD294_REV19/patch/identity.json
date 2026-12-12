@@ -1,0 +1,73 @@
+{
+  "after": "7288e1a928e6c871484246781e47e3017d5e4d42",
+  "before": "71806cd11cac36ee3c658b02a0e88b0b5ef15bbc",
+  "files": {
+    "app/build/generated/r967/semantic_manifest.json": {
+      "after": "a4135368b865149b86f25fa2be00ef4385fe115da5932e930a11ed201ad4624c",
+      "before": "c4ecaf110d26a0a667163b8f087eb90b8830d54531a5b4953b14bb53a0f26510",
+      "group": "binding"
+    },
+    "app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java": {
+      "after": "72bbc6df8ce704e59d075104d77aea0450839ccb9c977d2426f0946cd6af35b8",
+      "before": "e04b584da9794158eed0937d9a7ccb48963f4e8de0723a6a832ed9321723554a",
+      "group": "binding"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ResearchFeedbackCP12.java": {
+      "after": "ea42b0ff4972c1c05dd5fe0a15c7b519f7281915b130e6bbe4c84aa1bb339056",
+      "before": "8b21db6e6362a5161b9ebbb9ddf88ded4954640b102e41854a8bea2ef269c449",
+      "group": "family"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/ResearchLearningContinuityR912.java": {
+      "after": "1c7230023ec7326353cfc1dc94b51c538c9ee1620b1a7892dbad4e4c6fe65d0e",
+      "before": "8a2b7c0efb99f3960c82ffb55684c7c8c16162d339198a2ba14b7fb95009f2ea",
+      "group": "loop"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/SettlementPostCommitSidecarR909.java": {
+      "after": "c07f21bb3e86a0e05f1f0ba5db05734de8333feca52a8df719cabda6124ba6f5",
+      "before": "840aa6909ed1a3f92bf071ca15cca7a4e621717bb513ce4b36f1b93f4bd916f5",
+      "group": "loop"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/r952/MutationGraphCP12.java": {
+      "after": "85c5fa62f6d05b8c7ae7a21e64d0ca5b77c740fe22542507887bdbf74ea664ad",
+      "before": "5f5d8be8ef4671c96564358dc84582dcb82412e4a6458e7269b75115a5af4d20",
+      "group": "family"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/AssetQualityVerdictR341.java": {
+      "after": "cf45c1d73f4e6e3f459683bcd14d9f23286b3747dec75dc1fc411fa56335447c",
+      "before": "6f7ac2ce035d8f45f76fa57117f03d2a2080e76f3d1cbb01d4e08d74b0a9440e",
+      "group": "quality"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/CertificateGateR27.java": {
+      "after": "eaf60bead7815cce3fcc5b65f5a82c9ad11db66518cdef984d8a4cbf9e6cf3c1",
+      "before": "67f17219474f6be6d30bed5a6c49541783c889f39c7c39fb486ca0705866597a",
+      "group": "quality"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java": {
+      "after": "aa4b6857d4e660ce3c62a2f70c3d3789646955891401b5a76a55608b051b6e73",
+      "before": "175fb2fde8200e959d18c9b86214d13f3a1ce073ba5d1482ad144187e02a4c5c",
+      "group": "quality"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java": {
+      "after": "b69be5e2b5eac73da896591f9e59506dfb02daac18d11c01829405566d92cb04",
+      "before": "a52e01365e26b9688da15a2178e51d4535ddebc66c3d89c6d5a318ac1d0bfecb",
+      "group": "quality"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java": {
+      "after": "bc5a0ada6710f245019b0c1b9b1eba71d8c53806fb62331e6e4cca9cc03a55ac",
+      "before": "42577265f27310f6754d417201770ca55a1ec448c011d8105840d78681beed96",
+      "group": "charts"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java": {
+      "after": "b77aecaf1a738ca1c87b44b4d8d567217da0bed8174389e20f1f0004e80fa004",
+      "before": "25a98a6ea92e3bc248ac035039540f53fdbb11e1473ecf65dcafd0caaf2a7ff5",
+      "group": "charts"
+    },
+    "release/r82_training_invalidation.json": {
+      "after": "7bcf6a64a97bba6da446b3ba5774e99ff13162f5feec6799af681ad39184634d",
+      "before": "a908018d9800327d4fdb026a25f8fc4cf226b7fd862588b4044e09f58746d92d",
+      "group": "binding"
+    }
+  },
+  "oldRule": "3ecebbd196c20f97f77e7e1cee5a1aaf29003c1e8c1ade5b6a115ac0c3728354",
+  "rule": "4a74cc9e4ce7af996f58bf40092bc87188bc31e23d094da5e7205dfb3214854a"
+}

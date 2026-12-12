@@ -1,0 +1,3387 @@
+{
+ "appTests": 378,
+ "buckets": {
+  "NO_PRODUCTION_LEAD": 73,
+  "OTHER_SOURCE_SYMBOL": 15,
+  "TEST_SYMBOL": 4,
+  "TEXT_ONLY": 29,
+  "UNRESOLVED_CLUSTER": 23
+ },
+ "candidateWithNewOrModifiedSourceHints": 19,
+ "changedJava": 45,
+ "hasTestSymbol": 6,
+ "literalMain": 39,
+ "otherFiles": 84,
+ "rows": [
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 5,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/r952/ActionRankContractR952.java",
+   "sha256": "8260b43d4a57b02b03f43b6f09bf01340ebf93eba8a04b1377fec9add769ccfd"
+  },
+  {
+   "bucket": "UNRESOLVED_CLUSTER",
+   "changedInCandidate": false,
+   "dexIncoming": 3,
+   "dexWithCode": 10,
+   "leads": [
+    {
+     "group": "mainOther",
+     "line": 43,
+     "method": "build",
+     "path": "app/src/main/java/com/ethk3/novaonepro/LegacySourceLockManifestR915.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainUnresolved",
+     "line": 27,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/ManualDeepBacktestEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 117,
+     "method": "all",
+     "path": "app/src/main/java/com/ethk3/novaonepro/StrategyModuleCatalog.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 941,
+     "method": "b07R3StagePlan",
+     "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedStrategyEvidenceEngine.java",
+     "role": "literal",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/AiEnsembleJudgeEngine.java",
+   "sha256": "7c2853e9b5be5f3f5b4da1e06a0cbae77d61c33e20325335ee58a852ba20e548"
+  },
+  {
+   "bucket": "OTHER_SOURCE_SYMBOL",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 9,
+   "leads": [
+    {
+     "group": "mainOther",
+     "line": 77,
+     "method": "evaluate",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AlgorithmEvidencePolicyR912.java",
+     "role": "symbol",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/AlgorithmRegimeEvidenceR923.java",
+   "sha256": "d80d6155efce2d03a542d559be2b427048f57cc412b0ce8b0bfb44898be72805"
+  },
+  {
+   "bucket": "UNRESOLVED_CLUSTER",
+   "changedInCandidate": false,
+   "dexIncoming": 16,
+   "dexWithCode": 20,
+   "leads": [
+    {
+     "group": "mainUnresolved",
+     "line": 50,
+     "method": "reconcile",
+     "path": "app/src/main/java/com/ethk3/novaonepro/BusinessReconcilerR35.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainUnresolved",
+     "line": 63,
+     "method": "recordOom",
+     "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeHealthLedgerR35.java",
+     "role": "symbol",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/AnalysisSingleFlightR35.java",
+   "sha256": "aae3263e9c2963f18e51b0a5e04883e9b98fa2ef9d4d0f6db47fc96db58f89f5"
+  },
+  {
+   "bucket": "OTHER_SOURCE_SYMBOL",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 1,
+   "leads": [
+    {
+     "group": "androidTest",
+     "line": 127,
+     "method": "completePinnedCatalogsThroughBoundedProductionOwners",
+     "path": "app/src/androidTest/java/com/ethk3/novaonepro/FoundationImportAndroidCP12Test.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "androidTest",
+     "line": 319,
+     "method": "stageFamily",
+     "path": "app/src/androidTest/java/com/ethk3/novaonepro/R344B05CheckpointNativeTest.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "androidTest",
+     "line": 1046,
+     "method": "importCatalog",
+     "path": "app/src/androidTest/java/com/ethk3/novaonepro/R344B06TrainingNativeTest.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "androidTest",
+     "line": 49,
+     "method": "independentFamilyRegistration",
+     "path": "app/src/androidTest/java/com/ethk3/novaonepro/r952/R342DevelopmentTestCases.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "androidTest",
+     "line": 49,
+     "method": "r343_030_teacher_wait_preserves_foundation",
+     "path": "app/src/androidTest/java/com/ethk3/novaonepro/r952/R343TeacherDependencyInstrumentedTest.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 196,
+     "method": "openResearchAtomCatalogAtCP12",
+     "path": "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 20,
+     "method": "appendSnapshotReportR81",
+     "path": "app/src/main/java/com/ethk3/novaonepro/LongSummaryReportR81.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 256,
+     "method": "run",
+     "path": "app/src/main/java/com/ethk3/novaonepro/ReportCheckRegistryCP12.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 165,
+     "method": "atoms",
+     "path": "app/src/main/java/com/ethk3/novaonepro/ResearchPipelineStatusR76.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 9,
+     "method": "<init>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/r952/AtomCatalogImportCP12.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 196,
+     "method": "openResearchAtomCatalogAtCP12",
+     "path": "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
+     "role": "symbol",
+     "version": "patch"
+    },
+    {
+     "group": "other",
+     "line": 7,
+     "path": "app/src/main/assets/cp4_catalog_manifest.json",
+     "role": "token",
+     "version": "base"
+    },
+    {
+     "group": "other",
+     "line": 9609,
+     "path": "app/src/main/assets/diagnostics/construction-CARDS_299.json",
+     "role": "token",
+     "version": "base"
+    },
+    {
+     "group": "other",
+     "line": 1,
+     "path": "app/src/main/assets/r29/legacy_preservation.json",
+     "role": "token",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/r952/AtomCatalogPinnedCP12.java",
+   "sha256": "32ba1851bd1dcaa5f4842e31fc8db5874dd641bca6125faae6c0d78da5d8e923"
+  },
+  {
+   "bucket": "UNRESOLVED_CLUSTER",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 31,
+   "leads": [
+    {
+     "group": "mainUnresolved",
+     "line": 122,
+     "method": "execute",
+     "path": "app/src/main/java/com/ethk3/novaonepro/FailureRepairLoopR930.java",
+     "role": "symbol",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/AtomQualityGraphR930.java",
+   "sha256": "eecd7319868abaa9e518ead47290653c5359d113024a399866d3265ba880921f"
+  },
+  {
+   "bucket": "UNRESOLVED_CLUSTER",
+   "changedInCandidate": false,
+   "dexIncoming": 1,
+   "dexWithCode": 6,
+   "leads": [
+    {
+     "group": "mainUnresolved",
+     "line": 38,
+     "method": "build",
+     "path": "app/src/main/java/com/ethk3/novaonepro/B07R2FullDiagnosticEngine.java",
+     "role": "symbol",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/B07R2BuildAuditManifest.java",
+   "sha256": "265322c0aeaed7192142f5d8011761e4819fd8d858f3255c939ae7e046dc902f"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 24,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/B07R2FullDiagnosticEngine.java",
+   "sha256": "aa7a211d76da0b42f2f50e466b30172107a0f0ca4c41fc93017a2cc4337696e2"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 10,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/B07ReinforcedDiagnosticEngine.java",
+   "sha256": "4a0dbd4acc0229f7aa3bc1172877bd239e212c96ebbe2691afbcc9752244e6c3"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 10,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/BackgroundResearchCompletionGateR956.java",
+   "sha256": "b013db711d804d92704a8939efc11b3c68670b9fb64437ef3a74e8d8f379a43c"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 5,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/Batch34ReportR929.java",
+   "sha256": "6fd9852e9aafda689c4271ee5d4635390e7317e635e9d645c24876eebbb07f12"
+  },
+  {
+   "bucket": "OTHER_SOURCE_SYMBOL",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 108,
+   "leads": [
+    {
+     "group": "mainOther",
+     "line": 187,
+     "method": "resourceEfficiency",
+     "path": "app/src/main/java/com/ethk3/novaonepro/Batch34DiagnosticCardsR930.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainUnresolved",
+     "line": 95,
+     "method": "writeContract",
+     "path": "app/src/main/java/com/ethk3/novaonepro/Batch34ReportR929.java",
+     "role": "symbol",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/Batch34ResearchLifecycleR929.java",
+   "sha256": "2ec2991e7c1c29dc3c3fb93b3178bbaa2d148420001b50da06d2b18d2c410c24"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 70,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/Batch34TrainingCoreR929.java",
+   "sha256": "7a07f1b3a9b53b4de0886534c7dd78d35954e22259ee582cb9737ea24d89d951"
+  },
+  {
+   "bucket": "TEXT_ONLY",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 10,
+   "leads": [
+    {
+     "group": "mainOther",
+     "line": 46,
+     "method": "build",
+     "path": "app/src/main/java/com/ethk3/novaonepro/LegacySourceLockManifestR915.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 120,
+     "method": "all",
+     "path": "app/src/main/java/com/ethk3/novaonepro/StrategyModuleCatalog.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 952,
+     "method": "b07R3StagePlan",
+     "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedStrategyEvidenceEngine.java",
+     "role": "literal",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/BayesianEvidenceFusionEngine.java",
+   "sha256": "2bff1fe5861248ca3c1d253cf264a2d885a47234fafc279c22b2c169ef6dff7a"
+  },
+  {
+   "bucket": "UNRESOLVED_CLUSTER",
+   "changedInCandidate": false,
+   "dexIncoming": 4,
+   "dexWithCode": 55,
+   "leads": [
+    {
+     "group": "mainUnresolved",
+     "line": 21,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/CandidateEvidenceEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 47,
+     "method": "build",
+     "path": "app/src/main/java/com/ethk3/novaonepro/LegacySourceLockManifestR915.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 94,
+     "method": "all",
+     "path": "app/src/main/java/com/ethk3/novaonepro/StrategyModuleCatalog.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 754,
+     "method": "b07R3StagePlan",
+     "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedStrategyEvidenceEngine.java",
+     "role": "literal",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/BiasEvidenceEngine.java",
+   "sha256": "f7da256b745916ba28fd08d0f0df9bdb68d86fa56a2ef8b9841d86f644daa8b0"
+  },
+  {
+   "bucket": "TEXT_ONLY",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 5,
+   "leads": [
+    {
+     "group": "other",
+     "line": 814,
+     "path": "app/src/main/assets/diagnostics/construction-CARDS_299.json",
+     "role": "token",
+     "version": "base"
+    },
+    {
+     "group": "other",
+     "line": 1,
+     "path": "app/src/main/assets/r29/legacy_preservation.json",
+     "role": "token",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/BuildCohortMigrationEngine.java",
+   "sha256": "96c54880099b660af76a79c088510b4e4f8a03aa0dd1681de5cb10c04c1c1bdd"
+  },
+  {
+   "bucket": "UNRESOLVED_CLUSTER",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 3,
+   "leads": [
+    {
+     "group": "mainUnresolved",
+     "line": 7,
+     "method": "verify",
+     "path": "app/src/main/java/com/ethk3/novaonepro/r952/ModelBundleLoaderR952.java",
+     "role": "symbol",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/r952/BundleManifestR952.java",
+   "sha256": "500f85de4076f00ecc4b07a15aa60f6698a3a8c183bf1bcaec25d3f379a51404"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 6,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/BusinessReconcilerR35.java",
+   "sha256": "913b25f118f1bc867857ce95c5fc4400d18d09274ee5bfc80a8afe4b320f4086"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 3,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/r952/CalibrationContractR952.java",
+   "sha256": "684cc33494d0f1fb9db8949d9203a981885fed7503b3395a38e936f150f85878"
+  },
+  {
+   "bucket": "OTHER_SOURCE_SYMBOL",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 3,
+   "leads": [
+    {
+     "group": "mainOther",
+     "line": 6743,
+     "method": "buildDecision",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 6758,
+     "method": "buildDecision",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+     "role": "symbol",
+     "version": "patch"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/CandidateDecisionFunnelLogEngine.java",
+   "sha256": "274f398273e177d12ca09bb3ad89c8f266ef61cc6e4cc7022d07488d7bf009cd"
+  },
+  {
+   "bucket": "UNRESOLVED_CLUSTER",
+   "changedInCandidate": false,
+   "dexIncoming": 7,
+   "dexWithCode": 45,
+   "leads": [
+    {
+     "group": "mainUnresolved",
+     "line": 14,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AiEnsembleJudgeEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainUnresolved",
+     "line": 15,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/EvidenceRankerEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 50,
+     "method": "build",
+     "path": "app/src/main/java/com/ethk3/novaonepro/LegacySourceLockManifestR915.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 92,
+     "method": "all",
+     "path": "app/src/main/java/com/ethk3/novaonepro/StrategyModuleCatalog.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 732,
+     "method": "b07R3StagePlan",
+     "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedStrategyEvidenceEngine.java",
+     "role": "literal",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/CandidateEvidenceEngine.java",
+   "sha256": "0d10677afa397883b3a95d47f8ba59201d98323d23e8ab8b06e385c83d400843"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 20,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/CandidateProbabilityContractR929.java",
+   "sha256": "153a0486eae185f7dc8ed3e35e75749e58145c6ad5190e8abe769271d40fa1e4"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 40,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/CandidateProbabilityTruthR930.java",
+   "sha256": "596f100e3f68bb51b2b3c27ff33613dd45f24a3f8c262e2f74a4aab9d6802f52"
+  },
+  {
+   "bucket": "UNRESOLVED_CLUSTER",
+   "changedInCandidate": false,
+   "dexIncoming": 1,
+   "dexWithCode": 7,
+   "leads": [
+    {
+     "group": "mainUnresolved",
+     "line": 5,
+     "method": "put",
+     "path": "app/src/main/java/com/ethk3/novaonepro/r952/CausalEvidenceLedgerR952.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainUnresolved",
+     "line": 7,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/r952/CausalHypothesisGraphR952.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainUnresolved",
+     "line": 15,
+     "method": "evaluate",
+     "path": "app/src/main/java/com/ethk3/novaonepro/r952/CausalValidationEngineR952.java",
+     "role": "symbol",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/r952/CausalEdgeR952.java",
+   "sha256": "70cf0a610b9a49a62ebfd095bde6258d0da984a4e94d4611faa917d7bd374f03"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 2,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/r952/CausalEvidenceLedgerR952.java",
+   "sha256": "e08110c0b95950246eabf3d1ed8e93fec42388741944ba1914e9fa4f818a33bc"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 3,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/r952/CausalHypothesisGraphR952.java",
+   "sha256": "93b8c45cfe9adb43dc98ad92f73af8ae56b5855997f7e0c8712d8b86f4eaedcb"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 2,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/r952/CausalNodeR952.java",
+   "sha256": "ff33a1f81344898692bf79bccdb535174e80c3f68b1b5ea6226f3bd08183843d"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 4,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/r952/CausalValidationEngineR952.java",
+   "sha256": "a6643e67a960b2ef92ebb39d3731144cb8dfaeadabaeccf05bee499da01ec263"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 3,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/r952/CertificateEvaluatorR952.java",
+   "sha256": "696738d054281b40d5da01a57547a04f97cdbf329d0aebea4aea10e16244df42"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 8,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/CertificateStageProjectionR957.java",
+   "sha256": "3097533e5809bd4a7676485500630d430c3f125cb68a44ac03c81bec15741e05"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 4,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/CollapsibleSectionController.java",
+   "sha256": "b0b8d353f32b9f20c305870bca67faba4077af8c9bdc332934cf143c465cf5eb"
+  },
+  {
+   "bucket": "TEXT_ONLY",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 86,
+   "leads": [
+    {
+     "group": "mainOther",
+     "line": 53,
+     "method": "build",
+     "path": "app/src/main/java/com/ethk3/novaonepro/LegacySourceLockManifestR915.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 73,
+     "method": "all",
+     "path": "app/src/main/java/com/ethk3/novaonepro/StrategyModuleCatalog.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 589,
+     "method": "b07R3StagePlan",
+     "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedStrategyEvidenceEngine.java",
+     "role": "literal",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/ContrastiveReasonEngine.java",
+   "sha256": "52cd32a31f33ba209bf24b806b6af1d19771a36a3fec1cac3407a27203f2a869"
+  },
+  {
+   "bucket": "TEXT_ONLY",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 86,
+   "leads": [
+    {
+     "group": "mainOther",
+     "line": 1761,
+     "method": "initializeRuntimeAfterForegroundR32",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 56,
+     "method": "build",
+     "path": "app/src/main/java/com/ethk3/novaonepro/LegacySourceLockManifestR915.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 1808,
+     "method": "analyzeDynamicCausalCases",
+     "path": "app/src/main/java/com/ethk3/novaonepro/RealBetDiagnosisEngine.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 65,
+     "method": "all",
+     "path": "app/src/main/java/com/ethk3/novaonepro/StrategyModuleCatalog.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 567,
+     "method": "b07R3StagePlan",
+     "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedStrategyEvidenceEngine.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 1761,
+     "method": "initializeRuntimeAfterForegroundR32",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+     "role": "literal",
+     "version": "patch"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/CounterfactualReasonEngine.java",
+   "sha256": "afd7951e0b25a59cd4b22a30e4469b7fcfa9c81972567ebd66acb8ec46ccad2f"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 16,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/CoverageFrontierEngine.java",
+   "sha256": "13842ebc5fc4094d052545eb59faadb8440bcaf4053f2eba3895b437772d1fdc"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 7,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/CoverageFrontierReplayEngine.java",
+   "sha256": "43a2f646450ebf804ccecccfbcb1b3113a0f661ca3d71ff94a26dcbb48d19ac0"
+  },
+  {
+   "bucket": "TEXT_ONLY",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 34,
+   "leads": [
+    {
+     "group": "mainOther",
+     "line": 156,
+     "method": "supplements",
+     "path": "app/src/main/java/com/ethk3/novaonepro/LegacyFixedAssetRegistryR915.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 57,
+     "method": "build",
+     "path": "app/src/main/java/com/ethk3/novaonepro/LegacySourceLockManifestR915.java",
+     "role": "literal",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/CrossPositionAssignmentResearchEngine.java",
+   "sha256": "f01df6ecdbf0d56dbb84fe249713725fffeaf73a02980650a6338c5969ce3eb4"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 12,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseBackupEngine.java",
+   "sha256": "112f0b36c40945219276a935af34f2659671c65003b6a322d41085a6730f8faf"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 3,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCompactionSU2.java",
+   "sha256": "ebfe200b006b2eb85411fc01ad1d9c73ac0bc7b8645d12f5616c8d375051fe8d"
+  },
+  {
+   "bucket": "TEXT_ONLY",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 2,
+   "leads": [
+    {
+     "group": "mainUnresolved",
+     "line": 698,
+     "method": "addDecisionFunnelPlan",
+     "path": "app/src/main/java/com/ethk3/novaonepro/DiagnosisFixPlanEngine.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 60,
+     "method": "build",
+     "path": "app/src/main/java/com/ethk3/novaonepro/LegacySourceLockManifestR915.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 160,
+     "method": "all",
+     "path": "app/src/main/java/com/ethk3/novaonepro/StrategyModuleCatalog.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 1150,
+     "method": "b07R3StagePlan",
+     "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedStrategyEvidenceEngine.java",
+     "role": "literal",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/DecisionFunnelDiagnosisEngine.java",
+   "sha256": "83384e3900aceb2005357be63af417dcc8667dc2993cf2d6ecaf3c9c501fb902"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 6,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/DeepCandidateRuntimeR925.java",
+   "sha256": "437029bea9b9311f26cc9d8b2b218317a1bcd051b604387343427a8ea1cb504f"
+  },
+  {
+   "bucket": "TEXT_ONLY",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 91,
+   "leads": [
+    {
+     "group": "mainOther",
+     "line": 62,
+     "method": "build",
+     "path": "app/src/main/java/com/ethk3/novaonepro/LegacySourceLockManifestR915.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 95,
+     "method": "all",
+     "path": "app/src/main/java/com/ethk3/novaonepro/StrategyModuleCatalog.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 765,
+     "method": "b07R3StagePlan",
+     "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedStrategyEvidenceEngine.java",
+     "role": "literal",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/DeepFeatureEngine.java",
+   "sha256": "036f4cd14c6773a453446dfae7a007d618cc9e0cee4f7c388104acf13667acec"
+  },
+  {
+   "bucket": "TEXT_ONLY",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 112,
+   "leads": [
+    {
+     "group": "mainOther",
+     "line": 1731,
+     "method": "initializeRuntimeAfterForegroundR32",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 63,
+     "method": "build",
+     "path": "app/src/main/java/com/ethk3/novaonepro/LegacySourceLockManifestR915.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 96,
+     "method": "all",
+     "path": "app/src/main/java/com/ethk3/novaonepro/StrategyModuleCatalog.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 776,
+     "method": "b07R3StagePlan",
+     "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedStrategyEvidenceEngine.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 1731,
+     "method": "initializeRuntimeAfterForegroundR32",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+     "role": "literal",
+     "version": "patch"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/DeepLearningBridgeEngine.java",
+   "sha256": "397aba6ceaef6e33b665364b5b35677eef21302528498f9759844b462243d81c"
+  },
+  {
+   "bucket": "TEST_SYMBOL",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 75,
+   "leads": [
+    {
+     "group": "test",
+     "line": 196,
+     "method": "matrixAndLearnerAreDeterministicAndIdempotent",
+     "path": "app/src/test/java/com/ethk3/novaonepro/Batch3ContractsR929Test.java",
+     "role": "symbol",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/DeepModelFamilyR929.java",
+   "sha256": "edfd7ee2e584cfe120d4fa52b5fba9bc95cd717e756f65eb4ed89ec14fc56be2"
+  },
+  {
+   "bucket": "UNRESOLVED_CLUSTER",
+   "changedInCandidate": false,
+   "dexIncoming": 15,
+   "dexWithCode": 73,
+   "leads": [
+    {
+     "group": "mainUnresolved",
+     "line": 49,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/DeepLearningBridgeEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 64,
+     "method": "build",
+     "path": "app/src/main/java/com/ethk3/novaonepro/LegacySourceLockManifestR915.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainUnresolved",
+     "line": 28,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/ProfileFallbackEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 97,
+     "method": "all",
+     "path": "app/src/main/java/com/ethk3/novaonepro/StrategyModuleCatalog.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 787,
+     "method": "b07R3StagePlan",
+     "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedStrategyEvidenceEngine.java",
+     "role": "literal",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/DeepProfileEngine.java",
+   "sha256": "d7144fc487102c25b482f85e76d334ed658dd8ea816b2a21cb56c816822f0c91"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 18,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/DeterministicRuntimeCacheR811.java",
+   "sha256": "ef4e37d4a8bf565919ef1cc39c029df8c2847c1593504ede05c3d672d38bb324"
+  },
+  {
+   "bucket": "TEXT_ONLY",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 83,
+   "leads": [
+    {
+     "group": "mainOther",
+     "line": 1763,
+     "method": "initializeRuntimeAfterForegroundR32",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 65,
+     "method": "build",
+     "path": "app/src/main/java/com/ethk3/novaonepro/LegacySourceLockManifestR915.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 164,
+     "method": "all",
+     "path": "app/src/main/java/com/ethk3/novaonepro/StrategyModuleCatalog.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 1194,
+     "method": "b07R3StagePlan",
+     "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedStrategyEvidenceEngine.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 1763,
+     "method": "initializeRuntimeAfterForegroundR32",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+     "role": "literal",
+     "version": "patch"
+    },
+    {
+     "group": "other",
+     "line": 2320,
+     "path": "app/src/main/assets/diagnostics/construction-CARDS_299.json",
+     "role": "token",
+     "version": "base"
+    },
+    {
+     "group": "other",
+     "line": 1,
+     "path": "app/src/main/assets/r29/legacy_preservation.json",
+     "role": "token",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/DiagnosisFixPlanEngine.java",
+   "sha256": "f3193e5695864031f18f0f10b9219b2d165e06e3e724867d29802c6fdd0b2b65"
+  },
+  {
+   "bucket": "OTHER_SOURCE_SYMBOL",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 5,
+   "leads": [
+    {
+     "group": "mainOther",
+     "line": 6733,
+     "method": "buildDecision",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 6748,
+     "method": "buildDecision",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+     "role": "symbol",
+     "version": "patch"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/DiagnosticObservationEngine.java",
+   "sha256": "5d46d24c58900e89d4749e7e227ccbfdf656f4a4ea7d6b8c4c6ff69cf5131142"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 7,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/DiagnosticSnapshotR815.java",
+   "sha256": "af670ae4774708333b86515914372bf872b16e30eacb51fd48c99aed6638af66"
+  },
+  {
+   "bucket": "TEXT_ONLY",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 53,
+   "leads": [
+    {
+     "group": "mainOther",
+     "line": 1757,
+     "method": "initializeRuntimeAfterForegroundR32",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 69,
+     "method": "build",
+     "path": "app/src/main/java/com/ethk3/novaonepro/LegacySourceLockManifestR915.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 1799,
+     "method": "analyzeDynamicCausalCases",
+     "path": "app/src/main/java/com/ethk3/novaonepro/RealBetDiagnosisEngine.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 106,
+     "method": "all",
+     "path": "app/src/main/java/com/ethk3/novaonepro/StrategyModuleCatalog.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 886,
+     "method": "b07R3StagePlan",
+     "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedStrategyEvidenceEngine.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 1757,
+     "method": "initializeRuntimeAfterForegroundR32",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+     "role": "literal",
+     "version": "patch"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/DynamicWindowClusterEngine.java",
+   "sha256": "7a3944c1f426bf6ebb5cb1b388d3de54da4b0a5a037e0f7683466fb00b856ce6"
+  },
+  {
+   "bucket": "TEST_SYMBOL",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 4,
+   "leads": [
+    {
+     "group": "androidTest",
+     "line": 33,
+     "method": "atomGoldenAndCausalReplayOnAndroid",
+     "path": "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/AtomKernelDeviceSU1Test.java",
+     "role": "symbol",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EraManagerSU1.java",
+   "sha256": "8a43fc104bcac869d63c551d1ae566ea5393eb7d6167b3d877348a9b1f637726"
+  },
+  {
+   "bucket": "UNRESOLVED_CLUSTER",
+   "changedInCandidate": false,
+   "dexIncoming": 2,
+   "dexWithCode": 43,
+   "leads": [
+    {
+     "group": "mainOther",
+     "line": 71,
+     "method": "build",
+     "path": "app/src/main/java/com/ethk3/novaonepro/LegacySourceLockManifestR915.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainUnresolved",
+     "line": 26,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/ManualDeepBacktestEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 93,
+     "method": "all",
+     "path": "app/src/main/java/com/ethk3/novaonepro/StrategyModuleCatalog.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 743,
+     "method": "b07R3StagePlan",
+     "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedStrategyEvidenceEngine.java",
+     "role": "literal",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/EvidenceRankerEngine.java",
+   "sha256": "2c5b0825e3f156d375ffe7f2b938801b0c9fe18eb04a6abfc0bbf849ffb0cce7"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 56,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/FailureRepairLoopR930.java",
+   "sha256": "e7f2f1435cd182f1452de249c09033c56053339bff3cbd47dc29a031ca65f29f"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 4,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/FeatureAblationAttributionEngine.java",
+   "sha256": "6efea69dead58faf69d2128f58e0d9a4f07cddc601a4e1a1131c6e41f1796cf5"
+  },
+  {
+   "bucket": "OTHER_SOURCE_SYMBOL",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 2,
+   "leads": [
+    {
+     "group": "mainOther",
+     "line": 6740,
+     "method": "buildDecision",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainUnresolved",
+     "line": 48,
+     "method": "diagnose",
+     "path": "app/src/main/java/com/ethk3/novaonepro/FeatureAblationAttributionEngine.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 6755,
+     "method": "buildDecision",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+     "role": "symbol",
+     "version": "patch"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/Final40ContractAuditor.java",
+   "sha256": "a917298a358e684a0dc1fe4afc5faa4e6276feaa0254588192a87a7088d86cbd"
+  },
+  {
+   "bucket": "OTHER_SOURCE_SYMBOL",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 11,
+   "leads": [
+    {
+     "group": "mainOther",
+     "line": 11747,
+     "method": "settleLatestSafely",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 11762,
+     "method": "settleLatestSafely",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+     "role": "symbol",
+     "version": "patch"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/FullInformationLearningEngine.java",
+   "sha256": "d7a1b4f446c4b7efe4e8b190413e31c48be0d3aeae281c4ae5f52db1a4414e5b"
+  },
+  {
+   "bucket": "OTHER_SOURCE_SYMBOL",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 13,
+   "leads": [
+    {
+     "group": "mainOther",
+     "line": 1667,
+     "method": "run",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 44,
+     "method": "run",
+     "path": "app/src/main/java/com/ethk3/novaonepro/V50RuntimeOrchestrator.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "test",
+     "line": 20,
+     "method": "parse",
+     "path": "app/src/test/java/com/ethk3/novaonepro/HistoricalSeedAssetTest.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 1667,
+     "method": "run",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+     "role": "symbol",
+     "version": "patch"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/HistoricalDrawImportEngine.java",
+   "sha256": "7ab5fad2442def45191af496f4a8a1fe25fb77012a56f389e89e2c03cc4b8a36"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 14,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/IssueFreshnessResolverR815.java",
+   "sha256": "3049ecb05027679e2d7cc1d4b60164a859dbbcd8ff888a110887a42b7e476e4c"
+  },
+  {
+   "bucket": "UNRESOLVED_CLUSTER",
+   "changedInCandidate": false,
+   "dexIncoming": 1,
+   "dexWithCode": 2,
+   "leads": [
+    {
+     "group": "mainUnresolved",
+     "line": 88,
+     "method": "run",
+     "path": "app/src/main/java/com/ethk3/novaonepro/V50PreDrawLedgerEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 126,
+     "method": "insertIssuePrediction",
+     "path": "app/src/main/java/com/ethk3/novaonepro/V50Repository.java",
+     "role": "literal",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/IssuePredictionLedgerStore.java",
+   "sha256": "ba29713526d00bcdf547840f65d5705c0c5da28d847946890c869ff0c434730b"
+  },
+  {
+   "bucket": "TEXT_ONLY",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 83,
+   "leads": [
+    {
+     "group": "mainOther",
+     "line": 79,
+     "method": "build",
+     "path": "app/src/main/java/com/ethk3/novaonepro/LegacySourceLockManifestR915.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 91,
+     "method": "all",
+     "path": "app/src/main/java/com/ethk3/novaonepro/StrategyModuleCatalog.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 721,
+     "method": "b07R3StagePlan",
+     "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedStrategyEvidenceEngine.java",
+     "role": "literal",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/K3RoleComboEngine.java",
+   "sha256": "b3255874f834c797fb53559dd9bcc2414da6f3396eeb72df48fe94ea15f888d5"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 10,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LegacyAuditSU2.java",
+   "sha256": "328dd1627aa26ebb5d12989c86038e1f4f74844a16a502cfd975cf8db2b63bdc"
+  },
+  {
+   "bucket": "TEXT_ONLY",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 8,
+   "leads": [
+    {
+     "group": "other",
+     "line": 3713,
+     "path": "app/src/main/assets/diagnostics/construction-CARDS_299.json",
+     "role": "token",
+     "version": "base"
+    },
+    {
+     "group": "other",
+     "line": 1,
+     "path": "app/src/main/assets/r29/legacy_preservation.json",
+     "role": "token",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/LosslessReportArchiveR971.java",
+   "sha256": "537070db05148f24498524cece40f40cbae92692d5447dde315206e071b13b8a"
+  },
+  {
+   "bucket": "TEXT_ONLY",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 48,
+   "leads": [
+    {
+     "group": "mainOther",
+     "line": 82,
+     "method": "build",
+     "path": "app/src/main/java/com/ethk3/novaonepro/LegacySourceLockManifestR915.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 156,
+     "method": "all",
+     "path": "app/src/main/java/com/ethk3/novaonepro/StrategyModuleCatalog.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 1106,
+     "method": "b07R3StagePlan",
+     "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedStrategyEvidenceEngine.java",
+     "role": "literal",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/ManualDeepBacktestEngine.java",
+   "sha256": "01b05f9e87ed11b89c187075fa07a9f2191f24b2aad94d6a500fc66a36c66be0"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 3,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/r952/ModelBundleLoaderR952.java",
+   "sha256": "ea7c3dc7891b5ce1343012d09ad10f4c73470624324be4c08a83ec5d1042dadd"
+  },
+  {
+   "bucket": "TEXT_ONLY",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 133,
+   "leads": [
+    {
+     "group": "mainOther",
+     "line": 1765,
+     "method": "initializeRuntimeAfterForegroundR32",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainUnresolved",
+     "line": 762,
+     "method": "addModuleEffectPlan",
+     "path": "app/src/main/java/com/ethk3/novaonepro/DiagnosisFixPlanEngine.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 85,
+     "method": "build",
+     "path": "app/src/main/java/com/ethk3/novaonepro/LegacySourceLockManifestR915.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 2704,
+     "method": "moduleFixAdvice",
+     "path": "app/src/main/java/com/ethk3/novaonepro/RealBetDiagnosisEngine.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 81,
+     "method": "all",
+     "path": "app/src/main/java/com/ethk3/novaonepro/StrategyModuleCatalog.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 677,
+     "method": "b07R3StagePlan",
+     "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedStrategyEvidenceEngine.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 1765,
+     "method": "initializeRuntimeAfterForegroundR32",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+     "role": "literal",
+     "version": "patch"
+    },
+    {
+     "group": "other",
+     "line": 4113,
+     "path": "app/src/main/assets/diagnostics/construction-CARDS_299.json",
+     "role": "token",
+     "version": "base"
+    },
+    {
+     "group": "other",
+     "line": 1,
+     "path": "app/src/main/assets/r29/legacy_preservation.json",
+     "role": "token",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/ModuleEffectScoreEngine.java",
+   "sha256": "1773dbcf0228b5f3f2f2509eadb2bc0c3574dbf404b1b1ecfffba6a2bd791ed2"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 4,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/r952/MoleculeGraphR952.java",
+   "sha256": "656340f5e7e18b7dd034d90a01b725a17e0545f5daaa3c2442e6d10761ceb316"
+  },
+  {
+   "bucket": "TEXT_ONLY",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 5,
+   "leads": [
+    {
+     "group": "other",
+     "line": 12410,
+     "path": "app/src/main/assets/diagnostics/construction-CARDS_299.json",
+     "role": "token",
+     "version": "base"
+    },
+    {
+     "group": "other",
+     "line": 1,
+     "path": "app/src/main/assets/r29/legacy_preservation.json",
+     "role": "token",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/r952/MutationPolicyR952.java",
+   "sha256": "5e313ebba9fcacede923b2f9d79fec953ccd91dd15f5d622ac3f21db48ab7251"
+  },
+  {
+   "bucket": "TEXT_ONLY",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 81,
+   "leads": [
+    {
+     "group": "mainOther",
+     "line": 1759,
+     "method": "initializeRuntimeAfterForegroundR32",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 87,
+     "method": "build",
+     "path": "app/src/main/java/com/ethk3/novaonepro/LegacySourceLockManifestR915.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 1804,
+     "method": "analyzeDynamicCausalCases",
+     "path": "app/src/main/java/com/ethk3/novaonepro/RealBetDiagnosisEngine.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 59,
+     "method": "all",
+     "path": "app/src/main/java/com/ethk3/novaonepro/StrategyModuleCatalog.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 501,
+     "method": "b07R3StagePlan",
+     "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedStrategyEvidenceEngine.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 1759,
+     "method": "initializeRuntimeAfterForegroundR32",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+     "role": "literal",
+     "version": "patch"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/NeedSupplyReasonEngine.java",
+   "sha256": "7c1c1e7ecc72ce7fbcc436316bcca9dfd1a3ee0ec380995d64ae56f90684a71b"
+  },
+  {
+   "bucket": "UNRESOLVED_CLUSTER",
+   "changedInCandidate": false,
+   "dexIncoming": 1,
+   "dexWithCode": 2,
+   "leads": [
+    {
+     "group": "mainUnresolved",
+     "line": 101,
+     "method": "run",
+     "path": "app/src/main/java/com/ethk3/novaonepro/V50PreDrawLedgerEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 206,
+     "method": "insertNumberEvents",
+     "path": "app/src/main/java/com/ethk3/novaonepro/V50Repository.java",
+     "role": "literal",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/NumberEventLedgerStore.java",
+   "sha256": "1edb8c49cc1236a8cbd53cc38390f581a837f0cf6cbfeff19eb295139c32fade"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 2,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/NumberFeatureSnapshotV47.java",
+   "sha256": "90356000b42a5ec93958c37f2ab06710ec8f5239672926f5515c65bc601b6e9a"
+  },
+  {
+   "bucket": "UNRESOLVED_CLUSTER",
+   "changedInCandidate": false,
+   "dexIncoming": 1,
+   "dexWithCode": 7,
+   "leads": [
+    {
+     "group": "mainUnresolved",
+     "line": 37,
+     "method": "reconcile",
+     "path": "app/src/main/java/com/ethk3/novaonepro/BusinessReconcilerR35.java",
+     "role": "symbol",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/OosAfterDrawWriterR35.java",
+   "sha256": "49b7504726e1bc73beffb67b9b377e2951168bbe317eedfff9e4454472a2f05b"
+  },
+  {
+   "bucket": "UNRESOLVED_CLUSTER",
+   "changedInCandidate": false,
+   "dexIncoming": 1,
+   "dexWithCode": 7,
+   "leads": [
+    {
+     "group": "mainUnresolved",
+     "line": 22,
+     "method": "persist",
+     "path": "app/src/main/java/com/ethk3/novaonepro/CandidateDecisionFunnelLogEngine.java",
+     "role": "symbol",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/OosWriteAuditEngine.java",
+   "sha256": "b1c94cd3f5cc0e5855765632febdc3d6b5e806e66ba2ca63d70649d8c33af450"
+  },
+  {
+   "bucket": "TEXT_ONLY",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 3,
+   "leads": [
+    {
+     "group": "mainOther",
+     "line": 211,
+     "method": "nextCheck",
+     "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RepairDiagnosisR32.java",
+     "role": "literal",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PairedComponentStudyR30R1.java",
+   "sha256": "3dc691769aa48a8ce9334faf926dad2db0d8c05aaa9ecd6301ee66d2f63928fe"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 49,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PairedEvidence.java",
+   "sha256": "0b5266c44c4a2c8f9109ef162e48f273bf8baf98d3925ed53b52d34916c1cc2b"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 3,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/r952/ParetoArchiveR952.java",
+   "sha256": "b010d829be771a4240b032de267bdc2fe71b67bd57275d8deeb7127f7971b7f3"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 5,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/PipelineBudgetGovernor.java",
+   "sha256": "a0b2d8e1ffc615b55380c3c265a730f102dba28dce71f9ab5666aa0c9319f759"
+  },
+  {
+   "bucket": "UNRESOLVED_CLUSTER",
+   "changedInCandidate": false,
+   "dexIncoming": 1,
+   "dexWithCode": 2,
+   "leads": [
+    {
+     "group": "mainUnresolved",
+     "line": 112,
+     "method": "run",
+     "path": "app/src/main/java/com/ethk3/novaonepro/V50PreDrawLedgerEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 265,
+     "method": "insertPositionActions",
+     "path": "app/src/main/java/com/ethk3/novaonepro/V50Repository.java",
+     "role": "literal",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/PositionActionLedgerStore.java",
+   "sha256": "7b00029bbdde64d66d557cc99667f023bb80975919400c7708e1a6a60a3dc74f"
+  },
+  {
+   "bucket": "UNRESOLVED_CLUSTER",
+   "changedInCandidate": false,
+   "dexIncoming": 7,
+   "dexWithCode": 57,
+   "leads": [
+    {
+     "group": "mainUnresolved",
+     "line": 18,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/BiasEvidenceEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainUnresolved",
+     "line": 17,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/CandidateEvidenceEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 101,
+     "method": "build",
+     "path": "app/src/main/java/com/ethk3/novaonepro/LegacySourceLockManifestR915.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 99,
+     "method": "all",
+     "path": "app/src/main/java/com/ethk3/novaonepro/StrategyModuleCatalog.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 809,
+     "method": "b07R3StagePlan",
+     "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedStrategyEvidenceEngine.java",
+     "role": "literal",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/PositionStrengthEngine.java",
+   "sha256": "63e65a92b48ebce78ed0ba972a3bbc096567f0e663555503a0db8b59fedc15e4"
+  },
+  {
+   "bucket": "TEXT_ONLY",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 57,
+   "leads": [
+    {
+     "group": "mainOther",
+     "line": 103,
+     "method": "build",
+     "path": "app/src/main/java/com/ethk3/novaonepro/LegacySourceLockManifestR915.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 102,
+     "method": "all",
+     "path": "app/src/main/java/com/ethk3/novaonepro/StrategyModuleCatalog.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 842,
+     "method": "b07R3StagePlan",
+     "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedStrategyEvidenceEngine.java",
+     "role": "literal",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/PreDrawReasonEngine.java",
+   "sha256": "24354781c9f8427e93b2cb93eaf43272fc4f11816a3f69b0f0e55fc9d8b94b35"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 4,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/r952/PredictabilityContractR952.java",
+   "sha256": "c56d81004b720f49fde05f724b8ee10a03c3f5d0c249979a1323a733bb34a298"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 42,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/PredictabilityPolicyR930.java",
+   "sha256": "2bcad560838395193973e37db2c7429e330bfa7dc9e020a40ff783e2dd1e3e91"
+  },
+  {
+   "bucket": "UNRESOLVED_CLUSTER",
+   "changedInCandidate": false,
+   "dexIncoming": 8,
+   "dexWithCode": 55,
+   "leads": [
+    {
+     "group": "mainUnresolved",
+     "line": 51,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/DeepLearningBridgeEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 104,
+     "method": "build",
+     "path": "app/src/main/java/com/ethk3/novaonepro/LegacySourceLockManifestR915.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainUnresolved",
+     "line": 24,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/ManualDeepBacktestEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainUnresolved",
+     "line": 28,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/PromotionGateEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 134,
+     "method": "all",
+     "path": "app/src/main/java/com/ethk3/novaonepro/StrategyModuleCatalog.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 996,
+     "method": "b07R3StagePlan",
+     "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedStrategyEvidenceEngine.java",
+     "role": "literal",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/ProbabilityAuditEngine.java",
+   "sha256": "f0bcc36792a8e83e7886eea5e2e01c3dbfca9eaa97115677618f6cf46caf946d"
+  },
+  {
+   "bucket": "TEXT_ONLY",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 8,
+   "leads": [
+    {
+     "group": "mainOther",
+     "line": 299,
+     "method": "preservedV42Classes",
+     "path": "app/src/main/java/com/ethk3/novaonepro/StrategyModuleCatalog.java",
+     "role": "literal",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/ProbeLanePolicyEngine.java",
+   "sha256": "d41a154ff932a80a8b436d8cf0b00b2312fca7b99a7f2adeb6dedeeca5d05e8a"
+  },
+  {
+   "bucket": "UNRESOLVED_CLUSTER",
+   "changedInCandidate": false,
+   "dexIncoming": 2,
+   "dexWithCode": 53,
+   "leads": [
+    {
+     "group": "mainUnresolved",
+     "line": 50,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/DeepLearningBridgeEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 106,
+     "method": "build",
+     "path": "app/src/main/java/com/ethk3/novaonepro/LegacySourceLockManifestR915.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 158,
+     "method": "all",
+     "path": "app/src/main/java/com/ethk3/novaonepro/StrategyModuleCatalog.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 1128,
+     "method": "b07R3StagePlan",
+     "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedStrategyEvidenceEngine.java",
+     "role": "literal",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/ProfileFallbackEngine.java",
+   "sha256": "ab1484e27304f4a14a38c1461872650324c8f237e03ff9632728edc056e61ff8"
+  },
+  {
+   "bucket": "UNRESOLVED_CLUSTER",
+   "changedInCandidate": false,
+   "dexIncoming": 4,
+   "dexWithCode": 60,
+   "leads": [
+    {
+     "group": "mainUnresolved",
+     "line": 52,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/DeepLearningBridgeEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 107,
+     "method": "build",
+     "path": "app/src/main/java/com/ethk3/novaonepro/LegacySourceLockManifestR915.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainUnresolved",
+     "line": 25,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/ManualDeepBacktestEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 157,
+     "method": "all",
+     "path": "app/src/main/java/com/ethk3/novaonepro/StrategyModuleCatalog.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 1117,
+     "method": "b07R3StagePlan",
+     "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedStrategyEvidenceEngine.java",
+     "role": "literal",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/PromotionGateEngine.java",
+   "sha256": "f8bd5a795cc72798f442f822d8b787beb96499ccad22f7bea4c9e3bfe26a7ba7"
+  },
+  {
+   "bucket": "TEST_SYMBOL",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 6,
+   "leads": [
+    {
+     "group": "androidTest",
+     "line": 88,
+     "method": "syntheticScopeSurvivesCheckpoint",
+     "path": "app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/R341QualificationTestCases.java",
+     "role": "symbol",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualityExperimentR341.java",
+   "sha256": "5c4db9f642c6fcc7bdcc49bd4cf7537aebf6802186ca154c28690f6dcd679f14"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 20,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/RealtimeContractR33.java",
+   "sha256": "0f8965b71c1162578e64f9e307f940ec88d5f79f852f33b6aeb1185a2e95a058"
+  },
+  {
+   "bucket": "TEXT_ONLY",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 116,
+   "leads": [
+    {
+     "group": "mainOther",
+     "line": 301,
+     "method": "preservedV42Classes",
+     "path": "app/src/main/java/com/ethk3/novaonepro/StrategyModuleCatalog.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "other",
+     "line": 4611,
+     "path": "app/src/main/assets/diagnostics/construction-CARDS_299.json",
+     "role": "token",
+     "version": "base"
+    },
+    {
+     "group": "other",
+     "line": 1,
+     "path": "app/src/main/assets/r29/legacy_preservation.json",
+     "role": "token",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/RealtimeTaskScheduler.java",
+   "sha256": "e2b32028dc4f030b945826d032d15609cb6ab5eb13196df1aa15d2b6274cc0df"
+  },
+  {
+   "bucket": "TEXT_ONLY",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 70,
+   "leads": [
+    {
+     "group": "mainOther",
+     "line": 110,
+     "method": "build",
+     "path": "app/src/main/java/com/ethk3/novaonepro/LegacySourceLockManifestR915.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 103,
+     "method": "all",
+     "path": "app/src/main/java/com/ethk3/novaonepro/StrategyModuleCatalog.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 853,
+     "method": "b07R3StagePlan",
+     "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedStrategyEvidenceEngine.java",
+     "role": "literal",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/ReasonCausalMatrixEngine.java",
+   "sha256": "8207f98d3e76c9fc78ebe0f0574c30d00179a94990ad3f4e989b2dfc4172bc42"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 9,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/ReasonListAdapter.java",
+   "sha256": "55d24ddca40feaaaf10f7a822479caf52cf49e9d688bd93225d8eb9bab508431"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 6,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/ResearchAblationR815.java",
+   "sha256": "759250e2abc20ac7c2d913e626c7f7918596ba058362d91c2f13727fe3d8eee6"
+  },
+  {
+   "bucket": "UNRESOLVED_CLUSTER",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 22,
+   "leads": [
+    {
+     "group": "mainUnresolved",
+     "line": 6,
+     "method": "evaluatePromotion",
+     "path": "app/src/main/java/com/ethk3/novaonepro/ResearchPromotionGovernanceEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainUnresolved",
+     "line": 65,
+     "method": "promoteResearchToShadow",
+     "path": "app/src/main/java/com/ethk3/novaonepro/V51ArtifactPromotionEngine.java",
+     "role": "symbol",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/ResearchCertificationEngineR811.java",
+   "sha256": "1e88f119b5a72cfd4f21d959766e5b08f869177bc7441709e0d99758887e496c"
+  },
+  {
+   "bucket": "TEXT_ONLY",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 10,
+   "leads": [
+    {
+     "group": "mainOther",
+     "line": 156,
+     "method": "hypothesize",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AutonomousResearchEvolutionEngine.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 12,
+     "method": "renderJava",
+     "path": "app/src/main/java/com/ethk3/novaonepro/CandidateCodeSynthesisEngine.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 153,
+     "method": "generateReplacement",
+     "path": "app/src/main/java/com/ethk3/novaonepro/ResearchEvolutionLifecycleR900.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 16,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/SecureCodegenGuardR811.java",
+     "role": "literal",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/ResearchDslCandidateRuntimeR811.java",
+   "sha256": "7635ebba42c8667c33fceec95c069798780c530c98bf0ec424c8d3004d5043e7"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 9,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/ResearchEvolutionDeltaR922.java",
+   "sha256": "09d162fac5a2ae079f53c62614751b4023612cf8e463d17a3297953b6e546b63"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 13,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/ResearchExperimentRegistryR929.java",
+   "sha256": "8833d9a9c60126f3c00491c9b9885c4221da8fbde8f25a53e0aa79821d18c438"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 13,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/ResearchFailureAttributionR815.java",
+   "sha256": "114a80dcc1aec4eee1dfcec03c79e834324f64a1347f6dddfb92cabd1f6161a7"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 3,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/ResearchFeatureSchemaR3611.java",
+   "sha256": "bb617023cdd9633d6627dc436c7f7ac2c8a6d938d494157df986210657e524db"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 9,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/ResearchHoldoutRegistryR811.java",
+   "sha256": "8820a67c0f8007496d37051eeb813e874d26f6c500fee9572cbd9ce70b43cc23"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 7,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/ResearchIdeaFoundryR906.java",
+   "sha256": "756374a523d920b55cbf00110a68a9663bbc91805f9b3329196910aab827120c"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 51,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/ResearchLifecycleV3R930.java",
+   "sha256": "aecf61c0f45805ebb7a250ad79be31bfcf3ca3e6ea09a9aba0d44a03ead99650"
+  },
+  {
+   "bucket": "TEXT_ONLY",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 22,
+   "leads": [
+    {
+     "group": "mainOther",
+     "line": 156,
+     "method": "hypothesize",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AutonomousResearchEvolutionEngine.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 13,
+     "method": "renderJava",
+     "path": "app/src/main/java/com/ethk3/novaonepro/CandidateCodeSynthesisEngine.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 1283,
+     "method": "r811ResearchTruth",
+     "path": "app/src/main/java/com/ethk3/novaonepro/LiveDiagnosticReportEngine.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 17,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/SecureCodegenGuardR811.java",
+     "role": "literal",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/ResearchModelCandidateRuntimeR811.java",
+   "sha256": "bd5cfeb259919d9c7a13452cd935b99820831035f39e8f66a8a9453bbe0e54b2"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 0,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchModuleContractR952.java",
+   "sha256": "f1a184cef749ef3864f4e3d7c066e2c6076bcb055c5dbf9f93571fb60e04704c"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 2,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchPageRegistryR952.java",
+   "sha256": "eb3760f88fbb9e944828806fe72b976172e4872debcbf2f2e6c82058f802d6c8"
+  },
+  {
+   "bucket": "UNRESOLVED_CLUSTER",
+   "changedInCandidate": false,
+   "dexIncoming": 1,
+   "dexWithCode": 12,
+   "leads": [
+    {
+     "group": "mainUnresolved",
+     "line": 68,
+     "method": "promoteResearchToShadow",
+     "path": "app/src/main/java/com/ethk3/novaonepro/V51ArtifactPromotionEngine.java",
+     "role": "symbol",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/ResearchPromotionGovernanceEngine.java",
+   "sha256": "40644365ff88247e2bf86c2afb6064e2efe6d7a7a0b99b0a647cb365f76c8fb4"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 2,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchReportRegistryR952.java",
+   "sha256": "78cf0768a11228dd23c25390822d1b14d6748c716f38ffb4e9c84a1bb85e25a0"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 5,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/ResearchStrategyCatalogR820.java",
+   "sha256": "cd047533c8e5d02cbbf69b8ef61ed62f942b0a8214c9f857f75518ef9e9d3bde"
+  },
+  {
+   "bucket": "TEST_SYMBOL",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 16,
+   "leads": [
+    {
+     "group": "test",
+     "line": 134,
+     "method": "<type>",
+     "path": "app/src/test/java/com/ethk3/novaonepro/strategyv2/R31PairedStudyProtocolTest.java",
+     "role": "symbol",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStudyCheckpointR31.java",
+   "sha256": "ae7c49274035d4ea9d7afeedb3b0d467560d8f6113eea7cc06bb41ba9c136acf"
+  },
+  {
+   "bucket": "OTHER_SOURCE_SYMBOL",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 7,
+   "leads": [
+    {
+     "group": "mainOther",
+     "line": 6745,
+     "method": "buildDecision",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 6760,
+     "method": "buildDecision",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+     "role": "symbol",
+     "version": "patch"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/RootCauseAttributionEngine.java",
+   "sha256": "e74d720242801b12daade76efed8c901bda94bd8d1432cddf81f86e1c82922a4"
+  },
+  {
+   "bucket": "OTHER_SOURCE_SYMBOL",
+   "changedInCandidate": false,
+   "dexIncoming": 12,
+   "dexWithCode": 12,
+   "leads": [
+    {
+     "group": "mainUnresolved",
+     "line": 35,
+     "method": "tryAcquire",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AnalysisSingleFlightR35.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainUnresolved",
+     "line": 44,
+     "method": "reconcile",
+     "path": "app/src/main/java/com/ethk3/novaonepro/BusinessReconcilerR35.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 73,
+     "method": "enqueue",
+     "path": "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceWriterR35.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainUnresolved",
+     "line": 118,
+     "method": "settleFrozen",
+     "path": "app/src/main/java/com/ethk3/novaonepro/OosAfterDrawWriterR35.java",
+     "role": "symbol",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeHealthLedgerR35.java",
+   "sha256": "8c3e6a94ad67266ad23ffbbb0c56b15728f54745e7d384fc5281360040830744"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 3,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeReleaseEpochR816.java",
+   "sha256": "a2673ecbaecdeda2384f56872eb20d5f2cb33221299bded93309cc87df230e85"
+  },
+  {
+   "bucket": "TEXT_ONLY",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 46,
+   "leads": [
+    {
+     "group": "mainOther",
+     "line": 117,
+     "method": "build",
+     "path": "app/src/main/java/com/ethk3/novaonepro/LegacySourceLockManifestR915.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 163,
+     "method": "all",
+     "path": "app/src/main/java/com/ethk3/novaonepro/StrategyModuleCatalog.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 1183,
+     "method": "b07R3StagePlan",
+     "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedStrategyEvidenceEngine.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "other",
+     "line": 8208,
+     "path": "app/src/main/assets/diagnostics/construction-CARDS_299.json",
+     "role": "token",
+     "version": "base"
+    },
+    {
+     "group": "other",
+     "line": 1,
+     "path": "app/src/main/assets/r29/legacy_preservation.json",
+     "role": "token",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/SelfDiagnosisEngine.java",
+   "sha256": "fb804ee4d1b20fa5c07e62bcc650ff667e8c0f9e26f77f1c389da5f2913f1237"
+  },
+  {
+   "bucket": "OTHER_SOURCE_SYMBOL",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 5,
+   "leads": [
+    {
+     "group": "mainOther",
+     "line": 6568,
+     "method": "buildDecision",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 6583,
+     "method": "buildDecision",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+     "role": "symbol",
+     "version": "patch"
+    },
+    {
+     "group": "other",
+     "line": 8656,
+     "path": "app/src/main/assets/diagnostics/construction-CARDS_299.json",
+     "role": "token",
+     "version": "base"
+    },
+    {
+     "group": "other",
+     "line": 1,
+     "path": "app/src/main/assets/r29/legacy_preservation.json",
+     "role": "token",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/StrategyExecutionTraceEngine.java",
+   "sha256": "84147dd73b2a9fbd437a6546ce75218ab6c05c76524372c3c2950c8752085c4d"
+  },
+  {
+   "bucket": "TEXT_ONLY",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 159,
+   "leads": [
+    {
+     "group": "mainOther",
+     "line": 1729,
+     "method": "initializeRuntimeAfterForegroundR32",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 1346,
+     "method": "learnTeacherMatrixFromDraw",
+     "path": "app/src/main/java/com/ethk3/novaonepro/LearningEngine.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 125,
+     "method": "build",
+     "path": "app/src/main/java/com/ethk3/novaonepro/LegacySourceLockManifestR915.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 63,
+     "method": "all",
+     "path": "app/src/main/java/com/ethk3/novaonepro/StrategyModuleCatalog.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 545,
+     "method": "b07R3StagePlan",
+     "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedStrategyEvidenceEngine.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 1729,
+     "method": "initializeRuntimeAfterForegroundR32",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+     "role": "literal",
+     "version": "patch"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/TeacherMatrixEngine.java",
+   "sha256": "45aa7a6003316897522169f8db9ea0f3efbdc0163d3126f720fde849594a0023"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 2,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/TimeBlockChampionEvaluator.java",
+   "sha256": "144409c5e84f273d7aecf05eaaaace8c8f944e3b9c55fc25f037886d8c506d88"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 2,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrialRegistryR952.java",
+   "sha256": "07624ee94adad016bad7c94fed2c3c3116499b4afb666932adaeefee201c0fc8"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 93,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TypedProgram.java",
+   "sha256": "7c23f7385978920e0a1be716770da288a0efdcdceee01119e7c9775f27dd43a5"
+  },
+  {
+   "bucket": "TEXT_ONLY",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 11,
+   "leads": [
+    {
+     "group": "other",
+     "line": 8800,
+     "path": "app/src/main/assets/diagnostics/construction-CARDS_299.json",
+     "role": "token",
+     "version": "base"
+    },
+    {
+     "group": "other",
+     "line": 1,
+     "path": "app/src/main/assets/r29/legacy_preservation.json",
+     "role": "token",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/UiSnapshotBuilder.java",
+   "sha256": "9692b304ba6f1958083a7b0d30412326dd69501641ceb80e28df9e59bfd7648d"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 2,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/V45BuildIdentity.java",
+   "sha256": "0a188f40d65866314fe34142e9aa283a02434e27146b53e44d99761d6f6359de"
+  },
+  {
+   "bucket": "OTHER_SOURCE_SYMBOL",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 4,
+   "leads": [
+    {
+     "group": "mainOther",
+     "line": 39,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainUnresolved",
+     "line": 5,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/DecisionFunnelDiagnosisEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainUnresolved",
+     "line": 37,
+     "method": "persist",
+     "path": "app/src/main/java/com/ethk3/novaonepro/DiagnosticObservationEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 44,
+     "method": "current",
+     "path": "app/src/main/java/com/ethk3/novaonepro/ModelArtifactManifest.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 40,
+     "method": "diagnose",
+     "path": "app/src/main/java/com/ethk3/novaonepro/ModelFailureAttributionEngine.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 115,
+     "method": "recordCandidatesDetailed",
+     "path": "app/src/main/java/com/ethk3/novaonepro/OosActionLogEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 47,
+     "method": "load",
+     "path": "app/src/main/java/com/ethk3/novaonepro/RankConditionalCalibrationEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 35,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/RealBetDiagnosisEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 11,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/V48DecisionFunnelDiagnosisEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 39,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
+     "role": "symbol",
+     "version": "patch"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/V48BuildManifest.java",
+   "sha256": "13fc00058d907b4f47729ea33a3c4ea22a3d9ed3b8c712b9317144342ef7cd37"
+  },
+  {
+   "bucket": "OTHER_SOURCE_SYMBOL",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 4,
+   "leads": [
+    {
+     "group": "mainOther",
+     "line": 5190,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AppConfig.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 6966,
+     "method": "buildV49FullWindowMoeDecision",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 7,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/ContextTreeNumberEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 16,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/DecisionAuthorizationEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainUnresolved",
+     "line": 13,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/FullInformationLearningEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 13,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/LanePolicyCompiler.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 86,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/MainActivity.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 15,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/MixtureOfExpertsGateEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 10,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/MotifMatrixProfileEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 11,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/PreDrawHypothesisLedgerEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 10,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/RelationTensorEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainUnresolved",
+     "line": 9,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/V49CauseAttributionEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 12,
+     "method": "candidateHash",
+     "path": "app/src/main/java/com/ethk3/novaonepro/V49ContractEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 9,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/V49DirichletCalibrationEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 9,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/V49NumberFeatureEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 19,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/V49RealtimePipelineEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 10,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/V49WindowStateEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 6981,
+     "method": "buildV49FullWindowMoeDecision",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+     "role": "symbol",
+     "version": "patch"
+    },
+    {
+     "group": "mainOther",
+     "line": 86,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/MainActivity.java",
+     "role": "symbol",
+     "version": "patch"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/V49BuildManifest.java",
+   "sha256": "4a6ffcc16889bbb76d339aa5b9c4eb32e198281ef18eb8144eeee7e07454328e"
+  },
+  {
+   "bucket": "UNRESOLVED_CLUSTER",
+   "changedInCandidate": false,
+   "dexIncoming": 3,
+   "dexWithCode": 9,
+   "leads": [
+    {
+     "group": "mainUnresolved",
+     "line": 108,
+     "method": "settleAndLearn",
+     "path": "app/src/main/java/com/ethk3/novaonepro/FullInformationLearningEngine.java",
+     "role": "symbol",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/V49CauseAttributionEngine.java",
+   "sha256": "3baa7ad6c2e418d026fe1cd619bf6c89ce8bf4c20994ff6078b28cf3023a1f84"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 2,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/V49ModelArtifact.java",
+   "sha256": "5e664e7b166a59f5f0abdd7865a232ea79e60691ac3c3d7189522f97476e0696"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 7,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/V50BootstrapProvider.java",
+   "sha256": "7b2209e8398e172ff2db1da28b550113a63fe7c74d6835348bc241813ddd0e9f"
+  },
+  {
+   "bucket": "UNRESOLVED_CLUSTER",
+   "changedInCandidate": false,
+   "dexIncoming": 2,
+   "dexWithCode": 4,
+   "leads": [
+    {
+     "group": "mainUnresolved",
+     "line": 777,
+     "method": "updateAttribution",
+     "path": "app/src/main/java/com/ethk3/novaonepro/V50FullInformationLearningEngine.java",
+     "role": "symbol",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/V50CauseResponsibilityEngine.java",
+   "sha256": "9713d261ca360cf6bf5ec88b1e2950ff2183cdc99985e3106b67f48148c48839"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 1,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/V50DecisionEnvelope.java",
+   "sha256": "4de4c1fd9c613b45447dee01903cca8ab3549094fb98cd9331a818e0bccae9f2"
+  },
+  {
+   "bucket": "OTHER_SOURCE_SYMBOL",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 51,
+   "leads": [
+    {
+     "group": "mainOther",
+     "line": 11710,
+     "method": "settleLatestSafely",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 11725,
+     "method": "settleLatestSafely",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+     "role": "symbol",
+     "version": "patch"
+    },
+    {
+     "group": "other",
+     "line": 8960,
+     "path": "app/src/main/assets/diagnostics/construction-CARDS_299.json",
+     "role": "token",
+     "version": "base"
+    },
+    {
+     "group": "other",
+     "line": 1,
+     "path": "app/src/main/assets/r29/legacy_preservation.json",
+     "role": "token",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/V50FullInformationLearningEngine.java",
+   "sha256": "92219d6d86f1621f2cd0d3db7ab74951e4a1e223bdf32753a2963d0f7bea573b"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 12,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/V50PreDrawLedgerEngine.java",
+   "sha256": "0c86ead34f058d32f48f2efe01e0425e1e6745d7983fbab6d7227799983f8aee"
+  },
+  {
+   "bucket": "OTHER_SOURCE_SYMBOL",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 1,
+   "leads": [
+    {
+     "group": "mainOther",
+     "line": 7067,
+     "method": "buildV50PrimeDecision",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 57,
+     "method": "authorizeV50",
+     "path": "app/src/main/java/com/ethk3/novaonepro/DecisionAuthorizationEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 239,
+     "method": "decideV50OriginalR30",
+     "path": "app/src/main/java/com/ethk3/novaonepro/DecisionGateEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 474,
+     "method": "verifyV50Core",
+     "path": "app/src/main/java/com/ethk3/novaonepro/PredictionContractEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 183,
+     "method": "diagnoseV50",
+     "path": "app/src/main/java/com/ethk3/novaonepro/RealBetDiagnosisEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 34,
+     "method": "<type>",
+     "path": "app/src/main/java/com/ethk3/novaonepro/V50BuildManifest.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 74,
+     "method": "diagnose",
+     "path": "app/src/main/java/com/ethk3/novaonepro/V50ModelHealthDiagnosisEngine.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 172,
+     "method": "run",
+     "path": "app/src/main/java/com/ethk3/novaonepro/V50RuntimeOrchestrator.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 33,
+     "method": "evaluate",
+     "path": "app/src/main/java/com/ethk3/novaonepro/V50SelectiveRiskController.java",
+     "role": "symbol",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 7082,
+     "method": "buildV50PrimeDecision",
+     "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+     "role": "symbol",
+     "version": "patch"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/V50SelectivePolicyArtifact.java",
+   "sha256": "69c8e487936e2c0ff1a9edb03d8f3e535843ef20da8aa959f8160a363674112a"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 8,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/V51ArtifactPromotionEngine.java",
+   "sha256": "d2dc8491ca4f4d2d53182f411e19e7c278a40a8a36a6419d3445b15b52524f2d"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 4,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/V51CohortDiagnosisEngine.java",
+   "sha256": "c424641a220f8c7a0f37bd97d445fd16d8f1ab49e58177e614641a5030e90ecc"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 3,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/V51ConformalSelectiveRiskEngine.java",
+   "sha256": "91e05e42320fee9b2f5133cc1cc2d2a2a6cb84ae201a5ed2ca3811a717c7e0fc"
+  },
+  {
+   "bucket": "TEXT_ONLY",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 3,
+   "leads": [
+    {
+     "group": "mainOther",
+     "line": 175,
+     "method": "supplements",
+     "path": "app/src/main/java/com/ethk3/novaonepro/LegacyFixedAssetRegistryR915.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 135,
+     "method": "build",
+     "path": "app/src/main/java/com/ethk3/novaonepro/LegacySourceLockManifestR915.java",
+     "role": "literal",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/V51CrossBlockDomainCertificateEngine.java",
+   "sha256": "e344bc7a32689d34cce98e95a8ffb5e6f53f60c5b1ee8950371cf019deadf80b"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 1,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/V51DecisionEnvelope.java",
+   "sha256": "19ef11e5bba8e666999da6baaa33aa02663f5758c42b90a0e67251ce4b4b0dcf"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 4,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/V51FalseDiscoveryGuard.java",
+   "sha256": "0f4df2667738301b3e53ee36157e7f52f33b0a5917549bddbd3b8e2f35b4e9fa"
+  },
+  {
+   "bucket": "TEXT_ONLY",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 5,
+   "leads": [
+    {
+     "group": "mainOther",
+     "line": 198,
+     "method": "supplements",
+     "path": "app/src/main/java/com/ethk3/novaonepro/LegacyFixedAssetRegistryR915.java",
+     "role": "literal",
+     "version": "base"
+    },
+    {
+     "group": "mainOther",
+     "line": 141,
+     "method": "build",
+     "path": "app/src/main/java/com/ethk3/novaonepro/LegacySourceLockManifestR915.java",
+     "role": "literal",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/V51FeatureContractRegistry.java",
+   "sha256": "434c6ec522e5833e5e6a43f15679e322ba1e4712c023e75e75ec25ccbe3a98be"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 5,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/V51IncrementalWindowCache.java",
+   "sha256": "0eb49882854b0edee9afe18912934d6e371a2b8ed7415658594968e5fb92487e"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 3,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/V51IssuePredictionLedgerStore.java",
+   "sha256": "efe5e54b85d4d7cc6638dde1ca6e055493b9d3a347fd9065a67a686afe7e1e37"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 4,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/V51LedgerDiagnosisEngine.java",
+   "sha256": "8d19f3ae7e2235b1994fbfebb8d3d6b09f1c9aaa9cbb7ac63175a7c5fe127d64"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 3,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/V51ModelHealthDiagnosisEngine.java",
+   "sha256": "b976e6950a97f190747fc3125869a6758e0550cc2c209a2b6d460553da02fa56"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 2,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/V51OpportunityDiagnosisEngine.java",
+   "sha256": "ac1682198a93f645d3ece0613f9fe205a87df1a711932504062d260e803bd6fa"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 5,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/V51PerformanceSpanLedger.java",
+   "sha256": "8488f882674793455618623030a9bd413a851beca47b131be0ab9fa06a155308"
+  },
+  {
+   "bucket": "TEXT_ONLY",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 6,
+   "leads": [
+    {
+     "group": "mainOther",
+     "line": 1199,
+     "method": "collectCrossPosition",
+     "path": "app/src/main/java/com/ethk3/novaonepro/LiveResearchDiagnosisOrchestrator.java",
+     "role": "literal",
+     "version": "base"
+    }
+   ],
+   "path": "app/src/main/java/com/ethk3/novaonepro/V51RelationGraphVerifier.java",
+   "sha256": "3e058679421cc8bfb392db8d879bdf3eb5bfa1ea8bb48cc745d1a0e4b733fc13"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 3,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/V51WindowCertificateEngine.java",
+   "sha256": "05d9c0ede4ffade9c22177941491dd113ba32b9afe777039b61de271c191d4d6"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 18,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/VariableRefSU1.java",
+   "sha256": "ef09fe652dcdf04da6b24b4f851fee187045b85b79abf4d7e9d02efce6d452f3"
+  },
+  {
+   "bucket": "NO_PRODUCTION_LEAD",
+   "changedInCandidate": false,
+   "dexIncoming": 0,
+   "dexWithCode": 5,
+   "leads": [],
+   "path": "app/src/main/java/com/ethk3/novaonepro/VersionScopedCalibrationEngine.java",
+   "sha256": "f2cd30499c408ddbab37dd2d57271c40bab42f300c5ea90efce4f1c4f358fb73"
+  }
+ ],
+ "scannedJava": 1786,
+ "scope": "SOURCE_LEADS_NOT_RUNTIME_OR_CALL_PROOF"
+}

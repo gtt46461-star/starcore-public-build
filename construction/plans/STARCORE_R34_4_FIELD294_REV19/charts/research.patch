@@ -1,0 +1,144 @@
+--- a/app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java
++++ b/app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java
+@@ -121,5 +121,20 @@
+    f.put("qualifyingQualityState","INDEPENDENT_FUTURE_MEASURE_REQUIRED");
+   }else if(view.equals("R16")){
+-   List<Map<String,Object>> costs=rt==null?Collections.emptyList():rt.pool.researchCosts();f.put("actualTaskCpu",costs);Map<String,Object> cpu=new HashMap<>();for(Map<String,Object> cost:costs)cpu.put(String.valueOf(cost.get("task")),((Number)cost.get("actualContinuationCpuNs")).doubleValue()/1000000);f.put("series",Collections.singletonList("本会话计算CPU毫秒"));try(Cursor q=db.rawQuery("SELECT task_id,work_cursor,pending,last_commit_clock_ordinal,completed_input_ordinal,work_unit,artifact_identity FROM r30r1_task_progress ORDER BY task_id LIMIT 80",null)){while(q.moveToNext()){Map<String,Object> row=point(q.getString(0),cpu.get(q.getString(0)),q.isNull(2)?-1:q.getLong(2),q.getString(5));row.put("workCursor",q.getLong(1));row.put("stack",cpu.containsKey(q.getString(0))?Collections.singletonList(cpu.get(q.getString(0))):null);row.put("artifactIdentity",q.getString(6));row.put("calendarCommitClock",q.isNull(3)?null:q.getLong(3));row.put("completedInput",q.isNull(4)?null:q.getLong(4));points(f).add(row);}}f.put("admittedResearchChildren",scalar(db,"SELECT count(*) FROM r30r1_consume"));f.put("pendingResearchProposals",scalar(db,"SELECT count(*) FROM r30r1_proposal WHERE state='READY'"));f.put("explorationFloor",.25);
++   List<Map<String,Object>> costs=rt==null?Collections.emptyList():rt.pool.researchCosts();
++   f.put("actualTaskCpu",costs);
++   f.put("series",Collections.singletonList("本会话计算CPU毫秒"));
++   List<Map<String,Object>> progress=new ArrayList<>();
++   try(Cursor q=db.rawQuery("SELECT task_id,work_cursor,pending,last_commit_clock_ordinal,completed_input_ordinal,work_unit,artifact_identity,session_id FROM r30r1_task_progress ORDER BY task_id LIMIT 80",null)){
++    while(q.moveToNext()){
++     Map<String,Object> row=point(q.getString(0),null,q.isNull(2)?-1:q.getLong(2),q.getString(5));
++     row.put("workCursor",q.getLong(1));row.put("artifactIdentity",q.getString(6));
++     row.put("calendarCommitClock",q.isNull(3)?null:q.getLong(3));
++     row.put("completedInput",q.isNull(4)?null:q.getLong(4));
++     row.put("progressSession",q.getString(7));
++     progress.add(row);
++    }
++   }
++   budgetRowsR19(f,costs,progress);
++   f.put("admittedResearchChildren",scalar(db,"SELECT count(*) FROM r30r1_consume"));f.put("pendingResearchProposals",scalar(db,"SELECT count(*) FROM r30r1_proposal WHERE state='READY'"));f.put("explorationFloor",.25);
+   }else if(view.equals("R18")){
+    f.put("role","FUTURE");f.put("formalReadOnly",true);
+@@ -280,8 +295,105 @@
+   }
+  }
++ // R16 uses cumulative, session-local cost counters, not a count of queued work.
++ static Map<String,Long> budgetCostsR19(Object raw){
++  Map<String,Long> result=new TreeMap<>();
++  String session=null;
++  if(!(raw instanceof List))return result;
++  for(Object o:(List<?>)raw){
++   if(!(o instanceof Map))throw new IllegalArgumentException("RESOURCE_COST_ROW");
++   Map<?,?> r=(Map<?,?>)o;
++   Object id=r.get("task"),s=r.get("session"),v=r.get("actualContinuationCpuNs");
++   if(!(id instanceof String)||((String)id).trim().isEmpty()||!(s instanceof String)||((String)s).isEmpty()
++      ||!(v instanceof Long||v instanceof Integer)||((Number)v).longValue()<0)throw new IllegalArgumentException("RESOURCE_COST_SHAPE");
++   if(session!=null&&!session.equals(s))throw new IllegalArgumentException("RESOURCE_MIXED_SESSION");
++   session=(String)s;
++   long ns=((Number)v).longValue();
++   Long old=result.putIfAbsent((String)id,ns);
++   if(old!=null&&old.longValue()!=ns)throw new IllegalArgumentException("RESOURCE_CONFLICTING_TASK_CPU");
++  }
++  return result;
++ }
++ static void budgetRowsR19(Map<String,Object> f,List<Map<String,Object>> costs,List<Map<String,Object>> progress){
++  Map<String,Long> byTask=budgetCostsR19(costs);
++  String session=costs.isEmpty()?null:(String)costs.get(0).get("session");
++  Map<String,Map<String,Object>> pending=new TreeMap<>();
++  for(Map<String,Object> row:progress)pending.put((String)row.get("label"),row);
++  Set<String> labels=new LinkedHashSet<>(byTask.keySet());
++  labels.addAll(pending.keySet());
++  if(labels.size()>120)throw new IllegalStateException("RESEARCH_FRAME_POINT_PAGINATION_REQUIRED");
++  for(String task:labels){
++   Map<String,Object> p=pending.get(task);
++   Long ns=byTask.get(task);
++   Map<String,Object> row=p==null?point(task,null,-1,"CPU 已测，无同会话进度记录"):new LinkedHashMap<>(p);
++   if(p!=null&&(session==null||!session.equals(p.get("progressSession")))){
++    row.put("priorPending",p.get("n"));
++    row.put("n",-1);
++    row.put("details","缺同会话进度，先前积压仅在原件保留");
++   }
++   Double ms=ns==null?null:ns/1000000d;
++   row.put("value",ms);
++   row.put("stack",ms==null?null:Collections.singletonList(ms));
++   points(f).add(row);
++  }
++ }
++ static final class CalibrationR19 {
++  long buckets,support;
++  java.math.BigDecimal weighted=java.math.BigDecimal.ZERO;
++  boolean actionable(){
++   return support>=200 && weighted.abs().compareTo(java.math.BigDecimal.valueOf(support).multiply(new java.math.BigDecimal("0.05")))>=0;
++  }
++ }
++ static CalibrationR19 calibrationR19(Map<String,Object> f){
++  if(!"R13".equals(f.get("viewId"))||!"SELECT".equals(f.get("role"))||!"ORIGINAL_ACT_K3".equals(f.get("event"))
++     ||!(f.get("points") instanceof List)||((List<?>)f.get("points")).size()!=10
++     ||!integerR19(f.get("position"),1,10)||!integerR19(f.get("futureLabelsUsed"),0,0)
++     ||!integerR19(f.get("eligiblePredeclaredActs"),0,Integer.MAX_VALUE))return null;
++  CalibrationR19 out=new CalibrationR19();
++  int bin=0; long all=0;
++  for(Object o:(List<?>)f.get("points")){
++   if(!(o instanceof Map))return null;
++   Map<?,?> r=(Map<?,?>)o;
++   Object count=r.get("n"),v=r.get("value"),p=r.get("expected");
++   if(!integerR19(count,0,Integer.MAX_VALUE))return null;
++   long n=((Number)count).longValue(); all+=n;
++   if(!Boolean.valueOf(n>=20).equals(r.get("supported")))return null;
++   if(n==0){
++    if(v!=null||p!=null)return null;
++   }else{
++    if(!(v instanceof Number)||!(p instanceof Number))return null;
++    double observed=((Number)v).doubleValue(),expected=((Number)p).doubleValue();
++    if(!Double.isFinite(observed)||!Double.isFinite(expected)||observed<0||observed>1||expected<0||expected>1
++       ||expected<bin/10d-1e-10||expected>(bin+1)/10d+1e-10)return null;
++    if(n>=20){
++     out.support+=n;out.buckets++;
++     out.weighted=out.weighted.add(java.math.BigDecimal.valueOf(expected).subtract(java.math.BigDecimal.valueOf(observed)).multiply(java.math.BigDecimal.valueOf(n)));
++    }
++   }
++   bin++;
++  }
++  return all==((Number)f.get("eligiblePredeclaredActs")).longValue()?out:null;
++ }
++ private static boolean integerR19(Object raw,long lo,long hi){
++  if(!(raw instanceof Integer||raw instanceof Long))return false;
++  long n=((Number)raw).longValue();return n>=lo&&n<=hi;
++ }
+  static void classifyFrameR335(Map<String,Object> frame){
+   boolean formal=Boolean.TRUE.equals(frame.get("formalReadOnly"));long usable=0;
++  if("R16".equals(frame.get("viewId"))){
++   for(long cpu:budgetCostsR19(frame.get("actualTaskCpu")).values())if(cpu>0)usable++;
++  }else if("R13".equals(frame.get("viewId"))){
++   CalibrationR19 score=calibrationR19(frame);
++   if(score==null){
++    frame.put("status","BLOCKED_DEPENDENCY");
++    frame.put("reason","CALIBRATION_SUPPORT_CONFLICT");
++   }else{
++    frame.put("supportedActCount",score.support);
++    frame.put("supportedBinCount",score.buckets);
++    if(score.support>=200)usable=score.buckets;
++    else frame.put("reason","CALIBRATION_NEEDS_200_SUPPORTED_ACTS");
++   }
++  }else{
+   Object raw=frame.get("points");if(raw instanceof List)for(Object o:(List<?>)raw)if(o instanceof Map){Map<?,?> p=(Map<?,?>)o;Object v=p.get("value"),n=p.get("n");boolean finite=v instanceof Number&&Double.isFinite(((Number)v).doubleValue());if(p.get("stack") instanceof List)for(Object cell:(List<?>)p.get("stack"))finite|=cell instanceof Number&&Double.isFinite(((Number)cell).doubleValue());if(finite&&n instanceof Number&&((Number)n).longValue()>0)usable++;}
+-  if("R16".equals(frame.get("viewId"))&&frame.get("actualTaskCpu") instanceof List)for(Object value:(List<?>)frame.get("actualTaskCpu"))if(value instanceof Map){Object cpu=((Map<?,?>)value).get("actualContinuationCpuNs");if(cpu instanceof Number&&Double.isFinite(((Number)cpu).doubleValue())&&((Number)cpu).doubleValue()>0)usable++;}
++  }
+   frame.put("validPointCount",usable);frame.put("diagnosticFrameRecorded",true);frame.put("usableResearchProduct",!formal&&usable>0&&!"BLOCKED_DEPENDENCY".equals(frame.get("status")));
+   if(!formal&&usable==0&&!"BLOCKED_DEPENDENCY".equals(frame.get("status"))){
+--- a/app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java
++++ b/app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java
+@@ -285,5 +285,9 @@
+  public PolicySpecR27 calibrationHypothesis(PolicySpecR27 base,IdeaFamilyR27.Context ctx,StatsR27.SplitMix r){Map<String,Object> feedback=frames.get("MATRIX:FEEDBACK"),error=frames.get("MATRIX:STUDENT_ERROR");if(feedback==null||error==null)return calibrationFrameR335(base,ctx,r);if(r.chance(.25)||!base.policyHash().equals(feedback.get("policyHash"))||!base.policyHash().equals(error.get("policyHash"))||support(error,0,2)<200||SetIntersectionPolicyR30.exact(base))return null;Object means=details(feedback).get("confidenceBinMeanProbability");if(!(means instanceof List))return null;double difference=0;int eligible=0;for(int bin=0;bin<3;bin++)if(support(feedback,bin,0)>=200&&((List<?>)means).get(bin) instanceof Number){double observed=cell(feedback,bin,0),predicted=((Number)((List<?>)means).get(bin)).doubleValue();difference+=predicted-observed;eligible++;}if(eligible==0||Math.abs(difference/eligible)<.05)return null;double fitted=ctx.evaluation==null?base.temperature:ctx.evaluation.temperature(base),temperature=Math.max(.05,Math.min(20,fitted*(difference>0?1.5:2.0/3)));PolicySpecR27 child=new PolicySpecR27(base.ast,base.position,base.rule,base.threshold,base.rate,temperature,false,base.lr,base.forget,IdeaFamilyR27.meta("I13","RESEARCH_TEMPERATURE",ctx.generation,r.state,"SELECT-only frozen-readout hypothesis from actual confidence error; no formal calibrator replaced",base.policyHash()));use("MATRIX:FEEDBACK");use("MATRIX:STUDENT_ERROR");return annotate(child);}
+
+- private PolicySpecR27 calibrationFrameR335(PolicySpecR27 base,IdeaFamilyR27.Context ctx,StatsR27.SplitMix r){Map<String,Object> f=frames.get("R13");if(f==null||!base.policyHash().equals(f.get("parentHash"))||!"ORIGINAL_ACT_K3".equals(f.get("event"))||r.chance(.25)||SetIntersectionPolicyR30.exact(base)||!(f.get("points") instanceof List))return null;double sum=0;long n=0;for(Object o:(List<?>)f.get("points"))if(o instanceof Map){Map<?,?> row=(Map<?,?>)o;Object nn=row.get("n"),pred=row.get("expected"),hit=row.get("value");if(nn instanceof Number&&((Number)nn).longValue()>=20&&pred instanceof Number&&hit instanceof Number){double d=((Number)pred).doubleValue()-((Number)hit).doubleValue();if(Double.isFinite(d)){long count=((Number)nn).longValue();n+=count;sum+=d*count;}}}if(n<200||Math.abs(sum/n)<.05)return null;double fitted=ctx.evaluation==null?base.temperature:ctx.evaluation.temperature(base);double temperature=Math.max(.05,Math.min(20,fitted*(sum>0?1.5:2.0/3)));PolicySpecR27 child=new PolicySpecR27(base.ast,base.position,base.rule,base.threshold,base.rate,temperature,false,base.lr,base.forget,IdeaFamilyR27.meta("I13","RESEARCH_TEMPERATURE",ctx.generation,r.state,"Original ACT-K3 SELECT calibration hypothesis; original event retained; independent qualification required",base.policyHash()));use("R13");return annotate(child);}
++ private PolicySpecR27 calibrationFrameR335(PolicySpecR27 base,IdeaFamilyR27.Context ctx,StatsR27.SplitMix r){Map<String,Object> f=frames.get("R13");if(f==null||!base.policyHash().equals(f.get("parentHash"))||!"ORIGINAL_ACT_K3".equals(f.get("event"))||r.chance(.25)||SetIntersectionPolicyR30.exact(base)||!(f.get("points") instanceof List))return null;
++  ResearchObservatoryR30R1.CalibrationR19 score=ResearchObservatoryR30R1.calibrationR19(f);
++  if(score==null||!score.actionable()||((Number)f.get("position")).intValue()!=base.position)return null;
++  int sum=score.weighted.signum();
++  double fitted=ctx.evaluation==null?base.temperature:ctx.evaluation.temperature(base);double temperature=Math.max(.05,Math.min(20,fitted*(sum>0?1.5:2.0/3)));PolicySpecR27 child=new PolicySpecR27(base.ast,base.position,base.rule,base.threshold,base.rate,temperature,false,base.lr,base.forget,IdeaFamilyR27.meta("I13","RESEARCH_TEMPERATURE",ctx.generation,r.state,"Original ACT-K3 SELECT calibration hypothesis; original event retained; independent qualification required",base.policyHash()));use("R13");return annotate(child);}
+
+  public PolicySpecR27 failurePrescriptionR335(PolicySpecR27 parent,IdeaFamilyR27.Context ctx,StatsR27.SplitMix rng){Map<String,Object> f=frames.get("R05");if(f==null||rng.chance(.25)||!(f.get("points") instanceof List)||SetIntersectionPolicyR30.exact(parent))return null;

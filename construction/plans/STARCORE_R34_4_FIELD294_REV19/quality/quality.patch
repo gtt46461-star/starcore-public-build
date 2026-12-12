@@ -1,0 +1,110 @@
+--- a/app/src/main/java/com/ethk3/novaonepro/strategyv2/CertificateGateR27.java
++++ b/app/src/main/java/com/ethk3/novaonepro/strategyv2/CertificateGateR27.java
+@@ -48,6 +48,31 @@
+         Object observed=value instanceof Double&&!Double.isFinite((Double)value)?null:value;
+         x.put("pass",ok);x.put("value",observed);x.put("state",observed==null?"UNKNOWN":ok?"PASS":"FAIL");g.put(name,x);
+         if (!ok) fail.add(name);
++    }
++
++    // An input-consistency veto only. The V1 thresholds and decision owner do not change.
++    static String futurePrefixProblem(Map<String,Object> binding, Evidence evidence, long through,
++                                      long prefix, Map<String,Object> registered) {
++        if (binding == null || evidence == null || evidence.policyHash == null || registered == null
++                || !"BOUND".equals(binding.get("state")) || !evidence.policyHash.equals(binding.get("policyHash"))
++                || !(binding.get("calendar") instanceof Map) || !(binding.get("eprocess") instanceof Map))
++            return "WAIT_FUTURE_PREFIX_ORIGINALS";
++        Map<?,?> calendar=(Map<?,?>)binding.get("calendar"), observed=(Map<?,?>)binding.get("eprocess");
++        if (!"REGISTERED_BEFORE_FUTURE".equals(calendar.get("origin"))
++                || !(calendar.get("first_ordinal") instanceof Long)
++                || !(observed.get("n") instanceof Long) || !(observed.get("last_ordinal") instanceof Long)
++                || !(observed.get("acts") instanceof Long) || !(observed.get("hits") instanceof Long))
++            return "WAIT_FUTURE_PREFIX_FIELDS";
++        long first=(Long)calendar.get("first_ordinal"), n=(Long)observed.get("n");
++        if (first<0 || through<first || through==Long.MAX_VALUE || prefix!=through
++                || (Long)observed.get("last_ordinal")!=prefix || n!=through-first+1)
++            return "WAIT_FUTURE_CALENDAR_PREFIX";
++        if ((Long)observed.get("acts")!=evidence.acts || (Long)observed.get("hits")!=evidence.hits
++                || evidence.acts<0 || evidence.acts>n || evidence.hits<0 || evidence.hits>evidence.acts)
++            return "WAIT_FUTURE_PREFIX_COUNTS";
++        if (!JsonR27.write(futureSummary(n,evidence.acts,evidence.hits)).equals(JsonR27.write(registered)))
++            return "WAIT_FUTURE_PREFIX_SUMMARY";
++        return null;
+     }
+
+     /** Counts come only from the original, independent, per-epoch qualification ledger. */
+--- a/app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java
++++ b/app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java
+@@ -312,6 +312,8 @@
+             // R29-035: an isolated result conflict blocks the certificate until it is resolved (never overwritten).
+             List<String> failing = new ArrayList<>(v.failing); boolean issued = v.active;
+             Map<String,Object> future=CertificateGateR27.futureSummary(v2.opportunities,st.acts,st.hits);
++            String prefixProblem=CertificateGateR27.futurePrefixProblem(qualificationBinding,e,latestOrd,st.lastOrdinal,future);
++            if(prefixProblem!=null){issued=false;failing.add(prefixProblem);}
+             if(!Boolean.TRUE.equals(future.get("coveragePass"))){issued=false;failing.add("FUTURE_COVERAGE_BELOW_15_PERCENT");}
+             if(!Boolean.TRUE.equals(future.get("expectedPayoffPositive"))){issued=false;failing.add("FUTURE_PAYOFF_NOT_POSITIVE");}
+             RuntimeR27.AtomPublicationR30 modelPublication=rt.atomPublicationR30;
+--- a/app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java
++++ b/app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java
+@@ -122,6 +122,10 @@
+         }
+         Map<String,Object> qualification=map(g.get("qualificationBindingR31"));
+         if(!choice.policyHash.equals(qualification.get("policyHash"))||!qualificationStillCommitted(db,qualification)||CertificateRevocationR30.blockedPolicy(db,"R27",choice.policyHash))return null;
++        if (!(g.get("registeredFutureR34") instanceof Map) || !(g.get("throughOrdinal") instanceof Long)
++                || !(g.get("qualificationPrefix") instanceof Long) || target<=0 || number(g,"throughOrdinal")!=target-1
++                || CertificateGateR27.futurePrefixProblem(qualification,evidence,number(g,"throughOrdinal"),
++                        number(g,"qualificationPrefix"),map(g.get("registeredFutureR34")))!=null) return null;
+         Map<String,Object> observed=map(qualification.get("eprocess"));
+         Map<String,Object> future=CertificateGateR27.futureSummary(number(observed,"n"),evidence.acts,evidence.hits);
+         if(!Boolean.TRUE.equals(future.get("coveragePass"))||!Boolean.TRUE.equals(future.get("expectedPayoffPositive"))
+--- a/app/src/main/java/com/ethk3/novaonepro/strategyv2/AssetQualityVerdictR341.java
++++ b/app/src/main/java/com/ethk3/novaonepro/strategyv2/AssetQualityVerdictR341.java
+@@ -11,12 +11,29 @@
+     static Map<String,Object> evaluate(CertificateGateR27.Verdict v1,GateV2R29.Evidence evidence,
+             SequentialQualificationR27.State sequence,boolean prefixConflict,boolean issuanceEligible){
+         Map<String,Object> value=new LinkedHashMap<>(),checks=new LinkedHashMap<>();
+-        boolean calendarKnown=evidence.registeredOrdinal>=0&&evidence.registrationOrigin!=null;
++        boolean calendarKnown=evidence.registeredOrdinal>=0&&"REGISTERED_BEFORE_FUTURE".equals(evidence.registrationOrigin)
++                &&evidence.latestOrdinal>=evidence.registeredOrdinal&&evidence.latestOrdinal<Long.MAX_VALUE
++                &&evidence.opportunities==evidence.latestOrdinal-evidence.registeredOrdinal+1;
+         boolean supportAligned=sequence.acts==evidence.settledActs&&sequence.hits==evidence.hits
+                 &&evidence.p.length==evidence.settledActs&&evidence.y.length==evidence.settledActs;
+         boolean complete=calendarKnown&&!prefixConflict&&evidence.opportunities>0
+                 &&evidence.frozen==evidence.opportunities&&evidence.missingFrozen==0&&evidence.lateFrozen==0
+-                &&evidence.pendingActs==0&&sequence.n==evidence.opportunities&&supportAligned;
++                &&evidence.pendingActs==0&&sequence.n==evidence.opportunities&&supportAligned
++                &&sequence.lastOrdinal==evidence.latestOrdinal&&evidence.qualificationPrefix==sequence.lastOrdinal
++                &&evidence.actDecisions==evidence.settledActs&&evidence.settledActs<=evidence.opportunities
++                &&sequence.policyHash!=null&&sequence.policyHash.equals(evidence.policyHash)
++                &&evidence.hits>=0&&evidence.hits<=evidence.settledActs&&evidence.actOrdinal.length==evidence.settledActs;
++        long checkedHits=0, prior=-1;
++        if (complete) {
++            for (int i=0;i<evidence.actOrdinal.length;i++) {
++                long ordinal=evidence.actOrdinal[i];
++                if(ordinal<=prior||ordinal<evidence.registeredOrdinal||ordinal>evidence.latestOrdinal
++                        ||(evidence.y[i]!=0&&evidence.y[i]!=1)){complete=false;break;}
++                prior=ordinal;
++                checkedHits+=evidence.y[i];
++            }
++            complete=complete&&checkedHits==evidence.hits;
++        }
+         Map<String,Object> future=CertificateGateR27.futureSummary(evidence.opportunities,evidence.settledActs,evidence.hits);
+         value.put("version",VERSION);value.put("experiment",sequence.policyHash);value.put("originalPrefixSha256",evidence.inputHash);
+         value.put("registrationOrigin",evidence.registrationOrigin);value.put("registeredFirst",calendarKnown?evidence.registeredOrdinal:null);
+@@ -28,7 +45,7 @@
+         value.put("modelConfidenceQualityTarget",.37);
+         value.put("iidStreakGateSensitivity",CertificateGateR27.streakGateSensitivityR31(250,new double[]{.34,.37,.40}));
+         value.put("checks",checks);
+-        checks.put("Q01",measurement(evidence.settledActs<CertificateGateR27.MIN_ACTS||!supportAligned?"INSUFFICIENT"
++        checks.put("Q01",measurement(!complete||evidence.settledActs<CertificateGateR27.MIN_ACTS?"INSUFFICIENT"
+             :evidence.hits/(double)evidence.settledActs>=CertificateGateR27.MIN_HR?"PASS":"FAIL",future.get("hitRate"),"SETTLED_INDEPENDENT_ACT"));
+         checks.put("Q02",measurement("UNKNOWN",null,"DEPLOYED_REAL_ACT_REQUIRES_SEPARATE_ORIGINAL_LEDGER"));
+         checks.put("Q03",measurement(!complete?"INSUFFICIENT":state(v1,"sequentialTest"),sequence.logUp,"ORIGINAL_E_PROCESS_AND_PERMANENT_ALPHA"));
+@@ -45,7 +62,7 @@
+         boolean calibrationComplete=valid>0&&valid==evidence.settledActs&&evidence.settledActs==evidence.p.length;
+         calibrationResult.put("brier",calibrationComplete?forecastBrier/valid:null);
+         calibrationResult.put("bss",calibrationComplete&&referenceBrier>0?1-forecastBrier/referenceBrier:null);
+-        checks.put("Q05",measurement(calibration.status,calibrationResult,"ACT_EVENT_SPECIFIC_FROZEN_PREDICTIONS"));
++        checks.put("Q05",measurement(complete||"INVALID_INPUT".equals(calibration.status)?calibration.status:"INSUFFICIENT",calibrationResult,"ACT_EVENT_SPECIFIC_FROZEN_PREDICTIONS"));
+         checks.put("Q06",measurement("UNKNOWN",null,"INDEPENDENT_PARENT_CHILD_ATTESTATION_REQUIRED"));
+         checks.put("Q07",measurement("RECORDED_UNVALIDATED",issuanceEligible,"READ_ACTUAL_CERTIFICATE_STATUS_FROM_THE_AUTHORITY_TABLE"));
+         checks.put("Q08",measurement("SEPARATE_PROTOCOL",null,"REGISTERED_FULL_FACTORY_SYNTHETIC_VERIFICATION"));

@@ -1,0 +1,96 @@
+{
+  "field": {
+    "atomRowsExported": 5000,
+    "create": 7,
+    "crossover": 0
+  },
+  "java": {
+    "baseline": [
+      50,
+      150,
+      50,
+      0
+    ],
+    "order": "parentHistory,donorHistory,childHistory,childMatrixRefs",
+    "patched": [
+      50,
+      150,
+      150,
+      1
+    ],
+    "plainChildUnchanged": true,
+    "removedPrimaryBindingRejected": true,
+    "scope": "HOST_ORIGINAL_COMPILER_REAL_ATOM_SPECS_CONTROLLED_PARENTS"
+  },
+  "patchSha256": "a939665e83ec7b1f28ee1bdb25bbba5ca967e25952ac4c9039793d4170785e1a",
+  "registry": {
+    "assetSha256": "57673f6000cd5db5ae4be162430086753c879b8c63d5ef1d2bb521169cdcdefe",
+    "atoms": 25350,
+    "eligiblePerPosition": 2522,
+    "estimatedBytesByPosition": [
+      2076302,
+      2076302,
+      2076302,
+      2076302,
+      2076302,
+      2076302,
+      2076302,
+      2076302,
+      2076302,
+      2081346
+    ],
+    "positionsFitAt96_128_256MiB": [
+      0,
+      10,
+      10
+    ],
+    "referencePages": 33,
+    "synthetic4097": "WAIT",
+    "uniqueIds": 4097
+  },
+  "scope": "SOURCE_SQL_AND_CAPACITY_FIXTURES_NOT_DEVICE",
+  "sourceCutoff": {
+    "afterFutureAppend": [
+      [
+        3,
+        1
+      ],
+      [
+        2,
+        0
+      ]
+    ],
+    "afterLaterStateChange": [
+      [
+        3,
+        2
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "afterVisibleAppend": [
+      [
+        4,
+        2
+      ],
+      [
+        3,
+        1
+      ]
+    ],
+    "asOfStateReplay": "NOT_FIXED_BY_SOURCE_BOUND",
+    "before": [
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        0
+      ]
+    ],
+    "order": "[base, patched] x [unconfirmed actions, TREE count]"
+  }
+}

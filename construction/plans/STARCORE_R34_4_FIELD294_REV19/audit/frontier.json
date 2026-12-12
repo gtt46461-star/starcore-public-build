@@ -1,0 +1,21 @@
+{
+  "baseFeatures": 10,
+  "developerRows": 493,
+  "distinctDevelopmentPredictions": 212,
+  "duplicateRejected": true,
+  "formalDecisions": 0,
+  "initialBudget": 40,
+  "initialStructures": 145,
+  "newPerRound": [
+    45,
+    45
+  ],
+  "parentPairs": 225,
+  "reclaimedAfterRestart": 1,
+  "remainingFinished": 104,
+  "scope": "OPEN_STRUCTURAL_PIPELINE_DEMO_ONLY_NOT_ANDROID_OR_NEW_FAMILIES",
+  "scored": 235,
+  "staleRejected": true,
+  "testRowsUsedForSelection": 0,
+  "uniqueStructures": 235
+}

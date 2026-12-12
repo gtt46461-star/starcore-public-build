@@ -1,0 +1,32 @@
+{
+  "atomic": {
+    "conflictingRetryRejected": true,
+    "missingCandidateUnderPublicationRejected": true,
+    "newPartialBytes": 0,
+    "newSameRetry": true,
+    "oldPartialBytes": 3,
+    "oldRetryBlocked": true
+  },
+  "candidateTransitions": 10,
+  "compatibleBindings": 10,
+  "externalChecksStubbed": [
+    "plan",
+    "source",
+    "legacy.check",
+    "cases",
+    "verify_reports"
+  ],
+  "githubRequest": false,
+  "originalBindingAcceptedDamagedPrefix": 30,
+  "originalFinalChainStillRejects": [
+    "ancestor changes",
+    "changed receipt version"
+  ],
+  "publishW10RetryIdentical": true,
+  "publishedTransitions": 10,
+  "replayToW09ReadOnly": true,
+  "scope": "ISOLATED_LOCK_STATE_MACHINE_ONLY",
+  "signedApk": false,
+  "unfinishedBlocked": 9,
+  "updatedBindingRejectedDamagedPrefix": 30
+}

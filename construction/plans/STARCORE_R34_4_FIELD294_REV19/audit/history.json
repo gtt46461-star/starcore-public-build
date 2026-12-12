@@ -1,0 +1,92 @@
+{
+  "candidateCells": [
+    7,
+    23,
+    13,
+    100,
+    10,
+    5,
+    7,
+    2,
+    10,
+    8
+  ],
+  "certified": 0,
+  "descriptiveWilson95": [
+    0.267474,
+    0.339062
+  ],
+  "development": {
+    "hits": 173,
+    "n": 493,
+    "slices": [
+      48,
+      39,
+      40,
+      46
+    ]
+  },
+  "excluded": [
+    {
+      "historyGap": 180,
+      "inputNotSeen": 1168,
+      "labelNotSeenByTrainingBoundary": 1,
+      "warmup": 32
+    },
+    {
+      "historyGap": 158,
+      "inputNotSeen": 349
+    },
+    {
+      "historyGap": 52,
+      "inputNotSeen": 319
+    }
+  ],
+  "formalDecisions": 0,
+  "futurePerturbationInvariant": true,
+  "gapEdges": 14,
+  "heldLastSlice": {
+    "alternation": {
+      "hits": 190,
+      "n": 629,
+      "slices": [
+        44,
+        44,
+        53,
+        49
+      ]
+    },
+    "fixed_hash_control": {
+      "hits": 191,
+      "n": 629,
+      "slices": [
+        53,
+        49,
+        45,
+        44
+      ]
+    }
+  },
+  "hitOnly": [
+    84,
+    85
+  ],
+  "operators": 10,
+  "retained": [
+    1619,
+    493,
+    629
+  ],
+  "sameAsControl": 60,
+  "scope": "RETROSPECTIVE_DEVELOPMENT_ONLY_NOT_APP_PERFORMANCE_OR_NATURAL_FUTURE",
+  "sliceDenominators": [
+    157,
+    157,
+    157,
+    158
+  ],
+  "sourceRows": 5000,
+  "uniqueDevSequences": 55,
+  "uniqueSyntax": 55,
+  "winner": "alternation"
+}

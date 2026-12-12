@@ -1,0 +1,400 @@
+{
+  "patch": "cebb5322b334b2e1e6cd5e51f3dc731434660a11d5e6139c3eeaccb3ed240bca",
+  "results": {
+    "base": {
+      "conflictingCost": [
+        true,
+        1,
+        4,
+        true
+      ],
+      "costOnly": [
+        false,
+        0,
+        1,
+        true
+      ],
+      "disjoint": [
+        false,
+        0,
+        1,
+        true
+      ],
+      "duplicateCost": [
+        true,
+        1,
+        3,
+        true
+      ],
+      "impossibleProbability": [
+        false,
+        0,
+        1,
+        true,
+        "POSITIVE"
+      ],
+      "inconsistentSupport": [
+        true,
+        1,
+        1,
+        true,
+        "POSITIVE"
+      ],
+      "matching": [
+        true,
+        1,
+        2,
+        true
+      ],
+      "n19": [
+        true,
+        1,
+        1,
+        true,
+        "NONE"
+      ],
+      "n199": [
+        true,
+        1,
+        1,
+        true,
+        "NONE"
+      ],
+      "n20": [
+        true,
+        1,
+        1,
+        true,
+        "NONE"
+      ],
+      "n200base": [
+        true,
+        1,
+        1,
+        true,
+        "NONE"
+      ],
+      "n200negative": [
+        true,
+        1,
+        1,
+        true,
+        "NEGATIVE"
+      ],
+      "n200over": [
+        true,
+        1,
+        1,
+        true,
+        "POSITIVE"
+      ],
+      "n200under": [
+        true,
+        1,
+        1,
+        true,
+        "NONE"
+      ],
+      "pendingWithStaleSession": 12,
+      "rebuildFromCostsAndSixProgressKeysAssumePrior": [
+        true,
+        6,
+        15,
+        true
+      ],
+      "rebuildFromCostsAndSixProgressKeysAssumeSame": [
+        true,
+        6,
+        15,
+        true
+      ],
+      "retainedR16Projection": [
+        true,
+        6,
+        15,
+        true
+      ],
+      "unknown": [
+        false,
+        0,
+        0,
+        false
+      ],
+      "wrongPosition": [
+        true,
+        1,
+        1,
+        true,
+        "POSITIVE"
+      ],
+      "zero": [
+        false,
+        0,
+        0,
+        false
+      ]
+    },
+    "candidate": {
+      "conflictingCost": [
+        true,
+        1,
+        4,
+        true
+      ],
+      "costOnly": [
+        false,
+        0,
+        1,
+        true
+      ],
+      "disjoint": [
+        false,
+        0,
+        1,
+        true
+      ],
+      "duplicateCost": [
+        true,
+        1,
+        3,
+        true
+      ],
+      "impossibleProbability": [
+        false,
+        0,
+        1,
+        true,
+        "POSITIVE"
+      ],
+      "inconsistentSupport": [
+        true,
+        1,
+        1,
+        true,
+        "POSITIVE"
+      ],
+      "matching": [
+        true,
+        1,
+        2,
+        true
+      ],
+      "n19": [
+        true,
+        1,
+        1,
+        true,
+        "NONE"
+      ],
+      "n199": [
+        true,
+        1,
+        1,
+        true,
+        "NONE"
+      ],
+      "n20": [
+        true,
+        1,
+        1,
+        true,
+        "NONE"
+      ],
+      "n200base": [
+        true,
+        1,
+        1,
+        true,
+        "NONE"
+      ],
+      "n200negative": [
+        true,
+        1,
+        1,
+        true,
+        "NEGATIVE"
+      ],
+      "n200over": [
+        true,
+        1,
+        1,
+        true,
+        "POSITIVE"
+      ],
+      "n200under": [
+        true,
+        1,
+        1,
+        true,
+        "NONE"
+      ],
+      "pendingWithStaleSession": 12,
+      "rebuildFromCostsAndSixProgressKeysAssumePrior": [
+        true,
+        6,
+        15,
+        true
+      ],
+      "rebuildFromCostsAndSixProgressKeysAssumeSame": [
+        true,
+        6,
+        15,
+        true
+      ],
+      "retainedR16Projection": [
+        true,
+        6,
+        15,
+        true
+      ],
+      "unknown": [
+        false,
+        0,
+        0,
+        false
+      ],
+      "wrongPosition": [
+        true,
+        1,
+        1,
+        true,
+        "POSITIVE"
+      ],
+      "zero": [
+        false,
+        0,
+        0,
+        false
+      ]
+    },
+    "patched": {
+      "conflictingCost": "RESOURCE_CONFLICTING_TASK_CPU",
+      "costOnly": [
+        true,
+        1,
+        1,
+        true
+      ],
+      "disjoint": [
+        true,
+        1,
+        1,
+        true
+      ],
+      "duplicateCost": [
+        true,
+        1,
+        1,
+        true
+      ],
+      "impossibleProbability": [
+        false,
+        0,
+        0,
+        false,
+        "NONE"
+      ],
+      "inconsistentSupport": [
+        true,
+        1,
+        0,
+        false,
+        "NONE"
+      ],
+      "matching": [
+        true,
+        1,
+        1,
+        true
+      ],
+      "n19": [
+        true,
+        1,
+        0,
+        false,
+        "NONE"
+      ],
+      "n199": [
+        true,
+        1,
+        0,
+        false,
+        "NONE"
+      ],
+      "n20": [
+        true,
+        1,
+        0,
+        false,
+        "NONE"
+      ],
+      "n200base": [
+        true,
+        1,
+        1,
+        true,
+        "POSITIVE"
+      ],
+      "n200negative": [
+        true,
+        1,
+        1,
+        true,
+        "NEGATIVE"
+      ],
+      "n200over": [
+        true,
+        1,
+        1,
+        true,
+        "POSITIVE"
+      ],
+      "n200under": [
+        true,
+        1,
+        1,
+        true,
+        "NONE"
+      ],
+      "pendingWithStaleSession": -1,
+      "rebuildFromCostsAndSixProgressKeysAssumePrior": [
+        true,
+        13,
+        13,
+        true
+      ],
+      "rebuildFromCostsAndSixProgressKeysAssumeSame": [
+        true,
+        13,
+        13,
+        true
+      ],
+      "retainedR16Projection": [
+        true,
+        6,
+        13,
+        true
+      ],
+      "unknown": [
+        false,
+        0,
+        0,
+        false
+      ],
+      "wrongPosition": [
+        true,
+        1,
+        1,
+        true,
+        "NONE"
+      ],
+      "zero": [
+        true,
+        1,
+        0,
+        false
+      ]
+    }
+  },
+  "scope": "HOST_PRODUCTION_METHODS_WITH_CURSOR_FIXTURES_NOT_ANDROID"
+}
