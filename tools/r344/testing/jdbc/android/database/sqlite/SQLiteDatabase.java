@@ -1,0 +1,121 @@
+package android.database.sqlite;
+
+import android.database.Cursor;
+import java.io.*;
+import java.sql.*;
+import java.util.*;
+
+/** HOST ONLY. No SQLite result, trigger, transaction or permission is fabricated.
+ * The host runner uses single-connection JDBC. Android owns device validation. */
+public final class SQLiteDatabase implements Closeable {
+    public interface CursorFactory {}
+    private final Connection db;
+    private final String path;
+    private boolean tx,success;
+    private SQLiteDatabase(String path){this(path,false);}
+    private SQLiteDatabase(String path,boolean readOnly){
+        this.path=path;
+        try{
+            org.sqlite.SQLiteConfig config=new org.sqlite.SQLiteConfig();
+            config.setReadOnly(readOnly);
+            db=DriverManager.getConnection("jdbc:sqlite:"+path,config.toProperties());
+            if(readOnly){
+                if(!db.isReadOnly())throw new IllegalStateException("writable host connection");
+                execSQL("PRAGMA query_only=ON");
+            }
+        }catch(SQLException e){throw failure(e);}
+    }
+    public static SQLiteDatabase openDatabase(String path,CursorFactory f,int flags){
+        if(flags!=1)throw new IllegalArgumentException("only SQLiteDatabase.OPEN_READONLY");
+        return new SQLiteDatabase(path,true);
+    }
+    static RuntimeException failure(SQLException e){
+        if((e.getErrorCode()&255)==19)return new SQLiteConstraintException(e);
+        return new SQLiteException(e);
+    }
+    public static boolean deleteDatabase(File file){
+        if(!file.getAbsoluteFile().getParentFile().equals(new File(System.getProperty("java.io.tmpdir"))))
+            throw new IllegalArgumentException("only host fixture files");
+        return file.delete();
+    }
+    public static SQLiteDatabase create(CursorFactory f){return new SQLiteDatabase(":memory:");}
+    public static SQLiteDatabase openOrCreateDatabase(File path,CursorFactory f){return new SQLiteDatabase(path.getAbsolutePath());}
+    public static SQLiteDatabase openOrCreateDatabase(String path,CursorFactory f){return new SQLiteDatabase(path);}
+    public boolean inTransaction(){return tx;}
+    public boolean isReadOnly(){try{return db.isReadOnly();}catch(SQLException e){throw failure(e);}}
+    public boolean isOpen(){try{return !db.isClosed();}catch(SQLException e){throw failure(e);}}
+    public String getPath(){return path;}
+    public void beginTransaction(){
+        if(tx)throw new IllegalStateException("JDBC runner does not emulate nested Android transactions");
+        execSQL("BEGIN IMMEDIATE");tx=true;success=false;
+    }
+    public void setTransactionSuccessful(){
+        if(!tx||success)throw new IllegalStateException("no pending transaction");
+        success=true;
+    }
+    public void endTransaction(){
+        if(!tx)throw new IllegalStateException("no pending transaction");
+        execSQL(success?"COMMIT":"ROLLBACK");tx=false;success=false;
+    }
+    public void close(){try{db.close();}catch(SQLException e){throw failure(e);}}
+    public void execSQL(String sql){execSQL(sql,null);}
+    public void execSQL(String sql,Object[] args){
+        if(!isOpen())throw new IllegalStateException("SQLite handle is closed");
+        try(PreparedStatement p=db.prepareStatement(sql)){
+            if(args!=null)for(int i=0;i<args.length;i++)p.setObject(i+1,args[i]);
+            p.execute();
+        }catch(SQLException e){throw failure(e);}
+    }
+    public int delete(String table,String where,String[] args){
+        if(!isOpen())throw new IllegalStateException("SQLite handle is closed");
+        String sql="DELETE FROM "+table+(where==null||where.isEmpty()?"":" WHERE "+where);
+        try(PreparedStatement p=db.prepareStatement(sql)){
+            if(args!=null)for(int i=0;i<args.length;i++)p.setString(i+1,args[i]);
+            return p.executeUpdate();
+        }catch(SQLException e){throw failure(e);}
+    }
+    public Cursor rawQuery(String sql,String[] args){
+        if(!isOpen())throw new IllegalStateException("SQLite handle is closed");
+        try(PreparedStatement p=db.prepareStatement(sql)){
+            if(args!=null)for(int i=0;i<args.length;i++)p.setString(i+1,args[i]);
+            try(ResultSet rs=p.executeQuery()){return new Rows(rs);}
+        }catch(SQLException e){throw failure(e);}
+    }
+    private static final class Rows implements Cursor {
+        final String[] names;final List<Object[]> rows=new ArrayList<>();int at=-1;
+        Rows(ResultSet rs)throws SQLException{
+            ResultSetMetaData m=rs.getMetaData();
+            names=new String[m.getColumnCount()];
+            for(int i=0;i<names.length;i++)names[i]=m.getColumnLabel(i+1);
+            while(rs.next()){
+                Object[] values=new Object[names.length];
+                for(int i=0;i<values.length;i++)values[i]=rs.getObject(i+1);
+                rows.add(values);
+            }
+        }
+        public boolean moveToNext(){return ++at<rows.size();}
+        public boolean moveToFirst(){at=0;return !rows.isEmpty();}
+        public int getCount(){return rows.size();}
+        Object cell(int i){return rows.get(at)[i];}
+        public String getString(int i){Object x=cell(i);return x==null?null:x.toString();}
+        public int getInt(int i){return (int)getLong(i);}
+        public long getLong(int i){Object x=cell(i);return x==null?0:x instanceof Number?((Number)x).longValue():Long.parseLong(x.toString());}
+        public double getDouble(int i){Object x=cell(i);return x==null?0:Double.parseDouble(x.toString());}
+        public byte[] getBlob(int i){return (byte[])cell(i);}
+        public int getColumnCount(){return names.length;}
+        public String getColumnName(int i){return names[i];}
+        public int getColumnIndex(String name){
+            for(int i=0;i<names.length;i++)if(names[i].equalsIgnoreCase(name))return i;
+            return -1;
+        }
+        public int getColumnIndexOrThrow(String name){
+            int i=getColumnIndex(name);if(i<0)throw new IllegalArgumentException(name);return i;
+        }
+        public boolean isNull(int i){return cell(i)==null;}
+        public int getType(int i){
+            Object x=cell(i);
+            return x==null?0:x instanceof byte[]?4:x instanceof Double||x instanceof Float?2:x instanceof Number?1:3;
+        }
+        public void close(){rows.clear();}
+    }
+}
