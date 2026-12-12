@@ -160,6 +160,25 @@ public final class WarmCandidateR26 {
             if(!expected.equals(p.checkpoint))throw new IOException("R26_WARM_PARENT_CHECKPOINT_BINDING");
         }
     }
+    // Before forking, reopen the exact ordered kernel and check that neither
+    // the predecessor nor any selection/gating state was silently carried over.
+    static void validateForkR24(Parent p,WarmModelSeedR26.Seed seed,String sourceHash,long first,long last)throws IOException{
+        if(seed.parentSamples!=p.cursor||seed.parentExposedThrough!=p.exposure||p.exposure>=first
+                ||p.policy.equals(seed.genome.key())||first>last)
+            throw new IOException("R26_WARM_PARENT_SAMPLE_OR_EXPOSURE_COUNT");
+        for(ModelGenomeSU2.Member m:seed.genome.members){
+            if(!p.policy.equals(m.params.get("_warm_parent"))||!p.checkpoint.equals(m.params.get("_warm_checkpoint"))
+                    ||!p.hash.equals(m.params.get("_warm_parent_state"))||!sourceHash.equals(m.params.get("_birth_snapshot"))
+                    ||!Long.toString(last).equals(m.params.get("_birth_through")))
+                throw new IOException("R24_WARM_PARENT_CHANGED");
+        }
+        try(LiveStateR26 child=WarmModelSeedR26.restore(seed.genome,seed.initializer())){
+            ColdRebirthContractR34.requireFreshCounts(child.samples(),child.live.t,0,0,0);
+            if(child.live.thrValid||child.live.wt!=null||!java.util.Arrays.equals(seed.state(),child.encode()))
+                throw new IOException("R24_WARM_STATE_NOT_REPRODUCIBLE");
+        }
+    }
+
     static FoundryCampaignR26.Snapshot retainedSuffix(FoundryCampaignR26.Snapshot source,long through){
         if(source==null)return null;List<Integer> keep=new ArrayList<>();long cut=source.through-4999;
         for(int i=0;i<source.draws.length;i++)if(source.ordinal[i]>through&&source.ordinal[i]>=cut)keep.add(i);
@@ -176,10 +195,12 @@ public final class WarmCandidateR26 {
             if(source==null){claim.reason("WAITING_64_RETAINED_CANONICAL_LABELS_STRICTLY_AFTER_PARENT; WEIGHTS_PRESERVED");return carry;}
             snapshot=source.encode();sourceHash=LiveStateR26.hash(snapshot);byte[] parentState=CheckpointArtifactsR26.resolve(store,p.reference);
             owned=WarmModelSeedR26.prepareOwnedR31(p.text,parentState,p.hash,p.checkpoint,p.through,sourceHash,source.ordinal[0],source.through);
-            WarmModelSeedR26.Seed seed=owned.seed();if(seed.parentSamples!=p.cursor||seed.parentExposedThrough!=p.exposure)throw new IOException("R26_WARM_PARENT_SAMPLE_OR_EXPOSURE_COUNT");
+            validateForkR24(p,owned.seed(),sourceHash,source.ordinal[0],source.through);
         }catch(IOException|IllegalArgumentException invalid){
             if(owned!=null)owned.close();final String reason="WARM_PARENT_PRESERVED:"+invalid.getClass().getSimpleName()+":"+String.valueOf(invalid.getMessage());
             store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R26_WARM_PARENT_BLOCKED",w->{RuntimeCoordinatorR26.requireFence(w,claims.get());w.execSQL("UPDATE r26_candidate SET status='BLOCKED_WARM_CHECKPOINT_PRESERVED' WHERE campaign_id=? AND policy_hash=? AND checkpoint_hash=? AND status=?",new Object[]{p.campaign,p.policy,p.checkpoint,WAITING});w.execSQL("INSERT OR REPLACE INTO r26_live_failure VALUES(?,?,?,?)",new Object[]{p.policy,p.through,reason,System.currentTimeMillis()});return 0;});claim.reason(reason);return carry;
+        }catch(RuntimeException|Error interrupted){
+            if(owned!=null)owned.close();throw interrupted;
         }
         WarmPublicationR31.Prepared publication;
         try(WarmModelSeedR26.OwnedSeedR31 actual=owned){budget.checkpointOrYield();if(EventFrameBuilderSU1.generation(db)!=sourceGeneration)throw new ModelPublicationR31.PublicationDependencyR31("WARM_SOURCE_CHANGED_DURING_PREPARE");publication=WarmPublicationR31.prepareR31(store,claim,p,actual.seed(),source,snapshot,sourceHash,sourceGeneration);}

@@ -2454,6 +2454,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "e155e6a73edb8fa6c5010a5d61938c1909309486a2d282d75c59a62fb5f01197",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/ArtifactLineageR24.java",
+      "rationale": "REV24 W05 Revalidate cold and warm births, published model roots and original numeric artifacts, reject retired or altered parents",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "983e5d7e8fffc6fc83cfd1c2d01115883c721aef64946641cab0ae2170ba0ffe",
       "before_role": "NUMERIC",
       "before_sha256": "2039ae9ad690a31fa851c80e816c1951b64f04988afb2d96a48cf9de7a6d0114",
@@ -2625,12 +2634,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c16995874dc30b572cc8229281338199d9ce83e82c8d5030642f4f77070b6e98",
+      "after_sha256": "8e01204de17f8734a8d8e00a5b85f834cac66e81644143585beec8ea31cec43d",
       "before_role": "NUMERIC",
       "before_sha256": "f03d3170a9a47e7bcb3fd3725f41ab5e1c1bd42f0fdaa354ba74b85ca6f1e2fe",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java",
-      "rationale": "Existing family production isolates per-item failures so valid independently typed children can proceed through original admission contracts. R344-028 validate the retained AST, action and selection boundary before allowing the original director transaction to register exactly one independent training input.",
-      "reviewer": "STARCORE B05 REV4"
+      "rationale": "REV24 W05 Revalidate cold and warm births, published model roots and original numeric artifacts, reject retired or altered parents",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -2679,11 +2688,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8f99d963dc1a6d46bebb094c984292ffe4c511de45df6c4ddac52b975f279dab",
+      "after_sha256": "6b9b3dc3222f6021400add41412ff735cb1cec629e21735cb0e8b9a5f853bc65",
       "before_role": "NUMERIC",
       "before_sha256": "06728a0fe86772ce81d561cfa326186be9a89e6dfd67ddc353c277af57ff7c2c",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java",
-      "rationale": "REV24 W04 Fence per-candidate replays, restore missing derived events and reopen rolling and SU1 receipts",
+      "rationale": "REV24 W05 Revalidate cold and warm births, published model roots and original numeric artifacts, reject retired or altered parents",
       "reviewer": "Codex REV24"
     },
     {
@@ -3309,11 +3318,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "56c60d792ede38a52c9635bdca95dac54d1b4e08fcbdb64b55ceeefdf6223a27",
+      "after_sha256": "f04ac82f09c6181c25f512b44dab2681730f7bb44b9f9f74b154d60be27b7ca4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CheckpointRecoveryR335.java",
-      "rationale": "REV24 W05 Verify independent checkpoint copies and restart scans, trace executable R908 outputs and prevent retired reseeding",
+      "rationale": "REV24 W05 Revalidate cold and warm births, published model roots and original numeric artifacts, reject retired or altered parents",
       "reviewer": "Codex REV24"
     },
     {
@@ -3372,12 +3381,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "aa448edf11f7415c1879969540dab07cb2adbf37d47e6c4b5db36eee7b683060",
+      "after_sha256": "0315093865dda177fe2f2181bae55478d5e52e47dab92ea407ce7d9f0eba5def",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ColdRebirthR34.java",
-      "rationale": "Include unknown ABI preserved objects in recovery and isolate them per object while authenticating original checkpoints before a fresh child is born. R344-028 bind the saved numeric parent exposure as an integer in the original writer CAS and preserve all other old-identity checks.",
-      "reviewer": "STARCORE B05 REV4"
+      "rationale": "REV24 W05 Revalidate cold and warm births, published model roots and original numeric artifacts, reject retired or altered parents",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -4578,12 +4587,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ef2cdf733b5f40b08bd7099a5c106b77360a58414bf3330bc235e6f056c4a0c6",
+      "after_sha256": "927bcf4c0ce2c6bf9eacb37260dac74ef720bc9a55a7c88f428959971d6a2fc3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LivePoolR26.java",
-      "rationale": "Authenticate future live-model and legacy-training labels against the exact confirmed-draw outbox plus the settlement task under its owner, status, completion, and current or legacy draw identity. Check again when committing the checkpoint.",
-      "reviewer": "Codex R33.5 vivo field repair"
+      "rationale": "REV24 W05 Revalidate cold and warm births, published model roots and original numeric artifacts, reject retired or altered parents",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -4947,12 +4956,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e540ca4f04bc3161cd4bc3c43610ee7799c6b1fca56f0104a9eb1ebc9b85499a",
+      "after_sha256": "794061b8a9644bfd116eddc110b61a3093fa7f59d6e3a977cf58acc2374eda1a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelPublicationR31.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W05 Revalidate cold and warm births, published model roots and original numeric artifacts, reject retired or altered parents",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -4983,12 +4992,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fbe0d2073681337507713aad1d903269820dae1ecfc8fb531806569609c234d2",
+      "after_sha256": "f1c3145b8f042d4135ee8df39dfbd2b4d3f4d81998d1fd992d407da693605dcd",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelStoreSU2.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W05 Revalidate cold and warm births, published model roots and original numeric artifacts, reject retired or altered parents",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -5730,11 +5739,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "961102b192962d439861d023166cd3707e3929a1fd16c749099df5ec03031672",
+      "after_sha256": "329e02e72072b74f96290bf8358212076d32268dc4996bfb1d9e978be78d5551",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
-      "rationale": "REV24 W04 Reconcile R906 outbox and mirror work with legacy off, export real retry fields, share Android parity harness",
+      "rationale": "REV24 W05 Revalidate cold and warm births, published model roots and original numeric artifacts, reject retired or altered parents",
       "reviewer": "Codex REV24"
     },
     {
@@ -6774,21 +6783,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "281a4aa65e53f48c6eca5e43f04966a22c1cf2df67aa0df184057606b86bc97c",
+      "after_sha256": "e7551f2d4ae8c3e844f14d78875ef32e4a26029ea2b1260e93a8a04cdebc092d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WarmCandidateR26.java",
-      "rationale": "Preserve unknown-ABI and out-of-bound originals at their own objects, allowing compatible training and schedulable cold recovery to continue.",
-      "reviewer": "R34.1 B06 implementation review"
+      "rationale": "REV24 W05 Revalidate cold and warm births, published model roots and original numeric artifacts, reject retired or altered parents",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1f00c5f57c1b3ed97251b355b161a8cc6d4d8b9a7a9c77f2b9d225eef37f1023",
+      "after_sha256": "ec1d235c1ed37379d212e681a7ae571a5aa090247b8fd06337444fcfbf1a8eb7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WarmModelSeedR26.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W05 Revalidate cold and warm births, published model roots and original numeric artifacts, reject retired or altered parents",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7034,7 +7043,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "3cef9d17174a4aa6a3c510370dbe280b1162eb25e73601e11d88691508a653ac",
+  "current_controlled_roles_sha256": "ead59bc7b59618282a5eea6ac4b13679e21b67d94019ce1c9f45f631ccc4c9e5",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -10594,11 +10603,17 @@
       "rationale": "REV24 W05 Segment streams at unavailable observations, bind legal probe windows, read back pin and cursor, retry only rolled-back cold admission",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/ArtifactLineageR24.java",
+      "rationale": "REV24 W05 Revalidate cold and warm births, published model roots and original numeric artifacts, reject retired or altered parents",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "0a6253f8e3cdbe43b00d391f60c687a829227f76020248b783036bef7878ab66",
+  "reviewed_input_provenance_sha256": "f8622356546ec969ac765aad626c373b7a43ddebece9b2e52b50118eb20a2d5b",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

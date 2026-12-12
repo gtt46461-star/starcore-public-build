@@ -22,6 +22,24 @@ public final class ModelStoreSU2 {
             new Object[]{c.key(), c.text(), c.formula(), tier, "COMMITTEE", null, "", campaign, seq, null, judge, "LEAGUE", now});
     }
 
+    // Installing a live shadow transfers ownership, never a numerical result.
+    static boolean shadowIdentityAvailableR21(SQLiteDatabase db,ModelGenomeSU2 g,String campaign,long seq) {
+        return !exists(db,"SELECT 1 FROM su2_model_genome WHERE genome_key=? AND (canonical_text<>? OR born_campaign<>? OR born_sequence<>? OR state='RETIRED' OR origin_op='INCUMBENT')",
+                g.key(),g.text(),campaign,Long.toString(seq));
+    }
+    static void recordShadowGenomeR21(SQLiteDatabase db,ModelGenomeSU2 g,String campaign,long seq,long now) {
+        writer(db);
+        if(!shadowIdentityAvailableR21(db,g,campaign,seq))throw new IllegalStateException("R26_SHADOW_BIRTH_CAS");
+        if(!PolicyIdentityLedgerR26.record(db,g.text(),g.key()))
+            throw new IllegalStateException("R24_SHADOW_POLICY_IDENTITY_UNAVAILABLE");
+        db.execSQL("INSERT OR IGNORE INTO su2_model_genome(genome_key,canonical_text,formula,tier,origin_op,parent_key,repair_note,born_campaign,born_sequence,dev_fitness,val_fitness,state,created_at) VALUES(?,?,?,?,'R26_LIVE',NULL,'SHADOW ONLY UNTIL NEW FUTURE QUALIFICATION',?,?,NULL,NULL,'RESEARCH',?)",
+                new Object[]{g.key(),g.text(),g.formula(),ModelEvolutionSU2.tierOf(g),campaign,seq,now});
+        db.execSQL("UPDATE su2_model_genome SET origin_op='R26_LIVE' WHERE genome_key=? AND canonical_text=? AND born_campaign=? AND born_sequence=? AND state<>'RETIRED' AND origin_op<>'INCUMBENT'",
+                new Object[]{g.key(),g.text(),campaign,seq});
+        if(!exists(db,"SELECT 1 FROM su2_model_genome WHERE genome_key=? AND canonical_text=? AND born_campaign=? AND born_sequence=? AND state<>'RETIRED' AND origin_op='R26_LIVE'",
+                g.key(),g.text(),campaign,Long.toString(seq)))throw new IllegalStateException("R26_SHADOW_BIRTH_NOT_RECORDED");
+    }
+
     public static void saveGenome(SQLiteDatabase db, ModelEvolutionSU2.Ranked r, String campaign, long seq, double dev, double val, String state, long now) {
         writer(db);PolicyIdentityLedgerR26.record(db,r.g.text(),r.g.key());
         // minSdk 21 ships SQLite 3.8: no UPSERT. Insert once, then update scores; LEAGUE/RETIRED are sticky.

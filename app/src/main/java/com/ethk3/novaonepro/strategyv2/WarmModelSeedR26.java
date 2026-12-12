@@ -83,7 +83,7 @@ public final class WarmModelSeedR26 {
                                long parentThrough,String snapshot,long sourceFirst,long sourceThrough)throws IOException{
         hex(parentCheckpoint);hex(parentStateHash);hex(snapshot);
         if(parentThrough<0||sourceFirst<=parentThrough||sourceThrough<sourceFirst)throw new IllegalArgumentException("R26_WARM_SOURCE_NOT_STRICTLY_AFTER_PARENT");
-        LiveStateR26 parent=LiveStateR26.decode(parentCanonical,parentBytes,parentStateHash);
+        try(LiveStateR26 parent=LiveStateR26.decode(parentCanonical,parentBytes,parentStateHash)){
         if(parent.samples()<1&&!has(parent.genome))throw new IOException("R26_WARM_PARENT_UNTRAINED");
         long exposed=parentThrough;for(ModelGenomeSU2.Member member:parent.genome.members){if(member.params.containsKey("_birth_through"))exposed=Math.max(exposed,Long.parseLong(member.params.get("_birth_through")));if(member.params.containsKey("_warm_exposed"))exposed=Math.max(exposed,Long.parseLong(member.params.get("_warm_exposed")));}
         if(sourceFirst<=exposed)throw new IllegalArgumentException("R26_WARM_SOURCE_NOT_AFTER_PARENT_EXPOSURE");
@@ -104,11 +104,15 @@ public final class WarmModelSeedR26 {
         }
         ModelGenomeSU2 g=parent.genome;ModelGenomeSU2 child=new ModelGenomeSU2(members,g.pool,g.sink,g.gate,g.coverage,g.metaC,g.calibrated).bindBirth(snapshot,sourceThrough);
         if(child.text().length()>8192)throw new IOException("R26_WARM_POLICY_CAPACITY");
-        LiveStateR26 seeded=restore(child,initializer);return new Seed(child,initializer,seeded.encode(),parent.samples(),exposed);
+        try(LiveStateR26 seeded=restore(child,initializer)){
+            return new Seed(child,initializer,seeded.encode(),parent.samples(),exposed);
+        }
+        }
     }
     public static LiveStateR26 restore(ModelGenomeSU2 genome,byte[] initializer)throws IOException{
         validate(genome);if(initializer==null||initializer.length>MAX_PACKED||!LiveStateR26.hash(initializer).equals(genome.members.get(0).params.get("_warm_kernel")))throw new IOException("R26_WARM_INITIALIZER_HASH");
         LiveStateR26 child=LiveStateR26.blankForVerifiedRestore(genome);
+        try{
         try(DataInputStream in=new DataInputStream(new BufferedInputStream(new CooperativeInputStreamR26(new GZIPInputStream(new ByteArrayInputStream(initializer))),32768))){
             if(in.readInt()!=MAGIC||in.readInt()!=genome.members.size())throw new IOException("R26_WARM_INITIALIZER_SHAPE");
             for(ModelGenomeSU2.Member member:genome.members){
@@ -119,5 +123,6 @@ public final class WarmModelSeedR26 {
             if(in.read()!=-1)throw new IOException("R26_WARM_INITIALIZER_TRAILING");
         }
         if(child.samples()!=0||child.live.t!=0)throw new IOException("R26_WARM_INHERITED_META_CLOCK");return child;
+        }catch(IOException|RuntimeException|Error broken){child.closeAfterFailure(broken);throw broken;}
     }
 }

@@ -284,7 +284,12 @@ public final class ModernFamilyFactoryCP12 {
   if(proposedNow[0]&&System.nanoTime()+250_000_000L>=deadlineNs)return "FAMILY_PROPOSAL_READY";
   try(DevelopmentProductionCP12.PreparedProtocol protocol=ResearchDirectorR952.prepareTrainingProtocolCP5(store,p.ast,candidate,action,target)){
    ResearchDirectorR952.PreparedEvolution child=new ResearchDirectorR952.PreparedEvolution(candidate,action,"",intent,"",evidence);
-   String result=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("CP12_FAMILY_REGISTER",db->{requireProposedR344(db,p,family,variant,sourceIssue,action,candidate);String task=ResearchDirectorR952.commitPreparedCandidateCP5(db,protocol,child);if(task.startsWith("NO_OP:"))db.execSQL("UPDATE research_finding_v2 SET state='HOLD',updated_at=? WHERE finding_id=? AND state='PLANNED'",new Object[]{System.currentTimeMillis(),finding});finish(db,family,variant,action,task.startsWith("NO_OP:")?"NO_OP":"REGISTERED","");return task;});return result;
+   String result=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("CP12_FAMILY_REGISTER",db->{requireProposedR344(db,p,family,variant,sourceIssue,action,candidate);String task=ResearchDirectorR952.commitPreparedCandidateCP5(db,protocol,child);if(task.startsWith("NO_OP:"))db.execSQL("UPDATE research_finding_v2 SET state='HOLD',updated_at=? WHERE finding_id=? AND state='PLANNED'",new Object[]{System.currentTimeMillis(),finding});finish(db,family,variant,action,task.startsWith("NO_OP:")?"NO_OP":"REGISTERED","");
+    if(!task.startsWith("NO_OP:"))requireBirthR24(db,task,action,candidate,protocol,true);
+    return task;
+   });
+   if(!result.startsWith("NO_OP:"))requireBirthR24(store.readable(),result,action,candidate,protocol,false);
+   return result;
   }catch(RuntimeException failure){for(Throwable cause=failure;cause!=null;cause=cause.getCause())if(cause instanceof DevelopmentProductionCP12.Wait){
     String waiting=((DevelopmentProductionCP12.Wait)cause).reason;
     if("TRAIN_INPUT_CAPACITY".equals(waiting))return holdCursor(store,family,variant,"WAIT_TRAIN_INPUT_CAPACITY");
@@ -296,6 +301,23 @@ public final class ModernFamilyFactoryCP12 {
  }
  /** Deterministic integrity/size failures never enter the temporary capacity retry lane. */
  static String terminalPreparationReasonCP12(Throwable failure){for(Throwable c=failure;c!=null;c=c.getCause()){String code=c instanceof DevelopmentProductionCP12.Wait?((DevelopmentProductionCP12.Wait)c).reason:c.getMessage();if("MODEL_STORAGE_HASH_SIZE_CONFLICT".equals(code)||"MODEL_STORAGE_SINGLE_PAYLOAD_BOUND".equals(code)||"TRAINING_WORKING_SINGLE_PAYLOAD_BOUND".equals(code))return code;}return null;}
+ private static void requireBirthR24(SQLiteDatabase db,String task,String action,String candidate,
+         DevelopmentProductionCP12.PreparedProtocol p,boolean initial) {
+  String sql="SELECT c.future_n,c.may_create_real,c.state,q.status FROM "+CREATION+" b"
+     +" JOIN r952_candidate c ON c.candidate_id=b.candidate_id AND c.structural_hash=b.ast_hash"
+     +" JOIN research_action_v2 a ON a.action_id=b.action_id AND a.child_id=c.candidate_id"
+     +" JOIN research_training_protocol_v2 t ON t.candidate_id=c.candidate_id AND t.ast_hash=b.ast_hash"
+     +" JOIN v57_research_task_r967 q ON q.candidate_id=c.candidate_id AND q.authority_ref=b.action_id"
+     +" AND q.stream_seq=t.protocol_hash AND q.input_hash=t.input_hash AND q.target_issue=t.registered_issue"
+     +" WHERE b.action_id=? AND b.candidate_id=? AND b.state='REGISTERED' AND t.protocol_hash=?"
+     +" AND q.task_id=? AND q.kind='TRAIN_CANDIDATE' AND t.input_hash=?";
+  try(Cursor c=db.rawQuery(sql,new String[]{action,candidate,p.protocolHash,task,p.inputHash})){
+   need(c.moveToFirst(),"R24_MISSING_FAMILY_TRAINING_OBLIGATION");
+   if(initial)need(c.getLong(0)==0&&c.getInt(1)==0&&"NURSERY".equals(c.getString(2))
+       &&"PENDING".equals(c.getString(3)),"R24_FAMILY_INHERITED_EVIDENCE");
+   need(!c.moveToNext(),"R24_DUPLICATE_FAMILY_TRAINING_OBLIGATION");
+  }
+ }
  private static boolean retryableInputWaitR342(String reason){
   return reason.startsWith("WAIT_")||reason.equals("STALE_HISTORY")||reason.equals("TRAIN_HISTORY_CHANGED")||reason.equals("TARGET_SUPERSEDED");
  }

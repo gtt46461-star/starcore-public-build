@@ -274,25 +274,28 @@ public final class ResearchDirectorR952 {
                 throw new IllegalStateException("R967_TRAIN_LABEL_CONTENT_DRIFT");
         }
         double[] features=CandidateCompilerR952.decode(frozen,true);
-        try(Cursor replay=db.rawQuery("SELECT artifact_hash,model_payload,payload_hash,candidate_id,target_issue FROM r952_artifact WHERE delivery_hash=?",new String[]{e.deliveryHash})){
+        try(Cursor replay=db.rawQuery("SELECT artifact_hash,model_payload,payload_hash,candidate_id,target_issue,parent_hash,training_kind,numeric_updates FROM r952_artifact WHERE delivery_hash=?",new String[]{e.deliveryHash})){
             if(replay.moveToFirst()){
                 if(!e.candidateId.equals(replay.getString(3))||!e.targetIssue.equals(replay.getString(4))||replay.getString(1).isEmpty())
                     throw new IllegalStateException("R967_TRAIN_ARTIFACT_IDENTITY");
                 CandidateCompilerR952.Model m=CandidateCompilerR952.Model.parse(replay.getString(1));
                 if(!m.hash().equals(replay.getString(2)))throw new IllegalStateException("R958_ARTIFACT_PAYLOAD_DRIFT");
+                ArtifactLineageR24.requireHead(e.candidateId,e.targetIssue,e.deliveryHash,replay.getString(0),
+                        replay.getString(2),replay.getString(4),e.deliveryHash,replay.getString(5),replay.getString(6),replay.getLong(7),m);
                 return new TrainingInput("","",replay.getString(0),m.hash(),features,actual,m);
             }
         }
         String parent="",cutoff="",lastDelivery="";CandidateCompilerR952.Model model=CandidateCompilerR952.Model.initial();
         // Cursor and referenced model are read by ONE SELECT, not two mutually drifting queries.
-        try(Cursor c=db.rawQuery("SELECT c.trained_until_issue,c.artifact_hash,c.last_delivery_hash,a.model_payload,a.payload_hash,a.candidate_id FROM r952_learning_cursor c LEFT JOIN r952_artifact a ON a.artifact_hash=c.artifact_hash WHERE c.consumer_id=?",new String[]{"R952:"+e.candidateId})){
+        try(Cursor c=db.rawQuery("SELECT c.trained_until_issue,c.artifact_hash,c.last_delivery_hash,a.model_payload,a.payload_hash,a.candidate_id,a.target_issue,a.delivery_hash,a.parent_hash,a.training_kind,a.numeric_updates FROM r952_learning_cursor c LEFT JOIN r952_artifact a ON a.artifact_hash=c.artifact_hash WHERE c.consumer_id=?",new String[]{"R952:"+e.candidateId})){
             if(c.moveToFirst()){
                 cutoff=c.getString(0);parent=c.getString(1);lastDelivery=c.getString(2);
                 if(cutoff.compareTo(e.targetIssue)>=0)throw new IllegalStateException("R958_MODEL_NOT_PIT");
                 if(c.isNull(3)||!e.candidateId.equals(c.getString(5)))throw new IllegalStateException("R958_MODEL_ARTIFACT_MISSING");
                 if(!c.getString(3).isEmpty()){
                     model=CandidateCompilerR952.Model.parse(c.getString(3));
-                    if(!model.hash().equals(c.getString(4)))throw new IllegalStateException("R958_MODEL_HASH_DRIFT");
+                    ArtifactLineageR24.requireHead(e.candidateId,cutoff,lastDelivery,parent,c.getString(4),
+                        c.getString(6),c.getString(7),c.getString(8),c.getString(9),c.getLong(10),model);
                 }
             }
         }
@@ -307,7 +310,7 @@ public final class ResearchDirectorR952 {
     }
 
     static CandidateCompilerR952.Model loadModel(SQLiteDatabase db,String id,String target) {
-        Cursor c=db.rawQuery("SELECT c.trained_until_issue,c.artifact_hash,a.model_payload,a.payload_hash,a.candidate_id FROM r952_learning_cursor c LEFT JOIN r952_artifact a ON a.artifact_hash=c.artifact_hash WHERE c.consumer_id=?",new String[]{"R952:"+id});
+        Cursor c=db.rawQuery("SELECT c.trained_until_issue,c.artifact_hash,a.model_payload,a.payload_hash,a.candidate_id,a.target_issue,a.delivery_hash,a.parent_hash,a.training_kind,a.numeric_updates,c.last_delivery_hash FROM r952_learning_cursor c LEFT JOIN r952_artifact a ON a.artifact_hash=c.artifact_hash WHERE c.consumer_id=?",new String[]{"R952:"+id});
         try {
             if(!c.moveToFirst()){ResearchEvaluationRunR967.Run run=ResearchEvaluationRunR967.current(db,id,target);
                 return run==null?CandidateCompilerR952.Model.initial():CandidateCompilerR952.Model.parse(run.initial);}
@@ -317,6 +320,9 @@ public final class ResearchDirectorR952 {
             if(c.getString(2).isEmpty())return CandidateCompilerR952.Model.initial();
             CandidateCompilerR952.Model model=CandidateCompilerR952.Model.parse(c.getString(2));
             if(!model.hash().equals(c.getString(3)))throw new IllegalStateException("R958_MODEL_HASH_DRIFT");
+            if("LEGACY_ONLINE".equals(c.getString(8)))
+                ArtifactLineageR24.requireHead(id,c.getString(0),c.getString(10),c.getString(1),c.getString(3),
+                        c.getString(5),c.getString(6),c.getString(7),c.getString(8),c.getLong(9),model);
             ResearchEvaluationRunR967.Run run=ResearchEvaluationRunR967.current(db,id,target);
             if(run!=null&&ResearchEvaluationRunR967.SPLIT.equals(run.split)&&c.getString(0).compareTo(run.first)<0)
                 return CandidateCompilerR952.Model.parse(run.initial);

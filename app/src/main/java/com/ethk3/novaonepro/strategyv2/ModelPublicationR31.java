@@ -1,4 +1,5 @@
 package com.ethk3.novaonepro.strategyv2;
+import com.ethk3.novaonepro.ResearchSemanticsGeneratedR967;
 
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
@@ -143,7 +144,9 @@ public final class ModelPublicationR31 {
     private static byte[] encode(Plan plan){long estimate=4096;for(Item item:plan.items.values())estimate+=1024+2*bound(item.values);plan.reserve(4*estimate);try{ByteArrayOutputStream bytes=new ByteArrayOutputStream();try(DataOutputStream out=new DataOutputStream(bytes)){out.writeUTF(VERSION);out.writeUTF(plan.id);out.writeUTF(plan.kind);out.writeUTF(plan.source);out.writeLong(plan.sourceGeneration);out.writeLong(plan.oldEvolutionVersion);out.writeLong(plan.now);out.writeInt(plan.items.size());for(Item item:plan.items.values()){byte[] row=encodeValues(item.kind,item.key,item.values);out.writeInt(row.length);out.write(row);}}if(bytes.size()>MAX_PLAN_BYTES)throw new PublicationDependencyR31("PLAN_BYTES_BOUND");return bytes.toByteArray();}catch(IOException impossible){throw new IllegalStateException(impossible);}}
     private static Plan decode(byte[] bytes)throws IOException{try(DataInputStream in=new DataInputStream(new ByteArrayInputStream(bytes))){if(!in.readUTF().equals(VERSION))throw new IOException("R31_MODEL_PLAN_VERSION");Plan p=new Plan(in.readUTF(),in.readUTF(),in.readUTF(),in.readLong(),in.readLong(),in.readLong());try{p.reserve(4L*bytes.length);int n=in.readInt();if(n<1||n>MAX_ITEMS)throw new IOException("R31_MODEL_PLAN_COUNT");for(int i=0;i<n;i++){int size=in.readInt();if(size<1||size>MAX_PLAN_BYTES)throw new IOException("R31_MODEL_PLAN_ROW_BOUND");byte[] row=new byte[size];in.readFully(row);try(DataInputStream r=new DataInputStream(new ByteArrayInputStream(row))){String kind=r.readUTF(),key=r.readUTF();int count=r.readInt();if(count<0||count>16)throw new IOException("R31_MODEL_PLAN_COLUMN_BOUND");Object[] values=new Object[count];for(int j=0;j<count;j++)values[j]=readValue(r);p.put(kind,key,values);if(r.read()!=-1)throw new IOException("R31_MODEL_PLAN_ROW_TRAILING");}}if(in.read()!=-1)throw new IOException("R31_MODEL_PLAN_TRAILING");p.frozen=true;p.manifestHash=CheckpointArtifactsR26.sha(bytes);return p;}catch(IOException|RuntimeException|Error failed){p.close();throw failed;}}}
     /** A crashed owner resumes the persisted immutable plan, including its original timestamps. */
-    public static Plan existing(SQLiteDatabase db,String id)throws IOException{try(Cursor c=db.rawQuery("SELECT manifest_hash,plan_reference FROM "+ROOT+" WHERE publication_id=?",new String[]{id})){if(!c.moveToFirst())return null;String hash=hashReference(c.getBlob(1));long length=scalar(db,"SELECT byte_count FROM "+PART+" WHERE content_hash=? AND part=0",hash);if(length<1||length>MAX_PLAN_BYTES)throw new IOException("R31_MODEL_PLAN_CONTENT_BOUND");try(MemoryBudgetR31.Lease workspace=workspaceR31("plan-restore",(1L<<20)+6*length)){byte[] bytes=content(db,hash);if(!CheckpointArtifactsR26.sha(bytes).equals(c.getString(0)))throw new IOException("R31_MODEL_PLAN_HASH");return decode(bytes);}}}
+    public static Plan existing(SQLiteDatabase db,String id)throws IOException{try(Cursor c=db.rawQuery("SELECT manifest_hash,plan_reference FROM "+ROOT+" WHERE publication_id=?",new String[]{id})){if(!c.moveToFirst())return null;String hash=hashReference(c.getBlob(1));long length=scalar(db,"SELECT byte_count FROM "+PART+" WHERE content_hash=? AND part=0",hash);if(length<1||length>MAX_PLAN_BYTES)throw new IOException("R31_MODEL_PLAN_CONTENT_BOUND");try(MemoryBudgetR31.Lease workspace=workspaceR31("plan-restore",(1L<<20)+6*length)){byte[] bytes=content(db,hash);if(!CheckpointArtifactsR26.sha(bytes).equals(c.getString(0)))throw new IOException("R31_MODEL_PLAN_HASH");Plan result=decode(bytes);
+        if(!id.equals(result.id)){result.close();throw new IOException("R24_MODEL_ORIGINAL_ID");}
+        return result;}}}
 
     static String select(Plan p,String kind,String columns){return "SELECT "+columns+" FROM "+STAGE+" WHERE publication_id='"+p.id.replace("'","''")+"' AND kind='"+kind+"' ORDER BY ordinal LIMIT "+p.count(kind);}
     private static long scalar(SQLiteDatabase db,String sql,String...args){try(Cursor c=db.rawQuery(sql,args)){if(!c.moveToFirst())throw new IllegalStateException("R31_MODEL_SCALAR_MISSING");return c.getLong(0);}}
@@ -158,14 +161,44 @@ public final class ModelPublicationR31 {
     }
     private static void persistContent(DbStore store,RuntimeCoordinatorR26.Claim claim,Plan p,String hash,byte[] bytes){int count=(bytes.length+PART_BYTES-1)/PART_BYTES;for(int part=0;part<count;part++){ExecutionBudgetR26.poll();checkFreeFloorR31(store);int index=part;byte[] slice=Arrays.copyOfRange(bytes,part*PART_BYTES,Math.min(bytes.length,(part+1)*PART_BYTES));ResearchWriteQueueR27.Batch b=new ResearchWriteQueueR27.Batch().add("INSERT INTO "+PART+" VALUES(?,?,?,?,?)",hash,index,count,bytes.length,slice);submit(store,claim,p,"CONTENT_"+hash,index,b);}}
     /** Each staged item is immutable and the prefix CAS/receipt commit with it. */
+    static void requireSameRequestR24(Plan requested,Plan original)throws IOException{
+        if(!requested.id.equals(original.id)||!requested.kind.equals(original.kind)
+                ||!requested.source.equals(original.source)||requested.sourceGeneration!=original.sourceGeneration
+                ||requested.oldEvolutionVersion!=original.oldEvolutionVersion
+                ||!requested.items.keySet().equals(original.items.keySet()))
+            throw new IOException("R24_MODEL_RESUME_WRONG_OWNER_OR_SOURCE");
+        for(Map.Entry<String,Item> row:requested.items.entrySet()){
+            if(!row.getValue().hash.equals(original.items.get(row.getKey()).hash))
+                throw new IOException("R24_MODEL_RESUME_ITEM_CHANGED");
+        }
+    }
+    static void requireCurrentSeedR24(Plan plan)throws IOException{
+        for(Item item:plan.items.values()){
+            int abi="FOUNDRY_ROOT".equals(item.kind)?6:"WARM_INITIALIZER".equals(item.kind)?10:-1;
+            if(abi>=0&&(item.values.length<=abi||!ResearchSemanticsGeneratedR967.TRAINING_RULE_SHA256.equals(item.values[abi])))
+                throw new IOException("R24_MODEL_NUMERIC_ABI_CHANGED");
+        }
+    }
+    private static void verifyPublishedR24(SQLiteDatabase db,Plan p)throws IOException{
+        if(db.inTransaction())throw new IOException("R24_MODEL_READBACK_INSIDE_WRITER");
+        try(Cursor c=db.rawQuery("SELECT manifest_hash,kind,source_hash,source_generation,expected_items,staged_items,status FROM "+ROOT+" WHERE publication_id=?",new String[]{p.id})){
+            if(!c.moveToFirst()||!p.manifestHash.equals(c.getString(0))||!p.kind.equals(c.getString(1))
+                    ||!p.source.equals(c.getString(2))||p.sourceGeneration!=c.getLong(3)
+                    ||p.items.size()!=c.getLong(4)||p.items.size()!=c.getLong(5)||!"PUBLISHED".equals(c.getString(6)))
+                throw new IOException("R24_MODEL_PUBLICATION_READBACK");
+        }
+    }
+
     @Deprecated public static void stageAndPublish(DbStore store,RuntimeCoordinatorR26.Claim claim,Plan requested,Finalizer ignored)throws IOException{stageAndPublish(store,claim,requested);}
     public static void stageAndPublish(DbStore store,RuntimeCoordinatorR26.Claim claim,Plan requested)throws IOException {
         Plan existing=null;try{long schemaVersion=scalar(store.readable(),"PRAGMA schema_version");requireSchemaR31(store.readable());requireCanonicalR31(store.readable(),requested.kind);if(scalar(store.readable(),"PRAGMA schema_version")!=schemaVersion)throw new DatabaseCoordinator.SchemaPendingR31(VERSION,"SCHEMA_CHANGED_DURING_PREPARE");existing=existing(store.readable(),requested.id);Plan p=existing==null?requested:existing;p.schemaVersion=schemaVersion;
+        if(existing!=null)requireSameRequestR24(requested,existing);
+        requireCurrentSeedR24(p);
         if(existing==null){byte[] bytes=encode(p);p.manifestHash=CheckpointArtifactsR26.sha(bytes);p.frozen=true;for(Map.Entry<String,byte[]> content:p.contents.entrySet())persistContent(store,claim,p,content.getKey(),content.getValue());persistContent(store,claim,p,p.manifestHash,bytes);
             ResearchWriteQueueR27.Batch b=new ResearchWriteQueueR27.Batch().add("INSERT OR IGNORE INTO "+ROOT+"(publication_id,manifest_hash,plan_reference,kind,source_hash,source_generation,old_evolution_version,expected_items,prepared_at,status) VALUES(?,?,?,?,?,?,?,?,?,'PREPARING')",p.id,p.manifestHash,reference(p.manifestHash),p.kind,p.source,p.sourceGeneration,p.oldEvolutionVersion,p.items.size(),p.now);
             final Plan opening=p;b.guardAfter(db->{CheckpointGcStoreR31.pinPublicationWithin(db,opening);return 0;});submit(store,claim,p,"OPEN",0,b);
         }
-        try(Cursor c=store.readable().rawQuery("SELECT manifest_hash,status FROM "+ROOT+" WHERE publication_id=?",new String[]{p.id})){if(!c.moveToFirst()||!p.manifestHash.equals(c.getString(0)))throw new IllegalStateException("R31_MODEL_PLAN_IDENTITY_CONFLICT");if(c.getString(1).equals("PUBLISHED"))return;}
+        try(Cursor c=store.readable().rawQuery("SELECT manifest_hash,status FROM "+ROOT+" WHERE publication_id=?",new String[]{p.id})){if(!c.moveToFirst()||!p.manifestHash.equals(c.getString(0)))throw new IllegalStateException("R31_MODEL_PLAN_IDENTITY_CONFLICT");if(c.getString(1).equals("PUBLISHED")){verifyPublishedR24(store.readable(),p);return;}}
         if(CheckpointGcStoreR31.ready(store.readable())){final Plan resuming=p;ResearchWriteQueueR27.Batch pins=new ResearchWriteQueueR27.Batch();pins.guardBefore(db->{CheckpointGcStoreR31.pinPublicationWithin(db,resuming);return 0;});submit(store,claim,p,"GC_PIN",0,pins);}
         validatePreparedContentsR31(store.readable(),p);
         int staged=(int)scalar(store.readable(),"SELECT staged_items FROM "+ROOT+" WHERE publication_id=?",p.id);List<Item> rows=new ArrayList<>(p.items.values());
@@ -179,6 +212,7 @@ public final class ModelPublicationR31 {
             if(prepared.oldEvolutionVersion>=0&&evolutionVersion(db)!=prepared.oldEvolutionVersion)throw new PublicationDependencyR31("OLD_EVOLUTION_CHANGED");
             try(Cursor c=db.rawQuery("SELECT kind,count(*) FROM "+STAGE+" WHERE publication_id=? GROUP BY kind",new String[]{prepared.id})){int seen=0;while(c.moveToNext()){if(c.getInt(1)!=prepared.count(c.getString(0)))throw new IllegalStateException("R31_MODEL_TYPED_MANIFEST_COUNT");seen+=c.getInt(1);}if(seen!=prepared.items.size())throw new IllegalStateException("R31_MODEL_MANIFEST_COUNT");}
             projectClosedR31(db,prepared);return 0;});batch.add("UPDATE "+ROOT+" SET status='PUBLISHED',published_at=? WHERE publication_id=? AND manifest_hash=? AND staged_items=expected_items AND status='PREPARING'",p.now,p.id,p.manifestHash);batch.guardAfter(db->{changed(db);CheckpointGcStoreR31.releasePublicationWithin(db,prepared);return 0;});submit(store,claim,p,"PUBLISH",rows.size(),batch);
+        verifyPublishedR24(store.readable(),p);
         }finally{if(existing!=null)existing.close();requested.close();}
     }
     private static void requireQuotaR31(SQLiteDatabase db,String suffix,ResearchWriteQueueR27.Batch batch){

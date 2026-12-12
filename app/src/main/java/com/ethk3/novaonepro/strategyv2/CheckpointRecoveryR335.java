@@ -134,8 +134,10 @@ public final class CheckpointRecoveryR335 {
     }
     private static Item next(DbStore store){return store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(context("R335_CHECKPOINT_RECOVERY_CLAIM"),db->{
         Item out=new Item();try(Cursor c=db.rawQuery("SELECT expected_hash,owner_identity,status,attempts,child_cursor,source_evidence FROM r335_checkpoint_recovery WHERE status<>'BYTES_RESTORED_NOT_MODEL_ACCEPTED'"
-            +" AND (status NOT IN ('WAIT_SOURCE','HASH_OR_SOURCE_INVALID_PRESERVED','UNKNOWN_CHILD_CLOSURE_PRESERVED') OR attempts=0 OR updated_at<=? OR updated_at>?) ORDER BY updated_seq,expected_hash LIMIT 1",
-            new String[]{Long.toString(System.currentTimeMillis()-15L*60L*1000L),Long.toString(System.currentTimeMillis())})){
+            +" AND (status NOT IN ('WAIT_SOURCE','HASH_OR_SOURCE_INVALID_PRESERVED','UNKNOWN_CHILD_CLOSURE_PRESERVED') OR attempts=0 OR updated_at<=? OR updated_at>?)"
+            +" AND (status NOT IN ('WAIT_CHILDREN','WAIT_BUDGET') OR updated_at<=? OR updated_at>?) ORDER BY updated_seq,expected_hash LIMIT 1",
+            new String[]{Long.toString(System.currentTimeMillis()-15L*60L*1000L),Long.toString(System.currentTimeMillis()),
+                Long.toString(System.currentTimeMillis()-5000L),Long.toString(System.currentTimeMillis())})){
             if(!c.moveToFirst())return null;out.hash=c.getString(0);out.owner=c.getString(1);out.status=c.getString(2);out.attempts=Math.addExact(c.getLong(3),1);out.childCursor=c.getInt(4);out.source=c.getString(5);
         }
         out.seq=sequence(db);db.execSQL("UPDATE r335_checkpoint_recovery SET attempts=?,updated_seq=?,updated_at=? WHERE expected_hash=?",new Object[]{out.attempts,out.seq,System.currentTimeMillis(),out.hash});return out;
@@ -236,6 +238,8 @@ public final class CheckpointRecoveryR335 {
                             if(liveEdges!=children.size())throw new IllegalStateException("R335_RECOVERED_CHILD_NOT_LIVE");
                             tx.execSQL("UPDATE r335_checkpoint_recovery SET status='BYTES_RESTORED_NOT_MODEL_ACCEPTED',child_cursor=?,source_evidence=?,last_error='',updated_at=? WHERE expected_hash=? AND updated_seq=?",new Object[]{children.size(),sourceEvidence,System.currentTimeMillis(),selected.hash,selected.seq});
                             if(scalar(tx,"SELECT changes()")!=1)throw new IllegalStateException("R335_CHECKPOINT_RECEIPT_CAS");
+                            tx.execSQL("UPDATE r335_checkpoint_recovery SET updated_at=0 WHERE expected_hash IN"
+                                    +" (SELECT from_hash FROM r31_gc_edge WHERE to_hash=?) AND status='WAIT_CHILDREN'",new Object[]{selected.hash});
                             RecoveryLedgerR341.record(tx,selected.hash,selected.seq,selected.owner,"BYTES_RESTORED_NOT_MODEL_ACCEPTED",
                                     selected.location,sourceEvidence,selected.hash,length,"EXACT_CURRENT_ROOT_AND_CHILD_BYTES_AND_LIVE_DEPENDENCIES",System.currentTimeMillis());
                             return 1;
