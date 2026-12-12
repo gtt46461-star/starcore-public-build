@@ -102,9 +102,19 @@ public final class ResearchTaskQueueR967 {
     }
     public static Lease claim(SQLiteDatabase db,String kind,long now) {return claimFor(db,kind,null,now);}
     public static Lease claimFor(SQLiteDatabase db,String kind,String candidate,long now) {
+        return claimFilteredR24(db,kind,candidate,now,false);
+    }
+    /** Apply ownership and predecessor eligibility before the limit. Looking up by candidate a
+     * second time can otherwise claim a different action, including a foundation CREATE. */
+    public static Lease claimEvolutionR24(SQLiteDatabase db,long now) {
+        return claimFilteredR24(db,"RESEARCH_ACTION",null,now,true);
+    }
+    private static Lease claimFilteredR24(SQLiteDatabase db,String kind,String candidate,long now,boolean evolution) {
         transaction(db);required(kind);
         reapExpiredOwnedCP4(db);
-        String sql="SELECT t.task_id,t.kind,t.candidate_id,t.target_issue,t.stream_seq,t.input_hash,t.authority_ref,t.cursor,t.generation FROM "+TABLE+" t WHERE "+readyPredicate()+ (candidate==null?"":" AND t.candidate_id=?")+" ORDER BY t.updated_at,t.target_issue,t.task_id LIMIT 1";
+        String lane=evolution?" AND EXISTS(SELECT 1 FROM research_action_v2 a WHERE a.action_id=t.authority_ref"
+                +" AND a.operator<>'CREATE' AND NOT EXISTS(SELECT 1 FROM research_family_creation_cp12 f WHERE f.action_id=a.action_id))":"";
+        String sql="SELECT t.task_id,t.kind,t.candidate_id,t.target_issue,t.stream_seq,t.input_hash,t.authority_ref,t.cursor,t.generation FROM "+TABLE+" t WHERE "+readyPredicate()+lane+(candidate==null?"":" AND t.candidate_id=?")+" ORDER BY t.updated_at,t.target_issue,t.task_id LIMIT 1";
         String[] args=candidate==null?readyArgsCP4(kind,now):new String[]{kind,Long.toString(now),PROCESS,candidate};
         try(Cursor c=db.rawQuery(sql,args)) {
             if(!c.moveToFirst())return null;

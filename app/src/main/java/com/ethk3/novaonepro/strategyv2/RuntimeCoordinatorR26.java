@@ -644,6 +644,22 @@ public final class RuntimeCoordinatorR26 implements AutoCloseable {
             db -> { ResearchRetentionStoreR30.preserveAfterMigrationR34(db); return 0; }));
         return retentionPlan;
     }
+    /** Startup may spend several turns preparing SU1 while a backlog blocks
+     * regular research. Only these additive journal domains are needed to
+     * record faults. Never stamp the rest of the startup migration here. */
+    static boolean recoverDrainSchemaR24(DbStore store){
+        if(RealtimePressureGateR811.hasActiveCriticalWork()||SettlementExecutionGateR819.isActive())return false;
+        DatabaseCoordinator owner=store.coordinatorForResearchR952();
+        try(DatabaseCoordinator.StartupRetentionTurnR343 turn=owner.startupRetentionTurnR343()){
+            if(!turn.acquire()||RealtimePressureGateR811.hasActiveCriticalWork()||SettlementExecutionGateR819.isActive())return false;
+            return Boolean.TRUE.equals(owner.runRuntimeBaseMigrationR344(db->{
+                SchemaDomainCoordinatorR926.migrateR31Observations(db);
+                SchemaDomainCoordinatorR926.migrateR31WriteProtocol(db);
+                return true;
+            }));
+        }
+    }
+
     private long nextTeacherBindingRetryR342;
 
     private void ensureTeacherBindingR342(){

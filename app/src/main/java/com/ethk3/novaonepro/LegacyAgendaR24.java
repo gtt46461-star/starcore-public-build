@@ -99,7 +99,7 @@ public final class LegacyAgendaR24 {
         String horizon=TargetIssueResolver.next(latest).targetIssue;
         if(!TargetIssueResolver.isValid(horizon))return rows;
         try(Cursor c=db.rawQuery("SELECT a.record_id,a.source_hash,a.row_hash,a.raw_tsv,a.seed_spec,a.seed_hash,a.imported_issue"
-                +READY+" ORDER BY (SELECT max(y.last_turn) FROM "+TABLE+" y WHERE y.cohort=x.cohort),"
+                +READY+" ORDER BY x.visits,(SELECT max(y.last_turn) FROM "+TABLE+" y WHERE y.cohort=x.cohort),"
                 +"(SELECT max(y.last_turn) FROM "+TABLE+" y WHERE y.mechanism=x.mechanism),"
                 +"x.last_turn,x.first_seen,a.row_number LIMIT 8",new String[]{source,Long.toString(now),horizon})){
             while(c.moveToNext()){

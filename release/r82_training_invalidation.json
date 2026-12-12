@@ -843,11 +843,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bab39753a88a7a1fc584c5acc2eaecad02689c549617f4e6ceea38f11fa181f5",
+      "after_sha256": "66fada1fe20a3d4ca80f87e2024871bc33c1b5c60333b7e4f77bd21b5a227f6c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/LegacyAgendaR24.java",
-      "rationale": "REV24 W06 Separate sealed F23 availability and archived research cohorts, give the original writer drain a turn after migration",
+      "rationale": "REV24 W06 Register the R31 drain through the runtime migration turn, resolve family dependencies and filter before claiming evolution",
       "reviewer": "Codex REV24"
     },
     {
@@ -1707,11 +1707,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9615d2d0535c0e4264e88fb3b1788c793bd5cd7717a170e78c8a7c9920da3620",
+      "after_sha256": "b025325348922ef09f1145cd8c57120b05b835165e15fcc302d34f04a96dc78d",
       "before_role": "NUMERIC",
       "before_sha256": "4cc9ee4d2d9c09096528ebf54691e0f1af01a0fd01c81593272ff120347ed31a",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchTaskQueueR967.java",
-      "rationale": "REV24 W06 Fence R967 and R952 training by durable same-boot monotonic leases and original authority generations",
+      "rationale": "REV24 W06 Register the R31 drain through the runtime migration turn, resolve family dependencies and filter before claiming evolution",
       "reviewer": "Codex REV24"
     },
     {
@@ -2571,12 +2571,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a9fde03623ead3e743dc130eb3724cdc8fd57aae7f7f61bfe3b043b929b7010e",
+      "after_sha256": "bd45edde1fe39cba6bb081b8fbfc579bd7991eda63c91dd6ed5412fd624675c5",
       "before_role": "NUMERIC",
       "before_sha256": "582615ddc093a226a55057c4a14a3a1f80143b24e3f8f38fc94c835c0536c5a7",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java",
-      "rationale": "Original evolution child transaction records typed structural change kind and retained lineage while preserving existing executable child admission. R344-032 use exact referenced atom identities when compiling a graph-only proposal and preserve the broad registry for search operators.",
-      "reviewer": "STARCORE B07 REV4"
+      "rationale": "REV24 W06 Register the R31 drain through the runtime migration turn, resolve family dependencies and filter before claiming evolution",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -2697,11 +2697,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "898e233002d488a0ae3f7a97a631bdb84426620fd01b6eef9fc43a47fd0e3adc",
+      "after_sha256": "62cbb5bfacc6315e674e86692f0f2c3ff33649d6df874c3c3d02625a66f33822",
       "before_role": "NUMERIC",
       "before_sha256": "f03d3170a9a47e7bcb3fd3725f41ab5e1c1bd42f0fdaa354ba74b85ca6f1e2fe",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java",
-      "rationale": "REV24 W06 Bind each rolling obligation to exact settlement and predecessor, with bounded repair, retained input and writer seat checks",
+      "rationale": "REV24 W06 Register the R31 drain through the runtime migration turn, resolve family dependencies and filter before claiming evolution",
       "reviewer": "Codex REV24"
     },
     {
@@ -6288,12 +6288,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "813caeec6b4c989eda7857da906c97e2500e46b745e8f79db463d4f335d39dab",
+      "after_sha256": "a156fcd483ae1aa215ca69b7510195dcc74899b25a433492af870880054dc268",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java",
-      "rationale": "R344-018/020 move the original runtime-base startup migration to the existing dedicated handle without changing schema, proof, or journal ownership. R344-031 record the exact outer source owner fence and before/after admitted budget.",
-      "reviewer": "STARCORE B06 REV4"
+      "rationale": "REV24 W06 Register the R31 drain through the runtime migration turn, resolve family dependencies and filter before claiming evolution",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6972,11 +6972,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0032005289f087fdc97796b97fead1c5250852d6a16a4f549f0ad51bdb9823f3",
+      "after_sha256": "899c6b5c60cd4cd4e114ba28d52c5b209a1a8d08125dca750125c6e1982bd26e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldFaultsR31.java",
-      "rationale": "REV24 W02 Reopen CP12 dependencies after eviction, verify ZIP custody and reconcile typed writer failures with page receipts",
+      "rationale": "REV24 W06 Register the R31 drain through the runtime migration turn, resolve family dependencies and filter before claiming evolution",
       "reviewer": "Codex REV24"
     },
     {
@@ -10859,7 +10859,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "30edf6af33e1498f3f2edb75098b217052510db0a8ce69e659a7ab20a611ddba",
+  "reviewed_input_provenance_sha256": "9d01adb4b3ae7fe3714bc5991c27c238a4ea93c038e4ca4e08eaa54f3f8ff52d",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

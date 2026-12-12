@@ -471,7 +471,16 @@ public final class WriterHoldFaultsR31 {
             synchronized (WriterHoldFaultsR31.class) { drainStatus = "VERIFY_SCHEMA"; }
             SQLiteDatabase read=store.readable();
             if(read.inTransaction())throw new IllegalStateException("R31_WRITER_HOLD_FAULT_DRAIN_REQUIRES_SEPARATE_TRANSACTION");
-            requireReady(read);
+            try{
+                requireReady(read);
+            }catch(DatabaseCoordinator.SchemaPendingR31 pending){
+                phaseR343("WAIT_STARTUP_SCHEMA");
+                if(!RuntimeCoordinatorR26.recoverDrainSchemaR24(store))throw pending;
+                requireReady(store.readable());
+                // Keep the same durable outbox, yielding before the receipt tx.
+                synchronized(WriterHoldFaultsR31.class){drainStatus="SCHEMA_VERIFIED_RETRY_BATCH";}
+                return 0;
+            }
 
             StringBuilder identities = new StringBuilder(), payloads = new StringBuilder();
             for(Event event:batch){identities.append(event.id);payloads.append(event.payload);}

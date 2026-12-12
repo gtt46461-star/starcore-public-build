@@ -92,7 +92,7 @@ public final class ModernFamilyFactoryCP12 {
   if(features.isEmpty()&&retained==null)for(Object raw:list(root.get("nodes"))){Map<String,Object> n=map(raw);if(str(n,"operator").equals("ATOM")&&Arrays.asList("DOUBLE","INTEGER","BOOLEAN","PROBABILITY").contains(str(n,"outputType"))){features.add(str(n,"id"));break;}}
   if(features.isEmpty()&&retained==null)throw new DevelopmentProductionCP12.Wait("WAIT_NUMERIC_PARENT_FEATURE");
   b.nodes.addAll(list(root.get("nodes")));for(AtomSpecCP4 spec:specs)b.specs.put(spec.atomId,spec);List<Object> refs=list(map(root.get("featureManifest")).get("matrixSpecRefs"));b.matrixRefs.addAll(refs);
-  b.reuseExistingNodes();
+  b.reuseExistingNodes(MatrixBindingsCP12.nodeIds(seed,seed.graphSpec.manifest));
   // New children get explicit catalog-backed short/medium/long inputs. Existing
   // immutable candidates/checkpoints keep their original graph and dimensions.
   // A rare conditional feature can be absent without removing every model input;
@@ -352,10 +352,70 @@ public final class ModernFamilyFactoryCP12 {
  private static void finishManifest(Map<String,Object> root,List<AtomSpecCP4>specs){finishManifest(root,specs,Collections.emptyList());}
  private static void finishManifest(Map<String,Object> root,List<AtomSpecCP4>specs,List<Object> matrixRefs){List<String> ids=new ArrayList<>();for(Object f:list(root.get("featureOutputIds")))ids.add((String)f);List<String> types=new ArrayList<>(),missing=new ArrayList<>();for(String id:ids){types.add(str(map(list(root.get("nodes")).get(Integer.parseInt(id.substring(1)))),"outputType"));missing.add("MASK");}TreeSet<String> hashes=new TreeSet<>();int minimum=0;for(AtomSpecCP4 s:specs){hashes.add(s.specHash);minimum=Math.max(minimum,s.minimumHistory);}for(Object raw:matrixRefs)minimum=Math.max(minimum,MatrixHistoricalDrawCP12.minimumHistoryCP12(new MatrixBindingsCP12.Ref(new FeatureManifestR952.MatrixRef(map(raw)))));root.put("featureManifest",fields("revision","CP4_FEATURE_1","graphHash",CandidateAstR952.hashGraphKernelWithoutManifest(root),"orderedFeatureIds",ids,"featureTypes",types,"requiredHistory",minimum,"atomSpecHashes",new ArrayList<>(hashes),"bindingHashes",root.containsKey("featureManifest")?map(root.get("featureManifest")).get("bindingHashes"):Collections.emptyList(),"matrixSpecRefs",matrixRefs,"normalizerPolicy","TRAIN_ONLY_ZSCORE_V1","missingPolicyPerFeature",missing,"inputDimension",root.get("inputDimension"),"estimatedStateBytes",8*1024*1024));LongSummaryBindingsR80.decorateManifest(root,specs);FeatureMetadataR82.decorate(root,specs);}
  private static Map<String,Object> nodeMap(int n,String op,String type,List<String> parents,List<String>parameters,String atom){return fields("id","n"+n,"operator",op,"outputType",type,"atomId",atom,"stage","FROZEN_PREDRAW","unit","dimensionless","parents",parents,"parameters",parameters);}
+ // Exact, finite dependency union of the current NEW_FAMILY constructors.
+ // These IDs are selectors only. Each actual spec still passes ELIGIBLE_ATOMS,
+ // canonical identity, manifest reconstruction and the original compiler.
+ static Set<String> familyAtomIdsR20(int position,CandidateAstR952.Family family){
+  TreeSet<String> ids=new TreeSet<>();
+  switch(family){
+   case BANDIT:case EXPERT:case ENSEMBLE:return ids;
+   case LINEAR:case LOGISTIC:case TREE:case NEURAL:case HYBRID:
+    for(int d=0;d<10;d++){
+     for(int w:new int[]{20,120,500})selectR20(ids,position,"FREQUENCY",fields("digit",d,"window",w));
+     if(family==CandidateAstR952.Family.HYBRID)selectR20(ids,position,"FREQUENCY",fields("digit",d,"window",50));
+     selectR20(ids,position,"OMISSION",fields("digit",d));
+    }
+    for(int w:new int[]{20,500})selectR20(ids,position,"ENTROPY",fields("window",w));
+    return ids;
+   case FREQUENCY:case OMISSION:case TRANSITION:case STATISTICAL:case RULE:case MARKOV:case REGIME:
+    boolean regime=family==CandidateAstR952.Family.REGIME;
+    for(int d=0;d<10;d++){
+     if(regime)selectR20(ids,position,"FREQUENCY",fields("digit",d,"window",20));
+     if(regime||family==CandidateAstR952.Family.OMISSION||family==CandidateAstR952.Family.STATISTICAL||family==CandidateAstR952.Family.RULE)
+      selectR20(ids,position,"OMISSION",fields("digit",d));
+     for(int w:WINDOWS){
+      if(family!=CandidateAstR952.Family.OMISSION&&family!=CandidateAstR952.Family.MARKOV)
+       selectR20(ids,position,"FREQUENCY",fields("digit",d,"window",w));
+      if(regime||family==CandidateAstR952.Family.MARKOV)
+       selectR20(ids,position,"MARKOV_SCORE",Builder.markovParams(d,w));
+     }
+    }
+    for(int w:WINDOWS){
+     if(family==CandidateAstR952.Family.STATISTICAL)selectR20(ids,position,"ENTROPY",fields("window",w));
+     if(regime)for(int i=0;i<5;i++)selectR20(ids,position,"REGIME_SCORE",fields("regime",AtomRegimePolicyCP12.LABELS[i],"window",w));
+    }
+    return ids;
+   default:throw new IllegalArgumentException("UNMAPPED_FAMILY_DEPENDENCIES");
+  }
+ }
+ private static void selectR20(Set<String> ids,int position,String family,Map<String,Object> params){
+  ResearchWorkBudgetR927.checkpoint();
+  ids.add("ATOM2-"+V51ChecksumEngine.sha256(specJsonR20(position,family,params)).substring(0,24));
+ }
+ private static String specJsonR20(int position,String family,Map<String,Object> params){
+   Map<String,Object> definition=fields("context","PIT_DRAW","family",family,"params",params,"position",position,"regime","ALL","transform","IDENTITY","version","CP2");
+   String specJson=StrictCanonicalJson.write(definition);
+   if(params.containsKey("alpha"))specJson=specJson.replace("\"alpha\":\"0.5\"","\"alpha\":0.5");
+   return specJson;
+ }
  private static final class Builder {
   final SQLiteDatabase db;final Map<String,AtomSpecCP4> registeredById;final int position;final List<Object> nodes=new ArrayList<>();final TreeMap<String,AtomSpecCP4>specs=new TreeMap<>();final Map<String,String> atomNodes=new HashMap<>(),constants=new HashMap<>();final List<Object> matrixRefs=new ArrayList<>();Builder(SQLiteDatabase d,int p){db=d;registeredById=null;position=p;}Builder(List<AtomSpecCP4> registered,int p){db=null;registeredById=new TreeMap<>();for(AtomSpecCP4 s:registered)registeredById.put(s.atomId,s);position=p;}
   boolean reuse;
-  void reuseExistingNodes(){reuse=true;for(Object raw:nodes){Map<String,Object> n=map(raw);String op=str(n,"operator"),id=str(n,"id");if(op.equals("CONSTANT"))constants.put((String)list(n.get("parameters")).get(0),id);if(op.equals("ATOM")&&str(n,"outputType").equals("DOUBLE"))atomNodes.put(str(n,"atomId"),id);if(op.equals("NUMERIC_TO_DOUBLE")){List<?> parents=list(n.get("parents"));Map<String,Object> parent=map(nodes.get(Integer.parseInt(((String)parents.get(0)).substring(1))));if(str(parent,"operator").equals("ATOM"))atomNodes.put(str(parent,"atomId"),id);}}}
+  void reuseExistingNodes(Set<String> matrixNodes){
+   reuse=true;
+   for(Object raw:nodes){
+    Map<String,Object> n=map(raw);String op=str(n,"operator"),id=str(n,"id");
+    if(op.equals("CONSTANT"))constants.put((String)list(n.get("parameters")).get(0),id);
+    // A matrix overrides one node, not the atom source globally. Its cast also
+    // remains an override. Neither is an ordinary bank feature for this ID.
+    if(op.equals("ATOM")&&!matrixNodes.contains("CP4:"+id)&&str(n,"outputType").equals("DOUBLE"))atomNodes.put(str(n,"atomId"),id);
+    if(op.equals("NUMERIC_TO_DOUBLE")){
+     List<?> parents=list(n.get("parents"));
+     Map<String,Object> parent=map(nodes.get(Integer.parseInt(((String)parents.get(0)).substring(1))));
+     if(str(parent,"operator").equals("ATOM")&&!matrixNodes.contains("CP4:"+str(parent,"id")))atomNodes.put(str(parent,"atomId"),id);
+    }
+   }
+  }
   String node(String op,String type,List<String> parents,double... parameters){List<String> ps=new ArrayList<>();for(double v:parameters)ps.add(Double.toHexString(v==0?0:v));if(reuse)for(Object raw:nodes){Map<String,Object> old=map(raw);if(op.equals(old.get("operator"))&&type.equals(old.get("outputType"))&&parents.equals(old.get("parents"))&&ps.equals(old.get("parameters")))return str(old,"id");}String id="n"+nodes.size();nodes.add(nodeMap(nodes.size(),op,type,parents,ps,""));return id;}
   String constant(double value){String key=Double.toHexString(value);String old=constants.get(key);if(old!=null)return old;String id=node("CONSTANT","DOUBLE",Collections.emptyList(),value);constants.put(key,id);return id;}
   String atom(String family,Map<String,Object> params){
@@ -363,9 +423,7 @@ public final class ModernFamilyFactoryCP12 {
   }
   String atom(String family,Map<String,Object> params,boolean packProbability){
    ResearchWorkBudgetR927.checkpoint();
-   Map<String,Object> definition=fields("context","PIT_DRAW","family",family,"params",params,"position",position,"regime","ALL","transform","IDENTITY","version","CP2");
-   String specJson=StrictCanonicalJson.write(definition);
-   if(params.containsKey("alpha"))specJson=specJson.replace("\"alpha\":\"0.5\"","\"alpha\":0.5");
+   String specJson=specJsonR20(position,family,params);
    String hash=V51ChecksumEngine.sha256(specJson),id="ATOM2-"+hash.substring(0,24);
    AtomSpecCP4 spec=db!=null?spec(db,id):registeredById.get(id);
    if(spec==null)throw new DevelopmentProductionCP12.Wait("WAIT_ATOM_REGISTRATION");
@@ -390,7 +448,7 @@ public final class ModernFamilyFactoryCP12 {
    }
    return node("PACK10","SCORE_VECTOR10",scores);
   }
-  Map<String,Object> markovParams(int digit,int window){
+  static Map<String,Object> markovParams(int digit,int window){
    return fields("alpha","0.5","digit",digit,"order",1,"window",window);
   }
   String vector(String family,int w,int from){List<String>x=new ArrayList<>();for(int d=0;d<10;d++)x.add(atom(family,family.equals("TRANSITION_P1")?fields("from",from,"to",d,"window",w):family.equals("MARKOV_SCORE")?markovParams(d,w):fields("digit",d,"window",w)));return node("PACK10","SCORE_VECTOR10",x);}

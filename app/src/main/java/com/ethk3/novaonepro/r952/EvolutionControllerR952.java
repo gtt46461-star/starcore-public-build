@@ -57,6 +57,9 @@ public final class EvolutionControllerR952 {
             if (stored != null || parent.formatVersion == 3 && GRAPH_ONLY_OPERATORS.contains(action.operator)) {
                 registry = exactRegistry(store.readable(), parent.position, deadlineNs, temporary.bytes,
                         parent, secondary, stored == null ? null : stored.ast);
+            } else if (parent.formatVersion == 3 && "NEW_FAMILY".equals(action.operator) && !action.family.isEmpty()) {
+                registry = familyRegistryR20(store.readable(), parent, secondary,
+                        CandidateAstR952.Family.valueOf(action.family), deadlineNs, temporary.bytes);
             } else {
                 registry = registry(store.readable(), parent.position, deadlineNs, temporary.bytes);
             }
@@ -116,7 +119,9 @@ public final class EvolutionControllerR952 {
                 ResearchTaskQueueR967.complete(db,lease,V51ChecksumEngine.sha256("REJECTED|"+lease.authorityRef+'|'+bounded(invalid.getMessage())));return true;},false);return true;
         }
     }
-    private static ResearchTaskQueueR967.Lease claimEvolution(SQLiteDatabase db){List<String> candidates=new ArrayList<>();long now=System.currentTimeMillis();try(Cursor c=db.rawQuery("SELECT t.candidate_id FROM "+ResearchTaskQueueR967.TABLE+" t JOIN research_action_v2 a ON a.action_id=t.authority_ref WHERE t.kind='RESEARCH_ACTION' AND a.operator<>'CREATE' AND NOT EXISTS(SELECT 1 FROM research_family_creation_cp12 creation WHERE creation.action_id=a.action_id) AND ((t.status IN('PENDING','YIELDED','WAIT_INPUT') AND t.available_at<=?) OR t.status='RUNNING') ORDER BY t.updated_at,t.target_issue,t.task_id LIMIT 32",new String[]{String.valueOf(now)})){while(c.moveToNext())candidates.add(c.getString(0));}for(String candidate:candidates){ResearchTaskQueueR967.Lease lease=ResearchTaskQueueR967.claimFor(db,"RESEARCH_ACTION",candidate,now);if(lease!=null)return lease;}return null;}
+    private static ResearchTaskQueueR967.Lease claimEvolution(SQLiteDatabase db){
+        return ResearchTaskQueueR967.claimEvolutionR24(db,System.currentTimeMillis());
+    }
     private static MutationGraphCP12.Proposal readProposal(SQLiteDatabase db,Action action){try(Cursor c=db.rawQuery("SELECT ast_hash,length(ast_json),attempt,proposal_hash FROM research_action_proposal_cp12 WHERE action_id=?",new String[]{action.id})){if(!c.moveToFirst())return null;if(c.getLong(1)>32768||c.getLong(1)<=0)throw new IllegalStateException("PROPOSAL_SIZE");String expected=c.getString(0),proof=c.getString(3);int attempt=c.getInt(2);try(Cursor value=db.rawQuery("SELECT ast_json FROM research_action_proposal_cp12 WHERE action_id=? AND proposal_hash=?",new String[]{action.id,proof})){if(!value.moveToFirst())throw new IllegalStateException("PROPOSAL_CHANGED");CandidateAstR952 ast=CandidateAstR952.parse(value.getString(0));MutationGraphCP12.Proposal p=new MutationGraphCP12.Proposal(ast,attempt,"DURABLE_PROPOSAL");if(!expected.equals(ast.structuralHash)||!proof.equals(proposalHash(action,p)))throw new IllegalStateException("PROPOSAL_HASH");return p;}}}
     private static String proposalHash(Action action,MutationGraphCP12.Proposal p){return V51ChecksumEngine.sha256("CP12_ACTION_AST|"+action.id+'|'+action.evidence+'|'+action.protocol+'|'+p.attempt+'|'+p.ast.canonical);}
     private static boolean terminal(DbStore store,ResearchTaskQueueR967.Lease lease,Action action,String state,String child,String reason){Boolean result=store.coordinatorForResearchR952().runAtomicWrite("CP12_ACTION_TERMINAL",db->{if(!ResearchTaskQueueR967.owns(db,lease))return false;Action current=readAction(db,lease);if(!action.fingerprint.equals(current.fingerprint)||!current.state.equals("PROPOSED"))throw new IllegalStateException("ACTION_TERMINAL_CAS");db.execSQL("UPDATE research_action_v2 SET state=?,child_id=?,last_error=? WHERE action_id=? AND state='PROPOSED' AND evidence_hash=?",new Object[]{state,child,bounded(reason),action.id,action.evidence});if(changed(db)!=1)throw new IllegalStateException("ACTION_TERMINAL_CAS");db.execSQL("UPDATE research_finding_v2 SET state=?,updated_at=? WHERE finding_id=?",new Object[]{state.equals("REJECTED")?"ERROR":"HOLD",System.currentTimeMillis(),action.finding});ResearchTaskQueueR967.complete(db,lease,V51ChecksumEngine.sha256(action.id+'|'+state+'|'+bounded(reason)));return true;},false);return Boolean.TRUE.equals(result);}
@@ -147,6 +152,45 @@ public final class EvolutionControllerR952 {
                 result.add(atomSpec(rows));
             }
         }
+        return result;
+    }
+    // Only the AST3 NEW_FAMILY branch has a known finite constructor vocabulary.
+    // Keep parent references mandatory, including a possible secondary graph;
+    // a missing variant-specific dependency remains the builder's existing WAIT.
+    static List<AtomSpecCP4> familyRegistryR20(SQLiteDatabase db, CandidateAstR952 parent,
+            CandidateAstR952 secondary, CandidateAstR952.Family family, long deadline, long byteLimit) {
+        check(deadline);
+        Set<String> required = new TreeSet<>();
+        for (CandidateAstR952 graph : new CandidateAstR952[]{parent, secondary}) {
+            if (graph == null || graph.formatVersion != 3) continue;
+            for (TypedAtomMoleculeGraphR930.NodeSpec node : graph.graphSpec.nodes)
+                if (node.kind == TypedAtomMoleculeGraphR930.NodeKind.ATOM) required.add(node.source);
+        }
+        Set<String> ids = ModernFamilyFactoryCP12.familyAtomIdsR20(parent.position, family);
+        ids.addAll(required);
+        if (ids.isEmpty()) return Collections.emptyList();
+        // At present <= 2 * 128 graph nodes and <= 120 constructor keys.
+        if (ids.size() > 998) throw new DevelopmentProductionCP12.Wait("ATOM_REGISTRY_CAPACITY");
+        List<String> args = new ArrayList<>();
+        args.add(Integer.toString(parent.position));
+        args.addAll(ids);
+        StringBuilder sql = new StringBuilder(ELIGIBLE_ATOMS).append(" AND a.atom_id IN (?");
+        for (int i = 1; i < ids.size(); i++) sql.append(",?");
+        sql.append(") ORDER BY a.atom_id");
+        List<AtomSpecCP4> result = new ArrayList<>();
+        long bytes = 0;
+        check(deadline);
+        try (Cursor rows = db.rawQuery(sql.toString(), args.toArray(new String[0]))) {
+            while (rows.moveToNext()) {
+                check(deadline);
+                bytes += rows.getString(2).length() * 2L + 512;
+                if (bytes > byteLimit) throw new DevelopmentProductionCP12.Wait("ATOM_REGISTRY_CAPACITY");
+                AtomSpecCP4 atom = atomSpec(rows);
+                required.remove(atom.atomId);
+                result.add(atom);
+            }
+        }
+        if (!required.isEmpty()) throw new IllegalArgumentException("MISSING_ELIGIBLE_ATOM_SPEC:" + required.iterator().next());
         return result;
     }
     private static List<AtomSpecCP4> exactRegistry(SQLiteDatabase db, int position, long deadline, long byteLimit,
