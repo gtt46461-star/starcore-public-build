@@ -1716,11 +1716,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b4cae8a9d1a86f734dfbd2a7b04ced6c43253685ac086ef3b6435899e33e7580",
+      "after_sha256": "de14e93dbf2d0ce3dbcf82174cf73e5788c662ddadca2ee032a1b479bb9e252f",
       "before_role": "NUMERIC",
       "before_sha256": "500dc743e129386c416e1759c60799224fad69091080b960dd6b50aa015f5572",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchSchemaCoordinatorR926.java",
-      "rationale": "REV24 W06 Screen the immutable cutoff by CP12 phase and invalidate authority, original witness and settlement metadata before writing",
+      "rationale": "REV24 W06 Recognize the exact CP4 retention guard and pin feature reuse to the same training task incarnation",
       "reviewer": "Codex REV24"
     },
     {
@@ -1995,11 +1995,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5f500dca50a3e471539c2f2bd5ca2740cdd097dc9686472ceb567a91a8edd605",
+      "after_sha256": "40ae502b0ac049ec788186aea8e5f4ab060ff6153d5aa5335eec904ca081f231",
       "before_role": "NUMERIC",
       "before_sha256": "1fe1ae6ad5ec799cea0900ebb828b1dc36cfbcf1c4b12761d753ec91dfcc237c",
       "path": "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java",
-      "rationale": "REV24 W06 Screen the immutable cutoff by CP12 phase and invalidate authority, original witness and settlement metadata before writing",
+      "rationale": "REV24 W06 Recognize the exact CP4 retention guard and pin feature reuse to the same training task incarnation",
       "reviewer": "Codex REV24"
     },
     {
@@ -2643,11 +2643,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "41a41ca4c7da78f072facd08b74248cae33edf53b9d2ea5b9bb68ce575698301",
+      "after_sha256": "2b7979716c35812af3d7dc94d8a780ea789ce68fe81ce518b0072d5ef07b7bc6",
       "before_role": "NUMERIC",
       "before_sha256": "47c9431ba3f57a5690891e855079a56b45ec9029ff711733a647f31af4f41f05",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
-      "rationale": "REV24 W06 Screen the immutable cutoff by CP12 phase and invalidate authority, original witness and settlement metadata before writing",
+      "rationale": "REV24 W06 Recognize the exact CP4 retention guard and pin feature reuse to the same training task incarnation",
       "reviewer": "Codex REV24"
     },
     {
@@ -2706,11 +2706,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "240a80d24753271822355c9fe5e2aae11cd2d1ccfd0958ad5370b9c9c9798e30",
+      "after_sha256": "7e5fbb7334c77527ebc40e6c02afcd00455bc03e84f59a434d92d7d5cb99a959",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/FeatureProofR24.java",
-      "rationale": "REV24 W06 Read each CP4 atom closure in one bound query, verify exact guards together and isolate slow-device functional controls",
+      "rationale": "REV24 W06 Recognize the exact CP4 retention guard and pin feature reuse to the same training task incarnation",
       "reviewer": "Codex REV24"
     },
     {
@@ -2958,11 +2958,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1661591cf014ff4ba8cd49f505c7cf89c6340ed080f4a62c27527072a6cd13ae",
+      "after_sha256": "597962534e6980fae60d988e467cc1bc3279fced8d9a9498eeb3b70a8657cc83",
       "before_role": "NUMERIC",
       "before_sha256": "9582b8cb20a7c715bb7adb8da21c7231e7dfb6a2a50d12c8547c43fdb35a2b34",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchMigrationRegistryR952.java",
-      "rationale": "REV24 W06 Screen the immutable cutoff by CP12 phase and invalidate authority, original witness and settlement metadata before writing",
+      "rationale": "REV24 W06 Recognize the exact CP4 retention guard and pin feature reuse to the same training task incarnation",
       "reviewer": "Codex REV24"
     },
     {
@@ -3098,6 +3098,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ScdevBlocksR24.java",
       "rationale": "REV24 W06 Reopen verified SCDEV1 ranges with atomic block proofs and exactly bounded historical windows for eligible atoms",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "b8fba41a7e302cf602fb71ee3e8de341c39e26a90284049d5014311d683eda8d",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/TaskBirthR24.java",
+      "rationale": "REV24 W06 Recognize the exact CP4 retention guard and pin feature reuse to the same training task incarnation",
       "reviewer": "Codex REV24"
     },
     {
@@ -7484,7 +7493,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "eca7d23142a185cdca361751548209515d966526c8c8879b9677d67ebdc78a69",
+  "current_controlled_roles_sha256": "b4f49fb0c29e0468a26e8d84f8853d0cacab1fe09e83721579cbcfd67b9c57ef",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -11278,11 +11287,17 @@
       "rationale": "REV24 W06 Screen the immutable cutoff by CP12 phase and invalidate authority, original witness and settlement metadata before writing",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/TaskBirthR24.java",
+      "rationale": "REV24 W06 Recognize the exact CP4 retention guard and pin feature reuse to the same training task incarnation",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "8b06eb6099892e6b62161169801e3e43b6742f05be778041a3a91d021375e28a",
+  "reviewed_input_provenance_sha256": "c47e751cbd864ffaf8e4fe14c12369385688e9ad39be8a67f0f0f4f873942c01",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -252,6 +252,8 @@ public final class ResearchMigrationRegistryR952 {
             if (!FeatureProofR24.exactLifetime(db))throw new IllegalStateException("R24_PROOF_GUARD_MISSING");
             if (runPendingR64(db,completed,installer,WindowClockR24.STEP,WindowClockR24::attach)) return false;
             if (!WindowClockR24.exact(db))throw new IllegalStateException("R24_WINDOW_GUARD_MISSING");
+            if (runPendingR64(db,completed,installer,TaskBirthR24.STEP,TaskBirthR24::attach)) return false;
+            if (!TaskBirthR24.exact(db))throw new IllegalStateException("R24_BIRTH_GUARD_MISSING");
             if (runPendingR64(db,completed,installer,"R64_CP12_CLOSURE_3", target -> {
                 CanonicalSchemaCP12.installMatrix(target);
             })) return false;
@@ -433,6 +435,14 @@ public final class ResearchMigrationRegistryR952 {
         db.execSQL("ALTER TABLE "+table+" ADD COLUMN "+name+" "+definition);
     }
 
+    // Reuse the exact production SQL stored by SQLite after CP4 migration.
+    static String permittedTaskDeleteR24(){
+        for(String ddl:CP4_DDL)if(ddl.startsWith("CREATE TRIGGER r967_task_active_delete ")){
+            String text=ddl.trim();
+            return text.endsWith(";")?text.substring(0,text.length()-1):text;
+        }
+        throw new IllegalStateException("R24_MISSING_CP4_GUARD");
+    }
     private static final String[] CP4_DDL=new String[]{
 "-- TARGET DESIGN CP3, not applied to a product DB. Run inside DbHelper migration transaction.\n-- Existing authoritative tables remain: draws/trades/v57_analysis_request_r36/\n-- v57_settlement_task_r36/v57_research_task_r967/r952_* / research_*_r932.\n-- PRAGMA foreign_keys=ON must be set on connection BEFORE transaction.\nCREATE TABLE IF NOT EXISTS research_plan_migration_v2(\n migration_id TEXT PRIMARY KEY, source_schema_hash TEXT NOT NULL,\n target_schema_hash TEXT NOT NULL, applied_at INTEGER NOT NULL,\n status TEXT NOT NULL CHECK(status IN ('APPLIED','ROLLED_FORWARD')));\n",
 "CREATE TABLE IF NOT EXISTS research_task_checkpoint_v2(\n task_id TEXT PRIMARY KEY REFERENCES v57_research_task_r967(task_id),\n input_hash TEXT NOT NULL, model_hash TEXT NOT NULL,\n phase TEXT NOT NULL, cursor INTEGER NOT NULL CHECK(cursor>=0),\n partial_payload BLOB NOT NULL, payload_hash TEXT NOT NULL,\n lease_generation INTEGER NOT NULL CHECK(lease_generation>0),\n updated_at INTEGER NOT NULL);\n",

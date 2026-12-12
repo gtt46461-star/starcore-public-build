@@ -304,6 +304,9 @@ public final class ResearchSchemaCoordinatorR926 {
                 && SchemaDomainCoordinatorR926.stepComplete(db,SchemaDomainCoordinatorR926.researchContract(),
                         com.ethk3.novaonepro.r952.WindowClockR24.STEP)
                 && com.ethk3.novaonepro.r952.WindowClockR24.exact(db)
+                && SchemaDomainCoordinatorR926.stepComplete(db,SchemaDomainCoordinatorR926.researchContract(),
+                        com.ethk3.novaonepro.r952.TaskBirthR24.STEP)
+                && com.ethk3.novaonepro.r952.TaskBirthR24.exact(db)
                 && com.ethk3.novaonepro.r952.ResearchMigrationRegistryR952.readyOrderR79(db)
                 && ChampionProbabilityEvidenceR82.installed(db)
                 && com.ethk3.novaonepro.r952.TrainingRecoveryR343.installed(db)

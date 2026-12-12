@@ -583,10 +583,11 @@ public final class DevelopmentProductionCP12 {
         return new Modern(ast.graphSpec.modelKind,ast.family,d,f,e,p.trainN,p.seed,p.validationLast,manifest.hash,Modern.normalizerHash(manifest.orderedFeatureIds,new double[f],std),manifest.graphHash,ZERO,new double[f],std,new double[Modern.expectedWeights(ast.graphSpec.modelKind,d,f,e)],tree,new double[tree.length],child,child,probabilities,ast.graphSpec.experts);
     }
     static final class FeaturePrefix {
-        final int next;final String hash,previous;final long version;
+        final int next;final String hash,previous;final long version,epoch;
         private final java.lang.ref.WeakReference<SQLiteDatabase> store;
-        FeaturePrefix(int n,String h){this(n,h,null,-1,null);}
-        FeaturePrefix(int n,String h,SQLiteDatabase db,long version,String previous){
+        FeaturePrefix(int n,String h){this(n,h,null,-1,null,-2);}
+        FeaturePrefix(int n,String h,SQLiteDatabase db,long version,String previous,long epoch){
+            this.epoch=epoch;
             next=n;hash=h;store=new java.lang.ref.WeakReference<>(db);this.version=version;this.previous=previous;
         }
         boolean applies(SQLiteDatabase db){return store.get()==db;}
@@ -679,9 +680,10 @@ public final class DevelopmentProductionCP12 {
             FeaturePrefix prefix,Program program){
         if(!prefix.applies(db)||!featureGuardsR80(db))return null;
         try(Cursor c=db.rawQuery("PRAGMA schema_version",null)){
-            if(!c.moveToFirst()||prefix.version!=c.getLong(0))throw new Wait("TRAIN_PREFIX_SCHEMA_CHANGED");
+            if(!c.moveToFirst()||prefix.version!=c.getLong(0)
+                    ||(prefix.epoch>=0&&prefix.epoch!=TaskBirthR24.epoch(db,task.id)))throw new Wait("TRAIN_PREFIX_SCHEMA_CHANGED");
             return V51ChecksumEngine.sha256("SCDS_R24|"+db.getPath()+'|'+System.identityHashCode(db)+'|'+c.getLong(0)
-                    +'|'+task.id+'|'+task.sequence+'|'+task.inputHash+'|'+prefix.next+'|'+prefix.hash
+                    +'|'+task.id+'|'+task.sequence+'|'+task.inputHash+'|'+prefix.epoch+'|'+prefix.next+'|'+prefix.hash
                     +'|'+program.codeHash+'|'+program.manifest.hash+'|'+TrainingCodeIdentityR964.SHA256);
         }
     }

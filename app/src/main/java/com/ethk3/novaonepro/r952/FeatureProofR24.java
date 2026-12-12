@@ -68,29 +68,40 @@ public final class FeatureProofR24 {
             return c.moveToFirst();
         }
     }
-    private static boolean guarded(SQLiteDatabase db){
-        int seen=0;
+    private static final long UNSAFE=-2,BASE=-1;
+    // BASE is the original queue without permits. The production CP4
+    // replacement must have the independent birth guards and token.
+    static long guardEpoch(SQLiteDatabase db,String task){
+        int seen=0,birth=0;
+        boolean permits=false;
         // sqlite_master has no public trigger-name index. Read the ten
         // exact guards in one snapshot, once per check (including the writer).
-        try(Cursor c=db.rawQuery("SELECT name,sql FROM sqlite_master WHERE type='trigger' AND name IN("
+        try(Cursor c=db.rawQuery("SELECT name,sql FROM sqlite_master WHERE type IN ('trigger','table') AND name IN("
+                +"'r24_train_birth','r24_train_birth_add','r24_train_birth_end',"
                 +"'cp12_feature_no_update','cp12_feature_no_replace','cp12_feature_active_delete',"
                 +"'r24_feature_const','r24_feature_keep','r24_feature_unique','r24_feature_lifetime',"
                 +"'r967_task_terminal','r967_task_active_delete','r967_task_identity')",null)){
             while(c.moveToNext()){
                 String sql=c.getString(1);
+                if(TaskBirthR24.ADD.equals(sql)||TaskBirthR24.END.equals(sql)||TaskBirthR24.SCHEMA.equals(sql)){
+                    birth++;continue;
+                }
+                if(TaskBirthR24.PERMIT.equals(sql)){permits=true;seen++;continue;}
                 String contract=EXPECTED_R80.get(c.getString(0));
                 if(contract!=null){
-                    if(!contract.equals(sql))return false;
+                    if(!contract.equals(sql))return UNSAFE;
                     seen++;continue;
                 }
                 boolean found=false;
                 for(String g:GUARDS)if(g.equals(sql)){found=true;break;}
                 if(!found)for(String g:ORIGINAL)if(g.equals(sql)){found=true;break;}
-                if(!found)return false;
+                if(!found)return UNSAFE;
                 seen++;
             }
         }
-        return seen==10;
+        if(seen!=10)return UNSAFE;
+        if(birth==3)return TaskBirthR24.epoch(db,task);
+        return !permits&&birth==0?BASE:UNSAFE;
     }
     private static final AtomicLong revisited=new AtomicLong(),finalRows=new AtomicLong(),newRows=new AtomicLong(),
         fromSource=new AtomicLong(),fast=new AtomicLong(),fallback=new AtomicLong(),restarts=new AtomicLong();
@@ -144,7 +155,7 @@ public final class FeatureProofR24 {
     static final class Review {
         final WeakReference<SQLiteDatabase> store;
         final String task,input,protocol;
-        final long schema;
+        final long schema;long epoch=UNSAFE;
         int checked,target;
         String chain,prior,targetHash,targetProof;
         long priorGeneration,seen;
@@ -155,7 +166,7 @@ public final class FeatureProofR24 {
         }
         // A superseded reader cannot mutate another lease's active check.
         Review(Review r){
-            store=r.store;task=r.task;input=r.input;protocol=r.protocol;schema=r.schema;
+            store=r.store;task=r.task;input=r.input;protocol=r.protocol;schema=r.schema;epoch=r.epoch;
             chain=r.chain;prior=r.prior;checked=r.checked;priorGeneration=r.priorGeneration;
             target=r.target;targetHash=r.targetHash;targetProof=r.targetProof;
             seen=r.seen;numerical=r.numerical;catchingUp=r.catchingUp;
@@ -176,7 +187,7 @@ public final class FeatureProofR24 {
     static final class Memo {
         volatile Review review;
         synchronized void publish(Review candidate){
-            if(review==null||review.seen<=candidate.seen)review=new Review(candidate);
+            if(review==null||review.epoch!=candidate.epoch||review.seen<=candidate.seen)review=new Review(candidate);
         }
         synchronized void invalidate(Lease l){
             if(review==null||review.seen<=l.generation)review=null;
@@ -265,7 +276,8 @@ public final class FeatureProofR24 {
     static FeaturePrefix read(SQLiteDatabase db,Lease l,Protocol p,long deadline){
         requireLease(db,l);
         long version=schemaVersion(db);
-        boolean protectedRows=guarded(db);
+        long epoch=guardEpoch(db,l.id);
+        boolean protectedRows=epoch!=UNSAFE;
         boolean hasTable=protectedRows||exists(db,TABLE);
         FeaturePrefix head=protectedRows?readTailR24(db,l,p):readPrefix(db,l,p,p.trainN+120);
         boolean numerical=head.next==p.trainN+120;
@@ -274,11 +286,11 @@ public final class FeatureProofR24 {
         assertTail(db,l,head,tip);
         Memo m=memo(db,l);
         Review r=m.review;
-        boolean hot=protectedRows&&r!=null&&r.same(db,l,version)&&r.numerical==numerical
+        boolean hot=protectedRows&&r!=null&&r.epoch==epoch&&r.same(db,l,version)&&r.numerical==numerical
                 &&(r.matches(head,tip)||r.extendsByOne(tip));
         if(!hot){
             if(!protectedRows)fallback.incrementAndGet();
-            r=new Review(db,l,version);r.numerical=numerical;r.catchingUp=true;
+            r=new Review(db,l,version);r.epoch=epoch;r.numerical=numerical;r.catchingUp=true;
             if(!protectedRows)m.invalidate(l);
         }else r=new Review(r);
         r.seen=l.generation;r.target=head.next;r.targetHash=head.hash;r.targetProof=tip==null?null:tip.sum;
@@ -293,12 +305,14 @@ public final class FeatureProofR24 {
                 advance(db,l,p,r,hasTable,hot&&!r.catchingUp,end);
             }
             check(r.checked==head.next&&r.chain.equals(head.hash)&&Objects.equals(r.prior,r.targetProof));
-            if(schemaVersion(db)!=version){m.invalidate(l);throw new DevelopmentProductionCP12.Wait("TRAIN_PREFIX_SCHEMA_CHANGED");}
+            if(schemaVersion(db)!=version||(epoch>=0&&epoch!=TaskBirthR24.epoch(db,l.id))){
+                m.invalidate(l);throw new DevelopmentProductionCP12.Wait("TRAIN_PREFIX_SCHEMA_CHANGED");
+            }
             requireLease(db,l);
             if(r.catchingUp)fromSource.incrementAndGet();else fast.incrementAndGet();
             r.catchingUp=false;
             if(protectedRows)m.publish(r);
-            return new FeaturePrefix(head.next,head.hash,protectedRows?db:null,version,r.prior);
+            return new FeaturePrefix(head.next,head.hash,protectedRows?db:null,version,r.prior,epoch);
         }catch(ResearchWorkBudgetR927.Yield|RuntimeResourceAuditR927.BudgetExceeded interrupted){
             // No SQLite work after preemption. The next reader must recheck
             // the current lease, all ten guards, schema, cursor and proof tip.
@@ -313,7 +327,9 @@ public final class FeatureProofR24 {
         if(!exists(db,TABLE))throw new DevelopmentProductionCP12.Wait("TRAIN_PREFIX_MIGRATION_REQUIRED");
         if(before.version>=0&&before.version!=schemaVersion(db))
             throw new DevelopmentProductionCP12.Wait("TRAIN_PREFIX_SCHEMA_CHANGED");
-        boolean fast=before.applies(db)&&guarded(db);
+        boolean fast=before.applies(db);
+        if(fast&&before.epoch!=guardEpoch(db,l.id))
+            throw new DevelopmentProductionCP12.Wait("TRAIN_PREFIX_SCHEMA_CHANGED");
         FeaturePrefix current=fast?readTailR24(db,l,p):readPrefix(db,l,p,p.trainN+120);
         check(current.next==before.next&&current.hash.equals(before.hash));
         Proof tip=tip(db,l);assertTail(db,l,current,tip);

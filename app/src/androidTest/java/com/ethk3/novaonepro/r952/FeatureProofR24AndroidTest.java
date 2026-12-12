@@ -145,4 +145,50 @@ public class FeatureProofR24AndroidTest {
             tx(db,()->assertTrue(ResearchTaskQueueR967.yield(db,l,l.cursor,"DONE",0)));
         }finally{SQLiteDatabase.deleteDatabase(f);}
     }
+    private static void migrateDeletion(SQLiteDatabase db){
+        db.execSQL("CREATE TABLE research_retention_permit_v2(archive_id,source_rowid,source_table)");
+        db.execSQL("CREATE TABLE research_evidence_archive_v2(archive_id,state)");
+        db.execSQL("DROP TRIGGER r967_task_active_delete");
+        db.execSQL(TaskBirthR24.PERMIT);
+    }
+    @Test public void permitAwareQueueRequiresMigrationAndMaintainsReviewContinuity()throws Exception{
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            setupQueue(db,1);migrateDeletion(db);
+            AtomSpecCP4 atom=original();
+            page(db,3,atom,false);
+            tx(db,()->TaskBirthR24.attach(db));
+            long fallback=metric("unguardedReads");
+            page(db,4,atom,true);page(db,2,atom,true);
+            assertEquals(fallback,metric("unguardedReads"));
+            assertEquals("9",value(db,"SELECT count(*) FROM "+ROWS));
+            db.execSQL("DROP TRIGGER r24_train_birth_end");
+            db.execSQL("CREATE TRIGGER r24_train_birth_end AFTER DELETE ON "+QUEUE+" BEGIN SELECT 1; END");
+            page(db,1,atom,false);assertEquals(fallback+1,metric("unguardedReads"));
+        }
+    }
+    @Test public void identicalLeaseAfterAuthorizedPruneCannotReusePreparedPage()throws Exception{
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            setupQueue(db,1);migrateDeletion(db);tx(db,()->TaskBirthR24.attach(db));
+            Lease l=next(db);Protocol p=readProtocol(db,l);
+            FeaturePrefix prefix=FeatureProofR24.read(db,l,p,Long.MAX_VALUE);
+            assertTrue(prefix.applies(db));assertEquals(0,prefix.epoch);
+            FeatureRow row=feature(l,original(),0);
+            db.execSQL("CREATE TEMP TABLE saved AS SELECT * FROM "+QUEUE);
+            reject(()->db.execSQL("DELETE FROM "+QUEUE));
+            db.execSQL("INSERT INTO research_evidence_archive_v2 VALUES('TEST','VERIFIED')");
+            db.execSQL("INSERT INTO research_retention_permit_v2 SELECT 'TEST',rowid,? FROM "+QUEUE,new Object[]{QUEUE});
+            db.execSQL("DELETE FROM "+QUEUE);
+            db.execSQL("INSERT INTO "+QUEUE+" SELECT * FROM saved");
+            assertTrue(FeatureProofR24.guardEpoch(db,l.id)>0);
+            try{
+                tx(db,()->commitFeaturePage(db,l,p,prefix,Collections.singletonList(row),sha(prefix.hash+"|"+row.hash)));
+                fail("retired owner reused a prepared page");
+            }catch(DevelopmentProductionCP12.Wait expected){assertEquals("TRAIN_PREFIX_SCHEMA_CHANGED",expected.reason);}
+            assertEquals("0",value(db,"SELECT count(*) FROM "+ROWS));
+            FeaturePrefix newRead=FeatureProofR24.read(db,l,p,Long.MAX_VALUE);
+            assertTrue(newRead.applies(db));assertTrue(newRead.epoch>0);
+            tx(db,()->assertTrue(commitFeaturePage(db,l,p,newRead,Collections.singletonList(row),sha(newRead.hash+"|"+row.hash))));
+            assertEquals("1",value(db,"SELECT count(*) FROM "+ROWS));
+        }
+    }
 }
