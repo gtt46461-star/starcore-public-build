@@ -33,7 +33,7 @@ public final class OnlineStreamR24AndroidTest {
         Arrays.fill(std,1);
         Modern m=new Modern(fixed?ModelKind.FIXED_GRAPH:ModelKind.SOFTMAX_LINEAR,
                 fixed?CandidateAstR952.Family.RULE:CandidateAstR952.Family.LINEAR,fixed?10:2,width,0,300,
-                22,issue(0),SHA,Modern.normalizerHash(Collections.nCopies(width,"x"),mu,std),SHA,SHA,
+                22,issue(0),SHA,Modern.normalizerHash(Collections.nCopies(width,"n0"),mu,std),SHA,SHA,
                 mu,std,w,new int[0],new double[0],new int[0],new int[0],new double[0],Collections.emptyList());
         return OnlineStateR24.seed(Model.fromModern(m),fixed?null:new OptimizerR24(10,3,w,w),ID,SHA,SHA,SHA,1);
     }
