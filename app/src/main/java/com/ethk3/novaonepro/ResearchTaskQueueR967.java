@@ -24,6 +24,7 @@ public final class ResearchTaskQueueR967 {
 
     public static void schema(SQLiteDatabase db) {
         transaction(db);
+        LeaseClockR24.install(db);
         if(TransactionSchemaCacheR941.readyCommitted(db,"R343_DURABLE_TASK_INFRA_RECOVERY"))return;
         db.execSQL("CREATE TABLE IF NOT EXISTS "+TABLE+"(task_id TEXT PRIMARY KEY,kind TEXT NOT NULL,candidate_id TEXT NOT NULL,target_issue TEXT NOT NULL,stream_seq TEXT NOT NULL,input_hash TEXT NOT NULL,authority_ref TEXT NOT NULL,status TEXT NOT NULL CHECK(status IN ('PENDING','RUNNING','YIELDED','WAIT_INPUT','COMPLETED','EXPIRED','FAILED_TERMINAL')),cursor TEXT NOT NULL DEFAULT '',generation INTEGER NOT NULL DEFAULT 0,lease_owner TEXT NOT NULL DEFAULT '',lease_until INTEGER NOT NULL DEFAULT 0,available_at INTEGER NOT NULL DEFAULT 0,attempt_count INTEGER NOT NULL DEFAULT 0,last_error TEXT NOT NULL DEFAULT '',result_hash TEXT NOT NULL DEFAULT '',created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL,UNIQUE(kind,candidate_id,target_issue,stream_seq))");
         db.execSQL("CREATE INDEX IF NOT EXISTS idx_r967_task_ready ON "+TABLE+"(kind,status,available_at,updated_at)");
@@ -89,10 +90,12 @@ public final class ResearchTaskQueueR967 {
     public static final class Lease {
         public final String id,kind,candidate,issue,sequence,inputHash,authorityRef,cursor,owner;
         public final long generation,leaseUntil,monotonicUntil;
-        Lease(Cursor c,long now) {
+        private final String local;
+        Lease(SQLiteDatabase db,Cursor c,long now) {
             id=c.getString(0);kind=c.getString(1);candidate=c.getString(2);issue=c.getString(3);
             sequence=c.getString(4);inputHash=c.getString(5);authorityRef=c.getString(6);cursor=c.getString(7);
             if(c.getLong(8)<0||c.getLong(8)==Long.MAX_VALUE)throw new IllegalStateException("R967_TASK_GENERATION_EXHAUSTED");
+            local=LeaseClockR24.local(db,id);
             generation=c.getLong(8)+1;owner=PROCESS;leaseUntil=now+LEASE_MS;
             monotonicUntil=TimeSourceR811.monoNowMs()+LEASE_MS;
         }
@@ -105,20 +108,27 @@ public final class ResearchTaskQueueR967 {
         String[] args=candidate==null?readyArgsCP4(kind,now):new String[]{kind,Long.toString(now),PROCESS,candidate};
         try(Cursor c=db.rawQuery(sql,args)) {
             if(!c.moveToFirst())return null;
-            Lease lease=new Lease(c,now);
+            Lease lease=new Lease(db,c,now);
             db.execSQL("UPDATE "+TABLE+" SET status='RUNNING',generation=?,lease_owner=?,lease_until=?,attempt_count=attempt_count+1,updated_at=? WHERE task_id=? AND generation=?",new Object[]{lease.generation,lease.owner,lease.leaseUntil,now,lease.id,lease.generation-1});
             if(changed(db)!=1)throw new IllegalStateException("R967_CLAIM_CONFLICT");
-            ACTIVE_CP4.put(lease.id,lease);
+            LeaseClockR24.record(db,LeaseClockR24.TASK,lease.id,lease.generation,PROCESS,lease.leaseUntil,lease.monotonicUntil);
+            ACTIVE_CP4.put(lease.local,lease);
             return lease;
         }
     }
     public static boolean owns(SQLiteDatabase db,Lease lease) {
         transaction(db);
-        if(lease==null||!PROCESS.equals(lease.owner)||TimeSourceR811.monoNowMs()>=lease.monotonicUntil)return false;
+        if(lease==null||ACTIVE_CP4.get(lease.local)!=lease||!PROCESS.equals(lease.owner)||TimeSourceR811.monoNowMs()>=lease.monotonicUntil
+                ||!lease.local.equals(LeaseClockR24.local(db,lease.id))
+                ||!LeaseClockR24.matches(db,LeaseClockR24.TASK,lease.id,lease.generation,lease.owner,lease.leaseUntil,lease.monotonicUntil))return false;
         try(Cursor c=db.rawQuery("SELECT status,generation,lease_owner,lease_until,cursor FROM "+TABLE+" WHERE task_id=?",new String[]{lease.id})) {
             return c.moveToFirst()&&"RUNNING".equals(c.getString(0))&&c.getLong(1)==lease.generation
                     &&lease.owner.equals(c.getString(2))&&c.getLong(3)==lease.leaseUntil&&lease.cursor.equals(c.getString(4));
         }
+    }
+    private static void releaseR24(SQLiteDatabase db,Lease lease){
+        LeaseClockR24.release(db,LeaseClockR24.TASK,lease.id,lease.generation,lease.owner);
+        ACTIVE_CP4.remove(lease.local,lease);
     }
     /** Call after the actual owner's writes, in the SAME rollback-capable transaction. */
     public static void complete(SQLiteDatabase db,Lease lease,String result) {
@@ -127,23 +137,26 @@ public final class ResearchTaskQueueR967 {
         db.execSQL("UPDATE "+TABLE+" SET status='COMPLETED',lease_until=0,lease_owner='',result_hash=?,last_error='',updated_at=? WHERE task_id=? AND generation=? AND cursor=? AND status='RUNNING'",new Object[]{result,System.currentTimeMillis(),lease.id,lease.generation,lease.cursor});
         if(changed(db)!=1)throw new IllegalStateException("R967_COMPLETE_CAS");
         db.execSQL("DELETE FROM "+PIN+" WHERE task_id=?",new Object[]{lease.id});
-        ACTIVE_CP4.remove(lease.id,lease);
+        releaseR24(db,lease);
     }
     /** Irrecoverable identity failure only. Caller owns candidate quarantine/finding in this same transaction. */
     public static boolean failTerminalCP12(SQLiteDatabase db,Lease lease,String reason) {
         transaction(db);required(reason);if(!owns(db,lease))return false;
         db.execSQL("UPDATE "+TABLE+" SET status='FAILED_TERMINAL',lease_owner='',lease_until=0,last_error=?,updated_at=? WHERE task_id=? AND generation=? AND cursor=? AND status='RUNNING'",new Object[]{reason,System.currentTimeMillis(),lease.id,lease.generation,lease.cursor});
         if(changed(db)!=1)throw new IllegalStateException("TRAIN_TERMINAL_CAS");
-        db.execSQL("DELETE FROM "+PIN+" WHERE task_id=?",new Object[]{lease.id});ACTIVE_CP4.remove(lease.id,lease);return true;
+        db.execSQL("DELETE FROM "+PIN+" WHERE task_id=?",new Object[]{lease.id});releaseR24(db,lease);return true;
     }
     /** A scheduler yield never becomes evidence of an algorithm's statistical failure. */
     public static boolean yield(SQLiteDatabase db,Lease lease,String cursor,String reason,long delayMs) {
         transaction(db);if(lease==null||cursor==null||reason==null)throw new IllegalArgumentException("R967_YIELD_INPUT");
-        // Expired work may release its own generation, but cannot overwrite a successor lease.
+        // An expired owner may only yield an unchanged cursor on its own generation.
+        if(ACTIVE_CP4.get(lease.local)!=lease||!lease.local.equals(LeaseClockR24.local(db,lease.id))
+                ||!LeaseClockR24.matches(db,LeaseClockR24.TASK,lease.id,lease.generation,lease.owner,lease.leaseUntil,lease.monotonicUntil)
+                ||!cursor.equals(lease.cursor)&&!owns(db,lease))return false;
         long now=System.currentTimeMillis();
         db.execSQL("UPDATE "+TABLE+" SET status='YIELDED',cursor=?,lease_until=0,lease_owner='',available_at=?,last_error=?,updated_at=? WHERE task_id=? AND generation=? AND status='RUNNING' AND lease_owner=? AND cursor=?",new Object[]{cursor,now+Math.max(0,Math.min(60000,delayMs)),reason,now,lease.id,lease.generation,lease.owner,lease.cursor});
         boolean updated=changed(db)==1;
-        if(updated)ACTIVE_CP4.remove(lease.id,lease);
+        if(updated)releaseR24(db,lease);
         return updated;
     }
     /** A rolling source gap or superseded UNPUBLISHED offer. Preserve the terminal
@@ -154,7 +167,7 @@ public final class ResearchTaskQueueR967 {
         if(lease==null||(!"R343_ROLLING_TRAIN".equals(lease.kind)&&!"R343_ROLLING_FREEZE".equals(lease.kind))||reason==null||receiptHash==null||!receiptHash.matches("[0-9a-f]{64}"))throw new IllegalArgumentException("R343_DEPENDENCY_EXPIRY_IDENTITY");
         if(!owns(db,lease))return false;
         db.execSQL("UPDATE "+TABLE+" SET status='EXPIRED',lease_owner='',lease_until=0,available_at=0,last_error=?,result_hash=?,updated_at=? WHERE task_id=? AND generation=? AND cursor=? AND status='RUNNING' AND lease_owner=?",new Object[]{reason,receiptHash,System.currentTimeMillis(),lease.id,lease.generation,lease.cursor,lease.owner});
-        boolean updated=changed(db)==1;if(updated)ACTIVE_CP4.remove(lease.id,lease);return updated;
+        boolean updated=changed(db)==1;if(updated)releaseR24(db,lease);return updated;
     }
     /** Resource HOLD keeps the exact durable cursor/pins without creating evidence. */
     public static boolean waitInputCP12(SQLiteDatabase db,Lease lease,String reason,long delayMs){
@@ -171,10 +184,11 @@ public final class ResearchTaskQueueR967 {
     public static boolean deferRolledBack(SQLiteDatabase db,Lease attempted,String reason,long delayMs) {
         transaction(db);
         if(attempted==null||reason==null||reason.isEmpty())throw new IllegalArgumentException("R976_RETRY_INPUT");
+        if(!attempted.local.equals(LeaseClockR24.local(db,attempted.id)))return false;
         long now=System.currentTimeMillis();
         db.execSQL("UPDATE "+TABLE+" SET status='YIELDED',generation=?,lease_until=0,lease_owner='',available_at=?,last_error=?,attempt_count=attempt_count+1,updated_at=?"
-                +" WHERE task_id=? AND generation=? AND cursor=? AND (status IN ('PENDING','YIELDED','WAIT_INPUT')"
-                +" OR (status='RUNNING' AND lease_owner<>?))",
+                +" WHERE task_id=? AND generation=? AND cursor=? AND status IN ('PENDING','YIELDED','WAIT_INPUT')"
+                +" AND lease_owner<>?",
                 new Object[]{attempted.generation,now+Math.max(250L,Math.min(60000L,delayMs)),reason,now,
                     attempted.id,attempted.generation-1,attempted.cursor,PROCESS});
         return changed(db)==1;
@@ -194,8 +208,8 @@ public final class ResearchTaskQueueR967 {
         // The predecessor probes must use their matching partial indexes as well:
         // the wider covering index otherwise wins the planner's cost estimate and
         // scans thousands of completed predecessors before finding no blocker.
-        return "t.status NOT IN ('COMPLETED','EXPIRED','FAILED_TERMINAL') AND t.kind=? AND ((t.status IN ('PENDING','YIELDED','WAIT_INPUT') AND t.available_at<=?)"
-            +" OR (t.status='RUNNING' AND t.lease_owner<>?))"
+        return "t.status NOT IN ('COMPLETED','EXPIRED','FAILED_TERMINAL') AND t.kind=? AND t.status IN ('PENDING','YIELDED','WAIT_INPUT')"
+            +" AND t.available_at<=? AND t.lease_owner<>?"
             +" AND NOT EXISTS(SELECT 1 FROM "+TABLE+" e INDEXED BY idx_r975_task_unresolved WHERE e.kind=t.kind AND e.candidate_id=t.candidate_id"
             +" AND e.target_issue<t.target_issue AND e.status NOT IN ('COMPLETED','EXPIRED','FAILED_TERMINAL'))"
             +" AND (t.kind IN ('POST_TRAIN','MAINTENANCE') OR NOT EXISTS(SELECT 1 FROM "+TABLE
@@ -217,13 +231,13 @@ public final class ResearchTaskQueueR967 {
         }
     }
     public static boolean hasReady(SQLiteDatabase db,String kind,long now) {
-        try(Cursor c=db.rawQuery("SELECT 1 FROM "+TABLE+" t WHERE "+readyPredicate()+" LIMIT 1",readyArgsCP4(kind,now))) {return c.moveToFirst()||hasExpiredOwnedCP4(db,kind); }
+        try(Cursor c=db.rawQuery("SELECT 1 FROM "+TABLE+" t WHERE "+readyPredicate()+" LIMIT 1",readyArgsCP4(kind,now))) {return c.moveToFirst()||hasExpiredOwnedCP4(db,kind)||LeaseClockR24.needsRecovery(db,PROCESS,kind,LEASE_MS); }
     }
     static String[] readyArgsCP4(String kind,long now){return new String[]{kind,Long.toString(now),PROCESS};}
     private static boolean hasExpiredOwnedCP4(SQLiteDatabase db,String kind){
         long mono=TimeSourceR811.monoNowMs();
         try(Cursor c=db.rawQuery("SELECT task_id FROM "+TABLE+" WHERE kind=? AND status='RUNNING' AND lease_owner=?",new String[]{kind,PROCESS})){
-            while(c.moveToNext()){Lease lease=ACTIVE_CP4.get(c.getString(0));if(lease==null||mono>=lease.monotonicUntil)return true;}
+            while(c.moveToNext()){Lease lease=ACTIVE_CP4.get(LeaseClockR24.local(db,c.getString(0)));if(lease==null||mono>=lease.monotonicUntil)return true;}
         }
         return false;
     }
@@ -235,17 +249,18 @@ public final class ResearchTaskQueueR967 {
     }
     static void reapExpiredOwnedCP4(SQLiteDatabase db){
         transaction(db);long mono=TimeSourceR811.monoNowMs(),wall=System.currentTimeMillis();
-        for(Lease lease:ACTIVE_CP4.values())if(mono>=lease.monotonicUntil){
+        LeaseClockR24.recover(db,false,PROCESS,wall,LEASE_MS);
+        for(Lease lease:ACTIVE_CP4.values())if(mono>=lease.monotonicUntil&&lease.local.equals(LeaseClockR24.local(db,lease.id))){
             db.execSQL("UPDATE "+TABLE+" SET status='YIELDED',lease_owner='',lease_until=0,available_at=?,last_error='CP4_MONOTONIC_LEASE_EXPIRED',updated_at=? WHERE task_id=? AND generation=? AND status='RUNNING' AND lease_owner=?",
                 new Object[]{wall,wall,lease.id,lease.generation,PROCESS});
             // Removal only after a committed transaction is ideal; on rollback the next claim's
             // foreign/same-session orphan scan below recovers the row without reviving the old token.
-            ACTIVE_CP4.remove(lease.id,lease);
+            ACTIVE_CP4.remove(lease.local,lease);
         }
         // Same-process rows lacking a live registered token can arise after a rollback/restart of a worker.
         // Do not use wall-clock lease_until to judge a still registered token.
         try(Cursor c=db.rawQuery(localOrphanQueryR76(),new String[]{PROCESS})){
-            while(c.moveToNext())if(!ACTIVE_CP4.containsKey(c.getString(0)))
+            while(c.moveToNext())if(!ACTIVE_CP4.containsKey(LeaseClockR24.local(db,c.getString(0))))
                 db.execSQL("UPDATE "+TABLE+" SET status='YIELDED',lease_owner='',lease_until=0,available_at=?,last_error='CP4_NO_LIVE_LOCAL_TOKEN',updated_at=? WHERE task_id=? AND generation=? AND status='RUNNING' AND lease_owner=?",
                     new Object[]{wall,wall,c.getString(0),c.getLong(1),PROCESS});
         }
@@ -262,13 +277,15 @@ public static int expirePostTrainBeforeCP12(SQLiteDatabase db,String cutoff,long
         reapExpiredOwnedCP4(db);int count=0;
         try(Cursor c=db.rawQuery("SELECT task_id,target_issue,input_hash,authority_ref,cursor,generation,status,lease_owner FROM "+TABLE+" WHERE kind='POST_TRAIN' AND length(target_issue)=12 AND target_issue<? AND status NOT IN('COMPLETED','EXPIRED','FAILED_TERMINAL') ORDER BY target_issue,task_id LIMIT 16",new String[]{cutoff})){
             while(c.moveToNext()&&TimeSourceR811.monoNowMs()<deadline&&!RealtimePressureGateR811.hasActiveCriticalWork()){
-                String id=c.getString(0);Lease live=ACTIVE_CP4.get(id);
-                if(live!=null&&TimeSourceR811.monoNowMs()<live.monotonicUntil)continue;
+                String id=c.getString(0);Lease live=ACTIVE_CP4.get(LeaseClockR24.local(db,id));
+                if("RUNNING".equals(c.getString(6))||live!=null&&TimeSourceR811.monoNowMs()<live.monotonicUntil)continue;
                 if(c.getLong(5)==Long.MAX_VALUE)throw new IllegalStateException("RETENTION_TASK_GENERATION_EXHAUSTED");
                 String terminal=RetentionTaskExpiryCP12.record(db,id,c.getString(1),c.getString(2),c.getString(3),c.getString(4),c.getLong(5),cutoff);
                 db.execSQL("UPDATE "+TABLE+" SET status='EXPIRED',generation=generation+1,lease_owner='',lease_until=0,available_at=0,last_error='POST_TRAIN_INPUT_EXPIRED_WITHOUT_REVIEW',result_hash=?,updated_at=? WHERE task_id=? AND generation=? AND cursor=? AND status=? AND lease_owner=?",new Object[]{terminal,System.currentTimeMillis(),id,c.getLong(5),c.getString(4),c.getString(6),c.getString(7)});
                 if(changed(db)!=1)throw new IllegalStateException("RETENTION_TASK_EXPIRY_CAS");
-                db.execSQL("DELETE FROM "+PIN+" WHERE task_id=?",new Object[]{id});ACTIVE_CP4.remove(id);count++;
+                db.execSQL("DELETE FROM "+PIN+" WHERE task_id=?",new Object[]{id});
+                db.execSQL("DELETE FROM "+LeaseClockR24.TABLE+" WHERE lane='R967' AND work=? AND generation<=?",new Object[]{id,c.getLong(5)});
+                ACTIVE_CP4.remove(LeaseClockR24.local(db,id));count++;
             }
         }
         return count;

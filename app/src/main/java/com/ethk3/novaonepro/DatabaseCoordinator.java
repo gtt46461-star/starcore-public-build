@@ -705,6 +705,8 @@ public final class DatabaseCoordinator {
                         com.ethk3.novaonepro.strategyv2.AtomPredrawR24::install);
                 SchemaDomainCoordinatorR926.runStep(existingDb,critical,"R24_TRAINING_SLOT_V1",
                         com.ethk3.novaonepro.r952.TrainingSliceR24::install);
+                SchemaDomainCoordinatorR926.runStep(existingDb,critical,"R24_LEASE_CLOCK_V1",
+                        LeaseClockR24::install);
                 SchemaDomainCoordinatorR926.runStep(existingDb,critical,"R24_FEEDBACK_SCAN_V1",
                         FeedbackCursorR24::install);
                 SchemaDomainCoordinatorR926.runStep(existingDb,critical,"R24_ROLLING_DUTY_V1",
@@ -790,6 +792,8 @@ public final class DatabaseCoordinator {
                         com.ethk3.novaonepro.strategyv2.AtomPredrawR24::install);
                 SchemaDomainCoordinatorR926.runStep(db,critical,"R24_TRAINING_SLOT_V1",
                         com.ethk3.novaonepro.r952.TrainingSliceR24::install);
+                SchemaDomainCoordinatorR926.runStep(db,critical,"R24_LEASE_CLOCK_V1",
+                        LeaseClockR24::install);
                 SchemaDomainCoordinatorR926.runStep(db,critical,"R24_FEEDBACK_SCAN_V1",
                         FeedbackCursorR24::install);
                 SchemaDomainCoordinatorR926.runStep(db,critical,"R24_ROLLING_DUTY_V1",

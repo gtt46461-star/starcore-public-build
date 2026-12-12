@@ -456,11 +456,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1e88e671161865d19c642b43999d1e1f965e2bf4529864e9082268cb1587e305",
+      "after_sha256": "18301f5f67d89df9e6f683c8dddf7cb69ea829da2cf3ac8b2fdb96f9c2638273",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W06 Resume original CP12 feedback past waiting lifetimes and fence projection, rejection and archive reads by source revision",
+      "rationale": "REV24 W06 Fence R967 and R952 training by durable same-boot monotonic leases and original authority generations",
       "reviewer": "Codex REV24"
     },
     {
@@ -483,11 +483,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b893657469f6dddbc446ad5a6a62671e4a6daefa03dcc44444741354ce823a65",
+      "after_sha256": "3c016a536a377454cd83eed2df991ebd9780393e926363003863a92dc20afcae",
       "before_role": "NUMERIC",
       "before_sha256": "754c01343d9fe165c24869495a07190878fb0d4e68012a4ebe92b550423c8382",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbHelper.java",
-      "rationale": "REV24 W06 Resume original CP12 feedback past waiting lifetimes and fence projection, rejection and archive reads by source revision",
+      "rationale": "REV24 W06 Fence R967 and R952 training by durable same-boot monotonic leases and original authority generations",
       "reviewer": "Codex REV24"
     },
     {
@@ -831,6 +831,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/K3FunnelOrchestrator.java",
       "rationale": "R335 B02 精确源码复核：K3FunnelOrchestrator.java。该完整后态为固定施工批次已审源代码；用于原登记能力的真实生产/消费与失败恢复接线，前后完整文件及方法差异列在该批源码卡，不把类型编译或宿主样本升级为自然资格。 保留旧证据与DEV原件；本次采用原R82失效机制，新规则不继承任何旧资格、证书或自然成绩。",
       "reviewer": "R335 collaborative source audit (AI-assisted; not a device or qualification sign-off)"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "725cd17bbf40ab42a09e71cb2a91729123f42e5631faa064a356b1b554be4975",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/LeaseClockR24.java",
+      "rationale": "REV24 W06 Fence R967 and R952 training by durable same-boot monotonic leases and original authority generations",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -1293,11 +1302,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f873e5afa1fc4522a0269d0ecc4e4328fd49a713ce99a1463981f43be541e32b",
+      "after_sha256": "19e9755072f2efc826e77d8bb71258b27a324f551c15b4ba6f41f1f69e589cb0",
       "before_role": "NUMERIC",
       "before_sha256": "817da0d9e2dddd0926982079046644cd3fd6d8f6dbd3d8d29cd4aa47fa69a1bf",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportDiagnosticEvidenceR64.java",
-      "rationale": "REV24 W06 Resume original CP12 feedback past waiting lifetimes and fence projection, rejection and archive reads by source revision",
+      "rationale": "REV24 W06 Fence R967 and R952 training by durable same-boot monotonic leases and original authority generations",
       "reviewer": "Codex REV24"
     },
     {
@@ -1689,11 +1698,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6d15f85a2a9e1828545c68fbc436e645457d18b950f5b800785f2f452b8df597",
+      "after_sha256": "9615d2d0535c0e4264e88fb3b1788c793bd5cd7717a170e78c8a7c9920da3620",
       "before_role": "NUMERIC",
       "before_sha256": "4cc9ee4d2d9c09096528ebf54691e0f1af01a0fd01c81593272ff120347ed31a",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchTaskQueueR967.java",
-      "rationale": "REV24 W06 Preserve six owner budgets and observe lease outcomes from committed task, page, recovery and outbox records",
+      "rationale": "REV24 W06 Fence R967 and R952 training by durable same-boot monotonic leases and original authority generations",
       "reviewer": "Codex REV24"
     },
     {
@@ -2751,11 +2760,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e6bfa4de440a5837f8de7d412c265edda3c61511eb6afd4ec053123cff5c3e96",
+      "after_sha256": "17371a0a59c93b516023b3c817b4008741c07fc7b4ae92baa03362cca520ac65",
       "before_role": "NUMERIC",
       "before_sha256": "e77f7eab213185d81eca4fb50d5f3588f81401ff7132d41511a6e636c33b5995",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchOutboxR952.java",
-      "rationale": "REV24 W06 Preserve six owner budgets and observe lease outcomes from committed task, page, recovery and outbox records",
+      "rationale": "REV24 W06 Fence R967 and R952 training by durable same-boot monotonic leases and original authority generations",
       "reviewer": "Codex REV24"
     },
     {
@@ -7187,7 +7196,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "9595464a6e74ba999d170b7d741be3803e6f2e62ae0cccdac8fa1c5a687c8de7",
+  "current_controlled_roles_sha256": "29cba3f7cb778f04358372dadd7efe34a1598544f1f05ff6303ab8a8d071f161",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -10825,11 +10834,17 @@
       "rationale": "REV24 W06 Resume original CP12 feedback past waiting lifetimes and fence projection, rejection and archive reads by source revision",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/LeaseClockR24.java",
+      "rationale": "REV24 W06 Fence R967 and R952 training by durable same-boot monotonic leases and original authority generations",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "1fa4aa9f111aaffc99ae0ff6e233e08374b6af9a10373e0587e3867756c982a6",
+  "reviewed_input_provenance_sha256": "b7bbf7903e99be3c4e0468246a2ae9956aad5a24357b42822b5baaec6282ab04",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

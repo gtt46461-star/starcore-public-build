@@ -103,7 +103,7 @@ public final class ReportDiagnosticEvidenceR64 {
                     "research_matrix_checkpoint_v2", "research_matrix_terminal_cp12",
                     "research_task_checkpoint_v2", "research_development_receipt_v2",
                     "r24_atom_input_plan", "r24_atom_input", "r24_atom_replacement", "r24_atom_predraw", "r24_atom_feedback",
-                    "r24_feedback_scan", "r24_feedback_input",
+                    "r24_lease_clock", "r24_feedback_scan", "r24_feedback_input",
                     "r24_rolling_scan", "r24_rolling_gap", "r24_rolling_duty", "r24_rolling_index", "r24_training_slice", "r24_family_wake", "r24_import_turn", "r24_training_page", "r24_training_applied", "r24_post_retry",
                     "research_training_recovery_r343", "research_rolling_event_r343",
                     "research_rolling_version_r343", "research_rolling_head_r343",

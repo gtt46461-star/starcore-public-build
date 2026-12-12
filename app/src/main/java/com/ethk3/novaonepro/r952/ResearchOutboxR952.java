@@ -31,11 +31,10 @@ public final class ResearchOutboxR952 {
     }
     static long[] pendingR24(SQLiteDatabase db,long now){
         try(Cursor c=db.rawQuery("SELECT count(*),min(o.created_at) FROM r952_research_outbox o WHERE "
-                +"(o.state='PENDING' OR (o.state='RETRYABLE_FAILED' AND (o.lease_until<=? OR o.lease_until>?))"
-                +" OR (o.state='RUNNING' AND o.lease_owner<>?)) AND NOT EXISTS"
+                +"(o.state='PENDING' OR (o.state='RETRYABLE_FAILED' AND (o.lease_until<=? OR o.lease_until>?))) AND NOT EXISTS"
                 +"(SELECT 1 FROM r952_research_outbox earlier WHERE earlier.candidate_id=o.candidate_id"
                 +" AND earlier.target_issue<o.target_issue AND earlier.state NOT IN ('COMPLETED','DEPENDENCY_RETIRED'))",
-                new String[]{Long.toString(now),Long.toString(now+60000L),PROCESS})){
+                new String[]{Long.toString(now),Long.toString(now+60000L)})){
             if(!c.moveToFirst())throw new IllegalStateException("R24_OUTBOX_QUERY_MISSING");
             return new long[]{c.getLong(0),c.isNull(1)?0:Math.max(0,now-c.getLong(1))};
         }
@@ -43,37 +42,39 @@ public final class ResearchOutboxR952 {
     static Event claim(SQLiteDatabase db,long now) {
         if(!db.inTransaction())throw new IllegalStateException("R967_OUTBOX_TRANSACTION_REQUIRED");
         reapExpiredOwned(db,now);
-        String ready="(o.state='PENDING' OR (o.state='RETRYABLE_FAILED' AND (o.lease_until<=? OR o.lease_until>?))"
-                +" OR (o.state='RUNNING' AND o.lease_owner<>?))";
+        String ready="(o.state='PENDING' OR (o.state='RETRYABLE_FAILED' AND (o.lease_until<=? OR o.lease_until>?)))";
         try(Cursor c=db.rawQuery("SELECT o.delivery_hash,o.target_issue,o.candidate_id,o.settlement_hash,o.label_hash,o.model_input_hash,o.attempt_count FROM r952_research_outbox o"
                 +" WHERE "+ready+" AND NOT EXISTS(SELECT 1 FROM r952_research_outbox earlier WHERE earlier.candidate_id=o.candidate_id AND earlier.target_issue<o.target_issue AND earlier.state NOT IN ('COMPLETED','DEPENDENCY_RETIRED'))"
-                +" ORDER BY o.updated_at,o.target_issue,o.candidate_id LIMIT 1",new String[]{Long.toString(now),Long.toString(now+60000L),PROCESS})) {
+                +" ORDER BY o.updated_at,o.target_issue,o.candidate_id LIMIT 1",new String[]{Long.toString(now),Long.toString(now+60000L)})) {
             if(!c.moveToFirst())return null;
             if(c.getLong(6)<0||c.getLong(6)>=Integer.MAX_VALUE)throw new IllegalStateException("R967_OUTBOX_GENERATION_EXHAUSTED");
             Event e=new Event(c.getString(0),c.getString(1),c.getString(2),c.getString(3),c.getString(4),c.getString(5),c.getInt(6)+1,now+LEASE_MS);
             db.execSQL("UPDATE r952_research_outbox SET state='RUNNING',attempt_count=?,lease_until=?,lease_owner=?,last_error='',updated_at=? WHERE delivery_hash=? AND attempt_count=?"
-                    +" AND (state='PENDING' OR (state='RETRYABLE_FAILED' AND (lease_until<=? OR lease_until>?)) OR (state='RUNNING' AND lease_owner<>?))",
-                    new Object[]{e.attempt,e.lease,PROCESS,now,e.deliveryHash,e.attempt-1,now,now+60000L,PROCESS});
+                    +" AND (state='PENDING' OR (state='RETRYABLE_FAILED' AND (lease_until<=? OR lease_until>?)) )",
+                    new Object[]{e.attempt,e.lease,PROCESS,now,e.deliveryHash,e.attempt-1,now,now+60000L});
             if(changed(db)!=1)return null;
-            ACTIVE.put(e.deliveryHash,e);
+            LeaseClockR24.record(db,LeaseClockR24.OUTBOX,e.deliveryHash,e.attempt,PROCESS,e.lease,e.monotonicUntil);
+            ACTIVE.put(LeaseClockR24.local(db,e.deliveryHash),e);
             RuntimeRecoveryJournalR952.record(db,e.deliveryHash,e.attempt,"RUNNING","");return e;
         }
     }
     static boolean owns(SQLiteDatabase db,Event e) {
-        if(e==null||ACTIVE.get(e.deliveryHash)!=e||TimeSourceR811.monoNowMs()>=e.monotonicUntil)return false;
+        if(e==null||ACTIVE.get(LeaseClockR24.local(db,e.deliveryHash))!=e||TimeSourceR811.monoNowMs()>=e.monotonicUntil
+                ||!LeaseClockR24.matches(db,LeaseClockR24.OUTBOX,e.deliveryHash,e.attempt,PROCESS,e.lease,e.monotonicUntil))return false;
         try(Cursor c=db.rawQuery("SELECT state,attempt_count,lease_until,lease_owner FROM r952_research_outbox WHERE delivery_hash=?",new String[]{e.deliveryHash})) {
             return c.moveToFirst()&&"RUNNING".equals(c.getString(0))&&c.getInt(1)==e.attempt&&c.getLong(2)==e.lease&&PROCESS.equals(c.getString(3));
         }
     }
     private static void reapExpiredOwned(SQLiteDatabase db,long now) {
+        LeaseClockR24.recover(db,true,PROCESS,now,LEASE_MS);
         long mono=TimeSourceR811.monoNowMs();
         try(Cursor c=db.rawQuery("SELECT delivery_hash,attempt_count,lease_until FROM r952_research_outbox WHERE state='RUNNING' AND lease_owner=?",new String[]{PROCESS})) {
             while(c.moveToNext()) {
-                String id=c.getString(0);Event live=ACTIVE.get(id);
+                String id=c.getString(0);Event live=ACTIVE.get(LeaseClockR24.local(db,id));
                 if(live!=null&&live.attempt==c.getInt(1)&&live.lease==c.getLong(2)&&mono<live.monotonicUntil)continue;
                 db.execSQL("UPDATE r952_research_outbox SET state='RETRYABLE_FAILED',lease_until=?,lease_owner='',last_error='F02_MONOTONIC_OR_ORPHAN_RECOVERY',updated_at=? WHERE delivery_hash=? AND state='RUNNING' AND attempt_count=? AND lease_owner=?",
                         new Object[]{now,now,id,c.getInt(1),PROCESS});
-                if(live!=null)ACTIVE.remove(id,live);
+                if(live!=null)ACTIVE.remove(LeaseClockR24.local(db,id),live);
             }
         }
     }
@@ -85,16 +86,21 @@ public final class ResearchOutboxR952 {
         ResearchTrainingHookRegistryR952.commit(db,e,prepared);
         db.execSQL("UPDATE r952_research_outbox SET state='COMPLETED',lease_until=0,lease_owner='',updated_at=? WHERE delivery_hash=? AND state='RUNNING' AND attempt_count=? AND lease_until=?",new Object[]{System.currentTimeMillis(),e.deliveryHash,e.attempt,e.lease});
         if(changed(db)!=1)throw new IllegalStateException("R958_TRAIN_COMPLETE_FENCE");
+        LeaseClockR24.release(db,LeaseClockR24.OUTBOX,e.deliveryHash,e.attempt,PROCESS);
         PostSettlementResearchLoopR952.enqueueCommitted(db,e);
         RuntimeRecoveryJournalR952.record(db,e.deliveryHash,e.attempt,"COMPLETED","");
         return true;
     }
     static boolean release(SQLiteDatabase db,Event e,String reason,long delayMs) {
         if(!db.inTransaction())throw new IllegalStateException("R967_OUTBOX_TRANSACTION_REQUIRED");
+        if(!LeaseClockR24.matches(db,LeaseClockR24.OUTBOX,e.deliveryHash,e.attempt,PROCESS,e.lease,e.monotonicUntil))return false;
         long now=System.currentTimeMillis();
         db.execSQL("UPDATE r952_research_outbox SET state='RETRYABLE_FAILED',lease_until=?,lease_owner='',last_error=?,updated_at=? WHERE delivery_hash=? AND state='RUNNING' AND attempt_count=? AND lease_until=?",new Object[]{now+Math.max(0,Math.min(60000,delayMs)),reason,now,e.deliveryHash,e.attempt,e.lease});
         boolean changed=changed(db)==1;
-        if(changed)ACTIVE.remove(e.deliveryHash,e);
+        if(changed){
+            LeaseClockR24.release(db,LeaseClockR24.OUTBOX,e.deliveryHash,e.attempt,PROCESS);
+            ACTIVE.remove(LeaseClockR24.local(db,e.deliveryHash),e);
+        }
         if(changed)RuntimeRecoveryJournalR952.record(db,e.deliveryHash,e.attempt,"RETRYABLE_FAILED",reason);
         return changed;
     }
@@ -117,7 +123,7 @@ public final class ResearchOutboxR952 {
                     catch(RuntimeException e){failure[0]=e;throw e;}
                 }
             },null);
-            if(Boolean.TRUE.equals(done)){ACTIVE.remove(claimed.deliveryHash,claimed);return true;}
+            if(Boolean.TRUE.equals(done)){ACTIVE.remove(LeaseClockR24.local(store.readable(),claimed.deliveryHash),claimed);return true;}
             if(Boolean.FALSE.equals(done))return false; // Superseded lease, not algorithm failure.
             if(failure[0]==null)failure[0]=new IllegalStateException("R967_COORDINATOR_CONSUME_DEFERRED");
         }catch(RuntimeException e){failure[0]=e;}
