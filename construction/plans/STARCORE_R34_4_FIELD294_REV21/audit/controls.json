@@ -1,0 +1,57 @@
+{
+  "impossibleFullSupportRejected": 4,
+  "matchedProducerSections": [
+    "ReportR27",
+    "ReportR29",
+    "ReportObjectIndexR30",
+    "ReportSnapshotR30",
+    "CapabilityRuntimeEvidenceR33",
+    "ReportEvidenceProjectionR33",
+    "SequentialQualificationR27"
+  ],
+  "queryProbe": {
+    "oneReceiptChanged": {
+      "bestFutureHr": 1.0,
+      "futureActs": 251,
+      "futureHits": 75,
+      "futurePeriods": 251,
+      "independentFutureIssues": 250,
+      "receiptStateMismatches": 0
+    },
+    "projection": {
+      "bestFutureHr": 1.0,
+      "futureActs": 251,
+      "futureHits": 76,
+      "futurePeriods": 251,
+      "independentFutureIssues": 250,
+      "receiptStateMismatches": 0
+    },
+    "proposedCountMismatch": 1
+  },
+  "report": {
+    "positive": {
+      "capabilities": 82,
+      "chapterFields": 37,
+      "fullTables": [
+        "ablation",
+        "certificates",
+        "confirmation",
+        "evolution",
+        "qualification"
+      ],
+      "verifiedQualification": false
+    },
+    "priorLocalReadbacksAcceptedNewRejected": [
+      "chapterQualified",
+      "chapterIssued",
+      "chapterGeneration",
+      "chapterConfirmation",
+      "chapterAblation",
+      "familyTrained",
+      "modelConsumed",
+      "matrixAlias",
+      "expertChild"
+    ]
+  },
+  "scope": "HOST_SQL_AND_PROJECTION_ONLY_NOT_SNAPSHOT_OR_CERTIFICATE_VALIDATION"
+}

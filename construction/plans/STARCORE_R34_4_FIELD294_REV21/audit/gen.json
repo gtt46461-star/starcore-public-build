@@ -1,0 +1,55 @@
+{
+  "field": {
+    "r27_ablation": 0,
+    "r27_lineage": 0,
+    "r27_live_frozen": 0,
+    "r27_live_shadow": 0,
+    "r27_policy": 0,
+    "r31_improvement_claim": 0,
+    "r31_improvement_cost": 0,
+    "r31_improvement_quota": 1,
+    "r31_improvement_registration": 0
+  },
+  "java": {
+    "calendar": 720,
+    "challengerVsTwoBaselines": [
+      "VERIFIED",
+      "NOT_IMPROVED"
+    ],
+    "cpuDifferences": 3,
+    "exactConditionalTail": 0.125,
+    "gapOrLate": "REJECTED",
+    "lowerActHitRateCanWinUtility": true,
+    "metricScope": "OBSERVER_ONLY",
+    "normalLcb": [
+      0.000215271,
+      0.109888367,
+      -0.174847231,
+      0.067982902
+    ],
+    "onlyChild": 3,
+    "onlyParent": 0,
+    "pairBindingNegative": 10,
+    "pairBindingPositive": 2,
+    "remappedSegment": "PROVISIONAL"
+  },
+  "patch": "96e9ec560182365a2228c2b9e32a44696e073c33f35edd6890f04aee63ac527b",
+  "prePatchProductionCalls": {
+    "appendFreezeCost": 0,
+    "isEligibleForChampionReplacement": 0,
+    "permitsPairFreeze": 0
+  },
+  "scope": "CONTROLLED_SQL_AND_JAVA_METHODS_ONLY",
+  "sql": {
+    "candidateAtBoundary": "reg2",
+    "duplicateSegmentIgnored": true,
+    "negativeArmBindings": 8,
+    "oldLaneRows": [
+      0,
+      0
+    ],
+    "pairRoster": 2,
+    "predecessorAtBoundary": "reg1",
+    "windowCases": 4
+  }
+}

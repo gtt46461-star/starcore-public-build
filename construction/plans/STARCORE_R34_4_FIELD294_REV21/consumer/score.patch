@@ -1,0 +1,48 @@
+--- a/app/src/main/java/com/ethk3/novaonepro/strategyv2/LivePoolR26.java
++++ b/app/src/main/java/com/ethk3/novaonepro/strategyv2/LivePoolR26.java
+@@ -21,6 +21,9 @@
+         Row prepared=null;String campaign=null,snapshotHash=null;int snapshotSamples=0;long through=0;String abi=ResearchSemanticsGeneratedR967.TRAINING_RULE_SHA256;
+         try(Cursor c=store.readable().rawQuery("SELECT a.policy_hash,a.canonical_text,a.state,a.state_hash,a.checkpoint_hash,f.source_through,f.campaign_id,f.snapshot,a.cursor,f.snapshot_hash FROM r26_candidate a JOIN r26_foundry f ON f.campaign_id=a.campaign_id WHERE a.status='DONE' AND f.status IN ('RUNNING','DONE') AND f.numerical_abi=? AND a.canonical_text LIKE '%R26F%' AND NOT EXISTS(SELECT 1 FROM r26_live_model l WHERE l.policy_hash=a.policy_hash) ORDER BY CASE WHEN EXISTS(SELECT 1 FROM r26_live_model l WHERE l.status='ACTIVE' AND instr(a.canonical_text,'R26'||l.family_id)>0) THEN 1 ELSE 0 END,f.created_at DESC,CASE WHEN a.val_n>0 THEN 1.0*a.val_k/a.val_n ELSE -1 END DESC,a.policy_hash",new String[]{abi})){while(c.moveToNext()){
+             budget.checkpointOrYield();ModelGenomeSU2 g=ModelGenomeSU2.parse(c.getString(1));if(StructuralProposalR26.control(g)||!g.sink||!g.key().equals(c.getString(0))||!g.legalReadoutR26())continue;String family=ShadowAdmissionR26.family(g);if(family.isEmpty()||!ShadowAdmissionR26.canAdmit(store.readable(),family))continue;
++            if(!ModelStoreSU2.shadowIdentityAvailableR21(store.readable(),g,c.getString(6),c.getLong(5))){
++                claims.get().reason("R26_SHADOW_ORIGINAL_BIRTH_CONFLICT_OR_RETIRED");continue;
++            }
+             LiveStateR26 state=LiveStateR26.decode(c.getString(1),CheckpointArtifactsR26.resolve(store,c.getBlob(2)),c.getString(3));if(state.samples()<128)continue;byte[] sourceBytes=c.getBlob(7);if(!LiveStateR26.hash(sourceBytes).equals(c.getString(9))){claims.get().reason("PUBLICATION_SNAPSHOT_HASH_MISMATCH");continue;}FoundryCampaignR26.Snapshot source=FoundryCampaignR26.Snapshot.decode(sourceBytes);boolean birthBound=true;for(ModelGenomeSU2.Member member:g.members)birthBound&=c.getString(9).equals(member.params.get("_birth_snapshot"))&&Long.toString(source.through).equals(member.params.get("_birth_through"));if(state.samples()!=source.draws.length||c.getInt(8)!=source.draws.length||source.through!=c.getLong(5)||!birthBound){claims.get().reason("PUBLICATION_INCOMPLETE_BOOTSTRAP_OR_BINDING");continue;}
+             Row r=new Row();r.policy=g.key();r.text=g.text();r.state=c.getBlob(2);r.hash=c.getString(3);r.checkpoint=c.getString(4);r.through=c.getLong(5);r.genesis=source.ordinal[0];r.born=r.through+1;r.family=family;prepared=r;through=r.through;campaign=c.getString(6);snapshotHash=c.getString(9);snapshotSamples=source.draws.length;break;
+         }}
+@@ -33,7 +36,8 @@
+             if(!ShadowAdmissionR26.canAdmit(db,r.family))return 0L;
+             try(Cursor c=db.rawQuery("SELECT 1 FROM r26_candidate a JOIN r26_foundry f ON f.campaign_id=a.campaign_id WHERE a.campaign_id=? AND a.policy_hash=? AND a.state_hash=? AND a.checkpoint_hash=? AND a.status='DONE' AND f.status IN ('RUNNING','DONE') AND f.numerical_abi=? AND f.source_through=? AND f.snapshot_hash=? AND a.cursor=? AND length(f.snapshot)>0",new String[]{birthCampaign,r.policy,r.hash,r.checkpoint,abi,String.valueOf(sourceThrough),sourceHash,String.valueOf(sourceSamples)})){if(!c.moveToFirst())throw new IllegalStateException("R26_PUBLICATION_CAS");}
+             db.execSQL("INSERT INTO r26_live_model(policy_hash,canonical_text,state,state_hash,checkpoint_hash,parent_hash,through_ordinal,genesis_ordinal,born_ordinal,updated_at,family_id) VALUES(?,?,?,?,?,'',?,?,?,?,?)",new Object[]{r.policy,r.text,r.state,r.hash,r.checkpoint,r.through,r.genesis,r.born,now,r.family});
+-            ModelGenomeSU2 g=ModelGenomeSU2.parse(r.text);ModelEvolutionSU2.Ranked ranked=new ModelEvolutionSU2.Ranked(g,"R26_LIVE","","SHADOW ONLY UNTIL NEW FUTURE QUALIFICATION");ModelStoreSU2.saveGenome(db,ranked,birthCampaign,sourceThrough,0,0,"RESEARCH",now);db.execSQL("UPDATE su2_model_genome SET origin_op='R26_LIVE' WHERE genome_key=?",new Object[]{r.policy});ModelStoreSU2.joinLeague(db,"SU2:"+r.policy,"SU2",r.family+"·R26未来影子·待资格",r.policy,r.born);CertificateSU2.preregister(db,r.policy,r.born);String parent="";try(Cursor origin=db.rawQuery("SELECT parent FROM r26_candidate WHERE campaign_id=? AND policy_hash=?",new String[]{birthCampaign,r.policy})){if(origin.moveToFirst()&&!origin.isNull(0))parent=origin.getString(0);}ShadowAdmissionR26.register(db,r.policy,r.family,r.born,parent);return 1L;});
++            ModelGenomeSU2 g=ModelGenomeSU2.parse(r.text);ModelStoreSU2.recordShadowGenomeR21(db,g,birthCampaign,sourceThrough,now);
++            ModelStoreSU2.joinLeague(db,"SU2:"+r.policy,"SU2",r.family+"·R26未来影子·待资格",r.policy,r.born);CertificateSU2.preregister(db,r.policy,r.born);String parent="";try(Cursor origin=db.rawQuery("SELECT parent FROM r26_candidate WHERE campaign_id=? AND policy_hash=?",new String[]{birthCampaign,r.policy})){if(origin.moveToFirst()&&!origin.isNull(0))parent=origin.getString(0);}ShadowAdmissionR26.register(db,r.policy,r.family,r.born,parent);return 1L;});
+     }
+     public static long trainOne(DbStore store,Supplier<RuntimeCoordinatorR26.Claim> claims,BudgetTokenSU1 budget)throws IOException{
+         Models.Draw latest=store.getLatestDraw();if(latest==null)return 0;long latestOrdinal=TargetIssueResolver.sequenceOrdinalSU1(latest.issue);
+--- a/app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelStoreSU2.java
++++ b/app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelStoreSU2.java
+@@ -20,6 +20,23 @@
+         writer(db);PolicyIdentityLedgerR26.record(db,c.text(),c.key());
+         db.execSQL("INSERT OR IGNORE INTO su2_model_genome(genome_key,canonical_text,formula,tier,origin_op,parent_key,repair_note,born_campaign,born_sequence,dev_fitness,val_fitness,state,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+             new Object[]{c.key(), c.text(), c.formula(), tier, "COMMITTEE", null, "", campaign, seq, null, judge, "LEAGUE", now});
++    }
++
++    // Installing a live shadow transfers ownership, never a numerical result.
++    static boolean shadowIdentityAvailableR21(SQLiteDatabase db,ModelGenomeSU2 g,String campaign,long seq) {
++        return !exists(db,"SELECT 1 FROM su2_model_genome WHERE genome_key=? AND (canonical_text<>? OR born_campaign<>? OR born_sequence<>? OR state='RETIRED' OR origin_op='INCUMBENT')",
++                g.key(),g.text(),campaign,Long.toString(seq));
++    }
++    static void recordShadowGenomeR21(SQLiteDatabase db,ModelGenomeSU2 g,String campaign,long seq,long now) {
++        writer(db);
++        if(!shadowIdentityAvailableR21(db,g,campaign,seq))throw new IllegalStateException("R26_SHADOW_BIRTH_CAS");
++        PolicyIdentityLedgerR26.record(db,g.text(),g.key());
++        db.execSQL("INSERT OR IGNORE INTO su2_model_genome(genome_key,canonical_text,formula,tier,origin_op,parent_key,repair_note,born_campaign,born_sequence,dev_fitness,val_fitness,state,created_at) VALUES(?,?,?,?,'R26_LIVE',NULL,'SHADOW ONLY UNTIL NEW FUTURE QUALIFICATION',?,?,NULL,NULL,'RESEARCH',?)",
++                new Object[]{g.key(),g.text(),g.formula(),ModelEvolutionSU2.tierOf(g),campaign,seq,now});
++        db.execSQL("UPDATE su2_model_genome SET origin_op='R26_LIVE' WHERE genome_key=? AND canonical_text=? AND born_campaign=? AND born_sequence=? AND state<>'RETIRED' AND origin_op<>'INCUMBENT'",
++                new Object[]{g.key(),g.text(),campaign,seq});
++        if(!exists(db,"SELECT 1 FROM su2_model_genome WHERE genome_key=? AND canonical_text=? AND born_campaign=? AND born_sequence=? AND state<>'RETIRED' AND origin_op='R26_LIVE'",
++                g.key(),g.text(),campaign,Long.toString(seq)))throw new IllegalStateException("R26_SHADOW_BIRTH_NOT_RECORDED");
+     }
+
+     public static void saveGenome(SQLiteDatabase db, ModelEvolutionSU2.Ranked r, String campaign, long seq, double dev, double val, String state, long now) {

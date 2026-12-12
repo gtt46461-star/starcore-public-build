@@ -1,0 +1,53 @@
+{
+  "after": "094b54033125450fdc7379dbe14f6c1a23bc697d",
+  "before": "e4753ca48a9fd1971557de4211a6081e97617387",
+  "files": {
+    "app/build/generated/r967/semantic_manifest.json": {
+      "after": "eb053c2b7444d268a9c65248fcc6ebb54750c2be0b2aba75b24b844139ebfa81",
+      "before": "2d0774d69a2103a87bec2c32a24a552ec1978703c09d2fe5846da56553ea9e14",
+      "group": "binding"
+    },
+    "app/build/generated/source/r967/com/ethk3/novaonepro/ResearchSemanticsGeneratedR967.java": {
+      "after": "673b46fdd7b5d2bbf61ce124447d6c723f22317871dc465309715825af1b58d2",
+      "before": "0646d94b2cb37429313da99aeb022640f4f6ed2d0f65c7b35ff89053035e0db9",
+      "group": "binding"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ColdRebirthR34.java": {
+      "after": "0315093865dda177fe2f2181bae55478d5e52e47dab92ea407ce7d9f0eba5def",
+      "before": "aa448edf11f7415c1879969540dab07cb2adbf37d47e6c4b5db36eee7b683060",
+      "group": "consumer"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ImprovementStoreR31.java": {
+      "after": "20261ed50b70cacccade3abd50a6daf762b4670212cefc68d3770de1787343e5",
+      "before": "750f79d098b2b13219d930436c196b7ce91556fafcafb34e232963b1ba09b9a4",
+      "group": "gen"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/LivePoolR26.java": {
+      "after": "59c80906fc2366b494f395fe556e2b22e97816930f29a47f0a346ba40b083610",
+      "before": "ef2cdf733b5f40b08bd7099a5c106b77360a58414bf3330bc235e6f056c4a0c6",
+      "group": "consumer"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java": {
+      "after": "f9234b70b7bf20296a2b27d311512f7a878603ac09da4fcf8965534b439eb5b4",
+      "before": "a2467ae97f3353824eddc508b9af0fd032d22e1174926bc122deafbcdc91397f",
+      "group": "gen"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelStoreSU2.java": {
+      "after": "f98f95b17ab151e50c32044e3f93c1980eba82fb25b6d091981a3d80855298ce",
+      "before": "fbe0d2073681337507713aad1d903269820dae1ecfc8fb531806569609c234d2",
+      "group": "consumer"
+    },
+    "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java": {
+      "after": "0da7c0a100eb4e1d1c74326722c881dc81cf65fefdca8ae2ce5cf18684dd2fba",
+      "before": "688904a5a9fd7c7afdc3e25e94a896b6653ea0dcc1b3c701adde84a770b7e078",
+      "group": "gen"
+    },
+    "release/r82_training_invalidation.json": {
+      "after": "dd4ed978af49aa4c1a54851b6e3d842833988f21251cbc53667e0e6dd4b52d2e",
+      "before": "7987df6e588dc968090c7cd7bf8049b5fd2473910debdad2594d2ae3023faa21",
+      "group": "binding"
+    }
+  },
+  "oldRule": "5a07b83125f6030fa119718386e3972e08ad5a58fc68f5f8e053f0c05359c532",
+  "rule": "6c96472fc1a1e0793b7d1a83d100775c46a5b8a193f1a57c25b443168eb87fe6"
+}

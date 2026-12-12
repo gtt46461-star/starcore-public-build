@@ -1,0 +1,605 @@
+{
+  "scope": "R908_STATIC_AND_SYNTHETIC_PROBES_ONLY",
+  "snapshots": {
+    "125": {
+      "selected": {
+        "036321b4": {
+          "dead": 44,
+          "definitions": [
+            [
+              48,
+              "SOFTSIGN"
+            ]
+          ],
+          "directOutcomeSlots": [
+            "G2",
+            "G3",
+            "G5",
+            "G7",
+            "S2",
+            "S3"
+          ],
+          "grade": true,
+          "lessThanTwoCurrent": true,
+          "live": [
+            43,
+            44,
+            46,
+            48
+          ],
+          "noCurrentFeature": true,
+          "noInstruction": false,
+          "noMemory": true,
+          "noOutcomePath": true,
+          "noOutcomeWrite": false,
+          "noVariable": true,
+          "outputReassigned": false,
+          "outputRegister": 15,
+          "probeFeedbackChangesScore": false,
+          "probeFeedbackChangesState": true,
+          "probeVaries": false,
+          "scoreLength": 48,
+          "sources": [],
+          "structuralMinimum": false
+        },
+        "19a211fb": {
+          "dead": 19,
+          "definitions": [
+            [
+              1,
+              "LOAD_X"
+            ],
+            [
+              24,
+              "ADD"
+            ]
+          ],
+          "directOutcomeSlots": [
+            "G7",
+            "S2",
+            "S3"
+          ],
+          "grade": true,
+          "lessThanTwoCurrent": true,
+          "live": [
+            1,
+            3,
+            4,
+            11,
+            16,
+            17,
+            18,
+            22,
+            24
+          ],
+          "noCurrentFeature": false,
+          "noInstruction": false,
+          "noMemory": false,
+          "noOutcomePath": true,
+          "noOutcomeWrite": false,
+          "noVariable": false,
+          "outputReassigned": true,
+          "outputRegister": 0,
+          "probeFeedbackChangesScore": false,
+          "probeFeedbackChangesState": true,
+          "probeVaries": false,
+          "scoreLength": 28,
+          "sources": [
+            "G4",
+            "S4",
+            "S7",
+            "X5"
+          ],
+          "structuralMinimum": false
+        },
+        "2b54224e": {
+          "dead": 20,
+          "definitions": [
+            [
+              1,
+              "LOAD_X"
+            ],
+            [
+              24,
+              "ADD"
+            ]
+          ],
+          "directOutcomeSlots": [
+            "G7",
+            "S2",
+            "S3"
+          ],
+          "grade": true,
+          "lessThanTwoCurrent": true,
+          "live": [
+            1,
+            3,
+            4,
+            11,
+            16,
+            17,
+            18,
+            22,
+            24
+          ],
+          "noCurrentFeature": false,
+          "noInstruction": false,
+          "noMemory": false,
+          "noOutcomePath": true,
+          "noOutcomeWrite": false,
+          "noVariable": false,
+          "outputReassigned": true,
+          "outputRegister": 0,
+          "probeFeedbackChangesScore": false,
+          "probeFeedbackChangesState": true,
+          "probeVaries": false,
+          "scoreLength": 29,
+          "sources": [
+            "G4",
+            "S4",
+            "S7",
+            "X5"
+          ],
+          "structuralMinimum": false
+        },
+        "6621f4f9": {
+          "dead": 16,
+          "definitions": [
+            [
+              4,
+              "LOAD_G"
+            ],
+            [
+              15,
+              "LOAD_G"
+            ],
+            [
+              17,
+              "CLIP01"
+            ]
+          ],
+          "directOutcomeSlots": [
+            "G5",
+            "S3",
+            "S4"
+          ],
+          "grade": true,
+          "lessThanTwoCurrent": true,
+          "live": [
+            17
+          ],
+          "noCurrentFeature": true,
+          "noInstruction": false,
+          "noMemory": true,
+          "noOutcomePath": true,
+          "noOutcomeWrite": false,
+          "noVariable": true,
+          "outputReassigned": true,
+          "outputRegister": 3,
+          "probeFeedbackChangesScore": false,
+          "probeFeedbackChangesState": true,
+          "probeVaries": false,
+          "scoreLength": 17,
+          "sources": [],
+          "structuralMinimum": false
+        },
+        "b926b33b": {
+          "dead": 17,
+          "definitions": [
+            [
+              8,
+              "MIX"
+            ],
+            [
+              17,
+              "MIX"
+            ],
+            [
+              26,
+              "CLIP01"
+            ]
+          ],
+          "directOutcomeSlots": [
+            "G7",
+            "S3"
+          ],
+          "grade": true,
+          "lessThanTwoCurrent": true,
+          "live": [
+            1,
+            3,
+            4,
+            10,
+            12,
+            15,
+            16,
+            17,
+            23,
+            26
+          ],
+          "noCurrentFeature": false,
+          "noInstruction": false,
+          "noMemory": false,
+          "noOutcomePath": true,
+          "noOutcomeWrite": false,
+          "noVariable": false,
+          "outputReassigned": true,
+          "outputRegister": 7,
+          "probeFeedbackChangesScore": false,
+          "probeFeedbackChangesState": true,
+          "probeVaries": false,
+          "scoreLength": 27,
+          "sources": [
+            "G0",
+            "G4",
+            "S4",
+            "S7",
+            "X5"
+          ],
+          "structuralMinimum": false
+        },
+        "f70133a2": {
+          "dead": 20,
+          "definitions": [
+            [
+              24,
+              "ADD"
+            ]
+          ],
+          "directOutcomeSlots": [
+            "S3",
+            "S6"
+          ],
+          "grade": true,
+          "lessThanTwoCurrent": true,
+          "live": [
+            3,
+            4,
+            11,
+            16,
+            17,
+            18,
+            22,
+            24
+          ],
+          "noCurrentFeature": true,
+          "noInstruction": false,
+          "noMemory": false,
+          "noOutcomePath": true,
+          "noOutcomeWrite": false,
+          "noVariable": false,
+          "outputReassigned": false,
+          "outputRegister": 0,
+          "probeFeedbackChangesScore": false,
+          "probeFeedbackChangesState": true,
+          "probeVaries": false,
+          "scoreLength": 28,
+          "sources": [
+            "G4",
+            "S4",
+            "S7"
+          ],
+          "structuralMinimum": false
+        }
+      },
+      "summary": {
+        "dead": 2629,
+        "grade": 125,
+        "gradeWithoutPath": 89,
+        "lessThanTwoCurrent": 58,
+        "noCurrentFeature": 31,
+        "noInstruction": 6,
+        "noMemory": 31,
+        "noOutcomePath": 89,
+        "noOutcomeWrite": 1,
+        "noVariable": 26,
+        "outputReassigned": 97,
+        "scoreLength": 4088,
+        "scoreSplit": 32,
+        "stateSplit": 124,
+        "structuralMinimum": 25,
+        "varyingProbe": 80
+      }
+    },
+    "153": {
+      "selected": {
+        "036321b4": {
+          "dead": 44,
+          "definitions": [
+            [
+              48,
+              "SOFTSIGN"
+            ]
+          ],
+          "directOutcomeSlots": [
+            "G2",
+            "G3",
+            "G5",
+            "G7",
+            "S2",
+            "S3"
+          ],
+          "grade": true,
+          "lessThanTwoCurrent": true,
+          "live": [
+            43,
+            44,
+            46,
+            48
+          ],
+          "noCurrentFeature": true,
+          "noInstruction": false,
+          "noMemory": true,
+          "noOutcomePath": true,
+          "noOutcomeWrite": false,
+          "noVariable": true,
+          "outputReassigned": false,
+          "outputRegister": 15,
+          "probeFeedbackChangesScore": false,
+          "probeFeedbackChangesState": true,
+          "probeVaries": false,
+          "scoreLength": 48,
+          "sources": [],
+          "structuralMinimum": false
+        },
+        "19a211fb": {
+          "dead": 19,
+          "definitions": [
+            [
+              1,
+              "LOAD_X"
+            ],
+            [
+              24,
+              "ADD"
+            ]
+          ],
+          "directOutcomeSlots": [
+            "G7",
+            "S2",
+            "S3"
+          ],
+          "grade": true,
+          "lessThanTwoCurrent": true,
+          "live": [
+            1,
+            3,
+            4,
+            11,
+            16,
+            17,
+            18,
+            22,
+            24
+          ],
+          "noCurrentFeature": false,
+          "noInstruction": false,
+          "noMemory": false,
+          "noOutcomePath": true,
+          "noOutcomeWrite": false,
+          "noVariable": false,
+          "outputReassigned": true,
+          "outputRegister": 0,
+          "probeFeedbackChangesScore": false,
+          "probeFeedbackChangesState": true,
+          "probeVaries": false,
+          "scoreLength": 28,
+          "sources": [
+            "G4",
+            "S4",
+            "S7",
+            "X5"
+          ],
+          "structuralMinimum": false
+        },
+        "2b54224e": {
+          "dead": 20,
+          "definitions": [
+            [
+              1,
+              "LOAD_X"
+            ],
+            [
+              24,
+              "ADD"
+            ]
+          ],
+          "directOutcomeSlots": [
+            "G7",
+            "S2",
+            "S3"
+          ],
+          "grade": true,
+          "lessThanTwoCurrent": true,
+          "live": [
+            1,
+            3,
+            4,
+            11,
+            16,
+            17,
+            18,
+            22,
+            24
+          ],
+          "noCurrentFeature": false,
+          "noInstruction": false,
+          "noMemory": false,
+          "noOutcomePath": true,
+          "noOutcomeWrite": false,
+          "noVariable": false,
+          "outputReassigned": true,
+          "outputRegister": 0,
+          "probeFeedbackChangesScore": false,
+          "probeFeedbackChangesState": true,
+          "probeVaries": false,
+          "scoreLength": 29,
+          "sources": [
+            "G4",
+            "S4",
+            "S7",
+            "X5"
+          ],
+          "structuralMinimum": false
+        },
+        "6621f4f9": {
+          "dead": 16,
+          "definitions": [
+            [
+              4,
+              "LOAD_G"
+            ],
+            [
+              15,
+              "LOAD_G"
+            ],
+            [
+              17,
+              "CLIP01"
+            ]
+          ],
+          "directOutcomeSlots": [
+            "G5",
+            "S3",
+            "S4"
+          ],
+          "grade": true,
+          "lessThanTwoCurrent": true,
+          "live": [
+            17
+          ],
+          "noCurrentFeature": true,
+          "noInstruction": false,
+          "noMemory": true,
+          "noOutcomePath": true,
+          "noOutcomeWrite": false,
+          "noVariable": true,
+          "outputReassigned": true,
+          "outputRegister": 3,
+          "probeFeedbackChangesScore": false,
+          "probeFeedbackChangesState": true,
+          "probeVaries": false,
+          "scoreLength": 17,
+          "sources": [],
+          "structuralMinimum": false
+        },
+        "b926b33b": {
+          "dead": 17,
+          "definitions": [
+            [
+              8,
+              "MIX"
+            ],
+            [
+              17,
+              "MIX"
+            ],
+            [
+              26,
+              "CLIP01"
+            ]
+          ],
+          "directOutcomeSlots": [
+            "G7",
+            "S3"
+          ],
+          "grade": true,
+          "lessThanTwoCurrent": true,
+          "live": [
+            1,
+            3,
+            4,
+            10,
+            12,
+            15,
+            16,
+            17,
+            23,
+            26
+          ],
+          "noCurrentFeature": false,
+          "noInstruction": false,
+          "noMemory": false,
+          "noOutcomePath": true,
+          "noOutcomeWrite": false,
+          "noVariable": false,
+          "outputReassigned": true,
+          "outputRegister": 7,
+          "probeFeedbackChangesScore": false,
+          "probeFeedbackChangesState": true,
+          "probeVaries": false,
+          "scoreLength": 27,
+          "sources": [
+            "G0",
+            "G4",
+            "S4",
+            "S7",
+            "X5"
+          ],
+          "structuralMinimum": false
+        },
+        "f70133a2": {
+          "dead": 20,
+          "definitions": [
+            [
+              24,
+              "ADD"
+            ]
+          ],
+          "directOutcomeSlots": [
+            "S3",
+            "S6"
+          ],
+          "grade": true,
+          "lessThanTwoCurrent": true,
+          "live": [
+            3,
+            4,
+            11,
+            16,
+            17,
+            18,
+            22,
+            24
+          ],
+          "noCurrentFeature": true,
+          "noInstruction": false,
+          "noMemory": false,
+          "noOutcomePath": true,
+          "noOutcomeWrite": false,
+          "noVariable": false,
+          "outputReassigned": false,
+          "outputRegister": 0,
+          "probeFeedbackChangesScore": false,
+          "probeFeedbackChangesState": true,
+          "probeVaries": false,
+          "scoreLength": 28,
+          "sources": [
+            "G4",
+            "S4",
+            "S7"
+          ],
+          "structuralMinimum": false
+        }
+      },
+      "summary": {
+        "dead": 2989,
+        "grade": 153,
+        "gradeWithoutPath": 113,
+        "lessThanTwoCurrent": 79,
+        "noCurrentFeature": 44,
+        "noInstruction": 15,
+        "noMemory": 45,
+        "noOutcomePath": 113,
+        "noOutcomeWrite": 1,
+        "noVariable": 36,
+        "outputReassigned": 109,
+        "scoreLength": 4583,
+        "scoreSplit": 36,
+        "stateSplit": 152,
+        "structuralMinimum": 29,
+        "varyingProbe": 92
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+--- a/app/src/main/java/com/ethk3/novaonepro/strategyv2/ColdRebirthR34.java
++++ b/app/src/main/java/com/ethk3/novaonepro/strategyv2/ColdRebirthR34.java
+@@ -99,6 +99,14 @@
+         if(WarmModelSeedR26.has(next)||next.key().equals(p.id))throw new IllegalArgumentException("R34_REBIRTH_NOT_FRESH");
+         return next;
+     }
++    // A frozen bootstrap cannot acquire extra rows after its registration.
++    // Reserve the LivePoolR26 minimum only for a direct R26 shadow prospect.
++    // No change to ordinary development, expert or warm continuation contracts.
++    static void requireDirectShadowWindowR21(ModelGenomeSU2 child,int rows)throws IOException {
++        if(rows<128 && child.sink && child.legalReadoutR26()
++                && !StructuralProposalR26.control(child) && !ShadowAdmissionR26.family(child).isEmpty())
++            throw new IOException("R34_COLD_WAIT_128_DIRECT_SHADOW_BOOTSTRAP");
++    }
+     private static Prepared prepare(DbStore store,Parent parent,String abi,BudgetTokenSU1 budget)throws Exception {
+         Prepared p=new Prepared();p.parent=parent;p.targetAbi=abi;p.now=System.currentTimeMillis();
+         ColdRebirthContractR34.requireParentIdentity(parent.abi,parent.exposure,parent.cursor,parent.stateHash,parent.checkpoint);
+@@ -118,7 +126,9 @@
+         ColdRebirthContractR34.requireSnapshot(source.draws.length,p.snapshot.length,p.first,p.through,parent.exposure);
+         p.snapshotHash=LiveStateR26.hash(p.snapshot);p.campaign=ColdRebirthContractR34.campaign(parent.key,abi,p.snapshotHash);
+         if(parent.kind.equals("CANDIDATE")) {
+-            ModelGenomeSU2 next=coldGenome(parent,abi,p.snapshotHash,p.through);p.child=next.key();p.text=next.text();
++            ModelGenomeSU2 next=coldGenome(parent,abi,p.snapshotHash,p.through);
++            requireDirectShadowWindowR21(next,source.draws.length);
++            p.child=next.key();p.text=next.text();
+             p.identity=PolicyIdentityLedgerR26.prepare(p.text,p.child);p.structure=StructuralProposalR26.structure(next);p.sourceStatus="RUNNING";
+         } else {
+             ExpertExperimentR26.Spec spec=ExpertExperimentR26.spec(parent.expert);

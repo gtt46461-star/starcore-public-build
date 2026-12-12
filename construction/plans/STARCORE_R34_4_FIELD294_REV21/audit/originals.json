@@ -1,0 +1,272 @@
+{
+  "archives": {
+    "0a0f": {
+      "commit": "ab2695b1b7e764fe4fd057183d2007f35a720a63",
+      "inner": "1e9f34315a8e01cffeb00032775c50edd6a1132f424968e760ec9a7e0bd0deba",
+      "members": 56,
+      "outer": "e67f3aa15c0d22f0934344b1c38962d992e042d41f8ad79f2c639775135df981",
+      "report": "34673f447f588ef13e68fb577788c1ec7958d75e09d14b34c711de3785578675"
+    },
+    "173": {
+      "commit": "4d1de9d83692635b5c5ce39144fece1c8a31c8ac",
+      "inner": "5263b9168a990b6b062697e20638bbcc8a21150d0e080219d3e9d78e5b55a49d",
+      "members": 68,
+      "outer": "3fb241b3181dccd4d149cf91471d86532919f77d943847ff8ce348cce5ec4d86",
+      "report": "7368834dfa2709d66febc1982a4c796b384a4aa60cb4e81a3060b6cd3ba36a0d"
+    },
+    "211": {
+      "commit": "5c7f1b36eaee6036df280e85835bb0fb4ce0b40d",
+      "inner": "7a1bfecfb1499e511d1dabf7d01bc70d291464da07d17433f477672faae73f94",
+      "members": 57,
+      "outer": "e0e3ffdb5a58a33175d6ee305d788bfaea3bd6186495c1828a0e1edddb6112b0",
+      "report": "8ed303d2f875e0ebcf1c46221906b5157c8ccf9fd40836e83aa722af9880e29f"
+    },
+    "870c": {
+      "commit": "273641e838e0b8dd842b42a67a674e184942a30a",
+      "inner": "bd04b0d712bf52fa9e169b9b508e33b3b5948f8253972ac3acdf0b286bc6871f",
+      "members": 49,
+      "outer": "217bea3e9070e08dcc562be1602cd4f1c3c2aad7b9f675469955cc13b023496e",
+      "report": "30b11af516a61c4f68a3a0b553bc6de6eee1a04b4bd8618435bffe5900ce867f"
+    },
+    "89d1": {
+      "commit": "273641e838e0b8dd842b42a67a674e184942a30a",
+      "inner": "150cb65e304692d08911f0fa71c649231e0112790b339a28a8cc66893ca766ee",
+      "members": 52,
+      "outer": "a9e1b01fd620918ba3c455cb0073fe6b5f5c76358f61a8eefb1072455b01e930",
+      "report": "058ba68db0905354d8cbd204c4d9771e75ddcc44a074ebec8aad73b1fdb567d1"
+    },
+    "9325": {
+      "commit": "5562f9b19aa09f9f7d9e69ca085db56c537967fc",
+      "inner": "49cb7b11d15da5b5d6c5d2e73d47310d3e3fc895fb698e58f28571c5080196a0",
+      "members": 53,
+      "outer": "2b984d2b249f54e4363f7c02c5d2470e7b9393e6f3994b24e25bcead3e44c37d",
+      "report": "dc4804241b76e8e2c29886071a92808d1b8f04f0b212ff731956e462876499d6"
+    },
+    "fabe": {
+      "commit": "273641e838e0b8dd842b42a67a674e184942a30a",
+      "inner": "7ec9cbe877d4dc47ffd29a117ed05d9c0f6f18c39808eb2810f872f8e30854c6",
+      "members": 52,
+      "outer": "8a3eedd03b53693266f8a8744fc7b7e59b326c575d5f84c5741e4148ca26d0d2",
+      "report": "7cbf091c71b92af5fd773428b3137bce040e807f918db05561aab95e6f6bcd0b"
+    }
+  },
+  "commit": "850cca8100e404f0871d794d5a035bab82856e7e",
+  "sources": [
+    {
+      "bytes": 19373875,
+      "git": "53cb8affb2dc92a228fee6427650b5bfa43a31a5",
+      "path": "construction/plans/STARCORE_R34_3_REPAIR_20261126/report/ORIGINAL_DIAGNOSTIC_173.zip",
+      "sha256": "3fb241b3181dccd4d149cf91471d86532919f77d943847ff8ce348cce5ec4d86"
+    },
+    {
+      "bytes": 15521019,
+      "git": "a842612b388843748bd022ac9227ce6f983da38f",
+      "path": "construction/evidence/STARCORE_R34_20261123/raw/STARCORE-870cd99f75df4acdcdc2beb7da9b6cf9b789c3d8093.zip",
+      "sha256": "217bea3e9070e08dcc562be1602cd4f1c3c2aad7b9f675469955cc13b023496e"
+    },
+    {
+      "bytes": 15755363,
+      "git": "e8ba4c2fcebe81370023c63337331b834dd029b8",
+      "path": "construction/evidence/STARCORE_R34_20261123/raw/STARCORE-89d1cac2cb8584b156b12f7a2ce87904c0609dcbe05.zip",
+      "sha256": "a9e1b01fd620918ba3c455cb0073fe6b5f5c76358f61a8eefb1072455b01e930"
+    },
+    {
+      "bytes": 11516707,
+      "git": "78019bc878bfc95dbe760d60133965755ba5f98f",
+      "path": "construction/evidence/STARCORE_R34_1_20261124/raw/STARCORE-9325298a3e033715226cf1126404c5a5273a6928f88.zip",
+      "sha256": "2b984d2b249f54e4363f7c02c5d2470e7b9393e6f3994b24e25bcead3e44c37d"
+    },
+    {
+      "bytes": 15808725,
+      "git": "04f0475ee7496192a6fd06414f4af662b8f74adc",
+      "path": "construction/evidence/STARCORE_R34_20261123/raw/STARCORE-fabedd03aa2cfca6287b650987712825d2b6be609a5.zip",
+      "sha256": "8a3eedd03b53693266f8a8744fc7b7e59b326c575d5f84c5741e4148ca26d0d2"
+    },
+    {
+      "bytes": 1047,
+      "git": "9f6521bd5fd3ac71307d98c97fb9c4606ea978b5",
+      "path": "construction/evidence/STARCORE_REPORT_20261127_0a0f960b/REPORT_MANIFEST.json",
+      "sha256": "96f27a63c346012d5b0d7db9c63d63b6024fc7f815ee4f1e05df1f78c89da70c"
+    },
+    {
+      "bytes": 9742242,
+      "git": "b6ebdfec44ba034267ec62ff41d6324ca1eee012",
+      "path": "construction/evidence/STARCORE_REPORT_20261127_0a0f960b/raw/STARCORE-0a0f960b3e7e03c93806dcdc5c5fd49282eef1a2f7b.zip.part001",
+      "sha256": "7e8578f22877c37f68d21737158785cab5ed6a18b53837b07a4114e5f0af927b"
+    },
+    {
+      "bytes": 9742242,
+      "git": "419a44e1c9b2c038cb6c65d8c3774f102c7e1c15",
+      "path": "construction/evidence/STARCORE_REPORT_20261127_0a0f960b/raw/STARCORE-0a0f960b3e7e03c93806dcdc5c5fd49282eef1a2f7b.zip.part002",
+      "sha256": "87d203de0c73765a7d518eda00a074dccc5cebc289b108deb2f9313ef22ba673"
+    },
+    {
+      "bytes": 6876,
+      "git": "ee7d2ce65cf64d3e16d20876809ca98d5cdfeae4",
+      "path": "construction/packages/STARCORE_R34_4_211_20261128/PACKAGE_PARTS.json",
+      "sha256": "513d1e6fb1897b45df15f59616b5b15e26e6bc04e483393640589d157386b43d"
+    },
+    {
+      "bytes": 786432,
+      "git": "99d07ad95d57aa6dce7d8e2e2c84583f4c81cc9b",
+      "path": "construction/packages/STARCORE_R34_4_211_20261128/parts/part-0001.bin",
+      "sha256": "d926290aecc2bf65d7b1e20d14f1015f9f4d08503692f4c61c1861c661c908dc"
+    },
+    {
+      "bytes": 786432,
+      "git": "05a341043dbd86c036cf06bb743bb0eb05bd3ca7",
+      "path": "construction/packages/STARCORE_R34_4_211_20261128/parts/part-0002.bin",
+      "sha256": "f1bf4c0c65e2bc527bc84e033d0d4441df1f446fe6b247f88707729c586fe8d2"
+    },
+    {
+      "bytes": 786432,
+      "git": "afa312875afe26be90bcf6f06c29bbe91339b33f",
+      "path": "construction/packages/STARCORE_R34_4_211_20261128/parts/part-0003.bin",
+      "sha256": "b832334cf28741459ed5e0ef0624b04e456d5a556f5cdfa0ad62fbfb8d19d8fe"
+    },
+    {
+      "bytes": 786432,
+      "git": "96dcb67ef6a415e1c4b52f5c1c672c31b3021eac",
+      "path": "construction/packages/STARCORE_R34_4_211_20261128/parts/part-0004.bin",
+      "sha256": "2390f1564b84b2f0d33d7a9df1ee93a2f5abef314bb12e17dfc6d6afa44c663a"
+    },
+    {
+      "bytes": 786432,
+      "git": "066e17760c18d9d75057692613275205e11ec8b2",
+      "path": "construction/packages/STARCORE_R34_4_211_20261128/parts/part-0005.bin",
+      "sha256": "13c756bd54ca2f61fe07ccf29b6ef94afc111b2a2dad643c2cbcb7ff3dd6d137"
+    },
+    {
+      "bytes": 786432,
+      "git": "7b73303f6d4d37a2026e18fabf808281a036ef78",
+      "path": "construction/packages/STARCORE_R34_4_211_20261128/parts/part-0006.bin",
+      "sha256": "c505c955dcbf362d22c1593d358cc324232d0d50c9ef10c4dfdfe456e8ffe3b8"
+    },
+    {
+      "bytes": 786432,
+      "git": "96303d5dc3b1d9f18a4dc287aa65c423a39bb9fb",
+      "path": "construction/packages/STARCORE_R34_4_211_20261128/parts/part-0007.bin",
+      "sha256": "0489ab106837cdd66cf14208ecda3cf22fdea65e4d57d6f095bc2b2cb4d22f30"
+    },
+    {
+      "bytes": 786432,
+      "git": "c0fcd2205c1a850cca2e6598784aea88b0d2b186",
+      "path": "construction/packages/STARCORE_R34_4_211_20261128/parts/part-0008.bin",
+      "sha256": "02d3454c709e39903123eef2d4138d9752a9cc638dcac6e9ebcfd2bdaa3e268e"
+    },
+    {
+      "bytes": 786432,
+      "git": "f6dc5f4e9bb789b3fb98616a9e966f0833ed35b3",
+      "path": "construction/packages/STARCORE_R34_4_211_20261128/parts/part-0009.bin",
+      "sha256": "0d98e76b0856743b8335b03b3b44fe619eeb8251c0ca838af289786469844c27"
+    },
+    {
+      "bytes": 786432,
+      "git": "6a61e785f2619bf38e4d894dcb341146fe37bf74",
+      "path": "construction/packages/STARCORE_R34_4_211_20261128/parts/part-0010.bin",
+      "sha256": "e88be6fd7a2fd52a9aee41dad84674dd0bd8561a388370f4997430ff9b491899"
+    },
+    {
+      "bytes": 786432,
+      "git": "c5dc9335f396b878e32dc789d89636920e0971b9",
+      "path": "construction/packages/STARCORE_R34_4_211_20261128/parts/part-0011.bin",
+      "sha256": "ad3bc655472050a3ba859036f939e19d9fa112982a4c57dd0f98ea5aacc4ae68"
+    },
+    {
+      "bytes": 786432,
+      "git": "b58ddf389306875cce5763cd7fb1d0614f2cd567",
+      "path": "construction/packages/STARCORE_R34_4_211_20261128/parts/part-0012.bin",
+      "sha256": "c0ec84d500a86be788c7778e472e263f449f933bb4a9e32229a2c641a18fdcdb"
+    },
+    {
+      "bytes": 786432,
+      "git": "6a1d938bb206dca5931dd38270531def272c73ed",
+      "path": "construction/packages/STARCORE_R34_4_211_20261128/parts/part-0013.bin",
+      "sha256": "f42af4d005fffa005a097d6285cacb002cb0eefbd1f3600b7cbb6aa7f2a0182e"
+    },
+    {
+      "bytes": 786432,
+      "git": "8d055529b8fbabe05ce78f544a0e4a7e2ba55a29",
+      "path": "construction/packages/STARCORE_R34_4_211_20261128/parts/part-0014.bin",
+      "sha256": "5d848b57fe15f1a36b09c1077775440002e501851a6b1a2f3a00184119c403fe"
+    },
+    {
+      "bytes": 786432,
+      "git": "4f69605d25dfeec12d4647b23596d1e1d0f8e184",
+      "path": "construction/packages/STARCORE_R34_4_211_20261128/parts/part-0015.bin",
+      "sha256": "7f8725bee433d7cb0e53098cb3a6018b064e2a2028a60108e3606415ec1dad02"
+    },
+    {
+      "bytes": 786432,
+      "git": "b1704d473c0c19903f19248e2cd94c9dd93fb401",
+      "path": "construction/packages/STARCORE_R34_4_211_20261128/parts/part-0016.bin",
+      "sha256": "5a02949e60726fd71cde9365cd201fc1b99250276911c8cc811401d6c39f6fa6"
+    },
+    {
+      "bytes": 786432,
+      "git": "b468ecd8bcdb77805ec4edccd6960dec1862cd74",
+      "path": "construction/packages/STARCORE_R34_4_211_20261128/parts/part-0017.bin",
+      "sha256": "78f18f150e7dca406929628ce2344fe694c612af6edb98ccff703f42f492773a"
+    },
+    {
+      "bytes": 786432,
+      "git": "c826c72fa1912577ae1de1e0acbcf4483004e8e6",
+      "path": "construction/packages/STARCORE_R34_4_211_20261128/parts/part-0018.bin",
+      "sha256": "d04ca353e6aefc97af224e482c900cb1f433c4ef782c8c6541530c617bb9bf8d"
+    },
+    {
+      "bytes": 786432,
+      "git": "027c2a35095c130e40eb364d5f5f62d6665ddb77",
+      "path": "construction/packages/STARCORE_R34_4_211_20261128/parts/part-0019.bin",
+      "sha256": "8bc2ec07be291b83e80c9abf62c8cf574be67841ec41c5be54d1d4ec879d45d2"
+    },
+    {
+      "bytes": 786432,
+      "git": "9c5bc6d4bfb0b15678374dbefcee2531f9842210",
+      "path": "construction/packages/STARCORE_R34_4_211_20261128/parts/part-0020.bin",
+      "sha256": "fad9ba99ac71a1c55d6749926a65996299121a077f4cbd5f62db6f187bdb2b98"
+    },
+    {
+      "bytes": 786432,
+      "git": "8f5dd6c968e7a1cbe7ce975cae6a90d419fbc14f",
+      "path": "construction/packages/STARCORE_R34_4_211_20261128/parts/part-0021.bin",
+      "sha256": "6ea057ce37c59853183d6d313b09e0ea93bd02cbc7086558058fec5f97c58c08"
+    },
+    {
+      "bytes": 786432,
+      "git": "91fd19ca539fc1972ef03a8a94b63df1e6bbe45a",
+      "path": "construction/packages/STARCORE_R34_4_211_20261128/parts/part-0022.bin",
+      "sha256": "01b7b63fc84c28f7fbc46dcd738d62638cce059d8b0ba1e977e4db64ce4b5ad3"
+    },
+    {
+      "bytes": 786432,
+      "git": "b2a1272cab0a38062ba3353f930885f760896a24",
+      "path": "construction/packages/STARCORE_R34_4_211_20261128/parts/part-0023.bin",
+      "sha256": "35061c6d8f8e2e86df15935f02f0e4429fe0a082ffe39f74e4c2b446e336a5ee"
+    },
+    {
+      "bytes": 786432,
+      "git": "7156d3dcb6d701df04a6c15744ff1643b115358a",
+      "path": "construction/packages/STARCORE_R34_4_211_20261128/parts/part-0024.bin",
+      "sha256": "aafd4bda0d31c47934a99fb9b4c06cfb9ed3d599974b58ed99ef87ff5950d653"
+    },
+    {
+      "bytes": 786432,
+      "git": "14cb1ac4709e0c9be0b1dfa17f2f5dbf6f51a636",
+      "path": "construction/packages/STARCORE_R34_4_211_20261128/parts/part-0025.bin",
+      "sha256": "3402351411bf34e47521589aea63b7aa4ffb7e09a0fc73d9e37b2ee9ed1207f5"
+    },
+    {
+      "bytes": 786432,
+      "git": "adfba19499a0d9ed1e60f6ed21db44834d2bebb2",
+      "path": "construction/packages/STARCORE_R34_4_211_20261128/parts/part-0026.bin",
+      "sha256": "290a956a30f1dad2b0a35d2744af513bf8c0dd4908f416480c9e55135d414766"
+    },
+    {
+      "bytes": 367019,
+      "git": "517a06afc462e707423dbb4da3dfb1d8db257a48",
+      "path": "construction/packages/STARCORE_R34_4_211_20261128/parts/part-0027.bin",
+      "sha256": "35386adf414a2b7e8b1059caac5af65f0cfcd490503cec863ad404a94ef18f02"
+    }
+  ]
+}

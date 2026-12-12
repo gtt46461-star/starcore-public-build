@@ -1,0 +1,2994 @@
+{
+ "actions": 4210,
+ "arms": [
+  {
+   "cell": "L3G3P1N3B3I2F1X70",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1276,
+   "kind": "OLD",
+   "left": 0,
+   "loss": 17,
+   "parents": [],
+   "program": "f70133a2f919c0dc85ca99e7fb67b5a7fe6d8c394cc2c9c7036a19c417a0d8ca",
+   "right": -1,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+  },
+  {
+   "cell": "L3G3P2N2B3I2F1X70",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1276,
+   "kind": "OLD",
+   "left": 1,
+   "loss": 17,
+   "parents": [],
+   "program": "19a211fbf213de8c4721ebf20bb73222dde2e27a9748cb57ecf037289860fe4c",
+   "right": -1,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+  },
+  {
+   "cell": "L3G3P2N2B3I2F1X78",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1276,
+   "kind": "OLD",
+   "left": 2,
+   "loss": 17,
+   "parents": [],
+   "program": "2b54224e69a537d6f0722a8f979d7796e471495e46c0578a54244c52d8483969",
+   "right": -1,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+  },
+  {
+   "cell": "L3G3P2N1B3I2F1X78",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1276,
+   "kind": "OLD",
+   "left": 3,
+   "loss": 17,
+   "parents": [],
+   "program": "b926b33bf5ef9a6a86b5348914a7ce67b3fe8fd5a30a7063710723ee5c9add94",
+   "right": -1,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+  },
+  {
+   "cell": "L2G3P1N1B3I1F1X34",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1276,
+   "kind": "OLD",
+   "left": 4,
+   "loss": 17,
+   "parents": [],
+   "program": "6621f4f975da98aa3876d02789397f612b9b56a39ab627643dd26ba9d2c61ed7",
+   "right": -1,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+  },
+  {
+   "cell": "L3G3P1N3B3I2F2X70",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1279,
+   "kind": "CALIBRATION_SHAPE",
+   "left": 0,
+   "loss": 17,
+   "parents": [
+    {
+     "changed": 93,
+     "onlyChild": 22,
+     "onlyParent": 19,
+     "parent": 0,
+     "segments": [
+      -1,
+      1,
+      -3,
+      0,
+      6
+     ]
+    }
+   ],
+   "program": "ed47821eb0b3ff93bc4f0aa9f721d642dc6db2eeacb321d8b17aadf2a0a488ba",
+   "right": -1,
+   "segments": [
+    254,
+    256,
+    262,
+    256,
+    251
+   ],
+   "trace": "ba4d235c0c836e53189ead8ebc280e0e20caec22825dda1c23b017aa271a4107"
+  },
+  {
+   "cell": "L3G3P1N3B3I2F2X70",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1276,
+   "kind": "LONG_MISS_MEMORY",
+   "left": 0,
+   "loss": 17,
+   "parents": [
+    {
+     "changed": 0,
+     "onlyChild": 0,
+     "onlyParent": 0,
+     "parent": 0,
+     "segments": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "program": "6aa11d5f4e4b2bb71fc5252234ebce5d79db763a44e233b1a1a7fce422eaf4d1",
+   "right": -1,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+  },
+  {
+   "cell": "L3G3P1N3B3I2F2X70",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1276,
+   "kind": "REGIME_ROUTER",
+   "left": 0,
+   "loss": 17,
+   "parents": [
+    {
+     "changed": 3,
+     "onlyChild": 0,
+     "onlyParent": 0,
+     "parent": 0,
+     "segments": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "program": "04919eafdb4bd2e038dad0c9e0157b2aaf6066b5c08e285a0eccb4eb7b4c3588",
+   "right": -1,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "f5b97a71f59ce95a7c9b754f513ea89bd6abe60091b007a09a4eef6fb845df12"
+  },
+  {
+   "cell": "L3G3P2N3B3I2F1X70",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1276,
+   "kind": "BLOCK_STABILITY",
+   "left": 0,
+   "loss": 17,
+   "parents": [
+    {
+     "changed": 0,
+     "onlyChild": 0,
+     "onlyParent": 0,
+     "parent": 0,
+     "segments": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "program": "b71df7fb2e7c22131beb90b4dbf25e173405d8fb81ca5f9ddd5d975425846405",
+   "right": -1,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+  },
+  {
+   "cell": "L3G3P1N3B3I2F1X76",
+   "flat": 0,
+   "grade": true,
+   "hits": 1259,
+   "kind": "MAINLINE_COMPLEMENT",
+   "left": 0,
+   "loss": 20,
+   "parents": [
+    {
+     "changed": 2898,
+     "onlyChild": 608,
+     "onlyParent": 625,
+     "parent": 0,
+     "segments": [
+      -9,
+      -13,
+      -9,
+      5,
+      9
+     ]
+    }
+   ],
+   "program": "e8ba8093199430f495dc00938089a5eb5762fc9896d2b4ebe8dd1d1f1b302cab",
+   "right": -1,
+   "segments": [
+    246,
+    242,
+    256,
+    261,
+    254
+   ],
+   "trace": "05fc84a968ff96ad28f7478b7c0193616efa60e6eebf8dda72ebc0a41523e054"
+  },
+  {
+   "cell": "L3G3P1N2B3I2F1X70",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1276,
+   "kind": "RESOURCE_SIMPLIFY",
+   "left": 0,
+   "loss": 17,
+   "parents": [
+    {
+     "changed": 0,
+     "onlyChild": 0,
+     "onlyParent": 0,
+     "parent": 0,
+     "segments": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "program": "2be39904f1e2b066fd4f12fd1292c5d3e501bf43436e6202e696305ba252be82",
+   "right": -1,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+  },
+  {
+   "cell": "L3G3P1N3B3I2F1X70",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1276,
+   "kind": "OPEN_EXPLORATION",
+   "left": 0,
+   "loss": 17,
+   "parents": [
+    {
+     "changed": 0,
+     "onlyChild": 0,
+     "onlyParent": 0,
+     "parent": 0,
+     "segments": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "program": "ffaea98f78f4ab657275d697c768b5bc2dc65bb17f8252885e2ebbafe560fd1f",
+   "right": -1,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+  },
+  {
+   "cell": "L3G3P2N3B3I2F1X70",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1276,
+   "kind": "CROSS",
+   "left": 0,
+   "loss": 17,
+   "parents": [
+    {
+     "changed": 0,
+     "onlyChild": 0,
+     "onlyParent": 0,
+     "parent": 0,
+     "segments": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "changed": 0,
+     "onlyChild": 0,
+     "onlyParent": 0,
+     "parent": 1,
+     "segments": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "program": "df706efdd458f0c13481fecf21bddfa90887d9982be938a8bd066cb9776d4e89",
+   "right": 1,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+  },
+  {
+   "cell": "L3G3P2N3B3I3F1X70",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1276,
+   "kind": "CROSS",
+   "left": 0,
+   "loss": 17,
+   "parents": [
+    {
+     "changed": 0,
+     "onlyChild": 0,
+     "onlyParent": 0,
+     "parent": 0,
+     "segments": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "changed": 0,
+     "onlyChild": 0,
+     "onlyParent": 0,
+     "parent": 2,
+     "segments": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "program": "dd2c3091c9cf54a266e6c5de58745c44ec8dc952defaba8b024aacba5b8bf5e5",
+   "right": 2,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+  },
+  {
+   "cell": "L2G2P1N1B3I2F1X18",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1276,
+   "kind": "CROSS",
+   "left": 0,
+   "loss": 17,
+   "parents": [
+    {
+     "changed": 0,
+     "onlyChild": 0,
+     "onlyParent": 0,
+     "parent": 0,
+     "segments": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "changed": 0,
+     "onlyChild": 0,
+     "onlyParent": 0,
+     "parent": 3,
+     "segments": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "program": "38b12ecdf06ec8d0b2521d0e1b2f4b77d6a329e98d27d58eeabccb1aed190a8a",
+   "right": 3,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+  },
+  {
+   "cell": "L3G3P2N2B3I2F1X70",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1276,
+   "kind": "CROSS",
+   "left": 0,
+   "loss": 17,
+   "parents": [
+    {
+     "changed": 0,
+     "onlyChild": 0,
+     "onlyParent": 0,
+     "parent": 0,
+     "segments": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "changed": 0,
+     "onlyChild": 0,
+     "onlyParent": 0,
+     "parent": 4,
+     "segments": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "program": "042dc9e09f1b2174e20eb72a90857a46e19a1ed307ca241e67ec1ad3b7d6f9ff",
+   "right": 4,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+  },
+  {
+   "cell": "L3G3P1N0B3I2F1X94",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1276,
+   "kind": "SEED",
+   "left": -1,
+   "loss": 17,
+   "parents": [],
+   "program": "546636da38de2b3d1ed4fcf073ebc9a4b8a9991d9a4682f00ce751ac5f1e22fb",
+   "right": -1,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+  },
+  {
+   "cell": "L3G3P2N2B3I2F2X70",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1274,
+   "kind": "CALIBRATION_SHAPE",
+   "left": 1,
+   "loss": 20,
+   "parents": [
+    {
+     "changed": 27,
+     "onlyChild": 5,
+     "onlyParent": 7,
+     "parent": 1,
+     "segments": [
+      -2,
+      -1,
+      -1,
+      -1,
+      3
+     ]
+    }
+   ],
+   "program": "a9a61983354c5fb5bfb32e2588143de9178183be3a81c76401e43954868b2d4d",
+   "right": -1,
+   "segments": [
+    253,
+    254,
+    264,
+    255,
+    248
+   ],
+   "trace": "de2d341de03025077995fa7e52f236f3420bd44d3466181aa21c19d10fd34b36"
+  },
+  {
+   "cell": "L3G3P2N2B3I2F2X70",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1276,
+   "kind": "LONG_MISS_MEMORY",
+   "left": 1,
+   "loss": 17,
+   "parents": [
+    {
+     "changed": 0,
+     "onlyChild": 0,
+     "onlyParent": 0,
+     "parent": 1,
+     "segments": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "program": "8278058a8b781c230844216ee421537233ff5b20c5897e5441b42b6dc2cd7d0a",
+   "right": -1,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+  },
+  {
+   "cell": "L3G3P2N2B3I2F2X70",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1276,
+   "kind": "REGIME_ROUTER",
+   "left": 1,
+   "loss": 17,
+   "parents": [
+    {
+     "changed": 3,
+     "onlyChild": 0,
+     "onlyParent": 0,
+     "parent": 1,
+     "segments": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "program": "752a52574151be4ad300f54d9da433658b5483923b9c1cc16011e7d62874e156",
+   "right": -1,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "f5b97a71f59ce95a7c9b754f513ea89bd6abe60091b007a09a4eef6fb845df12"
+  },
+  {
+   "cell": "L3G3P2N2B3I2F1X70",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1276,
+   "kind": "BLOCK_STABILITY",
+   "left": 1,
+   "loss": 17,
+   "parents": [
+    {
+     "changed": 0,
+     "onlyChild": 0,
+     "onlyParent": 0,
+     "parent": 1,
+     "segments": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "program": "af3ead6c866160ed164e751f12726a54f00eb26299251ca3040cd3ee62a7d0f0",
+   "right": -1,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+  },
+  {
+   "cell": "L3G3P2N2B3I2F1X76",
+   "flat": 0,
+   "grade": true,
+   "hits": 1290,
+   "kind": "MAINLINE_COMPLEMENT",
+   "left": 1,
+   "loss": 20,
+   "parents": [
+    {
+     "changed": 3474,
+     "onlyChild": 751,
+     "onlyParent": 737,
+     "parent": 1,
+     "segments": [
+      -18,
+      -2,
+      6,
+      17,
+      11
+     ]
+    }
+   ],
+   "program": "3198aaa76ac6b9dbe0fe00175dea9c2eff2b746840a1ec5b61c9a4e05ca58027",
+   "right": -1,
+   "segments": [
+    237,
+    253,
+    271,
+    273,
+    256
+   ],
+   "trace": "af1fef39781494c3eb5edb27614c49b16c63de351b855259fae8c667c136c860"
+  },
+  {
+   "cell": "L3G3P2N2B3I2F1X70",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1276,
+   "kind": "RESOURCE_SIMPLIFY",
+   "left": 1,
+   "loss": 17,
+   "parents": [
+    {
+     "changed": 0,
+     "onlyChild": 0,
+     "onlyParent": 0,
+     "parent": 1,
+     "segments": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "program": "d22bf7bf3b1aefb54b71d881a812bd20c8762678dd98a51aeb02ccd5a98e8977",
+   "right": -1,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+  },
+  {
+   "cell": "L3G3P2N2B3I2F1X70",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1274,
+   "kind": "OPEN_EXPLORATION",
+   "left": 1,
+   "loss": 20,
+   "parents": [
+    {
+     "changed": 27,
+     "onlyChild": 5,
+     "onlyParent": 7,
+     "parent": 1,
+     "segments": [
+      -2,
+      -1,
+      -1,
+      -1,
+      3
+     ]
+    }
+   ],
+   "program": "b8700ed69d0f845fad22d6f021fe5c538f3d9592d99b419a692485bcf528daba",
+   "right": -1,
+   "segments": [
+    253,
+    254,
+    264,
+    255,
+    248
+   ],
+   "trace": "de2d341de03025077995fa7e52f236f3420bd44d3466181aa21c19d10fd34b36"
+  },
+  {
+   "cell": "L3G2P0N1B3I0F2X6c",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1276,
+   "kind": "CROSS",
+   "left": 1,
+   "loss": 17,
+   "parents": [
+    {
+     "changed": 0,
+     "onlyChild": 0,
+     "onlyParent": 0,
+     "parent": 1,
+     "segments": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "changed": 0,
+     "onlyChild": 0,
+     "onlyParent": 0,
+     "parent": 2,
+     "segments": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "program": "233bc0220cb28c3ae3a9f5fe67122152775751a1d853e347b9f6c83a063d7e4a",
+   "right": 2,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+  },
+  {
+   "cell": "L2G2P1N1B1I1F1X70",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1276,
+   "kind": "CROSS",
+   "left": 1,
+   "loss": 17,
+   "parents": [
+    {
+     "changed": 0,
+     "onlyChild": 0,
+     "onlyParent": 0,
+     "parent": 1,
+     "segments": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "changed": 0,
+     "onlyChild": 0,
+     "onlyParent": 0,
+     "parent": 3,
+     "segments": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "program": "26e5669072bcdb99f0fbe4831cf17c22ae244bb91b1365f7cc8e4251db66e8ed",
+   "right": 3,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+  },
+  {
+   "cell": "L3G3P0N1B3I1F1X70",
+   "flat": 0,
+   "grade": true,
+   "hits": 1223,
+   "kind": "CROSS",
+   "left": 1,
+   "loss": 28,
+   "parents": [
+    {
+     "changed": 4192,
+     "onlyChild": 858,
+     "onlyParent": 911,
+     "parent": 1,
+     "segments": [
+      -14,
+      3,
+      -30,
+      -4,
+      -8
+     ]
+    },
+    {
+     "changed": 4192,
+     "onlyChild": 858,
+     "onlyParent": 911,
+     "parent": 4,
+     "segments": [
+      -14,
+      3,
+      -30,
+      -4,
+      -8
+     ]
+    }
+   ],
+   "program": "7c243b9cc4b93a21085edd8289900545eb7f33c638848ad5f9eeaeee70c71605",
+   "right": 4,
+   "segments": [
+    241,
+    258,
+    235,
+    252,
+    237
+   ],
+   "trace": "e168f133a01385ac845a7b5669c85f13704b7078838834c11f7d055ef0b9197c"
+  },
+  {
+   "cell": "L3G3P2N0B3I1F1Xc2",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1276,
+   "kind": "SEED",
+   "left": -1,
+   "loss": 17,
+   "parents": [],
+   "program": "649c2918fad304fca05fad0a24e24a067d009ad86346941387f1cb1896323699",
+   "right": -1,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "f5b97a71f59ce95a7c9b754f513ea89bd6abe60091b007a09a4eef6fb845df12"
+  },
+  {
+   "cell": "L3G3P2N2B3I2F2X78",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1276,
+   "kind": "CALIBRATION_SHAPE",
+   "left": 2,
+   "loss": 17,
+   "parents": [
+    {
+     "changed": 0,
+     "onlyChild": 0,
+     "onlyParent": 0,
+     "parent": 2,
+     "segments": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "program": "80faea2c11c791587bceae240cc5b42e133a26469167fa47c8dca6980766e6a5",
+   "right": -1,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+  },
+  {
+   "cell": "L3G3P2N2B3I2F2X78",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1276,
+   "kind": "LONG_MISS_MEMORY",
+   "left": 2,
+   "loss": 17,
+   "parents": [
+    {
+     "changed": 0,
+     "onlyChild": 0,
+     "onlyParent": 0,
+     "parent": 2,
+     "segments": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "program": "5ee066f4adb48e91635a0f4ebfccea9ca4516a548c08c2b4bcb1db4f6d7a0342",
+   "right": -1,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+  },
+  {
+   "cell": "L3G3P2N2B3I2F2X78",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1276,
+   "kind": "REGIME_ROUTER",
+   "left": 2,
+   "loss": 17,
+   "parents": [
+    {
+     "changed": 0,
+     "onlyChild": 0,
+     "onlyParent": 0,
+     "parent": 2,
+     "segments": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "program": "66b839a309e3d284e359c4544eda2e0308241dfd33671afa99c83ab80bd0cc3a",
+   "right": -1,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+  },
+  {
+   "cell": "L3G3P2N2B3I2F1X78",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1276,
+   "kind": "BLOCK_STABILITY",
+   "left": 2,
+   "loss": 17,
+   "parents": [
+    {
+     "changed": 0,
+     "onlyChild": 0,
+     "onlyParent": 0,
+     "parent": 2,
+     "segments": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "program": "9c2a8ffef4ae2deca59f82f28d54bbed956fa1194b436806e7600c63358d208c",
+   "right": -1,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+  },
+  {
+   "cell": "L3G3P2N2B3I2F1X7e",
+   "flat": 0,
+   "grade": true,
+   "hits": 1274,
+   "kind": "MAINLINE_COMPLEMENT",
+   "left": 2,
+   "loss": 25,
+   "parents": [
+    {
+     "changed": 3571,
+     "onlyChild": 760,
+     "onlyParent": 762,
+     "parent": 2,
+     "segments": [
+      -22,
+      -1,
+      0,
+      11,
+      10
+     ]
+    }
+   ],
+   "program": "9db29bacaa8ce285ad114ddbb9fc8cee9c1d8bb5a34c11b563d09760e761de4e",
+   "right": -1,
+   "segments": [
+    233,
+    254,
+    265,
+    267,
+    255
+   ],
+   "trace": "f4ebb8ef9cf57ced4d0bd81a09c69b8cc58bbf4f1340df92b603df7c39c414b2"
+  },
+  {
+   "cell": "L3G3P2N2B3I1F1X68",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1276,
+   "kind": "RESOURCE_SIMPLIFY",
+   "left": 2,
+   "loss": 17,
+   "parents": [
+    {
+     "changed": 0,
+     "onlyChild": 0,
+     "onlyParent": 0,
+     "parent": 2,
+     "segments": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "program": "870825f193c2e7eca083cdd9b9a8499c180d4b77301fd63dd573c7b5ecf515db",
+   "right": -1,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+  },
+  {
+   "cell": "L3G3P2N2B3I2F1X78",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1276,
+   "kind": "OPEN_EXPLORATION",
+   "left": 2,
+   "loss": 17,
+   "parents": [
+    {
+     "changed": 0,
+     "onlyChild": 0,
+     "onlyParent": 0,
+     "parent": 2,
+     "segments": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "program": "5eef69cb11600d4d505d2969489177925e506e68b3fdbd68b196c077e2d453ee",
+   "right": -1,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+  },
+  {
+   "cell": "L3G3P3N2B3I3F1X78",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1276,
+   "kind": "CROSS",
+   "left": 2,
+   "loss": 17,
+   "parents": [
+    {
+     "changed": 0,
+     "onlyChild": 0,
+     "onlyParent": 0,
+     "parent": 2,
+     "segments": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "changed": 0,
+     "onlyChild": 0,
+     "onlyParent": 0,
+     "parent": 3,
+     "segments": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "program": "1b9d1e5e78f13d79910f987c7896f26221de911f093978fe3a1982506cb5b19c",
+   "right": 3,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+  },
+  {
+   "cell": "L3G3P2N2B3I2F1X78",
+   "flat": 0,
+   "grade": true,
+   "hits": 1285,
+   "kind": "CROSS",
+   "left": 2,
+   "loss": 23,
+   "parents": [
+    {
+     "changed": 4182,
+     "onlyChild": 880,
+     "onlyParent": 871,
+     "parent": 2,
+     "segments": [
+      1,
+      22,
+      -16,
+      5,
+      -3
+     ]
+    },
+    {
+     "changed": 4182,
+     "onlyChild": 880,
+     "onlyParent": 871,
+     "parent": 4,
+     "segments": [
+      1,
+      22,
+      -16,
+      5,
+      -3
+     ]
+    }
+   ],
+   "program": "b13c9ae96be2e27400c041831d40464e786417e3f8d3ab3f472e344aaa65b6f7",
+   "right": 4,
+   "segments": [
+    256,
+    277,
+    249,
+    261,
+    242
+   ],
+   "trace": "8945473f78eccd6b366d2673f4c22f4a9c730250de591d37b7eb3430cbd93871"
+  },
+  {
+   "cell": "L2G3P1N2B3I1F1X111",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1261,
+   "kind": "SEED",
+   "left": -1,
+   "loss": 17,
+   "parents": [],
+   "program": "bac94df742828bf776f452c7a4a7e66bc0ce905e50b96ee4004a9cb0d4eda282",
+   "right": -1,
+   "segments": [
+    262,
+    251,
+    254,
+    252,
+    242
+   ],
+   "trace": "41bceac37a111e9d72643c909ed693e9753da83147397cdff111f1d925094804"
+  },
+  {
+   "cell": "L3G3P2N2B3I2F2X78",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1276,
+   "kind": "CALIBRATION_SHAPE",
+   "left": 3,
+   "loss": 17,
+   "parents": [
+    {
+     "changed": 0,
+     "onlyChild": 0,
+     "onlyParent": 0,
+     "parent": 3,
+     "segments": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "program": "c7afbccaca7edac5c67096319ae49959a0def625cc49f432571033ec93dc0be4",
+   "right": -1,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+  },
+  {
+   "cell": "L3G3P2N1B3I2F2X78",
+   "flat": 1,
+   "grade": true,
+   "hits": 1233,
+   "kind": "LONG_MISS_MEMORY",
+   "left": 3,
+   "loss": 25,
+   "parents": [
+    {
+     "changed": 3112,
+     "onlyChild": 653,
+     "onlyParent": 696,
+     "parent": 3,
+     "segments": [
+      -15,
+      0,
+      -5,
+      -11,
+      -12
+     ]
+    }
+   ],
+   "program": "67ed9ccd296332f20092fdb05d1e45179bac371a9e0b7710fbe72ae48a9c7fc1",
+   "right": -1,
+   "segments": [
+    240,
+    255,
+    260,
+    245,
+    233
+   ],
+   "trace": "ef3b01309b51b42fbddd1ae1b5dd46119159754efe6165b2f17e1d5c2007bff0"
+  },
+  {
+   "cell": "L3G3P2N1B3I2F2X78",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1273,
+   "kind": "REGIME_ROUTER",
+   "left": 3,
+   "loss": 17,
+   "parents": [
+    {
+     "changed": 38,
+     "onlyChild": 7,
+     "onlyParent": 10,
+     "parent": 3,
+     "segments": [
+      -3,
+      1,
+      0,
+      2,
+      -3
+     ]
+    }
+   ],
+   "program": "faf2d97aa64afd6e823a8821c8e31ccefbab11c3e08e0a8fb909636e0fa5598f",
+   "right": -1,
+   "segments": [
+    252,
+    256,
+    265,
+    258,
+    242
+   ],
+   "trace": "24278df9b71a280cb301dedcc4d26fc5bd4fe4a21f1182274a4d227b9ae85b30"
+  },
+  {
+   "cell": "L3G3P2N1B3I2F1X78",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1276,
+   "kind": "BLOCK_STABILITY",
+   "left": 3,
+   "loss": 17,
+   "parents": [
+    {
+     "changed": 0,
+     "onlyChild": 0,
+     "onlyParent": 0,
+     "parent": 3,
+     "segments": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "program": "c2f3a2ac3444f407f5664efa5e4d220c265c86a5988063cd5f10ee40afd0afde",
+   "right": -1,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+  },
+  {
+   "cell": "L3G3P2N1B3I2F2X7e",
+   "flat": 0,
+   "grade": true,
+   "hits": 1259,
+   "kind": "MAINLINE_COMPLEMENT",
+   "left": 3,
+   "loss": 25,
+   "parents": [
+    {
+     "changed": 3619,
+     "onlyChild": 766,
+     "onlyParent": 783,
+     "parent": 3,
+     "segments": [
+      -27,
+      -7,
+      -2,
+      5,
+      14
+     ]
+    }
+   ],
+   "program": "291b176d4fc403ab07e4aaa164bcdce98e6884dcb559453af2640f0ee41fc230",
+   "right": -1,
+   "segments": [
+    228,
+    248,
+    263,
+    261,
+    259
+   ],
+   "trace": "e7e96c8cfb1999868a2f45c9c28e231ea672f7daaea3d77b577e09b543ad4817"
+  },
+  {
+   "cell": "L3G2P2N1B3I1F1X78",
+   "flat": 0,
+   "grade": true,
+   "hits": 1276,
+   "kind": "RESOURCE_SIMPLIFY",
+   "left": 3,
+   "loss": 24,
+   "parents": [
+    {
+     "changed": 4187,
+     "onlyChild": 879,
+     "onlyParent": 879,
+     "parent": 3,
+     "segments": [
+      4,
+      17,
+      -26,
+      9,
+      -4
+     ]
+    }
+   ],
+   "program": "cb03a5bb716cb29da10dc5bdac62e90e12473a2d4ee36eaaae9fa4e43be4a49c",
+   "right": -1,
+   "segments": [
+    259,
+    272,
+    239,
+    265,
+    241
+   ],
+   "trace": "148baf4771ac11bab54ea8e605aa9ed429b5bd2ad8be09a71807ab186a69ae56"
+  },
+  {
+   "cell": "L3G3P2N1B3I2F1X78",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1276,
+   "kind": "OPEN_EXPLORATION",
+   "left": 3,
+   "loss": 17,
+   "parents": [
+    {
+     "changed": 0,
+     "onlyChild": 0,
+     "onlyParent": 0,
+     "parent": 3,
+     "segments": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "program": "70f12c757c3c48abaf82740279820981e1ea56f071836c36e415d4b5456242f2",
+   "right": -1,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+  },
+  {
+   "cell": "L3G3P1N0B3I1F1X70",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1276,
+   "kind": "CROSS",
+   "left": 3,
+   "loss": 17,
+   "parents": [
+    {
+     "changed": 0,
+     "onlyChild": 0,
+     "onlyParent": 0,
+     "parent": 3,
+     "segments": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "changed": 0,
+     "onlyChild": 0,
+     "onlyParent": 0,
+     "parent": 4,
+     "segments": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "program": "62de4774f8d3eb68404e0e8ee791acdb1bce03d611402eaac20c01530cfe3c8e",
+   "right": 4,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+  },
+  {
+   "cell": "L2G2P1N1B3I1F1X121",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1276,
+   "kind": "SEED",
+   "left": -1,
+   "loss": 17,
+   "parents": [],
+   "program": "b8af4ed60fd1bca028b11a7368fec3e4b409ce2ba87743da35ccbd567cded185",
+   "right": -1,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+  },
+  {
+   "cell": "L2G3P1N2B3I1F2X34",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1272,
+   "kind": "CALIBRATION_SHAPE",
+   "left": 4,
+   "loss": 17,
+   "parents": [
+    {
+     "changed": 394,
+     "onlyChild": 82,
+     "onlyParent": 86,
+     "parent": 4,
+     "segments": [
+      9,
+      -4,
+      -12,
+      -2,
+      5
+     ]
+    }
+   ],
+   "program": "f3b72f609ca2a9d3b0c48ae1b8443cab52d3e304e4468559540a3be183422ace",
+   "right": -1,
+   "segments": [
+    264,
+    251,
+    253,
+    254,
+    250
+   ],
+   "trace": "ffcb2b3daa9b4511b5b8a3168cb53050512509a82f7e4dc99f0c0063de429de8"
+  },
+  {
+   "cell": "L3G3P1N1B3I1F2X34",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1276,
+   "kind": "LONG_MISS_MEMORY",
+   "left": 4,
+   "loss": 17,
+   "parents": [
+    {
+     "changed": 0,
+     "onlyChild": 0,
+     "onlyParent": 0,
+     "parent": 4,
+     "segments": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "program": "148bb27206db48f5b1cae0a2c431884b63b0a0b88102f8069c9d0c5332afe3e2",
+   "right": -1,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+  },
+  {
+   "cell": "L2G3P1N1B3I1F2X74",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1274,
+   "kind": "REGIME_ROUTER",
+   "left": 4,
+   "loss": 17,
+   "parents": [
+    {
+     "changed": 78,
+     "onlyChild": 14,
+     "onlyParent": 16,
+     "parent": 4,
+     "segments": [
+      1,
+      -1,
+      -1,
+      -3,
+      2
+     ]
+    }
+   ],
+   "program": "e252bcbea866b63f39f51ed5b931c95be50dee3c63aca8a6704270d370fafe05",
+   "right": -1,
+   "segments": [
+    256,
+    254,
+    264,
+    253,
+    247
+   ],
+   "trace": "051d545d60a4d2e835c34c41c95318bdc2a1d7d31923f6f4ee92adb2d0381819"
+  },
+  {
+   "cell": "L2G3P2N1B3I1F1X34",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1276,
+   "kind": "BLOCK_STABILITY",
+   "left": 4,
+   "loss": 17,
+   "parents": [
+    {
+     "changed": 0,
+     "onlyChild": 0,
+     "onlyParent": 0,
+     "parent": 4,
+     "segments": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "program": "6570d963fe3edb4182df75e3e919688260c73dd2301f8e9943ae6c066efb0ffd",
+   "right": -1,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+  },
+  {
+   "cell": "L2G3P1N1B3I2F1X36",
+   "flat": 0,
+   "grade": true,
+   "hits": 1280,
+   "kind": "MAINLINE_COMPLEMENT",
+   "left": 4,
+   "loss": 20,
+   "parents": [
+    {
+     "changed": 3366,
+     "onlyChild": 725,
+     "onlyParent": 721,
+     "parent": 4,
+     "segments": [
+      -19,
+      -7,
+      10,
+      13,
+      7
+     ]
+    }
+   ],
+   "program": "314f047fe35b9e67591d8c84b118fd1b18a3e6b6d7a2feb11f363ef460277157",
+   "right": -1,
+   "segments": [
+    236,
+    248,
+    275,
+    269,
+    252
+   ],
+   "trace": "bd49c2f3cea6f118077f1b287289023d85a1fc1ce4211d6e41bec3fa9e02f6d6"
+  },
+  {
+   "cell": "L3G3P1N0B3I1F1X34",
+   "flat": 4210,
+   "grade": true,
+   "hits": 1276,
+   "kind": "RESOURCE_SIMPLIFY",
+   "left": 4,
+   "loss": 17,
+   "parents": [
+    {
+     "changed": 0,
+     "onlyChild": 0,
+     "onlyParent": 0,
+     "parent": 4,
+     "segments": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "program": "f7f54f1df174e79de4760efb030974226b7aa15847349fd5a684a1411afb64dc",
+   "right": -1,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+  },
+  {
+   "cell": "L2G3P0N1B3I1F1Xb0",
+   "flat": 0,
+   "grade": true,
+   "hits": 1285,
+   "kind": "OPEN_EXPLORATION",
+   "left": 4,
+   "loss": 23,
+   "parents": [
+    {
+     "changed": 4182,
+     "onlyChild": 880,
+     "onlyParent": 871,
+     "parent": 4,
+     "segments": [
+      1,
+      22,
+      -16,
+      5,
+      -3
+     ]
+    }
+   ],
+   "program": "0912e616df55d14ecd047c3c5e511f8d2389e2b40ddb0596beebc27404ee3ee0",
+   "right": -1,
+   "segments": [
+    256,
+    277,
+    249,
+    261,
+    242
+   ],
+   "trace": "8945473f78eccd6b366d2673f4c22f4a9c730250de591d37b7eb3430cbd93871"
+  },
+  {
+   "cell": "L2G3P2N1B3I1F1X32",
+   "flat": 0,
+   "grade": true,
+   "hits": 1264,
+   "kind": "SEED",
+   "left": -1,
+   "loss": 28,
+   "parents": [],
+   "program": "fb2c85ad466de3c80f54164d0875859036e90898fcd964cb78bf4c605312e2ad",
+   "right": -1,
+   "segments": [
+    250,
+    265,
+    240,
+    260,
+    249
+   ],
+   "trace": "d70b41bf8e446fa4cf5995a2bbfc2414a4ee3d009e72d5de6978da494f8e442b"
+  }
+ ],
+ "groups": {
+  "BLOCK_STABILITY": {
+   "allBlocksBetter": 0,
+   "atLeast34": 0,
+   "behaviours": 1,
+   "cells": 5,
+   "flatAll": 5,
+   "gainEachParent": 0,
+   "grade": 5,
+   "hashes": 5,
+   "maxHits": 1276,
+   "minHits": 1276,
+   "n": 5,
+   "sameAsOld": 5,
+   "uniqueVersusOld": 0
+  },
+  "CALIBRATION_SHAPE": {
+   "allBlocksBetter": 0,
+   "atLeast34": 0,
+   "behaviours": 4,
+   "cells": 4,
+   "flatAll": 5,
+   "gainEachParent": 1,
+   "grade": 5,
+   "hashes": 5,
+   "maxHits": 1279,
+   "minHits": 1272,
+   "n": 5,
+   "sameAsOld": 2,
+   "uniqueVersusOld": 3
+  },
+  "CROSS": {
+   "allBlocksBetter": 0,
+   "atLeast34": 0,
+   "behaviours": 3,
+   "cells": 10,
+   "flatAll": 8,
+   "gainEachParent": 1,
+   "grade": 10,
+   "hashes": 10,
+   "maxHits": 1285,
+   "minHits": 1223,
+   "n": 10,
+   "sameAsOld": 8,
+   "uniqueVersusOld": 2
+  },
+  "LONG_MISS_MEMORY": {
+   "allBlocksBetter": 0,
+   "atLeast34": 0,
+   "behaviours": 2,
+   "cells": 5,
+   "flatAll": 4,
+   "gainEachParent": 0,
+   "grade": 5,
+   "hashes": 5,
+   "maxHits": 1276,
+   "minHits": 1233,
+   "n": 5,
+   "sameAsOld": 4,
+   "uniqueVersusOld": 1
+  },
+  "MAINLINE_COMPLEMENT": {
+   "allBlocksBetter": 0,
+   "atLeast34": 0,
+   "behaviours": 5,
+   "cells": 5,
+   "flatAll": 0,
+   "gainEachParent": 2,
+   "grade": 5,
+   "hashes": 5,
+   "maxHits": 1290,
+   "minHits": 1259,
+   "n": 5,
+   "sameAsOld": 0,
+   "uniqueVersusOld": 5
+  },
+  "OLD": {
+   "allBlocksBetter": 0,
+   "atLeast34": 0,
+   "behaviours": 1,
+   "cells": 5,
+   "flatAll": 5,
+   "gainEachParent": 0,
+   "grade": 5,
+   "hashes": 5,
+   "maxHits": 1276,
+   "minHits": 1276,
+   "n": 5,
+   "sameAsOld": 5,
+   "uniqueVersusOld": 0
+  },
+  "OPEN_EXPLORATION": {
+   "allBlocksBetter": 0,
+   "atLeast34": 0,
+   "behaviours": 3,
+   "cells": 5,
+   "flatAll": 4,
+   "gainEachParent": 1,
+   "grade": 5,
+   "hashes": 5,
+   "maxHits": 1285,
+   "minHits": 1274,
+   "n": 5,
+   "sameAsOld": 3,
+   "uniqueVersusOld": 2
+  },
+  "REGIME_ROUTER": {
+   "allBlocksBetter": 0,
+   "atLeast34": 0,
+   "behaviours": 4,
+   "cells": 5,
+   "flatAll": 5,
+   "gainEachParent": 0,
+   "grade": 5,
+   "hashes": 5,
+   "maxHits": 1276,
+   "minHits": 1273,
+   "n": 5,
+   "sameAsOld": 1,
+   "uniqueVersusOld": 3
+  },
+  "RESOURCE_SIMPLIFY": {
+   "allBlocksBetter": 0,
+   "atLeast34": 0,
+   "behaviours": 2,
+   "cells": 5,
+   "flatAll": 4,
+   "gainEachParent": 0,
+   "grade": 5,
+   "hashes": 5,
+   "maxHits": 1276,
+   "minHits": 1276,
+   "n": 5,
+   "sameAsOld": 4,
+   "uniqueVersusOld": 1
+  },
+  "SEED": {
+   "allBlocksBetter": 0,
+   "atLeast34": 0,
+   "behaviours": 4,
+   "cells": 5,
+   "flatAll": 4,
+   "gainEachParent": 0,
+   "grade": 5,
+   "hashes": 5,
+   "maxHits": 1276,
+   "minHits": 1261,
+   "n": 5,
+   "sameAsOld": 2,
+   "uniqueVersusOld": 3
+  }
+ },
+ "mutants": {
+  "allBlocksBetter": 0,
+  "atLeast34": 0,
+  "behaviours": 15,
+  "cells": 23,
+  "flatAll": 27,
+  "gainEachParent": 4,
+  "grade": 35,
+  "hashes": 35,
+  "maxHits": 1290,
+  "minHits": 1233,
+  "n": 35,
+  "sameAsOld": 19,
+  "uniqueVersusOld": 14
+ },
+ "proposed": {
+  "allBlocksBetter": 0,
+  "atLeast34": 0,
+  "behaviours": 18,
+  "cells": 35,
+  "flatAll": 39,
+  "gainEachParent": 5,
+  "grade": 50,
+  "hashes": 50,
+  "maxHits": 1290,
+  "minHits": 1223,
+  "n": 50,
+  "sameAsOld": 29,
+  "uniqueVersusOld": 17
+ },
+ "readoutExperiment": {
+  "ahead": 16,
+  "aheadAllFive": 2,
+  "atLeast34": 0,
+  "behind": 13,
+  "bestHits": 1302,
+  "candidates": 30,
+  "flatAll": 0,
+  "flatScans": 0,
+  "operators": 2,
+  "rows": [
+   {
+    "axes": [
+     0,
+     1
+    ],
+    "changed": 2601,
+    "fixedFlat": 0,
+    "fixedHits": 1258,
+    "fixedSegments": [
+     255,
+     255,
+     253,
+     249,
+     246
+    ],
+    "flat": 0,
+    "hits": 1273,
+    "kind": "CONTRAST",
+    "maxLoss": 17,
+    "onlyFixed": 539,
+    "onlyUpdated": 554,
+    "program": "42849a1ec16930227b1e90e14798e882ce33bcd102cb1dfa0a9db249be38a7a3",
+    "segments": [
+     249,
+     242,
+     261,
+     260,
+     261
+    ],
+    "trace": "0c1ac252711b30b30090182ca2a2d04ce94a0b5330844f6754744afcb3efa91a"
+   },
+   {
+    "axes": [
+     0,
+     1
+    ],
+    "changed": 2064,
+    "fixedFlat": 0,
+    "fixedHits": 1219,
+    "fixedSegments": [
+     251,
+     238,
+     252,
+     241,
+     237
+    ],
+    "flat": 0,
+    "hits": 1232,
+    "kind": "INTERACTION",
+    "maxLoss": 20,
+    "onlyFixed": 416,
+    "onlyUpdated": 429,
+    "program": "9218cb5d4383a90b5cae8b6d1f9dbb8e34ee494c927720f0d0970179f88c5064",
+    "segments": [
+     242,
+     242,
+     244,
+     240,
+     264
+    ],
+    "trace": "b4bb6c5685b6a352a20c1e89a15b5a689acb60008355e74dacd6e2cfebc3e2c4"
+   },
+   {
+    "axes": [
+     0,
+     2
+    ],
+    "changed": 2668,
+    "fixedFlat": 0,
+    "fixedHits": 1299,
+    "fixedSegments": [
+     254,
+     277,
+     250,
+     273,
+     245
+    ],
+    "flat": 0,
+    "hits": 1258,
+    "kind": "CONTRAST",
+    "maxLoss": 19,
+    "onlyFixed": 590,
+    "onlyUpdated": 549,
+    "program": "8bd29426121aee293f5f3eca90d0a1b499f1d41520a1166d44dae81ef3f5d866",
+    "segments": [
+     251,
+     257,
+     258,
+     258,
+     234
+    ],
+    "trace": "3e863fd07ce7b5b7f95d7836567b1154c38925a65735f24b26ed385f62b6df09"
+   },
+   {
+    "axes": [
+     0,
+     2
+    ],
+    "changed": 3726,
+    "fixedFlat": 0,
+    "fixedHits": 1290,
+    "fixedSegments": [
+     248,
+     250,
+     277,
+     256,
+     259
+    ],
+    "flat": 0,
+    "hits": 1302,
+    "kind": "INTERACTION",
+    "maxLoss": 22,
+    "onlyFixed": 767,
+    "onlyUpdated": 779,
+    "program": "5f11d4c51d623a504897305deadff109889008e56809e6bb7ddc55db1bc9d4ff",
+    "segments": [
+     251,
+     249,
+     286,
+     252,
+     264
+    ],
+    "trace": "c6438450582e1fc3923aa971743074ac59813456361dc43cf0c7937fa642ddac"
+   },
+   {
+    "axes": [
+     0,
+     3
+    ],
+    "changed": 2927,
+    "fixedFlat": 0,
+    "fixedHits": 1234,
+    "fixedSegments": [
+     255,
+     248,
+     221,
+     251,
+     259
+    ],
+    "flat": 0,
+    "hits": 1253,
+    "kind": "CONTRAST",
+    "maxLoss": 17,
+    "onlyFixed": 583,
+    "onlyUpdated": 602,
+    "program": "9f212cc6406babe2df6ddcf75acaee33e10004e0c95747250d2f65d9ae9e6af5",
+    "segments": [
+     249,
+     233,
+     244,
+     252,
+     275
+    ],
+    "trace": "2a45e46147f8dde7d86929414388cadcfa8567b7dda296a4c03f20e83834a3b9"
+   },
+   {
+    "axes": [
+     0,
+     3
+    ],
+    "changed": 1839,
+    "fixedFlat": 0,
+    "fixedHits": 1202,
+    "fixedSegments": [
+     241,
+     240,
+     258,
+     233,
+     230
+    ],
+    "flat": 0,
+    "hits": 1263,
+    "kind": "INTERACTION",
+    "maxLoss": 20,
+    "onlyFixed": 332,
+    "onlyUpdated": 393,
+    "program": "75e518e4763743574e81bae2e059bf24753f0d2e367a724fa8f6fb8f651a1121",
+    "segments": [
+     250,
+     257,
+     267,
+     244,
+     245
+    ],
+    "trace": "eec3435fdb38582e7255240b14222d269f11f89b8395c9f2caa8550216857077"
+   },
+   {
+    "axes": [
+     0,
+     4
+    ],
+    "changed": 2251,
+    "fixedFlat": 0,
+    "fixedHits": 1217,
+    "fixedSegments": [
+     249,
+     244,
+     225,
+     236,
+     263
+    ],
+    "flat": 0,
+    "hits": 1282,
+    "kind": "CONTRAST",
+    "maxLoss": 18,
+    "onlyFixed": 418,
+    "onlyUpdated": 483,
+    "program": "fc2ec91618aa6e3ec4cb8b123a1b0a58681fe5c88c03c411c0998627e0aebecb",
+    "segments": [
+     256,
+     253,
+     249,
+     256,
+     268
+    ],
+    "trace": "781df6a18e1e78a1793fc63d6895ec3a8bbf6f345a0c5c81f0b3d848f3cde055"
+   },
+   {
+    "axes": [
+     0,
+     4
+    ],
+    "changed": 3754,
+    "fixedFlat": 0,
+    "fixedHits": 1273,
+    "fixedSegments": [
+     271,
+     247,
+     256,
+     245,
+     254
+    ],
+    "flat": 0,
+    "hits": 1264,
+    "kind": "INTERACTION",
+    "maxLoss": 21,
+    "onlyFixed": 771,
+    "onlyUpdated": 762,
+    "program": "343320f7c78adf6db3a10ce18fa2d268a652ad38bc21fc2e18724eb4b47dbefa",
+    "segments": [
+     258,
+     238,
+     248,
+     260,
+     260
+    ],
+    "trace": "275dca9ba8ee06312cb47f39cda05c46b973ada003d678c32f041283b7de2d72"
+   },
+   {
+    "axes": [
+     0,
+     5
+    ],
+    "changed": 1442,
+    "fixedFlat": 0,
+    "fixedHits": 1230,
+    "fixedSegments": [
+     246,
+     242,
+     261,
+     244,
+     237
+    ],
+    "flat": 0,
+    "hits": 1240,
+    "kind": "CONTRAST",
+    "maxLoss": 22,
+    "onlyFixed": 300,
+    "onlyUpdated": 310,
+    "program": "ca603720ea37067b860396cfe23260153813d1a97c6f03e906c870ebeceee9a6",
+    "segments": [
+     236,
+     248,
+     272,
+     249,
+     235
+    ],
+    "trace": "85cf1d6b2508dfb6e22718e9633b39a254a0bb3a7a0358369d1827c56953d55c"
+   },
+   {
+    "axes": [
+     0,
+     5
+    ],
+    "changed": 3778,
+    "fixedFlat": 0,
+    "fixedHits": 1310,
+    "fixedSegments": [
+     248,
+     257,
+     286,
+     267,
+     252
+    ],
+    "flat": 0,
+    "hits": 1272,
+    "kind": "INTERACTION",
+    "maxLoss": 17,
+    "onlyFixed": 808,
+    "onlyUpdated": 770,
+    "program": "43afe9ee018bbf1f9dd4e1b26e8502fc3806efc375eab4f98f9c0cb3fd6deca2",
+    "segments": [
+     241,
+     264,
+     250,
+     248,
+     269
+    ],
+    "trace": "e715b323aeef14cfc1d1aea59edab558f7857503e9e2412092422da7bfa35ce8"
+   },
+   {
+    "axes": [
+     1,
+     2
+    ],
+    "changed": 2611,
+    "fixedFlat": 0,
+    "fixedHits": 1326,
+    "fixedSegments": [
+     251,
+     273,
+     259,
+     286,
+     257
+    ],
+    "flat": 0,
+    "hits": 1277,
+    "kind": "CONTRAST",
+    "maxLoss": 27,
+    "onlyFixed": 572,
+    "onlyUpdated": 523,
+    "program": "c5940cf141ae8cf7c5e060059c36e8bfa37809a8ff1f21728a09555357285d5a",
+    "segments": [
+     253,
+     261,
+     269,
+     252,
+     242
+    ],
+    "trace": "1ba3f3fcd13a4c6ffeb72de4c40ace171f72912a762401db24897d6d88b56fc2"
+   },
+   {
+    "axes": [
+     1,
+     2
+    ],
+    "changed": 3634,
+    "fixedFlat": 0,
+    "fixedHits": 1282,
+    "fixedSegments": [
+     243,
+     248,
+     275,
+     267,
+     249
+    ],
+    "flat": 0,
+    "hits": 1232,
+    "kind": "INTERACTION",
+    "maxLoss": 23,
+    "onlyFixed": 780,
+    "onlyUpdated": 730,
+    "program": "5a143fd6ff5d985720ed8ee8681acc0e1313076fa98f03b07207bb0614ff2c85",
+    "segments": [
+     233,
+     237,
+     260,
+     249,
+     253
+    ],
+    "trace": "6ab45d15bbe9b22f5561df12229fe986ca6dcff80ce778f48a863cad72e9a864"
+   },
+   {
+    "axes": [
+     1,
+     3
+    ],
+    "changed": 2736,
+    "fixedFlat": 0,
+    "fixedHits": 1280,
+    "fixedSegments": [
+     250,
+     262,
+     239,
+     270,
+     259
+    ],
+    "flat": 0,
+    "hits": 1262,
+    "kind": "CONTRAST",
+    "maxLoss": 25,
+    "onlyFixed": 560,
+    "onlyUpdated": 542,
+    "program": "610cb0d353ea2ca6dfc7a606e3bb22feedb7a1d08baf70310cd5b177309625c0",
+    "segments": [
+     245,
+     240,
+     265,
+     246,
+     266
+    ],
+    "trace": "976e777f0b36814e977ffbc5d4dbadfbcf8b4c67820ac1c207faa94fd5523fc5"
+   },
+   {
+    "axes": [
+     1,
+     3
+    ],
+    "changed": 1914,
+    "fixedFlat": 0,
+    "fixedHits": 1248,
+    "fixedSegments": [
+     243,
+     248,
+     255,
+     256,
+     246
+    ],
+    "flat": 0,
+    "hits": 1220,
+    "kind": "INTERACTION",
+    "maxLoss": 21,
+    "onlyFixed": 422,
+    "onlyUpdated": 394,
+    "program": "8cbe1c2df5198d4e1b298e3169e1fb04eb09c1ceb4350b294590d6d3a82d9055",
+    "segments": [
+     231,
+     254,
+     245,
+     239,
+     251
+    ],
+    "trace": "884520f16d8ee6559c52bb905ffc7b76c03fbd93e76c90dfcb95426f4ca7b6e1"
+   },
+   {
+    "axes": [
+     1,
+     4
+    ],
+    "changed": 2057,
+    "fixedFlat": 0,
+    "fixedHits": 1264,
+    "fixedSegments": [
+     260,
+     238,
+     240,
+     262,
+     264
+    ],
+    "flat": 0,
+    "hits": 1246,
+    "kind": "CONTRAST",
+    "maxLoss": 22,
+    "onlyFixed": 420,
+    "onlyUpdated": 402,
+    "program": "000a744778ec47acf40633d72b16e3606e93e843665d47443245f4aad0a4bc1a",
+    "segments": [
+     239,
+     238,
+     243,
+     261,
+     265
+    ],
+    "trace": "2d7c7ccd52c60fcb5e7f350435f8e8d39d78f7081dfde8626aee5fa2c24b063d"
+   },
+   {
+    "axes": [
+     1,
+     4
+    ],
+    "changed": 3664,
+    "fixedFlat": 0,
+    "fixedHits": 1263,
+    "fixedSegments": [
+     248,
+     276,
+     253,
+     259,
+     227
+    ],
+    "flat": 0,
+    "hits": 1302,
+    "kind": "INTERACTION",
+    "maxLoss": 21,
+    "onlyFixed": 731,
+    "onlyUpdated": 770,
+    "program": "6dac280df17e4186a6b19c0cfc68a53ba7879b5047f5182921ad4745b58bed5c",
+    "segments": [
+     270,
+     267,
+     256,
+     251,
+     258
+    ],
+    "trace": "fe9d3e1c631af2723d5d93cfa225ec2635bf5f4b494ab671d4370eecbc05beea"
+   },
+   {
+    "axes": [
+     1,
+     5
+    ],
+    "changed": 1538,
+    "fixedFlat": 0,
+    "fixedHits": 1214,
+    "fixedSegments": [
+     252,
+     228,
+     248,
+     266,
+     220
+    ],
+    "flat": 0,
+    "hits": 1202,
+    "kind": "CONTRAST",
+    "maxLoss": 22,
+    "onlyFixed": 330,
+    "onlyUpdated": 318,
+    "program": "dc9f4cd585c714324024808bbb2bcb0574d74311f1d46ddd3f9307086a682cd8",
+    "segments": [
+     250,
+     234,
+     242,
+     250,
+     226
+    ],
+    "trace": "c68c2c6d3109d96d789e015856d06e9a92de6c265d7ea0537654cbf709677c3c"
+   },
+   {
+    "axes": [
+     1,
+     5
+    ],
+    "changed": 3689,
+    "fixedFlat": 0,
+    "fixedHits": 1308,
+    "fixedSegments": [
+     260,
+     252,
+     264,
+     269,
+     263
+    ],
+    "flat": 0,
+    "hits": 1267,
+    "kind": "INTERACTION",
+    "maxLoss": 28,
+    "onlyFixed": 800,
+    "onlyUpdated": 759,
+    "program": "42e870fe987c71e229945997deaa9bb19381b18d708e163811124a1d305ed1a7",
+    "segments": [
+     259,
+     255,
+     259,
+     235,
+     259
+    ],
+    "trace": "ceae1adb865cf4eb065fcabb3b96b85201de36ce8ee0287baa378af3c1cc2391"
+   },
+   {
+    "axes": [
+     2,
+     3
+    ],
+    "changed": 3003,
+    "fixedFlat": 0,
+    "fixedHits": 1269,
+    "fixedSegments": [
+     236,
+     237,
+     258,
+     265,
+     273
+    ],
+    "flat": 0,
+    "hits": 1278,
+    "kind": "CONTRAST",
+    "maxLoss": 19,
+    "onlyFixed": 622,
+    "onlyUpdated": 631,
+    "program": "135c946a9624315d2e321c132cc56cb812c335b13910614b4fbd01342fcf679a",
+    "segments": [
+     245,
+     250,
+     267,
+     254,
+     262
+    ],
+    "trace": "9b32c44c4790e723021f58ff801a53d0c0be33766e0c6d1164bbd50e2bf82066"
+   },
+   {
+    "axes": [
+     2,
+     3
+    ],
+    "changed": 3656,
+    "fixedFlat": 0,
+    "fixedHits": 1273,
+    "fixedSegments": [
+     241,
+     274,
+     268,
+     241,
+     249
+    ],
+    "flat": 0,
+    "hits": 1223,
+    "kind": "INTERACTION",
+    "maxLoss": 22,
+    "onlyFixed": 784,
+    "onlyUpdated": 734,
+    "program": "fe915d588894ccf7bbf3114ba48d4cd4143ae2046bb96c24efaeb1ccae230c07",
+    "segments": [
+     255,
+     243,
+     242,
+     245,
+     238
+    ],
+    "trace": "343abfa1c07f3502a86db3bf373ebc2b03a53c62a9350ed5e3a68ef23f63be9f"
+   },
+   {
+    "axes": [
+     2,
+     4
+    ],
+    "changed": 2876,
+    "fixedFlat": 0,
+    "fixedHits": 1228,
+    "fixedSegments": [
+     247,
+     242,
+     247,
+     235,
+     257
+    ],
+    "flat": 0,
+    "hits": 1266,
+    "kind": "CONTRAST",
+    "maxLoss": 19,
+    "onlyFixed": 581,
+    "onlyUpdated": 619,
+    "program": "871fe14ac615e2789f85a44c474e3fbe3a77d88bd7378028ae497fb5472e397c",
+    "segments": [
+     248,
+     241,
+     271,
+     255,
+     251
+    ],
+    "trace": "8d14defee505a1f476848862241df0c270e1ed523a7328f2c3345e61a379fd1a"
+   },
+   {
+    "axes": [
+     2,
+     4
+    ],
+    "changed": 2572,
+    "fixedFlat": 0,
+    "fixedHits": 1259,
+    "fixedSegments": [
+     251,
+     235,
+     250,
+     251,
+     272
+    ],
+    "flat": 0,
+    "hits": 1296,
+    "kind": "INTERACTION",
+    "maxLoss": 20,
+    "onlyFixed": 515,
+    "onlyUpdated": 552,
+    "program": "07ce519115aa0a13e07a490640b5515c11e351bc99e26c28e7bdeecbdc90a096",
+    "segments": [
+     275,
+     259,
+     237,
+     256,
+     269
+    ],
+    "trace": "603096c7fb3d06c53007bc3bb2f7919cd2d5f83661516eb3326a6ac27d2ab5d4"
+   },
+   {
+    "axes": [
+     2,
+     5
+    ],
+    "changed": 2890,
+    "fixedFlat": 0,
+    "fixedHits": 1240,
+    "fixedSegments": [
+     257,
+     240,
+     253,
+     239,
+     251
+    ],
+    "flat": 0,
+    "hits": 1240,
+    "kind": "CONTRAST",
+    "maxLoss": 26,
+    "onlyFixed": 603,
+    "onlyUpdated": 603,
+    "program": "f2481e119c341ffa694bbbef4a49e5a05bd4b27c3abd3e0e2d2b9db9d39f78b5",
+    "segments": [
+     235,
+     247,
+     258,
+     235,
+     265
+    ],
+    "trace": "1b358f5cdaeb6c9c13319a1490cc219e51aebb6fab7537c4658638c20a0e3415"
+   },
+   {
+    "axes": [
+     2,
+     5
+    ],
+    "changed": 946,
+    "fixedFlat": 0,
+    "fixedHits": 1263,
+    "fixedSegments": [
+     245,
+     239,
+     256,
+     270,
+     253
+    ],
+    "flat": 0,
+    "hits": 1298,
+    "kind": "INTERACTION",
+    "maxLoss": 17,
+    "onlyFixed": 173,
+    "onlyUpdated": 208,
+    "program": "9a534870e06b93e25f2cd7d396dea06aba070c1d12dc5e0de61801a268312bb4",
+    "segments": [
+     260,
+     239,
+     274,
+     271,
+     254
+    ],
+    "trace": "24a6a1b1b27a408fe3d04155f438ae61167a0f894727eb43afaa5e4dda740b90"
+   },
+   {
+    "axes": [
+     3,
+     4
+    ],
+    "changed": 2167,
+    "fixedFlat": 0,
+    "fixedHits": 1262,
+    "fixedSegments": [
+     252,
+     256,
+     265,
+     243,
+     246
+    ],
+    "flat": 0,
+    "hits": 1204,
+    "kind": "CONTRAST",
+    "maxLoss": 19,
+    "onlyFixed": 459,
+    "onlyUpdated": 401,
+    "program": "bfa97f68e60bed6ec9283cccf321fb9073a2ce70f8ae01b742b10816e7817843",
+    "segments": [
+     243,
+     261,
+     237,
+     227,
+     236
+    ],
+    "trace": "f299c999ae0a9e6e754516458a1640a7aae86d4350cb980c8e30512edc141db1"
+   },
+   {
+    "axes": [
+     3,
+     4
+    ],
+    "changed": 3773,
+    "fixedFlat": 0,
+    "fixedHits": 1226,
+    "fixedSegments": [
+     240,
+     257,
+     257,
+     246,
+     226
+    ],
+    "flat": 0,
+    "hits": 1252,
+    "kind": "INTERACTION",
+    "maxLoss": 16,
+    "onlyFixed": 769,
+    "onlyUpdated": 795,
+    "program": "3e513f3ce6ef3f8458afc091d86ba1c3e93bee84e0536862149ceff81a908240",
+    "segments": [
+     242,
+     247,
+     268,
+     244,
+     251
+    ],
+    "trace": "cda112086740e25c838650865006675ebefbe0d846d321d769c04b67c2f18a50"
+   },
+   {
+    "axes": [
+     3,
+     5
+    ],
+    "changed": 1626,
+    "fixedFlat": 0,
+    "fixedHits": 1274,
+    "fixedSegments": [
+     259,
+     249,
+     266,
+     257,
+     243
+    ],
+    "flat": 0,
+    "hits": 1257,
+    "kind": "CONTRAST",
+    "maxLoss": 18,
+    "onlyFixed": 353,
+    "onlyUpdated": 336,
+    "program": "006807178f073c539b604f6514bac4ebf9fd08449d9026a4c6244413dd27a701",
+    "segments": [
+     262,
+     242,
+     259,
+     247,
+     247
+    ],
+    "trace": "6896944936aac5c77fda10f3f412e60d55329734bee88ca1a5581e6ea6957da8"
+   },
+   {
+    "axes": [
+     3,
+     5
+    ],
+    "changed": 3749,
+    "fixedFlat": 0,
+    "fixedHits": 1237,
+    "fixedSegments": [
+     247,
+     247,
+     263,
+     225,
+     255
+    ],
+    "flat": 0,
+    "hits": 1293,
+    "kind": "INTERACTION",
+    "maxLoss": 16,
+    "onlyFixed": 731,
+    "onlyUpdated": 787,
+    "program": "f059df32b2891904d92064eef85c7e6b88e1a65e2cf0cbc10021da6a0959684b",
+    "segments": [
+     256,
+     254,
+     261,
+     260,
+     262
+    ],
+    "trace": "149079472f347f11785d0ae0aabba3e670f8f9f69ef37b3dc7983d7a6d3bdf33"
+   },
+   {
+    "axes": [
+     4,
+     5
+    ],
+    "changed": 2879,
+    "fixedFlat": 0,
+    "fixedHits": 1211,
+    "fixedSegments": [
+     244,
+     241,
+     225,
+     252,
+     249
+    ],
+    "flat": 0,
+    "hits": 1253,
+    "kind": "CONTRAST",
+    "maxLoss": 22,
+    "onlyFixed": 569,
+    "onlyUpdated": 611,
+    "program": "2411ece6883f86bb873b739ed67e28093c41106b39ec389d2a12367ca4cc4a6e",
+    "segments": [
+     251,
+     271,
+     234,
+     250,
+     247
+    ],
+    "trace": "fc5098f5c7023cec8746591d3135c788c74cd459eb31cf6376f93393cbd22ec0"
+   },
+   {
+    "axes": [
+     4,
+     5
+    ],
+    "changed": 1751,
+    "fixedFlat": 0,
+    "fixedHits": 1284,
+    "fixedSegments": [
+     251,
+     253,
+     255,
+     256,
+     269
+    ],
+    "flat": 0,
+    "hits": 1295,
+    "kind": "INTERACTION",
+    "maxLoss": 28,
+    "onlyFixed": 306,
+    "onlyUpdated": 317,
+    "program": "8dc1233d1ecc182aa714e35e2c197499edc38173db4460828fbde16b8209587e",
+    "segments": [
+     258,
+     254,
+     260,
+     262,
+     261
+    ],
+    "trace": "76c5b449bcaff92c7c207926002fd2f3b06c0c1ddca4223c7f616f5934ced06f"
+   }
+  ],
+  "signatures": 30,
+  "updateChanges": 30
+ },
+ "real": 0,
+ "scope": "ORIGINAL_OPERATORS_RETROSPECTIVE_HOST_EXPERIMENT_NO_CERTIFICATION"
+}

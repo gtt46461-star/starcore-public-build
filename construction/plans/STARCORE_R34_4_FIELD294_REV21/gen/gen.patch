@@ -1,0 +1,182 @@
+--- a/app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java
++++ b/app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java
+@@ -780,6 +780,9 @@
+             units+=LiveShadowsR27.qualify(RuntimeR27.this,w,latestOrd);
+             try{units+=QualificationGapRepairR30R1.step(w.ro,(operation,batch)->{submit(w,operation,batch);return true;});}catch(RuntimeException sourceFailure){QualificationGapRepairR30R1.observeFailure(sourceFailure);}
+             ensureControls(w);
++            // Last, observer only. No impact on a decision already frozen by the original path.
++            if(!w.cancelled() && System.currentTimeMillis()<deadline-LiveShadowsR27.FREEZE_MARGIN_MS)
++                units+=LiveShadowsR27.freeze(RuntimeR27.this,w,latest,latestOrd,deadline,LiveShadowsR27.PAIR_STATES,false);
+             return units > 0 ? ResearchPoolR27.Outcome.progress(units, latestOrd) : ResearchPoolR27.Outcome.idle("NO_NEW_EVENT", latestOrd, latestOrd);
+         }
+     }
+--- a/app/src/main/java/com/ethk3/novaonepro/strategyv2/ImprovementStoreR31.java
++++ b/app/src/main/java/com/ethk3/novaonepro/strategyv2/ImprovementStoreR31.java
+@@ -176,7 +176,7 @@
+      * protected confirmation queue. No qualification/alpha slot is acquired. */
+     public static int reservedObserverSlots(SQLiteDatabase db){
+         if(!ready(db))return 0;String latest=RuntimeR27.latestIssue(db);if(latest==null)return 0;long head=TargetIssueResolver.sequenceOrdinalSU1(latest);
+-        try(Cursor c=db.rawQuery("SELECT registration_json FROM r31_improvement_registration r WHERE window_to>=? AND NOT EXISTS(SELECT 1 FROM r31_improvement_claim c WHERE c.segment_key=r.segment_key) ORDER BY window_from,segment_key LIMIT 1",new String[]{Long.toString(head)})){return c.moveToFirst()&&currentRegistration(parse(c.getString(0)))?2:0;}
++        try(Cursor c=db.rawQuery("SELECT registration_json FROM r31_improvement_registration r WHERE window_to>? AND NOT EXISTS(SELECT 1 FROM r31_improvement_claim c WHERE c.segment_key=r.segment_key) ORDER BY window_from,segment_key LIMIT 1",new String[]{Long.toString(head)})){return c.moveToFirst()&&currentRegistration(parse(c.getString(0)))?2:0;}
+     }
+     private static boolean currentRegistration(Map<String,Object> r){return VERSION.equals(r.get("version"))&&BuildConfig.SOURCE_COMMIT_R26.equals(r.get("sourceCommit"))&&FrozenConfirmationR30.currentSemantics().equals(r.get("semanticAbi"));}
+     private static int occupiedObserverSlots(SQLiteDatabase db,String parent,String child){
+@@ -185,7 +185,7 @@
+     }
+     static boolean routePair(SQLiteDatabase read,Writer writer){
+         String latest=RuntimeR27.latestIssue(read);if(latest==null)return false;long head=TargetIssueResolver.sequenceOrdinalSU1(latest);String json=null;
+-        try(Cursor c=read.rawQuery("SELECT registration_json FROM r31_improvement_registration r WHERE window_to>=? AND NOT EXISTS(SELECT 1 FROM r31_improvement_claim c WHERE c.segment_key=r.segment_key) ORDER BY window_from,segment_key LIMIT 1",new String[]{Long.toString(head)})){if(c.moveToFirst())json=c.getString(0);}
++        try(Cursor c=read.rawQuery("SELECT registration_json FROM r31_improvement_registration r WHERE window_to>? AND NOT EXISTS(SELECT 1 FROM r31_improvement_claim c WHERE c.segment_key=r.segment_key) ORDER BY window_from,segment_key LIMIT 1",new String[]{Long.toString(head)})){if(c.moveToFirst())json=c.getString(0);}
+         Map<String,Object> reg=json==null?null:parse(json);if(reg!=null&&!currentRegistration(reg))reg=null;
+         final Map<String,Object> desired=reg;final String parent=reg==null?"":(String)reg.get("parentRuntimeId"),child=reg==null?"":(String)reg.get("childRuntimeId");
+         boolean retire=false;try(Cursor c=read.rawQuery("SELECT 1 FROM r27_live_shadow WHERE status=? AND policy_hash NOT IN (?,?) LIMIT 1",new String[]{PAIR_STATUS,parent,child})){retire=c.moveToFirst();}
+@@ -208,6 +208,43 @@
+      * registered future window a pair consumes no numerical work or rows. */
+     public static boolean permitsPairFreeze(SQLiteDatabase db,String id,long target){
+         if(!ready(db))return false;try(Cursor c=db.rawQuery("SELECT registration_json FROM r31_improvement_registration WHERE segment_key=? AND window_from<=? AND window_to>=? AND (parent_runtime_id=? OR child_runtime_id=?)",new String[]{segment(target),Long.toString(target),Long.toString(target),id,id})){return c.moveToFirst()&&currentRegistration(parse(c.getString(0)));}
++    }
++    // Fail closed on dynamic model inputs: this observer registration contains no frozen model checkpoint.
++    static final String PAIR_ARMS_SQL="SELECT r.registration_json,r.registration_hash,r.parent_runtime_id,r.child_runtime_id FROM r31_improvement_registration r "
++            +"WHERE r.segment_key=? AND r.window_from<=? AND r.window_to>=? AND NOT EXISTS(SELECT 1 FROM r31_improvement_claim c WHERE c.segment_key=r.segment_key)";
++    static String pairSnapshot(SQLiteDatabase db,List<LiveShadowsR27.Shadow> rows,long target){
++        if(rows.size()!=2||rows.get(0).id.equals(rows.get(1).id))return null;
++        String ordinal=Long.toString(target),key=segment(target);
++        try(Cursor c=db.rawQuery(PAIR_ARMS_SQL,new String[]{key,ordinal,ordinal})){
++            if(!c.moveToFirst())return null;
++            String text=c.getString(0),hash=c.getString(1);
++            if(!StatsR27.sha256(text).equals(hash))return null;
++            Map<String,Object> r=parse(text);
++            if(!currentRegistration(r)||number(r,"windowFrom")>target||number(r,"windowTo")<target
++                    ||number(r,"windowFrom")!=Math.floorDiv(target,(long)WINDOW)*WINDOW
++                    ||number(r,"windowTo")-number(r,"windowFrom")!=WINDOW-1
++                    ||r.get("parentHash").equals(r.get("childHash")))return null;
++            for(LiveShadowsR27.Shadow row:rows){
++                if(!permitsPairFreeze(db,row.id,target)||!PAIR_STATUS.equals(row.status)
++                        ||!r.get("semanticAbi").equals(row.semanticAbi)||row.spec.ast.modelPositions!=0)return null;
++                boolean parent=row.id.equals(c.getString(2));
++                if(!parent&&!row.id.equals(c.getString(3)))return null;
++                String arm=parent?"parent":"child",base=row.spec.policyHash();
++                if(!row.id.equals(r.get(arm+"RuntimeId"))||!row.id.equals(pairId(key,parent?"P":"C",base))
++                        ||!base.equals(r.get(arm+"Hash"))||!row.spec.fullJson().equals(r.get(arm+"Policy"))
++                        ||!Double.isFinite(row.tau)||row.tau<=0||Double.compare(row.tau,((Number)r.get(arm+"Tau")).doubleValue())!=0)return null;
++            }
++            return hash;
++        }
++    }
++    static final String PAIR_ACTIVE_SQL="SELECT 1 FROM r27_live_shadow s JOIN r31_improvement_registration r "
++            +"ON (s.policy_hash=r.parent_runtime_id OR s.policy_hash=r.child_runtime_id) WHERE r.segment_key=? AND r.registration_hash=? "
++            +"AND s.policy_hash=? AND s.status=? AND s.global_index=0 AND s.spec_json=? AND s.temperature=? AND s.semantic_abi=? "
++            +"AND NOT EXISTS(SELECT 1 FROM r27_live_frozen f WHERE f.policy_hash=s.policy_hash AND f.target_ordinal=?) "
++            +"AND NOT EXISTS(SELECT 1 FROM r31_improvement_claim c WHERE c.segment_key=r.segment_key)";
++    static void guardArm(ResearchWriteQueueR27.Batch b,LiveShadowsR27.Shadow row,String hash,long target){
++        final String[] args={segment(target),hash,row.id,PAIR_STATUS,row.spec.fullJson(),Double.toString(row.tau),row.semanticAbi,Long.toString(target)};
++        b.guardBefore(db->{try(Cursor c=db.rawQuery(PAIR_ACTIVE_SQL,args)){return c.moveToFirst()?0:-1;}});
+     }
+     /** Optional same-freeze writer cost observer. The before guard proves this
+      * transaction created the original; missing schema never rejects a freeze. */
+@@ -268,6 +305,10 @@
+         VerifiedImprovementR31.Evidence e=new VerifiedImprovementR31.Evidence(StatsR27.sha256(hash+"|"+key),(String)reg.get("parentHash"),(String)reg.get("childHash"),from,to,key,(String)reg.get("selectionProcessHash"),evidence,evidence,.05,cost,costDominance?0:Double.NaN,series);
+         VerifiedImprovementR31.Claim claim=VerifiedImprovementR31.record(new VerifiedImprovementR31.Ledger(),e,VerifiedImprovementR31.z(.05));Map<String,Object> out=new LinkedHashMap<>(claim.trace());
+         if(!missing.isEmpty()||!costKnown||!costDominance){out.put("status","PROVISIONAL");List<Object> reasons=new ArrayList<>(claim.reasons);if(!missing.isEmpty())reasons.add("INCOMPLETE_OR_INVALID_ORIGINAL_OPPORTUNITIES");if(!costKnown)reasons.add("MISSING_MEASURED_PAIR_CPU_COST");if(costKnown&&!costDominance)reasons.add("CHILD_CPU_COST_NONINFERIORITY_NOT_ESTABLISHED");out.put("reasons",reasons);}
++        // Numeric status describes only the incumbent/challenger comparison. Previous != genetic parent.
++        out.put("comparisonScope","PREVIOUS_VS_CURRENT_CHAMPION_ONLY");
++        out.put("genealogicalImprovementVerified",false);
++        out.put("eligibleForQ06",false);
+         out.put("version",VERSION);out.put("role","NATURAL_FUTURE_OBSERVER_ONLY_NOT_REAL_AUTHORITY");out.put("registrationHash",hash);out.put("parentRuntimeId",parent);out.put("childRuntimeId",child);out.put("expectedCalendarOpportunities",WINDOW);out.put("validPairedOpportunities",series.size());out.put("unknownOrInvalidByReason",missing);out.put("originalsHash",evidence);out.put("originalLocator","r27_live_frozen parent+child policy_hash,target_ordinal; draws.issue; r31_improvement_cost; immutable registration packet");out.put("parentCpuNanos",costKnown?pcpu:null);out.put("childCpuNanos",costKnown?ccpu:null);out.put("cpuCostScope","ACTUAL_CALLING_THREAD_ONLY_NOT_PROCESS_OR_NATIVE_TOTAL");out.put("costRule",reg.get("costRule"));out.put("championReplacedByThisClaim",false);out.put("formalAuthorityChanged",false);String encoded=JsonR27.write(out);if(encoded.getBytes(java.nio.charset.StandardCharsets.UTF_8).length>262144)throw new IllegalStateException("R31_IMPROVEMENT_CLAIM_BOUND");return new Prepared(key,hash,encoded,evidence,revision,frozenRevision);
+     }
+     private static boolean validDraw(Cursor c){int bits=0;for(int col=29;col<=38;col++){int n=c.getInt(col);if(n<1||n>10||(bits&(1<<n))!=0)return false;bits|=1<<n;}return true;}
+--- a/app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java
++++ b/app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java
+@@ -21,10 +21,13 @@
+      * strategy's real per-period record visible (docs/01: FUTURE evidence is collected, qualification is unchanged). */
+     static final String OBSERVE_STATES = "('OBSERVE','OBSERVE_REPAIR1')";
+
++    static final String PAIR_STATES="('"+ImprovementStoreR31.PAIR_STATUS+"')";
++    static long measuredPairCpu(long start,long end){return start>=0&&end>=start?end-start:-1;}
++
+     /** Count the shadow and observer rosters that the pre-draw worker actually reads. */
+     public static int scheduledPolicyCount(SQLiteDatabase db, android.os.CancellationSignal cancel) {
+         String sql = "SELECT COUNT(*) FROM r27_live_shadow WHERE status IN " + LIVE_STATES
+-                + " OR status IN " + OBSERVE_STATES;
++                + " OR status IN " + OBSERVE_STATES + " OR status IN " + PAIR_STATES;
+         try (Cursor result = db.rawQuery(sql, null, cancel)) {
+             result.moveToFirst();
+             return result.getInt(0);
+@@ -163,6 +166,8 @@
+     static long freeze(RuntimeR27 rt, ResearchPoolR27.Worker w, String latestIssue, long latestOrd, long deadline, String statuses, boolean opportunity) throws Exception {
+         long target = latestOrd + 1; String targetIssue = TargetIssueResolver.fromSequenceOrdinalSU1(target);
+         List<Shadow> all = shadows(w.ro, statuses), todo = new ArrayList<>();
++        final boolean pair=PAIR_STATES.equals(statuses);
++        if(pair&&(opportunity||all.size()!=2))return 0;
+         for(Shadow shadow:all){
+             if(opportunity)try(Cursor window=w.ro.rawQuery("SELECT first_ordinal FROM r29_qual_calendar WHERE experiment_id=?",new String[]{shadow.id})){
+                 if(!window.moveToFirst()||target<window.getLong(0))continue;
+@@ -173,6 +178,9 @@
+             }
+         }
+         if (todo.isEmpty()) return 0;
++        final String pairHash=pair?ImprovementStoreR31.pairSnapshot(w.ro,todo,target):null;
++        if(pair&&pairHash==null)return 0;
++        final Map<String,Long> pairCost=pair?new LinkedHashMap<>():null;
+         long now = System.currentTimeMillis();
+         ResearchWriteQueueR27.Batch b = new ResearchWriteQueueR27.Batch(); int frozen = 0, acted = 0;
+         if (now < deadline - FREEZE_MARGIN_MS) {
+@@ -181,7 +189,7 @@
+             if (sourceRevision<0 || sourceSchema<0 || !SchemaR27.liveSourceTriggersValid(w.ro)) {
+                 recordSourceWait(w,todo,target,"SOURCE_REVISION_UNAVAILABLE"); return 0;
+             }
+-            final MainlineChoiceStoreR31.Choice typedChoice=MainlineChoiceStoreR31.ready(w.ro)?MainlineChoiceStoreR31.current(w.ro):null;
++            final MainlineChoiceStoreR31.Choice typedChoice=!pair&&MainlineChoiceStoreR31.ready(w.ro)?MainlineChoiceStoreR31.current(w.ro):null;
+             final boolean[] typedWasAbsent={false};
+             FeatureCacheR27 cache = rt.liveCacheWithPlaceholder(w, latestOrd, sourceRevision, sourceSchema);
+             if (cache == null) { recordSourceWait(w,todo,target,"SOURCE_HEAD_CHANGED_OR_INVALID"); return 0; }
+@@ -204,7 +212,9 @@
+                         modelCache.put(key,modelPrepared);
+                     }else modelPrepared.bind(cache);
+                 }
++                long startCpu=pair?android.os.Debug.threadCpuTimeNanos():-1;
+                 double[] out = ReplayEvaluatorR27.predictNext(s.spec, cache, s.tau);
++                if(pair)pairCost.put(s.id,measuredPairCpu(startCpu,android.os.Debug.threadCpuTimeNanos()));
+                 boolean ok = Double.isFinite(out[0]);
+                 double[] p = new double[10]; if (ok) System.arraycopy(out, 0, p, 0, 10);
+                 int n1 = ok ? (int) out[10] + 1 : 0, n2 = ok ? (int) out[11] + 1 : 0, n3 = ok ? (int) out[12] + 1 : 0, act = ok && out[13] == 1 ? 1 : 0;
+@@ -229,7 +239,11 @@
+             }
+             // R30-B02-04: predictions above are computed on this worker thread; the batch carries only INSERTs and the
+             // deadline checks, so the writer transaction stays a short freeze write.
+-            drainReplayPitViolationsR30(b);
++            if(!pair)drainReplayPitViolationsR30(b);
++            if(pair&&frozen!=2){
++                recordSourceWait(w,todo,target,"PAIR_REQUIRES_TWO_VALID_FROZEN_ARMS");
++                return 0;
++            }
+             final long dl = deadline;
+             b.guardBefore(db -> {
+                 if (sourceRevision!=SchemaR27.liveSourceRevision(db) || sourceSchema!=SchemaR27.liveSourceSchemaVersion(db)
+@@ -246,7 +260,17 @@
+                 if(typedWasAbsent[0])MainlineFreezeProofR31.publishWithinFreeze(db,target,typedChoice.choiceId,sourceRevision,sourceSchema);return 0;
+             });
+             if (opportunity) b.add("INSERT OR REPLACE INTO r27_opportunity(target_ordinal,target_issue,scheduled,frozen,acted,settled,deadline_missed,recorded_at) VALUES(?,?,?,?,?,0,0,?)", target, targetIssue, todo.size(), frozen, acted, System.currentTimeMillis());
+-            try { RuntimeR27.submit(w,opportunity ? "LIVE_FREEZE" : "OBSERVE_FREEZE",b,true);return todo.size(); }
++            if(pair){
++                // Install cost callbacks only after b.after=b.before. Replay the source/deadline
++                // guard after the cost writes as well. Never re-run the absent-original guard there.
++                final com.ethk3.novaonepro.DatabaseCoordinator.WriteCallable<Integer> sourceGuard=b.before;
++                for(Shadow s:todo){
++                    ImprovementStoreR31.guardArm(b,s,pairHash,target);
++                    ImprovementStoreR31.appendFreezeCost(w.ro,b,s.id,target,pairCost.get(s.id));
++                }
++                b.guardAfter(sourceGuard);
++            }
++            try { RuntimeR27.submit(w,pair?"OBSERVE_PAIR_FREEZE":opportunity ? "LIVE_FREEZE" : "OBSERVE_FREEZE",b,!pair);return todo.size(); }
+             catch (IllegalStateException late) {
+                 if (causedBy(late, "R30_FREEZE_SOURCE_CHANGED")) {
+                     recordSourceWait(w,todo,target,"SOURCE_CHANGED_BEFORE_COMMIT"); return 0;
+@@ -255,6 +279,7 @@
+             }
+             b = new ResearchWriteQueueR27.Batch();
+         }
++        if(pair)return 0; // No backfill. A missing pair is an unknown calendar row.
+         // Deadline missed: recorded, counted in the opportunity denominator, never back-filled.
+         for (Shadow s : todo) b.add("INSERT OR IGNORE INTO r27_live_frozen(policy_hash,target_ordinal,target_issue,position,probabilities,n1,n2,n3,act,status,frozen_at,deadline_at) VALUES(?,?,?,?,?,0,0,0,0,'DEADLINE_MISSED',?,?)",
+                 s.id, target, targetIssue, s.spec.position, StoreR27.pack(new double[10]), System.currentTimeMillis(), deadline);

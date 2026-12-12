@@ -1,0 +1,82 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>STARCORE 21 旧算法与代际复核</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.65 system-ui,sans-serif;background:#f4f5f3;color:#193441;margin:0}main,header>div{max-width:1080px;margin:auto;padding:20px}header{background:#0d3440;color:white;border-top:6px solid #d4ad61}h1{font-size:clamp(23px,4vw,35px);margin:7px 0}h2{font-size:21px;margin:1.7em 0 .3em}p{margin:.4em 0 1em}a{color:#046357}header a,header small{color:#c9eae3}nav{display:flex;gap:14px;flex-wrap:wrap}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:10px}small{color:#526871}.card,.scroll,details{border-radius:10px;background:white;border:1px solid #d9e1df;padding:15px;min-width:0}.card b{display:block;font-size:25px;color:#0a6a5e}.scroll{overflow:auto;margin:10px 0 16px}table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:7px 9px;border-bottom:1px solid #e3ece9}th{background:#edf4f2}td:first-child,th:first-child{text-align:left}.bar{min-width:110px;height:10px;background:#e3ece9;border-radius:2px}.bar span{height:10px;background:#117b6a;display:block}.tip{border-left:4px solid #c49537;padding:11px 15px;background:#fff3d6}details{margin:7px 0}summary{cursor:pointer;font-weight:600}input{padding:10px;font:inherit;width:100%;border:1px solid #92ada6;border-radius:6px}
+</style><header><div><small>STARCORE　/　R34.4　/　修订 21　·　2026-12-12</small><h1>旧算法的高分能否延续</h1><p>七份仓库报告与现场 294 核账　·　旧源码虚拟机历史重放　·　不含正式出手</p>
+<nav><a href="#legacy">旧算法</a><a href="#window">历史窗口</a><a href="#evolution">亲子对照</a><a href="#tasks">施工卡</a><a href="../STARCORE_R34_4_FIELD294_REV20/INDEX.html">前版图表</a></nav></div></header><main><section>
+<div class=card>跨报影子<b>31.32%</b><small>1345 中 / 4295 笔已结</small></div>
+<div class=card>后报 153 条算法<b>64 条轨迹</b><small>按同一批 4210 次完整动作去重</small></div>
+<div class=card>五个旧高分对象<b>30.31%</b><small>五条在本次研究中完全同轨</small></div>
+<div class=card>新增有效证书<b>0</b><small>没有可计算的正式胜率</small></div>
+</section><h2 id="legacy">旧档快照与后续重放</h2><p>按旧表行号关联这五条程序。后报是相同身份的另一份累计账，历史复盘用相同日历比较。三个分母不可相加。</p>
+<div class=scroll><table><thead><tr><th>旧档行号</th><th>原汇总</th><th>后报汇总</th><th>复盘</th><th>同一时点全动作恒分</th></tr></thead><tbody>
+<tr><td>119</td><td>70/152 · 46.05%</td><td>79/196 · 40.31%</td><td>1276/4210 · 30.31%</td><td>4210 / 4210</td></tr>
+<tr><td>17</td><td>67/150 · 44.67%</td><td>78/199 · 39.20%</td><td>1276/4210 · 30.31%</td><td>4210 / 4210</td></tr>
+<tr><td>26</td><td>68/153 · 44.44%</td><td>77/197 · 39.09%</td><td>1276/4210 · 30.31%</td><td>4210 / 4210</td></tr>
+<tr><td>98</td><td>64/157 · 40.76%</td><td>72/199 · 36.18%</td><td>1276/4210 · 30.31%</td><td>4210 / 4210</td></tr>
+<tr><td>56</td><td>64/158 · 40.51%</td><td>71/194 · 36.60%</td><td>1276/4210 · 30.31%</td><td>4210 / 4210</td></tr>
+</tbody></table></div>
+<p class="tip">同一时点上，五个程序各自给 1200 个备选动作相同的原始分数，公共分差和枚举顺序仍可选出一个动作。关闭学习更新，没有一次改变选择。</p><nav><a href="slice/NOTES.md">寄存器证据</a><a href="replay/NOTES.md">原 VM 复测</a><a href="legacy/NOTES.md">退役与保留</a></nav>
+<h2 id="window">历史窗口为何越过 34%</h2><p>最后两报的旧冠军没有新增动作，移出 59 条中有 14 条命中。影子表同期仍有新增，两个口径须分开。</p>
+<div class=scroll><table><thead><tr><th>报告</th><th>影子已结</th><th>跨报新增已结</th><th>影子移出</th><th>旧冠军命中及样本</th><th>冠军移出</th></tr></thead><tbody>
+<tr><td>870c</td><td>249/877 · 28.39%</td><td>877</td><td>0</td><td>0/1 · 0.00%</td><td>0</td></tr>
+<tr><td>89d1</td><td>250/882 · 28.34%</td><td>5</td><td>0</td><td>0/1 · 0.00%</td><td>0</td></tr>
+<tr><td>fabe</td><td>250/882 · 28.34%</td><td>0</td><td>0</td><td>0/1 · 0.00%</td><td>0</td></tr>
+<tr><td>9325</td><td>254/887 · 28.64%</td><td>5</td><td>0</td><td>1/2 · 50.00%</td><td>0</td></tr>
+<tr><td>173</td><td>811/2545 · 31.87%</td><td>1745</td><td>87</td><td>411/1196 · 34.36%</td><td>0</td></tr>
+<tr><td>0a0f</td><td>1020/3194 · 31.93%</td><td>649</td><td>0</td><td>422/1250 · 33.76%</td><td>0</td></tr>
+<tr><td>211</td><td>1026/3221 · 31.85%</td><td>27</td><td>0</td><td>422/1251 · 33.73%</td><td>0</td></tr>
+<tr><td>294</td><td>1280/4080 · 31.37%</td><td>987</td><td>128</td><td>408/1192 · 34.23%</td><td>59</td></tr>
+</tbody></table></div>
+<h2 id="evolution">有直接父标识的 105 对</h2><p>只用后报中能关联父标识的记录；另 48 条没有在表内配对。条形宽度为总数的比例。</p>
+<div class=scroll><table><thead><tr><th>表现</th><th>对数</th><th>占比</th><th>0–100%</th></tr></thead><tbody>
+<tr><td>子代命中较多</td><td>25</td><td>23.81%</td><td><div class=bar><span style="width:23.8095%"></span></div></td></tr>
+<tr><td>子代命中较少</td><td>32</td><td>30.48%</td><td><div class=bar><span style="width:30.4762%"></span></div></td></tr>
+<tr><td>动作完全一样</td><td>43</td><td>40.95%</td><td><div class=bar><span style="width:40.9524%"></span></div></td></tr>
+<tr><td>动作不同，同命中数</td><td>5</td><td>4.76%</td><td><div class=bar><span style="width:4.7619%"></span></div></td></tr>
+</tbody></table></div>
+<h2>生成方法对照</h2><p>左侧按原方法分组，命中较多仅比较各自亲本的总命中。原程序摘要、可区分动作和独立优势为不同层次。</p>
+<div class=scroll><table><thead><tr><th>方法</th><th>总数</th><th>轨迹</th><th>全程恒分</th><th>胜过各亲本</th><th>达到 34%</th></tr></thead><tbody>
+<tr><td>原变异</td><td>35</td><td>15</td><td>27</td><td>4</td><td>0</td></tr>
+<tr><td>原交叉</td><td>10</td><td>3</td><td>8</td><td>1</td><td>0</td></tr>
+<tr><td>新建种子</td><td>5</td><td>4</td><td>4</td><td>无亲本</td><td>0</td></tr>
+</tbody></table></div>
+<section>
+<div class=card>另做读出试验<b>2 种公式</b><small>15 个输入轴组合，共 30 条候选</small></div>
+<div class=card>开启更新后更多命中<b>16 条</b><small>13 条较少，1 条持平</small></div>
+<div class=card>全部五段胜静态对照<b>2 条</b><small>两条均未达到 34%</small></div>
+<div class=card>试验中最高<b>30.93%</b><small>1302 / 4210 · 探索结果</small></div>
+</section><p><a href="lab/NOTES.md">实验方法与限制</a> · <a href="PROTOCOL.md">质量与替换规则</a></p>
+<h2 id="tasks">十批追加清单</h2><input aria-label="搜索施工卡" placeholder="搜索卡号、批号、机制或反例" oninput="choose(this.value)"><p id="count">31 张卡</p>
+<details><summary>W01 · A01　锁定原报告、程序字节、规则与隔离候选。按逐行创建和更新水位核同源性。</summary><p><b>验收　</b>一处档案换字节或后期退役冲突即隔离。核125个程序和153行后报，不按文件名猜时间。</p><a href="origin/NOTES.md">origin</a> · <a href="legacy/NOTES.md">legacy</a></details>
+<details><summary>W01 · A02　回查报告总数、最高率的原始分母和章内来源。输出跨快照新增、移出、重入、更正。</summary><p><b>验收　</b>伪造1/1最高率、回执行数相等但命中错配，均不显示合格。原报告导出保留兼容。</p><a href="controls/NOTES.md">controls</a> · <a href="compare/NOTES.md">compare</a></details>
+<details><summary>W01 · A03　82项能力的运行、消费、效果分别绑定原件。为算法补输出可达和反馈分化两列。</summary><p><b>验收　</b>状态改变但评分不变的教师不得显示已学到。镜像、能力和原始证据冲突列原因。</p><a href="controls/NOTES.md">controls</a> · <a href="slice/NOTES.md">slice</a></details>
+<details><summary>W02 · A04　保留期外最小审计凭据。清理先登记原表、期号、公用键、旧分子分母和保留义务。</summary><p><b>验收　</b>重演R82移出59条14中，零新增不得标作进步。已退役原件不被旧包覆盖。</p><a href="compare/NOTES.md">compare</a> · <a href="legacy/NOTES.md">legacy</a></details>
+<details><summary>W02 · A05　同一写者守护双臂成本、冻结与回执；不在实时关键区做全量重审。</summary><p><b>验收　</b>单臂失败、旧租约提交、跨窗重复均不能形成双臂成功。崩溃恢复不得重复计CPU。</p><a href="consumer/NOTES.md">consumer</a> · <a href="gen/NOTES.md">gen</a></details>
+<details><summary>W02 · A06　细分身份接管与分数写入，保留未知、真实零和有效数值。</summary><p><b>验收　</b>先研究或先发布得到相同成绩，冲突身份不得覆盖。更正只作版本化补偿。</p><a href="consumer/NOTES.md">consumer</a> · <a href="compare/NOTES.md">compare</a></details>
+<details><summary>W03 · A07　重建连续历史和首见范围，断点后重新热身，上一标签未见则不能更新后再预测。</summary><p><b>验收　</b>八报去重13085行，排除三类合计8875，4210个研究机会。此数不能当上线覆盖。</p><a href="compare/NOTES.md">compare</a> · <a href="replay/NOTES.md">replay</a></details>
+<details><summary>W03 · A08　监控抓取、权威入库、连续尾段、研究任务年龄和后台调度。</summary><p><b>验收　</b>模拟清库后回填、离线、息屏、移除界面。5000行但尾段14期不得判训练就绪。</p><a href="compare/NOTES.md">compare</a> · <a href="consumer/NOTES.md">consumer</a></details>
+<details><summary>W03 · A09　按下一目标时钟选观察窗口，分开上期开奖后五秒和本期截止前五秒。</summary><p><b>验收　</b>720边界和跨日对齐。已超时只能登记缺因，无追认。权威时间与设备偏移分别留证。</p><a href="gen/NOTES.md">gen</a> · <a href="compare/NOTES.md">compare</a></details>
+<details><summary>W03 · A10　页面同时列出当前保留范围、独立累计范围、数据版本、缺项与新旧变化原因。</summary><p><b>验收　</b>只清旧失败行即升高的比例显示窗口变化，UI刷新不能新增动作或改历史。</p><a href="compare/NOTES.md">compare</a> · <a href="controls/NOTES.md">controls</a></details>
+<details><summary>W04 · A11　恢复冻结、权威实号、结算摘要和输入状态，分开正式、影子、实验双臂。</summary><p><b>验收　</b>4295条影子唯一命中1345，重复出现在八报只计一次，同期冠军不单列新增。</p><a href="compare/NOTES.md">compare</a> · <a href="gen/NOTES.md">gen</a></details>
+<details><summary>W04 · A12　结算事件追到状态变更、下次实际读取、评分变化、动作变化和效果。</summary><p><b>验收　</b>关闭更新时旧五条全程零动作差异。只增加updates、写死槽或改摘要不得记进化。</p><a href="replay/NOTES.md">replay</a> · <a href="slice/NOTES.md">slice</a></details>
+<details><summary>W04 · A13　实时主链优先，观察对在剩余预算调度，缺一臂显示未完成。</summary><p><b>验收　</b>压力下记录被延迟任务与下一唤醒。观察失败不污染正式，恢复后只处理有效目标。</p><a href="consumer/NOTES.md">consumer</a> · <a href="gen/NOTES.md">gen</a></details>
+<details><summary>W05 · A14　先核程序版本和冲突，再核最后赋值、变量、活跃读写槽。退役身份不能直接恢复。</summary><p><b>验收　</b>旧125条全部过原门但89条未发现反馈回评分路径，隔离后给出具体寄存器证据。</p><a href="legacy/NOTES.md">legacy</a> · <a href="slice/NOTES.md">slice</a></details>
+<details><summary>W05 · A15　按冻结时点建立观察日历，共享不可变特征，输出各配置的相同机会轨迹摘要。</summary><p><b>验收　</b>重建125和153两个快照。旧状态、冷状态、关闭学习与公共规则逐期对照。</p><a href="origin/NOTES.md">origin</a> · <a href="replay/NOTES.md">replay</a></details>
+<details><summary>W05 · A16　登记新ABI前核历史样本是否足够完成预定用途，按用途保留或冷重建。</summary><p><b>验收　</b>64–127期不能提前消耗要求128期的不可逆登记；普通开发、可续训对象不误拦。</p><a href="consumer/NOTES.md">consumer</a> · <a href="legacy/NOTES.md">legacy</a></details>
+<details><summary>W06 · A17　训练完成必须证明后续预测发生过实际读取。按真实输入与首次使用一一回读。</summary><p><b>验收　</b>同一输入用户可复核开关更新的动作差；训练损失、参数改变、留段增益分报。</p><a href="consumer/NOTES.md">consumer</a> · <a href="lab/NOTES.md">lab</a></details>
+<details><summary>W06 · A18　分层调度旧机制复验、新机制、修复与双亲对照。避免按首行和开发并列结果垄断。</summary><p><b>验收　</b>首行F23与有样本、无样本和退役分别测试，重复重启不反复占用同一槽。</p><a href="legacy/NOTES.md">legacy</a> · <a href="consumer/NOTES.md">consumer</a></details>
+<details><summary>W06 · A19　按行为去重后再分配确认算力。并行预筛用共享输入，验收时完整扫描与独立计数。</summary><p><b>验收　</b>同一机会1200动作，比较原评分极差、平局、公共项和消融。禁止按最高单段挑赢家。</p><a href="replay/NOTES.md">replay</a> · <a href="lab/NOTES.md">lab</a></details>
+<details><summary>W07 · A20　每次提案记录有效输入、可执行读出、反馈路径、机制假设和推翻条件。</summary><p><b>验收　</b>50个程序哈希只能产生18条轨迹，39个全程恒分不得计为独立有效新思路。</p><a href="slice/NOTES.md">slice</a> · <a href="lab/NOTES.md">lab</a></details>
+<details><summary>W07 · A21　把生成的父摘要、实际用到的子图、操作和目标绑定，分开父子与前后冠军。</summary><p><b>验收　</b>同一窗口双亲分别比。只胜弱亲本、两亲同轨、只有形状变化均不能结算为融合成功。</p><a href="gen/NOTES.md">gen</a> · <a href="lab/NOTES.md">lab</a></details>
+<details><summary>W07 · A22　同一真实输入切断更新、记忆、矩阵支路，记录评分和动作是否有可定位变化。</summary><p><b>验收　</b>未赋值输出、活跃输入乘恒零、写入后永不再读和丢失一支均有独立拒因。</p><a href="slice/NOTES.md">slice</a> · <a href="replay/NOTES.md">replay</a></details>
+<details><summary>W08 · A23　矩阵与分子先核数值方差和位置轴，再核能否到达真实输出。</summary><p><b>验收　</b>同位置不同输入对照、变更输入、关闭反馈分别留证，常数值不能显示有贡献。</p><a href="slice/NOTES.md">slice</a> · <a href="lab/NOTES.md">lab</a></details>
+<details><summary>W08 · A24　18张图按原卡增设窗口流失、轨迹簇、同分率、有效反馈和逐亲净差。</summary><p><b>验收　</b>每图来源、实际渲染、对应研究使用分开验证。R11及R18按只读用途核证。</p><a href="gen/NOTES.md">gen</a> · <a href="compare/NOTES.md">compare</a></details>
+<details><summary>W08 · A25　统计对象、图标和明细按同一原件展示总数、可用数、动作及命中。</summary><p><b>验收　</b>若缺来源、无非空数据、投影不一致分别展示，禁止以重复影子或单次最高率填图。</p><a href="controls/NOTES.md">controls</a> · <a href="compare/NOTES.md">compare</a></details>
+<details><summary>W09 · A26　对观察对的预注册、具体模型、合法弃权、双方CPU和时限使用同一目标凭据。</summary><p><b>验收　</b>缺一臂记未知；动态模型缺冻结权重不猜，注册后改模型须阻断。</p><a href="gen/NOTES.md">gen</a> · <a href="controls/NOTES.md">controls</a></details>
+<details><summary>W09 · A27　冠军更替与亲子改进分开核，多重比较预登记、同机会配对、稀疏证据拒绝。</summary><p><b>验收　</b>仅3次独中对0次的单侧概率0.125，局部门VERIFIED不得显示血缘进化通过。</p><a href="gen/NOTES.md">gen</a> · <a href="replay/NOTES.md">replay</a></details>
+<details><summary>W09 · A28　有效资格选择、风险判断、唯一正式结果和幂等结算按原链逐行核对。</summary><p><b>验收　</b>影子、研究、旧冠军、冻结双臂均无新授权。合规全真时必须可回读实际采用或拒因。</p><a href="consumer/NOTES.md">consumer</a> · <a href="controls/NOTES.md">controls</a></details>
+<details><summary>W09 · A29　按有效程序、行为簇、更新有影响、稳定增益、合格和实际使用分别统计。</summary><p><b>验收　</b>子代负增益保留失败记录，不替换父代。真实胜率无分母为空，不可拿模拟计数替代。</p><a href="controls/NOTES.md">controls</a> · <a href="lab/NOTES.md">lab</a></details>
+<details><summary>W10 · A30　整包和分步应用须完全同树，复算历次报告、全部摘要和新增反例；用同版机器采集复核。</summary><p><b>验收　</b>13个跨表反例、九处同源矛盾、上批断链、签名错误和假数据均不得验收。</p><a href="origin/NOTES.md">origin</a> · <a href="replay/NOTES.md">replay</a></details>
+<details><summary>W10 · A31　更高版本按原授权流程构建并覆盖，保留旧库、签名和证据。独立未来另行结账。</summary><p><b>验收　</b>重启后后台、报告、分数、双臂及正式链逐项比对，版本号变化不能替代业务进步。</p><a href="origin/NOTES.md">origin</a> · <a href="gen/NOTES.md">gen</a></details>
+<p><a href="README.md">总入口</a>　<a href="EXECUTE.md">施工指令</a>　<a href="VERIFICATION.md">复验方法</a></p></main>
+<script>function choose(q){let n=0;for(const item of document.querySelectorAll('details')){item.hidden=!item.textContent.toLowerCase().includes(q.trim().toLowerCase());n+=!item.hidden}document.getElementById('count').textContent=n+' 张卡'}</script></html>

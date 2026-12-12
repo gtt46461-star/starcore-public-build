@@ -1,0 +1,84 @@
+package com.ethk3.novaonepro;
+import java.util.*;
+import java.io.*;
+import java.nio.file.*;
+final class Models {
+ static final class Draw {
+  final int[] v;
+  Draw(String s){v=Arrays.stream(s.split(",")).mapToInt(Integer::parseInt).toArray();}
+  int getNumberAtPosition(int p){return v[p-1];}
+  Draw copy(){return this;} // no writer, only reads
+ }
+}
+final class HistoricalStrategyInventionR908 {
+ @FEATURES@
+}
+public class Replay {
+ @METHODS@
+ static class Test {
+  AlgorithmGenomeR908 g; AlgorithmGenomeVmR908.State st;
+  boolean learn;
+  int pos;
+  double[] obs;
+  Test(String program,String initial,boolean train){
+   g=AlgorithmGenomeR908.parse(program);
+   st=initial==null?AlgorithmGenomeVmR908.initialState(g):AlgorithmGenomeVmR908.State.decodeStrict(initial);
+   learn=train;
+  }
+  int decide(double[][] x, double[] spread) {
+   AlgorithmGenomeVmR908.Scorer scorer=new AlgorithmGenomeVmR908.Scorer(g,st);
+   int best=-1;double value=Double.NEGATIVE_INFINITY,raw=0;
+   for(int k=0;k<1200;k++){
+    double score=scorer.score(k/120+1,x[k]);
+    double margin=score-0.10d*spread[k];
+    if(!Double.isFinite(margin))throw new AssertionError("nonfinite");
+    if(margin>value){best=k;value=margin;raw=score;}
+   }
+   obs=x[best].clone();obs[10]=value;obs[11]=raw;pos=best/120+1;
+   if(raw!=AlgorithmGenomeVmR908.score(g,st,pos,x[best]))throw new AssertionError("scorer mismatch");
+   return best;
+  }
+  void settle(boolean hit,int actual){
+   if(!learn)return;
+   obs[9]=hit?1:0;obs[12]=(actual-1)/9.0d;obs[13]=obs[9]-obs[11];
+   AlgorithmGenomeVmR908.update(g,st,pos,obs);
+  }
+ }
+ public static void main(String[] args)throws Exception{
+  List<Test> pool=new ArrayList<>();
+  for(String s:Files.readAllLines(Paths.get(args[0]))){
+   String[] f=s.split("\t");pool.add(new Test(f[0],f[1].equals("cold")?null:f[1],f[2].equals("train")));
+  }
+  List<Models.Draw> d=new ArrayList<>();
+  List<String> flow=Files.readAllLines(Paths.get(args[1]));
+  int[][] abc=new int[1200][3];
+  int u=0;
+  for(int p=1;p<=10;p++)for(int a=1;a<=8;a++)for(int b=a+1;b<=9;b++)for(int c=b+1;c<=10;c++)abc[u++]=new int[]{a,b,c};
+  int m=0;
+  try(DataOutputStream out=new DataOutputStream(new BufferedOutputStream(Files.newOutputStream(Paths.get(args[2]))))){
+   for(String s:flow){
+    int sep=s.indexOf(':');int n=Integer.parseInt(s.substring(0,sep));
+    if(n==0){d.add(new Models.Draw(s.substring(sep+1)));continue;}
+    HistoricalStrategyInventionR908.Profile h=HistoricalStrategyInventionR908.Profile.from(d.subList(d.size()-n,d.size()));
+    if(!h.ready)throw new AssertionError("profile");
+    double[][] tokens=new double[100][];
+    for(int k=0;k<100;k++)tokens[k]=inputs(h,k/10+1,k%10+1);
+    double[][] x=new double[1200][];double[] spread=new double[1200];
+    for(int k=0;k<1200;k++){
+     int j=k/120*10-1;
+     double[] a=tokens[j+abc[k][0]],b=tokens[j+abc[k][1]],c=tokens[j+abc[k][2]];
+     x[k]=average(a,b,c);
+     spread[k]=Math.max(Math.max(a[2],b[2]),c[2])-Math.min(Math.min(a[2],b[2]),c[2]);
+    }
+    int[] pick=new int[pool.size()];
+    for(int i=0;i<pick.length;i++){pick[i]=pool.get(i).decide(x,spread);out.writeShort(pick[i]);}
+    Models.Draw label=new Models.Draw(s.substring(sep+1));d.add(label);
+    for(int i=0;i<pick.length;i++){
+     int[] l=abc[pick[i]];int actual=label.getNumberAtPosition(pick[i]/120+1);
+     pool.get(i).settle(l[0]==actual||l[1]==actual||l[2]==actual,actual);
+    }
+    if(++m%300==0)System.err.println("replayed "+m);
+   }
+  }
+ }
+}

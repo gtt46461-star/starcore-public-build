@@ -1,0 +1,372 @@
+{
+  "R82": {
+    "duplicatesOfShadow": {
+      "hits": 422,
+      "n": 1251,
+      "rate": 0.3373301
+    },
+    "lateVsShadowDeadline": {
+      "hits": 1,
+      "n": 5,
+      "rate": 0.2
+    },
+    "unbound": 1251
+  },
+  "draws": {
+    "gaps": 58,
+    "lastObservedTaskStates": {
+      "COMPLETED": 4295,
+      "NO_PREDRAW_CANONICAL_TERMINAL": 8605,
+      "PENDING": 184,
+      "RETRY_WAIT": 1
+    },
+    "missingBetween": 36139,
+    "unique": 13085
+  },
+  "errorsRejected": 7,
+  "reports": [
+    {
+      "R82": {
+        "hits": 0,
+        "n": 1,
+        "rate": 0.0
+      },
+      "R82freshRows": 1,
+      "R82left": {
+        "hits": 0,
+        "n": 0,
+        "rate": null
+      },
+      "R82unsettled": 0,
+      "drawsAdded": 5000,
+      "input": "870c",
+      "labels": 877,
+      "left": {
+        "hits": 0,
+        "n": 0,
+        "rate": null
+      },
+      "newSettled": {
+        "hits": 249,
+        "n": 877,
+        "rate": 0.2839225
+      },
+      "returned": {
+        "hits": 0,
+        "n": 0,
+        "rate": null
+      },
+      "shadow": {
+        "hits": 249,
+        "n": 877,
+        "rate": 0.2839225
+      }
+    },
+    {
+      "R82": {
+        "hits": 0,
+        "n": 1,
+        "rate": 0.0
+      },
+      "R82freshRows": 0,
+      "R82left": {
+        "hits": 0,
+        "n": 0,
+        "rate": null
+      },
+      "R82unsettled": 0,
+      "drawsAdded": 95,
+      "input": "89d1",
+      "labels": 882,
+      "left": {
+        "hits": 0,
+        "n": 0,
+        "rate": null
+      },
+      "newSettled": {
+        "hits": 1,
+        "n": 5,
+        "rate": 0.2
+      },
+      "returned": {
+        "hits": 0,
+        "n": 0,
+        "rate": null
+      },
+      "shadow": {
+        "hits": 250,
+        "n": 882,
+        "rate": 0.2834467
+      }
+    },
+    {
+      "R82": {
+        "hits": 0,
+        "n": 1,
+        "rate": 0.0
+      },
+      "R82freshRows": 0,
+      "R82left": {
+        "hits": 0,
+        "n": 0,
+        "rate": null
+      },
+      "R82unsettled": 0,
+      "drawsAdded": 61,
+      "input": "fabe",
+      "labels": 882,
+      "left": {
+        "hits": 0,
+        "n": 0,
+        "rate": null
+      },
+      "newSettled": {
+        "hits": 0,
+        "n": 0,
+        "rate": null
+      },
+      "returned": {
+        "hits": 0,
+        "n": 0,
+        "rate": null
+      },
+      "shadow": {
+        "hits": 250,
+        "n": 882,
+        "rate": 0.2834467
+      }
+    },
+    {
+      "R82": {
+        "hits": 1,
+        "n": 2,
+        "rate": 0.5
+      },
+      "R82freshRows": 1,
+      "R82left": {
+        "hits": 0,
+        "n": 0,
+        "rate": null
+      },
+      "R82unsettled": 0,
+      "drawsAdded": 275,
+      "input": "9325",
+      "labels": 887,
+      "left": {
+        "hits": 0,
+        "n": 0,
+        "rate": null
+      },
+      "newSettled": {
+        "hits": 4,
+        "n": 5,
+        "rate": 0.8
+      },
+      "returned": {
+        "hits": 0,
+        "n": 0,
+        "rate": null
+      },
+      "shadow": {
+        "hits": 254,
+        "n": 887,
+        "rate": 0.2863585
+      }
+    },
+    {
+      "R82": {
+        "hits": 411,
+        "n": 1196,
+        "rate": 0.3436455
+      },
+      "R82freshRows": 1195,
+      "R82left": {
+        "hits": 0,
+        "n": 0,
+        "rate": null
+      },
+      "R82unsettled": 1,
+      "drawsAdded": 2835,
+      "input": "173",
+      "labels": 2545,
+      "left": {
+        "hits": 21,
+        "n": 87,
+        "rate": 0.2413793
+      },
+      "newSettled": {
+        "hits": 578,
+        "n": 1745,
+        "rate": 0.3312321
+      },
+      "returned": {
+        "hits": 0,
+        "n": 0,
+        "rate": null
+      },
+      "shadow": {
+        "hits": 811,
+        "n": 2545,
+        "rate": 0.318664
+      }
+    },
+    {
+      "R82": {
+        "hits": 422,
+        "n": 1250,
+        "rate": 0.3376
+      },
+      "R82freshRows": 53,
+      "R82left": {
+        "hits": 0,
+        "n": 0,
+        "rate": null
+      },
+      "R82unsettled": 0,
+      "drawsAdded": 2016,
+      "input": "0a0f",
+      "labels": 3194,
+      "left": {
+        "hits": 0,
+        "n": 0,
+        "rate": null
+      },
+      "newSettled": {
+        "hits": 209,
+        "n": 649,
+        "rate": 0.3220339
+      },
+      "returned": {
+        "hits": 0,
+        "n": 0,
+        "rate": null
+      },
+      "shadow": {
+        "hits": 1020,
+        "n": 3194,
+        "rate": 0.3193488
+      }
+    },
+    {
+      "R82": {
+        "hits": 422,
+        "n": 1251,
+        "rate": 0.3373301
+      },
+      "R82freshRows": 1,
+      "R82left": {
+        "hits": 0,
+        "n": 0,
+        "rate": null
+      },
+      "R82unsettled": 0,
+      "drawsAdded": 113,
+      "input": "211",
+      "labels": 3221,
+      "left": {
+        "hits": 0,
+        "n": 0,
+        "rate": null
+      },
+      "newSettled": {
+        "hits": 6,
+        "n": 27,
+        "rate": 0.2222222
+      },
+      "returned": {
+        "hits": 0,
+        "n": 0,
+        "rate": null
+      },
+      "shadow": {
+        "hits": 1026,
+        "n": 3221,
+        "rate": 0.3185346
+      }
+    },
+    {
+      "R82": {
+        "hits": 408,
+        "n": 1192,
+        "rate": 0.3422819
+      },
+      "R82freshRows": 0,
+      "R82left": {
+        "hits": 14,
+        "n": 59,
+        "rate": 0.2372881
+      },
+      "R82unsettled": 0,
+      "drawsAdded": 2690,
+      "input": "294",
+      "labels": 4208,
+      "left": {
+        "hits": 44,
+        "n": 128,
+        "rate": 0.34375
+      },
+      "newSettled": {
+        "hits": 298,
+        "n": 987,
+        "rate": 0.301925
+      },
+      "returned": {
+        "hits": 0,
+        "n": 0,
+        "rate": null
+      },
+      "shadow": {
+        "hits": 1280,
+        "n": 4080,
+        "rate": 0.3137255
+      }
+    }
+  ],
+  "scope": "OVERLAPPING_RETAINED_REPORTS_NOT_INDEPENDENT_CONFIRMATION",
+  "shadow": {
+    "commitByBaseOpenPlus5Settled": {
+      "hits": 43,
+      "n": 134,
+      "rate": 0.3208955
+    },
+    "leadUnder5": {
+      "hits": 16,
+      "n": 44,
+      "rate": 0.3636364
+    },
+    "minusFirstExitAggregateOnly": {
+      "hits": 1324,
+      "n": 4208,
+      "rate": 0.3146388
+    },
+    "missingFromLast": {
+      "hits": 65,
+      "n": 215,
+      "rate": 0.3023256
+    },
+    "pending": 10,
+    "rawSettledRows": 16568,
+    "recent120": {
+      "hits": 41,
+      "n": 120,
+      "rate": 0.3416667
+    },
+    "strictOosIndividualKeysProven": false,
+    "uniqueSettled": {
+      "descriptive_wilson95": [
+        0.299457,
+        0.327187
+      ],
+      "hits": 1345,
+      "n": 4295,
+      "rate": 0.313155
+    }
+  },
+  "train": {
+    "hits": 15,
+    "lateOpen": 1,
+    "n": 50,
+    "resolved": 48,
+    "stillOpenWithDraw": 2
+  }
+}

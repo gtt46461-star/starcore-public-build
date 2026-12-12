@@ -1,0 +1,9478 @@
+{
+ "ablationReplay": 5,
+ "authorizations": 0,
+ "blockN": 842,
+ "calendar": {
+  "actions": 4210,
+  "excluded": {
+   "lateInputs": 4756,
+   "previousLabelLate": 1558,
+   "short": 2561
+  },
+  "firstSeenConflicts": 0,
+  "full480": 2150,
+  "unique": 13085
+ },
+ "certified": 0,
+ "changedOrExtra": 49,
+ "elite": [
+  {
+   "directMinimumSpreadDifferences": 937,
+   "flatScans": 4210,
+   "fromCold": {
+    "changed": 0,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "generation": 9,
+   "hits": 1276,
+   "longestLoss": 17,
+   "newerRow": 146,
+   "newerStateDiff": {
+    "changed": 0,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "newerStateHits": 1276,
+   "original": [
+    70,
+    152
+   ],
+   "row": 119,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b",
+   "withoutSpreadSame": 9,
+   "withoutUpdate": {
+    "changed": 0,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "directMinimumSpreadDifferences": 937,
+   "flatScans": 4210,
+   "fromCold": {
+    "changed": 0,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "generation": 7,
+   "hits": 1276,
+   "longestLoss": 17,
+   "newerRow": 21,
+   "newerStateDiff": {
+    "changed": 0,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "newerStateHits": 1276,
+   "original": [
+    67,
+    150
+   ],
+   "row": 17,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b",
+   "withoutSpreadSame": 9,
+   "withoutUpdate": {
+    "changed": 0,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "directMinimumSpreadDifferences": 937,
+   "flatScans": 4210,
+   "fromCold": {
+    "changed": 0,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "generation": 8,
+   "hits": 1276,
+   "longestLoss": 17,
+   "newerRow": 31,
+   "newerStateDiff": {
+    "changed": 0,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "newerStateHits": 1276,
+   "original": [
+    68,
+    153
+   ],
+   "row": 26,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b",
+   "withoutSpreadSame": 9,
+   "withoutUpdate": {
+    "changed": 0,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "directMinimumSpreadDifferences": 937,
+   "flatScans": 4210,
+   "fromCold": {
+    "changed": 0,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "generation": 6,
+   "hits": 1276,
+   "longestLoss": 17,
+   "newerRow": 115,
+   "newerStateDiff": {
+    "changed": 0,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "newerStateHits": 1276,
+   "original": [
+    64,
+    157
+   ],
+   "row": 98,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b",
+   "withoutSpreadSame": 9,
+   "withoutUpdate": {
+    "changed": 0,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "directMinimumSpreadDifferences": 937,
+   "flatScans": 4210,
+   "fromCold": {
+    "changed": 0,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "generation": 6,
+   "hits": 1276,
+   "longestLoss": 17,
+   "newerRow": 66,
+   "newerStateDiff": {
+    "changed": 0,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "newerStateHits": 1276,
+   "original": [
+    64,
+    158
+   ],
+   "row": 56,
+   "segments": [
+    255,
+    255,
+    265,
+    256,
+    245
+   ],
+   "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b",
+   "withoutSpreadSame": 9,
+   "withoutUpdate": {
+    "changed": 0,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  }
+ ],
+ "initialArms": 135,
+ "later": {
+  "atLeast34": 0,
+  "directConsecutive": 10,
+  "edges": [
+   {
+    "changed": 0,
+    "child": 2,
+    "depthGap": 9,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 103,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 1,
+    "child": 3,
+    "depthGap": 2,
+    "descriptiveSignTail": 0.5,
+    "net": 1,
+    "onlyChild": 1,
+    "onlyParent": 0,
+    "parent": 77,
+    "segments": [
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 4,
+    "depthGap": 1,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 135,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 2558,
+    "child": 7,
+    "depthGap": 7,
+    "descriptiveSignTail": 0.4374362468,
+    "net": 6,
+    "onlyChild": 507,
+    "onlyParent": 501,
+    "parent": 110,
+    "segments": [
+     16,
+     1,
+     -13,
+     5,
+     -3
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 9,
+    "depthGap": 9,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 51,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 10,
+    "depthGap": 1,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 78,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 31,
+    "child": 11,
+    "depthGap": 4,
+    "descriptiveSignTail": 0.11328125,
+    "net": 5,
+    "onlyChild": 8,
+    "onlyParent": 3,
+    "parent": 50,
+    "segments": [
+     -1,
+     1,
+     0,
+     3,
+     2
+    ]
+   },
+   {
+    "changed": 2977,
+    "child": 14,
+    "depthGap": 4,
+    "descriptiveSignTail": 0.5668212811,
+    "net": -5,
+    "onlyChild": 633,
+    "onlyParent": 638,
+    "parent": 76,
+    "segments": [
+     -7,
+     -13,
+     -7,
+     9,
+     13
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 15,
+    "depthGap": 6,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 90,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 1145,
+    "child": 17,
+    "depthGap": 14,
+    "descriptiveSignTail": 0.8553656648,
+    "net": -21,
+    "onlyChild": 205,
+    "onlyParent": 226,
+    "parent": 121,
+    "segments": [
+     -5,
+     -2,
+     -17,
+     -8,
+     11
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 20,
+    "depthGap": 6,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 28,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 3503,
+    "child": 21,
+    "depthGap": 5,
+    "descriptiveSignTail": 0.2893420844,
+    "net": 22,
+    "onlyChild": 726,
+    "onlyParent": 704,
+    "parent": 6,
+    "segments": [
+     -2,
+     14,
+     21,
+     -4,
+     -7
+    ]
+   },
+   {
+    "changed": 3652,
+    "child": 22,
+    "depthGap": 4,
+    "descriptiveSignTail": 0.7025219402,
+    "net": -20,
+    "onlyChild": 770,
+    "onlyParent": 790,
+    "parent": 33,
+    "segments": [
+     -30,
+     -6,
+     -1,
+     5,
+     12
+    ]
+   },
+   {
+    "changed": 1588,
+    "child": 23,
+    "depthGap": 6,
+    "descriptiveSignTail": 0.4673857115,
+    "net": 3,
+    "onlyChild": 300,
+    "onlyParent": 297,
+    "parent": 110,
+    "segments": [
+     3,
+     -3,
+     -6,
+     18,
+     -9
+    ]
+   },
+   {
+    "changed": 2553,
+    "child": 24,
+    "depthGap": 9,
+    "descriptiveSignTail": 0.4125849255,
+    "net": 8,
+    "onlyChild": 506,
+    "onlyParent": 498,
+    "parent": 110,
+    "segments": [
+     16,
+     1,
+     -11,
+     5,
+     -3
+    ]
+   },
+   {
+    "changed": 94,
+    "child": 25,
+    "depthGap": 3,
+    "descriptiveSignTail": 0.8447476705,
+    "net": -5,
+    "onlyChild": 15,
+    "onlyParent": 20,
+    "parent": 117,
+    "segments": [
+     -1,
+     -1,
+     -2,
+     -2,
+     1
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 26,
+    "depthGap": 4,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 86,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 336,
+    "child": 28,
+    "depthGap": 2,
+    "descriptiveSignTail": 0.3227483818,
+    "net": 6,
+    "onlyChild": 62,
+    "onlyParent": 56,
+    "parent": 142,
+    "segments": [
+     -1,
+     0,
+     7,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 29,
+    "depthGap": 1,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 96,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 1115,
+    "child": 30,
+    "depthGap": 14,
+    "descriptiveSignTail": 0.8999939703,
+    "net": -26,
+    "onlyChild": 209,
+    "onlyParent": 235,
+    "parent": 121,
+    "segments": [
+     -12,
+     1,
+     -7,
+     -7,
+     -1
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 31,
+    "depthGap": 1,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 21,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 32,
+    "depthGap": 2,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 5,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 33,
+    "depthGap": 4,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 102,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 34,
+    "depthGap": 8,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 46,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 38,
+    "child": 35,
+    "depthGap": 4,
+    "descriptiveSignTail": 0.6963806152,
+    "net": -1,
+    "onlyChild": 7,
+    "onlyParent": 8,
+    "parent": 48,
+    "segments": [
+     -2,
+     -1,
+     1,
+     4,
+     -3
+    ]
+   },
+   {
+    "changed": 3927,
+    "child": 36,
+    "depthGap": 6,
+    "descriptiveSignTail": 0.8561347786,
+    "net": -42,
+    "onlyChild": 797,
+    "onlyParent": 839,
+    "parent": 55,
+    "segments": [
+     -10,
+     4,
+     -15,
+     -10,
+     -11
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 37,
+    "depthGap": 4,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 104,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 38,
+    "depthGap": 12,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 92,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 39,
+    "depthGap": 3,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 111,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 42,
+    "depthGap": 3,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 8,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 4193,
+    "child": 43,
+    "depthGap": 2,
+    "descriptiveSignTail": 0.8156503641,
+    "net": -37,
+    "onlyChild": 875,
+    "onlyParent": 912,
+    "parent": 59,
+    "segments": [
+     -12,
+     7,
+     -27,
+     0,
+     -5
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 46,
+    "depthGap": 1,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 102,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 22,
+    "child": 48,
+    "depthGap": 2,
+    "descriptiveSignTail": 0.2265625,
+    "net": 3,
+    "onlyChild": 5,
+    "onlyParent": 2,
+    "parent": 146,
+    "segments": [
+     0,
+     1,
+     0,
+     0,
+     2
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 50,
+    "depthGap": 3,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 146,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 680,
+    "child": 51,
+    "depthGap": 15,
+    "descriptiveSignTail": 0.9742264225,
+    "net": -30,
+    "onlyChild": 112,
+    "onlyParent": 142,
+    "parent": 121,
+    "segments": [
+     -4,
+     -6,
+     -13,
+     -3,
+     -4
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 52,
+    "depthGap": 1,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 145,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 3856,
+    "child": 54,
+    "depthGap": 2,
+    "descriptiveSignTail": 0.8533687424,
+    "net": -41,
+    "onlyChild": 778,
+    "onlyParent": 819,
+    "parent": 21,
+    "segments": [
+     -8,
+     10,
+     -22,
+     -12,
+     -9
+    ]
+   },
+   {
+    "changed": 3321,
+    "child": 56,
+    "depthGap": 37,
+    "descriptiveSignTail": 0.8592966141,
+    "net": -39,
+    "onlyChild": 670,
+    "onlyParent": 709,
+    "parent": 21,
+    "segments": [
+     -10,
+     -2,
+     -16,
+     -10,
+     -1
+    ]
+   },
+   {
+    "changed": 4172,
+    "child": 57,
+    "depthGap": 10,
+    "descriptiveSignTail": 0.6037010587,
+    "net": -10,
+    "onlyChild": 870,
+    "onlyParent": 880,
+    "parent": 82,
+    "segments": [
+     17,
+     -16,
+     11,
+     -24,
+     2
+    ]
+   },
+   {
+    "changed": 82,
+    "child": 58,
+    "depthGap": 3,
+    "descriptiveSignTail": 0.8316081824,
+    "net": -5,
+    "onlyChild": 17,
+    "onlyParent": 22,
+    "parent": 11,
+    "segments": [
+     -1,
+     2,
+     -3,
+     -5,
+     2
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 60,
+    "depthGap": 1,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 96,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 3883,
+    "child": 61,
+    "depthGap": 11,
+    "descriptiveSignTail": 0.6268691128,
+    "net": -12,
+    "onlyChild": 801,
+    "onlyParent": 813,
+    "parent": 118,
+    "segments": [
+     23,
+     9,
+     14,
+     -32,
+     -26
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 62,
+    "depthGap": 33,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 146,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 1587,
+    "child": 63,
+    "depthGap": 8,
+    "descriptiveSignTail": 0.2880621296,
+    "net": 15,
+    "onlyChild": 321,
+    "onlyParent": 306,
+    "parent": 51,
+    "segments": [
+     -1,
+     10,
+     0,
+     -1,
+     7
+    ]
+   },
+   {
+    "changed": 1611,
+    "child": 64,
+    "depthGap": 7,
+    "descriptiveSignTail": 0.5161992381,
+    "net": 0,
+    "onlyChild": 303,
+    "onlyParent": 303,
+    "parent": 110,
+    "segments": [
+     3,
+     -5,
+     -6,
+     18,
+     -10
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 66,
+    "depthGap": 2,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 42,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 83,
+    "child": 67,
+    "depthGap": 3,
+    "descriptiveSignTail": 0.8114572063,
+    "net": -4,
+    "onlyChild": 14,
+    "onlyParent": 18,
+    "parent": 117,
+    "segments": [
+     -2,
+     -1,
+     -1,
+     -2,
+     2
+    ]
+   },
+   {
+    "changed": 8,
+    "child": 69,
+    "depthGap": 3,
+    "descriptiveSignTail": 1.0,
+    "net": -1,
+    "onlyChild": 0,
+    "onlyParent": 1,
+    "parent": 21,
+    "segments": [
+     -1,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 70,
+    "depthGap": 1,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 42,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 3083,
+    "child": 71,
+    "depthGap": 15,
+    "descriptiveSignTail": 0.3162759919,
+    "net": 18,
+    "onlyChild": 641,
+    "onlyParent": 623,
+    "parent": 121,
+    "segments": [
+     -9,
+     -3,
+     2,
+     13,
+     15
+    ]
+   },
+   {
+    "changed": 69,
+    "child": 72,
+    "depthGap": 13,
+    "descriptiveSignTail": 0.6611802578,
+    "net": -1,
+    "onlyChild": 11,
+    "onlyParent": 12,
+    "parent": 121,
+    "segments": [
+     1,
+     -2,
+     -4,
+     1,
+     3
+    ]
+   },
+   {
+    "changed": 2,
+    "child": 74,
+    "depthGap": 2,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 146,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 3083,
+    "child": 75,
+    "depthGap": 16,
+    "descriptiveSignTail": 0.3162759919,
+    "net": 18,
+    "onlyChild": 641,
+    "onlyParent": 623,
+    "parent": 121,
+    "segments": [
+     -9,
+     -3,
+     2,
+     13,
+     15
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 76,
+    "depthGap": 4,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 102,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 78,
+    "depthGap": 36,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 31,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 79,
+    "depthGap": 34,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 146,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 1588,
+    "child": 80,
+    "depthGap": 9,
+    "descriptiveSignTail": 0.4673857115,
+    "net": 3,
+    "onlyChild": 300,
+    "onlyParent": 297,
+    "parent": 110,
+    "segments": [
+     3,
+     -3,
+     -6,
+     18,
+     -9
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 81,
+    "depthGap": 34,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 146,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 673,
+    "child": 82,
+    "depthGap": 1,
+    "descriptiveSignTail": 0.3692028575,
+    "net": 6,
+    "onlyChild": 115,
+    "onlyParent": 109,
+    "parent": 16,
+    "segments": [
+     -10,
+     -5,
+     3,
+     5,
+     13
+    ]
+   },
+   {
+    "changed": 2643,
+    "child": 84,
+    "depthGap": 12,
+    "descriptiveSignTail": 0.8071110014,
+    "net": -28,
+    "onlyChild": 545,
+    "onlyParent": 573,
+    "parent": 3,
+    "segments": [
+     -18,
+     5,
+     -3,
+     -13,
+     1
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 86,
+    "depthGap": 5,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 104,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 1239,
+    "child": 87,
+    "depthGap": 17,
+    "descriptiveSignTail": 0.0424873187,
+    "net": 39,
+    "onlyChild": 263,
+    "onlyParent": 224,
+    "parent": 32,
+    "segments": [
+     20,
+     -2,
+     6,
+     13,
+     2
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 88,
+    "depthGap": 2,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 96,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 2553,
+    "child": 89,
+    "depthGap": 8,
+    "descriptiveSignTail": 0.4125849255,
+    "net": 8,
+    "onlyChild": 506,
+    "onlyParent": 498,
+    "parent": 110,
+    "segments": [
+     16,
+     1,
+     -11,
+     5,
+     -3
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 90,
+    "depthGap": 2,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 142,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 2067,
+    "child": 92,
+    "depthGap": 3,
+    "descriptiveSignTail": 0.3509689103,
+    "net": 12,
+    "onlyChild": 419,
+    "onlyParent": 407,
+    "parent": 25,
+    "segments": [
+     -8,
+     5,
+     20,
+     9,
+     -14
+    ]
+   },
+   {
+    "changed": 4193,
+    "child": 94,
+    "depthGap": 3,
+    "descriptiveSignTail": 0.7607958002,
+    "net": -29,
+    "onlyChild": 881,
+    "onlyParent": 910,
+    "parent": 115,
+    "segments": [
+     -13,
+     9,
+     -26,
+     4,
+     -3
+    ]
+   },
+   {
+    "changed": 4176,
+    "child": 95,
+    "depthGap": 10,
+    "descriptiveSignTail": 0.3520636972,
+    "net": 17,
+    "onlyChild": 896,
+    "onlyParent": 879,
+    "parent": 82,
+    "segments": [
+     23,
+     -15,
+     20,
+     -6,
+     -5
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 99,
+    "depthGap": 2,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 96,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 5,
+    "child": 100,
+    "depthGap": 5,
+    "descriptiveSignTail": 1.0,
+    "net": -2,
+    "onlyChild": 0,
+    "onlyParent": 2,
+    "parent": 6,
+    "segments": [
+     -2,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 102,
+    "depthGap": 3,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 21,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 103,
+    "depthGap": 6,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 104,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 105,
+    "depthGap": 12,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 121,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 16,
+    "child": 106,
+    "depthGap": 3,
+    "descriptiveSignTail": 0.75,
+    "net": 0,
+    "onlyChild": 1,
+    "onlyParent": 1,
+    "parent": 146,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 37,
+    "child": 107,
+    "depthGap": 4,
+    "descriptiveSignTail": 0.6127929688,
+    "net": 0,
+    "onlyChild": 6,
+    "onlyParent": 6,
+    "parent": 48,
+    "segments": [
+     -1,
+     1,
+     0,
+     2,
+     -2
+    ]
+   },
+   {
+    "changed": 4206,
+    "child": 110,
+    "depthGap": 5,
+    "descriptiveSignTail": 0.6887217962,
+    "net": -20,
+    "onlyChild": 900,
+    "onlyParent": 920,
+    "parent": 142,
+    "segments": [
+     -7,
+     -21,
+     10,
+     -9,
+     7
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 112,
+    "depthGap": 9,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 103,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 3503,
+    "child": 115,
+    "depthGap": 4,
+    "descriptiveSignTail": 0.2893420844,
+    "net": 22,
+    "onlyChild": 726,
+    "onlyParent": 704,
+    "parent": 6,
+    "segments": [
+     -2,
+     14,
+     21,
+     -4,
+     -7
+    ]
+   },
+   {
+    "changed": 441,
+    "child": 116,
+    "depthGap": 1,
+    "descriptiveSignTail": 0.6958079466,
+    "net": -5,
+    "onlyChild": 66,
+    "onlyParent": 71,
+    "parent": 16,
+    "segments": [
+     -4,
+     -4,
+     -2,
+     -1,
+     6
+    ]
+   },
+   {
+    "changed": 1273,
+    "child": 117,
+    "depthGap": 4,
+    "descriptiveSignTail": 0.5498172494,
+    "net": -2,
+    "onlyChild": 286,
+    "onlyParent": 288,
+    "parent": 14,
+    "segments": [
+     16,
+     9,
+     -11,
+     -16,
+     0
+    ]
+   },
+   {
+    "changed": 1588,
+    "child": 118,
+    "depthGap": 8,
+    "descriptiveSignTail": 0.4673857115,
+    "net": 3,
+    "onlyChild": 300,
+    "onlyParent": 297,
+    "parent": 110,
+    "segments": [
+     3,
+     -3,
+     -6,
+     18,
+     -9
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 119,
+    "depthGap": 6,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 51,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 4088,
+    "child": 120,
+    "depthGap": 2,
+    "descriptiveSignTail": 0.7188793449,
+    "net": -23,
+    "onlyChild": 846,
+    "onlyParent": 869,
+    "parent": 77,
+    "segments": [
+     -14,
+     13,
+     -21,
+     5,
+     -6
+    ]
+   },
+   {
+    "changed": 4009,
+    "child": 121,
+    "depthGap": 2,
+    "descriptiveSignTail": 0.4903199571,
+    "net": 2,
+    "onlyChild": 850,
+    "onlyParent": 848,
+    "parent": 5,
+    "segments": [
+     39,
+     9,
+     -1,
+     -18,
+     -27
+    ]
+   },
+   {
+    "changed": 1588,
+    "child": 122,
+    "depthGap": 6,
+    "descriptiveSignTail": 0.4673857115,
+    "net": 3,
+    "onlyChild": 300,
+    "onlyParent": 297,
+    "parent": 110,
+    "segments": [
+     3,
+     -3,
+     -6,
+     18,
+     -9
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 123,
+    "depthGap": 3,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 96,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 2976,
+    "child": 124,
+    "depthGap": 3,
+    "descriptiveSignTail": 0.4553358752,
+    "net": 5,
+    "onlyChild": 638,
+    "onlyParent": 633,
+    "parent": 14,
+    "segments": [
+     7,
+     13,
+     7,
+     -9,
+     -13
+    ]
+   },
+   {
+    "changed": 3194,
+    "child": 126,
+    "depthGap": 7,
+    "descriptiveSignTail": 0.0961843456,
+    "net": 48,
+    "onlyChild": 674,
+    "onlyParent": 626,
+    "parent": 51,
+    "segments": [
+     -5,
+     3,
+     15,
+     16,
+     19
+    ]
+   },
+   {
+    "changed": 2847,
+    "child": 127,
+    "depthGap": 4,
+    "descriptiveSignTail": 0.6133485644,
+    "net": -9,
+    "onlyChild": 598,
+    "onlyParent": 607,
+    "parent": 33,
+    "segments": [
+     -7,
+     -5,
+     -10,
+     6,
+     7
+    ]
+   },
+   {
+    "changed": 3,
+    "child": 129,
+    "depthGap": 4,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 21,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 130,
+    "depthGap": 4,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 96,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 3534,
+    "child": 133,
+    "depthGap": 4,
+    "descriptiveSignTail": 0.5408969416,
+    "net": -3,
+    "onlyChild": 757,
+    "onlyParent": 760,
+    "parent": 11,
+    "segments": [
+     -18,
+     -3,
+     3,
+     10,
+     5
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 134,
+    "depthGap": 4,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 146,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 3175,
+    "child": 136,
+    "depthGap": 4,
+    "descriptiveSignTail": 0.3230202629,
+    "net": 18,
+    "onlyChild": 694,
+    "onlyParent": 676,
+    "parent": 76,
+    "segments": [
+     -7,
+     -10,
+     5,
+     17,
+     13
+    ]
+   },
+   {
+    "changed": 3,
+    "child": 137,
+    "depthGap": 3,
+    "descriptiveSignTail": 1.0,
+    "net": -1,
+    "onlyChild": 0,
+    "onlyParent": 1,
+    "parent": 76,
+    "segments": [
+     -1,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 138,
+    "depthGap": 2,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 78,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 140,
+    "depthGap": 3,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 86,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 394,
+    "child": 141,
+    "depthGap": 4,
+    "descriptiveSignTail": 0.6501012559,
+    "net": -4,
+    "onlyChild": 82,
+    "onlyParent": 86,
+    "parent": 55,
+    "segments": [
+     9,
+     -4,
+     -12,
+     -2,
+     5
+    ]
+   },
+   {
+    "changed": 27,
+    "child": 144,
+    "depthGap": 4,
+    "descriptiveSignTail": 0.8061523438,
+    "net": -2,
+    "onlyChild": 5,
+    "onlyParent": 7,
+    "parent": 78,
+    "segments": [
+     -2,
+     -1,
+     -1,
+     -1,
+     3
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 146,
+    "depthGap": 2,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 21,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 147,
+    "depthGap": 8,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 51,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 3702,
+    "child": 148,
+    "depthGap": 4,
+    "descriptiveSignTail": 0.5795753945,
+    "net": -7,
+    "onlyChild": 790,
+    "onlyParent": 797,
+    "parent": 11,
+    "segments": [
+     -29,
+     6,
+     1,
+     -1,
+     16
+    ]
+   },
+   {
+    "changed": 803,
+    "child": 150,
+    "depthGap": 4,
+    "descriptiveSignTail": 0.3958126177,
+    "net": 6,
+    "onlyChild": 182,
+    "onlyParent": 176,
+    "parent": 14,
+    "segments": [
+     9,
+     6,
+     -11,
+     -2,
+     4
+    ]
+   },
+   {
+    "changed": 3984,
+    "child": 152,
+    "depthGap": 3,
+    "descriptiveSignTail": 0.7780054175,
+    "net": -30,
+    "onlyChild": 805,
+    "onlyParent": 835,
+    "parent": 25,
+    "segments": [
+     -18,
+     9,
+     5,
+     -1,
+     -25
+    ]
+   },
+   {
+    "changed": 27,
+    "child": 153,
+    "depthGap": 4,
+    "descriptiveSignTail": 0.8061523438,
+    "net": -2,
+    "onlyChild": 5,
+    "onlyParent": 7,
+    "parent": 55,
+    "segments": [
+     -2,
+     -1,
+     -1,
+     -1,
+     3
+    ]
+   }
+  ],
+  "largestGroup": 57,
+  "maximum": 1295,
+  "minimum": 1212,
+  "pairedSummary": {
+   "ahead": 25,
+   "behind": 32,
+   "same": 43,
+   "tied": 5
+  },
+  "passesSignScreen": 0,
+  "population": 153,
+  "retainedParentEdges": 105,
+  "scorecards": [
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 3,
+    "distinctActions": 1047,
+    "generation": 47,
+    "hits": 1276,
+    "maxLoss": 24,
+    "row": 1,
+    "segments": [
+     259,
+     272,
+     239,
+     265,
+     241
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "148baf4771ac11bab54ea8e605aa9ed429b5bd2ad8be09a71807ab186a69ae56"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 12,
+    "distinctActions": 1050,
+    "generation": 40,
+    "hits": 1274,
+    "maxLoss": 20,
+    "row": 2,
+    "segments": [
+     253,
+     254,
+     264,
+     255,
+     248
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "de2d341de03025077995fa7e52f236f3420bd44d3466181aa21c19d10fd34b36"
+   },
+   {
+    "archived": [
+     24,
+     107
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 23,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 3,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     42,
+     141
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 2,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 4,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     78,
+     257
+    ],
+    "cluster": 2,
+    "distinctActions": 1137,
+    "generation": 22,
+    "hits": 1256,
+    "maxLoss": 25,
+    "row": 5,
+    "segments": [
+     225,
+     249,
+     264,
+     261,
+     257
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "5a325dcd430d0747129bbf135fd62cde68aaea85a6e2b1f1990f18c6bafbeb2e"
+   },
+   {
+    "archived": [
+     64,
+     215
+    ],
+    "cluster": 1,
+    "distinctActions": 1145,
+    "generation": 2,
+    "hits": 1254,
+    "maxLoss": 24,
+    "row": 6,
+    "segments": [
+     257,
+     241,
+     244,
+     260,
+     252
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "1e61810a027ad87fdacfe6c867da4f028610cccf795f877f47a7b7bbda7c283b"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 1,
+    "distinctActions": 1115,
+    "generation": 33,
+    "hits": 1238,
+    "maxLoss": 23,
+    "row": 7,
+    "segments": [
+     243,
+     248,
+     236,
+     253,
+     258
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "0f7a22814e49b7fdf23e7aa03e87e6778e4dc3149f8cdb7da85f18df00b3cfc4"
+   },
+   {
+    "archived": [
+     75,
+     228
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 1,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 8,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 4,
+    "distinctActions": 1114,
+    "generation": 48,
+    "hits": 1228,
+    "maxLoss": 18,
+    "row": 9,
+    "segments": [
+     260,
+     252,
+     250,
+     240,
+     226
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "1ccf6d8242efaff0b798b24b9764045733fdd1f18873247000c878995bbde58e"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 45,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 10,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     46,
+     178
+    ],
+    "cluster": 1,
+    "distinctActions": 1051,
+    "generation": 16,
+    "hits": 1281,
+    "maxLoss": 17,
+    "row": 11,
+    "segments": [
+     254,
+     256,
+     265,
+     259,
+     247
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "0c2ac7b087389513273b3f8b3e44127ea1c91eb3989e6f3b3b7103f421436a34"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 4,
+    "distinctActions": 1109,
+    "generation": 36,
+    "hits": 1234,
+    "maxLoss": 17,
+    "row": 12,
+    "segments": [
+     245,
+     259,
+     250,
+     246,
+     234
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "dd1748cdb03ba735f1872fe283f1e62dddb680a397b5afdb95b9445a10a1c15c"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 25,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 13,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     55,
+     159
+    ],
+    "cluster": 1,
+    "distinctActions": 1140,
+    "generation": 18,
+    "hits": 1271,
+    "maxLoss": 24,
+    "row": 14,
+    "segments": [
+     248,
+     242,
+     258,
+     265,
+     258
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "12d52756b0f51eb84634fa66ce373f0dda6321e2d4350591751efa45747c1c5b"
+   },
+   {
+    "archived": [
+     2,
+     7
+    ],
+    "cluster": 4,
+    "distinctActions": 960,
+    "generation": 29,
+    "hits": 1252,
+    "maxLoss": 27,
+    "row": 15,
+    "segments": [
+     234,
+     268,
+     239,
+     257,
+     254
+    ],
+    "status": "IDEA_WAIT_FUTURE_OOS",
+    "trace": "cb89b33e42aa02223d37c6b17b8f4903d0d090d052c7f3e804b0bc2874a67751"
+   },
+   {
+    "archived": [
+     48,
+     151
+    ],
+    "cluster": 1,
+    "distinctActions": 917,
+    "generation": 21,
+    "hits": 1253,
+    "maxLoss": 28,
+    "row": 16,
+    "segments": [
+     242,
+     275,
+     242,
+     257,
+     237
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "033cc40a44672103fd792ab4c8a7e320ce15c48bcff9345d3e767031e0a196e1"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 1,
+    "distinctActions": 1120,
+    "generation": 38,
+    "hits": 1237,
+    "maxLoss": 22,
+    "row": 17,
+    "segments": [
+     259,
+     256,
+     246,
+     235,
+     241
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "18f1651c8712c7474c04e6cfcce2758ce8890beee1654324062291b318048aa0"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 2,
+    "distinctActions": 874,
+    "generation": 29,
+    "hits": 1231,
+    "maxLoss": 28,
+    "row": 18,
+    "segments": [
+     230,
+     263,
+     236,
+     261,
+     241
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "fb3ebb6f9d3e7d6ef14ff8a38e964085b20db110cd62c530eefac5bf315baa62"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 3,
+    "distinctActions": 1047,
+    "generation": 47,
+    "hits": 1276,
+    "maxLoss": 24,
+    "row": 19,
+    "segments": [
+     259,
+     272,
+     239,
+     265,
+     241
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "148baf4771ac11bab54ea8e605aa9ed429b5bd2ad8be09a71807ab186a69ae56"
+   },
+   {
+    "archived": [
+     3,
+     9
+    ],
+    "cluster": 2,
+    "distinctActions": 937,
+    "generation": 29,
+    "hits": 1258,
+    "maxLoss": 18,
+    "row": 20,
+    "segments": [
+     233,
+     268,
+     246,
+     257,
+     254
+    ],
+    "status": "IDEA_WAIT_FUTURE_OOS",
+    "trace": "9af92e8a754cb7f27ceaeeddee3a8f03118fdaa3f53dcb8e34374d0a6ba6b3e8"
+   },
+   {
+    "archived": [
+     78,
+     199
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 7,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 21,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     67,
+     224
+    ],
+    "cluster": 1,
+    "distinctActions": 1137,
+    "generation": 18,
+    "hits": 1256,
+    "maxLoss": 25,
+    "row": 22,
+    "segments": [
+     225,
+     249,
+     264,
+     261,
+     257
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "d2bb4c9345f038049c097554720b2f29a854f8c6d78d66e3d9a9ed6f8d8b55e7"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 4,
+    "distinctActions": 1103,
+    "generation": 32,
+    "hits": 1235,
+    "maxLoss": 29,
+    "row": 23,
+    "segments": [
+     230,
+     244,
+     243,
+     266,
+     252
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "9a41c62902dae079e8be14ac8b1bb21dc5849919d4fcd62953245d18524ae512"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 2,
+    "distinctActions": 1115,
+    "generation": 35,
+    "hits": 1240,
+    "maxLoss": 23,
+    "row": 24,
+    "segments": [
+     243,
+     248,
+     238,
+     253,
+     258
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "7d18c3727bda831baa06fdb941f1d46c7f861a4ca2f1fbdb7513be208328102a"
+   },
+   {
+    "archived": [
+     79,
+     287
+    ],
+    "cluster": 1,
+    "distinctActions": 1120,
+    "generation": 25,
+    "hits": 1264,
+    "maxLoss": 20,
+    "row": 25,
+    "segments": [
+     263,
+     250,
+     245,
+     247,
+     259
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "427ea5c80dffead45dd4284d154f7ab10bc79b1af06674520b38a89900db9c37"
+   },
+   {
+    "archived": [
+     89,
+     254
+    ],
+    "cluster": 12,
+    "distinctActions": 1050,
+    "generation": 34,
+    "hits": 1274,
+    "maxLoss": 20,
+    "row": 26,
+    "segments": [
+     253,
+     254,
+     264,
+     255,
+     248
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "de2d341de03025077995fa7e52f236f3420bd44d3466181aa21c19d10fd34b36"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 38,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 27,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     78,
+     280
+    ],
+    "cluster": 2,
+    "distinctActions": 937,
+    "generation": 23,
+    "hits": 1258,
+    "maxLoss": 18,
+    "row": 28,
+    "segments": [
+     233,
+     268,
+     246,
+     257,
+     254
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "9af92e8a754cb7f27ceaeeddee3a8f03118fdaa3f53dcb8e34374d0a6ba6b3e8"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 45,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 29,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 1,
+    "distinctActions": 1115,
+    "generation": 38,
+    "hits": 1232,
+    "maxLoss": 17,
+    "row": 30,
+    "segments": [
+     252,
+     259,
+     256,
+     236,
+     229
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "950b06046fb05092430d080707dc6a3d7265fcfe058e3b6e08a15af25fcf600f"
+   },
+   {
+    "archived": [
+     77,
+     197
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 8,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 31,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     107,
+     314
+    ],
+    "cluster": 2,
+    "distinctActions": 1137,
+    "generation": 24,
+    "hits": 1256,
+    "maxLoss": 25,
+    "row": 32,
+    "segments": [
+     225,
+     249,
+     264,
+     261,
+     257
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "5a325dcd430d0747129bbf135fd62cde68aaea85a6e2b1f1990f18c6bafbeb2e"
+   },
+   {
+    "archived": [
+     45,
+     126
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 14,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 33,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 19,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 34,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     45,
+     127
+    ],
+    "cluster": 1,
+    "distinctActions": 1050,
+    "generation": 15,
+    "hits": 1278,
+    "maxLoss": 17,
+    "row": 35,
+    "segments": [
+     253,
+     255,
+     266,
+     260,
+     244
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "7cd25646910dbf4f06f911abe91348cbec2c0d373b40923bb06dacd0828e7775"
+   },
+   {
+    "archived": [
+     0,
+     2
+    ],
+    "cluster": 4,
+    "distinctActions": 1109,
+    "generation": 27,
+    "hits": 1234,
+    "maxLoss": 17,
+    "row": 36,
+    "segments": [
+     245,
+     259,
+     250,
+     246,
+     234
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "dd1748cdb03ba735f1872fe283f1e62dddb680a397b5afdb95b9445a10a1c15c"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 12,
+    "distinctActions": 1050,
+    "generation": 29,
+    "hits": 1274,
+    "maxLoss": 20,
+    "row": 37,
+    "segments": [
+     253,
+     254,
+     264,
+     255,
+     248
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "de2d341de03025077995fa7e52f236f3420bd44d3466181aa21c19d10fd34b36"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 40,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 38,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     73,
+     262
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 21,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 39,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 2,
+    "distinctActions": 1124,
+    "generation": 48,
+    "hits": 1242,
+    "maxLoss": 19,
+    "row": 40,
+    "segments": [
+     263,
+     266,
+     253,
+     235,
+     225
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "7a5a6762e476bed9f282d82b94fc3fb1aaa09c37b4d1b34e4e19e1f495c1c629"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 2,
+    "distinctActions": 874,
+    "generation": 36,
+    "hits": 1231,
+    "maxLoss": 28,
+    "row": 41,
+    "segments": [
+     230,
+     263,
+     236,
+     261,
+     241
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "fb3ebb6f9d3e7d6ef14ff8a38e964085b20db110cd62c530eefac5bf315baa62"
+   },
+   {
+    "archived": [
+     38,
+     120
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 4,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 42,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     39,
+     121
+    ],
+    "cluster": 1,
+    "distinctActions": 836,
+    "generation": 3,
+    "hits": 1239,
+    "maxLoss": 28,
+    "row": 43,
+    "segments": [
+     243,
+     262,
+     238,
+     256,
+     240
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "1836a78dcbeca326e4f598c3fcf885b84f4b0181fb27119899c9d36d111f41e1"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 1,
+    "distinctActions": 856,
+    "generation": 14,
+    "hits": 1248,
+    "maxLoss": 28,
+    "row": 44,
+    "segments": [
+     241,
+     270,
+     234,
+     259,
+     244
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "d558c51eb0da1839d44c5c62129f80a18e742ceb8f2d9ed2acaf89d5b38a1358"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 12,
+    "distinctActions": 1050,
+    "generation": 29,
+    "hits": 1274,
+    "maxLoss": 20,
+    "row": 45,
+    "segments": [
+     253,
+     254,
+     264,
+     255,
+     248
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "de2d341de03025077995fa7e52f236f3420bd44d3466181aa21c19d10fd34b36"
+   },
+   {
+    "archived": [
+     37,
+     122
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 11,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 46,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 19,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 47,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     49,
+     133
+    ],
+    "cluster": 1,
+    "distinctActions": 1053,
+    "generation": 11,
+    "hits": 1279,
+    "maxLoss": 17,
+    "row": 48,
+    "segments": [
+     255,
+     256,
+     265,
+     256,
+     247
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "01f04f51e260e58b50e609ddb2b9878c2cbdf309b41ab82291d4ad9f0922d45b"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 19,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 49,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     47,
+     131
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 12,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 50,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     5,
+     16
+    ],
+    "cluster": 4,
+    "distinctActions": 1114,
+    "generation": 39,
+    "hits": 1228,
+    "maxLoss": 18,
+    "row": 51,
+    "segments": [
+     260,
+     252,
+     250,
+     240,
+     226
+    ],
+    "status": "IDEA_WAIT_FUTURE_OOS",
+    "trace": "1ccf6d8242efaff0b798b24b9764045733fdd1f18873247000c878995bbde58e"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 2,
+    "distinctActions": 890,
+    "generation": 36,
+    "hits": 1235,
+    "maxLoss": 28,
+    "row": 52,
+    "segments": [
+     237,
+     267,
+     237,
+     258,
+     236
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "7214aa2f56d2d67f4baa90a3663b57bb7b8ff69ee8861276538060b5aa2d4539"
+   },
+   {
+    "archived": [
+     24,
+     107
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 23,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 53,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     23,
+     108
+    ],
+    "cluster": 1,
+    "distinctActions": 1113,
+    "generation": 9,
+    "hits": 1235,
+    "maxLoss": 17,
+    "row": 54,
+    "segments": [
+     247,
+     265,
+     243,
+     244,
+     236
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "e2148e4be74eb51ec35778f1b4939e76c619e9e873a99b166914f1bb7cc7939e"
+   },
+   {
+    "archived": [
+     84,
+     280
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 21,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 55,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 1,
+    "distinctActions": 1099,
+    "generation": 44,
+    "hits": 1237,
+    "maxLoss": 17,
+    "row": 56,
+    "segments": [
+     245,
+     253,
+     249,
+     246,
+     244
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "f4a6596251925668e54e443c531bf074f19c6000536852f37b55b15a072f78e3"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 1,
+    "distinctActions": 1104,
+    "generation": 32,
+    "hits": 1249,
+    "maxLoss": 21,
+    "row": 57,
+    "segments": [
+     249,
+     254,
+     256,
+     238,
+     252
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "742d8d2ff2b8a91429ec224b5a17d68f15f587bef8154cdfbe1d0d5714b71a05"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 1,
+    "distinctActions": 1057,
+    "generation": 19,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 58,
+    "segments": [
+     253,
+     258,
+     262,
+     254,
+     249
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "bda4545f251c4778b39e5eba858a4e523ba4ca91c552543060fbb5a959c95672"
+   },
+   {
+    "archived": [
+     55,
+     182
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 1,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 59,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 45,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 60,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 1,
+    "distinctActions": 1114,
+    "generation": 45,
+    "hits": 1223,
+    "maxLoss": 18,
+    "row": 61,
+    "segments": [
+     253,
+     253,
+     257,
+     234,
+     226
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "89d94f8d7cdf46574259b78119eb13056e6f570839522374e3285b365c245ab3"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 42,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 62,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 1,
+    "distinctActions": 1121,
+    "generation": 47,
+    "hits": 1243,
+    "maxLoss": 20,
+    "row": 63,
+    "segments": [
+     259,
+     262,
+     250,
+     239,
+     233
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "4bdd5a2ab0ac8faf6e015bfb64a464fa0bbb980e5aece229f30fd2522b647e34"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 1,
+    "distinctActions": 1105,
+    "generation": 33,
+    "hits": 1232,
+    "maxLoss": 29,
+    "row": 64,
+    "segments": [
+     230,
+     242,
+     243,
+     266,
+     251
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "4e5e57352397ad19d310bd0ce7c0f2bd8228382a8ed45c303fa03704dd20fcf0"
+   },
+   {
+    "archived": [
+     48,
+     151
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 19,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 65,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     71,
+     194
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 6,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 66,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     79,
+     287
+    ],
+    "cluster": 1,
+    "distinctActions": 1120,
+    "generation": 25,
+    "hits": 1265,
+    "maxLoss": 20,
+    "row": 67,
+    "segments": [
+     262,
+     250,
+     246,
+     247,
+     260
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "a721055811761cc80f945e76abd79cae0ddd8aff2a0ad1ac9fd4d062d4cc144c"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 2,
+    "distinctActions": 1124,
+    "generation": 46,
+    "hits": 1242,
+    "maxLoss": 19,
+    "row": 68,
+    "segments": [
+     263,
+     266,
+     253,
+     235,
+     225
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "7a5a6762e476bed9f282d82b94fc3fb1aaa09c37b4d1b34e4e19e1f495c1c629"
+   },
+   {
+    "archived": [
+     46,
+     121
+    ],
+    "cluster": 1,
+    "distinctActions": 1050,
+    "generation": 10,
+    "hits": 1275,
+    "maxLoss": 17,
+    "row": 69,
+    "segments": [
+     254,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "6ea28949a06548f7b4fbdfc1dd5cafa8d0c5bd18e25fcc0cbbdb06ae6c3d535b"
+   },
+   {
+    "archived": [
+     61,
+     198
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 5,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 70,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     4,
+     10
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 39,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 71,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "IDEA_WAIT_FUTURE_OOS",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     102,
+     313
+    ],
+    "cluster": 1,
+    "distinctActions": 1108,
+    "generation": 37,
+    "hits": 1257,
+    "maxLoss": 20,
+    "row": 72,
+    "segments": [
+     265,
+     256,
+     259,
+     244,
+     233
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "62a7fd83763b0bb9f09bc46d7e45963907ec0d1f5502521ee43df5745c190581"
+   },
+   {
+    "archived": [
+     36,
+     121
+    ],
+    "cluster": 1,
+    "distinctActions": 1050,
+    "generation": 6,
+    "hits": 1285,
+    "maxLoss": 23,
+    "row": 73,
+    "segments": [
+     256,
+     277,
+     249,
+     261,
+     242
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "8945473f78eccd6b366d2673f4c22f4a9c730250de591d37b7eb3430cbd93871"
+   },
+   {
+    "archived": [
+     16,
+     95
+    ],
+    "cluster": 1,
+    "distinctActions": 1050,
+    "generation": 11,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 74,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "0623706ac07ca75f41b78b61f3296fc3f4ed148ca857eefafbd3b0899d98964e"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 40,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 75,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     45,
+     126
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 14,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 76,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     72,
+     263
+    ],
+    "cluster": 1,
+    "distinctActions": 1050,
+    "generation": 21,
+    "hits": 1275,
+    "maxLoss": 17,
+    "row": 77,
+    "segments": [
+     254,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "3fb889c614b2baf3dde267a9999f35ce06ba5115fad440d05af178f585578bce"
+   },
+   {
+    "archived": [
+     5,
+     9
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 44,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 78,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "IDEA_WAIT_FUTURE_OOS",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 43,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 79,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 4,
+    "distinctActions": 1103,
+    "generation": 35,
+    "hits": 1235,
+    "maxLoss": 29,
+    "row": 80,
+    "segments": [
+     230,
+     244,
+     243,
+     266,
+     252
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "9a41c62902dae079e8be14ac8b1bb21dc5849919d4fcd62953245d18524ae512"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 43,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 81,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     70,
+     248
+    ],
+    "cluster": 1,
+    "distinctActions": 946,
+    "generation": 22,
+    "hits": 1259,
+    "maxLoss": 29,
+    "row": 82,
+    "segments": [
+     232,
+     270,
+     245,
+     262,
+     250
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "ba529ebeed89badf70793864346c551be796f954db2cad83c8adf8831005104a"
+   },
+   {
+    "archived": [
+     31,
+     120
+    ],
+    "cluster": 4,
+    "distinctActions": 1109,
+    "generation": 1,
+    "hits": 1234,
+    "maxLoss": 17,
+    "row": 83,
+    "segments": [
+     245,
+     259,
+     250,
+     246,
+     234
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "dd1748cdb03ba735f1872fe283f1e62dddb680a397b5afdb95b9445a10a1c15c"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 1,
+    "distinctActions": 989,
+    "generation": 35,
+    "hits": 1248,
+    "maxLoss": 25,
+    "row": 84,
+    "segments": [
+     237,
+     260,
+     262,
+     243,
+     246
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "29a372df2be48e87cc1a3bde57e3754d863bcca0b33fba1817a7d165b5b1614f"
+   },
+   {
+    "archived": [
+     76,
+     246
+    ],
+    "cluster": 1,
+    "distinctActions": 1097,
+    "generation": 18,
+    "hits": 1212,
+    "maxLoss": 23,
+    "row": 85,
+    "segments": [
+     260,
+     238,
+     248,
+     225,
+     241
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "f058f83aa460a53c833974e8a7aa172ee6cf63ad5248ad82960d5c645afacff2"
+   },
+   {
+    "archived": [
+     24,
+     105
+    ],
+    "cluster": 12,
+    "distinctActions": 1050,
+    "generation": 30,
+    "hits": 1274,
+    "maxLoss": 20,
+    "row": 86,
+    "segments": [
+     253,
+     254,
+     264,
+     255,
+     248
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "de2d341de03025077995fa7e52f236f3420bd44d3466181aa21c19d10fd34b36"
+   },
+   {
+    "archived": [
+     4,
+     7
+    ],
+    "cluster": 1,
+    "distinctActions": 1135,
+    "generation": 41,
+    "hits": 1295,
+    "maxLoss": 17,
+    "row": 87,
+    "segments": [
+     245,
+     247,
+     270,
+     274,
+     259
+    ],
+    "status": "IDEA_WAIT_FUTURE_OOS",
+    "trace": "9ce1795618265d385241800f39ab8a63690d51ab5441e696b69281227e1c4226"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 46,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 88,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     56,
+     218
+    ],
+    "cluster": 2,
+    "distinctActions": 1115,
+    "generation": 34,
+    "hits": 1240,
+    "maxLoss": 23,
+    "row": 89,
+    "segments": [
+     243,
+     248,
+     238,
+     253,
+     258
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "7d18c3727bda831baa06fdb941f1d46c7f861a4ca2f1fbdb7513be208328102a"
+   },
+   {
+    "archived": [
+     83,
+     280
+    ],
+    "cluster": 4,
+    "distinctActions": 960,
+    "generation": 23,
+    "hits": 1252,
+    "maxLoss": 27,
+    "row": 90,
+    "segments": [
+     234,
+     268,
+     239,
+     257,
+     254
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "cb89b33e42aa02223d37c6b17b8f4903d0d090d052c7f3e804b0bc2874a67751"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 1,
+    "distinctActions": 1102,
+    "generation": 32,
+    "hits": 1216,
+    "maxLoss": 18,
+    "row": 91,
+    "segments": [
+     224,
+     243,
+     244,
+     256,
+     249
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "f43d73f1ad7e61a7d09dfb596e345378c2d0129f62edf825a9c5ed2813a78187"
+   },
+   {
+    "archived": [
+     111,
+     318
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 28,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 92,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     0,
+     5
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 11,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 93,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     16,
+     78
+    ],
+    "cluster": 1,
+    "distinctActions": 856,
+    "generation": 9,
+    "hits": 1247,
+    "maxLoss": 28,
+    "row": 94,
+    "segments": [
+     242,
+     264,
+     239,
+     260,
+     242
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "20c094978534fab680a10bf29926554bcb2b768fc2ff2b6d4c8530603260fd28"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 32,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 95,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     5,
+     10
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 44,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 96,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "IDEA_WAIT_FUTURE_OOS",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 36,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 97,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     24,
+     107
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 23,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 98,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 46,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 99,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     36,
+     121
+    ],
+    "cluster": 1,
+    "distinctActions": 1145,
+    "generation": 7,
+    "hits": 1252,
+    "maxLoss": 24,
+    "row": 100,
+    "segments": [
+     255,
+     241,
+     244,
+     260,
+     252
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "c8c3f150421568ed669594366c15bcdceb87d0786d83a97c86d04cc373cc0c09"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 40,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 101,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     46,
+     121
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 10,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 102,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     112,
+     317
+    ],
+    "cluster": 12,
+    "distinctActions": 1050,
+    "generation": 31,
+    "hits": 1274,
+    "maxLoss": 20,
+    "row": 103,
+    "segments": [
+     253,
+     254,
+     264,
+     255,
+     248
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "de2d341de03025077995fa7e52f236f3420bd44d3466181aa21c19d10fd34b36"
+   },
+   {
+    "archived": [
+     83,
+     286
+    ],
+    "cluster": 12,
+    "distinctActions": 1050,
+    "generation": 25,
+    "hits": 1274,
+    "maxLoss": 20,
+    "row": 104,
+    "segments": [
+     253,
+     254,
+     264,
+     255,
+     248
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "de2d341de03025077995fa7e52f236f3420bd44d3466181aa21c19d10fd34b36"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 2,
+    "distinctActions": 1110,
+    "generation": 36,
+    "hits": 1258,
+    "maxLoss": 20,
+    "row": 105,
+    "segments": [
+     264,
+     258,
+     263,
+     243,
+     230
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "3767d1572f62656c5a402e7bf8d3d4b34ed587665013a052152d33fcaa44380b"
+   },
+   {
+    "archived": [
+     37,
+     120
+    ],
+    "cluster": 1,
+    "distinctActions": 1050,
+    "generation": 12,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 106,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "52f0dc3f58d3896de952a2b108a76bc3bce53a0d8defcb0561d965688e1377f2"
+   },
+   {
+    "archived": [
+     40,
+     124
+    ],
+    "cluster": 1,
+    "distinctActions": 1051,
+    "generation": 15,
+    "hits": 1279,
+    "maxLoss": 17,
+    "row": 107,
+    "segments": [
+     254,
+     257,
+     265,
+     258,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "a7294c188d3857d97f83f53859a6a4116d5c29cff9fd429eb36facf26f51ece9"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 1,
+    "distinctActions": 840,
+    "generation": 36,
+    "hits": 1237,
+    "maxLoss": 28,
+    "row": 108,
+    "segments": [
+     238,
+     260,
+     233,
+     263,
+     243
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "4ac56bb5497dca26e6eff7df4094a2f99147582329a98291d26505ee20b93208"
+   },
+   {
+    "archived": [
+     93,
+     316
+    ],
+    "cluster": 1,
+    "distinctActions": 855,
+    "generation": 34,
+    "hits": 1247,
+    "maxLoss": 28,
+    "row": 109,
+    "segments": [
+     245,
+     267,
+     234,
+     259,
+     242
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "9cc351b4fcd3745b83a011cb7a772354832ecb47a93d0d55f88fde2602cae481"
+   },
+   {
+    "archived": [
+     44,
+     165
+    ],
+    "cluster": 1,
+    "distinctActions": 1106,
+    "generation": 26,
+    "hits": 1232,
+    "maxLoss": 18,
+    "row": 110,
+    "segments": [
+     227,
+     247,
+     249,
+     248,
+     261
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "2aaf0a3485a409cdc3ff505f4295402efb17e9bac477fc6ebc9a516a1bf4a09a"
+   },
+   {
+    "archived": [
+     23,
+     115
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 18,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 111,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 12,
+    "distinctActions": 1050,
+    "generation": 40,
+    "hits": 1274,
+    "maxLoss": 20,
+    "row": 112,
+    "segments": [
+     253,
+     254,
+     264,
+     255,
+     248
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "de2d341de03025077995fa7e52f236f3420bd44d3466181aa21c19d10fd34b36"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 12,
+    "distinctActions": 1050,
+    "generation": 33,
+    "hits": 1274,
+    "maxLoss": 20,
+    "row": 113,
+    "segments": [
+     253,
+     254,
+     264,
+     255,
+     248
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "de2d341de03025077995fa7e52f236f3420bd44d3466181aa21c19d10fd34b36"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 40,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 114,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     72,
+     199
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 6,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 115,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     78,
+     274
+    ],
+    "cluster": 1,
+    "distinctActions": 945,
+    "generation": 22,
+    "hits": 1248,
+    "maxLoss": 29,
+    "row": 116,
+    "segments": [
+     238,
+     271,
+     240,
+     256,
+     243
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "af1699a0ba6f96e7eb0c3d3b66cb21ca1ceabdc987d4a5554f27f908fe048807"
+   },
+   {
+    "archived": [
+     76,
+     257
+    ],
+    "cluster": 1,
+    "distinctActions": 1125,
+    "generation": 22,
+    "hits": 1269,
+    "maxLoss": 20,
+    "row": 117,
+    "segments": [
+     264,
+     251,
+     247,
+     249,
+     258
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "9d75bc6f302567ab3dd6e4874dc1c6741b1572993e91c08dfece15e2622fc2d4"
+   },
+   {
+    "archived": [
+     4,
+     21
+    ],
+    "cluster": 4,
+    "distinctActions": 1103,
+    "generation": 34,
+    "hits": 1235,
+    "maxLoss": 29,
+    "row": 118,
+    "segments": [
+     230,
+     244,
+     243,
+     266,
+     252
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "9a41c62902dae079e8be14ac8b1bb21dc5849919d4fcd62953245d18524ae512"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 4,
+    "distinctActions": 1114,
+    "generation": 45,
+    "hits": 1228,
+    "maxLoss": 18,
+    "row": 119,
+    "segments": [
+     260,
+     252,
+     250,
+     240,
+     226
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "1ccf6d8242efaff0b798b24b9764045733fdd1f18873247000c878995bbde58e"
+   },
+   {
+    "archived": [
+     84,
+     279
+    ],
+    "cluster": 1,
+    "distinctActions": 914,
+    "generation": 23,
+    "hits": 1252,
+    "maxLoss": 28,
+    "row": 120,
+    "segments": [
+     240,
+     268,
+     244,
+     261,
+     239
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "7d7f63bc0335400acda704c149f09a30274f42752487956f2a19d41bf1edbfa0"
+   },
+   {
+    "archived": [
+     142,
+     430
+    ],
+    "cluster": 2,
+    "distinctActions": 1110,
+    "generation": 24,
+    "hits": 1258,
+    "maxLoss": 20,
+    "row": 121,
+    "segments": [
+     264,
+     258,
+     263,
+     243,
+     230
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "3767d1572f62656c5a402e7bf8d3d4b34ed587665013a052152d33fcaa44380b"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 4,
+    "distinctActions": 1103,
+    "generation": 32,
+    "hits": 1235,
+    "maxLoss": 29,
+    "row": 122,
+    "segments": [
+     230,
+     244,
+     243,
+     266,
+     252
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "9a41c62902dae079e8be14ac8b1bb21dc5849919d4fcd62953245d18524ae512"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 47,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 123,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     73,
+     263
+    ],
+    "cluster": 2,
+    "distinctActions": 1050,
+    "generation": 21,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 124,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "f5b97a71f59ce95a7c9b754f513ea89bd6abe60091b007a09a4eef6fb845df12"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 3,
+    "distinctActions": 1047,
+    "generation": 46,
+    "hits": 1276,
+    "maxLoss": 24,
+    "row": 125,
+    "segments": [
+     259,
+     272,
+     239,
+     265,
+     241
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "148baf4771ac11bab54ea8e605aa9ed429b5bd2ad8be09a71807ab186a69ae56"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 46,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 126,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     68,
+     246
+    ],
+    "cluster": 1,
+    "distinctActions": 1139,
+    "generation": 18,
+    "hits": 1267,
+    "maxLoss": 20,
+    "row": 127,
+    "segments": [
+     248,
+     250,
+     255,
+     262,
+     252
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "14cb8c4fa508052a965aaf6c55fcc9dbd989129bb509da654cac3513355265b7"
+   },
+   {
+    "archived": [
+     40,
+     162
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 11,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 128,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     48,
+     131
+    ],
+    "cluster": 2,
+    "distinctActions": 1050,
+    "generation": 11,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 129,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "f5b97a71f59ce95a7c9b754f513ea89bd6abe60091b007a09a4eef6fb845df12"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 48,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 130,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 1,
+    "distinctActions": 836,
+    "generation": 47,
+    "hits": 1249,
+    "maxLoss": 28,
+    "row": 131,
+    "segments": [
+     247,
+     263,
+     241,
+     259,
+     239
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "1821484c8a911f8a97cc746c06fb615f69f8e454e7271fd71d4b048418ddc692"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 45,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 132,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 1,
+    "distinctActions": 1143,
+    "generation": 20,
+    "hits": 1278,
+    "maxLoss": 25,
+    "row": 133,
+    "segments": [
+     236,
+     253,
+     268,
+     269,
+     252
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "38e2692b1619f3189cbe77cac892d3a9891d8c4c189b9eab3da611cb726f96d8"
+   },
+   {
+    "archived": [
+     41,
+     121
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 13,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 134,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     46,
+     155
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 1,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 135,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     63,
+     210
+    ],
+    "cluster": 1,
+    "distinctActions": 1133,
+    "generation": 18,
+    "hits": 1294,
+    "maxLoss": 17,
+    "row": 136,
+    "segments": [
+     248,
+     245,
+     270,
+     273,
+     258
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "7fd3b85834789761c34e02a802f464e3e6d29ef6ee4f5c85097a44b0ebf888c8"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 1,
+    "distinctActions": 1050,
+    "generation": 17,
+    "hits": 1275,
+    "maxLoss": 17,
+    "row": 137,
+    "segments": [
+     254,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "f2569c6925ac463b409c8b549b6fe68375f182bf7d98221e8372efebd2701a97"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 46,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 138,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 48,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 139,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 12,
+    "distinctActions": 1050,
+    "generation": 33,
+    "hits": 1274,
+    "maxLoss": 20,
+    "row": 140,
+    "segments": [
+     253,
+     254,
+     264,
+     255,
+     248
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "de2d341de03025077995fa7e52f236f3420bd44d3466181aa21c19d10fd34b36"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 1,
+    "distinctActions": 1070,
+    "generation": 25,
+    "hits": 1272,
+    "maxLoss": 17,
+    "row": 141,
+    "segments": [
+     264,
+     251,
+     253,
+     254,
+     250
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "ffcb2b3daa9b4511b5b8a3168cb53050512509a82f7e4dc99f0c0063de429de8"
+   },
+   {
+    "archived": [
+     83,
+     263
+    ],
+    "cluster": 4,
+    "distinctActions": 960,
+    "generation": 21,
+    "hits": 1252,
+    "maxLoss": 27,
+    "row": 142,
+    "segments": [
+     234,
+     268,
+     239,
+     257,
+     254
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "cb89b33e42aa02223d37c6b17b8f4903d0d090d052c7f3e804b0bc2874a67751"
+   },
+   {
+    "archived": [
+     48,
+     151
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 19,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 143,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 12,
+    "distinctActions": 1050,
+    "generation": 48,
+    "hits": 1274,
+    "maxLoss": 20,
+    "row": 144,
+    "segments": [
+     253,
+     254,
+     264,
+     255,
+     248
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "de2d341de03025077995fa7e52f236f3420bd44d3466181aa21c19d10fd34b36"
+   },
+   {
+    "archived": [
+     58,
+     202
+    ],
+    "cluster": 2,
+    "distinctActions": 890,
+    "generation": 35,
+    "hits": 1235,
+    "maxLoss": 28,
+    "row": 145,
+    "segments": [
+     237,
+     267,
+     237,
+     258,
+     236
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "7214aa2f56d2d67f4baa90a3663b57bb7b8ff69ee8861276538060b5aa2d4539"
+   },
+   {
+    "archived": [
+     79,
+     196
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 9,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 146,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 4,
+    "distinctActions": 1114,
+    "generation": 47,
+    "hits": 1228,
+    "maxLoss": 18,
+    "row": 147,
+    "segments": [
+     260,
+     252,
+     250,
+     240,
+     226
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "1ccf6d8242efaff0b798b24b9764045733fdd1f18873247000c878995bbde58e"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 1,
+    "distinctActions": 1132,
+    "generation": 20,
+    "hits": 1274,
+    "maxLoss": 20,
+    "row": 148,
+    "segments": [
+     225,
+     262,
+     266,
+     258,
+     263
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "5fe768ddc1c04273ef2df2f7a8bd1e9fd9feb0646b697400f800db1903f7fe8f"
+   },
+   {
+    "archived": [
+     3,
+     9
+    ],
+    "cluster": 4,
+    "distinctActions": 960,
+    "generation": 29,
+    "hits": 1252,
+    "maxLoss": 27,
+    "row": 149,
+    "segments": [
+     234,
+     268,
+     239,
+     257,
+     254
+    ],
+    "status": "IDEA_WAIT_FUTURE_OOS",
+    "trace": "cb89b33e42aa02223d37c6b17b8f4903d0d090d052c7f3e804b0bc2874a67751"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 1,
+    "distinctActions": 1136,
+    "generation": 22,
+    "hits": 1277,
+    "maxLoss": 20,
+    "row": 150,
+    "segments": [
+     257,
+     248,
+     247,
+     263,
+     262
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "c102d1025ec692e08e3e67c7b1036983c5b7787424d10794112af56509e9d449"
+   },
+   {
+    "archived": [
+     46,
+     121
+    ],
+    "cluster": 57,
+    "distinctActions": 1050,
+    "generation": 10,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 151,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     53,
+     206
+    ],
+    "cluster": 4,
+    "distinctActions": 1109,
+    "generation": 28,
+    "hits": 1234,
+    "maxLoss": 17,
+    "row": 152,
+    "segments": [
+     245,
+     259,
+     250,
+     246,
+     234
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "dd1748cdb03ba735f1872fe283f1e62dddb680a397b5afdb95b9445a10a1c15c"
+   },
+   {
+    "archived": [
+     82,
+     284
+    ],
+    "cluster": 12,
+    "distinctActions": 1050,
+    "generation": 25,
+    "hits": 1274,
+    "maxLoss": 20,
+    "row": 153,
+    "segments": [
+     253,
+     254,
+     264,
+     255,
+     248
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "de2d341de03025077995fa7e52f236f3420bd44d3466181aa21c19d10fd34b36"
+   }
+  ],
+  "uniqueTraces": 64,
+  "winsEverySegment": 0
+ },
+ "original": {
+  "atLeast34": 0,
+  "directConsecutive": 7,
+  "edges": [
+   {
+    "changed": 0,
+    "child": 1,
+    "depthGap": 9,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 86,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 1,
+    "child": 2,
+    "depthGap": 2,
+    "descriptiveSignTail": 0.5,
+    "net": 1,
+    "onlyChild": 1,
+    "onlyParent": 0,
+    "parent": 66,
+    "segments": [
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 3,
+    "depthGap": 1,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 111,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 2558,
+    "child": 6,
+    "depthGap": 7,
+    "descriptiveSignTail": 0.4374362468,
+    "net": 6,
+    "onlyChild": 507,
+    "onlyParent": 501,
+    "parent": 93,
+    "segments": [
+     16,
+     1,
+     -13,
+     5,
+     -3
+    ]
+   },
+   {
+    "changed": 31,
+    "child": 8,
+    "depthGap": 4,
+    "descriptiveSignTail": 0.11328125,
+    "net": 5,
+    "onlyChild": 8,
+    "onlyParent": 3,
+    "parent": 44,
+    "segments": [
+     -1,
+     1,
+     0,
+     3,
+     2
+    ]
+   },
+   {
+    "changed": 2977,
+    "child": 11,
+    "depthGap": 4,
+    "descriptiveSignTail": 0.5668212811,
+    "net": -5,
+    "onlyChild": 633,
+    "onlyParent": 638,
+    "parent": 65,
+    "segments": [
+     -7,
+     -13,
+     -7,
+     9,
+     13
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 12,
+    "depthGap": 6,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 75,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 1145,
+    "child": 14,
+    "depthGap": 14,
+    "descriptiveSignTail": 0.8553656648,
+    "net": -21,
+    "onlyChild": 205,
+    "onlyParent": 226,
+    "parent": 103,
+    "segments": [
+     -5,
+     -2,
+     -17,
+     -8,
+     11
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 16,
+    "depthGap": 6,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 24,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 3503,
+    "child": 17,
+    "depthGap": 5,
+    "descriptiveSignTail": 0.2893420844,
+    "net": 22,
+    "onlyChild": 726,
+    "onlyParent": 704,
+    "parent": 5,
+    "segments": [
+     -2,
+     14,
+     21,
+     -4,
+     -7
+    ]
+   },
+   {
+    "changed": 3652,
+    "child": 18,
+    "depthGap": 4,
+    "descriptiveSignTail": 0.7025219402,
+    "net": -20,
+    "onlyChild": 770,
+    "onlyParent": 790,
+    "parent": 28,
+    "segments": [
+     -30,
+     -6,
+     -1,
+     5,
+     12
+    ]
+   },
+   {
+    "changed": 1588,
+    "child": 19,
+    "depthGap": 6,
+    "descriptiveSignTail": 0.4673857115,
+    "net": 3,
+    "onlyChild": 300,
+    "onlyParent": 297,
+    "parent": 93,
+    "segments": [
+     3,
+     -3,
+     -6,
+     18,
+     -9
+    ]
+   },
+   {
+    "changed": 2553,
+    "child": 20,
+    "depthGap": 9,
+    "descriptiveSignTail": 0.4125849255,
+    "net": 8,
+    "onlyChild": 506,
+    "onlyParent": 498,
+    "parent": 93,
+    "segments": [
+     16,
+     1,
+     -11,
+     5,
+     -3
+    ]
+   },
+   {
+    "changed": 94,
+    "child": 21,
+    "depthGap": 3,
+    "descriptiveSignTail": 0.8447476705,
+    "net": -5,
+    "onlyChild": 15,
+    "onlyParent": 20,
+    "parent": 100,
+    "segments": [
+     -1,
+     -1,
+     -2,
+     -2,
+     1
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 22,
+    "depthGap": 4,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 72,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 336,
+    "child": 24,
+    "depthGap": 2,
+    "descriptiveSignTail": 0.3227483818,
+    "net": 6,
+    "onlyChild": 62,
+    "onlyParent": 56,
+    "parent": 116,
+    "segments": [
+     -1,
+     0,
+     7,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 1115,
+    "child": 25,
+    "depthGap": 14,
+    "descriptiveSignTail": 0.8999939703,
+    "net": -26,
+    "onlyChild": 209,
+    "onlyParent": 235,
+    "parent": 103,
+    "segments": [
+     -12,
+     1,
+     -7,
+     -7,
+     -1
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 26,
+    "depthGap": 1,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 17,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 27,
+    "depthGap": 2,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 4,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 28,
+    "depthGap": 4,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 85,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 29,
+    "depthGap": 8,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 40,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 38,
+    "child": 30,
+    "depthGap": 4,
+    "descriptiveSignTail": 0.6963806152,
+    "net": -1,
+    "onlyChild": 7,
+    "onlyParent": 8,
+    "parent": 42,
+    "segments": [
+     -2,
+     -1,
+     1,
+     4,
+     -3
+    ]
+   },
+   {
+    "changed": 3927,
+    "child": 31,
+    "depthGap": 6,
+    "descriptiveSignTail": 0.8561347786,
+    "net": -42,
+    "onlyChild": 797,
+    "onlyParent": 839,
+    "parent": 49,
+    "segments": [
+     -10,
+     4,
+     -15,
+     -10,
+     -11
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 32,
+    "depthGap": 4,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 87,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 33,
+    "depthGap": 12,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 77,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 34,
+    "depthGap": 3,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 94,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 36,
+    "depthGap": 3,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 7,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 4193,
+    "child": 37,
+    "depthGap": 2,
+    "descriptiveSignTail": 0.8156503641,
+    "net": -37,
+    "onlyChild": 875,
+    "onlyParent": 912,
+    "parent": 52,
+    "segments": [
+     -12,
+     7,
+     -27,
+     0,
+     -5
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 40,
+    "depthGap": 1,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 85,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 22,
+    "child": 42,
+    "depthGap": 2,
+    "descriptiveSignTail": 0.2265625,
+    "net": 3,
+    "onlyChild": 5,
+    "onlyParent": 2,
+    "parent": 119,
+    "segments": [
+     0,
+     1,
+     0,
+     0,
+     2
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 44,
+    "depthGap": 3,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 119,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 680,
+    "child": 45,
+    "depthGap": 15,
+    "descriptiveSignTail": 0.9742264225,
+    "net": -30,
+    "onlyChild": 112,
+    "onlyParent": 142,
+    "parent": 103,
+    "segments": [
+     -4,
+     -6,
+     -13,
+     -3,
+     -4
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 46,
+    "depthGap": 1,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 118,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 3856,
+    "child": 48,
+    "depthGap": 2,
+    "descriptiveSignTail": 0.8533687424,
+    "net": -41,
+    "onlyChild": 778,
+    "onlyParent": 819,
+    "parent": 17,
+    "segments": [
+     -8,
+     10,
+     -22,
+     -12,
+     -9
+    ]
+   },
+   {
+    "changed": 4172,
+    "child": 50,
+    "depthGap": 10,
+    "descriptiveSignTail": 0.6037010587,
+    "net": -10,
+    "onlyChild": 870,
+    "onlyParent": 880,
+    "parent": 68,
+    "segments": [
+     17,
+     -16,
+     11,
+     -24,
+     2
+    ]
+   },
+   {
+    "changed": 82,
+    "child": 51,
+    "depthGap": 3,
+    "descriptiveSignTail": 0.8316081824,
+    "net": -5,
+    "onlyChild": 17,
+    "onlyParent": 22,
+    "parent": 8,
+    "segments": [
+     -1,
+     2,
+     -3,
+     -5,
+     2
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 53,
+    "depthGap": 33,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 119,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 1611,
+    "child": 54,
+    "depthGap": 7,
+    "descriptiveSignTail": 0.5161992381,
+    "net": 0,
+    "onlyChild": 303,
+    "onlyParent": 303,
+    "parent": 93,
+    "segments": [
+     3,
+     -5,
+     -6,
+     18,
+     -10
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 56,
+    "depthGap": 2,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 36,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 83,
+    "child": 57,
+    "depthGap": 3,
+    "descriptiveSignTail": 0.8114572063,
+    "net": -4,
+    "onlyChild": 14,
+    "onlyParent": 18,
+    "parent": 100,
+    "segments": [
+     -2,
+     -1,
+     -1,
+     -2,
+     2
+    ]
+   },
+   {
+    "changed": 8,
+    "child": 58,
+    "depthGap": 3,
+    "descriptiveSignTail": 1.0,
+    "net": -1,
+    "onlyChild": 0,
+    "onlyParent": 1,
+    "parent": 17,
+    "segments": [
+     -1,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 59,
+    "depthGap": 1,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 36,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 3083,
+    "child": 60,
+    "depthGap": 15,
+    "descriptiveSignTail": 0.3162759919,
+    "net": 18,
+    "onlyChild": 641,
+    "onlyParent": 623,
+    "parent": 103,
+    "segments": [
+     -9,
+     -3,
+     2,
+     13,
+     15
+    ]
+   },
+   {
+    "changed": 65,
+    "child": 61,
+    "depthGap": 13,
+    "descriptiveSignTail": 0.808344841,
+    "net": -3,
+    "onlyChild": 9,
+    "onlyParent": 12,
+    "parent": 103,
+    "segments": [
+     -1,
+     -2,
+     -4,
+     1,
+     3
+    ]
+   },
+   {
+    "changed": 2,
+    "child": 63,
+    "depthGap": 2,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 119,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 3083,
+    "child": 64,
+    "depthGap": 16,
+    "descriptiveSignTail": 0.3162759919,
+    "net": 18,
+    "onlyChild": 641,
+    "onlyParent": 623,
+    "parent": 103,
+    "segments": [
+     -9,
+     -3,
+     2,
+     13,
+     15
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 65,
+    "depthGap": 4,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 85,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 1588,
+    "child": 67,
+    "depthGap": 9,
+    "descriptiveSignTail": 0.4673857115,
+    "net": 3,
+    "onlyChild": 300,
+    "onlyParent": 297,
+    "parent": 93,
+    "segments": [
+     3,
+     -3,
+     -6,
+     18,
+     -9
+    ]
+   },
+   {
+    "changed": 673,
+    "child": 68,
+    "depthGap": 1,
+    "descriptiveSignTail": 0.3692028575,
+    "net": 6,
+    "onlyChild": 115,
+    "onlyParent": 109,
+    "parent": 13,
+    "segments": [
+     -10,
+     -5,
+     3,
+     5,
+     13
+    ]
+   },
+   {
+    "changed": 2643,
+    "child": 70,
+    "depthGap": 12,
+    "descriptiveSignTail": 0.8071110014,
+    "net": -28,
+    "onlyChild": 545,
+    "onlyParent": 573,
+    "parent": 2,
+    "segments": [
+     -18,
+     5,
+     -3,
+     -13,
+     1
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 72,
+    "depthGap": 5,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 87,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 1239,
+    "child": 73,
+    "depthGap": 17,
+    "descriptiveSignTail": 0.0424873187,
+    "net": 39,
+    "onlyChild": 263,
+    "onlyParent": 224,
+    "parent": 27,
+    "segments": [
+     20,
+     -2,
+     6,
+     13,
+     2
+    ]
+   },
+   {
+    "changed": 2553,
+    "child": 74,
+    "depthGap": 8,
+    "descriptiveSignTail": 0.4125849255,
+    "net": 8,
+    "onlyChild": 506,
+    "onlyParent": 498,
+    "parent": 93,
+    "segments": [
+     16,
+     1,
+     -11,
+     5,
+     -3
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 75,
+    "depthGap": 2,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 116,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 2067,
+    "child": 77,
+    "depthGap": 3,
+    "descriptiveSignTail": 0.3509689103,
+    "net": 12,
+    "onlyChild": 419,
+    "onlyParent": 407,
+    "parent": 21,
+    "segments": [
+     -8,
+     5,
+     20,
+     9,
+     -14
+    ]
+   },
+   {
+    "changed": 4193,
+    "child": 79,
+    "depthGap": 3,
+    "descriptiveSignTail": 0.7607958002,
+    "net": -29,
+    "onlyChild": 881,
+    "onlyParent": 910,
+    "parent": 98,
+    "segments": [
+     -13,
+     9,
+     -26,
+     4,
+     -3
+    ]
+   },
+   {
+    "changed": 4176,
+    "child": 80,
+    "depthGap": 10,
+    "descriptiveSignTail": 0.3520636972,
+    "net": 17,
+    "onlyChild": 896,
+    "onlyParent": 879,
+    "parent": 68,
+    "segments": [
+     23,
+     -15,
+     20,
+     -6,
+     -5
+    ]
+   },
+   {
+    "changed": 5,
+    "child": 83,
+    "depthGap": 5,
+    "descriptiveSignTail": 1.0,
+    "net": -2,
+    "onlyChild": 0,
+    "onlyParent": 2,
+    "parent": 5,
+    "segments": [
+     -2,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 85,
+    "depthGap": 3,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 17,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 86,
+    "depthGap": 6,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 87,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 88,
+    "depthGap": 12,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 103,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 16,
+    "child": 89,
+    "depthGap": 3,
+    "descriptiveSignTail": 0.75,
+    "net": 0,
+    "onlyChild": 1,
+    "onlyParent": 1,
+    "parent": 119,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 37,
+    "child": 90,
+    "depthGap": 4,
+    "descriptiveSignTail": 0.6127929688,
+    "net": 0,
+    "onlyChild": 6,
+    "onlyParent": 6,
+    "parent": 42,
+    "segments": [
+     -1,
+     1,
+     0,
+     2,
+     -2
+    ]
+   },
+   {
+    "changed": 4206,
+    "child": 93,
+    "depthGap": 5,
+    "descriptiveSignTail": 0.6887217962,
+    "net": -20,
+    "onlyChild": 900,
+    "onlyParent": 920,
+    "parent": 116,
+    "segments": [
+     -7,
+     -21,
+     10,
+     -9,
+     7
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 95,
+    "depthGap": 9,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 86,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 3503,
+    "child": 98,
+    "depthGap": 4,
+    "descriptiveSignTail": 0.2893420844,
+    "net": 22,
+    "onlyChild": 726,
+    "onlyParent": 704,
+    "parent": 5,
+    "segments": [
+     -2,
+     14,
+     21,
+     -4,
+     -7
+    ]
+   },
+   {
+    "changed": 441,
+    "child": 99,
+    "depthGap": 1,
+    "descriptiveSignTail": 0.6958079466,
+    "net": -5,
+    "onlyChild": 66,
+    "onlyParent": 71,
+    "parent": 13,
+    "segments": [
+     -4,
+     -4,
+     -2,
+     -1,
+     6
+    ]
+   },
+   {
+    "changed": 1273,
+    "child": 100,
+    "depthGap": 4,
+    "descriptiveSignTail": 0.5498172494,
+    "net": -2,
+    "onlyChild": 286,
+    "onlyParent": 288,
+    "parent": 11,
+    "segments": [
+     16,
+     9,
+     -11,
+     -16,
+     0
+    ]
+   },
+   {
+    "changed": 1588,
+    "child": 101,
+    "depthGap": 8,
+    "descriptiveSignTail": 0.4673857115,
+    "net": 3,
+    "onlyChild": 300,
+    "onlyParent": 297,
+    "parent": 93,
+    "segments": [
+     3,
+     -3,
+     -6,
+     18,
+     -9
+    ]
+   },
+   {
+    "changed": 4088,
+    "child": 102,
+    "depthGap": 2,
+    "descriptiveSignTail": 0.7188793449,
+    "net": -23,
+    "onlyChild": 846,
+    "onlyParent": 869,
+    "parent": 66,
+    "segments": [
+     -14,
+     13,
+     -21,
+     5,
+     -6
+    ]
+   },
+   {
+    "changed": 4009,
+    "child": 103,
+    "depthGap": 2,
+    "descriptiveSignTail": 0.4903199571,
+    "net": 2,
+    "onlyChild": 850,
+    "onlyParent": 848,
+    "parent": 4,
+    "segments": [
+     39,
+     9,
+     -1,
+     -18,
+     -27
+    ]
+   },
+   {
+    "changed": 1588,
+    "child": 104,
+    "depthGap": 6,
+    "descriptiveSignTail": 0.4673857115,
+    "net": 3,
+    "onlyChild": 300,
+    "onlyParent": 297,
+    "parent": 93,
+    "segments": [
+     3,
+     -3,
+     -6,
+     18,
+     -9
+    ]
+   },
+   {
+    "changed": 2976,
+    "child": 105,
+    "depthGap": 3,
+    "descriptiveSignTail": 0.4553358752,
+    "net": 5,
+    "onlyChild": 638,
+    "onlyParent": 633,
+    "parent": 11,
+    "segments": [
+     7,
+     13,
+     7,
+     -9,
+     -13
+    ]
+   },
+   {
+    "changed": 2847,
+    "child": 106,
+    "depthGap": 4,
+    "descriptiveSignTail": 0.6133485644,
+    "net": -9,
+    "onlyChild": 598,
+    "onlyParent": 607,
+    "parent": 28,
+    "segments": [
+     -7,
+     -5,
+     -10,
+     6,
+     7
+    ]
+   },
+   {
+    "changed": 3,
+    "child": 108,
+    "depthGap": 4,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 17,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 3534,
+    "child": 109,
+    "depthGap": 4,
+    "descriptiveSignTail": 0.5408969416,
+    "net": -3,
+    "onlyChild": 757,
+    "onlyParent": 760,
+    "parent": 8,
+    "segments": [
+     -18,
+     -3,
+     3,
+     10,
+     5
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 110,
+    "depthGap": 4,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 119,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 3175,
+    "child": 112,
+    "depthGap": 4,
+    "descriptiveSignTail": 0.3230202629,
+    "net": 18,
+    "onlyChild": 694,
+    "onlyParent": 676,
+    "parent": 65,
+    "segments": [
+     -7,
+     -10,
+     5,
+     17,
+     13
+    ]
+   },
+   {
+    "changed": 3,
+    "child": 113,
+    "depthGap": 3,
+    "descriptiveSignTail": 1.0,
+    "net": -1,
+    "onlyChild": 0,
+    "onlyParent": 1,
+    "parent": 65,
+    "segments": [
+     -1,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 114,
+    "depthGap": 3,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 72,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 394,
+    "child": 115,
+    "depthGap": 4,
+    "descriptiveSignTail": 0.6501012559,
+    "net": -4,
+    "onlyChild": 82,
+    "onlyParent": 86,
+    "parent": 49,
+    "segments": [
+     9,
+     -4,
+     -12,
+     -2,
+     5
+    ]
+   },
+   {
+    "changed": 0,
+    "child": 119,
+    "depthGap": 2,
+    "descriptiveSignTail": 1.0,
+    "net": 0,
+    "onlyChild": 0,
+    "onlyParent": 0,
+    "parent": 17,
+    "segments": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "changed": 3702,
+    "child": 120,
+    "depthGap": 4,
+    "descriptiveSignTail": 0.5795753945,
+    "net": -7,
+    "onlyChild": 790,
+    "onlyParent": 797,
+    "parent": 8,
+    "segments": [
+     -29,
+     6,
+     1,
+     -1,
+     16
+    ]
+   },
+   {
+    "changed": 803,
+    "child": 122,
+    "depthGap": 4,
+    "descriptiveSignTail": 0.3958126177,
+    "net": 6,
+    "onlyChild": 182,
+    "onlyParent": 176,
+    "parent": 11,
+    "segments": [
+     9,
+     6,
+     -11,
+     -2,
+     4
+    ]
+   },
+   {
+    "changed": 3984,
+    "child": 124,
+    "depthGap": 3,
+    "descriptiveSignTail": 0.7780054175,
+    "net": -30,
+    "onlyChild": 805,
+    "onlyParent": 835,
+    "parent": 21,
+    "segments": [
+     -18,
+     9,
+     5,
+     -1,
+     -25
+    ]
+   },
+   {
+    "changed": 27,
+    "child": 125,
+    "depthGap": 4,
+    "descriptiveSignTail": 0.8061523438,
+    "net": -2,
+    "onlyChild": 5,
+    "onlyParent": 7,
+    "parent": 49,
+    "segments": [
+     -2,
+     -1,
+     -1,
+     -1,
+     3
+    ]
+   }
+  ],
+  "largestGroup": 42,
+  "maximum": 1295,
+  "minimum": 1212,
+  "pairedSummary": {
+   "ahead": 23,
+   "behind": 29,
+   "same": 29,
+   "tied": 5
+  },
+  "passesSignScreen": 0,
+  "population": 125,
+  "retainedParentEdges": 86,
+  "scorecards": [
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 11,
+    "distinctActions": 1050,
+    "generation": 40,
+    "hits": 1274,
+    "maxLoss": 20,
+    "row": 1,
+    "segments": [
+     253,
+     254,
+     264,
+     255,
+     248
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "de2d341de03025077995fa7e52f236f3420bd44d3466181aa21c19d10fd34b36"
+   },
+   {
+    "archived": [
+     24,
+     107
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 23,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 2,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     42,
+     141
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 2,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 3,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     78,
+     257
+    ],
+    "cluster": 2,
+    "distinctActions": 1137,
+    "generation": 22,
+    "hits": 1256,
+    "maxLoss": 25,
+    "row": 4,
+    "segments": [
+     225,
+     249,
+     264,
+     261,
+     257
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "5a325dcd430d0747129bbf135fd62cde68aaea85a6e2b1f1990f18c6bafbeb2e"
+   },
+   {
+    "archived": [
+     64,
+     215
+    ],
+    "cluster": 1,
+    "distinctActions": 1145,
+    "generation": 2,
+    "hits": 1254,
+    "maxLoss": 24,
+    "row": 5,
+    "segments": [
+     257,
+     241,
+     244,
+     260,
+     252
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "1e61810a027ad87fdacfe6c867da4f028610cccf795f877f47a7b7bbda7c283b"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 1,
+    "distinctActions": 1115,
+    "generation": 33,
+    "hits": 1238,
+    "maxLoss": 23,
+    "row": 6,
+    "segments": [
+     243,
+     248,
+     236,
+     253,
+     258
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "0f7a22814e49b7fdf23e7aa03e87e6778e4dc3149f8cdb7da85f18df00b3cfc4"
+   },
+   {
+    "archived": [
+     75,
+     228
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 1,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 7,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     46,
+     178
+    ],
+    "cluster": 1,
+    "distinctActions": 1051,
+    "generation": 16,
+    "hits": 1281,
+    "maxLoss": 17,
+    "row": 8,
+    "segments": [
+     254,
+     256,
+     265,
+     259,
+     247
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "0c2ac7b087389513273b3f8b3e44127ea1c91eb3989e6f3b3b7103f421436a34"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 4,
+    "distinctActions": 1109,
+    "generation": 36,
+    "hits": 1234,
+    "maxLoss": 17,
+    "row": 9,
+    "segments": [
+     245,
+     259,
+     250,
+     246,
+     234
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "dd1748cdb03ba735f1872fe283f1e62dddb680a397b5afdb95b9445a10a1c15c"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 25,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 10,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     55,
+     159
+    ],
+    "cluster": 1,
+    "distinctActions": 1140,
+    "generation": 18,
+    "hits": 1271,
+    "maxLoss": 24,
+    "row": 11,
+    "segments": [
+     248,
+     242,
+     258,
+     265,
+     258
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "12d52756b0f51eb84634fa66ce373f0dda6321e2d4350591751efa45747c1c5b"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 4,
+    "distinctActions": 960,
+    "generation": 29,
+    "hits": 1252,
+    "maxLoss": 27,
+    "row": 12,
+    "segments": [
+     234,
+     268,
+     239,
+     257,
+     254
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "cb89b33e42aa02223d37c6b17b8f4903d0d090d052c7f3e804b0bc2874a67751"
+   },
+   {
+    "archived": [
+     48,
+     151
+    ],
+    "cluster": 1,
+    "distinctActions": 917,
+    "generation": 21,
+    "hits": 1253,
+    "maxLoss": 28,
+    "row": 13,
+    "segments": [
+     242,
+     275,
+     242,
+     257,
+     237
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "033cc40a44672103fd792ab4c8a7e320ce15c48bcff9345d3e767031e0a196e1"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 1,
+    "distinctActions": 1120,
+    "generation": 38,
+    "hits": 1237,
+    "maxLoss": 22,
+    "row": 14,
+    "segments": [
+     259,
+     256,
+     246,
+     235,
+     241
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "18f1651c8712c7474c04e6cfcce2758ce8890beee1654324062291b318048aa0"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 2,
+    "distinctActions": 874,
+    "generation": 29,
+    "hits": 1231,
+    "maxLoss": 28,
+    "row": 15,
+    "segments": [
+     230,
+     263,
+     236,
+     261,
+     241
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "fb3ebb6f9d3e7d6ef14ff8a38e964085b20db110cd62c530eefac5bf315baa62"
+   },
+   {
+    "archived": [
+     0,
+     2
+    ],
+    "cluster": 2,
+    "distinctActions": 937,
+    "generation": 29,
+    "hits": 1258,
+    "maxLoss": 18,
+    "row": 16,
+    "segments": [
+     233,
+     268,
+     246,
+     257,
+     254
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "9af92e8a754cb7f27ceaeeddee3a8f03118fdaa3f53dcb8e34374d0a6ba6b3e8"
+   },
+   {
+    "archived": [
+     67,
+     150
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 7,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 17,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "OBSERVING_FUTURE_OOS",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     67,
+     224
+    ],
+    "cluster": 1,
+    "distinctActions": 1137,
+    "generation": 18,
+    "hits": 1256,
+    "maxLoss": 25,
+    "row": 18,
+    "segments": [
+     225,
+     249,
+     264,
+     261,
+     257
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "d2bb4c9345f038049c097554720b2f29a854f8c6d78d66e3d9a9ed6f8d8b55e7"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 4,
+    "distinctActions": 1103,
+    "generation": 32,
+    "hits": 1235,
+    "maxLoss": 29,
+    "row": 19,
+    "segments": [
+     230,
+     244,
+     243,
+     266,
+     252
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "9a41c62902dae079e8be14ac8b1bb21dc5849919d4fcd62953245d18524ae512"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 2,
+    "distinctActions": 1115,
+    "generation": 35,
+    "hits": 1240,
+    "maxLoss": 23,
+    "row": 20,
+    "segments": [
+     243,
+     248,
+     238,
+     253,
+     258
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "7d18c3727bda831baa06fdb941f1d46c7f861a4ca2f1fbdb7513be208328102a"
+   },
+   {
+    "archived": [
+     79,
+     287
+    ],
+    "cluster": 1,
+    "distinctActions": 1120,
+    "generation": 25,
+    "hits": 1264,
+    "maxLoss": 20,
+    "row": 21,
+    "segments": [
+     263,
+     250,
+     245,
+     247,
+     259
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "427ea5c80dffead45dd4284d154f7ab10bc79b1af06674520b38a89900db9c37"
+   },
+   {
+    "archived": [
+     17,
+     49
+    ],
+    "cluster": 11,
+    "distinctActions": 1050,
+    "generation": 34,
+    "hits": 1274,
+    "maxLoss": 20,
+    "row": 22,
+    "segments": [
+     253,
+     254,
+     264,
+     255,
+     248
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "de2d341de03025077995fa7e52f236f3420bd44d3466181aa21c19d10fd34b36"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 38,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 23,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     78,
+     280
+    ],
+    "cluster": 2,
+    "distinctActions": 937,
+    "generation": 23,
+    "hits": 1258,
+    "maxLoss": 18,
+    "row": 24,
+    "segments": [
+     233,
+     268,
+     246,
+     257,
+     254
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "9af92e8a754cb7f27ceaeeddee3a8f03118fdaa3f53dcb8e34374d0a6ba6b3e8"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 1,
+    "distinctActions": 1115,
+    "generation": 38,
+    "hits": 1232,
+    "maxLoss": 17,
+    "row": 25,
+    "segments": [
+     252,
+     259,
+     256,
+     236,
+     229
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "950b06046fb05092430d080707dc6a3d7265fcfe058e3b6e08a15af25fcf600f"
+   },
+   {
+    "archived": [
+     68,
+     153
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 8,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 26,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "OBSERVING_FUTURE_OOS",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     53,
+     157
+    ],
+    "cluster": 2,
+    "distinctActions": 1137,
+    "generation": 24,
+    "hits": 1256,
+    "maxLoss": 25,
+    "row": 27,
+    "segments": [
+     225,
+     249,
+     264,
+     261,
+     257
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "5a325dcd430d0747129bbf135fd62cde68aaea85a6e2b1f1990f18c6bafbeb2e"
+   },
+   {
+    "archived": [
+     45,
+     126
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 14,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 28,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 19,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 29,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     45,
+     127
+    ],
+    "cluster": 1,
+    "distinctActions": 1050,
+    "generation": 15,
+    "hits": 1278,
+    "maxLoss": 17,
+    "row": 30,
+    "segments": [
+     253,
+     255,
+     266,
+     260,
+     244
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "7cd25646910dbf4f06f911abe91348cbec2c0d373b40923bb06dacd0828e7775"
+   },
+   {
+    "archived": [
+     0,
+     2
+    ],
+    "cluster": 4,
+    "distinctActions": 1109,
+    "generation": 27,
+    "hits": 1234,
+    "maxLoss": 17,
+    "row": 31,
+    "segments": [
+     245,
+     259,
+     250,
+     246,
+     234
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "dd1748cdb03ba735f1872fe283f1e62dddb680a397b5afdb95b9445a10a1c15c"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 11,
+    "distinctActions": 1050,
+    "generation": 29,
+    "hits": 1274,
+    "maxLoss": 20,
+    "row": 32,
+    "segments": [
+     253,
+     254,
+     264,
+     255,
+     248
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "de2d341de03025077995fa7e52f236f3420bd44d3466181aa21c19d10fd34b36"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 40,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 33,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     73,
+     262
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 21,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 34,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 2,
+    "distinctActions": 874,
+    "generation": 36,
+    "hits": 1231,
+    "maxLoss": 28,
+    "row": 35,
+    "segments": [
+     230,
+     263,
+     236,
+     261,
+     241
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "fb3ebb6f9d3e7d6ef14ff8a38e964085b20db110cd62c530eefac5bf315baa62"
+   },
+   {
+    "archived": [
+     38,
+     120
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 4,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 36,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     39,
+     121
+    ],
+    "cluster": 1,
+    "distinctActions": 836,
+    "generation": 3,
+    "hits": 1239,
+    "maxLoss": 28,
+    "row": 37,
+    "segments": [
+     243,
+     262,
+     238,
+     256,
+     240
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "1836a78dcbeca326e4f598c3fcf885b84f4b0181fb27119899c9d36d111f41e1"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 1,
+    "distinctActions": 856,
+    "generation": 14,
+    "hits": 1248,
+    "maxLoss": 28,
+    "row": 38,
+    "segments": [
+     241,
+     270,
+     234,
+     259,
+     244
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "d558c51eb0da1839d44c5c62129f80a18e742ceb8f2d9ed2acaf89d5b38a1358"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 11,
+    "distinctActions": 1050,
+    "generation": 29,
+    "hits": 1274,
+    "maxLoss": 20,
+    "row": 39,
+    "segments": [
+     253,
+     254,
+     264,
+     255,
+     248
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "de2d341de03025077995fa7e52f236f3420bd44d3466181aa21c19d10fd34b36"
+   },
+   {
+    "archived": [
+     37,
+     122
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 11,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 40,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 19,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 41,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     49,
+     133
+    ],
+    "cluster": 1,
+    "distinctActions": 1053,
+    "generation": 11,
+    "hits": 1279,
+    "maxLoss": 17,
+    "row": 42,
+    "segments": [
+     255,
+     256,
+     265,
+     256,
+     247
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "01f04f51e260e58b50e609ddb2b9878c2cbdf309b41ab82291d4ad9f0922d45b"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 19,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 43,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     47,
+     131
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 12,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 44,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     3,
+     10
+    ],
+    "cluster": 1,
+    "distinctActions": 1114,
+    "generation": 39,
+    "hits": 1228,
+    "maxLoss": 18,
+    "row": 45,
+    "segments": [
+     260,
+     252,
+     250,
+     240,
+     226
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "1ccf6d8242efaff0b798b24b9764045733fdd1f18873247000c878995bbde58e"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 2,
+    "distinctActions": 890,
+    "generation": 36,
+    "hits": 1235,
+    "maxLoss": 28,
+    "row": 46,
+    "segments": [
+     237,
+     267,
+     237,
+     258,
+     236
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "7214aa2f56d2d67f4baa90a3663b57bb7b8ff69ee8861276538060b5aa2d4539"
+   },
+   {
+    "archived": [
+     24,
+     107
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 23,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 47,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     23,
+     108
+    ],
+    "cluster": 1,
+    "distinctActions": 1113,
+    "generation": 9,
+    "hits": 1235,
+    "maxLoss": 17,
+    "row": 48,
+    "segments": [
+     247,
+     265,
+     243,
+     244,
+     236
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "e2148e4be74eb51ec35778f1b4939e76c619e9e873a99b166914f1bb7cc7939e"
+   },
+   {
+    "archived": [
+     84,
+     280
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 21,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 49,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 1,
+    "distinctActions": 1104,
+    "generation": 32,
+    "hits": 1249,
+    "maxLoss": 21,
+    "row": 50,
+    "segments": [
+     249,
+     254,
+     256,
+     238,
+     252
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "742d8d2ff2b8a91429ec224b5a17d68f15f587bef8154cdfbe1d0d5714b71a05"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 1,
+    "distinctActions": 1057,
+    "generation": 19,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 51,
+    "segments": [
+     253,
+     258,
+     262,
+     254,
+     249
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "bda4545f251c4778b39e5eba858a4e523ba4ca91c552543060fbb5a959c95672"
+   },
+   {
+    "archived": [
+     55,
+     182
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 1,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 52,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 42,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 53,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 1,
+    "distinctActions": 1105,
+    "generation": 33,
+    "hits": 1232,
+    "maxLoss": 29,
+    "row": 54,
+    "segments": [
+     230,
+     242,
+     243,
+     266,
+     251
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "4e5e57352397ad19d310bd0ce7c0f2bd8228382a8ed45c303fa03704dd20fcf0"
+   },
+   {
+    "archived": [
+     48,
+     151
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 19,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 55,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     64,
+     158
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 6,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 56,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "OBSERVING_FUTURE_OOS",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     79,
+     287
+    ],
+    "cluster": 1,
+    "distinctActions": 1120,
+    "generation": 25,
+    "hits": 1265,
+    "maxLoss": 20,
+    "row": 57,
+    "segments": [
+     262,
+     250,
+     246,
+     247,
+     260
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "a721055811761cc80f945e76abd79cae0ddd8aff2a0ad1ac9fd4d062d4cc144c"
+   },
+   {
+    "archived": [
+     46,
+     121
+    ],
+    "cluster": 1,
+    "distinctActions": 1050,
+    "generation": 10,
+    "hits": 1275,
+    "maxLoss": 17,
+    "row": 58,
+    "segments": [
+     254,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "6ea28949a06548f7b4fbdfc1dd5cafa8d0c5bd18e25fcc0cbbdb06ae6c3d535b"
+   },
+   {
+    "archived": [
+     52,
+     152
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 5,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 59,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "OBSERVING_FUTURE_OOS",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     0,
+     2
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 39,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 60,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     49,
+     148
+    ],
+    "cluster": 1,
+    "distinctActions": 1108,
+    "generation": 37,
+    "hits": 1255,
+    "maxLoss": 20,
+    "row": 61,
+    "segments": [
+     263,
+     256,
+     259,
+     244,
+     233
+    ],
+    "status": "OBSERVING_FUTURE_OOS",
+    "trace": "7b7baec7145d640ed6bbe220bac034f8d5026cf5017e9207871064f279c78e9e"
+   },
+   {
+    "archived": [
+     36,
+     121
+    ],
+    "cluster": 1,
+    "distinctActions": 1050,
+    "generation": 6,
+    "hits": 1285,
+    "maxLoss": 23,
+    "row": 62,
+    "segments": [
+     256,
+     277,
+     249,
+     261,
+     242
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "8945473f78eccd6b366d2673f4c22f4a9c730250de591d37b7eb3430cbd93871"
+   },
+   {
+    "archived": [
+     16,
+     95
+    ],
+    "cluster": 1,
+    "distinctActions": 1050,
+    "generation": 11,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 63,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "0623706ac07ca75f41b78b61f3296fc3f4ed148ca857eefafbd3b0899d98964e"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 40,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 64,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     45,
+     126
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 14,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 65,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     72,
+     263
+    ],
+    "cluster": 1,
+    "distinctActions": 1050,
+    "generation": 21,
+    "hits": 1275,
+    "maxLoss": 17,
+    "row": 66,
+    "segments": [
+     254,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "3fb889c614b2baf3dde267a9999f35ce06ba5115fad440d05af178f585578bce"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 4,
+    "distinctActions": 1103,
+    "generation": 35,
+    "hits": 1235,
+    "maxLoss": 29,
+    "row": 67,
+    "segments": [
+     230,
+     244,
+     243,
+     266,
+     252
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "9a41c62902dae079e8be14ac8b1bb21dc5849919d4fcd62953245d18524ae512"
+   },
+   {
+    "archived": [
+     70,
+     248
+    ],
+    "cluster": 1,
+    "distinctActions": 946,
+    "generation": 22,
+    "hits": 1259,
+    "maxLoss": 29,
+    "row": 68,
+    "segments": [
+     232,
+     270,
+     245,
+     262,
+     250
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "ba529ebeed89badf70793864346c551be796f954db2cad83c8adf8831005104a"
+   },
+   {
+    "archived": [
+     31,
+     120
+    ],
+    "cluster": 4,
+    "distinctActions": 1109,
+    "generation": 1,
+    "hits": 1234,
+    "maxLoss": 17,
+    "row": 69,
+    "segments": [
+     245,
+     259,
+     250,
+     246,
+     234
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "dd1748cdb03ba735f1872fe283f1e62dddb680a397b5afdb95b9445a10a1c15c"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 1,
+    "distinctActions": 989,
+    "generation": 35,
+    "hits": 1248,
+    "maxLoss": 25,
+    "row": 70,
+    "segments": [
+     237,
+     260,
+     262,
+     243,
+     246
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "29a372df2be48e87cc1a3bde57e3754d863bcca0b33fba1817a7d165b5b1614f"
+   },
+   {
+    "archived": [
+     76,
+     246
+    ],
+    "cluster": 1,
+    "distinctActions": 1097,
+    "generation": 18,
+    "hits": 1212,
+    "maxLoss": 23,
+    "row": 71,
+    "segments": [
+     260,
+     238,
+     248,
+     225,
+     241
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "f058f83aa460a53c833974e8a7aa172ee6cf63ad5248ad82960d5c645afacff2"
+   },
+   {
+    "archived": [
+     24,
+     105
+    ],
+    "cluster": 11,
+    "distinctActions": 1050,
+    "generation": 30,
+    "hits": 1274,
+    "maxLoss": 20,
+    "row": 72,
+    "segments": [
+     253,
+     254,
+     264,
+     255,
+     248
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "de2d341de03025077995fa7e52f236f3420bd44d3466181aa21c19d10fd34b36"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 1,
+    "distinctActions": 1135,
+    "generation": 41,
+    "hits": 1295,
+    "maxLoss": 17,
+    "row": 73,
+    "segments": [
+     245,
+     247,
+     270,
+     274,
+     259
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "9ce1795618265d385241800f39ab8a63690d51ab5441e696b69281227e1c4226"
+   },
+   {
+    "archived": [
+     12,
+     33
+    ],
+    "cluster": 2,
+    "distinctActions": 1115,
+    "generation": 34,
+    "hits": 1240,
+    "maxLoss": 23,
+    "row": 74,
+    "segments": [
+     243,
+     248,
+     238,
+     253,
+     258
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "7d18c3727bda831baa06fdb941f1d46c7f861a4ca2f1fbdb7513be208328102a"
+   },
+   {
+    "archived": [
+     83,
+     280
+    ],
+    "cluster": 4,
+    "distinctActions": 960,
+    "generation": 23,
+    "hits": 1252,
+    "maxLoss": 27,
+    "row": 75,
+    "segments": [
+     234,
+     268,
+     239,
+     257,
+     254
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "cb89b33e42aa02223d37c6b17b8f4903d0d090d052c7f3e804b0bc2874a67751"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 1,
+    "distinctActions": 1102,
+    "generation": 32,
+    "hits": 1216,
+    "maxLoss": 18,
+    "row": 76,
+    "segments": [
+     224,
+     243,
+     244,
+     256,
+     249
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "f43d73f1ad7e61a7d09dfb596e345378c2d0129f62edf825a9c5ed2813a78187"
+   },
+   {
+    "archived": [
+     49,
+     162
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 28,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 77,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     0,
+     5
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 11,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 78,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     16,
+     78
+    ],
+    "cluster": 1,
+    "distinctActions": 856,
+    "generation": 9,
+    "hits": 1247,
+    "maxLoss": 28,
+    "row": 79,
+    "segments": [
+     242,
+     264,
+     239,
+     260,
+     242
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "20c094978534fab680a10bf29926554bcb2b768fc2ff2b6d4c8530603260fd28"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 32,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 80,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 36,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 81,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     24,
+     107
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 23,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 82,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     36,
+     121
+    ],
+    "cluster": 1,
+    "distinctActions": 1145,
+    "generation": 7,
+    "hits": 1252,
+    "maxLoss": 24,
+    "row": 83,
+    "segments": [
+     255,
+     241,
+     244,
+     260,
+     252
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "c8c3f150421568ed669594366c15bcdceb87d0786d83a97c86d04cc373cc0c09"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 40,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 84,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     46,
+     121
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 10,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 85,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     49,
+     159
+    ],
+    "cluster": 11,
+    "distinctActions": 1050,
+    "generation": 31,
+    "hits": 1274,
+    "maxLoss": 20,
+    "row": 86,
+    "segments": [
+     253,
+     254,
+     264,
+     255,
+     248
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "de2d341de03025077995fa7e52f236f3420bd44d3466181aa21c19d10fd34b36"
+   },
+   {
+    "archived": [
+     83,
+     286
+    ],
+    "cluster": 11,
+    "distinctActions": 1050,
+    "generation": 25,
+    "hits": 1274,
+    "maxLoss": 20,
+    "row": 87,
+    "segments": [
+     253,
+     254,
+     264,
+     255,
+     248
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "de2d341de03025077995fa7e52f236f3420bd44d3466181aa21c19d10fd34b36"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 2,
+    "distinctActions": 1110,
+    "generation": 36,
+    "hits": 1258,
+    "maxLoss": 20,
+    "row": 88,
+    "segments": [
+     264,
+     258,
+     263,
+     243,
+     230
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "3767d1572f62656c5a402e7bf8d3d4b34ed587665013a052152d33fcaa44380b"
+   },
+   {
+    "archived": [
+     37,
+     120
+    ],
+    "cluster": 1,
+    "distinctActions": 1050,
+    "generation": 12,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 89,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "52f0dc3f58d3896de952a2b108a76bc3bce53a0d8defcb0561d965688e1377f2"
+   },
+   {
+    "archived": [
+     40,
+     124
+    ],
+    "cluster": 1,
+    "distinctActions": 1051,
+    "generation": 15,
+    "hits": 1279,
+    "maxLoss": 17,
+    "row": 90,
+    "segments": [
+     254,
+     257,
+     265,
+     258,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "a7294c188d3857d97f83f53859a6a4116d5c29cff9fd429eb36facf26f51ece9"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 1,
+    "distinctActions": 840,
+    "generation": 36,
+    "hits": 1237,
+    "maxLoss": 28,
+    "row": 91,
+    "segments": [
+     238,
+     260,
+     233,
+     263,
+     243
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "4ac56bb5497dca26e6eff7df4094a2f99147582329a98291d26505ee20b93208"
+   },
+   {
+    "archived": [
+     47,
+     158
+    ],
+    "cluster": 1,
+    "distinctActions": 855,
+    "generation": 34,
+    "hits": 1247,
+    "maxLoss": 28,
+    "row": 92,
+    "segments": [
+     245,
+     267,
+     234,
+     259,
+     242
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "9cc351b4fcd3745b83a011cb7a772354832ecb47a93d0d55f88fde2602cae481"
+   },
+   {
+    "archived": [
+     44,
+     165
+    ],
+    "cluster": 1,
+    "distinctActions": 1106,
+    "generation": 26,
+    "hits": 1232,
+    "maxLoss": 18,
+    "row": 93,
+    "segments": [
+     227,
+     247,
+     249,
+     248,
+     261
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "2aaf0a3485a409cdc3ff505f4295402efb17e9bac477fc6ebc9a516a1bf4a09a"
+   },
+   {
+    "archived": [
+     23,
+     115
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 18,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 94,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 11,
+    "distinctActions": 1050,
+    "generation": 40,
+    "hits": 1274,
+    "maxLoss": 20,
+    "row": 95,
+    "segments": [
+     253,
+     254,
+     264,
+     255,
+     248
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "de2d341de03025077995fa7e52f236f3420bd44d3466181aa21c19d10fd34b36"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 11,
+    "distinctActions": 1050,
+    "generation": 33,
+    "hits": 1274,
+    "maxLoss": 20,
+    "row": 96,
+    "segments": [
+     253,
+     254,
+     264,
+     255,
+     248
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "de2d341de03025077995fa7e52f236f3420bd44d3466181aa21c19d10fd34b36"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 40,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 97,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     64,
+     157
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 6,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 98,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "OBSERVING_FUTURE_OOS",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     78,
+     274
+    ],
+    "cluster": 1,
+    "distinctActions": 945,
+    "generation": 22,
+    "hits": 1248,
+    "maxLoss": 29,
+    "row": 99,
+    "segments": [
+     238,
+     271,
+     240,
+     256,
+     243
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "af1699a0ba6f96e7eb0c3d3b66cb21ca1ceabdc987d4a5554f27f908fe048807"
+   },
+   {
+    "archived": [
+     76,
+     257
+    ],
+    "cluster": 1,
+    "distinctActions": 1125,
+    "generation": 22,
+    "hits": 1269,
+    "maxLoss": 20,
+    "row": 100,
+    "segments": [
+     264,
+     251,
+     247,
+     249,
+     258
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "9d75bc6f302567ab3dd6e4874dc1c6741b1572993e91c08dfece15e2622fc2d4"
+   },
+   {
+    "archived": [
+     4,
+     15
+    ],
+    "cluster": 4,
+    "distinctActions": 1103,
+    "generation": 34,
+    "hits": 1235,
+    "maxLoss": 29,
+    "row": 101,
+    "segments": [
+     230,
+     244,
+     243,
+     266,
+     252
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "9a41c62902dae079e8be14ac8b1bb21dc5849919d4fcd62953245d18524ae512"
+   },
+   {
+    "archived": [
+     84,
+     279
+    ],
+    "cluster": 1,
+    "distinctActions": 914,
+    "generation": 23,
+    "hits": 1252,
+    "maxLoss": 28,
+    "row": 102,
+    "segments": [
+     240,
+     268,
+     244,
+     261,
+     239
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "7d7f63bc0335400acda704c149f09a30274f42752487956f2a19d41bf1edbfa0"
+   },
+   {
+    "archived": [
+     91,
+     270
+    ],
+    "cluster": 2,
+    "distinctActions": 1110,
+    "generation": 24,
+    "hits": 1258,
+    "maxLoss": 20,
+    "row": 103,
+    "segments": [
+     264,
+     258,
+     263,
+     243,
+     230
+    ],
+    "status": "OBSERVING_FUTURE_OOS",
+    "trace": "3767d1572f62656c5a402e7bf8d3d4b34ed587665013a052152d33fcaa44380b"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 4,
+    "distinctActions": 1103,
+    "generation": 32,
+    "hits": 1235,
+    "maxLoss": 29,
+    "row": 104,
+    "segments": [
+     230,
+     244,
+     243,
+     266,
+     252
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "9a41c62902dae079e8be14ac8b1bb21dc5849919d4fcd62953245d18524ae512"
+   },
+   {
+    "archived": [
+     73,
+     263
+    ],
+    "cluster": 2,
+    "distinctActions": 1050,
+    "generation": 21,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 105,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "f5b97a71f59ce95a7c9b754f513ea89bd6abe60091b007a09a4eef6fb845df12"
+   },
+   {
+    "archived": [
+     68,
+     246
+    ],
+    "cluster": 1,
+    "distinctActions": 1139,
+    "generation": 18,
+    "hits": 1267,
+    "maxLoss": 20,
+    "row": 106,
+    "segments": [
+     248,
+     250,
+     255,
+     262,
+     252
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "14cb8c4fa508052a965aaf6c55fcc9dbd989129bb509da654cac3513355265b7"
+   },
+   {
+    "archived": [
+     40,
+     162
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 11,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 107,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     48,
+     131
+    ],
+    "cluster": 2,
+    "distinctActions": 1050,
+    "generation": 11,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 108,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "f5b97a71f59ce95a7c9b754f513ea89bd6abe60091b007a09a4eef6fb845df12"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 1,
+    "distinctActions": 1143,
+    "generation": 20,
+    "hits": 1278,
+    "maxLoss": 25,
+    "row": 109,
+    "segments": [
+     236,
+     253,
+     268,
+     269,
+     252
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "38e2692b1619f3189cbe77cac892d3a9891d8c4c189b9eab3da611cb726f96d8"
+   },
+   {
+    "archived": [
+     41,
+     121
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 13,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 110,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     46,
+     155
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 1,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 111,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     63,
+     210
+    ],
+    "cluster": 1,
+    "distinctActions": 1133,
+    "generation": 18,
+    "hits": 1294,
+    "maxLoss": 17,
+    "row": 112,
+    "segments": [
+     248,
+     245,
+     270,
+     273,
+     258
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "7fd3b85834789761c34e02a802f464e3e6d29ef6ee4f5c85097a44b0ebf888c8"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 1,
+    "distinctActions": 1050,
+    "generation": 17,
+    "hits": 1275,
+    "maxLoss": 17,
+    "row": 113,
+    "segments": [
+     254,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "f2569c6925ac463b409c8b549b6fe68375f182bf7d98221e8372efebd2701a97"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 11,
+    "distinctActions": 1050,
+    "generation": 33,
+    "hits": 1274,
+    "maxLoss": 20,
+    "row": 114,
+    "segments": [
+     253,
+     254,
+     264,
+     255,
+     248
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "de2d341de03025077995fa7e52f236f3420bd44d3466181aa21c19d10fd34b36"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 1,
+    "distinctActions": 1070,
+    "generation": 25,
+    "hits": 1272,
+    "maxLoss": 17,
+    "row": 115,
+    "segments": [
+     264,
+     251,
+     253,
+     254,
+     250
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "ffcb2b3daa9b4511b5b8a3168cb53050512509a82f7e4dc99f0c0063de429de8"
+   },
+   {
+    "archived": [
+     83,
+     263
+    ],
+    "cluster": 4,
+    "distinctActions": 960,
+    "generation": 21,
+    "hits": 1252,
+    "maxLoss": 27,
+    "row": 116,
+    "segments": [
+     234,
+     268,
+     239,
+     257,
+     254
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "cb89b33e42aa02223d37c6b17b8f4903d0d090d052c7f3e804b0bc2874a67751"
+   },
+   {
+    "archived": [
+     48,
+     151
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 19,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 117,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     58,
+     202
+    ],
+    "cluster": 2,
+    "distinctActions": 890,
+    "generation": 35,
+    "hits": 1235,
+    "maxLoss": 28,
+    "row": 118,
+    "segments": [
+     237,
+     267,
+     237,
+     258,
+     236
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "7214aa2f56d2d67f4baa90a3663b57bb7b8ff69ee8861276538060b5aa2d4539"
+   },
+   {
+    "archived": [
+     70,
+     152
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 9,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 119,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "OBSERVING_FUTURE_OOS",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 1,
+    "distinctActions": 1132,
+    "generation": 20,
+    "hits": 1274,
+    "maxLoss": 20,
+    "row": 120,
+    "segments": [
+     225,
+     262,
+     266,
+     258,
+     263
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "5fe768ddc1c04273ef2df2f7a8bd1e9fd9feb0646b697400f800db1903f7fe8f"
+   },
+   {
+    "archived": [
+     0,
+     1
+    ],
+    "cluster": 4,
+    "distinctActions": 960,
+    "generation": 29,
+    "hits": 1252,
+    "maxLoss": 27,
+    "row": 121,
+    "segments": [
+     234,
+     268,
+     239,
+     257,
+     254
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "cb89b33e42aa02223d37c6b17b8f4903d0d090d052c7f3e804b0bc2874a67751"
+   },
+   {
+    "archived": [
+     0,
+     0
+    ],
+    "cluster": 1,
+    "distinctActions": 1136,
+    "generation": 22,
+    "hits": 1277,
+    "maxLoss": 20,
+    "row": 122,
+    "segments": [
+     257,
+     248,
+     247,
+     263,
+     262
+    ],
+    "status": "PAUSED_CAPACITY_R912",
+    "trace": "c102d1025ec692e08e3e67c7b1036983c5b7787424d10794112af56509e9d449"
+   },
+   {
+    "archived": [
+     46,
+     121
+    ],
+    "cluster": 42,
+    "distinctActions": 1050,
+    "generation": 10,
+    "hits": 1276,
+    "maxLoss": 17,
+    "row": 123,
+    "segments": [
+     255,
+     255,
+     265,
+     256,
+     245
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "80c99041c0b4eb51b95f96df10b44d506b6fd78f5dd05c5ff31d906996cbe94b"
+   },
+   {
+    "archived": [
+     53,
+     206
+    ],
+    "cluster": 4,
+    "distinctActions": 1109,
+    "generation": 28,
+    "hits": 1234,
+    "maxLoss": 17,
+    "row": 124,
+    "segments": [
+     245,
+     259,
+     250,
+     246,
+     234
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "dd1748cdb03ba735f1872fe283f1e62dddb680a397b5afdb95b9445a10a1c15c"
+   },
+   {
+    "archived": [
+     82,
+     284
+    ],
+    "cluster": 11,
+    "distinctActions": 1050,
+    "generation": 25,
+    "hits": 1274,
+    "maxLoss": 20,
+    "row": 125,
+    "segments": [
+     253,
+     254,
+     264,
+     255,
+     248
+    ],
+    "status": "PRUNED_EVIDENCE_R912",
+    "trace": "de2d341de03025077995fa7e52f236f3420bd44d3466181aa21c19d10fd34b36"
+   }
+  ],
+  "uniqueTraces": 58,
+  "winsEverySegment": 0
+ },
+ "penaltyAloneHits": 1264,
+ "rawHash": "defc5be45c366848217229c13373d6e156b37d6177854eb5c76f17d802cecc7d",
+ "scope": "ARCHIVED_VM_RETROSPECTIVE_DEVELOPMENT_ONLY_NO_FUTURE_AUTHORITY"
+}

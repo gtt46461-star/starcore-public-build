@@ -1,0 +1,67 @@
+{
+  "java": {
+    "coldNumericalParameterPreserved": true,
+    "consecutiveTail": 14,
+    "gaps": 14,
+    "rollupSnapshot": false,
+    "shortColdDeferrals": 46,
+    "sufficientWindowNoNewDeferral": 69,
+    "unchangedControls": 15,
+    "within5000Ordinals": 52
+  },
+  "patchSha256": "e33a76bcf9ce9f1d97a9b0fc709534e63e28bcbed6fc461bf6a06955593cec90",
+  "scope": "HOST_PARTIAL_JAVA_SQLITE_HISTORICAL_EXPORT_NOT_DEVICE",
+  "scores": {
+    "identityConflicts": 5,
+    "patchSha256": "2675cd23351a62097e47056b3b4415e85d5ea40f80edc80a23271c8d15c1f1d8",
+    "realZeroPreserved": true,
+    "syntheticOrderTests": [
+      [
+        [
+          0.0,
+          0.0
+        ],
+        false
+      ],
+      [
+        [
+          0.38,
+          0.42
+        ],
+        true
+      ],
+      [
+        [
+          0.38,
+          0.42
+        ],
+        true
+      ],
+      [
+        [
+          0.38,
+          0.42
+        ],
+        true
+      ]
+    ],
+    "unmeasuredNull": true
+  },
+  "sql": {
+    "lateExpansionBlocked": 3,
+    "sameParentAndAbiDone": true
+  },
+  "tables": {
+    "r26_candidate": 50,
+    "r26_checkpoint_artifact": 632,
+    "r26_cohort": 0,
+    "r26_expert_experiment": 12,
+    "r26_foundry": 1,
+    "r26_live_model": 0,
+    "r26_shadow_admission": 0,
+    "r26_warm_initialization": 0,
+    "r34_cold_rebirth": 0,
+    "r34_cold_rebirth_retry": 0,
+    "su2_model_genome": 1
+  }
+}
