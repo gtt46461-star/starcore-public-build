@@ -2706,11 +2706,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f6819ae8df71fa5e395721e295b040b38a6e203862ef6efeb0117f6a43cf99e6",
+      "after_sha256": "969b2e9b566634811163f6724666ed73594d4e097e1808037fdd603549ac608c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/FeatureProofR24.java",
-      "rationale": "REV24 W06 Migrate CP12 proof guard through the sealed R952 owner with exact preimage recovery",
+      "rationale": "REV24 W06 Retain only verified boundaries on preemption and distinguish deadline exhaustion, settlement work and external pressure",
       "reviewer": "Codex REV24"
     },
     {
@@ -2886,11 +2886,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "117831d42b20badf13e4ae93e5a4982caf7590d4764ccdc8fd2e944261557622",
+      "after_sha256": "a6fac7d010ebc0d0352140e2e3c556536ef7c951ba94be667b472ceaa3bd1cb7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/OnlineTrainR24.java",
-      "rationale": "REV24 W06 Bind the selected CP9 state to supervised single issue development and replay immutable prequential deliveries through the original TRAIN and freeze owners",
+      "rationale": "REV24 W06 Retain only verified boundaries on preemption and distinguish deadline exhaustion, settlement work and external pressure",
       "reviewer": "Codex REV24"
     },
     {
@@ -2994,11 +2994,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5818f2bb751823493c075261cb040aab40462c4c614c2dacf8c3ca20e99173ba",
+      "after_sha256": "dd7a984c7a37e5556f7b04d71faecf8c7fbd1df1f9602b6e753eba6851c01261",
       "before_role": "NUMERIC",
       "before_sha256": "2c96882963d15d6c8c171977d4b8ac2aee7329a7dafa801043e0e7e961840323",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java",
-      "rationale": "REV24 W06 Bind CP12 page proofs to the original ordered feature chain and recheck storage and live task before publication",
+      "rationale": "REV24 W06 Retain only verified boundaries on preemption and distinguish deadline exhaustion, settlement work and external pressure",
       "reviewer": "Codex REV24"
     },
     {
@@ -3021,20 +3021,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8a66a7064e30278fc97b9bad504e97ce42adc852a3c3ed72f4d25a612b7dcc8f",
+      "after_sha256": "7f910243d14cc71ab0064bbd31014be894713b42056c0823db8cdeb3163346d3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RollingFrozenPublisherR343.java",
-      "rationale": "REV24 W06 Separate durable numerical slices from validation scores, selected optimizer steps, publication and witnessed predraw use",
+      "rationale": "REV24 W06 Retain only verified boundaries on preemption and distinguish deadline exhaustion, settlement work and external pressure",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6897eb5b41b40fa7c8c26b9b9d49bf5a74c5426e6d36157412b7efde88236c1b",
+      "after_sha256": "4d4874122b6e964b6335494d5a6e9ce3cd69c9751e30e4f2eff41517f47e8c5b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java",
-      "rationale": "REV24 W06 Bind CP9 screening to both production protocols, reproduce ordered probabilities and timed Pareto decisions while preserving independent transaction reads",
+      "rationale": "REV24 W06 Retain only verified boundaries on preemption and distinguish deadline exhaustion, settlement work and external pressure",
       "reviewer": "Codex REV24"
     },
     {
@@ -3156,11 +3156,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ab6ca33893e9708f76f27f3422a2269459157e190577031ddb288ffa6c69add3",
+      "after_sha256": "300b6875989ff5052a21aa531c9b8185219ff89144a71be714b4fccbb7152023",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingSliceR24.java",
-      "rationale": "REV24 W06 Guard retirement with 1440 matched shadow, settlement and owner receipts and a current-switch compare-and-set",
+      "rationale": "REV24 W06 Retain only verified boundaries on preemption and distinguish deadline exhaustion, settlement work and external pressure",
       "reviewer": "Codex REV24"
     },
     {
@@ -11237,7 +11237,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "0cecc040b9f581e8ae3dd7b61c68abbb0d6516f1855f0416624683f6698890c9",
+  "reviewed_input_provenance_sha256": "63a008aad65fa8524bc5ff301a25c737ddfd5fece51e6308f927cac4fc7cd2e9",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

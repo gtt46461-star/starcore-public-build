@@ -122,4 +122,27 @@ public class FeatureProofR24AndroidTest {
             assertEquals(old+17,metric("oldPrefixRows"));
         }finally{SQLiteDatabase.deleteDatabase(f);}
     }
+    @Test public void expiredBudgetDoesNotInvalidateAnAuthenticatedPrefix()throws Exception{
+        File f=fresh();AtomSpecCP4 atom=original();
+        try(SQLiteDatabase db=open(f)){
+            setupQueue(db,1);page(db,16,atom,true);String digest=page(db,4,atom,true);
+            Lease l=next(db);Protocol p=readProtocol(db,l);
+            long old=metric("oldPrefixRows"),fresh=metric("newPageRows");
+            for(int i=0;i<3;i++){
+                ResearchWorkBudgetR927.Scope scope=ResearchWorkBudgetR927.enter(1L);
+                try{
+                    android.os.SystemClock.sleep(8L);
+                    FeatureProofR24.read(db,l,p,Long.MAX_VALUE);
+                    fail("expired budget");
+                }catch(ResearchWorkBudgetR927.Yield expected){
+                    assertEquals("TRAIN_SLICE_EXHAUSTED",TrainingSliceR24.preemption(expected));
+                }finally{ResearchWorkBudgetR927.leave(scope);}
+            }
+            FeaturePrefix verified=FeatureProofR24.read(db,l,p,Long.MAX_VALUE);
+            assertEquals(20,verified.next);assertEquals(digest,verified.hash);
+            assertEquals(old,metric("oldPrefixRows"));
+            assertEquals(fresh+4,metric("newPageRows"));
+            tx(db,()->assertTrue(ResearchTaskQueueR967.yield(db,l,l.cursor,"DONE",0)));
+        }finally{SQLiteDatabase.deleteDatabase(f);}
+    }
 }

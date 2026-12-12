@@ -103,11 +103,12 @@ public final class RollingLearnerR343 {
             return Boolean.TRUE.equals(store.coordinatorForResearchR952().runAtomicWrite("R343_ROLLING_CLEANUP",RollingLearnerR343::cleanup,false));
         }
         TrainingSliceR24.claimed(lease);
-        if(!TrainingSliceR24.admittedWorkLeft()){release(store,lease,"REALTIME_PRIORITY",250);return true;}
+        String stop=TrainingSliceR24.pauseAfterClaim();
+        if(stop!=null){release(store,lease,stop,250);return true;}
         try(MemoryBudgetCP4.Lease metadata=RuntimeMemoryGuardR811.algorithmModelBudget().acquire(DevelopmentTrainerCP9.MAX_CHECKPOINT+(128L<<10))){
             return trainSlice(store,lease,deadlineNs);
         }
-        catch(ResearchWorkBudgetR927.Yield|RuntimeResourceAuditR927.BudgetExceeded pause){release(store,lease,"REALTIME_PRIORITY",250);return true;}
+        catch(ResearchWorkBudgetR927.Yield|RuntimeResourceAuditR927.BudgetExceeded pause){release(store,lease,TrainingSliceR24.preemption(pause),250);return true;}
         catch(DevelopmentProductionCP12.Wait wait){
             if("WAIT_BOUND_FEATURE_HISTORY".equals(wait.reason)&&retireSupersededGap(store,lease,null))return true;
             release(store,lease,wait.reason,"WAIT_BOUND_FEATURE_HISTORY".equals(wait.reason)?10000:1000);return true;

@@ -79,7 +79,10 @@ public final class TrainingOwnerR24AndroidTest {
                 last=read(db,"SELECT group_concat(kind||'|'||status||'|'||cursor||'|'||last_error) FROM "+Q+
                         " WHERE candidate_id=? AND kind IN('TRAIN_CANDIDATE','FREEZE_CANDIDATE')",candidate);
                 assertNotNull(last);
-                if(i%10==0)Log.i("R24_OWNER_TEST","turn="+i+" "+last);
+                if(i%10==0){
+                    Log.i("R24_OWNER_TEST","turn="+i+" "+last);
+                    Log.i("R24_REVIEW_TEST","turn="+i+" "+FeatureProofR24.statistics());
+                }
                 assertFalse(last,last.contains("FAILED_TERMINAL"));
                 if(last.contains("FREEZE_CANDIDATE|COMPLETED"))break;
                 SystemClock.sleep(260);

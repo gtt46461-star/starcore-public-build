@@ -83,10 +83,23 @@ public final class TrainingSliceR24 {
         Visit v=ACTIVE.get();if(v==null)return;
         v.recovery=true;v.task=original;v.afterClaim=v.remaining();
     }
-    static boolean admittedWorkLeft(){
+    static String pauseAfterClaim(){
         Visit v=ACTIVE.get();
-        return v==null||v.remaining()>0&&!RealtimePressureGateR811.hasActiveCriticalWork()
-                &&!SettlementExecutionGateR819.isActive();
+        return v==null?null:pause(v.remaining(),RealtimePressureGateR811.hasActiveCriticalWork(),
+                SettlementExecutionGateR819.isActive(),Thread.currentThread().isInterrupted());
+    }
+    static String pause(long remaining,boolean critical,boolean settlement,boolean interrupted){
+        if(interrupted)return "TRAIN_WORKER_INTERRUPTED";
+        if(settlement)return "SETTLEMENT_PRIORITY";
+        if(critical)return "REALTIME_PRIORITY";
+        return remaining>0?null:"TRAIN_SLICE_EXHAUSTED";
+    }
+    static String preemption(RuntimeException cause){
+        if(cause instanceof com.ethk3.novaonepro.RuntimeResourceAuditR927.BudgetExceeded)
+            return "TRAIN_RESOURCE_DEADLINE";
+        if("E02A_RESEARCH_YIELD:MONOTONIC_SLICE_EXHAUSTED".equals(cause.getMessage()))return "TRAIN_SLICE_EXHAUSTED";
+        if(Thread.currentThread().isInterrupted())return "TRAIN_WORKER_INTERRUPTED";
+        return "E02A_RESEARCH_YIELD:REALTIME_PREEMPTED".equals(cause.getMessage())?"REALTIME_PRIORITY":"TRAIN_OWNER_YIELDED";
     }
     static String taskOutput(String state,String receipt,String before,String after,String page){
         if("COMPLETED".equals(state)&&receipt!=null&&!receipt.isEmpty())return receipt;

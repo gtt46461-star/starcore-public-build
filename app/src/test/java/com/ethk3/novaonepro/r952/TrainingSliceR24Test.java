@@ -24,4 +24,12 @@ public final class TrainingSliceR24Test {
         assertEquals("result",TrainingSliceR24.taskOutput("COMPLETED","result","0","1","page"));
         assertEquals("page",TrainingSliceR24.taskOutput("YIELDED","","0","1","page"));
     }
+    @Test public void distinguishPressureFromBudgetAndInterruption(){
+        assertNull(TrainingSliceR24.pause(1,false,false,false));
+        assertEquals("TRAIN_SLICE_EXHAUSTED",TrainingSliceR24.pause(0,false,false,false));
+        assertEquals("REALTIME_PRIORITY",TrainingSliceR24.pause(10,true,false,false));
+        assertEquals("SETTLEMENT_PRIORITY",TrainingSliceR24.pause(1,true,true,false));
+        assertEquals("TRAIN_WORKER_INTERRUPTED",TrainingSliceR24.pause(1,true,true,true));
+        assertEquals("TRAIN_OWNER_YIELDED",TrainingSliceR24.preemption(new RuntimeException()));
+    }
 }

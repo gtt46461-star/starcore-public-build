@@ -196,8 +196,9 @@ public final class ResearchTrainingHookRegistryR952 {
         if(lease==null)return false;
         TrainingSliceR24.claimed(lease);
         try {
-            if(!TrainingSliceR24.admittedWorkLeft()){
-                yieldUnchangedCP12(store,lease,"REALTIME_PRIORITY",250);return true;
+            String stop=TrainingSliceR24.pauseAfterClaim();
+            if(stop!=null){
+                yieldUnchangedCP12(store,lease,stop,250);return true;
             }
             if("TRAIN_CANDIDATE".equals(kind)) {
                 if(!TrainingPagesR24.beforePrepare(store,lease))return true;
@@ -225,7 +226,7 @@ public final class ResearchTrainingHookRegistryR952 {
                 return true;
             }
         }catch(com.ethk3.novaonepro.ResearchWorkBudgetR927.Yield|com.ethk3.novaonepro.RuntimeResourceAuditR927.BudgetExceeded yielded) {
-            yieldUnchangedCP12(store,lease,"REALTIME_PRIORITY",250);return true;
+            yieldUnchangedCP12(store,lease,TrainingSliceR24.preemption(yielded),250);return true;
         }catch(com.ethk3.novaonepro.FrozenCandidateAdapterR958.FreezeTargetChangedCP8 superseded) {
             yieldUnchangedCP12(store,lease,"TARGET_SUPERSEDED",250);return true;
         }catch(DevelopmentProductionCP12.Wait wait) {

@@ -190,9 +190,10 @@ final class OnlineTrainR24 {
         },null);
         if(task==null)return false;
         TrainingSliceR24.claimed(task);
-        String reason="REALTIME_PRIORITY";
+        String reason;
         try(MemoryBudgetCP4.Lease memory=RuntimeMemoryGuardR811.algorithmModelBudget().acquire(4L<<20)){
-            if(!TrainingSliceR24.admittedWorkLeft())throw new DevelopmentProductionCP12.Wait(reason);
+            String pauseCode=TrainingSliceR24.pauseAfterClaim();
+            if(pauseCode!=null)throw new DevelopmentProductionCP12.Wait(pauseCode);
             ResearchWorkBudgetR927.checkpoint();
             DatabaseCoordinator.WriteCallable<String> write;
             if(publication){
@@ -203,12 +204,13 @@ final class OnlineTrainR24 {
                 write=db->commit(db,task,prepared);
             }
             ResearchWorkBudgetR927.checkpoint();
-            if(System.nanoTime()+50_000_000L>=end||!TrainingSliceR24.admittedWorkLeft())
-                throw new DevelopmentProductionCP12.Wait(reason);
+            pauseCode=TrainingSliceR24.pauseAfterClaim();
+            if(pauseCode!=null)throw new DevelopmentProductionCP12.Wait(pauseCode);
+            if(System.nanoTime()+50_000_000L>=end)throw new DevelopmentProductionCP12.Wait("TRAIN_WRITER_RUNWAY");
             if(owner.runAtomicWrite(publication?"R343_ROLLING_FREEZE_COMMIT":"R343_ROLLING_COMMIT",write,null)!=null)return true;
             reason="R24_DEV_WRITER_RETRY";
         }catch(ResearchWorkBudgetR927.Yield|RuntimeResourceAuditR927.BudgetExceeded pressure){
-            reason="REALTIME_PRIORITY";
+            reason=TrainingSliceR24.preemption(pressure);
         }catch(DevelopmentProductionCP12.Wait hold){
             reason=hold.reason;
         }catch(IllegalStateException|IllegalArgumentException drift){

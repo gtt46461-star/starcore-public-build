@@ -105,7 +105,8 @@ public final class RollingFrozenPublisherR343 {
             try{return planOne(store);}catch(ResearchTaskQueueR967.Capacity|DevelopmentProductionCP12.Wait waiting){return false;}
         }
         TrainingSliceR24.claimed(task);
-        if(!TrainingSliceR24.admittedWorkLeft()){release(store,task,"REALTIME_PRIORITY",250);return true;}
+        String stop=TrainingSliceR24.pauseAfterClaim();
+        if(stop!=null){release(store,task,stop,250);return true;}
         try{
             if(retireSuperseded(store,task))return true;
             try(MemoryBudgetCP4.Lease metadata=RuntimeMemoryGuardR811.algorithmModelBudget().acquire(metadataBytes(store.readable(),task))){
@@ -115,7 +116,7 @@ public final class RollingFrozenPublisherR343 {
                 return Boolean.TRUE.equals(store.coordinatorForResearchR952().runAtomicWrite("R343_ROLLING_FREEZE_COMMIT",db->commit(db,task,prepared),false));
             }
             }
-        }catch(ResearchWorkBudgetR927.Yield|RuntimeResourceAuditR927.BudgetExceeded waiting){release(store,task,"REALTIME_PRIORITY",250);return true;}
+        }catch(ResearchWorkBudgetR927.Yield|RuntimeResourceAuditR927.BudgetExceeded waiting){release(store,task,TrainingSliceR24.preemption(waiting),250);return true;}
         catch(DevelopmentProductionCP12.Wait waiting){release(store,task,waiting.reason,1000);return true;}
         catch(IOException waiting){release(store,task,"WAIT_PUBLICATION_INPUT_IO",1000);return true;}
         catch(RuntimeException failure){

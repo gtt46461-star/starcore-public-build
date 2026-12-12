@@ -145,6 +145,13 @@ public final class FeatureProofR24 {
             store=new WeakReference<>(db);task=l.id;input=l.inputHash;protocol=l.sequence;schema=version;
             chain=start(l);targetHash=chain;
         }
+        // A superseded reader cannot mutate another lease's active check.
+        Review(Review r){
+            store=r.store;task=r.task;input=r.input;protocol=r.protocol;schema=r.schema;
+            chain=r.chain;prior=r.prior;checked=r.checked;priorGeneration=r.priorGeneration;
+            target=r.target;targetHash=r.targetHash;targetProof=r.targetProof;
+            seen=r.seen;numerical=r.numerical;catchingUp=r.catchingUp;
+        }
         boolean same(SQLiteDatabase db,Lease l,long version){
             return store.get()==db&&schema==version&&task.equals(l.id)&&input.equals(l.inputHash)
                 &&protocol.equals(l.sequence)&&seen<=l.generation;
@@ -158,7 +165,15 @@ public final class FeatureProofR24 {
                     &&(prior==null||prior.equals(tip.previous))&&priorGeneration<tip.generation;
         }
     }
-    static final class Memo {volatile Review review;}
+    static final class Memo {
+        volatile Review review;
+        synchronized void publish(Review candidate){
+            if(review==null||review.seen<=candidate.seen)review=new Review(candidate);
+        }
+        synchronized void invalidate(Lease l){
+            if(review==null||review.seen<=l.generation)review=null;
+        }
+    }
     private static Memo memo(SQLiteDatabase db,Lease l){
         MemoryBudgetCP4 b=RuntimeMemoryGuardR811.algorithmModelBudget();
         String key="FEATURE_REVIEW_R24|"+System.identityHashCode(db)+'|'+l.id;
@@ -205,13 +220,24 @@ public final class FeatureProofR24 {
                     check(chain.equals(proof.after)&&row.equals(proof.last));
                     prior=proof.sum;generation=proof.generation;page++;
                 }
-                if((at&7)==0)ResearchWorkBudgetR927.checkpoint();
-                if(System.nanoTime()>=end&&at<endIndex&&(prior==null&&proof==null||proof!=null&&at==proof.hi)){
+                boolean boundary=proof==null||at<=proof.lo||at==proof.hi;
+                if((at&7)==0){
+                    // The original chain through this entire row (or proof) is
+                    // already checked. Retain only complete boundaries on yield.
+                    if(boundary)progress(r,hot,at,chain,prior,generation);
+                    ResearchWorkBudgetR927.checkpoint();
+                }
+                if(System.nanoTime()>=end&&at<endIndex&&boundary){
                     endIndex=at;break;
                 }
             }
         }
         check(at==endIndex);
+        progress(r,hot,at,chain,prior,generation);
+    }
+    private static void progress(Review r,boolean hot,int at,String chain,String prior,long generation){
+        if(at==r.checked)return;
+        check(at>r.checked&&at<=r.target);
         if(r.numerical)finalRows.addAndGet(at-r.checked);
         else if(hot)newRows.addAndGet(at-r.checked);
         else revisited.addAndGet(at-r.checked);
@@ -245,28 +271,34 @@ public final class FeatureProofR24 {
         if(!hot){
             if(!protectedRows)fallback.incrementAndGet();
             r=new Review(db,l,version);r.numerical=numerical;r.catchingUp=true;
-            if(!protectedRows)m.review=null;
-        }
+            if(!protectedRows)m.invalidate(l);
+        }else r=new Review(r);
         r.seen=l.generation;r.target=head.next;r.targetHash=head.hash;r.targetProof=tip==null?null:tip.sum;
         long end=deadline-75_000_000L;
         try(MemoryBudgetCP4.Lease scratch=RuntimeMemoryGuardR811.algorithmAtomMatrixBudget().acquire(128L<<10)){
             while(r.checked<head.next){
                 ResearchWorkBudgetR927.checkpoint();
                 if(System.nanoTime()>=end){
-                    if(protectedRows&&version==schemaVersion(db)&&live(db,l))m.review=r;
+                    if(protectedRows&&version==schemaVersion(db)&&live(db,l))m.publish(r);
                     restarts.incrementAndGet();throw new DevelopmentProductionCP12.Wait("TRAIN_PREFIX_REVIEW_PAGE");
                 }
                 advance(db,l,p,r,hasTable,hot&&!r.catchingUp,end);
             }
             check(r.checked==head.next&&r.chain.equals(head.hash)&&Objects.equals(r.prior,r.targetProof));
-            if(schemaVersion(db)!=version){m.review=null;throw new DevelopmentProductionCP12.Wait("TRAIN_PREFIX_SCHEMA_CHANGED");}
+            if(schemaVersion(db)!=version){m.invalidate(l);throw new DevelopmentProductionCP12.Wait("TRAIN_PREFIX_SCHEMA_CHANGED");}
             requireLease(db,l);
-            if(protectedRows)m.review=r;
             if(r.catchingUp)fromSource.incrementAndGet();else fast.incrementAndGet();
             r.catchingUp=false;
+            if(protectedRows)m.publish(r);
             return new FeaturePrefix(head.next,head.hash,protectedRows?db:null,version,r.prior);
+        }catch(ResearchWorkBudgetR927.Yield|RuntimeResourceAuditR927.BudgetExceeded interrupted){
+            // No SQLite work after preemption. The next reader must recheck
+            // the current lease, all seven guards, schema, cursor and proof tip.
+            if(protectedRows&&r.checked>0)m.publish(r);
+            restarts.incrementAndGet();
+            throw interrupted;
         }catch(DevelopmentProductionCP12.Wait deferred){throw deferred;}
-        catch(RuntimeException conflict){m.review=null;throw conflict;}
+        catch(RuntimeException conflict){m.invalidate(l);throw conflict;}
     }
     static String predecessor(SQLiteDatabase db,Lease l,Protocol p,FeaturePrefix before,List<FeatureRow> rows,String after){
         check(db.inTransaction()&&!rows.isEmpty()&&rows.size()<=64&&before.next+rows.size()<=p.trainN+120);
