@@ -1,0 +1,87 @@
+{
+  "W09_A26": {
+    "296_retired": {
+      "changed": [
+        1,
+        0
+      ],
+      "live_roster": 0,
+      "registration": "REGISTERED"
+    },
+    "changed_abi": {
+      "changed": [
+        0,
+        0
+      ],
+      "live_roster": 1,
+      "registration": "PENDING"
+    },
+    "different_task": {
+      "changed": [
+        0,
+        0
+      ],
+      "live_roster": 1,
+      "registration": "PENDING"
+    },
+    "missing_calendar": {
+      "changed": [
+        0,
+        0
+      ],
+      "live_roster": 1,
+      "registration": "PENDING"
+    },
+    "refuse_retired": {
+      "changed": [
+        0,
+        0
+      ],
+      "live_roster": 0,
+      "registration": "PENDING"
+    },
+    "same_task_new": {
+      "changed": [
+        1,
+        0
+      ],
+      "live_roster": 1,
+      "registration": "REGISTERED"
+    }
+  },
+  "W09_A28": {
+    "296_analysis_first": [
+      1,
+      "NO_OVERLAY"
+    ],
+    "analysis_settlement_idle_blocked": [
+      true,
+      true,
+      false
+    ],
+    "at_cut": [
+      1,
+      "NO_OVERLAY"
+    ],
+    "late": [
+      1,
+      "NO_OVERLAY"
+    ],
+    "preflight_ready": [
+      1,
+      "R27_FIXTURE"
+    ],
+    "revoked": [
+      1,
+      "NO_OVERLAY"
+    ],
+    "settlement_busy": [
+      1,
+      "NO_OVERLAY"
+    ],
+    "stale_request": [
+      1,
+      "NO_OVERLAY"
+    ]
+  }
+}

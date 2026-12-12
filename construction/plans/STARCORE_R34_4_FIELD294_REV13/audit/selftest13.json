@@ -1,0 +1,20 @@
+{
+  "scope": "SYNTHETIC_INDEX_AND_REGRESSION_ONLY",
+  "legacy": {
+    "legacyCrossCardReuse": "NOT_CHECKED",
+    "legacyMissingSpecials": "NOT_CHECKED",
+    "legacyW03plusW02": "ACCEPTED",
+    "W02plusW01": "REJECTED",
+    "sdk": "NOT_RUN"
+  },
+  "observations": 3174,
+  "eachCaseOmissionRejected": 1058,
+  "changedIndexRejected": 60,
+  "rehashedConsumerMismatchRejected": 10,
+  "nativeReuseRejected": 10,
+  "duplicateAndMissingRoleRejected": 20,
+  "versionOnlyRejected": true,
+  "wrongEmbeddedTreeOrWaveRejected": true,
+  "changedPublicationOrCandidateAsFinalRejected": true,
+  "duplicateFiveJobRejected": true
+}

@@ -1,0 +1,51 @@
+{
+  "GS01": {
+    "after_deadline_and_changed_boot_ms": [
+      0,
+      0
+    ],
+    "original_model_fifo_visits_during_wait": 0,
+    "paused_is_active": true,
+    "reference_routes": [
+      "transfer_B",
+      "recheck_A",
+      "cancel_A",
+      "wait_A",
+      "wait_A"
+    ],
+    "remaining_ms": [
+      4999,
+      9999,
+      19999,
+      39999,
+      59999,
+      59999
+    ]
+  },
+  "GS02": {
+    "counter_only_selected": true,
+    "old_accepted_if_only_generator_changed": false,
+    "old_selected_by_existing_query": false,
+    "receipt_unchanged": true,
+    "reference_migration": [
+      "interrupt",
+      "old_seal_mismatch",
+      "committed",
+      "already_current"
+    ],
+    "reused_step_skipped": true,
+    "timing_extension": {
+      "explicit_column_control": [
+        [
+          "existing",
+          null
+        ],
+        [
+          "new",
+          115
+        ]
+      ],
+      "old_insert_rejected": true
+    }
+  }
+}

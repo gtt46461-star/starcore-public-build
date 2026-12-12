@@ -1,0 +1,595 @@
+[
+  {
+    "id": "WG1",
+    "wave": "W01",
+    "owner": "A01",
+    "readback": [
+      "A31"
+    ],
+    "title": "后继构建写入与通用验包读取的身份分叉",
+    "tests": "旧 B、已签后继、W 三种真实身份分别往返，错配及 W 降级全部拒绝。",
+    "section": "gate_release.md#wg1",
+    "anchors": [
+      {
+        "path": "tools/r344/build_identity.py",
+        "first": 106,
+        "last": 143,
+        "blob": "42af1b90b943b2562cd56b742a44e40f95df5520",
+        "range_sha256": "2606a1a197a0a3537ee6d3ee9ff86f39faf3f69a5ba12b0fe67d1272cc808950"
+      },
+      {
+        "path": "tools/r344/build_identity.py",
+        "first": 180,
+        "last": 198,
+        "blob": "42af1b90b943b2562cd56b742a44e40f95df5520",
+        "range_sha256": "49df8c2a2a64779087d858e1167005109be6197023cec8e32df082ec26546d2f"
+      },
+      {
+        "path": "tools/r343/field_delivery_contract.py",
+        "first": 33,
+        "last": 37,
+        "blob": "38975b35fb2135603228664049c5a67a079a1a75",
+        "range_sha256": "0bed86d8cc4ce6294733ce8291943fe1c6f7407efd1c6f2304369ed8ce162239"
+      },
+      {
+        "path": "app/build.gradle",
+        "first": 394,
+        "last": 435,
+        "blob": "e290f34e2a34de4b82924518bdef5703f1acf88f",
+        "range_sha256": "7ef1ae8221a068c4a672f8221bcda6b3cc798b0768534eeb8fff2f2092d80b89"
+      },
+      {
+        "path": "tools/r33/verify_plan_binding.py",
+        "first": 251,
+        "last": 256,
+        "blob": "ac7f8089d2151348daaca33eda0ab56d3b3e1a8d",
+        "range_sha256": "f5c7ebf7384db36b76209a870ca483db4538b2d6c8cb7e842284189c05e6e868"
+      }
+    ]
+  },
+  {
+    "id": "WG2",
+    "wave": "W01",
+    "owner": "A01",
+    "readback": [
+      "A02",
+      "A30"
+    ],
+    "title": "B11 已签与旧运行器要求在建冲突，覆盖基线不同",
+    "tests": "保留 033 参数并实测非空 294 覆盖，W02 起验前 W，禁止把 211、B11 的执行状态当 W。",
+    "section": "gate_release.md#wg2",
+    "anchors": [
+      {
+        "path": "tools/r344/b11_delivery_cases.py",
+        "first": 65,
+        "last": 79,
+        "blob": "101103d3d39658d75a3070054d1f262b5342f923",
+        "range_sha256": "fa3f9d7a8696817f105c6e929bfcf7eef9643929b2b1868cf9dde83bee68c7b3"
+      },
+      {
+        "path": "tools/r33/package_ci_candidate.py",
+        "first": 200,
+        "last": 223,
+        "blob": "8cd86a5523642bf4473cef4695f245f416bd43b7",
+        "range_sha256": "40a82cfe29d15eb535df8fac35ac01b0f385ecdefda2a23331eae289a89e467b"
+      },
+      {
+        "path": "tools/r344/build_identity.py",
+        "first": 227,
+        "last": 251,
+        "blob": "42af1b90b943b2562cd56b742a44e40f95df5520",
+        "range_sha256": "819006bc12255de197cf89fdcc7b71538377e0ddbf0657ababbb0c933675dcee"
+      }
+    ]
+  },
+  {
+    "id": "WG3",
+    "wave": "W01",
+    "owner": "A01",
+    "readback": [
+      "A31"
+    ],
+    "title": "独立下载器可能对空资产返回成功并丢失 W 身份",
+    "tests": "核验下载器正反夹具及候选资产清单。真实公开资产重下载放到批末，缺任一项不写发布账。",
+    "section": "gate_release.md#wg3",
+    "anchors": [
+      {
+        "path": "tools/r341/publish_delivery_manifest.py",
+        "first": 15,
+        "last": 81,
+        "blob": "173ad2b3cbe67e042049414d4c28440896e62e87",
+        "range_sha256": "0591e1397d3f14af43bc6fd4f667c4b702615599e33aa1b3b19c9c31a0d15867"
+      },
+      {
+        "path": "tools/r342/release_delivery.py",
+        "first": 95,
+        "last": 158,
+        "blob": "34b6d42ad9d01933811cba7da1dc760aa3aee3c9",
+        "range_sha256": "d4f70c7c05ea75bc9f8780754f6d1a32d1784dbc22a1c6da303d288f9971da16"
+      }
+    ]
+  },
+  {
+    "id": "GS01",
+    "wave": "W01",
+    "owner": "A02",
+    "readback": [
+      "A04"
+    ],
+    "title": "暂停任务反复抢占可执行的另存",
+    "tests": "阻塞 A、让 B 另存前件，重启后同一 A 续办。拒绝将 B 指向未发布的 A。",
+    "section": "gate_storage.md#gs01",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
+        "first": 360,
+        "last": 394,
+        "blob": "a4773196c9ddef58660be25f1d88ea3bea73d79f",
+        "range_sha256": "206271570449f6671e00a3bcef33b1fd057d1ee600229680804e0e581014c486"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
+        "first": 674,
+        "last": 682,
+        "blob": "a4773196c9ddef58660be25f1d88ea3bea73d79f",
+        "range_sha256": "62689945a136ce919c26c90348000ab0d84e9a9f3a8a9f8776e61be2586da753"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ReportRequestQueueCP12.java",
+        "first": 11,
+        "last": 25,
+        "blob": "8cc232fd2c102920a2920aa36519e4b1f8561f0a",
+        "range_sha256": "3d0ab07d52f6e7a52042d43d42bd1c1d4b6fa3e8829cdd905bda376fb22f6fd2"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ReportResourceWaitR335.java",
+        "first": 23,
+        "last": 46,
+        "blob": "0f898937a58e803d8b271fbcfa2558bc89c43ae9",
+        "range_sha256": "16aa12ab301206bcbc3862c4b589258a0a1b1a0bd49cb3fa45d7a5355a159a5a"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java",
+        "first": 539,
+        "last": 577,
+        "blob": "8d31cad834500099bd850f47c4eebc6686fa3658",
+        "range_sha256": "a0c8b1a0a4bd1e64c831dd8515e8f05d4dc089c4d4d97e63ed1462030ce879f6"
+      }
+    ]
+  },
+  {
+    "id": "GS02",
+    "wave": "W02",
+    "owner": "A05",
+    "readback": [
+      "A06",
+      "A07",
+      "A11"
+    ],
+    "title": "旧触发器漏升级、结构快路及计时表无列名写入",
+    "tests": "旧定义、同名漂移和断电恢复逐一测。新增列后原 21 项计时写入仍全量，重复迁移零变化。",
+    "section": "gate_storage.md#gs02",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/RetentionRevisionSchemaCP12.java",
+        "first": 106,
+        "last": 145,
+        "blob": "844054ee67e8cc4a93743265984ec686b8d4d2e9",
+        "range_sha256": "4500930b3ef337139858030ac48f6af64ff627bee34a26b529470d15e0ed3893"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java",
+        "first": 1202,
+        "last": 1227,
+        "blob": "d63e843ca792c73ed405782d8730725fd635d867",
+        "range_sha256": "34d3f6fa7f598dbe9776151bbcf694d1c3ec7ee6285898c36a6346318e961892"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
+        "first": 687,
+        "last": 723,
+        "blob": "e66293d0196499fd47451e059a1143070eaeb191",
+        "range_sha256": "5b1a65207987673466e1daf6e9b8815106b6e5d8d3bb038d430f9bc148bd17ec"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/FetchLedgerR925.java",
+        "first": 94,
+        "last": 101,
+        "blob": "6c4fdf6d1c20ab80cf126b25c04b65b2dfd57712",
+        "range_sha256": "86217cb3f28f48f9af28565cd436acce23864610d91bd048f1533143ce36ebbf"
+      }
+    ]
+  },
+  {
+    "id": "GR1",
+    "wave": "W03",
+    "owner": "A07",
+    "readback": [
+      "A06",
+      "A11"
+    ],
+    "title": "失败切备不能抹掉独立历史资格和请求号",
+    "tests": "主旧备新、双旧同号、双拒、主新四组，验请求与正文绑定、角色和单次结算。",
+    "section": "gate_runtime.md#gr1",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ApiClient.java",
+        "first": 1116,
+        "last": 1123,
+        "blob": "850f8d1b3edc02d8b251b9dce0846a24f72127a6",
+        "range_sha256": "1b1104c20f1e77490e2a439eac424c0e74834a05de812e5c01adc08fb00da5f5"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/FetchLedgerR925.java",
+        "first": 546,
+        "last": 565,
+        "blob": "6c4fdf6d1c20ab80cf126b25c04b65b2dfd57712",
+        "range_sha256": "2ba5bf780a868dc4baac1ceb365ec4d3dbc7e60749f8e3f583b9cfb5c5404257"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ApiTransportGovernanceEngine.java",
+        "first": 436,
+        "last": 455,
+        "blob": "398fd4c6dacd97fd29259ba0bb051abd6e28200f",
+        "range_sha256": "84229c28b1bfd9b59b3df41bfe13e93464c6ef5f70e001aeb4474a5b0bd703c6"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
+        "first": 2345,
+        "last": 2369,
+        "blob": "037fdc0ee083200b4cbed681f0cc9bc618a58042",
+        "range_sha256": "41c98746a348e541c4c64fa4da057dc2ac124a47a90ad20fd01673417ff0b520"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
+        "first": 2617,
+        "last": 2629,
+        "blob": "037fdc0ee083200b4cbed681f0cc9bc618a58042",
+        "range_sha256": "7d52dbeccd4b6a347b08ce417ca321ae2c029f22d70e6dc7a5c750a16d0c1ce9"
+      }
+    ]
+  },
+  {
+    "id": "GR2",
+    "wave": "W03",
+    "owner": "A10",
+    "readback": [
+      "A07",
+      "A28"
+    ],
+    "title": "同一期最近响应可能并非实际采用的开奖原件",
+    "tests": "插入更晚的同号和异号未绑定响应，冻结仍只承认实际提交绑定。非页首走逐行键。",
+    "section": "gate_runtime.md#gr2",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/Batch2GateEvidenceR926.java",
+        "first": 259,
+        "last": 294,
+        "blob": "c85b4eaff0e82efcbfb7eb16bdf2c8e680354914",
+        "range_sha256": "d77bd2e56b534d541f31f96966b37e4a30bec4c006535966f3a77aec02f8051d"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/FetchLedgerR925.java",
+        "first": 568,
+        "last": 575,
+        "blob": "6c4fdf6d1c20ab80cf126b25c04b65b2dfd57712",
+        "range_sha256": "e205a21a0e7f70728cff6632a6f0422016c069940230dee23c8b87d4c8044f4b"
+      }
+    ]
+  },
+  {
+    "id": "GL1",
+    "wave": "W05",
+    "owner": "A16",
+    "readback": [
+      "A19",
+      "A20"
+    ],
+    "title": "冷启时目录增量重选旧来源，训练缺可达输入",
+    "tests": "从 1303 扩至 4200 后按实际来源去重续选，重试不耗席位，测历史切分 920 和 921。",
+    "section": "gate_learning.md#gl1",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java",
+        "first": 165,
+        "last": 195,
+        "blob": "4a689769594d8314352c39420ae514e2a125da35",
+        "range_sha256": "bdaf48812653e04926624264ff78671b1f69237ebbd40d52e52dd0738fe78db3"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java",
+        "first": 391,
+        "last": 430,
+        "blob": "0ef6183fee285e7f915e7404d80016ddbb2a3ab3",
+        "range_sha256": "ce317b493152320c27c7136c1b6945566f08b44c5106d318664a97087f8434a3"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java",
+        "first": 120,
+        "last": 128,
+        "blob": "0c38922edbf53a99bbec45c60137ce194751b977",
+        "range_sha256": "182bf1826e13f079363e12d64b9753a4b9d3d93eaca8e249b4707f32b393ae28"
+      }
+    ]
+  },
+  {
+    "id": "GL2",
+    "wave": "W06",
+    "owner": "A19",
+    "readback": [
+      "A16",
+      "A21"
+    ],
+    "title": "最佳轮权重与末轮优化器状态不能混合续训",
+    "tests": "三期乱序重复只应用三个版本。重启后与不中断同源，权重和 Adam 一二阶矩、步号同步。",
+    "section": "gate_learning.md#gl2",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentTrainerCP9.java",
+        "first": 132,
+        "last": 164,
+        "blob": "76b1e4301748eaadac29435cf660881cb4144d8e",
+        "range_sha256": "03104d27f38826946bbe022fc4f75b60ef8674114a16c400bed967811d7c316d"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentTrainerCP9.java",
+        "first": 201,
+        "last": 220,
+        "blob": "76b1e4301748eaadac29435cf660881cb4144d8e",
+        "range_sha256": "dd610564bb060b138311ea8427a4e346668289c28c7200800bfde717680207df"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java",
+        "first": 259,
+        "last": 301,
+        "blob": "0c38922edbf53a99bbec45c60137ce194751b977",
+        "range_sha256": "ea3fbe5f995a637aa86ba478ba474ad36cc346d7c6c89072db18dcdcdae85a42"
+      }
+    ]
+  },
+  {
+    "id": "GC01",
+    "wave": "W08",
+    "owner": "A24",
+    "readback": [
+      "A25"
+    ],
+    "title": "拒绝对照只比索引子集会漏掉真实温度变更",
+    "tests": "R13 索引只列窗口时，原温度变更必须拒绝。只改观测时间应通过。",
+    "section": "gate_charts.md#gc01",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchActionStoreR33.java",
+        "first": 63,
+        "last": 72,
+        "blob": "375cc814121a3e857646306f374762f11c6ed8a8",
+        "range_sha256": "80ed44c4204f1f1e19ab42e376c15d612ab831283404c198b30145d9a49a14dc"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportResearchConsumptionR343.java",
+        "first": 137,
+        "last": 148,
+        "blob": "51bc9ce5bb6379bf98079c56ab6c7c8e29d8cbc2",
+        "range_sha256": "b1a0a1e74ad0d67bece71d4973857aaec6aea1f664d06782b4c2c840ff889e2c"
+      }
+    ]
+  },
+  {
+    "id": "GC02",
+    "wave": "W08",
+    "owner": "A24",
+    "readback": [
+      "A25"
+    ],
+    "title": "缺表、未翻完页与同快照空集混为一谈",
+    "tests": "R11/14/18 分开验证非空、空集、缺表、错快照及分页末行。完整空集不可抵工程非空正例。",
+    "section": "gate_charts.md#gc02",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
+        "first": 124,
+        "last": 151,
+        "blob": "077248a527c8fecfc1f5fba984034b93d6b25b46",
+        "range_sha256": "05bf597a8b707762ecb62d58f7f8ce302124abb48d3cddddab3c3d38c09ca57c"
+      }
+    ]
+  },
+  {
+    "id": "GC03",
+    "wave": "W08",
+    "owner": "A24",
+    "readback": [
+      "A23"
+    ],
+    "title": "无父首次创建不具备对称的前后字段",
+    "tests": "R03 前态无记录、后态真实出生应通过，调换子代、缺前态、跨事务均拒绝。",
+    "section": "gate_charts.md#gc03",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchConsumptionStoreR31.java",
+        "first": 91,
+        "last": 131,
+        "blob": "4feb54e250ea175d6ca96b66451e5bb6c6e082e5",
+        "range_sha256": "3537ce7287d025e5b87a3b74df28653238e241b7d082550b945fbf4cbbae1f7a"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java",
+        "first": 301,
+        "last": 315,
+        "blob": "17a51d10a1fb20adb0da5899248e2f810e9f8397",
+        "range_sha256": "4871b542e08dc8f9f7e03526999e40b939acd59f95f46867a035c9c4efa3ba14"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportResearchConsumptionR343.java",
+        "first": 110,
+        "last": 135,
+        "blob": "51bc9ce5bb6379bf98079c56ab6c7c8e29d8cbc2",
+        "range_sha256": "45bb236cee340a82a4212b34f68e9314a7e181f4e587273cfe9f0dcbcd4c06f3"
+      }
+    ]
+  },
+  {
+    "id": "GD1",
+    "wave": "W09",
+    "owner": "A26",
+    "readback": [
+      "A27"
+    ],
+    "title": "退役策略重复登记后名册仍为空",
+    "tests": "退役旧键不得新登。换日历、任务、ABI 均验。合法登记能在下一轮调度，重放零新增。",
+    "section": "gate_decision.md#gd1",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FrozenConfirmationStoreR30.java",
+        "first": 179,
+        "last": 207,
+        "blob": "a4eb6e15c06ad065bef7c23fd98ee3bc6c351a98",
+        "range_sha256": "3d7afeeeff524634c0d3c24612d4b4fb4470d149aa8dc193bcb9f9d553365a43"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StoreR27.java",
+        "first": 229,
+        "last": 250,
+        "blob": "13b9c8cc2dfb1682036a33d9294d317d1162dbca",
+        "range_sha256": "3076df75851fa9961ea9c8d617b660c08610128f1519d5ca60924b227d03707f"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
+        "first": 38,
+        "last": 42,
+        "blob": "61cd43f99c221e9111622749e37d45e8f8a00e68",
+        "range_sha256": "a7d1cdf0f5e3afb472a23eb7df799d9638ad5bcf6c7c0266bdd34da9c93b8daf"
+      }
+    ]
+  },
+  {
+    "id": "GD2",
+    "wave": "W09",
+    "owner": "A28",
+    "readback": [
+      "A10",
+      "A11",
+      "A29"
+    ],
+    "title": "正式分析先占用会错过证明并永久锁定空选择",
+    "tests": "合格候选在时限前获得一次选择机会，重启或同时通知不重选，迟到、撤销、过期、旧代均拒绝。",
+    "section": "gate_decision.md#gd2",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "first": 4143,
+        "last": 4214,
+        "blob": "4828af73786067f03fb89db83e1d18c96713bc40",
+        "range_sha256": "a95a6faa84161b5b4b46abce2fa7bdf69b47c108c37b4e171792a1529d06f533"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java",
+        "first": 169,
+        "last": 185,
+        "blob": "ff360a0aaf588a9acad3f8064bfea1192818ee70",
+        "range_sha256": "36186bb688f600c327d4e73068ce9d55ded8dc4b4e24c5d4c010cb627930e0af"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedResearchChoiceR932.java",
+        "first": 149,
+        "last": 179,
+        "blob": "bd1a4555e425761b411e564c23c007d690240ec1",
+        "range_sha256": "47eb56911fe5ec00fa21baceecf5acb2d92b63497e5128c78c93b8df4866434c"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java",
+        "first": 142,
+        "last": 146,
+        "blob": "497d8f10161d98ac4475bafa8466bfb42b529fb4",
+        "range_sha256": "d1dd93f30e75197147782cd78e6443f470beb8a0af50718bbfbe3b1f69e27d77"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/CertifiedPredictionR974.java",
+        "first": 262,
+        "last": 270,
+        "blob": "39128f2a5c7d88a920da254df8275d56e61dce9d",
+        "range_sha256": "62a1dc80ffc3c731c4c53540adb62e0c4d6ee0b3cbb286d37d6ae865bc2917a3"
+      }
+    ]
+  },
+  {
+    "id": "H01",
+    "wave": "W01",
+    "owner": "A01",
+    "readback": [
+      "A30"
+    ],
+    "title": "母卡数量正确仍可能漏掉卡下专项或交接",
+    "tests": "删除每个应交编号各一次，错卡、跨包、替换对象与复用原件必须逐一拒绝。",
+    "section": "gate_handoff.md#h01",
+    "anchors": [
+      {
+        "path": "tools/r344/build_identity.py",
+        "first": 24,
+        "last": 51,
+        "blob": "42af1b90b943b2562cd56b742a44e40f95df5520",
+        "range_sha256": "8d5f6beeb2832297bc7a6dec43076866ff6b94a05411c221cc189c879282855f"
+      }
+    ]
+  },
+  {
+    "id": "H02",
+    "wave": "W01",
+    "owner": "A02",
+    "readback": [
+      "A30"
+    ],
+    "title": "只验导出文件完整性不能证明普通读取恢复或保全原件",
+    "tests": "原 11 个错误正常对照重开可读，故障注入如实失败，前版及 A/B 原件、重启、分享和连续五份另核。",
+    "section": "gate_handoff.md#h02",
+    "anchors": [
+      {
+        "path": "tools/r344/b01_report_cases.py",
+        "first": 350,
+        "last": 376,
+        "blob": "c661d00fdf96f522f587c081c91d27b5fba5030d",
+        "range_sha256": "f26cd3a3f9f8aa8e884ae0b81432a36129cedf1d6288a092089e5cd3d1a65794"
+      }
+    ]
+  },
+  {
+    "id": "H03",
+    "wave": "W10",
+    "owner": "A30",
+    "readback": [
+      "A31"
+    ],
+    "title": "末批只验两张卡会遗漏前九批功能回归",
+    "tests": "W10 同一 APK 重跑前 29 张母卡核心读回、96 检测、44 指标、165 对象，禁止用旧包结果代替。",
+    "section": "gate_handoff.md#h03",
+    "anchors": [
+      {
+        "path": "tools/r344/b10_coverage_cases.py",
+        "first": 516,
+        "last": 528,
+        "blob": "d804ade2bb296f972aac651dff5c0e9771b01c82",
+        "range_sha256": "c6332986b5b366bc90b6fa8640d5bcd92da684e06f4d7706fb410d5a0d9fa0d4"
+      }
+    ]
+  },
+  {
+    "id": "H04",
+    "wave": "W10",
+    "owner": "A31",
+    "readback": [
+      "A01"
+    ],
+    "title": "只追一批前驱仍可隐去更早的断链",
+    "tests": "从 W01 逐批验签重开，断任一前驱、候选代签、换方案、改 APK 或只改版本均拦截。",
+    "section": "gate_handoff.md#h04",
+    "anchors": [
+      {
+        "path": "tools/r344/b11_delivery_cases.py",
+        "first": 163,
+        "last": 192,
+        "blob": "101103d3d39658d75a3070054d1f262b5342f923",
+        "range_sha256": "07ca24c72fb62ff91eb18cf60bb9400cd009a795c3382520a4ea3dabc3e42a8e"
+      }
+    ]
+  }
+]

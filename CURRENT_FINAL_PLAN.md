@@ -1,14 +1,14 @@
 # STARCORE 当前施工方案
 
-当前施工入口为 **R34.4 修订 12（2026-12-12）**。共 10 批、31 张母卡。本版补入 32 项检查，逐项给出首责、复核范围、修改位置与验收方法。应用线 `construction/r344-repair-20261128`，已审源码 577311296（`3d1743718be7905fd700856f6a336e26afe9f7c9`），手机报告 577311294。此提交只更新施工方案与复现材料。
+当前施工入口为 **R34.4 修订 13（2026-12-12）**。10 批、31 张母卡。本次补入 18 处修正。逐项列出实际文件和改法，合并 1,058 个工程验收项，含交接和末批复测。应用线 `construction/r344-repair-20261128`，已审源码 577311296（`3d1743718be7905fd700856f6a336e26afe9f7c9`），手机报告 577311294。此次更新为施工方案与复核程序，未发布新 APK。
 
-[方案总入口](construction/plans/STARCORE_R34_4_FIELD294_REV12/README.md) · [十批施工和 32 项补充](construction/plans/STARCORE_R34_4_FIELD294_REV12/BATCHES.md) · [唯一主链](construction/plans/STARCORE_R34_4_FIELD294_REV12/MAINLINE.md) · [报告时钟复算](construction/plans/STARCORE_R34_4_FIELD294_REV12/field.md) · [逐文件复核](construction/plans/STARCORE_R34_4_FIELD294_REV12/VERIFICATION.md) · [分批指令](construction/plans/STARCORE_R34_4_FIELD294_REV12/EXECUTE.md) · [下载完整 ZIP](construction/distributions/STARCORE_R34_4_FIELD294_REV12.zip)
+[方案总入口](construction/plans/STARCORE_R34_4_FIELD294_REV13/README.md) · [十批清单](construction/plans/STARCORE_R34_4_FIELD294_REV13/BATCHES.md) · [唯一主链](construction/plans/STARCORE_R34_4_FIELD294_REV13/MAINLINE.md) · [开工与签收](construction/plans/STARCORE_R34_4_FIELD294_REV13/gate_handoff.md) · [复核实测](construction/plans/STARCORE_R34_4_FIELD294_REV13/VERIFICATION.md) · [分批指令](construction/plans/STARCORE_R34_4_FIELD294_REV13/EXECUTE.md) · [完整 ZIP](construction/distributions/STARCORE_R34_4_FIELD294_REV13.zip)
 
-独立方案包含修订 10、11、12 三个相邻目录。ZIP 的 SHA-256 为 `7d2eee8c97d814d893de0ce471785e28c4bd4a7f6e88e99e6419a4557cc78426`。
+解压后保留修订 10、11、12、13 四个相邻目录，以修订 13 为入口。ZIP 的 SHA-256 为 `d9d7762f830f8ed49368d5df186757558dc8529a300f7ffec185dd2cb6d20e4f`。
 
 ## 历史方案
 
-[修订 11](construction/plans/STARCORE_R34_4_FIELD294_REV11/README.md) · [修订 10](construction/plans/STARCORE_R34_4_FIELD294_REV10/README.md)
+[修订 12](construction/plans/STARCORE_R34_4_FIELD294_REV12/README.md) · [修订 11](construction/plans/STARCORE_R34_4_FIELD294_REV11/README.md) · [修订 10](construction/plans/STARCORE_R34_4_FIELD294_REV10/README.md)
 
 
 历史施工入口为 **R34.4 修订 9**。应用线 construction/r344-repair-20261128。按 10 个 W 批次执行，共 31 卡。

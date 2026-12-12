@@ -1,0 +1,61 @@
+{
+  "numeric": {
+    "adam_bias_after_identical_next_step": {
+      "control": "0.0019999947549405777",
+      "mixed": "0.0015295373618286717",
+      "paired": "0.0019999947549405777"
+    },
+    "applied": [
+      1,
+      2,
+      3
+    ],
+    "cold_differs": true,
+    "linear_shas_java_arrays": [
+      "84e992e2d97cba104f138e45237f129faf2edae498206a48315b3b44840adf0e",
+      "c37e195ee35519407ec1f752e031ec5a2e1e4f0b9708f5f4e2cb4710c0ec1138",
+      "2e9d30d347c3f9f0ac2c8f33c68518a559ae6f76d3cebf048548930e59834e5f"
+    ],
+    "retry_sequence": [
+      1,
+      3,
+      1,
+      2,
+      2,
+      3
+    ]
+  },
+  "original_join": {
+    "at_validation_end": [],
+    "fixed_receipt_only": [
+      "fixed"
+    ],
+    "later": [
+      "fixed",
+      "linear"
+    ],
+    "no_receipt": []
+  },
+  "original_split_H500": {
+    "cutoff_label_role": "VALIDATION",
+    "held": [
+      541,
+      920
+    ],
+    "minimum": 921,
+    "trainN": [
+      300,
+      301,
+      302,
+      303
+    ]
+  },
+  "scope": "fixture_only_no_promotion",
+  "source_choice": {
+    "reference_retry": "00c38f0a37afe0d59bb398bf00baafe008889bfb9eb1501c4d173654c9424f0c",
+    "reference_variant10": "00c38f0a37afe0d59bb398bf00baafe008889bfb9eb1501c4d173654c9424f0c",
+    "unverified_new": null,
+    "variant0_at_1303": "014c8afd53bbbdf91c535c28b863ce3e698b1b1d30de68645f81999a558acf7d",
+    "variant10_at_4200": "014c8afd53bbbdf91c535c28b863ce3e698b1b1d30de68645f81999a558acf7d"
+  }
+}

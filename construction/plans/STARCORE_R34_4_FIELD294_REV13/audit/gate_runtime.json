@@ -1,0 +1,81 @@
+{
+  "GR1": {
+    "accepted_control": "BOUND",
+    "both_prior": {
+      "blocked": [],
+      "history": [
+        [
+          "A",
+          "P"
+        ],
+        [
+          "B",
+          "Q"
+        ]
+      ],
+      "live": []
+    },
+    "negative": {
+      "blocked": [
+        "A",
+        "B"
+      ],
+      "history": [],
+      "live": []
+    },
+    "old": "HTTP_REQUEST_NOT_ACCEPTED_SOURCE_RECEIPT",
+    "prior_then_backup": {
+      "blocked": [],
+      "history": [
+        [
+          "A",
+          "P"
+        ]
+      ],
+      "live": [
+        [
+          "B",
+          "Q"
+        ]
+      ]
+    },
+    "status": "PAYLOAD_REJECTED_BUSINESS"
+  },
+  "GR2": {
+    "backfill_first": {
+      "original_mode": "PREDRAW_SOURCE_EVENT_BOUND",
+      "original_selected": "B",
+      "proposed_link_check": "MATCH_BACKFILL_A"
+    },
+    "broken_digest": {
+      "original_mode": "PREDRAW_SOURCE_EVENT_BOUND",
+      "original_selected": "A",
+      "proposed_link_check": "EVENT_DIGEST_CONFLICT"
+    },
+    "later_unlinked": {
+      "original_mode": "PREDRAW_SOURCE_EVENT_BOUND",
+      "original_selected": "B",
+      "proposed_link_check": "MATCH_LIVE_A"
+    },
+    "linked_only": {
+      "original_mode": "PREDRAW_SOURCE_EVENT_BOUND",
+      "original_selected": "A",
+      "proposed_link_check": "MATCH_LIVE_A"
+    },
+    "post_cutoff": {
+      "original_mode": "SOURCE_EVENT_MISSING_BEFORE_PIT",
+      "original_selected": null,
+      "proposed_link_check": "MISSING_OR_AMBIGUOUS"
+    },
+    "unknown_role": {
+      "original_mode": "PREDRAW_SOURCE_EVENT_BOUND",
+      "original_selected": "A",
+      "proposed_link_check": "UNKNOWN_ROLE"
+    },
+    "wrong_draw": {
+      "original_mode": "PREDRAW_SOURCE_EVENT_BOUND",
+      "original_selected": "A",
+      "proposed_link_check": "IDENTITY_CONFLICT"
+    }
+  }
+}

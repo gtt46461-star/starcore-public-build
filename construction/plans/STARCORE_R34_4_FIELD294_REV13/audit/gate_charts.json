@@ -1,0 +1,43 @@
+{
+  "additional": {
+    "birth_first": {
+      "old": "INVALID",
+      "prototype": "OK"
+    },
+    "birth_other_writer": {
+      "old": "INVALID",
+      "prototype": "INVALID"
+    },
+    "birth_swapped": {
+      "old": "INVALID",
+      "prototype": "INVALID"
+    },
+    "birth_unproven": {
+      "old": "INVALID",
+      "prototype": "INVALID"
+    },
+    "empty_has_trade": {
+      "old": "OK",
+      "prototype": "INVALID"
+    },
+    "empty_missing_table": {
+      "old": "OK",
+      "prototype": "INVALID"
+    },
+    "empty_only_engineering": {
+      "old": "OK",
+      "prototype": "INCOMPLETE"
+    },
+    "empty_other_snapshot": {
+      "old": "OK",
+      "prototype": "INVALID"
+    },
+    "hidden_rejected_write": {
+      "old": "OK",
+      "prototype": "INVALID"
+    }
+  },
+  "androidExecution": "NOT_VERIFIED",
+  "scope": "SYNTHETIC_W08_INDEX_ONLY",
+  "unchanged_original_cases": 19
+}

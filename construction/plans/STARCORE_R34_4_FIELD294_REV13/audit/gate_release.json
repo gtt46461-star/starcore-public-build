@@ -1,0 +1,52 @@
+{
+  "WG1": {
+    "case_originals": "FIELD211_CURRENT_BATCH_CASE_RUNNER_REQUIRED",
+    "legacy_control": {
+      "bound": "ACCEPTED",
+      "keys": [
+        "fieldExecutionR344",
+        "fieldRepair211"
+      ]
+    },
+    "rejected_waves": [
+      "W01",
+      "W02",
+      "W03",
+      "W04",
+      "W05",
+      "W06",
+      "W07",
+      "W08",
+      "W09",
+      "W10"
+    ],
+    "successor": {
+      "bound": "FIELD_EXECUTION_RECEIPT_BINDING",
+      "keys": [
+        "fieldRepair211",
+        "postDeliveryRepair"
+      ]
+    }
+  },
+  "WG2": {
+    "actual_294_vs_211": "EXACT_BOUND_BASELINE_REQUIRED",
+    "chain_B11_accepted": "B11_ACTIVE_PREDECESSOR",
+    "chain_B11_active": "ACCEPTED",
+    "legacy_211": "APKS_COMPATIBLE_COVER_INSTALL_NOT_MEASURED",
+    "separate_033_and_294": "APKS_COMPATIBLE_COVER_INSTALL_NOT_MEASURED",
+    "wrong_033_slot": "EXACT_033_BASELINE_REQUIRED"
+  },
+  "WG3": {
+    "empty_status": "DOWNLOAD_BYTES_VERIFIED",
+    "omitted": [
+      "parentReceipt",
+      "repairWave",
+      "sourceTree"
+    ],
+    "text_only_status": "DOWNLOAD_BYTES_VERIFIED",
+    "wave_as_stage": "R342_PUBLICATION_IDENTITY_REQUIRED",
+    "wrong_bytes": "DELIVERY_DOWNLOAD_BYTE_MISMATCH:readme.txt"
+  },
+  "scope": "ISOLATED_FUNCTIONS_METADATA_ONLY_NO_BUILD_SIGN_OR_PUBLISH",
+  "source": "3d1743718be7905fd700856f6a336e26afe9f7c9"
+}
