@@ -9,8 +9,8 @@ import static org.junit.Assert.*;
 public class LegacyFlowR24Test {
     private static Path repo(){return Files.isDirectory(Paths.get("app/src"))?Paths.get(""):Paths.get("..");}
     @Test public void twoOriginalSnapshotsKeepSeparateDenominators() throws Exception{
-        String base=Files.readString(repo().resolve("app/src/main/assets/research/r967_history/R908_125_algorithms.tsv"));
-        String later=Files.readString(repo().resolve("docs/5.4.2/10_ORIGINAL_SNAPSHOT/STARCORE_R926_CLOSURE_PLAN_20260907/05_基线证据/用户原始5.4.0检测报告.txt"));
+        String base=new String(Files.readAllBytes(repo().resolve("app/src/main/assets/research/r967_history/R908_125_algorithms.tsv")),StandardCharsets.UTF_8);
+        String later=new String(Files.readAllBytes(repo().resolve("docs/5.4.2/10_ORIGINAL_SNAPSHOT/STARCORE_R926_CLOSURE_PLAN_20260907/05_基线证据/用户原始5.4.0检测报告.txt")),StandardCharsets.UTF_8);
         assertEquals("3697570b8db5ad0b14285685e7c2c12712dd02433d7efa6019e123838100ef80",V51ChecksumEngine.sha256(base));
         assertEquals(RetiredProgramsR24.SOURCE,V51ChecksumEngine.sha256(later));
         String table=later.substring(later.indexOf("[TABLE v57_algorithm_genome_r908]\n")).split("\n",2)[1];
