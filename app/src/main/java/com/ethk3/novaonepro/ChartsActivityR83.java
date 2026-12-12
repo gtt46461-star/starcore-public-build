@@ -208,12 +208,21 @@ public final class ChartsActivityR83 extends Activity {
     private void toolsR27() {
         controls.submit(() -> {
             DbStore store = new DbStore(getApplicationContext());
-            String legacy = store.getState(ResearchLearningContinuityR912.R27_LEGACY_SWITCH, "1");
+            final String legacyToken;
+            try{legacyToken=ResearchLearningContinuityR912.switchToken(store.readable());}
+            catch(RuntimeException e){
+                ui.post(()->{if(!isFinishing()&&!isDestroyed())showActionStatus("未能读取研究开关，请稍后重试。");});
+                return;
+            }
+            String legacy=legacyToken.startsWith("0|")?"0":"1";
             // R27.2: the device crashed here (BadTokenException) when the page closed before the read returned.
             ui.post(() -> { if (isFinishing() || isDestroyed()) return; new android.app.AlertDialog.Builder(this).setTitle("R27 工具")
                     .setItems(new String[] {"导入历史CSV（与库内同期逐期比对，冲突不导入）", "旧R9xx研究链并行：" + ("0".equals(legacy) ? "已关闭（点此重新开启）" : "开启中（并行观察≥1440期后再关闭）"), "重试全部已隔离（QUARANTINED）的研究任务", "恢复未完成历史CSV（使用已保存的原始输入）"}, (d, which) -> {
                         if (which == 0) { android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT); i.addCategory(android.content.Intent.CATEGORY_OPENABLE); i.setType("*/*"); startActivityForResult(i, IMPORT_CSV_R27); }
-                        else if (which == 1) controls.submit(() -> { store.setState(ResearchLearningContinuityR912.R27_LEGACY_SWITCH, "0".equals(legacy) ? "1" : "0"); ui.post(() -> showActionStatus("旧研究链开关已改为 " + ("0".equals(legacy) ? "开启" : "关闭") + "；旧表保留只读。")); });
+                        else if (which == 1) controls.submit(() -> {
+                            String result=LegacyHandoffR24.request(store,legacyToken);
+                            ui.post(()->{if(!isFinishing()&&!isDestroyed())showActionStatus(result);});
+                        });
                         else if (which == 2) controls.submit(() -> { int n = com.ethk3.novaonepro.strategyv2.HistoryImportR27.retryQuarantined(store); ui.post(() -> showActionStatus("已重置隔离任务：" + n + "个")); });
                         else startHistoryImportR31(null);
                     }).show(); });

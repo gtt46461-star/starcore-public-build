@@ -330,12 +330,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "b807fc8ba16d99f514ebe2ffbe1bc4e08e3a98d6b0c10289d1204ece1f1c92f8",
+      "after_sha256": "f7ba12ad599c5c797f3c4171b98e53f8ea8925747ae15e56a06d082f576aef3d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ChartsActivityR83.java",
-      "rationale": "Render only observed finite chart data and show the individual source absence stale or read problem. R344-039 count drawable accepted UI panels by registry identifier.",
-      "reviewer": "STARCORE B08 REV4"
+      "rationale": "REV24 W06 Guard retirement with 1440 matched shadow, settlement and owner receipts and a current-switch compare-and-set",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "PRESENTATION",
@@ -456,11 +456,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4d1525e0f4d6ae37c7d7f62ea8c95514ca0e2c8d9f74c8e351c3469d183e579a",
+      "after_sha256": "a77b4a10416a871e3d00b1c46af7c7f70831ce02ba74e7afdff1cd27b3b9ebbf",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W06 Reopen verified SCDEV1 ranges with atomic block proofs and exactly bounded historical windows for eligible atoms",
+      "rationale": "REV24 W06 Guard retirement with 1440 matched shadow, settlement and owner receipts and a current-switch compare-and-set",
       "reviewer": "Codex REV24"
     },
     {
@@ -893,6 +893,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/LegacyFlowR24.java",
       "rationale": "REV24 W05 Verify independent checkpoint copies and restart scans, trace executable R908 outputs and prevent retired reseeding",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "16342906c9920a9ae0ce160fcdab0f17d168ab2bff8792e09bad1a8a28975170",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/LegacyHandoffR24.java",
+      "rationale": "REV24 W06 Guard retirement with 1440 matched shadow, settlement and owner receipts and a current-switch compare-and-set",
       "reviewer": "Codex REV24"
     },
     {
@@ -1338,11 +1347,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6555bef696f243d96f11854f56bd74ab5b908707b2cb9a5bc91f308171a804c7",
+      "after_sha256": "30f1ea4202f56c9f95e5aa55b96b238bd96891c087d83891c6917596db847c52",
       "before_role": "NUMERIC",
       "before_sha256": "817da0d9e2dddd0926982079046644cd3fd6d8f6dbd3d8d29cd4aa47fa69a1bf",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportDiagnosticEvidenceR64.java",
-      "rationale": "REV24 W06 Reopen verified SCDEV1 ranges with atomic block proofs and exactly bounded historical windows for eligible atoms",
+      "rationale": "REV24 W06 Guard retirement with 1440 matched shadow, settlement and owner receipts and a current-switch compare-and-set",
       "reviewer": "Codex REV24"
     },
     {
@@ -3138,11 +3147,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d3a52647aeaa7979d05ad1267df92afdae5e63b23b02e8a7a044808b7d488d45",
+      "after_sha256": "ab6ca33893e9708f76f27f3422a2269459157e190577031ddb288ffa6c69add3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingSliceR24.java",
-      "rationale": "REV24 W06 Bind CP12 page proofs to the original ordered feature chain and recheck storage and live task before publication",
+      "rationale": "REV24 W06 Guard retirement with 1440 matched shadow, settlement and owner receipts and a current-switch compare-and-set",
       "reviewer": "Codex REV24"
     },
     {
@@ -7439,7 +7448,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "a4683047d6e7d522946668f7c2296a9507a6dc977bdb770a36811dbefc82488b",
+  "current_controlled_roles_sha256": "0a5d6565695735b41a4b3a74ce0d6c492991836842411f85580c24b00e8494c9",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -11203,11 +11212,17 @@
       "rationale": "REV24 W06 Separate candidate K3 calibration from held-out ordering and position support and replay all 854 fitting gradients",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/LegacyHandoffR24.java",
+      "rationale": "REV24 W06 Guard retirement with 1440 matched shadow, settlement and owner receipts and a current-switch compare-and-set",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "060a76ab16bc643c182fecbe517c79816e91079d5ba53ace405be00d1e46c228",
+  "reviewed_input_provenance_sha256": "df49c5bb4dc7f9953bc95d9ac9fc86af6776530950d7000e2c655f4cc26fd778",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
