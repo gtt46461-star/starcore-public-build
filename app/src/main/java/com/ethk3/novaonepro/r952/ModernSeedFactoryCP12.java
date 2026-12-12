@@ -15,8 +15,6 @@ public final class ModernSeedFactoryCP12 {
  public static final String ASSET="research/cp4_molecule_seeds.jsonl";
  public static final String ASSET_SHA="b4ab9a61e2a36a4a426d0588ffb52350a25c09165273f802b9aa4c63e3c726ad";
  public static final int TOTAL=4200,BATCH=25;
- private static final java.util.concurrent.atomic.AtomicLong FOUNDATION_TURN_R342 =
-         new java.util.concurrent.atomic.AtomicLong();
  public static final String REVISION="CP12_SEED_AST3_1",IMPORT="research_molecule_import_cp12",USE="research_molecule_use_cp12";
  public static final class SeedRow {
   public final String hash,sourceId,sourceHash,graphJson,outputType;public final int position,row;
@@ -83,7 +81,7 @@ public final class ModernSeedFactoryCP12 {
   db.execSQL("CREATE TRIGGER IF NOT EXISTS cp12_molecule_checkpoint_no_delete BEFORE DELETE ON "+CHECKPOINT+" BEGIN SELECT RAISE(ABORT,'SEED_CHECKPOINT_COMPACT_PERMANENT'); END");
   db.execSQL("CREATE TRIGGER IF NOT EXISTS cp12_molecule_checkpoint_no_replace BEFORE INSERT ON "+CHECKPOINT+" WHEN EXISTS(SELECT 1 FROM "+CHECKPOINT+" WHERE source_hash=NEW.source_hash) BEGIN SELECT RAISE(ABORT,'SEED_CHECKPOINT_REPLACE_FORBIDDEN'); END");
  }
- private static final class Checkpoint {
+ static final class Checkpoint {
   final String state;final int legacy;final long generation,baseRow,baseGeneration;
   final MoleculeSeedPageCP12.Cursor scan,material;
   Checkpoint(Cursor c){
@@ -118,13 +116,20 @@ public final class ModernSeedFactoryCP12 {
   * During a legacy re-verification, rows beyond the verified material prefix remain
   * unavailable until material_row catches the original base cursor. */
  public static int verifiedMaterializedCountR343(SQLiteDatabase db){
+  Checkpoint checkpoint=verifiedVersionR24(db,"");
+  return checkpoint==null?0:checkpoint.material.row;
+ }
+ static Checkpoint verifiedVersionR24(SQLiteDatabase db,String prior){
   Checkpoint checkpoint=readCheckpoint(db);
   if(checkpoint==null||!checkpoint.scan.fullyVerified()
       ||!(checkpoint.state.equals("MATERIALIZING")||checkpoint.state.equals("COMPLETE"))
-      ||checkpoint.material.row!=checkpoint.baseRow||checkpoint.baseRow<=0)return 0;
+      ||checkpoint.material.row!=checkpoint.baseRow||checkpoint.baseRow<=0)return null;
+  // A prior here is scheduling information only. prepare() always uses the
+  // full count guard, and recompiles the selected immutable source.
+  if(checkpoint.material.prefix.equals(prior))return checkpoint;
   try(Cursor c=db.rawQuery("SELECT COUNT(*) FROM research_molecule_seed_v2 WHERE compiler_revision=? AND state='VALIDATED'",new String[]{REVISION})){
    need(c.moveToFirst()&&c.getInt(0)==checkpoint.baseRow,"SEED_MATERIALIZED_COUNT_DRIFT");
-   return c.getInt(0);
+   return checkpoint;
   }
  }
  private static boolean equalCursor(MoleculeSeedPageCP12.Cursor a,MoleculeSeedPageCP12.Cursor b){return a.row==b.row&&a.offset==b.offset&&a.prefix.equals(b.prefix)&&Arrays.equals(a.shaState(),b.shaState());}
@@ -168,7 +173,7 @@ public final class ModernSeedFactoryCP12 {
   if(before==null){Boolean ok=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("CP12_MOLECULE_CHECKPOINT_INIT",tx->{initializeCheckpoint(tx);return true;});if(!Boolean.TRUE.equals(ok))throw new IllegalStateException("SEED_CHECKPOINT_INIT_COMMIT_FAILED");return "SEEDS_CHECKPOINT_INITIALIZED";}
   // One shared IMPORT owner, with independent turns for ready families and for
   // catalog verification. The catalog offset and family wheel remain durable.
-  if(before.state.equals("COMPLETE") || (FOUNDATION_TURN_R342.incrementAndGet() & 1L) == 0L)
+  if(before.state.equals("COMPLETE") || FamilyWakeR24.familyTurn(store))
    return ModernFamilyFactoryCP12.maintain(store,deadlineNs);
   try(MemoryBudgetCP4.Lease memory=RuntimeMemoryGuardR811.algorithmAtomMatrixBudget().acquire(1L<<20)){
    long prepareDeadline=deadlineNs-COMMIT_RESERVE_NS;if(System.nanoTime()>=prepareDeadline)return "SEEDS_YIELD_TIME_BUDGET";

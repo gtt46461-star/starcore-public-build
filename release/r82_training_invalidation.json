@@ -447,11 +447,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "947c0d13882ecaf4ce5ed1ab08cb446056323291127ac4aeecd7d583e89c8d03",
+      "after_sha256": "1c343ebe56c35a6d190b2178ff1110cdb75144cfff2181adfb1d9ffcc9440bd3",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W06 Reconcile CP12 intents with R31 and original features or model checkpoints before re-entering the optimizer",
+      "rationale": "REV24 W06 Pair immutable CP9 training seeds, restore rolling history selection and wake five learners on verified catalog changes",
       "reviewer": "Codex REV24"
     },
     {
@@ -474,11 +474,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b461095ec2437d74add0b06dcce0aecba3e7ca0fd91402bca0db0e5fe7a6eb2e",
+      "after_sha256": "2d13ab77d573ab6a2f8cb4b76b210d40d760b15170bb53b62a549a26030749fe",
       "before_role": "NUMERIC",
       "before_sha256": "754c01343d9fe165c24869495a07190878fb0d4e68012a4ebe92b550423c8382",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbHelper.java",
-      "rationale": "REV24 W06 Reconcile CP12 intents with R31 and original features or model checkpoints before re-entering the optimizer",
+      "rationale": "REV24 W06 Pair immutable CP9 training seeds, restore rolling history selection and wake five learners on verified catalog changes",
       "reviewer": "Codex REV24"
     },
     {
@@ -699,11 +699,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b7fb3cd282fdc9307e767c0fe494b69eee78e1502caaa1cf31c8ab251b402841",
+      "after_sha256": "ffe8e6a264ff9aab66e198c3dd4ea6280d6a9509d9b6900cb66054e17a32ea9a",
       "before_role": "NUMERIC",
       "before_sha256": "08146210d792da914bf2431ae2277cd265dffb12df7a0d98285dd433b985db11",
       "path": "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java",
-      "rationale": "REV24 W04 Fence per-candidate replays, restore missing derived events and reopen rolling and SU1 receipts",
+      "rationale": "REV24 W06 Pair immutable CP9 training seeds, restore rolling history selection and wake five learners on verified catalog changes",
       "reviewer": "Codex REV24"
     },
     {
@@ -1275,11 +1275,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8e136e19b5afc5aa2d078c9189e232184d77335d719f899ad0ae4b48c8038a45",
+      "after_sha256": "c8889034ee2d6412d233a15a96e647cb2b74306b5721885fc17882570eebcb06",
       "before_role": "NUMERIC",
       "before_sha256": "817da0d9e2dddd0926982079046644cd3fd6d8f6dbd3d8d29cd4aa47fa69a1bf",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportDiagnosticEvidenceR64.java",
-      "rationale": "REV24 W06 Reconcile CP12 intents with R31 and original features or model checkpoints before re-entering the optimizer",
+      "rationale": "REV24 W06 Pair immutable CP9 training seeds, restore rolling history selection and wake five learners on verified catalog changes",
       "reviewer": "Codex REV24"
     },
     {
@@ -2508,11 +2508,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "abb483ed6878507eca6f91b6f713b506531cb3ec063c173b1e3cb9ae2369fb7b",
+      "after_sha256": "1e7ecdb2ea7cbbda692d934b0d3b6e59a33c301334e18b06c742e405c4e20576",
       "before_role": "NUMERIC",
       "before_sha256": "47c9431ba3f57a5690891e855079a56b45ec9029ff711733a647f31af4f41f05",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
-      "rationale": "REV24 W06 Reconcile CP12 intents with R31 and original features or model checkpoints before re-entering the optimizer",
+      "rationale": "REV24 W06 Pair immutable CP9 training seeds, restore rolling history selection and wake five learners on verified catalog changes",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "364673f0e881081974abaf667bbb808f0ed7de9aca4356f2f117850a385e05b3",
+      "before_role": "NUMERIC",
+      "before_sha256": "96c9b80b9b5510c555492301ac467da65bd0593c04101bb0b9bf99142e4e1ee7",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentTrainerCP9.java",
+      "rationale": "REV24 W06 Pair immutable CP9 training seeds, restore rolling history selection and wake five learners on verified catalog changes",
       "reviewer": "Codex REV24"
     },
     {
@@ -2523,6 +2532,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java",
       "rationale": "Original evolution child transaction records typed structural change kind and retained lineage while preserving existing executable child admission. R344-032 use exact referenced atom identities when compiling a graph-only proposal and preserve the broad registry for search operators.",
       "reviewer": "STARCORE B07 REV4"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "ab091948df09419a7a17d5e001de18f0240de57a32758041d147aa46e5273965",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/FamilyWakeR24.java",
+      "rationale": "REV24 W06 Pair immutable CP9 training seeds, restore rolling history selection and wake five learners on verified catalog changes",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -2634,21 +2652,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8e01204de17f8734a8d8e00a5b85f834cac66e81644143585beec8ea31cec43d",
+      "after_sha256": "773004ef97292fb66651e8cecfdc146a4f6d472bd62555278f9cd927cb7809bc",
       "before_role": "NUMERIC",
       "before_sha256": "f03d3170a9a47e7bcb3fd3725f41ab5e1c1bd42f0fdaa354ba74b85ca6f1e2fe",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java",
-      "rationale": "REV24 W05 Revalidate cold and warm births, published model roots and original numeric artifacts, reject retired or altered parents",
+      "rationale": "REV24 W06 Pair immutable CP9 training seeds, restore rolling history selection and wake five learners on verified catalog changes",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8ff12eca11940aa6b202d50fc38b264c031c2a95ef8f7773323cda6279015650",
+      "after_sha256": "5b06c1e2f6dad839a30afd6928ee85ac95329a65d8e61505d843773aeed866fb",
       "before_role": "NUMERIC",
       "before_sha256": "1baa4f825b0f730ac820a368333e9a6f79555320dd261306be2e0089d25810ce",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ModernSeedFactoryCP12.java",
-      "rationale": "Existing seed production preserves executable typed formula construction and bounded per-item failure isolation in the original foundry.",
-      "reviewer": "STARCORE R34.3-173 exact PATCHSET review"
+      "rationale": "REV24 W06 Pair immutable CP9 training seeds, restore rolling history selection and wake five learners on verified catalog changes",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -2742,21 +2760,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f0a313506c9f3a85152a03a56ad0733e492e2d4321c7b4b5c1903f06c8804194",
+      "after_sha256": "8a0702d708c6bca3740649bcec1c95553aeb860907978c60eab1fd8cef53cff0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RollingFrozenPublisherR343.java",
-      "rationale": "Reclaim raw inputs of a verified retired-parent unpublished offer with an immutable zero-future rejection. Keep queued or actually published windows, their original qualification boundaries, and indexed bounded scanning.",
-      "reviewer": "STARCORE R34.3-173 construction correction R343-026"
+      "rationale": "REV24 W06 Pair immutable CP9 training seeds, restore rolling history selection and wake five learners on verified catalog changes",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ecacc61dacaccbe86e7cccf09ccb17f425dce8a0e33d67b50c90244ff879b471",
+      "after_sha256": "01f0e274945ab672909017790dc96c04171ba4da2df776486ccfe16a5b44a14f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java",
-      "rationale": "Preserve an old rolling checkpoint across a numerical rule mismatch. Retain the existing dependency role and invalidate prior numerical qualification. R344-034 reserve the existing B06 numerical compute-to-commit interval for rolling checkpoints.",
-      "reviewer": "STARCORE B07 REV4"
+      "rationale": "REV24 W06 Pair immutable CP9 training seeds, restore rolling history selection and wake five learners on verified catalog changes",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7052,7 +7070,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "c307ac46f68d2543c17a3b733e3564fc15306a9c3d6b103ae7231bf5bdf81f6a",
+  "current_controlled_roles_sha256": "50926bd17479aa6b7907dba80250f87f52c712771804b7a9518549e4aab8c836",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -10624,11 +10642,17 @@
       "rationale": "REV24 W06 Reconcile CP12 intents with R31 and original features or model checkpoints before re-entering the optimizer",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/FamilyWakeR24.java",
+      "rationale": "REV24 W06 Pair immutable CP9 training seeds, restore rolling history selection and wake five learners on verified catalog changes",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "1883c387ad9c161ac9b4f9767a2bd40a48a1837793bdeeaa07832243bc113606",
+  "reviewed_input_provenance_sha256": "59943549ea03afda48ae3f894ba5906b31a9d391ebfcfb5524f080450faa2f4f",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

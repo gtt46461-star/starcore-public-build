@@ -6,7 +6,6 @@ import com.ethk3.novaonepro.*;
 import com.ethk3.novaonepro.r952.CandidateCompilerR952.Modern;
 import com.ethk3.novaonepro.r952.CandidateCompilerR952.ModelKind;
 import java.io.*;
-import java.nio.ByteBuffer;
 import java.util.*;
 
 /** Independent rolling-development learner. One original research queue and writer.
@@ -152,8 +151,12 @@ public final class RollingLearnerR343 {
         }
         LongSummaryBindingsR80.validateProtocolSources(db,summaryProtocol(db,ast));
         long historyGeneration=DevelopmentProductionCP12.historyGeneration(db);
+        // Preserve the bounded original-receipt window. A fixed graph only
+        // refreshes state. Other unbound models reuse the development history
+        // policy, including its contiguous suffix, embargo and 120-row holdout.
+        final boolean minimumWindow=bound||ast.graphSpec.modelKind==ModelKind.FIXED_GRAPH;
         List<Models.Draw> history=DevelopmentProductionCP12.selectHistoryCP12(store.getDrawsBeforeIssue(TargetIssueResolver.next(cutoff).targetIssue,
-                DevelopmentProductionCP12.historyReadLimitR72(ast.graphSpec.manifest.requiredHistory,true)),ast.graphSpec.manifest.requiredHistory,true);
+                DevelopmentProductionCP12.historyReadLimitR72(ast.graphSpec.manifest.requiredHistory,minimumWindow)),ast.graphSpec.manifest.requiredHistory,minimumWindow);
         if(!history.get(history.size()-1).issue.equals(cutoff))throw new DevelopmentProductionCP12.Wait("STALE_HISTORY");
         DevelopmentProductionCP12.verifyDevelopmentHistoryCP12(db,history,bound);
         final long sourceEpoch=sourceEpochR343(db);
@@ -168,13 +171,15 @@ public final class RollingLearnerR343 {
                 ByteArrayOutputStream output=new ByteArrayOutputStream((int)declared.byteCount);
                 DevelopmentInputCP9.Receipt encoded=DevelopmentInputCP9.write(output,h,history);final byte[] input=output.toByteArray();
                 need(encoded.inputHash.equals(declared.inputHash)&&input.length==declared.byteCount,"ROLLING_INPUT_ENCODING");
-                String version=V51ChecksumEngine.sha256("R343_ROLLING_VERSION|"+identity[0]+'|'+identity[2]+'|'+identity[3]+'|'+cutoff+'|'+TrainingCodeIdentityR964.SHA256+'|'+encoded.inputHash);
-                long seed=ByteBuffer.wrap(DevelopmentProductionCP12.hexBytes(version)).getLong();
+                String version=V51ChecksumEngine.sha256("R343_ROLLING_VERSION_2|"+identity[0]+'|'+identity[2]+'|'+identity[3]+'|'+cutoff+'|'+TrainingCodeIdentityR964.SHA256+'|'+encoded.inputHash);
                 final DevelopmentInputCP9.Split split;
                 try(DevelopmentInputCP9.Input verified=DevelopmentInputCP9.read(new ByteArrayInputStream(input),input.length,encoded.inputHash,h,RuntimeMemoryGuardR811.algorithmModelBudget())){
                     split=verified.split(ast.graphSpec.manifest.requiredHistory);
                 }
-                Map<String,Object> p=new TreeMap<>();p.put("revision","R343_ROLLING_DEV_1");p.put("header",h.canonical);p.put("versionId",version);p.put("candidateId",identity[0]);p.put("astHash",identity[2]);p.put("manifestHash",ast.graphSpec.manifest.hash);p.put("inputHash",encoded.inputHash);p.put("cutoffIssue",cutoff);p.put("boundFiles",Collections.emptyList());p.put("codeRevision",TrainingCodeIdentityR964.SHA256);p.put("seed",seed);p.put("trainFirst",history.get(split.trainFirst).issue);p.put("trainLast",history.get(split.trainEnd-1).issue);p.put("validationFirst",history.get(split.validationFirst).issue);p.put("validationLast",cutoff);p.put("trainN",split.trainN);p.put("requiresOriginal",bound);p.put("historyFirst",history.get(0).issue);p.put("historyLast",cutoff);p.put("historyCount",history.size());p.put("canonicalRangeHash",canonicalHash);p.putAll(summaryProtocol(db,ast));
+                DevelopmentProductionCP12.SeedPlan initial=new DevelopmentProductionCP12.SeedPlan(ast,
+                        history.get(split.trainFirst).issue,history.get(split.trainEnd-1).issue,split.trainN);
+                long seed=initial.seed;
+                Map<String,Object> p=new TreeMap<>();initial.bind(p);p.put("revision",DevelopmentProductionCP12.ROLL_V2);p.put("header",h.canonical);p.put("versionId",version);p.put("candidateId",identity[0]);p.put("astHash",identity[2]);p.put("manifestHash",ast.graphSpec.manifest.hash);p.put("inputHash",encoded.inputHash);p.put("cutoffIssue",cutoff);p.put("boundFiles",Collections.emptyList());p.put("codeRevision",TrainingCodeIdentityR964.SHA256);p.put("seed",seed);p.put("trainFirst",history.get(split.trainFirst).issue);p.put("trainLast",history.get(split.trainEnd-1).issue);p.put("validationFirst",history.get(split.validationFirst).issue);p.put("validationLast",cutoff);p.put("trainN",split.trainN);p.put("requiresOriginal",bound);p.put("historyFirst",history.get(0).issue);p.put("historyLast",cutoff);p.put("historyCount",history.size());p.put("canonicalRangeHash",canonicalHash);p.putAll(summaryProtocol(db,ast));
                 String protocol=StrictCanonicalJson.writeContext(p),protocolHash=V51ChecksumEngine.sha256(protocol);
                 if(System.nanoTime()+40_000_000L>=deadlineNs)return false;
                 Boolean committed=store.coordinatorForResearchR952().runAtomicWrite("R343_ROLLING_PLAN",tx->{
@@ -219,6 +224,7 @@ public final class RollingLearnerR343 {
         }
         CandidateAstR952 ast=CandidateAstR952.parse(v.ast);
         need(ast.structuralHash.equals(v.astHash),"ROLLING_AST_HASH");
+        DevelopmentProductionCP12.verifySeedPlan(protocol,ast,v.trainN,v.seed,true);
         LongSummaryBindingsR80.validateProtocolSources(store.readable(),protocol);
         CandidateCompilerR952.Program program=CandidateCompilerR952.compile(ast,ast.graphSpec.manifest,DevelopmentProductionCP12.readSpecs(store.readable(),ast));
         if(v.next<v.trainN+120){
@@ -229,6 +235,7 @@ public final class RollingLearnerR343 {
                 DevelopmentInputCP9.Input input=DevelopmentInputCP9.read(new ByteArrayInputStream(v.input),v.input.length,v.inputHash,new DevelopmentInputCP9.Header((String)protocol.get("header")),RuntimeMemoryGuardR811.algorithmModelBudget());
                 DevelopmentProductionCP12.FeatureAtomHistoryR79 history=new DevelopmentProductionCP12.FeatureAtomHistoryR79(input,ast.position,RuntimeMemoryGuardR811.algorithmAtomMatrixBudget())){
                 DevelopmentInputCP9.Split split=input.split(ast.graphSpec.manifest.requiredHistory);need(split.trainN==v.trainN,"ROLLING_SPLIT");
+                DevelopmentProductionCP12.verifySeedRange(protocol,input,split);
                 for(int i=v.next;i<v.trainN+120&&prepared.size()<32&&System.nanoTime()+75_000_000L<end;i++){
                     ResearchWorkBudgetR927.checkpoint();int target=i<v.trainN?split.trainFirst+i:split.validationFirst+i-v.trainN;
                     DevelopmentProductionCP12.RollingFeatureR343 raw=DevelopmentProductionCP12.rollingRowR343(store,program,protocol,input,target,v.protocolHash,history);

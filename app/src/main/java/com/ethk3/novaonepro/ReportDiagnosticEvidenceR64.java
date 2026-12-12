@@ -102,7 +102,7 @@ public final class ReportDiagnosticEvidenceR64 {
                     "research_training_feature_cursor_cp12", "research_action_v2",
                     "research_matrix_checkpoint_v2", "research_matrix_terminal_cp12",
                     "research_task_checkpoint_v2", "research_development_receipt_v2",
-                    "r24_training_page", "r24_training_applied", "r24_post_retry",
+                    "r24_family_wake", "r24_import_turn", "r24_training_page", "r24_training_applied", "r24_post_retry",
                     "research_training_recovery_r343", "research_rolling_event_r343",
                     "research_rolling_version_r343", "research_rolling_head_r343",
                     "research_rolling_feature_r343", "research_rolling_offer_r343",

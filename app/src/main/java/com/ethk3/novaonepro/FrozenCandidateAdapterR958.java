@@ -90,14 +90,16 @@ public final class FrozenCandidateAdapterR958 {
                 +"d.receipt_json,d.validation_json,c.ast,c.structural_hash,p.input_hash,p.feature_manifest_hash,"
                 +"p.validation_last,p.train_n,p.validation_n,a.development_sample_n,a.validation_sample_n,"
                 +"a.validation_pass,a.training_kind,l.trained_until_issue,l.artifact_hash,p.ast_hash,"
-                +"p.model_kind,p.protocol_hash,c.state,p.validation_first FROM r952_artifact a "
+                +"p.model_kind,p.protocol_hash,c.state,p.validation_first,p.seed,"
+                +"CASE WHEN length(CAST(p.protocol_json AS BLOB)) BETWEEN 2 AND 65536 THEN p.protocol_json END "
+                +"FROM r952_artifact a "
                 +"JOIN research_development_receipt_v2 d ON d.artifact_hash=a.artifact_hash "
                 +"AND d.receipt_hash=a.development_receipt_hash AND d.validation_hash=a.validation_hash "
                 +"JOIN research_training_protocol_v2 p ON p.protocol_hash=d.protocol_hash AND p.candidate_id=a.candidate_id "
                 +"JOIN r952_candidate c ON c.candidate_id=a.candidate_id "
                 +"JOIN r952_learning_cursor l ON l.consumer_id=('R952:'||c.candidate_id) "
                 +"WHERE a.artifact_hash=? AND a.candidate_id=? AND p.protocol_hash=? AND p.input_hash=?";
-            String[] row=new String[24];long trainN;
+            String[] row=new String[26];long trainN;
             try(Cursor c=db.rawQuery(sql,new String[]{task.authorityRef,task.candidate,task.sequence,task.inputHash})){
                 if(!c.moveToFirst())throw new IllegalStateException("FREEZE_DEVELOPMENT_RECEIPT_MISSING");
                 for(int i=0;i<row.length;i++){if(c.isNull(i))throw new IllegalStateException("FREEZE_NULL");row[i]=c.getString(i);}
@@ -119,6 +121,14 @@ public final class FrozenCandidateAdapterR958 {
                 ||!model.modern().kind.name().equals(row[20])||model.modern().family!=ast.family)
                 throw new IllegalStateException("FREEZE_MODEL_IDENTITY");
             model.modern().requireManifest(manifest);
+            if(!V51ChecksumEngine.sha256(row[25]).equals(task.sequence)
+                    ||!Long.toString(model.modern().seed).equals(row[24]))
+                throw new IllegalStateException("FREEZE_SEED_IDENTITY");
+            Map<String,Object> protocol=StrictCanonicalJson.readContextObject(row[25]);
+            if(!task.inputHash.equals(protocol.get("inputHash"))||!row[10].equals(protocol.get("validationLast"))
+                    ||!row[23].equals(protocol.get("validationFirst")))
+                throw new IllegalStateException("FREEZE_SEED_INPUT");
+            DevelopmentProductionCP12.verifySeedPlan(protocol,ast,(int)trainN,model.modern().seed,false);
             verifySmallCanonicalCP8(row[4],row[2],8192);verifySmallCanonicalCP8(row[5],row[3],16384);
             Map<String,Object> receipt=StrictCanonicalJson.readObject(row[4]);
             String[][] identity={{"revision","CP8_DEV_RECEIPT_1"},{"protocolHash",task.sequence},

@@ -69,6 +69,9 @@ public strictfp final class DevelopmentTrainerCP9 {
         private int[] cutN,bestFeature;
         private byte[] tape=new byte[0],bestTape=new byte[0];
         private String protocol,input,rowsHash,shapeHash;
+        // Hash-only replay uses the same initializer and PRNG. No Dataset, labels or
+        // optimizer state are consulted, and this state never escapes the kernel.
+        private State(long seed,int size) {prng=seed;weights=new double[size];}
         private State(Dataset d) {
             protocol=d.protocolHash;input=d.inputHash;rowsHash=d.rowsHash;shapeHash=d.shapeHash;
             int f=d.shape.featureN,n=d.shape.weights().length;
@@ -111,7 +114,7 @@ public strictfp final class DevelopmentTrainerCP9 {
                 else {for(int f=0;f<s.std.length;f++){need(s.counts[f]>0,"TRAIN_FEATURE_ALL_MISSING");s.std[f]=Math.sqrt(Math.max(0,s.m2[f]/s.counts[f]));if(s.std[f]<1e-6)s.std[f]=1;}s.phase=Phase.INITIALIZE;s.row=0;}
                 break;
             case INITIALIZE:
-                if(d.shape.kind==ModelKind.MLP_D32_16_10){int dimension=d.shape.inputDimension;initializeLayer(s,0,dimension,32);initializeLayer(s,32*dimension+32,32,16);initializeLayer(s,32*dimension+32+512+16,16,10);}
+                initializeWeights(s,d.shape.kind,d.shape.inputDimension);
                 s.phase=d.shape.kind==ModelKind.HISTOGRAM_TREE?Phase.TREE_QUANTILES:Phase.TRAIN;break;
             case TRAIN:
                 if(s.row==d.trainN){beginValidation(s);break;}
@@ -153,6 +156,24 @@ public strictfp final class DevelopmentTrainerCP9 {
     private static double[] vector(Dataset d,State s,int at){
         Row r=d.rows[at];if(d.shape.featureN==0)return r.values.clone();int f=d.shape.featureN;double[] x=new double[2*f];
         for(int i=0;i<f;i++)if(r.present[i]){x[i]=(r.values[i]-s.mean[i])/s.std[i];x[f+i]=1;need(Double.isFinite(x[i]),"TRAIN_STANDARDIZED_NONFINITE");}return x;
+    }
+    private static void initializeWeights(State s,ModelKind kind,int dimension){
+        if(kind!=ModelKind.MLP_D32_16_10)return;
+        initializeLayer(s,0,dimension,32);
+        initializeLayer(s,32*dimension+32,32,16);
+        initializeLayer(s,32*dimension+32+512+16,16,10);
+    }
+    static String initialWeightsHash(ModelKind kind,int dimension,int features,int experts,long seed) {
+        State state=new State(seed,Modern.expectedWeights(kind,dimension,features,experts));
+        initializeWeights(state,kind,dimension);
+        MessageDigest md=sha();
+        byte[] b=new byte[8];
+        for(double weight:state.weights){
+            long bits=Double.doubleToLongBits(weight);
+            for(int k=7;k>=0;k--){b[k]=(byte)bits;bits>>>=8;}
+            md.update(b);
+        }
+        return hex(md.digest());
     }
     private static void initializeLayer(State s,int offset,int in,int out){double scale=Math.sqrt(6.0/(in+out));for(int i=0;i<in*out;i++)s.weights[offset+i]=(2*uniform(s)-1)*scale;}
     private static double uniform(State s){long z=(s.prng+=0x9e3779b97f4a7c15L);z=(z^(z>>>30))*0xbf58476d1ce4e5b9L;z=(z^(z>>>27))*0x94d049bb133111ebL;z^=z>>>31;return(z>>>11)*0x1.0p-53;}

@@ -62,6 +62,58 @@ public final class DevelopmentProductionCP12 {
         public final String reason;public Wait(String reason){super(reason);this.reason=reason;}
         public Wait(String reason,Throwable cause){super(reason,cause);this.reason=reason;}
     }
+    // CP12/R343 share one predeclared paired replicate. Neither full-input
+    // identity, parent choice, feature values nor post-training results enter
+    // this projection. Distinct evidence still has distinct protocol hashes.
+    static final String DEV_V2="CP12_TRAIN_PROTOCOL_2";
+    static final String ROLL_V2="R343_ROLLING_DEV_2";
+    private static final String SEED_RULE="CP9_SPLITMIX_XAVIER_PAIRED_1";
+    static final class SeedPlan {
+        private final String planHash,initialHash;
+        final long seed;
+        SeedPlan(CandidateAstR952 ast,String first,String last,int n){
+            need(n>=300&&n<=1200&&TargetIssueResolver.distance(first,last)==n-1,"TRAIN_SEED_WINDOW");
+            FeatureManifestR952 m=ast.graphSpec.manifest;
+            ModelKind kind=ast.graphSpec.modelKind;
+            int width=m.inputDimension,features=m.orderedFeatureIds.size(),experts=ast.graphSpec.experts.size();
+            // Identical model shapes and training dates deliberately share the
+            // same stream, including for a matched parent/child ablation.
+            planHash=V51ChecksumEngine.sha256(SEED_RULE+"|PK10|REP=0|"+kind.name()+'|'+ast.position
+                    +'|'+width+'|'+features+'|'+experts+'|'+first+'|'+last+'|'+n);
+            seed=ByteBuffer.wrap(hexBytes(planHash)).getLong();
+            initialHash=DevelopmentTrainerCP9.initialWeightsHash(kind,width,features,experts,seed);
+        }
+        void bind(Map<String,Object> protocol){
+            protocol.put("seedRule",SEED_RULE);
+            protocol.put("seedRepeat",0);
+            protocol.put("seedPlanHash",planHash);
+            protocol.put("initialWeightsHash",initialHash);
+        }
+    }
+    // V1 is retained only in its own immutable protocol, with the seed already
+    // committed there. Missing or invalid V2 fields never fall back to V1.
+    public static void verifySeedPlan(Map<String,Object> p,CandidateAstR952 ast,int n,long seed,boolean rolling){
+        need(Long.valueOf(seed).equals(p.get("seed"))&&ast.structuralHash.equals(p.get("astHash"))
+                &&ast.graphSpec.manifest.hash.equals(p.get("manifestHash")),"TRAIN_SEED_IDENTITY");
+        Object revision=p.get("revision");
+        if((rolling?"R343_ROLLING_DEV_1":"CP12_TRAIN_PROTOCOL_1").equals(revision)){
+            need(!p.containsKey("seedRule")&&!p.containsKey("seedRepeat")&&!p.containsKey("seedPlanHash")
+                    &&!p.containsKey("initialWeightsHash"),"TRAIN_SEED_MIXED_ABI");
+            return;
+        }
+        need((rolling?ROLL_V2:DEV_V2).equals(revision)&&SEED_RULE.equals(p.get("seedRule"))
+                &&Long.valueOf(0).equals(p.get("seedRepeat"))&&Long.valueOf(n).equals(p.get("trainN")),
+                "TRAIN_SEED_REVISION");
+        SeedPlan expected=new SeedPlan(ast,str(p,"trainFirst"),str(p,"trainLast"),n);
+        need(expected.seed==seed&&expected.planHash.equals(p.get("seedPlanHash"))
+                &&expected.initialHash.equals(p.get("initialWeightsHash")),"TRAIN_SEED_REPLAY");
+    }
+    static void verifySeedRange(Map<String,Object> p,DevelopmentInputCP9.Input input,DevelopmentInputCP9.Split split){
+        need(input.issue(split.trainFirst).equals(p.get("trainFirst"))
+                &&input.issue(split.trainEnd-1).equals(p.get("trainLast"))
+                &&input.issue(split.validationFirst).equals(p.get("validationFirst"))
+                &&input.issue(split.validationEnd-1).equals(p.get("validationLast")),"TRAIN_SEED_RANGE");
+    }
     public static final class PreparedProtocol implements AutoCloseable {
         public final CandidateAstR952 ast;public final String candidateId,actionId,registeredIssue,inputHash,protocolHash,protocolJson;
         public final String firstIssue,lastIssue,selectionSourceIssue,headerJson,sourceManifestHash;
@@ -76,9 +128,10 @@ public final class DevelopmentProductionCP12 {
             headerJson=header.canonical;sourceManifestHash=header.sourceManifestHash;this.boundFiles=Collections.unmodifiableList(new ArrayList<>(boundFiles));
             DevelopmentInputCP9.Split s=decoded.split(ast.graphSpec.manifest.requiredHistory);
             trainFirst=s.trainFirst;trainEnd=s.trainEnd;validationFirst=s.validationFirst;validationEnd=s.validationEnd;trainN=s.trainN;
-            String framed=actionId+'|'+inputHash.length()+':'+inputHash+'|'+ast.structuralHash.length()+':'+ast.structuralHash;
-            seed=ByteBuffer.wrap(hexBytes(V51ChecksumEngine.sha256(framed))).getLong();
-            Map<String,Object> p=new TreeMap<>();p.put("revision","CP12_TRAIN_PROTOCOL_1");p.put("header",header.canonical);
+            SeedPlan initial=new SeedPlan(ast,decoded.issue(trainFirst),decoded.issue(trainEnd-1),trainN);
+            seed=initial.seed;
+            Map<String,Object> p=new TreeMap<>();p.put("revision",DEV_V2);p.put("header",header.canonical);
+            initial.bind(p);p.put("trainN",trainN);
             p.put("inputHash",inputHash);p.put("astHash",ast.structuralHash);p.put("manifestHash",ast.graphSpec.manifest.hash);
             p.put("modelKind",ast.graphSpec.modelKind.name());p.put("inputSelectionPolicy",ast.graphSpec.experts.isEmpty()&&ast.graphSpec.manifest.bindingHashes.isEmpty()&&!MatrixHistoricalDrawCP12.requiresStoredReceiptsCP12(ast,ast.graphSpec.manifest)&&ast.graphSpec.manifest.summarySpecRefs.isEmpty()?"DATA_UP_TO1200":"BOUND_TAIL300");p.put("sourceIssue",selectionSourceIssue);p.put("selectionBoundary",TargetIssueResolver.next(selectionSourceIssue).targetIssue);if(!lastIssue.equals(selectionSourceIssue))p.put("developmentCutoff",lastIssue);p.put("trainFirstIndex",trainFirst);p.put("trainEndIndex",trainEnd);
             p.put("embargoIndex",s.embargo);p.put("validationFirstIndex",validationFirst);p.put("validationEndIndex",validationEnd);
@@ -205,6 +258,7 @@ public final class DevelopmentProductionCP12 {
         PreparedFeaturePageR77 prepared=takePreparedFeaturesR77(lease,db.getPath());
         if(prepared!=null){publishPreparedFeaturesR77(store,lease,p,prepared);return null;}
         CandidateAstR952 ast=CandidateAstR952.parse(p.ast);
+        verifySeedPlan(p.json,ast,p.trainN,p.seed,false);
         Program program=CandidateCompilerR952.compile(ast,ast.graphSpec.manifest,readSpecs(db,ast));
         long margin=lease.monotonicUntil-TimeSourceR811.monoNowMs()-50L;if(margin<=0)throw new Wait("TASK_LEASE_EXPIRED");
         long end=Math.min(deadlineNs,System.nanoTime()+margin*1000000L);MemoryBudgetCP4 modelBudget=RuntimeMemoryGuardR811.algorithmModelBudget();
@@ -212,6 +266,7 @@ public final class DevelopmentProductionCP12 {
         try(TrainingCasCP12.LockedFile raw=TrainingCasCP12.open(store.researchInputRootCP11(),lease.inputHash,TrainingCasCP12.INPUT_SUFFIX);
             InputStream stream=raw.open();DevelopmentInputCP9.Input input=DevelopmentInputCP9.read(stream,p.bytes,lease.inputHash,new DevelopmentInputCP9.Header(str(p.json,"header")),modelBudget)) {
             DevelopmentInputCP9.Split split=input.split(program.manifest.requiredHistory);need(split.trainN==p.trainN&&input.issue(split.validationEnd-1).equals(p.validationLast),"TRAIN_SPLIT_CAS");
+            verifySeedRange(p.json,input,split);
             prefix=readPrefix(db,lease,p,split.trainN+120);
             if(prefix.next<split.trainN+120){
                 need(prefix.next==0&&lease.cursor.isEmpty()||lease.cursor.equals("FEATURES|"+prefix.next+'|'+prefix.hash),"TRAIN_FEATURE_QUEUE_CURSOR");

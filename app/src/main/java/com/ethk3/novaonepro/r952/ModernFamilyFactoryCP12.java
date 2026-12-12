@@ -10,6 +10,7 @@ public final class ModernFamilyFactoryCP12 {
  public static final int LIMIT=40;private static final int[] WINDOWS={50,120,300,500};
  private static final long WAIT_RETRY_MS = 5000L;
  public static void schema(SQLiteDatabase db){need(db.inTransaction(),"FAMILY_SCHEMA_TX");
+  FamilyWakeR24.install(db);
   db.execSQL("CREATE TABLE IF NOT EXISTS "+WHEEL+"(singleton INTEGER PRIMARY KEY CHECK(singleton=1),next_family INTEGER NOT NULL CHECK(next_family BETWEEN 0 AND 14),generation INTEGER NOT NULL DEFAULT 0)");
   db.execSQL("INSERT OR IGNORE INTO "+WHEEL+" VALUES(1,0,0)");
   db.execSQL("CREATE TABLE IF NOT EXISTS "+CURSOR+"(family TEXT PRIMARY KEY,next_variant INTEGER NOT NULL DEFAULT 0 CHECK(next_variant BETWEEN 0 AND 40),last_reason TEXT NOT NULL DEFAULT '',generation INTEGER NOT NULL DEFAULT 0,updated_at INTEGER NOT NULL)");
@@ -34,12 +35,25 @@ public final class ModernFamilyFactoryCP12 {
  public static Proposal prepare(SQLiteDatabase db,CandidateAstR952.Family family,int variant){
   need(!db.inTransaction()&&variant>=0&&variant<LIMIT,"FAMILY_PREPARE_INPUT");int position=variant%10+1,w=WINDOWS[variant/10];
   if(family==CandidateAstR952.Family.BANDIT||family==CandidateAstR952.Family.EXPERT||family==CandidateAstR952.Family.ENSEMBLE)return teachers(db,family,position);
-  if(family==CandidateAstR952.Family.LINEAR||family==CandidateAstR952.Family.LOGISTIC||family==CandidateAstR952.Family.TREE||family==CandidateAstR952.Family.NEURAL||family==CandidateAstR952.Family.HYBRID){
+  if(FamilyWakeR24.usesSeed(family)){
    guardVerifiedPrefixR343(db);
-   // Bind each new proposal to its intended position. Its exact selected seed and
-   // canonical AST are persisted before IO; later importer progress cannot replace it.
-   String raw=null;try(Cursor c=db.rawQuery("SELECT seed_hash,source_seed_id,source_hash,graph_json FROM research_molecule_seed_v2 WHERE compiler_revision=? AND state='VALIDATED' AND position=? ORDER BY seed_hash LIMIT 1 OFFSET ?",new String[]{REVISION,Integer.toString(position),Integer.toString(variant/10)})){if(c.moveToFirst())raw=StrictCanonicalJson.write(fields("graphHash",c.getString(0),"seedId",c.getString(1),"sourceSha256",c.getString(2),"graph",StrictCanonicalJson.readObject(c.getString(3))));}
+   // The verified prefix grows between callbacks. An OFFSET into hash order
+   // can then point back at a previously consumed seed. CREATION is already
+   // immutable by (family, source_hash), where the source is the graph hash.
+   // Existing proposals resume in maintain() before this fresh selection.
+   String raw=null;
+   try(Cursor c=db.rawQuery("SELECT s.seed_hash,s.source_seed_id,s.source_hash,s.graph_json"
+           +" FROM research_molecule_seed_v2 s WHERE s.compiler_revision=?"
+           +" AND s.state='VALIDATED' AND s.position=?"
+           +" AND NOT EXISTS (SELECT 1 FROM "+CREATION+" c"
+           +" WHERE c.family=? AND c.source_hash=s.seed_hash)"
+           +" ORDER BY s.seed_hash LIMIT 1",
+           new String[]{REVISION,Integer.toString(position),family.name()})){
+    if(c.moveToFirst())raw=StrictCanonicalJson.write(fields("graphHash",c.getString(0),"seedId",c.getString(1),
+            "sourceSha256",c.getString(2),"graph",StrictCanonicalJson.readObject(c.getString(3))));
+   }
    if(raw==null)throw new DevelopmentProductionCP12.Wait("WAIT_FEATURE_SEED");SeedRow seed=new SeedRow(raw,variant,db);
+   need(seed.position==position,"FAMILY_SEED_POSITION_MISMATCH");
    CandidateAstR952 ast=learnedGraphCP12(seed.ast,family,variant,new Builder(db,seed.position),registered(db,seed.ast));return new Proposal(ast,seed.hash,registered(db,ast));
   }
   if(!AtomCatalogImportCP12.completeCP12(db))throw new DevelopmentProductionCP12.Wait("WAIT_ATOM_CATALOG_VERIFICATION");
@@ -167,12 +181,12 @@ public final class ModernFamilyFactoryCP12 {
   // Full training queues must drain before rereading/hashing the same large input.
   // The commit repeats this check; no capacity or acceptance gate is relaxed.
   if(!ResearchDirectorR952.trainingQueueHasCapacityR65(store.readable()))return "WAIT_TRAIN_INPUT_CAPACITY";
-  Integer turn=store.coordinatorForResearchR952().runAtomicWrite("CP12_FAMILY_WHEEL",db->{int next;long generation;try(Cursor c=db.rawQuery("SELECT next_family,generation FROM "+WHEEL+" WHERE singleton=1",null)){need(c.moveToFirst(),"FAMILY_WHEEL_MISSING");next=c.getInt(0);generation=c.getLong(1);}db.execSQL("UPDATE "+WHEEL+" SET next_family=?,generation=generation+1 WHERE singleton=1 AND generation=?",new Object[]{(next+1)%15,generation});need(changes(db)==1,"FAMILY_WHEEL_CAS");return next;},null);if(turn==null)throw new IllegalStateException("FAMILY_WHEEL_COMMIT_FAILED");
-  CandidateAstR952.Family family=CandidateAstR952.Family.values()[turn];SQLiteDatabase db=store.readable();int variant;
+  FamilyWakeR24.Choice turn=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("CP12_FAMILY_WHEEL",FamilyWakeR24::pick);
+  CandidateAstR952.Family family=turn.family;SQLiteDatabase db=store.readable();int variant;
   try(Cursor c=db.rawQuery("SELECT next_variant,last_reason,updated_at FROM "+CURSOR+" WHERE family=?",new String[]{family.name()})){
    need(c.moveToFirst(),"FAMILY_CURSOR_MISSING");variant=c.getInt(0);
    long now=System.currentTimeMillis(), last=c.getLong(2);
-   if(retryableInputWaitR342(c.getString(1))&&now>=last&&now-last<WAIT_RETRY_MS)
+   if(!(turn.wake&&FamilyWakeR24.waitingForSeed(c.getString(1)))&&retryableInputWaitR342(c.getString(1))&&now>=last&&now-last<WAIT_RETRY_MS)
     return "HELD:"+family+':'+c.getString(1)+"|nextRetryAt="+(last+WAIT_RETRY_MS);
   }
   if(variant>=LIMIT)return "FAMILY_FOUNDATION_COMPLETE:"+family;
@@ -262,6 +276,7 @@ public final class ModernFamilyFactoryCP12 {
    long now=System.currentTimeMillis();
    db.execSQL("UPDATE "+CURSOR+" SET last_reason=?,updated_at=? WHERE family=? AND next_variant=?",new Object[]{reason,now,f.name(),variant});
    need(changes(db)==1,"FAMILY_WAIT_CAS");
+   FamilyWakeR24.result(db,f,variant,reason,now);
    db.execSQL("INSERT OR IGNORE INTO app_state(state_key,state_value,updated_at) VALUES(?,?,?)",
            new Object[]{"r342_family_wait_since_"+f.name(),Integer.toString(variant),now});
    return true;
@@ -324,6 +339,7 @@ public final class ModernFamilyFactoryCP12 {
  private static void finish(SQLiteDatabase db,CandidateAstR952.Family family,int variant,String action,String state,String reason){
   long now=System.currentTimeMillis();
   db.execSQL("UPDATE "+CREATION+" SET state=?,last_reason=?,updated_at=? WHERE family=? AND variant=? AND action_id=? AND state='PROPOSED'",new Object[]{state,reason,now,family.name(),variant,action});need(changes(db)==1,"FAMILY_FINISH_CAS");
+  FamilyWakeR24.result(db,family,variant,state+"|"+reason,now);
   db.execSQL("UPDATE "+CURSOR+" SET next_variant=next_variant+1,last_reason=?,generation=generation+1,updated_at=? WHERE family=? AND next_variant=?",new Object[]{reason,now,family.name(),variant});need(changes(db)==1,"FAMILY_CURSOR_CAS");
   db.execSQL("DELETE FROM app_state WHERE state_key=?",new Object[]{"r342_family_wait_since_"+family.name()});
   if("REGISTERED".equals(state))db.execSQL("INSERT OR REPLACE INTO app_state(state_key,state_value,updated_at) VALUES(?,?,?)",
