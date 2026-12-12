@@ -9,6 +9,7 @@ import java.util.*;
  * The host runner uses single-connection JDBC. Android owns device validation. */
 public final class SQLiteDatabase implements Closeable {
     public interface CursorFactory {}
+    public static final int OPEN_READONLY=1;
     private final Connection db;
     private final String path;
     private boolean tx,success;

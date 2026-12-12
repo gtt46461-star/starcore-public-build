@@ -717,11 +717,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "79f3ff5084afd8f73cb7d3c8083bc990ae2d8a5418561ae35161da55d6c22e2a",
+      "after_sha256": "34416f7ee2f68acd11da5fe1249db48ee1d5dd8631ccd6c39a88a279fd1154a3",
       "before_role": "NUMERIC",
       "before_sha256": "08146210d792da914bf2431ae2277cd265dffb12df7a0d98285dd433b985db11",
       "path": "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java",
-      "rationale": "REV24 W06 Verify legacy CP8 step receipts with the freezer reader, separate online deltas and emit a codec-compatible report",
+      "rationale": "REV24 W06 Validate the complete frozen atom registry in one snapshot and replay five original CP11 fixed graphs against exact SCDEV1 and cursor hashes",
       "reviewer": "Codex REV24"
     },
     {
@@ -2643,11 +2643,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "63b053ae8bd2cfec4bdc0e5fe7713b3d00a739243e0c23d53bd68ac7d7cbc765",
+      "after_sha256": "316c7566819c8aa226a34ae0ac0caa348593fbdabfff2b2562256a74d93cfef3",
       "before_role": "NUMERIC",
       "before_sha256": "47c9431ba3f57a5690891e855079a56b45ec9029ff711733a647f31af4f41f05",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
-      "rationale": "REV24 W06 Stage immutable SCDEV1 rows under the active lease before CP9 fitting and verify page deadlines, wire equivalence, memory eviction and label tampering",
+      "rationale": "REV24 W06 Validate the complete frozen atom registry in one snapshot and replay five original CP11 fixed graphs against exact SCDEV1 and cursor hashes",
       "reviewer": "Codex REV24"
     },
     {
@@ -11312,7 +11312,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "9f0bf60bb49b367de769e66e95c6485886f3f61c29e8a3842515826ced72a18e",
+  "reviewed_input_provenance_sha256": "816c9a0ad20d3af7021ab204172faec0e42275c09c1a4d44d7946919fc44371c",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

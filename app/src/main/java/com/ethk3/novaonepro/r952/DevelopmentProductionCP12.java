@@ -385,11 +385,8 @@ public final class DevelopmentProductionCP12 {
                         long rowStart=System.nanoTime();
                         ResearchWorkBudgetR927.checkpoint();int index=prefix.next+offset;
                         int targetIndex=index<split.trainN?split.trainFirst+index:split.validationFirst+index-split.trainN;
-                        atomHistory.beforeExternalInputs(program);
-                        HistoricalTrainingReceiptCP12.Row bound=HistoricalTrainingReceiptCP12.readFor(store,program,p.json,input.issue(targetIndex),input.openTime(targetIndex));
-                        Map<String,Value> atoms=dataAtoms(program,input,targetIndex,bound,atomHistory);
-                        DevelopmentTrainerCP9.Row row=WorldFeatureComputationR974.rawTrainingRowCP11(program,input,targetIndex,lease.sequence,atoms,bound.experts,bound.hash,RuntimeMemoryGuardR811.algorithmAtomMatrixBudget());
-                        if(!page.add(FeatureRow.of(lease,index,index<split.trainN?"TRAIN":"VALIDATION",row,bound.hash)))break;
+                        if(!page.add(computeFeatureR24(store,program,p.json,input,lease,atomHistory,
+                                index,targetIndex,split.trainN,RuntimeMemoryGuardR811.algorithmAtomMatrixBudget())))break;
                         pace.row(System.nanoTime()-rowStart);
                     }
                     }
@@ -422,6 +419,23 @@ public final class DevelopmentProductionCP12 {
             }
         }
         }
+    }
+    /** The sole CP11 feature wire encoder for both active and forensic reads.
+     * Supplying no store is valid only for programs with no external sources. */
+    static FeatureRow computeFeatureR24(DbStore store,Program program,Map<String,Object> protocol,
+            DevelopmentInputCP9.Input input,ResearchTaskQueueR967.Lease lease,FeatureAtomHistoryR79 history,
+            int index,int targetIndex,int trainN,MemoryBudgetCP4 budget)throws IOException{
+        need(lease.inputHash.equals(input.inputHash)&&index>=0&&index<trainN+120,"TRAIN_FEATURE_PROTOCOL");
+        if(store==null)need(program.manifest.bindingHashes.isEmpty()&&program.ast.graphSpec.experts.isEmpty()
+                &&!MatrixHistoricalDrawCP12.requiresStoredReceiptsCP12(program)&&program.manifest.summarySpecRefs.isEmpty(),
+                "TRAIN_EXTERNAL_RECEIPT_REQUIRED");
+        history.beforeExternalInputs(program);
+        HistoricalTrainingReceiptCP12.Row bound=HistoricalTrainingReceiptCP12.readFor(store,program,protocol,
+                input.issue(targetIndex),input.openTime(targetIndex));
+        Map<String,Value> atoms=dataAtoms(program,input,targetIndex,bound,history);
+        DevelopmentTrainerCP9.Row row=WorldFeatureComputationR974.rawTrainingRowCP11(program,input,targetIndex,
+                lease.sequence,atoms,bound.experts,bound.hash,budget);
+        return FeatureRow.of(lease,index,index<trainN?"TRAIN":"VALIDATION",row,bound.hash);
     }
     static long numericalComputeDeadlineCP12(long deadline){
         long computeUntil=deadline-NUMERICAL_COMMIT_RUNWAY_NS;

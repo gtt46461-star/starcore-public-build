@@ -85,6 +85,31 @@ public final class FrozenCandidateAdapterR958 {
             returned=true;return prepared;
         }finally{if(!returned)memory.close();}
     }
+    /** One SQLite statement sees one consistent CP4 closure, including
+     * the redundant family, position and version used by the frozen path.
+     * Never borrow a training-only parse or a previous frozen snapshot. */
+    static ArrayList<AtomSpecCP4> readFrozenRegistryR24(SQLiteDatabase db,TreeSet<String> ids){
+        if(ids.size()>256)throw new IllegalStateException("ACTIVE_CLOSURE_LIMIT");
+        ArrayList<AtomSpecCP4> result=new ArrayList<>(ids.size());
+        if(ids.isEmpty())return result;
+        String[] keys=ids.toArray(new String[0]);
+        String slots=String.join(",",Collections.nCopies(keys.length,"?"));
+        try(Cursor c=db.rawQuery("SELECT atom_id,spec_hash,params_json,output_type,min_history,missing_policy,state,"
+                +"family,spec_version,position FROM research_atom_spec_v2 WHERE atom_id IN ("+slots+")"
+                +" ORDER BY atom_id COLLATE BINARY",keys)){
+            for(String id:keys){
+                if(!c.moveToNext()||!id.equals(c.getString(0)))throw new IllegalStateException("UNKNOWN_ATOM");
+                AtomSpecCP4 spec=AtomSpecCP4.fromRegistry(id,c.getString(1),c.getString(2),c.getString(3),
+                        c.getInt(4),c.getString(5),c.getString(6));
+                if(c.isNull(4)||spec.minimumHistory!=c.getLong(4)||!spec.family.equals(c.getString(7))
+                        ||!spec.version.equals(c.getString(8))||c.isNull(9)||spec.position!=c.getLong(9))
+                    throw new IllegalStateException("ATOM_REGISTRY_IDENTITY");
+                result.add(spec);
+            }
+            if(c.moveToNext())throw new IllegalStateException("DUPLICATE_ATOM_SPEC");
+        }
+        return result;
+    }
     private static final class CheckedFitR24 {
         final CandidateAstR952 ast;final CandidateCompilerR952.Model model;
         final String[] row;final long trainN,steps,epochs;
@@ -197,14 +222,7 @@ public final class FrozenCandidateAdapterR958 {
             TreeSet<String> ids=new TreeSet<>();
             for(TypedAtomMoleculeGraphR930.NodeSpec node:ast.graphSpec.nodes)
                 if(node.kind==TypedAtomMoleculeGraphR930.NodeKind.ATOM)ids.add(node.source);
-            ArrayList<AtomSpecCP4> specs=new ArrayList<>();
-            for(String id:ids)try(Cursor c=db.rawQuery("SELECT atom_id,spec_hash,params_json,output_type,min_history,missing_policy,state,family,spec_version,position FROM research_atom_spec_v2 WHERE atom_id=?",new String[]{id})){
-                if(!c.moveToFirst())throw new IllegalStateException("UNKNOWN_ATOM");
-                AtomSpecCP4 spec=AtomSpecCP4.fromRegistry(c.getString(0),c.getString(1),c.getString(2),c.getString(3),c.getInt(4),c.getString(5),c.getString(6));
-                if(!spec.family.equals(c.getString(7))||!spec.version.equals(c.getString(8))||spec.position!=c.getInt(9))
-                    throw new IllegalStateException("ATOM_REGISTRY_IDENTITY");
-                specs.add(spec);
-            }
+            ArrayList<AtomSpecCP4> specs=readFrozenRegistryR24(db,ids);
             CandidateCompilerR952.compile(ast,manifest,specs);
             return new CheckedFitR24(ast,model,row,trainN,(Long)steps,(Long)epochs);
     }
@@ -456,13 +474,7 @@ public final class FrozenCandidateAdapterR958 {
             TreeSet<String> ids=new TreeSet<String>();
             for(TypedAtomMoleculeGraphR930.NodeSpec node:frozen.ast.graphSpec.nodes)
                 if(node.kind==TypedAtomMoleculeGraphR930.NodeKind.ATOM)ids.add(node.source);
-            ArrayList<AtomSpecCP4> specs=new ArrayList<AtomSpecCP4>();
-            for(String id:ids)try(Cursor c=db.rawQuery("SELECT atom_id,spec_hash,params_json,output_type,min_history,missing_policy,state,family,spec_version,position FROM research_atom_spec_v2 WHERE atom_id=?",new String[]{id})){
-                if(!c.moveToFirst())throw new IllegalStateException("UNKNOWN_ATOM");
-                AtomSpecCP4 spec=AtomSpecCP4.fromRegistry(c.getString(0),c.getString(1),c.getString(2),c.getString(3),c.getInt(4),c.getString(5),c.getString(6));
-                if(!spec.family.equals(c.getString(7))||!spec.version.equals(c.getString(8))||spec.position!=c.getInt(9))throw new IllegalStateException("ATOM_REGISTRY_IDENTITY");
-                specs.add(spec);
-            }
+            ArrayList<AtomSpecCP4> specs=readFrozenRegistryR24(db,ids);
             CandidateCompilerR952.Program program=CandidateCompilerR952.compile(frozen.ast,manifest,specs);
             BoundAtomLifecycleR80.Cohort cohortR80=BoundAtomLifecycleR80.cohortForProgramR80(db,program);
             if(cohortR80!=null&&!BoundAtomLifecycleR80.currentReasonR80(db,cohortR80,pit.targetIssue).isEmpty())throw new IllegalStateException("BOUND_LIVE_DEPENDENCY_DRIFT");
