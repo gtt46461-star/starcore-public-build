@@ -12,6 +12,7 @@ public final class FamilyRegistryR26 {
     private static final String ORIGINAL_STATE = "94c456683399bdabaae2a0c6631f88039e16f8af10c15325b9733468976fc812";
     private static final String ORIGINAL_TRAINED_THROUGH = "202609041421";
 
+    public static boolean originalProgramR24(String structuralHash){return ORIGINAL_TEACHER.equals(structuralHash);}
     static String originalTeacherDependencyR344(Map<String,String> binding) {
         if (binding == null || binding.isEmpty()) return "F23_ORIGINAL_TEACHER_NOT_BOUND";
         if (!"1".equals(binding.get("abi"))) return "F23_BINDING_ABI";

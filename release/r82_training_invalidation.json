@@ -456,11 +456,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "18301f5f67d89df9e6f683c8dddf7cb69ea829da2cf3ac8b2fdb96f9c2638273",
+      "after_sha256": "8a47b9a9f9a44ef92589454264735c02f98a60a78afeb6a78405eb75601406d6",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W06 Fence R967 and R952 training by durable same-boot monotonic leases and original authority generations",
+      "rationale": "REV24 W06 Separate sealed F23 availability and archived research cohorts, give the original writer drain a turn after migration",
       "reviewer": "Codex REV24"
     },
     {
@@ -483,11 +483,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3c016a536a377454cd83eed2df991ebd9780393e926363003863a92dc20afcae",
+      "after_sha256": "8518a194a322b0cccebbefa091c43d5ba9f30fe0f112916e982df57fd20be018",
       "before_role": "NUMERIC",
       "before_sha256": "754c01343d9fe165c24869495a07190878fb0d4e68012a4ebe92b550423c8382",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbHelper.java",
-      "rationale": "REV24 W06 Fence R967 and R952 training by durable same-boot monotonic leases and original authority generations",
+      "rationale": "REV24 W06 Separate sealed F23 availability and archived research cohorts, give the original writer drain a turn after migration",
       "reviewer": "Codex REV24"
     },
     {
@@ -780,11 +780,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "28bbc35237a9d751218546486c9af9710733fbd6d9bf84e63a4268535358d59a",
+      "after_sha256": "873c620a02d9c3265876a0e11ad98e0093d48f90447a805a14210cd6d8fe51db",
       "before_role": "NUMERIC",
       "before_sha256": "dbe843cd339f8f5bf345746530e0e37bbd433a75a9602ceb55c54777181f9e01",
       "path": "app/src/main/java/com/ethk3/novaonepro/HistoricalGenomeImportR967.java",
-      "rationale": "REV24 W05 Verify independent checkpoint copies and restart scans, trace executable R908 outputs and prevent retired reseeding",
+      "rationale": "REV24 W06 Separate sealed F23 availability and archived research cohorts, give the original writer drain a turn after migration",
       "reviewer": "Codex REV24"
     },
     {
@@ -839,6 +839,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/LeaseClockR24.java",
       "rationale": "REV24 W06 Fence R967 and R952 training by durable same-boot monotonic leases and original authority generations",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "bab39753a88a7a1fc584c5acc2eaecad02689c549617f4e6ceea38f11fa181f5",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/LegacyAgendaR24.java",
+      "rationale": "REV24 W06 Separate sealed F23 availability and archived research cohorts, give the original writer drain a turn after migration",
       "reviewer": "Codex REV24"
     },
     {
@@ -942,12 +951,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b6461d719a80beecab6a0258e550dd8146db07d4d284644753d8f9ef758135a9",
+      "after_sha256": "e87e43682a966bc41d542622c84b653499015edd6b551e837212033dd10eb53e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/LegacyTeacherOwnerR26.java",
-      "rationale": "Bind the designated F23 source only with the same pinned original archive manifest and leave every unrelated family unchanged.",
-      "reviewer": "STARCORE R34.2 B07 source review"
+      "rationale": "REV24 W06 Separate sealed F23 availability and archived research cohorts, give the original writer drain a turn after migration",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -1302,11 +1311,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "19e9755072f2efc826e77d8bb71258b27a324f551c15b4ba6f41f1f69e589cb0",
+      "after_sha256": "26174ce61b7daf7166793dae09823ab429013aadfe2c52b26f4cd14a5752e2f1",
       "before_role": "NUMERIC",
       "before_sha256": "817da0d9e2dddd0926982079046644cd3fd6d8f6dbd3d8d29cd4aa47fa69a1bf",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportDiagnosticEvidenceR64.java",
-      "rationale": "REV24 W06 Fence R967 and R952 training by durable same-boot monotonic leases and original authority generations",
+      "rationale": "REV24 W06 Separate sealed F23 availability and archived research cohorts, give the original writer drain a turn after migration",
       "reviewer": "Codex REV24"
     },
     {
@@ -2742,11 +2751,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6b9b3dc3222f6021400add41412ff735cb1cec629e21735cb0e8b9a5f853bc65",
+      "after_sha256": "6eff5542261cf1a17fd96055a8aeec57a3b82977c2ee0983d4272355f2ad2b77",
       "before_role": "NUMERIC",
       "before_sha256": "06728a0fe86772ce81d561cfa326186be9a89e6dfd67ddc353c277af57ff7c2c",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java",
-      "rationale": "REV24 W05 Revalidate cold and warm births, published model roots and original numeric artifacts, reject retired or altered parents",
+      "rationale": "REV24 W06 Separate sealed F23 availability and archived research cohorts, give the original writer drain a turn after migration",
       "reviewer": "Codex REV24"
     },
     {
@@ -4155,12 +4164,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1953e59798d9ee99af94166e97db1dfa1290e162b5a76f0cbce0e35d86534ee2",
+      "after_sha256": "b4decb3102cd8c52bbd505c68a3c6361a8a96bc521992f96dc8c9847267cf4b8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FamilyRegistryR26.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification. R344-035 preserve the teacher ABI and distinguish verified teacher bindings from dependency waits.",
-      "reviewer": "STARCORE B07 REV4"
+      "rationale": "REV24 W06 Separate sealed F23 availability and archived research cohorts, give the original writer drain a turn after migration",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7196,7 +7205,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "29cba3f7cb778f04358372dadd7efe34a1598544f1f05ff6303ab8a8d071f161",
+  "current_controlled_roles_sha256": "147c8024f9a332b2d1eed75080adf20c0a8cfab06e1dafe0066d247c6f98257a",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -10840,11 +10849,17 @@
       "rationale": "REV24 W06 Fence R967 and R952 training by durable same-boot monotonic leases and original authority generations",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/LegacyAgendaR24.java",
+      "rationale": "REV24 W06 Separate sealed F23 availability and archived research cohorts, give the original writer drain a turn after migration",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "b7bbf7903e99be3c4e0468246a2ae9956aad5a24357b42822b5baaec6282ab04",
+  "reviewed_input_provenance_sha256": "30edf6af33e1498f3f2edb75098b217052510db0a8ce69e659a7ab20a611ddba",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

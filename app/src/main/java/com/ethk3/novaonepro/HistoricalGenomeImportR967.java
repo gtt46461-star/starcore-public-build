@@ -36,6 +36,7 @@ public final class HistoricalGenomeImportR967 {
 
     /** Called by the existing research migration owner, never by the UI or hot prediction path. */
     public static void schema(SQLiteDatabase db) {
+        LegacyAgendaR24.install(db);
         db.execSQL("CREATE TABLE IF NOT EXISTS "+SOURCE+"(source_hash TEXT PRIMARY KEY,asset_name TEXT NOT NULL,header TEXT NOT NULL,row_count INTEGER NOT NULL CHECK(row_count BETWEEN 1 AND 125),imported_issue TEXT NOT NULL,created_at INTEGER NOT NULL)");
         db.execSQL("CREATE TABLE IF NOT EXISTS "+ARCHIVE+"(record_id TEXT PRIMARY KEY,source_hash TEXT NOT NULL,row_number INTEGER NOT NULL,row_hash TEXT NOT NULL,raw_tsv TEXT NOT NULL,original_id TEXT NOT NULL,original_status TEXT NOT NULL,original_reason TEXT NOT NULL,program_hash TEXT NOT NULL,state_hash TEXT NOT NULL,verdict TEXT NOT NULL,reason TEXT NOT NULL,seed_spec TEXT NOT NULL,seed_hash TEXT NOT NULL,imported_issue TEXT NOT NULL,created_at INTEGER NOT NULL,UNIQUE(source_hash,row_number))");
         db.execSQL("CREATE INDEX IF NOT EXISTS idx_r970_history_queue ON "+ARCHIVE+"(source_hash,verdict,row_number)");
@@ -116,9 +117,11 @@ public final class HistoricalGenomeImportR967 {
     private static final class PreparedRowCP12 {
         final int number;final String raw,rowHash;final String[] fields;final Verdict verdict;
         final String liveProgram,liveStatus;
+        final LegacyAgendaR24.Entry agenda;
         PreparedRowCP12(int n,String raw,Verdict v,String program,String status){
             number=n;this.raw=raw;rowHash=hash(raw);fields=raw.split("\t",-1);
             verdict=v;liveProgram=program;liveStatus=status;
+            agenda=new LegacyAgendaR24.Entry(recordId(SOURCE_SHA,n),rowHash,raw);
         }
     }
     private static String boundedLineCP12(java.io.Reader in)throws IOException {
@@ -131,7 +134,7 @@ public final class HistoricalGenomeImportR967 {
     public static boolean importArchivePageCP12(final DbStore store,long deadlineNs) {
         if(store==null||System.nanoTime()>=deadlineNs||RealtimePressureGateR811.hasActiveCriticalWork()
                 ||SettlementExecutionGateR819.isActive())return false;
-        if(count(store.readable(),"SELECT COUNT(*) FROM "+ARCHIVE+" WHERE source_hash=?",SOURCE_SHA)==SOURCE_ROWS)return false;
+        if(count(store.readable(),"SELECT COUNT(*) FROM "+ARCHIVE+" WHERE source_hash=?",SOURCE_SHA)==SOURCE_ROWS)return LegacyAgendaR24.reopen(store,deadlineNs);
         final String latest=ResearchLearningContinuityR912.latest(store);
         if(!TargetIssueResolver.isValid(latest))return false;
         android.content.Context ctx=store.coordinatorR36().appContextR925();
@@ -192,6 +195,7 @@ public final class HistoricalGenomeImportR967 {
             if(!Objects.equals(program,r.liveProgram)||!Objects.equals(status,r.liveStatus))throw new IllegalStateException("HISTORY_LIVE_PROGRAM_CAS");
             Verdict v=r.verdict;String[] f=r.fields;
             db.execSQL("INSERT INTO "+ARCHIVE+" VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",new Object[]{recordId(SOURCE_SHA,r.number),SOURCE_SHA,r.number,r.rowHash,r.raw,f[0],f[19],f[38],hash(f[2]),hash(f[17]),v.accepted()?ACCEPT:"REJECT",v.reason,v.seed==null?"":v.seed.canonical(),v.seed==null?"":v.seed.structuralHash,boundary,System.currentTimeMillis()});added++;
+            r.agenda.insert(db);
         }
         return added;
     }
@@ -225,6 +229,7 @@ public final class HistoricalGenomeImportR967 {
             }
             String id=recordId(a.hash,i+1);
             db.execSQL("INSERT INTO "+ARCHIVE+" VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",new Object[]{id,a.hash,i+1,rowHash,raw,f[0],f[19],f[38],hash(f[2]),hash(f[17]),v.accepted()?ACCEPT:"REJECT",v.reason,v.seed==null?"":v.seed.canonical(),v.seed==null?"":v.seed.structuralHash,boundary,System.currentTimeMillis()});
+            new LegacyAgendaR24.Entry(id,rowHash,raw).insert(db);
             added++;
         }
         return added;
@@ -281,10 +286,8 @@ public final class HistoricalGenomeImportR967 {
         try(Cursor c=db.rawQuery("SELECT kind FROM "+DirectedResearchCreationR932.ATTEMPT+" WHERE lane='algorithm' ORDER BY created_issue DESC,attempt_id DESC LIMIT 3",null)){
             while(c.moveToNext())if(KIND.equals(c.getString(0)))return null;
         }
-        List<String[]> candidates=new ArrayList<String[]>();
-        try(Cursor c=db.rawQuery("SELECT a.record_id,a.source_hash,a.row_hash,a.raw_tsv,a.seed_spec,a.seed_hash,a.imported_issue FROM "+ARCHIVE+" a LEFT JOIN "+USE+" u ON a.record_id=u.record_id WHERE a.source_hash=? AND a.verdict=? AND u.record_id IS NULL ORDER BY a.row_number LIMIT 8",new String[]{SOURCE_SHA,ACCEPT})){
-            while(c.moveToNext()){String[] row=new String[7];for(int i=0;i<row.length;i++)row[i]=c.getString(i);candidates.add(row);}
-        }
+        final long offeredAt=System.currentTimeMillis();
+        List<String[]> candidates=LegacyAgendaR24.candidates(db,SOURCE_SHA,latest,offeredAt);
         for(String[] row:candidates){
             ResearchWorkBudgetR927.checkpoint();
             if(!hash(row[3]).equals(row[2]))throw new IllegalStateException("R970_ARCHIVE_ROW_HASH_CHANGED");
@@ -308,6 +311,7 @@ public final class HistoricalGenomeImportR967 {
             String existing=null;
             try(Cursor c=db.rawQuery("SELECT genome_spec FROM "+DbHelper.TABLE_R908_ALGORITHM_GENOME+" WHERE genome_id=?",new String[]{seed.genome.genomeId})){if(c.moveToFirst())existing=c.getString(0);}
             if(existing!=null){rejected(db,seed,"",latest,existing.equals(seed.genome.canonical())?"DUPLICATE_SEED_NO_EVIDENCE_MERGE":"NEW_SEED_ID_COLLISION");continue;}
+            LegacyAgendaR24.select(db,seed.recordId,SOURCE_SHA,latest,offeredAt);
             return seed;
         }
         return null;
@@ -341,7 +345,11 @@ public final class HistoricalGenomeImportR967 {
     public static void writeReport(DbStore store,java.io.Writer out)throws IOException {
         out.write("R970_HISTORICAL_INVENTORY|source="+SOURCE_SHA+"|expected=125|OLD_FUTURE_NOT_TRANSFERRED\n");
         if(store==null){out.write("STATUS=STORE_NULL\n");return;}
-        out.write("worker_status="+store.getState("r970_historical_import_status","NOT_YET_RUN")+"\n");
+        int inventoryRows=-1;
+        try(Cursor count=store.readable().rawQuery("SELECT count(*) FROM "+ARCHIVE+" WHERE source_hash=?",new String[]{SOURCE_SHA})){
+            if(count.moveToFirst())inventoryRows=count.getInt(0);
+        }catch(android.database.sqlite.SQLiteException notInstalled){inventoryRows=-1;}
+        out.write("worker_status="+LegacyAgendaR24.status(store.getState("r970_historical_import_status",""),inventoryRows)+"\n");
         try(Cursor c=store.readable().rawQuery("SELECT a.row_number,a.record_id,a.original_id,a.original_status,a.original_reason,a.verdict,a.reason,a.row_hash,a.program_hash,a.state_hash,COALESCE(u.state,''),COALESCE(u.seed_key,''),COALESCE(u.attempt_id,''),COALESCE(u.reason,''),a.raw_tsv FROM "+ARCHIVE+" a LEFT JOIN "+USE+" u ON a.record_id=u.record_id WHERE a.source_hash=? ORDER BY a.row_number LIMIT 125",new String[]{SOURCE_SHA})) {
             while(c.moveToNext()){
                 out.write("row="+c.getInt(0)+"|record="+c.getString(1)+"|original="+c.getString(2)+"|old_status="+c.getString(3)
@@ -362,7 +370,11 @@ public final class HistoricalGenomeImportR967 {
 public static void writeReportSnapshotCP4(com.ethk3.novaonepro.ReportReadContextCP4 report, com.ethk3.novaonepro.ReportReadContextCP4 store,java.io.Writer out)throws IOException {
         out.write("R970_HISTORICAL_INVENTORY|source="+SOURCE_SHA+"|expected=125|OLD_FUTURE_NOT_TRANSFERRED\n");
         if(store==null){out.write("STATUS=STORE_NULL\n");return;}
-        out.write("worker_status="+store.getState("r970_historical_import_status","NOT_YET_RUN")+"\n");
+        int inventoryRows=-1;
+        try(Cursor count=report.select("SELECT count(*) FROM "+ARCHIVE+" WHERE source_hash=?",new String[]{SOURCE_SHA})){
+            if(count.moveToFirst())inventoryRows=count.getInt(0);
+        }catch(android.database.sqlite.SQLiteException notInstalled){inventoryRows=-1;}
+        out.write("worker_status="+LegacyAgendaR24.status(store.getState("r970_historical_import_status",""),inventoryRows)+"\n");
         try(Cursor c=report.select("SELECT a.row_number,a.record_id,a.original_id,a.original_status,a.original_reason,a.verdict,a.reason,a.row_hash,a.program_hash,a.state_hash,COALESCE(u.state,''),COALESCE(u.seed_key,''),COALESCE(u.attempt_id,''),COALESCE(u.reason,''),a.raw_tsv FROM "+ARCHIVE+" a LEFT JOIN "+USE+" u ON a.record_id=u.record_id WHERE a.source_hash=? ORDER BY a.row_number LIMIT 125",new String[]{SOURCE_SHA})) {
             while(c.moveToNext()){
                 out.write("row="+c.getInt(0)+"|record="+c.getString(1)+"|original="+c.getString(2)+"|old_status="+c.getString(3)

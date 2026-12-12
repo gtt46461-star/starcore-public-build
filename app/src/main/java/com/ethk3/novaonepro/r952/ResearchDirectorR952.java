@@ -335,6 +335,14 @@ public final class ResearchDirectorR952 {
         if(store==null)return 0;
         long available=Math.min(Math.max(1L,Math.min(850L,budgetMs)),ResearchWorkBudgetR927.remainingMs());
         long overallEnd=System.nanoTime()+available*1000000L;
+        // A restored backlog can reject the next research writer before its
+        // work even starts. Offer one bounded control turn outside that writer.
+        // Only the original drain may release a file, after durable readback.
+        if(available>=250&&!RealtimePressureGateR811.hasActiveCriticalWork()
+                &&!SettlementExecutionGateR819.isActive()
+                &&com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.deferResearch()){
+            com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.drainControlSliceR32(store);
+        }
         int total=0;
         // Keep the durable wheel order, but use the remaining slice after a short
         // successful commit. IO-heavy TRAIN/RESEARCH/EVOLVE/IMPORT use the remaining bounded
