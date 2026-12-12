@@ -1,0 +1,526 @@
+{
+  "candidate": {
+    "R02": {
+      "candidateClassifiedPoints": 9,
+      "displayNodes": 0,
+      "displaySamples": 9,
+      "newStatus": "MEASURED_RESEARCH_ONLY",
+      "oldPayloadProjectedCanDraw": true,
+      "usable": true
+    },
+    "R05": {
+      "candidateClassifiedPoints": 0,
+      "displayNodes": 28,
+      "displaySamples": 0,
+      "newStatus": "INSUFFICIENT",
+      "oldPayloadProjectedCanDraw": true,
+      "usable": false
+    },
+    "R07": {
+      "candidateClassifiedPoints": 0,
+      "displayNodes": 0,
+      "displaySamples": 0,
+      "newStatus": "BLOCKED_DEPENDENCY",
+      "oldPayloadProjectedCanDraw": false,
+      "usable": false
+    },
+    "R10": {
+      "candidateClassifiedPoints": 0,
+      "displayNodes": 0,
+      "displaySamples": 0,
+      "newStatus": "INSUFFICIENT",
+      "oldPayloadProjectedCanDraw": false,
+      "usable": false
+    },
+    "R11": {
+      "candidateClassifiedPoints": 0,
+      "displayNodes": 0,
+      "displaySamples": 0,
+      "newStatus": "INSUFFICIENT",
+      "oldPayloadProjectedCanDraw": false,
+      "usable": false
+    },
+    "R12": {
+      "candidateClassifiedPoints": 0,
+      "displayNodes": 0,
+      "displaySamples": 0,
+      "newStatus": "BLOCKED_DEPENDENCY",
+      "oldPayloadProjectedCanDraw": false,
+      "usable": false
+    },
+    "R14same64IssueBucket": {
+      "callCounts": [
+        0,
+        1
+      ],
+      "stampUnchanged": true
+    },
+    "R16": {
+      "candidateClassifiedPoints": 15,
+      "displayNodes": 0,
+      "displaySamples": 6,
+      "newStatus": "MEASURED_RESEARCH_ONLY",
+      "oldPayloadProjectedCanDraw": true,
+      "usable": true
+    },
+    "R18": {
+      "candidateClassifiedPoints": 0,
+      "displayNodes": 0,
+      "displaySamples": 0,
+      "newStatus": "INSUFFICIENT",
+      "oldPayloadProjectedCanDraw": false,
+      "usable": false
+    },
+    "referenceOnlyTest": [
+      true,
+      true,
+      false
+    ],
+    "singleBudgetPoint": {
+      "candidateClassifiedPoints": 2,
+      "newStatus": "MEASURED_RESEARCH_ONLY",
+      "usable": true
+    },
+    "smallCalibration": {
+      "candidateClassifiedPoints": 1,
+      "newStatus": "MEASURED_RESEARCH_ONLY",
+      "usable": true
+    },
+    "weakCountByLength": [
+      0,
+      1,
+      1
+    ]
+  },
+  "original": {
+    "R18": {
+      "displayNs": 514792,
+      "measurementNs": 408281,
+      "sameRunAndFrameHash": true
+    },
+    "byView": {
+      "R01": {
+        "consumer": "NO",
+        "currentCommitted": 0,
+        "oldEvidence": "INDEX_ONLY",
+        "oldPointRows": null,
+        "producerReasonAttached": false,
+        "ran": "UNKNOWN"
+      },
+      "R02": {
+        "consumer": "NO",
+        "currentCommitted": 0,
+        "oldEvidence": "POINT_ROWS",
+        "oldPointRows": 10,
+        "producerReasonAttached": false,
+        "ran": "UNKNOWN"
+      },
+      "R03": {
+        "consumer": "NO",
+        "currentCommitted": 0,
+        "oldEvidence": "INDEX_ONLY",
+        "oldPointRows": null,
+        "producerReasonAttached": false,
+        "ran": "UNKNOWN"
+      },
+      "R04": {
+        "consumer": "NO",
+        "currentCommitted": 0,
+        "oldEvidence": "INDEX_ONLY",
+        "oldPointRows": null,
+        "producerReasonAttached": false,
+        "ran": "UNKNOWN"
+      },
+      "R05": {
+        "consumer": "NO",
+        "currentCommitted": 0,
+        "oldEvidence": "POINT_ROWS",
+        "oldPointRows": 28,
+        "producerReasonAttached": false,
+        "ran": "UNKNOWN"
+      },
+      "R06": {
+        "consumer": "NO",
+        "currentCommitted": 0,
+        "oldEvidence": "NO_INDEX",
+        "oldPointRows": null,
+        "producerReasonAttached": true,
+        "ran": "UNKNOWN"
+      },
+      "R07": {
+        "consumer": "NO",
+        "currentCommitted": 0,
+        "oldEvidence": "LEGAL_TWO_COMPONENT_ADD_PARENT_REQUIRED",
+        "oldPointRows": 0,
+        "producerReasonAttached": false,
+        "ran": "UNKNOWN"
+      },
+      "R08": {
+        "consumer": "NO",
+        "currentCommitted": 0,
+        "oldEvidence": "INDEX_ONLY",
+        "oldPointRows": null,
+        "producerReasonAttached": false,
+        "ran": "UNKNOWN"
+      },
+      "R09": {
+        "consumer": "NO",
+        "currentCommitted": 0,
+        "oldEvidence": "INDEX_ONLY",
+        "oldPointRows": null,
+        "producerReasonAttached": false,
+        "ran": "UNKNOWN"
+      },
+      "R10": {
+        "consumer": "NO",
+        "currentCommitted": 0,
+        "oldEvidence": "NO_ORIGINAL_RECEIPTS_YET",
+        "oldPointRows": 0,
+        "producerReasonAttached": false,
+        "ran": "UNKNOWN"
+      },
+      "R11": {
+        "consumer": "NOT_APPLICABLE",
+        "currentCommitted": 0,
+        "oldEvidence": "NO_ORIGINAL_RECEIPTS_YET",
+        "oldPointRows": 0,
+        "producerReasonAttached": false,
+        "ran": "UNKNOWN"
+      },
+      "R12": {
+        "consumer": "NO",
+        "currentCommitted": 0,
+        "oldEvidence": "TWO_SAME_TARGET_PARENTS_REQUIRED",
+        "oldPointRows": 0,
+        "producerReasonAttached": false,
+        "ran": "UNKNOWN"
+      },
+      "R13": {
+        "consumer": "NO",
+        "currentCommitted": 0,
+        "oldEvidence": "INDEX_ONLY",
+        "oldPointRows": null,
+        "producerReasonAttached": false,
+        "ran": "UNKNOWN"
+      },
+      "R14": {
+        "consumer": "NOT_APPLICABLE",
+        "currentCommitted": 0,
+        "oldEvidence": "INDEX_ONLY",
+        "oldPointRows": null,
+        "producerReasonAttached": false,
+        "ran": "UNKNOWN"
+      },
+      "R15": {
+        "consumer": "NO",
+        "currentCommitted": 0,
+        "oldEvidence": "INDEX_ONLY",
+        "oldPointRows": null,
+        "producerReasonAttached": false,
+        "ran": "UNKNOWN"
+      },
+      "R16": {
+        "consumer": "NO",
+        "currentCommitted": 0,
+        "oldEvidence": "POINT_ROWS",
+        "oldPointRows": 6,
+        "producerReasonAttached": false,
+        "ran": "UNKNOWN"
+      },
+      "R17": {
+        "consumer": "NO",
+        "currentCommitted": 0,
+        "oldEvidence": "NO_ORIGINAL_RECEIPTS_YET",
+        "oldPointRows": 0,
+        "producerReasonAttached": false,
+        "ran": "UNKNOWN"
+      },
+      "R18": {
+        "consumer": "NOT_APPLICABLE",
+        "currentCommitted": 0,
+        "oldEvidence": "NO_ORIGINAL_RECEIPTS_YET",
+        "oldPointRows": 0,
+        "producerReasonAttached": false,
+        "ran": "UNKNOWN"
+      }
+    },
+    "groupCounts": {
+      "INDEX_ONLY": 8,
+      "LEGAL_TWO_COMPONENT_ADD_PARENT_REQUIRED": 1,
+      "NO_INDEX": 1,
+      "NO_ORIGINAL_RECEIPTS_YET": 4,
+      "POINT_ROWS": 3,
+      "TWO_SAME_TARGET_PARENTS_REQUIRED": 1
+    },
+    "historicalPayloadFacts": {
+      "R02finiteColumnsByBlock": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        0
+      ],
+      "R02nominalCounts": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+      ],
+      "R05edges": 12,
+      "R05nonSamples": 28,
+      "R16cpuRecords": 13,
+      "R16pending": [
+        25680,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "R16positiveCpu": 13,
+      "R16positivePendingMatchingCpu": 2
+    },
+    "legacyLifecycleUnknown": 29,
+    "legacyStored": [
+      "p01_three_scores",
+      "p02_generation_holdout",
+      "p03_evolution_events",
+      "p04_seven_counters",
+      "p05_lineage",
+      "p06_idea_survival",
+      "p07_funnel",
+      "p08_bss",
+      "p09_rolling200",
+      "p10_train_holdout_loss",
+      "p11_eprocess",
+      "p12_mainline_weight",
+      "p13_runtime_health",
+      "p14_atom_scores"
+    ],
+    "snapshotTotalsDisplayedOmitted": {
+      "researchConsumption": [
+        0,
+        0,
+        0
+      ],
+      "researchCurrentActionsR342": [
+        0,
+        0,
+        0
+      ],
+      "researchCurrentHeadsR342": [
+        0,
+        0,
+        0
+      ],
+      "researchFrames": [
+        28,
+        2,
+        26
+      ],
+      "researchMeasures": [
+        538,
+        1,
+        537
+      ],
+      "researchProposals": [
+        0,
+        0,
+        0
+      ],
+      "researchRuns": [
+        32,
+        5,
+        27
+      ]
+    },
+    "tableCurrentSourceNull": 9,
+    "tableReturnedMatchingCurrent": {
+      "T01": [
+        8,
+        32,
+        0
+      ],
+      "T02": [
+        0,
+        0,
+        null
+      ],
+      "T03": [
+        0,
+        0,
+        null
+      ],
+      "T04": [
+        3,
+        3,
+        0
+      ],
+      "T05": [
+        0,
+        0,
+        0
+      ],
+      "T06": [
+        1,
+        1,
+        0
+      ],
+      "T07": [
+        0,
+        0,
+        null
+      ],
+      "T08": [
+        8,
+        24,
+        null
+      ],
+      "T09": [
+        4,
+        4,
+        0
+      ],
+      "T10": [
+        1,
+        1,
+        0
+      ],
+      "T11": [
+        0,
+        0,
+        null
+      ],
+      "T12": [
+        0,
+        0,
+        null
+      ],
+      "T13": [
+        0,
+        0,
+        null
+      ],
+      "T14": [
+        8,
+        20,
+        null
+      ],
+      "T15": [
+        0,
+        0,
+        0
+      ],
+      "T16": [
+        8,
+        4471,
+        null
+      ]
+    }
+  },
+  "scope": "REPORT_AND_HOST_PROJECTIONS_ONLY",
+  "source": {
+    "R02": {
+      "candidateClassifiedPoints": 9,
+      "displayNodes": 0,
+      "displaySamples": 9,
+      "newStatus": "MEASURED_RESEARCH_ONLY",
+      "oldPayloadProjectedCanDraw": true,
+      "usable": true
+    },
+    "R05": {
+      "candidateClassifiedPoints": 0,
+      "displayNodes": 28,
+      "displaySamples": 0,
+      "newStatus": "INSUFFICIENT",
+      "oldPayloadProjectedCanDraw": true,
+      "usable": false
+    },
+    "R07": {
+      "candidateClassifiedPoints": 0,
+      "displayNodes": 0,
+      "displaySamples": 0,
+      "newStatus": "BLOCKED_DEPENDENCY",
+      "oldPayloadProjectedCanDraw": false,
+      "usable": false
+    },
+    "R10": {
+      "candidateClassifiedPoints": 0,
+      "displayNodes": 0,
+      "displaySamples": 0,
+      "newStatus": "INSUFFICIENT",
+      "oldPayloadProjectedCanDraw": false,
+      "usable": false
+    },
+    "R11": {
+      "candidateClassifiedPoints": 0,
+      "displayNodes": 0,
+      "displaySamples": 0,
+      "newStatus": "INSUFFICIENT",
+      "oldPayloadProjectedCanDraw": false,
+      "usable": false
+    },
+    "R12": {
+      "candidateClassifiedPoints": 0,
+      "displayNodes": 0,
+      "displaySamples": 0,
+      "newStatus": "BLOCKED_DEPENDENCY",
+      "oldPayloadProjectedCanDraw": false,
+      "usable": false
+    },
+    "R14same64IssueBucket": {
+      "callCounts": [
+        0,
+        1
+      ],
+      "stampUnchanged": true
+    },
+    "R16": {
+      "candidateClassifiedPoints": 15,
+      "displayNodes": 0,
+      "displaySamples": 6,
+      "newStatus": "MEASURED_RESEARCH_ONLY",
+      "oldPayloadProjectedCanDraw": true,
+      "usable": true
+    },
+    "R18": {
+      "candidateClassifiedPoints": 0,
+      "displayNodes": 0,
+      "displaySamples": 0,
+      "newStatus": "INSUFFICIENT",
+      "oldPayloadProjectedCanDraw": false,
+      "usable": false
+    },
+    "referenceOnlyTest": [
+      true,
+      true,
+      false
+    ],
+    "singleBudgetPoint": {
+      "candidateClassifiedPoints": 2,
+      "newStatus": "MEASURED_RESEARCH_ONLY",
+      "usable": true
+    },
+    "smallCalibration": {
+      "candidateClassifiedPoints": 1,
+      "newStatus": "MEASURED_RESEARCH_ONLY",
+      "usable": true
+    },
+    "weakCountByLength": [
+      0,
+      1,
+      1
+    ]
+  }
+}

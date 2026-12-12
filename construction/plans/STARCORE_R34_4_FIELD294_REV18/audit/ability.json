@@ -1,0 +1,128 @@
+{
+  "distinctNeedRefs": 12,
+  "filesPinned": 5,
+  "legacyReadOnlyConsumptionUnknown": 14,
+  "lifecycle": {
+    "consumed": {
+      "NO": 16,
+      "NOT_APPLICABLE": 32,
+      "UNKNOWN": 101
+    },
+    "effective": {
+      "NOT_APPLICABLE": 32,
+      "NOT_CONSUMED": 16,
+      "UNKNOWN": 101
+    },
+    "implemented": {
+      "YES": 149
+    },
+    "produced": {
+      "NO": 18,
+      "UNKNOWN": 131
+    },
+    "ran": {
+      "UNKNOWN": 149
+    },
+    "status": {
+      "NOT_PASS": 149
+    }
+  },
+  "metadataAgeMs": 343028855,
+  "needRefs": 15,
+  "needs": [
+    {
+      "declarations": 2,
+      "need": "TRAINING_FAMILY_EXECUTION",
+      "objectRefs": [
+        "capabilities:F01",
+        "capabilities:F23"
+      ],
+      "state": "EXISTING_CAPABILITY_BLOCKED"
+    },
+    {
+      "declarations": 2,
+      "need": "TEN_POSITION_TRAINING_SURFACE",
+      "objectRefs": [
+        "capabilities:ATOMNET",
+        "researchCharts:R14"
+      ],
+      "state": "EXISTING_CAPABILITY_DECLARED_RUNTIME_UNVERIFIED"
+    },
+    {
+      "declarations": 2,
+      "need": "RESEARCH_ACTION_CONSUMPTION",
+      "objectRefs": [
+        "researchCharts:R05",
+        "researchCharts:R10",
+        "logicalTables:T15"
+      ],
+      "state": "EXISTING_CAPABILITY_DECLARED_RUNTIME_UNVERIFIED"
+    },
+    {
+      "declarations": 2,
+      "need": "INDEPENDENT_QUALIFICATION",
+      "objectRefs": [
+        "researchCharts:R11",
+        "logicalTables:T13"
+      ],
+      "state": "EXISTING_CAPABILITY_DECLARED_RUNTIME_UNVERIFIED"
+    },
+    {
+      "declarations": 2,
+      "need": "DECISION_SETTLEMENT",
+      "objectRefs": [
+        "researchCharts:R18",
+        "logicalTables:T16"
+      ],
+      "state": "EXISTING_CAPABILITY_DECLARED_RUNTIME_UNVERIFIED"
+    },
+    {
+      "declarations": 2,
+      "need": "TABLE_SOURCE_AUDIT",
+      "objectRefs": [
+        "logicalTables:T01",
+        "logicalTables:T15"
+      ],
+      "state": "EXISTING_CAPABILITY_DECLARED_RUNTIME_UNVERIFIED"
+    },
+    {
+      "declarations": 2,
+      "need": "PERSISTED_FAULT_TRACE",
+      "objectRefs": [
+        "capabilities:ATOMNET",
+        "capabilities:F01"
+      ],
+      "state": "EXISTING_CAPABILITY_DECLARED_RUNTIME_UNVERIFIED"
+    },
+    {
+      "declarations": 2,
+      "need": "CAPABILITY_NEED_DISCOVERY",
+      "objectRefs": [],
+      "state": "EXISTING_CAPABILITY_DECLARED_RUNTIME_UNVERIFIED"
+    }
+  ],
+  "projection": {
+    "actionProjection": "YES/COMMITTED/UNKNOWN/YES/UNKNOWN/NOT_PASS",
+    "fields": [
+      "implemented",
+      "ran",
+      "produced",
+      "consumed",
+      "effective",
+      "status"
+    ],
+    "layerPositiveControl": "YES/COMMITTED/VALUES/YES/YES/PASS",
+    "legacyProducedBranch": "CONSUMPTION_UNKNOWN",
+    "readOnlyProducedBranch": "NO_RECORDED_CONSUMPTION",
+    "readOnlyProjection": "YES/COMMITTED/UNKNOWN/NOT_APPLICABLE/NOT_APPLICABLE/NOT_PASS",
+    "sameInputRows": 149
+  },
+  "readOnlyWithNoOutput": [
+    "R11",
+    "R14",
+    "R18"
+  ],
+  "sameChapterAndUpgrade": true,
+  "scope": "294_ORIGINAL_AND_HOST_PROJECTION_ONLY",
+  "verifiedObjectAndOccurrenceChains": 165
+}

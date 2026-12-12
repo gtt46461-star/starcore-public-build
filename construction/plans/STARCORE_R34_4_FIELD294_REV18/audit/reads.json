@@ -1,0 +1,82 @@
+{
+  "cache": {
+    "original294": {
+      "cacheKeys": 38,
+      "expandedCalls": 39,
+      "names": 22,
+      "redundant": [
+        "business-truth",
+        "diagnosis-stage-ABLATION",
+        "diagnosis-stage-ACTION_SPACE",
+        "diagnosis-stage-CALIBRATION",
+        "diagnosis-stage-CODE_OWNER",
+        "diagnosis-stage-CROSS_POSITION",
+        "diagnosis-stage-DATA",
+        "diagnosis-stage-FAILURE_TREE",
+        "diagnosis-stage-FREQUENCY",
+        "diagnosis-stage-IMPROVEMENT",
+        "diagnosis-stage-LEDGER",
+        "diagnosis-stage-NUMBER_SURFACE",
+        "diagnosis-stage-RANKER",
+        "diagnosis-stage-RUNTIME",
+        "model-analysis",
+        "model-runtime"
+      ],
+      "refused": 6,
+      "saved": 32,
+      "truthStored": 0
+    },
+    "rev17": {
+      "cacheKeys": 23,
+      "expandedCalls": 39,
+      "names": 22,
+      "redundant": [
+        "diagnosis-stage-K3_FUNNEL"
+      ],
+      "refused": 0,
+      "saved": 23,
+      "truthStored": 1
+    },
+    "source296": {
+      "cacheKeys": 23,
+      "expandedCalls": 39,
+      "names": 22,
+      "redundant": [
+        "diagnosis-stage-K3_FUNNEL"
+      ],
+      "refused": 0,
+      "saved": 23,
+      "truthStored": 1
+    },
+    "typeControl": {
+      "cacheKeys": 22,
+      "expandedCalls": 39,
+      "names": 22,
+      "redundant": [],
+      "refused": 0,
+      "saved": 22,
+      "truthStored": 1
+    }
+  },
+  "retryByAttempt": {
+    "018": "1010",
+    "030": "1000"
+  },
+  "scope": "synthetic full call set, truth last, extracted 296 and candidate cache bodies; 294 call sites only",
+  "syntheticNestedStored": 33,
+  "timeouts": [
+    "RSEC-018",
+    "RSEC-030"
+  ],
+  "truthChecks": [
+    "RSEC-305",
+    "RSEC-306",
+    "RSEC-307",
+    "RSEC-309",
+    "RSEC-310",
+    "RSEC-312",
+    "RSEC-313",
+    "RSEC-314",
+    "RSEC-315"
+  ]
+}

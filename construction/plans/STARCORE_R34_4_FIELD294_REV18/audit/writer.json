@@ -1,0 +1,88 @@
+{
+  "faultIndex": {
+    "additionalDistinctProven": 0,
+    "archiveAuditVerified": 2484,
+    "auditLatestDenominator": 11682,
+    "compactBytes": 8388102,
+    "compactVerified": 3214,
+    "lastCursorRank": 2502,
+    "rankMinusVerified": 18,
+    "total": 11685,
+    "unlinkedBytes": 7866,
+    "unlinkedFiles": 3,
+    "unverified": 8471
+  },
+  "java": {
+    "outerRolledBackInner": {
+      "COMMITTED": "INFRA_DEPENDENCY|true|1000",
+      "COMMITTED_DIAGNOSTIC_FAILED": "INFRA_DEPENDENCY|true|1000",
+      "ROLLED_BACK": "INFRA_DEPENDENCY|true|1000",
+      "UNKNOWN": "INFRA_DEPENDENCY|true|1000"
+    },
+    "spooledOnlyDeferred": {
+      "0": false,
+      "23": false,
+      "24": true,
+      "73": true
+    },
+    "typed": {
+      "COMMITTED": "INFRA_COMMITTED_ACK_RECOVERY|true|1000",
+      "COMMITTED_DIAGNOSTIC_FAILED": "INFRA_COMMITTED_ACK_RECOVERY|true|1000",
+      "ROLLED_BACK": "INFRA_QUEUE|true|1000",
+      "UNKNOWN": "INFRA_COMMIT_RESOLUTION_REQUIRED|true|1000"
+    }
+  },
+  "queue": {
+    "attemptCount": 9,
+    "diskCount": 73,
+    "failedCategory": "TEMP_TIMEOUT",
+    "failedOutcome": "ROLLED_BACK",
+    "failedPhase": "SEAL_HOT_QUOTA_OVERFLOW",
+    "failureCount": 8,
+    "historical": "WRITER_SAMPLE_EXPIRED_BEFORE_SNAPSHOT",
+    "lastSuccessfulOutcome": "COMMITTED",
+    "listedEvents": 73,
+    "memoryCount": 0,
+    "observedAgeFieldMs": 0,
+    "readBack": 0,
+    "wallDifferenceToEarliestListedEventMs": 12043444
+  },
+  "recovery": {
+    "matchingReceipts": 2,
+    "originalFailed": 5,
+    "readyAtLatestTaskUpdate": 2,
+    "readyWithoutReceipts": 0,
+    "registeredInputsWithMatchingLength": 4,
+    "remainingMetadataEligible": 3,
+    "simulatedSuccessorEligibleAt999Then1000ms": {
+      "COMMITTED": [
+        false,
+        true
+      ],
+      "COMMITTED_DIAGNOSTIC_FAILED": [
+        false,
+        true
+      ],
+      "ROLLED_BACK": [
+        false,
+        true
+      ],
+      "UNKNOWN": [
+        false,
+        true
+      ]
+    },
+    "successorFeatureCursors": 0,
+    "typedRecoveryIds": 5,
+    "writerSampleAfterFinalFailureMs": 877562223
+  },
+  "scope": "294 handed-off aggregates, source and host probes; no device or binary body verification",
+  "storage": {
+    "currentSnapshotBytes": 6241431552,
+    "previousSnapshotBytes": 19049046016,
+    "previousSnapshots": 4,
+    "totalRegular": 33495139792,
+    "totalSnapshotBytes": 25290477568
+  },
+  "unchangedRelevantSources": 9
+}

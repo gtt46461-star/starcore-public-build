@@ -1,0 +1,40 @@
+{
+  "field": {
+    "affected": 43,
+    "chapters": 12,
+    "checks": 96,
+    "contracts": 96,
+    "externallyReferencedTexts": 8,
+    "metrics": 44,
+    "pages": 4
+  },
+  "oldCatalogAcceptedNewProjectionRejected": [
+    "denominator",
+    "hash",
+    "affected",
+    "health",
+    "catalog",
+    "business",
+    "sourceObservations"
+  ],
+  "regression": {
+    "genericRolesRejected": 825,
+    "keys": {
+      "finalCHECK": 93,
+      "finalMETRIC": 42,
+      "primaryCHECK": 96,
+      "primaryMETRIC": 44
+    },
+    "mismatchedOriginRolesRejected": 825,
+    "positiveShapeOnly": 825,
+    "typedBatches": 10,
+    "weakGenericAcceptedByOldBatches": 10,
+    "wrongRepeatRejected": 10
+  },
+  "scope": "HOST_REPORT_AUDIT_NOT_BUSINESS_ACCEPTANCE",
+  "unchangedSources": [
+    "ReportSemanticVerifierR31.java",
+    "ReportCatalogCP4.java",
+    "strategyv2/CheckMetricCrosswalkR31.java"
+  ]
+}

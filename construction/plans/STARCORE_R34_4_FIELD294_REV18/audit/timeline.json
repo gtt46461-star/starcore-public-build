@@ -1,0 +1,132 @@
+{
+  "claims": [
+    {
+      "acceptMinusStartCreatedMs": -509,
+      "canonicalEvents": 0,
+      "claimCount": 3,
+      "differentOwners": false,
+      "finishedAfterDeadlineWallMs": 24140,
+      "inputFreezes": 0,
+      "recordedStarts": 1,
+      "startBeforeDeadlineWallMs": 51337,
+      "status": "EXPIRED",
+      "superseded": true
+    },
+    {
+      "acceptMinusStartCreatedMs": -96,
+      "canonicalEvents": 0,
+      "claimCount": 1,
+      "differentOwners": false,
+      "finishedAfterDeadlineWallMs": 6843,
+      "inputFreezes": 1,
+      "recordedStarts": 1,
+      "startBeforeDeadlineWallMs": 35533,
+      "status": "EXPIRED",
+      "superseded": true
+    },
+    {
+      "acceptMinusStartCreatedMs": 44706,
+      "canonicalEvents": 0,
+      "claimCount": 2,
+      "differentOwners": true,
+      "finishedAfterDeadlineWallMs": null,
+      "inputFreezes": 1,
+      "recordedStarts": 1,
+      "startBeforeDeadlineWallMs": 52439,
+      "status": "RETRY_WAIT",
+      "superseded": false
+    }
+  ],
+  "controls": {
+    "claimKeyRowsAndDistinctIds": [
+      2,
+      1
+    ],
+    "duplicateReplay": 1,
+    "foreignGameExtendedBounds": true,
+    "oldRowsAndDistinctIds": [
+      1,
+      1
+    ],
+    "sameRequestClaims": 2,
+    "unchangedSourceFiles": 10
+  },
+  "coverage": {
+    "backlogBySource": {
+      "R32_PREDRAW_SUFFIX": 11,
+      "R914_DRAW_HISTORY_BATCH": 8
+    },
+    "closed": 22,
+    "firstLiveDrawMinusProcessStartSampleMs": -184,
+    "lateTerminalMs": 5684,
+    "liveNoPredraw": 3,
+    "liveTaskCreationToTerminalWallMs": [
+      40045,
+      40924,
+      44363
+    ],
+    "observedEffects": 13,
+    "pinAfterReceiptsMs": 44176,
+    "producerHasActivityEvidence": "NOT_OBSERVED_BY_DATABASE_READER",
+    "rangeSlots": 33,
+    "receiptFetchBindings": 15,
+    "receiptFetchDistinctIssues": 11,
+    "receipts": 17,
+    "requestedClosed": 2,
+    "requestedHeadUnobserved": 1,
+    "states": {
+      "HEAD_DRAW_NOT_OBSERVED": 1,
+      "MISSING_DRAW": 10,
+      "OBSERVED": 22
+    }
+  },
+  "scope": "294_RETAINED_RECORDS_AND_SQL_CONTROLS_ONLY",
+  "startup": {
+    "Research": {
+      "baseWaitAttempts": 3,
+      "baseWaitFrames": 6,
+      "baseWaitPayloads": 2,
+      "baseWaitPhases": {
+        "BEFORE_SQL": 2,
+        "WAIT": 1
+      },
+      "frames": 24,
+      "outcomes": {
+        "COMMITTED": 1,
+        "VERIFIED": 3,
+        "WAIT_DEPENDENCY": 2,
+        "WAIT_RESOURCE": 6
+      },
+      "schemaWaitAttempts": 2
+    },
+    "Service": {
+      "baseWaitAttempts": 0,
+      "baseWaitFrames": 0,
+      "baseWaitPayloads": 0,
+      "baseWaitPhases": {
+        "BEFORE_SQL": 0,
+        "WAIT": 0
+      },
+      "frames": 4,
+      "outcomes": {
+        "VERIFIED": 2
+      },
+      "schemaWaitAttempts": 0
+    }
+  },
+  "transport": {
+    "attempts": 25,
+    "ledgerIdMatches": 7,
+    "noMatchInExport": 18,
+    "persistedRoundOutcomes": {
+      "DURABLE_REPLAY": 3,
+      "NEW_COMMIT": 2
+    },
+    "persistedRoundsByLedgerStage": {
+      "HTTP_OK_BODY_RECEIVED": 3,
+      "HTTP_PAYLOAD_ACCEPTED": 2
+    },
+    "persistedUniqueIssues": 3,
+    "rounds": 23
+  }
+}

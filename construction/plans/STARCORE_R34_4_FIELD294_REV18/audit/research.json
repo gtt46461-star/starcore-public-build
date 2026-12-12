@@ -1,0 +1,118 @@
+{
+  "identicalSources": {
+    "ResearchPipelineStatusR76.java": "c03f4bc67e359ab372f10b03d6eb917220a88277293d8e69af8d2cdab4e8e096",
+    "r952/CandidateCompilerR952.java": "200c062dae290825d78cf32db3a7a7c76c93b2b71bb86d5857212130de3d7d2f",
+    "r952/CandidateSandboxR952.java": "cd94362012de015aa40b1c1c32bde0e74e08b2c57605cefaf863c98fbd2a8da6",
+    "r952/ResearchDirectorR952.java": "1e330f4184950be9c7f879698c36a43040b708a7c34116c9c97b6fca6458cda4",
+    "r952/TrainingRecoveryR343.java": "b3d418bebf37e091b9f0bb4004abd69f881e382bc53c1643064c5039ed02aded"
+  },
+  "links": {
+    "candidates": 1,
+    "captureReferencesToPriorPayload": 49,
+    "captureVersionLag": {
+      "0": 50
+    },
+    "distinctPayloadsRecaptured": 34,
+    "inLatestThree": 0,
+    "legacyNumericUpdates": 44,
+    "payloadsWithoutRetainedRecapture": 10,
+    "pendingWithCleanDraw": 1,
+    "sealedEvaluations": 0,
+    "trainLabels": 48,
+    "trainingParentMinusCapturedVersion": {
+      "0": 26,
+      "1": 15,
+      "2": 3
+    },
+    "unresolvedOnCompletedIssue": 2,
+    "withoutProofError": 1
+  },
+  "numeric": {
+    "allStepsWithin1eMinus12": true,
+    "exactGradientPayloads": 43,
+    "exactModelHashes": 50,
+    "exactlyEqualParameters": 7830,
+    "hitToMiss": 1,
+    "masks": 50,
+    "masksChangedVsInitial": 31,
+    "missToHit": 3,
+    "parametersCompared": 7832,
+    "settledChanged": 30,
+    "settledHitRecorded": 15,
+    "settledHitWithInitial": 13,
+    "stepsWithin1eMinus12": 44
+  },
+  "scope": "294_CASE_RETAINED_DEVELOPMENT_ONLY",
+  "status": {
+    "activeByReceipt": {
+      "FAILED_TERMINAL": 3,
+      "PENDING": 1,
+      "WAIT_INPUT": 1
+    },
+    "candidateJourneys": {
+      "FREQUENCY": {
+        "action": "WAIT_FUTURE",
+        "activeProgress": null,
+        "candidate": "NURSERY",
+        "hasActiveFeatureReceipt": false,
+        "originalProgress": null,
+        "recovered": true,
+        "status": "WAIT_INPUT"
+      },
+      "MARKOV": {
+        "action": "WAIT_FUTURE",
+        "activeProgress": null,
+        "candidate": "NURSERY",
+        "hasActiveFeatureReceipt": false,
+        "originalProgress": 128,
+        "recovered": true,
+        "status": "PENDING"
+      },
+      "RULE": {
+        "action": "REJECTED",
+        "activeProgress": 884,
+        "candidate": "QUARANTINED",
+        "hasActiveFeatureReceipt": true,
+        "originalProgress": 884,
+        "recovered": false,
+        "status": "FAILED_TERMINAL"
+      },
+      "STATISTICAL": {
+        "action": "REJECTED",
+        "activeProgress": 64,
+        "candidate": "QUARANTINED",
+        "hasActiveFeatureReceipt": true,
+        "originalProgress": 64,
+        "recovered": false,
+        "status": "FAILED_TERMINAL"
+      },
+      "TRANSITION": {
+        "action": "REJECTED",
+        "activeProgress": 24,
+        "candidate": "QUARANTINED",
+        "hasActiveFeatureReceipt": true,
+        "originalProgress": 24,
+        "recovered": false,
+        "status": "FAILED_TERMINAL"
+      }
+    },
+    "effectiveCursors": 3,
+    "exportedInputBoundaryRows": null,
+    "inputFiles": 4,
+    "inventoriedBoundaryRows": 7,
+    "originalCursors": 4,
+    "originalR76TaskStatuses": {
+      "FAILED_TERMINAL": 5
+    },
+    "rejectedReceiptControls": 10,
+    "replayAllRetainedPredraw": {
+      "missingDelivery": 2,
+      "retiredAmongWaiting": 4,
+      "wouldShowWaiting": 4
+    },
+    "unregisteredProposals": [
+      "OMISSION",
+      "REGIME"
+    ]
+  }
+}
