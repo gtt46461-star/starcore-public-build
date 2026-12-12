@@ -129,17 +129,40 @@ public class AtomInputR24Test {
         }
         assertEquals(10,a.trainer.onlineSteps);assertEquals(issue,a.completeIssue);
         assertArrayEquals(a.trainer.net.forward(rows.get(1).x,null).pClass,b.trainer.net.forward(rows.get(1).x,null).pClass,0);
+        String complete=checkpoint(a),resumed=checkpoint(b);
+        assertEquals(complete,resumed);
+        System.out.println("R24_REVIEW continuous "+complete+" "+HashingSU1.bytes(a.trainer.net.encode()));
+        System.out.println("R24_REVIEW resumed "+resumed+" "+HashingSU1.bytes(b.trainer.net.encode()));
         System.out.println("R24_INTERRUPTION train="+a.step+" online="+a.trainer.onlineSteps+" completed="+a.completeIssue+
             " hash="+HashingSU1.bytes(a.trainer.net.encode())+" TEST_ONLY");
     }
-    static void checkRejects(AtomNetSessionR30 s,AtomNetTrainerR27.Sample sample,String issue,long o,int p,String key){
+    // Normalize only two observational wall counters on a decoded copy.
+    // Rejected operations below must preserve even those counters byte for byte.
+    static String checkpoint(AtomNetSessionR30 session){
+        AtomNetSessionR30 copy=restart(session);copy.materializeMs=0;copy.trainingMs=0;
+        return HashingSU1.bytes(copy.encode());
+    }
+    static void reject(AtomNetSessionR30 s,String id,String reason,Runnable call,int position){
         byte[] before=s.encode();
-        assertThrows(IllegalStateException.class,()->s.online(sample,issue,o-1,p,key));
-        if(p>1){
-            assertThrows(IllegalStateException.class,()->s.online(sample,issue,o+1,p,key));
-            assertThrows(IllegalStateException.class,()->s.online(sample,issue,o,p-1,key));
-            assertThrows(IllegalStateException.class,()->s.online(sample,issue,o,p,StatsR27.sha256("other")));
+        IllegalStateException failure=assertThrows(IllegalStateException.class,call::run);
+        assertEquals(reason,failure.getMessage());assertArrayEquals(before,s.encode());
+        if(position==2)System.out.println("R24_REVIEW "+id+" "+checkpoint(s)+" "+HashingSU1.bytes(s.trainer.net.encode()));
+    }
+    static void checkRejects(AtomNetSessionR30 s,AtomNetTrainerR27.Sample sample,String issue,long o,int p,String key){
+        reject(s,"rewind","R22_ATOMNET_ORDINAL_MISMATCH",()->s.online(sample,issue,o-1,p,key),p);
+        if(p<10){
+            AtomNetTrainerR27.Sample future=new AtomNetTrainerR27.Sample(sample.x,sample.y,sample.cls,
+                    AtomNetSessionR30.eventKey(issue,p+1));
+            reject(s,"reordered","R30_POSITION_CURSOR",()->s.online(future,issue,o,p+1,key),p);
         }
-        assertArrayEquals(before,s.encode());
+        if(p>1){
+            // A different ordinal with an otherwise correct next position is a distinct fault.
+            reject(s,"ordinalWithinIssue","R22_ATOMNET_ORDINAL_MISMATCH",()->s.online(sample,issue,o+1,p,key),0);
+            AtomNetTrainerR27.Sample prior=new AtomNetTrainerR27.Sample(sample.x,sample.y,sample.cls,
+                    AtomNetSessionR30.eventKey(issue,p-1));
+            reject(s,"repeatedPosition","R30_POSITION_CURSOR",()->s.online(prior,issue,o,p-1,key),p);
+            reject(s,"changedInput","R341_ATOMNET_TEN_POSITION_INPUT_MISMATCH",
+                    ()->s.online(sample,issue,o,p,StatsR27.sha256("other")),p);
+        }
     }
 }

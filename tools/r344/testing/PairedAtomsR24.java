@@ -125,6 +125,8 @@ public final class PairedAtomsR24 {
         StringBuilder calendar=new StringBuilder();
         int reopens=0,newReads=0,flips=0,scored=0,calN=0,updates=0,settled=0;
         String priorHash="";
+        long[] reopenNs=new long[5];int[] readbacks=new int[5];
+        String[] evidence={"","","","",""},firstModel=new String[5],lastModel=new String[5];
         double[] uniform={.1,.1,.1,.1,.1,.1,.1,.1,.1,.1};
         for(int r=cut;r<p.rows();r++){
             Row row=grid.get(r);
@@ -142,6 +144,26 @@ public final class PairedAtomsR24 {
             AtomReliabilityR24.Position[][] predictions=new AtomReliabilityR24.Position[5][10];
             int[] choices=new int[5];
             for(int branch=0;branch<5;branch++){
+                // Verify optimizer bytes and the probabilities actually consumed
+                // after reopening, separately from the timed inference.
+                if(networks[branch]!=null){
+                    long start=System.nanoTime();
+                    byte[] currentBytes=networks[branch].encode();
+                    String hash=HashingSU1.bytes(currentBytes);
+                    if(firstModel[branch]==null)firstModel[branch]=hash;
+                    lastModel[branch]=hash;
+                    if(branch==1)require(firstModel[branch].equals(hash));
+                    if(settled==0||settled%137==1||r==p.rows()-1){
+                        AtomNetR27 back=AtomNetR27.decode(currentBytes);
+                        require(Arrays.equals(back.encode(),currentBytes));
+                        for(int j=0;j<10;j++){
+                            AtomNetR27.Out x=back.forward(row.labels[j].x,null),y=networks[branch].forward(row.labels[j].x,null);
+                            require(Double.doubleToLongBits(x.pHit)==Double.doubleToLongBits(y.pHit)&&Arrays.equals(x.pClass,y.pClass));
+                        }
+                        networks[branch]=back;readbacks[branch]++;
+                    }
+                    reopenNs[branch]+=System.nanoTime()-start;
+                }
                 t=System.nanoTime();
                 for(int j=0;j<10;j++){
                     AtomNetR27.Out out=branch==0?null:networks[branch].forward(row.labels[j].x,null);
@@ -151,6 +173,10 @@ public final class PairedAtomsR24 {
                 choices[branch]=(branch==0||branch==3)?(int)Math.floorMod(ord,10L):
                         AtomReliabilityR24.choose(predictions[branch]);
                 totalNs[branch]+=System.nanoTime()-t;
+                int at=choices[branch];AtomReliabilityR24.Position selected=predictions[branch][at];
+                String identity=branch==0?"ROLLING_FREQUENCY":lastModel[branch];
+                int mask=branch==0||branch==3?selected.frequencyK3:selected.rankedK3;
+                evidence[branch]=HashingSU1.fields("R24_MODEL_USE",evidence[branch],identity,p.clock(r),""+at,""+mask);
             }
             // Only now disclose the label, once all predictions and positions are fixed.
             for(int branch=0;branch<5;branch++){
@@ -203,6 +229,8 @@ public final class PairedAtomsR24 {
             Map<String,Object> m=new TreeMap<>();
             m.put("positions",10);m.put("historicalTrainingSteps",b==0?0:b==3?binary.step:live.step);
             m.put("elapsedTrainingMs",trainNs[b]/1000000);m.put("elapsedCompareMs",totalNs[b]/1000000);
+            m.put("firstConsumed",firstModel[b]);m.put("lastConsumed",lastModel[b]);
+            m.put("modelReadback",evidence[b]);m.put("reopenedModels",readbacks[b]);m.put("verificationNs",reopenNs[b]);
             m.put("postUpdates",b<2?0:updates);m.put("withNewLabels",b<3?0:updates);m.put("failures",0);
             for(int j=0;j<12;j++)m.put(j==11?"chosen":j==10?"rotation":"position"+(j+1),scores[b][j].out(b==0||b==3));
             summary.put(names[b],m);
