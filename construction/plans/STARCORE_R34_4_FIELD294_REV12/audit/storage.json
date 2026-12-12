@@ -1,0 +1,61 @@
+{
+  "S01": {
+    "model": {
+      "valid": "active",
+      "missing_pointer": "idle",
+      "missing_pointer_and_ack": "idle",
+      "intent_only": "fifo"
+    }
+  },
+  "S02": {
+    "verified_candidate": null,
+    "pruned_control": "draw",
+    "field294": {
+      "expired_verified_draws": 12,
+      "members": 1536,
+      "hot_rows": 5000,
+      "overlap": 0,
+      "file_bytes": 1058460,
+      "time": 1796534868401
+    }
+  },
+  "S03": {
+    "first_page_rowids": [
+      1,
+      128
+    ],
+    "metadata_present": [
+      false,
+      true
+    ],
+    "control_next_rowid": 129,
+    "expiry_head": [
+      "A",
+      "A",
+      "A"
+    ],
+    "control_expiry": "B"
+  },
+  "S04": {
+    "now": 21,
+    "due": 60020,
+    "admitted": true,
+    "flag_sites": 4
+  },
+  "S05": {
+    "rows_delta": 0,
+    "insert_delete": [
+      5000,
+      0
+    ],
+    "due": "0",
+    "field294": {
+      "rows": 9412,
+      "events": [
+        5330,
+        0
+      ],
+      "triggers_matched": true
+    }
+  }
+}

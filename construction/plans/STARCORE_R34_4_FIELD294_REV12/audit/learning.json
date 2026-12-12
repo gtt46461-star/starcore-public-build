@@ -1,0 +1,49 @@
+{
+  "L01": {
+    "page_3_times": [
+      "w1",
+      "w2",
+      "w3",
+      "w4"
+    ],
+    "ready_in_5": [
+      "w5"
+    ],
+    "ready_in_page": []
+  },
+  "L02": {
+    "obs_ack_findings_hold_mutate_lateEvidence": [
+      120,
+      120,
+      4,
+      4,
+      0,
+      0
+    ],
+    "residual_ece_triggers120": "0.19999999999999996,0.1833333333333332,2"
+  },
+  "L03": {
+    "max_n": 1,
+    "n_jointMiss_residualCorr_featureOverlap": "100,0.0,-1.0,0.0",
+    "next": [
+      "P17",
+      100
+    ],
+    "peers": 16
+  },
+  "L04": {
+    "CREATE_ast_prefix_error": "JSON_NUMBER",
+    "CREATE_json": "true"
+  },
+  "L05": {
+    "after_three_later_sources": 3,
+    "before": 0,
+    "bounded_source_only": 0
+  },
+  "L06": {
+    "eligible_ack": 120,
+    "obs_when_closed": 120,
+    "obs_with_HOLD": 0,
+    "obs_without_hot_ack": 0
+  }
+}

@@ -1,0 +1,444 @@
+{
+  "phone": {
+    "failed_rounds_with_prior_durable_same_payload": 15,
+    "failed_stages": {
+      "body_to_bound": {
+        "max": 4093,
+        "min": 4016,
+        "sum": 64476
+      },
+      "bound_to_write": {
+        "max": 8,
+        "min": 0,
+        "sum": 41
+      },
+      "duration": {
+        "max": 6833,
+        "min": 6527,
+        "sum": 105160
+      },
+      "wake_to_body": {
+        "max": 565,
+        "min": 250,
+        "sum": 4541
+      },
+      "write_to_end": {
+        "max": 2321,
+        "min": 2250,
+        "sum": 36102
+      }
+    },
+    "groups_of_single_attempts": [
+      {
+        "outcomes": {
+          "DURABLE_REPLAY": 2,
+          "FAILED": 5,
+          "NEW_COMMIT": 1
+        },
+        "readback_issues": [
+          "202612060325"
+        ],
+        "sequences": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      {
+        "outcomes": {
+          "FAILED": 6,
+          "NEW_COMMIT": 1
+        },
+        "readback_issues": [
+          "202612060326"
+        ],
+        "sequences": [
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
+      },
+      {
+        "outcomes": {
+          "DURABLE_REPLAY": 1,
+          "FAILED": 5
+        },
+        "readback_issues": [
+          "202612060327"
+        ],
+        "sequences": [
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ]
+      }
+    ],
+    "ingest_failures": 16,
+    "requests": [
+      {
+        "attempts": 2,
+        "status": "RETRY_WAIT",
+        "target": "202612060328",
+        "time_to_guard_at_events": [
+          [
+            "REQUESTED",
+            47930
+          ],
+          [
+            "STARTED",
+            47439
+          ],
+          [
+            "HISTORY_BOUND",
+            47089
+          ]
+        ],
+        "time_to_guard_at_request": 48157
+      },
+      {
+        "attempts": 1,
+        "status": "EXPIRED",
+        "target": "202612060327",
+        "time_to_guard_at_events": [
+          [
+            "REQUESTED",
+            30645
+          ],
+          [
+            "STARTED",
+            30533
+          ],
+          [
+            "HISTORY_BOUND",
+            30427
+          ]
+        ],
+        "time_to_guard_at_request": 30860
+      },
+      {
+        "attempts": 3,
+        "status": "EXPIRED",
+        "target": "202612060326",
+        "time_to_guard_at_events": [
+          [
+            "REQUESTED",
+            46864
+          ],
+          [
+            "STARTED",
+            46337
+          ]
+        ],
+        "time_to_guard_at_request": 47106
+      }
+    ],
+    "rounds": [
+      {
+        "body_to_bound": 413,
+        "bound_to_write": 4,
+        "codes": [
+          200
+        ],
+        "duration": 3135,
+        "outcome": "DRAW_INGEST_RETURNED",
+        "seq": 1,
+        "wake_to_body": 730,
+        "write_to_end": 1988
+      },
+      {
+        "body_to_bound": 4016,
+        "bound_to_write": 0,
+        "codes": [
+          200
+        ],
+        "duration": 6833,
+        "outcome": "FETCH_ROUND_FAILED",
+        "seq": 2,
+        "wake_to_body": 565,
+        "write_to_end": 2252
+      },
+      {
+        "body_to_bound": 4032,
+        "bound_to_write": 7,
+        "codes": [
+          200
+        ],
+        "duration": 6575,
+        "outcome": "FETCH_ROUND_FAILED",
+        "seq": 3,
+        "wake_to_body": 284,
+        "write_to_end": 2252
+      },
+      {
+        "body_to_bound": 4019,
+        "bound_to_write": 0,
+        "codes": [
+          200
+        ],
+        "duration": 6554,
+        "outcome": "FETCH_ROUND_FAILED",
+        "seq": 4,
+        "wake_to_body": 284,
+        "write_to_end": 2251
+      },
+      {
+        "body_to_bound": 4024,
+        "bound_to_write": 1,
+        "codes": [
+          200
+        ],
+        "duration": 6533,
+        "outcome": "FETCH_ROUND_FAILED",
+        "seq": 5,
+        "wake_to_body": 256,
+        "write_to_end": 2252
+      },
+      {
+        "body_to_bound": 4036,
+        "bound_to_write": 4,
+        "codes": [
+          200
+        ],
+        "duration": 6548,
+        "outcome": "FETCH_ROUND_FAILED",
+        "seq": 6,
+        "wake_to_body": 256,
+        "write_to_end": 2252
+      },
+      {
+        "body_to_bound": 4020,
+        "bound_to_write": 1,
+        "codes": [
+          200
+        ],
+        "duration": 9532,
+        "outcome": "DRAW_INGEST_RETURNED",
+        "seq": 7,
+        "wake_to_body": 248,
+        "write_to_end": 5263
+      },
+      {
+        "body_to_bound": 4017,
+        "bound_to_write": 4,
+        "codes": [
+          200
+        ],
+        "duration": 7777,
+        "outcome": "DRAW_INGEST_RETURNED",
+        "seq": 8,
+        "wake_to_body": 261,
+        "write_to_end": 3495
+      },
+      {
+        "codes": [
+          200,
+          0
+        ],
+        "duration": 10403,
+        "outcome": "HTTP_TOTAL_DEADLINE",
+        "seq": 9
+      },
+      {
+        "body_to_bound": 4093,
+        "bound_to_write": 8,
+        "codes": [
+          200
+        ],
+        "duration": 6684,
+        "outcome": "FETCH_ROUND_FAILED",
+        "seq": 10,
+        "wake_to_body": 262,
+        "write_to_end": 2321
+      },
+      {
+        "body_to_bound": 4032,
+        "bound_to_write": 1,
+        "codes": [
+          200
+        ],
+        "duration": 7788,
+        "outcome": "DRAW_INGEST_RETURNED",
+        "seq": 11,
+        "wake_to_body": 278,
+        "write_to_end": 3477
+      },
+      {
+        "body_to_bound": 4026,
+        "bound_to_write": 3,
+        "codes": [
+          200
+        ],
+        "duration": 6556,
+        "outcome": "FETCH_ROUND_FAILED",
+        "seq": 12,
+        "wake_to_body": 275,
+        "write_to_end": 2252
+      },
+      {
+        "body_to_bound": 4023,
+        "bound_to_write": 3,
+        "codes": [
+          200
+        ],
+        "duration": 6529,
+        "outcome": "FETCH_ROUND_FAILED",
+        "seq": 13,
+        "wake_to_body": 250,
+        "write_to_end": 2253
+      },
+      {
+        "body_to_bound": 4030,
+        "bound_to_write": 2,
+        "codes": [
+          200
+        ],
+        "duration": 6550,
+        "outcome": "FETCH_ROUND_FAILED",
+        "seq": 14,
+        "wake_to_body": 266,
+        "write_to_end": 2252
+      },
+      {
+        "body_to_bound": 4024,
+        "bound_to_write": 2,
+        "codes": [
+          200
+        ],
+        "duration": 6540,
+        "outcome": "FETCH_ROUND_FAILED",
+        "seq": 15,
+        "wake_to_body": 262,
+        "write_to_end": 2252
+      },
+      {
+        "body_to_bound": 4020,
+        "bound_to_write": 1,
+        "codes": [
+          200
+        ],
+        "duration": 6533,
+        "outcome": "FETCH_ROUND_FAILED",
+        "seq": 16,
+        "wake_to_body": 260,
+        "write_to_end": 2252
+      },
+      {
+        "codes": [
+          200,
+          200
+        ],
+        "duration": 7287,
+        "outcome": "HTTP_TOTAL_DEADLINE",
+        "seq": 17
+      },
+      {
+        "body_to_bound": 442,
+        "bound_to_write": 1,
+        "codes": [
+          200
+        ],
+        "duration": 1736,
+        "outcome": "DRAW_INGEST_RETURNED",
+        "seq": 18,
+        "wake_to_body": 248,
+        "write_to_end": 1045
+      },
+      {
+        "body_to_bound": 4020,
+        "bound_to_write": 1,
+        "codes": [
+          200
+        ],
+        "duration": 6527,
+        "outcome": "FETCH_ROUND_FAILED",
+        "seq": 19,
+        "wake_to_body": 254,
+        "write_to_end": 2252
+      },
+      {
+        "body_to_bound": 4029,
+        "bound_to_write": 3,
+        "codes": [
+          200
+        ],
+        "duration": 6547,
+        "outcome": "FETCH_ROUND_FAILED",
+        "seq": 20,
+        "wake_to_body": 262,
+        "write_to_end": 2253
+      },
+      {
+        "body_to_bound": 4035,
+        "bound_to_write": 1,
+        "codes": [
+          200
+        ],
+        "duration": 6550,
+        "outcome": "FETCH_ROUND_FAILED",
+        "seq": 21,
+        "wake_to_body": 264,
+        "write_to_end": 2250
+      },
+      {
+        "body_to_bound": 4023,
+        "bound_to_write": 2,
+        "codes": [
+          200
+        ],
+        "duration": 6537,
+        "outcome": "FETCH_ROUND_FAILED",
+        "seq": 22,
+        "wake_to_body": 258,
+        "write_to_end": 2254
+      },
+      {
+        "body_to_bound": 4026,
+        "bound_to_write": 3,
+        "codes": [
+          200
+        ],
+        "duration": 6564,
+        "outcome": "FETCH_ROUND_FAILED",
+        "seq": 23,
+        "wake_to_body": 283,
+        "write_to_end": 2252
+      }
+    ]
+  },
+  "role_components": [
+    "BACKFILL->BACKFILL",
+    "LIVE->LIVE",
+    "LIVE->BACKFILL",
+    "LIVE->LIVE",
+    "UNKNOWN"
+  ],
+  "seed_condition": {
+    "boundary_pair_retained": false,
+    "import_flags": false,
+    "ordinal_breaks": [
+      316,
+      24,
+      1579,
+      2224,
+      2,
+      306
+    ],
+    "tail": [
+      5000,
+      "202603051407",
+      "202603110295"
+    ]
+  }
+}

@@ -1,0 +1,2206 @@
+[
+  {
+    "id": "S01",
+    "title": "菜单找得到未完成任务，服务却无法继续",
+    "wave": "W01",
+    "owner": "A02",
+    "readback": [
+      "A04",
+      "A30"
+    ],
+    "evidence": "状态模型",
+    "section": "storage.md#s01",
+    "baseline": "OPEN_FOR_REPAIR_OR_CONDITIONAL_TEST",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
+        "first": 384,
+        "last": 385,
+        "blob": "a4773196c9ddef58660be25f1d88ea3bea73d79f",
+        "range_sha256": "be0c55d171812e1f5abcee964898f5ff5c4d4030b911c722595a40cf28dc67e3"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java",
+        "first": 170,
+        "last": 183,
+        "blob": "78a0e3f20b711b304b26db186a7ada333bc2358e",
+        "range_sha256": "574462576826d6674cff4b7cbc0934f79ed89c2555f29cbc155ea6252321abbd"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/CompleteReportFileR927.java",
+        "first": 82,
+        "last": 92,
+        "blob": "613951bfbfacc87703bacb1fbb2ab6b0703f24b8",
+        "range_sha256": "8c2982be0369fef7fa87f02dedfbff6eb9456d3e73f6a19c860d89b3ba0c5fc7"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java",
+        "first": 388,
+        "last": 435,
+        "blob": "78a0e3f20b711b304b26db186a7ada333bc2358e",
+        "range_sha256": "9ecf2bc83b2a0cd87633d2db66659e3b2647917ec0199c9bf1833e54bf6f9f79"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
+        "first": 308,
+        "last": 313,
+        "blob": "a4773196c9ddef58660be25f1d88ea3bea73d79f",
+        "range_sha256": "eae78341f3cdfa75977f2e8a357377383826b669fb515c793a1546347ad0cfb4"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
+        "first": 340,
+        "last": 343,
+        "blob": "a4773196c9ddef58660be25f1d88ea3bea73d79f",
+        "range_sha256": "1bd9c5eb35fec55efda774250091c72b0367ed138c978797209c09b1e9d23e66"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ReportRequestQueueCP12.java",
+        "first": 31,
+        "last": 44,
+        "blob": "8cc232fd2c102920a2920aa36519e4b1f8561f0a",
+        "range_sha256": "705733ab4628a24d17a317cdd75a116bcbe24b89832987d8b3639c5c7b3ce632"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java",
+        "first": 298,
+        "last": 310,
+        "blob": "78a0e3f20b711b304b26db186a7ada333bc2358e",
+        "range_sha256": "690441758b95f9c449638955dfacb00b991862fef560c1fb248002a20970a747"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
+        "first": 360,
+        "last": 375,
+        "blob": "a4773196c9ddef58660be25f1d88ea3bea73d79f",
+        "range_sha256": "94cc211d7eb6033a0c88b8815787efb25cde5e34ebab2198c6076c08471a4ca9"
+      }
+    ]
+  },
+  {
+    "id": "L06",
+    "title": "观察仍被占用，证明它已处理的确认记录却可先归档",
+    "wave": "W02",
+    "owner": "A05",
+    "readback": [
+      "A19",
+      "A21"
+    ],
+    "evidence": "原归档条件与夹具",
+    "section": "learning.md#l06",
+    "baseline": "OPEN_FOR_REPAIR_OR_CONDITIONAL_TEST",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java",
+        "first": 44,
+        "last": 44,
+        "blob": "12014f5ed6a75075c94c2b767582f5bfb41f8054",
+        "range_sha256": "7a6b53cbe466b383bf9d01e96229f73d78ac6c97c4b172d7bb287382955c2f20"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java",
+        "first": 122,
+        "last": 122,
+        "blob": "12014f5ed6a75075c94c2b767582f5bfb41f8054",
+        "range_sha256": "638b15b283bcc2950a1fdbff6fa9b8e82f97bfba52b8772a5ea0328b1698dcaa"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ResearchFeedbackCP12.java",
+        "first": 229,
+        "last": 229,
+        "blob": "7b7b3547c0121cf8732f7831642b0979388fd6af",
+        "range_sha256": "7c438ea8a1ae7f5467b195eb8a4dd26f52ea8153b1634d6f988819d233dfcbea"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ResearchFeedbackCP12.java",
+        "first": 273,
+        "last": 273,
+        "blob": "7b7b3547c0121cf8732f7831642b0979388fd6af",
+        "range_sha256": "7c2eb5683b05559d3c12025271180f30de1c68bedf6cf2a4518eff7735cc61ec"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/RetentionTableRegistryCP12.java",
+        "first": 175,
+        "last": 175,
+        "blob": "fee0c57a79aa796f0ae2277ff03b6bd02017925f",
+        "range_sha256": "b05f1e9200ba3d065002d530549903ecdd9bba46dc80a850cd827f658d3722e7"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/RetentionTableRegistryCP12.java",
+        "first": 206,
+        "last": 206,
+        "blob": "fee0c57a79aa796f0ae2277ff03b6bd02017925f",
+        "range_sha256": "05789a76346d5a0a4901ffefdb11001a706807f73ff390fd52f8a073d106fb60"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/RetentionTableRegistryCP12.java",
+        "first": 418,
+        "last": 418,
+        "blob": "fee0c57a79aa796f0ae2277ff03b6bd02017925f",
+        "range_sha256": "887258d6de73d7019a2764a58bf659a2e7770a7644a4ec01ae9329b20d4d0bc9"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java",
+        "first": 132,
+        "last": 150,
+        "blob": "d9c7c5106f1deb3681347b14651196b739e7a414",
+        "range_sha256": "90f703acc9959da3c14030e0ec79bb72e5786a23b39245e565c2dff6887168ae"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java",
+        "first": 163,
+        "last": 185,
+        "blob": "d9c7c5106f1deb3681347b14651196b739e7a414",
+        "range_sha256": "861a28ea5b4a2e155a10a413bcfdaf16a2ad6ee37e4db0833a6b8cbad7b9de90"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java",
+        "first": 253,
+        "last": 257,
+        "blob": "d9c7c5106f1deb3681347b14651196b739e7a414",
+        "range_sha256": "1bbdae0c55c9d7eb9344b1b35f8dab783ccdd27805985671afeefce26b7976ec"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java",
+        "first": 641,
+        "last": 643,
+        "blob": "d9c7c5106f1deb3681347b14651196b739e7a414",
+        "range_sha256": "ab2d9532e2844315aabb25a1be9b4ed985e0dbfdc4cba3bb89933c25d3f7a708"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/RetentionTableRegistryCP12.java",
+        "first": 416,
+        "last": 416,
+        "blob": "fee0c57a79aa796f0ae2277ff03b6bd02017925f",
+        "range_sha256": "748fd59d21b49fa7d002cfaa2163712a8a8694adcb8d34577fe9aa9ea3bf3c4b"
+      }
+    ]
+  },
+  {
+    "id": "S02",
+    "title": "热开奖移出后旧归档未重新评估",
+    "wave": "W02",
+    "owner": "A05",
+    "readback": [
+      "A04",
+      "A14"
+    ],
+    "evidence": "原报告和 SQL",
+    "section": "storage.md#s02",
+    "baseline": "OPEN_FOR_REPAIR_OR_CONDITIONAL_TEST",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java",
+        "first": 169,
+        "last": 178,
+        "blob": "d9c7c5106f1deb3681347b14651196b739e7a414",
+        "range_sha256": "00b602ecd5e08367eba9ae6be1d928422067a66ca13d6db247f49f12fec921b9"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/RetentionTableRegistryCP12.java",
+        "first": 62,
+        "last": 62,
+        "blob": "fee0c57a79aa796f0ae2277ff03b6bd02017925f",
+        "range_sha256": "675a0ee01fcbad6dba5945399201d55f0e6f4b4ffcf944bdd5600e5a2a3a1bf4"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
+        "first": 2413,
+        "last": 2413,
+        "blob": "037fdc0ee083200b4cbed681f0cc9bc618a58042",
+        "range_sha256": "86474e3a8a8994f00e889b051d21a4f83821a2fc0340b3d28efa41ce3461ab36"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java",
+        "first": 649,
+        "last": 670,
+        "blob": "d9c7c5106f1deb3681347b14651196b739e7a414",
+        "range_sha256": "cbd0278a21d19bdca155633029cf7c8442bce9f364357dc090f48e63643ea0e5"
+      }
+    ]
+  },
+  {
+    "id": "S03",
+    "title": "首期缺回放原件时后续 K3 归档和过期回收都可能停在队首",
+    "wave": "W02",
+    "owner": "A05",
+    "readback": [
+      "A06",
+      "A15"
+    ],
+    "evidence": "SQL 和隔离模型",
+    "section": "storage.md#s03",
+    "baseline": "OPEN_FOR_REPAIR_OR_CONDITIONAL_TEST",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/RetentionTableRegistryCP12.java",
+        "first": 336,
+        "last": 336,
+        "blob": "fee0c57a79aa796f0ae2277ff03b6bd02017925f",
+        "range_sha256": "91c514ec807d1fc991363e877d2fe4c1fb3f7c7f20717de2971883e91d0157d3"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/RetentionTableRegistryCP12.java",
+        "first": 343,
+        "last": 343,
+        "blob": "fee0c57a79aa796f0ae2277ff03b6bd02017925f",
+        "range_sha256": "d47ff0df5df6308b224aa2b5c1e8f4a7230898c789686c5666339e9ccff38213"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java",
+        "first": 132,
+        "last": 154,
+        "blob": "d9c7c5106f1deb3681347b14651196b739e7a414",
+        "range_sha256": "0943be011c33936d68acb2ac9a88d19b15e92f74b61c208d4104d969ddf985c4"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java",
+        "first": 183,
+        "last": 208,
+        "blob": "d9c7c5106f1deb3681347b14651196b739e7a414",
+        "range_sha256": "8c49aad3165b4a619f326db488760c4e43492fbcd840dd8cbb4da7d49d6db150"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceWriterR36.java",
+        "first": 925,
+        "last": 940,
+        "blob": "069ff8a9019de2bc80529978df8ea79e87e22d80",
+        "range_sha256": "4c3fe7304c76a99d8b5c0b97bf401069da26ac4c8dfbeb9b6cc7586d3c3c08c3"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java",
+        "first": 516,
+        "last": 516,
+        "blob": "d9c7c5106f1deb3681347b14651196b739e7a414",
+        "range_sha256": "9ba17978e74d94f0083fa5f10b2cb370a225c30410907080bc50ffaab89ca27d"
+      }
+    ]
+  },
+  {
+    "id": "S05",
+    "title": "同键替换 5,000 次会在零净行增长时唤醒维护",
+    "wave": "W02",
+    "owner": "A05",
+    "readback": [
+      "A06",
+      "A18"
+    ],
+    "evidence": "触发器生成及 SQL",
+    "section": "storage.md#s05",
+    "baseline": "OPEN_FOR_REPAIR_OR_CONDITIONAL_TEST",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "first": 5873,
+        "last": 5874,
+        "blob": "4828af73786067f03fb89db83e1d18c96713bc40",
+        "range_sha256": "bc0ac47f52c726728cbd3f1c53fd8fb10f7d6e6b99936b07dad6d3bf463b81a5"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
+        "first": 11223,
+        "last": 11237,
+        "blob": "037fdc0ee083200b4cbed681f0cc9bc618a58042",
+        "range_sha256": "d5bcef9ee31a4d73aedadbdfd4d2c502b9808e42e97ebbe5a0cfd3d51ea44701"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/RetentionTableRegistryCP12.java",
+        "first": 486,
+        "last": 487,
+        "blob": "fee0c57a79aa796f0ae2277ff03b6bd02017925f",
+        "range_sha256": "365703b173e70e8f1ff6c99fdd734b406ffb7d7b149a9cfdd6ce668b589ad355"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/RetentionTableRegistryCP12.java",
+        "first": 540,
+        "last": 547,
+        "blob": "fee0c57a79aa796f0ae2277ff03b6bd02017925f",
+        "range_sha256": "7e19171e89a3165f4a4ababaae7362685ffde89280d6bdf779942d78a68f8495"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/RetentionRevisionSchemaCP12.java",
+        "first": 102,
+        "last": 118,
+        "blob": "844054ee67e8cc4a93743265984ec686b8d4d2e9",
+        "range_sha256": "2073253b8a16957c79a0b45dceade0316cae419037fab992cc62f1684a276307"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java",
+        "first": 417,
+        "last": 432,
+        "blob": "d9c7c5106f1deb3681347b14651196b739e7a414",
+        "range_sha256": "97b6217baf10d85f7fb9518cef70e0761d1c48e7320bcf1b30729dcbd52a7ba4"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionPublicationSqlR31.java",
+        "first": 159,
+        "last": 159,
+        "blob": "1eab8dee7425c8adc0103d42c2a90922e32ce4f2",
+        "range_sha256": "495f17fd829f9e7394e30a748785e9efdf33e91befb06e7c67c752309b18652e"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionPublicationSqlR31.java",
+        "first": 172,
+        "last": 174,
+        "blob": "1eab8dee7425c8adc0103d42c2a90922e32ce4f2",
+        "range_sha256": "30052f999f272769578256ee1ed4e7ee666762ad099f5bc1cdd49f71613ced42"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/RetentionRevisionSchemaCP12.java",
+        "first": 122,
+        "last": 145,
+        "blob": "844054ee67e8cc4a93743265984ec686b8d4d2e9",
+        "range_sha256": "517708ea7c34751e136a7e5e58be4de547dbc5b6ac19528385f4911c2e71a99b"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java",
+        "first": 1232,
+        "last": 1299,
+        "blob": "d63e843ca792c73ed405782d8730725fd635d867",
+        "range_sha256": "b3eba58513d8f1ec334a5c43a9870dd7281344a97467a3a719db705941dc34ca"
+      }
+    ]
+  },
+  {
+    "id": "F01",
+    "title": "响应回来后，开奖写入之前还有两次同步等写者",
+    "wave": "W02",
+    "owner": "A06",
+    "readback": [
+      "A07",
+      "A08",
+      "A11"
+    ],
+    "evidence": "原报告逐轮时差和静态顺序",
+    "section": "field.md#f01",
+    "baseline": "OPEN_FOR_REPAIR_OR_CONDITIONAL_TEST",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ApiClient.java",
+        "first": 663,
+        "last": 664,
+        "blob": "850f8d1b3edc02d8b251b9dce0846a24f72127a6",
+        "range_sha256": "73cb0fc289557cfe854391b433b7880080d7183de1e9152d28dd9e236d3c1444"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/FetchLedgerR925.java",
+        "first": 208,
+        "last": 231,
+        "blob": "6c4fdf6d1c20ab80cf126b25c04b65b2dfd57712",
+        "range_sha256": "da2791e31d1643eb6c89b575a2309eac3d37c3c81bd415d30bcfe62affd53372"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ApiClient.java",
+        "first": 1116,
+        "last": 1122,
+        "blob": "850f8d1b3edc02d8b251b9dce0846a24f72127a6",
+        "range_sha256": "251f8b1785f99ebebdd0813280c9846325f007b12148d46c01343127834f7214"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/FetchLedgerR925.java",
+        "first": 267,
+        "last": 317,
+        "blob": "6c4fdf6d1c20ab80cf126b25c04b65b2dfd57712",
+        "range_sha256": "9443781c5796bc6a82218ad65329233165757baf73a35c20c7a9a86683c13409"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ApiClient.java",
+        "first": 90,
+        "last": 103,
+        "blob": "850f8d1b3edc02d8b251b9dce0846a24f72127a6",
+        "range_sha256": "12c495871ababc3a4bd46b6d5b29dc6cd922eb37dabcb0b8f649bf5c14cb46fc"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/FetchLedgerR925.java",
+        "first": 516,
+        "last": 516,
+        "blob": "6c4fdf6d1c20ab80cf126b25c04b65b2dfd57712",
+        "range_sha256": "763688941a97c01e23690335e087b64e395a0ffd823ac63f6e691d4cf9de7fd7"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/FetchLedgerR925.java",
+        "first": 527,
+        "last": 528,
+        "blob": "6c4fdf6d1c20ab80cf126b25c04b65b2dfd57712",
+        "range_sha256": "c71610e54a9c329c511f55ce42a427affce185549178647c5da88b285bec5a13"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
+        "first": 91,
+        "last": 91,
+        "blob": "e66293d0196499fd47451e059a1143070eaeb191",
+        "range_sha256": "d8947f6ab29ed335ad29cc1aff0f9e9833b309733797bfd609d30aed5485b75d"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
+        "first": 97,
+        "last": 97,
+        "blob": "e66293d0196499fd47451e059a1143070eaeb191",
+        "range_sha256": "e8e7b143a632d2dc973891a7f96b35e6a8950f354b5f3cac65efe2c4d58970da"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
+        "first": 1053,
+        "last": 1059,
+        "blob": "e66293d0196499fd47451e059a1143070eaeb191",
+        "range_sha256": "4719038f80136da94e2ed4be9de3f2511a993e394a7c39f254d081e192914824"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
+        "first": 2345,
+        "last": 2372,
+        "blob": "037fdc0ee083200b4cbed681f0cc9bc618a58042",
+        "range_sha256": "133eca8e5dc7dcc8c1f18eb0e5390a8e5173f1d842ee6df4c3aa85f449d7ecc7"
+      }
+    ]
+  },
+  {
+    "id": "S04",
+    "title": "维护请求置位后持续绕过冷却时间",
+    "wave": "W02",
+    "owner": "A06",
+    "readback": [
+      "A07",
+      "A18"
+    ],
+    "evidence": "源码和状态模型",
+    "section": "storage.md#s04",
+    "baseline": "OPEN_FOR_REPAIR_OR_CONDITIONAL_TEST",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
+        "first": 2417,
+        "last": 2417,
+        "blob": "037fdc0ee083200b4cbed681f0cc9bc618a58042",
+        "range_sha256": "c7cd1fd82b82aa38fd20def11e76fdd85413b20f827078aee9fcd1c1d076767c"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
+        "first": 2646,
+        "last": 2651,
+        "blob": "037fdc0ee083200b4cbed681f0cc9bc618a58042",
+        "range_sha256": "1cb80e5caf54296370347b37171d315d7eee72413efc96571ed29cd3403fdcf6"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
+        "first": 2659,
+        "last": 2664,
+        "blob": "037fdc0ee083200b4cbed681f0cc9bc618a58042",
+        "range_sha256": "5d3ff7ca23c1b760113c58f821c1f2c8dce7a9af94243ea19aa3c50e2278afb1"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
+        "first": 2117,
+        "last": 2124,
+        "blob": "e66293d0196499fd47451e059a1143070eaeb191",
+        "range_sha256": "ab8b73d08654565af54024b84dfaf956a4d5df490e29a4712efe26d6aeafc016"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "first": 5863,
+        "last": 5877,
+        "blob": "4828af73786067f03fb89db83e1d18c96713bc40",
+        "range_sha256": "185c37b258b741618499fd813e7da417f41f2b33d8491701d1be8b07aa8a3ff6"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "first": 5915,
+        "last": 5930,
+        "blob": "4828af73786067f03fb89db83e1d18c96713bc40",
+        "range_sha256": "39b28fab15b6dccd1eb9dc4a311f4759edc5287771470593bdab5c4abb4eabee"
+      }
+    ]
+  },
+  {
+    "id": "F02",
+    "title": "带新鲜度校验的历史回补会被登记为 LIVE",
+    "wave": "W03",
+    "owner": "A07",
+    "readback": [
+      "A03",
+      "A13",
+      "A30"
+    ],
+    "evidence": "原判断 JVM 与条件路径",
+    "section": "field.md#f02",
+    "baseline": "OPEN_FOR_REPAIR_OR_CONDITIONAL_TEST",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "first": 11502,
+        "last": 11502,
+        "blob": "4828af73786067f03fb89db83e1d18c96713bc40",
+        "range_sha256": "cc60980a0ea623bfccd0fc45e90a9acd60ee2f1acedb1180a4a218bb0be01bf6"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "first": 11512,
+        "last": 11512,
+        "blob": "4828af73786067f03fb89db83e1d18c96713bc40",
+        "range_sha256": "8a3875a2e34b25afc6110048166da5c7e2eff6395479589c96c1f61212a4842b"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "first": 11529,
+        "last": 11536,
+        "blob": "4828af73786067f03fb89db83e1d18c96713bc40",
+        "range_sha256": "c7c7716d0be2a6c6f8c6c6c7ac12f931a218c96eb4eee7ed4cb6d22051ede1a4"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ApiClient.java",
+        "first": 161,
+        "last": 172,
+        "blob": "850f8d1b3edc02d8b251b9dce0846a24f72127a6",
+        "range_sha256": "2bd644a67c22bf06c08c5fcac4386091deb285713566347290e30b0ab6067f32"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ApiClient.java",
+        "first": 214,
+        "last": 223,
+        "blob": "850f8d1b3edc02d8b251b9dce0846a24f72127a6",
+        "range_sha256": "780483f6e13b719a5b83554579aab9f47cc9acbf97c80a0f6764f09cc6d2680b"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/FetchLedgerR925.java",
+        "first": 137,
+        "last": 137,
+        "blob": "6c4fdf6d1c20ab80cf126b25c04b65b2dfd57712",
+        "range_sha256": "a7a50b32e7ff478d71bc4481ee580322da958ba679e3c3a61c699ac08075260a"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/FetchLedgerR925.java",
+        "first": 146,
+        "last": 146,
+        "blob": "6c4fdf6d1c20ab80cf126b25c04b65b2dfd57712",
+        "range_sha256": "d9383d6101149deb4ac29aaf9a9b0cd862c9a08c8921fd6faaa38fc2a663da42"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IssueTimelineWriterR30.java",
+        "first": 156,
+        "last": 162,
+        "blob": "86b995ddf5f7468a817489504a480512f55a13f2",
+        "range_sha256": "89a2e04631db65abf5fb786f33c81f5399422ae5bea7c0db938de0f4533cd3b2"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/FetchLedgerR925.java",
+        "first": 569,
+        "last": 575,
+        "blob": "6c4fdf6d1c20ab80cf126b25c04b65b2dfd57712",
+        "range_sha256": "e64cd6000711780c9725080e33383ae19d82a54a9ee4b1e83aa48b529879f52d"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IssueTimelineWriterR30.java",
+        "first": 190,
+        "last": 190,
+        "blob": "86b995ddf5f7468a817489504a480512f55a13f2",
+        "range_sha256": "af98536fcbbd6f0c2fccd5fbfcb75def40d4cb7f2cef2b78c34e8695f8e04092"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
+        "first": 477,
+        "last": 477,
+        "blob": "8ce39f0cafb2fa526890ae0ab558c934bc70452b",
+        "range_sha256": "e3e63e25352046a1cf26e5b15cc18044fa7b08073792dae7125b2da86cb6de54"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IssueTimelineR30.java",
+        "first": 161,
+        "last": 164,
+        "blob": "2b751223186d3cf96cb5a551758edb337c349564",
+        "range_sha256": "fdf302d021309e2a49662ce3907d40404700447768be5417951256667974d7e6"
+      }
+    ]
+  },
+  {
+    "id": "QA12-1",
+    "title": "107 个漏槽被标成前次调度迟到，无法据此判断真实占用",
+    "wave": "W03",
+    "owner": "A07",
+    "readback": [
+      "A03",
+      "A06",
+      "A13"
+    ],
+    "evidence": "原报告、原轮询类",
+    "section": "release.md#qa12-1",
+    "baseline": "OPEN_FOR_REPAIR_OR_CONDITIONAL_TEST",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "first": 669,
+        "last": 685,
+        "blob": "4828af73786067f03fb89db83e1d18c96713bc40",
+        "range_sha256": "a6e358e8fbd33c37ef29e98f5a149dc3aafe0dd5188a851cfb026023551dabb2"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "first": 688,
+        "last": 700,
+        "blob": "4828af73786067f03fb89db83e1d18c96713bc40",
+        "range_sha256": "9f69211794e0e3d3076414b4c47c9fa6a34946822d8a6dc986ab0ac5a85791e6"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "first": 741,
+        "last": 741,
+        "blob": "4828af73786067f03fb89db83e1d18c96713bc40",
+        "range_sha256": "1a45152ff948cb6bb8bf536bb25d7b0b476c5a73323be477760c146b6f19ed90"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "first": 788,
+        "last": 800,
+        "blob": "4828af73786067f03fb89db83e1d18c96713bc40",
+        "range_sha256": "4ee16c798154ed390fb0ed62d29a5e079290357b4c51bd23cd097f1d617bf5f6"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "first": 3078,
+        "last": 3083,
+        "blob": "4828af73786067f03fb89db83e1d18c96713bc40",
+        "range_sha256": "877c49dc39a8fddd01761b5ebdcd31767cd7b7c51b9ce06fbee2be9b34129225"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "first": 3319,
+        "last": 3324,
+        "blob": "4828af73786067f03fb89db83e1d18c96713bc40",
+        "range_sha256": "7516dae3530ea69a3f031844306f9f8146b9e4c738769d1d91b7a0c535415767"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/FetchLedgerR925.java",
+        "first": 41,
+        "last": 64,
+        "blob": "6c4fdf6d1c20ab80cf126b25c04b65b2dfd57712",
+        "range_sha256": "e0fd5b9e22df732f6b17e27f77bb99e99b6efdd236ea76dcac1fcd13964e7d45"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/FetchLedgerR925.java",
+        "first": 520,
+        "last": 528,
+        "blob": "6c4fdf6d1c20ab80cf126b25c04b65b2dfd57712",
+        "range_sha256": "25fc4040ca0457e17656f523c3f15428d43d672e61db0fbb149698a700f38295"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "first": 3767,
+        "last": 3808,
+        "blob": "4828af73786067f03fb89db83e1d18c96713bc40",
+        "range_sha256": "c0d9db2d4d25f7e3e30fe94b41ec811b83b23610bca6d0f1cdd09306784ec2c1"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ServiceHeartbeatStore.java",
+        "first": 1107,
+        "last": 1107,
+        "blob": "2eb2cd5cab645c345c806d9df9ec1cbe2d68f87c",
+        "range_sha256": "a6d04b62ad840737a1aa59292a1168a4d55e6cc91318b2150c0d4b694e035b31"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ServiceHeartbeatStore.java",
+        "first": 1124,
+        "last": 1124,
+        "blob": "2eb2cd5cab645c345c806d9df9ec1cbe2d68f87c",
+        "range_sha256": "38988400ff71a7e6af3ed1e7ad327ade5217703650163a2a32c7835e3c0a43bf"
+      },
+      {
+        "path": "app/src/androidTest/java/com/ethk3/novaonepro/R342BackgroundTestCases.java",
+        "first": 13,
+        "last": 31,
+        "blob": "048b043e93a3abe52e947027e30c599c05208647",
+        "range_sha256": "5a49d326d44d30a4cb268f67fae410c753532e04d9fee6d736f488cc8d4b199f"
+      }
+    ]
+  },
+  {
+    "id": "RT12-1",
+    "title": "目标提示与源端时效解耦",
+    "wave": "W03",
+    "owner": "A07",
+    "readback": [
+      "A08",
+      "A09"
+    ],
+    "evidence": "JVM 时效门",
+    "section": "runtime.md#rt12-1",
+    "baseline": "OPEN_FOR_REPAIR_OR_CONDITIONAL_TEST",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "first": 3145,
+        "last": 3151,
+        "blob": "4828af73786067f03fb89db83e1d18c96713bc40",
+        "range_sha256": "ca4bb7b12f3325c93225b9dd1decd1e0f4c1f205f2ee6a45b77e7a53d7cd8183"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "first": 3221,
+        "last": 3235,
+        "blob": "4828af73786067f03fb89db83e1d18c96713bc40",
+        "range_sha256": "099980b09f441b114247c0748be717945888b1998582505e3e66f184f3583e62"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "first": 3353,
+        "last": 3365,
+        "blob": "4828af73786067f03fb89db83e1d18c96713bc40",
+        "range_sha256": "714029a08cf47db1807250e3274969e73a929fff8dc4186bba90bb65e1106150"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ApiClient.java",
+        "first": 106,
+        "last": 136,
+        "blob": "850f8d1b3edc02d8b251b9dce0846a24f72127a6",
+        "range_sha256": "626cf683b59b963dfcb9c387245c1f7e307fb52ef4c1c5eb74473330d7e4aa34"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ApiClient.java",
+        "first": 161,
+        "last": 191,
+        "blob": "850f8d1b3edc02d8b251b9dce0846a24f72127a6",
+        "range_sha256": "6cf104f1d6c30416d6e6a40bc04748c143aea13df3fafae59a00e9bbda5656d5"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ProviderFreshnessGateR3611.java",
+        "first": 22,
+        "last": 46,
+        "blob": "4e8a5d25b186750a0065c6b109cfd757f89d3092",
+        "range_sha256": "0106f812b3ddb5991478daaa1b5977607f4448888708166bcc6db878c12d0d2d"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ProviderFreshnessGateR3611.java",
+        "first": 49,
+        "last": 77,
+        "blob": "4e8a5d25b186750a0065c6b109cfd757f89d3092",
+        "range_sha256": "13f691a7d75bd216a5b0397db3561d5000aaefd6f1abe89c290f24c3ed4c8410"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ApiTransportGovernanceEngine.java",
+        "first": 421,
+        "last": 476,
+        "blob": "398fd4c6dacd97fd29259ba0bb051abd6e28200f",
+        "range_sha256": "fd335d926d20b2a2a8f540edbab195c9e5d1a39de782080b2c0780201a9da9f1"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/TargetIssueResolver.java",
+        "first": 101,
+        "last": 109,
+        "blob": "afb213f129df61caca4140aaeb6d36e70d2ae9f1",
+        "range_sha256": "45c8fcb7f53e3a6e662d467319cdc5c8a6b4706ce34311826e1d7cada8364bda"
+      }
+    ]
+  },
+  {
+    "id": "RT12-2",
+    "title": "清理已接纳但尚未执行的回调",
+    "wave": "W03",
+    "owner": "A08",
+    "readback": [
+      "A13",
+      "A18"
+    ],
+    "evidence": "JVM 单飞组件",
+    "section": "runtime.md#rt12-2",
+    "baseline": "OPEN_FOR_REPAIR_OR_CONDITIONAL_TEST",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AnalysisSingleFlightR36.java",
+        "first": 10,
+        "last": 15,
+        "blob": "34179dd399d0203439143f5eee6d9b70ff5bdc78",
+        "range_sha256": "0579ff15dcd242929b5634dd8875bc4292926aba9ddb7253ea2b54968d77a49c"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AnalysisSingleFlightR36.java",
+        "first": 41,
+        "last": 86,
+        "blob": "34179dd399d0203439143f5eee6d9b70ff5bdc78",
+        "range_sha256": "8e251c1b51ac322da3adf17c0a48a20a870a33339149b5be7080b6b6a1d82004"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AnalysisSingleFlightR36.java",
+        "first": 91,
+        "last": 135,
+        "blob": "34179dd399d0203439143f5eee6d9b70ff5bdc78",
+        "range_sha256": "24025d799a0562ebc872b994e779209055e69026cd5f70473206f918d755a464"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "first": 4191,
+        "last": 4232,
+        "blob": "4828af73786067f03fb89db83e1d18c96713bc40",
+        "range_sha256": "ae86c5d1f79792cad804c4f59d96fdc186b10f88950fe8707040dd4c9588b5d7"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "first": 1993,
+        "last": 2011,
+        "blob": "4828af73786067f03fb89db83e1d18c96713bc40",
+        "range_sha256": "99ebfca8409906eb223d41b318e352f383c53738a32715683a211b0bc194ff6a"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "first": 2063,
+        "last": 2107,
+        "blob": "4828af73786067f03fb89db83e1d18c96713bc40",
+        "range_sha256": "66825bd78d32fd441d74c3e0291e386facd3f7c5063856aee14d0e675ef17c65"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "first": 2932,
+        "last": 2954,
+        "blob": "4828af73786067f03fb89db83e1d18c96713bc40",
+        "range_sha256": "9e6a80b78cb8f6ee693689c63559f43bea623e63ee1af9d1b2a400b71f64f42f"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "first": 3009,
+        "last": 3011,
+        "blob": "4828af73786067f03fb89db83e1d18c96713bc40",
+        "range_sha256": "6c63629788ceaa1198f70568a5745f3d75a0f333a0c0fae3f4aad522b1ed556a"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/RealtimePressureGateR811.java",
+        "first": 14,
+        "last": 20,
+        "blob": "9bfac6c91b50fa6bd0e3b16d9fb7a045eff9f4fe",
+        "range_sha256": "a0d25abe97c663884ba6ad4ab5912019678e6d651cc510fc7b3f23ca5844dd88"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/RealtimePressureGateR811.java",
+        "first": 39,
+        "last": 48,
+        "blob": "9bfac6c91b50fa6bd0e3b16d9fb7a045eff9f4fe",
+        "range_sha256": "9b72dc4ec29599f9dc454616c3990c1a9259203c08a3ba0ee1d17dae3e1afd07"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "first": 5813,
+        "last": 5839,
+        "blob": "4828af73786067f03fb89db83e1d18c96713bc40",
+        "range_sha256": "300b6c93f72dd2bd62d0ad8e7a485f6e50c3f8504adfcd3bc18af0a0871683ee"
+      }
+    ]
+  },
+  {
+    "id": "RT12-3",
+    "title": "过期处理也要核对来件代次",
+    "wave": "W03",
+    "owner": "A08",
+    "readback": [
+      "A09",
+      "A10"
+    ],
+    "evidence": "JVM 方法与 SQL",
+    "section": "runtime.md#rt12-3",
+    "baseline": "OPEN_FOR_REPAIR_OR_CONDITIONAL_TEST",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AnalysisRequestStoreR36.java",
+        "first": 491,
+        "last": 568,
+        "blob": "5a7b85f816fcaf70f3fa948d30cbbcf3765d26de",
+        "range_sha256": "587e25e34f6c6e6ce43e430c7e999e72559e6d9d6c44b810b24bb1ce7ddb0641"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/R36AnalysisLeasePolicyR365.java",
+        "first": 56,
+        "last": 60,
+        "blob": "2f775af6c033a8d9aeced08d5396a9fc71823663",
+        "range_sha256": "695477056373a203b2c7dfa52a201caf5d02cb5754ad636261cc33c82296cf7d"
+      }
+    ]
+  },
+  {
+    "id": "RT12-5",
+    "title": "过时任务在 finally 原地重排",
+    "wave": "W03",
+    "owner": "A08",
+    "readback": [
+      "A10",
+      "A13"
+    ],
+    "evidence": "JVM 重排组件",
+    "section": "runtime.md#rt12-5",
+    "baseline": "OPEN_FOR_REPAIR_OR_CONDITIONAL_TEST",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AnalysisRequestStoreR36.java",
+        "first": 994,
+        "last": 1018,
+        "blob": "5a7b85f816fcaf70f3fa948d30cbbcf3765d26de",
+        "range_sha256": "0b8b6f1106320f8b82420e8ca2d2c0802d9240e0e7c7375b643139850bfc6447"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "first": 4180,
+        "last": 4195,
+        "blob": "4828af73786067f03fb89db83e1d18c96713bc40",
+        "range_sha256": "9dfa7ce4357a6c3325902cd139756759e14c19b108ed2ee2e292a5f669f120a4"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "first": 4508,
+        "last": 4538,
+        "blob": "4828af73786067f03fb89db83e1d18c96713bc40",
+        "range_sha256": "22895d5ad6adc7c338fbd44717bf9ccfa726a5d0b93a21b1ec5d6edd01e08a20"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "first": 4625,
+        "last": 4638,
+        "blob": "4828af73786067f03fb89db83e1d18c96713bc40",
+        "range_sha256": "58e1dd6112ba942b93e9b8cbc248d4c53eae0d108ec85b7f5ab7b47e6f83739c"
+      }
+    ]
+  },
+  {
+    "id": "RT12-4",
+    "title": "请求声称提交却缺正式冻结",
+    "wave": "W03",
+    "owner": "A10",
+    "readback": [
+      "A11",
+      "A25",
+      "A28"
+    ],
+    "evidence": "JVM 方法与 SQL",
+    "section": "runtime.md#rt12-4",
+    "baseline": "OPEN_FOR_REPAIR_OR_CONDITIONAL_TEST",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/BusinessReconcilerR36.java",
+        "first": 16,
+        "last": 25,
+        "blob": "6030872d2348ea36a3076e3053e9c0a1eb287e31",
+        "range_sha256": "ea589722f1c7b47080fd7dab3cfc00f8c0fe70ea560e4a85a0543523c669bc70"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AnalysisRequestStoreR36.java",
+        "first": 528,
+        "last": 549,
+        "blob": "5a7b85f816fcaf70f3fa948d30cbbcf3765d26de",
+        "range_sha256": "67db88915b3cd4c25fc3f4146a635b5e70808c75d7dc4987e8b35668fcecf386"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AnalysisRequestStoreR36.java",
+        "first": 1107,
+        "last": 1116,
+        "blob": "5a7b85f816fcaf70f3fa948d30cbbcf3765d26de",
+        "range_sha256": "d16828e171a01448dc818caf085023542ab92d7a5a0556a959a90f544e985566"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AnalysisRequestStoreR36.java",
+        "first": 1143,
+        "last": 1177,
+        "blob": "5a7b85f816fcaf70f3fa948d30cbbcf3765d26de",
+        "range_sha256": "a331ac5aabb56290c26f994305662c885749dc1ad50bde941902b34184d02dd9"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/R36AnalysisLeasePolicyR365.java",
+        "first": 56,
+        "last": 57,
+        "blob": "2f775af6c033a8d9aeced08d5396a9fc71823663",
+        "range_sha256": "dc40e93f1a3af72a4f25b8faad4bb2f99c27aa172dd80dee0b7b6a6230ae30eb"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "first": 4302,
+        "last": 4309,
+        "blob": "4828af73786067f03fb89db83e1d18c96713bc40",
+        "range_sha256": "298a011a5af79af7336f9df9dc00d33abed7c6c7d02df3c2e71532de497dc91f"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/CanonicalObservationWriterR36.java",
+        "first": 239,
+        "last": 253,
+        "blob": "d89542b49700bd64c3a8b4ece923eb3dea931ef7",
+        "range_sha256": "edcff8799def627cef2e87c4a1669c9b17c2633622fb9f54409e9022157b87de"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/CanonicalDecisionViewAdapterR36.java",
+        "first": 7,
+        "last": 11,
+        "blob": "402946d1516dacf74dc8567d3ac499477893cf49",
+        "range_sha256": "2086c40dc29f0b64d47183cf6515f138fb5ac0dff96fc2425294101c0c983661"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/CanonicalDecisionViewAdapterR36.java",
+        "first": 109,
+        "last": 141,
+        "blob": "402946d1516dacf74dc8567d3ac499477893cf49",
+        "range_sha256": "9e54fe33c918bc5931b5c96f3f999e7e1d765b777d645ad9ce42a72e68ee9248"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/V51Repository.java",
+        "first": 567,
+        "last": 603,
+        "blob": "bc9aa3f0e3488180831a086f39d19c3921201824",
+        "range_sha256": "0ff5541d3c99e99206839ec3dfce7610e511def0ee58f9c47f64a8e311979556"
+      }
+    ]
+  },
+  {
+    "id": "D12-1",
+    "title": "同一失败补结算任务可能耗完整批",
+    "wave": "W04",
+    "owner": "A11",
+    "readback": [
+      "A12",
+      "A13"
+    ],
+    "evidence": "原查询与模型",
+    "section": "decision.md#d12-1",
+    "baseline": "OPEN_FOR_REPAIR_OR_CONDITIONAL_TEST",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/SettlementRecoverySupervisorR906.java",
+        "first": 43,
+        "last": 51,
+        "blob": "16902b710ed865fb6f762cf501c59c4e6ed18e31",
+        "range_sha256": "e15d98969ee7966dcc673fc60333b99e8469d9a2537cf00653d81bc86a400876"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/SettlementCoordinatorR815.java",
+        "first": 200,
+        "last": 214,
+        "blob": "191b720bfdad766f8eb671b3d57b051affe53589",
+        "range_sha256": "3c010455ba5dc7034f1e585ea764a4f8e1d357a2d10c748acb0808584af98a84"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java",
+        "first": 34,
+        "last": 54,
+        "blob": "9d8648ea90e21d85a8607cf6b90d05012b7a7ffc",
+        "range_sha256": "ccb9e799496a34baddef9f6f807aea62e9966307efd9f1f269d40216eaddad03"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java",
+        "first": 99,
+        "last": 141,
+        "blob": "9d8648ea90e21d85a8607cf6b90d05012b7a7ffc",
+        "range_sha256": "74427e57832782d89694a28a37244f72a0053a7239cf4039050d5ff08a846c3f"
+      }
+    ]
+  },
+  {
+    "id": "QA12-2",
+    "title": "投影延迟验收放过未重叠和迟派发",
+    "wave": "W04",
+    "owner": "A13",
+    "readback": [
+      "A07",
+      "A10",
+      "A30"
+    ],
+    "evidence": "原主机验收函数",
+    "section": "release.md#qa12-2",
+    "baseline": "OPEN_FOR_REPAIR_OR_CONDITIONAL_TEST",
+    "anchors": [
+      {
+        "path": "app/src/androidTest/java/com/ethk3/novaonepro/R344B04RealtimeNativeTest.java",
+        "first": 341,
+        "last": 352,
+        "blob": "cc55a0a04371769e2fb8533bf7a797bc71db5b2e",
+        "range_sha256": "f4b78e0c1fed917c279237f9ed0190b171440b7cd926d39d7c45ae6179f9a9e8"
+      },
+      {
+        "path": "app/src/androidTest/java/com/ethk3/novaonepro/R344B04RealtimeNativeTest.java",
+        "first": 426,
+        "last": 450,
+        "blob": "cc55a0a04371769e2fb8533bf7a797bc71db5b2e",
+        "range_sha256": "605e31ec5e60dca56baa9ad32d929321377b707568488f7b34f81e19a199f300"
+      },
+      {
+        "path": "app/src/androidTest/java/com/ethk3/novaonepro/R344B04RealtimeNativeTest.java",
+        "first": 478,
+        "last": 479,
+        "blob": "cc55a0a04371769e2fb8533bf7a797bc71db5b2e",
+        "range_sha256": "97094c15496eb6f4ac0fe7bf1e49d7a35142586e905631afda33a06b55b56960"
+      },
+      {
+        "path": "app/src/androidTest/java/com/ethk3/novaonepro/R344B04RealtimeNativeTest.java",
+        "first": 602,
+        "last": 608,
+        "blob": "cc55a0a04371769e2fb8533bf7a797bc71db5b2e",
+        "range_sha256": "83594b78532377f1a569e76c1e668433ee679d97cdb92274f34277b972c9c4f7"
+      },
+      {
+        "path": "tools/r344/b04_realtime_cases.py",
+        "first": 291,
+        "last": 322,
+        "blob": "93d6224b522ec4c3f9bf274d3987e5d651ba1ede",
+        "range_sha256": "26e7a69858a2cc6fe48658c8a6c8949cdb773fd65cb2113f7fac5e4db06dc1b3"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "first": 734,
+        "last": 739,
+        "blob": "4828af73786067f03fb89db83e1d18c96713bc40",
+        "range_sha256": "207bdd59804e337d9f5af0f6b2b4fc84db5bb38b4aeb85b5b8878cdaed4c0b63"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "first": 3251,
+        "last": 3260,
+        "blob": "4828af73786067f03fb89db83e1d18c96713bc40",
+        "range_sha256": "80e84ca2d81f9cb88d3f6a39d544316de1821dc2c95e2a468c6136ae58bba17c"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "first": 3444,
+        "last": 3444,
+        "blob": "4828af73786067f03fb89db83e1d18c96713bc40",
+        "range_sha256": "fe2d52dc4594309a5ffde1f45ba2c20dc03a46cb045c265b915f8380a77acf94"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "first": 3612,
+        "last": 3635,
+        "blob": "4828af73786067f03fb89db83e1d18c96713bc40",
+        "range_sha256": "e0c07740a14ad564e292bb5b4ece5a169d39e672e115dc62772a44a1dfaa8a9c"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "first": 3672,
+        "last": 3676,
+        "blob": "4828af73786067f03fb89db83e1d18c96713bc40",
+        "range_sha256": "9f33a29cc84b86fdca6798b24caede86255da1a794b39b976cc9c557ed0a3d92"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "first": 3796,
+        "last": 3808,
+        "blob": "4828af73786067f03fb89db83e1d18c96713bc40",
+        "range_sha256": "bbb1b2f69ebe10467eb509fc397e5449d6543a876f8781ccc4a715c0953548fd"
+      }
+    ]
+  },
+  {
+    "id": "F03",
+    "title": "启用旧种子回放时，首尾同时在热库的完成条件不可用",
+    "wave": "W05",
+    "owner": "A15",
+    "readback": [
+      "A05",
+      "A16",
+      "A19"
+    ],
+    "evidence": "停用分支和真实资产对照",
+    "section": "field.md#f03",
+    "baseline": "OPEN_FOR_REPAIR_OR_CONDITIONAL_TEST",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AppConfig.java",
+        "first": 17,
+        "last": 17,
+        "blob": "5909605a6117e746812468d991ba26fc9bb9fc82",
+        "range_sha256": "ec53a7816693e95d3f5bfaa3140f71f591aac8d9608a1ecae1659299a9c61acb"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AppConfig.java",
+        "first": 20,
+        "last": 20,
+        "blob": "5909605a6117e746812468d991ba26fc9bb9fc82",
+        "range_sha256": "942d3d8613a2ad65896353e18c5d309a84b5b05f1dc095bd423d2adc9b46b00e"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "first": 1660,
+        "last": 1669,
+        "blob": "4828af73786067f03fb89db83e1d18c96713bc40",
+        "range_sha256": "d5555de2963b3d69b05d8de52f8c6b4d0b1481d18d726564c6fc54ce5163d84c"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+        "first": 6103,
+        "last": 6119,
+        "blob": "4828af73786067f03fb89db83e1d18c96713bc40",
+        "range_sha256": "d8f6ab1cda55a8e50cde744543fb9f50bf4306521ee0fd1ee5b903fac7e93db5"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/HistoricalDrawImportEngine.java",
+        "first": 17,
+        "last": 23,
+        "blob": "f5d5492f8e82086a6bdd4f2cc8f87e2ae6b96dfb",
+        "range_sha256": "b318b2963fd1e89df917a0dc434fe175257b3c23ea64df3410618679e84cd337"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/HistoricalDrawImportEngine.java",
+        "first": 38,
+        "last": 47,
+        "blob": "f5d5492f8e82086a6bdd4f2cc8f87e2ae6b96dfb",
+        "range_sha256": "7bcca53106347e32c4d5f02e2dd86625ece96801598addc0a75f2a6702358d08"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/HistoricalDrawImportEngine.java",
+        "first": 57,
+        "last": 83,
+        "blob": "f5d5492f8e82086a6bdd4f2cc8f87e2ae6b96dfb",
+        "range_sha256": "040083c0a0bb7092ba211a2bb07880bb86b7c1c4261ce316bcbbc1afe87e7e78"
+      }
+    ]
+  },
+  {
+    "id": "L01",
+    "title": "四个等待输入的项目挡住其他冻结版本",
+    "wave": "W06",
+    "owner": "A19",
+    "readback": [
+      "A12",
+      "A21"
+    ],
+    "evidence": "原 SQL",
+    "section": "learning.md#l01",
+    "baseline": "OPEN_FOR_REPAIR_OR_CONDITIONAL_TEST",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ResearchFeedbackCP12.java",
+        "first": 89,
+        "last": 104,
+        "blob": "7b7b3547c0121cf8732f7831642b0979388fd6af",
+        "range_sha256": "d5020907ba8a4bfaf0140f71eb53790865ff44df9391a681a8a2c1554440398d"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ResearchFeedbackCP12.java",
+        "first": 119,
+        "last": 126,
+        "blob": "7b7b3547c0121cf8732f7831642b0979388fd6af",
+        "range_sha256": "738bdb6fec6110b44f0cc5a709f60d753e66d486764649d1a5002310539110df"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ResearchFeedbackCP12.java",
+        "first": 239,
+        "last": 239,
+        "blob": "7b7b3547c0121cf8732f7831642b0979388fd6af",
+        "range_sha256": "b115aec8aee49e2aaf0e6313755faa3820e56c4ce3b46c4f03b65643144ff156"
+      }
+    ]
+  },
+  {
+    "id": "L02",
+    "title": "低样本连败占满当日发现名额，后续问题无证据却已确认",
+    "wave": "W07",
+    "owner": "A21",
+    "readback": [
+      "A19",
+      "A24"
+    ],
+    "evidence": "原 Java 与合成样本",
+    "section": "learning.md#l02",
+    "baseline": "OPEN_FOR_REPAIR_OR_CONDITIONAL_TEST",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ResearchFeedbackCP12.java",
+        "first": 70,
+        "last": 87,
+        "blob": "7b7b3547c0121cf8732f7831642b0979388fd6af",
+        "range_sha256": "69a2b05029863d22283491f6b7dc79e6a58d528709068d0b9a2b21b748dcab13"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ResearchFeedbackCP12.java",
+        "first": 132,
+        "last": 146,
+        "blob": "7b7b3547c0121cf8732f7831642b0979388fd6af",
+        "range_sha256": "27dda3f409efbb205246ed28e586837b5c1a58e6817f00295bce27bc7f72692f"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ResearchFeedbackCP12.java",
+        "first": 161,
+        "last": 169,
+        "blob": "7b7b3547c0121cf8732f7831642b0979388fd6af",
+        "range_sha256": "68abe1693455c0231162bd4cb75c40bc135229e22c2c67d6f3e0b51a2e827034"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ResearchFeedbackCP12.java",
+        "first": 217,
+        "last": 222,
+        "blob": "7b7b3547c0121cf8732f7831642b0979388fd6af",
+        "range_sha256": "26df6598c0c7d567d749aae47948a8d9c8c0bbff3bc95fd6ebcc9d587fbcb6a6"
+      }
+    ]
+  },
+  {
+    "id": "L03",
+    "title": "互补父代在第十七位，融合搜索看不到",
+    "wave": "W07",
+    "owner": "A21",
+    "readback": [
+      "A20",
+      "A24"
+    ],
+    "evidence": "原 SQL 与 JVM 指标",
+    "section": "learning.md#l03",
+    "baseline": "OPEN_FOR_REPAIR_OR_CONDITIONAL_TEST",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ResearchFeedbackCP12.java",
+        "first": 142,
+        "last": 145,
+        "blob": "7b7b3547c0121cf8732f7831642b0979388fd6af",
+        "range_sha256": "f921367384587b9d8c0a796507cdaf99f14c0d9a87d72a5d8a534b63a6431431"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ResearchFeedbackCP12.java",
+        "first": 176,
+        "last": 199,
+        "blob": "7b7b3547c0121cf8732f7831642b0979388fd6af",
+        "range_sha256": "65d57e09b0fd4c34fddc9fbd8071933f2a835beb92c807d3f3d981763708d3ee"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/PairedDiversityMetricsR81.java",
+        "first": 32,
+        "last": 62,
+        "blob": "3398ce5cbb4f67ab64d921685cb990221ac522d4",
+        "range_sha256": "c6d96ab9b6c314f5f415378a26230c359d3f53d0044b5c11159d32f20b47467f"
+      }
+    ]
+  },
+  {
+    "id": "L05",
+    "title": "迟到的决策输入可能包含来源时点之后才发生的失败",
+    "wave": "W07",
+    "owner": "A21",
+    "readback": [
+      "A15",
+      "A19",
+      "A26"
+    ],
+    "evidence": "原查询的时间边界",
+    "section": "learning.md#l05",
+    "baseline": "OPEN_FOR_REPAIR_OR_CONDITIONAL_TEST",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ResearchFeedbackCP12.java",
+        "first": 142,
+        "last": 142,
+        "blob": "7b7b3547c0121cf8732f7831642b0979388fd6af",
+        "range_sha256": "b6ac1e538b479f61aea05caf06950dee7f43d867b416f5305a214a1d146ed6a0"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ResearchFeedbackCP12.java",
+        "first": 145,
+        "last": 145,
+        "blob": "7b7b3547c0121cf8732f7831642b0979388fd6af",
+        "range_sha256": "e741664e8286d4297b0403582e94d6d901621b0c1436a76bbe474d5b45fe2c84"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ResearchFeedbackCP12.java",
+        "first": 168,
+        "last": 168,
+        "blob": "7b7b3547c0121cf8732f7831642b0979388fd6af",
+        "range_sha256": "e7d8986cdeb401989d3cc6e8642629fca7617f3ecfdafd66b77a774d98929a2c"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ResearchFeedbackCP12.java",
+        "first": 215,
+        "last": 216,
+        "blob": "7b7b3547c0121cf8732f7831642b0979388fd6af",
+        "range_sha256": "a7dc1a2dc84fc206b1dff48439989a11a2fe2e1858fb125a2f28ff96717ad89e"
+      }
+    ]
+  },
+  {
+    "id": "L04",
+    "title": "绑定原子创建的子代在结果解码前中断",
+    "wave": "W07",
+    "owner": "A22",
+    "readback": [
+      "A20",
+      "A21",
+      "A24"
+    ],
+    "evidence": "原解析片段",
+    "section": "learning.md#l04",
+    "baseline": "OPEN_FOR_REPAIR_OR_CONDITIONAL_TEST",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java",
+        "first": 105,
+        "last": 111,
+        "blob": "4a689769594d8314352c39420ae514e2a125da35",
+        "range_sha256": "b009aab39631cbf6095b4b4d9e0cd99ced2fb3cc3464c938ac9930c50f380c52"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/CandidateAstR952.java",
+        "first": 163,
+        "last": 163,
+        "blob": "743a5208d3a401455dd03c1d5fdb712414275761",
+        "range_sha256": "b04de342605f533f133983c1dec3c23b0dd767fdc7937f64aa15d9f13f7948d2"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/BoundAtomLifecycleR80.java",
+        "first": 393,
+        "last": 402,
+        "blob": "1e03299efefa832ffbeae51c98b9c887c951ea01",
+        "range_sha256": "85a44c08abc2413c51ce570df00525c8987cc9081f7ffc4b4884697aa0bccbad"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ResearchFeedbackCP12.java",
+        "first": 227,
+        "last": 233,
+        "blob": "7b7b3547c0121cf8732f7831642b0979388fd6af",
+        "range_sha256": "f64a568a05899d3afff8906f54c24ae801ee42b92fdab8deb8088a9b691cbfcf"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/StrictCanonicalJson.java",
+        "first": 30,
+        "last": 38,
+        "blob": "364f5279617ebb9c237f1b794bcd3a536c5b352b",
+        "range_sha256": "aced379bbb21d5093ff77501224c8b0ca8cf5c25ca8e7f9b9815a92abf4dac64"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/StrictCanonicalJson.java",
+        "first": 103,
+        "last": 124,
+        "blob": "364f5279617ebb9c237f1b794bcd3a536c5b352b",
+        "range_sha256": "a24683c1d08b0b86bdbcee83820d868ae592d2ba790979ba2c22203e7adae345"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchMigrationRegistryR952.java",
+        "first": 442,
+        "last": 445,
+        "blob": "64f0414df170eeb4c4663f11f68d8a544fd082bc",
+        "range_sha256": "58454c86e4108af4ada9d22b5127ea9e3fbd680966ec4e281628ee1d2491af91"
+      }
+    ]
+  },
+  {
+    "id": "G01",
+    "title": "同一份预测，R13 与反馈矩阵能给出相反的调温方向",
+    "wave": "W08",
+    "owner": "A23",
+    "readback": [
+      "A24",
+      "A25",
+      "A26"
+    ],
+    "evidence": "原统计片段与样本",
+    "section": "charts.md#g01",
+    "baseline": "OPEN_FOR_REPAIR_OR_CONDITIONAL_TEST",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayEvaluatorR27.java",
+        "first": 157,
+        "last": 169,
+        "blob": "d03dbd7997940d65b224cabd5b587dffa7cdaaaf",
+        "range_sha256": "0b8ead0063cc06158518e33e1c13a0c7bcfd85f88a0fa957b84d57406fa66806"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayEvaluatorR27.java",
+        "first": 190,
+        "last": 205,
+        "blob": "d03dbd7997940d65b224cabd5b587dffa7cdaaaf",
+        "range_sha256": "b859dd91152e8100380b74179f9b48b875b1c7b47977738a5c4305e65dd1e148"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FusionStudyR30R1.java",
+        "first": 112,
+        "last": 114,
+        "blob": "78030077ce040a4b8aac5c4db3d11eb0c77b55c7",
+        "range_sha256": "ee1b508a233defa0db005c8b8bc3c5d755b0612115e5831e00b963a104c30f4a"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixResearchR30R1.java",
+        "first": 118,
+        "last": 118,
+        "blob": "c5367ebd7dbec897a625a179a3d4a90468203007",
+        "range_sha256": "1660a32a6c7a3f4877b3ae8984c37e60ccb11dc741d177c0a5695ccd2ca5c8b2"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
+        "first": 64,
+        "last": 65,
+        "blob": "077248a527c8fecfc1f5fba984034b93d6b25b46",
+        "range_sha256": "643e0787f40056f822be1fbf4e8eebc58b944c8e87cf78f2f06896b4990bac23"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixResearchR30R1.java",
+        "first": 99,
+        "last": 104,
+        "blob": "c5367ebd7dbec897a625a179a3d4a90468203007",
+        "range_sha256": "ce657ea84d646234ecc05468576f3f3713c494735a1474e77e8b8e804a82865f"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixResearchR30R1.java",
+        "first": 116,
+        "last": 139,
+        "blob": "c5367ebd7dbec897a625a179a3d4a90468203007",
+        "range_sha256": "aac31bfeb6ea759f35700e186db295a114ce22c5af246d60ab0b5ff1582e6f96"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IdeaI13SelectorOnlyR27.java",
+        "first": 14,
+        "last": 14,
+        "blob": "f66eecb31a7c89aea690f89110b5bbc5ed5f101f",
+        "range_sha256": "10bf2f6962a45fa7a8e27170c4de38d64ed4c980ec3cec5917c52b38fd8015d0"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExpertProposalsR27.java",
+        "first": 58,
+        "last": 58,
+        "blob": "af5372d741166c12533b4ceca2602913127a7fe2",
+        "range_sha256": "e0e3d43a8323829cdab68f6ec767a31583ae8bcea74f9f20b4d442291cd069c4"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java",
+        "first": 273,
+        "last": 273,
+        "blob": "1b649df7d25c646f41206e6d8304d56bcd5bb5b4",
+        "range_sha256": "7f2baad9e867e5dcbf8b433dcd2f9d0b6511fc1fa061598171122ae5b710bfea"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java",
+        "first": 275,
+        "last": 275,
+        "blob": "1b649df7d25c646f41206e6d8304d56bcd5bb5b4",
+        "range_sha256": "a6660c6922ce009eab9cd69c7febd12dd860a5c94329791b2fa27969e371fa1b"
+      }
+    ]
+  },
+  {
+    "id": "G02",
+    "title": "R10 算子权重归一化后，停滞处置能把拟降低的份额提高",
+    "wave": "W08",
+    "owner": "A24",
+    "readback": [
+      "A20",
+      "A21",
+      "A25"
+    ],
+    "evidence": "原归一化片段",
+    "section": "charts.md#g02",
+    "baseline": "OPEN_FOR_REPAIR_OR_CONDITIONAL_TEST",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
+        "first": 527,
+        "last": 544,
+        "blob": "734bce91829abdb4cbc8326940354073e183608a",
+        "range_sha256": "d01497519283efc9910af37e54fe7734bc6ad9da2e0ea02c3ccbcb1075496941"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
+        "first": 210,
+        "last": 214,
+        "blob": "9737683c4d50f27fb09787a31eb0427fb038219e",
+        "range_sha256": "278eac0a9dde10ed05a9bb4b86b89631718805159a942d2a6eaeebc368029cf4"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
+        "first": 248,
+        "last": 248,
+        "blob": "9737683c4d50f27fb09787a31eb0427fb038219e",
+        "range_sha256": "3aa5c753df528166433f4914d35335317b1c5aca6628b92bde88b060eeda2ade"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
+        "first": 327,
+        "last": 327,
+        "blob": "9737683c4d50f27fb09787a31eb0427fb038219e",
+        "range_sha256": "11c3dd16318236f83ef22db5fb063ebb127d06bd20673d7a079aa0383e10369b"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
+        "first": 407,
+        "last": 407,
+        "blob": "9737683c4d50f27fb09787a31eb0427fb038219e",
+        "range_sha256": "532d76eb407d61e0c480b087222dc33467a9cd196c57c941c10226057abec989"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
+        "first": 665,
+        "last": 665,
+        "blob": "9737683c4d50f27fb09787a31eb0427fb038219e",
+        "range_sha256": "cf215f25269a160a1d75fc35c8844d87f3c92b7505a1dac0b684ae7c8eec4cd2"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
+        "first": 770,
+        "last": 774,
+        "blob": "9737683c4d50f27fb09787a31eb0427fb038219e",
+        "range_sha256": "395ae8c4071edb3cb3f6c40b5422ecdd1b4452b881ec761ac623b8c9dc62d787"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
+        "first": 817,
+        "last": 817,
+        "blob": "9737683c4d50f27fb09787a31eb0427fb038219e",
+        "range_sha256": "95115b544edede4b29e96b58e18d7e3e65fd3bfefac60d9087c09ddf3c8202fe"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
+        "first": 877,
+        "last": 877,
+        "blob": "9737683c4d50f27fb09787a31eb0427fb038219e",
+        "range_sha256": "3d5bb81f6fc408ce7eb64cdb8fe1509b7ac7d00d9c3cf56aec60a59b4d2a40ab"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MutationOpsR27.java",
+        "first": 11,
+        "last": 13,
+        "blob": "e2146d1543c25579686f63d1540c2803ec0edbd4",
+        "range_sha256": "ba32fef27168cead4fd4e67eb4fd9687a307f8c5c07132e7df2bfce71d7d7ee8"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java",
+        "first": 146,
+        "last": 155,
+        "blob": "1b649df7d25c646f41206e6d8304d56bcd5bb5b4",
+        "range_sha256": "f5ef0dae6ae560fba690b5bd34ee8baafea400b60c0db87905f12b19881f0681"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java",
+        "first": 185,
+        "last": 189,
+        "blob": "1b649df7d25c646f41206e6d8304d56bcd5bb5b4",
+        "range_sha256": "a0be7df6452bb9bb3eac7bf14fbf9ed7e69adea0e9a3b28cba95821408702b5f"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchActionPolicyR33.java",
+        "first": 49,
+        "last": 63,
+        "blob": "9316fe62d23b3788d41074af3b8fb1edf6ed9692",
+        "range_sha256": "edbade288c179f0f2bfee1480b0319e1d7f942aaecea1b828e6ebb2bb204fca6"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CreationBudgetR31.java",
+        "first": 120,
+        "last": 127,
+        "blob": "7690af5bcce595f31f599082563c72b5f33634ef",
+        "range_sha256": "d40952c1a8d29a62559c0e4e46902e2d6af011176718531a55cc774a78458088"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MutationOpsR27.java",
+        "first": 155,
+        "last": 158,
+        "blob": "e2146d1543c25579686f63d1540c2803ec0edbd4",
+        "range_sha256": "562ca63347108527e66bd109c63fa7e3a8903d94c5450e179eb47e027d27a7f2"
+      }
+    ]
+  },
+  {
+    "id": "G03",
+    "title": "工作台点击柱体可打开相邻位置，结构误差多条曲线只显示首项详情",
+    "wave": "W08",
+    "owner": "A25",
+    "readback": [
+      "A23",
+      "A24",
+      "A30"
+    ],
+    "evidence": "原几何与显示逻辑",
+    "section": "charts.md#g03",
+    "baseline": "OPEN_FOR_REPAIR_OR_CONDITIONAL_TEST",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchGraphSpecsR30R1.java",
+        "first": 19,
+        "last": 19,
+        "blob": "6322674ac99133c251826bc9d877b30744dbf3c1",
+        "range_sha256": "816b2ff557d34dced735fad6f8e2a551c211ce0bbd3ab4a2b4dcac9d8f050588"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchGraphSpecsR30R1.java",
+        "first": 21,
+        "last": 21,
+        "blob": "6322674ac99133c251826bc9d877b30744dbf3c1",
+        "range_sha256": "d5e823059aa49478a9a540ad4a9c284748c05cd8bf1d97f9a2ada64deb3125bb"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchGraphSpecsR30R1.java",
+        "first": 33,
+        "last": 33,
+        "blob": "6322674ac99133c251826bc9d877b30744dbf3c1",
+        "range_sha256": "46e42100eae140ff711ee225ec7ede3d954f97aaef27e049a54667d82255b1d3"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchActivityR30R1.java",
+        "first": 57,
+        "last": 57,
+        "blob": "8bfc142613d419e6171c6ad3996e9f4258534045",
+        "range_sha256": "3423a2b49f1018a1a91badfd7ff1ecaa866cb32f17fd27fe1730238919f135c4"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchActivityR30R1.java",
+        "first": 77,
+        "last": 83,
+        "blob": "8bfc142613d419e6171c6ad3996e9f4258534045",
+        "range_sha256": "0c0c6120a43390aa21f4ce469308be74087ccad5f5c65f47a107e8105cb3e84b"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
+        "first": 33,
+        "last": 34,
+        "blob": "077248a527c8fecfc1f5fba984034b93d6b25b46",
+        "range_sha256": "f7348e3eb840c8a72bf9935b60c5d1a0f1ab855b12532badf21a029215e075f0"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
+        "first": 122,
+        "last": 123,
+        "blob": "077248a527c8fecfc1f5fba984034b93d6b25b46",
+        "range_sha256": "89292e0052bc0c8af10ae6227759031f64dd6b28295d6abe93efaba35ffaa053"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/r952/ChartGeometryR82.java",
+        "first": 11,
+        "last": 11,
+        "blob": "c579a7bbe58926512a46fd9958cc5b863e6dd01a",
+        "range_sha256": "17803fbd76774a1527e8dd2fe686cd9dd494e0aa61f5681049f24c7f3b296058"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StructureStudyR30R1.java",
+        "first": 6,
+        "last": 6,
+        "blob": "0cf3e6169d9236db007f75b5d5f23ac2d9a5a3e7",
+        "range_sha256": "2d5f65c841001fb8054b60c34a7c675bf2c3d53f16e462d69744a97fc85065ee"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StructureStudyR30R1.java",
+        "first": 8,
+        "last": 8,
+        "blob": "0cf3e6169d9236db007f75b5d5f23ac2d9a5a3e7",
+        "range_sha256": "16a537a2674bd1a053ff4e5425fe61b8e2f46042031ddbdc391045a0fbf8a788"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StructureStudyR30R1.java",
+        "first": 30,
+        "last": 38,
+        "blob": "0cf3e6169d9236db007f75b5d5f23ac2d9a5a3e7",
+        "range_sha256": "d23c8f1b36b4af5a3fbf4dafdee9b64532b2eb2c0efd76f25e9198d4574d729b"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
+        "first": 26,
+        "last": 26,
+        "blob": "077248a527c8fecfc1f5fba984034b93d6b25b46",
+        "range_sha256": "cfa0bc8761b0ab6ae08f7f5712f31822df33e3d2118634cb14ded2b27e0ddc7f"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchFrameBoundR30R1.java",
+        "first": 11,
+        "last": 12,
+        "blob": "647e3ff93b9ea976f8a678902c77a84035d903da",
+        "range_sha256": "389b114c7724452856e1b2a6a341325dde47acc83ae66304f7368a98eae12912"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchRepositoryR30R1.java",
+        "first": 145,
+        "last": 153,
+        "blob": "80b816c8ec243fc92316cc20b7e065738114bef3",
+        "range_sha256": "a222b1aee7e648dbab8ec614687a54240646ae1b279e7a55b647222acdc98314"
+      }
+    ]
+  },
+  {
+    "id": "D12-2",
+    "title": "等待模型的第一张确认单挡住后面可注册的策略",
+    "wave": "W09",
+    "owner": "A26",
+    "readback": [
+      "A27",
+      "A28"
+    ],
+    "evidence": "原查询与模型",
+    "section": "decision.md#d12-2",
+    "baseline": "OPEN_FOR_REPAIR_OR_CONDITIONAL_TEST",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
+        "first": 560,
+        "last": 561,
+        "blob": "734bce91829abdb4cbc8326940354073e183608a",
+        "range_sha256": "b23805afd9b0be37dd20b128e2f57725a480aa5db6a7297a46eb18e0b383bc2f"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
+        "first": 678,
+        "last": 696,
+        "blob": "734bce91829abdb4cbc8326940354073e183608a",
+        "range_sha256": "7658126da27878174b9a40fd92d28cf64b660c12f1bec69ba93826c9bdb7c90b"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FrozenConfirmationStoreR30.java",
+        "first": 171,
+        "last": 174,
+        "blob": "a4eb6e15c06ad065bef7c23fd98ee3bc6c351a98",
+        "range_sha256": "838e93e427a8c23b34d82de4ed7cd0b58020939df553a54d12eb4908167fad61"
+      }
+    ]
+  },
+  {
+    "id": "D12-3",
+    "title": "R27 在热历史之外丢失待结算开奖",
+    "wave": "W09",
+    "owner": "A26",
+    "readback": [
+      "A05",
+      "A11",
+      "A15"
+    ],
+    "evidence": "原查询与保留对照",
+    "section": "decision.md#d12-3",
+    "baseline": "OPEN_FOR_REPAIR_OR_CONDITIONAL_TEST",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java",
+        "first": 649,
+        "last": 666,
+        "blob": "d9c7c5106f1deb3681347b14651196b739e7a414",
+        "range_sha256": "3098dda21c3ba83778ade26c009109827862e9522089c3205f7592c1ca184832"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/DrawDependencyInputCP12.java",
+        "first": 106,
+        "last": 197,
+        "blob": "e74905cd1f29d90e80b3318a55d2981d21c99aa0",
+        "range_sha256": "935e45825d497e75124c37d666878bdb5f8078e5a3c5dcf2e1bd4a44c4167b43"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
+        "first": 52,
+        "last": 55,
+        "blob": "61cd43f99c221e9111622749e37d45e8f8a00e68",
+        "range_sha256": "3218e28868df551e3ec06c8960cd484de5a455cd82a657c6bf7ab5e0f7befa24"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
+        "first": 117,
+        "last": 125,
+        "blob": "61cd43f99c221e9111622749e37d45e8f8a00e68",
+        "range_sha256": "e5a5796944c954025abfbd6f69b52d811cdabdb3bb62e3f6b808a5696449d227"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualificationInboxR29.java",
+        "first": 186,
+        "last": 196,
+        "blob": "1808bc667a7b048b94cfe1b69d67d96fe66d704c",
+        "range_sha256": "524fc00793db3d1a230868f000d070dd6114728b2ce079fc1cf11053000d5f0e"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualificationInboxR29.java",
+        "first": 439,
+        "last": 442,
+        "blob": "1808bc667a7b048b94cfe1b69d67d96fe66d704c",
+        "range_sha256": "309464dd3249bdb8c99696a6b34e43406e8f71eac7e682e1e441f23e13c95421"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualificationInboxR29.java",
+        "first": 564,
+        "last": 586,
+        "blob": "1808bc667a7b048b94cfe1b69d67d96fe66d704c",
+        "range_sha256": "8af448f7ddd9d045c399753bb1fe1da45d56b91fe2d93f7d008936c683e697bb"
+      }
+    ]
+  },
+  {
+    "id": "D12-4",
+    "title": "实际开奖已发生的 R27 冻结仍可进入资格账",
+    "wave": "W09",
+    "owner": "A26",
+    "readback": [
+      "A10",
+      "A11",
+      "A27"
+    ],
+    "evidence": "JVM 与原查询",
+    "section": "decision.md#d12-4",
+    "baseline": "OPEN_FOR_REPAIR_OR_CONDITIONAL_TEST",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
+        "first": 225,
+        "last": 238,
+        "blob": "61cd43f99c221e9111622749e37d45e8f8a00e68",
+        "range_sha256": "4371a260315c7b50e224a29d3a65ae4d9052ebb84de07f339a542504b8b6ab9d"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
+        "first": 276,
+        "last": 281,
+        "blob": "61cd43f99c221e9111622749e37d45e8f8a00e68",
+        "range_sha256": "663c3755bc503f3a557806ce45bacd5d8e05c0c67459515bf0cbf6a6ae58ea82"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualificationInboxR29.java",
+        "first": 186,
+        "last": 196,
+        "blob": "1808bc667a7b048b94cfe1b69d67d96fe66d704c",
+        "range_sha256": "524fc00793db3d1a230868f000d070dd6114728b2ce079fc1cf11053000d5f0e"
+      }
+    ]
+  },
+  {
+    "id": "D12-5",
+    "title": "未按时冻结的对照也能拉高成对比较结果",
+    "wave": "W09",
+    "owner": "A27",
+    "readback": [
+      "A26",
+      "A29"
+    ],
+    "evidence": "JVM 与配对样例",
+    "section": "decision.md#d12-5",
+    "baseline": "OPEN_FOR_REPAIR_OR_CONDITIONAL_TEST",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
+        "first": 102,
+        "last": 104,
+        "blob": "61cd43f99c221e9111622749e37d45e8f8a00e68",
+        "range_sha256": "954b1addcb7df3f84e5b2c307cde9de6fe7ecbe635adeb1821162918da005e6e"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CertificateGateR27.java",
+        "first": 42,
+        "last": 43,
+        "blob": "65b58dd0b3278d7c308b82cd6fa2599bb2494a25",
+        "range_sha256": "35a868b2cd531cbe91e217f01f975714ea46d3fd8c1ff07fdc2a19d3a1e39a21"
+      }
+    ]
+  },
+  {
+    "id": "D12-6",
+    "title": "不可恢复的迟冻可能长期占住正式影子席",
+    "wave": "W09",
+    "owner": "A27",
+    "readback": [
+      "A26",
+      "A28"
+    ],
+    "evidence": "JVM 与迟冻样例",
+    "section": "decision.md#d12-6",
+    "baseline": "OPEN_FOR_REPAIR_OR_CONDITIONAL_TEST",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
+        "first": 258,
+        "last": 263,
+        "blob": "61cd43f99c221e9111622749e37d45e8f8a00e68",
+        "range_sha256": "e2fce2abeabaa6163504543fc60e2efc5ab447be0f08144c602ea7efc661ab1d"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualificationInboxR29.java",
+        "first": 154,
+        "last": 159,
+        "blob": "1808bc667a7b048b94cfe1b69d67d96fe66d704c",
+        "range_sha256": "e9f6448f236c3aac27e9b2995c2db4696564860dd7cce613eb4f41bd0bb95e52"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualificationInboxR29.java",
+        "first": 244,
+        "last": 247,
+        "blob": "1808bc667a7b048b94cfe1b69d67d96fe66d704c",
+        "range_sha256": "2edec4058a86b5fb42f41caac180739a18826eb3669f089c75e29837a49e6fe5"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualificationInboxR29.java",
+        "first": 268,
+        "last": 275,
+        "blob": "1808bc667a7b048b94cfe1b69d67d96fe66d704c",
+        "range_sha256": "77910eeb4aef5501ab376e77b954bf8252dc315cae89e5494c957a735ef8d896"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualificationGapRepairR30R1.java",
+        "first": 24,
+        "last": 29,
+        "blob": "855d09b57a71bf2dae0effe76cb03913cff38521",
+        "range_sha256": "e95570f23353098ba72d7164338235b85916196baf52c3bcb588ab54a25223f6"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualificationGapRepairR30R1.java",
+        "first": 62,
+        "last": 68,
+        "blob": "855d09b57a71bf2dae0effe76cb03913cff38521",
+        "range_sha256": "f8d4f169ea940fdbd39d7653cdfcc790c3708caefc650510524d1014f655c79f"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FrozenConfirmationStoreR30.java",
+        "first": 193,
+        "last": 194,
+        "blob": "a4eb6e15c06ad065bef7c23fd98ee3bc6c351a98",
+        "range_sha256": "333b7729815ed80ca6101bffe128171272c90c167bdb74c58397d115c5d88929"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineModelBindingR31.java",
+        "first": 69,
+        "last": 86,
+        "blob": "47ec657e37fe7fb0cf6659742a4183fed0a6048b",
+        "range_sha256": "115050799f6d0b3fe6a5f7ca3384c6bd4655c84d84c63535ead71af3d887430b"
+      }
+    ]
+  },
+  {
+    "id": "D12-7",
+    "title": "签发分母领先验权账一期，当前冻结又不可补发",
+    "wave": "W09",
+    "owner": "A28",
+    "readback": [
+      "A10",
+      "A11",
+      "A27",
+      "A29"
+    ],
+    "evidence": "JVM、SQL 与顺序核查",
+    "section": "decision.md#d12-7",
+    "baseline": "OPEN_FOR_REPAIR_OR_CONDITIONAL_TEST",
+    "anchors": [
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
+        "first": 769,
+        "last": 782,
+        "blob": "734bce91829abdb4cbc8326940354073e183608a",
+        "range_sha256": "ef7efadbf1515db028b02b8e033cac6f8f06adc60bd61c9d3a13f95973b899d2"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GateV2R29.java",
+        "first": 160,
+        "last": 165,
+        "blob": "2bc4683a02db4d897d73f6d465fae007e853cea7",
+        "range_sha256": "d33f9b1ffbee059fa7fcc49a4fe44db298550881d6a7a920eb8f18f4d224d6ff"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
+        "first": 302,
+        "last": 315,
+        "blob": "61cd43f99c221e9111622749e37d45e8f8a00e68",
+        "range_sha256": "6c345eef562e9ec71ecc9616f24da1ac296678023c2682370126e86b325f256d"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
+        "first": 326,
+        "last": 342,
+        "blob": "61cd43f99c221e9111622749e37d45e8f8a00e68",
+        "range_sha256": "c51b47393eaa472d672a03e83bd4d0815ab665b2a50f39c68f8af6a0ffd159fc"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
+        "first": 359,
+        "last": 370,
+        "blob": "61cd43f99c221e9111622749e37d45e8f8a00e68",
+        "range_sha256": "fc49fd9f6e5967059bc37f3ab9a561ef78981900ada6e7c82d8598c0cc523935"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java",
+        "first": 52,
+        "last": 74,
+        "blob": "497d8f10161d98ac4475bafa8466bfb42b529fb4",
+        "range_sha256": "e6abab5cb6260d043f9921298ccdf8e6c81190155fb6a45da5ddc13f5a7b82ab"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java",
+        "first": 123,
+        "last": 128,
+        "blob": "497d8f10161d98ac4475bafa8466bfb42b529fb4",
+        "range_sha256": "32cf07b2b4d41d6830a3e53ebe945c85817c7385fb8892f3ae3829102eea4cc2"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
+        "first": 166,
+        "last": 175,
+        "blob": "61cd43f99c221e9111622749e37d45e8f8a00e68",
+        "range_sha256": "45f09f2d51bce91e90c0374441bfecf7a8a8cff08b5353577569ef05f3945f93"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
+        "first": 240,
+        "last": 247,
+        "blob": "61cd43f99c221e9111622749e37d45e8f8a00e68",
+        "range_sha256": "f667c0aedfb0c2a0a2ff5e00fe1537ce3935673f4262ab3c9ba58332c56608d7"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedResearchChoiceR932.java",
+        "first": 243,
+        "last": 243,
+        "blob": "bd1a4555e425761b411e564c23c007d690240ec1",
+        "range_sha256": "f39afea2e6bbe46448ebbb4105e3473d349496de981e1001a0c5514877a919c6"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineAdapterR31.java",
+        "first": 18,
+        "last": 19,
+        "blob": "289f4367dc60671c287cb402ff87cc2061c11c51",
+        "range_sha256": "d11fe445d02627ae73c83dc56893d9abc41a4bf98273786a407e1f1550fa7261"
+      },
+      {
+        "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineAdapterR31.java",
+        "first": 36,
+        "last": 37,
+        "blob": "289f4367dc60671c287cb402ff87cc2061c11c51",
+        "range_sha256": "be1ab389d62d10f69a96b91d827a5dfef909a0e0137770eda2c27b53e78ec414"
+      }
+    ]
+  },
+  {
+    "id": "QA12-3",
+    "title": "296 设备流程缺少对后台原始证据的独立读回",
+    "wave": "W10",
+    "owner": "A30",
+    "readback": [
+      "A01",
+      "A13",
+      "A31"
+    ],
+    "evidence": "原验收函数与脚本链",
+    "section": "release.md#qa12-3",
+    "baseline": "OPEN_FOR_REPAIR_OR_CONDITIONAL_TEST",
+    "anchors": [
+      {
+        "path": "tools/r344/vivo294_report_device.py",
+        "first": 74,
+        "last": 83,
+        "blob": "d694319d953009b3269d22b46002d429146e9950",
+        "range_sha256": "3f16310c8776e9b3beac8e22b292949c84917406291bcc3d27a3d2d274b5c0dc"
+      },
+      {
+        "path": "tools/r344/vivo294_report_device.py",
+        "first": 94,
+        "last": 97,
+        "blob": "d694319d953009b3269d22b46002d429146e9950",
+        "range_sha256": "c40c8b6208259a6efe6c2414babd26fe68500784c1109a637e77c571a1f39be9"
+      },
+      {
+        "path": "tools/r344/vivo294_report_device.py",
+        "first": 167,
+        "last": 169,
+        "blob": "d694319d953009b3269d22b46002d429146e9950",
+        "range_sha256": "13019482053822a03918ca9202418ca308f16b84801bba8f908264d41aee2b2b"
+      },
+      {
+        "path": "tools/r344/b01_report_cases.py",
+        "first": 100,
+        "last": 103,
+        "blob": "c661d00fdf96f522f587c081c91d27b5fba5030d",
+        "range_sha256": "b767c706ac99ef5d7e2181dae83770260862f53218d668dd2cd6a5aacf57cc69"
+      },
+      {
+        "path": "app/src/androidTest/java/com/ethk3/novaonepro/Field173NativeEvidence.java",
+        "first": 76,
+        "last": 108,
+        "blob": "1ff4f0f7572ca26afa7213b013446ebe5f641d0f",
+        "range_sha256": "ba4cb132412d08826f86b71420e3394b0b6d01c62d5f4803633e74411225edff"
+      },
+      {
+        "path": "tools/r344/b04_realtime_cases.py",
+        "first": 403,
+        "last": 409,
+        "blob": "93d6224b522ec4c3f9bf274d3987e5d651ba1ede",
+        "range_sha256": "6e27e8d8424e4cdcad0d6fc5070bac1e6b0f23ce776e790c65b782a650b8ec7f"
+      },
+      {
+        "path": "tools/r344/b04_realtime_cases.py",
+        "first": 698,
+        "last": 705,
+        "blob": "93d6224b522ec4c3f9bf274d3987e5d651ba1ede",
+        "range_sha256": "57348c3fd9993eadadb8a99bb86274f7f1a294a9430698936148fcf51b36d9c0"
+      },
+      {
+        "path": "tools/r344/b03_scheduler_cases.py",
+        "first": 42,
+        "last": 60,
+        "blob": "a1d257e949e93a4fa96da973be7a0295527e714a",
+        "range_sha256": "77ddfdf5a3884d07fa8a19526442a062075de07732e6e9b700effa38d6d46691"
+      }
+    ]
+  }
+]

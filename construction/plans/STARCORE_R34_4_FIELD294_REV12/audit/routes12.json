@@ -1,0 +1,25 @@
+{
+  "declared_spans": {
+    "C": 6081,
+    "Java": 32188
+  },
+  "expanded_methods": 18419,
+  "groups": {
+    "DIRECT": 573,
+    "DISPATCH_OR_CALLBACK": 581,
+    "FIELD_ONLY": 22,
+    "NO_PATH_IN_REDUCED_GRAPH": 233
+  },
+  "methods": 34081,
+  "previous_only": 2092,
+  "revision": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+  "root_types": {
+    "activity": 47,
+    "application": 1,
+    "provider": 21,
+    "receiver": 2,
+    "service": 20
+  },
+  "roots": 91,
+  "strict_methods": 6181
+}

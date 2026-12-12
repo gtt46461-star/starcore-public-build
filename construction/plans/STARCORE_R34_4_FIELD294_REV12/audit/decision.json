@@ -1,0 +1,87 @@
+{
+  "D12-1": {
+    "if_enqueue_rejected": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "with_backoff": 2
+  },
+  "D12-2": {
+    "if_model_unavailable": [
+      "needs_model",
+      "needs_model",
+      "needs_model"
+    ],
+    "with_wait_state": "symbolic_ready"
+  },
+  "D12-3": {
+    "hot_settleable": 1,
+    "retained_n1": 1,
+    "after_eviction_settleable": 0,
+    "qualification_actual": null
+  },
+  "D12-4": {
+    "opened": 52000,
+    "seen": 62000,
+    "frozen": 54000,
+    "deadline": 60000,
+    "old_timely": true,
+    "stored_hit": 1,
+    "actual": 1
+  },
+  "D12-5": {
+    "pairs": 2,
+    "valid_both_frozen": 0,
+    "recomputed_old_lcb": 0.7
+  },
+  "D12-6": {
+    "while_cursor_stationary": [
+      "DEADLINE_MISSED",
+      "DEADLINE_MISSED",
+      "DEADLINE_MISSED"
+    ],
+    "late_repair_candidates": 0,
+    "slots_used": 1,
+    "missing_selector_control": 1
+  },
+  "D12-7": {
+    "order": [
+      "certify",
+      "freeze",
+      "freeze",
+      "settle",
+      "qualify"
+    ],
+    "issuance_projection": {
+      "opportunities": 301,
+      "acts": 250,
+      "hits": 155,
+      "coverage": 0.8305647840531561
+    },
+    "proof_projection": {
+      "opportunities": 300,
+      "acts": 250,
+      "hits": 155,
+      "coverage": 0.8333333333333334
+    },
+    "retry_skips_original": true
+  },
+  "JVM": {
+    "both_pass_coverage": true,
+    "early_consumed": 1,
+    "last_ordinal": 3,
+    "late_blocks": [
+      "FROZEN_LATE",
+      "FROZEN_LATE",
+      "FROZEN_LATE"
+    ],
+    "paired": 0.7,
+    "registeredFuture_equal": false
+  }
+}

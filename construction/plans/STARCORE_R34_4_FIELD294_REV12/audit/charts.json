@@ -1,0 +1,221 @@
+{
+  "G01": [
+    200.0,
+    256.0,
+    0.6666666666666666,
+    1.5
+  ],
+  "G02_30": [
+    0.23532796317606444,
+    0.23532796317606444
+  ],
+  "G02_31": [
+    0.23532796317606444,
+    0.3434443236834305
+  ],
+  "G03": [
+    60.29,
+    80.31,
+    77.45,
+    2.0,
+    1.0
+  ],
+  "field294": {
+    "diagnostic_sha256": "7c219fabc413647106b609aa0460a244a399aa8ba88e219981efcb8acbe6ff89",
+    "rows": [
+      {
+        "actualSourceConsumptionReceipts": 0,
+        "consumer": "StructureGeneratorRegistryR30",
+        "currentSourceProducedFrames": 0,
+        "id": "R01",
+        "index": 102,
+        "nextAction": "按冻结窗口读结构状态与下一期目标，比较固定窗口与移除状态输入的子代，保留所选窗口和配对差。",
+        "ran": "UNKNOWN",
+        "shown": null
+      },
+      {
+        "actualSourceConsumptionReceipts": 0,
+        "consumer": "FailureProfileR30",
+        "currentSourceProducedFrames": 0,
+        "id": "R02",
+        "index": 103,
+        "nextAction": "追回该期赛前结构概率，按相同目标绑定开奖误差，将失败簇交给FailureProfile，缺冻结时列未观察期。",
+        "ran": "UNKNOWN",
+        "shown": null
+      },
+      {
+        "actualSourceConsumptionReceipts": 0,
+        "consumer": "IdeaI04CrossPositionR27",
+        "currentSourceProducedFrames": 0,
+        "id": "R03",
+        "index": 104,
+        "nextAction": "查九个同伴位置的事前输入和掩码，生成跨位对照与消融，登记同一目标的子代变化。",
+        "ran": "UNKNOWN",
+        "shown": null
+      },
+      {
+        "actualSourceConsumptionReceipts": 0,
+        "consumer": "SetIntersectionPolicyR30",
+        "currentSourceProducedFrames": 0,
+        "id": "R04",
+        "index": 105,
+        "nextAction": "回读各位置候选集合、交集及支持数，保持单位置K3。交集不足记弃权，用相同期的单集合为对照。",
+        "ran": "UNKNOWN",
+        "shown": null
+      },
+      {
+        "actualSourceConsumptionReceipts": 0,
+        "consumer": "ExpertProposalsR27",
+        "currentSourceProducedFrames": 0,
+        "id": "R05",
+        "index": 106,
+        "nextAction": "沿失败簇、专家处方、AST、子代逐键追踪，记录首个缺失键，确认出生提案被真实执行。",
+        "ran": "UNKNOWN",
+        "shown": null
+      },
+      {
+        "actualSourceConsumptionReceipts": 0,
+        "consumer": "MutationOpsR27",
+        "currentSourceProducedFrames": 0,
+        "id": "R06",
+        "index": 107,
+        "nextAction": "按相同行为窗口对照保留和移除该原子的候选，读取实际PRUNE_COMPONENT操作及其子代。",
+        "ran": "UNKNOWN",
+        "shown": null
+      },
+      {
+        "actualSourceConsumptionReceipts": 0,
+        "consumer": "DerivedAtomR27",
+        "currentSourceProducedFrames": 0,
+        "id": "R07",
+        "index": 108,
+        "nextAction": "检查两个合法组件与同角色父代，缺任一即列组件ID，齐备后比A、B、A+B并计成本。",
+        "ran": "UNKNOWN",
+        "shown": null
+      },
+      {
+        "actualSourceConsumptionReceipts": 0,
+        "consumer": "BirthGateR27",
+        "currentSourceProducedFrames": 0,
+        "id": "R08",
+        "index": 109,
+        "nextAction": "在事前冻结的探针集比较行为哈希和误差相关，复核BirthGate的去重或保留回执。",
+        "ran": "UNKNOWN",
+        "shown": null
+      },
+      {
+        "actualSourceConsumptionReceipts": 0,
+        "consumer": "ExpertProposalsR27",
+        "currentSourceProducedFrames": 0,
+        "id": "R09",
+        "index": 110,
+        "nextAction": "将专家处方绑定到实际出生的AST和子代并复核后续支持，只有文本时定位首个未执行环节。",
+        "ran": "UNKNOWN",
+        "shown": null
+      },
+      {
+        "actualSourceConsumptionReceipts": 0,
+        "consumer": "EvolutionLoopR27",
+        "currentSourceProducedFrames": 0,
+        "id": "R10",
+        "index": 111,
+        "nextAction": "比较同计算预算的变异算子、时间成本与同机会子代收益，回读下一轮实际分配。",
+        "ran": "UNKNOWN",
+        "shown": null
+      },
+      {
+        "actualSourceConsumptionReceipts": 0,
+        "consumer": "FrozenConfirmationR30",
+        "currentSourceProducedFrames": 0,
+        "id": "R11",
+        "index": 112,
+        "nextAction": "只读核对父子同一目标冻结和确认原件，显示负差与区间，标明缺配对原因。",
+        "ran": "UNKNOWN",
+        "shown": null
+      },
+      {
+        "actualSourceConsumptionReceipts": 0,
+        "consumer": "FusionOpsR27",
+        "currentSourceProducedFrames": 0,
+        "id": "R12",
+        "index": 113,
+        "nextAction": "核实两个父代同目标与共同失败域，读新融合子代独立身份，用最佳单体与固定组合交叉比较。",
+        "ran": "UNKNOWN",
+        "shown": null
+      },
+      {
+        "actualSourceConsumptionReceipts": 0,
+        "consumer": "CalibrationRowsR27",
+        "currentSourceProducedFrames": 0,
+        "id": "R13",
+        "index": 114,
+        "nextAction": "按冻结前固定校准器复核支持域、加权误差和BSS，列出域外弃权及受影响的研究候选。",
+        "ran": "UNKNOWN",
+        "shown": null
+      },
+      {
+        "actualSourceConsumptionReceipts": 0,
+        "consumer": "IdeaI08NeuralRepresentationR27",
+        "currentSourceProducedFrames": 0,
+        "id": "R14",
+        "index": 115,
+        "nextAction": "只读串联已提交权重、十位置概率面、调用模型哈希和冻结引用，列出第一条不匹配。",
+        "ran": "UNKNOWN",
+        "shown": null
+      },
+      {
+        "actualSourceConsumptionReceipts": 0,
+        "consumer": "AtomNetRuntimeR30",
+        "currentSourceProducedFrames": 0,
+        "id": "R15",
+        "index": 116,
+        "nextAction": "按同机会比较无回放、固定回放和候选回放模型的遗忘与代价，记录后续回放选择。",
+        "ran": "UNKNOWN",
+        "shown": null
+      },
+      {
+        "actualSourceConsumptionReceipts": 0,
+        "consumer": "ResearchPoolR27",
+        "currentSourceProducedFrames": 0,
+        "id": "R16",
+        "index": 117,
+        "nextAction": "复核每类计算预算、CPU和唯一有效子代数，比较下一轮真实发放额度，重试去重。",
+        "ran": "UNKNOWN",
+        "shown": null
+      },
+      {
+        "actualSourceConsumptionReceipts": 0,
+        "consumer": "EvolutionLoopR27",
+        "currentSourceProducedFrames": 0,
+        "id": "R17",
+        "index": 118,
+        "nextAction": "用失败机制身份匹配重复消耗，验证预算调整及活跃模型保护，保留负例。",
+        "ran": "UNKNOWN",
+        "shown": null
+      },
+      {
+        "actualSourceConsumptionReceipts": 0,
+        "consumer": "DecisionGateEngine",
+        "currentSourceProducedFrames": 0,
+        "id": "R18",
+        "index": 119,
+        "nextAction": "只读串联处方、子代、证书、唯一决策和结算；有拒绝时给出拒绝者和对应源行。",
+        "ran": "UNKNOWN",
+        "shown": null
+      }
+    ]
+  },
+  "kind": "296_SOURCE_FRAGMENTS_WITH_CONTROLLED_INPUT",
+  "source_sha256": {
+    "r952/ChartGeometryR82.java": "fffa1ec53da9fe3ebae8b502bab4451247e3b1d6574dac7bc89311140601d964",
+    "r952/ResearchChartViewR82.java": "e175e981204697f35b51003ec042e476f9292b35c3797f46ca1fa4833612cc8d",
+    "strategyv2/EvolutionLoopR27.java": "29902f5db814e350e8030d059bd381f23f909718043a7bf819de1b6fb2b77316",
+    "strategyv2/MatrixResearchR30R1.java": "b118a921d0eac483ee53eee70642ae0f88c8561cada3ba8a0c5dba09121d2f97",
+    "strategyv2/MutationOpsR27.java": "0699a416ca665858ed3f29f483ff8e342675f7a98debbdaa4b2ebeff43b01270",
+    "strategyv2/ReplayEvaluatorR27.java": "6f9484a5f9ba76eab1cd6a46295728cd7231bd41efe1c00416ed87c3dde0db24",
+    "strategyv2/ResearchActionPolicyR33.java": "f9703b24e1ed665d7ed7717803f42fe5db6eb8e7465d8f24d658a8d5ab9f8ed3",
+    "strategyv2/ResearchContextR30R1.java": "1cf4bd9da2fecc72e955774dfb39ec8f57c817bea1e8f3b882572fbd4030bc12",
+    "strategyv2/ResearchObservatoryR30R1.java": "25a98a6ea92e3bc248ac035039540f53fdbb11e1473ecf65dcafd0caaf2a7ff5",
+    "strategyv2/StatsR27.java": "a7b4645a2247af79c2db75389f7c1c044bf31d20cb0b100fe4b2fa09bdfd9daa"
+  }
+}
