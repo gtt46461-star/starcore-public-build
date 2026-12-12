@@ -1752,11 +1752,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "981153ceb00d48b1050fc1e7bdc10fb001989ab5f733bd80d02274484c34f363",
+      "after_sha256": "6ac3c730766e9233118f3522588c19afb64c968cff5beaa187f8dd9b10eb5917",
       "before_role": "NUMERIC",
       "before_sha256": "4cc9ee4d2d9c09096528ebf54691e0f1af01a0fd01c81593272ff120347ed31a",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchTaskQueueR967.java",
-      "rationale": "REV24 W06 Migrate CP12 proof guard through the sealed R952 owner with exact preimage recovery",
+      "rationale": "REV24 W06 Preserve one fresh turn for the eligible budget-interrupted first freeze without extending its lease or changing training evidence",
       "reviewer": "Codex REV24"
     },
     {
@@ -3003,11 +3003,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c4186d4dd2f25f0280ada74dddffba5458899e3e5f16748fd2134c1827895917",
+      "after_sha256": "188375e7c7820da803084d4ca4e08a4c4738a69be4592465161351ddfae4b0ff",
       "before_role": "NUMERIC",
       "before_sha256": "2c96882963d15d6c8c171977d4b8ac2aee7329a7dafa801043e0e7e961840323",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java",
-      "rationale": "REV24 W06 Stage immutable SCDEV1 rows under the active lease before CP9 fitting and verify page deadlines, wire equivalence, memory eviction and label tampering",
+      "rationale": "REV24 W06 Preserve one fresh turn for the eligible budget-interrupted first freeze without extending its lease or changing training evidence",
       "reviewer": "Codex REV24"
     },
     {
@@ -3174,11 +3174,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "300b6875989ff5052a21aa531c9b8185219ff89144a71be714b4fccbb7152023",
+      "after_sha256": "c7b2084b238d269f0767424e134cb17bfe96c8f9fdf043f3f4569aeba211407b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingSliceR24.java",
-      "rationale": "REV24 W06 Retain only verified boundaries on preemption and distinguish deadline exhaustion, settlement work and external pressure",
+      "rationale": "REV24 W06 Preserve one fresh turn for the eligible budget-interrupted first freeze without extending its lease or changing training evidence",
       "reviewer": "Codex REV24"
     },
     {
@@ -11321,7 +11321,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "41c7a5c2c7cb60133d9397feb0ce107ccc490122a553569768669a925efa112e",
+  "reviewed_input_provenance_sha256": "7b6f1e5ef6e50fce9a95b3bb5e107916e3aba43bc51383861c0530d4ef530dc6",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

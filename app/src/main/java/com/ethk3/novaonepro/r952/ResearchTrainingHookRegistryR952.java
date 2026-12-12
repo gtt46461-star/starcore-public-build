@@ -171,7 +171,7 @@ public final class ResearchTrainingHookRegistryR952 {
             TrainingSliceR24.Visit visit=TrainingSliceR24.start(endNs);
             boolean worked=false;
             try{
-                String kind=advanceTrainingSlotCP11(store,endNs,visit);if(kind==null)return advanced;
+                String kind=advanceTrainingSlotCP11(store,endNs,visit,turn==0);if(kind==null)return advanced;
                 worked=drainTrainingKindR65(store,kind,endNs);
                 if(worked){advanced=true;empty=0;}
                 else if(++empty>=TRAINING_SLOTS.length)break;
@@ -293,7 +293,7 @@ public final class ResearchTrainingHookRegistryR952 {
     private static final String[] TRAINING_SLOTS={"LEGACY_OUTBOX","TRAIN_CANDIDATE","FREEZE_CANDIDATE",
             RollingLearnerR343.KIND,RollingFrozenPublisherR343.KIND,"INFRASTRUCTURE_RECOVERY"};
 
-    private static String advanceTrainingSlotCP11(com.ethk3.novaonepro.DbStore store,long endNs,TrainingSliceR24.Visit visit) {
+    private static String advanceTrainingSlotCP11(com.ethk3.novaonepro.DbStore store,long endNs,TrainingSliceR24.Visit visit,boolean first) {
         return store.coordinatorForResearchR952().runAtomicWrite("CP12_TRAIN_SUBSLOT",db->{
             int selected=0;try(android.database.Cursor c=db.rawQuery("SELECT state_value FROM app_state WHERE state_key='cp11_training_subslot'",null)) {
                 if(c.moveToFirst())try{selected=Integer.parseInt(c.getString(0));}catch(NumberFormatException ignored){}
@@ -306,9 +306,10 @@ public final class ResearchTrainingHookRegistryR952 {
             long minimumNs=TrainingSliceR24.minimum(selected)*1_000_000L;
             long remainingMs=Math.max(0L,Math.min((endNs-System.nanoTime())/1_000_000L,
                     com.ethk3.novaonepro.ResearchWorkBudgetR927.remainingMs()));
-            TrainingSliceR24.admission(db,visit,TRAINING_SLOTS[selected],remainingMs,
-                    TrainingSliceR24.minimum(selected),System.currentTimeMillis());
-            if(remainingMs<minimumNs/1_000_000L){
+            // Keep the persisted wheel at this owner on a deferral. The next
+            // invocation is first and cannot defer again for the same reason.
+            if(!TrainingSliceR24.admission(db,visit,TRAINING_SLOTS[selected],remainingMs,
+                    TrainingSliceR24.minimum(selected),System.currentTimeMillis(),first)){
                 if("TRAIN_CANDIDATE".equals(TRAINING_SLOTS[selected])){
                     Map<String,Object> refusal=new LinkedHashMap<>();
                     refusal.put("sourceCommit",BuildConfig.SOURCE_COMMIT_R26);

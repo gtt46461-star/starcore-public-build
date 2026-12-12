@@ -47,8 +47,10 @@ public final class TrainingSliceR24 {
         if(ACTIVE.get()!=null)throw new IllegalStateException("R24_NESTED_TRAINING_OWNER");
         ACTIVE.set(visit);return visit;
     }
-    static void admission(SQLiteDatabase db,Visit v,String slot,long remaining,int min,long now){
-        boolean allowed=remaining>=min;
+    static boolean admission(SQLiteDatabase db,Visit v,String slot,long remaining,int min,long now,boolean first){
+        boolean defer=remaining>=min&&!first&&"FREEZE_CANDIDATE".equals(slot)
+                &&ResearchTaskQueueR967.freezeHeadInterruptedR24(db,now);
+        boolean allowed=remaining>=min&&!defer;
         v.slot=slot;
         db.execSQL("INSERT OR IGNORE INTO "+TABLE+"(slot,attempts,admitted,finished,claims,waits,commits,elapsed_ns,"
                 +"remaining_ms,minimum_ms,phase,observed_at,unmeasured) VALUES(?,0,0,0,0,0,0,0,0,0,'NEW',?,0)",
@@ -58,11 +60,12 @@ public final class TrainingSliceR24 {
                 +"phase=?,reason=?,observed_at=?,task=NULL,generation=NULL,after_claim_ms=NULL,"
                 +"ready_after=NULL,oldest_ready_ms=NULL,pre_cursor=NULL,post_cursor=NULL,last_cost_ns=NULL WHERE slot=?",
                 new Object[]{allowed?1:0,remaining,min,allowed?"ADMITTED":"YIELD_BEFORE_CLAIM",
-                        allowed?null:"INSUFFICIENT_SLOT_BUDGET",now,slot});
+                        allowed?null:defer?"FRESH_TURN_AFTER_FREEZE_PREEMPTION":"INSUFFICIENT_SLOT_BUDGET",now,slot});
         if(allowed)try(Cursor c=db.rawQuery("SELECT attempts,admitted FROM "+TABLE+" WHERE slot=?",new String[]{slot})){
             if(!c.moveToFirst())throw new IllegalStateException("R24_SLOT_ADMISSION_LOST");
             v.turn=c.getLong(0);v.admissions=c.getLong(1);
         }
+        return allowed;
     }
     static boolean continuationTurn(){
         Visit v=ACTIVE.get();return v!=null&&v.admissions>0&&(v.admissions&1L)==0;

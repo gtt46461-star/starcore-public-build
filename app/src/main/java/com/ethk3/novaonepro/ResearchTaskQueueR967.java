@@ -243,6 +243,22 @@ public final class ResearchTaskQueueR967 {
             +" AND r.protocol_hash=t.stream_seq AND r.protocol_hash=e.stream_seq"
             +" AND r.input_hash=t.input_hash AND r.input_hash=e.input_hash)))";
     }
+    /**
+     * A first freeze has one indivisible publish transaction. Only an already
+     * budget-preempted, currently eligible head can ask for a clean turn.
+     * This is the ordinary unfiltered freeze claim ordering. Ownership and
+     * eligibility are always checked again at claim, including expired owners.
+     */
+    public static boolean freezeHeadInterruptedR24(SQLiteDatabase db,long now) {
+        transaction(db);
+        String sql="SELECT t.status,t.last_error FROM "+TABLE+" t WHERE "+readyPredicate()
+                +" ORDER BY t.updated_at,t.target_issue,t.task_id LIMIT 1";
+        try(Cursor c=db.rawQuery(sql,readyArgsCP4("FREEZE_CANDIDATE",now))){
+            if(!c.moveToFirst()||!"YIELDED".equals(c.getString(0)))return false;
+            String reason=c.getString(1);
+            return "TRAIN_SLICE_EXHAUSTED".equals(reason)||"TRAIN_RESOURCE_DEADLINE".equals(reason);
+        }
+    }
     /** After-visit SQL-ready set for a worker, outside the admission transaction.
      * Stale local owners become ready through the normal token reaper at claim. */
     public static long[] readyR24(SQLiteDatabase db,String kind,long now){
