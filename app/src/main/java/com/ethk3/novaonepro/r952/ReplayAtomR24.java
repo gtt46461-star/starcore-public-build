@@ -45,9 +45,14 @@ final class ReplayAtomR24 {
         return hash;
     }
     static String key(DevelopmentInputCP9.Input input,int i,int position,AtomSpecCP4 atom,String receipt){
+        return key(input,i,position,atom,receipt,TrainingEvidenceR24.DEV);
+    }
+    static String key(DevelopmentInputCP9.Input input,int i,int position,AtomSpecCP4 atom,String receipt,String role){
+        if(!(TrainingEvidenceR24.DEV.equals(role)||TrainingEvidenceR24.ROLL.equals(role)))
+            throw new IllegalArgumentException("R24_REPLAY_ROLE");
         if(i<=0||i>=input.rowCount()||atom.position!=position||atom.requiresBinding||atom.requiresSummary
                 ||receipt==null||receipt.length()!=64)throw new IllegalArgumentException("R24_REPLAY_ATOM_BINDING");
-        return V51ChecksumEngine.sha256(ROLE+'|'+TrainingCodeIdentityR964.SHA256+'|'+input.header.hash+'|'
+        return V51ChecksumEngine.sha256(ROLE+'|'+role+'|'+TrainingCodeIdentityR964.SHA256+'|'+input.header.hash+'|'
                 +input.inputHash+'|'+input.issue(i)+'|'+(input.openTime(i)-1)+'|'+i+'|'+input.issue(0)+'|'
                 +input.issue(i-1)+'|'+position+'|'+atom.specHash+'|'+receipt+'|'+atom.missingPolicy);
     }

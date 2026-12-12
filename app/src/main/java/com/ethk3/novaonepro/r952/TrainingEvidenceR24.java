@@ -15,6 +15,7 @@ public final class TrainingEvidenceR24 {
     static final String DEV="DEVELOPMENT",ROLL="ROLLING_REFIT";
     public static final String HISTORY="r24_replay_manifest";
     public static void install(SQLiteDatabase db){
+        DevelopmentScreenR24.install(db);
         db.execSQL("CREATE TABLE IF NOT EXISTS "+HISTORY+"(protocol TEXT PRIMARY KEY,candidate TEXT NOT NULL,"
                 +"input_hash TEXT NOT NULL,source_manifest TEXT NOT NULL,header TEXT NOT NULL,source_epoch INTEGER NOT NULL,"
                 +"role TEXT NOT NULL CHECK(role='SCDEV1_ORDERED_REPLAY'),cutoff_kind TEXT NOT NULL CHECK(cutoff_kind='INFERRED_OPEN_MINUS_ONE'),"
@@ -51,6 +52,7 @@ public final class TrainingEvidenceR24 {
     // registration to an as-of reconstruction or prospective forecast.
     static void ordered(SQLiteDatabase db,DevelopmentProductionCP12.PreparedProtocol p,Map<String,Object> protocol){
         p.requireOpen();need(db.inTransaction());
+        p.screen.insert(db,p.candidateId,p.protocolHash,p.inputHash);
         String first=(String)protocol.get("trainFirst"),last=(String)protocol.get("validationLast");
         String header=V51ChecksumEngine.sha256(p.headerJson),abi=TrainingCodeIdentityR964.SHA256;
         String digest=V51ChecksumEngine.sha256(ReplayAtomR24.ROLE+'|'+p.protocolHash+'|'+p.inputHash+'|'+header+'|'
@@ -78,6 +80,7 @@ public final class TrainingEvidenceR24 {
     }
     static final class Fit {
         final ModelKind kind;
+        final DevelopmentScreenR24.Score score;
         final int train,hits,epochs,best,nodes,splits;
         final long steps,teacher,gradients;
         final Long selected;
@@ -85,6 +88,8 @@ public final class TrainingEvidenceR24 {
         Fit(DevelopmentTrainerCP9.Dataset data,DevelopmentTrainerCP9.State state,Model trained){
             Modern m=trained.modern();
             need(state.complete()&&m.kind==data.shape.kind&&m.uniqueTrainN==data.trainN);
+            score=new DevelopmentScreenR24.Score(state.validationTapeR24(),state.orderedPredictionHash());
+            need(score.ce==state.validationCE()&&score.brier==state.validationBrier()&&score.hits==state.validationHits());
             kind=m.kind;train=data.trainN;issue=m.trainedUntil;hits=state.validationHits();
             epochs=state.executedEpochs();best=state.selectedEpoch()+1;
             steps=state.optimizerSteps();selected=state.selectedStepsR24();
@@ -102,6 +107,7 @@ public final class TrainingEvidenceR24 {
             db.execSQL("INSERT INTO "+FIT+" VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                     new Object[]{artifact,candidate,role,protocol,receipt,model,kind.name(),train,120,hits,epochs,best,
                             steps,selected,gradients,teacher,nodes,splits,initial,weights,initial.equals(weights)?0:1,issue,now});
+            score.insert(db,artifact,candidate,role,protocol,model,now);
         }
     }
     public static void publish(SQLiteDatabase db,String artifact,String frozen,String model,String issue){
@@ -142,6 +148,7 @@ public final class TrainingEvidenceR24 {
     public static Map<String,Object> report(SQLiteDatabase db){
         Map<String,Object> out=new LinkedHashMap<>();
         out.put("scope","DEVELOPMENT_ONLY");out.put("abi","R24_FIT_1");
+        DevelopmentScreenR24.report(db,out);
         out.put("fit",rows(db,"SELECT t.role,t.kind,count(*) AS versions,sum(t.train_n) AS fitted_rows,"
                 +"sum(t.gradient_steps) AS gradients,sum(t.teacher_steps) AS teacher_steps,sum(t.tree_splits) AS tree_splits,"
                 +"sum(t.weights_changed) AS changed,count(t.selected_steps) AS known_selected,"
@@ -192,7 +199,7 @@ public final class TrainingEvidenceR24 {
         for(long value:budget.reuseR24())values.add(value);
         return values;
     }
-    private static List<Map<String,Object>> rows(SQLiteDatabase db,String sql){
+    static List<Map<String,Object>> rows(SQLiteDatabase db,String sql){
         List<Map<String,Object>> out=new ArrayList<>();
         try(Cursor c=db.rawQuery(sql,null)){
             while(c.moveToNext()){
@@ -200,6 +207,7 @@ public final class TrainingEvidenceR24 {
                 for(int i=0;i<c.getColumnCount();i++){
                     if(c.isNull(i))row.put(c.getColumnName(i),null);
                     else if(c.getType(i)==Cursor.FIELD_TYPE_INTEGER)row.put(c.getColumnName(i),c.getLong(i));
+                    else if(c.getType(i)==Cursor.FIELD_TYPE_FLOAT)row.put(c.getColumnName(i),c.getDouble(i));
                     else row.put(c.getColumnName(i),c.getString(i));
                 }
                 out.add(row);

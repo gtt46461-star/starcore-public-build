@@ -93,6 +93,7 @@ public strictfp final class DevelopmentTrainerCP9 {
         public double validationCE(){need(complete(),"TRAIN_NOT_DONE");return bestCE;}
         public double validationBrier(){need(complete(),"TRAIN_NOT_DONE");return bestBrier;}
         public int validationHits(){need(complete(),"TRAIN_NOT_DONE");return bestHitN;}
+        byte[] validationTapeR24(){need(complete(),"TRAIN_NOT_DONE");return bestTape.clone();}
         public String orderedPredictionHash(){need(complete(),"TRAIN_NOT_DONE");return hex(sha().digest(bestTape));}
         public long normalizerCount(int f){return counts[f];}
         public double normalizerMean(int f){return mean[f];}

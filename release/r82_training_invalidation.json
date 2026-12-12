@@ -456,11 +456,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "035ab4f0553413ecf7c19794d780e36b053f0960c1f8f1cc2d3c0cc4652a39d4",
+      "after_sha256": "541f166bce738ea4755c5ffc8f7873a253669bf682e312caabbe921b505b1d44",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W06 Reuse content-verified pre-normalization atoms, authenticated SCDEV rows and typed graphs with strict memory reclamation and ordered replay identities",
+      "rationale": "REV24 W06 Bind CP9 screening to both production protocols, reproduce ordered probabilities and timed Pareto decisions while preserving independent transaction reads",
       "reviewer": "Codex REV24"
     },
     {
@@ -1329,11 +1329,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "84efc348b5fc48aefd84b2c17e4146dd5670eceb869ef41cf928dac4ca636f2c",
+      "after_sha256": "3b884e5e68933f17f6276d5ad7e458edc7510b6a3e656ca0cfe05e576484c806",
       "before_role": "NUMERIC",
       "before_sha256": "817da0d9e2dddd0926982079046644cd3fd6d8f6dbd3d8d29cd4aa47fa69a1bf",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportDiagnosticEvidenceR64.java",
-      "rationale": "REV24 W06 Route append-only verified molecule pairs through the import wheel and Director under bounded leases and fresh training obligations",
+      "rationale": "REV24 W06 Bind CP9 screening to both production protocols, reproduce ordered probabilities and timed Pareto decisions while preserving independent transaction reads",
       "reviewer": "Codex REV24"
     },
     {
@@ -2319,6 +2319,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "63706b4f929ad41fc0599915260448eec73eb883d2f3d0df69bc7cbe48d80598",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/TrainingReceiptReaderR24.java",
+      "rationale": "REV24 W06 Bind CP9 screening to both production protocols, reproduce ordered probabilities and timed Pareto decisions while preserving independent transaction reads",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "85d7fb94211be16c7a39e5b5f5a1587d5292cd74d07ef43dc97e0ee86f1ce110",
       "before_role": "NUMERIC",
       "before_sha256": "4dc8ddd96e71fd2fa86e187d658c1260d27d75715215ae3c97df2ec2f4540dbf",
@@ -2607,20 +2616,29 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "48dffb87e96cbcde070c0b2c1b5704732a53f61c18612a2ff40500395f6e082e",
+      "after_sha256": "fe8a60c28f58f05214701df06fa1edfa63cace933d680da9cef8d302a5143e04",
       "before_role": "NUMERIC",
       "before_sha256": "47c9431ba3f57a5690891e855079a56b45ec9029ff711733a647f31af4f41f05",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
-      "rationale": "REV24 W06 Reuse content-verified pre-normalization atoms, authenticated SCDEV rows and typed graphs with strict memory reclamation and ordered replay identities",
+      "rationale": "REV24 W06 Bind CP9 screening to both production protocols, reproduce ordered probabilities and timed Pareto decisions while preserving independent transaction reads",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9d78e37a9d61079fa35cfd328af817dd895c1da348b1b8d9496d76080b8f1d19",
+      "after_sha256": "7fbc237c90861270482082f5482b6faaf2aade9abb0c26a88897e904edbd3dc3",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentScreenR24.java",
+      "rationale": "REV24 W06 Bind CP9 screening to both production protocols, reproduce ordered probabilities and timed Pareto decisions while preserving independent transaction reads",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "bddd0919c0772b43be2b8c5d5f310d3ec9b46d4d6f991f83f28fbf9fa5b94975",
       "before_role": "NUMERIC",
       "before_sha256": "96c9b80b9b5510c555492301ac467da65bd0593c04101bb0b9bf99142e4e1ee7",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentTrainerCP9.java",
-      "rationale": "REV24 W06 Separate durable numerical slices from validation scores, selected optimizer steps, publication and witnessed predraw use",
+      "rationale": "REV24 W06 Bind CP9 screening to both production protocols, reproduce ordered probabilities and timed Pareto decisions while preserving independent transaction reads",
       "reviewer": "Codex REV24"
     },
     {
@@ -2868,11 +2886,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3e69260c53ff665c30f729c69926a1e6d34ee4bbd61c1d20f97eca5849e620a6",
+      "after_sha256": "d1610ff21e7394e2772249aa1052e2f5932af152d3eb55c831c5f1c534664c01",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ReplayAtomR24.java",
-      "rationale": "REV24 W06 Reuse content-verified pre-normalization atoms, authenticated SCDEV rows and typed graphs with strict memory reclamation and ordered replay identities",
+      "rationale": "REV24 W06 Bind CP9 screening to both production protocols, reproduce ordered probabilities and timed Pareto decisions while preserving independent transaction reads",
       "reviewer": "Codex REV24"
     },
     {
@@ -2931,11 +2949,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "01297589931270ea34b3a282956c240f774a36cdbe94c6bcdb85fae075ec714b",
+      "after_sha256": "6d49abde096bdd62d974d45cc81e0d735aeff743d397fcb148f616a9202e0972",
       "before_role": "NUMERIC",
       "before_sha256": "2c96882963d15d6c8c171977d4b8ac2aee7329a7dafa801043e0e7e961840323",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java",
-      "rationale": "REV24 W06 Separate durable numerical slices from validation scores, selected optimizer steps, publication and witnessed predraw use",
+      "rationale": "REV24 W06 Bind CP9 screening to both production protocols, reproduce ordered probabilities and timed Pareto decisions while preserving independent transaction reads",
       "reviewer": "Codex REV24"
     },
     {
@@ -2949,11 +2967,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "241d341b48d1e9f013e29af57bbccacebfccd52c66e0a096eec814ee865ffb77",
+      "after_sha256": "ae955cdddd3c0e5b57604c626154c92e1331d49e98904f05afade6cbddebd73f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RollingDutyR24.java",
-      "rationale": "REV24 W06 Bind each rolling obligation to exact settlement and predecessor, with bounded repair, retained input and writer seat checks",
+      "rationale": "REV24 W06 Bind CP9 screening to both production protocols, reproduce ordered probabilities and timed Pareto decisions while preserving independent transaction reads",
       "reviewer": "Codex REV24"
     },
     {
@@ -2967,11 +2985,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e1d607b041eca7e81bebdd298a6ebcaa72dddd1417d53645e19a6396a0f73083",
+      "after_sha256": "6897eb5b41b40fa7c8c26b9b9d49bf5a74c5426e6d36157412b7efde88236c1b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java",
-      "rationale": "REV24 W06 Separate durable numerical slices from validation scores, selected optimizer steps, publication and witnessed predraw use",
+      "rationale": "REV24 W06 Bind CP9 screening to both production protocols, reproduce ordered probabilities and timed Pareto decisions while preserving independent transaction reads",
       "reviewer": "Codex REV24"
     },
     {
@@ -3039,11 +3057,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "735fb37118b96f568ad7f799ad751cc05c1f2f4695f2fe42efc2fd8ac8614cf8",
+      "after_sha256": "c8c14d2d690a3a9e526ed3d9dbedf0e24642b7d4cc893a06665eede47cc3627c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingEvidenceR24.java",
-      "rationale": "REV24 W06 Verify legacy CP8 step receipts with the freezer reader, separate online deltas and emit a codec-compatible report",
+      "rationale": "REV24 W06 Bind CP9 screening to both production protocols, reproduce ordered probabilities and timed Pareto decisions while preserving independent transaction reads",
       "reviewer": "Codex REV24"
     },
     {
@@ -3084,11 +3102,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "146062152470e70752f9fe6e974d04133236e5f56e7ce330bf882fd92c3ffd77",
+      "after_sha256": "f4c908145b0610d8142f4d400d8092972c44360a34e19da3a548c6f8fb5d7504",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingSliceR24.java",
-      "rationale": "REV24 W06 Bind the selected CP9 state to supervised single issue development and replay immutable prequential deliveries through the original TRAIN and freeze owners",
+      "rationale": "REV24 W06 Bind CP9 screening to both production protocols, reproduce ordered probabilities and timed Pareto decisions while preserving independent transaction reads",
       "reviewer": "Codex REV24"
     },
     {
@@ -7385,7 +7403,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "9922ec1756c84f0d73200a0077b587687ff7eb036a9bc5a8090251133b157c45",
+  "current_controlled_roles_sha256": "1a45356b8de7ab6ebe1dd0e197e786e96ef93a240dafe034c95b86379e04572f",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -11113,11 +11131,23 @@
       "rationale": "REV24 W06 Reuse content-verified pre-normalization atoms, authenticated SCDEV rows and typed graphs with strict memory reclamation and ordered replay identities",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/TrainingReceiptReaderR24.java",
+      "rationale": "REV24 W06 Bind CP9 screening to both production protocols, reproduce ordered probabilities and timed Pareto decisions while preserving independent transaction reads",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentScreenR24.java",
+      "rationale": "REV24 W06 Bind CP9 screening to both production protocols, reproduce ordered probabilities and timed Pareto decisions while preserving independent transaction reads",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "4d7a7234b3f81db9062f7ba9288d72febafb6592b1c20c8450b411a7ec2ec35d",
+  "reviewed_input_provenance_sha256": "81d591d8503daebdde6fa4aedafd9c5db074b5f8fab2bfab8c0ae90ee0e6a958",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

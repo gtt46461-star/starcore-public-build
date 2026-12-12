@@ -183,7 +183,8 @@ public final class ResearchTrainingHookRegistryR952 {
         if(System.nanoTime()>=endNs)return false;
         if("INFRASTRUCTURE_RECOVERY".equals(kind)){
             if(TrainingPagesR24.ackCompleted(store,endNs))return true;
-            return TrainingRecoveryR343.drainOne(store,endNs);
+            if(TrainingRecoveryR343.drainOne(store,endNs))return true;
+            return DevelopmentScreenR24.maintain(store,endNs);
         }
         if("LEGACY_OUTBOX".equals(kind))return ResearchOutboxR952.drainOne(store);
         if(RollingLearnerR343.KIND.equals(kind))return RollingLearnerR343.drainOne(store,endNs);

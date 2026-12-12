@@ -549,6 +549,7 @@ public final class DatabaseCoordinator {
             DatabaseCoordinator owner=get(context);
             SQLiteDatabase db=owner.helper.getWritableDatabase();
             if(db.inTransaction())throw new IllegalStateException("MAINTENANCE_OUTSIDE_TRANSACTION_REQUIRED");
+            owner.developmentReceiptsR24.close();
             try(Cursor c=db.rawQuery("PRAGMA wal_checkpoint(TRUNCATE)",null)) {
                 if(!c.moveToFirst()||c.getInt(0)!=0||c.getInt(1)>c.getInt(2))throw new java.io.IOException("MAINTENANCE_CHECKPOINT_BUSY");
             }
@@ -582,6 +583,7 @@ public final class DatabaseCoordinator {
     private volatile long legacySchemaStartedAt, legacySchemaCompletedAt, legacySchemaCostMs;
     private volatile int commitCount, rollbackCount, replayCount;
 
+    private final TrainingReceiptReaderR24 developmentReceiptsR24=new TrainingReceiptReaderR24();
     private DatabaseCoordinator(Context context) {
         if (context == null) throw new IllegalArgumentException("APPLICATION_CONTEXT_REQUIRED");
         Context c = context.getApplicationContext();
@@ -707,7 +709,7 @@ public final class DatabaseCoordinator {
                         com.ethk3.novaonepro.strategyv2.AtomPredrawR24::install);
                 SchemaDomainCoordinatorR926.runStep(existingDb,critical,"R24_TRAINING_SLOT_V1",
                         com.ethk3.novaonepro.r952.TrainingSliceR24::install);
-                SchemaDomainCoordinatorR926.runStep(existingDb,critical,"R24_FIT_EVIDENCE_V2",
+                SchemaDomainCoordinatorR926.runStep(existingDb,critical,"R24_FIT_EVIDENCE_V3",
                         com.ethk3.novaonepro.r952.TrainingEvidenceR24::install);
                 SchemaDomainCoordinatorR926.runStep(existingDb,critical,"R24_PROGRAM_COHORT_V1",
                         LegacyAgendaR24::install);
@@ -806,7 +808,7 @@ public final class DatabaseCoordinator {
                         com.ethk3.novaonepro.strategyv2.AtomPredrawR24::install);
                 SchemaDomainCoordinatorR926.runStep(db,critical,"R24_TRAINING_SLOT_V1",
                         com.ethk3.novaonepro.r952.TrainingSliceR24::install);
-                SchemaDomainCoordinatorR926.runStep(db,critical,"R24_FIT_EVIDENCE_V2",
+                SchemaDomainCoordinatorR926.runStep(db,critical,"R24_FIT_EVIDENCE_V3",
                         com.ethk3.novaonepro.r952.TrainingEvidenceR24::install);
                 SchemaDomainCoordinatorR926.runStep(db,critical,"R24_PROGRAM_COHORT_V1",
                         LegacyAgendaR24::install);
@@ -1437,6 +1439,13 @@ public final class DatabaseCoordinator {
     public CommitOutcome resolvePageR24(String operation, CommitIdentityR31 identity) {
         try {
             if(helper.getWritableDatabase().inTransaction())return observeReceiptResolutionR341(identity, CommitOutcome.UNKNOWN);
+            if("CP12_TRAIN_FEATURE_PAGE".equals(operation)||"CP12_TRAIN_COMMIT".equals(operation)){
+                synchronized(developmentReceiptsR24){
+                    if(explicitMaintenanceR82)return observeReceiptResolutionR341(identity,CommitOutcome.UNKNOWN);
+                    return observeReceiptResolutionR341(identity,developmentReceiptsR24.read(
+                            app.getDatabasePath(AppConfig.DB_NAME),operation,identity));
+                }
+            }
             try(SQLiteDatabase fresh=SQLiteDatabase.openDatabase(app.getDatabasePath(AppConfig.DB_NAME).getPath(),null,SQLiteDatabase.OPEN_READONLY|SQLiteDatabase.NO_LOCALIZED_COLLATORS)) {
                 return observeReceiptResolutionR341(identity,readPageR24(fresh,operation,identity));
             }

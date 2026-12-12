@@ -37,6 +37,7 @@ public final class RollingDutyR24 {
             " WHEN OLD.state IN('COMPLETE','FAILED','DEPENDENCY_GAP') BEGIN SELECT RAISE(ABORT,'R24_DUTY_CLOSED'); END");
     }
     static final class Job {
+        long turnR24;
         final String candidate,protocol,dev,target,event,through;
         final long filledAt;
         final String reason;

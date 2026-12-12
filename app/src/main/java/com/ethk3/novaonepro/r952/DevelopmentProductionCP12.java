@@ -120,6 +120,7 @@ public final class DevelopmentProductionCP12 {
         public final long bytes,seed,historyGeneration;public final int rows,trainFirst,trainEnd,validationFirst,validationEnd,trainN;
         public final List<TrainingCasCP12.LockedFile> boundFiles;
         private final TrainingCasCP12.LockedFile inputFile;private boolean closed;
+        final DevelopmentScreenR24.Plan screen;
         private PreparedProtocol(CandidateAstR952 ast,String candidateId,String actionId,String registeredIssue,
                 TrainingCasCP12.LockedFile input,DevelopmentInputCP9.Header header,DevelopmentInputCP9.Input decoded,
                 List<TrainingCasCP12.LockedFile> boundFiles,long historyGeneration,String selectionSourceIssue,List<String> summaryEpochs) {
@@ -127,6 +128,7 @@ public final class DevelopmentProductionCP12 {
             inputFile=input;inputHash=input.hash;bytes=input.bytes;rows=decoded.rowCount();firstIssue=decoded.issue(0);lastIssue=decoded.issue(rows-1);
             headerJson=header.canonical;sourceManifestHash=header.sourceManifestHash;this.boundFiles=Collections.unmodifiableList(new ArrayList<>(boundFiles));
             DevelopmentInputCP9.Split s=decoded.split(ast.graphSpec.manifest.requiredHistory);
+            screen=new DevelopmentScreenR24.Plan(decoded,s,ast,TrainingEvidenceR24.DEV);
             trainFirst=s.trainFirst;trainEnd=s.trainEnd;validationFirst=s.validationFirst;validationEnd=s.validationEnd;trainN=s.trainN;
             SeedPlan initial=new SeedPlan(ast,decoded.issue(trainFirst),decoded.issue(trainEnd-1),trainN);
             seed=initial.seed;
@@ -139,6 +141,7 @@ public final class DevelopmentProductionCP12 {
             p.put("validationFirst",decoded.issue(validationFirst));p.put("validationLast",decoded.issue(validationEnd-1));
             p.put("featureIds",ast.graphSpec.manifest.orderedFeatureIds);p.put("missingPolicies",ast.graphSpec.manifest.missingPolicyPerFeature);
             p.put("seed",seed);p.put("batch",32);p.put("optimizer",ast.graphSpec.modelKind==ModelKind.MLP_D32_16_10?"ADAM_0.001_0.9_0.999_1E-8":ast.graphSpec.modelKind==ModelKind.SOFTMAX_LINEAR||ast.graphSpec.modelKind==ModelKind.OVR_LOGISTIC?"SGD_0.01":"KIND_SPECIFIC_CP9");p.put("epochs",20);p.put("patience",3);
+            screen.bind(p);
             p.put("treeDepth",4);p.put("baseline","UNIFORM_K3_OF_10");p.put("codeRevision","CP12_WITH_SCCK2");
             List<Object> refs=new ArrayList<>();int boundOrdinal=0;for(TrainingCasCP12.LockedFile f:boundFiles){
                 int first=boundOrdinal*HistoricalTrainingReceiptCP12.ROWS_PER_FILE,last=Math.min(trainN+120,first+HistoricalTrainingReceiptCP12.ROWS_PER_FILE)-1;
@@ -273,8 +276,7 @@ public final class DevelopmentProductionCP12 {
         verifySeedPlan(p.json,ast,p.trainN,p.seed,false);
         long margin=lease.monotonicUntil-TimeSourceR811.monoNowMs()-50L;if(margin<=0)throw new Wait("TASK_LEASE_EXPIRED");
         long end=Math.min(deadlineNs,System.nanoTime()+margin*1000000L);MemoryBudgetCP4 modelBudget=RuntimeMemoryGuardR811.algorithmModelBudget();
-        TrainingScanR24.Request request=new TrainingScanR24.Request(lease.id,lease.inputHash,lease.sequence,p.bytes,
-                program.manifest.requiredHistory,p.trainN,p.json);
+        TrainingScanR24.Request request=p.declared.request(lease.id,p.bytes,program.manifest.requiredHistory,p.trainN);
         try{
             TrainingScanR24.Progress progress=TrainingScanR24.advance(store,request,lease,end);
             if(!progress.complete())throw new Wait("TRAIN_VERIFY_INPUT_PAGE");
@@ -390,13 +392,17 @@ public final class DevelopmentProductionCP12 {
     static final class FeatureAtomHistoryR79 implements AutoCloseable {
         private final DevelopmentInputCP9.Input input;private final int position;private final MemoryBudgetCP4 budget;
         private AtomWindowCP4 window;private int next=-1,lastIndex=-1;private boolean closed;
+        private final String role;
         FeatureAtomHistoryR79(DevelopmentInputCP9.Input input,int position,MemoryBudgetCP4 budget){
-            this.input=Objects.requireNonNull(input);this.position=position;this.budget=Objects.requireNonNull(budget);
+            this(input,position,budget,TrainingEvidenceR24.DEV);
+        }
+        FeatureAtomHistoryR79(DevelopmentInputCP9.Input input,int position,MemoryBudgetCP4 budget,String role){
+            this.role=role;this.input=Objects.requireNonNull(input);this.position=position;this.budget=Objects.requireNonNull(budget);
         }
         AtomEvaluatorCP4.Result rawAtom(int index,AtomSpecCP4 spec,String receipt){
             // Ordered historical replay only. Source hashing includes every
             // original row and header, the target label is never evaluated.
-            String key=ReplayAtomR24.key(input,index,position,spec,receipt);
+            String key=ReplayAtomR24.key(input,index,position,spec,receipt,role);
             AtomEvaluatorCP4.Result reusable=budget.lookupR24(key,AtomEvaluatorCP4.Result.class);
             if(reusable!=null)return reusable;
             AtomEvaluatorCP4.Result result=AtomEvaluatorCP4.evaluate(spec.mathSpec,before(index),null,index);
@@ -435,15 +441,49 @@ public final class DevelopmentProductionCP12 {
             out.put(node.qualifiedId(),new Value(new double[]{r.present?r.value:0},new boolean[]{r.present},prior,at,0,V51ChecksumEngine.sha256("SCDEV_ATOM|"+input.inputHash+'|'+input.issue(index)+'|'+spec.specHash)));
         }history.afterAtoms(program);return out;
     }
+    /** Only the canonical, recursively immutable JSON survives. Source
+     * receipts, columns, version fences and task ownership are read on each
+     * attempt including the in-transaction check just before publication. */
+    static final class DeclarationR24 {
+        final String encoded,protocol,input;
+        final Map<String,Object> json;
+        private TrainingScanR24.Request prior;
+        private DeclarationR24(String raw,String protocol,String input){
+            need(raw!=null&&raw.getBytes(StandardCharsets.UTF_8).length<=65536,"TRAIN_PROTOCOL_SIZE");
+            this.encoded=raw;this.protocol=protocol;this.input=input;
+            json=StrictCanonicalJson.readContextObject(raw);
+            need(V51ChecksumEngine.sha256(StrictCanonicalJson.writeContext(json)).equals(protocol)
+                    &&str(json,"inputHash").equals(input),"TRAIN_PROTOCOL_HASH");
+        }
+        static DeclarationR24 verify(MemoryBudgetCP4 memory,String raw,String protocol,String input){
+            String key="SCDECLARATION|"+protocol;
+            DeclarationR24 old=memory.lookupR24(key,DeclarationR24.class);
+            if(old!=null&&old.protocol.equals(protocol)&&old.input.equals(input)&&old.encoded.equals(raw))return old;
+            DeclarationR24 fresh=new DeclarationR24(raw,protocol,input);
+            if(old==null)memory.rememberR24(key,fresh,32768L+64L*raw.length());
+            return fresh;
+        }
+        synchronized TrainingScanR24.Request request(String task,long bytes,int required,int n){
+            if(prior==null||!prior.task.equals(task)||prior.bytes!=bytes||prior.required!=required||prior.trainN!=n)
+                prior=new TrainingScanR24.Request(task,input,protocol,bytes,required,n,json);
+            return prior;
+        }
+    }
     static final class Protocol {
         final String ast,validationFirst,validationLast;final Map<String,Object> json;final int trainN;final long bytes,seed;
-        Protocol(Cursor c){ast=c.getString(0);String encoded=c.getString(1);need(encoded.getBytes(StandardCharsets.UTF_8).length<=65536,"TRAIN_PROTOCOL_SIZE");json=StrictCanonicalJson.readContextObject(encoded);
+        final DeclarationR24 declared;
+        Protocol(Cursor c,ResearchTaskQueueR967.Lease task){
+            ast=c.getString(0);
+            declared=DeclarationR24.verify(RuntimeMemoryGuardR811.algorithmModelBudget(),c.getString(1),task.sequence,task.inputHash);
+            json=declared.json;
             validationFirst=c.getString(2);validationLast=c.getString(3);trainN=c.getInt(4);bytes=c.getLong(5);seed=c.getLong(6);}
     }
     private static Protocol readProtocol(SQLiteDatabase db,ResearchTaskQueueR967.Lease lease) {
         try(Cursor c=db.rawQuery("SELECT c.ast,p.protocol_json,p.validation_first,p.validation_last,p.train_n,i.byte_count,p.seed,p.ast_hash,p.feature_manifest_hash,c.structural_hash,i.relative_path FROM research_training_protocol_v2 p JOIN r952_candidate c ON c.candidate_id=p.candidate_id JOIN research_training_input_v2 i ON i.input_hash=p.input_hash WHERE p.protocol_hash=? AND p.candidate_id=? AND p.input_hash=?",new String[]{lease.sequence,lease.candidate,lease.inputHash})){
-            need(c.moveToFirst()&&c.getString(7).equals(c.getString(9))&&c.getString(10).equals(lease.inputHash+TrainingCasCP12.INPUT_SUFFIX),"TRAIN_PROTOCOL_CAS");Protocol p=new Protocol(c);
-            need(V51ChecksumEngine.sha256(StrictCanonicalJson.writeContext(p.json)).equals(lease.sequence)&&str(p.json,"inputHash").equals(lease.inputHash),"TRAIN_PROTOCOL_HASH");LongSummaryBindingsR80.validateProtocolSources(db,p.json);return p;}
+            need(c.moveToFirst()&&c.getString(7).equals(c.getString(9))&&c.getString(10).equals(lease.inputHash+TrainingCasCP12.INPUT_SUFFIX),"TRAIN_PROTOCOL_CAS");Protocol p=new Protocol(c,lease);
+            need(c.getString(7).equals(str(p.json,"astHash"))&&c.getString(8).equals(str(p.json,"manifestHash")),
+                    "TRAIN_PROTOCOL_DECLARED_GRAPH");
+            LongSummaryBindingsR80.validateProtocolSources(db,p.json);return p;}
     }
     private static Modern shape(CandidateAstR952 ast,Protocol p) {
         FeatureManifestR952 manifest=ast.graphSpec.manifest;int f=manifest.orderedFeatureIds.size(),e=ast.graphSpec.experts.size(),d=manifest.inputDimension;

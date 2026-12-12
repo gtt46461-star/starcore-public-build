@@ -133,27 +133,11 @@ public final class RollingLearnerR343 {
         SQLiteDatabase db=store.readable();String latest="";
         try(Cursor c=db.rawQuery("SELECT target_issue FROM "+EVENT+" ORDER BY target_issue DESC LIMIT 1",null)){if(c.moveToFirst())latest=c.getString(0);}
         if(!TargetIssueResolver.isValid(latest)||System.nanoTime()+250_000_000L>=deadlineNs)return false;
-        List<String[]> candidates=new ArrayList<>();
-        String sql="SELECT c.candidate_id,c.ast,c.structural_hash,COALESCE(h.version_id,''),"
-            +"COALESCE(NULLIF(h.through_issue,''),p.validation_last),p.protocol_hash,d.receipt_hash"
-            +" FROM r952_candidate c JOIN research_training_protocol_v2 p ON p.candidate_id=c.candidate_id"
-            +" JOIN research_development_receipt_v2 d ON d.protocol_hash=p.protocol_hash"
-            +" LEFT JOIN "+HEAD+" h ON h.candidate_id=c.candidate_id"
-            +" LEFT JOIN "+RollingDutyR24.INDEX+" z ON z.candidate=c.candidate_id"
-            +" WHERE (h.last_reason IS NULL OR h.last_reason='' OR h.updated_at<?)"
-            +" AND c.ast LIKE 'AST3:%' AND c.state NOT IN('QUARANTINED','QUALITY_PRUNED','RESOURCE_RETIRED')"
-            +" AND COALESCE(NULLIF(h.through_issue,''),p.validation_last)<?"
-            +" AND NOT EXISTS(SELECT 1 FROM "+VERSION+" v WHERE v.candidate_id=c.candidate_id"
-            +" AND v.state IN('FEATURES','TRAINING'))"
-            +" ORDER BY COALESCE(z.last_offer_at,0),COALESCE(h.updated_at,0),c.created_at,c.candidate_id LIMIT 16";
-        try(Cursor c=db.rawQuery(sql,new String[]{Long.toString(System.currentTimeMillis()-1000),latest})){
-            while(c.moveToNext())candidates.add(new String[]{c.getString(0),c.getString(1),c.getString(2),c.getString(3),
-                c.getString(4),c.getString(5),c.getString(6)});
-        }
+        List<String[]> candidates=DevelopmentScreenR24.order(db,System.currentTimeMillis(),latest);
         for(String[] selected:candidates){
             if(System.nanoTime()+250_000_000L>=deadlineNs)return false;
             RollingDutyR24.Job job=store.coordinatorForResearchR952().runAtomicWrite("R343_ROLLING_PLAN",
-                    writer->RollingDutyR24.offer(writer,selected,System.currentTimeMillis()),null);
+                    writer->DevelopmentScreenR24.offer(writer,selected,System.currentTimeMillis()),null);
             if(job==null||!job.reason.isEmpty())continue;
             try{if(planCandidate(store,selected,job,deadlineNs))return true;}
             catch(DevelopmentProductionCP12.Wait wait){recordPlanWait(store,job,wait.reason);}
@@ -201,14 +185,17 @@ public final class RollingLearnerR343 {
                 need(encoded.inputHash.equals(declared.inputHash)&&input.length==declared.byteCount,"ROLLING_INPUT_ENCODING");
                 String version=V51ChecksumEngine.sha256("R343_ROLLING_VERSION_2|"+identity[0]+'|'+identity[2]+'|'+identity[3]+'|'+cutoff+'|'+TrainingCodeIdentityR964.SHA256+'|'+encoded.inputHash);
                 final DevelopmentInputCP9.Split split;
+                final DevelopmentScreenR24.Plan screen;
                 try(DevelopmentInputCP9.Input verified=DevelopmentInputCP9.read(new ByteArrayInputStream(input),input.length,encoded.inputHash,h,RuntimeMemoryGuardR811.algorithmModelBudget())){
                     split=verified.split(ast.graphSpec.manifest.requiredHistory);
+                    screen=new DevelopmentScreenR24.Plan(verified,split,ast,TrainingEvidenceR24.ROLL);
                 }
                 DevelopmentProductionCP12.SeedPlan initial=new DevelopmentProductionCP12.SeedPlan(ast,
                         history.get(split.trainFirst).issue,history.get(split.trainEnd-1).issue,split.trainN);
                 long seed=initial.seed;
                 Map<String,Object> p=new TreeMap<>();initial.bind(p);p.put("revision",DevelopmentProductionCP12.ROLL_V2);p.put("header",h.canonical);p.put("versionId",version);p.put("candidateId",identity[0]);p.put("astHash",identity[2]);p.put("manifestHash",ast.graphSpec.manifest.hash);p.put("inputHash",encoded.inputHash);p.put("cutoffIssue",cutoff);p.put("boundFiles",Collections.emptyList());p.put("codeRevision",TrainingCodeIdentityR964.SHA256);p.put("seed",seed);p.put("trainFirst",history.get(split.trainFirst).issue);p.put("trainLast",history.get(split.trainEnd-1).issue);p.put("validationFirst",history.get(split.validationFirst).issue);p.put("validationLast",cutoff);p.put("trainN",split.trainN);p.put("requiresOriginal",bound);p.put("historyFirst",history.get(0).issue);p.put("historyLast",cutoff);p.put("historyCount",history.size());p.put("canonicalRangeHash",canonicalHash);p.putAll(summaryProtocol(db,ast));
                 p.put("originalDevelopmentReceipt",job.dev);p.put("originalDevelopmentProtocol",job.protocol);
+                screen.bind(p);
                 p.put("settlementSourceReceipt",job.event);p.put("previousThrough",job.through);
                 String protocol=StrictCanonicalJson.writeContext(p),protocolHash=V51ChecksumEngine.sha256(protocol);
                 if(System.nanoTime()+40_000_000L>=deadlineNs)return false;
@@ -223,7 +210,9 @@ public final class RollingLearnerR343 {
                     long now=System.currentTimeMillis();String prefix=V51ChecksumEngine.sha256("R343_FEATURE_PREFIX|"+version+'|'+protocolHash+'|'+encoded.inputHash);
                     tx.execSQL("INSERT INTO "+VERSION+"(version_id,candidate_id,predecessor,cutoff_issue,input_first_issue,ast_hash,protocol_hash,protocol_json,input_hash,input_bytes,input_blob,train_n,train_first,train_last,validation_first,validation_last,seed,state,prefix_hash,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'FEATURES',?,?,?)",new Object[]{version,identity[0],identity[3],cutoff,history.get(0).issue,identity[2],protocolHash,protocol,encoded.inputHash,input.length,input,split.trainN,p.get("trainFirst"),p.get("trainLast"),p.get("validationFirst"),cutoff,seed,prefix,now,now});
                     tx.execSQL("INSERT OR IGNORE INTO "+HEAD+"(candidate_id,updated_at) VALUES(?,?)",new Object[]{identity[0],now});
+                    screen.insert(tx,identity[0],protocolHash,encoded.inputHash);
                     RollingDutyR24.claim(tx,job,version,now);
+                    DevelopmentScreenR24.served(tx,job,version);
                     ResearchTaskQueueR967.enqueue(tx,KIND,version,TargetIssueResolver.next(cutoff).targetIssue,protocolHash,encoded.inputHash,version);
                     return true;
                 },false);
@@ -266,7 +255,7 @@ public final class RollingLearnerR343 {
             try(MemoryBudgetCP4.Lease inputMemory=RuntimeMemoryGuardR811.algorithmModelBudget().acquire(INPUT_LIMIT);
                 MemoryBudgetCP4.Lease pageMemory=RuntimeMemoryGuardR811.algorithmAtomMatrixBudget().acquire(256L<<10);
                 DevelopmentInputCP9.Input input=DevelopmentInputCP9.read(new ByteArrayInputStream(v.input),v.input.length,v.inputHash,new DevelopmentInputCP9.Header((String)protocol.get("header")),RuntimeMemoryGuardR811.algorithmModelBudget());
-                DevelopmentProductionCP12.FeatureAtomHistoryR79 history=new DevelopmentProductionCP12.FeatureAtomHistoryR79(input,ast.position,RuntimeMemoryGuardR811.algorithmAtomMatrixBudget())){
+                DevelopmentProductionCP12.FeatureAtomHistoryR79 history=new DevelopmentProductionCP12.FeatureAtomHistoryR79(input,ast.position,RuntimeMemoryGuardR811.algorithmAtomMatrixBudget(),TrainingEvidenceR24.ROLL)){
                 DevelopmentInputCP9.Split split=input.split(ast.graphSpec.manifest.requiredHistory);need(split.trainN==v.trainN,"ROLLING_SPLIT");
                 DevelopmentProductionCP12.verifySeedRange(protocol,input,split);
                 for(int i=v.next;i<v.trainN+120&&prepared.size()<32&&System.nanoTime()+75_000_000L<end;i++){

@@ -109,6 +109,8 @@ public final class TrainingScanR24Test {
                         if(pass==0)expected[i-25]=reused.value;else assertEquals(expected[i-25],reused.value,0);
                     }
                     assertNotEquals(ReplayAtomR24.key(data,60,1,spec,bound),ReplayAtomR24.key(data,60,1,spec,hash("other teacher")));
+                    assertNotEquals(ReplayAtomR24.key(data,60,1,spec,bound),ReplayAtomR24.key(data,60,1,spec,bound,TrainingEvidenceR24.ROLL));
+                    assertThrows(IllegalArgumentException.class,()->ReplayAtomR24.key(data,60,1,spec,bound,"LIVE"));
                     assertThrows(IllegalArgumentException.class,()->ReplayAtomR24.key(data,60,2,spec,bound));
                 }
             }
@@ -178,5 +180,22 @@ public final class TrainingScanR24Test {
             grouped=result;
         }
         assertThrows(IllegalArgumentException.class,()->ReplayAtomR24.fold(memory,prior,"truncated"));
+    }
+    @Test public void parsedDeclarationsRequireOriginalInputsAndFreshTaskFields(){
+        MemoryBudgetCP4 memory=new MemoryBudgetCP4(4000000);
+        String raw=StrictCanonicalJson.writeContext(protocol);
+        DevelopmentProductionCP12.DeclarationR24 parsed=DevelopmentProductionCP12.DeclarationR24.verify(
+                memory,raw,request.protocol,request.input);
+        assertSame(parsed,DevelopmentProductionCP12.DeclarationR24.verify(memory,new String(raw),request.protocol,request.input));
+        assertThrows(UnsupportedOperationException.class,()->parsed.json.put("inputHash","forged"));
+        assertThrows(RuntimeException.class,()->DevelopmentProductionCP12.DeclarationR24.verify(
+                memory,raw,request.protocol,hash("different source")));
+        assertThrows(RuntimeException.class,()->DevelopmentProductionCP12.DeclarationR24.verify(
+                memory,raw.replace(request.input,hash("changed")),request.protocol,request.input));
+        Request a=parsed.request(request.task,request.bytes,request.required,request.trainN);
+        assertSame(a,parsed.request(request.task,request.bytes,request.required,request.trainN));
+        assertNotSame(a,parsed.request(hash("new owner"),request.bytes,request.required,request.trainN));
+        memory.trimReusableR24();
+        assertNotSame(parsed,DevelopmentProductionCP12.DeclarationR24.verify(memory,raw,request.protocol,request.input));
     }
 }

@@ -145,6 +145,9 @@ public final class TrainingSliceR24 {
                 record(db,v,phase,q,elapsed,now);
                 return true;
             },false);
+        }catch(ResearchWorkBudgetR927.Yield preempted){
+            // Only this optional observation lost admission. Do not mask the
+            // owner's result/exception in finally or finish an unmeasured turn.
         }catch(android.database.sqlite.SQLiteException|com.ethk3.novaonepro.DatabaseCoordinator.WriteRejectedR31 ignored){
             // Failed measurement is not an algorithm error. No ACK or queue mutation.
         }
