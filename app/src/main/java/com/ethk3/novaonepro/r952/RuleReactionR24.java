@@ -39,7 +39,9 @@ public final class RuleReactionR24 {
                 +" JOIN "+FORM+" f ON t.protocol=f.protocol AND t.role=f.role"
                 +" JOIN "+WORK+" w ON w.ast_hash=f.ast AND w.state='REGISTERED' AND w.task_id IS NOT NULL"
                 +" JOIN "+EDGE+" e ON e.work=w.work_id AND e.rule=w.rule AND e.parameters=f.parameters AND e.outcome='COMPILED'"
-                +" JOIN "+PROGRAM+" p ON w.rule=p.rule JOIN "+DESIGN+" d ON d.mechanism=p.mechanism"
+                +" JOIN "+STREAM+" s ON s.rule=w.rule AND s.position=w.position LEFT JOIN "+PROGRAM+" p ON w.rule=p.rule"
+                +" JOIN "+DESIGN+" d ON d.mechanism=p.mechanism OR (p.rule IS NULL AND d.ordinal<"+RECIPES.length
+                +" AND d.grammar='"+RuleGrammarR24.VERSION+"' AND d.syntax=s.program)"
                 +" WHERE t.artifact=? AND "+(loss?"EXISTS(SELECT 1 FROM "+DevelopmentScreenR24.LOSS+" l WHERE l.loser=t.artifact)"
                         :"t.result=?")+" AND NOT EXISTS(SELECT 1 FROM "+REQUEST+" r WHERE r.artifact=t.artifact AND r.cause=?)",
                 loss?new Object[]{cause,now,artifact,cause}:new Object[]{cause,now,artifact,cause,cause});

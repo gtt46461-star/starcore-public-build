@@ -2634,11 +2634,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "71e3ffb1af0a529cb28f095c5f056f1cf18b5f3238f194321bd4954a1de220c0",
+      "after_sha256": "96b8ce186327c97086f588037d45bd6c4cbd703ae6debdd8a63566f25a8d0164",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/CreationLedgerR24.java",
-      "rationale": "REV24 W07 Bind reachable graph inputs to predeclared development calendars and route repeated actions across hypotheses",
+      "rationale": "REV24 W07 Compile distinct programs on one verified input pair and exercise ordinary import through three frozen learners and first use",
       "reviewer": "Codex REV24"
     },
     {
@@ -3093,20 +3093,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "de0afcb01a5ce279e7b308fc3f47849104ac6678e1721f9c52989c009581a636",
+      "after_sha256": "38d18112a3d91cc8e750f77651613b0b13068b6ed67e91ac56ac2264cf4c9263",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RuleDirectorR24.java",
-      "rationale": "REV24 W07 Bind reachable graph inputs to predeclared development calendars and route repeated actions across hypotheses",
+      "rationale": "REV24 W07 Compile distinct programs on one verified input pair and exercise ordinary import through three frozen learners and first use",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4bf3a15bc53c27e4adf366c49434d57c8ca9ed13c0143682edc76f2be9b5b9e1",
+      "after_sha256": "b061c05c13a5e6c69fb97912d5e5a34efa5a3ebe9f648acf07722c463be086b6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RuleGrammarR24.java",
-      "rationale": "REV24 W07 Extend the original IMPORT stream with typed nonlinear and conditional operators and a recoverable discovery ledger",
+      "rationale": "REV24 W07 Compile distinct programs on one verified input pair and exercise ordinary import through three frozen learners and first use",
       "reviewer": "Codex REV24"
     },
     {
@@ -3120,29 +3120,38 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "670e1efbb3b4d176ee2ae8c71ea638ab83e41a18766e54eb469511449a5f503e",
+      "after_sha256": "896dd5bd646bf8f83cc724096ac585fe00d6cfedc474ef46eb36f85548e7430f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RuleReactionR24.java",
-      "rationale": "REV24 W07 Bind reachable graph inputs to predeclared development calendars and route repeated actions across hypotheses",
+      "rationale": "REV24 W07 Compile distinct programs on one verified input pair and exercise ordinary import through three frozen learners and first use",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9d64a1637ddb801ccab508c64d2eed728ae4d1b5ec5ab3e0a24d4c77eca12e50",
+      "after_sha256": "ce44c8eedf188335377db031976dddf175a12cc3d7c3ca4dd6706f2eee342203",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RuleSearchR24.java",
-      "rationale": "REV24 W07 Bind reachable graph inputs to predeclared development calendars and route repeated actions across hypotheses",
+      "rationale": "REV24 W07 Compile distinct programs on one verified input pair and exercise ordinary import through three frozen learners and first use",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8bbcf760f6bb1c0e9779ee7d255310bb7e65451008bbc25830dd7c6e49adfde2",
+      "after_sha256": "04d3c561c07dc136cff0f11d716a6a55c59dfd78127e7237a8cee0482815912f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RuleStreamR24.java",
-      "rationale": "REV24 W07 Bind reachable graph inputs to predeclared development calendars and route repeated actions across hypotheses",
+      "rationale": "REV24 W07 Compile distinct programs on one verified input pair and exercise ordinary import through three frozen learners and first use",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "5b90b6bd06344e04d6e80aec32afc9e9f586406f006a4d9c52a844174d0287c6",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/RuleTrialR24.java",
+      "rationale": "REV24 W07 Compile distinct programs on one verified input pair and exercise ordinary import through three frozen learners and first use",
       "reviewer": "Codex REV24"
     },
     {
@@ -7574,7 +7583,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "1b8ade5131e74e8622ef93c249999cfea548c98205a21bcdf4bd125cc0987bdc",
+  "current_controlled_roles_sha256": "08533c1d0396d39df4c9034821ea915c0c3f6b07058fd500be4fe0aabb5e1af2",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -11422,11 +11431,17 @@
       "rationale": "REV24 W07 Bind reachable graph inputs to predeclared development calendars and route repeated actions across hypotheses",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/RuleTrialR24.java",
+      "rationale": "REV24 W07 Compile distinct programs on one verified input pair and exercise ordinary import through three frozen learners and first use",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "a31fd05544da7ff36a823f4208183121663fabb17ad8daf07972d1fe8960e872",
+  "reviewed_input_provenance_sha256": "25b593a56c2877e8d46beb1e04bc3f09408ba98a988071787bdf0c7dcd7bd182",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

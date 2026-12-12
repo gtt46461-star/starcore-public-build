@@ -81,20 +81,27 @@ final class RuleGrammarR24 {
         for(String token:d.skeleton.split(" "))output.add(token.equals("L")?l:token.equals("R")?r:token);
         return new RuleProgramR24(output.toString());
     }
+    private static boolean separated(double a,double b){
+        return Double.isFinite(a)&&Double.isFinite(b)
+                &&Math.abs(a-b)>1e-11*Math.max(1,Math.max(Math.abs(a),Math.abs(b)));
+    }
     static Value scalar(double x,boolean valid){return new Value(new double[]{x},new boolean[]{valid});}
     /** A deterministic operator sanity check, never the label-dependent
      * behavior digest. Constant, single-input and masked-only constructions fail. */
     static String witness(RuleProgramR24 program){
         double[] x={-1.75,-.3125,0,.125,.875,2.125};
-        String[][] observed=new String[x.length][x.length];
+        double[][] observed=new double[x.length][x.length];
         boolean l=false,r=false;StringBuilder trace=new StringBuilder("SCALAR_COORDINATES_1");
         for(int i=0;i<x.length;i++)for(int j=0;j<x.length;j++){
             Value v=program.evaluate(scalar(x[i],true),scalar(x[j],true));
             if(v.present[0]&&!Double.isFinite(v.x[0]))throw new IllegalArgumentException("GRAMMAR_NONFINITE");
             String key=v.present[0]?Double.toHexString(v.x[0]==0?0:v.x[0]):"?";
-            trace.append('|').append(key);observed[i][j]=key;
-            if(i>0&&!key.equals(observed[0][j]))l=true;
-            if(j>0&&!key.equals(observed[i][0]))r=true;
+            trace.append('|').append(key);
+            double y=v.present[0]?v.x[0]:Double.NaN;observed[i][j]=y;
+            // Vary one coordinate at a time. A division mask and the last
+            // few floating-point bits are not evidence of an active input.
+            for(int k=0;k<i&&!l;k++)l=separated(observed[k][j],y);
+            for(int k=0;k<j&&!r;k++)r=separated(observed[i][k],y);
         }
         if(!l||!r)throw new IllegalArgumentException("GRAMMAR_INACTIVE_INPUT");
         return hash(trace.toString());

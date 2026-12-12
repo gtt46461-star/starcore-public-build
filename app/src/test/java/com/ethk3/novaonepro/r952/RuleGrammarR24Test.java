@@ -26,6 +26,12 @@ public class RuleGrammarR24Test {
         assertFalse(expand(DESIGNS[7],0).evaluate(scalar(1,true),scalar(0,true)).present[0]);
         assertFalse(expand(DESIGNS[13],0).evaluate(scalar(2,false),scalar(1,true)).present[0]);
     }
+    @Test public void roundoffAndMasksDoNotCreateAnIndependentCoordinate(){
+        for(String source:new String[]{"L R SAFE_DIVIDE R MULTIPLY","L SIGMOID R ADD R SUBTRACT","L R ADD R SUBTRACT"}){
+            IllegalArgumentException e=assertThrows(IllegalArgumentException.class,()->witness(new RuleProgramR24(source)));
+            assertEquals("GRAMMAR_INACTIVE_INPUT",e.getMessage());
+        }
+    }
     @Test public void singleInterventionPassesFortyDistinctProgramsWithoutNewNumbers(){
         Set<String> syntax=new HashSet<>(),math=new HashSet<>();
         for(int i=0;i<160;i++){

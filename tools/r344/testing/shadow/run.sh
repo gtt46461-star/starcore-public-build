@@ -19,7 +19,18 @@ bundle="$PWD/app/build"
 cmp "$apk" "$(find "$bundle/outputs/apk/inspection" -name '*.apk' -print -quit)"
 H=$(mktemp -d)
 trap 'rm -rf -- "$H"' EXIT
-cp tools/r344/testing/shadow/{*.gradle,ShadowReopenR24Host.java} "$H/"
+runner=ShadowReopenR24Host
+jvm=()
+case "${R24_STUDY:-reopen}" in
+    reopen) ;;
+    search)
+        runner=SearchR24Host
+        bash tools/r344/testing/shadow/host-jni.sh "$H/jni"
+        jvm+=("-Djava.library.path=$H/jni" "--add-opens=java.base/java.io=ALL-UNNAMED")
+        ;;
+    *) echo 'Unknown study' >&2; exit 1 ;;
+esac
+cp tools/r344/testing/shadow/{*.gradle,*.java} "$H/"
 shift 2
 ./gradlew -p "$H" --max-workers=2 "$@" resolveShadow
 base=$bundle/intermediates/javac
@@ -40,5 +51,5 @@ for line in Path("libs.list").read_text().splitlines():
 Path('classpath').write_text(':'.join(libs))
 PY
 cp="$(cat classpath):$base/inspection/compileInspectionJavaWithJavac/classes:$base/inspectionAndroidTest/compileInspectionAndroidTestJavaWithJavac/classes:$bundle/intermediates/compile_and_runtime_not_namespaced_r_class_jar/inspection/processInspectionResources/R.jar"
-javac -d "runtime" -encoding UTF-8 -proc:none -cp "$cp:$ANDROID_HOME/platforms/android-36/android.jar" ShadowReopenR24Host.java
-java -Xmx2400m -Dsample="$sample" -Dinspection="$apk" -Drobolectric.offline=true -Drobolectric.dependency.dir="$H/platform" -cp "runtime:$cp:$(cat sdk.list)" org.junit.runner.JUnitCore com.ethk3.novaonepro.r952.ShadowReopenR24Host
+javac -d "runtime" -encoding UTF-8 -proc:none -cp "$cp:$ANDROID_HOME/platforms/android-36/android.jar" *.java
+java "${jvm[@]}" -Xmx2400m -Dsample="$sample" -Dinspection="$apk" -Drobolectric.offline=true -Drobolectric.dependency.dir="$H/platform" -cp "runtime:$cp:$(cat sdk.list)" org.junit.runner.JUnitCore com.ethk3.novaonepro.r952."$runner"

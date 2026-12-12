@@ -127,7 +127,7 @@ public final class RuleStreamR24 {
         require(db.inTransaction(),"R24_RULE_TX");
         String pick="SELECT s.rule,s.program,s.position,s.cursor FROM "+STREAM+" s JOIN "
                 +"(SELECT position,max(ordinal) AS n FROM "+INDEX+" GROUP BY position) z ON z.position=s.position "
-                +" WHERE s.cursor<z.n*(z.n-1) ORDER BY s.turn,s.created,s.position,s.rule LIMIT 1";
+                +" WHERE s.cursor<z.n*(z.n-1) ORDER BY s.turn,s.position,s.created,s.rule LIMIT 1";
         String rule,recipe;long cursor;int pos;
         try(Cursor c=db.rawQuery(pick,null)){
             if(!c.moveToFirst())return null;

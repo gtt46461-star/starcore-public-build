@@ -68,6 +68,7 @@ public final class CreationLedgerR24 {
     }
     static void report(SQLiteDatabase db,Map<String,Object> out){
         if(!installed(db))return;
+        RuleTrialR24.report(db,out);
         RuleReactionR24.report(db,out);
         out.put("programTraceScope","DEVELOPMENT_ONLY_SAME_TARGET_CALENDAR_NO_CERTIFICATE");
         out.put("programBehavior",TrainingEvidenceR24.rows(db,

@@ -115,6 +115,27 @@ public final class ShadowCycleAndroidTest {
     }
 
     public static String verifyRollingProofR24(DbStore store,String target,String model)throws Exception{
+        return exactProof(store,target,model,"ROLLING_REFIT");
+    }
+    public static String verifyDevelopmentProofR24(DbStore store,String target,String model)throws Exception{
+        return exactProof(store,target,model,"DEVELOPMENT");
+    }
+    /** A past fixture cannot authorize predraw for an expired target. Supply
+     * a new canonical synthetic base. Never move production clocks or deadlines. */
+    public static String appendSearchBaseR24(DbStore store){
+        Models.Draw base=draw(1,System.currentTimeMillis()-2000);
+        base.issue=TargetIssueResolver.next(store.getLatestDrawIssue()).targetIssue;
+        base.fetchTime=base.openTime+100;
+        assertEquals(1,store.saveDraws(Collections.singletonList(base)));
+        return TargetIssueResolver.next(base.issue).targetIssue;
+    }
+    public static void exerciseSearchReadout(DbStore store,String target)throws Exception{
+        assertNull(store.getDrawByIssue(target));
+        assertEquals(target,TargetIssueResolver.next(store.getLatestDrawIssue()).targetIssue);
+        predict(store,new ArrayList<>(store.getDrawsBeforeIssue(target,1100)),target);
+        assertEquals(target,ResearchCaptureQueueR946.recover(store));
+    }
+    private static String exactProof(DbStore store,String target,String model,String role)throws Exception{
         try(Cursor c=store.readable().rawQuery(
                 "SELECT p.candidate_id,p.input_hash,p.position,p.n1,p.n2,p.n3,p.score,p.record_hash,"
                 +"a.score_hash,a.payload,a.proof_hash,a.action_count,a.prediction_hash,a.base_issue,u.record_hash,"
@@ -124,7 +145,7 @@ public final class ShadowCycleAndroidTest {
                 +" JOIN "+ResearchEvaluationRunR967.EVAL+" e ON e.candidate_id=p.candidate_id AND e.model_hash=u.model"
                 +" JOIN "+CandidateExecutionAuditR932.TABLE+" a ON a.candidate_key=('algorithm:'||p.candidate_id)"
                 +" AND a.structural_hash=e.structural_hash AND a.input_hash=p.input_hash AND a.target_issue=p.target_issue"
-                +" WHERE u.applied_issue=? AND f.role='ROLLING_REFIT' AND u.model=?",new String[]{target,model})){
+                +" WHERE u.applied_issue=? AND f.role=? AND u.model=?",new String[]{target,role,model})){
             assertTrue("Execution original is required",c.moveToFirst());
             assertEquals(1200,c.getInt(11));
             int ordinal=K3ActionSpaceEngine.globalOrdinal(c.getInt(2),c.getInt(3),c.getInt(4),c.getInt(5));

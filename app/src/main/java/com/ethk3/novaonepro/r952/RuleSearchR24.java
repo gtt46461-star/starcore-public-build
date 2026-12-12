@@ -10,7 +10,7 @@ import static com.ethk3.novaonepro.r952.RuleDirectorR24.hash;
 /** A separate discovery cursor, under the original IMPORT lease. A design
  * or an operator probe carries no training, future or qualification credit. */
 public final class RuleSearchR24 {
-    public static final String STEP="R24_RULE_SEARCH_1";
+    public static final String STEP="R24_RULE_SEARCH_2";
     static final String DESIGN="r24_rule_design",ATTEMPT="r24_rule_candidate",PROGRESS="r24_rule_progress",
             PROGRAM="r24_rule_operator",EDGE="r24_rule_edges";
     private RuleSearchR24(){}
@@ -37,11 +37,12 @@ public final class RuleSearchR24 {
     };
     public static void install(SQLiteDatabase db){
         RuleReactionR24.install(db);
+        RuleTrialR24.install(db);
         for(String sql:DDL)db.execSQL(sql);
         // May be invoked by an older pre-queue migration.
         if(number(db,"SELECT count(*) FROM sqlite_master WHERE type='table' AND name='"+STREAM+"'")==1){
             db.execSQL("CREATE INDEX IF NOT EXISTS r24_stream_untried ON "+STREAM+"(position) WHERE turn=0");
-            db.execSQL("CREATE INDEX IF NOT EXISTS r24_stream_next ON "+STREAM+"(turn,created,position,rule)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS r24_stream_by_source ON "+STREAM+"(turn,position,created,rule)");
         }
         for(String table:TABLES){
             if(table.equals(PROGRESS))continue;
@@ -66,7 +67,7 @@ public final class RuleSearchR24 {
         try(Cursor c=db.rawQuery("SELECT count(*) FROM sqlite_master WHERE type='table' AND name IN(?,?,?,?,?)",TABLES)){
             if(!c.moveToFirst()||c.getInt(0)!=TABLES.length)return false;
         }
-        return true;
+        return number(db,"SELECT count(*) FROM sqlite_master WHERE type='table' AND name='"+RuleTrialR24.TRIAL+"'")==1;
     }
     static boolean installed(SQLiteDatabase db){
         if(!tablesPresent(db))return false;
@@ -91,13 +92,16 @@ public final class RuleSearchR24 {
         final String witness,refusal;
         final long variant,served,redirect;
         final int failures;
-        Proposal(Design d,long v,long turn,int bad,long redirect){
+        final RuleTrialR24 trial;
+        Proposal(SQLiteDatabase db,Design d,long v,long turn,int bad,long redirect){
             this.redirect=redirect;
             design=d;variant=v;served=turn;failures=bad;
             RuleProgramR24 p=null;String proof="",reason="";
-            try{p=expand(d,v);proof=witness(p);}
+            RuleTrialR24 result=null;
+            try{p=expand(d,v);proof=witness(p);result=RuleTrialR24.prepare(db,p);}
             catch(IllegalArgumentException invalid){reason=invalid.getMessage();}
-            program=p;witness=proof;refusal=reason;
+            trial=result;program=p;witness=proof;
+            refusal=reason==null?"INVALID_RULE":reason.substring(0,Math.min(180,reason.length()));
         }
     }
     /** Read and execute the numerical sanity probe outside the writer. */
@@ -111,7 +115,7 @@ public final class RuleSearchR24 {
             require(ordinal>=0&&ordinal<DESIGNS.length&&DESIGNS[ordinal].mechanism.equals(c.getString(1))
                     &&DESIGNS[ordinal].description.equals(c.getString(5)),"R24_PROGRAM_IDENTITY");
         }
-        return new Proposal(DESIGNS[ordinal],variant,turn,failures,signal.id);
+        return new Proposal(db,DESIGNS[ordinal],variant,turn,failures,signal.id);
     }
     /** A genome and a normalized program are separate identities. Link an
      * equivalent discovery to its owner without awarding a second proposal.
@@ -144,7 +148,7 @@ public final class RuleSearchR24 {
         try(Cursor c=db.rawQuery("SELECT pulse+1,revision,dispatch FROM "+WHEEL+" WHERE singleton=1",null)){
             if(!c.moveToFirst()||c.getLong(0)%4!=0||c.getInt(1)<RECIPES.length)return false;
             return (c.getLong(0)%64==0||RuleReactionR24.next(db).id!=0||number(db,"SELECT count(*) FROM "+PROGRAM+" WHERE variant=0")<DESIGNS.length)
-                &&hasRoom(db);
+                &&hasRoom(db)&&number(db,"SELECT count(*) FROM (SELECT 1 FROM "+INDEX+" WHERE ordinal=2 LIMIT 1)")>0;
         }
     }
     static boolean canExpand(SQLiteDatabase db,long wall){
@@ -176,6 +180,10 @@ public final class RuleSearchR24 {
                 }
             }
         }
+        if(result.isEmpty()&&p.trial!=null){
+            prior=p.trial.prior(db);
+            if(!prior.isEmpty())result="SAME_COMPILED_PROGRAM";
+        }
         boolean accepted=result.isEmpty();
         if(accepted)result="OPERATOR_READY";
         long served=number(db,"SELECT coalesce(max(served),0) FROM "+PROGRESS)+1;
@@ -189,6 +197,7 @@ public final class RuleSearchR24 {
                 new Object[]{d.mechanism,p.variant,chosen,expression,prior,p.witness,result,now});
         if(accepted){
             db.execSQL("INSERT INTO "+PROGRAM+" VALUES(?,?,?,?,?,?)",new Object[]{chosen,expression,d.mechanism,p.variant,p.witness,now});
+            if(p.trial!=null)p.trial.commit(db,p,now);
             appendRule(db,p.program,now);
             RuleReactionR24.consume(db,p,now);
             try(Cursor c=db.rawQuery("SELECT position,program FROM "+STREAM+" WHERE rule=? ORDER BY position",new String[]{chosen})){

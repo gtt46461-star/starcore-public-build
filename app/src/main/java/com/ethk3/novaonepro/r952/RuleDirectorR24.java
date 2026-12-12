@@ -27,8 +27,15 @@ final class RuleDirectorR24 {
     static String turn(DbStore store,long end){
         if(interrupted(end))return null;
         SQLiteDatabase catalog=store.readable();
-        RuleSearchR24.Proposal proposal=RuleSearchR24.scheduled(catalog)&&!interrupted(end)
-                ?RuleSearchR24.prepare(catalog,now()):null;
+        RuleSearchR24.Proposal proposal;
+        if(RuleSearchR24.scheduled(catalog)&&!interrupted(end)){
+            try(MemoryBudgetCP4.Lease l=RuntimeMemoryGuardR811.algorithmAtomMatrixBudget().acquire(1L<<20)){
+                proposal=RuleSearchR24.prepare(catalog,now());
+            }catch(IllegalStateException pressure){
+                if("ALGORITHM_MEMORY_BUDGET".equals(pressure.getMessage()))return "RULE_WAIT:MEMORY_PRESSURE";
+                throw pressure;
+            }
+        }else proposal=null;
         if(interrupted(end))return null;
         Turn turn=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R24_RULE_TURN",db->{
             db.execSQL("UPDATE "+RuleStreamR24.WHEEL+" SET pulse=pulse+1 WHERE singleton=1");
@@ -104,6 +111,9 @@ final class RuleDirectorR24 {
         }
     }
     static CandidateAstR952 lower(SQLiteDatabase db,Ticket t,SeedRow a,SeedRow b){
+        return lower(db,new RuleProgramR24(t.program),a,b);
+    }
+    static CandidateAstR952 lower(SQLiteDatabase db,RuleProgramR24 program,SeedRow a,SeedRow b){
         Map<String,AtomSpecCP4> specs=new TreeMap<>();
         for(CandidateAstR952 graph:new CandidateAstR952[]{a.ast,b.ast}){
             for(AtomSpecCP4 spec:registered(db,graph)){
@@ -112,7 +122,7 @@ final class RuleDirectorR24 {
                 specs.put(spec.atomId,spec);
             }
         }
-        return lowerR24(new RuleProgramR24(t.program),a.ast,b.ast,new ArrayList<>(specs.values()));
+        return lowerR24(program,a.ast,b.ast,new ArrayList<>(specs.values()));
     }
     private static String action(String work){return hash("R24_RULE_ACTION_V1|"+work);}
     private static String candidate(CandidateAstR952 ast){return "CP12-RULE-"+ast.structuralHash.substring(0,24);}
