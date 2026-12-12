@@ -1,0 +1,28 @@
+{
+  "abruptProcessExit": true,
+  "attempts": 1900,
+  "backlogWith40Leases": 160,
+  "cursors": {
+    "1": 500,
+    "2": 500,
+    "3": 500,
+    "4": 400
+  },
+  "fieldCreate": 7,
+  "frequencyWindowsCollapsed": 10,
+  "lateRuleNew": 378,
+  "outcomes": {
+    "FLAT_OR_INVALID": 43,
+    "QUEUED": 1386,
+    "SAME_PROBE": 10,
+    "SAME_STRUCTURE": 461
+  },
+  "primitiveKeys": 19,
+  "replayIdentical": true,
+  "reusedDerivedInputs": 322,
+  "scalarRows": 1732,
+  "scope": "HOST_SYNTHETIC_PROBES_NOT_FORECASTS",
+  "slot41Claimed": true,
+  "staleLeaseRejected": true,
+  "traceSha256": "c0ec687d7cbbb7cf669190d14820396e05f84519a48de9c1b964712dad5f38eb"
+}

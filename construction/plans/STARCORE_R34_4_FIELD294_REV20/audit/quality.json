@@ -1,0 +1,494 @@
+{
+  "calendarBoundaryChecks": 7,
+  "caseCount": 17,
+  "fieldRows": {
+    "r27_certificate": 0,
+    "r27_live_frozen": 0,
+    "r29_qual_receipt": 0,
+    "r31_mainline_choice": 1028,
+    "r31_mainline_freeze": 0,
+    "trades": 0
+  },
+  "identityAndCountsChecks": 8,
+  "newSupportVetoCount": 12,
+  "nullColumnChecks": 19,
+  "patchSha256": "b27e5d559fb2898db52c423d8df69a14cdf1d613aa85230605592ecfe2e891d9",
+  "results": {
+    "ctrlGap": {
+      "aRows": 250,
+      "bRows": 250,
+      "blocksRows": 250,
+      "newSupportVeto": [
+        "b_RECEIPT"
+      ],
+      "supportProblems": [
+        "MISSING_RECEIPT"
+      ],
+      "v1Local": {
+        "betterThanI00": [
+          0.23325488101478994,
+          "PASS"
+        ],
+        "betterThanShuffledControl": [
+          0.2541502011090877,
+          "PASS"
+        ],
+        "losingStreak<=6": [
+          1,
+          "PASS"
+        ],
+        "worst720Block>=0.26": [
+          0.5,
+          "PASS"
+        ]
+      }
+    },
+    "digest": {
+      "aRows": 250,
+      "bRows": 250,
+      "blocksRows": 250,
+      "newSupportVeto": [
+        "p_SCORE"
+      ],
+      "supportProblems": [
+        "DIGEST"
+      ],
+      "v1Local": {
+        "betterThanI00": [
+          0.23325488101478994,
+          "PASS"
+        ],
+        "betterThanShuffledControl": [
+          0.2541502011090877,
+          "PASS"
+        ],
+        "losingStreak<=6": [
+          1,
+          "PASS"
+        ],
+        "worst720Block>=0.26": [
+          0.5,
+          "PASS"
+        ]
+      }
+    },
+    "flip": {
+      "aRows": 250,
+      "bRows": 250,
+      "blocksRows": 250,
+      "newSupportVeto": [
+        "p_DRAW"
+      ],
+      "supportProblems": [
+        "DIGEST",
+        "DRAW_CONFLICT",
+        "RECEIPT_CONFLICT"
+      ],
+      "v1Local": {
+        "betterThanI00": [
+          0.23325488101478994,
+          "PASS"
+        ],
+        "betterThanShuffledControl": [
+          0.2541502011090877,
+          "PASS"
+        ],
+        "losingStreak<=6": [
+          2,
+          "PASS"
+        ],
+        "worst720Block>=0.26": [
+          0.5,
+          "PASS"
+        ]
+      }
+    },
+    "gap": {
+      "aRows": 250,
+      "bRows": 250,
+      "blocksRows": 250,
+      "newSupportVeto": [
+        "p_RECEIPT"
+      ],
+      "supportProblems": [
+        "MISSING_RECEIPT"
+      ],
+      "v1Local": {
+        "betterThanI00": [
+          0.23325488101478994,
+          "PASS"
+        ],
+        "betterThanShuffledControl": [
+          0.2541502011090877,
+          "PASS"
+        ],
+        "losingStreak<=6": [
+          1,
+          "PASS"
+        ],
+        "worst720Block>=0.26": [
+          0.5,
+          "PASS"
+        ]
+      }
+    },
+    "hold": {
+      "aRows": 250,
+      "bRows": 250,
+      "blocksRows": 250,
+      "newSupportVeto": [],
+      "supportProblems": [],
+      "v1Local": {
+        "betterThanI00": [
+          0.23325488101478994,
+          "PASS"
+        ],
+        "betterThanShuffledControl": [
+          0.2530371079388496,
+          "PASS"
+        ],
+        "losingStreak<=6": [
+          1,
+          "PASS"
+        ],
+        "worst720Block>=0.26": [
+          0.5,
+          "PASS"
+        ]
+      }
+    },
+    "late": {
+      "aRows": 250,
+      "bRows": 250,
+      "blocksRows": 250,
+      "newSupportVeto": [
+        "a_LATE"
+      ],
+      "supportProblems": [
+        "LATE"
+      ],
+      "v1Local": {
+        "betterThanI00": [
+          0.23325488101478994,
+          "PASS"
+        ],
+        "betterThanShuffledControl": [
+          0.2541502011090877,
+          "PASS"
+        ],
+        "losingStreak<=6": [
+          1,
+          "PASS"
+        ],
+        "worst720Block>=0.26": [
+          0.5,
+          "PASS"
+        ]
+      }
+    },
+    "lateStart": {
+      "aRows": 250,
+      "bRows": 250,
+      "blocksRows": 250,
+      "newSupportVeto": [
+        "b_REGISTRATION"
+      ],
+      "supportProblems": [
+        "CALENDAR"
+      ],
+      "v1Local": {
+        "betterThanI00": [
+          0.23325488101478994,
+          "PASS"
+        ],
+        "betterThanShuffledControl": [
+          0.2541502011090877,
+          "PASS"
+        ],
+        "losingStreak<=6": [
+          1,
+          "PASS"
+        ],
+        "worst720Block>=0.26": [
+          0.5,
+          "PASS"
+        ]
+      }
+    },
+    "missed": {
+      "aRows": 250,
+      "bRows": 250,
+      "blocksRows": 250,
+      "newSupportVeto": [
+        "b_FREEZE"
+      ],
+      "supportProblems": [
+        "INVALID_FREEZE"
+      ],
+      "v1Local": {
+        "betterThanI00": [
+          0.23325488101478994,
+          "PASS"
+        ],
+        "betterThanShuffledControl": [
+          0.25286961498245686,
+          "PASS"
+        ],
+        "losingStreak<=6": [
+          1,
+          "PASS"
+        ],
+        "worst720Block>=0.26": [
+          0.5,
+          "PASS"
+        ]
+      }
+    },
+    "ok": {
+      "aRows": 250,
+      "bRows": 250,
+      "blocksRows": 250,
+      "newSupportVeto": [],
+      "supportProblems": [],
+      "v1Local": {
+        "betterThanI00": [
+          0.23325488101478994,
+          "PASS"
+        ],
+        "betterThanShuffledControl": [
+          0.2541502011090877,
+          "PASS"
+        ],
+        "losingStreak<=6": [
+          1,
+          "PASS"
+        ],
+        "worst720Block>=0.26": [
+          0.5,
+          "PASS"
+        ]
+      }
+    },
+    "old": {
+      "aRows": 250,
+      "bRows": 250,
+      "blocksRows": 250,
+      "newSupportVeto": [
+        "a_REGISTRATION"
+      ],
+      "supportProblems": [
+        "CALENDAR"
+      ],
+      "v1Local": {
+        "betterThanI00": [
+          0.23325488101478994,
+          "PASS"
+        ],
+        "betterThanShuffledControl": [
+          0.2541502011090877,
+          "PASS"
+        ],
+        "losingStreak<=6": [
+          1,
+          "PASS"
+        ],
+        "worst720Block>=0.26": [
+          0.5,
+          "PASS"
+        ]
+      }
+    },
+    "post": {
+      "aRows": 250,
+      "bRows": 250,
+      "blocksRows": 251,
+      "newSupportVeto": [
+        "p_SCOPE"
+      ],
+      "supportProblems": [
+        "OUTSIDE_PREFIX"
+      ],
+      "v1Local": {
+        "betterThanI00": [
+          0.2210065951524211,
+          "PASS"
+        ],
+        "betterThanShuffledControl": [
+          0.24244217454113037,
+          "PASS"
+        ],
+        "losingStreak<=6": [
+          0,
+          "PASS"
+        ],
+        "worst720Block>=0.26": [
+          0.48695652173913045,
+          "PASS"
+        ]
+      }
+    },
+    "pre": {
+      "aRows": 250,
+      "bRows": 250,
+      "blocksRows": 251,
+      "newSupportVeto": [
+        "p_SCOPE"
+      ],
+      "supportProblems": [
+        "OUTSIDE_PREFIX"
+      ],
+      "v1Local": {
+        "betterThanI00": [
+          0.21328744755441345,
+          "PASS"
+        ],
+        "betterThanShuffledControl": [
+          0.23464867256175032,
+          "PASS"
+        ],
+        "losingStreak<=6": [
+          3,
+          "PASS"
+        ],
+        "worst720Block>=0.26": [
+          0.2857142857142857,
+          "PASS"
+        ]
+      }
+    },
+    "run6": {
+      "aRows": 250,
+      "bRows": 250,
+      "blocksRows": 250,
+      "newSupportVeto": [],
+      "supportProblems": [],
+      "v1Local": {
+        "betterThanI00": [
+          0.22487049410162863,
+          "PASS"
+        ],
+        "betterThanShuffledControl": [
+          0.24690419035256778,
+          "PASS"
+        ],
+        "losingStreak<=6": [
+          6,
+          "PASS"
+        ],
+        "worst720Block>=0.26": [
+          0.49130434782608695,
+          "PASS"
+        ]
+      }
+    },
+    "run7": {
+      "aRows": 250,
+      "bRows": 250,
+      "blocksRows": 250,
+      "newSupportVeto": [],
+      "supportProblems": [],
+      "v1Local": {
+        "betterThanI00": [
+          0.2210065951524211,
+          "PASS"
+        ],
+        "betterThanShuffledControl": [
+          0.24244217454113037,
+          "PASS"
+        ],
+        "losingStreak<=6": [
+          7,
+          "FAIL"
+        ],
+        "worst720Block>=0.26": [
+          0.48695652173913045,
+          "PASS"
+        ]
+      }
+    },
+    "sparse": {
+      "aRows": 2,
+      "bRows": 250,
+      "blocksRows": 250,
+      "newSupportVeto": [
+        "a_SCOPE"
+      ],
+      "supportProblems": [
+        "INCOMPLETE_FREEZE"
+      ],
+      "v1Local": {
+        "betterThanI00": [
+          1.0,
+          "PASS"
+        ],
+        "betterThanShuffledControl": [
+          0.2541502011090877,
+          "PASS"
+        ],
+        "losingStreak<=6": [
+          1,
+          "PASS"
+        ],
+        "worst720Block>=0.26": [
+          0.5,
+          "PASS"
+        ]
+      }
+    },
+    "weak": {
+      "aRows": 250,
+      "bRows": 250,
+      "blocksRows": 250,
+      "newSupportVeto": [],
+      "supportProblems": [],
+      "v1Local": {
+        "betterThanI00": [
+          0.21328744755441345,
+          "PASS"
+        ],
+        "betterThanShuffledControl": [
+          0.23464867256175032,
+          "PASS"
+        ],
+        "losingStreak<=6": [
+          3,
+          "PASS"
+        ],
+        "worst720Block>=0.26": [
+          0.25,
+          "FAIL"
+        ]
+      }
+    },
+    "wrongIssue": {
+      "aRows": 250,
+      "bRows": 250,
+      "blocksRows": 250,
+      "newSupportVeto": [
+        "b_ISSUE"
+      ],
+      "supportProblems": [
+        "ISSUE"
+      ],
+      "v1Local": {
+        "betterThanI00": [
+          0.23325488101478994,
+          "PASS"
+        ],
+        "betterThanShuffledControl": [
+          0.2541502011090877,
+          "PASS"
+        ],
+        "losingStreak<=6": [
+          1,
+          "PASS"
+        ],
+        "worst720Block>=0.26": [
+          0.5,
+          "PASS"
+        ]
+      }
+    }
+  },
+  "scope": "HOST_SQLITE_ORIGINAL_JAVA_SUBGATES_ONLY"
+}

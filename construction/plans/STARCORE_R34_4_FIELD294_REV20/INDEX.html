@@ -1,0 +1,87 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>STARCORE · 修订20复核</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f3;color:#172d36;font:16px/1.65 system-ui,sans-serif}main,header>div{max-width:1080px;margin:auto;padding:22px}header{background:#092f38;color:#f6fbfa;border-top:6px solid #c6a055}header small{letter-spacing:.1em;color:#a8d6ca}h1{font-size:clamp(23px,5vw,36px);margin:9px 0}h2{font-size:21px;margin:1.6em 0 .4em}p{margin:.5em 0 1em}a{color:#03685b}header a{color:#c1eee0}section,details,.card{background:white;padding:17px;border:1px solid #dbe4e3;border-radius:12px}section{overflow:auto}section h2{margin:0 0 6px}.group{display:grid;grid-template-columns:repeat(auto-fit,minmax(202px,1fr));gap:10px}.card b{display:block;font-size:26px;color:#065d58}small{font-size:13px;color:#4a6265}.warn{background:#fff5db;border-left:4px solid #c49238;padding:10px 15px}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}th,td{padding:8px 10px;text-align:right;border-bottom:1px solid #e4ebeb}th{color:#385458;background:#f1f6f4}th:first-child,td:first-child{text-align:left}.bar{display:inline-block;width:130px;background:#e1eeeb;height:9px;margin-right:10px;vertical-align:middle}.bar i{display:block;height:100%;background:#148077}details{margin:8px 0}summary{cursor:pointer;font-weight:600}input{font:inherit;padding:10px;width:100%;border-radius:8px;border:1px solid #8fa5a3}nav{display:flex;flex-wrap:wrap;gap:12px}button{margin:0 6px 8px 0;padding:7px 13px;border:1px solid #467b76;border-radius:5px;background:white;color:#175750;cursor:pointer}button[aria-pressed=true]{background:#135a54;color:white}
+</style><header><div><small>STARCORE　/　R34.4　/　修订 20　·　2026-12-12</small><h1>胜率、稳定性和资产数量复核</h1><p>现场导出 294　·　源码基线 296　·　主机研究与隔离候选</p><nav><a href="#walk">历史复盘</a><a href="#quantity">产量</a><a href="#work">31 张施工卡</a><a href="../STARCORE_R34_4_FIELD294_REV19/INDEX.html">上一轮报告检索</a><a href="EXECUTE.md">施工指令</a></nav></div></header><main><div class=group>
+<div class=card>旧版已结影子<b>31.37%</b><small>1280 / 4080，混合 17 版</small></div>
+<div class=card>旧分数区分力<b>0.5055</b><small>AUC 为 0.5 时没有排序优势</small></div>
+<div class=card>历史达到 34%<b>0 / 24</b><small>五段全部胜过对照也为零</small></div>
+<div class=card>正式已结胜率<b>暂无分母</b><small>没有可核验的正式已结出手</small></div>
+<p class=warn style="grid-column:1/-1">各部分数据有重叠。受控试验、历史回放和独立未来须分账。这里没有新增已认证资产。</p></div>
+<section><h2>旧影子按时间四等分</h2><table><tr><th>每段 1020 条</th><th>命中</th><th>命中率 · 图宽 0–50%</th><th>分数 AUC</th><th>段内最长未中</th></tr>
+<tr><td>第 1 段</td><td>304</td><td><span class=bar><i style="width:59.61%"></i></span>29.80%</td><td>0.5274</td><td>13</td></tr>
+<tr><td>第 2 段</td><td>335</td><td><span class=bar><i style="width:65.69%"></i></span>32.84%</td><td>0.4837</td><td>16</td></tr>
+<tr><td>第 3 段</td><td>336</td><td><span class=bar><i style="width:65.88%"></i></span>32.94%</td><td>0.5037</td><td>11</td></tr>
+<tr><td>第 4 段</td><td>305</td><td><span class=bar><i style="width:59.80%"></i></span>29.90%</td><td>0.5074</td><td>24</td></tr>
+</table><p>命中率先升后降。旧冠军的 1192 条已结动作与同期影子重合，不能另计。</p><a href="signal/NOTES.md">逐笔复核方法</a>　<a href="causes/NOTES.md">报告归因与误差</a></section>
+<h2 id=walk>五段向前复盘</h2><p>后 2500 期中，1294 期可用。每行用相同机会上的哈希对照。各档以先前校准段定切点，实际覆盖可因并列分数偏离目标。</p>
+<button aria-pressed="true" onclick="choose(this,'all')">全部</button>
+<button aria-pressed="false" onclick="choose(this,'100')">全覆盖</button>
+<button aria-pressed="false" onclick="choose(this,'30')">30% 切点</button>
+<button aria-pressed="false" onclick="choose(this,'15')">15% 切点</button>
+<section><table><thead><tr><th>政策 / 切点</th><th>命中 / 动作</th><th>命中率 · 图宽 0–50%</th><th>对照命中</th><th>日历覆盖</th><th>胜出段</th><th>最长未中</th></tr></thead><tbody>
+<tr data-t="100"><td>概率组合 · 100%</td><td>427 / 1294</td><td><span class=bar><i style="width:66.00%"></i></span>33.00%</td><td>411</td><td>51.76%</td><td>3 / 5</td><td>20</td></tr>
+<tr data-t="100"><td>单隐层 · 100%</td><td>414 / 1294</td><td><span class=bar><i style="width:63.99%"></i></span>31.99%</td><td>411</td><td>51.76%</td><td>2 / 5</td><td>17</td></tr>
+<tr data-t="100"><td>线性 · 100%</td><td>393 / 1294</td><td><span class=bar><i style="width:60.74%"></i></span>30.37%</td><td>411</td><td>51.76%</td><td>2 / 5</td><td>17</td></tr>
+<tr data-t="100"><td>局部计数 · 100%</td><td>381 / 1294</td><td><span class=bar><i style="width:58.89%"></i></span>29.44%</td><td>411</td><td>51.76%</td><td>1 / 5</td><td>20</td></tr>
+<tr data-t="100"><td>等待间隔 · 100%</td><td>381 / 1294</td><td><span class=bar><i style="width:58.89%"></i></span>29.44%</td><td>411</td><td>51.76%</td><td>1 / 5</td><td>14</td></tr>
+<tr data-t="100"><td>条件转移 · 100%</td><td>389 / 1294</td><td><span class=bar><i style="width:60.12%"></i></span>30.06%</td><td>411</td><td>51.76%</td><td>1 / 5</td><td>12</td></tr>
+<tr data-t="100"><td>上段择优 · 100%</td><td>419 / 1294</td><td><span class=bar><i style="width:64.76%"></i></span>32.38%</td><td>411</td><td>51.76%</td><td>2 / 5</td><td>17</td></tr>
+<tr data-t="100"><td>来源位置 · 100%</td><td>403 / 1294</td><td><span class=bar><i style="width:62.29%"></i></span>31.14%</td><td>411</td><td>51.76%</td><td>3 / 5</td><td>21</td></tr>
+<tr data-t="30"><td>概率组合 · 30%</td><td>113 / 371</td><td><span class=bar><i style="width:60.92%"></i></span>30.46%</td><td>118</td><td>14.84%</td><td>2 / 5</td><td>16</td></tr>
+<tr data-t="30"><td>单隐层 · 30%</td><td>117 / 388</td><td><span class=bar><i style="width:60.31%"></i></span>30.15%</td><td>132</td><td>15.52%</td><td>1 / 5</td><td>16</td></tr>
+<tr data-t="30"><td>线性 · 30%</td><td>115 / 384</td><td><span class=bar><i style="width:59.90%"></i></span>29.95%</td><td>109</td><td>15.36%</td><td>2 / 5</td><td>14</td></tr>
+<tr data-t="30"><td>局部计数 · 30%</td><td>127 / 451</td><td><span class=bar><i style="width:56.32%"></i></span>28.16%</td><td>148</td><td>18.04%</td><td>1 / 5</td><td>17</td></tr>
+<tr data-t="30"><td>等待间隔 · 30%</td><td>115 / 378</td><td><span class=bar><i style="width:60.85%"></i></span>30.42%</td><td>116</td><td>15.12%</td><td>2 / 5</td><td>17</td></tr>
+<tr data-t="30"><td>条件转移 · 30%</td><td>140 / 485</td><td><span class=bar><i style="width:57.73%"></i></span>28.87%</td><td>145</td><td>19.40%</td><td>1 / 5</td><td>12</td></tr>
+<tr data-t="30"><td>上段择优 · 30%</td><td>284 / 867</td><td><span class=bar><i style="width:65.51%"></i></span>32.76%</td><td>270</td><td>34.68%</td><td>3 / 5</td><td>16</td></tr>
+<tr data-t="30"><td>来源位置 · 30%</td><td>403 / 1294</td><td><span class=bar><i style="width:62.29%"></i></span>31.14%</td><td>411</td><td>51.76%</td><td>3 / 5</td><td>21</td></tr>
+<tr data-t="15"><td>概率组合 · 15%</td><td>55 / 178</td><td><span class=bar><i style="width:61.80%"></i></span>30.90%</td><td>54</td><td>7.12%</td><td>3 / 5</td><td>11</td></tr>
+<tr data-t="15"><td>单隐层 · 15%</td><td>62 / 198</td><td><span class=bar><i style="width:62.63%"></i></span>31.31%</td><td>70</td><td>7.92%</td><td>2 / 5</td><td>14</td></tr>
+<tr data-t="15"><td>线性 · 15%</td><td>65 / 212</td><td><span class=bar><i style="width:61.32%"></i></span>30.66%</td><td>62</td><td>8.48%</td><td>3 / 5</td><td>11</td></tr>
+<tr data-t="15"><td>局部计数 · 15%</td><td>73 / 260</td><td><span class=bar><i style="width:56.15%"></i></span>28.08%</td><td>82</td><td>10.40%</td><td>1 / 5</td><td>20</td></tr>
+<tr data-t="15"><td>等待间隔 · 15%</td><td>65 / 200</td><td><span class=bar><i style="width:65.00%"></i></span>32.50%</td><td>53</td><td>8.00%</td><td>4 / 5</td><td>8</td></tr>
+<tr data-t="15"><td>条件转移 · 15%</td><td>75 / 254</td><td><span class=bar><i style="width:59.06%"></i></span>29.53%</td><td>67</td><td>10.16%</td><td>3 / 5</td><td>10</td></tr>
+<tr data-t="15"><td>上段择优 · 15%</td><td>253 / 762</td><td><span class=bar><i style="width:66.40%"></i></span>33.20%</td><td>236</td><td>30.48%</td><td>3 / 5</td><td>14</td></tr>
+<tr data-t="15"><td>来源位置 · 15%</td><td>403 / 1294</td><td><span class=bar><i style="width:62.29%"></i></span>31.14%</td><td>411</td><td>51.76%</td><td>3 / 5</td><td>21</td></tr>
+</tbody></table></section><p><a href="experiments/NOTES.md">算法和切片</a>　<a href="audit/experiments.json">逐段审计数</a>　<a href="screen/NOTES.md">误报与试验预算</a></p>
+<h2 id=quantity>开放队列的受控试验</h2><div class=group>
+<div class=card>结构相同<b>461</b><small>共 1900 次组合尝试</small></div>
+<div class=card>恒定或无效<b>43</b><small>共 1900 次组合尝试</small></div>
+<div class=card>探针相同<b>10</b><small>共 1900 次组合尝试</small></div>
+<div class=card>进入研究队列<b>1386</b><small>共 1900 次组合尝试</small></div>
+</div><p>该原型未连接手机训练。这里的研究队列与上面的 24 种配置为两项独立实验。<a href="queue/NOTES.md">队列验收</a></p>
+<h2 id=work>10 批施工与验收</h2><input aria-label="搜索施工卡" oninput="findCard(this.value)" placeholder="输入批号、卡号、矩阵、资格、图表等"><p id=count>31 张卡</p>
+<details><summary>W01 · A01　锁定294现场、296基线和修订20隔离树，保留签名身份与训练失效审查。</summary><p><b>通过条件　</b>两条重放树一致。换版、错规则或未重定位的源片均不允许当作本批签发材料。</p><a href="gate/NOTES.md">gate</a> · <a href="causes/NOTES.md">causes</a></details>
+<details><summary>W01 · A02　导出完整证据水位并在导出时保留原始来源角色，逐项重读 Q01–Q08、分章汇总及生命周期。</summary><p><b>通过条件　</b>对同步改完自报摘要的12处错误逐一拒绝。真实合法数值变化须通过，未知不得补零。</p><a href="gate/NOTES.md">gate</a> · <a href="signal/NOTES.md">signal</a></details>
+<details><summary>W01 · A03　修正 R811 两条失败归因查询，补名次、第三第四边际、唯一动作、版本与缺失分箱。</summary><p><b>通过条件　</b>名次八缺元数据进未知，给正分差回到可复核分组。2884旧漏中保留旧口径，不能作训练标签直接转发。</p><a href="causes/NOTES.md">causes</a> · <a href="signal/NOTES.md">signal</a></details>
+<details><summary>W02 · A04　保护5000期热窗和未结义务，独立保存可复核最小原件与不可清的资格摘要，分开报告过期、缺失与冲突。</summary><p><b>通过条件　</b>移出最早一行后，未结任务、资格配对及旧权重溯源仍可核对，缺原件拒绝认定。</p><a href="signal/NOTES.md">signal</a> · <a href="screen/NOTES.md">screen</a></details>
+<details><summary>W02 · A05　在数据库协调者中合并同任务的投递、游标和输入签收，退避写锁，避免训练长事务。</summary><p><b>通过条件　</b>强退、锁忙、两工作者过期重入都不能跳号，恢复后生产、在途、拒绝与队列守恒。</p><a href="queue/NOTES.md">queue</a> · <a href="train/NOTES.md">train</a></details>
+<details><summary>W02 · A06　开奖更正同步失效受影响资格、对照、图表及未消费训练，变更代次纳入提交前写者校验。</summary><p><b>通过条件　</b>计算后提交前更正实号，原事务拒绝，旧结果留审计，重评只从更正前可信快照开始。</p><a href="quality/NOTES.md">quality</a> · <a href="causes/NOTES.md">causes</a></details>
+<details><summary>W03 · A07　将赛前真实可见性和回填历史记录分账，记录可信截止、接收、入库、确认、可用时间。</summary><p><b>通过条件　</b>断点和首见超时分开计。边界等于截止时禁作输入，历史补齐不能再生成现场冻结。</p><a href="signal/NOTES.md">signal</a> · <a href="experiments/NOTES.md">experiments</a></details>
+<details><summary>W03 · A08　AutoFetchService 从后台按唯一任务获取新期并安排结算，拆分抓取健康和业务积压。</summary><p><b>通过条件　</b>服务存活且水位不动必须报警。前台关闭、重启和断网恢复的逐期轨迹中不得补造出手。</p><a href="causes/NOTES.md">causes</a> · <a href="signal/NOTES.md">signal</a></details>
+<details><summary>W03 · A09　先过上一期已结连续前缀再争取下期，主时钟不等待历史全扫。</summary><p><b>通过条件　</b>期限内追平可按原门再评一次。逾期或已冻结只补原义务，不把原影子追认为正式。</p><a href="signal/NOTES.md">signal</a> · <a href="quality/NOTES.md">quality</a></details>
+<details><summary>W03 · A10　倒计时、最新成功取数、最后有效冻结和实际证据版本同屏区分。</summary><p><b>通过条件　</b>时钟跳变、缓存停滞和无新权威开奖不得显示已出号。重进界面不触发第二套预测。</p><a href="gate/NOTES.md">gate</a> · <a href="signal/NOTES.md">signal</a></details>
+<details><summary>W04 · A11　从唯一正式决定或独立影子原件重算结果，按动作、版本、目标期及实号摘要幂等结算。</summary><p><b>通过条件　</b>历史十笔未结与当前待处理23期交集为零。异源摘要、重复投递、旧策略同目标不得覆盖原账。</p><a href="signal/NOTES.md">signal</a> · <a href="quality/NOTES.md">quality</a></details>
+<details><summary>W04 · A12　训练任务逐笔链接冻结、结算、梯度或状态更新、产物及首个更晚目标，过期隔离。</summary><p><b>通过条件　</b>按44产物、34有引用、32首次已结样本口径分别核账。模型身份冲突与前后时序颠倒必须拒绝。</p><a href="train/NOTES.md">train</a> · <a href="signal/NOTES.md">signal</a></details>
+<details><summary>W04 · A13　实时事务优先，按队列年龄配额运行历史训练和研究，测每秒处理量与耗电。</summary><p><b>通过条件　</b>300与1200窗竞压同一批开奖，报告尾延迟、积压年龄、丢期和恢复。未过保留小窗，禁静默改训练契约。</p><a href="queue/NOTES.md">queue</a> · <a href="train/NOTES.md">train</a></details>
+<details><summary>W05 · A14　保全 ABI 不兼容父代和缺教师实验，按图精确展开原子、分子、矩阵与教师的依赖。</summary><p><b>通过条件　</b>50个旧候选、12个专家逐一记录原件状态。缺教师、退役依赖和可重生对象各有处理，不继承旧成绩。</p><a href="family/NOTES.md">family</a> · <a href="causes/NOTES.md">causes</a></details>
+<details><summary>W05 · A15　冻结历史分段和可见范围，训练、选择、向前评价在不同时点独立切分。</summary><p><b>通过条件　</b>重放1294个机会和排除明细，五次扰动不改变当期预测。正式训练另取未用未来。</p><a href="experiments/NOTES.md">experiments</a> · <a href="signal/NOTES.md">signal</a></details>
+<details><summary>W05 · A16　对 ABI、图语义、输入选择、特征标度、权重和窗口编码，变更后登记新试验。</summary><p><b>通过条件　</b>变更任一输入不得沿用旧检查点。未变任务重启前后逐步参数和首个输出对齐。</p><a href="family/NOTES.md">family</a> · <a href="train/NOTES.md">train</a></details>
+<details><summary>W06 · A17　修正滚动训练硬传最小窗口，受绑定和固定图维持原语义，其他模型走开发选窗。</summary><p><b>通过条件　</b>重放四类拟合器、854坐标梯度、断点不足与恢复。扩窗四类结果分别报告，禁止按平均提效签收。</p><a href="train/NOTES.md">train</a> · <a href="family/NOTES.md">family</a></details>
+<details><summary>W06 · A18　为规则流和家族工作池持久化游标，按实际依赖分页。槽位只控制并发，不截断家族总数。</summary><p><b>通过条件　</b>新规则在运行中接入，前40满时第41仍入队，租约过期重领，崩溃重放无重计。</p><a href="queue/NOTES.md">queue</a> · <a href="family/NOTES.md">family</a></details>
+<details><summary>W06 · A19　快速开发筛选后冻结赢家，分开排名区分力、校准、缺失偏差、负对照和确认。</summary><p><b>通过条件　</b>恒分33/120可通过旧校准但不能通过分辨力。切点全同不可声称低频。不得以重新筛选的样本替代新未来。</p><a href="screen/NOTES.md">screen</a> · <a href="experiments/NOTES.md">experiments</a> · <a href="train/NOTES.md">train</a></details>
+<details><summary>W07 · A20　把有证据的失败假设送入 Director，保留假设、机制、程序、参数及动作指纹。</summary><p><b>通过条件　</b>同程序调参、同输出换名、元数据缺失、只写提案四种不计新族。结构可执行、被消费后分开加数。</p><a href="queue/NOTES.md">queue</a> · <a href="family/NOTES.md">family</a> · <a href="causes/NOTES.md">causes</a></details>
+<details><summary>W07 · A21　NEW_FAMILY 按构造器依赖精读，矩阵输出节点与普通原子按完整语义分开。</summary><p><b>通过条件　</b>矩阵乘普通量不能退化成自身相乘。两种同形不同来源矩阵需分辨，退役依赖拒收。</p><a href="family/NOTES.md">family</a> · <a href="queue/NOTES.md">queue</a></details>
+<details><summary>W07 · A22　变异与融合分开保留父图和子图、每条边实数、使用次数及去掉每支的结果。</summary><p><b>通过条件　</b>比较同机会双亲、子代和删支对照。无增益保留父代，缺一支、复制、未被预测引用均不报更强。</p><a href="family/NOTES.md">family</a> · <a href="train/NOTES.md">train</a> · <a href="experiments/NOTES.md">experiments</a></details>
+<details><summary>W08 · A23　导出各矩阵轴、时间水位、缺值掩码、原子与消费者，拆分算出、读入、改变输出三种状态。</summary><p><b>通过条件　</b>打乱特征顺序、交换矩阵和移除输入，检查消费版本及数值变化。对零影响报告原因。</p><a href="signal/NOTES.md">signal</a> · <a href="family/NOTES.md">family</a></details>
+<details><summary>W08 · A24　18张研究图均接通服务假设的输入、真实计算、样本与对照、研究动作和后续消费。</summary><p><b>通过条件　</b>每图留双角色原片。两份内联空帧只能显示空因，不能靠伪点补齐。切掉关联应检测到缺环。</p><a href="gate/NOTES.md">gate</a> · <a href="experiments/NOTES.md">experiments</a></details>
+<details><summary>W08 · A25　统计图、研究图、图标和明细以同一水位读取，绑定数值、单位、实际渲染、点击与刷新。</summary><p><b>通过条件　</b>复查所有对象，包括受控五项破坏和新鲜非空实绘，截图与源值交叉抽查。保留真实空与未测状态。</p><a href="gate/NOTES.md">gate</a> · <a href="signal/NOTES.md">signal</a></details>
+<details><summary>W09 · A26　注册前锁定真实候选、共同期窗、双对照和试验预算，缺期按原义务处理。</summary><p><b>通过条件　</b>早一条、晚一条、对照错期、序号越界、空列及只配两条均否决；不能截短分母制造资格。</p><a href="quality/NOTES.md">quality</a> · <a href="screen/NOTES.md">screen</a></details>
+<details><summary>W09 · A27　核对签发端三路支持证据和消费端身份，加入按来源版本可失效的有界页证明，再复核原证书全门。</summary><p><b>通过条件　</b>17组支持反测和跨日边界，再测更正与双活并发。扫描不得占用实时关键区，无证明无资格。</p><a href="quality/NOTES.md">quality</a> · <a href="screen/NOTES.md">screen</a></details>
+<details><summary>W09 · A28　保留唯一正式决定，逐期对照合格、可选、采用、出手、已结和撤销，解释未采用。</summary><p><b>通过条件　</b>原条件全真时读回唯一正式结果及幂等结算，证书失效、风险否决、晚到或旧影子时不得正式出手。</p><a href="quality/NOTES.md">quality</a> · <a href="signal/NOTES.md">signal</a></details>
+<details><summary>W09 · A29　区分独立实验、可执行策略、行为簇及有效证书，统一现场质量报告并分解合成实验功效。</summary><p><b>通过条件　</b>同步改数、重复种子、短段高分和重复证书不能制造数量。自然未来缺失时真实胜率为空。</p><a href="screen/NOTES.md">screen</a> · <a href="causes/NOTES.md">causes</a> · <a href="signal/NOTES.md">signal</a></details>
+<details><summary>W10 · A30　整包重跑目录、所有卡、原始报告七份、图表原件、样本与主链账的跨批一致性。</summary><p><b>通过条件　</b>原有1504键不能减。故意破坏前驱、对象读取、重复计数或身份，均不能签收。</p><a href="gate/NOTES.md">gate</a> · <a href="queue/NOTES.md">queue</a> · <a href="quality/NOTES.md">quality</a></details>
+<details><summary>W10 · A31　原证书覆盖升级并冷启，复验后台和重复导出；真实业绩按独立冻结后续窗另验。</summary><p><b>通过条件　</b>原库导出可重开、训练新身份可恢复、旧影子不搬入正式。无签发、设备或自然样本逐项待验。</p><a href="gate/NOTES.md">gate</a> · <a href="signal/NOTES.md">signal</a> · <a href="train/NOTES.md">train</a></details>
+<p><a href="README.md">总入口</a>　<a href="VERIFICATION.md">复算方法</a>　<a href="STATUS.md">完整清单</a></p></main>
+<script>function findCard(q){let n=0;for(const x of document.querySelectorAll('details')){x.hidden=!x.textContent.toLowerCase().includes(q.trim().toLowerCase());n+=!x.hidden}document.getElementById('count').textContent=n+' 张卡'}
+function choose(b,v){for(const x of document.querySelectorAll('tr[data-t]'))x.hidden=v!='all'&&x.dataset.t!=v;for(const x of document.querySelectorAll('button'))x.setAttribute('aria-pressed',x===b?'true':'false')}</script></html>

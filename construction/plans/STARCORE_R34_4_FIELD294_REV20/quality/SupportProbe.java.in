@@ -1,0 +1,99 @@
+package com.ethk3.novaonepro.strategyv2;
+import java.util.*;
+import java.nio.file.*;
+import java.text.*;
+class Cursor implements AutoCloseable {
+    String[] r;Iterator<String> lines;
+    Cursor(List<String> data){lines=data.iterator();}
+    boolean moveToNext(){if(!lines.hasNext())return false;r=lines.next().split("\\t");return true;}
+    boolean isNull(int i){return "None".equals(r[i]);}
+    static final int FIELD_TYPE_INTEGER=1,FIELD_TYPE_FLOAT=2;
+    int getType(int i){if(isNull(i))return 0;try{Long.parseLong(r[i]);return 1;}catch(Exception bad){try{Double.parseDouble(r[i]);return 2;}catch(Exception e){return 3;}}}
+    int getInt(int i){return Integer.parseInt(r[i]);}
+    long getLong(int i){return Long.parseLong(r[i]);}
+    double getDouble(int i){return Double.parseDouble(r[i]);}
+    String getString(int i){return isNull(i)?null:r[i];}
+    public void close(){}
+}
+class SQLiteDatabase {
+    String dir;boolean revoked,conflict;int corrupt=-1;
+    SQLiteDatabase(String d){dir=d;}
+    Cursor rawQuery(String sql,String[] args){
+        if(args.length==2){
+            if(!"p".equals(args[0]))throw new AssertionError();
+            try{return new Cursor(Files.readAllLines(Paths.get(dir,"outside"+args[1])));}
+            catch(Exception e){throw new RuntimeException(e);}
+        }
+        if(!"700".equals(args[1])||!"949".equals(args[2]))throw new AssertionError();
+        try{
+            List<String> data=Files.readAllLines(Paths.get(dir,"new"+args[0]));
+            if(corrupt>=0){
+                String[] row=data.get(0).split("\t");
+                row[corrupt]="None";
+                data.set(0,String.join("\t",row));
+            }
+            return new Cursor(data);
+        }
+        catch(Exception e){throw new RuntimeException(e);}
+    }
+}
+class LiveShadowsR27 {
+    static final long FREEZE_MARGIN_MS=5000;
+    static String controlId(SQLiteDatabase db,String status){return "CONTROL_I00".equals(status)?"a":"b";}
+}
+class TargetIssueResolver {
+    @RESOLVER@
+}
+class CertificateRevocationR30 {static boolean blockedPolicy(SQLiteDatabase db,String scope,String who){return db.revoked;}}
+class QualificationInboxR29 {
+    static boolean hasOpenConflict(SQLiteDatabase db,String who){return db.conflict;}
+    @ROW@
+    @DIGEST@
+}
+public class SupportProbe {
+    static Object distinct(String... identities){
+        Map<String,String> executableByExperiment=new LinkedHashMap<>();
+        List<CertificateGateR27.Evidence> committed=new ArrayList<>();
+        Map<String,Object> saved=new HashMap<>();
+        for(String id:identities){
+            CertificateGateR27.Evidence e=new CertificateGateR27.Evidence();
+            e.policyHash="experiment"+committed.size();
+            if(id!=null)executableByExperiment.put(e.policyHash,id);
+            committed.add(e);
+        }
+        @DISTINCT@
+        return saved.get("distinctExecutablePolicyTexts");
+    }
+    public static void main(String[] cases)throws Exception{
+        if(!Long.valueOf(2).equals(distinct("spec1","spec1","spec2"))||distinct("spec1",null)!=null
+                ||!Long.valueOf(0).equals(distinct()))throw new AssertionError("distinct");
+        if(!"210012311440".equals(TargetIssueResolver.fromSequenceOrdinalSU1(42602400L))
+                ||TargetIssueResolver.sequenceOrdinalSU1("202001020001")!=1441)throw new AssertionError();
+        for(long last:new long[]{0,42602401L,50000000L,50000001L,Long.MAX_VALUE})
+            if(!"CALENDAR".equals(PairedSupportR27.check(null,"p",true,1,last,0,0)))throw new AssertionError();
+        Map<String,Object> result=new TreeMap<>();
+        for(String key:cases){
+            SQLiteDatabase db=new SQLiteDatabase(key);
+            Object token=JsonR27.parse(JsonR27.write(PairedSupportR27.identity("p","a","b",700,949)));
+            if(!PairedSupportR27.current(db,"p",token,700,949)||PairedSupportR27.current(db,"p",null,700,949)
+                 ||PairedSupportR27.current(db,"p",token,700,950)||PairedSupportR27.current(db,"q",token,700,949)
+                 ||PairedSupportR27.current(db,"p",PairedSupportR27.identity("p","b","a",700,949),700,949))throw new AssertionError();
+            db.revoked=true;if(PairedSupportR27.current(db,"p",token,700,949))throw new AssertionError();
+            db.revoked=false;db.conflict=true;if(PairedSupportR27.current(db,"p",token,700,949))throw new AssertionError();
+            db.conflict=false;
+            long hits=Long.parseLong(Files.readString(Paths.get(key,"hits")));
+            List<String> reasons=new ArrayList<>();
+            for(String who:new String[]{"p","a","b"}){
+                String reason=PairedSupportR27.check(db,who,"p".equals(who),700,949,250,hits);
+                if(reason!=null)reasons.add(who+"_"+reason);
+            }
+            if("ok".equals(key)&&!"COUNTS".equals(PairedSupportR27.check(db,"p",true,700,949,250,hits-1)))throw new AssertionError();
+            if("ok".equals(key)){
+                for(db.corrupt=0;db.corrupt<=18;db.corrupt++)
+                    if(PairedSupportR27.check(db,"p",true,700,949,250,hits)==null)throw new AssertionError("null column");
+            }
+            result.put(key,reasons);
+        }
+        System.out.println(JsonR27.write(result));
+    }
+}

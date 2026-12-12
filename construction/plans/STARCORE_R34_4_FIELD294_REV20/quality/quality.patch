@@ -1,0 +1,149 @@
+diff --git a/app/src/main/java/com/ethk3/novaonepro/strategyv2/PairedSupportR27.java b/app/src/main/java/com/ethk3/novaonepro/strategyv2/PairedSupportR27.java
+new file mode 100644
+--- /dev/null
++++ b/app/src/main/java/com/ethk3/novaonepro/strategyv2/PairedSupportR27.java
+@@ -0,0 +1,80 @@
++package com.ethk3.novaonepro.strategyv2;
++
++import android.database.Cursor;
++import android.database.sqlite.SQLiteDatabase;
++import com.ethk3.novaonepro.TargetIssueResolver;
++import java.util.LinkedHashMap;
++import java.util.Map;
++
++/** Candidate-only veto. V1 is still responsible for every numerical gate. */
++final class PairedSupportR27 {
++    private PairedSupportR27() {}
++    static final String KEY="pairedOriginalsR27V1";
++    static final String SQL="SELECT f.target_ordinal,f.target_issue,f.status,f.act,f.hit,f.n1,f.n2,f.n3,f.frozen_at,f.deadline_at,"
++        +"r.target_issue,r.act,r.hit,r.u,r.digest,c.first_ordinal,c.registered_at,c.origin,"
++        +"(SELECT CASE f.position WHEN 1 THEN d.n1 WHEN 2 THEN d.n2 WHEN 3 THEN d.n3 WHEN 4 THEN d.n4 WHEN 5 THEN d.n5 WHEN 6 THEN d.n6 WHEN 7 THEN d.n7 WHEN 8 THEN d.n8 WHEN 9 THEN d.n9 WHEN 10 THEN d.n10 END FROM draws d WHERE d.issue=f.target_issue AND d.dirty=0 LIMIT 1) "
++        +"FROM r27_live_frozen f LEFT JOIN r29_qual_receipt r ON r.experiment_id=f.policy_hash AND r.target_ordinal=f.target_ordinal "
++        +"LEFT JOIN r29_qual_calendar c ON c.experiment_id=f.policy_hash "
++        +"WHERE f.policy_hash=? AND f.target_ordinal BETWEEN ? AND ? ORDER BY f.target_ordinal";
++    static final String BEFORE="SELECT 1 FROM r27_live_frozen WHERE policy_hash=? AND target_ordinal<? AND hit>=0 LIMIT 1";
++    static final String AFTER="SELECT 1 FROM r27_live_frozen WHERE policy_hash=? AND target_ordinal>? AND hit>=0 LIMIT 1";
++    private static boolean outside(SQLiteDatabase db,String sql,String policy,long limit){
++        try(Cursor c=db.rawQuery(sql,new String[]{policy,Long.toString(limit)})){return c.moveToNext();}
++    }
++
++    static String check(SQLiteDatabase db,String policy,boolean primary,long first,long last,long acts,long hits) {
++        if(first<1||last<first)return "CALENDAR";
++        try{
++            TargetIssueResolver.fromSequenceOrdinalSU1(first);
++            TargetIssueResolver.fromSequenceOrdinalSU1(last);
++        }catch(IllegalArgumentException invalid){return "CALENDAR";}
++        if(primary&&(outside(db,BEFORE,policy,first)||outside(db,AFTER,policy,last)))return "SCOPE";
++        long next=first,n=0,h=0;
++        try(Cursor c=db.rawQuery(SQL,new String[]{policy,Long.toString(first),Long.toString(last)})){
++            while(c.moveToNext()){
++                for(int column=0;column<=17;column++){
++                    if(c.isNull(column))return column>=10&&column<=14?"RECEIPT":column>=15?"REGISTRATION":"FREEZE";
++                    if(column!=1&&column!=2&&column!=10&&column!=13&&column!=14&&column!=17
++                            &&c.getType(column)!=Cursor.FIELD_TYPE_INTEGER)return "INTEGER";
++                }
++                if(c.getType(13)!=Cursor.FIELD_TYPE_FLOAT&&c.getType(13)!=Cursor.FIELD_TYPE_INTEGER)return "UTILITY";
++                long ordinal=c.getLong(0);
++                if(ordinal!=next++||ordinal>last)return "SCOPE";
++                if(c.getLong(15)<1||c.getLong(15)>first||(primary&&c.getLong(15)!=first)
++                        ||c.getLong(16)<=0||!"REGISTERED_BEFORE_FUTURE".equals(c.getString(17)))return "REGISTRATION";
++                String issue=c.getString(1),status=c.getString(2);
++                try{
++                    if(!issue.equals(c.getString(10))||TargetIssueResolver.sequenceOrdinalSU1(issue)!=ordinal)return "ISSUE";
++                }catch(IllegalArgumentException invalid){return "ISSUE";}
++                long frozen=c.getLong(8),deadline=c.getLong(9);
++                if(frozen<=c.getLong(16)||deadline<=frozen||deadline-frozen<LiveShadowsR27.FREEZE_MARGIN_MS)return "LATE";
++                int act=c.getInt(3),hit=c.getInt(4),a=c.getInt(5),b=c.getInt(6),z=c.getInt(7);
++                boolean hold="ABSTAIN_SET_SUPPORT".equals(status)&&act==0;
++                if(!hold&&(!"FROZEN".equals(status)||(act!=0&&act!=1)||a<1||a>10||b<1||b>10||z<1||z>10||a==b||b==z||z==a))return "FREEZE";
++                if(hit<0||hit>1||c.getLong(3)!=act||c.getLong(4)!=hit||c.getLong(5)!=a||c.getLong(6)!=b||c.getLong(7)!=z)return "OUTCOME";
++                int actual=c.isNull(18)?-1:c.getInt(18);
++                if(act==1){
++                    if(c.getType(18)!=Cursor.FIELD_TYPE_INTEGER||actual<1||actual>10||c.getLong(18)!=actual||((actual==a||actual==b||actual==z)!=(hit==1)))return "DRAW";
++                    n++;h+=hit;
++                }
++                QualificationInboxR29.Row row=new QualificationInboxR29.Row(ordinal,issue,status,act,a,b,z,hit,actual);
++                if(c.getLong(11)!=act||c.getLong(12)!=(act==1?hit:-1)||c.getDouble(13)!=(act==1?hit-StatsR27.BASE:0)
++                        ||!QualificationInboxR29.digest(policy,row).equals(c.getString(14)))return "SCORE";
++            }
++        }
++        if(next!=last+1)return "GAP";
++        return !primary||n==acts&&h==hits?null:"COUNTS";
++    }
++    static Map<String,Object> identity(String policy,String i00,String nul,long first,long last) {
++        Map<String,Object> m=new LinkedHashMap<>();
++        m.put("policy",policy);m.put("I00",i00);m.put("shuffled",nul);m.put("first",first);m.put("through",last);
++        return m;
++    }
++    static boolean current(SQLiteDatabase db,String policy,Object stored,long first,long last) {
++        String i00=LiveShadowsR27.controlId(db,"CONTROL_I00"),nul=LiveShadowsR27.controlId(db,"CONTROL_NULL");
++        return i00!=null&&nul!=null&&!i00.equals(nul)&&!policy.equals(i00)&&!policy.equals(nul)
++                &&stored instanceof Map&&identity(policy,i00,nul,first,last).equals(stored)
++                &&!CertificateRevocationR30.blockedPolicy(db,"R27",i00)&&!CertificateRevocationR30.blockedPolicy(db,"R27",nul)
++                &&!QualificationInboxR29.hasOpenConflict(db,i00)&&!QualificationInboxR29.hasOpenConflict(db,nul);
++    }
++}
+diff --git a/app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java b/app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java
+--- a/app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java
++++ b/app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java
+@@ -294,6 +294,7 @@
+         ResearchWriteQueueR27.Batch b = new ResearchWriteQueueR27.Batch(); long now = System.currentTimeMillis();final long sourceRevision=SchemaR27.liveSourceRevision(w.ro);
+         RuntimeCoordinatorR26.Claim certifierR31=RuntimeCoordinatorR26.currentClaimR30();final long selectionFenceR31=certifierR31==null?0:certifierR31.fence;
+         String i00 = controlId(w.ro, "CONTROL_I00"), nul = controlId(w.ro, "CONTROL_NULL");
++        Map<String,String> executableByExperiment=new LinkedHashMap<>();
+         String deployed = null;
+         try (Cursor c = w.ro.rawQuery("SELECT payload_json FROM r27_chart_cache WHERE panel_id='mainline' AND key='choice'", null)) {
+             if (c.moveToFirst()) { Object ch = ((Map<?, ?>) JsonR27.parse(c.getString(0))).get("choice"); deployed = ch instanceof String ? (String) ch : null; }
+@@ -325,7 +326,28 @@
+             boolean prefixBlocked=QualificationInboxR29.blockedForCertificate(w.ro,s.id);
+             if(prefixBlocked){issued=false;failing.add("QUALIFICATION_GAP_OR_CONFLICT");}
+             if(!"BOUND".equals(qualificationBinding.get("state"))){issued=false;failing.add("QUALIFICATION_ORIGINALS_BINDING_REQUIRED");}
+-            Map<String, Object> g = new LinkedHashMap<>(v.gates); g.put("gateVersion",CertificateGateR27.GATE_VERSION); g.put("failing", new ArrayList<Object>(failing));
++            Map<String,Object> pairedOriginals=null;
++            if(issued){
++                final long first=v2.registeredOrdinal;
++                final Map<String,Object> controls=PairedSupportR27.identity(s.id,i00,nul,first,latestOrd);
++                String reason="CONTROL_IDENTITY";
++                if(PairedSupportR27.current(w.ro,s.id,controls,first,latestOrd)){
++                    reason=null;
++                    for(String id:new String[]{s.id,i00,nul}){
++                        String gap=PairedSupportR27.check(w.ro,id,id.equals(s.id),first,latestOrd,st.acts,st.hits);
++                        if(gap!=null){reason=(id.equals(s.id)?"POLICY":id.equals(i00)?"I00":"SHUFFLED")+"_"+gap;break;}
++                    }
++                }
++                if(reason!=null){issued=false;failing.add("WAIT_PAIRED_ORIGINALS_"+reason);}
++                else {
++                    pairedOriginals=controls;
++                    b.guardBefore(db->PairedSupportR27.current(db,s.id,controls,first,latestOrd)?0:-1);
++                    executableByExperiment.put(s.id,s.spec.policyHash());
++                }
++            }
++            Map<String, Object> g = new LinkedHashMap<>(v.gates);
++            if(pairedOriginals!=null)g.put(PairedSupportR27.KEY,pairedOriginals);
++            g.put("gateVersion",CertificateGateR27.GATE_VERSION); g.put("failing", new ArrayList<Object>(failing));
+             g.put("modelStateBindingR31",modelBinding);g.put("registeredFutureR34",future);
+             g.put("gateEvidenceR31",MainlineFreezeProofR31.gateEvidence(e));g.put("calibrationBindingR31",calibrationBinding);
+             g.put("qualificationBindingR31",qualificationBinding);
+@@ -360,6 +382,10 @@
+                 if(c.moveToFirst()&&!CertificateRevocationR30.blockedPolicy(db,"R27",e.policyHash))committed.add(e);
+             }
+             String actual=CertificateGateR27.choose(committed);Map<String,Object> saved=new LinkedHashMap<>(m);saved.put("qualified",(long)committed.size());saved.put("choice",actual==null?"PRODUCTION_FALLBACK|NO_VALID_CERTIFICATE":actual);saved.put("at",committedAt);
++            java.util.Set<String> distinct=new java.util.HashSet<>();
++            for(CertificateGateR27.Evidence e:committed)distinct.add(executableByExperiment.get(e.policyHash));
++            saved.put("distinctExecutablePolicyTexts",distinct.contains(null)?null:Long.valueOf(distinct.size()));
++            saved.put("qualifiedScope","COMMITTED_ACTIVE_V1_EXPERIMENTS_NOT_FAMILIES_OR_REAL");
+             db.execSQL("INSERT OR REPLACE INTO r27_chart_cache(panel_id,key,payload_json,updated_at) VALUES('mainline','choice',?,?)",new Object[]{JsonR27.write(saved),committedAt});
+             // R31-B10-C01: the same transaction is the only writer of the typed authority; a failure rolls both back.
+             if(MainlineChoiceStoreR31.ready(db)){
+diff --git a/app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java b/app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java
+--- a/app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java
++++ b/app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java
+@@ -126,6 +126,8 @@
+                 || !(g.get("qualificationPrefix") instanceof Long) || target<=0 || number(g,"throughOrdinal")!=target-1
+                 || CertificateGateR27.futurePrefixProblem(qualification,evidence,number(g,"throughOrdinal"),
+                         number(g,"qualificationPrefix"),map(g.get("registeredFutureR34")))!=null) return null;
++        if(!PairedSupportR27.current(db,choice.policyHash,g.get(PairedSupportR27.KEY),
++                number(map(qualification.get("calendar")),"first_ordinal"),target-1))return null;
+         Map<String,Object> observed=map(qualification.get("eprocess"));
+         Map<String,Object> future=CertificateGateR27.futureSummary(number(observed,"n"),evidence.acts,evidence.hits);
+         if(!Boolean.TRUE.equals(future.get("coveragePass"))||!Boolean.TRUE.equals(future.get("expectedPayoffPositive"))

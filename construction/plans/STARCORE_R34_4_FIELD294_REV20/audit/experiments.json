@@ -1,0 +1,2485 @@
+{
+  "allBlocksAboveControl": [],
+  "baseline": 0.3,
+  "behaviours": 22,
+  "calendar": 2500,
+  "certified": 0,
+  "configurations": 24,
+  "counterfactualChecks": 5,
+  "eligible": 1294,
+  "fingerprint": "ccba82e77f15764bf99927ae887996adf520e9bc32b1cb6fc1db9c5465ca0619",
+  "flatCuts": [
+    {
+      "method": "source_position",
+      "reason": "FLAT_CONFIDENCE",
+      "window": 1
+    },
+    {
+      "method": "source_position",
+      "reason": "FLAT_CONFIDENCE",
+      "window": 2
+    },
+    {
+      "method": "source_position",
+      "reason": "FLAT_CONFIDENCE",
+      "window": 3
+    },
+    {
+      "method": "source_position",
+      "reason": "FLAT_CONFIDENCE",
+      "window": 4
+    },
+    {
+      "method": "source_position",
+      "reason": "FLAT_CONFIDENCE",
+      "window": 5
+    }
+  ],
+  "folds": [
+    {
+      "calibration": {
+        "other": {
+          "gap": 32,
+          "hiddenInput": 128
+        },
+        "used": 340
+      },
+      "confidenceCuts": {
+        "hidden": {
+          "100": 0.0,
+          "15": 0.31431622,
+          "30": 0.31311376
+        },
+        "linear": {
+          "100": 0.0,
+          "15": 0.3152096,
+          "30": 0.31376211
+        },
+        "local_count": {
+          "100": 0.0,
+          "15": 0.44230769,
+          "30": 0.42307692
+        },
+        "product": {
+          "100": 0.0,
+          "15": 0.31506337,
+          "30": 0.31394047
+        },
+        "source_position": {
+          "100": 0.0,
+          "15": 0.32021467,
+          "30": 0.32021467
+        },
+        "value_transition": {
+          "100": 0.0,
+          "15": 0.4057971,
+          "30": 0.38135593
+        },
+        "waiting_time": {
+          "100": 0.0,
+          "15": 0.35760132,
+          "30": 0.35132122
+        }
+      },
+      "next": {
+        "brier": 0.2149434,
+        "control": 57,
+        "excess": -0.0174419,
+        "hits": 54,
+        "longestLoss": 17,
+        "meanConfidence": 0.3124263,
+        "n": 172,
+        "onlyControl": 40,
+        "onlyModel": 37,
+        "rate": 0.3139535,
+        "vsConstantBrier": -0.000638
+      },
+      "previous": {
+        "brier": 0.2233579,
+        "control": 97,
+        "excess": 0.05,
+        "hits": 114,
+        "longestLoss": 14,
+        "meanConfidence": 0.3124068,
+        "n": 340,
+        "onlyControl": 59,
+        "onlyModel": 76,
+        "rate": 0.3352941,
+        "vsConstantBrier": -0.0007597
+      },
+      "test": {
+        "other": {
+          "gap": 32,
+          "hiddenInput": 296
+        },
+        "used": 172
+      },
+      "train": {
+        "other": {
+          "gap": 116,
+          "hiddenInput": 744,
+          "warmup": 32
+        },
+        "used": 1108
+      },
+      "window": 1,
+      "winner": "linear"
+    },
+    {
+      "calibration": {
+        "other": {
+          "gap": 32,
+          "hiddenInput": 296,
+          "lateLabel": 1
+        },
+        "used": 171
+      },
+      "confidenceCuts": {
+        "hidden": {
+          "100": 0.0,
+          "15": 0.31357928,
+          "30": 0.31263808
+        },
+        "linear": {
+          "100": 0.0,
+          "15": 0.32847454,
+          "30": 0.32565721
+        },
+        "local_count": {
+          "100": 0.0,
+          "15": 0.44230769,
+          "30": 0.42307692
+        },
+        "product": {
+          "100": 0.0,
+          "15": 0.31229915,
+          "30": 0.31145048
+        },
+        "source_position": {
+          "100": 0.0,
+          "15": 0.31824417,
+          "30": 0.31824417
+        },
+        "value_transition": {
+          "100": 0.0,
+          "15": 0.39306358,
+          "30": 0.39259259
+        },
+        "waiting_time": {
+          "100": 0.0,
+          "15": 0.35526976,
+          "30": 0.34932105
+        }
+      },
+      "next": {
+        "brier": 0.226439,
+        "control": 56,
+        "excess": -0.0194805,
+        "hits": 53,
+        "longestLoss": 8,
+        "meanConfidence": 0.3122445,
+        "n": 154,
+        "onlyControl": 39,
+        "onlyModel": 36,
+        "rate": 0.3441558,
+        "vsConstantBrier": -0.0012233
+      },
+      "previous": {
+        "brier": 0.2313807,
+        "control": 57,
+        "excess": 0.0233918,
+        "hits": 61,
+        "longestLoss": 14,
+        "meanConfidence": 0.3117172,
+        "n": 171,
+        "onlyControl": 40,
+        "onlyModel": 44,
+        "rate": 0.3567251,
+        "vsConstantBrier": -0.0013093
+      },
+      "test": {
+        "other": {
+          "gap": 94,
+          "hiddenInput": 252
+        },
+        "used": 154
+      },
+      "train": {
+        "other": {
+          "gap": 148,
+          "hiddenInput": 872,
+          "warmup": 32
+        },
+        "used": 1448
+      },
+      "window": 2,
+      "winner": "hidden"
+    },
+    {
+      "calibration": {
+        "other": {
+          "gap": 94,
+          "hiddenInput": 252
+        },
+        "used": 154
+      },
+      "confidenceCuts": {
+        "hidden": {
+          "100": 0.0,
+          "15": 0.31452312,
+          "30": 0.31336899
+        },
+        "linear": {
+          "100": 0.0,
+          "15": 0.3287086,
+          "30": 0.32570467
+        },
+        "local_count": {
+          "100": 0.0,
+          "15": 0.44230769,
+          "30": 0.42307692
+        },
+        "product": {
+          "100": 0.0,
+          "15": 0.31424126,
+          "30": 0.31344502
+        },
+        "source_position": {
+          "100": 0.0,
+          "15": 0.32044199,
+          "30": 0.32044199
+        },
+        "value_transition": {
+          "100": 0.0,
+          "15": 0.38297872,
+          "30": 0.37894737
+        },
+        "waiting_time": {
+          "100": 0.0,
+          "15": 0.35626701,
+          "30": 0.3522461
+        }
+      },
+      "next": {
+        "brier": 0.2160906,
+        "control": 107,
+        "excess": 0.0,
+        "hits": 107,
+        "longestLoss": 17,
+        "meanConfidence": 0.3123544,
+        "n": 339,
+        "onlyControl": 83,
+        "onlyModel": 83,
+        "rate": 0.3156342,
+        "vsConstantBrier": -0.000163
+      },
+      "previous": {
+        "brier": 0.2312379,
+        "control": 56,
+        "excess": -0.0064935,
+        "hits": 55,
+        "longestLoss": 8,
+        "meanConfidence": 0.3122636,
+        "n": 154,
+        "onlyControl": 37,
+        "onlyModel": 36,
+        "rate": 0.3571429,
+        "vsConstantBrier": -0.0016193
+      },
+      "test": {
+        "other": {
+          "gap": 64,
+          "hiddenInput": 97
+        },
+        "used": 339
+      },
+      "train": {
+        "other": {
+          "gap": 180,
+          "hiddenInput": 1168,
+          "lateLabel": 1,
+          "warmup": 32
+        },
+        "used": 1619
+      },
+      "window": 3,
+      "winner": "hidden"
+    },
+    {
+      "calibration": {
+        "other": {
+          "gap": 64,
+          "hiddenInput": 97
+        },
+        "used": 339
+      },
+      "confidenceCuts": {
+        "hidden": {
+          "100": 0.0,
+          "15": 0.31591486,
+          "30": 0.3146422
+        },
+        "linear": {
+          "100": 0.0,
+          "15": 0.33823585,
+          "30": 0.33383526
+        },
+        "local_count": {
+          "100": 0.0,
+          "15": 0.44230769,
+          "30": 0.44230769
+        },
+        "product": {
+          "100": 0.0,
+          "15": 0.31315486,
+          "30": 0.31187018
+        },
+        "source_position": {
+          "100": 0.0,
+          "15": 0.3161435,
+          "30": 0.3161435
+        },
+        "value_transition": {
+          "100": 0.0,
+          "15": 0.38596491,
+          "30": 0.36868687
+        },
+        "waiting_time": {
+          "100": 0.0,
+          "15": 0.36253674,
+          "30": 0.35525512
+        }
+      },
+      "next": {
+        "brier": 0.2216724,
+        "control": 94,
+        "excess": 0.0068966,
+        "hits": 96,
+        "longestLoss": 9,
+        "meanConfidence": 0.3161435,
+        "n": 290,
+        "onlyControl": 63,
+        "onlyModel": 65,
+        "rate": 0.3310345,
+        "vsConstantBrier": -0.0007414
+      },
+      "previous": {
+        "brier": 0.23228,
+        "control": 107,
+        "excess": 0.0442478,
+        "hits": 122,
+        "longestLoss": 12,
+        "meanConfidence": 0.3161435,
+        "n": 339,
+        "onlyControl": 69,
+        "onlyModel": 84,
+        "rate": 0.359882,
+        "vsConstantBrier": -0.0016728
+      },
+      "test": {
+        "other": {
+          "hiddenInput": 210
+        },
+        "used": 290
+      },
+      "train": {
+        "other": {
+          "gap": 274,
+          "hiddenInput": 1420,
+          "warmup": 32
+        },
+        "used": 1774
+      },
+      "window": 4,
+      "winner": "source_position"
+    },
+    {
+      "calibration": {
+        "other": {
+          "hiddenInput": 210,
+          "lateLabel": 1
+        },
+        "used": 289
+      },
+      "confidenceCuts": {
+        "hidden": {
+          "100": 0.0,
+          "15": 0.31916843,
+          "30": 0.31696904
+        },
+        "linear": {
+          "100": 0.0,
+          "15": 0.35377429,
+          "30": 0.34661009
+        },
+        "local_count": {
+          "100": 0.0,
+          "15": 0.46153846,
+          "30": 0.44230769
+        },
+        "product": {
+          "100": 0.0,
+          "15": 0.31715086,
+          "30": 0.31573584
+        },
+        "source_position": {
+          "100": 0.0,
+          "15": 0.32312765,
+          "30": 0.32312765
+        },
+        "value_transition": {
+          "100": 0.0,
+          "15": 0.37759336,
+          "30": 0.37320574
+        },
+        "waiting_time": {
+          "100": 0.0,
+          "15": 0.36207411,
+          "30": 0.35690648
+        }
+      },
+      "next": {
+        "brier": 0.2181524,
+        "control": 97,
+        "excess": 0.0353982,
+        "hits": 109,
+        "longestLoss": 11,
+        "meanConfidence": 0.3231276,
+        "n": 339,
+        "onlyControl": 63,
+        "onlyModel": 75,
+        "rate": 0.3215339,
+        "vsConstantBrier": -0.0004612
+      },
+      "previous": {
+        "brier": 0.2292625,
+        "control": 93,
+        "excess": 0.0311419,
+        "hits": 102,
+        "longestLoss": 11,
+        "meanConfidence": 0.3231276,
+        "n": 289,
+        "onlyControl": 53,
+        "onlyModel": 62,
+        "rate": 0.3529412,
+        "vsConstantBrier": -0.0019139
+      },
+      "test": {
+        "other": {
+          "gap": 52,
+          "hiddenInput": 109
+        },
+        "used": 339
+      },
+      "train": {
+        "other": {
+          "gap": 338,
+          "hiddenInput": 1517,
+          "warmup": 32
+        },
+        "used": 2113
+      },
+      "window": 5,
+      "winner": "source_position"
+    }
+  ],
+  "generatedReal": 0,
+  "gradientCoordinates": 54,
+  "policies": 8,
+  "qualityProxy": [],
+  "scope": "REUSED_HISTORY_DEVELOPMENT_ONLY",
+  "scorecards": {
+    "hidden@100": {
+      "beatsControlBlocks": 2,
+      "blocks": [
+        {
+          "brier": 0.2305165,
+          "control": 57,
+          "excess": 0.0232558,
+          "hits": 61,
+          "longestLoss": 10,
+          "meanConfidence": 0.3118423,
+          "n": 172,
+          "onlyControl": 40,
+          "onlyModel": 44,
+          "rate": 0.3546512,
+          "vsConstantBrier": -0.001344
+        },
+        {
+          "brier": 0.226439,
+          "control": 56,
+          "excess": -0.0194805,
+          "hits": 53,
+          "longestLoss": 8,
+          "meanConfidence": 0.3122445,
+          "n": 154,
+          "onlyControl": 39,
+          "onlyModel": 36,
+          "rate": 0.3441558,
+          "vsConstantBrier": -0.0012233
+        },
+        {
+          "brier": 0.2160906,
+          "control": 107,
+          "excess": 0.0,
+          "hits": 107,
+          "longestLoss": 17,
+          "meanConfidence": 0.3123544,
+          "n": 339,
+          "onlyControl": 83,
+          "onlyModel": 83,
+          "rate": 0.3156342,
+          "vsConstantBrier": -0.000163
+        },
+        {
+          "brier": 0.1976653,
+          "control": 94,
+          "excess": -0.0586207,
+          "hits": 77,
+          "longestLoss": 17,
+          "meanConfidence": 0.3132263,
+          "n": 290,
+          "onlyControl": 75,
+          "onlyModel": 58,
+          "rate": 0.2655172,
+          "vsConstantBrier": 0.0014584
+        },
+        {
+          "brier": 0.2257281,
+          "control": 97,
+          "excess": 0.0560472,
+          "hits": 116,
+          "longestLoss": 11,
+          "meanConfidence": 0.3144533,
+          "n": 339,
+          "onlyControl": 62,
+          "onlyModel": 81,
+          "rate": 0.3421829,
+          "vsConstantBrier": -0.001145
+        }
+      ],
+      "brier": 0.2176352,
+      "calendarFraction": 0.5176,
+      "control": 411,
+      "eligibleFraction": 1.0,
+      "excess": 0.0023184,
+      "hits": 414,
+      "longestLoss": 17,
+      "meanConfidence": 0.3130185,
+      "n": 1294,
+      "onlyControl": 299,
+      "onlyModel": 302,
+      "rate": 0.3199382,
+      "vsConstantBrier": -0.0003401
+    },
+    "hidden@15": {
+      "beatsControlBlocks": 2,
+      "blocks": [
+        {
+          "brier": 0.2767301,
+          "control": 11,
+          "excess": 0.04,
+          "hits": 12,
+          "longestLoss": 3,
+          "meanConfidence": 0.3151013,
+          "n": 25,
+          "onlyControl": 7,
+          "onlyModel": 8,
+          "rate": 0.48,
+          "vsConstantBrier": -0.0052699
+        },
+        {
+          "brier": 0.2550307,
+          "control": 18,
+          "excess": -0.0526316,
+          "hits": 16,
+          "longestLoss": 7,
+          "meanConfidence": 0.31441,
+          "n": 38,
+          "onlyControl": 11,
+          "onlyModel": 9,
+          "rate": 0.4210526,
+          "vsConstantBrier": -0.0033903
+        },
+        {
+          "brier": 0.208239,
+          "control": 20,
+          "excess": 0.0,
+          "hits": 20,
+          "longestLoss": 14,
+          "meanConfidence": 0.3157317,
+          "n": 68,
+          "onlyControl": 18,
+          "onlyModel": 18,
+          "rate": 0.2941176,
+          "vsConstantBrier": 0.000592
+        },
+        {
+          "brier": 0.1473137,
+          "control": 15,
+          "excess": -0.1914894,
+          "hits": 6,
+          "longestLoss": 13,
+          "meanConfidence": 0.3172196,
+          "n": 47,
+          "onlyControl": 14,
+          "onlyModel": 5,
+          "rate": 0.1276596,
+          "vsConstantBrier": 0.0062499
+        },
+        {
+          "brier": 0.2459213,
+          "control": 6,
+          "excess": 0.1,
+          "hits": 8,
+          "longestLoss": 5,
+          "meanConfidence": 0.3207595,
+          "n": 20,
+          "onlyControl": 5,
+          "onlyModel": 7,
+          "rate": 0.4,
+          "vsConstantBrier": -0.0040787
+        }
+      ],
+      "brier": 0.2152113,
+      "calendarFraction": 0.0792,
+      "control": 70,
+      "eligibleFraction": 0.153014,
+      "excess": -0.040404,
+      "hits": 62,
+      "longestLoss": 14,
+      "meanConfidence": 0.3162595,
+      "n": 198,
+      "onlyControl": 55,
+      "onlyModel": 47,
+      "rate": 0.3131313,
+      "vsConstantBrier": -4.12e-05
+    },
+    "hidden@30": {
+      "beatsControlBlocks": 1,
+      "blocks": [
+        {
+          "brier": 0.2654722,
+          "control": 22,
+          "excess": 0.0,
+          "hits": 22,
+          "longestLoss": 4,
+          "meanConfidence": 0.314399,
+          "n": 49,
+          "onlyControl": 12,
+          "onlyModel": 12,
+          "rate": 0.4489796,
+          "vsConstantBrier": -0.0041197
+        },
+        {
+          "brier": 0.2352513,
+          "control": 29,
+          "excess": -0.0588235,
+          "hits": 25,
+          "longestLoss": 5,
+          "meanConfidence": 0.3138497,
+          "n": 68,
+          "onlyControl": 19,
+          "onlyModel": 15,
+          "rate": 0.3676471,
+          "vsConstantBrier": -0.0018075
+        },
+        {
+          "brier": 0.2072362,
+          "control": 38,
+          "excess": -0.025,
+          "hits": 35,
+          "longestLoss": 16,
+          "meanConfidence": 0.3149361,
+          "n": 120,
+          "onlyControl": 30,
+          "onlyModel": 27,
+          "rate": 0.2916667,
+          "vsConstantBrier": 0.0005696
+        },
+        {
+          "brier": 0.1644773,
+          "control": 24,
+          "excess": -0.125,
+          "hits": 14,
+          "longestLoss": 14,
+          "meanConfidence": 0.3163799,
+          "n": 80,
+          "onlyControl": 21,
+          "onlyModel": 11,
+          "rate": 0.175,
+          "vsConstantBrier": 0.0044773
+        },
+        {
+          "brier": 0.2084949,
+          "control": 19,
+          "excess": 0.028169,
+          "hits": 21,
+          "longestLoss": 6,
+          "meanConfidence": 0.3187571,
+          "n": 71,
+          "onlyControl": 14,
+          "onlyModel": 16,
+          "rate": 0.2957746,
+          "vsConstantBrier": 0.000185
+        }
+      ],
+      "brier": 0.2109147,
+      "calendarFraction": 0.1552,
+      "control": 132,
+      "eligibleFraction": 0.299845,
+      "excess": -0.0386598,
+      "hits": 117,
+      "longestLoss": 16,
+      "meanConfidence": 0.3156748,
+      "n": 388,
+      "onlyControl": 96,
+      "onlyModel": 81,
+      "rate": 0.3015464,
+      "vsConstantBrier": 0.0002961
+    },
+    "linear@100": {
+      "beatsControlBlocks": 2,
+      "blocks": [
+        {
+          "brier": 0.2149434,
+          "control": 57,
+          "excess": -0.0174419,
+          "hits": 54,
+          "longestLoss": 17,
+          "meanConfidence": 0.3124263,
+          "n": 172,
+          "onlyControl": 40,
+          "onlyModel": 37,
+          "rate": 0.3139535,
+          "vsConstantBrier": -0.000638
+        },
+        {
+          "brier": 0.2150744,
+          "control": 56,
+          "excess": -0.0519481,
+          "hits": 48,
+          "longestLoss": 9,
+          "meanConfidence": 0.323706,
+          "n": 154,
+          "onlyControl": 41,
+          "onlyModel": 33,
+          "rate": 0.3116883,
+          "vsConstantBrier": 0.0003991
+        },
+        {
+          "brier": 0.220778,
+          "control": 107,
+          "excess": 0.0117994,
+          "hits": 111,
+          "longestLoss": 12,
+          "meanConfidence": 0.3237815,
+          "n": 339,
+          "onlyControl": 78,
+          "onlyModel": 82,
+          "rate": 0.3274336,
+          "vsConstantBrier": -0.0001954
+        },
+        {
+          "brier": 0.2032808,
+          "control": 94,
+          "excess": -0.0482759,
+          "hits": 80,
+          "longestLoss": 17,
+          "meanConfidence": 0.3296754,
+          "n": 290,
+          "onlyControl": 76,
+          "onlyModel": 62,
+          "rate": 0.2758621,
+          "vsConstantBrier": 0.002936
+        },
+        {
+          "brier": 0.2097288,
+          "control": 97,
+          "excess": 0.0088496,
+          "hits": 100,
+          "longestLoss": 13,
+          "meanConfidence": 0.3388877,
+          "n": 339,
+          "onlyControl": 66,
+          "onlyModel": 69,
+          "rate": 0.2949853,
+          "vsConstantBrier": 0.0017347
+        }
+      ],
+      "brier": 0.2125077,
+      "calendarFraction": 0.5176,
+      "control": 411,
+      "eligibleFraction": 1.0,
+      "excess": -0.0139104,
+      "hits": 393,
+      "longestLoss": 17,
+      "meanConfidence": 0.3275416,
+      "n": 1294,
+      "onlyControl": 301,
+      "onlyModel": 283,
+      "rate": 0.3037094,
+      "vsConstantBrier": 0.0010239
+    },
+    "linear@15": {
+      "beatsControlBlocks": 3,
+      "blocks": [
+        {
+          "brier": 0.2621943,
+          "control": 7,
+          "excess": 0.1851852,
+          "hits": 12,
+          "longestLoss": 5,
+          "meanConfidence": 0.3178472,
+          "n": 27,
+          "onlyControl": 0,
+          "onlyModel": 5,
+          "rate": 0.4444444,
+          "vsConstantBrier": -0.0055835
+        },
+        {
+          "brier": 0.1878133,
+          "control": 12,
+          "excess": -0.2307692,
+          "hits": 6,
+          "longestLoss": 6,
+          "meanConfidence": 0.331454,
+          "n": 26,
+          "onlyControl": 9,
+          "onlyModel": 3,
+          "rate": 0.2307692,
+          "vsConstantBrier": 0.0055056
+        },
+        {
+          "brier": 0.209735,
+          "control": 20,
+          "excess": 0.0384615,
+          "hits": 23,
+          "longestLoss": 10,
+          "meanConfidence": 0.3324807,
+          "n": 78,
+          "onlyControl": 16,
+          "onlyModel": 19,
+          "rate": 0.2948718,
+          "vsConstantBrier": 0.0017863
+        },
+        {
+          "brier": 0.1995717,
+          "control": 16,
+          "excess": -0.06,
+          "hits": 13,
+          "longestLoss": 11,
+          "meanConfidence": 0.3425596,
+          "n": 50,
+          "onlyControl": 13,
+          "onlyModel": 10,
+          "rate": 0.26,
+          "vsConstantBrier": 0.0055717
+        },
+        {
+          "brier": 0.2287518,
+          "control": 7,
+          "excess": 0.1290323,
+          "hits": 11,
+          "longestLoss": 4,
+          "meanConfidence": 0.36095,
+          "n": 31,
+          "onlyControl": 5,
+          "onlyModel": 9,
+          "rate": 0.3548387,
+          "vsConstantBrier": -0.0031837
+        }
+      ],
+      "brier": 0.2141114,
+      "calendarFraction": 0.0848,
+      "control": 62,
+      "eligibleFraction": 0.163833,
+      "excess": 0.0141509,
+      "hits": 65,
+      "longestLoss": 11,
+      "meanConfidence": 0.3370312,
+      "n": 212,
+      "onlyControl": 43,
+      "onlyModel": 46,
+      "rate": 0.3066038,
+      "vsConstantBrier": 0.0014699
+    },
+    "linear@30": {
+      "beatsControlBlocks": 2,
+      "blocks": [
+        {
+          "brier": 0.2390475,
+          "control": 12,
+          "excess": 0.14,
+          "hits": 19,
+          "longestLoss": 9,
+          "meanConfidence": 0.3163063,
+          "n": 50,
+          "onlyControl": 4,
+          "onlyModel": 11,
+          "rate": 0.38,
+          "vsConstantBrier": -0.0029525
+        },
+        {
+          "brier": 0.2248827,
+          "control": 21,
+          "excess": -0.0357143,
+          "hits": 19,
+          "longestLoss": 6,
+          "meanConfidence": 0.3289496,
+          "n": 56,
+          "onlyControl": 13,
+          "onlyModel": 11,
+          "rate": 0.3392857,
+          "vsConstantBrier": -0.0008316
+        },
+        {
+          "brier": 0.2043246,
+          "control": 37,
+          "excess": -0.016,
+          "hits": 35,
+          "longestLoss": 13,
+          "meanConfidence": 0.330447,
+          "n": 125,
+          "onlyControl": 30,
+          "onlyModel": 28,
+          "rate": 0.28,
+          "vsConstantBrier": 0.0023246
+        },
+        {
+          "brier": 0.1895188,
+          "control": 23,
+          "excess": -0.0641026,
+          "hits": 18,
+          "longestLoss": 14,
+          "meanConfidence": 0.3400383,
+          "n": 78,
+          "onlyControl": 19,
+          "onlyModel": 14,
+          "rate": 0.2307692,
+          "vsConstantBrier": 0.0072111
+        },
+        {
+          "brier": 0.2182735,
+          "control": 16,
+          "excess": 0.1066667,
+          "hits": 24,
+          "longestLoss": 8,
+          "meanConfidence": 0.3542207,
+          "n": 75,
+          "onlyControl": 11,
+          "onlyModel": 19,
+          "rate": 0.32,
+          "vsConstantBrier": 0.0002735
+        }
+      ],
+      "brier": 0.2115608,
+      "calendarFraction": 0.1536,
+      "control": 109,
+      "eligibleFraction": 0.296754,
+      "excess": 0.015625,
+      "hits": 115,
+      "longestLoss": 14,
+      "meanConfidence": 0.3349789,
+      "n": 384,
+      "onlyControl": 77,
+      "onlyModel": 83,
+      "rate": 0.2994792,
+      "vsConstantBrier": 0.0017692
+    },
+    "local_count@100": {
+      "beatsControlBlocks": 1,
+      "blocks": [
+        {
+          "brier": 0.2206787,
+          "control": 57,
+          "excess": -0.0406977,
+          "hits": 50,
+          "longestLoss": 10,
+          "meanConfidence": 0.4006038,
+          "n": 172,
+          "onlyControl": 33,
+          "onlyModel": 26,
+          "rate": 0.2906977,
+          "vsConstantBrier": 0.0143996
+        },
+        {
+          "brier": 0.2176597,
+          "control": 56,
+          "excess": -0.1103896,
+          "hits": 39,
+          "longestLoss": 17,
+          "meanConfidence": 0.4154595,
+          "n": 154,
+          "onlyControl": 40,
+          "onlyModel": 23,
+          "rate": 0.2532468,
+          "vsConstantBrier": 0.026361
+        },
+        {
+          "brier": 0.2222524,
+          "control": 107,
+          "excess": -0.0235988,
+          "hits": 99,
+          "longestLoss": 14,
+          "meanConfidence": 0.4136034,
+          "n": 339,
+          "onlyControl": 64,
+          "onlyModel": 56,
+          "rate": 0.2920354,
+          "vsConstantBrier": 0.0154382
+        },
+        {
+          "brier": 0.2284279,
+          "control": 94,
+          "excess": -0.0068966,
+          "hits": 92,
+          "longestLoss": 13,
+          "meanConfidence": 0.4218833,
+          "n": 290,
+          "onlyControl": 56,
+          "onlyModel": 54,
+          "rate": 0.3172414,
+          "vsConstantBrier": 0.0115313
+        },
+        {
+          "brier": 0.2226299,
+          "control": 97,
+          "excess": 0.0117994,
+          "hits": 101,
+          "longestLoss": 20,
+          "meanConfidence": 0.4065691,
+          "n": 339,
+          "onlyControl": 58,
+          "onlyModel": 62,
+          "rate": 0.2979351,
+          "vsConstantBrier": 0.0134558
+        }
+      ],
+      "brier": 0.2229795,
+      "calendarFraction": 0.5176,
+      "control": 411,
+      "eligibleFraction": 1.0,
+      "excess": -0.0231839,
+      "hits": 381,
+      "longestLoss": 20,
+      "meanConfidence": 0.4121091,
+      "n": 1294,
+      "onlyControl": 251,
+      "onlyModel": 221,
+      "rate": 0.2944359,
+      "vsConstantBrier": 0.0152052
+    },
+    "local_count@15": {
+      "beatsControlBlocks": 1,
+      "blocks": [
+        {
+          "brier": 0.230833,
+          "control": 9,
+          "excess": 0.0,
+          "hits": 9,
+          "longestLoss": 11,
+          "meanConfidence": 0.448939,
+          "n": 29,
+          "onlyControl": 6,
+          "onlyModel": 6,
+          "rate": 0.3103448,
+          "vsConstantBrier": 0.0166951
+        },
+        {
+          "brier": 0.2191938,
+          "control": 13,
+          "excess": -0.3,
+          "hits": 4,
+          "longestLoss": 18,
+          "meanConfidence": 0.4608974,
+          "n": 30,
+          "onlyControl": 11,
+          "onlyModel": 2,
+          "rate": 0.1333333,
+          "vsConstantBrier": 0.0758605
+        },
+        {
+          "brier": 0.2309559,
+          "control": 31,
+          "excess": -0.0285714,
+          "hits": 28,
+          "longestLoss": 9,
+          "meanConfidence": 0.453663,
+          "n": 105,
+          "onlyControl": 23,
+          "onlyModel": 20,
+          "rate": 0.2666667,
+          "vsConstantBrier": 0.0342892
+        },
+        {
+          "brier": 0.2424018,
+          "control": 25,
+          "excess": 0.0681818,
+          "hits": 31,
+          "longestLoss": 6,
+          "meanConfidence": 0.4602273,
+          "n": 88,
+          "onlyControl": 16,
+          "onlyModel": 22,
+          "rate": 0.3522727,
+          "vsConstantBrier": 0.0114927
+        },
+        {
+          "brier": 0.2226331,
+          "control": 4,
+          "excess": -0.375,
+          "hits": 1,
+          "longestLoss": 4,
+          "meanConfidence": 0.4615385,
+          "n": 8,
+          "onlyControl": 3,
+          "onlyModel": 0,
+          "rate": 0.125,
+          "vsConstantBrier": 0.0826331
+        }
+      ],
+      "brier": 0.2332029,
+      "calendarFraction": 0.104,
+      "control": 82,
+      "eligibleFraction": 0.200927,
+      "excess": -0.0346154,
+      "hits": 73,
+      "longestLoss": 20,
+      "meanConfidence": 0.4564349,
+      "n": 260,
+      "onlyControl": 59,
+      "onlyModel": 50,
+      "rate": 0.2807692,
+      "vsConstantBrier": 0.0308953
+    },
+    "local_count@30": {
+      "beatsControlBlocks": 1,
+      "blocks": [
+        {
+          "brier": 0.2245624,
+          "control": 17,
+          "excess": 0.0,
+          "hits": 17,
+          "longestLoss": 7,
+          "meanConfidence": 0.4355769,
+          "n": 60,
+          "onlyControl": 11,
+          "onlyModel": 11,
+          "rate": 0.2833333,
+          "vsConstantBrier": 0.021229
+        },
+        {
+          "brier": 0.219069,
+          "control": 32,
+          "excess": -0.1875,
+          "hits": 17,
+          "longestLoss": 11,
+          "meanConfidence": 0.4372596,
+          "n": 80,
+          "onlyControl": 25,
+          "onlyModel": 10,
+          "rate": 0.2125,
+          "vsConstantBrier": 0.044069
+        },
+        {
+          "brier": 0.2330763,
+          "control": 58,
+          "excess": -0.0290698,
+          "hits": 53,
+          "longestLoss": 9,
+          "meanConfidence": 0.4417487,
+          "n": 172,
+          "onlyControl": 34,
+          "onlyModel": 29,
+          "rate": 0.3081395,
+          "vsConstantBrier": 0.0198205
+        },
+        {
+          "brier": 0.2424018,
+          "control": 25,
+          "excess": 0.0681818,
+          "hits": 31,
+          "longestLoss": 6,
+          "meanConfidence": 0.4602273,
+          "n": 88,
+          "onlyControl": 16,
+          "onlyModel": 22,
+          "rate": 0.3522727,
+          "vsConstantBrier": 0.0114927
+        },
+        {
+          "brier": 0.2179705,
+          "control": 16,
+          "excess": -0.1372549,
+          "hits": 9,
+          "longestLoss": 9,
+          "meanConfidence": 0.4453243,
+          "n": 51,
+          "onlyControl": 13,
+          "onlyModel": 6,
+          "rate": 0.1764706,
+          "vsConstantBrier": 0.0573822
+        }
+      ],
+      "brier": 0.2295704,
+      "calendarFraction": 0.1804,
+      "control": 148,
+      "eligibleFraction": 0.348532,
+      "excess": -0.0465632,
+      "hits": 127,
+      "longestLoss": 17,
+      "meanConfidence": 0.4441412,
+      "n": 451,
+      "onlyControl": 99,
+      "onlyModel": 78,
+      "rate": 0.2815965,
+      "vsConstantBrier": 0.0269318
+    },
+    "prior_best@100": {
+      "beatsControlBlocks": 2,
+      "blocks": [
+        {
+          "brier": 0.2149434,
+          "control": 57,
+          "excess": -0.0174419,
+          "hits": 54,
+          "longestLoss": 17,
+          "meanConfidence": 0.3124263,
+          "n": 172,
+          "onlyControl": 40,
+          "onlyModel": 37,
+          "rate": 0.3139535,
+          "vsConstantBrier": -0.000638
+        },
+        {
+          "brier": 0.226439,
+          "control": 56,
+          "excess": -0.0194805,
+          "hits": 53,
+          "longestLoss": 8,
+          "meanConfidence": 0.3122445,
+          "n": 154,
+          "onlyControl": 39,
+          "onlyModel": 36,
+          "rate": 0.3441558,
+          "vsConstantBrier": -0.0012233
+        },
+        {
+          "brier": 0.2160906,
+          "control": 107,
+          "excess": 0.0,
+          "hits": 107,
+          "longestLoss": 17,
+          "meanConfidence": 0.3123544,
+          "n": 339,
+          "onlyControl": 83,
+          "onlyModel": 83,
+          "rate": 0.3156342,
+          "vsConstantBrier": -0.000163
+        },
+        {
+          "brier": 0.2216724,
+          "control": 94,
+          "excess": 0.0068966,
+          "hits": 96,
+          "longestLoss": 9,
+          "meanConfidence": 0.3161435,
+          "n": 290,
+          "onlyControl": 63,
+          "onlyModel": 65,
+          "rate": 0.3310345,
+          "vsConstantBrier": -0.0007414
+        },
+        {
+          "brier": 0.2181524,
+          "control": 97,
+          "excess": 0.0353982,
+          "hits": 109,
+          "longestLoss": 11,
+          "meanConfidence": 0.3231276,
+          "n": 339,
+          "onlyControl": 63,
+          "onlyModel": 75,
+          "rate": 0.3215339,
+          "vsConstantBrier": -0.0004612
+        }
+      ],
+      "brier": 0.2189608,
+      "calendarFraction": 0.5176,
+      "control": 411,
+      "eligibleFraction": 1.0,
+      "excess": 0.0061824,
+      "hits": 419,
+      "longestLoss": 17,
+      "meanConfidence": 0.3160224,
+      "n": 1294,
+      "onlyControl": 288,
+      "onlyModel": 296,
+      "rate": 0.3238022,
+      "vsConstantBrier": -0.0005601
+    },
+    "prior_best@15": {
+      "beatsControlBlocks": 3,
+      "blocks": [
+        {
+          "brier": 0.2621943,
+          "control": 7,
+          "excess": 0.1851852,
+          "hits": 12,
+          "longestLoss": 5,
+          "meanConfidence": 0.3178472,
+          "n": 27,
+          "onlyControl": 0,
+          "onlyModel": 5,
+          "rate": 0.4444444,
+          "vsConstantBrier": -0.0055835
+        },
+        {
+          "brier": 0.2550307,
+          "control": 18,
+          "excess": -0.0526316,
+          "hits": 16,
+          "longestLoss": 7,
+          "meanConfidence": 0.31441,
+          "n": 38,
+          "onlyControl": 11,
+          "onlyModel": 9,
+          "rate": 0.4210526,
+          "vsConstantBrier": -0.0033903
+        },
+        {
+          "brier": 0.208239,
+          "control": 20,
+          "excess": 0.0,
+          "hits": 20,
+          "longestLoss": 14,
+          "meanConfidence": 0.3157317,
+          "n": 68,
+          "onlyControl": 18,
+          "onlyModel": 18,
+          "rate": 0.2941176,
+          "vsConstantBrier": 0.000592
+        },
+        {
+          "brier": 0.2216724,
+          "control": 94,
+          "excess": 0.0068966,
+          "hits": 96,
+          "longestLoss": 9,
+          "meanConfidence": 0.3161435,
+          "n": 290,
+          "onlyControl": 63,
+          "onlyModel": 65,
+          "rate": 0.3310345,
+          "vsConstantBrier": -0.0007414
+        },
+        {
+          "brier": 0.2181524,
+          "control": 97,
+          "excess": 0.0353982,
+          "hits": 109,
+          "longestLoss": 11,
+          "meanConfidence": 0.3231276,
+          "n": 339,
+          "onlyControl": 63,
+          "onlyModel": 75,
+          "rate": 0.3215339,
+          "vsConstantBrier": -0.0004612
+        }
+      ],
+      "brier": 0.222007,
+      "calendarFraction": 0.3048,
+      "control": 236,
+      "eligibleFraction": 0.588872,
+      "excess": 0.0223097,
+      "hits": 253,
+      "longestLoss": 14,
+      "meanConfidence": 0.3191878,
+      "n": 762,
+      "onlyControl": 155,
+      "onlyModel": 172,
+      "rate": 0.332021,
+      "vsConstantBrier": -0.0008014
+    },
+    "prior_best@30": {
+      "beatsControlBlocks": 3,
+      "blocks": [
+        {
+          "brier": 0.2390475,
+          "control": 12,
+          "excess": 0.14,
+          "hits": 19,
+          "longestLoss": 9,
+          "meanConfidence": 0.3163063,
+          "n": 50,
+          "onlyControl": 4,
+          "onlyModel": 11,
+          "rate": 0.38,
+          "vsConstantBrier": -0.0029525
+        },
+        {
+          "brier": 0.2352513,
+          "control": 29,
+          "excess": -0.0588235,
+          "hits": 25,
+          "longestLoss": 5,
+          "meanConfidence": 0.3138497,
+          "n": 68,
+          "onlyControl": 19,
+          "onlyModel": 15,
+          "rate": 0.3676471,
+          "vsConstantBrier": -0.0018075
+        },
+        {
+          "brier": 0.2072362,
+          "control": 38,
+          "excess": -0.025,
+          "hits": 35,
+          "longestLoss": 16,
+          "meanConfidence": 0.3149361,
+          "n": 120,
+          "onlyControl": 30,
+          "onlyModel": 27,
+          "rate": 0.2916667,
+          "vsConstantBrier": 0.0005696
+        },
+        {
+          "brier": 0.2216724,
+          "control": 94,
+          "excess": 0.0068966,
+          "hits": 96,
+          "longestLoss": 9,
+          "meanConfidence": 0.3161435,
+          "n": 290,
+          "onlyControl": 63,
+          "onlyModel": 65,
+          "rate": 0.3310345,
+          "vsConstantBrier": -0.0007414
+        },
+        {
+          "brier": 0.2181524,
+          "control": 97,
+          "excess": 0.0353982,
+          "hits": 109,
+          "longestLoss": 11,
+          "meanConfidence": 0.3231276,
+          "n": 339,
+          "onlyControl": 63,
+          "onlyModel": 75,
+          "rate": 0.3215339,
+          "vsConstantBrier": -0.0004612
+        }
+      ],
+      "brier": 0.220365,
+      "calendarFraction": 0.3468,
+      "control": 270,
+      "eligibleFraction": 0.670015,
+      "excess": 0.0161476,
+      "hits": 284,
+      "longestLoss": 16,
+      "meanConfidence": 0.3185367,
+      "n": 867,
+      "onlyControl": 179,
+      "onlyModel": 193,
+      "rate": 0.3275663,
+      "vsConstantBrier": -0.0006615
+    },
+    "product@100": {
+      "beatsControlBlocks": 3,
+      "blocks": [
+        {
+          "brier": 0.2308082,
+          "control": 57,
+          "excess": 0.0232558,
+          "hits": 61,
+          "longestLoss": 9,
+          "meanConfidence": 0.3129475,
+          "n": 172,
+          "onlyControl": 42,
+          "onlyModel": 46,
+          "rate": 0.3546512,
+          "vsConstantBrier": -0.0010523
+        },
+        {
+          "brier": 0.1925371,
+          "control": 56,
+          "excess": -0.1103896,
+          "hits": 39,
+          "longestLoss": 13,
+          "meanConfidence": 0.3106094,
+          "n": 154,
+          "onlyControl": 42,
+          "onlyModel": 25,
+          "rate": 0.2532468,
+          "vsConstantBrier": 0.0012384
+        },
+        {
+          "brier": 0.2260993,
+          "control": 107,
+          "excess": 0.0265487,
+          "hits": 116,
+          "longestLoss": 20,
+          "meanConfidence": 0.3119822,
+          "n": 339,
+          "onlyControl": 72,
+          "onlyModel": 81,
+          "rate": 0.3421829,
+          "vsConstantBrier": -0.0007738
+        },
+        {
+          "brier": 0.2167544,
+          "control": 94,
+          "excess": -0.0068966,
+          "hits": 92,
+          "longestLoss": 11,
+          "meanConfidence": 0.3105504,
+          "n": 290,
+          "onlyControl": 66,
+          "onlyModel": 64,
+          "rate": 0.3172414,
+          "vsConstantBrier": -0.0001421
+        },
+        {
+          "brier": 0.2293447,
+          "control": 97,
+          "excess": 0.0648968,
+          "hits": 119,
+          "longestLoss": 14,
+          "meanConfidence": 0.3141614,
+          "n": 339,
+          "onlyControl": 63,
+          "onlyModel": 85,
+          "rate": 0.3510324,
+          "vsConstantBrier": -0.0010683
+        }
+      ],
+      "brier": 0.2214869,
+      "calendarFraction": 0.5176,
+      "control": 411,
+      "eligibleFraction": 1.0,
+      "excess": 0.0123648,
+      "hits": 427,
+      "longestLoss": 20,
+      "meanConfidence": 0.3121972,
+      "n": 1294,
+      "onlyControl": 285,
+      "onlyModel": 301,
+      "rate": 0.3299845,
+      "vsConstantBrier": -0.0005069
+    },
+    "product@15": {
+      "beatsControlBlocks": 3,
+      "blocks": [
+        {
+          "brier": 0.2277969,
+          "control": 7,
+          "excess": 0.0434783,
+          "hits": 8,
+          "longestLoss": 6,
+          "meanConfidence": 0.3159356,
+          "n": 23,
+          "onlyControl": 5,
+          "onlyModel": 6,
+          "rate": 0.3478261,
+          "vsConstantBrier": -0.0013335
+        },
+        {
+          "brier": 0.1772509,
+          "control": 12,
+          "excess": -0.1515152,
+          "hits": 7,
+          "longestLoss": 10,
+          "meanConfidence": 0.3131626,
+          "n": 33,
+          "onlyControl": 10,
+          "onlyModel": 5,
+          "rate": 0.2121212,
+          "vsConstantBrier": 0.0024024
+        },
+        {
+          "brier": 0.23992,
+          "control": 12,
+          "excess": 0.14,
+          "hits": 19,
+          "longestLoss": 9,
+          "meanConfidence": 0.3153947,
+          "n": 50,
+          "onlyControl": 7,
+          "onlyModel": 14,
+          "rate": 0.38,
+          "vsConstantBrier": -0.00208
+        },
+        {
+          "brier": 0.1945545,
+          "control": 11,
+          "excess": -0.0967742,
+          "hits": 8,
+          "longestLoss": 11,
+          "meanConfidence": 0.3141828,
+          "n": 31,
+          "onlyControl": 7,
+          "onlyModel": 4,
+          "rate": 0.2580645,
+          "vsConstantBrier": 0.0013287
+        },
+        {
+          "brier": 0.2163846,
+          "control": 12,
+          "excess": 0.0243902,
+          "hits": 13,
+          "longestLoss": 9,
+          "meanConfidence": 0.3181981,
+          "n": 41,
+          "onlyControl": 9,
+          "onlyModel": 10,
+          "rate": 0.3170732,
+          "vsConstantBrier": -0.0004447
+        }
+      ],
+      "brier": 0.2134133,
+      "calendarFraction": 0.0712,
+      "control": 54,
+      "eligibleFraction": 0.137558,
+      "excess": 0.005618,
+      "hits": 55,
+      "longestLoss": 11,
+      "meanConfidence": 0.3154855,
+      "n": 178,
+      "onlyControl": 38,
+      "onlyModel": 39,
+      "rate": 0.3089888,
+      "vsConstantBrier": -0.0001822
+    },
+    "product@30": {
+      "beatsControlBlocks": 2,
+      "blocks": [
+        {
+          "brier": 0.2224964,
+          "control": 18,
+          "excess": 0.0333333,
+          "hits": 20,
+          "longestLoss": 7,
+          "meanConfidence": 0.315035,
+          "n": 60,
+          "onlyControl": 15,
+          "onlyModel": 17,
+          "rate": 0.3333333,
+          "vsConstantBrier": -0.000837
+        },
+        {
+          "brier": 0.180988,
+          "control": 19,
+          "excess": -0.1296296,
+          "hits": 12,
+          "longestLoss": 8,
+          "meanConfidence": 0.3127062,
+          "n": 54,
+          "onlyControl": 15,
+          "onlyModel": 8,
+          "rate": 0.2222222,
+          "vsConstantBrier": 0.0020991
+        },
+        {
+          "brier": 0.2239684,
+          "control": 30,
+          "excess": 0.0,
+          "hits": 30,
+          "longestLoss": 16,
+          "meanConfidence": 0.3147084,
+          "n": 89,
+          "onlyControl": 20,
+          "onlyModel": 20,
+          "rate": 0.3370787,
+          "vsConstantBrier": -0.0008631
+        },
+        {
+          "brier": 0.1967231,
+          "control": 22,
+          "excess": -0.0416667,
+          "hits": 19,
+          "longestLoss": 14,
+          "meanConfidence": 0.3132447,
+          "n": 72,
+          "onlyControl": 13,
+          "onlyModel": 10,
+          "rate": 0.2638889,
+          "vsConstantBrier": 0.0011675
+        },
+        {
+          "brier": 0.222442,
+          "control": 29,
+          "excess": 0.03125,
+          "hits": 32,
+          "longestLoss": 11,
+          "meanConfidence": 0.3172051,
+          "n": 96,
+          "onlyControl": 19,
+          "onlyModel": 22,
+          "rate": 0.3333333,
+          "vsConstantBrier": -0.0008913
+        }
+      ],
+      "brier": 0.2117919,
+      "calendarFraction": 0.1484,
+      "control": 118,
+      "eligibleFraction": 0.286708,
+      "excess": -0.0134771,
+      "hits": 113,
+      "longestLoss": 16,
+      "meanConfidence": 0.3148318,
+      "n": 371,
+      "onlyControl": 82,
+      "onlyModel": 77,
+      "rate": 0.3045822,
+      "vsConstantBrier": -4.09e-05
+    },
+    "source_position@100": {
+      "beatsControlBlocks": 3,
+      "blocks": [
+        {
+          "brier": 0.2070638,
+          "control": 57,
+          "excess": -0.0406977,
+          "hits": 50,
+          "longestLoss": 11,
+          "meanConfidence": 0.3202147,
+          "n": 172,
+          "onlyControl": 46,
+          "onlyModel": 39,
+          "rate": 0.2906977,
+          "vsConstantBrier": 0.0007847
+        },
+        {
+          "brier": 0.1838956,
+          "control": 56,
+          "excess": -0.1363636,
+          "hits": 35,
+          "longestLoss": 14,
+          "meanConfidence": 0.3182442,
+          "n": 154,
+          "onlyControl": 43,
+          "onlyModel": 22,
+          "rate": 0.2272727,
+          "vsConstantBrier": 0.0029865
+        },
+        {
+          "brier": 0.2223884,
+          "control": 107,
+          "excess": 0.0176991,
+          "hits": 113,
+          "longestLoss": 16,
+          "meanConfidence": 0.320442,
+          "n": 339,
+          "onlyControl": 72,
+          "onlyModel": 78,
+          "rate": 0.3333333,
+          "vsConstantBrier": -0.0009449
+        },
+        {
+          "brier": 0.2216724,
+          "control": 94,
+          "excess": 0.0068966,
+          "hits": 96,
+          "longestLoss": 9,
+          "meanConfidence": 0.3161435,
+          "n": 290,
+          "onlyControl": 63,
+          "onlyModel": 65,
+          "rate": 0.3310345,
+          "vsConstantBrier": -0.0007414
+        },
+        {
+          "brier": 0.2181524,
+          "control": 97,
+          "excess": 0.0353982,
+          "hits": 109,
+          "longestLoss": 11,
+          "meanConfidence": 0.3231276,
+          "n": 339,
+          "onlyControl": 63,
+          "onlyModel": 75,
+          "rate": 0.3215339,
+          "vsConstantBrier": -0.0004612
+        }
+      ],
+      "brier": 0.2145002,
+      "calendarFraction": 0.5176,
+      "control": 411,
+      "eligibleFraction": 1.0,
+      "excess": -0.0061824,
+      "hits": 403,
+      "longestLoss": 21,
+      "meanConfidence": 0.3198905,
+      "n": 1294,
+      "onlyControl": 287,
+      "onlyModel": 279,
+      "rate": 0.3114374,
+      "vsConstantBrier": -7.48e-05
+    },
+    "source_position@15": {
+      "beatsControlBlocks": 3,
+      "blocks": [
+        {
+          "brier": 0.2070638,
+          "control": 57,
+          "excess": -0.0406977,
+          "hits": 50,
+          "longestLoss": 11,
+          "meanConfidence": 0.3202147,
+          "n": 172,
+          "onlyControl": 46,
+          "onlyModel": 39,
+          "rate": 0.2906977,
+          "vsConstantBrier": 0.0007847
+        },
+        {
+          "brier": 0.1838956,
+          "control": 56,
+          "excess": -0.1363636,
+          "hits": 35,
+          "longestLoss": 14,
+          "meanConfidence": 0.3182442,
+          "n": 154,
+          "onlyControl": 43,
+          "onlyModel": 22,
+          "rate": 0.2272727,
+          "vsConstantBrier": 0.0029865
+        },
+        {
+          "brier": 0.2223884,
+          "control": 107,
+          "excess": 0.0176991,
+          "hits": 113,
+          "longestLoss": 16,
+          "meanConfidence": 0.320442,
+          "n": 339,
+          "onlyControl": 72,
+          "onlyModel": 78,
+          "rate": 0.3333333,
+          "vsConstantBrier": -0.0009449
+        },
+        {
+          "brier": 0.2216724,
+          "control": 94,
+          "excess": 0.0068966,
+          "hits": 96,
+          "longestLoss": 9,
+          "meanConfidence": 0.3161435,
+          "n": 290,
+          "onlyControl": 63,
+          "onlyModel": 65,
+          "rate": 0.3310345,
+          "vsConstantBrier": -0.0007414
+        },
+        {
+          "brier": 0.2181524,
+          "control": 97,
+          "excess": 0.0353982,
+          "hits": 109,
+          "longestLoss": 11,
+          "meanConfidence": 0.3231276,
+          "n": 339,
+          "onlyControl": 63,
+          "onlyModel": 75,
+          "rate": 0.3215339,
+          "vsConstantBrier": -0.0004612
+        }
+      ],
+      "brier": 0.2145002,
+      "calendarFraction": 0.5176,
+      "control": 411,
+      "eligibleFraction": 1.0,
+      "excess": -0.0061824,
+      "hits": 403,
+      "longestLoss": 21,
+      "meanConfidence": 0.3198905,
+      "n": 1294,
+      "onlyControl": 287,
+      "onlyModel": 279,
+      "rate": 0.3114374,
+      "vsConstantBrier": -7.48e-05
+    },
+    "source_position@30": {
+      "beatsControlBlocks": 3,
+      "blocks": [
+        {
+          "brier": 0.2070638,
+          "control": 57,
+          "excess": -0.0406977,
+          "hits": 50,
+          "longestLoss": 11,
+          "meanConfidence": 0.3202147,
+          "n": 172,
+          "onlyControl": 46,
+          "onlyModel": 39,
+          "rate": 0.2906977,
+          "vsConstantBrier": 0.0007847
+        },
+        {
+          "brier": 0.1838956,
+          "control": 56,
+          "excess": -0.1363636,
+          "hits": 35,
+          "longestLoss": 14,
+          "meanConfidence": 0.3182442,
+          "n": 154,
+          "onlyControl": 43,
+          "onlyModel": 22,
+          "rate": 0.2272727,
+          "vsConstantBrier": 0.0029865
+        },
+        {
+          "brier": 0.2223884,
+          "control": 107,
+          "excess": 0.0176991,
+          "hits": 113,
+          "longestLoss": 16,
+          "meanConfidence": 0.320442,
+          "n": 339,
+          "onlyControl": 72,
+          "onlyModel": 78,
+          "rate": 0.3333333,
+          "vsConstantBrier": -0.0009449
+        },
+        {
+          "brier": 0.2216724,
+          "control": 94,
+          "excess": 0.0068966,
+          "hits": 96,
+          "longestLoss": 9,
+          "meanConfidence": 0.3161435,
+          "n": 290,
+          "onlyControl": 63,
+          "onlyModel": 65,
+          "rate": 0.3310345,
+          "vsConstantBrier": -0.0007414
+        },
+        {
+          "brier": 0.2181524,
+          "control": 97,
+          "excess": 0.0353982,
+          "hits": 109,
+          "longestLoss": 11,
+          "meanConfidence": 0.3231276,
+          "n": 339,
+          "onlyControl": 63,
+          "onlyModel": 75,
+          "rate": 0.3215339,
+          "vsConstantBrier": -0.0004612
+        }
+      ],
+      "brier": 0.2145002,
+      "calendarFraction": 0.5176,
+      "control": 411,
+      "eligibleFraction": 1.0,
+      "excess": -0.0061824,
+      "hits": 403,
+      "longestLoss": 21,
+      "meanConfidence": 0.3198905,
+      "n": 1294,
+      "onlyControl": 287,
+      "onlyModel": 279,
+      "rate": 0.3114374,
+      "vsConstantBrier": -7.48e-05
+    },
+    "value_transition@100": {
+      "beatsControlBlocks": 1,
+      "blocks": [
+        {
+          "brier": 0.214793,
+          "control": 57,
+          "excess": -0.0465116,
+          "hits": 49,
+          "longestLoss": 12,
+          "meanConfidence": 0.3872069,
+          "n": 172,
+          "onlyControl": 41,
+          "onlyModel": 33,
+          "rate": 0.2848837,
+          "vsConstantBrier": 0.0108395
+        },
+        {
+          "brier": 0.2079077,
+          "control": 56,
+          "excess": -0.1038961,
+          "hits": 40,
+          "longestLoss": 11,
+          "meanConfidence": 0.3809603,
+          "n": 154,
+          "onlyControl": 43,
+          "onlyModel": 27,
+          "rate": 0.2597403,
+          "vsConstantBrier": 0.0140116
+        },
+        {
+          "brier": 0.214739,
+          "control": 107,
+          "excess": -0.0147493,
+          "hits": 102,
+          "longestLoss": 10,
+          "meanConfidence": 0.3708582,
+          "n": 339,
+          "onlyControl": 71,
+          "onlyModel": 66,
+          "rate": 0.300885,
+          "vsConstantBrier": 0.004385
+        },
+        {
+          "brier": 0.2213242,
+          "control": 94,
+          "excess": 0.0,
+          "hits": 94,
+          "longestLoss": 9,
+          "meanConfidence": 0.3686455,
+          "n": 290,
+          "onlyControl": 54,
+          "onlyModel": 54,
+          "rate": 0.3241379,
+          "vsConstantBrier": 0.001669
+        },
+        {
+          "brier": 0.2160441,
+          "control": 97,
+          "excess": 0.020649,
+          "hits": 104,
+          "longestLoss": 11,
+          "meanConfidence": 0.3594494,
+          "n": 339,
+          "onlyControl": 56,
+          "onlyModel": 63,
+          "rate": 0.3067847,
+          "vsConstantBrier": 0.0033302
+        }
+      ],
+      "brier": 0.2157509,
+      "calendarFraction": 0.5176,
+      "control": 411,
+      "eligibleFraction": 1.0,
+      "excess": -0.0170015,
+      "hits": 389,
+      "longestLoss": 12,
+      "meanConfidence": 0.3707488,
+      "n": 1294,
+      "onlyControl": 265,
+      "onlyModel": 243,
+      "rate": 0.3006182,
+      "vsConstantBrier": 0.0055036
+    },
+    "value_transition@15": {
+      "beatsControlBlocks": 3,
+      "blocks": [
+        {
+          "brier": 0.2212105,
+          "control": 13,
+          "excess": -0.0540541,
+          "hits": 11,
+          "longestLoss": 6,
+          "meanConfidence": 0.4087208,
+          "n": 37,
+          "onlyControl": 9,
+          "onlyModel": 7,
+          "rate": 0.2972973,
+          "vsConstantBrier": 0.0122916
+        },
+        {
+          "brier": 0.2052637,
+          "control": 9,
+          "excess": -0.0666667,
+          "hits": 7,
+          "longestLoss": 8,
+          "meanConfidence": 0.3950755,
+          "n": 30,
+          "onlyControl": 8,
+          "onlyModel": 6,
+          "rate": 0.2333333,
+          "vsConstantBrier": 0.0219304
+        },
+        {
+          "brier": 0.2187683,
+          "control": 19,
+          "excess": 0.0416667,
+          "hits": 22,
+          "longestLoss": 10,
+          "meanConfidence": 0.385365,
+          "n": 72,
+          "onlyControl": 11,
+          "onlyModel": 14,
+          "rate": 0.3055556,
+          "vsConstantBrier": 0.0065461
+        },
+        {
+          "brier": 0.2372309,
+          "control": 15,
+          "excess": 0.122807,
+          "hits": 22,
+          "longestLoss": 6,
+          "meanConfidence": 0.3893914,
+          "n": 57,
+          "onlyControl": 6,
+          "onlyModel": 13,
+          "rate": 0.3859649,
+          "vsConstantBrier": -0.0071551
+        },
+        {
+          "brier": 0.1975719,
+          "control": 11,
+          "excess": 0.0344828,
+          "hits": 13,
+          "longestLoss": 10,
+          "meanConfidence": 0.3789408,
+          "n": 58,
+          "onlyControl": 7,
+          "onlyModel": 9,
+          "rate": 0.2241379,
+          "vsConstantBrier": 0.0179167
+        }
+      ],
+      "brier": 0.2168321,
+      "calendarFraction": 0.1016,
+      "control": 67,
+      "eligibleFraction": 0.196291,
+      "excess": 0.0314961,
+      "hits": 75,
+      "longestLoss": 10,
+      "meanConfidence": 0.3893507,
+      "n": 254,
+      "onlyControl": 41,
+      "onlyModel": 49,
+      "rate": 0.2952756,
+      "vsConstantBrier": 0.0087218
+    },
+    "value_transition@30": {
+      "beatsControlBlocks": 1,
+      "blocks": [
+        {
+          "brier": 0.2118725,
+          "control": 27,
+          "excess": -0.075,
+          "hits": 21,
+          "longestLoss": 9,
+          "meanConfidence": 0.3986008,
+          "n": 80,
+          "onlyControl": 19,
+          "onlyModel": 13,
+          "rate": 0.2625,
+          "vsConstantBrier": 0.0168725
+        },
+        {
+          "brier": 0.2020234,
+          "control": 13,
+          "excess": -0.097561,
+          "hits": 9,
+          "longestLoss": 10,
+          "meanConfidence": 0.3944094,
+          "n": 41,
+          "onlyControl": 12,
+          "onlyModel": 8,
+          "rate": 0.2195122,
+          "vsConstantBrier": 0.0242185
+        },
+        {
+          "brier": 0.222203,
+          "control": 48,
+          "excess": 0.0,
+          "hits": 48,
+          "longestLoss": 12,
+          "meanConfidence": 0.3826203,
+          "n": 149,
+          "onlyControl": 32,
+          "onlyModel": 32,
+          "rate": 0.3221477,
+          "vsConstantBrier": 0.0033439
+        },
+        {
+          "brier": 0.2163886,
+          "control": 37,
+          "excess": 0.0,
+          "hits": 37,
+          "longestLoss": 9,
+          "meanConfidence": 0.3794202,
+          "n": 121,
+          "onlyControl": 24,
+          "onlyModel": 24,
+          "rate": 0.3057851,
+          "vsConstantBrier": 0.0040746
+        },
+        {
+          "brier": 0.2076213,
+          "control": 20,
+          "excess": 0.0531915,
+          "hits": 25,
+          "longestLoss": 12,
+          "meanConfidence": 0.3767444,
+          "n": 94,
+          "onlyControl": 11,
+          "onlyModel": 16,
+          "rate": 0.2659574,
+          "vsConstantBrier": 0.0112383
+        }
+      ],
+      "brier": 0.2145163,
+      "calendarFraction": 0.194,
+      "control": 145,
+      "eligibleFraction": 0.374807,
+      "excess": -0.0103093,
+      "hits": 140,
+      "longestLoss": 12,
+      "meanConfidence": 0.3843157,
+      "n": 485,
+      "onlyControl": 98,
+      "onlyModel": 93,
+      "rate": 0.2886598,
+      "vsConstantBrier": 0.0090524
+    },
+    "waiting_time@100": {
+      "beatsControlBlocks": 1,
+      "blocks": [
+        {
+          "brier": 0.2010456,
+          "control": 57,
+          "excess": -0.0697674,
+          "hits": 45,
+          "longestLoss": 11,
+          "meanConfidence": 0.3451924,
+          "n": 172,
+          "onlyControl": 41,
+          "onlyModel": 29,
+          "rate": 0.2616279,
+          "vsConstantBrier": 0.0063944
+        },
+        {
+          "brier": 0.2074611,
+          "control": 56,
+          "excess": -0.0779221,
+          "hits": 44,
+          "longestLoss": 13,
+          "meanConfidence": 0.3471956,
+          "n": 154,
+          "onlyControl": 43,
+          "onlyModel": 31,
+          "rate": 0.2857143,
+          "vsConstantBrier": 0.0031754
+        },
+        {
+          "brier": 0.2134888,
+          "control": 107,
+          "excess": -0.0117994,
+          "hits": 103,
+          "longestLoss": 14,
+          "meanConfidence": 0.3492389,
+          "n": 339,
+          "onlyControl": 67,
+          "onlyModel": 63,
+          "rate": 0.3038348,
+          "vsConstantBrier": 0.0019549
+        },
+        {
+          "brier": 0.221347,
+          "control": 94,
+          "excess": 0.0068966,
+          "hits": 96,
+          "longestLoss": 14,
+          "meanConfidence": 0.3508067,
+          "n": 290,
+          "onlyControl": 60,
+          "onlyModel": 62,
+          "rate": 0.3310345,
+          "vsConstantBrier": -0.0010668
+        },
+        {
+          "brier": 0.2042405,
+          "control": 97,
+          "excess": -0.0117994,
+          "hits": 93,
+          "longestLoss": 14,
+          "meanConfidence": 0.3451774,
+          "n": 339,
+          "onlyControl": 69,
+          "onlyModel": 65,
+          "rate": 0.2743363,
+          "vsConstantBrier": 0.004506
+        }
+      ],
+      "brier": 0.2104557,
+      "calendarFraction": 0.5176,
+      "control": 411,
+      "eligibleFraction": 1.0,
+      "excess": -0.0231839,
+      "hits": 381,
+      "longestLoss": 14,
+      "meanConfidence": 0.3477452,
+      "n": 1294,
+      "onlyControl": 280,
+      "onlyModel": 250,
+      "rate": 0.2944359,
+      "vsConstantBrier": 0.0026814
+    },
+    "waiting_time@15": {
+      "beatsControlBlocks": 4,
+      "blocks": [
+        {
+          "brier": 0.213075,
+          "control": 4,
+          "excess": 0.0588235,
+          "hits": 5,
+          "longestLoss": 7,
+          "meanConfidence": 0.3634334,
+          "n": 17,
+          "onlyControl": 3,
+          "onlyModel": 4,
+          "rate": 0.2941176,
+          "vsConstantBrier": 0.0054279
+        },
+        {
+          "brier": 0.2407491,
+          "control": 6,
+          "excess": 0.1785714,
+          "hits": 11,
+          "longestLoss": 4,
+          "meanConfidence": 0.3602127,
+          "n": 28,
+          "onlyControl": 4,
+          "onlyModel": 9,
+          "rate": 0.3928571,
+          "vsConstantBrier": -0.0063937
+        },
+        {
+          "brier": 0.2205154,
+          "control": 25,
+          "excess": 0.0444444,
+          "hits": 29,
+          "longestLoss": 8,
+          "meanConfidence": 0.3656795,
+          "n": 90,
+          "onlyControl": 17,
+          "onlyModel": 21,
+          "rate": 0.3222222,
+          "vsConstantBrier": 0.0016265
+        },
+        {
+          "brier": 0.2148678,
+          "control": 13,
+          "excess": -0.025,
+          "hits": 12,
+          "longestLoss": 6,
+          "meanConfidence": 0.3702929,
+          "n": 40,
+          "onlyControl": 11,
+          "onlyModel": 10,
+          "rate": 0.3,
+          "vsConstantBrier": 0.0048678
+        },
+        {
+          "brier": 0.2211444,
+          "control": 5,
+          "excess": 0.12,
+          "hits": 8,
+          "longestLoss": 5,
+          "meanConfidence": 0.3684495,
+          "n": 25,
+          "onlyControl": 3,
+          "onlyModel": 6,
+          "rate": 0.32,
+          "vsConstantBrier": 0.0031444
+        }
+      ],
+      "brier": 0.2216648,
+      "calendarFraction": 0.08,
+      "control": 53,
+      "eligibleFraction": 0.15456,
+      "excess": 0.06,
+      "hits": 65,
+      "longestLoss": 8,
+      "meanConfidence": 0.3659922,
+      "n": 200,
+      "onlyControl": 38,
+      "onlyModel": 50,
+      "rate": 0.325,
+      "vsConstantBrier": 0.0016648
+    },
+    "waiting_time@30": {
+      "beatsControlBlocks": 2,
+      "blocks": [
+        {
+          "brier": 0.1799707,
+          "control": 13,
+          "excess": -0.1578947,
+          "hits": 7,
+          "longestLoss": 11,
+          "meanConfidence": 0.3584467,
+          "n": 38,
+          "onlyControl": 12,
+          "onlyModel": 6,
+          "rate": 0.1842105,
+          "vsConstantBrier": 0.0162865
+        },
+        {
+          "brier": 0.210489,
+          "control": 26,
+          "excess": -0.0694444,
+          "hits": 21,
+          "longestLoss": 8,
+          "meanConfidence": 0.3551806,
+          "n": 72,
+          "onlyControl": 21,
+          "onlyModel": 16,
+          "rate": 0.2916667,
+          "vsConstantBrier": 0.0038223
+        },
+        {
+          "brier": 0.2132336,
+          "control": 41,
+          "excess": -0.0074627,
+          "hits": 40,
+          "longestLoss": 10,
+          "meanConfidence": 0.3619328,
+          "n": 134,
+          "onlyControl": 28,
+          "onlyModel": 27,
+          "rate": 0.2985075,
+          "vsConstantBrier": 0.0038306
+        },
+        {
+          "brier": 0.2293208,
+          "control": 28,
+          "excess": 0.0707071,
+          "hits": 35,
+          "longestLoss": 10,
+          "meanConfidence": 0.3636512,
+          "n": 99,
+          "onlyControl": 17,
+          "onlyModel": 24,
+          "rate": 0.3535354,
+          "vsConstantBrier": -0.0020934
+        },
+        {
+          "brier": 0.2270028,
+          "control": 8,
+          "excess": 0.1142857,
+          "hits": 12,
+          "longestLoss": 5,
+          "meanConfidence": 0.365553,
+          "n": 35,
+          "onlyControl": 5,
+          "onlyModel": 9,
+          "rate": 0.3428571,
+          "vsConstantBrier": -0.0001401
+        }
+      ],
+      "brier": 0.2148552,
+      "calendarFraction": 0.1512,
+      "control": 116,
+      "eligibleFraction": 0.292117,
+      "excess": -0.0026455,
+      "hits": 115,
+      "longestLoss": 17,
+      "meanConfidence": 0.3610815,
+      "n": 378,
+      "onlyControl": 83,
+      "onlyModel": 82,
+      "rate": 0.3042328,
+      "vsConstantBrier": 0.003162
+    }
+  }
+}

@@ -1,0 +1,16 @@
+--- a/app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java
++++ b/app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java
+@@ -151,8 +151,12 @@
+         }
+         LongSummaryBindingsR80.validateProtocolSources(db,summaryProtocol(db,ast));
+         long historyGeneration=DevelopmentProductionCP12.historyGeneration(db);
++        // Preserve the bounded original-receipt window. A fixed graph only
++        // refreshes state. Other unbound models reuse the development history
++        // policy, including its contiguous suffix, embargo and 120-row holdout.
++        final boolean minimumWindow=bound||ast.graphSpec.modelKind==ModelKind.FIXED_GRAPH;
+         List<Models.Draw> history=DevelopmentProductionCP12.selectHistoryCP12(store.getDrawsBeforeIssue(TargetIssueResolver.next(cutoff).targetIssue,
+-                DevelopmentProductionCP12.historyReadLimitR72(ast.graphSpec.manifest.requiredHistory,true)),ast.graphSpec.manifest.requiredHistory,true);
++                DevelopmentProductionCP12.historyReadLimitR72(ast.graphSpec.manifest.requiredHistory,minimumWindow)),ast.graphSpec.manifest.requiredHistory,minimumWindow);
+         if(!history.get(history.size()-1).issue.equals(cutoff))throw new DevelopmentProductionCP12.Wait("STALE_HISTORY");
+         DevelopmentProductionCP12.verifyDevelopmentHistoryCP12(db,history,bound);
+         final long sourceEpoch=sourceEpochR343(db);

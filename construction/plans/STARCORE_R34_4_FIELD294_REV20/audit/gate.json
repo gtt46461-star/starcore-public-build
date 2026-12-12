@@ -1,0 +1,60 @@
+{
+  "comparedProducers": [
+    "ReportR27",
+    "ReportR29",
+    "ReportAssessmentR33",
+    "ReportObjectIndexR30",
+    "ReportResearchConsumptionR343",
+    "MetricEvaluatorR29",
+    "Q08ReportProjectionR325"
+  ],
+  "invalidCountControls": 5,
+  "reports": {
+    "baseline": {
+      "inlineFrames": 2,
+      "inlinePoints": 0,
+      "metadataRows": 149
+    },
+    "oldReadbacksAcceptedNewRejected": [
+      "quality",
+      "overall",
+      "chapter",
+      "hits",
+      "certificates",
+      "facts",
+      "frame",
+      "production",
+      "consumed",
+      "effective",
+      "matrix",
+      "indexRate"
+    ]
+  },
+  "scope": "HOST_CONTROLS_ONLY_NO_RELEASE_NO_REAL",
+  "stages": {
+    "acceptedControlledRoles": {
+      "CONTROL": 2,
+      "EXPERT": 32,
+      "FAMILY": 46,
+      "IDEA": 40,
+      "MATRIX": 80,
+      "MODEL": 4,
+      "PANEL": 58,
+      "RESEARCH_ACT": 30,
+      "RESEARCH_READ": 6,
+      "TABLE": 32
+    },
+    "legacyShapeOnlyRejected": [
+      "W07",
+      "W08"
+    ],
+    "rejectedStageMutations": [
+      "artifact",
+      "icon",
+      "draw",
+      "drill",
+      "followup"
+    ]
+  },
+  "validNonzeroCountsDescriptiveOnly": true
+}

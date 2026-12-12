@@ -1,0 +1,59 @@
+{
+  "assetSha256": "57673f6000cd5db5ae4be162430086753c879b8c63d5ef1d2bb521169cdcdefe",
+  "field": {
+    "atomExported": 5000,
+    "create": 7,
+    "newFamily": 0
+  },
+  "fullHost": {
+    "auditShapes": 11,
+    "constructorCases": 480,
+    "distinctHashes": 78,
+    "frequencyTransitionAuditCollision": true,
+    "matrixInteractionDistinctInputs": [
+      1,
+      2
+    ],
+    "minimumHistory": [
+      50,
+      51
+    ],
+    "ordinaryDigest": "1afdd522be11c001535461afda4612d7b3739958135bd50aa64e0e05d79cc9c3",
+    "proposalCases": 12,
+    "scope": "HOST_REAL_COMPILER_CONTROLLED_PARENTS_NOT_TRAINING"
+  },
+  "patchSha256": "31ae0be2e43082b23f7730570443f27d1f058feaffcee808c2f8210e8a6e25fa",
+  "scope": "EXTRACTED_JAVA_SQLITE_NOT_DEVICE",
+  "test": {
+    "cache": "RAW_AND_CAST_EXCLUDED_ORDINARY_REUSED",
+    "fullBytesRange": [
+      2076302,
+      2081346
+    ],
+    "lease96MiB": 1572864,
+    "maxKeys": 120,
+    "peakBytes": 309860,
+    "peakRows": 376,
+    "retired": "EXCLUDED",
+    "selectors": 150,
+    "syntheticParentRefs": 256,
+    "unrelated4097": "SAME_ROWS",
+    "vocabulary": {
+      "BANDIT": 0,
+      "ENSEMBLE": 0,
+      "EXPERT": 0,
+      "FREQUENCY": 40,
+      "HYBRID": 52,
+      "LINEAR": 42,
+      "LOGISTIC": 42,
+      "MARKOV": 40,
+      "NEURAL": 42,
+      "OMISSION": 10,
+      "REGIME": 120,
+      "RULE": 50,
+      "STATISTICAL": 54,
+      "TRANSITION": 40,
+      "TREE": 42
+    }
+  }
+}

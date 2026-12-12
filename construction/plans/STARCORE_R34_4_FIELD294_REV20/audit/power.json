@@ -1,0 +1,75 @@
+{
+  "acts": 250,
+  "arms": [
+    {
+      "arm": "fair",
+      "detectable": 84,
+      "empirical": 0.300124,
+      "intersection": 1,
+      "noSeven": 2,
+      "p": [
+        0.3,
+        0.3
+      ]
+    },
+    {
+      "arm": "weak",
+      "detectable": 720,
+      "empirical": 0.339744,
+      "intersection": 3,
+      "noSeven": 3,
+      "p": [
+        0.34,
+        0.34
+      ]
+    },
+    {
+      "arm": "medium",
+      "detectable": 1491,
+      "empirical": 0.370058,
+      "intersection": 34,
+      "noSeven": 35,
+      "p": [
+        0.37,
+        0.37
+      ]
+    },
+    {
+      "arm": "large",
+      "detectable": 1907,
+      "empirical": 0.39945,
+      "intersection": 93,
+      "noSeven": 93,
+      "p": [
+        0.4,
+        0.4
+      ]
+    },
+    {
+      "arm": "factory_bound",
+      "detectable": 2000,
+      "empirical": 0.50964,
+      "intersection": 862,
+      "noSeven": 862,
+      "p": [
+        0.51,
+        0.51
+      ]
+    },
+    {
+      "arm": "shift",
+      "detectable": 1000,
+      "empirical": 0.349784,
+      "intersection": 10,
+      "noSeven": 11,
+      "p": [
+        0.4,
+        0.3
+      ]
+    }
+  ],
+  "cutoff": 88,
+  "perArm": 2000,
+  "scope": "SIMULATED_BERNOULLI_NOT_FACTORY_OR_PREDICTION",
+  "uniqueSeeds": 12000
+}

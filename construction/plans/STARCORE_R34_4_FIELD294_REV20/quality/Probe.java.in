@@ -1,0 +1,45 @@
+package com.ethk3.novaonepro.strategyv2;
+import java.util.*;
+import java.nio.file.*;
+public final class Probe {
+    static class Cursor implements AutoCloseable {
+        Iterator<String> rows;
+        String[] row;
+        Cursor(List<String> lines) {rows=lines.iterator();}
+        boolean moveToNext(){ if(!rows.hasNext())return false;row=rows.next().split("\\t");return true; }
+        int getInt(int i){return Integer.parseInt(row[i]);}
+        long getLong(int i){return Long.parseLong(row[i]);}
+        String getString(int i){return row[i];}
+        public void close(){}
+    }
+    static class SQLiteDatabase {
+        final Path root;
+        SQLiteDatabase(Path path){root=path;}
+        Cursor rawQuery(String sql,String[] args){
+            try{
+                String key=args.length==1?"blocks":args[0];
+                if(!"p".equals(args[args.length-1]))throw new AssertionError();
+                return new Cursor(Files.readAllLines(root.resolve(key)));
+            }catch(Exception e){throw new RuntimeException(e);}
+        }
+    }
+    @ORIGINAL@
+    public static void main(String[] cases){
+        Map<String,Object> results = new TreeMap<>();
+        for(String scenario:cases){
+            SQLiteDatabase db = new SQLiteDatabase(Paths.get(scenario));
+            double[] bl=blocks(db,"p");
+            CertificateGateR27.Evidence e=new CertificateGateR27.Evidence();
+            e.worstBlock=bl[0];e.maxLosingStreak=(int)bl[1];
+            e.pairedLcbVsI00=paired(db,"p","a");e.pairedLcbVsNull=paired(db,"p","b");
+            CertificateGateR27.Verdict v=CertificateGateR27.evaluate(e);
+            Map<String,Object> row=new TreeMap<>();
+            for(String k:Arrays.asList("worst720Block>=0.26","losingStreak<=6","betterThanI00","betterThanShuffledControl")){
+                Map<?,?> gate=(Map<?,?>)v.gates.get(k);
+                row.put(k,Arrays.asList(gate.get("value"),gate.get("state")));
+            }
+            results.put(scenario,row);
+        }
+        System.out.println(JsonR27.write(results));
+    }
+}
