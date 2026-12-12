@@ -1,0 +1,25 @@
+--- a/tools/r344/build_identity.py
++++ b/tools/r344/build_identity.py
+@@ -192,9 +192,19 @@
+                     "FIELD211_ACTIVE_IDENTITY_CONFLICT")
+     if (repo/EXECUTION_FILE).exists():
+         execution = execution_binding(repo,current["repairBatch"])
+-        require(read(safe(repo,EXECUTION_FILE)) == execution and
+-                all(record is None or record.get("fieldExecutionR344") == execution for record in (identity_record,build)),
+-                "FIELD_EXECUTION_RECEIPT_BINDING")
++        # execution_binding independently validates the inherited policy and signed final ledger.
++        inherited = read(safe(repo,EXECUTION_FILE))
++        records = [item for item in (identity_record,build) if item is not None]
++        if execution.get("schema") == "STARCORE_FIELD_293_STARTUP_REPAIR_1":
++            require(inherited.get("schema") == "R344_STRICT_EXECUTION_BINDING_4"
++                    and execution == read(safe(repo,"release/vivo293_repair.json"))
++                    and all(item.get("postDeliveryRepair") == execution and
++                            ("fieldExecutionR344" not in item or item["fieldExecutionR344"] == inherited)
++                            for item in records), "FIELD_POST_DELIVERY_RECEIPT_BINDING")
++        else:
++            require(inherited == execution and
++                    all(item.get("fieldExecutionR344") == execution and "postDeliveryRepair" not in item
++                        for item in records), "FIELD_EXECUTION_RECEIPT_BINDING")
+     return current
+ 
+ 

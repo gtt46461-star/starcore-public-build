@@ -1,0 +1,83 @@
+请在 gtt46461-star/starcore-public-build 对 STARCORE R34.4 修订 24 开始真实 Android 工程施工。现在进入仓库、读取依赖、改生产源码、补自动化测试、编译、按权限交付。只给建议、复述方案、生成说明文档、改版本号或只应用几份示例补丁均不能交工。
+
+执行范围
+默认从第一张缺乏同版有效证据的卡开始，按 W01 → W02 → W03 → W04 → W05 → W06 → W07 → W08 → W09 → W10 推进全部批次，完成一批后继续下一批，无须等我逐批回复。如我末尾明确“只施工 Wxx”，只改该批和该批不可缺的依赖，不跨批签收。进程中断后读分支、提交、工作树、证据及发布锁，逐项复核后接续。已实现且回归通过的逻辑必须保留。
+
+一　锁定入口和范围
+
+1. 从 main 的 CURRENT_FINAL_PLAN.md 找到 construction/plans/STARCORE_R34_4_FIELD294_REV24，保存本轮准确方案提交 PLAN_COMMIT 和干净方案检出 PLAN_REPO。保留修订 10 至 24 十五个同级目录。若 main 已有更新，先定位含修订 24 的提交，保留后续变动。方案入口和 Android 源码分别检出。
+2. 应用分支 construction/r344-repair-20261128，已审树为 3d1743718be7905fd700856f6a336e26afe9f7c9，版本 577311296。原始手机报告为 577311294。先查应用实际分支、最新提交、release 身份、构建和签发工作流。若已前进则按方法、调用链、业务键重定位，不回滚他人提交、不覆盖未提交工作，不在 main 的旧应用上施工。保留原包名、签名覆盖、数据库、旧报告导出和有独立证据的旧算法。
+3. 进入修订 24 目录。通读 README.md、ENGINEERING.md、STATUS.md、CHECKS.md、audit/tasks.json、patch 和 lab。再读同级修订 23 的 README.md、CHECKS.md、STATUS.md、ENGINEERING.md、audit/scenarios.json、patch 和 lab，以及修订 22 目录的 ENGINEERING.md、STATUS.md、CHECKS.md、audit/work22.json。对本批读修订 16 的 BATCHES.md、batches/Wxx.md、COVERAGE.md、audit/objects16.tsv，修订 17 的 STATUS.md 和 patch/files.json，修订 18 的 audit/registry.json，修订 19 的 sim、report、chain，修订 20 的 RESEARCH.md、causes、train、queue、family、quality、gate，修订 21 的 PROTOCOL.md、VERIFICATION.md、STATUS.md、controls、gen、consumer、replay 和本批 work 引用的所有专项材料。逐卡读取 actions、anchors、revision18 至 revision24、reportRoleKeys、capture19、完整原验收键及正反例。以同版本原件纠正不一致的现场推断，保留原验收边界。
+4. 在独立原树可复跑修订 21 的 candidate21.patch。修订 22 的四份差异与前版依赖按修订 22 的 audit/patches.json 和 lab/reproduce.py 复验，尤其 ResearchContextR30R1.java 依赖前版的对应改动。不能整份覆盖应用，不能把 62 文件旧候选或修订 22 六文件差异一次塞进某一批。每个文件按实际责任、受影响方法和真实调用者合并。若树版本不同，重建对应测试，更新真正需要的规则身份和兼容迁移。不得复用旧签名证明、假造源码版本或改动验收器以放行。
+
+5. 本版核查 296 的 218 个文件输入，其中 204 个 Java 文件，另与 294 对照 14 个关键源文件。修订 23 数值重放所用的 127 个 Java 文件保留原清单。严禁拿施工后的树替换基线来跑旧对照。按修订 23 的 lab/reproduce.py 区分候选依赖顺序和生产合入顺序。以下 W06-outcome.patch、W06-cursor.patch、W07-window.patch、W08-matrix.patch 均位于同级修订 22 的 patch 子目录。修订 23 的 W07.patch 叠加在修订 22 候选结果后。新辅助类必须接入实际调用者、版本迁移、事务、恢复、报告及首次消费，不能把测试桩或抽取方法当作 Android 联编。
+
+二　按批落实，先打通再评价
+
+逐卡以本版 STATUS.md、audit/tasks.json 和 ENGINEERING.md 的修正为先，保留全部既有测试。不得拿旧影子、历史重放、隔离夹具、已使用的观察段或同一旧候选的 44 个产物冒充新策略、独立未来和正式成绩。每期都有学习义务和回执，不能保证每代增强或承诺未来胜率。
+
+W01 A01–A03，80 键。先按本版 CHECKS.md 处理发布身份。用 lab/bound24.py 在基线上复现 postDeliveryRepair 与旧策略分支冲突，合并 patch/W01-bound.patch 的相应修复，补 CI_BUILD_RECEIPT、DELIVERY、包内 r334 及下载读回。接入 patch/wave_identity24.py 并实测原签发流程。不得向旧 prepare_field_batch.py 传 W 编号。保留 B11/B12 的旧账本、原历史绑定与原证书。修复可重复导出、原件保全、版本识别和 82 项能力的分层取证。至少连续三次导出试验，含并发清理和重启。逐项注明缺失、等待、已运行、已消费、实际效果和修正方法。先把修订 22、23 的 CHECKS.md 规定的 R22 三个字段接入原有两路独立采集器，保留原所有报告角色。两路各按 revision23.ids 完整覆盖 1562 个命名场景，在原 R19_CASE_1 trace 增加 cases23，依据修订 23、24 的 CHECKS.md 各自独立从业务原片重算，禁止预填，禁止调整旧 minimum 代替新增验收。
+
+W02 A04–A06，38 键。核查热库 5000 期边界、文件预算、WAL、原报告保护和旧库迁移，处理写入故障排空与所有权。交付按操作、输入、页、租约和回执查询事务结果的独立接口，测 40 个嵌套结果。提交未知先对账，已提交不得重复学习，证据不足不放行。
+
+W03 A07–A10，69 键。按修订 24 追 294 现场 22 个已开奖目标中的 20 个未见请求和 2 个过期请求，不能把不同进程的超时当作全部漏期的原因。接入 patch/ClaimRecoveryR24.java，保留原双时钟和业务截止。只有同目标同代干净等待超时、明确回滚、独立重读可领且双时限均足够才允许通过原事务重领一次。核 AutoFetchService 到下一期决策和展示，抓取 1 秒目标，后台运行不依赖页面，记录系统限制和实际缺口。按权威开奖、首见、提交分别计时。上期开奖到决策 ≤5 秒及下一期截止前至少 5 秒分别守门。连续历史、时钟、跨日、倒计时、重启、乱序和合法缺失全部覆盖。
+
+W04 A11–A13，96 键。原冻结与权威实号做幂等结算，目标开奖后 1 秒内。正式、影子、实验分账。可计算目标逐期影子，任何漏期有明确原因，严禁赛后补冻结。持久化每期结算、反馈、研究、学习和修订义务。重复和更正可恢复，下一次读取新状态必须可证，不能只报线程活着。R952 晚于开奖 824ms 的拒绝必须保留，早于开奖 1795ms 的未闭项只核研究证据。用 patch/post24.sql 作单来源投影示例，保留四源调度，补真实迁移、独立唤醒、按键退让、故障隔离和扫尾恢复，保全原事务和清理证据。缺真值等待，冲突隔离，不推测原因，不回填赛前资格。
+
+W05 A14–A16，30 键。保留可执行旧资产，核有效寄存器、历史赢率分母、退役冲突和完整血缘。冷启动、热启动、迁移隔离。按合法可见时间做快训、选择、校准、独立确认分段。缓存绑定合法前缀和参数身份，换掉未来标签不得改变更早的任何输入、生成或选择。
+
+W06 A17–A19，84 键。按 action_type 重新核 294 现场 7 提案、5 固定图协议、5 原失败、2 接续、0 开发回执。查清三条未接续任务，保留原身份。落地 W06-outcome.patch 与 W06-cursor.patch 对应的生产修复及未覆盖的完整接口。45 种提交与回执组合在数值执行前逐案测试，已提交只补确认，确认回滚且无冲突才允许唯一恢复。前缀就绪重新唤醒 LINEAR、LOGISTIC、NEURAL、TREE、HYBRID。分片快训、逐期增量、优化器和随机状态恢复、十位置齐套发布、后续预测实际使用全部查到。分清频率命中头、十分类排名头及自选 K3 概率。与简单频率、冻结权重、禁用反馈等同日历比较。禁止临时更换损失追求最好历史成绩。
+在 W05 锁定真实可见时间，W06 接入修订 23 的 patch/AtomInputPlanR23.java。统一 AtomNetRuntimeR30 的历史直读、缓存补建、在线标签和预测首冻。最少 24、最多 480 行的连续可见前缀，源行与连续样本号映射要同步改 Runtime、Store、Session、Progress、Publication 及报告。不得过滤行后沿用旧游标。用 294 原始 5000 行重放核 1805 训练、972 选择、2147 排除以及 2777 个逐行输入读回。这些数只用于固定夹具。缺口和延迟不能阻塞下一期仍合法的预测。
+
+W07 A20–A22，171 键。按 W07-window.patch 修复差窗归零、无效提示冒领和变异空转，扩至嵌套表达式。验证 240 差窗、60 变异、512 组无效提示。按独立数学机制开放生成，支持多思路族、多策略族、多位置研究与单位置固定 K3 决策。复验第 16 机制与同一描述第 41 结构，重启后继续工作。合法编译、行为去重、历史快速淘汰、实时跟随、失败分析、再生成逐期可查。参数调整计变体。变异改结构或状态机。融合保留双方真实子图、更新路径和亲本身份，逐亲、分别去支及禁用学习实测。连续三轮验证失败如何影响下一轮和保留原冠军。不能给失败图继承资格或用改名、同输出冒充新族。
+再按修订 23 的 patch/W07.patch 处理嵌套正反序、无效研究、随机流、自交及同窗。原始交叉测试 120 个双亲外返回去重 50 个，净新增为零。用修订 23 的 patch/BranchR23.java 验证完整父图组合，双亲消融、全库可执行摘要与开发期行为分别去重，升级到跨思路族实际反馈。三代探索与可服役版本分账。修订 23 固定实验的 383 种开发轨迹的各代第一名均未胜出，不准计达标。失败必须影响后续预算、结构选择或淘汰，并留下下一次执行回执。
+
+W08 A23–A25，237 键。落实原子规格、可用通道、分子、20 类矩阵。按 W08-matrix.patch 确保条件转移训练与冻结前缀一致，禁用末期相同但缺行的检查点。保留非开奖证据的权威回执要求，实测资源上限。18 张研究图、29 张统计图和 16 张逻辑表逐项核数据源、点、图标、单位、实际绘制、明细及消费者。研究必须能追到建议、采用或拒绝、具体改动、首次使用和消融结果。R11、R14、R18 保持只读，禁止从图缓存反训。空、零、等待、失败各自如实显示。逐项核 R930/SU2 的 20 个研究对象与 CP12 的另 20 种类型、91 项现场规格和 49 个检查点。两个 SOURCE_ONLY 对象不能等待学生。优先排查条件转移 0/30 及延迟的 24 个过期事件。R952 单独追 50 份快照和 48 个反馈，禁止合并分母或把反馈当正式命中。
+
+W09 A26–A29，177 键。落实预注册、独立未来、原序贯预算和 Q01–Q08。每实验至少 250 个合法未来已结动作，34% 为点目标，37% 优先。最差 720 块、连失、校准、配对下界、支出、覆盖和成本按原严格标准，不降低任何门。证明比必要亲本、消融版、强对照及在役冠军有可靠增益才晋级，否则保留仍合格冠军或无行动。正式覆盖目标 30%，最低观察线 15%，不能为补数量硬出手。
+逐目标追查 UnifiedResearchChoiceR932 中的通用池、SU1 及 MainlineBridgeSU2 的实际优先与占用，按 CertifiedPredictionR974.prepare 分 R958、SU1、R31_R27、SU2 四路进入唯一正式门。核 StrategyResearchActivitySU1 的 SU1 前置依赖与只读 32 个 SU2 候选的局限，关闭授权不依赖研究表，开启须用户明确授权。事务前后核代次、证书及撤销，保留 V51CandidateRealGateR915、V51Repository、DbStore 原受控写入和 SettlementEngine。W09 A28/integratedOnce 与 W10 A30/W09 各在原两路采集中加入 CHECKS.md 的 journeys24，查到首次学习消费，不改持证冻结模型。所有资格、授权、时限和风险条件满足且按原仲裁选中的资产必须真正进入唯一正式路径，回读一次冻结、一次结算、下一次反馈及首次消费。未用要能查到原因。验证单个持证、多路竞争、前序占用、过期、撤销、重复、崩溃与更正。保持 DecisionGateEngine 唯一正式入口，禁止另开写入通道、强开授权或用模拟结果计入正式率。全部测试在隔离环境关闭对外交易，不操作真实资金。
+
+W10 A30–A31，522 键。按最终同版树复测十批，实测原库升级、冷启动、后台、导出、图表、采集、内存和断点。用实际授权的原签发流程产出高于当前版本的 APK，核证书、包名、版本、包内源身份和摘要。每批按原流程独立构建留证。最终交付可直接下载的已核 APK 和安装 ZIP，发布后重新下载校验 SHA-256。缺原签名时单列未签名或测试产物，不得冒充覆盖安装包。
+
+三　命令与交付
+
+工作目录为修订 24。根据真实环境设置 APP、PLAN_REPO、PLAN_COMMIT、EVIDENCE 和 ANDROID_BUILD_TOOLS。证据目录在受控环境独立保存，十批沿用同一轮，不污染方案目录。先运行以下 Bash 命令。下面 W01 是起点示例，重启时按实际进度设置 W。
+
+set -euo pipefail
+W=W01
+mkdir -p "$EVIDENCE"
+EVIDENCE="$(cd "$EVIDENCE" && pwd -P)"
+mkdir -p "$EVIDENCE/$W"
+python3 -B tools/verify24.py
+# 若同时具有原件和独立基线树，附加执行
+if [[ -n "${APP296:-}" && -n "${REPORT294:-}" ]]; then python3 -B tools/verify24.py --source "$APP296" --report "$REPORT294"
+fi
+python3 -B tools/wave24.py work "$W" --source "$APP" > "$EVIDENCE/$W/work.json"
+
+# 读工作单并在应用分支完成本批真实施工。更新版本、通过可执行的源码回归并提交干净应用树，才进入构建前绑定。核对旧版三个环境变量依赖，详见 CHECKS.md。
+COMMON=(--evidence "$EVIDENCE" --source "$APP" --plan-repo "$PLAN_REPO" --plan-commit "$PLAN_COMMIT" --build-tools "$ANDROID_BUILD_TOOLS")
+python3 -B tools/wave24.py binding "$W" "${COMMON[@]}" > "$EVIDENCE/$W/binding.json"
+
+export W PLAN_COMMIT
+export APP_COMMIT="$(git -C "$APP" rev-parse HEAD)"
+export APP_TREE="$(git -C "$APP" rev-parse 'HEAD^{tree}')"
+export PLAN_SUM="$(sha256sum SHA256SUMS | cut -d' ' -f1)"
+export CONTRACT_SUM="$(sha256sum ../STARCORE_R34_4_FIELD294_REV16/audit/contracts16.json | cut -d' ' -f1)"
+export STARCORE_W_BINDING="$EVIDENCE/$W/binding.json"
+unset PARENT_LOCK_SUM
+if [[ "$W" != W01 ]]; then
+  PREV="$(python3 -c 'import sys;print("W%02d"%(int(sys.argv[1][1:])-1))' "$W")"
+  test -s "$EVIDENCE/$PREV/published.lock.json"
+  export PARENT_LOCK_SUM="$(sha256sum "$EVIDENCE/$PREV/published.lock.json" | cut -d' ' -f1)"
+fi
+
+把本批已校验的外部绑定及上述值沿原 CI 入口传入同源构建。每批依次更新 W 和绑定，禁止把 W01 环境沿用到下一批。用已核实的仓库构建和测试命令跑完本批，生成本批两端采集、observations.jsonl、原件与签名候选。原件齐全后才执行相应阶段，不能空跑冒充成功。
+
+python3 -B tools/wave24.py index "$W" --evidence "$EVIDENCE"
+python3 -B tools/wave24.py candidate "$W" "${COMMON[@]}"
+# 按原授权签发、交付、重新下载、填写真实 receipt.json 后执行
+python3 -B tools/wave24.py published "$W" "${COMMON[@]}"
+
+每批输出卡号、原故障与修前证据、文件与方法、实际源码差异、正反例、版本、提交、APK、SHA-256、交付读回与剩余阻断。每个修复必须有生产调用者、权威产物和独立读回。对没有实改且声称已具备的项，须提交同版既有实现证据与新增独立回归，严禁只改清单。签发或真机缺件不妨碍独立工程施工、编译和主机实验，按顺序继续能做的部分。前驱锁不齐不跳签、不伪造已发布。保全可恢复现场，不公开私钥、令牌、原手机数据或私人日志。
+
+结束时分列源码已改、主机验证、Android 编译、原签名发布、真机实测、独立未来及正式已结。无分母显示无样本。若某项未通过，直接给出具体阻断、已尝试的修复、下一条可执行动作和原件位置。现在开始施工。

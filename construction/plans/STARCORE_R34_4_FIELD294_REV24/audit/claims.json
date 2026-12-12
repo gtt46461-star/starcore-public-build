@@ -1,0 +1,19 @@
+{
+  "clean": "RETRY_ORIGINAL_ONCE",
+  "clock": "END_BUDGET",
+  "closing": "END_BUDGET",
+  "committed": "HOLD_RECONCILE",
+  "diagnostic": "HOLD_RECONCILE",
+  "drawn": "STOP_DRAWN",
+  "foreign": "HOLD_RECONCILE",
+  "frozen": "READ_EXISTING",
+  "integrity": "REJECT_FAILURE",
+  "live": "WAIT_OWNER",
+  "missing": "HOLD_RECONCILE",
+  "retry": "END_BUDGET",
+  "spent": "END_BUDGET",
+  "stale": "STOP_STALE",
+  "unknown": "HOLD_RECONCILE",
+  "wait": "WAIT_OWNER",
+  "wrongPhase": "REJECT_FAILURE"
+}

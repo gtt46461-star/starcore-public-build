@@ -1,0 +1,94 @@
+{
+  "current": {
+    "business": "ANALYSIS_FAILED",
+    "drawStates": {
+      "HEAD_DRAW_NOT_OBSERVED": 1,
+      "MISSING_DRAW": 10,
+      "OBSERVED": 22
+    },
+    "drawnRequests": {
+      "NO_REQUEST": 20,
+      "OBSERVED": 2
+    },
+    "drawnWithCanonical": 0,
+    "heartbeat": "RUNNING",
+    "joinByTargetOnly": {
+      "NO_PREDRAW_CANONICAL_TERMINAL": 3,
+      "PENDING": 19
+    },
+    "missed": 126,
+    "missedByReason": {
+      "HTTP_FAILURE_OR_429_BACKOFF": 17,
+      "PREVIOUS_ingest": 2,
+      "PREVIOUS_slotDelay": 107
+    },
+    "observation": "CAPABILITIES_READY_DEVICE_SOAK_NOT_VERIFIED",
+    "refusal": "R366_ANALYSIS_CLAIM/TEMP_TIMEOUT/WAIT/ROLLED_BACK",
+    "requestAttempts": 6,
+    "rounds": {
+      "durableReplays": 3,
+      "failed": 18,
+      "newCommits": 2,
+      "observed": 23,
+      "recoveredUnknownCommits": 0,
+      "withoutDurableReadback": 18
+    },
+    "rows": 33,
+    "sameProcessEpoch": false,
+    "sampleGapMs": 514361,
+    "scope": "294_BOUNDED_SQL_PLUS_SEPARATE_PROCESS_SAMPLE",
+    "slots": 149,
+    "stateWhenDrawn": {
+      "EXPIRED": 2
+    },
+    "wakes": 23
+  },
+  "post": {
+    "developmentReceipts": 0,
+    "distinctLearners": 1,
+    "frozen": 50,
+    "legacyArtifacts": 44,
+    "linkedCursor": true,
+    "mayCreateReal": {
+      "0": 6
+    },
+    "pendingCaptureLeadMs": [
+      1795
+    ],
+    "rejectedCaptureAfterOpenMs": [
+      824
+    ],
+    "retired": 4,
+    "scope": "RETAINED_TRAINING_STREAM_ONLY",
+    "stageRows": {
+      "FROZEN": 50,
+      "PROOF_REJECTED": 1,
+      "REGISTERED": 6,
+      "STRICT_FUTURE": 48,
+      "TRAINED_NUMERIC": 44
+    },
+    "trainLabels": 48,
+    "trainingTaskStates": {
+      "FAILED_TERMINAL": 5,
+      "PENDING": 1,
+      "WAIT_INPUT": 1
+    }
+  },
+  "shadow": {
+    "compositeLinked": 4080,
+    "hits": 1280,
+    "hotAtOrAfterOpen": 0,
+    "hotLeadBelow5s": 32,
+    "hotLeadGe5s": 1793,
+    "hotReverified": 1825,
+    "missingHot": 2255,
+    "refusals": {
+      "MODEL_NOT_PROVEN": 4090
+    },
+    "scope": "RETAINED_CROSS_VERSION_ONLY",
+    "settled": 4080,
+    "settledVersions": 17,
+    "total": 4090,
+    "unsettled": 10
+  }
+}

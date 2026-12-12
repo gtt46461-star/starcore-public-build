@@ -1,0 +1,12 @@
+{
+  "conflictIsolated": true,
+  "existingRejectionExcluded": true,
+  "heldMissingSource": true,
+  "lateResearchSeparate": true,
+  "newTerminalRequiresReview": true,
+  "originalSelectsPending": true,
+  "originalUnfinishedWhenOnlyPendingPredraw": false,
+  "retryDueAtBoundary": true,
+  "scope": "ISOLATED_SQL_ONLY",
+  "unchangedSelections": 16
+}

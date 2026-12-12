@@ -1,0 +1,31 @@
+{
+  "accepted": {
+    "W01": 240,
+    "W02": 114,
+    "W03": 207,
+    "W04": 288,
+    "W05": 90,
+    "W06": 252,
+    "W07": 513,
+    "W08": 711,
+    "W09": 531,
+    "W10": 1566
+  },
+  "duplicateTradeRejected": [
+    "W09",
+    "W10"
+  ],
+  "missingCellRejected": [
+    "W01",
+    "W02",
+    "W03",
+    "W04",
+    "W05",
+    "W06",
+    "W07",
+    "W08",
+    "W09",
+    "W10"
+  ],
+  "scope": "DISPOSABLE_INTEGRATION_ONLY"
+}

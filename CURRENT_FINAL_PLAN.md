@@ -1,6 +1,18 @@
 # STARCORE 当前施工方案
 
-当前施工入口为 **R34.4 修订 23（2026-12-12）**。手机原报 577311294，应用分支 construction/r344-repair-20261128 的复验树为 577311296（3d1743718be7905fd700856f6a336e26afe9f7c9）。本次更新施工方案、候选差异、主机实验和验收脚本，未发布新 APK。
+当前入口为 **R34.4 修订 24（2026-12-12）**。保留 10 批、31 张母卡、1504 个原验收键和 1562 个命名场景。原手机报告来自 577311294，应用基线为 construction/r344-repair-20261128 分支的 577311296，提交 3d1743718be7905fd700856f6a336e26afe9f7c9。整机待验证，本次仅更新方案、候选代码与测试。
+
+[手机阅读](construction/plans/STARCORE_R34_4_FIELD294_REV24/INDEX.html) · [施工提示词](construction/plans/STARCORE_R34_4_FIELD294_REV24/CODEX.txt) · [复核结论](construction/plans/STARCORE_R34_4_FIELD294_REV24/README.md) · [逐批工作单](construction/plans/STARCORE_R34_4_FIELD294_REV24/STATUS.md) · [源码链路和候选变更](construction/plans/STARCORE_R34_4_FIELD294_REV24/ENGINEERING.md) · [验收规则](construction/plans/STARCORE_R34_4_FIELD294_REV24/CHECKS.md) · [294 复算](construction/plans/STARCORE_R34_4_FIELD294_REV24/audit/field.json)
+
+本轮区分服务采样和持久记录，追查 22 个已开奖目标的赛前请求、旧影子 4080 条结算及同一旧候选 44 个数值产物。修订认领重试、待办唤醒、反馈恢复、正式决策四路汇合和发布身份。保留未胜出的对照结果，不据此授证。
+
+保留 REV10 至 REV24 十五个同级目录。从修订 24 执行 python3 -B tools/verify24.py 和 python3 -B tools/wave24.py work W01。施工按 CODEX.txt 的 W01 至 W10 顺序。旧入口仅归档。
+
+从仓库根目录执行 [python3 -B construction/distributions/build_rev24.py](construction/distributions/build_rev24.py) 重建整包。相同压缩环境下 15,645,792 字节，813 项，SHA-256 为 9ce9936f8207337e74cad1a79fc774b68560c8bc440e6439dd607c8a099e8abc。
+
+## 修订 23 归档
+
+上版入口为 **R34.4 修订 23（2026-12-12）**。手机原报 577311294，应用分支 construction/r344-repair-20261128 的复验树为 577311296（3d1743718be7905fd700856f6a336e26afe9f7c9）。本次更新施工方案、候选差异、主机实验和验收脚本，未发布新 APK。
 
 [方案总览](construction/plans/STARCORE_R34_4_FIELD294_REV23/README.md) · [可复制施工提示词](construction/plans/STARCORE_R34_4_FIELD294_REV23/CODEX.txt) · [十批施工卡](construction/plans/STARCORE_R34_4_FIELD294_REV23/STATUS.md) · [工程与实验](construction/plans/STARCORE_R34_4_FIELD294_REV23/ENGINEERING.md) · [验收与复跑](construction/plans/STARCORE_R34_4_FIELD294_REV23/CHECKS.md) · [手机离线页](construction/plans/STARCORE_R34_4_FIELD294_REV23/INDEX.html) · [逐项验收场景](construction/plans/STARCORE_R34_4_FIELD294_REV23/audit/scenarios.json)
 
