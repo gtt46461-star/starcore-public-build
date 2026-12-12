@@ -3134,6 +3134,7 @@ public final class AutoFetchService extends Service {
                 return;
             }
             Models.ApiResult latestResult = null;
+            boolean waitingForIssue = false;
             if(!liveFetchGenerationR344(generationR31)){
                 roundOutcome=generationR31!=fetchGenerationR31?"STALE_GENERATION_BEFORE_HTTP":"SERVICE_STOPPED_BEFORE_HTTP";
                 FETCH_R30.end(true);return;
@@ -3147,8 +3148,13 @@ public final class AutoFetchService extends Service {
                 clocks.put("httpDeadlineMono",round.deadline);
                 workStage = "HTTP_AND_DECODE";
                 latestResult = apiClient.fetchLatest(timedTarget, round);
+                waitingForIssue = latestResult != null && !latestResult.ok
+                        && round.onlyAwaitingNext(timedTarget, TimeSourceR811.monoNowMs());
             } finally {
-                FETCH_R30.end(latestResult != null && latestResult.ok && latestResult.latestDraw != null);
+                // Reachability affects only the cadence. Keep the rejected result
+                // out of validation, persistence, prediction and settlement.
+                FETCH_R30.end(waitingForIssue
+                        || (latestResult != null && latestResult.ok && latestResult.latestDraw != null));
             }
 
             if(!liveFetchGenerationR344(generationR31)){
@@ -3157,6 +3163,15 @@ public final class AutoFetchService extends Service {
             }
             if (countdownClock != null) {
                 countdownClock.markFetched(latestResult != null && latestResult.ok);
+            }
+
+            if (waitingForIssue) {
+                roundOutcome = "AWAITING_NEXT_ISSUE";
+                clocks.put("transportOutcome", round.governedOutcome);
+                clocks.put("transportReason", round.governedReason);
+                clocks.put("transportAttempts", round.governedAttempts);
+                lastStatus = AppConfig.SERVICE_STATUS_WAITING;
+                return;
             }
 
             // A slow database must not delay starting the HTTP request. Compare the response
@@ -4435,7 +4450,17 @@ public final class AutoFetchService extends Service {
                 recordCriticalCatchR926("HEARTBEAT_CANONICAL_COMMITTED", request.targetIssue, ignore);
             }
             Models.Decision view = CanonicalDecisionViewAdapterR36.read(store, request.targetIssue);
-            if (view != null) broadcastDecision(view);
+            if (view != null) {
+                broadcastDecision(view);
+                long observedWall=System.currentTimeMillis(),observedMono=TimeSourceR811.monoNowMs();
+                try {
+                    store.setState("r24_decision_readback",request.targetIssue+"|"+request.generation
+                        +"|"+request.requestHash+"|observed="+observedWall+"|mono="+observedMono
+                        +"|elapsed="+(observedWall-request.deadlineAt+60000L)
+                        +"|remaining="+(request.deadlineAt-observedWall)+"|onTime="
+                        +ClaimRecoveryR24.timely(observedWall,observedMono,request.deadlineAt,request.deadlineMonoAt,0));
+                } catch(RuntimeException failure){recordCriticalCatchR926("R24_READBACK",request.targetIssue,failure);}
+            }
             // R907: only after Decision is visible do we enqueue Research. It runs on the low
             // priority serial background owner and can never delay or invalidate the prediction.
             postResearchCaptureR907(request.targetIssue, 0);

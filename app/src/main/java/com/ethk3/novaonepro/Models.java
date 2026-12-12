@@ -10695,6 +10695,13 @@ public final class Models {
     }
 
     public static final class RuntimeStats {
+        // betCount is the settled sample size only. Open trades do not belong in the hit rate.
+        public int recentDraws;
+        public int recentReal;
+        public int unclassifiedTrades;
+        public int frozenAll;
+        public boolean ledgerRead;
+        public int committedTrades() { return betCount + openTrades; }
         public int betCount;
         public int hitCount;
         public int missCount;
@@ -10756,6 +10763,8 @@ public final class Models {
             missCount = 0;
             holdCount = 0;
             shadowCount = 0;
+            recentDraws = recentReal = unclassifiedTrades = frozenAll = 0;
+            ledgerRead = false;
             shadowObservationCount = 0;
             shadowSettledCount = 0;
             shadowHitCount = 0;
@@ -10816,8 +10825,13 @@ public final class Models {
                     shadowSettledCount > 0
                             ? ((double) shadowHitCount) / ((double) shadowSettledCount)
                             : 0.0d;
-            int totalDecision = betCount + holdCount + shadowCount;
-            if (totalDecision > 0) frequency = ((double) betCount) / ((double) totalDecision);
+            if (ledgerRead) {
+                freq100 = recentDraws > 0 ? recentReal / (double) recentDraws : 0.0d;
+                frequency = freq100;
+            } else {
+                int totalDecision = betCount + holdCount + shadowCount;
+                if (totalDecision > 0) frequency = ((double) betCount) / ((double) totalDecision);
+            }
         }
 
         public boolean hasRealBet() {
@@ -10826,16 +10840,7 @@ public final class Models {
 
         public String realStatText() {
             recalc();
-            return "真实BET="
-                    + betCount
-                    + "，命中="
-                    + hitCount
-                    + "，未中="
-                    + missCount
-                    + "，真实胜率="
-                    + UiFormatter.probability(hitRate)
-                    + "，真实盈亏="
-                    + UiFormatter.money(pnl)
+            return UiFormatter.statsLine1(this) + "，" + UiFormatter.statsLine2(this)
                     + "，HOLD="
                     + holdCount
                     + "，SHADOW="

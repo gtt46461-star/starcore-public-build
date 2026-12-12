@@ -556,7 +556,7 @@
       "role": "NUMERIC"
     },
     {
-      "dynamic_review_sha256": "3d9b97fd2fedae1c25b7053230479a9ee02ada0236d051f7e5af26ef1a412056",
+      "dynamic_review_sha256": "613b76997bf4df6fa6c168102d4fff7aabe66e6396c0955c50b4053e24ef5dc8",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
       "rationale": "In the version 113 100-opportunity Android run, 92 joined records missed both time bounds. Begin the HTTP request before reading the durable prior head; submit exact current settlement on its existing independent owner without waiting for the next analysis and preserve its fallback and original deadline.",
       "role": "NUMERIC"
@@ -7057,6 +7057,10 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CapabilityReportR24.java",
       "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ClaimRecoveryR24.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {

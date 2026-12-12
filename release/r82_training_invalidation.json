@@ -105,12 +105,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d530e049523e7c9b50b3a51e448fd4f74678def669093d538ed62dec76aab68d",
+      "after_sha256": "c02557f8447331dec3ea96162eb24da16f54c02c1421a3c0b85196d474542014",
       "before_role": "NUMERIC",
       "before_sha256": "f7b1da0722b62dee468382820396ba4c4e359bdddd10d2e0636a77b4c3f62f36",
       "path": "app/src/main/java/com/ethk3/novaonepro/AnalysisRequestStoreR36.java",
-      "rationale": "Bind the frozen PIT envelope and its history hash in the same original lease CAS. Preserve prior identity and only supersede targets with evidence of expiry or draw.",
-      "reviewer": "R34.1 B04 implementation review"
+      "rationale": "REV24 W03 Fence a single original claim retry by durable generation and two clocks, align display and report settlement denominators",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -123,12 +123,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "56493e7154d6e735673ef5eef85620d1c4c0f5418f236982469dbf2f5a38ef1a",
+      "after_sha256": "02c3f57344c03f5f4edcaa20adf3ad802a69ffe1e7046684796337df1040f023",
       "before_role": "NUMERIC",
       "before_sha256": "20819ada10f8ea1892fc733f52bf957d508d99edaae44a123ac359843f8c386b",
       "path": "app/src/main/java/com/ethk3/novaonepro/ApiClient.java",
-      "rationale": "Record the actual governed transport outcome and attempts for an unsuccessful draw round.",
-      "reviewer": "STARCORE 293 field startup review"
+      "rationale": "REV24 W03 Fence a single original claim retry by durable generation and two clocks, align display and report settlement denominators",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "PRESENTATION",
@@ -159,12 +159,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3d9b97fd2fedae1c25b7053230479a9ee02ada0236d051f7e5af26ef1a412056",
+      "after_sha256": "613b76997bf4df6fa6c168102d4fff7aabe66e6396c0955c50b4053e24ef5dc8",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
-      "rationale": "Admit both new and replayed durable heads before blocking projections while preserving target freshness and settlement rules.",
-      "reviewer": "STARCORE 294 field export and writer review"
+      "rationale": "REV24 W03 Fence a single original claim retry by durable generation and two clocks, align display and report settlement denominators",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -294,12 +294,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c3f325f57adcfac98cf2c6b497bac1821c7d4e46fd2aa856c8f790fc28832470",
+      "after_sha256": "6dc6b0e39edafd66e01c95b4756e383804e3291a0426e09c7ff6f78f2ce490d9",
       "before_role": "NUMERIC",
       "before_sha256": "4d14161e66a85add7880b706b5a51321b92e0efe103fad07d1108316b64c0313",
       "path": "app/src/main/java/com/ethk3/novaonepro/CertifiedPredictionR974.java",
-      "rationale": "R34-B12 recheck the unique canonical BET at the existing final in-transaction certificate hook",
-      "reviewer": "R34 B12"
+      "rationale": "REV24 W03 Fence a single original claim retry by durable generation and two clocks, align display and report settlement denominators",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -372,6 +372,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/CheckpointReportAuditR32.java",
       "rationale": "A real 8 MiB bounded audit always restarted at the same root on repeated compact exports, leaving the same hashes unread. Continue by exact source/database and root set with prior page observations distinctly historical. Bad source bytes remain corrupt, missing bytes remain missing, and prior audits never grant model or GC authority.",
       "reviewer": "STARCORE R34.3-173 construction correction R343-017"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "0d105b461a0f4c57c4662ef127fb2030d659bbc5395fa28b9905f84014fdeaca",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ClaimRecoveryR24.java",
+      "rationale": "REV24 W03 Fence a single original claim retry by durable generation and two clocks, align display and report settlement denominators",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "PRESENTATION",
@@ -474,12 +483,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bb2f1db7760d53189d5cfd058fe6bf0041dc7d0b68769a0c2fa391ee6949408d",
+      "after_sha256": "0a91f82e896c675057d93f5e9d56ea826632b42bc756b83062e1bf12d1e53f57",
       "before_role": "NUMERIC",
       "before_sha256": "cc3fa2bd36023110012d9cb425c692d0a7b6bd12ea8561afcc388e5c1f301ef3",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
-      "rationale": "Bind bootstrap history to the exact durable head and require contiguous committed readback before redispatching an eligible predraw request.",
-      "reviewer": "STARCORE R34.2 B04 source review"
+      "rationale": "REV24 W03 Fence a single original claim retry by durable generation and two clocks, align display and report settlement denominators",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -933,12 +942,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "15dd90d7c622958a9d91f65cfa49420e2e7a984dcfe8917026f9a6d6db298cbb",
+      "after_sha256": "dc133acd53d45a821248bcf5665c5ff2c57557ff221a7407b73ed8407ccc10cd",
       "before_role": "PRESENTATION",
       "before_sha256": "f2adb8ba66500c3f014210bc8eaa1341f66104ebaf8af1e0d4635f97ba3f9941",
       "path": "app/src/main/java/com/ethk3/novaonepro/MainActivity.java",
-      "rationale": "Back off repeated UI database initialization failures and clear the delay after recovery.",
-      "reviewer": "STARCORE 293 field startup review"
+      "rationale": "REV24 W03 Fence a single original claim retry by durable generation and two clocks, align display and report settlement denominators",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -993,6 +1002,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/ModelEffectivenessAnalyzerR35.java",
       "rationale": "R344-004 identifies the types of the two report-only memoized inputs to the existing analysis.",
       "reviewer": "STARCORE B01 REV4"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "588aa4d831534d4573f6f97d51ea2ae4a00e213253f95653a70eb80ef812c04a",
+      "before_role": "NUMERIC",
+      "before_sha256": "623e77e276f89b4faa552977e24171dac812c24caf2808c65913292d931eda22",
+      "path": "app/src/main/java/com/ethk3/novaonepro/Models.java",
+      "rationale": "REV24 W03 Fence a single original claim retry by durable generation and two clocks, align display and report settlement denominators",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -1356,12 +1374,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "62167c1d5b87af96e57cd3ed0661f8cf770ac08996964dd2ac4235095db79db3",
+      "after_sha256": "f4c6c52e897ad6933e7bcf54129284590774a1f733365024e13931ce7c539a93",
       "before_role": "NUMERIC",
       "before_sha256": "da949f97eff255e2df26c77aac47ec924063b870c63deacf32862561d06c8372",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportReadContextCP4.java",
-      "rationale": "Flush live artifact references before copying them into the durable recovery generation.",
-      "reviewer": "STARCORE 294 field export and writer review"
+      "rationale": "REV24 W03 Fence a single original claim retry by durable generation and two clocks, align display and report settlement denominators",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -1887,12 +1905,12 @@
     },
     {
       "after_role": "POLICY",
-      "after_sha256": "db0ba48ac819cdb35f537d96e3c32e8c17660e24f98fa7e2a3b07210abe5dd2e",
+      "after_sha256": "506120c7ae033a5e6ae488b7cb1ea374fc6b491b0f3b8c33d56dcb33dbfc8a03",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ServiceLoopTicketR341.java",
-      "rationale": "Own one callback per service lane and generation, preserve its earliest actual due, and safely handle rejected delivery and stale callbacks.",
-      "reviewer": "R34.1 B05 implementation review"
+      "rationale": "REV24 W03 Fence a single original claim retry by durable generation and two clocks, align display and report settlement denominators",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -2172,6 +2190,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/TransitionRelationEngine.java",
       "rationale": "Reuse identical point-in-time evidence and numeric snapshot text in the predraw owner. Retain the existing dependency role and invalidate prior numerical qualification.",
       "reviewer": "STARCORE R34.4 exact 211 source review"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "92afaadac94f45f795528a126245f2554b1c609acea808bd2b6cc259d80a5d2d",
+      "before_role": "NUMERIC",
+      "before_sha256": "8fc863712efb7846b9fc5d3e4b8ef0dfecdcd898e15ebdfa7a66fe9d56f280b5",
+      "path": "app/src/main/java/com/ethk3/novaonepro/UiFormatter.java",
+      "rationale": "REV24 W03 Fence a single original claim retry by durable generation and two clocks, align display and report settlement denominators",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6908,7 +6935,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "b8a297a51b276a571b9c8f1167d48cd1eccf4f5bf77850d8cf320616e5a148fd",
+  "current_controlled_roles_sha256": "bd71f1b50706271a6c56a35df0b57f6b84eb95c0fec9d29774088740ccb7319f",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -10420,11 +10447,17 @@
       "rationale": "REV24 W01 Validate wave against clean Git and separate test builds. Read central directory before atomic report promotion. Preserve capability source gaps.",
       "reviewer": "Codex REV24",
       "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ClaimRecoveryR24.java",
+      "rationale": "REV24 W03 Fence a single original claim retry by durable generation and two clocks, align display and report settlement denominators",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "585f4fd49f96303a700cc1a33c037137059591e299ed5a244330f4e3a05c63cc",
+  "reviewed_input_provenance_sha256": "9434daf6169cfcb3412e69800590d353c973b08c7793304fff14990366b12b56",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

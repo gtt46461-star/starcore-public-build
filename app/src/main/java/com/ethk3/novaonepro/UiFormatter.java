@@ -1419,31 +1419,10 @@ public final class UiFormatter {
     }
 
     public static String statsLine1(Models.RuntimeStats stats) {
-        if (stats == null) {
-            return "真实出手 0  命中 0  未中 0";
-        }
-
-        int bet = readInt(stats, "realTradeCount", -1);
-        int win = readInt(stats, "realWinCount", -1);
-        int miss = readInt(stats, "realMissCount", -1);
-
-        if (bet < 0) {
-            bet = stats.betCount;
-        }
-
-        if (win < 0) {
-            win = stats.hitCount;
-        }
-
-        if (miss < 0) {
-            miss = bet - win;
-        }
-
-        if (miss < 0) {
-            miss = 0;
-        }
-
-        return "真实出手 " + bet + "  命中 " + win + "  未中 " + miss;
+        if (stats == null || !stats.ledgerRead) return "真实出手 暂无账本";
+        return "真实出手 " + stats.committedTrades() + "  待结 " + stats.openTrades
+                + "  已结 " + stats.betCount + "  命中 " + stats.hitCount + "  未中 " + stats.missCount
+                + (stats.unclassifiedTrades > 0 ? "  待核 " + stats.unclassifiedTrades : "");
     }
 
     public static String statsLine2(double hitRate, double freq100, double freq500) {
@@ -1456,40 +1435,12 @@ public final class UiFormatter {
     }
 
     public static String statsLine2(Models.RuntimeStats stats) {
-        if (stats == null) {
-            return "胜率 --  频率 --  盈亏 --";
-        }
-
-        double hitRate = readDouble(stats, "realWinRate", -1.0d);
-        double freq = readDouble(stats, "realFrequency", -1.0d);
-        double pnl = readDouble(stats, "realPnl", Double.NaN);
-
-        if (hitRate < 0.0d) {
-            hitRate = stats.hitRate;
-        }
-
-        if (freq < 0.0d) {
-            double f100 = readDouble(stats, "freq100", -1.0d);
-            double f500 = readDouble(stats, "freq500", -1.0d);
-            if (f100 >= 0.0d) {
-                freq = f100;
-            } else if (f500 >= 0.0d) {
-                freq = f500;
-            } else {
-                freq = 0.0d;
-            }
-        }
-
-        if (Double.isNaN(pnl) || Double.isInfinite(pnl)) {
-            pnl = stats.pnl;
-        }
-
-        return "真实胜率 "
-                + probability(hitRate)
-                + "  真实频率 "
-                + probability(freq)
-                + "  真实盈亏 "
-                + money(pnl);
+        if (stats == null || !stats.ledgerRead) return "已结胜率 --  出手率 --  盈亏 --";
+        return "已结胜率 " + (stats.betCount > 0 ? probability(stats.hitRate) : "暂无样本")
+                + "  近" + stats.recentDraws + "期有效开奖出手率 "
+                + (stats.recentDraws > 0 ? probability(stats.freq100)
+                    + "（" + stats.recentReal + "/" + stats.recentDraws + "）" : "暂无样本")
+                + "  已结盈亏 " + money(stats.pnl);
     }
 
     public static String statsLine3(double pnl, double maxDrawdown, int loseStreak) {

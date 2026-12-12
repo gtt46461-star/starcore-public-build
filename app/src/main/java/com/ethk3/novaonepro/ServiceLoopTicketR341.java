@@ -15,6 +15,8 @@ final class ServiceLoopTicketR341 {
     private final LongSupplier elapsed;
     private long generation;
     private Ticket pending;
+    private static final long OVERDUE_GRACE_MS = 1000L;
+    private long overdueReposts, lastClaimElapsed, lastCompletionElapsed;
     private Result lastResult = Result.STALE;
 
     ServiceLoopTicketR341(LongSupplier elapsed) {
@@ -25,6 +27,7 @@ final class ServiceLoopTicketR341 {
         Ticket previous = pending;
         pending = null;
         generation = newGeneration;
+        overdueReposts = lastClaimElapsed = lastCompletionElapsed = 0L;
         lastResult = Result.STALE;
         if (previous != null) previous.queue.remove(previous);
     }
@@ -46,12 +49,18 @@ final class ServiceLoopTicketR341 {
             long delayMs, boolean advance, Runnable work) {
         if (generation != requestedGeneration) return Result.STALE;
         long delay = Math.max(0L, delayMs);
-        long due = elapsed.getAsLong() + delay;
+        long now = elapsed.getAsLong();
+        long due = now + delay;
         Ticket previous = pending;
-        if (previous != null && previous.owner == owner && (!advance || previous.due <= due)) {
-            return Result.RETAINED;
-        }
-        Ticket replacement = new Ticket(requestedGeneration, owner, queue, due, work);
+        // Elapsed time includes deep sleep, Handler delays use uptime. A still
+        // unclaimed ticket can therefore be due while its callback is far away.
+        // Permit one explicit immediate wake to replace it, never a polling loop.
+        boolean overdue = previous != null && previous.owner == owner
+                && advance && delay == 0L && !previous.overdueReplacement
+                && now - previous.due > OVERDUE_GRACE_MS;
+        if (previous != null && previous.owner == owner && !overdue
+                && (!advance || previous.due <= due)) return Result.RETAINED;
+        Ticket replacement = new Ticket(requestedGeneration, owner, queue, due, work, overdue);
         pending = replacement;
         if (!queue.post(replacement, delay)) {
             pending = previous;
@@ -59,18 +68,21 @@ final class ServiceLoopTicketR341 {
             return lastResult;
         }
         lastResult = Result.POSTED;
+        if (overdue) overdueReposts++;
         if (previous != null) previous.queue.remove(previous);
         return lastResult;
     }
 
     synchronized String snapshot() {
         return "generation=" + generation + ",dueElapsedMs=" + (pending == null ? 0L : pending.due)
-                + ",lastPost=" + lastResult.name();
+                + ",lastPost=" + lastResult.name() + ",overdueReposts=" + overdueReposts
+                + ",lastClaimElapsed=" + lastClaimElapsed + ",lastCompletionElapsed=" + lastCompletionElapsed;
     }
 
     private synchronized boolean claim(Ticket ticket) {
         if (ticket != pending || ticket.generation != generation) return false;
         pending = null;
+        lastClaimElapsed = elapsed.getAsLong();
         return true;
     }
 
@@ -81,7 +93,9 @@ final class ServiceLoopTicketR341 {
         final long due;
         final Runnable work;
 
-        Ticket(long generation, Object owner, Queue queue, long due, Runnable work) {
+        final boolean overdueReplacement;
+        Ticket(long generation, Object owner, Queue queue, long due, Runnable work, boolean overdueReplacement) {
+            this.overdueReplacement = overdueReplacement;
             this.generation = generation;
             this.owner = owner;
             this.queue = queue;
@@ -90,7 +104,15 @@ final class ServiceLoopTicketR341 {
         }
 
         @Override public void run() {
-            if (claim(this)) work.run();
+            if (!claim(this)) return;
+            try {
+                work.run();
+            } finally {
+                synchronized (ServiceLoopTicketR341.this) {
+                    if (generation == ServiceLoopTicketR341.this.generation)
+                        lastCompletionElapsed = elapsed.getAsLong();
+                }
+            }
         }
     }
 }

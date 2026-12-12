@@ -5464,7 +5464,7 @@ public final class MainActivity extends Activity {
         lastStatsRenderKey = key;
 
         if (stats == null) {
-            setText(txtStatsLine1, "真实出手：0  命中：0  未中：0");
+            setText(txtStatsLine1, UiFormatter.statsLine1(stats));
             setText(txtStatsLine2, "胜率：--  频率：--  盈亏：--");
             setText(txtStatsLine3, "最大回撤：--｜HOLD/SHADOW不计真实胜率与盈亏");
             return;
@@ -5475,7 +5475,7 @@ public final class MainActivity extends Activity {
 
         StringBuilder line3 = new StringBuilder();
         line3.append(UiFormatter.statsLine3(stats));
-        line3.append("｜真实统计=trades + settled=1 + BET + REAL_TRADE");
+        line3.append("｜正式账=已结+待结，命中率仅计合法已结账。冻结总数=").append(stats.frozenAll);
         line3.append("｜HOLD/SHADOW/后台学习/教师矩阵/V20画像不计真实胜率/盈亏");
         line3.append("\n冻结SHADOW闭环：预测=")
                 .append(stats.shadowObservationCount)
@@ -5493,13 +5493,8 @@ public final class MainActivity extends Activity {
                                 ? UiFormatter.probability(stats.shadowHitRate)
                                 : "N/A")
                 .append("（仅SHADOW，禁止计入真实盈亏；小样本不作模型证明）");
-        int observedR900 = Math.max(0, stats.betCount + stats.holdCount + stats.shadowCount);
-        line3.append("\nREAL频率合同：证明后最近")
-                .append(AppConfig.REAL_BET_FREQUENCY_LOOKBACK)
-                .append("期下限=").append(UiFormatter.probability(AppConfig.REAL_BET_HARD_MIN_FREQUENCY))
-                .append("｜目标=").append(UiFormatter.probability(AppConfig.REAL_BET_TARGET_FREQUENCY))
-                .append("｜当前=").append(observedR900 > 0 ? UiFormatter.probability(((double) stats.betCount)/observedR900) : "N/A")
-                .append("｜MODEL_PROVEN=false时只统计不补单、不欠债。");
+        line3.append("\n出手率按最近最多").append(AppConfig.FREQ_WINDOW_SHORT)
+                .append("期有效开奖统计，不含尚未开奖的新期。完整期历覆盖率另验。");
 
         String audit = safeText(getFieldText(stats, "auditSummary"));
         String diagnosis = safeText(getFieldText(stats, "selfDiagnosisSummary"));
@@ -5585,6 +5580,11 @@ public final class MainActivity extends Activity {
         }
 
         StringBuilder sb = new StringBuilder();
+        sb.append(stats.ledgerRead).append("|").append(stats.openTrades).append("|");
+        sb.append(stats.betCount).append("|").append(stats.hitCount).append("|");
+        sb.append(stats.recentDraws).append("|").append(stats.recentReal).append("|");
+        sb.append(stats.freq100).append("|").append(stats.unclassifiedTrades).append("|");
+        sb.append(stats.frozenAll).append("|").append(stats.maxDrawdown).append("|").append(stats.loseStreak).append("|");
         sb.append(getFieldText(stats, "realTradeCount")).append("|");
         sb.append(getFieldText(stats, "realWinCount")).append("|");
         sb.append(getFieldText(stats, "realMissCount")).append("|");

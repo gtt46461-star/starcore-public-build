@@ -490,12 +490,65 @@ public final class AnalysisRequestStoreR36 {
 
     public ClaimResult claimDetailed(
             final AnalysisSingleFlightR36.Request request, final String owner, final long now) {
+        return claimAttemptR24(request,owner,now,false);
+    }
+
+    private static boolean claimableR24(SQLiteDatabase db, AnalysisSingleFlightR36.Request request,
+                                         String owner,long wall) {
+        DurableRow row=readDurableRow(db,request.targetIssue);
+        if(row==null||!request.baseIssue.equals(row.baseIssue)||request.deadlineAt!=row.deadlineAt
+                ||!R36AnalysisLeasePolicyR365.REPAIR_VERSION.equals(row.repairVersion))return false;
+        AnalysisSingleFlightR36.Request stored=read(db,request.targetIssue);
+        if(stored==null||!stored.historyHash.equals(request.historyHash)||!stored.requestHash.equals(request.requestHash)
+                ||stored.generation!=request.generation)return false;
+        boolean drawn=scalarLong(db,"SELECT count(*) FROM "+DbHelper.TABLE_DRAWS+" WHERE issue=?",
+                new String[]{request.targetIssue},-1)!=0;
+        return R36AnalysisLeasePolicyR365.decide(row.status,row.generation,row.requestHash,request.generation,
+                request.requestHash,row.leaseOwner,owner,row.leaseUntil,row.nextAttemptAt,wall,drawn,
+                canonicalExists(db,request.targetIssue))==R36AnalysisLeasePolicyR365.Decision.CLAIM_AVAILABLE;
+    }
+
+    private boolean reserveRecoveryR24(AnalysisSingleFlightR36.Request r,String owner,
+                                        DatabaseCoordinator.TransactionResult<ClaimResult> result) {
+        final long reserve=1250L;
+        long wall=System.currentTimeMillis(),mono=TimeSourceR811.monoNowMs();
+        if(ClaimRecoveryR24.plan(result,R36AnalysisLeasePolicyR365.Decision.CLAIM_AVAILABLE,
+                ClaimRecoveryR24.timely(wall,mono,r.deadlineAt,r.deadlineMonoAt,reserve),
+                wall,mono,r.deadlineAt,r.deadlineMonoAt,reserve,0)!=ClaimRecoveryR24.Next.RETRY_ORIGINAL_ONCE)return false;
+        String key="r24_claim_retry_"+r.targetIssue;
+        String value=r.generation+"|"+r.requestHash;
+        try {
+            try(SQLiteDatabase independent=SQLiteDatabase.openDatabase(store.readable().getPath(),null,
+                    SQLiteDatabase.OPEN_READONLY|SQLiteDatabase.NO_LOCALIZED_COLLATORS)){
+                if(!claimableR24(independent,r,owner,wall))return false;
+            }
+            // CAS under the original coordinator. A crash after consuming this allowance cannot reset it.
+            return Boolean.TRUE.equals(store.coordinatorR36().runAtomicWrite("R366_ANALYSIS_RETRY_RESERVE",db->{
+                long t=System.currentTimeMillis();
+                if(!claimableR24(db,r,owner,t)||!ClaimRecoveryR24.timely(t,TimeSourceR811.monoNowMs(),
+                        r.deadlineAt,r.deadlineMonoAt,reserve))return false;
+                try(Cursor c=db.rawQuery("SELECT state_value FROM app_state WHERE state_key=?",new String[]{key})){
+                    if(c.moveToFirst()&&value.equals(c.getString(0)))return false;
+                }
+                db.execSQL("INSERT OR REPLACE INTO app_state(state_key,state_value,updated_at) VALUES(?,?,?)",
+                        new Object[]{key,value,t});
+                db.execSQL("DELETE FROM app_state WHERE state_key IN (SELECT state_key FROM app_state WHERE "
+                        +"state_key GLOB 'r24_claim_retry_*' AND updated_at<? LIMIT 4)",new Object[]{t-86400000L});
+                return true;
+            },false));
+        }catch(RuntimeException unavailable){return false;}
+    }
+
+    private ClaimResult claimAttemptR24(final AnalysisSingleFlightR36.Request request, final String owner,
+                                        final long now,final boolean recovery) {
         if (request == null || !request.valid() || safe(owner).length() == 0)
             return ClaimResult.denied(
                     R36AnalysisLeasePolicyR365.Decision.STALE_REQUEST,
                     "CLAIM_INPUT_INVALID",
                     0L);
         final long fixedDeadline=fixedDeadlineF01(request.baseIssue,request.targetIssue);
+        if(recovery&&!ClaimRecoveryR24.timely(now,TimeSourceR811.monoNowMs(),fixedDeadline,request.deadlineMonoAt,1250))
+            return ClaimResult.databaseError("R24_RECOVERY_TIME_SPENT");
         final String key =
                 V51ChecksumEngine.sha256(
                         "R366_CLAIM|" + request.targetIssue + '|' + owner + '|' + now);
@@ -602,6 +655,11 @@ public final class AnalysisRequestStoreR36 {
                                                 decision
                                                         == R36AnalysisLeasePolicyR365.Decision
                                                                 .RESUME_SAME_OWNER;
+                                        if(recovery && (decision!=R36AnalysisLeasePolicyR365.Decision.CLAIM_AVAILABLE
+                                                ||!claimableR24(db,request,owner,System.currentTimeMillis())
+                                                ||!ClaimRecoveryR24.timely(System.currentTimeMillis(),TimeSourceR811.monoNowMs(),
+                                                        fixedDeadline,request.deadlineMonoAt,1250)))
+                                            return ClaimResult.denied(decision,"R24_RETRY_FENCE_LOST",0L);
                                         long leaseUntil = R36AnalysisLeasePolicyR365.leaseUntil(now, fixedDeadline);
                                         ContentValues cv = new ContentValues();
                                         cv.put("status", RUNNING);
@@ -678,6 +736,8 @@ public final class AnalysisRequestStoreR36 {
                                 },
                                 null);
         if (!result.success || result.value == null) {
+            if(!recovery && reserveRecoveryR24(request,owner,result))
+                return claimAttemptR24(request,owner,System.currentTimeMillis(),true);
             DatabaseCoordinator.B03CoordinatorSnapshot snapshot =
                     store.coordinatorR36().snapshotB03();
             return ClaimResult.databaseError(

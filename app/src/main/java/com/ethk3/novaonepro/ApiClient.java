@@ -46,6 +46,27 @@ public final class ApiClient {
         String governedOutcome, governedReason;
         Models.ApiResult parsed;
         String parsedBody, parsedSource;
+        private int waitingPayloads;
+        private String waitingIssue, waitingHash;
+
+        // The last provider alone cannot describe a failover round. Count only
+        // fully parsed, freshness-checked and ledger-observed prior draws.
+        void observePriorIssue(String issue, String hash) {
+            if (hash == null || hash.length() != 64 || issue == null || issue.isEmpty()) return;
+            if (waitingPayloads == 0) {
+                waitingIssue = issue;
+                waitingHash = hash;
+            }
+            if (issue.equals(waitingIssue) && hash.equals(waitingHash)) waitingPayloads++;
+        }
+
+        boolean onlyAwaitingNext(String target, long now) {
+            return remaining(now) > 0L && attempts > 0
+                    && attempts == governedAttempts && governedAttempts == waitingPayloads
+                    && "BUSINESS_FAILURE".equals(governedOutcome)
+                    && "AWAITING_NEXT_ISSUE".equals(governedReason)
+                    && TargetIssueResolver.exact(waitingIssue, target).valid;
+        }
 
         LatestRoundR342(long now) {
             deadline = now + AppConfig.HTTP_CONNECT_TIMEOUT_MS + AppConfig.HTTP_READ_TIMEOUT_MS;
@@ -1119,6 +1140,9 @@ public final class ApiClient {
                 String issue="",observedDrawHash=null;
                 try{Models.ApiResult parsed=parseLatestR342(body,source);if(parsed!=null&&parsed.latestDraw!=null){issue=parsed.latestDraw.issue;observedDrawHash=DrawHashR36.sha256V2(parsed.latestDraw);}}catch(Exception invalid){issue="PARSE_UNAVAILABLE";}
                 FetchLedgerR925.payload(ledgerStoreR925,ledgerRequestR925.get(),source,issue,decision.accepted,decision.code,observedDrawHash);
+                LatestRoundR342 current = latestRoundR342.get();
+                if (current != null && !decision.accepted && "AWAITING_NEXT_ISSUE".equals(decision.code))
+                    current.observePriorIssue(issue, observedDrawHash);
                 return decision;
             }
         };

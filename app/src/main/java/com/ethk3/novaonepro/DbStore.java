@@ -11090,71 +11090,69 @@ public final class DbStore {
         return list;
     }
 
+    // Single read snapshot for both the home card and report replica. One database per game.
+    // target_issue is UNIQUE on trades and PRIMARY KEY on the frozen observation table.
+    static final String VALID_SETTLED_R17 =
+            "(settled=1 AND ((result='WIN' AND hit=1) OR (result='MISS' AND hit=0)))";
+    static final String REAL_ROW_R17 = "(action='BET' AND stat_scope='REAL_TRADE' AND TRIM(target_issue)<>'')";
+    static final String REAL_LEDGER_R17 =
+            "SELECT r.*,s.*,w.* FROM (SELECT COUNT(*) AS raw_rows,"
+            + "COUNT(CASE WHEN " + VALID_SETTLED_R17 + " THEN 1 END) AS settled_rows,"
+            + "COUNT(CASE WHEN " + VALID_SETTLED_R17 + " AND hit=1 THEN 1 END) AS wins,"
+            + "COALESCE(SUM(CASE WHEN " + VALID_SETTLED_R17 + " THEN pnl END),0) AS settled_pnl,"
+            + "COUNT(CASE WHEN settled=0 THEN 1 END) AS pending_rows FROM "
+            + DbHelper.TABLE_TRADES + " WHERE " + REAL_ROW_R17
+            + ") r CROSS JOIN (SELECT COUNT(*) AS frozen_all,"
+            + "COUNT(CASE WHEN decision_action='SHADOW' THEN 1 END) AS shadow_only,"
+            + "COUNT(CASE WHEN decision_action='SHADOW' AND settled=1 AND hit_label IN(0,1) THEN 1 END) AS shadow_done,"
+            + "COUNT(CASE WHEN decision_action='SHADOW' AND settled=1 AND hit_label=1 THEN 1 END) AS shadow_win"
+            + " FROM " + DbHelper.TABLE_R35_SHADOW_OBSERVATION
+            + " WHERE game_code=? AND pre_draw_frozen=1) s"
+            + " CROSS JOIN (SELECT COUNT(*) AS window_draws,COUNT(t.target_issue) AS window_real FROM"
+            + " (SELECT issue FROM " + DbHelper.TABLE_DRAWS
+            + " WHERE dirty=0 AND issue<>'' ORDER BY issue DESC LIMIT ?) d LEFT JOIN "
+            + DbHelper.TABLE_TRADES + " t ON t.target_issue=d.issue AND " + REAL_ROW_R17
+            + " AND (settled=0 OR " + VALID_SETTLED_R17 + ")) w";
+
+    static String[] realLedgerArgsR17() {
+        return new String[]{V51Repository.GAME_CODE, Integer.toString(AppConfig.FREQ_WINDOW_SHORT)};
+    }
+
+    static void readLedgerR17(Cursor c, Models.RuntimeStats stats) {
+        if (c == null || !c.moveToFirst()) throw new IllegalStateException("R17_LEDGER_UNAVAILABLE");
+        stats.betCount = c.getInt(1);
+        stats.hitCount = c.getInt(2);
+        stats.pnl = c.getDouble(3);
+        stats.openTrades = c.getInt(4);
+        stats.unclassifiedTrades = c.getInt(0) - stats.committedTrades();
+        stats.frozenAll = c.getInt(5);
+        stats.shadowObservationCount = c.getInt(6);
+        stats.shadowSettledCount = c.getInt(7);
+        stats.shadowHitCount = c.getInt(8);
+        stats.recentDraws = c.getInt(9);
+        stats.recentReal = c.getInt(10);
+        stats.ledgerRead = true;
+        stats.recalc();
+    }
+
     public Models.RuntimeStats getRuntimeStats() {
         Models.RuntimeStats stats = new Models.RuntimeStats();
 
         Cursor c = null;
-
         try {
-            c =
-                    readable()
-                            .rawQuery(
-                                    "SELECT COUNT(*) AS bet_count, SUM(hit) AS hit_count, SUM(pnl)"
-                                        + " AS pnl FROM "
-                                            + DbHelper.TABLE_TRADES
-                                            + " WHERE settled=1 AND action=? AND stat_scope=? AND"
-                                            + " result IN (?,?)",
-                                    new String[] {
-                                        AppConfig.DECISION_BET,
-                                        AppConfig.STAT_SCOPE_REAL_TRADE,
-                                        AppConfig.RESULT_WIN,
-                                        AppConfig.RESULT_MISS
-                                    });
-
-            if (c.moveToFirst()) {
-                stats.betCount = getInt(c, "bet_count");
-                stats.hitCount = getInt(c, "hit_count");
-                stats.pnl = getDouble(c, "pnl");
-            }
+            c = readable().rawQuery(DbStore.REAL_LEDGER_R17, DbStore.realLedgerArgsR17());
+            DbStore.readLedgerR17(c, stats);
         } finally {
             closeCursor(c);
-        }
-
-        try {
-            c =
-                    readable()
-                            .rawQuery(
-                                    "SELECT COUNT(1),"
-                                            + "COALESCE(SUM(CASE WHEN settled=1 THEN 1 ELSE 0 END),0),"
-                                            + "COALESCE(SUM(CASE WHEN settled=1 AND hit_label=1 THEN 1 ELSE 0 END),0)"
-                                            + " FROM "
-                                            + DbHelper.TABLE_R35_SHADOW_OBSERVATION,
-                                    null);
-            if (c.moveToFirst()) {
-                stats.shadowObservationCount = c.getInt(0);
-                stats.shadowSettledCount = c.getInt(1);
-                stats.shadowHitCount = c.getInt(2);
-            }
-        } finally {
-            closeCursor(c);
-            c = null;
         }
 
         stats.holdCount = countDecisionByType(AppConfig.DECISION_HOLD);
         stats.shadowCount = countDecisionByType(AppConfig.DECISION_SHADOW);
 
-        stats.freq100 = calcFrequency(AppConfig.FREQ_WINDOW_SHORT);
         stats.freq500 = calcFrequency(AppConfig.FREQ_WINDOW_MID);
         stats.freq1000 = calcFrequency(AppConfig.FREQ_WINDOW_LONG);
-        stats.frequency = stats.freq100;
         stats.maxDrawdown = calcMaxDrawdown();
         stats.loseStreak = calcLoseStreak();
-
-        stats.openTrades =
-                countTable(
-                        DbHelper.TABLE_TRADES,
-                        "settled=0 AND action=? AND stat_scope=?",
-                        new String[] {AppConfig.DECISION_BET, AppConfig.STAT_SCOPE_REAL_TRADE});
 
         stats.lastBacktestSummary =
                 firstNonEmpty(

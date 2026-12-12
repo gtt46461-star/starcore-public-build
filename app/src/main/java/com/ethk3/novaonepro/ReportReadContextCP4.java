@@ -287,65 +287,20 @@ public final class ReportReadContextCP4 implements java.io.Closeable,ReportTextC
         Models.RuntimeStats stats = new Models.RuntimeStats();
 
         Cursor c = null;
-
         try {
-            c =
-                    select(
-                                    "SELECT COUNT(*) AS bet_count, SUM(hit) AS hit_count, SUM(pnl)"
-                                        + " AS pnl FROM "
-                                            + DbHelper.TABLE_TRADES
-                                            + " WHERE settled=1 AND action=? AND stat_scope=? AND"
-                                            + " result IN (?,?)",
-                                    new String[] {
-                                        AppConfig.DECISION_BET,
-                                        AppConfig.STAT_SCOPE_REAL_TRADE,
-                                        AppConfig.RESULT_WIN,
-                                        AppConfig.RESULT_MISS
-                                    });
-
-            if (c.moveToFirst()) {
-                stats.betCount = getInt(c, "bet_count");
-                stats.hitCount = getInt(c, "hit_count");
-                stats.pnl = getDouble(c, "pnl");
-            }
+            c = select(DbStore.REAL_LEDGER_R17, DbStore.realLedgerArgsR17());
+            DbStore.readLedgerR17(c, stats);
         } finally {
             closeCursor(c);
-        }
-
-        try {
-            c =
-                    select(
-                                    "SELECT COUNT(1),"
-                                            + "COALESCE(SUM(CASE WHEN settled=1 THEN 1 ELSE 0 END),0),"
-                                            + "COALESCE(SUM(CASE WHEN settled=1 AND hit_label=1 THEN 1 ELSE 0 END),0)"
-                                            + " FROM "
-                                            + DbHelper.TABLE_R35_SHADOW_OBSERVATION,
-                                    null);
-            if (c.moveToFirst()) {
-                stats.shadowObservationCount = c.getInt(0);
-                stats.shadowSettledCount = c.getInt(1);
-                stats.shadowHitCount = c.getInt(2);
-            }
-        } finally {
-            closeCursor(c);
-            c = null;
         }
 
         stats.holdCount = countDecisionByType(AppConfig.DECISION_HOLD);
         stats.shadowCount = countDecisionByType(AppConfig.DECISION_SHADOW);
 
-        stats.freq100 = calcFrequency(AppConfig.FREQ_WINDOW_SHORT);
         stats.freq500 = calcFrequency(AppConfig.FREQ_WINDOW_MID);
         stats.freq1000 = calcFrequency(AppConfig.FREQ_WINDOW_LONG);
-        stats.frequency = stats.freq100;
         stats.maxDrawdown = calcMaxDrawdown();
         stats.loseStreak = calcLoseStreak();
-
-        stats.openTrades =
-                countTable(
-                        DbHelper.TABLE_TRADES,
-                        "settled=0 AND action=? AND stat_scope=?",
-                        new String[] {AppConfig.DECISION_BET, AppConfig.STAT_SCOPE_REAL_TRADE});
 
         stats.lastBacktestSummary =
                 firstNonEmpty(
