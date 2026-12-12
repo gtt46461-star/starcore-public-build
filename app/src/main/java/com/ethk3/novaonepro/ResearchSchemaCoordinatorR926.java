@@ -27,13 +27,31 @@ public final class ResearchSchemaCoordinatorR926 {
         if(owner==null)throw new IllegalArgumentException("R31_PLATFORM_SCHEMA_OWNER_REQUIRED");
         SQLiteDatabase readable=owner.readable();
         if(ResearchPlatformStoreR929.schemaReadyReadOnlyR31(readable))return;
-        owner.runAtomicWriteOrThrowF01(DatabaseCoordinator.WriteContext.of(
-                DatabaseCoordinator.WriteClass.MIGRATION,"R929_PLATFORM_SCHEMA"),db->{
-            SchemaDomainCoordinatorR926.migrateR31PlatformPrerequisites(db);
-            ResearchPlatformStoreR929.requireSchemaReadOnlyR31(db);
-            return Boolean.TRUE;
-        });
+        // Resolve the cold runtime class outside the migration's writer budget.
+        // The coordinator still checks the fence again under the lock.
+        com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.checkThreadFence(readable);
+        for(int attempt=0;attempt<2;attempt++){
+            try{
+                owner.runAtomicWriteOrThrowF01(DatabaseCoordinator.WriteContext.of(
+                        DatabaseCoordinator.WriteClass.MIGRATION,"R929_PLATFORM_SCHEMA"),db->{
+                    SchemaDomainCoordinatorR926.migrateR31PlatformPrerequisites(db);
+                    ResearchPlatformStoreR929.requireSchemaReadOnlyR31(db);
+                    return Boolean.TRUE;
+                });
+                break;
+            }catch(DatabaseCoordinator.WriteRejectedR31 failure){
+                if(attempt!=0||!retryColdAdmissionR24(failure)||Thread.currentThread().isInterrupted()
+                        ||readable.inTransaction())throw failure;
+                if(ResearchPlatformStoreR929.schemaReadyReadOnlyR31(readable))break;
+            }
+        }
         ResearchPlatformStoreR929.requireSchemaReadOnlyR31(readable);
+    }
+
+    static boolean retryColdAdmissionR24(DatabaseCoordinator.WriteRejectedR31 failure){
+        return "R929_PLATFORM_SCHEMA".equals(failure.operation)&&"BEFORE_SQL".equals(failure.phase)
+                &&"TEMP_TIMEOUT".equals(failure.category)
+                &&failure.commitOutcome==DatabaseCoordinator.CommitOutcome.ROLLED_BACK;
     }
 
     /** Result belongs to this invocation, even if another writer finishes before it returns. */

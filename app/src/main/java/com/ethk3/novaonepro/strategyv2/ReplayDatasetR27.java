@@ -20,6 +20,7 @@ public final class ReplayDatasetR27 {
     public final int[] segmentStart;
     public final String datasetHash;
     public final int rejectedRows;
+    public final CausalRowsR24 causal;
     public static final String READER_ABI_R31="R31_REPLAY_KNOWLEDGE_READER_1", CALENDAR_ABI_R31="SU1_2020_UTC_1440_1";
     public static final int ORIGINAL_MAGIC_R31=0x52333144,MAX_ORIGINAL_BYTES_R31=1048576;
     public final long[] openTimeR31,knownAtR31;
@@ -58,6 +59,7 @@ public final class ReplayDatasetR27 {
         for(int i=0;i<t;i++){if((i&63)==0)ExecutionBudgetR26.poll();legacy&=!recorded[i];identity.append('|').append(issues[i]).append(':').append(ordinals[i]).append(':').append(opened[i]).append(':').append(known[i]).append(':').append(reader[i]).append(':').append(scope[i]).append(':').append(recorded[i]);}
         legacyIdentityR31=legacy;provenanceHashR31=StatsR27.sha256(identity.toString());
         String original=hash(issues,draws,segment);datasetHash=legacy?original:StatsR27.sha256("R31_REPLAY_DATASET_V3|"+original+"|"+provenanceHashR31);
+        causal=new CausalRowsR24(this);
     }
 
     public int size() { return draws.length; }

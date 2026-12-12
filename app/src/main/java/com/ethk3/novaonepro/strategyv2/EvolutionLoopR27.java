@@ -195,6 +195,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     void stepDataset() {
         startedAt = clock.now(); genStats.clear(); pending = new ArrayList<>(); pendingConfirmation = null; confirmationDispatched = false;
         genStats.put("datasetHash", ctx.data.datasetHash); genStats.put("split", ctx.split.describe());
+        if(ctx.cache.readbackR24()!=null)genStats.put("consumedInputR24",ctx.cache.readbackR24());
     }
 
     IdeaFamilyR27.Context ideaContext() {

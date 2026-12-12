@@ -32,7 +32,7 @@ public final class ResearchInputPinR30R1 {
     public static String validRunSql(String alias){ResearchSourceJournalR31.alias(alias);return "NOT EXISTS(SELECT 1 FROM r30r1_research_measure invalid WHERE invalid.run_id="+alias+".run_id AND invalid.kind='INPUT_INVALIDATION') AND NOT ("+ResearchSourceJournalR31.affectedSql(alias)+")";}
     public static boolean runValid(SQLiteDatabase db,String run){requireReady(db);try(Cursor q=db.rawQuery("SELECT r.status,r.contract_hash,"+ResearchSourceJournalR31.deleteTouchesSql("r")+" FROM r30r1_analysis_run r WHERE r.run_id=? AND ("+validRunSql("r")+") LIMIT 1",new String[]{run})){if(!q.moveToFirst())return false;return !STATUS.equals(q.getString(0))||q.getInt(2)==0||originalRecoveryValid(db,run,q.getString(1));}}
     public static void requireRun(SQLiteDatabase db,String run){if(!runValid(db,run))throw new ResearchStoreR30R1.StaleResearch();}
-    public enum LoadState { READY, BAD_IDENTITY, PIN_NOT_FOUND, SOURCE_INVALIDATED, ORIGINAL_PROOF_UNAVAILABLE, REVISION_CHANGED }
+    public enum LoadState { READY, BAD_IDENTITY, PIN_NOT_FOUND, SOURCE_INVALIDATED, ORIGINAL_PROOF_UNAVAILABLE, REVISION_CHANGED, PIN_BYTES_INVALID, PIN_QUERY_FAILED, PIN_SCHEMA_PENDING }
 
     public static final class LoadResult {
         public final LoadState state;
@@ -89,6 +89,21 @@ public final class ResearchInputPinR30R1 {
     }
 
     public static LoadResult loadCurrentResult(SQLiteDatabase db,String hash) {
+        try { return exactResultR24(db,hash); }
+        catch(com.ethk3.novaonepro.DatabaseCoordinator.SchemaPendingR31 e){
+            return new LoadResult(LoadState.PIN_SCHEMA_PENDING,null);
+        } catch(android.database.sqlite.SQLiteException e){
+            if(Thread.currentThread().isInterrupted())throw e;
+            return new LoadResult(LoadState.PIN_QUERY_FAILED,null);
+        } catch(IllegalArgumentException|IllegalStateException e){
+            if(Thread.currentThread().isInterrupted())throw e;
+            String why=String.valueOf(e.getMessage());
+            if(why.startsWith("PIN_")||why.startsWith("R31_REPLAY_")||why.startsWith("R27_JSON"))
+                return new LoadResult(LoadState.PIN_BYTES_INVALID,null);
+            throw e;
+        }
+    }
+    private static LoadResult exactResultR24(SQLiteDatabase db,String hash){
         LoadState state=currentSourceState(db,hash);
         if(state!=LoadState.READY)return new LoadResult(state,null);
         Pin pin=load(db,hash);
@@ -99,7 +114,12 @@ public final class ResearchInputPinR30R1 {
     }
 
     public static Pin loadCurrent(SQLiteDatabase db,String hash) {
-        return loadCurrentResult(db,hash).pin;
+        LoadResult result=loadCurrentResult(db,hash);
+        // Never allow a query/decode failure to take the "no existing pin" write path.
+        if(result.state==LoadState.PIN_QUERY_FAILED||result.state==LoadState.PIN_BYTES_INVALID
+                ||result.state==LoadState.PIN_SCHEMA_PENDING)
+            throw new IllegalStateException("R24_REPLAY_"+result.state.name());
+        return result.pin;
     }
     /** Recovery only accepts the original persisted pin and its original publication clock. */
     static void requirePinned(SQLiteDatabase db,Pin pin) {

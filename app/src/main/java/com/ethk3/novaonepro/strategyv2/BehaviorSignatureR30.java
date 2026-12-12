@@ -31,9 +31,10 @@ public final class BehaviorSignatureR30 {
     public static Probes probes(ReplayDatasetR27 data, SplitR27 split) {
         int step = Math.max(1, split.trainSize() / PROBES);
         int[] rows = new int[PROBES]; int count = 0;
-        StringBuilder identity = new StringBuilder(data.datasetHash).append('|').append(split.trainFrom).append(':').append(split.trainTo).append('|');
+        String cohort=split.trainTo>0?data.causal.cohort(split.trainTo,Long.MAX_VALUE):"NO_TRAIN";
+        StringBuilder identity = new StringBuilder(cohort).append('|').append(split.trainFrom).append(':').append(split.trainTo).append('|');
         for (int t = split.trainFrom; t < split.trainTo && count < PROBES; t++) {
-            if (Math.floorMod(data.ordinals[t], (long)step) != 0) continue;
+            if (!data.causal.label(t)||Math.floorMod(data.ordinals[t], (long)step) != 0) continue;
             rows[count++] = t; identity.append(data.ordinals[t]).append(',');
         }
         return new Probes(data.datasetHash, StatsR27.sha256(identity.toString()), java.util.Arrays.copyOf(rows, count));

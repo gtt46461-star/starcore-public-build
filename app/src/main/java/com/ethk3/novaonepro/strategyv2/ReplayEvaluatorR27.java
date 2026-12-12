@@ -118,6 +118,9 @@ public final class ReplayEvaluatorR27 {
         try(PolicyAstR27.ScopedScoresR31 input=PolicyAstR27.ScopedScoresR31.legacy(scores)){return fitTemperatureScopedR31(spec,input,labels,trainFrom,trainTo);}
     }
     static double fitTemperatureScopedR31(PolicySpecR27 spec,PolicyAstR27.ScoreInputR31 scores,int[][] labels,int trainFrom,int trainTo){
+        return fitTemperatureScopedR31(spec,scores,labels,trainFrom,trainTo,null);
+    }
+    static double fitTemperatureScopedR31(PolicySpecR27 spec,PolicyAstR27.ScoreInputR31 scores,int[][] labels,int trainFrom,int trainTo,ReplayDatasetR27 source){
         checkEvolutionRangeR30(trainTo);
         if(SetIntersectionPolicyR30.exact(spec))return 1;
         if (!spec.fitTemperature) return spec.temperature;
@@ -126,6 +129,7 @@ public final class ReplayEvaluatorR27 {
             double tau = spec.temperature * mult, loss = 0; int n = 0;
             for (int t = trainFrom; t < trainTo; t++) {
                 if((t&127)==0)CooperativeContinuationR26.poll();
+                if (source!=null&&!source.causal.label(t))continue;
                 if (!standardizeScopedR31(scores, t, z)) continue;
                 softmax(z, tau, null, p);
                 loss -= Math.log(Math.max(1e-12, p[labels[t][spec.position - 1] - 1])); n++;
@@ -184,6 +188,13 @@ public final class ReplayEvaluatorR27 {
         SelectorStateR31 selector=new SelectorStateR31(spec);
         for (int t = 0; t < to; t++) {
             if((t&31)==0)CooperativeContinuationR26.poll();
+            if(data.causal.reset(t)) {
+                selector.filled=0;
+                selector.head=0;
+                Arrays.fill(tr.bias,0);
+            }
+            // No scoring or model/selector updates from unavailable outcomes.
+            if(!data.causal.label(t))continue;
             if (!standardizeScopedR31(scores, t, z)) continue;
             if(SetIntersectionPolicyR30.exact(spec))scores.copyRow(t,p);else softmax(z, temperature, tr.bias, p);
             int y = labels[t][tp] - 1;
@@ -206,6 +217,7 @@ public final class ReplayEvaluatorR27 {
                 if (t == to - 1) System.arraycopy(p, 0, tr.lastProbs, 0, 10);
                 }
             }
+            if(data.causal.placeholder(t))continue;
             // Online update: identical in every segment and in live operation (registered rule).
             for (int k = 0; k < 10; k++) tr.bias[k] = tr.bias[k] * (1 - spec.forget) + spec.lr * ((k == y ? 1 : 0) - p[k]);
         }

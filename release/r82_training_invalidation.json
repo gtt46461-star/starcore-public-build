@@ -1644,12 +1644,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "46669a19011c0a9f76b29bf3ae384a245dfa51609b61c8739cee5e2569f1a280",
+      "after_sha256": "01d75922eb34d7a54082757f3efb6942e77cc142e20ec3b352ccbea23ecad717",
       "before_role": "NUMERIC",
       "before_sha256": "500dc743e129386c416e1759c60799224fad69091080b960dd6b50aa015f5572",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchSchemaCoordinatorR926.java",
-      "rationale": "Require bounded rolling startup reconciliation. Count resident learning bytes inside existing mutations and page the legacy state with exact cursor and pins, eliminating a lifetime scan in the write path without dropping original evidence.",
-      "reviewer": "STARCORE R34.3-173 construction correction R343-026"
+      "rationale": "REV24 W05 Segment streams at unavailable observations, bind legal probe windows, read back pin and cursor, retry only rolled-back cold admission",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -2985,12 +2985,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "75785f6e587754212da8d00c49f5608aae2d8aedd29a305a597eaf9f4ecff1d6",
+      "after_sha256": "fc5555842ef188397795202ae66d0e8b9cd4268636698a92a5df71686cece7ea",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BehaviorSignatureR30.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W05 Segment streams at unavailable observations, bind legal probe windows, read back pin and cursor, retry only rolled-back cold admission",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -3180,6 +3180,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CapabilityServiceR26.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "cbe8e5fcc397e215fbc553c448912b14f85d5d4af1a9c3cf2234fd7b3f947b50",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CausalRowsR24.java",
+      "rationale": "REV24 W05 Segment streams at unavailable observations, bind legal probe windows, read back pin and cursor, retry only rolled-back cold admission",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -3669,12 +3678,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "32e4126ee1a28c2178d09a1fdf81c041ece08390b4b4e1dbeecd6b0a080fb886",
+      "after_sha256": "c154f5bc31becfa1173bb7ab74588e85bac2d110d617e8a0169bd420458a8e51",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvalContextR27.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W05 Segment streams at unavailable observations, bind legal probe windows, read back pin and cursor, retry only rolled-back cold admission",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -3750,12 +3759,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "29902f5db814e350e8030d059bd381f23f909718043a7bf819de1b6fb2b77316",
+      "after_sha256": "a01cbce6ab97a0f92431eafc44a3ac954bc271aec340087dd5732117bc4ea0cc",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "Allocate at most two independent typed-rule descendants in the existing birth budget and feed them to the original gate and receipt path. R344-037 retain generation-local family and expert invocation counts in the existing cursor.",
-      "reviewer": "STARCORE B08 REV4"
+      "rationale": "REV24 W05 Segment streams at unavailable observations, bind legal probe windows, read back pin and cursor, retry only rolled-back cold admission",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -3993,12 +4002,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d5cde031fa83ab12752acb1ac9f66aa0609505132ceda4b1bcc89bc525c30ad5",
+      "after_sha256": "cfc3f95e9f6d7e24d197660fe5e2bafe2e618c5671e86df78cca4eacc572472c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FeatureCacheR27.java",
-      "rationale": "R344-024 reuses only immutable finite-lag rows inside a verified rolling overlap. Prefix-dependent family outputs continue to rebuild, preserving numerical semantics.",
-      "reviewer": "STARCORE B04 REV4"
+      "rationale": "REV24 W05 Segment streams at unavailable observations, bind legal probe windows, read back pin and cursor, retry only rolled-back cold admission",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -5568,30 +5577,39 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ce41c1b4289afb393303f05ed947d3609f0510a6ba8d1d005560773a0f6fcbe9",
+      "after_sha256": "14e2a6dc429c5a6f49be5f7bd4572be0d1ca77744bf0156b5e4e3c2a04016909",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayDatasetR27.java",
-      "rationale": "Distinguish truly recorded first-seen inputs from imported or inferred visibility at the production cutoff.",
-      "reviewer": "R34.1 B07 original optimizer and feedback path review"
+      "rationale": "REV24 W05 Segment streams at unavailable observations, bind legal probe windows, read back pin and cursor, retry only rolled-back cold admission",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6f9484a5f9ba76eab1cd6a46295728cd7231bd41efe1c00416ed87c3dde0db24",
+      "after_sha256": "9616e6fd99f08635cd2eac574b083dd9854d4394564f49d27c69b75d6a9fd937",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayEvaluatorR27.java",
-      "rationale": "Expose bounded TRAIN probe probabilities from the same causal selector and scoring loop instead of an independent approximation.",
-      "reviewer": "R34.1 B06 implementation review"
+      "rationale": "REV24 W05 Segment streams at unavailable observations, bind legal probe windows, read back pin and cursor, retry only rolled-back cold admission",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "eb0797818a7d1279b5d5f5d3d58fe825ad1ee25d03251bb983f66bf0e6595a11",
+      "after_sha256": "58ff2b8ea4ed27a5a89425fdff4b74a7c7b553c5c5169e548ced34dff52e7c19",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayKnowledgeStoreR31.java",
-      "rationale": "Restore a pinned dataset through the live claim using its original recorded time and exact publication mode. Verify the projected bytes, fence and source on receipt replay; rematerialize a displaced row against the durable commit order, preserving historical evidence.",
-      "reviewer": "Codex R33.5 vivo field repair"
+      "rationale": "REV24 W05 Segment streams at unavailable observations, bind legal probe windows, read back pin and cursor, retry only rolled-back cold admission",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "614a3da68e892b56f05d4a968747eef22ec7a53012499556c548d71ad4f57fbe",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayPinReadbackR24.java",
+      "rationale": "REV24 W05 Segment streams at unavailable observations, bind legal probe windows, read back pin and cursor, retry only rolled-back cold admission",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -5892,12 +5910,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "67ad6b9c53f5aa0b66cad36b0bd1a8e0191732f89468fcdacb7c377ee8751cf3",
+      "after_sha256": "984a9e892a7e532857c998ba641b94d19e0c74518345d9ec8a3156e2dbfd8182",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputPinR30R1.java",
-      "rationale": "Check pinned dataset invalidation and identity before allocating the exact immutable replay artifact, with current revision validation on returned inputs. R344-026/027 verify exact immutable pin source, revision, original clock and metadata identity without flattening failures.",
-      "reviewer": "STARCORE B05 REV4"
+      "rationale": "REV24 W05 Segment streams at unavailable observations, bind legal probe windows, read back pin and cursor, retry only rolled-back cold admission",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "PRESENTATION",
@@ -6135,12 +6153,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7c801017f745029b219fe9864da625f381e5cc684448285000182ef8ff313c26",
+      "after_sha256": "63fb95ed533f3756dc86d53364d296e2297cbfa73876cd4f69c9b4fdaebdd3d2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "R344-024 checks source, ABI and PIT identity before sharing incremental feature state and closes revoked cache ownership. R344-026/027 retain the active cursor, resume from its exact frozen replay input and reopen the exact fenced projection before exposing it to generation.",
-      "reviewer": "STARCORE B05 REV4"
+      "rationale": "REV24 W05 Segment streams at unavailable observations, bind legal probe windows, read back pin and cursor, retry only rolled-back cold admission",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7016,7 +7034,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "92029e2fdabd072e1816a99dec472b24377adac8a0fc81da7f26ac7ecbbb6ea9",
+  "current_controlled_roles_sha256": "3cef9d17174a4aa6a3c510370dbe280b1162eb25e73601e11d88691508a653ac",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -10564,11 +10582,23 @@
       "rationale": "REV24 W05 Verify independent checkpoint copies and restart scans, trace executable R908 outputs and prevent retired reseeding",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CausalRowsR24.java",
+      "rationale": "REV24 W05 Segment streams at unavailable observations, bind legal probe windows, read back pin and cursor, retry only rolled-back cold admission",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayPinReadbackR24.java",
+      "rationale": "REV24 W05 Segment streams at unavailable observations, bind legal probe windows, read back pin and cursor, retry only rolled-back cold admission",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "41ee6fe4a4b5d2d2a4e112d43ede112c0091c55191c6ab4fb9f5575b8b44f58f",
+  "reviewed_input_provenance_sha256": "0a6253f8e3cdbe43b00d391f60c687a829227f76020248b783036bef7878ab66",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

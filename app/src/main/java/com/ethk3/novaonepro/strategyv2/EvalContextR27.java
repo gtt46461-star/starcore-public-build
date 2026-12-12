@@ -59,7 +59,7 @@ public final class EvalContextR27 implements AutoCloseable {
     public void trimUnusedScoresR31(){synchronized(scoreMemo){trimScoresR31(0);}synchronized(failureMemo){failureMemo.clear();}}
     static int trimRegisteredScoresR31(MemoryBudgetR31 memory){java.util.List<EvalContextR27> contexts;synchronized(REGISTERED_R31){contexts=new java.util.ArrayList<>(REGISTERED_R31.keySet());}int trimmed=0;for(EvalContextR27 context:contexts)if(context.cache.memoryBudgetR31()==memory){context.trimUnusedScoresR31();trimmed++;}return trimmed;}
     @Override public void close(){synchronized(scoreMemo){closedR31=true;trimScoresR31(0);}synchronized(failureMemo){failureMemo.clear();}REGISTERED_R31.remove(this);}
-    public double temperature(PolicySpecR27 s) { try(PolicyAstR27.ScopedScoresR31 scores=borrowScoresR31(s)){return ReplayEvaluatorR27.fitTemperatureScopedR31(s,scores,labels,split.trainFrom,split.trainTo);} }
+    public double temperature(PolicySpecR27 s) { try(PolicyAstR27.ScopedScoresR31 scores=borrowScoresR31(s)){return ReplayEvaluatorR27.fitTemperatureScopedR31(s,scores,labels,split.trainFrom,split.trainTo,data);} }
 
     public FailureProfileR30 failureProfile(PolicySpecR27 s) {
         String key = s.policyHash(); // this context owns one immutable dataset, split and label view
@@ -86,7 +86,7 @@ public final class EvalContextR27 implements AutoCloseable {
         try(PolicyAstR27.ScopedScoresR31 sc=borrowScoresR31(s)){
         double[] z = new double[10], p = new double[10]; double loss = 0; int n = 0;
         for (int t = split.trainFrom; t < split.trainTo; t++) {
-            if (!ReplayEvaluatorR27.standardizeScopedR31(sc, t, z)) continue;
+            if (!data.causal.label(t)||!ReplayEvaluatorR27.standardizeScopedR31(sc, t, z)) continue;
             ReplayEvaluatorR27.softmax(z, tau, null, p);
             loss -= Math.log(Math.max(1e-12, p[labels[t][s.position - 1] - 1])); n++;
         }

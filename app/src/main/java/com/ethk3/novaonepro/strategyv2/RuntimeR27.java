@@ -280,7 +280,7 @@ public final class RuntimeR27 implements AutoCloseable {
                     try {
                         ModelSurfaceStoreR30.bindHistorical(w.ro,recovered);
                         publishRecoveredReplayKnowledgeR31(w,pin,"RECOVERED_COMMITTED_PIN");
-                        publishDatasetInputR335(recovered);
+                        publishDatasetInputR335(w,recovered,pin.revision);
                         com.ethk3.novaonepro.DatabaseCoordinator.replayDatasetUnavailableR341(admissionHead);
                         published=true;
                         return ResearchPoolR27.Outcome.progress(1,pin.data.ordinals[pin.data.size()-1]);
@@ -351,7 +351,7 @@ public final class RuntimeR27 implements AutoCloseable {
                     publishRecoveredReplayKnowledgeR31(w,pinned,"RESTORED_PUBLISHED_DATASET");
                     ResearchWriteQueueR27.Batch retired=new ResearchWriteQueueR27.Batch();build.retire(retired);
                     submitReplayDataset(w,DatabaseCoordinator.ReplayDatasetPhaseR344.REUSED_PIN_RETIREMENT,retired,HashingSU1.text(build.raw));
-                    publishDatasetInputR335(c);
+                    publishDatasetInputR335(w,c,pinned.revision);
                     com.ethk3.novaonepro.DatabaseCoordinator.replayDatasetUnavailableR341(latest);
                     published=true;
                     return ResearchPoolR27.Outcome.progress(1,d.ordinals[d.size()-1]);
@@ -364,7 +364,7 @@ public final class RuntimeR27 implements AutoCloseable {
                     ReplayKnowledgeStoreR31.appendR31(b,d,capturedRevision,"NEW_INPUT_PINNED",System.currentTimeMillis());
                     submitReplayDataset(w,DatabaseCoordinator.ReplayDatasetPhaseR344.PUBLICATION,b,d.datasetHash+"|sourceRevision="+capturedRevision);
                 }
-                publishDatasetInputR335(c);
+                publishDatasetInputR335(w,c,capturedRevision);
                 published=true;
                 return ResearchPoolR27.Outcome.progress(1, d.ordinals[d.size() - 1]);
             }finally{if(!published)c.close();}
@@ -417,7 +417,15 @@ public final class RuntimeR27 implements AutoCloseable {
         public String phase(){return "VERIFY_PERSISTED_INPUT";}public String commitOutcomeName(){return "NOT_SUBMITTED";}
     }
 
-    private synchronized void publishDatasetInputR335(FeatureCacheR27 cache) {
+    private void publishDatasetInputR335(ResearchPoolR27.Worker worker,FeatureCacheR27 cache,long revision) {
+        cache.attachReadbackR24(ReplayPinReadbackR24.verify(worker.ro,cache.data,revision));
+        RuntimeCoordinatorR26.Claim current=RuntimeCoordinatorR26.currentClaimR30();
+        if(current==null||worker.cancelled())throw new java.util.concurrent.CancellationException("R24_DATASET_LEASE");
+        RuntimeCoordinatorR26.requireFence(worker.ro,current);
+        installDatasetInputR24(cache);
+        pool.wake("r27-evolution");
+    }
+    private synchronized void installDatasetInputR24(FeatureCacheR27 cache) {
         if (evoCache == null) {
             evoData = cache.data;
             evoCache = cache;
@@ -439,6 +447,9 @@ public final class RuntimeR27 implements AutoCloseable {
             restored = featureCacheR31(pin.data, 48);
             try {
                 ModelSurfaceStoreR30.bindHistorical(read, restored);
+                // A newer dataset can own the display projection. Never issue a dataset
+                // publication under the evolution owner's lease.
+                restored.attachReadbackR24(ReplayPinReadbackR24.verify(read,pin.data,pin.revision,false));
             } catch (RuntimeException | Error failure) {
                 restored.close();
                 throw failure;
@@ -494,6 +505,8 @@ public final class RuntimeR27 implements AutoCloseable {
             // Never expose a learner draft or a newly rebound dataset before its artifact transaction succeeds.
             final FeatureCacheR27 selectedCache=loop.step==1&&pendingCache!=null?pendingCache:evoCache;
             final ReplayDatasetR27 selectedData=selectedCache.data;
+            if(selectedCache.readbackR24()==null)
+                return waitingForExactPinR344(selectedData.datasetHash,"PIN_READBACK_REQUIRED");
             if(loop.context().cache!=selectedCache)loop.rebind(selectedCache);
             ConfirmReadStoreR30.restore(w.ro,loop.ledger());
             loop.executor=null;loop.serialWhile=()->pool.narrow(System.currentTimeMillis());loop.leafWeight=leafWeights();loop.derivedLeaves=derived;
@@ -555,6 +568,10 @@ public final class RuntimeR27 implements AutoCloseable {
                 publication.verifyPrepared(w.ro); // Hash/codec verification stays outside the writer.
                 submit(w,"EVOLUTION_STEP_"+EvolutionLoopR27.STEPS[stepBefore],publication.publicationBatch(),false,publication.id);
             }catch(RuntimeException stale){boolean benign=false;for(Throwable cause=stale;cause!=null&&cause.getCause()!=cause;cause=cause.getCause())if(cause instanceof ResearchStoreR30R1.StaleResearch)benign=true;if(benign)return ResearchPoolR27.Outcome.idle("NO_NEW_EVENT:RESEARCH_SOURCE_RETRY",(long)committed.generation*10+committed.step,-1);throw stale;}
+            EvolutionPublicationStoreR31.CursorState consumed=EvolutionPublicationStoreR31.CursorState.capture(w.ro,LOOP);
+            if(!consumed.exists||!consumed.dataset.equals(selectedData.datasetHash)
+                    ||consumed.step!=loop.step||consumed.generation!=loop.generation)
+                throw new DatasetPublicationIntegrityR31("EVOLUTION_CONSUMER_READBACK_MISMATCH");
             if(preservedLegacy!=null&&preservedLegacy.equals(recoveredLegacyCursor))recoveredLegacyCursor=null;
             synchronized(RuntimeR27.this){evoData=selectedData;evoCache=selectedCache;evo=loop;if(pendingCache==selectedCache){pendingCache=null;pendingData=null;}}
             if (stepBefore == 9) refreshObservers(w, loop);
@@ -812,7 +829,11 @@ public final class RuntimeR27 implements AutoCloseable {
         // Read the bounded source snapshot before reusing a stream: a backfill or correction can change
         // an older row without adding a new head. Incremental numerical state is reused only for an exact prefix.
         ReplayDatasetR27 fresh = StoreR27.loadDataset(w.ro, DATASET_ROWS);
-        if (fresh.size() == 0 || fresh.ordinals[fresh.size() - 1] != latestOrd) return null;
+        if (fresh.size() == 0 || fresh.rejectedRows!=0 || fresh.ordinals[fresh.size() - 1] != latestOrd) return null;
+        int head=fresh.size()-1;
+        if(!fresh.recordedDrawKnownByR341(head,System.currentTimeMillis())
+                ||sourceRevision!=SchemaR27.liveSourceRevision(w.ro)
+                ||sourceSchema!=SchemaR27.liveSourceSchemaVersion(w.ro))return null;
         final String abi=operatorAbiHash;
         final String sourceKey=abi+"|"+sourceSchema+"|";
         final String preparedKey=sourceKey+sourceRevision+"|"+fresh.datasetHash+"|"+latestOrd;
@@ -838,10 +859,16 @@ public final class RuntimeR27 implements AutoCloseable {
         ReplayDatasetR27 withSlot = fresh.append(new ReplayDatasetR27.Row("PLACEHOLDER", latestOrd + 1, new int[] {1, 2, 3, 4, 5, 6, 7, 8, 9, 10}));
         FeatureCacheR27 c = featureCacheR31(withSlot,64);
         try{
-            if (prefix && previousCache != null) c.extendFromForLiveR31(previousCache);
+            if(prefix&&previousCache!=null&&previousData.size()>0
+                    &&withSlot.causal.feedsNext(previousData.size()-1)==previousCache.data.causal.feedsNext(previousData.size()-1))
+                c.extendFromForLiveR31(previousCache);
             if(offset>0 && abi!=null && previousCache!=null)
                 c.bindRollingLeavesR344(previousCache,offset,previousData.size()-offset);
             c.recordLiveComparisonR344(offset,System.nanoTime()-comparedAt);
+            if(sourceRevision!=SchemaR27.liveSourceRevision(w.ro)
+                    ||sourceSchema!=SchemaR27.liveSourceSchemaVersion(w.ro)){
+                c.close();return null;
+            }
             synchronized(this){
                 if(liveData!=previousData||liveCache!=previousCache||!java.util.Objects.equals(abi,operatorAbiHash))
                     throw new java.util.concurrent.CancellationException("R31_STALE_LIVE_CACHE_PREPARATION");
