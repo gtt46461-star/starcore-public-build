@@ -165,9 +165,25 @@ public final class ModernSeedFactoryCP12 {
   need(changes(db)==1,"SEED_MATERIAL_CAS");return "SEEDS_TYPED_MATERIALIZED:"+done.after.row+"/"+TOTAL;
  }
  /** Invoked only by the existing Director IMPORT slot. IO/AST/compiler run outside writer. */
+ static boolean retryableTurnR24(DatabaseCoordinator.WriteRejectedR31 rejected){
+  return rejected.commitOutcome==DatabaseCoordinator.CommitOutcome.ROLLED_BACK
+     &&("TEMP_TIMEOUT".equals(rejected.category)||"RESOURCE_QUEUE".equals(rejected.category))
+     &&("ADMISSION".equals(rejected.phase)||"BEFORE_SQL".equals(rejected.phase));
+ }
  public static String maintain(DbStore store,long deadlineNs){
+  try{return advanceOneR24(store,deadlineNs);}
+  catch(DatabaseCoordinator.WriteRejectedR31 rejected){
+   // Only an explicitly rolled back pre-SQL attempt can yield here. The next
+   // owner rereads the committed prefix, wheel and action. Never replay an
+   // unknown transaction or report a successful page without the cursor.
+   if(!retryableTurnR24(rejected))throw rejected;
+   return "SEEDS_YIELD_"+rejected.category+'|'+rejected.operation+'|'+rejected.phase;
+  }
+ }
+ private static String advanceOneR24(DbStore store,long deadlineNs){
   need(store!=null&&!store.readable().inTransaction(),"SEED_MAINTAIN_INPUT");
   if(RealtimePressureGateR811.hasActiveCriticalWork()||SettlementExecutionGateR819.isActive())return "YIELD_P0_PRESSURE";
+  if(System.nanoTime()>=deadlineNs)return "SEEDS_YIELD_TIME_BUDGET";
   if(!AtomCatalogImportCP12.completeCP12(store.readable()))return AtomCatalogImportCP12.drainOneCP12(store,deadlineNs);
   SQLiteDatabase db=store.readable();Checkpoint before=readCheckpoint(db);
   if(before==null){Boolean ok=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("CP12_MOLECULE_CHECKPOINT_INIT",tx->{initializeCheckpoint(tx);return true;});if(!Boolean.TRUE.equals(ok))throw new IllegalStateException("SEED_CHECKPOINT_INIT_COMMIT_FAILED");return "SEEDS_CHECKPOINT_INITIALIZED";}

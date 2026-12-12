@@ -178,6 +178,7 @@ public final class ModernFamilyFactoryCP12 {
 
  public static String maintain(DbStore store,long deadlineNs){
   need(store!=null&&!store.readable().inTransaction(),"FAMILY_MAINTAIN_INPUT");if(RealtimePressureGateR811.hasActiveCriticalWork()||SettlementExecutionGateR819.isActive())return "YIELD_P0_PRESSURE";
+  if(System.nanoTime()>=deadlineNs)return "FAMILY_YIELD_TIME_BUDGET";
   // Use one original IMPORT subturn, never the realtime or settlement budget.
   String streamed=RuleDirectorR24.turn(store,deadlineNs);
   if(streamed!=null)return streamed;
@@ -291,14 +292,17 @@ public final class ModernFamilyFactoryCP12 {
  private static String register(DbStore store,Proposal p,CandidateAstR952.Family family,int variant,String sourceIssue,String target,long deadlineNs){
   final String evidence=evidenceR344(family,p.sourceHash,p.ast.structuralHash),action=V51ChecksumEngine.sha256("CP12_FAMILY_ACTION|"+evidence),finding=V51ChecksumEngine.sha256("CP12_FAMILY_FINDING|"+evidence),candidate=candidateR344(p.ast);
   final boolean[] proposedNow={false};
-  String intent=store.coordinatorForResearchR952().runAtomicWrite("CP12_FAMILY_PROPOSAL",db->{
-   if(System.nanoTime()>=deadlineNs)throw new DevelopmentProductionCP12.Wait("TIME_BUDGET_EXCEEDED");String ii=ResearchIntentLedgerR952.put(db,"MODERN_FAMILY_FOUNDATION",p.ast.canonical,"UNTRAINED_NO_FUTURE","INDEPENDENT_DEVELOPMENT_AND_FUTURE",family.name(),1,sourceIssue);
+  if(System.nanoTime()>=deadlineNs)return "FAMILY_YIELD_TIME_BUDGET";
+  String intent=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("CP12_FAMILY_PROPOSAL",db->{
+   if(System.nanoTime()>=deadlineNs)return null;
+   String ii=ResearchIntentLedgerR952.put(db,"MODERN_FAMILY_FOUNDATION",p.ast.canonical,"UNTRAINED_NO_FUTURE","INDEPENDENT_DEVELOPMENT_AND_FUTURE",family.name(),1,sourceIssue);
    try(Cursor c=db.rawQuery("SELECT ast_hash,ast,action_id,state FROM "+CREATION+" WHERE family=? AND variant=?",new String[]{family.name(),Integer.toString(variant)})){if(c.moveToFirst()){need(p.ast.structuralHash.equals(c.getString(0))&&p.ast.canonical.equals(c.getString(1))&&action.equals(c.getString(2))&&c.getString(3).equals("PROPOSED"),"FAMILY_PROPOSAL_REPLAY");return ii;}}
    db.execSQL("INSERT INTO research_finding_v2(finding_id,game_code,candidate_version,source_issue,episode_start_issue,problem_type,severity,evidence_hash,evidence_json,hypothesis,falsification_test,state,created_at,updated_at)VALUES(?,'PK10',?,?,?,'NEW_FAMILY_FOUNDATION','P2',?,?,?,'DEVELOPMENT_AND_PROSPECTIVE_FUTURE','PLANNED',?,?)",new Object[]{finding,candidate,sourceIssue,sourceIssue,evidence,p.ast.canonical,"Pre-registered family feature structure may improve independent performance",System.currentTimeMillis(),System.currentTimeMillis()});
    db.execSQL("INSERT INTO research_action_v2(action_id,finding_id,action_type,operator,proposal_json,evidence_hash,seed,parent_hashes_json,protocol_hash,planned_endpoint,alpha_identity,state)VALUES(?,?,'NEW_FAMILY','CREATE',?,?,0,'[]',?,360,'','PROPOSED')",new Object[]{action,finding,StrictCanonicalJson.write(fields("family",family.name())),evidence,V51ChecksumEngine.sha256("CP12_FAMILY_EXPERIMENT|"+evidence)});
    String boundary=TargetIssueResolver.next(sourceIssue).targetIssue;db.execSQL("INSERT INTO research_action_input_boundary_cp12 VALUES(?,?,?,?,?,?)",new Object[]{action,sourceIssue,boundary,evidence,V51ChecksumEngine.sha256("CP12_ACTION_BOUNDARY|"+action+'|'+sourceIssue+'|'+boundary+'|'+evidence),System.currentTimeMillis()});
    db.execSQL("INSERT INTO "+CREATION+" VALUES(?,?,?,?,?,?,?,?, 'PROPOSED','',?,?)",new Object[]{family.name(),p.sourceHash,variant,p.ast.structuralHash,p.ast.canonical,action,candidate,sourceIssue,System.currentTimeMillis(),System.currentTimeMillis()});proposedNow[0]=true;return ii;
-  },null);if(intent==null)throw new IllegalStateException("FAMILY_PROPOSAL_COMMIT_FAILED");
+  });
+  if(intent==null)return "FAMILY_YIELD_TIME_BUDGET";
   // The immutable proposal is a real checkpoint. Do not begin expensive input IO
   // when proposal construction already consumed this callback; resume next turn.
   if(proposedNow[0]&&System.nanoTime()+250_000_000L>=deadlineNs)return "FAMILY_PROPOSAL_READY";

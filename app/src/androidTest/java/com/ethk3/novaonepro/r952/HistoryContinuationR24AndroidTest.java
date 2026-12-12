@@ -34,7 +34,7 @@ public class HistoryContinuationR24AndroidTest {
         for(int j=0;j<10;j++)d.numbers[j]=1+(i+j)%10;
         return d;
     }
-    private static long verify(SQLiteDatabase db,int expected,int total){
+    static long verify(SQLiteDatabase db,int expected,int total){
         long first=0;int n=0;
         try(Cursor c=db.rawQuery("SELECT d.issue,d.open_time,d.draw_hash_v2,d.dirty,a.canonical_draw_hash,a.status"
                 +" FROM draws d LEFT JOIN "+DbHelper.TABLE_R811_DRAW_CANONICAL+" a ON a.target_issue=d.issue ORDER BY d.issue",null)){

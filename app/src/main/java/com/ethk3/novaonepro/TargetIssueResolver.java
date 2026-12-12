@@ -224,11 +224,28 @@ public final class TargetIssueResolver {
         if(wallTime<1577836800000L)throw new IllegalArgumentException("SU1_CLOCK_RANGE");
         return (wallTime-1577836800000L)/60000L+2;
     }
+    // Consecutive history pages usually cover only one or two UTC dates.
+    // Share immutable results only. The strict parser remains authoritative.
+    private static final java.util.LinkedHashMap<Long,String> FORMATTED_UTC_R24=
+            new java.util.LinkedHashMap<Long,String>(17,.75f,true);
+    private static String formattedDayR24(long day){
+        synchronized(FORMATTED_UTC_R24){
+            String known=FORMATTED_UTC_R24.get(day);
+            if(known!=null)return known;
+        }
+        SimpleDateFormat format=new SimpleDateFormat("yyyyMMdd",Locale.US);
+        format.setLenient(false);format.setTimeZone(TimeZone.getTimeZone("UTC"));
+        String result=format.format(new Date(day*86400000L));
+        synchronized(FORMATTED_UTC_R24){
+            FORMATTED_UTC_R24.put(day,result);
+            if(FORMATTED_UTC_R24.size()>16)FORMATTED_UTC_R24.remove(FORMATTED_UTC_R24.keySet().iterator().next());
+        }
+        return result;
+    }
     public static String fromSequenceOrdinalSU1(long ordinal) {
         if(ordinal<1||ordinal>50000000)throw new IllegalArgumentException("SU1_SEQUENCE_RANGE");
         long day=utcDayIndex("20200101")+(ordinal-1)/ISSUES_PER_DAY;
-        SimpleDateFormat format=new SimpleDateFormat("yyyyMMdd",Locale.US);format.setLenient(false);format.setTimeZone(TimeZone.getTimeZone("UTC"));
-        String result=format.format(new Date(day*86400000L))+sequenceTextCP12((int)((ordinal-1)%ISSUES_PER_DAY)+1);
+        String result=formattedDayR24(day)+sequenceTextCP12((int)((ordinal-1)%ISSUES_PER_DAY)+1);
         if(!isValid(result)||result.compareTo("210012311440")>0)throw new IllegalArgumentException("SU1_SEQUENCE_RANGE");return result;
     }
 }

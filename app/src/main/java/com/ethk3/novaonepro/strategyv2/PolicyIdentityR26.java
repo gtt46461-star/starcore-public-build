@@ -20,7 +20,11 @@ public final class PolicyIdentityR26 {
     }
     public static String sha256(String text) {
         try { byte[] bytes=MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8));
-            StringBuilder b=new StringBuilder();for(byte x:bytes)b.append(String.format(Locale.ROOT,"%02x",x&255));return b.toString();
+            // Identical lower-case UTF-8 SHA-256, without constructing a
+            // formatter and locale parser 32 times inside each draw transaction.
+            char[] out=new char[64];int i=0;
+            for(byte x:bytes){out[i++]=Character.forDigit((x>>>4)&15,16);out[i++]=Character.forDigit(x&15,16);}
+            return new String(out);
         } catch(java.security.NoSuchAlgorithmException e){throw new AssertionError(e);}
     }
     public static String canonical(Object value) {StringBuilder b=new StringBuilder();typed(b,value);return b.toString();}

@@ -2301,12 +2301,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "67c771616b09a6ca7a6e0af6191dc8f91b6a7c42e163466212a6b776565f7837",
+      "after_sha256": "ae4176d7a1f194329d70de7a19fa4e3b325597c26ba5f1fabb53e7069f2edb2f",
       "before_role": "NUMERIC",
       "before_sha256": "4f652dffe99bd19a0aa23ee67bbdc57029cc6af23b8da5839fb827a2ce926590",
       "path": "app/src/main/java/com/ethk3/novaonepro/TargetIssueResolver.java",
-      "rationale": "Use the original strict UTC issue parser and day rollover to enumerate skipped periods in the diagnostic range.",
-      "reviewer": "Codex R341 B01 source review"
+      "rationale": "REV24 W06 Preserve exact UTC and policy bytes during history import and yield a pre-SQL timeout without advancing the verified seed or family",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -2733,20 +2733,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "49c8bc28c9a7e20041978361362dfd8517dece853b2fe2cc9ab1c0051a10c049",
+      "after_sha256": "de15f3d138a1d7b2a1d6e842b6d32c00db5d2e1df074bfea32c6506914ff4b27",
       "before_role": "NUMERIC",
       "before_sha256": "f03d3170a9a47e7bcb3fd3725f41ab5e1c1bd42f0fdaa354ba74b85ca6f1e2fe",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java",
-      "rationale": "REV24 W06 Route append-only verified molecule pairs through the import wheel and Director under bounded leases and fresh training obligations",
+      "rationale": "REV24 W06 Preserve exact UTC and policy bytes during history import and yield a pre-SQL timeout without advancing the verified seed or family",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5b06c1e2f6dad839a30afd6928ee85ac95329a65d8e61505d843773aeed866fb",
+      "after_sha256": "9f4a2fb734f2efec569e0d2da0c6676008b5391d93d045d98c08f861d4e216c6",
       "before_role": "NUMERIC",
       "before_sha256": "1baa4f825b0f730ac820a368333e9a6f79555320dd261306be2e0089d25810ce",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ModernSeedFactoryCP12.java",
-      "rationale": "REV24 W06 Pair immutable CP9 training seeds, restore rolling history selection and wake five learners on verified catalog changes",
+      "rationale": "REV24 W06 Preserve exact UTC and policy bytes during history import and yield a pre-SQL timeout without advancing the verified seed or family",
       "reviewer": "Codex REV24"
     },
     {
@@ -5532,12 +5532,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1cb8afb39ff2843fb18dbcf5bbd70162644ff6d4cbc2c268231110790da06af1",
+      "after_sha256": "f75dbddd9f621189a11b9f71cb5c9ebd1d0d8326e9f8fecbec2bb48fda8f471f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyIdentityR26.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W06 Preserve exact UTC and policy bytes during history import and yield a pre-SQL timeout without advancing the verified seed or family",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -11066,7 +11066,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "086f12a1c489b37d0afe57c432716f0017d41a29dffdbf5aad41e3e8382a680a",
+  "reviewed_input_provenance_sha256": "8e8c10f6bc521c67d8aac878ecab415e69a529aa192ff38d1897d17c24b9d50e",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
