@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+import argparse, hashlib, json, sys, importlib.util
+from pathlib import Path
+sys.dont_write_bytecode=True
+ROOT=Path(__file__).resolve().parents[1]
+PREFIX='STARCORE_R34_4_FIELD294_REV'
+def module(n,f):
+    s=importlib.util.spec_from_file_location(n,f)
+    m=importlib.util.module_from_spec(s)
+    sys.modules[n]=m
+    s.loader.exec_module(m)
+    return m
+prev=module('wave22_parent',ROOT.with_name(PREFIX+'22')/'tools/wave22.py')
+g,v,gate,ensure=prev.g,prev.v,prev.gate,prev.ensure
+proof=module('guard23',ROOT/'tools/guard23.py')
+oldplan,oldcases,oldreports=prev.plan,prev.cases,prev.reports
+
+def plan(repo, commit):
+    original = oldplan(repo, commit)
+    folder = 'construction/plans/'+PREFIX+'23/'
+    manifest = ROOT/'SHA256SUMS'
+    ensure(g.git(repo, 'show', commit+':'+folder+'SHA256SUMS') == manifest.read_bytes(),
+           'revision 23 manifest differs from committed plan')
+    tracked = {}
+    for row in g.git(repo, 'ls-tree', '-rz', commit, '--', folder).split(b'\0'):
+        if not row:
+            continue
+        spec, path = row.split(b'\t', 1)
+        mode, kind, blob = spec.split()
+        ensure(kind == b'blob' and mode in (b'100644', b'100755'), 'non-file in plan')
+        tracked[path.decode()[len(folder):]] = blob.decode()
+    seen = {'SHA256SUMS'}
+    for line in manifest.read_text(encoding='utf8').splitlines():
+        h, name = line.split('  ', 1)
+        p = ROOT/name
+        ensure(name not in seen and p.resolve().is_relative_to(ROOT) and p.is_file()
+               and not p.is_symlink() and g.digest(p)==h, 'revision 23 member '+name)
+        seen.add(name)
+        buf = p.read_bytes()
+        ensure(hashlib.sha1(b'blob '+str(len(buf)).encode()+b'\0'+buf).hexdigest()==tracked.get(name),
+               'uncommitted revision 23 member '+name)
+    ensure(seen == set(tracked) and 'tools/wave23.py' in seen, 'incomplete revision 23 inventory')
+    return {**original, 'planSha256': g.digest(manifest)}
+
+def cases(base,job,spec):
+    original=oldcases(base,job,spec)
+    ensure(proof.enforce(g,base,spec)==len(spec['cards']),'revision 23 evidence coverage')
+    return original
+
+def reports(base,job,spec):
+    original=oldreports(base,job,spec)
+    return original
+
+def run():
+    prev.plan,prev.cases,prev.reports=plan,cases,reports
+    res=prev.run()
+    if res.get('status')=='WORKLIST_ONLY':
+        work=g.load(ROOT/'audit/scenarios.json')
+        latest={k:v for k,v in work.items() if v['wave']==res['wave']}
+        ensure(set(latest)==set(res['cards']),'partial adjustment')
+        for k,entry in latest.items():
+            res['actions'][k]+='\n修订 23 须从两端回读 '+str(len(entry['ids']))+' 个命名场景，量测字段 '+entry['field']+'。查阅本版 STATUS.md、ENGINEERING.md 及 CHECKS.md。'
+        res['revision23']=latest
+    return res
+
+if __name__=='__main__':
+    try:print(json.dumps(run(),ensure_ascii=False,indent=2))
+    except Exception as e:sys.exit('NOT_VERIFIED: '+type(e).__name__+' '+str(e))

@@ -1,0 +1,602 @@
+{
+  "availableCalendar": {
+    "fixedRotation": {
+      "byQuarterN": [
+        225,
+        224,
+        225,
+        224
+      ],
+      "different": 880,
+      "frequency": 280,
+      "frequencyOnly": 195,
+      "frozen": 268,
+      "hitsByQuarter": [
+        62,
+        66,
+        66,
+        73
+      ],
+      "longestMiss": 13,
+      "meanProbability": 0.31192161,
+      "n": 898,
+      "updated": 267,
+      "updatedBrier": 0.20909915,
+      "updatedOnly": 182
+    },
+    "onlineSteps": 8980,
+    "position1": {
+      "byQuarterN": [
+        225,
+        224,
+        225,
+        224
+      ],
+      "different": 887,
+      "frequency": 267,
+      "frequencyOnly": 173,
+      "frozen": 292,
+      "hitsByQuarter": [
+        72,
+        65,
+        71,
+        65
+      ],
+      "longestMiss": 11,
+      "meanProbability": 0.30906583,
+      "n": 898,
+      "updated": 273,
+      "updatedBrier": 0.21156763,
+      "updatedOnly": 179
+    },
+    "position10": {
+      "byQuarterN": [
+        225,
+        224,
+        225,
+        224
+      ],
+      "different": 878,
+      "frequency": 288,
+      "frequencyOnly": 191,
+      "frozen": 255,
+      "hitsByQuarter": [
+        70,
+        73,
+        78,
+        66
+      ],
+      "longestMiss": 20,
+      "meanProbability": 0.31046222,
+      "n": 898,
+      "updated": 287,
+      "updatedBrier": 0.21749167,
+      "updatedOnly": 190
+    },
+    "position2": {
+      "byQuarterN": [
+        225,
+        224,
+        225,
+        224
+      ],
+      "different": 868,
+      "frequency": 260,
+      "frequencyOnly": 163,
+      "frozen": 296,
+      "hitsByQuarter": [
+        80,
+        71,
+        63,
+        56
+      ],
+      "longestMiss": 20,
+      "meanProbability": 0.31423877,
+      "n": 898,
+      "updated": 270,
+      "updatedBrier": 0.21007072,
+      "updatedOnly": 173
+    },
+    "position3": {
+      "byQuarterN": [
+        225,
+        224,
+        225,
+        224
+      ],
+      "different": 892,
+      "frequency": 279,
+      "frequencyOnly": 200,
+      "frozen": 282,
+      "hitsByQuarter": [
+        76,
+        64,
+        62,
+        61
+      ],
+      "longestMiss": 19,
+      "meanProbability": 0.31060281,
+      "n": 898,
+      "updated": 263,
+      "updatedBrier": 0.20789199,
+      "updatedOnly": 184
+    },
+    "position4": {
+      "byQuarterN": [
+        225,
+        224,
+        225,
+        224
+      ],
+      "different": 897,
+      "frequency": 288,
+      "frequencyOnly": 205,
+      "frozen": 265,
+      "hitsByQuarter": [
+        71,
+        77,
+        73,
+        71
+      ],
+      "longestMiss": 15,
+      "meanProbability": 0.31196447,
+      "n": 898,
+      "updated": 292,
+      "updatedBrier": 0.21997176,
+      "updatedOnly": 209
+    },
+    "position5": {
+      "byQuarterN": [
+        225,
+        224,
+        225,
+        224
+      ],
+      "different": 894,
+      "frequency": 280,
+      "frequencyOnly": 179,
+      "frozen": 254,
+      "hitsByQuarter": [
+        67,
+        68,
+        71,
+        70
+      ],
+      "longestMiss": 12,
+      "meanProbability": 0.31400388,
+      "n": 898,
+      "updated": 276,
+      "updatedBrier": 0.21293344,
+      "updatedOnly": 175
+    },
+    "position6": {
+      "byQuarterN": [
+        225,
+        224,
+        225,
+        224
+      ],
+      "different": 803,
+      "frequency": 280,
+      "frequencyOnly": 146,
+      "frozen": 280,
+      "hitsByQuarter": [
+        80,
+        81,
+        56,
+        79
+      ],
+      "longestMiss": 17,
+      "meanProbability": 0.31280609,
+      "n": 898,
+      "updated": 296,
+      "updatedBrier": 0.22128897,
+      "updatedOnly": 162
+    },
+    "position7": {
+      "byQuarterN": [
+        225,
+        224,
+        225,
+        224
+      ],
+      "different": 871,
+      "frequency": 261,
+      "frequencyOnly": 180,
+      "frozen": 264,
+      "hitsByQuarter": [
+        68,
+        52,
+        58,
+        67
+      ],
+      "longestMiss": 17,
+      "meanProbability": 0.30908164,
+      "n": 898,
+      "updated": 245,
+      "updatedBrier": 0.19958564,
+      "updatedOnly": 164
+    },
+    "position8": {
+      "byQuarterN": [
+        225,
+        224,
+        225,
+        224
+      ],
+      "different": 886,
+      "frequency": 263,
+      "frequencyOnly": 170,
+      "frozen": 277,
+      "hitsByQuarter": [
+        74,
+        74,
+        63,
+        66
+      ],
+      "longestMiss": 18,
+      "meanProbability": 0.31246651,
+      "n": 898,
+      "updated": 277,
+      "updatedBrier": 0.21346027,
+      "updatedOnly": 184
+    },
+    "position9": {
+      "byQuarterN": [
+        225,
+        224,
+        225,
+        224
+      ],
+      "different": 894,
+      "frequency": 260,
+      "frequencyOnly": 183,
+      "frozen": 291,
+      "hitsByQuarter": [
+        74,
+        65,
+        62,
+        73
+      ],
+      "longestMiss": 19,
+      "meanProbability": 0.30842141,
+      "n": 898,
+      "updated": 274,
+      "updatedBrier": 0.21202413,
+      "updatedOnly": 197
+    },
+    "restarts": 7,
+    "trainSteps": 987
+  },
+  "belowMinimum": 2223,
+  "denseReadback": 2777,
+  "flipViolations": 0,
+  "flips": 25,
+  "gaps": 14,
+  "grid": [
+    3493,
+    1455,
+    0,
+    52,
+    false
+  ],
+  "gridFeatureDifference": 1745,
+  "gridMaterializedRows": 4924,
+  "gridNoAsOf": 2147,
+  "historyThresholds": [
+    24,
+    32,
+    50,
+    64,
+    100,
+    120,
+    128,
+    150,
+    200,
+    256,
+    480,
+    512
+  ],
+  "lastTargetPrefix": 13,
+  "lateInside24": 1893,
+  "latePreviousTrainingLabel": 679,
+  "plan": {
+    "lateSelect": 0,
+    "lateTrain": 0,
+    "planHash": "ed56935912a529db6ab1f181b01e0b025fed8e9633e9285169a5c163ff31a9c2",
+    "rejected": 3,
+    "select": 972,
+    "skipped": 2147,
+    "train": 1805
+  },
+  "priorEqual": 0,
+  "priorLater": 679,
+  "sameCalendar": {
+    "fixedRotation": {
+      "byQuarterN": [
+        215,
+        214,
+        214,
+        214
+      ],
+      "different": 847,
+      "frequency": 267,
+      "frequencyOnly": 187,
+      "frozen": 251,
+      "hitsByQuarter": [
+        51,
+        62,
+        66,
+        69
+      ],
+      "longestMiss": 18,
+      "meanProbability": 0.3164117,
+      "n": 857,
+      "updated": 248,
+      "updatedBrier": 0.20667906,
+      "updatedOnly": 168
+    },
+    "onlineSteps": 8570,
+    "position1": {
+      "byQuarterN": [
+        215,
+        214,
+        214,
+        214
+      ],
+      "different": 838,
+      "frequency": 257,
+      "frequencyOnly": 148,
+      "frozen": 250,
+      "hitsByQuarter": [
+        60,
+        67,
+        58,
+        66
+      ],
+      "longestMiss": 12,
+      "meanProbability": 0.31789672,
+      "n": 857,
+      "updated": 251,
+      "updatedBrier": 0.207894,
+      "updatedOnly": 142
+    },
+    "position10": {
+      "byQuarterN": [
+        215,
+        214,
+        214,
+        214
+      ],
+      "different": 833,
+      "frequency": 269,
+      "frequencyOnly": 184,
+      "frozen": 257,
+      "hitsByQuarter": [
+        60,
+        62,
+        78,
+        64
+      ],
+      "longestMiss": 25,
+      "meanProbability": 0.31646403,
+      "n": 857,
+      "updated": 264,
+      "updatedBrier": 0.21307507,
+      "updatedOnly": 179
+    },
+    "position2": {
+      "byQuarterN": [
+        215,
+        214,
+        214,
+        214
+      ],
+      "different": 845,
+      "frequency": 248,
+      "frequencyOnly": 162,
+      "frozen": 235,
+      "hitsByQuarter": [
+        55,
+        67,
+        65,
+        60
+      ],
+      "longestMiss": 15,
+      "meanProbability": 0.31949631,
+      "n": 857,
+      "updated": 247,
+      "updatedBrier": 0.20601456,
+      "updatedOnly": 161
+    },
+    "position3": {
+      "byQuarterN": [
+        215,
+        214,
+        214,
+        214
+      ],
+      "different": 849,
+      "frequency": 272,
+      "frequencyOnly": 188,
+      "frozen": 257,
+      "hitsByQuarter": [
+        71,
+        58,
+        68,
+        66
+      ],
+      "longestMiss": 16,
+      "meanProbability": 0.31437282,
+      "n": 857,
+      "updated": 263,
+      "updatedBrier": 0.21288639,
+      "updatedOnly": 179
+    },
+    "position4": {
+      "byQuarterN": [
+        215,
+        214,
+        214,
+        214
+      ],
+      "different": 847,
+      "frequency": 272,
+      "frequencyOnly": 201,
+      "frozen": 243,
+      "hitsByQuarter": [
+        56,
+        60,
+        64,
+        62
+      ],
+      "longestMiss": 23,
+      "meanProbability": 0.31819341,
+      "n": 857,
+      "updated": 242,
+      "updatedBrier": 0.20435807,
+      "updatedOnly": 171
+    },
+    "position5": {
+      "byQuarterN": [
+        215,
+        214,
+        214,
+        214
+      ],
+      "different": 841,
+      "frequency": 275,
+      "frequencyOnly": 194,
+      "frozen": 266,
+      "hitsByQuarter": [
+        57,
+        52,
+        60,
+        64
+      ],
+      "longestMiss": 15,
+      "meanProbability": 0.31833908,
+      "n": 857,
+      "updated": 233,
+      "updatedBrier": 0.20039495,
+      "updatedOnly": 152
+    },
+    "position6": {
+      "byQuarterN": [
+        215,
+        214,
+        214,
+        214
+      ],
+      "different": 832,
+      "frequency": 272,
+      "frequencyOnly": 169,
+      "frozen": 264,
+      "hitsByQuarter": [
+        66,
+        75,
+        56,
+        74
+      ],
+      "longestMiss": 23,
+      "meanProbability": 0.31456561,
+      "n": 857,
+      "updated": 271,
+      "updatedBrier": 0.21637881,
+      "updatedOnly": 168
+    },
+    "position7": {
+      "byQuarterN": [
+        215,
+        214,
+        214,
+        214
+      ],
+      "different": 853,
+      "frequency": 256,
+      "frequencyOnly": 179,
+      "frozen": 278,
+      "hitsByQuarter": [
+        65,
+        65,
+        65,
+        71
+      ],
+      "longestMiss": 15,
+      "meanProbability": 0.31156416,
+      "n": 857,
+      "updated": 266,
+      "updatedBrier": 0.21391203,
+      "updatedOnly": 189
+    },
+    "position8": {
+      "byQuarterN": [
+        215,
+        214,
+        214,
+        214
+      ],
+      "different": 843,
+      "frequency": 254,
+      "frequencyOnly": 179,
+      "frozen": 246,
+      "hitsByQuarter": [
+        66,
+        68,
+        55,
+        67
+      ],
+      "longestMiss": 14,
+      "meanProbability": 0.31619584,
+      "n": 857,
+      "updated": 256,
+      "updatedBrier": 0.20975541,
+      "updatedOnly": 181
+    },
+    "position9": {
+      "byQuarterN": [
+        215,
+        214,
+        214,
+        214
+      ],
+      "different": 854,
+      "frequency": 243,
+      "frequencyOnly": 175,
+      "frozen": 236,
+      "hitsByQuarter": [
+        74,
+        55,
+        68,
+        71
+      ],
+      "longestMiss": 18,
+      "meanProbability": 0.31402614,
+      "n": 857,
+      "updated": 268,
+      "updatedBrier": 0.21545528,
+      "updatedOnly": 200
+    },
+    "restarts": 7,
+    "trainSteps": 564
+  },
+  "scope": "REUSED_REPORT_HOST_ONLY",
+  "shorterChangedFeatures": 1745,
+  "shorterChangedFrequencyAcrossTen": 582,
+  "shorterSameFeatures": 0,
+  "visibleAtBoundary": 0,
+  "visibleCounts": [
+    2777,
+    2742,
+    2587,
+    2479,
+    2244,
+    2097,
+    2057,
+    1907,
+    1612,
+    1341,
+    781,
+    721
+  ]
+}

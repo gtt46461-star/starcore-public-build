@@ -1,0 +1,500 @@
+{
+  "cp12": {
+    "AtomRegimeMatrix": {
+      "affectedTerminalSpecs": 0,
+      "checkpoints": 0,
+      "sourceMethod": "prepareFrozenAtomCP12",
+      "specs": 0,
+      "terminalEvents": 0
+    },
+    "AtomTargetMatrix": {
+      "affectedTerminalSpecs": 0,
+      "checkpoints": 0,
+      "sourceMethod": "prepareFrozenAtomCP12",
+      "specs": 0,
+      "terminalEvents": 0
+    },
+    "CandidateDiversityMatrix": {
+      "affectedTerminalSpecs": 0,
+      "checkpoints": 0,
+      "sourceMethod": "preparePairedFormalCP12",
+      "specs": 0,
+      "terminalEvents": 0
+    },
+    "CandidateErrorMatrix": {
+      "affectedTerminalSpecs": 0,
+      "checkpoints": 0,
+      "sourceMethod": "prepareFormalCandidateInputCP12",
+      "specs": 0,
+      "terminalEvents": 0
+    },
+    "CandidateSimilarityMatrix": {
+      "affectedTerminalSpecs": 0,
+      "checkpoints": 0,
+      "sourceMethod": "preparePairedFormalCP12",
+      "specs": 0,
+      "terminalEvents": 0
+    },
+    "CandidateWindowMatrix": {
+      "affectedTerminalSpecs": 0,
+      "checkpoints": 0,
+      "sourceMethod": "prepareFormalCandidateInputCP12",
+      "specs": 0,
+      "terminalEvents": 0
+    },
+    "CoOccurrenceMatrix": {
+      "affectedTerminalSpecs": 0,
+      "checkpoints": 0,
+      "sourceMethod": "preparePairedFormalCP12",
+      "specs": 0,
+      "terminalEvents": 0
+    },
+    "ConditionalTransitionMatrix": {
+      "affectedTerminalSpecs": 0,
+      "checkpoints": 0,
+      "sourceMethod": "prepareHistoryInputCP12",
+      "specs": 30,
+      "terminalEvents": 0
+    },
+    "ConfidenceMatrix": {
+      "affectedTerminalSpecs": 0,
+      "checkpoints": 0,
+      "sourceMethod": "prepareFormalCandidateInputCP12",
+      "specs": 0,
+      "terminalEvents": 0
+    },
+    "DriftMatrix": {
+      "affectedTerminalSpecs": 0,
+      "checkpoints": 6,
+      "sourceMethod": "prepareHistoryInputCP12",
+      "specs": 6,
+      "terminalEvents": 0
+    },
+    "FailureMatrix": {
+      "affectedTerminalSpecs": 0,
+      "checkpoints": 1,
+      "sourceMethod": "enqueueFailureCP12",
+      "specs": 1,
+      "terminalEvents": 0
+    },
+    "FreezeMatrix": {
+      "affectedTerminalSpecs": 0,
+      "checkpoints": 0,
+      "sourceMethod": "enqueueFreezeCP12",
+      "specs": 0,
+      "terminalEvents": 0
+    },
+    "FrequencyMatrix": {
+      "affectedTerminalSpecs": 0,
+      "checkpoints": 7,
+      "sourceMethod": "prepareHistoryInputCP12",
+      "specs": 7,
+      "terminalEvents": 0
+    },
+    "LatencyMatrix": {
+      "affectedTerminalSpecs": 16,
+      "checkpoints": 20,
+      "sourceMethod": "prepareLatencyCP12",
+      "specs": 24,
+      "terminalEvents": 24
+    },
+    "OmissionMatrix": {
+      "affectedTerminalSpecs": 0,
+      "checkpoints": 6,
+      "sourceMethod": "prepareHistoryInputCP12",
+      "specs": 7,
+      "terminalEvents": 0
+    },
+    "ParentChildMatrix": {
+      "affectedTerminalSpecs": 0,
+      "checkpoints": 0,
+      "sourceMethod": "preparePairedFormalCP12",
+      "specs": 0,
+      "terminalEvents": 0
+    },
+    "ResidualMatrix": {
+      "affectedTerminalSpecs": 0,
+      "checkpoints": 0,
+      "sourceMethod": "prepareFormalCandidateInputCP12",
+      "specs": 0,
+      "terminalEvents": 0
+    },
+    "RuleHealthMatrix": {
+      "affectedTerminalSpecs": 0,
+      "checkpoints": 0,
+      "sourceMethod": "prepareRuleHealthCP12",
+      "specs": 0,
+      "terminalEvents": 0
+    },
+    "TeacherMatrix": {
+      "affectedTerminalSpecs": 0,
+      "checkpoints": 0,
+      "sourceMethod": "preparePairedFormalCP12",
+      "specs": 0,
+      "terminalEvents": 0
+    },
+    "TransitionMatrix": {
+      "affectedTerminalSpecs": 0,
+      "checkpoints": 9,
+      "sourceMethod": "prepareHistoryInputCP12",
+      "specs": 16,
+      "terminalEvents": 0
+    }
+  },
+  "cp12InputCountOnly": 79,
+  "cp12TerminalReasons": {
+    "MATRIX_INPUT_EXPIRED_WITHOUT_PROJECTION": 24
+  },
+  "nativeSnapshotStates": {
+    "OBSERVED_EMPTY": 19
+  },
+  "r952": {
+    "feedbackWithHotDrawAndTime": 15,
+    "feedbackWithoutHotDraw": 33,
+    "joinedFeedbackHash": 48,
+    "missingFeedback": 2,
+    "missingWithHotDrawLeadMs": 1799,
+    "missingWithoutHotDraw": 1,
+    "snapshotAndSettlement": 50
+  },
+  "registry": {
+    "R930:ACTION_UTILITY": {
+      "algorithmConsumer": "PERSISTENCE_AND_DIAGNOSTICS",
+      "consumed": false,
+      "dependency": "EVIDENCE",
+      "inputAvailable": null,
+      "namespace": "R930",
+      "notProducedReason": "NO_RETAINED_PRODUCTION_SNAPSHOT",
+      "produced": false,
+      "producerClass": "com.ethk3.novaonepro.MatrixSnapshotFeedbackR930$FrozenMatrix",
+      "producerMethod": "<init>",
+      "qualityStatus": "UNKNOWN_NOT_VALIDATED",
+      "runtimeSnapshotStatus": "NOT_RUN",
+      "sourceTable": "research_matrix_snapshot_r930",
+      "typedConsumers": [
+        "com.ethk3.novaonepro.strategyv2.ResearchContextR30R1.actionHypothesis"
+      ]
+    },
+    "R930:ALGORITHM_COMPLEMENTARITY": {
+      "algorithmConsumer": "PERSISTENCE_AND_DIAGNOSTICS",
+      "consumed": false,
+      "dependency": "EVIDENCE",
+      "inputAvailable": null,
+      "namespace": "R930",
+      "notProducedReason": "NO_RETAINED_PRODUCTION_SNAPSHOT",
+      "produced": false,
+      "producerClass": "com.ethk3.novaonepro.MatrixSnapshotFeedbackR930$FrozenMatrix",
+      "producerMethod": "<init>",
+      "qualityStatus": "UNKNOWN_NOT_VALIDATED",
+      "runtimeSnapshotStatus": "NOT_RUN",
+      "sourceTable": "research_matrix_snapshot_r930",
+      "typedConsumers": [
+        "com.ethk3.novaonepro.strategyv2.ResearchContextR30R1.fusionParents / FusionOpsR27.fuse"
+      ]
+    },
+    "R930:CAUSAL_SUPPORT": {
+      "algorithmConsumer": "PERSISTENCE_AND_DIAGNOSTICS",
+      "consumed": false,
+      "dependency": "EVIDENCE",
+      "inputAvailable": null,
+      "namespace": "R930",
+      "notProducedReason": "NO_RETAINED_PRODUCTION_SNAPSHOT",
+      "produced": false,
+      "producerClass": "com.ethk3.novaonepro.MatrixSnapshotFeedbackR930$FrozenMatrix",
+      "producerMethod": "<init>",
+      "qualityStatus": "UNKNOWN_NOT_VALIDATED",
+      "runtimeSnapshotStatus": "NOT_RUN",
+      "sourceTable": "research_matrix_snapshot_r930",
+      "typedConsumers": [
+        "com.ethk3.novaonepro.strategyv2.ResearchContextR30R1.measuredPrune"
+      ]
+    },
+    "R930:CONTRADICTION": {
+      "algorithmConsumer": "PERSISTENCE_AND_DIAGNOSTICS",
+      "consumed": false,
+      "dependency": "EVIDENCE",
+      "inputAvailable": null,
+      "namespace": "R930",
+      "notProducedReason": "NO_RETAINED_PRODUCTION_SNAPSHOT",
+      "produced": false,
+      "producerClass": "com.ethk3.novaonepro.MatrixSnapshotFeedbackR930$FrozenMatrix",
+      "producerMethod": "<init>",
+      "qualityStatus": "UNKNOWN_NOT_VALIDATED",
+      "runtimeSnapshotStatus": "NOT_RUN",
+      "sourceTable": "research_matrix_snapshot_r930",
+      "typedConsumers": [
+        "com.ethk3.novaonepro.strategyv2.ResearchContextR30R1.premiseHypothesis"
+      ]
+    },
+    "R930:COUNTERFACTUAL": {
+      "algorithmConsumer": "PERSISTENCE_AND_DIAGNOSTICS",
+      "consumed": false,
+      "dependency": "EVIDENCE",
+      "inputAvailable": null,
+      "namespace": "R930",
+      "notProducedReason": "NO_RETAINED_PRODUCTION_SNAPSHOT",
+      "produced": false,
+      "producerClass": "com.ethk3.novaonepro.MatrixSnapshotFeedbackR930$FrozenMatrix",
+      "producerMethod": "<init>",
+      "qualityStatus": "UNKNOWN_NOT_VALIDATED",
+      "runtimeSnapshotStatus": "NOT_RUN",
+      "sourceTable": "research_matrix_snapshot_r930",
+      "typedConsumers": [
+        "com.ethk3.novaonepro.strategyv2.ResearchStoreR30R1.ready/consume"
+      ]
+    },
+    "R930:COUNTER_EVIDENCE": {
+      "algorithmConsumer": "PERSISTENCE_AND_DIAGNOSTICS",
+      "consumed": false,
+      "dependency": "EVIDENCE",
+      "inputAvailable": null,
+      "namespace": "R930",
+      "notProducedReason": "NO_RETAINED_PRODUCTION_SNAPSHOT",
+      "produced": false,
+      "producerClass": "com.ethk3.novaonepro.MatrixSnapshotFeedbackR930$FrozenMatrix",
+      "producerMethod": "<init>",
+      "qualityStatus": "UNKNOWN_NOT_VALIDATED",
+      "runtimeSnapshotStatus": "NOT_RUN",
+      "sourceTable": "research_matrix_snapshot_r930",
+      "typedConsumers": [
+        "com.ethk3.novaonepro.strategyv2.ResearchContextR30R1.measuredPrune"
+      ]
+    },
+    "R930:CROSS_POSITION_FLOW": {
+      "algorithmConsumer": "PERSISTENCE_AND_DIAGNOSTICS",
+      "consumed": false,
+      "dependency": "SOURCE_ONLY",
+      "inputAvailable": null,
+      "namespace": "R930",
+      "notProducedReason": "NO_RETAINED_PRODUCTION_SNAPSHOT",
+      "produced": false,
+      "producerClass": "com.ethk3.novaonepro.MatrixSnapshotFeedbackR930$FrozenMatrix",
+      "producerMethod": "<init>",
+      "qualityStatus": "UNKNOWN_NOT_VALIDATED",
+      "runtimeSnapshotStatus": "NOT_RUN",
+      "sourceTable": "research_matrix_snapshot_r930",
+      "typedConsumers": [
+        "com.ethk3.novaonepro.strategyv2.ResearchContextR30R1.cross"
+      ]
+    },
+    "R930:EVIDENCE_TEACHER": {
+      "algorithmConsumer": "com.ethk3.novaonepro.MatrixSnapshotFeedbackR930.settle",
+      "consumed": false,
+      "dependency": "EVIDENCE",
+      "inputAvailable": false,
+      "namespace": "R930",
+      "notProducedReason": "ORIGINAL_TEACHER_SAME_TARGET_FROZEN_PROBE_AND_ABI_REQUIRED",
+      "produced": false,
+      "producerClass": "com.ethk3.novaonepro.MatrixSnapshotFeedbackR930$FrozenMatrix",
+      "producerMethod": "<init>",
+      "qualityStatus": "UNKNOWN_NOT_VALIDATED",
+      "runtimeSnapshotStatus": "BLOCKED_DEPENDENCY",
+      "sourceTable": "research_matrix_snapshot_r930",
+      "typedConsumers": [
+        "com.ethk3.novaonepro.strategyv2.ResearchContextR30R1.premiseHypothesis"
+      ]
+    },
+    "R930:EVOLUTION_CREDIT": {
+      "algorithmConsumer": "PERSISTENCE_AND_DIAGNOSTICS",
+      "consumed": false,
+      "dependency": "EVIDENCE",
+      "inputAvailable": null,
+      "namespace": "R930",
+      "notProducedReason": "NO_RETAINED_PRODUCTION_SNAPSHOT",
+      "produced": false,
+      "producerClass": "com.ethk3.novaonepro.MatrixSnapshotFeedbackR930$FrozenMatrix",
+      "producerMethod": "<init>",
+      "qualityStatus": "UNKNOWN_NOT_VALIDATED",
+      "runtimeSnapshotStatus": "NOT_RUN",
+      "sourceTable": "research_matrix_snapshot_r930",
+      "typedConsumers": [
+        "com.ethk3.novaonepro.strategyv2.ResearchContextR30R1.weights/familyCredit/appendBudgetReceipt"
+      ]
+    },
+    "R930:FEEDBACK": {
+      "algorithmConsumer": "PERSISTENCE_AND_DIAGNOSTICS",
+      "consumed": false,
+      "dependency": "STUDENT",
+      "inputAvailable": null,
+      "namespace": "R930",
+      "notProducedReason": "NO_RETAINED_PRODUCTION_SNAPSHOT",
+      "produced": false,
+      "producerClass": "com.ethk3.novaonepro.MatrixSnapshotFeedbackR930$FrozenMatrix",
+      "producerMethod": "<init>",
+      "qualityStatus": "UNKNOWN_NOT_VALIDATED",
+      "runtimeSnapshotStatus": "NOT_RUN",
+      "sourceTable": "research_matrix_snapshot_r930",
+      "typedConsumers": [
+        "com.ethk3.novaonepro.strategyv2.ResearchContextR30R1.calibrationHypothesis"
+      ]
+    },
+    "R930:FORWARD_REASONING": {
+      "algorithmConsumer": "com.ethk3.novaonepro.MatrixSnapshotFeedbackR930.settle",
+      "consumed": false,
+      "dependency": "EVIDENCE",
+      "inputAvailable": null,
+      "namespace": "R930",
+      "notProducedReason": "NO_RETAINED_PRODUCTION_SNAPSHOT",
+      "produced": false,
+      "producerClass": "com.ethk3.novaonepro.MatrixSnapshotFeedbackR930$FrozenMatrix",
+      "producerMethod": "<init>",
+      "qualityStatus": "UNKNOWN_NOT_VALIDATED",
+      "runtimeSnapshotStatus": "NOT_RUN",
+      "sourceTable": "research_matrix_snapshot_r930",
+      "typedConsumers": [
+        "com.ethk3.novaonepro.strategyv2.ResearchContextR30R1.premiseHypothesis"
+      ]
+    },
+    "R930:INVARIANCE": {
+      "algorithmConsumer": "PERSISTENCE_AND_DIAGNOSTICS",
+      "consumed": false,
+      "dependency": "EVIDENCE",
+      "inputAvailable": null,
+      "namespace": "R930",
+      "notProducedReason": "NO_RETAINED_PRODUCTION_SNAPSHOT",
+      "produced": false,
+      "producerClass": "com.ethk3.novaonepro.MatrixSnapshotFeedbackR930$FrozenMatrix",
+      "producerMethod": "<init>",
+      "qualityStatus": "UNKNOWN_NOT_VALIDATED",
+      "runtimeSnapshotStatus": "NOT_RUN",
+      "sourceTable": "research_matrix_snapshot_r930",
+      "typedConsumers": [
+        "com.ethk3.novaonepro.strategyv2.ResearchContextR30R1.premiseHypothesis"
+      ]
+    },
+    "R930:NUMBER_POSITION_COMPATIBILITY": {
+      "algorithmConsumer": "PERSISTENCE_AND_DIAGNOSTICS",
+      "consumed": false,
+      "dependency": "SOURCE_ONLY",
+      "inputAvailable": null,
+      "namespace": "R930",
+      "notProducedReason": "NO_RETAINED_PRODUCTION_SNAPSHOT",
+      "produced": false,
+      "producerClass": "com.ethk3.novaonepro.MatrixSnapshotFeedbackR930$FrozenMatrix",
+      "producerMethod": "<init>",
+      "qualityStatus": "UNKNOWN_NOT_VALIDATED",
+      "runtimeSnapshotStatus": "NOT_RUN",
+      "sourceTable": "research_matrix_snapshot_r930",
+      "typedConsumers": [
+        "com.ethk3.novaonepro.strategyv2.ResearchContextR30R1.position"
+      ]
+    },
+    "R930:RESIDUAL_MECHANISM": {
+      "algorithmConsumer": "PERSISTENCE_AND_DIAGNOSTICS",
+      "consumed": false,
+      "dependency": "STUDENT",
+      "inputAvailable": null,
+      "namespace": "R930",
+      "notProducedReason": "NO_RETAINED_PRODUCTION_SNAPSHOT",
+      "produced": false,
+      "producerClass": "com.ethk3.novaonepro.MatrixSnapshotFeedbackR930$FrozenMatrix",
+      "producerMethod": "<init>",
+      "qualityStatus": "UNKNOWN_NOT_VALIDATED",
+      "runtimeSnapshotStatus": "NOT_RUN",
+      "sourceTable": "research_matrix_snapshot_r930",
+      "typedConsumers": [
+        "com.ethk3.novaonepro.strategyv2.ResearchContextR30R1.residualHypothesis"
+      ]
+    },
+    "R930:RESOURCE_EFFICIENCY": {
+      "algorithmConsumer": "PERSISTENCE_AND_DIAGNOSTICS",
+      "consumed": false,
+      "dependency": "EVIDENCE",
+      "inputAvailable": null,
+      "namespace": "R930",
+      "notProducedReason": "NO_RETAINED_PRODUCTION_SNAPSHOT",
+      "produced": false,
+      "producerClass": "com.ethk3.novaonepro.MatrixSnapshotFeedbackR930$FrozenMatrix",
+      "producerMethod": "<init>",
+      "qualityStatus": "UNKNOWN_NOT_VALIDATED",
+      "runtimeSnapshotStatus": "NOT_RUN",
+      "sourceTable": "research_matrix_snapshot_r930",
+      "typedConsumers": [
+        "com.ethk3.novaonepro.strategyv2.ResearchPoolR27.refreshResourceBudget/recordResourceUse"
+      ]
+    },
+    "R930:REVERSE_REASONING": {
+      "algorithmConsumer": "PERSISTENCE_AND_DIAGNOSTICS",
+      "consumed": false,
+      "dependency": "EVIDENCE",
+      "inputAvailable": null,
+      "namespace": "R930",
+      "notProducedReason": "NO_RETAINED_PRODUCTION_SNAPSHOT",
+      "produced": false,
+      "producerClass": "com.ethk3.novaonepro.MatrixSnapshotFeedbackR930$FrozenMatrix",
+      "producerMethod": "<init>",
+      "qualityStatus": "UNKNOWN_NOT_VALIDATED",
+      "runtimeSnapshotStatus": "NOT_RUN",
+      "sourceTable": "research_matrix_snapshot_r930",
+      "typedConsumers": [
+        "com.ethk3.novaonepro.strategyv2.ResearchContextR30R1.premiseHypothesis"
+      ]
+    },
+    "R930:STUDENT_ERROR": {
+      "algorithmConsumer": "PERSISTENCE_AND_DIAGNOSTICS",
+      "consumed": false,
+      "dependency": "STUDENT",
+      "inputAvailable": null,
+      "namespace": "R930",
+      "notProducedReason": "NO_RETAINED_PRODUCTION_SNAPSHOT",
+      "produced": false,
+      "producerClass": "com.ethk3.novaonepro.MatrixSnapshotFeedbackR930$FrozenMatrix",
+      "producerMethod": "<init>",
+      "qualityStatus": "UNKNOWN_NOT_VALIDATED",
+      "runtimeSnapshotStatus": "NOT_RUN",
+      "sourceTable": "research_matrix_snapshot_r930",
+      "typedConsumers": [
+        "com.ethk3.novaonepro.strategyv2.ResearchContextR30R1.calibrationHypothesis"
+      ]
+    },
+    "R930:TEACHER_DIVERSITY": {
+      "algorithmConsumer": "PERSISTENCE_AND_DIAGNOSTICS",
+      "consumed": false,
+      "dependency": "EVIDENCE",
+      "inputAvailable": null,
+      "namespace": "R930",
+      "notProducedReason": "NO_RETAINED_PRODUCTION_SNAPSHOT",
+      "produced": false,
+      "producerClass": "com.ethk3.novaonepro.MatrixSnapshotFeedbackR930$FrozenMatrix",
+      "producerMethod": "<init>",
+      "qualityStatus": "UNKNOWN_NOT_VALIDATED",
+      "runtimeSnapshotStatus": "NOT_RUN",
+      "sourceTable": "research_matrix_snapshot_r930",
+      "typedConsumers": [
+        "com.ethk3.novaonepro.strategyv2.ResearchContextR30R1.fusionParents / FusionOpsR27.fuse"
+      ]
+    },
+    "R930:TEMPORAL_PRECEDENCE": {
+      "algorithmConsumer": "PERSISTENCE_AND_DIAGNOSTICS",
+      "consumed": false,
+      "dependency": "EVIDENCE",
+      "inputAvailable": null,
+      "namespace": "R930",
+      "notProducedReason": "NO_RETAINED_PRODUCTION_SNAPSHOT",
+      "produced": false,
+      "producerClass": "com.ethk3.novaonepro.MatrixSnapshotFeedbackR930$FrozenMatrix",
+      "producerMethod": "<init>",
+      "qualityStatus": "UNKNOWN_NOT_VALIDATED",
+      "runtimeSnapshotStatus": "NOT_RUN",
+      "sourceTable": "research_matrix_snapshot_r930",
+      "typedConsumers": [
+        "com.ethk3.novaonepro.strategyv2.ModelReplayStudyR30R1.settle/summary"
+      ]
+    },
+    "SU2:LEARNED_FACTOR_TEACHER_CHECKPOINT": {
+      "algorithmConsumer": "com.ethk3.novaonepro.strategyv2.MatrixSnapshotSU2.support / MatrixStoreSU2.maintain",
+      "consumed": null,
+      "dependency": "EVIDENCE",
+      "inputAvailable": null,
+      "namespace": "SU2",
+      "notProducedReason": "NO_RETAINED_PRODUCTION_SNAPSHOT",
+      "produced": false,
+      "producerClass": "com.ethk3.novaonepro.strategyv2.MatrixSnapshotSU2",
+      "producerMethod": "capture",
+      "qualityStatus": "UNKNOWN_NOT_VALIDATED",
+      "runtimeSnapshotStatus": "NOT_RUN",
+      "sourceTable": "su2_matrix_snapshot",
+      "typedConsumers": null
+    }
+  }
+}

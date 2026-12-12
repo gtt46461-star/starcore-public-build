@@ -1,6 +1,16 @@
 # STARCORE 当前施工方案
 
-当前施工入口为 **R34.4 修订 22（2026-12-12）**。10 批、31 张母卡、1504 个原验收键。应用分支 construction/r344-repair-20261128，审查树为 577311296（3d1743718be7905fd700856f6a336e26afe9f7c9）。现场原报 577311294。发布范围为方案、候选代码和主机验证，不含新 APK 或正式授权变更。
+当前施工入口为 **R34.4 修订 23（2026-12-12）**。手机原报 577311294，应用分支 construction/r344-repair-20261128 的复验树为 577311296（3d1743718be7905fd700856f6a336e26afe9f7c9）。本次更新施工方案、候选差异、主机实验和验收脚本，未发布新 APK。
+
+[方案总览](construction/plans/STARCORE_R34_4_FIELD294_REV23/README.md) · [可复制施工提示词](construction/plans/STARCORE_R34_4_FIELD294_REV23/CODEX.txt) · [十批施工卡](construction/plans/STARCORE_R34_4_FIELD294_REV23/STATUS.md) · [工程与实验](construction/plans/STARCORE_R34_4_FIELD294_REV23/ENGINEERING.md) · [验收与复跑](construction/plans/STARCORE_R34_4_FIELD294_REV23/CHECKS.md) · [手机离线页](construction/plans/STARCORE_R34_4_FIELD294_REV23/INDEX.html) · [逐项验收场景](construction/plans/STARCORE_R34_4_FIELD294_REV23/audit/scenarios.json)
+
+复核历史与预测的可见输入，补全连续样本索引、嵌套差窗、交叉与重复轨迹验证。区分 R930/SU2、CP12、R952 证据。三代试验保留失败结果，不作授证依据。保留 10 批、31 张母卡、1504 个原验收键，追加 1562 个命名场景。仅从修订 23 目录运行 python3 -B tools/verify23.py 和 python3 -B tools/wave23.py work W01，按 CODEX.txt 逐批实施。
+
+保留 REV10–REV23 十四个同级目录。从仓库根目录运行 [整包重建程序](construction/distributions/build_rev23.py)（python3 -B construction/distributions/build_rev23.py）。相同压缩环境下全包 15,535,335 字节，781 项，SHA-256 为 54e9bd1b1aef3d4e2f825eae082fe657b4aaccf62e4a7fc1c9a2e1e85e28ec7a。
+
+## 上一版归档
+
+上版入口为 **R34.4 修订 22（2026-12-12）**。10 批、31 张母卡、1504 个原验收键。应用分支 construction/r344-repair-20261128，审查树为 577311296（3d1743718be7905fd700856f6a336e26afe9f7c9）。现场原报 577311294。发布范围为方案、候选代码和主机验证，不含新 APK 或正式授权变更。
 
 [方案总览](construction/plans/STARCORE_R34_4_FIELD294_REV22/README.md) · [完整 Codex 提示词](construction/plans/STARCORE_R34_4_FIELD294_REV22/CODEX.txt) · [十批施工和验收](construction/plans/STARCORE_R34_4_FIELD294_REV22/STATUS.md) · [工程详解](construction/plans/STARCORE_R34_4_FIELD294_REV22/ENGINEERING.md) · [复验与采集](construction/plans/STARCORE_R34_4_FIELD294_REV22/CHECKS.md) · [离线阅读](construction/plans/STARCORE_R34_4_FIELD294_REV22/INDEX.html) · [四份差异](construction/plans/STARCORE_R34_4_FIELD294_REV22/audit/patches.json) · [当前执行入口](construction/plans/STARCORE_R34_4_FIELD294_REV22/tools/wave22.py)
 
@@ -10,7 +20,7 @@
 
 从仓库根目录运行 [整包重建程序](construction/distributions/build_rev22.py)（python3 -B construction/distributions/build_rev22.py）。同一压缩环境下完整 ZIP 为 15,432,487 字节，共 749 项，SHA-256 为 b25e4c4b596474f4ddb42484b69d2f6120b25a61248424357e4f670ada431102。
 
-## 上一版归档
+## 修订 21 及更早版本
 
 上一版为 **R34.4 修订 21（2026-12-12）**。10 批、31 卡、1504 个原验收键。应用分支 construction/r344-repair-20261128，源码 577311296（3d1743718be7905fd700856f6a336e26afe9f7c9），现场 577311294。以仓库七份报告和 294 交叉核账，恢复两份历史程序快照，按共同机会重放并逐亲对照。新增旧算法消费、选亲、观察冻结和报告反测。尚未证实新增合格资产，正式胜率缺已结分母。未发布新 APK。
 

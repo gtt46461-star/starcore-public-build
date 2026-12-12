@@ -1,0 +1,233 @@
+{
+  "frequencyHits": [
+    283,
+    86,
+    260
+  ],
+  "observationLabelsRotatedWithoutReselection": true,
+  "rounds": [
+    {
+      "ast": "(sub (sub (zscore (freq 8 32)) (zscore (freq 8 128))) (sub (zscore (freq 6 8)) (zscore (freq 6 32))))",
+      "distinct": 140,
+      "frequency128": {
+        "changedK3": 850,
+        "childQuarters": [
+          60,
+          62,
+          65,
+          50
+        ],
+        "maxMissChild": 11,
+        "onlyChild": 171,
+        "onlyOther": 194,
+        "otherHits": 260
+      },
+      "hits": [
+        268,
+        109,
+        237
+      ],
+      "invalidOrRegistered": 0,
+      "left": {
+        "changedK3": 716,
+        "childQuarters": [
+          60,
+          62,
+          65,
+          50
+        ],
+        "maxMissChild": 11,
+        "onlyChild": 92,
+        "onlyOther": 93,
+        "otherHits": 238
+      },
+      "parents": [
+        "22552f17f5a8ffa76695f766b721fa505abfe1b266fde855a0d0da3754d8db5a",
+        "42c42136a1c5b0172b2579eb297bc344136b516eb185e3d28ce02e9b53a44c35"
+      ],
+      "policyHash": "953d8f5f50852d878a40994199b43297f8d4bb2e264acad92b07f13fb6267608",
+      "proposals": 140,
+      "repeatBehavior": 0,
+      "right": {
+        "changedK3": 856,
+        "childQuarters": [
+          60,
+          62,
+          65,
+          50
+        ],
+        "maxMissChild": 11,
+        "onlyChild": 222,
+        "onlyOther": 243,
+        "otherHits": 258
+      },
+      "round": 1,
+      "seedChampion": {
+        "changedK3": 843,
+        "childQuarters": [
+          60,
+          62,
+          65,
+          50
+        ],
+        "maxMissChild": 11,
+        "onlyChild": 152,
+        "onlyOther": 195,
+        "otherHits": 280
+      }
+    },
+    {
+      "ast": "(sub (mul (sub (zscore (freq 6 8)) (zscore (freq 6 128))) (sub (zscore (freq 10 32)) (zscore (freq 10 128)))) (min (sub (zscore (freq 6 8)) (zscore (freq 6 128))) (sub (zscore (freq 4 8)) (zscore (freq 4 128)))))",
+      "distinct": 132,
+      "frequency128": {
+        "changedK3": 853,
+        "childQuarters": [
+          53,
+          60,
+          60,
+          63
+        ],
+        "maxMissChild": 25,
+        "onlyChild": 179,
+        "onlyOther": 203,
+        "otherHits": 260
+      },
+      "hits": [
+        275,
+        108,
+        236
+      ],
+      "invalidOrRegistered": 0,
+      "left": {
+        "changedK3": 712,
+        "childQuarters": [
+          53,
+          60,
+          60,
+          63
+        ],
+        "maxMissChild": 25,
+        "onlyChild": 96,
+        "onlyOther": 112,
+        "otherHits": 252
+      },
+      "parents": [
+        "a81f33dbd8439769b5e46613df3f0d7999938625a76da508b85d23bcb10c3c42",
+        "88cb6fccfd226e45793f01baaf802cbe2c3d93f2fdf99a52020cc000fcaaaacb"
+      ],
+      "policyHash": "5940e5e95db2a527264b8eed4434c7aecd62d41d1340f2fcf50b8b54eb001056",
+      "proposals": 140,
+      "repeatBehavior": 8,
+      "right": {
+        "changedK3": 857,
+        "childQuarters": [
+          53,
+          60,
+          60,
+          63
+        ],
+        "maxMissChild": 25,
+        "onlyChild": 220,
+        "onlyOther": 272,
+        "otherHits": 288
+      },
+      "round": 2,
+      "seedChampion": {
+        "changedK3": 851,
+        "childQuarters": [
+          53,
+          60,
+          60,
+          63
+        ],
+        "maxMissChild": 25,
+        "onlyChild": 149,
+        "onlyOther": 193,
+        "otherHits": 280
+      }
+    },
+    {
+      "ast": "(sub (min (min (sub (zscore (freq 9 32)) (zscore (freq 9 128))) (sub (zscore (freq 6 8)) (zscore (freq 6 32)))) (mul (sub (zscore (freq 6 8)) (zscore (freq 6 128))) (sub (zscore (freq 10 32)) (zscore (freq 10 128))))) (min (max (sub (zscore (freq 6 8)) (zscore (freq 6 128))) (sub (zscore (freq 8 32)) (zscore (freq 8 128)))) (min (sub (zscore (freq 9 32)) (zscore (freq 9 128))) (sub (zscore (freq 6 8)) (zscore (freq 6 32))))))",
+      "distinct": 111,
+      "frequency128": {
+        "changedK3": 843,
+        "childQuarters": [
+          69,
+          49,
+          63,
+          53
+        ],
+        "maxMissChild": 17,
+        "onlyChild": 146,
+        "onlyOther": 172,
+        "otherHits": 260
+      },
+      "hits": [
+        286,
+        113,
+        234
+      ],
+      "invalidOrRegistered": 0,
+      "left": {
+        "changedK3": 845,
+        "childQuarters": [
+          69,
+          49,
+          63,
+          53
+        ],
+        "maxMissChild": 17,
+        "onlyChild": 160,
+        "onlyOther": 176,
+        "otherHits": 250
+      },
+      "parents": [
+        "812cee7ec70f48ccb424931754679413a468127803aa24df8efe7fa6bb0c6db3",
+        "2d5e908286698cef64c6c83d81ea8dba159cf9138fcad062da393f640b178d11"
+      ],
+      "policyHash": "ccdc3235455acf58cff33da54bd5cf03694e46fb94892db157fb420c616f7f5f",
+      "proposals": 140,
+      "repeatBehavior": 29,
+      "right": {
+        "changedK3": 856,
+        "childQuarters": [
+          69,
+          49,
+          63,
+          53
+        ],
+        "maxMissChild": 17,
+        "onlyChild": 192,
+        "onlyOther": 221,
+        "otherHits": 263
+      },
+      "round": 3,
+      "seedChampion": {
+        "changedK3": 852,
+        "childQuarters": [
+          69,
+          49,
+          63,
+          53
+        ],
+        "maxMissChild": 17,
+        "onlyChild": 148,
+        "onlyOther": 194,
+        "otherHits": 280
+      }
+    }
+  ],
+  "scope": "HISTORICAL_SCORE_RANK_ONLY",
+  "seedHits": [
+    265,
+    105,
+    280
+  ],
+  "seeds": 30,
+  "split": [
+    900,
+    300,
+    857
+  ],
+  "target": 1
+}
