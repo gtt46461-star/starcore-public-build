@@ -99,14 +99,22 @@ public final class DevelopmentProductionCP12 {
         while(PREPARED_FEATURES_R77.size()>=PREPARED_PAGES_R77){Iterator<PreparedFeaturePageR77> it=PREPARED_FEATURES_R77.values().iterator();PreparedFeaturePageR77 first=it.next();it.remove();first.release("EVICT");}
         PREPARED_FEATURES_R77.put(page.task,page);
     }
-    private static void publishPreparedFeaturesR77(DbStore store,ResearchTaskQueueR967.Lease lease,Protocol p,PreparedFeaturePageR77 page){
+    private static void publishPreparedFeaturesR77(DbStore store,ResearchTaskQueueR967.Lease lease,Protocol p,FeaturePrefix verified,
+            PreparedFeaturePageR77 page,FeatureProofR24.Pace pace,long end){
         boolean published=false;
+        long begin=System.nanoTime();boolean beganWrite=false;
         try{
+            ResearchWorkBudgetR927.checkpoint();
+            if(end-begin<75_000_000L)throw new Wait("TRAIN_PREPARED_DEADLINE");
             int next=page.before.next+page.rows.size();
+            beganWrite=true;
             TrainingPagesR24.commitFeatures(store,lease,next,page.nextHash,
-                tx->commitFeaturePage(tx,lease,p,page.before,page.rows,page.nextHash));
+                tx->commitFeaturePage(tx,lease,p,verified,page.rows,page.nextHash));
             published=true;
-        }finally{if(published)page.release("PUBLISHED");else retainPreparedFeaturesR77(page);}
+        }finally{
+            if(beganWrite)pace.writer(System.nanoTime()-begin);
+            if(published)page.release("PUBLISHED");else retainPreparedFeaturesR77(page);
+        }
     }
     public static final class Wait extends RuntimeException {
         public final String reason;public Wait(String reason){super(reason);this.reason=reason;}
@@ -332,7 +340,8 @@ public final class DevelopmentProductionCP12 {
             if(!progress.complete())throw new Wait("TRAIN_VERIFY_INPUT_PAGE");
             need(progress.prior.equals(p.validationLast),"TRAIN_SCANNED_VALIDATION_LAST");
         }catch(IOException io){throw new Wait("WAIT_INPUT_IO",io);}
-        FeaturePrefix prefix=readPrefix(db,lease,p,p.trainN+120);
+        FeaturePrefix prefix=FeatureProofR24.read(db,lease,p,end);
+        FeatureProofR24.Pace pace=FeatureProofR24.pace(lease);
         try(TrainingCasCP12.LockedFile raw=TrainingCasCP12.open(store.researchInputRootCP11(),lease.inputHash,TrainingCasCP12.INPUT_SUFFIX)){
             need(raw.bytes==p.bytes,"TRAIN_CAS_BYTES_CHANGED");
             PreparedFeaturePageR77 prepared=takePreparedFeaturesR77(lease,db.getPath());
@@ -340,7 +349,7 @@ public final class DevelopmentProductionCP12 {
                 if(prepared.before.next!=prefix.next||!prepared.before.hash.equals(prefix.hash)){
                     prepared.release("MISMATCH");throw new IllegalStateException("TRAIN_PREPARED_PREFIX_CHANGED");
                 }
-                publishPreparedFeaturesR77(store,lease,p,prepared);return null;
+                publishPreparedFeaturesR77(store,lease,p,prefix,prepared,pace,end);return null;
             }
             // A completely materialized prefix needs the authenticated CAS and
             // immutable feature rows, not a new parse of already verified labels.
@@ -351,11 +360,12 @@ public final class DevelopmentProductionCP12 {
                 PreparedFeaturePageR77 page=new PreparedFeaturePageR77(lease,db.getPath(),prefix);
                 boolean handedOff=false;
                 try {
-                    // Byte/row bounds protect memory; the existing monotonic end
-                    // reserves 75ms for publication. The numerical order is unchanged.
+                    // Wall time changes only the size of a page, never the ordering of training rows.
                     try(MemoryBudgetCP4.Lease scratch=RuntimeMemoryGuardR811.algorithmAtomMatrixBudget().acquire(1L<<20);
                         FeatureAtomHistoryR79 atomHistory=new FeatureAtomHistoryR79(input,program.ast.position,RuntimeMemoryGuardR811.algorithmAtomMatrixBudget())) {
-                    for(int offset=0;offset<FEATURE_PAGE_ROWS_R77&&prefix.next+offset<split.trainN+120&&System.nanoTime()+75_000_000L<end;offset++) {
+                    int desired=pace.desired(end-System.nanoTime(),split.trainN+120-prefix.next);
+                    for(int offset=0;offset<desired&&System.nanoTime()+pace.reserve()<end;offset++) {
+                        long rowStart=System.nanoTime();
                         ResearchWorkBudgetR927.checkpoint();int index=prefix.next+offset;
                         int targetIndex=index<split.trainN?split.trainFirst+index:split.validationFirst+index-split.trainN;
                         atomHistory.beforeExternalInputs(program);
@@ -363,10 +373,11 @@ public final class DevelopmentProductionCP12 {
                         Map<String,Value> atoms=dataAtoms(program,input,targetIndex,bound,atomHistory);
                         DevelopmentTrainerCP9.Row row=WorldFeatureComputationR974.rawTrainingRowCP11(program,input,targetIndex,lease.sequence,atoms,bound.experts,bound.hash,RuntimeMemoryGuardR811.algorithmAtomMatrixBudget());
                         if(!page.add(FeatureRow.of(lease,index,index<split.trainN?"TRAIN":"VALIDATION",row,bound.hash)))break;
+                        pace.row(System.nanoTime()-rowStart);
                     }
                     }
                     if(page.rows.isEmpty())throw new Wait("TIME_BUDGET_EXCEEDED");
-                    handedOff=true;publishPreparedFeaturesR77(store,lease,p,page);return null;
+                    handedOff=true;publishPreparedFeaturesR77(store,lease,p,prefix,page,pace,end);return null;
                 } catch(ResearchWorkBudgetR927.Yield|RuntimeResourceAuditR927.BudgetExceeded preempted) {
                     if(!handedOff){handedOff=true;retainPreparedFeaturesR77(page);}throw preempted;
                 } finally {if(!handedOff)page.close();}
@@ -556,7 +567,15 @@ public final class DevelopmentProductionCP12 {
         double[] std=new double[f];Arrays.fill(std,1);int[] tree=ast.graphSpec.modelKind==ModelKind.HISTOGRAM_TREE?new int[]{-1}:new int[0];int[] child=tree.length==0?new int[0]:new int[]{-1};double[] probabilities=new double[tree.length*10];if(tree.length>0)Arrays.fill(probabilities,.1);
         return new Modern(ast.graphSpec.modelKind,ast.family,d,f,e,p.trainN,p.seed,p.validationLast,manifest.hash,Modern.normalizerHash(manifest.orderedFeatureIds,new double[f],std),manifest.graphHash,ZERO,new double[f],std,new double[Modern.expectedWeights(ast.graphSpec.modelKind,d,f,e)],tree,new double[tree.length],child,child,probabilities,ast.graphSpec.experts);
     }
-    static final class FeaturePrefix {final int next;final String hash;FeaturePrefix(int n,String h){next=n;hash=h;}}
+    static final class FeaturePrefix {
+        final int next;final String hash,previous;final long version;
+        private final java.lang.ref.WeakReference<SQLiteDatabase> store;
+        FeaturePrefix(int n,String h){this(n,h,null,-1,null);}
+        FeaturePrefix(int n,String h,SQLiteDatabase db,long version,String previous){
+            next=n;hash=h;store=new java.lang.ref.WeakReference<>(db);this.version=version;this.previous=previous;
+        }
+        boolean applies(SQLiteDatabase db){return store.get()==db;}
+    }
     static FeaturePrefix readPrefix(SQLiteDatabase db,ResearchTaskQueueR967.Lease lease,Protocol p,int expectedN) {
         // On repeated numerical slices every feature hash is still compared.
         // Fold only new suffixes; no uncommitted prefix is accepted as durable.
@@ -584,8 +603,7 @@ public final class DevelopmentProductionCP12 {
      * Therefore an intervening insert can only extend MAX(row_index), or collide
      * with the existing primary key. Check that tail and the durable cursor under
      * the same writer transaction and lease. Unknown schema uses the full scan. */
-    private static FeaturePrefix readCommitPrefixR80(SQLiteDatabase db,ResearchTaskQueueR967.Lease lease,Protocol p) {
-        if(!featureGuardsR80(db))return readPrefix(db,lease,p,p.trainN+120);
+    static FeaturePrefix readTailR24(SQLiteDatabase db,ResearchTaskQueueR967.Lease lease,Protocol p) {
         int next=0;String hash=V51ChecksumEngine.sha256("CP12_FEATURE_PREFIX|"+lease.id+'|'+lease.sequence+'|'+lease.inputHash);
         try(Cursor c=db.rawQuery("SELECT next_index,prefix_hash,protocol_hash,input_hash FROM research_training_feature_cursor_cp12 WHERE task_id=?",new String[]{lease.id})) {
             if(c.moveToFirst()) {
@@ -599,19 +617,22 @@ public final class DevelopmentProductionCP12 {
         }
         return new FeaturePrefix(next,hash);
     }
-    private static String guardSqlR80(String sql) {
-        return sql==null?"":sql.replace("IF NOT EXISTS ","").replaceAll("\\s+"," ").trim().replaceAll(";+$","");
-    }
-    private static boolean featureGuardsR80(SQLiteDatabase db) {
+    // Compare the deployed definitions exactly. SQLite omits IF NOT EXISTS
+    // and the trailing statement delimiter when storing a trigger.
+    private static final Map<String,String> EXPECTED_R80=expectedGuardsR80();
+    private static Map<String,String> expectedGuardsR80(){
         Map<String,String> expected=new HashMap<>();
-        expected.put("cp12_feature_no_update","CREATE TRIGGER cp12_feature_no_update BEFORE UPDATE ON research_training_feature_row_cp11 BEGIN SELECT RAISE(ABORT,'CP12_FEATURE_IMMUTABLE'); END");
-        expected.put("cp12_feature_no_replace","CREATE TRIGGER cp12_feature_no_replace BEFORE INSERT ON research_training_feature_row_cp11 WHEN EXISTS(SELECT 1 FROM research_training_feature_row_cp11 WHERE task_id=NEW.task_id AND (row_index=NEW.row_index OR target_issue=NEW.target_issue)) BEGIN SELECT RAISE(ABORT,'CP12_FEATURE_REPLACE_FORBIDDEN'); END");
-        expected.put("cp12_feature_active_delete","CREATE TRIGGER cp12_feature_active_delete BEFORE DELETE ON research_training_feature_row_cp11 WHEN EXISTS(SELECT 1 FROM v57_research_task_r967 WHERE task_id=OLD.task_id AND status NOT IN('COMPLETED','EXPIRED','FAILED_TERMINAL')) BEGIN SELECT RAISE(ABORT,'CP12_ACTIVE_FEATURE_PROTECTED'); END");
+        expected.put("cp12_feature_no_update","CREATE TRIGGER cp12_feature_no_update BEFORE UPDATE ON research_training_feature_row_cp11\n BEGIN SELECT RAISE(ABORT,'CP12_FEATURE_IMMUTABLE'); END");
+        expected.put("cp12_feature_no_replace","CREATE TRIGGER cp12_feature_no_replace BEFORE INSERT ON research_training_feature_row_cp11\n WHEN EXISTS(SELECT 1 FROM research_training_feature_row_cp11 WHERE task_id=NEW.task_id AND (row_index=NEW.row_index OR target_issue=NEW.target_issue))\n BEGIN SELECT RAISE(ABORT,'CP12_FEATURE_REPLACE_FORBIDDEN'); END");
+        expected.put("cp12_feature_active_delete","CREATE TRIGGER cp12_feature_active_delete BEFORE DELETE ON research_training_feature_row_cp11\n WHEN EXISTS(SELECT 1 FROM v57_research_task_r967 WHERE task_id=OLD.task_id AND status NOT IN('COMPLETED','EXPIRED','FAILED_TERMINAL'))\n BEGIN SELECT RAISE(ABORT,'CP12_ACTIVE_FEATURE_PROTECTED'); END");
+        return Collections.unmodifiableMap(expected);
+    }
+    static boolean featureGuardsR80(SQLiteDatabase db) {
         int found=0;
         try(Cursor c=db.rawQuery("SELECT name,sql FROM sqlite_master WHERE type='trigger' AND name IN ('cp12_feature_no_update','cp12_feature_no_replace','cp12_feature_active_delete')",null)) {
             while(c.moveToNext()) {
-                String contract=expected.get(c.getString(0));
-                if(contract==null||!guardSqlR80(contract).equals(guardSqlR80(c.getString(1))))return false;
+                String contract=EXPECTED_R80.get(c.getString(0));
+                if(contract==null||!contract.equals(c.getString(1)))return false;
                 found++;
             }
         }
@@ -619,11 +640,12 @@ public final class DevelopmentProductionCP12 {
     }
     static boolean commitFeaturePage(SQLiteDatabase db,ResearchTaskQueueR967.Lease lease,Protocol p,FeaturePrefix before,List<FeatureRow> rows,String nextHash) {
         need(db.inTransaction()&&ResearchTaskQueueR967.owns(db,lease),"TRAIN_FEATURE_LEASE");readProtocol(db,lease);
-        FeaturePrefix current=readCommitPrefixR80(db,lease,p);need(current.next==before.next&&current.hash.equals(before.hash),"TRAIN_FEATURE_PREDECESSOR_CAS");
+        String prior=FeatureProofR24.predecessor(db,lease,p,before,rows,nextHash);
         int next=before.next;for(FeatureRow f:rows){need(f.index==next++,"TRAIN_FEATURE_PAGE_ORDER");
             db.execSQL("INSERT INTO research_training_feature_row_cp11(task_id,row_index,protocol_hash,input_hash,target_issue,role,actual_number,feature_payload,feature_hash,source_receipt_hash,raw_row_hash,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",new Object[]{lease.id,f.index,lease.sequence,lease.inputHash,f.issue,f.role,f.actual,f.payload,f.hash,f.sourceHash,f.rawHash,System.currentTimeMillis()});}
         if(before.next==0)db.execSQL("INSERT INTO research_training_feature_cursor_cp12(task_id,protocol_hash,input_hash,next_index,prefix_hash,updated_at) VALUES(?,?,?,?,?,?)",new Object[]{lease.id,lease.sequence,lease.inputHash,next,nextHash,System.currentTimeMillis()});
         else{db.execSQL("UPDATE research_training_feature_cursor_cp12 SET next_index=?,prefix_hash=?,updated_at=? WHERE task_id=? AND next_index=? AND prefix_hash=?",new Object[]{next,nextHash,System.currentTimeMillis(),lease.id,before.next,before.hash});need(changed(db)==1,"TRAIN_FEATURE_CURSOR_CAS");}
+        FeatureProofR24.append(db,lease,before,next,nextHash,prior,rows.get(rows.size()-1).hash);
         need(ResearchTaskQueueR967.yield(db,lease,"FEATURES|"+next+'|'+nextHash,"TRAIN_FEATURE_PAGE",250),"TRAIN_FEATURE_QUEUE_CAS");return true;
     }
     static final class FeatureRow {
@@ -640,9 +662,9 @@ public final class DevelopmentProductionCP12 {
     // Normalization always runs inside the restored optimizer, never this cache.
     private static String datasetIdentityR24(SQLiteDatabase db,ResearchTaskQueueR967.Lease task,
             FeaturePrefix prefix,Program program){
-        if(!featureGuardsR80(db))return null;
+        if(!prefix.applies(db)||!featureGuardsR80(db))return null;
         try(Cursor c=db.rawQuery("PRAGMA schema_version",null)){
-            if(!c.moveToFirst())return null;
+            if(!c.moveToFirst()||prefix.version!=c.getLong(0))throw new Wait("TRAIN_PREFIX_SCHEMA_CHANGED");
             return V51ChecksumEngine.sha256("SCDS_R24|"+db.getPath()+'|'+System.identityHashCode(db)+'|'+c.getLong(0)
                     +'|'+task.id+'|'+task.sequence+'|'+task.inputHash+'|'+prefix.next+'|'+prefix.hash
                     +'|'+program.codeHash+'|'+program.manifest.hash+'|'+TrainingCodeIdentityR964.SHA256);

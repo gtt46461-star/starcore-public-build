@@ -456,11 +456,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "deb108d3bafe1d5942c9f70478408b5c46cfadb7b250b9fbc9fe66d5d2bd6e96",
+      "after_sha256": "dd19172933eda1bce9f310f1aa11572bfb8ea2e9d4ca82ba933308c256c3c770",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W06 Alternate oldest ready training with four bounded prepared-page hints under the original transaction and current lease",
+      "rationale": "REV24 W06 Bind CP12 page proofs to the original ordered feature chain and recheck storage and live task before publication",
       "reviewer": "Codex REV24"
     },
     {
@@ -1338,11 +1338,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d656f4d7d2d3f68f67c2c7efb71004e1240f0948f6a5eef26330f43489d6dbb1",
+      "after_sha256": "c06e103cbe57b459ffa7d83a35ad4765828374f4f9f9512372fe594455a9f217",
       "before_role": "NUMERIC",
       "before_sha256": "817da0d9e2dddd0926982079046644cd3fd6d8f6dbd3d8d29cd4aa47fa69a1bf",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportDiagnosticEvidenceR64.java",
-      "rationale": "REV24 W06 Alternate oldest ready training with four bounded prepared-page hints under the original transaction and current lease",
+      "rationale": "REV24 W06 Bind CP12 page proofs to the original ordered feature chain and recheck storage and live task before publication",
       "reviewer": "Codex REV24"
     },
     {
@@ -1743,11 +1743,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "981153ceb00d48b1050fc1e7bdc10fb001989ab5f733bd80d02274484c34f363",
+      "after_sha256": "bb99104092bbeef7496f5eb15a9f2021e2cd436ace59ab8d233c2a520236378b",
       "before_role": "NUMERIC",
       "before_sha256": "4cc9ee4d2d9c09096528ebf54691e0f1af01a0fd01c81593272ff120347ed31a",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchTaskQueueR967.java",
-      "rationale": "REV24 W06 Alternate oldest ready training with four bounded prepared-page hints under the original transaction and current lease",
+      "rationale": "REV24 W06 Bind CP12 page proofs to the original ordered feature chain and recheck storage and live task before publication",
       "reviewer": "Codex REV24"
     },
     {
@@ -2625,11 +2625,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "aa8522a507f9b31afd330b98a9ad8b536180a31f695969c4a90ea5dc5c69de9d",
+      "after_sha256": "192a22b0f98feb688d30cd4dfbece398ed79a0360a8b1f1bf5479840dfaf435b",
       "before_role": "NUMERIC",
       "before_sha256": "47c9431ba3f57a5690891e855079a56b45ec9029ff711733a647f31af4f41f05",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
-      "rationale": "REV24 W06 Alternate oldest ready training with four bounded prepared-page hints under the original transaction and current lease",
+      "rationale": "REV24 W06 Bind CP12 page proofs to the original ordered feature chain and recheck storage and live task before publication",
       "reviewer": "Codex REV24"
     },
     {
@@ -2685,6 +2685,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/FeatureMetadataR82.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "58a8c09e75c27ebaf355fe1a11525c5492316aa42968fd215231cc44cc737e72",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/FeatureProofR24.java",
+      "rationale": "REV24 W06 Bind CP12 page proofs to the original ordered feature chain and recheck storage and live task before publication",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -2958,11 +2967,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "68178a85c6f8bc0d3899703710a24f8d42b54b045d7d34125ec4ba1e51fb7c90",
+      "after_sha256": "5818f2bb751823493c075261cb040aab40462c4c614c2dacf8c3ca20e99173ba",
       "before_role": "NUMERIC",
       "before_sha256": "2c96882963d15d6c8c171977d4b8ac2aee7329a7dafa801043e0e7e961840323",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java",
-      "rationale": "REV24 W06 Alternate oldest ready training with four bounded prepared-page hints under the original transaction and current lease",
+      "rationale": "REV24 W06 Bind CP12 page proofs to the original ordered feature chain and recheck storage and live task before publication",
       "reviewer": "Codex REV24"
     },
     {
@@ -3066,11 +3075,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d349c0cdf1d2253e702815021494f45b1d486df78d0635d692fce01eca2c7b70",
+      "after_sha256": "e932b0c99daef09ce65a0ad63e8cc3049cfea39160ba214c17ee47176777ed2a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingEvidenceR24.java",
-      "rationale": "REV24 W06 Alternate oldest ready training with four bounded prepared-page hints under the original transaction and current lease",
+      "rationale": "REV24 W06 Bind CP12 page proofs to the original ordered feature chain and recheck storage and live task before publication",
       "reviewer": "Codex REV24"
     },
     {
@@ -3111,11 +3120,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1171e09c2792ac28a4a0a841fab37a0b4a2a3d539aa02d51a9c494fa4cecb2d2",
+      "after_sha256": "d3a52647aeaa7979d05ad1267df92afdae5e63b23b02e8a7a044808b7d488d45",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingSliceR24.java",
-      "rationale": "REV24 W06 Alternate oldest ready training with four bounded prepared-page hints under the original transaction and current lease",
+      "rationale": "REV24 W06 Bind CP12 page proofs to the original ordered feature chain and recheck storage and live task before publication",
       "reviewer": "Codex REV24"
     },
     {
@@ -7412,7 +7421,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "773de21eecc32bd1097aace2572779ba64acee92440a3f24eca43a4691c2222e",
+  "current_controlled_roles_sha256": "38788fa104bb774ce85dc2605de492f85ca4716010fc0675dec1d2ce2920d761",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -11158,11 +11167,17 @@
       "rationale": "REV24 W06 Alternate oldest ready training with four bounded prepared-page hints under the original transaction and current lease",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/FeatureProofR24.java",
+      "rationale": "REV24 W06 Bind CP12 page proofs to the original ordered feature chain and recheck storage and live task before publication",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "53c543fe23ec82494e8be8e59b4bbbfddcb7b79b3771c5155f925e11fa1a8464",
+  "reviewed_input_provenance_sha256": "e9c9873535b2b7f88ad657871c1d0bb470ab92981bbd25ace1e5e434fe15410e",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

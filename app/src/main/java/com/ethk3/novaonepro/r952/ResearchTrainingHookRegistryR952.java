@@ -232,7 +232,8 @@ public final class ResearchTrainingHookRegistryR952 {
             if(terminalFailureCP12(wait.reason)){quarantineOwnedTaskCP12(store,lease,wait);return true;}
             if(storageHoldCP12(wait.reason)){waitStorageCP12(store,lease,wait.reason);return true;}
             if("WAIT_INPUT_IO".equals(wait.reason)){waitStorageCP12(store,lease,wait.reason);return true;}
-            yieldUnchangedCP12(store,lease,wait.reason,"TRAIN_VERIFY_INPUT_PAGE".equals(wait.reason)?250:1000);
+            yieldUnchangedCP12(store,lease,wait.reason,("TRAIN_VERIFY_INPUT_PAGE".equals(wait.reason)||"TRAIN_PREFIX_REVIEW_PAGE".equals(wait.reason)
+                    ||"TRAIN_PREPARED_DEADLINE".equals(wait.reason))?250:1000);
             return true;
         }catch(RuntimeException bad) {
             if("ALGORITHM_MEMORY_BUDGET".equals(bad.getMessage())){yieldUnchangedCP12(store,lease,"WAIT_RESOURCE",1000);return true;}

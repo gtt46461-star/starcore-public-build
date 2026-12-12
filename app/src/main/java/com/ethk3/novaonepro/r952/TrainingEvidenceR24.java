@@ -160,6 +160,7 @@ public final class TrainingEvidenceR24 {
         out.put("cacheFields",Arrays.asList("resident_bytes","entries","hits","misses","evictions"));
         out.put("processDecodedSCDEV1",reuse(RuntimeMemoryGuardR811.algorithmModelBudget()));
         out.put("processRawAtoms",reuse(RuntimeMemoryGuardR811.algorithmAtomMatrixBudget()));
+        out.put("featureReview",FeatureProofR24.statistics());
         out.put("preparedRowConservation",DevelopmentProductionCP12.inventoryR24());
         if(table(db,PreparedTurnsR24.SERVICE)&&table(db,ResearchTaskQueueR967.TABLE)
                 &&TrainingRecoveryR343.installed(db))
