@@ -89,7 +89,8 @@ public final class AtomReplayR27 {
 
     static Models.Draw draw(ReplayDatasetR27 d, int s) {
         Models.Draw m = new Models.Draw();
-        m.issue = d.issues[s]; m.openTime = d.ordinals[s] * 60_000L; m.fetchTime = m.openTime + 5_000L; m.numbers = d.draws[s].clone(); m.dirty = 0;
+        m.issue = d.issues[s]; m.openTime = d.openTimeR31[s]>0?d.openTimeR31[s]:d.ordinals[s] * 60_000L;
+        m.fetchTime = d.knownAtR31[s]>0?d.knownAtR31[s]:m.openTime + 5_000L; m.numbers = d.draws[s].clone(); m.dirty = 0;
         return m;
     }
 

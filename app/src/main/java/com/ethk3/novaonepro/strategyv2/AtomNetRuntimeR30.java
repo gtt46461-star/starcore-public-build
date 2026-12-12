@@ -12,6 +12,9 @@ public final class AtomNetRuntimeR30 {
         AtomNetPublicationR31.requireConsumerSchemaR342(w.ro);
         AtomNetSessionR30 saved=rt.atomSessionR30;
         if(saved!=null){
+            if(!saved.denseR24())return ResearchPoolR27.Outcome.idle("ATOMNET_LEGACY_CURSOR_ISOLATED",0,-1);
+            if(!AtomInputStoreR24.admitted(w.ro,saved))
+                return reopenCorrected(rt,w,saved);
             OnlineResearchWindowR30R1.register(w,saved.datasetHash);
             // Forecast before a training slice can yield, using only the last committed complete model.
             // Partial positions and validation do not prevent this independent read-only consumer.
@@ -26,28 +29,47 @@ public final class AtomNetRuntimeR30 {
             String restoringHead=AtomNetPublicationR31.currentStateHash(w.ro);
             saved=AtomNetStoreR30.restore(w.ro);
             if(saved!=null){
+                if(!saved.denseR24())return ResearchPoolR27.Outcome.idle("ATOMNET_LEGACY_CURSOR_ISOLATED",0,-1);
+                if(!AtomInputStoreR24.admitted(w.ro,saved))return reopenCorrected(rt,w,saved);
                 ReplayDatasetR27 restoredData=AtomNetStoreR30.dataset(w.ro,saved.datasetHash);
+                AtomInputPlanR23 restoredPlan=AtomInputStoreR24.reopen(w.ro,restoredData,saved);
                 ModelSurfaceProviderR30.FrozenModelRef restoredModel=AtomNetStoreR30.publicationModelR31(w.ro,saved);
                 if(!restoringHead.equals(AtomNetPublicationR31.currentStateHash(w.ro)))
                     return ResearchPoolR27.Outcome.idle("COLD_ATOMNET_SOURCE_CHANGED_RETRY",0,-1);
-                rt.atomDataR30=restoredData;rt.restoreAtomStateR32(saved,restoredModel);
+                rt.atomPlanR24=restoredPlan;rt.restoreAtomStateR32(saved,restoredModel);
                 return ResearchPoolR27.Outcome.progress(1,saved.units);
             }
             ReplayDatasetR27 d=rt.evoData;if(d==null)return ResearchPoolR27.Outcome.idle("DEPENDENCY(r27-replay-dataset)",0,-1);
-            SplitR27 split=SplitR27.of(d,null);int first=AtomReplayR27.MIN_ROWS;
-            int train=Math.max(0,split.trainTo-first)*10,select=(split.selectTo-Math.max(first,split.selectFrom))*10,hold=(split.holdoutTo-Math.max(first,split.holdoutFrom))*10;
-            if(train<=0||select<=0)return ResearchPoolR27.Outcome.idle("INSUFFICIENT_TEN_POSITION_TRAINING_HISTORY",0,-1);
-            saved=new AtomNetSessionR30(d.datasetHash,d.issues[split.holdoutTo-1],d.ordinals[split.holdoutTo-1],7+AtomReplayR27.eligible().length+10,train,select,Math.max(0,hold));
+            FeatureCacheR27 cache=rt.evoCache;
+            Map<String,Object> pin=cache==null?null:cache.readbackR24();
+            if(pin==null||!d.datasetHash.equals(pin.get("dataset")))
+                return ResearchPoolR27.Outcome.idle("DEPENDENCY(ATOMNET_EXACT_SOURCE_PIN)",0,-1);
+            long revision=((Number)pin.get("revision")).longValue(),asOf=((Number)pin.get("originalRecordedAt")).longValue();
+            AtomInputPlanR23 plan;
+            try{plan=AtomInputPlanR23.prepare(d,asOf);}
+            catch(IllegalStateException waiting){
+                if(!String.valueOf(waiting.getMessage()).startsWith("R23_"))throw waiting;
+                return ResearchPoolR27.Outcome.idle(waiting.getMessage(),0,-1);
+            }
+            saved=AtomNetSessionR30.causal(plan,revision);
+            if(!AtomInputStoreR24.admitted(w.ro,saved))
+                return ResearchPoolR27.Outcome.idle("DEPENDENCY(ATOMNET_REPIN_SOURCE)",0,-1);
             try(MemoryBudgetR31.Lease work=AtomNetPublicationR31.workReservationR31(saved)){
-                ResearchWriteQueueR27.Batch start=new ResearchWriteQueueR27.Batch();long now=System.currentTimeMillis();AtomNetStoreR30.dataset(start,d,now);
+                ResearchWriteQueueR27.Batch start=new ResearchWriteQueueR27.Batch();long now=System.currentTimeMillis();AtomInputStoreR24.begin(start,plan,saved,now);
                 try(AtomNetPublicationR31.Prepared publication=AtomNetPublicationR31.prepare(w.store(),w.ro,start,saved,now,"")){
                     stage(w,publication);publication.verifyPrepared(w.ro);RuntimeR27.submit(w,"ATOMNET_R30_INIT",publication.publicationBatch(start,saved),false,publication.id);
-                    rt.atomDataR30=d;rt.publishAtomStateR31(saved,publication.model);return ResearchPoolR27.Outcome.progress(1,0);
+                    // The detached plan becomes visible only after an independent persisted readback.
+                    AtomNetSessionR30 committed=AtomNetStoreR30.restore(w.ro);
+                    if(committed==null||!publication.stateHash.equals(StatsR27.sha256(committed.encode())))
+                        throw new IllegalStateException("R24_ATOM_INIT_READBACK");
+                    rt.atomPlanR24=AtomInputStoreR24.reopen(w.ro,AtomNetStoreR30.dataset(w.ro,committed.datasetHash),committed);
+                    rt.publishAtomStateR31(committed,publication.model);return ResearchPoolR27.Outcome.progress(1,0);
                 }
             }
         }
-        ReplayDatasetR27 d=rt.atomDataR30;
-        if(d==null){d=AtomNetStoreR30.dataset(w.ro,saved.datasetHash);rt.atomDataR30=d;}
+        AtomInputPlanR23 plan=rt.atomPlanR24;
+        if(plan==null)rt.atomPlanR24=plan=AtomInputStoreR24.reopen(w.ro,AtomNetStoreR30.dataset(w.ro,saved.datasetHash),saved);
+        saved.requirePlanR24(plan);
         try(MemoryBudgetR31.Lease work=AtomNetPublicationR31.workReservationR31(saved)){
         final String expectedCheckpointR31=AtomNetPublicationR31.currentStateHash(w.ro);
         if(!saved.partialIssue.isEmpty()&&saved.partialInputHashR341.isEmpty())
@@ -62,15 +84,15 @@ public final class AtomNetRuntimeR30 {
         // Formal confirmation labels never enter the optimizer. Materializing their unused
         // feature rows used to delay the first gradient without supplying a consumer.
         // Existing original holdout rows remain intact; new work stops at SELECT.
-        int end=AtomReplayR27.MIN_ROWS+(next.trainCount+next.selectCount)/10;
+        int end=next.cacheEndR24();
         if(next.cachePeriod<end){
             long begin=System.nanoTime();int from=next.cachePeriod;
             while(next.cachePeriod<end&&next.cachePeriod<from+12){
-                n+=appendPositionInputs(b,d,next);
+                n+=appendPositionInputs(b,plan,next);
                 next.cachePeriod++;if((System.nanoTime()-begin)/1_000_000L>=100)break;
             }
             next.materializedSamples+=n;next.materializeMs+=(System.nanoTime()-begin)/1_000_000L;
-        }else if(!next.ready()) n=next.work(AtomNetStoreR30.samples(w.ro,next));
+        }else if(!next.ready()) n=next.work(AtomNetStoreR30.samples(w.ro,next,plan));
         else{
             final long sourceRevision=SchemaR27.liveSourceRevision(w.ro);
             OnlineResearchWindowR30R1.Label label=OnlineResearchWindowR30R1.nextLabel(w.ro,next.datasetHash,next.completeIssue,next.partialIssue);
@@ -111,6 +133,7 @@ public final class AtomNetRuntimeR30 {
             n=1;
         }
         AtomNetProgressR33.validate(progressBeforeR33,progressFrameR33(next),n);
+        AtomNetProgressR33.validatePlan(saved,next,plan,n);
         try(AtomNetPublicationR31.Prepared publication=AtomNetPublicationR31.prepare(w.store(),w.ro,b,next,System.currentTimeMillis(),expectedCheckpointR31)){
             stage(w,publication);publication.verifyPrepared(w.ro);ModelReplayStudyR30R1.recordReplayDecision(b,next,replayDecision,publication.stateHash);
             appendOptimizer(b,next,publication,expectedCheckpointR31,trainingSource,onlineWindow,now);
@@ -121,8 +144,13 @@ public final class AtomNetRuntimeR30 {
         return ResearchPoolR27.Outcome.progress(n,++rt.atomUnitsR30);
         }
     }
-    /** Materialize exactly the ten position-bound inputs from the unmodified replay frame. */
+    static int appendPositionInputs(ResearchWriteQueueR27.Batch batch,AtomInputPlanR23 plan,AtomNetSessionR30 state){
+        return AtomInputStoreR24.append(batch,plan,state);
+    }
+    /** Original pre-v6 control for isolated, pre-existing engineering fixtures only.
+     * No production claim enters this branch. Rebuild v6 solely through the recorded-time plan. */
     public static int appendPositionInputs(ResearchWriteQueueR27.Batch batch,ReplayDatasetR27 data,AtomNetSessionR30 state){
+        if(state.denseR24())return appendPositionInputs(batch,AtomInputPlanR23.prepare(data,state.planAt),state);
         if(!state.datasetHash.equals(data.datasetHash))throw new IllegalArgumentException("ATOMNET_DATASET_SUBSTITUTION");
         int row=state.cachePeriod;
         AtomReplayR27.Frame frame=AtomReplayR27.build(data,row,row+1);
@@ -135,6 +163,22 @@ public final class AtomNetRuntimeR30 {
         return 10;
     }
 
+    private static ResearchPoolR27.Outcome reopenCorrected(RuntimeR27 rt,ResearchPoolR27.Worker w,
+            AtomNetSessionR30 prior)throws Exception{
+        // Pending migrations and missing proofs are not corrections. Only a positively
+        // invalidated pin and an independently committed replacement can supersede a head.
+        FeatureCacheR27 replacement=rt.evoCache;
+        if(replacement==null||replacement.readbackR24()==null||replacement.data.datasetHash.equals(prior.originalDataset)
+                ||ResearchInputPinR30R1.loadCurrentResult(w.ro,prior.originalDataset).state!=ResearchInputPinR30R1.LoadState.SOURCE_INVALIDATED)
+            return ResearchPoolR27.Outcome.idle("DEPENDENCY(ATOMNET_SOURCE_REPAIR_OR_VERIFIED_PIN)",0,-1);
+        long revision=((Number)replacement.readbackR24().get("revision")).longValue();
+        ReplayPinReadbackR24.verify(w.ro,replacement.data,revision,false);
+        String expected=StatsR27.sha256(prior.encode());
+        ResearchWriteQueueR27.Batch b=AtomInputStoreR24.invalidate(prior,expected,replacement.data.datasetHash,revision);
+        RuntimeR27.submit(w,"ATOMNET_R24_INVALIDATED_PIN",b);
+        rt.atomPublicationR30=null;rt.atomSessionR30=null;rt.atomPlanR24=null;
+        return ResearchPoolR27.Outcome.progress(1,0);
+    }
     public static void appendOptimizer(ResearchWriteQueueR27.Batch b,AtomNetSessionR30 next,AtomNetPublicationR31.Prepared publication,
                                        String expectedCheckpointR31,String trainingSource,String onlineWindow,long now){
             AtomNetR27.OptimizerStep optimizer=next.trainer.net.lastStep();

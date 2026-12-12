@@ -7,7 +7,7 @@ import java.util.*;
  * Every phase, position cursor, shuffle, Adam, dropout RNG and replay sample survives a lossless checkpoint.
  * The R29 codec is an inner optimizer container only; this outer ABI/owner never overwrites a legacy model. */
 public final class AtomNetSessionR30 {
-    public static final String ABI = AtomNetR27.POSITION_INPUT_ABI, LEGACY_OWNER="ATOMNET_TEN_R30", OWNER = "ATOMNET_TEN_R30_REPAIR1";
+    public static final String ABI = AtomNetR27.POSITION_INPUT_ABI, LEGACY_OWNER="ATOMNET_TEN_R30", PRIOR_OWNER = "ATOMNET_TEN_R30_REPAIR1", OWNER="ATOMNET_TEN_R24_PIT1";
     static final String LEGACY_LEARNING_PROTOCOL="R30_REPAIR_REPLAY_RULE1_UNIFORM63_OR_OLD48_RECENT15_FROM_PREREGISTERED_ONLINE_NEGATIVE_FIXED64_BLOCKS";
     public static final String LEARNING_PROTOCOL="R341_TRAIN_AND_PREREGISTERED_SETTLED_ONLINE_RESEARCH_REPLAY_1";
     public String replayPolicy="UNIFORM_63",replayEvidenceRun="";public long replayPolicyChanges;
@@ -25,6 +25,33 @@ public final class AtomNetSessionR30 {
     public long onlineObservedOrdinal, pretrainSamples, materializedSamples, materializeMs, trainingMs, units;
     public int cachePeriod = 24;
     public double best = Double.POSITIVE_INFINITY, lastLr = AtomNetTrainerR27.LR0;
+    // Formats 1–5 have a physical cachePeriod starting at 24. Only format 6
+    // can represent a zero-based dense index in the recorded-time namespace.
+    String originalDataset="",planHash="",featureManifest="";
+    long sourceRevision=-1,planAt,trainBoundary,selectBoundary;
+    int excludedRows,lateTrainLabels,lateSelectLabels;
+    boolean denseR24(){return !planHash.isEmpty();}
+    int cacheEndR24(){return (denseR24()?0:com.ethk3.novaonepro.AtomReplayR27.MIN_ROWS)+(trainCount+selectCount)/10;}
+    public static AtomNetSessionR30 causal(AtomInputPlanR23 plan,long revision){
+        AtomNetSessionR30 s=new AtomNetSessionR30(plan.namespace(revision),plan.observedThrough,plan.observedOrdinal,
+                17+com.ethk3.novaonepro.AtomReplayR27.eligible().length,
+                plan.trainRows*10,plan.selectRows*10,plan.holdoutRows*10);
+        s.originalDataset=plan.source;s.planHash=plan.planHash;s.featureManifest=AtomInputPlanR23.MANIFEST;
+        s.sourceRevision=revision;s.planAt=plan.asOf;s.trainBoundary=plan.trainBoundary;s.selectBoundary=plan.boundary;
+        s.excludedRows=plan.shortOrLate;s.lateTrainLabels=plan.lateTrainLabels;s.lateSelectLabels=plan.lateSelectLabels;
+        s.cachePeriod=0;
+        s.validateCheckpointR335();
+        return s;
+    }
+    void requirePlanR24(AtomInputPlanR23 plan){
+        if(plan==null||!denseR24()||!planHash.equals(plan.planHash)||!originalDataset.equals(plan.source)||
+                !datasetHash.equals(plan.namespace(sourceRevision))||!featureManifest.equals(AtomInputPlanR23.MANIFEST)
+                ||trainBoundary!=plan.trainBoundary||selectBoundary!=plan.boundary||observedThroughOrdinal!=plan.observedOrdinal
+                ||!observedThrough.equals(plan.observedThrough)||holdoutCount!=plan.holdoutRows*10
+                ||trainCount!=plan.trainRows*10||selectCount!=plan.selectRows*10||plan.asOf!=planAt
+                ||excludedRows!=plan.shortOrLate||lateTrainLabels!=plan.lateTrainLabels||lateSelectLabels!=plan.lateSelectLabels)
+            throw new IllegalArgumentException("R24_ATOM_PLAN_MISMATCH");
+    }
     int[] order;
     byte[] bestNet;
     StatsR27.Moments loss = new StatsR27.Moments(); double brier;
@@ -45,6 +72,7 @@ public final class AtomNetSessionR30 {
     }
     /** @return actual samples consumed; bounded by the original batch budget. */
     public int work(Samples samples) {
+        if(denseR24()&&cachePeriod!=cacheEndR24())throw new IllegalStateException("R24_INCOMPLETE_FEATURE_SET");
         receipts.clear(); long start=System.nanoTime(); int n=0;
         if(needsValidationRoleMigration){
             // Preserve the optimizer/RNG/position state. Old formal validation receipts are not research rewards.
@@ -130,6 +158,10 @@ public final class AtomNetSessionR30 {
                 ||(!partialIssue.isEmpty()&&!inputHash.equals(partialInputHashR341))) {
             throw new IllegalStateException("R341_ATOMNET_TEN_POSITION_INPUT_MISMATCH");
         }
+        // All ten positions consume one and the same ordinal. Reject a torn cursor before replay RNG or Adam moves.
+        if(ordinal<=observedThroughOrdinal || (partialIssue.isEmpty()
+                ? ordinal<=onlineObservedOrdinal : ordinal!=onlineObservedOrdinal))
+            throw new IllegalStateException("R22_ATOMNET_ORDINAL_MISMATCH");
         trainer.online(sample,"OLD48_RECENT15".equals(replayPolicy));ftrl.update(Arrays.copyOf(sample.x,7),sample.y);
         partialIssue=issue;partialInputHashR341=inputHash;onlineObservedOrdinal=ordinal;nextPosition++;
         if(nextPosition==11){completeIssue=issue;partialIssue="";partialInputHashR341="";nextPosition=1;
@@ -152,7 +184,7 @@ public final class AtomNetSessionR30 {
     public long trainedThroughOrdinal(){return Math.max(observedThroughOrdinal,onlineObservedOrdinal);}
     public boolean ready(){return "ONLINE".equals(phase);}
     /** R31-B06-C03: a shared ten-position model is consumable only with no partially trained issue. */
-    public boolean consumableR31(){return ready()&&partialIssue.isEmpty();}
+    public boolean consumableR31(){return ready()&&nextPosition==1&&partialIssue.isEmpty()&&(!denseR24()||cachePeriod==cacheEndR24());}
     public Map<String,Object> report(){
         Map<String,Object> r=new LinkedHashMap<>();r.put("abi",ABI);r.put("owner",OWNER);r.put("datasetHash",datasetHash);r.put("phase",phase);
         r.put("samplesPerEligiblePeriod",10L);r.put("maxTrainingSamplesPerSlice",64L);r.put("cachePeriod",(long)cachePeriod);
@@ -162,7 +194,17 @@ public final class AtomNetSessionR30 {
         r.put("trainingSamplesProcessed",pretrainSamples);r.put("trainingMs",trainingMs);r.put("epoch",(long)epoch);r.put("phaseOffset",(long)offset);
         r.put("onlineSamples",trainer.onlineSteps);r.put("completeIssue",completeIssue);r.put("partialIssue",partialIssue);r.put("nextPosition",(long)nextPosition);
         r.put("trainedThrough",completeIssue.isEmpty()?observedThrough:trainedThrough());r.put("trainedThroughOrdinal",trainedThroughOrdinal());
-        int materializeEnd=com.ethk3.novaonepro.AtomReplayR27.MIN_ROWS+(trainCount+selectCount)/10;
+        int materializeEnd=cacheEndR24();
+        r.put("inputNumbering",denseR24()?AtomInputPlanR23.ABI:"LEGACY_PHYSICAL_START_24");
+        if(denseR24()){
+            r.put("originalDataset",originalDataset);r.put("planHash",planHash);
+            r.put("featureManifest",featureManifest);r.put("sourceRevision",sourceRevision);r.put("snapshotAt",planAt);
+            r.put("trainRows",trainCount/10);r.put("selectRows",selectCount/10);r.put("excludedShortOrLate",excludedRows);
+            r.put("lateTrainLabels",lateTrainLabels);r.put("lateSelectLabels",lateSelectLabels);
+            r.put("trainLabelCutoff",trainBoundary);r.put("selectLabelCutoff",selectBoundary);
+            r.put("nextSampleIndex",cachePeriod*10);r.put("lastCompletedDenseRow",cachePeriod-1);
+            r.put("historicalInput","RECONSTRUCTED_AS_OF");r.put("independentFuture",false);
+        }
         r.put("displayPhase",cachePeriod<materializeEnd?"MATERIALIZE":phase);
         r.put("materializationRequiredSamples",(long)trainCount+selectCount);
         r.put("materializationScope","TRAIN_AND_SELECT_ONLY;EXISTING_HOLDOUT_ROWS_RETAINED_NOT_READ_BY_OPTIMIZER");
@@ -208,7 +250,7 @@ public final class AtomNetSessionR30 {
     public byte[] encode(){
         try{
             ByteArrayOutputStream bytes=new ByteArrayOutputStream();DataOutputStream o=new DataOutputStream(bytes);
-            o.writeInt(0x30A70005);o.writeUTF(ABI);o.writeUTF(datasetHash);o.writeUTF(observedThrough);o.writeLong(observedThroughOrdinal);
+            o.writeInt(denseR24()?0x30A70006:0x30A70005);o.writeUTF(ABI);o.writeUTF(datasetHash);o.writeUTF(observedThrough);o.writeLong(observedThroughOrdinal);
             for(int v:new int[]{input,trainCount,selectCount,holdoutCount,cachePeriod,epoch,offset,step,bad,fillOffset,nextPosition})o.writeInt(v);
             o.writeUTF(phase);o.writeUTF(completeIssue);o.writeUTF(partialIssue);
             for(long v:new long[]{onlineObservedOrdinal,pretrainSamples,materializedSamples,materializeMs,trainingMs,units,loss.n})o.writeLong(v);
@@ -218,13 +260,18 @@ public final class AtomNetSessionR30 {
             o.writeBoolean(legacyValidationOriginUnknown);o.writeBoolean(needsValidationRoleMigration);o.writeUTF(LEARNING_PROTOCOL);o.writeUTF(replayPolicy);o.writeUTF(replayEvidenceRun);o.writeLong(replayPolicyChanges);
             o.writeBoolean(replayRolesBoundR341);o.writeUTF(partialInputHashR341);
             o.writeLong(hitHeadGainR341.n);o.writeDouble(hitHeadGainR341.mean);o.writeDouble(hitHeadGainR341.m2);
+            if(denseR24()){
+                o.writeUTF(originalDataset);o.writeUTF(planHash);o.writeUTF(featureManifest);
+                o.writeLong(sourceRevision);o.writeLong(planAt);o.writeLong(trainBoundary);o.writeLong(selectBoundary);
+                o.writeInt(excludedRows);o.writeInt(lateTrainLabels);o.writeInt(lateSelectLabels);
+            }
             o.close();return bytes.toByteArray();
         }catch(IOException e){throw new IllegalStateException("R30_MODEL_ENCODE",e);}
     }
     public static AtomNetSessionR30 decode(byte[] bytes,String hash){
         if(bytes==null||bytes.length>64<<20||!StatsR27.sha256(bytes).equals(hash))throw new IllegalArgumentException("R30_MODEL_CHECKSUM");
         try{
-            DataInputStream d=new DataInputStream(new ByteArrayInputStream(bytes));int format=d.readInt();if(format<0x30A70001||format>0x30A70005||!ABI.equals(d.readUTF()))throw new IOException("ABI");
+            DataInputStream d=new DataInputStream(new ByteArrayInputStream(bytes));int format=d.readInt();if(format<0x30A70001||format>0x30A70006||!ABI.equals(d.readUTF()))throw new IOException("ABI");
             String ds=d.readUTF(),through=d.readUTF();long ordinal=d.readLong();int[] v=new int[11];for(int i=0;i<v.length;i++)v[i]=d.readInt();
             if(v[0]<11||v[0]>4096||v[1]<=0||v[1]>1_000_000||v[2]<=0||v[2]>1_000_000||v[3]<0||v[3]>1_000_000)throw new IOException("shape");
             AtomNetSessionR30 s=new AtomNetSessionR30(ds,through,ordinal,v[0],v[1],v[2],v[3]);
@@ -238,12 +285,19 @@ public final class AtomNetSessionR30 {
             if(format>=0x30A70003){if(!(format==0x30A70003?LEGACY_LEARNING_PROTOCOL:LEARNING_PROTOCOL).equals(d.readUTF()))throw new IOException("learning protocol");s.replayPolicy=d.readUTF();s.replayEvidenceRun=d.readUTF();s.replayPolicyChanges=d.readLong();if(!Arrays.asList("UNIFORM_63","OLD48_RECENT15").contains(s.replayPolicy)||s.replayPolicyChanges<0||(!s.replayEvidenceRun.isEmpty()&&!s.replayEvidenceRun.matches("[0-9a-f]{64}"))||!s.replayPolicy.equals("UNIFORM_63")&&s.replayEvidenceRun.isEmpty())throw new IOException("replay policy");}
             s.replayRolesBoundR341=format>=0x30A70004&&d.readBoolean();
             if(format>=0x30A70004)s.partialInputHashR341=d.readUTF();
-            if(format==0x30A70005){
+            if(format>=0x30A70005){
                 s.hitHeadGainR341.n=d.readLong();s.hitHeadGainR341.mean=d.readDouble();s.hitHeadGainR341.m2=d.readDouble();
                 if(s.hitHeadGainR341.n<0||s.hitHeadGainR341.n>s.offset||!Double.isFinite(s.hitHeadGainR341.mean)
                         ||!Double.isFinite(s.hitHeadGainR341.m2)||s.hitHeadGainR341.m2<0)throw new IOException("hit readout validation");
             }
             else if(s.phase.endsWith("DEVELOPMENT_VALIDATION"))s.transition(s.phase);
+            if(format==0x30A70006){
+                s.originalDataset=d.readUTF();s.planHash=HashingSU1.sha(d.readUTF());s.featureManifest=d.readUTF();
+                s.sourceRevision=d.readLong();s.planAt=d.readLong();s.trainBoundary=d.readLong();s.selectBoundary=d.readLong();
+                s.excludedRows=d.readInt();s.lateTrainLabels=d.readInt();s.lateSelectLabels=d.readInt();
+                if(!ds.equals(a.datasetHash)||!a.trainedThrough.equals(s.completeIssue.isEmpty()?through:s.trainedThrough()))
+                    throw new IOException("R24_INNER_DATASET_OR_CURSOR");
+            }
             if(!s.partialInputHashR341.isEmpty()&&(!s.partialInputHashR341.matches("[0-9a-f]{64}")||s.partialIssue.isEmpty()))throw new IOException("partial input identity");
             if(d.available()!=0||s.trainer.net.in!=s.input||s.nextPosition<1||s.nextPosition>10||s.offset<0||s.epoch<0||s.epoch>20||!Arrays.asList("TRAIN","EVAL_TRAIN","EVAL_SELECT","EVAL_HOLD","EVAL_ONLINE_HOLD","EVAL_DEVELOPMENT_VALIDATION","EVAL_ONLINE_DEVELOPMENT_VALIDATION","FILL","ONLINE").contains(s.phase))throw new IOException("cursor");
             s.validateCheckpointR335();
@@ -253,7 +307,17 @@ public final class AtomNetSessionR30 {
     /** Shape/checksum alone cannot prove a recoverable cursor. No learned value is changed here. */
     void validateCheckpointR335() {
         long all=(long)trainCount+selectCount+holdoutCount;
-        int first=com.ethk3.novaonepro.AtomReplayR27.MIN_ROWS;
+        int first=denseR24()?0:com.ethk3.novaonepro.AtomReplayR27.MIN_ROWS;
+        if(denseR24()&&(trainCount%10!=0||selectCount%10!=0||holdoutCount%10!=0||all>50000
+                ||cachePeriod>cacheEndR24()||cachePeriod*10L!=materializedSamples
+                ||cachePeriod<cacheEndR24()&&(!"TRAIN".equals(phase)||pretrainSamples!=0||step!=0||epoch!=0||order!=null)
+                ||trainBoundary<=0||trainBoundary>=selectBoundary||selectBoundary>planAt
+                ||excludedRows<0||lateTrainLabels<0||lateSelectLabels<0||!replayRolesBoundR341
+                ||!partialIssue.isEmpty()&&partialInputHashR341.isEmpty()
+                ||trainer.onlineSteps%10!=nextPosition-1||input!=17+com.ethk3.novaonepro.AtomReplayR27.eligible().length
+                ||!datasetHash.equals(AtomInputPlanR23.namespace(originalDataset,planHash,planAt,sourceRevision,
+                        featureManifest,trainCount/10,selectCount/10))))
+            throw new IllegalArgumentException("R24_ATOMNET_DENSE_CHECKPOINT_RANGE");
         if(cachePeriod<first||cachePeriod>first+(all+9)/10
                 ||pretrainSamples<0||materializedSamples<0||materializedSamples>all
                 ||materializeMs<0||trainingMs<0||units<0||step<0||bad<0||fillOffset<0

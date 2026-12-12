@@ -66,7 +66,7 @@ public final class DiagnosisRulesR30 {
               "检查 task_key/state 与已登记确认曝光，恢复原冻结确认任务；禁止回读 H_CONFIRM 调参或重置曝光预算",
               "导出 r30_frozen_confirm 与 r30_confirm_read 的冻结候选/数据hash、预约和完成状态",
               "FrozenConfirmationR30HostTest 中断恢复、重复曝光拒绝、原始证据重用与登记一致"),
-            r("MODEL_STATE","M20","modelCheckpoints","r29_model_checkpoint ATOMNET_TEN_R30_REPAIR1；旧 ATOMNET_TEN_R30/ATOMNET_FTRL 原件保留","R30-B05-03",
+            r("MODEL_STATE","M20","modelCheckpoints","r29_model_checkpoint ATOMNET_TEN_R24_PIT1，旧 ATOMNET_TEN_R30_REPAIR1/ATOMNET_TEN_R30/ATOMNET_FTRL 原件保留","R30-B05-03",
               "strategyv2/ModelArtifactR29","decode",Mode.RECORDED_COUNT,
               "当前 NN checkpoint 不足以证明可恢复全状态训练",
               "核对 owner/ABI/dataset/state_hash，完整解码权重/优化器/RNG/游标后重跑中断恢复；保留旧 ABI 模型，不用缓存冒充模型",

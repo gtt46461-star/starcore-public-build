@@ -16,6 +16,16 @@ public final class AtomNetProgressR33 {
             this.complete=Objects.requireNonNull(complete);this.partial=Objects.requireNonNull(partial);
         }
     }
+    static void validatePlan(AtomNetSessionR30 a,AtomNetSessionR30 b,AtomInputPlanR23 p,int consumed) {
+        a.requirePlanR24(p);b.requirePlanR24(p);
+        a.validateCheckpointR335();b.validateCheckpointR335();
+        int delta=b.cachePeriod-a.cachePeriod;
+        if(!a.datasetHash.equals(b.datasetHash)||delta<0||delta>12
+                ||delta*10L!=b.materializedSamples-a.materializedSamples
+                ||a.cachePeriod<p.rows()&&(delta==0||delta*10!=consumed)
+                ||a.cachePeriod==p.rows()&&delta!=0)
+            throw new IllegalStateException("R24_DENSE_CURSOR_DISCONTINUITY");
+    }
     public static String validate(Frame before,Frame after,int consumed) {
         if(!before.dataset.equals(after.dataset))throw new IllegalStateException("R33_ATOMNET_DATASET_CHANGED_IN_SLICE");
         long m=after.materialized-before.materialized,t=after.trained-before.trained,o=after.online-before.online;

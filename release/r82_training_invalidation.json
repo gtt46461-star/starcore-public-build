@@ -150,12 +150,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f47dc635ebccba51f02bdda7bbec43f75635dced023f60ebe945f36f1ced7a9a",
+      "after_sha256": "7547128b0eb5143e22dbf4822ccd1ebfd79bd54af3ee02d99147db2045d89d05",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/AtomReplayR27.java",
-      "rationale": "Require exact recorded draw availability in the uninterrupted source tail, with the target label kept out of prior features.",
-      "reviewer": "R34.1 B07 original optimizer and feedback path review"
+      "rationale": "REV24 W06 Rebuild AtomNet from immutable as-of rows and publish ten indexed samples with source clock, optimizer and replay in one fenced generation",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -456,11 +456,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9ae2ed78a7071aacc68b4b7e19f85ae9025fe319b6685eb04446efd725345680",
+      "after_sha256": "daa65e855b586125a811f3579fbfc7480ab2b9e86421d716bd302d69e432c4a5",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W06 Page immutable training input verification and coalesce original declarations for pristine training databases only",
+      "rationale": "REV24 W06 Rebuild AtomNet from immutable as-of rows and publish ten indexed samples with source clock, optimizer and replay in one fenced generation",
       "reviewer": "Codex REV24"
     },
     {
@@ -483,11 +483,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "081c58dafc3c6e168884f1759dc60045a725a1bbb91f0f54e64f3ae09ddbd8f2",
+      "after_sha256": "9a81faa1a121a1b7ce77f9799f829e5e157f9282fb72d2e911364f8d49c807e2",
       "before_role": "NUMERIC",
       "before_sha256": "754c01343d9fe165c24869495a07190878fb0d4e68012a4ebe92b550423c8382",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbHelper.java",
-      "rationale": "REV24 W06 Page immutable training input verification and coalesce original declarations for pristine training databases only",
+      "rationale": "REV24 W06 Rebuild AtomNet from immutable as-of rows and publish ten indexed samples with source clock, optimizer and replay in one fenced generation",
       "reviewer": "Codex REV24"
     },
     {
@@ -2904,6 +2904,24 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "c7d566861861bf3331f1e142234c7b6a606e065d49ecde4c93f68924dcec8ee2",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomInputPlanR23.java",
+      "rationale": "REV24 W06 Rebuild AtomNet from immutable as-of rows and publish ten indexed samples with source clock, optimizer and replay in one fenced generation",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "ff785e02c807d357071aa654e04bcb3e3333d7a9e473cd215b715269c95e2758",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomInputStoreR24.java",
+      "rationale": "REV24 W06 Rebuild AtomNet from immutable as-of rows and publish ten indexed samples with source clock, optimizer and replay in one fenced generation",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "d24e494b4674079fe0bbdb672385c870180e4c654f64810846a9495d4a612e4f",
       "before_role": "",
       "before_sha256": "",
@@ -2913,21 +2931,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "53bc07fea54450e27f30f0fd277ff1e8f1140a9dd99b2c33ffac21f8cd487b8a",
+      "after_sha256": "52141b29e13f909b864f6a848f9e20c98fee9ad532b9d2b65aaebf60fc49f9ad",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetProgressR33.java",
-      "rationale": "R335 B04 精确源码复核：AtomNetProgressR33.java。decode新增phase/cursor/partial/finite优化器语义约束；进度验证要求consumed等于物化或梯度增量；修缺失ResearchSemanticsGeneratedR967导入，数值算法和编码格式不改。 保留旧证据与DEV原件；本次采用原R82失效机制，新规则不继承任何旧资格、证书或自然成绩。",
-      "reviewer": "R335 collaborative source audit (AI-assisted; not a device or qualification sign-off)"
+      "rationale": "REV24 W06 Rebuild AtomNet from immutable as-of rows and publish ten indexed samples with source clock, optimizer and replay in one fenced generation",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "30dc68e1d91bbe877086c00bd93cbd9946a45babc41114ff5209f797e6516b96",
+      "after_sha256": "41c80fbdd35826b23c6d7c9387eeda420fb556e081153a2b926062ef4bdbaa1f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetPublicationR31.java",
-      "rationale": "Production reports and consumers check exact AtomNet DDL definitions as well as the existing table and trigger presence checks.",
-      "reviewer": "STARCORE R34.2 B03 source review"
+      "rationale": "REV24 W06 Rebuild AtomNet from immutable as-of rows and publish ten indexed samples with source clock, optimizer and replay in one fenced generation",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -2940,12 +2958,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f00f6d7cc2ddb6eba7d26d4ffcf1b7cec30dd8f2dc9d5290ba20d3c3f75feb07",
+      "after_sha256": "de914d0b6a7b3b12c3af6faf9f5ad043d38e5902b3601646cf9926d4deaf55e9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetRuntimeR30.java",
-      "rationale": "Publish exact parameter transitions on the same transaction as their true optimizer and checkpoint records. R344-036 preserve the session-owned ten-position replay materialization and optimizer receipt in the publication transaction; reopen both through the signed fixture.",
-      "reviewer": "STARCORE B08 REV4"
+      "rationale": "REV24 W06 Rebuild AtomNet from immutable as-of rows and publish ten indexed samples with source clock, optimizer and replay in one fenced generation",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -2967,21 +2985,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7f55ce521e00953492d8a95f85c8635ba3b1fe638b3aff43548f5881827a86f1",
+      "after_sha256": "3563f9ab7e4e9ccd6b85a3679c587c5913b6746e7036e4b7614cd46726b2681d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetSessionR30.java",
-      "rationale": "Persist actual paired development readout evidence along with uninterrupted full-model replay and original optimizer state.",
-      "reviewer": "R34.1 B07 replay coverage and legal sample regression replay"
+      "rationale": "REV24 W06 Rebuild AtomNet from immutable as-of rows and publish ten indexed samples with source clock, optimizer and replay in one fenced generation",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2ac3094a481deb7fa99164476348cf96137c0613c457ba58115d2ad3ec0f02a4",
+      "after_sha256": "3e97c8ce6e2ee0fd10c2a935826815b07612bfec9c5e0b8656bb4a237aad4e1a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetStoreR30.java",
-      "rationale": "Read exact inputs and verify the actual publication ancestry of unbound legacy checkpoints before recovery.",
-      "reviewer": "R34.1 B07 original optimizer and feedback path review"
+      "rationale": "REV24 W06 Rebuild AtomNet from immutable as-of rows and publish ten indexed samples with source clock, optimizer and replay in one fenced generation",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -3642,12 +3660,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4cc5ba5d17774f6cfb84c83fd150735455f360a6d771a540afa4115dd1843a8d",
+      "after_sha256": "b6b190e410d50144c5250463e0d02611bc0b3c307b163900b82d4761e2e38119",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiagnosisRulesR30.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W06 Rebuild AtomNet from immutable as-of rows and publish ten indexed samples with source clock, optimizer and replay in one fenced generation",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -5802,11 +5820,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "329e02e72072b74f96290bf8358212076d32268dc4996bfb1d9e978be78d5551",
+      "after_sha256": "9ee4ebf32febec1c1b0cb35dc9101845cd6b64081cc226ef77d8750b70ccaf3c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
-      "rationale": "REV24 W05 Revalidate cold and warm births, published model roots and original numeric artifacts, reject retired or altered parents",
+      "rationale": "REV24 W06 Rebuild AtomNet from immutable as-of rows and publish ten indexed samples with source clock, optimizer and replay in one fenced generation",
       "reviewer": "Codex REV24"
     },
     {
@@ -6225,11 +6243,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "63fb95ed533f3756dc86d53364d296e2297cbfa73876cd4f69c9b4fdaebdd3d2",
+      "after_sha256": "f5f9f479aa157a3f045f5d112594915cdc731243786065b5aa768eefa99b9e95",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W05 Segment streams at unavailable observations, bind legal probe windows, read back pin and cursor, retry only rolled-back cold admission",
+      "rationale": "REV24 W06 Rebuild AtomNet from immutable as-of rows and publish ten indexed samples with source clock, optimizer and replay in one fenced generation",
       "reviewer": "Codex REV24"
     },
     {
@@ -7106,7 +7124,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "035e5bc410623f568a464fed72f5ec4f3c8a02a163ebe241c1389df0c2568390",
+  "current_controlled_roles_sha256": "0e80b506a5d47df74dcd1f3c25f3a89f7c22e1089d6a66a80622239e68dcc56b",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -10696,11 +10714,23 @@
       "rationale": "REV24 W06 Page immutable training input verification and coalesce original declarations for pristine training databases only",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomInputPlanR23.java",
+      "rationale": "REV24 W06 Rebuild AtomNet from immutable as-of rows and publish ten indexed samples with source clock, optimizer and replay in one fenced generation",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomInputStoreR24.java",
+      "rationale": "REV24 W06 Rebuild AtomNet from immutable as-of rows and publish ten indexed samples with source clock, optimizer and replay in one fenced generation",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "e89752d658984df0fd1f641b63e2134b5d81fe5dd7cf64dda4a1008ca5767359",
+  "reviewed_input_provenance_sha256": "e6588ba449d3ac48999b58bbca7291e0e2b17298069ac69c79c18fc48a9f5873",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

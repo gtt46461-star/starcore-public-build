@@ -21,6 +21,14 @@ public final class AtomNetStoreR30 {
             byte[] blob=bytes.toByteArray();b.add("INSERT OR IGNORE INTO r30_atomnet_dataset VALUES(?,?,?,?)",data.datasetHash,blob,StatsR27.sha256(blob),now);
         }catch(IOException e){throw new IllegalStateException("R30_TRAIN_DATASET_ENCODE",e);}
     }
+    static void dataset(ResearchWriteQueueR27.Batch b,String namespace,byte[] raw,long now){
+        try{
+            ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+            try(GZIPOutputStream o=new GZIPOutputStream(bytes)){o.write(raw);}
+            byte[] blob=bytes.toByteArray();
+            b.add("INSERT OR IGNORE INTO r30_atomnet_dataset VALUES(?,?,?,?)",namespace,blob,StatsR27.sha256(blob),now);
+        }catch(IOException e){throw new IllegalStateException("R24_COMPRESS_TRAINING_SOURCE",e);}
+    }
     public static ReplayDatasetR27 dataset(SQLiteDatabase ro,String hash){
         try(Cursor c=ro.rawQuery("SELECT payload,payload_hash FROM r30_atomnet_dataset WHERE dataset_hash=?",new String[]{hash})){
             if(!c.moveToFirst())throw new IllegalStateException("R30_TRAIN_DATASET_MISSING");byte[] bytes=CheckpointArtifactsR26.resolveSerializedR31(ro,c.getBlob(0));
@@ -29,7 +37,7 @@ public final class AtomNetStoreR30 {
                 int n=d.readInt();ReplayDatasetR27 result;
                 if(n==ReplayDatasetR27.ORIGINAL_MAGIC_R31){ByteArrayOutputStream raw=new ByteArrayOutputStream();new DataOutputStream(raw).writeInt(n);byte[] chunk=new byte[8192];int count;while((count=d.read(chunk))!=-1){if(count>ReplayDatasetR27.MAX_ORIGINAL_BYTES_R31-raw.size())throw new IOException("original bound");raw.write(chunk,0,count);}result=ReplayDatasetR27.originalBytesR31(raw.toByteArray());}
                 else{if(n<1||n>100_000)throw new IOException("rows");List<ReplayDatasetR27.Row> rows=new ArrayList<>();for(int i=0;i<n;i++){String issue=d.readUTF();long ordinal=d.readLong();int[] draw=new int[10];for(int p=0;p<10;p++)draw[p]=d.readUnsignedByte();rows.add(new ReplayDatasetR27.Row(issue,ordinal,draw));}result=ReplayDatasetR27.of(rows);}
-                if(d.read()!=-1||!result.datasetHash.equals(hash))throw new IOException("content hash");return result;
+                if(d.read()!=-1||!result.datasetHash.equals(hash)&&!result.datasetHash.equals(AtomInputStoreR24.rawHash(ro,hash)))throw new IOException("content hash");return result;
             }catch(IOException e){throw new IllegalStateException("R30_TRAIN_DATASET_DECODE",e);}
         }
     }
@@ -41,12 +49,19 @@ public final class AtomNetStoreR30 {
         b.add("INSERT OR IGNORE INTO r30_atomnet_sample VALUES(?,?,?,?,?,?,?)",dataset,index,issue,position,features(x),y,cls);
     }
     public static AtomNetSessionR30.Samples samples(SQLiteDatabase ro,AtomNetSessionR30 session){
+        AtomInputPlanR23 p=session.denseR24()?AtomInputStoreR24.reopen(ro,dataset(ro,session.datasetHash),session):null;
+        return samples(ro,session,p);
+    }
+    static AtomNetSessionR30.Samples samples(SQLiteDatabase ro,AtomNetSessionR30 session,AtomInputPlanR23 plan){
+        if(session.denseR24())session.requirePlanR24(plan);
         return new AtomNetSessionR30.Samples(){
+            Map<Integer,String> expected;
             final Map<Integer,AtomNetTrainerR27.Sample> prepared=new HashMap<>();
             public void prefetch(int[] indices){
                 if(indices.length>64)throw new IllegalArgumentException("R30_SAMPLE_PREFETCH_BOUND");
                 prepared.clear();if(indices.length==0)return;
                 LinkedHashSet<Integer> unique=new LinkedHashSet<>();for(int i:indices){if(i<0||i>=session.materializedSamples||i>=session.trainCount+session.selectCount)throw new IllegalArgumentException("R30_SAMPLE_PROTECTED_OR_OUTSIDE_RESEARCH_SPLITS");unique.add(i);}
+                if(session.denseR24())expected=AtomInputStoreR24.hashes(ro,session,plan,unique);
                 StringBuilder slots=new StringBuilder();for(int i:unique){if(slots.length()>0)slots.append(',');slots.append('?');}
                 StringBuilder sql=new StringBuilder("SELECT sample_index,issue,position,features,hit,number_class,NULL FROM r30_atomnet_sample WHERE dataset_hash=? AND sample_index IN (");
                 boolean publishedSource=publicationSchemaPresentR31(ro);String[] args=new String[(publishedSource?2:1)*(unique.size()+1)];args[0]=session.datasetHash;int at=1;
@@ -66,6 +81,10 @@ public final class AtomNetStoreR30 {
             AtomNetTrainerR27.Sample decode(Cursor c){return decode(c.getInt(0),c.getString(1),c.getInt(2),c.getBlob(3),c.getInt(4),c.getInt(5),c.isNull(6)?null:c.getString(6));}
             AtomNetTrainerR27.Sample decode(int index,String issue,int position,byte[] blob,int hit,int number,String hash){
                 if(hash!=null&&!hash.equals(AtomNetPublicationR31.sampleHash(new Object[]{session.datasetHash,index,issue,position,blob,hit,number})))throw new IllegalStateException("R31_ATOM_SAMPLE_CHECKSUM");if(blob.length!=session.input*8)throw new IllegalStateException("R30_TRAIN_SAMPLE_SHAPE");
+                if(session.denseR24()){
+                    if(hash==null)throw new IllegalStateException("R24_ATOM_UNPUBLISHED_SAMPLE");
+                    AtomInputStoreR24.verify(plan,expected,index,issue,hash);
+                }
                 double[] x=new double[session.input];try(DataInputStream in=new DataInputStream(new ByteArrayInputStream(blob))){for(int i=0;i<x.length;i++){x[i]=in.readDouble();if(!Double.isFinite(x[i]))throw new IllegalStateException("R30_TRAIN_SAMPLE_NONFINITE");}}
                 catch(IOException e){throw new IllegalStateException(e);}
                 if(position<1||position>10||hit<0||hit>1||number<0||number>9||position!=Math.floorMod(index,10)+1)throw new IllegalStateException("R30_TRAIN_SAMPLE_IDENTITY");
@@ -78,7 +97,7 @@ public final class AtomNetStoreR30 {
     }
 
     public static AtomNetSessionR30 restore(SQLiteDatabase ro){
-        try(Cursor c=ro.rawQuery("SELECT feature_abi,state_hash,artifact,dataset_hash,trained_through FROM r29_model_checkpoint WHERE owner IN (?,?) ORDER BY CASE WHEN owner=? THEN 0 ELSE 1 END LIMIT 1",new String[]{AtomNetSessionR30.OWNER,AtomNetSessionR30.LEGACY_OWNER,AtomNetSessionR30.OWNER})){
+        try(Cursor c=ro.rawQuery("SELECT feature_abi,state_hash,artifact,dataset_hash,trained_through FROM r29_model_checkpoint WHERE owner=? LIMIT 1",new String[]{AtomNetSessionR30.OWNER})){
             if(!c.moveToFirst())return null;if(!AtomNetSessionR30.ABI.equals(c.getString(0)))throw new IllegalStateException("R30_TRAIN_FEATURE_ABI");
             AtomNetSessionR30 state=AtomNetSessionR30.decode(ro,c.getBlob(2),c.getString(1));
             if(!state.datasetHash.equals(c.getString(3))||!(state.completeIssue.isEmpty()?state.observedThrough:state.trainedThrough()).equals(c.getString(4)))throw new IllegalStateException("R30_TRAIN_CHECKPOINT_CURSOR");return state;
@@ -146,8 +165,8 @@ public final class AtomNetStoreR30 {
         // A genuinely legacy inline checkpoint has no immutable publication time.
         // Re-registering that exact complete network at the current time is safe for
         // future inference only; it does not invent historical availability.
-        try(Cursor c=ro.rawQuery("SELECT artifact FROM r29_model_checkpoint WHERE owner IN (?,?) ORDER BY CASE WHEN owner=? THEN 0 ELSE 1 END LIMIT 1",
-                new String[]{AtomNetSessionR30.OWNER,AtomNetSessionR30.LEGACY_OWNER,AtomNetSessionR30.OWNER})){
+        try(Cursor c=ro.rawQuery("SELECT artifact FROM r29_model_checkpoint WHERE owner=? LIMIT 1",
+                new String[]{AtomNetSessionR30.OWNER})){
             if(c.moveToFirst()){
                 if(CheckpointArtifactsR26.reference(c.getBlob(0)))
                     throw new AtomNetPublicationR31.Dependency("COMPLETE_PUBLISHED_MODEL_MANIFEST_MISSING_RESTORE_REQUIRED");
