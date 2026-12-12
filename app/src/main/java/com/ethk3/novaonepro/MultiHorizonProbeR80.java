@@ -304,6 +304,9 @@ public final class MultiHorizonProbeR80 {
 
     /** Called by the existing authoritative settlement transaction; no formal-state writes. */
     public static int settle(SQLiteDatabase db,Models.Draw draw,String settlementHash,long completedAt) {
+        return settleOneR24(db,draw,settlementHash,completedAt,null);
+    }
+    public static int settleOneR24(SQLiteDatabase db,Models.Draw draw,String settlementHash,long completedAt,String forecast) {
         requireWriter(db);if(!readyR80(db))return 0;
         // Optional research must not impose extra clock requirements on unrelated settlements.
         if(draw!=null)try(Cursor pending=db.rawQuery("SELECT 1 FROM "+FORECAST+" f WHERE f.target_issue=? AND NOT EXISTS(SELECT 1 FROM "+LABEL+" l WHERE l.forecast_hash=f.forecast_hash) LIMIT 1",new String[]{draw.issue})) {
@@ -317,7 +320,9 @@ public final class MultiHorizonProbeR80 {
         Map<String,Object> actual=readActual(db,draw);
         if(completedAt<draw.openTime||number(actual,"firstSeenAt")>completedAt||number(actual,"fetchTime")>completedAt)throw new IllegalArgumentException("PROBE_TERMINAL_CLOCK");
         List<String[]> pending=new ArrayList<>();
-        try(Cursor c=db.rawQuery("SELECT f.forecast_hash,f.receipt_json,f.input_hash,i.receipt_json,f.anchor_issue,f.horizon,f.model_hash,f.captured_at FROM "+FORECAST+" f LEFT JOIN "+INPUT+" i ON i.receipt_hash=f.input_hash WHERE f.target_issue=? AND NOT EXISTS(SELECT 1 FROM "+LABEL+" l WHERE l.forecast_hash=f.forecast_hash) ORDER BY f.horizon LIMIT 5",new String[]{draw.issue})) {
+        try(Cursor c=db.rawQuery("SELECT f.forecast_hash,f.receipt_json,f.input_hash,i.receipt_json,f.anchor_issue,f.horizon,f.model_hash,f.captured_at FROM "+FORECAST+" f LEFT JOIN "+INPUT+" i ON i.receipt_hash=f.input_hash WHERE f.target_issue=? AND NOT EXISTS(SELECT 1 FROM "+LABEL+" l WHERE l.forecast_hash=f.forecast_hash)"
+                +(forecast==null?"":" AND f.forecast_hash=?")+" ORDER BY f.horizon LIMIT 5",
+                forecast==null?new String[]{draw.issue}:new String[]{draw.issue,forecast})) {
             while(c.moveToNext()){String[] r=new String[8];for(int i=0;i<8;i++)r[i]=c.getString(i);pending.add(r);}
         }
         int settled=0;

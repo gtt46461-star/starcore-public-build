@@ -83,6 +83,9 @@ public final class DrawDependencyInputCP12 {
      */
     static int releaseConsumedWithinWrite(SQLiteDatabase db, int limit) {
         requireWriter(db);
+        try(Cursor oldest=db.rawQuery("SELECT issue FROM draws ORDER BY issue ASC LIMIT 1",null)){
+            if(oldest.moveToFirst())com.ethk3.novaonepro.r952.PostQueueR24.trim(db,oldest.getString(0));
+        }
         Reference reference = referenceSql(db, "e.issue");
         List<String> releasable = new ArrayList<>();
         try (Cursor rows = db.rawQuery("SELECT e.issue FROM " + TABLE + " e WHERE NOT (" + reference.sql
@@ -117,7 +120,7 @@ public final class DrawDependencyInputCP12 {
     private static Reference referenceSql(SQLiteDatabase db,String issue) {
         Set<String> installed = new HashSet<>();
         try (Cursor schema = db.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name IN("
-                + "'v57_research_input_pin_r967','v57_research_task_r967','r952_candidate_predraw',"
+                + "'r24_post_retry','v57_research_input_pin_r967','v57_research_task_r967','r952_candidate_predraw',"
                 + "'r958_frozen_predraw','r952_research_outbox','atomic_tool_context_r943','r26_feedback','r31_feedback_event','r31_feedback_receipt',"
                 + "'v57_algorithm_predraw_r908','v57_research_predraw_r817','research_new_asset_freeze_v41',"
                 + "'research_fixed_pair_r932','research_candidate_cal_observation_r932','research_candidate_cal_study_r932',"
@@ -163,6 +166,7 @@ public final class DrawDependencyInputCP12 {
         if(installed.contains("v57_research_input_pin_r967"))clauses.add("EXISTS(SELECT 1 FROM v57_research_input_pin_r967 p"
                 + " JOIN v57_research_task_r967 t ON t.task_id=p.task_id WHERE p.source_table='draws' AND p.source_issue=" + issue
                 + " AND t.status NOT IN('COMPLETED','EXPIRED','FAILED_TERMINAL'))");
+        if(installed.contains("r24_post_retry"))clauses.add("EXISTS(SELECT 1 FROM r24_post_retry q WHERE q.target="+issue+" AND q.state IN('REGISTERED','RETRY','RUNNING'))");
         if(installed.contains("r952_candidate_predraw"))clauses.add("EXISTS(SELECT 1 FROM r952_candidate_predraw p WHERE p.target_issue=" + issue + " AND p.settled=0)");
         if(installed.contains("r958_frozen_predraw"))clauses.add("EXISTS(SELECT 1 FROM r958_frozen_predraw p WHERE p.target_issue=" + issue + " AND p.settled=0)");
         if(installed.contains("r952_research_outbox"))clauses.add("EXISTS(SELECT 1 FROM r952_research_outbox o WHERE o.target_issue=" + issue

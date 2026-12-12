@@ -282,12 +282,17 @@ public final class FrozenCandidateAdapterR958 {
 
     /** Called only inside the authoritative terminal-verified R952 settlement transaction. */
     public static int settle(SQLiteDatabase db,Models.Draw draw,String settlement) {
+        return settleOneR24(db,draw,settlement,null)+BoundAtomLifecycleR80.settleR80(db,draw,settlement);
+    }
+
+    public static int settleOneR24(SQLiteDatabase db,Models.Draw draw,String settlement,String candidate) {
         if(!db.inTransaction())throw new IllegalStateException("R958_EVAL_SETTLE_TRANSACTION");
         try(Cursor terminal=db.rawQuery("SELECT status,settlement_hash FROM "+DbHelper.TABLE_R36_SETTLEMENT_TASK+" WHERE target_issue=?",new String[]{draw.issue})) {
             if(!terminal.moveToFirst()||!"COMPLETED".equals(terminal.getString(0))||!settlement.equals(terminal.getString(1)))throw new IllegalStateException("R958_EVAL_AUTHORITATIVE_TERMINAL_REQUIRED");
         }
         int n=0;
-        try(Cursor c=db.rawQuery("SELECT candidate_id,position,n1,n2,n3,captured_at,record_hash FROM "+PREDRAW+" WHERE target_issue=? AND settled=0 AND proof_error=''",new String[]{draw.issue})) {
+        try(Cursor c=db.rawQuery("SELECT candidate_id,position,n1,n2,n3,captured_at,record_hash FROM "+PREDRAW+" WHERE target_issue=? AND settled=0 AND proof_error=''"
+                +(candidate==null?"":" AND candidate_id=?"),candidate==null?new String[]{draw.issue}:new String[]{draw.issue,candidate})) {
             while(c.moveToNext()) {
                 String id=c.getString(0);
                 if(c.getLong(5)<=0||draw.openTime<=c.getLong(5)) {
@@ -298,7 +303,7 @@ public final class FrozenCandidateAdapterR958 {
                 db.execSQL("UPDATE "+PREDRAW+" SET settled=1,hit=?,label_hash=?,settlement_hash=? WHERE target_issue=? AND candidate_id=? AND settled=0",new Object[]{hit,label,settlement,draw.issue,id});n++;
             }
         }
-        return n+BoundAtomLifecycleR80.settleR80(db,draw,settlement);
+        return n;
     }
 
     static final class Scored {

@@ -109,26 +109,34 @@ public final class ResearchDirectorR952 {
         return recoverR24(store,draw,settlementHash,completedAt,null,null);
     }
     static int recoverR24(final DbStore store,final Models.Draw draw,final String settlementHash,
-            final long completedAt,final String source,final String candidate) {
+            final long completedAt,final PostQueueR24.Job job,final String owner) {
+        final String source=job==null?null:job.source,candidate=job==null?null:job.candidate;
         if(store==null||draw==null||!draw.isValid()||draw.dirty!=0)return 0;
         final RuntimeException[] failure = new RuntimeException[1];
         Integer labels=store.coordinatorForResearchR952().runAtomicWrite("R952_STRICT_FUTURE_SETTLE",
                 new DatabaseCoordinator.WriteCallable<Integer>() { public Integer call(SQLiteDatabase db) {
             try {
+            if(job!=null)PostQueueR24.requireOwner(db,job,owner,draw);
             ResearchMigrationRegistryR952.ensure(db);
-            Cursor terminal=db.rawQuery("SELECT status,settlement_hash,completed_at FROM "+DbHelper.TABLE_R36_SETTLEMENT_TASK+" WHERE target_issue=?",new String[]{draw.issue});
+            Cursor terminal=db.rawQuery("SELECT status,settlement_hash,completed_at,draw_hash FROM "+DbHelper.TABLE_R36_SETTLEMENT_TASK+" WHERE target_issue=?",new String[]{draw.issue});
             try {
                 if(!terminal.moveToFirst()||!"COMPLETED".equals(terminal.getString(0))
                         ||!settlementHash.equals(terminal.getString(1))||completedAt!=terminal.getLong(2)
-                        ||completedAt<=0||!settlementHash.matches("[0-9a-f]{64}"))
+                        ||draw.openTime<=0||completedAt<draw.openTime
+                        ||!DrawHashR36.matchesPersisted(terminal.getString(3),1,draw)||!settlementHash.matches("[0-9a-f]{64}"))
                     throw new IllegalStateException("R958_AUTHORITATIVE_TERMINAL_REQUIRED");
             } finally {terminal.close();}
             Models.Draw persisted=store.getDrawByIssue(draw.issue);
-            if(persisted==null||!persisted.numbersText().equals(draw.numbersText()))
+            if(persisted==null||persisted.dirty!=0||persisted.openTime!=draw.openTime||!persisted.numbersText().equals(draw.numbersText()))
                 throw new IllegalStateException("R958_EXACT_DRAW_MISMATCH");
-            if("PROBE".equals(source))return MultiHorizonProbeR80.settle(db,draw,settlementHash,completedAt);
-            if("BOUND".equals(source))return BoundAtomLifecycleR80.settleR80(db,draw,settlementHash);
-            if("R958".equals(source))return FrozenCandidateAdapterR958.settle(db,draw,settlementHash);
+            if("PROBE".equals(source))return MultiHorizonProbeR80.settleOneR24(db,draw,settlementHash,completedAt,candidate);
+            if("BOUND".equals(source))return BoundAtomLifecycleR80.settleOneR24(db,draw,settlementHash,candidate);
+            if("R958".equals(source))return FrozenCandidateAdapterR958.settleOneR24(db,draw,settlementHash,candidate);
+            if("ROLLING".equals(source)){
+                RollingLearnerR343.settled(db,draw,settlementHash,completedAt);
+                PostQueueR24.ack(db,source,draw.issue,settlementHash,job,owner);
+                return 0;
+            }
             Cursor c=db.rawQuery("SELECT p.candidate_id,p.prediction_mask,p.position,p.snapshot_hash,p.structure_hash,p.captured_at,p.input_hash,p.evidence_role,p.model_hash FROM r952_candidate_predraw p WHERE p.target_issue=? AND p.settled=0 AND p.proof_error='' "
                     +(candidate==null?"":"AND p.candidate_id=? ")+"ORDER BY p.candidate_id",
                     candidate==null?new String[]{draw.issue}:new String[]{draw.issue,candidate});
@@ -142,6 +150,8 @@ public final class ResearchDirectorR952 {
                     funnel(db,draw.issue,id,"PROOF_REJECTED",c.getString(3),"captured="+captured+"|draw="+draw.openTime+"|mask="+mask);
                     continue;
                 }
+                if(position<1||position>10||actual<1||actual>10)throw new IllegalStateException("R24_POST_INVALID_LOCATION");
+                if(job!=null)PostQueueR24.checkFrozen(db,draw.issue,id,draw.openTime,completedAt);
                 int hit=(mask&(1<<(actual-1)))!=0?1:0;
                 String label=V51ChecksumEngine.sha256("R958_LABEL|"+draw.issue+'|'+id+'|'+mask+'|'+position+'|'+actual+'|'+settlementHash+'|'+c.getString(3));
                 db.execSQL("UPDATE r952_candidate_predraw SET settled=1,actual_number=?,hit=?,settlement_hash=?,label_hash=? WHERE target_issue=? AND candidate_id=? AND settled=0",
@@ -177,6 +187,7 @@ public final class ResearchDirectorR952 {
             n+=FrozenCandidateAdapterR958.settle(db,draw,settlementHash);
             n+=MultiHorizonProbeR80.settle(db,draw,settlementHash,completedAt);
             RollingLearnerR343.settled(db,draw,settlementHash,completedAt);
+            PostQueueR24.ack(db,"ROLLING",draw.issue,settlementHash,null,null);
             return n;
             } catch(RuntimeException bad) { failure[0]=bad; throw bad; }
         }},null);

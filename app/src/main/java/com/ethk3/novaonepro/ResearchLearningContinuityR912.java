@@ -242,7 +242,8 @@ public final class ResearchLearningContinuityR912 {
                     ||(exists(db,FixedResearchWindowR932.WINDOW)&&FixedWindowCertificatePublisherR932.hasRunnableWork(db))
                     ||(exists(db,DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB)&&ModuleAblationR932.hasRunnableWork(db))
                     ||!pendingCaptureTarget(store).isEmpty()||hasUnfinishedFoundationCP12(db)
-                    ||pendingOnline(store)||ResearchDynamicBootstrapR922.hasUnservedTraining(store);
+                    ||pendingOnline(store)||ResearchDynamicBootstrapR922.hasUnservedTraining(store)
+                    ||(exists(db,"r24_post_retry")&&com.ethk3.novaonepro.r952.PostQueueR24.nextWake(db)>0);
         // A transient queue read failure cannot prove there is no durable work.
         // Retain the same delayed callback; nextContinuationDelayMs backs off on errors.
         }catch(Exception error){return true;}
@@ -263,6 +264,11 @@ public final class ResearchLearningContinuityR912 {
             long now=System.currentTimeMillis();
             try(Cursor c=store.readable().rawQuery("SELECT MIN(CASE WHEN status='RUNNING' THEN lease_until ELSE available_at END) FROM "+ResearchTaskQueueR967.TABLE+" WHERE kind='MAINTENANCE' AND status IN ('PENDING','YIELDED','WAIT_INPUT','RUNNING')",null)) {
                 if(c.moveToFirst()&&!c.isNull(0))return Math.max(50L,Math.min(2000L,c.getLong(0)-now));
+            }
+            SQLiteDatabase db=store.readable();
+            if(exists(db,"r24_post_retry")){
+                long wake=com.ethk3.novaonepro.r952.PostQueueR24.nextWake(db);
+                if(wake>now&&!pendingOnline(store))return Math.min(5000L,Math.max(250L,wake-now));
             }
         }catch(Exception error){return 1000L;}
         return 250L;

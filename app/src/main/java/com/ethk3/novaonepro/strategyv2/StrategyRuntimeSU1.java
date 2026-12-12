@@ -20,11 +20,19 @@ public final class StrategyRuntimeSU1 {
         try{ModelLiveLoopSU2.capture(store,target);}catch(RuntimeException failed){failure(store,"SU2_PREDRAW_FAILED",failed);}
     }
     public static void completed(DbStore store,Models.Draw draw,String hash,long completedAt){
+        completedR24(store,draw,hash,completedAt,null,null);
+    }
+    public static void completedR24(DbStore store,Models.Draw draw,String hash,long completedAt,
+            com.ethk3.novaonepro.r952.PostQueueR24.Job job,String owner){
         if(!StrategySchemaSU1.ready(store.readable()))return;
-        try{if(StrategySchemaSU1.ready(store.readable()))store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("SU1_COMPLETED_BRIDGE",db->{int live=LiveShadowLoopSU1.settleWithin(db,draw,hash,completedAt);
+        try{if(StrategySchemaSU1.ready(store.readable()))store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("SU1_COMPLETED_BRIDGE",db->{
+            if(job!=null)com.ethk3.novaonepro.r952.PostQueueR24.requireOwner(db,job,owner,draw);
+            int live=LiveShadowLoopSU1.settleWithin(db,draw,hash,completedAt);
             // R13-P06: same owner transaction - every SU2 decision of this period is labelled, then models train
             try{live+=ModelLiveLoopSU2.settleWithin(db,draw,completedAt);}catch(java.io.IOException checkpoint){throw new IllegalStateException("SU2_CHECKPOINT",checkpoint);}
-            return live+EvidenceLoopSU1.settleWithin(db,draw,hash,completedAt);});
+            live+=EvidenceLoopSU1.settleWithin(db,draw,hash,completedAt);
+            com.ethk3.novaonepro.r952.PostQueueR24.ack(db,"BRIDGE",draw.issue,hash,job,owner);
+            return live;});
             IncumbentLoopSU2.scheduleAfterSettlement(store,draw.issue);   // R13-P03: incumbent decision for the next target
         }
         catch(RuntimeException failed){failure(store,"SETTLEMENT_PENDING_RECOVERY",failed);}

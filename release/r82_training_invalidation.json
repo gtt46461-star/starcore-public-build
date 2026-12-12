@@ -6,11 +6,11 @@
   "controlled_changes": [
     {
       "after_role": "BUILD_CONTRACT",
-      "after_sha256": "63d6dacceda4453b0b303ab7d044cbb15210da2fe87491bcfd5649b457d18249",
+      "after_sha256": "ecb73643f23efa44285699e8c82862c3bf48613bb2645c5c64edba961a69c031",
       "before_role": "BUILD_CONTRACT",
       "before_sha256": "944d1d5d69f441246328258271546dfce78fa6f2ad91c2ba71717b95db886cc2",
       "path": "app/build.gradle",
-      "rationale": "REV24 W01 Allow targeted inspection unit tests and enforce F17 canonical membership on source counters",
+      "rationale": "REV24 W04 Fence per-candidate replays, restore missing derived events and reopen rolling and SU1 receipts",
       "reviewer": "Codex REV24"
     },
     {
@@ -600,11 +600,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2b0d57a23deee9deba6a53dfc156b6ab4437234196449f1c6061930565481ce8",
+      "after_sha256": "9a55f4b1ce849c3c213b52d9ee770f6340f6664987ae041d8d02465e2d5ecf05",
       "before_role": "NUMERIC",
       "before_sha256": "9e2364ddafaecc196302584ebc84c03768004adb34f913665a1581290795e943",
       "path": "app/src/main/java/com/ethk3/novaonepro/DrawDependencyInputCP12.java",
-      "rationale": "REV24 W02 Reopen CP12 dependencies after eviction, verify ZIP custody and reconcile typed writer failures with page receipts",
+      "rationale": "REV24 W04 Fence per-candidate replays, restore missing derived events and reopen rolling and SU1 receipts",
       "reviewer": "Codex REV24"
     },
     {
@@ -699,12 +699,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "66072c57bd0c755816f29ac61dd935cf941a2ad024464bf8b79be3d7e1e0d7bc",
+      "after_sha256": "b7fb3cd282fdc9307e767c0fe494b69eee78e1502caaa1cf31c8ab251b402841",
       "before_role": "NUMERIC",
       "before_sha256": "08146210d792da914bf2431ae2277cd265dffb12df7a0d98285dd433b985db11",
       "path": "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java",
-      "rationale": "Existing immutable candidate adapter consumes the exact reviewed frozen model and retained training identity, not a mutable learning head. R344-043 commit a prospective raw calibration observation before applying its independent formal window gate, and retain the same writer transaction rejection cause.",
-      "reviewer": "STARCORE B09 REV4"
+      "rationale": "REV24 W04 Fence per-candidate replays, restore missing derived events and reopen rolling and SU1 receipts",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -1023,12 +1023,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5d0d1ba07254a99e03c78184fddfca6ea714e6324f4f63c849f97b1ff7ce54a8",
+      "after_sha256": "3423e68f649ce59af37ebade18ceb5bcd7d3866ae82dfa313f2f8f32390f60c9",
       "before_role": "NUMERIC",
       "before_sha256": "fa1ff15b306379c1ad3c9c8be3bd66a7d83c90e843b8e1607599314790eb7b2b",
       "path": "app/src/main/java/com/ethk3/novaonepro/MultiHorizonProbeR80.java",
-      "rationale": "Record a closed opportunity only with its durable authentic draw and original predraw identity, keeping any prior forecast or terminal original immutable.",
-      "reviewer": "STARCORE R34.2 B08 source review"
+      "rationale": "REV24 W04 Fence per-candidate replays, restore missing derived events and reopen rolling and SU1 receipts",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -1545,11 +1545,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "09afeefb19fa580d7d581ab3a1870f845018fedc86815767417da103c1a7223f",
+      "after_sha256": "cf2166608a68db4aabe92cd3d6cb8f5d513f5588c2dffd2f1039131199641153",
       "before_role": "NUMERIC",
       "before_sha256": "a5798f5119e48eae96eec9f690857eaabbb74f1b7ef413f086a2e68c85505692",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchLearningContinuityR912.java",
-      "rationale": "REV24 W04 Record terminal obligations and recover four independent research sources with fenced backoff and verified matrix replay",
+      "rationale": "REV24 W04 Fence per-candidate replays, restore missing derived events and reopen rolling and SU1 receipts",
       "reviewer": "Codex REV24"
     },
     {
@@ -2391,12 +2391,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "095f8bb62ee0d85bb93d318702d94b01dd70d37b81c2c187c14041eb2d5832d4",
+      "after_sha256": "983e5d7e8fffc6fc83cfd1c2d01115883c721aef64946641cab0ae2170ba0ffe",
       "before_role": "NUMERIC",
       "before_sha256": "2039ae9ad690a31fa851c80e816c1951b64f04988afb2d96a48cf9de7a6d0114",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/BoundAtomLifecycleR80.java",
-      "rationale": "Existing bound-atom lifecycle feeds reviewed current development training without changing atom identity or granting historical quality.",
-      "reviewer": "STARCORE R34.3-173 exact PATCHSET review"
+      "rationale": "REV24 W04 Fence per-candidate replays, restore missing derived events and reopen rolling and SU1 receipts",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -2598,11 +2598,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3131f7bef7ee2f2ff3de790a1685ca4b1779cf58c551c3a52aeee7e14bf13601",
+      "after_sha256": "f25e465396f30bddbd5e0637006d968cf8e5137790033888d7d7e9a2f3d65c5b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/PostQueueR24.java",
-      "rationale": "REV24 W04 Record terminal obligations and recover four independent research sources with fenced backoff and verified matrix replay",
+      "rationale": "REV24 W04 Fence per-candidate replays, restore missing derived events and reopen rolling and SU1 receipts",
       "reviewer": "Codex REV24"
     },
     {
@@ -2616,11 +2616,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f55720be9a5ebd87cbef2d51f39e429f3edafd96ead29094cc2ae446a9dd8efd",
+      "after_sha256": "8f99d963dc1a6d46bebb094c984292ffe4c511de45df6c4ddac52b975f279dab",
       "before_role": "NUMERIC",
       "before_sha256": "06728a0fe86772ce81d561cfa326186be9a89e6dfd67ddc353c277af57ff7c2c",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java",
-      "rationale": "REV24 W04 Record terminal obligations and recover four independent research sources with fenced backoff and verified matrix replay",
+      "rationale": "REV24 W04 Fence per-candidate replays, restore missing derived events and reopen rolling and SU1 receipts",
       "reviewer": "Codex REV24"
     },
     {
@@ -6432,12 +6432,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3bee692e56eca2e86a5b57e45be1eacea42e12f995b45260127d1b626c8691b1",
+      "after_sha256": "842363aab3da5609c2b7baf07eecfced07c883fb397749d9e746d5ca724c3101",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StrategyRuntimeSU1.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W04 Fence per-candidate replays, restore missing derived events and reopen rolling and SU1 receipts",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -10472,7 +10472,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "50471593e5edebd767b9443c534fdf924aa16cc80928d042370952f991ffeca2",
+  "reviewed_input_provenance_sha256": "484f2929de442f68812cf304357fb3dd8f609ae566480f570fbd62fd21c2af33",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
