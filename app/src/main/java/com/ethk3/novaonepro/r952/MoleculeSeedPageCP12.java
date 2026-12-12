@@ -32,30 +32,39 @@ public final class MoleculeSeedPageCP12 {
     public static Page prepare(InputStream input,Cursor before,int stopRow,long deadlineNanos,NanoClock clock)throws IOException {
         need(input!=null&&before!=null&&clock!=null&&stopRow>=before.row&&stopRow<=ROWS,"SEED_PAGE_INPUT");
         if(before.row==stopRow||clock.now()>=deadlineNanos)return null;
-        final int[] readCount={0};
-        InputStream limited=new FilterInputStream(input){
-            public int read()throws IOException{if(readCount[0]>=PAGE_BYTES)return -1;int value=in.read();if(value>=0)readCount[0]++;return value;}
-            public int read(byte[] b,int off,int len)throws IOException{if(len==0)return 0;if(readCount[0]>=PAGE_BYTES)return -1;int n=in.read(b,off,Math.min(len,PAGE_BYTES-readCount[0]));if(n>0)readCount[0]+=n;return n;}
-        };
-        BufferedInputStream buffered=new BufferedInputStream(limited,8192);
+        byte[] buffer=new byte[(int)Math.min(PAGE_BYTES,BYTES-before.offset)];
         ResumableSha256CP12 sha=ResumableSha256CP12.restore(before.state,before.offset);
-        List<String> rows=new ArrayList<>();int consumed=0;
-        while(rows.size()<PAGE_ROWS&&before.row+rows.size()<stopRow) {
-            // Reserve enough room for one maximum-sized line; completed lines are preserved.
+        List<String> rows=new ArrayList<>();int consumed=0,read=0;
+        while(rows.size()<PAGE_ROWS&&before.row+rows.size()<stopRow){
             if(clock.now()>=deadlineNanos||PAGE_BYTES-consumed<LINE_BYTES+1)break;
-            ByteArrayOutputStream raw=new ByteArrayOutputStream(1024);int value;
-            while((value=buffered.read())!=-1){need(value!='\r',"SEED_NONCANONICAL_NEWLINE");raw.write(value);need(raw.size()<=LINE_BYTES+1,"SEED_LINE_BOUND");if(value=='\n')break;}
-            if(value<0)throw new EOFException("SEED_ASSET_TRUNCATED");
-            byte[] bytes=raw.toByteArray();need(bytes.length>1,"SEED_EMPTY_LINE");
-            String line=new String(bytes,0,bytes.length-1,StandardCharsets.UTF_8);
-            need(Arrays.equals(Arrays.copyOf(bytes,bytes.length-1),line.getBytes(StandardCharsets.UTF_8)),"SEED_UTF8");
-            rows.add(line);sha.update(bytes,0,bytes.length);consumed+=bytes.length;
+            int at=consumed;
+            for(;;){
+                if(at==read){
+                    if(read==buffer.length)throw new EOFException("SEED_ASSET_TRUNCATED");
+                    int n=input.read(buffer,read,Math.min(8192,buffer.length-read));
+                    if(n<0)throw new EOFException("SEED_ASSET_TRUNCATED");
+                    if(n==0)throw new IOException("SEED_READ_NO_PROGRESS");
+                    read+=n;
+                }
+                if(buffer[at]=='\n')break;
+                need(buffer[at]!='\r',"SEED_NONCANONICAL_NEWLINE");
+                need(at-consumed<LINE_BYTES,"SEED_LINE_BOUND");at++;
+            }
+            need(at!=consumed,"SEED_EMPTY_LINE");
+            String line=new String(buffer,consumed,at-consumed,StandardCharsets.UTF_8);
+            byte[] bytes=line.getBytes(StandardCharsets.UTF_8);
+            need(bytes.length==at-consumed,"SEED_UTF8");
+            for(int i=0;i<bytes.length;i++)need(bytes[i]==buffer[consumed+i],"SEED_UTF8");
+            rows.add(line);
+            // Hash only accepted bytes. A deadline may fall between any two lines.
+            sha.update(buffer,consumed,at-consumed+1);
+            consumed=at+1;
         }
         if(rows.isEmpty())return null;
         Cursor after=new Cursor(before.row+rows.size(),before.offset+consumed,before.generation+1,sha.digestHex(),sha.checkpoint());
         if(after.row==ROWS)need(after.fullyVerified(),"SEED_FULL_ASSET_IDENTITY");
         else need(after.offset<BYTES,"SEED_PREMATURE_EOF");
-        return new Page(before,after,rows,readCount[0]);
+        return new Page(before,after,rows,read);
     }
     /** Only completed, strictly compiled rows may advance the materialization cursor. */
     public static Page completedPrefix(Page raw,int count) {

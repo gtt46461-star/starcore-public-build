@@ -392,6 +392,7 @@ public final class DatabaseCoordinator {
         return new WriterGuardCP3();
     }
 
+    boolean outsideWriterR24(){return !writeLock.isHeldByCurrentThread();}
     public interface WriteCallable<T> {
         T call(SQLiteDatabase db) throws Exception;
     }

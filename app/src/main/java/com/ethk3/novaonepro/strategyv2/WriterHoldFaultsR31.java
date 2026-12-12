@@ -766,6 +766,11 @@ public final class WriterHoldFaultsR31 {
     }
 
     /** Reserve queue room for Critical/telemetry while an independent Health drain catches up. */
+    public static synchronized boolean historyDrainDueR24(){
+        // Leave one ordinary four-row control slice of headroom for a burst
+        // of historical writes. The existing admission limit stays intact.
+        return PENDING.size()+admitting+DurableSpool.pending>=RESEARCH_BACKPRESSURE_AT-DRAIN_ROWS;
+    }
     public static synchronized boolean deferResearch() {
         return PENDING.size() + admitting + DurableSpool.pending >= RESEARCH_BACKPRESSURE_AT;
     }

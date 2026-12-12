@@ -456,11 +456,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "11b432ffff87eb021aacb3cb34c6f48ad60921ab46e0754125eee89f89c66d3a",
+      "after_sha256": "a6718fac43a9a5758d55307a87cc2b73a790ec9800ff3d3614cc9250ccb05b3d",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W06 Remove five unsupported bridge invocations and attach the typed R958 frozen profile to a single replay-safe CP12 feedback writer",
+      "rationale": "REV24 W06 Give historical page boundaries a verified drain turn and process resumable molecule prefixes in bounded byte blocks",
       "reviewer": "Codex REV24"
     },
     {
@@ -492,11 +492,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b90eba3735979fbebabcf1ac6d4c4572caf357247f7ec8b7cd41c65d7a68fd63",
+      "after_sha256": "f44768c4431c2646cab8011136693bf1b1214c360691813a6a274c8816bc8752",
       "before_role": "NUMERIC",
       "before_sha256": "cc3fa2bd36023110012d9cb425c692d0a7b6bd12ea8561afcc388e5c1f301ef3",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
-      "rationale": "REV24 W06 Bind each rolling obligation to exact settlement and predecessor, with bounded repair, retained input and writer seat checks",
+      "rationale": "REV24 W06 Give historical page boundaries a verified drain turn and process resumable molecule prefixes in bounded byte blocks",
       "reviewer": "Codex REV24"
     },
     {
@@ -2738,6 +2738,15 @@
       "before_sha256": "1baa4f825b0f730ac820a368333e9a6f79555320dd261306be2e0089d25810ce",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ModernSeedFactoryCP12.java",
       "rationale": "REV24 W06 Pair immutable CP9 training seeds, restore rolling history selection and wake five learners on verified catalog changes",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "3a42125e68b418ed301ec2e767d046a4c929810ec7e50a8d765650451086d96d",
+      "before_role": "NUMERIC",
+      "before_sha256": "4857352c78ee9b85427212e1a912c6497f052668f03d5b2aca74152a29881d92",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/MoleculeSeedPageCP12.java",
+      "rationale": "REV24 W06 Give historical page boundaries a verified drain turn and process resumable molecule prefixes in bounded byte blocks",
       "reviewer": "Codex REV24"
     },
     {
@@ -7080,11 +7089,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "899c6b5c60cd4cd4e114ba28d52c5b209a1a8d08125dca750125c6e1982bd26e",
+      "after_sha256": "a6948c5490363b7e4f50e9b4e42b529ade0fd5f82ceca755becf9d685793b20f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldFaultsR31.java",
-      "rationale": "REV24 W06 Register the R31 drain through the runtime migration turn, resolve family dependencies and filter before claiming evolution",
+      "rationale": "REV24 W06 Give historical page boundaries a verified drain turn and process resumable molecule prefixes in bounded byte blocks",
       "reviewer": "Codex REV24"
     },
     {
@@ -11033,7 +11042,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "eafc07a70b28a99a321dade44b8db75ff5b60ac1528dfb2e6943eb92dea0ce28",
+  "reviewed_input_provenance_sha256": "ac78a47906d60056dec7b54405b7efe44ea0bd3e66dd5b71131efa6f754e4a5b",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

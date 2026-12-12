@@ -2576,6 +2576,15 @@ public final class DbStore {
                 received,inserted,observed,observed>=needed);
     }
 
+    private void drainBetweenHistoryPagesR24(){
+        if(!coordinator.outsideWriterR24()||!com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.historyDrainDueR24()
+                ||RealtimePressureGateR811.hasActiveCriticalWork()||SettlementExecutionGateR819.isActive()
+                ||readable().inTransaction())return;
+        // Never retry a write with an unknown outcome. Service the existing
+        // verified observation drainer before admitting the next distinct page.
+        com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.drainControlSliceR32(this);
+    }
+
     private int saveHistoryPageR32(List<Models.Draw> draws, final String bootstrapBase) {
         final boolean bootstrap = bootstrapBase != null;
         if (draws == null || draws.isEmpty()) return 0;
@@ -2594,6 +2603,7 @@ public final class DbStore {
         // predraw freeze and settlement must not wait behind a 48-row archive/CAS scan.
         final int chunk = 8;
         for (int from = 0; from < valid.size(); from += chunk) {
+            if(!bootstrap)drainBetweenHistoryPagesR24();
             final ArrayList<Models.Draw> batch = new ArrayList<Models.Draw>(
                     valid.subList(from, Math.min(valid.size(), from + chunk)));
             final Integer saved;
@@ -2644,6 +2654,7 @@ public final class DbStore {
             if (RealtimePressureGateR811.hasActiveCriticalWork()) Thread.yield();
         }
         if (bootstrap) return inserted; // regular history owner retains rolling maintenance
+        drainBetweenHistoryPagesR24();
         coordinator.runWrite(
                 "R914_DRAW_HISTORY_TRIM",
                 new DatabaseCoordinator.WriteRunnable() {
