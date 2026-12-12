@@ -2922,6 +2922,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "5dfac549282851bc8e5771902775e57e336e8edb33a014c599a733bd4f1431bc",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/RecoveryLineageR24.java",
+      "rationale": "REV24 W06 Use a transactional retry watermark for the five historical owners and join successors to verified development artifacts and actual use",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "d937fb66e6cb87bbe149ac09d4ba067dd1e4da23a7d76c8859a3d5835da948a8",
       "before_role": "",
       "before_sha256": "",
@@ -3102,11 +3111,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e44cb1f37dd9fae822377179fa256e383946b550b0b6c8c2fd299af206209aea",
+      "after_sha256": "552fe919cca52afdc5d220eccc7a057b7e9fea03b464351e8f4c589a024b0857",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingEvidenceR24.java",
-      "rationale": "REV24 W06 Separate candidate K3 calibration from held-out ordering and position support and replay all 854 fitting gradients",
+      "rationale": "REV24 W06 Use a transactional retry watermark for the five historical owners and join successors to verified development artifacts and actual use",
       "reviewer": "Codex REV24"
     },
     {
@@ -3129,11 +3138,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b498db7b6c32703e35b5ae2193250cead347541d70e33252b25460025ee5c698",
+      "after_sha256": "b0d27a2ec1f3388769ea65112b031d1917c78a294108a2f3d6b46689bb046350",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingRecoveryR343.java",
-      "rationale": "REV24 W06 Preserve six owner budgets and observe lease outcomes from committed task, page, recovery and outbox records",
+      "rationale": "REV24 W06 Use a transactional retry watermark for the five historical owners and join successors to verified development artifacts and actual use",
       "reviewer": "Codex REV24"
     },
     {
@@ -7448,7 +7457,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "0a5d6565695735b41a4b3a74ce0d6c492991836842411f85580c24b00e8494c9",
+  "current_controlled_roles_sha256": "97cc1f4ccb6f40da4113af42e57376ea28f8be8876b56dc9563dc2749c8f84f9",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -11218,11 +11227,17 @@
       "rationale": "REV24 W06 Guard retirement with 1440 matched shadow, settlement and owner receipts and a current-switch compare-and-set",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/RecoveryLineageR24.java",
+      "rationale": "REV24 W06 Use a transactional retry watermark for the five historical owners and join successors to verified development artifacts and actual use",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "b99ba3b7646f8b88bebbb5949d1d8282ee81119f7ec0d3f94feac83114217997",
+  "reviewed_input_provenance_sha256": "0cecc040b9f581e8ae3dd7b61c68abbb0d6516f1855f0416624683f6698890c9",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -167,7 +167,12 @@ public final class TrainingEvidenceR24 {
         out.put("preparedRowConservation",DevelopmentProductionCP12.inventoryR24());
         if(table(db,PreparedTurnsR24.SERVICE)&&table(db,ResearchTaskQueueR967.TABLE)
                 &&TrainingRecoveryR343.installed(db))
+        {
             out.put("readyTrainingAge",PreparedTurnsR24.waits(db,System.currentTimeMillis()));
+            if(table(db,"research_training_feature_cursor_cp12")&&table(db,"research_training_feature_row_cp11")
+                    &&table(db,"research_training_protocol_v2")&&table(db,PAGE)&&table(db,"app_state"))
+                out.put("originalTaskRecovery",TrainingRecoveryR343.recoveryReport(db));
+        }
         out.put("unprojected",rows(db,"SELECT count(*) AS selected_state_unknown FROM r952_artifact a WHERE "
                 +"a.training_kind='DEVELOPMENT_AST3' AND NOT EXISTS(SELECT 1 FROM "+FIT+" f WHERE f.artifact=a.artifact_hash)"));
         List<Map<String,Object>> older=new ArrayList<>();

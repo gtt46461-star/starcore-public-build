@@ -61,10 +61,7 @@ public final class TrainingRecoveryR343 {
         if(store==null||System.nanoTime()+250_000_000L>=deadlineNs||!installed(store.readable()))return false;
         String[] row=null;
         for(String[] k:KNOWN){
-            String held=store.getState("r343_recovery_hold_"+k[0],"");
-            int separator=held.indexOf('|');long since=0;
-            if(separator>0)try{since=Long.parseLong(held.substring(0,separator));}catch(NumberFormatException ignored){}
-            if(since>0&&System.currentTimeMillis()>=since&&System.currentTimeMillis()-since<60000L)continue;
+            if(RecoveryLineageR24.deferred(RecoveryLineageR24.readHold(store.readable(),k[0]),System.currentTimeMillis()))continue;
             SQLiteDatabase db=store.readable();
             String[] candidate=read(db,k[0]);
             if(known(candidate)){row=candidate;break;}
@@ -116,8 +113,26 @@ public final class TrainingRecoveryR343 {
         }
     }
     private static void hold(DbStore store,String id,String reason){
-        store.trySetTelemetryStatesR77(java.util.Collections.singletonMap("r343_recovery_hold_"+id,
-                System.currentTimeMillis()+"|"+reason));
+        store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R24_TRAIN_RECOVERY_HOLD",
+                db->RecoveryLineageR24.hold(db,id,reason,System.currentTimeMillis()));
+    }
+    static List<Map<String,Object>> recoveryReport(SQLiteDatabase db){
+        List<Map<String,Object>> rows=new ArrayList<>(KNOWN.length);
+        for(String[] k:KNOWN)rows.add(RecoveryLineageR24.inspect(db,k.clone()));
+        return rows;
+    }
+    static String reviewWithoutSuccessor(SQLiteDatabase db,String[] k){
+        return known(read(db,k[0]))?"":blockedReason(db,k);
+    }
+    static String recoveryJson(String failed,String successor,String candidate,String protocol,String input,
+                               String ast,String oldCursor,String oldGeneration){
+        Map<String,Object> receipt=new TreeMap<>();receipt.put("revision","R343_INFRA_RECOVERY_1");
+        receipt.put("failedTask",failed);receipt.put("successorTask",successor);receipt.put("candidate",candidate);
+        receipt.put("protocol",protocol);receipt.put("input",input);receipt.put("ast",ast);
+        receipt.put("oldTaskStatus","FAILED_TERMINAL");receipt.put("oldCursor",oldCursor);receipt.put("oldGeneration",oldGeneration);
+        receipt.put("oldCandidateState","QUARANTINED");receipt.put("oldActionState","REJECTED");receipt.put("oldError",REASON);
+        receipt.put("featureRestart",0);receipt.put("newStrategyCount",0);receipt.put("futureCount",0);receipt.put("realAuthority",false);
+        return StrictCanonicalJson.writeContext(receipt);
     }
     private static boolean verifyAndResume(DbStore store,String[] row,long deadlineNs){
         final String[] expected=row;
@@ -176,13 +191,8 @@ public final class TrainingRecoveryR343 {
         if(!TargetIssueResolver.isValid(latest)||!TargetIssueResolver.next(latest).targetIssue.equals(target))return false;
         String successor=ResearchTaskQueueR967.enqueue(db,"TRAIN_CANDIDATE",actual[1],target,actual[2],actual[3],actual[4]);
         String recovery=V51ChecksumEngine.sha256("R343_INFRA_RECOVERY|"+actual[0]+'|'+successor);
-        Map<String,Object> receipt=new TreeMap<>();receipt.put("revision","R343_INFRA_RECOVERY_1");
-        receipt.put("failedTask",actual[0]);receipt.put("successorTask",successor);receipt.put("candidate",actual[1]);
-        receipt.put("protocol",actual[2]);receipt.put("input",actual[3]);receipt.put("ast",actual[9]);
-        receipt.put("oldTaskStatus",actual[7]);receipt.put("oldCursor",actual[8]);receipt.put("oldGeneration",actual[19]);
-        receipt.put("oldCandidateState",actual[10]);receipt.put("oldActionState",actual[11]);receipt.put("oldError",actual[12]);
-        receipt.put("featureRestart",0);receipt.put("newStrategyCount",0);receipt.put("futureCount",0);receipt.put("realAuthority",false);
-        String json=StrictCanonicalJson.writeContext(receipt),hash=V51ChecksumEngine.sha256(json);long now=System.currentTimeMillis();
+        String json=recoveryJson(actual[0],successor,actual[1],actual[2],actual[3],actual[9],actual[8],actual[19]);
+        String hash=V51ChecksumEngine.sha256(json);long now=System.currentTimeMillis();
         db.execSQL("INSERT INTO "+TABLE+" VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",new Object[]{recovery,actual[0],successor,actual[1],actual[2],actual[3],actual[9],actual[4],V51ChecksumEngine.sha256(REASON),json,hash,now});
         db.execSQL("UPDATE r952_candidate SET state='NURSERY' WHERE candidate_id=? AND state='QUARANTINED' AND structural_hash=? AND future_n=0 AND may_create_real=0",new Object[]{actual[1],actual[9]});need(changes(db)==1,"RECOVERY_CANDIDATE_CAS");
         db.execSQL("UPDATE research_action_v2 SET state='WAIT_FUTURE',last_error=? WHERE action_id=? AND child_id=? AND state='REJECTED' AND last_error=?",new Object[]{"R343_INFRA_RECOVERED:"+hash,actual[4],actual[1],REASON});need(changes(db)==1,"RECOVERY_ACTION_CAS");
