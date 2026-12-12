@@ -95,9 +95,10 @@ public final class AtomNetRuntimeR30 {
         }else if(!next.ready()) n=next.work(AtomNetStoreR30.samples(w.ro,next,plan));
         else{
             final long sourceRevision=SchemaR27.liveSourceRevision(w.ro);
-            OnlineResearchWindowR30R1.Label label=OnlineResearchWindowR30R1.nextLabel(w.ro,next.datasetHash,next.completeIssue,next.partialIssue);
-            if(label==null)return ResearchPoolR27.Outcome.idle(next.partialIssue.isEmpty()
-                    ?"WAITING_PREREGISTERED_ONLINE_RESEARCH_INPUT":"BLOCKED_PARTIAL_ISSUE_MISSING",next.trainer.onlineSteps,-1);
+            String owed=OnlineResearchWindowR30R1.firstOwed(w.ro,next.datasetHash,next.completeIssue,next.partialIssue);
+            if(owed==null)return ResearchPoolR27.Outcome.idle("WAIT_NEXT_REGISTERED_WINDOW",next.trainer.onlineSteps,-1);
+            OnlineResearchWindowR30R1.Label label=OnlineResearchWindowR30R1.nextLabel(w.ro,next.datasetHash,next.completeIssue,owed);
+            if(label==null)return ResearchPoolR27.Outcome.idle("WAIT_OLDEST_REGISTERED_DRAW:"+owed,next.trainer.onlineSteps,-1);
             if(label.excludedNoPredraw()&&next.partialIssue.isEmpty())
                 return recordUnavailableR341(w,b,sourceRevision,label,next,"VERIFIED_TERMINAL_WITHOUT_PREDRAW",now);
             if(!label.authoritative())return ResearchPoolR27.Outcome.idle(
@@ -108,28 +109,43 @@ public final class AtomNetRuntimeR30 {
             int t=recent.size()-1;
             if(t<0||!label.issue.equals(recent.issues[t])||label.seen!=recent.knownAtR31[t]
                     ||label.open!=recent.openTimeR31[t])return ResearchPoolR27.Outcome.idle("ONLINE_LABEL_SOURCE_CHANGED",next.trainer.onlineSteps,-1);
-            long cutoff=label.open-LiveShadowsR27.FREEZE_MARGIN_MS;
-            AtomReplayR27.VisibleFrame visible=cutoff>0?AtomReplayR27.buildAsOf(recent,t,cutoff):null;
+            if(label.settledAt>now||label.seen>now)return ResearchPoolR27.Outcome.idle(
+                    "WAITING_SETTLEMENT_CLOCK:"+label.issue,next.trainer.onlineSteps,-1);
             final String dataset=next.datasetHash,window=label.window.id;
-            if(visible==null){
-                if(!next.partialIssue.isEmpty())return ResearchPoolR27.Outcome.idle("BLOCKED_PARTIAL_ISSUE_PIT_INPUT_MISSING",next.trainer.onlineSteps,-1);
-                return recordUnavailableR341(w,b,sourceRevision,label,next,"INSUFFICIENT_VISIBLE_CONSECUTIVE_PREDRAW_CONTEXT",now);
+            AtomPredrawR24.Inputs frozen=AtomPredrawR24.load(w.ro,next,label);
+            if(frozen==null){
+                if(!next.partialIssue.isEmpty())return ResearchPoolR27.Outcome.idle(
+                        "BLOCKED_PARTIAL_ISSUE_PIT_INPUT_MISSING",next.trainer.onlineSteps,-1);
+                // A late reconstruction never gets credited as a predraw result. Persist it
+                // separately and read the original through the independent reader before Adam.
+                long cutoff=label.open-LiveShadowsR27.FREEZE_MARGIN_MS;
+                AtomReplayR27.VisibleFrame rebuilt=cutoff>0?AtomReplayR27.buildAsOf(recent,t,cutoff):null;
+                if(rebuilt==null)return recordUnavailableR341(w,b,sourceRevision,label,next,
+                        "INSUFFICIENT_VISIBLE_CONSECUTIVE_PREDRAW_CONTEXT",now);
+                AtomPredrawR24.Inputs input=AtomPredrawR24.Inputs.from(rebuilt.frame);
+                requireLabel(b,sourceRevision,label);
+                AtomInputStoreR24.guard(b,next);
+                AtomPredrawR24.stage(b,next,recent,t,rebuilt,input,cutoff,now,label.open,sourceRevision,
+                        SchemaR27.liveSourceSchemaVersion(w.ro),label.window,null);
+                RuntimeR27.submit(w,"ATOMNET_REBUILD_RESEARCH_ONLY",b);
+                return ResearchPoolR27.Outcome.progress(1,next.trainer.onlineSteps);
             }
-            AtomReplayR27.Frame frame=visible.frame;
-            String inputHash=HashingSU1.fields("R341_SETTLED_ATOMNET_POSITION_SET",dataset,window,
-                    label.issue,label.drawHash,label.settlementHash,visible.historyHash);
-            if(!next.partialIssue.isEmpty()&&!inputHash.equals(next.partialInputHashR341)) {
+            String inputHash=HashingSU1.fields("R24_SETTLED_TEN_POSITION_SET",dataset,window,
+                    label.issue,label.drawHash,label.settlementHash,frozen.receipt);
+            if(!next.partialIssue.isEmpty()&&!inputHash.equals(next.partialInputHashR341))
                 return ResearchPoolR27.Outcome.idle("BLOCKED_PARTIAL_INPUT_IDENTITY:"+label.issue,next.trainer.onlineSteps,-1);
-            }
             int p=next.nextPosition-1;
-            if(frame.values[p]==null)return ResearchPoolR27.Outcome.idle("BLOCKED_POSITION_INPUT",next.trainer.onlineSteps,-1);
-            double[] x=AtomNetR27.positionedInput(AtomReplayR27.features(frame.values[p],frame.present[p],true),p+1);
-            settle(b,w,label.issue,p+1,frame.hit[p],now);
+            int cls=recent.draws[t][p]-1,hit=AtomReliabilityR24.hit(frozen.frequency[p],cls);
+            double[] x=frozen.values[p];
+            if(frozen.live){
+                AtomPredrawR24.feedback(b,next,label,frozen,p,cls,sourceRevision,now);
+                settle(b,w,label.issue,p+1,hit,now);
+            }
             requireLabel(b,sourceRevision,label);
             replayDecision=ModelReplayStudyR30R1.allocateReplay(w.ro,next,b);
-            next.online(new AtomNetTrainerR27.Sample(x,frame.hit[p],frame.actual[p]-1,AtomNetSessionR30.eventKey(label.issue,p+1)),label.issue,ordinal,p+1,inputHash);
+            next.online(new AtomNetTrainerR27.Sample(x,hit,cls,AtomNetSessionR30.eventKey(label.issue,p+1)),label.issue,ordinal,p+1,inputHash);
             trainingSource=AtomNetSessionR30.eventKey(label.issue,p+1);
-            onlineWindow=window+"|"+visible.historyHash+"|"+label.drawHash+"|"+label.settlementHash;
+             onlineWindow=window+"|"+frozen.history+"|"+label.drawHash+"|"+label.settlementHash+"|"+frozen.receipt;
             n=1;
         }
         AtomNetProgressR33.validate(progressBeforeR33,progressFrameR33(next),n);
@@ -264,35 +280,50 @@ public final class AtomNetRuntimeR30 {
         long targetOrdinal=recent.ordinals[recent.size()-1]+1,deadline=RuntimeR27.latestOpen(w.ro)+60_000L;
         if(modelRef.trainedThroughOrdinal>=targetOrdinal||System.currentTimeMillis()>=deadline-LiveShadowsR27.FREEZE_MARGIN_MS)return;
         String target=TargetIssueResolver.fromSequenceOrdinalSU1(targetOrdinal);
-        try(Cursor c=w.ro.rawQuery("SELECT count(*) FROM r30_atomnet_forecast WHERE target_issue=?",new String[]{target})){if(c.moveToFirst()&&c.getLong(0)==10)return;}
+        try(Cursor c=w.ro.rawQuery("SELECT count(*) FROM r30_atomnet_forecast WHERE target_issue=?",new String[]{target})){if(c.moveToFirst()&&c.getLong(0)!=0)return;}
         long revision=SchemaR27.liveSourceRevision(w.ro),schema=SchemaR27.liveSourceSchemaVersion(w.ro);
         if(revision<0||schema<0||!SchemaR27.liveSourceTriggersValid(w.ro))return;
         recent=StoreR27.loadDataset(w.ro,AtomReplayR27.HISTORY+64);
         if(recent.size()==0||recent.ordinals[recent.size()-1]+1!=targetOrdinal)return;
-        ReplayDatasetR27 slot=recent.append(new ReplayDatasetR27.Row(target,targetOrdinal,new int[]{1,2,3,4,5,6,7,8,9,10}));
-        AtomReplayR27.VisibleFrame visible=AtomReplayR27.buildAsOf(slot,slot.size()-1,System.currentTimeMillis());
+        long decision=System.currentTimeMillis();
+        if(decision>=deadline-LiveShadowsR27.FREEZE_MARGIN_MS||modelRef.availableAt>decision||recent.rejectedRows!=0)return;
+        ReplayDatasetR27 slot=recent.append(new ReplayDatasetR27.Row(target,targetOrdinal,new int[]{1,2,3,4,5,6,7,8,9,10},
+                deadline,-1L,ReplayDatasetR27.READER_ABI_R31,"TARGET_UNOBSERVED"));
+        AtomReplayR27.VisibleFrame visible=AtomReplayR27.buildAsOf(slot,slot.size()-1,decision);
         if(visible==null)return;
         AtomReplayR27.Frame frame=visible.frame;
         if(forecastModelR32(rt,state)!=modelRef)return; // do not mix two committed publications
         AtomNetR27 frozenNet=AtomNetR27.decode(modelRef.weights());
         boolean completeCurrent=state.consumableR31()&&modelRef.trainedThroughOrdinal==state.trainedThroughOrdinal()
                 &&modelRef.weightsHash.equals(StatsR27.sha256(state.trainer.net.encode()));
-        String modelHash=modelRef.modelHash;long at=System.currentTimeMillis();ResearchWriteQueueR27.Batch batch=new ResearchWriteQueueR27.Batch();
+        AtomPredrawR24.Inputs inputs=AtomPredrawR24.Inputs.from(frame);
+        inputs.live=true;
+        String modelHash=modelRef.modelHash;long prepared=System.currentTimeMillis();ResearchWriteQueueR27.Batch batch=new ResearchWriteQueueR27.Batch();
         OnlineResearchWindowR30R1.Window researchWindow=OnlineResearchWindowR30R1.find(w.ro,state.datasetHash,targetOrdinal);
-        ModelSurfaceProviderR30.FrozenModelRef previous=researchWindow==null?null:ModelReplayStudyR30R1.previous(w.ro,modelRef,targetOrdinal,at);
+        ModelSurfaceProviderR30.FrozenModelRef previous=researchWindow==null?null:ModelReplayStudyR30R1.previous(w.ro,modelRef,targetOrdinal,prepared);
         for(int i=0;i<10;i++){
             if(frame.values[i]==null) return;
-            double[] x=AtomNetR27.positionedInput(AtomReplayR27.features(frame.values[i],frame.present[i],true),i+1);
+            double[] x=inputs.values[i];
             AtomNetR27.Out prediction=frozenNet.forward(x,null);
             long preparedAt=System.currentTimeMillis();
+            if(preparedAt>=deadline-LiveShadowsR27.FREEZE_MARGIN_MS)return;
             ModelSurfaceProviderR30.Pit pit=new ModelSurfaceProviderR30.Pit(targetOrdinal,recent.ordinals[recent.size()-1],i+1,visible.historyHash,x,visible.lastKnownAt,preparedAt,preparedAt,deadline);
             ModelSurfaceProviderR30.Surface surface=ModelSurfaceProviderR30.predict(pit,modelRef);
             ModelReplayStudyR30R1.appendRequestedR335(w.ro,batch,researchWindow,pit,surface,previous);
             ModelSurfaceStoreR30.surface(batch,surface,i==0?modelRef:null);
-            List<Object> p=new ArrayList<>();for(double value:surface.probabilities())p.add(value);
-            batch.add("INSERT OR IGNORE INTO r30_atomnet_forecast VALUES(?,?,?,?,?,?,?,?)",target,i+1,modelHash,modelRef.trainedThroughOrdinal,JsonR27.write(p),prediction.pHit,at,deadline);
+            if(!Arrays.equals(surface.probabilities(),prediction.pClass))throw new IllegalStateException("R24_SURFACE_DRIFT");
+            inputs.predictions[i]=new AtomReliabilityR24.Position(prediction.pHit,surface.probabilities(),inputs.frequency[i]);
+        }
+        AtomPredrawR24.calibrate(w.ro,state.datasetHash,researchWindow,targetOrdinal,decision,inputs);
+        long at=System.currentTimeMillis();
+        if(at>=deadline-LiveShadowsR27.FREEZE_MARGIN_MS||forecastModelR32(rt,state)!=modelRef)return;
+        for(int i=0;i<10;i++){
+            double[] x=inputs.values[i];
+            AtomReliabilityR24.Position prediction=inputs.predictions[i];
+            List<Object> p=new ArrayList<>();for(double value:prediction.classes())p.add(value);
+            batch.add("INSERT OR IGNORE INTO r30_atomnet_forecast VALUES(?,?,?,?,?,?,?,?)",target,i+1,modelHash,modelRef.trainedThroughOrdinal,JsonR27.write(p),prediction.frequencyHit,at,deadline);
             if(i+1==(int)Math.floorMod(targetOrdinal,10L)+1){
-                batch.add("INSERT OR IGNORE INTO r27_atomnet_pending VALUES(?,?,?,?,?)",target,"ATOMNET",prediction.pHit,at,deadline);
+                batch.add("INSERT OR IGNORE INTO r27_atomnet_pending VALUES(?,?,?,?,?)",target,"ATOMNET",prediction.frequencyHit,at,deadline);
                 // FTRL has no immutable prior reference. Never bind its partially updated draft to the old
                 // AtomNet publication. It remains eligible at a complete, matching learner boundary.
                 String trainedThrough=TargetIssueResolver.fromSequenceOrdinalSU1(modelRef.trainedThroughOrdinal);
@@ -305,7 +336,11 @@ public final class AtomNetRuntimeR30 {
         }
         final String sourceIssue=recent.issues[recent.size()-1];
         batch.guardBefore(tx->LiveShadowsR27.sameDrawHead(tx,sourceIssue,deadline)&&System.currentTimeMillis()<deadline-LiveShadowsR27.FREEZE_MARGIN_MS&&revision==SchemaR27.liveSourceRevision(tx)&&schema==SchemaR27.liveSourceSchemaVersion(tx)&&SchemaR27.liveSourceTriggersValid(tx)?0:-1);
-        batch.after=batch.before;
+        batch.guardAfter(batch.before);
+        if(state.denseR24()){
+            AtomInputStoreR24.guard(batch,state);
+            AtomPredrawR24.stage(batch,state,slot,slot.size()-1,visible,inputs,decision,at,deadline,revision,schema,researchWindow,modelRef);
+        }
         try{RuntimeR27.submit(w,"ATOMNET_R30_FORECAST",batch);}catch(IllegalStateException late){if(!QualificationInboxR29.precondition(late))throw late;}
     }
 }

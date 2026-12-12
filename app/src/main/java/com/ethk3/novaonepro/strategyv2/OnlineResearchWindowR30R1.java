@@ -44,6 +44,33 @@ public final class OnlineResearchWindowR30R1 {
                     &&settlementHash.matches("[0-9a-f]{64}")&&settledAt>=seen&&seen>=open;
         }
     }
+    /** A registration covers the entire ordinal interval, including periods
+     * for which draws has not yet received a row. Newer labels cannot jump a hole.
+     * Only an explicit, committed exclusion can discharge a period without Adam. */
+    static String firstOwed(SQLiteDatabase db,String dataset,String complete,String partial){
+        if(!partial.isEmpty())return partial;
+        long after=TargetIssueResolver.sequenceOrdinalSU1(complete);
+        try(Cursor c=db.rawQuery("SELECT r.run_id,r.from_ordinal,r.through_ordinal FROM r30r1_analysis_run r"
+                +" WHERE r.dataset_hash=? AND r.policy_hash=? AND r.role='ONLINE_RESEARCH' AND r.status=?"
+                +" AND r.through_ordinal>? AND ("+ResearchInputPinR30R1.validRunSql("r")+") ORDER BY r.from_ordinal",
+                new String[]{dataset,HashingSU1.text(AtomNetSessionR30.OWNER),STATUS,""+after})){
+            while(c.moveToNext()){
+                long o=Math.max(c.getLong(1),after+1),last=c.getLong(2);
+                if(o>last||last-o>=1440)throw new IllegalStateException("R24_BAD_RESEARCH_INTERVAL");
+                try(Cursor paid=db.rawQuery("SELECT issue FROM r34_atomnet_unavailable_label "
+                        +"WHERE dataset_hash=? AND role_window=? AND issue>=? AND issue<=? ORDER BY issue",
+                        new String[]{dataset,c.getString(0),TargetIssueResolver.fromSequenceOrdinalSU1(o),
+                                TargetIssueResolver.fromSequenceOrdinalSU1(last)})){
+                    while(paid.moveToNext()){
+                        if(o!=TargetIssueResolver.sequenceOrdinalSU1(paid.getString(0)))break;
+                        o++;
+                    }
+                }
+                if(o<=last)return TargetIssueResolver.fromSequenceOrdinalSU1(o);
+            }
+        }
+        return null;
+    }
     static Label nextLabel(SQLiteDatabase db,String dataset,String completeIssue,String partialIssue){
         String ordinal=ResearchInputPinR30R1.ordinal("d");
         String sql="SELECT d.issue,d.open_time,d.first_seen_at,r.run_id,r.from_ordinal,r.through_ordinal,r.recorded_at,"
@@ -83,6 +110,11 @@ public final class OnlineResearchWindowR30R1 {
         if(find(worker.ro,dataset,first)!=null)return;
         long revision=SchemaR27.liveSourceRevision(worker.ro);if(revision<0)return;
         Map<String,Object> contract=new LinkedHashMap<>();contract.put("version",VERSION);contract.put("owner",AtomNetSessionR30.OWNER);contract.put("role","ONLINE_RESEARCH");contract.put("fromOrdinal",first);contract.put("throughOrdinal",last);contract.put("registeredBeforeCollecting",true);contract.put("excludedInFlightOrdinal",ordinal+1);contract.put("source","new canonical draws collected after this registration; never formal confirmation or qualification tables");contract.put("qualityEligible",false);
+        contract.put("firstCalibrationOrdinal",first);contract.put("lastCalibrationOrdinal",first+719);
+        contract.put("checkStartsAt",first+720);contract.put("confidence",AtomReliabilityR24.ABI);
+        contract.put("featureManifest",AtomInputPlanR23.MANIFEST);
+        contract.put("calibration","POSITION_AND_SELECTED_DECILE_MIN30_BETA_3_7");
+        contract.put("gapPolicy","OLDEST_OWED_WAIT_KEEP_COMPLETE_MODEL");
         String json=JsonR27.write(contract),hash=HashingSU1.text(json),id=HashingSU1.fields(VERSION,dataset,hash,BuildConfig.SOURCE_COMMIT_R26);
         ResearchWriteQueueR27.Batch batch=new ResearchWriteQueueR27.Batch();
         batch.guardBefore(db->head.equals(RuntimeR27.latestIssue(db))&&revision==SchemaR27.liveSourceRevision(db)&&System.currentTimeMillis()<open+120000-5000?0:-1);

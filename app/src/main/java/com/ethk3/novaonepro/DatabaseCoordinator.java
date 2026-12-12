@@ -700,6 +700,8 @@ public final class DatabaseCoordinator {
                         com.ethk3.novaonepro.r952.TrainingScanR24::install);
                 SchemaDomainCoordinatorR926.runStep(existingDb,critical,"R24_ATOM_INPUT_V1",
                         com.ethk3.novaonepro.strategyv2.AtomInputStoreR24::install);
+                SchemaDomainCoordinatorR926.runStep(existingDb,critical,"R24_ATOM_PREDRAW_V1",
+                        com.ethk3.novaonepro.strategyv2.AtomPredrawR24::install);
                 SchemaDomainCoordinatorR926.runStep(existingDb, critical, "F02_SETTLEMENT_RECOVERY_AUDIT_V1",
                         new SchemaDomainCoordinatorR926.Step() {
                             public void run(SQLiteDatabase x) { SettlementTaskStoreR36.ensureRepairAuditSchema(x); }
@@ -777,6 +779,8 @@ public final class DatabaseCoordinator {
                         com.ethk3.novaonepro.r952.TrainingScanR24::install);
                 SchemaDomainCoordinatorR926.runStep(db,critical,"R24_ATOM_INPUT_V1",
                         com.ethk3.novaonepro.strategyv2.AtomInputStoreR24::install);
+                SchemaDomainCoordinatorR926.runStep(db,critical,"R24_ATOM_PREDRAW_V1",
+                        com.ethk3.novaonepro.strategyv2.AtomPredrawR24::install);
                 criticalSchemaStage = "R906_CRITICAL_SCHEMA";
                 SchemaDomainCoordinatorR926.runStep(db, critical, "R906_CRITICAL_SCHEMA",
                         new SchemaDomainCoordinatorR926.Step() {

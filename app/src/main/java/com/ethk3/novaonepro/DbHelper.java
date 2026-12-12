@@ -7355,6 +7355,7 @@ public final class DbHelper extends SQLiteOpenHelper {
         com.ethk3.novaonepro.r952.FamilyWakeR24.install(db);
         com.ethk3.novaonepro.r952.TrainingScanR24.install(db);
         com.ethk3.novaonepro.strategyv2.AtomInputStoreR24.install(db);
+        com.ethk3.novaonepro.strategyv2.AtomPredrawR24.install(db);
         db.execSQL("UPDATE " + TABLE_DRAWS + " SET first_seen_at=CASE WHEN fetch_time>0 THEN fetch_time WHEN open_time>0 THEN open_time ELSE ? END WHERE first_seen_at<=0",
                 new Object[] {Long.valueOf(System.currentTimeMillis())});
         db.execSQL("CREATE INDEX IF NOT EXISTS idx_draws_issue_id_r815 ON " + TABLE_DRAWS + "(issue DESC,_id DESC)");

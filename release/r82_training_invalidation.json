@@ -456,11 +456,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "daa65e855b586125a811f3579fbfc7480ab2b9e86421d716bd302d69e432c4a5",
+      "after_sha256": "1776604264d43af993c26ba336f4de3475b423df0a8d720b93ad766a5e3e37d5",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W06 Rebuild AtomNet from immutable as-of rows and publish ten indexed samples with source clock, optimizer and replay in one fenced generation",
+      "rationale": "REV24 W06 Persist the original predraw tensor and source time, settle the distinct neural outputs, and resume the oldest registered obligation",
       "reviewer": "Codex REV24"
     },
     {
@@ -483,11 +483,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9a81faa1a121a1b7ce77f9799f829e5e157f9282fb72d2e911364f8d49c807e2",
+      "after_sha256": "a398b98b1d3c6208edfa5de1a279fd775d057aac13f8d390ca66d5be2d263851",
       "before_role": "NUMERIC",
       "before_sha256": "754c01343d9fe165c24869495a07190878fb0d4e68012a4ebe92b550423c8382",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbHelper.java",
-      "rationale": "REV24 W06 Rebuild AtomNet from immutable as-of rows and publish ten indexed samples with source clock, optimizer and replay in one fenced generation",
+      "rationale": "REV24 W06 Persist the original predraw tensor and source time, settle the distinct neural outputs, and resume the oldest registered obligation",
       "reviewer": "Codex REV24"
     },
     {
@@ -1284,11 +1284,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c8889034ee2d6412d233a15a96e647cb2b74306b5721885fc17882570eebcb06",
+      "after_sha256": "f99be3078b2ae8aa260345e66e8c15557018fa62b0a3c7ce913f4c9e78e67ef7",
       "before_role": "NUMERIC",
       "before_sha256": "817da0d9e2dddd0926982079046644cd3fd6d8f6dbd3d8d29cd4aa47fa69a1bf",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportDiagnosticEvidenceR64.java",
-      "rationale": "REV24 W06 Pair immutable CP9 training seeds, restore rolling history selection and wake five learners on verified catalog changes",
+      "rationale": "REV24 W06 Persist the original predraw tensor and source time, settle the distinct neural outputs, and resume the oldest registered obligation",
       "reviewer": "Codex REV24"
     },
     {
@@ -2958,11 +2958,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "de914d0b6a7b3b12c3af6faf9f5ad043d38e5902b3601646cf9926d4deaf55e9",
+      "after_sha256": "bb88c18e6d62f1e5dec6847be8a1fe14311f4f27f47b3dd50e7c57e975859712",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetRuntimeR30.java",
-      "rationale": "REV24 W06 Rebuild AtomNet from immutable as-of rows and publish ten indexed samples with source clock, optimizer and replay in one fenced generation",
+      "rationale": "REV24 W06 Persist the original predraw tensor and source time, settle the distinct neural outputs, and resume the oldest registered obligation",
       "reviewer": "Codex REV24"
     },
     {
@@ -3012,12 +3012,30 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "45a14b88f15c481ec00bb0aa428fc77d58ded94e45d9db573f904e0356fb17e2",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomPredrawR24.java",
+      "rationale": "REV24 W06 Persist the original predraw tensor and source time, settle the distinct neural outputs, and resume the oldest registered obligation",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "26c96a8ea6ebb8e78f44049bac83667470da88bc43e7870f3ceaee7bc2423e15",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomPublicationStoreR31.java",
       "rationale": "Read the H_SELECT value defined by the production schema and split owner. The previous literal SELECT rejects valid donors before induction and permits no legal typed rule. Preserve minimum samples, authority and developer-data partition. R344-033 persist bounded typed donor comparisons and original proof identities in the rule publication transaction.",
       "reviewer": "STARCORE B07 REV4"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "290359eb87f7cb2bf37f911227210c2b213a2389b110cdeec94447d3220e10bd",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomReliabilityR24.java",
+      "rationale": "REV24 W06 Persist the original predraw tensor and source time, settle the distinct neural outputs, and resume the oldest registered obligation",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -5181,12 +5199,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a1a1c2269b9a1711e2b18d97c67741bef0fe71cb51927a9cf83f9268e04e9047",
+      "after_sha256": "e8e14565c118f5419d5d1f396e0f18429c762ea1f09d70ee17c348f81dbfb0f1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OnlineResearchWindowR30R1.java",
-      "rationale": "Verify the authoritative settlement scope by draw digest, completion stamp and status before consuming any online label.",
-      "reviewer": "R34.1 B07 original optimizer and feedback path review"
+      "rationale": "REV24 W06 Persist the original predraw tensor and source time, settle the distinct neural outputs, and resume the oldest registered obligation",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7124,7 +7142,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "0e80b506a5d47df74dcd1f3c25f3a89f7c22e1089d6a66a80622239e68dcc56b",
+  "current_controlled_roles_sha256": "202369df1c342a6d882f794605060720035e946544329147c7b31710c8685faf",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -10726,11 +10744,23 @@
       "rationale": "REV24 W06 Rebuild AtomNet from immutable as-of rows and publish ten indexed samples with source clock, optimizer and replay in one fenced generation",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomPredrawR24.java",
+      "rationale": "REV24 W06 Persist the original predraw tensor and source time, settle the distinct neural outputs, and resume the oldest registered obligation",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomReliabilityR24.java",
+      "rationale": "REV24 W06 Persist the original predraw tensor and source time, settle the distinct neural outputs, and resume the oldest registered obligation",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "e6588ba449d3ac48999b58bbca7291e0e2b17298069ac69c79c18fc48a9f5873",
+  "reviewed_input_provenance_sha256": "2afd966e3d6f91aece228d3c018ac70d2e8d16cc37d4a9980cca9c0cd1fff040",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
