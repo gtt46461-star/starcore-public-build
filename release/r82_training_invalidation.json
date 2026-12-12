@@ -2643,11 +2643,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d4f961fa43586687d00d9191ffd9c586293158914b82f4b79b002eedf93511c8",
+      "after_sha256": "63b053ae8bd2cfec4bdc0e5fe7713b3d00a739243e0c23d53bd68ac7d7cbc765",
       "before_role": "NUMERIC",
       "before_sha256": "47c9431ba3f57a5690891e855079a56b45ec9029ff711733a647f31af4f41f05",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
-      "rationale": "REV24 W06 Bind retained feature rows to the same proved task instance across preemption and database reuse",
+      "rationale": "REV24 W06 Stage immutable SCDEV1 rows under the active lease before CP9 fitting and verify page deadlines, wire equivalence, memory eviction and label tampering",
       "reviewer": "Codex REV24"
     },
     {
@@ -2661,11 +2661,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b5a78a930c084677e77a1515caab2925ad2d4c43ef01d35356638e866824eb71",
+      "after_sha256": "2342b880d93de0b166b08d2f52f2a904758ea5879c99751def73d5cd2dcd2026",
       "before_role": "NUMERIC",
       "before_sha256": "96c9b80b9b5510c555492301ac467da65bd0593c04101bb0b9bf99142e4e1ee7",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentTrainerCP9.java",
-      "rationale": "REV24 W06 Share charged raw atom blocks and immutable mini-batch views with byte-identical CP9 checkpoints, frozen models and replay on verified history",
+      "rationale": "REV24 W06 Stage immutable SCDEV1 rows under the active lease before CP9 fitting and verify page deadlines, wire equivalence, memory eviction and label tampering",
       "reviewer": "Codex REV24"
     },
     {
@@ -2994,11 +2994,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "dd7a984c7a37e5556f7b04d71faecf8c7fbd1df1f9602b6e753eba6851c01261",
+      "after_sha256": "c4186d4dd2f25f0280ada74dddffba5458899e3e5f16748fd2134c1827895917",
       "before_role": "NUMERIC",
       "before_sha256": "2c96882963d15d6c8c171977d4b8ac2aee7329a7dafa801043e0e7e961840323",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java",
-      "rationale": "REV24 W06 Retain only verified boundaries on preemption and distinguish deadline exhaustion, settlement work and external pressure",
+      "rationale": "REV24 W06 Stage immutable SCDEV1 rows under the active lease before CP9 fitting and verify page deadlines, wire equivalence, memory eviction and label tampering",
       "reviewer": "Codex REV24"
     },
     {
@@ -11312,7 +11312,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "6b7b4482c3f827ef794ae40daec9ea393ec4e76813c60e18809e833dd370ef08",
+  "reviewed_input_provenance_sha256": "9f0bf60bb49b367de769e66e95c6485886f3f61c29e8a3842515826ced72a18e",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -404,14 +404,7 @@ public final class DevelopmentProductionCP12 {
         // scope before the first Dataset/optimizer allocation. They are never live together.
         int width=program.manifest.orderedFeatureIds.isEmpty()?program.manifest.inputDimension:program.manifest.orderedFeatureIds.size();
         try(MemoryBudgetCP4.Lease dataReservation=modelBudget.acquire(datasetBytesCP12(p.trainN,width))) {
-            String cache=datasetIdentityR24(db,lease,prefix,program);
-            DevelopmentTrainerCP9.Dataset dataset=cache==null?null:modelBudget.lookupR24(cache,DevelopmentTrainerCP9.Dataset.class);
-            if(dataset==null){
-                List<DevelopmentTrainerCP9.Row> rows=readRows(db,lease,p,p.trainN+120);
-                dataset=new DevelopmentTrainerCP9.Dataset(shape(ast,p),lease.sequence,lease.inputHash,
-                        program.manifest.orderedFeatureIds,program.manifest.missingPolicyPerFeature,rows,p.trainN);
-                if(cache!=null)modelBudget.rememberR24(cache,dataset,dataReservation.bytes);
-            }
+            DevelopmentTrainerCP9.Dataset dataset=readDatasetR24(db,lease,p,prefix,program,modelBudget,dataReservation.bytes,end);
             byte[] checkpoint=null;String oldHash="";long oldGeneration=0;
             try(Cursor c=db.rawQuery("SELECT length(partial_payload),payload_hash,lease_generation,phase,cursor FROM research_task_checkpoint_v2 WHERE task_id=?",new String[]{lease.id})){
                 if(c.moveToFirst()){need(c.getLong(0)>0&&c.getLong(0)<=DevelopmentTrainerCP9.MAX_CHECKPOINT,"TRAIN_CHECKPOINT_SIZE");oldHash=c.getString(1);oldGeneration=c.getLong(2);
@@ -699,12 +692,70 @@ public final class DevelopmentProductionCP12 {
                     +'|'+program.codeHash+'|'+program.manifest.hash+'|'+TrainingCodeIdentityR964.SHA256);
         }
     }
-    private static List<DevelopmentTrainerCP9.Row> readRows(SQLiteDatabase db,ResearchTaskQueueR967.Lease lease,Protocol p,int n) {
-        List<DevelopmentTrainerCP9.Row> rows=new ArrayList<>(n);try(Cursor c=db.rawQuery("SELECT row_index,target_issue,role,actual_number,feature_payload,feature_hash,source_receipt_hash,raw_row_hash,length(feature_payload) FROM research_training_feature_row_cp11 WHERE task_id=? ORDER BY row_index",new String[]{lease.id})){
-            while(c.moveToNext()){int i=rows.size();need(c.getInt(0)==i&&i<n&&c.getLong(8)>0&&c.getLong(8)<=8192,"TRAIN_FEATURE_ROW_RANGE");
-                byte[] bytes=c.getBlob(4);need(featureHash(lease,i,c.getString(2),c.getString(1),c.getInt(3),c.getString(6),c.getString(7),bytes).equals(c.getString(5)),"TRAIN_FEATURE_HASH");
-                need(c.getString(2).equals(i<p.trainN?"TRAIN":"VALIDATION"),"TRAIN_FEATURE_ROLE");rows.add(decode(c.getString(1),c.getString(7),c.getInt(3),bytes));}}
-        need(rows.size()==n,"TRAIN_FEATURE_MISSING");return rows;
+    /** Recomputable only. Invalidation, process death and memory pressure
+     * require a fresh authenticated decode. The existing checkpoint still
+     * binds all raw rows, not just the portion visited by this lease. */
+    static final class DecodedRowsR24 {
+        final java.lang.ref.WeakReference<SQLiteDatabase> database;
+        final java.util.concurrent.atomic.AtomicBoolean busy=new java.util.concurrent.atomic.AtomicBoolean();
+        DevelopmentTrainerCP9.Dataset.Assembly rows;
+        DevelopmentTrainerCP9.Dataset ready;
+        long generation;
+        DecodedRowsR24(SQLiteDatabase db,ResearchTaskQueueR967.Lease lease,Protocol p,Program program){
+            database=new java.lang.ref.WeakReference<>(db);
+            rows=new DevelopmentTrainerCP9.Dataset.Assembly(shape(program.ast,p),lease.sequence,lease.inputHash,
+                    program.manifest.orderedFeatureIds,program.manifest.missingPolicyPerFeature,p.trainN);
+        }
+    }
+    static DevelopmentTrainerCP9.Dataset readDatasetR24(SQLiteDatabase db,ResearchTaskQueueR967.Lease lease,
+            Protocol p,FeaturePrefix prefix,Program program,MemoryBudgetCP4 budget,long bytes,long end){
+        int n=p.trainN+120;
+        need(n==prefix.next,"TRAIN_FEATURE_MISSING");
+        String key=datasetIdentityR24(db,lease,prefix,program);
+        DecodedRowsR24 entry=key==null?null:budget.lookupR24(key,DecodedRowsR24.class);
+        if(entry==null||entry.database.get()!=db){
+            entry=new DecodedRowsR24(db,lease,p,program);
+            if(key!=null)budget.rememberR24(key,entry,bytes);
+        }
+        if(!entry.busy.compareAndSet(false,true))throw new Wait("TRAIN_DATASET_PAGE");
+        try {
+            if(entry.generation>lease.generation)throw new Wait("TASK_LEASE_EXPIRED");
+            entry.generation=lease.generation;
+            if(entry.ready==null){
+                while(entry.rows.size()<n){
+                    if(System.nanoTime()>=end-75_000_000L)throw new Wait("TRAIN_DATASET_PAGE");
+                    ResearchWorkBudgetR927.checkpoint();
+                    int from=entry.rows.size(),to=Math.min(n,from+32);
+                    try(Cursor c=db.rawQuery("SELECT row_index,target_issue,role,actual_number,feature_payload,feature_hash,"
+                            +"source_receipt_hash,raw_row_hash,length(feature_payload),protocol_hash,input_hash"
+                            +" FROM research_training_feature_row_cp11 WHERE task_id=? AND row_index>=? AND row_index<? ORDER BY row_index",
+                            new String[]{lease.id,""+from,""+to})){
+                        while(c.moveToNext()){
+                            int i=entry.rows.size();
+                            need(c.getInt(0)==i&&i<to&&c.getLong(8)>0&&c.getLong(8)<=8192,"TRAIN_FEATURE_ROW_RANGE");
+                            need(lease.sequence.equals(c.getString(9))&&lease.inputHash.equals(c.getString(10)),"TRAIN_FEATURE_PROTOCOL");
+                            String issue=c.getString(1),role=c.getString(2),raw=c.getString(7);
+                            byte[] payload=c.getBlob(4);
+                            need(featureHash(lease,i,role,issue,c.getInt(3),c.getString(6),raw,payload).equals(c.getString(5)),
+                                    "TRAIN_FEATURE_HASH");
+                            need(role.equals(i<p.trainN?"TRAIN":"VALIDATION"),"TRAIN_FEATURE_ROLE");
+                            entry.rows.accept(decode(issue,raw,c.getInt(3),payload));
+                            if((i&7)==7){
+                                ResearchWorkBudgetR927.checkpoint();
+                                if(System.nanoTime()>=end-75_000_000L)throw new Wait("TRAIN_DATASET_PAGE");
+                            }
+                        }
+                        need(entry.rows.size()==to,"TRAIN_FEATURE_MISSING");
+                    }
+                }
+                entry.ready=entry.rows.finish();
+                entry.rows=null;
+            }
+            if(key!=null&&!key.equals(datasetIdentityR24(db,lease,prefix,program)))
+                throw new Wait("TRAIN_PREFIX_SCHEMA_CHANGED");
+            if(!FeatureProofR24.live(db,lease))throw new Wait("TASK_LEASE_EXPIRED");
+            return entry.ready;
+        }finally{entry.busy.set(false);}
     }
     public static byte[] encode(double[] values,boolean[] present) {
         need(values!=null&&present!=null&&values.length==present.length&&values.length>=1&&values.length<=80,"SCFEAT_SHAPE");

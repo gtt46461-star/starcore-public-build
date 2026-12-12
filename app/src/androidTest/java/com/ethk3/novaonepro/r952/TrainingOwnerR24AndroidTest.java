@@ -27,6 +27,49 @@ public final class TrainingOwnerR24AndroidTest {
     // claim the two ordinary budgets above, Android latency or a real win.
     @Test public void slowMachineFixedFunctionalControl(){exercise(false,8000);}
     @Test public void slowMachineLinearFunctionalControl(){exercise(true,8000);}
+    /** The source is a disposable copy of a prior successful, closed
+     * engineering run. Do not create, replace or inject the learner here. */
+    @Test public void reopenLearnedAndExerciseOriginalShadowCycle() throws Exception {
+        Field173NativeEvidence.run((app,checks)->{
+            org.junit.Assume.assumeTrue(app.getPackageName().endsWith(".inspection")
+                    &&app.getDatabasePath(AppConfig.DB_NAME).getPath().contains("/r30-instrumentation/"));
+            DbStore store=R343TrainingNativeTest.open(app);
+            try{
+                SQLiteDatabase db=store.readable();
+                org.junit.Assume.assumeTrue("1050".equals(read(db,"SELECT count(*) FROM draws"))
+                        &&AtomCatalogImportCP12.completeCP12(db));
+                HistoryContinuationR24AndroidTest.verify(db,1050,1050);
+                String learner;
+                try(Cursor row=db.rawQuery("SELECT f.candidate,f.model,f.receipt,u.frozen,f.gradient_steps,f.selected_steps,"
+                        +"f.validation_n,f.weights_changed,a.model_payload,g.future_n,g.may_create_real,u.applied_issue"
+                        +" FROM "+ModernFamilyFactoryCP12.CREATION+" c JOIN r952_candidate g ON g.candidate_id=c.candidate_id"
+                        +" JOIN r24_fit_evidence f ON f.candidate=g.candidate_id AND f.kind='SOFTMAX_LINEAR' AND f.role='DEVELOPMENT'"
+                        +" JOIN r952_artifact a ON a.candidate_id=g.candidate_id AND a.artifact_hash=f.artifact AND a.payload_hash=f.model"
+                        +" JOIN research_development_receipt_v2 d ON d.artifact_hash=a.artifact_hash AND d.receipt_hash=f.receipt"
+                        +" JOIN r24_fit_use u ON u.artifact=f.artifact AND u.model=f.model JOIN "+ResearchEvaluationRunR967.EVAL
+                        +" e ON e.candidate_id=u.frozen AND e.source_artifact=f.artifact AND e.model_hash=u.model"
+                        +" WHERE c.family='LINEAR' AND c.state='REGISTERED'",null)){
+                    checks.require(row.moveToFirst(),"Original completed LINEAR is required before shadow work");
+                    learner=row.getString(0);
+                    checks.equal(row.getString(1),CandidateCompilerR952.Model.parse(row.getString(8)).hash(),"Model readback");
+                    checks.require(row.getLong(4)>0&&row.getLong(5)>0&&row.getInt(7)==1,"Nonzero gradient and selected updates");
+                    checks.equal(120,row.getInt(6),"Validation remains isolated");
+                    checks.require(row.getInt(9)==0&&row.getInt(10)==0&&row.isNull(11),"No previous authority or predraw");
+                    checks.record("learner",learner);
+                    checks.record("modelHash",row.getString(1));
+                    checks.record("developmentReceipt",row.getString(2));
+                    checks.record("developmentEvaluation",row.getString(3));
+                    checks.require(!row.moveToNext(),"Isolated candidate");
+                }
+                checks.equal("2",read(db,"SELECT count(DISTINCT kind) FROM "+Q+" WHERE candidate_id=? AND status='COMPLETED'"
+                        +" AND kind IN('TRAIN_CANDIDATE','FREEZE_CANDIDATE')",learner),"Original owner completed both tasks");
+                checks.equal("0",read(db,"SELECT count(*) FROM "+DbHelper.TABLE_REAL_TRADE_LEDGER),"Clean engineering scope");
+                R343TrainingNativeTest.verifyRollingAfterOwnedSettlement(store,learner,checks);
+                checks.equal("0",read(db,"SELECT count(*) FROM "+DbHelper.TABLE_REAL_TRADE_LEDGER),"No real settlement");
+                R343TrainingNativeTest.database(checks,store.readable(),store.getLatestDrawIssue());
+            }finally{store.close();}
+        });
+    }
     private static void exercise(boolean linear,int budget){
         Log.i("R24_OWNER_TEST","control="+(budget==8000)+" linear="+linear+" sliceMs="+budget);
         Context app=ApplicationProvider.getApplicationContext();

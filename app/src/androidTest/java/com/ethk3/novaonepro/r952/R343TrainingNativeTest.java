@@ -630,7 +630,7 @@ public final class R343TrainingNativeTest {
                 "No real trades are granted by the fixture");
     }
 
-    private static void verifyRollingAfterOwnedSettlement(DbStore store, String learner,
+    static void verifyRollingAfterOwnedSettlement(DbStore store, String learner,
                                                            Field173NativeEvidence.Checks checks) throws Exception {
         String target = com.ethk3.novaonepro.ShadowCycleAndroidTest.settleNextEngineeringShadowAfterLearning(store);
         SQLiteDatabase db = store.readable();

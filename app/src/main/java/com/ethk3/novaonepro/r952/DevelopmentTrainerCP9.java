@@ -34,26 +34,64 @@ public strictfp final class DevelopmentTrainerCP9 {
         public final Modern shape;public final String protocolHash,inputHash,rowsHash;public final List<String> featureIds,missingPolicies;
         public final int trainN;private final Row[] rows;private final String shapeHash;
         public Dataset(Modern shape,String protocol,String input,List<String> ids,List<String> missing,List<Row> rows,int trainN) {
-            need(shape!=null&&hash(protocol)&&hash(input)&&ids!=null&&missing!=null&&rows!=null,"TRAIN_DATASET");
-            need(trainN>=300&&trainN<=1200&&rows.size()==trainN+120&&shape.uniqueTrainN==trainN,"TRAIN_SPLIT");
-            need(ids.size()==shape.featureN&&new HashSet<>(ids).size()==ids.size(),"TRAIN_FEATURE_IDS");
-            this.shape=shape;protocolHash=protocol;inputHash=input;this.trainN=trainN;
-            featureIds=Collections.unmodifiableList(new ArrayList<>(ids));missingPolicies=Collections.unmodifiableList(new ArrayList<>(missing));need(missing.size()==ids.size(),"TRAIN_MISSING_POLICY_SHAPE");for(String policy:missing)need(policy.equals("MASK")||policy.equals("REJECT"),"TRAIN_MISSING_POLICY");this.rows=rows.toArray(new Row[0]);
-            MessageDigest digest=sha();
-            for(int i=0;i<this.rows.length;i++) {
-                Row r=this.rows[i];need(r!=null&&r.values.length==(shape.featureN==0?shape.inputDimension:shape.featureN),"TRAIN_ROW_DIMENSION");
+            this(complete(shape,protocol,input,ids,missing,rows,trainN));
+        }
+        private static Assembly complete(Modern shape,String protocol,String input,List<String> ids,List<String> missing,List<Row> rows,int trainN) {
+            need(rows!=null,"TRAIN_DATASET");
+            Assembly a=new Assembly(shape,protocol,input,ids,missing,trainN);
+            need(rows.size()==a.rows.length,"TRAIN_SPLIT");
+            for(Row row:rows)a.accept(row);
+            return a;
+        }
+        private Dataset(Assembly a) {
+            need(!a.sealed&&a.consumed==a.rows.length,"TRAIN_SPLIT");
+            need(a.shape.trainedUntil.equals(a.rows[a.rows.length-1].issue),"TRAIN_KNOWLEDGE_CUTOFF");
+            a.sealed=true;
+            shape=a.shape;protocolHash=a.protocolHash;inputHash=a.inputHash;trainN=a.trainN;
+            rows=a.rows;featureIds=a.featureIds;missingPolicies=a.missingPolicies;
+            rowsHash=hex(a.digest.digest());shapeHash=shapeIdentity(this);
+        }
+        /** One append-only, in-memory SCDEV1 decode. Its prefix is never a
+         * Dataset. Both the whole-list and paged reader use the exact same
+         * checks, embargo and digest wire format before the first gradient. */
+        static final class Assembly {
+            private final Modern shape;
+            private final String protocolHash,inputHash;
+            private final List<String> featureIds,missingPolicies;
+            private final int trainN;
+            private final Row[] rows;
+            private final MessageDigest digest=sha();
+            private boolean sealed;
+            private int consumed;
+            Assembly(Modern shape,String protocol,String input,List<String> ids,List<String> missing,int trainN) {
+                need(shape!=null&&hash(protocol)&&hash(input)&&ids!=null&&missing!=null,"TRAIN_DATASET");
+                need(trainN>=300&&trainN<=1200&&shape.uniqueTrainN==trainN,"TRAIN_SPLIT");
+                need(ids.size()==shape.featureN&&new HashSet<>(ids).size()==ids.size(),"TRAIN_FEATURE_IDS");
+                this.shape=shape;protocolHash=protocol;inputHash=input;this.trainN=trainN;
+                featureIds=Collections.unmodifiableList(new ArrayList<>(ids));
+                missingPolicies=Collections.unmodifiableList(new ArrayList<>(missing));
+                need(missing.size()==ids.size(),"TRAIN_MISSING_POLICY_SHAPE");
+                for(String policy:missingPolicies)need(policy.equals("MASK")||policy.equals("REJECT"),"TRAIN_MISSING_POLICY");
+                rows=new Row[trainN+120];
+            }
+            int size(){return consumed;}
+            void accept(Row r){
+                int i=consumed;
+                need(!sealed&&i<rows.length,"TRAIN_SPLIT");
+                need(r!=null&&r.values.length==(shape.featureN==0?shape.inputDimension:shape.featureN),"TRAIN_ROW_DIMENSION");
                 if(i>0)need(r.issue.compareTo(this.rows[i-1].issue)>0,"TRAIN_ISSUE_ORDER");
                 if(i>0&&i!=trainN)need(TargetIssueResolver.next(this.rows[i-1].issue).targetIssue.equals(r.issue),"TRAIN_HISTORY_GAP");
                 if(i==trainN)need(TargetIssueResolver.next(TargetIssueResolver.next(this.rows[i-1].issue).targetIssue).targetIssue.equals(r.issue),"TRAIN_EMBARGO");
-                if(shape.featureN>0){int valid=0;for(int f=0;f<shape.featureN;f++){if(r.present[f])valid++;else need(missing.get(f).equals("MASK"),"TRAIN_REQUIRED_FEATURE_MISSING");}need(valid>0,"TRAIN_ALL_FEATURES_MISSING");}
+                if(shape.featureN>0){int valid=0;for(int f=0;f<shape.featureN;f++){if(r.present[f])valid++;else need(missingPolicies.get(f).equals("MASK"),"TRAIN_REQUIRED_FEATURE_MISSING");}need(valid>0,"TRAIN_ALL_FEATURES_MISSING");}
                 if(shape.featureN==0)for(boolean present:r.present)need(present,"TRAIN_BOUND_INPUT_MISSING");
                 if(shape.kind==ModelKind.EXPERT_HEDGE)for(int e=0;e<shape.expertN;e++)probabilities(Arrays.copyOfRange(r.values,10*e,10*e+10));
                 if(shape.kind==ModelKind.FIXED_GRAPH) { double sum=0;for(double x:r.values){need(x>=0,"TRAIN_FIXED_SCORE");sum+=x+1e-9;}need(Double.isFinite(sum)&&sum>0,"TRAIN_FIXED_SCORE"); }
                 try {ByteArrayOutputStream b=new ByteArrayOutputStream();DataOutputStream o=new DataOutputStream(b);
                     o.writeUTF(r.issue);o.writeUTF(r.inputHash);o.writeByte(r.actual);for(int f=0;f<r.values.length;f++){o.writeDouble(r.values[f]);o.writeBoolean(r.present[f]);}digest.update(b.toByteArray());
                 }catch(IOException impossible){throw new AssertionError(impossible);}
+                rows[consumed++]=r;
             }
-            need(shape.trainedUntil.equals(this.rows[this.rows.length-1].issue),"TRAIN_KNOWLEDGE_CUTOFF");rowsHash=hex(digest.digest());shapeHash=shapeIdentity(this);
+            Dataset finish(){return new Dataset(this);}
         }
         public long estimatedRetainedBytes(){return estimatedDatasetBytesCP12(trainN,shape.featureN==0?shape.inputDimension:shape.featureN);}
     }
