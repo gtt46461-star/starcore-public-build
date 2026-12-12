@@ -1,12 +1,24 @@
 # STARCORE 当前施工方案
 
-当前施工入口为 **R34.4 修订 21（2026-12-12）**。10 批、31 卡、1504 个原验收键。应用分支 construction/r344-repair-20261128，源码 577311296（3d1743718be7905fd700856f6a336e26afe9f7c9），现场 577311294。以仓库七份报告和 294 交叉核账，恢复两份历史程序快照，按共同机会重放并逐亲对照。新增旧算法消费、选亲、观察冻结和报告反测。尚未证实新增合格资产，正式胜率缺已结分母。未发布新 APK。
+当前施工入口为 **R34.4 修订 22（2026-12-12）**。10 批、31 张母卡、1504 个原验收键。应用分支 construction/r344-repair-20261128，审查树为 577311296（3d1743718be7905fd700856f6a336e26afe9f7c9）。现场原报 577311294。发布范围为方案、候选代码和主机验证，不含新 APK 或正式授权变更。
 
-[复验结果](construction/plans/STARCORE_R34_4_FIELD294_REV21/README.md) · [逐卡施工与反测](construction/plans/STARCORE_R34_4_FIELD294_REV21/STATUS.md) · [施工指令](construction/plans/STARCORE_R34_4_FIELD294_REV21/EXECUTE.md) · [复核方法](construction/plans/STARCORE_R34_4_FIELD294_REV21/VERIFICATION.md) · [新家族和替换规则](construction/plans/STARCORE_R34_4_FIELD294_REV21/PROTOCOL.md) · [离线看板](construction/plans/STARCORE_R34_4_FIELD294_REV21/INDEX.html) · [当前入口](construction/plans/STARCORE_R34_4_FIELD294_REV21/tools/wave21.py)
+[方案总览](construction/plans/STARCORE_R34_4_FIELD294_REV22/README.md) · [完整 Codex 提示词](construction/plans/STARCORE_R34_4_FIELD294_REV22/CODEX.txt) · [十批施工和验收](construction/plans/STARCORE_R34_4_FIELD294_REV22/STATUS.md) · [工程详解](construction/plans/STARCORE_R34_4_FIELD294_REV22/ENGINEERING.md) · [复验与采集](construction/plans/STARCORE_R34_4_FIELD294_REV22/CHECKS.md) · [离线阅读](construction/plans/STARCORE_R34_4_FIELD294_REV22/INDEX.html) · [四份差异](construction/plans/STARCORE_R34_4_FIELD294_REV22/audit/patches.json) · [当前执行入口](construction/plans/STARCORE_R34_4_FIELD294_REV22/tools/wave22.py)
+
+复核 294 的 7 个新族提案、5 个原训练任务终止、2 个接续、0 个开发训练回执。按提交结果核对、十位置训练游标、差窗与研究采用、条件矩阵前缀补四份局部候选。用同一历史日历对照原神经网络、开发轮次选择和三轮双亲组合。实验不构成未来资格。实际选用须经唯一正式门和落库结算验证。
+
+保留 REV10–REV22 十三个同级目录。从修订 22 目录运行 python3 -B tools/verify22.py 和 python3 -B tools/wave22.py work W01。完整工程作业按当前版 CHECKS.md 和 CODEX.txt 逐批执行，新增的生产与独立读回投影须同源。历史命令仅用于原版本复核。
+
+从仓库根目录运行 [整包重建程序](construction/distributions/build_rev22.py)（python3 -B construction/distributions/build_rev22.py）。同一压缩环境下完整 ZIP 为 15,432,487 字节，共 749 项，SHA-256 为 b25e4c4b596474f4ddb42484b69d2f6120b25a61248424357e4f670ada431102。
+
+## 上一版归档
+
+上一版为 **R34.4 修订 21（2026-12-12）**。10 批、31 卡、1504 个原验收键。应用分支 construction/r344-repair-20261128，源码 577311296（3d1743718be7905fd700856f6a336e26afe9f7c9），现场 577311294。以仓库七份报告和 294 交叉核账，恢复两份历史程序快照，按共同机会重放并逐亲对照。新增旧算法消费、选亲、观察冻结和报告反测。尚未证实新增合格资产，正式胜率缺已结分母。未发布新 APK。
+
+[复验结果](construction/plans/STARCORE_R34_4_FIELD294_REV21/README.md) · [逐卡施工与反测](construction/plans/STARCORE_R34_4_FIELD294_REV21/STATUS.md) · [施工指令](construction/plans/STARCORE_R34_4_FIELD294_REV21/EXECUTE.md) · [复核方法](construction/plans/STARCORE_R34_4_FIELD294_REV21/VERIFICATION.md) · [新家族和替换规则](construction/plans/STARCORE_R34_4_FIELD294_REV21/PROTOCOL.md) · [离线看板](construction/plans/STARCORE_R34_4_FIELD294_REV21/INDEX.html) · [上版入口](construction/plans/STARCORE_R34_4_FIELD294_REV21/tools/wave21.py)
 
 [仓库原件](construction/plans/STARCORE_R34_4_FIELD294_REV21/origin/NOTES.md) · [跨报核账](construction/plans/STARCORE_R34_4_FIELD294_REV21/compare/NOTES.md) · [旧高分](construction/plans/STARCORE_R34_4_FIELD294_REV21/legacy/NOTES.md) · [评分和反馈](construction/plans/STARCORE_R34_4_FIELD294_REV21/slice/NOTES.md) · [历史重放](construction/plans/STARCORE_R34_4_FIELD294_REV21/replay/NOTES.md) · [新公式对照](construction/plans/STARCORE_R34_4_FIELD294_REV21/lab/NOTES.md) · [训练与选亲](construction/plans/STARCORE_R34_4_FIELD294_REV21/consumer/NOTES.md) · [代际归因](construction/plans/STARCORE_R34_4_FIELD294_REV21/gen/NOTES.md) · [报告校验](construction/plans/STARCORE_R34_4_FIELD294_REV21/controls/NOTES.md) · [完整隔离候选](construction/plans/STARCORE_R34_4_FIELD294_REV21/patch/candidate21.patch)
 
-[十批原清单](construction/plans/STARCORE_R34_4_FIELD294_REV16/BATCHES.md) · [修订 18 的现场报告复核](construction/plans/STARCORE_R34_4_FIELD294_REV18/README.md) · [唯一主链和 18 图](construction/plans/STARCORE_R34_4_FIELD294_REV20/RESEARCH.md)。从修订 21 目录调用 tools/wave21.py。使用 work 读取原卡和追加施工要求。执行前核实同一版本的原件，历史回放仅供研究。
+[十批原清单](construction/plans/STARCORE_R34_4_FIELD294_REV16/BATCHES.md) · [修订 18 的现场报告复核](construction/plans/STARCORE_R34_4_FIELD294_REV18/README.md) · [唯一主链和 18 图](construction/plans/STARCORE_R34_4_FIELD294_REV20/RESEARCH.md)。当时使用 tools/wave21.py。当前执行请改用上方修订 22 入口。执行前核实同一版本的原件，历史回放仅供研究。
 
 保留 REV10–REV21 十二个同级目录。从仓库根运行 [整包重建程序](construction/distributions/build_rev21.py)（python3 -B construction/distributions/build_rev21.py）。同一压缩环境下完整 ZIP 为 15,318,351 字节，共 714 项，SHA-256 为 32a95dea7dbff039d9c06817273e442fc34f28bc6bb668c4e16da95fefd8a847。
 

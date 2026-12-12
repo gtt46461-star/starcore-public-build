@@ -1,0 +1,32 @@
+{
+  "app/src/main/java/com/ethk3/novaonepro/r952/MatrixBindingsCP12.java": {
+    "baseBlob": "19c0f5c9f148f50f6fa0b65eb5ca151070d82ef3",
+    "patch": "patch/W08-matrix.patch",
+    "resultBlob": "f2c9012413491cf5038c811435257a4dedb709ee"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/r952/TrainingInfrastructurePolicyR343.java": {
+    "baseBlob": "ac9a661c590257ffa7906fee196b814e799953a9",
+    "patch": "patch/W06-outcome.patch",
+    "resultBlob": "52eb46c7be9a28d94a66083fcd791ffeec0c199e"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetSessionR30.java": {
+    "baseBlob": "710dea344b829bff6181c795e4fb94475f4f960d",
+    "patch": "patch/W06-cursor.patch",
+    "resultBlob": "900e29ddf35fcdf1f571ae26fad2dbb37a032365"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/strategyv2/MutationOpsR27.java": {
+    "baseBlob": "e2146d1543c25579686f63d1540c2803ec0edbd4",
+    "patch": "patch/W07-window.patch",
+    "resultBlob": "709a72a97be9e51eadd890d9c0a79e3cd599281e"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java": {
+    "baseBlob": "a900baa49b579d87588722e96a70cd4420f55cbb",
+    "patch": "patch/W07-window.patch",
+    "resultBlob": "73b8914e6e600a80307f69874abac96357db763b"
+  },
+  "app/src/main/java/com/ethk3/novaonepro/strategyv2/StructureGeneratorRegistryR30.java": {
+    "baseBlob": "a142285dc16181a154bc594d5d54aba653e95eb0",
+    "patch": "patch/W07-window.patch",
+    "resultBlob": "2c1fc051c4488a5b70f83f43d90f92933f1e5bb2"
+  }
+}

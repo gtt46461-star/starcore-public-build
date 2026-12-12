@@ -1,0 +1,165 @@
+{
+  "actionType": {
+    "NEW_FAMILY": 7
+  },
+  "atomCatalogRows": 25350,
+  "atomSpecsExported": 5000,
+  "calendar": {
+    "eligible": 2057,
+    "excluded": {
+      "lateFeatures": 1649,
+      "short": 1294
+    },
+    "tail": 14,
+    "total": 5000
+  },
+  "chain": {
+    "FREQUENCY": {
+      "action": "WAIT_FUTURE",
+      "continuation": {
+        "attempts": 1,
+        "reason": "INFRA_QUEUE",
+        "status": "WAIT_INPUT"
+      },
+      "creation": "REGISTERED",
+      "kind": "FIXED_GRAPH",
+      "originalPrefix": null,
+      "position": 1
+    },
+    "MARKOV": {
+      "action": "WAIT_FUTURE",
+      "continuation": {
+        "attempts": 0,
+        "reason": "",
+        "status": "PENDING"
+      },
+      "creation": "REGISTERED",
+      "kind": "FIXED_GRAPH",
+      "originalPrefix": 128,
+      "position": 1
+    },
+    "OMISSION": {
+      "action": "PROPOSED",
+      "creation": "PROPOSED",
+      "kind": "FIXED_GRAPH",
+      "position": 1
+    },
+    "REGIME": {
+      "action": "PROPOSED",
+      "creation": "PROPOSED",
+      "kind": "FIXED_GRAPH",
+      "position": 1
+    },
+    "RULE": {
+      "action": "REJECTED",
+      "continuation": null,
+      "creation": "REGISTERED",
+      "kind": "FIXED_GRAPH",
+      "originalPrefix": 884,
+      "position": 1
+    },
+    "STATISTICAL": {
+      "action": "REJECTED",
+      "continuation": null,
+      "creation": "REGISTERED",
+      "kind": "FIXED_GRAPH",
+      "originalPrefix": 64,
+      "position": 1
+    },
+    "TRANSITION": {
+      "action": "REJECTED",
+      "continuation": null,
+      "creation": "REGISTERED",
+      "kind": "FIXED_GRAPH",
+      "originalPrefix": 24,
+      "position": 1
+    }
+  },
+  "cursorRowSum": 1100,
+  "cursorRows": 4,
+  "inventory": {
+    "r27_certificate": 0,
+    "r27_lineage": 0,
+    "r27_live_frozen": 0,
+    "r27_policy": 0,
+    "r30_atomnet_forecast": 0,
+    "r30_atomnet_sample": 2150,
+    "r30r1_analysis_run": 32,
+    "r30r1_chart_cache": 28,
+    "r30r1_consume": 0,
+    "r30r1_proposal": 0,
+    "r30r1_research_measure": 538,
+    "r31_atomnet_publication": 19,
+    "r31_improvement_claim": 0,
+    "r31_improvement_registration": 0,
+    "r33_research_applied": 0,
+    "r34_atomnet_optimizer_step": 0,
+    "research_certificate_r929": 0,
+    "research_consumer_choice_r932": 6321,
+    "research_development_receipt_v2": 0,
+    "research_matrix_regime5_cp12": 0,
+    "research_matrix_terminal_cp12": 24,
+    "research_molecule_seed_v2": 1303,
+    "research_rolling_event_r343": 35,
+    "research_rolling_frozen_publication_r343": 0,
+    "research_rolling_offer_r343": 0,
+    "research_rolling_version_r343": 0,
+    "research_training_feature_row_cp11": 1100,
+    "su1_certificate": 0,
+    "su2_certificate": 0
+  },
+  "matrixSpecAndCheckpoint": {
+    "ConditionalTransitionMatrix": [
+      30,
+      0
+    ],
+    "DriftMatrix": [
+      6,
+      6
+    ],
+    "FailureMatrix": [
+      1,
+      1
+    ],
+    "FrequencyMatrix": [
+      7,
+      7
+    ],
+    "LatencyMatrix": [
+      24,
+      20
+    ],
+    "OmissionMatrix": [
+      7,
+      6
+    ],
+    "TransitionMatrix": [
+      16,
+      9
+    ]
+  },
+  "molecule": {
+    "materialized": 1303,
+    "olderWaits": [
+      "HYBRID",
+      "LINEAR",
+      "LOGISTIC",
+      "NEURAL",
+      "TREE"
+    ],
+    "scanned": 4200,
+    "state": "MATERIALIZING"
+  },
+  "operator": {
+    "CREATE": 7
+  },
+  "registeredModelKinds": {
+    "FIXED_GRAPH": 5
+  },
+  "source": "8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78",
+  "statuses": {
+    "FAILED_TERMINAL": 5,
+    "PENDING": 1,
+    "WAIT_INPUT": 1
+  }
+}

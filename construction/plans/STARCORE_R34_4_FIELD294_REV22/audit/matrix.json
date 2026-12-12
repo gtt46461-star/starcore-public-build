@@ -1,0 +1,33 @@
+{
+  "after": [
+    14115029,
+    50,
+    5.0,
+    0.55
+  ],
+  "before": [
+    14115029,
+    10,
+    1.0,
+    0.25
+  ],
+  "columns": [
+    "ordinal",
+    "samples",
+    "rowSupport1_9",
+    "row1_9"
+  ],
+  "projected": [
+    14115029,
+    50,
+    5.0,
+    0.55
+  ],
+  "rejected": [
+    "WAIT_MATRIX_HISTORY",
+    "DRAW_MATRIX_PIT_SEQUENCE",
+    "DRAW_MATRIX_TARGET_GAP",
+    "REQUIRE_STORED_RECEIPT"
+  ],
+  "scope": "HOST_SYNTHETIC_PARTIAL_WINDOW"
+}

@@ -1,0 +1,119 @@
+diff --git a/app/src/main/java/com/ethk3/novaonepro/strategyv2/MutationOpsR27.java b/app/src/main/java/com/ethk3/novaonepro/strategyv2/MutationOpsR27.java
+index e2146d1543c25579686f63d1540c2803ec0edbd4..709a72a97be9e51eadd890d9c0a79e3cd599281e 100644
+--- a/app/src/main/java/com/ethk3/novaonepro/strategyv2/MutationOpsR27.java
++++ b/app/src/main/java/com/ethk3/novaonepro/strategyv2/MutationOpsR27.java
+@@ -48,9 +48,9 @@ public final class MutationOpsR27 {
+                 idx = profile.prioritize(all,idx);
+                 int i = idx.get(r.nextInt(idx.size())); PolicyAstR27.Node n = all.get(i); int slot = windowed(n);
+                 int[] ints = n.ints.clone(); int w = java.util.Arrays.binarySearch(FeatureCacheR27.WINDOWS, ints[slot]);
+-                int nw = Math.max(0, Math.min(FeatureCacheR27.WINDOWS.length - 1, w + (r.chance(0.5) ? 1 : -1)));
+-                ints[slot] = FeatureCacheR27.WINDOWS[nw];
+-                return parent.withAst(PolicyAstR27.replace(ast, i, PolicyAstR27.withInts(n, ints)), m);
++                if(w<0)return null;
++                PolicyAstR27.Node edited=moveWindowR22(ast,i,slot,w,r.chance(0.5)?1:-1);
++                return edited==null?null:parent.withAst(edited,m);
+             }
+             case "M_LEAF": {
+                 List<Integer> idx = indices(all, n -> n.leaf() && !n.op.equals("c"));
+@@ -146,6 +146,22 @@ public final class MutationOpsR27 {
+         }
+     }
+ 
++    // Reflect at a boundary. Never convert a valid ordered difference into identical operands.
++    static PolicyAstR27.Node moveWindowR22(PolicyAstR27.Node ast,int i,int slot,int w,int direction){
++        PolicyAstR27.Node n=PolicyAstR27.nodes(ast).get(i);
++        if((direction!=1 && direction!=-1) || w<0 || w>=FeatureCacheR27.WINDOWS.length
++                || slot<0 || windowed(n)!=slot || n.ints[slot]!=FeatureCacheR27.WINDOWS[w])return null;
++        boolean contrast=StructureGeneratorRegistryR30.orderedContrastR22(ast);
++        for(int sign:new int[]{direction,-direction}){
++            int next=w+sign;
++            if(next<0 || next>=FeatureCacheR27.WINDOWS.length)continue;
++            int[] args=n.ints.clone();
++            args[slot]=FeatureCacheR27.WINDOWS[next];
++            PolicyAstR27.Node edited=PolicyAstR27.replace(ast,i,PolicyAstR27.withInts(n,args));
++            if(!contrast || StructureGeneratorRegistryR30.orderedContrastR22(edited))return edited;
++        }
++        return null;
++    }
+     static int windowed(PolicyAstR27.Node n) {
+         switch (n.op) { case "freq": case "freqnb": case "meangap": case "oddeven": case "bigsmall": return 1; case "regime": return 0; default: return -1; }
+     }
+diff --git a/app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java b/app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java
+index a900baa49b579d87588722e96a70cd4420f55cbb..73b8914e6e600a80307f69874abac96357db763b 100644
+--- a/app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java
++++ b/app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java
+@@ -137,6 +137,21 @@ public final class ResearchContextR30R1 {
+  Map<String,String> isolatedSourcesR341(){return Collections.unmodifiableMap(isolatedSourcesR341);}
+ 
+  public void begin(){used.clear();}void use(String view){String run=runs.get(view);if(run!=null)used.add(run);}
++ // Retain provenance from other interventions. A read without an edit earns no window credit.
++ PolicyAstR27.Node applyWindowR22(StatsR27.SplitMix r, PolicyAstR27.Node original){
++  LinkedHashSet<String> prior=new LinkedHashSet<>(used);
++  boolean changed=false;
++  try {
++   StatsR27.SplitMix hint=new StatsR27.SplitMix(r.state);
++   r.nextLong(); // One slot for either branch, independent of how many source rows qualified.
++   int w=window(hint,0);
++   PolicyAstR27.Node next=w>0?StructureGeneratorRegistryR30.researchWindow(original,w):original;
++   changed=!next.equals(original);
++   return next;
++  } finally {
++   if(!changed){used.clear();used.addAll(prior);}
++  }
++ }
+  @SuppressWarnings("unchecked") public int window(StatsR27.SplitMix r,int fallback){
+   if(r.chance(.25))return fallback;
+   Map<String,Object> errors=frames.get("R02");List<Integer> supported=new ArrayList<>();
+diff --git a/app/src/main/java/com/ethk3/novaonepro/strategyv2/StructureGeneratorRegistryR30.java b/app/src/main/java/com/ethk3/novaonepro/strategyv2/StructureGeneratorRegistryR30.java
+index a142285dc16181a154bc594d5d54aba653e95eb0..2c1fc051c4488a5b70f83f43d90f92933f1e5bb2 100644
+--- a/app/src/main/java/com/ethk3/novaonepro/strategyv2/StructureGeneratorRegistryR30.java
++++ b/app/src/main/java/com/ethk3/novaonepro/strategyv2/StructureGeneratorRegistryR30.java
+@@ -6,7 +6,38 @@ public final class StructureGeneratorRegistryR30 {
+     private StructureGeneratorRegistryR30() {}
+     public static final IdeaFamilyR27[] ALL = {new WindowDifference(), new PositionRotation(), new GapRebound(),
+             new NeighborTransition(), new ParitySizeState(), new ConditionalIntersection()};
+-    static PolicyAstR27.Node researchWindow(PolicyAstR27.Node ast,int window){List<PolicyAstR27.Node> nodes=PolicyAstR27.nodes(ast);for(int i=nodes.size()-1;i>=0;i--){PolicyAstR27.Node n=nodes.get(i);int slot=MutationOpsR27.windowed(n);if(slot>=0){int[] args=n.ints.clone();args[slot]=window;ast=PolicyAstR27.replace(ast,i,PolicyAstR27.leaf(n.op,args));}}return ast;}
++    // Preserve the ordered contrast. A study window can move one endpoint, never both.
++    static boolean orderedContrastR22(PolicyAstR27.Node n) {
++        if (!"sub".equals(n.op) || n.kids.length != 2) return false;
++        for (PolicyAstR27.Node z : n.kids) {
++            if (!"zscore".equals(z.op) || z.kids.length != 1 || !"freq".equals(z.kids[0].op)
++                    || z.kids[0].ints.length != 2) return false;
++        }
++        int[] a=n.kids[0].kids[0].ints, b=n.kids[1].kids[0].ints;
++        return a[0]==b[0] && a[1]<b[1];
++    }
++    static PolicyAstR27.Node researchWindow(PolicyAstR27.Node ast,int window) {
++        if (java.util.Arrays.binarySearch(FeatureCacheR27.WINDOWS,window)<0) return ast;
++        if (orderedContrastR22(ast)) {
++            int[] a=ast.kids[0].kids[0].ints, b=ast.kids[1].kids[0].ints;
++            if (window==a[1] || window==b[1]) return ast;
++            // A narrower hint moves the lower endpoint. An interior hint moves the upper one.
++            int lo=window<a[1]?window:a[1], hi=window<a[1]?b[1]:window;
++            return PolicyAstR27.op("sub",z(PolicyAstR27.leaf("freq",a[0],lo)),
++                    z(PolicyAstR27.leaf("freq",a[0],hi)));
++        }
++        List<PolicyAstR27.Node> nodes=PolicyAstR27.nodes(ast);
++        for(int i=nodes.size()-1;i>=0;i--){
++            PolicyAstR27.Node n=nodes.get(i);
++            int slot=MutationOpsR27.windowed(n);
++            if(slot>=0 && n.ints[slot]!=window){
++                int[] args=n.ints.clone();
++                args[slot]=window;
++                ast=PolicyAstR27.replace(ast,i,PolicyAstR27.leaf(n.op,args));
++            }
++        }
++        return ast;
++    }
+     static final int[] W = {8, 32, 128, 512};
+     static PolicyAstR27.Node z(PolicyAstR27.Node node) { return PolicyAstR27.op("zscore", node); }
+ 
+@@ -18,7 +49,7 @@ public final class StructureGeneratorRegistryR30 {
+         protected abstract PolicyAstR27.Node program(int position, StatsR27.SplitMix r);
+         public PolicySpecR27 generate(StatsR27.SplitMix r, Context ctx) {
+             int tp = position(r, ctx); PolicyAstR27.Node ast = program(tp, r);
+-            if(ctx!=null&&ctx.research!=null){int window=ctx.research.window(r,0);if(window>0)ast=researchWindow(ast,window);}
++            if(ctx!=null && ctx.research!=null) ast=ctx.research.applyWindowR22(r,ast);
+             return Grow.spec(ast, tp, r, IdeaFamilyR27.meta(id(), "GENERATE", ctx == null ? 0 : ctx.generation, r.state,
+                     nameZh() + "：第" + tp + "位；" + ast.toString()));
+         }

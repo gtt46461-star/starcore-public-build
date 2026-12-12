@@ -1,0 +1,36 @@
+diff --git a/app/src/main/java/com/ethk3/novaonepro/r952/TrainingInfrastructurePolicyR343.java b/app/src/main/java/com/ethk3/novaonepro/r952/TrainingInfrastructurePolicyR343.java
+index ac9a661c590257ffa7906fee196b814e799953a9..52eb46c7be9a28d94a66083fcd791ffeec0c199e 100644
+--- a/app/src/main/java/com/ethk3/novaonepro/r952/TrainingInfrastructurePolicyR343.java
++++ b/app/src/main/java/com/ethk3/novaonepro/r952/TrainingInfrastructurePolicyR343.java
+@@ -34,14 +34,23 @@ public final class TrainingInfrastructurePolicyR343 {
+             try{cause=cause.getCause();}catch(RuntimeException unreadable){return "";}
+         }
+         if(typed.isEmpty())return "";
+-        FailureDispositionR31.ClassifiedFailure entry=typed.get(0);
+-        final String outcome,category;
+-        try{outcome=entry.commitOutcomeName();category=entry.failureCategory();}
+-        catch(RuntimeException unreadable){return "";}
+-        if("UNKNOWN".equals(outcome))return "INFRA_COMMIT_RESOLUTION_REQUIRED";
+-        if("COMMITTED".equals(outcome)||"COMMITTED_DIAGNOSTIC_FAILED".equals(outcome))
+-            return "INFRA_COMMITTED_ACK_RECOVERY";
+-        if(!"ROLLED_BACK".equals(outcome)&&!"NOT_SUBMITTED".equals(outcome))return "";
++        // Classification only. Reconciliation still needs the coordinator and the numerical receipt.
++        String category=null;
++        boolean committed=false,negative=false,uncertain=false;
++        for(FailureDispositionR31.ClassifiedFailure entry:typed){
++            final String outcome;
++            try{
++                outcome=entry.commitOutcomeName();
++                if(category==null) category=entry.failureCategory();
++            }catch(RuntimeException unreadable){return "";}
++            if("UNKNOWN".equals(outcome))uncertain=true;
++            else if("COMMITTED".equals(outcome)||"COMMITTED_DIAGNOSTIC_FAILED".equals(outcome))committed=true;
++            else if("ROLLED_BACK".equals(outcome)||"NOT_SUBMITTED".equals(outcome))negative=true;
++            else return "";
++        }
++        if(uncertain||(committed&&negative))return "INFRA_COMMIT_RESOLUTION_REQUIRED";
++        if(committed)return "INFRA_COMMITTED_ACK_RECOVERY";
++        if(category==null||!negative)return "";
+         switch(category) {
+             case "DEPENDENCY":return "INFRA_DEPENDENCY";
+             case "LOCK_BUSY":return "INFRA_DB_BUSY";

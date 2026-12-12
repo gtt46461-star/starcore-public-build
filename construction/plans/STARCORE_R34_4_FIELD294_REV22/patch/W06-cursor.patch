@@ -1,0 +1,15 @@
+diff --git a/app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetSessionR30.java b/app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetSessionR30.java
+index 710dea344b829bff6181c795e4fb94475f4f960d..900e29ddf35fcdf1f571ae26fad2dbb37a032365 100644
+--- a/app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetSessionR30.java
++++ b/app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetSessionR30.java
+@@ -130,6 +130,10 @@ public final class AtomNetSessionR30 {
+                 ||(!partialIssue.isEmpty()&&!inputHash.equals(partialInputHashR341))) {
+             throw new IllegalStateException("R341_ATOMNET_TEN_POSITION_INPUT_MISMATCH");
+         }
++        // All ten positions consume one and the same ordinal. Reject a torn cursor before replay RNG or Adam moves.
++        if(ordinal<=observedThroughOrdinal || (partialIssue.isEmpty()
++                ? ordinal<=onlineObservedOrdinal : ordinal!=onlineObservedOrdinal))
++            throw new IllegalStateException("R22_ATOMNET_ORDINAL_MISMATCH");
+         trainer.online(sample,"OLD48_RECENT15".equals(replayPolicy));ftrl.update(Arrays.copyOf(sample.x,7),sample.y);
+         partialIssue=issue;partialInputHashR341=inputHash;onlineObservedOrdinal=ordinal;nextPosition++;
+         if(nextPosition==11){completeIssue=issue;partialIssue="";partialInputHashR341="";nextPosition=1;

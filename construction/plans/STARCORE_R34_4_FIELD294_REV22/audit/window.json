@@ -1,0 +1,32 @@
+{
+  "after": {
+    "cases": 240,
+    "edited": 200,
+    "fallback": 56,
+    "identical": 0,
+    "inertRngDiff": 0,
+    "keptPair": 120,
+    "lostRefs": 0,
+    "mutationNoOpOrInvalid": 0,
+    "mutationRefusal": 4,
+    "mutationReturned": 56,
+    "noEditRefs": 0,
+    "reversed": 0,
+    "zeroOnProbe": 0
+  },
+  "before": {
+    "cases": 240,
+    "edited": 200,
+    "fallback": 56,
+    "identical": 240,
+    "inertRngDiff": 400,
+    "keptPair": 0,
+    "lostRefs": 0,
+    "mutationNoOpOrInvalid": 20,
+    "mutationRefusal": 0,
+    "mutationReturned": 60,
+    "noEditRefs": 400,
+    "reversed": 0,
+    "zeroOnProbe": 240
+  }
+}

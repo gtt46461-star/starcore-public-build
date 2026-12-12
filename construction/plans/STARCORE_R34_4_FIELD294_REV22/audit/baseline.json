@@ -1,0 +1,81 @@
+{
+  "adaptive": {
+    "actions": 857,
+    "byPart": [
+      71,
+      56,
+      58,
+      64
+    ],
+    "changesVsF120": 819,
+    "changesVsFixed": 807,
+    "classBrierSum": 0.90038382,
+    "classCE": 2.30460275,
+    "hits": 249,
+    "longestMiss": 17,
+    "onlyLossVsFixed": 143,
+    "onlyWinVsFixed": 153,
+    "trace": "b7038cbbed5183211e501fda78add85bf2181b3fcee8fa9641699ff8176525e8"
+  },
+  "constantAtoms": 35,
+  "cursorRejectedOf4": 2,
+  "dim": 182,
+  "epochs": 10,
+  "finalModel": "d80ed5893cd589e7a6d1b400a6b737dd615b9afe3d42dc030d332e143a960d0c",
+  "fixed": {
+    "actions": 857,
+    "byPart": [
+      66,
+      62,
+      54,
+      57
+    ],
+    "changesVsF120": 855,
+    "changesVsFixed": 0,
+    "classBrierSum": 0.90022415,
+    "classCE": 2.30370817,
+    "hits": 239,
+    "longestMiss": 17,
+    "onlyLossVsFixed": 0,
+    "onlyWinVsFixed": 0,
+    "trace": "06054c449499eb3561a1b9a472ee6ab63dceaf3ad501062d703da8443f1cf6d5"
+  },
+  "flatIndices": "5 6 7 8 9 10 14 15 16 17 24 25 30 77 89 113 135 136 137 138 140 141 142 154 156 157 159 164 169 170 171 172 173 174 176",
+  "frequency": {
+    "actions": 857,
+    "byPart": [
+      75,
+      58,
+      63,
+      61
+    ],
+    "changesVsF120": 0,
+    "changesVsFixed": 855,
+    "hits": 257,
+    "longestMiss": 16,
+    "onlyLossVsFixed": 170,
+    "onlyWinVsFixed": 188,
+    "trace": "8a183c84e8df5f67bdcebdb06143216060b1e895a51f22b9466cbcb5b9e5c5ae"
+  },
+  "frequencyTargetBrier": 0.20995333,
+  "frequencyTargetRawBrier": 0.21021486,
+  "initialModel": "2fa1860b850599e42afbeebf2d78877813940273156cec1ec896646404cee020",
+  "inputSamples": 20570,
+  "maskGroupChanges": 246,
+  "maskRawChanges": 776,
+  "missingAtoms": 0,
+  "missingIndices": "",
+  "nonzeroSteps": 1410,
+  "onlineSteps": 8570,
+  "pit": 857,
+  "position1Constant": 38,
+  "position1Missing": 0,
+  "positionMeasured": 1,
+  "positionsTrained": 10,
+  "referenceReadout": 857,
+  "restarts": 14,
+  "rollbacks": 0,
+  "scope": "HOST_REPLAY_ONLY",
+  "steps": 1410,
+  "targetFlips": 16
+}

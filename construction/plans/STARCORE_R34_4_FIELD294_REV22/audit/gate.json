@@ -1,0 +1,24 @@
+{
+  "actualBets": 0,
+  "results": {
+    "NaN": "MODEL_NOT_PROVEN",
+    "afterDraw": "MODEL_NOT_PROVEN",
+    "buildMismatch": "MODEL_NOT_PROVEN",
+    "canonicalExists": "DUPLICATE_TRADE",
+    "controlled": "NONE",
+    "duplicateDigit": "FIXED_K3_CONTRACT_FAILED",
+    "futureInput": "HISTORY_NOT_POINT_IN_TIME",
+    "ineligible": "MODEL_NOT_PROVEN",
+    "legacyLane": "MODEL_NOT_PROVEN",
+    "missingChecksum": "MODEL_NOT_PROVEN",
+    "missingFeatures": "MODEL_NOT_PROVEN",
+    "missingProof": "MODEL_NOT_PROVEN",
+    "nullStore": "MODEL_NOT_PROVEN",
+    "probability0": "MODEL_NOT_PROVEN",
+    "probability1": "MODEL_NOT_PROVEN",
+    "proofMismatch": "MODEL_NOT_PROVEN",
+    "revoked": "MODEL_NOT_PROVEN",
+    "tradeExists": "DUPLICATE_TRADE"
+  },
+  "scope": "PRECHECK_WITH_TEST_DOUBLES"
+}

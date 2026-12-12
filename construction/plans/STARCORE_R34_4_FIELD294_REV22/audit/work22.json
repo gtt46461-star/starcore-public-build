@@ -1,0 +1,589 @@
+{
+  "A01": {
+    "wave": "W01",
+    "measure": "buildPairs",
+    "minimum": 2,
+    "change": "把发布身份、源提交、应用规则、校验值写入两次独立导出。分别标明 294 现场与 296 审查树。",
+    "proof": "交换任一报告的来源或版本必须拒绝。核对两份本批包与当前构建的绑定。",
+    "files": [
+      "release/release_identity.properties",
+      "tools/r344/prepare_field_batch.py",
+      "tools/r344/build_identity.py",
+      "tools/r342/release_delivery.py",
+      "tools/r33/advance_release_version.py"
+    ],
+    "sources": [
+      "ENGINEERING.md",
+      "CHECKS.md"
+    ]
+  },
+  "A02": {
+    "wave": "W01",
+    "measure": "reopenedExports",
+    "minimum": 3,
+    "change": "在同一旧库连续导出三次，第二次同时触发清理，第三次进程重启后执行。原 ZIP 和章节按同一截止点分页。",
+    "proof": "逐个解压核对清单、大小、行数和省略数。另做写满、读失败和中断，旧成功包仍能打开。",
+    "files": [
+      "app/src/main/java/com/ethk3/novaonepro/ReportCheckSliceR344.java",
+      "app/src/main/java/com/ethk3/novaonepro/ReportReadContextCP4.java",
+      "app/src/main/java/com/ethk3/novaonepro/ReportCatalogCP4.java",
+      "app/src/main/java/com/ethk3/novaonepro/LiveResearchDiagnosisOrchestrator.java",
+      "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java"
+    ],
+    "sources": [
+      "ENGINEERING.md",
+      "CHECKS.md"
+    ]
+  },
+  "A03": {
+    "wave": "W01",
+    "measure": "capabilityRows",
+    "minimum": 82,
+    "change": "能力页补来源、启动、产物、使用者、效果、缺口和下一次修正。动作按 action_type 和 operator 双轴展示。",
+    "proof": "82 项逐一回读。294 对照应为 7 个动作、5 个协议、0 个开发回执。禁止按 CREATE 过滤掉 NEW_FAMILY。",
+    "files": [
+      "app/src/main/java/com/ethk3/novaonepro/RuntimeObservationScopeR341.java",
+      "app/src/main/java/com/ethk3/novaonepro/MainWriterFaultProjectionR342.java",
+      "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java",
+      "app/src/main/java/com/ethk3/novaonepro/ReportSemanticVerifierR31.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricEvaluatorR29.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiagnosisRulesR30.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiagnosisTraceReaderR33.java",
+      "app/src/main/java/com/ethk3/novaonepro/CodeOwnershipCompletenessAuditEngine.java",
+      "app/src/main/java/com/ethk3/novaonepro/LiveResearchDiagnosisOrchestrator.java",
+      "app/src/main/java/com/ethk3/novaonepro/K3FailureDiagnosisEngine.java"
+    ],
+    "sources": [
+      "ENGINEERING.md",
+      "CHECKS.md"
+    ]
+  },
+  "A04": {
+    "wave": "W02",
+    "measure": "publicationCrashes",
+    "minimum": 3,
+    "change": "报告临时写、校验后改名、发布登记三处分别断电重启，旧包在新包可读前保持可见。",
+    "proof": "三处分别核对保留、恢复或明确作废。不能永久占用导出配额，不能把空 ZIP 作为最近一次成功。",
+    "files": [
+      "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java",
+      "app/src/main/java/com/ethk3/novaonepro/ReportCleanupR31.java",
+      "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java",
+      "app/src/main/java/com/ethk3/novaonepro/ReportBudgetSU2.java"
+    ],
+    "sources": [
+      "ENGINEERING.md",
+      "CHECKS.md"
+    ]
+  },
+  "A05": {
+    "wave": "W02",
+    "measure": "retentionBoundaries",
+    "minimum": 3,
+    "change": "按 4999、5000、5001 期测滚动。先保全未结、模型依赖、证书撤销及聚合口径，再按短事务裁剪。",
+    "proof": "核对热历史、累计分母、主库、WAL、临时文件及保留例外。超限有归因，禁止静默删失败期。",
+    "files": [
+      "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java",
+      "app/src/main/java/com/ethk3/novaonepro/RetentionTableRegistryCP12.java",
+      "app/src/main/java/com/ethk3/novaonepro/RetentionRevisionSchemaCP12.java",
+      "app/src/main/java/com/ethk3/novaonepro/StorageMaintenanceServiceR82.java"
+    ],
+    "sources": [
+      "ENGINEERING.md",
+      "CHECKS.md"
+    ]
+  },
+  "A06": {
+    "wave": "W02",
+    "measure": "outcomePairs",
+    "minimum": 40,
+    "change": "在写入协调器保全操作、阶段、事务结果和原始错误。为训练重入提供按页查提交结果的只读接口，W06 接入。",
+    "proof": "覆盖五类外层乘八类内层，冲突或未知先查原事务。错误、损坏和证据不完整不能降格为忙重试。",
+    "files": [
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldFaultsR31.java",
+      "app/src/main/java/com/ethk3/novaonepro/RuntimeFaultOriginalStoreR335.java",
+      "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java"
+    ],
+    "sources": [
+      "ENGINEERING.md",
+      "CHECKS.md"
+    ]
+  },
+  "A07": {
+    "wave": "W03",
+    "measure": "clockScenarios",
+    "minimum": 4,
+    "change": "抓取、开奖首见、入库分别打点。接收重复、乱序、跨日和迟到时按原始业务键重新排列历史。",
+    "proof": "四类输入独立回放，连续尾不足时按用途等待。迟到标签不能让已生成的赛前向量改变。",
+    "files": [
+      "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+      "app/src/main/java/com/ethk3/novaonepro/FetchLedgerR925.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/IssueTimelineR30.java"
+    ],
+    "sources": [
+      "ENGINEERING.md",
+      "CHECKS.md"
+    ]
+  },
+  "A08": {
+    "wave": "W03",
+    "measure": "backgroundModes",
+    "minimum": 4,
+    "change": "抓取和下一期计算均由合法服务持有，页面订阅同一已提交快照。记录所有者、单飞令牌、最老待办与拒绝原因。",
+    "proof": "前台、退后台、熄屏、进程恢复各取完整链。系统禁止运行时如实报告断档，重启不得伪造过去的冻结。",
+    "files": [
+      "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+      "app/src/main/java/com/ethk3/novaonepro/AnalysisRequestStoreR36.java",
+      "app/src/main/java/com/ethk3/novaonepro/AnalysisSingleFlightR36.java",
+      "app/src/main/java/com/ethk3/novaonepro/PreparedCanonicalStoreR335.java",
+      "app/src/main/java/com/ethk3/novaonepro/V51RuntimeOrchestrator.java"
+    ],
+    "sources": [
+      "ENGINEERING.md",
+      "CHECKS.md"
+    ]
+  },
+  "A09": {
+    "wave": "W03",
+    "measure": "deadlineEdges",
+    "minimum": 4,
+    "change": "分别计算上期开奖至决策耗时及距下期截止余量，给实时路径预留预算，大任务在分页边界让出执行权。",
+    "proof": "两个边界分别测相等与越过 1 毫秒。合法输入及时冻结，逾截止保留未行动事件，不能追补。",
+    "files": [
+      "app/src/main/java/com/ethk3/novaonepro/R36AnalysisHistoryPolicyR364.java",
+      "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+      "app/src/main/java/com/ethk3/novaonepro/V51RuntimeInputR36.java",
+      "app/src/main/java/com/ethk3/novaonepro/V51RuntimeOrchestrator.java",
+      "app/src/main/java/com/ethk3/novaonepro/CycleRhythmEngine.java",
+      "app/src/main/java/com/ethk3/novaonepro/V51PermutationFeatureEngine.java",
+      "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
+      "app/src/main/java/com/ethk3/novaonepro/AnalysisInputEnvelopeR341.java"
+    ],
+    "sources": [
+      "ENGINEERING.md",
+      "CHECKS.md"
+    ]
+  },
+  "A10": {
+    "wave": "W03",
+    "measure": "snapshotJoins",
+    "minimum": 3,
+    "change": "主屏、历史、报告共用同一水位和统计口径，明确应到、已见、已结、弃权、未知及累计窗口。",
+    "proof": "同一提交逐字段比三处。失去来源时显示缺件，重启和窗口滚动都不改变已保全的累计结论。",
+    "files": [
+      "app/src/main/java/com/ethk3/novaonepro/V51RuntimeOrchestrator.java",
+      "app/src/main/java/com/ethk3/novaonepro/ServiceHeartbeatStore.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricEvaluatorR29.java"
+    ],
+    "sources": [
+      "ENGINEERING.md",
+      "CHECKS.md"
+    ]
+  },
+  "A11": {
+    "wave": "W04",
+    "measure": "settlementReplays",
+    "minimum": 4,
+    "change": "以目标、角色和冻结身份幂等提交，正式、影子、研究配对独立记账。事务内同时登记后续义务。",
+    "proof": "重复开奖、写中断、写后丢响应、来源更正各验一次。保持唯一有效结算及更正沿革，冻结缺失禁止补造。",
+    "files": [
+      "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java",
+      "app/src/main/java/com/ethk3/novaonepro/SettlementCoordinatorR815.java",
+      "app/src/main/java/com/ethk3/novaonepro/SettlementRecoverySupervisorR906.java",
+      "app/src/main/java/com/ethk3/novaonepro/SettlementEngine.java"
+    ],
+    "sources": [
+      "ENGINEERING.md",
+      "CHECKS.md"
+    ]
+  },
+  "A12": {
+    "wave": "W04",
+    "measure": "feedbackLegs",
+    "minimum": 3,
+    "change": "逐期读回师承、模型、特征和状态，追踪结算更新到下次评分。记录禁用学习对照和首个差异目标。",
+    "proof": "正常、重复、撤销各一组。重复不多学习，撤销后从合法检查点重演。未读到新版本不能报生效。",
+    "files": [
+      "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceWriterR36.java",
+      "app/src/main/java/com/ethk3/novaonepro/r952/ResearchOutboxR952.java",
+      "app/src/main/java/com/ethk3/novaonepro/r952/PostSettlementResearchLoopR952.java",
+      "app/src/main/java/com/ethk3/novaonepro/ResearchFeedbackCP12.java"
+    ],
+    "sources": [
+      "ENGINEERING.md",
+      "CHECKS.md"
+    ]
+  },
+  "A13": {
+    "wave": "W04",
+    "measure": "interruptionModes",
+    "minimum": 3,
+    "change": "将历史快训、双臂和生成拆为可恢复的短片，保留不足预算的下一个所有者。实时动作和结算不依赖界面。",
+    "proof": "长任务抢占、队列满和租约接管分别测。逐目标输出丢失原因与恢复时间，迟到双臂不判赢。",
+    "files": [
+      "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+      "app/src/main/java/com/ethk3/novaonepro/RuntimeHealthLedgerR36.java",
+      "app/src/main/java/com/ethk3/novaonepro/BackgroundRuntimeCapabilityR811.java",
+      "app/src/main/java/com/ethk3/novaonepro/ServiceHeartbeatStore.java"
+    ],
+    "sources": [
+      "ENGINEERING.md",
+      "CHECKS.md"
+    ]
+  },
+  "A14": {
+    "wave": "W05",
+    "measure": "legacyTrials",
+    "minimum": 3,
+    "change": "旧程序按原语义、退役状态和最后真实赋值筛查。保留可重放程序，冲突隔离，贡献不明先做去支对照。",
+    "proof": "原机制、未被读出的计算、退役冲突各测一类。不能靠名字或旧高分复活证书。",
+    "files": [
+      "app/src/main/java/com/ethk3/novaonepro/CheckpointReportAuditR32.java",
+      "app/src/main/java/com/ethk3/novaonepro/CheckpointAuditContinuationR343.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/CheckpointRecoveryR335.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/CheckpointArtifactsR26.java"
+    ],
+    "sources": [
+      "ENGINEERING.md",
+      "CHECKS.md"
+    ]
+  },
+  "A15": {
+    "wave": "W05",
+    "measure": "clockPartitions",
+    "minimum": 3,
+    "change": "固定训练、选择、后续观察三个时段及每个标签可见时间。特征缓存只共享相同规则与前缀。",
+    "proof": "对同一日历比较原版与优化版逐期轨迹。提前标签、缺期跳窗及跨分段缓存污染都应失败。",
+    "files": [
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputPinR30R1.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
+      "app/src/main/java/com/ethk3/novaonepro/r952/LongScaleSummaryR80.java"
+    ],
+    "sources": [
+      "ENGINEERING.md",
+      "CHECKS.md"
+    ]
+  },
+  "A16": {
+    "wave": "W05",
+    "measure": "seedPaths",
+    "minimum": 3,
+    "change": "旧权重仅作已标识的热启动种子，输入或标签契约变化时另立版本。对照冷启动、合法热启和不兼容迁移。",
+    "proof": "三路分别核验首个预测、训练边界和完整状态。禁止继承旧未来样本或回填历史首次可用时间。",
+    "files": [
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ColdRebirthR34.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/WarmCandidateR26.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelPublicationR31.java",
+      "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java"
+    ],
+    "sources": [
+      "ENGINEERING.md",
+      "CHECKS.md"
+    ]
+  },
+  "A17": {
+    "wave": "W06",
+    "measure": "resolutionCells",
+    "minimum": 45,
+    "change": "把事务裁决接入重新领取后、进入数值实现前。按原始输入重新核准可恢复任务，持久化等待原因与重试水位。",
+    "proof": "逐格执行 45 个结果组合并读回任务、页、回执、训练次数。另测真实来源缺失及旧白名单以外的普通失败。",
+    "files": [
+      "app/src/main/java/com/ethk3/novaonepro/r952/TrainingRecoveryR343.java",
+      "app/src/main/java/com/ethk3/novaonepro/ReportDiagnosticEvidenceR64.java",
+      "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java",
+      "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
+      "app/src/main/java/com/ethk3/novaonepro/r952/TrainingInfrastructurePolicyR343.java",
+      "app/src/main/java/com/ethk3/novaonepro/ResearchTaskQueueR967.java"
+    ],
+    "sources": [
+      "ENGINEERING.md",
+      "CHECKS.md",
+      "lab/receipts.py",
+      "audit/receipts.json",
+      "patch/W06-outcome.patch"
+    ]
+  },
+  "A18": {
+    "wave": "W06",
+    "measure": "cursorFaults",
+    "minimum": 4,
+    "change": "训练按单期十位置共同前缀推进。恢复随机状态、优化器和在线记忆，完整模型才可发布。旧算法与现代学习族公平轮转。",
+    "proof": "倒退序号、期内换序、重复位置、换输入四例须拒绝且状态字节不变。合法分段与连续运行逐步一致。",
+    "files": [
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchPoolR27.java",
+      "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java",
+      "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java",
+      "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetSessionR30.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetTrainerR27.java"
+    ],
+    "sources": [
+      "ENGINEERING.md",
+      "CHECKS.md",
+      "lab/Study.java",
+      "audit/deep.json",
+      "audit/number.json",
+      "patch/W06-cursor.patch"
+    ]
+  },
+  "A19": {
+    "wave": "W06",
+    "measure": "pairedReadouts",
+    "minimum": 3,
+    "change": "冻结频率对照、冻结神经网络、实时更新网络同机会比较。独立跟踪命中头标签、十分类头和动作校准。",
+    "proof": "三支分别读回更新数、分数、动作、耗时与失败。恒定 0.30 或只更新权重不能计为策略提升。",
+    "files": [
+      "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentTrainerCP9.java",
+      "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
+      "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java",
+      "app/src/main/java/com/ethk3/novaonepro/r952/RollingFrozenPublisherR343.java",
+      "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java",
+      "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentInputCP9.java",
+      "app/src/main/java/com/ethk3/novaonepro/AtomReplayR27.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetR27.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/NumberRankerAdapterR30.java"
+    ],
+    "sources": [
+      "ENGINEERING.md",
+      "CHECKS.md",
+      "lab/Study.java",
+      "audit/deep.json",
+      "audit/number.json"
+    ]
+  },
+  "A20": {
+    "wave": "W07",
+    "measure": "contrastCells",
+    "minimum": 240,
+    "change": "修复差窗生成，按有效输入和可执行输出登记新思路。按编译通过、行为新颖、独立确认分层分配预算。",
+    "proof": "10 位置乘 6 对窗口乘 4 提示。非平坦探针不许同窗归零。另完成第 16 机制、第 41 结构的原边界回归。",
+    "files": [
+      "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java",
+      "app/src/main/java/com/ethk3/novaonepro/r952/CandidateCompilerR952.java",
+      "app/src/main/java/com/ethk3/novaonepro/r952/CreationChangeKindR343.java",
+      "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java",
+      "app/src/main/java/com/ethk3/novaonepro/r952/CandidateAstR952.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/StructureGeneratorRegistryR30.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java"
+    ],
+    "sources": [
+      "ENGINEERING.md",
+      "CHECKS.md",
+      "lab/window.py",
+      "patch/W07-window.patch"
+    ]
+  },
+  "A21": {
+    "wave": "W07",
+    "measure": "mutationCells",
+    "minimum": 60,
+    "change": "有序差窗变异越界时尝试反向，相邻窗口不能塌缩。对嵌套图递归复核每个相关节点，失败不计出生。",
+    "proof": "60 种端点移动逐例核对。双亲融合另做分别去支和同源重复，任一支无贡献不能算有效融合。",
+    "files": [
+      "app/src/main/java/com/ethk3/novaonepro/ResearchFeedbackCP12.java",
+      "app/src/main/java/com/ethk3/novaonepro/r952/MutationGraphCP12.java",
+      "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/TypedGenerationRuleR342.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchConsumptionStoreR31.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/MutationOpsR27.java"
+    ],
+    "sources": [
+      "ENGINEERING.md",
+      "CHECKS.md",
+      "lab/window.py",
+      "patch/W07-window.patch"
+    ]
+  },
+  "A22": {
+    "wave": "W07",
+    "measure": "evolutionRounds",
+    "minimum": 3,
+    "change": "按确认后真实增益保留冠军。研究保留失败图用于定向修复，探索支路须记录冷却、撤销及新的独立目标。",
+    "proof": "完成三轮故障注入或回放，分别验证两亲、简单对照和旧冠军。改写后段标签不得改变早期选择，负收益不晋级。",
+    "files": [
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/FamilyRegistryR26.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/FoundryCampaignR26.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetRuntimeR30.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetPublicationR31.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelSurfaceStoreR30.java",
+      "app/src/main/java/com/ethk3/novaonepro/r952/MatrixBindingsCP12.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyAstR27.java"
+    ],
+    "sources": [
+      "ENGINEERING.md",
+      "CHECKS.md",
+      "lab/evolve.py"
+    ]
+  },
+  "A23": {
+    "wave": "W08",
+    "measure": "matrixTypes",
+    "minimum": 20,
+    "change": "矩阵依类型选择合法输入。条件转移的训练和冻结使用同一完整前缀。非开奖型矩阵必须核对原始回执。",
+    "proof": "20 类分别按真实数据或明确缺件核对权威来源，另测同末期不同支持数、乱轴、断期、超时和缺回执。",
+    "files": [
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixResearchR30R1.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixRegistryR30.java",
+      "app/src/main/java/com/ethk3/novaonepro/MatrixSnapshotFeedbackR930.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStudyTaskR30R1.java",
+      "app/src/main/java/com/ethk3/novaonepro/r952/MatrixBindingsCP12.java",
+      "app/src/main/java/com/ethk3/novaonepro/r952/MatrixHistoricalDrawCP12.java",
+      "app/src/main/java/com/ethk3/novaonepro/r952/MatrixProjectionCP12.java"
+    ],
+    "sources": [
+      "ENGINEERING.md",
+      "CHECKS.md",
+      "lab/matrix.py",
+      "patch/W08-matrix.patch"
+    ]
+  },
+  "A24": {
+    "wave": "W08",
+    "measure": "researchViews",
+    "minimum": 18,
+    "change": "逐图记录问题、样本、消融、下一消费者和实际变化。只读图登记其读取动作。依据原始研究数据生成，禁止读图缓存反训。",
+    "proof": "逐张完成有数据原件、缺失原因和复测。无效提示 512 组输入（128 个种子）不得改变未干预随机流或记有效贡献。",
+    "files": [
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchConsumptionStoreR31.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchPoolR27.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStudyTaskR30R1.java"
+    ],
+    "sources": [
+      "ENGINEERING.md",
+      "CHECKS.md"
+    ]
+  },
+  "A25": {
+    "wave": "W08",
+    "measure": "statisticsViews",
+    "minimum": 29,
+    "change": "修复统计图、图标、标题、单位、窗口与明细。来自同一版本的已提交数据，保留真实零、空、等待、读取失败。",
+    "proof": "29 项统计视图逐一验点、图标及明细。对象台账内其余表和图沿用原键验收，不以截图数量代替。",
+    "files": [
+      "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchRepositoryR30R1.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchTableAdaptersR30R1.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportObjectIndexR30.java",
+      "app/src/main/java/com/ethk3/novaonepro/ChartsRepositoryR27.java",
+      "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchActivityR30R1.java"
+    ],
+    "sources": [
+      "ENGINEERING.md",
+      "CHECKS.md"
+    ]
+  },
+  "A26": {
+    "wave": "W09",
+    "measure": "registeredArms",
+    "minimum": 2,
+    "change": "冻结配对双方、规则、时段、弃权口径、预算和停止条件。锁定未来开始点，禁止回填。",
+    "proof": "两臂同机会且实际完成，缺臂、迟到、重训后混版本和选择段复用均拒收。工程夹具必须隔离。",
+    "files": [
+      "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java",
+      "app/src/main/java/com/ethk3/novaonepro/CandidateCalibrationR932.java",
+      "app/src/main/java/com/ethk3/novaonepro/ResearchEvaluationRunR967.java"
+    ],
+    "sources": [
+      "ENGINEERING.md",
+      "CHECKS.md"
+    ]
+  },
+  "A27": {
+    "wave": "W09",
+    "measure": "qualityGates",
+    "minimum": 8,
+    "change": "逐项落实 Q01 至 Q08，复算每个必要亲本、消融、强对照与冠军的配对差异及校正后下界。",
+    "proof": "八门各验正反边界。历史命中高、恒分、小样本、重选起点、超预算均不得通过全部质量门。",
+    "files": [
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/SequentialQualificationR27.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/CertificateGateR27.java",
+      "app/src/main/java/com/ethk3/novaonepro/FixedResearchWindowR932.java",
+      "app/src/main/java/com/ethk3/novaonepro/CertifiedPredictionR974.java",
+      "app/src/main/java/com/ethk3/novaonepro/CertificateBundleServiceR929.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ImprovementStoreR31.java"
+    ],
+    "sources": [
+      "ENGINEERING.md",
+      "CHECKS.md"
+    ]
+  },
+  "A28": {
+    "wave": "W09",
+    "measure": "authorizationCases",
+    "minimum": 18,
+    "change": "追踪合格池到唯一正式入口的实际选择，记录被更高优先级占用和最终拒因。重验授权、冻结及申领时点。",
+    "proof": "受控正例和 17 个异常条件逐一验证。另在隔离完整应用测合法写入一次、同键重入、撤销、回滚及结算，禁用外部交易。",
+    "files": [
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java",
+      "app/src/main/java/com/ethk3/novaonepro/DecisionGateEngine.java",
+      "app/src/main/java/com/ethk3/novaonepro/CertifiedPredictionR974.java",
+      "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java",
+      "app/src/main/java/com/ethk3/novaonepro/V51RuntimeOrchestrator.java",
+      "app/src/main/java/com/ethk3/novaonepro/V51CandidateRealGateR915.java",
+      "app/src/main/java/com/ethk3/novaonepro/UnifiedResearchChoiceR932.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineBridgeSU2.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineAdapterR31.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java"
+    ],
+    "sources": [
+      "ENGINEERING.md",
+      "CHECKS.md",
+      "lab/gate.py"
+    ]
+  },
+  "A29": {
+    "wave": "W09",
+    "measure": "funnelStages",
+    "minimum": 8,
+    "change": "按独立结构、有效行为、已训练、已使用、独立未来、持证、正式冻结、正式已结八段展示名单与阻断。",
+    "proof": "逐项重算八段分母和集合差异。可解释每个持证未用目标，回放、影子与正式的命中互不借用。",
+    "files": [
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactoryCapabilityExperimentR31.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactoryCapabilityStoreR31.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/FrozenConfirmationR30.java",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/XiIncumbentSU2.java"
+    ],
+    "sources": [
+      "ENGINEERING.md",
+      "CHECKS.md"
+    ]
+  },
+  "A30": {
+    "wave": "W10",
+    "measure": "wavesRechecked",
+    "minimum": 10,
+    "change": "从旧库升级和干净安装两路重跑，逐批对照实际合并树。重启、后台、矩阵、图表、导出和报告反算合并验证。",
+    "proof": "十批的改动、测试、原件和冲突逐一重放。隔离补丁的字节核对不等同于 Android 联编通过。",
+    "files": [
+      "tools/r344/vivo294_report_device.py",
+      "tools/r344/b10_coverage_cases.py",
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
+      "app/src/main/java/com/ethk3/novaonepro/ReportSemanticVerifierR31.java"
+    ],
+    "sources": [
+      "ENGINEERING.md",
+      "CHECKS.md"
+    ]
+  },
+  "A31": {
+    "wave": "W10",
+    "measure": "packageReads",
+    "minimum": 2,
+    "change": "使用原签发链上更高版本。包内身份与构建、发布、重新下载逐字节核验，保留旧证书与数据库。",
+    "proof": "候选文件和授权交付回读各验一次。工程测试可隔离验证本地传输，正式发布仍须独立真实下载回执。",
+    "files": [
+      "tools/r344/b11_delivery_cases.py",
+      "tools/r344/build_identity.py",
+      "release/release_identity.properties",
+      "tools/r344/prepare_field_batch.py"
+    ],
+    "sources": [
+      "ENGINEERING.md",
+      "CHECKS.md"
+    ]
+  }
+}

@@ -1,0 +1,39 @@
+diff --git a/app/src/main/java/com/ethk3/novaonepro/r952/MatrixBindingsCP12.java b/app/src/main/java/com/ethk3/novaonepro/r952/MatrixBindingsCP12.java
+index 19c0f5c9f148f50f6fa0b65eb5ca151070d82ef3..f2c9012413491cf5038c811435257a4dedb709ee 100644
+--- a/app/src/main/java/com/ethk3/novaonepro/r952/MatrixBindingsCP12.java
++++ b/app/src/main/java/com/ethk3/novaonepro/r952/MatrixBindingsCP12.java
+@@ -94,14 +94,30 @@ public final class MatrixBindingsCP12 {
+   public TypedAtomMoleculeGraphR930.Value atomValue(long at){return new TypedAtomMoleculeGraphR930.Value(new double[]{value},new boolean[]{present},throughIssue,at,0,bindingHash);}
+   public Map<String,Object> canonicalObject(){Map<String,Object> o=new TreeMap<>();o.put("type",type);o.put("partition",partition);o.put("manifest",manifest);o.put("matrixId",matrixId);o.put("throughIssue",throughIssue);o.put("lastReceipt",lastReceipt);o.put("payloadHash",payloadHash);o.put("metric",metric);o.put("nodeId",nodeId);o.put("window",window);o.put("version",version);o.put("value",Double.toHexString(value));o.put("present",present);o.put("bindingHash",bindingHash);return o;}
+  }
++ // A stored conditional window may omit periods whose R5 receipts never arrived.
++ // Keep stored-only references on the original evidence path. Never backfill a freeze.
++ static MatrixSnapshotBusR952.CheckpointCP4 inputR22(SQLiteDatabase db,Ref ref,int position,
++         MatrixProjectionCP12.Spec spec,PITSnapshotContractR952 pit){
++  boolean draw=MatrixHistoricalDrawCP12.isDrawRefCP12(ref);
++  MatrixSnapshotBusR952.CheckpointCP4 cp;
++  if(draw && ref.type==MatrixProjectionCP12.Type.ConditionalTransitionMatrix){
++   cp=MatrixHistoricalDrawCP12.checkpointFromPitCP12(ref,position,pit);
++  }else{
++   cp=MatrixSnapshotBusR952.readAtCP4(db,spec.matrixId,ref.manifest,pit.targetIssue);
++   if(cp==null || (draw && !cp.throughIssue.equals(pit.lastIssue)))
++    cp=draw?MatrixHistoricalDrawCP12.checkpointFromPitCP12(ref,position,pit):replayAt(db,spec,pit);
++  }
++  need(cp!=null && cp.throughIssue.equals(pit.lastIssue) && cp.throughIssue.compareTo(pit.targetIssue)<0,
++          "WAIT_MATRIX_WATERMARK");
++  need(spec.matrixId.equals(cp.matrixId) && MatrixProjectionCP12.SCHEMA_HASH.equals(cp.schemaHash),
++          "MATRIX_SCHEMA_MISMATCH");
++  return cp;
++ }
+  public static Map<String,Frozen> capture(SQLiteDatabase db,CandidateCompilerR952.Program program,PITSnapshotContractR952 pit){
+   Map<String,Frozen> result=new TreeMap<>();for(Ref ref:validate(program.ast,program.manifest)){
+    try(MemoryBudgetCP4.Lease scratch=com.ethk3.novaonepro.RuntimeMemoryGuardR811.algorithmAtomMatrixBudget().acquire(1572864)){
+    String partition=ref.partition(program.ast.position);MatrixProjectionCP12.Spec spec=new MatrixProjectionCP12.Spec(ref.type,partition,ref.window,ref.manifest);
+-   MatrixSnapshotBusR952.CheckpointCP4 cp=MatrixSnapshotBusR952.readAtCP4(db,spec.matrixId,ref.manifest,pit.targetIssue);
+-   if(cp==null||MatrixHistoricalDrawCP12.isDrawRefCP12(ref)&&!cp.throughIssue.equals(pit.lastIssue))cp=MatrixHistoricalDrawCP12.isDrawRefCP12(ref)?MatrixHistoricalDrawCP12.checkpointFromPitCP12(ref,program.ast.position,pit):replayAt(db,spec,pit);
+-   need(cp!=null&&cp.throughIssue.equals(pit.lastIssue)&&cp.throughIssue.compareTo(pit.targetIssue)<0,"WAIT_MATRIX_WATERMARK");
+-   need(MatrixProjectionCP12.SCHEMA_HASH.equals(cp.schemaHash),"MATRIX_SCHEMA_MISMATCH");
++   MatrixSnapshotBusR952.CheckpointCP4 cp=inputR22(db,ref,program.ast.position,spec,pit);
+    Map<String,double[]> metrics=MatrixProjectionCP12.metrics(MatrixProjectionCP12.decode(spec,cp.payload()));int[] source=ref.metricSourceCP13(program.ast.position);need(source[1]<=pit.history.size(),"WAIT_MATRIX_HISTORY");String selectedMetric=resolveMetricCP12(ref.metric,pit.history.get(source[1]-1).getNumberAtPosition(source[0])-1);String[] selected=selectedMetric.split("~",-1);double[] values=metrics.get(selected[0]);int index=selected.length==2?Integer.parseInt(selected[1]):0;
+    boolean present=values!=null&&index<values.length;double value=present?values[index]:0;
+    TypedAtomMoleculeGraphR930.NodeSpec node=program.ast.graphSpec.typedGraph.require(ref.node());if(present&&node.valueType.name().equals("PROBABILITY"))need(value>=0&&value<=1,"MATRIX_PROBABILITY_RANGE");

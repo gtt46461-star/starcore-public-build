@@ -1,0 +1,520 @@
+{
+  "baseline": {
+    "certificates": 0,
+    "distinctProposals": 176,
+    "formalActions": 0,
+    "primitives": {
+      "DIFF": 265,
+      "F120": 274,
+      "FLOW": 292,
+      "GAP": 285,
+      "NEIGHBOR": 285,
+      "REGIME": 278,
+      "SIMILAR": 290,
+      "TRANSITION": 283
+    },
+    "rounds": [
+      {
+        "adaptiveVsEqual": {
+          "both": 82,
+          "changed": 57,
+          "childHits": 88,
+          "controlHits": 83,
+          "delta": 5,
+          "longestMiss": 12,
+          "neither": 191,
+          "onlyChild": 6,
+          "onlyControl": 1
+        },
+        "comparisons": {
+          "A": {
+            "both": 35,
+            "changed": 279,
+            "childHits": 78,
+            "controlHits": 84,
+            "delta": -6,
+            "longestMiss": 10,
+            "neither": 153,
+            "onlyChild": 43,
+            "onlyControl": 49
+          },
+          "B": {
+            "both": 40,
+            "changed": 279,
+            "childHits": 78,
+            "controlHits": 88,
+            "delta": -10,
+            "longestMiss": 10,
+            "neither": 154,
+            "onlyChild": 38,
+            "onlyControl": 48
+          },
+          "F120": {
+            "both": 34,
+            "changed": 278,
+            "childHits": 78,
+            "controlHits": 95,
+            "delta": -17,
+            "longestMiss": 10,
+            "neither": 141,
+            "onlyChild": 44,
+            "onlyControl": 61
+          }
+        },
+        "devHitsOf300": 110,
+        "devMinParentGain": 16,
+        "digest": "028364884c728aade14ff3781061c3e27714bec7e03283f0e8be97a19655c382",
+        "dropped": {},
+        "evaluationSize": 280,
+        "generated": 56,
+        "generation": 1,
+        "nextResearch": "REPAIR_FAILED_GRAPH",
+        "parentKeys": [
+          "6b910a738b7919bcc96efd36a0ea81146e4f6b581331662282251caea834face",
+          "a220d83d07f56e97e3930a3fc80ce317711daad8589011a975dec4449b1bb341"
+        ],
+        "promoted": false,
+        "reservedPool": 56,
+        "retainedForResearch": "028364884c728aade14ff3781061c3e27714bec7e03283f0e8be97a19655c382",
+        "selected": [
+          "PRODUCT",
+          "REGIME",
+          "SIMILAR"
+        ],
+        "stopReasons": [
+          "BELOW_34",
+          "LOSS_RUN_OVER_6",
+          "NO_JOINT_GAIN"
+        ],
+        "usable": 56
+      },
+      {
+        "adaptiveVsEqual": {
+          "both": 69,
+          "changed": 61,
+          "childHits": 75,
+          "controlHits": 78,
+          "delta": -3,
+          "longestMiss": 17,
+          "neither": 196,
+          "onlyChild": 6,
+          "onlyControl": 9
+        },
+        "comparisons": {
+          "A": {
+            "both": 35,
+            "changed": 280,
+            "childHits": 78,
+            "controlHits": 84,
+            "delta": -6,
+            "longestMiss": 15,
+            "neither": 153,
+            "onlyChild": 43,
+            "onlyControl": 49
+          },
+          "B": {
+            "both": 34,
+            "changed": 278,
+            "childHits": 78,
+            "controlHits": 87,
+            "delta": -9,
+            "longestMiss": 15,
+            "neither": 149,
+            "onlyChild": 44,
+            "onlyControl": 53
+          },
+          "F120": {
+            "both": 29,
+            "changed": 277,
+            "childHits": 78,
+            "controlHits": 75,
+            "delta": 3,
+            "longestMiss": 15,
+            "neither": 156,
+            "onlyChild": 49,
+            "onlyControl": 46
+          }
+        },
+        "devHitsOf300": 103,
+        "devMinParentGain": 12,
+        "digest": "9e57769781c222c52f9c181a24c6513b6c96a69b92496e0b05fc4d44335ac4c8",
+        "dropped": {
+          "alreadyProposed": 56
+        },
+        "evaluationSize": 280,
+        "generated": 144,
+        "generation": 2,
+        "nextResearch": "REPAIR_FAILED_GRAPH",
+        "parentKeys": [
+          "028364884c728aade14ff3781061c3e27714bec7e03283f0e8be97a19655c382",
+          "a220d83d07f56e97e3930a3fc80ce317711daad8589011a975dec4449b1bb341"
+        ],
+        "promoted": false,
+        "reservedPool": 32,
+        "retainedForResearch": "9e57769781c222c52f9c181a24c6513b6c96a69b92496e0b05fc4d44335ac4c8",
+        "selected": [
+          "PRODUCT",
+          [
+            "PRODUCT",
+            "REGIME",
+            "SIMILAR"
+          ],
+          "SIMILAR"
+        ],
+        "stopReasons": [
+          "BELOW_34",
+          "LOSS_RUN_OVER_6",
+          "NO_JOINT_GAIN"
+        ],
+        "usable": 88
+      },
+      {
+        "adaptiveVsEqual": {
+          "both": 85,
+          "changed": 16,
+          "childHits": 89,
+          "controlHits": 85,
+          "delta": 4,
+          "longestMiss": 12,
+          "neither": 208,
+          "onlyChild": 4,
+          "onlyControl": 0
+        },
+        "comparisons": {
+          "A": {
+            "both": 32,
+            "changed": 295,
+            "childHits": 81,
+            "controlHits": 81,
+            "delta": 0,
+            "longestMiss": 11,
+            "neither": 167,
+            "onlyChild": 49,
+            "onlyControl": 49
+          },
+          "B": {
+            "both": 32,
+            "changed": 296,
+            "childHits": 81,
+            "controlHits": 95,
+            "delta": -14,
+            "longestMiss": 11,
+            "neither": 153,
+            "onlyChild": 49,
+            "onlyControl": 63
+          },
+          "F120": {
+            "both": 20,
+            "changed": 297,
+            "childHits": 81,
+            "controlHits": 87,
+            "delta": -6,
+            "longestMiss": 11,
+            "neither": 149,
+            "onlyChild": 61,
+            "onlyControl": 67
+          }
+        },
+        "devHitsOf300": 106,
+        "devMinParentGain": 15,
+        "digest": "e8416cc6b0fafe7e6808ed23225d3d7ba9beac11c17ffbbdb4226ff797478235",
+        "dropped": {
+          "alreadyProposed": 112
+        },
+        "evaluationSize": 297,
+        "generated": 144,
+        "generation": 3,
+        "nextResearch": "REPAIR_FAILED_GRAPH",
+        "parentKeys": [
+          "9e57769781c222c52f9c181a24c6513b6c96a69b92496e0b05fc4d44335ac4c8",
+          "aa6f135747f3da708ac11150d444d34a396c66cf17750c25433fd8535d85c5b1"
+        ],
+        "promoted": false,
+        "reservedPool": 32,
+        "retainedForResearch": "e8416cc6b0fafe7e6808ed23225d3d7ba9beac11c17ffbbdb4226ff797478235",
+        "selected": [
+          "PRODUCT",
+          [
+            "PRODUCT",
+            [
+              "PRODUCT",
+              "REGIME",
+              "SIMILAR"
+            ],
+            "SIMILAR"
+          ],
+          "TRANSITION"
+        ],
+        "stopReasons": [
+          "BELOW_34",
+          "LOSS_RUN_OVER_6",
+          "NO_JOINT_GAIN"
+        ],
+        "usable": 32
+      }
+    ],
+    "scope": "REUSED_DEVELOPMENT_DATA_ONLY",
+    "uniqueWithinCalendars": 176
+  },
+  "disjoint": {
+    "certificates": 0,
+    "distinctProposals": 176,
+    "formalActions": 0,
+    "primitives": {
+      "DIFF": 265,
+      "F120": 274,
+      "FLOW": 292,
+      "GAP": 285,
+      "NEIGHBOR": 285,
+      "REGIME": 278,
+      "SIMILAR": 290,
+      "TRANSITION": 283
+    },
+    "rounds": [
+      {
+        "adaptiveVsEqual": {
+          "both": 82,
+          "changed": 57,
+          "childHits": 88,
+          "controlHits": 83,
+          "delta": 5,
+          "longestMiss": 12,
+          "neither": 191,
+          "onlyChild": 6,
+          "onlyControl": 1
+        },
+        "comparisons": {
+          "A": {
+            "both": 35,
+            "changed": 279,
+            "childHits": 78,
+            "controlHits": 84,
+            "delta": -6,
+            "longestMiss": 10,
+            "neither": 153,
+            "onlyChild": 43,
+            "onlyControl": 49
+          },
+          "B": {
+            "both": 40,
+            "changed": 279,
+            "childHits": 78,
+            "controlHits": 88,
+            "delta": -10,
+            "longestMiss": 10,
+            "neither": 154,
+            "onlyChild": 38,
+            "onlyControl": 48
+          },
+          "F120": {
+            "both": 34,
+            "changed": 278,
+            "childHits": 78,
+            "controlHits": 95,
+            "delta": -17,
+            "longestMiss": 10,
+            "neither": 141,
+            "onlyChild": 44,
+            "onlyControl": 61
+          }
+        },
+        "devHitsOf300": 110,
+        "devMinParentGain": 16,
+        "digest": "028364884c728aade14ff3781061c3e27714bec7e03283f0e8be97a19655c382",
+        "dropped": {},
+        "evaluationSize": 280,
+        "generated": 56,
+        "generation": 1,
+        "nextResearch": "REPAIR_FAILED_GRAPH",
+        "parentKeys": [
+          "6b910a738b7919bcc96efd36a0ea81146e4f6b581331662282251caea834face",
+          "a220d83d07f56e97e3930a3fc80ce317711daad8589011a975dec4449b1bb341"
+        ],
+        "promoted": false,
+        "reservedPool": 56,
+        "retainedForResearch": "028364884c728aade14ff3781061c3e27714bec7e03283f0e8be97a19655c382",
+        "selected": [
+          "PRODUCT",
+          "REGIME",
+          "SIMILAR"
+        ],
+        "stopReasons": [
+          "BELOW_34",
+          "LOSS_RUN_OVER_6",
+          "NO_JOINT_GAIN"
+        ],
+        "usable": 56
+      },
+      {
+        "adaptiveVsEqual": {
+          "both": 77,
+          "changed": 47,
+          "childHits": 81,
+          "controlHits": 82,
+          "delta": -1,
+          "longestMiss": 19,
+          "neither": 194,
+          "onlyChild": 4,
+          "onlyControl": 5
+        },
+        "comparisons": {
+          "A": {
+            "both": 73,
+            "changed": 93,
+            "childHits": 86,
+            "controlHits": 84,
+            "delta": 2,
+            "longestMiss": 16,
+            "neither": 183,
+            "onlyChild": 13,
+            "onlyControl": 11
+          },
+          "B": {
+            "both": 32,
+            "changed": 280,
+            "childHits": 86,
+            "controlHits": 91,
+            "delta": -5,
+            "longestMiss": 16,
+            "neither": 135,
+            "onlyChild": 54,
+            "onlyControl": 59
+          },
+          "F120": {
+            "both": 27,
+            "changed": 280,
+            "childHits": 86,
+            "controlHits": 75,
+            "delta": 11,
+            "longestMiss": 16,
+            "neither": 146,
+            "onlyChild": 59,
+            "onlyControl": 48
+          }
+        },
+        "devHitsOf300": 92,
+        "devMinParentGain": 7,
+        "digest": "edfcccf3986a4fa4fbc5f4131068bf38eb5ad20af6fd044938054ebbfc269d16",
+        "dropped": {
+          "alreadyProposed": 56,
+          "coolingOperator": 6,
+          "sharedPrimitive": 8
+        },
+        "evaluationSize": 280,
+        "generated": 144,
+        "generation": 2,
+        "nextResearch": "REPAIR_FAILED_GRAPH",
+        "parentKeys": [
+          "028364884c728aade14ff3781061c3e27714bec7e03283f0e8be97a19655c382",
+          "1b4ee1e9154c221bb968c9070a9f406cd66569530b498f16097108f4b73e873e"
+        ],
+        "promoted": false,
+        "reservedPool": 18,
+        "retainedForResearch": "edfcccf3986a4fa4fbc5f4131068bf38eb5ad20af6fd044938054ebbfc269d16",
+        "selected": [
+          "RESIDUAL",
+          [
+            "PRODUCT",
+            "REGIME",
+            "SIMILAR"
+          ],
+          "NEIGHBOR"
+        ],
+        "stopReasons": [
+          "BELOW_34",
+          "LOSS_RUN_OVER_6",
+          "NO_JOINT_GAIN"
+        ],
+        "usable": 74
+      },
+      {
+        "adaptiveVsEqual": {
+          "both": 79,
+          "changed": 73,
+          "childHits": 86,
+          "controlHits": 86,
+          "delta": 0,
+          "longestMiss": 12,
+          "neither": 204,
+          "onlyChild": 7,
+          "onlyControl": 7
+        },
+        "comparisons": {
+          "A": {
+            "both": 52,
+            "changed": 255,
+            "childHits": 86,
+            "controlHits": 87,
+            "delta": -1,
+            "longestMiss": 11,
+            "neither": 176,
+            "onlyChild": 34,
+            "onlyControl": 35
+          },
+          "B": {
+            "both": 62,
+            "changed": 250,
+            "childHits": 86,
+            "controlHits": 101,
+            "delta": -15,
+            "longestMiss": 11,
+            "neither": 172,
+            "onlyChild": 24,
+            "onlyControl": 39
+          },
+          "F120": {
+            "both": 20,
+            "changed": 296,
+            "childHits": 86,
+            "controlHits": 87,
+            "delta": -1,
+            "longestMiss": 11,
+            "neither": 144,
+            "onlyChild": 66,
+            "onlyControl": 67
+          }
+        },
+        "devHitsOf300": 96,
+        "devMinParentGain": 6,
+        "digest": "0a094543d3fa9768b2164a062c60b627fd3361e1e1942d144e90b62ff9f7482a",
+        "dropped": {
+          "alreadyProposed": 112,
+          "coolingOperator": 10,
+          "sharedPrimitive": 12
+        },
+        "evaluationSize": 297,
+        "generated": 144,
+        "generation": 3,
+        "nextResearch": "REPAIR_FAILED_GRAPH",
+        "parentKeys": [
+          "edfcccf3986a4fa4fbc5f4131068bf38eb5ad20af6fd044938054ebbfc269d16",
+          "52663ba2961f7f2e7d7f3996b7814a8ff5d805d85f8357f6daeb459f4603145a"
+        ],
+        "promoted": false,
+        "reservedPool": 10,
+        "retainedForResearch": "0a094543d3fa9768b2164a062c60b627fd3361e1e1942d144e90b62ff9f7482a",
+        "selected": [
+          "SUM",
+          [
+            "RESIDUAL",
+            [
+              "PRODUCT",
+              "REGIME",
+              "SIMILAR"
+            ],
+            "NEIGHBOR"
+          ],
+          "GAP"
+        ],
+        "stopReasons": [
+          "BELOW_34",
+          "LOSS_RUN_OVER_6",
+          "NO_JOINT_GAIN"
+        ],
+        "usable": 10
+      }
+    ],
+    "scope": "REUSED_DEVELOPMENT_DATA_ONLY",
+    "uniqueWithinCalendars": 140
+  }
+}
