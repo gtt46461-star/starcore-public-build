@@ -23,6 +23,7 @@ public final class RollingFrozenPublisherR343 {
 
     public static void schema(SQLiteDatabase db){
         need(db.inTransaction(),"ROLLING_PUBLICATION_SCHEMA_TX");
+        RollingReviewR24.install(db);
         db.execSQL("CREATE TABLE IF NOT EXISTS "+TABLE+"(version_id TEXT PRIMARY KEY REFERENCES "+RollingLearnerR343.VERSION+"(version_id),frozen_id TEXT NOT NULL UNIQUE REFERENCES "+ResearchEvaluationRunR967.EVAL+"(candidate_id),run_hash TEXT NOT NULL UNIQUE,learner_id TEXT NOT NULL,first_issue TEXT NOT NULL,ast_hash TEXT NOT NULL,rule_hash TEXT NOT NULL,initial_updates INTEGER NOT NULL CHECK(initial_updates BETWEEN 300 AND 1200),source_artifact TEXT NOT NULL UNIQUE,split_rule TEXT NOT NULL,integrity_epoch TEXT NOT NULL,model_hash TEXT NOT NULL,normalizer_hash TEXT NOT NULL,manifest_hash TEXT NOT NULL,protocol_hash TEXT NOT NULL,input_hash TEXT NOT NULL,training_receipt_hash TEXT NOT NULL,checkpoint_hash TEXT NOT NULL,feature_prefix_hash TEXT NOT NULL,publication_json TEXT NOT NULL,publication_hash TEXT NOT NULL UNIQUE,created_at INTEGER NOT NULL)");
         db.execSQL("CREATE INDEX IF NOT EXISTS r343_rolling_frozen_learner ON "+TABLE+"(learner_id,first_issue)");
         db.execSQL("CREATE TABLE IF NOT EXISTS "+REJECT+"(version_id TEXT PRIMARY KEY REFERENCES "+RollingLearnerR343.VERSION+"(version_id),reason TEXT NOT NULL,receipt_json TEXT NOT NULL,receipt_hash TEXT NOT NULL UNIQUE,created_at INTEGER NOT NULL)");
@@ -135,21 +136,24 @@ public final class RollingFrozenPublisherR343 {
     }
     private static boolean planOne(DbStore store){
         return Boolean.TRUE.equals(store.coordinatorForResearchR952().runAtomicWrite("R343_ROLLING_FREEZE_PLAN",db->{
-            String[] obsolete=superseded(db,null);
-            if(obsolete!=null){insertSuperseded(db,obsolete,"");return true;}
-            if(!RollingLearnerR343.queueHasCapacityR343(db))return false;
-            try(Cursor c=db.rawQuery("SELECT COUNT(*) FROM "+ResearchTaskQueueR967.TABLE+" WHERE kind=? AND status NOT IN('COMPLETED','EXPIRED','FAILED_TERMINAL')",new String[]{KIND})){need(c.moveToFirst(),"ROLLING_PUBLICATION_QUEUE_COUNT");if(c.getInt(0)>=MAX_PENDING)return false;}
-            try(Cursor c=db.rawQuery("SELECT o.version_id,o.cutoff_issue,v.protocol_hash,v.input_hash FROM "+RollingLearnerR343.OFFER+" o JOIN "+RollingLearnerR343.VERSION+" v ON v.version_id=o.version_id JOIN r952_candidate parent ON parent.candidate_id=o.candidate_id WHERE v.state='COMPLETE' AND parent.state NOT IN"+TERMINAL+" AND NOT EXISTS(SELECT 1 FROM "+TABLE+" p WHERE p.version_id=o.version_id) AND NOT EXISTS(SELECT 1 FROM "+REJECT+" x WHERE x.version_id=o.version_id) AND NOT EXISTS(SELECT 1 FROM "+ResearchTaskQueueR967.TABLE+" t WHERE t.kind=? AND t.authority_ref=o.version_id) AND NOT EXISTS(SELECT 1 FROM "+ResearchTaskQueueR967.TABLE+" t JOIN "+RollingLearnerR343.VERSION+" pending ON pending.version_id=t.authority_ref WHERE t.kind=? AND pending.candidate_id=o.candidate_id AND t.status NOT IN('COMPLETED','EXPIRED','FAILED_TERMINAL')) ORDER BY o.created_at,o.version_id LIMIT 1",new String[]{KIND,KIND})){
-                if(!c.moveToFirst())return false;
+            if(!RollingLearnerR343.queueHasCapacityR343(db))return retireUnstarted(db);
+            try(Cursor c=db.rawQuery("SELECT COUNT(*) FROM "+ResearchTaskQueueR967.TABLE+" WHERE kind=? AND status NOT IN('COMPLETED','EXPIRED','FAILED_TERMINAL')",new String[]{KIND})){need(c.moveToFirst(),"ROLLING_PUBLICATION_QUEUE_COUNT");if(c.getInt(0)>=MAX_PENDING)return retireUnstarted(db);}
+            try(Cursor c=db.rawQuery("SELECT o.version_id,o.cutoff_issue,v.protocol_hash,v.input_hash FROM "+RollingLearnerR343.OFFER+" o JOIN "+RollingLearnerR343.VERSION+" v ON v.version_id=o.version_id JOIN r952_candidate parent ON parent.candidate_id=o.candidate_id JOIN "+RollingLearnerR343.HEAD+" current ON current.candidate_id=o.candidate_id AND current.version_id=o.version_id AND current.model_hash=o.model_hash AND current.through_issue=o.cutoff_issue WHERE v.state='COMPLETE' AND parent.state NOT IN"+TERMINAL+" AND NOT EXISTS(SELECT 1 FROM "+TABLE+" p WHERE p.version_id=o.version_id) AND NOT EXISTS(SELECT 1 FROM "+REJECT+" x WHERE x.version_id=o.version_id) AND NOT EXISTS(SELECT 1 FROM "+ResearchTaskQueueR967.TABLE+" t WHERE t.kind=? AND t.authority_ref=o.version_id) AND NOT EXISTS(SELECT 1 FROM "+ResearchTaskQueueR967.TABLE+" t JOIN "+RollingLearnerR343.VERSION+" pending ON pending.version_id=t.authority_ref WHERE t.kind=? AND pending.candidate_id=o.candidate_id AND t.status NOT IN('COMPLETED','EXPIRED','FAILED_TERMINAL')) ORDER BY o.created_at,o.version_id LIMIT 1",new String[]{KIND,KIND})){
+                if(!c.moveToFirst())return retireUnstarted(db);
                 ResearchTaskQueueR967.enqueue(db,KIND,c.getString(0),TargetIssueResolver.next(c.getString(1)).targetIssue,c.getString(2),c.getString(3),c.getString(0));return true;
             }
         },false));
     }
+    private static boolean retireUnstarted(SQLiteDatabase db) {
+        String[] obsolete=superseded(db,null);
+        if(obsolete==null)return false;
+        insertSuperseded(db,obsolete,"");return true;
+    }
     /** Supersession applies only before independent formal publication. It does
      * not invalidate a result, transfer samples, or touch an older formal window. */
-    private static String[] superseded(SQLiteDatabase db,String version){
+    static String[] superseded(SQLiteDatabase db,String version){
         String filter=version==null?" AND NOT EXISTS(SELECT 1 FROM "+ResearchTaskQueueR967.TABLE+" t WHERE t.kind='"+KIND+"' AND t.authority_ref=o.version_id)":" AND o.version_id=?";
-        try(Cursor c=db.rawQuery("SELECT o.version_id,o.candidate_id,o.cutoff_issue,o.model_hash,o.receipt_hash,h.version_id,h.through_issue,h.model_hash FROM "+RollingLearnerR343.OFFER+" o JOIN "+RollingLearnerR343.VERSION+" v ON v.version_id=o.version_id AND v.state='COMPLETE' AND v.model_hash=o.model_hash AND v.receipt_hash=o.receipt_hash JOIN "+RollingLearnerR343.HEAD+" h ON h.candidate_id=o.candidate_id JOIN "+RollingLearnerR343.VERSION+" successor ON successor.version_id=h.version_id AND successor.candidate_id=h.candidate_id AND successor.state='COMPLETE' AND successor.model_hash=h.model_hash AND successor.cutoff_issue=h.through_issue WHERE h.version_id<>o.version_id AND h.through_issue>o.cutoff_issue AND NOT EXISTS(SELECT 1 FROM "+TABLE+" p WHERE p.version_id=o.version_id) AND NOT EXISTS(SELECT 1 FROM "+REJECT+" x WHERE x.version_id=o.version_id)"+filter+" ORDER BY o.created_at,o.version_id LIMIT 1",version==null?null:new String[]{version})){
+        try(Cursor c=db.rawQuery("SELECT o.version_id,o.candidate_id,o.cutoff_issue,o.model_hash,o.receipt_hash,h.version_id,h.through_issue,h.model_hash FROM "+RollingLearnerR343.OFFER+" o JOIN "+RollingLearnerR343.VERSION+" v ON v.version_id=o.version_id AND v.state='COMPLETE' AND v.model_hash=o.model_hash AND v.receipt_hash=o.receipt_hash JOIN "+RollingLearnerR343.HEAD+" h ON h.candidate_id=o.candidate_id JOIN "+RollingLearnerR343.VERSION+" successor ON successor.version_id=h.version_id AND successor.candidate_id=h.candidate_id AND successor.state='COMPLETE' AND successor.model_hash=h.model_hash AND successor.cutoff_issue=h.through_issue WHERE h.version_id<>o.version_id AND h.through_issue>o.cutoff_issue AND NOT EXISTS(SELECT 1 FROM "+TABLE+" p WHERE p.version_id=o.version_id) AND NOT EXISTS(SELECT 1 FROM "+REJECT+" x WHERE x.version_id=o.version_id) AND NOT EXISTS(SELECT 1 FROM "+PAGE+" live WHERE live.version_id=o.version_id)"+filter+" ORDER BY o.created_at,o.version_id LIMIT 1",version==null?null:new String[]{version})){
             if(!c.moveToFirst())return null;String[] row=new String[8];for(int i=0;i<row.length;i++)row[i]=c.getString(i);return row;
         }
     }
@@ -171,6 +175,10 @@ public final class RollingFrozenPublisherR343 {
         final String version,candidate,cutoff,astHash,protocolHash,protocol,inputHash,prefix,checkpointHash,modelPayload,modelHash,receipt,receiptHash,ast;
         final String trainFirst,trainLast,validationFirst,validationLast;
         final int trainN,next;final long seed,generation,steps;final byte[] checkpoint,input;
+        String binding(){
+            return RollingReviewR24.identity(version,candidate,cutoff,protocolHash,inputHash,astHash,
+                    modelHash,receiptHash,checkpointHash,prefix,next);
+        }
         Offer(Cursor c){
             version=c.getString(0);candidate=c.getString(1);cutoff=c.getString(2);astHash=c.getString(3);protocolHash=c.getString(4);protocol=c.getString(5);inputHash=c.getString(6);trainN=c.getInt(7);seed=c.getLong(8);next=c.getInt(9);prefix=c.getString(10);checkpoint=c.getBlob(11);checkpointHash=c.getString(12);generation=c.getLong(13);modelPayload=c.getString(14);modelHash=c.getString(15);receipt=c.getString(16);receiptHash=c.getString(17);steps=c.getLong(18);ast=c.getString(19);input=c.getBlob(20);trainFirst=c.getString(21);trainLast=c.getString(22);validationFirst=c.getString(23);validationLast=c.getString(24);
         }
@@ -216,7 +224,26 @@ public final class RollingFrozenPublisherR343 {
     }
     private static final class PagePosition{final int at;final String prefix;PagePosition(int at,String prefix){this.at=at;this.prefix=prefix;}}
     private static boolean verifyPage(DbStore store,ResearchTaskQueueR967.Lease task,Offer v,long endNs){
-        PagePosition position=pagePosition(store.readable(),v);if(position.at==v.next)return false;
+        PagePosition position=pagePosition(store.readable(),v);
+        if(position.at>0&&!RollingReviewR24.check(store.readable(),v.version,task.id,v.binding(),position.at,
+                position.prefix,System.currentTimeMillis())){
+            // A pre-R24 chain is eligible for adoption only after full prefix validation.
+            Boolean adopted=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R343_ROLLING_FREEZE_VERIFY",db->{
+                if(!ResearchTaskQueueR967.owns(db,task))return false;
+                metadataCas(db,v);PagePosition at=pagePosition(db,v);
+                need(at.at==position.at&&at.prefix.equals(position.prefix),"ROLLING_PUBLICATION_PAGE_CAS");
+                try(Cursor c=db.rawQuery("SELECT receipt_hash FROM "+PAGE+" WHERE version_id=? AND end_index=?",
+                        new String[]{v.version,""+at.at})){
+                    need(c.moveToFirst(),"R24_REVIEW_PAGE_MISSING");
+                    RollingReviewR24.advance(db,v.version,v.candidate,v.cutoff,v.binding(),task.id,task.generation,
+                        at.at,at.at,v.next,at.prefix,at.prefix,c.getString(0),System.currentTimeMillis());
+                }
+                return ResearchTaskQueueR967.yield(db,task,task.cursor,"R24_REVIEW_ADOPTED",250);
+            });
+            if(!Boolean.TRUE.equals(adopted))throw new DevelopmentProductionCP12.Wait("WAIT_REVIEW_RECONCILIATION");
+            return true;
+        }
+        if(position.at==v.next)return false;
         int at=position.at;String prefix=position.prefix;
         String trainingTask=ResearchTaskQueueR967.naturalKey(RollingLearnerR343.KIND,v.version,TargetIssueResolver.next(v.cutoff).targetIssue,v.protocolHash);
         try(MemoryBudgetCP4.Lease memory=RuntimeMemoryGuardR811.algorithmModelBudget().acquire(512L<<10);
@@ -233,12 +260,32 @@ public final class RollingFrozenPublisherR343 {
         }
         if(at==position.at){release(store,task,"TIME_BUDGET_EXCEEDED",250);return true;}
         final int next=at;final String after=prefix,receipt=pageHash(v,position.at,next,position.prefix,after);
-        store.coordinatorForResearchR952().runAtomicWrite("R343_ROLLING_FREEZE_VERIFY",db->{
+        final String cursor="ORIGINALS|"+next+'|'+after;
+        Boolean committed;
+        try{
+            committed=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R343_ROLLING_FREEZE_VERIFY",db->{
             need(ResearchTaskQueueR967.owns(db,task),"ROLLING_PUBLICATION_PAGE_LEASE");metadataCas(db,v);
             PagePosition current=pagePosition(db,v);need(current.at==position.at&&current.prefix.equals(position.prefix),"ROLLING_PUBLICATION_PAGE_CAS");
-            db.execSQL("INSERT INTO "+PAGE+" VALUES(?,?,?,?,?,?,?)",new Object[]{v.version,position.at,next,position.prefix,after,receipt,System.currentTimeMillis()});
-            need(ResearchTaskQueueR967.yield(db,task,"ORIGINALS|"+next+'|'+after,"ROLLING_PUBLICATION_ORIGINAL_PAGE",250),"ROLLING_PUBLICATION_PAGE_QUEUE");return true;
-        },false);
+            if(position.at==0){
+                String[] replaced=superseded(db,v.version);
+                if(replaced!=null){
+                    need(ResearchTaskQueueR967.expireDependencyR343(db,task,"SUPERSEDED_UNPUBLISHED",insertSuperseded(db,replaced,task.id)),"ROLLING_PUBLICATION_SUPERSEDE_CAS");
+                    return false;
+                }
+            }
+            long now=System.currentTimeMillis();
+            db.execSQL("INSERT INTO "+PAGE+" VALUES(?,?,?,?,?,?,?)",new Object[]{v.version,position.at,next,position.prefix,after,receipt,now});
+            RollingReviewR24.advance(db,v.version,v.candidate,v.cutoff,v.binding(),task.id,task.generation,
+                    position.at,next,v.next,position.prefix,after,receipt,now);
+            need(ResearchTaskQueueR967.yield(db,task,cursor,"ROLLING_PUBLICATION_ORIGINAL_PAGE",250),"ROLLING_PUBLICATION_PAGE_QUEUE");return true;
+            });
+        }catch(DatabaseCoordinator.WriteRejectedR31 denied){
+            if(receipt.equals(RollingReviewR24.readback(store.readable(),task.id,task.generation,task.inputHash,cursor)))return true;
+            throw denied;
+        }
+        if(Boolean.TRUE.equals(committed)&&!receipt.equals(RollingReviewR24.readback(store.readable(),
+                task.id,task.generation,task.inputHash,cursor)))
+            throw new DevelopmentProductionCP12.Wait("WAIT_REVIEW_RECONCILIATION");
         return true;
     }
     private static final class Prepared implements AutoCloseable {
@@ -311,6 +358,10 @@ public final class RollingFrozenPublisherR343 {
     }
     private static boolean commit(SQLiteDatabase db,ResearchTaskQueueR967.Lease task,Prepared p){
         need(db.inTransaction()&&ResearchTaskQueueR967.owns(db,task),"ROLLING_PUBLICATION_COMMIT_LEASE");Offer v=p.offer;metadataCas(db,v);
+        long replayTime=System.currentTimeMillis();
+        need(RollingReviewR24.check(db,v.version,task.id,v.binding(),v.next,v.prefix,replayTime),"R24_NO_REVIEW");
+        need(pagePosition(db,v).at==v.next,"R24_REVIEW_REPLAY_CAS");
+        RollingReviewR24.replayed(db,v.version,v.binding(),v.modelHash,p.target,replayTime);
         final String current;
         try{current=currentTarget(db);}catch(DevelopmentProductionCP12.Wait waiting){return RollingLearnerR343.waitWithinR343(db,task,waiting.reason);}
         if(!p.target.equals(current)||ResearchEvaluationRunR967.drawn(db,p.target))return RollingLearnerR343.waitWithinR343(db,task,"TARGET_SUPERSEDED");

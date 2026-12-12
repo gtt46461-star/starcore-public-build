@@ -483,11 +483,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8518a194a322b0cccebbefa091c43d5ba9f30fe0f112916e982df57fd20be018",
+      "after_sha256": "f0d03cdf6c8e2c40796266a226d150b6a81b416f6786472057f8758ef314d24b",
       "before_role": "NUMERIC",
       "before_sha256": "754c01343d9fe165c24869495a07190878fb0d4e68012a4ebe92b550423c8382",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbHelper.java",
-      "rationale": "REV24 W06 Separate sealed F23 availability and archived research cohorts, give the original writer drain a turn after migration",
+      "rationale": "REV24 W06 Pin the first verified rolling page through final causal replay and use the R26 schema owner on an existing connection",
       "reviewer": "Codex REV24"
     },
     {
@@ -1311,11 +1311,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "26174ce61b7daf7166793dae09823ab429013aadfe2c52b26f4cd14a5752e2f1",
+      "after_sha256": "610f389ed660bdbd0f984e6032bce306728030c0a56529ed27d9f9e7ac6f5887",
       "before_role": "NUMERIC",
       "before_sha256": "817da0d9e2dddd0926982079046644cd3fd6d8f6dbd3d8d29cd4aa47fa69a1bf",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportDiagnosticEvidenceR64.java",
-      "rationale": "REV24 W06 Separate sealed F23 availability and archived research cohorts, give the original writer drain a turn after migration",
+      "rationale": "REV24 W06 Pin the first verified rolling page through final causal replay and use the R26 schema owner on an existing connection",
       "reviewer": "Codex REV24"
     },
     {
@@ -2823,11 +2823,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "040c028bd83d11f2683d1131661ace2c66a756f79ed9cc90826689823a281d94",
+      "after_sha256": "1c483deb321025dc134b25c43d0e2b29cf8367fdf7b8a4f8f527f24515de2ca0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RollingFrozenPublisherR343.java",
-      "rationale": "REV24 W06 Preserve six owner budgets and observe lease outcomes from committed task, page, recovery and outbox records",
+      "rationale": "REV24 W06 Pin the first verified rolling page through final causal replay and use the R26 schema owner on an existing connection",
       "reviewer": "Codex REV24"
     },
     {
@@ -2837,6 +2837,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java",
       "rationale": "REV24 W06 Bind each rolling obligation to exact settlement and predecessor, with bounded repair, retained input and writer seat checks",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "0e62ab7bf509dac7c098577d2fb9215b84852359b5ed944ab6d13d34e9460f1d",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/RollingReviewR24.java",
+      "rationale": "REV24 W06 Pin the first verified rolling page through final causal replay and use the R26 schema owner on an existing connection",
       "reviewer": "Codex REV24"
     },
     {
@@ -2904,11 +2913,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b1536ce0139c9eb19954bec11429a9382142ed26baaf49b7eca110aec236b6fb",
+      "after_sha256": "305e7634f651e1318fcd7a490a664b55d3143eb6426bfcd7c67904f981ccbdab",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingSliceR24.java",
-      "rationale": "REV24 W06 Preserve six owner budgets and observe lease outcomes from committed task, page, recovery and outbox records",
+      "rationale": "REV24 W06 Pin the first verified rolling page through final causal replay and use the R26 schema owner on an existing connection",
       "reviewer": "Codex REV24"
     },
     {
@@ -6288,11 +6297,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a156fcd483ae1aa215ca69b7510195dcc74899b25a433492af870880054dc268",
+      "after_sha256": "95c8de74721f7f3d57f4d539589f7e60571c34e32909a1d11abb7f1f244a2455",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java",
-      "rationale": "REV24 W06 Register the R31 drain through the runtime migration turn, resolve family dependencies and filter before claiming evolution",
+      "rationale": "REV24 W06 Pin the first verified rolling page through final causal replay and use the R26 schema owner on an existing connection",
       "reviewer": "Codex REV24"
     },
     {
@@ -7205,7 +7214,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "147c8024f9a332b2d1eed75080adf20c0a8cfab06e1dafe0066d247c6f98257a",
+  "current_controlled_roles_sha256": "c9bc304d453b9f0b291a922bc1960987991cd37f833367416b5cb29324f0e513",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -10855,11 +10864,17 @@
       "rationale": "REV24 W06 Separate sealed F23 availability and archived research cohorts, give the original writer drain a turn after migration",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/RollingReviewR24.java",
+      "rationale": "REV24 W06 Pin the first verified rolling page through final causal replay and use the R26 schema owner on an existing connection",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "9d01adb4b3ae7fe3714bc5991c27c238a4ea93c038e4ca4e08eaa54f3f8ff52d",
+  "reviewed_input_provenance_sha256": "4d223d4e3dd0c05e16623b0d5ecb4fc3a5dea80ba22470603ec5a9c66821002b",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

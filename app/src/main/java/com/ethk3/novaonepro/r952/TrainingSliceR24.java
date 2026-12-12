@@ -114,7 +114,9 @@ public final class TrainingSliceR24 {
                 new String[]{v.task,""+v.generation,v.input})){
             if(!c.moveToFirst())return "SUPERSEDED";
             v.after=c.getString(1);v.reason=c.getString(3);
-            v.output=taskOutput(c.getString(0),c.getString(2),v.before,v.after,c.getString(4));
+            String page=RollingFrozenPublisherR343.KIND.equals(v.slot)?
+                RollingReviewR24.readback(db,v.task,v.generation,v.input,v.after):c.getString(4);
+            v.output=taskOutput(c.getString(0),c.getString(2),v.before,v.after,page);
             return c.getString(0);
         }
     }

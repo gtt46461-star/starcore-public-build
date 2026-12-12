@@ -652,7 +652,8 @@ public final class RuntimeCoordinatorR26 implements AutoCloseable {
         DatabaseCoordinator owner=store.coordinatorForResearchR952();
         try(DatabaseCoordinator.StartupRetentionTurnR343 turn=owner.startupRetentionTurnR343()){
             if(!turn.acquire()||RealtimePressureGateR811.hasActiveCriticalWork()||SettlementExecutionGateR819.isActive())return false;
-            return Boolean.TRUE.equals(owner.runRuntimeBaseMigrationR344(db->{
+            return Boolean.TRUE.equals(owner.runAtomicWriteOrThrowF01(
+                    DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.MIGRATION,"R26_RUNTIME_SCHEMA"),db->{
                 SchemaDomainCoordinatorR926.migrateR31Observations(db);
                 SchemaDomainCoordinatorR926.migrateR31WriteProtocol(db);
                 return true;
