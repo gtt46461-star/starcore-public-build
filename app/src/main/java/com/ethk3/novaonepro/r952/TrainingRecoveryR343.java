@@ -4,7 +4,6 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import com.ethk3.novaonepro.*;
 import java.io.IOException;
-import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -142,17 +141,23 @@ public final class TrainingRecoveryR343 {
         }
         CandidateCompilerR952.compile(ast,ast.graphSpec.manifest,specs);
         if(System.nanoTime()+100_000_000L>=deadlineNs)return false;
-        try(TrainingCasCP12.LockedFile file=TrainingCasCP12.open(store.researchInputRootCP11(),row[3],TrainingCasCP12.INPUT_SUFFIX)){
-            need(file.bytes==Long.parseLong(row[15]),"RECOVERY_INPUT_BYTES");
-            try(InputStream stream=file.open();DevelopmentInputCP9.Input input=DevelopmentInputCP9.read(stream,file.bytes,row[3],new DevelopmentInputCP9.Header((String)protocol.get("header")),RuntimeMemoryGuardR811.algorithmModelBudget())){
-                DevelopmentInputCP9.Split split=input.split(ast.graphSpec.manifest.requiredHistory);
-                need(input.rowCount()==Integer.parseInt(row[18])&&split.trainN==Integer.parseInt(row[16])
-                        &&input.issue(split.validationEnd-1).equals(row[17]),"RECOVERY_INPUT_SPLIT");
+        try{
+            TrainingScanR24.Request scan=new TrainingScanR24.Request(row[0],row[3],row[2],Long.parseLong(row[15]),
+                    ast.graphSpec.manifest.requiredHistory,Integer.parseInt(row[16]),protocol);
+            TrainingScanR24.Progress before=TrainingScanR24.load(store.readable(),scan);
+            TrainingScanR24.Progress verified=TrainingScanR24.advance(store,scan,null,deadlineNs);
+            if(!verified.complete())return verified.rows>before.rows;
+            need(verified.rows==Integer.parseInt(row[18])&&verified.prior.equals(row[17]),"RECOVERY_INPUT_SPLIT");
+            try(TrainingCasCP12.LockedFile file=TrainingCasCP12.open(store.researchInputRootCP11(),row[3],TrainingCasCP12.INPUT_SUFFIX)){
+                need(file.bytes==scan.bytes,"RECOVERY_INPUT_BYTES");
+                ResearchWorkBudgetR927.checkpoint();
+                String target=TargetIssueResolver.next(store.getLatestDrawIssue()).targetIssue;
+                need(TargetIssueResolver.isValid(target)&&target.compareTo(row[5])>0,"RECOVERY_TARGET");
+                return Boolean.TRUE.equals(store.coordinatorForResearchR952().runAtomicWrite("R343_TRAIN_INFRA_RECOVERY",db->{
+                    need(verified.hash.equals(TrainingScanR24.load(db,scan).hash),"RECOVERY_SCAN_CAS");
+                    return commit(db,expected,target);
+                },false));
             }
-            ResearchWorkBudgetR927.checkpoint();
-            String target=TargetIssueResolver.next(store.getLatestDrawIssue()).targetIssue;
-            need(TargetIssueResolver.isValid(target)&&target.compareTo(row[5])>0,"RECOVERY_TARGET");
-            return Boolean.TRUE.equals(store.coordinatorForResearchR952().runAtomicWrite("R343_TRAIN_INFRA_RECOVERY",db->commit(db,expected,target),false));
         }catch(IOException missing){
             hold(store,row[0],"WAIT_ORIGINAL_CAS_IO");return false;
         }catch(IllegalArgumentException invalid){

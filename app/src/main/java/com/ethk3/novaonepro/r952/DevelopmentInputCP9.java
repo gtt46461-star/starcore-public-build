@@ -45,6 +45,27 @@ public final class DevelopmentInputCP9 {
   public final int history,trainFirst,trainEnd,embargo,validationFirst,validationEnd,trainN;
   private Split(int n,int required){need(required>=0&&required<=5000,"SCDEV_REQUIRED_HISTORY");history=Math.max(20,required);trainN=Math.min(1200,n-history-121);need(trainN>=300,"WAIT_HISTORY");trainEnd=n-121;trainFirst=trainEnd-trainN;embargo=trainEnd;validationFirst=trainEnd+1;validationEnd=n;need(trainFirst>=history&&validationEnd-validationFirst==120,"SCDEV_SPLIT");}
  }
+ static Split splitR24(int rows,int required){return new Split(rows,required);}
+ static int readHeaderR24(DataInputStream in,long expectedBytes,Header expectedHeader)throws IOException{
+   byte[] magic=new byte[6];in.readFully(magic);need(Arrays.equals(magic,"SCDEV1".getBytes(StandardCharsets.US_ASCII))&&in.readUnsignedShort()==1,"SCDEV_MAGIC");
+   int headerN=in.readInt();need(headerN>0&&headerN<=MAX_HEADER&&headerN<=expectedBytes-48,"SCDEV_HEADER_SIZE");byte[] bytes=new byte[headerN];in.readFully(bytes);String json=new String(bytes,StandardCharsets.UTF_8);need(Arrays.equals(bytes,json.getBytes(StandardCharsets.UTF_8)),"SCDEV_HEADER_UTF8");Header header=new Header(json);need(header.canonical.equals(expectedHeader.canonical),"SCDEV_HEADER_IDENTITY");
+   int n=in.readInt();need(n>=1&&n<=MAX_ROWS&&(long)n*52<=expectedBytes-16-headerN-32,"SCDEV_ROW_COUNT");
+   return n;
+ }
+ static final class FrameR24 {
+  final String issue;final long time;final byte[] numbers;
+  FrameR24(String s,long ms,byte[] ns){issue=s;time=ms;numbers=ns;}
+ }
+ static FrameR24 readFrameR24(DataInputStream in,String previous,long previousTime)throws IOException{
+    int len=in.readUnsignedByte();need(len>0&&len<=32,"SCDEV_ISSUE_LENGTH");byte[] issueBytes=new byte[len];in.readFully(issueBytes);String issue=new String(issueBytes,StandardCharsets.US_ASCII);need(Arrays.equals(issueBytes,issue.getBytes(StandardCharsets.US_ASCII))&&TargetIssueResolver.isValid(issue),"SCDEV_ISSUE");
+    if(!previous.isEmpty())need(TargetIssueResolver.exact(previous,issue).valid,"SCDEV_SEQUENCE_GAP");
+    long time=in.readLong();need(time>previousTime,"SCDEV_DRAW_TIME");
+    byte[] numbers=new byte[10];int seen=0;
+    for(int p=0;p<10;p++){int v=in.readUnsignedByte();need(v>=1&&v<=10&&(seen&(1<<(v-1)))==0,"SCDEV_DRAW_PERMUTATION");seen|=1<<(v-1);numbers[p]=(byte)v;}
+    byte[] rowHash=new byte[32];in.readFully(rowHash);
+    need(MessageDigest.isEqual(rowHash,drawDigest(issue,time,numbers,0)),"SCDEV_DRAW_HASH");
+    return new FrameR24(issue,time,numbers);
+ }
  /** InputStream remains caller-owned. No read-all, JSONObject tree of history or live DB fallback. */
  public static Input read(InputStream source,long expectedBytes,String expectedHash,Header expectedHeader,MemoryBudgetCP4 budget)throws IOException {
   need(source!=null&&expectedHeader!=null&&budget!=null&&expectedBytes>0&&expectedBytes<=MAX_BYTES&&isHash(expectedHash),"SCDEV_READ_CONTRACT");
@@ -55,19 +76,16 @@ public final class DevelopmentInputCP9 {
    // trailing bytes or change the authenticated SCDEV1 representation.
    InputStream buffered=new BufferedInputStream(source,32768);
    HashInput stream=new HashInput(buffered,expectedBytes);DataInputStream in=new DataInputStream(stream);
-   byte[] magic=new byte[6];in.readFully(magic);need(Arrays.equals(magic,"SCDEV1".getBytes(StandardCharsets.US_ASCII))&&in.readUnsignedShort()==1,"SCDEV_MAGIC");
-   int headerN=in.readInt();need(headerN>0&&headerN<=MAX_HEADER&&headerN<=expectedBytes-48,"SCDEV_HEADER_SIZE");byte[] bytes=new byte[headerN];in.readFully(bytes);String json=new String(bytes,StandardCharsets.UTF_8);need(Arrays.equals(bytes,json.getBytes(StandardCharsets.UTF_8)),"SCDEV_HEADER_UTF8");Header header=new Header(json);need(header.canonical.equals(expectedHeader.canonical),"SCDEV_HEADER_IDENTITY");
-   int n=in.readInt();need(n>=1&&n<=MAX_ROWS&&(long)n*52<=expectedBytes-stream.count-32,"SCDEV_ROW_COUNT");
+   int n=readHeaderR24(in,expectedBytes,expectedHeader);
    String[] issues=new String[n];long[] times=new long[n];byte[] numbers=new byte[n*10];
    for(int i=0;i<n;i++) {
-    int len=in.readUnsignedByte();need(len>0&&len<=32,"SCDEV_ISSUE_LENGTH");byte[] issueBytes=new byte[len];in.readFully(issueBytes);String issue=new String(issueBytes,StandardCharsets.US_ASCII);need(Arrays.equals(issueBytes,issue.getBytes(StandardCharsets.US_ASCII))&&TargetIssueResolver.isValid(issue),"SCDEV_ISSUE");
-    if(i>0)need(TargetIssueResolver.exact(issues[i-1],issue).valid,"SCDEV_SEQUENCE_GAP");issues[i]=issue;times[i]=in.readLong();need(times[i]>0&&(i==0||times[i]>times[i-1]),"SCDEV_DRAW_TIME");
-    int seen=0;for(int p=0;p<10;p++){int v=in.readUnsignedByte();need(v>=1&&v<=10&&(seen&(1<<(v-1)))==0,"SCDEV_DRAW_PERMUTATION");seen|=1<<(v-1);numbers[i*10+p]=(byte)v;}
-    byte[] rowHash=new byte[32];in.readFully(rowHash);need(MessageDigest.isEqual(rowHash,drawDigest(issue,times[i],numbers,i*10)),"SCDEV_DRAW_HASH");
+    FrameR24 row=readFrameR24(in,i==0?"":issues[i-1],i==0?0:times[i-1]);
+    issues[i]=row.issue;times[i]=row.time;
+    System.arraycopy(row.numbers,0,numbers,i*10,10);
    }
    byte[] bodyHash=stream.body.digest();stream.hashBody=false;byte[] tail=new byte[32];in.readFully(tail);need(MessageDigest.isEqual(bodyHash,tail),"SCDEV_BODY_HASH");
    need(stream.count==expectedBytes&&buffered.read()==-1,"SCDEV_TRAILING_OR_LENGTH");String actual=hex(stream.all.digest());need(actual.equals(expectedHash),"SCDEV_INPUT_HASH");
-   return new Input(header,actual,expectedBytes,issues,times,numbers,reservation);
+   return new Input(expectedHeader,actual,expectedBytes,issues,times,numbers,reservation);
   }catch(IOException|RuntimeException|Error error){reservation.close();throw error;}
  }
  /** Producer emits the same format and hashes; flush/fsync/atomic rename are caller obligations. */

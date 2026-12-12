@@ -198,7 +198,9 @@ public final class ResearchTrainingHookRegistryR952 {
         }catch(DevelopmentProductionCP12.Wait wait) {
             if(terminalFailureCP12(wait.reason)){quarantineOwnedTaskCP12(store,lease,wait);return true;}
             if(storageHoldCP12(wait.reason)){waitStorageCP12(store,lease,wait.reason);return true;}
-            yieldUnchangedCP12(store,lease,wait.reason,1000);return true;
+            if("WAIT_INPUT_IO".equals(wait.reason)){waitStorageCP12(store,lease,wait.reason);return true;}
+            yieldUnchangedCP12(store,lease,wait.reason,"TRAIN_VERIFY_INPUT_PAGE".equals(wait.reason)?250:1000);
+            return true;
         }catch(RuntimeException bad) {
             if("ALGORITHM_MEMORY_BUDGET".equals(bad.getMessage())){yieldUnchangedCP12(store,lease,"WAIT_RESOURCE",1000);return true;}
             // Infrastructure availability says nothing about candidate quality or input integrity.

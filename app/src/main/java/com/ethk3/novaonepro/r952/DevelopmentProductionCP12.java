@@ -255,20 +255,33 @@ public final class DevelopmentProductionCP12 {
         try(MemoryBudgetCP4.Lease liveGraph=RuntimeMemoryGuardR811.algorithmAtomMatrixBudget().acquire(1L<<20)) {
         TrainingPagesR24.requirePermission(db,lease);
         Protocol p=readProtocol(db,lease);
-        PreparedFeaturePageR77 prepared=takePreparedFeaturesR77(lease,db.getPath());
-        if(prepared!=null){publishPreparedFeaturesR77(store,lease,p,prepared);return null;}
         CandidateAstR952 ast=CandidateAstR952.parse(p.ast);
         verifySeedPlan(p.json,ast,p.trainN,p.seed,false);
         Program program=CandidateCompilerR952.compile(ast,ast.graphSpec.manifest,readSpecs(db,ast));
         long margin=lease.monotonicUntil-TimeSourceR811.monoNowMs()-50L;if(margin<=0)throw new Wait("TASK_LEASE_EXPIRED");
         long end=Math.min(deadlineNs,System.nanoTime()+margin*1000000L);MemoryBudgetCP4 modelBudget=RuntimeMemoryGuardR811.algorithmModelBudget();
-        FeaturePrefix prefix;
-        try(TrainingCasCP12.LockedFile raw=TrainingCasCP12.open(store.researchInputRootCP11(),lease.inputHash,TrainingCasCP12.INPUT_SUFFIX);
-            InputStream stream=raw.open();DevelopmentInputCP9.Input input=DevelopmentInputCP9.read(stream,p.bytes,lease.inputHash,new DevelopmentInputCP9.Header(str(p.json,"header")),modelBudget)) {
+        TrainingScanR24.Request request=new TrainingScanR24.Request(lease.id,lease.inputHash,lease.sequence,p.bytes,
+                program.manifest.requiredHistory,p.trainN,p.json);
+        try{
+            TrainingScanR24.Progress progress=TrainingScanR24.advance(store,request,lease,end);
+            if(!progress.complete())throw new Wait("TRAIN_VERIFY_INPUT_PAGE");
+            need(progress.prior.equals(p.validationLast),"TRAIN_SCANNED_VALIDATION_LAST");
+        }catch(IOException io){throw new Wait("WAIT_INPUT_IO",io);}
+        FeaturePrefix prefix=readPrefix(db,lease,p,p.trainN+120);
+        try(TrainingCasCP12.LockedFile raw=TrainingCasCP12.open(store.researchInputRootCP11(),lease.inputHash,TrainingCasCP12.INPUT_SUFFIX)){
+            need(raw.bytes==p.bytes,"TRAIN_CAS_BYTES_CHANGED");
+            PreparedFeaturePageR77 prepared=takePreparedFeaturesR77(lease,db.getPath());
+            if(prepared!=null){
+                if(prepared.before.next!=prefix.next||!prepared.before.hash.equals(prefix.hash)){
+                    prepared.close();throw new IllegalStateException("TRAIN_PREPARED_PREFIX_CHANGED");
+                }
+                publishPreparedFeaturesR77(store,lease,p,prepared);return null;
+            }
+            // A completely materialized prefix needs the authenticated CAS and
+            // immutable feature rows, not a new parse of already verified labels.
+            if(prefix.next<p.trainN+120)try(InputStream stream=raw.open();DevelopmentInputCP9.Input input=DevelopmentInputCP9.read(stream,p.bytes,lease.inputHash,new DevelopmentInputCP9.Header(str(p.json,"header")),modelBudget)) {
             DevelopmentInputCP9.Split split=input.split(program.manifest.requiredHistory);need(split.trainN==p.trainN&&input.issue(split.validationEnd-1).equals(p.validationLast),"TRAIN_SPLIT_CAS");
             verifySeedRange(p.json,input,split);
-            prefix=readPrefix(db,lease,p,split.trainN+120);
-            if(prefix.next<split.trainN+120){
                 need(prefix.next==0&&lease.cursor.isEmpty()||lease.cursor.equals("FEATURES|"+prefix.next+'|'+prefix.hash),"TRAIN_FEATURE_QUEUE_CURSOR");
                 PreparedFeaturePageR77 page=new PreparedFeaturePageR77(lease,db.getPath(),prefix);
                 boolean handedOff=false;

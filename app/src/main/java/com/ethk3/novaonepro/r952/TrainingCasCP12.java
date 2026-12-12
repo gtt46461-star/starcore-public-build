@@ -31,6 +31,22 @@ public final class TrainingCasCP12 {
         public synchronized void close()throws IOException {if(!closed){closed=true;publication.close();}}
     }
     public static LockedFile open(File root,String hash,String suffix)throws IOException{return new LockedFile(root,hash,suffix);}
+    // A scan page cannot obtain a LockedFile. The consumer must separately
+    // reopen the *complete* content-addressed original before resumption.
+    static TrainingScanR24.Progress scanR24(File root,TrainingScanR24.Request request,
+            TrainingScanR24.Progress before,long deadline)throws IOException{
+        File dir=root.getCanonicalFile();
+        File source=new File(dir,request.input+INPUT_SUFFIX);
+        need(dir.equals(source.getCanonicalFile().getParentFile())&&source.equals(source.getCanonicalFile()),"TRAIN_CAS_PATH");
+        try(PublicationLease live=retain(dir)){
+            if(!source.isFile())throw new FileNotFoundException("TRAIN_CAS_MISSING");
+            need(request.bytes==source.length(),"TRAIN_CAS_EXISTING_SIZE");
+            try(FileInputStream in=new FileInputStream(source)){
+                in.getChannel().position(before.offset);
+                return TrainingScanR24.read(in,request,before,deadline);
+            }
+        }
+    }
     public interface Producer { String write(FileOutputStream output)throws IOException; }
     /** fsync -> digest verification -> same-directory atomic rename -> directory fsync.
      * The publication shared lock is acquired before exposing the resulting file. */

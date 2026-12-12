@@ -383,6 +383,15 @@
       "reviewer": "Codex REV24"
     },
     {
+      "after_role": "NUMERIC",
+      "after_sha256": "da9679cee3c21a9a1adeb1c15a17e2b67805324564de83aecc6eac8d4dff0bfd",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ColdColumnsR24.java",
+      "rationale": "REV24 W06 Page immutable training input verification and coalesce original declarations for pristine training databases only",
+      "reviewer": "Codex REV24"
+    },
+    {
       "after_role": "PRESENTATION",
       "after_sha256": "a62d846cffd9cd3b2b17e6805105b7f1a58c84164cacbb28127d54491db13b0b",
       "before_role": "PRESENTATION",
@@ -447,11 +456,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1c343ebe56c35a6d190b2178ff1110cdb75144cfff2181adfb1d9ffcc9440bd3",
+      "after_sha256": "9ae2ed78a7071aacc68b4b7e19f85ae9025fe319b6685eb04446efd725345680",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W06 Pair immutable CP9 training seeds, restore rolling history selection and wake five learners on verified catalog changes",
+      "rationale": "REV24 W06 Page immutable training input verification and coalesce original declarations for pristine training databases only",
       "reviewer": "Codex REV24"
     },
     {
@@ -474,11 +483,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2d13ab77d573ab6a2f8cb4b76b210d40d760b15170bb53b62a549a26030749fe",
+      "after_sha256": "081c58dafc3c6e168884f1759dc60045a725a1bbb91f0f54e64f3ae09ddbd8f2",
       "before_role": "NUMERIC",
       "before_sha256": "754c01343d9fe165c24869495a07190878fb0d4e68012a4ebe92b550423c8382",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbHelper.java",
-      "rationale": "REV24 W06 Pair immutable CP9 training seeds, restore rolling history selection and wake five learners on verified catalog changes",
+      "rationale": "REV24 W06 Page immutable training input verification and coalesce original declarations for pristine training databases only",
       "reviewer": "Codex REV24"
     },
     {
@@ -2508,11 +2517,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1e7ecdb2ea7cbbda692d934b0d3b6e59a33c301334e18b06c742e405c4e20576",
+      "after_sha256": "fc1aae549ad3544f3bb2a84f6aae6462926326c26ec54f6d724267ffcb474c2f",
+      "before_role": "NUMERIC",
+      "before_sha256": "1a92a86044d3967175aedf279819dbf9c5f7188e1e251e9151974b3791a3a1f8",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentInputCP9.java",
+      "rationale": "REV24 W06 Page immutable training input verification and coalesce original declarations for pristine training databases only",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "957ecaafa119b1064355cb5715af5a6eeccc383e1dff1315121e72b74885bcd7",
       "before_role": "NUMERIC",
       "before_sha256": "47c9431ba3f57a5690891e855079a56b45ec9029ff711733a647f31af4f41f05",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
-      "rationale": "REV24 W06 Pair immutable CP9 training seeds, restore rolling history selection and wake five learners on verified catalog changes",
+      "rationale": "REV24 W06 Page immutable training input verification and coalesce original declarations for pristine training databases only",
       "reviewer": "Codex REV24"
     },
     {
@@ -2742,11 +2760,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a77e1ee1183904a7e8423733806e2b4692a3fdc1c2608ed68db07bf1d0146fa7",
+      "after_sha256": "40d749d16e9c558f7990ba0c8f290fac6f78ccb32fc5c159963bf975acdcd90e",
       "before_role": "NUMERIC",
       "before_sha256": "2c96882963d15d6c8c171977d4b8ac2aee7329a7dafa801043e0e7e961840323",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java",
-      "rationale": "REV24 W06 Reconcile CP12 intents with R31 and original features or model checkpoints before re-entering the optimizer",
+      "rationale": "REV24 W06 Page immutable training input verification and coalesce original declarations for pristine training databases only",
       "reviewer": "Codex REV24"
     },
     {
@@ -2787,6 +2805,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "64b136558bc7c33b664c479cbf3fe813e282991881a9ca36708348b88b11db1c",
+      "before_role": "NUMERIC",
+      "before_sha256": "d2b2dd5b4fdd20cca60a3f048a933724c31846c4d7c426d10c6b0b5da6c3b2b7",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingCasCP12.java",
+      "rationale": "REV24 W06 Page immutable training input verification and coalesce original declarations for pristine training databases only",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "35cdf91ac1e0ca5c6544b8f4cdd75364212e450e4adbee0900f2507c51d6ad54",
       "before_role": "",
       "before_sha256": "",
@@ -2805,11 +2832,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9d54129d07101de620c43e547f5dbfa2463c14d60a5a1eacbd93d99bd0a5d442",
+      "after_sha256": "032a53687f6057f4fe2657136963e2ebdc5524873672bbc3fdca0077afbeac28",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingRecoveryR343.java",
-      "rationale": "REV24 W06 Reconcile CP12 intents with R31 and original features or model checkpoints before re-entering the optimizer",
+      "rationale": "REV24 W06 Page immutable training input verification and coalesce original declarations for pristine training databases only",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "3a4473017c0c8a0a3339b4a125c786224a05828e58c067c02f5cf19720df6ac7",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingScanR24.java",
+      "rationale": "REV24 W06 Page immutable training input verification and coalesce original declarations for pristine training databases only",
       "reviewer": "Codex REV24"
     },
     {
@@ -7070,7 +7106,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "50926bd17479aa6b7907dba80250f87f52c712771804b7a9518549e4aab8c836",
+  "current_controlled_roles_sha256": "035e5bc410623f568a464fed72f5ec4f3c8a02a163ebe241c1389df0c2568390",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -10648,11 +10684,23 @@
       "rationale": "REV24 W06 Pair immutable CP9 training seeds, restore rolling history selection and wake five learners on verified catalog changes",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ColdColumnsR24.java",
+      "rationale": "REV24 W06 Page immutable training input verification and coalesce original declarations for pristine training databases only",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingScanR24.java",
+      "rationale": "REV24 W06 Page immutable training input verification and coalesce original declarations for pristine training databases only",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "59943549ea03afda48ae3f894ba5906b31a9d391ebfcfb5524f080450faa2f4f",
+  "reviewed_input_provenance_sha256": "e89752d658984df0fd1f641b63e2134b5d81fe5dd7cf64dda4a1008ca5767359",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

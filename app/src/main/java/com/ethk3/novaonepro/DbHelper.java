@@ -184,6 +184,7 @@ public final class DbHelper extends SQLiteOpenHelper {
      * repair/default DML. Legacy audits and business callbacks never gain it. */
     private static final ThreadLocal<SQLiteDatabase> COLD_INITIALIZER_R31 = new ThreadLocal<>();
     private static final class SchemaColumnsR94 {
+        ColdColumnsR24 cold;
         final SQLiteDatabase database;
         final Thread owner = Thread.currentThread();
         final java.util.HashMap<String, java.util.HashSet<String>> tables =
@@ -205,7 +206,11 @@ public final class DbHelper extends SQLiteOpenHelper {
 
     @Override
     public void onCreate(SQLiteDatabase db) {
-        ensureSchema(db);
+        // A user_version of zero alone is not proof of an empty file.
+        boolean empty;
+        try(Cursor c=db.rawQuery("SELECT 1 FROM sqlite_master WHERE name NOT GLOB 'sqlite_*'"
+                +" AND name<>'android_metadata' LIMIT 1",null)){empty=!c.moveToFirst()&&db.getVersion()==0;}
+        ensureSchema(db,empty);
         V49Repository.ensure(db);
         requireV50Migration(db);
         V51Repository.ensure(db);
@@ -383,7 +388,9 @@ public final class DbHelper extends SQLiteOpenHelper {
         openedChecked = true;
     }
 
-    private void ensureSchema(SQLiteDatabase db) {
+    private void ensureSchema(SQLiteDatabase db) { ensureSchema(db,false); }
+
+    private void ensureSchema(SQLiteDatabase db,boolean pristine) {
         if (db == null) {
             return;
         }
@@ -395,6 +402,18 @@ public final class DbHelper extends SQLiteOpenHelper {
         final SchemaColumnsR94 previousColumnsR94 = schemaColumnsR94;
         try {
             schemaColumnsR94 = new SchemaColumnsR94(db);
+            if(pristine){
+                // Declaration pass over the very same bodies. No SQL, repair
+                // or defaults execute here. The regular pass below still runs
+                // every migration guard and all original postconditions.
+                ColdColumnsR24 plan=new ColdColumnsR24();
+                schemaColumnsR94.cold=plan;
+                try {
+                    createBaseTables(db);
+                    migrateColumns(db);
+                    ensureLinkModificationV2Schema(db);
+                } finally { plan.collecting=false; }
+            }
             createBaseTables(db);
             migrateColumns(db);
             ensureLinkModificationV2Schema(db);
@@ -843,7 +862,16 @@ public final class DbHelper extends SQLiteOpenHelper {
         addColumn(db, TABLE_SERVICE_RECOVERY_EVENT_V20, "version TEXT");
     }
 
+    private ColdColumnsR24 coldPlanR24(SQLiteDatabase db){
+        SchemaColumnsR94 s=schemaColumnsR94;
+        return s!=null&&s.cold!=null&&s.database==db&&s.owner==Thread.currentThread()?s.cold:null;
+    }
     private void createBase(SQLiteDatabase db, String table, String body) {
+        ColdColumnsR24 plan=coldPlanR24(db);
+        if(plan!=null){
+            if(plan.collecting)return;
+            body=plan.expand(table,body);
+        }
         execQuiet(db, "CREATE TABLE IF NOT EXISTS " + table + " (" + body + ")");
     }
 
@@ -6766,6 +6794,8 @@ public final class DbHelper extends SQLiteOpenHelper {
             return;
         }
 
+        ColdColumnsR24 plan=coldPlanR24(db);
+        if(plan!=null&&plan.collecting){plan.add(table,columnName,columnSql);return;}
         if (columnExists(db, table, columnName)) {
             return;
         }
@@ -6846,6 +6876,8 @@ public final class DbHelper extends SQLiteOpenHelper {
     }
 
     private void execQuiet(SQLiteDatabase db, String sql) {
+        ColdColumnsR24 plan=coldPlanR24(db);
+        if(plan!=null&&plan.collecting)return;
         LegacyDdlR31.check();
         String kind=sql.trim().toUpperCase(java.util.Locale.ROOT);
         if(kind.startsWith("CREATE ")||kind.startsWith("ALTER ")||kind.startsWith("DROP ")) {
@@ -7321,6 +7353,7 @@ public final class DbHelper extends SQLiteOpenHelper {
         com.ethk3.novaonepro.r952.PostQueueR24.install(db);
         com.ethk3.novaonepro.r952.TrainingPagesR24.install(db);
         com.ethk3.novaonepro.r952.FamilyWakeR24.install(db);
+        com.ethk3.novaonepro.r952.TrainingScanR24.install(db);
         db.execSQL("UPDATE " + TABLE_DRAWS + " SET first_seen_at=CASE WHEN fetch_time>0 THEN fetch_time WHEN open_time>0 THEN open_time ELSE ? END WHERE first_seen_at<=0",
                 new Object[] {Long.valueOf(System.currentTimeMillis())});
         db.execSQL("CREATE INDEX IF NOT EXISTS idx_draws_issue_id_r815 ON " + TABLE_DRAWS + "(issue DESC,_id DESC)");
