@@ -186,8 +186,11 @@ public final class ResearchLearningContinuityR912 {
         if(!exists(db,com.ethk3.novaonepro.r952.AtomCatalogImportCP12.TABLE))return false;
         if(!com.ethk3.novaonepro.r952.AtomCatalogImportCP12.completeCP12(db))return true;
         if(exists(db,"research_molecule_import_cp12")&&!com.ethk3.novaonepro.r952.ModernSeedFactoryCP12.completeCP12(db))return true;
-        if(exists(db,com.ethk3.novaonepro.r952.ModernFamilyFactoryCP12.CURSOR))
-            return com.ethk3.novaonepro.r952.ModernFamilyFactoryCP12.hasOpenVariantsR342(db);
+        if(exists(db,com.ethk3.novaonepro.r952.ModernFamilyFactoryCP12.CURSOR)){
+            if(com.ethk3.novaonepro.r952.ModernFamilyFactoryCP12.hasOpenVariantsR342(db))return true;
+            if(exists(db,"research_molecule_import_cp12"))
+                return com.ethk3.novaonepro.r952.RuleStreamR24.afterFoundation(db);
+        }
         return false;
     }
     /** Only the immutable catalog bootstrap gets the faster retry. Teacher WAIT,

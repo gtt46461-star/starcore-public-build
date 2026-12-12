@@ -780,11 +780,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "873c620a02d9c3265876a0e11ad98e0093d48f90447a805a14210cd6d8fe51db",
+      "after_sha256": "7fbe8b3683343e30eed52a1225e488ab7a1cd8c84a9307344b7e36a9f868ae7b",
       "before_role": "NUMERIC",
       "before_sha256": "dbe843cd339f8f5bf345746530e0e37bbd433a75a9602ceb55c54777181f9e01",
       "path": "app/src/main/java/com/ethk3/novaonepro/HistoricalGenomeImportR967.java",
-      "rationale": "REV24 W06 Separate sealed F23 availability and archived research cohorts, give the original writer drain a turn after migration",
+      "rationale": "REV24 W06 Reopen the import owner for ready recipe pairs after the final foundation variant without spinning on full or waiting seats",
       "reviewer": "Codex REV24"
     },
     {
@@ -1617,11 +1617,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "00ae5864e7f235bf0034d52e9aa785f6288ce6ad0b36978e44cdb4a26dc83ae7",
+      "after_sha256": "1b7b04cb211ecf8228c16a65ebc324bd5436b7dad88bc948863512f4fe7e68eb",
       "before_role": "NUMERIC",
       "before_sha256": "a5798f5119e48eae96eec9f690857eaabbb74f1b7ef413f086a2e68c85505692",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchLearningContinuityR912.java",
-      "rationale": "REV24 W06 Remove five unsupported bridge invocations and attach the typed R958 frozen profile to a single replay-safe CP12 feedback writer",
+      "rationale": "REV24 W06 Reopen the import owner for ready recipe pairs after the final foundation variant without spinning on full or waiting seats",
       "reviewer": "Codex REV24"
     },
     {
@@ -2958,11 +2958,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9bd0a164ddcd72b2a218496febc7bf0a5440cd9f87ef7aa9464fa0a638535f9c",
+      "after_sha256": "70e8b2b5de9b62b3dc5d36f9e77d24ba4538ad6a5443ad9d56bc11e03b140fbb",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RuleStreamR24.java",
-      "rationale": "REV24 W06 Route append-only verified molecule pairs through the import wheel and Director under bounded leases and fresh training obligations",
+      "rationale": "REV24 W06 Reopen the import owner for ready recipe pairs after the final foundation variant without spinning on full or waiting seats",
       "reviewer": "Codex REV24"
     },
     {
@@ -11033,7 +11033,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "765a93af62e763aba9465194bbd8cde734275e305beee2889ca0bb741b3b3f07",
+  "reviewed_input_provenance_sha256": "eafc07a70b28a99a321dade44b8db75ff5b60ac1528dfb2e6943eb92dea0ce28",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

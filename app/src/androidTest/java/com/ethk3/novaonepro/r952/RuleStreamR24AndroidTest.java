@@ -95,6 +95,33 @@ public final class RuleStreamR24AndroidTest {
             });
         }finally{SQLiteDatabase.deleteDatabase(f);}
     }
+    @Test public void exhaustedFoundationStillSeesNewRulesAndExpiredSeats()throws Exception{
+        File f=file();long mono=TimeSourceR811.monoNowMs(),now=System.currentTimeMillis();
+        String boot=com.ethk3.novaonepro.strategyv2.IssueTimelineWriterR30.bootId();
+        try(SQLiteDatabase db=open(f)){
+            tx(db,()->{
+                setupDatabase(db);
+                db.execSQL("UPDATE "+WHEEL+" SET revision=?",new Object[]{RECIPES.length});
+                assertFalse(ready(db,0,now,mono,boot));
+                for(int i=1;i<=2;i++)db.execSQL("INSERT INTO "+SEEDS+" VALUES(?,?,?,?,?,?,'VALIDATED')",
+                        new Object[]{sha("sched"+i),"s"+i,1,"control",REVISION,sha("source"+i)});
+                assertTrue(ready(db,2,now,mono,boot));
+                assertEquals(2,appendPage(db,2,Long.MAX_VALUE));
+                assertFalse(ready(db,2,now,mono,boot));
+                appendRule(db,new RuleProgramR24(RECIPES[1]),now);
+                assertTrue(ready(db,2,now,mono,boot));
+                assertNotNull(enqueue(db,now));assertNull(enqueue(db,now));
+                Ticket ticket=claim(db,now,mono);assertNotNull(ticket);
+                assertFalse(ready(db,2,now,mono,boot));
+                assertTrue(ready(db,2,now,mono+LEASE_MS,boot));
+                release(db,ticket,"WAIT","DEPENDENCY",null,now,5000);
+                assertFalse(ready(db,2,now+4999,mono+10,boot));
+                assertTrue(ready(db,2,now+5000,mono+20,boot));
+                appendRule(db,new RuleProgramR24(RECIPES[0]),now);
+                assertTrue(ready(db,2,now,mono+30,boot));
+            });
+        }finally{SQLiteDatabase.deleteDatabase(f);}
+    }
     @Test public void fortiethLeaseDoesNotRemoveFortyFirstIdentity()throws Exception{
         File f=file();long mono=TimeSourceR811.monoNowMs(),now=System.currentTimeMillis();
         RuleProgramR24 p=new RuleProgramR24(RECIPES[0]),q=new RuleProgramR24(RECIPES[1]);

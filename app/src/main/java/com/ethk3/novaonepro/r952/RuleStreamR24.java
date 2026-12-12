@@ -47,6 +47,39 @@ public final class RuleStreamR24 {
         db.execSQL("CREATE TRIGGER IF NOT EXISTS r24_rule_bound BEFORE UPDATE OF ast,ast_hash,source_issue,action_id ON "
                 +WORK+" WHEN OLD.action_id IS NOT NULL BEGIN SELECT RAISE(ABORT,'R24_RULE_BOUND'); END");
     }
+    /** Keep lane 13 eligible beyond the finite foundation cursor. Never use
+     * existence of a delayed work item as evidence of runnable work. */
+    public static boolean afterFoundation(SQLiteDatabase db){
+        try(Cursor c=db.rawQuery("SELECT count(*) FROM sqlite_master WHERE type='table' AND name IN(?,?,?,?)",
+                new String[]{WHEEL,WORK,SOURCE,ResearchTaskQueueR967.TABLE})){
+            if(!c.moveToFirst()||c.getInt(0)!=4)return false;
+        }
+        if(!ResearchDirectorR952.trainingQueueHasCapacityR65(db))return false;
+        return ready(db,ModernSeedFactoryCP12.TOTAL,System.currentTimeMillis(),
+                TimeSourceR811.monoNowMs(),IssueTimelineWriterR30.bootId());
+    }
+    static boolean ready(SQLiteDatabase db,int verified,long wall,long mono,String boot){
+        if(verified<=0)return false;
+        if(number(db,"SELECT coalesce(max(entry),0) FROM "+INDEX)<verified
+                ||number(db,"SELECT revision FROM "+WHEEL+" WHERE singleton=1")<RECIPES.length)return true;
+        int active=0;
+        try(Cursor c=db.rawQuery("SELECT boot,until_mono,observer,coalesce(observed,-1) FROM "+WORK+
+                " WHERE state='BUILDING' LIMIT "+SEATS,null)){
+            while(c.moveToNext()){
+                if(!"HELD".equals(LeaseClockR24.decision(c.getString(0),boot,c.getLong(1),
+                        c.getString(2),c.getLong(3),mono,LEASE_MS)))return true;
+                active++;
+            }
+        }
+        if(active>=SEATS)return false;
+        try(Cursor c=db.rawQuery("SELECT 1 FROM "+WORK+" WHERE state IN('WAIT','QUEUED') AND available<=? LIMIT 1",
+                new String[]{""+wall})){if(c.moveToFirst())return true;}
+        if(number(db,"SELECT count(*) FROM "+WORK+" WHERE state IN('WAIT','BUILDING','QUEUED')")>=2*SEATS)return false;
+        try(Cursor c=db.rawQuery("SELECT 1 FROM "+STREAM+" s WHERE cursor<(SELECT coalesce(max(ordinal),0)"
+                +"*(coalesce(max(ordinal),0)-1) FROM "+INDEX+" i WHERE i.position=s.position) LIMIT 1",null)){
+            return c.moveToFirst();
+        }
+    }
     static long number(SQLiteDatabase db,String sql){
         try(Cursor c=db.rawQuery(sql,null)){require(c.moveToFirst(),"R24_RULE_SCAN");return c.getLong(0);}
     }
