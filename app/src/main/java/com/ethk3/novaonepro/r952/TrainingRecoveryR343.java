@@ -75,6 +75,7 @@ public final class TrainingRecoveryR343 {
             }
         }
         if(row==null)return false;
+        TrainingSliceR24.recovery(row[0]);
         try{return verifyAndResume(store,row,deadlineNs);}
         catch(IllegalArgumentException invalid){hold(store,row[0],"ORIGINAL_INPUT_INVALID:"+invalid.getMessage());return false;}
         catch(IllegalStateException invalid){

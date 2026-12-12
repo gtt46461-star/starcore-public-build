@@ -102,6 +102,8 @@ public final class RollingFrozenPublisherR343 {
         if(task==null){
             try{return planOne(store);}catch(ResearchTaskQueueR967.Capacity|DevelopmentProductionCP12.Wait waiting){return false;}
         }
+        TrainingSliceR24.claimed(task);
+        if(!TrainingSliceR24.admittedWorkLeft()){release(store,task,"REALTIME_PRIORITY",250);return true;}
         try{
             if(retireSuperseded(store,task))return true;
             try(MemoryBudgetCP4.Lease metadata=RuntimeMemoryGuardR811.algorithmModelBudget().acquire(metadataBytes(store.readable(),task))){

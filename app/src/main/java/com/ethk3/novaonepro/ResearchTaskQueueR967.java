@@ -208,6 +208,14 @@ public final class ResearchTaskQueueR967 {
             +" AND r.protocol_hash=t.stream_seq AND r.protocol_hash=e.stream_seq"
             +" AND r.input_hash=t.input_hash AND r.input_hash=e.input_hash)))";
     }
+    /** After-visit SQL-ready set for a worker, outside the admission transaction.
+     * Stale local owners become ready through the normal token reaper at claim. */
+    public static long[] readyR24(SQLiteDatabase db,String kind,long now){
+        try(Cursor c=db.rawQuery("SELECT count(*),min(t.created_at) FROM "+TABLE+" t WHERE "+readyPredicate(),readyArgsCP4(kind,now))){
+            if(!c.moveToFirst())throw new IllegalStateException("R24_READY_QUERY_MISSING");
+            return new long[]{c.getLong(0),c.isNull(1)?0:Math.max(0,now-c.getLong(1))};
+        }
+    }
     public static boolean hasReady(SQLiteDatabase db,String kind,long now) {
         try(Cursor c=db.rawQuery("SELECT 1 FROM "+TABLE+" t WHERE "+readyPredicate()+" LIMIT 1",readyArgsCP4(kind,now))) {return c.moveToFirst()||hasExpiredOwnedCP4(db,kind); }
     }

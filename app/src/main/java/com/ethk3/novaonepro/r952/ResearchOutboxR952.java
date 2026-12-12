@@ -29,6 +29,17 @@ public final class ResearchOutboxR952 {
         db.execSQL("INSERT INTO r952_research_outbox(delivery_hash,target_issue,candidate_id,settlement_hash,label_hash,model_input_hash,event_type,state,attempt_count,lease_until,last_error,created_at,updated_at) VALUES(?,?,?,?,?,?,'STRICT_FUTURE_LABEL','PENDING',0,0,'',?,?)",new Object[]{delivery,target,candidate,settlement,label,modelInput,now,now});
         return delivery;
     }
+    static long[] pendingR24(SQLiteDatabase db,long now){
+        try(Cursor c=db.rawQuery("SELECT count(*),min(o.created_at) FROM r952_research_outbox o WHERE "
+                +"(o.state='PENDING' OR (o.state='RETRYABLE_FAILED' AND (o.lease_until<=? OR o.lease_until>?))"
+                +" OR (o.state='RUNNING' AND o.lease_owner<>?)) AND NOT EXISTS"
+                +"(SELECT 1 FROM r952_research_outbox earlier WHERE earlier.candidate_id=o.candidate_id"
+                +" AND earlier.target_issue<o.target_issue AND earlier.state NOT IN ('COMPLETED','DEPENDENCY_RETIRED'))",
+                new String[]{Long.toString(now),Long.toString(now+60000L),PROCESS})){
+            if(!c.moveToFirst())throw new IllegalStateException("R24_OUTBOX_QUERY_MISSING");
+            return new long[]{c.getLong(0),c.isNull(1)?0:Math.max(0,now-c.getLong(1))};
+        }
+    }
     static Event claim(SQLiteDatabase db,long now) {
         if(!db.inTransaction())throw new IllegalStateException("R967_OUTBOX_TRANSACTION_REQUIRED");
         reapExpiredOwned(db,now);
@@ -95,6 +106,7 @@ public final class ResearchOutboxR952 {
             public Event call(SQLiteDatabase db){ResearchMigrationRegistryR952.ensure(db);long now=System.currentTimeMillis();LegacyTrainingStreamMigrationR971.retireBatch(db,32,now);return claim(db,now);}
         },null);
         if(claimed==null)return false;
+        TrainingSliceR24.legacy(claimed);
         final RuntimeException[] failure=new RuntimeException[1];
         try {
             ResearchWorkBudgetR927.checkpoint();

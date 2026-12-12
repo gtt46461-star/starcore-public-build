@@ -94,6 +94,8 @@ public final class RollingLearnerR343 {
             if(planOne(store,deadlineNs))return true;
             return Boolean.TRUE.equals(store.coordinatorForResearchR952().runAtomicWrite("R343_ROLLING_CLEANUP",RollingLearnerR343::cleanup,false));
         }
+        TrainingSliceR24.claimed(lease);
+        if(!TrainingSliceR24.admittedWorkLeft()){release(store,lease,"REALTIME_PRIORITY",250);return true;}
         try(MemoryBudgetCP4.Lease metadata=RuntimeMemoryGuardR811.algorithmModelBudget().acquire(DevelopmentTrainerCP9.MAX_CHECKPOINT+(128L<<10))){
             return trainSlice(store,lease,deadlineNs);
         }

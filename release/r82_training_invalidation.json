@@ -456,11 +456,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1776604264d43af993c26ba336f4de3475b423df0a8d720b93ad766a5e3e37d5",
+      "after_sha256": "7f6d3e33772410f98050691a788155bf39e1ec25c3702beb62983ead25e747c2",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W06 Persist the original predraw tensor and source time, settle the distinct neural outputs, and resume the oldest registered obligation",
+      "rationale": "REV24 W06 Preserve six owner budgets and observe lease outcomes from committed task, page, recovery and outbox records",
       "reviewer": "Codex REV24"
     },
     {
@@ -483,11 +483,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a398b98b1d3c6208edfa5de1a279fd775d057aac13f8d390ca66d5be2d263851",
+      "after_sha256": "78400c7fa1d777e3616cd40be03662e38042d7301c42cb905f9b0dc867002cbb",
       "before_role": "NUMERIC",
       "before_sha256": "754c01343d9fe165c24869495a07190878fb0d4e68012a4ebe92b550423c8382",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbHelper.java",
-      "rationale": "REV24 W06 Persist the original predraw tensor and source time, settle the distinct neural outputs, and resume the oldest registered obligation",
+      "rationale": "REV24 W06 Preserve six owner budgets and observe lease outcomes from committed task, page, recovery and outbox records",
       "reviewer": "Codex REV24"
     },
     {
@@ -1284,11 +1284,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f99be3078b2ae8aa260345e66e8c15557018fa62b0a3c7ce913f4c9e78e67ef7",
+      "after_sha256": "941a103ad66ff208454a484b2b5fa3405761bb58a782ef6833800321f2125054",
       "before_role": "NUMERIC",
       "before_sha256": "817da0d9e2dddd0926982079046644cd3fd6d8f6dbd3d8d29cd4aa47fa69a1bf",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportDiagnosticEvidenceR64.java",
-      "rationale": "REV24 W06 Persist the original predraw tensor and source time, settle the distinct neural outputs, and resume the oldest registered obligation",
+      "rationale": "REV24 W06 Preserve six owner budgets and observe lease outcomes from committed task, page, recovery and outbox records",
       "reviewer": "Codex REV24"
     },
     {
@@ -1680,12 +1680,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "864ccc38ef314c2f28177239d6ad7070825aa3ddf3f19bf42d3d2746ef1995ca",
+      "after_sha256": "6d15f85a2a9e1828545c68fbc436e645457d18b950f5b800785f2f452b8df597",
       "before_role": "NUMERIC",
       "before_sha256": "4cc9ee4d2d9c09096528ebf54691e0f1af01a0fd01c81593272ff120347ed31a",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchTaskQueueR967.java",
-      "rationale": "Original task queue separates infrastructure retry from deterministic failure and publishes qualified frozen evaluation successors only through existing typed transactions.",
-      "reviewer": "STARCORE R34.3-173 exact PATCHSET review"
+      "rationale": "REV24 W06 Preserve six owner budgets and observe lease outcomes from committed task, page, recovery and outbox records",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "PRESENTATION",
@@ -2741,6 +2741,15 @@
       "reviewer": "STARCORE R34.3-173 construction correction R343-026"
     },
     {
+      "after_role": "NUMERIC",
+      "after_sha256": "e6bfa4de440a5837f8de7d412c265edda3c61511eb6afd4ec053123cff5c3e96",
+      "before_role": "NUMERIC",
+      "before_sha256": "e77f7eab213185d81eca4fb50d5f3588f81401ff7132d41511a6e636c33b5995",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchOutboxR952.java",
+      "rationale": "REV24 W06 Preserve six owner budgets and observe lease outcomes from committed task, page, recovery and outbox records",
+      "reviewer": "Codex REV24"
+    },
+    {
       "after_role": "PRESENTATION",
       "after_sha256": "530d678f289ce8a7834169419a74a9da15e6e5b8afa0c8ab71b242abd0945199",
       "before_role": "PRESENTATION",
@@ -2760,11 +2769,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "40d749d16e9c558f7990ba0c8f290fac6f78ccb32fc5c159963bf975acdcd90e",
+      "after_sha256": "b4fd5f8a693084a08e9d86ba1a663d21761ed9ece231c67b6d365246dbaf881a",
       "before_role": "NUMERIC",
       "before_sha256": "2c96882963d15d6c8c171977d4b8ac2aee7329a7dafa801043e0e7e961840323",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java",
-      "rationale": "REV24 W06 Page immutable training input verification and coalesce original declarations for pristine training databases only",
+      "rationale": "REV24 W06 Preserve six owner budgets and observe lease outcomes from committed task, page, recovery and outbox records",
       "reviewer": "Codex REV24"
     },
     {
@@ -2778,20 +2787,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8a0702d708c6bca3740649bcec1c95553aeb860907978c60eab1fd8cef53cff0",
+      "after_sha256": "040c028bd83d11f2683d1131661ace2c66a756f79ed9cc90826689823a281d94",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RollingFrozenPublisherR343.java",
-      "rationale": "REV24 W06 Pair immutable CP9 training seeds, restore rolling history selection and wake five learners on verified catalog changes",
+      "rationale": "REV24 W06 Preserve six owner budgets and observe lease outcomes from committed task, page, recovery and outbox records",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "01f0e274945ab672909017790dc96c04171ba4da2df776486ccfe16a5b44a14f",
+      "after_sha256": "94c0b4e7f129f7f6514eacbba46c6ee8dd27647cc0ce394d23b18c9b12a9eed1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java",
-      "rationale": "REV24 W06 Pair immutable CP9 training seeds, restore rolling history selection and wake five learners on verified catalog changes",
+      "rationale": "REV24 W06 Preserve six owner budgets and observe lease outcomes from committed task, page, recovery and outbox records",
       "reviewer": "Codex REV24"
     },
     {
@@ -2832,11 +2841,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "032a53687f6057f4fe2657136963e2ebdc5524873672bbc3fdca0077afbeac28",
+      "after_sha256": "b498db7b6c32703e35b5ae2193250cead347541d70e33252b25460025ee5c698",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingRecoveryR343.java",
-      "rationale": "REV24 W06 Page immutable training input verification and coalesce original declarations for pristine training databases only",
+      "rationale": "REV24 W06 Preserve six owner budgets and observe lease outcomes from committed task, page, recovery and outbox records",
       "reviewer": "Codex REV24"
     },
     {
@@ -2846,6 +2855,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingScanR24.java",
       "rationale": "REV24 W06 Page immutable training input verification and coalesce original declarations for pristine training databases only",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "b1536ce0139c9eb19954bec11429a9382142ed26baaf49b7eca110aec236b6fb",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingSliceR24.java",
+      "rationale": "REV24 W06 Preserve six owner budgets and observe lease outcomes from committed task, page, recovery and outbox records",
       "reviewer": "Codex REV24"
     },
     {
@@ -7142,7 +7160,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "202369df1c342a6d882f794605060720035e946544329147c7b31710c8685faf",
+  "current_controlled_roles_sha256": "a9164bb0023dc408e919fa0424c696e8ce4209ab0200001c5fa824ce35c47a53",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -10756,11 +10774,17 @@
       "rationale": "REV24 W06 Persist the original predraw tensor and source time, settle the distinct neural outputs, and resume the oldest registered obligation",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingSliceR24.java",
+      "rationale": "REV24 W06 Preserve six owner budgets and observe lease outcomes from committed task, page, recovery and outbox records",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "2afd966e3d6f91aece228d3c018ac70d2e8d16cc37d4a9980cca9c0cd1fff040",
+  "reviewed_input_provenance_sha256": "d71fbc8ee5820afbc763b1c5906c614516e08e23859846e8d4141738973219de",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

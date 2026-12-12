@@ -149,9 +149,14 @@ public final class ResearchTrainingHookRegistryR952 {
         // every pass can exhaust the runway before an already queued task is claimed.
         for(int turn=0;turn<12&&System.nanoTime()+50_000_000L<endNs;turn++){
             com.ethk3.novaonepro.ResearchWorkBudgetR927.checkpoint();
-            String kind=advanceTrainingSlotCP11(store,endNs);if(kind==null)return advanced;
-            if(drainTrainingKindR65(store,kind,endNs)){advanced=true;empty=0;}
-            else if(++empty>=TRAINING_SLOTS.length)break;
+            TrainingSliceR24.Visit visit=TrainingSliceR24.start(endNs);
+            boolean worked=false;
+            try{
+                String kind=advanceTrainingSlotCP11(store,endNs,visit);if(kind==null)return advanced;
+                worked=drainTrainingKindR65(store,kind,endNs);
+                if(worked){advanced=true;empty=0;}
+                else if(++empty>=TRAINING_SLOTS.length)break;
+            }finally{TrainingSliceR24.finish(store,visit,worked);}
         }
         return advanced;
     }
@@ -169,7 +174,11 @@ public final class ResearchTrainingHookRegistryR952 {
                 :store.coordinatorForResearchR952().runAtomicWrite("CP12_CLAIM_"+kind,
                     db->com.ethk3.novaonepro.ResearchTaskQueueR967.claim(db,kind,System.currentTimeMillis()),null);
         if(lease==null)return false;
+        TrainingSliceR24.claimed(lease);
         try {
+            if(!TrainingSliceR24.admittedWorkLeft()){
+                yieldUnchangedCP12(store,lease,"REALTIME_PRIORITY",250);return true;
+            }
             if("TRAIN_CANDIDATE".equals(kind)) {
                 if(!TrainingPagesR24.beforePrepare(store,lease))return true;
                 DevelopmentBatchCP11 batch=prepareCandidateBatchCP11(store,lease,endNs);
@@ -257,7 +266,7 @@ public final class ResearchTrainingHookRegistryR952 {
     private static final String[] TRAINING_SLOTS={"LEGACY_OUTBOX","TRAIN_CANDIDATE","FREEZE_CANDIDATE",
             RollingLearnerR343.KIND,RollingFrozenPublisherR343.KIND,"INFRASTRUCTURE_RECOVERY"};
 
-    private static String advanceTrainingSlotCP11(com.ethk3.novaonepro.DbStore store,long endNs) {
+    private static String advanceTrainingSlotCP11(com.ethk3.novaonepro.DbStore store,long endNs,TrainingSliceR24.Visit visit) {
         return store.coordinatorForResearchR952().runAtomicWrite("CP12_TRAIN_SUBSLOT",db->{
             int selected=0;try(android.database.Cursor c=db.rawQuery("SELECT state_value FROM app_state WHERE state_key='cp11_training_subslot'",null)) {
                 if(c.moveToFirst())try{selected=Integer.parseInt(c.getString(0));}catch(NumberFormatException ignored){}
@@ -267,9 +276,11 @@ public final class ResearchTrainingHookRegistryR952 {
             // Otherwise LEGACY_OUTBOX can repeatedly consume the full slice, while
             // TRAIN_CANDIDATE is advanced past before decoding its pinned input.
             // This is admission only: no numerical/evidence or lease state changes.
-            long minimumNs=selected==0?125_000_000L:250_000_000L;
+            long minimumNs=TrainingSliceR24.minimum(selected)*1_000_000L;
             long remainingMs=Math.max(0L,Math.min((endNs-System.nanoTime())/1_000_000L,
                     com.ethk3.novaonepro.ResearchWorkBudgetR927.remainingMs()));
+            TrainingSliceR24.admission(db,visit,TRAINING_SLOTS[selected],remainingMs,
+                    TrainingSliceR24.minimum(selected),System.currentTimeMillis());
             if(remainingMs<minimumNs/1_000_000L){
                 if("TRAIN_CANDIDATE".equals(TRAINING_SLOTS[selected])){
                     Map<String,Object> refusal=new LinkedHashMap<>();
@@ -284,7 +295,7 @@ public final class ResearchTrainingHookRegistryR952 {
                 }
                 return null;
             }
-            db.execSQL("INSERT OR REPLACE INTO app_state(state_key,state_value,updated_at) VALUES('cp11_training_subslot',?,?)",new Object[]{Integer.toString((selected+1)%TRAINING_SLOTS.length),System.currentTimeMillis()});
+            db.execSQL("INSERT OR REPLACE INTO app_state(state_key,state_value,updated_at) VALUES('cp11_training_subslot',?,?)",new Object[]{Integer.toString(TrainingSliceR24.next(selected,remainingMs)),System.currentTimeMillis()});
             return TRAINING_SLOTS[selected];
         },null);
     }
