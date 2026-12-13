@@ -102,6 +102,34 @@ public final class FamilyReviewR24AndroidTest {
             }
         }finally{SQLiteDatabase.deleteDatabase(f);}
     }
+    @Test public void servicePressurePrecedesRefusalAndBacklogReopensWithoutExtraCapacity()throws Exception{
+        File f=file();
+        try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(f,null)){
+            init(db);Case x=new Case("F04");Sample a=x.freeze();
+            assertTrue(a.state.length<MAX_PAYLOAD/INFLIGHT);
+            for(int i=0;i<=INFLIGHT;i++){
+                FamilyReviewR24.Queue q=new FamilyReviewR24.Queue(db);
+                assertEquals(i,q.count);assertEquals((long)i*a.state.length,q.bytes);
+                assertEquals(i>=INFLIGHT/4,q.serviceFirst());
+                assertEquals(i<INFLIGHT,q.fits(a.state.length));
+                assertFalse(q.fits((int)(MAX_PAYLOAD-q.bytes)+1));
+                String key="C"+i;
+                tx(db,()->{
+                    db.execSQL("INSERT INTO r26_checkpoint_receipt VALUES(?,?,?,?,'EXPOSED_HISTORY')",
+                            new Object[]{key,key,x.g.key(),x.n+1});
+                    offer(db,a,key,S,x.g.key(),ABI,key,x.s.draws[x.n],1000);
+                });
+            }
+            assertEquals("1",scalar(db,"SELECT count(*) FROM "+TABLE+" WHERE status='WAIT_RESOURCE'"
+                    +" AND raw_state IS NULL AND why='CAPTURE_QUEUE_FULL_REPLAY_REQUIRED'"));
+            for(int i=0;i<INFLIGHT;i++){
+                Job j=next(db);Measured measured=j.evaluate(ABI);
+                tx(db,()->assertTrue(complete(db,j,measured,"",1150)));
+            }
+            assertNull(next(db));assertFalse(new FamilyReviewR24.Queue(db).serviceFirst());
+            assertEquals(""+INFLIGHT,scalar(db,"SELECT count(*) FROM "+RESULT));
+        }finally{SQLiteDatabase.deleteDatabase(f);}
+    }
     @Test public void laterOutcomesCannotChangePlanAndGapCannotMasqueradeAsConsecutive()throws Exception{
         File f=file();
         try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(f,null)){

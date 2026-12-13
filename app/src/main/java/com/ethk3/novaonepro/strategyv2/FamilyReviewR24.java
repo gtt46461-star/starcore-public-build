@@ -138,6 +138,20 @@ public final class FamilyReviewR24 {
         return sha256(PolicyIdentityR26.canonical(Arrays.asList(ABI,campaign,snapshot,policy,abi,checkpoint,at,from,member,
                 family,arm,issue,base,target,prior,state,input,truth,baseline)));
     }
+    static final class Queue {
+        final int count;final long bytes;
+        Queue(SQLiteDatabase db){
+            try(Cursor c=db.rawQuery("SELECT count(*),coalesce(sum(length(raw_state)),0) FROM "+TABLE+
+                    " WHERE status='PENDING'",null)){
+                check(c.moveToFirst(),"R24_REVIEW_QUEUE");
+                count=c.getInt(0);bytes=c.getLong(1);
+            }
+        }
+        // Reserve room ahead of a slow learner. A review remains preemptible
+        // and must never be required for the foundry checkpoint to advance.
+        boolean serviceFirst(){return count>=INFLIGHT/4||bytes>=MAX_PAYLOAD/4;}
+        boolean fits(int size){return count<INFLIGHT&&bytes+size<=MAX_PAYLOAD;}
+    }
     // Requires the exact checkpoint receipt in the same foundry transaction.
     static void offer(SQLiteDatabase db,Sample s,String campaign,String snapshot,String policy,String abi,
                       String checkpoint,int[] label,long at){
@@ -154,12 +168,8 @@ public final class FamilyReviewR24 {
         if(reason.isEmpty()&&memoryBytes(s.family,s.state.length)>RuntimeMemoryGuardR811.algorithmModelBudget().limit){
             status="WAIT_RESOURCE";reason="REVIEW_EXCEEDS_MODEL_BUDGET_REPLAY_REQUIRED";
         }
-        if(reason.isEmpty())try(Cursor c=db.rawQuery("SELECT count(*),coalesce(sum(length(raw_state)),0) FROM "+TABLE+
-                " WHERE status='PENDING'",null)){
-            check(c.moveToFirst(),"R24_REVIEW_QUEUE");
-            if(c.getLong(0)>=INFLIGHT||c.getLong(1)+s.state.length>MAX_PAYLOAD){
-                status="WAIT_RESOURCE";reason="CAPTURE_QUEUE_FULL_REPLAY_REQUIRED";
-            }
+        if(reason.isEmpty()&&!new Queue(db).fits(s.state.length)){
+            status="WAIT_RESOURCE";reason="CAPTURE_QUEUE_FULL_REPLAY_REQUIRED";
         }
         db.execSQL("INSERT INTO "+TABLE+"(id,campaign,snapshot,policy,program,abi,member,family,arm,at_index,selection_from,"
                 +"target,base_ordinal,target_ordinal,checkpoint,prior,member_hash,input_hash,truth,baseline,raw_state,status,why,created)"

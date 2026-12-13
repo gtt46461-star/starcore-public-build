@@ -437,26 +437,88 @@ public final class R26PublicationDeviceTest {
         }
     }
 
+    /** Drive the production Health owner between slices on a slow emulator.
+     * Never remove a pending original or reclassify a training write. */
+    static int serviceControlBacklogR24(DbStore store){
+        long start=android.os.SystemClock.elapsedRealtime();
+        int turns=0;
+        while(WriterHoldFaultsR31.deferResearch()){
+            WriterHoldFaultsR31.drainControlSliceR32(store);
+            turns++;
+            if(turns%16==0||android.os.SystemClock.elapsedRealtime()-start>900_000L){
+                Map<String,Object> health=WriterHoldFaultsR31.snapshot();
+                System.out.println("R24_REVIEW_HEALTH "+turns+" pending="+health.get("totalPendingOriginals")+
+                        " status="+health.get("drainStatus")+" readback="+health.get("readBackRows"));
+                assertEquals(0,((Number)health.get("capacityLoss")).longValue());
+                assertEquals(0,((Number)health.get("spoolLossCount")).longValue());
+                assertTrue(health.toString(),android.os.SystemClock.elapsedRealtime()-start<=900_000L);
+            }
+            if(WriterHoldFaultsR31.deferResearch())android.os.SystemClock.sleep(80L);
+        }
+        return turns;
+    }
+    @Test public void servicePendingHealthReceiptsWithinCurrentScopeR24(){
+        android.content.Context app=InstrumentationRegistry.getInstrumentation().getTargetContext().getApplicationContext();
+        String scope=InstrumentationRegistry.getArguments().getString("r30Sandbox");
+        assertNotNull(scope);
+        assertTrue(app.getApplicationInfo().dataDir.endsWith("/r30-instrumentation/"+scope+"/"+app.getPackageName()));
+        DbStore store=new DbStore(app);
+        try{
+            store.readable();
+            Map<String,Object> before=WriterHoldFaultsR31.snapshot();
+            int turns=serviceControlBacklogR24(store);
+            Map<String,Object> after=WriterHoldFaultsR31.snapshot();
+            assertFalse(WriterHoldFaultsR31.deferResearch());
+            assertEquals(before.get("spoolLossCount"),after.get("spoolLossCount"));
+            assertEquals(before.get("capacityLoss"),after.get("capacityLoss"));
+            System.out.println("R24_NATIVE_CONTROL_TURNS "+turns+" before="+before.get("totalPendingOriginals")
+                    +" after="+after.get("totalPendingOriginals"));
+        }finally{store.close();}
+    }
+    private static RuntimeCoordinatorR26.Claim controlOwnerR24(Fixture f,RuntimeCoordinatorR26.Claim prior){
+        serviceControlBacklogR24(f.store);
+        String sql="SELECT deadline_elapsed_ms FROM r31_task_lease WHERE task_id='publication-test'"
+                +" AND owner_epoch='SYNTHETIC' AND fence="+prior.fence;
+        if(scalar(f.db,sql)>android.os.SystemClock.elapsedRealtime()+16000L)return prior;
+        // Only the ordinary claim writer can supply the next fence. A competing
+        // or revoked lease must fail the test, even after a long control drain.
+        return f.store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
+                RuntimeCoordinatorR26.controlContextR31("R26_TASK_CLAIM"),db->{
+            if(scalar(db,sql)>android.os.SystemClock.elapsedRealtime()){
+                RuntimeCoordinatorR26.requireFence(db,prior);
+                RuntimeCoordinatorR26.releaseLeaseR31(db,prior,0,false);
+            }
+            RuntimeCoordinatorR26.Claim next=RuntimeCoordinatorR26.claimWithinR31(db,prior.task,prior.owner,"P2",null);
+            assertNotNull(next);assertEquals(prior.fence+1,next.fence);
+            RuntimeCoordinatorR26.requireFence(db,next);
+            return next;
+        });
+    }
     @Test public void actualFoundryTrainsAndReplaysOnlyCommittedMemberControls()throws Exception{
         exerciseControlsR24(128,Arrays.asList("F04","F20"));
     }
     public static void exerciseControlsR24(int size,List<String> families)throws Exception{
         try(Fixture f=new Fixture(size)){
+            serviceControlBacklogR24(f.store);
+            RuntimeCoordinatorR26.Claim owner=f.claim;
             FoundryCampaignR26.Snapshot source=f.prefix(size);
             String campaign=f.campaign(source),table=FamilyReviewR24.TABLE,result=FamilyReviewR24.RESULT;
             assertTrue(FamilyReviewR24.installed(f.db));
             for(String family:families)f.candidate(campaign,f.genome(family,source),null,0,"READY",0);
             int max=size*families.size(),slices=0;
             while(scalar(f.db,"SELECT count(*) FROM r26_candidate WHERE status='DONE'")<families.size()&&slices++<max){
-                assertTrue("No checkpoint at "+slices,FoundryCampaignR26.step(f.store,()->f.claim,f.budget())>0);
+                final RuntimeCoordinatorR26.Claim acquired=owner=controlOwnerR24(f,owner);
+                assertTrue("No checkpoint at "+slices,FoundryCampaignR26.step(f.store,()->acquired,f.budget())>0);
                 if(slices%128==0)System.out.println("R24_CONTROL_RUN "+slices+" "+
                         scalar(f.db,"SELECT sum(cursor) FROM r26_candidate")+" "+scalar(f.db,"SELECT count(*) FROM "+result));
             }
             assertEquals(max,scalar(f.db,"SELECT sum(cursor) FROM r26_candidate"));
             int from=size*3/5,per=1+(size-from-1)/FamilyReviewR24.STRIDE;
             assertEquals(families.size()*per,scalar(f.db,"SELECT count(*) FROM "+table));
-            for(int n=0;n<FamilyReviewR24.INFLIGHT&&FamilyReviewR24.next(f.db)!=null;n++)
-                FamilyReviewR24.review(f.store,()->f.claim,f.budget(),ResearchSemanticsGeneratedR967.TRAINING_RULE_SHA256);
+            for(int n=0;n<FamilyReviewR24.INFLIGHT&&FamilyReviewR24.next(f.db)!=null;n++){
+                final RuntimeCoordinatorR26.Claim acquired=owner=controlOwnerR24(f,owner);
+                FamilyReviewR24.review(f.store,()->acquired,f.budget(),ResearchSemanticsGeneratedR967.TRAINING_RULE_SHA256);
+            }
             try(Cursor rows=f.db.rawQuery("SELECT family,arm,status,why,count(*),sum(full_hash<>control_hash),"
                     +"sum(full_k<>control_k) FROM "+table+" LEFT JOIN "+result+" USING(id) GROUP BY family,arm,status,why",null)){
                 while(rows.moveToNext())System.out.println("R24_CONTROL_TAPE "+rows.getString(0)+" "+rows.getString(1)+" "

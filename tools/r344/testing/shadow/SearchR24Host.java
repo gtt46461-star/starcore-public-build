@@ -11,6 +11,7 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.SystemClock;
 import com.ethk3.novaonepro.*;
+import com.ethk3.novaonepro.strategyv2.R343TypedRuleDonorAndroidTest;
 import java.io.*;
 import java.nio.file.*;
 import java.util.*;
@@ -35,10 +36,11 @@ public final class SearchR24Host {
         ShadowReopenR24Host.setup(app);
         java.util.concurrent.ExecutorService exec=java.util.concurrent.Executors.newSingleThreadExecutor();
         try{exec.submit(()->{
-            if(Boolean.getBoolean("r24.foundry")){
+            String pin=System.getProperty("r24.pin");
+            if(Boolean.getBoolean("r24.foundry")||Boolean.getBoolean("r24.minimum")||pin!=null){
                 // Robolectric reports zero bytes for unregistered paths. The
                 // publication fixture opens a new DB below the host cache root.
-                java.io.File root=app.getCacheDir().getCanonicalFile();
+                java.io.File root=((pin!=null||Boolean.getBoolean("r24.minimum"))?app.getDataDir():app.getCacheDir()).getCanonicalFile();
                 java.nio.file.FileStore fs=java.nio.file.Files.getFileStore(root.toPath());
                 final int unit=org.robolectric.shadows.ShadowStatFs.BLOCK_SIZE;
                 org.robolectric.shadows.ShadowStatFs.registerStats(root,
@@ -46,6 +48,27 @@ public final class SearchR24Host {
                         Math.toIntExact(Math.min(Integer.MAX_VALUE,fs.getUnallocatedSpace()/unit)),
                         Math.toIntExact(Math.min(Integer.MAX_VALUE,fs.getUsableSpace()/unit)));
                 System.out.println("HOST_STATFS "+fs.getUsableSpace());
+                if(pin!=null){
+                    // Run the original case body only. No instrumentation
+                    // context or Android acceptance event is produced here.
+                    Field173NativeEvidence.CheckedCase task=switch(pin){
+                        case "pin" -> R343TypedRuleDonorAndroidTest.pinReopenR24();
+                        case "refusal" -> R343TypedRuleDonorAndroidTest.pinRefusalR24();
+                        case "cold" -> R343TypedRuleDonorAndroidTest.coldStartR24();
+                        default -> throw new IllegalArgumentException("Unknown local control");
+                    };
+                    task.run(app,new Field173NativeEvidence.Checks());
+                    DbStore store=new DbStore(app);
+                    try{
+                        SQLiteDatabase db=store.readable();
+                        assertEquals(0,count(db,DbHelper.TABLE_REAL_TRADE_LEDGER));
+                        System.out.println("HOST_PIN_ONLY "+pin+" generations="+count(db,"r27_generation")
+                                +" policies="+count(db,"r27_policy")+" replays="+count(db,"r27_replay_score")
+                                +" lineage="+count(db,"r27_lineage")+" no_real=true");
+                    }finally{store.close();}
+                    return true;
+                }
+                if(Boolean.getBoolean("r24.minimum")){minimum(app);return true;}
                 java.util.List<String> families=new java.util.ArrayList<>(
                         com.ethk3.novaonepro.strategyv2.FamilyRegistryR26.ALL_FAMILIES_R31);
                 families.remove("F23");
@@ -64,6 +87,93 @@ public final class SearchR24Host {
         return "INDEX="+count(db,RuleStreamR24.INDEX)+" PROGRAM="+count(db,RuleSearchR24.PROGRAM)
                 +" REGISTERED="+count(db,W+" WHERE state='REGISTERED'")
                 +" ALL="+read(db,"SELECT group_concat(state||'/'||reason||'/'||n) FROM (SELECT state,reason,count(*) n FROM "+W+" GROUP BY state,reason)");
+    }
+    static void drainOne(DbStore store){
+        ResearchWorkBudgetR927.Scope scope=ResearchWorkBudgetR927.enter(1800);
+        try{ResearchTrainingHookRegistryR952.drainTrainingSlotCP11(store,System.nanoTime()+1800000000L);}
+        catch(ResearchWorkBudgetR927.Yield pause){}
+        catch(DatabaseCoordinator.WriteRejectedR31 e){if(!ModernSeedFactoryCP12.retryableTurnR24(e))throw e;}
+        finally{ResearchWorkBudgetR927.leave(scope);}
+    }
+    static List<Models.Draw> syntheticMinimum(){
+        // Synthetic regimes only. All graph inputs are taken from the previous
+        // rows. Training and validation do not imply prospective success.
+        Random generator=new Random(541031L);
+        List<Models.Draw> history=new ArrayList<>();
+        long start=System.currentTimeMillis()-540L*60000L-2000;
+        for(int i=0;i<541;i++){
+            Models.Draw d=new Models.Draw();
+            d.issue=String.format(Locale.US,"20260910%04d",i+1);
+            d.openTime=start+i*60000L;d.fetchTime=d.openTime+100;
+            int shift=generator.nextInt(10);
+            if(generator.nextInt(100)<72)shift=(i/37%2==0?8:4);
+            for(int j=0;j<10;j++)d.numbers[j]=(j+shift)%10+1;
+            assertTrue(d.isValid());history.add(d);
+        }
+        return history;
+    }
+    static void minimum(Application app)throws Exception{
+        System.out.println("FRESH_541 SYNTHETIC HOST NO EXISTING DATABASE NO CURSOR OVERRIDES NO REAL");
+        String source;DbStore store=R343TrainingNativeTest.open(app);
+        try{
+            SQLiteDatabase db=store.readable();
+            assertEquals(0,count(db,"draws"));assertEquals(0,count(db,"r952_candidate"));
+            assertEquals(0,count(db,"r24_fit_evidence"));
+            boolean imported=false;
+            for(int i=0;i<4000;i++){
+                if(AtomCatalogImportCP12.completeCP12(db)){imported=true;break;}
+                String result=turn(store);
+                if(i%100==0)System.out.println("ATOM_MINIMUM "+i+" "+result);
+            }
+            assertTrue("Atom registry did not finish",imported);
+            System.out.println("FRESH_CATALOG "+count(db,"research_atom_spec_v2"));
+            assertEquals(0,count(db,"r952_candidate"));
+            assertEquals(541,R344B05CheckpointNativeTest.saveHistory(store,syntheticMinimum()));
+            assertEquals(541,count(db,"draws"));source=store.getLatestDrawIssue();
+            factorTurn(store,false);
+            assertEquals(1,count(db,FactorStudyR24.TABLE+" WHERE pair=0 AND state='REGISTERED'"));
+        }finally{store.close();}
+        store=R343TrainingNativeTest.open(app);
+        try{
+            SQLiteDatabase db=store.readable();
+            assertEquals(source,store.getLatestDrawIssue());
+            for(int i=0;i<900&&count(db,FACTOR+" WHERE a.pair=0")<2;i++){
+                long registered=count(db,FactorStudyR24.TABLE+" WHERE pair=0 AND state='REGISTERED'");
+                String status="";
+                if(registered<2&&ResearchDirectorR952.trainingQueueHasCapacityR65(db))status=turn(store);
+                else drainOne(store);
+                if(i%16==0)System.out.println("FRESH_TRAIN "+i+" "+registered+" "+status+" "+read(db,
+                        "SELECT group_concat(kind||'/'||status||'/'||cursor||'/'||coalesce(last_error,'')) FROM "+Q
+                        +" WHERE kind IN('TRAIN_CANDIDATE','FREEZE_CANDIDATE') AND status NOT IN('DONE','COMMITTED','COMPLETED')"));
+            }
+            assertEquals(2,count(db,FACTOR+" WHERE a.pair=0 AND a.source='"+source+"' AND t.position=3"
+                    +" AND x.train_n=300 AND x.validation_n=120 AND x.gradient_steps>0 AND x.weights_changed=1"
+                    +" AND t.calendar=a.calendar AND c.future_n=0 AND c.may_create_real=0"));
+            assertEquals(1,count(db,"(SELECT a.input,a.calendar FROM "+FACTOR+
+                    " WHERE a.pair=0 GROUP BY a.input,a.calendar HAVING count(DISTINCT a.ast_hash)=2 AND count(DISTINCT x.model)=2)"));
+            assertEquals(541,count(db,"draws"));
+            String future=TargetIssueResolver.next(source).targetIssue;
+            assertEquals(2,count(db,FACTOR+" WHERE a.pair=0 AND u.first_issue='"+future+"' AND u.applied IS NULL"));
+            System.out.println("FRESH_FIRST_ELIGIBLE "+future+" ageMs="+(System.currentTimeMillis()-store.getLatestDraw().openTime));
+            ShadowCycleAndroidTest.exerciseSearchReadout(store,future);
+            for(int i=0;i<160&&count(db,FACTOR+" WHERE a.pair=0 AND u.applied IS NOT NULL")<2;i++){
+                String progress=ResearchLearningContinuityR912.pulse(store,1000L).status;
+                if(i%5==0)System.out.println("FRESH_CAPTURE "+i+" "+progress);
+            }
+            assertEquals(2,count(db,FACTOR+" WHERE a.pair=0 AND u.applied IS NOT NULL"));
+            try(Cursor c=db.rawQuery("SELECT a.arm,x.model,u.applied_issue,u.record_hash,a.input,a.calendar,a.protocol,"
+                    +"a.ast_hash,t.distinct_actions,t.actions,s.ce,s.hits,x.train_n,x.gradient_steps,x.selected_steps,"
+                    +"x.weights_changed,x.receipt,x.validation_n FROM "+FACTOR+" WHERE a.pair=0 ORDER BY a.side",null)){
+                while(c.moveToNext()){
+                    assertEquals(future,c.getString(2));
+                    assertEquals(c.getString(3),ShadowCycleAndroidTest.verifyDevelopmentProofR24(store,future,c.getString(1)));
+                    StringJoiner row=new StringJoiner(" ");
+                    for(int j=0;j<c.getColumnCount();j++)row.add(c.getColumnName(j)+"="+c.getString(j));
+                    System.out.println("FIRST_541 "+row+" actionsVerified=1200");
+                }
+            }
+            assertNull(store.getDrawByIssue(future));assertEquals(0,count(db,DbHelper.TABLE_REAL_TRADE_LEDGER));
+        }finally{store.close();}
     }
     static void exercise(Application app)throws Exception{
         String task=null;
@@ -202,11 +312,7 @@ public final class SearchR24Host {
                 String value=turn(store);
                 if(value.startsWith("FACTOR"))System.out.println("FACTOR_IMPORT "+value);
             }else{
-                ResearchWorkBudgetR927.Scope scope=ResearchWorkBudgetR927.enter(1800);
-                try{ResearchTrainingHookRegistryR952.drainTrainingSlotCP11(store,System.nanoTime()+1800000000L);}
-                catch(ResearchWorkBudgetR927.Yield pause){}
-                catch(DatabaseCoordinator.WriteRejectedR31 e){if(!ModernSeedFactoryCP12.retryableTurnR24(e))throw e;}
-                finally{ResearchWorkBudgetR927.leave(scope);}
+                drainOne(store);
             }
             if(i%40==0)System.out.println("PAIR_DRAIN "+i+" "+read(db,"SELECT group_concat(arm||'/'||state||'/'||reason) FROM "+FactorStudyR24.TABLE)
                     +" applied="+count(db,FACTOR)+" "+meter(db));

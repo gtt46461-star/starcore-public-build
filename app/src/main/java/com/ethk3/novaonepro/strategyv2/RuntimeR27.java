@@ -262,7 +262,7 @@ public final class RuntimeR27 implements AutoCloseable {
                     if(descriptor.moveToFirst())admissionHead=descriptor.getString(0);
                 }
                 if(admissionHead==null&&currentCursor) {
-                    loaded=ResearchInputPinR30R1.loadCurrentResult(w.ro,original.dataset);
+                    loaded=ResearchInputPinR30R1.forDatasetOwnerR24(w.ro,original.dataset);
                     if(loaded.state!=ResearchInputPinR30R1.LoadState.READY)return waitingForExactPinR344(original.dataset,loaded.state.name());
                     ReplayDatasetR27 data=loaded.pin.data;
                     admissionHead=data.issues[data.size()-1];
@@ -272,7 +272,7 @@ public final class RuntimeR27 implements AutoCloseable {
             if(WriterHoldFaultsR31.deferResearch()&&!com.ethk3.novaonepro.DatabaseCoordinator.replayDatasetDueR341(admissionHead))
                 return ResearchPoolR27.Outcome.idle("DEPENDENCY(WRITER_HOLD_FAULT_BACKLOG)|sourceHead="+admissionHead,0,-1);
             if(original!=null&&original.exists) {
-                if(loaded==null)loaded=ResearchInputPinR30R1.loadCurrentResult(w.ro,original.dataset);
+                if(loaded==null)loaded=ResearchInputPinR30R1.forDatasetOwnerR24(w.ro,original.dataset);
                 if(loaded.state==ResearchInputPinR30R1.LoadState.READY) {
                     ResearchInputPinR30R1.Pin pin=loaded.pin;
                     FeatureCacheR27 recovered=featureCacheR31(pin.data,48);

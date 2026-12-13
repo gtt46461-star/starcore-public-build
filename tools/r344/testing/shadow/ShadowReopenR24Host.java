@@ -85,7 +85,8 @@ public final class ShadowReopenR24Host {
     static void setup(Context app)throws Exception {
         Path root=Path.of(app.getApplicationInfo().dataDir),source=Path.of(System.getProperty("sample"));
         assertFalse(root.startsWith(source));
-        try (java.util.stream.Stream<Path> files=Files.walk(source)) {
+        boolean fresh=Boolean.getBoolean("r24.minimum")||Boolean.getBoolean("r24.foundry")||System.getProperty("r24.pin")!=null;
+        if(!fresh)try (java.util.stream.Stream<Path> files=Files.walk(source)) {
         for(Path f:files.filter(path->Files.isRegularFile(path,LinkOption.NOFOLLOW_LINKS)).toList()){
             Path dest=root.resolve(source.relativize(f));
             Files.createDirectories(dest.getParent());
@@ -96,7 +97,7 @@ public final class ShadowReopenR24Host {
         int token=(int)assets.getClass().getMethod("addAssetPath",String.class).invoke(assets,System.getProperty("inspection"));
         assertTrue(token>0);
         try(InputStream in=app.getAssets().open("cp4_atom_registry.jsonl")){assertEquals('{',in.read());}
-        assertTrue(app.getDatabasePath(AppConfig.DB_NAME).isFile());
+        assertEquals(!fresh,app.getDatabasePath(AppConfig.DB_NAME).isFile());
         ReleaseIdentityR815.assertBuildConfig();
         assertFalse(V51CandidateRealGateR915.releaseBoundary());
         System.out.println("HOST_SHADOW_R24_ROBOLECTRIC_REAL_ELAPSED no_real=true "+app.getPackageName());

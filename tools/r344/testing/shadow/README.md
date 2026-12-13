@@ -19,3 +19,43 @@ budgets, owners, gates and scoring code are unchanged. The test works on a
 private copy, closes the store and verifies the next prediction after reopen.
 This supplies host evidence only. It cannot establish Android timing, official
 authorization, independent future validation or a real settlement.
+
+### W07 production owners on the host
+
+The following cases create their own synthetic database, use the packaged
+registry and do not read any device data. The dash occupies the unused first
+argument. Each invocation uses the current compiled inspection APK.
+
+    for caseName in minimum foundry pin refusal cold
+    do
+        R24_STUDY="$caseName" bash tools/r344/testing/shadow/run.sh - app/build/outputs/apk/inspection/*.apk --offline
+    done
+
+* `minimum` starts with no draw, candidate, teacher or cursor override. It
+  imports the registry and 541 synthetic rows, reopens between registrations,
+  checks the two 300-row fits and reads back both 1,200-action proofs.
+* `foundry` runs the ordinary campaign step with 23 executable families on
+  one 224-row synthetic cohort. F23 has a separate original-teacher gate.
+  Only committed checkpoints can supply a held-out pre-update member.
+  A control is measured before calibration and pooling. A different action
+  is a sensitivity observation and confers no rank.
+* `pin`, `refusal` and `cold` reuse the Android case bodies. Only Android
+  instrumentation can issue the original Field173 readback.
+* `search` requires the 1050-row synthetic copy from the first section in
+  place of the dash. It sets the 15 legacy family cursors at their former
+  boundary. The subsequent registrations, fits and uses must be genuine.
+
+For paired archival controls, use the class path from the JDBC harness and
+the privately verified three source archives. Pass the same four path flags
+as for the rule study. Never place the generated trace inside an APK or a
+public report.
+
+    bash tools/r344/testing/jdbc/study.sh --factors --archives "$ARCHIVES" \
+        --manifest "$ARCHIVE_MANIFEST" --cases "$REV10/audit/train_cases.json" \
+        --out "$PRIVATE_OUTPUT/paired.json"
+
+The adjacent private JSONL holds all Xi decisions and abstentions, including
+the original float tables in big-endian row order whenever a decision exists.
+An unavailable prefix never counts as a loss. The short prefix groups are
+541-row suffixes. Duplicate content is verified, retained for provenance and
+marked by `firstByContent`. Overlapping calendars are never independent.

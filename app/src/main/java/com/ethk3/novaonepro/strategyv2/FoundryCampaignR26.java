@@ -115,6 +115,13 @@ public final class FoundryCampaignR26 {
         }
         SQLiteDatabase r=store.readable();String campaign=null;byte[] snapshotBytes=null;long through=0;
         try(Cursor c=r.rawQuery("SELECT f.campaign_id,f.snapshot,f.source_through FROM r26_foundry f WHERE f.status='RUNNING' ORDER BY CASE WHEN EXISTS(SELECT 1 FROM r26_candidate c WHERE c.campaign_id=f.campaign_id AND c.status='READY') THEN 1 ELSE 0 END,(SELECT coalesce(sum(CASE WHEN c.status='READY' THEN c.service_cpu_ms ELSE 0 END),0)*1.0/max(1,sum(CASE WHEN c.status='READY' THEN 1 ELSE 0 END)) FROM r26_candidate c WHERE c.campaign_id=f.campaign_id),f.created_at,f.campaign_id LIMIT 1",null)){if(c.moveToFirst()){campaign=c.getString(0);snapshotBytes=c.getBlob(1);through=c.getLong(2);}}
+        // A full 160 ms learner slice used to starve the optional post-write
+        // review. Spend at most one existing budgeted review before reopening
+        // that learner under pressure, and also retire pending samples after
+        // the last campaign when there is no new source to train on.
+        boolean reviewEnabled=FamilyReviewR24.installed(r);
+        boolean reviewFirst=reviewEnabled&&(campaign==null||new FamilyReviewR24.Queue(r).serviceFirst());
+        if(reviewFirst)FamilyReviewR24.review(store,claims,budget,numericalAbi);
         Models.Draw latest=store.getLatestDraw();if(latest==null)return 0;long latestOrdinal=TargetIssueResolver.sequenceOrdinalSU1(latest.issue);
         if(campaign==null){
             try(Cursor c=r.rawQuery("SELECT max(source_through) FROM r26_foundry WHERE status='DONE' AND numerical_abi=?",new String[]{numericalAbi})){if(c.moveToFirst()&&!c.isNull(0)&&c.getLong(0)>=latestOrdinal)return 0;}
@@ -165,7 +172,7 @@ public final class FoundryCampaignR26 {
         try(Cursor c=r.rawQuery("SELECT canonical_text,policy_hash,cursor,state,dev_n,dev_k,val_n,val_k,loss_sum,checkpoint_hash,state_hash FROM r26_candidate candidate WHERE campaign_id=? AND status='READY' ORDER BY "+teacherOrder+"CASE WHEN operation IN ('CUT_CROSS_POSITION_LAG_EDGES','REMOVE_PAIRWISE_FACTORS','REMOVE_HIDDEN_TRANSITION_MEMORY','REMOVE_STATE_FRAGMENT_MEMORY','MISMATCH_STATE_FRAGMENT_RETRIEVAL','EXPIRE_STATE_FRAGMENT_RETRIEVAL','REMOVE_TENSOR_POSITION_MODE','REMOVE_TENSOR_STATE_MODE') THEN CASE WHEN EXISTS(SELECT 1 FROM r26_candidate unserved JOIN r26_capability cold ON cold.kind='FAMILY' AND cold.last_progress=0 AND instr(unserved.canonical_text,'R26'||cold.mechanism)>0 WHERE unserved.campaign_id=candidate.campaign_id AND unserved.status='READY' AND unserved.operation NOT IN ('CUT_CROSS_POSITION_LAG_EDGES','REMOVE_PAIRWISE_FACTORS','REMOVE_HIDDEN_TRANSITION_MEMORY','REMOVE_STATE_FRAGMENT_MEMORY','MISMATCH_STATE_FRAGMENT_RETRIEVAL','EXPIRE_STATE_FRAGMENT_RETRIEVAL','REMOVE_TENSOR_POSITION_MODE','REMOVE_TENSOR_STATE_MODE')) THEN 2 ELSE 1 END WHEN EXISTS(SELECT 1 FROM r26_capability cap WHERE cap.kind='FAMILY' AND cap.last_progress=0 AND instr(canonical_text,'R26'||cap.mechanism)>0) THEN 0 ELSE 1 END,service_cpu_ms,last_served,policy_hash LIMIT 1",new String[]{id})){if(c.moveToFirst()){text=c.getString(0);key=c.getString(1);cursor=c.getInt(2);state=c.isNull(3)?null:c.getBlob(3);dn=c.getInt(4);dk=c.getInt(5);vn=c.getInt(6);vk=c.getInt(7);loss=c.getDouble(8);parentHash=c.getString(9);expectedStateHash=c.getString(10);}}
         if(text==null){
             finish(store,claims,id,through);
-            FamilyReviewR24.review(store,claims,budget,numericalAbi);
+            if(reviewEnabled&&!reviewFirst)FamilyReviewR24.review(store,claims,budget,numericalAbi);
             return 0;
         }
         Snapshot snap=Snapshot.decode(snapshotBytes);final long serviceCpuStart=SystemClock.currentThreadTimeMillis();ModelGenomeSU2 g;ModelLiveSU2.Hub hub;ModelLiveSU2 live;
@@ -190,7 +197,6 @@ public final class FoundryCampaignR26 {
         // Give each unserved family a complete learned checkpoint before longer batches.
         int sampleLimit=16;if(cursor==0)for(ModelGenomeSU2.Member member:g.members){String family=member.kind.equals("MATCHING")?"F17":member.kind.startsWith("R26F")?member.kind.substring(3):"";if(!family.isEmpty())try(Cursor served=r.rawQuery("SELECT last_progress FROM r26_capability WHERE mechanism=?",new String[]{family})){if(served.moveToFirst()&&served.getLong(0)==0)sampleLimit=1;}}
         FamilyReviewR24.Sample savedControl=null;
-        boolean reviewEnabled=FamilyReviewR24.installed(r);
         int before=cursor;long stop=budget.activeNanos()+160_000_000L;int devEnd=snap.draws.length*3/5;
         while(cursor<snap.draws.length&&cursor-before<sampleLimit&&budget.activeNanos()<stop){
             try{budget.checkpointOrYield();}catch(BudgetTokenSU1.Yield yield){break;}
@@ -233,7 +239,7 @@ public final class FoundryCampaignR26 {
                     checkpointHash,snap.draws[selectedControl.index],System.currentTimeMillis());
             if(!StructuralProposalR26.control(g))for(ModelGenomeSU2.Member member:g.members)if(member.kind.equals("MATCHING")||member.kind.startsWith("R26"))db.execSQL("UPDATE r26_capability SET state='TRAINED',last_progress=?,reason='Actual sample checkpoint committed; complete experiments and natural qualification pending' WHERE mechanism=?",new Object[]{System.currentTimeMillis(),member.kind.equals("MATCHING")?"F17":member.kind.substring(3)});
             return 0;});}
-        if(reviewEnabled&&budget.activeNanos()<stop)
+        if(reviewEnabled&&!reviewFirst&&budget.activeNanos()<stop)
             FamilyReviewR24.review(store,claims,budget,numericalAbi);
         return after-before;
     }

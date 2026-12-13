@@ -2,9 +2,12 @@
 # Linux host, Java 17. Run from a clean Gradle project after compiling the
 # inspection variant and Android tests from the same commit.
 set -euo pipefail
-sample=$(realpath -e "${1:?synthetic app data folder}")
+case "${R24_STUDY:-reopen}" in
+    foundry|minimum|pin|refusal|cold) sample="$PWD" ;;
+    *) sample=$(realpath -e "${1:?synthetic app data folder}");test -d "$sample/databases";;
+esac
 apk=$(realpath -e "${2:?matching inspection APK}")
-test -f "$apk" && test -d "$sample/databases"
+test -f "$apk"
 test -z "$(git status --porcelain --untracked-files=no)"
 commit=$(git rev-parse HEAD)
 python3 - "$apk" "$commit" <<'PYCODE'
@@ -23,7 +26,9 @@ runner=ShadowReopenR24Host
 jvm=()
 case "${R24_STUDY:-reopen}" in
     reopen) ;;
-    search|foundry)
+    search|foundry|minimum|pin|refusal|cold)
+        case "$R24_STUDY" in pin|refusal|cold) jvm+=("-Dr24.pin=$R24_STUDY");; esac
+        if [[ $R24_STUDY == minimum ]];then jvm+=("-Dr24.minimum=true");fi
         runner=SearchR24Host
         if [[ $R24_STUDY == foundry ]];then jvm+=("-Dr24.foundry=true");fi
         bash tools/r344/testing/shadow/host-jni.sh "$H/jni"

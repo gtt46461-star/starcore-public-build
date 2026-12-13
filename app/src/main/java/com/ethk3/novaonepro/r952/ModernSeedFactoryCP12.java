@@ -190,7 +190,7 @@ public final class ModernSeedFactoryCP12 {
   // One shared IMPORT owner, with independent turns for ready families and for
   // catalog verification. The catalog offset and family wheel remain durable.
   if(before.state.equals("COMPLETE") || FamilyWakeR24.familyTurn(store))
-   return ModernFamilyFactoryCP12.maintain(store,deadlineNs);
+   return ModernFamilyFactoryCP12.maintain(store,deadlineNs,true);
   try(MemoryBudgetCP4.Lease memory=RuntimeMemoryGuardR811.algorithmAtomMatrixBudget().acquire(1L<<20)){
    long prepareDeadline=deadlineNs-COMMIT_RESERVE_NS;if(System.nanoTime()>=prepareDeadline)return "SEEDS_YIELD_TIME_BUDGET";
    MoleculeSeedPageCP12.Cursor cursor=before.state.equals("SCANNING")?before.scan:before.material;

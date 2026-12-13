@@ -123,6 +123,32 @@ public final class FactorStudyR24AndroidTest {
                 +"evidence_hash,seed,parent_hashes_json,protocol_hash,planned_endpoint,alpha_identity,state)");
         db.execSQL("CREATE TABLE research_action_input_boundary_cp12(action_id TEXT PRIMARY KEY,source,target,p,e,at)");
     }
+    @Test public void openingCannotDisplaceExistingWorkOrRetryAStalledPair()throws Exception{
+        File file=file();
+        try(SQLiteDatabase db=open(file)){
+            catalog(db);
+            db.execSQL("CREATE TABLE r952_candidate(id INTEGER PRIMARY KEY)");
+            db.execSQL("CREATE TABLE "+TrainingEvidenceR24.FIT+"(id INTEGER PRIMARY KEY)");
+            assertFalse(FactorStudyR24.founding(db,false,1));
+            assertFalse(FactorStudyR24.founding(db,true,2));
+            assertTrue(FactorStudyR24.founding(db,true,1));
+            db.execSQL("INSERT INTO r952_candidate VALUES(1)");
+            assertFalse(FactorStudyR24.founding(db,true,1));
+            db.execSQL("DELETE FROM r952_candidate");
+            db.execSQL("INSERT INTO "+TrainingEvidenceR24.FIT+" VALUES(1)");
+            assertFalse(FactorStudyR24.founding(db,true,1));
+            db.execSQL("DELETE FROM "+TrainingEvidenceR24.FIT);
+            FactorStudyR24.Arm original=new FactorStudyR24.Arm(db,0,0,issue(AT));
+            tx(db,()->original.insert(db,10));
+            assertFalse(FactorStudyR24.founding(db,true,1));
+            FactorStudyR24.Pending p=FactorStudyR24.next(db,11);
+            assertTrue(FactorStudyR24.openingSide(true,2,p));
+            assertFalse(FactorStudyR24.openingSide(false,2,p));
+            assertFalse(FactorStudyR24.openingSide(true,4,p));
+            tx(db,()->p.update(db,"PENDING","WAIT_INPUT_IO",20,null,null));
+            assertFalse(FactorStudyR24.openingSide(true,3,FactorStudyR24.next(db,20)));
+        }finally{SQLiteDatabase.deleteDatabase(file);}
+    }
     @Test public void pairedCommitSurvivesRestartAndRefusesSubstitutionOrStaleWriter()throws Exception{
         File f=file();String t=FactorStudyR24.TABLE;
         try{

@@ -89,6 +89,15 @@ public final class ResearchInputPinR30R1 {
     }
 
     public static LoadResult loadCurrentResult(SQLiteDatabase db,String hash) {
+        return checkedResultR24(db,hash,false);
+    }
+    // A diagnostic status must not turn corruption of a committed source
+    // into an idle dataset task. Keep absence, revision and schema waits
+    // distinguishable, and let the original integrity failure reach the owner.
+    static LoadResult forDatasetOwnerR24(SQLiteDatabase db,String hash){
+        return checkedResultR24(db,hash,true);
+    }
+    private static LoadResult checkedResultR24(SQLiteDatabase db,String hash,boolean owner){
         try { return exactResultR24(db,hash); }
         catch(com.ethk3.novaonepro.DatabaseCoordinator.SchemaPendingR31 e){
             return new LoadResult(LoadState.PIN_SCHEMA_PENDING,null);
@@ -96,7 +105,7 @@ public final class ResearchInputPinR30R1 {
             if(Thread.currentThread().isInterrupted())throw e;
             return new LoadResult(LoadState.PIN_QUERY_FAILED,null);
         } catch(IllegalArgumentException|IllegalStateException e){
-            if(Thread.currentThread().isInterrupted())throw e;
+            if(owner||Thread.currentThread().isInterrupted())throw e;
             String why=String.valueOf(e.getMessage());
             if(why.startsWith("PIN_")||why.startsWith("R31_REPLAY_")||why.startsWith("R27_JSON"))
                 return new LoadResult(LoadState.PIN_BYTES_INVALID,null);

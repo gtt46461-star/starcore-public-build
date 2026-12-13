@@ -101,7 +101,11 @@ public final class R343TypedRuleDonorAndroidTest {
     private static final String TEST_OWNER = "B05-original-input-owner";
 
     @Test public void exactPinReopensAndGenerationContinuesOnTheOriginalInput() throws Exception {
-        com.ethk3.novaonepro.Field173NativeEvidence.run((app, checks) -> {
+        com.ethk3.novaonepro.Field173NativeEvidence.run(pinReopenR24());
+    }
+
+    public static com.ethk3.novaonepro.Field173NativeEvidence.CheckedCase pinReopenR24(){
+        return (app,checks)-> {
             DbStore store = new DbStore(app);
             try {
                 String dataset = publishPinnedCursor(store);
@@ -166,11 +170,15 @@ public final class R343TypedRuleDonorAndroidTest {
                 checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",com.ethk3.novaonepro.RuntimeObservationScopeR341.databaseIdentity(store.readable()),
                         "Pinned foundation replay uses the original historical engineering rows");
             } finally { store.close(); }
-        });
+        };
     }
 
     @Test public void fixedInputRefusalsRetainCursorAndDoNotPublish() throws Exception {
-        com.ethk3.novaonepro.Field173NativeEvidence.run((app,checks)->{
+        com.ethk3.novaonepro.Field173NativeEvidence.run(pinRefusalR24());
+    }
+
+    public static com.ethk3.novaonepro.Field173NativeEvidence.CheckedCase pinRefusalR24(){
+        return (app,checks)->{
             DbStore store=new DbStore(app);
             try {
                 String dataset=publishPinnedCursor(store);
@@ -191,6 +199,9 @@ public final class R343TypedRuleDonorAndroidTest {
                 String raw=scalar(store,"SELECT summary_json FROM r30r1_analysis_run WHERE dataset_hash=? AND status=?",dataset,ResearchInputPinR30R1.STATUS);
                 pinFault(store,"r30r1_pin_immutable","UPDATE r30r1_analysis_run SET summary_json=? WHERE dataset_hash=? AND status=?",
                         "{}",dataset,ResearchInputPinR30R1.STATUS);
+                checks.equal(ResearchInputPinR30R1.LoadState.PIN_BYTES_INVALID,
+                        ResearchInputPinR30R1.loadCurrentResult(store.readable(),dataset).state,
+                        "Read-only diagnostic distinguishes corruption from an absent original");
                 String corrupt;
                 try(RuntimeR27 runtime=new RuntimeR27(store,TEST_OWNER)){
                     try{step(store,runtime,runtime.new DatasetTask());throw new AssertionError("Bad original silently accepted");}
@@ -242,11 +253,15 @@ public final class R343TypedRuleDonorAndroidTest {
                 checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",com.ethk3.novaonepro.RuntimeObservationScopeR341.databaseIdentity(store.readable()),
                         "Actual Android source changes and lease refusals in the isolated replay owner");
             }finally{store.close();}
-        });
+        };
     }
 
     @Test public void coldChildrenRequireTheExactOldStateAndTrainFromZero() throws Exception {
-        com.ethk3.novaonepro.Field173NativeEvidence.run((app,checks)->{
+        com.ethk3.novaonepro.Field173NativeEvidence.run(coldStartR24());
+    }
+
+    public static com.ethk3.novaonepro.Field173NativeEvidence.CheckedCase coldStartR24(){
+        return (app,checks)->{
             DbStore store=new DbStore(app);
             try {
                 com.ethk3.novaonepro.Field173NativeEvidence.prepareResearchSchema(store);
@@ -325,7 +340,7 @@ public final class R343TypedRuleDonorAndroidTest {
                 checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",com.ethk3.novaonepro.RuntimeObservationScopeR341.databaseIdentity(store.readable()),
                         "Retained training-state continuation and exact cold lineage are engineering cases");
             }finally{store.close();}
-        });
+        };
     }
 
     private static long coldStep(DbStore store)throws Exception {

@@ -177,6 +177,9 @@ public final class ModernFamilyFactoryCP12 {
  private static CandidateAstR952 teacherGraphCP12(CandidateAstR952.Family family,int position,List<Object> refs){List<Object> nodes=new ArrayList<>();nodes.add(nodeMap(0,"CONSTANT","DOUBLE",Collections.emptyList(),Collections.singletonList(Double.toHexString(0)),""));Map<String,Object> root=base(family,position,"EXPERT_HEDGE",nodes,Collections.emptyList(),"@MODEL",10*refs.size(),refs);finishManifest(root,Collections.emptyList());CandidateAstR952 ast=CandidateAstR952.parse("AST3:"+StrictCanonicalJson.write(root));CandidateCompilerR952.compile(ast,ast.graphSpec.manifest,Collections.emptyList());return ast;}
 
  public static String maintain(DbStore store,long deadlineNs){
+  return maintain(store,deadlineNs,false);
+ }
+ static String maintain(DbStore store,long deadlineNs,boolean catalogTurn){
   need(store!=null&&!store.readable().inTransaction(),"FAMILY_MAINTAIN_INPUT");if(RealtimePressureGateR811.hasActiveCriticalWork()||SettlementExecutionGateR819.isActive())return "YIELD_P0_PRESSURE";
   if(System.nanoTime()>=deadlineNs)return "FAMILY_YIELD_TIME_BUDGET";
   // Use one original IMPORT subturn, never the realtime or settlement budget.
@@ -185,7 +188,7 @@ public final class ModernFamilyFactoryCP12 {
   // Full training queues must drain before rereading/hashing the same large input.
   // The commit repeats this check; no capacity or acceptance gate is relaxed.
   if(!ResearchDirectorR952.trainingQueueHasCapacityR65(store.readable()))return "WAIT_TRAIN_INPUT_CAPACITY";
-  String paired=FactorStudyR24.turn(store,deadlineNs);
+  String paired=FactorStudyR24.turn(store,deadlineNs,catalogTurn);
   if(paired!=null)return paired;
   FamilyWakeR24.Choice turn=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("CP12_FAMILY_WHEEL",FamilyWakeR24::pick);
   CandidateAstR952.Family family=turn.family;SQLiteDatabase db=store.readable();int variant;

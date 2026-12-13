@@ -135,7 +135,20 @@ public final class FactorStudyR24 {
     static int nextPair(SQLiteDatabase db){
         return (int)number(db,"SELECT ifnull(max(pair),-1)+1 FROM "+TABLE);
     }
-    private static String propose(DbStore store,SQLiteDatabase db,long end){
+    // Under the normal IMPORT owner an empty installation used to fill the
+    // consecutive capture roster with unpaired proposals before the first
+    // comparison was even defined. Use at most one opening turn to declare
+    // both sides, then one per previously unattempted side. No effect on an
+    // existing cohort, its ordering, the capture cap or direct family wakes.
+    static boolean founding(SQLiteDatabase db,boolean catalogTurn,long pulse){
+        return catalogTurn&&pulse==1&&nextPair(db)==0
+                &&number(db,"SELECT EXISTS(SELECT 1 FROM r952_candidate LIMIT 1)")==0
+                &&number(db,"SELECT EXISTS(SELECT 1 FROM "+TrainingEvidenceR24.FIT+" LIMIT 1)")==0;
+    }
+    static boolean openingSide(boolean catalogTurn,long pulse,Pending pending){
+        return catalogTurn&&(pulse==2||pulse==3)&&pending!=null&&pending.pair==0&&pending.generation==0;
+    }
+    private static String propose(DbStore store,SQLiteDatabase db,long end,boolean first){
         int pair=nextPair(db);
         if(pair>=200||number(db,"SELECT count(*) FROM "+TABLE+" WHERE state='PENDING'")>=4)return null;
         String issue=latest(db);
@@ -144,7 +157,8 @@ public final class FactorStudyR24 {
             WindowAdmissionR24.Plan wa=a.preflight(db),wb=b.preflight(db);
             if(pause(end))return null;
             return store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R24_FACTOR_PROPOSE",tx->{
-                if(pair!=nextPair(tx)||!issue.equals(latest(tx)))return "FACTOR_SUPERSEDED";
+                if(pair!=nextPair(tx)||!issue.equals(latest(tx))||first&&!founding(tx,true,
+                        number(tx,"SELECT pulse FROM "+RuleStreamR24.WHEEL+" WHERE singleton=1")))return "FACTOR_SUPERSEDED";
                 wa.requireCurrent(tx);wb.requireCurrent(tx);
                 wa.record(tx,"FACTOR:A");wb.record(tx,"FACTOR:B");
                 if(!wa.reason.isEmpty()||!wb.reason.isEmpty())return "FACTOR_WAIT:"+(!wa.reason.isEmpty()?wa:wb).proposalWait();
@@ -211,15 +225,18 @@ public final class FactorStudyR24 {
             return (reject?"FACTOR_REJECTED:":"FACTOR_WAIT:")+reason;
         });
     }
-    static String turn(DbStore store,long end){
+    static String turn(DbStore store,long end,boolean catalogTurn){
         if(pause(end))return null;
         SQLiteDatabase db=store.readable();
         long pulse=number(db,"SELECT pulse FROM "+RuleStreamR24.WHEEL+" WHERE singleton=1");
-        if(pulse<34||pulse%8!=2)return null;
+        boolean scheduled=pulse>=34&&pulse%8==2;
+        if(!scheduled&&(!catalogTurn||pulse>3))return null;
         Pending row=next(db,now());
+        boolean first=founding(db,catalogTurn,pulse);
+        if(!scheduled&&!first&&!openingSide(catalogTurn,pulse,row))return null;
         try{
             if(row!=null)return consume(store,db,row,end);
-            return pulse%64==2?propose(store,db,end):null;
+            return first||pulse%64==2?propose(store,db,end,first):null;
         }catch(java.io.IOException unavailable){
             return retry(store,row,"WAIT_INPUT_IO",5000);
         }catch(DevelopmentProductionCP12.Wait w){
